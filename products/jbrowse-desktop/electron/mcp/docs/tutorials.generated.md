@@ -583,11 +583,12 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cactus/
 
 ## Pangenome (cattle)
 
-Open the bovine super-pangenome and its callset, and stack its assemblies as lanes, each aligned to the next, at published breed and species variants
+Open the bovine super-pangenome and its callset, stack its assemblies as lanes at published breed and species variants, and follow the POLLED locus from chip haplotypes to Nanopore reads
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.2bit
+- https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.fa.gz
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_cattle.json
 - https://jbrowse.org/demos/bovine_lanes/ANG.chrom.sizes
 - https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf
@@ -596,6 +597,14 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz
+- https://jbrowse.org/demos/cattle/HF962.bam
+- https://jbrowse.org/demos/cattle/HF963.bam
+- https://jbrowse.org/demos/cattle/HF964.bam
+- https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.samples.tsv
+- https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.snp50.vcf.gz
+- https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.wgs.vcf.gz
+- https://jbrowse.org/pangenome/bovine-arsucd12/omia-variants.gff3
+- https://jbrowse.org/ucsc/bosTau9/config.json
 - https://jbrowse.org/ucsc/bosTau9/ncbiRefSeq.gff.gz
 
 ## Pangenome (C. elegans)
@@ -738,13 +747,18 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 
 ## Pangenome (rice)
 
-Load a rice pangenome graph and a callset with one row per assembly, then read the Green Revolution semi-dwarf deletion, three grain-width alleles, and the 90 kb Pup1 insertion as lanes, one per assembly
+Load a rice pangenome graph and a callset with one row per assembly, then read the Green Revolution semi-dwarf deletion, three grain-width alleles, a seed-width scan down to those alleles in two diversity panels, and the 90 kb Pup1 insertion as lanes, one per assembly
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_rice/
 
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/bbi/GCF_034140825.1_ASM3414082v1.ncbiRefSeq.bb
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_rice.json
+- https://jbrowse.org/demos/rice/rice_gse5.3k.vcf.gz
+- https://jbrowse.org/demos/rice/rice_gse5.3k_samples.tsv
+- https://jbrowse.org/demos/rice/rice_gwas.rdp1.vcf.gz
+- https://jbrowse.org/demos/rice/rice_gwas.rdp1_samples.tsv
+- https://jbrowse.org/demos/rice/rice_gwas.seedwidth.bed.gz
 - https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz
@@ -957,6 +971,18 @@ Color an ortholog track by the ratio of non-synonymous to synonymous substitutio
 Page: https://jbrowse.org/jb2/docs/tutorials/selection_pressure/
 
 - https://jbrowse.org/demos/primate_selection/config.json
+
+## Copy number at a resistance locus (soybean Rhg1)
+
+Stack three soybean assemblies over the Rhg1 repeat, sort 123 resequenced runs by their read-depth copy number, and set chip genotypes and Rhg4 beside them
+
+Page: https://jbrowse.org/jb2/docs/tutorials/soybean_rhg1/
+
+- https://jbrowse.org/demos/soybean/chip/chip_samples.tsv
+- https://jbrowse.org/demos/soybean/chip/soybean_rhg1_chip.vcf.gz
+- https://jbrowse.org/demos/soybean/config.json
+- https://jbrowse.org/demos/soybean/soybean_rhg1_depth.bed.gz
+- https://jbrowse.org/demos/soybean/soybean_rhg1_rows.tsv
 
 ## Reviewing a whole SV callset
 
