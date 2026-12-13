@@ -11,7 +11,7 @@ import type {
 
 // The PAG workshop's shared session; these spikes move to a permanent path
 // before the page lands.
-const CONFIG = 'https://jbrowse.org/demos/pag_spikes/cnloci/r3/config.5.json'
+const CONFIG = 'https://jbrowse.org/demos/soybean/config.json'
 const PAGE = 'tutorials/soybean_rhg1.md'
 const WM82 = 'GCF_000004515.6'
 

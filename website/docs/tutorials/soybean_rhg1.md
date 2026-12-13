@@ -58,12 +58,12 @@ rebuilds the hosted files.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                             | File                                                                                                        |
-| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| Copy number from read depth in 1 kb bins over the repeat, one line per row (columns `sample` and `cn`) | [soybean_rhg1_depth.bed.gz](https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/soybean_rhg1_depth.bed.gz)    |
-| One row per line: its copy type and its GRIN race 3 rating                                             | [soybean_rhg1_rows.tsv](https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/soybean_rhg1_rows.tsv)            |
-| SoySNP50K genotypes within 1 Mb of the repeat, 1,500 of the USDA collection's accessions               | [soybean_rhg1_chip.vcf.gz](https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/chip/soybean_rhg1_chip.vcf.gz) |
-| One row per accession: species, Lee et al. 2015 haplotype, GRIN race 3 rating, the RAC SNP             | [chip_samples.tsv](https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/chip/chip_samples.tsv)                 |
+| What it is                                                                                             | File                                                                                        |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Copy number from read depth in 1 kb bins over the repeat, one line per row (columns `sample` and `cn`) | [soybean_rhg1_depth.bed.gz](https://jbrowse.org/demos/soybean/soybean_rhg1_depth.bed.gz)    |
+| One row per line: its copy type and its GRIN race 3 rating                                             | [soybean_rhg1_rows.tsv](https://jbrowse.org/demos/soybean/soybean_rhg1_rows.tsv)            |
+| SoySNP50K genotypes within 1 Mb of the repeat, 1,500 of the USDA collection's accessions               | [soybean_rhg1_chip.vcf.gz](https://jbrowse.org/demos/soybean/chip/soybean_rhg1_chip.vcf.gz) |
+| One row per accession: species, Lee et al. 2015 haplotype, GRIN race 3 rating, the RAC SNP             | [chip_samples.tsv](https://jbrowse.org/demos/soybean/chip/chip_samples.tsv)                 |
 
 </details>
 
@@ -78,7 +78,7 @@ for Rhg1 and Rhg4** track places
 [Shi et al. 2015](https://doi.org/10.1186/s12864-015-1531-3)'s marker assays by
 their primers:
 
-```json session config=https://jbrowse.org/demos/pag_spikes/cnloci/r3/config.5.json
+```json session config=https://jbrowse.org/demos/soybean/config.json
 {
   "defaultSession": {
     "name": "Soybean Rhg1",
@@ -130,7 +130,7 @@ alpha-SNAP's codons and the RAC insertion) and its race 3 rating from GRIN.
 `rows` gives each `sample` a row, `encoding.color` bins `cn` into copy classes,
 and `rows.annotations` draws the rating as a strip beside the labels:
 
-```json addtrack config=https://jbrowse.org/demos/pag_spikes/cnloci/r3/config.5.json loc=chr18:1,628,000-1,665,000
+```json addtrack config=https://jbrowse.org/demos/soybean/config.json loc=chr18:1,628,000-1,665,000
 {
   "type": "FeatureTrack",
   "trackId": "rhg1_read_depth",
@@ -138,10 +138,10 @@ and `rows.annotations` draws the rating as a strip beside the labels:
   "assemblyNames": ["GCF_000004515.6"],
   "adapter": {
     "type": "BedTabixAdapter",
-    "uri": "https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/soybean_rhg1_depth.bed.gz",
+    "uri": "https://jbrowse.org/demos/soybean/soybean_rhg1_depth.bed.gz",
     "csi": true,
     "samplesTsvLocation": {
-      "uri": "https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/soybean_rhg1_rows.tsv"
+      "uri": "https://jbrowse.org/demos/soybean/soybean_rhg1_rows.tsv"
     }
   },
   "displays": [
@@ -220,7 +220,7 @@ with strips for species, Lee's haplotype, race 3 rating and Bayless et al.
 2019's RAC SNP. Under it, **Fst per SNP, single- vs multi-copy** compares the
 lines typed by read depth above, and **r2 between SoySNP50K SNPs** draws LD:
 
-```json session config=https://jbrowse.org/demos/pag_spikes/cnloci/r3/config.5.json
+```json session config=https://jbrowse.org/demos/soybean/config.json
 {
   "defaultSession": {
     "name": "Soybean Rhg1 chip panel",
@@ -251,7 +251,7 @@ number from read depth** track keeps the _Rhg1_ rows' order and labels each row
 with its _Rhg1_ copies, and its strips add each line's _GmSHMT08_ allele, called
 from reads at the two codons Liu et al. name:
 
-```json session config=https://jbrowse.org/demos/pag_spikes/cnloci/r3/config.5.json
+```json session config=https://jbrowse.org/demos/soybean/config.json
 {
   "defaultSession": {
     "name": "Soybean Rhg4",
