@@ -351,9 +351,9 @@ LOCI = {
 }
 # The API takes up to 256 cells per request and recommends at least 16
 MAX_CELLS, MIN_CELLS = 128, 16
-# Measured Tn5 cuts are summed in bins this wide, about a nucleosome-free
-# stretch; one cell has a few thousand fragments genome-wide, so a cut per
-# base is almost all zeros
+# Both tracks are drawn in bins this wide: one cell has a few thousand
+# fragments genome-wide, so a measured cut per base is almost all zeros, and
+# the predicted rows are averaged over the same bins so the two compare
 BIN = 200
 
 rna = cluster_and_label(sc.read_10x_h5('pbmc_multiome/matrix.h5'))
@@ -366,6 +366,7 @@ counts = ad.AnnData(
     obs=rna.obs[['cell_type']],
     var=pd.DataFrame(index=rna.var['gene_ids'].astype(str).to_numpy()),
 )
+# label_values leaves out labels with too few cells to condition on
 cells = gene_counts_condition.subsample(
     counts, n_cells=MAX_CELLS, label_key='cell_type', label_values=[name for name, _, _ in rows], seed=0
 )
@@ -400,16 +401,17 @@ for chrom, center in LOCI.values():
             (td.metadata['Assay title'] == 'scATAC-seq 10X')
             & (td.metadata['data_source'] == 'cellranger')
         ).to_numpy()
-        values = td.values[:, tenx].mean(axis=1)
+        assert tenx.sum() == 1, td.metadata
+        values = td.values[: n_bins * BIN, tenx][:, 0].reshape(n_bins, BIN).mean(axis=1)
         # Per cell, so a label of 30 cells compares with one of 1,000
         binned = cuts[name][: n_bins * BIN].reshape(n_bins, BIN).sum(axis=1) / labels[name]
-        predicted[name].append((chrom, interval.start, values))
+        predicted[name].append((chrom, interval.start, np.repeat(values, BIN)))
         measured[name].append((chrom, interval.start, np.repeat(binned, BIN)))
-        pred_bins.append(np.log1p(values[: n_bins * BIN].reshape(n_bins, BIN).mean(axis=1)))
+        pred_bins.append(np.log1p(values))
         obs_bins.append(np.log1p(binned))
 
 for name, _, _ in rows:
-    write_bigwig(f'pbmc_multiome/{slug(name)}.predicted.bw', predicted[name], 2)
+    write_bigwig(f'pbmc_multiome/{slug(name)}.predicted.bw', predicted[name], 3)
     write_bigwig(f'pbmc_multiome/{slug(name)}.measured.bw', measured[name], 3)
 
 # Promoters open in every cell type dominate a raw correlation, so each row is
