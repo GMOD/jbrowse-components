@@ -104,7 +104,7 @@ function wiggleParams(
     innerColors: state.innerColors,
     rampMid: state.rampMid,
     rampLut: state.rampLut,
-    rowFade: state.rowFade ?? false,
+    rowFade: state.rowFade,
   }
 }
 

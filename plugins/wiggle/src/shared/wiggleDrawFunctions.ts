@@ -91,7 +91,7 @@ export interface RowDraw {
   rampMid: number | undefined
   // With no gradient, a heatmap fades each cell's own color from white at
   // `rampMid` by its score.
-  rowFade?: boolean
+  rowFade: boolean
 }
 
 // `-1` can't collide with a u32 ABGR value.

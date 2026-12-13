@@ -96,7 +96,7 @@ export interface WiggleGPURenderState {
   // A heatmap over `source`: with no gradient, each cell fades its own color
   // from white at `rampMid` by its score, so a row keeps its hue and
   // lightness carries the score.
-  rowFade?: boolean
+  rowFade: boolean
 }
 
 export interface SourceRenderData {

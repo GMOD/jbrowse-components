@@ -154,6 +154,7 @@ function makeModel(
       cuts: [0],
       innerColors: [],
       rampLut: null,
+      rowFade: false,
     },
     gpuProps: () => ({
       sources: [

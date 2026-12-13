@@ -69,6 +69,7 @@ function fixture(
       normalizedRgbToABGR(0, 0, 1),
     ],
     rampLut: null,
+    rowFade: false,
     rampMid: undefined,
     lineWidth: 1,
   }

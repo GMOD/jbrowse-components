@@ -75,6 +75,7 @@ const DEFAULT_STATE = {
   cuts: [0],
   innerColors: [],
   rampLut: null,
+  rowFade: false,
 }
 
 describe('the wiggle mark list', () => {
@@ -457,6 +458,7 @@ describe('the wiggle mark list', () => {
         ...DEFAULT_STATE,
         renderingType,
         rampLut: rampLutOf({ scheme: 'viridis' }),
+        rowFade: false,
       }
 
       backend.upload(0, [source])
@@ -508,6 +510,7 @@ describe('the wiggle mark list', () => {
       backend.renderBlocks([makeBlock()], new Map([[0, [source]]]), {
         ...state,
         rampLut: rampLutOf({ scheme: 'viridis' }),
+        rowFade: false,
       })
       expect(texUploads(hal, pass)).toBe(2)
       expect(hal.getLastUniformsI32()![UI.rampLut]).toBe(1)
@@ -680,6 +683,7 @@ describe('the wiggle mark list', () => {
       cuts: [5],
       innerColors: [],
       rampLut: null,
+      rowFade: false,
     })
 
     const f32 = hal.getLastUniformsF32()!

@@ -165,6 +165,7 @@ function canvasRow(b: Bins, floorPx?: number) {
       cuts: [],
       bandColors: [],
       rampLut: LUT,
+      rowFade: false,
       rampMid: undefined,
       rgb: '#0000ff',
     })

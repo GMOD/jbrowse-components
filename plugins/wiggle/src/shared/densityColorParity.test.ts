@@ -470,6 +470,7 @@ function paintScores(
       cuts: [domainY[1]],
       innerColors: [],
       rampLut,
+      rowFade: false,
       rampMid,
     },
   )

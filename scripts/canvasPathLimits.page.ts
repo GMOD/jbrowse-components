@@ -109,6 +109,7 @@ function wiggleRow(ctx: MarkContext2D, n: number) {
     cuts: [0],
     bandColors: [0xffff0000, 0xff0000ff],
     rampLut: null,
+    rowFade: false,
     rampMid: undefined,
     rgb: 'red',
   }

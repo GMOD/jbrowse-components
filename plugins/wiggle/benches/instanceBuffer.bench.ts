@@ -445,6 +445,7 @@ function rowArgs(c: never, layer: SourceRenderData, bandColors: number[]) {
     cuts: [pivot],
     bandColors,
     rampLut: null,
+    rowFade: false,
     rampMid: undefined,
     lineWidth: 1,
   }

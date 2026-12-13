@@ -41,6 +41,7 @@ function rowEdges(numRows: number, canvasHeight: number, dpr: number) {
       cuts: [],
       bandColors: [],
       rampLut: null,
+      rowFade: false,
       rampMid: undefined,
       rgb: '#00008b',
     })

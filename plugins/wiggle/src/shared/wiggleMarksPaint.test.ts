@@ -150,6 +150,7 @@ describe('the wiggle painters', () => {
     cuts: [0],
     innerColors: [],
     rampLut: null,
+    rowFade: false,
   }
 
   // A bar the domain cut wears the clip strip on the row edge that cut it
@@ -210,6 +211,7 @@ describe('the wiggle painters', () => {
       cuts: [5],
       innerColors: [],
       rampLut: null,
+      rowFade: false,
     })
 
     expect(fillRectCalls.length).toBe(2)
@@ -538,6 +540,7 @@ const lineState = {
   cuts: [0],
   innerColors: [] as [number, number, number][],
   rampLut: null,
+  rowFade: false,
 }
 const zeroY = 200
 const score5Y = 100
@@ -729,6 +732,7 @@ test.each([
       ...lineState,
       renderingType,
       rampLut: rampLutOf({ scheme: 'viridis' }),
+      rowFade: false,
     })
     expect(sets).toBe(2)
   },
@@ -811,6 +815,7 @@ describe('a log domain entirely under 1', () => {
     cuts: [0],
     innerColors: [],
     rampLut: null,
+    rowFade: false,
   }
 
   function barHeights(scores: number[]) {
@@ -921,6 +926,7 @@ describe('the whiskers band', () => {
     cuts: [0],
     innerColors: [] as [number, number, number][],
     rampLut: null,
+    rowFade: false,
   }
   const posColor: [number, number, number] = [0, 0, 1]
   const negColor: [number, number, number] = [1, 0, 0]
@@ -1040,6 +1046,7 @@ describe('the whiskers band', () => {
         cuts: [-2, 2],
         innerColors: [[0, 1, 0]],
         rampLut: null,
+        rowFade: false,
       },
     )
     expect(fillStyles).toEqual([
@@ -1072,6 +1079,7 @@ describe('the whiskers band', () => {
         cuts: [-2, 2],
         innerColors: [[0, 1, 0]],
         rampLut: null,
+        rowFade: false,
       },
     )
     expect(fillStyles).toEqual([
@@ -1117,6 +1125,7 @@ describe('the whiskers band', () => {
       cuts: [3.35],
       bandColors: [normalizedRgbToABGR(1, 0, 0), normalizedRgbToABGR(0, 0, 1)],
       rampLut: null,
+      rowFade: false,
       rampMid: undefined,
       interpolated: false,
     })
@@ -1242,6 +1251,7 @@ describe('line plots color by pivot side', () => {
       cuts: [-2, 2],
       innerColors: [[0, 1, 0]],
       rampLut: null,
+      rowFade: false,
     })
     const pts = (calls: number[][]) =>
       calls.map(c => [
