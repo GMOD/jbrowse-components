@@ -67,6 +67,6 @@ export const tomatoFw32Specs: ScreenshotSpec[] = [
     readySelector: displayPainted('wiggle-display'),
     readyTimeout: 120000,
     viewportWidth: 1400,
-    viewportHeight: 560,
+    viewportHeight: 460,
   },
 ]
