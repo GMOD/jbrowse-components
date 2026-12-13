@@ -550,6 +550,18 @@ describe('the baseline', () => {
       expect(session.temporaryAssemblies).toEqual([])
     })
 
+    test('the display leaves a temporary assembly its view was re-anchored on', async () => {
+      const display = await describedDisplay()
+      const session = getSession(display)
+      const view = display.lgv
+      session.views.push(view)
+      view.setDisplayedRegions([
+        { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'hg002' },
+      ])
+      view.hideTrack(view.tracks[0]!.configuration.trackId)
+      expect(session.temporaryAssemblies).toEqual([HG002])
+    })
+
     test('two displays sharing a lane keep its temporary assembly until the last one goes', async () => {
       const { displays, session } = createDisplayWithSession({
         trackAssemblyNames: ['volvox', 'hg002'],

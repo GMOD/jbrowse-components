@@ -8,9 +8,20 @@ const heldByDisplay = new WeakMap<
   { session: AbstractSessionModel; names: Set<string> }
 >()
 
+function shownInAView(session: AbstractSessionModel, name: string) {
+  return session.views.some(
+    view =>
+      'assemblyNames' in view &&
+      Array.isArray(view.assemblyNames) &&
+      view.assemblyNames.includes(name),
+  )
+}
+
 /**
  * Counts `display` among the holders of the temporary assembly `name`. Two
- * displays can share a lane, so the last holder to let go removes it.
+ * displays can share a lane, so the last holder to let go removes it, unless
+ * a view is on it: a re-anchored view outlives the track that described its
+ * assembly.
  */
 export function holdLaneAssembly(
   display: object,
@@ -36,7 +47,7 @@ export function releaseLaneAssembly(display: object, name: string) {
       holders.set(name, rest)
     } else {
       holders.delete(name)
-      if (isAlive(held.session)) {
+      if (isAlive(held.session) && !shownInAView(held.session, name)) {
         held.session.removeTemporaryAssembly?.(name)
       }
     }
