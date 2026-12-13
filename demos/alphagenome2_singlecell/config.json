@@ -221,6 +221,40 @@
       ]
     },
     {
+      "type": "MultiQuantitativeTrack",
+      "trackId": "pbmc5k_scatac_monocytes_hg38",
+      "name": "Single-cell ATAC pseudobulk, blood monocytes (10x 5k PBMC, SnapATAC2)",
+      "category": ["Single cell"],
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "MultiWiggleAdapter",
+        "subadapters": [
+          {
+            "type": "BigWigAdapter",
+            "name": "CD14 Mono",
+            "group": "Myeloid",
+            "color": "#aa40fc",
+            "bigWigLocation": {
+              "uri": "https://jbrowse.org/demos/scatac_pbmc5k/CD14_Mono.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "CD16 Mono",
+            "group": "Myeloid",
+            "color": "#8c564b",
+            "bigWigLocation": {
+              "uri": "https://jbrowse.org/demos/scatac_pbmc5k/CD16_Mono.bw"
+            }
+          }
+        ]
+      },
+      "displayDefaults": {
+        "mark": "bar",
+        "height": 100
+      }
+    },
+    {
       "type": "VariantTrack",
       "trackId": "ets2_ibd_credible_set",
       "name": "IBD credible set at chr21q22",
@@ -374,7 +408,7 @@
               "domainMax": 0.15
             },
             "axis": {
-              "title": "gradient × input"
+              "title": "gradient \u00d7 input"
             }
           }
         }
@@ -437,7 +471,7 @@
     {
       "type": "MultiQuantitativeTrack",
       "trackId": "ag2_ets2_atac_reference",
-      "name": "Predicted scATAC, risk allele (imputed_supported)",
+      "name": "Predicted scATAC, risk allele (imputed: no ileum scATAC in training)",
       "category": ["AlphaGenome 2"],
       "assemblyNames": ["hg38"],
       "adapter": {
@@ -509,7 +543,7 @@
     {
       "type": "MultiQuantitativeTrack",
       "trackId": "ag2_ets2_atac_change",
-      "name": "Predicted scATAC change, protective minus risk (imputed_supported)",
+      "name": "Predicted scATAC change, protective minus risk (imputed: no ileum scATAC in training)",
       "category": ["AlphaGenome 2"],
       "assemblyNames": ["hg38"],
       "adapter": {
@@ -714,13 +748,7 @@
             "height": 40
           },
           "ag2_ets2_atac_change",
-          {
-            "trackId": "pbmc5k_scatac_pseudobulk_hg38",
-            "height": 100,
-            "rows": {
-              "kept": ["CD14 Mono", "CD16 Mono"]
-            }
-          },
+          "pbmc5k_scatac_monocytes_hg38",
           "ag2_ets2_ism"
         ]
       }

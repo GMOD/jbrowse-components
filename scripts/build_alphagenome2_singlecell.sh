@@ -285,11 +285,11 @@ for (biosample, label, _, _), output in zip(ILEUM, predicted):
     write_bigwig(f'ets2/atac_change_{slug(label)}.bw', [(window.chromosome, window.start + lo, a - r)], 2)
     atac_limit = max(atac_limit, float(np.ceil(np.abs(a - r).max())))
 
-# The track names carry supported_conditions()' mode for these cell types'
-# scATAC verbatim: for the ileum the model saw none in training
+# supported_conditions() calls these cell types' scATAC imputed: the model saw
+# no ileum scATAC in training, and the track names say so
 atac_modes = {by_name.at[b, 'sc_atac'] for b, _, _, _ in ILEUM}
-assert len(atac_modes) == 1, atac_modes
-atac_mode = atac_modes.pop()
+assert atac_modes == {'imputed_supported'}, atac_modes
+atac_note = 'imputed: no ileum scATAC in training'
 
 ISM_WIDTH = 64
 ism_interval = causal.reference_interval.resize(ISM_WIDTH)
@@ -327,7 +327,6 @@ print(
     expression[(expression['variant_id'] == CAUSAL) & expression['gene_name'].isin(['ETS2', 'PSMG1', 'BRWD1'])]
     .groupby(['gene_name', 'biosample_name'])['raw_score'].mean().unstack().round(3).to_string()
 )
-print('ileum scATAC imputation mode:', atac_mode)
 print(f'largest ETS2 input gradient at {gradient.interval.start + int(np.abs(per_base).argmax()) + 1:,} (1-based)')
 
 # ── PBMC ─────────────────────────────────────────────────────────────────────
@@ -492,6 +491,18 @@ config = json.load(open('config.json'))
 config['tracks'] += [
     {**measured_track, 'category': ['Single cell']},
     {
+        'type': 'MultiQuantitativeTrack',
+        'trackId': 'pbmc5k_scatac_monocytes_hg38',
+        'name': 'Single-cell ATAC pseudobulk, blood monocytes (10x 5k PBMC, SnapATAC2)',
+        'category': ['Single cell'],
+        'assemblyNames': ['hg38'],
+        'adapter': {
+            'type': 'MultiWiggleAdapter',
+            'subadapters': [s for s in measured if s['name'] in ('CD14 Mono', 'CD16 Mono')],
+        },
+        'displayDefaults': {'mark': 'bar', 'height': 100},
+    },
+    {
         'type': 'VariantTrack',
         'trackId': 'ets2_ibd_credible_set',
         'name': 'IBD credible set at chr21q22',
@@ -548,14 +559,14 @@ config['tracks'] += [
     },
     multi(
         'ag2_ets2_atac_reference',
-        f'Predicted scATAC, risk allele ({atac_mode})',
+        f'Predicted scATAC, risk allele ({atac_note})',
         'atac_reference',
         cell_rows,
         {'mark': 'bar', 'height': 240, 'encoding': {'y': {'axis': {'title': 'predicted scATAC'}}}},
     ),
     multi(
         'ag2_ets2_atac_change',
-        f'Predicted scATAC change, protective minus risk ({atac_mode})',
+        f'Predicted scATAC change, protective minus risk ({atac_note})',
         'atac_change',
         cell_rows,
         signed(atac_limit, 'scATAC change'),
@@ -593,7 +604,7 @@ config['defaultSession'] = {
             'tracks': [
                 {'trackId': 'ets2_ibd_credible_set', 'height': 40},
                 'ag2_ets2_atac_change',
-                {'trackId': 'pbmc5k_scatac_pseudobulk_hg38', 'height': 100, 'rows': {'kept': ['CD14 Mono', 'CD16 Mono']}},
+                'pbmc5k_scatac_monocytes_hg38',
                 'ag2_ets2_ism',
             ],
         },

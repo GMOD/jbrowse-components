@@ -51,11 +51,7 @@ export const alphagenome2Specs: ScreenshotSpec[] = [
             { trackId: 'ets2_ibd_credible_set', height: 60 },
             { trackId: 'ag2_ets2_atac_reference', height: 240 },
             { trackId: 'ag2_ets2_atac_change', height: 240 },
-            {
-              trackId: 'pbmc5k_scatac_pseudobulk_hg38',
-              height: 100,
-              rows: { kept: ['CD14 Mono', 'CD16 Mono'] },
-            },
+            { trackId: 'pbmc5k_scatac_monocytes_hg38', height: 100 },
           ],
         },
       ],

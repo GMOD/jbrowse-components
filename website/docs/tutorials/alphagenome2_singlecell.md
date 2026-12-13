@@ -292,14 +292,15 @@ alternate sequence, and keeps the 10x Cell Ranger track, as the notebook does.
 AlphaGenome 2 was trained on single-cell expression from these ileum cell types
 but on no scATAC from them. `supported_conditions()` lists the mode of each cell
 type's prediction for each output, and for ileum scATAC it is
-`imputed_supported`, and the track names include it. The change track's axis is
-pinned symmetric, so zero sits mid-row. The fence lists three of its rows:
+`imputed_supported`, which the track names spell out as "imputed: no ileum
+scATAC in training". The change track's axis is pinned symmetric, so zero sits
+mid-row. The fence lists three of its rows:
 
 ```json addtrack loc=chr21:39,094,144..39,095,144
 {
   "type": "MultiQuantitativeTrack",
   "trackId": "ag2_ets2_atac_change",
-  "name": "Predicted scATAC change, protective minus risk (imputed_supported)",
+  "name": "Predicted scATAC change, protective minus risk (imputed: no ileum scATAC in training)",
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "MultiWiggleAdapter",
@@ -349,8 +350,8 @@ whether monocytes open this enhancer and cannot check the ileum predictions:
 ```json addtrack
 {
   "type": "MultiQuantitativeTrack",
-  "trackId": "pbmc5k_scatac_pseudobulk_hg38",
-  "name": "Single-cell ATAC pseudobulk by cell type (10x 5k PBMC, SnapATAC2)",
+  "trackId": "pbmc5k_scatac_monocytes_hg38",
+  "name": "Single-cell ATAC pseudobulk, blood monocytes (10x 5k PBMC, SnapATAC2)",
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "MultiWiggleAdapter",
