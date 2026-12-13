@@ -1,4 +1,5 @@
 import { readConfObject } from '../configuration/index.ts'
+import { makeAbortError } from '../util/aborting.ts'
 import { clamp } from '../util/index.ts'
 import BaseRpcDriver, { CORE_FREE_RESOURCES } from './BaseRpcDriver.ts'
 import RpcClient from './RpcClient.ts'
@@ -318,7 +319,7 @@ export default class WebWorkerRpcDriver extends BaseRpcDriver {
 
   private getWorkerPool() {
     if (this.destroyed) {
-      throw new Error(`${this.name} was destroyed`)
+      throw makeAbortError(`${this.name} was destroyed`)
     }
     return (this.workerPool ??= this.createWorkerPool())
   }
@@ -399,7 +400,7 @@ export default class WebWorkerRpcDriver extends BaseRpcDriver {
     }
     if (this.destroyed) {
       instance.terminate()
-      throw new Error(`${this.name} was destroyed`)
+      throw makeAbortError(`${this.name} was destroyed`)
     }
     // one RpcClient per worker so we can do our own state-group-aware load
     // balancing across the pool

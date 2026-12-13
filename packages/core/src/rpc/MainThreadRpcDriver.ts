@@ -1,3 +1,4 @@
+import { makeAbortError } from '../util/aborting.ts'
 import BaseRpcDriver from './BaseRpcDriver.ts'
 
 import type RpcMethodType from '../pluggableElementTypes/RpcMethodType.ts'
@@ -39,7 +40,7 @@ export default class MainThreadRpcDriver extends BaseRpcDriver {
 
   private refuseAfterDestroy() {
     if (this.destroyed) {
-      throw new Error('MainThreadRpcDriver was destroyed')
+      throw makeAbortError('MainThreadRpcDriver was destroyed')
     }
   }
 

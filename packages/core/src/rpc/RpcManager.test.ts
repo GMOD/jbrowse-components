@@ -1,6 +1,7 @@
 import Plugin from '../Plugin.ts'
 import PluginManager from '../PluginManager.ts'
 import RpcMethodType from '../pluggableElementTypes/RpcMethodType.ts'
+import { isAbortException } from '../util/aborting.ts'
 import { AuthNeededError } from '../util/types/index.ts'
 import RpcManager from './RpcManager.ts'
 
@@ -257,6 +258,16 @@ describe('RpcManager.destroy is terminal', () => {
       manager.call('s', 'CoreGetRegions', { adapterConfig: {} }),
     ).rejects.toThrow(/destroyed/)
     expect(() => manager.getDriver()).toThrow(/destroyed/)
+  })
+
+  test('a call refused after destroy is an abort, which a fetch does not report', async () => {
+    const { manager } = makeManager()
+    manager.destroy()
+    const refused = await manager
+      .call('s', 'CoreGetRegions', { adapterConfig: {} })
+      .catch((e: unknown) => e)
+    expect(refused).toMatchObject({ message: 'RpcManager was destroyed' })
+    expect(isAbortException(refused)).toBe(true)
   })
 
   // The destroy already freed strictly more than a free would: it terminated

@@ -1,4 +1,5 @@
 import RpcMethodType from '../pluggableElementTypes/RpcMethodType.ts'
+import { isAbortException } from '../util/aborting.ts'
 import MainThreadRpcDriver from './MainThreadRpcDriver.ts'
 import rpcConfigSchema from './configSchema.ts'
 
@@ -88,5 +89,19 @@ describe('MainThreadRpcDriver', () => {
     expect(() => {
       driver.destroy()
     }).not.toThrow()
+  })
+
+  test('a call after destroy is refused as an abort, which a fetch does not report', async () => {
+    const { driver } = makeDriver({
+      serializeArguments: async (args: object) => args,
+    })
+    driver.destroy()
+    const refused = await driver
+      .call('sid', 'SomeMethod', { sessionId: 'sid' })
+      .catch((e: unknown) => e)
+    expect(refused).toMatchObject({
+      message: 'MainThreadRpcDriver was destroyed',
+    })
+    expect(isAbortException(refused)).toBe(true)
   })
 })

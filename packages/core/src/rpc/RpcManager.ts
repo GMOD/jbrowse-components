@@ -1,4 +1,5 @@
 import { readConfObject } from '../configuration/index.ts'
+import { makeAbortError } from '../util/aborting.ts'
 import { getNumberGrouping } from '../util/numericUtils.ts'
 import { isAppRootModel, isAuthNeededException } from '../util/types/index.ts'
 import MainThreadRpcDriver from './MainThreadRpcDriver.ts'
@@ -86,7 +87,7 @@ export default class RpcManager {
    */
   getDriver() {
     if (this.destroyed) {
-      throw new Error('RpcManager was destroyed')
+      throw makeAbortError('RpcManager was destroyed')
     }
     if (
       this.fallBackToMainThread &&

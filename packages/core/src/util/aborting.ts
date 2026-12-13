@@ -5,11 +5,11 @@ class AbortError extends Error {
   public code: string | undefined
 }
 
-export function makeAbortError() {
+export function makeAbortError(message = 'aborted') {
   if (typeof DOMException !== 'undefined') {
-    return new DOMException('aborted', 'AbortError')
+    return new DOMException(message, 'AbortError')
   }
-  const e = new AbortError('aborted')
+  const e = new AbortError(message)
   e.code = 'ERR_ABORTED'
   return e
 }
