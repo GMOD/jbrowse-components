@@ -1,6 +1,6 @@
 ---
 name: view-owned-synthetic-assemblies
-description: A comparative view's synthetic assembly lives in `session.temporaryAssemblies`, a list that outlives its owner. Three ways of moving it onto the owner each broke something. Parked 2026-11-09 with no open bug, though one was fixed in the release path since; the untried fourth keeps the list and derives only the removal.
+description: A comparative view's synthetic assembly lives in `session.temporaryAssemblies`, a list that outlives its owner. Three ways of moving it onto the owner each broke something; parked 2026-11-09. The untried fourth keeps the list and derives only the removal.
 ---
 
 # View-owned synthetic assemblies
