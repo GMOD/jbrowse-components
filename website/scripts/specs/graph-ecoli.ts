@@ -600,9 +600,9 @@ export const pggbVideoFixtures = {
   locusWindow: PGGB_LOCUS_WINDOW,
   tourWindow: PGGB_TOUR_WINDOW,
   // The CFT073 allele pangenome/pggb_out_to_strain opens on its own strain: the
-  // node joining K12 997,574 to 1,004,498. A rebuilt graph renumbers it;
+  // node joining K12 997,574 to 1,004,686. A rebuilt graph renumbers it;
   // `probe-graph-nodes.ts` prints the cut's ids.
-  strainLaunchNode: '123512+',
+  strainLaunchNode: '416848+',
   strainLaunchSession: PGGB_STRAIN_LAUNCH,
 }
 

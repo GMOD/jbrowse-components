@@ -53,7 +53,7 @@ const cactusTourStart = sessionSpec(cactusVideoFixtures.config, {
 })
 
 const GRAPH_WORKFLOW = 'Add pangenome graph track'
-const WALKS_FILE_TYPE = 'Haplotype walks without lanes (.walks.gz)'
+const WALKS_FILE_TYPE = 'Haplotype walks (.walks.gz)'
 const URL_INPUT = '[data-testid="urlInput"]'
 const SAMPLE_INPUT = '[data-testid="graph-sample-input"]'
 const TRACK_NAME_INPUT = '[data-testid="graph-track-name-input"]'
