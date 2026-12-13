@@ -91,6 +91,7 @@ import { proteinVariantSpecs } from './specs/protein_variants.ts'
 import { qcSpecs } from './specs/qc.ts'
 import { qtlSpecs } from './specs/qtl.ts'
 import { readMarksSpecs } from './specs/read_marks.ts'
+import { riceGrainWidthSpecs } from './specs/rice_grain_width.ts'
 import { scatacSpecs } from './specs/scatac.ts'
 import { scrnaSpecs } from './specs/scrna.ts'
 import { svSpecs } from './specs/sv.ts'
@@ -157,6 +158,7 @@ export const specs: ScreenshotSpec[] = [
   ...pangenomeCattlePolledSpecs,
   ...hicSpecs,
   ...qtlSpecs,
+  ...riceGrainWidthSpecs,
   ...trioSpecs,
   ...dog10kSpecs,
   ...mafSpecs,

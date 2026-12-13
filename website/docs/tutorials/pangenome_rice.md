@@ -2,8 +2,9 @@
 title: Pangenome (rice)
 description:
   Load a rice pangenome graph and a callset with one row per assembly, then read
-  the Green Revolution semi-dwarf deletion, three grain-width alleles, and the
-  90 kb Pup1 insertion as lanes, one per assembly
+  the Green Revolution semi-dwarf deletion, three grain-width alleles, a
+  seed-width scan down to those alleles in two diversity panels, and the 90 kb
+  Pup1 insertion as lanes, one per assembly
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Other species
@@ -23,12 +24,24 @@ has the derived allele at some of these loci, so the ancestral allele appears in
 the callset as an insertion in the assemblies with it. We:
 
 - open AGIS-1.0, its RefSeq genes and the graph at _SD1_ from the rice graph
-  page, and add the callset as a track
-- sort the callset's rows by genotype at the semi-dwarf deletion in _SD1_
+  page, add the callset as a track, and sort its rows by genotype at the
+  semi-dwarf deletion
 - tell three grain-width alleles apart by color in the callset at _qSW5_
+- load a seed-width association scan as a Manhattan track, a diversity panel's
+  genotypes from a VCF with each accession's seed width from a samples table,
+  and the 3K Rice Genomes colored by each accession's _qSW5_ allele, with an LD
+  triangle
 - open the _Pup1_ insertion as lanes, one per assembly, each with its own genes
 - load the same tracks in your own JBrowse, and build them from the NCBI
   assemblies
+
+The scan, the panel and the 3K rows reproduce two results: the seed-width peak
+of [Zhao et al. (2011)](https://doi.org/10.1038/ncomms1467) falls on _qSW5_, and
+the allele shares
+[Duan et al. (2017)](https://doi.org/10.1016/j.molp.2017.03.009) found in indica
+and japonica rice hold in the 3K's indica and temperate japonica. They do not
+hold for the 3K's japonica as a whole, whose tropical japonica accessions mostly
+carry no deletion.
 
 The first four start from the rice graph page on
 [genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/rice), which
@@ -55,6 +68,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - to build the lanes: `minimap2`,
   [Liftoff](https://github.com/agshumate/Liftoff),
   [`miniprot`](https://github.com/lh3/miniprot) and the `jbrowse` CLI
+- to load a scan or a panel of your own: htslib (`bgzip`, `tabix`)
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
 
@@ -86,21 +100,28 @@ are NCBI GenBank records, listed with their accessions in the
 Nothing to download: the track configs below read the files by URL.
 [Build the rice graph](#build-the-rice-graph),
 [Make the callset](#make-the-callset) and [Make the lanes](#make-the-lanes)
-build them from assemblies of your own.
+build them from assemblies of your own, and each grain-width step names the file
+shape it reads, so you can open a scan or panel of your own.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                         | File                                                                                                                                      |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| AGIS-1.0, as 2bit                                                                  | [GCF_034140825.1.2bit](https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit)                         |
-| The graph, as rGFA                                                                 | [rice-agis1-minigraph.rgfa.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.rgfa.gz)                                     |
-| Each assembly's walk through the graph, filed by its place on AGIS-1.0             | [rice-agis1-minigraph.Nipponbare.walks.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.Nipponbare.walks.gz)             |
-| Bubbles, where the assemblies' paths split and rejoin                              | [rice-agis1-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz)                       |
-| The whole-chromosome overview, with variants under 10 kb folded into the reference | [rice-agis1-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000.graph.bed.gz)       |
-| The callset, each assembly's allele at every bubble                                | [rice-agis1-minigraph.vcf.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz)                                       |
-| The lanes, each assembly aligned to the one above it                               | [rice-agis1-minigraph.lanes.pif.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz)                     |
-| Kasalath's genes, lifted from AGIS-1.0, and PSTOL1                                 | [rice-agis1-minigraph.Kasalath.genes.gff3.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.genes.gff3.gz) |
+| What it is                                                                                    | File                                                                                                                                      |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| AGIS-1.0, as 2bit                                                                             | [GCF_034140825.1.2bit](https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit)                         |
+| The graph, as rGFA                                                                            | [rice-agis1-minigraph.rgfa.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.rgfa.gz)                                     |
+| Each assembly's walk through the graph, filed by its place on AGIS-1.0                        | [rice-agis1-minigraph.Nipponbare.walks.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.Nipponbare.walks.gz)             |
+| Bubbles, where the assemblies' paths split and rejoin                                         | [rice-agis1-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz)                       |
+| The whole-chromosome overview, with variants under 10 kb folded into the reference            | [rice-agis1-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000.graph.bed.gz)       |
+| The callset, each assembly's allele at every bubble                                           | [rice-agis1-minigraph.vcf.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz)                                       |
+| The lanes, each assembly aligned to the one above it                                          | [rice-agis1-minigraph.lanes.pif.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz)                     |
+| Kasalath's genes, lifted from AGIS-1.0, and PSTOL1                                            | [rice-agis1-minigraph.Kasalath.genes.gff3.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.genes.gff3.gz) |
+| The seed-width scan of the 44K panel (Zhao et al. 2011), one line per SNP, lifted to AGIS-1.0 | [rice_gwas.seedwidth.bed.gz](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.seedwidth.bed.gz)                                 |
+| The 44K panel's genotypes at qSW5                                                             | [rice_gwas.rdp1.vcf.gz](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.rdp1.vcf.gz)                                           |
+| The 44K panel's samples table: subpopulation and seed width                                   | [rice_gwas.rdp1_samples.tsv](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.rdp1_samples.tsv)                                 |
+| The 3K Rice Genomes' SNPs at qSW5                                                             | [rice_gse5.3k.vcf.gz](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.3k.vcf.gz)                                               |
+| The 3K samples table: subpopulation and each accession's qSW5 allele                          | [rice_gse5.3k_samples.tsv](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.3k_samples.tsv)                                     |
+| LD (r²) between the 3K indica SNPs and alleles at qSW5                                        | [rice_gse5.ld.gz](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.ld.gz)                                                       |
 
 </details>
 
@@ -194,6 +215,256 @@ so the callset records the other two as alternate alleles of one record.
   here**.
 
 <Figure caption="qSW5 (LOC4338011) with the callset sorted at the record upstream of the gene: blue rows have no deletion, red rows the 950 bp deletion and grey rows AGIS-1.0's 1,212 bp deletion. On the graph track, the callout marks the 766 bp path the 950 bp deletion takes." src="/img/pangenome/rice_qsw5.png" />
+
+## Load the seed-width scan as a Manhattan track
+
+The three _qSW5_ alleles came out of the assemblies. An association scan in a
+diversity panel finds the same locus from the trait. Zhao et al. (2011) scanned
+seed width in 413 accessions of the Rice Diversity Panel 1 genotyped on a 44K
+SNP array, over the whole panel and over each subpopulation. Their p-values are
+published on IRGSP-1.0, another assembly of Nipponbare, so the build script
+lifts each SNP to AGIS-1.0.
+
+The scan is a BED-like table, one line per SNP, with a `-log10(p)` column for
+the whole panel and one for each subpopulation:
+
+```text
+#chrom  start  end    name       score  strand  neg_log_pvalue  indica  aus  temperate_japonica  tropical_japonica
+chr1    18548  18549  id1000001  .      .       0.2345          0.2791  .    .                   0.9978
+```
+
+A table of your own needs the first three columns and a score column, sorted by
+position, compressed with `bgzip` and indexed with `tabix`:
+
+<!-- from: scripts/build_rice_gwas.sh -->
+
+```bash
+# the # header line sorts first under LC_ALL=C, and names the score columns
+LC_ALL=C sort -k1,1 -k2,2n scan.bed | bgzip > scan.bed.gz
+# -C: a CSI index, which the track configs below name with "csi": true
+tabix -C -p bed scan.bed.gz
+```
+
+A `GWASTrack` reads one score column of the table as the Manhattan plot
+([GWAS track guide](/docs/config_guides/gwas_track)). The whole panel's column
+is `neg_log_pvalue`, the adapter's default; `scoreColumn` picks the indica scan
+from the same file:
+
+```json addtrack
+{
+  "type": "GWASTrack",
+  "trackId": "rice_gwas_seedwidth",
+  "name": "Seed width scan, 44K panel (Zhao et al. 2011)",
+  "assemblyNames": ["GCF_034140825.1"],
+  "adapter": {
+    "type": "GWASAdapter",
+    "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.seedwidth.bed.gz",
+    "csi": true
+  }
+}
+```
+
+```json addtrack
+{
+  "type": "GWASTrack",
+  "trackId": "rice_gwas_seedwidth_indica",
+  "name": "Seed width scan, indica only (Zhao et al. 2011)",
+  "assemblyNames": ["GCF_034140825.1"],
+  "adapter": {
+    "type": "GWASAdapter",
+    "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.seedwidth.bed.gz",
+    "csi": true,
+    "scoreColumn": "indica"
+  }
+}
+```
+
+Open both scans over the twelve chromosomes: type
+`chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12` into the
+location box.
+
+<Figure caption="The seed-width scans of the whole 44K panel (top) and of its indica accessions (bottom) over the twelve chromosomes, with qSW5 shaded on chr5." src="/img/pangenome/rice_seedwidth_scan.png" />
+
+## Color the 44K panel's genotypes by seed width at qSW5
+
+The scan says where; the panel's genotypes show which accessions carry which
+allele there. The panel's SNPs at _qSW5_ are a VCF, and a samples table gives
+each accession's subpopulation and seed width, binned into four classes. Its
+first column, `name`, matches the VCF's sample IDs, and every other column
+becomes a row attribute:
+
+```text
+name  label           country  subpopulation  seed_width_mm  seed_width
+1     Agostano        Italy    TEJ            3.685183333    3.4-4.0 mm
+3     Ai-Chiao-Hong   China    IND            2.951458333    2.6-3.0 mm
+```
+
+A VCF of your own needs `bgzip` and an index:
+
+<!-- from: scripts/build_rice_gwas.sh -->
+
+```bash
+bgzip panel.vcf
+tabix -C -p vcf panel.vcf.gz
+```
+
+`samplesTsvLocation` reads the samples table beside the VCF. In the display,
+`facet` splits the rows into one band per subpopulation, and `rows.color` colors
+each row's label tint by its seed-width class:
+
+```json addtrack loc=chr5:5,180,001-5,600,000
+{
+  "type": "VariantTrack",
+  "trackId": "rice_gwas_rdp1",
+  "name": "44K panel genotypes at qSW5, by subpopulation and seed width",
+  "assemblyNames": ["GCF_034140825.1"],
+  "adapter": {
+    "type": "VcfTabixAdapter",
+    "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.rdp1.vcf.gz",
+    "csi": true,
+    "samplesTsvLocation": {
+      "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.rdp1_samples.tsv"
+    }
+  },
+  "displays": [
+    {
+      "type": "LinearVariantDisplay",
+      "facet": {
+        "field": "subpopulation",
+        "sort": ["IND", "AUS", "TRJ", "TEJ", "AROMATIC", "ADMIX"]
+      },
+      "rows": {
+        "color": {
+          "field": "seed_width",
+          "scale": {
+            "domain": ["2.2-2.6 mm", "2.6-3.0 mm", "3.0-3.4 mm", "3.4-4.0 mm"],
+            "range": ["#fed976", "#fd8d3c", "#e31a1c", "#800026"]
+          }
+        }
+      },
+      "variantLayout": "columns"
+    }
+  ]
+}
+```
+
+`variantLayout: "columns"` gives each SNP an equal-width column, so the 44K's
+sparse SNPs fill the window. The track menu's **Color by** lists the samples
+table's columns under Samples, so **Color by → Subpopulation** tints the rows by
+another column.
+
+Open the indica scan over the panel at `chr5:5,180,001-5,600,000`:
+
+<Figure caption="qSW5 with the indica scan over the 44K panel, one row per accession, banded by subpopulation and tinted by seed width." src="/img/pangenome/rice_qsw5_panel.png" />
+
+## Color the 3K Rice Genomes by their qSW5 allele
+
+The 3K Rice Genomes resequenced 3,024 accessions, enough to call each one's
+_qSW5_ allele from its reads. Duan et al. (2017), who named the gene _GSE5_,
+split the alleles further than the callset above: GSE5 has no deletion, DEL1+IN1
+pairs the 950 bp deletion with a 367 bp insertion further along, and DEL2 is the
+1,212 bp deletion. `build_rice_gse5_haplotypes.sh` aligns each accession's reads
+over the locus to each allele and writes the call into the samples table's
+`GW5/GSE5 haplotype` column; the VCF holds the 3K's own SNPs.
+
+`rows.color` colors Duan's three alleles, and `scale.unknown` paints every other
+call, such as an insertion without its deletion, grey under **Other** in the
+legend:
+
+```json addtrack loc=chr5:5,374,001-5,392,000
+{
+  "type": "VariantTrack",
+  "trackId": "rice_gse5_3k",
+  "name": "3K Rice Genomes at qSW5, by subpopulation and qSW5 allele",
+  "assemblyNames": ["GCF_034140825.1"],
+  "adapter": {
+    "type": "VcfTabixAdapter",
+    "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.3k.vcf.gz",
+    "csi": true,
+    "samplesTsvLocation": {
+      "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.3k_samples.tsv"
+    }
+  },
+  "displays": [
+    {
+      "type": "LinearVariantDisplay",
+      "facet": {
+        "field": "subpopulation",
+        "sort": [
+          "XI-1A",
+          "XI-1B",
+          "XI-2",
+          "XI-3",
+          "XI-adm",
+          "cA (Aus)",
+          "cB (Bas)",
+          "GJ-trp",
+          "GJ-sbtrp",
+          "GJ-tmp",
+          "GJ-adm",
+          "admix"
+        ]
+      },
+      "rows": {
+        "color": {
+          "field": "GW5/GSE5 haplotype",
+          "scale": {
+            "domain": ["GSE5", "DEL1+IN1", "DEL2"],
+            "range": ["#00b894", "#f47230", "#6a4ce2"],
+            "unknown": "#c8c8c8"
+          }
+        }
+      },
+      "records": { "labels": { "name": { "show": false } }, "height": 40 }
+    }
+  ]
+}
+```
+
+An LD triangle over the 3K's indica accessions shows which SNPs travel with the
+alleles. The table is PLINK's `--r2` output with the alleles entered as
+variants, so `DEL1` and `IN1` label their own columns, beside the 3K SNP at the
+indica scan's highest point (`44K_lead_id5002721`):
+
+```json addtrack
+{
+  "type": "LDTrack",
+  "trackId": "rice_gse5_ld",
+  "name": "LD at qSW5, 3K indica (r²)",
+  "assemblyNames": ["GCF_034140825.1"],
+  "adapter": {
+    "type": "PlinkLDTabixAdapter",
+    "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.ld.gz",
+    "csi": true
+  },
+  "displayDefaults": {
+    "variantLayout": "columns",
+    "legend": { "show": true },
+    "labels": { "name": { "show": true } },
+    "connectors": { "height": 90 }
+  }
+}
+```
+
+Open the genes, the 3K rows and the LD triangle at `chr5:5,374,001-5,392,000`:
+
+<Figure caption="qSW5 with the 3K Rice Genomes, one row per accession, banded by subpopulation and tinted by qSW5 allele, over an LD triangle of the indica accessions in which DEL1, IN1 and the 44K lead SNP are named." src="/img/pangenome/rice_gse5_3k.png" />
+
+The shares of each allele among the accessions with a call, beside Duan et
+al.'s, come from `rice_gse5.freq.tsv`, which the build script writes. Other
+calls make up the rest of each row:
+
+| Group                       | Called | GSE5 | DEL1+IN1 | DEL2 |
+| --------------------------- | ------ | ---- | -------- | ---- |
+| 3K indica                   | 1,138  | 51.5 | 43.2     | 0.6  |
+| Duan et al. (2017) indica   | 141    | 48.2 | 46.1     | 5.7  |
+| 3K temperate japonica       | 279    | 12.5 | 1.1      | 80.3 |
+| 3K japonica, all            | 759    | 36.0 | 5.9      | 45.8 |
+| Duan et al. (2017) japonica | 91     | 11.0 | 7.7      | 81.3 |
+
+The **Share** button in the header gives a link to the session. A track read
+from a file on your computer opens empty for whoever follows the link, so put
+the files on a web server first to share them.
 
 ## Open the Pup1 insertion as lanes
 
@@ -651,6 +922,33 @@ bash build_rice_pangenome.sh rice_pangenome   # writes ./rice_pangenome/
 
 Point each track's `uri` at the files it writes to open your own run.
 
+Two more scripts build the grain-width tracks, with the tools in
+[`rice_gwas.environment.yml`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/rice_gwas.environment.yml).
+[`build_rice_gwas.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rice_gwas.sh):
+
+- downloads IRGSP-1.0 and AGIS-1.0 and aligns them chromosome by chromosome, for
+  a chain from one to the other
+- fetches the 44K scan's p-values, the panel's genotypes and phenotypes, and the
+  3K's SNPs at _qSW5_ with Wang et al. (2018)'s subpopulations
+- writes the scan table, the two VCFs and their samples tables, lifted to
+  AGIS-1.0
+
+[`build_rice_gse5_haplotypes.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rice_gse5_haplotypes.sh)
+then reads each 3K accession's reads over _qSW5_ from the 3K's public BAMs,
+calls its allele, checks the calls against the reads spanning each deletion's
+junction, and writes the samples table, the allele shares and the LD table. It
+makes one range request per accession, about 3,000 in all:
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/rice_gwas.environment.yml
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_rice_gwas.sh
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_rice_gse5_haplotypes.sh
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/plot_rice_gse5_shares.py
+micromamba create -y -f rice_gwas.environment.yml
+micromamba run -n rice-gwas bash build_rice_gwas.sh rice_gwas   # writes ./rice_gwas/
+JOBS=8 micromamba run -n rice-gwas bash build_rice_gse5_haplotypes.sh rice_gwas
+```
+
 ## See also
 
 - [](/docs/tutorials/pangenome_fly)
@@ -667,6 +965,12 @@ Point each track's `uri` at the files it writes to open your own run.
   [Positional cloning of rice semidwarfing gene, sd-1: rice "green revolution gene" encodes a mutant enzyme involved in gibberellin synthesis](https://doi.org/10.1093/dnares/9.1.11)
 - Lee et al. (2015).
   [Influence of multi-gene allele combinations on grain size of rice and development of a regression equation model to predict grain parameters](https://doi.org/10.1186/s12284-015-0066-1)
+- Zhao et al. (2011).
+  [Genome-wide association mapping reveals a rich genetic architecture of complex traits in Oryza sativa](https://doi.org/10.1038/ncomms1467)
+- Duan et al. (2017).
+  [Natural variation in the promoter of GSE5 contributes to grain size diversity in rice](https://doi.org/10.1016/j.molp.2017.03.009)
+- Wang et al. (2018).
+  [Genomic variation in 3,010 diverse accessions of Asian cultivated rice](https://doi.org/10.1038/s41586-018-0063-9)
 - Gamuyao et al. (2012).
   [The protein kinase Pstol1 from traditional rice confers tolerance of phosphorus deficiency](https://doi.org/10.1038/nature11346)
 - Heuer et al. (2009).
