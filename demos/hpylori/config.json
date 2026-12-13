@@ -145,7 +145,8 @@
       "adapter": {
         "type": "PairwiseIndexedPAFAdapter",
         "uri": "26695_vs_j99.pif.gz",
-        "csi": true
+        "csi": true,
+        "assemblyNames": ["GCF_000982695.1", "GCF_000307795.1"]
       }
     },
     {
@@ -156,7 +157,8 @@
       "adapter": {
         "type": "PairwiseIndexedPAFAdapter",
         "uri": "26695_vs_chc155.pif.gz",
-        "csi": true
+        "csi": true,
+        "assemblyNames": ["GCF_025998455.1", "GCF_000307795.1"]
       }
     },
     {
@@ -167,7 +169,8 @@
       "adapter": {
         "type": "PairwiseIndexedPAFAdapter",
         "uri": "chc155_vs_j99.pif.gz",
-        "csi": true
+        "csi": true,
+        "assemblyNames": ["GCF_000982695.1", "GCF_025998455.1"]
       }
     },
     {
