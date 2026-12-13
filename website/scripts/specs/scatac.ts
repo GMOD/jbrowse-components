@@ -35,14 +35,14 @@ export const scatacSpecs: ScreenshotSpec[] = [
     // the app sizes to its content, so a taller viewport only adds slack
     viewportHeight: 680,
   },
-  // The same two loci with AlphaGenome 2's predictions under the measured rows,
-  // from scripts/build_alphagenome2_singlecell.sh. Over six marker loci at
-  // build time, a predicted row's cell-type-specific signal matched its own
-  // measured row at r 0.69 on average; MS4A1's T rows were the weakest match,
-  // which this frame shows.
+  // The same two loci in one 10x Multiome experiment: the measured ATAC of each
+  // RNA label above AlphaGenome 2's scATAC conditioned on that label's own RNA
+  // counts, from scripts/build_alphagenome2_singlecell.sh. At CD8A the predicted
+  // CD8 T row has the upstream enhancer peaks the measured row has; at MS4A1
+  // the predicted CD8 T row opens the promoter, which the measured one does not.
   {
     mode: 'url',
-    name: 'scatac/pbmc5k_predicted_vs_measured',
+    name: 'scatac/pbmc_multiome_predicted_vs_measured',
     url: sessionSpec(
       'https://jbrowse.org/demos/alphagenome2_singlecell/config.json',
       {
@@ -57,8 +57,8 @@ export const scatacSpecs: ScreenshotSpec[] = [
                 displayMode: 'compact',
                 height: 70,
               },
-              { trackId: 'pbmc5k_scatac_pseudobulk_hg38', height: 300 },
-              { trackId: 'ag2_pbmc_scatac_predicted', height: 300 },
+              { trackId: 'pbmc_multiome_scatac_measured', height: 300 },
+              { trackId: 'pbmc_multiome_scatac_predicted', height: 300 },
             ],
           },
         ],
