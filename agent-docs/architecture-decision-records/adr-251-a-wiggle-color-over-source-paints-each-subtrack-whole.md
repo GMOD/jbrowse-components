@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "The wiggle display's `encoding.color` takes a `field`, `score` or `source`; `source` paints each subtrack its row color on both sides of the `origin`, and an unwritten color means `source` on bars, points and lines"
+summary: "The wiggle display's `encoding.color` takes a `field`, `score` or `source`; `source` paints each subtrack its row color on both sides of the `origin`, a heatmap fading it from white there, and an unwritten color means `source` on bars, points and lines"
 ---
 
 # ADR-251: A wiggle color over source paints each subtrack whole
@@ -43,8 +43,8 @@ review's second color finding, is open below.
   the rule `rowColorPaintsMarks` stated before, now named as a field; a
   heatmap writing nothing ramps the score. A written scale with no field maps
   `score`, the schema's `impliedField`.
-- **A heatmap over a written `source`** paints each subtrack one flat color,
-  and the display's corner notice says the score goes unencoded.
+- **A heatmap over a written `source`** fades each subtrack from white at the
+  `origin` to its color (amended 2026-12-13, below).
 - `wiggleColorsBySource` is the one rule, which the model and
   `wiggleTables` read; the plot color line reads the colors it hands each
   source (`markSources`). `perSource` leaves gpuProps, since a source's own
@@ -110,6 +110,25 @@ there replaces them, and stays editable; on a multi-row wiggle it lives in
 Edit plot.... Where a written plot color keeps the row colors off the marks,
 a Color by choice parks it in the same action (`colorRowsBy`), and a row's
 swatch draws as the label's bar ([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)).
+
+## Amended 2026-12-13: a heatmap over source fades each row
+
+Colin's call. The flat row color left the score unencoded on the one mark
+that has no y position to carry it. Each cell now fades its row's color from
+white at the `origin` by its score across the y domain, on both sides of it,
+as bars paint the row color on both sides: lightness carries the score and
+hue the subtrack. A row with no color fades to the score's pair, which is the
+default heatmap's picture for that row.
+
+- The default, a heatmap writing no color, stays the one shared ramp: the
+  copy-number heatmap grouped by population that set it on 2026-10-20 still
+  reads one scale across every row.
+- `rampFadeT` in colorRampLut.slang is the fade, which the density shader
+  runs under `rampLut == RAMP_LUT_ROW_FADE` and Canvas2D, the SVG export and
+  `wiggleTables` round per channel.
+- The score key is a white-to-grey bar over the y domain, since the heatmap
+  has no axis and the row key already names the hues; the threshold key's
+  rows about the `origin` go. The corner notice goes.
 
 ## Rejected
 
