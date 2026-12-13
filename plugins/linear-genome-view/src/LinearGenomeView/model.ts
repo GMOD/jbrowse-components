@@ -142,6 +142,7 @@ import type { MenuItem } from '@jbrowse/core/ui'
 import type { AssemblyManager, ParsedLocString } from '@jbrowse/core/util'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 import type { BlockSet, ContentBlock } from '@jbrowse/core/util/blockTypes'
+import type { LaunchTrackOptions } from '@jbrowse/core/util/tracks'
 import type { Region } from '@jbrowse/core/util/types'
 import type { ViewStatus } from '@jbrowse/core/util/viewStatus'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
@@ -1777,17 +1778,10 @@ export function stateModelFactory(pluginManager: PluginManager) {
        */
       async launchTrack(
         trackId: string,
-        initialSnapshot = {},
-        displayInitialSnapshot = {},
-        inlineConf?: Record<string, unknown>,
+        options: LaunchTrackOptions = {},
+        ...extra: never[]
       ) {
-        return launchTrackGeneric(
-          self,
-          trackId,
-          initialSnapshot,
-          displayInitialSnapshot,
-          inlineConf,
-        )
+        return launchTrackGeneric(self, trackId, options, extra)
       },
       /**
        * #action

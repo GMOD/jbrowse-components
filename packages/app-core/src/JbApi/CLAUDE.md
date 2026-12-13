@@ -8,8 +8,8 @@ JBrowse Web.
   route missing there is one it never takes; trim inside a topic rather than
   dropping routes.
 - **Before cutting a helper, drive the route you would name instead.**
-  `view.launchTrack` drops settings written in its second slot silently, so the
-  docs teach settings third until the planned reshape; `readConfObject` handed a
-  model reads the MODEL's member, where `getConf` reads the config's
+  `view.launchTrack(trackId, { settings })` refuses a key outside its record, so
+  settings written bare reach the settle's notifications; `readConfObject`
+  handed a model reads the MODEL's member, where `getConf` reads the config's
   (`getConf.test.ts`). `jb.rootModel` is the browser agent's only handle on the
   root model.

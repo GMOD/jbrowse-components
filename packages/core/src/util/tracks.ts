@@ -1055,7 +1055,9 @@ function restyleShown<T extends ShownTrack>(
     if (target) {
       const record = pluginManager.resolveDisplayTypeRecord(target.type)
       if (record && !record.isStateModelLoaded) {
-        void launchTrackGeneric(self, trackId, {}, displayInitialSnapshot)
+        void launchTrackGeneric(self, trackId, {
+          settings: displayInitialSnapshot,
+        })
         return undefined
       }
       track.replaceDisplay(
@@ -1577,13 +1579,11 @@ export function showTrackGeneric(
     // track a tick late; a caller that needs it back awaits launchTrack
     const displayRecord = pluginManager.resolveDisplayTypeRecord(displayType)
     if (displayRecord && !displayRecord.isStateModelLoaded) {
-      void launchTrackGeneric(
-        self,
-        trackId,
-        initialSnapshot,
-        displayInitialSnapshot,
+      void launchTrackGeneric(self, trackId, {
+        snapshot: initialSnapshot,
+        settings: displayInitialSnapshot,
         inlineConf,
-      )
+      })
       return undefined
     }
 
@@ -1808,12 +1808,62 @@ function warmTrackAdapter(
   }
 }
 
+/**
+ * `launchTrack`'s second argument on every view; a synteny view's also takes
+ * `level`, the band to show the track on.
+ */
+export interface LaunchTrackOptions {
+  settings?: DisplayInitialSnapshot
+  snapshot?: object
+  inlineConf?: Record<string, unknown>
+}
+
+export const launchTrackOptionKeys = ['settings', 'snapshot', 'inlineConf']
+
+/**
+ * Why a `launchTrack` call is not the options-record form, or undefined when
+ * it is. The positional form it replaced put a track snapshot second and
+ * display settings third, so settings written second were dropped silently.
+ */
+export function launchTrackFormError(
+  options: unknown,
+  extra: readonly unknown[],
+  keys: readonly string[] = launchTrackOptionKeys,
+) {
+  const form = `launchTrack(trackId, { ${keys.join(', ')} }), display settings under settings: launchTrack(trackId, { settings: { height: 200 } })`
+  const isRecord =
+    typeof options === 'object' && options !== null && !Array.isArray(options)
+  const strayKeys = isRecord
+    ? Object.keys(options).filter(key => !keys.includes(key))
+    : []
+  return extra.length > 0 || (!isRecord && options !== undefined)
+    ? `launchTrack takes ${form}. It was called with the positional arguments of an earlier v5 beta`
+    : strayKeys.length > 0
+      ? `launchTrack takes ${form}. ${strayKeys.join(', ')} is not one of its options`
+      : undefined
+}
+
 export async function launchTrackGeneric(
   self: GenericView,
   id: string,
-  initialSnapshot: object = {},
-  displayInitialSnapshot: DisplayInitialSnapshot = {},
-  inlineConf?: Record<string, unknown>,
+  options: LaunchTrackOptions = {},
+  extra: readonly unknown[] = [],
+) {
+  const formError = launchTrackFormError(options, extra)
+  if (formError) {
+    getNotificationSink(self).notifyError(formError)
+  }
+  return formError ? undefined : launchTrackRecord(self, id, options)
+}
+
+async function launchTrackRecord(
+  self: GenericView,
+  id: string,
+  {
+    snapshot: initialSnapshot = {},
+    settings: displayInitialSnapshot = {},
+    inlineConf,
+  }: LaunchTrackOptions,
 ) {
   const { pluginManager } = getEnv(self)
   const trackId = inlineConf ? id : canonicalTrackId(getSession(self), id)

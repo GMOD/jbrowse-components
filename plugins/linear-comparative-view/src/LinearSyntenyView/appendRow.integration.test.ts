@@ -310,8 +310,8 @@ test('the view menu Tracks row holds each shown synteny track menu, per row pair
   const { view } = await openStack(3)
   expect(labelsOf(view.menuItems())).not.toContain('Tracks')
 
-  await view.launchTrack('synteny0', 0)
-  await view.launchTrack('synteny1', 1)
+  await view.launchTrack('synteny0', { level: 0 })
+  await view.launchTrack('synteny1', { level: 1 })
   const tracks = subMenuNamed(view.menuItems(), 'Tracks')
   expect(labelsOf(tracks)).toEqual([
     'volvox0 → volvox1',
@@ -326,7 +326,7 @@ test('the view menu Tracks row holds each shown synteny track menu, per row pair
 
 test('one row pair lists its tracks with no subheader', async () => {
   const { view } = await openStack(2)
-  await view.launchTrack('synteny0', 0)
+  await view.launchTrack('synteny0', { level: 0 })
   expect(labelsOf(subMenuNamed(view.menuItems(), 'Tracks'))).toEqual([
     'synteny0',
   ])

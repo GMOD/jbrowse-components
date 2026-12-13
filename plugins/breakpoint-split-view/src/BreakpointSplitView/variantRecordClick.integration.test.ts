@@ -65,7 +65,7 @@ test.each(['LinearVariantDisplay', 'LinearMarkDisplay'])(
     view.setWidth(800)
     await when(() => view.initialized, { timeout: 20000 })
     const row = view.views[0]!
-    await row.launchTrack('calls', {}, { type: displayType })
+    await row.launchTrack('calls', { settings: { type: displayType } })
     const display = row.tracks[0]!.displays[0]!
     expect(display.type).toBe(displayType)
     const [slim] = await session.rpcManager.call(

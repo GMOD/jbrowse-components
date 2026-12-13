@@ -124,7 +124,7 @@ test('an edited session track deleted and put back keeps its edit past the save 
       trackId: 'my_gc',
       name: 'My GC',
     })
-    await view.launchTrack('my_gc', {}, { height: 222 })
+    await view.launchTrack('my_gc', { settings: { height: 222 } })
 
     deleteFromMenu(session, view, 'my_gc')
     clickUndo(session, 'Deleted My GC')

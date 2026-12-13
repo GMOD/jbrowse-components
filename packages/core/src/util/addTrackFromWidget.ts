@@ -182,7 +182,7 @@ export function addTracksFromWidget({
   const shown = (async () => {
     for (const { conf, inline } of toShow) {
       await (inline
-        ? trackContainer?.launchTrack(conf.trackId, {}, {}, conf)
+        ? trackContainer?.launchTrack(conf.trackId, { inlineConf: conf })
         : trackContainer?.launchTrack(conf.trackId))
     }
   })()

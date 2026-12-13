@@ -349,9 +349,9 @@ try {
   // view, which is exactly the shape that used to pass through and land on the
   // linear default.
   const wrongDisplay = await run(`
-    await jb.session.views[0].launchTrack('volvox_filtered_vcf', {}, {
+    await jb.session.views[0].launchTrack('volvox_filtered_vcf', { settings: {
       type: 'ChordVariantDisplay',
-    })
+    } })
     return {
       shown: jb.sessionSummary().views[0].tracks.map(t => t.trackId),
     }`)

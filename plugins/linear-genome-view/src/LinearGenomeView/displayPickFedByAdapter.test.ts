@@ -123,7 +123,7 @@ test('a declared display the adapter cannot feed is never opened', async () => {
     'SubgraphDisplay',
   )
 
-  await view.launchTrack('genes', {}, { type: 'SubgraphDisplay' })
+  await view.launchTrack('genes', { settings: { type: 'SubgraphDisplay' } })
   expect(track.activeDisplay.type).not.toBe('SubgraphDisplay')
   expect(session.snackbarMessages.at(-1).message).toContain(
     'cannot be shown as "SubgraphDisplay"',
@@ -137,7 +137,9 @@ test('a requested display type nothing registers is refused', async () => {
   const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
   const { session, view } = await setup()
   expect(
-    await view.launchTrack('genes', {}, { type: 'LinearBasikDisplay' }),
+    await view.launchTrack('genes', {
+      settings: { type: 'LinearBasikDisplay' },
+    }),
   ).toBeUndefined()
   expect(view.tracks).toHaveLength(0)
   expect(session.snackbarMessages.at(-1).message).toContain(

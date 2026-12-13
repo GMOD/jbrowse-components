@@ -35,13 +35,11 @@ test('showTrack with an explicit display type attaches that display’s config',
   ) as {
     trackId: string
   }
-  await view.launchTrack(
-    added.trackId,
-    {},
-    {
+  await view.launchTrack(added.trackId, {
+    settings: {
       type: 'LinearMarkDisplay',
     },
-  )
+  })
   const display = view.tracks.find(t => t.trackId === added.trackId)!
     .displays[0]!
   expect(display.type).toBe('LinearMarkDisplay')

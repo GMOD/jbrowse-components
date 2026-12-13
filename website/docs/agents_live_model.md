@@ -69,12 +69,12 @@ The model routes:
   `{ trackId, name, type, assemblyNames, category, description }`. A hub's
   catalog runs to thousands of rows, so filter it in code and return the ids:
   `jb.session.trackCatalog.filter(t => …).map(t => t.trackId)`.
-- `await view.launchTrack(trackId, {}, settings)` shows a catalog track in a
-  linear view, or restyles a shown one; settings go **third**, since the second
-  slot is the track's snapshot. A track on none of the view's assemblies, and a
-  settings key that did not land, reach the settle's `notifications`. On a
-  synteny view, `view.trackContainers[i].launchTrack(...)` puts it on band `i`,
-  and refuses a two-assembly track not between its rows.
+- `await view.launchTrack(trackId, { settings })` shows a catalog track in a
+  linear view, or restyles a shown one. A track on none of the view's
+  assemblies, and a settings key that did not land, reach the settle's
+  `notifications`. On a synteny view,
+  `view.launchTrack(trackId, { level: i, settings })` puts it on band `i`, and
+  refuses a two-assembly track not between its rows.
 - `view.getTrack(trackId)` is a linear view's shown track, or `undefined`.
 - `view.visibleRegions` is the visible region in whole bases
   (`{ assemblyName, refName, start, end }`); it throws until the view has a
@@ -196,7 +196,9 @@ view.navToLocString('BRCA1') // async; a gene name goes through text search and
 // SHOWS the track whose index answered — 4th arg { showHitTrack: false } stops that;
 // a name hitting several places resolves false without moving, and the settle's
 // dialog.searchPicker lists the places
-await view.launchTrack('mytrack', {}, { height: 300, displayMode: 'compact' })
+await view.launchTrack('mytrack', {
+  settings: { height: 300, displayMode: 'compact' },
+})
 view.hideTrack('mytrack')
 // a shown track's live display model (getters are rich) — find by trackId,
 // view.tracks is every shown track; activeDisplay is the one being drawn
@@ -205,7 +207,9 @@ const display = view.getTrack('mytrack').activeDisplay
 display.selectFeature(feature)
 // the same track drawn by another of its display types, shown or not; a type
 // this view cannot draw is refused, naming `compatibleDisplays`, the ones it can
-await view.launchTrack('mytrack', {}, { type: 'LinearVariantDisplay' })
+await view.launchTrack('mytrack', {
+  settings: { type: 'LinearVariantDisplay' },
+})
 ```
 
 `jb.rootModel.setSession(saved)` puts a session back, `saved` being an earlier
@@ -296,8 +300,9 @@ on a field.
   off the live node.
 - `launchTrack` on an already shown track applies the inline settings it was
   given through `track.applyDisplaySettings(settings)`, so
-  `view.launchTrack(trackId, {}, { height })` restyles a shown track as well as
-  opening a new one. Every route puts each key through the same slot machinery.
+  `view.launchTrack(trackId, { settings: { height } })` restyles a shown track
+  as well as opening a new one. Every route puts each key through the same slot
+  machinery.
 - A misspelled key on a spec's track entry — one that is neither a config slot
   nor something the display has — raises an error notification naming it. A spec
   returns no value, so the notification is the report, and the track does not
@@ -337,7 +342,7 @@ More detail on the building helpers:
   through a `set<Key>` action, which you call yourself; `display-prop` for a
   property of the display, which a first show or a display switch takes from
   settings; and `display-type` for `type`, which `applyDisplaySettings` never
-  switches, while `view.launchTrack(trackId, {}, { type })` does.
+  switches, while `view.launchTrack(trackId, { settings: { type } })` does.
 - An assembly alias resolves with
   `jb.session.assemblyManager.getCanonicalAssemblyName(name)`.
 - `takeLaunchSettingsReport(settings)` from

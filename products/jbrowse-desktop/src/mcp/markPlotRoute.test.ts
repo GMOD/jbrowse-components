@@ -70,8 +70,8 @@ test('an agent reads a plot as JSON, checks a draft, and applies it to two track
     type: 'LinearMarkDisplay',
     marks: [{ mark: 'bar', encoding: { y: 'score' } }],
   }
-  await view.launchTrack('a', {}, settings)
-  await view.launchTrack('b', {}, settings)
+  await view.launchTrack('a', { settings })
+  await view.launchTrack('b', { settings })
   const a = view.getTrack('a')!.activeDisplay as unknown as MarkPlotDisplay
   const b = view.getTrack('b')!.activeDisplay as unknown as MarkPlotDisplay
 

@@ -111,7 +111,7 @@ import type { MenuItem } from '@jbrowse/core/ui'
 import type { LegendSpec } from '@jbrowse/core/ui/legendSpec'
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 import type { AlignmentData } from '@jbrowse/core/util/diagonalizeRegions'
-import type { TrackInit } from '@jbrowse/core/util/tracks'
+import type { LaunchTrackOptions, TrackInit } from '@jbrowse/core/util/tracks'
 import type { Region } from '@jbrowse/core/util/types'
 import type { ViewStatus } from '@jbrowse/core/util/viewStatus'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
@@ -1431,15 +1431,10 @@ function stateModelFactory(pluginManager: PluginManager) {
        */
       async launchTrack(
         trackId: string,
-        initialSnapshot = {},
-        displayInitialSnapshot = {},
+        options: LaunchTrackOptions = {},
+        ...extra: never[]
       ) {
-        return launchTrackGeneric(
-          self,
-          trackId,
-          initialSnapshot,
-          displayInitialSnapshot,
-        )
+        return launchTrackGeneric(self, trackId, options, extra)
       },
       /**
        * #action

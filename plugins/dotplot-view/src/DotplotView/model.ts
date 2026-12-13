@@ -79,7 +79,10 @@ import type { ViewExportSvgOptions } from '@jbrowse/core/svg/exportViewSvg'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { PxToBpResult } from '@jbrowse/core/util/Base1DUtils'
 import type { HighlightType } from '@jbrowse/core/util/highlights'
-import type { DisplayInitialSnapshot } from '@jbrowse/core/util/tracks'
+import type {
+  DisplayInitialSnapshot,
+  LaunchTrackOptions,
+} from '@jbrowse/core/util/tracks'
 import type { ViewStatus } from '@jbrowse/core/util/viewStatus'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
 import type { IAnyStateTreeNode, Instance } from '@jbrowse/mobx-state-tree'
@@ -1357,17 +1360,10 @@ export default function stateModelFactory(pm: PluginManager) {
          */
         async launchTrack(
           trackId: string,
-          initialSnapshot: object = {},
-          displayInitialSnapshot: DisplayInitialSnapshot = {},
-          inlineConf?: Record<string, unknown>,
+          options: LaunchTrackOptions = {},
+          ...extra: never[]
         ) {
-          return launchTrackGeneric(
-            self,
-            trackId,
-            initialSnapshot,
-            displayInitialSnapshot,
-            inlineConf,
-          )
+          return launchTrackGeneric(self, trackId, options, extra)
         },
         /**
          * #action

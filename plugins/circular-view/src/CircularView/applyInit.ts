@@ -15,8 +15,10 @@ export interface CircularViewInitSelf extends IStateTreeNode {
   setDisplayedRegions: (regions: Region[]) => void
   launchTrack: (
     trackId: string,
-    trackSnapshot?: Record<string, unknown>,
-    displaySnapshot?: Record<string, unknown>,
+    options?: {
+      snapshot?: Record<string, unknown>
+      settings?: Record<string, unknown>
+    },
   ) => Promise<unknown>
   beginAutoDiagonalize: (requested: boolean) => void
   finishAutoDiagonalize: () => void
@@ -111,7 +113,10 @@ export async function applyInit(
         'warning',
       )
     }
-    await self.launchTrack(trackId, trackSnapshot, displaySnapshot)
+    await self.launchTrack(trackId, {
+      snapshot: trackSnapshot,
+      settings: displaySnapshot,
+    })
   }
   // a default reorder with no ribbons to order by lowers the gate instead
   if (reorder && (init.autoDiagonalize || self.canDiagonalize)) {

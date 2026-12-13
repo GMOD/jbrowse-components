@@ -22,6 +22,7 @@ import type { MenuItem } from '../../ui/index.ts'
 import type { HighlightType } from '../highlights.ts'
 import type { Feature } from '../simpleFeature.ts'
 import type { TrackConfigChange } from '../trackConfigDelta.ts'
+import type { LaunchTrackOptions } from '../tracks.ts'
 import type { UriLocation } from './data.ts'
 import type { JBrowseConfigModel, RootConfigModel } from './jbrowseConfig.ts'
 import type { RenderingServices } from './renderingServices.ts'
@@ -816,9 +817,7 @@ export interface TrackContainer {
    */
   launchTrack: (
     trackId: string,
-    initialSnapshot?: object,
-    displayInitialSnapshot?: Record<string, unknown>,
-    inlineConf?: Record<string, unknown>,
+    options?: LaunchTrackOptions,
   ) => Promise<unknown>
   launchToggleTrack: (trackId: string) => Promise<unknown>
   hideTrack: (trackId: string) => unknown

@@ -237,9 +237,9 @@ async function applyInitSyntenyTracks(
   for (const [i, entries] of levels.entries()) {
     for (const entry of entries) {
       if (typeof entry === 'string') {
-        await self.launchTrack(entry, i)
+        await self.launchTrack(entry, { level: i })
       } else {
-        await self.launchTrack(entry.trackId, i, {}, {}, entry)
+        await self.launchTrack(entry.trackId, { level: i, inlineConf: entry })
       }
     }
   }

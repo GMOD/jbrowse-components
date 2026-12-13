@@ -268,20 +268,15 @@ test('a view-local track config goes out with the view', async () => {
       ) => unknown
       launchTrack: (
         id: string,
-        initialSnapshot?: object,
-        displaySnapshot?: object,
-        inlineConf?: Record<string, unknown>,
+        options?: { inlineConf?: Record<string, unknown> },
       ) => Promise<unknown>
       tracks: { configuration: AnyConfigurationModel }[]
     }[]
   }
 
   await act(async () => {
-    await synteny.views[1]!.launchTrack(
-      'view-local',
-      {},
-      {},
-      {
+    await synteny.views[1]!.launchTrack('view-local', {
+      inlineConf: {
         type: 'FeatureTrack',
         trackId: 'view-local',
         name: 'segments',
@@ -293,7 +288,7 @@ test('a view-local track config goes out with the view', async () => {
           ],
         },
       },
-    )
+    })
   })
 
   // resolved, and from the track rather than from anything the session holds
@@ -428,14 +423,11 @@ test('an inline view-local config survives a session round trip', async () => {
   )) as unknown as {
     launchTrack: (
       trackId: string,
-      level?: number,
-      initialSnapshot?: object,
-      displaySnapshot?: object,
-      inlineConf?: Record<string, unknown>,
+      options?: { level?: number; inlineConf?: Record<string, unknown> },
     ) => Promise<unknown>
   }
   await act(async () => {
-    await built.launchTrack('view-local-synteny', 0, {}, {}, inlineConf)
+    await built.launchTrack('view-local-synteny', { level: 0, inlineConf })
   })
 
   // what a share link carries: JSON, so anything MST could not serialize is gone

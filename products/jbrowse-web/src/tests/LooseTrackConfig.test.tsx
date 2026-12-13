@@ -93,16 +93,13 @@ test('a loose config passed to showTrack as an inline conf expands too', async (
     assembly: 'volvox',
     loc: 'ctgA:1..1000',
   }) as LinearGenomeViewModel
-  const track = await view.launchTrack(
-    'loose_inline',
-    {},
-    {},
-    {
+  const track = await view.launchTrack('loose_inline', {
+    inlineConf: {
       trackId: 'loose_inline',
       uri: 'volvox.filtered.vcf.gz',
       assemblyNames: ['volvox'],
     },
-  )
+  })
 
   expect(session.snackbarMessages).toEqual([])
   expect(track).toBeDefined()
@@ -130,14 +127,16 @@ test('a loose inline conf with no trackId takes the one showTrack was given', as
   }) as LinearGenomeViewModel
   const inline = { uri: 'volvox.filtered.vcf.gz', assemblyNames: ['volvox'] }
 
-  const track = await view.launchTrack('no_id_inline', {}, {}, inline)
+  const track = await view.launchTrack('no_id_inline', { inlineConf: inline })
   expect(session.snackbarMessages).toEqual([])
   expect(getSnapshot(track!.configuration)).toMatchObject({
     type: 'VariantTrack',
     trackId: 'no_id_inline',
   })
 
-  expect(await view.launchTrack('no_id_inline', {}, {}, inline)).toBe(track)
+  expect(await view.launchTrack('no_id_inline', { inlineConf: inline })).toBe(
+    track,
+  )
   expect(view.tracks).toHaveLength(1)
   expect(view.hideTrack('no_id_inline')).toBe(true)
   expect(view.tracks).toHaveLength(0)
@@ -152,16 +151,13 @@ test('an explicit trackId in the loose conf wins over the argument', async () =>
     assembly: 'volvox',
     loc: 'ctgA:1..1000',
   }) as LinearGenomeViewModel
-  const track = await view.launchTrack(
-    'ignored',
-    {},
-    {},
-    {
+  const track = await view.launchTrack('ignored', {
+    inlineConf: {
       trackId: 'explicit_id',
       uri: 'volvox.filtered.vcf.gz',
       assemblyNames: ['volvox'],
     },
-  )
+  })
   expect(getSnapshot(track!.configuration)).toMatchObject({
     trackId: 'explicit_id',
   })

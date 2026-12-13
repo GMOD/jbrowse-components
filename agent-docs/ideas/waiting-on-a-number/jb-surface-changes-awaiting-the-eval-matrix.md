@@ -54,8 +54,7 @@ catalog. Their calls in the
 - `jb.inspect()`, 2 and 18: `jb.mst.getMembers(node)` and
   `jb.mst.getSnapshot(node)`.
 - `jb.listTracks()`, 13 and 55: `jb.session.trackCatalog`, a new session getter.
-- `jb.addTrack`'s catalog form and showing half: `view.launchTrack(trackId, {},
-  settings)`; `jb.addTrack({ location })` stays and only adds the config. The
+- `jb.addTrack`'s catalog form and showing half: `view.launchTrack(trackId, { settings })`; `jb.addTrack({ location })` stays and only adds the config. The
   route counts both forms together: 2 and 26 calls.
 
 The model guards the tree routes needed went in with it: a view refuses a track

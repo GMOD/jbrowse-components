@@ -117,9 +117,10 @@ describe('the tree routes the agent docs name', () => {
       id: string
       launchTrack: (
         trackId: string,
-        initialSnapshot?: object,
-        displayInitialSnapshot?: Record<string, unknown>,
-        inlineConf?: Record<string, unknown>,
+        options?: {
+          settings?: Record<string, unknown>
+          inlineConf?: Record<string, unknown>
+        },
       ) => Promise<unknown>
       getTrack: (
         trackId: string,
@@ -203,7 +204,7 @@ describe('the tree routes the agent docs name', () => {
   it('reports what a first show wrote, and notifies what it did not', async () => {
     const { view, errors, heightOf } = await overTwoAssemblies()
     const settings = { height: 333, nonsense: 1 }
-    await view.launchTrack('here', {}, settings)
+    await view.launchTrack('here', { settings })
     expect(takeLaunchSettingsReport(settings)).toMatchObject({
       applied: ['height'],
       unapplied: [{ key: 'nonsense', reason: 'no-slot' }],
@@ -218,7 +219,7 @@ describe('the tree routes the agent docs name', () => {
     const { view, errors, heightOf } = await overTwoAssemblies()
     await view.launchTrack('here')
     const settings = { type: 'LinearHicDisplay', height: 333 }
-    await view.launchTrack('here', {}, settings)
+    await view.launchTrack('here', { settings })
     expect(takeLaunchSettingsReport(settings)).toMatchObject({
       applied: [],
       unapplied: [],
@@ -239,7 +240,9 @@ describe('the tree routes the agent docs name', () => {
   it('shows nothing when a first show fails, and notifies why', async () => {
     const { view, shown, errors } = await overTwoAssemblies()
     expect(
-      await view.launchTrack('here', {}, { type: 'LinearHicDisplay' }),
+      await view.launchTrack('here', {
+        settings: { type: 'LinearHicDisplay' },
+      }),
     ).toBeUndefined()
     expect(shown()).toEqual([])
     expect(errors()).toEqual([
@@ -251,11 +254,28 @@ describe('the tree routes the agent docs name', () => {
     const { view } = await overTwoAssemblies()
     await view.launchTrack('here')
     const settings = { parkedColors: { gene: 'red' } }
-    await view.launchTrack('here', {}, settings)
+    await view.launchTrack('here', { settings })
     expect(takeLaunchSettingsReport(settings)).toMatchObject({
       applied: [],
       unapplied: [{ key: 'parkedColors' }],
     })
+  })
+
+  it('refuses the positional form with an error notification naming the options record', async () => {
+    const { view, shown, errors } = await overTwoAssemblies()
+    // @ts-expect-error the positional form an earlier beta took
+    expect(await view.launchTrack('here', {}, { height: 333 })).toBeUndefined()
+    // @ts-expect-error the positional form an earlier beta took
+    expect(await view.launchTrack('here', 'settings')).toBeUndefined()
+    // @ts-expect-error the positional form an earlier beta took
+    expect(await view.launchTrack('here', { height: 333 })).toBeUndefined()
+    expect(shown()).toEqual([])
+    expect(errors()).toEqual([
+      expect.stringMatching(
+        /launchTrack takes launchTrack\(trackId, \{ settings, snapshot, inlineConf \}\).*positional arguments/,
+      ),
+      expect.stringMatching(/height is not one of its options/),
+    ])
   })
 
   it('refuses with an error notification a track on none of the assemblies the view shows', async () => {
@@ -304,12 +324,9 @@ describe('the tree routes the agent docs name', () => {
 
   it('leaves a track the caller hands its config inline to the caller', async () => {
     const { view, shown, errors } = await overTwoAssemblies()
-    await view.launchTrack(
-      'inline',
-      {},
-      {},
-      { ...track('inline'), assemblyNames: ['other'] },
-    )
+    await view.launchTrack('inline', {
+      inlineConf: { ...track('inline'), assemblyNames: ['other'] },
+    })
     expect(errors()).toEqual([])
     expect(shown()).toEqual(['inline'])
   })
@@ -373,6 +390,10 @@ describe('a real synteny view', () => {
       setWidth: (width: number) => void
       levels: { tracks: { configuration: { trackId: string } }[] }[]
       trackContainers: { launchTrack: (trackId: string) => Promise<unknown> }[]
+      launchTrack: (
+        trackId: string,
+        options?: { level?: number; settings?: object },
+      ) => Promise<unknown>
     }
     view.setWidth(800)
     await when(() => view.levels.length === 2)
@@ -452,13 +473,30 @@ describe('a real synteny view', () => {
     )
   })
 
-  it('refuses a launchTrack level that is not a band, with an error notification', async () => {
+  it('shows a track with its settings on the band its level names', async () => {
     const { session, view } = await jbOverStack()
-    const stack = view as unknown as {
-      launchTrack: (trackId: string, level?: unknown) => Promise<unknown>
-    }
-    expect(await stack.launchTrack('two_three', {})).toBeUndefined()
-    expect(await stack.launchTrack('two_three', 2)).toBeUndefined()
+    const settings = { hiddenFeatureKeys: [] }
+    await view.launchTrack('two_three', { level: 1, settings })
+    expect(takeLaunchSettingsReport(settings)).toMatchObject({
+      applied: ['hiddenFeatureKeys'],
+    })
+    expect(
+      view.levels.map(l => l.tracks.map(t => t.configuration.trackId)),
+    ).toEqual([[], ['two_three']])
+    expect(session.snackbarMessages.filter(m => m.level === 'error')).toEqual(
+      [],
+    )
+  })
+
+  it('refuses a launchTrack level that is not a band, and the positional form, with an error notification', async () => {
+    const { session, view } = await jbOverStack()
+    expect(await view.launchTrack('two_three', { level: 2 })).toBeUndefined()
+    // @ts-expect-error the positional form an earlier beta took
+    expect(await view.launchTrack('two_three', 1)).toBeUndefined()
+    expect(
+      // @ts-expect-error the positional form an earlier beta took
+      await view.launchTrack('two_three', { level: 1 }, {}),
+    ).toBeUndefined()
     expect(
       view.levels.map(l => l.tracks.map(t => t.configuration.trackId)),
     ).toEqual([[], []])
@@ -467,8 +505,10 @@ describe('a real synteny view', () => {
         .filter(m => m.level === 'error')
         .map(m => m.message),
     ).toEqual([
-      expect.stringMatching(/level the index of one of its 2 bands, not \{\}/),
       expect.stringMatching(/level the index of one of its 2 bands, not 2/),
+      expect.stringMatching(
+        /launchTrack\(trackId, \{ level, settings, snapshot, inlineConf \}\).*positional arguments/,
+      ),
     ])
   })
 })

@@ -598,10 +598,11 @@ return jb.loadSessionSpec({
 
 ## The same data under another display
 
-`await view.launchTrack(trackId, {}, { type })` draws a track as another of its
-display types, whether or not it is already shown, and the rest of the settings
-apply to the display it switched to. A type the view cannot draw is refused with
-a notification naming the ones it can, which `track.compatibleDisplays` lists.
+`await view.launchTrack(trackId, { settings: { type } })` draws a track as
+another of its display types, whether or not it is already shown, and the rest
+of the settings apply to the display it switched to. A type the view cannot draw
+is refused with a notification naming the ones it can, which
+`track.compatibleDisplays` lists.
 
 ```js
 const [view] = jb.session.views
@@ -609,7 +610,7 @@ const track = view.getTrack('volvox_test_vcf')
 const types = track.compatibleDisplays.map(d => d.type)
 const drawn = track.activeDisplay.type
 const next = types.find(type => type !== drawn)
-await view.launchTrack('volvox_test_vcf', {}, { type: next })
+await view.launchTrack('volvox_test_vcf', { settings: { type: next } })
 return {
   types,
   from: drawn,
@@ -672,7 +673,7 @@ await view.navToLocString('ctgA:20,000-30,000')
 for (const t of view.tracks.filter(t => t.type === 'VariantTrack')) {
   view.hideTrack(t.configuration.trackId)
 }
-await view.launchTrack('volvox_alignments', {}, { height: 150 })
+await view.launchTrack('volvox_alignments', { settings: { height: 150 } })
 return jb.waitReady()
 ```
 

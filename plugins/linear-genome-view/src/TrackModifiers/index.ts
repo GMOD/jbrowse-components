@@ -48,8 +48,10 @@ export interface ModifierView {
   }
   launchTrack: (
     trackId: string,
-    trackSnapshot?: object,
-    displaySnapshot?: object,
+    options?: {
+      snapshot?: object
+      settings?: Record<string, unknown>
+    },
   ) => Promise<{ displays: unknown[] } | undefined>
   showTrack: (
     trackId: string,
@@ -291,7 +293,10 @@ export async function launchTrackWithModifiers(
     displaySnapshot,
     launchSnapshot(launch),
   )
-  const opened = await view.launchTrack(trackId, trackSnapshot, launched)
+  const opened = await view.launchTrack(trackId, {
+    snapshot: trackSnapshot,
+    settings: launched,
+  })
   if (!opened) {
     return undefined
   }
@@ -319,7 +324,10 @@ export async function launchTrackInit(
   const { trackSnapshot, displaySnapshot, modifiers } = init
   const trackId = canonicalTrackId(session, init.trackId)
   if (modifiers.length === 0) {
-    await view.launchTrack(trackId, trackSnapshot, displaySnapshot)
+    await view.launchTrack(trackId, {
+      snapshot: trackSnapshot,
+      settings: displaySnapshot,
+    })
     return
   }
   const { type } = displaySnapshot
@@ -351,7 +359,10 @@ export async function launchTrackInit(
   // launchTrack reports its own failure, such as a display:
   // the track cannot open as
   if (!view.tracks.some(t => t.configuration.trackId === trackId)) {
-    await view.launchTrack(trackId, trackSnapshot, displaySnapshot)
+    await view.launchTrack(trackId, {
+      snapshot: trackSnapshot,
+      settings: displaySnapshot,
+    })
   }
   if (notes.length) {
     session.notify(notes.join('; '), 'warning')

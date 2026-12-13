@@ -32,8 +32,8 @@ function fakeView(configured?: Record<string, unknown>) {
       calls.push(snap)
       return track
     },
-    async launchTrack(_id: string, _t: unknown, snap: unknown) {
-      calls.push(snap)
+    async launchTrack(_id: string, { settings }: { settings?: unknown } = {}) {
+      calls.push(settings)
       view.tracks = [track]
       return track
     },

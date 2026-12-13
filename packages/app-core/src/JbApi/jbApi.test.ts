@@ -893,7 +893,7 @@ describe('addTrack in a browser', () => {
       // @ts-expect-error the showing keys being refused
       jb.addTrack({ trackId: 'volvox_alignments', settings: { height: 9 } }),
     ).rejects.toThrow(
-      "jb.addTrack adds a file to the session's tracks and shows nothing, so it does not take trackId, settings: show it, or any catalog track, with await view.launchTrack(trackId, {}, settings) on a linear view, or view.trackContainers[i].launchTrack(trackId, {}, settings) on a synteny band",
+      "jb.addTrack adds a file to the session's tracks and shows nothing, so it does not take trackId, settings: show it, or any catalog track, with await view.launchTrack(trackId, { settings }) on a linear view, or view.trackContainers[i].launchTrack(trackId, { settings }) on a synteny band",
     )
     await expect(
       // @ts-expect-error the showing keys being refused
@@ -902,7 +902,7 @@ describe('addTrack in a browser', () => {
     await expect(
       jb.addTrack({ location: 'volvox_alignments' }),
     ).rejects.toThrow(
-      '"volvox_alignments" is a trackId the catalog holds, and location takes a URL or an absolute path: show it, or any catalog track, with await view.launchTrack(trackId, {}, settings)',
+      '"volvox_alignments" is a trackId the catalog holds, and location takes a URL or an absolute path: show it, or any catalog track, with await view.launchTrack(trackId, { settings })',
     )
     await expect(jb.addTrack({})).rejects.toThrow(
       /needs a location, .*; a track the catalog already holds needs no adding/,

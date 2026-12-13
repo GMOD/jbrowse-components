@@ -41,7 +41,10 @@ import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeomet
 import type { OffscreenMateHit } from './offscreenMateStrip.ts'
 import type { ParentViewDuck, RowPair } from './parentViewDuck.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
-import type { DisplayInitialSnapshot } from '@jbrowse/core/util/tracks'
+import type {
+  DisplayInitialSnapshot,
+  LaunchTrackOptions,
+} from '@jbrowse/core/util/tracks'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 import type { DisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
 import type { ComparativeSurface } from '@jbrowse/synteny-core'
@@ -143,17 +146,10 @@ export function linearSyntenyViewHelperModelFactory(
        */
       async launchTrack(
         trackId: string,
-        initialSnapshot: object = {},
-        displayInitialSnapshot: DisplayInitialSnapshot = {},
-        inlineConf?: Record<string, unknown>,
+        options: LaunchTrackOptions = {},
+        ...extra: never[]
       ) {
-        return launchTrackGeneric(
-          self,
-          trackId,
-          initialSnapshot,
-          displayInitialSnapshot,
-          inlineConf,
-        )
+        return launchTrackGeneric(self, trackId, options, extra)
       },
       /**
        * #action

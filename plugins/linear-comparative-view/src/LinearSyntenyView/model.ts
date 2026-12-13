@@ -15,6 +15,10 @@ import {
   MIN_BAND_HEIGHT,
   scaleBandHeights,
 } from '@jbrowse/core/util/bandHeight'
+import {
+  launchTrackFormError,
+  launchTrackOptionKeys,
+} from '@jbrowse/core/util/tracks'
 import { ElementId } from '@jbrowse/core/util/types/mst'
 import { computeViewStatus, viewLoading } from '@jbrowse/core/util/viewStatus'
 import {
@@ -96,7 +100,10 @@ import type {
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { TrackContainer } from '@jbrowse/core/util'
-import type { DisplayInitialSnapshot } from '@jbrowse/core/util/tracks'
+import type {
+  DisplayInitialSnapshot,
+  LaunchTrackOptions,
+} from '@jbrowse/core/util/tracks'
 import type { ViewStatus } from '@jbrowse/core/util/viewStatus'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
 import type { Instance, SnapshotIn } from '@jbrowse/mobx-state-tree'
@@ -998,27 +1005,29 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #action
        * showTrack for a track whose display state model may be lazily
-       * loaded: loads it, then shows. A level the stack does not have is
-       * refused with an error notification.
+       * loaded: loads it, then shows, on band `level`. A level the stack does
+       * not have, or the positional form, is refused with an error
+       * notification.
        */
       async launchTrack(
         trackId: string,
-        level = 0,
-        initialSnapshot: object = {},
-        displayInitialSnapshot: DisplayInitialSnapshot = {},
-        inlineConf?: Record<string, unknown>,
+        options: LaunchTrackOptions & { level?: number } = {},
+        ...extra: never[]
       ) {
+        const formError = launchTrackFormError(options, extra, [
+          'level',
+          ...launchTrackOptionKeys,
+        ])
+        const { level = 0, ...bandOptions } = formError ? {} : options
         const band = Number.isInteger(level) ? self.levels[level] : undefined
-        if (band) {
-          return band.launchTrack(
-            trackId,
-            initialSnapshot,
-            displayInitialSnapshot,
-            inlineConf,
-          )
+        if (formError) {
+          getSession(self).notifyError(formError)
+          return undefined
+        } else if (band) {
+          return band.launchTrack(trackId, bandOptions)
         } else {
           getSession(self).notifyError(
-            `A LinearSyntenyView's launchTrack takes (trackId, level, initialSnapshot, displayInitialSnapshot), level the index of one of its ${self.levels.length} bands, not ${JSON.stringify(level)}: view.trackContainers[i].launchTrack(trackId, {}, settings) shows a track on band i`,
+            `A LinearSyntenyView's launchTrack takes (trackId, { level, settings, snapshot, inlineConf }), level the index of one of its ${self.levels.length} bands, not ${JSON.stringify(level)}`,
           )
           return undefined
         }
@@ -1227,7 +1236,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           loc,
         })
         return syntenyTrackId
-          ? self.launchTrack(syntenyTrackId, level)
+          ? self.launchTrack(syntenyTrackId, { level })
           : undefined
       },
     }))

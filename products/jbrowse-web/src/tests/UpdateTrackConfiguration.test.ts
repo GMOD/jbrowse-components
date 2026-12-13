@@ -495,7 +495,7 @@ test('display settings a track opens with are saved as it opens', async () => {
   const { rootModel } = await getPluginManager(undefined, false)
   const session = rootModel.session!
   const view = session.views[0] as LinearGenomeViewModel
-  await view.launchTrack(TRACK_ID, {}, { height: 222 })
+  await view.launchTrack(TRACK_ID, { settings: { height: 222 } })
 
   expect(session.getTrackConfigChanges(TRACK_ID)).toEqual([
     expect.objectContaining({ to: 222 }),
@@ -510,7 +510,7 @@ test('a track opened with display settings is one undo step', async () => {
     const { history } = rootModel
     const view = session.views[0] as LinearGenomeViewModel
     history.flushPendingRecord()
-    await view.launchTrack(TRACK_ID, {}, { height: 222 })
+    await view.launchTrack(TRACK_ID, { settings: { height: 222 } })
     history.flushPendingRecord()
 
     history.undo()

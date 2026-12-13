@@ -101,10 +101,8 @@ test('addTrackFromWidget puts a synthesized-assembly track on the track, not in 
         assemblyNames: ['tmp'],
         launchTrack: async (
           trackId: string,
-          _s: unknown,
-          _d: unknown,
-          inline: unknown,
-        ) => shown.push([trackId, inline]),
+          { inlineConf }: { inlineConf?: unknown } = {},
+        ) => shown.push([trackId, inlineConf]),
       },
       clearData: () => {},
     } as never,

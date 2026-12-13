@@ -2661,7 +2661,9 @@ describe('TrackInit with display configuration', () => {
     const shown = model.tracks[0]!
     expect(shown.displays[0]!.height).toBe(100)
 
-    const again = await model.launchTrack('track1', {}, { height: 55 })
+    const again = await model.launchTrack('track1', {
+      settings: { height: 55 },
+    })
     expect(again).toBe(shown)
     expect(model.tracks.length).toBe(1)
     expect(shown.displays[0]!.height).toBe(55)
@@ -2682,11 +2684,11 @@ describe('TrackInit with display configuration', () => {
     const ignored =
       'LinearBareDisplay for track "track1" ignored unknown key(s): hieght'
 
-    await model.launchTrack('track1', {}, { hieght: 55 })
+    await model.launchTrack('track1', { settings: { hieght: 55 } })
     expect(console.warn).toHaveBeenCalledWith(ignored)
     jest.mocked(console.warn).mockClear()
 
-    await model.launchTrack('track1', {}, { hieght: 55 })
+    await model.launchTrack('track1', { settings: { hieght: 55 } })
     expect(console.warn).toHaveBeenCalledWith(ignored)
   })
 
@@ -2714,14 +2716,14 @@ describe('TrackInit with display configuration', () => {
   test('a declared prop lands on the first show and not on a restyle', async () => {
     const model = viewWithNoTracks()
 
-    await model.launchTrack('track1', {}, { resolution: 5 })
+    await model.launchTrack('track1', { settings: { resolution: 5 } })
     const display = model.tracks[0]!.displays[0]! as unknown as {
       resolution: number
     }
     expect(display.resolution).toBe(5)
     expect(warnings()).not.toMatch(/resolution/)
 
-    await model.launchTrack('track1', {}, { resolution: 9 })
+    await model.launchTrack('track1', { settings: { resolution: 9 } })
     expect(display.resolution).toBe(5)
     expect(warnings()).toMatch(/did not apply resolution/)
     expect(warnings()).toMatch(/setResolution/)
@@ -2734,7 +2736,7 @@ describe('TrackInit with display configuration', () => {
   test('a volatile the display has is still reported on the first show', async () => {
     const model = viewWithNoTracks()
 
-    await model.launchTrack('track1', {}, { scrollTop: 10 })
+    await model.launchTrack('track1', { settings: { scrollTop: 10 } })
     expect((model.tracks[0]!.displays[0]! as StubDisplay).scrollTop).toBe(0)
     expect(warnings()).toMatch(/did not apply scrollTop/)
     expect(warnings()).toMatch(/setScrollTop/)

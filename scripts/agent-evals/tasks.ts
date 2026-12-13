@@ -164,7 +164,7 @@ export const TASKS: EvalTask[] = [
     name: 'arcs',
     prompt: 'Show the volvox_alignments track as read arcs.',
     solution: `
-      await jb.session.views[0].launchTrack('volvox_alignments', {}, { readConnections: { show: true } })
+      await jb.session.views[0].launchTrack('volvox_alignments', { settings: { readConnections: { show: true } } })
       return jb.waitReady(30000)`,
     grade: `
       const t = ${shownTrack('volvox_alignments')}
@@ -498,7 +498,7 @@ export const TASKS: EvalTask[] = [
     prompt:
       'Show the volvox_test_vcf track as a point plot, one point per variant.',
     solution: `
-      await jb.session.views[0].launchTrack('volvox_test_vcf', {}, { type: 'LinearMarkDisplay', marks: [{ mark: 'point', encoding: { y: 'score' } }] })
+      await jb.session.views[0].launchTrack('volvox_test_vcf', { settings: { type: 'LinearMarkDisplay', marks: [{ mark: 'point', encoding: { y: 'score' } }] } })
       return jb.waitReady(30000)`,
     grade: `
       const d = ${shownTrack('volvox_test_vcf')}?.activeDisplay
@@ -1030,7 +1030,7 @@ const HOSTED_SOLUTIONS: Record<string, string> = {
     'hg38-dbSnp155Common',
   ]).replace('return ', 'await ')}
     const { trackId } = await jb.addTrack({ location: 'https://hgdownload.soe.ucsc.edu/gbdb/hg38/jaspar/JASPAR2026.bb', name: 'JASPAR 2026 TFBS', assembly: 'hg38' })
-    await jb.session.views[0].launchTrack(trackId, {}, { forceLoad: true })
+    await jb.session.views[0].launchTrack(trackId, { settings: { forceLoad: true } })
     return jb.waitReady(180000)`,
   'hs-phylop-scale': `${lgv(BRCA1_LOC, ['hg38-ncbiRefSeq', 'hg38-phyloP100way']).replace('return ', 'await ')}
     ${either("jb.session.views[0].getTrack('hg38-phyloP100way')", { scales: { y: { domainMin: 0, domainMax: 5 } } }, { encoding: { y: { scale: { domainMin: 0, domainMax: 5 } } } })}`,
@@ -1845,7 +1845,7 @@ TASKS.push(
       const phylo = t('hg38-phyloP100way', whole)
       const r = await phylo.applyDisplaySettings({ encoding: { y: { scale: { domainMin: -2, domainMax: 5 } } } })
       if (!r.applied.includes('encoding')) { await phylo.applyDisplaySettings({ scales: { y: { domainMin: -2, domainMax: 5 } } }) }
-      await zoom.launchTrack(jb.session.assemblyManager.get('hg38').configuration.sequence.trackId, {}, { translation: { show: true }, forward: { show: true }, reverse: { show: false } })
+      await zoom.launchTrack(jb.session.assemblyManager.get('hg38').configuration.sequence.trackId, { settings: { translation: { show: true }, forward: { show: true }, reverse: { show: false } } })
       return jb.waitReady(120000)`,
     grade: `${SYNTENY_STACK}
       const seqId = jb.session.assemblyManager.get('hg38').configuration.sequence.trackId
@@ -1879,7 +1879,7 @@ TASKS.push(
       'In hg38, make one view of the lactase-persistence enhancer, rs4988235 with about 1 kb either side, styled as a figure: the HPRC pangenome genotypes as a matrix with one row per haplotype, phyloP 100-way conservation as a line plot fixed from -4 to 8, RefSeq curated genes squeezed into compact rows, and ClinVar showing only variants classified Pathogenic. Every track must actually draw.',
     solution: `
       await jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'hg38', loc: 'chr2:135,850,076-135,852,076', tracks: ['hg38-phyloP100way', 'hg38-ncbiRefSeqCurated', 'hg38-clinvarMain'] }] }, 90000)
-      await jb.session.views[0].launchTrack('hg38-hprc-v2.0-pangenome-vcf', {}, { type: 'LinearVariantDisplay', rows: 'haplotype' })
+      await jb.session.views[0].launchTrack('hg38-hprc-v2.0-pangenome-vcf', { settings: { type: 'LinearVariantDisplay', rows: 'haplotype' } })
       const phylo = jb.session.views[0].getTrack('hg38-phyloP100way')
       const r = await phylo.applyDisplaySettings({ mark: 'line', encoding: { y: { scale: { domainMin: -4, domainMax: 8 } } } })
       if (!r.applied.includes('encoding')) { await phylo.applyDisplaySettings({ scales: { y: { domainMin: -4, domainMax: 8 } } }) }
@@ -1944,9 +1944,9 @@ TASKS.push(
       'In hg38 at BRCA1, draw ClinVar as a lollipop plot: each variant a dot whose height is its review-status star count and whose color is its clinical significance, standing on a thin stem from the baseline.',
     solution: `
       await jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'hg38', loc: '${BRCA1_LOC}', tracks: [] }] }, 90000)
-      await jb.session.views[0].launchTrack('hg38-clinvarMain', {}, { type: 'LinearMarkDisplay', forceLoad: true, marks: [
+      await jb.session.views[0].launchTrack('hg38-clinvarMain', { settings: { type: 'LinearMarkDisplay', forceLoad: true, marks: [
         { mark: 'bar', encoding: { y: '_starCount', color: { value: '#999' } } },
-        { mark: 'point', encoding: { y: '_starCount', color: { field: 'clinSign' }, size: 6 } } ] })
+        { mark: 'point', encoding: { y: '_starCount', color: { field: 'clinSign' }, size: 6 } } ] } })
       await jb.session.views[0].getTrack('hg38-clinvarMain').applyDisplaySettings({ forceLoad: true })
       return jb.waitReady(120000)`,
     grade: `${BRCA1}
@@ -1971,8 +1971,8 @@ TASKS.push(
       'In hg38, across the whole of chromosome 17, plot how many gnomAD structural variants that passed all filters start in each 1 Mb window, as bars, with a separate panel for each SV type.',
     solution: `
       await jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'hg38', loc: 'chr17', tracks: [] }] }, 90000)
-      await jb.session.views[0].launchTrack('hg38-gnomadStructuralVariants', {}, { type: 'LinearMarkDisplay', facet: 'svtype', transform: [{ type: 'filter', expr: "jexl:feature.FILTER == 'PASS'" }], marks: [
-        { mark: 'bar', transform: [{ type: 'bin', step: 1000000 }, { type: 'aggregate', ops: [{ op: 'count' }] }], encoding: { y: 'count' } } ] })
+      await jb.session.views[0].launchTrack('hg38-gnomadStructuralVariants', { settings: { type: 'LinearMarkDisplay', facet: 'svtype', transform: [{ type: 'filter', expr: "jexl:feature.FILTER == 'PASS'" }], marks: [
+        { mark: 'bar', transform: [{ type: 'bin', step: 1000000 }, { type: 'aggregate', ops: [{ op: 'count' }] }], encoding: { y: 'count' } } ] } })
       await jb.session.views[0].getTrack('hg38-gnomadStructuralVariants').applyDisplaySettings({ forceLoad: true })
       return jb.waitReady(240000)`,
     grade: `
@@ -2034,7 +2034,7 @@ TASKS.push(
     solution: `${importHub('https://jbrowse.org/ucsc/wuhCor1/', 'config.json', '/ncbiGeneBGP$/')}
       await jb.addView({ type: 'LinearGenomeView', assembly: asm.name, loc: 'NC_045512v2:23,560-23,660', tracks: [asm.name + '-ncbiGeneBGP'] })
       const v = jb.session.views.at(-1)
-      await v.launchTrack(jb.session.assemblyManager.get(asm.name).configuration.sequence.trackId, {}, { translation: { show: true } })
+      await v.launchTrack(jb.session.assemblyManager.get(asm.name).configuration.sequence.trackId, { settings: { translation: { show: true } } })
       return jb.waitReady(120000)`,
     grade: `
       const out = []

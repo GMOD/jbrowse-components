@@ -1726,7 +1726,7 @@ export function createJbApi(
 export type JbApi = ReturnType<typeof createJbApi>
 
 const SHOW_ROUTE =
-  'show it, or any catalog track, with await view.launchTrack(trackId, {}, settings) on a linear view, or view.trackContainers[i].launchTrack(trackId, {}, settings) on a synteny band'
+  'show it, or any catalog track, with await view.launchTrack(trackId, { settings }) on a linear view, or view.trackContainers[i].launchTrack(trackId, { settings }) on a synteny band'
 
 // what jb.addTrack took when it also showed the track
 const SHOWING_KEYS = ['trackId', 'settings', 'show', 'viewId', 'settleMs']

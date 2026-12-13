@@ -60,7 +60,9 @@ test('showTrack passes displayInitialSnapshot state to the display', async () =>
 // perfectly correct call — so only a key whose WRITE THREW may raise a toast.
 test('a correct displayInitialSnapshot raises no notification', async () => {
   const { session, view } = await getTestSession()
-  await view.launchTrack(TRACK_ID, {}, { data: { resolution: 5 }, height: 123 })
+  await view.launchTrack(TRACK_ID, {
+    settings: { data: { resolution: 5 }, height: 123 },
+  })
   expect(session.snackbarMessages).toHaveLength(0)
 })
 
@@ -71,7 +73,9 @@ test('a correct displayInitialSnapshot raises no notification', async () => {
 test('a spec key that reaches nothing is named', async () => {
   await mockConsole(async () => {
     const { session, view } = await getTestSession()
-    const track = await view.launchTrack(TRACK_ID, {}, { colorSchem: 'strand' })
+    const track = await view.launchTrack(TRACK_ID, {
+      settings: { colorSchem: 'strand' },
+    })
     // the track still opened: one dead key must not strand it
     expect(track).toBeDefined()
     expect(session.snackbarMessages).toHaveLength(1)
@@ -82,11 +86,9 @@ test('a spec key that reaches nothing is named', async () => {
 test('a display setting that throws is reported instead of dropped', async () => {
   await mockConsole(async () => {
     const { session, view } = await getTestSession()
-    const track = await view.launchTrack(
-      TRACK_ID,
-      {},
-      { height: 'not-a-number' },
-    )
+    const track = await view.launchTrack(TRACK_ID, {
+      settings: { height: 'not-a-number' },
+    })
     // the track still opened — one rejected value must not strand it
     expect(track).toBeDefined()
     expect(view.tracks).toHaveLength(1)
@@ -132,11 +134,9 @@ test('toggleTrack failed open (unknown id) returns false', async () => {
 test('launchTrack switches a shown track to the display type it names', async () => {
   const { session, view } = await getTestSession()
   await view.launchTrack('gff3tabix_genes')
-  const track = await view.launchTrack(
-    'gff3tabix_genes',
-    {},
-    { type: 'LinearMarkDisplay', marks: [{ mark: 'rect' }] },
-  )
+  const track = await view.launchTrack('gff3tabix_genes', {
+    settings: { type: 'LinearMarkDisplay', marks: [{ mark: 'rect' }] },
+  })
   expect(track!.activeDisplay.type).toBe('LinearMarkDisplay')
   expect(getSnapshot(track!.activeDisplay.configuration)).toMatchObject({
     marks: [{ mark: { type: 'rect' } }],
@@ -148,7 +148,9 @@ test('launchTrack leaves a track shown as the type it names as it was', async ()
   const { view } = await getTestSession()
   const track = await view.launchTrack('volvox_test_vcf')
   const display = track!.activeDisplay
-  await view.launchTrack('volvox_test_vcf', {}, { type: display.type })
+  await view.launchTrack('volvox_test_vcf', {
+    settings: { type: display.type },
+  })
   expect(track!.activeDisplay).toBe(display)
 })
 
@@ -158,11 +160,9 @@ test('a display type the view cannot draw is named, and the display stays', asyn
     const track = await view.launchTrack('volvox_test_vcf')
     const display = track!.activeDisplay
     expect(
-      await view.launchTrack(
-        'volvox_test_vcf',
-        {},
-        { type: 'ChordVariantDisplay' },
-      ),
+      await view.launchTrack('volvox_test_vcf', {
+        settings: { type: 'ChordVariantDisplay' },
+      }),
     ).toBeUndefined()
     expect(track!.activeDisplay).toBe(display)
     expect(session.snackbarMessages[0]!.message).toContain(
