@@ -216,6 +216,8 @@ const nntHalosSpec: ScreenshotSpec = {
       fontSize: 17,
       maxWidth: 330,
       leader: true,
+      // A rebuilt graph renumbers it; `probe-graph-nodes.ts` prints the cut's
+      // ids.
       anchor: { graphNode: 'ins:130037900:16471:130037902+' },
       dx: 90,
       dy: 40,

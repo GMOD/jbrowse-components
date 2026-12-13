@@ -341,6 +341,8 @@ const GLC1_EDGE = 'chrV:16,211,700'
 const PLG1_RECORD = 'chrIII:8,857,000'
 const SUP35_LANES = ['celegans_minigraph_walks', 'celegans_strains_vs_ce11']
 
+// The segment ids below name the published minigraph builds. A rebuilt graph
+// renumbers them; `probe-graph-nodes.ts` prints a cut's ids.
 export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // The 383 bp record is the sd1-d allele, from inside exon 1 into exon 2's
   // start on LOC4325003 (SD1): node 25454, which its carriers skip by

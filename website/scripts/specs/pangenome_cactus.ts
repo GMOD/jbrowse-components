@@ -64,7 +64,8 @@ const K12_GENES_SESSION_TRACK = {
 }
 
 // Segment 258914 (chr:1,978,494-1,979,270) is K12-only, and both its anchors
-// sit inside this window, so the bubble closes in frame.
+// sit inside this window, so the bubble closes in frame. A rebuilt graph
+// renumbers it; `probe-graph-nodes.ts` prints the cut's ids.
 const IS1_WINDOW = 'chr:1,978,100-1,979,700'
 const IS1_HIGHLIGHT = {
   refName: 'chr',
