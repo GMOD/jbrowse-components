@@ -67,7 +67,7 @@ const PGGB_GRAPH_TRACK = 'ecoli_pggb_walks'
 const PGGB_GRAPH_SESSION_TRACK = ecoliPageTrack(ECOLI_DOC, PGGB_GRAPH_TRACK)
 
 // Sample rows reads the segment index until the graph plugin's
-// todo/walk-departure-in-sample-rows.md is fixed
+// agent-docs/todo/walk-departure-in-sample-rows.md is fixed
 const PGGB_SEGMENTS_TRACK = 'ecoli_pggb_segments'
 const PGGB_SEGMENTS_SESSION_TRACK = {
   type: 'GraphTrack',

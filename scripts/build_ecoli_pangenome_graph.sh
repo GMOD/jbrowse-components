@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the E. coli pangenome-graph demo shown in
+# Build the E. coli pangenome-graph demo shown in
 # website/docs/tutorials/pangenome_ecoli.md: build a pggb graph from five strains
 # and load its linear projections into a runnable JBrowse —
 #
@@ -51,8 +51,8 @@ done
 
 # Sibling helpers this script runs, fetched next to it when absent, so a bare
 # `curl -fO` of this one file behaves the same as a repo checkout.
-HELPERS=(reroot_maf.py maf_to_bed.py gfa_nodes_to_bed.py
-  odgi_similarity_to_newick.py untangle_to_bed.py)
+HELPERS=(reroot_maf.py maf_to_bed.py odgi_similarity_to_newick.py
+  untangle_to_bed.py)
 # The JBrowse CLI, installed or via npx. Defined HERE rather than at the JBrowse
 # setup section far below, because `make-pif` runs during the projections and a
 # bare `jbrowse` there kills the script under `set -e` on an npx-only machine —
@@ -402,28 +402,6 @@ done
 # chance gives.
 
 # ── Graph-view assets ────────────────────────────────────────────────────────
-# A pggb GFA carries no coordinates on its segments (the only reference
-# positions live in the P/W lines), so a window has to be cut out of the graph:
-# extract -E takes every node between the first and last in the range (the
-# aggressive option: -c/-d expand by a bounded number of steps/bp instead, which
-# is what the view's own "Graph context: N hops" setting does), sort -O compacts
-# the node ids, view -g writes GFA. Keep it small: at base resolution a few
-# hundred bp between five strains already carries a dozen bubbles.
-in_pggb bash -c "odgi extract -i /data/$OG -r ${REF}#1#chr:1004500-1004900 -E -o - \
-  | odgi sort -i - -o - -O \
-  | odgi view -i - -g" > ecoli_pggb_subgraph.gfa
-
-# That subgraph's nodes on the reference axis, so the graph view and a linear
-# view of the same locus are one picture rather than two colorings. Walking the
-# REF P line assigns every node it visits a REF span; `score` is the node's
-# depth and `itemRgb` is the view's own viridis Depth ramp sampled over the
-# subgraph's own min/max, so the strip paints itself and cannot drift from the
-# graph. Nodes REF never visits are the alternate alleles and have no reference
-# coordinate, which is why the strip is the backbone only.
-python3 "$SCRIPT_DIR/gfa_nodes_to_bed.py" ecoli_pggb_subgraph.gfa "${REF}#1#chr" chr \
-  | sort -k1,1 -k2,2n | bgzip > ecoli_pggb_subgraph_nodes.bed.gz
-tabix -f -C -p bed ecoli_pggb_subgraph_nodes.bed.gz
-
 # The WHOLE pggb graph, browsable by locus. The walk file holds every strain's
 # route filed by its place on REF, which the graph track reads. `build` writes
 # what the walk file cannot give: the coarse tier with variants under 50 bp
@@ -657,28 +635,6 @@ cat > rgfa_track.json <<'JSON'
 }
 JSON
 jb add-track-json rgfa_track.json --update --out "$APP"
-
-# The pggb subgraph's nodes on the K12 axis. No display config: the file's
-# itemRgb is the graph view's Depth ramp, so the strip paints in the graph's
-# colors, and `collapsed` keeps it one
-# row of color rather than 36 numbered boxes.
-cp ecoli_pggb_subgraph_nodes.bed.gz ecoli_pggb_subgraph_nodes.bed.gz.csi "$APP/"
-cat > subgraph_nodes_track.json <<'JSON'
-{
-  "type": "FeatureTrack",
-  "trackId": "ecoli_pggb_subgraph_nodes",
-  "name": "pggb subgraph: nodes on K12, colored by depth",
-  "assemblyNames": ["K12"],
-  "adapter": {
-    "type": "BedTabixAdapter",
-    "uri": "ecoli_pggb_subgraph_nodes.bed.gz",
-    "csi": true,
-    "columnNames": ["chrom", "start", "end", "name", "depth", "strand", "thickStart", "thickEnd", "itemRgb"]
-  },
-  "displays": [{ "type": "LinearBasicDisplay", "displayMode": "collapsed" }]
-}
-JSON
-jb add-track-json subgraph_nodes_track.json --update --out "$APP"
 
 # The whole pggb graph as a track, read from the walk file and drawing from the
 # coarse tier past five bp per pixel; and the segments colored by how many

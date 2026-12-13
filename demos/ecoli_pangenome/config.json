@@ -310,34 +310,6 @@
       ]
     },
     {
-      "type": "FeatureTrack",
-      "trackId": "ecoli_pggb_subgraph_nodes",
-      "name": "pggb subgraph: nodes on K12, colored by depth",
-      "assemblyNames": ["K12"],
-      "adapter": {
-        "type": "BedTabixAdapter",
-        "uri": "ecoli_pggb_subgraph_nodes.bed.gz",
-        "csi": true,
-        "columnNames": [
-          "chrom",
-          "start",
-          "end",
-          "name",
-          "depth",
-          "strand",
-          "thickStart",
-          "thickEnd",
-          "itemRgb"
-        ]
-      },
-      "displays": [
-        {
-          "type": "LinearBasicDisplay",
-          "displayMode": "collapsed"
-        }
-      ]
-    },
-    {
       "type": "GraphTrack",
       "trackId": "ecoli_pggb_walks",
       "name": "pggb graph (whole graph, by locus)",
@@ -361,48 +333,38 @@
       "adapter": {
         "type": "GfaTabixAdapter",
         "uri": "ecoli_pggb",
-        "format": 2,
-        "coarse": {
-          "uri": "ecoli_pggb.fold50",
-          "format": 2,
-          "aboveBpPerPx": 5
-        }
+        "format": 2
       },
-      "displays": [
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "ecoli_pggb_carriage-LinearBasicDisplay",
-          "displayMode": "collapsed",
-          "labels": {
-            "name": { "show": false },
-            "description": { "show": false }
+      "displayDefaults": {
+        "displayMode": "collapsed",
+        "labels": {
+          "name": {
+            "show": false
           },
-          "encoding": {
-            "color": {
-              "field": "sampleCount",
-              "scale": {
-                "domain": ["5", "4", "3", "2", "1"],
-                "range": [
-                  "#bdbdbd",
-                  "#fed976",
-                  "#feb24c",
-                  "#fd8d3c",
-                  "#e31a1c"
-                ],
-                "names": [
-                  "All 5 strains (core)",
-                  "4 strains",
-                  "3 strains",
-                  "2 strains",
-                  "1 strain (private)"
-                ]
-              },
-              "legend": { "title": "Strains" }
+          "description": {
+            "show": false
+          }
+        },
+        "encoding": {
+          "color": {
+            "field": "sampleCount",
+            "scale": {
+              "domain": ["5", "4", "3", "2", "1"],
+              "range": ["#bdbdbd", "#fed976", "#feb24c", "#fd8d3c", "#e31a1c"],
+              "names": [
+                "All 5 strains (core)",
+                "4 strains",
+                "3 strains",
+                "2 strains",
+                "1 strain (private)"
+              ]
+            },
+            "legend": {
+              "title": "Strains"
             }
           }
         }
-      ],
-      "description": "The same segments as the track above, colored by how many haplotypes walk each one. gfa-to-tabix records the carriers as an SB:H: bitmask while it walks the graph's paths, so membership travels with the index. The depth track answers the same question as a smoothed count over windows; this answers it per segment, and clicking one lists the strains by name."
+      }
     },
     {
       "type": "SyntenyTrack",

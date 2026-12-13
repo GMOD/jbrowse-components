@@ -110,10 +110,8 @@ cargo install gfa-to-tabix
 gfa-to-tabix build ecoli_minigraph.rgfa -o ecoli_minigraph
 
 # plain GFA: walk the P (or W) lines to derive the same thing, with K12 as the
-# backbone, and take the bubbles from the snarl VCF that pggb -V wrote
-gfa=$(ls pggb/*.smooth.final.gfa)
-vcf=$(ls pggb/*.smooth.final.K12.vcf)
-gfa-to-tabix build "$gfa" -o ecoli_pggb --reference K12 --snarls "$vcf"
+# backbone
+gfa-to-tabix build pggb/*.smooth.final.gfa -o ecoli_pggb --reference K12
 ```
 
 The rGFA in these figures is a minigraph graph of five strains, built by the

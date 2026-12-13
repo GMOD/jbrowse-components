@@ -61,7 +61,7 @@ const WORDMARK = '[aria-label="JBrowse"]'
 
 // File → Open track... → Add pangenome graph track, the form, Submit: the one
 // way both E. coli pages load a graph, each field read off the page's own fence
-// (check-paste-configs holds the two together). It ends AT Submit, since
+// through `pageFenceText`. It ends AT Submit, since
 // `finishAddTrack` dismisses the widget itself.
 function addGraphTrackSteps(json: string): VideoStep[] {
   const conf = JSON.parse(json) as {

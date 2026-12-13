@@ -610,29 +610,7 @@ with tempfile.TemporaryDirectory() as flare_dir:
     check("flare leaves no unpainted bp between consecutive runs",
           sum(int(b[1]) - int(a[2]) for a, b in zip(hap, hap[1:])), 0)
 
-# gfa_nodes_to_bed.py: itemRgb has to be the graph view's own viridis Depth ramp
-# sampled over the subgraph's min/max, or the linear strip stops matching the
-# graph view's Depth coloring of the same subgraph.
-gfa_nodes = load("scripts/gfa_nodes_to_bed.py", "gfa_nodes_to_bed")
-ramp = gfa_nodes.DEPTH_GRADIENT
-check("depth ramp is viridis 5-stop", [ramp[0], ramp[-1]], [(68, 1, 84), (253, 231, 37)])
-check("depth ramp endpoints sample exactly",
-      [gfa_nodes.sample_gradient(ramp, 0.0), gfa_nodes.sample_gradient(ramp, 1.0)],
-      [(68, 1, 84), (253, 231, 37)])
-check("depth ramp midpoint is the middle stop",
-      gfa_nodes.sample_gradient(ramp, 0.5), (33, 145, 140))
-check("depth ramp clamps out-of-range t",
-      gfa_nodes.sample_gradient(ramp, 2.0), (253, 231, 37))
-# `odgi extract` writes its window into the path name and that suffix is the only
-# statement of where the cut sits. A path without one starts at 0; reading it as
-# rsplit(':')[1] raised IndexError, which is what pointing this at an
-# unextracted graph did.
-check("path_start reads an odgi extract window, and defaults to 0 without one",
-      [gfa_nodes.path_start(n) for n in
-       ("K12#1#chr:1004500-1004961", "K12#1#chr", "HG002#1#chr1")],
-      [1004500, 0, 0])
-
-# The three pangenome graph helpers whose output is hosted and read by a figure.
+# The pangenome graph helpers whose output is hosted and read by a figure.
 # Each encodes a decision whose failure is a wrong picture rather than an error
 # -- a lane that draws, indexes and registers fine while saying the wrong thing
 # -- so what is pinned here is the decision, not the plumbing.
@@ -714,36 +692,6 @@ with open(two_targets, "w") as fh:
 check("two target paths are refused, since out-refname renames all of them",
       refusal(untangle, ["untangle_to_bed.py", two_targets, "chr"],
               "more than one target path"), "more than one target path")
-
-# gfa_nodes_to_bed.py walks a cut subgraph rather than a whole graph, but it
-# places segments by summing lengths the same way, so `len("*")` == 1 misplaces
-# the node and everything after it. Same guard, same wording, as its sibling.
-nodes_gfa = os.path.join(pangenome_dir, "nodes.gfa")
-with open(nodes_gfa, "w") as fh:
-    fh.write("S\t1\tACGTA\nS\t2\t*\tLN:i:3\nS\t3\tGG\n"
-             "P\tK12#1#chr:100-110\t1+,2+,3+\t*,*\n")
-check("an elided sequence with LN:i: takes its declared length, not 1",
-      [l.split("\t")[:4] for l in
-       run_helper(gfa_nodes,
-                  ["gfa_nodes_to_bed.py", nodes_gfa, "K12#1#chr", "chr"]).splitlines()],
-      [["chr", "100", "105", "1"], ["chr", "105", "108", "2"],
-       ["chr", "108", "110", "3"]])
-nodes_bad = os.path.join(pangenome_dir, "nodes_bad.gfa")
-with open(nodes_bad, "w") as fh:
-    fh.write(open(nodes_gfa).read().replace("S\t2\t*\tLN:i:3", "S\t2\t*"))
-check("gfa_nodes_to_bed refuses an elided sequence with no LN:i:, and says so",
-      refusal(gfa_nodes, ["gfa_nodes_to_bed.py", nodes_bad, "K12#1#chr", "chr"],
-              "no LN:i: tag"), "no LN:i: tag")
-# A subgraph that has been passed around arrives gzipped, and `open` on one threw
-# UnicodeDecodeError from inside the parse. Its sibling has read compressed input
-# all along.
-with gzip.open(f"{nodes_gfa}.gz", "wt") as fh:
-    fh.write(open(nodes_gfa).read())
-check("a gzipped subgraph reads the same as the plain one",
-      run_helper(gfa_nodes,
-                 ["gfa_nodes_to_bed.py", f"{nodes_gfa}.gz", "K12#1#chr", "chr"]),
-      run_helper(gfa_nodes,
-                 ["gfa_nodes_to_bed.py", nodes_gfa, "K12#1#chr", "chr"]))
 
 gfatools_ran = shutil.which("gfatools") is not None
 

@@ -561,13 +561,13 @@ hosted copy.
 }
 ```
 
-**File → Open track... → Add pangenome graph track** adds a track over the same
-walk file, without the coarse tier, from an empty session:
+**File → Open track... → Add pangenome graph track** adds the same walk file
+from an empty session, as a haplotype-walks track without the coarse tier:
 
 <Video src="/media/pangenome/pggb_subgraph_launch.mp4" caption="Adding the graph track to a K12 session with File → Open track... → Add pangenome graph track." />
 
-Type `chr:1,291,500-1,306,500`. Zoomed out past five bp per pixel, the track
-draws the coarse tier, the graph with variants under 50 bp folded into the
+Type `chr:1,291,500-1,306,500`. Zoomed out past five bp per pixel, the pasted
+track draws the coarse tier, the graph with variants under 50 bp folded into the
 reference, with charcoal where the strains differ. As it draws, the track also
 folds each variant narrower than 10 pixels, and its key gives that width in bp.
 To set the graph beside the strains:
