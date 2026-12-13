@@ -22,7 +22,6 @@ BASE = sys.argv[sys.argv.index('--base-url') + 1].rstrip('/') + '/' if '--base-u
 
 PORTAL = 'https://1001genomes.org/data/1001Gp/27genomes/releases/current'
 GENARK = 'https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1'
-EVA = 'https://ftp.ebi.ac.uk/pub/databases/eva'
 GRAPH = 'arabidopsis-tair10-minigraph'
 PANSN = {'assemblyNameToPanSN': {'TAIR10': 'TAIR10'}}
 # the portal's gene annotation of 85-3 is named after its corrected assembly
@@ -286,27 +285,6 @@ def main():
                 'name': 'OmegaPlus selective sweep scan, 1135 accessions (10 kb windows)',
                 'assemblyNames': ['TAIR10'],
                 'adapter': {'type': 'BigWigAdapter', 'uri': 'omega.bw'},
-            },
-            {
-                'type': 'VariantTrack',
-                'trackId': 'snps_1135',
-                'name': '1001 Genomes SNPs and short indels, 1135 accessions (SnpEff, EVA PRJNA273563)',
-                'assemblyNames': ['TAIR10'],
-                'adapter': {
-                    'type': 'VcfTabixAdapter',
-                    'uri': f'{EVA}/PRJNA273563/1001genomes_snp-short-indel_only_ACGTN_v3.1.snpeff.garys.final.vcf.gz',
-                },
-            },
-            {
-                'type': 'VariantTrack',
-                'trackId': 'insertions_1001Ara',
-                'name': 'Insertion SVs across 1001 Genomes accessions (INSSV, EVA PRJEB58052)',
-                'assemblyNames': ['TAIR10'],
-                'adapter': {
-                    'type': 'VcfTabixAdapter',
-                    'vcfGzLocation': {'uri': f'{EVA}/PRJEB58052/INSSV-1001Ara_merged.vcf.gz'},
-                    'index': {'indexType': 'CSI', 'location': {'uri': f'{EVA}/PRJEB58052/INSSV-1001Ara_merged.vcf.csi'}},
-                },
             },
             {
                 'type': 'FeatureTrack',
