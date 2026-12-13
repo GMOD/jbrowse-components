@@ -39,7 +39,8 @@ export const scatacSpecs: ScreenshotSpec[] = [
   // RNA label above AlphaGenome 2's scATAC conditioned on that label's own RNA
   // counts, from scripts/build_alphagenome2_singlecell.sh. At CD8A the predicted
   // CD8 T row has the upstream enhancer peaks the measured row has; at MS4A1
-  // the predicted CD8 T row opens the promoter, which the measured one does not.
+  // the predicted CD8 T and NK rows open the promoter, which only the measured B
+  // row does.
   {
     mode: 'url',
     name: 'scatac/pbmc_multiome_predicted_vs_measured',
