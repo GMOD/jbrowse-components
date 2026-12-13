@@ -10,6 +10,7 @@ import {
   isStateTreeNode,
   types,
 } from '@jbrowse/mobx-state-tree'
+import { assertNotReaddedDifferently } from '@jbrowse/product-core'
 import { toJS } from 'mobx'
 
 import { JBrowseConfigF } from '../JBrowseConfig/index.ts'
@@ -138,7 +139,8 @@ export function JBrowseModelF({
       /**
        * #action
        * Appends, or inserts at `index`, which is how an undone delete puts a
-       * track back where it was.
+       * track back where it was. A `trackId` already in the catalog returns
+       * that entry when the config matches it and throws when it differs.
        */
       addTrackConf(loose: { trackId: string; type?: string }, index?: number) {
         const trackConf = expandLooseTrackConfig(loose, pluginManager)
@@ -146,9 +148,16 @@ export function JBrowseModelF({
         if (!type) {
           throw new Error(`track type not specified for "${trackConf.trackId}"`)
         }
-        const at = Math.min(index ?? self.tracks.length, self.tracks.length)
-        self.tracks = self.tracks.toSpliced(at, 0, { ...trackConf, type })
-        return self.tracks[at]
+        const entry = { ...trackConf, type }
+        const existing = self.tracks.findLast(t => t.trackId === entry.trackId)
+        if (existing) {
+          assertNotReaddedDifferently(pluginManager, existing, entry)
+          return existing
+        } else {
+          const at = Math.min(index ?? self.tracks.length, self.tracks.length)
+          self.tracks = self.tracks.toSpliced(at, 0, entry)
+          return self.tracks[at]
+        }
       },
       /**
        * #action

@@ -3,6 +3,7 @@ import { editableConfig } from '@jbrowse/core/util'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { reaction } from 'mobx'
 
+import configSnapshot from '../../test_data/volvox/config.json' with { type: 'json' }
 import { doBeforeEach, getPluginManager } from './util.tsx'
 
 import type { WebSessionModel } from '../sessionModel/index.ts'
@@ -113,10 +114,15 @@ test("an admin's edit is a delta until promoted to the config", async () => {
 // A config.json that repeats a trackId resolves it to the last entry, which is
 // the one an edit diffs against
 test('a promote replaces the entry a repeated trackId resolves to', async () => {
-  const { rootModel } = await getPluginManager(undefined, true)
+  const base = configSnapshot.tracks.find(t => t.trackId === TRACK_ID)!
+  const { rootModel } = await getPluginManager(
+    {
+      ...configSnapshot,
+      tracks: [...configSnapshot.tracks, { ...base, name: 'Repeated' }],
+    },
+    true,
+  )
   const session = rootModel.session!
-  const base = session.jbrowse.tracks.find(t => t.trackId === TRACK_ID)!
-  editableConfig(session).addTrackConf({ ...base, name: 'Repeated' })
 
   session.updateTrackConfiguration(editedSnapshot(session))
   session.promoteTrackConfigDeltas()
@@ -276,6 +282,28 @@ test('addSessionTrackConf does not shadow an existing catalog track into session
   expect(returned).toBe(session.getTrackById(TRACK_ID))
   // and the catalog config is unchanged (the re-add's edited name is ignored)
   expect(session.getTrackById(TRACK_ID)!.name).toBe(base.name)
+})
+
+test('re-adding a catalog trackId with the same config returns the entry', async () => {
+  const { rootModel } = await getPluginManager(undefined, true)
+  const { jbrowse } = rootModel
+  const base = jbrowse.tracks.find(t => t.trackId === TRACK_ID)!
+  const count = jbrowse.tracks.length
+
+  expect(jbrowse.addTrackConf({ ...base })).toBe(base)
+  expect(jbrowse.tracks).toHaveLength(count)
+})
+
+test('re-adding a catalog trackId with a different config throws', async () => {
+  const { rootModel } = await getPluginManager(undefined, true)
+  const { jbrowse } = rootModel
+  const base = jbrowse.tracks.find(t => t.trackId === TRACK_ID)!
+  const count = jbrowse.tracks.length
+
+  expect(() => jbrowse.addTrackConf({ ...base, name: 'Different' })).toThrow(
+    /already in this session with a different configuration/,
+  )
+  expect(jbrowse.tracks).toHaveLength(count)
 })
 
 test('isTrackOverride distinguishes a delta from a plain config track', async () => {

@@ -25,6 +25,7 @@ export type {
 
 export {
   BaseSessionModel,
+  assertNotReaddedDifferently,
   ConnectionManagementSessionMixin,
   DrawerWidgetSessionMixin,
   MultipleViewsSessionMixin,

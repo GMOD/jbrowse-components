@@ -44,6 +44,7 @@ export type {
   SessionWithSessionTracksType,
 } from './SessionTracks.ts'
 export { displayForms, hydratedForms } from './hydratedForms.ts'
+export { assertNotReaddedDifferently } from './readdedTrackConf.ts'
 export type {
   AssemblySnapshot,
   HydratedForms,
