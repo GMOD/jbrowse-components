@@ -45,10 +45,12 @@ span, and hovering any other lane's name gives its scale in bp per pixel beside
 the ruler's:
 
 - **Left end:** the stretch of the lane's contig from the first to the last base
-  matched to the window, then `reversed vs hg38` where every piece the lane
-  draws runs against the anchor, and `drawn opposite to hg38` where the lane is
-  drawn against the anchor's order, which says how it is drawn and nothing of
-  its sequence
+  matched to the window
+- **Strand chip:** `reversed vs hg38` where every piece the lane draws runs
+  against the anchor, or `drawn opposite to hg38` where the lane is drawn
+  against the anchor's order, which says how it is drawn and nothing of its
+  sequence. A reversed lane drawn opposite reads `reversed vs hg38`, and its
+  hover says how it is drawn
 - **Right end:** the anchor prints its window's span. A lane that holds more
   sequence across the window than the anchor, such as one with insertions, is
   drawn at more bp per pixel to fit. A stretch of the anchor the lane lacks is
@@ -56,10 +58,11 @@ the ruler's:
   still be drawn at a smaller scale
 - **Changes chip:** deletions, insertions, stretches replaced
   (`122 kb replaced by 49 kb`) and inversions of 10 kb or more against the
-  anchor. A gap reaching past the window, holding a piece of the other strand,
-  such as an inversion's breakpoints, or stepping back to anchor an earlier
-  piece holds, as a copy does, states nothing. Walk lanes from a graph show no
-  changes chip
+  anchor. An inversion whose records carry a SyRI `syri` tag is named by it:
+  `INVTR` reads `inverted translocation`, `INVDP` `inverted duplication`. A gap
+  reaching past the window, holding a piece of the other strand, such as an
+  inversion's breakpoints, or stepping back to anchor an earlier piece holds, as
+  a copy does, states nothing. Walk lanes from a graph show no changes chip
 - **Ticks** fall at one interval shared by every lane
 - **`also at`** names a second stretch the window aligns to, a window or more
   away from the one the lane draws
@@ -80,7 +83,9 @@ sequence bar and its deletion box, are keyed in one row above the anchor lane,
 listing only what is drawn. In a pane too narrow for one line the row takes as
 many as its entries need, and a label wider than the pane wraps within it.
 Colors picked by data, such as a gene's or a ribbon field's, are keyed in the
-floating legend under the anchor lane. Either × hides both.
+floating legend under the anchor lane. A ribbon's swatch is drawn at the
+ribbons' opacity over the band, no fainter than 0.45 so its colors stay apart.
+Either × hides both.
 
 A pin or a hidden lane made on a piece holds after a reload, on the piece of its
 contig whose start is nearest the one it was made on.
