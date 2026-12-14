@@ -207,14 +207,9 @@
           "tooltip": "jexl:get(feature,'standard_name')||get(feature,'name')||get(feature,'gene')||get(feature,'note')||get(feature,'function')||get(feature,'regulatory_class')||split(get(feature,'target')||'',' ')[0]"
         }
       ],
-      "textSearching": {
-        "indexingAttributes": [
-          "Name",
-          "gene_synonym",
-          "locus_tag",
-          "old_locus_tag"
-        ],
-        "indexingFeatureTypesToExclude": [
+      "textSearch": {
+        "attributes": ["Name", "gene_synonym", "locus_tag", "old_locus_tag"],
+        "excludeTypes": [
           "CDS",
           "exon",
           "region",
@@ -268,14 +263,9 @@
           "tooltip": "jexl:get(feature,'standard_name')||get(feature,'name')||get(feature,'gene')||get(feature,'note')||get(feature,'function')||get(feature,'regulatory_class')||split(get(feature,'target')||'',' ')[0]"
         }
       ],
-      "textSearching": {
-        "indexingAttributes": [
-          "Name",
-          "gene_synonym",
-          "locus_tag",
-          "old_locus_tag"
-        ],
-        "indexingFeatureTypesToExclude": [
+      "textSearch": {
+        "attributes": ["Name", "gene_synonym", "locus_tag", "old_locus_tag"],
+        "excludeTypes": [
           "CDS",
           "exon",
           "region",
@@ -329,14 +319,9 @@
           "tooltip": "jexl:get(feature,'standard_name')||get(feature,'name')||get(feature,'gene')||get(feature,'note')||get(feature,'function')||get(feature,'regulatory_class')||split(get(feature,'target')||'',' ')[0]"
         }
       ],
-      "textSearching": {
-        "indexingAttributes": [
-          "Name",
-          "gene_synonym",
-          "locus_tag",
-          "old_locus_tag"
-        ],
-        "indexingFeatureTypesToExclude": [
+      "textSearch": {
+        "attributes": ["Name", "gene_synonym", "locus_tag", "old_locus_tag"],
+        "excludeTypes": [
           "CDS",
           "exon",
           "region",

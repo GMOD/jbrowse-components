@@ -52,8 +52,8 @@ async function setup() {
       bigBedLocation: local('genes.bb'),
       aggregateField: 'name2',
     },
-    textSearching: {
-      textSearchAdapter: {
+    textSearch: {
+      adapter: {
         type: 'BigBedTextSearchAdapter',
         bigBedLocation: local('genes.bb'),
         ixLocation: local('genes.ix'),

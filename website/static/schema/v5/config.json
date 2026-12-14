@@ -17566,11 +17566,27 @@
       },
       "unevaluatedProperties": false
     },
-    "textSearching": {
-      "title": "textSearching",
+    "textSearch": {
+      "title": "textSearch",
       "type": "object",
       "properties": {
         "indexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "indexingFeatureTypesToExclude": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "indexingFeatureTypesToInclude": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearchAdapter": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "attributes": {
           "description": "list of which feature attributes to index for text searching.",
           "default": ["Name", "ID", "symbol", "gene", "locus_tag"],
           "if": {
@@ -17583,7 +17599,7 @@
             }
           }
         },
-        "indexingFeatureTypesToExclude": {
+        "excludeTypes": {
           "description": "list of feature types to exclude in text search index.",
           "default": ["CDS", "exon"],
           "if": {
@@ -17596,7 +17612,7 @@
             }
           }
         },
-        "indexingFeatureTypesToInclude": {
+        "includeTypes": {
           "description": "the only feature types to index; empty means index every type not excluded.",
           "if": {
             "type": "null"
@@ -17608,7 +17624,7 @@
             }
           }
         },
-        "textSearchAdapter": {
+        "adapter": {
           "if": {
             "type": "null"
           },
@@ -17757,12 +17773,12 @@
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -17801,6 +17817,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -18387,12 +18407,12 @@
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -18431,6 +18451,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -19014,12 +19038,12 @@
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -19058,6 +19082,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -19486,12 +19514,12 @@
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -19530,6 +19558,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -19787,12 +19819,12 @@
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -19831,6 +19863,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -20156,12 +20192,12 @@
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -20200,6 +20236,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -20525,12 +20565,12 @@
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -20569,6 +20609,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -20794,12 +20838,12 @@
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -20838,6 +20882,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -21119,12 +21167,12 @@
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -21163,6 +21211,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -21347,12 +21399,12 @@
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -21391,6 +21443,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
@@ -21876,12 +21932,12 @@
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -21920,6 +21976,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -24434,12 +24494,12 @@
             }
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "formatDetails": {
@@ -24467,6 +24527,10 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },

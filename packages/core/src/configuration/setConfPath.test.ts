@@ -48,7 +48,7 @@ const display = ConfigurationSchema(
     height: { type: 'number', defaultValue: 100 },
     scales,
     facet,
-    // `textSearchAdapter`'s spelling: unset until something writes it
+    // `textSearch.adapter`'s spelling: unset until something writes it
     searchIndex: types.union(
       types.optional(types.undefined, undefined),
       searchIndex,

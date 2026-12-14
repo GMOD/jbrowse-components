@@ -127,8 +127,8 @@ export function generateTracks({
     .map(({ metadata, subGroups, ...r }) => {
       // hashed with the stanza spread across metadata, as earlier builds
       // stored it, so a hub track keeps the id saved sessions know it by
-      const { textSearching: _, ...unsearched } = {
-        textSearching: undefined,
+      const { textSearch: _, ...unsearched } = {
+        textSearch: undefined,
         metadata,
         ...r,
       }
@@ -269,8 +269,8 @@ function trackTypeAndAdapter({
       },
       ...(searched
         ? {
-            textSearching: {
-              textSearchAdapter: bigBedSearch(data, location, hubLocation),
+            textSearch: {
+              adapter: bigBedSearch(data, location, hubLocation),
             },
           }
         : {}),

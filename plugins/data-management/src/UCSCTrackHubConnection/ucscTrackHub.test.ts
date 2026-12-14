@@ -218,8 +218,8 @@ searchTrix ixIxx/refSeq.ix
     assemblyName: 'volvox',
   })
   expect(track).toMatchObject({
-    textSearching: {
-      textSearchAdapter: {
+    textSearch: {
+      adapter: {
         type: 'BigBedTextSearchAdapter',
         bigBedLocation: uri('https://x.org/volvox/bbi/refSeq.bb'),
         ixLocation: uri('https://x.org/volvox/ixIxx/refSeq.ix'),
@@ -261,14 +261,14 @@ searchIndex name
     assemblyName: 'volvox',
   })
   expect(track).toMatchObject({
-    textSearching: {
-      textSearchAdapter: {
+    textSearch: {
+      adapter: {
         type: 'BigBedTextSearchAdapter',
         bigBedLocation: uri('https://x.org/volvox/genes.bb'),
       },
     },
   })
-  expect(track).not.toHaveProperty('textSearching.textSearchAdapter.ixLocation')
+  expect(track).not.toHaveProperty('textSearch.adapter.ixLocation')
 })
 
 // GenArk's GCF hubs declare searchIndex on the assembly's sequence names, a
@@ -310,7 +310,7 @@ searchIndex name
     trackDbLoc: uri('https://x.org/volvox/hub.txt'),
     assemblyName: 'volvox',
   })
-    .filter(t => 'textSearching' in t)
+    .filter(t => 'textSearch' in t)
     .map(t => t.name)
   expect(searched).toEqual(['RefSeq All'])
 })
@@ -321,7 +321,7 @@ test('generateTracks leaves a track without searchIndex unsearched', () => {
     trackDbLoc: uri('https://x.org/volvox/trackDb.txt'),
     assemblyName: 'volvox',
   })
-  expect(track).not.toHaveProperty('textSearching')
+  expect(track).not.toHaveProperty('textSearch')
 })
 
 test('generateTracks falls back to the first labelFields entry', () => {

@@ -305,7 +305,7 @@ test('a file written as a bare string is named as one to replace too', () => {
         { assemblyName: 'peach', bedLocation: 'peach.bed' },
       ],
     },
-    textSearching: { textSearchAdapter: 'trix/orthologs.ix' },
+    textSearch: { adapter: 'trix/orthologs.ix' },
   }
   expect(flatten(desktopTrackNodes(config, JSON.stringify(config)))).toContain(
     'grape.bed, peach.bed, trix/orthologs.ix are relative to a config.json.',

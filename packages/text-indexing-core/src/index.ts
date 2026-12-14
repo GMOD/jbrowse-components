@@ -5,7 +5,9 @@ export {
   defaultIndexingPolicy,
   indexableAdapters,
   isSupportedIndexingAdapter,
+  currentTextSearch,
   trackIndexingPolicy,
+  withCurrentTextSearch,
 } from './util.ts'
 export type {
   Fetcher,
@@ -17,6 +19,7 @@ export type {
   IndexerOptions,
   IndexingPolicy,
   LocalPathLocation,
+  TextSearch,
   Track,
   UriLocation,
   VcfAdapter,

@@ -705,7 +705,7 @@ export function renderConfig(
     category === 'Adapter' || category === 'Track'
       ? header.examples.map(ex => {
           // a text search adapter sits in aggregateTextSearchAdapters or a
-          // track's textSearching, never in a track's `adapter`
+          // track's textSearch, never in a track's `adapter`
           const content =
             category === 'Adapter' && header.trackType !== 'TextSearchAdapter'
               ? wrapAdapterExample(ex.content, header.trackType)

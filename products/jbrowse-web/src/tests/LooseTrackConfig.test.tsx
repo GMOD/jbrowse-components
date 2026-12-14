@@ -176,7 +176,7 @@ test.each([
           {
             trackId: 'loose_gff',
             uri: 'volvox.sort.gff3.gz',
-            textSearching: { textSearchAdapter: index('genes.ix') },
+            textSearch: { adapter: index('genes.ix') },
           },
         ],
         aggregateTextSearchAdapters: [index('volvox.ix')],

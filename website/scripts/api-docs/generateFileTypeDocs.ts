@@ -45,7 +45,7 @@ interface Row {
 // type" column names where the config actually goes instead.
 const NON_TRACK_SLOTS: Record<string, string> = {
   ReferenceSequenceTrack: 'assembly `sequence`',
-  TextSearchAdapter: '`aggregateTextSearchAdapters` / `textSearching`',
+  TextSearchAdapter: '`aggregateTextSearchAdapters` / `textSearch`',
 }
 
 // Collect every `#fileFormat`-tagged adapter, grouped by its `#fileFormat`

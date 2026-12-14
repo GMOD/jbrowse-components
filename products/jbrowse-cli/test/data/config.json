@@ -70,10 +70,10 @@
           }
         }
       },
-      "textSearching": {
-        "indexingAttributes": ["Name", "ID", "type"],
-        "indexingFeatureTypesToExclude": ["CDS", "exon"],
-        "textSearchAdapter": {
+      "textSearch": {
+        "attributes": ["Name", "ID", "type"],
+        "excludeTypes": ["CDS", "exon"],
+        "adapter": {
           "type": "TrixTextSearchAdapter",
           "ixLocation": {
             "uri": "trix/au9_scaffold.ix",
@@ -106,10 +106,10 @@
           }
         }
       },
-      "textSearching": {
-        "indexingAttributes": ["Name", "ID", "type"],
-        "indexingFeatureTypesToExclude": ["CDS", "exon"],
-        "textSearchAdapter": {
+      "textSearch": {
+        "attributes": ["Name", "ID", "type"],
+        "excludeTypes": ["CDS", "exon"],
+        "adapter": {
           "type": "TrixTextSearchAdapter",
           "ixLocation": {
             "uri": "trix/gff3tabix_genes.ix",
@@ -142,10 +142,10 @@
           }
         }
       },
-      "textSearching": {
-        "indexingAttributes": ["Name", "ID", "type"],
-        "indexingFeatureTypesToExclude": ["CDS", "exon"],
-        "textSearchAdapter": {
+      "textSearch": {
+        "attributes": ["Name", "ID", "type"],
+        "excludeTypes": ["CDS", "exon"],
+        "adapter": {
           "type": "TrixTextSearchAdapter",
           "ixLocation": {
             "uri": "trix/online_gff3tabix_genes.ix",
@@ -178,9 +178,9 @@
           }
         }
       },
-      "textSearching": {
-        "indexingAttributes": ["exon_id"],
-        "textSearchAdapter": {
+      "textSearch": {
+        "attributes": ["exon_id"],
+        "adapter": {
           "type": "TrixTextSearchAdapter",
           "ixLocation": {
             "uri": "trix/gtfdemo.ix",
@@ -213,10 +213,10 @@
           }
         }
       },
-      "textSearching": {
-        "indexingAttributes": ["Name", "ID", "type"],
-        "indexingFeatureTypesToExclude": ["CDS", "exon"],
-        "textSearchAdapter": {
+      "textSearch": {
+        "attributes": ["Name", "ID", "type"],
+        "excludeTypes": ["CDS", "exon"],
+        "adapter": {
           "type": "TrixTextSearchAdapter",
           "ixLocation": {
             "uri": "trix/online_au9_scaffold.ix",

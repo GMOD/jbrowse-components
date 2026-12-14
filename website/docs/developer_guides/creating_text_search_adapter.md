@@ -295,7 +295,7 @@ bundle until something actually searches with it.
 ## Config.json wiring
 
 Add the adapter under `aggregateTextSearchAdapters` at the config root for
-global search, or under a track's `textSearching` field for track-scoped search:
+global search, or under a track's `textSearch` field for track-scoped search:
 
 ```json
 {
@@ -314,8 +314,8 @@ Per-track:
 ```json
 {
   "trackId": "myTrack",
-  "textSearching": {
-    "textSearchAdapter": {
+  "textSearch": {
+    "adapter": {
       "type": "MyTextSearchAdapter",
       "endpoint": "https://my-api.example.com/search",
       "assemblyNames": ["hg38"]

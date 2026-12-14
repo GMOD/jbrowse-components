@@ -209,7 +209,7 @@ describe('relevantAdapters', () => {
 })
 
 // getTrackAdaptersWithAssembly hydrates a frozen track conf
-// (hydrateTrackConfig) before reading textSearching.textSearchAdapter, so this
+// (hydrateTrackConfig) before reading textSearch.adapter, so this
 // exercises the real schema-union resolution rather than a fake track shape —
 // closest unit analogue of the desktop E2E regression this pins.
 describe('getTrackAdaptersWithAssembly', () => {
@@ -270,8 +270,8 @@ describe('getTrackAdaptersWithAssembly', () => {
     trackId,
     type: 'FeatureTrack',
     assemblyNames: ['volvox'],
-    textSearching: {
-      textSearchAdapter: {
+    textSearch: {
+      adapter: {
         type: 'TrixTextSearchAdapter',
         uri: 'genes.ix',
         assemblyNames: ['volvox'],
@@ -284,6 +284,22 @@ describe('getTrackAdaptersWithAssembly', () => {
     expect(
       new TextSearchManager(pluginManager).relevantAdapters('volvox'),
     ).toHaveLength(1)
+  })
+
+  it('finds a v4 track that names its index under textSearching', () => {
+    const pluginManager = pluginManagerWithFeatureTrack([
+      {
+        trackId: 'v4',
+        type: 'FeatureTrack',
+        assemblyNames: ['volvox'],
+        textSearching: { textSearchAdapter: 'genes.ix' },
+      },
+    ])
+    expect(
+      new TextSearchManager(pluginManager)
+        .relevantIndexes('volvox')
+        .map(i => i.trackId),
+    ).toEqual(['v4'])
   })
 
   // a hub's tracks live on its connection, not in session.tracks

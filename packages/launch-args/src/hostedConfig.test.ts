@@ -19,7 +19,12 @@ const config = {
     {
       trackId: 'liftOver',
       adapter: { uri: 'liftOver/x.pif.gz', baseUri: 'https://example.org/' },
-      textSearching: { textSearchAdapter: 'tracks.ix' },
+      textSearch: { adapter: 'tracks.ix' },
+    },
+    {
+      trackId: 'v4',
+      adapter: { uri: 'v4.bed' },
+      textSearching: { textSearchAdapter: 'v4.ix' },
     },
     { trackId: 'multi', adapter: { bigWigs: ['a.bw', 'b.bw'] } },
     {

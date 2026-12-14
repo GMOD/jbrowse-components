@@ -124,7 +124,7 @@ describe('Advanced card', () => {
   const advancedConfig = makeTrackConf({
     trackId: 't3',
     name: 'Track 3',
-    textSearching: { searchLabel: 'genes.ix', indexingAttributes: ['Zeta'] },
+    textSearch: { searchLabel: 'genes.ix', attributes: ['Zeta'] },
     formatDetails: { feature: 'jexl:{x:feature.id}' },
     formatAbout: { config: 'jexl:{Shown: 1}' },
   })

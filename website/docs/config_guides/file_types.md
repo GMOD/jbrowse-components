@@ -312,8 +312,8 @@ Text-search adapters power the location search box
 <!-- prettier-ignore -->
 | Format | Adapter | Track type | Notes |
 | --- | --- | --- | --- |
-| JBrowse 1 names index | [](/docs/config/jbrowse1textsearchadapter) | `aggregateTextSearchAdapters` / `textSearching` | From JBrowse 1 `generate-names.pl` |
-| Trix index (.ix/.ixx) | [](/docs/config/trixtextsearchadapter) | `aggregateTextSearchAdapters` / `textSearching` | Built by `jbrowse text-index` |
+| JBrowse 1 names index | [](/docs/config/jbrowse1textsearchadapter) | `aggregateTextSearchAdapters` / `textSearch` | From JBrowse 1 `generate-names.pl` |
+| Trix index (.ix/.ixx) | [](/docs/config/trixtextsearchadapter) | `aggregateTextSearchAdapters` / `textSearch` | Built by `jbrowse text-index` |
 
 <!-- END GENERATED FILE_TYPES textsearch -->
 

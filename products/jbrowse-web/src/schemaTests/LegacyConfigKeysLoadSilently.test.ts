@@ -232,6 +232,26 @@ const tracks: Record<string, unknown>[] = [
   ),
   track(
     'FeatureTrack',
+    { type: 'Gff3TabixAdapter', gffGzLocation: loc('genes.gff3.gz') },
+    { type: 'LinearBasicDisplay' },
+    {
+      textSearching: {
+        indexingAttributes: ['Name', 'ID'],
+        indexingFeatureTypesToExclude: ['CDS'],
+        indexingFeatureTypesToInclude: ['gene'],
+        textSearchAdapter: {
+          type: 'TrixTextSearchAdapter',
+          textSearchAdapterId: 'genes-index',
+          ixFilePath: loc('trix/genes.ix'),
+          ixxFilePath: loc('trix/genes.ixx'),
+          metaFilePath: loc('trix/genes_meta.json'),
+          assemblyNames: ['volvox'],
+        },
+      },
+    },
+  ),
+  track(
+    'FeatureTrack',
     {
       type: 'FromConfigRegionsAdapter',
       features: [],
@@ -362,4 +382,23 @@ test('a renamed adapter key lands on its slot', () => {
     .getAdapterType('NcbiSequenceReportAliasAdapter')
     .configSchema.create(adapters[2]!)
   expect(readConfObject(ncbi, 'useNameOverride')).toBe(true)
+})
+
+test('a v4 textSearching loads whole into textSearch', () => {
+  const snap = tracks.find(t => 'textSearching' in t)!
+  const conf: AnyConfigurationModel = pluginManager
+    .getTrackType('FeatureTrack')
+    .configSchema.create(snap, { pluginManager })
+  expect(readConfObject(conf, ['textSearch', 'attributes'])).toEqual([
+    'Name',
+    'ID',
+  ])
+  expect(readConfObject(conf, ['textSearch', 'excludeTypes'])).toEqual(['CDS'])
+  expect(readConfObject(conf, ['textSearch', 'includeTypes'])).toEqual(['gene'])
+  expect(readConfObject(conf, ['textSearch', 'adapter'])).toMatchObject({
+    type: 'TrixTextSearchAdapter',
+    ixLocation: loc('trix/genes.ix'),
+    ixxLocation: loc('trix/genes.ixx'),
+    assemblyNames: ['volvox'],
+  })
 })

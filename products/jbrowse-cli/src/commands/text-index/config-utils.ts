@@ -101,7 +101,9 @@ export function getAssemblyNames(
   return asms
 }
 
-export function formatDryRun(trackConfigs: Track[]): string {
+export function formatDryRun(
+  trackConfigs: Pick<Track, 'trackId' | 'adapter'>[],
+) {
   return trackConfigs.map(t => `${t.trackId}\t${t.adapter?.type}`).join('\n')
 }
 

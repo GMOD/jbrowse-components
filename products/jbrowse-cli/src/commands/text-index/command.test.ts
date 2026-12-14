@@ -552,7 +552,7 @@ test('a trackId with a slash indexes to the path its adapter names', async () =>
     expect(error).toBeUndefined()
 
     const conf = readJSON(path.join(ctx.dir, 'config.json'))
-    const adapter = conf.tracks[0].textSearching.textSearchAdapter
+    const adapter = conf.tracks[0].textSearch.adapter
     expect(adapter.ixLocation.uri).toBe('trix/test_a_b-1234.ix')
     for (const uri of [adapter.ixLocation.uri, adapter.ixxLocation.uri]) {
       expect(fs.existsSync(path.join(ctx.dir, uri))).toBe(true)
@@ -585,8 +585,8 @@ test('--force points a track at the files it just wrote', async () => {
                 locationType: 'UriLocation',
               },
             },
-            textSearching: {
-              textSearchAdapter: {
+            textSearch: {
+              adapter: {
                 type: 'TrixTextSearchAdapter',
                 ixLocation: {
                   localPath: '/desktop/userData/genes-index.ix',
@@ -612,7 +612,57 @@ test('--force points a track at the files it just wrote', async () => {
     ])
     expect(error).toBeUndefined()
     const conf = readJSON(path.join(ctx.dir, 'config.json'))
-    expect(conf.tracks[0].textSearching.textSearchAdapter.ixLocation).toEqual({
+    expect(conf.tracks[0].textSearch.adapter.ixLocation).toEqual({
+      uri: 'trix/genes.ix',
+      locationType: 'UriLocation',
+    })
+  })
+})
+
+test('re-indexing a v4 track writes its textSearching back as textSearch', async () => {
+  await runInTmpDir(async ctx => {
+    const gff3File = dataDir('volvox.sort.gff3.gz')
+    fs.copyFileSync(gff3File, path.join(ctx.dir, path.basename(gff3File)))
+    fs.writeFileSync(
+      path.join(ctx.dir, 'config.json'),
+      JSON.stringify({
+        assemblies: [{ name: 'volvox' }],
+        tracks: [
+          {
+            type: 'FeatureTrack',
+            trackId: 'genes',
+            assemblyNames: ['volvox'],
+            adapter: {
+              type: 'Gff3TabixAdapter',
+              gffGzLocation: {
+                uri: 'volvox.sort.gff3.gz',
+                locationType: 'UriLocation',
+              },
+            },
+            textSearching: {
+              indexingAttributes: ['Name'],
+              textSearchAdapter: {
+                type: 'TrixTextSearchAdapter',
+                ixFilePath: { localPath: '/old/genes.ix' },
+                ixxFilePath: { localPath: '/old/genes.ixx' },
+              },
+            },
+          },
+        ],
+      }),
+    )
+
+    const { error } = await runCommand([
+      'text-index',
+      '--perTrack',
+      '--force',
+      '--target=config.json',
+    ])
+    expect(error).toBeUndefined()
+    const [track] = readJSON(path.join(ctx.dir, 'config.json')).tracks
+    expect(track).not.toHaveProperty('textSearching')
+    expect(track.textSearch.attributes).toEqual(['Name'])
+    expect(track.textSearch.adapter.ixLocation).toEqual({
       uri: 'trix/genes.ix',
       locationType: 'UriLocation',
     })
@@ -688,8 +738,8 @@ test('--perTrack writes the assembly name where the track spelled it by an alias
     ])
     expect(error).toBeUndefined()
     expect(
-      readJSON(path.join(ctx.dir, 'config.json')).tracks[0].textSearching
-        .textSearchAdapter.assemblyNames,
+      readJSON(path.join(ctx.dir, 'config.json')).tracks[0].textSearch.adapter
+        .assemblyNames,
     ).toEqual(['volvox'])
   })
 })

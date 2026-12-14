@@ -1,3 +1,5 @@
+import { isObject } from './objectUtils.ts'
+
 /**
  * Stamp `baseUri` next to every `uri` in a config, and beside a MultiWiggle
  * `bigWigs` array of bare URI strings, so relative URIs resolve against the
@@ -35,6 +37,7 @@ export function addRelativeUris(
 
 // the keys whose value may be a file written as a bare string, which has no
 // object to carry a baseUri until it becomes `{ uri }`
+// `textSearchAdapter` is the v4 spelling of `textSearch.adapter`
 const FILE_KEYS = new Set([
   'textSearchAdapter',
   'refNameAliases',
@@ -48,11 +51,15 @@ function liftBareFiles(key: string, value: unknown) {
     typeof file === 'string' ? { uri: file } : file
   return FILE_KEYS.has(key)
     ? lift(value)
-    : FILE_LIST_KEYS.has(key) &&
-        Array.isArray(value) &&
-        value.some(file => typeof file === 'string')
-      ? value.map(lift)
-      : value
+    : key === 'textSearch' &&
+        isObject(value) &&
+        typeof value.adapter === 'string'
+      ? { ...value, adapter: lift(value.adapter) }
+      : FILE_LIST_KEYS.has(key) &&
+          Array.isArray(value) &&
+          value.some(file => typeof file === 'string')
+        ? value.map(lift)
+        : value
 }
 
 /**

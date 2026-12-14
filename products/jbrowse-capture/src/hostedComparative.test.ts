@@ -103,8 +103,8 @@ test('the top row is the page config, the rest ride in the spec', async () => {
     sessionTracks: [
       {
         ...genes('mm39'),
-        textSearching: {
-          textSearchAdapter: {
+        textSearch: {
+          adapter: {
             ...search('mm39'),
             ixLocation: {
               uri: 'trix/mm39.ix',

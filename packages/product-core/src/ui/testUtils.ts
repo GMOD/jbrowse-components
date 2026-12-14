@@ -17,9 +17,9 @@ function testTrackConfigSchema(pluginManager: PluginManager) {
   return ConfigurationSchema(
     'TestTrack',
     {
-      textSearching: ConfigurationSchema('TestTextSearching', {
+      textSearch: ConfigurationSchema('TestTextSearch', {
         searchLabel: { type: 'string', defaultValue: '' },
-        indexingAttributes: {
+        attributes: {
           type: 'stringArray',
           defaultValue: [],
           advanced: true,

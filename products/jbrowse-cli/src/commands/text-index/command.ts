@@ -109,8 +109,8 @@ const notes =
   'while the allow list — gene, pseudogene and the transcript types — does ' +
   'not grow. Both may be given: --include admits, --exclude then narrows. ' +
   'Either can also be set per track in config.json as ' +
-  'textSearching.indexingFeatureTypesToInclude / ' +
-  'indexingFeatureTypesToExclude, which takes precedence over the flag.'
+  'textSearch.includeTypes / textSearch.excludeTypes, which takes ' +
+  'precedence over the flag.'
 
 const examples = [
   "# indexes all tracks that it can find in the current directory's config.json",

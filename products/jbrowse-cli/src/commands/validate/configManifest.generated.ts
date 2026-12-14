@@ -1818,27 +1818,33 @@ export const configManifest: ConfigManifest = {
           "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
         },
         {
-          "name": "textSearching",
-          "type": "textSearchingConfigurationSchema",
+          "name": "textSearch",
+          "type": "textSearchConfigurationSchema",
           "subSlots": [
             {
-              "name": "indexingAttributes",
+              "name": "attributes",
               "type": "string[]"
             },
             {
-              "name": "indexingFeatureTypesToExclude",
+              "name": "excludeTypes",
               "type": "string[]"
             },
             {
-              "name": "indexingFeatureTypesToInclude",
+              "name": "includeTypes",
               "type": "string[]"
             },
             {
-              "name": "textSearchAdapter",
+              "name": "adapter",
               "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
             }
           ],
-          "schema": "textSearching",
+          "legacyKeys": [
+            "indexingAttributes",
+            "indexingFeatureTypesToExclude",
+            "indexingFeatureTypesToInclude",
+            "textSearchAdapter"
+          ],
+          "schema": "textSearch",
           "writes": "members"
         },
         {
@@ -1889,7 +1895,8 @@ export const configManifest: ConfigManifest = {
       "legacyKeys": [
         "rpcDriverName",
         "textSearchAdapter",
-        "textSearchIndexingAttributes"
+        "textSearchIndexingAttributes",
+        "textSearching"
       ],
       "droppedKeys": [
         "rpcDriverName"
@@ -1941,27 +1948,33 @@ export const configManifest: ConfigManifest = {
           "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
         },
         {
-          "name": "textSearching",
-          "type": "textSearchingConfigurationSchema",
+          "name": "textSearch",
+          "type": "textSearchConfigurationSchema",
           "subSlots": [
             {
-              "name": "indexingAttributes",
+              "name": "attributes",
               "type": "string[]"
             },
             {
-              "name": "indexingFeatureTypesToExclude",
+              "name": "excludeTypes",
               "type": "string[]"
             },
             {
-              "name": "indexingFeatureTypesToInclude",
+              "name": "includeTypes",
               "type": "string[]"
             },
             {
-              "name": "textSearchAdapter",
+              "name": "adapter",
               "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
             }
           ],
-          "schema": "textSearching",
+          "legacyKeys": [
+            "indexingAttributes",
+            "indexingFeatureTypesToExclude",
+            "indexingFeatureTypesToInclude",
+            "textSearchAdapter"
+          ],
+          "schema": "textSearch",
           "writes": "members"
         },
         {
@@ -2012,7 +2025,8 @@ export const configManifest: ConfigManifest = {
       "legacyKeys": [
         "rpcDriverName",
         "textSearchAdapter",
-        "textSearchIndexingAttributes"
+        "textSearchIndexingAttributes",
+        "textSearching"
       ],
       "droppedKeys": [
         "rpcDriverName"
@@ -2130,865 +2144,33 @@ export const configManifest: ConfigManifest = {
           "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
         },
         {
-          "name": "textSearching",
-          "type": "textSearchingConfigurationSchema",
+          "name": "textSearch",
+          "type": "textSearchConfigurationSchema",
           "subSlots": [
             {
-              "name": "indexingAttributes",
+              "name": "attributes",
               "type": "string[]"
             },
             {
-              "name": "indexingFeatureTypesToExclude",
+              "name": "excludeTypes",
               "type": "string[]"
             },
             {
-              "name": "indexingFeatureTypesToInclude",
+              "name": "includeTypes",
               "type": "string[]"
             },
             {
-              "name": "textSearchAdapter",
+              "name": "adapter",
               "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
             }
           ],
-          "schema": "textSearching",
-          "writes": "members"
-        },
-        {
-          "name": "displays",
-          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
-        },
-        {
-          "name": "formatDetails",
-          "type": "FormatDetailsConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "feature",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "subfeatures",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
-              "name": "maxDepth",
-              "type": "(number | undefined)"
-            }
+          "legacyKeys": [
+            "indexingAttributes",
+            "indexingFeatureTypesToExclude",
+            "indexingFeatureTypesToInclude",
+            "textSearchAdapter"
           ],
-          "schema": "FormatDetails",
-          "writes": "members"
-        },
-        {
-          "name": "formatAbout",
-          "type": "FormatAboutConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "config",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "hideUris",
-              "type": "boolean"
-            }
-          ],
-          "schema": "FormatAbout",
-          "writes": "members"
-        }
-      ],
-      "legacyKeys": [
-        "rpcDriverName",
-        "textSearchAdapter",
-        "textSearchIndexingAttributes"
-      ],
-      "droppedKeys": [
-        "rpcDriverName"
-      ],
-      "displayTypes": [
-        "ChordVariantDisplay",
-        "LinearVariantDisplay",
-        "LinearMarkDisplay"
-      ]
-    },
-    "LDTrack": {
-      "slots": [
-        {
-          "name": "type",
-          "type": "\"LDTrack\""
-        },
-        {
-          "name": "trackId",
-          "type": "identifier"
-        },
-        {
-          "name": "name",
-          "type": "string"
-        },
-        {
-          "name": "aliases",
-          "type": "string[]"
-        },
-        {
-          "name": "assemblyNames",
-          "type": "string[]"
-        },
-        {
-          "name": "description",
-          "type": "string"
-        },
-        {
-          "name": "category",
-          "type": "string[]"
-        },
-        {
-          "name": "metadata",
-          "type": "frozen"
-        },
-        {
-          "name": "adapter",
-          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
-        },
-        {
-          "name": "textSearching",
-          "type": "textSearchingConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "indexingAttributes",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToExclude",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToInclude",
-              "type": "string[]"
-            },
-            {
-              "name": "textSearchAdapter",
-              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
-            }
-          ],
-          "schema": "textSearching",
-          "writes": "members"
-        },
-        {
-          "name": "displays",
-          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
-        },
-        {
-          "name": "formatDetails",
-          "type": "FormatDetailsConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "feature",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "subfeatures",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
-              "name": "maxDepth",
-              "type": "(number | undefined)"
-            }
-          ],
-          "schema": "FormatDetails",
-          "writes": "members"
-        },
-        {
-          "name": "formatAbout",
-          "type": "FormatAboutConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "config",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "hideUris",
-              "type": "boolean"
-            }
-          ],
-          "schema": "FormatAbout",
-          "writes": "members"
-        }
-      ],
-      "legacyKeys": [
-        "rpcDriverName",
-        "textSearchAdapter",
-        "textSearchIndexingAttributes"
-      ],
-      "droppedKeys": [
-        "rpcDriverName"
-      ],
-      "displayTypes": [
-        "LDTrackDisplay"
-      ]
-    },
-    "QuantitativeTrack": {
-      "slots": [
-        {
-          "name": "type",
-          "type": "\"QuantitativeTrack\""
-        },
-        {
-          "name": "trackId",
-          "type": "identifier"
-        },
-        {
-          "name": "name",
-          "type": "string"
-        },
-        {
-          "name": "aliases",
-          "type": "string[]"
-        },
-        {
-          "name": "assemblyNames",
-          "type": "string[]"
-        },
-        {
-          "name": "description",
-          "type": "string"
-        },
-        {
-          "name": "category",
-          "type": "string[]"
-        },
-        {
-          "name": "metadata",
-          "type": "frozen"
-        },
-        {
-          "name": "adapter",
-          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
-        },
-        {
-          "name": "textSearching",
-          "type": "textSearchingConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "indexingAttributes",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToExclude",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToInclude",
-              "type": "string[]"
-            },
-            {
-              "name": "textSearchAdapter",
-              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
-            }
-          ],
-          "schema": "textSearching",
-          "writes": "members"
-        },
-        {
-          "name": "displays",
-          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
-        },
-        {
-          "name": "formatDetails",
-          "type": "FormatDetailsConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "feature",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "subfeatures",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
-              "name": "maxDepth",
-              "type": "(number | undefined)"
-            }
-          ],
-          "schema": "FormatDetails",
-          "writes": "members"
-        },
-        {
-          "name": "formatAbout",
-          "type": "FormatAboutConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "config",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "hideUris",
-              "type": "boolean"
-            }
-          ],
-          "schema": "FormatAbout",
-          "writes": "members"
-        }
-      ],
-      "legacyKeys": [
-        "rpcDriverName",
-        "textSearchAdapter",
-        "textSearchIndexingAttributes"
-      ],
-      "droppedKeys": [
-        "rpcDriverName"
-      ],
-      "displayTypes": [
-        "LinearWiggleDisplay",
-        "LinearMarkDisplay"
-      ]
-    },
-    "MultiQuantitativeTrack": {
-      "slots": [
-        {
-          "name": "type",
-          "type": "\"MultiQuantitativeTrack\""
-        },
-        {
-          "name": "trackId",
-          "type": "identifier"
-        },
-        {
-          "name": "name",
-          "type": "string"
-        },
-        {
-          "name": "aliases",
-          "type": "string[]"
-        },
-        {
-          "name": "assemblyNames",
-          "type": "string[]"
-        },
-        {
-          "name": "description",
-          "type": "string"
-        },
-        {
-          "name": "category",
-          "type": "string[]"
-        },
-        {
-          "name": "metadata",
-          "type": "frozen"
-        },
-        {
-          "name": "adapter",
-          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
-        },
-        {
-          "name": "textSearching",
-          "type": "textSearchingConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "indexingAttributes",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToExclude",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToInclude",
-              "type": "string[]"
-            },
-            {
-              "name": "textSearchAdapter",
-              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
-            }
-          ],
-          "schema": "textSearching",
-          "writes": "members"
-        },
-        {
-          "name": "displays",
-          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
-        },
-        {
-          "name": "formatDetails",
-          "type": "FormatDetailsConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "feature",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "subfeatures",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
-              "name": "maxDepth",
-              "type": "(number | undefined)"
-            }
-          ],
-          "schema": "FormatDetails",
-          "writes": "members"
-        },
-        {
-          "name": "formatAbout",
-          "type": "FormatAboutConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "config",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "hideUris",
-              "type": "boolean"
-            }
-          ],
-          "schema": "FormatAbout",
-          "writes": "members"
-        }
-      ],
-      "legacyKeys": [
-        "rpcDriverName",
-        "textSearchAdapter",
-        "textSearchIndexingAttributes"
-      ],
-      "droppedKeys": [
-        "rpcDriverName"
-      ],
-      "displayTypes": [
-        "LinearWiggleDisplay",
-        "LinearMarkDisplay"
-      ]
-    },
-    "GCContentTrack": {
-      "slots": [
-        {
-          "name": "type",
-          "type": "\"GCContentTrack\""
-        },
-        {
-          "name": "trackId",
-          "type": "identifier"
-        },
-        {
-          "name": "name",
-          "type": "string"
-        },
-        {
-          "name": "aliases",
-          "type": "string[]"
-        },
-        {
-          "name": "assemblyNames",
-          "type": "string[]"
-        },
-        {
-          "name": "description",
-          "type": "string"
-        },
-        {
-          "name": "category",
-          "type": "string[]"
-        },
-        {
-          "name": "metadata",
-          "type": "frozen"
-        },
-        {
-          "name": "adapter",
-          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
-        },
-        {
-          "name": "textSearching",
-          "type": "textSearchingConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "indexingAttributes",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToExclude",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToInclude",
-              "type": "string[]"
-            },
-            {
-              "name": "textSearchAdapter",
-              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
-            }
-          ],
-          "schema": "textSearching",
-          "writes": "members"
-        },
-        {
-          "name": "displays",
-          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
-        },
-        {
-          "name": "formatDetails",
-          "type": "FormatDetailsConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "feature",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "subfeatures",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
-              "name": "maxDepth",
-              "type": "(number | undefined)"
-            }
-          ],
-          "schema": "FormatDetails",
-          "writes": "members"
-        },
-        {
-          "name": "formatAbout",
-          "type": "FormatAboutConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "config",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "hideUris",
-              "type": "boolean"
-            }
-          ],
-          "schema": "FormatAbout",
-          "writes": "members"
-        }
-      ],
-      "legacyKeys": [
-        "rpcDriverName",
-        "textSearchAdapter",
-        "textSearchIndexingAttributes"
-      ],
-      "droppedKeys": [
-        "rpcDriverName"
-      ],
-      "displayTypes": [
-        "LinearWiggleDisplay"
-      ]
-    },
-    "MafTrack": {
-      "slots": [
-        {
-          "name": "type",
-          "type": "\"MafTrack\""
-        },
-        {
-          "name": "trackId",
-          "type": "identifier"
-        },
-        {
-          "name": "name",
-          "type": "string"
-        },
-        {
-          "name": "aliases",
-          "type": "string[]"
-        },
-        {
-          "name": "assemblyNames",
-          "type": "string[]"
-        },
-        {
-          "name": "description",
-          "type": "string"
-        },
-        {
-          "name": "category",
-          "type": "string[]"
-        },
-        {
-          "name": "metadata",
-          "type": "frozen"
-        },
-        {
-          "name": "adapter",
-          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
-        },
-        {
-          "name": "textSearching",
-          "type": "textSearchingConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "indexingAttributes",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToExclude",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToInclude",
-              "type": "string[]"
-            },
-            {
-              "name": "textSearchAdapter",
-              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
-            }
-          ],
-          "schema": "textSearching",
-          "writes": "members"
-        },
-        {
-          "name": "displays",
-          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
-        },
-        {
-          "name": "formatDetails",
-          "type": "FormatDetailsConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "feature",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "subfeatures",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
-              "name": "maxDepth",
-              "type": "(number | undefined)"
-            }
-          ],
-          "schema": "FormatDetails",
-          "writes": "members"
-        },
-        {
-          "name": "formatAbout",
-          "type": "FormatAboutConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "config",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "hideUris",
-              "type": "boolean"
-            }
-          ],
-          "schema": "FormatAbout",
-          "writes": "members"
-        }
-      ],
-      "legacyKeys": [
-        "rpcDriverName",
-        "textSearchAdapter",
-        "textSearchIndexingAttributes"
-      ],
-      "droppedKeys": [
-        "rpcDriverName"
-      ],
-      "displayTypes": [
-        "LinearMafDisplay",
-        "LinearMarkDisplay"
-      ]
-    },
-    "HicTrack": {
-      "slots": [
-        {
-          "name": "type",
-          "type": "\"HicTrack\""
-        },
-        {
-          "name": "trackId",
-          "type": "identifier"
-        },
-        {
-          "name": "name",
-          "type": "string"
-        },
-        {
-          "name": "aliases",
-          "type": "string[]"
-        },
-        {
-          "name": "assemblyNames",
-          "type": "string[]"
-        },
-        {
-          "name": "description",
-          "type": "string"
-        },
-        {
-          "name": "category",
-          "type": "string[]"
-        },
-        {
-          "name": "metadata",
-          "type": "frozen"
-        },
-        {
-          "name": "adapter",
-          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
-        },
-        {
-          "name": "textSearching",
-          "type": "textSearchingConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "indexingAttributes",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToExclude",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToInclude",
-              "type": "string[]"
-            },
-            {
-              "name": "textSearchAdapter",
-              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
-            }
-          ],
-          "schema": "textSearching",
-          "writes": "members"
-        },
-        {
-          "name": "displays",
-          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
-        },
-        {
-          "name": "formatDetails",
-          "type": "FormatDetailsConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "feature",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "subfeatures",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
-              "name": "maxDepth",
-              "type": "(number | undefined)"
-            }
-          ],
-          "schema": "FormatDetails",
-          "writes": "members"
-        },
-        {
-          "name": "formatAbout",
-          "type": "FormatAboutConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "config",
-              "type": "(JexlString | frozen)"
-            },
-            {
-              "name": "hideUris",
-              "type": "boolean"
-            }
-          ],
-          "schema": "FormatAbout",
-          "writes": "members"
-        }
-      ],
-      "legacyKeys": [
-        "rpcDriverName",
-        "textSearchAdapter",
-        "textSearchIndexingAttributes"
-      ],
-      "droppedKeys": [
-        "rpcDriverName"
-      ],
-      "displayTypes": [
-        "LinearHicDisplay"
-      ]
-    },
-    "SyntenyTrack": {
-      "slots": [
-        {
-          "name": "type",
-          "type": "\"SyntenyTrack\""
-        },
-        {
-          "name": "trackId",
-          "type": "identifier"
-        },
-        {
-          "name": "name",
-          "type": "string"
-        },
-        {
-          "name": "aliases",
-          "type": "string[]"
-        },
-        {
-          "name": "assemblyNames",
-          "type": "string[]"
-        },
-        {
-          "name": "description",
-          "type": "string"
-        },
-        {
-          "name": "category",
-          "type": "string[]"
-        },
-        {
-          "name": "metadata",
-          "type": "frozen"
-        },
-        {
-          "name": "adapter",
-          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
-        },
-        {
-          "name": "textSearching",
-          "type": "textSearchingConfigurationSchema",
-          "subSlots": [
-            {
-              "name": "indexingAttributes",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToExclude",
-              "type": "string[]"
-            },
-            {
-              "name": "indexingFeatureTypesToInclude",
-              "type": "string[]"
-            },
-            {
-              "name": "textSearchAdapter",
-              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
-            }
-          ],
-          "schema": "textSearching",
+          "schema": "textSearch",
           "writes": "members"
         },
         {
@@ -3040,6 +2222,894 @@ export const configManifest: ConfigManifest = {
         "rpcDriverName",
         "textSearchAdapter",
         "textSearchIndexingAttributes",
+        "textSearching"
+      ],
+      "droppedKeys": [
+        "rpcDriverName"
+      ],
+      "displayTypes": [
+        "ChordVariantDisplay",
+        "LinearVariantDisplay",
+        "LinearMarkDisplay"
+      ]
+    },
+    "LDTrack": {
+      "slots": [
+        {
+          "name": "type",
+          "type": "\"LDTrack\""
+        },
+        {
+          "name": "trackId",
+          "type": "identifier"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "aliases",
+          "type": "string[]"
+        },
+        {
+          "name": "assemblyNames",
+          "type": "string[]"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "category",
+          "type": "string[]"
+        },
+        {
+          "name": "metadata",
+          "type": "frozen"
+        },
+        {
+          "name": "adapter",
+          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
+        },
+        {
+          "name": "textSearch",
+          "type": "textSearchConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "attributes",
+              "type": "string[]"
+            },
+            {
+              "name": "excludeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "includeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "adapter",
+              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
+            }
+          ],
+          "legacyKeys": [
+            "indexingAttributes",
+            "indexingFeatureTypesToExclude",
+            "indexingFeatureTypesToInclude",
+            "textSearchAdapter"
+          ],
+          "schema": "textSearch",
+          "writes": "members"
+        },
+        {
+          "name": "displays",
+          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
+        },
+        {
+          "name": "formatDetails",
+          "type": "FormatDetailsConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "feature",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "subfeatures",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "depth",
+              "type": "(number | undefined)"
+            },
+            {
+              "name": "maxDepth",
+              "type": "(number | undefined)"
+            }
+          ],
+          "schema": "FormatDetails",
+          "writes": "members"
+        },
+        {
+          "name": "formatAbout",
+          "type": "FormatAboutConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "config",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "hideUris",
+              "type": "boolean"
+            }
+          ],
+          "schema": "FormatAbout",
+          "writes": "members"
+        }
+      ],
+      "legacyKeys": [
+        "rpcDriverName",
+        "textSearchAdapter",
+        "textSearchIndexingAttributes",
+        "textSearching"
+      ],
+      "droppedKeys": [
+        "rpcDriverName"
+      ],
+      "displayTypes": [
+        "LDTrackDisplay"
+      ]
+    },
+    "QuantitativeTrack": {
+      "slots": [
+        {
+          "name": "type",
+          "type": "\"QuantitativeTrack\""
+        },
+        {
+          "name": "trackId",
+          "type": "identifier"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "aliases",
+          "type": "string[]"
+        },
+        {
+          "name": "assemblyNames",
+          "type": "string[]"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "category",
+          "type": "string[]"
+        },
+        {
+          "name": "metadata",
+          "type": "frozen"
+        },
+        {
+          "name": "adapter",
+          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
+        },
+        {
+          "name": "textSearch",
+          "type": "textSearchConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "attributes",
+              "type": "string[]"
+            },
+            {
+              "name": "excludeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "includeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "adapter",
+              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
+            }
+          ],
+          "legacyKeys": [
+            "indexingAttributes",
+            "indexingFeatureTypesToExclude",
+            "indexingFeatureTypesToInclude",
+            "textSearchAdapter"
+          ],
+          "schema": "textSearch",
+          "writes": "members"
+        },
+        {
+          "name": "displays",
+          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
+        },
+        {
+          "name": "formatDetails",
+          "type": "FormatDetailsConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "feature",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "subfeatures",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "depth",
+              "type": "(number | undefined)"
+            },
+            {
+              "name": "maxDepth",
+              "type": "(number | undefined)"
+            }
+          ],
+          "schema": "FormatDetails",
+          "writes": "members"
+        },
+        {
+          "name": "formatAbout",
+          "type": "FormatAboutConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "config",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "hideUris",
+              "type": "boolean"
+            }
+          ],
+          "schema": "FormatAbout",
+          "writes": "members"
+        }
+      ],
+      "legacyKeys": [
+        "rpcDriverName",
+        "textSearchAdapter",
+        "textSearchIndexingAttributes",
+        "textSearching"
+      ],
+      "droppedKeys": [
+        "rpcDriverName"
+      ],
+      "displayTypes": [
+        "LinearWiggleDisplay",
+        "LinearMarkDisplay"
+      ]
+    },
+    "MultiQuantitativeTrack": {
+      "slots": [
+        {
+          "name": "type",
+          "type": "\"MultiQuantitativeTrack\""
+        },
+        {
+          "name": "trackId",
+          "type": "identifier"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "aliases",
+          "type": "string[]"
+        },
+        {
+          "name": "assemblyNames",
+          "type": "string[]"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "category",
+          "type": "string[]"
+        },
+        {
+          "name": "metadata",
+          "type": "frozen"
+        },
+        {
+          "name": "adapter",
+          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
+        },
+        {
+          "name": "textSearch",
+          "type": "textSearchConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "attributes",
+              "type": "string[]"
+            },
+            {
+              "name": "excludeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "includeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "adapter",
+              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
+            }
+          ],
+          "legacyKeys": [
+            "indexingAttributes",
+            "indexingFeatureTypesToExclude",
+            "indexingFeatureTypesToInclude",
+            "textSearchAdapter"
+          ],
+          "schema": "textSearch",
+          "writes": "members"
+        },
+        {
+          "name": "displays",
+          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
+        },
+        {
+          "name": "formatDetails",
+          "type": "FormatDetailsConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "feature",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "subfeatures",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "depth",
+              "type": "(number | undefined)"
+            },
+            {
+              "name": "maxDepth",
+              "type": "(number | undefined)"
+            }
+          ],
+          "schema": "FormatDetails",
+          "writes": "members"
+        },
+        {
+          "name": "formatAbout",
+          "type": "FormatAboutConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "config",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "hideUris",
+              "type": "boolean"
+            }
+          ],
+          "schema": "FormatAbout",
+          "writes": "members"
+        }
+      ],
+      "legacyKeys": [
+        "rpcDriverName",
+        "textSearchAdapter",
+        "textSearchIndexingAttributes",
+        "textSearching"
+      ],
+      "droppedKeys": [
+        "rpcDriverName"
+      ],
+      "displayTypes": [
+        "LinearWiggleDisplay",
+        "LinearMarkDisplay"
+      ]
+    },
+    "GCContentTrack": {
+      "slots": [
+        {
+          "name": "type",
+          "type": "\"GCContentTrack\""
+        },
+        {
+          "name": "trackId",
+          "type": "identifier"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "aliases",
+          "type": "string[]"
+        },
+        {
+          "name": "assemblyNames",
+          "type": "string[]"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "category",
+          "type": "string[]"
+        },
+        {
+          "name": "metadata",
+          "type": "frozen"
+        },
+        {
+          "name": "adapter",
+          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
+        },
+        {
+          "name": "textSearch",
+          "type": "textSearchConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "attributes",
+              "type": "string[]"
+            },
+            {
+              "name": "excludeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "includeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "adapter",
+              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
+            }
+          ],
+          "legacyKeys": [
+            "indexingAttributes",
+            "indexingFeatureTypesToExclude",
+            "indexingFeatureTypesToInclude",
+            "textSearchAdapter"
+          ],
+          "schema": "textSearch",
+          "writes": "members"
+        },
+        {
+          "name": "displays",
+          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
+        },
+        {
+          "name": "formatDetails",
+          "type": "FormatDetailsConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "feature",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "subfeatures",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "depth",
+              "type": "(number | undefined)"
+            },
+            {
+              "name": "maxDepth",
+              "type": "(number | undefined)"
+            }
+          ],
+          "schema": "FormatDetails",
+          "writes": "members"
+        },
+        {
+          "name": "formatAbout",
+          "type": "FormatAboutConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "config",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "hideUris",
+              "type": "boolean"
+            }
+          ],
+          "schema": "FormatAbout",
+          "writes": "members"
+        }
+      ],
+      "legacyKeys": [
+        "rpcDriverName",
+        "textSearchAdapter",
+        "textSearchIndexingAttributes",
+        "textSearching"
+      ],
+      "droppedKeys": [
+        "rpcDriverName"
+      ],
+      "displayTypes": [
+        "LinearWiggleDisplay"
+      ]
+    },
+    "MafTrack": {
+      "slots": [
+        {
+          "name": "type",
+          "type": "\"MafTrack\""
+        },
+        {
+          "name": "trackId",
+          "type": "identifier"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "aliases",
+          "type": "string[]"
+        },
+        {
+          "name": "assemblyNames",
+          "type": "string[]"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "category",
+          "type": "string[]"
+        },
+        {
+          "name": "metadata",
+          "type": "frozen"
+        },
+        {
+          "name": "adapter",
+          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
+        },
+        {
+          "name": "textSearch",
+          "type": "textSearchConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "attributes",
+              "type": "string[]"
+            },
+            {
+              "name": "excludeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "includeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "adapter",
+              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
+            }
+          ],
+          "legacyKeys": [
+            "indexingAttributes",
+            "indexingFeatureTypesToExclude",
+            "indexingFeatureTypesToInclude",
+            "textSearchAdapter"
+          ],
+          "schema": "textSearch",
+          "writes": "members"
+        },
+        {
+          "name": "displays",
+          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
+        },
+        {
+          "name": "formatDetails",
+          "type": "FormatDetailsConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "feature",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "subfeatures",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "depth",
+              "type": "(number | undefined)"
+            },
+            {
+              "name": "maxDepth",
+              "type": "(number | undefined)"
+            }
+          ],
+          "schema": "FormatDetails",
+          "writes": "members"
+        },
+        {
+          "name": "formatAbout",
+          "type": "FormatAboutConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "config",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "hideUris",
+              "type": "boolean"
+            }
+          ],
+          "schema": "FormatAbout",
+          "writes": "members"
+        }
+      ],
+      "legacyKeys": [
+        "rpcDriverName",
+        "textSearchAdapter",
+        "textSearchIndexingAttributes",
+        "textSearching"
+      ],
+      "droppedKeys": [
+        "rpcDriverName"
+      ],
+      "displayTypes": [
+        "LinearMafDisplay",
+        "LinearMarkDisplay"
+      ]
+    },
+    "HicTrack": {
+      "slots": [
+        {
+          "name": "type",
+          "type": "\"HicTrack\""
+        },
+        {
+          "name": "trackId",
+          "type": "identifier"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "aliases",
+          "type": "string[]"
+        },
+        {
+          "name": "assemblyNames",
+          "type": "string[]"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "category",
+          "type": "string[]"
+        },
+        {
+          "name": "metadata",
+          "type": "frozen"
+        },
+        {
+          "name": "adapter",
+          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
+        },
+        {
+          "name": "textSearch",
+          "type": "textSearchConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "attributes",
+              "type": "string[]"
+            },
+            {
+              "name": "excludeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "includeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "adapter",
+              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
+            }
+          ],
+          "legacyKeys": [
+            "indexingAttributes",
+            "indexingFeatureTypesToExclude",
+            "indexingFeatureTypesToInclude",
+            "textSearchAdapter"
+          ],
+          "schema": "textSearch",
+          "writes": "members"
+        },
+        {
+          "name": "displays",
+          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
+        },
+        {
+          "name": "formatDetails",
+          "type": "FormatDetailsConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "feature",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "subfeatures",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "depth",
+              "type": "(number | undefined)"
+            },
+            {
+              "name": "maxDepth",
+              "type": "(number | undefined)"
+            }
+          ],
+          "schema": "FormatDetails",
+          "writes": "members"
+        },
+        {
+          "name": "formatAbout",
+          "type": "FormatAboutConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "config",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "hideUris",
+              "type": "boolean"
+            }
+          ],
+          "schema": "FormatAbout",
+          "writes": "members"
+        }
+      ],
+      "legacyKeys": [
+        "rpcDriverName",
+        "textSearchAdapter",
+        "textSearchIndexingAttributes",
+        "textSearching"
+      ],
+      "droppedKeys": [
+        "rpcDriverName"
+      ],
+      "displayTypes": [
+        "LinearHicDisplay"
+      ]
+    },
+    "SyntenyTrack": {
+      "slots": [
+        {
+          "name": "type",
+          "type": "\"SyntenyTrack\""
+        },
+        {
+          "name": "trackId",
+          "type": "identifier"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "aliases",
+          "type": "string[]"
+        },
+        {
+          "name": "assemblyNames",
+          "type": "string[]"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "category",
+          "type": "string[]"
+        },
+        {
+          "name": "metadata",
+          "type": "frozen"
+        },
+        {
+          "name": "adapter",
+          "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
+        },
+        {
+          "name": "textSearch",
+          "type": "textSearchConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "attributes",
+              "type": "string[]"
+            },
+            {
+              "name": "excludeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "includeTypes",
+              "type": "string[]"
+            },
+            {
+              "name": "adapter",
+              "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
+            }
+          ],
+          "legacyKeys": [
+            "indexingAttributes",
+            "indexingFeatureTypesToExclude",
+            "indexingFeatureTypesToInclude",
+            "textSearchAdapter"
+          ],
+          "schema": "textSearch",
+          "writes": "members"
+        },
+        {
+          "name": "displays",
+          "type": "(LinearBasicDisplayConfigurationSchema | LinearAlignmentsDisplayConfigurationSchema | ChordVariantDisplayConfigurationSchema | ChordSyntenyDisplayConfigurationSchema | DotplotDisplayConfigurationSchema | LinearSyntenyDisplayConfigurationSchema | LGVSyntenyDisplayConfigurationSchema | MultiWaySyntenyDisplayConfigurationSchema | LinearReferenceSequenceDisplayConfigurationSchema | LinearVariantDisplayConfigurationSchema | LDTrackDisplayConfigurationSchema | LinearWiggleDisplayConfigurationSchema | LinearMafDisplayConfigurationSchema | LinearHicDisplayConfigurationSchema | LinearManhattanDisplayConfigurationSchema | LinearMarkDisplayConfigurationSchema | LinearMultiRowFeatureDisplayConfigurationSchema)[]"
+        },
+        {
+          "name": "formatDetails",
+          "type": "FormatDetailsConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "feature",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "subfeatures",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "depth",
+              "type": "(number | undefined)"
+            },
+            {
+              "name": "maxDepth",
+              "type": "(number | undefined)"
+            }
+          ],
+          "schema": "FormatDetails",
+          "writes": "members"
+        },
+        {
+          "name": "formatAbout",
+          "type": "FormatAboutConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "config",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "hideUris",
+              "type": "boolean"
+            }
+          ],
+          "schema": "FormatAbout",
+          "writes": "members"
+        }
+      ],
+      "legacyKeys": [
+        "rpcDriverName",
+        "textSearchAdapter",
+        "textSearchIndexingAttributes",
+        "textSearching",
         "trackIds"
       ],
       "droppedKeys": [
@@ -3094,27 +3164,33 @@ export const configManifest: ConfigManifest = {
           "type": "(CytobandAdapterConfigurationSchema | CramAdapterConfigurationSchema | BamAdapterConfigurationSchema | SamAdapterConfigurationSchema | HtsgetBamAdapterConfigurationSchema | BigBedAdapterConfigurationSchema | BedAdapterConfigurationSchema | BedpeAdapterConfigurationSchema | BedTabixAdapterConfigurationSchema | BedGraphAdapterConfigurationSchema | BedGraphTabixAdapterConfigurationSchema | FromConfigAdapterConfigurationSchema | FromConfigRegionsAdapterConfigurationSchema | FromConfigSequenceAdapterConfigurationSchema | RefNameAliasAdapterConfigurationSchema | NcbiSequenceReportAliasAdapterConfigurationSchema | GtfAdapterConfigurationSchema | GtfTabixAdapterConfigurationSchema | Gff3TabixAdapterConfigurationSchema | Gff3AdapterConfigurationSchema | GenbankAdapterConfigurationSchema | GenbankSequenceAdapterConfigurationSchema | NCListAdapterConfigurationSchema | SPARQLAdapterConfigurationSchema | TwoBitAdapterConfigurationSchema | BgzipFastaAdapterConfigurationSchema | ChromSizesAdapterConfigurationSchema | IndexedFastaAdapterConfigurationSchema | UnindexedFastaAdapterConfigurationSchema | SequenceSearchAdapterConfigurationSchema | CrisprGuideAdapterConfigurationSchema | MotifListAdapterConfigurationSchema | VcfAdapterConfigurationSchema | VcfTabixAdapterConfigurationSchema | SplitVcfTabixAdapterConfigurationSchema | PlinkLDAdapterConfigurationSchema | PlinkLDTabixAdapterConfigurationSchema | StarFusionAdapterConfigurationSchema | MultiWiggleAdapterConfigurationSchema | BigWigAdapterConfigurationSchema | GCContentAdapterConfigurationSchema | BgzipMafAdapterConfigurationSchema | BgzipTaffyAdapterConfigurationSchema | BigMafAdapterConfigurationSchema | MafTabixAdapterConfigurationSchema | HicAdapterConfigurationSchema | PAFAdapterConfigurationSchema | PIFAdapterConfigurationSchema | MultiPairwiseSyntenyAdapterConfigurationSchema | DeltaAdapterConfigurationSchema | ChainAdapterConfigurationSchema | MCScanAnchorsAdapterConfigurationSchema | MCScanBlocksAdapterConfigurationSchema | MCScanSimpleAnchorsAdapterConfigurationSchema | MashMapAdapterConfigurationSchema | BlastTabularAdapterConfigurationSchema | GWASAdapterConfigurationSchema)"
         },
         {
-          "name": "textSearching",
-          "type": "textSearchingConfigurationSchema",
+          "name": "textSearch",
+          "type": "textSearchConfigurationSchema",
           "subSlots": [
             {
-              "name": "indexingAttributes",
+              "name": "attributes",
               "type": "string[]"
             },
             {
-              "name": "indexingFeatureTypesToExclude",
+              "name": "excludeTypes",
               "type": "string[]"
             },
             {
-              "name": "indexingFeatureTypesToInclude",
+              "name": "includeTypes",
               "type": "string[]"
             },
             {
-              "name": "textSearchAdapter",
+              "name": "adapter",
               "type": "(undefined | (BigBedTextSearchAdapterConfigurationSchema | JBrowse1TextSearchAdapterConfigurationSchema | TrixTextSearchAdapterConfigurationSchema))"
             }
           ],
-          "schema": "textSearching",
+          "legacyKeys": [
+            "indexingAttributes",
+            "indexingFeatureTypesToExclude",
+            "indexingFeatureTypesToInclude",
+            "textSearchAdapter"
+          ],
+          "schema": "textSearch",
           "writes": "members"
         },
         {
@@ -3165,7 +3241,8 @@ export const configManifest: ConfigManifest = {
       "legacyKeys": [
         "rpcDriverName",
         "textSearchAdapter",
-        "textSearchIndexingAttributes"
+        "textSearchIndexingAttributes",
+        "textSearching"
       ],
       "droppedKeys": [
         "rpcDriverName"

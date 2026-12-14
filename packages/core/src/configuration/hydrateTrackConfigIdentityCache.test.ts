@@ -48,15 +48,15 @@ function pluginManagerWithFeatureTrack() {
 }
 
 function textSearchAdapterOf(conf: TrackConfigNode | undefined) {
-  const textSearching = conf?.textSearching
-  if (!isConfigurationModel(textSearching)) {
-    throw new Error('the track hydrated with no textSearching node')
+  const textSearch = conf?.textSearch
+  if (!isConfigurationModel(textSearch)) {
+    throw new Error('the track hydrated with no textSearch node')
   }
-  return readConfObject(textSearching, 'textSearchAdapter')
+  return readConfObject(textSearch, 'adapter')
 }
 
 // products/jbrowse-desktop/src/indexJobsModel.ts used to write a track's
-// post-indexing `textSearching` by mutating the frozen conf object already
+// post-indexing `textSearch` by mutating the frozen conf object already
 // sitting in `jbrowse.tracks` in place. This pins why that was never visible
 // once the track had already been hydrated once (e.g. to display it) — the
 // exact sequence the desktop text-indexing job runs into.
@@ -71,8 +71,8 @@ test('mutating a frozen track object in place is invisible to a cached hydration
   hydrateTrackConfig(pluginManager, frozen)
 
   // the old, buggy write: same object identity, new nested property
-  frozen.textSearching = {
-    textSearchAdapter: { type: 'TrixTextSearchAdapter', uri: 'genes.ix' },
+  frozen.textSearch = {
+    adapter: { type: 'TrixTextSearchAdapter', uri: 'genes.ix' },
   }
 
   expect(
@@ -91,8 +91,8 @@ test('replacing the track object (new identity) is visible to a fresh hydration'
 
   const replaced = {
     ...frozen,
-    textSearching: {
-      textSearchAdapter: { type: 'TrixTextSearchAdapter', uri: 'genes.ix' },
+    textSearch: {
+      adapter: { type: 'TrixTextSearchAdapter', uri: 'genes.ix' },
     },
   }
 

@@ -307,28 +307,47 @@ function droppableTrackIds(
   )
 }
 
-// Drops a track's `textSearching` when its index is local — the desktop indexer
-// writes the Trix ix/ixx/meta triple as LocalPathLocations
-// (`addTrackTextSearchConf`), so indexing a remote BAM on desktop is enough to
-// make an otherwise perfectly portable track non-portable and get it dropped
-// whole. The data file is the track; the index is a search box over it. Shedding
-// the index costs the recipient that box and nothing else.
+// Drops a track's `textSearch`, or v4's `textSearching`, when its index is
+// local — the desktop indexer writes the Trix ix/ixx/meta triple as
+// LocalPathLocations (`addTrackTextSearchConf`), so indexing a remote BAM on
+// desktop is enough to make an otherwise perfectly portable track non-portable
+// and get it dropped whole. The data file is the track; the index is a search
+// box over it. Shedding the index costs the recipient that box and nothing
+// else.
 //
 // A hub track takes the hub's own index in its place, so its delta records no
 // change there and the recipient searches with the hub's index. Leaving the
 // member out would be a reset of it.
-function withoutLocalTextSearch<T>(track: T, hubIndex?: unknown): T {
-  if (
-    !isRecord(track) ||
-    !isRecord(track.textSearching) ||
-    analyzeWebPortability(track.textSearching).portable
-  ) {
-    return track
-  }
-  const { textSearching, ...rest } = track
-  return (
-    hubIndex === undefined ? rest : { ...rest, textSearching: hubIndex }
-  ) as T
+function withoutLocalTextSearch<T>(
+  track: T,
+  hubIndex: Record<string, unknown> = {},
+): T {
+  return isRecord(track) &&
+    (isLocalIndex(track.textSearch) || isLocalIndex(track.textSearching))
+    ? ({ ...withoutTextSearch(track), ...hubIndex } as T)
+    : track
+}
+
+function isLocalIndex(index: unknown) {
+  return isRecord(index) && !analyzeWebPortability(index).portable
+}
+
+function withoutTextSearch({
+  textSearch: _,
+  textSearching: __,
+  ...rest
+}: Record<string, unknown>) {
+  return rest
+}
+
+// a hub track's index under whichever spelling the hub wrote it, `textSearch`
+// or v4's `textSearching`, for `withoutLocalTextSearch` to put back
+function textSearchMembers(track: Record<string, unknown>) {
+  return Object.fromEntries(
+    ['textSearch', 'textSearching'].flatMap(key =>
+      track[key] === undefined ? [] : [[key, track[key]]],
+    ),
+  )
 }
 
 // Display names of the tracks `withoutLocalTextSearch` stripped, for the report.
@@ -560,7 +579,7 @@ export function planWebExport(
   const hubIndexes = new Map(
     (coveredByBase ? (base.config.tracks ?? []) : []).map(t => [
       t.trackId,
-      t.textSearching,
+      textSearchMembers(t),
     ]),
   )
   const allTracks = inputTracks.map(t =>

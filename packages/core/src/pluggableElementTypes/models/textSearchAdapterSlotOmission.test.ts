@@ -48,7 +48,7 @@ function trackConfigSchema() {
 }
 
 // Rebuilt rather than read back off the track type, whose `configSchema`
-// declares only the slots every track shares, not `textSearching`.
+// declares only the slots every track shares, not `textSearch`.
 function featureTrackConfigSchema(pluginManager: PluginManager) {
   return ConfigurationSchema(
     'FeatureTrack',
@@ -60,31 +60,31 @@ function featureTrackConfigSchema(pluginManager: PluginManager) {
   )
 }
 
-test('a track with no textSearching configured reads textSearchAdapter as undefined', () => {
+test('a track with no textSearch configured reads its adapter as undefined', () => {
   const conf = trackConfigSchema().create({
     trackId: 'no-index',
     type: 'FeatureTrack',
   })
-  const adapter = readConfObject(conf, ['textSearching', 'textSearchAdapter'])
+  const adapter = readConfObject(conf, ['textSearch', 'adapter'])
   expect(adapter).toBeUndefined()
 })
 
-test('a track with a declared textSearchAdapter keeps it intact', () => {
+test('a track with a declared textSearch.adapter keeps it intact', () => {
   const conf = trackConfigSchema().create({
     trackId: 'has-index',
     type: 'FeatureTrack',
-    textSearching: {
-      textSearchAdapter: { type: 'TrixTextSearchAdapter', uri: 'genes.ix' },
+    textSearch: {
+      adapter: { type: 'TrixTextSearchAdapter', uri: 'genes.ix' },
     },
   })
-  const adapter = readConfObject(conf, ['textSearching', 'textSearchAdapter'])
+  const adapter = readConfObject(conf, ['textSearch', 'adapter'])
   expect(adapter).toMatchObject({
     type: 'TrixTextSearchAdapter',
     uri: 'genes.ix',
   })
 })
 
-test("v1.3's track-level text search keys move into textSearching", () => {
+test("v1.3's track-level text search keys move into textSearch", () => {
   const v13Adapter = 'textSearchAdapter'
   const v13Attributes = 'textSearchIndexingAttributes'
   const conf = trackConfigSchema().create({
@@ -93,10 +93,32 @@ test("v1.3's track-level text search keys move into textSearching", () => {
     [v13Adapter]: { type: 'TrixTextSearchAdapter', uri: 'genes.ix' },
     [v13Attributes]: ['Name', 'ID'],
   })
-  expect(
-    readConfObject(conf, ['textSearching', 'textSearchAdapter']),
-  ).toMatchObject({ type: 'TrixTextSearchAdapter', uri: 'genes.ix' })
-  expect(readConfObject(conf, ['textSearching', 'indexingAttributes'])).toEqual(
-    ['Name', 'ID'],
-  )
+  expect(readConfObject(conf, ['textSearch', 'adapter'])).toMatchObject({
+    type: 'TrixTextSearchAdapter',
+    uri: 'genes.ix',
+  })
+  expect(readConfObject(conf, ['textSearch', 'attributes'])).toEqual([
+    'Name',
+    'ID',
+  ])
+})
+
+test("v4's textSearching moves into textSearch member by member", () => {
+  const conf = trackConfigSchema().create({
+    trackId: 'v4',
+    type: 'FeatureTrack',
+    textSearching: {
+      textSearchAdapter: 'genes.ix',
+      indexingAttributes: ['Name'],
+      indexingFeatureTypesToExclude: ['CDS'],
+      indexingFeatureTypesToInclude: ['gene'],
+    },
+  })
+  expect(readConfObject(conf, ['textSearch', 'adapter'])).toMatchObject({
+    type: 'TrixTextSearchAdapter',
+    uri: 'genes.ix',
+  })
+  expect(readConfObject(conf, ['textSearch', 'attributes'])).toEqual(['Name'])
+  expect(readConfObject(conf, ['textSearch', 'excludeTypes'])).toEqual(['CDS'])
+  expect(readConfObject(conf, ['textSearch', 'includeTypes'])).toEqual(['gene'])
 })

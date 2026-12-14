@@ -96,7 +96,7 @@ describe('getAboutDialogConfig', () => {
     const written = {
       trackId: 't1',
       name: 'Track 1',
-      textSearching: { searchLabel: 'genes.ix', indexingAttributes: ['Name'] },
+      textSearch: { searchLabel: 'genes.ix', attributes: ['Name'] },
       formatDetails: { feature: 'jexl:{x:feature.id}', depth: 3 },
     }
 
@@ -106,10 +106,10 @@ describe('getAboutDialogConfig', () => {
         session: makeSession(),
       })
       expect(out.config.name).toBe('Track 1')
-      expect(out.config.textSearching).toEqual({ searchLabel: 'genes.ix' })
+      expect(out.config.textSearch).toEqual({ searchLabel: 'genes.ix' })
       expect(out.config.formatDetails).toBeUndefined()
-      expect(out.advanced.textSearching).toEqual({
-        indexingAttributes: ['Name'],
+      expect(out.advanced.textSearch).toEqual({
+        attributes: ['Name'],
       })
       expect(out.advanced.formatDetails).toEqual({
         feature: 'jexl:{x:feature.id}',
@@ -122,7 +122,7 @@ describe('getAboutDialogConfig', () => {
         config: makeTrackConf({
           ...written,
           formatAbout: {
-            config: 'jexl:{Indexed: config.textSearching.indexingAttributes}',
+            config: 'jexl:{Indexed: config.textSearch.attributes}',
           },
         }),
         session: makeSession(),
@@ -134,12 +134,12 @@ describe('getAboutDialogConfig', () => {
       const out = getAboutDialogConfig({
         config: makeTrackConf({
           ...written,
-          formatAbout: { config: 'jexl:{textSearching: undefined}' },
+          formatAbout: { config: 'jexl:{textSearch: undefined}' },
         }),
         session: makeSession(),
       })
-      expect(out.config.textSearching).toBeUndefined()
-      expect(out.advanced.textSearching).toBeUndefined()
+      expect(out.config.textSearch).toBeUndefined()
+      expect(out.advanced.textSearch).toBeUndefined()
       expect(out.advanced.formatDetails).toBeDefined()
     })
   })

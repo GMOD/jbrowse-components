@@ -505,8 +505,8 @@ test("a search index written as just a uri is found for the embed's assembly", (
       {
         trackId: 'genes',
         uri: 'https://example.com/genes.gff3.gz',
-        textSearching: {
-          textSearchAdapter: { uri: 'https://example.com/genes.ix' },
+        textSearch: {
+          adapter: { uri: 'https://example.com/genes.ix' },
         },
       },
     ],

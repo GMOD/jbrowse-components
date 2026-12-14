@@ -1,4 +1,8 @@
-import { trixFileUris } from '@jbrowse/text-indexing-core'
+import {
+  currentTextSearch,
+  trixFileUris,
+  withCurrentTextSearch,
+} from '@jbrowse/text-indexing-core'
 
 import { parseCommaSeparatedString, writeJsonFile } from '../../utils.ts'
 import { createTrixAdapter, indexFileOf } from './adapter-utils.ts'
@@ -56,9 +60,9 @@ export async function perTrackIndex(flags: TextIndexFlags): Promise<void> {
   const canonical = canonicalAssemblyName(config)
   const indexed: PlacedTrack[] = []
   for (const trackConfig of confs) {
-    const { textSearching, trackId } = trackConfig
+    const { trackId } = trackConfig
     const assemblyNames = trackConfig.assemblyNames.map(canonical)
-    if (textSearching?.textSearchAdapter && !force) {
+    if (currentTextSearch(trackConfig)?.adapter && !force) {
       console.log(
         `Note: ${trackId} has already been indexed with this configuration, use --force to overwrite this track. Skipping for now`,
       )
@@ -88,19 +92,20 @@ export async function perTrackIndex(flags: TextIndexFlags): Promise<void> {
   // getTrackConfigs returns elements of config.tracks, so every indexed track is
   // somewhere in configTracks.
   const newAdapters = new Map(
-    indexed.flatMap(({ trackId, assemblyNames, textSearching }) => {
-      const existing = textSearching?.textSearchAdapter
+    indexed.flatMap(track => {
+      const { trackId, assemblyNames } = track
+      const existing = currentTextSearch(track)?.adapter
       return existing && indexFileOf(existing) === trixFileUris(trackId).ix
         ? []
         : [[trackId, createTrixAdapter(trackId, assemblyNames)] as const]
     }),
   )
   const updatedTracks = configTracks.map(track => {
-    const textSearchAdapter = newAdapters.get(track.trackId)
-    return textSearchAdapter
+    const adapter = newAdapters.get(track.trackId)
+    return adapter
       ? {
-          ...track,
-          textSearching: { ...track.textSearching, textSearchAdapter },
+          ...withCurrentTextSearch(track),
+          textSearch: { ...currentTextSearch(track), adapter },
         }
       : track
   })

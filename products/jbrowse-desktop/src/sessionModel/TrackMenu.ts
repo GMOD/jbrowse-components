@@ -11,7 +11,10 @@ import {
   copyTrackSnapshot,
   trackActionItems,
 } from '@jbrowse/product-core'
-import { defaultAttributesToIndex } from '@jbrowse/text-indexing-core'
+import {
+  currentTextSearch,
+  defaultAttributesToIndex,
+} from '@jbrowse/text-indexing-core'
 
 import type { DesktopRootModel } from '../rootModel/rootModel.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
@@ -46,7 +49,7 @@ export function DesktopSessionTrackMenuMixin(pluginManager: PluginManager) {
         view?: TrackActionView,
       ): MenuItem[] {
         const session = self as SessionBase
-        // snapshot kept for the Index action's adapter/textSearching reads
+        // snapshot kept for the Index action's adapter/textSearch reads
         const base = structuredClone(
           isStateTreeNode(trackConfig) ? getSnapshot(trackConfig) : trackConfig,
         )
@@ -63,17 +66,19 @@ export function DesktopSessionTrackMenuMixin(pluginManager: PluginManager) {
           ...(isSupportedIndexingAdapter(base.adapter?.type)
             ? [
                 {
-                  label: base.textSearching ? 'Re-index track' : 'Index track',
+                  label: currentTextSearch(base)
+                    ? 'Re-index track'
+                    : 'Index track',
                   onClick: () => {
                     const rootModel = getParent<DesktopRootModel>(self)
-                    const { trackId, name, assemblyNames, textSearching } = base
+                    const { trackId, name, assemblyNames } = base
+                    const textSearch = currentTextSearch(base)
                     rootModel.jobsManager.queueJob({
                       trackId,
                       label: name,
                       attributes:
-                        textSearching?.indexingAttributes ??
-                        defaultAttributesToIndex,
-                      exclude: textSearching?.indexingFeatureTypesToExclude,
+                        textSearch?.attributes ?? defaultAttributesToIndex,
+                      exclude: textSearch?.excludeTypes,
                       assemblies: assemblyNames,
                     })
                   },

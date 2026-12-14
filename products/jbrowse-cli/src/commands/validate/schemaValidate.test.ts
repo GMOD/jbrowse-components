@@ -627,25 +627,23 @@ describe('the schema', () => {
     expect(error?.message).toContain('YScale takes')
   })
 
-  it('opens a track textSearching.textSearchAdapter', () => {
+  it('opens a track textSearch.adapter', () => {
     const config = baseConfig()
-    config.tracks[0]!.textSearching = {
-      textSearchAdapter: {
+    config.tracks[0]!.textSearch = {
+      adapter: {
         type: 'TrixTextSearchAdapter',
         ixLocaton: { uri: 'a.ix' },
       },
     }
     const [error] = schemaProblems(config)
-    expect(error?.where).toBe(
-      'tracks[0].textSearching.textSearchAdapter.ixLocaton',
-    )
+    expect(error?.where).toBe('tracks[0].textSearch.adapter.ixLocaton')
     expect(error?.message).toContain('did you mean "ixLocation"')
   })
 
   it('accepts the uri shorthand a text search adapter expands', () => {
     const config = baseConfig()
-    config.tracks[0]!.textSearching = {
-      textSearchAdapter: {
+    config.tracks[0]!.textSearch = {
+      adapter: {
         type: 'TrixTextSearchAdapter',
         uri: 'trix/mytrack.ix',
         assemblyNames: ['hg38'],

@@ -18097,11 +18097,27 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "unevaluatedProperties": false
     },
-    "textSearching": {
-      "title": "textSearching",
+    "textSearch": {
+      "title": "textSearch",
       "type": "object",
       "properties": {
         "indexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "indexingFeatureTypesToExclude": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "indexingFeatureTypesToInclude": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearchAdapter": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "attributes": {
           "description": "list of which feature attributes to index for text searching.",
           "default": [
             "Name",
@@ -18120,7 +18136,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "indexingFeatureTypesToExclude": {
+        "excludeTypes": {
           "description": "list of feature types to exclude in text search index.",
           "default": [
             "CDS",
@@ -18136,7 +18152,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "indexingFeatureTypesToInclude": {
+        "includeTypes": {
           "description": "the only feature types to index; empty means index every type not excluded.",
           "if": {
             "type": "null"
@@ -18148,7 +18164,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "textSearchAdapter": {
+        "adapter": {
           "if": {
             "type": "null"
           },
@@ -18299,12 +18315,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -18343,6 +18359,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -18937,12 +18957,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -18981,6 +19001,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -19588,12 +19612,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -19632,6 +19656,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -20068,12 +20096,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -20112,6 +20140,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -20379,12 +20411,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -20423,6 +20455,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -20759,12 +20795,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -20803,6 +20839,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -21139,12 +21179,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -21183,6 +21223,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -21418,12 +21462,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -21462,6 +21506,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -21754,12 +21802,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -21798,6 +21846,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -21992,12 +22044,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -22036,6 +22088,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
@@ -22529,12 +22585,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/Adapter"
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "displays": {
@@ -22573,6 +22629,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -25311,12 +25371,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "textSearching": {
+        "textSearch": {
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/textSearching"
+            "$ref": "#/$defs/textSearch"
           }
         },
         "formatDetails": {
@@ -25344,6 +25404,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchIndexingAttributes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "textSearching": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },

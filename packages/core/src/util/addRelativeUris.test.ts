@@ -61,14 +61,14 @@ test('an assembly file or a BED written as a bare string resolves against the co
 })
 
 test('a search index written as a bare .ix string resolves against the config', () => {
-  const track = { textSearching: { textSearchAdapter: 'trix/genes.ix' } }
+  const track = { textSearch: { adapter: 'trix/genes.ix' } }
   const config: Record<string, unknown> = {
     tracks: [track],
     aggregateTextSearchAdapters: ['trix/hg38.ix', { uri: 'trix/mm10.ix' }],
   }
   addRelativeUris(config, new URL('https://example.com/data/config.json'))
   const base = 'https://example.com/data/config.json'
-  expect(track.textSearching.textSearchAdapter).toEqual({
+  expect(track.textSearch.adapter).toEqual({
     uri: 'trix/genes.ix',
     baseUri: base,
   })
@@ -76,6 +76,15 @@ test('a search index written as a bare .ix string resolves against the config', 
     { uri: 'trix/hg38.ix', baseUri: base },
     { uri: 'trix/mm10.ix', baseUri: base },
   ])
+})
+
+test('a v4 track-level search index string resolves against the config', () => {
+  const track = { textSearching: { textSearchAdapter: 'trix/genes.ix' } }
+  addRelativeUris({ tracks: [track] }, new URL('https://example.com/c.json'))
+  expect(track.textSearching.textSearchAdapter).toEqual({
+    uri: 'trix/genes.ix',
+    baseUri: 'https://example.com/c.json',
+  })
 })
 
 // preserve-existing is the behavior that differed from the (now-deleted)

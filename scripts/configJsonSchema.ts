@@ -979,7 +979,7 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
   }
 
   // An unregistered ConfigurationSchema, i.e. a sub-schema slot. Every track
-  // schema builds its own `textSearching` and `formatDetails`, so identical
+  // schema builds its own `textSearch` and `formatDetails`, so identical
   // ones share one definition, named after the sub-schema.
   const sharedByContent = new Map<string, string>()
   function configObject(
@@ -1209,7 +1209,7 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
 
   registerConfigDefs('adapter', deps.elements.adapters, 'Adapter')
   registerConfigDefs('display', deps.elements.displays, 'Display')
-  // before tracks, whose `textSearching.textSearchAdapter` slot then resolves
+  // before tracks, whose `textSearch.adapter` slot then resolves
   // to the dispatching union rather than an inline anyOf
   registerConfigDefs(
     'text search adapter',

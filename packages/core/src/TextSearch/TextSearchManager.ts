@@ -6,6 +6,7 @@ import {
   readConfObject,
 } from '../configuration/index.ts'
 import { adapterConfigCacheKey } from '../data_adapters/dataAdapterCache.ts'
+import { rawTextSearch } from '../pluggableElementTypes/models/baseTrackConfig.ts'
 import { checkAbortSignal, isAbortException } from '../util/aborting.ts'
 import { isObject } from '../util/objectUtils.ts'
 import {
@@ -158,16 +159,16 @@ export default class TextSearchManager {
   ) {
     return confs
       .filter(conf => {
-        const adapter = (
-          conf.textSearching as
-            | { textSearchAdapter?: { assemblyNames?: string[] } }
-            | undefined
-        )?.textSearchAdapter
-        const indexNames = adapter?.assemblyNames
+        const adapter = rawTextSearch(
+          isStateTreeNode(conf) ? getSnapshot(conf) : conf,
+        )?.adapter
+        const indexNames = isObject(adapter) ? adapter.assemblyNames : undefined
         return (
           !!adapter &&
           matches(
-            indexNames?.length ? indexNames : getConfAssemblyNamesOrNone(conf),
+            Array.isArray(indexNames) && indexNames.length
+              ? indexNames
+              : getConfAssemblyNamesOrNone(conf),
           )
         )
       })
@@ -175,10 +176,8 @@ export default class TextSearchManager {
         const live = isStateTreeNode(track)
           ? track
           : hydrateTrackConfig(this.pluginManager, track)
-        const textSearching = live?.textSearching
-        const conf = isObject(textSearching)
-          ? textSearching.textSearchAdapter
-          : undefined
+        const textSearch = live?.textSearch
+        const conf = isObject(textSearch) ? textSearch.adapter : undefined
         return isConfigurationModel(conf)
           ? [{ conf, trackId: track.trackId }]
           : []

@@ -43,14 +43,12 @@ export type SearchIndexEntry =
       type?: string
       uri?: string
       ixLocation?: UriLocation | LocalPathLocation
+      /** v4's spelling of `ixLocation` */
+      ixFilePath?: UriLocation | LocalPathLocation
       assemblyNames?: string[]
     }
 
-export type Track = Omit<IndexerTrack, 'textSearching'> & {
-  textSearching?: NonNullable<IndexerTrack['textSearching']> & {
-    textSearchAdapter?: SearchIndexEntry
-  }
-}
+export type Track = IndexerTrack<SearchIndexEntry>
 
 // only connectionId is fixed; the location fields and anything from --config
 // vary by connection type, so they ride along in the index signature rather than

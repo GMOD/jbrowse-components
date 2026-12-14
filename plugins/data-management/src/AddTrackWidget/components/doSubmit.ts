@@ -14,7 +14,7 @@ import type { AddTrackModel, IndexingAttr } from '../model.ts'
 // structural, because the desktop root model this reaches is in a product the
 // plugin can't import. Spelled out rather than `unknown`: it typed the
 // assemblies array as `(string | undefined)[]`, which the indexer would have
-// written into a textSearchAdapter conf no search could ever match
+// written into a textSearch.adapter conf no search could ever match
 interface RootWithJobsManager {
   jobsManager: {
     queueJob: (

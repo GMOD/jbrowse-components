@@ -17,15 +17,13 @@ export interface HostedComparative {
 // only on a track: the app also searches each session track's own index, and
 // one of the genome's feature tracks carries it, unopened.
 function searchCarrier(name: string, config: HostedConfig) {
-  const textSearchAdapter = config.aggregateTextSearchAdapters?.find(a =>
+  const adapter = config.aggregateTextSearchAdapters?.find(a =>
     a.assemblyNames?.includes(name),
   )
   const track = config.tracks?.find(
     t => t.type === 'FeatureTrack' && t.assemblyNames?.includes(name),
   )
-  return textSearchAdapter && track
-    ? [{ ...track, textSearching: { textSearchAdapter } }]
-    : []
+  return adapter && track ? [{ ...track, textSearch: { adapter } }] : []
 }
 
 /**

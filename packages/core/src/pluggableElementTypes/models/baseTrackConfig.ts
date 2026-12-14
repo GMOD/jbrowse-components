@@ -4,10 +4,11 @@ import {
   ConfigurationSchema,
   FormatAboutConfigSchemaFactory,
   FormatDetailsConfigSchemaFactory,
+  applyRetiredSpellings,
 } from '../../configuration/index.ts'
 import { feedsDisplay } from '../../util/displayChoice.ts'
 import { expandLooseSearchIndex } from '../../util/expandLooseSearchIndex.ts'
-import { isObject } from '../../util/objectUtils.ts'
+import { isObject, isPlainObject } from '../../util/objectUtils.ts'
 import { expandTrackConfigShorthand } from './expandTrackConfigShorthand.ts'
 import {
   liftLegacyRendererConfig,
@@ -18,6 +19,7 @@ import type PluginManager from '../../PluginManager.ts'
 import type {
   ConfigurationSchemaOptions,
   ConfigurationSchemaType,
+  RetiredSpelling,
 } from '../../configuration/configurationSchema.ts'
 import type {
   IdentifierSlotDef,
@@ -31,7 +33,7 @@ interface TrackConfigSnapshot {
   name: string
   type: string
   assemblyNames?: unknown
-  textSearching?: { textSearchAdapter?: unknown }
+  textSearch?: { adapter?: unknown }
   adapter?: { type?: unknown }
   displays?: LegacyDisplaySnapshot[]
 }
@@ -69,6 +71,37 @@ export function displayTypesFedBy(
     .getTrackType(trackType)
     .displayTypes.filter(adapterFeeds(pluginManager, adapter))
     .map(d => d.name)
+}
+
+// v1–v4 spelt `textSearch` as `textSearching`, with these members
+const retiredTextSearchSpellings: Record<string, RetiredSpelling> = {
+  indexingAttributes: attributes => ({ attributes }),
+  indexingFeatureTypesToExclude: excludeTypes => ({ excludeTypes }),
+  indexingFeatureTypesToInclude: includeTypes => ({ includeTypes }),
+  textSearchAdapter: adapter => ({ adapter }),
+}
+
+// v1.3 wrote the text-search adapter and its attributes on the track itself
+const retiredTrackSpellings: Record<string, RetiredSpelling> = {
+  rpcDriverName: () => ({}),
+  textSearchAdapter: adapter => ({ textSearch: { adapter } }),
+  textSearchIndexingAttributes: attributes => ({ textSearch: { attributes } }),
+  textSearching: textSearching => ({
+    textSearch: isPlainObject(textSearching)
+      ? applyRetiredSpellings(retiredTextSearchSpellings, textSearching)
+      : textSearching,
+  }),
+}
+
+/**
+ * A raw track entry's `textSearch`, in the current spelling whichever release
+ * wrote it, for a reader that has not hydrated the entry.
+ */
+export function rawTextSearch(track: Record<string, unknown>) {
+  const { textSearch } = applyRetiredSpellings(retiredTrackSpellings, track)
+  return isPlainObject(textSearch)
+    ? applyRetiredSpellings(retiredTextSearchSpellings, textSearch)
+    : undefined
 }
 
 /**
@@ -121,15 +154,15 @@ export function preprocessTrackConfigSnapshot(
   )
   // one display per type; the first keeps its place as the default
   const seenTypes = new Set<string>()
-  const { textSearching } = snap
+  const { textSearch } = snap
   return {
     ...snap,
-    ...(textSearching?.textSearchAdapter
+    ...(textSearch?.adapter
       ? {
-          textSearching: {
-            ...textSearching,
-            textSearchAdapter: expandLooseSearchIndex(
-              textSearching.textSearchAdapter,
+          textSearch: {
+            ...textSearch,
+            adapter: expandLooseSearchIndex(
+              textSearch.adapter,
               snap.assemblyNames,
             ),
           },
@@ -241,61 +274,66 @@ export function createBaseTrackConfig(pluginManager: PluginManager) {
        */
       adapter: pluginManager.pluggableConfigSchemaType('adapter'),
 
-      textSearching: ConfigurationSchema('textSearching', {
-        /**
-         * #slot textSearching.indexingAttributes
-         */
-        indexingAttributes: {
-          type: 'stringArray',
-          description:
-            'list of which feature attributes to index for text searching',
-          defaultValue: ['Name', 'ID', 'symbol', 'gene', 'locus_tag'],
-          advanced: true,
-        },
-        /**
-         * #slot textSearching.indexingFeatureTypesToExclude
-         */
-        indexingFeatureTypesToExclude: {
-          type: 'stringArray',
-          description: 'list of feature types to exclude in text search index',
-          defaultValue: ['CDS', 'exon'],
-          advanced: true,
-        },
-        /**
-         * #slot textSearching.indexingFeatureTypesToInclude
-         * The only feature types to index, dropping every other type in the
-         * file. Empty (the default) means no allow list, i.e. index
-         * everything `indexingFeatureTypesToExclude` does not name.
-         *
-         * Use this instead of the exclude list when the file draws from a
-         * vocabulary you do not control. An NCBI RefSeq GFF3 uses 115 feature
-         * types, 80 of them leaf records with nothing to search for — a `match`
-         * is labelled with a bare UUID, a `cDNA_match` with an MD5, every
-         * `biological_region` with the literal string "biological region" — so
-         * a deny list leaks whichever type is added next, while the allow list
-         * (gene, pseudogene, and the transcript types) does not grow. Both may
-         * be set: this one admits, the exclude list then narrows.
-         *
-         * GFF3 only; the GTF and VCF indexers do not filter by type.
-         */
-        indexingFeatureTypesToInclude: {
-          type: 'stringArray',
-          description:
-            'the only feature types to index; empty means index every type not excluded',
-          defaultValue: [],
-          advanced: true,
-        },
+      textSearch: ConfigurationSchema(
+        'textSearch',
+        {
+          /**
+           * #slot textSearch.attributes
+           */
+          attributes: {
+            type: 'stringArray',
+            description:
+              'list of which feature attributes to index for text searching',
+            defaultValue: ['Name', 'ID', 'symbol', 'gene', 'locus_tag'],
+            advanced: true,
+          },
+          /**
+           * #slot textSearch.excludeTypes
+           */
+          excludeTypes: {
+            type: 'stringArray',
+            description:
+              'list of feature types to exclude in text search index',
+            defaultValue: ['CDS', 'exon'],
+            advanced: true,
+          },
+          /**
+           * #slot textSearch.includeTypes
+           * The only feature types to index, dropping every other type in the
+           * file. Empty (the default) means no allow list, i.e. index
+           * everything `excludeTypes` does not name.
+           *
+           * Use this instead of the exclude list when the file draws from a
+           * vocabulary you do not control. An NCBI RefSeq GFF3 uses 115 feature
+           * types, 80 of them leaf records with nothing to search for — a `match`
+           * is labelled with a bare UUID, a `cDNA_match` with an MD5, every
+           * `biological_region` with the literal string "biological region" — so
+           * a deny list leaks whichever type is added next, while the allow list
+           * (gene, pseudogene, and the transcript types) does not grow. Both may
+           * be set: this one admits, the exclude list then narrows.
+           *
+           * GFF3 only; the GTF and VCF indexers do not filter by type.
+           */
+          includeTypes: {
+            type: 'stringArray',
+            description:
+              'the only feature types to index; empty means index every type not excluded',
+            defaultValue: [],
+            advanced: true,
+          },
 
-        /**
-         * #slot textSearching.textSearchAdapter
-         * a per-track name search index, normally a `TrixTextSearchAdapter`
-         * over what `jbrowse text-index --tracks` built; `'genes.ix'` is
-         * enough, searching this track's assemblies. Without one, this
-         * track's features are only findable through an assembly-wide search
-         * adapter.
-         */
-        textSearchAdapter: optionalTextSearchAdapter,
-      }),
+          /**
+           * #slot textSearch.adapter
+           * a per-track name search index, normally a `TrixTextSearchAdapter`
+           * over what `jbrowse text-index --tracks` built; `'genes.ix'` is
+           * enough, searching this track's assemblies. Without one, this
+           * track's features are only findable through an assembly-wide search
+           * adapter.
+           */
+          adapter: optionalTextSearchAdapter,
+        },
+        { retired: retiredTextSearchSpellings },
+      ),
 
       /**
        * #slot
@@ -342,17 +380,7 @@ export function createBaseTrackConfig(pluginManager: PluginManager) {
       explicitIdentifier: 'trackId',
       explicitlyTyped: true,
       closed: true,
-      // v1.3 wrote the text-search adapter and its attributes on the track,
-      // before `textSearching`
-      retired: {
-        rpcDriverName: () => ({}),
-        textSearchAdapter: textSearchAdapter => ({
-          textSearching: { textSearchAdapter },
-        }),
-        textSearchIndexingAttributes: indexingAttributes => ({
-          textSearching: { indexingAttributes },
-        }),
-      },
+      retired: retiredTrackSpellings,
     },
   )
 }

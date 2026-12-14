@@ -432,7 +432,7 @@ function namedElementSchema(node: ts.Expression) {
 }
 
 // The consts and parameters a `#config` declaration's own source binds, which
-// a slot naming one (`textSearchAdapter: optionalTextSearchAdapter`) reads as
+// a slot naming one (`adapter: optionalTextSearchAdapter`) reads as
 // its value. A parameter keeps the type name it is annotated with, inside a
 // destructured parameter's type literal too. A name bound twice binds neither.
 export function scopeLocals(source: string): SlotLocals {

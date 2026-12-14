@@ -184,7 +184,7 @@ test('the toast turns the worker’s byte counts into a human status', async () 
 test('the worker is given the index root and the track, and its directory lands on the conf', async () => {
   const track = {
     ...makeTrack('t1', 'Gff3TabixAdapter'),
-    textSearching: { indexingFeatureTypesToInclude: ['gene', 'mRNA'] },
+    textSearch: { includeTypes: ['gene', 'mRNA'] },
   }
   const tracks = [track]
   const { jobsManager, call, drained } = setup({ tracks })
@@ -197,9 +197,9 @@ test('the worker is given the index root and the track, and its directory lands 
     policy: { attributes: ['Name', 'ID'], exclude: ['CDS', 'exon'] },
   })
   // re-indexing keeps the track's own indexing policy
-  expect(tracks[0]!.textSearching).toMatchObject({
-    indexingFeatureTypesToInclude: ['gene', 'mRNA'],
-    textSearchAdapter: {
+  expect(tracks[0]!.textSearch).toMatchObject({
+    includeTypes: ['gene', 'mRNA'],
+    adapter: {
       ixLocation: { localPath: path.join(OUT_DIR, 'trix', 't1-index.ix') },
     },
   })
@@ -260,7 +260,7 @@ test('a successful run writes the index and says so', async () => {
   await drained()
 
   expect(messages()).toEqual(['Indexed track Volvox genes'])
-  expect(tracks[0]!.textSearching).toBeDefined()
+  expect(tracks[0]!.textSearch).toBeDefined()
   // replaced, not mutated (ADR-031's hydration cache keys on object identity)
   expect(tracks[0]).not.toBe(originalT1)
   expect(jobsManager.controller).toBeUndefined()
@@ -274,7 +274,7 @@ test('a track whose adapter cannot be indexed gets no index and says why', async
   await drained()
 
   expect(call).not.toHaveBeenCalled()
-  expect(tracks[0]!.textSearching).toBeUndefined()
+  expect(tracks[0]!.textSearch).toBeUndefined()
   expect(messages()).toEqual([
     expect.stringContaining('cannot be text-indexed'),
   ])
@@ -282,7 +282,7 @@ test('a track whose adapter cannot be indexed gets no index and says why', async
 })
 
 // The run takes minutes, and the track it was indexing can be deleted inside
-// them: there is then nothing to write the textSearchAdapter onto, so saying it
+// them: there is then nothing to write the adapter onto, so saying it
 // was indexed named a track that is gone and an .ix nothing points at.
 test('a track deleted while the run was going gets no notice', async () => {
   const tracks = [makeTrack('t1', 'Gff3TabixAdapter')]
@@ -450,5 +450,5 @@ test('a Cancel the worker saw too late is still reported as a cancellation', asy
   expect(session.snackbarMessages.map(m => m.message)).toEqual([
     'Cancelled indexing t1',
   ])
-  expect(tracks[0]!.textSearching).toBeUndefined()
+  expect(tracks[0]!.textSearch).toBeUndefined()
 })

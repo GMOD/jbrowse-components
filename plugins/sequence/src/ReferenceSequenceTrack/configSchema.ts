@@ -10,7 +10,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 
 // Deliberately a subset of createBaseTrackConfig's slots — it omits fields that
 // don't make sense for the ReferenceSequenceTrack (assemblyNames, category,
-// textSearching, formatDetails, ...). The snapshot preprocessing is shared with
+// textSearch, formatDetails, ...). The snapshot preprocessing is shared with
 // the base track config.
 
 /**

@@ -8,7 +8,7 @@ Text searching comes in two forms, both built with
 [`jbrowse text-index`](/docs/cli#jbrowse-text-index). An **aggregate index**
 (top-level `aggregateTextSearchAdapters`) is searched across many tracks at
 once, for a genome-wide gene-name index. A **per-track index** (a track's
-`textSearching` slot) makes just one track searchable.
+`textSearch` slot) makes just one track searchable.
 
 An index is written as the `.ix` that `jbrowse text-index` wrote, and the `.ixx`
 beside it derives from that name. In a config with one assembly, that path is
@@ -40,18 +40,17 @@ slots that set what `text-index` puts in it:
   "name": "My track name",
   "uri": "yourfile.gff.gz",
   "assemblyNames": ["hg19"],
-  "textSearching": {
-    "textSearchAdapter": "trix/mytrack.ix",
-    "indexingAttributes": ["Name", "ID"],
-    "indexingFeatureTypesToExclude": ["CDS", "exon"]
+  "textSearch": {
+    "adapter": "trix/mytrack.ix",
+    "attributes": ["Name", "ID"],
+    "excludeTypes": ["CDS", "exon"]
   }
 }
 ```
 
-[`indexingAttributes`](/docs/config/basetrack/#slot-textsearchingindexingattributes)
-and
-[`indexingFeatureTypesToExclude`](/docs/config/basetrack/#slot-textsearchingindexingfeaturetypestoexclude)
-are the per-track form of `--attributes` and `--exclude`.
+[`attributes`](/docs/config/basetrack/#slot-textsearchattributes) and
+[`excludeTypes`](/docs/config/basetrack/#slot-textsearchexcludetypes) are the
+per-track form of `--attributes` and `--exclude`.
 
 ## Indexable formats
 
@@ -62,11 +61,11 @@ The others differ from GFF3:
 - **VCF** indexes the variant IDs plus any INFO fields named in `--attributes`.
 - **GTF** has no gene or transcript rows, only exon/CDS/UTR rows repeating a
   `gene_id`, so `text-index` groups rows by `gene_id` and `transcript_id` and
-  indexes each gene or transcript once. `indexingFeatureTypesToExclude` does not
-  apply to GTF, since dropping rows would only truncate those spans.
+  indexes each gene or transcript once. `excludeTypes` does not apply to GTF,
+  since dropping rows would only truncate those spans.
 - **GenBank** indexes `/gene`, `/locus_tag` and `/label` (for `Name`), once per
-  `/locus_tag`, so a gene and the CDS under it are one hit.
-  `indexingFeatureTypesToExclude` does not apply.
+  `/locus_tag`, so a gene and the CDS under it are one hit. `excludeTypes` does
+  not apply.
 
 ## TrixTextSearchAdapter config
 

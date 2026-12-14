@@ -3,6 +3,7 @@ import { genomeConfigUrl } from './genome.ts'
 
 import type { HostedConfig } from './hostedGenomes.ts'
 
+// `textSearchAdapter` is the v4 spelling of `textSearch.adapter`
 const FILE_KEYS = new Set([
   'textSearchAdapter',
   'refNameAliases',
@@ -19,11 +20,15 @@ function liftBareFiles(key: string, value: unknown) {
     typeof file === 'string' ? { uri: file } : file
   return FILE_KEYS.has(key)
     ? lift(value)
-    : FILE_LIST_KEYS.has(key) &&
-        Array.isArray(value) &&
-        value.some(file => typeof file === 'string')
-      ? value.map(lift)
-      : value
+    : key === 'textSearch' &&
+        isRecord(value) &&
+        typeof value.adapter === 'string'
+      ? { ...value, adapter: lift(value.adapter) }
+      : FILE_LIST_KEYS.has(key) &&
+          Array.isArray(value) &&
+          value.some(file => typeof file === 'string')
+        ? value.map(lift)
+        : value
 }
 
 /**

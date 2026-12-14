@@ -35,15 +35,24 @@ export interface VcfAdapter {
   vcfLocation: Loc
 }
 
-export interface Track {
+/**
+ * A track's `textSearch` settings, as a config file spells them, its search
+ * index typed `A`.
+ */
+export interface TextSearch<A = unknown> {
+  attributes?: string[]
+  excludeTypes?: string[]
+  includeTypes?: string[]
+  adapter?: A
+  [key: string]: unknown
+}
+
+export interface Track<A = unknown> {
   type?: string
   adapter?: { type: string; [key: string]: unknown }
-  textSearching?: {
-    indexingFeatureTypesToExclude?: string[]
-    indexingFeatureTypesToInclude?: string[]
-    indexingAttributes?: string[]
-    [key: string]: unknown
-  }
+  textSearch?: TextSearch<A>
+  /** v4's spelling of `textSearch`, which `currentTextSearch` reads */
+  textSearching?: Record<string, unknown>
   metadata?: {
     // when true, `jbrowse text-index` always skips this track (declarative
     // equivalent of passing its trackId to --excludeTracks)
@@ -86,15 +95,56 @@ export const defaultIndexingPolicy: IndexingPolicy = {
   attributes: defaultAttributesToIndex,
 }
 
+const retiredTextSearchMembers: Record<string, string> = {
+  indexingAttributes: 'attributes',
+  indexingFeatureTypesToExclude: 'excludeTypes',
+  indexingFeatureTypesToInclude: 'includeTypes',
+  textSearchAdapter: 'adapter',
+}
+
+/**
+ * A raw track entry's `textSearch`, with a v4 `textSearching` read in member
+ * by member under the current names, the current spelling winning, as the
+ * app's `retired` lift loads it.
+ */
+export function currentTextSearch<A>({
+  textSearch,
+  textSearching,
+}: {
+  textSearch?: TextSearch<A>
+  textSearching?: Record<string, unknown>
+}): TextSearch<A> | undefined {
+  return textSearching
+    ? {
+        ...Object.fromEntries(
+          Object.entries(textSearching).map(([key, value]) => [
+            retiredTextSearchMembers[key] ?? key,
+            value,
+          ]),
+        ),
+        ...textSearch,
+      }
+    : textSearch
+}
+
+/** `track` respelt, its v4 `textSearching` folded into `textSearch`. */
+export function withCurrentTextSearch<A, T extends Track<A>>(track: T) {
+  const { textSearching, ...rest } = track
+  return textSearching
+    ? { ...rest, textSearch: currentTextSearch(track) }
+    : track
+}
+
 /** The policy `track` is indexed under: its own settings, else the run's. */
 export function trackIndexingPolicy(
-  { textSearching }: Track,
+  track: Track,
   run: IndexingPolicy,
 ): IndexingPolicy {
+  const textSearch = currentTextSearch(track)
   return {
-    attributes: textSearching?.indexingAttributes ?? run.attributes,
-    exclude: textSearching?.indexingFeatureTypesToExclude ?? run.exclude,
-    include: textSearching?.indexingFeatureTypesToInclude ?? run.include,
+    attributes: textSearch?.attributes ?? run.attributes,
+    exclude: textSearch?.excludeTypes ?? run.exclude,
+    include: textSearch?.includeTypes ?? run.include,
   }
 }
 

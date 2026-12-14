@@ -792,9 +792,9 @@ test('planWebExport keeps a remote track whose text-search index is local', () =
             locationType: 'UriLocation',
           },
         },
-        textSearching: {
-          indexingAttributes: ['Name', 'ID'],
-          textSearchAdapter: {
+        textSearch: {
+          attributes: ['Name', 'ID'],
+          adapter: {
             type: 'TrixTextSearchAdapter',
             ixLocation: {
               localPath: '/home/me/trix/remote-gff.ix',
@@ -809,8 +809,39 @@ test('planWebExport keeps a remote track whose text-search index is local', () =
   expect(plan.blockingFiles).toEqual([])
   expect(plan.droppedTextIndexes).toEqual(['Genes'])
   const [shipped] = plan.session.sessionTracks as Record<string, unknown>[]
-  expect(shipped).not.toHaveProperty('textSearching')
+  expect(shipped).not.toHaveProperty('textSearch')
   expect(shipped!.adapter).toBeDefined()
+})
+
+test('planWebExport sheds a v4 textSearching index that is local', () => {
+  const plan = planWebExport({
+    assemblies: [],
+    tracks: [
+      {
+        trackId: 'remote-gff',
+        name: 'Genes',
+        adapter: {
+          gffLocation: {
+            uri: 'https://example.com/genes.gff.gz',
+            locationType: 'UriLocation',
+          },
+        },
+        textSearching: {
+          textSearchAdapter: {
+            type: 'TrixTextSearchAdapter',
+            ixFilePath: {
+              localPath: '/home/me/trix/remote-gff.ix',
+              locationType: 'LocalPathLocation',
+            },
+          },
+        },
+      },
+    ],
+  })
+  expect(plan.droppedTracks).toEqual([])
+  expect(plan.droppedTextIndexes).toEqual(['Genes'])
+  const [shipped] = plan.session.sessionTracks as Record<string, unknown>[]
+  expect(shipped).not.toHaveProperty('textSearching')
 })
 
 // A track whose DATA is local is still dropped whole — the index rule only
@@ -828,8 +859,8 @@ test('planWebExport still drops a track whose data file is local', () => {
             locationType: 'LocalPathLocation',
           },
         },
-        textSearching: {
-          textSearchAdapter: {
+        textSearch: {
+          adapter: {
             ixLocation: {
               localPath: '/home/me/trix/local-bam.ix',
               locationType: 'LocalPathLocation',
@@ -850,8 +881,8 @@ test('planWebExport does not ship a local text index as a hub track edit', () =>
   const base = {
     trackId: 'hub-track',
     name: 'Hub track',
-    textSearching: {
-      textSearchAdapter: {
+    textSearch: {
+      adapter: {
         ixLocation: {
           uri: 'https://hub.example/hub-track.ix',
           locationType: 'UriLocation',
@@ -865,8 +896,8 @@ test('planWebExport does not ship a local text index as a hub track edit', () =>
       tracks: [
         {
           ...base,
-          textSearching: {
-            textSearchAdapter: {
+          textSearch: {
+            adapter: {
               ixLocation: {
                 localPath: '/home/me/trix/hub-track.ix',
                 locationType: 'LocalPathLocation',

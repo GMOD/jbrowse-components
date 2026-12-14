@@ -24,12 +24,12 @@ export function createTrixAdapter(
 // an aggregate entry is the index its files are, so a re-index of the same
 // assembly finds the entry pointing at them however it was written, `.ix`
 // string and `{ uri }` included; an entry with no trix file, a JBrowse 1
-// index, is only ever itself
+// index, is only ever itself. A v4 entry names its `.ix` as `ixFilePath`.
 export function indexFileOf(entry: SearchIndexEntry) {
   if (typeof entry === 'string') {
     return entry
   }
-  const { ixLocation, uri } = entry
+  const { ixFilePath, ixLocation = ixFilePath, uri } = entry
   return ixLocation
     ? 'uri' in ixLocation
       ? ixLocation.uri

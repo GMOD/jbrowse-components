@@ -431,7 +431,7 @@ describe('validateConfig', () => {
       tracks: [
         {
           ...baseConfig().tracks[0]!,
-          textSearching: { textSearchAdapter: { uri: 'trix/sample.ix' } },
+          textSearch: { adapter: { uri: 'trix/sample.ix' } },
         },
       ],
       aggregateTextSearchAdapters: [{ uri: 'trix/hg38.ix' }],
@@ -455,7 +455,7 @@ describe('validateConfig', () => {
       tracks: [
         {
           ...baseConfig().tracks[0]!,
-          textSearching: { textSearchAdapter: 'trix/sample.ix' },
+          textSearch: { adapter: 'trix/sample.ix' },
         },
       ],
       aggregateTextSearchAdapters: ['trix/hg38.ix', 'names.txt'],

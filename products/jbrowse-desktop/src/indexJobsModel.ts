@@ -8,6 +8,10 @@ import {
 } from '@jbrowse/core/util'
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { getParent, isAlive, types } from '@jbrowse/mobx-state-tree'
+import {
+  currentTextSearch,
+  withCurrentTextSearch,
+} from '@jbrowse/text-indexing-core'
 import { observable, toJS } from 'mobx'
 
 import { NAME_INDICES_DIR } from '../electron/ipc/channelTypes.ts'
@@ -83,16 +87,16 @@ function indexedTrackConf(
   },
 ) {
   return {
-    ...track,
-    textSearching: {
-      ...track.textSearching,
-      textSearchAdapter: createTextSearchConf(
+    ...withCurrentTextSearch(track),
+    textSearch: {
+      ...currentTextSearch(track),
+      adapter: createTextSearchConf(
         `${track.trackId}-index`,
         assemblies,
         outLocation,
       ),
-      indexingAttributes: attributes,
-      ...(exclude ? { indexingFeatureTypesToExclude: exclude } : {}),
+      attributes,
+      ...(exclude ? { excludeTypes: exclude } : {}),
     },
   }
 }

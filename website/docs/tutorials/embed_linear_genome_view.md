@@ -143,8 +143,8 @@ const tracks = [
     name: 'NCBI RefSeq Genes',
     category: ['Genes'],
     uri: 'https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz',
-    textSearching: {
-      textSearchAdapter: {
+    textSearch: {
+      adapter: {
         uri: 'https://jbrowse.org/genomes/GRCh38/ncbi_refseq/trix/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz.ix',
       },
     },
@@ -188,7 +188,7 @@ the smaller `assembly`/`tracks`/`view`.
   [alignments track config guide](/docs/config_guides/alignments_track).
 - JBrowse looks for the index next to the data file; add `index` or `type`
   beside `uri` to override the guess.
-- `textSearching` on `ncbi_genes` adds name search; build your own index with
+- `textSearch` on `ncbi_genes` adds name search; build your own index with
   [`jbrowse text-index`](/docs/quickstart_web#indexing-feature-names-for-searching).
 
 </details>

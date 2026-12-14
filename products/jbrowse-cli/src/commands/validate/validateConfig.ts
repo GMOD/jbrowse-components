@@ -352,13 +352,13 @@ function checkTrack(
       manifest,
     )
   }
-  const textSearching = track.textSearching
-  if (isRecord(textSearching)) {
+  const textSearch = track.textSearch
+  if (isRecord(textSearch)) {
     checkPluggable(
-      textSearching.textSearchAdapter,
+      textSearch.adapter,
       manifest.textSearchAdapters,
       'text search adapter',
-      `${where}.textSearching.textSearchAdapter`,
+      `${where}.textSearch.adapter`,
       report,
       manifest,
     )

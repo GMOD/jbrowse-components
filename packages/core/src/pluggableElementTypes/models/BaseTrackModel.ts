@@ -173,22 +173,11 @@ export function createBaseTrackModel<SCHEMA extends AnyConfigurationSchemaType>(
       },
       /**
        * #getter
-       * this track's own name-search index, from the `textSearching`
-       * sub-config. `undefined` when the track has none.
-       *
-       * The path, not a bare `'textSearchAdapter'`: the slot is
-       * `textSearching.textSearchAdapter` (`baseTrackConfig.ts`), and a bare
-       * read of a name no schema declares returns `undefined` and reports
-       * nothing at any layer, so this getter answered `undefined` for every
-       * track ever configured with one. `TextSearchManager` reads the same slot
-       * by hand-walking `conf.textSearching.textSearchAdapter`, which is why
-       * nothing noticed.
+       * this track's own name-search index, the `textSearch.adapter` slot.
+       * `undefined` when the track has none.
        */
       get textSearchAdapter() {
-        return readConfObject(baseConfOf(self), [
-          'textSearching',
-          'textSearchAdapter',
-        ])
+        return readConfObject(baseConfOf(self), ['textSearch', 'adapter'])
       },
 
       /**

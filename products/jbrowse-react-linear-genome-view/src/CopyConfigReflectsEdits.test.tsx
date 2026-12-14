@@ -37,7 +37,7 @@ const track = {
   name: 'Track',
   assemblyNames: ['volvox'],
   adapter: { type: 'FromConfigAdapter', features: [] },
-  textSearching: { indexingAttributes: ['Name'] },
+  textSearch: { attributes: ['Name'] },
 }
 
 const writeText = jest.fn<Promise<void>, [string]>(async () => {})
@@ -80,14 +80,14 @@ function copyConfig(
       displayId: string
       encoding?: { color?: { value: string } }
     }[]
-    textSearching?: { indexingAttributes?: string[] }
+    textSearch?: { attributes?: string[] }
   }
 }
 
 function expectEditedWhole(copied: ReturnType<typeof copyConfig>) {
   const display = copied.displays.find(d => d.displayId === DISPLAY_ID)
   expect(display?.encoding?.color?.value).toBe('rgb(1,2,3)')
-  expect(copied.textSearching?.indexingAttributes).toEqual(['Name'])
+  expect(copied.textSearch?.attributes).toEqual(['Name'])
 }
 
 describe('Copy config in the About dialog after a display edit', () => {
