@@ -39,6 +39,9 @@ const REGION_START = 10_000
 // Records what was painted, not how much: an A/B that counted ink would pass a
 // change that moved the triangles rather than dropping them.
 const INK_OPS = new Set<RecordedOp['op']>([
+  'arc',
+  'bezierCurveTo',
+  'ellipse',
   'fillRect',
   'fill',
   'stroke',

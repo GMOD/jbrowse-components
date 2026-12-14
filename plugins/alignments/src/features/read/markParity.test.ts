@@ -1,4 +1,7 @@
-import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
+import {
+  paintedPaths,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 import { extendToMinWidthPx } from '@jbrowse/render-core/shaders/hpmath'
 
 import { buildReadColorCategories } from '../../LinearAlignmentsDisplay/colorUtils.ts'
@@ -73,9 +76,7 @@ function oneRead(start: number, end: number, strand: number) {
 function tracedPath(start: number, end: number, strand: number, rev: boolean) {
   const { ctx, ops } = recordingContext()
   READ_MARK.paintBlock(ctx, oneRead(start, end, strand), block(rev), state)
-  const pts = ops
-    .slice(ops.findLastIndex(o => o.op === 'beginPath'))
-    .flatMap(o => (o.op === 'moveTo' || o.op === 'lineTo' ? [o.args] : []))
+  const pts = paintedPaths(ops).at(-1)!.points
   return {
     apexX: pts.find(p => p[1] === Y_MID)![0],
     bodyXs: pts.filter(p => p[1] !== Y_MID).map(p => p[0]),

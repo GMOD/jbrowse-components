@@ -8,7 +8,6 @@ test('a same-color run too long for one Chrome path fills in pieces', () => {
   const count = 250_000
   const arcsPerFill: number[] = []
   let arcs = 0
-  // Not recordingContext: it flattens every arc, too slow for this many.
   const ctx: MarkContext2D = {
     fillStyle: '',
     strokeStyle: '',
