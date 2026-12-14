@@ -39,7 +39,7 @@
 #     or a tail through a pluggable union (`['adapter', 'fetchSizeLimit']`).
 #     A head that is a track or root slot files it with that population.
 #
-# 36 unchecked in source, 218 in tests,
+# 35 unchecked in source, 216 in tests,
 # of 1751 total config accessor calls. The gate counts source only.
 # A read spelled `this.getConf` / `self.getConf` / `….getConf` is an
 # adapter's or model's own accessor method, whose slot is its first argument.
@@ -199,11 +199,6 @@ plugins/alignments/src/LinearAlignmentsDisplay/showSoftClips.test.ts  (1)  [test
   782	readConfObject(['coverage', 'alleles', 'filter'])
 plugins/breakpoint-split-view/src/BreakpointSplitView/util.ts  (1)
   348	getConf(['adapter'])
-plugins/comparative-adapters/src/MCScanBlocksAdapter/configSchema.test.ts  (2)  [test]
-  24	readConfObject('bedLocations')
-  36	readConfObject('bedLocations')
-plugins/comparative-adapters/src/MCScanBlocksAdapter/MCScanBlocksAdapter.ts  (1)
-  223	this.getConf('bedLocations')
 plugins/comparative-adapters/src/MultiPairwiseSyntenyAdapter/MultiPairwiseSyntenyAdapter.ts  (1)
   234	this.getConf('lanes')
 plugins/comparative-adapters/src/util.ts  (1)
