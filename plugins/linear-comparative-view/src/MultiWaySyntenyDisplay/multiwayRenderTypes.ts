@@ -9,7 +9,11 @@ import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeomet
 import type { PaintedFill } from './geneColor.ts'
 import type { Feature } from '@jbrowse/core/util'
 import type { RegionRenderData } from '@jbrowse/plugin-features'
-import type { BarChannels, MarkColorScale } from '@jbrowse/render-core/marks'
+import type { MarkRegionData } from '@jbrowse/plugin-marks'
+import type {
+  MarkColorScale,
+  MarkValueScaleType,
+} from '@jbrowse/render-core/marks'
 import type { PerRegionRenderingBackend } from '@jbrowse/render-core/perRegionRenderingBackend'
 import type { FrameDimensions } from '@jbrowse/render-core/renderingBackendBase'
 
@@ -63,7 +67,7 @@ export type MultiWayCell =
   | { kind: 'ribbons'; data: SyntenyInstanceData }
   | ({ kind: 'outline' } & SyntenyOutlineChannels)
   | { kind: 'glyphs'; data: LaneGlyphData }
-  | { kind: 'bars'; data: BarChannels; lut?: Uint8Array }
+  | { kind: 'laneTrack'; data: MarkRegionData }
 
 export interface RibbonLayer {
   kind: 'ribbons'
@@ -97,23 +101,58 @@ export interface OutlineLayer {
   ribbon: RibbonLayer
 }
 
-/** `px` holds the ends in stack px, before the lane's screen map */
-export interface BarLayer {
-  kind: 'bars'
+/**
+ * One piece of one lane's strip for one lane track entry; `px` holds the
+ * piece's ends in stack px, before the lane's screen map.
+ */
+export interface LaneTrackLayer {
+  kind: 'laneTrack'
   key: string
   row: number
   top: number
   height: number
-  domain: [number, number]
-  origin: number
-  /** the ramp or threshold the bars paint numbers through, if any */
-  colorScale?: MarkColorScale
+  entry: number
   start: number
   end: number
   px: readonly [number, number]
 }
 
-export type MultiWayLayer = RibbonLayer | GlyphLayer | OutlineLayer | BarLayer
+/** What one lane track entry's marks draw under in every lane. */
+export interface LaneTrackScaleState {
+  domainY: [number, number]
+  scaleTypeY: MarkValueScaleType
+  symlogConstantY: number
+  origin: number
+  /** the rows a rect stacks in, the most any lane packs */
+  rowCount: number
+  valueInsetPx: number
+}
+
+/**
+ * The lane tracks' marks' render state: one scale per entry, and per flat
+ * mark index what the mark display reads per mark.
+ */
+export interface LaneTracksState {
+  scales: readonly LaneTrackScaleState[]
+  colorScales: (MarkColorScale | undefined)[]
+  colorsFromY: boolean[]
+  markSizes: number[]
+  rowProportions: number[]
+}
+
+export const NO_LANE_TRACKS: LaneTracksState = {
+  scales: [],
+  colorScales: [],
+  colorsFromY: [],
+  markSizes: [],
+  rowProportions: [],
+}
+
+export type MultiWayLayer =
+  | RibbonLayer
+  | GlyphLayer
+  | OutlineLayer
+  | LaneTrackLayer
 
 export interface MultiWayRenderState extends FrameDimensions {
   /** stack px to screen px: the zoom and pan since the stack was laid out */
@@ -131,6 +170,7 @@ export interface MultiWayRenderState extends FrameDimensions {
   groundColor: string
   /** back to front, since the order is also the block order */
   layers: ReadonlyMap<number, MultiWayLayer>
+  laneTracks: LaneTracksState
 }
 
 export type MultiWayRenderingBackend = PerRegionRenderingBackend<
@@ -143,7 +183,7 @@ export function layerYSpan(layer: MultiWayLayer) {
   const ribbon = layer.kind === 'outline' ? layer.ribbon : layer
   return ribbon.kind === 'ribbons'
     ? ([ribbon.yTop, ribbon.yTop + ribbon.height] as const)
-    : ribbon.kind === 'bars'
+    : ribbon.kind === 'laneTrack'
       ? ([ribbon.top, ribbon.top + ribbon.height] as const)
       : ribbon.ySpan
 }

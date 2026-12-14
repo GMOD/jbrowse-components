@@ -4,6 +4,7 @@ import { setConf } from '@jbrowse/core/configuration'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { encodeFeatures } from '@jbrowse/core/util/markEncoding'
+import { layerColorScale } from '@jbrowse/plugin-marks'
 import { makeBpMapper } from '@jbrowse/render-core/canvas2dUtils'
 import { bandInk } from '@jbrowse/synteny-core'
 import { render } from '@testing-library/react'
@@ -12,16 +13,16 @@ import { when } from 'mobx'
 import LaneTrackTitles from './components/LaneTrackTitles.tsx'
 import {
   LANE_TEMPLATE_MAX_BP,
-  barCellOf,
-  barChannelsOf,
+  laneMarkEntriesOf,
   laneTrackBlockSpan,
   laneTrackBpPerPx,
   laneTrackCellsOf,
-  laneTrackDomains,
-  laneTrackOrigin,
   laneTrackPlacementsOf,
+  laneTrackProblems,
+  laneTrackScalesOf,
   laneTracksPx,
   layerBandTops,
+  visibleBpOf,
 } from './laneTracks.ts'
 import { rowFrameX } from './layoutMultiWay.ts'
 import { drawnPx, screenMapOf } from './multiwayRenderTypes.ts'
@@ -97,21 +98,28 @@ describe('a lane track block', () => {
   })
 })
 
+// one value per bp from 0, and a `row` lane where `rows` is given
+function channelsOf(values: number[], rows?: number[]): EncodedChannels {
+  return {
+    count: values.length,
+    skipped: 0,
+    x: Uint32Array.from(values, (_, i) => i),
+    x2: Uint32Array.from(values, (_, i) => i + 1),
+    y: new Float32Array(values),
+    color: 0xff000000,
+    row: rows && Uint32Array.from(rows),
+    yMin: Math.min(...values),
+    yMax: Math.max(...values),
+  }
+}
+
 function held(layer: number, ...values: number[][]): HeldLaneTrack {
   return {
     key: '',
     assemblyName: 'a',
     layer,
     region: { assemblyName: 'a', refName: 'chr1', start: 0, end: 1 },
-    channels: values.map(
-      v =>
-        ({
-          count: v.length,
-          x: new Uint32Array(v.length),
-          x2: new Uint32Array(v.length),
-          y: new Float32Array(v),
-        }) as EncodedChannels,
-    ),
+    channels: values.map(v => channelsOf(v)),
   }
 }
 
@@ -200,111 +208,202 @@ describe('laneTrackPlacementsOf', () => {
   })
 })
 
-describe('laneTrackCellsOf', () => {
-  const placement = (pieces: number) => ({
-    specLane: 's',
-    held: held(0, [1, 2, 3]),
+// a lane's whole payload placed across 0..1000 stack px
+function placementOf(
+  payload: HeldLaneTrack,
+  pieces = 1,
+  specLane = `${payload.assemblyName}:${payload.layer}`,
+) {
+  const end = payload.channels[0]?.count ?? 1
+  return {
+    specLane,
+    held: payload,
     row: 2,
     top: 5,
     height: 10,
     segments: Array.from({ length: pieces }, (_, i) => ({
-      start: 10 * i,
-      end: 10 * i + 5,
-      px: [20 * i, 20 * i + 10] as Span,
+      start: (i * end) / pieces,
+      end: ((i + 1) * end) / pieces,
+      px: [(1000 * i) / pieces, (1000 * (i + 1)) / pieces] as Span,
     })),
-  })
-  const base = {
-    domains: [[1, 3] as [number, number]],
-    colorScales: [[undefined]],
-    coloredLayersOf: (payload: HeldLaneTrack) => payload.channels,
   }
+}
 
+const twoEntries = laneMarkEntriesOf([
+  { marks: [markOf('bar'), markOf('line')] },
+  { marks: [markOf('rect', { maxBpPerPx: 50 })] },
+])
+
+function markOf(type: string, extra: Record<string, unknown> = {}) {
+  const display = createDisplay()
+  setConf(display, 'laneTracks', [
+    {
+      marks: [
+        {
+          mark: type,
+          encoding: type === 'rect' ? {} : { y: 'score' },
+          ...extra,
+        },
+      ],
+    },
+  ])
+  return display.configuration.laneTracks[0]!.marks[0]!
+}
+
+const drawInputs = {
+  marks: twoEntries,
+  coloredLayersOf: (payload: HeldLaneTrack) => payload.channels,
+  bpPerPxOf: () => 10,
+}
+
+describe('laneTrackCellsOf', () => {
   test('each piece between a lane’s holes is its own layer, sharing one cell', () => {
     const { cells, layers } = laneTrackCellsOf({
-      ...base,
-      placements: [placement(2)],
+      ...drawInputs,
+      placements: [placementOf(held(0, [1, 2, 3], [1, 2, 3]), 2, 's')],
     })
-    expect(layers.map(l => l.key)).toEqual(['bars:s:0', 'bars:s:0:1'])
-    expect([...cells.keys()]).toEqual(['bars:s:0', 'bars:s:0:1'])
-    expect(cells.get('bars:s:0')).toBe(cells.get('bars:s:0:1'))
+    expect(layers.map(l => l.key)).toEqual(['laneTrack:s', 'laneTrack:s:1'])
+    expect([...cells.keys()]).toEqual(['laneTrack:s', 'laneTrack:s:1'])
+    expect(cells.get('laneTrack:s')).toBe(cells.get('laneTrack:s:1'))
     expect(layers[1]).toMatchObject({
       row: 2,
       top: 5,
       height: 10,
-      start: 10,
-      end: 15,
-      px: [20, 30],
+      entry: 0,
+      start: 1.5,
+      end: 3,
+      px: [500, 1000],
     })
   })
 
-  test('a layer with no shared domain draws nothing', () => {
+  test('a payload’s layers sit at their flat mark indices, so entries never share a pass', () => {
+    const { cells } = laneTrackCellsOf({
+      ...drawInputs,
+      placements: [
+        placementOf(held(0, [1], [2])),
+        placementOf({ ...held(1, [3]), assemblyName: 'b' }),
+      ],
+    })
+    const [first, second] = [...cells.values()].map(cell =>
+      cell.kind === 'laneTrack' ? cell.data.layers : [],
+    )
+    expect(first!.map(layer => layer.y?.[0])).toEqual([1, 2])
+    expect(second!.length).toBe(3)
+    expect(second![2]!.y?.[0]).toBe(3)
+    expect(0 in second! || 1 in second!).toBe(false)
+  })
+
+  test('a mark outside its zoom range at the lane’s zoom is left out of the cell', () => {
+    const payload = held(1, [3])
+    const cellAt = (bpPerPx: number) =>
+      laneTrackCellsOf({
+        ...drawInputs,
+        bpPerPxOf: () => bpPerPx,
+        placements: [placementOf(payload)],
+      })
+        .cells.values()
+        .next().value
+    const near = cellAt(10)
+    expect(near?.kind === 'laneTrack' && near.data.layers[2]).toBeTruthy()
+    const far = cellAt(100)
+    expect(far?.kind === 'laneTrack' && far.data.layers[2]).toBeUndefined()
+  })
+
+  test('is one cell per payload while what it draws holds, so a settle uploads nothing', () => {
+    const payload = held(0, [1, 2], [3, 4])
+    const cellOf = () =>
+      laneTrackCellsOf({ ...drawInputs, placements: [placementOf(payload)] })
+        .cells.values()
+        .next().value
+    const cell = cellOf()
+    expect(cellOf()).toBe(cell)
+    const recolored = payload.channels.map(c => ({ ...c, color: 0xff0000ff }))
     expect(
       laneTrackCellsOf({
-        ...base,
-        domains: [undefined],
-        placements: [placement(1)],
-      }).layers,
-    ).toEqual([])
+        ...drawInputs,
+        coloredLayersOf: () => recolored,
+        placements: [placementOf(payload)],
+      })
+        .cells.values()
+        .next().value,
+    ).not.toBe(cell)
   })
 })
 
-describe('the shared domain', () => {
-  test('is the union over every lane, per layer', () => {
-    expect(
-      laneTrackDomains(
-        [held(0, [40, 45]), held(0, [35, 60]), held(1, [2, 3])],
-        2,
-      ),
-    ).toEqual([
-      [35, 60],
-      [2, 3],
+describe('the shared scale', () => {
+  const scalesOf = (
+    placements: ReturnType<typeof placementOf>[],
+    visiblePx: readonly [number, number] = [0, 1000],
+  ) =>
+    laneTrackScalesOf({
+      ...drawInputs,
+      placements,
+      layerCount: 2,
+      visiblePx,
+    })
+
+  test('is the union over every lane, from zero where a bar grows', () => {
+    const [scale] = scalesOf([
+      placementOf(held(0, [40, 45], [40, 45])),
+      placementOf({ ...held(0, [35, 60], [35, 60]), assemblyName: 'b' }),
     ])
+    expect(scale!.domain).toEqual([0, 60])
   })
 
   test("clips one lane's outliers rather than letting them set every lane's scale", () => {
     const typical = Array.from({ length: 400 }, (_, i) => 40 + (i % 21))
-    expect(laneTrackDomains([held(0, typical), held(0, [7, 89])], 1)).toEqual([
-      [40, 60],
+    const [scale] = scalesOf([
+      placementOf(held(0, typical, typical)),
+      placementOf({ ...held(0, [7, 600], [7, 600]), assemblyName: 'b' }),
     ])
+    expect(scale!.domain![1]).toBeLessThan(600)
   })
 
-  test('is nothing for a layer nothing has loaded, and widens a single value', () => {
-    expect(laneTrackDomains([held(0, [5, 5])], 2)).toEqual([[4, 6], undefined])
+  test('folds only the bp each lane shows', () => {
+    const values = [...Array.from({ length: 50 }, () => 5), 90, 90]
+    const shown = scalesOf([placementOf(held(0, values, values))], [0, 900])
+    expect(shown[0]!.domain).toEqual([0, 5])
+    const all = scalesOf([placementOf(held(0, values, values))])
+    expect(all[0]!.domain![1]).toBeGreaterThan(5)
+  })
+
+  test('is nothing for an entry nothing has loaded', () => {
+    expect(scalesOf([placementOf(held(0, [5], [5]))])[1]!.domain).toBe(
+      undefined,
+    )
+  })
+
+  test('counts the most rows any lane packs', () => {
+    const rows = (payloadRows: number[], lane: string) => ({
+      ...held(1),
+      assemblyName: lane,
+      channels: [channelsOf([1, 1, 1], payloadRows)],
+    })
+    const [, rect] = scalesOf([
+      placementOf(rows([0, 1, 0], 'a')),
+      placementOf(rows([0, 3, 2], 'b')),
+    ])
+    expect(rect!.rowCount).toBe(4)
   })
 })
 
-describe('the bars a payload draws', () => {
-  test('squish a value past the shared domain to its end, so no bar wears the clip strip', () => {
-    const [channels] = held(0, [20, 45, 90]).channels
-    expect([...barChannelsOf(channels!, [30, 60])!.y]).toEqual([30, 45, 60])
-    expect(channels!.y).toEqual(new Float32Array([20, 45, 90]))
-  })
+test('the piece of a lane in view is the bp between the view’s stack px, either way round', () => {
+  const segment = { start: 100, end: 200, px: [0, 1000] as Span }
+  expect(visibleBpOf(segment, [250, 500])).toEqual([125, 150])
+  expect(visibleBpOf({ ...segment, px: [1000, 0] }, [250, 500])).toEqual([
+    150, 175,
+  ])
+  expect(visibleBpOf(segment, [1200, 1500])).toBeUndefined()
+})
 
-  test('keep the payload own values where the domain holds them all', () => {
-    const [channels] = held(0, [40, 45]).channels
-    expect(barChannelsOf(channels!, [30, 60])!.y).toBe(channels!.y)
-  })
-
-  test('are one cell per payload and domain, so a settle uploads nothing', () => {
-    const [channels] = held(0, [40, 45]).channels
-    const cell = barCellOf(channels!, [30, 60])
-    expect(barCellOf(channels!, [30, 60])).toBe(cell)
-    expect(barCellOf(channels!, [30, 50])).not.toBe(cell)
-  })
-
-  test('are one cell per ramp table, whatever domain the ramp spans', () => {
-    const [channels] = held(0, [40, 45]).channels
-    const lut = new Uint8Array(1024)
-    const cell = barCellOf(channels!, [30, 60], lut)
-    expect(barCellOf(channels!, [30, 60], lut)).toBe(cell)
-    expect(barCellOf(channels!, [30, 60], new Uint8Array(1024))).not.toBe(cell)
-  })
-
-  test('a bar grows from zero where the domain holds it, else from the nearer end', () => {
-    expect(laneTrackOrigin([-2, 5])).toBe(0)
-    expect(laneTrackOrigin([35, 60])).toBe(35)
-    expect(laneTrackOrigin([-60, -35])).toBe(-35)
-  })
+test('a text or link mark in a lane track is said in its band title', () => {
+  expect(laneTrackProblems({ marks: [markOf('bar')] })).toEqual([])
+  expect(
+    laneTrackProblems({ marks: [markOf('text'), markOf('link')] }),
+  ).toEqual([
+    'text marks are not drawn in a lane',
+    'link marks are not drawn in a lane',
+  ])
 })
 
 test('a lane reads its layer at a power of two, so a resize inside one refetches nothing', () => {
@@ -548,7 +647,7 @@ describe('a template layer', () => {
     await when(() => display.laneTrackCells.cells.size > 0, { timeout: 5000 })
     const barColors = () =>
       [...display.laneTrackCells.cells.values()].map(cell =>
-        cell.kind === 'bars' ? cell.data.color : undefined,
+        cell.kind === 'laneTrack' ? cell.data.layers[0]?.color : undefined,
       )
     expect(new Set(barColors())).toEqual(new Set([cssColorToABGR('red')]))
     const keys = display.laneTracksFetchSpecs.map(spec => spec.key)
@@ -591,8 +690,7 @@ describe('a template layer', () => {
       },
     })
     await when(() => display.laneTrackCells.cells.size > 0, { timeout: 5000 })
-    const scales = () =>
-      display.laneTrackCells.layers.map(layer => layer.colorScale)
+    const scales = () => display.laneTracksState.colorScales
     const [blue, red] = ['blue', 'red'].map(c => cssColorToABGR(c))
     expect(scales().length).toBeGreaterThan(0)
     for (const scale of scales()) {
@@ -631,9 +729,10 @@ describe('a template layer', () => {
     for (const scale of scales()) {
       expect(scale).toMatchObject({ domain: [0, 3], scale: 'linear' })
     }
-    for (const cell of display.laneTrackCells.cells.values()) {
-      expect(cell.kind === 'bars' && cell.lut).toBeInstanceOf(Uint8Array)
-    }
+    expect(
+      display.laneTracksState.colorScales[0] &&
+        'lut' in display.laneTracksState.colorScales[0],
+    ).toBe(true)
   })
 
   // A color on a new field refetches every lane; until it lands, each lane
@@ -667,7 +766,7 @@ describe('a template layer', () => {
     await when(
       () =>
         display.laneTrackCells.layers.length > 0 &&
-        display.laneTrackCells.layers.every(l => l.colorScale),
+        display.laneTracksState.colorScales[0] !== undefined,
       { timeout: 5000 },
     )
 
@@ -676,13 +775,14 @@ describe('a template layer', () => {
       color: { field: 'gc', scale: { type: 'linear' } },
     })
 
-    const { layers, cells } = display.laneTrackCells
-    expect(layers.length).toBeGreaterThan(0)
-    for (const layer of layers) {
-      expect(layer.colorScale).toMatchObject({ domain: [10, 30] })
-    }
+    const { cells } = display.laneTrackCells
+    expect(cells.size).toBeGreaterThan(0)
     for (const cell of cells.values()) {
-      expect(cell.kind === 'bars' && cell.lut).toBeInstanceOf(Uint8Array)
+      const [layer] = cell.kind === 'laneTrack' ? cell.data.layers : []
+      expect(layer?.heldColor).toBe(true)
+      expect(layer && layerColorScale(layer, undefined)).toMatchObject({
+        domain: [10, 30],
+      })
     }
   })
 

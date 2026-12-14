@@ -1,3 +1,11 @@
+import { pointInsetPx } from '@jbrowse/render-core/marks'
+import {
+  autoscaleDomainFromSpans,
+  computeSpanStats,
+  widenRangeToRules,
+} from '@jbrowse/wiggle-core'
+
+import type { MarkType } from './configSchema.ts'
 import type { StoredLayer } from './markList.ts'
 import type { ScaleType, ScoreSpan, VisibleEntry } from '@jbrowse/wiggle-core'
 
@@ -29,6 +37,9 @@ function linkFeet(
   }
   return [starts, ends]
 }
+
+/** A layer and the bp of its region in view. */
+export type VisibleLayer = VisibleEntry<RegionLayer>
 
 /**
  * Each folded layer as a `ScoreSpan`, so the shared autoscale walks the `y`
@@ -70,4 +81,50 @@ export function layerSpans(
  */
 export function baselineReached(origin: number, scaleType: ScaleType) {
   return scaleType !== 'log' || origin > 0
+}
+
+/**
+ * The px the y scale stands in from both ends of its band, one number for the
+ * axis and every drawing mark: room for the largest glyph or half the
+ * thickest rule where only those draw, and none beside a bar, whose top edge
+ * is its datum and wants the plot box itself. A text mark labels what is
+ * drawn and moves nothing.
+ */
+export function valueInsetPxOf(
+  drawing: readonly { type: MarkType; size: number }[],
+) {
+  let inset = 0
+  for (const { type, size } of drawing) {
+    if (type === 'point') {
+      inset = Math.max(inset, pointInsetPx(size))
+    } else if (type === 'rule') {
+      inset = Math.max(inset, size / 2)
+    } else if (type !== 'text') {
+      return 0
+    }
+  }
+  return inset
+}
+
+/**
+ * The y domain over the visible part of `entries`, through the `quantile`
+ * fence, from zero where `zero` asks, widened to each value in `reached`;
+ * undefined where nothing visible holds a value.
+ */
+export function visibleLayersDomain(
+  entries: VisibleLayer[],
+  {
+    quantile,
+    zero,
+    reached,
+  }: { quantile: number; zero: boolean; reached: readonly number[] },
+) {
+  const spans = layerSpans(entries, undefined)
+  const stats = computeSpanStats(spans)
+  return stats
+    ? widenRangeToRules(
+        autoscaleDomainFromSpans({ stats, quantile, zero, spans }),
+        reached,
+      )
+    : undefined
 }

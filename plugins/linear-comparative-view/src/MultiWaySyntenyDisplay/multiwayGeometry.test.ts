@@ -47,6 +47,7 @@ import {
   ribbonTooltip,
 } from './multiwayGeometry.ts'
 import {
+  NO_LANE_TRACKS,
   PX_ORIGIN,
   glyphBlockRange,
   ribbonParams,
@@ -1268,6 +1269,7 @@ describe('a source stating each lane against the anchor alone', () => {
     laneMaps: new Map([[1, { scale: -1, offset: WIDTH }]]),
     groundColor: 'white',
     layers: new Map(),
+    laneTracks: NO_LANE_TRACKS,
   }
 
   test('the gutter under a moving lane keeps its top edge on the anchor', () => {

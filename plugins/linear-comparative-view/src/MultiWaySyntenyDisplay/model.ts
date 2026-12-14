@@ -69,7 +69,9 @@ import {
   constantKeyScales,
   markChannelsOf,
   markColorsOf,
+  markSizeOf,
   paintScalesOver,
+  valueInsetPxOf,
 } from '@jbrowse/plugin-marks'
 import { installUpload } from '@jbrowse/render-core/installUpload'
 import { sharedBackendKey } from '@jbrowse/render-core/sharedBackendKey'
@@ -203,11 +205,13 @@ import { laneTrackIds } from './laneTrackPattern.ts'
 import {
   LANE_TEMPLATE_MAX_BP,
   coloredLaneTrack,
+  laneMarkEntriesOf,
   laneTrackCellsOf,
-  laneTrackDomains,
   laneTrackMarks,
   laneTrackPlacementsOf,
+  laneTrackProblems,
   laneTrackReadsOf,
+  laneTrackScalesOf,
   laneTrackSourcesOf,
   layerBandTops,
 } from './laneTracks.ts'
@@ -254,7 +258,7 @@ import {
   ribbonFeatureId,
   ribbonTooltip,
 } from './multiwayGeometry.ts'
-import { multiwayBlocks } from './multiwayMarks.ts'
+import { multiwayBlocks, multiwayMarkList } from './multiwayMarks.ts'
 import {
   drawnPx,
   layerYSpan,
@@ -304,6 +308,7 @@ import type { Lane, LaneStack } from './laneStack.ts'
 import type { AnchorStage } from './laneStage.ts'
 import type {
   HeldLaneTrack,
+  LaneMarkEntries,
   LaneTrackFetchSpec,
   LaneTrackPlacement,
   LaneTrackSource,
@@ -318,6 +323,7 @@ import type { LaneGlyphColors, TickGeometry } from './multiwayGeometry.ts'
 import type {
   GlyphHit,
   LaneMap,
+  LaneTracksState,
   MultiWayCell,
   MultiWayLayer,
   MultiWayRenderState,
@@ -3023,22 +3029,53 @@ export function stateModelFactory(
       get laneTrackPlacements() {
         return this.laneTrackPlacementsAt(self.laneStack, self.canvasWidthPx)
       },
+      /** #method */
+      laneTrackBpPerPxOf(assemblyName: string) {
+        return self.laneWindows.get(assemblyName)?.bpPerPx ?? 0
+      },
+      /**
+       * #getter
+       * the stack px the view shows once a move settles, which the lane
+       * tracks' y scales fold the values of
+       */
+      get settledStackPx(): readonly [number, number] {
+        const view = self.lgv
+        const scale = view.initialized
+          ? self.stackBpPerPx / view.coarseBpPerPx
+          : 1
+        const offset = view.initialized
+          ? scale * self.renderOriginPx - view.coarseOffsetPx
+          : 0
+        return [-offset / scale, (self.canvasWidthPx - offset) / scale]
+      },
     }))
+    .views(self => {
+      // an equal list keeps its identity, so a color edit, which reaches no
+      // mark entry, rebuilds no backend
+      const sameEntries = sameAsLast<LaneMarkEntries>()
+      return {
+        /**
+         * #getter
+         * every lane track's marks end to end, as the mark list is built
+         */
+        get laneMarkEntries(): LaneMarkEntries {
+          return sameEntries(laneMarkEntriesOf(self.configuration.laneTracks))
+        },
+        /**
+         * #getter
+         * the stack's marks and every lane track's, which the backend and
+         * the export draw
+         */
+        get markList() {
+          return multiwayMarkList(this.laneMarkEntries.entries)
+        },
+      }
+    })
     .views(self => {
       // a fresh array per read would recolor every held payload on each read
       // nothing observes, so an equal one keeps the last one's identity
       const sameColors = sameAsLast<ColorSource[][]>()
       return {
-        /**
-         * #getter
-         * undefined for a lane track no drawn lane holds values for yet
-         */
-        get laneTrackDomains() {
-          return laneTrackDomains(
-            self.laneTrackPlacements.map(placement => placement.held),
-            self.configuration.laneTracks.length,
-          )
-        },
         /**
          * #getter
          * where each lane track's marks take their color from, one per mark,
@@ -3107,24 +3144,75 @@ export function stateModelFactory(
           paintScalesOver(regions, colors[layer]!.length),
         )
       },
+      /**
+       * #getter
+       * each lane track's y domain and row count, shared by every lane;
+       * undefined domain for one no drawn lane holds values for yet
+       */
+      get laneTrackScales() {
+        return laneTrackScalesOf({
+          placements: self.laneTrackPlacements,
+          marks: self.laneMarkEntries,
+          coloredLayersOf: held => self.coloredLayersOf(held),
+          bpPerPxOf: assemblyName => self.laneTrackBpPerPxOf(assemblyName),
+          layerCount: self.configuration.laneTracks.length,
+          visiblePx: self.settledStackPx,
+        })
+      },
+      /**
+       * #getter
+       * what the lane tracks' marks draw under, one scale per entry and, per
+       * flat mark index, its color scale, size and band
+       */
+      get laneTracksState(): LaneTracksState {
+        const { laneTracks } = self.configuration
+        const marks = laneTracks.flatMap(layer => [...layer.marks])
+        const { entries } = self.laneMarkEntries
+        const markSizes = marks.map(mark => markSizeOf(mark))
+        return {
+          scales: this.laneTrackScales.map(({ domain, rowCount, drawing }) => ({
+            domainY: domain ?? [0, 1],
+            scaleTypeY: 'linear',
+            symlogConstantY: 1,
+            origin: 0,
+            rowCount,
+            valueInsetPx: valueInsetPxOf(
+              drawing.map(i => ({
+                type: entries[i]!.type,
+                size: markSizes[i]!,
+              })),
+            ),
+          })),
+          colorScales: this.laneTrackColorScales.flat(),
+          colorsFromY: self.laneTrackColors
+            .flat()
+            .map(color => color.kind === 'numbers' && color.fromY),
+          markSizes,
+          rowProportions: marks.map(mark => mark.mark.height.band),
+        }
+      },
       /** #getter */
       get laneTrackTitles(): LaneTrackTitle[] {
         const { laneTracks } = self.configuration
         const anchor = self.laneStack.lanes.find(lane => lane.isAnchor)
         const heights = self.laneTrackHeights
         const tops = anchor ? layerBandTops(anchor.layerTop, heights) : []
-        const domains = self.laneTrackDomains
+        const scales = this.laneTrackScales
         const { pastCap } = self.laneTrackReads
         return laneTracks.length === 0
           ? NO_TITLES
           : laneTracks.map((layer, i) => {
-              const domain = domains[i]
+              const domain = scales[i]?.domain
               const range = domain
                 ? ` ${Number(domain[0].toPrecision(3))}–${Number(domain[1].toPrecision(3))}`
                 : ''
+              const notes = [
+                ...(pastCap[i] ? ['zoom in'] : []),
+                ...laneTrackProblems(layer),
+              ]
               return {
                 key: String(i),
-                text: `${layer.name}${range}${pastCap[i] ? ' · zoom in' : ''}`,
+                text: [`${layer.name}${range}`, ...notes].join(' · '),
                 top: tops[i]!,
               }
             })
@@ -3133,9 +3221,9 @@ export function stateModelFactory(
       laneTrackCellsOn(placements: LaneTrackPlacement[]) {
         return laneTrackCellsOf({
           placements,
-          domains: self.laneTrackDomains,
-          colorScales: this.laneTrackColorScales,
+          marks: self.laneMarkEntries,
           coloredLayersOf: held => self.coloredLayersOf(held),
+          bpPerPxOf: assemblyName => self.laneTrackBpPerPxOf(assemblyName),
         })
       },
       /** #getter */
@@ -3368,6 +3456,7 @@ export function stateModelFactory(
           laneMaps: self.laneMaps,
           groundColor: bandGroundColor(),
           layers: self.renderLayers,
+          laneTracks: self.laneTracksState,
         }
       },
     }))

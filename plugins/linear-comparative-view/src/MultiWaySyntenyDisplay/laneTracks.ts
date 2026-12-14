@@ -1,12 +1,13 @@
-import { quantileExtent } from '@jbrowse/core/util/quantileExtent'
 import { toTrackConfigEntry } from '@jbrowse/core/util/tracks'
 import {
-  layerColorScale,
+  highestRow,
   layerRequestsOf,
   markChannelsOf,
+  markDrawsAt,
+  markEntryOf,
+  visibleLayersDomain,
   withMarkColor,
 } from '@jbrowse/plugin-marks'
-import { isThreshold } from '@jbrowse/render-core/marks'
 
 import { regionKey } from './laneFetch.ts'
 import { frameSegments } from './layoutMultiWay.ts'
@@ -14,14 +15,19 @@ import { frameSegments } from './layoutMultiWay.ts'
 import type { HeldLane, LaneFetchSpec, LaneWindow } from './laneFetch.ts'
 import type { Lane } from './laneStack.ts'
 import type { FetchRegion, Span } from './layoutMultiWay.ts'
-import type { BarLayer, MultiWayCell } from './multiwayRenderTypes.ts'
+import type { LaneTrackLayer, MultiWayCell } from './multiwayRenderTypes.ts'
 import type { AnyTrackConfig } from '@jbrowse/core/configuration'
 import type {
   EncodedChannels,
   LayerRequest,
 } from '@jbrowse/core/util/markEncoding'
-import type { ColorSource, MarkConfig } from '@jbrowse/plugin-marks'
-import type { BarChannels, MarkColorScale } from '@jbrowse/render-core/marks'
+import type {
+  ColorSource,
+  MarkConfig,
+  MarkEntry,
+  StoredLayer,
+  VisibleLayer,
+} from '@jbrowse/plugin-marks'
 
 export const LANE_TRACK_GAP_PX = 2
 
@@ -178,25 +184,6 @@ export function laneTrackReadsOf({
   return { specs, pastCap }
 }
 
-export function barChannelsOf(
-  channels: EncodedChannels,
-  [lo, hi]: [number, number],
-): BarChannels | undefined {
-  const { x, x2, y, color, colorValue, count } = channels
-  if (!y) {
-    return undefined
-  }
-  let squished: Float32Array | undefined
-  for (let i = 0; i < count; i++) {
-    const v = y[i]!
-    if (v < lo || v > hi) {
-      squished ??= y.slice(0, count)
-      squished[i] = v < lo ? lo : hi
-    }
-  }
-  return { x, x2, y: squished ?? y, color, colorValue, count }
-}
-
 const coloredLayers = new WeakMap<
   EncodedChannels,
   { color: ColorSource; colored: EncodedChannels }
@@ -219,89 +206,6 @@ export function coloredLaneTrack(
   const colored = withMarkColor(channels, color)
   coloredLayers.set(channels, { color, colored })
   return colored
-}
-
-const barCells = new WeakMap<
-  Uint32Array,
-  {
-    lo: number
-    hi: number
-    lut: Uint8Array | undefined
-    color: EncodedChannels['color']
-    colorValue: Float32Array | undefined
-    cell: MultiWayCell | undefined
-  }
->()
-
-/**
- * One cell per payload, keyed on what it uploads. `x` stands for the payload,
- * since every recoloring of one payload shares it; its color lanes, the y
- * domain it is squished into and the ramp's lookup table then say whether
- * anything uploaded moved. The ramp's domain and a threshold's cuts ride the
- * bar layer the pass reads per block, so a settle, a landing that widens the
- * ramp and an edit to a scale's ends or cuts rebuild no cell.
- *
- * Every layer's bars share one pass, so two layers on different ramps swap its
- * ramp texture within a frame, a new texture each time; the mark display's
- * pass per mark (`withPassId`) avoids that. Accepted unmeasured while two
- * ramp-colored layers are rare.
- */
-export function barCellOf(
-  channels: EncodedChannels,
-  domain: [number, number],
-  lut?: Uint8Array,
-) {
-  const [lo, hi] = domain
-  const { x, color, colorValue } = channels
-  const held = barCells.get(x)
-  if (
-    held?.lo === lo &&
-    held.hi === hi &&
-    held.lut === lut &&
-    held.color === color &&
-    held.colorValue === colorValue
-  ) {
-    return held.cell
-  }
-  const data = barChannelsOf(channels, domain)
-  const cell: MultiWayCell | undefined = data && { kind: 'bars', data, lut }
-  barCells.set(x, { lo, hi, lut, color, colorValue, cell })
-  return cell
-}
-
-export const LANE_TRACK_DOMAIN_QUANTILE = 0.99
-
-/** one per lane track, shared by every lane; undefined for one with no values */
-export function laneTrackDomains(
-  held: Iterable<HeldLaneTrack>,
-  layerCount: number,
-): ([number, number] | undefined)[] {
-  const values = Array.from({ length: layerCount }, () => [] as Float32Array[])
-  for (const { layer, channels } of held) {
-    for (const { y, count } of channels) {
-      if (y && layer < layerCount) {
-        values[layer]!.push(y.subarray(0, count))
-      }
-    }
-  }
-  return values.map(parts => {
-    const all = new Float32Array(parts.reduce((n, p) => n + p.length, 0))
-    let offset = 0
-    for (const part of parts) {
-      all.set(part, offset)
-      offset += part.length
-    }
-    const [min, max] = quantileExtent(
-      all,
-      all.length,
-      LANE_TRACK_DOMAIN_QUANTILE,
-    )
-    return min > max ? undefined : min === max ? [min - 1, max + 1] : [min, max]
-  })
-}
-
-export function laneTrackOrigin([min, max]: [number, number]) {
-  return Math.min(Math.max(0, min), max)
 }
 
 export interface LaneTrackPlacement {
@@ -365,60 +269,236 @@ export function laneTrackPlacementsOf({
   return out
 }
 
-export interface LaneTrackCellInputs {
-  placements: readonly LaneTrackPlacement[]
-  domains: readonly ([number, number] | undefined)[]
-  colorScales: readonly (readonly (MarkColorScale | undefined)[])[]
-  coloredLayersOf: (held: HeldLaneTrack) => EncodedChannels[]
+/** Every entry's marks end to end, and where each entry's begin. */
+export function laneMarkEntriesOf(
+  layers: readonly { marks: readonly MarkConfig[] }[],
+) {
+  const entries: MarkEntry[] = []
+  const offsets: number[] = []
+  for (const { marks } of layers) {
+    offsets.push(entries.length)
+    const channels = markChannelsOf(marks)
+    marks.forEach((mark, i) => {
+      entries.push(markEntryOf(mark, channels[i]!))
+    })
+  }
+  return { entries, offsets }
 }
 
-export function laneTrackCellsOf({
-  placements,
-  domains,
-  colorScales,
-  coloredLayersOf,
-}: LaneTrackCellInputs) {
-  const cells = new Map<string, MultiWayCell>()
-  const layers: BarLayer[] = []
-  for (const { specLane, held, row, top, height, segments } of placements) {
-    const domain = domains[held.layer]
-    if (!domain) {
-      continue
+export type LaneMarkEntries = ReturnType<typeof laneMarkEntriesOf>
+
+/** The marks a lane track cannot draw in a strip, said in its band's title. */
+export function laneTrackProblems(layer: { marks: readonly MarkConfig[] }) {
+  const types = new Set(layer.marks.map(mark => mark.mark.type))
+  return [
+    ...(types.has('text') ? ['text marks are not drawn in a lane'] : []),
+    ...(types.has('link') ? ['link marks are not drawn in a lane'] : []),
+  ]
+}
+
+const laneCells = new WeakMap<
+  HeldLaneTrack,
+  {
+    offset: number
+    colored: readonly EncodedChannels[]
+    drawn: readonly boolean[]
+    cell: MultiWayCell
+  }
+>()
+
+function sameItems<T>(
+  a: readonly T[],
+  b: readonly T[],
+  same: (x: T, y: T) => boolean = (x, y) => x === y,
+) {
+  return a.length === b.length && a.every((item, i) => same(item, b[i]!))
+}
+
+// What a pass packs or a painter reads off a layer, beside the color scale's
+// table, which rides the render state: an edit to a threshold's cuts
+// recolors a layer without moving any of these.
+function samePaint(a: StoredLayer, b: StoredLayer) {
+  return (
+    a.x === b.x &&
+    a.y === b.y &&
+    a.row === b.row &&
+    a.color === b.color &&
+    a.colorValue === b.colorValue &&
+    a.colorKey === b.colorKey &&
+    a.glyph === b.glyph &&
+    a.heldColor === b.heldColor
+  )
+}
+
+/**
+ * One payload's cell: its colored layers at their flat mark indices, each
+ * left out where its mark's zoom range closes at the lane's zoom. Kept per
+ * payload while what it holds is the same, so a settle uploads nothing.
+ */
+export function laneTrackCellOf(
+  held: HeldLaneTrack,
+  offset: number,
+  colored: readonly EncodedChannels[],
+  drawn: readonly boolean[],
+) {
+  const last = laneCells.get(held)
+  if (
+    last?.offset === offset &&
+    sameItems(last.colored, colored, samePaint) &&
+    sameItems(last.drawn, drawn)
+  ) {
+    return last.cell
+  }
+  const layers: StoredLayer[] = []
+  colored.forEach((layer, i) => {
+    if (drawn[i]) {
+      layers[offset + i] = layer
     }
-    coloredLayersOf(held).forEach((channels, mark) => {
-      const colorScale = layerColorScale(
-        channels,
-        colorScales[held.layer]?.[mark],
-      )
-      const cell = barCellOf(
-        channels,
-        domain,
-        colorScale && !isThreshold(colorScale) ? colorScale.lut : undefined,
-      )
-      if (cell) {
-        // one block per piece between the lane's holes, each its own cell
-        segments.forEach(({ start, end, px }, piece) => {
-          const key = `bars:${specLane}:${mark}${piece ? `:${piece}` : ''}`
-          cells.set(key, cell)
-          layers.push({
-            kind: 'bars',
-            key,
-            row,
-            top,
-            height,
-            domain,
-            origin: laneTrackOrigin(domain),
-            colorScale,
-            start,
-            end,
-            px,
-          })
-        })
-      }
+  })
+  const cell: MultiWayCell = { kind: 'laneTrack', data: { layers } }
+  laneCells.set(held, { offset, colored, drawn, cell })
+  return cell
+}
+
+export interface LaneTrackDrawInputs {
+  placements: readonly LaneTrackPlacement[]
+  marks: LaneMarkEntries
+  coloredLayersOf: (held: HeldLaneTrack) => EncodedChannels[]
+  /** a lane's own zoom, which its marks' zoom ranges gate on */
+  bpPerPxOf: (assemblyName: string) => number
+}
+
+/** Which of an entry's marks draw on a payload's lane, by its zoom. */
+function drawnMarksOf(
+  { marks, bpPerPxOf }: Omit<LaneTrackDrawInputs, 'placements'>,
+  held: HeldLaneTrack,
+  count: number,
+) {
+  const offset = marks.offsets[held.layer] ?? 0
+  const bpPerPx = bpPerPxOf(held.assemblyName)
+  return Array.from({ length: count }, (_, i) => {
+    const entry = marks.entries[offset + i]
+    return !!entry && markDrawsAt(entry, bpPerPx)
+  })
+}
+
+/**
+ * One cell and one layer per (lane, entry, piece): each piece between a
+ * lane's holes is a block of its own over the payload's one cell.
+ */
+export function laneTrackCellsOf(inputs: LaneTrackDrawInputs) {
+  const { placements, marks, coloredLayersOf } = inputs
+  const cells = new Map<string, MultiWayCell>()
+  const layers: LaneTrackLayer[] = []
+  for (const { specLane, held, row, top, height, segments } of placements) {
+    const colored = coloredLayersOf(held)
+    const cell = laneTrackCellOf(
+      held,
+      marks.offsets[held.layer] ?? 0,
+      colored,
+      drawnMarksOf(inputs, held, colored.length),
+    )
+    segments.forEach(({ start, end, px }, piece) => {
+      const key = `laneTrack:${specLane}${piece ? `:${piece}` : ''}`
+      cells.set(key, cell)
+      layers.push({
+        kind: 'laneTrack',
+        key,
+        row,
+        top,
+        height,
+        entry: held.layer,
+        start,
+        end,
+        px,
+      })
     })
   }
   return { cells, layers }
 }
+
+/** The bp of a piece that lies inside `[lo, hi]` stack px, if any does. */
+export function visibleBpOf(
+  { start, end, px }: LaneTrackPlacement['segments'][number],
+  [lo, hi]: readonly [number, number],
+) {
+  const [a, b] = px
+  const from = Math.max(lo, Math.min(a, b))
+  const to = Math.min(hi, Math.max(a, b))
+  const bpAt = (x: number) =>
+    a === b ? start : start + ((x - a) / (b - a)) * (end - start)
+  return to > from
+    ? ([
+        Math.floor(Math.min(bpAt(from), bpAt(to))),
+        Math.ceil(Math.max(bpAt(from), bpAt(to))),
+      ] as const)
+    : undefined
+}
+
+export interface LaneTrackScaleInputs extends LaneTrackDrawInputs {
+  layerCount: number
+  /** the stack px the view shows, once it settles */
+  visiblePx: readonly [number, number]
+}
+
+/**
+ * Each entry's y domain and row count, one per entry shared by every lane:
+ * the `y` of its drawing marks over the bp each lane shows, unioned across
+ * the lanes and fenced as the wiggle display fences one track, so one lane's
+ * spike leaves the others legible; widened to 0 where a bar grows from it.
+ * The rows a rect stacks in are the most any lane packs.
+ */
+export function laneTrackScalesOf(inputs: LaneTrackScaleInputs) {
+  const { placements, marks, coloredLayersOf, layerCount, visiblePx } = inputs
+  const spans = Array.from({ length: layerCount }, (): VisibleLayer[] => [])
+  const highest = Array.from({ length: layerCount }, () => 0)
+  const drawing = Array.from({ length: layerCount }, () => new Set<number>())
+  for (const { held, segments } of placements) {
+    const colored = coloredLayersOf(held)
+    const drawn = drawnMarksOf(inputs, held, colored.length)
+    const offset = marks.offsets[held.layer] ?? 0
+    const entrySpans = spans[held.layer]
+    if (entrySpans) {
+      highest[held.layer] = Math.max(
+        highest[held.layer]!,
+        highestRow(colored, drawn),
+      )
+      colored.forEach((layer, i) => {
+        if (drawn[i]) {
+          drawing[held.layer]!.add(offset + i)
+        }
+        if (drawn[i] && marks.entries[offset + i]?.valued && layer.count > 0) {
+          for (const segment of segments) {
+            const visible = visibleBpOf(segment, visiblePx)
+            if (visible) {
+              entrySpans.push({
+                visStart: visible[0],
+                visEnd: visible[1],
+                data: { index: 0, layer },
+              })
+            }
+          }
+        }
+      })
+    }
+  }
+  return spans.map((entries, layer) => {
+    const types = [...drawing[layer]!].map(i => marks.entries[i]!.type)
+    return {
+      domain: visibleLayersDomain(entries, {
+        quantile: LANE_TRACK_FENCE_QUANTILE,
+        zero: true,
+        reached: types.includes('bar') ? [0] : [],
+      }),
+      rowCount: highest[layer]! + 1,
+      drawing: [...drawing[layer]!],
+    }
+  })
+}
+
+export type LaneTrackScale = ReturnType<typeof laneTrackScalesOf>[number]
+
+export const LANE_TRACK_FENCE_QUANTILE = 0.99
 
 /**
  * Stack px through the lane's screen map, sorted since a mirrored lane hands

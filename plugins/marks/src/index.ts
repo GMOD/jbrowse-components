@@ -26,8 +26,20 @@ export {
 export {
   layerRequestsOf,
   markChannelsOf,
+  markEntryOf,
   markLayerRequest,
 } from './LinearMarkDisplay/markRequest.ts'
+export {
+  MIN_MARK_WIDTH_PX,
+  buildLensedMarkList,
+  highestRow,
+  markDrawsAt,
+} from './LinearMarkDisplay/markList.ts'
+export {
+  valueInsetPxOf,
+  visibleLayersDomain,
+} from './LinearMarkDisplay/markAutoscale.ts'
+export { markSizeOf } from './LinearMarkDisplay/markConfigViews.ts'
 export { stepChannels } from './LinearMarkDisplay/stepChannels.ts'
 export type {
   LinearMarkDisplayConfigModel,
@@ -38,7 +50,18 @@ export type {
   MarkSnapshot,
   StepSnapshot,
 } from './LinearMarkDisplay/markProblems.ts'
-export type { RegionLayer } from './LinearMarkDisplay/markAutoscale.ts'
+export type {
+  RegionLayer,
+  VisibleLayer,
+} from './LinearMarkDisplay/markAutoscale.ts'
+export type {
+  LensedMark,
+  MarkEntry,
+  MarkLens,
+  MarkRegionData,
+  MarkRenderState,
+  StoredLayer,
+} from './LinearMarkDisplay/markList.ts'
 export type { DefaultPlot } from './LinearMarkDisplay/plotDefault.ts'
 export type { SharedKey } from './LinearMarkDisplay/pinDistinct.ts'
 export type {

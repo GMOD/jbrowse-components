@@ -13,7 +13,7 @@ import {
   leftAxisGutterWidth,
 } from '@jbrowse/display-ui'
 import { createEncodeMemo } from '@jbrowse/render-core/encodeMemo'
-import { RowKeys, pointInsetPx } from '@jbrowse/render-core/marks'
+import { RowKeys } from '@jbrowse/render-core/marks'
 import { leavesRoom } from '@jbrowse/render-core/marks/sparseSpans'
 import {
   MIN_RECT_WIDTH_PX,
@@ -53,7 +53,7 @@ import {
   mateRegionsOf,
   withMateRegions,
 } from './linkOwners.ts'
-import { baselineReached, layerSpans } from './markAutoscale.ts'
+import { baselineReached, layerSpans, valueInsetPxOf } from './markAutoscale.ts'
 import { withMarkColors } from './markColor.ts'
 import { MIN_MARK_WIDTH_PX, highestRow, markRowHeightPx } from './markList.ts'
 import { withRowColors } from './rowColors.ts'
@@ -598,19 +598,12 @@ export function markStatsViews(self: MarkDrawnHost) {
      * labels what is drawn and moves nothing.
      */
     get valueInsetPx(): number {
-      let inset = 0
-      for (const i of self.drawingMarkIndices) {
-        const type = self.markTypes[i]
-        const size = self.markSizes[i]!
-        if (type === 'point') {
-          inset = Math.max(inset, pointInsetPx(size))
-        } else if (type === 'rule') {
-          inset = Math.max(inset, size / 2)
-        } else if (type !== 'text') {
-          return 0
-        }
-      }
-      return inset
+      return valueInsetPxOf(
+        self.drawingMarkIndices.map(i => ({
+          type: self.markTypes[i]!,
+          size: self.markSizes[i]!,
+        })),
+      )
     },
     /**
      * #getter

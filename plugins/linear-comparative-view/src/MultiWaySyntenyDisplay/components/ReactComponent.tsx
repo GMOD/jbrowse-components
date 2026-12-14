@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 
 import { VerticalScrollbar } from '@jbrowse/core/ui'
 import BaseTooltip from '@jbrowse/core/ui/BaseTooltip'
@@ -88,13 +88,17 @@ const MultiWaySyntenyReactComponent = observer(
   }: {
     model: MultiWaySyntenyDisplayModel
   }) {
-    const { canvasWidthPx: width } = model
+    const { canvasWidthPx: width, markList } = model
+    const factory = useMemo(
+      () => (canvas: HTMLCanvasElement) => MultiWayRenderer(canvas, markList),
+      [markList],
+    )
     // only a press that stayed put opens what it pressed, not a pan's end
     const pressX = useRef<number | undefined>(undefined)
     return (
       <DisplayChrome
         model={model}
-        factory={MultiWayRenderer}
+        factory={factory}
         testid="multiway-synteny-display"
         style={{ width, overflow: 'hidden' }}
         onPointerPosition={state => {

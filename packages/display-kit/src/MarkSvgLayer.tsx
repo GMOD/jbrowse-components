@@ -2,7 +2,7 @@ import { PaintLayer } from '@jbrowse/core/util/paintLayer'
 import { paintMarkBlocks } from '@jbrowse/render-core/marks'
 
 import type { Ctx2D, PaintLayerOpts } from '@jbrowse/core/util/paintLayer'
-import type { Mark, MarkFrame } from '@jbrowse/render-core/marks'
+import type { BlockBand, Mark, MarkFrame } from '@jbrowse/render-core/marks'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 /**
@@ -11,7 +11,8 @@ import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
  * is the block scissor: a display's on-screen box is the track's, 2px narrower
  * than the export, and painting at it clips the rightmost column. `paint`
  * draws after the marks with the same state — the overlays the screen stacks
- * over its canvas.
+ * over its canvas. `blockBand` clips each block to its strip, as the display's
+ * backend does.
  */
 export default function MarkSvgLayer<TRegion, TState extends MarkFrame>({
   marks,
@@ -22,6 +23,7 @@ export default function MarkSvgLayer<TRegion, TState extends MarkFrame>({
   height,
   opts,
   paint,
+  blockBand,
 }: {
   marks: readonly Mark<TRegion, TState>[]
   regions: ReadonlyMap<number, TRegion>
@@ -31,6 +33,7 @@ export default function MarkSvgLayer<TRegion, TState extends MarkFrame>({
   height: number
   opts?: PaintLayerOpts
   paint?: (ctx: Ctx2D, state: TState) => void
+  blockBand?: BlockBand<TState>
 }) {
   const framed = { ...state, canvasWidth: width, canvasHeight: height }
   return (
@@ -39,7 +42,7 @@ export default function MarkSvgLayer<TRegion, TState extends MarkFrame>({
       height={height}
       opts={opts}
       paint={ctx => {
-        paintMarkBlocks(ctx, marks, regions, blocks, framed)
+        paintMarkBlocks(ctx, marks, regions, blocks, framed, blockBand)
         paint?.(ctx, framed)
       }}
     />

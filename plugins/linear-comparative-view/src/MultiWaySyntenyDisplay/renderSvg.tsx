@@ -11,7 +11,7 @@ import { GENE_LABEL_FONT_PX, GENE_LABEL_HALO_PX } from './laneLabels.ts'
 import { moreLanesCount } from './laneSelection.ts'
 import { MORE_LANES_NOTICE_PX } from './laneStack.ts'
 import { KEY_FONT_PX, KEY_LINE_PX } from './legend.ts'
-import { MULTIWAY_MARKS, multiwayBlocks } from './multiwayMarks.ts'
+import { multiwayBlockBand, multiwayBlocks } from './multiwayMarks.ts'
 import { unelectedMarkPaths } from './unelectedMatches.ts'
 
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
@@ -60,13 +60,14 @@ function MultiWaySvgBody({
   return (
     <g transform={`translate(0 ${-model.svgControlsStrip.height})`}>
       <MarkSvgLayer
-        marks={MULTIWAY_MARKS}
+        marks={model.markList}
         regions={figure.cells}
         blocks={multiwayBlocks(state)}
         state={state}
         width={canvasWidth}
         height={model.height}
         opts={opts}
+        blockBand={multiwayBlockBand}
       />
       <g transform={`translate(0 ${-model.scrollTop})`}>
         {model.repeatNotice !== undefined && model.keyBandPx > 0 ? (

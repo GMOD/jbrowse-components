@@ -51,7 +51,10 @@ import type { RowBanding, Row } from '@jbrowse/tree-sidebar'
 
 // A mark's px, its `encoding.size` or `encoding.strokeWidth` number by its
 // type, or its type's default where none is written.
-function markSizeOf({ mark, encoding }: Pick<MarkConfig, 'mark' | 'encoding'>) {
+export function markSizeOf({
+  mark,
+  encoding,
+}: Pick<MarkConfig, 'mark' | 'encoding'>) {
   const px = pxChannelOf(mark.type)
   return markSizePx(mark.type, px && encoding[px].value)
 }

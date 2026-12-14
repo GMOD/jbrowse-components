@@ -1,5 +1,6 @@
 export { defineMark, withPassId } from './types.ts'
 export { paintMarkBlocks } from './markPaint.ts'
+export type { BlockBand } from './markPaint.ts'
 export { planMarks } from './markPlan.ts'
 export { inkOfInstances, shiftInk } from './markInk.ts'
 export { backToFront, nearestMarkHit, valueWindow } from './nearestMarkHit.ts'

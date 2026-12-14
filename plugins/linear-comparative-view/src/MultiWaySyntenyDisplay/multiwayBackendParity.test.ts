@@ -11,6 +11,7 @@ import { KIND_BASE } from '../LinearSyntenyRPC/syntenyKinds.ts'
 import { MULTIWAY_MARKS, multiwayBlocks } from './multiwayMarks.ts'
 import {
   MULTIWAY_OVERDRAW_PX,
+  NO_LANE_TRACKS,
   PX_ORIGIN,
   ribbonPickState,
 } from './multiwayRenderTypes.ts'
@@ -101,6 +102,7 @@ const state: MultiWayRenderState = {
     [RIBBON_KEY, ribbonLayer],
     [GLYPH_KEY, { kind: 'glyphs', key: 'glyphs:1', row: 1 }],
   ]),
+  laneTracks: NO_LANE_TRACKS,
 }
 
 function drawMultiWay(s: MultiWayRenderState) {

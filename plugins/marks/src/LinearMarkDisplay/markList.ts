@@ -41,6 +41,7 @@ import type {
   MarkValueScaleType,
   RowTable,
 } from '@jbrowse/render-core/marks'
+import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 export type StoredLayer = HitIndexed<EncodedChannels> &
   HeldColor & {
@@ -159,11 +160,11 @@ export interface MarkRenderState extends MarkFrame {
 }
 
 /**
- * A `marks` entry's shape bound to the display's payload, with the entry it
+ * A `marks` entry's shape bound to a payload through a lens, with the entry it
  * draws: the list skips a text mark, which has no shape, so a mark's position
  * in the list is not its index in `marks` or in a region's `layers`.
  */
-export interface DisplayMark extends Mark<MarkRegionData, MarkRenderState> {
+export interface LensedMark<R, S extends MarkFrame> extends Mark<R, S> {
   markIndex: number
   /**
    * How the mark answers a hover: its layer's hit index, its rows, or for a
@@ -172,6 +173,33 @@ export interface DisplayMark extends Mark<MarkRegionData, MarkRenderState> {
    */
   hitBy: MarkSpec['hit'] | 'segments'
 }
+
+/** A mark bound to the mark display's own payload and render state. */
+export type DisplayMark = LensedMark<MarkRegionData, MarkRenderState>
+
+/**
+ * How a host's region payload and render state reach the marks: the payload
+ * whose `layers[i]` mark `i` reads, the render state a block draws under, and
+ * the color scales a region's ramp is sampled from, which a pass binds before
+ * any block. `bpPerPx` gates every mark on one zoom per frame; a host whose
+ * regions each have their own zoom leaves it off and gates at cell build.
+ */
+export interface MarkLens<R, S extends MarkFrame> {
+  data: (region: R) => MarkRegionData | undefined
+  state: (state: S, region: R, block: RenderBlock) => MarkRenderState
+  colorScales: (state: S, region: R) => readonly (MarkColorScale | undefined)[]
+  bpPerPx?: (state: S) => number
+}
+
+/** The mark display's lens: its payload and render state as they are. */
+export const MARK_DISPLAY_LENS: MarkLens<MarkRegionData, MarkRenderState> = {
+  data: d => d,
+  state: s => s,
+  colorScales: s => s.colorScales,
+  bpPerPx: s => s.bpPerPx,
+}
+
+const NO_REGION: MarkRegionData = { layers: [] }
 
 /** A `marks` entry's type and zoom range in bp per px, 0 for no bound. */
 export interface MarkEntry {
@@ -350,12 +378,12 @@ export function linkParamsOf(
   }
 }
 
-function withMarkIndex(
-  mark: Mark<MarkRegionData, MarkRenderState>,
+function withMarkIndex<R, S extends MarkFrame>(
+  mark: Mark<R, S>,
   markIndex: number,
   { type, interpolate }: MarkEntry,
-): DisplayMark {
-  const hitBy: DisplayMark['hitBy'] =
+): LensedMark<R, S> {
+  const hitBy: LensedMark<R, S>['hitBy'] =
     type === 'line' && interpolate === 'linear'
       ? 'segments'
       : MARK_SPECS[type].hit
@@ -366,13 +394,26 @@ function withMarkIndex(
  * One mark per `marks` entry with a shape, reading `layers[i]` inside its
  * zoom range. A text mark is the text layer's and takes no place here.
  */
-export function buildMarkList(entries: readonly MarkEntry[]) {
-  const marks: DisplayMark[] = []
+export function buildMarkList(entries: readonly MarkEntry[]): DisplayMark[] {
+  return buildLensedMarkList(entries, MARK_DISPLAY_LENS)
+}
+
+/**
+ * {@link buildMarkList} over a host's own payload and render state, through
+ * `lens`. Each mark's pass id carries its entry's index, so a host listing
+ * several hosts' entries end to end indexes them flat.
+ */
+export function buildLensedMarkList<R, S extends MarkFrame>(
+  entries: readonly MarkEntry[],
+  lens: MarkLens<R, S>,
+) {
+  const marks: LensedMark<R, S>[] = []
   for (const [i, entry] of entries.entries()) {
     const mark = shapeMark(
       entry,
       i,
       marks.some(m => !m.spansView),
+      lens,
     )
     if (mark) {
       marks.push(withMarkIndex(mark, i, entry))
@@ -382,8 +423,9 @@ export function buildMarkList(entries: readonly MarkEntry[]) {
 }
 
 // Entry `i`'s shape over layer `i`, sampling the ramp its region paints
-// through, off outside the entry's zoom range.
-function layerMark<C, P>(
+// through, off outside the entry's zoom range where the lens gates the frame.
+function layerMark<R, S extends MarkFrame, C, P>(
+  lens: MarkLens<R, S>,
   entry: MarkEntry,
   i: number,
   shape: MarkShape<C, P>,
@@ -391,18 +433,30 @@ function layerMark<C, P>(
   channels: (d: MarkRegionData) => C | undefined,
   params: (s: MarkRenderState, d: MarkRegionData) => P,
 ) {
+  const zoom = lens.bpPerPx
   return defineMark({
     shape: withPassId(shape, id),
-    channels,
-    params,
-    textures: (s: MarkRenderState, d: MarkRegionData) => ({
-      colorRamp: rampLut(regionColorScale(s, d, i)),
+    channels: (r: R) => {
+      const d = lens.data(r)
+      return d && channels(d)
+    },
+    params: (s: S, r: R, block: RenderBlock) =>
+      params(lens.state(s, r, block), lens.data(r) ?? NO_REGION),
+    textures: (s: S, r: R) => ({
+      colorRamp: rampLut(
+        layerColorScale(lens.data(r)?.layers[i], lens.colorScales(s, r)[i]),
+      ),
     }),
-    enabled: (s: MarkRenderState) => markDrawsAt(entry, s.bpPerPx),
+    enabled: zoom && ((s: S) => markDrawsAt(entry, zoom(s))),
   })
 }
 
-function shapeMark(entry: MarkEntry, i: number, overMarks: boolean) {
+function shapeMark<R, S extends MarkFrame>(
+  entry: MarkEntry,
+  i: number,
+  overMarks: boolean,
+  lens: MarkLens<R, S>,
+) {
   const { type } = entry
   const id = `${type}#${i}`
   switch (type) {
@@ -411,6 +465,7 @@ function shapeMark(entry: MarkEntry, i: number, overMarks: boolean) {
     }
     case 'bar': {
       return layerMark(
+        lens,
         entry,
         i,
         barMark,
@@ -426,6 +481,7 @@ function shapeMark(entry: MarkEntry, i: number, overMarks: boolean) {
     }
     case 'point': {
       return layerMark(
+        lens,
         entry,
         i,
         pointMark,
@@ -440,6 +496,7 @@ function shapeMark(entry: MarkEntry, i: number, overMarks: boolean) {
     }
     case 'rule': {
       return layerMark(
+        lens,
         entry,
         i,
         ruleMark,
@@ -456,6 +513,7 @@ function shapeMark(entry: MarkEntry, i: number, overMarks: boolean) {
     case 'line': {
       const interpolate = entry.interpolate ?? DEFAULT_LINE_INTERPOLATE
       return layerMark(
+        lens,
         entry,
         i,
         lineMarkOf(interpolate, overMarks),
@@ -471,6 +529,7 @@ function shapeMark(entry: MarkEntry, i: number, overMarks: boolean) {
     }
     case 'rect': {
       return layerMark(
+        lens,
         entry,
         i,
         spanMark,
@@ -489,6 +548,7 @@ function shapeMark(entry: MarkEntry, i: number, overMarks: boolean) {
     }
     case 'link': {
       return layerMark(
+        lens,
         entry,
         i,
         linkMark,

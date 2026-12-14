@@ -1,4 +1,5 @@
 import { clipBlock } from '../blockClipUtils.ts'
+import { devicePxBand } from '../canvas2dUtils.ts'
 import { COLOR_RAMP_LUT_ENTRIES, uploadColorRampLut } from '../colorRampLut.ts'
 import { createRenderingBackend } from '../createRenderingBackend.ts'
 import { uploadPass } from '../instancePass.ts'
@@ -20,6 +21,7 @@ import type {
 } from '../perRegionRenderingBackend.ts'
 import type { RenderBlock } from '../renderBlock.ts'
 import type { FrameDimensions } from '../renderingBackendBase.ts'
+import type { BlockBand } from './markPaint.ts'
 import type { MarkPlan } from './markPlan.ts'
 import type {
   Mark,
@@ -191,6 +193,7 @@ export class GpuMarkBackend<
     hal: GpuHal,
     marks: readonly Mark<TRegion, TState>[],
     private clear?: (state: TState) => ClearColor,
+    private blockBand?: BlockBand<TState>,
   ) {
     super(hal)
     this.regionPasses = ownedPasses(marks)
@@ -229,7 +232,17 @@ export class GpuMarkBackend<
     region: TRegion,
     state: TState,
   ) {
-    this.drawWith(this.blockMarks, block, clip, region, state)
+    const band = this.blockBand?.(block, state)
+    const scissor =
+      band && devicePxBand(band.top, band.height, clip.scaleY, clip.pxH)
+    if (scissor) {
+      if (scissor.height > 0) {
+        this.hal.setScissor(clip.pxX, scissor.top, clip.pxW, scissor.height)
+        this.drawWith(this.blockMarks, block, clip, region, state)
+      }
+    } else {
+      this.drawWith(this.blockMarks, block, clip, region, state)
+    }
   }
 
   protected override drawOverBlocks(
@@ -266,6 +279,7 @@ export class Canvas2DMarkBackend<
     canvas: HTMLCanvasElement,
     private marks: readonly Mark<TRegion, TState>[],
     private clear?: (state: TState) => ClearColor,
+    private blockBand?: BlockBand<TState>,
   ) {
     super(canvas)
   }
@@ -279,7 +293,14 @@ export class Canvas2DMarkBackend<
     regions: ReadonlyMap<number, TRegion>,
     state: TState,
   ) {
-    paintMarkBlocks(this.ctx, this.marks, regions, blocks, state)
+    paintMarkBlocks(
+      this.ctx,
+      this.marks,
+      regions,
+      blocks,
+      state,
+      this.blockBand,
+    )
   }
 }
 
@@ -316,16 +337,23 @@ export function createMarkBackend<TRegion, TState extends FrameDimensions>(
      * ground rather than composited over it.
      */
     clearColor?: (state: TState) => ClearColor
+    /**
+     * The strip each block draws inside, scissored on the GPU and clipped on
+     * Canvas2D: a stack of strips whose marks may reach past their own.
+     */
+    blockBand?: BlockBand<TState>
   } = {},
 ): Promise<PerRegionRenderingBackend<TRegion, TState>> {
-  const { clearColor } = opts
+  const { clearColor, blockBand } = opts
   return createRenderingBackend<PerRegionRenderingBackend<TRegion, TState>>(
     canvas,
     {
       passes: marks.map(m => m.pass),
       sampleCount: opts.sampleCount,
-      createGpuBackend: hal => new GpuMarkBackend(hal, marks, clearColor),
-      createCanvas2DBackend: c => new Canvas2DMarkBackend(c, marks, clearColor),
+      createGpuBackend: hal =>
+        new GpuMarkBackend(hal, marks, clearColor, blockBand),
+      createCanvas2DBackend: c =>
+        new Canvas2DMarkBackend(c, marks, clearColor, blockBand),
     },
   )
 }

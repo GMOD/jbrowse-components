@@ -1,7 +1,7 @@
 import { featureGlyphMarks } from '@jbrowse/plugin-features'
-import { CANVAS_SEAM_PX } from '@jbrowse/render-core/canvas2dUtils'
-import { barMark, defineMark } from '@jbrowse/render-core/marks'
+import { MIN_MARK_WIDTH_PX, buildLensedMarkList } from '@jbrowse/plugin-marks'
 import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
+import { MIN_RECT_WIDTH_PX } from '@jbrowse/render-core/shaders/rowRectConsts'
 
 import { syntenyRibbonMarks } from '../LinearSyntenyDisplay/syntenyRibbonMarks.ts'
 import { laneTrackBlockSpan } from './laneTracks.ts'
@@ -13,10 +13,17 @@ import {
 } from './multiwayRenderTypes.ts'
 
 import type {
+  LaneTrackLayer,
   MultiWayCell,
   MultiWayLayer,
   MultiWayRenderState,
 } from './multiwayRenderTypes.ts'
+import type {
+  MarkEntry,
+  MarkLens,
+  MarkRenderState,
+} from '@jbrowse/plugin-marks'
+import type { MarkBand } from '@jbrowse/render-core/marks'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 function ribbonLayerOf(layer: MultiWayLayer | undefined) {
@@ -54,31 +61,100 @@ export const MULTIWAY_MARKS = [
     }),
     continuation: false,
   }),
-  defineMark({
-    shape: barMark,
-    channels: (cell: MultiWayCell) =>
-      cell.kind === 'bars' ? cell.data : undefined,
-    params: (state: MultiWayRenderState, cell: MultiWayCell, block) => {
-      const layer = state.layers.get(block.displayedRegionIndex)
-      const bars = layer?.kind === 'bars' ? layer : undefined
-      return {
-        domain: bars?.domain ?? [0, 1],
-        origin: bars?.origin ?? 0,
-        minWidthPx: 0,
-        seamPx: CANVAS_SEAM_PX,
-        rowHeight: bars?.height ?? 0,
-        rowOffsetPx: (bars?.top ?? 0) - state.scrollTopPx,
-        colorScale:
-          cell.kind === 'bars' && cell.data.colorValue
-            ? bars?.colorScale
-            : undefined,
-      }
-    },
-    textures: (_state: MultiWayRenderState, cell: MultiWayCell) => ({
-      colorRamp: cell.kind === 'bars' ? cell.lut : undefined,
-    }),
-  }),
 ]
+
+function laneTrackLayerOf(state: MultiWayRenderState, block: RenderBlock) {
+  const layer = state.layers.get(block.displayedRegionIndex)
+  return layer?.kind === 'laneTrack' ? layer : undefined
+}
+
+function stripStateOf(
+  state: MultiWayRenderState,
+  layer: LaneTrackLayer | undefined,
+): MarkRenderState {
+  const { laneTracks } = state
+  const scale = layer && laneTracks.scales[layer.entry]
+  return {
+    canvasWidth: state.canvasWidth,
+    canvasHeight: state.canvasHeight,
+    domainY: scale?.domainY ?? [0, 1],
+    scaleTypeY: scale?.scaleTypeY ?? 'linear',
+    symlogConstantY: scale?.symlogConstantY ?? 1,
+    colorScales: laneTracks.colorScales,
+    colorsFromY: laneTracks.colorsFromY,
+    bpPerPx: 0,
+    origin: scale?.origin ?? 0,
+    minWidthPx: MIN_MARK_WIDTH_PX,
+    rectMinWidthPx: MIN_RECT_WIDTH_PX,
+    markSizes: laneTracks.markSizes,
+    sizeScales: [],
+    linkRegions: [],
+    valueInsetPx: scale?.valueInsetPx ?? 0,
+    rowHeight: layer ? layer.height / (scale?.rowCount ?? 1) : 0,
+    rowProportions: laneTracks.rowProportions,
+    scrollTop: state.scrollTopPx - (layer?.top ?? 0),
+  }
+}
+
+const stripStates = new WeakMap<
+  LaneTrackLayer,
+  { inputs: MultiWayRenderState; state: MarkRenderState }
+>()
+
+/**
+ * The render state a lane strip's marks draw under: its entry's scale, its
+ * rows splitting the strip, placed at the strip's top. One object per strip
+ * while the scroll, the canvas and the scales hold.
+ */
+function laneStripState(state: MultiWayRenderState, block: RenderBlock) {
+  const layer = laneTrackLayerOf(state, block)
+  const held = layer && stripStates.get(layer)
+  const inputs = held?.inputs
+  if (
+    layer &&
+    held &&
+    inputs?.scrollTopPx === state.scrollTopPx &&
+    inputs.canvasWidth === state.canvasWidth &&
+    inputs.canvasHeight === state.canvasHeight &&
+    inputs.laneTracks === state.laneTracks
+  ) {
+    return held.state
+  }
+  const strip = stripStateOf(state, layer)
+  if (layer) {
+    stripStates.set(layer, { inputs: state, state: strip })
+  }
+  return strip
+}
+
+const LANE_MARK_LENS: MarkLens<MultiWayCell, MultiWayRenderState> = {
+  data: cell => (cell.kind === 'laneTrack' ? cell.data : undefined),
+  state: (state, _cell, block) => laneStripState(state, block),
+  colorScales: state => state.laneTracks.colorScales,
+}
+
+/**
+ * The stack's marks and the lane tracks' after them, one per lane track mark
+ * indexed flat across the entries. A link spans the view, which a lane strip
+ * has no frame for, so none is drawn.
+ */
+export function multiwayMarkList(entries: readonly MarkEntry[]) {
+  return [
+    ...MULTIWAY_MARKS,
+    ...buildLensedMarkList(entries, LANE_MARK_LENS).filter(m => !m.spansView),
+  ]
+}
+
+export type MultiWayMark = ReturnType<typeof multiwayMarkList>[number]
+
+/** A lane strip's block draws inside the strip, whatever its marks reach. */
+export function multiwayBlockBand(
+  block: RenderBlock,
+  state: MultiWayRenderState,
+): MarkBand | undefined {
+  const layer = laneTrackLayerOf(state, block)
+  return layer && { top: layer.top - state.scrollTopPx, height: layer.height }
+}
 
 /** Glyphs read x off the block's range; ribbons read theirs through `panPx`. */
 function multiwayBlock(
@@ -87,7 +163,7 @@ function multiwayBlock(
   state: MultiWayRenderState,
 ): RenderBlock {
   const { canvasWidth } = state
-  if (layer.kind === 'bars') {
+  if (layer.kind === 'laneTrack') {
     return {
       displayedRegionIndex: key,
       start: layer.start,
