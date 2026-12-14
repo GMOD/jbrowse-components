@@ -3,6 +3,7 @@ import { isUriLocation } from '@jbrowse/core/util'
 import { resolveUriLocation } from '@jbrowse/core/util/io'
 import { suppressTeardownNoise } from '@jbrowse/display-test-utils'
 import { getSnapshot, isAlive, isStateTreeNode } from '@jbrowse/mobx-state-tree'
+import { waitFor } from '@testing-library/react'
 
 import { createApp } from './createApp.ts'
 import { resolveAssemblies } from './index.ts'
@@ -87,7 +88,7 @@ test('a launch key and a persisted property both land written flat', async () =>
 // afterAttach reports on a later tick than createApp returns on
 const settled = () => new Promise(resolve => setTimeout(resolve, 0))
 
-test('a flat view warns about nothing, a nested init is refused', async () => {
+test('a flat view warns about nothing, a nested init warns and still opens', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
 
   const flat = await createApp(mount(), {
@@ -108,9 +109,11 @@ test('a flat view warns about nothing, a nested init is refused', async () => {
   expect(warn).toHaveBeenCalledWith(
     'LinearGenomeView nests its settings under "init", which is deprecated: write every setting directly on the view object.',
   )
-  expect(
-    (nested.viewState.session.views[0] as LinearGenomeViewModel).pendingLaunch,
-  ).toBeDefined()
+  const view = nested.viewState.session.views[0] as LinearGenomeViewModel
+  await waitFor(() => {
+    expect(view.assemblyNames).toEqual(['volvox'])
+  })
+  expect(view.pendingLaunch).toBeUndefined()
   nested.destroy()
 
   warn.mockRestore()
