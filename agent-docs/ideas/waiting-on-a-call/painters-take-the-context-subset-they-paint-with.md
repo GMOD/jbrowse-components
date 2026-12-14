@@ -1,6 +1,6 @@
 ---
 name: painters-take-the-context-subset-they-paint-with
-description: 48 test files cast a hand-built recording context `as unknown as` Ctx2D, CanvasRenderingContext2D or MarkContext2D, and 25 write their own `recordingCtx`, because the painters they test take the whole `Ctx2D`. Painters that take a named subset like `MarkContext2D` let render-core's typed `recordingContext()` stand in with no cast.
+description: Tests cast hand-built recording contexts `as unknown as` Ctx2D or write their own `recordingCtx`, because painters take the whole `Ctx2D`. Painters that take a named subset like `MarkContext2D` let render-core's typed `recordingContext()` stand in with no cast.
 ---
 
 # Painters take the context subset they paint with
