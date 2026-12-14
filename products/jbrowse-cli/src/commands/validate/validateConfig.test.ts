@@ -196,7 +196,7 @@ describe('validateConfig', () => {
     ])
   })
 
-  it("checks a multi-way lane layer's adapter as an adapter", () => {
+  it("checks a multi-way lane track's adapter as an adapter", () => {
     const config = baseConfig()
     Object.assign(config.tracks[0]!, {
       type: 'SyntenyTrack',

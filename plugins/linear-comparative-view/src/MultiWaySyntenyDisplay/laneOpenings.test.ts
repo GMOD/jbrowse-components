@@ -2143,7 +2143,7 @@ describe('a gene on a lane with a hole', () => {
   })
 })
 
-test('a lane layer region across a hole draws as one piece either side of it', () => {
+test('a lane track region across a hole draws as one piece either side of it', () => {
   const [, at] = CARRIERS['HG01123.1']
   const groups = groupFeatures(cfhFeatures())
   const frame = framesOf(groups, decide(groups)).get('HG01123.1')!

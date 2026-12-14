@@ -64,7 +64,7 @@ color needs; the main thread turns that data into colors through the config.
   regions in view refetch, so one scrolled away can hold the earlier
   declaration's data indefinitely. Every held layer but one of packed colors
   is flagged `heldColor`: it paints through its own table (`layerColorScale`,
-  read by the mark display and the multi-way lane layers alike) and stays out
+  read by the mark display and the multi-way lane tracks alike) and stays out
   of the legend and the hover's color row, so the mark's scale and key come
   only from regions read for the declaration as it now stands. Until the first
   region refetched for a new declaration lands, the mark has no key but one
@@ -73,7 +73,7 @@ color needs; the main thread turns that data into colors through the config.
   through display-kit's `sameAsLast`. An unobserved computed hands out a fresh
   list per read, which recolored every region and allocated a color lane per
   categorical layer per read.
-- **Multi-way synteny's lane layers color their bars the same way.** They
+- **Multi-way synteny's lane tracks color their bars the same way.** They
   build their requests with `markLayerRequest`, so `coloredLaneTrack` colors
   each lane's payload through `withMarkColor`, and `laneTrackColorScales` gives
   the bars one ramp or threshold per mark, a ramp's domain covering every drawn

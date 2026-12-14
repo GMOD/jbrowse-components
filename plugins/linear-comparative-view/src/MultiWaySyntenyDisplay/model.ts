@@ -3041,7 +3041,7 @@ export function stateModelFactory(
         },
         /**
          * #getter
-         * where each lane layer's marks take their color from, one per mark,
+         * where each lane track's marks take their color from, one per mark,
          * read the way the mark display reads its colors
          */
         get laneTrackColors(): ColorSource[][] {
@@ -3092,7 +3092,7 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
-       * the ramp or threshold each lane layer's bars paint numbers through,
+       * the ramp or threshold each lane track's bars paint numbers through,
        * one per mark and undefined for a mark colored another way; a ramp's
        * domain covers the values of every drawn lane, as `laneTrackDomains`
        * does for y, so one value takes one color in all of them

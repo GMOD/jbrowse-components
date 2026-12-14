@@ -117,7 +117,7 @@ export function laneTrackSourcesOf({
   })
 }
 
-/** Every lane layer's marks, in layer order. */
+/** Every lane track's marks, in layer order. */
 export function laneTrackMarks(
   layers: readonly { marks: readonly MarkConfig[] }[],
 ) {
@@ -203,7 +203,7 @@ const coloredLayers = new WeakMap<
 >()
 
 /**
- * A lane layer's payload colored as its mark declares, as the mark display
+ * A lane track's payload colored as its mark declares, as the mark display
  * colors its regions, so a color edit recolors what is held and fetches
  * nothing. Kept per payload and color, so the bar cell built on it is reused
  * and uploads nothing new.

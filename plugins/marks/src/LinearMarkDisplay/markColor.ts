@@ -472,7 +472,7 @@ export function layerColorScale(
 /**
  * One layer, as the worker sent it, with its color worked out from `color`:
  * the color lane and scale table the painters, the legend and the hover read.
- * Exported for multi-way synteny's lane layers, which hold layers outside a
+ * Exported for multi-way synteny's lane tracks, which hold layers outside a
  * region.
  */
 export function withMarkColor<L extends EncodedChannels>(

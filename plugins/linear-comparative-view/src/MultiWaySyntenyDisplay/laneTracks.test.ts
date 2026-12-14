@@ -52,7 +52,7 @@ function frameOf(flipped: boolean): RowFrame {
   }
 }
 
-describe('a lane layer block', () => {
+describe('a lane track block', () => {
   const start = 68_900_000
   const end = 69_500_000
   const maps: [string, LaneMap][] = [
@@ -314,7 +314,7 @@ test('a lane reads its layer at a power of two, so a resize inside one refetches
   expect(laneTrackBpPerPx(0.3)).toBe(0.25)
 })
 
-test('bands stack from the lane layer top, a gap apart', () => {
+test('bands stack from the lane track top, a gap apart', () => {
   expect(layerBandTops(100, [24, 10])).toEqual([100, 126])
   expect(laneTracksPx([24, 10])).toBe(38)
 })
@@ -518,7 +518,7 @@ describe('a template layer', () => {
     expect(reads(display).map(read => read.lane)).toEqual(['volvox'])
   })
 
-  // The worker reads no color a lane layer's mark declares, so the bars take
+  // The worker reads no color a lane track's mark declares, so the bars take
   // it from the display's stamp, and an edit repaints what is held.
   test("a layer's bars paint its mark's color, and a recolor refetches nothing", async () => {
     const scores = [1, 2, 3].map(
@@ -699,7 +699,7 @@ describe('a template layer', () => {
 
 // a layer's height is a band the lane gives up, so a write at or under 0 px,
 // which would overlap the next layer's top, is refused
-test('a lane layer height must be positive', () => {
+test('a lane track height must be positive', () => {
   const display = createDisplay()
   expect(() => {
     setConf(display, 'laneTracks', [{ height: 0 }])

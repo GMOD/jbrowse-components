@@ -729,7 +729,7 @@ export function paintScaleOf(
 
 /**
  * Each of `markCount` marks' paint scale over `regions`, for a display that
- * draws marks but builds no legend: multi-way synteny's lane layers.
+ * draws marks but builds no legend: multi-way synteny's lane tracks.
  */
 export function paintScalesOver(
   regions: Iterable<MarkRegionData>,
