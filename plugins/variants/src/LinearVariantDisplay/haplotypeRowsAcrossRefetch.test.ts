@@ -1,5 +1,6 @@
+import { findMenuItem } from '@jbrowse/display-test-utils'
+
 import { cellDataOf } from '../shared/cellData.fixture.ts'
-import { findItem } from './menuItem.fixture.ts'
 import { RECORDS_BAND_OFF, createTestEnvironment } from './testEnv.ts'
 
 const SAMPLES = ['S0', 'S1', 'S2']
@@ -51,7 +52,7 @@ describe('haplotype rows across a settings refetch', () => {
       'Consequence impact',
       'SV type',
     ]) {
-      expect(findItem(items, label)).toMatchObject({ disabled: false })
+      expect(findMenuItem(items, label)).toMatchObject({ disabled: false })
     }
   })
 

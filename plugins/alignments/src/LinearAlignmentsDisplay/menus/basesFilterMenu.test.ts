@@ -1,6 +1,7 @@
+import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
+
 import { basesFilterOf, withBasesFields } from '../../shared/basesFilter.ts'
 import { declaredFiltersOf } from '../dialogs/layerFilters.ts'
-import { clickMenuItem, menuSubItems } from '../testUtils.ts'
 import { CYTOSINE_CONTEXT_LABEL } from './baseLayerLabels.ts'
 import { basesFilterNarrowing } from './basesFilterMenu.ts'
 import { cytosineContextItems } from './modificationsMenu.ts'

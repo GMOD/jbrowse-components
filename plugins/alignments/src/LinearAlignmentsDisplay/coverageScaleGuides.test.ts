@@ -1,8 +1,8 @@
 import { setConf } from '@jbrowse/core/configuration'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 
 import {
   bootAlignmentsDisplay,
-  findMenuItem,
   makeEmptyAlignmentsResult,
   makeEmptyPileupData,
 } from './testUtils.ts'

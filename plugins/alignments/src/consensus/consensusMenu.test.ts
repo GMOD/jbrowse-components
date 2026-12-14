@@ -1,8 +1,6 @@
-import {
-  clickMenuItem,
-  createRpcTestEnvironment,
-  menuSubItems,
-} from '../LinearAlignmentsDisplay/testUtils.ts'
+import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
+
+import { createRpcTestEnvironment } from '../LinearAlignmentsDisplay/testUtils.ts'
 import ConsensusSequenceF from './index.ts'
 
 const LABEL = 'Consensus sequence (visible region)...'

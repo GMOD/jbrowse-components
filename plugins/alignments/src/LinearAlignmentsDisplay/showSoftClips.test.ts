@@ -1,4 +1,5 @@
 import { readConfObject, setConf } from '@jbrowse/core/configuration'
+import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import {
@@ -14,11 +15,7 @@ import {
   featureSpacingForHeight,
   getFeatureHeightMenuItem,
 } from './menus/featureSize.ts'
-import {
-  clickMenuItem,
-  createTestAlignmentsDisplay,
-  menuSubItems,
-} from './testUtils.ts'
+import { createTestAlignmentsDisplay } from './testUtils.ts'
 
 // Boots a real LinearAlignmentsDisplay so the config-slot getters and the
 // height-mode split run against the actual MST model.

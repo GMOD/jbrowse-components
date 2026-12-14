@@ -1,8 +1,6 @@
-import {
-  bootAlignmentsDisplay,
-  clickMenuItem,
-  menuSubItems,
-} from '../testUtils.ts'
+import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
+
+import { bootAlignmentsDisplay } from '../testUtils.ts'
 import {
   COMPACTNESS_PRESETS,
   FIT_TO_TRACK_LABEL,

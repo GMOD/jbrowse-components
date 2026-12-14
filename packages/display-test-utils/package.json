@@ -12,6 +12,7 @@
     "./renderLogRecord": "./src/renderLogRecord.ts"
   },
   "dependencies": {
+    "@jbrowse/core": "workspace:^",
     "@jbrowse/display-kit": "workspace:^",
     "@jbrowse/render-core": "workspace:^",
     "mobx": "catalog:"

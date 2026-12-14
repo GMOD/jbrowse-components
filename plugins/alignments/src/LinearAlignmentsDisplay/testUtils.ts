@@ -9,7 +9,6 @@ import {
   createBaseTrackModel,
 } from '@jbrowse/core/pluggableElementTypes/models'
 import { createJBrowseTheme } from '@jbrowse/core/ui'
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { resolvePalette } from '@jbrowse/core/ui/palette'
 import { types } from '@jbrowse/mobx-state-tree'
 import { linearGenomeViewStateModelFactory as LinearGenomeViewModelFactory } from '@jbrowse/plugin-linear-genome-view'
@@ -39,7 +38,6 @@ import type {
   CoverageBandSettings,
   RenderState,
 } from './renderers/rendererTypes.ts'
-import type { MenuDivider, MenuItem, MenuSubHeader } from '@jbrowse/core/ui'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 import type { IAnyModelType, Instance } from '@jbrowse/mobx-state-tree'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
@@ -587,65 +585,6 @@ export interface TestRegion {
   groups?: (Partial<Omit<AlignmentGroup, 'data'>> & {
     data: Partial<WorkerPileupData>
   })[]
-}
-
-/**
- * A built menu row, minus the two kinds that carry no state and are never what
- * a lookup by label means. Everything left derives from `BaseMenuItem`, so
- * `label`, `disabled` and `disabledHelpText` are all readable without narrowing.
- */
-export type BuiltMenuItem = Exclude<MenuItem, MenuDivider | MenuSubHeader>
-
-/**
- * Find a row by label, at any depth.
- *
- * Typed against the real `MenuItem` union rather than a hand-rolled shim of it:
- * three suites here had grown their own `MenuNode`, which only type-checked
- * because the harness handed out an untyped display. `label` is a `ReactNode`
- * on the union (a row may render an element), so this matches the string rows,
- * which is what every caller means by a label.
- */
-export function findMenuItem(
-  items: MenuItem[],
-  label: string,
-): BuiltMenuItem | undefined {
-  for (const item of items) {
-    if (item.type === 'divider' || item.type === 'subHeader') {
-      continue
-    }
-    if (item.label === label) {
-      return item
-    }
-    const found =
-      'subMenu' in item ? findMenuItem(resolveSubMenu(item), label) : undefined
-    if (found) {
-      return found
-    }
-  }
-  return undefined
-}
-
-export function hasMenuItem(items: MenuItem[], label: string) {
-  return findMenuItem(items, label) !== undefined
-}
-
-/** The rows nested under `label`, or [] where it isn't a submenu. */
-export function menuSubItems(items: MenuItem[], label: string): MenuItem[] {
-  const found = findMenuItem(items, label)
-  return found && 'subMenu' in found ? resolveSubMenu(found) : []
-}
-
-/**
- * Click the row labelled `label`, failing loudly when there isn't one or it
- * isn't clickable — a `?.onClick?.()` that silently found nothing passes the
- * assertion after it for the wrong reason.
- */
-export function clickMenuItem(items: MenuItem[], label: string) {
-  const found = findMenuItem(items, label)
-  if (!found || !('onClick' in found)) {
-    throw new Error(`no clickable menu item labeled ${label}`)
-  }
-  found.onClick()
 }
 
 /**

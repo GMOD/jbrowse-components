@@ -559,6 +559,9 @@ importers:
 
   packages/display-test-utils:
     dependencies:
+      '@jbrowse/core':
+        specifier: workspace:^
+        version: link:../core
       '@jbrowse/display-kit':
         specifier: workspace:^
         version: link:../display-kit

@@ -16,6 +16,12 @@ import { resolvePalette } from '@jbrowse/core/ui/palette'
 import { SimpleFeature, getSession } from '@jbrowse/core/util'
 import { moveSectionOnto } from '@jbrowse/display-kit/groupByMenu'
 import { sectionSortOf } from '@jbrowse/display-kit/sectionHost'
+import {
+  clickMenuItem,
+  findMenuItem,
+  hasMenuItem,
+  menuSubItems,
+} from '@jbrowse/display-test-utils'
 import { autorun } from 'mobx'
 
 import {
@@ -41,13 +47,9 @@ import { applyReadColorsByGroup } from './groupLayout.ts'
 import { sectionRenderState } from './renderers/rendererTypes.ts'
 import {
   bootAlignmentsDisplay,
-  clickMenuItem,
   createTestAlignmentsDisplay,
-  findMenuItem,
-  hasMenuItem,
   makeEmptyAlignmentsResult,
   makeEmptyPileupData,
-  menuSubItems,
 } from './testUtils.ts'
 
 import type { WorkerPileupData } from '../RenderAlignmentDataRPC/types.ts'

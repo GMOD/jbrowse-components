@@ -1,6 +1,6 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 
-import { findItem } from './menuItem.fixture.ts'
 import { RECORDS_BAND_OFF, createTestEnvironment } from './testEnv.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -127,7 +127,7 @@ test('the phased arrangement dialog waits for the haplotype rows', () => {
   const d = display(two)
   d.setRowsField('haplotype')
   const arrangement = () =>
-    findItem(d.trackMenuItems(), 'Edit colors/arrangement...')
+    findMenuItem(d.trackMenuItems(), 'Edit colors/arrangement...')
   expect(arrangement()).toMatchObject({ disabled: true })
 
   d.setCellData({
