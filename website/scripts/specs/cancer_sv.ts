@@ -515,7 +515,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
               loc: 'der3_RARB_BICC1_TRHDE:32,300-33,400',
               // The projected CDS has no reading frame, since a junction can
               // cut a codon.
-              showAminoAcids: false,
+              translation: { aminoAcids: false },
               tracks: [
                 'der3_segments',
                 {

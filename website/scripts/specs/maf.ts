@@ -218,7 +218,7 @@ export const mafSpecs: ScreenshotSpec[] = [
           assembly: 'ce11',
           loc: 'chrI:2,999,200-2,999,370',
           trackLabels: 'offset',
-          colorByFrame: true,
+          translation: { frame: true },
           tracks: [
             {
               trackId: 'ce11_ncbi_refseq',
@@ -335,7 +335,7 @@ export const mafSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'hg38',
           trackLabels: 'offset',
-          colorByFrame: true,
+          translation: { frame: true },
           // Stays inside one GAPDH coding exon: past its 3' end, rows with no
           // aligned block draw empty bridge lines.
           loc: '12:6,536,485-6,536,590',

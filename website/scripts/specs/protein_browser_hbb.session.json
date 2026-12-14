@@ -4,7 +4,7 @@
     {
       "id": "lgv-HBB",
       "type": "LinearGenomeView",
-      "colorByFrame": true,
+      "translation": { "frame": true },
       "hideHeaderOverview": true,
       "axis": { "grid": false },
       "assembly": "hg38",

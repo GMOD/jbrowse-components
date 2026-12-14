@@ -2408,18 +2408,26 @@ export const viewFields: Record<string, FieldRecipe> = {
       : undefined,
   tracklist: value =>
     value === true ? { path: 'View menu → Open track selector' } : undefined,
-  colorByFrame: value =>
-    typeof value === 'boolean'
-      ? {
-          path: `View menu → Show → Show CDS reading frame colors (${checked(value)})`,
-        }
-      : undefined,
-  showAminoAcids: value =>
-    typeof value === 'boolean'
-      ? {
-          path: `View menu → Show → Show amino acids when zoomed in (${checked(value)})`,
-        }
-      : undefined,
+  translation: value => {
+    const { frame, aminoAcids } = asRecord(value) ?? {}
+    const steps = [
+      ...(typeof frame === 'boolean'
+        ? [
+            {
+              path: `View menu → Show → Show CDS reading frame colors (${checked(frame)})`,
+            },
+          ]
+        : []),
+      ...(typeof aminoAcids === 'boolean'
+        ? [
+            {
+              path: `View menu → Show → Show amino acids when zoomed in (${checked(aminoAcids)})`,
+            },
+          ]
+        : []),
+    ]
+    return steps.length ? steps : undefined
+  },
   // the linear synteny view's ribbon curve, the Curved lines checkbox
   mark: (value, { viewType }) => {
     const path = settingsPath(viewType, 'Curved lines')

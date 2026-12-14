@@ -291,7 +291,7 @@ const suite: TestSuite = {
       name: 'exports SVG with gene track (peptide labels)',
       fn: async page => {
         const downloadDir = await setupDownloadInterception(page)
-        // Navigate to app first to establish origin, then pin showAminoAcids
+        // Navigate to app first to establish origin, then pin translation.aminoAcids
         // on (its default) so the export carries the amino acid overlay even if
         // a stale profile turned it off
         await page.goto(`http://localhost:${PORT}/`)

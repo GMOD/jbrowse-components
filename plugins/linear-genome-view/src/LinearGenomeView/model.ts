@@ -103,6 +103,7 @@ import {
 } from './menuItems.ts'
 import { sharedScaleContainerOf } from './sharedScaleContainer.ts'
 import { showFiles } from './showFiles.ts'
+import { translationModel } from './translation.ts'
 import {
   calculateVisibleLocStrings,
   cytobandLabelGutterWidth,
@@ -589,19 +590,10 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * how coding features show their translation: `frame` colors CDS
          * segments by reading frame; `aminoAcids` draws translated codons once
          * zoomed in far enough, an alternating per-codon shading with the amino
-         * acid letters on top of it at base-level zoom
+         * acid letters on top of it at base-level zoom. Each starts from this
+         * browser's last choice.
          */
-        translation: types.optional(
-          types.model('LinearGenomeViewTranslation', {
-            frame: types.optional(types.boolean, () =>
-              storedToggle('lgv-colorByFrame'),
-            ),
-            aminoAcids: types.optional(types.boolean, () =>
-              storedToggle('lgv-showAminoAcids'),
-            ),
-          }),
-          {},
-        ),
+        translation: types.optional(translationModel, {}),
 
         /**
          * #property

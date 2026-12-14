@@ -4,7 +4,7 @@
     {
       "id": "lgv-MADS5",
       "type": "LinearGenomeView",
-      "colorByFrame": true,
+      "translation": { "frame": true },
       "hideHeaderOverview": true,
       "axis": { "grid": false },
       "assembly": "GCF_030704535.1",

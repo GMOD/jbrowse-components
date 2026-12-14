@@ -124,7 +124,7 @@
             ]
           }
         ],
-        "colorByFrame": true
+        "translation": { "frame": true }
       }
     ]
   }

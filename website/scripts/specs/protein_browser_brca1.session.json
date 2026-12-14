@@ -4,7 +4,7 @@
     {
       "id": "lgv-BRCA1",
       "type": "LinearGenomeView",
-      "colorByFrame": true,
+      "translation": { "frame": true },
       "hideHeaderOverview": true,
       "showGridlines": false,
       "assembly": "hg38",

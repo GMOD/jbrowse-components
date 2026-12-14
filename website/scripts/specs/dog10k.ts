@@ -799,10 +799,10 @@ export const dog10kSpecs: ScreenshotSpec[] = [
       assembly: 'UU_Cfam_GSD_1.0',
       // At base level a per-sample SNV call reads as a block.
       loc: 'chr30:38,261,590-38,261,690',
-      // colorByFrame paints the translation rows in the gene track's CDS
+      // translation.frame paints the translation rows in the gene track's CDS
       // palette, so the coding frame matches the gene's pink. A view prop, not
       // a display one.
-      colorByFrame: true,
+      translation: { frame: true },
       // No highlight: the tint washes the het/hom blues against an untinted
       // legend.
       tracks: [

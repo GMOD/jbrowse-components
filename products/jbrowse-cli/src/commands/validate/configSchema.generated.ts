@@ -28794,11 +28794,20 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "axis": {
           "$ref": "#/$defs/LinearGenomeViewAxis"
         },
-        "colorByFrame": {
-          "type": "boolean"
-        },
-        "showAminoAcids": {
-          "type": "boolean"
+        "translation": {
+          "type": "object",
+          "properties": {
+            "frame": {
+              "type": "boolean"
+            },
+            "aminoAcids": {
+              "type": "boolean"
+            }
+          },
+          "patternProperties": {
+            "^_+comment": {}
+          },
+          "additionalProperties": false
         },
         "showTrackOutlines": {
           "type": "boolean"
@@ -28866,6 +28875,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },
         "colorByCDS": {
+          "deprecated": true,
+          "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "colorByFrame": {
+          "deprecated": true,
+          "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "showAminoAcids": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },

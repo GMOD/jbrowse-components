@@ -22,7 +22,7 @@ defaultSession: {
   views: [
     {
       type: 'LinearGenomeView',
-      colorByFrame: true,
+      translation: { frame: true },
       assembly: 'hg38',
       loc: 'chr1:1,000,000-1,100,000',
       tracks: ['genes', 'alignments'],
@@ -33,7 +33,7 @@ defaultSession: {
 
 `assembly`, `loc`, `tracks`, `tracklist`, `nav` and `highlight` need
 on-attach resolution and are captured into the `launch` property below;
-`colorByFrame`, `showAminoAcids`, `showCenterLine` and `trackLabels` are plain
+`translation`, `showCenterLine` and `trackLabels` are plain
 view props MST restores natively. Both are written the same way.
 At runtime the same model is driven imperatively — every property and action
 below is reachable on `viewState.session.views[0]`:
@@ -63,12 +63,11 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-zoomof">**zoomOf**</span><br><code>string &#124; undefined</code> | id of another LinearGenomeView in the session that this view is a close-up of: the source marks this view's extent, and this view draws a connector strip from that mark down to its own width |
 | <span id="property-hideheaderoverview">**hideHeaderOverview**</span><br><code>boolean</code> · default <code>false</code> | keep the header, drop the whole-chromosome overview strip below it |
 | <span id="property-hidenotracksactive">**hideNoTracksActive**</span><br><code>boolean</code> · default <code>false</code> | suppress the "No tracks active" placeholder, for an embed that opens with no tracks on purpose |
-| <span id="property-showcenterline">**showCenterLine**</span><br><code>boolean</code> · default <code>storedToggle('lgv-showCenterLine')</code> | show the "center line". A personal preference: never in a session snapshot. It, showCytobands, trackLabels, colorByFrame, showAminoAcids and showTrackOutlines start from this browser's last choice, which their setters record. |
+| <span id="property-showcenterline">**showCenterLine**</span><br><code>boolean</code> · default <code>storedToggle('lgv-showCenterLine')</code> | show the "center line". A personal preference: never in a session snapshot. It, showCytobands, trackLabels, translation and showTrackOutlines start from this browser's last choice, which their setters record. |
 | <span id="property-showcytobands">**showCytobands**</span><br><code>boolean</code> · default <code>storedToggle('lgv-showCytobands')</code> | whether to show the "cytobands" in the overview scale bar (the resolved, capability-gated value is the `effectiveShowCytobands` getter) |
 | <span id="property-tracklabels">**trackLabels**</span><br><code>"" &#124; "hidden" &#124; "offset" &#124; "overlapping"</code> · default <code>storedTrackLabels()</code> | how to display the track labels, can be "overlapping", "offset", or "hidden", or empty string "" (which uses the LinearGenomeViewPlugin config default). The resolved value is the `effectiveTrackLabels` getter. See the LinearGenomeViewPlugin docs at https://jbrowse.org/jb2/docs/config/lineargenomeviewconfigschema/ for how the config is used |
 | <span id="property-axis">**axis**</span><br><code><a href="../../config/lineargenomeviewaxis">LinearGenomeViewAxisConfig</a></code> · default <code>{}</code> | The ruler's guide, a [](/docs/config/lineargenomeviewaxis) object: `{ grid: false }` stops its ticks running down through the tracks. |
-| <span id="property-colorbyframe">**colorByFrame**</span><br><code>boolean</code> · default <code>storedToggle('lgv-colorByFrame')</code> | color CDS segments by reading frame |
-| <span id="property-showaminoacids">**showAminoAcids**</span><br><code>boolean</code> · default <code>storedToggle('lgv-showAminoAcids')</code> | draw translated codons on coding features once zoomed in far enough: an alternating per-codon shading, and the amino acid letters on top of it at base-level zoom. Independent of `colorByFrame`, which only recolors the segments by frame. |
+| <span id="property-translation">**translation**</span><br><code>types.optional(translationModel, {})</code> | how coding features show their translation: `frame` colors CDS segments by reading frame; `aminoAcids` draws translated codons once zoomed in far enough, an alternating per-codon shading with the amino acid letters on top of it at base-level zoom. Each starts from this browser's last choice. |
 | <span id="property-showtrackoutlines">**showTrackOutlines**</span><br><code>boolean</code> · default <code>storedToggle('lgv-showTrackOutlines')</code> | show the track outlines |
 | <span id="property-scalebaronly">**scalebarOnly**</span><br><code>boolean</code> · default <code>false</code> | when true, only the header and coordinate scalebar are rendered |
 | <span id="property-launch">**launch**</span><br><code>LaunchInput&lt;InitState&gt; &#124; undefined</code> | transient launch state: the settings written on the view object that need resolving before they can be view state — an assembly, a location, track recipes, highlights. `preProcessSnapshot` moves them here off the snapshot, the afterAttach autorun applies them and clears this, so a saved session never retains it. Not written by hand: author every setting directly on the view. |
@@ -245,8 +244,8 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-effectivebodymounted">[
 | <span id="action-closesearchpicker">**closeSearchPicker**</span><br><code>() =&gt; void</code> | Dismiss the search picker without choosing a place. |
 | <span id="action-setshowtrackoutlines">**setShowTrackOutlines**</span><br><code>(arg: boolean) =&gt; void</code> |  |
 | <span id="action-setscrollzoom">**setScrollZoom**</span><br><code>(flag: boolean) =&gt; void</code> |  |
-| <span id="action-setcolorbyframe">**setColorByFrame**</span><br><code>(flag: boolean) =&gt; void</code> |  |
-| <span id="action-setshowaminoacids">**setShowAminoAcids**</span><br><code>(flag: boolean) =&gt; void</code> |  |
+| <span id="action-settranslationframe">**setTranslationFrame**</span><br><code>(flag: boolean) =&gt; void</code> |  |
+| <span id="action-settranslationaminoacids">**setTranslationAminoAcids**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-setshowcytobands">**setShowCytobands**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-settracklabelband">**setTrackLabelBand**</span><br><code>(trackId: string, band: number) =&gt; void</code> |  |
 | <span id="action-setscrollportexcess">**setScrollPortExcess**</span><br><code>(px: number &#124; undefined) =&gt; void</code> |  |

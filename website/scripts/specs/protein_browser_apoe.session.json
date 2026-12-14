@@ -4,7 +4,7 @@
     {
       "id": "lgv-APOE",
       "type": "LinearGenomeView",
-      "colorByFrame": true,
+      "translation": { "frame": true },
       "hideHeaderOverview": true,
       "showGridlines": false,
       "assembly": "hg38",

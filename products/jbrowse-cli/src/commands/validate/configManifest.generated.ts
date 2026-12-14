@@ -13109,8 +13109,7 @@ export const configManifest: ConfigManifest = {
         "showCytobands",
         "trackLabels",
         "axis",
-        "colorByFrame",
-        "showAminoAcids",
+        "translation",
         "showTrackOutlines",
         "scalebarOnly",
         "launch"
@@ -13129,9 +13128,11 @@ export const configManifest: ConfigManifest = {
       "passThrough": [
         "bpPerPx",
         "colorByCDS",
+        "colorByFrame",
         "highlightsVisible",
         "labelsVisible",
         "offsetPx",
+        "showAminoAcids",
         "showCytobandsSetting",
         "showGridlines",
         "trackSelectorType"

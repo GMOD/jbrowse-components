@@ -722,7 +722,6 @@ LinearGenomeView.scalebarHeight
 LinearGenomeView.scrollTo
 LinearGenomeView.setAxisGrid
 LinearGenomeView.setCoarseDynamicBlocks
-LinearGenomeView.setColorByFrame
 LinearGenomeView.setDraggingTrackId
 LinearGenomeView.setError
 LinearGenomeView.setHideHeader
@@ -733,12 +732,13 @@ LinearGenomeView.setLaunch
 LinearGenomeView.setScalebarOnly
 LinearGenomeView.setScrollPortExcess
 LinearGenomeView.setScrollZoom
-LinearGenomeView.setShowAminoAcids
 LinearGenomeView.setShowCenterLine
 LinearGenomeView.setShowCytobands
 LinearGenomeView.setShowTrackOutlines
 LinearGenomeView.setTrackLabelBand
 LinearGenomeView.setTrackLabels
+LinearGenomeView.setTranslationAminoAcids
+LinearGenomeView.setTranslationFrame
 LinearGenomeView.showAllRegions
 LinearGenomeView.showTrack
 LinearGenomeView.showsWholeChromosome
@@ -1404,7 +1404,7 @@ plugins/wiggle/src/shared/wiggleRowHookViews.ts sharesPanel
 # config slots whose type prints as their source (0)
 # fix: write the slot as { type, ... }, or teach describeValue in slotSource.ts the MST type it holds
 
-# model members and #api exports whose type prints as MST internals or collapses to nothing (17)
+# model members and #api exports whose type prints as MST internals or collapses to nothing (18)
 # fix: tag the model it names #stateModel (#internal keeps it off the site), or write the type it should read as
 BaseDisplay.DisplayBlurb
 BaseDisplay.RenderingComponent
@@ -1417,6 +1417,7 @@ EmbeddedRootModel.config
 EmbeddedRootModel.session
 HierarchicalTrackSelectorWidget.configAndSessionTrackConfigurations
 LinearFeatureBaseDisplay.featureHighlights
+LinearGenomeView.translation
 LinearVariantDisplay.featureHighlights
 SessionTracksManagerSessionMixin.deleteTrackConf
 SessionTracksManagerSessionMixin.sessionTracks

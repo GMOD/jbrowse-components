@@ -128,7 +128,7 @@ function linkedSession(
     protein.encoding = { color: proteinColor }
   }
   if (domains) {
-    lgv.colorByFrame = false
+    lgv.translation = { frame: false }
     msa.domainsOnGenome = true
     protein.encoding = { color: { field: 'alignmentDomain' } }
   }

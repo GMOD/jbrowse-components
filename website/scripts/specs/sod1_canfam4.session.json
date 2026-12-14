@@ -4,7 +4,7 @@
     {
       "id": "lgv-SOD1",
       "type": "LinearGenomeView",
-      "colorByFrame": true,
+      "translation": { "frame": true },
       "hideHeaderOverview": true,
       "axis": { "grid": true },
       "assembly": "canFam4",

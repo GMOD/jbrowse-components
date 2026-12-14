@@ -45,7 +45,7 @@ test('renders peptide letters without color by CDS', async () => {
   const { view, findByTestId } = await createView(config)
   await view.navToLocString('ctgA:3,292..3,323')
 
-  // no menu interaction: showAminoAcids is on by default, so the codons are
+  // no menu interaction: translation.aminoAcids is on by default, so the codons are
   // shaded and lettered over the track's own feature color
   fireEvent.click(await findByTestId(hts('bedtabix_genes'), ...opts))
 

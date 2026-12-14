@@ -23,7 +23,6 @@ exports[`export session with alignments and gff tracks 1`] = `
     "sessionPlugins": [],
     "views": [
       {
-        "colorByFrame": false,
         "displayedRegions": [
           {
             "assemblyName": "volvox",
@@ -33,7 +32,6 @@ exports[`export session with alignments and gff tracks 1`] = `
           },
         ],
         "id": "integration_test",
-        "showAminoAcids": true,
         "showCytobands": true,
         "showTrackOutlines": true,
         "trackLabels": "",
@@ -63,6 +61,10 @@ exports[`export session with alignments and gff tracks 1`] = `
             "type": "FeatureTrack",
           },
         ],
+        "translation": {
+          "aminoAcids": true,
+          "frame": false,
+        },
         "type": "LinearGenomeView",
         "windowWidthBp": 404,
       },
