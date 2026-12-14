@@ -90,6 +90,22 @@ const MultiWayBody = observer(function MultiWayBody({
   )
 })
 
+// A mark list rebuilds its backend on a canvas that never held a context, so
+// the old backend's dispose cannot race the new one on a shared element
+const markListKeys = new WeakMap<object, number>()
+let markListCount = 0
+
+function markListKey(markList: object) {
+  const known = markListKeys.get(markList)
+  if (known === undefined) {
+    markListCount += 1
+    markListKeys.set(markList, markListCount)
+    return markListCount
+  } else {
+    return known
+  }
+}
+
 const MultiWaySyntenyReactComponent = observer(
   function MultiWaySyntenyReactComponent({
     model,
@@ -140,6 +156,7 @@ const MultiWaySyntenyReactComponent = observer(
       >
         {({ canvasRef, mouseTracker }) => (
           <MultiWayBody
+            key={markListKey(markList)}
             model={model}
             canvasRef={canvasRef}
             mouseTracker={mouseTracker}

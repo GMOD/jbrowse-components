@@ -564,77 +564,6 @@ describe('useRenderingBackend', () => {
     expect(result.current.canvasKey).not.toBe(keyBefore)
   })
 
-  test('a new factory, a memoized one rebuilt on its mark list, gets a fresh canvas element', async () => {
-    const canvas = document.createElement('canvas')
-    const model = createMockModel()
-    const first = createMockFactory()
-    const second = jest.fn(createMockFactory())
-
-    const { result, rerender } = renderHook(
-      ({ factory }) => useRenderingBackend(factory, model),
-      { initialProps: { factory: first } },
-    )
-    act(() => {
-      result.current.canvasRef(canvas)
-    })
-    await act(async () => {})
-    const keyBefore = result.current.canvasKey
-
-    rerender({ factory: first })
-    await act(async () => {})
-    expect(result.current.canvasKey).toBe(keyBefore)
-
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    rerender({ factory: second })
-    await act(async () => {})
-    expect(result.current.canvasKey).not.toBe(keyBefore)
-    expect(second).toHaveBeenCalled()
-    expect(warn).not.toHaveBeenCalled()
-    warn.mockRestore()
-  })
-
-  test('a factory new on every render rebuilds on the element it has, rather than remounting forever', async () => {
-    const canvas = document.createElement('canvas')
-    const model = createMockModel()
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    const { result, rerender } = renderHook(() =>
-      useRenderingBackend(createMockFactory(), model),
-    )
-    act(() => {
-      result.current.canvasRef(canvas)
-    })
-    await act(async () => {})
-    rerender()
-    await act(async () => {})
-    expect(model.startRenderingBackend).toHaveBeenCalled()
-    expect(warn).toHaveBeenCalledTimes(1)
-    warn.mockRestore()
-  })
-
-  test('a factory prop new on each parent render remounts once, then rebuilds on the element it has', async () => {
-    const canvas = document.createElement('canvas')
-    const model = createMockModel()
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    const { result, rerender } = renderHook(
-      ({ factory }) => useRenderingBackend(factory, model),
-      { initialProps: { factory: createMockFactory() } },
-    )
-    act(() => {
-      result.current.canvasRef(canvas)
-    })
-    await act(async () => {})
-    const keys = new Set([result.current.canvasKey])
-    const factories = [0, 1, 2].map(() => jest.fn(createMockFactory()))
-    for (const factory of factories) {
-      rerender({ factory })
-      await act(async () => {})
-      keys.add(result.current.canvasKey)
-    }
-    expect(keys.size).toBeLessThanOrEqual(2)
-    expect(factories.at(-1)).toHaveBeenCalledWith(canvas)
-    warn.mockRestore()
-  })
-
   test("a new model does not inherit the previous display's given-up recovery", async () => {
     // gaveUp is latched per display. Carried across a model swap it would leave
     // the new one unable to auto-recover from its first context loss, silently —
@@ -817,9 +746,8 @@ describe('useRenderingBackend', () => {
 
     async function mountWatchedCanvas(canvas: HTMLCanvasElement) {
       const model = createMockModel()
-      const factory = createMockFactory()
       const { result, unmount } = renderHook(() =>
-        useRenderingBackend(factory, model),
+        useRenderingBackend(createMockFactory(), model),
       )
       act(() => {
         result.current.canvasRef(canvas)

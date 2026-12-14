@@ -34,8 +34,6 @@ const CONTEXT_RECOVER_BASE_MS = 1000
 // aborted when the window expires, so this is not a readiness cap.
 export const CONTEXT_LOST_REPORT_GRACE_MS = 400
 
-const FACTORY_CHURN_MS = 1000
-
 /**
  * How far past its scroll port a canvas keeps its GPU targets, as a fraction of
  * the port on each edge.
@@ -111,8 +109,6 @@ export interface RenderLifecycleModel<RenderingBackendType> {
   setOffScreen: (offScreen: boolean) => void
 }
 
-let warnedUnstableFactory = false
-
 /**
  * Drives the GPU/Canvas2D backend lifecycle for a display: canvas
  * initialization, context-loss / device-loss recovery, page-navigation
@@ -149,15 +145,19 @@ let warnedUnstableFactory = false
  * The model argument is duck-typed to the slot mixin's contract — the listed
  * actions/fields are all the hook touches.
  *
- * **`factory` must be referentially stable** — a module-level constant, or one
- * memoized on what it builds from, as the mark displays memoize theirs on their
- * mark list. It is a dependency of the init effect, so an inline
+ * **`factory` must be referentially stable** — a module-level constant, as every
+ * consumer in this repo passes (`AlignmentsRenderer`, `createDotplotRenderer`,
+ * …). It is a dependency of the init effect, so an inline
  * `canvas => new MyBackend(canvas)` rebuilds the backend on every render:
  * dispose, async re-create, `startRenderingBackend`, forever. Nothing throws and
  * nothing logs — the display just paints from a backend a render behind, and the
- * GPU churn shows up only in a profile, beside one development warning. A
- * memoized factory that does change, as a mark list does when a mark's type
- * is edited, re-initializes on a fresh canvas element, as a new model does.
+ * GPU churn shows up only in a profile. Bind the factory outside the component
+ * (or `useCallback` it with no deps).
+ *
+ * A factory that must change with what it builds from, as the multi-way
+ * display's does with its mark list, changes together with a remount of the
+ * canvas element, by keying the element that holds it on the same identity:
+ * the new backend then never shares an element with the old one's `dispose()`.
  */
 export function useRenderingBackend<
   RenderingBackendType extends {
@@ -241,60 +241,6 @@ export function useRenderingBackend<
     budgetOf(budgetRef).reset()
     setContextVersion(v => v + 1)
   }
-
-  // A new factory builds a new backend, which must not race the old one's
-  // `dispose()` on the element it was using, for the reason above. A factory
-  // new on every render (an inline one, which published plugins can pass, or
-  // pass down as a prop) would remount a fresh canvas and context on each, so
-  // one that changes again within FACTORY_CHURN_MS of its last committed
-  // change is left to rebuild on the element it has, and named once in
-  // development. The committed change is what catches a prop new on each
-  // parent render: the render the remount triggers sees the same factory.
-  const lastFactoryRef = useRef(factory)
-  const committedFactoryRef = useRef(factory)
-  const recentFactoryTimerRef = useRef<
-    ReturnType<typeof setTimeout> | undefined
-  >(undefined)
-  const factoryChurnRef = useRef(false)
-  if (lastFactoryRef.current === factory) {
-    factoryChurnRef.current = false
-  } else {
-    const churning =
-      factoryChurnRef.current || recentFactoryTimerRef.current !== undefined
-    lastFactoryRef.current = factory
-    factoryChurnRef.current = true
-    if (!churning) {
-      setContextVersion(v => v + 1)
-    }
-  }
-  useEffect(() => {
-    if (committedFactoryRef.current !== factory) {
-      committedFactoryRef.current = factory
-      clearTimeout(recentFactoryTimerRef.current)
-      recentFactoryTimerRef.current = setTimeout(() => {
-        recentFactoryTimerRef.current = undefined
-      }, FACTORY_CHURN_MS)
-    }
-  })
-  useEffect(
-    () => () => {
-      clearTimeout(recentFactoryTimerRef.current)
-    },
-    [],
-  )
-  const unstableFactory = factoryChurnRef.current
-  useEffect(() => {
-    if (
-      unstableFactory &&
-      process.env.NODE_ENV !== 'production' &&
-      !warnedUnstableFactory
-    ) {
-      warnedUnstableFactory = true
-      console.warn(
-        'useRenderingBackend: the factory is a new function on every render, so the backend is rebuilt on each; bind it outside the component or memoize it',
-      )
-    }
-  })
 
   // What a genuine `webglcontextrestored` and a manual Retry both mean: the
   // trouble is over, so cancel what is pending and start a clean budget.
