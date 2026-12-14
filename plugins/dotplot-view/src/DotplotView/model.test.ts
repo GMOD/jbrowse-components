@@ -1,4 +1,5 @@
 import { getSession } from '@jbrowse/core/util'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import {
   createTestSession,
   createTestSessionAsync,
@@ -75,24 +76,8 @@ test('off-axis region returns undefined', async () => {
 // and query assemblies used to band BOTH axes for a highlight belonging to one.
 function asmConf(name: string, aliases: string[] = []) {
   return {
-    name,
+    ...sequenceAssembly(name, { chr1: 1000 }),
     aliases,
-    sequence: {
-      trackId: `${name}_refseq`,
-      type: 'ReferenceSequenceTrack',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'chr1',
-            uniqueId: 'chr1',
-            start: 0,
-            end: 1000,
-            seq: 'a'.repeat(1000),
-          },
-        ],
-      },
-    },
   }
 }
 

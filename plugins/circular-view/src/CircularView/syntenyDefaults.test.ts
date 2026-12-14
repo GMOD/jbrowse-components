@@ -1,5 +1,6 @@
 import { getEnv } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { WIDTH_FADE_FLOOR } from '@jbrowse/synteny-core'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { reaction, when } from 'mobx'
@@ -9,23 +10,7 @@ import type { CircularViewModel } from './model.ts'
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
 function assemblyConf(name: string) {
-  return {
-    name,
-    sequence: {
-      trackId: `${name}_refseq`,
-      type: 'ReferenceSequenceTrack',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: ['ctgA', 'ctgB'].map(refName => ({
-          refName,
-          uniqueId: `${name}-${refName}`,
-          start: 0,
-          end: 16000,
-          seq: 'a'.repeat(16000),
-        })),
-      },
-    },
-  }
+  return sequenceAssembly(name, { ctgA: 16000, ctgB: 16000 })
 }
 
 // `count` alignments of `lengthBp` each from A's ctgA to B's ctgB. On an 800 px

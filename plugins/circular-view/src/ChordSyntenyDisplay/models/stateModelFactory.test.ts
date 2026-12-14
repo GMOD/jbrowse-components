@@ -1,5 +1,6 @@
 import { UNIVERSAL_FIELD_PRESETS } from '@jbrowse/core/util/colorScale'
 import { colord } from '@jbrowse/core/util/colord'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { applySnapshot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { autorun, when } from 'mobx'
@@ -35,23 +36,7 @@ function addAssemblyConf(
   session: ReturnType<typeof createTestSession>,
   name: string,
 ) {
-  session.addAssemblyConf({
-    name,
-    sequence: {
-      trackId: `${name}_refseq`,
-      type: 'ReferenceSequenceTrack',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: ['ctgA', 'ctgB'].map(refName => ({
-          refName,
-          uniqueId: refName,
-          start: 0,
-          end: 16000,
-          seq: 'a'.repeat(16000),
-        })),
-      },
-    },
-  })
+  session.addAssemblyConf(sequenceAssembly(name, { ctgA: 16000, ctgB: 16000 }))
 }
 
 function addTrackConf(

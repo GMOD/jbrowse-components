@@ -1,3 +1,5 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
+
 import { createTestSessionAsync } from '../rootModel/test_util.ts'
 
 import type { DisplayTypeRegistry } from '@jbrowse/core/PluginManager'
@@ -46,27 +48,7 @@ afterAll(() => {
 async function syntenyDisplay(adapter: Record<string, unknown>) {
   const session = await createTestSessionAsync({
     jbrowseConfig: {
-      assemblies: [
-        {
-          name: 'volvox',
-          sequence: {
-            type: 'ReferenceSequenceTrack',
-            trackId: 'volvox_refseq',
-            adapter: {
-              type: 'FromConfigSequenceAdapter',
-              features: [
-                {
-                  refName: 'ctgA',
-                  uniqueId: 'firstId',
-                  start: 0,
-                  end: 100,
-                  seq: 'A'.repeat(100),
-                },
-              ],
-            },
-          },
-        },
-      ],
+      assemblies: [sequenceAssembly('volvox', { ctgA: 'A'.repeat(100) })],
       tracks: [
         {
           type: 'SyntenyTrack',

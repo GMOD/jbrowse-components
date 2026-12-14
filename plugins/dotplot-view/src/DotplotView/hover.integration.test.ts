@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { autorun, when } from 'mobx'
 
@@ -78,25 +79,7 @@ function pickAtBp(view: DotplotViewModel, hBp: number, vBp: number) {
 
 async function setup() {
   const session = createTestSession() as any
-  session.addAssemblyConf({
-    name: 'volvox',
-    sequence: {
-      trackId: 'volvox_refseq',
-      type: 'ReferenceSequenceTrack',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'ctgA',
-            start: 0,
-            end: 16000,
-            seq: 'a'.repeat(16000),
-          },
-        ],
-      },
-    },
-  })
+  session.addAssemblyConf(sequenceAssembly('volvox', { ctgA: 16000 }))
   const view = (await session.launchView('DotplotView', {
     views: [{ assembly: 'volvox' }, { assembly: 'volvox' }],
   })) as DotplotViewModel

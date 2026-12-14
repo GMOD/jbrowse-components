@@ -1,7 +1,10 @@
 import { hydrateTrackConfig, readConfObject } from '@jbrowse/core/configuration'
 import { isUriLocation } from '@jbrowse/core/util'
 import { resolveUriLocation } from '@jbrowse/core/util/io'
-import { suppressTeardownNoise } from '@jbrowse/display-test-utils'
+import {
+  suppressTeardownNoise,
+  sequenceAssembly,
+} from '@jbrowse/display-test-utils'
 import { getSnapshot, isAlive, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 import { waitFor } from '@testing-library/react'
 
@@ -13,27 +16,7 @@ import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
 jest.mock('./makeWorkerInstance', () => () => {})
 
-const assemblies = [
-  {
-    name: 'volvox',
-    sequence: {
-      type: 'ReferenceSequenceTrack',
-      trackId: 'volvox_refseq',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'firstId',
-            start: 0,
-            end: 10,
-            seq: 'cattgttgcg',
-          },
-        ],
-      },
-    },
-  },
-]
+const assemblies = [sequenceAssembly('volvox', { ctgA: 'cattgttgcg' })]
 
 function mount() {
   const el = document.createElement('div')

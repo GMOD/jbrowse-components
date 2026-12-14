@@ -1,5 +1,6 @@
 import { setConf } from '@jbrowse/core/configuration'
 import { getEnv } from '@jbrowse/core/util'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { navToLoc } from '@jbrowse/sv-core'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { autorun, when } from 'mobx'
@@ -34,32 +35,7 @@ function addConf(
   extraFeatures: Record<string, unknown>[] = [],
 ) {
   for (const name of assemblies) {
-    session.addAssemblyConf({
-      name,
-      sequence: {
-        trackId: `${name}_refseq`,
-        type: 'ReferenceSequenceTrack',
-        adapter: {
-          type: 'FromConfigSequenceAdapter',
-          features: [
-            {
-              refName: 'ctgA',
-              uniqueId: 'ctgA',
-              start: 0,
-              end: 16000,
-              seq: 'a'.repeat(16000),
-            },
-            {
-              refName: 'ctgB',
-              uniqueId: 'ctgB',
-              start: 0,
-              end: 8000,
-              seq: 'a'.repeat(8000),
-            },
-          ],
-        },
-      },
-    })
+    session.addAssemblyConf(sequenceAssembly(name, { ctgA: 16000, ctgB: 8000 }))
   }
   session.addSessionTrackConf({
     trackId: 'sv',
@@ -271,36 +247,13 @@ test('reload() rewakes the fetch after an error', async () => {
 test('a mate on a contig the file holds no record on still finds its slice', async () => {
   const session = createTestSession()
   session.addAssemblyConf({
-    name: 'volvox',
+    ...sequenceAssembly('volvox', { ctgA: 16000, ctgB: 8000 }),
     refNameAliases: {
       adapter: {
         type: 'FromConfigAdapter',
         features: [
           { refName: 'ctgA', uniqueId: 'alias1', aliases: ['A'] },
           { refName: 'ctgB', uniqueId: 'alias2', aliases: ['B'] },
-        ],
-      },
-    },
-    sequence: {
-      trackId: 'volvox_refseq',
-      type: 'ReferenceSequenceTrack',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'ctgA',
-            start: 0,
-            end: 16000,
-            seq: 'a'.repeat(16000),
-          },
-          {
-            refName: 'ctgB',
-            uniqueId: 'ctgB',
-            start: 0,
-            end: 8000,
-            seq: 'a'.repeat(8000),
-          },
         ],
       },
     },

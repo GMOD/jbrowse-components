@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom'
 
 import { createJBrowseTheme } from '@jbrowse/core/ui'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSessionAsync } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -16,24 +17,8 @@ afterEach(() => {
 })
 
 const assembly = (name: string, aliases: string[] = []) => ({
-  name,
+  ...sequenceAssembly(name, { ctgA: 'A'.repeat(100) }),
   aliases,
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: `${name}_refseq`,
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: `${name}-ctgA`,
-          start: 0,
-          end: 100,
-          seq: 'A'.repeat(100),
-        },
-      ],
-    },
-  },
 })
 
 const syntenyTrack = (trackId: string, assemblyNames: string[]) => ({
@@ -394,14 +379,7 @@ test('a session with no assemblies cannot launch, and says why', async () => {
 test('an assembly added after mount seeds the axes', async () => {
   const { session } = await setup({ assemblyNames: [] })
   act(() => {
-    session.addAssembly({
-      name: 'late',
-      sequence: {
-        type: 'ReferenceSequenceTrack',
-        trackId: 'late_refseq',
-        adapter: { type: 'FromConfigSequenceAdapter', features: [] },
-      },
-    })
+    session.addAssembly(sequenceAssembly('late', {}))
   })
   expect(axisSelect('X')).toHaveTextContent('late')
   expect(axisSelect('Y')).toHaveTextContent('late')

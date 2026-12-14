@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom'
 
 import { createJBrowseTheme } from '@jbrowse/core/ui'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
 import { act, fireEvent, render, screen } from '@testing-library/react'
@@ -77,25 +78,7 @@ const PIF = {
 
 async function openMenu(adapter: Record<string, unknown> = PAF) {
   const session = createTestSession()
-  session.addAssemblyConf({
-    name: 'volvox',
-    sequence: {
-      trackId: 'volvox_refseq',
-      type: 'ReferenceSequenceTrack',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'ctgA',
-            start: 0,
-            end: 16000,
-            seq: 'a'.repeat(16000),
-          },
-        ],
-      },
-    },
-  })
+  session.addAssemblyConf(sequenceAssembly('volvox', { ctgA: 16000 }))
   session.addTrackConf({
     type: 'SyntenyTrack',
     trackId: 'pair',

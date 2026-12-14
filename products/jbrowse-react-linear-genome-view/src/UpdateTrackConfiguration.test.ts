@@ -4,6 +4,7 @@ import {
   setConf,
 } from '@jbrowse/core/configuration'
 import { getEnv } from '@jbrowse/core/util'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import {
   applySnapshot,
   getSnapshot,
@@ -29,25 +30,7 @@ jest.mock('./makeWorkerInstance', () => () => {})
 
 const TRACK_ID = 'testtrack'
 
-const assembly = {
-  name: 'volvox',
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: 'volvox_refseq',
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: 'firstId',
-          start: 0,
-          end: 10,
-          seq: 'cattgttgcg',
-        },
-      ],
-    },
-  },
-}
+const assembly = sequenceAssembly('volvox', { ctgA: 'cattgttgcg' })
 
 const DISPLAY_ID = `${TRACK_ID}-LinearBasicDisplay`
 

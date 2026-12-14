@@ -1,4 +1,5 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
 import { render, screen } from '@testing-library/react'
@@ -13,24 +14,8 @@ jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 async function setup({ displayName }: { displayName?: string } = {}) {
   const session = createTestSession() as any
   session.addAssemblyConf({
-    name: 'volvox',
+    ...sequenceAssembly('volvox', { ctgA: 1000 }),
     displayName,
-    sequence: {
-      trackId: 'volvox_refseq',
-      type: 'ReferenceSequenceTrack',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'ctgA',
-            start: 0,
-            end: 1000,
-            seq: 'a'.repeat(1000),
-          },
-        ],
-      },
-    },
   })
   const view = (await session.launchView('DotplotView', {
     views: [{ assembly: 'volvox' }, { assembly: 'volvox' }],

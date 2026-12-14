@@ -1,25 +1,9 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
+
 import createViewState from './createViewState.ts'
 import { decodeSession, encodeSession } from './sessionUrl.ts'
 
-const assembly = {
-  name: 'volvox',
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: 'volvox_refseq',
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: 'firstId',
-          start: 0,
-          end: 10,
-          seq: 'cattgttgcg',
-        },
-      ],
-    },
-  },
-}
+const assembly = sequenceAssembly('volvox', { ctgA: 'cattgttgcg' })
 
 const tracks = [
   {

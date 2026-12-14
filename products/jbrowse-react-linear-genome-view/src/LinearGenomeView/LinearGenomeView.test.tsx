@@ -1,5 +1,6 @@
 import { createRef } from 'react'
 
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { render, waitFor } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 
@@ -11,25 +12,9 @@ jest.mock('../makeWorkerInstance', () => () => {})
 
 const timeout = 30000
 
-const assembly = {
-  name: 'volvox',
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: 'volvox_refseq',
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: 'firstId',
-          start: 0,
-          end: 120,
-          seq: 'cattgttgcggagttgaacaACGGCATTAGGAACACTTCCGTCTCtcacttttatacgattatgattggttctttagccttggtttagattggtagtagtagcggcgctaatgctacctg',
-        },
-      ],
-    },
-  },
-}
+const assembly = sequenceAssembly('volvox', {
+  ctgA: 'cattgttgcggagttgaacaACGGCATTAGGAACACTTCCGTCTCtcacttttatacgattatgattggttctttagccttggtttagattggtagtagtagcggcgctaatgctacctg',
+})
 
 test('<LinearGenomeView /> builds its own engine and navigates via view', async () => {
   const ref = createRef<ViewModel | undefined>()

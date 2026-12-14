@@ -1,4 +1,5 @@
 import Plugin from '@jbrowse/core/Plugin'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import createViewState, { createViewStateAsync } from './createViewState.ts'
@@ -16,27 +17,7 @@ const definition: PluginDefinition = {
   umdUrl: 'https://example.com/test-plugin.umd.js',
 }
 
-const assemblies = [
-  {
-    name: 'volvox',
-    sequence: {
-      type: 'ReferenceSequenceTrack',
-      trackId: 'volvox_refseq',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'firstId',
-            start: 0,
-            end: 10,
-            seq: 'cattgttgcg',
-          },
-        ],
-      },
-    },
-  },
-]
+const assemblies = [sequenceAssembly('volvox', { ctgA: 'cattgttgcg' })]
 
 // The host loads plugins and hands them in as `plugins`; the props-driven
 // entry points (<JBrowse>, createApp) have no way to name them in the config at

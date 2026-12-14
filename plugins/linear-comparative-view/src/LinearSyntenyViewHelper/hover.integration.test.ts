@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -29,25 +30,7 @@ beforeEach(() => {
 
 const BP = 16000
 
-const assembly = (name: string) => ({
-  name,
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: `${name}_refseq`,
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: `${name}-ctgA`,
-          start: 0,
-          end: BP,
-          seq: 'a'.repeat(BP),
-        },
-      ],
-    },
-  },
-})
+const assembly = (name: string) => sequenceAssembly(name, { ctgA: BP })
 
 async function setup() {
   const session = createTestSession() as any

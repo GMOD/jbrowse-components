@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
@@ -14,23 +15,8 @@ const LARGE_BP = 160000
 
 // two contigs each, so a `loc` naming one of them is a narrowing a reset would
 // visibly throw away
-const assembly = (name: string, length: number) => ({
-  name,
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: `${name}_refseq`,
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: ['ctgA', 'ctgB'].map(refName => ({
-        refName,
-        uniqueId: `${name}-${refName}`,
-        start: 0,
-        end: length,
-        seq: 'a'.repeat(length),
-      })),
-    },
-  },
-})
+const assembly = (name: string, length: number) =>
+  sequenceAssembly(name, { ctgA: length, ctgB: length })
 
 function setup() {
   const session = createTestSession()

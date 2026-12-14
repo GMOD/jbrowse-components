@@ -1,4 +1,5 @@
 import { SimpleFeature } from '@jbrowse/core/util'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import {
   navToMultiLevelBreak,
   navToSingleLevelBreak,
@@ -16,7 +17,7 @@ const CTG_LEN = 100_000
 // Two contigs of a round 100kb each, so every expected bpPerPx below is exact
 // arithmetic rather than a tolerance.
 const assembly = {
-  name: 'volvox',
+  ...sequenceAssembly('volvox', { ctgA: CTG_LEN, ctgB: CTG_LEN }),
   // the BAM's spelling of each contig, which a read's SA tag names a stop by
   refNameAliases: {
     adapter: {
@@ -25,20 +26,6 @@ const assembly = {
         { refName: 'ctgA', uniqueId: 'alias1', aliases: ['A'] },
         { refName: 'ctgB', uniqueId: 'alias2', aliases: ['B'] },
       ],
-    },
-  },
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: 'volvox_refseq',
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: ['ctgA', 'ctgB'].map(refName => ({
-        refName,
-        uniqueId: `volvox-${refName}`,
-        start: 0,
-        end: CTG_LEN,
-        seq: 'a'.repeat(CTG_LEN),
-      })),
     },
   },
 }

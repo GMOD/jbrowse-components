@@ -1,4 +1,5 @@
 import { getConf, setConf } from '@jbrowse/core/configuration'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { waitFor } from '@testing-library/react'
 
@@ -12,27 +13,7 @@ jest.mock('./makeWorkerInstance', () => () => {})
 // an agent adds one: its `sessionTracks` entry is the base its edits diff
 // against.
 
-const assemblies = [
-  {
-    name: 'volvox',
-    sequence: {
-      type: 'ReferenceSequenceTrack',
-      trackId: 'volvox_refseq',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'firstId',
-            start: 0,
-            end: 10,
-            seq: 'cattgttgcg',
-          },
-        ],
-      },
-    },
-  },
-]
+const assemblies = [sequenceAssembly('volvox', { ctgA: 'cattgttgcg' })]
 
 interface Session {
   addSessionTrackConf: (conf: Record<string, unknown>) => unknown

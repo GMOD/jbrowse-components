@@ -1,5 +1,6 @@
 import { Suspense, createRef } from 'react'
 
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { render, waitFor } from '@testing-library/react'
 
 import JBrowse from './JBrowse.tsx'
@@ -7,27 +8,7 @@ import JBrowse from './JBrowse.tsx'
 import type { ViewModel } from '../createModel.ts'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
-const assemblies = [
-  {
-    name: 'volvox',
-    sequence: {
-      type: 'ReferenceSequenceTrack',
-      trackId: 'volvox_refseq',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'firstId',
-            start: 0,
-            end: 10,
-            seq: 'cattgttgcg',
-          },
-        ],
-      },
-    },
-  },
-]
+const assemblies = [sequenceAssembly('volvox', { ctgA: 'cattgttgcg' })]
 
 // the ref arrives a frame after mount, and now a frame after the engine's view
 // and display state models resolve as well — `<JBrowse>` renders nothing until

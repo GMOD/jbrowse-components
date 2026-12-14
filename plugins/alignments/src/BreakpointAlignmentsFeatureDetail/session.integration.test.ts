@@ -1,27 +1,10 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
-const assembly = {
-  name: 'volvox',
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: 'volvox_refseq',
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: 'volvox-ctgA',
-          start: 0,
-          end: 1000,
-          seq: 'a'.repeat(1000),
-        },
-      ],
-    },
-  },
-}
+const assembly = sequenceAssembly('volvox', { ctgA: 1000 })
 
 const reads = {
   trackId: 'reads',

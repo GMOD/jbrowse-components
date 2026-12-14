@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -17,25 +18,7 @@ afterEach(() => {
   fetchMock.resetMocks()
 })
 
-const assembly = (name: string) => ({
-  name,
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: `${name}_refseq`,
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: `${name}-ctgA`,
-          start: 0,
-          end: 16000,
-          seq: 'a'.repeat(16000),
-        },
-      ],
-    },
-  },
-})
+const assembly = (name: string) => sequenceAssembly(name, { ctgA: 16000 })
 
 const remoteAssembly = (name: string) => ({
   name,

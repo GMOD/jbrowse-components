@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -12,25 +13,7 @@ const PIF =
   require.resolve('../../../../../test_data/volvox/volvox_ins_coarse.pif.gz')
 
 function assemblyConf(name: string, length: number) {
-  return {
-    name,
-    sequence: {
-      trackId: `${name}_refseq`,
-      type: 'ReferenceSequenceTrack',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: `${name}-ctgA`,
-            start: 0,
-            end: length,
-            seq: 'a'.repeat(length),
-          },
-        ],
-      },
-    },
-  }
+  return sequenceAssembly(name, { ctgA: length })
 }
 
 test('a ribbon track reads the coarse tier of an indexed pairwise file', async () => {

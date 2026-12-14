@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -14,25 +15,7 @@ jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 // unscrolled row while the reads it joins sat higher.
 test('export track tops keep each row’s scroll', async () => {
   const session = createTestSession()
-  session.addAssemblyConf({
-    name: 'volvox',
-    sequence: {
-      type: 'ReferenceSequenceTrack',
-      trackId: 'volvox_refseq',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'volvox-ctgA',
-            start: 0,
-            end: 16000,
-            seq: 'a'.repeat(16000),
-          },
-        ],
-      },
-    },
-  })
+  session.addAssemblyConf(sequenceAssembly('volvox', { ctgA: 16000 }))
   session.addSessionTrackConf({
     trackId: 'feats',
     type: 'FeatureTrack',

@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom'
 
 import { createJBrowseTheme } from '@jbrowse/core/ui'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSessionAsync } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render, screen, within } from '@testing-library/react'
@@ -12,25 +13,8 @@ import type { CircularViewModel } from '../../model.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
-const assembly = (name: string) => ({
-  name,
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: `${name}_refseq`,
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: `${name}-ctgA`,
-          start: 0,
-          end: 100,
-          seq: 'A'.repeat(100),
-        },
-      ],
-    },
-  },
-})
+const assembly = (name: string) =>
+  sequenceAssembly(name, { ctgA: 'A'.repeat(100) })
 
 const syntenyTrack = (trackId: string, assemblyNames: string[]) => ({
   type: 'SyntenyTrack',

@@ -1,4 +1,5 @@
 import { resolvePalette } from '@jbrowse/core/ui/palette'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 
 import createViewState from './createViewState.ts'
 
@@ -6,27 +7,7 @@ import type { ThemeOptions } from '@mui/material'
 
 jest.mock('./makeWorkerInstance', () => () => {})
 
-const assemblies = [
-  {
-    name: 'volvox',
-    sequence: {
-      type: 'ReferenceSequenceTrack',
-      trackId: 'volvox_refseq',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'firstId',
-            start: 0,
-            end: 10,
-            seq: 'cattgttgcg',
-          },
-        ],
-      },
-    },
-  },
-]
+const assemblies = [sequenceAssembly('volvox', { ctgA: 'cattgttgcg' })]
 
 const customTheme = { palette: { primary: { main: '#123456' } } }
 

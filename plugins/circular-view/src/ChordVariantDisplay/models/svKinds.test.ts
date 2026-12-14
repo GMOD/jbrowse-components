@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -8,32 +9,9 @@ jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
 async function svKindsDisplay() {
   const session = createTestSession()
-  session.addAssemblyConf({
-    name: 'volvox',
-    sequence: {
-      trackId: 'volvox_refseq',
-      type: 'ReferenceSequenceTrack',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'ctgA',
-            start: 0,
-            end: 16000,
-            seq: 'a'.repeat(16000),
-          },
-          {
-            refName: 'ctgB',
-            uniqueId: 'ctgB',
-            start: 0,
-            end: 8000,
-            seq: 'a'.repeat(8000),
-          },
-        ],
-      },
-    },
-  })
+  session.addAssemblyConf(
+    sequenceAssembly('volvox', { ctgA: 16000, ctgB: 8000 }),
+  )
   session.addSessionTrackConf({
     trackId: 'sv',
     type: 'VariantTrack',

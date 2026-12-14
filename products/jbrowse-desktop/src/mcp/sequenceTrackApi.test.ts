@@ -1,5 +1,6 @@
 import { createJbApi } from '@jbrowse/app-core'
 import PluginManager from '@jbrowse/core/PluginManager'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 
 import corePlugins from '../corePlugins.ts'
 import rootModelFactory from '../rootModel/rootModel.ts'
@@ -21,27 +22,7 @@ function app() {
     {
       jbrowse: {
         configuration: { rpc: { defaultDriver: 'MainThreadRpcDriver' } },
-        assemblies: [
-          {
-            name: 'volvox',
-            sequence: {
-              type: 'ReferenceSequenceTrack',
-              trackId: 'volvox_refseq',
-              adapter: {
-                type: 'FromConfigSequenceAdapter',
-                features: [
-                  {
-                    refName: 'ctgA',
-                    uniqueId: 'ctgA',
-                    start: 0,
-                    end: 8,
-                    seq: 'acgtttgg',
-                  },
-                ],
-              },
-            },
-          },
-        ],
+        assemblies: [sequenceAssembly('volvox', { ctgA: 'acgtttgg' })],
       },
     },
     { pluginManager },

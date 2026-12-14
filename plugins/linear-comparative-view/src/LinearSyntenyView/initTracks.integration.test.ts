@@ -1,5 +1,6 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 import { MIN_BAND_HEIGHT } from '@jbrowse/core/util/bandHeight'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import {
   createTestSession,
   createTestSessionAsync,
@@ -27,25 +28,7 @@ beforeEach(() => {
   )
 })
 
-const assembly = (name: string) => ({
-  name,
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: `${name}_refseq`,
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: `${name}-ctgA`,
-          start: 0,
-          end: 16000,
-          seq: 'a'.repeat(16000),
-        },
-      ],
-    },
-  },
-})
+const assembly = (name: string) => sequenceAssembly(name, { ctgA: 16000 })
 
 const pafTrack = (trackId: string, assemblyNames: string[]) => ({
   type: 'SyntenyTrack',

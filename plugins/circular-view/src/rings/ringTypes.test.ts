@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { autorun, when } from 'mobx'
 
@@ -42,32 +43,9 @@ async function ringTestSession(
     fromCatalog ? { jbrowseConfig: { tracks: [{ ...ring, ...track }] } } : {},
   )
   for (const name of assemblies) {
-    session.addAssemblyConf({
-      name,
-      sequence: {
-        trackId: `${name}_refseq`,
-        type: 'ReferenceSequenceTrack',
-        adapter: {
-          type: 'FromConfigSequenceAdapter',
-          features: [
-            {
-              refName: 'ctgA',
-              uniqueId: 'ctgA',
-              start: 0,
-              end: CTG_A_BP,
-              seq: 'a'.repeat(CTG_A_BP),
-            },
-            {
-              refName: 'ctgB',
-              uniqueId: 'ctgB',
-              start: 0,
-              end: CTG_B_BP,
-              seq: 'a'.repeat(CTG_B_BP),
-            },
-          ],
-        },
-      },
-    })
+    session.addAssemblyConf(
+      sequenceAssembly(name, { ctgA: CTG_A_BP, ctgB: CTG_B_BP }),
+    )
   }
   if (!fromCatalog) {
     session.addSessionTrackConf({ ...ring, ...track })

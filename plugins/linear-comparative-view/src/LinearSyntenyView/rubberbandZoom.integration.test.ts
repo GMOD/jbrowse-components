@@ -1,5 +1,9 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
-import { clickMenuItem, findMenuItem } from '@jbrowse/display-test-utils'
+import {
+  clickMenuItem,
+  findMenuItem,
+  sequenceAssembly,
+} from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -10,25 +14,7 @@ jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
 const BP = 100000
 
-const assembly = (name: string) => ({
-  name,
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: `${name}_refseq`,
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: `${name}-ctgA`,
-          start: 0,
-          end: BP,
-          seq: 'a'.repeat(BP),
-        },
-      ],
-    },
-  },
-})
+const assembly = (name: string) => sequenceAssembly(name, { ctgA: BP })
 
 async function launch() {
   const session = createTestSession()

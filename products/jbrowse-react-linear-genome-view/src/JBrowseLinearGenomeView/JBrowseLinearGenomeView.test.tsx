@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { render, waitFor } from '@testing-library/react'
 
 import { createViewStateAsync } from '../index.ts'
@@ -7,25 +8,9 @@ jest.mock('../makeWorkerInstance', () => () => {})
 
 const timeout = 30000
 
-const assembly = {
-  name: 'volvox',
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: 'volvox_refseq',
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: 'firstId',
-          start: 0,
-          end: 120,
-          seq: 'cattgttgcggagttgaacaACGGCATTAGGAACACTTCCGTCTCtcacttttatacgattatgattggttctttagccttggtttagattggtagtagtagcggcgctaatgctacctg',
-        },
-      ],
-    },
-  },
-}
+const assembly = sequenceAssembly('volvox', {
+  ctgA: 'cattgttgcggagttgaacaACGGCATTAGGAACACTTCCGTCTCtcacttttatacgattatgattggttctttagccttggtttagattggtagtagtagcggcgctaatgctacctg',
+})
 
 const defaultSession = {
   name: 'Test',

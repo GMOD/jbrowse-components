@@ -1,4 +1,5 @@
 import { toUrlSafeB64 } from '@jbrowse/core/util'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 
 import createViewState from './createViewState.ts'
 import { decodeSession, encodeSession } from './sessionUrl.ts'
@@ -6,27 +7,7 @@ import { decodeSession, encodeSession } from './sessionUrl.ts'
 jest.mock('./makeWorkerInstance', () => () => {})
 
 const config = {
-  assemblies: [
-    {
-      name: 'volvox',
-      sequence: {
-        type: 'ReferenceSequenceTrack',
-        trackId: 'volvox_refseq',
-        adapter: {
-          type: 'FromConfigSequenceAdapter',
-          features: [
-            {
-              refName: 'ctgA',
-              uniqueId: 'firstId',
-              start: 0,
-              end: 10,
-              seq: 'cattgttgcg',
-            },
-          ],
-        },
-      },
-    },
-  ],
+  assemblies: [sequenceAssembly('volvox', { ctgA: 'cattgttgcg' })],
 }
 
 test('a session round-trips through the url form', async () => {

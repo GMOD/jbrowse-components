@@ -5,6 +5,7 @@
 // untracked) left it with no dependencies, so it fired exactly once and quietly
 // stopped autosaving.
 import PluginManager from '@jbrowse/core/PluginManager'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 
 import corePlugins from '../corePlugins.ts'
 import { invokeIpc } from '../ipc.ts'
@@ -332,13 +333,8 @@ test('Open genome cancels through a promise and closes the dialog', async () => 
 test('Open genome refuses a name a session assembly already has', async () => {
   const root = createRootModel()
   root.session!.addSessionAssembly({
-    name: 'volvox',
+    ...sequenceAssembly('volvox', {}),
     aliases: ['vvx'],
-    sequence: {
-      type: 'ReferenceSequenceTrack',
-      trackId: 'volvox_refseq',
-      adapter: { type: 'FromConfigSequenceAdapter', features: [] },
-    },
   })
   const { existingAssemblyNames, onClose } = openGenomeDialog(root)
 
@@ -375,16 +371,7 @@ test("the Assembly manager's Add new assembly opens Open genome, then the manage
     onClose: (confs?: Record<string, unknown>[]) => Promise<void>
   }
   expect(existingAssemblyNames).toEqual([])
-  await onClose([
-    {
-      name: 'volvox',
-      sequence: {
-        type: 'ReferenceSequenceTrack',
-        trackId: 'volvox_refseq',
-        adapter: { type: 'FromConfigSequenceAdapter', features: [] },
-      },
-    },
-  ])
+  await onClose([sequenceAssembly('volvox', {})])
 
   expect(root.jbrowse.assemblies.map(a => a.name)).toEqual(['volvox'])
   expect(session.DialogComponent).toBe(manager)

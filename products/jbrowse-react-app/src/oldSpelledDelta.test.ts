@@ -1,4 +1,5 @@
 import { readConfObject } from '@jbrowse/core/configuration'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 
 import createViewState from './createViewState.ts'
 
@@ -10,19 +11,9 @@ import type {
 
 jest.mock('./makeWorkerInstance', () => () => {})
 
-const assemblies = ['volvox', 'other'].map(name => ({
-  name,
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: `${name}_refseq`,
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        { refName: 'ctgA', uniqueId: name, start: 0, end: 4, seq: 'acgt' },
-      ],
-    },
-  },
-}))
+const assemblies = ['volvox', 'other'].map(name =>
+  sequenceAssembly(name, { ctgA: 'acgt' }),
+)
 
 interface Session {
   getTrackById: (trackId: string) => TrackConfigEntry | undefined

@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -5,25 +6,7 @@ import type { BreakpointViewModel } from './model.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
-const assembly = {
-  name: 'volvox',
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: 'volvox_refseq',
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: 'volvox-ctgA',
-          start: 0,
-          end: 16000,
-          seq: 'a'.repeat(16000),
-        },
-      ],
-    },
-  },
-}
+const assembly = sequenceAssembly('volvox', { ctgA: 16000 })
 
 function setup() {
   const session = createTestSession()

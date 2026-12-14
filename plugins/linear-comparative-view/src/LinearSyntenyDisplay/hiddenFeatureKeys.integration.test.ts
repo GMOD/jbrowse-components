@@ -4,6 +4,7 @@
 // replaced hid whichever block moved into the saved row, and lost the block
 // once reversed rows fetched it from the other assembly under another id.
 import { getEnv } from '@jbrowse/core/util'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
@@ -30,25 +31,8 @@ beforeEach(() => {
   )
 })
 
-const assembly = (name: string, refName: string) => ({
-  name,
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: `${name}_refseq`,
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName,
-          uniqueId: `${name}-${refName}`,
-          start: 0,
-          end: 16000,
-          seq: 'a'.repeat(16000),
-        },
-      ],
-    },
-  },
-})
+const assembly = (name: string, refName: string) =>
+  sequenceAssembly(name, { [refName]: 16000 })
 
 function sessionOver(uri: string) {
   const session = createTestSession()

@@ -1,37 +1,16 @@
 import { Suspense, createRef } from 'react'
 
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { render, waitFor } from '@testing-library/react'
 
 import CircularGenomeView from './CircularGenomeView.tsx'
 
 import type { ViewModel } from '../createModel/createModel.ts'
 
-const assembly = {
-  name: 'volvox',
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: 'volvox_refseq',
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: 'firstId',
-          start: 0,
-          end: 120,
-          seq: 'cattgttgcggagttgaacaACGGCATTAGGAACACTTCCGTCTCtcacttttatacgattatgattggttctttagccttggtttagattggtagtagtagcggcgctaatgctacctg',
-        },
-        {
-          refName: 'ctgB',
-          uniqueId: 'secondId',
-          start: 0,
-          end: 65,
-          seq: 'ACATGCTAGCTACGTGCATGCTCGACATGCATCATCAGCCTGATGCTGATACATGCTAGCTACGT',
-        },
-      ],
-    },
-  },
-}
+const assembly = sequenceAssembly('volvox', {
+  ctgA: 'cattgttgcggagttgaacaACGGCATTAGGAACACTTCCGTCTCtcacttttatacgattatgattggttctttagccttggtttagattggtagtagtagcggcgctaatgctacctg',
+  ctgB: 'ACATGCTAGCTACGTGCATGCTCGACATGCATCATCAGCCTGATGCTGATACATGCTAGCTACGT',
+})
 
 beforeEach(() => jest.useFakeTimers())
 

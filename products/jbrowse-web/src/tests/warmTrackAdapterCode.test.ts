@@ -1,6 +1,7 @@
 import path from 'node:path'
 
 import RpcManager from '@jbrowse/core/rpc/RpcManager'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { waitFor } from '@testing-library/react'
 
 import { createTestSessionAsync } from '../rootModel/test_util.ts'
@@ -17,27 +18,7 @@ test('a pending track loads its adapter code and reads its index under the id it
   const call = jest.spyOn(RpcManager.prototype, 'call')
   await createTestSessionAsync({
     jbrowseConfig: {
-      assemblies: [
-        {
-          name: 'volvox',
-          sequence: {
-            type: 'ReferenceSequenceTrack',
-            trackId: 'volvox_refseq',
-            adapter: {
-              type: 'FromConfigSequenceAdapter',
-              features: [
-                {
-                  refName: 'ctgA',
-                  uniqueId: 'ctgA',
-                  start: 0,
-                  end: 100,
-                  seq: 'A'.repeat(100),
-                },
-              ],
-            },
-          },
-        },
-      ],
+      assemblies: [sequenceAssembly('volvox', { ctgA: 'A'.repeat(100) })],
       tracks: [
         {
           type: 'FeatureTrack',
@@ -89,27 +70,7 @@ test('a pending track whose source declares its lanes loads its code and reads n
   call.mockClear()
   await createTestSessionAsync({
     jbrowseConfig: {
-      assemblies: [
-        {
-          name: 'volvox',
-          sequence: {
-            type: 'ReferenceSequenceTrack',
-            trackId: 'volvox_refseq',
-            adapter: {
-              type: 'FromConfigSequenceAdapter',
-              features: [
-                {
-                  refName: 'ctgA',
-                  uniqueId: 'ctgA',
-                  start: 0,
-                  end: 100,
-                  seq: 'A'.repeat(100),
-                },
-              ],
-            },
-          },
-        },
-      ],
+      assemblies: [sequenceAssembly('volvox', { ctgA: 'A'.repeat(100) })],
       tracks: [
         {
           type: 'SyntenyTrack',

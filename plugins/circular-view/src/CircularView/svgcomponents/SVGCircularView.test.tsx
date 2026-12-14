@@ -1,4 +1,5 @@
 import { exportFontFamily } from '@jbrowse/core/svg/constants'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { when } from 'mobx'
@@ -18,32 +19,9 @@ import type { CircularViewModel } from '../model.ts'
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
 function addVolvoxConf(session: ReturnType<typeof createTestSession>) {
-  session.addAssemblyConf({
-    name: 'volvox',
-    sequence: {
-      trackId: 'volvox_refseq',
-      type: 'ReferenceSequenceTrack',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          {
-            refName: 'ctgA',
-            uniqueId: 'ctgA',
-            start: 0,
-            end: 16000,
-            seq: 'a'.repeat(16000),
-          },
-          {
-            refName: 'ctgB',
-            uniqueId: 'ctgB',
-            start: 0,
-            end: 8000,
-            seq: 'a'.repeat(8000),
-          },
-        ],
-      },
-    },
-  })
+  session.addAssemblyConf(
+    sequenceAssembly('volvox', { ctgA: 16000, ctgB: 8000 }),
+  )
   session.addSessionTrackConf({
     trackId: 'sv',
     type: 'VariantTrack',

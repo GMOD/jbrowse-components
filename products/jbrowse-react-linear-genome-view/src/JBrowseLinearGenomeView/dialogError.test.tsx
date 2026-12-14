@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { observer } from 'mobx-react'
@@ -7,25 +8,9 @@ import JBrowseLinearGenomeView from './JBrowseLinearGenomeView.tsx'
 
 jest.mock('../makeWorkerInstance', () => () => {})
 
-const assembly = {
-  name: 'volvox',
-  sequence: {
-    type: 'ReferenceSequenceTrack',
-    trackId: 'volvox_refseq',
-    adapter: {
-      type: 'FromConfigSequenceAdapter',
-      features: [
-        {
-          refName: 'ctgA',
-          uniqueId: 'firstId',
-          start: 0,
-          end: 120,
-          seq: 'cattgttgcggagttgaacaACGGCATTAGGAACACTTCCGTCTCtcacttttatacgattatgattggttctttagccttggtttagattggtagtagtagcggcgctaatgctacctg',
-        },
-      ],
-    },
-  },
-}
+const assembly = sequenceAssembly('volvox', {
+  ctgA: 'cattgttgcggagttgaacaACGGCATTAGGAACACTTCCGTCTCtcacttttatacgattatgattggttctttagccttggtttagattggtagtagtagcggcgctaatgctacctg',
+})
 
 const ThrowingDialog = observer(function ThrowingDialog(): React.ReactNode {
   throw new Error('the dialog could not render')

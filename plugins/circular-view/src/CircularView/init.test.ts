@@ -1,3 +1,4 @@
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -159,14 +160,7 @@ test('displayedRegionNames keyed by assembly restricts only the ones it names', 
 // banner says why
 test('an assembly with no regions reports it instead of dropping the launch', async () => {
   const session = createTestSession()
-  session.addAssemblyConf({
-    name: 'empty',
-    sequence: {
-      trackId: 'empty_refseq',
-      type: 'ReferenceSequenceTrack',
-      adapter: { type: 'FromConfigSequenceAdapter', features: [] },
-    },
-  })
+  session.addAssemblyConf(sequenceAssembly('empty', {}))
   jest.spyOn(console, 'error').mockImplementation(() => {})
   const view = (await session.launchView('CircularView', {
     assembly: 'empty',
