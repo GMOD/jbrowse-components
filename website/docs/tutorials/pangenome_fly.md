@@ -56,10 +56,11 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - to build the graph and the callset:
   [`minigraph`](https://github.com/lh3/minigraph), the `k8` JavaScript shell
   that runs minigraph's `mgutils` scripts, bcftools, htslib (`bgzip`, `tabix`),
-  gfatools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) and NCBI's
-  `datasets`
+  gfatools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix), NCBI's
+  `datasets`, and minimap2, which finds where to split the molecules
+  Minigraph-Cactus would drop
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,minimap2,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets -->
 
 ```bash
 # Debian/Ubuntu
@@ -77,7 +78,7 @@ chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,minimap2,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets -->
 
 ## The data
 

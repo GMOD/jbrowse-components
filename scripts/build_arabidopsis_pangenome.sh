@@ -162,11 +162,12 @@ while read -r id name _ _; do
 done <accessions.tsv
 
 echo "== mc/: the Minigraph-Cactus inputs, 85-3's translocation split"
-# 85-3's Chr3 and Chr5 have swapped ends: its Chr3 opens with TAIR10 Chr5's
-# last 10.8 Mb, its Chr5 ends with Chr3's first 1.8 Mb. cactus assigns each
+# 85-3's Chr3 and Chr5 have swapped ends: its Chr3 opens with the end of
+# TAIR10's Chr5, its Chr5 ends with the start of Chr3. cactus assigns each
 # contig to one chromosome and would drop the swapped ends, so mc/ cuts both
 # at the junctions, into Chr5_in_Chr3, Chr3, Chr5 and Chr3_in_Chr5.
-bash "$SCRIPT_DIR/split_mixed_molecules.sh" "graph/$REF.pansn.fa" graph mc "$THREADS" 85-3:Chr3 85-3:Chr5
+bash "$SCRIPT_DIR/split_mixed_molecules.sh" "graph/$REF.pansn.fa" graph mc "$THREADS" \
+  <(echo "$REF"; cut -f2 accessions.tsv) 85-3:Chr3 85-3:Chr5
 
 echo "== one PAF for every pair, one BED of every accession's regions on TAIR10"
 PAIRS=()

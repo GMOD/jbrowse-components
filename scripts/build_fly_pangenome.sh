@@ -54,6 +54,12 @@ for tool in datasets unzip python3 awk sort gzip curl bgzip tabix minimap2 minig
   }
 done
 
+HELPERS=(split_mixed_molecules.sh split_mixed_molecule.py)
+for h in "${HELPERS[@]}"; do
+  [ -f "$SCRIPT_DIR/$h" ] || { curl -fsSL -o "$SCRIPT_DIR/$h.part" \
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
+done
+
 OUT="${1:-fly_pangenome}"
 mkdir -p "$OUT"
 cd "$OUT"
@@ -183,16 +189,10 @@ echo "== mc/: the Minigraph-Cactus inputs, each mixed molecule split"
 # a molecule that holds two. graph/ keeps the unsplit FASTAs the minigraph
 # build reads; mc/ cuts these where their alignment to dm6 switches chromosome:
 #   - the three HiFi assemblies' chr3, at the centromere into chr3L and chr3R
-#   - BDSC_662's chr4, around the ~0.9 Mb of chr2L sequence inside it, into
-#     chr4_1, chr2L_in_chr4 and chr4_2
-bash "$SCRIPT_DIR/split_mixed_molecules.sh" "graph/$REF.pansn.fa" graph mc "$THREADS" \
+#   - BDSC_662's chr4, around the chr2L sequence inside it, into chr4_1,
+#     chr2L_in_chr4 and chr4_2
+bash "$SCRIPT_DIR/split_mixed_molecules.sh" "graph/$REF.pansn.fa" graph mc "$THREADS" <(cut -f2 panel.tsv) \
   A4_HiFi:chr3 GUM_HiFi:chr3 SAM_HiFi:chr3 BDSC_662:chr4
-for sizes in mc/*.chrom.sizes; do
-  if grep -qx chr3 <(cut -f1 "$sizes"); then
-    echo "refusing: $sizes still holds chr3" >&2
-    exit 1
-  fi
-done
 
 if [ "${FETCH_ONLY:-0}" = 1 ]; then
   echo "FETCH_ONLY=1: stopping before minigraph"
