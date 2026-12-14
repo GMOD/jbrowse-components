@@ -206,10 +206,12 @@ export function ribbonColorScales(
     domain,
     title,
     descending,
+    alpha,
     ...keyOptions
   }: RibbonKeyOptions & {
     domain?: string[]
     title?: string
+    alpha?: number
     /** a threshold's key lists its highest interval first */
     descending?: boolean
   } = {},
@@ -225,13 +227,28 @@ export function ribbonColorScales(
       descending,
       missingColor: paint?.invalid || keyOptions.slotColor,
     })
+    const ground = bandGroundColor()
     return [
       {
         ...key!,
         id: 'ribbons',
         title: title ?? `Ribbon ${label[0]!.toLowerCase()}${label.slice(1)}`,
       },
-      ...noValue,
+      ...noValue.map(scale =>
+        alpha !== undefined && scale.kind === 'categorical'
+          ? {
+              ...scale,
+              entries: scale.entries.map(entry =>
+                entry.color === undefined
+                  ? entry
+                  : {
+                      ...entry,
+                      color: legendChipColor(entry.color, alpha, ground),
+                    },
+              ),
+            }
+          : scale,
+      ),
       ...(keyOptions.mismatch
         ? [
             {
@@ -387,7 +404,7 @@ function drawnRibbonScale(scale: CategoricalScale, drawn: ReadonlySet<number>) {
 export function fadedRibbonScales(
   scales: readonly ColorScale[],
   alpha: number,
-): ColorScale[] {
+) {
   const ground = bandGroundColor()
   return scales.map(scale =>
     scale.id !== 'ribbons'

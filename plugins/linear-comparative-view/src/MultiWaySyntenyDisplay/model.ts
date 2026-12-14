@@ -2855,6 +2855,7 @@ export function stateModelFactory(
                 'descending',
               ]),
               paint: self.ribbonPaint,
+              alpha: self.opacityLevel,
               against: self.againstAnchor,
               repeats: self.features.some(isArrayRecord),
               graphNodes: self.adapterPairsOnAnchor,

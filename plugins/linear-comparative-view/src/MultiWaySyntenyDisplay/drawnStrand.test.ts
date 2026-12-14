@@ -120,7 +120,7 @@ test('the ribbon key draws its swatches at the ribbons’ opacity', async () => 
   const ribbonColors = () =>
     display.colorScales.flatMap(scale =>
       scale.id === 'ribbons' && scale.kind === 'categorical'
-        ? scale.entries.map(e => e.color)
+        ? scale.entries.flatMap(e => (e.color === undefined ? [] : [e.color]))
         : [],
     )
   display.setOpacity(1)
@@ -128,7 +128,7 @@ test('the ribbon key draws its swatches at the ribbons’ opacity', async () => 
   expect(opaque.length).toBeGreaterThan(0)
   display.setOpacity(0.7)
   expect(ribbonColors()).toEqual(
-    opaque.map(color => legendChipColor(color!, 0.7, bandGroundColor())),
+    opaque.map(color => legendChipColor(color, 0.7, bandGroundColor())),
   )
   expect(ribbonColors()).not.toEqual(opaque)
 })

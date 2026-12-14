@@ -297,6 +297,23 @@ test('a measurement keys the ramp it paints, and nothing where no ribbon carries
   ])
 })
 
+test("a measurement's no-value chip blends at the ribbons' alpha where one is given", () => {
+  const noValueColor = (alpha?: number) =>
+    ribbonColorScales(
+      'identity',
+      { identity: { min: 0.5, max: 1, missing: true } },
+      { slotColor: '#ff0000', alpha },
+    ).flatMap(scale =>
+      scale.id === 'noValue' && scale.kind === 'categorical'
+        ? scale.entries.map(e => e.color)
+        : [],
+    )
+  expect(noValueColor()).toEqual(['#ff0000'])
+  expect(noValueColor(0.7)).toEqual([
+    legendChipColor('#ff0000', 0.7, bandGroundColor()),
+  ])
+})
+
 test("the ribbons' declared ramp keys its pinned end", () => {
   const [scale] = ribbonColorScales(
     'identity',
