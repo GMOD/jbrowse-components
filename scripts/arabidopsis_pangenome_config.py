@@ -148,31 +148,26 @@ def graph_displays(track_id):
 
 
 def graph_tracks(names):
-    if not os.path.exists(f'{GRAPH}.segs.bed.gz'):
+    if not os.path.exists(f'{GRAPH}.graph.bed.gz'):
         return []
     tracks = [
         {
             'type': 'GraphTrack',
             'trackId': 'arabidopsis_minigraph_segments',
-            'name': '1001G+ minigraph pangenome (rGFA segments)',
+            'name': '1001G+ minigraph pangenome, read from the walk file',
             'assemblyNames': ['TAIR10'],
-            'adapter': {'type': 'GfaTabixAdapter', 'uri': GRAPH, 'format': 2, **PANSN},
-            'displayDefaults': {
-                'encoding': {
-                    'color': {
-                        'field': 'rank',
-                        'scale': {
-                            'type': 'threshold',
-                            'domain': ['1'],
-                            'range': ['rgb(52,152,219)', 'rgb(237,137,44)'],
-                            'names': ['reference', 'other assemblies'],
-                        },
-                        'legend': {'title': 'Segment rank'},
-                    }
-                },
-                'nodes': {'encoding': {'color': {'field': 'rank'}}},
+            'adapter': {
+                'type': 'GfaTabixAdapter',
+                'walksUri': f'{GRAPH}.TAIR10',
+                'coarse': {'uri': f'{GRAPH}.fold10000', 'format': 2, 'aboveBpPerPx': 1000},
+                'assemblyNameToPanSN': {'TAIR10': 'TAIR10#1'},
             },
-            'displays': graph_displays('arabidopsis_minigraph_segments'),
+            'displays': [
+                {
+                    'type': 'LinearGraphDisplay',
+                    'displayId': 'arabidopsis_minigraph_segments-LinearGraphDisplay',
+                }
+            ],
         },
         {
             'type': 'GraphTrack',
@@ -221,7 +216,7 @@ def graph_tracks(names):
 def absolutize(node):
     if isinstance(node, dict):
         return {
-            k: BASE + v if k == 'uri' and isinstance(v, str) and '://' not in v else absolutize(v)
+            k: BASE + v if k in ('uri', 'walksUri') and isinstance(v, str) and '://' not in v else absolutize(v)
             for k, v in node.items()
         }
     if isinstance(node, list):

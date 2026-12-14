@@ -611,44 +611,24 @@
     {
       "type": "GraphTrack",
       "trackId": "arabidopsis_minigraph_segments",
-      "name": "1001G+ minigraph pangenome (rGFA segments)",
+      "name": "1001G+ minigraph pangenome, read from the walk file",
       "assemblyNames": ["TAIR10"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "uri": "arabidopsis-tair10-minigraph",
-        "format": 2,
-        "assemblyNameToPanSN": {
-          "TAIR10": "TAIR10"
-        },
+        "walksUri": "arabidopsis-tair10-minigraph.TAIR10",
         "coarse": {
           "uri": "arabidopsis-tair10-minigraph.fold10000",
           "format": 2,
           "aboveBpPerPx": 1000
-        }
-      },
-      "displayDefaults": {
-        "encoding": {
-          "color": {
-            "field": "rank",
-            "scale": {
-              "type": "threshold",
-              "domain": ["1"],
-              "range": ["rgb(52,152,219)", "rgb(237,137,44)"],
-              "names": ["reference", "other assemblies"]
-            },
-            "legend": { "title": "Segment rank" }
-          }
         },
-        "nodes": { "encoding": { "color": { "field": "rank" } } }
+        "assemblyNameToPanSN": {
+          "TAIR10": "TAIR10#1"
+        }
       },
       "displays": [
         {
           "type": "LinearGraphDisplay",
           "displayId": "arabidopsis_minigraph_segments-LinearGraphDisplay"
-        },
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "arabidopsis_minigraph_segments-LinearBasicDisplay"
         }
       ]
     },

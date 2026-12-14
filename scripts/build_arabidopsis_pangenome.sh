@@ -225,8 +225,25 @@ for fa in "${PANSN_FASTAS[@]}"; do
   CALLS+=("$name.call.bed")
 done
 [ -s "$GRAPH.paths.bed.gz" ] || gfa-to-tabix paths -o "$GRAPH.paths" "${CALLS[@]}"
+
+# minigraph's rGFA has no W lines, so --vc writes each accession's alignment
+# path as segment ids, and `gfa-to-tabix from-gaf` turns the alignments into
+# W lines, TAIR10's from its rank-0 segments, as the fly build does
+GAFS=()
+for fa in "${PANSN_FASTAS[@]}"; do
+  name=$(basename "$fa" .pansn.fa)
+  [ "$name" = "$REF" ] && continue
+  [ -s "$name.gaf" ] ||
+    minigraph -cxasm --vc -t"$THREADS" "$GRAPH.rgfa.gz" "$fa" >"$name.gaf"
+  GAFS+=("$name.gaf")
+done
+if [ ! -s "$GRAPH.$REF.walks.gz" ]; then
+  gfa-to-tabix from-gaf "$GRAPH.rgfa.gz" "${GAFS[@]}" -o walks.gfa.gz
+  gfa-to-tabix walks.gfa.gz --walks --refs "$REF" -o "$GRAPH"
+fi
 cd ..
 for f in graph/"$GRAPH".*.bed.gz graph/"$GRAPH".*.tbi graph/"$GRAPH".*.csi graph/"$GRAPH".rgfa.gz; do cp "$f" .; done
+cp "graph/$GRAPH.$REF.walks.gz" "graph/$GRAPH.$REF.walks.gz.idx" .
 
 echo "== each accession's portal annotation, methylation and ChIP-seq files, into 1001genomes/"
 python3 "$SCRIPT_DIR/arabidopsis_pangenome_config.py" --portal-files | while read -r sub; do

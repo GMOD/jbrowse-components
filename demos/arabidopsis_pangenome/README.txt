@@ -169,6 +169,10 @@ How the graph was built
     gfa-to-tabix paths                  .paths.bed.gz, each accession's path
                                         through every bubble (minigraph --call
                                         per accession), rows by `strain`
+    gfa-to-tabix from-gaf, --walks      .TAIR10.walks.gz and its .idx, the
+                                        walk file (format 8) the graph track
+                                        reads: each accession's alignment
+                                        path (minigraph --vc) as W lines
 
   Retired on 2026-10-30 to s3://jbrowse.org/archive/demos/arabidopsis_pangenome/
   (S3 Deep Archive, where a restore takes hours), since nothing live read them:

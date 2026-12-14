@@ -146,11 +146,11 @@ longer.
 ## Draw CSR's bubble as a force-directed graph
 
 **Open in JBrowse** opens the window in a JBrowse tab: Micro-Tom's RefSeq genes,
-a **Known alleles** row naming CSR-D, the graph track **Tomato pangenome (rGFA
-segments)** drawn force-directed, and the graph's bubbles. To open the graph in
-your own JBrowse, add Micro-Tom as the GenArk hub describes it. The hub's alias
-table maps the RefSeq names (`NC_090810.1`) to `chr1` to `chr12`, the names the
-graph uses:
+a **Known alleles** row naming CSR-D, the graph track **Tomato pangenome, read
+from the walk file** drawn force-directed, and the graph's bubbles. To open the
+graph in your own JBrowse, add Micro-Tom as the GenArk hub describes it. The
+hub's alias table maps the RefSeq names (`NC_090810.1`) to `chr1` to `chr12`,
+the names the graph uses:
 
 ```json
 {
