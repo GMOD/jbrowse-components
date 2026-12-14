@@ -329,6 +329,23 @@ export function recordingContext() {
   return { ctx, calls, ops }
 }
 
+/** The `fillRect` calls among `ops`, as the painter passed them. */
+export function fillRectOps(ops: readonly RecordedOp[]) {
+  return ops.flatMap(o =>
+    o.op === 'fillRect'
+      ? [
+          {
+            x: o.args[0],
+            y: o.args[1],
+            w: o.args[2],
+            h: o.args[3],
+            fillStyle: o.fillStyle,
+          },
+        ]
+      : [],
+  )
+}
+
 /** The extent of a painting, in canvas px. */
 export interface Box {
   x: number

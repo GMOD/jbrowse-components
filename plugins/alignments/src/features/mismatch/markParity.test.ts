@@ -1,11 +1,11 @@
 import { backToFront } from '@jbrowse/render-core/marks'
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import { MISMATCH_MARK } from './mark.ts'
 import { OPAQUE_MISMATCHES } from './qualityOpacity.ts'
 
 import type { RenderState } from '../../LinearAlignmentsDisplay/renderers/rendererTypes.ts'
 import type { MismatchUploadData } from './types.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 // Draw against hit test for the `cell` shape, which is where the two are easiest
@@ -67,20 +67,6 @@ function block(reversed: boolean): RenderBlock {
   }
 }
 
-function recordingCtx() {
-  const rects: { x: number; w: number }[] = []
-  const ctx = {
-    set fillStyle(_v: string) {},
-    get fillStyle() {
-      return ''
-    },
-    fillRect(x: number, _y: number, w: number) {
-      rects.push({ x, w })
-    },
-  } as unknown as Ctx2D
-  return { ctx, rects }
-}
-
 function oneMismatch(index: number): MismatchUploadData {
   return {
     mismatchPositions: MISMATCHES.mismatchPositions.slice(index, index + 1),
@@ -92,9 +78,9 @@ function oneMismatch(index: number): MismatchUploadData {
 }
 
 function drawnCell(index: number, reversed: boolean) {
-  const { ctx, rects } = recordingCtx()
+  const { ctx, calls } = recordingContext()
   MISMATCH_MARK.paintBlock(ctx, oneMismatch(index), block(reversed), state())
-  return rects[0]!
+  return calls[0]!
 }
 
 // The mark's own hit test, one pixel into `row`.
@@ -150,13 +136,13 @@ test('a floored cell on a reversed block mirrors the forward one', () => {
     screenEndPx: 100,
   })
   const cellOn = (reversed: boolean) => {
-    const { ctx, rects } = recordingCtx()
+    const { ctx, calls } = recordingContext()
     MISMATCH_MARK.paintBlock(ctx, oneMismatch(0), wide(reversed), state())
-    return rects[0]!
+    return calls[0]!
   }
   const forward = cellOn(false)
   const reversed = cellOn(true)
-  expect(forward).toEqual({ x: 0.5, w: 1 })
+  expect(forward).toMatchObject({ x: 0.5, w: 1 })
   expect(reversed.w).toBe(forward.w)
   expect(reversed.x).toBeCloseTo(100 - forward.x - forward.w, 9)
 })

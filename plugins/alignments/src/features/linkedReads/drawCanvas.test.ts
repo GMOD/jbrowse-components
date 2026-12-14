@@ -1,3 +1,5 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
+
 import { rgba255 } from '../../LinearAlignmentsDisplay/colorUtils.ts'
 import { makeTestPalette } from '../../LinearAlignmentsDisplay/testUtils.ts'
 import { buildArcColorPalette } from '../../shaders/palettes.ts'
@@ -6,7 +8,6 @@ import { LINKED_READ_LINE_MARK } from './mark.ts'
 
 import type { RenderState } from '../../LinearAlignmentsDisplay/renderers/rendererTypes.ts'
 import type { LinkedReadLinesUploadData } from './types.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 // Real distinguishable colors, so "which slot did it read" is answerable from
@@ -28,27 +29,6 @@ const STOCK = makeTestPalette({
     ARC_COLORED.map((category, i) => [category, [i / 10, 0.5, 1 - i / 10]]),
   ),
 })
-
-function recordingCtx() {
-  const strokes: string[] = []
-  let current = ''
-  const ctx = {
-    set strokeStyle(v: string) {
-      current = v
-    },
-    get strokeStyle() {
-      return current
-    },
-    set lineWidth(_v: number) {},
-    beginPath() {},
-    moveTo() {},
-    lineTo() {},
-    stroke() {
-      strokes.push(current)
-    },
-  } as unknown as Ctx2D
-  return { ctx, strokes }
-}
 
 const BLOCK: RenderBlock = {
   displayedRegionIndex: 0,
@@ -81,11 +61,11 @@ function oneLine(colorType: number): LinkedReadLinesUploadData {
 }
 
 function strokeFor(colorType: number) {
-  const { ctx, strokes } = recordingCtx()
+  const { ctx, ops } = recordingContext()
   LINKED_READ_LINE_MARK.paintBlock(ctx, oneLine(colorType), BLOCK, {
     ...state(),
   })
-  return strokes[0]!
+  return ops.find(o => o.op === 'stroke')?.strokeStyle
 }
 
 const expectedStroke = (slot: number) =>

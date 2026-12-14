@@ -1,4 +1,8 @@
 import { bpAtPxExact } from '@jbrowse/render-core/canvas2dUtils'
+import {
+  fillRectOps,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import * as insertionShader from '../../shaders/slang/insertion.generated.ts'
 import {
@@ -11,7 +15,6 @@ import { INSERTION_MARK, insertionsOfSize } from './mark.ts'
 
 import type { RenderState } from '../../LinearAlignmentsDisplay/renderers/rendererTypes.ts'
 import type { InterbaseUploadData } from '../../shared/uploadTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 // Draw against hit test, and pack against draw, for the first `point` mark.
@@ -86,40 +89,10 @@ function block(reversed: boolean): RenderBlock {
   }
 }
 
-interface Rect {
-  x: number
-  y: number
-  w: number
-  h: number
-}
-
-// The serif caps draw as paths, and only above INSERTION_SERIF_MIN_PX_PER_BP —
-// well inside base-level zoom, so nothing here reaches them. The path methods
-// are still accepted, since a recorder that throws would turn a decoration bug
-// into an unrelated failure.
-function recordingCtx() {
-  const rects: Rect[] = []
-  const ctx = {
-    set fillStyle(_v: string) {},
-    get fillStyle() {
-      return ''
-    },
-    fillRect(x: number, y: number, w: number, h: number) {
-      rects.push({ x, y, w, h })
-    },
-    beginPath() {},
-    moveTo() {},
-    lineTo() {},
-    closePath() {},
-    fill() {},
-  } as unknown as Ctx2D
-  return { ctx, rects }
-}
-
 function painted(reversed: boolean, data: InterbaseUploadData = DATA) {
-  const { ctx, rects } = recordingCtx()
+  const { ctx, ops } = recordingContext()
   INSERTION_MARK.paintBlock(ctx, data, block(reversed), state())
-  return rects
+  return fillRectOps(ops)
 }
 
 // One instance's payload, so the rect the painter drew for it is unambiguous —

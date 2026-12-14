@@ -1,3 +1,5 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
+
 import { makeTestRenderState } from '../../LinearAlignmentsDisplay/testUtils.ts'
 import { frequencyFadeGate } from '../../shaders/slang/alignmentsUniforms.js.generated.ts'
 import * as mismatchShader from '../../shaders/slang/mismatch.generated.ts'
@@ -9,7 +11,6 @@ import {
 import { PER_BASE_LETTER_MARK } from './mark.ts'
 
 import type { PerBaseLetterUploadData } from './types.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 // Pack against draw, on the layer where the two could actually disagree:
@@ -80,19 +81,7 @@ function shaderAlpha(
 
 // The fills the painter set, under the same two settings.
 function paintedFills(fadeByQuality: boolean, fadeLowFrequency: boolean) {
-  const fills: string[] = []
-  let fill = ''
-  const ctx = {
-    set fillStyle(v: string) {
-      fill = v
-    },
-    get fillStyle() {
-      return fill
-    },
-    fillRect() {
-      fills.push(fill)
-    },
-  } as unknown as Ctx2D
+  const { ctx, calls } = recordingContext()
   PER_BASE_LETTER_MARK.paintBlock(
     ctx,
     DATA,
@@ -103,7 +92,7 @@ function paintedFills(fadeByQuality: boolean, fadeLowFrequency: boolean) {
       fadeLowFrequency,
     }),
   )
-  return fills
+  return calls.map(c => c.fillStyle)
 }
 
 // The mark paints every base opaque whatever the settings, so what the shader

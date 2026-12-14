@@ -1,11 +1,12 @@
 import { recordPath } from '@jbrowse/render-core/marks'
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
 
 import { drawAlignmentsToCtx } from '../renderers/Canvas2DAlignmentsRenderer.ts'
 import { ARC_LINK_MARKS, arcBandState } from '../renderers/arcMarks.ts'
 import { createTestAlignmentsDisplay, oneReadWithMate } from '../testUtils.ts'
 
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { RecordedOp } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 // An arc whose two feet are in DIFFERENT displayed regions, through the model's
 // own chain rather than through a hand-built argument.
@@ -108,37 +109,32 @@ function straddlingDisplay() {
 }
 
 // Each stroke's x extent and the x range the clip allowed while it was made.
-function clipRecordingCtx() {
+function strokesUnderClip(ops: readonly RecordedOp[]) {
   let clip: [number, number] = [-Infinity, Infinity]
   const saved: [number, number][] = []
   let rect = clip
   let xs: number[] = []
   const strokes: { xs: number[]; clip: [number, number] }[] = []
-  const recorded: Record<string, unknown> = {
-    save: () => saved.push(clip),
-    restore: () => {
+  for (const o of ops) {
+    if (o.op === 'save') {
+      saved.push(clip)
+    } else if (o.op === 'restore') {
       clip = saved.pop()!
-    },
-    rect: (x: number, _y: number, w: number) => {
-      rect = [x, x + w]
-    },
-    clip: () => {
+    } else if (o.op === 'rect') {
+      rect = [o.args[0], o.args[0] + o.args[2]]
+    } else if (o.op === 'clip') {
       clip = [Math.max(clip[0], rect[0]), Math.min(clip[1], rect[1])]
-    },
-    beginPath: () => {
+    } else if (o.op === 'beginPath') {
       xs = []
-    },
-    moveTo: (x: number) => xs.push(x),
-    lineTo: (x: number) => xs.push(x),
-    ellipse: (x: number, _y: number, rx: number) => xs.push(x - rx, x + rx),
-    stroke: () => strokes.push({ xs, clip }),
-    measureText: () => ({ width: 0 }),
+    } else if (o.op === 'moveTo' || o.op === 'lineTo') {
+      xs.push(o.args[0])
+    } else if (o.op === 'ellipse') {
+      xs.push(o.args[0] - o.args[2], o.args[0] + o.args[2])
+    } else if (o.op === 'stroke') {
+      strokes.push({ xs, clip })
+    }
   }
-  const ctx = new Proxy(recorded, {
-    get: (t, k) => (typeof k === 'string' && k in t ? t[k] : () => {}),
-    set: () => true,
-  })
-  return { ctx: ctx as unknown as Ctx2D, strokes }
+  return strokes
 }
 
 test('an arc whose mate no window shows runs off its own block, clipped, not as a stem', () => {
@@ -149,7 +145,7 @@ test('an arc whose mate no window shows runs off its own block, clipped, not as 
   expect(feed.clippedLinks.count).toBe(1)
   expect(feed.clippedLinks.x2Region[0]).toBe(0)
 
-  const { ctx, strokes } = clipRecordingCtx()
+  const { ctx, ops } = recordingContext()
   drawAlignmentsToCtx(
     ctx,
     {
@@ -158,6 +154,7 @@ test('an arc whose mate no window shows runs off its own block, clipped, not as 
     display.renderBlocks,
     display.renderState,
   )
+  const strokes = strokesUnderClip(ops)
   // The mate at 2000 bp lies along region 0's axis past that block's right
   // edge, where the second window begins.
   const own = display.renderState.linkRegions[0]!

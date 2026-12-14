@@ -1,4 +1,5 @@
 import { packCoverageBinsForGpu } from '@jbrowse/alignments-core'
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import {
   makePileupDataResult,
@@ -14,7 +15,7 @@ import type {
   RenderState,
   CoverageBandSettings,
 } from './rendererTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { RecordedOp } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 /**
  * Interbase marks live in the coverage band, so `showInterbase` can
@@ -37,44 +38,14 @@ const REGION_START = 10_000
 
 // Records what was painted, not how much: an A/B that counted ink would pass a
 // change that moved the triangles rather than dropping them.
-function inkRecordingCtx() {
-  const ink: string[] = []
-  const ctx = {
-    fillRect: (x: number, y: number, w: number, h: number) => {
-      ink.push(`rect ${x} ${y} ${w} ${h}`)
-    },
-    fill: () => {
-      ink.push('fill')
-    },
-    stroke: () => {
-      ink.push('stroke')
-    },
-    strokeRect: () => {
-      ink.push('strokeRect')
-    },
-    moveTo: (x: number, y: number) => {
-      ink.push(`m ${x} ${y}`)
-    },
-    lineTo: (x: number, y: number) => {
-      ink.push(`l ${x} ${y}`)
-    },
-    beginPath() {},
-    closePath() {},
-    ellipse() {},
-    rect() {},
-    clip() {},
-    save() {},
-    restore() {},
-    translate() {},
-    setTransform() {},
-    clearRect() {},
-    setLineDash() {},
-    fillStyle: '',
-    strokeStyle: '',
-    lineWidth: 1,
-  }
-  return { ctx: ctx as unknown as Ctx2D, ink: () => ink.join('|') }
-}
+const INK_OPS = new Set<RecordedOp['op']>([
+  'fillRect',
+  'fill',
+  'stroke',
+  'strokeRect',
+  'moveTo',
+  'lineTo',
+])
 
 // One read, one coverage bin, and one mark in each interbase feed — the count
 // bar and the fixed-size triangle, which answer to the one toggle.
@@ -160,14 +131,17 @@ function state(overrides: TestRenderStateOverrides): RenderState {
 }
 
 function inkFor(overrides: Partial<CoverageBandSettings>) {
-  const { ctx, ink } = inkRecordingCtx()
+  const { ctx, ops } = recordingContext()
   drawAlignmentsToCtx(
     ctx,
     sources(),
     [BLOCK],
     state({ coverage: { height: 50, domainMax: 50, ...overrides } }),
   )
-  return ink()
+  return ops
+    .filter(o => INK_OPS.has(o.op))
+    .map(o => `${o.op} ${o.args.join(' ')}`)
+    .join('|')
 }
 
 describe('the interbase toggle needs the coverage band', () => {

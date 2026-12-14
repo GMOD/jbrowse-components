@@ -1,3 +1,5 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
+
 import { makePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { arcStrokeScale } from '../../features/arcs/arcLineWidth.ts'
 import { buildArcBandFeeds } from '../../features/arcs/bandFeed.ts'
@@ -9,7 +11,6 @@ import { drawAlignmentsToCtx } from './Canvas2DAlignmentsRenderer.ts'
 
 import type { ArcsUploadData } from '../../features/arcs/types.ts'
 import type { AlignmentsSources, RenderState } from './rendererTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 
 /**
  * The clip nesting here is four deep — block, then the coverage, pileup and arc
@@ -27,53 +28,26 @@ import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
  */
 const REGION_START = 10_000
 
-function balanceCountingCtx(throwOn?: keyof Ctx2D) {
-  let depth = 0
-  let maxDepth = 0
-  const raise = (op: string) => {
-    if (op === throwOn) {
-      throw new Error(`boom in ${op}`)
+function balanceCountingCtx(throwOn?: 'fillRect' | 'stroke') {
+  const { ctx, ops } = recordingContext()
+  if (throwOn) {
+    ctx[throwOn] = () => {
+      throw new Error(`boom in ${throwOn}`)
     }
   }
-  const ctx = {
-    save() {
-      depth++
-      maxDepth = Math.max(maxDepth, depth)
-    },
-    restore() {
-      depth--
-    },
-    fillRect: () => {
-      raise('fillRect')
-    },
-    strokeRect: () => {
-      raise('strokeRect')
-    },
-    stroke: () => {
-      raise('stroke')
-    },
-    fill: () => {
-      raise('fill')
-    },
-    beginPath() {},
-    moveTo() {},
-    lineTo() {},
-    closePath() {},
-    ellipse() {},
-    rect() {},
-    clip() {},
-    translate() {},
-    setTransform() {},
-    clearRect() {},
-    setLineDash() {},
-    fillStyle: '',
-    strokeStyle: '',
-    lineWidth: 1,
+  const depths = () => {
+    let depth = 0
+    let max = 0
+    for (const { op } of ops) {
+      depth += op === 'save' ? 1 : op === 'restore' ? -1 : 0
+      max = Math.max(max, depth)
+    }
+    return { depth, max }
   }
   return {
-    ctx: ctx as unknown as Ctx2D,
-    depth: () => depth,
-    max: () => maxDepth,
+    ctx,
+    depth: () => depths().depth,
+    max: () => depths().max,
   }
 }
 

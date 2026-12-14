@@ -1,3 +1,4 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 import { YSCALEBAR_LABEL_OFFSET } from '@jbrowse/wiggle-core/constants'
 
 import { buildJunctionsBandFeeds } from '../../features/junctions/bandFeed.ts'
@@ -378,19 +379,7 @@ describe('the painter', () => {
   // junction that strokes here is in both.
   it('strokes each side inside its own band clip', () => {
     const { feeds, state } = scene([junction(100, 300)], [junction(400, 600)])
-    const calls: string[] = []
-    const ctx = new Proxy(
-      {},
-      {
-        get: (_t, prop) =>
-          typeof prop === 'string'
-            ? (...args: unknown[]) => {
-                calls.push(`${prop}(${args.join(',')})`)
-              }
-            : undefined,
-        set: () => true,
-      },
-    ) as unknown as CanvasRenderingContext2D
+    const { ctx, ops } = recordingContext()
     drawAlignmentsToCtx(
       ctx,
       {
@@ -407,7 +396,9 @@ describe('the painter', () => {
       [],
       state,
     )
-    const marks = calls.filter(c => /^(rect|stroke)\(/.test(c))
+    const marks = ops
+      .filter(o => o.op === 'rect' || o.op === 'stroke')
+      .map(o => `${o.op}(${o.args.join(',')})`)
     expect(marks).toEqual([
       'rect(0,0,1000,100)',
       'stroke()',

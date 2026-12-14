@@ -1,3 +1,4 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 import { extendToMinWidthPx } from '@jbrowse/render-core/shaders/hpmath'
 
 import { buildReadColorCategories } from '../../LinearAlignmentsDisplay/colorUtils.ts'
@@ -6,7 +7,6 @@ import { CHEVRON_PX } from '../../shaders/slang/readChevron.generated.ts'
 import { READ_MARK } from './mark.ts'
 
 import type { RenderState } from '../../LinearAlignmentsDisplay/renderers/rendererTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 // The read pentagon's geometry, Canvas2D against read.slang. Both floor the
@@ -71,26 +71,11 @@ function oneRead(start: number, end: number, strand: number) {
 // The polygon the painter traced, as its vertices rather than a bounding box,
 // so the apex and the two body corners it springs from are each assertable.
 function tracedPath(start: number, end: number, strand: number, rev: boolean) {
-  const pts: [number, number][] = []
-  const ctx = {
-    set fillStyle(_v: string) {},
-    get fillStyle() {
-      return ''
-    },
-    beginPath() {
-      pts.length = 0
-    },
-    moveTo(x: number, y: number) {
-      pts.push([x, y])
-    },
-    lineTo(x: number, y: number) {
-      pts.push([x, y])
-    },
-    closePath() {},
-    fill() {},
-    fillRect() {},
-  } as unknown as Ctx2D
+  const { ctx, ops } = recordingContext()
   READ_MARK.paintBlock(ctx, oneRead(start, end, strand), block(rev), state)
+  const pts = ops
+    .slice(ops.findLastIndex(o => o.op === 'beginPath'))
+    .flatMap(o => (o.op === 'moveTo' || o.op === 'lineTo' ? [o.args] : []))
   return {
     apexX: pts.find(p => p[1] === Y_MID)![0],
     bodyXs: pts.filter(p => p[1] !== Y_MID).map(p => p[0]),

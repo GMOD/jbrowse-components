@@ -1,6 +1,7 @@
 import { resolvePalette } from '@jbrowse/core/ui/palette'
 import { abgrToCssRgba, normalizedRgbToCss } from '@jbrowse/core/util/colorBits'
 import { bpAtPx } from '@jbrowse/render-core/canvas2dUtils'
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import { buildColorPaletteFromPalette } from '../../LinearAlignmentsDisplay/components/alignmentComponentUtils.ts'
 import { makeTestRenderState } from '../../LinearAlignmentsDisplay/testUtils.ts'
@@ -8,7 +9,6 @@ import * as packedColorQuad from '../../shaders/slang/packedColorQuad.generated.
 import { PER_BASE_QUALITY_MARK } from './mark.ts'
 
 import type { PerBaseQualityUploadData } from './types.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 // Pack against draw, which is the third pairing and the one this layer can be
@@ -55,27 +55,10 @@ function block(reversed: boolean): RenderBlock {
   }
 }
 
-function recordingCtx() {
-  const fills: { x: number; w: number; css: string }[] = []
-  let css = ''
-  const ctx = {
-    set fillStyle(v: string) {
-      css = v
-    },
-    get fillStyle() {
-      return css
-    },
-    fillRect(x: number, _y: number, w: number) {
-      fills.push({ x, w, css })
-    },
-  } as unknown as Ctx2D
-  return { ctx, fills }
-}
-
 function painted(reversed: boolean) {
-  const { ctx, fills } = recordingCtx()
+  const { ctx, calls } = recordingContext()
   PER_BASE_QUALITY_MARK.paintBlock(ctx, DATA, block(reversed), STATE)
-  return fills
+  return calls
 }
 
 // A cell packed 0 takes the plain read fill in the shader.
@@ -124,7 +107,7 @@ describe.each([false, true])('reversed: %s', reversed => {
   test('the color is one ramp, not two', () => {
     const fills = painted(reversed)
     for (const [i, instance] of packed().entries()) {
-      expect(fills[i]!.css).toBe(instance.css)
+      expect(fills[i]!.fillStyle).toBe(instance.css)
     }
   })
 })

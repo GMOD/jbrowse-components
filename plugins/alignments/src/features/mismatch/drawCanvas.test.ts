@@ -1,3 +1,5 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
+
 import { TEST_COVERAGE } from '../../LinearAlignmentsDisplay/testUtils.ts'
 import { QUAL_UNAVAILABLE } from '../../shaders/slang/mismatch.consts.generated.ts'
 import { arcStrokeScale } from '../arcs/arcLineWidth.ts'
@@ -10,30 +12,7 @@ import {
 
 import type { RenderState } from '../../LinearAlignmentsDisplay/renderers/rendererTypes.ts'
 import type { MismatchUploadData } from './types.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
-
-// Records the fillStyle in effect at each fillRect, so we can read back the
-// exact CSS color (and its alpha) the mismatch drew with, plus the rect's
-// horizontal extent for the cell-geometry tests.
-function recordingCtx() {
-  const fills: string[] = []
-  const rects: { x: number; w: number }[] = []
-  let currentFill = ''
-  const ctx = {
-    set fillStyle(v: string) {
-      currentFill = v
-    },
-    get fillStyle() {
-      return currentFill
-    },
-    fillRect(x: number, _y: number, w: number) {
-      fills.push(currentFill)
-      rects.push({ x, w })
-    },
-  } as unknown as Ctx2D
-  return { ctx, fills, rects }
-}
 
 // Full RenderState with a red 'A' base color. Only the fields the mismatch
 // mark reads matter; the rest are inert defaults. colors is populated just enough for
@@ -100,9 +79,9 @@ const BLOCK: RenderBlock = {
 }
 
 function drawOne(state: RenderState, qual: number) {
-  const { ctx, fills } = recordingCtx()
+  const { ctx, calls } = recordingContext()
   MISMATCH_MARK.paintBlock(ctx, oneMismatch(qual), BLOCK, state)
-  return fills[0]
+  return calls[0]?.fillStyle
 }
 
 // A mismatch cell must cover its own base in both orientations. `makeBpMapper`
@@ -114,9 +93,9 @@ describe('mismatch cell geometry', () => {
   // BLOCK is bp 100..110 across 100px => 10 px/bp, so bp 100 owns [0,10]
   // forward. Reversed, bp 100 is the rightmost base and owns [90,100].
   const cellFor = (block: RenderBlock) => {
-    const { ctx, rects } = recordingCtx()
+    const { ctx, calls } = recordingContext()
     MISMATCH_MARK.paintBlock(ctx, oneMismatch(60), block, baseState())
-    return rects[0]!
+    return calls[0]!
   }
 
   test('forward block: cell covers its base', () => {
@@ -193,9 +172,9 @@ describe('mismatch visible-row-band cull', () => {
     mismatchQuals: new Uint8Array(rows).fill(60),
   }
   const count = (state: RenderState) => {
-    const { ctx, fills } = recordingCtx()
+    const { ctx, calls } = recordingContext()
     MISMATCH_MARK.paintBlock(ctx, deep, BLOCK, state)
-    return fills.length
+    return calls.length
   }
 
   test('only the ~10 rows in the 100px canvas fill', () => {

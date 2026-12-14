@@ -6,6 +6,10 @@ import {
   packSnpInstances,
 } from '@jbrowse/alignments-core'
 import { MockHal } from '@jbrowse/render-core/hal'
+import {
+  fillRectOps,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import {
   makePileupDataResult,
@@ -191,38 +195,10 @@ function oneRegion(data: PileupDataResult): AlignmentsSources {
 }
 
 function recordingCtx() {
-  const rects: { x: number; y: number; w: number; h: number; fill: string }[] =
-    []
-  let currentFill = ''
+  const { ctx, ops } = recordingContext()
   return {
-    rects,
-    ctx: {
-      set fillStyle(v: string) {
-        currentFill = v
-      },
-      get fillStyle() {
-        return currentFill
-      },
-      fillRect(x: number, y: number, w: number, h: number) {
-        rects.push({ x, y, w, h, fill: currentFill })
-      },
-      setTransform() {},
-      translate() {},
-      clearRect() {},
-      beginPath() {},
-      moveTo() {},
-      lineTo() {},
-      closePath() {},
-      fill() {},
-      save() {},
-      restore() {},
-      rect() {},
-      clip() {},
-      strokeStyle: '',
-      lineWidth: 1,
-      stroke() {},
-      setLineDash() {},
-    } as unknown as CanvasRenderingContext2D,
+    rects: () => fillRectOps(ops),
+    ctx: Object.assign(ctx, { setTransform() {}, clearRect() {} }),
   }
 }
 
@@ -409,7 +385,7 @@ describe('coverage packing parity between GPU and Canvas2D', () => {
     //
     // The first fillRect call is the clearRect from prepareCanvas (full canvas)
     // Then the block clip rect, then coverage rects
-    const allFillRects = rects
+    const allFillRects = rects()
     // Coverage rects should be in the coverage area (y < covH) and narrow (w ~10px per bp)
     const covRects = allFillRects.filter(
       r => r.w > 0 && r.w < 100 && r.h > 0 && r.y < covH && r.y >= 0,
@@ -423,7 +399,7 @@ describe('coverage packing parity between GPU and Canvas2D', () => {
     // applied by drawCoverageBins to close subpixel gaps between bars
     expect(covRects[0]!.w).toBeCloseTo(10.8, 1)
     // Coverage bins should have the coverage color
-    expect(covRects[0]!.fill).toBe(COVERAGE_FILL)
+    expect(covRects[0]!.fillStyle).toBe(COVERAGE_FILL)
 
     // And where the shader puts them. `covSegTopPx` / `covBarHeightPx` are
     // generated from `coverageBand.slang`'s `covSegQuad`, which is the vertex
@@ -437,7 +413,7 @@ describe('coverage packing parity between GPU and Canvas2D', () => {
     // 3e-7 px off the depth written here. That round trip is the GPU's too —
     // the same buffer feeds both — so it is not a divergence between backends.
     const { effectiveH, bottom } = coverageLayout(covH)
-    const barRects = covRects.filter(r => r.fill === COVERAGE_FILL)
+    const barRects = covRects.filter(r => r.fillStyle === COVERAGE_FILL)
     expect(barRects.length).toBe(COVERAGE_DEPTHS.length)
     barRects.forEach((r, i) => {
       const barH = covBarHeightPx(
@@ -449,10 +425,10 @@ describe('coverage packing parity between GPU and Canvas2D', () => {
     })
 
     // SNP segments should have base colors (A=green, C=blue)
-    const snpRects = covRects.filter(r => r.fill !== COVERAGE_FILL)
+    const snpRects = covRects.filter(r => r.fillStyle !== COVERAGE_FILL)
     expect(snpRects.length).toBe(2)
-    expect(snpRects[0]!.fill).toBe('rgba(0,255,0,1)') // baseA
-    expect(snpRects[1]!.fill).toBe('rgba(0,0,255,1)') // baseC
+    expect(snpRects[0]!.fillStyle).toBe('rgba(0,255,0,1)') // baseA
+    expect(snpRects[1]!.fillStyle).toBe('rgba(0,0,255,1)') // baseC
   })
 })
 

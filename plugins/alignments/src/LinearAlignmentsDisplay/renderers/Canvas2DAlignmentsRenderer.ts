@@ -25,7 +25,7 @@ import type {
   RenderBlock,
   SectionSource,
 } from './rendererTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { MarkContext2D } from '@jbrowse/render-core/marks'
 
 // One region key's feeds: the laid-out payload the pileup marks read, absent
 // for a connections-only region, and the coverage band's region,
@@ -81,7 +81,7 @@ function buildAlignmentsRegionMap(
  * SvgCanvas for vector). Used by SVG export as a single call.
  */
 export function drawAlignmentsToCtx(
-  ctx: Ctx2D,
+  ctx: MarkContext2D,
   sources: AlignmentsSources,
   blocks: RenderBlock[],
   state: DisplayRenderState,
@@ -140,7 +140,7 @@ export class Canvas2DAlignmentsRenderer
  * upload state; renderSvg.tsx calls it directly with an SvgCanvas.
  */
 export function drawAlignmentBlocks(
-  ctx: Ctx2D,
+  ctx: MarkContext2D,
   { regions, sections }: Canvas2DRegionMap,
   blocks: RenderBlock[],
   state: DisplayRenderState,
@@ -235,7 +235,7 @@ export function drawAlignmentBlocks(
 // The bands over the blocks, in `forEachBandPass`' order, which the GPU
 // renderer draws too.
 function paintBands(
-  ctx: Ctx2D,
+  ctx: MarkContext2D,
   sections: readonly SectionSource[],
   blocks: RenderBlock[],
   state: DisplayRenderState,

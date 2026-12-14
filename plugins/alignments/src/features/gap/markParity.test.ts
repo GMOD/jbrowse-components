@@ -1,4 +1,5 @@
 import { backToFront } from '@jbrowse/render-core/marks'
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import {
   GAP_DELETION,
@@ -9,7 +10,6 @@ import { DELETION_MARK, SKIP_MARK, gapHit } from './mark.ts'
 
 import type { RenderState } from '../../LinearAlignmentsDisplay/renderers/rendererTypes.ts'
 import type { GapUploadData } from './types.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 // Draw against hit test, which is the gate this repo did not have: every parity
@@ -81,27 +81,6 @@ function block(reversed: boolean): RenderBlock {
   }
 }
 
-interface Rect {
-  x: number
-  y: number
-  w: number
-  h: number
-}
-
-function recordingCtx() {
-  const rects: Rect[] = []
-  const ctx = {
-    set fillStyle(_v: string) {},
-    get fillStyle() {
-      return ''
-    },
-    fillRect(x: number, y: number, w: number, h: number) {
-      rects.push({ x, y, w, h })
-    },
-  } as unknown as Ctx2D
-  return { ctx, rects }
-}
-
 // One instance's payload, so the rect the painter drew for it is unambiguous —
 // the painter holds no state across instances, so drawing one alone is what it
 // would have drawn in the crowd.
@@ -115,10 +94,10 @@ function oneGap(index: number): GapUploadData {
 }
 
 function drawnRect(index: number, reversed: boolean) {
-  const { ctx, rects } = recordingCtx()
+  const { ctx, calls } = recordingContext()
   const mark = GAPS.gapTypes[index] === GAP_SKIP ? SKIP_MARK : DELETION_MARK
   mark.paintBlock(ctx, oneGap(index), block(reversed), state())
-  return rects[0]
+  return calls[0]
 }
 
 // The hit chain's gap step: one scan per mark, the larger index winning, with
@@ -212,9 +191,9 @@ test('with frequency filtering off it answers again', () => {
 // `showMismatches` off takes the deletion mark with it, and the hit test has to
 // go with the paint: both read the mark's one `enabled`.
 test('an undrawn deletion mark answers nothing while introns still do', () => {
-  const { ctx, rects } = recordingCtx()
+  const { ctx, calls } = recordingContext()
   SKIP_MARK.paintBlock(ctx, GAPS, block(false), state())
-  expect(rects).toHaveLength(1)
+  expect(calls).toHaveLength(1)
   expect(hitTestGap(50, 2, false, false, true)).toBeUndefined()
   expect(hitTestGap(30, 1, false, false, true)?.type).toBe('skip')
 })

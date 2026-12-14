@@ -4,6 +4,7 @@ import {
   readSnpSegments,
 } from '@jbrowse/alignments-core'
 import { MockHal } from '@jbrowse/render-core/hal'
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 import { UNIFORM_OFFSET_F32 } from '@jbrowse/render-core/shaders/coverageSnp'
 
 import { makePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
@@ -55,13 +56,7 @@ function stacked() {
 }
 
 function drawnColorTypes(minFrequency: number) {
-  const calls: string[] = []
-  const ctx = {
-    fillRect: () => {},
-    set fillStyle(v: string) {
-      calls.push(v)
-    },
-  } as unknown as CanvasRenderingContext2D
+  const { ctx, calls } = recordingContext()
   drawSnpSegments(
     ctx,
     stacked(),
@@ -73,7 +68,7 @@ function drawnColorTypes(minFrequency: number) {
     100,
     minFrequency,
   )
-  return calls
+  return calls.map(c => c.fillStyle)
 }
 
 describe('the coverage band allele-fraction floor on Canvas2D', () => {

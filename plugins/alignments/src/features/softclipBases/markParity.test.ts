@@ -1,10 +1,10 @@
 import { backToFront } from '@jbrowse/render-core/marks'
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import { makeTestRenderState } from '../../LinearAlignmentsDisplay/testUtils.ts'
 import { SOFTCLIP_BASES_MARK } from './mark.ts'
 
 import type { SoftclipBasesUploadData } from './types.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 // Draw against hit test, on the layer whose whole reason to have a hit test is
@@ -49,20 +49,6 @@ function block(reversed: boolean): RenderBlock {
   }
 }
 
-function recordingCtx() {
-  const rects: { x: number; w: number }[] = []
-  const ctx = {
-    set fillStyle(_v: string) {},
-    get fillStyle() {
-      return ''
-    },
-    fillRect(x: number, _y: number, w: number) {
-      rects.push({ x, w })
-    },
-  } as unknown as Ctx2D
-  return { ctx, rects }
-}
-
 function oneCell(index: number): SoftclipBasesUploadData {
   return {
     softclipBasePositions: CELLS.softclipBasePositions.slice(index, index + 1),
@@ -72,9 +58,9 @@ function oneCell(index: number): SoftclipBasesUploadData {
 }
 
 function drawnCell(index: number, reversed: boolean) {
-  const { ctx, rects } = recordingCtx()
+  const { ctx, calls } = recordingContext()
   SOFTCLIP_BASES_MARK.paintBlock(ctx, oneCell(index), block(reversed), STATE)
-  return rects[0]!
+  return calls[0]!
 }
 
 function hitAt(canvasX: number, canvasY: number, reversed: boolean) {

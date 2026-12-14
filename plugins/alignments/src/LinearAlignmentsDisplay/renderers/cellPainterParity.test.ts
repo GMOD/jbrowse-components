@@ -1,3 +1,5 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
+
 import { MISMATCH_MARK } from '../../features/mismatch/mark.ts'
 import { MODIFICATION_MARK } from '../../features/modification/mark.ts'
 import { PER_BASE_LETTER_MARK } from '../../features/perBaseLetter/mark.ts'
@@ -7,7 +9,6 @@ import { makeTestRenderState } from '../testUtils.ts'
 
 import type { BaseLayerField } from '../../shared/types.ts'
 import type { PileupMark } from './pileupMarks.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 // The five marks that fill one rect per base. They are one `cell` pivot in
@@ -33,22 +34,6 @@ const FORWARD_LEFT = 100
 // forward cell mirrored, seam overdraw included.
 const REVERSED_LEFT = 80
 const REVERSED_RIGHT = 100
-
-function recordingCtx() {
-  const rects: { x: number; w: number }[] = []
-  return {
-    rects,
-    ctx: {
-      set fillStyle(_v: string) {},
-      get fillStyle() {
-        return ''
-      },
-      fillRect(x: number, _y: number, w: number) {
-        rects.push({ x, w })
-      },
-    } as unknown as Ctx2D,
-  }
-}
 
 const STATE = makeTestRenderState({
   showMismatches: true,
@@ -125,7 +110,7 @@ const MARKS: {
 ]
 
 function cellFor(p: (typeof MARKS)[number], reversed: boolean) {
-  const { ctx, rects } = recordingCtx()
+  const { ctx, calls } = recordingContext()
   const block: RenderBlock = {
     displayedRegionIndex: 0,
     start: START,
@@ -138,8 +123,8 @@ function cellFor(p: (typeof MARKS)[number], reversed: boolean) {
     ...STATE,
     basesField: p.basesField ?? STATE.basesField,
   })
-  expect(rects).toHaveLength(1)
-  return rects[0]!
+  expect(calls).toHaveLength(1)
+  return calls[0]!
 }
 
 describe.each(MARKS)('$name cell geometry', p => {

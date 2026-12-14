@@ -1,4 +1,8 @@
 import { abgrToCssRgba } from '@jbrowse/render-core/marks/colorFill'
+import {
+  fillRectOps,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 import { CLIP_STRIP_COLOR } from '@jbrowse/render-core/shaders/clipStripConsts'
 import { SCALE_TYPE_LINEAR } from '@jbrowse/wiggle-core'
 
@@ -28,28 +32,8 @@ function packBins(depths: number[], startPos: number, binSize = 1) {
 }
 
 function makeCtx() {
-  const calls: { method: string; args: unknown[] }[] = []
-  let currentFill = ''
-  const ctx = {
-    get fillStyle() {
-      return currentFill
-    },
-    set fillStyle(v: string) {
-      currentFill = v
-      calls.push({ method: 'fillStyle', args: [v] })
-    },
-    fillRect(x: number, y: number, w: number, h: number) {
-      calls.push({ method: 'fillRect', args: [x, y, w, h] })
-    },
-    beginPath() {},
-    moveTo(x: number, y: number) {
-      calls.push({ method: 'moveTo', args: [x, y] })
-    },
-    lineTo() {},
-    closePath() {},
-    fill() {},
-  }
-  return { calls, ctx: ctx as unknown as CanvasRenderingContext2D }
+  const { ctx, ops } = recordingContext()
+  return { ctx, ops, rects: () => fillRectOps(ops) }
 }
 
 describe('coverageLayout', () => {
@@ -106,7 +90,7 @@ describe('clipKindColor', () => {
 
 describe('drawCoverageClipStrips', () => {
   it('marks only the bins over the domain max, across the bar top', () => {
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawCoverageClipStrips(
       ctx,
       packCoverageBinsForGpu(new Float32Array([4, 20, 8]), 20, 100, 3),
@@ -121,13 +105,9 @@ describe('drawCoverageClipStrips', () => {
       200,
       1,
     )
-    const rects = calls.filter(c => c.method === 'fillRect')
-    expect(rects).toHaveLength(1)
-    const [x, y, w, h] = rects[0]!.args as number[]
     // the second bin's span, 2 px down from the band's 5 px top inset
-    expect([x, y, w, h]).toEqual([10, 5, 10, 2])
-    expect(calls.find(c => c.method === 'fillStyle')!.args).toEqual([
-      abgrToCssRgba(CLIP_STRIP_COLOR),
+    expect(rects()).toEqual([
+      { x: 10, y: 5, w: 10, h: 2, fillStyle: abgrToCssRgba(CLIP_STRIP_COLOR) },
     ])
   })
 })
@@ -144,7 +124,7 @@ describe('drawCoverageBins', () => {
   it('un-bakes relDepth against the region peak', () => {
     // relDepth 0.5 of a peak of 8 is depth 4: effectiveH 40, bottom 45, so the
     // bar spans y=[45 - (4/10)*40, 45] = [29, 45] on a 0..10 domain.
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawCoverageBins(
       ctx,
       packCoverageBinsForGpu(new Float32Array([4]), 8, 100, 1),
@@ -156,8 +136,7 @@ describe('drawCoverageBins', () => {
       200,
       1,
     )
-    const [, y, , h] = calls.find(c => c.method === 'fillRect')!
-      .args as number[]
+    const { y, h } = rects()[0]!
     expect(y).toBeCloseTo(29)
     expect(h).toBeCloseTo(16)
   })
@@ -166,7 +145,7 @@ describe('drawCoverageBins', () => {
   // whole bin — the same `binSize` the shader's uniform gets. Drawing bp-wide
   // bars off a binned buffer left the band as a comb of gaps.
   it('spans binSize bp, not one', () => {
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawCoverageBins(
       ctx,
       packBins([0.5], 100, 4),
@@ -178,22 +157,21 @@ describe('drawCoverageBins', () => {
       200,
       4,
     )
-    const [x, , w] = calls.find(c => c.method === 'fillRect')!.args as number[]
-    expect({ x, w }).toEqual({ x: 0, w: 40 })
+    expect(rects()[0]).toMatchObject({ x: 0, w: 40 })
   })
 
   it('draws a packed bin to the right height + width', () => {
     // depth 0.8: coverageHeight 50 → effectiveH 40, bottom 45, so the bar spans
     // y=[45-0.8*40, 45] = [13, 45], height 32. Round-trips pack → draw.
     const buf = packBins([0.8, 0.5], 100)
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     const bpToX = (bp: number) => (bp - 100) * 10
 
     drawCoverageBins(ctx, buf, identity, 1, 50, 'blue', bpToX, 200, 1)
 
-    const fillCalls = calls.filter(c => c.method === 'fillRect')
+    const fillCalls = rects()
     expect(fillCalls.length).toBe(2)
-    const [x, y, w, h] = fillCalls[0]!.args as number[]
+    const { x, y, w, h } = fillCalls[0]!
     expect(x).toBe(0)
     expect(w).toBe(10)
     expect(y).toBeCloseTo(13)
@@ -202,20 +180,19 @@ describe('drawCoverageBins', () => {
 
   it('applies width compensation so adjacent bars overlap', () => {
     const buf = packBins([0.5], 100)
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     const bpToX = (bp: number) => (bp - 100) * 10
 
     drawCoverageBins(ctx, buf, identity, 1, 50, 'blue', bpToX, 200, 1, 0.8)
 
-    const fillCall = calls.find(c => c.method === 'fillRect')
-    expect(fillCall!.args[2]).toBe(10.8)
+    expect(rects()[0]!.w).toBe(10.8)
   })
 
   // Bins paint in bp order, right to left on a reversed block, so the pad has
   // to land on the bin painted next rather than the one already painted.
   it('pads toward the next bin painted, mirrored on a reversed block', () => {
-    const rects = (bpToX: (bp: number) => number) => {
-      const { ctx, calls } = makeCtx()
+    const paintedRects = (bpToX: (bp: number) => number) => {
+      const { ctx, rects } = makeCtx()
       const buf = packBins([0.5, 0.6, 0.7], 100)
       drawCoverageBins(ctx, buf, identity, 1, 50, 'blue', bpToX, 200, 1, 0.8)
       drawCoverageClipStrips(
@@ -233,33 +210,30 @@ describe('drawCoverageBins', () => {
         1,
         0.8,
       )
-      return calls
-        .filter(c => c.method === 'fillRect')
-        .map(c => c.args as number[])
+      return rects()
     }
-    const forward = rects(bp => (bp - 100) * 10)
-    const reversed = rects(bp => 200 - (bp - 100) * 10)
+    const forward = paintedRects(bp => (bp - 100) * 10)
+    const reversed = paintedRects(bp => 200 - (bp - 100) * 10)
     expect(forward).toHaveLength(6)
-    reversed.forEach(([x, y, w, h], i) => {
-      const [fx, fy, fw, fh] = forward[i]!
-      expect(x).toBeCloseTo(200 - fx! - fw!)
-      expect([y, w, h]).toEqual([fy, fw, fh])
+    reversed.forEach(({ x, y, w, h }, i) => {
+      const f = forward[i]!
+      expect(x).toBeCloseTo(200 - f.x - f.w)
+      expect([y, w, h]).toEqual([f.y, f.w, f.h])
     })
   })
 
   it('skips bins outside viewport', () => {
     const buf = packBins([0.5], 1000)
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     const bpToX = (bp: number) => (bp - 1000) * 10 + 500
 
     drawCoverageBins(ctx, buf, identity, 1, 50, 'blue', bpToX, 200, 1)
 
-    const fillCalls = calls.filter(c => c.method === 'fillRect')
-    expect(fillCalls.length).toBe(0)
+    expect(rects()).toHaveLength(0)
   })
 
   it('does nothing with zero bins', () => {
-    const { ctx, calls } = makeCtx()
+    const { ctx, ops } = makeCtx()
     drawCoverageBins(
       ctx,
       new ArrayBuffer(0),
@@ -271,7 +245,8 @@ describe('drawCoverageBins', () => {
       200,
       1,
     )
-    expect(calls.length).toBe(0)
+    expect(ops).toHaveLength(0)
+    expect(ctx.fillStyle).toBe('')
   })
 
   // The seam fudge is a width, not a vote on whether the bar is sub-pixel.
@@ -284,7 +259,7 @@ describe('drawCoverageBins', () => {
     // 0.5 px per bp: the bar is sub-pixel, but 0.5 + 0.8 is not.
     const bpToX = (bp: number) => (bp - 100) * 0.5
     const left = (compensation: number) => {
-      const { ctx, calls } = makeCtx()
+      const { ctx, rects } = makeCtx()
       drawCoverageBins(
         ctx,
         packBins([0.5], 100),
@@ -297,7 +272,7 @@ describe('drawCoverageBins', () => {
         1,
         compensation,
       )
-      return (calls.find(c => c.method === 'fillRect')!.args as number[])[0]!
+      return rects()[0]!.x
     }
     // midpoint 0.25, minus half of the 1px minimum
     expect(left(0)).toBeCloseTo(-0.25)
@@ -339,8 +314,7 @@ describe('drawCoverageBins', () => {
       bpToX,
       200,
     )
-    const x = (c: ReturnType<typeof makeCtx>) =>
-      (c.calls.find(f => f.method === 'fillRect')!.args as number[])[0]!
+    const x = (c: ReturnType<typeof makeCtx>) => c.rects()[0]!.x
     expect(x(bar)).toBeCloseTo(x(snp))
   })
 })
@@ -383,7 +357,7 @@ describe('drawSnpSegments', () => {
 
   it('draws segments with correct colors', () => {
     const buf = makeSnpBuf(100, 0.5, 0.3, 1, 1)
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawSnpSegments(
       ctx,
       buf,
@@ -394,15 +368,14 @@ describe('drawSnpSegments', () => {
       bp => bp - 100,
       200,
     )
-    const styleCalls = calls.filter(c => c.method === 'fillStyle')
-    expect(styleCalls.some(c => c.args[0] === 'red')).toBe(true)
+    expect(rects().some(r => r.fillStyle === 'red')).toBe(true)
   })
 
   it('linear scale: positions SNP as fraction of per-position bar', () => {
     // totalDepth=domainMax=100, so bar fills the whole effectiveH.
     // yOffset=0, segHeight=0.3 (30% of this position's bar) → 30% of effectiveH.
     const buf = makeSnpBuf(100, 0, 0.3, 1, 1)
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawSnpSegments(
       ctx,
       buf,
@@ -413,9 +386,8 @@ describe('drawSnpSegments', () => {
       bp => bp - 100,
       200,
     )
-    const rects = calls.filter(c => c.method === 'fillRect')
-    expect(rects).toHaveLength(1)
-    const [, y, , h] = rects[0]!.args as number[]
+    expect(rects()).toHaveLength(1)
+    const { y, h } = rects()[0]!
     expect(y).toBeCloseTo(bottom - 0.3 * effectiveH, 5)
     expect(h).toBeCloseTo(0.3 * effectiveH, 5)
   })
@@ -432,7 +404,7 @@ describe('drawSnpSegments', () => {
     const buf = makeSnpBuf(100, 0, 0.1, 1, totalDepth / domainMax)
     const logNormalize = (d: number) =>
       Math.log2(Math.max(d, 1)) / Math.log2(Math.max(domainMax, 1))
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawSnpSegments(
       ctx,
       buf,
@@ -443,9 +415,8 @@ describe('drawSnpSegments', () => {
       bp => bp - 100,
       200,
     )
-    const rects = calls.filter(c => c.method === 'fillRect')
-    expect(rects).toHaveLength(1)
-    const [, , , h] = rects[0]!.args as number[]
+    expect(rects()).toHaveLength(1)
+    const { h } = rects()[0]!
     expect(h).toBeCloseTo(0.1 * expectedBarH, 5)
   })
 
@@ -454,7 +425,7 @@ describe('drawSnpSegments', () => {
     const totalDepth = 100
     const buf = makeSnpBuf(100, 0, 0.1, 1, totalDepth / domainMax)
 
-    const { ctx: linCtx, calls: linCalls } = makeCtx()
+    const { ctx: linCtx, rects: linRects } = makeCtx()
     drawSnpSegments(
       linCtx,
       buf,
@@ -468,7 +439,7 @@ describe('drawSnpSegments', () => {
 
     const logNorm = (d: number) =>
       Math.log2(Math.max(d, 1)) / Math.log2(Math.max(domainMax, 1))
-    const { ctx: logCtx, calls: logCalls } = makeCtx()
+    const { ctx: logCtx, rects: logRects } = makeCtx()
     drawSnpSegments(
       logCtx,
       buf,
@@ -480,12 +451,8 @@ describe('drawSnpSegments', () => {
       200,
     )
 
-    const linH = (
-      linCalls.find(c => c.method === 'fillRect')!.args as number[]
-    )[3]!
-    const logH = (
-      logCalls.find(c => c.method === 'fillRect')!.args as number[]
-    )[3]!
+    const linH = linRects()[0]!.h
+    const logH = logRects()[0]!.h
     expect(logH).toBeGreaterThan(linH)
   })
 })
@@ -522,7 +489,7 @@ describe('drawModCovSegments', () => {
 
   it('draws with 1bp width at high zoom', () => {
     const buf = makeModCovBuf(100, 0.5, 0.3, 255, 0, 0, 255, 1)
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawModCovSegments(
       ctx,
       buf,
@@ -532,15 +499,15 @@ describe('drawModCovSegments', () => {
       bp => (bp - 100) * 10,
       200,
     )
-    const fillCalls = calls.filter(c => c.method === 'fillRect')
+    const fillCalls = rects()
     expect(fillCalls.length).toBe(1)
-    const [, , w] = fillCalls[0]!.args as [number, number, number, number]
+    const { w } = fillCalls[0]!
     expect(w).toBe(10)
   })
 
   it('clamps width to 1px at low zoom', () => {
     const buf = makeModCovBuf(100, 0.5, 0.3, 255, 0, 0, 255, 1)
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawModCovSegments(
       ctx,
       buf,
@@ -550,15 +517,15 @@ describe('drawModCovSegments', () => {
       bp => (bp - 100) * 0.1,
       200,
     )
-    const fillCalls = calls.filter(c => c.method === 'fillRect')
+    const fillCalls = rects()
     expect(fillCalls.length).toBe(1)
-    const [, , w] = fillCalls[0]!.args as [number, number, number, number]
+    const { w } = fillCalls[0]!
     expect(w).toBe(1)
   })
 
   it('unpacks color correctly', () => {
     const buf = makeModCovBuf(100, 0.5, 0.3, 200, 100, 50, 255, 1)
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawModCovSegments(
       ctx,
       buf,
@@ -568,13 +535,12 @@ describe('drawModCovSegments', () => {
       bp => (bp - 100) * 5,
       200,
     )
-    const styleCall = calls.find(c => c.method === 'fillStyle')
-    expect(styleCall?.args[0]).toBe('rgba(200,100,50,1)')
+    expect(rects()[0]?.fillStyle).toBe('rgba(200,100,50,1)')
   })
 
   it('linear scale: positions mod segment as fraction of per-position bar', () => {
     const buf = makeModCovBuf(100, 0, 0.3, 200, 100, 50, 255, 1)
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawModCovSegments(
       ctx,
       buf,
@@ -584,9 +550,8 @@ describe('drawModCovSegments', () => {
       bp => bp - 100,
       200,
     )
-    const rects = calls.filter(c => c.method === 'fillRect')
-    expect(rects).toHaveLength(1)
-    const [, y, , h] = rects[0]!.args as number[]
+    expect(rects()).toHaveLength(1)
+    const { y, h } = rects()[0]!
     expect(y).toBeCloseTo(bottom - 0.3 * effectiveH, 5)
     expect(h).toBeCloseTo(0.3 * effectiveH, 5)
   })
@@ -609,7 +574,7 @@ describe('drawModCovSegments', () => {
     )
     const logNormalize = (d: number) =>
       Math.log2(Math.max(d, 1)) / Math.log2(Math.max(domainMax, 1))
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawModCovSegments(
       ctx,
       buf,
@@ -619,9 +584,8 @@ describe('drawModCovSegments', () => {
       bp => bp - 100,
       200,
     )
-    const rects = calls.filter(c => c.method === 'fillRect')
-    expect(rects).toHaveLength(1)
-    const [, , , h] = rects[0]!.args as number[]
+    expect(rects()).toHaveLength(1)
+    const { h } = rects()[0]!
     expect(h).toBeCloseTo(0.1 * expectedBarH, 5)
   })
 
@@ -639,7 +603,7 @@ describe('drawModCovSegments', () => {
       totalDepth / domainMax,
     )
 
-    const { ctx: linCtx, calls: linCalls } = makeCtx()
+    const { ctx: linCtx, rects: linRects } = makeCtx()
     drawModCovSegments(
       linCtx,
       buf,
@@ -652,7 +616,7 @@ describe('drawModCovSegments', () => {
 
     const logNorm = (d: number) =>
       Math.log2(Math.max(d, 1)) / Math.log2(Math.max(domainMax, 1))
-    const { ctx: logCtx, calls: logCalls } = makeCtx()
+    const { ctx: logCtx, rects: logRects } = makeCtx()
     drawModCovSegments(
       logCtx,
       buf,
@@ -663,12 +627,8 @@ describe('drawModCovSegments', () => {
       200,
     )
 
-    const linH = (
-      linCalls.find(c => c.method === 'fillRect')!.args as number[]
-    )[3]!
-    const logH = (
-      logCalls.find(c => c.method === 'fillRect')!.args as number[]
-    )[3]!
+    const linH = linRects()[0]!.h
+    const logH = logRects()[0]!.h
     expect(logH).toBeGreaterThan(linH)
   })
 })
@@ -714,7 +674,7 @@ describe('drawInterbaseSegments', () => {
   }
 
   function draw(bpToX: (bp: number) => number, domainMax = DOMAIN_MAX) {
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawInterbaseSegments(
       ctx,
       oneSegment(),
@@ -725,14 +685,14 @@ describe('drawInterbaseSegments', () => {
       COV_HEIGHT,
       domainMax,
     )
-    return calls.filter(c => c.method === 'fillRect')
+    return rects()
   }
 
   it('draws the pixel column nearest the bp boundary', () => {
     // Both edges snap to whole px past the triangle's tip row floor(4.5) = 4:
     // top 4, bottom 4 + 40 = 44.
-    expect(draw(bp => bp - 49.7)[0]!.args).toEqual([50, 4, 1, 40])
-    expect(draw(bp => bp - 50)[0]!.args).toEqual([50, 4, 1, 40])
+    expect(draw(bp => bp - 49.7)[0]).toMatchObject({ x: 50, y: 4, w: 1, h: 40 })
+    expect(draw(bp => bp - 50)[0]).toMatchObject({ x: 50, y: 4, w: 1, h: 40 })
   })
 
   it.each([
@@ -755,7 +715,7 @@ describe('drawInterbaseSegments', () => {
 
   // Each rect with the fill it was painted in.
   function painted(domainMax: number, buffer = oneSegment()) {
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawInterbaseSegments(
       ctx,
       buffer,
@@ -766,16 +726,7 @@ describe('drawInterbaseSegments', () => {
       COV_HEIGHT,
       domainMax,
     )
-    const rects: unknown[][] = []
-    let fill: unknown
-    for (const c of calls) {
-      if (c.method === 'fillStyle') {
-        fill = c.args[0]
-      } else if (c.method === 'fillRect') {
-        rects.push([fill, ...c.args])
-      }
-    }
-    return rects
+    return rects().map(r => [r.fillStyle, r.x, r.y, r.w, r.h])
   }
   const STRIP = abgrToCssRgba(CLIP_STRIP_COLOR)
 
@@ -854,7 +805,7 @@ describe('reversed blocks', () => {
   const rev = (bp: number) => VIEW - (bp - 100) * 10
 
   function widthAndX(bpToX: (bp: number) => number) {
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawCoverageBins(
       ctx,
       packBins([0.5], 100),
@@ -866,8 +817,8 @@ describe('reversed blocks', () => {
       VIEW,
       1,
     )
-    const [x, , w] = calls.find(c => c.method === 'fillRect')!.args as number[]
-    return { x: x!, w: w! }
+    const { x, w } = rects()[0]!
+    return { x, w }
   }
 
   it('drawCoverageBins spans a full bin, not a 1px sliver', () => {
@@ -896,11 +847,10 @@ describe('reversed blocks', () => {
       insertion: 'purple',
     }
     const draw = (bpToX: (bp: number) => number) => {
-      const { ctx, calls } = makeCtx()
+      const { ctx, rects } = makeCtx()
       drawSnpSegments(ctx, buf, identity, 1, 50, colors, bpToX, VIEW)
-      const [x, , w] = calls.find(c => c.method === 'fillRect')!
-        .args as number[]
-      return { x: x!, w: w! }
+      const { x, w } = rects()[0]!
+      return { x, w }
     }
     expect(draw(fwd)).toEqual({ x: 0, w: 10 })
     expect(draw(rev)).toEqual({ x: 190, w: 10 })
@@ -909,7 +859,7 @@ describe('reversed blocks', () => {
   it('a bin straddling the left viewport edge is not culled when reversed', () => {
     // bp 119 sits at reversed screen [0,10] — fully visible. The old cull
     // (`px2 < 0`, assuming px < px2) compared the wrong edge and dropped it.
-    const { ctx, calls } = makeCtx()
+    const { ctx, rects } = makeCtx()
     drawCoverageBins(
       ctx,
       packBins([0.5], 119),
@@ -921,6 +871,6 @@ describe('reversed blocks', () => {
       VIEW,
       1,
     )
-    expect(calls.filter(c => c.method === 'fillRect').length).toBe(1)
+    expect(rects()).toHaveLength(1)
   })
 })

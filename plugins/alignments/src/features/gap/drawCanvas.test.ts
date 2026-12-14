@@ -1,3 +1,5 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
+
 import {
   GAP_DELETION,
   GAP_SKIP,
@@ -7,22 +9,7 @@ import { DELETION_MARK, SKIP_MARK } from './mark.ts'
 
 import type { RenderState } from '../../LinearAlignmentsDisplay/renderers/rendererTypes.ts'
 import type { GapTypeCode, GapUploadData } from './types.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
-
-function recordingCtx() {
-  const rects: { x: number; w: number }[] = []
-  const ctx = {
-    set fillStyle(_v: string) {},
-    get fillStyle() {
-      return ''
-    },
-    fillRect(x: number, _y: number, w: number) {
-      rects.push({ x, w })
-    },
-  } as unknown as Ctx2D
-  return { ctx, rects }
-}
 
 function baseState(overrides: Partial<RenderState> = {}): RenderState {
   return {
@@ -68,9 +55,9 @@ const BLOCK: RenderBlock = {
 // only its own kind` below.
 function rectFor(gap: GapUploadData, block: RenderBlock = BLOCK) {
   const mark = gap.gapTypes[0] === GAP_SKIP ? SKIP_MARK : DELETION_MARK
-  const { ctx, rects } = recordingCtx()
+  const { ctx, calls } = recordingContext()
   mark.paintBlock(ctx, gap, block, baseState())
-  return rects[0]!
+  return calls[0]!
 }
 
 // gap.slang widens a sub-pixel gap through `expandMinWidthX`, which centers the
@@ -129,9 +116,9 @@ describe('each mark draws only its own kind', () => {
   }
 
   function drawnWidths(mark: typeof SKIP_MARK) {
-    const { ctx, rects } = recordingCtx()
+    const { ctx, calls } = recordingContext()
     mark.paintBlock(ctx, both, BLOCK, baseState())
-    return rects.map(r => r.w)
+    return calls.map(r => r.w)
   }
 
   // bp 1040..1060 is 20bp at 4bp/px => 5px. bp 1100..1200 is 100bp => 25px.

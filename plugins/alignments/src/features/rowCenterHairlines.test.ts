@@ -1,8 +1,9 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
+
 import { makeTestRenderState } from '../LinearAlignmentsDisplay/testUtils.ts'
 import { GAP_SKIP } from '../shaders/slang/gap.consts.generated.ts'
 import { SKIP_MARK } from './gap/mark.ts'
 
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 const BLOCK: RenderBlock = {
@@ -12,17 +13,6 @@ const BLOCK: RenderBlock = {
   screenStartPx: 0,
   screenEndPx: 100,
   reversed: false,
-}
-
-function recordingCtx() {
-  const fills: { y: number; h: number }[] = []
-  const ctx = {
-    fillStyle: '',
-    fillRect(_x: number, y: number, _w: number, h: number) {
-      fills.push({ y, h })
-    },
-  } as unknown as Ctx2D
-  return { ctx, fills }
 }
 
 // The pixel row an intron centerline paints on `row`, as its Canvas2D painter
@@ -36,7 +26,7 @@ function intronRow(featureHeight: number, scrollTop: number, row: number) {
     canvasHeight: 1000,
     unit: 'chain',
   })
-  const { ctx, fills } = recordingCtx()
+  const { ctx, calls } = recordingContext()
   SKIP_MARK.paintBlock(
     ctx,
     {
@@ -48,7 +38,7 @@ function intronRow(featureHeight: number, scrollTop: number, row: number) {
     BLOCK,
     state,
   )
-  return fills[0]!
+  return calls[0]!
 }
 
 // Fit mode squeezes reads to fractional heights and a scroll can land between

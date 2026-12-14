@@ -1,3 +1,5 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
+
 import { makePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { arcStrokeScale } from '../../features/arcs/arcLineWidth.ts'
 import { OPAQUE_MISMATCHES } from '../../features/mismatch/qualityOpacity.ts'
@@ -7,6 +9,7 @@ import { Canvas2DAlignmentsRenderer } from './Canvas2DAlignmentsRenderer.ts'
 
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types.ts'
 import type { RenderState } from './rendererTypes.ts'
+import type { RecordedOp } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 Object.defineProperty(globalThis, 'devicePixelRatio', {
   value: 1,
@@ -71,44 +74,14 @@ interface Mark {
   w: number
 }
 
-function recordingCtx() {
-  const marks: Mark[] = []
-  return {
-    marks,
-    ctx: {
-      set fillStyle(_v: string) {},
-      get fillStyle() {
-        return ''
-      },
-      set strokeStyle(_v: string) {},
-      get strokeStyle() {
-        return ''
-      },
-      lineWidth: 1,
-      fillRect(x: number, y: number, w: number) {
-        marks.push({ kind: 'rect', x, y, w })
-      },
-      strokeRect() {},
-      setTransform() {},
-      translate() {},
-      clearRect() {},
-      beginPath() {},
-      moveTo(x: number, y: number) {
-        marks.push({ kind: 'vertex', x, y, w: 0 })
-      },
-      lineTo(x: number, y: number) {
-        marks.push({ kind: 'vertex', x, y, w: 0 })
-      },
-      closePath() {},
-      fill() {},
-      stroke() {},
-      save() {},
-      restore() {},
-      // `rect()` is the clip path, not content — excluded on purpose.
-      rect() {},
-      clip() {},
-    } as unknown as CanvasRenderingContext2D,
-  }
+function marksOf(ops: readonly RecordedOp[]) {
+  return ops.flatMap((o): Mark[] =>
+    o.op === 'fillRect'
+      ? [{ kind: 'rect', x: o.args[0], y: o.args[1], w: o.args[2] }]
+      : o.op === 'moveTo' || o.op === 'lineTo'
+        ? [{ kind: 'vertex', x: o.args[0], y: o.args[1], w: 0 }]
+        : [],
+  )
 }
 
 // Two reads on separate rows (opposite strands, so both chevron directions are
@@ -275,9 +248,9 @@ function state(overrides: Partial<RenderState> = {}): RenderState {
 }
 
 function drawAt(reversed: boolean, overrides: Partial<RenderState> = {}) {
-  const { ctx, marks } = recordingCtx()
+  const { ctx, ops } = recordingContext()
   const canvas = {
-    getContext: () => ctx,
+    getContext: () => Object.assign(ctx, { setTransform() {}, clearRect() {} }),
     width: 0,
     height: 0,
     style: {},
@@ -307,7 +280,7 @@ function drawAt(reversed: boolean, overrides: Partial<RenderState> = {}) {
     ],
     state(overrides),
   )
-  return marks
+  return marksOf(ops)
 }
 
 // A rect mirrors about its far edge (x → W-x-w); a path vertex is a point

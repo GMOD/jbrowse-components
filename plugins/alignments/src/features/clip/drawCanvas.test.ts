@@ -1,3 +1,5 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
+
 import {
   makeTestPalette,
   makeTestRenderState,
@@ -7,27 +9,7 @@ import { CLIP_MARK } from './mark.ts'
 
 import type { RenderState } from '../../LinearAlignmentsDisplay/renderers/rendererTypes.ts'
 import type { InterbaseUploadData } from '../../shared/uploadTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
-
-// Records the fillStyle in effect at each fillRect, so we can read back the
-// exact CSS color (and its alpha) the clip bar drew with.
-function recordingCtx() {
-  const fills: string[] = []
-  let currentFill = ''
-  const ctx = {
-    set fillStyle(v: string) {
-      currentFill = v
-    },
-    get fillStyle() {
-      return currentFill
-    },
-    fillRect() {
-      fills.push(currentFill)
-    },
-  } as unknown as Ctx2D
-  return { ctx, fills }
-}
 
 function baseState(overrides: Partial<RenderState> = {}): RenderState {
   return makeTestRenderState({
@@ -72,9 +54,9 @@ function drawOne(
   frequency: number,
   block: RenderBlock = ZOOMED_OUT,
 ) {
-  const { ctx, fills } = recordingCtx()
+  const { ctx, calls } = recordingContext()
   CLIP_MARK.paintBlock(ctx, oneSoftclip(frequency), block, state)
-  return fills[0]
+  return calls[0]?.fillStyle
 }
 
 describe('clip bar frequency fade', () => {

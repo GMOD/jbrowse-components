@@ -1,4 +1,5 @@
 import { bpAtPxExact } from '@jbrowse/render-core/canvas2dUtils'
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import * as clipShader from '../../shaders/slang/clip.generated.ts'
 import {
@@ -11,7 +12,6 @@ import { CLIP_MARK, clipHit, clipsOfKind } from './mark.ts'
 
 import type { RenderState } from '../../LinearAlignmentsDisplay/renderers/rendererTypes.ts'
 import type { InterbaseUploadData } from '../../shared/uploadTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 // Draw against hit test for the second `point` mark, and the same shape as
@@ -88,38 +88,14 @@ function block(reversed: boolean): RenderBlock {
   }
 }
 
-interface Rect {
-  x: number
-  y: number
-  w: number
-  h: number
-}
-
-// Records the fill in effect at each bar, since one mark paints both kinds and
-// the color is what tells them apart.
-function recordingCtx() {
-  const rects: (Rect & { fill: string })[] = []
-  let fill = ''
-  const ctx = {
-    set fillStyle(v: string) {
-      fill = v
-    },
-    get fillStyle() {
-      return fill
-    },
-    fillRect(x: number, y: number, w: number, h: number) {
-      rects.push({ x, y, w, h, fill })
-    },
-  } as unknown as Ctx2D
-  return { ctx, rects }
-}
-
 function painted(reversed: boolean, data: InterbaseUploadData = DATA) {
-  const { ctx, rects } = recordingCtx()
+  const { ctx, calls } = recordingContext()
   CLIP_MARK.paintBlock(ctx, data, block(reversed), state())
   // Opaque or faded — index 2 is a zeroed softclip and paints at the floor.
-  const softCount = rects.filter(r => /^rgba?\(255,0,0[,)]/.test(r.fill)).length
-  return { rects, softCount }
+  const softCount = calls.filter(r =>
+    /^rgba?\(255,0,0[,)]/.test(String(r.fillStyle)),
+  ).length
+  return { rects: calls, softCount }
 }
 
 // One instance's payload, in the slice its own kind occupies.
