@@ -148,6 +148,32 @@ test('a lane color draws as a swatch beside the label and tints it, the anchor i
   }
 })
 
+test('a lane drawn opposite to the anchor says so in a chip of its own beside the name, above the lane and on the gene row', () => {
+  const display = twoLaneDisplay(['volvox_random', 'volvox_ins'])
+  display.setLaneFrames(
+    new Map([
+      ['volvox_random', { ...decision, flipped: true }],
+      ['volvox_ins', decision],
+    ]),
+  )
+  display.endAnimation()
+  for (const overlay of [false, true]) {
+    display.setInlineLaneNames(overlay)
+    const { unmount } = render(
+      <ThemeProvider theme={createJBrowseTheme()}>
+        <LaneHeaders model={display} />
+      </ThemeProvider>,
+    )
+    const chip = screen.getByTestId('multiway-lane-strand-volvox_random')
+    expect(chip).toHaveTextContent('drawn opposite to volvox')
+    expect(
+      screen.getByTestId('multiway-lane-label-volvox_random'),
+    ).not.toHaveTextContent('opposite')
+    expect(screen.queryByTestId('multiway-lane-strand-volvox_ins')).toBeNull()
+    unmount()
+  }
+})
+
 function focusOutlineOf(element: Element) {
   return [...document.styleSheets]
     .flatMap(sheet => [...sheet.cssRules])

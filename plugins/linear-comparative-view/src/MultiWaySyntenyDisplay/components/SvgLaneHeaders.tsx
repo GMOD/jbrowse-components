@@ -170,18 +170,22 @@ export function SvgLaneHeaders({
           ? repeatsRight - repeatsWidth - HEADER_GAP_PX
           : repeatsRight
         const changesWidth = row.changes ? boxWidth(row.changes.text) : 0
-        const labelRight = row.changes
+        const changesLeft = row.changes
           ? changesRight - changesWidth - HEADER_GAP_PX
           : changesRight
+        const strandWidth = row.strand ? boxWidth(row.strand.text) : 0
+        const labelPad = row.color || row.inline ? INLINE_CHIP_PAD_PX : 0
+        const labelRight = row.strand
+          ? changesLeft - strandWidth - HEADER_GAP_PX
+          : changesLeft
         const label = truncateToWidth(
           headerText(row),
-          (labelRight -
-            labelX -
-            (row.color || row.inline ? INLINE_CHIP_PAD_PX : 0)) /
-            EXPORT_WIDTH_SLACK,
+          (labelRight - labelX - labelPad) / EXPORT_WIDTH_SLACK,
           LABEL_FONT_SIZE,
           fontFamily,
         )
+        const strandRight =
+          labelX + textWidth(label) + labelPad + HEADER_GAP_PX + strandWidth
         return (
           <g key={`header-${row.assemblyName}`}>
             {badge ? (
@@ -241,6 +245,16 @@ export function SvgLaneHeaders({
             >
               {label}
             </SvgHaloText>
+            {row.strand ? (
+              <SvgHeaderChip
+                text={row.strand.text}
+                title={row.strand.title}
+                right={strandRight}
+                width={strandWidth}
+                y={row.y}
+                testId="multiway-lane-strand"
+              />
+            ) : null}
             {row.changes ? (
               <SvgHeaderChip
                 text={row.changes.text}

@@ -183,38 +183,49 @@ describe('the label', () => {
     )
   })
 
-  test('says a lane is reversed against the anchor where every run it draws is', () => {
-    expect(rowOf(mateLane({ placements: runsOf([-1, -1]) })).label).toBe(
-      'peach  Pp1:1..1,960 reversed vs grape',
-    )
+  test('says a lane is reversed against the anchor where every run it draws is, apart from its name', () => {
+    const row = rowOf(mateLane({ placements: runsOf([-1, -1]) }))
+    expect(row.label).toBe('peach  Pp1:1..1,960')
+    expect(row.strand).toEqual({
+      text: 'reversed vs grape',
+      title: 'Every run this lane draws reads on the other strand from grape.',
+    })
   })
 
   // an inverted duplication: a forward copy inside a longer reversed one
   test('says nothing of strand where two overlapping placements of one run disagree', () => {
-    expect(rowOf(mateLane({ placements: placedOf([[-1, 1]]) })).label).toBe(
-      'peach  Pp1:1..1,960',
-    )
+    expect(
+      rowOf(mateLane({ placements: placedOf([[-1, 1]]) })).strand,
+    ).toBeUndefined()
   })
 
   test('says nothing of strand where the runs disagree, however the lane is drawn', () => {
     expect(
       rowOf(mateLane({ placements: runsOf([-1, 1]), frame: { flipped: true } }))
-        .label,
-    ).toBe('peach  Pp1:1..1,960')
+        .strand,
+    ).toBeUndefined()
   })
 
   test('names a lane drawn against the anchor as drawn opposite to it, which says nothing of its sequence', () => {
     expect(
       rowOf(mateLane({ placements: runsOf([1]) }), 2000, laneRegion, true)
-        .label,
-    ).toBe('peach  Pp1:1..1,960 drawn opposite to grape')
+        .strand?.text,
+    ).toBe('drawn opposite to grape')
   })
 
-  test('names the anchor once for a reversed lane drawn opposite to it', () => {
-    expect(
-      rowOf(mateLane({ placements: runsOf([-1, -1]) }), 2000, laneRegion, true)
-        .label,
-    ).toBe('peach  Pp1:1..1,960 reversed vs grape drawn opposite to it')
+  test('calls a reversed lane drawn opposite to the anchor reversed alone, the drawing left to the hover', () => {
+    const row = rowOf(
+      mateLane({ placements: runsOf([-1, -1]) }),
+      2000,
+      laneRegion,
+      true,
+    )
+    expect(row.label).toBe('peach  Pp1:1..1,960')
+    expect(row.strand).toEqual({
+      text: 'reversed vs grape',
+      title:
+        'Every run this lane draws reads on the other strand from grape, and the lane is drawn opposite to it, so its ribbons run straight.',
+    })
   })
 
   test('names the contigs the lane is not showing', () => {
@@ -310,9 +321,9 @@ describe('a name on the gene row', () => {
     expect(inlineRow(mateLane({ frame: { flipped: true } }), 10).label).toBe(
       'peach',
     )
-    expect(inlineRow(mateLane({ placements: runsOf([-1]) }), 10).label).toBe(
-      'peach reversed vs the anchor',
-    )
+    const reversed = inlineRow(mateLane({ placements: runsOf([-1]) }), 10)
+    expect(reversed.label).toBe('peach')
+    expect(reversed.strand?.text).toBe('reversed vs the anchor')
     expect(inlineRow(anchorLane, 10).label).toBe('grape')
   })
 

@@ -374,7 +374,7 @@ test('split strands, a flip keeps its rows until halfway and turns them over the
 test('a moving lane names the drawing it is nearer to, and Flip lane never calls a collinear lane reversed', async () => {
   const { display } = await settledDisplay()
   const header = () =>
-    display.laneHeaderRows.find(r => r.assemblyName === C)!.label
+    display.laneHeaderRows.find(r => r.assemblyName === C)!.strand?.text ?? ''
   const before = header()
   expect(before).not.toContain('drawn opposite')
   display.flipLane(C)
@@ -398,9 +398,7 @@ test('a view flipped horizontally calls no collinear lane reversed or drawn oppo
   }
   display.endAnimation()
   expect(display.anchorReversed).toBe(true)
-  const label = row()!.label
-  expect(label).not.toContain('reversed vs')
-  expect(label).not.toContain('drawn opposite')
+  expect(row()!.strand).toBeUndefined()
 })
 
 test('a Flip lane moves the lane rather than snapping it', async () => {

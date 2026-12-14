@@ -35,6 +35,44 @@ test('a long lane label ends in an ellipsis short of the changes chip in the SVG
   ).toBeLessThan(Number(chip.getAttribute('x')))
 })
 
+test('the strand chip sits apart from the lane label, between it and the changes chip, and the cut label leaves it room', () => {
+  for (const label of ['mate  chr5:1..2,000', row.label]) {
+    const { container, unmount } = render(
+      <svg>
+        <SvgLaneHeaders
+          rows={[
+            {
+              ...row,
+              label,
+              strand: { text: 'reversed vs hg38', title: 'reversed' },
+            },
+          ]}
+          width={400}
+        />
+      </svg>,
+    )
+    const text = [...container.querySelectorAll('text')].find(t =>
+      t.textContent.startsWith('mate'),
+    )!
+    const strand = screen
+      .getByTestId('multiway-lane-strand')
+      .querySelector('rect')!
+    const changes = screen
+      .getByTestId('multiway-lane-changes')
+      .querySelector('rect')!
+    const strandLeft = Number(strand.getAttribute('x'))
+    expect(text.textContent).not.toContain('reversed')
+    expect(
+      Number(text.getAttribute('x')) +
+        measureText(text.textContent, LABEL_FONT_SIZE),
+    ).toBeLessThan(strandLeft)
+    expect(strandLeft + Number(strand.getAttribute('width'))).toBeLessThan(
+      Number(changes.getAttribute('x')),
+    )
+    unmount()
+  }
+})
+
 // What Noto Sans, the sans-serif rsvg and Inkscape resolve on Linux, sets
 // against measureText's table: up to 8% wider at regular weight and 13% at
 // semibold. A box sized to the table had the badge's text on its border and

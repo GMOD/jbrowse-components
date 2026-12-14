@@ -64,6 +64,7 @@ export interface LaneHeaderRow {
   against?: string
   /** the deletions, insertions, replacements and inversions against the anchor the shown frame meets */
   changes?: { text: string; anchor: string }
+  strand?: { text: string; title: string }
   /** the stretches the shown frame meets whose copies no ribbon pairs, the largest named and its walks as a hover title */
   repeats?: { text: string; title: string }
   /** the swatch beside the label and its tint: the lane's `rows.colors` entry, else its source's color */
@@ -310,12 +311,20 @@ export function laneHeaderRows(
   const anchorName = anchor ?? 'the anchor'
   const strandOf = (lane: Lane) => {
     const reversed = allReversed(lane)
-    return [
-      reversed ? `reversed vs ${anchorName}` : undefined,
-      drawnFlippedOf(lane)
-        ? `drawn opposite to ${reversed ? 'it' : anchorName}`
-        : undefined,
-    ].filter(part => !!part)
+    const flipped = drawnFlippedOf(lane)
+    return reversed
+      ? {
+          text: `reversed vs ${anchorName}`,
+          title: flipped
+            ? `Every run this lane draws reads on the other strand from ${anchorName}, and the lane is drawn opposite to it, so its ribbons run straight.`
+            : `Every run this lane draws reads on the other strand from ${anchorName}.`,
+        }
+      : flipped
+        ? {
+            text: `drawn opposite to ${anchorName}`,
+            title: `The lane is drawn against ${anchorName}'s order, which says nothing of its sequence.`,
+          }
+        : undefined
   }
   return lanes.map(lane => {
     const matched = lane.frame && matchedOf(lane)
@@ -327,10 +336,7 @@ export function laneHeaderRows(
       region && laneOf(lane.assemblyName).refName !== undefined
         ? loc?.slice(region.refName.length + 1)
         : loc
-    const where = lane.isAnchor
-      ? anchorWhere
-      : lane.frame &&
-        [shownRegion, ...strandOf(lane)].filter(part => !!part).join(' ')
+    const where = lane.isAnchor ? anchorWhere : lane.frame && shownRegion
     const more = lane.frame?.alsoOnMore
       ? ` and ${lane.frame.alsoOnMore} more`
       : ''
@@ -351,11 +357,13 @@ export function laneHeaderRows(
         ? repeatsChip(lane, repeatsOf(lane.assemblyName, frame.refName), anchor)
         : undefined
     const scale = scaleOf(lane, shown)
+    const strand = lane.frame ? strandOf(lane) : undefined
     return {
       assemblyName: lane.assemblyName,
       label: inline
-        ? [lane.label, ...(lane.frame ? strandOf(lane) : [])].join(' ')
+        ? lane.label
         : [lane.label, where, alsoAt].filter(part => !!part).join('  '),
+      ...(strand ? { strand } : {}),
       alsoOn: inline ? undefined : alsoOn,
       scale: scale.text,
       scaleTitle: scale.title,

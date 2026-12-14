@@ -365,6 +365,14 @@ const HeaderRowView = observer(function HeaderRowView({
           {row.alsoOn}
         </button>
       ) : null}
+      {row.strand ? (
+        <HeaderChip
+          testId={`multiway-lane-strand-${row.assemblyName}`}
+          title={row.strand.title}
+          text={row.strand.text}
+          leading={false}
+        />
+      ) : null}
       {frozen ? (
         <AcUnitIcon
           data-testid={`multiway-lane-frozen-${row.assemblyName}`}
