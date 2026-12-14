@@ -49,6 +49,8 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 for tool in datasets unzip python3 awk sort gzip curl bgzip tabix minigraph gfatools gfa-to-tabix k8 bcftools minimap2 liftoff miniprot; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
@@ -63,6 +65,12 @@ elif [[ "$(jbrowse --version 2>/dev/null)" == *"version "[5-9].* ]]; then
 else
   jb() { npx -y @jbrowse/cli@next "$@"; }
 fi
+
+HELPERS=(split_mixed_molecule.py)
+for h in "${HELPERS[@]}"; do
+  [ -f "$SCRIPT_DIR/$h" ] || { curl -fsSL -o "$SCRIPT_DIR/$h.part" \
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
+done
 
 OUT="${1:-rice_pangenome}"
 mkdir -p "$OUT"
@@ -217,23 +225,32 @@ fi
 echo "== mc/: the Minigraph-Cactus inputs, in the reference's chromosome numbering"
 # Changxianggeng 1813's GenBank record numbers its chromosomes its own way: its
 # chr1 aligns whole to AGIS-1.0's chr10. graph/ keeps NCBI's numbering, which
-# the minigraph build was published with; mc/, which build_mc.sh reads, takes
-# the number of the reference chromosome each one aligns to.
-RENUMBER="Changxianggeng1813 1:10 2:7 3:8 4:5 5:12 6:11 7:1 8:2 9:6 10:4 11:3 12:9"
+# the minigraph build was published with; mc/, which build_mc.sh reads, names
+# each of its chromosomes after the reference chromosome most of it aligns to.
+RENUMBER=(Changxianggeng1813)
 mkdir -p mc
 while read -r _ name; do
   out="mc/$name.pansn.fa"
-  map=$(printf '%s\n' "$RENUMBER" | awk -v n="$name" '$1 == n { $1 = ""; print }')
-  if [ -e "$out" ]; then
-    :
-  elif [ -n "$map" ]; then
-    awk -v name="$name" -v map="$map" '
-      BEGIN { n = split(map, pairs, " "); for (i = 1; i <= n; i++) { split(pairs[i], p, ":"); to["chr" p[1]] = "chr" p[2] } }
+  table="mc/$name.renumber.tsv"
+  if [[ " ${RENUMBER[*]} " != *" $name "* ]]; then
+    ln -sfr "graph/$name.pansn.fa" "$out"
+  elif [ ! "$table" -nt "$SCRIPT_DIR/split_mixed_molecule.py" ] || [ ! "$table" -nt "graph/$name.pansn.fa" ]; then
+    minimap2 -x asm5 -t "$THREADS" "graph/$REF.pansn.fa" "graph/$name.pansn.fa" </dev/null >"mc/$name.paf"
+    python3 -I "$SCRIPT_DIR/split_mixed_molecule.py" rename "mc/$name.paf" "$table.tmp"
+    sed 's/^/  /' "$table.tmp"
+    for column in 1 2; do
+      if ! diff -q <(cut -f1 ref.chrom.sizes | sort) <(cut -f"$column" "$table.tmp" | sort) >/dev/null; then
+        echo "refusing: $name's chromosomes do not align one to one to chr1 to chr12" >&2
+        exit 1
+      fi
+    done
+    awk -v name="$name" '
+      NR == FNR { to[$1] = $2; next }
       /^>/ { c = $1; sub(/^>[^#]*#1#/, "", c); print ">" name "#1#" to[c]; next }
-      { print }' "graph/$name.pansn.fa" >"$out.tmp"
+      { print }' "$table.tmp" "graph/$name.pansn.fa" >"$out.tmp"
+    rm -f "$out"
     mv "$out.tmp" "$out"
-  else
-    ln -s "../graph/$name.pansn.fa" "$out"
+    mv "$table.tmp" "$table"
   fi
   awk '/^>/ { if (n) print n "\t" len; n = $1; sub(/^>[^#]*#1#/, "", n); len = 0; next }
     { len += length($0) } END { if (n) print n "\t" len }' "$out" >"mc/$name.chrom.sizes"
