@@ -175,28 +175,36 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "melanogaster.blocks.gz",
-        "blockAssemblies": [
-          "melanogaster",
-          "pseudoobscura",
-          "simulans",
-          "virilis",
-          "yakuba"
-        ],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "melanogaster.bed.gz"
+            "assemblyName": "melanogaster",
+            "bedLocation": {
+              "uri": "melanogaster.bed.gz"
+            }
           },
           {
-            "uri": "pseudoobscura.bed.gz"
+            "assemblyName": "pseudoobscura",
+            "bedLocation": {
+              "uri": "pseudoobscura.bed.gz"
+            }
           },
           {
-            "uri": "simulans.bed.gz"
+            "assemblyName": "simulans",
+            "bedLocation": {
+              "uri": "simulans.bed.gz"
+            }
           },
           {
-            "uri": "virilis.bed.gz"
+            "assemblyName": "virilis",
+            "bedLocation": {
+              "uri": "virilis.bed.gz"
+            }
           },
           {
-            "uri": "yakuba.bed.gz"
+            "assemblyName": "yakuba",
+            "bedLocation": {
+              "uri": "yakuba.bed.gz"
+            }
           }
         ],
         "assemblyNames": [

@@ -4146,6 +4146,66 @@
       },
       "unevaluatedProperties": false
     },
+    "MCScanGenomeColumn": {
+      "title": "MCScanGenomeColumn",
+      "type": "object",
+      "allOf": [
+        {
+          "x-requirement": {
+            "id": "genome-column-assembly",
+            "slot": "assemblyName"
+          },
+          "if": {
+            "type": "object",
+            "properties": {}
+          },
+          "then": {
+            "type": "object",
+            "required": ["assemblyName"],
+            "properties": {
+              "assemblyName": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "errorMessage": "a genomeColumns entry needs an assemblyName, the genome its table column holds, as { assemblyName: 'grape', bedLocation: 'grape.bed' }"
+        }
+      ],
+      "x-closed": true,
+      "properties": {
+        "assemblyName": {
+          "description": "the assembly whose gene ids this column of the table holds.",
+          "default": "",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        },
+        "bedLocation": {
+          "description": "the BED placing this column's gene ids, matched against its column 4, as a path or a fileLocation.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/FileLocation"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "MCScanBlocksAdapterSlots": {
       "type": "object",
       "properties": {
@@ -4161,25 +4221,14 @@
             "$ref": "#/$defs/FileLocation"
           }
         },
-        "blockAssemblies": {
+        "genomeColumns": {
           "if": {
             "type": "null"
           },
           "else": {
             "type": "array",
             "items": {
-              "type": "string"
-            }
-          }
-        },
-        "bedLocations": {
-          "description": "Any JSON value: the slot is `frozen`, so its shape is not checked here.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "not": {
-              "$ref": "#/$defs/JexlString"
+              "$ref": "#/$defs/MCScanGenomeColumn"
             }
           }
         },

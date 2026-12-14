@@ -155,23 +155,14 @@ lanes a ribbon joins:
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "grape_peach_cacao.blocks",
-    "blockAssemblies": [
-      "grape",
-      "peach",
-      "cacao",
-      "poplar",
-      "citrus",
-      "arabidopsis",
-      "tomato"
-    ],
-    "bedLocations": [
-      "grape.bed",
-      "peach.bed",
-      "cacao.bed",
-      "poplar.bed",
-      "citrus.bed",
-      "arabidopsis.bed",
-      "tomato.bed"
+    "genomeColumns": [
+      { "assemblyName": "grape", "bedLocation": "grape.bed" },
+      { "assemblyName": "peach", "bedLocation": "peach.bed" },
+      { "assemblyName": "cacao", "bedLocation": "cacao.bed" },
+      { "assemblyName": "poplar", "bedLocation": "poplar.bed" },
+      { "assemblyName": "citrus", "bedLocation": "citrus.bed" },
+      { "assemblyName": "arabidopsis", "bedLocation": "arabidopsis.bed" },
+      { "assemblyName": "tomato", "bedLocation": "tomato.bed" }
     ]
   },
   "displays": [

@@ -21,13 +21,18 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "oat.homoeologs.blocks.gz",
-        "blockAssemblies": ["oat", "oat"],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "oat.bed.gz"
+            "assemblyName": "oat",
+            "bedLocation": {
+              "uri": "oat.bed.gz"
+            }
           },
           {
-            "uri": "oat.bed.gz"
+            "assemblyName": "oat",
+            "bedLocation": {
+              "uri": "oat.bed.gz"
+            }
           }
         ],
         "assemblyNames": ["oat", "oat"],
@@ -50,7 +55,9 @@
           }
         ],
         "tracks": ["oat_homoeologs"],
-        "encoding": { "color": "dnds" }
+        "encoding": {
+          "color": "dnds"
+        }
       }
     ]
   }

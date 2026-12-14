@@ -22,7 +22,15 @@ const config = {
       textSearching: { textSearchAdapter: 'tracks.ix' },
     },
     { trackId: 'multi', adapter: { bigWigs: ['a.bw', 'b.bw'] } },
-    { trackId: 'beds', adapter: { bedLocations: ['x.bed', { uri: 'y.bed' }] } },
+    {
+      trackId: 'beds',
+      adapter: {
+        genomeColumns: [
+          { assemblyName: 'x', bedLocation: 'x.bed' },
+          { assemblyName: 'y', bedLocation: { uri: 'y.bed' } },
+        ],
+      },
+    },
   ],
 }
 

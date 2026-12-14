@@ -314,10 +314,12 @@ function copiesInTheMargin({ aliased = false } = {}) {
     adapterConfig: {
       type: 'MCScanBlocksAdapter',
       mcscanBlocksLocation: fileUri(blocks),
-      blockAssemblies: ['grape', 'peach'],
-      bedLocations: [
-        fileUri('test_data/multiway_blocks/grape.bed'),
-        fileUri(peachBed),
+      genomeColumns: [
+        {
+          assemblyName: 'grape',
+          bedLocation: fileUri('test_data/multiway_blocks/grape.bed'),
+        },
+        { assemblyName: 'peach', bedLocation: fileUri(peachBed) },
       ],
       assemblyNames: ['grape', 'peach'],
     },

@@ -161,8 +161,11 @@ all 27 columns:
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "pangenes.blocks.gz",
-    "blockAssemblies": ["Col-0.6909", "Sq-1", "Tnz-1"],
-    "bedLocations": ["Col-0.6909.bed.gz", "Sq-1.bed.gz", "Tnz-1.bed.gz"],
+    "genomeColumns": [
+      { "assemblyName": "Col-0.6909", "bedLocation": "Col-0.6909.bed.gz" },
+      { "assemblyName": "Sq-1", "bedLocation": "Sq-1.bed.gz" },
+      { "assemblyName": "Tnz-1", "bedLocation": "Tnz-1.bed.gz" }
+    ],
     "attributeColumns": ["presence", "pangene"]
   },
   "displays": [

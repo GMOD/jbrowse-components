@@ -3,8 +3,13 @@ import { genomeConfigUrl } from './genome.ts'
 
 import type { HostedConfig } from './hostedGenomes.ts'
 
-const FILE_KEYS = new Set(['textSearchAdapter', 'refNameAliases', 'cytobands'])
-const FILE_LIST_KEYS = new Set(['aggregateTextSearchAdapters', 'bedLocations'])
+const FILE_KEYS = new Set([
+  'textSearchAdapter',
+  'refNameAliases',
+  'cytobands',
+  'bedLocation',
+])
+const FILE_LIST_KEYS = new Set(['aggregateTextSearchAdapters'])
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null

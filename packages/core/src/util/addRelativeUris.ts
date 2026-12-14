@@ -3,7 +3,7 @@
  * `bigWigs` array of bare URI strings, so relative URIs resolve against the
  * location the config itself was loaded from. A file written as a bare string
  * where a location object can go (a search index, `refNameAliases`,
- * `cytobands`, a `bedLocations` entry) has no object to stamp, so it becomes
+ * `cytobands`, a `genomeColumns` entry's `bedLocation`) has no object to stamp, so it becomes
  * `{ uri, baseUri }`.
  * jbrowse-web runs this when it fetches a config.json from a URL; anything that
  * injects a fetched config as an object (a hub, a track hub connection, a
@@ -35,8 +35,13 @@ export function addRelativeUris(
 
 // the keys whose value may be a file written as a bare string, which has no
 // object to carry a baseUri until it becomes `{ uri }`
-const FILE_KEYS = new Set(['textSearchAdapter', 'refNameAliases', 'cytobands'])
-const FILE_LIST_KEYS = new Set(['aggregateTextSearchAdapters', 'bedLocations'])
+const FILE_KEYS = new Set([
+  'textSearchAdapter',
+  'refNameAliases',
+  'cytobands',
+  'bedLocation',
+])
+const FILE_LIST_KEYS = new Set(['aggregateTextSearchAdapters'])
 
 function liftBareFiles(key: string, value: unknown) {
   const lift = (file: unknown) =>

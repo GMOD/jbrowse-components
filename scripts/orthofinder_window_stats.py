@@ -230,7 +230,10 @@ def main():
     if query not in by_name:
         raise SystemExit(f'--query {query} is not one of the rows')
 
-    columns = {name: i for i, name in enumerate(adapter['blockAssemblies'])}
+    columns = {
+        column['assemblyName']: i
+        for i, column in enumerate(adapter['genomeColumns'])
+    }
     missing = [name for name, _ in rows if name not in columns]
     if missing:
         raise SystemExit(
@@ -242,7 +245,9 @@ def main():
         name: read_bed(
             fetch(
                 base,
-                os.path.basename(adapter['bedLocations'][columns[name]]['uri']),
+                os.path.basename(
+                    adapter['genomeColumns'][columns[name]]['bedLocation']['uri']
+                ),
                 args.cache,
             )
         )

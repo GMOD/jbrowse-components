@@ -4,7 +4,7 @@
 Run in the directory build_arabidopsis_pangenes.sh writes: reads
 accessions.tsv (id, name), the chrom.sizes and aliases written beside it, and
 columns.txt, the .blocks column order orthologs2jbrowse printed, which
-blockAssemblies and bedLocations list.
+genomeColumns lists.
 --base-url <prefix> writes the files as absolute URLs, for a config hosted
 somewhere else.
 """
@@ -69,8 +69,10 @@ config = {
             'adapter': {
                 'type': 'MCScanBlocksAdapter',
                 'uri': f'{BASE}pangenes.blocks.gz',
-                'blockAssemblies': COLUMNS,
-                'bedLocations': [f'{BASE}{name}.bed.gz' for name in COLUMNS],
+                'genomeColumns': [
+                    {'assemblyName': name, 'bedLocation': f'{BASE}{name}.bed.gz'}
+                    for name in COLUMNS
+                ],
                 'attributeColumns': ['presence', 'pangene'],
             },
             'displays': [

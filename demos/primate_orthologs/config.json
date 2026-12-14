@@ -720,48 +720,62 @@
           "uri": "primates.blocks.gz",
           "locationType": "UriLocation"
         },
-        "blockAssemblies": [
-          "hg38",
-          "GCF_028858775.2",
-          "GCF_029289425.2",
-          "GCF_029281585.2",
-          "GCF_028885655.2",
-          "GCF_028885625.2",
-          "GCF_028878055.3",
-          "GCF_049350105.2"
-        ],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "human.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "hg38",
+            "bedLocation": {
+              "uri": "human.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "chimp.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "GCF_028858775.2",
+            "bedLocation": {
+              "uri": "chimp.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "bonobo.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "GCF_029289425.2",
+            "bedLocation": {
+              "uri": "bonobo.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "gorilla.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "GCF_029281585.2",
+            "bedLocation": {
+              "uri": "gorilla.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "sumatran.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "GCF_028885655.2",
+            "bedLocation": {
+              "uri": "sumatran.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "bornean.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "GCF_028885625.2",
+            "bedLocation": {
+              "uri": "bornean.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "siamang.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "GCF_028878055.3",
+            "bedLocation": {
+              "uri": "siamang.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "macaque.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "GCF_049350105.2",
+            "bedLocation": {
+              "uri": "macaque.bed.gz",
+              "locationType": "UriLocation"
+            }
           }
         ],
         "assemblyNames": [

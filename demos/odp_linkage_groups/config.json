@@ -95,13 +95,18 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "RES_EMU.blocks.gz",
-        "blockAssemblies": ["RES", "EMU"],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "RES_EMU.RES.bed.gz"
+            "assemblyName": "RES",
+            "bedLocation": {
+              "uri": "RES_EMU.RES.bed.gz"
+            }
           },
           {
-            "uri": "RES_EMU.EMU.bed.gz"
+            "assemblyName": "EMU",
+            "bedLocation": {
+              "uri": "RES_EMU.EMU.bed.gz"
+            }
           }
         ],
         "attributeColumns": ["gene_group", "color", "break_FET"]
@@ -115,13 +120,18 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "RES_HCA.blocks.gz",
-        "blockAssemblies": ["RES", "HCA"],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "RES_HCA.RES.bed.gz"
+            "assemblyName": "RES",
+            "bedLocation": {
+              "uri": "RES_HCA.RES.bed.gz"
+            }
           },
           {
-            "uri": "RES_HCA.HCA.bed.gz"
+            "assemblyName": "HCA",
+            "bedLocation": {
+              "uri": "RES_HCA.HCA.bed.gz"
+            }
           }
         ],
         "attributeColumns": ["gene_group", "color", "break_FET"]
@@ -135,13 +145,18 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "BIN_HCA.blocks.gz",
-        "blockAssemblies": ["BIN", "HCA"],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "BIN_HCA.BIN.bed.gz"
+            "assemblyName": "BIN",
+            "bedLocation": {
+              "uri": "BIN_HCA.BIN.bed.gz"
+            }
           },
           {
-            "uri": "BIN_HCA.HCA.bed.gz"
+            "assemblyName": "HCA",
+            "bedLocation": {
+              "uri": "BIN_HCA.HCA.bed.gz"
+            }
           }
         ],
         "attributeColumns": ["gene_group", "color", "break_FET"]
@@ -155,13 +170,18 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "RES_BFL.blocks.gz",
-        "blockAssemblies": ["RES", "BFL"],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "RES_BFL.RES.bed.gz"
+            "assemblyName": "RES",
+            "bedLocation": {
+              "uri": "RES_BFL.RES.bed.gz"
+            }
           },
           {
-            "uri": "RES_BFL.BFL.bed.gz"
+            "assemblyName": "BFL",
+            "bedLocation": {
+              "uri": "RES_BFL.BFL.bed.gz"
+            }
           }
         ],
         "attributeColumns": ["gene_group", "color", "break_FET"]
@@ -175,13 +195,18 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "BFL_EMU.blocks.gz",
-        "blockAssemblies": ["BFL", "EMU"],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "BFL_EMU.BFL.bed.gz"
+            "assemblyName": "BFL",
+            "bedLocation": {
+              "uri": "BFL_EMU.BFL.bed.gz"
+            }
           },
           {
-            "uri": "BFL_EMU.EMU.bed.gz"
+            "assemblyName": "EMU",
+            "bedLocation": {
+              "uri": "BFL_EMU.EMU.bed.gz"
+            }
           }
         ],
         "attributeColumns": ["gene_group", "color", "break_FET"]
@@ -195,13 +220,18 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "EMU_CLAa.blocks.gz",
-        "blockAssemblies": ["EMU", "CLAa"],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "EMU_CLAa.EMU.bed.gz"
+            "assemblyName": "EMU",
+            "bedLocation": {
+              "uri": "EMU_CLAa.EMU.bed.gz"
+            }
           },
           {
-            "uri": "EMU_CLAa.CLAa.bed.gz"
+            "assemblyName": "CLAa",
+            "bedLocation": {
+              "uri": "EMU_CLAa.CLAa.bed.gz"
+            }
           }
         ],
         "attributeColumns": ["gene_group", "color", "break_FET"]
@@ -224,7 +254,9 @@
           }
         ],
         "tracks": ["RES_EMU"],
-        "encoding": { "color": "gene_group" },
+        "encoding": {
+          "color": "gene_group"
+        },
         "autoDiagonalize": true,
         "lineWidth": 4,
         "height": 860

@@ -234,7 +234,7 @@ done < strains.tsv
 # nothing. --merge-cited joins a gene PGAP renamed (gndA) to the gene it was
 # annotated from (K-12's gnd). --pseudogenes keeps K-12's wbbL, which NCBI
 # writes as a pseudogene feature. The helper prints the column order it wrote,
-# which is the order blockAssemblies and bedLocations below have to list.
+# which is the order genomeColumns below has to list.
 # shellcheck disable=SC2046  # NAME=GFF pairs are a built argument list
 BLOCK_ASSEMBLIES=$(orthologs2jbrowse symbols \
   --anchor "$ANCHOR" -o ecoli.blocks --unnamed '_RS[0-9]+$' --merge-cited --pseudogenes \
@@ -289,8 +289,10 @@ config = {
         'adapter': {
             'type': 'MCScanBlocksAdapter',
             'mcscanBlocksLocation': uri('ecoli.blocks.gz'),
-            'blockAssemblies': order,
-            'bedLocations': [uri(f'{n}.bed.gz') for n in order],
+            'genomeColumns': [
+                {'assemblyName': n, 'bedLocation': uri(f'{n}.bed.gz')}
+                for n in order
+            ],
         },
         # Coloring a gene by its ortholog group runs one color down the whole
         # stack for a conserved gene and breaks the column where a lane lacks

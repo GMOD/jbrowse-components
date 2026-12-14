@@ -75,7 +75,7 @@ being one, and a third party with a scale, a legend or a hit test needs the same
 six hooks.
 
 Population tsc does not reach is the bare `getConf(self, 'x')` on a widened
-holder: 254<!--m:config-read-type-gaps.all.unchecked--> unchecked reads,
+holder: 260<!--m:config-read-type-gaps.all.unchecked--> unchecked reads,
 committed in `scripts/configReadTypeGaps.txt`.
 
 ## Rejected alternatives

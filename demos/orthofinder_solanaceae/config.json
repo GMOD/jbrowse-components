@@ -169,22 +169,36 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "tomato.blocks.gz",
-        "blockAssemblies": ["coffee", "pepper", "potato", "tobacco", "tomato"],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "coffee.bed.gz"
+            "assemblyName": "coffee",
+            "bedLocation": {
+              "uri": "coffee.bed.gz"
+            }
           },
           {
-            "uri": "pepper.bed.gz"
+            "assemblyName": "pepper",
+            "bedLocation": {
+              "uri": "pepper.bed.gz"
+            }
           },
           {
-            "uri": "potato.bed.gz"
+            "assemblyName": "potato",
+            "bedLocation": {
+              "uri": "potato.bed.gz"
+            }
           },
           {
-            "uri": "tobacco.bed.gz"
+            "assemblyName": "tobacco",
+            "bedLocation": {
+              "uri": "tobacco.bed.gz"
+            }
           },
           {
-            "uri": "tomato.bed.gz"
+            "assemblyName": "tomato",
+            "bedLocation": {
+              "uri": "tomato.bed.gz"
+            }
           }
         ],
         "assemblyNames": ["tomato", "potato", "pepper", "tobacco", "coffee"]

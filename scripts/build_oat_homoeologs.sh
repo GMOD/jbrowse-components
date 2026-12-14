@@ -355,9 +355,8 @@ gzip -kf oat.homoeologs.blocks oat.bed
 cp oat.homoeologs.blocks.gz oat.bed.gz "$APP"/
 jb add-assembly oat.chrom.sizes --name oat --load copy --force --out "$APP"
 
-# The same assembly in both columns of `blockAssemblies`, and in both entries of
-# `bedLocations`: a self-comparison names one genome twice rather than naming
-# two.
+# The same assembly in both `genomeColumns` entries: a self-comparison names one
+# genome twice rather than naming two.
 cat > track.json <<'JSON'
 {
   "type": "SyntenyTrack",
@@ -367,8 +366,10 @@ cat > track.json <<'JSON'
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "oat.homoeologs.blocks.gz",
-    "blockAssemblies": ["oat", "oat"],
-    "bedLocations": [{ "uri": "oat.bed.gz" }, { "uri": "oat.bed.gz" }],
+    "genomeColumns": [
+      { "assemblyName": "oat", "bedLocation": { "uri": "oat.bed.gz" } },
+      { "assemblyName": "oat", "bedLocation": { "uri": "oat.bed.gz" } }
+    ],
     "attributeColumns": ["dn", "ds", "syn_subs", "fisher_p"]
   }
 }

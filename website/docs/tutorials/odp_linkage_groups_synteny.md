@@ -242,8 +242,10 @@ each.
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "RES_EMU.blocks",
-    "blockAssemblies": ["RES", "EMU"],
-    "bedLocations": ["RES_EMU/RES.bed", "RES_EMU/EMU.bed"],
+    "genomeColumns": [
+      { "assemblyName": "RES", "bedLocation": "RES_EMU/RES.bed" },
+      { "assemblyName": "EMU", "bedLocation": "RES_EMU/EMU.bed" }
+    ],
     "attributeColumns": ["gene_group", "color", "break_FET"]
   }
 }

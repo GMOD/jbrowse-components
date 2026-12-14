@@ -1022,7 +1022,7 @@ for name in $NAMES; do
 done
 
 # ── The one multi-way track, and a session stacking the genomes in row order ─
-# blockAssemblies/bedLocations follow $BLOCK_ASSEMBLIES, the table's own
+# genomeColumns follows $BLOCK_ASSEMBLIES, the table's own
 # column order, which is $NAMES unless an older converter wrote OrthoFinder's.
 python3 - "$SETNAME" "$TABLE" "$BLOCK_ASSEMBLIES" "$NAMES" <<'PY' > blocks_track.json
 import json
@@ -1039,8 +1039,10 @@ print(json.dumps({
     "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": f"{table}.gz",
-        "blockAssemblies": block_assemblies,
-        "bedLocations": [f"{n}.bed.gz" for n in block_assemblies],
+        "genomeColumns": [
+            {"assemblyName": n, "bedLocation": f"{n}.bed.gz"}
+            for n in block_assemblies
+        ],
     },
 }, indent=2))
 PY

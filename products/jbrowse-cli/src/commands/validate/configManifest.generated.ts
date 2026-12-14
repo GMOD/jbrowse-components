@@ -1588,12 +1588,20 @@ export const configManifest: ConfigManifest = {
           "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
         },
         {
-          "name": "blockAssemblies",
-          "type": "string[]"
-        },
-        {
-          "name": "bedLocations",
-          "type": "frozen"
+          "name": "genomeColumns",
+          "type": "MCScanGenomeColumnConfigurationSchema[]",
+          "subSlots": [
+            {
+              "name": "assemblyName",
+              "type": "string"
+            },
+            {
+              "name": "bedLocation",
+              "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)",
+              "liftsUri": true
+            }
+          ],
+          "schema": "MCScanGenomeColumn"
         },
         {
           "name": "assemblyNames",

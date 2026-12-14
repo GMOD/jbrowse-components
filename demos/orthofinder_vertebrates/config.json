@@ -169,22 +169,36 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "human.blocks.gz",
-        "blockAssemblies": ["chicken", "frog", "gar", "human", "zebrafish"],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "chicken.bed.gz"
+            "assemblyName": "chicken",
+            "bedLocation": {
+              "uri": "chicken.bed.gz"
+            }
           },
           {
-            "uri": "frog.bed.gz"
+            "assemblyName": "frog",
+            "bedLocation": {
+              "uri": "frog.bed.gz"
+            }
           },
           {
-            "uri": "gar.bed.gz"
+            "assemblyName": "gar",
+            "bedLocation": {
+              "uri": "gar.bed.gz"
+            }
           },
           {
-            "uri": "human.bed.gz"
+            "assemblyName": "human",
+            "bedLocation": {
+              "uri": "human.bed.gz"
+            }
           },
           {
-            "uri": "zebrafish.bed.gz"
+            "assemblyName": "zebrafish",
+            "bedLocation": {
+              "uri": "zebrafish.bed.gz"
+            }
           }
         ],
         "assemblyNames": ["human", "chicken", "frog", "gar", "zebrafish"]

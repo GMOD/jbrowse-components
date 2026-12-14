@@ -20,8 +20,10 @@ function contribute({ columns }: { columns: GenomeColumn[] }) {
     trackConfig: {
       assemblyNames,
       adapter: {
-        blockAssemblies: assemblyNames,
-        bedLocations: columns.map(c => c.bed),
+        genomeColumns: columns.map(c => ({
+          assemblyName: c.assembly,
+          bedLocation: c.bed,
+        })),
         assemblyNames,
       },
     },

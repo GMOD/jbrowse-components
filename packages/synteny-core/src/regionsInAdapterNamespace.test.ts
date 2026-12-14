@@ -65,7 +65,9 @@ test('the adapter config names lead the track names, which stand in for a config
   const trackAssemblyNames = ['aliasOfA', 'b']
   expect(
     regionsInAdapterNamespace([region], {
-      adapterConfig: { blockAssemblies: ['a', 'b'] },
+      adapterConfig: {
+        genomeColumns: [{ assemblyName: 'a' }, { assemblyName: 'b' }],
+      },
       trackAssemblyNames,
       assemblyManager,
     }),

@@ -6,8 +6,14 @@ function namesIn(value: unknown) {
     : []
 }
 
+function columnAssemblyNames(value: unknown) {
+  return Array.isArray(value)
+    ? namesIn(value.filter(isPlainObject).map(column => column.assemblyName))
+    : []
+}
+
 function ownAssemblyNames(adapterConfig: Record<string, unknown>) {
-  const { assemblyNames, queryAssembly, targetAssembly, blockAssemblies } =
+  const { assemblyNames, queryAssembly, targetAssembly, genomeColumns } =
     adapterConfig
   const declared = namesIn(assemblyNames)
   const pair = [queryAssembly, targetAssembly].filter(
@@ -17,7 +23,7 @@ function ownAssemblyNames(adapterConfig: Record<string, unknown>) {
     ? declared
     : pair.length > 0
       ? pair
-      : [...new Set(namesIn(blockAssemblies))]
+      : [...new Set(columnAssemblyNames(genomeColumns))]
 }
 
 function sharedNamesFirst(childNames: string[][]) {
@@ -35,7 +41,7 @@ function sharedNamesFirst(childNames: string[][]) {
  *
  * - `assemblyNames`, which most comparative adapters declare
  * - else the pairwise `queryAssembly`/`targetAssembly` pair, in that order
- * - else an MCScan blocks table's `blockAssemblies`, each column's genome once
+ * - else an MCScan blocks table's `genomeColumns`, each column's genome once
  * - else what the child configs in `adapters` name, the one every child shares
  *   (a star's anchor) first
  *

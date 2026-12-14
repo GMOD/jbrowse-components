@@ -236,8 +236,10 @@ config = {
         'adapter': {
             'type': 'MCScanBlocksAdapter',
             'uri': f'arabidopsis_{name}.blocks.gz',
-            'blockAssemblies': [at, br],
-            'bedLocations': ['arabidopsis.bed.gz', f'{name}.bed.gz'],
+            'genomeColumns': [
+              { 'assemblyName': at, 'bedLocation': 'arabidopsis.bed.gz' },
+              { 'assemblyName': br, 'bedLocation': f'{name}.bed.gz' },
+            ],
             'attributeColumns': ['ack_block', 'color'],
         },
     }],

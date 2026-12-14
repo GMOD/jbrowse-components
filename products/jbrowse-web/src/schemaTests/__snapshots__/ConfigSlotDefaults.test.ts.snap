@@ -213,8 +213,6 @@ exports[`every registered schema slot default 1`] = `
   "adapter: MCScanBlocksAdapter": {
     "assemblyNames": "stringArray = []",
     "attributeColumns": "stringArray = []",
-    "bedLocations": "frozen = []",
-    "blockAssemblies": "stringArray = []",
     "mcscanBlocksLocation": "fileLocation = {"uri":"/path/to/mcscan.blocks","locationType":"UriLocation"}",
   },
   "adapter: MCScanSimpleAnchorsAdapter": {

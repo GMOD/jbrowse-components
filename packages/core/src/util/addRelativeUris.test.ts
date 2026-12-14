@@ -43,7 +43,10 @@ test('an assembly file or a BED written as a bare string resolves against the co
   }
   const adapter = {
     type: 'MCScanBlocksAdapter',
-    bedLocations: ['a.bed', { uri: 'b.bed' }],
+    genomeColumns: [
+      { assemblyName: 'a', bedLocation: 'a.bed' },
+      { assemblyName: 'b', bedLocation: { uri: 'b.bed' } },
+    ],
   }
   addRelativeUris({ assemblies: [assembly], adapter }, new URL(base))
   expect(assembly).toEqual({
@@ -51,9 +54,9 @@ test('an assembly file or a BED written as a bare string resolves against the co
     refNameAliases: { uri: 'aliases.txt', baseUri: base },
     cytobands: { uri: 'cytoBand.txt', baseUri: base },
   })
-  expect(adapter.bedLocations).toEqual([
-    { uri: 'a.bed', baseUri: base },
-    { uri: 'b.bed', baseUri: base },
+  expect(adapter.genomeColumns).toEqual([
+    { assemblyName: 'a', bedLocation: { uri: 'a.bed', baseUri: base } },
+    { assemblyName: 'b', bedLocation: { uri: 'b.bed', baseUri: base } },
   ])
 })
 

@@ -108,8 +108,7 @@ for sp in peach cacao; do
     --iter=1 -o "grape.$sp.i1.blocks"
 done
 # each per-pair table lists grape then the mate, so the join emits the grape
-# column twice; cut -f1,2,4 keeps it once, in the order blockAssemblies and
-# bedLocations list
+# column twice; cut -f1,2,4 keeps it once, in the order genomeColumns lists
 python -m jcvi.formats.base join grape.peach.i1.blocks grape.cacao.i1.blocks \
   --noheader | cut -f1,2,4 > grape.blocks
 ```
@@ -121,7 +120,7 @@ column after it, which writes the `grape.blocks` with a column per genome.
 
 A `.blocks` file is a tab-delimited table. Each row is an orthologous group and
 each column a genome, with `.` where a genome has no member. The file has no
-header row, so `blockAssemblies` names its columns by position:
+header row, so `genomeColumns` names its columns by position:
 
 ```text
 grape01	peach01	cacao01
@@ -146,8 +145,8 @@ grape02	peach02	.
 grape03	.	.
 ```
 
-Name that column `peach` in `blockAssemblies` with `peach.bed` beside it, and
-the track draws both; `assemblyNames` on the track still names peach once.
+Name that column `peach` in `genomeColumns` with `peach.bed` beside it, and the
+track draws both; `assemblyNames` on the track still names peach once.
 
 The other convention repeats the grape id, one row per copy:
 
@@ -213,9 +212,8 @@ chromosome is `chrG1` where the BED has `NC_034009.1`.
 ## Load the blocks file with MCScanBlocksAdapter {#loading-it-in-jbrowse-with-mcscanblocksadapter}
 
 One track supplies the ribbons between each pair of adjacent rows.
-`blockAssemblies` names every column in order, and `bedLocations` gives the
-matching BED per column; the adapter needs no `assemblyNames` unless you mean to
-narrow it:
+`genomeColumns` names every column in order, each with its genome and its BED;
+the adapter needs no `assemblyNames` unless you mean to narrow it:
 
 ```json addtrack
 {
@@ -226,12 +224,11 @@ narrow it:
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "grape.blocks.gz",
-    "blockAssemblies": [
-      "GCF_030704535.1",
-      "GCF_000346465.2",
-      "GCF_000208745.1"
-    ],
-    "bedLocations": ["grape.bed.gz", "peach.bed.gz", "cacao.bed.gz"]
+    "genomeColumns": [
+      { "assemblyName": "GCF_030704535.1", "bedLocation": "grape.bed.gz" },
+      { "assemblyName": "GCF_000346465.2", "bedLocation": "peach.bed.gz" },
+      { "assemblyName": "GCF_000208745.1", "bedLocation": "cacao.bed.gz" }
+    ]
   }
 }
 ```
@@ -312,8 +309,8 @@ that order. Then:
 ## Open one grape locus against all the genomes
 
 `grape.blocks` has a column per genome, and the hosted track names every column
-in `blockAssemblies` and `bedLocations`, so JBrowse draws every mate (the
-ortholog in each other genome) at once in a linear genome view on grape:
+in `genomeColumns`, so JBrowse draws every mate (the ortholog in each other
+genome) at once in a linear genome view on grape:
 
 - Navigate to `chr11:778,000-866,000` and turn on grape's **NCBI RefSeq - RefSeq
   All** track.

@@ -34,11 +34,10 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *   adapter: {
  *     type: 'MCScanBlocksAdapter',
  *     uri: 'grape.blocks',
- *     blockAssemblies: ['grape', 'peach', 'cacao'],
- *     bedLocations: [
- *       { uri: 'grape.bed' },
- *       { uri: 'peach.bed' },
- *       { uri: 'cacao.bed' },
+ *     genomeColumns: [
+ *       { assemblyName: 'grape', bedLocation: 'grape.bed' },
+ *       { assemblyName: 'peach', bedLocation: 'peach.bed' },
+ *       { assemblyName: 'cacao', bedLocation: 'cacao.bed' },
  *     ],
  *   },
  *   displays: [
@@ -61,12 +60,11 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *   adapter: {
  *     type: 'MCScanBlocksAdapter',
  *     uri: 'hg38.blocks',
- *     blockAssemblies: ['hg38', 'panTro6', 'gorGor6', 'ponAbe3'],
- *     bedLocations: [
- *       { uri: 'hg38.bed' },
- *       { uri: 'panTro6.bed' },
- *       { uri: 'gorGor6.bed' },
- *       { uri: 'ponAbe3.bed' },
+ *     genomeColumns: [
+ *       { assemblyName: 'hg38', bedLocation: 'hg38.bed' },
+ *       { assemblyName: 'panTro6', bedLocation: 'panTro6.bed' },
+ *       { assemblyName: 'gorGor6', bedLocation: 'gorGor6.bed' },
+ *       { assemblyName: 'ponAbe3', bedLocation: 'ponAbe3.bed' },
  *     ],
  *   },
  *   displays: [

@@ -22,7 +22,7 @@ minimap2 takes its inputs.
 | Indexed PAF (PIF) | [](/docs/config/pifadapter) | [](/docs/config/syntenytrack) | Built by `jbrowse make-pif`; fetches only the visible region |
 | MashMap | [](/docs/config/mashmapadapter) | [](/docs/config/syntenytrack) |  |
 | MCScan anchors | [](/docs/config/mcscananchorsadapter) | [](/docs/config/syntenytrack) | Gene-level synteny; also needs one BED per assembly |
-| MCScan blocks | [](/docs/config/mcscanblocksadapter) | [](/docs/config/syntenytrack) | Multi-genome, reference-anchored; also needs one BED per assembly |
+| MCScan blocks | [](/docs/config/mcscanblocksadapter) | [](/docs/config/syntenytrack) | Multi-genome, reference-anchored; also needs one BED per genome column |
 | MCScan simple anchors | [](/docs/config/mcscansimpleanchorsadapter) | [](/docs/config/syntenytrack) | Gene-level synteny; also needs one BED per assembly |
 | PAF | [](/docs/config/pafadapter) | [](/docs/config/syntenytrack) | Loaded entirely into memory; convert to PIF for large alignments |
 | Several pairwise alignments sharing one genome | [](/docs/config/multipairwisesyntenyadapter) | [](/docs/config/syntenytrack) | One anchor genome aligned to each of N others, as N pairwise files |
@@ -132,7 +132,7 @@ Each adapter's config page lists its slots. Across all of them:
   order; the MCScan anchors adapters take only `assemblyNames`. A PanSN-named
   PAF or PIF listing three or more genomes, or setting `assemblyNameToPanSN`,
   takes them in any order, and on `MCScanBlocksAdapter` it is an optional
-  narrowing of `blockAssemblies` rather than an ordered pair
+  narrowing of `genomeColumns` rather than an ordered pair
 - **Every adapter except `PIFAdapter` reads the whole file into memory.**
   Convert a large alignment to PIF and use `PIFAdapter`;
   `MultiPairwiseSyntenyAdapter` reads no file itself and inherits whichever
@@ -145,8 +145,9 @@ Each adapter's config page lists its slots. Across all of them:
 - **The MCScan anchors adapters take one BED per assembly** (`bed1`, `bed2`),
   intermediate outputs of the
   [MCScan workflow](<https://github.com/tanghaibao/jcvi/wiki/MCscan-(Python-version)>).
-  `MCScanBlocksAdapter` describes N genomes, so its BEDs are `bedLocations`, an
-  array positional against the table's columns
+  `MCScanBlocksAdapter` describes N genomes, so each of its `genomeColumns`
+  entries names a column's genome and its `bedLocation`, in the table's column
+  order
 - **A BED row's ribbon spans its coding region where the row has one**: columns
   7–8 (`thickStart`/`thickEnd`) when they span anything, columns 2–3 otherwise.
   A gene span takes in every UTR isoform, which can reach over a neighboring
@@ -194,17 +195,16 @@ sequence names too, and a name the assembly does not have draws nothing at all.
 
 :::caution Gotcha
 
-`blockAssemblies` and `bedLocations` are positional against the table's own
-columns, which is not necessarily the order `assemblyNames` lists or the order
-the genomes were given to whatever wrote the table. Get it wrong and every gene
-is looked up in another genome's BED; the track fails with the column order
-named, rather than drawing empty. The table has no coordinates, so the adapter
-places each gene by matching its id against column 4 of its column's BED, byte
-for byte. One column whose BED places none of its ids fails the track naming
-that column, since the rest still resolve and only the bands touching that
-genome would have been empty. BED column 1 has to match the assembly's reference
-sequence names, which is the one mismatch that still draws nothing rather than
-erroring.
+`genomeColumns` is positional against the table's own columns, which is not
+necessarily the order `assemblyNames` lists or the order the genomes were given
+to whatever wrote the table. Get it wrong and every gene is looked up in another
+genome's BED; the track fails with the column order named, rather than drawing
+empty. The table has no coordinates, so the adapter places each gene by matching
+its id against column 4 of its column's BED, byte for byte. One column whose BED
+places none of its ids fails the track naming that column, since the rest still
+resolve and only the bands touching that genome would have been empty. BED
+column 1 has to match the assembly's reference sequence names, which is the one
+mismatch that still draws nothing rather than erroring.
 
 :::
 
@@ -291,15 +291,18 @@ genome:
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "grape.blocks",
-    "blockAssemblies": ["grape", "peach", "cacao"],
-    "bedLocations": ["grape.bed", "peach.bed", "cacao.bed"]
+    "genomeColumns": [
+      { "assemblyName": "grape", "bedLocation": "grape.bed" },
+      { "assemblyName": "peach", "bedLocation": "peach.bed" },
+      { "assemblyName": "cacao", "bedLocation": "cacao.bed" }
+    ]
   },
   "displays": [{ "type": "MultiWaySyntenyDisplay" }]
 }
 ```
 
-- `blockAssemblies` names the table's columns in file order, and `bedLocations`
-  gives each column's BED in that same order
+- `genomeColumns` names the table's columns in file order, each with its genome
+  and its BED
 - [Gene id matching](#gene-ids-are-the-join-in-the-mcscan-adapters) covers the
   ids a BED has to share with the table
 
@@ -413,8 +416,11 @@ feature attribute and an entry in the palette button menu:
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "grape.blocks",
-    "blockAssemblies": ["grape", "peach", "cacao"],
-    "bedLocations": ["grape.bed", "peach.bed", "cacao.bed"],
+    "genomeColumns": [
+      { "assemblyName": "grape", "bedLocation": "grape.bed" },
+      { "assemblyName": "peach", "bedLocation": "peach.bed" },
+      { "assemblyName": "cacao", "bedLocation": "cacao.bed" }
+    ],
     "attributeColumns": ["score"]
   }
 }
@@ -424,7 +430,7 @@ feature attribute and an entry in the palette button menu:
 
 [`orthologs2jbrowse orthofinder`](/docs/tutorials/orthofinder_synteny#producing-the-blocks-table)
 reduces `Orthogroups.tsv` to one gene id per cell, with the columns in the order
-of its `--bed` arguments, which is the order `blockAssemblies` lists. The
+of its `--bed` arguments, which is the order `genomeColumns` lists. The
 OrthoFinder tutorial runs it end to end.
 
 ### From Ensembl Compara
@@ -479,8 +485,8 @@ sort -k1,1 -k12,12gr peach_vs_grape.tsv | awk '!seen[$1]++ {print $1 "\t" $2}' >
 awk 'NR == FNR {best[$1] = $2; next} best[$2] == $1' p2g g2p > grape_peach.rbh
 ```
 
-`grape_peach.rbh` is a two-column table, loadable as-is with
-`blockAssemblies: ["grape", "peach"]`. For more genomes, run the same reduction
+`grape_peach.rbh` is a two-column table, loadable as-is with a `genomeColumns`
+entry for grape, then one for peach. For more genomes, run the same reduction
 against one reference genome and outer-join the results on the reference gene:
 
 ```bash

@@ -95,8 +95,10 @@ export const GENE_BLOCKS: MultiWayTablesArgs = {
   adapterConfig: {
     type: 'MCScanBlocksAdapter',
     mcscanBlocksLocation: uri('grape.blocks', BLOCKS),
-    blockAssemblies: ['grape', 'peach', 'cacao'],
-    bedLocations: ['grape', 'peach', 'cacao'].map(n => uri(`${n}.bed`, BLOCKS)),
+    genomeColumns: ['grape', 'peach', 'cacao'].map(n => ({
+      assemblyName: n,
+      bedLocation: uri(`${n}.bed`, BLOCKS),
+    })),
     assemblyNames: ['grape', 'peach', 'cacao'],
   },
   anchor: { regions: [{ refName: 'chr1', start: 0, end: 1000 }], width: 800 },

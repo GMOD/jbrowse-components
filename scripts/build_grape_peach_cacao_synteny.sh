@@ -72,7 +72,7 @@ mapfile -t ASSEMBLY_NAMES < <(names_of "$ASSEMBLY_SPECIES")
 mapfile -t LANE_ONLY_NAMES < <(names_of "$LANE_ONLY_SPECIES")
 # grape is the reference, so the mates are every other genome. This is the
 # .blocks column order the join below writes, and therefore the order
-# blockAssemblies and bedLocations have to list.
+# genomeColumns has to list.
 MATES=("${ASSEMBLY_NAMES[@]:1}" "${LANE_ONLY_NAMES[@]}")
 COLUMNS=("${ASSEMBLY_NAMES[0]}" "${MATES[@]}")
 
@@ -151,7 +151,7 @@ done
 # Each per-pair table is two columns, grape then the mate, so an N-way join
 # emits the grape column N times. Keep column 1 and every even column after it:
 # that is the grape anchor followed by one mate per lane, in MATES order, which
-# is the order blockAssemblies and bedLocations have to list.
+# is the order genomeColumns has to list.
 if [ ! -f grape.blocks ]; then
   keep=1; col=2
   tables=()
@@ -229,8 +229,10 @@ config = {
         'adapter': {
             'type': 'MCScanBlocksAdapter',
             'uri': 'grape.blocks.gz',
-            'blockAssemblies': columns,
-            'bedLocations': [{'uri': f'{n}.bed.gz'} for n in names],
+            'genomeColumns': [
+                {'assemblyName': c, 'bedLocation': {'uri': f'{n}.bed.gz'}}
+                for c, n in zip(columns, names)
+            ],
             'assemblyNames': columns,
         },
     }],

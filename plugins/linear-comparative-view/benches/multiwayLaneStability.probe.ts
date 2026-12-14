@@ -105,8 +105,10 @@ const ASSEMBLIES = [
 const adapterConfig = {
   type: 'MCScanBlocksAdapter',
   mcscanBlocksLocation: uri('grape.blocks.gz'),
-  blockAssemblies: ASSEMBLIES,
-  bedLocations: ASSEMBLIES.map(a => uri(`${a}.bed.gz`)),
+  genomeColumns: ASSEMBLIES.map(a => ({
+    assemblyName: a,
+    bedLocation: uri(`${a}.bed.gz`),
+  })),
   assemblyNames: ASSEMBLIES,
 }
 

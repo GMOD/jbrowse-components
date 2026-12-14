@@ -81,7 +81,6 @@ const POPULATIONS: { label: string; slots: string[] }[] = [
       'geneticCodes',
       'samples',
       'lanes',
-      'bedLocations',
       'subadapters',
     ],
   },

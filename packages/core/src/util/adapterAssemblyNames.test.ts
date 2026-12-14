@@ -27,7 +27,12 @@ test('an MCScan blocks config naming only its columns answers each column genome
   expect(
     adapterAssemblyNames({
       type: 'MCScanBlocksAdapter',
-      blockAssemblies: ['grape', 'peach', 'peach', 'cacao'],
+      genomeColumns: [
+        { assemblyName: 'grape' },
+        { assemblyName: 'peach' },
+        { assemblyName: 'peach' },
+        { assemblyName: 'cacao' },
+      ],
     }),
   ).toEqual(['grape', 'peach', 'cacao'])
 })
@@ -36,7 +41,11 @@ test('an MCScan blocks config narrowing its columns answers the narrowed list', 
   expect(
     adapterAssemblyNames({
       type: 'MCScanBlocksAdapter',
-      blockAssemblies: ['grape', 'peach', 'cacao'],
+      genomeColumns: [
+        { assemblyName: 'grape' },
+        { assemblyName: 'peach' },
+        { assemblyName: 'cacao' },
+      ],
       assemblyNames: ['grape', 'peach'],
     }),
   ).toEqual(['grape', 'peach'])

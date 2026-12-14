@@ -168,8 +168,7 @@ between groups lies off the diagonal.
 substitution count and a Fisher exact p, which is the `.blocks` layout
 [`MCScanBlocksAdapter`](/docs/config_guides/synteny_track) reads. The script
 gzips it and `oat.bed` for the track. A self-comparison names one assembly
-twice: in `blockAssemblies`, in the track's `assemblyNames` and in both entries
-of `bedLocations`:
+twice: in both `genomeColumns` entries and in the track's `assemblyNames`:
 
 ```json addtrack
 {
@@ -180,8 +179,10 @@ of `bedLocations`:
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "oat.homoeologs.blocks.gz",
-    "blockAssemblies": ["oat", "oat"],
-    "bedLocations": ["oat.bed.gz", "oat.bed.gz"],
+    "genomeColumns": [
+      { "assemblyName": "oat", "bedLocation": "oat.bed.gz" },
+      { "assemblyName": "oat", "bedLocation": "oat.bed.gz" }
+    ],
     "attributeColumns": ["dn", "ds", "syn_subs", "fisher_p"]
   }
 }

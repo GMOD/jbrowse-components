@@ -104,7 +104,7 @@ done < species.tsv
 
 # ── The ortholog table: one row per human gene, one column per genome ────────
 # The helper prints the column order it wrote, which is the order
-# blockAssemblies and bedLocations below have to list.
+# genomeColumns below has to list.
 # shellcheck disable=SC2046  # NAME=GFF pairs are a built argument list
 BLOCK_COLUMNS=$(orthologs2jbrowse symbols \
   --anchor "$ANCHOR" -o primates.blocks \
@@ -148,8 +148,10 @@ config = {
         'adapter': {
             'type': 'MCScanBlocksAdapter',
             'mcscanBlocksLocation': uri('primates.blocks.gz'),
-            'blockAssemblies': order,
-            'bedLocations': [uri(f'{n}.bed.gz') for n in columns],
+            'genomeColumns': [
+                {'assemblyName': a, 'bedLocation': uri(f'{n}.bed.gz')}
+                for a, n in zip(order, columns)
+            ],
         },
         # Coloring a gene by its ortholog group runs one color down the whole
         # stack for a conserved gene and breaks the column where a lane lacks

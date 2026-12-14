@@ -68,11 +68,28 @@
           "uri": "grape.blocks",
           "locationType": "UriLocation"
         },
-        "blockAssemblies": ["grape", "peach", "cacao"],
-        "bedLocations": [
-          { "uri": "grape.bed", "locationType": "UriLocation" },
-          { "uri": "peach.bed", "locationType": "UriLocation" },
-          { "uri": "cacao.bed", "locationType": "UriLocation" }
+        "genomeColumns": [
+          {
+            "assemblyName": "grape",
+            "bedLocation": {
+              "uri": "grape.bed",
+              "locationType": "UriLocation"
+            }
+          },
+          {
+            "assemblyName": "peach",
+            "bedLocation": {
+              "uri": "peach.bed",
+              "locationType": "UriLocation"
+            }
+          },
+          {
+            "assemblyName": "cacao",
+            "bedLocation": {
+              "uri": "cacao.bed",
+              "locationType": "UriLocation"
+            }
+          }
         ],
         "assemblyNames": ["grape", "peach", "cacao"]
       },

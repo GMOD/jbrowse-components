@@ -219,8 +219,10 @@ panel lists each as a feature attribute:
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "primate.blocks.gz",
-    "blockAssemblies": ["human", "rhesus"],
-    "bedLocations": ["human.bed.gz", "rhesus.bed.gz"],
+    "genomeColumns": [
+      { "assemblyName": "human", "bedLocation": "human.bed.gz" },
+      { "assemblyName": "rhesus", "bedLocation": "rhesus.bed.gz" }
+    ],
     "attributeColumns": ["dn", "ds", "syn_subs", "fisher_p"]
   }
 }

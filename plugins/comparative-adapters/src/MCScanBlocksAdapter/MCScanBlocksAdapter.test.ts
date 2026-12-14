@@ -13,8 +13,11 @@ function makeAdapter(assemblyNames: string[]) {
   return new Adapter(
     configSchema.create({
       mcscanBlocksLocation: bed('grape.blocks'),
-      blockAssemblies: ['grape', 'peach', 'cacao'],
-      bedLocations: [bed('grape.bed'), bed('peach.bed'), bed('cacao.bed')],
+      genomeColumns: [
+        { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+        { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+        { assemblyName: 'cacao', bedLocation: bed('cacao.bed') },
+      ],
       assemblyNames,
     }),
   )
@@ -178,8 +181,11 @@ test('throws a clear error when a column has no BED', async () => {
   const adapter = new Adapter(
     configSchema.create({
       mcscanBlocksLocation: bed('grape.blocks'),
-      blockAssemblies: ['grape', 'peach', 'cacao'],
-      bedLocations: [bed('grape.bed'), bed('cacao.bed')],
+      genomeColumns: [
+        { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+        { assemblyName: 'peach' },
+        { assemblyName: 'cacao', bedLocation: bed('cacao.bed') },
+      ],
       assemblyNames: ['grape', 'peach', 'cacao'],
     }),
   )
@@ -190,20 +196,23 @@ test('throws a clear error when a column has no BED', async () => {
     assemblyName: 'grape',
   })
   await expect(firstValueFrom(obs.pipe(toArray()))).rejects.toThrow(
-    /one BED per column/,
+    /missing bedLocation for genomeColumns peach \(column 1\)/,
   )
 })
 
-// The silent failure this adapter used to have: blockAssemblies/bedLocations
-// are positional against the file's columns, so permuting them looks every gene
-// up in the wrong genome's BED. Nothing resolves, and an empty track reads as a
+// The silent failure this adapter used to have: genomeColumns is positional
+// against the file's columns, so permuting the BEDs looks every gene up in the
+// wrong genome's BED. Nothing resolves, and an empty track reads as a
 // region with no orthologs rather than as a broken config.
 test('throws when the BEDs are permuted against the file columns', async () => {
   const permuted = new Adapter(
     configSchema.create({
       mcscanBlocksLocation: bed('grape.blocks'),
-      blockAssemblies: ['grape', 'peach', 'cacao'],
-      bedLocations: [bed('peach.bed'), bed('cacao.bed'), bed('grape.bed')],
+      genomeColumns: [
+        { assemblyName: 'grape', bedLocation: bed('peach.bed') },
+        { assemblyName: 'peach', bedLocation: bed('cacao.bed') },
+        { assemblyName: 'cacao', bedLocation: bed('grape.bed') },
+      ],
       assemblyNames: ['grape', 'peach', 'cacao'],
     }),
   )
@@ -214,12 +223,12 @@ test('throws when the BEDs are permuted against the file columns', async () => {
     assemblyName: 'grape',
   })
   await expect(firstValueFrom(obs.pipe(toArray()))).rejects.toThrow(
-    /have to be in the file's own column order/,
+    /has to be in the file's own column order/,
   )
   // and the reordering that fixes it, which the reader would otherwise have to
   // work out against a column order they may never have looked at
   await expect(firstValueFrom(obs.pipe(toArray()))).rejects.toThrow(
-    /column 0 in bedLocations\[2\], column 1 in bedLocations\[0\], column 2 in bedLocations\[1\]/,
+    /column 0 in genomeColumns\[2\]\.bedLocation, column 1 in genomeColumns\[0\]\.bedLocation, column 2 in genomeColumns\[1\]\.bedLocation/,
   )
 })
 
@@ -232,8 +241,11 @@ test('throws when one column resolves nothing while the others do', async () => 
   const oneDead = new Adapter(
     configSchema.create({
       mcscanBlocksLocation: bed('grape.blocks'),
-      blockAssemblies: ['grape', 'peach', 'cacao'],
-      bedLocations: [bed('grape.bed'), bed('cacao.bed'), bed('cacao.bed')],
+      genomeColumns: [
+        { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+        { assemblyName: 'peach', bedLocation: bed('cacao.bed') },
+        { assemblyName: 'cacao', bedLocation: bed('cacao.bed') },
+      ],
       assemblyNames: ['grape', 'peach', 'cacao'],
     }),
   )
@@ -285,7 +297,7 @@ test('a single empty pair is not treated as a broken config', async () => {
   expect(fa.length).toBe(6)
 })
 
-test('throws when the pair is not present in blockAssemblies', async () => {
+test('throws when the pair is not present in genomeColumns', async () => {
   const obs = makeAdapter(['grape', 'rice']).getFeatures({
     refName: 'chr1',
     start: 0,
@@ -309,11 +321,10 @@ describe('real grape/peach/cacao blocks (chr1 subset)', () => {
     new Adapter(
       configSchema.create({
         mcscanBlocksLocation: realLoc('grape.blocks.gz'),
-        blockAssemblies: ['grape', 'peach', 'cacao'],
-        bedLocations: [
-          realLoc('grape.bed.gz'),
-          realLoc('peach.bed.gz'),
-          realLoc('cacao.bed.gz'),
+        genomeColumns: [
+          { assemblyName: 'grape', bedLocation: realLoc('grape.bed.gz') },
+          { assemblyName: 'peach', bedLocation: realLoc('peach.bed.gz') },
+          { assemblyName: 'cacao', bedLocation: realLoc('cacao.bed.gz') },
         ],
         assemblyNames,
       }),
@@ -381,8 +392,10 @@ describe('attributeColumns', () => {
     new Adapter(
       configSchema.create({
         mcscanBlocksLocation: bed('grape_peach_attrs.blocks'),
-        blockAssemblies: ['grape', 'peach'],
-        bedLocations: [bed('grape.bed'), bed('peach.bed')],
+        genomeColumns: [
+          { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+          { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+        ],
         assemblyNames: ['grape', 'peach'],
         attributeColumns: ['identity', 'dn', 'ds', 'goc_score'],
       }),
@@ -448,8 +461,11 @@ describe('a duplicated gene expanded across rows', () => {
       new Adapter(
         configSchema.create({
           mcscanBlocksLocation: bed('orthogroups_expand.blocks'),
-          blockAssemblies: ['grape', 'peach', 'cacao'],
-          bedLocations: [bed('grape.bed'), bed('peach.bed'), bed('cacao.bed')],
+          genomeColumns: [
+            { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+            { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+            { assemblyName: 'cacao', bedLocation: bed('cacao.bed') },
+          ],
           assemblyNames,
         }),
       )
@@ -542,8 +558,11 @@ describe('a genome in several columns (mcscan --iter=2)', () => {
     new Adapter(
       configSchema.create({
         mcscanBlocksLocation: bed('grape_peach_iter2.blocks'),
-        blockAssemblies: ['grape', 'peach', 'peach'],
-        bedLocations: [bed('grape.bed'), bed('peach.bed'), bed('peach.bed')],
+        genomeColumns: [
+          { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+          { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+          { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+        ],
         assemblyNames,
       }),
     )
@@ -644,8 +663,10 @@ test('a self-comparison draws the two columns, not one against itself', async ()
   const selfAdapter = new Adapter(
     configSchema.create({
       mcscanBlocksLocation: bed('grape_self.blocks'),
-      blockAssemblies: ['grape', 'grape'],
-      bedLocations: [bed('grape.bed'), bed('grape.bed')],
+      genomeColumns: [
+        { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+        { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+      ],
       assemblyNames: ['grape', 'grape'],
     }),
   )
@@ -682,8 +703,10 @@ test('a self-comparison reports the contigs of both columns', async () => {
   const selfAdapter = new Adapter(
     configSchema.create({
       mcscanBlocksLocation: bed('wheat_homoeologs.blocks'),
-      blockAssemblies: ['wheat', 'wheat'],
-      bedLocations: [bed('wheat_homoeologs.bed'), bed('wheat_homoeologs.bed')],
+      genomeColumns: [
+        { assemblyName: 'wheat', bedLocation: bed('wheat_homoeologs.bed') },
+        { assemblyName: 'wheat', bedLocation: bed('wheat_homoeologs.bed') },
+      ],
     }),
   )
   const names = await selfAdapter.getRefNames({
@@ -709,8 +732,10 @@ test('a self-comparison with no assemblyNames still mates with itself', async ()
   const selfAdapter = new Adapter(
     configSchema.create({
       mcscanBlocksLocation: bed('grape_self.blocks'),
-      blockAssemblies: ['grape', 'grape'],
-      bedLocations: [bed('grape.bed'), bed('grape.bed')],
+      genomeColumns: [
+        { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+        { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+      ],
     }),
   )
   await expect(
@@ -739,8 +764,11 @@ test('an assembly in no column is answered without reading the files', async () 
   const adapter = new Adapter(
     configSchema.create({
       mcscanBlocksLocation: missing,
-      blockAssemblies: ['grape', 'peach', 'cacao'],
-      bedLocations: [missing, missing, missing],
+      genomeColumns: [
+        { assemblyName: 'grape', bedLocation: missing },
+        { assemblyName: 'peach', bedLocation: missing },
+        { assemblyName: 'cacao', bedLocation: missing },
+      ],
       assemblyNames: ['grape', 'peach'],
     }),
   )
@@ -941,8 +969,11 @@ describe('mateShape: grouped', () => {
     const adapter = new Adapter(
       configSchema.create({
         mcscanBlocksLocation: bed('orthogroups_expand.blocks'),
-        blockAssemblies: ['grape', 'peach', 'cacao'],
-        bedLocations: [bed('grape.bed'), bed('peach.bed'), bed('cacao.bed')],
+        genomeColumns: [
+          { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+          { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+          { assemblyName: 'cacao', bedLocation: bed('cacao.bed') },
+        ],
         assemblyNames: ['grape', 'peach', 'cacao'],
       }),
     )
@@ -960,8 +991,11 @@ describe('mateShape: grouped', () => {
     const adapter = new Adapter(
       configSchema.create({
         mcscanBlocksLocation: bed('grape_peach_iter2.blocks'),
-        blockAssemblies: ['grape', 'peach', 'peach'],
-        bedLocations: [bed('grape.bed'), bed('peach.bed'), bed('peach.bed')],
+        genomeColumns: [
+          { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+          { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+          { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+        ],
         assemblyNames: ['grape', 'peach'],
       }),
     )
@@ -980,8 +1014,10 @@ describe('mateShape: grouped', () => {
     const adapter = new Adapter(
       configSchema.create({
         mcscanBlocksLocation: bed('grape_self.blocks'),
-        blockAssemblies: ['grape', 'grape'],
-        bedLocations: [bed('grape.bed'), bed('grape.bed')],
+        genomeColumns: [
+          { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+          { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+        ],
         assemblyNames: ['grape', 'grape'],
       }),
     )
@@ -996,11 +1032,10 @@ describe('mateShape: grouped', () => {
     const adapter = new Adapter(
       configSchema.create({
         mcscanBlocksLocation: realLoc('grape.blocks.gz'),
-        blockAssemblies: ['grape', 'peach', 'cacao'],
-        bedLocations: [
-          realLoc('grape.bed.gz'),
-          realLoc('peach.bed.gz'),
-          realLoc('cacao.bed.gz'),
+        genomeColumns: [
+          { assemblyName: 'grape', bedLocation: realLoc('grape.bed.gz') },
+          { assemblyName: 'peach', bedLocation: realLoc('peach.bed.gz') },
+          { assemblyName: 'cacao', bedLocation: realLoc('cacao.bed.gz') },
         ],
         assemblyNames: ['grape', 'peach', 'cacao'],
       }),
@@ -1026,8 +1061,10 @@ describe('a text attribute column', () => {
       new Adapter(
         configSchema.create({
           mcscanBlocksLocation: bed('grape_peach_labels.blocks'),
-          blockAssemblies: ['grape', 'peach'],
-          bedLocations: [bed('grape.bed'), bed('peach.bed')],
+          genomeColumns: [
+            { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+            { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+          ],
           assemblyNames: ['grape', 'peach'],
           attributeColumns: ['group', 'color'],
         }),

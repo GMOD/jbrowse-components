@@ -152,12 +152,23 @@ test('a mate column spelling the anchor as an alias gets no lane of its own', as
         uri: 'grape_self.blocks',
         locationType: 'UriLocation',
       },
-      blockAssemblies: ['grape', 'Vvin', 'peach', 'cacao'],
-      bedLocations: [
-        { uri: 'grape.bed', locationType: 'UriLocation' },
-        { uri: 'grape.bed', locationType: 'UriLocation' },
-        { uri: 'peach.bed', locationType: 'UriLocation' },
-        { uri: 'cacao.bed', locationType: 'UriLocation' },
+      genomeColumns: [
+        {
+          assemblyName: 'grape',
+          bedLocation: { uri: 'grape.bed', locationType: 'UriLocation' },
+        },
+        {
+          assemblyName: 'Vvin',
+          bedLocation: { uri: 'grape.bed', locationType: 'UriLocation' },
+        },
+        {
+          assemblyName: 'peach',
+          bedLocation: { uri: 'peach.bed', locationType: 'UriLocation' },
+        },
+        {
+          assemblyName: 'cacao',
+          bedLocation: { uri: 'cacao.bed', locationType: 'UriLocation' },
+        },
       ],
       assemblyNames: ['grape', 'Vvin', 'peach', 'cacao'],
     },

@@ -233,8 +233,13 @@ RefSeq - RefSeq All** gene track:
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "arabidopsis_brapa.blocks.gz",
-    "blockAssemblies": ["GCF_000001735.4", "GCF_000309985.3"],
-    "bedLocations": ["arabidopsis.bed.gz", "brapa.bed.gz"],
+    "genomeColumns": [
+      {
+        "assemblyName": "GCF_000001735.4",
+        "bedLocation": "arabidopsis.bed.gz"
+      },
+      { "assemblyName": "GCF_000309985.3", "bedLocation": "brapa.bed.gz" }
+    ],
     "attributeColumns": ["ack_block", "color"]
   }
 }

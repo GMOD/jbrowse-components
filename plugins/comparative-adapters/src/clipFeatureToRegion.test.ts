@@ -359,8 +359,11 @@ test('MCScanBlocksAdapter: a window cutting through a gene returns the gene whol
   const adapter = new MCScanBlocksAdapter(
     blocksConfigSchema.create({
       mcscanBlocksLocation: bed('grape.blocks'),
-      blockAssemblies: ['grape', 'peach', 'cacao'],
-      bedLocations: [bed('grape.bed'), bed('peach.bed'), bed('cacao.bed')],
+      genomeColumns: [
+        { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+        { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+        { assemblyName: 'cacao', bedLocation: bed('cacao.bed') },
+      ],
       assemblyNames: ['grape', 'peach'],
     }),
   )

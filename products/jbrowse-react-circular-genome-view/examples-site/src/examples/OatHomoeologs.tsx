@@ -18,8 +18,10 @@ const tracks = [
     adapter: {
       type: 'MCScanBlocksAdapter',
       uri: `${base}/oat.homoeologs.blocks.gz`,
-      blockAssemblies: ['oat', 'oat'],
-      bedLocations: [`${base}/oat.bed.gz`, `${base}/oat.bed.gz`],
+      genomeColumns: [
+        { assemblyName: 'oat', bedLocation: `${base}/oat.bed.gz` },
+        { assemblyName: 'oat', bedLocation: `${base}/oat.bed.gz` },
+      ],
     },
   },
 ]

@@ -169,22 +169,36 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "tauschii.blocks.gz",
-        "blockAssemblies": ["durum", "emmer", "tauschii", "urartu", "wheat"],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "durum.bed.gz"
+            "assemblyName": "durum",
+            "bedLocation": {
+              "uri": "durum.bed.gz"
+            }
           },
           {
-            "uri": "emmer.bed.gz"
+            "assemblyName": "emmer",
+            "bedLocation": {
+              "uri": "emmer.bed.gz"
+            }
           },
           {
-            "uri": "tauschii.bed.gz"
+            "assemblyName": "tauschii",
+            "bedLocation": {
+              "uri": "tauschii.bed.gz"
+            }
           },
           {
-            "uri": "urartu.bed.gz"
+            "assemblyName": "urartu",
+            "bedLocation": {
+              "uri": "urartu.bed.gz"
+            }
           },
           {
-            "uri": "wheat.bed.gz"
+            "assemblyName": "wheat",
+            "bedLocation": {
+              "uri": "wheat.bed.gz"
+            }
           }
         ],
         "assemblyNames": ["tauschii", "wheat", "urartu", "durum", "emmer"]

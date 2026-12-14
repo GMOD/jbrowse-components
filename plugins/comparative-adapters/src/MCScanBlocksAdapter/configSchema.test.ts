@@ -14,26 +14,36 @@ describe('MCScanBlocksAdapter configSchema', () => {
     })
   })
 
-  test('uri leaves the per-column bedLocations for the caller to supply', () => {
-    const bedLocations = [{ uri: 'grape.bed' }, { uri: 'peach.bed' }]
+  test('genomeColumns keeps its order, a genome in two columns included', () => {
     const conf = configSchema.create({
       type: 'MCScanBlocksAdapter',
-      uri: 'grape.blocks.gz',
-      bedLocations,
-    })
-    expect(readConfObject(conf, 'bedLocations')).toEqual(bedLocations)
-  })
-
-  test('a bedLocations entry may be written as its path', () => {
-    const conf = configSchema.create({
-      type: 'MCScanBlocksAdapter',
-      uri: 'grape.blocks.gz',
-      bedLocations: [
-        'grape.bed',
-        { uri: 'peach.bed', baseUri: 'https://x.test/' },
+      uri: 'wheat.blocks.gz',
+      genomeColumns: [
+        { assemblyName: 'wheat', bedLocation: { uri: 'wheat.bed' } },
+        { assemblyName: 'wheat', bedLocation: { uri: 'wheat.bed' } },
+        { assemblyName: 'tauschii', bedLocation: { uri: 'tauschii.bed' } },
       ],
     })
-    expect(readConfObject(conf, 'bedLocations')).toEqual([
+    expect(
+      conf.genomeColumns.map(c => readConfObject(c, 'assemblyName')),
+    ).toEqual(['wheat', 'wheat', 'tauschii'])
+  })
+
+  test('a bedLocation may be written as its path', () => {
+    const conf = configSchema.create({
+      type: 'MCScanBlocksAdapter',
+      uri: 'grape.blocks.gz',
+      genomeColumns: [
+        { assemblyName: 'grape', bedLocation: 'grape.bed' },
+        {
+          assemblyName: 'peach',
+          bedLocation: { uri: 'peach.bed', baseUri: 'https://x.test/' },
+        },
+      ],
+    })
+    expect(
+      conf.genomeColumns.map(c => readConfObject(c, 'bedLocation')),
+    ).toMatchObject([
       { uri: 'grape.bed', locationType: 'UriLocation' },
       { uri: 'peach.bed', baseUri: 'https://x.test/' },
     ])

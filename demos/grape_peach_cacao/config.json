@@ -669,43 +669,55 @@
           "uri": "https://jbrowse.org/demos/grape_peach_cacao/grape.blocks.gz",
           "locationType": "UriLocation"
         },
-        "blockAssemblies": [
-          "GCF_030704535.1",
-          "GCF_000346465.2",
-          "GCF_000208745.1",
-          "arabidopsis",
-          "poplar",
-          "tomato",
-          "citrus"
-        ],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "https://jbrowse.org/demos/grape_peach_cacao/grape.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "GCF_030704535.1",
+            "bedLocation": {
+              "uri": "https://jbrowse.org/demos/grape_peach_cacao/grape.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "https://jbrowse.org/demos/grape_peach_cacao/peach.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "GCF_000346465.2",
+            "bedLocation": {
+              "uri": "https://jbrowse.org/demos/grape_peach_cacao/peach.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "https://jbrowse.org/demos/grape_peach_cacao/cacao.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "GCF_000208745.1",
+            "bedLocation": {
+              "uri": "https://jbrowse.org/demos/grape_peach_cacao/cacao.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "https://jbrowse.org/demos/grape_peach_cacao/arabidopsis.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "arabidopsis",
+            "bedLocation": {
+              "uri": "https://jbrowse.org/demos/grape_peach_cacao/arabidopsis.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "https://jbrowse.org/demos/grape_peach_cacao/poplar.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "poplar",
+            "bedLocation": {
+              "uri": "https://jbrowse.org/demos/grape_peach_cacao/poplar.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "https://jbrowse.org/demos/grape_peach_cacao/tomato.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "tomato",
+            "bedLocation": {
+              "uri": "https://jbrowse.org/demos/grape_peach_cacao/tomato.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "https://jbrowse.org/demos/grape_peach_cacao/citrus.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "citrus",
+            "bedLocation": {
+              "uri": "https://jbrowse.org/demos/grape_peach_cacao/citrus.bed.gz",
+              "locationType": "UriLocation"
+            }
           }
         ],
         "assemblyNames": [

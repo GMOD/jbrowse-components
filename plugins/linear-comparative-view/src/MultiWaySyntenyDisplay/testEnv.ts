@@ -114,7 +114,7 @@ export function createDisplayWithSession({
     MCScanBlocksAdapter: {
       slots: {
         attributeColumns: { type: 'stringArray', defaultValue: [] },
-        blockAssemblies: { type: 'stringArray', defaultValue: [] },
+        genomeColumns: { type: 'frozen', defaultValue: [] },
       },
     },
     Gff3TabixAdapter: { slots: {} },

@@ -1,35 +1,23 @@
 import { ConfigurationSchema, fillLocations } from '@jbrowse/core/configuration'
+import { types } from '@jbrowse/mobx-state-tree'
+
+import MCScanGenomeColumn from './genomeColumnConfigSchema.ts'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
-// `uri` is the shorthand for the anchor `.blocks` file only; the per-column
-// `bedLocations` array has no default naming convention, so it stays explicit,
-// though an entry may be written as its path alone
+// `uri` is the shorthand for the anchor `.blocks` file only
 export function normalizeSnapshot(snap: Record<string, unknown>) {
-  const { bedLocations } = snap
-  const beds =
-    Array.isArray(bedLocations) &&
-    bedLocations.some(bed => typeof bed === 'string')
-      ? {
-          ...snap,
-          bedLocations: bedLocations.map(bed =>
-            typeof bed === 'string'
-              ? { uri: bed, locationType: 'UriLocation' }
-              : bed,
-          ),
-        }
-      : snap
-  return beds.uri
-    ? fillLocations(beds, {
-        mcscanBlocksLocation: { uri: beds.uri, baseUri: beds.baseUri },
+  return snap.uri
+    ? fillLocations(snap, {
+        mcscanBlocksLocation: { uri: snap.uri, baseUri: snap.baseUri },
       })
-    : beds
+    : snap
 }
 
 /**
  * #config MCScanBlocksAdapter
  * #trackType SyntenyTrack
- * #fileFormat synteny | MCScan blocks | Multi-genome, reference-anchored; also needs one BED per assembly
+ * #fileFormat synteny | MCScan blocks | Multi-genome, reference-anchored; also needs one BED per genome column
  * Loads a multi-genome MCScan (jcvi) `.blocks` file: a reference-anchored,
  * tab-delimited table where column 0 is a reference gene and each further
  * column is that gene's ortholog in another genome (`.` = no ortholog),
@@ -40,7 +28,7 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
  * draws, deriving that pair's gene links from the two matching columns. When
  * neither column is the reference the link is transitive (both orthologous to
  * the same reference gene) rather than a direct alignment. Every genome
- * `blockAssemblies` names is available that way unless `assemblyNames` narrows
+ * `genomeColumns` names is available that way unless `assemblyNames` narrows
  * it, and listing just two assemblies there pins the track to that pair.
  *
  * Somewhere that names no pair, such as the track shown in a plain linear
@@ -58,8 +46,8 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
  * covers building the table from jcvi, OrthoFinder, reciprocal best hits or
  * MCScanX, and stacking the genomes in one view.
  *
- * #gotcha `blockAssemblies` and `bedLocations` are positional against the
- * table's own columns, which is not necessarily the order `assemblyNames`
+ * #gotcha `genomeColumns` is positional against the table's own columns,
+ * which is not necessarily the order `assemblyNames`
  * lists or the order the genomes were given to whatever wrote the table. Get
  * it wrong and every gene is looked up in another genome's BED; the track
  * fails with the column order named, rather than drawing empty. The table
@@ -77,23 +65,11 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
  * {
  *   type: 'MCScanBlocksAdapter',
  *   uri: 'grape.blocks',
- *   blockAssemblies: ['grape', 'peach', 'cacao'],
- *   bedLocations: ['grape.bed', 'peach.bed', 'cacao.bed'],
- * }
- * ```
- * A table whose columns are in the track's `assemblyNames` order, as
- * `orthologs2jbrowse orthofinder` writes them in `--bed` order, can leave
- * `blockAssemblies` out:
- * ```js
- * {
- *   type: 'SyntenyTrack',
- *   trackId: 'wheat_orthogroups',
- *   assemblyNames: ['tauschii', 'wheat', 'durum'],
- *   adapter: {
- *     type: 'MCScanBlocksAdapter',
- *     uri: 'tauschii.blocks.gz',
- *     bedLocations: ['tauschii.bed.gz', 'wheat.bed.gz', 'durum.bed.gz'],
- *   },
+ *   genomeColumns: [
+ *     { assemblyName: 'grape', bedLocation: 'grape.bed' },
+ *     { assemblyName: 'peach', bedLocation: 'peach.bed' },
+ *     { assemblyName: 'cacao', bedLocation: 'cacao.bed' },
+ *   ],
  * }
  * ```
  */
@@ -104,8 +80,8 @@ const MCScanBlocksAdapter = ConfigurationSchema(
      * #slot
      * location of the `.blocks` table: column 0 is a reference gene and each
      * further column is that gene's ortholog in another genome, `.` where there
-     * is none. `blockAssemblies` names the columns and `bedLocations` resolves
-     * each column's gene names to coordinates.
+     * is none. `genomeColumns` names each column's genome and the BED resolving
+     * its gene names to coordinates.
      */
     mcscanBlocksLocation: {
       type: 'fileLocation',
@@ -116,35 +92,22 @@ const MCScanBlocksAdapter = ConfigurationSchema(
     },
     /**
      * #slot
-     * one assembly name per column of the blocks file, in column order
-     * (column 0 is the reference); unset, the track's `assemblyNames`. A genome
-     * may hold several columns, which is
-     * what `jcvi mcscan` writes above `--iter=1` (a column per chain of synteny
-     * blocks, so a duplicated region is a further column of the same genome)
-     * and what a self-comparison is; every column of a genome is drawn, so a
-     * gene with two copies in its mate draws a link to each
+     * the table's gene columns in order, column 0 being the reference: per
+     * column, the assembly whose gene ids it holds and the BED placing them.
+     * A genome may hold several columns, which is what `jcvi mcscan` writes
+     * above `--iter=1` (a column per chain of synteny blocks, so a duplicated
+     * region is a further column of the same genome) and what a
+     * self-comparison is; every column of a genome is drawn, so a gene with
+     * two copies in its mate draws a link to each
      */
-    blockAssemblies: {
-      type: 'stringArray',
-      defaultValue: [],
-    },
-    /**
-     * #slot
-     * one BED per column of the blocks file, as a path or a fileLocation,
-     * parallel to blockAssemblies, resolving that column's gene ids to
-     * coordinates
-     */
-    bedLocations: {
-      type: 'frozen',
-      defaultValue: [],
-    },
+    genomeColumns: types.array(MCScanGenomeColumn),
     /**
      * #slot
      * the assemblies this track can render, to narrow it below what the table
      * describes: two entries pin it to a single pair. Unset (the default) is
-     * every genome `blockAssemblies` names, so one track backs every band of a
+     * every genome `genomeColumns` names, so one track backs every band of a
      * multi-way view and the view picks each band's pair. Every entry must
-     * appear in blockAssemblies. A genome spanning several columns is named
+     * name a genomeColumns assembly. A genome spanning several columns is named
      * once here, not once per column
      */
     assemblyNames: {
@@ -156,7 +119,7 @@ const MCScanBlocksAdapter = ConfigurationSchema(
      * names for the extra columns that follow the gene columns, in order, so
      * an ortholog table can hold per-link measurements the format has no
      * column for: `["identity", "dn", "ds", "goc_score"]` reads column N as
-     * `identity` where N is `blockAssemblies.length`. Each becomes a feature
+     * `identity` where N is `genomeColumns.length`. Each becomes a feature
      * attribute, so it shows in the detail panel, and `dn`/`ds` are what the
      * synteny view's `Color by value → dN/dS` reads. A cell of `.`, `NA`, `NULL` or
      * empty is a missing value rather than a zero. A column of text, an

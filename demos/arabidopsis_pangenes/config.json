@@ -1119,63 +1119,115 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "pangenes.blocks.gz",
-        "blockAssemblies": [
-          "Col-0.6909",
-          "KBS-Mac-74",
-          "Sq-1",
-          "TueWa1-2",
-          "HSm",
-          "Stiav-1",
-          "Fly2-2",
-          "T690",
-          "Nyl-7",
-          "TRA-01",
-          "Angit-1",
-          "Lerik1-4",
-          "IP-Cum-1",
-          "IP-Pva-1",
-          "IP-Gra-0",
-          "IP-Ven-0",
-          "Qar-8a",
-          "Noveg-3",
-          "35-1",
-          "85-3",
-          "Areeiro-1",
-          "ET-86.4",
-          "Elh-2",
-          "Rabacal-1",
-          "Taz-0",
-          "Tnz-1",
-          "10015"
-        ],
-        "bedLocations": [
-          "Col-0.6909.bed.gz",
-          "KBS-Mac-74.bed.gz",
-          "Sq-1.bed.gz",
-          "TueWa1-2.bed.gz",
-          "HSm.bed.gz",
-          "Stiav-1.bed.gz",
-          "Fly2-2.bed.gz",
-          "T690.bed.gz",
-          "Nyl-7.bed.gz",
-          "TRA-01.bed.gz",
-          "Angit-1.bed.gz",
-          "Lerik1-4.bed.gz",
-          "IP-Cum-1.bed.gz",
-          "IP-Pva-1.bed.gz",
-          "IP-Gra-0.bed.gz",
-          "IP-Ven-0.bed.gz",
-          "Qar-8a.bed.gz",
-          "Noveg-3.bed.gz",
-          "35-1.bed.gz",
-          "85-3.bed.gz",
-          "Areeiro-1.bed.gz",
-          "ET-86.4.bed.gz",
-          "Elh-2.bed.gz",
-          "Rabacal-1.bed.gz",
-          "Taz-0.bed.gz",
-          "Tnz-1.bed.gz",
-          "10015.bed.gz"
+        "genomeColumns": [
+          {
+            "assemblyName": "Col-0.6909",
+            "bedLocation": "Col-0.6909.bed.gz"
+          },
+          {
+            "assemblyName": "KBS-Mac-74",
+            "bedLocation": "KBS-Mac-74.bed.gz"
+          },
+          {
+            "assemblyName": "Sq-1",
+            "bedLocation": "Sq-1.bed.gz"
+          },
+          {
+            "assemblyName": "TueWa1-2",
+            "bedLocation": "TueWa1-2.bed.gz"
+          },
+          {
+            "assemblyName": "HSm",
+            "bedLocation": "HSm.bed.gz"
+          },
+          {
+            "assemblyName": "Stiav-1",
+            "bedLocation": "Stiav-1.bed.gz"
+          },
+          {
+            "assemblyName": "Fly2-2",
+            "bedLocation": "Fly2-2.bed.gz"
+          },
+          {
+            "assemblyName": "T690",
+            "bedLocation": "T690.bed.gz"
+          },
+          {
+            "assemblyName": "Nyl-7",
+            "bedLocation": "Nyl-7.bed.gz"
+          },
+          {
+            "assemblyName": "TRA-01",
+            "bedLocation": "TRA-01.bed.gz"
+          },
+          {
+            "assemblyName": "Angit-1",
+            "bedLocation": "Angit-1.bed.gz"
+          },
+          {
+            "assemblyName": "Lerik1-4",
+            "bedLocation": "Lerik1-4.bed.gz"
+          },
+          {
+            "assemblyName": "IP-Cum-1",
+            "bedLocation": "IP-Cum-1.bed.gz"
+          },
+          {
+            "assemblyName": "IP-Pva-1",
+            "bedLocation": "IP-Pva-1.bed.gz"
+          },
+          {
+            "assemblyName": "IP-Gra-0",
+            "bedLocation": "IP-Gra-0.bed.gz"
+          },
+          {
+            "assemblyName": "IP-Ven-0",
+            "bedLocation": "IP-Ven-0.bed.gz"
+          },
+          {
+            "assemblyName": "Qar-8a",
+            "bedLocation": "Qar-8a.bed.gz"
+          },
+          {
+            "assemblyName": "Noveg-3",
+            "bedLocation": "Noveg-3.bed.gz"
+          },
+          {
+            "assemblyName": "35-1",
+            "bedLocation": "35-1.bed.gz"
+          },
+          {
+            "assemblyName": "85-3",
+            "bedLocation": "85-3.bed.gz"
+          },
+          {
+            "assemblyName": "Areeiro-1",
+            "bedLocation": "Areeiro-1.bed.gz"
+          },
+          {
+            "assemblyName": "ET-86.4",
+            "bedLocation": "ET-86.4.bed.gz"
+          },
+          {
+            "assemblyName": "Elh-2",
+            "bedLocation": "Elh-2.bed.gz"
+          },
+          {
+            "assemblyName": "Rabacal-1",
+            "bedLocation": "Rabacal-1.bed.gz"
+          },
+          {
+            "assemblyName": "Taz-0",
+            "bedLocation": "Taz-0.bed.gz"
+          },
+          {
+            "assemblyName": "Tnz-1",
+            "bedLocation": "Tnz-1.bed.gz"
+          },
+          {
+            "assemblyName": "10015",
+            "bedLocation": "10015.bed.gz"
+          }
         ],
         "attributeColumns": ["presence", "pangene"]
       },

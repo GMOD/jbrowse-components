@@ -168,8 +168,7 @@ genome from a GFF3 that uses the assembly's refNames,
 ## Load the wheat orthogroups as a synteny track
 
 One track backs each pair of adjacent rows in the stack. The table's columns are
-in the order of the `--bed` arguments, which `blockAssemblies` and
-`bedLocations` list:
+in the order of the `--bed` arguments, which `genomeColumns` lists:
 
 ```json addtrack
 {
@@ -180,13 +179,12 @@ in the order of the `--bed` arguments, which `blockAssemblies` and
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "tauschii.blocks.gz",
-    "blockAssemblies": ["tauschii", "wheat", "urartu", "durum", "emmer"],
-    "bedLocations": [
-      "tauschii.bed.gz",
-      "wheat.bed.gz",
-      "urartu.bed.gz",
-      "durum.bed.gz",
-      "emmer.bed.gz"
+    "genomeColumns": [
+      { "assemblyName": "tauschii", "bedLocation": "tauschii.bed.gz" },
+      { "assemblyName": "wheat", "bedLocation": "wheat.bed.gz" },
+      { "assemblyName": "urartu", "bedLocation": "urartu.bed.gz" },
+      { "assemblyName": "durum", "bedLocation": "durum.bed.gz" },
+      { "assemblyName": "emmer", "bedLocation": "emmer.bed.gz" }
     ]
   }
 }

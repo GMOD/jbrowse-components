@@ -90,9 +90,9 @@ async function featuresThroughTheViewPath(
 
 const MCSCAN = 'plugins/comparative-adapters/src/MCScanBlocksAdapter/test_data'
 
-// A blocks table names its columns in `blockAssemblies` and nothing else, so a
+// A blocks table names its columns in `genomeColumns` and nothing else, so a
 // config naming grape by an alias there declares no `assemblyNames` at all.
-test('an MCScan blocks track naming a genome by an alias in blockAssemblies answers for it', async () => {
+test('an MCScan blocks track naming a genome by an alias in genomeColumns answers for it', async () => {
   const features = await featuresThroughTheViewPath(
     sessionWith([
       assembly('grape', [['chr1', 1000]], ['grp']),
@@ -102,11 +102,10 @@ test('an MCScan blocks track naming a genome by an alias in blockAssemblies answ
     {
       type: 'MCScanBlocksAdapter',
       mcscanBlocksLocation: local(`${MCSCAN}/grape.blocks`),
-      blockAssemblies: ['grp', 'peach', 'cacao'],
-      bedLocations: [
-        local(`${MCSCAN}/grape.bed`),
-        local(`${MCSCAN}/peach.bed`),
-        local(`${MCSCAN}/cacao.bed`),
+      genomeColumns: [
+        { assemblyName: 'grp', bedLocation: local(`${MCSCAN}/grape.bed`) },
+        { assemblyName: 'peach', bedLocation: local(`${MCSCAN}/peach.bed`) },
+        { assemblyName: 'cacao', bedLocation: local(`${MCSCAN}/cacao.bed`) },
       ],
     },
     { assemblyName: 'grape', refName: 'chr1', start: 0, end: 1000 },

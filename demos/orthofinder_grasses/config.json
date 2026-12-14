@@ -169,28 +169,36 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "rice.blocks.gz",
-        "blockAssemblies": [
-          "brachypodium",
-          "maize",
-          "rice",
-          "setaria",
-          "sorghum"
-        ],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "brachypodium.bed.gz"
+            "assemblyName": "brachypodium",
+            "bedLocation": {
+              "uri": "brachypodium.bed.gz"
+            }
           },
           {
-            "uri": "maize.bed.gz"
+            "assemblyName": "maize",
+            "bedLocation": {
+              "uri": "maize.bed.gz"
+            }
           },
           {
-            "uri": "rice.bed.gz"
+            "assemblyName": "rice",
+            "bedLocation": {
+              "uri": "rice.bed.gz"
+            }
           },
           {
-            "uri": "setaria.bed.gz"
+            "assemblyName": "setaria",
+            "bedLocation": {
+              "uri": "setaria.bed.gz"
+            }
           },
           {
-            "uri": "sorghum.bed.gz"
+            "assemblyName": "sorghum",
+            "bedLocation": {
+              "uri": "sorghum.bed.gz"
+            }
           }
         ],
         "assemblyNames": ["rice", "sorghum", "maize", "brachypodium", "setaria"]

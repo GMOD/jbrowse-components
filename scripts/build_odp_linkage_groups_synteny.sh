@@ -179,8 +179,10 @@ print(json.dumps({
     'adapter': {
         'type': 'MCScanBlocksAdapter',
         'uri': f'{pair}.blocks',
-        'blockAssemblies': [a, b],
-        'bedLocations': [f'{pair}/{a}.bed', f'{pair}/{b}.bed'],
+        'genomeColumns': [
+          { 'assemblyName': a, 'bedLocation': f'{pair}/{a}.bed' },
+          { 'assemblyName': b, 'bedLocation': f'{pair}/{b}.bed' },
+        ],
         # the label column and the color odp put beside it, what
         # Color by -> gene_group paints, and the pair's test, what the
         # stack's opacity reads

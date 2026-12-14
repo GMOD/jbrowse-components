@@ -26,7 +26,7 @@ Files
 -----
 
   pangenes.blocks.gz         one row per gene id two or more accessions share,
-                             a column per accession (blockAssemblies order in
+                             a column per accession (genomeColumns order in
                              config.json), then presence (accessions with the
                              id) and pangene (core in all 27, dispensable in
                              2 to 26; private genes, in one, link nothing)

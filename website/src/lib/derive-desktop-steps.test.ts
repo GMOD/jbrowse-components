@@ -300,8 +300,10 @@ test('a file written as a bare string is named as one to replace too', () => {
     adapter: {
       type: 'MCScanBlocksAdapter',
       uri: 'https://x/grape.blocks',
-      blockAssemblies: ['grape', 'peach'],
-      bedLocations: ['grape.bed', 'peach.bed'],
+      genomeColumns: [
+        { assemblyName: 'grape', bedLocation: 'grape.bed' },
+        { assemblyName: 'peach', bedLocation: 'peach.bed' },
+      ],
     },
     textSearching: { textSearchAdapter: 'trix/orthologs.ix' },
   }

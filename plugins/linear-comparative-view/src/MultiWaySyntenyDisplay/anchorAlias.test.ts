@@ -182,7 +182,11 @@ describe('the lane-pair fetches of a track naming the view genome by an alias', 
     const calls = await adapterCalls(
       {
         type: 'MCScanBlocksAdapter',
-        blockAssemblies: ['volvox', 'volvox_random', 'volvox_ins'],
+        genomeColumns: [
+          { assemblyName: 'volvox' },
+          { assemblyName: 'volvox_random' },
+          { assemblyName: 'volvox_ins' },
+        ],
       },
       ['vvx', 'vr', 'volvox_ins'],
     )

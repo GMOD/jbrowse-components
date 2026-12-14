@@ -54,13 +54,18 @@
       "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": "primate.blocks.gz",
-        "blockAssemblies": ["human", "rhesus"],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "human.bed.gz"
+            "assemblyName": "human",
+            "bedLocation": {
+              "uri": "human.bed.gz"
+            }
           },
           {
-            "uri": "rhesus.bed.gz"
+            "assemblyName": "rhesus",
+            "bedLocation": {
+              "uri": "rhesus.bed.gz"
+            }
           }
         ],
         "assemblyNames": ["human", "rhesus"],
@@ -87,8 +92,13 @@
           }
         ],
         "tracks": [["primate_orthologs"]],
-        "encoding": { "color": "dnds", "opacity": 0.95 },
-        "mark": { "interpolate": "bump" }
+        "encoding": {
+          "color": "dnds",
+          "opacity": 0.95
+        },
+        "mark": {
+          "interpolate": "bump"
+        }
       }
     ]
   }

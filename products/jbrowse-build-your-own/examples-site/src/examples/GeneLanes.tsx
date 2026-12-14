@@ -71,9 +71,9 @@ const GeneLanes = observer(function GeneLanes() {
         adapter: {
           type: 'MCScanBlocksAdapter',
           mcscanBlocksLocation: { uri: `${base}/ecoli.blocks.gz` },
-          blockAssemblies: genomes,
-          bedLocations: genomes.map(name => ({
-            uri: `${base}/${name}.bed.gz`,
+          genomeColumns: genomes.map(name => ({
+            assemblyName: name,
+            bedLocation: { uri: `${base}/${name}.bed.gz` },
           })),
         },
         displays: [

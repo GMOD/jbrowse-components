@@ -200,12 +200,11 @@ refNames:
 
 ## Load the multi-genome ortholog track
 
-One `SyntenyTrack` lists every assembly, and `blockAssemblies` and
-`bedLocations` hold one entry per table column, in the order
-`orthologs2jbrowse symbols` printed. In
-[grammar-of-graphics](/docs/config_guides/mark_display) terms, the display's
-`encoding.color` is a color scale, and the `cluster` field maps each gene's
-ortholog group, named by its gene symbol, to a color:
+One `SyntenyTrack` lists every assembly, and `genomeColumns` holds one entry per
+table column, its genome and its BED, in the order `orthologs2jbrowse symbols`
+printed. In [grammar-of-graphics](/docs/config_guides/mark_display) terms, the
+display's `encoding.color` is a color scale, and the `cluster` field maps each
+gene's ortholog group, named by its gene symbol, to a color:
 
 - A conserved gene is one color down the whole stack, and a lane missing it
   breaks the column.
@@ -231,25 +230,15 @@ ortholog group, named by its gene symbol, to a color:
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "primates.blocks.gz",
-    "blockAssemblies": [
-      "hg38",
-      "GCF_028858775.2",
-      "GCF_029289425.2",
-      "GCF_029281585.2",
-      "GCF_028885655.2",
-      "GCF_028885625.2",
-      "GCF_028878055.3",
-      "GCF_049350105.2"
-    ],
-    "bedLocations": [
-      "human.bed.gz",
-      "chimp.bed.gz",
-      "bonobo.bed.gz",
-      "gorilla.bed.gz",
-      "sumatran.bed.gz",
-      "bornean.bed.gz",
-      "siamang.bed.gz",
-      "macaque.bed.gz"
+    "genomeColumns": [
+      { "assemblyName": "hg38", "bedLocation": "human.bed.gz" },
+      { "assemblyName": "GCF_028858775.2", "bedLocation": "chimp.bed.gz" },
+      { "assemblyName": "GCF_029289425.2", "bedLocation": "bonobo.bed.gz" },
+      { "assemblyName": "GCF_029281585.2", "bedLocation": "gorilla.bed.gz" },
+      { "assemblyName": "GCF_028885655.2", "bedLocation": "sumatran.bed.gz" },
+      { "assemblyName": "GCF_028885625.2", "bedLocation": "bornean.bed.gz" },
+      { "assemblyName": "GCF_028878055.3", "bedLocation": "siamang.bed.gz" },
+      { "assemblyName": "GCF_049350105.2", "bedLocation": "macaque.bed.gz" }
     ]
   },
   "displays": [

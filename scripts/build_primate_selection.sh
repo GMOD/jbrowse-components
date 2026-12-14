@@ -353,8 +353,10 @@ cat > tracks.json <<'JSON'
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "primate.blocks.gz",
-    "blockAssemblies": ["human", "rhesus"],
-    "bedLocations": [{ "uri": "human.bed.gz" }, { "uri": "rhesus.bed.gz" }],
+    "genomeColumns": [
+      { "assemblyName": "human", "bedLocation": { "uri": "human.bed.gz" } },
+      { "assemblyName": "rhesus", "bedLocation": { "uri": "rhesus.bed.gz" } }
+    ],
     "assemblyNames": ["human", "rhesus"],
     "attributeColumns": ["dn", "ds", "syn_subs", "fisher_p"]
   }
