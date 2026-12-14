@@ -43,9 +43,10 @@ function inCurrentNames(
 ): Record<string, unknown> {
   return {
     ...Object.fromEntries(
-      entries.flatMap(([key, value]) =>
-        Object.hasOwn(renames, key) ? [[renames[key], value]] : [],
-      ),
+      entries.flatMap(([key, value]): [string, unknown][] => {
+        const current = Object.hasOwn(renames, key) ? renames[key] : undefined
+        return current === undefined ? [] : [[current, value]]
+      }),
     ),
     ...Object.fromEntries(
       keep ? entries.filter(([key]) => !Object.hasOwn(renames, key)) : [],
