@@ -1,3 +1,5 @@
+import { displaySettled } from '@jbrowse/browser-test-utils'
+
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
 import { PORTAL_CONFIG } from './genomes_pangenome.ts'
 import { GRAPH_DRAWN, graphTrack, local } from './graph-fixtures.ts'
@@ -225,9 +227,36 @@ const nntHalosSpec: ScreenshotSpec = {
   ],
 }
 
+// Every strain in the walk file as a lane at Nnt. C57BL_6J_T2T runs collinear
+// with mm39; every other strain, C57BL_6NJ included, opens a wedge at
+// chr13:119,507,000, the sequence holding the exons C57BL/6J lacks.
+const nntLanesSpec: ScreenshotSpec = {
+  mode: 'url',
+  name: 'pangenome/graph_mouse_nnt_lanes',
+  url: sessionSpec(MOUSE_CONFIG, {
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'mm39',
+        loc: 'chr13:119,460,000-119,560,000',
+        tracks: [
+          { trackId: 'mm39_ncbiRefSeq_ucsc', height: 60 },
+          { trackId: 'mouse_minigraph_lanes', height: 1060 },
+        ],
+      },
+    ],
+  }),
+  readySelector: displaySettled('multiway-synteny-display'),
+  readyTimeout: 240000,
+  viewportWidth: 1300,
+  viewportHeight: 1380,
+  tooltip: 'hide',
+}
+
 export const graphReadingSpecs: ScreenshotSpec[] = [
   kiv2WalksSpec,
   c4WalkThreadsSpec,
   c4WalkPanelsSpec,
   nntHalosSpec,
+  nntLanesSpec,
 ]

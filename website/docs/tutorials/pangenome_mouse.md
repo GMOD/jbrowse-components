@@ -19,8 +19,8 @@ assemblies, most of them from
 telomere-to-telomere builds of C57BL/6J and CAST/EiJ from the same EMBL-EBI
 project. We:
 
-- open the graph track with bubble halos at _Nnt_, then the liftOver lanes that
-  show which strains have the deleted exons
+- open the graph track with bubble halos at _Nnt_, then the walk file's lanes
+  that show which strains have the deleted exons
 - load the graph and its bubbles as tracks on mm39 in your own JBrowse
 - build the mouse graph from strain assemblies of your own
 
@@ -100,18 +100,31 @@ deletion in the graph:
 <Figure caption="Nnt with the RefSeq genes and the bubbles track above the force-directed graph track. The bubble inside Nnt is the sequence the other strains have and C57BL/6J lacks." src="/img/pangenome/graph_mouse_nnt_halos.png" />
 
 The graph's line thickness counts the strains on each path. To see which strains
-have the exons, we'll open mm39's liftOver chains at the same gene, one lane per
-strain assembly:
+have the exons, we'll read the same walk file as lanes, one per strain. A strain
+with no assembly in the session is still a lane, named by its walk's PanSN
+prefix (`C57BL_6NJ#1`), so the track needs mm39 alone:
 
-- Open
-  [mm39 on staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/mm39/)
-  and turn on **mm39 vs 76 genomes (liftOver, multi-way)** under **Pairwise
-  alignments**.
-- Type `Nnt` into the location box.
-- In the track menu, pick **Lanes → Choose lanes...**, type `house mouse` into
-  the filter and tick the strains, the C57BL/6J T2T assembly among them.
+```json addtrack
+{
+  "type": "GraphTrack",
+  "trackId": "mouse_minigraph_lanes",
+  "name": "Mouse strains vs mm39, read from the walk file",
+  "assemblyNames": ["mm39"],
+  "adapter": {
+    "type": "GfaWalksSyntenyAdapter",
+    "walksUri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39",
+    "assemblyNames": ["mm39"],
+    "assemblyNameToPanSN": { "mm39": "mm39#0" }
+  },
+  "displays": [{ "type": "MultiWaySyntenyDisplay", "height": 1060 }]
+}
+```
 
-<Figure caption="mm39 at Nnt over the Mus assemblies the liftOver track holds, the C57BL/6J T2T assembly first." src="/img/genomes_synteny/mouse_strains_nnt.png" />
+- Type `chr13:119,460,000-119,560,000` into the location box.
+- Turn on **Mouse strains vs mm39, read from the walk file**, which opens a lane
+  for every strain in the walk file.
+
+<Figure caption="Nnt on mm39 over one lane per strain, read from the walk file. C57BL/6J T2T runs collinear with mm39; every other strain, C57BL/6NJ among them, opens a wedge inside the gene, the sequence holding the exons C57BL/6J lacks." src="/img/pangenome/graph_mouse_nnt_lanes.png" />
 
 ## Load the graph in your own JBrowse {#load-the-graph}
 
