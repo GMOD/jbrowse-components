@@ -150,17 +150,6 @@ import {
 import { releaseLaneAssembly } from './laneHolders.ts'
 import { GENE_LABEL_FONT_PX, placeLaneLabels } from './laneLabels.ts'
 import {
-  LANE_TEMPLATE_MAX_BP,
-  coloredLaneLayer,
-  laneLayerCellsOf,
-  laneLayerDomains,
-  laneLayerMarks,
-  laneLayerPlacementsOf,
-  laneLayerReadsOf,
-  laneLayerSourcesOf,
-  layerBandTops,
-} from './laneLayers.ts'
-import {
   laneMapAt,
   laneMotionEase,
   laneTransitionsAfter,
@@ -211,6 +200,17 @@ import {
   windowGroupsOn,
 } from './laneStage.ts'
 import { laneTrackIds } from './laneTrackPattern.ts'
+import {
+  LANE_TEMPLATE_MAX_BP,
+  coloredLaneTrack,
+  laneTrackCellsOf,
+  laneTrackDomains,
+  laneTrackMarks,
+  laneTrackPlacementsOf,
+  laneTrackReadsOf,
+  laneTrackSourcesOf,
+  layerBandTops,
+} from './laneTracks.ts'
 import {
   anchorlessGroupsOf,
   frameBpPerPx,
@@ -296,18 +296,18 @@ import type {
   LaneWindow,
 } from './laneFetch.ts'
 import type { GeneLabel, NamedSpan, PlacedLaneLabel } from './laneLabels.ts'
-import type {
-  HeldLaneLayer,
-  LaneLayerFetchSpec,
-  LaneLayerPlacement,
-  LaneLayerSource,
-} from './laneLayers.ts'
 import type { LaneTransition } from './laneMotion.ts'
 import type { LanePin, LanePlacePin } from './lanePins.ts'
 import type { HeldLaneOrder } from './laneRowViews.ts'
 import type { LaneChoice } from './laneSelection.ts'
 import type { Lane, LaneStack } from './laneStack.ts'
 import type { AnchorStage } from './laneStage.ts'
+import type {
+  HeldLaneTrack,
+  LaneTrackFetchSpec,
+  LaneTrackPlacement,
+  LaneTrackSource,
+} from './laneTracks.ts'
 import type {
   FetchRegion,
   PlacedGroup,
@@ -390,7 +390,7 @@ interface MultiWayVolatiles {
   releasedLanes: Set<string>
   laneLinks: LaneFetchState<HeldLaneLinks>
   laneGroups: LaneFetchState<HeldLaneGroups>
-  laneLayerData: LaneFetchState<HeldLaneLayer>
+  laneTrackData: LaneFetchState<HeldLaneTrack>
   hoverTarget: HoverTarget | undefined
   clickedTarget: RibbonRef | undefined
   laneDecisions: Map<string, LaneDecision | undefined>
@@ -445,13 +445,13 @@ const NO_GUTTER_YS: number[] = []
 const NO_FAILED_GUTTERS: { y: number; error: unknown }[] = []
 const NO_FETCH_ERRORS: ReadonlyMap<string, unknown> = new Map()
 
-interface LaneLayerTitle {
+interface LaneTrackTitle {
   key: string
   text: string
   top: number
 }
 
-const NO_TITLES: LaneLayerTitle[] = []
+const NO_TITLES: LaneTrackTitle[] = []
 
 // how far a zoom stretches the stack before it is laid out again
 const ZOOM_RESTAMP_FACTOR = 1.25
@@ -523,7 +523,7 @@ export function stateModelFactory(
        */
       laneGroups: unlandedLaneFetch(),
       /** #volatile */
-      laneLayerData: unlandedLaneFetch(),
+      laneTrackData: unlandedLaneFetch(),
       /** #volatile */
       hoverTarget: undefined,
       /** #volatile */
@@ -651,13 +651,13 @@ export function stateModelFactory(
           )
         },
         /** #action */
-        setLaneLayerData(
-          fetched: ReadonlyMap<string, HeldLaneLayer>,
+        setLaneTrackData(
+          fetched: ReadonlyMap<string, HeldLaneTrack>,
           specs: LaneFetchSpec[],
           anchor: string,
         ) {
-          self.laneLayerData = landLaneFetch(
-            self.laneLayerData,
+          self.laneTrackData = landLaneFetch(
+            self.laneTrackData,
             fetched,
             specs,
             anchor,
@@ -699,7 +699,7 @@ export function stateModelFactory(
         /** #action */
         retryFailedLanes() {
           self.laneGenes = forgetFailedLanes(self.laneGenes)
-          self.laneLayerData = forgetFailedLanes(self.laneLayerData)
+          self.laneTrackData = forgetFailedLanes(self.laneTrackData)
           self.laneLinks = forgetFailedLanes(self.laneLinks)
           self.laneGroups = forgetFailedLanes(self.laneGroups)
         },
@@ -2026,9 +2026,9 @@ export function stateModelFactory(
        * READS_REFERENCE also admits BAM, CRAM and MultiWiggleAdapter, none of
        * which computes from the reference; kept, since no config uses one
        */
-      get laneLayerTemplates(): (Record<string, unknown> | undefined)[] {
+      get laneTrackTemplates(): (Record<string, unknown> | undefined)[] {
         const { pluginManager } = getEnv(self)
-        return self.configuration.laneLayers.map(layer => {
+        return self.configuration.laneTracks.map(layer => {
           const adapter: unknown = layer.adapter
           return isObject(adapter) &&
             typeof adapter.type === 'string' &&
@@ -2043,31 +2043,31 @@ export function stateModelFactory(
     }))
     .views(self => ({
       /** #getter */
-      get laneLayerSources(): Map<string, LaneLayerSource>[] {
-        return laneLayerSourcesOf({
+      get laneTrackSources(): Map<string, LaneTrackSource>[] {
+        return laneTrackSourcesOf({
           lanes: self.laneOrder,
           trackFor: (layer, lane) =>
             self.namedLaneTracks(
-              self.configuration.laneLayers[layer]!.tracks,
+              self.configuration.laneTracks[layer]!.tracks,
               self.laneKey(laneGenome(lane)),
             )[0],
-          templates: self.laneLayerTemplates,
+          templates: self.laneTrackTemplates,
         })
       },
       /**
        * #getter
        * `pastCap` flags a layer that skipped a lane past `LANE_TEMPLATE_MAX_BP`
        */
-      get laneLayerReads() {
-        return laneLayerReadsOf({
-          layers: self.configuration.laneLayers,
-          sources: this.laneLayerSources,
+      get laneTrackReads() {
+        return laneTrackReadsOf({
+          layers: self.configuration.laneTracks,
+          sources: this.laneTrackSources,
           windows: self.laneWindows,
         })
       },
       /** #getter */
-      get laneLayersFetchSpecs(): LaneLayerFetchSpec[] {
-        return this.laneLayerReads.specs
+      get laneTracksFetchSpecs(): LaneTrackFetchSpec[] {
+        return this.laneTrackReads.specs
       },
       /**
        * #method
@@ -2343,8 +2343,8 @@ export function stateModelFactory(
           ...failedLanesOf(self.laneGroups, self.laneGroupsFetchSpecs),
         ].map(([spec, { error }]) => [spec.lane, error] as const)
         const failedLayers = failedLanesOf(
-          self.laneLayerData,
-          self.laneLayersFetchSpecs,
+          self.laneTrackData,
+          self.laneTracksFetchSpecs,
         ).map(([spec, { error }]) => [spec.assemblyName, error] as const)
         return failed.length + failedLayers.length > 0
           ? new Map([...failed, ...failedLayers])
@@ -2924,7 +2924,7 @@ export function stateModelFactory(
             self.opacityLevel,
           ),
           ...constantKeyScales(
-            laneLayerMarks(self.configuration.laneLayers),
+            laneTrackMarks(self.configuration.laneTracks),
             () => true,
           ),
         ]
@@ -3008,20 +3008,20 @@ export function stateModelFactory(
        * each payload's region placed in its lane's own frame across `width`
        * px; a payload whose lane or contig no longer draws is left out
        */
-      laneLayerPlacementsAt(stack: LaneStack, width: number) {
+      laneTrackPlacementsAt(stack: LaneStack, width: number) {
         const view = self.anchorStage.layout
-        return laneLayerPlacementsOf({
+        return laneTrackPlacementsOf({
           lanes: stack.lanes,
-          heights: self.laneLayerHeights,
-          held: self.laneLayerData.held,
+          heights: self.laneTrackHeights,
+          held: self.laneTrackData.held,
           axisSpanOf: (refName, start, end) =>
             axisSpan(view, refName, start, end, self.renderOriginPx),
           canvasWidth: width,
         })
       },
       /** #getter */
-      get laneLayerPlacements() {
-        return this.laneLayerPlacementsAt(self.laneStack, self.canvasWidthPx)
+      get laneTrackPlacements() {
+        return this.laneTrackPlacementsAt(self.laneStack, self.canvasWidthPx)
       },
     }))
     .views(self => {
@@ -3033,10 +3033,10 @@ export function stateModelFactory(
          * #getter
          * undefined for a layer no drawn lane holds values for yet
          */
-        get laneLayerDomains() {
-          return laneLayerDomains(
-            self.laneLayerPlacements.map(placement => placement.held),
-            self.configuration.laneLayers.length,
+        get laneTrackDomains() {
+          return laneTrackDomains(
+            self.laneTrackPlacements.map(placement => placement.held),
+            self.configuration.laneTracks.length,
           )
         },
         /**
@@ -3044,9 +3044,9 @@ export function stateModelFactory(
          * where each lane layer's marks take their color from, one per mark,
          * read the way the mark display reads its colors
          */
-        get laneLayerColors(): ColorSource[][] {
+        get laneTrackColors(): ColorSource[][] {
           return sameColors(
-            self.configuration.laneLayers.map(layer =>
+            self.configuration.laneTracks.map(layer =>
               markColorsOf(layer.marks, markChannelsOf(layer.marks), self),
             ),
           )
@@ -3055,11 +3055,11 @@ export function stateModelFactory(
          * #method
          * a held payload's layers, each colored as its mark declares
          */
-        coloredLayersOf(held: HeldLaneLayer): EncodedChannels[] {
-          const colors = this.laneLayerColors[held.layer]
+        coloredLayersOf(held: HeldLaneTrack): EncodedChannels[] {
+          const colors = this.laneTrackColors[held.layer]
           return held.channels.map((channels, mark) => {
             const color = colors?.[mark]
-            return color ? coloredLaneLayer(channels, color) : channels
+            return color ? coloredLaneTrack(channels, color) : channels
           })
         },
       }
@@ -3094,13 +3094,13 @@ export function stateModelFactory(
        * #getter
        * the ramp or threshold each lane layer's bars paint numbers through,
        * one per mark and undefined for a mark colored another way; a ramp's
-       * domain covers the values of every drawn lane, as `laneLayerDomains`
+       * domain covers the values of every drawn lane, as `laneTrackDomains`
        * does for y, so one value takes one color in all of them
        */
-      get laneLayerColorScales(): (MarkColorScale | undefined)[][] {
-        const colors = self.laneLayerColors
+      get laneTrackColorScales(): (MarkColorScale | undefined)[][] {
+        const colors = self.laneTrackColors
         const drawn = colors.map(() => [] as { layers: EncodedChannels[] }[])
-        for (const { held } of self.laneLayerPlacements) {
+        for (const { held } of self.laneTrackPlacements) {
           drawn[held.layer]?.push({ layers: self.coloredLayersOf(held) })
         }
         return drawn.map((regions, layer) =>
@@ -3108,16 +3108,16 @@ export function stateModelFactory(
         )
       },
       /** #getter */
-      get laneLayerTitles(): LaneLayerTitle[] {
-        const { laneLayers } = self.configuration
+      get laneTrackTitles(): LaneTrackTitle[] {
+        const { laneTracks } = self.configuration
         const anchor = self.laneStack.lanes.find(lane => lane.isAnchor)
-        const heights = self.laneLayerHeights
+        const heights = self.laneTrackHeights
         const tops = anchor ? layerBandTops(anchor.layerTop, heights) : []
-        const domains = self.laneLayerDomains
-        const { pastCap } = self.laneLayerReads
-        return laneLayers.length === 0
+        const domains = self.laneTrackDomains
+        const { pastCap } = self.laneTrackReads
+        return laneTracks.length === 0
           ? NO_TITLES
-          : laneLayers.map((layer, i) => {
+          : laneTracks.map((layer, i) => {
               const domain = domains[i]
               const range = domain
                 ? ` ${Number(domain[0].toPrecision(3))}–${Number(domain[1].toPrecision(3))}`
@@ -3130,17 +3130,17 @@ export function stateModelFactory(
             })
       },
       /** #method */
-      laneLayerCellsOn(placements: LaneLayerPlacement[]) {
-        return laneLayerCellsOf({
+      laneTrackCellsOn(placements: LaneTrackPlacement[]) {
+        return laneTrackCellsOf({
           placements,
-          domains: self.laneLayerDomains,
-          colorScales: this.laneLayerColorScales,
+          domains: self.laneTrackDomains,
+          colorScales: this.laneTrackColorScales,
           coloredLayersOf: held => self.coloredLayersOf(held),
         })
       },
       /** #getter */
-      get laneLayerCells() {
-        return this.laneLayerCellsOn(self.laneLayerPlacements)
+      get laneTrackCells() {
+        return this.laneTrackCellsOn(self.laneTrackPlacements)
       },
       /** #getter */
       get namedCells(): ReadonlyMap<string, MultiWayCell> {
@@ -3149,7 +3149,7 @@ export function stateModelFactory(
           ...self.ribbonGeometry.cells,
           ...self.tickGeometry.cells,
           ...(self.anchorRule ? self.anchorRule.cells : []),
-          ...this.laneLayerCells.cells,
+          ...this.laneTrackCells.cells,
           ...self.laneGlyphCells,
         ])
       },
@@ -3170,7 +3170,7 @@ export function stateModelFactory(
           ...self.ribbonGeometryOf(stack).cells,
           ...self.tickGeometryAt(stack, width).cells,
           ...(anchorRule ? anchorRule.cells : []),
-          ...this.laneLayerCellsOn(self.laneLayerPlacementsAt(stack, width))
+          ...this.laneTrackCellsOn(self.laneTrackPlacementsAt(stack, width))
             .cells,
           ...lanes.cells,
         ])
@@ -3198,7 +3198,7 @@ export function stateModelFactory(
           ...self.ribbonGeometry.layers,
           ...self.tickGeometry.layers,
           ...(self.anchorRule ? [self.anchorRule.layer] : []),
-          ...this.laneLayerCells.layers,
+          ...this.laneTrackCells.layers,
           ...lanes.flatMap(({ bandStart, bandEnd }, row): MultiWayLayer[] => {
             const ySpan = [bandStart, bandEnd] as const
             return [
@@ -3568,7 +3568,7 @@ export function stateModelFactory(
           { state: self.laneGenes, specs: self.laneGenesFetchSpecs },
           { state: self.laneLinks, specs: self.laneLinksFetchSpecs },
           { state: self.laneGroups, specs: self.laneGroupsFetchSpecs },
-          { state: self.laneLayerData, specs: self.laneLayersFetchSpecs },
+          { state: self.laneTrackData, specs: self.laneTracksFetchSpecs },
         ]
       },
       /**

@@ -2,10 +2,10 @@ import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { markListSchema } from '@jbrowse/plugin-marks'
 
 /**
- * #config MultiWayLaneLayer
+ * #config MultiWayLaneTrack
  * #category display
- * One band of data drawn in every lane through that lane's own frame, from
- * each genome's own track, on one value scale shared by every lane.
+ * A track drawn in every lane through that lane's own frame, from each
+ * genome's own track, on one value scale shared by every lane.
  *
  * #example
  * GC percent as bars above every lane's genes, from each genome's UCSC
@@ -14,7 +14,7 @@ import { markListSchema } from '@jbrowse/plugin-marks'
  * {
  *   type: 'MultiWaySyntenyDisplay',
  *   displayId: 'hg38_liftover_multiway-MultiWaySyntenyDisplay',
- *   laneLayers: [
+ *   laneTracks: [
  *     {
  *       name: 'GC %',
  *       tracks: ['{assembly}-gc5Base'],
@@ -31,7 +31,7 @@ import { markListSchema } from '@jbrowse/plugin-marks'
  * {
  *   type: 'MultiWaySyntenyDisplay',
  *   displayId: 'hg38_liftOver_multiway-MultiWaySyntenyDisplay',
- *   laneLayers: [
+ *   laneTracks: [
  *     {
  *       name: 'GC',
  *       adapter: { type: 'GCContentAdapter', window: 1000 },
@@ -41,8 +41,8 @@ import { markListSchema } from '@jbrowse/plugin-marks'
  * }
  * ```
  */
-export const laneLayerConfigSchema = ConfigurationSchema(
-  'MultiWayLaneLayer',
+export const laneTrackConfigSchema = ConfigurationSchema(
+  'MultiWayLaneTrack',
   {
     /**
      * #slot name
@@ -50,7 +50,7 @@ export const laneLayerConfigSchema = ConfigurationSchema(
     name: {
       type: 'string',
       defaultValue: '',
-      description: "label of the layer's band",
+      description: "label of the entry's band",
     },
     /**
      * #slot tracks
@@ -59,7 +59,7 @@ export const laneLayerConfigSchema = ConfigurationSchema(
       type: 'stringArray',
       defaultValue: [],
       description:
-        "the trackIds the lanes draw the layer from, matched to a lane by the track's assembly. An entry spelling `{assembly}`, such as `{assembly}-gc5Base`, names in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank `{assembly}` entries, and an earlier entry outranks a later one. A lane no entry names draws an empty band",
+        "the trackIds the lanes draw the entry from, matched to a lane by the track's assembly. An entry spelling `{assembly}`, such as `{assembly}-gc5Base`, names in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank `{assembly}` entries, and an earlier entry outranks a later one. A lane no entry names draws an empty band",
     },
     /**
      * #slot adapter
@@ -77,7 +77,7 @@ export const laneLayerConfigSchema = ConfigurationSchema(
       type: 'number',
       defaultValue: 24,
       exclusiveMinimum: 0,
-      description: 'px of band the layer takes in each lane',
+      description: 'px of band the entry takes in each lane',
     },
     /**
      * #slot marks

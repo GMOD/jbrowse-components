@@ -343,7 +343,7 @@ test('zoom steps inside the bound hand every overlay the same empty answer', asy
     display.laneFetchErrors,
     display.loadingGutterYs,
     display.failedGutters,
-    display.laneLayerTitles,
+    display.laneTrackTitles,
   ]
   const before = answers()
   zoomSteps(view, 0.98, 10)

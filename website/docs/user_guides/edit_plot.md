@@ -37,7 +37,7 @@ display:
 | Manhattan plot display (`LinearManhattanDisplay`)    | `marks`, `transform`, `facet`, `rows`, `encoding`, `origin`, `legend`, `filter`                               |
 | Marks (`LinearMarkDisplay`)                          | `marks`, `transform`, `facet`, `rows`, `encoding`, `origin`, `legend`, `filter`                               |
 | Multi-row display (`LinearMultiRowFeatureDisplay`)   | `marks`, `transform`, `facet`, `rows`, `encoding`, `origin`, `legend`, `filter`                               |
-| Multi-way synteny display (`MultiWaySyntenyDisplay`) | `encoding`, `rows`, `ribbons`, `legend`, `labels`, `laneLayers`                                               |
+| Multi-way synteny display (`MultiWaySyntenyDisplay`) | `encoding`, `rows`, `ribbons`, `legend`, `labels`, `laneTracks`                                               |
 | Synteny alignments display (`LGVSyntenyDisplay`)     | `unit`, `filter`, `facet`, `sort`, `encoding`, `legend`, `coverage`, `pileup`, `readConnections`              |
 | Variant display (`LinearVariantDisplay`)             | `connectors`, `filter`, `rows`, `encoding`, `legend`, `facet`, `records`, `genotypes`                         |
 | Wiggle display (`LinearWiggleDisplay`)               | `mark`, `rows`, `encoding`, `origin`, `legend`                                                                |

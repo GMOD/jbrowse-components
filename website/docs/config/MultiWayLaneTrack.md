@@ -1,14 +1,14 @@
 ---
-id: multiwaylanelayer
-title: MultiWayLaneLayer
-description: "One band of data drawn in every lane through that lane's own frame, from each genome's own track, on one value scale shared by every lane."
-sidebar_label: Display setting -> MultiWayLaneLayer
+id: multiwaylanetrack
+title: MultiWayLaneTrack
+description: "A track drawn in every lane through that lane's own frame, from each genome's own track, on one value scale shared by every lane."
+sidebar_label: Display setting -> MultiWayLaneTrack
 ---
 
-Auto-generated from the config schema in the source. See the [config guide](/docs/config_guide) for concepts. Provided by the `linear-comparative-view` plugin. [View source](https://github.com/GMOD/jbrowse-components/blob/main/plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/laneLayerConfigSchema.ts).
+Auto-generated from the config schema in the source. See the [config guide](/docs/config_guide) for concepts. Provided by the `linear-comparative-view` plugin. [View source](https://github.com/GMOD/jbrowse-components/blob/main/plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/laneTrackConfigSchema.ts).
 
-One band of data drawn in every lane through that lane's own frame, from
-each genome's own track, on one value scale shared by every lane.
+A track drawn in every lane through that lane's own frame, from each
+genome's own track, on one value scale shared by every lane.
 
 ## Example usage
 
@@ -19,7 +19,7 @@ gc5Base bigWig added as a track with the trackId `<genome>-gc5Base`:
 {
   type: 'MultiWaySyntenyDisplay',
   displayId: 'hg38_liftover_multiway-MultiWaySyntenyDisplay',
-  laneLayers: [
+  laneTracks: [
     {
       name: 'GC %',
       tracks: ['{assembly}-gc5Base'],
@@ -36,7 +36,7 @@ lane, a hub star's lanes on genomes the session lacks included:
 {
   type: 'MultiWaySyntenyDisplay',
   displayId: 'hg38_liftOver_multiway-MultiWaySyntenyDisplay',
-  laneLayers: [
+  laneTracks: [
     {
       name: 'GC',
       adapter: { type: 'GCContentAdapter', window: 1000 },
@@ -53,8 +53,8 @@ Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot typ
 <!-- prettier-ignore -->
 | Slot | Description |
 | --- | --- |
-| <span id="slot-name">**name**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | label of the layer's band |
-| <span id="slot-tracks">**tracks**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) = <code>[]</code> | the trackIds the lanes draw the layer from, matched to a lane by the track's assembly. An entry spelling `{assembly}`, such as `{assembly}-gc5Base`, names in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank `{assembly}` entries, and an earlier entry outranks a later one. A lane no entry names draws an empty band |
+| <span id="slot-name">**name**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | label of the entry's band |
+| <span id="slot-tracks">**tracks**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) = <code>[]</code> | the trackIds the lanes draw the entry from, matched to a lane by the track's assembly. An entry spelling `{assembly}`, such as `{assembly}-gc5Base`, names in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank `{assembly}` entries, and an earlier entry outranks a later one. A lane no entry names draws an empty band |
 | <span id="slot-adapter">**adapter**</span><br>[`maybeFrozen`](/docs/config_guides/slot_types#the-maybe-types) | an adapter computing from the sequence, such as `{ type: 'GCContentAdapter' }`, which each lane that `tracks` names nothing for reads through that lane's genome. A lane reads it only while its window is under 5 Mb, since that window is the sequence it downloads, and the band's title tells the reader to zoom in past that |
-| <span id="slot-height">**height**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>24</code> | px of band the layer takes in each lane |
+| <span id="slot-height">**height**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>24</code> | px of band the entry takes in each lane |
 | <span id="slot-marks">**marks**</span><br>[list of Mark entries](../linearmarkdisplay#slot-marksencodingshapevalue) | The mark display's marks, drawn over each lane's features; a mean such as a bigWig's `score` compares across lanes, where a `count` or `sum` reads denser on a zoomed-out lane. |

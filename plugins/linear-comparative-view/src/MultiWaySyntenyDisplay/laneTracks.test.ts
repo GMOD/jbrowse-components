@@ -9,26 +9,26 @@ import { bandInk } from '@jbrowse/synteny-core'
 import { render } from '@testing-library/react'
 import { when } from 'mobx'
 
-import LaneLayerTitles from './components/LaneLayerTitles.tsx'
+import LaneTrackTitles from './components/LaneTrackTitles.tsx'
 import {
   LANE_TEMPLATE_MAX_BP,
   barCellOf,
   barChannelsOf,
-  laneLayerBlockSpan,
-  laneLayerBpPerPx,
-  laneLayerCellsOf,
-  laneLayerDomains,
-  laneLayerOrigin,
-  laneLayerPlacementsOf,
-  laneLayersPx,
+  laneTrackBlockSpan,
+  laneTrackBpPerPx,
+  laneTrackCellsOf,
+  laneTrackDomains,
+  laneTrackOrigin,
+  laneTrackPlacementsOf,
+  laneTracksPx,
   layerBandTops,
-} from './laneLayers.ts'
+} from './laneTracks.ts'
 import { rowFrameX } from './layoutMultiWay.ts'
 import { drawnPx, screenMapOf } from './multiwayRenderTypes.ts'
 import { createDisplay, createDisplayWithSession } from './testEnv.ts'
 
-import type { HeldLaneLayer, LaneLayerFetchSpec } from './laneLayers.ts'
 import type { Lane } from './laneStack.ts'
+import type { HeldLaneTrack, LaneTrackFetchSpec } from './laneTracks.ts'
 import type { RowFrame, Span } from './layoutMultiWay.ts'
 import type { LaneMap } from './multiwayRenderTypes.ts'
 import type {
@@ -65,7 +65,7 @@ describe('a lane layer block', () => {
       test(`puts a bp where the lane draws it: ${flipped ? 'flipped' : 'forward'}, ${name}, panned`, () => {
         const frame = frameOf(flipped)
         const drag = -310
-        const block = laneLayerBlockSpan(
+        const block = laneTrackBlockSpan(
           [rowFrameX(frame, start, WIDTH), rowFrameX(frame, end, WIDTH)],
           screenMapOf(
             {
@@ -88,7 +88,7 @@ describe('a lane layer block', () => {
 
   test('covers the canvas after a pan, since the fetched region reaches past the frame', () => {
     const frame = frameOf(false)
-    const block = laneLayerBlockSpan(
+    const block = laneTrackBlockSpan(
       [rowFrameX(frame, start, WIDTH), rowFrameX(frame, end, WIDTH)],
       { scale: 1, offset: 200 },
     )
@@ -97,7 +97,7 @@ describe('a lane layer block', () => {
   })
 })
 
-function held(layer: number, ...values: number[][]): HeldLaneLayer {
+function held(layer: number, ...values: number[][]): HeldLaneTrack {
   return {
     key: '',
     assemblyName: 'a',
@@ -137,7 +137,7 @@ function laneAt(assemblyName: string, overrides: Partial<Lane> = {}): Lane {
   }
 }
 
-describe('laneLayerPlacementsOf', () => {
+describe('laneTrackPlacementsOf', () => {
   const onAxis: Span = [10, 20]
   const inputs = {
     lanes: [
@@ -154,7 +154,7 @@ describe('laneLayerPlacementsOf', () => {
   }
 
   test('an anchor payload takes the axis span, in its layer’s band', () => {
-    const [first, second] = laneLayerPlacementsOf(inputs)
+    const [first, second] = laneTrackPlacementsOf(inputs)
     expect(first).toMatchObject({
       specLane: 's0',
       row: 0,
@@ -170,12 +170,12 @@ describe('laneLayerPlacementsOf', () => {
       ['layer', held(5, [1])],
       ['lane', { ...held(0, [1]), assemblyName: 'gone' }],
     ])
-    expect(laneLayerPlacementsOf({ ...inputs, held: stray })).toEqual([])
+    expect(laneTrackPlacementsOf({ ...inputs, held: stray })).toEqual([])
   })
 
   test('an anchor payload off the axis is left out', () => {
     expect(
-      laneLayerPlacementsOf({ ...inputs, axisSpanOf: () => undefined }),
+      laneTrackPlacementsOf({ ...inputs, axisSpanOf: () => undefined }),
     ).toEqual([])
   })
 
@@ -185,13 +185,13 @@ describe('laneLayerPlacementsOf', () => {
     const payload = new Map([
       ['m', { ...mate, region: { ...region, end: 69_200_000 } }],
     ])
-    expect(laneLayerPlacementsOf({ ...inputs, held: payload })).toEqual([])
+    expect(laneTrackPlacementsOf({ ...inputs, held: payload })).toEqual([])
     const framed = {
       ...inputs,
       held: payload,
       lanes: [inputs.lanes[0]!, laneAt('b', { frame: frameOf(false) })],
     }
-    const [placed] = laneLayerPlacementsOf(framed)
+    const [placed] = laneTrackPlacementsOf(framed)
     expect(placed!.row).toBe(1)
     expect(placed!.segments[0]).toMatchObject({
       start: 69_100_000,
@@ -200,7 +200,7 @@ describe('laneLayerPlacementsOf', () => {
   })
 })
 
-describe('laneLayerCellsOf', () => {
+describe('laneTrackCellsOf', () => {
   const placement = (pieces: number) => ({
     specLane: 's',
     held: held(0, [1, 2, 3]),
@@ -216,11 +216,11 @@ describe('laneLayerCellsOf', () => {
   const base = {
     domains: [[1, 3] as [number, number]],
     colorScales: [[undefined]],
-    coloredLayersOf: (payload: HeldLaneLayer) => payload.channels,
+    coloredLayersOf: (payload: HeldLaneTrack) => payload.channels,
   }
 
   test('each piece between a lane’s holes is its own layer, sharing one cell', () => {
-    const { cells, layers } = laneLayerCellsOf({
+    const { cells, layers } = laneTrackCellsOf({
       ...base,
       placements: [placement(2)],
     })
@@ -239,7 +239,7 @@ describe('laneLayerCellsOf', () => {
 
   test('a layer with no shared domain draws nothing', () => {
     expect(
-      laneLayerCellsOf({
+      laneTrackCellsOf({
         ...base,
         domains: [undefined],
         placements: [placement(1)],
@@ -251,7 +251,7 @@ describe('laneLayerCellsOf', () => {
 describe('the shared domain', () => {
   test('is the union over every lane, per layer', () => {
     expect(
-      laneLayerDomains(
+      laneTrackDomains(
         [held(0, [40, 45]), held(0, [35, 60]), held(1, [2, 3])],
         2,
       ),
@@ -263,13 +263,13 @@ describe('the shared domain', () => {
 
   test("clips one lane's outliers rather than letting them set every lane's scale", () => {
     const typical = Array.from({ length: 400 }, (_, i) => 40 + (i % 21))
-    expect(laneLayerDomains([held(0, typical), held(0, [7, 89])], 1)).toEqual([
+    expect(laneTrackDomains([held(0, typical), held(0, [7, 89])], 1)).toEqual([
       [40, 60],
     ])
   })
 
   test('is nothing for a layer nothing has loaded, and widens a single value', () => {
-    expect(laneLayerDomains([held(0, [5, 5])], 2)).toEqual([[4, 6], undefined])
+    expect(laneTrackDomains([held(0, [5, 5])], 2)).toEqual([[4, 6], undefined])
   })
 })
 
@@ -301,22 +301,22 @@ describe('the bars a payload draws', () => {
   })
 
   test('a bar grows from zero where the domain holds it, else from the nearer end', () => {
-    expect(laneLayerOrigin([-2, 5])).toBe(0)
-    expect(laneLayerOrigin([35, 60])).toBe(35)
-    expect(laneLayerOrigin([-60, -35])).toBe(-35)
+    expect(laneTrackOrigin([-2, 5])).toBe(0)
+    expect(laneTrackOrigin([35, 60])).toBe(35)
+    expect(laneTrackOrigin([-60, -35])).toBe(-35)
   })
 })
 
 test('a lane reads its layer at a power of two, so a resize inside one refetches nothing', () => {
-  expect(laneLayerBpPerPx(190)).toBe(256)
-  expect(laneLayerBpPerPx(200)).toBe(256)
-  expect(laneLayerBpPerPx(170)).toBe(128)
-  expect(laneLayerBpPerPx(0.3)).toBe(0.25)
+  expect(laneTrackBpPerPx(190)).toBe(256)
+  expect(laneTrackBpPerPx(200)).toBe(256)
+  expect(laneTrackBpPerPx(170)).toBe(128)
+  expect(laneTrackBpPerPx(0.3)).toBe(0.25)
 })
 
 test('bands stack from the lane layer top, a gap apart', () => {
   expect(layerBandTops(100, [24, 10])).toEqual([100, 126])
-  expect(laneLayersPx([24, 10])).toBe(38)
+  expect(laneTracksPx([24, 10])).toBe(38)
 })
 
 test('a commit drops held payloads its specs no longer name, so a region the view left stops drawing', () => {
@@ -324,7 +324,7 @@ test('a commit drops held payloads its specs no longer name, so a region the vie
   const kept = held(0, [40])
   const anchor = display.anchorAssemblyName
   const spec = (lane: string) => ({ lane, key: 'k', assemblyName: 'a' })
-  display.setLaneLayerData(
+  display.setLaneTrackData(
     new Map([
       ['a\u00000\u00000', kept],
       ['a\u00000\u00001', held(0, [90])],
@@ -332,9 +332,9 @@ test('a commit drops held payloads its specs no longer name, so a region the vie
     [spec('a\u00000\u00000'), spec('a\u00000\u00001')],
     anchor,
   )
-  display.setLaneLayerData(new Map(), [spec('a\u00000\u00000')], anchor)
-  expect([...display.laneLayerData.held.keys()]).toEqual(['a\u00000\u00000'])
-  expect(display.laneLayerData.held.get('a\u00000\u00000')).toBe(kept)
+  display.setLaneTrackData(new Map(), [spec('a\u00000\u00000')], anchor)
+  expect([...display.laneTrackData.held.keys()]).toEqual(['a\u00000\u00000'])
+  expect(display.laneTrackData.held.get('a\u00000\u00000')).toBe(kept)
 })
 
 describe('a template layer', () => {
@@ -355,7 +355,7 @@ describe('a template layer', () => {
         name === 'CoreGetEncodedLayers' ? { layers: [] } : [],
       ...opts,
     })
-    setConf(display, 'laneLayers', [
+    setConf(display, 'laneTracks', [
       {
         name: 'GC',
         adapter,
@@ -389,8 +389,8 @@ describe('a template layer', () => {
     return display
   }
 
-  const reads = (display: { laneLayersFetchSpecs: LaneLayerFetchSpec[] }) =>
-    display.laneLayersFetchSpecs.map(spec => ({
+  const reads = (display: { laneTracksFetchSpecs: LaneTrackFetchSpec[] }) =>
+    display.laneTracksFetchSpecs.map(spec => ({
       lane: spec.assemblyName,
       type: spec.adapterConfig.type,
       regionAssembly: spec.region.assemblyName,
@@ -435,10 +435,10 @@ describe('a template layer', () => {
       { trackId: 'volvox_random-other', assemblyNames: ['volvox_random'] },
     ]
     const sourcesOf = (display: {
-      laneLayerSources: Map<string, { source: string }>[]
+      laneTrackSources: Map<string, { source: string }>[]
     }) =>
       Object.fromEntries(
-        [...display.laneLayerSources[0]!].map(([lane, { source }]) => [
+        [...display.laneTrackSources[0]!].map(([lane, { source }]) => [
           lane,
           source,
         ]),
@@ -485,7 +485,7 @@ describe('a template layer', () => {
   test('a lane wider than the cap is left out, and the title says to zoom in', async () => {
     const display = await templateDisplay(GC)
     expect(reads(display)).toHaveLength(2)
-    expect(display.laneLayerTitles[0]!.text).not.toMatch(/zoom in/)
+    expect(display.laneTrackTitles[0]!.text).not.toMatch(/zoom in/)
     display.lgv.setDisplayedRegions([
       {
         refName: 'ctgA',
@@ -496,7 +496,7 @@ describe('a template layer', () => {
     ])
     display.lgv.showAllRegions()
     expect(reads(display)).toEqual([])
-    expect(display.laneLayerTitles[0]!.text).toMatch(/ · zoom in$/)
+    expect(display.laneTrackTitles[0]!.text).toMatch(/ · zoom in$/)
   })
 
   test('a frozen lane zoomed in far from its fit is left out once its fetch region passes the cap', async () => {
@@ -541,24 +541,24 @@ describe('a template layer', () => {
             }
           : [],
     })
-    setConf(display.configuration.laneLayers[0]!.marks[0]!, 'encoding', {
+    setConf(display.configuration.laneTracks[0]!.marks[0]!, 'encoding', {
       y: 'score',
       color: { value: 'red' },
     })
-    await when(() => display.laneLayerCells.cells.size > 0, { timeout: 5000 })
+    await when(() => display.laneTrackCells.cells.size > 0, { timeout: 5000 })
     const barColors = () =>
-      [...display.laneLayerCells.cells.values()].map(cell =>
+      [...display.laneTrackCells.cells.values()].map(cell =>
         cell.kind === 'bars' ? cell.data.color : undefined,
       )
     expect(new Set(barColors())).toEqual(new Set([cssColorToABGR('red')]))
-    const keys = display.laneLayersFetchSpecs.map(spec => spec.key)
+    const keys = display.laneTracksFetchSpecs.map(spec => spec.key)
 
-    setConf(display.configuration.laneLayers[0]!.marks[0]!, 'encoding', {
+    setConf(display.configuration.laneTracks[0]!.marks[0]!, 'encoding', {
       y: 'score',
       color: { value: 'green' },
     })
 
-    expect(display.laneLayersFetchSpecs.map(spec => spec.key)).toEqual(keys)
+    expect(display.laneTracksFetchSpecs.map(spec => spec.key)).toEqual(keys)
     expect(new Set(barColors())).toEqual(new Set([cssColorToABGR('green')]))
   })
 
@@ -583,16 +583,16 @@ describe('a template layer', () => {
             }
           : [],
     })
-    setConf(display.configuration.laneLayers[0]!.marks[0]!, 'encoding', {
+    setConf(display.configuration.laneTracks[0]!.marks[0]!, 'encoding', {
       y: 'score',
       color: {
         field: 'score',
         scale: { type: 'threshold', domain: ['2'], range: ['blue', 'red'] },
       },
     })
-    await when(() => display.laneLayerCells.cells.size > 0, { timeout: 5000 })
+    await when(() => display.laneTrackCells.cells.size > 0, { timeout: 5000 })
     const scales = () =>
-      display.laneLayerCells.layers.map(layer => layer.colorScale)
+      display.laneTrackCells.layers.map(layer => layer.colorScale)
     const [blue, red] = ['blue', 'red'].map(c => cssColorToABGR(c))
     expect(scales().length).toBeGreaterThan(0)
     for (const scale of scales()) {
@@ -601,10 +601,10 @@ describe('a template layer', () => {
         colors: Uint32Array.from([blue, red]),
       })
     }
-    const keys = display.laneLayersFetchSpecs.map(spec => spec.key)
-    const cells = [...display.laneLayerCells.cells.values()]
+    const keys = display.laneTracksFetchSpecs.map(spec => spec.key)
+    const cells = [...display.laneTrackCells.cells.values()]
 
-    setConf(display.configuration.laneLayers[0]!.marks[0]!, 'encoding', {
+    setConf(display.configuration.laneTracks[0]!.marks[0]!, 'encoding', {
       y: 'score',
       color: {
         field: 'score',
@@ -612,9 +612,9 @@ describe('a template layer', () => {
       },
     })
 
-    expect([...display.laneLayerCells.cells.values()]).toEqual(cells)
+    expect([...display.laneTrackCells.cells.values()]).toEqual(cells)
     for (const [i, cell] of [
-      ...display.laneLayerCells.cells.values(),
+      ...display.laneTrackCells.cells.values(),
     ].entries()) {
       expect(cell).toBe(cells[i])
     }
@@ -622,16 +622,16 @@ describe('a template layer', () => {
       expect(scale).toMatchObject({ cuts: [3] })
     }
 
-    setConf(display.configuration.laneLayers[0]!.marks[0]!, 'encoding', {
+    setConf(display.configuration.laneTracks[0]!.marks[0]!, 'encoding', {
       y: 'score',
       color: { field: 'score', scale: { type: 'linear', domainMin: 0 } },
     })
 
-    expect(display.laneLayersFetchSpecs.map(spec => spec.key)).toEqual(keys)
+    expect(display.laneTracksFetchSpecs.map(spec => spec.key)).toEqual(keys)
     for (const scale of scales()) {
       expect(scale).toMatchObject({ domain: [0, 3], scale: 'linear' })
     }
-    for (const cell of display.laneLayerCells.cells.values()) {
+    for (const cell of display.laneTrackCells.cells.values()) {
       expect(cell.kind === 'bars' && cell.lut).toBeInstanceOf(Uint8Array)
     }
   })
@@ -660,23 +660,23 @@ describe('a template layer', () => {
             }
           : [],
     })
-    setConf(display.configuration.laneLayers[0]!.marks[0]!, 'encoding', {
+    setConf(display.configuration.laneTracks[0]!.marks[0]!, 'encoding', {
       y: 'score',
       color: { field: 'depth', scale: { type: 'linear' } },
     })
     await when(
       () =>
-        display.laneLayerCells.layers.length > 0 &&
-        display.laneLayerCells.layers.every(l => l.colorScale),
+        display.laneTrackCells.layers.length > 0 &&
+        display.laneTrackCells.layers.every(l => l.colorScale),
       { timeout: 5000 },
     )
 
-    setConf(display.configuration.laneLayers[0]!.marks[0]!, 'encoding', {
+    setConf(display.configuration.laneTracks[0]!.marks[0]!, 'encoding', {
       y: 'score',
       color: { field: 'gc', scale: { type: 'linear' } },
     })
 
-    const { layers, cells } = display.laneLayerCells
+    const { layers, cells } = display.laneTrackCells
     expect(layers.length).toBeGreaterThan(0)
     for (const layer of layers) {
       expect(layer.colorScale).toMatchObject({ domain: [10, 30] })
@@ -690,7 +690,7 @@ describe('a template layer', () => {
   test('the title is band ink, whatever the theme', async () => {
     const display = await templateDisplay(GC)
     const { getAllByTestId } = render(
-      createElement(LaneLayerTitles, { model: display }),
+      createElement(LaneTrackTitles, { model: display }),
     )
     const [title] = getAllByTestId('multiway-layer-title')
     expect(title!.style.color).toBe(bandInk().text)
@@ -702,15 +702,15 @@ describe('a template layer', () => {
 test('a lane layer height must be positive', () => {
   const display = createDisplay()
   expect(() => {
-    setConf(display, 'laneLayers', [{ height: 0 }])
+    setConf(display, 'laneTracks', [{ height: 0 }])
   }).toThrow(/height/)
-  setConf(display, 'laneLayers', [{ height: 12 }])
-  expect(display.laneLayerHeights).toEqual([12])
+  setConf(display, 'laneTracks', [{ height: 12 }])
+  expect(display.laneTrackHeights).toEqual([12])
 })
 
 test("a lane mark's named constant color draws its key entry", () => {
   const display = createDisplay()
-  setConf(display, 'laneLayers', [
+  setConf(display, 'laneTracks', [
     {
       marks: [
         {

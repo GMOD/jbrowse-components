@@ -807,7 +807,7 @@
           "type": "MultiWaySyntenyDisplay",
           "displayId": "hg38_liftover_multiway-MultiWaySyntenyDisplay",
           "height": 700,
-          "laneLayers": [
+          "laneTracks": [
             {
               "name": "GC %",
               "tracks": ["{assembly}-gc5Base"],

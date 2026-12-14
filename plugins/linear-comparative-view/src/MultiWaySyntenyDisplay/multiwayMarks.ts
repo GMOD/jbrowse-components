@@ -4,7 +4,7 @@ import { barMark, defineMark } from '@jbrowse/render-core/marks'
 import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
 
 import { syntenyRibbonMarks } from '../LinearSyntenyDisplay/syntenyRibbonMarks.ts'
-import { laneLayerBlockSpan } from './laneLayers.ts'
+import { laneTrackBlockSpan } from './laneTracks.ts'
 import {
   MULTIWAY_OVERDRAW_PX,
   glyphBlockRange,
@@ -92,7 +92,7 @@ function multiwayBlock(
       displayedRegionIndex: key,
       start: layer.start,
       end: layer.end,
-      ...laneLayerBlockSpan(layer.px, screenMapOf(state, layer.row)),
+      ...laneTrackBlockSpan(layer.px, screenMapOf(state, layer.row)),
     }
   } else if (layer.kind === 'glyphs') {
     return {

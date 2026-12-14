@@ -23,18 +23,18 @@ import type {
 import type { ColorSource, MarkConfig } from '@jbrowse/plugin-marks'
 import type { BarChannels, MarkColorScale } from '@jbrowse/render-core/marks'
 
-export const LANE_LAYER_GAP_PX = 2
+export const LANE_TRACK_GAP_PX = 2
 
 // 1.25 MB of 2bit, about what a nine-lane star's gc5Base bigWigs read at TP53
 export const LANE_TEMPLATE_MAX_BP = 5_000_000
 
-export interface LaneLayerSource {
+export interface LaneTrackSource {
   source: string
   adapterConfig: Record<string, unknown>
   template: boolean
 }
 
-export interface LaneLayerFetchSpec extends LaneFetchSpec {
+export interface LaneTrackFetchSpec extends LaneFetchSpec {
   layer: number
   adapterConfig: Record<string, unknown>
   region: FetchRegion
@@ -42,15 +42,15 @@ export interface LaneLayerFetchSpec extends LaneFetchSpec {
   requests: LayerRequest[]
 }
 
-export interface HeldLaneLayer extends HeldLane {
+export interface HeldLaneTrack extends HeldLane {
   assemblyName: string
   layer: number
   region: FetchRegion
   channels: EncodedChannels[]
 }
 
-export function laneLayersPx(heights: readonly number[]) {
-  return heights.reduce((sum, height) => sum + height + LANE_LAYER_GAP_PX, 0)
+export function laneTracksPx(heights: readonly number[]) {
+  return heights.reduce((sum, height) => sum + height + LANE_TRACK_GAP_PX, 0)
 }
 
 export function layerBandTops(layerTop: number, heights: readonly number[]) {
@@ -58,16 +58,16 @@ export function layerBandTops(layerTop: number, heights: readonly number[]) {
   let y = layerTop
   for (const height of heights) {
     tops.push(y)
-    y += height + LANE_LAYER_GAP_PX
+    y += height + LANE_TRACK_GAP_PX
   }
   return tops
 }
 
-export function laneLayerBpPerPx(bpPerPx: number) {
+export function laneTrackBpPerPx(bpPerPx: number) {
   return 2 ** Math.round(Math.log2(Math.max(bpPerPx, 1e-3)))
 }
 
-export function laneLayerSpecLane(
+export function laneTrackSpecLane(
   assemblyName: string,
   layer: number,
   region: number,
@@ -75,7 +75,7 @@ export function laneLayerSpecLane(
   return `${assemblyName}\u0000${layer}\u0000${region}`
 }
 
-export interface LaneLayerSourcesInputs {
+export interface LaneTrackSourcesInputs {
   lanes: readonly string[]
   trackFor: (layer: number, lane: string) => AnyTrackConfig | undefined
   templates: readonly (Record<string, unknown> | undefined)[]
@@ -85,13 +85,13 @@ export interface LaneLayerSourcesInputs {
  * Per layer, the adapter each lane reads: its named track, else the layer's
  * template where the adapter reads a reference.
  */
-export function laneLayerSourcesOf({
+export function laneTrackSourcesOf({
   lanes,
   trackFor,
   templates,
-}: LaneLayerSourcesInputs) {
+}: LaneTrackSourcesInputs) {
   return templates.map((template, layer) => {
-    const out = new Map<string, LaneLayerSource>()
+    const out = new Map<string, LaneTrackSource>()
     for (const lane of lanes) {
       const track = trackFor(layer, lane)
       if (track) {
@@ -118,15 +118,15 @@ export function laneLayerSourcesOf({
 }
 
 /** Every lane layer's marks, in layer order. */
-export function laneLayerMarks(
+export function laneTrackMarks(
   layers: readonly { marks: readonly MarkConfig[] }[],
 ) {
   return layers.flatMap(layer => layer.marks)
 }
 
-export interface LaneLayerReadsInputs {
+export interface LaneTrackReadsInputs {
   layers: readonly { marks: readonly MarkConfig[] }[]
-  sources: readonly Map<string, LaneLayerSource>[]
+  sources: readonly Map<string, LaneTrackSource>[]
   windows: ReadonlyMap<string, LaneWindow>
 }
 
@@ -135,12 +135,12 @@ export interface LaneLayerReadsInputs {
  * layer's marks share no steps and inherit no color: the layer declares
  * neither, and the display's `encoding.color` paints the genes (ADR-248).
  */
-export function laneLayerReadsOf({
+export function laneTrackReadsOf({
   layers,
   sources,
   windows,
-}: LaneLayerReadsInputs) {
-  const specs: LaneLayerFetchSpec[] = []
+}: LaneTrackReadsInputs) {
+  const specs: LaneTrackFetchSpec[] = []
   const pastCap = layers.map(() => false)
   layers.forEach(({ marks }, layer) => {
     const channels = markChannelsOf(marks)
@@ -158,12 +158,12 @@ export function laneLayerReadsOf({
         pastCap[layer] = true
         continue
       }
-      const bpPerPx = laneLayerBpPerPx(window.bpPerPx)
+      const bpPerPx = laneTrackBpPerPx(window.bpPerPx)
       const requests = layerRequestsOf(marks, channels, bpPerPx)
       const signature = JSON.stringify(requests)
       regions.forEach((region, i) => {
         specs.push({
-          lane: laneLayerSpecLane(assemblyName, layer, i),
+          lane: laneTrackSpecLane(assemblyName, layer, i),
           key: `${from.source}@${regionKey(region)}@${bpPerPx}@${signature}`,
           assemblyName,
           layer,
@@ -208,7 +208,7 @@ const coloredLayers = new WeakMap<
  * nothing. Kept per payload and color, so the bar cell built on it is reused
  * and uploads nothing new.
  */
-export function coloredLaneLayer(
+export function coloredLaneTrack(
   channels: EncodedChannels,
   color: ColorSource,
 ) {
@@ -269,11 +269,11 @@ export function barCellOf(
   return cell
 }
 
-export const LANE_LAYER_DOMAIN_QUANTILE = 0.99
+export const LANE_TRACK_DOMAIN_QUANTILE = 0.99
 
 /** one per layer, shared by every lane; undefined for a layer with no values */
-export function laneLayerDomains(
-  held: Iterable<HeldLaneLayer>,
+export function laneTrackDomains(
+  held: Iterable<HeldLaneTrack>,
   layerCount: number,
 ): ([number, number] | undefined)[] {
   const values = Array.from({ length: layerCount }, () => [] as Float32Array[])
@@ -294,29 +294,29 @@ export function laneLayerDomains(
     const [min, max] = quantileExtent(
       all,
       all.length,
-      LANE_LAYER_DOMAIN_QUANTILE,
+      LANE_TRACK_DOMAIN_QUANTILE,
     )
     return min > max ? undefined : min === max ? [min - 1, max + 1] : [min, max]
   })
 }
 
-export function laneLayerOrigin([min, max]: [number, number]) {
+export function laneTrackOrigin([min, max]: [number, number]) {
   return Math.min(Math.max(0, min), max)
 }
 
-export interface LaneLayerPlacement {
+export interface LaneTrackPlacement {
   specLane: string
-  held: HeldLaneLayer
+  held: HeldLaneTrack
   row: number
   top: number
   height: number
   segments: { start: number; end: number; px: Span }[]
 }
 
-export interface LaneLayerPlacementInputs {
+export interface LaneTrackPlacementInputs {
   lanes: readonly Lane[]
   heights: readonly number[]
-  held: ReadonlyMap<string, HeldLaneLayer>
+  held: ReadonlyMap<string, HeldLaneTrack>
   axisSpanOf: (refName: string, start: number, end: number) => Span | undefined
   canvasWidth: number
 }
@@ -325,15 +325,15 @@ export interface LaneLayerPlacementInputs {
  * Each payload's region placed in its lane's own frame; a payload whose lane
  * or contig no longer draws is left out.
  */
-export function laneLayerPlacementsOf({
+export function laneTrackPlacementsOf({
   lanes,
   heights,
   held: heldByLane,
   axisSpanOf,
   canvasWidth,
-}: LaneLayerPlacementInputs) {
+}: LaneTrackPlacementInputs) {
   const rowOf = new Map(lanes.map((lane, row) => [lane.assemblyName, row]))
-  const out: LaneLayerPlacement[] = []
+  const out: LaneTrackPlacement[] = []
   for (const [specLane, held] of heldByLane) {
     const row = rowOf.get(held.assemblyName)
     const lane = row === undefined ? undefined : lanes[row]
@@ -365,19 +365,19 @@ export function laneLayerPlacementsOf({
   return out
 }
 
-export interface LaneLayerCellInputs {
-  placements: readonly LaneLayerPlacement[]
+export interface LaneTrackCellInputs {
+  placements: readonly LaneTrackPlacement[]
   domains: readonly ([number, number] | undefined)[]
   colorScales: readonly (readonly (MarkColorScale | undefined)[])[]
-  coloredLayersOf: (held: HeldLaneLayer) => EncodedChannels[]
+  coloredLayersOf: (held: HeldLaneTrack) => EncodedChannels[]
 }
 
-export function laneLayerCellsOf({
+export function laneTrackCellsOf({
   placements,
   domains,
   colorScales,
   coloredLayersOf,
-}: LaneLayerCellInputs) {
+}: LaneTrackCellInputs) {
   const cells = new Map<string, MultiWayCell>()
   const layers: BarLayer[] = []
   for (const { specLane, held, row, top, height, segments } of placements) {
@@ -407,7 +407,7 @@ export function laneLayerCellsOf({
             top,
             height,
             domain,
-            origin: laneLayerOrigin(domain),
+            origin: laneTrackOrigin(domain),
             colorScale,
             start,
             end,
@@ -424,7 +424,7 @@ export function laneLayerCellsOf({
  * Stack px through the lane's screen map, sorted since a mirrored lane hands
  * the ends crossed.
  */
-export function laneLayerBlockSpan(
+export function laneTrackBlockSpan(
   px: readonly [number, number],
   map: { scale: number; offset: number },
 ) {

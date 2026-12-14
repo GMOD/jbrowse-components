@@ -38,7 +38,7 @@ import type {
   LaneFetchState,
   LaneLinksFetchSpec,
 } from './laneFetch.ts'
-import type { HeldLaneLayer } from './laneLayers.ts'
+import type { HeldLaneTrack } from './laneTracks.ts'
 import type { FetchRegion } from './layoutMultiWay.ts'
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
 import type { RpcArgs } from '@jbrowse/core/rpc/RpcRegistry'
@@ -658,10 +658,10 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
   })
 
   installLaneFetch(self, viewStill, {
-    name: 'MultiWayLaneLayers',
-    fetchSpecs: () => self.laneLayersFetchSpecs,
-    state: () => self.laneLayerData,
-    fetchOne: async (spec, ctx): Promise<HeldLaneLayer> => {
+    name: 'MultiWayLaneTracks',
+    fetchSpecs: () => self.laneTracksFetchSpecs,
+    state: () => self.laneTrackData,
+    fetchOne: async (spec, ctx): Promise<HeldLaneTrack> => {
       const [region] = await laneRegions(
         getSession(self),
         spec.region.assemblyName,
@@ -688,6 +688,6 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
       region: spec.region,
       channels: [],
     }),
-    commit: self.setLaneLayerData,
+    commit: self.setLaneTrackData,
   })
 }

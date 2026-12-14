@@ -6322,8 +6322,8 @@ export const configManifest: ConfigManifest = {
           "writes": "members"
         },
         {
-          "name": "laneLayers",
-          "type": "MultiWayLaneLayerConfigurationSchema[]",
+          "name": "laneTracks",
+          "type": "MultiWayLaneTrackConfigurationSchema[]",
           "subSlots": [
             {
               "name": "name",
@@ -6787,7 +6787,7 @@ export const configManifest: ConfigManifest = {
               ]
             }
           ],
-          "schema": "MultiWayLaneLayer"
+          "schema": "MultiWayLaneTrack"
         }
       ],
       "legacyKeys": [

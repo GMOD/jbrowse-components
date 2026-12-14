@@ -13,7 +13,7 @@ import { MultiWayRenderer } from '../MultiWayRenderer.ts'
 import LaneGeneLabels from './LaneGeneLabels.tsx'
 import LaneHeaders from './LaneHeaders.tsx'
 import LaneKeyRow from './LaneKeyRow.tsx'
-import LaneLayerTitles from './LaneLayerTitles.tsx'
+import LaneTrackTitles from './LaneTrackTitles.tsx'
 import LaneUnelectedMarks from './LaneUnelectedMarks.tsx'
 import StackScroll from './StackScroll.tsx'
 import { useLaneSlide } from './useLaneSlide.ts'
@@ -61,7 +61,7 @@ const MultiWayBody = observer(function MultiWayBody({
         <LaneUnelectedMarks model={model} />
         <LaneGeneLabels model={model} />
         <StackScroll model={model}>
-          <LaneLayerTitles model={model} />
+          <LaneTrackTitles model={model} />
         </StackScroll>
         <LaneHeaders model={model} />
         <StackScroll model={model}>

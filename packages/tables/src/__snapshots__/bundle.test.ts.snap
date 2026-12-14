@@ -876,7 +876,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "height": "number",
       "labels": "object",
       "laneGeneTracks": "array",
-      "laneLayers": "array",
+      "laneTracks": "array",
       "legend": "object",
       "ribbons": "object",
       "rows": "object",

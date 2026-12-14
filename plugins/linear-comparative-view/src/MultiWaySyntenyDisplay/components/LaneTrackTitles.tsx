@@ -6,12 +6,12 @@ import { GENE_LABEL_FONT_PX } from '../laneLabels.ts'
 
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
 
-const LaneLayerTitles = observer(function LaneLayerTitles({
+const LaneTrackTitles = observer(function LaneTrackTitles({
   model,
 }: {
   model: MultiWaySyntenyDisplayModel
 }) {
-  return model.laneLayerTitles.map(title => (
+  return model.laneTrackTitles.map(title => (
     <FloatingText
       key={title.key}
       data-testid="multiway-layer-title"
@@ -26,4 +26,4 @@ const LaneLayerTitles = observer(function LaneLayerTitles({
   ))
 })
 
-export default LaneLayerTitles
+export default LaneTrackTitles

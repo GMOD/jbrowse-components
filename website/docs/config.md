@@ -41,7 +41,7 @@ each takes, and the fields with presets of their own.
 | [](/docs/config/linearwiggledisplay) | `encoding.color` | [](/docs/config/wigglecolor#preset-fields) | linear, threshold | `source` |
 | [](/docs/config/multiwaysyntenydisplay) | `encoding.color` | [](/docs/config/multiwaygenecolor#preset-fields) | ordinal, threshold, linear, log, symlog | `strand`, `svType`, `impact`, `gieStain`, `score` |
 | [](/docs/config/multiwaysyntenydisplay) | `ribbons.encoding.color` | [](/docs/config/ribboncolor#preset-fields) | linear, threshold, ordinal | `mapq`, `identity`, `dnds`, `syntenicDepth`, `strand` |
-| [](/docs/config/multiwaysyntenydisplay) | `laneLayers.marks.encoding.color` | [](/docs/config/markcolor#preset-fields) | ordinal, linear, log, symlog, threshold, identity | `strand`, `svType`, `impact`, `gieStain`, `score` |
+| [](/docs/config/multiwaysyntenydisplay) | `laneTracks.marks.encoding.color` | [](/docs/config/markcolor#preset-fields) | ordinal, linear, log, symlog, threshold, identity | `strand`, `svType`, `impact`, `gieStain`, `score` |
 
 <!-- END GENERATED COLOR_CHANNELS -->
 

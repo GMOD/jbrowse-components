@@ -7,8 +7,8 @@ import { featureNameLabelConfigSchema } from '@jbrowse/plugin-features'
 import { syntenyDataConfigSchema } from '@jbrowse/synteny-core'
 
 import { geneEncodingConfigSchema } from './geneEncodingConfigSchema.ts'
-import { laneLayerConfigSchema } from './laneLayerConfigSchema.ts'
 import { laneRowsConfigSchema } from './laneRowsConfigSchema.ts'
+import { laneTrackConfigSchema } from './laneTrackConfigSchema.ts'
 import { ribbonsConfigSchema } from './ribbonsConfigSchema.ts'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
@@ -198,12 +198,12 @@ export function configSchemaFactory() {
         { closed: true, plot: true },
       ),
       /**
-       * #slot laneLayers
+       * #slot laneTracks
        * Bands of data every lane draws above its genes, each from that genome's
        * own track: a GC or conservation bigWig per genome as bars, say. Their
        * marks are `LinearMarkDisplay`'s, experimental in v5 and may change.
        */
-      laneLayers: plotList(types.array(laneLayerConfigSchema)),
+      laneTracks: plotList(types.array(laneTrackConfigSchema)),
       /**
        * #slot
        */

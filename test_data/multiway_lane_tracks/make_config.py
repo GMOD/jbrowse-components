@@ -25,7 +25,7 @@ for track in config['tracks']:
     if track['type'] == 'SyntenyTrack':
         for display in track.get('displays', []):
             if display['type'] == 'MultiWaySyntenyDisplay':
-                display['laneLayers'] = [{
+                display['laneTracks'] = [{
                     'name': 'GC %',
                     'tracks': ['{assembly}-gc5Base'],
                     'height': 24,

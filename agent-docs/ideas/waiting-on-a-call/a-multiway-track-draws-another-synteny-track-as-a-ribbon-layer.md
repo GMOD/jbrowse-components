@@ -16,7 +16,7 @@ sources does not fit, since the display decides lanes per window from its own.
 ```
 
 - A layer draws only where both feet land in lanes the source placed, as
-  `laneLayers` does; it never adds, removes or reorders a lane.
+  `laneTracks` does; it never adds, removes or reorders a lane.
 - Under the source's ribbons, at lower opacity, at every zoom (a zoom switch was
   declined as flicker,
   [collinear-gene-ribbons-merge-into-block-ribbons](collinear-gene-ribbons-merge-into-block-ribbons.md)).

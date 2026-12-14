@@ -205,7 +205,7 @@ describe('validateConfig', () => {
         {
           type: 'MultiWaySyntenyDisplay',
           displayId: 'sample_bam-MultiWaySyntenyDisplay',
-          laneLayers: [
+          laneTracks: [
             {
               name: 'GC',
               adapter: {
@@ -219,7 +219,7 @@ describe('validateConfig', () => {
         },
       ],
     })
-    const at = 'tracks[0].displays[0].laneLayers[0].adapter'
+    const at = 'tracks[0].displays[0].laneTracks[0].adapter'
     expect(errorsOf(config).map(p => p.where)).toEqual([`${at}.stepSize`])
     expect(warningsOf(config).map(p => [p.where, p.message])).toEqual([
       [

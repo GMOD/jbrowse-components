@@ -71,7 +71,7 @@ lifecycle of its own.
   floor at a third of this display's packer. Only a named record draws a box
   already:
   an alignment record no gene covers names no gene to stand in for. Stage 2 is
-  also when `laneGeneTracks` can become the first entry of `laneLayers`; before
+  also when `laneGeneTracks` can become the first entry of `laneTracks`; before
   it, a gene layer would be a second spelling of the slot, since a layer has no
   annotation fallback, gene adapter or label row.
 - Extra layers cost one fetch per lane each; the synced per-lane LGV (route 4)
@@ -133,8 +133,13 @@ for that per-lane lookup:
 
 Declined for the slot's name (2026-11-17):
 
-- **`laneLayers` as `layers`.** An entry stacks in its own `height` px of each
-  lane, and its `marks` are what superimpose, which is Vega-Lite's `layer`, so
-  the bare word names the level below. A cold read wanted `bands` for that
-  reason. Any respell goes with stage 2's fold of `laneGeneTracks`, which owes
-  a lift for jb2hubs' hosted star tracks either way.
+- **`layers`.** An entry stacks in its own `height` px of each lane, and its
+  `marks` are what superimpose, which is Vega-Lite's `layer`, so the bare word
+  names the level below.
+- **`bands`.** A cold read wanted it for that reason, but a facet already bands
+  the rows (ADR-247), so the word would carry two meanings.
+
+The slot was `laneLayers` until v5.0.0's freeze (2026-12-14), and became
+`laneTracks`, beta-only so with no lift: an entry is one track drawn in every
+lane, named per genome by trackId, and it sits beside `laneGeneTracks`, so
+stage 2's fold reads as the gene track becoming the first `laneTracks` entry.

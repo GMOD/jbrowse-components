@@ -14,8 +14,8 @@ import {
 } from '@jbrowse/synteny-core'
 
 import { geneColorEncodingOf } from './geneColor.ts'
-import { laneLayersPx } from './laneLayers.ts'
 import { geneLabelRowPx } from './laneStack.ts'
+import { laneTracksPx } from './laneTracks.ts'
 import { paintedRibbonColor } from './ribbonColorConfigSchema.ts'
 
 import type { MultiWaySyntenyDisplayConfigModel } from './configSchema.ts'
@@ -125,12 +125,12 @@ export function configSlotViews(self: ConfigSlotSelf) {
       return geneLabelRowPx(geneNamesDraw(self.configuration))
     },
     /** #getter */
-    get laneLayerHeights(): number[] {
-      return self.configuration.laneLayers.map(layer => layer.height)
+    get laneTrackHeights(): number[] {
+      return self.configuration.laneTracks.map(layer => layer.height)
     },
     /** #getter */
     get layerPx() {
-      return laneLayersPx(this.laneLayerHeights)
+      return laneTracksPx(this.laneTrackHeights)
     },
     /** #getter */
     get geneColorSettings(): GeneColorSettings {

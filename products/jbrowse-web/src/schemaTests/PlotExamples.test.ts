@@ -174,7 +174,7 @@ test("each display's plot settings", () => {
     MultiWaySyntenyDisplay: [
       'encoding',
       'labels',
-      'laneLayers',
+      'laneTracks',
       'legend',
       'ribbons',
       'rows',

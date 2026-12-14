@@ -11755,13 +11755,13 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
-    "MultiWayLaneLayer": {
-      "title": "MultiWayLaneLayer",
+    "MultiWayLaneTrack": {
+      "title": "MultiWayLaneTrack",
       "type": "object",
       "x-closed": true,
       "properties": {
         "name": {
-          "description": "label of the layer's band.",
+          "description": "label of the entry's band.",
           "default": "",
           "if": {
             "type": "null"
@@ -11771,7 +11771,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "tracks": {
-          "description": "the trackIds the lanes draw the layer from, matched to a lane by the track's assembly. An entry spelling \`{assembly}\`, such as \`{assembly}-gc5Base\`, names in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank \`{assembly}\` entries, and an earlier entry outranks a later one. A lane no entry names draws an empty band.",
+          "description": "the trackIds the lanes draw the entry from, matched to a lane by the track's assembly. An entry spelling \`{assembly}\`, such as \`{assembly}-gc5Base\`, names in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank \`{assembly}\` entries, and an earlier entry outranks a later one. A lane no entry names draws an empty band.",
           "if": {
             "type": "null"
           },
@@ -11792,7 +11792,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "height": {
-          "description": "px of band the layer takes in each lane.",
+          "description": "px of band the entry takes in each lane.",
           "default": 24,
           "if": {
             "type": "null"
@@ -11928,14 +11928,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/MultiWayLabels"
           }
         },
-        "laneLayers": {
+        "laneTracks": {
           "if": {
             "type": "null"
           },
           "else": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/MultiWayLaneLayer"
+              "$ref": "#/$defs/MultiWayLaneTrack"
             }
           }
         },
@@ -22308,8 +22308,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "labels": {
               "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/labels"
             },
-            "laneLayers": {
-              "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/laneLayers"
+            "laneTracks": {
+              "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/laneTracks"
             },
             "marks": {
               "$ref": "#/$defs/LinearMarkDisplaySlots/properties/marks"

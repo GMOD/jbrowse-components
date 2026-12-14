@@ -3,7 +3,7 @@ import { SimpleFeature, isObject } from '@jbrowse/core/util'
 import { reaction, when } from 'mobx'
 
 import { laneFetchAwaits } from './laneFetch.ts'
-import { LANE_TEMPLATE_MAX_BP } from './laneLayers.ts'
+import { LANE_TEMPLATE_MAX_BP } from './laneTracks.ts'
 import { createDisplayWithSession } from './testEnv.ts'
 
 import type { RpcCall } from './testEnv.ts'
@@ -67,7 +67,7 @@ async function templateDisplay(rpc: RpcCall) {
     trackAssemblyNames: ['volvox', MATE],
     rpc,
   })
-  setConf(display, 'laneLayers', [gcLayer('GC')])
+  setConf(display, 'laneTracks', [gcLayer('GC')])
   await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
   display.setFeatures(orthologs)
   await when(() => display.rowFrames.get(MATE) !== undefined, {
@@ -103,17 +103,17 @@ async function stalledDisplay() {
   })
   await pastDebounce()
   const live = signals.filter(signal => !signal.aborted)
-  expect(live).toHaveLength(display.laneLayersFetchSpecs.length)
+  expect(live).toHaveLength(display.laneTracksFetchSpecs.length)
   return { display, signals, live, pending }
 }
 
 test('a lane fetch in flight survives its specs being rebuilt unchanged, and lands', async () => {
   const { display, signals, live, pending } = await stalledDisplay()
   const issued = signals.length
-  const keys = display.laneLayersFetchSpecs.map(spec => spec.key)
+  const keys = display.laneTracksFetchSpecs.map(spec => spec.key)
   let rebuilt = 0
   const stop = reaction(
-    () => display.laneLayersFetchSpecs,
+    () => display.laneTracksFetchSpecs,
     () => {
       rebuilt += 1
     },
@@ -121,14 +121,14 @@ test('a lane fetch in flight survives its specs being rebuilt unchanged, and lan
   display.lgv.zoomTo(display.lgv.bpPerPx * 0.99)
   stop()
   expect(rebuilt).toBe(1)
-  expect(display.laneLayersFetchSpecs.map(spec => spec.key)).toEqual(keys)
+  expect(display.laneTracksFetchSpecs.map(spec => spec.key)).toEqual(keys)
   await pastDebounce()
   expect(signals).toHaveLength(issued)
   expect(live.some(signal => signal.aborted)).toBe(false)
   for (const resolve of pending) {
     resolve()
   }
-  await when(() => display.laneLayerData.held.size === keys.length, {
+  await when(() => display.laneTrackData.held.size === keys.length, {
     timeout: 5000,
   })
 })
@@ -136,9 +136,9 @@ test('a lane fetch in flight survives its specs being rebuilt unchanged, and lan
 test('a lane fetch in flight is superseded once a lane asks for something else', async () => {
   const { display, signals, live } = await stalledDisplay()
   const issued = signals.length
-  const keys = display.laneLayersFetchSpecs.map(spec => spec.key)
+  const keys = display.laneTracksFetchSpecs.map(spec => spec.key)
   display.lgv.zoomTo(display.lgv.bpPerPx / 4)
-  expect(display.laneLayersFetchSpecs.map(spec => spec.key)).not.toEqual(keys)
+  expect(display.laneTracksFetchSpecs.map(spec => spec.key)).not.toEqual(keys)
   await until(() => signals.length > issued)
   expect(live.every(signal => signal.aborted)).toBe(true)
 })
@@ -146,9 +146,9 @@ test('a lane fetch in flight is superseded once a lane asks for something else',
 test('a lane fetch in flight survives a lane leaving the list, and lands without it', async () => {
   const { display, signals, live, pending } = await stalledDisplay()
   const issued = signals.length
-  const asked = display.laneLayersFetchSpecs.length
+  const asked = display.laneTracksFetchSpecs.length
   display.hideLane(MATE)
-  const kept = display.laneLayersFetchSpecs.map(spec => spec.lane)
+  const kept = display.laneTracksFetchSpecs.map(spec => spec.lane)
   expect(kept.length).toBeGreaterThan(0)
   expect(kept.length).toBeLessThan(asked)
   await pastDebounce()
@@ -157,8 +157,8 @@ test('a lane fetch in flight survives a lane leaving the list, and lands without
   for (const resolve of pending) {
     resolve()
   }
-  await when(() => display.laneLayerData.landed, { timeout: 5000 })
-  expect([...display.laneLayerData.held.keys()].sort()).toEqual(kept.sort())
+  await when(() => display.laneTrackData.landed, { timeout: 5000 })
+  expect([...display.laneTrackData.held.keys()].sort()).toEqual(kept.sort())
 })
 
 test('an anchor-only gene run landing after the mate lanes are placed leaves them awaited', async () => {
@@ -414,9 +414,9 @@ test('a mate lane scrolled off with its genes kept wakes no gene run', async () 
 test('a lane fetch in flight is superseded once a new lane is stale', async () => {
   const { display, signals, live } = await stalledDisplay()
   const issued = signals.length
-  const keys = display.laneLayersFetchSpecs.map(spec => spec.key)
-  setConf(display, 'laneLayers', [gcLayer('GC'), gcLayer('GC2')])
-  const specs = display.laneLayersFetchSpecs
+  const keys = display.laneTracksFetchSpecs.map(spec => spec.key)
+  setConf(display, 'laneTracks', [gcLayer('GC'), gcLayer('GC2')])
+  const specs = display.laneTracksFetchSpecs
   expect(specs.length).toBeGreaterThan(keys.length)
   expect(keys.every(key => specs.some(spec => spec.key === key))).toBe(true)
   await until(() => signals.length > issued)
@@ -442,8 +442,8 @@ test('zooming a template layer past its cap stops drawing the bars it held', asy
   const display = await templateDisplay(async name =>
     name === 'CoreGetEncodedLayers' ? { layers: [] } : orthologs,
   )
-  await when(() => display.laneLayerData.held.size > 0, { timeout: 5000 })
-  const { landedFor } = display.laneLayerData
+  await when(() => display.laneTrackData.held.size > 0, { timeout: 5000 })
+  const { landedFor } = display.laneTrackData
   display.lgv.setDisplayedRegions([
     {
       refName: 'ctgA',
@@ -453,12 +453,12 @@ test('zooming a template layer past its cap stops drawing the bars it held', asy
     },
   ])
   display.lgv.showAllRegions()
-  expect(display.laneLayersFetchSpecs).toEqual([])
-  await when(() => display.laneLayerData.held.size === 0, { timeout: 3000 })
-  expect(display.laneLayerData).toMatchObject({ landed: true, landedFor })
+  expect(display.laneTracksFetchSpecs).toEqual([])
+  await when(() => display.laneTrackData.held.size === 0, { timeout: 3000 })
+  expect(display.laneTrackData).toMatchObject({ landed: true, landedFor })
   expect(
     laneFetchAwaits(
-      display.laneLayerData,
+      display.laneTrackData,
       [],
       display.anchorAssemblyName,
       false,

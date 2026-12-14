@@ -8,7 +8,7 @@
 #   - lanes: a stack of assemblies at fw3.2, each aligned to Micro-Tom, each
 #     with Micro-Tom's RefSeq genes lifted over by Liftoff, and each with a
 #     coverage bigWig of its own accession's RNA-seq aligned to its own
-#     sequence, for a MultiWaySyntenyDisplay laneLayers band
+#     sequence, for a MultiWaySyntenyDisplay laneTracks band
 #   - panel: Heinz 1706 SL4.0, the paper's reference, with ITAG4.0 genes, the
 #     paper's 100-accession SV callset at fw3.2 and one coverage bigWig per
 #     accession it measured, for rows sorted by the duplication
@@ -497,7 +497,7 @@ config = {
                     'displayId': 'tomato_fw32_lanes-MultiWaySyntenyDisplay',
                     'height': 700,
                     'laneGeneTracks': ['GCF_036512215.1-fw32_genes', '{assembly}-fw32_genes'],
-                    'laneLayers': [
+                    'laneTracks': [
                         {
                             'name': "apex 3' RNA-seq (CPM)",
                             'tracks': ['{assembly}-apex_rnaseq'],

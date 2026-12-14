@@ -129,7 +129,7 @@ function MultiWaySvgBody({
               {label.text}
             </SvgHaloText>
           ))}
-        {model.laneLayerTitles.map(title => (
+        {model.laneTrackTitles.map(title => (
           <SvgHaloText
             key={`layer-${title.key}`}
             x={4}

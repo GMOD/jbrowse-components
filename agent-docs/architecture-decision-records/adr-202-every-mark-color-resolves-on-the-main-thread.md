@@ -74,8 +74,8 @@ color needs; the main thread turns that data into colors through the config.
   list per read, which recolored every region and allocated a color lane per
   categorical layer per read.
 - **Multi-way synteny's lane layers color their bars the same way.** They
-  build their requests with `markLayerRequest`, so `coloredLaneLayer` colors
-  each lane's payload through `withMarkColor`, and `laneLayerColorScales` gives
+  build their requests with `markLayerRequest`, so `coloredLaneTrack` colors
+  each lane's payload through `withMarkColor`, and `laneTrackColorScales` gives
   the bars one ramp or threshold per mark, a ramp's domain covering every drawn
   lane but a held one, which paints its own, through legend.ts's `paintScalesOver`, the step the mark display's
   `paintScales` takes through `paintScaleOf`. The scale rides the bar layer
