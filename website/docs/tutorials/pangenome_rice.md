@@ -36,14 +36,6 @@ the callset as an insertion in the assemblies with it. We:
 - load the same tracks in your own JBrowse, and build them from the NCBI
   assemblies
 
-The scan, the panel and the 3K rows reproduce two results: the seed-width peak
-of [Zhao et al. (2011)](https://doi.org/10.1038/ncomms1467) falls on _qSW5_, and
-the allele shares
-[Duan et al. (2017)](https://doi.org/10.1016/j.molp.2017.03.009) found in indica
-and japonica rice hold in the 3K's indica and temperate japonica. They do not
-hold for the 3K's japonica as a whole, whose tropical japonica accessions are 57
-% GSE5.
-
 The first four start from the rice graph page on
 [genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/rice), which
 launches the JBrowse 5 development build until JBrowse 5 ships.
