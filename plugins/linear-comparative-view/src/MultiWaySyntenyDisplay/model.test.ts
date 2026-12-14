@@ -2467,6 +2467,31 @@ describe('lane pairs on a graph source', () => {
     expect(pairs()).not.toContain(first)
   })
 
+  test('lane genes are asked for on the lanes of the near-screen pairs', async () => {
+    const { display } = await graphDisplay('GbzBaseSyntenyAdapter')
+    const nearMates = () =>
+      [...display.nearScreenLanes]
+        .filter(lane => lane !== display.anchorAssemblyName)
+        .sort()
+    const pairLanes = () =>
+      [
+        ...new Set(
+          display.laneLinksFetchSpecs.flatMap(spec => [
+            spec.assemblyName,
+            spec.lowerAssembly,
+          ]),
+        ),
+      ].sort()
+    expect(nearMates()).toEqual(pairLanes())
+    expect(nearMates()).toContain(lanes[0])
+    expect(nearMates()).not.toContain(lanes[59])
+
+    display.setScrollTop(1e9)
+    expect(nearMates()).toEqual(pairLanes())
+    expect(nearMates()).toContain(lanes[59])
+    expect(nearMates()).not.toContain(lanes[0])
+  })
+
   test('a pair scrolled out of range keeps what it fetched for the same window', async () => {
     const { display } = await graphDisplay('GbzBaseSyntenyAdapter')
     const [spec] = display.laneLinksFetchSpecs

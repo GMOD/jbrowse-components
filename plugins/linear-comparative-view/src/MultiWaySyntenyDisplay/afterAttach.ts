@@ -34,6 +34,7 @@ import type {
   LaneFetchInFlight,
   LaneFetchSpec,
   LaneFetchState,
+  LaneGenesFetchSpec,
   LaneLinksFetchSpec,
 } from './laneFetch.ts'
 import type { HeldLaneLayer } from './laneLayers.ts'
@@ -491,6 +492,52 @@ function installFiledPieces(self: MultiWaySyntenyDisplayModel) {
   )
 }
 
+function installLaneGenesFetch(
+  self: MultiWaySyntenyDisplayModel,
+  viewStill: () => boolean,
+  {
+    name,
+    fetchSpecs,
+    ready,
+  }: {
+    name: string
+    fetchSpecs: () => LaneGenesFetchSpec[]
+    ready: () => boolean
+  },
+) {
+  installLaneFetch(self, viewStill, {
+    name,
+    fetchSpecs,
+    state: () => self.laneGenes,
+    ready,
+    fetchOne: async (spec, ctx) => {
+      const features = await ctx.callRpc('CoreGetFeatures', {
+        adapterConfig: spec.adapterConfig,
+        regions: await laneRegions(
+          getSession(self),
+          spec.assemblyName,
+          spec.regions,
+        ),
+      })
+      const admitted = new SerializableFilterChain({
+        filters: spec.filter,
+        jexl: getEnv(self).pluginManager.jexl,
+      })
+      return {
+        key: spec.key,
+        genes: laneGeneFeatures(
+          features.filter(f => admitted.passes(f)),
+          spec.isoforms,
+        ),
+      }
+    },
+    empty: spec => ({ key: spec.key, genes: [] }),
+    commit: (byLane, _specs, anchor) => {
+      self.setLaneGenes(byLane, self.laneGenesFetchSpecs, anchor)
+    },
+  })
+}
+
 export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
   installFiledPieces(self)
   installClearHoverOnSurfaceMove(self, {
@@ -532,34 +579,21 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
     name: 'MultiWaySyntenyFetch',
   })
 
-  installLaneFetch(self, viewStill, {
+  installLaneGenesFetch(self, viewStill, {
+    name: 'MultiWayAnchorGenes',
+    fetchSpecs: () =>
+      self.laneGenesFetchSpecs.filter(
+        spec => spec.lane === self.anchorAssemblyName,
+      ),
+    ready: () => true,
+  })
+  installLaneGenesFetch(self, viewStill, {
     name: 'MultiWayLaneGenes',
-    fetchSpecs: () => self.laneGenesFetchSpecs,
-    state: () => self.laneGenes,
+    fetchSpecs: () =>
+      self.laneGenesFetchSpecs.filter(
+        spec => spec.lane !== self.anchorAssemblyName,
+      ),
     ready: () => self.laneLinksLanded,
-    fetchOne: async (spec, ctx) => {
-      const features = await ctx.callRpc('CoreGetFeatures', {
-        adapterConfig: spec.adapterConfig,
-        regions: await laneRegions(
-          getSession(self),
-          spec.assemblyName,
-          spec.regions,
-        ),
-      })
-      const admitted = new SerializableFilterChain({
-        filters: spec.filter,
-        jexl: getEnv(self).pluginManager.jexl,
-      })
-      return {
-        key: spec.key,
-        genes: laneGeneFeatures(
-          features.filter(f => admitted.passes(f)),
-          spec.isoforms,
-        ),
-      }
-    },
-    empty: spec => ({ key: spec.key, genes: [] }),
-    commit: self.setLaneGenes,
   })
 
   installLaneFetch(self, viewStill, {

@@ -1887,10 +1887,20 @@ export function stateModelFactory(
       },
     }))
     .views(self => ({
-      /** #getter */
+      /**
+       * #getter
+       * the anchor lane's, and each mate lane's near the screen, so genes for
+       * lanes further off fetch as they come near
+       */
       get laneGenesFetchSpecs(): LaneGenesFetchSpec[] {
+        const near = this.nearScreenLanes
+        const anchor = self.anchorAssemblyName
         return laneGenesFetchSpecsOf({
-          windows: self.laneWindows,
+          windows: new Map(
+            [...self.laneWindows].filter(
+              ([lane]) => lane === anchor || near.has(lane),
+            ),
+          ),
           adapters: self.laneGeneAdapters,
           tracks: self.laneGeneTrackEntries,
         })
@@ -1959,6 +1969,18 @@ export function stateModelFactory(
         const { rows } = self.stackGeometry
         return rows.findLastIndex(
           (_row, i) => i + 1 < rows.length && near(i, i + 1),
+        )
+      },
+      /**
+       * #getter
+       * the lanes either side of a gutter on screen or within a screen of it
+       */
+      get nearScreenLanes(): ReadonlySet<string> {
+        const first = this.firstNearGutterRow
+        return new Set(
+          first === -1
+            ? []
+            : self.laneOrder.slice(first, this.lastNearGutterRow + 2),
         )
       },
       /**
@@ -2901,6 +2923,7 @@ export function stateModelFactory(
           self.laneStack.lanes.filter(
             lane =>
               drawsSequenceBar(lane) &&
+              self.nearScreenLanes.has(lane.assemblyName) &&
               !self.laneGenes.held.get(lane.assemblyName)?.genes.length,
           ),
           headerDeclaresHaplotypeLanes(self.adapterHeader)
@@ -3526,10 +3549,12 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * every near-screen lane pair holds its ribbons, landed or failed
+       * every near-screen lane pair holds its ribbons, landed or failed, or
+       * the anchor fetch they wait on failed
        */
       get laneLinksLanded() {
         return (
+          self.error !== undefined ||
           staleLaneSpecs(self.laneLinksFetchSpecs, self.laneLinks).length === 0
         )
       },

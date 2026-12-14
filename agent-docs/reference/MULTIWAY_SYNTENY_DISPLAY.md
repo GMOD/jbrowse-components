@@ -58,6 +58,12 @@ alignment empties one lane.
   (`lanesCrowded`) a mate lane fetches no fallback gene track and prints no
   gene names. A 561-pair SyRI track drew 33 lanes at the floor, each fetching
   and labelling its genes, in 51 s.
+- Mate-lane genes fetch only for lanes beside a near-screen gutter
+  (`nearScreenLanes`), and only once those gutters hold their ribbons
+  (`laneLinksLanded`) or the anchor fetch failed; the anchor lane's genes fetch
+  beside the anchor records. Over HTTP/1.1's six connections a host, gene reads
+  sent with the ribbons queued them: a 33-lane SyRI track over a remote server
+  drew its ribbons in 51 s, and in about 3 s with genes held back.
 - Lanes decide at the settled view (`coarseBpPerPx`, `coarseOffsetPx`), lay out
   at a stamped zoom (`renderBpPerPx`) and draw at the live one through
   `viewMap`. Reading the live zoom costs a whole decision per frame, and laying

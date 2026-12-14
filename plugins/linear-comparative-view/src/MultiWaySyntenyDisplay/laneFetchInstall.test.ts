@@ -1,5 +1,5 @@
 import { setConf } from '@jbrowse/core/configuration'
-import { SimpleFeature } from '@jbrowse/core/util'
+import { SimpleFeature, isObject } from '@jbrowse/core/util'
 import { reaction, when } from 'mobx'
 
 import { laneFetchAwaits } from './laneFetch.ts'
@@ -138,7 +138,7 @@ test('a lane fetch in flight survives a lane leaving the list, and lands without
 
 test('an anchor-only gene run landing after the mate lanes are placed leaves them awaited', async () => {
   const anchorGenes: (() => void)[] = []
-  const mateGeneRegions: unknown[] = []
+  const mateGenes: (() => void)[] = []
   let releaseRecords = () => {}
   const records = new Promise<void>(resolve => {
     releaseRecords = resolve
@@ -155,11 +155,9 @@ test('an anchor-only gene run landing after the mate lanes are placed leaves the
         await records
         return orthologs
       }
-      if (name === 'CoreGetFeatures' && asked.includes(`"${MATE}"`)) {
-        mateGeneRegions.push(asked)
-      } else if (name === 'CoreGetFeatures') {
+      if (name === 'CoreGetFeatures') {
         await new Promise<void>(resolve => {
-          anchorGenes.push(resolve)
+          ;(asked.includes(`"${MATE}"`) ? mateGenes : anchorGenes).push(resolve)
         })
       }
       return []
@@ -174,11 +172,141 @@ test('an anchor-only gene run landing after the mate lanes are placed leaves the
     resolve()
   }
   await until(() => display.laneGenes.landed)
-  expect(mateGeneRegions).toHaveLength(0)
+  expect(display.laneGenes.held.has(MATE)).toBe(false)
   expect(display.awaitingDependentData).toBe(true)
 
+  await until(() => mateGenes.length > 0)
+  for (const resolve of mateGenes) {
+    resolve()
+  }
   await until(() => display.laneGenes.held.has(MATE))
   expect(display.awaitingDependentData).toBe(false)
+})
+
+const INS = 'volvox_ins'
+
+function stalledRibbonsDisplay() {
+  const records = [MATE, INS].map(
+    mate =>
+      new SimpleFeature({
+        uniqueId: mate,
+        refName: 'ctgA',
+        start: 100,
+        end: 300,
+        strand: 1,
+        mate: { assemblyName: mate, refName: 'ctgA', start: 1600, end: 1800 },
+      }),
+  )
+  const anchorGenes: string[] = []
+  const mateGenes: string[] = []
+  const ribbonCalls: unknown[] = []
+  let ribbons = Promise.withResolvers<void>()
+  let recordsFail = false
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', MATE, INS],
+    geneTracks: [
+      { trackId: 'volvox_genes', assemblyNames: ['volvox'] },
+      { trackId: 'random_genes', assemblyNames: [MATE] },
+      { trackId: 'ins_genes', assemblyNames: [INS] },
+    ],
+    rpc: async (name, args) => {
+      const asked = JSON.stringify(args.regions)
+      if (name === 'MultiWayGetFeatures') {
+        if (isObject(args.opts) && args.opts.targetAssemblyName) {
+          ribbonCalls.push(args.opts)
+          await ribbons.promise
+          return []
+        }
+        if (recordsFail) {
+          throw new Error('records failed')
+        }
+        return records
+      }
+      if (name === 'CoreGetFeatures') {
+        ;(asked.includes('"volvox"') ? anchorGenes : mateGenes).push(asked)
+      }
+      return []
+    },
+  })
+  return {
+    display,
+    anchorGenes,
+    mateGenes,
+    ribbonCalls,
+    releaseRibbons: () => {
+      ribbons.resolve()
+    },
+    stallRibbons: () => {
+      ribbons = Promise.withResolvers<void>()
+    },
+    failRecords: () => {
+      recordsFail = true
+    },
+  }
+}
+
+test('mate lane genes wait for the lane pair ribbons', async () => {
+  const { display, mateGenes, ribbonCalls, releaseRibbons } =
+    stalledRibbonsDisplay()
+  await until(() => ribbonCalls.length > 0)
+  await pastDebounce()
+  expect(display.laneLinksFetchSpecs.length).toBeGreaterThan(0)
+  expect(mateGenes).toHaveLength(0)
+
+  releaseRibbons()
+  await until(
+    () => display.laneGenes.held.has(MATE) && display.laneGenes.held.has(INS),
+  )
+  expect(mateGenes).toHaveLength(2)
+})
+
+test('anchor lane genes do not wait for the lane pair ribbons', async () => {
+  const {
+    display,
+    anchorGenes,
+    mateGenes,
+    ribbonCalls,
+    releaseRibbons,
+    stallRibbons,
+  } = stalledRibbonsDisplay()
+  await until(() => ribbonCalls.length > 0)
+  releaseRibbons()
+  await until(
+    () => display.laneGenes.held.has(MATE) && display.laneGenes.held.has(INS),
+  )
+  const askedAnchor = anchorGenes.length
+  const askedMates = mateGenes.length
+  const askedRibbons = ribbonCalls.length
+  stallRibbons()
+  display.lgv.zoomTo(display.lgv.bpPerPx / 2)
+  await until(() => ribbonCalls.length > askedRibbons)
+  await until(() => anchorGenes.length > askedAnchor)
+  await pastDebounce()
+  expect(mateGenes).toHaveLength(askedMates)
+})
+
+test('mate lane genes follow the lanes when the anchor fetch fails', async () => {
+  const { display, mateGenes, ribbonCalls, releaseRibbons, failRecords } =
+    stalledRibbonsDisplay()
+  await until(() => ribbonCalls.length > 0)
+  releaseRibbons()
+  await until(
+    () => display.laneGenes.held.has(MATE) && display.laneGenes.held.has(INS),
+  )
+  const askedMates = mateGenes.length
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+  failRecords()
+  display.lgv.zoomTo(display.lgv.bpPerPx / 2)
+  await until(() => display.error !== undefined)
+  expect(display.laneLinksFetchSpecs.length).toBeGreaterThan(0)
+  await until(() => mateGenes.length === askedMates + 2)
+  await until(() =>
+    display.laneGenesFetchSpecs.every(
+      spec => display.laneGenes.held.get(spec.lane)?.key === spec.key,
+    ),
+  )
+  expect(error).toHaveBeenCalled()
+  error.mockRestore()
 })
 
 test('a lane fetch in flight is superseded once a new lane is stale', async () => {
