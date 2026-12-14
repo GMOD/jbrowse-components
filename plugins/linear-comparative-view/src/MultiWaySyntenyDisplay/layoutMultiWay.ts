@@ -119,6 +119,7 @@ export interface LaneChange {
   laneBp: number
   anchorBp: number
   kind: 'deletion' | 'insertion' | 'replacement' | 'inversion'
+  call?: string
   anchor: AnchorStretch
 }
 
@@ -147,6 +148,19 @@ function walksOf(feature: Feature, field: string) {
   return typeof walks === 'number' ? walks : 0
 }
 
+const SYRI_CALLS = new Map([
+  ['INV', 'inversion'],
+  ['INVTR', 'inverted translocation'],
+  ['INVDP', 'inverted duplication'],
+  ['TRANS', 'translocation'],
+  ['DUP', 'duplication'],
+])
+
+function callOf(feature: Feature) {
+  const syri: unknown = feature.get('syri')
+  return typeof syri === 'string' ? SYRI_CALLS.get(syri) : undefined
+}
+
 interface LaneRun {
   orientation: number
   refName: string
@@ -155,6 +169,21 @@ interface LaneRun {
   anchorStart: number
   anchorEnd: number
   anchors: { start: number; end: number }[]
+  calls: Map<string, number>
+}
+
+function addCall(calls: Map<string, number>, piece: PlacedPiece) {
+  const call = callOf(piece.lane.feature)
+  if (call) {
+    calls.set(
+      call,
+      (calls.get(call) ?? 0) + piece.anchor.end - piece.anchor.start,
+    )
+  }
+}
+
+function runCall(calls: Map<string, number>) {
+  return [...calls].toSorted((a, b) => b[1] - a[1])[0]?.[0]
 }
 
 /**
@@ -166,7 +195,8 @@ interface LaneRun {
 function laneRunsOf(sorted: readonly PlacedPiece[]) {
   const stretches: LaneRun[][] = [[]]
   let reach = Number.NEGATIVE_INFINITY
-  for (const { lane, anchor } of sorted) {
+  for (const piece of sorted) {
+    const { lane, anchor } = piece
     const runs = stretches.at(-1)!
     if (lane.end > reach && isArrayRecord(lane.feature)) {
       reach = lane.end
@@ -182,7 +212,10 @@ function laneRunsOf(sorted: readonly PlacedPiece[]) {
         last.anchorStart = Math.min(last.anchorStart, anchor.start)
         last.anchorEnd = Math.max(last.anchorEnd, anchor.end)
         last.anchors.push(anchor)
+        addCall(last.calls, piece)
       } else {
+        const calls = new Map<string, number>()
+        addCall(calls, piece)
         runs.push({
           orientation: lane.orientation,
           refName: anchor.refName,
@@ -191,6 +224,7 @@ function laneRunsOf(sorted: readonly PlacedPiece[]) {
           anchorStart: anchor.start,
           anchorEnd: anchor.end,
           anchors: [anchor],
+          calls,
         })
       }
     }
@@ -333,6 +367,7 @@ function laneInversionsOf(sorted: readonly PlacedPiece[]) {
         ) <
           held / 2
       ) {
+        const call = runCall(run.calls)
         found.push({
           change: {
             at: run.laneStart,
@@ -340,6 +375,7 @@ function laneInversionsOf(sorted: readonly PlacedPiece[]) {
             laneBp: run.laneEnd - run.laneStart,
             anchorBp: held,
             kind: 'inversion',
+            ...(call ? { call } : {}),
             anchor: {
               refName: run.refName,
               start: run.anchorStart,

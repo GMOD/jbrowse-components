@@ -894,6 +894,36 @@ describe('an inversion the lane carries against the anchor', () => {
     ).toEqual({ openings: [], changes: [] })
   })
 
+  test("names an inverted run by its records' SyRI call, and as an inversion where they make none", () => {
+    const called = (syri?: string) => (f: SimpleFeature) =>
+      new SimpleFeature({ ...f.toJSON(), syri })
+    const labels = (middle: SimpleFeature[]) =>
+      laneIndelsOf(
+        groupFeatures([
+          run('l', 0, 0, 40_000, 1),
+          ...middle,
+          run('r', 940_000, 940_000, 40_000, 1),
+        ]),
+      )
+        .changes('HG01123.1', ref)
+        .map(changeLabel)
+    const middle = [
+      run('m1', 40_000, 340_000, 600_000, -1),
+      run('m2', 640_000, 40_000, 300_000, -1),
+    ]
+    expect(labels(middle.map(called('INVTR')))).toEqual([
+      '900 kb inverted translocation',
+    ])
+    expect(labels(middle.map(called('INVDP')))).toEqual([
+      '900 kb inverted duplication',
+    ])
+    expect(
+      labels([called('INV')(middle[0]!), called('INVTR')(middle[1]!)]),
+    ).toEqual(['900 kb inversion'])
+    expect(labels(middle.map(called('SYN')))).toEqual(['900 kb inversion'])
+    expect(labels(middle)).toEqual(['900 kb inversion'])
+  })
+
   test('states nothing but the inversion for an unaligned stretch under SPLIT_AT_GAP_BP at each breakpoint', () => {
     expect(
       laneIndelsOf(

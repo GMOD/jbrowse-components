@@ -133,10 +133,10 @@ export function changesInView(
 }
 
 export function changeLabel(change: LaneChange) {
-  const { anchorBp, laneBp, kind } = change
+  const { anchorBp, laneBp, kind, call } = change
   return kind === 'replacement'
     ? `${bpText(anchorBp)} replaced by ${bpText(laneBp)}`
-    : `${bpText(changeBp(change))} ${kind}`
+    : `${bpText(changeBp(change))} ${call ?? kind}`
 }
 
 /** the anchor a change sits on, padded by half its size either side */
