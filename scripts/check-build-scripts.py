@@ -693,6 +693,63 @@ check("two target paths are refused, since out-refname renames all of them",
       refusal(untangle, ["untangle_to_bed.py", two_targets, "chr"],
               "more than one target path"), "more than one target path")
 
+# split_mixed_molecule.py: the Minigraph-Cactus inputs cut a molecule where it
+# switches reference chromosome. A piece name repeated, or taken for an arm
+# when it is another chromosome (chr1 -> chr10), puts two contigs under one
+# name; a split on an inversion or a satellite hit cuts a molecule cactus
+# would have kept whole.
+splitter = load("scripts/split_mixed_molecule.py", "split_mixed_molecule")
+
+
+def split_names(molecule, blocks):
+    """Piece names, or the refusal, for a molecule whose PAF is `blocks` of
+    (start, end, target, strand, matches)."""
+    length = max(b[1] for b in blocks)
+    fa = os.path.join(pangenome_dir, "molecule.fa")
+    paf = os.path.join(pangenome_dir, "molecule.paf")
+    table = os.path.join(pangenome_dir, "molecule.split.tsv")
+    with open(fa, "w") as fh:
+        fh.write(f">s#1#{molecule}\n{'A' * length}\n")
+    with open(paf, "w") as fh:
+        for qs, qe, target, strand, matches in blocks:
+            fh.write(f"s#1#{molecule}\t{length}\t{qs}\t{qe}\t{strand}\tref#1#{target}"
+                     f"\t50000000\t0\t{qe - qs}\t{matches}\t{qe - qs}\t60\ttp:A:P\n")
+    refused = refusal(splitter, ["split_mixed_molecule.py", "split", paf, fa, table],
+                      "needs no split")
+    if refused != "wrote a file":
+        return refused
+    return [line.split("\t")[0].split("#")[-1] for line in open(table)]
+
+
+M = 1000000
+check("a molecule switching chromosome four times numbers every repeated piece",
+      split_names("chrA", [(0, M, "chrA", "+", 900000),
+                           (M, 2 * M, "chrB", "+", 900000),
+                           (2 * M, 3 * M, "chrA", "+", 900000),
+                           (3 * M, 4 * M, "chrB", "+", 900000),
+                           (4 * M, 5 * M, "chrA", "+", 900000)]),
+      ["chrA_1", "chrB_in_chrA_1", "chrA_2", "chrB_in_chrA_2", "chrA_3"])
+check("an arm that comes back twice is numbered",
+      split_names("chr3", [(0, M, "chr3L", "+", 900000),
+                           (M, 2 * M, "chr3R", "+", 900000),
+                           (2 * M, 3 * M, "chr3L", "+", 900000)]),
+      ["chr3L_1", "chr3R", "chr3L_2"])
+check("chr10 inside chr1 is not an arm of chr1",
+      split_names("chr1", [(0, M, "chr1", "+", 900000),
+                           (M, 2 * M, "chr10", "+", 900000),
+                           (2 * M, 3 * M, "chr1", "+", 900000)]),
+      ["chr1_1", "chr10_in_chr1", "chr1_2"])
+check("an inversion within one chromosome is not split",
+      split_names("chr2", [(0, M, "chr2", "+", 900000),
+                           (M, 2 * M, "chr2", "-", 900000),
+                           (2 * M, 3 * M, "chr2", "+", 900000)]),
+      "needs no split")
+check("a satellite hit on another chromosome is not split",
+      split_names("chr2", [(0, M, "chr2", "+", 900000),
+                           (M, M + 50000, "chrX", "+", 40000),
+                           (M + 50000, 2 * M, "chr2", "+", 900000)]),
+      "needs no split")
+
 gfatools_ran = shutil.which("gfatools") is not None
 
 # MinigraphBubbleAdapter reads `gfatools bubble` POSITIONALLY, and
