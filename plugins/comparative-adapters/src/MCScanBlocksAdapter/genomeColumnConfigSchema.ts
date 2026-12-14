@@ -1,4 +1,4 @@
-import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import { ConfigurationSchema, refuseOnWrite } from '@jbrowse/core/configuration'
 
 export const GENOME_COLUMN_NO_ASSEMBLY =
   "a genomeColumns entry needs an assemblyName, the genome its table column holds, as { assemblyName: 'grape', bedLocation: 'grape.bed' }"
@@ -48,16 +48,21 @@ const MCScanGenomeColumn = ConfigurationSchema(
         message: GENOME_COLUMN_NO_ASSEMBLY,
       },
     ],
-    preProcessSnapshot: column =>
-      typeof column.bedLocation === 'string'
+    // an empty snapshot is the schema's own default, which no config writes
+    preProcessSnapshot: snap => {
+      if (Object.keys(snap).length > 0 && !snap.assemblyName) {
+        refuseOnWrite(GENOME_COLUMN_NO_ASSEMBLY)
+      }
+      return typeof snap.bedLocation === 'string'
         ? {
-            ...column,
+            ...snap,
             bedLocation: {
-              uri: column.bedLocation,
+              uri: snap.bedLocation,
               locationType: 'UriLocation',
             },
           }
-        : column,
+        : snap
+    },
   },
 )
 

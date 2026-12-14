@@ -1,6 +1,10 @@
-import { readConfObject } from '@jbrowse/core/configuration'
+import {
+  readConfObject,
+  refusingUndeclaredKeys,
+} from '@jbrowse/core/configuration'
 
 import configSchema from './configSchema.ts'
+import { GENOME_COLUMN_NO_ASSEMBLY } from './genomeColumnConfigSchema.ts'
 
 describe('MCScanBlocksAdapter configSchema', () => {
   test('uri shorthand sets the anchor mcscanBlocksLocation', () => {
@@ -47,5 +51,17 @@ describe('MCScanBlocksAdapter configSchema', () => {
       { uri: 'grape.bed', locationType: 'UriLocation' },
       { uri: 'peach.bed', baseUri: 'https://x.test/' },
     ])
+  })
+
+  test('an entry naming no assemblyName is refused', () => {
+    expect(() =>
+      refusingUndeclaredKeys(() =>
+        configSchema.create({
+          type: 'MCScanBlocksAdapter',
+          uri: 'grape.blocks.gz',
+          genomeColumns: [{ bedLocation: 'grape.bed' }],
+        }),
+      ),
+    ).toThrow(GENOME_COLUMN_NO_ASSEMBLY)
   })
 })

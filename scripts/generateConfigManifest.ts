@@ -1297,7 +1297,9 @@ const CORE_CONFIGURATION = path.join(
  * The sources an adapter config schema's normalizer can be written across: the
  * schema itself, the files it imports by relative path, and the shared shorthand
  * modules behind core's configuration barrel. One hop each way, which is as far
- * as a normalizer has ever been split.
+ * as a normalizer has ever been split. A file carrying its own `#config` tag is
+ * a sub-schema the adapter's holds, whose keys are its entries' and not the
+ * adapter's, so it is left out.
  */
 function reachableFrom(file: string, text: string) {
   const relative = (from: string, source: string) =>
@@ -1324,19 +1326,24 @@ function reachableFrom(file: string, text: string) {
       .map(m => path.resolve(path.dirname(CORE_CONFIGURATION), m[2]!))
       .filter(f => existsSync(f))
   }
+  const isSubSchema = (source: string) => /^\s*\*\s*#config\s+\w/m.test(source)
   const seen = new Set([file])
   const sources = [text]
   for (const dep of [...relative(file, text), ...barrel(text)]) {
-    if (seen.has(dep)) {
-      continue
-    }
-    seen.add(dep)
-    const depText = readFileSync(dep, 'utf8')
-    sources.push(depText)
-    for (const inner of relative(dep, depText)) {
-      if (!seen.has(inner)) {
-        seen.add(inner)
-        sources.push(readFileSync(inner, 'utf8'))
+    if (!seen.has(dep)) {
+      seen.add(dep)
+      const depText = readFileSync(dep, 'utf8')
+      if (!isSubSchema(depText)) {
+        sources.push(depText)
+        for (const inner of relative(dep, depText)) {
+          if (!seen.has(inner)) {
+            seen.add(inner)
+            const innerText = readFileSync(inner, 'utf8')
+            if (!isSubSchema(innerText)) {
+              sources.push(innerText)
+            }
+          }
+        }
       }
     }
   }

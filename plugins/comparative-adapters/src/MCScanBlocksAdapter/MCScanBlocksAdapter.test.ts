@@ -177,6 +177,24 @@ test('getRefNames scopes to the target pair on a full-list track', async () => {
   expect(names.length).toBeGreaterThan(0)
 })
 
+test('throws when genomeColumns is empty', async () => {
+  const adapter = new Adapter(
+    configSchema.create({
+      mcscanBlocksLocation: bed('grape.blocks'),
+      assemblyNames: ['grape', 'peach'],
+    }),
+  )
+  const obs = adapter.getFeatures({
+    refName: 'chr1',
+    start: 0,
+    end: 1000,
+    assemblyName: 'grape',
+  })
+  await expect(firstValueFrom(obs.pipe(toArray()))).rejects.toThrow(
+    /genomeColumns is empty/,
+  )
+})
+
 test('throws a clear error when a column has no BED', async () => {
   const adapter = new Adapter(
     configSchema.create({

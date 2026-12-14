@@ -1,6 +1,6 @@
 {
   "id": "config-read-gap-populations",
-  "measured": "2026-12-14",
+  "measured": "2026-11-21",
   "published": false,
   "source": {
     "kind": "bench",
@@ -41,8 +41,8 @@
     {
       "values": {
         "population": "frozen slot, `any` by design",
-        "slots": "`theme`, `extraThemes`, `formatAbout`, `features`, `metadata`, `assemblyNameToPanSN`, `geneticCodes`, `samples`, `lanes`, `subadapters`",
-        "reads": 15
+        "slots": "`theme`, `extraThemes`, `formatAbout`, `features`, `metadata`, `assemblyNameToPanSN`, `geneticCodes`, `samples`, `lanes`, `bedLocations`, `subadapters`",
+        "reads": 16
       }
     },
     {
