@@ -258,7 +258,7 @@ describe('validateConfig', () => {
     ).toEqual(
       ['BigWigAdapter', 'BamAdapter'].map((type, i) => [
         `${at}[${i}].fromSequence.type`,
-        `${type} does not declare "computesFromReference", which "fromSequence" asks of the adapter it holds, so it is read by nothing`,
+        `${type} lacks the capability "fromSequence" requires: "computesFromReference"`,
       ]),
     )
   })

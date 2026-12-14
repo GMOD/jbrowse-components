@@ -145,14 +145,15 @@ export interface RenderLifecycleModel<RenderingBackendType> {
  * The model argument is duck-typed to the slot mixin's contract — the listed
  * actions/fields are all the hook touches.
  *
- * **`factory` must be referentially stable** — a module-level constant, as every
- * consumer in this repo passes (`AlignmentsRenderer`, `createDotplotRenderer`,
- * …). It is a dependency of the init effect, so an inline
+ * **`factory` must be referentially stable** — a module-level constant, or one
+ * memoized on what it builds from, as the mark displays memoize theirs on their
+ * mark list. It is a dependency of the init effect, so an inline
  * `canvas => new MyBackend(canvas)` rebuilds the backend on every render:
  * dispose, async re-create, `startRenderingBackend`, forever. Nothing throws and
  * nothing logs — the display just paints from a backend a render behind, and the
- * GPU churn shows up only in a profile. Bind the factory outside the component
- * (or `useCallback` it with no deps).
+ * GPU churn shows up only in a profile. A memoized factory that does change, as
+ * a mark list does when a mark's type is edited, re-initializes on a fresh
+ * canvas element, as a new model does.
  */
 export function useRenderingBackend<
   RenderingBackendType extends {
@@ -234,6 +235,14 @@ export function useRenderingBackend<
     lastModelRef.current = model
     contextLostRef.current = false
     budgetOf(budgetRef).reset()
+    setContextVersion(v => v + 1)
+  }
+
+  // A new factory builds a new backend, which must not race the old one's
+  // `dispose()` on the element it was using, for the reason above.
+  const lastFactoryRef = useRef(factory)
+  if (lastFactoryRef.current !== factory) {
+    lastFactoryRef.current = factory
     setContextVersion(v => v + 1)
   }
 

@@ -222,7 +222,6 @@ import {
   laneTrackScalesOf,
   laneTrackSourcesOf,
   layerBandTops,
-  unreadYMembers,
 } from './laneTracks.ts'
 import {
   anchorlessGroupsOf,
@@ -321,6 +320,7 @@ import type { LaneChoice } from './laneSelection.ts'
 import type { Lane, LaneStack } from './laneStack.ts'
 import type { AnchorStage } from './laneStage.ts'
 import type {
+  FromSequenceProblem,
   HeldLaneTrack,
   LaneMarkEntries,
   LaneTrackFetchSpec,
@@ -338,6 +338,7 @@ import type { LaneGlyphColors, TickGeometry } from './multiwayGeometry.ts'
 import type {
   GlyphHit,
   LaneMap,
+  LaneTrackLayer,
   LaneTracksState,
   MultiWayCell,
   MultiWayLayer,
@@ -374,6 +375,7 @@ import type {
   StoredLayer,
 } from '@jbrowse/plugin-marks'
 import type { MarkColorScale } from '@jbrowse/render-core/marks'
+import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 import type { AttributeRange, DeclaredLane } from '@jbrowse/synteny-core'
 import type React from 'react'
 
@@ -2091,15 +2093,18 @@ export function stateModelFactory(
             isObject(adapter) && typeof adapter.type === 'string'
               ? adapter.type
               : undefined
+          const registered =
+            type !== undefined && pluginManager.hasAdapterType(type)
           const computes =
-            type !== undefined &&
-            pluginManager.hasAdapterType(type) &&
+            registered &&
             pluginManager
               .getAdapterType(type)
               .adapterCapabilities.includes(COMPUTES_FROM_REFERENCE)
+          const refused: FromSequenceProblem | undefined =
+            type === undefined || computes ? undefined : { type, registered }
           return {
             template: computes && isObject(adapter) ? adapter : undefined,
-            refused: computes ? undefined : type,
+            refused,
           }
         })
       },
@@ -3322,8 +3327,7 @@ export function stateModelFactory(
                 ...(pastCap[i] ? ['zoom in'] : []),
                 ...laneTrackProblems({
                   marks: layer.marks,
-                  unreadY: unreadYMembers(layer.encoding.y),
-                  refusedSource: self.laneTrackFromSequence[i]?.refused,
+                  source: self.laneTrackFromSequence[i]?.refused,
                 }),
               ]
               return {
@@ -3691,41 +3695,54 @@ export function stateModelFactory(
        */
       laneTrackHitAt(x: number, y: number): LaneTrackHover | undefined {
         const state = self.renderState
-        const { offsets, entries } = self.laneMarkEntries
-        let found: LaneTrackHover | undefined
+        let strip: { block: RenderBlock; layer: LaneTrackLayer } | undefined
         for (const [key, layer] of state.layers) {
           const top =
             layer.kind === 'laneTrack' ? layer.top - self.scrollTop : 0
-          const cell = self.renderCells.get(key)
-          const data = cell?.kind === 'laneTrack' ? cell.data : undefined
-          const region = data?.request?.region
           if (
-            !found &&
+            !strip &&
             layer.kind === 'laneTrack' &&
             y >= top &&
-            y < top + layer.height &&
-            data &&
-            region
+            y < top + layer.height
           ) {
             const block = multiwayBlock(key, layer, state)
-            const hit = findMarkHit(
-              x,
-              y,
-              [{ ...block, displayedRegionIndex: 0 }],
-              new Map([[0, hitIndexedRegion(data)]]),
-              laneHitMarksOf(entries),
-              laneStripState(state, block),
-              [region],
-              (a, b) => a === b,
-            )
-            found = hit && {
-              hit,
-              layer: hit.markIndex - (offsets[layer.entry] ?? 0),
-              request: data.request,
-            }
+            strip =
+              x >= block.screenStartPx && x < block.screenEndPx
+                ? { block, layer }
+                : undefined
           }
         }
-        return found
+        const cell =
+          strip && self.renderCells.get(strip.block.displayedRegionIndex)
+        const data = cell?.kind === 'laneTrack' ? cell.data : undefined
+        const region = data?.request?.region
+        const { offsets, entries } = self.laneMarkEntries
+        const hit =
+          strip &&
+          data &&
+          region &&
+          findMarkHit(
+            x,
+            y,
+            [{ ...strip.block, displayedRegionIndex: 0 }],
+            new Map([[0, hitIndexedRegion(data)]]),
+            laneHitMarksOf(entries),
+            {
+              ...laneStripState(state, strip.block),
+              bpPerPx:
+                Math.abs(strip.block.end - strip.block.start) /
+                (strip.block.screenEndPx - strip.block.screenStartPx),
+            },
+            [region],
+            (a, b) => a === b,
+          )
+        return hit && strip
+          ? {
+              hit,
+              layer: hit.markIndex - (offsets[strip.layer.entry] ?? 0),
+              request: data.request,
+            }
+          : undefined
       },
       /**
        * #method

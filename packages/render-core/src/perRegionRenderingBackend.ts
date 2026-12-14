@@ -9,6 +9,7 @@ import {
 import type { BlockClipResult } from './blockClipUtils.ts'
 import type { CanvasScale } from './canvas2dUtils.ts'
 import type { InstancePass } from './instancePass.ts'
+import type { MarkBand } from './marks/types.ts'
 import type { RenderBlock } from './renderBlock.ts'
 import type {
   FrameDimensions,
@@ -212,8 +213,18 @@ export abstract class GpuPerRegionRenderingBackend<
       const region = regions.get(block.displayedRegionIndex)
       if (region !== undefined) {
         const clip = clipBlock(block, canvasWidth, canvasHeight, scale)
-        if (clip) {
-          this.hal.setScissor(clip.pxX, 0, clip.pxW, clip.pxH)
+        const band = clip && this.blockBand(block, state)
+        // `devicePxBand`'s rounding and clamp, inline: this runs per block
+        const top = band ? Math.max(0, Math.round(band.top * clip.scaleY)) : 0
+        const bottom =
+          clip && band
+            ? Math.min(
+                clip.pxH,
+                Math.round((band.top + band.height) * clip.scaleY),
+              )
+            : (clip?.pxH ?? 0)
+        if (clip && (!band || bottom > top)) {
+          this.hal.setScissor(clip.pxX, top, clip.pxW, bottom - top)
           this.hal.setViewport(clip.pxX, 0, clip.pxW, clip.pxH)
           this.drawRegion(block, clip, region, state)
           painted = true
@@ -255,6 +266,18 @@ export abstract class GpuPerRegionRenderingBackend<
     region: RenderData,
     state: RenderState,
   ): void
+
+  /**
+   * The strip of the canvas a block draws inside, in CSS px, which the block's
+   * scissor narrows to; undefined, the default, is the canvas's height. A
+   * stack of strips (the multi-way lane tracks) answers it per block.
+   */
+  protected blockBand(
+    _block: Block,
+    _state: RenderState,
+  ): MarkBand | undefined {
+    return undefined
+  }
 
   /** @see Canvas2DPerRegionRenderingBackend.clearColor */
   protected clearColor(_state: RenderState): ClearColor {

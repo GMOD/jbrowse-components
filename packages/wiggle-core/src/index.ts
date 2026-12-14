@@ -5,7 +5,6 @@ export {
 } from './retiredYScale.ts'
 export { ungroupedAutoscaleViews } from './autoscaleGroup.ts'
 export { yChannelSchema } from './yChannelConfigSchema.ts'
-export { yScaleSchema } from './yScaleConfigSchema.ts'
 export { yEncodingSchema } from './yEncodingConfigSchema.ts'
 export { yFieldChannelSchema } from './yFieldChannelConfigSchema.ts'
 export type {

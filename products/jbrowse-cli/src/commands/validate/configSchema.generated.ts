@@ -10193,13 +10193,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
-    "YScale2": {
-      "title": "YScale",
+    "MultiWayLaneTrackScale": {
+      "title": "MultiWayLaneTrackScale",
       "type": "object",
       "x-closed": true,
       "properties": {
         "type": {
-          "description": "linear or log or symlog.",
           "default": "linear",
           "if": {
             "type": "null"
@@ -10213,7 +10212,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "domainMin": {
-          "description": "pinned bottom of the axis; unset autoscales.",
           "if": {
             "type": "null"
           },
@@ -10222,7 +10220,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "domainMax": {
-          "description": "pinned top of the axis; unset autoscales.",
           "if": {
             "type": "null"
           },
@@ -10231,7 +10228,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "zero": {
-          "description": "an autoscaled linear or symlog axis reaches 0; off, it spans the loaded values.",
           "default": true,
           "if": {
             "type": "null"
@@ -10241,7 +10237,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fenceQuantile": {
-          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, where a color ramp's domainQuantile clips at the quantile itself.",
           "default": 0.99,
           "if": {
             "type": "null"
@@ -10251,22 +10246,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "constant": {
-          "description": "width of symlog's linear region around zero.",
           "default": 0,
           "if": {
             "type": "null"
           },
           "else": {
             "type": "number"
-          }
-        },
-        "share": {
-          "description": "tracks giving the same name share an autoscaled axis.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "$ref": "#/$defs/PlainString"
           }
         }
       },
@@ -10275,8 +10260,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
-    "YChannel2": {
-      "title": "YChannel",
+    "MultiWayLaneTrackY": {
+      "title": "MultiWayLaneTrackY",
       "type": "object",
       "x-closed": true,
       "properties": {
@@ -10285,26 +10270,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/YScale2"
-          }
-        },
-        "axis": {
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "$ref": "#/$defs/YAxis"
-          }
-        },
-        "rules": {
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/ValueScaleRule"
-            }
+            "$ref": "#/$defs/MultiWayLaneTrackScale"
           }
         }
       },
@@ -10323,7 +10289,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/YChannel2"
+            "$ref": "#/$defs/MultiWayLaneTrackY"
           }
         }
       },
@@ -15112,6 +15078,88 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       ]
     },
+    "YScale2": {
+      "title": "YScale",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "type": {
+          "description": "linear or log or symlog.",
+          "default": "linear",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "enum": [
+              "linear",
+              "log",
+              "symlog"
+            ]
+          }
+        },
+        "domainMin": {
+          "description": "pinned bottom of the axis; unset autoscales.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "domainMax": {
+          "description": "pinned top of the axis; unset autoscales.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "zero": {
+          "description": "an autoscaled linear or symlog axis reaches 0; off, it spans the loaded values.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        },
+        "fenceQuantile": {
+          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, where a color ramp's domainQuantile clips at the quantile itself.",
+          "default": 0.99,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "constant": {
+          "description": "width of symlog's linear region around zero.",
+          "default": 0,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "share": {
+          "description": "tracks giving the same name share an autoscaled axis.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "YFieldChannel": {
       "title": "YFieldChannel",
       "anyOf": [
@@ -17103,7 +17151,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
-    "YChannel3": {
+    "YChannel2": {
       "title": "YChannel",
       "type": "object",
       "x-closed": true,
@@ -17151,7 +17199,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/YChannel3"
+            "$ref": "#/$defs/YChannel2"
           }
         },
         "color": {

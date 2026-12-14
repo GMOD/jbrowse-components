@@ -8,7 +8,7 @@ import { layerColorScale } from '@jbrowse/plugin-marks'
 import { makeBpMapper } from '@jbrowse/render-core/canvas2dUtils'
 import { bandInk } from '@jbrowse/synteny-core'
 import { render } from '@testing-library/react'
-import { when } from 'mobx'
+import { autorun, when } from 'mobx'
 
 import LaneTrackTitles from './components/LaneTrackTitles.tsx'
 import LaneTrackTooltip from './components/LaneTrackTooltip.tsx'
@@ -21,7 +21,6 @@ import {
   laneTrackCellsOf,
   laneTrackPlacementsOf,
   laneTrackProblems,
-  unreadYMembers,
   laneTrackScalesOf,
   laneTracksPx,
   layerBandTops,
@@ -481,41 +480,26 @@ describe('an entry’s written scale', () => {
 })
 
 test('what a lane track asks for that a strip cannot draw is said in its band title', () => {
-  expect(laneTrackProblems({ marks: [markOf('bar')], unreadY: [] })).toEqual([])
+  expect(laneTrackProblems({ marks: [markOf('bar')] })).toEqual([])
   expect(
-    laneTrackProblems({
-      marks: [markOf('text'), markOf('link')],
-      unreadY: ['scale.share'],
-    }),
+    laneTrackProblems({ marks: [markOf('text'), markOf('link')] }),
   ).toEqual([
     'text marks are not drawn in a lane',
     'link marks are not drawn in a lane',
-    'encoding.y.scale.share is not read in a lane',
   ])
 })
 
-test('an encoding.y member no strip draws is named, and the defaults name none', () => {
+test('an entry’s y is its scale alone, which takes no share, axis or rules', () => {
   const display = createDisplay()
-  setConf(display, 'laneTracks', [
-    {},
-    {
-      encoding: {
-        y: {
-          scale: { share: 'depth' },
-          axis: { title: 'GC', grid: true },
-          rules: [0.5],
-        },
-      },
-    },
-  ])
-  const [plain, written] = display.configuration.laneTracks
-  expect(unreadYMembers(plain!.encoding.y)).toEqual([])
-  expect(unreadYMembers(written!.encoding.y)).toEqual([
-    'scale.share',
-    'axis.title',
-    'axis.grid',
-    'rules',
-  ])
+  for (const y of [
+    { scale: { share: 'depth' } },
+    { axis: { title: 'GC' } },
+    { rules: [0.5] },
+  ]) {
+    expect(() => {
+      setConf(display, 'laneTracks', [{ encoding: { y } }])
+    }).toThrow()
+  }
 })
 
 test('an entry’s scale defaults to a 0.99 fence from zero, and its slots reach the strips', () => {
@@ -712,6 +696,14 @@ describe('a template layer', () => {
       )
     },
   )
+
+  test('a fromSequence type no plugin registers is named as none', async () => {
+    const display = await templateDisplay({ type: 'NoSuchAdapter' })
+    expect(reads(display)).toEqual([])
+    expect(display.laneTrackTitles[0]!.text).toBe(
+      'GC · fromSequence: no adapter type NoSuchAdapter',
+    )
+  })
 
   test('a lane whose genome the session lacks reads it once its temporary assembly is held', async () => {
     const display = await templateDisplay(GC, { mate: 'hg002' })
@@ -929,17 +921,28 @@ describe('a template layer', () => {
   })
 
   describe('a hover over a lane track', () => {
-    const scores = [1, 2, 3].map(
-      i =>
-        new SimpleFeature({
-          uniqueId: `s${i}`,
-          refName: 'ctgA',
-          start: 100 * i,
-          end: 100 * i + 50,
-          score: i,
-          kind: i === 2 ? 'b' : 'a',
-        }),
-    )
+    // and one base at 600, which a large point draws far wider than itself
+    const scores = [
+      ...[1, 2, 3].map(
+        i =>
+          new SimpleFeature({
+            uniqueId: `s${i}`,
+            refName: 'ctgA',
+            start: 100 * i,
+            end: 100 * i + 50,
+            score: i,
+            kind: i === 2 ? 'b' : 'a',
+          }),
+      ),
+      new SimpleFeature({
+        uniqueId: 's4',
+        refName: 'ctgA',
+        start: 600,
+        end: 601,
+        score: 1,
+        kind: 'a',
+      }),
+    ]
 
     async function hoverDisplay(
       calls: { name: string; args: Record<string, unknown> }[] = [],
@@ -1010,6 +1013,56 @@ describe('a template layer', () => {
       expect(display.laneTrackHover).toBeUndefined()
     })
 
+    test('reaches a large point’s ink beyond its bases, at the lane’s own zoom', async () => {
+      const display = await hoverDisplay()
+      setConf(display.configuration.laneTracks[1]!, 'marks', [
+        { mark: 'point', encoding: { y: 'score', size: { value: 40 } } },
+      ])
+      await when(
+        () =>
+          [...display.laneTrackCells.cells.values()].some(
+            cell => cell.kind === 'laneTrack' && cell.data.layers[1]?.glyph,
+          ),
+        { timeout: 5000 },
+      )
+      const { x, y } = pointAt(display, 1, 600.5)
+      const hits = Array.from({ length: 60 }, (_, dy) => {
+        display.setPointer({
+          x: x + 15,
+          y: y - 30 + dy,
+          clientX: 0,
+          clientY: 0,
+        })
+        return display.laneTrackHover?.hit.start
+      })
+      expect(hits).toContain(600)
+    })
+
+    test('a dragged lane’s values fold in where the drag lands, once it is let go', async () => {
+      const display = await hoverDisplay()
+      // a drag moves a lane only while the lanes are frozen
+      display.setLanesFrozen(true)
+      const mate = 'volvox_random'
+      const mateSegments = () =>
+        display.laneTrackPlacements
+          .filter(p => p.held.assemblyName === mate)
+          .map(p => p.segments.map(seg => seg.px))
+      const before = mateSegments()
+      expect(before.length).toBeGreaterThan(0)
+      display.setLaneDragPx(mate, 240)
+      expect(mateSegments()).toEqual(before)
+      display.endLaneDrag(mate)
+      await when(
+        () =>
+          mateSegments().length > 0 &&
+          JSON.stringify(mateSegments()) !== JSON.stringify(before),
+        { timeout: 5000 },
+      )
+      expect(display.laneMaps.size).toBe(0)
+      const [first] = mateSegments()[0]!
+      expect(first![0]).toBeCloseTo(before[0]![0]![0] + 240, 0)
+    })
+
     test('opens the mark display’s hover box on the instance', async () => {
       const display = await hoverDisplay()
       const mouseState = pointAt(display, 1, 225)
@@ -1075,6 +1128,30 @@ test('a lane track height must be positive', () => {
   }).toThrow(/height/)
   setConf(display, 'laneTracks', [{ height: 12 }])
   expect(display.laneTrackHeights).toEqual([12])
+})
+
+test('a mark type edit rebuilds the mark list the backend factory is memoized on, and a color edit keeps it', () => {
+  const display = createDisplay()
+  setConf(display, 'laneTracks', [
+    { marks: [{ mark: 'bar', encoding: { y: 'score' } }] },
+  ])
+  // observed, as the component observes it
+  const stop = autorun(() => display.markList)
+  const lanePasses = () =>
+    display.markList.map(m => m.pass.id).filter(id => id.endsWith('#0'))
+  const list = display.markList
+  expect(lanePasses()).toEqual(['bar#0'])
+  setConf(display.configuration.laneTracks[0]!.marks[0]!, 'encoding', {
+    y: 'score',
+    color: { value: 'red' },
+  })
+  expect(display.markList).toBe(list)
+  setConf(display.configuration.laneTracks[0]!.marks[0]!, 'mark', {
+    type: 'point',
+  })
+  expect(display.markList).not.toBe(list)
+  expect(lanePasses()).toEqual(['point#0'])
+  stop()
 })
 
 test("a lane mark's named constant color draws its key entry", () => {

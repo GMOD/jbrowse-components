@@ -96,35 +96,44 @@ function stripStateOf(
   }
 }
 
-const stripStates = new WeakMap<
-  LaneTrackLayer,
-  { inputs: MultiWayRenderState; state: MarkRenderState }
->()
+interface Strip {
+  inputs: MultiWayRenderState
+  state: MarkRenderState
+  band: MarkBand
+}
 
-/**
- * The render state a lane strip's marks draw under: its entry's scale, its
- * rows splitting the strip, placed at the strip's top. One object per strip
- * while the scroll, the canvas and the scales hold.
- */
-export function laneStripState(state: MultiWayRenderState, block: RenderBlock) {
-  const layer = laneTrackLayerOf(state, block)
-  const held = layer && stripStates.get(layer)
+const strips = new WeakMap<LaneTrackLayer, Strip>()
+
+// One strip's render state and band, kept while the scroll, the canvas and
+// the scales hold, so a frame allocates neither per block.
+function stripOf(state: MultiWayRenderState, layer: LaneTrackLayer) {
+  const held = strips.get(layer)
   const inputs = held?.inputs
   if (
-    layer &&
     held &&
     inputs?.scrollTopPx === state.scrollTopPx &&
     inputs.canvasWidth === state.canvasWidth &&
     inputs.canvasHeight === state.canvasHeight &&
     inputs.laneTracks === state.laneTracks
   ) {
-    return held.state
+    return held
   }
-  const strip = stripStateOf(state, layer)
-  if (layer) {
-    stripStates.set(layer, { inputs: state, state: strip })
+  const strip: Strip = {
+    inputs: state,
+    state: stripStateOf(state, layer),
+    band: { top: layer.top - state.scrollTopPx, height: layer.height },
   }
+  strips.set(layer, strip)
   return strip
+}
+
+/**
+ * The render state a lane strip's marks draw under: its entry's scale, its
+ * rows splitting the strip, placed at the strip's top.
+ */
+export function laneStripState(state: MultiWayRenderState, block: RenderBlock) {
+  const layer = laneTrackLayerOf(state, block)
+  return layer ? stripOf(state, layer).state : stripStateOf(state, undefined)
 }
 
 const LANE_MARK_LENS: MarkLens<MultiWayCell, MultiWayRenderState> = {
@@ -153,7 +162,7 @@ export function multiwayBlockBand(
   state: MultiWayRenderState,
 ): MarkBand | undefined {
   const layer = laneTrackLayerOf(state, block)
-  return layer && { top: layer.top - state.scrollTopPx, height: layer.height }
+  return layer && stripOf(state, layer).band
 }
 
 /** Glyphs read x off the block's range; ribbons read theirs through `panPx`. */
@@ -182,8 +191,21 @@ export function multiwayBlock(
   }
 }
 
-export function multiwayBlocks(state: MultiWayRenderState) {
-  return [...state.layers].map(([key, layer]) =>
-    multiwayBlock(key, layer, state),
+// A lane strip scrolled wholly out of the canvas has no block to clip.
+function onCanvas(layer: MultiWayLayer, state: MultiWayRenderState) {
+  const top = layer.kind === 'laneTrack' ? layer.top - state.scrollTopPx : 0
+  return (
+    layer.kind !== 'laneTrack' ||
+    (top + layer.height > 0 && top < state.canvasHeight)
   )
+}
+
+export function multiwayBlocks(state: MultiWayRenderState) {
+  const blocks: RenderBlock[] = []
+  for (const [key, layer] of state.layers) {
+    if (onCanvas(layer, state)) {
+      blocks.push(multiwayBlock(key, layer, state))
+    }
+  }
+  return blocks
 }

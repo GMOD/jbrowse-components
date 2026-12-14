@@ -300,42 +300,36 @@ export function laneMarkEntriesOf(
 
 export type LaneMarkEntries = ReturnType<typeof laneMarkEntriesOf>
 
-/** The `encoding.y` members a lane track writes that a strip draws nothing for. */
-export function unreadYMembers(y: {
-  scale: { share: string | undefined }
-  axis: { title: string | undefined; grid: boolean }
-  rules: readonly unknown[]
-}) {
-  return [
-    ...(y.scale.share === undefined ? [] : ['scale.share']),
-    ...(y.axis.title ? ['axis.title'] : []),
-    ...(y.axis.grid ? ['axis.grid'] : []),
-    ...(y.rules.length > 0 ? ['rules'] : []),
-  ]
+/**
+ * A `fromSequence` no lane reads: a type no plugin registers, or a
+ * registered one that does not compute from the reference.
+ */
+export interface FromSequenceProblem {
+  type: string
+  registered: boolean
 }
 
 /**
  * What a lane track asks for that a strip cannot draw, said in its band's
- * title: a text or link mark, an `encoding.y` member no strip draws, and a
- * `fromSequence` adapter that reads a file rather than the lane's sequence.
+ * title: a text or link mark, and a `fromSequence` that is no adapter type
+ * or one that reads a file rather than the lane's sequence.
  */
 export function laneTrackProblems(layer: {
   marks: readonly MarkConfig[]
-  unreadY: readonly string[]
-  refusedSource?: string
+  source?: FromSequenceProblem
 }) {
   const types = new Set(layer.marks.map(mark => mark.mark.type))
+  const { source } = layer
   return [
-    ...(layer.refusedSource === undefined
+    ...(source === undefined
       ? []
       : [
-          `fromSequence: ${layer.refusedSource} computes nothing from a sequence`,
+          source.registered
+            ? `fromSequence: ${source.type} computes nothing from a sequence`
+            : `fromSequence: no adapter type ${source.type}`,
         ]),
     ...(types.has('text') ? ['text marks are not drawn in a lane'] : []),
     ...(types.has('link') ? ['link marks are not drawn in a lane'] : []),
-    ...layer.unreadY.map(
-      member => `encoding.y.${member} is not read in a lane`,
-    ),
   ]
 }
 
@@ -607,18 +601,22 @@ export function laneHitMarksOf(entries: readonly MarkEntry[]) {
   return marks
 }
 
-const hitIndexed = new WeakMap<StoredLayer, StoredLayer>()
+const hitIndexed = new WeakMap<MarkRegionData, MarkRegionData>()
 
 /**
  * A strip's payload with each layer's Flatbush built, on the first hover
- * that reaches it rather than for every lane as it lands.
+ * that reaches it rather than for every lane as it lands, and kept for the
+ * pointer moves after it.
  */
-export function hitIndexedRegion(data: MarkRegionData): MarkRegionData {
+export function hitIndexedRegion(data: MarkRegionData) {
+  const held = hitIndexed.get(data)
   const layers: StoredLayer[] = []
-  data.layers.forEach((layer, i) => {
-    const indexed = hitIndexed.get(layer) ?? withHitIndex(layer)
-    hitIndexed.set(layer, indexed)
-    layers[i] = indexed
-  })
-  return { ...data, layers }
+  if (!held) {
+    data.layers.forEach((layer, i) => {
+      layers[i] = withHitIndex(layer)
+    })
+  }
+  const indexed = held ?? { ...data, layers }
+  hitIndexed.set(data, indexed)
+  return indexed
 }

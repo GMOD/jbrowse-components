@@ -1,5 +1,4 @@
 import { clipBlock } from '../blockClipUtils.ts'
-import { devicePxBand } from '../canvas2dUtils.ts'
 import { COLOR_RAMP_LUT_ENTRIES, uploadColorRampLut } from '../colorRampLut.ts'
 import { createRenderingBackend } from '../createRenderingBackend.ts'
 import { uploadPass } from '../instancePass.ts'
@@ -193,7 +192,7 @@ export class GpuMarkBackend<
     hal: GpuHal,
     marks: readonly Mark<TRegion, TState>[],
     private clear?: (state: TState) => ClearColor,
-    private blockBand?: BlockBand<TState>,
+    private bandOf?: BlockBand<TState>,
   ) {
     super(hal)
     this.regionPasses = ownedPasses(marks)
@@ -232,17 +231,11 @@ export class GpuMarkBackend<
     region: TRegion,
     state: TState,
   ) {
-    const band = this.blockBand?.(block, state)
-    const scissor =
-      band && devicePxBand(band.top, band.height, clip.scaleY, clip.pxH)
-    if (scissor) {
-      if (scissor.height > 0) {
-        this.hal.setScissor(clip.pxX, scissor.top, clip.pxW, scissor.height)
-        this.drawWith(this.blockMarks, block, clip, region, state)
-      }
-    } else {
-      this.drawWith(this.blockMarks, block, clip, region, state)
-    }
+    this.drawWith(this.blockMarks, block, clip, region, state)
+  }
+
+  protected override blockBand(block: RenderBlock, state: TState) {
+    return this.bandOf?.(block, state)
   }
 
   protected override drawOverBlocks(

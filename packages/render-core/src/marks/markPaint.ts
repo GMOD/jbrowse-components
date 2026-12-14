@@ -40,16 +40,17 @@ export function paintMarkBlocks<TRegion, TState extends MarkFrame>(
     state.canvasHeight,
     block => regions.get(block.displayedRegionIndex),
     (region, block) => {
-      const paint = () => {
+      const band = blockBand?.(block, state)
+      if (band) {
+        withClip(ctx, 0, band.top, state.canvasWidth, band.height, () => {
+          for (const mark of blockMarks) {
+            mark.paintBlock(ctx, region, block, state)
+          }
+        })
+      } else {
         for (const mark of blockMarks) {
           mark.paintBlock(ctx, region, block, state)
         }
-      }
-      const band = blockBand?.(block, state)
-      if (band) {
-        withClip(ctx, 0, band.top, state.canvasWidth, band.height, paint)
-      } else {
-        paint()
       }
     },
   )

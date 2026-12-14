@@ -6487,15 +6487,15 @@ export const configManifest: ConfigManifest = {
               "subSlots": [
                 {
                   "name": "y",
-                  "type": "YChannelConfigurationSchema",
+                  "type": "MultiWayLaneTrackYConfigurationSchema",
                   "subSlots": [
                     {
                       "name": "scale",
-                      "type": "YScaleConfigurationSchema",
+                      "type": "MultiWayLaneTrackScaleConfigurationSchema",
                       "subSlots": [
                         {
                           "name": "type",
-                          "type": "YScaleType"
+                          "type": "MultiWayLaneTrackScaleType"
                         },
                         {
                           "name": "domainMin",
@@ -6516,60 +6516,13 @@ export const configManifest: ConfigManifest = {
                         {
                           "name": "constant",
                           "type": "number"
-                        },
-                        {
-                          "name": "share",
-                          "type": "(string | undefined)"
                         }
                       ],
-                      "schema": "YScale",
-                      "writes": "members",
-                      "scaleFence": "fenceQuantile"
-                    },
-                    {
-                      "name": "axis",
-                      "type": "YAxisConfigurationSchema",
-                      "subSlots": [
-                        {
-                          "name": "show",
-                          "type": "boolean"
-                        },
-                        {
-                          "name": "title",
-                          "type": "(string | undefined)"
-                        },
-                        {
-                          "name": "grid",
-                          "type": "boolean"
-                        }
-                      ],
-                      "schema": "YAxis",
+                      "schema": "MultiWayLaneTrackScale",
                       "writes": "members"
-                    },
-                    {
-                      "name": "rules",
-                      "type": "ValueScaleRuleConfigurationSchema[]",
-                      "subSlots": [
-                        {
-                          "name": "value",
-                          "type": "number"
-                        },
-                        {
-                          "name": "color",
-                          "type": "(CssColor | undefined)"
-                        },
-                        {
-                          "name": "label",
-                          "type": "string"
-                        }
-                      ],
-                      "schema": "ValueScaleRule",
-                      "shorthand": {
-                        "number": "value"
-                      }
                     }
                   ],
-                  "schema": "YChannel",
+                  "schema": "MultiWayLaneTrackY",
                   "writes": "members"
                 }
               ],

@@ -170,7 +170,7 @@ function warnSlots(
         ) {
           report.warn(
             `${where}.${slot.name}${suffix}.type`,
-            `${adapter[0]} does not declare "${capability}", which "${slot.name}" asks of the adapter it holds, so it is read by nothing`,
+            `${adapter[0]} lacks the capability "${slot.name}" requires: "${capability}"`,
           )
         }
       }

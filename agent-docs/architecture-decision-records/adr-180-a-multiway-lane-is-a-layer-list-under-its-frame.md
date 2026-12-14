@@ -87,7 +87,9 @@ draws through the mark display's own mark list instead of a bar-only path.
   so one spike in 40 lanes does not flatten the rest, and at `zero`, since a
   strip draws no axis to show a cut-off bar; a GC band's bars now start at 0.
   No per-lane y: it defeats comparison, and Vega-Lite's `resolve` can add it.
-  `share` is said in the title.
+  The entry declares the scale's members a strip honors and no more: no
+  `share` (the scale is the entry's own lanes'), and no axis, grid or rules, so
+  no default such as `axis.show` is frozen before a strip draws one.
 - **`adapter` is `fromSequence`** (no lift, beta-only), taking adapters that
   declare `COMPUTES_FROM_REFERENCE`: GC content and the three reference scans.
   `READS_REFERENCE` also admits BAM, CRAM and `MultiWiggleAdapter`, which read
