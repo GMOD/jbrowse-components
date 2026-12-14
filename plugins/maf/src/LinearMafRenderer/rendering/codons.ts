@@ -1,11 +1,11 @@
 import { LABEL_FONT } from './types.ts'
 
 import type { CodonGlyph } from '../../LinearMafDisplay/codons.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { MafLabelContext2D } from './types.ts'
 
 /** The codon view's amino-acid letters, over the cells the backend painted. */
 export function drawMafCodons(
-  ctx: Ctx2D,
+  ctx: MafLabelContext2D,
   glyphs: CodonGlyph[],
   textColor: string,
 ) {

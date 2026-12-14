@@ -4,20 +4,20 @@ import { getMafColorPalette } from '../util.ts'
 import { drawMafDeletionLabels } from './deletions.ts'
 
 import type { DeletionMarker } from '../../LinearMafDisplay/components/computeVisibleDeletions.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { MafLabelContext2D } from './types.ts'
 
 function mockCtx() {
   const texts: { text: string; fillStyle: string }[] = []
   const ctx = {
     fillStyle: '',
     font: '',
-    textAlign: '',
-    textBaseline: '',
+    textAlign: 'start',
+    textBaseline: 'alphabetic',
     fillText(text: string) {
       texts.push({ text, fillStyle: this.fillStyle })
     },
-  }
-  return { ctx: ctx as unknown as Ctx2D, texts }
+  } satisfies MafLabelContext2D
+  return { ctx, texts }
 }
 
 // Wide and tall enough to clear both the `measureText` and MIN_HEIGHT_FOR_TEXT

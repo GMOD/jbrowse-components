@@ -2,11 +2,11 @@ import { LABEL_FONT } from './types.ts'
 
 import type { VisibleLabel } from '../../LinearMafDisplay/components/computeVisibleLabels.ts'
 import type { MafLabelColors } from '../util.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { MafLabelContext2D } from './types.ts'
 
 /** Each letter in the contrast of its cell's base color. */
 export function drawMafLabels(
-  ctx: Ctx2D,
+  ctx: MafLabelContext2D,
   labels: VisibleLabel[],
   { forBase, unknownBase }: MafLabelColors,
 ) {

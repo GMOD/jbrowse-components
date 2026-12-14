@@ -15,8 +15,16 @@ import {
 
 import type { SequenceRegionData } from '../model.ts'
 import type { SequenceRenderState } from './sequenceGeometry.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { ClipContext2D } from '@jbrowse/render-core/canvas2dUtils'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
+
+export interface SequenceLetterContext extends ClipContext2D {
+  font: string
+  textAlign: CanvasTextAlign
+  textBaseline: CanvasTextBaseline
+  fillStyle: string | CanvasGradient | CanvasPattern
+  fillText(text: string, x: number, y: number): void
+}
 
 /**
  * The screen x of the middle of the `bpWidth`-bp span starting at `startBp`.
@@ -34,7 +42,7 @@ function centerMapper(block: RenderBlock) {
  * (`showLetters`), and only over the visible part of each block.
  */
 export function drawSequenceLetters(
-  ctx: Ctx2D,
+  ctx: SequenceLetterContext,
   sequenceData: ReadonlyMap<number, SequenceRegionData>,
   blocks: RenderBlock[],
   state: SequenceRenderState,

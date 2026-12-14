@@ -2,7 +2,7 @@ import { alpha } from '@jbrowse/core/ui/palette'
 import { withClip } from '@jbrowse/render-core/canvas2dUtils'
 
 import type { InversionMarker } from '../../LinearMafDisplay/components/computeVisibleInversions.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { MarkContext2D } from '@jbrowse/render-core/marks'
 
 const HATCH_SPACING = 4
 const OUTLINE_PX = 2
@@ -17,7 +17,7 @@ const OUTLINE_PX = 2
  * long-read inversion color so the cue matches elsewhere.
  */
 export function drawInversions(
-  ctx: Ctx2D,
+  ctx: MarkContext2D,
   markers: InversionMarker[],
   color: string,
 ) {

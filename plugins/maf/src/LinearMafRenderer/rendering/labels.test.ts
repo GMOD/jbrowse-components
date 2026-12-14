@@ -5,7 +5,7 @@ import { drawMafCodons } from './codons.ts'
 import { drawMafLabels } from './labels.ts'
 
 import type { VisibleLabel } from '../../LinearMafDisplay/components/computeVisibleLabels.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { MafLabelContext2D } from './types.ts'
 
 function fillOf(label: VisibleLabel, mode: 'light' | 'dark') {
   const palette = resolvePalette({ configTheme: { palette: { mode } } })
@@ -13,13 +13,13 @@ function fillOf(label: VisibleLabel, mode: 'light' | 'dark') {
   const ctx = {
     fillStyle: '',
     font: '',
-    textAlign: '',
-    textBaseline: '',
+    textAlign: 'start',
+    textBaseline: 'alphabetic',
     fillText() {
       fill = this.fillStyle
     },
-  }
-  drawMafLabels(ctx as unknown as Ctx2D, [label], getMafLabelColors(palette))
+  } satisfies MafLabelContext2D
+  drawMafLabels(ctx, [label], getMafLabelColors(palette))
   return { fill, palette }
 }
 
@@ -40,13 +40,16 @@ test('a letter pass with nothing to draw leaves the font alone', () => {
   const fontSets: string[] = []
   const ctx = {
     fillStyle: '',
-    textAlign: '',
-    textBaseline: '',
+    textAlign: 'start',
+    textBaseline: 'alphabetic',
+    get font() {
+      return fontSets.at(-1) ?? ''
+    },
     set font(font: string) {
       fontSets.push(font)
     },
     fillText() {},
-  } as unknown as Ctx2D
+  } satisfies MafLabelContext2D
   const palette = resolvePalette({
     configTheme: { palette: { mode: 'light' } },
   })

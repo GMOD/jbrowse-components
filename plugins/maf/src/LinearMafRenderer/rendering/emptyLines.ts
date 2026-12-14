@@ -1,6 +1,6 @@
 import type { EmptyLineSegment } from '../../LinearMafDisplay/components/computeVisibleEmptyLines.ts'
 import type { MafColorPalette } from '../util.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { MarkContext2D } from '@jbrowse/render-core/marks'
 
 /**
  * Draw MAF `e`-line (bridged/empty) rows, matching UCSC conventions:
@@ -10,7 +10,7 @@ import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
  * - `M` missing data: a pale fill bar
  */
 export function drawMafEmptyLines(
-  ctx: Ctx2D,
+  ctx: MarkContext2D,
   segments: EmptyLineSegment[],
   palette: MafColorPalette,
 ) {

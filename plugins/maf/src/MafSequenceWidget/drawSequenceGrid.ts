@@ -3,6 +3,14 @@ import { CHAR_WIDTH, FONT, ROW_HEIGHT } from './constants.ts'
 
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 
+export interface SequenceGridContext {
+  font: string
+  textBaseline: CanvasTextBaseline
+  fillStyle: string | CanvasGradient | CanvasPattern
+  fillRect(x: number, y: number, w: number, h: number): void
+  fillText(text: string, x: number, y: number): void
+}
+
 /**
  * Paint the visible window of the alignment grid. Cells are laid out relative
  * to `startRow`/`startCol` so the caller can position the canvas in content
@@ -21,7 +29,7 @@ export function drawSequenceGrid({
   colorBackground,
   palette,
 }: {
-  ctx: CanvasRenderingContext2D
+  ctx: SequenceGridContext
   sequences: string[]
   startRow: number
   endRow: number

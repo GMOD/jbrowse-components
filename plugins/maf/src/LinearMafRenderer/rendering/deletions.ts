@@ -4,7 +4,7 @@ import { LABEL_FONT } from './types.ts'
 
 import type { DeletionMarker } from '../../LinearMafDisplay/components/computeVisibleDeletions.ts'
 import type { MafColorPalette } from '../util.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { MafLabelContext2D } from './types.ts'
 
 /**
  * Draw the deleted-base count centered inside each deletion run, shared by the
@@ -20,7 +20,7 @@ import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
  * `#808080` in light and `#c8c8c8` in dark.
  */
 export function drawMafDeletionLabels(
-  ctx: Ctx2D,
+  ctx: MafLabelContext2D,
   markers: DeletionMarker[],
   palette: MafColorPalette,
 ) {

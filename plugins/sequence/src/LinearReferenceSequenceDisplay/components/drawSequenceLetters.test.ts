@@ -2,8 +2,8 @@ import { drawSequenceLetters } from './drawSequenceLetters.ts'
 import { rowLayout, seqColor } from './sequenceGeometry.ts'
 
 import type { SequenceRegionData } from '../model.ts'
+import type { SequenceLetterContext } from './drawSequenceLetters.ts'
 import type { ColorPalette, SequenceRenderState } from './sequenceGeometry.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 const START = 1000
@@ -18,8 +18,8 @@ function recordingCtx() {
     ctx: {
       fillStyle: '',
       font: '',
-      textAlign: '',
-      textBaseline: '',
+      textAlign: 'start',
+      textBaseline: 'alphabetic',
       fillText(text: string, x: number, y: number) {
         texts.push({ text, x, y })
       },
@@ -28,7 +28,7 @@ function recordingCtx() {
       beginPath() {},
       rect() {},
       clip() {},
-    } as unknown as Ctx2D,
+    } satisfies SequenceLetterContext,
   }
 }
 

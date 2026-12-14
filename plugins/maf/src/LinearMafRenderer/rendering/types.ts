@@ -13,3 +13,12 @@ export const CHAR_SIZE_WIDTH = 10
 // a sub-pixel so hairlines don't appear at scale ~1px/bp. Mirrors the +0.5/+0.4
 // fudge used in plugin-alignments.
 export const GAP_STROKE_OFFSET = 0.4
+
+/** The text members the MAF letter, codon and deletion-count painters use. */
+export interface MafLabelContext2D {
+  font: string
+  textAlign: CanvasTextAlign
+  textBaseline: CanvasTextBaseline
+  fillStyle: string | CanvasGradient | CanvasPattern
+  fillText(text: string, x: number, y: number): void
+}

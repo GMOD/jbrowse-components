@@ -6,6 +6,8 @@ import {
 } from '../LinearMafRenderer/util.ts'
 import { drawSequenceGrid } from './drawSequenceGrid.ts'
 
+import type { SequenceGridContext } from './drawSequenceGrid.ts'
+
 function paint(
   sequence: string,
   colorBackground: boolean,
@@ -17,7 +19,7 @@ function paint(
   const ctx = {
     fillStyle: '',
     font: '',
-    textBaseline: '',
+    textBaseline: 'alphabetic',
     fillRect(x: number, _y: number, w: number) {
       if (w < 100) {
         cells[x / w] = this.fillStyle
@@ -26,9 +28,9 @@ function paint(
     fillText() {
       letters.push(this.fillStyle)
     },
-  }
+  } satisfies SequenceGridContext
   drawSequenceGrid({
-    ctx: ctx as unknown as CanvasRenderingContext2D,
+    ctx,
     sequences: [sequence],
     startRow: 0,
     endRow: 1,

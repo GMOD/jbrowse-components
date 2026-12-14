@@ -1,9 +1,11 @@
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
+
 import { drawInversions } from './inversions.ts'
 
 import type { InversionMarker } from '../../LinearMafDisplay/components/computeVisibleInversions.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { RecordedOp } from '@jbrowse/render-core/marks/drawAgainstHit'
 
-function makeCtx() {
+function inkOf(ops: readonly RecordedOp[]) {
   const hatch: number[] = []
   const inked: { y: number; y2: number }[] = []
   const outlines: { x: number; x2: number }[] = []
@@ -11,48 +13,38 @@ function makeCtx() {
   const saved: [number, number][] = []
   let clipped: [number, number] = [-Infinity, Infinity]
   let pending: [number, number] = [-Infinity, Infinity]
-  const ctx = {
-    lineWidth: 1,
-    strokeStyle: '',
-    fillStyle: '',
-    save() {
+  for (const o of ops) {
+    if (o.op === 'save') {
       saved.push(clipped)
-    },
-    restore() {
+    } else if (o.op === 'restore') {
       clipped = saved.pop()!
-    },
-    beginPath() {},
-    rect(x: number, _y: number, w: number) {
-      pending = [x, x + w]
-    },
-    clip() {
+    } else if (o.op === 'rect') {
+      pending = [o.args[0], o.args[0] + o.args[2]]
+    } else if (o.op === 'clip') {
       clipped = [
         Math.max(clipped[0], pending[0]),
         Math.min(clipped[1], pending[1]),
       ]
-    },
-    stroke() {},
-    moveTo(x: number) {
-      hatch.push(x)
-    },
-    lineTo() {},
-    strokeRect(x: number, y: number, w: number, h: number) {
+    } else if (o.op === 'moveTo') {
+      hatch.push(o.args[0])
+    } else if (o.op === 'strokeRect') {
+      const [x, y, w, h] = o.args
+      const half = o.lineWidth / 2
       outlines.push({
-        x: Math.max(x - this.lineWidth / 2, clipped[0]),
-        x2: Math.min(x + w + this.lineWidth / 2, clipped[1]),
+        x: Math.max(x - half, clipped[0]),
+        x2: Math.min(x + w + half, clipped[1]),
       })
-      const half = this.lineWidth / 2
       inked.push({ y: y - half, y2: y + h + half })
-    },
-    fillRect(x: number, y: number, w: number, h: number) {
+    } else if (o.op === 'fillRect') {
+      const [x, y, w, h] = o.args
       fills.push({
         x: Math.max(x, clipped[0]),
         x2: Math.min(x + w, clipped[1]),
       })
       inked.push({ y, y2: y + h })
-    },
+    }
   }
-  return { ctx: ctx as unknown as Ctx2D, hatch, inked, outlines, fills }
+  return { hatch, inked, outlines, fills }
 }
 
 const marker = (m: Partial<InversionMarker>): InversionMarker => ({
@@ -78,24 +70,27 @@ const WIDE = {
 }
 
 test('hatches only the part of a block on screen', () => {
-  const { ctx, hatch } = makeCtx()
+  const { ctx, ops } = recordingContext()
   drawInversions(ctx, [marker(WIDE)], 'red')
+  const { hatch } = inkOf(ops)
   expect(hatch.length).toBeLessThanOrEqual(800 / 4 + 12 / 4 + 1)
   expect(Math.min(...hatch)).toBeGreaterThanOrEqual(-12 - 4)
   expect(Math.max(...hatch)).toBeLessThan(800)
 })
 
 test('the hatch covers the whole visible part', () => {
-  const { ctx, hatch } = makeCtx()
+  const { ctx, ops } = recordingContext()
   drawInversions(ctx, [marker(WIDE)], 'red')
+  const { hatch } = inkOf(ops)
   expect(Math.min(...hatch)).toBeLessThanOrEqual(-12)
   expect(Math.max(...hatch)).toBeGreaterThanOrEqual(800 - 4)
 })
 
 test('the hatch phase follows the block, not the screen edge', () => {
   const linesAt = (xLeft: number) => {
-    const { ctx, hatch } = makeCtx()
+    const { ctx, ops } = recordingContext()
     drawInversions(ctx, [marker({ ...WIDE, xLeft })], 'red')
+    const { hatch } = inkOf(ops)
     return hatch.map(x => x - xLeft)
   }
   const phase = (xs: number[]) => new Set(xs.map(x => ((x % 4) + 4) % 4))
@@ -104,14 +99,16 @@ test('the hatch phase follows the block, not the screen edge', () => {
 })
 
 test('a block off the visible part draws no hatch', () => {
-  const { ctx, hatch } = makeCtx()
+  const { ctx, ops } = recordingContext()
   drawInversions(ctx, [marker({ xLeft: 810, visibleWidth: 0 })], 'red')
+  const { hatch } = inkOf(ops)
   expect(hatch).toEqual([])
 })
 
 test.each([1, 2, 3, 4])('a %ipx row inks only itself, unhatched', h => {
-  const { ctx, hatch, inked } = makeCtx()
+  const { ctx, ops } = recordingContext()
   drawInversions(ctx, [marker({ h })], 'red')
+  const { hatch, inked } = inkOf(ops)
   expect(hatch).toEqual([])
   expect(inked).toHaveLength(1)
   expect(inked[0]!.y).toBeGreaterThanOrEqual(20)
@@ -130,13 +127,15 @@ describe('the ink a block leaves in its region', () => {
   const flushLeft = { xLeft: 0, width: 2, visibleLeft: 0, visibleWidth: 2 }
 
   const outlineOf = (m: Partial<InversionMarker>) => {
-    const { ctx, outlines } = makeCtx()
+    const { ctx, ops } = recordingContext()
     drawInversions(ctx, [marker(m)], 'red')
+    const { outlines } = inkOf(ops)
     return outlines
   }
   const fillOf = (m: Partial<InversionMarker>) => {
-    const { ctx, fills } = makeCtx()
+    const { ctx, ops } = recordingContext()
     drawInversions(ctx, [marker({ h: 3, ...m })], 'red')
+    const { fills } = inkOf(ops)
     return fills
   }
 
