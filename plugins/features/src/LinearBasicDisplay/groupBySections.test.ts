@@ -229,7 +229,7 @@ test('Group by is a radio submenu: strand picks directly, attribute names its fi
   const { display } = createDisplay()
   const rows = () => menuSubItems(display.trackMenuItems(), 'Group by')
   expect(labelsOf(rows())).toEqual(['None', 'Strand', 'Attribute...'])
-  ;(rows()[1] as { onClick: () => void }).onClick()
+  clickMenuItem(rows(), 'Strand')
   expect(display.facet?.field).toBe('strand')
   expect(display.colorByMode).toBe('strand')
   display.facetByField('biotype')
@@ -239,7 +239,7 @@ test('Group by is a radio submenu: strand picks directly, attribute names its fi
     true,
   ])
   expect(labelsOf(rows())[2]).toBe('Attribute...')
-  ;(rows()[0] as { onClick: () => void }).onClick()
+  clickMenuItem(rows(), 'None')
   expect(display.facet).toBeUndefined()
 })
 
@@ -262,6 +262,7 @@ test('no Sections row; the reset sits beside Group by once the order is pinned, 
   expect(
     labelsOf(menuSubItems(display.trackMenuItems(), 'Show')),
   ).not.toContain('Reset section order')
+  expect(labelsOf(display.trackMenuItems())).toContain('Reset section order')
   clickMenuItem(display.trackMenuItems(), 'Reset section order')
   expect(getConf(display, ['facet', 'sort'])).toEqual([])
   expect(display.plot.facet).toEqual({ field: 'biotype' })

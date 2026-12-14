@@ -127,7 +127,9 @@ reports on.
 - **Reach a menu row with `findMenuItem` / `clickMenuItem`** from
   `@jbrowse/display-test-utils`, not an inline `'label' in i &&` find:
   `clickMenuItem` throws on a missing row, where `?.onClick?.()` passes the
-  next assertion for the wrong reason.
+  next assertion for the wrong reason. Both search submenus too, so when a
+  test is about where a row sits, scope it with `menuSubItems` or assert the
+  top-level labels.
 - **`baseLinearDisplayConfigSchema` is a default export.** A named import hands
   `ConfigurationSchema` an undefined base, so slots read `undefined` (the byte
   gate's budget is `NaN`) and the lost `displayId` identifier surfaces as
