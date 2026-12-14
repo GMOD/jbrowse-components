@@ -62,6 +62,57 @@ lifecycle of its own.
 - **Screen and export share one placement**, `laneGeneLabels`: DOM text through
   `FloatingText` on screen, `SvgHaloText` in the figure.
 
+## Lane tracks draw the mark grammar (2026-12-14)
+
+Before the freeze, so no 5.0.0 config changes its picture later, a lane track
+draws through the mark display's own mark list instead of a bar-only path.
+
+- **One drawing path.** `buildMarkList` became `buildLensedMarkList`, reading
+  a host's payload and render state through two lenses; the mark display
+  passes its own as they are, and its tests and goldens did not move. The lane
+  list is derived from config, the stack's marks then one mark per lane track
+  mark indexed flat across the entries, so pass ids never collide. Bar, line,
+  point, rule and rect draw; a rect with no `y` fills the strip, or its row,
+  the row count the most any lane packs. `text` (a DOM label layer) and `link`
+  (it spans the view; a strip has no second frame) are not drawn and are said
+  in the band title; both are additive.
+- **Cells are one per (lane, entry, piece)**, a mark outside its zoom range at
+  the lane's own zoom left out at cell build, since each lane has its own
+  bpPerPx and render-core's `enabled` sees one frame.
+- **Each strip is clipped by the backend** (`blockBand`: a scissor on the GPU,
+  a clip on Canvas2D and in the export), replacing the bars' CPU clamp.
+- **The y scale is the entry's** `encoding.y.scale` and `origin`, spelled as
+  the mark display's, resolved the way it resolves its own over the visible
+  values unioned across lanes. It starts at a 0.99 fence, the wiggle display's,
+  so one spike in 40 lanes does not flatten the rest, and at `zero`, since a
+  strip draws no axis to show a cut-off bar; a GC band's bars now start at 0.
+  No per-lane y: it defeats comparison, and Vega-Lite's `resolve` can add it.
+  `share` is said in the title.
+- **`adapter` is `fromSequence`** (no lift, beta-only), taking adapters that
+  declare `COMPUTES_FROM_REFERENCE`: GC content and the three reference scans.
+  `READS_REFERENCE` also admits BAM, CRAM and `MultiWiggleAdapter`, which read
+  one file at every lane's coordinates. Another type is said in the title and
+  by `jbrowse validate`, not refused by the schema, since a schema throw fails
+  the whole config load. Hub star lanes arrive with no session track, so a
+  source computed from the lane's own sequence is the one they can draw.
+- **Hover and legend are the mark display's**: `findMarkHit` over the strip,
+  its `MarkTooltip`, `selectEncodedFeature` with the request each held lane
+  track keeps, a Flatbush built on the first hover that reaches a layer, and
+  `buildMarkLegend` keys.
+- **Deleted**: `barChannelsOf`, `barCellOf`, `laneTrackDomains`,
+  `laneTrackOrigin`, `BarLayer`, the `'bars'` cell kind and the multi-way bar
+  `defineMark`.
+- **Cut**: a one-track PanSN source, until a fixture proves refName prefixes
+  rename; the gene fold stays stage 2's.
+
+Measured with `benches/multiwayLaneTrackFrame.bench.ts` (40 lanes by 3
+entries, 800 bins each, 1600 px; one process per arm, six interleaved
+rounds, min; laptop, load about 2): 120 draw calls either way, over 1 pass
+before and 3 after, one per entry. The GPU path's main-thread frame over a
+recording HAL went from 0.78 to 0.93 ms (control 0.77), the per-strip scissor
+and render-state lens; Canvas2D under `@napi-rs/canvas` held at 63 ms (62.5
+before, control 60.5). Three marks of different kinds cost what three bars do.
+
 ## Consequences
 
 - Stage 2 moves the gene glyphs and the placement boxes onto `encodeFeatures`,
@@ -127,9 +178,9 @@ for that per-lane lookup:
   template inside the object.
 - **Selecting tracks by `category` or `name`.** Only a trackId is unique, so a
   genome with two GC tracks would leave the lane to guess.
-- **A templated `adapter.uri`.** `adapter` is a template that reads the lane's
-  sequence, and a file path spells the host's name for a genome, not the
-  lane's.
+- **A templated `adapter.uri`.** `fromSequence` (`adapter` in the betas) is a
+  template that reads the lane's sequence, and a file path spells the host's
+  name for a genome, not the lane's.
 
 Declined for the slot's name (2026-11-17), which became `laneTracks` at
 v5.0.0's freeze (2026-12-14) after being `laneLayers` in the betas. An entry is

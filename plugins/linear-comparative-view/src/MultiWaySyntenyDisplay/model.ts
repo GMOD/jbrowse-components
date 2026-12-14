@@ -222,6 +222,7 @@ import {
   laneTrackScalesOf,
   laneTrackSourcesOf,
   layerBandTops,
+  unreadYMembers,
 } from './laneTracks.ts'
 import {
   anchorlessGroupsOf,
@@ -607,8 +608,11 @@ export function stateModelFactory(
       laneDragPx: new Map(),
     }))
     .volatile(self => ({
-      // a click on a lane track mark fetches its feature, and a second click
-      // supersedes the first
+      /**
+       * #volatile
+       * the feature fetch a click on a lane track mark starts, which a second
+       * click supersedes
+       */
       detailsRotation: createAbortRotation(self, {
         statusWindow: self.statusWindow,
       }),
@@ -2099,7 +2103,11 @@ export function stateModelFactory(
           }
         })
       },
-      /** #getter */
+      /**
+       * #getter
+       * each lane track's `fromSequence`, where its type computes from the
+       * reference
+       */
       get laneTrackTemplates(): (Record<string, unknown> | undefined)[] {
         return this.laneTrackFromSequence.map(source => source.template)
       },
@@ -3142,7 +3150,10 @@ export function stateModelFactory(
       get laneTrackPlacements() {
         return this.laneTrackPlacementsAt(self.laneStack, self.canvasWidthPx)
       },
-      /** #method */
+      /**
+       * #method
+       * the zoom a lane's window draws at, which its marks' zoom ranges gate on
+       */
       laneTrackBpPerPxOf(assemblyName: string) {
         return self.laneWindows.get(assemblyName)?.bpPerPx ?? 0
       },
@@ -3311,7 +3322,7 @@ export function stateModelFactory(
                 ...(pastCap[i] ? ['zoom in'] : []),
                 ...laneTrackProblems({
                   marks: layer.marks,
-                  share: layer.encoding.y.scale.share,
+                  unreadY: unreadYMembers(layer.encoding.y),
                   refusedSource: self.laneTrackFromSequence[i]?.refused,
                 }),
               ]

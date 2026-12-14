@@ -197,9 +197,11 @@ export function configSchemaFactory() {
       ),
       /**
        * #slot laneTracks
-       * Bands of data every lane draws above its genes, each from that genome's
-       * own track: a GC or conservation bigWig per genome as bars, say. Their
-       * marks are `LinearMarkDisplay`'s, experimental in v5 and may change.
+       * Strips of data every lane draws above its genes, top to bottom, each
+       * from that genome's own track or computed from its sequence: GC
+       * content as bars, repeats as a band of intervals, methylation as a
+       * line. Their marks are `LinearMarkDisplay`'s, drawn on one scale
+       * shared by every lane; experimental in v5 and may change.
        */
       laneTracks: plotList(types.array(laneTrackConfigSchema)),
       /**

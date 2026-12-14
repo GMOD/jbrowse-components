@@ -6487,7 +6487,7 @@ export const configManifest: ConfigManifest = {
               "subSlots": [
                 {
                   "name": "y",
-                  "type": "MultiWayLaneTrackYConfigurationSchema",
+                  "type": "YChannelConfigurationSchema",
                   "subSlots": [
                     {
                       "name": "scale",
@@ -6525,9 +6525,51 @@ export const configManifest: ConfigManifest = {
                       "schema": "YScale",
                       "writes": "members",
                       "scaleFence": "fenceQuantile"
+                    },
+                    {
+                      "name": "axis",
+                      "type": "YAxisConfigurationSchema",
+                      "subSlots": [
+                        {
+                          "name": "show",
+                          "type": "boolean"
+                        },
+                        {
+                          "name": "title",
+                          "type": "(string | undefined)"
+                        },
+                        {
+                          "name": "grid",
+                          "type": "boolean"
+                        }
+                      ],
+                      "schema": "YAxis",
+                      "writes": "members"
+                    },
+                    {
+                      "name": "rules",
+                      "type": "ValueScaleRuleConfigurationSchema[]",
+                      "subSlots": [
+                        {
+                          "name": "value",
+                          "type": "number"
+                        },
+                        {
+                          "name": "color",
+                          "type": "(CssColor | undefined)"
+                        },
+                        {
+                          "name": "label",
+                          "type": "string"
+                        }
+                      ],
+                      "schema": "ValueScaleRule",
+                      "shorthand": {
+                        "number": "value"
+                      }
                     }
                   ],
-                  "schema": "MultiWayLaneTrackY",
+                  "schema": "YChannel",
                   "writes": "members"
                 }
               ],

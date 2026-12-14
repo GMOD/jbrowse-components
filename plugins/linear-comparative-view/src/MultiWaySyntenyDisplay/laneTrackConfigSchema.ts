@@ -1,65 +1,22 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { COMPUTES_FROM_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { markListSchema } from '@jbrowse/plugin-marks'
-import { yScaleSchema } from '@jbrowse/wiggle-core'
 
-/**
- * #config MultiWayLaneTrackEncoding
- * #category display
- * A lane track's `encoding`: `y.scale`, the value scale every lane's strip
- * draws its marks through, spelled as the mark display's `encoding.y.scale`
- * ([YScale](../yscale)). It starts at a 0.99 fence, so one lane's spike
- * leaves the others legible, and reaches 0, since a strip draws no axis to
- * show a cut-off bar. A strip has no axis or rules to draw, and its scale is
- * shared by its own lanes rather than other tracks, so `share` is said in the
- * band's title rather than honored.
- */
-export const laneTrackEncodingSchema = ConfigurationSchema(
-  'MultiWayLaneTrackEncoding',
-  {
-    /**
-     * #slot y
-     */
-    y: ConfigurationSchema(
-      'MultiWayLaneTrackY',
-      {
-        /**
-         * #slot y.scale
-         */
-        scale: yScaleSchema({ fenceQuantile: 0.99 }),
-      },
-      { closed: true },
-    ),
-  },
-  { closed: true },
-)
+import { laneTrackEncodingSchema } from './laneTrackEncodingConfigSchema.ts'
 
 /**
  * #config MultiWayLaneTrack
  * #category display
- * A track drawn in every lane through that lane's own frame, from each
- * genome's own track, on one value scale shared by every lane.
+ * A strip drawn in every lane through that lane's own frame, from each
+ * genome's own track or computed from its sequence, on one value scale
+ * shared by every lane. Its marks are the mark display's, drawn in the strip:
+ * `bar`, `line`, `point`, `rule`, and `rect`, which with no `y` fills the
+ * strip, or its row where features overlap. A `text` or `link` mark is not
+ * drawn, and the strip's title says so.
  *
  * #example
- * GC percent as bars above every lane's genes, from each genome's UCSC
- * gc5Base bigWig added as a track with the trackId `<genome>-gc5Base`:
- * ```js
- * {
- *   type: 'MultiWaySyntenyDisplay',
- *   displayId: 'hg38_liftover_multiway-MultiWaySyntenyDisplay',
- *   laneTracks: [
- *     {
- *       name: 'GC %',
- *       tracks: ['{assembly}-gc5Base'],
- *       marks: [{ mark: 'bar', encoding: { y: 'score' } }],
- *     },
- *   ],
- * }
- * ```
- *
- * #example
- * GC content computed from each genome's own sequence, one entry for every
- * lane, a hub star's lanes on genomes the session lacks included:
+ * GC percent as bars, computed from each lane's own sequence, so a hub
+ * star's lanes on genomes the session lacks draw it too:
  * ```js
  * {
  *   type: 'MultiWaySyntenyDisplay',
@@ -69,6 +26,42 @@ export const laneTrackEncodingSchema = ConfigurationSchema(
  *       name: 'GC',
  *       fromSequence: { type: 'GCContentAdapter', window: 1000 },
  *       marks: [{ mark: 'bar', encoding: { y: 'score' } }],
+ *     },
+ *   ],
+ * }
+ * ```
+ *
+ * #example
+ * Each genome's RepeatMasker intervals as a band colored by repeat class,
+ * from a track per genome with the trackId `<genome>-rmsk`:
+ * ```js
+ * {
+ *   type: 'MultiWaySyntenyDisplay',
+ *   displayId: 'hg38_liftOver_multiway-MultiWaySyntenyDisplay',
+ *   laneTracks: [
+ *     {
+ *       name: 'Repeats',
+ *       tracks: ['{assembly}-rmsk'],
+ *       height: 12,
+ *       marks: [{ mark: 'rect', encoding: { color: { field: 'repClass' } } }],
+ *     },
+ *   ],
+ * }
+ * ```
+ *
+ * #example
+ * Methylation as a line on a fixed 0 to 1 scale, so every lane and every
+ * locus reads alike:
+ * ```js
+ * {
+ *   type: 'MultiWaySyntenyDisplay',
+ *   displayId: 'hg38_liftOver_multiway-MultiWaySyntenyDisplay',
+ *   laneTracks: [
+ *     {
+ *       name: 'CpG methylation',
+ *       tracks: ['{assembly}-methylation'],
+ *       encoding: { y: { scale: { domainMin: 0, domainMax: 1 } } },
+ *       marks: [{ mark: 'line', encoding: { y: 'score' } }],
  *     },
  *   ],
  * }
@@ -133,9 +126,10 @@ export const laneTrackConfigSchema = ConfigurationSchema(
     },
     /**
      * #slot marks
-     * The mark display's marks, drawn over each lane's features; a mean such
-     * as a bigWig's `score` compares across lanes, where a `count` or `sum`
-     * reads denser on a zoomed-out lane.
+     * The mark display's marks, drawn in each lane's strip; a mean such as a
+     * bigWig's `score` compares across lanes, where a `count` or `sum` reads
+     * denser on a zoomed-out lane. A mark's `minBpPerPx` and `maxBpPerPx`
+     * gate it at each lane's own zoom.
      */
     marks: markListSchema([{ mark: 'bar', encoding: { y: 'score' } }]),
   },

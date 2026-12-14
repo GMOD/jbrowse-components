@@ -21,6 +21,7 @@ import {
   laneTrackCellsOf,
   laneTrackPlacementsOf,
   laneTrackProblems,
+  unreadYMembers,
   laneTrackScalesOf,
   laneTracksPx,
   layerBandTops,
@@ -480,18 +481,40 @@ describe('an entry’s written scale', () => {
 })
 
 test('what a lane track asks for that a strip cannot draw is said in its band title', () => {
-  expect(
-    laneTrackProblems({ marks: [markOf('bar')], share: undefined }),
-  ).toEqual([])
+  expect(laneTrackProblems({ marks: [markOf('bar')], unreadY: [] })).toEqual([])
   expect(
     laneTrackProblems({
       marks: [markOf('text'), markOf('link')],
-      share: 'depth',
+      unreadY: ['scale.share'],
     }),
   ).toEqual([
     'text marks are not drawn in a lane',
     'link marks are not drawn in a lane',
-    'scale.share is not read by a lane track',
+    'encoding.y.scale.share is not read in a lane',
+  ])
+})
+
+test('an encoding.y member no strip draws is named, and the defaults name none', () => {
+  const display = createDisplay()
+  setConf(display, 'laneTracks', [
+    {},
+    {
+      encoding: {
+        y: {
+          scale: { share: 'depth' },
+          axis: { title: 'GC', grid: true },
+          rules: [0.5],
+        },
+      },
+    },
+  ])
+  const [plain, written] = display.configuration.laneTracks
+  expect(unreadYMembers(plain!.encoding.y)).toEqual([])
+  expect(unreadYMembers(written!.encoding.y)).toEqual([
+    'scale.share',
+    'axis.title',
+    'axis.grid',
+    'rules',
   ])
 })
 
@@ -514,7 +537,7 @@ test('an entry’s scale defaults to a 0.99 fence from zero, and its slots reach
   })
   expect(() => {
     setConf(display, 'laneTracks', [
-      { encoding: { y: { axis: { title: 'GC' } } } },
+      { encoding: { y: { scale: { fence: 0.5 } } } },
     ])
   }).toThrow()
 })

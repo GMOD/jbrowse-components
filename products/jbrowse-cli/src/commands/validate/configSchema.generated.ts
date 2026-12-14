@@ -10275,8 +10275,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
-    "MultiWayLaneTrackY": {
-      "title": "MultiWayLaneTrackY",
+    "YChannel2": {
+      "title": "YChannel",
       "type": "object",
       "x-closed": true,
       "properties": {
@@ -10286,6 +10286,25 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           },
           "else": {
             "$ref": "#/$defs/YScale2"
+          }
+        },
+        "axis": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/YAxis"
+          }
+        },
+        "rules": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ValueScaleRule"
+            }
           }
         }
       },
@@ -10304,7 +10323,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/MultiWayLaneTrackY"
+            "$ref": "#/$defs/YChannel2"
           }
         }
       },
@@ -17084,7 +17103,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
-    "YChannel2": {
+    "YChannel3": {
       "title": "YChannel",
       "type": "object",
       "x-closed": true,
@@ -17132,7 +17151,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/YChannel2"
+            "$ref": "#/$defs/YChannel3"
           }
         },
         "color": {

@@ -300,14 +300,28 @@ export function laneMarkEntriesOf(
 
 export type LaneMarkEntries = ReturnType<typeof laneMarkEntriesOf>
 
+/** The `encoding.y` members a lane track writes that a strip draws nothing for. */
+export function unreadYMembers(y: {
+  scale: { share: string | undefined }
+  axis: { title: string | undefined; grid: boolean }
+  rules: readonly unknown[]
+}) {
+  return [
+    ...(y.scale.share === undefined ? [] : ['scale.share']),
+    ...(y.axis.title ? ['axis.title'] : []),
+    ...(y.axis.grid ? ['axis.grid'] : []),
+    ...(y.rules.length > 0 ? ['rules'] : []),
+  ]
+}
+
 /**
  * What a lane track asks for that a strip cannot draw, said in its band's
- * title: a text or link mark, a scale shared with other tracks, and a
+ * title: a text or link mark, an `encoding.y` member no strip draws, and a
  * `fromSequence` adapter that reads a file rather than the lane's sequence.
  */
 export function laneTrackProblems(layer: {
   marks: readonly MarkConfig[]
-  share: string | undefined
+  unreadY: readonly string[]
   refusedSource?: string
 }) {
   const types = new Set(layer.marks.map(mark => mark.mark.type))
@@ -319,9 +333,9 @@ export function laneTrackProblems(layer: {
         ]),
     ...(types.has('text') ? ['text marks are not drawn in a lane'] : []),
     ...(types.has('link') ? ['link marks are not drawn in a lane'] : []),
-    ...(layer.share === undefined
-      ? []
-      : ['scale.share is not read by a lane track']),
+    ...layer.unreadY.map(
+      member => `encoding.y.${member} is not read in a lane`,
+    ),
   ]
 }
 
