@@ -128,6 +128,8 @@ const SHAPED: Record<string, unknown[]> = {
   constraints: [{ min: 1, max: 7 }],
   layout: [[{ name: 'probe', color: COLOR }]],
   minAlignmentLength: [1000],
+  displayMode: ['compact', 'collapsed'],
+  trackDisplayMode: ['compact', 'collapsed'],
 }
 
 const GROUP_ORDER = [

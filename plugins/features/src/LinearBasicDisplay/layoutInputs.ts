@@ -4,7 +4,7 @@ import {
   labelFontSize,
 } from '../RenderFeatureDataRPC/glyphs/glyphUtils.ts'
 
-import type { DisplayMode } from '../RenderFeatureDataRPC/renderConfig.ts'
+import type { Compactness } from '../RenderFeatureDataRPC/renderConfig.ts'
 import type { FeatureDataResult } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { FeatureFacet } from './facet.ts'
 
@@ -38,7 +38,9 @@ export interface LayoutInputs {
   bpPerPx: number
   showLabels: boolean
   showDescriptions: boolean
-  displayMode: DisplayMode
+  compactness: Compactness
+  // Every feature on one row, at `compactness`'s body height and padding.
+  collapsed: boolean
   // Inserted first into the greedy packer, and the always-keep set for
   // `fitWidth` label decimation.
   pinnedFeatureIds: ReadonlySet<string>
@@ -86,27 +88,27 @@ export function bodyHeightPx(
 
 // One helper, so the committed layout and the height probe cannot derive them
 // differently.
-export interface DisplayModeMetrics {
+export interface RowMetrics {
   heightMultiplier: number
   labelFontPx: number
   rowPadding: number
   singleRow: boolean
 }
 
-export function displayModeMetrics(
+export function rowMetrics(
   inputs: Pick<
     LayoutInputs,
-    'displayMode' | 'dropBelowLabelRows' | 'bodyScale'
+    'compactness' | 'collapsed' | 'dropBelowLabelRows' | 'bodyScale'
   >,
-): DisplayModeMetrics {
-  const { displayMode, bodyScale = 1 } = inputs
+): RowMetrics {
+  const { compactness, bodyScale = 1 } = inputs
   return {
-    heightMultiplier: HEIGHT_MULTIPLIERS[displayMode] * bodyScale,
+    heightMultiplier: HEIGHT_MULTIPLIERS[compactness] * bodyScale,
     // Zero at the `bare` rung, which spends the counted `below` rows at no
     // height.
-    labelFontPx: inputs.dropBelowLabelRows ? 0 : labelFontSize(displayMode),
-    rowPadding: ROW_PADDING[displayMode] * bodyScale,
-    singleRow: displayMode === 'collapsed',
+    labelFontPx: inputs.dropBelowLabelRows ? 0 : labelFontSize(compactness),
+    rowPadding: ROW_PADDING[compactness] * bodyScale,
+    singleRow: inputs.collapsed,
   }
 }
 
@@ -122,7 +124,7 @@ export type IsoformCountFreeInputs = Omit<LayoutInputs, 'maxIsoformsPerGene'>
 
 // What `prepareRefPack` may read of the metrics: none of it scales with
 // `bodyScale`, so one prep serves every body scale probed.
-export type PrepMetrics = Pick<DisplayModeMetrics, 'labelFontPx' | 'singleRow'>
+export type PrepMetrics = Pick<RowMetrics, 'labelFontPx' | 'singleRow'>
 
 // What a fit solve turns between probes. Every key is present, so spread over
 // a probe's inputs it overrides any stray value they carry.

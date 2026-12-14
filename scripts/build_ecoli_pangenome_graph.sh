@@ -676,7 +676,7 @@ cat > pggb_carriage_track.json <<'JSON'
     "format": 2
   },
   "displayDefaults": {
-    "displayMode": "collapsed",
+    "collapsed": true,
     "labels": { "name": { "show": false }, "description": { "show": false } },
     "encoding": {
       "color": {

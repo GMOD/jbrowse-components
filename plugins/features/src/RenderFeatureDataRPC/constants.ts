@@ -1,5 +1,5 @@
 // Base pixel size every label is MEASURED at; compact modes DRAW at
-// `labelFontSize(displayMode)`, so any geometric use of a baked width owes
+// `labelFontSize(compactness)`, so any geometric use of a baked width owes
 // `renderedTextWidth` first.
 export const LABEL_FONT_SIZE = 11
 

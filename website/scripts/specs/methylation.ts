@@ -39,7 +39,7 @@ const HG38_GENCODE_PROMOTER_TRACK = {
 const HG38_GENE_LANE = {
   trackId: 'ncbi_refseq_109_hg38_latest',
   transcripts: { mode: 'representative' },
-  displayMode: 'compact',
+  compactness: 'compact',
   height: 90,
 }
 
@@ -289,7 +289,7 @@ export const methylationSpecs: ScreenshotSpec[] = [
               // Past the BAM byte budget; without forceLoad both lanes banner.
               forceLoad: true,
               // The basecaller also emits 5mC/5hmC; the filter keeps 6mA.
-              // displayMode is not a slot on this display; fixed height and
+              // compactness is not a slot on this display; fixed height and
               // mark.height make the rows compact.
               heightMode: 'fixed',
               pileup: {

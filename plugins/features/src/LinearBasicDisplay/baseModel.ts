@@ -125,7 +125,7 @@ import {
 
 import type { IsoformPicks } from '../RenderFeatureDataRPC/isoformPicks.ts'
 import type {
-  DisplayMode,
+  Compactness,
   GeneGlyphSettings,
   SubfeatureLabels,
 } from '../RenderFeatureDataRPC/renderConfig.ts'
@@ -999,9 +999,18 @@ export default function baseStateModelFactory(
     .actions(self => ({
       /**
        * #action
+       * Write `compactness`, the size preset.
        */
-      setDisplayMode(value: DisplayMode) {
-        setConf(self, 'displayMode', value)
+      setCompactness(value: Compactness) {
+        setConf(self, 'compactness', value)
+      },
+
+      /**
+       * #action
+       * Write `collapsed`: every feature on one row, or stacked.
+       */
+      setCollapsed(value: boolean) {
+        setConf(self, 'collapsed', value)
       },
 
       /**

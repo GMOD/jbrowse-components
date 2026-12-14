@@ -132,7 +132,7 @@ export function crossoverHighlights(opts: TrioCrossover): Annotation[] {
 // videos/variants.ts.
 const TRIO_GENE_LANE = {
   trackId: 'ncbi_refseq_109_hg38_latest',
-  displayMode: 'compact',
+  compactness: 'compact',
   filter: ['geneLike'],
   height: 80,
 }

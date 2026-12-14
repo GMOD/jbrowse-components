@@ -137,7 +137,7 @@ test('a v4 LinearVariantDisplay config lifts its record settings to records', ()
       maxHeight: 900,
     },
   })
-  expect(readConfObject(conf, ['records', 'displayMode'])).toBe('compact')
+  expect(readConfObject(conf, ['records', 'compactness'])).toBe('compact')
   expect(readConfObject(conf, ['records', 'mark', 'height'])).toBe(7)
   expect(readConfObject(conf, ['records', 'maxFeatureScreenDensity'])).toBe(0.5)
   expect(readConfObject(conf, ['records', 'labels', 'name', 'show'])).toBe(

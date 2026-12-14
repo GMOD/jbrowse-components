@@ -197,7 +197,7 @@ view.navToLocString('BRCA1') // async; a gene name goes through text search and
 // a name hitting several places resolves false without moving, and the settle's
 // dialog.searchPicker lists the places
 await view.launchTrack('mytrack', {
-  settings: { height: 300, displayMode: 'compact' },
+  settings: { height: 300, compactness: 'compact' },
 })
 view.hideTrack('mytrack')
 // a shown track's live display model (getters are rich) — find by trackId,
@@ -316,7 +316,7 @@ on a field.
   `section`: `section:"setColor"` returns that one line, where the section
   holding it is the whole getter or action list, and the page's contents lists
   how many characters that is.
-- A track too tall for the window needs a height strategy, not `displayMode`: a
+- A track too tall for the window needs a height strategy, not `compactness`: a
   display may take `heightMode` `fit` or `grow`, and `compact` only shrinks each
   feature. `describeSlots` lists both.
 - The `drawer` in `jb.sessionSummary()` is the widget panel, and it reports the
@@ -367,7 +367,7 @@ More detail on the building helpers:
 ```js
 // make every shown track compact
 for (const t of jb.session.views.flatMap(v => v.tracks ?? [])) {
-  t.applyDisplaySettings({ displayMode: 'compact' })
+  t.applyDisplaySettings({ compactness: 'compact' })
 }
 return jb.waitReady(30000)
 ```

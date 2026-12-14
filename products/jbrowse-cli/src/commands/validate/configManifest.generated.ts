@@ -3417,8 +3417,12 @@ export const configManifest: ConfigManifest = {
           "writes": "members"
         },
         {
-          "name": "displayMode",
-          "type": "displayMode"
+          "name": "compactness",
+          "type": "compactness"
+        },
+        {
+          "name": "collapsed",
+          "type": "boolean"
         },
         {
           "name": "facet",
@@ -3618,6 +3622,7 @@ export const configManifest: ConfigManifest = {
         "color2",
         "color3",
         "featureHeight",
+        "displayMode",
         "transcriptTypes",
         "geneGlyphMode",
         "containerTypes",
@@ -3639,12 +3644,6 @@ export const configManifest: ConfigManifest = {
         "maxHeight",
         "impliedUTRs"
       ],
-      "legacyValues": {
-        "displayMode": [
-          "reducedRepresentation",
-          "collapse"
-        ]
-      },
       "aliases": [
         "LinearFeatureDisplay"
       ],
@@ -7430,8 +7429,12 @@ export const configManifest: ConfigManifest = {
               "type": "number"
             },
             {
-              "name": "displayMode",
-              "type": "(RecordsDisplayMode | undefined)"
+              "name": "compactness",
+              "type": "(RecordsCompactness | undefined)"
+            },
+            {
+              "name": "collapsed",
+              "type": "boolean"
             },
             {
               "name": "mark",
@@ -7540,6 +7543,9 @@ export const configManifest: ConfigManifest = {
               "writes": "members"
             }
           ],
+          "legacyKeys": [
+            "displayMode"
+          ],
           "schema": "RecordsBand",
           "writes": "members"
         },
@@ -7582,6 +7588,7 @@ export const configManifest: ConfigManifest = {
         "mouseover",
         "jexlFilters",
         "renderer",
+        "displayMode",
         "featureHeight",
         "showLabels",
         "showDescriptions",

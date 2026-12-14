@@ -2,7 +2,8 @@ import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { sectionFacetConfigSchema } from '@jbrowse/display-kit/sectionFacetConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
-  DISPLAY_MODES,
+  COMPACTNESS_VALUES,
+  displayModeSlots,
   featureDescriptionLabelConfigSchema,
   featureGateConfigSchemaFields,
   featureMarkConfigSchema,
@@ -42,7 +43,8 @@ import {
  * feature track's rows on it: zoom to, get sequence, copy.
  *
  * The record settings are a feature track's, spelt as `LinearBasicDisplay`
- * spells them: `displayMode` and `mark.height` size each record, `facet`
+ * spells them: `compactness` and `mark.height` size each record,
+ * `collapsed` packs them onto one row, `facet`
  * stacks the records in labelled sections, one per value of a record field,
  * and `tooltip.field` names the record's line in the hover tooltip.
  *
@@ -53,7 +55,7 @@ import {
  * ```js
  * {
  *   type: 'LinearVariantDisplay',
- *   records: { displayMode: 'collapsed', facet: 'INFO.CLNSIG' },
+ *   records: { collapsed: true, facet: 'INFO.CLNSIG' },
  * }
  * ```
  */
@@ -83,11 +85,20 @@ export const recordsBandConfigSchema = ConfigurationSchema(
      * Unset, `compact` over genotype rows, keeping the band over them tight,
      * and `normal` with no rows, as on a feature track.
      */
-    displayMode: {
+    compactness: {
       type: 'maybeStringEnum',
-      model: types.enumeration('RecordsDisplayMode', [...DISPLAY_MODES]),
+      model: types.enumeration('RecordsCompactness', [...COMPACTNESS_VALUES]),
       description:
-        'Record height preset: `normal`, `compact` and `superCompact` shrink the rows, and `collapsed` packs every record onto one row with its labels hidden. Unset, `compact` over genotype rows and `normal` with none',
+        'Record height preset: `normal`, `compact` and `superCompact` shrink the body, the padding between rows and the label font. Unset, `compact` over genotype rows and `normal` with none',
+    },
+    /**
+     * #slot
+     */
+    collapsed: {
+      type: 'boolean',
+      defaultValue: false,
+      description:
+        'pack every record onto one row with its labels hidden, at the height `compactness` sets',
     },
     /**
      * #slot
@@ -143,5 +154,10 @@ export const recordsBandConfigSchema = ConfigurationSchema(
       { closed: true, plot: true },
     ),
   },
-  { closed: true, plot: true },
+  {
+    closed: true,
+    plot: true,
+    // permanent: launch links and ggjbrowse write the betas' one preset
+    retired: { displayMode: displayModeSlots },
+  },
 )

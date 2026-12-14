@@ -1,39 +1,33 @@
 import { LABEL_FONT_SIZE } from '../constants.ts'
 import { getSubfeatures, isCDS } from '../util.ts'
 
-import type { DisplayMode } from '../renderConfig.ts'
+import type { Compactness } from '../renderConfig.ts'
 import type { FeatureLayout, GlyphType, LayoutArgs } from '../types.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 // The worker returns geometry in normal-mode units and the main thread scales
 // every height/y by this factor, so compact/superCompact never re-fetch.
-export const HEIGHT_MULTIPLIERS: Record<DisplayMode, number> = {
+export const HEIGHT_MULTIPLIERS: Record<Compactness, number> = {
   normal: 1,
   compact: 0.6,
   superCompact: 0.3,
-  // collapsed stacks at full height; its density comes from the single row, not
-  // from a shorter body.
-  collapsed: 1,
 }
 
 // Gentler than HEIGHT_MULTIPLIERS, because reusing 0.6/0.3 would drop
 // superCompact labels to ~3px. This table also drives the row reservation, so a
 // change here is a layout change and not only a typography one.
-export const LABEL_FONT_MULTIPLIERS: Record<DisplayMode, number> = {
+export const LABEL_FONT_MULTIPLIERS: Record<Compactness, number> = {
   normal: 1,
   compact: 0.75,
   superCompact: 0.65,
-  // collapsed never draws labels; the entry only keeps the Record exhaustive.
-  collapsed: 1,
 }
 
 // Compact modes tighten the gap between rows more than the body shrink alone
 // would.
-export const ROW_PADDING: Record<DisplayMode, number> = {
+export const ROW_PADDING: Record<Compactness, number> = {
   normal: 5,
   compact: 2,
   superCompact: 1,
-  collapsed: 5,
 }
 
 // A fraction of the gene's own box height rather than a pixel gap, so the whole
@@ -46,8 +40,8 @@ export function isoformGapPx(stack: { boxHeightPx: number }) {
   return stack.boxHeightPx * TRANSCRIPT_PADDING_RATIO
 }
 
-export function labelFontSize(displayMode: DisplayMode) {
-  return LABEL_FONT_SIZE * LABEL_FONT_MULTIPLIERS[displayMode]
+export function labelFontSize(compactness: Compactness) {
+  return LABEL_FONT_SIZE * LABEL_FONT_MULTIPLIERS[compactness]
 }
 
 export function sortByPosition(children: FeatureLayout[]) {

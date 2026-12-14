@@ -65,7 +65,7 @@
           "displayId": "reference_annotation-LinearBasicDisplay",
           "heightMode": "grow",
           "growMaxHeight": 170,
-          "displayMode": "compact"
+          "compactness": "compact"
         }
       ]
     },

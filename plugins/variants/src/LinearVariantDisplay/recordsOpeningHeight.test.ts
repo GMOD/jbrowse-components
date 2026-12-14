@@ -148,14 +148,14 @@ describe('over rows the band settles at a stack it packed', () => {
 
   test('not while the records collapse past the density budget', () => {
     const { display } = recordsDisplayAt(DENSE_OVER_PILE, 10)
-    expect(display.recordsPackMode).toBe('collapsed')
+    expect(display.recordsPackCollapsed).toBe(true)
     expect(display.recordsHeightHeld).toBe(false)
   })
 
   test('the zoom in that packs them settles it, every DEL shown', () => {
     const { display } = recordsDisplayAt(DENSE_OVER_PILE, 10)
     display.view.setNewView(0.5, 0)
-    expect(display.recordsPackMode).toBe('compact')
+    expect(display.recordsPackCollapsed).toBe(false)
     expect(display.recordsHeightHeld).toBe(true)
     expect(display.topBands.reserved.records).toBeGreaterThan(100)
   })

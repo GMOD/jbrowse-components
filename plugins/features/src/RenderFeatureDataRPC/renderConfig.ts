@@ -11,13 +11,13 @@ import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
 import type { ColorSetting } from '@jbrowse/display-kit/colorConfigSchema'
 
 export {
-  DISPLAY_MODES,
-  DISPLAY_MODE_OPTIONS,
+  COMPACTNESS_OPTIONS,
+  COMPACTNESS_VALUES,
   SUBFEATURE_LABELS,
   SUBFEATURE_LABEL_OPTIONS,
-  isDisplayMode,
+  isCompactness,
 } from './displayModes.ts'
-export type { DisplayMode, SubfeatureLabels } from './displayModes.ts'
+export type { Compactness, SubfeatureLabels } from './displayModes.ts'
 
 // The worker evaluates every feature up front, so an unguarded throw from a bad
 // jexl expression would fail the entire track render. `null` degrades to
@@ -75,8 +75,8 @@ export const GENE_LIKE_FIELD = 'geneLike'
 // Fully enumerated — no index signature, so a typo on any property is a type
 // error rather than silently typing as `unknown`.
 export type DisplayConfig = {
-  // displayMode is NOT sent to the worker: the main thread applies
-  // compact/superCompact height scaling, so switching modes skips an RPC
+  // `compactness` and `collapsed` are NOT sent to the worker: the main thread
+  // scales the heights and packs the rows, so switching either skips an RPC
   // round-trip. Track height is not sent either — the fit ladder trims isoforms
   // where it can see the packing.
   transcriptMode: 'auto' | 'all' | 'representative'

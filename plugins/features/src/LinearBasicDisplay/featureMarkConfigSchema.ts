@@ -18,9 +18,9 @@ export const featureMarkConfigSchema = ConfigurationSchema(
   {
     /**
      * #slot
-     * The main body's height in px under `displayMode: 'normal'`; compact
-     * draws it at 0.6 of this and superCompact at 0.3, on the main thread, so
-     * a preset never refetches.
+     * The main body's height in px under `compactness: 'normal'`. The worker
+     * reads it, so a new height refetches; compact draws it at 0.6 of this
+     * and superCompact at 0.3 on the main thread, so a preset never does.
      */
     height: {
       type: 'number',

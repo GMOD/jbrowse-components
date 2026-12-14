@@ -34,7 +34,7 @@ const view = (
     {
       trackId: 'hg38_ncbiRefSeq_ucsc',
       transcripts: { mode: 'representative' },
-      displayMode: 'compact',
+      compactness: 'compact',
       height: genesHeight,
     },
     {

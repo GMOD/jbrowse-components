@@ -333,7 +333,7 @@ test.each([
     1,
   ],
   ['LinearReadCloudDisplay', ['pileup', 'mismatches', 'show'], false],
-  ['LinearVariantDisplay', ['records', 'displayMode'], 'compact'],
+  ['LinearVariantDisplay', ['records', 'compactness'], 'compact'],
   ['LinearVariantDisplay', ['records', 'mark', 'height'], 7],
   ['LinearVariantDisplay', ['records', 'maxFeatureScreenDensity'], 5],
   ['LinearVariantDisplay', ['records', 'labels', 'name', 'show'], false],

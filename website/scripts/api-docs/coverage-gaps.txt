@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1233)
+# model members with no description (1231)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -610,7 +610,6 @@ LinearFeatureBaseDisplay.clearSolo
 LinearFeatureBaseDisplay.colorByAttribute
 LinearFeatureBaseDisplay.colorByFrame
 LinearFeatureBaseDisplay.contentHeight
-LinearFeatureBaseDisplay.displayMode
 LinearFeatureBaseDisplay.effectiveShowDescriptions
 LinearFeatureBaseDisplay.endAnimation
 LinearFeatureBaseDisplay.expandedGeneIdSet
@@ -653,7 +652,6 @@ LinearFeatureBaseDisplay.scrollContentHeight
 LinearFeatureBaseDisplay.scrollExtentMaxY
 LinearFeatureBaseDisplay.scrollViewportHeight
 LinearFeatureBaseDisplay.selectFeatureById
-LinearFeatureBaseDisplay.setDisplayMode
 LinearFeatureBaseDisplay.setHover
 LinearFeatureBaseDisplay.setMorphProgress
 LinearFeatureBaseDisplay.setSequenceHoverPosition

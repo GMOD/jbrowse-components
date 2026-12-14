@@ -51,18 +51,18 @@ function subMenuLabels(menu: MenuItem[], label: string) {
   return item && 'subMenu' in item ? labelsOf(resolveSubMenu(item)) : []
 }
 
-describe('records.displayMode', () => {
+describe('records.compactness and records.collapsed', () => {
   test('unset, compact over rows and normal with none', () => {
-    expect(recordsDisplayAt(KIT, 51).display.recordsDisplayMode).toBe('compact')
+    expect(recordsDisplayAt(KIT, 51).display.recordsCompactness).toBe('compact')
     expect(
-      recordsDisplayAt(KIT, 51, {}, false).display.recordsDisplayMode,
+      recordsDisplayAt(KIT, 51, {}, false).display.recordsCompactness,
     ).toBe('normal')
   })
 
   test('collapsed packs every record onto one row with no label', () => {
     const stacked = recordsDisplayAt(KIT, 51).display
     expect(new Set(items(stacked).map(i => i.topPx)).size).toBeGreaterThan(1)
-    const { display } = recordsDisplayAt(KIT, 51, { displayMode: 'collapsed' })
+    const { display } = recordsDisplayAt(KIT, 51, { collapsed: true })
     expect(new Set(items(display).map(i => i.topPx))).toEqual(new Set([0]))
     expect(display.recordsRenderedLabels.showLabels).toBe(false)
     expect(display.topBands.reserved.records).toBeLessThan(
@@ -70,15 +70,27 @@ describe('records.displayMode', () => {
     )
   })
 
-  test('a written mode holds with no rows too', () => {
+  test('a written compactness holds with no rows too', () => {
     const { display } = recordsDisplayAt(
       KIT,
       51,
-      { displayMode: 'superCompact' },
+      { compactness: 'superCompact' },
       false,
     )
-    expect(display.recordsDisplayMode).toBe('superCompact')
-    expect(display.recordsLayoutInputs.displayMode).toBe('superCompact')
+    expect(display.recordsCompactness).toBe('superCompact')
+    expect(display.recordsLayoutInputs.compactness).toBe('superCompact')
+  })
+
+  test("the betas' records.displayMode lifts into the two slots", () => {
+    const collapsed = recordsDisplayAt(KIT, 51, { displayMode: 'collapsed' })
+    expect(collapsed.display.recordsCollapsed).toBe(true)
+    const compact = recordsDisplayAt(KIT, 51, { displayMode: 'superCompact' })
+    expect(compact.display.recordsCompactness).toBe('superCompact')
+    expect(compact.display.recordsCollapsed).toBe(false)
+    const topLevel = recordsDisplayAt(KIT, 51, {}, true, {
+      displayMode: 'collapsed',
+    })
+    expect(topLevel.display.recordsCollapsed).toBe(true)
   })
 })
 
@@ -278,8 +290,8 @@ describe('the record menus', () => {
     expect(subMenuLabels(menu, 'Group by')).toEqual(['None', 'Field...'])
     display.setRecordsLabelShow('description', false)
     expect(display.recordsLabels.description).toBe('')
-    display.setRecordsDisplayMode('collapsed')
-    expect(display.recordsDisplayMode).toBe('collapsed')
+    display.setRecordsCollapsed(true)
+    expect(display.recordsCollapsed).toBe(true)
   })
 
   test('over rows, Row height is the one height menu, drawn band or not', () => {
@@ -370,7 +382,7 @@ describe('the record menus', () => {
 })
 
 test('maxBottom of a collapsed band is one row', () => {
-  const { display } = recordsDisplayAt(KIT, 51, { displayMode: 'collapsed' })
+  const { display } = recordsDisplayAt(KIT, 51, { collapsed: true })
   expect(maxBottom(display.recordsLaidOutDataMap)).toBe(boxHeight(display))
 })
 

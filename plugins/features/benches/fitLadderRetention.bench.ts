@@ -37,7 +37,8 @@ const baseInputs: LayoutInputs = {
   bpPerPx: 20,
   showLabels: true,
   showDescriptions: false,
-  displayMode: 'normal',
+  compactness: 'normal',
+  collapsed: false,
   pinnedFeatureIds: new Set(),
   expandedGeneIds: new Set(),
 }

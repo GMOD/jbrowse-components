@@ -47,7 +47,7 @@ import { docRelative, docsDir } from './paths.ts'
 // entry are linked, and a sub-schema slot has no kind to name — it links its
 // schema's page where one documents it, and shows its source otherwise:
 //   | <span id="slot-unit">**unit**</span><br>[`stringEnum`](...) (read, chain) = <code>'read'</code> | ...
-//   | <span id="slot-displaymode">**displayMode**</span><br>`maybeStringEnum` (normal, compact) = <code>'normal'</code> | ...
+//   | <span id="slot-compactness">**compactness**</span><br>`maybeStringEnum` (normal, compact) = <code>'normal'</code> | ...
 //   | <span id="slot-facet">**facet**</span><br>[Facet](../facet) | ...
 //   | <span id="slot-marks">**marks**</span><br><code>types.array(markSchema)</code> | ...
 // Matching only the linked form silently drops every `maybeStringEnum` /
@@ -259,7 +259,7 @@ function assertInventoryParsed(
   const problems: string[] = []
   const canaries: [string, string][] = [
     ['marks.encoding.shape.value', 'stringEnum'], // linked spelling, dotted name
-    ['displayMode', 'stringEnum'], // bare spelling
+    ['compactness', 'stringEnum'], // bare spelling
     ['field', 'string'], // bare, non-enum
     ['height', 'number'], // linked, non-enum
     ['facet', SUB_SCHEMA_KIND], // a sub-schema

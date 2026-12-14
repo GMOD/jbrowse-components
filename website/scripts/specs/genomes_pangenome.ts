@@ -39,7 +39,7 @@ export function portalGraphLaunch({
           {
             trackId: 'hg38_ncbiRefSeq_ucsc',
             transcripts: { mode: 'representative' },
-            displayMode: 'compact',
+            compactness: 'compact',
             height: 60,
           },
           graphTrack('hprc_minigraph_segments', {
@@ -138,7 +138,7 @@ export function portalLanesView({
       {
         trackId: 'hg38_ncbiRefSeq_ucsc',
         transcripts: { mode: 'representative' },
-        displayMode: 'compact',
+        compactness: 'compact',
         height: 60,
       },
       {

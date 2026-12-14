@@ -378,12 +378,12 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
               tracks: [
                 {
                   ...GENE_TRACK,
-                  displayMode: 'compact',
+                  compactness: 'compact',
                   height: 50,
                 },
                 {
                   trackId: TRUTH_SET,
-                  records: { displayMode: 'collapsed' },
+                  records: { collapsed: true },
                   height: 30,
                 },
                 {
@@ -408,12 +408,12 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
               tracks: [
                 {
                   trackId: 'der3_segments',
-                  displayMode: 'compact',
+                  compactness: 'compact',
                 },
                 {
                   ...GENE_TRACK,
                   trackId: DER3_GENES_TRACK.trackId,
-                  displayMode: 'compact',
+                  compactness: 'compact',
                   height: 74,
                 },
               ],
@@ -477,10 +477,10 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
               // junctions, 457 bp apart.
               loc: 'chr3:25358500-25360100 chr10:58717200-58717920 chr12:72272880-72273520',
               tracks: [
-                { ...GENE_TRACK, displayMode: 'compact', height: 55 },
+                { ...GENE_TRACK, compactness: 'compact', height: 55 },
                 {
                   trackId: TRUTH_SET,
-                  records: { displayMode: 'collapsed' },
+                  records: { collapsed: true },
                   height: 30,
                 },
                 // No soft clipping: clipped ONT tails fill the chr3 window with
@@ -521,7 +521,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
                 {
                   ...GENE_TRACK,
                   trackId: DER3_GENES_TRACK.trackId,
-                  displayMode: 'compact',
+                  compactness: 'compact',
                   height: 95,
                 },
                 // 15 of the 46 records here are secondary. flagExclude drops
@@ -790,7 +790,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           trackId: 'K562_star_fusion',
           // Collapsed drops labels: both records read `NUP214--XKR3` and
           // overprint at this zoom.
-          records: { displayMode: 'collapsed' },
+          records: { collapsed: true },
           height: 30,
         },
         {

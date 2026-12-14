@@ -45,8 +45,9 @@ export type { Region } from '@jbrowse/core/util'
  * GPU-accelerated feature display with gene-specific UI on top of the shared
  * canvas base display (`LinearFeatureBaseDisplay`).
  * #example
- * A `FeatureTrack` with compact features. `displayMode` is `normal`,
- * `compact`, `superCompact` or `collapsed` (one row):
+ * A `FeatureTrack` with compact features on one row. `compactness` is
+ * `normal`, `compact` or `superCompact`; `collapsed` packs every feature onto
+ * one row and hides the labels:
  * ```js
  * {
  *   type: 'FeatureTrack',
@@ -62,7 +63,8 @@ export type { Region } from '@jbrowse/core/util'
  *       type: 'LinearBasicDisplay',
  *       displayId: 'genes-LinearBasicDisplay',
  *       height: 200,
- *       displayMode: 'compact',
+ *       compactness: 'compact',
+ *       collapsed: true,
  *     },
  *   ],
  * }

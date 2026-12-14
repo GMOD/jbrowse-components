@@ -390,7 +390,7 @@ clinical significance, served by UCSC as a bigBed:
     "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarCnv.bb"
   },
   "displayDefaults": {
-    "displayMode": "compact",
+    "compactness": "compact",
     "filter": ["jexl:feature._varLen < 50000"]
   }
 }

@@ -259,11 +259,11 @@ describe('the band on a display', () => {
     ])
     const sparse = recordsDisplayAt(snvs, 2).display
     const dense = recordsDisplayAt(snvs, 40).display
-    expect(sparse.recordsPackMode).toBe('compact')
+    expect(sparse.recordsPackCollapsed).toBe(false)
     expect(dense.recordsLabelDensityPerPx).toBeGreaterThan(
       dense.configuredMaxFeatureScreenDensity,
     )
-    expect(dense.recordsPackMode).toBe('collapsed')
+    expect(dense.recordsPackCollapsed).toBe(true)
     const tops = dense.recordsLaidOutDataMap
       .get(0)!
       .flatbushItems.map(i => i.topPx)

@@ -250,7 +250,7 @@ function strainGeneLane(trackId: string) {
   return {
     trackId,
     filter: ['geneLike'],
-    displayMode: 'compact',
+    compactness: 'compact',
     height: 60,
   }
 }
@@ -488,7 +488,7 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
             {
               trackId: 'K12_genes',
               filter: ['geneLike'],
-              displayMode: 'compact',
+              compactness: 'compact',
               height: 60,
             },
             graphTrack(ECOLI_SEGMENTS_TRACK, {

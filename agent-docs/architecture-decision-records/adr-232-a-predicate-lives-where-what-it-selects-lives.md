@@ -90,7 +90,8 @@ value menu actions keep in step is "just duplicated in config"; he wants a
 | MultiWay `lane` as `row` | The lane is that display's own unit |
 | Respelling `minBpPerPx: 0` or an absent field's `''` | 0 is no minimum, and `''` is every absent field |
 
-Later, each with a lift: canvas `displayMode` (size presets and `collapsed`), a
+Later, each with a lift: canvas `displayMode` (now `compactness` and
+`collapsed`), a
 multi-row `rowHeight: 0` as `heightMode: 'fit'`, a MultiWay `ribbons` object.
 
 ## Consequences

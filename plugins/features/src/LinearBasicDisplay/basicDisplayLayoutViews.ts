@@ -8,7 +8,7 @@ import { labelVisibility } from './showLabelsMode.ts'
 import { resolvedGeneGlyphMode } from './transcriptMode.ts'
 
 import type {
-  DisplayMode,
+  Compactness,
   SubfeatureLabels,
 } from '../RenderFeatureDataRPC/displayModes.ts'
 import type { SectionStamp } from '../RenderFeatureDataRPC/rpcTypes.ts'
@@ -40,9 +40,18 @@ export function featureDisplayConfigViews(self: {
 
     /**
      * #getter
+     * The size preset each feature's body, padding and label font scale by.
      */
-    get displayMode(): DisplayMode {
-      return getConf(self, 'displayMode')
+    get compactness(): Compactness {
+      return getConf(self, 'compactness')
+    },
+
+    /**
+     * #getter
+     * Every feature on one row, its labels hidden.
+     */
+    get collapsed(): boolean {
+      return getConf(self, 'collapsed')
     },
 
     /**
@@ -58,7 +67,7 @@ export function featureDisplayConfigViews(self: {
      * #getter
      */
     get labelFontSize() {
-      return labelFontSize(this.displayMode)
+      return labelFontSize(this.compactness)
     },
 
     /**
@@ -109,13 +118,13 @@ export function hiddenSectionViews(self: {
 }
 
 /**
- * What the glyph views read: a `LinearBasicDisplay`'s config, its resolved
- * `displayMode` and the zoom its view is at, or the zoom a static export
+ * What the glyph views read: a `LinearBasicDisplay`'s config, whether it is
+ * `collapsed`, and the zoom its view is at, or the zoom a static export
  * lays out at.
  */
 export interface BasicDisplayGlyphHost {
   configuration: LinearBasicDisplayConfig
-  displayMode: DisplayMode
+  collapsed: boolean
   host: { bpPerPx: number }
 }
 
@@ -168,7 +177,7 @@ export function basicDisplayGlyphViews(self: BasicDisplayGlyphHost) {
      * none while collapsed, since the label is baked in the worker.
      */
     get effectiveSubfeatureLabels(): SubfeatureLabels {
-      return self.displayMode === 'collapsed' ? 'none' : this.subfeatureLabels
+      return self.collapsed ? 'none' : this.subfeatureLabels
     },
 
     /**
@@ -211,7 +220,8 @@ export interface BasicDisplayLayoutHost {
     number,
     { flatbushItems: readonly { featureId: string; gene?: boolean }[] }
   >
-  displayMode: DisplayMode
+  compactness: Compactness
+  collapsed: boolean
   showNames: boolean
   showDescriptions: boolean
   visibleFeatureDensityPerPx: number
@@ -283,7 +293,7 @@ export function basicDisplayLayoutViews(self: BasicDisplayLayoutHost) {
       return labelVisibility({
         name: self.showNames && rowsCarryLabels,
         description: self.showDescriptions && rowsCarryLabels,
-        collapsed: self.displayMode === 'collapsed',
+        collapsed: self.collapsed,
         density: this.labelDensityPerPx,
         geneDensity: () => this.geneLabelDensityPerPx,
       })
@@ -330,7 +340,8 @@ export function basicDisplayLayoutViews(self: BasicDisplayLayoutHost) {
     get layoutInputs() {
       return {
         bpPerPx: self.host.coarseBpPerPx,
-        displayMode: self.displayMode,
+        compactness: self.compactness,
+        collapsed: self.collapsed,
         pinnedFeatureIds: self.layoutPinnedFeatureIdSet,
         expandedGeneIds: self.expandedGeneIdSet,
         facet: self.facet,

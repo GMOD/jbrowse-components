@@ -159,7 +159,8 @@ test('a feature overflowing off-screen in the target does not animate', () => {
 test('rowGeometrySignature separates two isoform counts', () => {
   const at = (maxIsoforms: number | undefined) =>
     rowGeometrySignature({
-      displayMode: 'normal',
+      compactness: 'normal',
+      collapsed: false,
       renderedShowLabels: true,
       renderedShowDescriptions: false,
       fitScale: 1,
@@ -177,7 +178,8 @@ test('rowGeometrySignature separates two isoform counts', () => {
 test('rowGeometrySignature separates gene names only from every name', () => {
   const at = (geneNamesOnly: boolean) =>
     rowGeometrySignature({
-      displayMode: 'normal',
+      compactness: 'normal',
+      collapsed: false,
       renderedShowLabels: true,
       renderedShowDescriptions: false,
       fitScale: 1,

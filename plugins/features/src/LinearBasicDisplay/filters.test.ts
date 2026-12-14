@@ -156,17 +156,18 @@ describe('feature display filters', () => {
     expect(display.configuredFilters()).toEqual([`jexl:get(feature,'score')>5`])
   })
 
-  it("a v4.3 session's trackDisplayMode lands in the displayMode slot", () => {
+  it("a v4.3 session's trackDisplayMode lands in compactness or collapsed", () => {
     const pluginManager = new PluginManager()
     registerLinearBasicDisplay(pluginManager)
     pluginManager.createPluggableElements()
     const { retiredState } = pluginManager.getDisplayType('LinearBasicDisplay')
     expect(retiredState!.lift({ trackDisplayMode: 'compact' })).toEqual({
-      displayMode: 'compact',
+      compactness: 'compact',
     })
-    expect(retiredState!.lift({ trackDisplayMode: 'collapse' })).toEqual({
-      displayMode: 'normal',
+    expect(retiredState!.lift({ trackDisplayMode: 'collapsed' })).toEqual({
+      collapsed: true,
     })
+    expect(retiredState!.lift({ trackDisplayMode: 'collapse' })).toEqual({})
   })
 
   // a bare string is a field that must hold, and a `jexl:` one is computed

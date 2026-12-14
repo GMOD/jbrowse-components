@@ -455,7 +455,8 @@ function stackArgument(title: string, name: string) {
 // track's top-level spelling `jbrowse_features` reads; the genotype rows'
 // settings stay behind.
 const RECORD_SETTINGS = [
-  'displayMode',
+  'compactness',
+  'collapsed',
   'mark',
   'labels',
   'facet',

@@ -1,11 +1,11 @@
 ---
 name: collapsed-mode-labels
-description: Making `displayMode: 'collapsed'` keep its feature names, which is what would let a labelled lane take one row — the solver-not-a-row constraint, the stability-under-pan constraint, and the four consumers that have to agree on the answer.
+description: Making `collapsed: true` keep its feature names, which is what would let a labelled lane take one row — the solver-not-a-row constraint, the stability-under-pan constraint, and the four consumers that have to agree on the answer.
 ---
 
 # Collapsed mode with labels
 
-`displayMode: 'collapsed'` packs one row and hides every name
+`collapsed: true` packs one row and hides every name
 (`showLabelsMode.ts`), so a lane whose content is its labels cannot take it
 (`cancer_sv/derivative_synteny`'s provenance lane takes `compact`).
 

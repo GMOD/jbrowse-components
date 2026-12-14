@@ -113,7 +113,7 @@ a file, and fails on a key it does not know.
 | `LinearBasicDisplay` | `color3` | `utrs.encoding.color.value` |
 |  | `containerTypes` | `containers.types` |
 |  | `displayDirectionalChevrons` | `chevrons.show` |
-|  | `displayMode: "collapse"`, `displayMode: "reducedRepresentation"` | `displayMode: "normal"` |
+|  | `displayMode` | `collapsed`, `compactness` |
 |  | `featureHeight` | `mark.height` |
 |  | `geneGlyphMode` | `transcripts.mode` |
 |  | `renderer` | `encoding.color.value`, `utrs.encoding.color.value` |
@@ -123,7 +123,7 @@ a file, and fails on a key it does not know.
 |  | type `LinearFeatureDisplay` | `LinearBasicDisplay` |
 |  | `color2`, `impliedUTRs`, `outline` | dropped |
 |  | `trackDisplayDirectionalChevrons` (session) | `chevrons.show` |
-|  | `trackDisplayMode` (session) | `displayMode` |
+|  | `trackDisplayMode` (session) | `collapsed`, `compactness` |
 |  | `trackGeneGlyphMode` (session) | `transcripts.mode` |
 |  | `trackShowDescriptions` (session) | `labels.description.show` |
 |  | `trackShowLabels` (session) | `labels.name.show` |
@@ -152,6 +152,7 @@ a file, and fails on a key it does not know.
 |  | `colorBy` (session) | `encoding.color.field` on `LinearSyntenyView` |
 |  | `minAlignmentLength` (session) | `filter` on `LinearSyntenyView` |
 | `LinearVariantDisplay` | `colorBy` | `rows.color` |
+|  | `displayMode`, `records.displayMode` | `records.collapsed`, `records.compactness` |
 |  | `featureHeight` | `records.mark.height` |
 |  | `maxFeatureScreenDensity` | `records.maxFeatureScreenDensity` |
 |  | `minorAlleleFrequencyFilter` | `filter` |

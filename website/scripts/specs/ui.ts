@@ -1720,7 +1720,7 @@ export const uiSpecs: ScreenshotSpec[] = [
           trackId: 'ncbi_gff_hg19',
           labels: { description: { show: false } },
           filter: ['geneLike', "jexl:feature.type!='pseudogene'"],
-          displayMode: 'compact',
+          compactness: 'compact',
           height: 80,
         },
         {

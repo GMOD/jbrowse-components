@@ -358,7 +358,7 @@ export interface DisplaySnapshot {
   height?: number
   forceLoad?: boolean
   mark?: { height?: number }
-  displayMode?: 'normal' | 'compact' | 'superCompact'
+  compactness?: 'normal' | 'compact' | 'superCompact'
   heightMode?: (typeof HEIGHT_MODES)[number]
   growMaxHeight?: number
   sort?:
@@ -580,7 +580,7 @@ const modifiers: Record<string, Modifier> = {
     },
   },
 
-  // alignments write `pileup.mark.height`, the feature display `displayMode`
+  // alignments write `pileup.mark.height`, the feature display `compactness`
   // or `mark.height`, the variant display the same under `records`
   featureHeight: {
     on: ['alignments', ...CANVAS],
@@ -608,7 +608,7 @@ const modifiers: Record<string, Modifier> = {
       } else {
         const record = preset
           ? {
-              displayMode: preset === 'super-compact' ? 'superCompact' : preset,
+              compactness: preset === 'super-compact' ? 'superCompact' : preset,
             }
           : { mark: { height } }
         if (category === 'variant') {

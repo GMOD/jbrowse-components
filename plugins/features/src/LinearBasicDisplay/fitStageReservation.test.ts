@@ -5,7 +5,7 @@ import {
   makeFlatbushItem,
   packStackedGenes,
 } from '../RenderFeatureDataRPC/testUtils.ts'
-import { displayModeMetrics } from './layoutInputs.ts'
+import { rowMetrics } from './layoutInputs.ts'
 import { maxBottom } from './layoutQueries.ts'
 import { createLoadedDisplay } from './testEnv.ts'
 
@@ -303,7 +303,7 @@ describe('the rung that packed a layout says what it reserved', () => {
           // label off this, so it has to be the size the pack reserved at —
           // zero on the rung that spends the below-label rows at no height.
           expect(display.renderedLabelFontSize).toBe(
-            displayModeMetrics(packed!).labelFontPx,
+            rowMetrics(packed!).labelFontPx,
           )
         }
         expectLevelsReached(shape, hasIsoforms, levels)

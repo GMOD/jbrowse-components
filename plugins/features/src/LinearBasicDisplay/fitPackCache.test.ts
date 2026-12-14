@@ -327,7 +327,8 @@ describe('the pack cache', () => {
     bpPerPx: 1,
     showLabels: true,
     showDescriptions: false,
-    displayMode: 'normal',
+    compactness: 'normal',
+    collapsed: false,
     pinnedFeatureIds: new Set<string>(),
     labelDecimation: 'fitWidth',
   }
@@ -390,7 +391,8 @@ describe('the pack cache', () => {
   for (const [change, data, config] of [
     ['the data', crowdedGenes(2), inputs],
     ['showLabels', rpcDataMap, { ...inputs, showLabels: false }],
-    ['displayMode', rpcDataMap, { ...inputs, displayMode: 'compact' }],
+    ['compactness', rpcDataMap, { ...inputs, compactness: 'compact' }],
+    ['collapsed', rpcDataMap, { ...inputs, collapsed: true }],
     ['bpPerPx', rpcDataMap, { ...inputs, bpPerPx: 4 }],
   ] as const) {
     it(`drops its packs when ${change} changes`, () => {
@@ -463,7 +465,8 @@ describe('the fit-only memos', () => {
       bpPerPx: 1,
       showLabels: true,
       showDescriptions: false,
-      displayMode: 'normal',
+      compactness: 'normal',
+      collapsed: false,
       pinnedFeatureIds: new Set<string>(),
     }
     const first = memo(regions, inputs)
@@ -491,7 +494,8 @@ describe('the fit-only memos', () => {
       bpPerPx: 1,
       showLabels: true,
       showDescriptions: false,
-      displayMode: 'normal',
+      compactness: 'normal',
+      collapsed: false,
       pinnedFeatureIds: new Set<string>(),
     }
     const both = new Map([
@@ -519,7 +523,8 @@ describe('the fit-only memos', () => {
       bpPerPx: 1,
       showLabels: true,
       showDescriptions: false,
-      displayMode: 'normal',
+      compactness: 'normal',
+      collapsed: false,
       pinnedFeatureIds: new Set<string>(),
     }
     const packs = cache(live, inputs)

@@ -25,15 +25,21 @@ function pluginManager() {
 
 const base = { type: 'LinearBasicDisplay', displayId: 'd' }
 
-test('a retired value in a constrained slot survives the display union', () => {
+test('a retired preset survives the display union as the slots it became', () => {
   const displays = types.array(
     pluginManager().pluggableConfigSchemaType('display'),
   )
-  expect(() =>
-    displays.create([{ ...base, displayMode: 'reducedRepresentation' }]),
-  ).not.toThrow()
-  expect(() => displays.create([{ ...base, displayMode: 'notAMode' }])).toThrow(
-    /displayMode/,
+  const [removed, collapsed, compact] = displays.create([
+    { ...base, displayMode: 'reducedRepresentation' },
+    { ...base, displayId: 'e', displayMode: 'collapsed' },
+    { ...base, displayId: 'f', displayMode: 'superCompact' },
+  ])
+  expect(readConfObject(removed!, 'compactness')).toBe('normal')
+  expect(readConfObject(collapsed!, 'collapsed')).toBe(true)
+  expect(readConfObject(compact!, 'compactness')).toBe('superCompact')
+  expect(readConfObject(compact!, 'collapsed')).toBe(false)
+  expect(() => displays.create([{ ...base, compactness: 'notAMode' }])).toThrow(
+    /compactness/,
   )
 })
 

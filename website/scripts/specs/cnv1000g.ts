@@ -73,7 +73,7 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
           assembly: 'hg38',
           loc: CCL3L1_WINDOW,
           tracks: [
-            { trackId: GENE_TRACK, displayMode: 'compact', height: 80 },
+            { trackId: GENE_TRACK, compactness: 'compact', height: 80 },
             {
               trackId: 'pur_cnv_ladder',
               height: 500,
@@ -96,7 +96,7 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
       tracks: [
         {
           trackId: GENE_TRACK,
-          displayMode: 'compact',
+          compactness: 'compact',
           // Gene records only: `geneLike` admits pseudogenes and leaves
           // the extra rows that overflow 80px.
           filter: [{ field: 'type', equal: 'gene' }],
@@ -125,7 +125,7 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
       tracks: [
         {
           trackId: 'ncbi_refseq_hg38',
-          displayMode: 'compact',
+          compactness: 'compact',
           height: 80,
         },
         {

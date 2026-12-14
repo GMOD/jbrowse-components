@@ -66,7 +66,8 @@ const base: LayoutInputs = {
   bpPerPx: 1,
   showLabels: true,
   showDescriptions: false,
-  displayMode: 'normal',
+  compactness: 'normal',
+  collapsed: false,
   pinnedFeatureIds: new Set<string>(),
   facet: { field: 'strand', sort: [] },
 }

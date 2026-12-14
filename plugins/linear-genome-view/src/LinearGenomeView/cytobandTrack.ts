@@ -12,7 +12,7 @@ function cytobandTrackConf(assemblyName: string, adapter: unknown) {
     assemblyNames: [assemblyName],
     adapter,
     displayDefaults: {
-      displayMode: 'collapsed',
+      collapsed: true,
       height: 30,
       encoding: { color: 'gieStain' },
       legend: { show: false },

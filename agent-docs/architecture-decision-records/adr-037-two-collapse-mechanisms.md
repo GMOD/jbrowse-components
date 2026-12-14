@@ -1,9 +1,9 @@
 ---
 status: Accepted
-summary: "Two \"collapse\" mechanisms stay distinct — automatic sub-pixel density-collapse vs. explicit `displayMode: 'collapsed'`; don't auto-select the preset for dense data"
+summary: "Two \"collapse\" mechanisms stay distinct — automatic sub-pixel density-collapse vs. explicit `collapsed: true`; don't auto-select it for dense data"
 ---
 
-# ADR-037: Two "collapse" mechanisms — automatic density-collapse vs. explicit `displayMode: 'collapsed'`
+# ADR-037: Two "collapse" mechanisms — automatic density-collapse vs. explicit `collapsed: true`
 
 ## Status
 
@@ -32,15 +32,16 @@ Two things put canvas features on one row, and they share a word.
   `DENSITY_COLLAPSE_DEPTH` (25) marks deep. Zoom in, or thin the data, and it
   stacks. `PILEUP_FADE_DEPTH` (3) then fades marks drawn over on their committed
   row.
-- **`displayMode: 'collapsed'`**: every feature on row 0, every label
-  suppressed, whatever its width. A user's choice.
+- **`collapsed: true`**: every feature on row 0, every label suppressed,
+  whatever its width, at the body height `compactness` sets. A user's choice.
+  It was a fourth `displayMode` preset until 2026-12-14, when the preset split
+  into `collapsed` and `compactness`, as alignments' `pileup.collapsed` is.
 
 ## Decision
 
 Keep them separate, and **do not auto-promote a dense track to
-`displayMode: 'collapsed'`.** The automatic one collapses only what no stack
-could show, keeps labels where they fit, and shows density; the preset discards
-all three.
+`collapsed: true`.** The automatic one collapses only what no stack could show,
+keeps labels where they fit, and shows density; the setting discards all three.
 
 - **The packer reserves the box the renderer paints**, the minimum width
   included. Reserving the raw bp span let two sub-pixel marks take row 0 and one

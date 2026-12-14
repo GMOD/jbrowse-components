@@ -81,7 +81,7 @@ describe('the Y morph autorun decides for itself', () => {
     expect(env.display.morphFromTops).toBeDefined()
     const before = tops(env.display)
 
-    env.display.setDisplayMode('compact')
+    env.display.setCompactness('compact')
 
     expect(movedIds(before, tops(env.display)).length).toBeGreaterThan(0)
     expect(env.display.morphFromTops).toBeUndefined()

@@ -103,7 +103,7 @@ function hg38GeneLane(height: number) {
   return {
     trackId: 'hg38_ncbiRefSeq_ucsc',
     transcripts: { mode: 'representative' },
-    displayMode: 'compact',
+    compactness: 'compact',
     height,
   }
 }
@@ -184,7 +184,7 @@ const HPRC_BUBBLE_SCORE_SESSION_TRACK = {
 function cytobandLane() {
   return {
     trackId: 'hg38_cytobands_ucsc',
-    displayMode: 'collapsed',
+    collapsed: true,
     labels: { name: { show: false }, description: { show: false } },
     encoding: {
       color: {

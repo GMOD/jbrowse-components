@@ -91,7 +91,8 @@ export interface FeatureBandHost {
   layoutInputs: Pick<
     LayoutInputs,
     | 'bpPerPx'
-    | 'displayMode'
+    | 'compactness'
+    | 'collapsed'
     | 'pinnedFeatureIds'
     | 'facet'
     | 'hiddenGroupKeys'

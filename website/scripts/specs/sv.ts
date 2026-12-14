@@ -1317,7 +1317,7 @@ export const svSpecs: ScreenshotSpec[] = [
             {
               trackId: 'hg38_ncbiRefSeq_ucsc',
               transcripts: { mode: 'representative' },
-              displayMode: 'compact',
+              compactness: 'compact',
               height: 90,
             },
             {
@@ -1404,7 +1404,7 @@ export const svSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'grch38_cytobands',
-              displayMode: 'collapsed',
+              collapsed: true,
               height: 30,
             },
             HG008_BICSEQ2_LANE,

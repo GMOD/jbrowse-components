@@ -2,6 +2,7 @@ import { applyRetiredSpellings } from '@jbrowse/core/configuration'
 import { retiredFilterState } from '@jbrowse/core/util/jexlFilters'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 
+import { isCompactness } from '../RenderFeatureDataRPC/displayModes.ts'
 import {
   SHOW_LABELS_MODES,
   modeCanShowDescription,
@@ -69,12 +70,17 @@ function liftRenderer(renderer: unknown): Record<string, unknown> {
   })
 }
 
-// The removed `reducedRepresentation` and `collapse` values map to `normal`
-// so old configs pass the narrowed enum.
-function normalizeDisplayMode(value: unknown) {
-  return value === 'reducedRepresentation' || value === 'collapse'
-    ? 'normal'
-    : value
+/**
+ * The one `displayMode` preset as the two settings it became: `collapsed` is
+ * `collapsed: true`, a size is `compactness`. v4's removed
+ * `reducedRepresentation` and `collapse` read as the default, `normal`.
+ */
+export function displayModeSlots(mode: unknown) {
+  return mode === 'collapsed'
+    ? { collapsed: true }
+    : isCompactness(mode)
+      ? { compactness: mode }
+      : {}
 }
 
 // v4's menu toggles, each shadowing the renderer slot it names without `track`
@@ -87,7 +93,7 @@ const V4_TRACK_SETTINGS = {
 
 /**
  * A v4 session's display-instance state: `jexlFiltersSetting`, the feature
- * height preset `trackDisplayMode`, which the config slot `displayMode` holds
+ * height preset `trackDisplayMode`, which `compactness` and `collapsed` hold
  * now, the gene glyph mode as `transcripts.mode`, and the label and chevron toggles, lifted as the
  * renderer slot each shadowed. `trackMaxHeight` drops, as `maxHeight` does.
  */
@@ -101,9 +107,7 @@ export const retiredBasicState: RetiredDisplayState = {
   ],
   lift: instance => ({
     ...retiredFilterState.lift(instance),
-    ...(typeof instance.trackDisplayMode === 'string'
-      ? { displayMode: normalizeDisplayMode(instance.trackDisplayMode) }
-      : {}),
+    ...displayModeSlots(instance.trackDisplayMode),
     ...(typeof instance.trackGeneGlyphMode === 'string'
       ? {
           transcripts: {
@@ -141,6 +145,8 @@ export const basicRetired: Record<
   // v4's per-feature height callback drops; `mark.height` is a number
   featureHeight: (height: unknown) =>
     isJexl(height) ? {} : { mark: { height } },
+  // permanent: launch links and ggjbrowse write the betas' one preset
+  displayMode: displayModeSlots,
   transcriptTypes: (types: unknown) => ({ transcripts: { types } }),
   // permanent: jb2hubs share links write the top-level spelling
   geneGlyphMode: (mode: unknown) => ({
@@ -190,12 +196,4 @@ function labelsShown(value: unknown) {
 
 function isShowLabelsMode(value: unknown): value is ShowLabelsMode {
   return SHOW_LABELS_MODES.includes(value as ShowLabelsMode)
-}
-
-export function migrateBasicConfigSnapshot(snap: Record<string, unknown>) {
-  const result = { ...snap }
-  if (result.displayMode !== undefined) {
-    result.displayMode = normalizeDisplayMode(result.displayMode)
-  }
-  return result
 }

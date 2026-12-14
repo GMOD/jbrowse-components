@@ -221,7 +221,7 @@ test('a v4 feature display keeps its label, glyph and chevron toggles', async ()
   expect(display.subfeatureLabels).toBe('below')
   expect(display.transcriptMode).toBe('representative')
   expect(display.showChevrons).toBe(false)
-  expect(display.displayMode).toBe('compact')
+  expect(display.compactness).toBe('compact')
 })
 
 test('a v4 view with its gridlines off opens with no grid, and its highlight toggles drop without a warning', async () => {

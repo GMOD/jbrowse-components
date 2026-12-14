@@ -657,7 +657,7 @@
         "tracks": [
           {
             "trackId": "hg38-ncbiRefSeqCurated",
-            "displayMode": "compact",
+            "compactness": "compact",
             "height": 70
           },
           {

@@ -35,8 +35,8 @@ A VCF's records over `regions` as the variant display draws them with no
 sample rows, its records band the whole track, in the tables
 `featureTables` gives a feature track: `display` is the
 `LinearVariantDisplay`'s config as a VariantTrack's `displays` entry writes
-it, its record settings under `records` (`displayMode`, `mark`, `labels`,
-`facet`, `tooltip.field`), `encoding.color`, `filter`, `heightMode`,
+it, its record settings under `records` (`compactness`, `collapsed`,
+`mark`, `labels`, `facet`, `tooltip.field`), `encoding.color`, `filter`, `heightMode`,
 `height` and `growMaxHeight` top-level. Each record takes the band's color,
 its SV class's or `featureDefaultColor` under no picked `encoding.color`,
 and the key lists the classes the placed records hold, as the browser's

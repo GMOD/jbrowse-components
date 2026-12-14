@@ -648,7 +648,7 @@ segment, and a feature track over it colors each segment by their count:
     "format": 2
   },
   "displayDefaults": {
-    "displayMode": "collapsed",
+    "collapsed": true,
     "labels": { "name": { "show": false }, "description": { "show": false } },
     "encoding": {
       "color": {

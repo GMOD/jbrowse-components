@@ -38,7 +38,7 @@ import type { DrawnAxis } from './drawnAxis.ts'
 import type { IsoformTrimPlan } from './isoformTrim.ts'
 import type { LabelWidths } from './labelReservation.ts'
 import type {
-  DisplayModeMetrics,
+  RowMetrics,
   LabelRoomFactorFreeInputs,
   LayoutInputs,
   LayoutRegionData,
@@ -216,7 +216,7 @@ function gatherFeatureGeometry(
 
 function geometryBodyHeightPx(
   geom: FeatureGeometry,
-  { heightMultiplier, labelFontPx }: DisplayModeMetrics,
+  { heightMultiplier, labelFontPx }: RowMetrics,
 ) {
   return bodyHeightPx(
     geom.heightPx,
@@ -354,7 +354,7 @@ export interface PackTrims {
 export function trimPreparedRef(
   prep: PackPrep,
   inputs: LabelRoomFactorFreeInputs,
-  metrics: DisplayModeMetrics,
+  metrics: RowMetrics,
 ): PackTrims {
   const { bpPerPx, showLabels } = inputs
   const { labelFontPx, heightMultiplier } = metrics
@@ -436,7 +436,7 @@ function decideLabelReservations(
   prep: PackPrep,
   trims: PackTrims,
   inputs: LayoutInputs,
-  metrics: DisplayModeMetrics,
+  metrics: RowMetrics,
 ) {
   const {
     bpPerPx,
@@ -652,7 +652,7 @@ export function packPreparedRef(
   prep: PackPrep,
   trims: PackTrims,
   inputs: LayoutInputs,
-  metrics: DisplayModeMetrics,
+  metrics: RowMetrics,
   prevYByFeatureId?: ReadonlyMap<string, number>,
 ) {
   const { bpPerPx, pinnedFeatureIds } = inputs

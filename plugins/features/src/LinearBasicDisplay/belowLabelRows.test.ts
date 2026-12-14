@@ -20,7 +20,7 @@ import {
 import { computeLaidOutData } from './layout.ts'
 import { WHOLE_REF } from './testUtils.ts'
 
-import type { DisplayMode } from '../RenderFeatureDataRPC/renderConfig.ts'
+import type { Compactness } from '../RenderFeatureDataRPC/renderConfig.ts'
 import type { FeatureDataResult } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type {
   PlainResolvedLabel,
@@ -91,7 +91,7 @@ function polyprotein(names: string[]) {
 }
 
 function layoutAt(
-  displayMode: DisplayMode,
+  compactness: Compactness,
   subfeatureLabels: string,
   feature = geneWithTranscripts(['mRNA-a', 'mRNA-b', 'mRNA-c']),
   glyph = layoutSubfeatures,
@@ -124,7 +124,8 @@ function layoutAt(
     bpPerPx: 1,
     showLabels: true,
     showDescriptions: false,
-    displayMode,
+    compactness,
+    collapsed: false,
     pinnedFeatureIds: new Set<string>(),
   }).get(0)!
 }
@@ -141,7 +142,7 @@ function transcriptRows(data: FeatureDataResult) {
 }
 
 describe('below subfeature-label rows survive compact scaling', () => {
-  const modes: DisplayMode[] = ['normal', 'compact', 'superCompact']
+  const modes: Compactness[] = ['normal', 'compact', 'superCompact']
 
   it.each(modes)('leaves a full label line between transcripts (%s)', mode => {
     const rows = transcriptRows(layoutAt(mode, 'below'))
@@ -245,7 +246,7 @@ describe('a gene named by gene_name, its isoforms below', () => {
 })
 
 describe('below label rows on the polyprotein glyph', () => {
-  const modes: DisplayMode[] = ['normal', 'compact', 'superCompact']
+  const modes: Compactness[] = ['normal', 'compact', 'superCompact']
 
   it.each(modes)('gives each cleavage product a full label line (%s)', mode => {
     const feature = polyprotein(['nsp1', 'nsp2', 'nsp3'])
@@ -274,11 +275,11 @@ describe('below label rows on the polyprotein glyph', () => {
 })
 
 describe("a container's floating label clears the rows it contains", () => {
-  const modes: DisplayMode[] = ['normal', 'compact', 'superCompact']
+  const modes: Compactness[] = ['normal', 'compact', 'superCompact']
   const named = {
     labels: { name: "jexl:get(feature,'name')", description: '' },
   }
-  const geneLayout = (mode: DisplayMode, subfeatureLabels: string) =>
+  const geneLayout = (mode: Compactness, subfeatureLabels: string) =>
     layoutAt(
       mode,
       subfeatureLabels,
@@ -349,7 +350,7 @@ function crisprGuide() {
 }
 
 describe('the shared below-label row of the repeat and CRISPR glyphs', () => {
-  const modes: DisplayMode[] = ['normal', 'compact', 'superCompact']
+  const modes: Compactness[] = ['normal', 'compact', 'superCompact']
   const named = {
     labels: { name: "jexl:get(feature,'name')", description: '' },
   }
@@ -360,7 +361,7 @@ describe('the shared below-label row of the repeat and CRISPR glyphs', () => {
     screenEndPx: 10_000,
   }
 
-  function placedLabels(data: FeatureDataResult, mode: DisplayMode) {
+  function placedLabels(data: FeatureDataResult, mode: Compactness) {
     const out: ResolvedLabel[] = []
     forEachRenderedLabel(
       data,
@@ -380,7 +381,7 @@ describe('the shared below-label row of the repeat and CRISPR glyphs', () => {
   function measure(
     feature: Feature,
     glyph: typeof layoutRepeatRegion,
-    mode: DisplayMode,
+    mode: Compactness,
     subfeatureLabels = 'below',
   ) {
     const data = layoutAt(mode, subfeatureLabels, feature, glyph, named)
@@ -476,7 +477,7 @@ describe('the shared below-label row of the repeat and CRISPR glyphs', () => {
 })
 
 describe('the labels of one feature’s parts', () => {
-  const modes: DisplayMode[] = ['normal', 'compact', 'superCompact']
+  const modes: Compactness[] = ['normal', 'compact', 'superCompact']
   const cases = [
     ...modes.map(mode => ['below', mode] as const),
     ['overlay', 'normal'],
@@ -488,7 +489,7 @@ describe('the labels of one feature’s parts', () => {
 
   const layout = (
     placement: string,
-    mode: DisplayMode,
+    mode: Compactness,
     parts = retrotransposonParts,
   ) =>
     layoutAt(
@@ -499,7 +500,7 @@ describe('the labels of one feature’s parts', () => {
       named,
     )
 
-  const context = (mode: DisplayMode) => ({
+  const context = (mode: Compactness) => ({
     showLabels: true,
     showDescriptions: false,
     showSubfeatureLabels: true,
@@ -525,7 +526,7 @@ describe('the labels of one feature’s parts', () => {
 
   function drawnSubs(
     data: FeatureDataResult,
-    mode: DisplayMode,
+    mode: Compactness,
     regions = [region(0, 10_000, 0)],
   ) {
     const out: PlainResolvedLabel[] = []
@@ -541,7 +542,7 @@ describe('the labels of one feature’s parts', () => {
   const textsOf = (labels: PlainResolvedLabel[]) =>
     labels.map(l => l.label.text).sort()
 
-  function placedSubs(data: FeatureDataResult, mode: DisplayMode) {
+  function placedSubs(data: FeatureDataResult, mode: Compactness) {
     const out: PlainResolvedLabel[] = []
     forEachRenderedLabel(
       data,
@@ -636,7 +637,7 @@ describe('the labels of one feature’s parts', () => {
 
   function expectStableUnderPan(
     placement: string,
-    mode: DisplayMode,
+    mode: Compactness,
     parts: typeof retrotransposonParts,
   ) {
     const data = layout(placement, mode, parts)

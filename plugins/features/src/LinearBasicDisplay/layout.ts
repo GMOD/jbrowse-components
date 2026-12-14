@@ -12,7 +12,7 @@ import { drawnAxis } from './drawnAxis.ts'
 import { facetField, sectionIdsOf } from './facet.ts'
 import { applyIsoformGapFloor, planIsoformGapFloor } from './isoformGapFloor.ts'
 import { applyIsoformTrim } from './isoformTrim.ts'
-import { displayModeMetrics } from './layoutInputs.ts'
+import { rowMetrics } from './layoutInputs.ts'
 import { packedRowsHeight } from './layoutQueries.ts'
 import { packPreparedRef, prepareRefPack, trimPreparedRef } from './packRef.ts'
 import { OFFSCREEN_Y, isPlacedRow } from './rowPlacement.ts'
@@ -28,7 +28,7 @@ import type { DrawnAxis } from './drawnAxis.ts'
 import type { IsoformGapSpread } from './isoformGapFloor.ts'
 import type { IsoformBadge, IsoformTrim } from './isoformTrim.ts'
 import type {
-  DisplayModeMetrics,
+  RowMetrics,
   IsoformCountFreeInputs,
   LabelRoomFactorFreeInputs,
   LayoutInputs,
@@ -249,7 +249,7 @@ function mergeSections(
 function packRefSections(
   { toDrawnBp, sections, hiddenIds }: RefSections,
   packInputs: LayoutInputs,
-  metrics: DisplayModeMetrics,
+  metrics: RowMetrics,
   prevYByFeatureId?: ReadonlyMap<string, number>,
 ) {
   return {
@@ -279,7 +279,7 @@ function layoutRefGroups(
   inputs: LayoutInputs,
   prevYByFeatureId?: ReadonlyMap<string, number>,
 ) {
-  const metrics = displayModeMetrics(inputs)
+  const metrics = rowMetrics(inputs)
   const sectionOf = sectionAssignment(inputs)
   const out = new Map<number, FeatureDataResult>()
   const collapsedIds = new Set<string>()
@@ -356,7 +356,7 @@ export interface PackedBottoms {
 function packedBottoms(
   refs: readonly RefSections[],
   packInputs: LayoutInputs,
-  metrics: DisplayModeMetrics,
+  metrics: RowMetrics,
 ): PackedBottoms {
   const packed = refs.map(
     ref => packRefSections(ref, packInputs, metrics).sections,
@@ -413,7 +413,7 @@ export function createPackHeightProbe(
   const entry = cache(rpcDataMap, inputs)
   const preparedRefs = () => {
     if (!entry.refs) {
-      const metrics = displayModeMetrics(inputs)
+      const metrics = rowMetrics(inputs)
       const sectionOf = sectionAssignment(inputs)
       entry.refs = groupRawByRef(rpcDataMap).map(group =>
         prepareRefSections(group, inputs, metrics, sectionOf),
@@ -429,11 +429,7 @@ export function createPackHeightProbe(
       packs.delete(key)
     } else {
       const packInputs = { ...inputs, ...knobs }
-      packed = packedBottoms(
-        preparedRefs(),
-        packInputs,
-        displayModeMetrics(packInputs),
-      )
+      packed = packedBottoms(preparedRefs(), packInputs, rowMetrics(packInputs))
     }
     packs.set(key, packed)
     if (packs.size > PROBE_PACK_LIMIT) {
@@ -518,7 +514,8 @@ const LAYOUT_CACHE_KEYS_RECORD: Record<keyof LayoutInputs, true> = {
   bpPerPx: true,
   showLabels: true,
   showDescriptions: true,
-  displayMode: true,
+  compactness: true,
+  collapsed: true,
   pinnedFeatureIds: true,
   labelDecimation: true,
   labelRoomFactor: true,
@@ -627,7 +624,7 @@ function groupUnchanged(
 // A mark pinned to row 0 never competed for it, so its y=0 would rank it ahead
 // of every mark that did; a one-row pack pinned them all.
 function seedRowsFrom(prev: GroupCache) {
-  if (displayModeMetrics(prev.inputs).singleRow) {
+  if (rowMetrics(prev.inputs).singleRow) {
     return undefined
   }
   const tops = captureFeatureTops(prev.output)

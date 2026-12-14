@@ -404,7 +404,7 @@ describe('the schema', () => {
     expect(schemaProblems(config)).toEqual([])
   })
 
-  it('accepts an enum value a migration still rewrites', () => {
+  it('accepts a retired preset and refuses a bad value in its successor', () => {
     const config = baseConfig()
     config.tracks[0] = {
       ...config.tracks[0]!,
@@ -414,9 +414,9 @@ describe('the schema', () => {
     }
     expect(schemaProblems(config)).toEqual([])
     config.tracks[0].displays = [
-      { type: 'LinearBasicDisplay', displayMode: 'sometimes' },
+      { type: 'LinearBasicDisplay', compactness: 'sometimes' },
     ]
-    expect(whereOf(config)).toEqual(['tracks[0].displays[0].displayMode'])
+    expect(whereOf(config)).toEqual(['tracks[0].displays[0].compactness'])
   })
 
   // Configs the app loads and rewrites, which the schema has to admit too: a

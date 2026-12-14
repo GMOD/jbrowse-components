@@ -37,7 +37,7 @@ function signatureOf(source: string, name: string) {
 const UNWRAP = `
 type Unwrap<T> = T extends { v: infer U } ? U : never
 export type Settings = Unwrap<{
-  v: { featureHeight: number; maxHeight: number; displayMode: string; showLabels: boolean }
+  v: { featureHeight: number; maxHeight: number; compactness: string; showLabels: boolean }
 }>
 `
 
@@ -73,7 +73,7 @@ test('a typeof query does not replace the expansion it names', () => {
   expect(
     signatureOf(
       `function make() {
-  return { featureHeight: 1, maxHeight: 2, displayMode: 'normal', showLabels: true }
+  return { featureHeight: 1, maxHeight: 2, compactness: 'normal', showLabels: true }
 }
 /** #api test */
 export function apply(settings: ReturnType<typeof make>) {}
@@ -81,7 +81,7 @@ export function apply(settings: ReturnType<typeof make>) {}
       'apply',
     ),
   ).toBe(
-    '(settings: { featureHeight: number; maxHeight: number; displayMode: string; showLabels: boolean; }) => void',
+    '(settings: { featureHeight: number; maxHeight: number; compactness: string; showLabels: boolean; }) => void',
   )
 })
 

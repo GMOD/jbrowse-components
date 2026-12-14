@@ -1,25 +1,24 @@
 /**
- * The size presets a feature display draws at. `compact` and `superCompact`
- * shrink the row by `HEIGHT_MULTIPLIERS`, and `collapsed` packs every feature
- * onto one row with all labels suppressed.
+ * The size presets a feature display draws at: `compact` and `superCompact`
+ * shrink the row by `HEIGHT_MULTIPLIERS`. Packing every feature onto one row
+ * is the separate `collapsed` switch, which combines with any of them.
  *
  * A leaf module rather than one beside the menus, because the website's figure
  * recipes import these labels and the node script that builds them cannot load
  * a module importing React, MUI or a lazy `.tsx`.
  */
-export const DISPLAY_MODE_OPTIONS = [
+export const COMPACTNESS_OPTIONS = [
   { value: 'normal', label: 'Normal' },
   { value: 'compact', label: 'Compact' },
   { value: 'superCompact', label: 'Super-compact' },
-  { value: 'collapsed', label: 'Collapsed' },
 ] as const
 
-export type DisplayMode = (typeof DISPLAY_MODE_OPTIONS)[number]['value']
+export type Compactness = (typeof COMPACTNESS_OPTIONS)[number]['value']
 
-export const DISPLAY_MODES = DISPLAY_MODE_OPTIONS.map(o => o.value)
+export const COMPACTNESS_VALUES = COMPACTNESS_OPTIONS.map(o => o.value)
 
-export function isDisplayMode(value: unknown): value is DisplayMode {
-  return (DISPLAY_MODES as readonly string[]).includes(value as string)
+export function isCompactness(value: unknown): value is Compactness {
+  return (COMPACTNESS_VALUES as readonly string[]).includes(value as string)
 }
 
 export const SUBFEATURE_LABEL_OPTIONS = [

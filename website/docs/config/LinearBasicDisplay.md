@@ -15,8 +15,9 @@ strand arrows take the theme's stroke color.
 
 ## Example usage
 
-A `FeatureTrack` with compact features. `displayMode` is `normal`,
-`compact`, `superCompact` or `collapsed` (one row):
+A `FeatureTrack` with compact features on one row. `compactness` is
+`normal`, `compact` or `superCompact`; `collapsed` packs every feature onto
+one row and hides the labels:
 
 ```js
 {
@@ -33,7 +34,8 @@ A `FeatureTrack` with compact features. `displayMode` is `normal`,
       type: 'LinearBasicDisplay',
       displayId: 'genes-LinearBasicDisplay',
       height: 200,
-      displayMode: 'compact',
+      compactness: 'compact',
+      collapsed: true,
     },
   ],
 }
@@ -84,15 +86,16 @@ Display slots go on a display entry: `"displays": [{ "type": "LinearBasicDisplay
 | <span id="slot-chevronsshow">**chevrons.show**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | draw chevrons on intron lines pointing the way the feature reads |
 | <span id="slot-transcripts">**transcripts**</span><br>[FeatureTranscripts](../featuretranscripts) | How a gene's isoforms are read, ranked and drawn, a [](/docs/config/featuretranscripts) object. |
 | <span id="slot-containers">**containers**</span><br>[FeatureContainers](../featurecontainers) | The top-level types whose children each stack on a separate row, a [](/docs/config/featurecontainers) object. |
-| <span class="slot-group">Inherited from [LinearFeatureBaseDisplay](../linearfeaturebasedisplay)</span> | <span class="slot-group-count">9 slots</span> |
+| <span class="slot-group">Inherited from [LinearFeatureBaseDisplay](../linearfeaturebasedisplay)</span> | <span class="slot-group-count">10 slots</span> |
 | <span id="slot-filter">**filter**</span><br>[list of FieldPredicate entries](../fieldpredicate) | The features the display draws, a list of [](/docs/config/fieldpredicate) entries a feature must all pass: a field of the feature's own (`{ field: "score", gte: 100 }`), a `jexl:` expression that must hold (`"jexl:feature.type == 'gene'"`), or `geneLike`, true for every gene, transcript and RNA type, the `transcripts.types` and `containers.types`, and a top-level CDS. |
 | <span id="slot-tooltip">**tooltip**</span><br>[FeatureTooltip](../featuretooltip) | The box hovering a feature opens, a [](/docs/config/featuretooltip) object. |
 | <span id="slot-legend">**legend**</span><br>[Legend](../legend) | The display's color key, when it has one: the key an `encoding.color` field derives, or a variant track's consequence-impact / SV-type presets. |
 | <span id="slot-encoding">**encoding**</span><br>[FeatureEncoding](../featureencoding) | The channels the features paint through: `encoding.color`, each feature's main fill. |
 | <span id="slot-mark">**mark**</span><br>[FeatureMark](../featuremark) | The box each feature draws as, a [](/docs/config/featuremark) object: `{ height: 6 }`. |
-| <span id="slot-displaymode">**displayMode**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('normal', 'compact', 'superCompact', 'collapsed') = <code>'normal'</code> | Feature height preset, `normal` by default; `compact` and `superCompact` shrink the rows, and `collapsed` packs every feature onto a single row with all labels hidden |
+| <span id="slot-compactness">**compactness**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('normal', 'compact', 'superCompact') = <code>'normal'</code> | Scales each feature's body, row padding and label font on the main thread, so a change never refetches. |
+| <span id="slot-collapsed">**collapsed**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | Packs every feature onto one row at `compactness`, as alignments' `pileup.collapsed` does. |
 | <span id="slot-facet">**facet**</span><br>[SectionFacet](../sectionfacet) | One labelled section of the track per value of a field: `"strand"`, or `{ field, sort }` with the order its sections stack in. |
-| <span id="slot-heightmode">**heightMode**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('fixed', 'grow', 'fit') = <code>'fit'</code> | Track-sizing strategy — how the track responds when there are more features than fit (shared vocabulary with the alignments display, exposed under "Feature height → When features overflow"). `fit` (the default) keeps the track height and gives up descriptions, then isoforms, then names, then squeezes boxes down to 2px, and scrolls only what still overflows; `fixed` keeps a scrollable fixed height; `grow` expands the track to show all features. Orthogonal to the per-feature size set by `displayMode`, which fit never enlarges. |
+| <span id="slot-heightmode">**heightMode**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('fixed', 'grow', 'fit') = <code>'fit'</code> | Track-sizing strategy — how the track responds when there are more features than fit (shared vocabulary with the alignments display, exposed under "Feature height → When features overflow"). `fit` (the default) keeps the track height and gives up descriptions, then isoforms, then names, then squeezes boxes down to 2px, and scrolls only what still overflows; `fixed` keeps a scrollable fixed height; `grow` expands the track to show all features. Orthogonal to the per-feature size set by `compactness`, which fit never enlarges. |
 | <span id="slot-growmaxheight">**growMaxHeight**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>800</code> | Ceiling in pixels for the "Grow the track" sizing mode; a track with more content than this grows to the ceiling and scrolls the rest. Does not apply to the fixed or fit modes<br>_advanced_ |
 | <span class="slot-group">Inherited from [BaseLinearDisplay](../baselineardisplay)</span> | <span class="slot-group-count">2 slots</span> |
 | <span id="slot-height">**height**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>100</code> | default height for the track |
@@ -112,6 +115,7 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `color2` | ignored |
 | `color3` | moved into a current slot |
 | `featureHeight` | moved into a current slot |
+| `displayMode` | moved into a current slot |
 | `transcriptTypes` | moved into a current slot |
 | `geneGlyphMode` | moved into a current slot |
 | `containerTypes` | moved into a current slot |

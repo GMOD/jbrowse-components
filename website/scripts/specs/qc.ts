@@ -209,7 +209,7 @@ export const qcSpecs: ScreenshotSpec[] = [
           loc: OVERVIEW_LOC,
           highlight: ZOOM_HIGHLIGHT,
           tracks: [
-            { ...geneTrack(60, true), displayMode: 'compact' },
+            { ...geneTrack(60, true), compactness: 'compact' },
             gnomadCoverageTrack(120, 'none'),
             {
               trackId: 'hg38-alllowmapandsegdupregions',

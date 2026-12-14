@@ -81,8 +81,8 @@ alone.
 
 - `records` is a band object
   ([ADR-231](adr-231-an-alignments-band-is-one-config-object.md)): `show`,
-  `height`, `displayMode`, `mark`, `labels`, `facet`, `tooltip.field`,
-  `maxFeatureScreenDensity`.
+  `height`, `compactness`, `collapsed`, `mark`, `labels`, `facet`,
+  `tooltip.field`, `maxFeatureScreenDensity`.
 - The band runs `featureBandViews` over a plain `FeatureBandHost`, not the
   model, whose `facet` is the sample facet.
 - `@jbrowse/plugin-features/band` is its own entry, so layout and fit load with
@@ -116,6 +116,6 @@ alone.
 | The pipeline extracted into a package now | The chain is pure, so a package later is an import rename |
 | Records-only drawn through `RenderFeatureData` and the GPU path | Paint was 8 ms of the band's 550 ms |
 | `growMaxHeight` for the band, the top-level one renamed | The top-level word is the grow ceiling on every display with `grow` |
-| `records.displayMode` defaulting to one value | A written `normal` over rows could not be told from the default |
+| `records.compactness` (`records.displayMode` until 2026-12-14) defaulting to one value | A written `normal` over rows could not be told from the default |
 | `records.tooltip` with its own `show` | Two toggles for one hover |
 | `records.encoding.color` beside the cells' | Two channels would color one record twice |

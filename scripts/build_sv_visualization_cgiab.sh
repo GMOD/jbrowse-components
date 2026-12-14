@@ -388,7 +388,7 @@ cat > nygc_cnv_track.json <<JSON
   },
   "displayDefaults": {
     "labels": { "name": "jexl:feature.type+' '+feature.cytoband" },
-    "displayMode": "compact",
+    "compactness": "compact",
     "encoding": {
       "color": {
         "field": "type",

@@ -7,16 +7,13 @@ import { legendConfigSchema } from '@jbrowse/display-kit/legendConfigSchema'
 import { sectionFacetConfigSchema } from '@jbrowse/display-kit/sectionFacetConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 
-import { DISPLAY_MODES } from '../RenderFeatureDataRPC/renderConfig.ts'
+import { COMPACTNESS_VALUES } from '../RenderFeatureDataRPC/renderConfig.ts'
 import { featureGateConfigSchemaFields } from '../shared/featureGateConfigSchemaFields.ts'
 import { featureDescriptionLabelConfigSchema } from './featureDescriptionLabelConfigSchema.ts'
 import { featureMarkConfigSchema } from './featureMarkConfigSchema.ts'
 import { featureNameLabelConfigSchema } from './featureNameLabelConfigSchema.ts'
 import { featureTooltipConfigSchema } from './featureTooltipConfigSchema.ts'
-import {
-  basicRetired,
-  migrateBasicConfigSnapshot,
-} from './migrateBasicSnapshot.ts'
+import { basicRetired } from './migrateBasicSnapshot.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
@@ -33,12 +30,12 @@ export default function baseConfigSchemaFactory(
     'LinearFeatureBaseDisplay',
     {
       // `growMaxHeight` is the only height ceiling; a former `maxHeight` slot
-      // was a second grow clamp dead at its default, dropped in
-      // `migrateBasicConfigSnapshot`.
+      // was a second grow clamp dead at its default, dropped by its
+      // `basicRetired` lift.
       ...heightModeConfigSchemaFields({
         defaultHeightMode: 'fit',
         heightMode:
-          'Track-sizing strategy — how the track responds when there are more features than fit (shared vocabulary with the alignments display, exposed under "Feature height → When features overflow"). `fit` (the default) keeps the track height and gives up descriptions, then isoforms, then names, then squeezes boxes down to 2px, and scrolls only what still overflows; `fixed` keeps a scrollable fixed height; `grow` expands the track to show all features. Orthogonal to the per-feature size set by `displayMode`, which fit never enlarges.',
+          'Track-sizing strategy — how the track responds when there are more features than fit (shared vocabulary with the alignments display, exposed under "Feature height → When features overflow"). `fit` (the default) keeps the track height and gives up descriptions, then isoforms, then names, then squeezes boxes down to 2px, and scrolls only what still overflows; `fixed` keeps a scrollable fixed height; `grow` expands the track to show all features. Orthogonal to the per-feature size set by `compactness`, which fit never enlarges.',
         growMaxHeight:
           'Ceiling in pixels for the "Grow the track" sizing mode; a track with more content than this grows to the ceiling and scrolls the rest. Does not apply to the fixed or fit modes',
       }),
@@ -82,13 +79,26 @@ export default function baseConfigSchemaFactory(
       mark: featureMarkConfigSchema,
       /**
        * #slot
+       * Scales each feature's body, row padding and label font on the main
+       * thread, so a change never refetches.
        */
-      displayMode: {
+      compactness: {
         type: 'stringEnum',
-        model: types.enumeration('displayMode', [...DISPLAY_MODES]),
+        model: types.enumeration('compactness', [...COMPACTNESS_VALUES]),
         description:
-          'Feature height preset, `normal` by default; `compact` and `superCompact` shrink the rows, and `collapsed` packs every feature onto a single row with all labels hidden',
+          'Feature height preset, `normal` by default; `compact` and `superCompact` shrink the body, the padding between rows and the label font',
         defaultValue: 'normal',
+      },
+      /**
+       * #slot
+       * Packs every feature onto one row at `compactness`, as alignments'
+       * `pileup.collapsed` does.
+       */
+      collapsed: {
+        type: 'boolean',
+        description:
+          'pack every feature onto a single row with all labels hidden, at the height `compactness` sets',
+        defaultValue: false,
       },
       /**
        * #slot facet
@@ -125,7 +135,6 @@ export default function baseConfigSchemaFactory(
       baseConfiguration: baseLinearDisplayConfigSchema,
       explicitlyTyped: true,
       retired: basicRetired,
-      preProcessSnapshot: snap => migrateBasicConfigSnapshot(snap),
     },
   )
 }

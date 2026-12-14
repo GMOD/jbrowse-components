@@ -148,7 +148,7 @@ export function hg38ChimpSynteny(
   const rmsk = (id: string) => ({
     trackId: id,
     heightMode: 'grow',
-    displayMode: 'compact',
+    compactness: 'compact',
   })
   return sessionSpec(HG38_PANTRO6_CONFIG, {
     views: [
@@ -193,7 +193,7 @@ const CHRY_GENE_LANE = {
   trackId: 'hs1_chrY_genes',
   filter: ['geneLike'],
   transcripts: { mode: 'representative' },
-  displayMode: 'compact',
+  compactness: 'compact',
   // 'auto' adds RefSeq's sentence-long descriptions at this density
   labels: { description: { show: false } },
   height: 60,
@@ -493,7 +493,7 @@ const ECOLI_MAF_ROWS = sessionSpec(
           {
             trackId: 'K12_genes',
             filter: ['geneLike'],
-            displayMode: 'compact',
+            compactness: 'compact',
           },
           // at the default height each strain row is too thin to aim a drag at
           {
@@ -543,7 +543,7 @@ const LGV_TRACK_ZOOM_SESSION = sessionSpec(
           {
             trackId: 'GCF_030704535.1-ncbiRefSeq',
             filter: ['geneLike'],
-            displayMode: 'compact',
+            compactness: 'compact',
           },
           {
             trackId: 'grape_peach_cacao_blocks',
@@ -897,7 +897,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                   {
                     trackId: 'GCF_000346465.2-ncbiRefSeq',
                     filter: ['geneLike'],
-                    displayMode: 'compact',
+                    compactness: 'compact',
                   },
                 ],
               },
@@ -908,7 +908,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                   {
                     trackId: 'GCF_030704535.1-ncbiRefSeq',
                     filter: ['geneLike'],
-                    displayMode: 'compact',
+                    compactness: 'compact',
                   },
                 ],
               },
@@ -919,7 +919,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                   {
                     trackId: 'GCF_000208745.1-ncbiRefSeq',
                     filter: ['geneLike'],
-                    displayMode: 'compact',
+                    compactness: 'compact',
                   },
                 ],
               },
@@ -970,7 +970,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
               {
                 trackId: 'GCF_030704535.1-ncbiRefSeq',
                 filter: ['geneLike'],
-                displayMode: 'compact',
+                compactness: 'compact',
               },
               {
                 trackId: 'grape_peach_cacao_blocks',
@@ -1008,7 +1008,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
               {
                 trackId: 'GCF_030704535.1-ncbiRefSeq',
                 filter: ['geneLike'],
-                displayMode: 'compact',
+                compactness: 'compact',
               },
               {
                 trackId: 'grape_peach_cacao_blocks',
@@ -1050,7 +1050,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
               {
                 trackId: 'GCF_030704535.1-ncbiRefSeq',
                 filter: ['geneLike'],
-                displayMode: 'compact',
+                compactness: 'compact',
               },
               {
                 trackId: 'grape_peach_cacao_blocks',
@@ -1668,7 +1668,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                   {
                     trackId: 'human_genes',
                     labels: { description: { show: false } },
-                    displayMode: 'compact',
+                    compactness: 'compact',
                   },
                 ],
               },
@@ -1679,7 +1679,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                   {
                     trackId: 'rhesus_genes',
                     labels: { description: { show: false } },
-                    displayMode: 'compact',
+                    compactness: 'compact',
                   },
                 ],
               },
@@ -1828,7 +1828,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                   {
                     trackId: 'sorghum_genes',
                     filter: ['geneLike'],
-                    displayMode: 'compact',
+                    compactness: 'compact',
                     labels: {
                       name: { show: false },
                       description: { show: false },
@@ -1844,7 +1844,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                   {
                     trackId: 'rice_genes',
                     filter: ['geneLike'],
-                    displayMode: 'compact',
+                    compactness: 'compact',
                     labels: {
                       name: { show: false },
                       description: { show: false },
@@ -1860,7 +1860,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                   {
                     trackId: 'maize_genes',
                     filter: ['geneLike'],
-                    displayMode: 'compact',
+                    compactness: 'compact',
                     labels: {
                       name: { show: false },
                       description: { show: false },
@@ -2074,7 +2074,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                 {
                   trackId: 'K12_genes',
                   filter: ['geneLike'],
-                  displayMode: 'compact',
+                  compactness: 'compact',
                 },
               ],
             },
@@ -2085,7 +2085,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                 {
                   trackId: 'Sakai_genes',
                   filter: ['geneLike'],
-                  displayMode: 'compact',
+                  compactness: 'compact',
                 },
               ],
             },
@@ -2335,7 +2335,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                 {
                   trackId: `${GRAPE}-ncbiRefSeq`,
                   filter: ['geneLike'],
-                  displayMode: 'compact',
+                  compactness: 'compact',
                   height: 70,
                 },
               ],
@@ -2347,7 +2347,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                 {
                   trackId: `${PEACH}-ncbiRefSeq`,
                   filter: ['geneLike'],
-                  displayMode: 'compact',
+                  compactness: 'compact',
                   height: 70,
                 },
               ],
@@ -2382,7 +2382,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                 {
                   trackId: `${GRAPE}-ncbiRefSeq`,
                   filter: ['geneLike'],
-                  displayMode: 'compact',
+                  compactness: 'compact',
                   height: 70,
                 },
               ],
@@ -2394,7 +2394,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                 {
                   trackId: `${PEACH}-ncbiRefSeq`,
                   filter: ['geneLike'],
-                  displayMode: 'compact',
+                  compactness: 'compact',
                   height: 70,
                 },
               ],
@@ -3082,7 +3082,7 @@ export const syntenyVideoFixtures = {
             {
               trackId: 'GCF_030704535.1-ncbiRefSeq',
               filter: ['geneLike'],
-              displayMode: 'compact',
+              compactness: 'compact',
             },
             {
               trackId: 'grape_peach_cacao_blocks',

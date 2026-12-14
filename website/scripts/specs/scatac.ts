@@ -19,7 +19,7 @@ export const scatacSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'ncbi_refseq_109_hg38_latest',
-              displayMode: 'compact',
+              compactness: 'compact',
               filter: ['geneLike'],
               height: 80,
             },
@@ -55,7 +55,7 @@ export const scatacSpecs: ScreenshotSpec[] = [
             tracks: [
               {
                 trackId: 'hg38-ncbiRefSeqCurated',
-                displayMode: 'compact',
+                compactness: 'compact',
                 height: 70,
               },
               { trackId: 'pbmc_multiome_scatac_measured', height: 300 },

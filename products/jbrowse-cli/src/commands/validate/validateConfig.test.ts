@@ -545,17 +545,17 @@ describe('validateConfig', () => {
     ])
   })
 
-  it('warns on an enum value a migration still rewrites', () => {
+  it('warns on a retired preset a migration still lifts', () => {
     const config = baseConfig()
     config.tracks[0] = {
       ...config.tracks[0]!,
       type: 'FeatureTrack',
       adapter: { type: 'Gff3TabixAdapter', uri: 'g.gff.gz' },
-      // @ts-expect-error the old renderer's value
+      // @ts-expect-error the old preset
       displays: [{ type: 'LinearBasicDisplay', displayMode: 'collapse' }],
     }
     expect(errorsOf(config)).toEqual([])
-    expect(warningsOf(config)[0]?.message).toContain('legacy value')
+    expect(warningsOf(config)[0]?.message).toContain('legacy key')
   })
 
   it("warns on v4's renderers block, which the schema lifts to y", () => {

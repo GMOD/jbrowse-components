@@ -25,7 +25,7 @@ const TestSchema = ConfigurationSchema('TestDisplay', {
     type: 'number',
     defaultValue: 10,
   },
-  displayMode: {
+  compactness: {
     type: 'string',
     defaultValue: 'normal',
   },
@@ -57,7 +57,7 @@ describe('fullConfSnapshot', () => {
 
     expect(snap.color1).toBe('goldenrod')
     expect(snap.featureHeight).toBe(10)
-    expect(snap.displayMode).toBe('normal')
+    expect(snap.compactness).toBe('normal')
     expect(snap.transcriptTypes).toEqual(['mRNA', 'transcript'])
   })
 

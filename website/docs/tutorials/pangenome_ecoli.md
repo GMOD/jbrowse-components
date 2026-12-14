@@ -605,7 +605,7 @@ count:
     "format": 2
   },
   "displayDefaults": {
-    "displayMode": "collapsed",
+    "collapsed": true,
     "labels": { "name": { "show": false }, "description": { "show": false } },
     "encoding": {
       "color": {

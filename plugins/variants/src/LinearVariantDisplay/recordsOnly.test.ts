@@ -122,7 +122,7 @@ test('with genotypes hidden the track is the band and its chip strip', () => {
   })
   const band = display.topBands.reserved.records
   expect(display.recordsOnly).toBe(false)
-  expect(display.recordsDisplayMode).toBe('compact')
+  expect(display.recordsCompactness).toBe('compact')
   expect(display.height).toBe(band + BAND_CHIPS_HEIGHT)
   expect(display.configuredHeight).toBe(DEFAULT_ROWS_TRACK_HEIGHT)
   display.setShowGenotypes(true)

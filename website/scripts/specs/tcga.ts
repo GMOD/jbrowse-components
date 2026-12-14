@@ -182,7 +182,7 @@ const MANE_TRACK = {
 const CLINVAR_TRACK = {
   trackId: 'clinvar_ncbi_hg38',
   type: 'LinearVariantDisplay',
-  records: { displayMode: 'collapsed' },
+  records: { collapsed: true },
   height: 40,
 }
 

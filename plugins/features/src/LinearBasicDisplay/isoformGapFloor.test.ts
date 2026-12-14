@@ -8,7 +8,7 @@ import { isoformGapExtrasPx, isoformGapSpreadPx } from './isoformGapFloor.ts'
 import { computeLaidOutData } from './layout.ts'
 import { WHOLE_REF } from './testUtils.ts'
 
-import type { DisplayMode } from '../RenderFeatureDataRPC/renderConfig.ts'
+import type { Compactness } from '../RenderFeatureDataRPC/renderConfig.ts'
 import type { FeatureDataResult } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { StackedGeneSpec } from '../RenderFeatureDataRPC/testUtils.ts'
 import type { LayoutInputs, LayoutRegionData } from './layoutInputs.ts'
@@ -17,15 +17,22 @@ const INPUTS: LayoutInputs = {
   bpPerPx: 1,
   showLabels: false,
   showDescriptions: false,
-  displayMode: 'normal',
+  compactness: 'normal',
+  collapsed: false,
   pinnedFeatureIds: new Set<string>(),
 }
 
-function laidOut(displayMode: DisplayMode, genes: StackedGeneSpec[]) {
+function laidOut(
+  compactness: Compactness,
+  genes: StackedGeneSpec[],
+  collapsed = false,
+) {
   const regions: ReadonlyMap<number, LayoutRegionData> = new Map([
     [0, { regionKey: 'v:ctgA', ...WHOLE_REF, ...packStackedGenes(genes) }],
   ])
-  return computeLaidOutData(regions, { ...INPUTS, displayMode }).get(0)!
+  return computeLaidOutData(regions, { ...INPUTS, compactness, collapsed }).get(
+    0,
+  )!
 }
 
 function drawnBoxes(data: FeatureDataResult, featureId: string) {
@@ -56,15 +63,16 @@ const GENE: StackedGeneSpec = {
 }
 
 test.each([
-  ['normal', 10],
-  ['compact', 10],
-  ['superCompact', 10],
-  ['superCompact', 8],
-  ['collapsed', 10],
-] as [DisplayMode, number][])(
-  'a %s gene at featureHeight %i keeps a pixel between its transcripts',
-  (displayMode, heightPx) => {
-    const data = laidOut(displayMode, [{ ...GENE, heightPx }])
+  ['normal', false, 10],
+  ['compact', false, 10],
+  ['superCompact', false, 10],
+  ['superCompact', false, 8],
+  ['normal', true, 10],
+  ['superCompact', true, 8],
+] as [Compactness, boolean, number][])(
+  'a %s gene, collapsed %s, at featureHeight %i keeps a pixel between its transcripts',
+  (compactness, collapsed, heightPx) => {
+    const data = laidOut(compactness, [{ ...GENE, heightPx }], collapsed)
     const gaps = rowGaps(data, 'gene1')
     expect(gaps).toHaveLength(2)
     for (const gap of gaps) {
@@ -76,10 +84,10 @@ test.each([
 test.each([
   ['normal', 12],
   ['compact', 7.2],
-] as [DisplayMode, number][])(
+] as [Compactness, number][])(
   'a %s gene stacks at its own pitch',
-  (displayMode, pitchPx) => {
-    const data = laidOut(displayMode, [GENE])
+  (compactness, pitchPx) => {
+    const data = laidOut(compactness, [GENE])
     const boxes = [...data.rectYs].sort((a, b) => a - b)
     expect(boxes[1]! - boxes[0]!).toBeCloseTo(pitchPx)
     expect(boxes[2]! - boxes[1]!).toBeCloseTo(pitchPx)

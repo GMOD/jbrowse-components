@@ -260,7 +260,8 @@ test("records alone hand R the record settings as a feature track's", () => {
       {
         ...track('volvox_filtered_vcf', 'LinearVariantDisplay', {
           records: {
-            displayMode: 'compact',
+            compactness: 'compact',
+            collapsed: true,
             mark: { height: 6 },
             tooltip: { field: 'INFO.CLNSIG' },
           },
@@ -271,7 +272,8 @@ test("records alone hand R the record settings as a feature track's", () => {
       },
     ],
   })
-  expect(script).toContain('displayMode = "compact"')
+  expect(script).toContain('compactness = "compact"')
+  expect(script).toContain('collapsed = TRUE')
   expect(script).toContain('mark = list(height = 6)')
   expect(script).toContain(
     'tooltip = list(show = FALSE, field = "INFO.CLNSIG")',

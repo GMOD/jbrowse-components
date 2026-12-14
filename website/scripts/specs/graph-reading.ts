@@ -22,7 +22,7 @@ function hg38GeneLane(height: number) {
   return {
     trackId: 'hg38_ncbiRefSeq_ucsc',
     transcripts: { mode: 'representative' },
-    displayMode: 'compact',
+    compactness: 'compact',
     height,
   }
 }

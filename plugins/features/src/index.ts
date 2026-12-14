@@ -40,12 +40,15 @@ export { featureNameLabelConfigSchema } from './LinearBasicDisplay/featureNameLa
 export { featureDescriptionLabelConfigSchema } from './LinearBasicDisplay/featureDescriptionLabelConfigSchema.ts'
 export { featureGateConfigSchemaFields } from './shared/featureGateConfigSchemaFields.ts'
 // The record parts a band elsewhere draws its records with: `mark`, the
-// display modes, and `tooltip.field`.
+// compactness presets, and `tooltip.field`.
 export { featureMarkConfigSchema } from './LinearBasicDisplay/featureMarkConfigSchema.ts'
 export { featureTooltipFieldSlot } from './LinearBasicDisplay/featureTooltipConfigSchema.ts'
-export { DISPLAY_MODES } from './RenderFeatureDataRPC/displayModes.ts'
+export { COMPACTNESS_VALUES } from './RenderFeatureDataRPC/displayModes.ts'
 // v4's feature-display spellings, for a display re-rooting them
-export { basicRetired } from './LinearBasicDisplay/migrateBasicSnapshot.ts'
+export {
+  basicRetired,
+  displayModeSlots,
+} from './LinearBasicDisplay/migrateBasicSnapshot.ts'
 // Deprecated: the five-value label mode `labels.*.show` replaced.
 export {
   SHOW_LABELS_MODES,
@@ -92,8 +95,8 @@ export type {
 } from './LinearBasicDisplay/layoutInputs.ts'
 export type { ShowLabelsMode } from './LinearBasicDisplay/showLabelsMode.ts'
 export type {
+  Compactness,
   DisplayConfig,
-  DisplayMode,
 } from './RenderFeatureDataRPC/renderConfig.ts'
 // A display drawing single records lays them out with the gene half at these.
 export { GENE_GLYPH_DEFAULTS } from './RenderFeatureDataRPC/renderConfig.ts'

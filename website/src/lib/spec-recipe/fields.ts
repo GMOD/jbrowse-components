@@ -46,7 +46,7 @@ import { paintedField } from '../../../../packages/synteny-core/src/syntenyColor
 import { SETTINGS_SURFACE_LABELS } from '../../../../packages/synteny-core/src/settingsSurfaces.ts'
 import { GENE_GLYPH_MODE_OPTIONS } from '../../../../plugins/features/src/LinearBasicDisplay/transcriptMode.ts'
 import {
-  DISPLAY_MODE_OPTIONS,
+  COMPACTNESS_OPTIONS,
   SUBFEATURE_LABEL_OPTIONS,
 } from '../../../../plugins/features/src/RenderFeatureDataRPC/displayModes.ts'
 import {
@@ -942,7 +942,7 @@ function isAlignmentsOnlyField(displayType: string | undefined) {
   return displayType === undefined || displayType === 'LinearAlignmentsDisplay'
 }
 
-// Only the canvas base declares `displayMode`, so as with the alignments-only
+// Only the canvas base declares `compactness` and `collapsed`, so as with the alignments-only
 // fields the name settles the display when the entry named none.
 function isCanvasOnlyField(displayType: string | undefined) {
   return displayType === undefined || CANVAS_DISPLAYS.has(displayType)
@@ -979,9 +979,9 @@ const heightMenu = (noun: string, displayType?: string) =>
     : `${TRACK_MENU} → ${noun.charAt(0).toUpperCase()}${noun.slice(1)} height`
 
 // The feature display's size radio, imported. The recipe is gated on the
-// display type because the alignments display has its own displayMode.
-const DISPLAY_MODES: Record<string, string> = Object.fromEntries(
-  DISPLAY_MODE_OPTIONS.map(o => [o.value, o.label]),
+// display type because the alignments display sizes its reads elsewhere.
+const COMPACTNESS: Record<string, string> = Object.fromEntries(
+  COMPACTNESS_OPTIONS.map(o => [o.value, o.label]),
 )
 
 const JUNCTIONS_PLACEMENT: Record<string, string> = {
@@ -1887,17 +1887,21 @@ export const trackFields: Record<string, FieldRecipe> = {
         }
       : undefined
   },
-  // Both radios sit directly in the feature display's size submenu, above the
-  // 'When features overflow' subheader that heightMode lands under.
-  displayMode: (value, { displayType }) => {
-    if (typeof value !== 'string') {
-      return undefined
-    }
-    const label = DISPLAY_MODES[value]
+  // The radios and the Collapsed checkbox sit directly in the feature
+  // display's size submenu, above the 'When features overflow' subheader that
+  // heightMode lands under.
+  compactness: (value, { displayType }) => {
+    const label = typeof value === 'string' ? COMPACTNESS[value] : undefined
     return label && isCanvasOnlyField(displayType)
       ? { path: `${TRACK_MENU} → Feature height → ${label}` }
       : undefined
   },
+  collapsed: (value, { displayType }) =>
+    typeof value === 'boolean' && isCanvasOnlyField(displayType)
+      ? {
+          path: `${TRACK_MENU} → Feature height → Collapsed (${checked(value)})`,
+        }
+      : undefined,
   // The label parts: the feature display's Names and Descriptions checkboxes
   // and its Subfeature labels submenu, and the multi-way display's Gene labels
   // checkbox. A label's field has no menu row.

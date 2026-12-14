@@ -87,7 +87,7 @@ const session = sessionSpec(
           {
             trackId: 'hg38_ncbiRefSeq_ucsc',
             transcripts: { mode: 'representative' },
-            displayMode: 'compact',
+            compactness: 'compact',
             height: 50,
           },
           { ...lanes(GRAPH_ROWS), type: 'MultiWaySyntenyDisplay' },

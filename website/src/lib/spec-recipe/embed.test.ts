@@ -31,7 +31,7 @@ const linearSpec = {
       loc: 'chr17:43,044,295-43,125,483',
       tracks: [
         'hg38-phyloP100way',
-        { trackId: 'mine', displayMode: 'compact', height: 120 },
+        { trackId: 'mine', compactness: 'compact', height: 120 },
       ],
     },
   ],

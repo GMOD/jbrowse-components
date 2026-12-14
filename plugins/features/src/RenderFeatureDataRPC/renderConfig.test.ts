@@ -1,7 +1,7 @@
 import createJexlInstance from '@jbrowse/core/util/jexl'
 
 import {
-  isDisplayMode,
+  isCompactness,
   readConfigValueSafe,
   workerColorOf,
 } from './renderConfig.ts'
@@ -62,14 +62,14 @@ describe('readConfigValueSafe', () => {
   })
 })
 
-describe('isDisplayMode', () => {
+describe('isCompactness', () => {
   it('accepts the three modes and rejects anything else', () => {
-    expect(isDisplayMode('normal')).toBe(true)
-    expect(isDisplayMode('compact')).toBe(true)
-    expect(isDisplayMode('superCompact')).toBe(true)
-    expect(isDisplayMode('super-compact')).toBe(false)
-    expect(isDisplayMode(undefined)).toBe(false)
-    expect(isDisplayMode('')).toBe(false)
+    expect(isCompactness('normal')).toBe(true)
+    expect(isCompactness('compact')).toBe(true)
+    expect(isCompactness('superCompact')).toBe(true)
+    expect(isCompactness('super-compact')).toBe(false)
+    expect(isCompactness(undefined)).toBe(false)
+    expect(isCompactness('')).toBe(false)
   })
 })
 

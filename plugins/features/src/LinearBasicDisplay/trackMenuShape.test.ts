@@ -216,12 +216,12 @@ describe('feature track menu shape', () => {
     ).toEqual(['Auto', 'Off', 'Below', 'Overlay'])
   })
 
-  it('says so when a ticked label is suppressed by collapsed mode', () => {
+  it('says so when a ticked label is suppressed by collapsing', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
     find(subMenuOf(display.trackMenuItems(), 'Show'), 'Show names')
 
-    display.setDisplayMode('collapsed')
+    display.setCollapsed(true)
     const inert = find(
       subMenuOf(display.trackMenuItems(), 'Show'),
       'Show names — hidden while collapsed',
@@ -239,7 +239,7 @@ describe('feature track menu shape', () => {
     display.setSubfeatureLabels('below')
     find(subMenuOf(display.trackMenuItems(), 'Subfeature labels'), 'Below')
 
-    display.setDisplayMode('collapsed')
+    display.setCollapsed(true)
     const inert = find(
       subMenuOf(display.trackMenuItems(), 'Subfeature labels'),
       'Below — hidden while collapsed',

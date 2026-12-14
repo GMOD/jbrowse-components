@@ -239,7 +239,8 @@ function thinnedFloorHeight(display: TestDisplay) {
 function displaySignature(display: TestDisplay) {
   const { level, maxIsoforms, bodyScale } = display.fitStage
   return rowGeometrySignature({
-    displayMode: display.displayMode,
+    compactness: display.compactness,
+    collapsed: display.collapsed,
     renderedShowLabels: display.renderedShowLabels,
     renderedShowDescriptions: display.renderedShowDescriptions,
     fitScale: display.fitScale,
@@ -291,11 +292,11 @@ describe('feature display fit-to-display-height', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
     display.setHeightMode('fit')
-    display.setDisplayMode('compact')
+    display.setCompactness('compact')
     expect(display.fitHeightToDisplay).toBe(true)
-    display.setDisplayMode('superCompact')
+    display.setCompactness('superCompact')
     expect(display.fitHeightToDisplay).toBe(true)
-    display.setDisplayMode('normal')
+    display.setCompactness('normal')
     expect(display.fitHeightToDisplay).toBe(true)
   })
 
@@ -669,7 +670,7 @@ describe('feature display fit escalation ladder', () => {
   it('keeps compact bodies compact when the stack has room to spare', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
-    display.setDisplayMode('compact')
+    display.setCompactness('compact')
     display.setRpcData(0, labeledStackedRegionData(3, 10), ctgA)
     const fullH = maxBottom(display.baseLaidOutDataMap)
     display.setHeightMode('fit')

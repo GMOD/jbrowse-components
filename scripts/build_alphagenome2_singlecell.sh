@@ -629,7 +629,7 @@ config['defaultSession'] = {
             'assembly': 'hg38',
             'loc': 'chr21:38,700,000-39,600,000',
             'tracks': [
-                {'trackId': 'hg38-ncbiRefSeqCurated', 'displayMode': 'compact', 'height': 70},
+                {'trackId': 'hg38-ncbiRefSeqCurated', 'compactness': 'compact', 'height': 70},
                 {'trackId': 'ets2_ibd_credible_set', 'height': 40},
                 'ag2_ets2_expression_by_cell_type',
                 'ag2_ets2_gradient',

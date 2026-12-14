@@ -1817,11 +1817,11 @@ describe('SettingsInvalidate keys on the payload, not the reads', () => {
     })
   })
 
-  it('a compact displayMode does not refetch', async () => {
+  it('a compact compactness does not refetch', async () => {
     const { display, mockRpcCall } = await loadedDisplay()
     const callsBefore = mockRpcCall.mock.calls.length
 
-    display.configuration.setSlot('displayMode', 'compact')
+    display.configuration.setSlot('compactness', 'compact')
     jest.advanceTimersByTime(800)
     await jest.runAllTimersAsync()
 
@@ -1901,7 +1901,7 @@ describe('SettingsInvalidate keys on the payload, not the reads', () => {
     expect(mockRpcCall.mock.calls.length).toBeGreaterThan(callsBefore)
   })
 
-  it('collapsed displayMode refetches, because it forces subfeatureLabels off', async () => {
+  it('collapsed refetches, because it forces subfeatureLabels off', async () => {
     const { display, mockRpcCall } = await loadedDisplay()
     // subfeatureLabels resolves to 'none' by default, where the collapsed
     // substitution is a no-op.
@@ -1910,7 +1910,7 @@ describe('SettingsInvalidate keys on the payload, not the reads', () => {
     await jest.runAllTimersAsync()
     const callsBefore = mockRpcCall.mock.calls.length
 
-    display.configuration.setSlot('displayMode', 'collapsed')
+    display.configuration.setSlot('collapsed', true)
     jest.advanceTimersByTime(800)
     await jest.runAllTimersAsync()
 

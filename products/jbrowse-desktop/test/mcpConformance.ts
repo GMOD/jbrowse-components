@@ -250,15 +250,15 @@ try {
     navigated,
   )
 
-  // a variant track's displayMode is its records band's (ADR-254)
+  // a variant track's compactness is its records band's (ADR-254)
   const updated = await run(`
     const results = session.views
       .flatMap(v => v.tracks ?? [])
       .map(t =>
         t.applyDisplaySettings(
           t.activeDisplay.type === 'LinearVariantDisplay'
-            ? { records: { displayMode: 'compact' } }
-            : { displayMode: 'compact' },
+            ? { records: { compactness: 'compact' } }
+            : { compactness: 'compact' },
         ),
       )
     const settle = await jb.waitReady(30000)
@@ -268,7 +268,7 @@ try {
     updated.value?.results?.length === 2 &&
       updated.value.results.every(
         (r: { applied?: string[] }) =>
-          r.applied?.includes('displayMode') || r.applied?.includes('records'),
+          r.applied?.includes('compactness') || r.applied?.includes('records'),
       ),
     updated,
   )
@@ -396,8 +396,8 @@ try {
     globalThis.mcpConformanceCount = feats.length
     return {
       variants: feats.length,
-      displayModeSlot:
-        'displayMode' in
+      compactnessSlot:
+        'compactness' in
         jb.describeSlots(jb.session.views[0].getTrack('gff3tabix_genes').activeDisplay.configuration),
     }`)
   check(
@@ -417,8 +417,8 @@ try {
     positional,
   )
   check(
-    'describeSlots names displayMode',
-    variants.value?.displayModeSlot === true,
+    'describeSlots names compactness',
+    variants.value?.compactnessSlot === true,
     variants,
   )
   const persisted = await run('return globalThis.mcpConformanceCount')

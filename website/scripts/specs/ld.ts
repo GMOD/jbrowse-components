@@ -230,7 +230,7 @@ export const ldSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'hg38-ncbiRefSeqCurated',
-              displayMode: 'collapsed',
+              collapsed: true,
               height: 40,
               filter: ['geneLike'],
             },

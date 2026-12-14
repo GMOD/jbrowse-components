@@ -368,7 +368,7 @@ config, so name your own `trackId` instead):
             "trackId": "GCF_030704535.1-ncbiRefSeq",
             "type": "LinearBasicDisplay",
             "filter": ["geneLike"],
-            "displayMode": "compact"
+            "compactness": "compact"
           },
           {
             "trackId": "grape_peach_cacao_blocks",

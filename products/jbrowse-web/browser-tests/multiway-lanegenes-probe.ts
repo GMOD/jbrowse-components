@@ -68,7 +68,7 @@ try {
             trackId: 'GCF_030704535.1-ncbiRefSeq',
             type: 'LinearBasicDisplay',
             filter: ['geneLike'],
-            displayMode: 'compact',
+            compactness: 'compact',
             showLabels: 'auto',
           },
           {

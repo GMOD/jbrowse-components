@@ -222,7 +222,7 @@ export const mafSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'ce11_ncbi_refseq',
-              displayMode: 'compact',
+              compactness: 'compact',
               transcripts: { mode: 'representative' },
             },
             {
@@ -342,7 +342,7 @@ export const mafSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'mane_hg38',
-              displayMode: 'compact',
+              compactness: 'compact',
               height: 40,
             },
             {

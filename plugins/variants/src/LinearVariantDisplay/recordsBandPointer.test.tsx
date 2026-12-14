@@ -106,7 +106,7 @@ test('a band repaint counts as a paint, so a ring takes it', () => {
   const painted = display.paintCount
   expect(painted).toBeGreaterThan(0)
   act(() => {
-    display.setRecordsDisplayMode('collapsed')
+    display.setRecordsCollapsed(true)
   })
   expect(display.paintCount).toBeGreaterThan(painted)
   expect(display.canvasDrawn).toBe(false)

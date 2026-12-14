@@ -241,8 +241,8 @@ export default function configSchemaFactory() {
        * The records, stacked as a feature track stacks them, an SV colored by
        * its type. `show` (default on), `height`, the band's height over the
        * rows, `labels`, and a feature track's record settings:
-       * `displayMode`, `mark`, `facet`, `maxFeatureScreenDensity` and
-       * `tooltip.field`.
+       * `compactness`, `collapsed`, `mark`, `facet`,
+       * `maxFeatureScreenDensity` and `tooltip.field`.
        */
       records: recordsBandConfigSchema,
       /**

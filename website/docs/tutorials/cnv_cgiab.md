@@ -147,7 +147,7 @@ reads column names from its `#` header line.
     "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NYGC-somatic-pipeline_20240412/GRCh38-GIABv3/HG008-T--HG008-N.cnv.annotated.v7.final.bed"
   },
   "displayDefaults": {
-    "displayMode": "compact",
+    "compactness": "compact",
     "encoding": {
       "color": {
         "field": "type",

@@ -9,7 +9,7 @@ const CONFIG = 'test_data/scrna_pbmc5k/config.json'
 
 const geneLane = {
   trackId: 'ncbi_refseq_hg38',
-  displayMode: 'compact',
+  compactness: 'compact',
   height: 60,
 }
 

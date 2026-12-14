@@ -654,7 +654,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         {
           trackId: 'canFam4_ncbi_refseq',
           transcripts: { mode: 'representative' },
-          displayMode: 'compact',
+          compactness: 'compact',
           height: 90,
         },
         {

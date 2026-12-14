@@ -720,8 +720,9 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
     "config": {
       "arrows": "object",
       "chevrons": "object",
+      "collapsed": "boolean",
+      "compactness": "string",
       "containers": "object",
-      "displayMode": "string",
       "encoding": "object",
       "facet": "object",
       "fetchSizeLimit": "number",

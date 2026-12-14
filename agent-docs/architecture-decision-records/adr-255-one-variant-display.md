@@ -49,7 +49,7 @@ existed only where plugin-features was installed.
 | Alternative | Why not |
 | --- | --- |
 | The multi-sample name, with `LinearVariantDisplay` aliased to it | A reader and every v4 config write `LinearVariantDisplay` |
-| Lifting the betas' top-level `displayMode`, `mark`, `labels` | Beta-only state earns no migration, and `facet` and `tooltip` are the display's own names |
+| Lifting the betas' top-level `displayMode`, `mark`, `labels` | Beta-only state earns no migration, and `facet` and `tooltip` are the display's own names. Reversed for `displayMode` on 2026-12-14: launch links and ggjbrowse write it, so it lifts into `records.compactness` or `records.collapsed` |
 | Copying LinearBasicDisplay's menu rows onto the band | Two copies drift; the rows take a narrower host |
 | Lifting v4's `maxHeight` into `records.maxHeight` | It was no band cap |
 | The lane kept, turned on by default, or kept for SNPs alone | One bar where records nest is misleading on every SV view, and a mode right for one record density is two features behind one toggle |

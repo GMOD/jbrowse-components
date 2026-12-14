@@ -354,21 +354,21 @@ not an error, so read the report:
 const track = jb.session.views[0].getTrack('gff3tabix_genes')
 const conf = track.activeDisplay.configuration
 const result = track.applyDisplaySettings({
-  displayMode: 'compact',
+  compactness: 'compact',
   colour: 'red',
 })
 return {
   knows: Object.keys(jb.describeSlots(conf)),
-  displayMode: jb.describeSlots(conf, 'displayMode').description,
+  compactness: jb.describeSlots(conf, 'compactness').description,
   result,
 }
 ```
 
 ```json
 {
-  "knows": ["height", "color", "displayMode", "heightMode", "labels", "..."],
+  "knows": ["height", "color", "compactness", "heightMode", "labels", "..."],
   "result": {
-    "applied": ["displayMode"],
+    "applied": ["compactness"],
     "unapplied": [{ "key": "colour", "reason": "no-slot" }],
     "failed": []
   }
@@ -678,7 +678,7 @@ return jb.waitReady()
 ```
 
 - `launchTrack` with settings restyles a track already shown and opens one that
-  is not. Config slots (`displayMode`, `encoding`) are stored in the config, not
+  is not. Config slots (`compactness`, `encoding`) are stored in the config, not
   the session's built track, so they go through those settings.
 - `jb.mst.getMembers(jb.session).actions` lists the actions a session answers.
 

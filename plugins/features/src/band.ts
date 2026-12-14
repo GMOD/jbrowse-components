@@ -85,7 +85,7 @@ export type {
 export type { HitFeatureResult } from './LinearBasicDisplay/components/hitTesting.ts'
 export type { LayoutRegionData } from './LinearBasicDisplay/layoutInputs.ts'
 export type {
+  Compactness,
   DisplayConfig,
-  DisplayMode,
 } from './RenderFeatureDataRPC/renderConfig.ts'
 export type { FeatureDataResult } from './RenderFeatureDataRPC/rpcTypes.ts'

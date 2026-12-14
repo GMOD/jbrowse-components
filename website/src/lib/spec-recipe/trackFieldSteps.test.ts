@@ -248,11 +248,14 @@ test('a gene color with its own scale is typed into the multi-way plot editor', 
 })
 
 test('a size preset needs no display type, since only the canvas base declares it', () => {
-  expect(stepPaths('displayMode', 'collapsed', undefined)).toEqual([
-    'Track menu → Feature height → Collapsed',
+  expect(stepPaths('compactness', 'compact', undefined)).toEqual([
+    'Track menu → Feature height → Compact',
+  ])
+  expect(stepPaths('collapsed', true, undefined)).toEqual([
+    'Track menu → Feature height → Collapsed (checked)',
   ])
   expect(
-    stepPaths('displayMode', 'collapsed', 'LinearAlignmentsDisplay'),
+    stepPaths('collapsed', true, 'LinearAlignmentsDisplay'),
   ).toEqual([])
 })
 

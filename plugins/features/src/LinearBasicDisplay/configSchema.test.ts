@@ -33,7 +33,8 @@ describe('LinearBasicDisplay configSchema', () => {
       readConfObject(config, ['utrs', 'encoding', 'color', 'value']),
     ).toBeUndefined()
     expect(readConfObject(config, ['mark', 'height'])).toBe(10)
-    expect(readConfObject(config, 'displayMode')).toBe('normal')
+    expect(readConfObject(config, 'compactness')).toBe('normal')
+    expect(readConfObject(config, 'collapsed')).toBe(false)
     expect(readConfObject(config, ['transcripts', 'mode'])).toBe('auto')
     expect(readConfObject(config, 'maxFeatureScreenDensity')).toBe(10)
     expect(readConfObject(config, ['transcripts', 'types'])).toEqual([

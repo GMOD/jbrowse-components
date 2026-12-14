@@ -107,7 +107,8 @@ function laidOut(
     bpPerPx: BP_PER_PX,
     showLabels: true,
     showDescriptions,
-    displayMode: 'normal',
+    compactness: 'normal',
+    collapsed: false,
     pinnedFeatureIds: new Set(pinned),
     ...(decimate ? { labelDecimation: 'fitWidth', labelRoomFactor } : {}),
   }).get(0)!

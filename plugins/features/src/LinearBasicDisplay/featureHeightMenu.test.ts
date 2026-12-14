@@ -57,10 +57,31 @@ describe('Feature height submenu', () => {
     const { display } = createDisplay()
     expect(radio(featureHeightSubMenu(display), 'Normal').checked).toBe(true)
 
-    display.setDisplayMode('compact')
+    display.setCompactness('compact')
     const subMenu = featureHeightSubMenu(display)
     expect(radio(subMenu, 'Normal').checked).toBe(false)
     expect(radio(subMenu, 'Compact').checked).toBe(true)
+  })
+
+  it('collapses at the picked compactness, the checkbox beside the radios', () => {
+    const { createDisplay } = createTestEnvironment()
+    const { display } = createDisplay()
+    display.setCompactness('superCompact')
+    const collapsedItem = () =>
+      featureHeightSubMenu(display).find(
+        i => i.type === 'checkbox' && i.label === 'Collapsed',
+      )
+    expect(collapsedItem()).toMatchObject({ checked: false })
+
+    display.setCollapsed(true)
+    expect(collapsedItem()).toMatchObject({ checked: true })
+    expect(display.layoutInputs).toMatchObject({
+      compactness: 'superCompact',
+      collapsed: true,
+    })
+    expect(radio(featureHeightSubMenu(display), 'Super-compact').checked).toBe(
+      true,
+    )
   })
 
   it('collapsed suppresses names + descriptions without clobbering the settings', () => {
@@ -71,12 +92,12 @@ describe('Feature height submenu', () => {
     expect(display.showLabels).toBe(true)
     expect(display.effectiveShowDescriptions).toBe(true)
 
-    display.setDisplayMode('collapsed')
+    display.setCollapsed(true)
     expect(display.showLabels).toBe(false)
     expect(display.effectiveShowDescriptions).toBe(false)
     expect(display.showNames).toBe(true)
     expect(display.showDescriptions).toBe(true)
-    display.setDisplayMode('normal')
+    display.setCollapsed(false)
     expect(display.showLabels).toBe(true)
     expect(display.effectiveShowDescriptions).toBe(true)
   })
@@ -84,17 +105,19 @@ describe('Feature height submenu', () => {
   it('the overflow radios track heightMode, orthogonal to the size presets', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
-    display.setDisplayMode('compact')
+    display.setCompactness('compact')
     const sizing = featureHeightSubMenu(display)
 
-    expect(sizing.some(i => i.type === 'checkbox')).toBe(false)
+    expect(sizing.filter(i => i.type === 'checkbox').map(i => i.label)).toEqual(
+      ['Collapsed'],
+    )
     expect(radio(sizing, 'Fit to track height').checked).toBe(true)
 
     display.setHeightMode('grow')
     const sizing2 = featureHeightSubMenu(display)
     expect(radio(sizing2, 'Grow the track').checked).toBe(true)
     expect(radio(sizing2, 'Fit to track height').checked).toBe(false)
-    expect(display.displayMode).toBe('compact')
+    expect(display.compactness).toBe('compact')
     expect(radio(sizing2, 'Compact').checked).toBe(true)
   })
 })

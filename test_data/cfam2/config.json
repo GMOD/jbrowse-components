@@ -39,7 +39,7 @@
           "type": "LinearBasicDisplay",
           "displayId": "genes.gff-LinearBasicDisplay",
           "height": 190,
-          "displayMode": "compact",
+          "compactness": "compact",
           "filter": ["jexl:feature.type=='gene'"]
         }
       ],

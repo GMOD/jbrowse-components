@@ -70,7 +70,8 @@ arcs** then span directly between adjacent exons.
 
 Track-menu toggles:
 
-- **Display mode:** _Normal_, _Compact_, or _Super-compact_ feature heights
+- **Feature height:** _Normal_, _Compact_ or _Super-compact_, and _Collapsed_,
+  every feature on one row with its labels hidden
 - **Subfeature labels:** each transcript's name on its row, placed _Auto_,
   _Below_ or _Overlay_, or _Off_
 - **Show → Show chevrons:** strand chevrons along the intron lines (on by

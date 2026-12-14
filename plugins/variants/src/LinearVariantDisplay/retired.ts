@@ -18,26 +18,18 @@ function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x)
 }
 
-// v4's removed presets, as LinearBasicDisplay reads them
-function recordsDisplayModeOf(value: unknown) {
-  return value === 'reducedRepresentation' || value === 'collapse'
-    ? 'normal'
-    : value
-}
-
 // What a v4 feature-display spelling lifts to on LinearBasicDisplay, re-rooted
 // here: the record settings under `records`, `encoding` where it is, and the
 // gene glyph's slots (UTRs, transcripts, containers) dropped, since a VCF
 // record draws none.
 function underRecords(lifted: Record<string, unknown>) {
-  const { displayMode, mark, labels, tooltip, encoding } = lifted
+  const { compactness, collapsed, mark, labels, tooltip, encoding } = lifted
   const labelParts = isRecord(labels)
     ? { name: labels.name, description: labels.description }
     : undefined
   const records = {
-    ...(displayMode === undefined
-      ? {}
-      : { displayMode: recordsDisplayModeOf(displayMode) }),
+    ...(compactness === undefined ? {} : { compactness }),
+    ...(collapsed === undefined ? {} : { collapsed }),
     ...(mark === undefined ? {} : { mark }),
     ...(labelParts === undefined
       ? {}
@@ -56,9 +48,11 @@ function underRecords(lifted: Record<string, unknown>) {
   }
 }
 
-// v4's feature-display spellings a VCF record has a slot for
+// v4's feature-display spellings a VCF record has a slot for, and the betas'
+// top-level `displayMode`, which launch links write
 const FEATURE_SPELLINGS = [
   'renderer',
+  'displayMode',
   'featureHeight',
   'showLabels',
   'showDescriptions',

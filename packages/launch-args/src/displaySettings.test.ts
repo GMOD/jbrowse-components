@@ -203,11 +203,11 @@ describe('feature modifiers', () => {
     ).toEqual({ facet: 'INFO.SVTYPE' })
   })
 
-  test('featureHeight preset maps to displayMode for feature displays', () => {
+  test('featureHeight preset maps to compactness for feature displays', () => {
     const { snap } = buildDisplaySnapshot('LinearBasicDisplay', [
       'featureHeight:super-compact',
     ])
-    expect(snap.displayMode).toBe('superCompact')
+    expect(snap.compactness).toBe('superCompact')
   })
 
   test('featureHeight numeric sets mark.height on feature displays', () => {
@@ -288,11 +288,11 @@ describe('feature modifiers', () => {
     expect(
       buildDisplaySnapshot('LinearBasicDisplay', ['featureHeight:compact'])
         .snap,
-    ).toEqual({ displayMode: 'compact' })
+    ).toEqual({ compactness: 'compact' })
     expect(
       buildDisplaySnapshot('LinearVariantDisplay', ['featureHeight:compact'])
         .snap,
-    ).toEqual({ records: { displayMode: 'compact' } })
+    ).toEqual({ records: { compactness: 'compact' } })
     expect(
       buildDisplaySnapshot('LinearVariantDisplay', ['featureHeight:3']).snap,
     ).toEqual({ records: { mark: { height: 3 } } })

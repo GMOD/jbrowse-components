@@ -81,10 +81,10 @@ snapshot before any schema `preProcessSnapshot` runs". That is not what it does:
 `pluggableConfigSchemaType` builds a bare `types.union` with no dispatcher, and
 a member's preprocessor runs while the union works out which member a snapshot
 is. `LinearBasicDisplay/retiredSpellings.test.ts` drives
-`displayMode: 'reducedRepresentation'` — a value no member of that slot's
-`types.enumeration` admits — through the union with no registration anywhere
-but the schema, and it loads as `normal`; neutering the preprocessor fails it
-with the enum's refusal.
+`displayMode: 'reducedRepresentation'` — a key no member declares since the
+preset split into `compactness` and `collapsed` (2026-12-14) — through the
+union with no registration anywhere but the schema, and it loads as
+`compactness: 'normal'`; neutering the preprocessor fails it.
 
 ## Consequences
 

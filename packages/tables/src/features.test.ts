@@ -130,7 +130,7 @@ test('a VCF read as features is the variant display with no sample rows: each re
 
   const compact = await engine.features({
     ...read,
-    display: { records: { displayMode: 'compact' } },
+    display: { records: { compactness: 'compact' } },
   })
   expect(compact.rects.height[0]).toBeLessThan(t.rects.height[0]!)
 })

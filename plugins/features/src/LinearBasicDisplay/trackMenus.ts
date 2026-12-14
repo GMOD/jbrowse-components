@@ -24,9 +24,9 @@ import { sectionSortOf } from '@jbrowse/display-kit/sectionHost'
 import { sectionsMenuItems } from '@jbrowse/display-kit/sectionsMenu'
 import HeightIcon from '@mui/icons-material/Height'
 
-import { DISPLAY_MODE_OPTIONS } from '../RenderFeatureDataRPC/displayModes.ts'
+import { COMPACTNESS_OPTIONS } from '../RenderFeatureDataRPC/displayModes.ts'
 
-import type { DisplayMode } from '../RenderFeatureDataRPC/renderConfig.ts'
+import type { Compactness } from '../RenderFeatureDataRPC/renderConfig.ts'
 import type { FeatureFacet } from './facet.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { Reversibles } from '@jbrowse/core/ui/filterMenuItems'
@@ -56,7 +56,7 @@ interface LabelToggleSelf {
   showDescriptions: boolean
   showLabels: boolean
   effectiveShowDescriptions: boolean
-  displayMode: DisplayMode
+  collapsed: boolean
   labelFitHints: { names?: string; descriptions?: string }
   setShowNames: (show: boolean) => void
   setShowDescriptions: (show: boolean) => void
@@ -70,8 +70,10 @@ interface ShowSubmenuSelf extends HiddenGroupsModel, LabelToggleSelf {
 }
 
 interface FeatureHeightSelf extends HeightModeMenuModel {
-  displayMode: DisplayMode
-  setDisplayMode: (value: DisplayMode) => void
+  compactness: Compactness
+  collapsed: boolean
+  setCompactness: (value: Compactness) => void
+  setCollapsed: (value: boolean) => void
 }
 
 interface GroupByMenuSelf {
@@ -137,14 +139,14 @@ export function showSubmenuCheckboxItems(self: ShowSubmenuSelf): MenuItem[] {
   return [...hiddenGroupsItems(self), ...labelCheckboxItems(self)]
 }
 
-// A ticked label the track is not drawing says why: collapsed mode strips
+// A ticked label the track is not drawing says why: collapsing strips
 // labels before the fit ladder sees them, and the ladder before the density
 // gate.
 export function labelCheckboxItems(self: LabelToggleSelf): MenuItem[] {
   const hint = (shown: boolean, drawn: boolean, fitHint?: string) =>
     !shown
       ? undefined
-      : self.displayMode === 'collapsed'
+      : self.collapsed
         ? 'hidden while collapsed'
         : (fitHint ?? (drawn ? undefined : 'hidden at this zoom'))
   return [
@@ -179,17 +181,17 @@ export function showSubmenuLegendItems(self: ShowSubmenuSelf): MenuItem[] {
   return legendMenuItems(self)
 }
 
-// Collapsed wins over the fit note, since collapsed mode strips labels before
+// Collapsed wins over the fit note, since collapsing strips labels before
 // the ladder sees them; 'none' never carries a hint.
 export function inertLabelHint<T extends string>(
-  self: { displayMode: DisplayMode },
+  self: { collapsed: boolean },
   current: T,
   fitHint: string | undefined,
 ) {
   return (value: T) =>
     value !== current || value === 'none'
       ? undefined
-      : self.displayMode === 'collapsed'
+      : self.collapsed
         ? 'hidden while collapsed'
         : fitHint
 }
@@ -212,31 +214,43 @@ export function colorBySubMenuItems(
 export function featureHeightMenuItems(self: FeatureHeightSelf): MenuItem[] {
   return [
     featureHeightMenuItem({
-      displayMode: self.displayMode,
-      setDisplayMode: mode => {
-        self.setDisplayMode(mode)
+      compactness: self.compactness,
+      collapsed: self.collapsed,
+      setCompactness: value => {
+        self.setCompactness(value)
+      },
+      setCollapsed: value => {
+        self.setCollapsed(value)
       },
       trackSizing: trackSizingItems(self),
     }),
   ]
 }
 
-// The display mode radios, then whatever sizes the track holding them.
+// The compactness radios and the one-row checkbox, then whatever sizes the
+// track holding them.
 export function featureHeightMenuItem({
-  displayMode,
-  setDisplayMode,
+  compactness,
+  collapsed,
+  setCompactness,
+  setCollapsed,
   trackSizing,
 }: {
-  displayMode: DisplayMode
-  setDisplayMode: (mode: DisplayMode) => void
+  compactness: Compactness
+  collapsed: boolean
+  setCompactness: (value: Compactness) => void
+  setCollapsed: (value: boolean) => void
   trackSizing: MenuItem[]
 }): MenuItem {
   return {
     label: 'Feature height',
     icon: HeightIcon,
     subMenu: [
-      ...radioItems(DISPLAY_MODE_OPTIONS, displayMode, mode => {
-        setDisplayMode(mode)
+      ...radioItems(COMPACTNESS_OPTIONS, compactness, value => {
+        setCompactness(value)
+      }),
+      toggleItem('Collapsed', collapsed, value => {
+        setCollapsed(value)
       }),
       ...trackSizing,
     ],

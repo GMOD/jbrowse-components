@@ -34,7 +34,8 @@ function morphDelta(
 // density state, `bodyScale` and `maxIsoforms` ride along because two stacks
 // at different values rescale rows with every other field equal.
 export function rowGeometrySignature(g: {
-  displayMode: string
+  compactness: string
+  collapsed: boolean
   renderedShowLabels: boolean
   renderedShowDescriptions: boolean
   fitScale: number
@@ -45,7 +46,8 @@ export function rowGeometrySignature(g: {
   maxIsoforms: number | undefined
 }) {
   return [
-    g.displayMode,
+    g.compactness,
+    g.collapsed,
     g.renderedShowLabels,
     g.renderedShowDescriptions,
     g.fitScale,

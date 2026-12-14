@@ -47,7 +47,8 @@ const INPUTS: LayoutInputs = {
   bpPerPx: BP_PER_PX,
   showLabels: true,
   showDescriptions: false,
-  displayMode: 'normal',
+  compactness: 'normal',
+  collapsed: false,
   pinnedFeatureIds: new Set<string>(),
 }
 

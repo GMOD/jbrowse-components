@@ -227,8 +227,12 @@ describe("volvox's genes at 50 bp/px", () => {
       name: 'a short fixed track',
       config: { heightMode: 'fixed', height: 40 },
     },
-    { name: 'compact', config: { ...GROW, displayMode: 'compact' } },
-    { name: 'collapsed', config: { displayMode: 'collapsed' } },
+    { name: 'compact', config: { ...GROW, compactness: 'compact' } },
+    { name: 'collapsed', config: { collapsed: true } },
+    {
+      name: 'collapsed super-compact',
+      config: { compactness: 'superCompact', collapsed: true },
+    },
     {
       name: 'descriptions on',
       config: { ...GROW, labels: { description: { show: true } } },
@@ -552,7 +556,7 @@ describe('SVs with no samples, read as features, beside the variant display', ()
     { name: 'a short fit track', config: { height: 40 } },
     {
       name: 'records compact',
-      config: { ...GROW, records: { displayMode: 'compact' } },
+      config: { ...GROW, records: { compactness: 'compact' } },
     },
     {
       name: 'records mark height',

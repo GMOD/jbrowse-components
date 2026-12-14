@@ -23,11 +23,12 @@ import {
   createIncrementalLayout,
   createPackHeightProbe,
 } from './layout.ts'
-import { displayModeMetrics } from './layoutInputs.ts'
+import { rowMetrics } from './layoutInputs.ts'
 import { featureIdsTouchingBlocks, maxBottom } from './layoutQueries.ts'
 import { prepareRefPack } from './packRef.ts'
 import { WHOLE_REF, packedContentHeight } from './testUtils.ts'
 
+import type { Compactness } from '../RenderFeatureDataRPC/renderConfig.ts'
 import type {
   FeatureDataResult,
   FloatingLabelsDataMap,
@@ -93,7 +94,8 @@ function layout(
   showLabels = true,
   showDescriptions = true,
   reversed = false,
-  displayMode: 'normal' | 'compact' | 'superCompact' | 'collapsed' = 'normal',
+  compactness: Compactness = 'normal',
+  collapsed = false,
 ) {
   const stamped = new Map(
     [...raw].map(([idx, data]) => [idx, { ...data, reversed }]),
@@ -102,7 +104,8 @@ function layout(
     bpPerPx,
     showLabels,
     showDescriptions,
-    displayMode,
+    compactness,
+    collapsed,
     pinnedFeatureIds: new Set<string>(),
   })
 }
@@ -144,7 +147,8 @@ describe('fitWidth label decimation', () => {
       bpPerPx: 1,
       showLabels: true,
       showDescriptions: false,
-      displayMode: 'normal',
+      compactness: 'normal',
+      collapsed: false,
       pinnedFeatureIds,
       labelDecimation: 'fitWidth',
     }).get(0)!
@@ -266,7 +270,8 @@ describe('fitWidth label decimation', () => {
             bpPerPx: 1,
             showLabels: true,
             showDescriptions: false,
-            displayMode: 'normal',
+            compactness: 'normal',
+            collapsed: false,
             pinnedFeatureIds: new Set<string>(),
             labelDecimation: 'fitWidth',
             labelRoomFactor: factor,
@@ -288,7 +293,8 @@ describe('fitWidth label decimation', () => {
       bpPerPx: 1,
       showLabels: true,
       showDescriptions: false,
-      displayMode: 'normal',
+      compactness: 'normal',
+      collapsed: false,
       pinnedFeatureIds: new Set(['crowded']),
       labelDecimation: 'fitWidth',
       labelRoomFactor: 4,
@@ -314,7 +320,8 @@ describe('fitWidth label decimation', () => {
         bpPerPx: 1,
         showLabels: true,
         showDescriptions: false,
-        displayMode: 'normal',
+        compactness: 'normal',
+        collapsed: false,
         pinnedFeatureIds: new Set<string>(),
         labelDecimation: 'fitWidth',
       },
@@ -343,7 +350,8 @@ describe('fitWidth label decimation', () => {
       bpPerPx: 1,
       showLabels: true,
       showDescriptions: false,
-      displayMode: 'normal' as const,
+      compactness: 'normal' as const,
+      collapsed: false,
       pinnedFeatureIds: new Set<string>(),
       labelDecimation: 'fitWidth' as const,
     }
@@ -379,7 +387,8 @@ describe('fitWidth label decimation', () => {
         bpPerPx: 1,
         showLabels: true,
         showDescriptions: false,
-        displayMode: 'normal',
+        compactness: 'normal',
+        collapsed: false,
         pinnedFeatureIds: new Set<string>(),
         labelDecimation: 'fitWidth',
       },
@@ -430,7 +439,15 @@ test('collapsed mode stacks overlapping features onto a single row', () => {
       { featureId: 'f2', startBp: 200, endBp: 600, height: 20 },
     ],
   })
-  const out = layout(new Map([[0, data]]), 1, false, false, false, 'collapsed')
+  const out = layout(
+    new Map([[0, data]]),
+    1,
+    false,
+    false,
+    false,
+    'normal',
+    true,
+  )
 
   const r = out.get(0)!
   expect(r.flatbushItems[0]!.topPx).toBe(0)
@@ -438,9 +455,15 @@ test('collapsed mode stacks overlapping features onto a single row', () => {
 })
 
 const collapsedModeLayout = (data: LayoutRegionData, bpPerPx: number) =>
-  layout(new Map([[0, data]]), bpPerPx, false, false, false, 'collapsed').get(
-    0,
-  )!
+  layout(
+    new Map([[0, data]]),
+    bpPerPx,
+    false,
+    false,
+    false,
+    'normal',
+    true,
+  ).get(0)!
 
 test('collapsed mode fades sub-pixel marks piled on one pixel', () => {
   const data = makeFeatureData({
@@ -715,7 +738,8 @@ describe('labels and trims across a seam between regions of one ref', () => {
       bpPerPx,
       showLabels: true,
       showDescriptions: true,
-      displayMode: 'normal',
+      compactness: 'normal',
+      collapsed: false,
       pinnedFeatureIds: new Set(pinned),
     }).get(1)!.floatingLabelsData
 
@@ -860,7 +884,8 @@ describe('labels and trims across a seam between regions of one ref', () => {
         bpPerPx: 1,
         showLabels: false,
         showDescriptions: false,
-        displayMode: 'normal',
+        compactness: 'normal',
+        collapsed: false,
         pinnedFeatureIds: new Set<string>(),
         maxIsoformsPerGene: 1,
       },
@@ -1399,7 +1424,8 @@ describe('gene names claim the height first', () => {
     bpPerPx: 6.6,
     showLabels: true,
     showDescriptions: false,
-    displayMode: 'normal' as const,
+    compactness: 'normal' as const,
+    collapsed: false,
     pinnedFeatureIds: new Set<string>(),
     labelDecimation: 'fitWidth' as const,
   }
@@ -1757,7 +1783,8 @@ function incInputs(
     bpPerPx,
     showLabels: true,
     showDescriptions: true,
-    displayMode: 'normal' as const,
+    compactness: 'normal' as const,
+    collapsed: false,
     pinnedFeatureIds,
   }
 }
@@ -2267,22 +2294,23 @@ test('a collapsed pack plans no density collapse', () => {
     bpPerPx: 100,
     showLabels: false,
     showDescriptions: false,
-    displayMode: 'normal' as const,
+    compactness: 'normal' as const,
+    collapsed: false,
     pinnedFeatureIds: new Set<string>(),
   }
   const stacked = prepareRefPack(
     regions,
     inputs,
-    displayModeMetrics(inputs),
+    rowMetrics(inputs),
     drawnAxis([]),
   )
   expect(stacked.collapsedFeatureIds.size).toBeGreaterThan(0)
 
-  const collapsed = { ...inputs, displayMode: 'collapsed' as const }
+  const collapsed = { ...inputs, collapsed: true }
   const packed = prepareRefPack(
     regions,
     collapsed,
-    displayModeMetrics(collapsed),
+    rowMetrics(collapsed),
     drawnAxis([]),
   )
   expect(packed.collapsedFeatureIds.size).toBe(0)
@@ -2308,7 +2336,8 @@ test('a collapsed pack seeds no rows into the pack after it', () => {
     bpPerPx: 1,
     showLabels: false,
     showDescriptions: false,
-    displayMode: 'normal' as const,
+    compactness: 'normal' as const,
+    collapsed: false,
     pinnedFeatureIds: new Set<string>(),
   }
   const rows = (m: Map<number, FeatureDataResult>) =>
@@ -2317,7 +2346,7 @@ test('a collapsed pack seeds no rows into the pack after it', () => {
     )
 
   const memo = createIncrementalLayout()
-  memo(overlapping(['a', 'b']), { ...base, displayMode: 'collapsed' })
+  memo(overlapping(['a', 'b']), { ...base, collapsed: true })
   const afterSingleRow = memo(overlapping(['a', 'b', 'late']), base)
 
   const cold = createIncrementalLayout()(overlapping(['a', 'b', 'late']), base)
@@ -2776,19 +2805,21 @@ describe('packedContentHeight matches the committed layout', () => {
     )
 
   const cases = [
-    { reversed: false, displayMode: 'normal' as const },
-    { reversed: true, displayMode: 'normal' as const },
-    { reversed: false, displayMode: 'compact' as const },
-    { reversed: true, displayMode: 'superCompact' as const },
-    { reversed: false, displayMode: 'collapsed' as const },
-  ]
-  for (const { reversed, displayMode } of cases) {
-    it(`agrees for ${displayMode}${reversed ? ' reversed' : ''}`, () => {
+    { reversed: false, compactness: 'normal', collapsed: false },
+    { reversed: true, compactness: 'normal', collapsed: false },
+    { reversed: false, compactness: 'compact', collapsed: false },
+    { reversed: true, compactness: 'superCompact', collapsed: false },
+    { reversed: false, compactness: 'normal', collapsed: true },
+    { reversed: true, compactness: 'superCompact', collapsed: true },
+  ] as const
+  for (const { reversed, compactness, collapsed } of cases) {
+    it(`agrees for ${compactness}${collapsed ? ' collapsed' : ''}${reversed ? ' reversed' : ''}`, () => {
       const inputs = {
         bpPerPx: 1,
         showLabels: true,
         showDescriptions: false,
-        displayMode,
+        compactness,
+        collapsed,
         pinnedFeatureIds: new Set<string>(),
       }
       const data = new Map([[0, { ...overlapping(6, 20), reversed }]])
@@ -2807,7 +2838,8 @@ describe('packedContentHeight matches the committed layout', () => {
     }
     const laid = computeLaidOutData(new Map([[0, overlapping(3, 20)]]), {
       ...base,
-      displayMode: 'normal',
+      compactness: 'normal',
+      collapsed: false,
     }).get(0)!
     const tops = laid.flatbushItems.map(i => i.topPx)
     expect(new Set(tops).size).toBe(3)
@@ -2816,7 +2848,8 @@ describe('packedContentHeight matches the committed layout', () => {
 
     const compactH = packedContentHeight(new Map([[0, overlapping(3, 20)]]), {
       ...base,
-      displayMode: 'compact',
+      compactness: 'compact',
+      collapsed: false,
     })
     expect(compactH).toBeLessThan(maxBottom(new Map([[0, laid]])))
   })
@@ -2890,7 +2923,8 @@ describe('group by strand', () => {
     bpPerPx: 1,
     showLabels: false,
     showDescriptions: false,
-    displayMode: 'normal' as const,
+    compactness: 'normal' as const,
+    collapsed: false,
     pinnedFeatureIds: new Set<string>(),
     facet: { field: 'strand', sort: [] },
   }

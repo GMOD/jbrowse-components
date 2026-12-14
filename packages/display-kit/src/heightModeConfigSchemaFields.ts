@@ -19,7 +19,7 @@ import type { ConfigModelForFields } from '@jbrowse/core/configuration'
  * default, passes both tests.
  *
  * The **descriptions** are the parameters because they are the part that is
- * genuinely per display — canvas sizes a feature stack against `displayMode`,
+ * genuinely per display — canvas sizes a feature stack against `compactness`,
  * alignments a grouped pileup against `featureHeight`, which bounds its layout
  * by its own `pileup.maxLayoutHeight`, a different quantity from the grow
  * ceiling and therefore deliberately not here. The types, the enum and the grow ceiling are not per

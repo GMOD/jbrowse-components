@@ -90,7 +90,7 @@ import type { GroupId } from '@jbrowse/core/util/groupKeys'
 import type { SectionHost } from '@jbrowse/display-kit/sectionHost'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 import type {
-  DisplayMode,
+  Compactness,
   FeatureBandHost,
   FeatureDataResult,
   FeatureFacet,
@@ -283,21 +283,28 @@ export function recordsSettingsViews(self: RecordsSettingsHost) {
     },
     /**
      * #getter
-     * `records.displayMode`, and unset the one rule its default
+     * `records.compactness`, and unset the one rule its default
      * follows: `compact` over rows, tight with its one label line; with
      * no rows `normal`, a feature track's default.
      */
-    get recordsDisplayMode(): DisplayMode {
-      const written = getConf(self, ['records', 'displayMode'])
+    get recordsCompactness(): Compactness {
+      const written = getConf(self, ['records', 'compactness'])
       return written ?? (self.recordsOnly ? 'normal' : 'compact')
     },
     /**
      * #getter
-     * The size the band letters at, plugin-features's for its display
-     * mode, so the width its packer reserved is the width the text draws.
+     * `records.collapsed`, every record on one row.
+     */
+    get recordsCollapsed(): boolean {
+      return getConf(self, ['records', 'collapsed'])
+    },
+    /**
+     * #getter
+     * The size the band letters at, plugin-features's for its
+     * compactness, so the width its packer reserved is the width the text draws.
      */
     get recordsFontSize() {
-      return labelFontSize(this.recordsDisplayMode)
+      return labelFontSize(this.recordsCompactness)
     },
     /**
      * #getter
@@ -346,10 +353,17 @@ export function recordsBandActions(self: RecordsActionsHost) {
     },
     /**
      * #action
-     * `records.displayMode`, each record's height preset.
+     * `records.compactness`, each record's height preset.
      */
-    setRecordsDisplayMode(mode: DisplayMode) {
-      setConf(self, ['records', 'displayMode'], mode)
+    setRecordsCompactness(value: Compactness) {
+      setConf(self, ['records', 'compactness'], value)
+    },
+    /**
+     * #action
+     * `records.collapsed`, every record on one row.
+     */
+    setRecordsCollapsed(value: boolean) {
+      setConf(self, ['records', 'collapsed'], value)
     },
     /**
      * #action
@@ -547,7 +561,8 @@ export function recordsRenderViews(self: RecordsRenderHost) {
     get recordsLayoutInputs(): FeatureBandHost['layoutInputs'] {
       return {
         bpPerPx: self.view.coarseBpPerPx,
-        displayMode: this.recordsPackMode,
+        compactness: self.recordsCompactness,
+        collapsed: this.recordsPackCollapsed,
         pinnedFeatureIds: NO_FEATURE_IDS,
         expandedGeneIds: NO_FEATURE_IDS,
         facet: self.recordsFacet,
@@ -626,16 +641,18 @@ export function recordsRenderViews(self: RecordsRenderHost) {
     },
     /**
      * #getter
-     * The display mode the band packs at: `records.displayMode`, except
-     * over rows past `records.maxFeatureScreenDensity` on screen, where
-     * the records collapse into one row, the density at which a feature
-     * track refuses the window, as the records-only display does.
+     * Whether the band packs on one row: `records.collapsed`, or over
+     * rows past `records.maxFeatureScreenDensity` on screen, the density
+     * at which a feature track refuses the window, as the records-only
+     * display does.
      */
-    get recordsPackMode(): DisplayMode {
-      return !self.recordsOnly &&
-        this.recordsLabelDensityPerPx > self.configuredMaxFeatureScreenDensity
-        ? 'collapsed'
-        : self.recordsDisplayMode
+    get recordsPackCollapsed(): boolean {
+      return (
+        self.recordsCollapsed ||
+        (!self.recordsOnly &&
+          this.recordsLabelDensityPerPx >
+            self.configuredMaxFeatureScreenDensity)
+      )
     },
     /**
      * #getter
@@ -648,7 +665,7 @@ export function recordsRenderViews(self: RecordsRenderHost) {
       const { showLabels, showDescriptions } = labelVisibility({
         name: name !== '',
         description: description !== '',
-        collapsed: this.recordsPackMode === 'collapsed',
+        collapsed: this.recordsPackCollapsed,
         density: this.recordsLabelDensityPerPx,
         geneDensity: () => undefined,
       })
@@ -1331,8 +1348,8 @@ export function recordsLayoutActions(self: RecordsLayoutActionsHost) {
     /**
      * #action
      * Hold the band's height over rows from its first layout of a fetched
-     * record at `records.displayMode`, not one collapsed past the density
-     * budget: its stack up to the default, whatever the track leaves it
+     * record as `records.collapsed` packs it, not one collapsed past the
+     * density budget: its stack up to the default, whatever the track leaves it
      * then. From then on a pan fits the records inside the band rather than
      * resizing it, and a region with no record before that spends nothing.
      * Held on this display alone, never written, so viewing a track edits
@@ -1400,7 +1417,7 @@ export function installRecordsOpeningHeight(
         !self.recordsOnly &&
         self.showRecords &&
         !self.recordsHeightHeld &&
-        self.recordsPackMode === self.recordsDisplayMode &&
+        self.recordsPackCollapsed === self.recordsCollapsed &&
         self.recordsStackHeight > 0
       ) {
         self.settleRecordsBandHeight()

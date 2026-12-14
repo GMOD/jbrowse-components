@@ -34,16 +34,16 @@ A VCF's records over `regions` as the variant display draws them with no sample
 rows, its records band the whole track, in the tables `featureTables` gives a
 feature track: `display` is the `LinearVariantDisplay`'s config as a
 VariantTrack's `displays` entry writes it, its record settings under `records`
-(`displayMode`, `mark`, `labels`, `facet`, `tooltip.field`), `encoding.color`,
-`filter`, `heightMode`, `height` and `growMaxHeight` top-level. Each record
-takes the band's color, its SV class's or `featureDefaultColor` under no picked
-`encoding.color`, and the key lists the classes the placed records hold, as the
-browser's does. The display's own views lay the band out, run on a static host
-over the payload the display fetches, which reads no genotype, so every record
-the filter admits is listed, a record calling none included. The band packs
-`regions` and the view's margin around each (`fetchRegions`). No density gate
-refuses a dense window. The adapters must be registered on `pluginManager`
-(`registerVariantAdapters`).
+(`compactness`, `collapsed`, `mark`, `labels`, `facet`, `tooltip.field`),
+`encoding.color`, `filter`, `heightMode`, `height` and `growMaxHeight`
+top-level. Each record takes the band's color, its SV class's or
+`featureDefaultColor` under no picked `encoding.color`, and the key lists the
+classes the placed records hold, as the browser's does. The display's own views
+lay the band out, run on a static host over the payload the display fetches,
+which reads no genotype, so every record the filter admits is listed, a record
+calling none included. The band packs `regions` and the view's margin around
+each (`fetchRegions`). No density gate refuses a dense window. The adapters must
+be registered on `pluginManager` (`registerVariantAdapters`).
 
 ```ts
 import { variantFeatureTables } from '@jbrowse/plugin-variants/tables'

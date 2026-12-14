@@ -97,7 +97,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
             {
               trackId: MC_CARRIAGE_TRACK,
               type: 'LinearBasicDisplay',
-              displayMode: 'collapsed',
+              collapsed: true,
               // The five-entry legend needs this height.
               height: 150,
               ...STRAINS_PER_SEGMENT_DISPLAY,

@@ -5836,7 +5836,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "heightMode": {
-          "description": "Track-sizing strategy — how the track responds when there are more features than fit (shared vocabulary with the alignments display, exposed under \\"Feature height → When features overflow\\"). \`fit\` (the default) keeps the track height and gives up descriptions, then isoforms, then names, then squeezes boxes down to 2px, and scrolls only what still overflows; \`fixed\` keeps a scrollable fixed height; \`grow\` expands the track to show all features. Orthogonal to the per-feature size set by \`displayMode\`, which fit never enlarges.",
+          "description": "Track-sizing strategy — how the track responds when there are more features than fit (shared vocabulary with the alignments display, exposed under \\"Feature height → When features overflow\\"). \`fit\` (the default) keeps the track height and gives up descriptions, then isoforms, then names, then squeezes boxes down to 2px, and scrolls only what still overflows; \`fixed\` keeps a scrollable fixed height; \`grow\` expands the track to show all features. Orthogonal to the per-feature size set by \`compactness\`, which fit never enlarges.",
           "default": "fit",
           "if": {
             "type": "null"
@@ -5912,31 +5912,28 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/FeatureMark"
           }
         },
-        "displayMode": {
-          "description": "Feature height preset, \`normal\` by default; \`compact\` and \`superCompact\` shrink the rows, and \`collapsed\` packs every feature onto a single row with all labels hidden.",
+        "compactness": {
+          "description": "Feature height preset, \`normal\` by default; \`compact\` and \`superCompact\` shrink the body, the padding between rows and the label font.",
           "default": "normal",
           "if": {
             "type": "null"
           },
           "else": {
-            "anyOf": [
-              {
-                "enum": [
-                  "normal",
-                  "compact",
-                  "superCompact",
-                  "collapsed"
-                ]
-              },
-              {
-                "enum": [
-                  "reducedRepresentation",
-                  "collapse"
-                ],
-                "deprecated": true,
-                "description": "Legacy spellings a migration rewrites when the config loads."
-              }
+            "enum": [
+              "normal",
+              "compact",
+              "superCompact"
             ]
+          }
+        },
+        "collapsed": {
+          "description": "pack every feature onto a single row with all labels hidden, at the height \`compactness\` sets.",
+          "default": false,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
           }
         },
         "facet": {
@@ -6020,6 +6017,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "featureHeight": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "displayMode": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
@@ -13496,6 +13497,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "x-closed": true,
       "properties": {
+        "displayMode": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
         "show": {
           "description": "draw the records themselves above the genotype rows, at their genomic positions.",
           "default": true,
@@ -13525,8 +13530,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "number"
           }
         },
-        "displayMode": {
-          "description": "Record height preset: \`normal\`, \`compact\` and \`superCompact\` shrink the rows, and \`collapsed\` packs every record onto one row with its labels hidden. Unset, \`compact\` over genotype rows and \`normal\` with none.",
+        "compactness": {
+          "description": "Record height preset: \`normal\`, \`compact\` and \`superCompact\` shrink the body, the padding between rows and the label font. Unset, \`compact\` over genotype rows and \`normal\` with none.",
           "if": {
             "type": "null"
           },
@@ -13534,9 +13539,18 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "enum": [
               "normal",
               "compact",
-              "superCompact",
-              "collapsed"
+              "superCompact"
             ]
+          }
+        },
+        "collapsed": {
+          "description": "pack every record onto one row with its labels hidden, at the height \`compactness\` sets.",
+          "default": false,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
           }
         },
         "mark": {
@@ -13787,6 +13801,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "renderer": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "displayMode": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
@@ -18527,8 +18545,11 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 }
               ]
             },
-            "displayMode": {
-              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/displayMode"
+            "compactness": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/compactness"
+            },
+            "collapsed": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/collapsed"
             },
             "facet": {
               "anyOf": [
@@ -18638,6 +18659,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "featureHeight": {
               "$ref": "#/$defs/LinearBasicDisplaySlots/properties/featureHeight",
+              "deprecated": true
+            },
+            "displayMode": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/displayMode",
               "deprecated": true
             },
             "transcriptTypes": {
@@ -19836,6 +19861,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "$ref": "#/$defs/LinearMarkDisplaySlots/properties/jexlFilters"
                 }
               ],
+              "deprecated": true
+            },
+            "displayMode": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/displayMode",
               "deprecated": true
             },
             "featureHeight": {

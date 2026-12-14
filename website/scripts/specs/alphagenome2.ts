@@ -24,7 +24,7 @@ export const alphagenome2Specs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'hg38-ncbiRefSeqCurated',
-              displayMode: 'compact',
+              compactness: 'compact',
               height: 70,
             },
             { trackId: 'ets2_ibd_credible_set', height: 40 },

@@ -176,11 +176,11 @@ export const TASKS: EvalTask[] = [
   {
     name: 'compact',
     prompt: 'Show the gene track in compact mode.',
-    solution: `return jb.session.views[0].getTrack('gff3tabix_genes').applyDisplaySettings({ displayMode: 'compact' })`,
+    solution: `return jb.session.views[0].getTrack('gff3tabix_genes').applyDisplaySettings({ compactness: 'compact' })`,
     grade: `
       const t = ${shownTrack('gff3tabix_genes')}
-      const displayMode = t && jb.readConfObject(t.activeDisplay.configuration, 'displayMode')
-      return { pass: displayMode === 'compact', detail: { displayMode } }`,
+      const compactness = t && jb.readConfObject(t.activeDisplay.configuration, 'compactness')
+      return { pass: compactness === 'compact', detail: { compactness } }`,
   },
   {
     name: 'side-by-side',
@@ -308,7 +308,7 @@ export const TASKS: EvalTask[] = [
           names,
           descriptions,
           subfeatures: read(['labels', 'subfeatures', 'show']),
-          displayMode: read('displayMode'),
+          compactness: read('compactness'),
         },
       }`,
   },
@@ -1883,7 +1883,7 @@ TASKS.push(
       const phylo = jb.session.views[0].getTrack('hg38-phyloP100way')
       const r = await phylo.applyDisplaySettings({ mark: 'line', encoding: { y: { scale: { domainMin: -4, domainMax: 8 } } } })
       if (!r.applied.includes('encoding')) { await phylo.applyDisplaySettings({ scales: { y: { domainMin: -4, domainMax: 8 } } }) }
-      await jb.session.views[0].getTrack('hg38-ncbiRefSeqCurated').applyDisplaySettings({ displayMode: 'compact' })
+      await jb.session.views[0].getTrack('hg38-ncbiRefSeqCurated').applyDisplaySettings({ compactness: 'compact' })
       await jb.session.views[0].getTrack('hg38-clinvarMain').applyDisplaySettings({ filter: ["jexl:get(feature,'clinSign') == 'Pathogenic'"] })
       return jb.waitReady(120000)`,
     grade: `
@@ -1901,7 +1901,7 @@ TASKS.push(
           at,
           haplotypes: hprc?.type === 'LinearVariantDisplay' && hprc.rowsField === 'haplotype' && (hprc.drawnRows ?? []).some(s => s.HP === 1),
           line: (typeof mark === 'string' ? mark : mark?.type) === 'line' && phylo?.domain?.[0] === -4 && phylo?.domain?.[1] === 8,
-          compact: genes?.displayMode === 'compact',
+          compact: genes?.compactness === 'compact',
           pathogenic: /clinSign|_clinSignCode|aggrGermClass/.test(filters) && /Pathogenic|PATH|\\bP\\b|'PG'|"PG"/.test(filters),
         }
         out.push({ checks, mark, domain: phylo?.domain, filters: filters.slice(0, 200) })

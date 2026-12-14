@@ -137,7 +137,7 @@ function recordsShowItems(self: LinearVariantDisplayModel): MenuItem[] {
       showDescriptions: self.recordsLabels.description !== '',
       showLabels: lettered.names,
       effectiveShowDescriptions: lettered.descriptions,
-      displayMode: self.recordsDisplayMode,
+      collapsed: self.recordsCollapsed,
       labelFitHints: self.recordsLabelFitHints,
       setShowNames: show => {
         self.setRecordsLabelShow('name', show)
@@ -156,9 +156,13 @@ function recordsHeightMenuItems(self: LinearVariantDisplayModel): MenuItem[] {
   return !self.drawsGenotypeRows
     ? [
         featureHeightMenuItem({
-          displayMode: self.recordsDisplayMode,
-          setDisplayMode: mode => {
-            self.setRecordsDisplayMode(mode)
+          compactness: self.recordsCompactness,
+          collapsed: self.recordsCollapsed,
+          setCompactness: value => {
+            self.setRecordsCompactness(value)
+          },
+          setCollapsed: value => {
+            self.setRecordsCollapsed(value)
           },
           trackSizing: self.recordsOnly ? trackSizingItems(self) : [],
         }),

@@ -19,7 +19,7 @@ import {
   rowGeometrySignature,
 } from './yMorph.ts'
 
-import type { DisplayMode } from '../RenderFeatureDataRPC/renderConfig.ts'
+import type { Compactness } from '../RenderFeatureDataRPC/renderConfig.ts'
 import type { FeatureDataResult } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { LabelPlacementContext } from './components/labelPositioning.ts'
 import type { FitStage } from './fitLadder.ts'
@@ -44,7 +44,8 @@ export interface YMorphAutorunHost extends YMorphState, IStateTreeNode {
   fitScale: number
   fitDecimatedFactors: LabelRoomFactors | undefined
   geneNamesOnly: boolean
-  displayMode: DisplayMode
+  compactness: Compactness
+  collapsed: boolean
   renderedLabels: Pick<LabelPlacementContext, 'showLabels' | 'showDescriptions'>
   offScreen: boolean
   beginYMorph: (fromTops: Map<string, number>, fromMaxY: number) => void
@@ -164,7 +165,8 @@ export function installYMorphAutorun(self: YMorphAutorunHost) {
       const current = self.laidOutDataMap
       const { level, maxIsoforms, bodyScale } = self.fitStage
       const geometry = rowGeometrySignature({
-        displayMode: self.displayMode,
+        compactness: self.compactness,
+        collapsed: self.collapsed,
         renderedShowLabels: self.renderedLabels.showLabels,
         renderedShowDescriptions: self.renderedLabels.showDescriptions,
         fitScale: self.fitScale,

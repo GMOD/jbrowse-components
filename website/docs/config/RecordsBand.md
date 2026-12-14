@@ -36,7 +36,8 @@ one row. Right-clicking a record offers the
 feature track's rows on it: zoom to, get sequence, copy.
 
 The record settings are a feature track's, spelt as `LinearBasicDisplay`
-spells them: `displayMode` and `mark.height` size each record, `facet`
+spells them: `compactness` and `mark.height` size each record,
+`collapsed` packs them onto one row, `facet`
 stacks the records in labelled sections, one per value of a record field,
 and `tooltip.field` names the record's line in the hover tooltip.
 
@@ -49,7 +50,7 @@ and `tooltip.field` names the record's line in the hover tooltip.
 ```js
 {
   type: 'LinearVariantDisplay',
-  records: { displayMode: 'collapsed', facet: 'INFO.CLNSIG' },
+  records: { collapsed: true, facet: 'INFO.CLNSIG' },
 }
 ```
 
@@ -62,7 +63,8 @@ A setting written to it names members one by one: a member left out stays as it 
 | --- | --- |
 | <span id="slot-show">**show**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | draw the records themselves above the genotype rows, at their genomic positions |
 | <span id="slot-height">**height**</span><br>[`maybeNumber`](/docs/config_guides/slot_types#the-maybe-types) | height in pixels of the band beside genotype rows; the band's seam drag writes it, and `+N hidden` writes it to the whole stack and raises the track `height` by as much. Over drawn rows it comes out of the track `height`: a drag stops at 8 px, and the band takes at most what leaves the rows 20 px. With the rows hidden it is the track above the chip strip. Unset, the band opens at its stack of records, up to 170 px, and holds that; over drawn rows it also takes at most 170 of every 370 px the track has under the chip strip, so a short track shortens it. Not read while the records are the display |
-| <span id="slot-displaymode">**displayMode**</span><br>[`maybeStringEnum`](/docs/config_guides/slot_types#the-maybe-types) ('normal', 'compact', 'superCompact', 'collapsed') | Unset, `compact` over genotype rows, keeping the band over them tight, and `normal` with no rows, as on a feature track. |
+| <span id="slot-compactness">**compactness**</span><br>[`maybeStringEnum`](/docs/config_guides/slot_types#the-maybe-types) ('normal', 'compact', 'superCompact') | Unset, `compact` over genotype rows, keeping the band over them tight, and `normal` with no rows, as on a feature track. |
+| <span id="slot-collapsed">**collapsed**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | pack every record onto one row with its labels hidden, at the height `compactness` sets |
 | <span id="slot-mark">**mark**</span><br>[FeatureMark](../featuremark) | The box each record draws as, a [](/docs/config/featuremark) object: `{ height: 6 }`. |
 | <span id="slot-facet">**facet**</span><br>[SectionFacet](../sectionfacet) | One labelled section of the band per value of a record field: `"INFO.CLNSIG"`, or `{ field, sort }` with the order its sections stack in. Not the display's own `facet`, which bands the sample rows. |
 | <span id="slot-tooltip">**tooltip**</span><br>[RecordsTooltip sub-schema](#slot-tooltipfield) | The record's line in the hover tooltip, a [](/docs/config/featuretooltip) `field`; whether the tooltip shows is the display's `tooltip.show`. A bare string is the field. |

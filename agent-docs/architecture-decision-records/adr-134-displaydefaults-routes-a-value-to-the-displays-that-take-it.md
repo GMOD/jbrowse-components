@@ -54,8 +54,9 @@ over the displays declaring it, where it was the `allOf` of their slot tables.
   reaches the feature and Manhattan displays; `color: { scale: 'ld' }` the
   Manhattan display alone. `TrackConfigShorthand.test.ts` pins the two
   objects and the refusal on a FeatureTrack.
-- `displayMode: 'compact'` on a FeatureTrack reaches the feature display and
-  skips the arc display, whose `displayMode` is `arcs | semicircles`.
+- `displayMode: 'compact'` on a FeatureTrack reached the feature display and
+  skipped the arc display, whose `displayMode` was `arcs | semicircles`. The
+  feature display's preset is `compactness` and `collapsed` since 2026-12-14.
 - A value is checked once per declaring display at load. Only tracks writing
   `displayDefaults` pay it.
 
