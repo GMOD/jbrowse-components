@@ -224,8 +224,7 @@ different duplications there: A2 has two copies of a 15 kb segment holding both
 genes, B1 has three, and B4 has a 6 kb duplication. A1 has B4's duplication with
 a transposon inside the second _Cyp28d1_ copy. The A2 and B4 alleles resist
 nicotine best and express _Cyp28d1_ most. dm6 has the single-copy allele, and
-the callset has one record over _Cyp28d1_ with six alternate alleles besides
-dm6's.
+the callset has one multi-allelic record over _Cyp28d1_.
 
 - Type `chr2L:5,200,001-5,220,000` into the location box and turn on the gene
   track, the callset and the graph track.
