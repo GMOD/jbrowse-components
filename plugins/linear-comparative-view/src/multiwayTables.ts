@@ -455,9 +455,9 @@ function onBandGround(color: string) {
 
 /**
  * The key the display shows for its ribbons: chips, and each ramp's bar. The
- * display's legend draws each chip in its own color on the band's ground, the
- * lane key's translucent inks included, so a chip's color is that composite
- * and `legendAlpha` is 1.
+ * display's legend draws each chip on the band's ground, a ribbon chip at the
+ * ribbons' opacity and a lane key chip at its own translucent ink, so a chip's
+ * color is that composite and `legendAlpha` is 1.
  */
 function ribbonKey(scales: ColorScale[]) {
   const legend = { label: [] as string[], color: [] as string[] }

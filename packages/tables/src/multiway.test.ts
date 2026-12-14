@@ -3,8 +3,15 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { cssColorToHex } from '@jbrowse/core/util/colorBits'
+import { bandGroundColor, legendChipColor } from '@jbrowse/synteny-core'
+
+import { RIBBON_OPACITY } from '../../../plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/ribbonPaint.ts'
 import { createTablesEngine } from './index.ts'
 import { ALL_VS_ALL, GENE_BLOCKS, STAR, SYRI } from './synteny.fixture.ts'
+
+const keyChip = (color: string) =>
+  cssColorToHex(legendChipColor(color, RIBBON_OPACITY, bandGroundColor()))
 
 const engine = createTablesEngine()
 
@@ -324,7 +331,9 @@ test('ribbons color by strand, keyed against the lane above', async () => {
     'Same orientation as lane above',
     'Lane sequence',
   ])
-  expect(new Set(t.ribbons.color)).toEqual(new Set([t.legend.color[0]]))
+  expect(new Set(t.ribbons.color.map(keyChip))).toEqual(
+    new Set([t.legend.color[0]]),
+  )
 })
 
 test('SyRI calls color their ribbons, and a lane unaligned on both sides opens no hole', async () => {
@@ -435,7 +444,7 @@ test('a gene table joins a gene across a lane that lacks it', async () => {
   expect(t.ribbons.lowerLane[bridged[0]!]).toBe(2)
   expect(t.ribbons.alpha[bridged[0]!]).toBeLessThan(t.ribbons.alpha[0]!)
   const g2 = t.ribbons.group.indexOf('g2')
-  expect(t.ribbons.color[g2]).toBe(t.legend.color[1])
+  expect(keyChip(t.ribbons.color[g2]!)).toBe(t.legend.color[1])
 })
 
 test('a star of pairwise files draws each lane against the anchor', async () => {
@@ -492,7 +501,7 @@ test('a lane reading backwards against the anchor flips, its ribbons run straigh
   expect([t.segments.x1[1], t.segments.x2[1]]).toEqual([720, 0])
   expect(t.ribbons.upperX1).toEqual(t.ribbons.lowerX1)
   expect(t.legend.label).not.toContain('Same orientation as lane above')
-  expect(new Set(t.ribbons.color)).toEqual(
+  expect(new Set(t.ribbons.color.map(keyChip))).toEqual(
     new Set([t.legend.color[t.legend.label.indexOf('Inverted vs lane above')]]),
   )
   expect(new Set(t.ribbons.gutter)).toEqual(new Set([0]))
