@@ -3290,10 +3290,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "nhLocation": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
-        },
-        "nhUri": {
-          "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -3409,10 +3405,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "nhLocation": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
-        },
-        "nhUri": {
-          "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -3512,10 +3504,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Shorthand the adapter's snapshot normalizer expands."
         },
         "nhLocation": {
-          "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
-        },
-        "nhUri": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -3642,10 +3630,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "refAssemblyName": {
-          "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
-        },
-        "nhUri": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }

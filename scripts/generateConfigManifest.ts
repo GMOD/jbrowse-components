@@ -497,11 +497,6 @@ function normalizerOf(entry) {
   )
 }
 
-// Shorthand keys a normalizer still expands for an older release's configs,
-// reported as legacy rather than documented: jbrowse-plugin-mafviewer 1.6.1's
-// \`nhUri\`, now \`tree\`.
-const LEGACY_SHORTHAND_KEYS = ['nhUri']
-
 function shorthandKeysOf(adapterType) {
   const normalize = normalizerOf(adapterType)
   if (!normalize) {
@@ -930,15 +925,10 @@ function collect(group, getType) {
       group === 'display'
         ? retiredTypeKeysOf(entry, slots)
         : { legacy: [], dropped: [] }
-    const shorthandKeys =
-      group === 'adapter' || group === 'text search adapter'
-        ? shorthandKeysOf(entry)
-        : []
     const legacyKeys = [
       ...new Set([
         ...unwarned(() => legacyKeysOf(entry.configSchema, slots)),
         ...retiredKeys.legacy,
-        ...shorthandKeys.filter(key => LEGACY_SHORTHAND_KEYS.includes(key)),
       ]),
     ]
     // a retired type dropping a key its successor lifts (LinearSNPCoverageDisplay's
@@ -968,11 +958,7 @@ function collect(group, getType) {
       ...(Object.keys(legacyValues).length ? { legacyValues } : {}),
       ...misnamedOf(entry.configSchema),
       ...(group === 'adapter' || group === 'text search adapter'
-        ? {
-            shorthandKeys: shorthandKeys.filter(
-              key => !LEGACY_SHORTHAND_KEYS.includes(key),
-            ),
-          }
+        ? { shorthandKeys: shorthandKeysOf(entry) }
         : {}),
       // Old type names a DisplayType still answers to, from its
       // retiredTypes, or an AdapterType, from its aliases. The config loads

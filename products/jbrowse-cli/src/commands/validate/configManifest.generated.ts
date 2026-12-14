@@ -1175,8 +1175,7 @@ export const configManifest: ConfigManifest = {
         }
       ],
       "legacyKeys": [
-        "nhLocation",
-        "nhUri"
+        "nhLocation"
       ],
       "shorthandKeys": [
         "uri",
@@ -1222,8 +1221,7 @@ export const configManifest: ConfigManifest = {
         }
       ],
       "legacyKeys": [
-        "nhLocation",
-        "nhUri"
+        "nhLocation"
       ],
       "shorthandKeys": [
         "uri",
@@ -1265,8 +1263,7 @@ export const configManifest: ConfigManifest = {
         }
       ],
       "legacyKeys": [
-        "nhLocation",
-        "nhUri"
+        "nhLocation"
       ],
       "shorthandKeys": [
         "uri",
@@ -1329,8 +1326,7 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "nhLocation",
-        "refAssemblyName",
-        "nhUri"
+        "refAssemblyName"
       ],
       "shorthandKeys": [
         "uri",

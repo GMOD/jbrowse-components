@@ -60,4 +60,3 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | --- | --- |
 | `nhLocation` | moved into a current slot |
 | `refAssemblyName` | moved into a current slot |
-| `nhUri` | moved into a current slot |
