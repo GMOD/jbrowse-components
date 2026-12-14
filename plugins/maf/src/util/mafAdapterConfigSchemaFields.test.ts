@@ -25,15 +25,18 @@ const NAMES = Object.keys(SCHEMAS) as (keyof typeof SCHEMAS)[]
 
 // jbrowse-plugin-mafviewer 1.6.1, the last release for v4, spelled the tree
 // `nhLocation` and the reference species `refAssemblyName`.
-test.each(NAMES)('%s loads a v4 nhLocation as treeLocation', adapter => {
-  const conf = SCHEMAS[adapter].create({
-    type: adapter,
-    nhLocation: { uri: 'tree.nh' },
-  })
-  expect(readConfObject(conf, 'treeLocation')).toMatchObject({
-    uri: 'tree.nh',
-  })
-})
+test.each(['BgzipTaffyAdapter', 'BigMafAdapter', 'MafTabixAdapter'] as const)(
+  '%s loads a v4 nhLocation as treeLocation',
+  adapter => {
+    const conf = SCHEMAS[adapter].create({
+      type: adapter,
+      nhLocation: { uri: 'tree.nh' },
+    })
+    expect(readConfObject(conf, 'treeLocation')).toMatchObject({
+      uri: 'tree.nh',
+    })
+  },
+)
 
 test('MafTabixAdapter loads a v4 refAssemblyName as refSample', () => {
   const conf = mafTabix.create({

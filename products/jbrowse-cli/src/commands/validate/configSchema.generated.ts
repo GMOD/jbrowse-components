@@ -3286,10 +3286,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         },
         "tree": {
           "description": "Shorthand the adapter's snapshot normalizer expands."
-        },
-        "nhLocation": {
-          "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },

@@ -546,7 +546,7 @@ function shorthandKeysOf(adapterType) {
   // One key at a time is the whole probe, so a normalizer has to expand each of
   // its keys independently to be seen. A fallback retried the leftovers together
   // for the two all-or-nothing MCScan normalizers and accepted every remaining
-  // candidate when that fired, which put chromSizes, htsgetBase and tree in
+  // candidate when that fired, which put chromSizes, htsgetBase and nhUri in
   // those adapters' documented shorthand lists. Both expand per key now, the
   // fallback fired for nothing, and it is gone: a normalizer needing several keys
   // at once is a normalizer to narrow, not a case to accept broadly.
@@ -1248,7 +1248,7 @@ console.log(
 // the probe inside the bundle tries against each adapter. Derived rather than
 // hand-listed: the list used to be a literal with a comment telling the next
 // person to re-run this grep, and it went stale exactly as the comment feared —
-// `tree` (MafTabixAdapter's Newick sidecar, used by our own documented ce11
+// `nhUri` (MafTabixAdapter's Newick sidecar, used by our own documented ce11
 // example) was missing, so `jbrowse validate` called it an unknown slot.
 //
 // Scoped to what an ADAPTER config schema can reach, on two counts:
@@ -1387,7 +1387,7 @@ function collectShorthandProbes() {
   }
   // One sentinel per source the scan has to reach: `uri` the adapter schemas,
   // `csi` the shared shorthand behind core's barrel, `bed1` a plugin-local
-  // helper. Three keys have gone missing here — `tree` from the hand-listed
+  // helper. Three keys have gone missing here — `nhUri` from the hand-listed
   // literal this scan replaced, `csi` when BAM's index derivation moved to a
   // shared helper, `bed1` when a normalizer destructured its snapshot — and each
   // time `jbrowse validate` called a documented key an unknown slot.

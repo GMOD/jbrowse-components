@@ -31,7 +31,7 @@ a file, and fails on a key it does not know.
 | --- | --- | --- |
 | `BamAdapter` | `chunkSizeLimit` | dropped |
 | `BamAdapter`, `CramAdapter`, `HtsgetBamAdapter` | `sequenceAdapter` | dropped |
-| `BgzipMafAdapter`, `BgzipTaffyAdapter`, `BigMafAdapter`, `MafTabixAdapter` | `nhLocation` | `treeLocation` |
+| `BgzipTaffyAdapter`, `BigMafAdapter`, `MafTabixAdapter` | `nhLocation` | `treeLocation` |
 | `CytobandAdapter` | `cytobandsLocation` | `cytobandLocation` |
 | `FromConfigAdapter`, `FromConfigRegionsAdapter`, `FromConfigSequenceAdapter` | `featureClass` | dropped |
 | `GCContentAdapter` | `windowDelta` | `step` |

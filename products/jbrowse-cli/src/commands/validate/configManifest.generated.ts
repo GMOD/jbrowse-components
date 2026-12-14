@@ -1174,9 +1174,6 @@ export const configManifest: ConfigManifest = {
           "holds": "adapter"
         }
       ],
-      "legacyKeys": [
-        "nhLocation"
-      ],
       "shorthandKeys": [
         "uri",
         "baseUri",
