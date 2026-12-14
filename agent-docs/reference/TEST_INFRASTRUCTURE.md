@@ -124,6 +124,10 @@ reports on.
   test is about. Read a setter before stating its slot instead: `setHeight`
   clamps and `setHeightMode` resets the scroll, which a config value does not.
   Build parallel arrays from records (`junctionData`), not by hand.
+- **Reach a menu row with `findMenuItem` / `clickMenuItem`** from
+  `@jbrowse/display-test-utils`, not an inline `'label' in i &&` find:
+  `clickMenuItem` throws on a missing row, where `?.onClick?.()` passes the
+  next assertion for the wrong reason.
 - **`baseLinearDisplayConfigSchema` is a default export.** A named import hands
   `ConfigurationSchema` an undefined base, so slots read `undefined` (the byte
   gate's budget is `NaN`) and the lost `displayId` identifier surfaces as
