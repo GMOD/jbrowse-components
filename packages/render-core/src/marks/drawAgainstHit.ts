@@ -13,6 +13,53 @@ export interface RecordedRect {
   fillStyle: MarkContext2D['fillStyle']
 }
 
+interface RecordedOpArgs {
+  save: []
+  restore: []
+  translate: [x: number, y: number]
+  scale: [x: number, y: number]
+  rotate: [angle: number]
+  beginPath: []
+  clip: []
+  setLineDash: number[]
+  moveTo: [x: number, y: number]
+  lineTo: [x: number, y: number]
+  bezierCurveTo: [
+    cp1x: number,
+    cp1y: number,
+    cp2x: number,
+    cp2y: number,
+    x: number,
+    y: number,
+  ]
+  arc: [x: number, y: number, radius: number, start: number, end: number]
+  ellipse: [
+    x: number,
+    y: number,
+    radiusX: number,
+    radiusY: number,
+    rotation: number,
+    start: number,
+    end: number,
+  ]
+  closePath: []
+  fill: []
+  stroke: []
+  rect: [x: number, y: number, w: number, h: number]
+  fillRect: [x: number, y: number, w: number, h: number]
+  strokeRect: [x: number, y: number, w: number, h: number]
+}
+
+type RecordedCall = {
+  [K in keyof RecordedOpArgs]: { op: K; args: RecordedOpArgs[K] }
+}[keyof RecordedOpArgs]
+
+export type RecordedOp = RecordedCall & {
+  fillStyle: MarkContext2D['fillStyle']
+  strokeStyle: MarkContext2D['strokeStyle']
+  lineWidth: number
+}
+
 // The CTM, in Canvas2D's own `[a, b, c, d, e, f]` order. A recorder that left
 // this out could not see a painter that places its ink through the transform
 // stack, and would record it at the untransformed coordinates while the hit test
@@ -45,11 +92,15 @@ const IDENTITY: Ctm = [1, 0, 0, 1, 0, 0]
  * a translation and approximate under a scale; no shape in tree strokes under
  * one, and a rotated CTM records the ink's axis-aligned box rather than its
  * silhouette.
+ *
+ * `ops` logs every call as the painter made it, untransformed, with the
+ * styles in effect, for a test that reads the call sequence itself.
  */
 const CURVE_SEGMENTS = 64
 
 export function recordingContext() {
   const calls: RecordedRect[] = []
+  const ops: RecordedOp[] = []
   const points: [number, number][] = []
   const edges: [number, number, number, number][] = []
   let m: Ctm = [...IDENTITY]
@@ -64,6 +115,35 @@ export function recordingContext() {
   const py = (x: number, y: number) => m[1] * x + m[3] * y + m[5]
   const pushPoint = (x: number, y: number) => {
     points.push([px(x, y), py(x, y)])
+  }
+  const pushLine = (x: number, y: number) => {
+    const from = points.at(-1)
+    pushPoint(x, y)
+    const to = points.at(-1)!
+    if (from) {
+      edges.push([from[0], from[1], to[0], to[1]])
+    }
+  }
+  // Flattened into edges, so a stroked curve records the boxes its segments
+  // cover the way a polyline does; a filled one still records its point hull.
+  const pushCurve = (
+    x: number,
+    y: number,
+    radiusX: number,
+    radiusY: number,
+    start: number,
+    end: number,
+  ) => {
+    for (let k = 0; k <= CURVE_SEGMENTS; k++) {
+      const a = start + ((end - start) * k) / CURVE_SEGMENTS
+      pushLine(x + radiusX * Math.cos(a), y + radiusY * Math.sin(a))
+    }
+  }
+  const log = (
+    call: RecordedCall,
+    { fillStyle, strokeStyle, lineWidth }: MarkContext2D,
+  ) => {
+    ops.push({ ...call, fillStyle, strokeStyle, lineWidth })
   }
   // The transformed box of an axis-aligned rect. An axis-aligned CTM scales the
   // extents directly rather than differencing two mapped corners, so an
@@ -100,10 +180,12 @@ export function recordingContext() {
     lineCap: 'butt',
     lineJoin: 'miter',
     save() {
+      log({ op: 'save', args: [] }, this)
       const { fillStyle, strokeStyle, lineWidth, lineCap } = this
       stack.push({ m: [...m], fillStyle, strokeStyle, lineWidth, lineCap })
     },
     restore() {
+      log({ op: 'restore', args: [] }, this)
       const saved = stack.pop()
       if (saved) {
         m = saved.m
@@ -114,12 +196,15 @@ export function recordingContext() {
       }
     },
     translate(x: number, y: number) {
+      log({ op: 'translate', args: [x, y] }, this)
       m = [m[0], m[1], m[2], m[3], px(x, y), py(x, y)]
     },
     scale(x: number, y: number) {
+      log({ op: 'scale', args: [x, y] }, this)
       m = [m[0] * x, m[1] * x, m[2] * y, m[3] * y, m[4], m[5]]
     },
     rotate(angle: number) {
+      log({ op: 'rotate', args: [angle] }, this)
       const c = Math.cos(angle)
       const s = Math.sin(angle)
       m = [
@@ -132,21 +217,23 @@ export function recordingContext() {
       ]
     },
     beginPath() {
+      log({ op: 'beginPath', args: [] }, this)
       points.length = 0
       edges.length = 0
     },
-    clip() {},
-    setLineDash(_segments: number[]) {},
+    clip() {
+      log({ op: 'clip', args: [] }, this)
+    },
+    setLineDash(segments: number[]) {
+      log({ op: 'setLineDash', args: segments }, this)
+    },
     moveTo(x: number, y: number) {
+      log({ op: 'moveTo', args: [x, y] }, this)
       pushPoint(x, y)
     },
     lineTo(x: number, y: number) {
-      const from = points.at(-1)
-      pushPoint(x, y)
-      const to = points.at(-1)!
-      if (from) {
-        edges.push([from[0], from[1], to[0], to[1]])
-      }
+      log({ op: 'lineTo', args: [x, y] }, this)
+      pushLine(x, y)
     },
     bezierCurveTo(
       cp1x: number,
@@ -156,32 +243,35 @@ export function recordingContext() {
       x: number,
       y: number,
     ) {
+      log({ op: 'bezierCurveTo', args: [cp1x, cp1y, cp2x, cp2y, x, y] }, this)
       pushPoint(cp1x, cp1y)
       pushPoint(cp2x, cp2y)
       pushPoint(x, y)
     },
     arc(x: number, y: number, radius: number, start = 0, end = 2 * Math.PI) {
-      this.ellipse(x, y, radius, radius, 0, start, end)
+      log({ op: 'arc', args: [x, y, radius, start, end] }, this)
+      pushCurve(x, y, radius, radius, start, end)
     },
-    // Flattened into edges, so a stroked curve records the boxes its
-    // segments cover the way a polyline does; a filled one still records its
-    // point hull.
     ellipse(
       x: number,
       y: number,
       radiusX: number,
       radiusY: number,
-      _rotation = 0,
+      rotation = 0,
       start = 0,
       end = 2 * Math.PI,
     ) {
-      for (let k = 0; k <= CURVE_SEGMENTS; k++) {
-        const a = start + ((end - start) * k) / CURVE_SEGMENTS
-        this.lineTo(x + radiusX * Math.cos(a), y + radiusY * Math.sin(a))
-      }
+      log(
+        { op: 'ellipse', args: [x, y, radiusX, radiusY, rotation, start, end] },
+        this,
+      )
+      pushCurve(x, y, radiusX, radiusY, start, end)
     },
-    closePath() {},
+    closePath() {
+      log({ op: 'closePath', args: [] }, this)
+    },
     fill() {
+      log({ op: 'fill', args: [] }, this)
       if (points.length > 0) {
         const xs = points.map(p => p[0])
         const ys = points.map(p => p[1])
@@ -199,6 +289,7 @@ export function recordingContext() {
       }
     },
     stroke() {
+      log({ op: 'stroke', args: [] }, this)
       const half = this.lineWidth / 2
       for (const [ax, ay, bx, by] of edges) {
         const x = Math.min(ax, bx) - half
@@ -215,12 +306,15 @@ export function recordingContext() {
       edges.length = 0
     },
     rect(x: number, y: number, w: number, h: number) {
+      log({ op: 'rect', args: [x, y, w, h] }, this)
       calls.push({ ...boxOf(x, y, w, h), fillStyle: this.fillStyle })
     },
     fillRect(x: number, y: number, w: number, h: number) {
+      log({ op: 'fillRect', args: [x, y, w, h] }, this)
       calls.push({ ...boxOf(x, y, w, h), fillStyle: this.fillStyle })
     },
     strokeRect(x: number, y: number, w: number, h: number) {
+      log({ op: 'strokeRect', args: [x, y, w, h] }, this)
       const half = this.lineWidth / 2
       const box = boxOf(x, y, w, h)
       calls.push({
@@ -232,7 +326,7 @@ export function recordingContext() {
       })
     },
   } satisfies MarkContext2D
-  return { ctx, calls }
+  return { ctx, calls, ops }
 }
 
 /** The extent of a painting, in canvas px. */
