@@ -48,9 +48,9 @@ const STRIP = 24
 const LANE_PX = 120
 const HEIGHT = LANES * LANE_PX
 
-const MARK_TYPES = ['bar', 'line', 'point', 'rule', 'rect'] as const
+const LANE_MARK_TYPES = ['bar', 'line', 'point', 'rule', 'rect'] as const
 const entries: MarkEntry[] = TYPES.map(name => {
-  const type = MARK_TYPES.find(t => t === name) ?? 'bar'
+  const type = LANE_MARK_TYPES.find(t => t === name) ?? 'bar'
   return {
     type,
     minBpPerPx: 0,

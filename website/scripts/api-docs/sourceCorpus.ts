@@ -97,10 +97,18 @@ export function sourceCorpus(
 // The `plugins` alternative is deliberately unanchored: it also matches
 // `example-plugins/`, the worked examples backing the developer guides, whose
 // LinearScoreDisplay config and model are documented pages.
-export function corpusFiles() {
-  return repoFiles().filter(
-    f =>
-      /(plugins|products|packages).*\.tsx?$/.test(f) &&
-      isTsSource(path.basename(f)),
+//
+// Benches and probes are left out: they document nothing, and a constant one
+// redeclares under a documented name would make that name ambiguous.
+export function isCorpusFile(f: string) {
+  return (
+    /(plugins|products|packages).*\.tsx?$/.test(f) &&
+    !/(^|\/)benches\//.test(f) &&
+    !/\.(bench|probe)\.tsx?$/.test(f) &&
+    isTsSource(path.basename(f))
   )
+}
+
+export function corpusFiles() {
+  return repoFiles().filter(isCorpusFile)
 }

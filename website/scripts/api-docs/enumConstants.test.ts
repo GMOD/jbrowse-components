@@ -12,7 +12,7 @@ import {
   slotFieldFactoryPairs,
 } from './enumConstants.ts'
 import { parseSlotMeta } from './slotSource.ts'
-import { parseSourceFileSyntactic } from './sourceCorpus.ts'
+import { isCorpusFile, parseSourceFileSyntactic } from './sourceCorpus.ts'
 
 import type * as ts from 'typescript'
 
@@ -81,6 +81,26 @@ describe('scalarConstantValue', () => {
     ])
     expect(scalarConstantValue(constants, 'SCHEMES_T5')).toBeUndefined()
     expect(enumConstantValues(constants, 'SCHEMES_T5')).toEqual(['a', 'b'])
+  })
+})
+
+describe('the corpus leaves benches and probes out', () => {
+  test('a same-named constant in a bench or probe leaves the enum intact', () => {
+    const fixtures = {
+      'plugins/marks/src/vocab.ts': `export const BENCH_SHADOW_T1 = ['bar', 'link'] as const`,
+      'plugins/lanes/benches/frame.bench.ts': `const BENCH_SHADOW_T1 = ['bar'] as const`,
+      'packages/tables/benches/wire.ts': `const BENCH_SHADOW_T1 = ['rect'] as const`,
+      'packages/tables/src/wire.probe.ts': `const BENCH_SHADOW_T1 = ['line'] as const`,
+    }
+    const constants = buildEnumConstantIndex(
+      Object.entries(fixtures)
+        .filter(([name]) => isCorpusFile(name))
+        .map(([name, text]) => sourceFile(name.replaceAll('/', '_'), text)),
+    )
+    expect(enumConstantValues(constants, 'BENCH_SHADOW_T1')).toEqual([
+      'bar',
+      'link',
+    ])
   })
 })
 
