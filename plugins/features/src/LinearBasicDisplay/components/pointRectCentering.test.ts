@@ -4,12 +4,15 @@
 // real sub-pixel spans onto one pixel and centering those would slide every one
 // off its start edge.
 import { paintMarkBlocks } from '@jbrowse/render-core/marks'
+import {
+  fillRectOps,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import { BASIC_FEATURE_MARKS } from '../marks/basicFeatureMarks.ts'
 import { MIN_RECT_WIDTH_PX } from './sharedRendererConstants.ts'
 
 import type { RegionRenderData } from '../../RenderFeatureDataRPC/rpcTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 const EMPTY = {
@@ -36,26 +39,7 @@ const EMPTY = {
 
 // The only fillRect this region produces is the rect itself.
 function drawnRect(startBp: number, endBp: number, reversed = false) {
-  let box: { x: number; w: number } | undefined
-  const ctx = {
-    save() {},
-    restore() {},
-    clip() {},
-    rect() {},
-    beginPath() {},
-    moveTo() {},
-    lineTo() {},
-    closePath() {},
-    stroke() {},
-    fill() {},
-    fillRect(x: number, _y: number, w: number) {
-      box = { x, w }
-    },
-    strokeRect() {},
-    strokeStyle: '',
-    fillStyle: '',
-    lineWidth: 1,
-  } as unknown as Ctx2D
+  const { ctx, ops } = recordingContext()
 
   // 800px showing bp 0..800, so bp N lands on x=N forward.
   const block: RenderBlock = {
@@ -81,6 +65,7 @@ function drawnRect(startBp: number, endBp: number, reversed = false) {
     canvasHeight: 50,
     outlineColor: 0,
   })
+  const box = fillRectOps(ops).at(-1)
   if (!box) {
     throw new Error('no rect drawn')
   }

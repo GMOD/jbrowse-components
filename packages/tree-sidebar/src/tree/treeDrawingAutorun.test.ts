@@ -1,4 +1,8 @@
 import { types } from '@jbrowse/mobx-state-tree'
+import {
+  fillRectOps,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import {
   computeClusterHierarchy,
@@ -14,30 +18,19 @@ const nwk = '((a:1,b:1):1,(c:1,d:1):1):0;'
 
 // jsdom returns null from getContext; the autorun draws nothing useful but we
 // only care that it sizes the canvas, which happens after a non-null context.
-const stubCtx = {
+const { ctx: recordingCtx, ops } = recordingContext()
+const stubCtx = Object.assign(recordingCtx, {
   setTransform() {},
   clearRect() {},
-  translate() {},
-  beginPath() {},
-  moveTo: jest.fn(),
-  lineTo() {},
-  stroke() {},
-  save() {},
-  restore() {},
-  arc() {},
-  fill() {},
-  // Records the fill in force at the time of the call, not just the geometry:
-  // `fillStyle` on the stub holds whatever was written last (the node dot), so
-  // the band's own color is otherwise unreadable after the frame.
-  fillRect: jest.fn(function (this: { fillStyle: string }) {
-    bandFills.push(this.fillStyle)
-  }),
-  strokeStyle: '',
-  fillStyle: '',
-  lineWidth: 0,
-} as unknown as CanvasRenderingContext2D
+})
 
-const bandFills: string[] = []
+const fillRects = () => fillRectOps(ops).map(r => [r.x, r.y, r.w, r.h])
+const moveTos = () => ops.flatMap(o => (o.op === 'moveTo' ? [o.args] : []))
+const lastBandFill = () => String(fillRectOps(ops).at(-1)?.fillStyle)
+const lastStroke = () => ops.findLast(o => o.op === 'stroke')?.strokeStyle
+const clearOps = () => {
+  ops.length = 0
+}
 
 // Backing-store size is CSS px x devicePixelRatio (via render-core getDpr).
 const DPR = 2
@@ -190,14 +183,13 @@ test('subtree hover highlights the rows as one rect at the resolved row height',
   setupTreeDrawingAutorun(display)
   display.setMouseoverCanvasRef(document.createElement('canvas'))
 
-  const fillRect = stubCtx.fillRect as unknown as jest.Mock
-  fillRect.mockClear()
+  clearOps()
 
   // The root's first child is the (a,b) subtree: rows 0 and 1.
   const node = display.hierarchy.children![0]!
   display.setHoveredTreeNode({ node, descendantNames: getLeafNames(node) })
 
-  expect(fillRect.mock.calls).toEqual([[0, 0, 800, 20]])
+  expect(fillRects()).toEqual([[0, 0, 800, 20]])
 })
 
 // A hover whose rows are NOT contiguous still has to mark each block where it
@@ -208,8 +200,7 @@ test('subtree hover paints one rect per contiguous block of rows', () => {
   setupTreeDrawingAutorun(display)
   display.setMouseoverCanvasRef(document.createElement('canvas'))
 
-  const fillRect = stubCtx.fillRect as unknown as jest.Mock
-  fillRect.mockClear()
+  clearOps()
 
   // rows are a,b,c,d; highlight a and c
   display.setHoveredTreeNode({
@@ -217,7 +208,7 @@ test('subtree hover paints one rect per contiguous block of rows', () => {
     descendantNames: ['a', 'c'],
   })
 
-  expect(fillRect.mock.calls).toEqual([
+  expect(fillRects()).toEqual([
     [0, 0, 800, 10],
     [0, 20, 800, 10],
   ])
@@ -231,9 +222,9 @@ test('branch lines take their ink from the session palette', () => {
   setupTreeDrawingAutorun(display)
   display.setTreeCanvasRef(document.createElement('canvas'))
 
-  expect(stubCtx.strokeStyle).toBe('#0008')
+  expect(lastStroke()).toBe('#0008')
   session.setMode('dark')
-  expect(stubCtx.strokeStyle).toBe('#fff8')
+  expect(lastStroke()).toBe('#fff8')
 })
 
 // A translucent fill composites toward the background behind it, so a hover
@@ -246,12 +237,12 @@ test('the hover mark follows the palette, and holds up in dark mode', () => {
   display.setMouseoverCanvasRef(document.createElement('canvas'))
 
   const node = display.hierarchy.children![0]!
-  bandFills.length = 0
+  clearOps()
   display.setHoveredTreeNode({ node, descendantNames: getLeafNames(node) })
-  const bandLight = bandFills.at(-1)!
+  const bandLight = lastBandFill()
 
   session.setMode('dark')
-  const bandDark = bandFills.at(-1)!
+  const bandDark = lastBandFill()
 
   // built from the theme's highlight token, not a literal
   expect(bandLight).toContain('255, 177, 29')
@@ -267,14 +258,13 @@ test('the hover mark follows the palette, and holds up in dark mode', () => {
 test('a band forest draws its band trees and not the root joining them', () => {
   const { display } = createDisplay('view7').view
   setupTreeDrawingAutorun(display)
-  const moveTo = stubCtx.moveTo as unknown as jest.Mock
-  moveTo.mockClear()
+  clearOps()
   display.setTreeCanvasRef(document.createElement('canvas'))
-  const whole = moveTo.mock.calls.length
-  moveTo.mockClear()
+  const whole = moveTos().length
+  clearOps()
   display.setBanded(true)
   const root = display.hierarchy
   expect(whole).toBe(12)
-  expect(moveTo.mock.calls).toHaveLength(8)
-  expect(moveTo.mock.calls).not.toContainEqual([root.y, root.x])
+  expect(moveTos()).toHaveLength(8)
+  expect(moveTos()).not.toContainEqual([root.y, root.x])
 })

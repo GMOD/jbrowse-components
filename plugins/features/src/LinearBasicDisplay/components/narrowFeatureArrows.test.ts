@@ -2,6 +2,10 @@
 // zoomed-out repeat track every arrow is wider than its feature and lands on the
 // neighbour. A feature too narrow to be worth a direction marker gets none.
 import { paintMarkBlocks } from '@jbrowse/render-core/marks'
+import {
+  paintedPaths,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import { BASIC_FEATURE_MARKS } from '../marks/basicFeatureMarks.ts'
 import {
@@ -10,7 +14,6 @@ import {
 } from './sharedRendererConstants.ts'
 
 import type { RegionRenderData } from '../../RenderFeatureDataRPC/rpcTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 const EMPTY = {
@@ -38,34 +41,7 @@ const EMPTY = {
 // The head is the only filled 3-point path this region produces, no rects or
 // lines being populated.
 function countArrowheads(region: RegionRenderData, reversed: boolean) {
-  let heads = 0
-  let points = 0
-  const ctx = {
-    save() {},
-    restore() {},
-    clip() {},
-    rect() {},
-    fillRect() {},
-    stroke() {},
-    beginPath() {
-      points = 0
-    },
-    moveTo() {
-      points++
-    },
-    lineTo() {
-      points++
-    },
-    closePath() {},
-    fill() {
-      if (points === 3) {
-        heads++
-      }
-    },
-    strokeStyle: '',
-    fillStyle: '',
-    lineWidth: 1,
-  } as unknown as Ctx2D
+  const { ctx, ops } = recordingContext()
 
   // 100px showing bp 50..150, so a feature's bp length is its px width.
   const block: RenderBlock = {
@@ -82,7 +58,9 @@ function countArrowheads(region: RegionRenderData, reversed: boolean) {
     canvasHeight: 50,
     outlineColor: 0,
   })
-  return heads
+  return paintedPaths(ops).filter(
+    p => p.paint === 'fill' && p.points.length === 3,
+  ).length
 }
 
 // `x` is the arrow's anchor: the feature's end on +, its start on -.

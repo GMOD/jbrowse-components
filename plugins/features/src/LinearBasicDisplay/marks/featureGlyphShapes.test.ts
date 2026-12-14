@@ -140,21 +140,13 @@ describe('line: the render state decides whether chevrons draw', () => {
     count: 1,
   }
   function strokesPainted(hideChevrons: boolean) {
-    let strokes = 0
-    const ctx = {
-      beginPath() {},
-      moveTo() {},
-      lineTo() {},
-      stroke() {
-        strokes++
-      },
-    } as unknown as MarkContext2D
+    const { ctx, ops } = recordingContext()
     lineShape.paintBlock(ctx, lines, block, frame, {
       scrollY: 0,
       outlineColor: 0,
       hideChevrons,
     })
-    return strokes
+    return ops.filter(o => o.op === 'stroke').length
   }
 
   test('a hidden chevron leaves the intron line alone', () => {

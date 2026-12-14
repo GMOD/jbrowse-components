@@ -1,6 +1,10 @@
 import { MockHal } from '@jbrowse/render-core/hal'
 import { GpuMarkBackend } from '@jbrowse/render-core/marks/backend'
 import {
+  paintedPaths,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
+import {
   canvasWideBlock,
   canvasWideBlocks,
 } from '@jbrowse/render-core/renderBlock'
@@ -16,7 +20,6 @@ import type {
   ChordStageParams,
 } from './chordMarks.ts'
 import type { ChordLanes, RibbonLanes } from './chordStage.ts'
-import type { MarkContext2D } from '@jbrowse/render-core/marks'
 
 const OPAQUE_RED = 0xff0000ff
 const OPAQUE_BLUE = 0xffff0000
@@ -81,34 +84,6 @@ const frame: ChordLayerFrame = {
   focusGaps: -1,
 }
 
-function recordingContext() {
-  const calls: string[] = []
-  const state: Record<string, unknown> = {}
-  const ctx = new Proxy({} as MarkContext2D, {
-    get: (_t, key: string) =>
-      key in state
-        ? state[key]
-        : (...args: unknown[]) => {
-            calls.push(
-              `${key}(${args.map(a => (typeof a === 'number' ? a.toFixed(2) : String(a))).join(',')})`,
-            )
-            if (key === 'fill' || key === 'stroke') {
-              calls.push(
-                `  paint=${String(state.fillStyle ?? state.strokeStyle)}`,
-              )
-            }
-          },
-    set: (_t, key: string, value) => {
-      state[key] = value
-      if (key === 'strokeStyle') {
-        state.fillStyle = undefined
-      }
-      return true
-    },
-  })
-  return { ctx, calls }
-}
-
 // the svg arc's sweep and large-arc flags and the canvas arc's direction, read
 // off the same trace, so a flipped direction on either side fails here
 describe('one trace, two sinks', () => {
@@ -119,17 +94,16 @@ describe('one trace, two sinks', () => {
   ])('%s: the svg flags and the canvas direction agree', (_name, angles) => {
     const svg = svgPathSink()
     traceRibbon(svg, angles, 200, 20)
-    const { ctx, calls } = recordingContext()
+    const { ctx, ops } = recordingContext()
     traceRibbon(canvasPathSink(ctx), angles, 200, 20)
     const flags = [
       ...svg.toString().matchAll(/A [\d.]+ [\d.]+ 0 (\d) (\d)/g),
     ].map(m => ({ largeArc: m[1] === '1', sweep: m[2] === '1' }))
-    const arcs = calls
-      .filter(c => c.startsWith('arc('))
-      .map(c => {
-        const [, , , from, to, ccw] = c.slice(4, -1).split(',')
-        return { from: Number(from), to: Number(to), ccw: ccw === 'true' }
-      })
+    const arcs = ops.flatMap(o =>
+      o.op === 'arc'
+        ? [{ from: o.args[3], to: o.args[4], ccw: o.args[5] }]
+        : [],
+    )
     expect(arcs).toHaveLength(2)
     // the svg sink draws an arc past half a turn as two halves, so no flag
     // ever needs largeArc
@@ -145,7 +119,7 @@ describe('one trace, two sinks', () => {
       next += pieces
     }
     expect(next).toBe(flags.length)
-    expect(calls.map(c => c.split('(')[0])).toEqual([
+    expect(ops.map(o => o.op)).toEqual([
       'moveTo',
       'arc',
       'bezierCurveTo',
@@ -168,20 +142,15 @@ describe('one trace, two sinks', () => {
       0.25 * x0! + 0.5 * cx! + 0.25 * x1!,
       0.25 * y0! + 0.5 * cy! + 0.25 * y1!,
     ]
-    let cubic: number[] = []
-    const ctx = {
-      moveTo() {},
-      bezierCurveTo(...args: number[]) {
-        cubic = args
-      },
-    } as unknown as MarkContext2D
+    const { ctx, ops } = recordingContext()
     const sink = canvasPathSink(ctx)
     sink.moveTo(200, 0)
     sink.quadTo(10, 20, 200, 2)
-    const [c1x, c1y, c2x, c2y, ex, ey] = cubic
+    const [cubic] = ops.flatMap(o => (o.op === 'bezierCurveTo' ? [o.args] : []))
+    const [c1x, c1y, c2x, c2y, ex, ey] = cubic!
     const cubicMid = [
-      0.125 * x0! + 0.375 * c1x! + 0.375 * c2x! + 0.125 * ex!,
-      0.125 * y0! + 0.375 * c1y! + 0.375 * c2y! + 0.125 * ey!,
+      0.125 * x0! + 0.375 * c1x + 0.375 * c2x + 0.125 * ex,
+      0.125 * y0! + 0.375 * c1y + 0.375 * c2y + 0.125 * ey,
     ]
     expect(cubicMid[0]).toBeCloseTo(quadMid[0]!, 9)
     expect(cubicMid[1]).toBeCloseTo(quadMid[1]!, 9)
@@ -191,7 +160,7 @@ describe('one trace, two sinks', () => {
 describe('the canvas2d rung', () => {
   // rounded to the alpha byte the canvas keeps
   test("fills each ribbon at its color's alpha times the display's", () => {
-    const { ctx, calls } = recordingContext()
+    const { ctx, ops } = recordingContext()
     ribbonMark.paintBlock(
       ctx,
       ribbonLanes([
@@ -202,14 +171,14 @@ describe('the canvas2d rung', () => {
       frame,
       params,
     )
-    expect(calls.filter(c => c.startsWith('  paint='))).toEqual([
-      `  paint=rgba(255,0,0,${Math.round(0x26 * 0.25) / 255})`,
-      `  paint=rgba(0,0,255,${Math.round(255 * 0.25) / 255})`,
+    expect(paintedPaths(ops).map(p => p.fillStyle)).toEqual([
+      `rgba(255,0,0,${Math.round(0x26 * 0.25) / 255})`,
+      `rgba(0,0,255,${Math.round(255 * 0.25) / 255})`,
     ])
   })
 
   test('strokes a chord in its own color and skips one under a pixel', () => {
-    const { ctx, calls } = recordingContext()
+    const { ctx, ops } = recordingContext()
     chordMark.paintBlock(
       ctx,
       chordLanes([
@@ -220,11 +189,9 @@ describe('the canvas2d rung', () => {
       frame,
       { ...params, alpha: 1 },
     )
-    expect(calls.filter(c => c.startsWith('stroke('))).toHaveLength(1)
-    expect(calls.filter(c => c.startsWith('fill('))).toHaveLength(0)
-    expect(calls.find(c => c.startsWith('  paint='))).toBe(
-      '  paint=rgba(255,0,0,1)',
-    )
+    expect(paintedPaths(ops)).toMatchObject([
+      { paint: 'stroke', strokeStyle: 'rgba(255,0,0,1)' },
+    ])
   })
 })
 

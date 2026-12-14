@@ -1,7 +1,10 @@
 import { MockHal } from '@jbrowse/render-core/hal'
 import { defineMark, paintMarkBlocks } from '@jbrowse/render-core/marks'
 import { GpuMarkBackend } from '@jbrowse/render-core/marks/backend'
-import { sweepMarkAgainstHit } from '@jbrowse/render-core/marks/drawAgainstHit'
+import {
+  recordingContext,
+  sweepMarkAgainstHit,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 import { canvasWideBlocks } from '@jbrowse/render-core/renderBlock'
 
 import { DOTPLOT_MARKS, segmentMark } from './dotplotMarks.ts'
@@ -18,7 +21,6 @@ import type {
   DotplotGeometryData,
   DotplotRenderState,
 } from './dotplotRenderingBackendTypes.ts'
-import type { MarkContext2D } from '@jbrowse/render-core/marks'
 
 Object.defineProperty(window, 'devicePixelRatio', { value: 1, writable: true })
 
@@ -269,39 +271,25 @@ describe('the dotplot recolor path', () => {
   })
 })
 
-function recordingCtx() {
-  const strokes: string[] = []
-  const ctx = {
-    save: jest.fn(),
-    restore: jest.fn(),
-    beginPath: jest.fn(),
-    rect: jest.fn(),
-    clip: jest.fn(),
-    moveTo: jest.fn(),
-    lineTo: jest.fn(),
-    stroke: jest.fn(() => {
-      strokes.push(ctx.strokeStyle)
-    }),
-    strokeStyle: '',
-    lineWidth: 1,
-    lineCap: 'butt' as CanvasLineCap,
-  }
-  return { ctx, strokes }
-}
-
 function paint(
   regions: ReadonlyMap<number, DotplotGeometryData>,
   state = makeState(),
 ) {
-  const { ctx, strokes } = recordingCtx()
+  const { ctx, ops } = recordingContext()
   paintMarkBlocks(
-    ctx as unknown as MarkContext2D,
+    ctx,
     DOTPLOT_MARKS,
     regions,
     canvasWideBlocks(regions.keys(), state.canvasWidth),
     state,
   )
-  return { ctx, strokes }
+  const strokeOps = ops.filter(o => o.op === 'stroke')
+  return {
+    strokes: strokeOps.map(o => o.strokeStyle),
+    strokeOps,
+    lineTos: ops.filter(o => o.op === 'lineTo'),
+    moveTos: ops.flatMap(o => (o.op === 'moveTo' ? [o.args] : [])),
+  }
 }
 
 describe('the dotplot painter', () => {
@@ -309,13 +297,13 @@ describe('the dotplot painter', () => {
   // into one path, so stroke count tracks color runs while every segment still
   // gets drawn.
   test('draws every segment of every display, batching color runs', () => {
-    const { ctx, strokes } = paint(
+    const { lineTos, strokes } = paint(
       new Map([
         [0, makeSegments(3)],
         [1, makeSegments(2)],
       ]),
     )
-    expect(ctx.lineTo).toHaveBeenCalledTimes(5)
+    expect(lineTos).toHaveLength(5)
     // A batch never spans two displays, so each single-color track is one stroke
     expect(strokes).toHaveLength(2)
   })
@@ -324,8 +312,8 @@ describe('the dotplot painter', () => {
     const colors = new Uint32Array([
       0xff0000ff, 0xff0000ff, 0xff0000ff, 0xff00ff00, 0xff00ff00,
     ])
-    const { ctx, strokes } = paint(new Map([[0, makeSegments(5, colors)]]))
-    expect(ctx.lineTo).toHaveBeenCalledTimes(5)
+    const { lineTos, strokes } = paint(new Map([[0, makeSegments(5, colors)]]))
+    expect(lineTos).toHaveLength(5)
     expect(strokes).toHaveLength(2)
   })
 
@@ -338,7 +326,7 @@ describe('the dotplot painter', () => {
     // cumBp=100 for x1, cumBp=200 for y1.
     // bpPerPxHInv=2, viewBpH=5: sx1 = (100 - 5) * 2 = 190.
     // bpPerPxVInv=3, viewBpV=20/3: sy1 = 600 - (200 - 20/3) * 3 = 20.
-    const { ctx } = paint(
+    const { moveTos } = paint(
       new Map([[0, makeGeometry()]]),
       makeState({
         viewBpH: 5,
@@ -348,7 +336,7 @@ describe('the dotplot painter', () => {
         lineWidth: 1,
       }),
     )
-    expect(ctx.moveTo).toHaveBeenCalledWith(190, 20)
+    expect(moveTos).toContainEqual([190, 20])
   })
 
   test('sets strokeStyle from the packed color', () => {
@@ -370,9 +358,8 @@ describe('the dotplot painter', () => {
   })
 
   test('round caps, so a sub-lineWidth segment renders as a dot', () => {
-    const { ctx } = paint(new Map([[0, makeGeometry()]]))
-    expect(ctx.lineCap).toBe('round')
-    expect(ctx.lineWidth).toBe(2)
+    const { strokeOps } = paint(new Map([[0, makeGeometry()]]))
+    expect(strokeOps).toMatchObject([{ lineCap: 'round', lineWidth: 2 }])
   })
 })
 

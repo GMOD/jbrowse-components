@@ -2,6 +2,10 @@ import { rampLutOf } from '@jbrowse/core/util/colorRamp'
 import { MockHal } from '@jbrowse/render-core/hal'
 import { paintMarkBlocks } from '@jbrowse/render-core/marks'
 import { GpuMarkBackend } from '@jbrowse/render-core/marks/backend'
+import {
+  fillRectOps,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 import { canvasWideBlocks } from '@jbrowse/render-core/renderBlock'
 import {
   SCALE_TYPE_LINEAR,
@@ -23,7 +27,6 @@ import type {
   HicUploadData,
 } from './hicRenderingBackendTypes.ts'
 import type { MatrixColorState } from '@jbrowse/display-kit/MatrixRampMixin'
-import type { MarkContext2D } from '@jbrowse/render-core/marks'
 
 Object.defineProperty(window, 'devicePixelRatio', { value: 1, writable: true })
 
@@ -230,33 +233,8 @@ describe('the hic mark list, paint reporting', () => {
   })
 })
 
-function recordingCtx() {
-  const ctx = {
-    fillStyle: '',
-    strokeStyle: '',
-    lineWidth: 1,
-    fillRect: jest.fn(),
-    strokeRect: jest.fn(),
-    save: jest.fn(),
-    restore: jest.fn(),
-    beginPath: jest.fn(),
-    rect: jest.fn(),
-    clip: jest.fn(),
-    translate: jest.fn(),
-    scale: jest.fn(),
-    rotate: jest.fn(),
-    moveTo: jest.fn(),
-    lineTo: jest.fn(),
-    arc: jest.fn(),
-    closePath: jest.fn(),
-    fill: jest.fn(),
-    stroke: jest.fn(),
-  }
-  return { ctx: ctx as unknown as MarkContext2D, raw: ctx }
-}
-
 function paint(data: HicUploadData | undefined, state = makeRenderState()) {
-  const { ctx, raw } = recordingCtx()
+  const { ctx, ops } = recordingContext()
   paintMarkBlocks(
     ctx,
     HIC_MARKS,
@@ -264,15 +242,19 @@ function paint(data: HicUploadData | undefined, state = makeRenderState()) {
     canvasWideBlocks([0], state.canvasWidth),
     state,
   )
-  return raw
+  const rects = fillRectOps(ops)
+  return {
+    fillRects: rects.map(r => [r.x, r.y, r.w, r.h]),
+    fillStyle: rects[0]?.fillStyle,
+    calls: ops.map(o => [o.op, ...o.args]),
+  }
 }
 
 describe('the hic painter', () => {
   it('fills one rect per contact', () => {
     const ctx = paint(makeData())
 
-    expect(ctx.fillRect).toHaveBeenCalledTimes(1)
-    expect(ctx.fillRect).toHaveBeenCalledWith(10, 20, 10, 10)
+    expect(ctx.fillRects).toEqual([[10, 20, 10, 10]])
   })
 
   it('applies yScalar through the ctx stack and viewScale on the coordinates', () => {
@@ -281,15 +263,15 @@ describe('the hic painter', () => {
       makeRenderState({ viewScale: 2, viewOffsetX: 100, yScalar: 0.5 }),
     )
 
-    expect(ctx.translate).toHaveBeenCalledWith(100, 0)
-    expect(ctx.scale).toHaveBeenCalledWith(1, 0.5)
-    expect(ctx.rotate).toHaveBeenCalledWith(-Math.PI / 4)
-    expect(ctx.fillRect).toHaveBeenCalledWith(20, 40, 20, 20)
-    expect(ctx.restore).toHaveBeenCalled()
+    expect(ctx.calls).toContainEqual(['translate', 100, 0])
+    expect(ctx.calls).toContainEqual(['scale', 1, 0.5])
+    expect(ctx.calls).toContainEqual(['rotate', -Math.PI / 4])
+    expect(ctx.fillRects).toContainEqual([20, 40, 20, 20])
+    expect(ctx.calls).toContainEqual(['restore'])
   })
 
   it('paints nothing with no payload', () => {
-    expect(paint(undefined).fillRect).not.toHaveBeenCalled()
+    expect(paint(undefined).fillRects).toHaveLength(0)
   })
 
   // The juicebox ramp fades alpha to 0 at the bottom, and hic.slang's fragment
@@ -297,7 +279,7 @@ describe('the hic painter', () => {
   it('skips a bin the ramp leaves effectively transparent', () => {
     const ctx = paint(makeData({ positions: [0, 0], counts: [0] }))
 
-    expect(ctx.fillRect).not.toHaveBeenCalled()
+    expect(ctx.fillRects).toHaveLength(0)
   })
 
   it('paints every contact of a multi-contact matrix', () => {
@@ -305,7 +287,7 @@ describe('the hic painter', () => {
       makeData({ positions: [0, 0, 10, 10, 20, 20], counts: [50, 75, 90] }),
     )
 
-    expect(ctx.fillRect).toHaveBeenCalledTimes(3)
+    expect(ctx.fillRects).toHaveLength(3)
   })
 
   // a middle at 0.25 reads a count halfway up the domain two thirds of the
@@ -346,7 +328,7 @@ describe('the hic painter', () => {
         makeData({ positions: [px, py], binWidth: W }),
         makeRenderState({ canvasWidth }),
       )
-      return ctx.fillRect.mock.calls.length === 1
+      return ctx.fillRects.length === 1
     }
 
     it('drops a cell entirely right of the canvas', () => {
@@ -390,7 +372,7 @@ describe('the hic painter', () => {
         makeData({ positions: [px, py], binWidth: W }),
         makeRenderState({ canvasHeight: H, yScalar }),
       )
-      return ctx.fillRect.mock.calls.length === 1
+      return ctx.fillRects.length === 1
     }
 
     it('drops a cell entirely below the canvas', () => {

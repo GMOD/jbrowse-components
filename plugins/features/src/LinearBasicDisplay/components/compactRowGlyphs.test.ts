@@ -1,4 +1,9 @@
 import { paintMarkBlocks } from '@jbrowse/render-core/marks'
+import {
+  fillRectOps,
+  paintedPaths,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 
 // What a compacted transcript row has to keep true: everything drawn on the body
 // stays on the body. At superCompact's 3px body one pixel is a third of the
@@ -8,7 +13,6 @@ import { BASIC_FEATURE_MARKS } from '../marks/basicFeatureMarks.ts'
 import { RECT_FLAG_INSET } from './sharedRendererConstants.ts'
 
 import type { RegionRenderData } from '../../RenderFeatureDataRPC/rpcTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 const EMPTY = {
@@ -36,45 +40,7 @@ const EMPTY = {
 // The three primitives a coding transcript emits: a CDS box, a UTR box on the
 // same row, and the strand arrow off the row's right edge.
 function drawTranscriptRow(rowTop: number, bodyHeight: number) {
-  const boxes: { y: number; h: number }[] = []
-  let stemY: number | undefined
-  let head: { top: number; bottom: number } | undefined
-  let pathYs: number[] = []
-  const ctx = {
-    save() {},
-    restore() {},
-    clip() {},
-    rect() {},
-    beginPath() {
-      pathYs = []
-    },
-    moveTo(_x: number, y: number) {
-      pathYs.push(y)
-    },
-    lineTo(_x: number, y: number) {
-      pathYs.push(y)
-    },
-    closePath() {},
-    stroke() {},
-    fill() {
-      // The arrowhead is the only filled path this region produces.
-      if (pathYs.length === 3) {
-        head = { top: Math.min(...pathYs), bottom: Math.max(...pathYs) }
-      }
-    },
-    fillRect(_x: number, y: number, _w: number, h: number) {
-      // The arrow's stem is a fillRect too: 1px tall, after both boxes.
-      if (h === 1 && boxes.length === 2) {
-        stemY = y
-      } else {
-        boxes.push({ y, h })
-      }
-    },
-    strokeRect() {},
-    strokeStyle: '',
-    fillStyle: '',
-    lineWidth: 1,
-  } as unknown as Ctx2D
+  const { ctx, ops } = recordingContext()
 
   const block: RenderBlock = {
     displayedRegionIndex: 0,
@@ -106,11 +72,23 @@ function drawTranscriptRow(rowTop: number, bodyHeight: number) {
     canvasHeight: 60,
     outlineColor: 0,
   })
-  const [cds, utr] = boxes
-  if (!cds || !utr || stemY === undefined || !head) {
+  // The arrow's stem is a fillRect too: 1px tall, after both boxes.
+  const [cds, utr, ...rest] = fillRectOps(ops)
+  const stemY = rest.find(r => r.h === 1)?.y
+  // The arrowhead is the only filled path this region produces.
+  const headYs = paintedPaths(ops)
+    .filter(p => p.paint === 'fill' && p.points.length === 3)
+    .at(-1)
+    ?.points.map(([, y]) => y)
+  if (!cds || !utr || stemY === undefined || !headYs) {
     throw new Error('expected two boxes and an arrow')
   }
-  return { cds, utr, stemTop: stemY, head }
+  return {
+    cds,
+    utr,
+    stemTop: stemY,
+    head: { top: Math.min(...headYs), bottom: Math.max(...headYs) },
+  }
 }
 
 const BODY_HEIGHTS = Object.entries(HEIGHT_MULTIPLIERS).map(
@@ -168,36 +146,7 @@ test.each(BODY_HEIGHTS)(
 )
 
 function edgeMarkerRows(rowTop: number, bodyHeight: number) {
-  const fills: { y: number; h: number }[] = []
-  const strokedYs: number[] = []
-  let pathYs: number[] = []
-  const ctx = {
-    save() {},
-    restore() {},
-    clip() {},
-    rect() {},
-    beginPath() {
-      pathYs = []
-    },
-    moveTo(_x: number, y: number) {
-      pathYs.push(y)
-    },
-    lineTo(_x: number, y: number) {
-      pathYs.push(y)
-    },
-    closePath() {},
-    stroke() {
-      strokedYs.push(...pathYs)
-    },
-    fill() {},
-    fillRect(_x: number, y: number, _w: number, h: number) {
-      fills.push({ y, h })
-    },
-    strokeRect() {},
-    strokeStyle: '',
-    fillStyle: '',
-    lineWidth: 1,
-  } as unknown as Ctx2D
+  const { ctx, ops } = recordingContext()
 
   const block: RenderBlock = {
     displayedRegionIndex: 0,
@@ -222,7 +171,10 @@ function edgeMarkerRows(rowTop: number, bodyHeight: number) {
     canvasHeight: 60,
     outlineColor: 0,
   })
-  const [box] = fills
+  const [box] = fillRectOps(ops)
+  const strokedYs = paintedPaths(ops)
+    .filter(p => p.paint === 'stroke')
+    .flatMap(p => p.points.map(([, y]) => y))
   if (!box || strokedYs.length === 0) {
     throw new Error('expected a box and its edge marker')
   }

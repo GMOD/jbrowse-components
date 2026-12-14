@@ -3,6 +3,7 @@
 // the render side. A parity gate cannot see a missing one: both backends read the
 // same genomic field, so they are wrong together.
 import { paintMarkBlocks } from '@jbrowse/render-core/marks'
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import { BASIC_FEATURE_MARKS } from '../marks/basicFeatureMarks.ts'
 import {
@@ -12,7 +13,7 @@ import {
 } from './sharedRendererConstants.ts'
 
 import type { RegionRenderData } from '../../RenderFeatureDataRPC/rpcTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { RecordedOp } from '@jbrowse/render-core/marks/drawAgainstHit'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 interface Pt {
@@ -22,36 +23,16 @@ interface Pt {
 
 // Each moveTo opens a subpath, since one stroke can carry many chevrons. Point
 // counts identify the shape: 2 is an intron line, 3 a chevron or arrowhead.
-function recordingCtx() {
+function subpaths(ops: readonly RecordedOp[]) {
   const paths: Pt[][] = []
-  let strokeCount = 0
-  const ctx = {
-    save() {},
-    restore() {},
-    clip() {},
-    rect() {},
-    fillRect() {},
-    closePath() {},
-    stroke() {
-      strokeCount++
-    },
-    fill() {},
-    beginPath() {},
-    moveTo(x: number, y: number) {
-      paths.push([{ x, y }])
-    },
-    lineTo(x: number, y: number) {
-      paths.at(-1)?.push({ x, y })
-    },
-    strokeStyle: '',
-    fillStyle: '',
-    lineWidth: 1,
+  for (const o of ops) {
+    if (o.op === 'moveTo') {
+      paths.push([{ x: o.args[0], y: o.args[1] }])
+    } else if (o.op === 'lineTo') {
+      paths.at(-1)?.push({ x: o.args[0], y: o.args[1] })
+    }
   }
-  return {
-    ctx: ctx as unknown as Ctx2D,
-    triangles: () => paths.filter(p => p.length === 3),
-    strokes: () => strokeCount,
-  }
+  return paths
 }
 
 const EMPTY: RegionRenderData = {
@@ -79,7 +60,7 @@ const EMPTY: RegionRenderData = {
 // Forward maps bp→(bp-50), reversed bp→(150-bp), so the same feature runs the
 // opposite way on screen.
 function draw(region: RegionRenderData, reversed: boolean) {
-  const { ctx, triangles, strokes } = recordingCtx()
+  const { ctx, ops } = recordingContext()
   const block: RenderBlock = {
     displayedRegionIndex: 0,
     start: 50,
@@ -94,7 +75,10 @@ function draw(region: RegionRenderData, reversed: boolean) {
     canvasHeight: 50,
     outlineColor: 0,
   })
-  return { triangles: triangles(), strokes: strokes() }
+  return {
+    triangles: subpaths(ops).filter(p => p.length === 3),
+    strokes: ops.filter(o => o.op === 'stroke').length,
+  }
 }
 
 // The apex is the middle point and the two base corners share an x, so

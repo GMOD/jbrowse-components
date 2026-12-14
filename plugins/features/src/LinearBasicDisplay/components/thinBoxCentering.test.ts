@@ -3,11 +3,14 @@
 // that half-pixel is half the box, so thin boxes draw at an odd height and these
 // pin the symmetry it buys.
 import { paintMarkBlocks } from '@jbrowse/render-core/marks'
+import {
+  fillRectOps,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import { BASIC_FEATURE_MARKS } from '../marks/basicFeatureMarks.ts'
 
 import type { RegionRenderData } from '../../RenderFeatureDataRPC/rpcTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 const EMPTY = {
@@ -35,29 +38,7 @@ const EMPTY = {
 // One exon box and the intron line running off its right edge, at the same row
 // top and body height, the line's y being the box's real center.
 function drawTranscript(heightPx: number, topY: number) {
-  let box: { y: number; h: number } | undefined
-  let lineY: number | undefined
-  const ctx = {
-    save() {},
-    restore() {},
-    clip() {},
-    rect() {},
-    beginPath() {},
-    moveTo(_x: number, y: number) {
-      lineY = y
-    },
-    lineTo() {},
-    closePath() {},
-    stroke() {},
-    fill() {},
-    fillRect(_x: number, y: number, _w: number, h: number) {
-      box = { y, h }
-    },
-    strokeRect() {},
-    strokeStyle: '',
-    fillStyle: '',
-    lineWidth: 1,
-  } as unknown as Ctx2D
+  const { ctx, ops } = recordingContext()
 
   const block: RenderBlock = {
     displayedRegionIndex: 0,
@@ -88,6 +69,8 @@ function drawTranscript(heightPx: number, topY: number) {
     canvasHeight: 50,
     outlineColor: 0,
   })
+  const box = fillRectOps(ops).at(-1)
+  const lineY = ops.findLast(o => o.op === 'moveTo')?.args[1]
   if (!box || lineY === undefined) {
     throw new Error('expected a box and a line')
   }

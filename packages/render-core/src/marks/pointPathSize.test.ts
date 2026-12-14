@@ -8,8 +8,17 @@ test('a same-color run too long for one Chrome path fills in pieces', () => {
   const count = 250_000
   const arcsPerFill: number[] = []
   let arcs = 0
-  const ctx = {
+  // Not recordingContext: it flattens every arc, too slow for this many.
+  const ctx: MarkContext2D = {
     fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    save() {},
+    restore() {},
+    clip() {},
+    translate() {},
+    scale() {},
+    rotate() {},
     beginPath() {
       arcs = 0
     },
@@ -19,11 +28,17 @@ test('a same-color run too long for one Chrome path fills in pieces', () => {
     arc() {
       arcs++
     },
+    stroke() {},
     moveTo() {},
     lineTo() {},
+    bezierCurveTo() {},
+    ellipse() {},
     closePath() {},
     rect() {},
-  } as unknown as MarkContext2D
+    fillRect() {},
+    strokeRect() {},
+    setLineDash() {},
+  }
 
   pointMark.paintBlock(
     ctx,
