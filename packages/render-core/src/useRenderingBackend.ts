@@ -34,6 +34,8 @@ const CONTEXT_RECOVER_BASE_MS = 1000
 // aborted when the window expires, so this is not a readiness cap.
 export const CONTEXT_LOST_REPORT_GRACE_MS = 400
 
+const FACTORY_CHURN_MS = 1000
+
 /**
  * How far past its scroll port a canvas keeps its GPU targets, as a fraction of
  * the port on each edge.
@@ -242,22 +244,44 @@ export function useRenderingBackend<
 
   // A new factory builds a new backend, which must not race the old one's
   // `dispose()` on the element it was using, for the reason above. A factory
-  // new on every render (an inline one, which published plugins can pass)
-  // would remount forever, so one that also changed on the render before is
-  // left to rebuild on the element it has, as before, and named once in
-  // development.
+  // new on every render (an inline one, which published plugins can pass, or
+  // pass down as a prop) would remount a fresh canvas and context on each, so
+  // one that changes again within FACTORY_CHURN_MS of its last committed
+  // change is left to rebuild on the element it has, and named once in
+  // development. The committed change is what catches a prop new on each
+  // parent render: the render the remount triggers sees the same factory.
   const lastFactoryRef = useRef(factory)
+  const committedFactoryRef = useRef(factory)
+  const recentFactoryTimerRef = useRef<
+    ReturnType<typeof setTimeout> | undefined
+  >(undefined)
   const factoryChurnRef = useRef(false)
   if (lastFactoryRef.current === factory) {
     factoryChurnRef.current = false
   } else {
-    const churning = factoryChurnRef.current
+    const churning =
+      factoryChurnRef.current || recentFactoryTimerRef.current !== undefined
     lastFactoryRef.current = factory
     factoryChurnRef.current = true
     if (!churning) {
       setContextVersion(v => v + 1)
     }
   }
+  useEffect(() => {
+    if (committedFactoryRef.current !== factory) {
+      committedFactoryRef.current = factory
+      clearTimeout(recentFactoryTimerRef.current)
+      recentFactoryTimerRef.current = setTimeout(() => {
+        recentFactoryTimerRef.current = undefined
+      }, FACTORY_CHURN_MS)
+    }
+  })
+  useEffect(
+    () => () => {
+      clearTimeout(recentFactoryTimerRef.current)
+    },
+    [],
+  )
   const unstableFactory = factoryChurnRef.current
   useEffect(() => {
     if (

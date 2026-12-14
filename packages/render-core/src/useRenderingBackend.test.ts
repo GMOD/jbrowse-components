@@ -611,6 +611,30 @@ describe('useRenderingBackend', () => {
     warn.mockRestore()
   })
 
+  test('a factory prop new on each parent render remounts once, then rebuilds on the element it has', async () => {
+    const canvas = document.createElement('canvas')
+    const model = createMockModel()
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const { result, rerender } = renderHook(
+      ({ factory }) => useRenderingBackend(factory, model),
+      { initialProps: { factory: createMockFactory() } },
+    )
+    act(() => {
+      result.current.canvasRef(canvas)
+    })
+    await act(async () => {})
+    const keys = new Set([result.current.canvasKey])
+    const factories = [0, 1, 2].map(() => jest.fn(createMockFactory()))
+    for (const factory of factories) {
+      rerender({ factory })
+      await act(async () => {})
+      keys.add(result.current.canvasKey)
+    }
+    expect(keys.size).toBeLessThanOrEqual(2)
+    expect(factories.at(-1)).toHaveBeenCalledWith(canvas)
+    warn.mockRestore()
+  })
+
   test("a new model does not inherit the previous display's given-up recovery", async () => {
     // gaveUp is latched per display. Carried across a model swap it would leave
     // the new one unable to auto-recover from its first context loss, silently —
