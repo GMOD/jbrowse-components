@@ -64,10 +64,10 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 
 ```bash
 # Debian/Ubuntu
-sudo apt install bcftools tabix
+sudo apt install minimap2 bcftools tabix
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge minigraph k8 bcftools htslib \
-  gfatools ncbi-datasets-cli
+conda install -c bioconda -c conda-forge minigraph minimap2 k8 bcftools \
+  htslib gfatools ncbi-datasets-cli
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
