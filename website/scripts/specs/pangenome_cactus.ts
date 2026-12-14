@@ -130,8 +130,9 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: { graphNode: '258882' },
-        dx: 120,
-        dy: 70,
+        // further right, the label covers the legend's last lines
+        dx: 20,
+        dy: 130,
       },
     ],
   },
