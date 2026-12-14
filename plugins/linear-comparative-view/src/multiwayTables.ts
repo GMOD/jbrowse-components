@@ -29,6 +29,7 @@ import {
   isAttributeLabels,
   isInstanceInvisible,
   locateCum,
+  opacityLevel,
   orderAttributeLabels,
   readChannelValue,
   unpack,
@@ -101,6 +102,7 @@ import {
 } from './MultiWaySyntenyDisplay/layoutMultiWay.ts'
 import {
   drawnRibbonScales,
+  fadedRibbonScales,
   laneSequenceKey,
   ribbonColorScales,
 } from './MultiWaySyntenyDisplay/legend.ts'
@@ -111,6 +113,7 @@ import {
   mismatchCss,
 } from './MultiWaySyntenyDisplay/multiwayGeometry.ts'
 import { MULTIWAY_FADE_THIN } from './MultiWaySyntenyDisplay/multiwayRenderTypes.ts'
+import { RIBBON_OPACITY } from './MultiWaySyntenyDisplay/ribbonPaint.ts'
 import { headerDeclaresHaplotypeLanes } from './MultiWaySyntenyDisplay/sourceShape.ts'
 import { getMate, getRecordName, isArrayRecord } from './syntenyMate.ts'
 
@@ -1151,27 +1154,32 @@ export async function multiwayTables(
       attributeRanges,
     ),
     ...ribbonKey(
-      drawnRibbonScales(
-        ribbonColorScales(ribbon.field, attributeRanges, {
-          domain: settings.domain,
-          hideUnlabelled: ribbon.hideUnlabelled,
-          slotColor: ribbon.value,
-          names: settings.names,
-          title: settings.title,
-          descending: settings.descending,
-          paint: ribbon.paint,
-          against,
-          repeats: features.some(isArrayRecord),
-          mismatch: geometry.mismatches ? mismatchCss(ribbon.field) : undefined,
-        }).concat(
-          laneSequenceKey(
-            stack.lanes.filter(drawsSequenceBar),
-            headerDeclaresHaplotypeLanes(host.adapterHeader)
-              ? 'haplotype'
-              : 'lane',
+      fadedRibbonScales(
+        drawnRibbonScales(
+          ribbonColorScales(ribbon.field, attributeRanges, {
+            domain: settings.domain,
+            hideUnlabelled: ribbon.hideUnlabelled,
+            slotColor: ribbon.value,
+            names: settings.names,
+            title: settings.title,
+            descending: settings.descending,
+            paint: ribbon.paint,
+            against,
+            repeats: features.some(isArrayRecord),
+            mismatch: geometry.mismatches
+              ? mismatchCss(ribbon.field)
+              : undefined,
+          }).concat(
+            laneSequenceKey(
+              stack.lanes.filter(drawsSequenceBar),
+              headerDeclaresHaplotypeLanes(host.adapterHeader)
+                ? 'haplotype'
+                : 'lane',
+            ),
           ),
+          geometry.colors,
         ),
-        geometry.colors,
+        opacityLevel(ribbon.opacity, RIBBON_OPACITY, attributeRanges),
       ),
     ),
     height: laneGeom.contentHeight,
