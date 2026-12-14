@@ -16,7 +16,7 @@ export interface CircularViewInitSelf extends IStateTreeNode {
   launchTrack: (
     trackId: string,
     options?: {
-      snapshot?: Record<string, unknown>
+      trackSnapshot?: Record<string, unknown>
       settings?: Record<string, unknown>
     },
   ) => Promise<unknown>
@@ -114,7 +114,7 @@ export async function applyInit(
       )
     }
     await self.launchTrack(trackId, {
-      snapshot: trackSnapshot,
+      trackSnapshot,
       settings: displaySnapshot,
     })
   }

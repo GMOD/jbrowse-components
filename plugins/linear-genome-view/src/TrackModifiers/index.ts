@@ -49,7 +49,7 @@ export interface ModifierView {
   launchTrack: (
     trackId: string,
     options?: {
-      snapshot?: object
+      trackSnapshot?: object
       settings?: Record<string, unknown>
     },
   ) => Promise<{ displays: unknown[] } | undefined>
@@ -294,7 +294,7 @@ export async function launchTrackWithModifiers(
     launchSnapshot(launch),
   )
   const opened = await view.launchTrack(trackId, {
-    snapshot: trackSnapshot,
+    trackSnapshot,
     settings: launched,
   })
   if (!opened) {
@@ -325,7 +325,7 @@ export async function launchTrackInit(
   const trackId = canonicalTrackId(session, init.trackId)
   if (modifiers.length === 0) {
     await view.launchTrack(trackId, {
-      snapshot: trackSnapshot,
+      trackSnapshot,
       settings: displaySnapshot,
     })
     return
@@ -360,7 +360,7 @@ export async function launchTrackInit(
   // the track cannot open as
   if (!view.tracks.some(t => t.configuration.trackId === trackId)) {
     await view.launchTrack(trackId, {
-      snapshot: trackSnapshot,
+      trackSnapshot,
       settings: displaySnapshot,
     })
   }

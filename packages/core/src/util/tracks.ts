@@ -1592,7 +1592,7 @@ export function showTrackGeneric(
     const displayRecord = pluginManager.resolveDisplayTypeRecord(displayType)
     if (displayRecord && !displayRecord.isStateModelLoaded) {
       void launchTrackGeneric(self, trackId, {
-        snapshot: initialSnapshot,
+        trackSnapshot: initialSnapshot,
         settings: displayInitialSnapshot,
         inlineConf,
       })
@@ -1826,11 +1826,11 @@ function warmTrackAdapter(
  */
 export interface LaunchTrackOptions {
   settings?: DisplayInitialSnapshot
-  snapshot?: object
+  trackSnapshot?: object
   inlineConf?: Record<string, unknown>
 }
 
-export const launchTrackOptionKeys = ['settings', 'snapshot', 'inlineConf']
+export const launchTrackOptionKeys = ['settings', 'trackSnapshot', 'inlineConf']
 
 /**
  * Throws unless a `launchTrack` call is the options-record form. The positional
@@ -1871,7 +1871,7 @@ async function launchTrackRecord(
   self: GenericView,
   id: string,
   {
-    snapshot: initialSnapshot = {},
+    trackSnapshot: initialSnapshot = {},
     settings: displayInitialSnapshot = {},
     inlineConf,
   }: LaunchTrackOptions,

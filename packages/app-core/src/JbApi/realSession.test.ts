@@ -267,7 +267,7 @@ describe('the tree routes the agent docs name', () => {
   it('rejects the positional form and a key outside the options record', async () => {
     const { view, shown } = await overTwoAssemblies()
     const form =
-      'launchTrack takes (trackId, { settings, snapshot, inlineConf }); display settings go under settings.'
+      'launchTrack takes (trackId, { settings, trackSnapshot, inlineConf }); display settings go under settings.'
     await expect(
       // @ts-expect-error the positional form an earlier beta took
       view.launchTrack('here', {}, { height: 333 }),
@@ -504,7 +504,7 @@ describe('a real synteny view', () => {
   it('refuses a launchTrack level that is not a band with an error notification, and rejects the positional form', async () => {
     const { session, view } = await jbOverStack()
     const form =
-      'launchTrack takes (trackId, { level, settings, snapshot, inlineConf }); display settings go under settings.'
+      'launchTrack takes (trackId, { level, settings, trackSnapshot, inlineConf }); display settings go under settings.'
     expect(await view.launchTrack('two_three', { level: 2 })).toBeUndefined()
     // @ts-expect-error the positional form an earlier beta took
     await expect(view.launchTrack('two_three', 1)).rejects.toThrow(form)

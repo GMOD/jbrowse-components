@@ -1014,17 +1014,15 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         options: LaunchTrackOptions & { level?: number } = {},
         ...extra: never[]
       ) {
-        assertLaunchTrackForm(options, extra, [
-          'level',
-          ...launchTrackOptionKeys,
-        ])
+        const keys = ['level', ...launchTrackOptionKeys]
+        assertLaunchTrackForm(options, extra, keys)
         const { level = 0, ...bandOptions } = options
         const band = Number.isInteger(level) ? self.levels[level] : undefined
         if (band) {
           return band.launchTrack(trackId, bandOptions)
         } else {
           getSession(self).notifyError(
-            `A LinearSyntenyView's launchTrack takes (trackId, { level, settings, snapshot, inlineConf }), level the index of one of its ${self.levels.length} bands, not ${JSON.stringify(level)}`,
+            `A LinearSyntenyView's launchTrack takes (trackId, { ${keys.join(', ')} }), level the index of one of its ${self.levels.length} bands, not ${JSON.stringify(level)}`,
           )
           return undefined
         }
