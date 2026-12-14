@@ -11,9 +11,7 @@
 # v4.0.0 image's /home/cactus/bin/cactus_consolidated by
 # build_minigraph_cactus.sh (CACTUS_CONSOLIDATED); the rest of the image is
 # unchanged. It is built in an apptainer image of the Ubuntu 22.04 the cactus
-# v4.0.0 image is built on, with the release's portable flags. The dog build's
-# binary had sha256 2aaf177af4b4b4f0...; a rebuild need not match it byte for
-# byte, since apt's package versions move.
+# v4.0.0 image is built on, with the release's portable flags.
 #
 # Requires: apptainer (with --fakeroot), git
 # Usage:    bash scripts/build_cactus_consolidated_2120.sh [workdir]
@@ -52,6 +50,7 @@ DEF
 fi
 
 if [ ! -d src ]; then
+  rm -rf src.tmp
   git clone -q https://github.com/ComparativeGenomicsToolkit/cactus.git src.tmp
   git -C src.tmp checkout -q v4.0.0
   git -C src.tmp cherry-pick --no-commit 0a6be744f997420783fa5818cbd501bdf81a4a0f
@@ -59,7 +58,10 @@ if [ ! -d src ]; then
 fi
 cd src
 git submodule update --init --recursive -q
-apptainer exec --bind "$WORK" "$WORK/builder.sif" env avx2=1 CACTUS_PORTABLE_BUILD=1 make -j "$JOBS" >../build.log 2>&1
+apptainer exec --bind "$WORK" "$WORK/builder.sif" env avx2=1 CACTUS_PORTABLE_BUILD=1 make -j "$JOBS" >../build.log 2>&1 || {
+  tail -30 ../build.log >&2
+  exit 1
+}
 cp bin/cactus_consolidated ../cactus_consolidated-2120
 cd ..
 sha256sum cactus_consolidated-2120 | tee cactus_consolidated.sha256

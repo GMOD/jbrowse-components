@@ -12,9 +12,9 @@
 # sample can be diploid. Its FASTA paths are absolute; each one's directory is
 # bound into the container at the same path.
 #
-# Requires: apptainer (or singularity: CONTAINER=singularity), gfa-to-tabix
-#           (5.3 or later), coreutils, gzip, xargs; systemd-run --user is used
-#           to cap memory where it works
+# Requires: apptainer, gfa-to-tabix 5.3.0, GNU time (/usr/bin/time),
+#           coreutils, gzip, xargs; systemd-run --user is used to cap memory
+#           where it works
 # Usage:    bash scripts/build_minigraph_cactus.sh NAME REF SEQFILE "REF_CONTIGS" [MEM_GB] [CORES]
 #             NAME         output name, e.g. dog-canfam4-mc
 #             REF          the reference sample, the seqfile's first name
@@ -23,8 +23,8 @@
 #           CACTUS_SIF=...        the cactus v4.0.0 image, pulled by digest
 #                                 when absent (default MC_ROOT/cactus-v4.0.0.sif)
 #           CACTUS_CONSOLIDATED=  a cactus_consolidated binary bound over the
-#                                 image's, from attempt CONSOLIDATED_FROM_ATTEMPT
-#                                 (default 1, every attempt) on
+#                                 image's whenever cactus resumes its job store
+#           CONSOLIDATED_FIRST=1  binds it from the first attempt too
 #           WAVE=0                stops before vcfwave
 #           WAVE_JOBS, CHUNK, CHUNK_MEM, RETRY_CHUNK_MEM: vcfwave chunks run
 #           side by side (6 of 5000 records, 18G each); a chunk over its memory
@@ -43,23 +43,26 @@ NAME=$1 REF=$2 SEQFILE=$(realpath "$3")
 read -ra REF_CONTIGS <<<"$4"
 MEM_GB=${5:-90} CORES=${6:-20}
 
-CONTAINER="${CONTAINER:-apptainer}"
 GFA_TO_TABIX="${GFA_TO_TABIX:-gfa-to-tabix}"
-for tool in "$CONTAINER" "$GFA_TO_TABIX" sha256sum gzip xargs; do
+for tool in apptainer "$GFA_TO_TABIX" /usr/bin/time sha256sum gzip xargs tar; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
   }
 done
+G2T_VERSION=$("$GFA_TO_TABIX" --version)
+[ "$G2T_VERSION" = "gfa-to-tabix 5.3.0" ] || {
+  echo "error: need gfa-to-tabix 5.3.0, the hosted build's, not '$G2T_VERSION'" >&2
+  exit 1
+}
 
 MC_ROOT=$(realpath -m "${MC_ROOT:-mc}")
 CACTUS_IMAGE=quay.io/comparative-genomics-toolkit/cactus@sha256:fb66c681fa7809c201c98c2fa1379c95620e9badf0423c8738c4fc90cc43696e
 CACTUS_SIF="${CACTUS_SIF:-$MC_ROOT/cactus-v4.0.0.sif}"
 CACTUS_CONSOLIDATED="${CACTUS_CONSOLIDATED:-}"
-CONSOLIDATED_FROM_ATTEMPT="${CONSOLIDATED_FROM_ATTEMPT:-1}"
 DIR=$MC_ROOT/$NAME
 mkdir -p "$DIR/home" "$DIR/tmp" "$DIR/out" "$DIR/walks"
-[ -s "$CACTUS_SIF" ] || "$CONTAINER" pull "$CACTUS_SIF" "docker://$CACTUS_IMAGE"
+[ -s "$CACTUS_SIF" ] || apptainer pull "$CACTUS_SIF" "docker://$CACTUS_IMAGE"
 cd "$DIR"
 cp "$SEQFILE" seqfile.txt
 REF_FA=$(head -1 seqfile.txt | cut -f2)
@@ -78,11 +81,11 @@ scope() {
     nice -n 10 "${@:2}"
   fi
 }
-box() { "$CONTAINER" exec --bind "$BINDS" "$CACTUS_SIF" bash -c "$1"; }
+box() { apptainer exec --bind "$BINDS" "$CACTUS_SIF" bash -c "$1"; }
 
 echo "== cactus-pangenome over $(wc -l <seqfile.txt) haplotypes"
 if [ ! -e cactus.finished ]; then
-  echo "$(sha256sum "$CACTUS_SIF" | cut -c1-16) image; $(date -Is)" | tee -a build.info
+  echo "$(sha256sum "$CACTUS_SIF" | cut -c1-16) image; $G2T_VERSION; $(date -Is)" | tee -a build.info
   CACTUS_ARGS=(
     cactus-pangenome "$DIR/js" "$DIR/seqfile.txt"
     --outDir "$DIR/out" --outName "$NAME"
@@ -98,12 +101,12 @@ if [ ! -e cactus.finished ]; then
     restart=()
     [ ! -d js ] || restart=(--restart)
     binds=$BINDS
-    if [ -n "$CACTUS_CONSOLIDATED" ] && [ "$attempt" -ge "$CONSOLIDATED_FROM_ATTEMPT" ]; then
+    if [ -n "$CACTUS_CONSOLIDATED" ] && { [ ${#restart[@]} -gt 0 ] || [ "${CONSOLIDATED_FIRST:-0}" = 1 ]; }; then
       binds+=",$(realpath "$CACTUS_CONSOLIDATED"):/home/cactus/bin/cactus_consolidated"
       echo "attempt $attempt with $(sha256sum "$CACTUS_CONSOLIDATED" | cut -c1-16) cactus_consolidated" | tee -a build.info
     fi
     scope "$((MEM_GB + 10))G" /usr/bin/time -v -o "time.$attempt" \
-      "$CONTAINER" exec --bind "$binds" "$CACTUS_SIF" "${CACTUS_ARGS[@]}" "${restart[@]}" >"cactus.$attempt.log" 2>&1 && break
+      apptainer exec --bind "$binds" "$CACTUS_SIF" "${CACTUS_ARGS[@]}" "${restart[@]}" >"cactus.$attempt.log" 2>&1 && break
     attempt=$((attempt + 1))
     [ $attempt -le 4 ] || {
       echo "cactus failed 4 times: cactus.*.log" | tee -a build.info >&2
@@ -161,7 +164,7 @@ if [ "${WAVE:-1}" = 1 ] && [ ! -s "wave/$NAME.wave.vcf.gz" ]; then
   wave_chunk() {
     local out=${2/body./wave.}.vcf.gz
     [ -s "$out" ] && return
-    if scope "$1" "$CONTAINER" exec --bind "$BINDS" "$CACTUS_SIF" bash -c "set -euo pipefail
+    if scope "$1" apptainer exec --bind "$BINDS" "$CACTUS_SIF" bash -c "set -euo pipefail
       cat $W/chunks/header.vcf $2 | vcfwave -I 1000 | bgzip >$out.part"; then
       mv "$out.part" "$out"
     else
@@ -170,7 +173,7 @@ if [ "${WAVE:-1}" = 1 ] && [ ! -s "wave/$NAME.wave.vcf.gz" ]; then
     fi
   }
   export -f wave_chunk scope
-  export CONTAINER BINDS CACTUS_SIF W
+  export BINDS CACTUS_SIF W
   # shellcheck disable=SC2016
   printf '%s\n' "$W"/chunks/body.* | xargs -P "$WAVE_JOBS" -n 1 bash -c 'wave_chunk "$0" "$1"' "${CHUNK_MEM:-18G}"
   # shellcheck disable=SC2016
@@ -197,6 +200,8 @@ mkdir -p publish
 for f in out/"$NAME".{gfa.gz,vcf.gz,vcf.gz.tbi,raw.vcf.gz,raw.vcf.gz.tbi} "$NAME.stats.tar.gz" \
   walks/"$NAME".{"$REF".walks.gz,"$REF".walks.gz.idx,graph.bed.gz,graph.bed.gz.tbi,fold10000.graph.bed.gz,fold10000.graph.bed.gz.tbi,bubbles.bed.gz,bubbles.bed.gz.tbi} \
   wave/"$NAME".wave.vcf.gz wave/"$NAME".wave.vcf.gz.tbi; do
-  if [ -e "$f" ]; then ln -f "$f" publish/; fi
+  case "$f" in wave/*) [ "${WAVE:-1}" = 1 ] || continue ;; esac
+  [ -e "$f" ] || { echo "error: $f is missing" >&2; exit 1; }
+  ln -f "$f" publish/
 done
 ls -l publish
