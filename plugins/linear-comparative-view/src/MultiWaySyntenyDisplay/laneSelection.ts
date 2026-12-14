@@ -32,6 +32,7 @@ export interface LaneSelectionModel {
   /** `rows.kept` as a choice: empty while it names no lane */
   laneChoice: readonly string[]
   configuredLanes: readonly string[]
+  laneCapacity: number
   chooseLanes: (names: string[]) => void
   setSelectedLanes: (names: readonly string[] | undefined) => void
 }
@@ -56,13 +57,22 @@ function lanesAnEmptyChoiceDraws(
 export function laneResetLabel(
   model: Pick<
     LaneSelectionModel,
-    'configuredLanes' | 'laneUniverse' | 'laneKey'
+    'configuredLanes' | 'laneUniverse' | 'laneKey' | 'laneCapacity'
   >,
 ) {
   const configured = model.configuredLanes.length
-  return configured
-    ? `Show the track's lanes (${configured})`
-    : `Show every lane (${lanesAnEmptyChoiceDraws(model.laneUniverse, model.laneKey).length})`
+  const all =
+    configured ||
+    lanesAnEmptyChoiceDraws(model.laneUniverse, model.laneKey).length
+  return all > model.laneCapacity
+    ? `Show the first ${model.laneCapacity} of ${all} lanes`
+    : configured
+      ? `Show the track's lanes (${configured})`
+      : `Show every lane (${all})`
+}
+
+export function moreLanesText(count: number) {
+  return `${count} more lane${count === 1 ? '' : 's'} · Choose lanes…`
 }
 
 export function noLanesPlacedText(declared: number, haplotypes: boolean) {
@@ -462,11 +472,13 @@ export function pickedLanes(
     offered,
     inForce,
     configured,
+    capped,
   }: {
     picked: readonly string[]
     offered: readonly string[]
     inForce: readonly string[] | undefined
     configured: readonly string[]
+    capped?: readonly string[]
   },
   keyOf: KeyOf,
 ): string[] | undefined {
@@ -476,7 +488,11 @@ export function pickedLanes(
   )
   const pickedKeys = new Set(picked.map(keyOf))
   const byDefault = new Set(
-    configured.length ? configured.map(keyOf) : offeredKeys,
+    capped
+      ? capped.map(keyOf)
+      : configured.length
+        ? configured.map(keyOf)
+        : offeredKeys,
   )
   return offWindow.length === 0 &&
     pickedKeys.size === byDefault.size &&

@@ -8,6 +8,7 @@ import {
   laneLabelOf,
   laneOrderOf,
   laneResetLabel,
+  moreLanesText,
   laneRowsOf,
   laneUniverseOf,
   lanesInForce,
@@ -106,6 +107,34 @@ describe('the picker submit', () => {
           offered: ['a', 'b', 'c'],
           inForce: ['a', 'b'],
           configured: ['a', 'b'],
+        },
+        keyOf,
+      ),
+    ).toBeUndefined()
+  })
+
+  test('every offered lane ticked past the capacity is a choice, and the capped lanes are none', () => {
+    const offered = ['a', 'b', 'c']
+    expect(
+      pickedLanes(
+        {
+          picked: offered,
+          offered,
+          inForce: undefined,
+          configured: [],
+          capped: ['a', 'b'],
+        },
+        keyOf,
+      ),
+    ).toEqual(offered)
+    expect(
+      pickedLanes(
+        {
+          picked: ['A', 'b'],
+          offered,
+          inForce: undefined,
+          configured: [],
+          capped: ['a', 'b'],
         },
         keyOf,
       ),
@@ -611,6 +640,7 @@ test('Show every lane counts the lanes an empty choice draws, an unasked lane am
   expect(
     laneResetLabel({
       configuredLanes: [],
+      laneCapacity: 8,
       laneKey: name => name,
       laneUniverse: [
         lane('grape', true),
@@ -622,4 +652,28 @@ test('Show every lane counts the lanes an empty choice draws, an unasked lane am
       ],
     }),
   ).toBe('Show every lane (3)')
+})
+
+test('the reset names the capped default where every lane would not fit', () => {
+  const universe = Array.from({ length: 12 }, (_, i) => ({
+    name: `lane${i}`,
+    placed: true,
+    drawn: true,
+  }))
+  const model = {
+    configuredLanes: [],
+    laneKey: (name: string) => name,
+    laneUniverse: universe,
+  }
+  expect(laneResetLabel({ ...model, laneCapacity: 8 })).toBe(
+    'Show the first 8 of 12 lanes',
+  )
+  expect(laneResetLabel({ ...model, laneCapacity: 12 })).toBe(
+    'Show every lane (12)',
+  )
+})
+
+test('the notice counts the lanes past the capacity', () => {
+  expect(moreLanesText(1)).toBe('1 more lane · Choose lanes…')
+  expect(moreLanesText(25)).toBe('25 more lanes · Choose lanes…')
 })

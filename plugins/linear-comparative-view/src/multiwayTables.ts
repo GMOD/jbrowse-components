@@ -397,6 +397,9 @@ const MultiWayTablesHost = types
     get filedPieces(): readonly FiledPiece[] {
       return []
     },
+    get height(): number {
+      return readConfObject(self.configuration, 'height')
+    },
   }))
   .views(self => ({
     get features() {

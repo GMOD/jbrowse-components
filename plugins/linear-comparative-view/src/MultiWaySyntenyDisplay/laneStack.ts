@@ -41,6 +41,18 @@ export function geneLabelRowPx(showGeneLabels: boolean) {
   return showGeneLabels ? GENE_LABEL_FONT_PX + 2 * GENE_LABEL_GAP_PX : 0
 }
 
+export const DEFAULT_LANE_COUNT = 8
+
+export function lanePitchFloor(
+  geneLabelPx = 0,
+  layerPx = 0,
+  inlineNames = false,
+) {
+  return (
+    MIN_LANE_PITCH - (inlineNames ? LABEL_HEIGHT : 0) + geneLabelPx + layerPx
+  )
+}
+
 export function laneContentHeight(
   height: number,
   rowCount: number,
@@ -48,9 +60,31 @@ export function laneContentHeight(
   layerPx = 0,
   inlineNames = false,
 ) {
-  const floor =
-    MIN_LANE_PITCH - (inlineNames ? LABEL_HEIGHT : 0) + geneLabelPx + layerPx
-  return Math.max(height, rowCount * floor)
+  return Math.max(
+    height,
+    rowCount * lanePitchFloor(geneLabelPx, layerPx, inlineNames),
+  )
+}
+
+// a readable pitch leaves a gutter as tall as the lane's band
+export function readableLaneCount(
+  height: number,
+  geneLabelPx = 0,
+  layerPx = 0,
+  inlineNames = false,
+) {
+  const pitch = 2 * lanePitchFloor(geneLabelPx, layerPx, inlineNames)
+  return Math.max(DEFAULT_LANE_COUNT, Math.floor(height / pitch) - 1)
+}
+
+export function lanesAtFloor(
+  height: number,
+  rowCount: number,
+  geneLabelPx = 0,
+  layerPx = 0,
+  inlineNames = false,
+) {
+  return rowCount * lanePitchFloor(geneLabelPx, layerPx, inlineNames) > height
 }
 
 export interface LaneBand {

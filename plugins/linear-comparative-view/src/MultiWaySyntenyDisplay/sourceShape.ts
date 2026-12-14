@@ -69,15 +69,19 @@ export function laneFetchesFor(
 }
 
 /**
- * Whether the lanes stack by structure: haplotypes of a source answering lane
- * pairs on the anchor's blocks, where a ribbon joins neighbours only. Gene
- * tables and stars stack densest-first
+ * Whether the lanes stack by structure: those of a source whose ribbons join
+ * neighbouring lanes, below the lanes `rows.sort` pins where the source
+ * answers lane pairs on the anchor's blocks, and only while `rows.sort` pins
+ * none for any other. Gene tables and stars stack densest-first
  */
 export function stacksByStructure(
   capabilities: readonly string[],
   fetches: { lanePairs: boolean },
+  sorted = false,
 ) {
-  return capabilities.includes('lanePairsOnAnchor') && fetches.lanePairs
+  return (
+    fetches.lanePairs && (!sorted || capabilities.includes('lanePairsOnAnchor'))
+  )
 }
 
 /**

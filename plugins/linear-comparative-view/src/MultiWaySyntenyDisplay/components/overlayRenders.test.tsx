@@ -1,3 +1,4 @@
+import { setConf } from '@jbrowse/core/configuration'
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { ThemeProvider } from '@mui/material'
@@ -5,6 +6,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { autorun } from 'mobx'
 
 import { LaneGene } from '../geneGlyph.ts'
+import { lanePitchFloor } from '../laneStack.ts'
 import { createDisplayWithSession, heldSpecs } from '../testEnv.ts'
 import LaneGeneLabels from './LaneGeneLabels.tsx'
 import LaneHeaders from './LaneHeaders.tsx'
@@ -110,12 +112,18 @@ async function until(cond: () => boolean) {
   expect(cond()).toBe(true)
 }
 
-async function stackWithGenes() {
+async function stackWithGenes({ roomy = false } = {}) {
   const { display } = createDisplayWithSession({
     trackAssemblyNames: ['volvox', ...laneNames],
     geneTracks: [],
     rpc: () => new Promise(() => {}),
   })
+  setConf(display, ['rows', 'kept'], laneNames)
+  if (roomy) {
+    display.setHeight(
+      2 * (LANES + 2) * lanePitchFloor(display.geneLabelPx, display.layerPx),
+    )
+  }
   display.setFeatures(anchorFeatures())
   await until(() => display.laneDecisions.size === LANES)
   const held = new Map(
@@ -227,7 +235,7 @@ function laneRows() {
 }
 
 test("a lane's slide renders no gene label and moves that lane's row alone", async () => {
-  const display = await stackWithGenes()
+  const display = await stackWithGenes({ roomy: true })
   const pinnable = display.ribbonGeometry.targets.find(
     target => target.groupKey !== undefined,
   )!
@@ -252,7 +260,7 @@ test("a lane's slide renders no gene label and moves that lane's row alone", asy
 })
 
 test('a zoom step inside the stamp renders no header row, gene label or lane row, and rescales their one container', async () => {
-  const display = await stackWithGenes()
+  const display = await stackWithGenes({ roomy: true })
   renderOverlays(display)
   const rows = laneRows()
   expect(rows.length).toBeGreaterThan(1)
@@ -299,4 +307,26 @@ test('a lane dragged while the stack is scrolled drops on the lane under the poi
   expect(display.rowAssemblies.indexOf(first!.assemblyName)).toBe(
     display.rowAssemblies.indexOf(third!.assemblyName) + 1,
   )
+})
+
+test('a stack with no lanes kept counts the lanes past its capacity in a notice that opens the lane picker', async () => {
+  const { display, session } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', ...laneNames],
+    geneTracks: [],
+    rpc: () => new Promise(() => {}),
+  })
+  display.setFeatures(anchorFeatures())
+  await until(() => display.rowAssemblies.length > 0)
+  renderOverlays(display)
+  const notice = screen.getByTestId('multiway-more-lanes')
+  expect(notice.textContent).toBe(
+    `${LANES - display.laneCapacity} more lanes · Choose lanes…`,
+  )
+  fireEvent.click(notice)
+  expect(session.queuedDialogs).toHaveLength(1)
+
+  act(() => {
+    setConf(display, ['rows', 'kept'], laneNames)
+  })
+  expect(screen.queryByTestId('multiway-more-lanes')).toBeNull()
 })

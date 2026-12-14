@@ -29,6 +29,7 @@ import {
   changesTitle,
   labelBoxTop,
 } from '../laneHeader.ts'
+import { moreLanesText } from '../laneSelection.ts'
 import { laneHeaderMenuItems } from '../menus.ts'
 import StackScroll from './StackScroll.tsx'
 
@@ -115,6 +116,40 @@ const GutterNote = observer(function GutterNote({
       {children}
     </div>
   )
+})
+
+const MoreLanesNotice = observer(function MoreLanesNotice({
+  model,
+}: {
+  model: MultiWaySyntenyDisplayModel
+}) {
+  const count = model.lanesPastCapacity
+  return count > 0 ? (
+    <button
+      type="button"
+      data-testid="multiway-more-lanes"
+      onClick={() => {
+        model.openLaneSelection()
+      }}
+      style={{
+        position: 'absolute',
+        right: HEADER_INSET_PX,
+        bottom: HEADER_INSET_PX,
+        padding: `0 ${BADGE_PAD_PX}px`,
+        border: `1px solid ${bandPalette.divider}`,
+        borderRadius: 3,
+        background: bandGroundColor(),
+        font: 'inherit',
+        fontSize: LABEL_FONT_SIZE,
+        lineHeight: `${LABEL_FONT_SIZE + 4}px`,
+        color: bandInk().text,
+        cursor: 'pointer',
+        pointerEvents: 'all',
+      }}
+    >
+      {moreLanesText(count)}
+    </button>
+  ) : null
 })
 
 const LoadFailure = observer(function LoadFailure({
@@ -605,6 +640,7 @@ const LaneHeaders = observer(function LaneHeaders({
           />
         ))}
       </StackScroll>
+      <MoreLanesNotice model={model} />
       {menuLane ? (
         <ContextMenu
           anchor={menu?.anchor}

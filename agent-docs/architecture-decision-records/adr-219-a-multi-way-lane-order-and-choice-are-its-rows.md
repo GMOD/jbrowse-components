@@ -53,6 +53,14 @@ checkbox in its drawer. The rejection below was for menu hides with no editor,
 and it still holds for this display's lanes, whose hides stay in
 `hiddenLaneNames`.
 
+## Amended 2026-12-13: an empty `rows.kept` draws the lanes that fit
+
+An empty `rows.kept` draws the first `laneCapacity` of the track's lanes or of
+every lane: those that fit the height at twice the floor pitch, and at least
+eight. A notice counts the rest and opens the picker, and the picker offers
+them unticked, so ticking every lane writes `kept`. Nothing writes `kept` for
+the reader. A 34-haplotype SyRI track drew 33 lanes at the 22 px floor.
+
 ## Rejected alternatives
 
 - **`rows.hidden` beside `rows.kept`.** A hide-set is interaction state the

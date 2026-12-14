@@ -166,9 +166,14 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-declaredlanecolors">**declaredLaneColors**</span><br><code>Map&lt;string, string&gt;</code> | the colors the source declares, the anchor's `anchorColor` among them, keyed by `laneKey` |
 | <span id="getter-rowcolors">**rowColors**</span><br><code>Map&lt;string, string&gt;</code> | `rows.colors`, keyed by `laneKey` |
 | <span id="getter-againstanchor">**againstAnchor**</span><br><code>string &#124; undefined</code> | the anchor's name in a lane's `vs` badge and the legend where the lanes read against it: its label beside copy lanes, which name their genome's label, else its assembly name |
-| <span id="getter-laneuniverse">**laneUniverse**</span><br><code>LaneChoice[]</code> | the anchor is never a lane |
 | <span id="getter-unalignedchosenlanes">**unalignedChosenLanes**</span><br><code>string[]</code> | the lanes `rows.kept` names that the held fetch answered for and placed nothing in; an unchosen lane placing nothing draws no row |
-| <span id="getter-rowassemblies">**rowAssemblies**</span><br><code>string[]</code> | a paralogy mate on the anchor assembly draws on its axis, not as a row |
+| <span id="getter-heldlanes">**heldLanes**</span><br><code>readonly string[]</code> | the held structure order where the lanes stack by it (`stacksByStructure`) |
+| <span id="getter-orderedlanes">**orderedLanes**</span><br><code>string[]</code> | every lane the selection in force draws, in stack order, before an empty `rows.kept` cuts it to `laneCapacity`; a paralogy mate on the anchor assembly draws on its axis, not as a row |
+| <span id="getter-lanecapacity">**laneCapacity**</span><br><code>number</code> | how many lanes besides the anchor an empty `rows.kept` draws (`readableLaneCount`) |
+| <span id="getter-rowassemblies">**rowAssemblies**</span><br><code>string[]</code> | the mate lanes the stack draws: `orderedLanes`, the first `laneCapacity` of them while `rows.kept` is empty |
+| <span id="getter-lanespastcapacity">**lanesPastCapacity**</span><br><code>number</code> | the lanes an empty `rows.kept` leaves out past `laneCapacity` |
+| <span id="getter-lanescrowded">**lanesCrowded**</span><br><code>boolean</code> | whether the stack draws more lanes than `laneCapacity` or presses them to the floor pitch, where a mate lane fetches no gene track its config does not name and draws no gene names |
+| <span id="getter-laneuniverse">**laneUniverse**</span><br><code>LaneChoice[]</code> | the anchor is never a lane, and a lane past `laneCapacity` is offered unticked |
 | <span id="getter-anchorrow">**anchorRow**</span><br><code>number</code> | the anchor's row in the stack: first, or among copy lanes after the lanes `rows.sort` places before its assembly (`anchorRowOf`) |
 | <span id="getter-laneorder">**laneOrder**</span><br><code>string[]</code> | every lane in the order it stacks, the anchor's included |
 | <span id="getter-pinsinforce">**pinsInForce**</span><br><code>LanePin[]</code> | the pins that hold under the anchor, each naming its lane as `rowAssemblies` spells it |
@@ -319,6 +324,7 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 | <span id="method-lanelabel">**laneLabel**</span><br><code>(lane: string) =&gt; string</code> |  |
 | <span id="method-lanecolor">**laneColor**</span><br><code>(assemblyName: string) =&gt; string &#124; undefined</code> | the color a lane's label bar draws, undefined for none |
 | <span id="method-placelessof">**placelessOf**</span><br><code>(assemblyName: string) =&gt; Placeless &#124; undefined</code> | why a lane the window shows none of draws a row, or undefined where it draws none |
+| <span id="method-lanetakesfallbackgenes">**laneTakesFallbackGenes**</span><br><code>(lane: string) =&gt; boolean</code> | whether a lane with no gene track named for it fetches its genome's best annotation track: the anchor always, a mate while the stack is not `lanesCrowded` |
 | <span id="method-laneselectiontrackid">**laneSelectionTrackId**</span><br><code>(assemblyName: string) =&gt; string</code> | the track a lane gene's selection names: the lane's gene track, or one per lane under this display where a described genome brings the genes |
 | <span id="method-anchorstageat">**anchorStageAt**</span><br><code>(originPx: number, bpPerPx: number) =&gt; AnchorStage</code> | the view at `bpPerPx`, laid out against `originPx`, as the lanes decide against it |
 | <span id="method-laneframeof">**laneFrameOf**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(decision: LaneDecision, assemblyName: string) =&gt; RowFrame &#124; …</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(decision: LaneDecision, assemblyName: string) =&gt; RowFrame &#124; undefined</code></pre></dialog></span> | undefined once the pivot is off the displayed regions |
@@ -387,7 +393,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setshowgenelabels">**setShowGeneLabels**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-setresolution">**setResolution**</span><br><code>(mode: LodMode) =&gt; void</code> |  |
 | <span id="action-setopacity">**setOpacity**</span><br><code>(value: number) =&gt; void</code> | the Opacity slider: the constant, or under a field its range scaled so its most opaque end equals `value` |
-| <span id="action-holdlaneorder">**holdLaneOrder**</span><br><code>(regions: FetchRegion[]) =&gt; void</code> | runs when the anchor fetch for `regions` completes. Haplotype lanes read off a graph stack by structure while no order is pinned, worked out again only once a fetch leaves the window it was worked out on or asks for other lanes, so panning never reshuffles the stack |
+| <span id="action-holdlaneorder">**holdLaneOrder**</span><br><code>(regions: FetchRegion[]) =&gt; void</code> | runs when the anchor fetch for `regions` completes. Lanes whose ribbons join neighbours stack by structure (`stacksByStructure`), worked out again only once a fetch leaves the window it was worked out on or asks for other lanes, so panning never reshuffles the stack |
 | <span id="action-chooselanes">**chooseLanes**</span><br><code>(names: string[]) =&gt; void</code> |  |
 | <span id="action-hidelane">**hideLane**</span><br><code>(assemblyName: string) =&gt; void</code> |  |
 | <span id="action-showlane">**showLane**</span><br><code>(assemblyName: string) =&gt; void</code> |  |

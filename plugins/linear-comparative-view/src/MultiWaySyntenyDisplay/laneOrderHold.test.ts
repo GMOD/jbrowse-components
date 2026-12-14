@@ -42,6 +42,7 @@ const region = (start: number, end: number) => ({
 async function displayFor(
   type: string,
   anchorFetch: unknown = { features: [], ops: new Map() },
+  anchored = true,
 ) {
   const { display } = createDisplayWithSession({
     syntenyAdapter: { type },
@@ -49,7 +50,11 @@ async function displayFor(
     geneTracks: [],
     rpc: async (name, args) =>
       name === 'CoreGetInfo'
-        ? { hasCoarseTier: false, anchorAssemblyName: 'volvox', lanes: [] }
+        ? {
+            hasCoarseTier: false,
+            ...(anchored ? { anchorAssemblyName: 'volvox' } : {}),
+            lanes: [],
+          }
         : name === 'MultiWayGetFeatures' &&
             (args.opts as { queryAssemblyName?: string } | undefined)
               ?.queryAssemblyName === undefined
@@ -57,7 +62,7 @@ async function displayFor(
           : [],
   })
   // a gene-block table declares no anchor, so it has no star to wait for
-  const star = type !== 'MCScanBlocksAdapter'
+  const star = anchored && type !== 'MCScanBlocksAdapter'
   await when(
     () =>
       display.anchorRecordsLoaded &&
@@ -163,3 +168,12 @@ test.each(['PIFAdapter', 'MCScanBlocksAdapter'])(
     expect(display.rowAssemblies).toEqual(['l1', 'l2', 'l3', 'l4'])
   },
 )
+
+test('an all-pairs alignment naming no anchor stacks by structure while rows.sort pins no lane', async () => {
+  const display = await displayFor('PIFAdapter', undefined, false)
+  land(display, interleaved)
+  expect(display.starAnchor).toBeUndefined()
+  expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
+  display.setDomain(['l3'])
+  expect(display.rowAssemblies).toEqual(['l3', 'l1', 'l2', 'l4'])
+})

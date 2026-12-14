@@ -54,3 +54,11 @@ test('lanes read against the anchor fetch no lane pairs and stack densest-first'
     ),
   ).toBe(true)
 })
+
+test('an all-pairs alignment stacks by structure only while rows.sort pins no lane, a graph below the lanes it pins', () => {
+  const pairs = { lanePairs: true }
+  expect(stacksByStructure([], pairs)).toBe(true)
+  expect(stacksByStructure([], pairs, true)).toBe(false)
+  expect(stacksByStructure(PAIRS, pairs, true)).toBe(true)
+  expect(stacksByStructure([], { lanePairs: false })).toBe(false)
+})

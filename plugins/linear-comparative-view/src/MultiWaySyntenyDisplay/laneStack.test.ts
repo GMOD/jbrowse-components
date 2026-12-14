@@ -8,11 +8,15 @@ import { autorun, observable, runInAction, when } from 'mobx'
 
 import { readSpansOf, withinRead } from './laneRead.ts'
 import {
+  DEFAULT_LANE_COUNT,
   MIN_LANE_PITCH,
   buildLanes,
   geneLabelRowPx,
   laneContentHeight,
   laneGeometry,
+  lanePitchFloor,
+  lanesAtFloor,
+  readableLaneCount,
 } from './laneStack.ts'
 import { groupFeatures, rowFrameX } from './layoutMultiWay.ts'
 import { createDisplay, createDisplayWithSession } from './testEnv.ts'
@@ -816,4 +820,23 @@ test('every checked-in multiway demo sizes its track to the whole stack', () => 
       }
     }
   }
+})
+
+describe('the lanes a stack with no lanes kept draws', () => {
+  test('as many as fit at twice the floor pitch, and never fewer than the default', () => {
+    const labels = geneLabelRowPx(true)
+    const pitch = 2 * lanePitchFloor(labels)
+    expect(readableLaneCount(240, labels)).toBe(DEFAULT_LANE_COUNT)
+    expect(readableLaneCount(900, labels)).toBe(Math.floor(900 / pitch) - 1)
+    expect(readableLaneCount(900, labels)).toBeGreaterThan(DEFAULT_LANE_COUNT)
+    expect(readableLaneCount(900)).toBeGreaterThan(
+      readableLaneCount(900, labels),
+    )
+  })
+
+  test('rows press to the floor once they would divide the height below it', () => {
+    const floor = lanePitchFloor(geneLabelRowPx(true))
+    expect(lanesAtFloor(10 * floor, 10, geneLabelRowPx(true))).toBe(false)
+    expect(lanesAtFloor(10 * floor, 11, geneLabelRowPx(true))).toBe(true)
+  })
 })

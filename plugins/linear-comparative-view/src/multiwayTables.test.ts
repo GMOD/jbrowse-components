@@ -98,7 +98,7 @@ test('a piece lane rows.kept names exports though the export names its pieces af
 
 test('a reference-anchored file not declaring lane pairs on the anchor fails the export naming the missing pair', async () => {
   await expect(multiwayTables(engine([]), SYRI)).rejects.toThrow(
-    /no alignments between "Kyo" and "Cvi"/,
+    /no alignments between "Eri" and "Ler"/,
   )
 })
 

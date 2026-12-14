@@ -24,6 +24,7 @@ export interface LaneGeneTracksInputs {
   keyOf: (lane: string) => string
   tracks: Iterable<AnyTrackConfig>
   namedTracks: (key: string) => AnyTrackConfig[]
+  takesFallback?: (lane: string) => boolean
 }
 
 /**
@@ -44,14 +45,15 @@ function fallbackRank(track: AnyTrackConfig) {
 
 /**
  * Each lane's gene track, keyed by the lane's own spelling: the one the
- * config names for its genome, else the best-ranked single-assembly annotation
- * track.
+ * config names for its genome, else, where `takesFallback` allows, the
+ * best-ranked single-assembly annotation track.
  */
 export function laneGeneTracksOf({
   lanes,
   keyOf,
   tracks,
   namedTracks,
+  takesFallback = () => true,
 }: LaneGeneTracksInputs) {
   const lanesByKey = new Map<string, string[]>()
   for (const lane of lanes) {
@@ -72,11 +74,13 @@ export function laneGeneTracksOf({
   }
   const out = new Map<string, AnyTrackConfig>()
   for (const [key, keyLanes] of lanesByKey) {
-    const track =
-      namedTracks(key).find(t => getConfAssemblyNamesOrNone(t).length === 1) ??
-      best.get(key)?.track
-    if (track) {
-      for (const lane of keyLanes) {
+    const named = namedTracks(key).find(
+      t => getConfAssemblyNamesOrNone(t).length === 1,
+    )
+    for (const lane of keyLanes) {
+      const track =
+        named ?? (takesFallback(lane) ? best.get(key)?.track : undefined)
+      if (track) {
         out.set(lane, track)
       }
     }

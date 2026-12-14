@@ -14,11 +14,13 @@ import { LANE_ROWS_SETTINGS } from './copyLane.ts'
  * rest following densest-first so a ribbon chain through adjacent lanes is
  * cut as late as possible; among copy lanes the anchor's assembly named in
  * it stacks the anchor at that place, where otherwise it stacks first. `kept` names the
- * lanes drawn, empty drawing the track's lanes or every lane. Haplotype lanes
- * read off a graph follow by structure instead, below any lanes `sort` pins,
- * so lanes whose deletions and insertions against the anchor match sit
- * together, in an order worked out once per window. Lanes take no tree. A
- * string is the field.
+ * lanes drawn, empty drawing the first of the track's lanes or of every lane
+ * that fit the height at a readable pitch, and at least eight. Lanes whose
+ * ribbons join neighbours, an all-pairs alignment's or haplotypes read off a
+ * graph, follow by structure instead, so lanes whose deletions and
+ * insertions against the anchor match sit together, in an order worked out
+ * once per window: a graph's below any lanes `sort` pins, an alignment's
+ * only while `sort` pins none. Lanes take no tree. A string is the field.
  *
  * #example
  * ```js
@@ -80,15 +82,16 @@ export const laneRowsConfigSchema = ConfigurationSchema(
     /**
      * #slot sort
      * The lanes that stack first, by name, in this order; the rest follow
-     * densest-first, or each beside the lane most alike where the source joins
-     * neighbouring lanes. Among copy lanes, the anchor's assembly named here
-     * stacks the anchor at that place.
+     * densest-first, or beside the lane most alike where a graph joins
+     * neighbouring lanes. Empty, an alignment joining neighbouring lanes
+     * stacks each beside the lane most alike. Among copy lanes, the anchor's
+     * assembly named here stacks the anchor at that place.
      */
     sort: {
       type: 'stringArray',
       defaultValue: [],
       description:
-        "the lanes that stack first, by name, in this order; the rest follow densest-first, or each beside the lane most alike where the source joins neighbouring lanes; among copy lanes the anchor's assembly named here stacks the anchor there",
+        "the lanes that stack first, by name, in this order; the rest follow densest-first, or beside the lane most alike where a graph joins neighbouring lanes; empty, an alignment joining neighbouring lanes stacks each beside the lane most alike; among copy lanes the anchor's assembly named here stacks the anchor there",
     },
     /**
      * #slot labels
@@ -119,14 +122,16 @@ export const laneRowsConfigSchema = ConfigurationSchema(
      * #slot kept
      * The lanes drawn, by lane name: it selects rather than narrows,
      * replacing the track's lanes and able to add a lane the track does not
-     * configure. Empty draws the track's lanes, or every lane where it
-     * configures none.
+     * configure. Empty draws the first of the track's lanes, or of every
+     * lane where it configures none, that fit the track's height at a
+     * readable pitch, and at least eight; a notice under the stack counts
+     * the rest and opens the lane picker.
      */
     kept: {
       type: 'stringArray',
       defaultValue: [],
       description:
-        "the lanes drawn, by lane name, selecting rather than narrowing: it replaces the track's lanes and can add one; empty draws the track's lanes, or every lane",
+        "the lanes drawn, by lane name, selecting rather than narrowing: it replaces the track's lanes and can add one; empty draws the first of the track's lanes, or of every lane, that fit the height at a readable pitch, at least eight, with a notice counting the rest",
     },
   },
   {

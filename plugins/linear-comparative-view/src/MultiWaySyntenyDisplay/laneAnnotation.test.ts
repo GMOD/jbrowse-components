@@ -57,6 +57,21 @@ describe('laneGeneTracksOf', () => {
     expect(run([bed, gff]).get('A')).toBe(gff)
   })
 
+  test('a lane refused the fallback takes only the track the config names', () => {
+    const gffA = track('gffA', ['a'], 'Gff3TabixAdapter')
+    const gffB = track('gffB', ['b'], 'Gff3TabixAdapter')
+    const named = track('named', ['b'], 'BedTabixAdapter')
+    const tracks = laneGeneTracksOf({
+      lanes: ['A', 'b'],
+      keyOf,
+      tracks: [gffA, gffB],
+      namedTracks: key => (key === 'b' ? [named] : []),
+      takesFallback: () => false,
+    })
+    expect(tracks.has('A')).toBe(false)
+    expect(tracks.get('b')).toBe(named)
+  })
+
   test('a track the config names wins over a better-ranked one', () => {
     const named = track('named', ['b'], 'BedAdapter')
     const gff = track('gff', ['b'], 'Gff3TabixAdapter')

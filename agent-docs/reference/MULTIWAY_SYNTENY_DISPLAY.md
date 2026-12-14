@@ -43,9 +43,17 @@ alignment empties one lane.
 
 ## Order, decisions and assemblies
 
-- Lanes sort by their heaviest contig's weight, not placement count. Haplotype
-  lanes off a graph stack by structure, and the order is held until a fetch
-  leaves the window (`holdLaneOrder`). Profile a contig on the strand holding
+- Lanes sort by their heaviest contig's weight, not placement count. Lanes
+  whose ribbons join neighbours stack by structure (`stacksByStructure`): a
+  graph's below the lanes `rows.sort` pins, an all-pairs alignment's only while
+  it pins none. The order is held until a fetch leaves the window
+  (`holdLaneOrder`).
+- An empty `rows.kept` draws the first `laneCapacity` lanes, those that fit the
+  height at twice the floor pitch and at least eight, and a notice counts the
+  rest and opens the picker. A stack past that count or at the floor pitch
+  (`lanesCrowded`) fetches no fallback gene track for a mate lane and prints
+  gene names on the anchor alone; a 561-pair SyRI track drew 33 lanes at the
+  floor, each fetching and labelling its genes, in 51 s. Profile a contig on the strand holding
   most of its bp; the drawn strand comes from a vote the order feeds.
 - Lanes decide at the settled view (`coarseBpPerPx`, `coarseOffsetPx`), lay out
   at a stamped zoom (`renderBpPerPx`) and draw at the live one through

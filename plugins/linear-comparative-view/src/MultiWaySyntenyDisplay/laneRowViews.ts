@@ -25,6 +25,7 @@ import {
   withLaneHidden,
   withLaneShown,
 } from './laneSelection.ts'
+import { lanesAtFloor, readableLaneCount } from './laneStack.ts'
 import { groupFeatures, laneIndelsOf } from './layoutMultiWay.ts'
 import {
   headerDeclaresHaplotypeLanes,
@@ -431,25 +432,55 @@ export function placelessLaneViews(
   }
 }
 
+export interface LaneStackRoom {
+  height: number
+  geneLabelPx: number
+  layerPx: number
+  inlineLaneNames: boolean
+}
+
 export type LaneRowAssemblyHost = Pick<
   LaneRowInputs,
-  'windowDeletions' | 'anchorAssemblyName' | 'heldLaneOrder' | 'laneKey'
+  | 'windowDeletions'
+  | 'anchorAssemblyName'
+  | 'heldLaneOrder'
+  | 'laneKey'
+  | 'laneChoice'
+  | 'adapterCapabilities'
 > &
   Pick<LaneGroups, 'groups'> &
   Pick<LaneDomain, 'domain'> &
+  Pick<ReturnType<typeof laneFetchViews>, 'laneFetchKinds'> &
   LaneSelection &
-  Pick<ReturnType<typeof unalignedLaneViews>, 'unalignedChosenLanes'>
+  Pick<ReturnType<typeof unalignedLaneViews>, 'unalignedChosenLanes'> &
+  LaneStackRoom
 
 export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
+  const sameOrdered = sameAsLast<string[]>()
   const sameRows = sameAsLast<string[]>()
   return {
     /**
      * #getter
-     * a paralogy mate on the anchor assembly draws on its axis, not as a
-     * row
+     * the held structure order where the lanes stack by it
+     * (`stacksByStructure`)
      */
-    get rowAssemblies() {
-      return sameRows(
+    get heldLanes(): readonly string[] {
+      return stacksByStructure(
+        self.adapterCapabilities,
+        self.laneFetchKinds,
+        self.domain.length > 0,
+      )
+        ? (self.heldLaneOrder?.lanes ?? [])
+        : []
+    },
+    /**
+     * #getter
+     * every lane the selection in force draws, in stack order, before an
+     * empty `rows.kept` cuts it to `laneCapacity`; a paralogy mate on the
+     * anchor assembly draws on its axis, not as a row
+     */
+    get orderedLanes() {
+      return sameOrdered(
         laneRowsOf({
           groups: self.groups,
           placeless: [
@@ -457,11 +488,63 @@ export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
             ...self.unalignedChosenLanes,
           ],
           anchor: self.anchorAssemblyName,
-          preferred: [...self.domain, ...(self.heldLaneOrder?.lanes ?? [])],
+          preferred: [...self.domain, ...this.heldLanes],
           selection: self.laneSelection,
           hidden: self.hiddenLanes,
           keyOf: self.laneKey,
         }),
+      )
+    },
+    /**
+     * #getter
+     * how many lanes besides the anchor an empty `rows.kept` draws
+     * (`readableLaneCount`)
+     */
+    get laneCapacity(): number {
+      return readableLaneCount(
+        self.height,
+        self.geneLabelPx,
+        self.layerPx,
+        self.inlineLaneNames,
+      )
+    },
+    /**
+     * #getter
+     * the mate lanes the stack draws: `orderedLanes`, the first
+     * `laneCapacity` of them while `rows.kept` is empty
+     */
+    get rowAssemblies() {
+      const lanes = this.orderedLanes
+      return sameRows(
+        self.laneChoice.length === 0
+          ? lanes.slice(0, this.laneCapacity)
+          : lanes,
+      )
+    },
+    /**
+     * #getter
+     * the lanes an empty `rows.kept` leaves out past `laneCapacity`
+     */
+    get lanesPastCapacity(): number {
+      return this.orderedLanes.length - this.rowAssemblies.length
+    },
+    /**
+     * #getter
+     * whether the stack draws more lanes than `laneCapacity` or presses them
+     * to the floor pitch, where a mate lane fetches no gene track its config
+     * does not name and draws no gene names
+     */
+    get lanesCrowded(): boolean {
+      const count = this.rowAssemblies.length
+      return (
+        count > this.laneCapacity ||
+        lanesAtFloor(
+          self.height,
+          count + 1,
+          self.geneLabelPx,
+          self.layerPx,
+          self.inlineLaneNames,
+        )
       )
     },
   }
@@ -590,8 +673,8 @@ export function laneOrderHoldActions(self: LaneOrderHoldHost) {
   return {
     /**
      * #action
-     * runs when the anchor fetch for `regions` completes. Haplotype lanes read
-     * off a graph stack by structure while no order is pinned, worked out
+     * runs when the anchor fetch for `regions` completes. Lanes whose ribbons
+     * join neighbours stack by structure (`stacksByStructure`), worked out
      * again only once a fetch leaves the window it was worked out on or asks
      * for other lanes, so panning never reshuffles the stack
      */
@@ -630,7 +713,8 @@ export function laneOrderHoldActions(self: LaneOrderHoldHost) {
 export type LaneSelectionActionsHost = ConfigSlotSelf &
   Pick<LaneRowInputs, 'laneKey' | 'laneChoice' | 'hiddenLaneNames'> &
   Pick<LaneDomain, 'configuredLanes'> &
-  LaneSelection & {
+  LaneSelection &
+  Pick<LaneRowAssemblies, 'rowAssemblies' | 'lanesPastCapacity'> & {
     laneUniverse: LaneChoice[]
     setSelectedLanes: (names: readonly string[] | undefined) => void
   }
@@ -648,6 +732,9 @@ export function laneSelectionActions(self: LaneSelectionActionsHost) {
               .map(lane => lane.name),
             inForce: self.laneSelection,
             configured: self.configuredLanes,
+            ...(self.lanesPastCapacity > 0
+              ? { capped: self.rowAssemblies }
+              : {}),
           },
           self.laneKey,
         ),

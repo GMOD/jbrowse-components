@@ -1120,13 +1120,17 @@ export function stateModelFactory(
     .views(laneNameKeyViews)
     .views(laneNameViews)
     .views(againstAnchorViews)
+    .views(unalignedLaneViews)
+    .views(placelessLaneViews)
+    .views(laneRowAssemblyViews)
     .views(self => ({
       /**
        * #getter
-       * the anchor is never a lane
+       * the anchor is never a lane, and a lane past `laneCapacity` is
+       * offered unticked
        */
       get laneUniverse(): LaneChoice[] {
-        return laneUniverseOf({
+        const universe = laneUniverseOf({
           anchor: self.anchorAssemblyName,
           mateNames: [
             ...self.groups.flatMap(group => [...group.mates.keys()]),
@@ -1142,11 +1146,15 @@ export function stateModelFactory(
           landedLanes: self.currentFetch.lanes,
           underFloor: self.copyLanesUnderFloor,
         })
+        const shown = new Set(self.rowAssemblies.map(self.laneKey))
+        return self.lanesPastCapacity > 0
+          ? universe.map(lane => ({
+              ...lane,
+              drawn: lane.drawn && shown.has(self.laneKey(lane.name)),
+            }))
+          : universe
       },
     }))
-    .views(unalignedLaneViews)
-    .views(placelessLaneViews)
-    .views(laneRowAssemblyViews)
     .views(anchorRowViews)
     .views(laneOrderViews)
     .views(laneStructureOrderViews)
@@ -1341,7 +1349,21 @@ export function stateModelFactory(
           keyOf: lane => self.laneKey(laneGenome(lane)),
           tracks: self.sessionTracksById.values(),
           namedTracks: key => self.namedLaneTracks(entries, key),
+          takesFallback: lane => this.laneTakesFallbackGenes(lane),
         })
+      },
+      /**
+       * #method
+       * whether a lane with no gene track named for it fetches its genome's
+       * best annotation track: the anchor always, a mate while the stack is
+       * not `lanesCrowded`
+       */
+      laneTakesFallbackGenes(lane: string) {
+        return (
+          !self.lanesCrowded ||
+          self.laneKey(laneGenome(lane)) ===
+            self.laneKey(self.anchorAssemblyName)
+        )
       },
     }))
     .views(self => ({
@@ -1384,7 +1406,11 @@ export function stateModelFactory(
           const geneAdapter = self.laneDescriptions.get(
             laneGenome(lane),
           )?.geneAdapter
-          if (geneAdapter && !out.has(lane)) {
+          if (
+            geneAdapter &&
+            !out.has(lane) &&
+            self.laneTakesFallbackGenes(lane)
+          ) {
             out.set(lane, geneAdapter)
           }
         }
@@ -2623,11 +2649,16 @@ export function stateModelFactory(
           const { stack, boxNames, geneGroups: groups, width } = figure
           const { lanes, glyphHeight } = stack
           const height = self.scrollContentHeight
+          const crowded = self.lanesCrowded
+          const anchorName = lanes.find(lane => lane.isAnchor)?.assemblyName
+          const named = (assemblyName: string) =>
+            !crowded || assemblyName === anchorName
           const inputs = [
             text,
             fontFamily,
             genes,
             lanes,
+            crowded,
             glyphHeight,
             boxNames,
             groups,
@@ -2644,8 +2675,12 @@ export function stateModelFactory(
               pinnedGroups,
               placed: placeLaneLabels({
                 lanes,
-                genesOf: assemblyName => genes.get(assemblyName)?.genes ?? [],
-                boxesOf: assemblyName => boxNames.get(assemblyName) ?? [],
+                genesOf: assemblyName =>
+                  named(assemblyName)
+                    ? (genes.get(assemblyName)?.genes ?? [])
+                    : [],
+                boxesOf: assemblyName =>
+                  named(assemblyName) ? (boxNames.get(assemblyName) ?? []) : [],
                 labelOf,
                 groupsOf: assemblyName => groups.get(assemblyName),
                 pinnedGroups,

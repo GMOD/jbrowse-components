@@ -3,6 +3,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import { autorun } from 'mobx'
 
 import { LaneGene } from './geneGlyph.ts'
+import { lanePitchFloor } from './laneStack.ts'
 import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
 
 import type { PlacedLaneLabel } from './laneLabels.ts'
@@ -117,6 +118,7 @@ async function stackWithGenes({ star = false } = {}) {
       value: { anchorAssemblyName: 'volvox' },
     })
   }
+  setConf(display, ['rows', 'kept'], laneNames)
   setConf(display, ['encoding', 'color'], {
     value: "jexl:feature.name ? randomColor(feature.name) : '#b0b0b0'",
   })
@@ -260,5 +262,21 @@ test('a refetch landing the same lanes keeps the rows and their gene tracks', as
   expect(reads.length).toBe(1)
   expect(display.rowAssemblies).toBe(reads[0]!.rows)
   watch()
+  stop()
+})
+
+test('a crowded stack prints gene names on the anchor lane alone, and a roomy one on every lane', async () => {
+  const { display, stop } = await stackWithGenes()
+  const lanesLabelled = () =>
+    new Set(
+      display
+        .laneGeneLabels(undefined)
+        .map(label => display.laneStack.lanes[label.row]!.assemblyName),
+    )
+  expect(display.lanesCrowded).toBe(true)
+  expect(lanesLabelled()).toEqual(new Set([display.anchorAssemblyName]))
+  display.setHeight(2 * (LANES + 2) * lanePitchFloor(display.geneLabelPx))
+  expect(display.lanesCrowded).toBe(false)
+  expect(lanesLabelled().has(laneNames[0]!)).toBe(true)
   stop()
 })
