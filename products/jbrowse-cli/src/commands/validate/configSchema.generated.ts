@@ -13425,16 +13425,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "$ref": "#/$defs/FeatureDescriptionLabel"
           }
-        },
-        "carrierShare": {
-          "description": "end each record's label with the share of the drawn rows carrying it, and give the count in its hover; off where a row stands for several samples.",
-          "default": true,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
         }
       },
       "patternProperties": {
