@@ -1016,7 +1016,7 @@ if all(counts.get(f, 0) <= n for f, n in allowed.items()) and counts != allowed:
 BASE_TOOLS = {
     "awk", "bash", "cut", "curl", "docker", "find", "flock", "gawk", "git",
     "grep", "gunzip", "gzip", "java", "jq", "make", "md5sum", "mv", "paste",
-    "perl", "python3", "sed", "sort", "tar", "unzip", "uv", "wget", "xargs",
+    "perl", "python3", "sed", "sha256sum", "sort", "tar", "unzip", "uv", "wget", "xargs",
     "zcat", "apptainer", "singularity", "Rscript", "R",
 }
 _registry = json.load(open("website/scripts/api-docs/tutorialInstall.json"))

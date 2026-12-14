@@ -44,12 +44,16 @@ read -ra REF_CONTIGS <<<"$4"
 MEM_GB=${5:-90} CORES=${6:-20}
 
 GFA_TO_TABIX="${GFA_TO_TABIX:-gfa-to-tabix}"
-for tool in apptainer "$GFA_TO_TABIX" /usr/bin/time sha256sum gzip xargs tar; do
+for tool in apptainer "$GFA_TO_TABIX" sha256sum gzip xargs tar; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
   }
 done
+[ -x /usr/bin/time ] || {
+  echo "error: GNU time (/usr/bin/time) not found; install the 'time' package" >&2
+  exit 1
+}
 G2T_VERSION=$("$GFA_TO_TABIX" --version)
 [ "$G2T_VERSION" = "gfa-to-tabix 5.3.0" ] || {
   echo "error: need gfa-to-tabix 5.3.0, the hosted build's, not '$G2T_VERSION'" >&2

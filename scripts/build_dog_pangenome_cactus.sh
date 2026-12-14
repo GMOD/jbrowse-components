@@ -26,6 +26,11 @@ for tool in datasets unzip python3 awk samtools sha256sum; do
 done
 
 SCRIPTS=$(cd "$(dirname "$0")" && pwd)
+HELPERS=(build_minigraph_cactus.sh build_cactus_consolidated_2120.sh)
+for h in "${HELPERS[@]}"; do
+  [ -f "$SCRIPTS/$h" ] || { curl -fsSL -o "$SCRIPTS/$h.part" \
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPTS/$h.part" "$SCRIPTS/$h"; }
+done
 OUT=$(realpath -m "${1:-dog_pangenome_cactus}")
 mkdir -p "$OUT"
 cd "$OUT"
