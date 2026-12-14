@@ -3,8 +3,9 @@
 # A dog pangenome on UCSC canFam4 (UU_Cfam_GSD_1.0, GCA_011100685.1): a
 # minigraph graph built here from 25 chromosome-scale NCBI canid assemblies,
 # plus the tabix projections JBrowse queries a locus from. Hosted under
-# https://jbrowse.org/demos/dog_pangenome/, read by
-# website/pangenome-config/dog-canfam4.json in GMOD/jb2hubs.
+# https://jbrowse.org/demos/dog_pangenome/ as dog-canfam4-minigraph.*. The
+# older dog build: build_dog_pangenome_cactus.sh's Minigraph-Cactus graph
+# replaces it, and the dog pangenome page reads none of this one's files.
 #
 # The panel is the newest and most contiguous NCBI dog, wolf and dingo
 # assemblies, contig N50 11 Mb or more, newest and best first:
@@ -22,9 +23,8 @@
 #
 # THE ONE THING TO KNOW: minigraph writes no P or W lines, so the graph says
 # nothing about which dog carries which allele, and a segment's rank is
-# construction order. jb2hubs' buildDogSvStates.sh recovers carriage per
-# bubble by mapping each assembly back with `minigraph --call`, from the
-# graph/<name>.pansn.fa files this script leaves.
+# construction order. The dog pangenome page reads carriage from the
+# Minigraph-Cactus walk file that build_dog_pangenome_cactus.sh writes.
 #
 # Sequence names: each assembly's own sequence report says which sequence is
 # which chromosome. Chromosomes 1 to 38 and X are kept and renamed

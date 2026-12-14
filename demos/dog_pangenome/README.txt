@@ -124,11 +124,9 @@ Caveats
 
   - The graph holds no path per assembly. minigraph -cxggs writes no P or W
     lines, so a segment's rank (SR) is the order in which minigraph added it,
-    never which assemblies carry it. The structural-state sidecar the
-    genomes.jbrowse.org pangenome page reads
-    (https://jbrowse.org/pangenome/dog-canfam4/sv-states/) recovers carriage
-    per bubble by mapping each assembly back with minigraph --call; its own
-    README says how.
+    never which assemblies carry it. The Minigraph-Cactus graph beside it
+    (dog-canfam4-mc.*, dog-canfam4-mc.README.txt) records each haplotype's
+    path, and the genomes.jbrowse.org dog pangenome page reads that one.
   - The panel is chosen for assembly quality, not as a population sample: a
     share of the panel is not a breed or population frequency, and a
     diploid's two haplotypes count twice. Melody, a New Guinea Singing Dog,
