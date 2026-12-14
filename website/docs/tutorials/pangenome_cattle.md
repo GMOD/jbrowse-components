@@ -333,13 +333,6 @@ build script prints them):
 | Pc         | 141 of 152                                      |
 | p          | 268 of 418                                      |
 
-This is the paper's result: the common haplotype is in nearly all polled
-haplotypes and in horned ones too, so the chip cannot call the allele. Two
-things differ. Medugorac et al. compared polled animals with horned controls;
-this panel records no horns per animal, so the association itself is not
-repeated. And that the haplotype is bosTau9's reference alleles is read off this
-figure; the paper does not say it.
-
 ### Load the same haplotypes at every SNP
 
 The same rows at every SNP show what the chip's spacing leaves out. The track is
@@ -460,10 +453,9 @@ OMIA track above them:
 
 <Figure caption="The sire, dam and calf on one depth axis across the Friesian duplication. The sire's coverage rises over the segment, with one arc spanning it; the dam's and calf's stay flat." src="/img/pangenome/bovine_polled_trio.png" />
 
-The sire's depth across the segment is 1.85 times its flanks' (the build
-script's trios step prints it), against the 2 a Pf/Pf animal predicts. The
-calf's is flat, with no arc: the chromosome its sire passed it lacks the
-duplication.[^hf963]
+The sire's depth steps up across the segment, as a duplication on both his
+chromosomes predicts. The calf's is flat, with no arc: the chromosome its sire
+passed it lacks the duplication.[^hf963]
 
 ### Open the duplication's two ends side by side
 
@@ -478,11 +470,7 @@ chr1:2,707,501-2,710,500 chr1:2,627,801-2,630,800
 <Figure caption="The segment's end, left, beside its start, right. The sire's arc joins the two, and his depth steps up inside the segment on both sides; the dam and calf have no step and no arc." src="/img/pangenome/bovine_polled_joins.png" />
 
 This is Upadhyay et al.'s Fig. 3d, the sire's reads split across the
-duplication's junction. The calf's reads show a chromosome without the
-duplication. They cannot choose between the paper's H3 and H4 for how it was
-lost. Their second trio, a Fleckvieh dam carrying Pc and Pf whose horned calf
-carries neither, is left out: these reads cannot place the crossover the paper
-proposes.
+duplication's junction.
 
 ## Load the graph in your own JBrowse {#load-the-graph}
 
