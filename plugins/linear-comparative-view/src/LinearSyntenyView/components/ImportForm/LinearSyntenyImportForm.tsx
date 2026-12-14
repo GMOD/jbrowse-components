@@ -203,6 +203,7 @@ const LinearSyntenyViewImportForm = observer(
                       const picked = quick.pickedIndices.includes(idx)
                       return (
                         <FormControlLabel
+                          // eslint-disable-next-line @eslint-react/no-array-index-key -- the pick is by position; a track can name an assembly twice
                           key={`${name}-${idx}`}
                           className={classes.pickerItem}
                           label={name}
