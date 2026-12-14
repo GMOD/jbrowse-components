@@ -128,6 +128,9 @@ importers:
       '@types/tmp':
         specifier: ^0.2.6
         version: 0.2.6
+      '@ungap/structured-clone':
+        specifier: ^1.4.0
+        version: 1.4.0
       '@webgpu/types':
         specifier: ^0.1.74
         version: 0.1.74

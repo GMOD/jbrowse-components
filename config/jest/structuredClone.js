@@ -1,12 +1,17 @@
-// Only shim when the test realm genuinely lacks `structuredClone`. A JSON
-// round-trip is NOT equivalent: it accepts things the real algorithm rejects (a
-// mobx Proxy, a function) and silently rewrites others (Map/Set/Date ->
-// {}, undefined-valued keys dropped, NaN -> null). Unconditionally clobbering a
-// faithful implementation with it turns every "does this survive postMessage /
-// electron IPC" assertion into a test of the shim, which is how a DataCloneError
-// from a promoted object config default went unnoticed (see
-// BaseSession.preferencesOverrides).
-if (typeof global.structuredClone !== 'function') {
-  global.structuredClone = val =>
-    val === undefined ? undefined : JSON.parse(JSON.stringify(val))
+// jsdom has no `structuredClone`, and the one node supplies builds its Maps,
+// typed arrays and Dates in node's realm, where `instanceof` against the test's
+// own constructors fails. So the clone is rebuilt here, in the test's realm.
+// node's still runs first, for the errors: it throws a DataCloneError on a
+// function or a mobx Proxy where a browser would, which a JSON round-trip or a
+// polyfill alone does not, and that is how a promoted object config default
+// reaching `BaseSession.preferencesOverrides` was caught.
+import { deserialize, serialize } from '@ungap/structured-clone'
+
+const native = globalThis.structuredClone
+
+if (typeof native !== 'function' || !(native(new Map()) instanceof Map)) {
+  globalThis.structuredClone = value => {
+    native?.(value)
+    return deserialize(serialize(value))
+  }
 }

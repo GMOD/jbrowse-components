@@ -68,3 +68,21 @@ test('Headers is node’s, because jsdom’s strips the range request header', (
 test('ReadableStream is node’s, because jsdom implements no streams', () => {
   expect(typeof ReadableStream).toBe('function')
 })
+
+test('structuredClone keeps Maps, typed arrays and Dates, in this realm', () => {
+  const clone = structuredClone({
+    map: new Map([[1, 2]]),
+    starts: new Uint32Array([5]),
+    date: new Date(0),
+  })
+  expect(clone.map).toBeInstanceOf(Map)
+  expect(clone.map.get(1)).toBe(2)
+  expect(clone.starts).toBeInstanceOf(Uint32Array)
+  expect(clone.starts[0]).toBe(5)
+  expect(clone.date).toBeInstanceOf(Date)
+})
+
+test('and rejects what a browser cannot clone', () => {
+  expect(() => structuredClone({ f: () => {} })).toThrow()
+  expect(() => structuredClone(new Proxy({}, {}))).toThrow()
+})

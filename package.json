@@ -112,6 +112,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/serve-handler": "^6.1.4",
     "@types/tmp": "^0.2.6",
+    "@ungap/structured-clone": "^1.4.0",
     "@webgpu/types": "^0.1.74",
     "acorn": "8.19.2",
     "babel-jest": "^30.5.2",

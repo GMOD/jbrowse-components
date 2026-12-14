@@ -35,7 +35,8 @@ const JSDOMEnvironment = require('./jsdom.cjs')
 //   that.
 //
 // The compression streams ride along: jsdom has none, and they pipe through
-// the ReadableStream installed here.
+// the ReadableStream installed here. So does `structuredClone`, which
+// `structuredClone.js` wraps to rebuild its result in the test's realm.
 const FETCH_GLOBALS = [
   'fetch',
   'Headers',
@@ -45,6 +46,7 @@ const FETCH_GLOBALS = [
   'ReadableStream',
   'CompressionStream',
   'DecompressionStream',
+  'structuredClone',
 ]
 
 // jsdom has no MessageChannel, and React's scheduler posts through one. Node's
