@@ -1,5 +1,5 @@
 import { clipBlock } from './blockClipUtils.ts'
-import { prepareCanvas } from './canvas2dUtils.ts'
+import { devicePxBand, prepareCanvas } from './canvas2dUtils.ts'
 import { uploadPass } from './instancePass.ts'
 import {
   Canvas2DRenderingBackendBase,
@@ -213,21 +213,17 @@ export abstract class GpuPerRegionRenderingBackend<
       const region = regions.get(block.displayedRegionIndex)
       if (region !== undefined) {
         const clip = clipBlock(block, canvasWidth, canvasHeight, scale)
-        const band = clip && this.blockBand(block, state)
-        // `devicePxBand`'s rounding and clamp, inline: this runs per block
-        const top = band ? Math.max(0, Math.round(band.top * clip.scaleY)) : 0
-        const bottom =
-          clip && band
-            ? Math.min(
-                clip.pxH,
-                Math.round((band.top + band.height) * clip.scaleY),
-              )
-            : (clip?.pxH ?? 0)
-        if (clip && (!band || bottom > top)) {
-          this.hal.setScissor(clip.pxX, top, clip.pxW, bottom - top)
-          this.hal.setViewport(clip.pxX, 0, clip.pxW, clip.pxH)
-          this.drawRegion(block, clip, region, state)
-          painted = true
+        if (clip) {
+          const band = this.blockBand(block, state)
+          const rows = band
+            ? devicePxBand(band.top, band.height, clip.scaleY, clip.pxH)
+            : { top: 0, height: clip.pxH }
+          if (!band || rows.height > 0) {
+            this.hal.setScissor(clip.pxX, rows.top, clip.pxW, rows.height)
+            this.hal.setViewport(clip.pxX, 0, clip.pxW, clip.pxH)
+            this.drawRegion(block, clip, region, state)
+            painted = true
+          }
         }
       }
     }

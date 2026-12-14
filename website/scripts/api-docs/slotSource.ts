@@ -137,10 +137,15 @@ function applySlotProperty(
 ): boolean {
   if (key === 'type' && ts.isStringLiteralLike(node)) {
     meta.type = node.text
-  } else if (key === 'description' && ts.isStringLiteralLike(node)) {
-    meta.description = node.text
-  } else if (key === 'description' && joinedConstant(constants, node)) {
-    meta.description = joinedConstant(constants, node)
+  } else if (key === 'description') {
+    const description = ts.isStringLiteralLike(node)
+      ? node.text
+      : joinedConstant(constants, node)
+    if (description === undefined) {
+      return false
+    } else {
+      meta.description = description
+    }
   } else if (key === 'defaultValue') {
     meta.defaultValue = renderDefault(constants, node)
   } else if (key === 'model') {
