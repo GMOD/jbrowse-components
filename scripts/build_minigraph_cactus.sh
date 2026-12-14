@@ -1,0 +1,202 @@
+#!/usr/bin/env bash
+#
+# A Minigraph-Cactus pangenome from a cactus seqfile, plus the files JBrowse
+# reads by region: the format 8 walk file (each haplotype's walk on the
+# reference), the graph index and its coarse tier, the top-level bubbles, and
+# the structural records of cactus's VCF normalized as cactus --vcfwave does.
+# The species scripts (build_dog_pangenome_cactus.sh) write the seqfile and
+# call this.
+#
+# The seqfile lists the reference first and unsuffixed, then every other
+# haplotype named <sample>.<hap>, so cactus writes sample#hap#contig and a
+# sample can be diploid. Its FASTA paths are absolute; each one's directory is
+# bound into the container at the same path.
+#
+# Requires: apptainer (or singularity: CONTAINER=singularity), gfa-to-tabix
+#           (5.3 or later), coreutils, gzip, xargs; systemd-run --user is used
+#           to cap memory where it works
+# Usage:    bash scripts/build_minigraph_cactus.sh NAME REF SEQFILE "REF_CONTIGS" [MEM_GB] [CORES]
+#             NAME         output name, e.g. dog-canfam4-mc
+#             REF          the reference sample, the seqfile's first name
+#             REF_CONTIGS  the reference's chromosomes, space separated
+#           MC_ROOT=/data/mc      outputs go to MC_ROOT/NAME (default ./mc)
+#           CACTUS_SIF=...        the cactus v4.0.0 image, pulled by digest
+#                                 when absent (default MC_ROOT/cactus-v4.0.0.sif)
+#           CACTUS_CONSOLIDATED=  a cactus_consolidated binary bound over the
+#                                 image's, from attempt CONSOLIDATED_FROM_ATTEMPT
+#                                 (default 1, every attempt) on
+#           WAVE=0                stops before vcfwave
+#           WAVE_JOBS, CHUNK, CHUNK_MEM, RETRY_CHUNK_MEM: vcfwave chunks run
+#           side by side (6 of 5000 records, 18G each); a chunk over its memory
+#           fails alone and is rerun alone at RETRY_CHUNK_MEM (48G)
+#
+# Every stage is skipped when its output exists, and cactus resumes its job
+# store, so a re-run resumes. Never delete the job store (NAME/js).
+
+set -euo pipefail
+
+[ $# -ge 4 ] || {
+  echo "usage: $0 NAME REF SEQFILE \"REF_CONTIGS\" [MEM_GB] [CORES]" >&2
+  exit 1
+}
+NAME=$1 REF=$2 SEQFILE=$(realpath "$3")
+read -ra REF_CONTIGS <<<"$4"
+MEM_GB=${5:-90} CORES=${6:-20}
+
+CONTAINER="${CONTAINER:-apptainer}"
+GFA_TO_TABIX="${GFA_TO_TABIX:-gfa-to-tabix}"
+for tool in "$CONTAINER" "$GFA_TO_TABIX" sha256sum gzip xargs; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "error: '$tool' not found on PATH" >&2
+    exit 1
+  }
+done
+
+MC_ROOT=$(realpath -m "${MC_ROOT:-mc}")
+CACTUS_IMAGE=quay.io/comparative-genomics-toolkit/cactus@sha256:fb66c681fa7809c201c98c2fa1379c95620e9badf0423c8738c4fc90cc43696e
+CACTUS_SIF="${CACTUS_SIF:-$MC_ROOT/cactus-v4.0.0.sif}"
+CACTUS_CONSOLIDATED="${CACTUS_CONSOLIDATED:-}"
+CONSOLIDATED_FROM_ATTEMPT="${CONSOLIDATED_FROM_ATTEMPT:-1}"
+DIR=$MC_ROOT/$NAME
+mkdir -p "$DIR/home" "$DIR/tmp" "$DIR/out" "$DIR/walks"
+[ -s "$CACTUS_SIF" ] || "$CONTAINER" pull "$CACTUS_SIF" "docker://$CACTUS_IMAGE"
+cd "$DIR"
+cp "$SEQFILE" seqfile.txt
+REF_FA=$(head -1 seqfile.txt | cut -f2)
+[ "$(head -1 seqfile.txt | cut -f1)" = "$REF" ] || {
+  echo "error: the seqfile's first name is not $REF" >&2
+  exit 1
+}
+
+BINDS="$DIR/home:/home/cactus_user,$DIR/tmp:/tmp,$DIR"
+for d in $(cut -f2 seqfile.txt | xargs -n 1 dirname | sort -u); do BINDS+=",$d"; done
+
+scope() {
+  if systemd-run --user --scope -q true 2>/dev/null; then
+    nice -n 10 systemd-run --user --scope -q -p "MemoryMax=$1" -p MemorySwapMax=0 "${@:2}"
+  else
+    nice -n 10 "${@:2}"
+  fi
+}
+box() { "$CONTAINER" exec --bind "$BINDS" "$CACTUS_SIF" bash -c "$1"; }
+
+echo "== cactus-pangenome over $(wc -l <seqfile.txt) haplotypes"
+if [ ! -e cactus.finished ]; then
+  echo "$(sha256sum "$CACTUS_SIF" | cut -c1-16) image; $(date -Is)" | tee -a build.info
+  CACTUS_ARGS=(
+    cactus-pangenome "$DIR/js" "$DIR/seqfile.txt"
+    --outDir "$DIR/out" --outName "$NAME"
+    --reference "$REF" --refContigs "${REF_CONTIGS[@]}" --otherContig chrOther
+    --gfa clip full --vcf --validate
+    --maxMemory "${MEM_GB}G" --maxCores "$CORES"
+    --workDir "$DIR/tmp"
+  )
+  # Toil's logging thread can quit after the last job, failing a run whose
+  # work is done; --restart then finishes the exports.
+  attempt=1
+  while :; do
+    restart=()
+    [ ! -d js ] || restart=(--restart)
+    binds=$BINDS
+    if [ -n "$CACTUS_CONSOLIDATED" ] && [ "$attempt" -ge "$CONSOLIDATED_FROM_ATTEMPT" ]; then
+      binds+=",$(realpath "$CACTUS_CONSOLIDATED"):/home/cactus/bin/cactus_consolidated"
+      echo "attempt $attempt with $(sha256sum "$CACTUS_CONSOLIDATED" | cut -c1-16) cactus_consolidated" | tee -a build.info
+    fi
+    scope "$((MEM_GB + 10))G" /usr/bin/time -v -o "time.$attempt" \
+      "$CONTAINER" exec --bind "$binds" "$CACTUS_SIF" "${CACTUS_ARGS[@]}" "${restart[@]}" >"cactus.$attempt.log" 2>&1 && break
+    attempt=$((attempt + 1))
+    [ $attempt -le 4 ] || {
+      echo "cactus failed 4 times: cactus.*.log" | tee -a build.info >&2
+      exit 1
+    }
+  done
+  echo "cactus done $(date -Is)" | tee -a build.info
+  echo finished >cactus.finished
+fi
+[ ! -e "out/$NAME.WARNING" ] || echo "cactus wrote out/$NAME.WARNING: read it before the walks are trusted"
+[ -s "$NAME.stats.tar.gz" ] || tar -czf "$NAME.stats.tar.gz" -C out "$NAME.stats"
+
+cd walks
+echo "== walks: each haplotype's walk on $REF, format 8"
+if [ ! -e walks.finished ]; then
+  "$GFA_TO_TABIX" "../out/$NAME.gfa.gz" --walks --refs "$REF" -o "$NAME" >walks.log 2>&1
+  header=$(gzip -dc "$NAME.$REF.walks.gz" | head -1 || true)
+  want=$(($(wc -l <../seqfile.txt) - 1))
+  have=$(gzip -dc "$NAME.$REF.walks.gz" | head -200 | grep -c '^#haplotype' || true)
+  echo "$header"
+  case "$header" in
+    *revisited:i:0*) ;;
+    *) echo "refusing: the reference revisits nodes" >&2; exit 1 ;;
+  esac
+  [ "$have" -eq "$want" ] || { echo "refusing: the walk file holds $have of $want haplotypes" >&2; exit 1; }
+  echo ok >walks.finished
+fi
+
+echo "== graph index, coarse tier and bubbles"
+[ -s "$NAME.graph.bed.gz" ] ||
+  scope "${BUILD_MEM_GB:-110}G" "$GFA_TO_TABIX" build --reference "$REF" --assembly "$REF" -o "$DIR/walks/$NAME" "../out/$NAME.gfa.gz" >build.log 2>&1
+[ -s "$NAME.fold10000.graph.bed.gz" ] ||
+  "$GFA_TO_TABIX" fold --below 10000 --reference "$REF" --layout contig --out "$NAME.fold10000" "../out/$NAME.gfa.gz" >fold10000.log 2>&1
+[ -s "$NAME.bubbles.bed.gz" ] ||
+  "$GFA_TO_TABIX" bubbles --snarls "../out/$NAME.raw.vcf.gz" -o "$NAME" >bubbles.log 2>&1
+cd ..
+
+if [ "${WAVE:-1}" = 1 ] && [ ! -s "wave/$NAME.wave.vcf.gz" ]; then
+  # cactus --vcfwave's steps on the VCF's records with a 50 bp+ REF or ALT, as
+  # the HPRC release's wave.vcf.gz: vcfwave -I 1000 over chunks, bcftools norm
+  # -f, AC=0 dropped, merge_duplicates.py, norm -m +any | vcffixup. vcfwave
+  # runs on one core whatever -t says, so chunks run side by side.
+  echo "== vcfwave over the structural records"
+  W=$DIR/wave
+  CHUNK=${CHUNK:-5000} WAVE_JOBS=${WAVE_JOBS:-6}
+  mkdir -p "$W/chunks"
+  if [ ! -s "$W/chunks/done" ]; then
+    box "set -euo pipefail
+      bcftools view -h $DIR/out/$NAME.vcf.gz >$W/chunks/header.vcf
+      bcftools view -H -i 'STRLEN(REF)>=50 || STRLEN(ALT)>=50' $DIR/out/$NAME.vcf.gz |
+        split -l $CHUNK -d -a 4 - $W/chunks/body."
+    echo "$(find "$W/chunks" -name 'body.*' | wc -l) chunks of $CHUNK records" | tee "$W/chunks/done"
+  fi
+  rm -f "$W"/chunks/*.part
+  wave_chunk() {
+    local out=${2/body./wave.}.vcf.gz
+    [ -s "$out" ] && return
+    if scope "$1" "$CONTAINER" exec --bind "$BINDS" "$CACTUS_SIF" bash -c "set -euo pipefail
+      cat $W/chunks/header.vcf $2 | vcfwave -I 1000 | bgzip >$out.part"; then
+      mv "$out.part" "$out"
+    else
+      echo "chunk $2 failed at $1" >&2
+      rm -f "$out.part"
+    fi
+  }
+  export -f wave_chunk scope
+  export CONTAINER BINDS CACTUS_SIF W
+  # shellcheck disable=SC2016
+  printf '%s\n' "$W"/chunks/body.* | xargs -P "$WAVE_JOBS" -n 1 bash -c 'wave_chunk "$0" "$1"' "${CHUNK_MEM:-18G}"
+  # shellcheck disable=SC2016
+  printf '%s\n' "$W"/chunks/body.* | xargs -P 1 -n 1 bash -c 'wave_chunk "$0" "$1"' "${RETRY_CHUNK_MEM:-48G}"
+  missing=$(for b in "$W"/chunks/body.*; do [ -s "${b/body./wave.}.vcf.gz" ] || echo "$b"; done)
+  [ -z "$missing" ] || { echo "chunks without a wave output: $missing" >&2; exit 1; }
+  box "set -euo pipefail
+    cd $W
+    bcftools concat --naive chunks/wave.*.vcf.gz -Oz | bcftools sort -T $W/sort -Oz -o wave.vcf.gz
+    tabix -f -p vcf wave.vcf.gz
+    { bcftools view -h wave.vcf.gz
+      bcftools norm -m -any wave.vcf.gz | bcftools norm -f $REF_FA | bcftools view -H -e AC=0 |
+        sort -k1,1 -k2,2n -s -T $W; } | bgzip >norm.vcf.gz
+    merge_duplicates.py -i norm.vcf.gz -o merge.vcf.gz
+    bcftools norm -m +any merge.vcf.gz | vcffixup - | bgzip >$NAME.wave.vcf.gz.tmp
+    mv $NAME.wave.vcf.gz.tmp $NAME.wave.vcf.gz
+    tabix -f -p vcf $NAME.wave.vcf.gz"
+  echo "  $(gzip -dc "$W/$NAME.wave.vcf.gz" | grep -vc '^#') records"
+fi
+
+echo
+echo "Built in $DIR:"
+mkdir -p publish
+for f in out/"$NAME".{gfa.gz,vcf.gz,vcf.gz.tbi,raw.vcf.gz,raw.vcf.gz.tbi} "$NAME.stats.tar.gz" \
+  walks/"$NAME".{"$REF".walks.gz,"$REF".walks.gz.idx,graph.bed.gz,graph.bed.gz.tbi,fold10000.graph.bed.gz,fold10000.graph.bed.gz.tbi,bubbles.bed.gz,bubbles.bed.gz.tbi} \
+  wave/"$NAME".wave.vcf.gz wave/"$NAME".wave.vcf.gz.tbi; do
+  if [ -e "$f" ]; then ln -f "$f" publish/; fi
+done
+ls -l publish
