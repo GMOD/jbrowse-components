@@ -12,10 +12,7 @@
 # BUILDS is one build_mc.sh call per line, tab separated:
 #   NAME REF FASTA_DIR REF_CONTIGS MEM_GB CORES
 # FASTA_DIR holds one <sample>.pansn.fa per member, as each species' build
-# script writes it: rice's under build_rice_pangenome.sh's mc/, Arabidopsis's
-# under build_arabidopsis_pangenome.sh's graph/. Rice goes first because
-# Arabidopsis's 85-3 carries a Chr3-Chr5 translocation that cactus cannot
-# assign to one chromosome, awaiting a decision. Dotted sample names
+# script writes it in its mc/ stage. Dotted sample names
 # (Col-0.6909, ET-86.4) are safe: build_mc.sh names each member <sample>.1,
 # and cactus reads only the last dot as the haplotype.
 
@@ -26,7 +23,7 @@ MC_DIR="${MC_DIR:-/mnt/sdb/cdiesh/mc}"
 POLL="${POLL:-600}"
 
 BUILDS="rice-agis1-mc	Nipponbare	/mnt/sdb/cdiesh/ricePangenome/build/mc	chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12	90	20
-arabidopsis-tair10-mc	TAIR10	/mnt/sdb/cdiesh/arabidopsisPangenome/build/graph	Chr1 Chr2 Chr3 Chr4 Chr5	90	20"
+arabidopsis-tair10-mc	TAIR10	/mnt/sdb/cdiesh/arabidopsisPangenome/build/mc	Chr1 Chr2 Chr3 Chr4 Chr5	90	20"
 
 stamp() { date '+%F %T'; }
 
