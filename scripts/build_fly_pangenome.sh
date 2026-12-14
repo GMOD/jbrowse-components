@@ -29,7 +29,7 @@
 # one molecule ("3", about 65 Mb, where dm6 has 3L and 3R), and are kept as
 # chr3 in graph/: minigraph aligns it to both arms. Minigraph-Cactus cannot,
 # so mc/ holds the same FASTAs with each chr3 cut at its centromere into chr3L
-# and chr3R (split_chromosome_arms.py), for build_mc.sh to read.
+# and chr3R (split_mixed_molecules.sh), for build_mc.sh to read.
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minigraph,
@@ -178,42 +178,18 @@ if ! diff <(sort dm6.chrom.sizes) <(sort "graph/$REF.chrom.sizes"); then
   exit 1
 fi
 
-echo "== mc/: the Minigraph-Cactus inputs, with chromosome 3 split into arms"
-# cactus assigns each contig to one reference chromosome, so a single chr3
-# molecule would be dropped whole. Each one is cut at its centromere, where its
-# alignment to dm6 switches from chr3L to chr3R; graph/ keeps the unsplit
-# FASTAs the minigraph build reads.
-mkdir -p mc
-awk '/^>/ { k = ($1 == ">dm6#1#chr3L" || $1 == ">dm6#1#chr3R") } k' "graph/$REF.pansn.fa" >mc/dm6.chr3LR.fa.tmp
-mv mc/dm6.chr3LR.fa.tmp mc/dm6.chr3LR.fa
-while read -r _ name; do
-  out="mc/$name.pansn.fa"
-  if [ -e "$out" ]; then
-    :
-  elif grep -qx chr3 <(cut -f1 "graph/$name.chrom.sizes"); then
-    awk -v h=">$name#1#chr3" '/^>/ { k = ($1 == h) } k' "graph/$name.pansn.fa" >"mc/$name.chr3.fa"
-    minimap2 -x asm5 -t "$THREADS" mc/dm6.chr3LR.fa "mc/$name.chr3.fa" >"mc/$name.chr3.paf" 2>"logs/chr3.$name.log"
-    python3 -I "$SCRIPT_DIR/split_chromosome_arms.py" "mc/$name.chr3.paf" "mc/$name.chr3.fa" chr3L chr3R \
-      >"mc/$name.arms.fa" 2>"mc/$name.chr3-split.tsv"
-    sed 's/^/  /' "mc/$name.chr3-split.tsv"
-    awk -F'\t' '{ v[$1] = $2 } END { exit !(v["chr3L_length"] + v["chr3R_length"] == v["length"] &&
-      v["chr3L_ref_coverage"] >= 0.95 && v["chr3R_ref_coverage"] >= 0.95) }' "mc/$name.chr3-split.tsv" || {
-      echo "refusing: $name's chr3 arms do not sum to chr3, or cover under 95% of dm6's arms" >&2
-      exit 1
-    }
-    { awk -v h=">$name#1#chr3" '/^>/ { k = ($1 != h) } k' "graph/$name.pansn.fa"; cat "mc/$name.arms.fa"; } >"$out.tmp"
-    mv "$out.tmp" "$out"
-    rm "mc/$name.chr3.fa" "mc/$name.arms.fa"
-  else
-    ln -s "../graph/$name.pansn.fa" "$out"
-  fi
-done <panel.tsv
-rm mc/dm6.chr3LR.fa
-for fa in mc/*.pansn.fa; do
-  awk '/^>/ { if (n) print n "\t" len; n = $1; sub(/^>[^#]*#1#/, "", n); len = 0; next }
-    { len += length($0) } END { if (n) print n "\t" len }' "$fa" >"${fa%.pansn.fa}.chrom.sizes"
-  if grep -qx chr3 <(cut -f1 "${fa%.pansn.fa}.chrom.sizes"); then
-    echo "refusing: $fa still holds chr3" >&2
+echo "== mc/: the Minigraph-Cactus inputs, each mixed molecule split"
+# cactus assigns each contig to one reference chromosome and drops the rest of
+# a molecule that holds two. graph/ keeps the unsplit FASTAs the minigraph
+# build reads; mc/ cuts these where their alignment to dm6 switches chromosome:
+#   - the three HiFi assemblies' chr3, at the centromere into chr3L and chr3R
+#   - BDSC_662's chr4, around the ~0.9 Mb of chr2L sequence inside it, into
+#     chr4_1, chr2L_in_chr4 and chr4_2
+bash "$SCRIPT_DIR/split_mixed_molecules.sh" "graph/$REF.pansn.fa" graph mc "$THREADS" \
+  A4_HiFi:chr3 GUM_HiFi:chr3 SAM_HiFi:chr3 BDSC_662:chr4
+for sizes in mc/*.chrom.sizes; do
+  if grep -qx chr3 <(cut -f1 "$sizes"); then
+    echo "refusing: $sizes still holds chr3" >&2
     exit 1
   fi
 done
