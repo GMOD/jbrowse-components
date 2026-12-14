@@ -131,15 +131,17 @@ for that per-lane lookup:
   sequence, and a file path spells the host's name for a genome, not the
   lane's.
 
-Declined for the slot's name (2026-11-17):
+Declined for the slot's name (2026-11-17), which became `laneTracks` at
+v5.0.0's freeze (2026-12-14) after being `laneLayers` in the betas. An entry is
+one track drawn in every lane, named per genome by trackId, so `laneTracks` says
+what the user writes, sits beside `laneGeneTracks`, and stage 2's fold reads as
+the gene track becoming the first entry. Beta-only, so no lift; jb2hubs' hosted
+star tracks write the slot and respell on their side.
 
 - **`layers`.** An entry stacks in its own `height` px of each lane, and its
   `marks` are what superimpose, which is Vega-Lite's `layer`, so the bare word
   names the level below.
-- **`bands`.** A cold read wanted it for that reason, but a facet already bands
-  the rows (ADR-247), so the word would carry two meanings.
-
-The slot was `laneLayers` until v5.0.0's freeze (2026-12-14), and became
-`laneTracks`, beta-only so with no lift: an entry is one track drawn in every
-lane, named per genome by trackId, and it sits beside `laneGeneTracks`, so
-stage 2's fold reads as the gene track becoming the first `laneTracks` entry.
+- **`bands`.** It describes the layout, not what the user writes, and the
+  config already spends the word: an alignments band is a config object with
+  its own `show`, `height` and `placement` (ADR-231), and a facet bands the
+  rows (ADR-247).

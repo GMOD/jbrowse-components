@@ -2056,7 +2056,7 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * `pastCap` flags a layer that skipped a lane past `LANE_TEMPLATE_MAX_BP`
+       * `pastCap` flags an entry that skipped a lane past `LANE_TEMPLATE_MAX_BP`
        */
       get laneTrackReads() {
         return laneTrackReadsOf({
@@ -2335,7 +2335,7 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * the error each lane's gene, group or layer fetch failed with, by lane
+       * the error each lane's gene, group or lane track fetch failed with, by lane
        */
       get laneFetchErrors(): ReadonlyMap<string, unknown> {
         const failed = [
@@ -3031,7 +3031,7 @@ export function stateModelFactory(
       return {
         /**
          * #getter
-         * undefined for a layer no drawn lane holds values for yet
+         * undefined for a lane track no drawn lane holds values for yet
          */
         get laneTrackDomains() {
           return laneTrackDomains(

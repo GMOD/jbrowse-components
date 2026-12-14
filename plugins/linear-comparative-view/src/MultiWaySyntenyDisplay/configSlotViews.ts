@@ -126,7 +126,7 @@ export function configSlotViews(self: ConfigSlotSelf) {
     },
     /** #getter */
     get laneTrackHeights(): number[] {
-      return self.configuration.laneTracks.map(layer => layer.height)
+      return self.configuration.laneTracks.map(entry => entry.height)
     },
     /** #getter */
     get layerPx() {

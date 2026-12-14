@@ -82,8 +82,8 @@ export interface LaneTrackSourcesInputs {
 }
 
 /**
- * Per layer, the adapter each lane reads: its named track, else the layer's
- * template where the adapter reads a reference.
+ * Per lane track, the adapter each lane reads: its named track, else the
+ * entry's template where the adapter reads a reference.
  */
 export function laneTrackSourcesOf({
   lanes,
@@ -117,7 +117,7 @@ export function laneTrackSourcesOf({
   })
 }
 
-/** Every lane track's marks, in layer order. */
+/** Every lane track's marks, in entry order. */
 export function laneTrackMarks(
   layers: readonly { marks: readonly MarkConfig[] }[],
 ) {
@@ -131,8 +131,8 @@ export interface LaneTrackReadsInputs {
 }
 
 /**
- * `pastCap` flags a layer that skipped a lane past `LANE_TEMPLATE_MAX_BP`. A
- * layer's marks share no steps and inherit no color: the layer declares
+ * `pastCap` flags an entry that skipped a lane past `LANE_TEMPLATE_MAX_BP`. A
+ * lane track's marks share no steps and inherit no color: the entry declares
  * neither, and the display's `encoding.color` paints the genes (ADR-248).
  */
 export function laneTrackReadsOf({
@@ -271,7 +271,7 @@ export function barCellOf(
 
 export const LANE_TRACK_DOMAIN_QUANTILE = 0.99
 
-/** one per layer, shared by every lane; undefined for a layer with no values */
+/** one per lane track, shared by every lane; undefined for one with no values */
 export function laneTrackDomains(
   held: Iterable<HeldLaneTrack>,
   layerCount: number,
