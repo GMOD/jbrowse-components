@@ -4,8 +4,8 @@
 # reads by region: the format 8 walk file (each haplotype's walk on the
 # reference), the graph index and its coarse tier, the top-level bubbles, and
 # the structural records of cactus's VCF normalized as cactus --vcfwave does.
-# The species scripts (build_dog_pangenome_cactus.sh) write the seqfile and
-# call this.
+# The species scripts (build_dog_pangenome_cactus.sh,
+# build_rice_pangenome_cactus.sh) write the seqfile and call this.
 #
 # The seqfile lists the reference first and unsuffixed, then every other
 # haplotype named <sample>.<hap>, so cactus writes sample#hap#contig and a
@@ -31,7 +31,12 @@
 #           fails alone and is rerun alone at RETRY_CHUNK_MEM (48G)
 #
 # Every stage is skipped when its output exists, and cactus resumes its job
-# store, so a re-run resumes. Never delete the job store (NAME/js).
+# store, so a re-run resumes. Never delete the job store (NAME/js). Exports in
+# MC_ROOT/NAME/out with no job store are a finished cactus run, whatever
+# started it, so the steps after cactus run from them without rerunning it. A
+# FASTA may name its sequences sample#hap#contig (PanSN); the VCF
+# normalization strips that from the reference's, and a symlinked FASTA's
+# target directory is bound into the container too.
 
 set -euo pipefail
 
@@ -76,7 +81,7 @@ REF_FA=$(head -1 seqfile.txt | cut -f2)
 }
 
 BINDS="$DIR/home:/home/cactus_user,$DIR/tmp:/tmp,$DIR"
-for d in $(cut -f2 seqfile.txt | xargs -n 1 dirname | sort -u); do BINDS+=",$d"; done
+for d in $({ cut -f2 seqfile.txt; cut -f2 seqfile.txt | xargs -n 1 realpath; } | xargs -n 1 dirname | sort -u); do BINDS+=",$d"; done
 
 scope() {
   if systemd-run --user --scope -q true 2>/dev/null; then
@@ -86,6 +91,14 @@ scope() {
   fi
 }
 box() { apptainer exec --bind "$BINDS" "$CACTUS_SIF" bash -c "$1"; }
+
+# Toil deletes the job store when cactus succeeds, so exports without one are
+# a finished run, whichever script started it.
+EXPORTS=("$NAME".{gfa.gz,full.gfa.gz,full.hal,vcf.gz,vcf.gz.tbi,raw.vcf.gz,raw.vcf.gz.tbi,stats})
+if [ ! -e cactus.finished ] && [ ! -d js ] && (cd out 2>/dev/null && ls -d "${EXPORTS[@]}" >/dev/null 2>&1); then
+  echo "out/ holds a finished cactus run's exports and no job store: cactus is skipped $(date -Is)" | tee -a build.info
+  echo finished >cactus.finished
+fi
 
 echo "== cactus-pangenome over $(wc -l <seqfile.txt) haplotypes"
 if [ ! -e cactus.finished ]; then
@@ -188,8 +201,9 @@ if [ "${WAVE:-1}" = 1 ] && [ ! -s "wave/$NAME.wave.vcf.gz" ]; then
     cd $W
     bcftools concat --naive chunks/wave.*.vcf.gz -Oz | bcftools sort -T $W/sort -Oz -o wave.vcf.gz
     tabix -f -p vcf wave.vcf.gz
+    sed -E 's/^>([^#[:space:]]+#){2}/>/' $REF_FA >ref.fa
     { bcftools view -h wave.vcf.gz
-      bcftools norm -m -any wave.vcf.gz | bcftools norm -f $REF_FA | bcftools view -H -e AC=0 |
+      bcftools norm -m -any wave.vcf.gz | bcftools norm -f ref.fa | bcftools view -H -e AC=0 |
         sort -k1,1 -k2,2n -s -T $W; } | bgzip >norm.vcf.gz
     merge_duplicates.py -i norm.vcf.gz -o merge.vcf.gz
     bcftools norm -m +any merge.vcf.gz | vcffixup - | bgzip >$NAME.wave.vcf.gz.tmp
