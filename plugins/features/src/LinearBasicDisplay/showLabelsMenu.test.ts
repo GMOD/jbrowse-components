@@ -1,15 +1,12 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 
 import { createTestEnvironment } from './testEnv.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
 
-function hasLabel(item: MenuItem, label: string) {
-  return 'label' in item && item.label === label
-}
-
 function subMenuOf(items: MenuItem[], label: string) {
-  const item = items.find(i => hasLabel(i, label))
+  const item = findMenuItem(items, label)
   if (item && 'subMenu' in item) {
     return resolveSubMenu(item)
   } else {
@@ -21,9 +18,7 @@ function checkbox(
   display: { trackMenuItems: () => MenuItem[] },
   label: string,
 ) {
-  const item = subMenuOf(display.trackMenuItems(), 'Show').find(i =>
-    hasLabel(i, label),
-  )
+  const item = findMenuItem(subMenuOf(display.trackMenuItems(), 'Show'), label)
   if (item?.type === 'checkbox') {
     return item
   } else {

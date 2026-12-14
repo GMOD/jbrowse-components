@@ -1,3 +1,4 @@
+import { clickMenuItem } from '@jbrowse/display-test-utils'
 import { waitFor } from '@testing-library/react'
 
 import { createLoadedDisplay, makeSource } from './testEnv.ts'
@@ -44,15 +45,6 @@ function labels(items: MenuItem[]) {
   return items.flatMap(i => ('label' in i ? [i.label] : []))
 }
 
-function click(items: MenuItem[], label: string) {
-  const item = items.find(i => 'label' in i && i.label === label)
-  if (item && 'onClick' in item) {
-    item.onClick()
-  } else {
-    throw new Error(`item "${label}" not found`)
-  }
-}
-
 test('has no menu until a right-click names a column', () => {
   const display = makeDisplay({ a: 1, b: 2 })
 
@@ -67,7 +59,7 @@ test('sorts the rows by their score at the clicked column', () => {
     hit: { refName: 'ctgA', bp: 50 },
   })
 
-  click(display.contextMenuItems(), 'Sort rows by score here')
+  clickMenuItem(display.contextMenuItems(), 'Sort rows by score here')
 
   expect(display.drawnRows.map(s => s.name)).toEqual(['b', 'c', 'a'])
 })
@@ -84,7 +76,7 @@ test('acts on the column the menu was opened over, not the one it is closed from
   const items = display.contextMenuItems()
   display.closeContextMenu()
 
-  click(items, 'Sort rows by score here')
+  clickMenuItem(items, 'Sort rows by score here')
 
   expect(display.drawnRows.map(s => s.name)).toEqual(['b', 'a'])
 })
@@ -98,7 +90,7 @@ test('keeps a per-source color across the reorder', () => {
     hit: { refName: 'ctgA', bp: 50 },
   })
 
-  click(display.contextMenuItems(), 'Sort rows by score here')
+  clickMenuItem(display.contextMenuItems(), 'Sort rows by score here')
 
   expect(display.markSources.map(s => [s.name, s.color])).toEqual([
     ['b', undefined],
@@ -117,13 +109,13 @@ test('offers the reset only once an order has been written', () => {
     'Sort rows by score here',
   ])
 
-  click(display.contextMenuItems(), 'Sort rows by score here')
+  clickMenuItem(display.contextMenuItems(), 'Sort rows by score here')
   expect(labels(display.contextMenuItems())).toEqual([
     'Sort rows by score here',
     'Reset row order',
   ])
 
-  click(display.contextMenuItems(), 'Reset row order')
+  clickMenuItem(display.contextMenuItems(), 'Reset row order')
   expect(display.drawnRows.map(s => s.name)).toEqual(['a', 'b'])
 })
 
@@ -148,7 +140,7 @@ test('does nothing when the clicked region has since been discarded', () => {
   const items = display.contextMenuItems()
   display.dropLoadedRegion(0)
 
-  click(items, 'Sort rows by score here')
+  clickMenuItem(items, 'Sort rows by score here')
 
   expect(display.rowSort).toEqual([])
 })
@@ -243,7 +235,7 @@ describe('the rows about the clicked bin', () => {
       hit: { refName: 'ctgA', bp: 50, feature: binAt50 },
     })
 
-    click(display.contextMenuItems(), 'Copy location')
+    clickMenuItem(display.contextMenuItems(), 'Copy location')
 
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith('ctgA:1..100')

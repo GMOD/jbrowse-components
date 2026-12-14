@@ -1,3 +1,5 @@
+import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
+
 import { zoomMenuItems } from './menuItems.ts'
 import { showWholeGenomeLabel } from './showWholeGenome.ts'
 import {
@@ -24,22 +26,8 @@ async function showWholeGenome(withReport: boolean) {
   }
 }
 
-function subMenuOf(items: MenuItem[], label: string) {
-  const row = items.find(r => 'label' in r && r.label === label)
-  return row && 'subMenu' in row && Array.isArray(row.subMenu)
-    ? row.subMenu
-    : []
-}
-
 function labels(items: MenuItem[]) {
   return items.map(row => ('label' in row ? row.label : undefined))
-}
-
-function click(items: MenuItem[], label: string) {
-  const row = items.find(r => 'label' in r && r.label === label)
-  if (row && 'onClick' in row) {
-    row.onClick()
-  }
 }
 
 test('an assembly whose sequence report states roles shows its assembled molecules', async () => {
@@ -63,7 +51,7 @@ test("a bacterium's whole genome keeps its plasmid and leaves out the unplaced s
     'chromosome',
     'pSLT',
   ])
-  const show = labels(subMenuOf(view.menuItems(), 'Show'))
+  const show = labels(menuSubItems(view.menuItems(), 'Show'))
   expect(show.slice(0, 2)).toEqual([
     'Show whole genome (chromosomes, plasmids)',
     `Show all ${salmonellaContigs.length} regions`,
@@ -75,7 +63,7 @@ test('a scaffold-level assembly whose only assembled molecule is the mitochondri
   const { view, assembly } = await openScaffoldView()
   view.showAllRegionsInAssembly('scaffolds')
   expect(view.displayedRegions.map(r => r.refName)).toEqual(scaffoldContigs)
-  const show = labels(subMenuOf(view.menuItems(), 'Show'))
+  const show = labels(menuSubItems(view.menuItems(), 'Show'))
   expect(show[0]).toBe('Show whole genome')
   expect(show).not.toContain(`Show all ${scaffoldContigs.length} regions`)
   expect(showWholeGenomeLabel(assembly)).toBe('Show whole genome')
@@ -91,12 +79,12 @@ test('a draft bacterium whose only assembled molecule is a small plasmid shows e
 test('the view menu offers every region beside the whole genome that leaves some out', async () => {
   const { view } = await openHg38View({ withReport: true })
   view.showAllRegionsInAssembly('hg38')
-  const show = subMenuOf(view.menuItems(), 'Show')
+  const show = menuSubItems(view.menuItems(), 'Show')
   expect(labels(show).slice(0, 2)).toEqual([
     'Show whole genome (chromosomes, mitochondria)',
     'Show all 6 regions',
   ])
-  click(show, 'Show all 6 regions')
+  clickMenuItem(show, 'Show all 6 regions')
   expect(view.displayedRegions.map(r => r.refName)).toEqual(contigs)
 })
 
@@ -114,7 +102,7 @@ test('the zoom menu offers the same two rows', async () => {
 test('with a whole genome that is every region, the view menu keeps one row', async () => {
   const { view } = await openHg38View({ withReport: false })
   view.showAllRegionsInAssembly('hg38')
-  const show = labels(subMenuOf(view.menuItems(), 'Show'))
+  const show = labels(menuSubItems(view.menuItems(), 'Show'))
   expect(show).toContain('Show whole genome')
   expect(show).not.toContain('Show all 6 regions')
 })

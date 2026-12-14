@@ -1,3 +1,4 @@
+import { clickMenuItem, hasMenuItem } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
@@ -106,14 +107,11 @@ describe('feature highlight declarative persistence', () => {
     expect(labels()).not.toContain('Clear 1 highlight')
 
     display.setFeatureHighlights([brca1])
-    const clear = display
-      .trackMenuItems()
-      .find(m => 'label' in m && m.label === 'Clear 1 highlight')
-    expect(clear).toBeDefined()
+    expect(hasMenuItem(display.trackMenuItems(), 'Clear 1 highlight')).toBe(
+      true,
+    )
 
-    if (clear && 'onClick' in clear) {
-      clear.onClick()
-    }
+    clickMenuItem(display.trackMenuItems(), 'Clear 1 highlight')
     expect(display.featureHighlights.length).toBe(0)
     expect(labels().some(l => l.startsWith('Clear'))).toBe(false)
   })

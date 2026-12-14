@@ -1,8 +1,7 @@
 import { SimpleFeature } from '@jbrowse/core/util'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 
 import { createTestEnvironment } from './testEnv.ts'
-
-import type { MenuItem } from '@jbrowse/core/ui'
 
 // The right-click sort row comes from the shared `sortRowsHereMenuItem`, the
 // same helper wiggle, canvas and maf take: one label shape and one "needs two
@@ -24,13 +23,14 @@ function sortRow(sources: { name: string }[]) {
     clientX: 0,
     clientY: 0,
   })
-  const row = display
-    .contextMenuItems()
-    .find(i => 'label' in i && i.label === 'Sort rows by genotype here')
+  const row = findMenuItem(
+    display.contextMenuItems(),
+    'Sort rows by genotype here',
+  )
   if (!row) {
     throw new Error('no "Sort rows by genotype here" row')
   }
-  return row as MenuItem & { disabled?: boolean; disabledHelpText?: string }
+  return row
 }
 
 test('offers the sort once there are two rows to order', () => {

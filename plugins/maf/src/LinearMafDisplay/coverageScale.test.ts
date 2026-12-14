@@ -1,5 +1,6 @@
 import { coverageDefaultDomain } from '@jbrowse/alignments-core'
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { scaleTypeCode } from '@jbrowse/render-core/scoreScale'
 import { COVERAGE_AXIS_LABEL } from '@jbrowse/wiggle-core'
 
@@ -143,21 +144,16 @@ test('rules belong to the coverage scale, not the fixed conservation one', () =>
 
 test('the interbase toggle greys out with the band hidden', () => {
   const display = displayWith({ coverage: { show: false } })
-  const row = display
-    .trackMenuItems()
-    .flatMap(i => ('subMenu' in i ? resolveSubMenu(i) : [i]))
-    .find(i => 'label' in i && i.label === 'Show insertion and clip markers')
-  expect(row && 'disabled' in row && row.disabled).toBe(true)
+  const row = findMenuItem(
+    display.trackMenuItems(),
+    'Show insertion and clip markers',
+  )
+  expect(row?.disabled).toBe(true)
 })
 
 test('the track menu offers the shared coverage rows under Advanced, as alignments does', () => {
   const display = displayWith()
-  const advanced = display
-    .trackMenuItems()
-    .find(i => 'label' in i && i.label === 'Advanced')
-  expect(
-    labels(advanced && 'subMenu' in advanced ? resolveSubMenu(advanced) : []),
-  ).toEqual(
+  expect(labels(menuSubItems(display.trackMenuItems(), 'Advanced'))).toEqual(
     expect.arrayContaining([
       `${COVERAGE_AXIS_LABEL}...`,
       'Coverage mismatch threshold',

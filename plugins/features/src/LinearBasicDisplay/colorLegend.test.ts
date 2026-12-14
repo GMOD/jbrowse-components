@@ -1,6 +1,5 @@
 import { setConf } from '@jbrowse/core/configuration'
 import { rampLabels } from '@jbrowse/core/ui/colorScale'
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { SimpleFeature } from '@jbrowse/core/util'
 import {
   MISCONFIGURED_COLOR,
@@ -8,6 +7,7 @@ import {
 } from '@jbrowse/core/util/color'
 import { abgrToCssRgba, cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import createJexlInstance from '@jbrowse/core/util/jexl'
+import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { autorun } from 'mobx'
 
 import { collectRenderData } from '../RenderFeatureDataRPC/collectRenderData.ts'
@@ -20,7 +20,6 @@ import {
 } from '../RenderFeatureDataRPC/testUtils.ts'
 import { createTestEnvironment } from './testEnv.ts'
 
-import type { MenuItem } from '@jbrowse/core/ui'
 import type { RampScale } from '@jbrowse/core/ui/colorScale'
 
 const noSection = [{ strand: undefined, groupKey: undefined }]
@@ -63,15 +62,9 @@ describe('the color key', () => {
     const { display } = createDisplay()
 
     const showItems = () => {
-      const show = display
-        .trackMenuItems()
-        .find((i: MenuItem) => 'label' in i && i.label === 'Show')
-      return show && 'subMenu' in show ? resolveSubMenu(show) : []
+      return menuSubItems(display.trackMenuItems(), 'Show')
     }
-    const legendItem = () =>
-      showItems().find(
-        (i: MenuItem) => 'label' in i && i.label === 'Show legend',
-      )
+    const legendItem = () => findMenuItem(showItems(), 'Show legend')
 
     expect(legendItem()).toBeUndefined()
 
@@ -344,13 +337,11 @@ describe('derived color key', () => {
     })
 
     it('offers no pin', () => {
-      const item = coloredDisplay('biotype')
-        .trackMenuItems()
-        .find(i => 'label' in i && i.label === 'Color by')!
       expect(
-        resolveSubMenu(item as Parameters<typeof resolveSubMenu>[0]).map(
-          i => 'label' in i && i.label,
-        ),
+        menuSubItems(
+          coloredDisplay('biotype').trackMenuItems(),
+          'Color by',
+        ).map(i => 'label' in i && i.label),
       ).not.toContain('Pin distinct colors')
     })
   })

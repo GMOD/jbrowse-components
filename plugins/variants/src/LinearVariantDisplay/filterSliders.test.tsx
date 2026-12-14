@@ -1,10 +1,8 @@
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
+import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { fireEvent, render, screen } from '@testing-library/react'
 
 import { createTestEnvironment } from './testEnv.ts'
-
-import type { MenuItem } from '@jbrowse/core/ui'
 
 // The MAF/missingness filters are inline slider rows in "Filter by", wired
 // to the config slots the worker reads via rpcProps. (They pass commitOnRelease
@@ -19,17 +17,11 @@ describe('variant display filter sliders', () => {
     return createTestEnvironment().createDisplay().display
   }
 
-  function subMenuOf(item: MenuItem | undefined) {
-    return item && 'subMenu' in item ? resolveSubMenu(item) : []
-  }
-
   // The custom row for one slider inside "Filter by", by its `label`.
   function sliderRow(model: ReturnType<typeof makeModel>, label: string) {
-    const filterBy = model
-      .trackMenuItems()
-      .find(item => 'label' in item && item.label === 'Filter by')
-    const row = subMenuOf(filterBy).find(
-      item => 'label' in item && item.label === label,
+    const row = findMenuItem(
+      menuSubItems(model.trackMenuItems(), 'Filter by'),
+      label,
     )
     if (row?.type !== 'custom') {
       throw new Error(`no custom slider row labelled ${label}`)

@@ -1,4 +1,5 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { waitFor } from '@testing-library/react'
 import { when } from 'mobx'
@@ -299,7 +300,7 @@ const labelsOf = (items: MenuItem[]) =>
   items.map(item => ('label' in item ? item.label : item.type))
 
 function subMenuNamed(items: MenuItem[], label: string) {
-  const found = items.find(i => 'label' in i && i.label === label)
+  const found = findMenuItem(items, label)
   if (!found || !('subMenu' in found)) {
     throw new Error(`no "${label}" submenu`)
   }

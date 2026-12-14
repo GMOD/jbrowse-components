@@ -7,8 +7,8 @@ import {
   createBaseTrackModel,
 } from '@jbrowse/core/pluggableElementTypes/models'
 import { activeCount } from '@jbrowse/core/ui/filterMenuItems'
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
+import { clickMenuItem, hasMenuItem } from '@jbrowse/display-test-utils'
 import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { linearGenomeViewStateModelFactory as LinearGenomeViewModelFactory } from '@jbrowse/plugin-linear-genome-view'
 
@@ -18,7 +18,6 @@ import registerLinearBasicDisplay from './index.ts'
 import stateModelFactory from './model.ts'
 
 import type { LinearBasicDisplayModel } from './model.ts'
-import type { ClickableMenuItem, MenuItem } from '@jbrowse/core/ui/menuItems'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 // The view's display snapshot must set `configuration: '<displayId>'`, or the
@@ -249,26 +248,12 @@ describe('feature display filters', () => {
   })
 })
 
-function findMenuItem(items: MenuItem[], label: string): MenuItem | undefined {
-  let found: MenuItem | undefined
-  for (const item of items) {
-    if (found === undefined) {
-      if ('label' in item && item.label === label) {
-        found = item
-      } else if ('subMenu' in item) {
-        found = findMenuItem(resolveSubMenu(item), label)
-      }
-    }
-  }
-  return found
-}
-
 describe('feature display hidden-feature track menu', () => {
   it('offers no track-level unhide when nothing is hidden', () => {
     const display = createDisplay()
-    expect(
-      findMenuItem(display.trackMenuItems(), 'Show 1 hidden feature'),
-    ).toBeUndefined()
+    expect(hasMenuItem(display.trackMenuItems(), 'Show 1 hidden feature')).toBe(
+      false,
+    )
   })
 
   it('offers a track-level unhide once features are hidden, and it restores them', () => {
@@ -276,14 +261,12 @@ describe('feature display hidden-feature track menu', () => {
     display.hideFeature('gene1')
     display.hideFeature('gene2')
 
-    const item = findMenuItem(
-      display.trackMenuItems(),
-      'Show 2 hidden features',
-    ) as ClickableMenuItem | undefined
-    expect(item).toBeDefined()
+    expect(
+      hasMenuItem(display.trackMenuItems(), 'Show 2 hidden features'),
+    ).toBe(true)
     expect(display.rpcProps().hiddenFeatureIds).toEqual(['gene1', 'gene2'])
 
-    item!.onClick()
+    clickMenuItem(display.trackMenuItems(), 'Show 2 hidden features')
     expect(display.hiddenFeatureIds.length).toBe(0)
     expect(display.rpcProps().hiddenFeatureIds).toBeUndefined()
   })

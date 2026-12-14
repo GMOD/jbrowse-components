@@ -1,13 +1,14 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { moveSectionOnto } from '@jbrowse/display-kit/groupByMenu'
 import { sectionSortOf } from '@jbrowse/display-kit/sectionHost'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 
 import { createDisplay } from './testEnv.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
 
 function subMenu(items: MenuItem[], label: string): MenuItem[] {
-  const found = items.find(i => 'label' in i && i.label === label)
+  const found = findMenuItem(items, label)
   if (!found || !('subMenu' in found)) {
     throw new Error(`no "${label}" submenu`)
   }
@@ -27,10 +28,7 @@ test('the curated color schemes are the four synteny ones', () => {
 })
 
 function featureHeightDisabled(display: ReturnType<typeof createDisplay>) {
-  const item = display
-    .trackMenuItems()
-    .find(i => 'label' in i && i.label === 'Feature height')
-  return item && 'disabled' in item ? item.disabled : undefined
+  return findMenuItem(display.trackMenuItems(), 'Feature height')?.disabled
 }
 
 test('Advanced carries the coverage band rows the alignments display offers', () => {

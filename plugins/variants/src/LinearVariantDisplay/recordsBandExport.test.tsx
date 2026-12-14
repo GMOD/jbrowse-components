@@ -1,6 +1,6 @@
 import { ExportFontFamilyContext } from '@jbrowse/core/svg/constants'
-import { resolveSubMenu } from '@jbrowse/core/ui'
 import { exportedHeight } from '@jbrowse/display-kit/renderDisplaySvg'
+import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { createCanvas } from '@napi-rs/canvas'
 import { render } from '@testing-library/react'
 
@@ -22,9 +22,7 @@ const nodeCanvas = createCanvas as unknown as (
 ) => HTMLCanvasElement
 
 function recordsItem(items: MenuItem[]) {
-  const show = items.find(i => 'label' in i && i.label === 'Show')
-  const subMenu = show && 'subMenu' in show ? resolveSubMenu(show) : []
-  return subMenu.find(i => 'label' in i && i.label === 'Show records')
+  return findMenuItem(menuSubItems(items, 'Show'), 'Show records')
 }
 
 test('Show → Show records toggles the band', () => {

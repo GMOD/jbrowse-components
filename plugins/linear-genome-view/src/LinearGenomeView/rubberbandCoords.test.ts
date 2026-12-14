@@ -1,3 +1,4 @@
+import { clickMenuItem, findMenuItem } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -64,7 +65,7 @@ function copiedRange(
 ) {
   view.setOffsets(view.pxToBp(leftPx), view.pxToBp(rightPx))
   mockCopyText.mockClear()
-  clickItem(buildRubberBandMenuItems(view, []), 'Copy range')
+  clickMenuItem(buildRubberBandMenuItems(view, []), 'Copy range')
   return mockCopyText.mock.calls[0]![1] as string
 }
 
@@ -79,12 +80,6 @@ function clickable(items: MenuItem[]) {
 
 function labelOf(items: MenuItem[], startsWith: string) {
   return clickable(items).find(i => i.label.startsWith(startsWith))?.label
-}
-
-function clickItem(items: MenuItem[], label: string) {
-  clickable(items)
-    .find(i => i.label === label)
-    ?.onClick()
 }
 
 function clickAt(view: LinearGenomeViewModel, px: number) {
@@ -104,14 +99,14 @@ test('the clicked base is the one the copied coordinate names', () => {
 test('"Center view here" centers the base that was clicked', () => {
   const { view } = setup()
   const clicked = view.pxToBp(500).coord
-  clickItem(clickAt(view, 500), 'Center view here')
+  clickMenuItem(clickAt(view, 500), 'Center view here')
   expect(view.pxToBp(view.width / 2).coord).toBe(clicked)
 })
 
 test('"Zoom to base level" centers the base that was clicked', () => {
   const { view } = setup()
   const clicked = view.pxToBp(500).coord
-  clickItem(clickAt(view, 500), 'Zoom to base level')
+  clickMenuItem(clickAt(view, 500), 'Zoom to base level')
   expect(view.pxToBp(view.width / 2).coord).toBe(clicked)
 })
 
@@ -119,7 +114,7 @@ test('"Zoom to base level" settles the coarse blocks at base level', async () =>
   const { view } = setup()
   await when(() => view.initialized)
   view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
-  clickItem(clickAt(view, 500), 'Zoom to base level')
+  clickMenuItem(clickAt(view, 500), 'Zoom to base level')
   expect(view.bpPerPx).toBe(view.minBpPerPx)
   expect(view.coarseBpPerPx).toBe(view.bpPerPx)
   expect(view.coarseDynamicBlocks.map(b => b.key)).toEqual(
@@ -134,7 +129,7 @@ test.each(['Center view here', 'Zoom to base level'])(
     view.scrollTo(10_000)
     const clicked = view.pxToBp(500)
     expect(clicked.index).toBe(1)
-    clickItem(clickAt(view, 500), label)
+    clickMenuItem(clickAt(view, 500), label)
     expect(view.pxToBp(view.width / 2)).toMatchObject({
       index: 1,
       coord: clicked.coord,
@@ -176,7 +171,7 @@ test('"Center view here" on a reversed region centers the base the label names',
   view.scrollTo(5000)
   // px 100 paints base 4,900 counting from one, 4899 0-based; centering the
   // base one past it is what the old `coord - 1` did
-  clickItem(clickAt(view, 100), 'Center view here')
+  clickMenuItem(clickAt(view, 100), 'Center view here')
   const centered = view.bpToPx({ refName: 'ctgA', coord: 4899 })!
   expect(centered.offsetPx - view.offsetPx).toBeCloseTo(view.width / 2, 6)
 })
@@ -208,7 +203,7 @@ test('"Zoom to region" survives the selection being released on menu close', () 
   const items = buildRubberBandMenuItems(view, [])
   view.setOffsets(undefined, undefined)
 
-  clickItem(items, 'Zoom to region')
+  clickMenuItem(items, 'Zoom to region')
 
   expect(view.bpPerPx).toBeLessThan(before)
 })
@@ -216,9 +211,10 @@ test('"Zoom to region" survives the selection being released on menu close', () 
 test('Launch sorts below rows a plugin appends at the default priority', () => {
   const { view } = setup()
   view.setOffsets(view.pxToBp(100), view.pxToBp(200))
-  const launch = buildRubberBandMenuItems(view, [
+  const items = buildRubberBandMenuItems(view, [
     { label: 'Consensus sequence', onClick: () => {} },
-  ]).find(item => 'label' in item && item.label === 'Launch')
+  ])
+  const launch = findMenuItem(items, 'Launch')
 
   expect(launch?.priority).toBeLessThan(0)
 })

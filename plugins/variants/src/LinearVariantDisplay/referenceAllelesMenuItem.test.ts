@@ -1,4 +1,5 @@
-import { resolveSubMenu, staysOpenOnClick } from '@jbrowse/core/ui'
+import { staysOpenOnClick } from '@jbrowse/core/ui'
+import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 
 import { createTestEnvironment as createMatrixTestEnvironment } from './matrix/testEnv.ts'
 import { createTestEnvironment } from './testEnv.ts'
@@ -12,9 +13,7 @@ import type { MenuItem } from '@jbrowse/core/ui'
 // cells in REFERENCE_COLOR, which is the same grey that fills the background — so the toggle moves no pixel
 // there, and the row it used to carry described a setting it did not have.
 function referenceItem(items: MenuItem[]) {
-  const show = items.find(i => 'label' in i && i.label === 'Show')
-  const subMenu = show && 'subMenu' in show ? resolveSubMenu(show) : []
-  return subMenu.find(i => 'label' in i && i.label === 'Show reference alleles')
+  return findMenuItem(menuSubItems(items, 'Show'), 'Show reference alleles')
 }
 
 test('the genomic layout offers the reference-alleles checkbox', () => {

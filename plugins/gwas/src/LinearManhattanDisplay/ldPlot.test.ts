@@ -4,6 +4,7 @@ import path from 'node:path'
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { diffTrackConfig } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { INDEX_SNP_MISSING } from '../GWASAdapter/ldJoin.ts'
@@ -35,14 +36,7 @@ function marksOf(display: LinearManhattanDisplayModel): MarkSnapshot[] {
 }
 
 function ldItem(display: LinearManhattanDisplayModel) {
-  const ld = display
-    .trackMenuItems()
-    .find(i => 'label' in i && i.label === 'LD')
-  return ld && 'subMenu' in ld
-    ? resolveSubMenu(ld).find(
-        i => 'label' in i && i.label === 'Color by LD to index SNP',
-      )
-    : undefined
+  return findMenuItem(display.trackMenuItems(), 'Color by LD to index SNP')
 }
 
 const HIT = {

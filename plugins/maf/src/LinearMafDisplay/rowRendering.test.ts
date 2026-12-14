@@ -1,4 +1,4 @@
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { onPatch } from '@jbrowse/mobx-state-tree'
 
 import { createMafTestEnvironment, zoomPastBaseLevel } from './testEnv.ts'
@@ -101,10 +101,6 @@ describe('the rows are a fill, a bar height and the layers over them', () => {
 })
 
 describe('the track menu writes the fill, the layers and the bar height apart', () => {
-  function subMenu(items: MenuItem[], label: string) {
-    const item = items.find(i => 'label' in i && i.label === label)
-    return item && 'subMenu' in item ? resolveSubMenu(item) : []
-  }
   function labels(items: MenuItem[]) {
     return items.flatMap(i => ('label' in i ? [i.label] : []))
   }
@@ -113,18 +109,13 @@ describe('the track menu writes the fill, the layers and the bar height apart', 
     menu: string,
     label: string,
   ) {
-    const row = subMenu(display.trackMenuItems(), menu).find(
-      i => 'label' in i && i.label === label,
-    )
-    if (row && 'onClick' in row) {
-      row.onClick()
-    }
+    clickMenuItem(menuSubItems(display.trackMenuItems(), menu), label)
   }
 
   it('lists the fills, the per-base layers, and the scheme only under identity', () => {
     const { display, view } = createMafTestEnvironment().createDisplay()
     zoomPastBaseLevel(view)
-    const colorBy = () => subMenu(display.trackMenuItems(), 'Color by')
+    const colorBy = () => menuSubItems(display.trackMenuItems(), 'Color by')
     expect(labels(colorBy())).toEqual(
       expect.arrayContaining([
         'Default',

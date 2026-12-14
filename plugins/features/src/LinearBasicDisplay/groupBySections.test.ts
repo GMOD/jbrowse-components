@@ -1,9 +1,9 @@
 import { getConf } from '@jbrowse/core/configuration'
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import {
   CHIPLESS_SECTION_GAP_PX,
   GROUP_LABEL_HEIGHT,
 } from '@jbrowse/display-kit/groupLabelStyle'
+import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { getRoot, unprotect } from '@jbrowse/mobx-state-tree'
 
 import {
@@ -138,14 +138,9 @@ test('hiding a section is per key and drops with the grouping', () => {
   // feature sitting unplaced off the display answers nothing
   expect(display.searchFeatureByID('fwd')).toBeUndefined()
   expect(display.searchFeatureByID('rev')).toBeDefined()
-  const show = display
-    .trackMenuItems()
-    .find(i => 'label' in i && i.label === 'Show')!
-  expect(
-    resolveSubMenu(show as Parameters<typeof resolveSubMenu>[0]).map(i =>
-      'label' in i ? i.label : undefined,
-    ),
-  ).toContain('Show 1 hidden group')
+  expect(labelsOf(menuSubItems(display.trackMenuItems(), 'Show'))).toContain(
+    'Show 1 hidden group',
+  )
 
   display.facetByField('biotype')
   expect(display.hiddenGroups.size).toBe(0)
@@ -225,11 +220,6 @@ test('reordering the sections keeps the hidden ones hidden', () => {
   expect(display.groupSections.map(s => s.key)).toEqual(['protein_coding'])
 })
 
-function menuRows(items: MenuItem[], label: string) {
-  const item = items.find(i => 'label' in i && i.label === label)
-  return item && 'subMenu' in item ? resolveSubMenu(item) : []
-}
-
 function labelsOf(items: MenuItem[]) {
   return items.map(i => ('label' in i ? i.label : undefined))
 }
@@ -237,7 +227,7 @@ function labelsOf(items: MenuItem[]) {
 test('Group by is a radio submenu: strand picks directly, attribute names its field', () => {
   const { createDisplay } = createTestEnvironment()
   const { display } = createDisplay()
-  const rows = () => menuRows(display.trackMenuItems(), 'Group by')
+  const rows = () => menuSubItems(display.trackMenuItems(), 'Group by')
   expect(labelsOf(rows())).toEqual(['None', 'Strand', 'Attribute...'])
   ;(rows()[1] as { onClick: () => void }).onClick()
   expect(display.facet?.field).toBe('strand')
@@ -269,15 +259,10 @@ test('no Sections row; the reset sits beside Group by once the order is pinned, 
     'protein_coding',
     'lncRNA',
   ])
-  expect(labelsOf(menuRows(display.trackMenuItems(), 'Show'))).not.toContain(
-    'Reset section order',
-  )
-  const reset = display
-    .trackMenuItems()
-    .find(i => 'label' in i && i.label === 'Reset section order') as {
-    onClick: () => void
-  }
-  reset.onClick()
+  expect(
+    labelsOf(menuSubItems(display.trackMenuItems(), 'Show')),
+  ).not.toContain('Reset section order')
+  clickMenuItem(display.trackMenuItems(), 'Reset section order')
   expect(getConf(display, ['facet', 'sort'])).toEqual([])
   expect(display.plot.facet).toEqual({ field: 'biotype' })
 })

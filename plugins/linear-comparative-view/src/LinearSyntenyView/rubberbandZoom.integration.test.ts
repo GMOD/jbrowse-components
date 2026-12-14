@@ -1,4 +1,5 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { clickMenuItem, findMenuItem } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -41,16 +42,8 @@ async function launch() {
   return view
 }
 
-function clickable(items: MenuItem[], label: string) {
-  const found = items.find(i => 'label' in i && i.label === label)
-  if (!found || !('onClick' in found)) {
-    throw new Error(`no clickable "${label}" in ${JSON.stringify(items)}`)
-  }
-  return found
-}
-
 function subMenu(items: MenuItem[], label: string) {
-  const found = items.find(i => 'label' in i && i.label === label)
+  const found = findMenuItem(items, label)
   if (!found || !('subMenu' in found)) {
     throw new Error(`no submenu "${label}"`)
   }
@@ -71,7 +64,7 @@ test('zoom to region(s) survives the selection being released on menu close', as
   for (const v of view.views) {
     v.setOffsets(undefined, undefined)
   }
-  clickable(items, 'Zoom to region(s)').onClick()
+  clickMenuItem(items, 'Zoom to region(s)')
 
   for (const [i, v] of view.views.entries()) {
     expect(v.bpPerPx).toBeLessThan(before[i]!)
@@ -106,7 +99,7 @@ test('each row offers its own rubberband menu', async () => {
   for (const v of view.views) {
     v.setOffsets(undefined, undefined)
   }
-  clickable(rows[1]!, 'Zoom to region').onClick()
+  clickMenuItem(rows[1]!, 'Zoom to region')
   expect(view.views[1]!.bpPerPx).toBeLessThan(before)
   expect(view.views[0]!.bpPerPx).not.toBeLessThan(before)
 })
@@ -134,7 +127,7 @@ test('a click offers each row its own coordinate', async () => {
 
   // and the coordinate each row names is its own read of the pixel
   const beforeBp = view.views[1]!.bpPerPx
-  clickable(subMenu(items, 'a2'), 'Zoom to base level').onClick()
+  clickMenuItem(subMenu(items, 'a2'), 'Zoom to base level')
   expect(view.views[1]!.bpPerPx).toBeLessThan(beforeBp)
   expect(view.views[0]!.bpPerPx).toBe(beforeBp)
 })

@@ -6,6 +6,7 @@ import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { UNIVERSAL_FIELD_PRESETS } from '@jbrowse/core/util/colorScale'
 import { DEFAULT_MARK_COLOR, colorAt } from '@jbrowse/core/util/markEncoding'
 import { colorSettingOf } from '@jbrowse/display-kit/colorConfigSchema'
+import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { getSnapshot, onPatch } from '@jbrowse/mobx-state-tree'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
@@ -41,12 +42,6 @@ function loaded(
 ) {
   model.setRpcData(0, workerResult(model, feats), REGION)
   return model
-}
-
-function subMenu(items: MenuItem[], label: string) {
-  const item = items.find(i => 'label' in i && i.label === label)
-  const sub = item && 'subMenu' in item ? item.subMenu : []
-  return typeof sub === 'function' ? sub() : sub
 }
 
 function labels(items: MenuItem[]) {
@@ -340,17 +335,15 @@ test('One row per offers None, Type and Attribute..., Type ticked by default, an
   const model = display({})
   const ticked = () =>
     labels(
-      subMenu(multiRowMenuItems(model), 'One row per').filter(
+      menuSubItems(multiRowMenuItems(model), 'One row per').filter(
         i => 'checked' in i && i.checked,
       ),
     )
-  expect(labels(subMenu(multiRowMenuItems(model), 'One row per'))).toEqual([
-    'None (one row)',
-    'Type',
-    'Attribute...',
-  ])
+  expect(labels(menuSubItems(multiRowMenuItems(model), 'One row per'))).toEqual(
+    ['None (one row)', 'Type', 'Attribute...'],
+  )
   expect(ticked()).toEqual(['Type'])
-  expect(labels(subMenu(multiRowMenuItems(model), 'Color by'))).toEqual([
+  expect(labels(menuSubItems(multiRowMenuItems(model), 'Color by'))).toEqual([
     'Default',
     'Strand',
     'Attribute...',
@@ -371,12 +364,7 @@ test('One row per offers None, Type and Attribute..., Type ticked by default, an
 test('Color by Strand paints forward and reverse in the strand preset colors', () => {
   const model = display({})
   model.setRowsField('')
-  const strand = subMenu(multiRowMenuItems(model), 'Color by').find(
-    i => 'label' in i && i.label === 'Strand',
-  )
-  if (strand && 'onClick' in strand) {
-    strand.onClick()
-  }
+  clickMenuItem(menuSubItems(multiRowMenuItems(model), 'Color by'), 'Strand')
   expect(model.colorByMode).toBe('strand')
   loaded(
     model,
@@ -456,7 +444,7 @@ test('Group by ticks the row attribute banding the rows, and None once it is cle
       },
     }),
   )
-  const groupBy = () => subMenu(model.trackMenuItems(), 'Group by')
+  const groupBy = () => menuSubItems(model.trackMenuItems(), 'Group by')
   expect(labels(groupBy())).toEqual(['None', 'Group'])
   expect(ticked(groupBy())).toEqual(['None'])
   model.facetByField('group')
@@ -490,7 +478,7 @@ test('Color by a `jexl:` field ticks nothing and names it a custom expression', 
     rows: 'sample',
     encoding: { color: { field: expr } },
   })
-  const colorBy = subMenu(multiRowMenuItems(model), 'Color by')
+  const colorBy = menuSubItems(multiRowMenuItems(model), 'Color by')
   expect(labels(colorBy)).toContain('Custom expression')
   expect(labels(colorBy)).not.toContain(expr)
   expect(labels(colorBy.filter(i => 'checked' in i && i.checked))).toEqual([])
@@ -580,12 +568,7 @@ function clickRowHeight(
   model: LinearMultiRowFeatureDisplayModel,
   label: string,
 ) {
-  const item = subMenu(model.trackMenuItems(), 'Row height').find(
-    i => 'label' in i && i.label === label,
-  )
-  if (item && 'onClick' in item) {
-    item.onClick()
-  }
+  clickMenuItem(menuSubItems(model.trackMenuItems(), 'Row height'), label)
 }
 
 test("Row height keeps the transcript plot's UTR thinner than its coding exons, in the ratio the plot states", () => {
@@ -602,7 +585,7 @@ test("Row height keeps the transcript plot's UTR thinner than its coding exons, 
   expect(compactMatch).toBe(compactCds)
   expect(compactUtr! / compactCds!).toBeCloseTo(utr! / cds!)
   expect(model.rowProportion).toBe(compactCds)
-  expect(ticked(subMenu(model.trackMenuItems(), 'Row height'))).toEqual([
+  expect(ticked(menuSubItems(model.trackMenuItems(), 'Row height'))).toEqual([
     'Compact',
   ])
   clickRowHeight(model, 'Normal')

@@ -1,9 +1,6 @@
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
-import { findMenuItem } from '@jbrowse/display-test-utils'
+import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 
 import { RECORDS_BAND_OFF, createTestEnvironment } from './testEnv.ts'
-
-import type { MenuItem } from '@jbrowse/core/ui'
 
 // The two questions that decide whether clustering may run, and the menu row
 // that reports the answer.
@@ -84,18 +81,14 @@ test('phased mode holds the auto path back until the ploidy lands', () => {
 // The menu row those two getters surface, which is the only place a user is
 // told any of this.
 function clusterRow(sources?: { name: string }[]) {
-  const clustering = display(sources)
-    .trackMenuItems()
-    .find(item => 'label' in item && item.label === 'Clustering')
-  const subMenu: MenuItem[] =
-    clustering && 'subMenu' in clustering ? resolveSubMenu(clustering) : []
-  const row = subMenu.find(
-    item => 'label' in item && item.label === 'Cluster rows by genotype...',
+  const row = findMenuItem(
+    menuSubItems(display(sources).trackMenuItems(), 'Clustering'),
+    'Cluster rows by genotype...',
   )
   if (!row) {
     throw new Error('no "Cluster rows by genotype..." row')
   }
-  return row as MenuItem & { disabled?: boolean; disabledHelpText?: string }
+  return row
 }
 
 test('offers clustering once there are two samples to cluster', () => {

@@ -1,4 +1,5 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { clickMenuItem, findMenuItem } from '@jbrowse/display-test-utils'
 import { fireEvent, render } from '@testing-library/react'
 
 import {
@@ -34,17 +35,14 @@ function makeSelf(resolution: number, yField = 'score') {
 function binSummaryOf(self: ReturnType<typeof makeSelf>) {
   const item = makeResolutionSubMenu(self)[0]!
   const rows = 'subMenu' in item ? resolveSubMenu(item) : []
-  return rows.find(r => 'label' in r && r.label === 'Bin summary')
+  return findMenuItem(rows, 'Bin summary')
 }
 
 test('the bin summary radio writes y', () => {
   const self = makeSelf(1)
   const summary = binSummaryOf(self)!
   const rows = 'subMenu' in summary ? resolveSubMenu(summary) : []
-  const max = rows.find(r => 'label' in r && r.label === 'Maximum')!
-  if ('onClick' in max) {
-    max.onClick()
-  }
+  clickMenuItem(rows, 'Maximum')
   expect(self.ys).toEqual(['maxScore'])
 })
 
@@ -166,13 +164,7 @@ test('a grouping field is offered, checked and written as its own layout', () =>
   const [multirow, grouped] = rowsOf(item)
   expect(checkedIn(multirow)).toEqual([])
   expect(checkedIn(grouped)).toEqual(['Bar plot'])
-  const heatmap = rowsOf(grouped).find(
-    i => 'label' in i && i.label === 'Heatmap',
-  )
-  if (!heatmap || !('onClick' in heatmap)) {
-    throw new Error('no Heatmap row under Rows by cell')
-  }
-  heatmap.onClick()
+  clickMenuItem(rowsOf(grouped), 'Heatmap')
   expect(self.writes).toEqual([{ mark: { type: 'rect' }, rowsField: 'cell' }])
 })
 
@@ -195,23 +187,13 @@ test('the checked leaf is the pair, not the plot alone', () => {
 test('one leaf writes both axes in one action', () => {
   const { self, item } = plotMenu(2)
   const [multirow] = rowsOf(item)
-  const density = rowsOf(multirow).find(
-    i => 'label' in i && i.label === 'Heatmap',
-  )
-  if (!density || !('onClick' in density)) {
-    throw new Error('no Density row under Multi-row')
-  }
-  density.onClick()
+  clickMenuItem(rowsOf(multirow), 'Heatmap')
   expect(self.writes).toEqual([{ mark: { type: 'rect' }, rowsField: 'source' }])
 })
 
 test('a flat leaf writes its mark and leaves the layout alone', () => {
   const { self, item } = plotMenu(1)
-  const density = rowsOf(item).find(i => 'label' in i && i.label === 'Heatmap')
-  if (!density || !('onClick' in density)) {
-    throw new Error('no Density row')
-  }
-  density.onClick()
+  clickMenuItem(rowsOf(item), 'Heatmap')
   expect(self.writes).toEqual([{ mark: 'rect', interpolate: undefined }])
   expect(checkedIn(item)).toEqual(['Bar plot'])
 })

@@ -1,5 +1,5 @@
 import { readConfObject } from '@jbrowse/core/configuration'
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 
 import { createTestEnvironment } from './testEnv.ts'
 
@@ -167,11 +167,8 @@ test('the Samples menu ticks a configured attribute the samples lack', () => {
     displayConfig: { rows: { color: 'tissue' }, genotypes: { show: true } },
   }).createDisplay()
   display.setSources([{ name: 'HG001', population: 'EUR' }])
-  const colorBy = display
-    .trackMenuItems()
-    .find(i => 'label' in i && i.label === 'Color by')
-  const items = colorBy && 'subMenu' in colorBy ? resolveSubMenu(colorBy) : []
-  const tissue = items.find(i => 'label' in i && i.label === 'Tissue')
+  const items = menuSubItems(display.trackMenuItems(), 'Color by')
+  const tissue = findMenuItem(items, 'Tissue')
   expect(tissue && 'checked' in tissue && tissue.checked).toBe(true)
 })
 
@@ -183,10 +180,7 @@ test('the Samples menu ticks None over the colors the dialog pinned', () => {
     },
   }).createDisplay()
   display.setSources([{ name: 'HG001', population: 'EUR' }])
-  const colorBy = display
-    .trackMenuItems()
-    .find(i => 'label' in i && i.label === 'Color by')
-  const items = colorBy && 'subMenu' in colorBy ? resolveSubMenu(colorBy) : []
+  const items = menuSubItems(display.trackMenuItems(), 'Color by')
   const ticked = items.flatMap(i =>
     'checked' in i && i.checked && 'label' in i ? [i.label] : [],
   )

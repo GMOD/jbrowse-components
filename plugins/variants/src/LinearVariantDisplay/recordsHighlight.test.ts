@@ -1,10 +1,10 @@
+import { clickMenuItem } from '@jbrowse/display-test-utils'
 import { autorun } from 'mobx'
 
 import { recordsBandSurface } from './components/RecordsBandOverlay.tsx'
 import { KIT, recordsDisplayAt } from './recordsBand.fixture.ts'
 
 import type { LinearVariantDisplayModel } from './model.ts'
-import type { MenuItem } from '@jbrowse/core/ui'
 
 function bandItem(display: LinearVariantDisplayModel, id: string) {
   return display.recordsLaidOutDataMap
@@ -26,14 +26,6 @@ function rightClick(display: LinearVariantDisplayModel, id: string) {
     clientY: 0,
   })
   return display.contextMenuItems()
-}
-
-function clickRow(items: MenuItem[], label: string) {
-  const row = items.find(i => 'label' in i && i.label === label)
-  if (!row || !('onClick' in row)) {
-    throw new Error(`no "${label}" row`)
-  }
-  row.onClick()
 }
 
 function sitesOnly() {
@@ -73,18 +65,18 @@ test('a search hit boxes the record on the band', () => {
 
 test("a record's Highlight row boxes it, and the same row takes it off", () => {
   const display = sitesOnly()
-  clickRow(rightClick(display, '>7494>7499'), 'Highlight variant')
+  clickMenuItem(rightClick(display, '>7494>7499'), 'Highlight variant')
   expect([...display.highlightedFeatureIdSet]).toEqual(['>7494>7499'])
   expect(display.featureHighlights[0]?.featureId).toBe('>7494>7499')
-  clickRow(rightClick(display, '>7494>7499'), 'Remove highlight')
+  clickMenuItem(rightClick(display, '>7494>7499'), 'Remove highlight')
   expect(display.featureHighlights.length).toBe(0)
 })
 
 test('the track menu clears every highlight at once', () => {
   const display = sitesOnly()
-  clickRow(rightClick(display, '>7494>7499'), 'Highlight variant')
-  clickRow(rightClick(display, '>7496>7497'), 'Highlight variant')
-  clickRow(display.trackMenuItems(), 'Clear 2 highlights')
+  clickMenuItem(rightClick(display, '>7494>7499'), 'Highlight variant')
+  clickMenuItem(rightClick(display, '>7496>7497'), 'Highlight variant')
+  clickMenuItem(display.trackMenuItems(), 'Clear 2 highlights')
   expect(display.featureHighlights.length).toBe(0)
   expect(
     display

@@ -1,4 +1,5 @@
 import { resolveSubMenu } from '@jbrowse/core/ui'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 
 import { recordsBandSurface } from './components/RecordsBandOverlay.tsx'
 import { variantSurfaceHandlers } from './components/variantSurface.ts'
@@ -61,7 +62,7 @@ function labels(items: MenuItem[]) {
 }
 
 function row(items: MenuItem[], label: string) {
-  const found = items.find(i => 'label' in i && i.label === label)
+  const found = findMenuItem(items, label)
   if (!found) {
     throw new Error(`no "${label}" row in ${labels(items).join(', ')}`)
   }

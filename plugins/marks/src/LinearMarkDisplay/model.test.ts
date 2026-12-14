@@ -9,7 +9,6 @@ import {
   setConf,
 } from '@jbrowse/core/configuration'
 import WidgetType from '@jbrowse/core/pluggableElementTypes/WidgetType'
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { runTransforms } from '@jbrowse/core/util/featureTransforms'
 import { MAX_GROUPS } from '@jbrowse/core/util/groupKeys'
@@ -20,7 +19,11 @@ import {
 } from '@jbrowse/core/util/markEncoding'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import { thresholdPalette } from '@jbrowse/core/util/thresholdScale'
-import { createDisplayTestEnvironment } from '@jbrowse/display-test-utils'
+import {
+  clickMenuItem,
+  createDisplayTestEnvironment,
+  menuSubItems,
+} from '@jbrowse/display-test-utils'
 import { YSCALEBAR_LABEL_OFFSET, axisPlotBox } from '@jbrowse/display-ui'
 import { asArrayType, destroy, isType, types } from '@jbrowse/mobx-state-tree'
 import LinearGenomeViewPlugin, {
@@ -560,14 +563,11 @@ test('the track menu offers the mark form and, under Advanced, the plot as text'
     { mark: 'bar', encoding: { y: 'score' } },
   ]).createDisplay()
   const items = display.trackMenuItems()
-  const advanced = items.find(i => 'label' in i && i.label === 'Advanced')
   expect(items.map(i => ('label' in i ? i.label : ''))).toContain(
     'Edit marks...',
   )
   expect(
-    (advanced && 'subMenu' in advanced ? resolveSubMenu(advanced) : []).map(i =>
-      'label' in i ? i.label : '',
-    ),
+    menuSubItems(items, 'Advanced').map(i => ('label' in i ? i.label : '')),
   ).toEqual(['Edit plot...'])
 })
 
@@ -2656,12 +2656,7 @@ test('a pinned facet domain orders the sections off the worker request, and the 
   display.setFacetSort(['b', 'a'])
   expect(display.rpcProps()).toEqual(fetched)
   expect(display.facetLayout.sections.map(s => s.key)).toEqual(['b', 'a'])
-  const reset = display
-    .trackMenuItems()
-    .find(r => 'label' in r && r.label === 'Reset section order') as {
-    onClick: () => void
-  }
-  reset.onClick()
+  clickMenuItem(display.trackMenuItems(), 'Reset section order')
   expect(display.facet?.sort).toEqual([])
 })
 
@@ -2733,16 +2728,10 @@ test('the Show submenu brings a hidden section back', () => {
   const { display } = facetedEnvironment().createDisplay()
   display.setRpcData(0, facetResult([0, 1, 2]), REGION)
   display.hideGroup('a')
-  const show = display
-    .trackMenuItems()
-    .find(i => 'label' in i && i.label === 'Show')
-  const row = (show && 'subMenu' in show ? resolveSubMenu(show) : []).find(
-    i => 'label' in i && i.label === 'Show 1 hidden group',
+  clickMenuItem(
+    menuSubItems(display.trackMenuItems(), 'Show'),
+    'Show 1 hidden group',
   )
-  if (!row || !('onClick' in row)) {
-    throw new Error('expected a row showing the hidden section')
-  }
-  row.onClick()
   expect(rowsOf(display)).toEqual([0, 1, 2])
 })
 

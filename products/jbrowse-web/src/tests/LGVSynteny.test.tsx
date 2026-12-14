@@ -1,5 +1,5 @@
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { getEnv } from '@jbrowse/core/util'
+import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 
 import {
@@ -283,15 +283,10 @@ test('launch a multi-panel synteny view from a region selection', async () => {
     // the dialog, not a submenu here. Waited on itself, since the group opens
     // with the new-view entry before the dataset's is offered.
     const item = await waitFor(() => {
-      const launch = view
-        .rubberBandMenuItems()
-        .find(f => 'label' in f && f.label === 'Launch')
-      const found =
-        launch && 'subMenu' in launch
-          ? resolveSubMenu(launch).find(
-              f => 'label' in f && f.label === 'Linear synteny view...',
-            )
-          : undefined
+      const found = findMenuItem(
+        menuSubItems(view.rubberBandMenuItems(), 'Launch'),
+        'Linear synteny view...',
+      )
       if (!found || !('onClick' in found)) {
         throw new Error('expected the synteny launch entry')
       }

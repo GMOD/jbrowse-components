@@ -4,6 +4,7 @@ import {
   CHIPLESS_SECTION_GAP_PX,
   GROUP_LABEL_HEIGHT,
 } from '@jbrowse/display-kit/groupLabelStyle'
+import { menuSubItems } from '@jbrowse/display-test-utils'
 import { getRoot, unprotect } from '@jbrowse/mobx-state-tree'
 import { maxBottom } from '@jbrowse/plugin-features/band'
 
@@ -495,11 +496,7 @@ describe('encoding.color identity', () => {
     }
 
     function colorByTicks(display: LinearVariantDisplayModel) {
-      const colorBy = display
-        .trackMenuItems()
-        .find(i => 'label' in i && i.label === 'Color by')
-      const items =
-        colorBy && 'subMenu' in colorBy ? resolveSubMenu(colorBy) : []
+      const items = menuSubItems(display.trackMenuItems(), 'Color by')
       return items.flatMap(i =>
         'checked' in i && i.checked && 'label' in i ? [i.label] : [],
       )

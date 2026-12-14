@@ -1,4 +1,4 @@
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { menuSubItems } from '@jbrowse/display-test-utils'
 
 import { createTestSessionAsync } from '../rootModel/test_util.ts'
 
@@ -76,13 +76,11 @@ async function syntenyDisplay() {
 }
 
 function colorByLabels(display: Awaited<ReturnType<typeof syntenyDisplay>>) {
-  const colorBy = display
-    .trackMenuItems()
-    .find(i => 'label' in i && i.label === 'Color by')
-  if (!colorBy || !('subMenu' in colorBy)) {
+  const rows = menuSubItems(display.trackMenuItems(), 'Color by')
+  if (rows.length === 0) {
     throw new Error('no Color by menu')
   }
-  return resolveSubMenu(colorBy).map(i => ('label' in i ? i.label : ''))
+  return rows.map(i => ('label' in i ? i.label : ''))
 }
 
 test('offers only the schemes a PAF block can answer', async () => {

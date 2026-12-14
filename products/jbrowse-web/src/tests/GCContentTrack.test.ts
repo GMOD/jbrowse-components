@@ -1,5 +1,10 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import {
+  clickMenuItem,
+  hasMenuItem,
+  menuSubItems,
+} from '@jbrowse/display-test-utils'
 import { waitFor } from '@testing-library/react'
 
 import { createTestSessionAsync } from '../rootModel/test_util.ts'
@@ -72,16 +77,13 @@ function findGCTrack(session: Awaited<ReturnType<typeof makeSession>>) {
 function addViaMenu(session: Awaited<ReturnType<typeof makeSession>>) {
   const refseqConf =
     session.assemblyManager.get('volvox')!.configuration!.sequence
-  const addGc = session
-    .getTrackListMenuItems(
+  clickMenuItem(
+    session.getTrackListMenuItems(
       refseqConf,
       session.views[0] as LinearGenomeViewModel,
-    )
-    .find(item => 'label' in item && item.label === 'Add GC content track')
-  if (!addGc || !('onClick' in addGc)) {
-    throw new Error('no "Add GC content track" row')
-  }
-  addGc.onClick()
+    ),
+    'Add GC content track',
+  )
 }
 
 test('hierarchical track selector menu offers "Add GC content track" on refseq', async () => {
@@ -96,13 +98,8 @@ test('hierarchical track selector menu offers "Add GC content track" on refseq',
     refseqConf,
     session.views[0] as LinearGenomeViewModel,
   )
-  const addGc = items.find(
-    item => 'label' in item && item.label === 'Add GC content track',
-  )
-  expect(addGc).toBeTruthy()
-  if (addGc && 'onClick' in addGc) {
-    addGc.onClick()
-  }
+  expect(hasMenuItem(items, 'Add GC content track')).toBe(true)
+  clickMenuItem(items, 'Add GC content track')
   expect(findGCTrack(session)).toMatchObject({
     assemblyNames: ['volvox'],
     adapter: { type: 'GCContentAdapter' },
@@ -120,17 +117,8 @@ test('in-view track menu offers "Add GC content track" on refseq', async () => {
     config: refseqConf as BaseTrackConfig,
     view: session.views[0] as LinearGenomeViewModel,
   })
-  const trackActions = items.find(
-    item => 'label' in item && item.label === 'Track actions',
-  )
-  const subMenu =
-    trackActions && 'subMenu' in trackActions
-      ? resolveSubMenu(trackActions)
-      : []
   expect(
-    subMenu.some(
-      item => 'label' in item && item.label === 'Add GC content track',
-    ),
+    hasMenuItem(menuSubItems(items, 'Track actions'), 'Add GC content track'),
   ).toBe(true)
 })
 

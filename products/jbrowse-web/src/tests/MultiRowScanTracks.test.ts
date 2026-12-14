@@ -1,10 +1,10 @@
 import { buildMultiTrackMenuItems } from '@jbrowse/core/ui/multiTrackMenuItems'
 import { getEnv } from '@jbrowse/core/util'
+import { clickMenuItem } from '@jbrowse/display-test-utils'
 
 import { createTestSessionAsync } from '../rootModel/test_util.ts'
 
 import type { AnyTrackConfig } from '@jbrowse/core/configuration'
-import type { MenuItem } from '@jbrowse/core/ui'
 
 jest.mock('../makeWorkerInstance', () => () => {})
 
@@ -68,16 +68,13 @@ async function stackFromTrackSelector() {
     addToSelection: (ids: string[]) => void
   }
   selector.addToSelection(['gattaca', 'tttaaa'])
-  const item = buildMultiTrackMenuItems(pluginManager, {
-    session,
-    model: selector,
-  }).find(
-    (i: MenuItem) => 'label' in i && i.label === 'Create multi-row track...',
+  clickMenuItem(
+    buildMultiTrackMenuItems(pluginManager, {
+      session,
+      model: selector,
+    }),
+    'Create multi-row track...',
   )
-  if (!item || !('onClick' in item)) {
-    throw new Error('no "Create multi-row track..." row')
-  }
-  item.onClick()
   const props = session.queueOfDialogs.at(-1)![1] as unknown as ConfirmProps
   expect(props.tracks.map(t => t.trackId)).toEqual(['gattaca', 'tttaaa'])
   props.onClose({ name: 'scans', tracks: props.tracks, kind: 'feature' })

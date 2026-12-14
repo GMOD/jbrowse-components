@@ -1,6 +1,6 @@
 import { setConf } from '@jbrowse/core/configuration'
 import { staysOpenOnClick } from '@jbrowse/core/ui'
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 
 import { createTestEnvironment } from './testEnv.ts'
 
@@ -22,10 +22,7 @@ function display(sources?: Source[]) {
 }
 
 function facetSubMenu(d: ReturnType<typeof display>): MenuItem[] {
-  const item = d
-    .trackMenuItems()
-    .find(i => 'label' in i && i.label === 'Group by')
-  return item && 'subMenu' in item ? resolveSubMenu(item) : []
+  return menuSubItems(d.trackMenuItems(), 'Group by')
 }
 
 const SOURCES = [
@@ -52,10 +49,7 @@ test('a configured field no sample carries stays listed, so None clears it', () 
     'None',
     'Population',
   ])
-  const none = items[0]!
-  if ('onClick' in none) {
-    none.onClick()
-  }
+  clickMenuItem(items, 'None')
   expect(d.facet).toBeUndefined()
 })
 

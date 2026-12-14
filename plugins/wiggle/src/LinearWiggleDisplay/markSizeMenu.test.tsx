@@ -1,4 +1,5 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 import { render, within } from '@testing-library/react'
 
 import { createTestEnvironment } from './testEnv.ts'
@@ -6,7 +7,7 @@ import { createTestEnvironment } from './testEnv.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
 
 function sizeRow(items: MenuItem[], label: string) {
-  const item = items.find(i => 'label' in i && i.label === label)
+  const item = findMenuItem(items, label)
   if (!item || !('subMenu' in item)) {
     throw new Error(`no "${label}" submenu`)
   }

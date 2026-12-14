@@ -1,4 +1,5 @@
 import { resolveSubMenu, staysOpenOnClick } from '@jbrowse/core/ui'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 
 import { openRowArrangementDrawer } from '../../../../packages/tree-sidebar/src/rowArrangementDrawer/openRowArrangementDrawer.ts'
 import {
@@ -61,7 +62,7 @@ function labels(items: MenuItem[]) {
 }
 
 function subMenuOf(items: MenuItem[], label: string) {
-  const item = items.find(i => 'label' in i && i.label === label)
+  const item = findMenuItem(items, label)
   if (item && 'subMenu' in item) {
     return resolveSubMenu(item)
   } else {
@@ -70,7 +71,7 @@ function subMenuOf(items: MenuItem[], label: string) {
 }
 
 function itemIn(items: MenuItem[], label: string) {
-  const item = items.find(i => 'label' in i && i.label === label)
+  const item = findMenuItem(items, label)
   if (item) {
     return item
   } else {

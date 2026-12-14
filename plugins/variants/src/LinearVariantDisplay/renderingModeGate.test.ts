@@ -1,4 +1,4 @@
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { menuSubItems } from '@jbrowse/display-test-utils'
 
 import { createTestEnvironment } from './testEnv.ts'
 
@@ -42,11 +42,7 @@ function phasedRow(flags?: { ploidy: number; hasPhasedOrHaploid: boolean }) {
   if (flags) {
     display.setCellData(cellData(flags))
   }
-  const mode = display
-    .trackMenuItems()
-    .find(item => 'label' in item && item.label === 'Rows')
-  const subMenu: MenuItem[] =
-    mode && 'subMenu' in mode ? resolveSubMenu(mode) : []
+  const subMenu = menuSubItems(display.trackMenuItems(), 'Rows')
   const row = subMenu.find(
     item =>
       'label' in item &&

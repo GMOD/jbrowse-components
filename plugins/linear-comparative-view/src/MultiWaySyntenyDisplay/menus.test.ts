@@ -1,4 +1,9 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import {
+  clickMenuItem,
+  findMenuItem,
+  hasMenuItem,
+} from '@jbrowse/display-test-utils'
 import { FEATURE_NAME_FIELD } from '@jbrowse/plugin-features'
 
 import { laneRegion } from './laneHeader.ts'
@@ -371,11 +376,7 @@ test('an alignment stack offers its structure order, which writes the domain', (
       domains.push(domain)
     },
   }).subMenu
-  const item = lanes.find(
-    i => 'label' in i && i.label === 'Order lanes by structure',
-  )
-  expect(item).toBeDefined()
-  ;(item as { onClick: () => void }).onClick()
+  clickMenuItem(lanes, 'Order lanes by structure')
   expect(domains).toEqual([order])
 })
 
@@ -402,17 +403,14 @@ test('Lanes lists each lane under its own header menu', () => {
 
 test('Freeze lanes toggles, and a frozen lane offers Re-align lane', () => {
   const { model, calls } = trackModel()
-  const freeze = lanesMenuItem(model).subMenu.find(
-    item => 'label' in item && item.label === 'Freeze lanes',
-  )
-  click(freeze)
+  clickMenuItem(lanesMenuItem(model).subMenu, 'Freeze lanes')
   expect(calls).toEqual(['freeze true'])
   expect(labelsOf(laneHeaderMenuItems(model, peach))).not.toContain(
     'Re-align lane',
   )
   const frozen = headerModel({ lanesFrozen: true })
   const items = laneHeaderMenuItems(frozen.model, peach)
-  click(items.find(item => 'label' in item && item.label === 'Re-align lane'))
+  clickMenuItem(items, 'Re-align lane')
   expect(frozen.calls).toEqual(['realign peach'])
 })
 
@@ -551,7 +549,7 @@ test('a lane drawn [rev] opens and re-anchors its assembly reversed', () => {
     'Open peach at the matching region',
     'Re-anchor on peach',
   ]) {
-    click(items.find(item => 'label' in item && item.label === label))
+    clickMenuItem(items, label)
   }
   expect(calls).toEqual([
     'open peach Pp1:101..2000[rev]',
@@ -663,13 +661,13 @@ test('a copy lane moved down past an anchor in the middle swaps with it', () => 
 test('One lane per copy writes the lane field', () => {
   const { model, calls } = trackModel()
   const written: string[] = []
-  const item = lanesMenuItem({
+  const { subMenu } = lanesMenuItem({
     ...model,
     setLaneField: field => {
       written.push(field)
     },
-  }).subMenu.find(i => 'label' in i && i.label === 'One lane per copy')
-  click(item)
+  })
+  clickMenuItem(subMenu, 'One lane per copy')
   expect(written).toEqual(['refName'])
   expect(calls).toEqual([])
 })
@@ -746,9 +744,7 @@ test('a lane menu goes to each change its chip names, largest first, a stretch r
   ]
   const { model, calls } = headerModel({ changes })
   const goTo = subMenuOf(
-    laneHeaderMenuItems(model, peach).find(
-      item => 'label' in item && item.label === 'Go to',
-    ),
+    findMenuItem(laneHeaderMenuItems(model, peach), 'Go to'),
   )
   expect(labelsOf(goTo)).toEqual([
     '935 kb deletion',
@@ -765,14 +761,11 @@ test('a lane menu goes to each change its chip names, largest first, a stretch r
 
 test("a lane menu, the anchor's included, picks the lane's color, and clears a pin", () => {
   const { model, calls } = headerModel({ colorPins: { peach: 'red' } })
-  const itemOf = (lane: HeaderLane, label: string) =>
-    laneHeaderMenuItems(model, lane).find(
-      item => 'label' in item && item.label === label,
-    )
-  click(itemOf(grape, 'Color...'))
-  expect(itemOf(grape, 'Clear lane color')).toBeUndefined()
-  click(itemOf(peach, 'Color...'))
-  click(itemOf(peach, 'Clear lane color'))
+  const rowsOf = (lane: HeaderLane) => laneHeaderMenuItems(model, lane)
+  clickMenuItem(rowsOf(grape), 'Color...')
+  expect(hasMenuItem(rowsOf(grape), 'Clear lane color')).toBe(false)
+  clickMenuItem(rowsOf(peach), 'Color...')
+  clickMenuItem(rowsOf(peach), 'Clear lane color')
   expect(calls).toEqual([
     'color grape',
     'color peach',

@@ -1,5 +1,6 @@
 import { setConf } from '@jbrowse/core/configuration'
 import { colorAt } from '@jbrowse/core/util/markEncoding'
+import { clickMenuItem, findMenuItem } from '@jbrowse/display-test-utils'
 import { rowSlot } from '@jbrowse/render-core/marks'
 import { waitFor } from '@testing-library/react'
 
@@ -243,13 +244,7 @@ test('Sort rows by value here sorts at the base right-clicked, not at the start 
       screenY: 0,
     },
   })
-  const item = display
-    .contextMenuItems()
-    .find(i => 'label' in i && i.label === 'Sort rows by value here')
-  if (!item || !('onClick' in item)) {
-    throw new Error('no Sort rows by value here item')
-  }
-  item.onClick()
+  clickMenuItem(display.contextMenuItems(), 'Sort rows by value here')
   expect(display.rowSort).toEqual(['dad', 's10', 'mom', 's2'])
 })
 
@@ -282,9 +277,7 @@ test('Sort rows by value here is disabled where only a link draws', () => {
     },
   })
   expect(
-    display
-      .contextMenuItems()
-      .find(i => 'label' in i && i.label === 'Sort rows by value here'),
+    findMenuItem(display.contextMenuItems(), 'Sort rows by value here'),
   ).toMatchObject({
     disabled: true,
     disabledHelpText:

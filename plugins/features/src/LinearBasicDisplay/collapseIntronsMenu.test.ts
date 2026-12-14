@@ -1,4 +1,9 @@
 import { getSession, isFeature } from '@jbrowse/core/util'
+import {
+  clickMenuItem,
+  findMenuItem,
+  hasMenuItem,
+} from '@jbrowse/display-test-utils'
 import { waitFor } from '@testing-library/react'
 
 import {
@@ -14,7 +19,6 @@ import {
 
 import type { SubfeatureInfo } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
-import type { MenuItem } from '@jbrowse/core/ui'
 
 const ctgA = { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10_000 }
 
@@ -115,10 +119,7 @@ function setup(subfeatureInfos: SubfeatureInfo[]) {
 }
 
 function collapseItem(display: Display) {
-  const items: MenuItem[] = display.contextMenuItems()
-  const item = items.find(
-    m => 'label' in m && m.label === 'Collapse introns...',
-  )
+  const item = findMenuItem(display.contextMenuItems(), 'Collapse introns...')
   if (!item) {
     throw new Error('no "Collapse introns..." menu item')
   }
@@ -126,11 +127,7 @@ function collapseItem(display: Display) {
 }
 
 function clickCollapse(display: Display) {
-  const item = collapseItem(display)
-  if (!('onClick' in item)) {
-    throw new Error('expected a clickable item')
-  }
-  item.onClick()
+  clickMenuItem(display.contextMenuItems(), 'Collapse introns...')
 }
 
 async function queuedDialogProps(session: Session) {
@@ -261,8 +258,7 @@ describe('which right-clicked features are offered a collapse', () => {
       regions: [{ data: { flatbushItems: [item] } }],
     })
     rightClick(display, item)
-    const items: MenuItem[] = display.contextMenuItems()
-    return items.some(m => 'label' in m && m.label === 'Collapse introns...')
+    return hasMenuItem(display.contextMenuItems(), 'Collapse introns...')
   }
 
   it('offers it on a feature the worker found a gap in', () => {

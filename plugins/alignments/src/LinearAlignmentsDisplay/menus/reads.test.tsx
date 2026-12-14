@@ -3,6 +3,7 @@ import {
   createJBrowseTheme,
   resolveSubMenu,
 } from '@jbrowse/core/ui'
+import { findMenuItem, hasMenuItem } from '@jbrowse/display-test-utils'
 import { ThemeProvider } from '@mui/material'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 
@@ -129,8 +130,9 @@ test('the row cap is not here', () => {
 })
 
 function interbaseRow(showCoverage: boolean) {
-  return subMenuOf(makeModel({ showCoverage })).find(
-    r => 'label' in r && r.label === 'Show insertion and clip markers',
+  return findMenuItem(
+    subMenuOf(makeModel({ showCoverage })),
+    'Show insertion and clip markers',
   )
 }
 
@@ -149,17 +151,13 @@ test('the interbase toggle follows the coverage band', () => {
 // The coverage band's allele coloring is one radio group under Advanced
 // (alignments-core coverageMenuItems.ts), so Show carries no allele row.
 test('Show carries no coverage allele row', () => {
-  expect(
-    subMenuOf(makeModel()).some(
-      r => 'label' in r && r.label === 'Show coverage alleles',
-    ),
-  ).toBe(false)
+  expect(hasMenuItem(subMenuOf(makeModel()), 'Show coverage alleles')).toBe(
+    false,
+  )
 })
 
 function softClipRow(unit: AlignmentsUnit) {
-  return subMenuOf(makeModel({ unit })).find(
-    r => 'label' in r && r.label === 'Show soft clipping',
-  )
+  return findMenuItem(subMenuOf(makeModel({ unit })), 'Show soft clipping')
 }
 
 // The worker forces soft clipping off in chain mode
@@ -174,7 +172,7 @@ test('the soft clipping toggle greys out in chain mode', () => {
 })
 
 function rowOf(model: ReturnType<typeof makeModel>, label: string) {
-  return subMenuOf(model).find(r => 'label' in r && r.label === label)
+  return findMenuItem(subMenuOf(model), label)
 }
 
 // Mismatches, their fade and soft clips draw in the pileup alone, so with it

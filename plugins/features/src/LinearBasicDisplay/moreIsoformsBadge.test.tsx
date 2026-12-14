@@ -1,6 +1,7 @@
-import { createJBrowseTheme, resolveSubMenu } from '@jbrowse/core/ui'
+import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { measureText } from '@jbrowse/core/util'
 import createJexlInstance from '@jbrowse/core/util/jexl'
+import { menuSubItems } from '@jbrowse/display-test-utils'
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render } from '@testing-library/react'
 
@@ -29,7 +30,6 @@ import { WHOLE_REF } from './testUtils.ts'
 import type { DisplayConfig } from '../RenderFeatureDataRPC/renderConfig.ts'
 import type { VisibleBlock } from './components/hitTesting.ts'
 import type { LayoutInputs } from './layoutInputs.ts'
-import type { MenuItem } from '@jbrowse/core/ui'
 import type { Feature } from '@jbrowse/core/util'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
@@ -527,10 +527,7 @@ test('the track menu offers the way back from a run of expansions', () => {
   const { createDisplay } = createTestEnvironment()
   const { display } = createDisplay()
   const collapseRow = () => {
-    const items: MenuItem[] = display.trackMenuItems()
-    const geneGlyph = items.find(i => 'label' in i && i.label === 'Gene glyph')
-    const subMenu =
-      geneGlyph && 'subMenu' in geneGlyph ? resolveSubMenu(geneGlyph) : []
+    const subMenu = menuSubItems(display.trackMenuItems(), 'Gene glyph')
     const row = subMenu.find(
       i => 'label' in i && String(i.label).startsWith('Collapse'),
     )

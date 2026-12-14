@@ -1,5 +1,6 @@
 import { getConf } from '@jbrowse/core/configuration'
-import { resolveSubMenu, staysOpenOnClick } from '@jbrowse/core/ui'
+import { staysOpenOnClick } from '@jbrowse/core/ui'
+import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { createTestEnvironment as createMatrixTestEnvironment } from './matrix/testEnv.ts'
@@ -15,17 +16,15 @@ import type { MenuItem } from '@jbrowse/core/ui'
 const HOVER = { genotype: '0|1', name: 'HG002' }
 
 function showSubmenu(items: MenuItem[]) {
-  const show = items.find(i => 'label' in i && i.label === 'Show')
-  if (!show || !('subMenu' in show)) {
+  const rows = menuSubItems(items, 'Show')
+  if (rows.length === 0) {
     throw new Error('no "Show" submenu in the track menu')
   }
-  return resolveSubMenu(show)
+  return rows
 }
 
 function tooltipItem(items: MenuItem[]) {
-  const item = showSubmenu(items).find(
-    i => 'label' in i && i.label === 'Show tooltips',
-  )
+  const item = findMenuItem(showSubmenu(items), 'Show tooltips')
   if (!item || !('type' in item) || item.type !== 'checkbox') {
     throw new Error('no "Show tooltips" checkbox in the "Show" submenu')
   }

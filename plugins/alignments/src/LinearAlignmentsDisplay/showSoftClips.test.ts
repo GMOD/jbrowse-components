@@ -1,5 +1,9 @@
 import { readConfObject, setConf } from '@jbrowse/core/configuration'
-import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
+import {
+  clickMenuItem,
+  findMenuItem,
+  menuSubItems,
+} from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import {
@@ -29,14 +33,16 @@ function createDisplay(displayConfig: Record<string, unknown> = {}) {
   return { display }
 }
 
-function presetRow(
+function presetRows(display: ReturnType<typeof createDisplay>['display']) {
+  return getFeatureHeightMenuItem(display, 'read').subMenu
+}
+
+function presetChecked(
   display: ReturnType<typeof createDisplay>['display'],
   label: string,
 ) {
-  const row = getFeatureHeightMenuItem(display, 'read').subMenu.find(
-    i => 'label' in i && i.label === label,
-  )
-  return row as { checked?: boolean; onClick?: () => void } | undefined
+  const row = findMenuItem(presetRows(display), label)
+  return row && 'checked' in row ? row.checked : undefined
 }
 
 describe('alignments showSoftClips', () => {
@@ -75,15 +81,15 @@ describe('alignments compactness', () => {
 
   it('the size presets select each other exclusively', () => {
     const { display } = createDisplay()
-    presetRow(display, 'Super-compact')?.onClick?.()
+    clickMenuItem(presetRows(display), 'Super-compact')
     expect(display.featureHeight).toBe(1)
-    expect(presetRow(display, 'Super-compact')?.checked).toBe(true)
+    expect(presetChecked(display, 'Super-compact')).toBe(true)
 
-    presetRow(display, 'Normal')?.onClick?.()
+    clickMenuItem(presetRows(display), 'Normal')
     expect(display.featureHeight).toBe(7)
     expect(display.featureSpacing).toBe(2)
-    expect(presetRow(display, 'Normal')?.checked).toBe(true)
-    expect(presetRow(display, 'Super-compact')?.checked).toBe(false)
+    expect(presetChecked(display, 'Normal')).toBe(true)
+    expect(presetChecked(display, 'Super-compact')).toBe(false)
   })
 })
 

@@ -1,10 +1,10 @@
 import { readConfObject } from '@jbrowse/core/configuration'
+import { clickMenuItem } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { doBeforeEach, getTestSession } from './util.tsx'
 
 import type { WebSessionModel } from '../sessionModel/index.ts'
-import type { MenuItem } from '@jbrowse/core/ui'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
 beforeEach(() => {
@@ -12,15 +12,6 @@ beforeEach(() => {
 })
 
 const TRACK_ID = 'volvox_gc'
-
-function clickMenuItem(items: MenuItem[], label: string) {
-  const item = items.find(i => 'label' in i && i.label === label)
-  if (item && 'onClick' in item) {
-    item.onClick()
-  } else {
-    throw new Error(`no ${label} item`)
-  }
-}
 
 function deleteFromMenu(
   session: WebSessionModel,

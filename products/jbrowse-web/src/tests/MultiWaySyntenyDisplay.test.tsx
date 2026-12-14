@@ -1,5 +1,5 @@
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { BlockSet } from '@jbrowse/core/util/blockTypes'
+import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { LocalFile } from 'generic-filehandle2'
 import { renderToString } from 'react-dom/server'
@@ -14,7 +14,6 @@ import configSnapshot from '../../test_data/multiway_blocks/config.json' with { 
 import { utilizeFetchMockForTest } from './generateReadBuffer.ts'
 import { getPluginManager, setup } from './util.tsx'
 
-import type { MenuItem } from '@jbrowse/core/ui'
 import type { MultiWaySyntenyDisplayModel } from '@jbrowse/plugin-linear-comparative-view'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 import type { GenericFilehandle } from 'generic-filehandle2'
@@ -99,13 +98,7 @@ test('MultiWaySyntenyDisplay fetches and groups a multi-genome blocks track in a
     [170, 200],
   ])
 
-  const launch = display
-    .trackMenuItems()
-    .find(item => 'label' in item && item.label === 'Launch')
-  const subMenu =
-    launch && 'subMenu' in launch && typeof launch.subMenu !== 'function'
-      ? launch.subMenu
-      : []
+  const subMenu = menuSubItems(display.trackMenuItems(), 'Launch')
   expect(
     subMenu.flatMap(item => ('label' in item ? [item.label] : [])),
   ).toContain('Linear synteny view (visible region)...')
@@ -274,40 +267,26 @@ test('MultiWaySyntenyDisplay reorders its lanes from the track menu', async () =
     { timeout: 30000 },
   )
 
-  const rowNamed = (items: MenuItem[], label: string) => {
-    const hit = items.find(i => 'label' in i && i.label === label)
-    if (!hit) {
-      throw new Error(`no menu row ${label} in ${JSON.stringify(items)}`)
-    }
-    return hit
-  }
-  const subMenuOf = (item: MenuItem) =>
-    'subMenu' in item ? resolveSubMenu(item) : ([] as MenuItem[])
-  const laneOrder = () => subMenuOf(rowNamed(display.trackMenuItems(), 'Lanes'))
-  const click = (item: MenuItem) => {
-    ;(item as { onClick: () => void }).onClick()
-  }
+  const laneOrder = () => menuSubItems(display.trackMenuItems(), 'Lanes')
 
-  click(rowNamed(subMenuOf(rowNamed(laneOrder(), 'cacao')), 'Move up'))
+  clickMenuItem(menuSubItems(laneOrder(), 'cacao'), 'Move up')
   expect([...display.domain]).toEqual(['cacao', 'peach'])
   expect(display.rowAssemblies).toEqual(['cacao', 'peach'])
 
-  click(rowNamed(laneOrder(), 'Reset lane order'))
+  clickMenuItem(laneOrder(), 'Reset lane order')
   expect([...display.domain]).toEqual([])
   expect(display.rowAssemblies).toEqual(['peach', 'cacao'])
 
-  click(rowNamed(subMenuOf(rowNamed(laneOrder(), 'peach')), 'Hide lane'))
+  clickMenuItem(menuSubItems(laneOrder(), 'peach'), 'Hide lane')
   expect(display.rowAssemblies).toEqual(['cacao'])
   expect(display.laneStack.lanes.map(l => l.assemblyName)).toEqual([
     'grape',
     'cacao',
   ])
   expect(display.hiddenLanes).toEqual(['peach'])
-  click(
-    rowNamed(
-      subMenuOf(rowNamed(display.trackMenuItems(), 'Show')),
-      'Show 1 hidden lane',
-    ),
+  clickMenuItem(
+    menuSubItems(display.trackMenuItems(), 'Show'),
+    'Show 1 hidden lane',
   )
   expect(display.hiddenLanes).toEqual([])
   expect(display.rowAssemblies).toEqual(['peach', 'cacao'])

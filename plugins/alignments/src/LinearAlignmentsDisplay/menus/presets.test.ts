@@ -1,6 +1,10 @@
 import { getConf } from '@jbrowse/core/configuration'
-import { resolveSubMenu } from '@jbrowse/core/ui'
 import { getContainingTrack } from '@jbrowse/core/util'
+import {
+  findMenuItem,
+  hasMenuItem,
+  menuSubItems,
+} from '@jbrowse/display-test-utils'
 import { addMiddleware, getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { createTestAlignmentsDisplay } from '../testUtils.ts'
@@ -30,18 +34,17 @@ function trackMenuLabels(display: ReturnType<typeof createDisplay>) {
 }
 
 function subMenuRows(display: ReturnType<typeof createDisplay>, label: string) {
-  const item = display
-    .trackMenuItems()
-    .find((i: MenuItem) => 'label' in i && i.label === label)
-  if (!item || !('subMenu' in item)) {
+  const rows = menuSubItems(display.trackMenuItems(), label)
+  if (rows.length === 0) {
     throw new Error(`no ${label} submenu in the track menu`)
   }
-  return resolveSubMenu(item)
+  return rows
 }
 
 function svChannelsRow(display: ReturnType<typeof createDisplay>) {
-  const row = subMenuRows(display, PRESETS_LABEL).find(
-    i => 'label' in i && i.label === SV_CHANNELS_LABEL,
+  const row = findMenuItem(
+    subMenuRows(display, PRESETS_LABEL),
+    SV_CHANNELS_LABEL,
   )
   if (!row || !('onClick' in row)) {
     throw new Error('no SV channels row')
@@ -60,9 +63,7 @@ test('Presets sits right after Read connections, which no longer holds the row',
   expect(labels[presetsAt - 1]).toBe('Read connections')
   expect(presetsAt).toBeLessThan(labels.indexOf('Advanced'))
   expect(
-    subMenuRows(display, 'Read connections').some(
-      i => 'label' in i && i.label === SV_CHANNELS_LABEL,
-    ),
+    hasMenuItem(subMenuRows(display, 'Read connections'), SV_CHANNELS_LABEL),
   ).toBe(false)
 })
 

@@ -1,5 +1,5 @@
 import { readConfObject } from '@jbrowse/core/configuration'
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { fireEvent, waitFor } from '@testing-library/react'
 
 import {
@@ -79,13 +79,7 @@ test('copy and delete reference sequence track disabled', () => {
     const trackMenuItems = session.getTrackActionMenuItems({
       config: trackConf,
     })
-    const trackActionsSubMenu = trackMenuItems.find(
-      item => 'label' in item && item.label === 'Track actions',
-    )
-    const trackActions =
-      trackActionsSubMenu && 'subMenu' in trackActionsSubMenu
-        ? resolveSubMenu(trackActionsSubMenu)
-        : []
+    const trackActions = menuSubItems(trackMenuItems, 'Track actions')
 
     // copy ref seq track disabled
     // Note: htsTrackEntryMenu uses getTrackListMenuItems which is a flat list
@@ -98,20 +92,8 @@ test('copy and delete reference sequence track disabled', () => {
     await waitFor(() => {
       expect(view.tracks.length).toBe(0)
     })
-    const copyTrackItem = trackActions.find(
-      item => 'label' in item && item.label === 'Copy track',
-    )
-    const deleteTrackItem = trackActions.find(
-      item => 'label' in item && item.label === 'Delete track',
-    )
-    expect(
-      copyTrackItem && 'disabled' in copyTrackItem && copyTrackItem.disabled,
-    ).toBe(true)
-    expect(
-      deleteTrackItem &&
-        'disabled' in deleteTrackItem &&
-        deleteTrackItem.disabled,
-    ).toBe(true)
+    expect(findMenuItem(trackActions, 'Copy track')?.disabled).toBe(true)
+    expect(findMenuItem(trackActions, 'Delete track')?.disabled).toBe(true)
   })
 }, 40000)
 

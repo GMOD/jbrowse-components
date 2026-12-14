@@ -1,4 +1,5 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { clickMenuItem } from '@jbrowse/display-test-utils'
 
 import {
   junctionEntries,
@@ -53,14 +54,6 @@ function subMenuByLabel(items: MenuItem[], prefix: string) {
   return resolveSubMenu(item)
 }
 
-function click(items: MenuItem[], label: string) {
-  const row = items.find(i => 'label' in i && i.label === label)
-  if (!row || !('onClick' in row)) {
-    throw new Error(`no ${label} row`)
-  }
-  row.onClick()
-}
-
 describe('junctions rows in Show', () => {
   test('the counts appear only while the arcs draw', () => {
     const model = makeModel()
@@ -88,7 +81,7 @@ describe('junctions placement row', () => {
   test('leaves the strip above coverage on click', () => {
     const model = { ...makeModel(), showJunctions: true }
     model.junctionsPlacement = 'above'
-    click(
+    clickMenuItem(
       subMenuByLabel(
         getJunctionsPlacementItems(model),
         'Aggregate arc placement',
@@ -101,7 +94,7 @@ describe('junctions placement row', () => {
   test('switches the mode on click', () => {
     const model = makeModel()
     model.showJunctions = true
-    click(
+    clickMenuItem(
       subMenuByLabel(
         getJunctionsPlacementItems(model),
         'Aggregate arc placement',
@@ -124,7 +117,7 @@ describe('junctions placement row', () => {
       'Above coverage',
       'Below coverage',
     ])
-    click(rows, 'Above coverage')
+    clickMenuItem(rows, 'Above coverage')
     expect(model.junctionsPlacement).toBe('above')
   })
 })

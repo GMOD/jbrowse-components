@@ -1,5 +1,8 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
-import { createDisplayTestEnvironment } from '@jbrowse/display-test-utils'
+import {
+  clickMenuItem,
+  createDisplayTestEnvironment,
+} from '@jbrowse/display-test-utils'
 import { linearGenomeViewStateModelFactory } from '@jbrowse/plugin-linear-genome-view'
 
 import { makeFeatureData } from '../RenderFeatureDataRPC/testUtils.ts'
@@ -133,24 +136,8 @@ export function contextMenuLabels(display: TestDisplay) {
   )
 }
 
-// Throws rather than answering undefined, so a renamed row fails where the
-// test names it.
-function contextMenuItem(display: TestDisplay, label: string) {
-  const item = flattenMenuItems(display.contextMenuItems()).find(
-    m => 'label' in m && m.label === label,
-  )
-  if (!item) {
-    throw new Error(`no menu item labeled "${label}"`)
-  }
-  return item
-}
-
 export function clickContextMenuItem(display: TestDisplay, label: string) {
-  const item = contextMenuItem(display, label)
-  if (!('onClick' in item)) {
-    throw new Error(`menu item "${label}" is not clickable`)
-  }
-  item.onClick()
+  clickMenuItem(display.contextMenuItems(), label)
 }
 
 export function rightClick(

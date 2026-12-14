@@ -1,14 +1,11 @@
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { menuSubItems } from '@jbrowse/display-test-utils'
 
 import { createTestEnvironment } from './testEnv.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
 
 function colorByRows(display: { trackMenuItems: () => MenuItem[] }) {
-  const colorBy = display
-    .trackMenuItems()
-    .find(item => 'label' in item && item.label === 'Color by')
-  return colorBy && 'subMenu' in colorBy ? resolveSubMenu(colorBy) : []
+  return menuSubItems(display.trackMenuItems(), 'Color by')
 }
 
 const labelOf = (item: MenuItem) => ('label' in item ? item.label : '---')

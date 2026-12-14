@@ -2851,13 +2851,8 @@ describe('per-lane state belongs to one grouping key space', () => {
       { key: '2', label: 'HP: 2' },
     ])
     expect(hasMenuItem(display.trackMenuItems(), 'Sections')).toBe(false)
-    const reset = () =>
-      display
-        .trackMenuItems()
-        .find(r => 'label' in r && r.label === 'Reset section order') as
-        | { onClick: () => void }
-        | undefined
-    expect(reset()).toBeUndefined()
+    const resetLabel = 'Reset section order'
+    expect(hasMenuItem(display.trackMenuItems(), resetLabel)).toBe(false)
     const fetched = display.rpcProps()
     moveSectionOnto(
       { sections: display.groupOrder, ...sectionSortOf(display)! },
@@ -2867,7 +2862,7 @@ describe('per-lane state belongs to one grouping key space', () => {
     expect(display.facet).toEqual({ field: 'tags.HP', sort: ['2', '1'] })
     expect(display.rpcProps()).toEqual(fetched)
     expect(display.groupOrder.map(g => g.key)).toEqual(['2', '1'])
-    reset()!.onClick()
+    clickMenuItem(display.trackMenuItems(), resetLabel)
     expect(display.facet).toEqual({ field: 'tags.HP', sort: [] })
   })
 

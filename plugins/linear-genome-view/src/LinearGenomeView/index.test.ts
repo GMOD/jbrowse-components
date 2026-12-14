@@ -12,7 +12,6 @@ import {
   createBaseTrackModel,
 } from '@jbrowse/core/pluggableElementTypes/models'
 import { exportViewSvg } from '@jbrowse/core/svg/exportViewSvg'
-import { resolveSubMenu } from '@jbrowse/core/ui'
 import {
   getSession,
   statusFraction,
@@ -20,6 +19,7 @@ import {
   statusSource,
 } from '@jbrowse/core/util'
 import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
+import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { buildRenderBlocks } from '@jbrowse/render-core/renderBlock'
 import { waitFor } from '@testing-library/react'
@@ -2904,13 +2904,7 @@ describe('highlights', () => {
   test('the rubberband menu highlights the selection', () => {
     const model = setupHighlightModel()
     model.setOffsets(model.pxToBp(100), model.pxToBp(200))
-    const item = model
-      .rubberBandMenuItems()
-      .find(m => 'label' in m && m.label === 'Highlight region')
-    if (!item || !('onClick' in item)) {
-      throw new Error('no Highlight region item')
-    }
-    item.onClick()
+    clickMenuItem(model.rubberBandMenuItems(), 'Highlight region')
     expect(getSession(model).highlights).toMatchObject([
       { assemblyName: 'volvox', refName: 'ctgA', start: 100, end: 200 },
     ])
@@ -2924,13 +2918,7 @@ describe('highlights', () => {
     ])
     model.setNewView(1, 0)
     model.setOffsets(model.pxToBp(100), model.pxToBp(500))
-    const item = model
-      .rubberBandMenuItems()
-      .find(m => 'label' in m && m.label === 'Highlight region')
-    if (!item || !('onClick' in item)) {
-      throw new Error('no Highlight region item')
-    }
-    item.onClick()
+    clickMenuItem(model.rubberBandMenuItems(), 'Highlight region')
     expect(getSession(model).highlights.map(h => h.refName)).toEqual([
       'ctgA',
       'ctgB',
@@ -3174,12 +3162,7 @@ describe('getTrackOrderSubMenu gates items by track count and view level', () =>
 
   test('only a top-level view offers to open the span in a new view', () => {
     const launchLabels = (view: LGV) => {
-      const launch = shown(view)
-        .rubberBandMenuItems()
-        .find(m => 'label' in m && m.label === 'Launch')
-      return labelsOf(
-        launch && 'subMenu' in launch ? resolveSubMenu(launch) : [],
-      )
+      return labelsOf(menuSubItems(shown(view).rubberBandMenuItems(), 'Launch'))
     }
     expect(launchLabels(makeView(1))).toContain('Linear genome view')
     expect(launchLabels(makeView(1, true))).not.toContain('Linear genome view')

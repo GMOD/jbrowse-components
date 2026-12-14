@@ -1,4 +1,4 @@
-import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { SIDEBAR_HINT_LINE_PX } from '@jbrowse/tree-sidebar'
 
 import { createTestEnvironment } from './testEnv.ts'
@@ -23,15 +23,10 @@ test('the layout is a fetch input, and only columns reserve a connector zone', (
 test('Layout → Genotype matrix switches the layout both ways', () => {
   const { display } = createTestEnvironment().createDisplay()
   const matrixItem = () => {
-    const layout = variantTrackMenuItems(display).find(
-      i => 'label' in i && i.label === 'Layout',
+    const item = findMenuItem(
+      menuSubItems(variantTrackMenuItems(display), 'Layout'),
+      'Genotype matrix',
     )
-    const item =
-      layout && 'subMenu' in layout
-        ? resolveSubMenu(layout).find(
-            i => 'label' in i && i.label === 'Genotype matrix',
-          )
-        : undefined
     if (!item || !('checked' in item) || !('onClick' in item)) {
       throw new Error('no "Genotype matrix" checkbox')
     }

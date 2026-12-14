@@ -1,4 +1,5 @@
 import { resolveSubMenu, staysOpenOnClick } from '@jbrowse/core/ui'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 
 import { basesFilterOf, withBasesFields } from '../../shared/basesFilter.ts'
 import { colorFieldOptions } from '../../shared/colorFieldOptions.ts'
@@ -103,7 +104,7 @@ function flatten(items: MenuItem[]): MenuItem[] {
 }
 
 function byLabel(model: Model, label: string) {
-  return allItems(model).find(i => 'label' in i && i.label === label)
+  return findMenuItem(allItems(model), label)
 }
 
 describe('color by menu', () => {
@@ -325,7 +326,7 @@ describe('color by menu curation', () => {
     for (const field of ['tags.de', 'insertSizeAndOrientation']) {
       model.colorField = field
       const rows = flatten(subMenuOf(getColorByMenuItem(model)))
-      expect(rows.find(i => 'label' in i && i.label === field)).toMatchObject({
+      expect(findMenuItem(rows, field)).toMatchObject({
         checked: true,
         disabled: true,
       })

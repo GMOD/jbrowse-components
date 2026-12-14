@@ -1,6 +1,7 @@
 // we use mainthread rpc so we mock the makeWorkerInstance to an empty file
 import { resolveMenus } from '@jbrowse/app-core'
 import PluginManager from '@jbrowse/core/PluginManager'
+import { clickMenuItem } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { waitFor } from '@testing-library/react'
 
@@ -482,10 +483,7 @@ test('File > New session opens a linear genome view on its import form', () => {
   root.setDefaultSession()
   expect(root.session!.views).toHaveLength(0)
   const file = resolveMenus(root.menus()).find(m => m.label === 'File')!
-  const newSession = file.menuItems.find(
-    i => 'label' in i && i.label === 'New session',
-  ) as { onClick: () => void }
-  newSession.onClick()
+  clickMenuItem(file.menuItems, 'New session')
   expect(root.session!.views.map(v => v.type)).toEqual(['LinearGenomeView'])
 })
 

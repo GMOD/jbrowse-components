@@ -1,4 +1,5 @@
 import { readConfObject } from '@jbrowse/core/configuration'
+import { findMenuItem } from '@jbrowse/display-test-utils'
 import { ROW_COLOR_SCALE_ID } from '@jbrowse/tree-sidebar'
 
 import { encodeWiggleRegions } from '../shared/buildSourceRenderData.ts'
@@ -225,9 +226,7 @@ describe('rows: { field: "group" }', () => {
 
   it('offers the grouping as a layout of its own in the Plot type menu', () => {
     const { display } = makeDisplay()
-    const plotType = display
-      .trackMenuItems()
-      .find(item => 'label' in item && item.label === 'Plot type')
+    const plotType = findMenuItem(display.trackMenuItems(), 'Plot type')
     expect(labelsOf(plotType)).toEqual([
       'Multi-row',
       'Rows by group',
@@ -249,9 +248,7 @@ describe('rows: { field: "group" }', () => {
       HAPS.map(h => ({ ...h, tissue: h.group === 'K562' ? 'blood' : 'lymph' })),
     )
     display.setRowsField('source')
-    const plotType = display
-      .trackMenuItems()
-      .find(item => 'label' in item && item.label === 'Plot type')
+    const plotType = findMenuItem(display.trackMenuItems(), 'Plot type')
     expect(labelsOf(plotType)).toEqual([
       'Multi-row',
       'Rows by tissue',
