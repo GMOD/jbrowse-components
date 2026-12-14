@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { NO_VALUE_LABEL } from '@jbrowse/core/util/categoricalField'
 import { cssColorToHex } from '@jbrowse/core/util/colorBits'
 import { bandGroundColor, legendChipColor } from '@jbrowse/synteny-core'
 
@@ -505,6 +506,59 @@ test('a lane reading backwards against the anchor flips, its ribbons run straigh
     new Set([t.legend.color[t.legend.label.indexOf('Inverted vs lane above')]]),
   )
   expect(new Set(t.ribbons.gutter)).toEqual(new Set([0]))
+})
+
+test("a measurement's no-value chip fades at the ribbons' opacity, as the display's does", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'multiway-'))
+  const file = path.join(dir, 'novalue.paf')
+  const row = (i: number) =>
+    [
+      'A#1#chr1',
+      10_000,
+      i * 2000,
+      i * 2000 + 1000,
+      '+',
+      'B#1#chr1',
+      10_000,
+      i * 2000,
+      i * 2000 + 1000,
+      1000,
+      1000,
+      60,
+      ...(i === 4 ? [] : [`score:f:${i / 4}`]),
+    ].join('\t')
+  writeFileSync(file, [0, 1, 2, 3, 4].map(row).join('\n'))
+  const multiway = (opacity?: number) =>
+    engine.multiway({
+      adapterConfig: {
+        type: 'PAFAdapter',
+        pafLocation: {
+          uri: pathToFileURL(file).href,
+          locationType: 'UriLocation',
+        },
+        attributeColumns: ['score'],
+      },
+      anchor: {
+        assemblyName: 'A',
+        regions: [{ refName: 'chr1', start: 0, end: 10_000 }],
+        width: 800,
+      },
+      display: {
+        ribbons: {
+          encoding: {
+            color: { field: 'score' },
+            ...(opacity === undefined ? {} : { opacity }),
+          },
+        },
+      },
+    })
+  const noValue = (t: Awaited<ReturnType<typeof multiway>>) =>
+    t.legend.color[t.legend.label.indexOf(NO_VALUE_LABEL)]!
+  const faded = await multiway()
+  const opaque = await multiway(1)
+  expect(faded.legend.label).toContain(NO_VALUE_LABEL)
+  expect(noValue(faded)).toBe(keyChip(noValue(opaque)))
+  expect(noValue(faded)).not.toBe(noValue(opaque))
 })
 
 test('a sub-pixel ribbon fades as the display fades it', async () => {

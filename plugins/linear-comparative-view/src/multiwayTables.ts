@@ -1145,6 +1145,7 @@ export async function multiwayTables(
     }
   }
 
+  const level = opacityLevel(ribbon.opacity, RIBBON_OPACITY, attributeRanges)
   return {
     ...laneTables(stack, axis, width, regionOn),
     ribbons,
@@ -1164,6 +1165,7 @@ export async function multiwayTables(
             title: settings.title,
             descending: settings.descending,
             paint: ribbon.paint,
+            alpha: level,
             against,
             repeats: features.some(isArrayRecord),
             mismatch: geometry.mismatches
@@ -1179,7 +1181,7 @@ export async function multiwayTables(
           ),
           geometry.colors,
         ),
-        opacityLevel(ribbon.opacity, RIBBON_OPACITY, attributeRanges),
+        level,
       ),
     ),
     height: laneGeom.contentHeight,
