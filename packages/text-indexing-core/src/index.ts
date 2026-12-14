@@ -20,6 +20,7 @@ export type {
   IndexingPolicy,
   LocalPathLocation,
   TextSearch,
+  TextSearchSpellings,
   Track,
   UriLocation,
   VcfAdapter,

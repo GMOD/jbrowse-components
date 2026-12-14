@@ -45,10 +45,10 @@ a file, and fails on a key it does not know.
 |  | `ixxFilePath` | `ixxLocation` |
 |  | `metaFilePath`, `textSearchAdapterId` | dropped |
 | Every track | `rpcDriverName` | dropped |
-| Every track but `ReferenceSequenceTrack` | `textSearch.indexingFeatureTypesToExclude` | `textSearch.excludeTypes` |
-|  | `textSearch.indexingFeatureTypesToInclude` | `textSearch.includeTypes` |
-|  | `textSearch.textSearchAdapter`, `textSearchAdapter` | `textSearch.adapter` |
-|  | `textSearch.indexingAttributes`, `textSearchIndexingAttributes` | `textSearch.attributes` |
+| Every track but `ReferenceSequenceTrack` | `textSearchAdapter`, `textSearching.textSearchAdapter` | `textSearch.adapter` |
+|  | `textSearchIndexingAttributes`, `textSearching.indexingAttributes` | `textSearch.attributes` |
+|  | `textSearching.indexingFeatureTypesToExclude` | `textSearch.excludeTypes` |
+|  | `textSearching.indexingFeatureTypesToInclude` | `textSearch.includeTypes` |
 |  | `textSearching` | `textSearch` |
 | `ReferenceSequenceTrack` | `rendering` | dropped |
 |  | type `LinearGCContentDisplay`, type `LinearGCContentTrackDisplay`, type `MultiLinearWiggleDisplay` | dropped |

@@ -413,13 +413,33 @@ function isOwnSnapshot(
   )
 }
 
+const wholeValues = new WeakSet<object>()
+
+/**
+ * #api core/configuration
+ * `value`, marked as a lift's answer that a value the snapshot already spells
+ * replaces whole rather than member by member, where merging the two would
+ * make a chimera: a v4 search adapter's `ixFilePath` under a current adapter's
+ * `uri` would search the old index.
+ */
+export function asWhole<T>(value: T) {
+  if (isPlainObject(value)) {
+    wholeValues.add(value)
+  }
+  return value
+}
+
 // `lifted` under `written`: what the snapshot spells wins, member by member
-// where both are objects.
+// where both are objects and `lifted` is not `asWhole`.
 function underWritten(written: unknown, lifted: unknown): unknown {
   if (written === undefined) {
     return lifted
   }
-  if (isPlainObject(written) && isPlainObject(lifted)) {
+  if (
+    isPlainObject(written) &&
+    isPlainObject(lifted) &&
+    !wholeValues.has(lifted)
+  ) {
     const out = { ...written }
     for (const [key, value] of Object.entries(lifted)) {
       out[key] = underWritten(written[key], value)

@@ -439,6 +439,21 @@ describe('validateConfig', () => {
     expect(errorsOf(config)).toEqual([])
   })
 
+  it("checks a v4 track's textSearching search index", () => {
+    const config = {
+      ...baseConfig(),
+      tracks: [
+        {
+          ...baseConfig().tracks[0]!,
+          textSearching: { textSearchAdapter: { type: 'NoSuchAdapter' } },
+        },
+      ],
+    }
+    expect(validateConfig(config).problems.map(p => p.where)).toContain(
+      'tracks[0].textSearching.textSearchAdapter.type',
+    )
+  })
+
   it('reports an untyped search index whose uri is not a .ix', () => {
     const config = {
       ...baseConfig(),

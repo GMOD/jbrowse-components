@@ -1,3 +1,8 @@
+import {
+  retiredTextSearchMembers,
+  retiredTrackTextSearchKeys,
+} from '@jbrowse/add-track-core'
+
 export interface UriLocation {
   uri: string
   locationType: 'UriLocation'
@@ -53,6 +58,10 @@ export interface Track<A = unknown> {
   textSearch?: TextSearch<A>
   /** v4's spelling of `textSearch`, which `currentTextSearch` reads */
   textSearching?: Record<string, unknown>
+  /** v1.3's spelling of `textSearch.adapter` */
+  textSearchAdapter?: unknown
+  /** v1.3's spelling of `textSearch.attributes` */
+  textSearchIndexingAttributes?: unknown
   metadata?: {
     // when true, `jbrowse text-index` always skips this track (declarative
     // equivalent of passing its trackId to --excludeTracks)
@@ -95,44 +104,69 @@ export const defaultIndexingPolicy: IndexingPolicy = {
   attributes: defaultAttributesToIndex,
 }
 
-const retiredTextSearchMembers: Record<string, string> = {
-  indexingAttributes: 'attributes',
-  indexingFeatureTypesToExclude: 'excludeTypes',
-  indexingFeatureTypesToInclude: 'includeTypes',
-  textSearchAdapter: 'adapter',
+const textSearchRenames: Record<string, string> = retiredTextSearchMembers
+const trackKeyRenames: Record<string, string> = retiredTrackTextSearchKeys
+
+/** The keys a track has spelt its text search settings under, by release. */
+export interface TextSearchSpellings<A = unknown> {
+  textSearch?: TextSearch<A>
+  /** v4's spelling of `textSearch` */
+  textSearching?: Record<string, unknown>
+  /** v1.3's spelling of `textSearch.adapter` */
+  textSearchAdapter?: unknown
+  /** v1.3's spelling of `textSearch.attributes` */
+  textSearchIndexingAttributes?: unknown
+}
+
+// `bag`'s members under their current names, a current name winning over the
+// old one beside it; the members `renames` does not name stay when `keep`
+function inCurrentNames(
+  bag: object | undefined,
+  renames: Record<string, string>,
+  keep: boolean,
+) {
+  const entries = Object.entries(bag ?? {})
+  return {
+    ...Object.fromEntries(
+      entries.flatMap(([key, value]) =>
+        Object.hasOwn(renames, key) ? [[renames[key], value]] : [],
+      ),
+    ),
+    ...Object.fromEntries(
+      keep ? entries.filter(([key]) => !Object.hasOwn(renames, key)) : [],
+    ),
+  }
 }
 
 /**
- * A raw track entry's `textSearch`, with a v4 `textSearching` read in member
- * by member under the current names, the current spelling winning, as the
- * app's `retired` lift loads it.
+ * A raw track entry's `textSearch`, with v4's `textSearching` and v1.3's
+ * track-level keys read in under the current names, as the app's `retired`
+ * lift loads them: each member whole, the newest spelling winning.
  */
-export function currentTextSearch<A>({
-  textSearch,
-  textSearching,
-}: {
-  textSearch?: TextSearch<A>
-  textSearching?: Record<string, unknown>
-}): TextSearch<A> | undefined {
-  return textSearching
+export function currentTextSearch<A>(
+  track: TextSearchSpellings<A>,
+): TextSearch<A> | undefined {
+  const { textSearch, textSearching } = track
+  const v13 = inCurrentNames(track, trackKeyRenames, false)
+  return textSearch || textSearching || Object.keys(v13).length
     ? {
-        ...Object.fromEntries(
-          Object.entries(textSearching).map(([key, value]) => [
-            retiredTextSearchMembers[key] ?? key,
-            value,
-          ]),
-        ),
-        ...textSearch,
+        ...v13,
+        ...inCurrentNames(textSearching, textSearchRenames, true),
+        ...inCurrentNames(textSearch, textSearchRenames, true),
       }
-    : textSearch
+    : undefined
 }
 
-/** `track` respelt, its v4 `textSearching` folded into `textSearch`. */
+/** `track` respelt, its older text search keys folded into `textSearch`. */
 export function withCurrentTextSearch<A, T extends Track<A>>(track: T) {
-  const { textSearching, ...rest } = track
-  return textSearching
-    ? { ...rest, textSearch: currentTextSearch(track) }
-    : track
+  const {
+    textSearching,
+    textSearchAdapter,
+    textSearchIndexingAttributes,
+    ...rest
+  } = track
+  const textSearch = currentTextSearch(track)
+  return textSearch ? { ...rest, textSearch } : track
 }
 
 /** The policy `track` is indexed under: its own settings, else the run's. */

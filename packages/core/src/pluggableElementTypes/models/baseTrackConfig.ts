@@ -1,3 +1,7 @@
+import {
+  retiredTextSearchMembers,
+  retiredTrackTextSearchKeys,
+} from '@jbrowse/add-track-core'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import {
@@ -5,6 +9,7 @@ import {
   FormatAboutConfigSchemaFactory,
   FormatDetailsConfigSchemaFactory,
   applyRetiredSpellings,
+  asWhole,
 } from '../../configuration/index.ts'
 import { feedsDisplay } from '../../util/displayChoice.ts'
 import { expandLooseSearchIndex } from '../../util/expandLooseSearchIndex.ts'
@@ -73,24 +78,31 @@ export function displayTypesFedBy(
     .map(d => d.name)
 }
 
-// v1–v4 spelt `textSearch` as `textSearching`, with these members
-const retiredTextSearchSpellings: Record<string, RetiredSpelling> = {
-  indexingAttributes: attributes => ({ attributes }),
-  indexingFeatureTypesToExclude: excludeTypes => ({ excludeTypes }),
-  indexingFeatureTypesToInclude: includeTypes => ({ includeTypes }),
-  textSearchAdapter: adapter => ({ adapter }),
-}
+// v1–v4 spelt `textSearch` as `textSearching`, with members of other names.
+// Each lifts whole, so a member the entry also spells currently wins outright.
+const retiredTextSearchSpellings: Record<string, RetiredSpelling> =
+  Object.fromEntries(
+    Object.entries(retiredTextSearchMembers).map(([old, current]) => [
+      old,
+      (value: unknown) => ({ [current]: asWhole(value) }),
+    ]),
+  )
 
-// v1.3 wrote the text-search adapter and its attributes on the track itself
+// The newest spelling is declared first, since it wins where two lift onto
+// one member: v4's `textSearching`, then v1.3's keys on the track itself.
 const retiredTrackSpellings: Record<string, RetiredSpelling> = {
   rpcDriverName: () => ({}),
-  textSearchAdapter: adapter => ({ textSearch: { adapter } }),
-  textSearchIndexingAttributes: attributes => ({ textSearch: { attributes } }),
   textSearching: textSearching => ({
     textSearch: isPlainObject(textSearching)
       ? applyRetiredSpellings(retiredTextSearchSpellings, textSearching)
       : textSearching,
   }),
+  ...Object.fromEntries(
+    Object.entries(retiredTrackTextSearchKeys).map(([old, current]) => [
+      old,
+      (value: unknown) => ({ textSearch: { [current]: asWhole(value) } }),
+    ]),
+  ),
 }
 
 /**

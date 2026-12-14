@@ -65,3 +65,7 @@ export {
   spanningInfoEnd,
   vcfRecordSpan,
 } from './vcfSpan.ts'
+export {
+  retiredTextSearchMembers,
+  retiredTrackTextSearchKeys,
+} from './textSearchSpellings.ts'

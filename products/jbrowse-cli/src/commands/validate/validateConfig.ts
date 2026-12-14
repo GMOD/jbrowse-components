@@ -1,3 +1,11 @@
+import {
+  fileNameOf,
+  isKeyedWrites,
+  isLooseTrackConfig,
+  keyedInForce,
+  matchFormat,
+  trackTypeForAdapter,
+} from '@jbrowse/add-track-core'
 // Checks a JBrowse config (or a saved session file): the generated JSON Schema
 // first, which reports every key or value the schema can judge, then the
 // cross-references a schema cannot express and the warnings for stale
@@ -9,15 +17,7 @@
 // leaves the track loading normally.
 //
 // Pure: no filesystem, no process exit. The command wrapper owns both.
-
-import {
-  fileNameOf,
-  isKeyedWrites,
-  isLooseTrackConfig,
-  keyedInForce,
-  matchFormat,
-  trackTypeForAdapter,
-} from '@jbrowse/add-track-core'
+import { currentTextSearch } from '@jbrowse/text-indexing-core'
 
 import { filterProblems } from './alignmentsFilterRules/filterFields.ts'
 import { basesEntryProblems } from './alignmentsLayerRules/basesFilterRules.ts'
@@ -352,13 +352,26 @@ function checkTrack(
       manifest,
     )
   }
-  const textSearch = track.textSearch
-  if (isRecord(textSearch)) {
+  const textSearch = currentTextSearch({
+    textSearch: isRecord(track.textSearch) ? track.textSearch : undefined,
+    textSearching: isRecord(track.textSearching)
+      ? track.textSearching
+      : undefined,
+    textSearchAdapter: track.textSearchAdapter,
+  })
+  if (textSearch) {
     checkPluggable(
       textSearch.adapter,
       manifest.textSearchAdapters,
       'text search adapter',
-      `${where}.textSearch.adapter`,
+      `${where}.${
+        isRecord(track.textSearch) && track.textSearch.adapter !== undefined
+          ? 'textSearch.adapter'
+          : isRecord(track.textSearching) &&
+              track.textSearching.textSearchAdapter !== undefined
+            ? 'textSearching.textSearchAdapter'
+            : 'textSearchAdapter'
+      }`,
       report,
       manifest,
     )

@@ -257,22 +257,42 @@ function retiredKeyRows(
   meta: SchemaMetadata,
   prefix: string,
   rows: MigrationRow[],
+  keyPrefix = prefix,
 ) {
   const retired = meta.options.retired ?? {}
+  // a retired key whose lift lands on a whole sub-schema, as v4's
+  // `textSearching` lands on `textSearch`, names that sub-schema's own retired
+  // keys as the old release spelt their path
+  const renamedTo = new Map<string, string[]>()
   for (const [key, lift] of Object.entries(retired)) {
     if (!Object.hasOwn(meta.definition, key)) {
+      const lands = landings(deps, meta, key, lift)
       collect(rows, {
         group,
         owners: [element.name],
-        key: `${prefix}${key}`,
+        key: `${keyPrefix}${key}`,
         kind: 'key',
         session: false,
-        lands: landings(deps, meta, key, lift).map(p => `${prefix}${p}`),
+        lands: lands.map(p => `${prefix}${p}`),
       })
+      const [only] = lands
+      if (lands.length === 1 && only && Object.hasOwn(meta.definition, only)) {
+        renamedTo.set(only, [...(renamedTo.get(only) ?? []), key])
+      }
     }
   }
   for (const [name, sub] of subSchemas(deps, meta)) {
-    retiredKeyRows(deps, group, element, sub, `${prefix}${name}.`, rows)
+    for (const spelt of renamedTo.get(name) ?? [name]) {
+      retiredKeyRows(
+        deps,
+        group,
+        element,
+        sub,
+        `${prefix}${name}.`,
+        rows,
+        `${keyPrefix}${spelt}.`,
+      )
+    }
   }
 }
 

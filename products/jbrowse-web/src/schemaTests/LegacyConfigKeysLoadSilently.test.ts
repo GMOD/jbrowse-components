@@ -402,3 +402,21 @@ test('a v4 textSearching loads whole into textSearch', () => {
     assemblyNames: ['volvox'],
   })
 })
+
+test('a textSearch.adapter beside a v4 textSearching wins whole', () => {
+  const snap = {
+    ...tracks.find(t => 'textSearching' in t)!,
+    textSearch: { adapter: { type: 'TrixTextSearchAdapter', uri: 'new.ix' } },
+  }
+  const conf: AnyConfigurationModel = pluginManager
+    .getTrackType('FeatureTrack')
+    .configSchema.create(snap, { pluginManager })
+  expect(readConfObject(conf, ['textSearch', 'adapter'])).toMatchObject({
+    ixLocation: { uri: 'new.ix' },
+    ixxLocation: { uri: 'new.ixx' },
+  })
+  expect(readConfObject(conf, ['textSearch', 'attributes'])).toEqual([
+    'Name',
+    'ID',
+  ])
+})

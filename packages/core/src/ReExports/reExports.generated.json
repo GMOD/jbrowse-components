@@ -907,6 +907,7 @@
         "applyConfSettings",
         "applyRetiredSpellings",
         "arraySlotUnion",
+        "asWhole",
         "bamIndexFields",
         "bamIndexSchema",
         "canonicalSpelling",

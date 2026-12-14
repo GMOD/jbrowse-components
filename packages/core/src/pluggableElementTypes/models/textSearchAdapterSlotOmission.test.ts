@@ -7,6 +7,7 @@ import {
 } from '../../configuration/index.ts'
 import TextSearchAdapterType from '../TextSearchAdapterType.ts'
 import TrackType from '../TrackType.ts'
+import { rawTextSearch } from './baseTrackConfig.ts'
 import { createBaseTrackConfig } from './index.ts'
 
 // Registration order mirrors products/jbrowse-desktop/src/corePlugins.ts:
@@ -121,4 +122,16 @@ test("v4's textSearching moves into textSearch member by member", () => {
   expect(readConfObject(conf, ['textSearch', 'attributes'])).toEqual(['Name'])
   expect(readConfObject(conf, ['textSearch', 'excludeTypes'])).toEqual(['CDS'])
   expect(readConfObject(conf, ['textSearch', 'includeTypes'])).toEqual(['gene'])
+})
+
+test('a raw entry reads its current adapter whole over a v4 one', () => {
+  expect(
+    rawTextSearch({
+      textSearch: { adapter: { uri: 'new.ix' } },
+      textSearching: {
+        textSearchAdapter: { ixFilePath: { uri: 'old.ix' } },
+        indexingAttributes: ['Name'],
+      },
+    }),
+  ).toEqual({ adapter: { uri: 'new.ix' }, attributes: ['Name'] })
 })

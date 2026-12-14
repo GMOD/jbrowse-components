@@ -1894,9 +1894,9 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "rpcDriverName",
+        "textSearching",
         "textSearchAdapter",
-        "textSearchIndexingAttributes",
-        "textSearching"
+        "textSearchIndexingAttributes"
       ],
       "droppedKeys": [
         "rpcDriverName"
@@ -2024,9 +2024,9 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "rpcDriverName",
+        "textSearching",
         "textSearchAdapter",
-        "textSearchIndexingAttributes",
-        "textSearching"
+        "textSearchIndexingAttributes"
       ],
       "droppedKeys": [
         "rpcDriverName"
@@ -2220,9 +2220,9 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "rpcDriverName",
+        "textSearching",
         "textSearchAdapter",
-        "textSearchIndexingAttributes",
-        "textSearching"
+        "textSearchIndexingAttributes"
       ],
       "droppedKeys": [
         "rpcDriverName"
@@ -2348,9 +2348,9 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "rpcDriverName",
+        "textSearching",
         "textSearchAdapter",
-        "textSearchIndexingAttributes",
-        "textSearching"
+        "textSearchIndexingAttributes"
       ],
       "droppedKeys": [
         "rpcDriverName"
@@ -2474,9 +2474,9 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "rpcDriverName",
+        "textSearching",
         "textSearchAdapter",
-        "textSearchIndexingAttributes",
-        "textSearching"
+        "textSearchIndexingAttributes"
       ],
       "droppedKeys": [
         "rpcDriverName"
@@ -2601,9 +2601,9 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "rpcDriverName",
+        "textSearching",
         "textSearchAdapter",
-        "textSearchIndexingAttributes",
-        "textSearching"
+        "textSearchIndexingAttributes"
       ],
       "droppedKeys": [
         "rpcDriverName"
@@ -2728,9 +2728,9 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "rpcDriverName",
+        "textSearching",
         "textSearchAdapter",
-        "textSearchIndexingAttributes",
-        "textSearching"
+        "textSearchIndexingAttributes"
       ],
       "droppedKeys": [
         "rpcDriverName"
@@ -2854,9 +2854,9 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "rpcDriverName",
+        "textSearching",
         "textSearchAdapter",
-        "textSearchIndexingAttributes",
-        "textSearching"
+        "textSearchIndexingAttributes"
       ],
       "droppedKeys": [
         "rpcDriverName"
@@ -2981,9 +2981,9 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "rpcDriverName",
+        "textSearching",
         "textSearchAdapter",
-        "textSearchIndexingAttributes",
-        "textSearching"
+        "textSearchIndexingAttributes"
       ],
       "droppedKeys": [
         "rpcDriverName"
@@ -3107,9 +3107,9 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "rpcDriverName",
+        "textSearching",
         "textSearchAdapter",
         "textSearchIndexingAttributes",
-        "textSearching",
         "trackIds"
       ],
       "droppedKeys": [
@@ -3240,9 +3240,9 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "rpcDriverName",
+        "textSearching",
         "textSearchAdapter",
-        "textSearchIndexingAttributes",
-        "textSearching"
+        "textSearchIndexingAttributes"
       ],
       "droppedKeys": [
         "rpcDriverName"
