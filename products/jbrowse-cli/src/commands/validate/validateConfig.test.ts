@@ -450,7 +450,7 @@ describe('validateConfig', () => {
       ],
     }
     expect(validateConfig(config).problems.map(p => p.where)).toContain(
-      'tracks[0].textSearching.textSearchAdapter.type',
+      'tracks[0].textSearch.adapter.type',
     )
   })
 

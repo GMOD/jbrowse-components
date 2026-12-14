@@ -66,6 +66,8 @@ export {
   vcfRecordSpan,
 } from './vcfSpan.ts'
 export {
+  type TextSearch,
+  currentTextSearch,
   retiredTextSearchMembers,
   retiredTrackTextSearchKeys,
 } from './textSearchSpellings.ts'

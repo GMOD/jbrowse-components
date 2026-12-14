@@ -413,40 +413,50 @@ function isOwnSnapshot(
   )
 }
 
-const wholeValues = new WeakSet<object>()
-
-/**
- * #api core/configuration
- * `value`, marked as a lift's answer that a value the snapshot already spells
- * replaces whole rather than member by member, where merging the two would
- * make a chimera: a v4 search adapter's `ixFilePath` under a current adapter's
- * `uri` would search the old index.
- */
-export function asWhole<T>(value: T) {
-  if (isPlainObject(value)) {
-    wholeValues.add(value)
-  }
-  return value
+// The definition of the sub-schema `definition` declares as `key`, if it is one
+function subSchemaDefinition(definition: Record<string, unknown>, key: string) {
+  const member = declaredMember(definition, key)
+  return isBareConfigurationSchemaType(member)
+    ? getConfigurationSchemaMetadata(member)?.definition
+    : undefined
 }
 
-// `lifted` under `written`: what the snapshot spells wins, member by member
-// where both are objects and `lifted` is not `asWhole`.
-function underWritten(written: unknown, lifted: unknown): unknown {
-  if (written === undefined) {
-    return lifted
-  }
-  if (
-    isPlainObject(written) &&
-    isPlainObject(lifted) &&
-    !wholeValues.has(lifted)
-  ) {
-    const out = { ...written }
-    for (const [key, value] of Object.entries(lifted)) {
-      out[key] = underWritten(written[key], value)
-    }
-    return out
-  }
-  return written
+// `lifted` under `written` as the member `key` of `definition`: what the
+// snapshot spells wins, member by member inside a sub-schema and whole in a
+// slot or a union, so a lifted search adapter never merges into the one the
+// snapshot names. With no definition to read, objects merge at every depth.
+function memberUnderWritten(
+  definition: Record<string, unknown> | undefined,
+  key: string,
+  written: unknown,
+  lifted: unknown,
+): unknown {
+  const sub = definition ? subSchemaDefinition(definition, key) : undefined
+  return !definition || sub
+    ? underWritten(written, lifted, sub)
+    : written === undefined
+      ? lifted
+      : written
+}
+
+function underWritten(
+  written: unknown,
+  lifted: unknown,
+  definition: Record<string, unknown> | undefined,
+): unknown {
+  return written === undefined
+    ? lifted
+    : isPlainObject(written) && isPlainObject(lifted)
+      ? {
+          ...written,
+          ...Object.fromEntries(
+            Object.entries(lifted).map(([key, value]) => [
+              key,
+              memberUnderWritten(definition, key, written[key], value),
+            ]),
+          ),
+        }
+      : written
 }
 
 /**
@@ -480,6 +490,7 @@ export function liftRetiredSpellings(
         spellings,
         membersInCanonicalSpelling(schema, snapshot),
         name => declared.has(name),
+        schema.definition,
       )
     : snapshot
 }
@@ -546,12 +557,14 @@ function asReset(lifted: Record<string, unknown>): Record<string, unknown> {
  * Applying the same map twice costs nothing, since a lift deletes the name it
  * reads. `takes` says which lifted members land; every one does unless given.
  * A retired name written `null` resets each member its lift of `null` names,
- * as `null` on the current name would.
+ * as `null` on the current name would. Given the schema's `definition`, a lifted
+ * member merges into what the snapshot spells only inside a sub-schema.
  */
 export function applyRetiredSpellings(
   retired: Record<string, RetiredSpelling>,
   snapshot: Record<string, unknown>,
   takes: (name: string) => boolean = () => true,
+  definition?: Record<string, unknown>,
 ) {
   const present = Object.keys(retired).filter(key => key in snapshot)
   if (present.length === 0) {
@@ -567,7 +580,7 @@ export function applyRetiredSpellings(
       value === null ? asReset(retired[key]!(null)) : retired[key]!(value)
     for (const [name, value] of Object.entries(lifted)) {
       if (takes(name)) {
-        out[name] = underWritten(out[name], value)
+        out[name] = memberUnderWritten(definition, name, out[name], value)
       }
     }
   }

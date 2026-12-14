@@ -9,7 +9,6 @@ import {
   FormatAboutConfigSchemaFactory,
   FormatDetailsConfigSchemaFactory,
   applyRetiredSpellings,
-  asWhole,
 } from '../../configuration/index.ts'
 import { feedsDisplay } from '../../util/displayChoice.ts'
 import { expandLooseSearchIndex } from '../../util/expandLooseSearchIndex.ts'
@@ -78,13 +77,12 @@ export function displayTypesFedBy(
     .map(d => d.name)
 }
 
-// v1–v4 spelt `textSearch` as `textSearching`, with members of other names.
-// Each lifts whole, so a member the entry also spells currently wins outright.
+// v1–v4 spelt `textSearch` as `textSearching`, with members of other names
 const retiredTextSearchSpellings: Record<string, RetiredSpelling> =
   Object.fromEntries(
     Object.entries(retiredTextSearchMembers).map(([old, current]) => [
       old,
-      (value: unknown) => ({ [current]: asWhole(value) }),
+      (value: unknown) => ({ [current]: value }),
     ]),
   )
 
@@ -100,20 +98,9 @@ const retiredTrackSpellings: Record<string, RetiredSpelling> = {
   ...Object.fromEntries(
     Object.entries(retiredTrackTextSearchKeys).map(([old, current]) => [
       old,
-      (value: unknown) => ({ textSearch: { [current]: asWhole(value) } }),
+      (value: unknown) => ({ textSearch: { [current]: value } }),
     ]),
   ),
-}
-
-/**
- * A raw track entry's `textSearch`, in the current spelling whichever release
- * wrote it, for a reader that has not hydrated the entry.
- */
-export function rawTextSearch(track: Record<string, unknown>) {
-  const { textSearch } = applyRetiredSpellings(retiredTrackSpellings, track)
-  return isPlainObject(textSearch)
-    ? applyRetiredSpellings(retiredTextSearchSpellings, textSearch)
-    : undefined
 }
 
 /**

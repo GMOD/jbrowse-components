@@ -1,3 +1,4 @@
+import { currentTextSearch } from '@jbrowse/add-track-core'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import PluginManager from '../../PluginManager.ts'
@@ -7,7 +8,6 @@ import {
 } from '../../configuration/index.ts'
 import TextSearchAdapterType from '../TextSearchAdapterType.ts'
 import TrackType from '../TrackType.ts'
-import { rawTextSearch } from './baseTrackConfig.ts'
 import { createBaseTrackConfig } from './index.ts'
 
 // Registration order mirrors products/jbrowse-desktop/src/corePlugins.ts:
@@ -126,7 +126,7 @@ test("v4's textSearching moves into textSearch member by member", () => {
 
 test('a raw entry reads its current adapter whole over a v4 one', () => {
   expect(
-    rawTextSearch({
+    currentTextSearch({
       textSearch: { adapter: { uri: 'new.ix' } },
       textSearching: {
         textSearchAdapter: { ixFilePath: { uri: 'old.ix' } },
@@ -134,4 +134,19 @@ test('a raw entry reads its current adapter whole over a v4 one', () => {
       },
     }),
   ).toEqual({ adapter: { uri: 'new.ix' }, attributes: ['Name'] })
+})
+
+test("a track loads v4's textSearching adapter over v1.3's track-level one", () => {
+  const v13Adapter = 'textSearchAdapter'
+  const conf = trackConfigSchema().create({
+    trackId: 'both',
+    type: 'FeatureTrack',
+    [v13Adapter]: { type: 'TrixTextSearchAdapter', uri: 'v13.ix' },
+    textSearching: {
+      textSearchAdapter: { type: 'TrixTextSearchAdapter', uri: 'v4.ix' },
+    },
+  })
+  expect(readConfObject(conf, ['textSearch', 'adapter'])).toMatchObject({
+    uri: 'v4.ix',
+  })
 })

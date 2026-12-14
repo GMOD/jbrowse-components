@@ -165,21 +165,6 @@ function asTable(input: readonly Feature[] | FeatureTable): FeatureTable
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/featureTable.ts)
 
-### asWhole
-
-`value`, marked as a lift's answer that a value the snapshot already spells
-replaces whole rather than member by member, where merging the two would make a
-chimera: a v4 search adapter's `ixFilePath` under a current adapter's `uri`
-would search the old index.
-
-```ts
-import { asWhole } from '@jbrowse/core/configuration'
-
-function asWhole<T>(value: T): T
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/configuration/snapshotPreprocess.ts)
-
 ### Band
 
 One band of a display's vertical stack — a coverage histogram, an arc strip, a

@@ -1,3 +1,4 @@
+import { currentTextSearch } from '@jbrowse/add-track-core'
 import { getSnapshot, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 import {
@@ -6,7 +7,6 @@ import {
   readConfObject,
 } from '../configuration/index.ts'
 import { adapterConfigCacheKey } from '../data_adapters/dataAdapterCache.ts'
-import { rawTextSearch } from '../pluggableElementTypes/models/baseTrackConfig.ts'
 import { checkAbortSignal, isAbortException } from '../util/aborting.ts'
 import { isObject } from '../util/objectUtils.ts'
 import {
@@ -159,7 +159,7 @@ export default class TextSearchManager {
   ) {
     return confs
       .filter(conf => {
-        const adapter = rawTextSearch(
+        const adapter = currentTextSearch(
           isStateTreeNode(conf) ? getSnapshot(conf) : conf,
         )?.adapter
         const indexNames = isObject(adapter) ? adapter.assemblyNames : undefined

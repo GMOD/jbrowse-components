@@ -5,7 +5,6 @@ export {
   defaultIndexingPolicy,
   indexableAdapters,
   isSupportedIndexingAdapter,
-  currentTextSearch,
   trackIndexingPolicy,
   withCurrentTextSearch,
 } from './util.ts'
@@ -19,13 +18,13 @@ export type {
   IndexerOptions,
   IndexingPolicy,
   LocalPathLocation,
-  TextSearch,
-  TextSearchSpellings,
+  TypedTextSearch,
   Track,
   UriLocation,
   VcfAdapter,
   VcfTabixAdapter,
 } from './util.ts'
+export { type TextSearch, currentTextSearch } from '@jbrowse/add-track-core'
 export {
   createReadlineInterface,
   getLocalOrRemoteStream,

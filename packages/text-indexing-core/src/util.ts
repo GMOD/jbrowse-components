@@ -1,7 +1,6 @@
-import {
-  retiredTextSearchMembers,
-  retiredTrackTextSearchKeys,
-} from '@jbrowse/add-track-core'
+import { currentTextSearch } from '@jbrowse/add-track-core'
+
+import type { TextSearch } from '@jbrowse/add-track-core'
 
 export interface UriLocation {
   uri: string
@@ -40,22 +39,15 @@ export interface VcfAdapter {
   vcfLocation: Loc
 }
 
-/**
- * A track's `textSearch` settings, as a config file spells them, its search
- * index typed `A`.
- */
-export interface TextSearch<A = unknown> {
-  attributes?: string[]
-  excludeTypes?: string[]
-  includeTypes?: string[]
+/** A track's `textSearch`, its search index typed `A`. */
+export interface TypedTextSearch<A> extends TextSearch {
   adapter?: A
-  [key: string]: unknown
 }
 
 export interface Track<A = unknown> {
   type?: string
   adapter?: { type: string; [key: string]: unknown }
-  textSearch?: TextSearch<A>
+  textSearch?: TypedTextSearch<A>
   /** v4's spelling of `textSearch`, which `currentTextSearch` reads */
   textSearching?: Record<string, unknown>
   /** v1.3's spelling of `textSearch.adapter` */
@@ -104,61 +96,8 @@ export const defaultIndexingPolicy: IndexingPolicy = {
   attributes: defaultAttributesToIndex,
 }
 
-const textSearchRenames: Record<string, string> = retiredTextSearchMembers
-const trackKeyRenames: Record<string, string> = retiredTrackTextSearchKeys
-
-/** The keys a track has spelt its text search settings under, by release. */
-export interface TextSearchSpellings<A = unknown> {
-  textSearch?: TextSearch<A>
-  /** v4's spelling of `textSearch` */
-  textSearching?: Record<string, unknown>
-  /** v1.3's spelling of `textSearch.adapter` */
-  textSearchAdapter?: unknown
-  /** v1.3's spelling of `textSearch.attributes` */
-  textSearchIndexingAttributes?: unknown
-}
-
-// `bag`'s members under their current names, a current name winning over the
-// old one beside it; the members `renames` does not name stay when `keep`
-function inCurrentNames(
-  bag: object | undefined,
-  renames: Record<string, string>,
-  keep: boolean,
-) {
-  const entries = Object.entries(bag ?? {})
-  return {
-    ...Object.fromEntries(
-      entries.flatMap(([key, value]) =>
-        Object.hasOwn(renames, key) ? [[renames[key], value]] : [],
-      ),
-    ),
-    ...Object.fromEntries(
-      keep ? entries.filter(([key]) => !Object.hasOwn(renames, key)) : [],
-    ),
-  }
-}
-
-/**
- * A raw track entry's `textSearch`, with v4's `textSearching` and v1.3's
- * track-level keys read in under the current names, as the app's `retired`
- * lift loads them: each member whole, the newest spelling winning.
- */
-export function currentTextSearch<A>(
-  track: TextSearchSpellings<A>,
-): TextSearch<A> | undefined {
-  const { textSearch, textSearching } = track
-  const v13 = inCurrentNames(track, trackKeyRenames, false)
-  return textSearch || textSearching || Object.keys(v13).length
-    ? {
-        ...v13,
-        ...inCurrentNames(textSearching, textSearchRenames, true),
-        ...inCurrentNames(textSearch, textSearchRenames, true),
-      }
-    : undefined
-}
-
 /** `track` respelt, its older text search keys folded into `textSearch`. */
-export function withCurrentTextSearch<A, T extends Track<A>>(track: T) {
+export function withCurrentTextSearch<T extends Track>(track: T) {
   const {
     textSearching,
     textSearchAdapter,

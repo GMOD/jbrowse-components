@@ -99,7 +99,6 @@ export {
 export { fillLocations } from './fillLocations.ts'
 export {
   applyRetiredSpellings,
-  asWhole,
   canonicalSpelling,
   declaredSnapshot,
   liftRetiredSpellings,
