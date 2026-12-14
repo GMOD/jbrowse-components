@@ -639,4 +639,19 @@ describe('parseSlotMeta, through the constant index', () => {
       ).enumValues,
     ).toEqual(['base', 'codon'])
   })
+
+  test('a description joining a named list reads as the text it builds', () => {
+    const constants = buildEnumConstantIndex([
+      sourceFile(
+        'slot-joined.ts',
+        `const UNITS_T25 = ['base', 'codon'] as const`,
+      ),
+    ])
+    expect(
+      parseSlotMeta(
+        `{ type: 'stringEnum', model: types.enumeration('Unit', UNITS_T25), description: UNITS_T25.join(' or ') }`,
+        { constants, locals: new Map() },
+      ).description,
+    ).toBe('base or codon')
+  })
 })

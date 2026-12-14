@@ -10193,12 +10193,13 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
-    "MultiWayLaneTrackScale": {
-      "title": "MultiWayLaneTrackScale",
+    "YScale2": {
+      "title": "YScale",
       "type": "object",
       "x-closed": true,
       "properties": {
         "type": {
+          "description": "linear or log or symlog.",
           "default": "linear",
           "if": {
             "type": "null"
@@ -10212,6 +10213,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "domainMin": {
+          "description": "pinned bottom of the axis; unset autoscales.",
           "if": {
             "type": "null"
           },
@@ -10220,6 +10222,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "domainMax": {
+          "description": "pinned top of the axis; unset autoscales.",
           "if": {
             "type": "null"
           },
@@ -10228,6 +10231,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "zero": {
+          "description": "an autoscaled linear or symlog axis reaches 0; off, it spans the loaded values.",
           "default": true,
           "if": {
             "type": "null"
@@ -10237,6 +10241,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fenceQuantile": {
+          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, where a color ramp's domainQuantile clips at the quantile itself.",
           "default": 0.99,
           "if": {
             "type": "null"
@@ -10246,6 +10251,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "constant": {
+          "description": "width of symlog's linear region around zero.",
           "default": 0,
           "if": {
             "type": "null"
@@ -10270,7 +10276,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/MultiWayLaneTrackScale"
+            "$ref": "#/$defs/YScale2"
           }
         }
       },
@@ -15078,7 +15084,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       ]
     },
-    "YScale2": {
+    "YScale3": {
       "title": "YScale",
       "type": "object",
       "x-closed": true,
@@ -15179,7 +15185,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "type": "null"
               },
               "else": {
-                "$ref": "#/$defs/YScale2"
+                "$ref": "#/$defs/YScale3"
               }
             },
             "axis": {
@@ -17069,7 +17075,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       ]
     },
-    "YScale3": {
+    "YScale4": {
       "title": "YScale",
       "type": "object",
       "x-closed": true,
@@ -17161,7 +17167,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/YScale3"
+            "$ref": "#/$defs/YScale4"
           }
         },
         "axis": {

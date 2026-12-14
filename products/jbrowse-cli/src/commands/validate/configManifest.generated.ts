@@ -6491,11 +6491,11 @@ export const configManifest: ConfigManifest = {
                   "subSlots": [
                     {
                       "name": "scale",
-                      "type": "MultiWayLaneTrackScaleConfigurationSchema",
+                      "type": "YScaleConfigurationSchema",
                       "subSlots": [
                         {
                           "name": "type",
-                          "type": "MultiWayLaneTrackScaleType"
+                          "type": "YScaleType"
                         },
                         {
                           "name": "domainMin",
@@ -6518,8 +6518,9 @@ export const configManifest: ConfigManifest = {
                           "type": "number"
                         }
                       ],
-                      "schema": "MultiWayLaneTrackScale",
-                      "writes": "members"
+                      "schema": "YScale",
+                      "writes": "members",
+                      "scaleFence": "fenceQuantile"
                     }
                   ],
                   "schema": "MultiWayLaneTrackY",

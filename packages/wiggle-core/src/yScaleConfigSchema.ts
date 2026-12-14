@@ -7,6 +7,11 @@ export interface YScaleOptions {
   fenceQuantile?: number
   /** `scale.constant`'s default */
   constant?: number
+  /**
+   * Whether the scale takes `share`: off for one nothing beside it can
+   * autoscale with, such as a multi-way lane track's, shared by its own lanes
+   */
+  shareable?: boolean
 }
 
 /**
@@ -27,6 +32,7 @@ export interface YScaleOptions {
 export function yScaleSchema({
   fenceQuantile = 1,
   constant = 0,
+  shareable = true,
 }: YScaleOptions) {
   return ConfigurationSchema(
     'YScale',
@@ -104,18 +110,22 @@ export function yScaleSchema({
         description: "width of symlog's linear region around zero",
         advanced: true,
       },
-      /**
-       * #slot
-       * A name shared by the tracks whose axes autoscale together: each
-       * unpinned end spans the data of every track in the view naming the
-       * same one. A pinned end stays this track's own. The axis panel's
-       * "Share axis with" writes it.
-       */
-      share: {
-        type: 'maybeString',
-        description: 'tracks giving the same name share an autoscaled axis',
-      },
+      ...(shareable ? shareSlot : {}),
     },
     { closed: true, scaleFence: 'fenceQuantile' },
   )
 }
+
+/**
+ * #slot share
+ * A name shared by the tracks whose axes autoscale together: each unpinned
+ * end spans the data of every track in the view naming the same one. A
+ * pinned end stays this track's own. The axis panel's "Share axis with"
+ * writes it.
+ */
+const shareSlot = {
+  share: {
+    type: 'maybeString',
+    description: 'tracks giving the same name share an autoscaled axis',
+  },
+} as const

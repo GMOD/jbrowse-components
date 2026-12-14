@@ -139,6 +139,8 @@ function applySlotProperty(
     meta.type = node.text
   } else if (key === 'description' && ts.isStringLiteralLike(node)) {
     meta.description = node.text
+  } else if (key === 'description' && joinedConstant(constants, node)) {
+    meta.description = joinedConstant(constants, node)
   } else if (key === 'defaultValue') {
     meta.defaultValue = renderDefault(constants, node)
   } else if (key === 'model') {
@@ -170,6 +172,23 @@ function applySlotProperty(
     return false
   }
   return true
+}
+
+// A description written as a string constant's members joined,
+// `VALUE_SCALE_TYPES.join(' or ')`, as the text it evaluates to.
+function joinedConstant(constants: ConstantIndex, node: ts.Expression) {
+  const callee = ts.isCallExpression(node) ? node.expression : undefined
+  const [sep] = ts.isCallExpression(node) ? node.arguments : []
+  const values =
+    callee &&
+    ts.isPropertyAccessExpression(callee) &&
+    callee.name.text === 'join' &&
+    ts.isIdentifier(callee.expression)
+      ? enumConstantValues(constants, callee.expression.text)
+      : undefined
+  return values && sep && ts.isStringLiteralLike(sep)
+    ? values.join(sep.text)
+    : undefined
 }
 
 // The values of a `types.enumeration('Name', ['a', 'b'])` model, so a stringEnum
