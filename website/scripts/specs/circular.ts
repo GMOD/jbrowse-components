@@ -24,7 +24,7 @@ const DENSITY_RING = {
 }
 
 function circularSyntenyView(
-  displayedRegionNames: string[],
+  regions: string[],
   tracks: unknown[],
   extra: Record<string, unknown> = {},
 ) {
@@ -33,7 +33,7 @@ function circularSyntenyView(
       {
         type: 'CircularView',
         assembly: ['hg38', 'mm39'],
-        displayedRegionNames,
+        regions,
         height: 780,
         filter: [{ field: 'length', gte: 100000 }],
         tracks,
@@ -242,16 +242,19 @@ export const circularSpecs: ScreenshotSpec[] = [
         {
           type: 'CircularView',
           assembly: ['hg38', 'panTro6'],
-          displayedRegionNames: {
-            hg38: [...HUMAN_AUTOSOMES, 'chrX'],
-            panTro6: [
-              'chr1',
-              'chr2A',
-              'chr2B',
-              ...HUMAN_AUTOSOMES.slice(2),
-              'chrX',
-            ],
-          },
+          regions: [
+            { assembly: 'hg38', refNames: [...HUMAN_AUTOSOMES, 'chrX'] },
+            {
+              assembly: 'panTro6',
+              refNames: [
+                'chr1',
+                'chr2A',
+                'chr2B',
+                ...HUMAN_AUTOSOMES.slice(2),
+                'chrX',
+              ],
+            },
+          ],
           height: 780,
           filter: [{ field: 'length', gte: 100000 }],
           encoding: { color: 'strand' },
@@ -290,7 +293,7 @@ export const circularSpecs: ScreenshotSpec[] = [
         {
           type: 'CircularView',
           assembly: ['TAIR10', 'Brapa'],
-          displayedRegionNames: { TAIR10: ['Chr4'] },
+          regions: [{ assembly: 'TAIR10', refNames: ['Chr4'] }],
           height: 780,
           filter: [{ field: 'length', gte: 1000 }],
           tracks: ['Brapa_to_TAIR10'],

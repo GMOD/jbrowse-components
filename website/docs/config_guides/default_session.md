@@ -34,8 +34,8 @@ the config's `tracks` array already showing:
 
 - `assembly` and `loc` resolve when the view attaches. [](/docs/automating)
   lists every field a view takes (`grow`, `highlight`, `tracklist`, `nav`,
-  `displayedRegionNames` for a whole-genome view of chosen chromosomes) and the
-  view settings that go on the same object.
+  `regions` for a whole-genome view of chosen chromosomes) and the view settings
+  that go on the same object.
 - **A track entry can be an object** when it needs a display option:
   `{ "trackId": "volvox_genes", "height": 200 }` opens the track at that height,
   and any slot the display defines works there.

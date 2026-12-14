@@ -88,7 +88,7 @@ export interface CreateViewStateBaseOptions {
   localFiles?: LocalFileInput
   /**
    * The ring to open, written flat the way a session spec or a config's view is
-   * (ADR-099): which chromosomes it is drawn from (`displayedRegionNames`),
+   * (ADR-099): which chromosomes it is drawn from (`regions`),
    * which tracks to show (`tracks`), `autoDiagonalize`, and any of the view's
    * own settings beside them (`height`). `type` and `assembly` are filled in.
    *
@@ -103,8 +103,8 @@ export interface CreateViewStateBaseOptions {
 // view field a host reaches for; the managed component expresses the same
 // through `view` alone
 export interface ViewStateOptions extends CreateViewStateBaseOptions {
-  /** sugar for `view.displayedRegionNames`. Wins over it */
-  displayedRegionNames?: string[]
+  /** sugar for `view.regions`. Wins over it */
+  regions?: string[]
   /** a session you author, checked against the session model's shape */
   defaultSession?: SessionSnapshot
   /**
@@ -168,7 +168,7 @@ export default async function createViewState(
     plugins = [],
     makeWorkerInstance,
     view: authored,
-    displayedRegionNames,
+    regions,
     localFiles,
   } = opts
   const assemblies = [assembly].flat()
@@ -181,12 +181,11 @@ export default async function createViewState(
   // the view's own preprocessor sorts these into what it lays out by and what
   // it restores (ADR-099)
   const launch =
-    authored !== undefined || displayedRegionNames !== undefined
+    authored !== undefined || regions !== undefined
       ? {
           ...authored,
           assembly: assemblyNames,
-          displayedRegionNames:
-            displayedRegionNames ?? authored?.displayedRegionNames,
+          regions: regions ?? authored?.regions,
         }
       : undefined
   const { model, pluginManager } = await createModel(
@@ -267,8 +266,8 @@ export default async function createViewState(
   const positioned =
     view.displayedRegions.length > 0 || view.pendingLaunch !== undefined
   const ownSession = opts.defaultSession ?? opts.session
-  if ((ownSession && displayedRegionNames !== undefined) || !positioned) {
-    view.setLaunch({ assembly: assemblyNames, displayedRegionNames })
+  if ((ownSession && regions !== undefined) || !positioned) {
+    view.setLaunch({ assembly: assemblyNames, regions })
   }
   notifyPluginLoadFailures(stateTree.session, pluginManager.installFailures)
   return stateTree

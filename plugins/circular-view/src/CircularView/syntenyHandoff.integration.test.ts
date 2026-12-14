@@ -94,7 +94,7 @@ test('a linear view of each genome takes that genome’s rings and chord tracks'
 test('the circle and the linear synteny view open each other with their color', async () => {
   const session = sessionWithTracks()
   const view = await circle(session, {
-    displayedRegionNames: { A: ['a1'] },
+    regions: [{ assembly: 'A', refNames: ['a1'] }],
     tracks: ['aln', 'genesA'],
     encoding: { color: 'query' },
     filter: [{ field: 'length', gte: 50 }],

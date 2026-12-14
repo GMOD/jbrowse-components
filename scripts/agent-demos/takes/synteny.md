@@ -163,13 +163,12 @@ Two things the Desktop trial taught, both of which an agent will hit:
   waiting at 118 s and the call timed out while the app kept working. The agent
   has to park the promise on `globalThis` and return, then screenshot later; the
   views were fine.
-- **Restrict the dotplot to the arms.** Without `displayedRegionNames` both axes
-  interleave 350 unplaced scaffolds and the top third of the plot is a hairball
-  of `Un_` rows. With
-  `displayedRegionNames: ['chr2L','chr2R','chr3L','chr3R','chr4','chrX']` on
-  both axes the plot is one diagonal, with the reverse-strand blocks legible as
-  blue ticks at 2R and X. The alias names work there because the config carries
-  the chromAlias file.
+- **Restrict the dotplot to the arms.** Without `regions` both axes interleave
+  350 unplaced scaffolds and the top third of the plot is a hairball of `Un_`
+  rows. With `regions: ['chr2L','chr2R','chr3L','chr3R','chr4','chrX']` on both
+  axes the plot is one diagonal, with the reverse-strand blocks legible as blue
+  ticks at 2R and X. The alias names work there because the config carries the
+  chromAlias file.
 
 ## Rehearsal, 2026-09-01
 

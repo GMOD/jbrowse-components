@@ -30,7 +30,7 @@ const CHROMOSOME_FILTER_HELP =
  * A picker is the obvious shape and the wrong one: the assemblies this exists
  * for are the fragmented ones, so the list to pick from is hundreds of names
  * long and the useful selections are patterns over it rather than hand-checked
- * sets. What goes in the box is exactly what `displayedRegionNames` carries in
+ * sets. What goes in the box is exactly what `regions` carries in
  * a session spec, so the UI and the spec are the same strings.
  *
  * The placeholder is the entire documentation, deliberately. An empty box is

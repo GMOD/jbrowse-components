@@ -202,7 +202,7 @@
         "views": [
           {
             "assembly": "GCF_000001735.4",
-            "displayedRegionNames": ["chr1", "chr2", "chr3", "chr4", "chr5"]
+            "regions": ["chr1", "chr2", "chr3", "chr4", "chr5"]
           },
           {
             "assembly": "GCF_000309985.3"

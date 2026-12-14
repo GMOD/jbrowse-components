@@ -598,9 +598,9 @@ client gives you, never through `window.require`:
   `LinearReadCloudDisplay` are aliases of it, not types to `replaceDisplay` to.
 - A view's launch keys go directly on the view object in a spec or a snapshot;
   the v4 `init: { ... }` nesting is unwrapped with a warning.
-- Synteny and dotplot rows each take `loc` and `displayedRegionNames`, in a
-  spec's views, loaded by `jb.loadSessionSpec` or opened by `jb.addView`, so an
-  axis is navigated declaratively.
+- Synteny and dotplot rows each take `loc` and `regions`, in a spec's views,
+  loaded by `jb.loadSessionSpec` or opened by `jb.addView`, so an axis is
+  navigated declaratively.
 
 ## In a browser
 

@@ -214,31 +214,11 @@ color means one dS wherever the view goes; the menu has no field for them:
         "views": [
           {
             "assembly": "oat",
-            "displayedRegionNames": [
-              "4A",
-              "4C",
-              "4D",
-              "5A",
-              "5C",
-              "5D",
-              "7A",
-              "7C",
-              "7D"
-            ]
+            "regions": ["4A", "4C", "4D", "5A", "5C", "5D", "7A", "7C", "7D"]
           },
           {
             "assembly": "oat",
-            "displayedRegionNames": [
-              "4A",
-              "4C",
-              "4D",
-              "5A",
-              "5C",
-              "5D",
-              "7A",
-              "7C",
-              "7D"
-            ]
+            "regions": ["4A", "4C", "4D", "5A", "5C", "5D", "7A", "7C", "7D"]
           }
         ],
         "tracks": ["oat_homoeologs"],

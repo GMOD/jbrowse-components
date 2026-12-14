@@ -140,11 +140,6 @@ function shorthandSpec(
   }
 }
 
-// where an init key is not spelled the way the URL param that set it is
-const URL_PARAM_FOR_INIT_KEY: Record<string, string | undefined> = {
-  displayedRegionNames: 'regions',
-}
-
 /**
  * The spec a `&hubURL=` link describes, read by both jbrowse-web's loader and
  * parseSessionSpecUrl. A track hub is a session connection; `&sessionTracks=`
@@ -163,9 +158,7 @@ export function hubLinkSpec(
   init: Omit<ViewSpec, 'type'>,
   sessionTracks?: Record<string, unknown>[],
 ) {
-  const carried = Object.keys(init).map(
-    key => `&${URL_PARAM_FOR_INIT_KEY[key] ?? key}=`,
-  )
+  const carried = Object.keys(init).map(key => `&${key}=`)
   return {
     spec: {
       sessionConnections: hubURL.map(hubConnectionSpec),

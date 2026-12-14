@@ -206,7 +206,7 @@ cat > session.json <<'JSON'
       "displayName": "Rhopilema (jellyfish) vs Ephydatia (sponge)",
       "views": [
         { "assembly": "RES" },
-        { "assembly": "EMU", "displayedRegionNames": ["EMU*"] }
+        { "assembly": "EMU", "regions": ["EMU*"] }
       ],
       "tracks": ["RES_EMU"],
       "encoding": { "color": "gene_group" },
@@ -218,12 +218,12 @@ cat > session.json <<'JSON'
       "type": "LinearSyntenyView",
       "displayName": "Comb jellies, jellyfish, amphioxus, sponges",
       "views": [
-        { "assembly": "BIN", "displayedRegionNames": ["BIN*"] },
-        { "assembly": "HCA", "displayedRegionNames": ["HCA*"] },
-        { "assembly": "RES", "displayedRegionNames": ["RES*"] },
-        { "assembly": "BFL", "displayedRegionNames": ["BFL*"] },
-        { "assembly": "EMU", "displayedRegionNames": ["EMU*"] },
-        { "assembly": "CLAa", "displayedRegionNames": ["CLA*_hapA"] }
+        { "assembly": "BIN", "regions": ["BIN*"] },
+        { "assembly": "HCA", "regions": ["HCA*"] },
+        { "assembly": "RES", "regions": ["RES*"] },
+        { "assembly": "BFL", "regions": ["BFL*"] },
+        { "assembly": "EMU", "regions": ["EMU*"] },
+        { "assembly": "CLAa", "regions": ["CLA*_hapA"] }
       ],
       "tracks": [
         ["BIN_HCA"],

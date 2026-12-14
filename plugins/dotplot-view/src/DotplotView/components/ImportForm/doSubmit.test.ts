@@ -13,7 +13,7 @@ const track = (trackId: string) =>
   }) as unknown as AnyConfigurationModel
 
 interface Launch {
-  views: { assembly: string; displayedRegionNames: string[] }[]
+  views: { assembly: string; regions: string[] }[]
   tracks?: string[]
   autoDiagonalize?: boolean
 }
@@ -187,7 +187,7 @@ describe('doSubmit', () => {
     expect(calls.init).toBeUndefined()
   })
 
-  test('a glob per axis reaches the init as displayedRegionNames', () => {
+  test('a glob per axis reaches the init as regions', () => {
     const { calls, model, session } = setup({ type: 'none' })
     doSubmit({
       model,
@@ -199,8 +199,8 @@ describe('doSubmit', () => {
     })
     expect(calls.init).toEqual({
       views: [
-        { assembly: 'hg002v1.2', displayedRegionNames: ['*_MATERNAL'] },
-        { assembly: 'hg002v1.2', displayedRegionNames: ['*_PATERNAL'] },
+        { assembly: 'hg002v1.2', regions: ['*_MATERNAL'] },
+        { assembly: 'hg002v1.2', regions: ['*_PATERNAL'] },
       ],
     })
   })
@@ -216,8 +216,8 @@ describe('doSubmit', () => {
     })
     expect(calls.init).toEqual({
       views: [
-        { assembly: 'hg38', displayedRegionNames: ['chr1'] },
-        { assembly: 'mm10', displayedRegionNames: [] },
+        { assembly: 'hg38', regions: ['chr1'] },
+        { assembly: 'mm10', regions: [] },
       ],
     })
   })
@@ -233,8 +233,8 @@ describe('doSubmit', () => {
     })
     expect(calls.init).toEqual({
       views: [
-        { assembly: 'hg38', displayedRegionNames: ['chr1', 'chr2'] },
-        { assembly: 'mm10', displayedRegionNames: [] },
+        { assembly: 'hg38', regions: ['chr1', 'chr2'] },
+        { assembly: 'mm10', regions: [] },
       ],
     })
   })
@@ -260,8 +260,8 @@ describe('doSubmit', () => {
     doSubmit({ model, session, assemblyX: 'hg38', assemblyY: 'mm10' })
     expect(calls.init).toEqual({
       views: [
-        { assembly: 'hg38', displayedRegionNames: [] },
-        { assembly: 'mm10', displayedRegionNames: [] },
+        { assembly: 'hg38', regions: [] },
+        { assembly: 'mm10', regions: [] },
       ],
       tracks: ['picked'],
       autoDiagonalize: true,

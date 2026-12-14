@@ -222,7 +222,7 @@ no em-dashes.
     `scripts/hosted_assembly.py` for a build script, its absolutized output
     for a page's fence (`ld_mosquitoes.md`).
   - A GenArk hub's `refNameColumnHeaderName: "ucsc"` makes UCSC names
-    canonical, so a spec's `displayedRegionNames` says `chr12`, not the NCBI
+    canonical, so a spec's `regions` says `chr12`, not the NCBI
     name.
 
 ### Before adding a locus

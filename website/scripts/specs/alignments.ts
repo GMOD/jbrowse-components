@@ -629,7 +629,7 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     url: lgvSession(DEMO_CONFIG, {
       assembly: 'hg38',
       // the 24 main chromosomes; alt contigs would take width as slivers
-      displayedRegionNames: [
+      regions: [
         ...Array.from({ length: 22 }, (_, i) => `chr${i + 1}`),
         'chrX',
         'chrY',

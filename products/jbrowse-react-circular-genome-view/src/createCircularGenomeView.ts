@@ -53,7 +53,7 @@ export interface CircularGenomeViewState {
    * empty list means the whole assembly, which is also what omitting it at
    * build time means.
    */
-  displayedRegionNames?: string[]
+  regions?: string[]
   /**
    * In-memory files, `name -> bytes`, that `tracks` may then refer to by that
    * name as if it were a URL — for a host whose data lives in a process rather
@@ -79,7 +79,7 @@ export interface CreateCircularGenomeViewOptions extends CircularGenomeViewState
    */
   assembly: AssemblyInput
   /**
-   * A saved session to open instead of `tracks`/`displayedRegionNames` — what
+   * A saved session to open instead of `tracks`/`regions` — what
    * `onSessionChange` handed you, or a {@link decodeSession} of a URL param.
    * Named for what it is: this is the restore slot, not a default the user's
    * own state layers on top of. A build-time input too: it describes a whole
@@ -165,13 +165,11 @@ export function createCircularGenomeView(
     },
     launchFor: (
       stated: CircularGenomeViewState,
-      { displayedRegionNames }: CircularGenomeViewState,
+      { regions }: CircularGenomeViewState,
     ) =>
-      stated.displayedRegionNames && displayedRegionNames
+      stated.regions && regions
         ? {
-            displayedRegionNames: displayedRegionNames.length
-              ? displayedRegionNames
-              : undefined,
+            regions: regions.length ? regions : undefined,
           }
         : undefined,
     build: ({ resolved, tracks, localFiles, view }) =>

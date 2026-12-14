@@ -18,7 +18,7 @@ export interface LaunchCircularViewArgs
       | 'displayedRegions'
       | 'tracks'
       | 'assembly'
-      | 'displayedRegionNames'
+      | 'regions'
     >,
     CircularViewCommands {
   session: AbstractViewContainer

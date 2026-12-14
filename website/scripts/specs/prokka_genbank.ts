@@ -35,7 +35,7 @@ export const prokkaGenbankSpecs: ScreenshotSpec[] = [
         {
           type: 'CircularView',
           assembly: 'sakai',
-          displayedRegionNames: ['NC_002128.1'],
+          regions: ['NC_002128.1'],
           height: 780,
           tracks: [{ trackId: 'sakai_prokka', height: 200 }],
         },

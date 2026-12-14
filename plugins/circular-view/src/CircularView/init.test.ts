@@ -47,10 +47,10 @@ async function setup(init: Record<string, unknown>, assemblies = ['volvox']) {
   return { session, view }
 }
 
-test('displayedRegionNames restricts the circle, in the order given', async () => {
+test('regions restricts the circle, in the order given', async () => {
   const { view } = await setup({
     assembly: 'volvox',
-    displayedRegionNames: ['ctgB'],
+    regions: ['ctgB'],
   })
   expect(view.displayedRegions.map(r => r.refName)).toEqual(['ctgB'])
 })
@@ -58,16 +58,16 @@ test('displayedRegionNames restricts the circle, in the order given', async () =
 // selectNamedRegions drops names that match nothing, so a typo used to hand
 // setDisplayedRegions an empty list — which drops the view to its import form,
 // with `init` already consumed and nothing left to rebuild the figure from
-test('a displayedRegionNames that matches nothing keeps the whole assembly', async () => {
+test('a regions list that matches nothing keeps the whole assembly', async () => {
   const { session, view } = await setup({
     assembly: 'volvox',
-    displayedRegionNames: ['chrTypo'],
+    regions: ['chrTypo'],
   })
   expect(view.displayedRegions.map(r => r.refName)).toEqual(['ctgA', 'ctgB'])
   expect(view.showImportForm).toBe(false)
   expect(
     session.snackbarMessages.map((m: { message: string }) => m.message),
-  ).toEqual([expect.stringMatching(/matched no regions/)])
+  ).toEqual([expect.stringMatching(/regions matched nothing/)])
 })
 
 // init is transient once the figure exists: postProcessSnapshot strips it, so
@@ -132,9 +132,9 @@ test('an assembly named by its alias too draws each chromosome once', async () =
   ).toEqual(['volvox:ctgA', 'volvox:ctgB'])
 })
 
-test('displayedRegionNames restricts each assembly it names', async () => {
+test('regions restricts each assembly it names', async () => {
   const { view } = await setup(
-    { assembly: ['volvox', 'volvox2'], displayedRegionNames: ['ctgB'] },
+    { assembly: ['volvox', 'volvox2'], regions: ['ctgB'] },
     ['volvox', 'volvox2'],
   )
   expect(
@@ -142,11 +142,11 @@ test('displayedRegionNames restricts each assembly it names', async () => {
   ).toEqual(['volvox:ctgB', 'volvox2:ctgB'])
 })
 
-test('displayedRegionNames keyed by assembly restricts only the ones it names', async () => {
+test('regions per assembly restricts only the ones it names', async () => {
   const { session, view } = await setup(
     {
       assembly: ['volvox', 'volvox2'],
-      displayedRegionNames: { volvox2: ['ctgB'] },
+      regions: [{ assembly: 'volvox2', refNames: ['ctgB'] }],
     },
     ['volvox', 'volvox2'],
   )

@@ -7,7 +7,7 @@ import type { LinearGenomeViewPanelInit } from '@jbrowse/plugin-linear-genome-vi
 export type { ExportSvgOptions } from '@jbrowse/plugin-linear-genome-view'
 
 // A panel is an LGV, so it takes the LGV's own launch keys and props
-// (highlight, displayedRegionNames, trackLabels, …); the LGV's partition sorts
+// (highlight, regions, trackLabels, …); the LGV's partition sorts
 // them and reports a typo.
 export type BreakpointSplitViewInitView = LinearGenomeViewPanelInit
 

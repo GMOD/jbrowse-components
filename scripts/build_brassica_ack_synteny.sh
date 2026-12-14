@@ -246,7 +246,7 @@ config = {
         'views': [{
             'type': 'DotplotView',
             'views': [
-                {'assembly': at, 'displayedRegionNames': ['chr1', 'chr2', 'chr3', 'chr4', 'chr5']},
+                {'assembly': at, 'regions': ['chr1', 'chr2', 'chr3', 'chr4', 'chr5']},
                 {'assembly': br},
             ],
             'tracks': [f'arabidopsis_{name}_ack'],

@@ -37,7 +37,7 @@ type SyntenyLaunch = LaunchInput<LinearSyntenyViewCommands> & {
 }
 
 // The regions one genome row opens on: its assembly's whole set, or the subset
-// `displayedRegionNames` picks out. Resolved here rather than left to the row's
+// `regions` picks out. Resolved here rather than left to the row's
 // own LGV init because the row is built from a snapshot — `displayedRegions` is
 // a prop of that snapshot, and a second pass that rewrote it afterwards would
 // be a visible reflow through the whole-genome state on every launch.
@@ -115,14 +115,9 @@ async function buildViews(
           // The row's own subset, or the whole genome. A name list that resolves
           // to nothing falls back rather than blanking the row: an empty LGV
           // renders as a broken panel, the same choice the circular view makes.
-          displayedRegions: rowRegions(
-            asm,
-            v.assembly,
-            v.displayedRegionNames,
-            message => {
-              session.notify(message, 'warning')
-            },
-          ),
+          displayedRegions: rowRegions(asm, v.assembly, v.regions, message => {
+            session.notify(message, 'warning')
+          }),
           // The row's LGV props (trackLabels, showAminoAcids, colorByFrame, …) go
           // onto its snapshot, minus the launch keys this file applies itself.
           // The LGV's own partition then takes every property it declares and
@@ -161,7 +156,7 @@ function placeRow(
       loc: viewInit.loc,
     })
   }
-  if (viewInit.displayedRegionNames?.length) {
+  if (viewInit.regions?.length) {
     view.fitAllRegions()
   } else {
     view.showAllRegionsInAssembly(viewInit.assembly)
@@ -184,7 +179,7 @@ async function applyInitViewLocsAndTracks(
         // AFTER navigation, and applied here rather than by the row's own LGV
         // init: a row is built from a snapshot and navigated by this file, so
         // nothing on the row ever runs `applyInit` and every init key that is
-        // not `loc`, `tracks` or `displayedRegionNames` had nowhere to land.
+        // not `loc`, `tracks` or `regions` had nowhere to land.
         // `highlight` is the one a spec actually reaches for -- marking the
         // same span on two rows is how a synteny figure says "this object,
         // seen twice" -- and it was being dropped in silence, which is the

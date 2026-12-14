@@ -210,7 +210,7 @@
       {
         "type": "CircularView",
         "assembly": ["hg38", "mm39"],
-        "displayedRegionNames": [
+        "regions": [
           "chr1",
           "chr2",
           "chr3",

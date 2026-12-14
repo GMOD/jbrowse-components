@@ -94,7 +94,7 @@ chromosomes, in this order, for dropping unplaced contigs or reordering. Names
 resolve through the assembly's aliases and take [globs](#glob-region-names) and
 [`genome`](#the-genome-entry). It requires `&assembly=`, is ignored when `&loc=`
 is set, and is the simple-URL form of the spec's
-[`displayedRegionNames`](#fields-every-view-takes).
+[`regions`](#fields-every-view-takes).
 
 ### &highlight=
 
@@ -382,12 +382,12 @@ launch.
   it (an MsaView's `connectedViewId`). It is the one key the launcher reserves;
   the rest of what every view takes comes from `BaseViewModel` and appears in
   each view's table below, `displayName` among them.
-- `displayedRegionNames` is the spec form of [`&regions=`](#regions): with no
-  `loc`, it restricts the whole-genome overview to these chromosomes, in this
-  order. It works on the linear genome view, the
-  [circular view](#circular-view), each axis of a [dotplot](#dotplot-view) and
-  each row of a [synteny view](#linear-synteny-view). Volvox showing its two
-  contigs, order reversed:
+- `regions` is the spec form of [`&regions=`](#regions): with no `loc`, it
+  restricts the whole-genome overview to these chromosomes, in this order. It
+  works on the linear genome view, the [circular view](#circular-view), each
+  axis of a [dotplot](#dotplot-view) and each row of a
+  [synteny view](#linear-synteny-view). Volvox showing its two contigs, order
+  reversed:
 
 ```json live config=test_data/volvox/config.json
 {
@@ -395,7 +395,7 @@ launch.
     {
       "type": "LinearGenomeView",
       "assembly": "volvox",
-      "displayedRegionNames": ["ctgB", "ctgA"],
+      "regions": ["ctgB", "ctgA"],
       "tracks": ["gff3tabix_genes"]
     }
   ]
@@ -504,10 +504,10 @@ property the state model declares.
 <!-- BEGIN GENERATED SPEC_KEYS LinearGenomeView -->
 
 **Launch keys**, resolved once on attach and then discarded, because they have
-no direct representation in the view's state — `assembly`,
-`displayedRegionNames`, `grow`, `highlight`, `loc`, `nav`, `showHitTrack`,
-`tracklist`. There are no others; a key outside this set and the table below is
-a typo, and the launcher names it in a console warning.
+no direct representation in the view's state — `assembly`, `grow`, `highlight`,
+`loc`, `nav`, `regions`, `showHitTrack`, `tracklist`. There are no others; a key
+outside this set and the table below is a typo, and the launcher names it in a
+console warning.
 
 **Properties**, which are whatever the state model declares and the view
 restores natively:
@@ -545,7 +545,7 @@ restores natively:
   fields above (or `loc`) rather than setting it yourself.
 - `displayedRegions` gives the regions the view lays out as full
   `{refName, start, end, assemblyName}` objects, which is the form for showing
-  part of a chromosome; `displayedRegionNames` names whole ones.
+  part of a chromosome; `regions` names whole ones.
 - `showCytobands` and `showTrackOutlines` default to the visitor's stored
   preference, so set them explicitly in a link that has to look the same for
   everyone.
@@ -661,9 +661,9 @@ feature" item and a feature search write
 ### Circular view
 
 The circular view shows the whole genome, so there is no `loc`. It takes
-`assembly`, `tracks`, `displayedRegionNames` (which chromosomes get an arc, in
-that order, [globs](#glob-region-names) allowed) and `height`, which sizes the
-drawing since the circle auto-fits its container.
+`assembly`, `tracks`, `regions` (which chromosomes get an arc, in that order,
+[globs](#glob-region-names) allowed) and `height`, which sizes the drawing since
+the circle auto-fits its container.
 
 ```json live config=test_data/volvox/config.json
 {
@@ -689,7 +689,7 @@ holds:
 | --- | --- |
 | `assembly` | the assembly whose chromosomes the circle draws, or the assemblies, in the order their slices are laid out — a synteny ribbon plot wants both ends of its alignments on the circle. Optional because a spec view is untyped user input; without one the view opens on its import form |
 | `autoDiagonalize` | On a circle of two genomes with a synteny track, reorder the second genome's chromosomes to follow the first's and lay them out mirrored, so the ribbons form a band of parallel arcs instead of crossing at the center. The figure is hidden behind a "Reordering chromosomes" screen during the wait. Same key and same pass as the linear synteny view's and the dotplot's |
-| `displayedRegionNames` | whole chromosomes to draw, in this order; the rest of the assembly's contigs are left off the circle. A list applies to every assembly on the circle, and `{ hg38: ['chr1'], mm39: ['chr2'] }` restricts each one separately, leaving an assembly it does not name whole |
+| `regions` | whole chromosomes to draw, in this order; the rest of the assembly's contigs are left off the circle. A list applies to every assembly on the circle, and `[{ assembly: 'hg38', refNames: ['chr1'] }]` restricts each assembly it names separately, leaving one it does not name whole |
 
 **Properties**, which are whatever the state model declares and the view
 restores natively:
@@ -747,10 +747,10 @@ dropped.
 
 - `views[0]` is the horizontal axis and `views[1]` the vertical. Each takes an
   optional `loc` to navigate that axis; omit it for a whole-genome overview.
-- Each also takes `displayedRegionNames`, which changes what the axis displays
-  at all where `loc` navigates within it. A haplotype-resolved assembly shown
-  whole interleaves both haplotypes, and `["*_hap1"]` on one axis plots one
-  haplotype against the reference. It is applied before `autoDiagonalize`.
+- Each also takes `regions`, which changes what the axis displays at all where
+  `loc` navigates within it. A haplotype-resolved assembly shown whole
+  interleaves both haplotypes, and `["*_hap1"]` on one axis plots one haplotype
+  against the reference. It is applied before `autoDiagonalize`.
 
 #### Dotplot view properties
 
@@ -840,7 +840,7 @@ both. Include `assemblyName` to tie a band to one axis of a non-self plot.
   [LGV's](#linear-genome-view) keys and launch props (`trackLabels`,
   `colorByFrame`, `showAminoAcids`), and its `tracks` entries take
   [inline display options](#advanced-track-configuration).
-- `displayedRegionNames` restricts a row to a subset of its assembly, with
+- `regions` restricts a row to a subset of its assembly, with
   [globs](#glob-region-names), so a whole-genome view can put one haplotype on
   each row (`["*_MATERNAL"]` above `["*_PATERNAL"]`). `loc` navigates within
   what a row displays and takes precedence.

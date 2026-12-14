@@ -84,7 +84,7 @@ export default function GeneDensityRing() {
       tracks={tracks}
       view={{
         height: 700,
-        displayedRegionNames: ['chr1', 'chr2', 'chrX'],
+        regions: ['chr1', 'chr2', 'chrX'],
         filter: [{ field: 'length', gte: 100_000 }],
         tracks: [
           'hg38ToMm39_gene_density',

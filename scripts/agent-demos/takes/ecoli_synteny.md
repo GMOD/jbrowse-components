@@ -33,8 +33,8 @@ mentions the other strain, which is the premise.
 
 The genark chromAlias makes the UCSC spellings (`NC_000913v3`, `NC_002695v2`)
 canonical and the RefSeq accessions aliases, so a PAF written against the hub
-FASTA names resolves either way — including in `displayedRegionNames`, which was
-checked in both spellings.
+FASTA names resolves either way — including in `regions`, which was checked in
+both spellings.
 
 ## Before filming
 

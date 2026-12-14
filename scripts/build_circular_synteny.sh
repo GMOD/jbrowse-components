@@ -184,8 +184,13 @@ config = {
         'views': [{
             'type': 'CircularView',
             'assembly': [target, query],
-            'displayedRegionNames': (
-                {target: regions, query: query_regions} if query_regions else regions
+            'regions': (
+                [
+                    {'assembly': target, 'refNames': regions},
+                    {'assembly': query, 'refNames': query_regions},
+                ]
+                if query_regions
+                else regions
             ),
             'height': 780,
             'filter': [{'field': 'length', 'gte': min_length}],

@@ -13,7 +13,7 @@ const track = (trackId: string, assemblyNames: string[]) =>
   }) as unknown as AnyConfigurationModel
 
 interface Launch {
-  views: { assembly: string; displayedRegionNames?: string[] }[]
+  views: { assembly: string; regions?: string[] }[]
   tracks: string[][]
   autoDiagonalize: boolean
 }
@@ -242,7 +242,7 @@ test('no track, a self-alignment or a longer stack keeps the assembly order', ()
   )
 })
 
-test('a chromosome box reaches its row as displayedRegionNames', () => {
+test('a chromosome box reaches its row as regions', () => {
   const { calls, model, session } = setup({ selections: [] })
   doSubmit({
     selectedAssemblyNames: ['hg38', 'mm39'],
@@ -251,7 +251,7 @@ test('a chromosome box reaches its row as displayedRegionNames', () => {
     session,
   })
   expect(calls.launch?.views).toEqual([
-    { assembly: 'hg38', displayedRegionNames: ['chr1', 'chr2'] },
+    { assembly: 'hg38', regions: ['chr1', 'chr2'] },
     { assembly: 'mm39' },
   ])
 })

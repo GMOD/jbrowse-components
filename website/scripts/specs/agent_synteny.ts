@@ -78,8 +78,8 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
           type: 'DotplotView',
           displayName: 'D. simulans vs D. mauritiana',
           views: [
-            { assembly: SIM, displayedRegionNames: ARMS },
-            { assembly: MAU, displayedRegionNames: ARMS },
+            { assembly: SIM, regions: ARMS },
+            { assembly: MAU, regions: ARMS },
           ],
           tracks: [PIF],
           encoding: { color: 'strand' },

@@ -211,15 +211,15 @@ test('Manual launch sets the axes the user picked, x first', async () => {
   expect(model.assemblyNames).toEqual(['hg38', 'mm39'])
 })
 
-test('the chromosome box reaches the init as that axis displayedRegionNames', async () => {
+test('the chromosome box reaches the init as that axis regions list', async () => {
   const { model } = await setup({ assemblyNames: ['hg38', 'mm39'] })
   showChromosomeBoxes()
   fireEvent.change(chromosomeBox('x'), { target: { value: 'ctgA, ctgB' } })
   fireEvent.click(launchButton())
   expect(model.pendingLaunch).toEqual({
     views: [
-      { assembly: 'hg38', displayedRegionNames: ['ctgA', 'ctgB'] },
-      { assembly: 'mm39', displayedRegionNames: [] },
+      { assembly: 'hg38', regions: ['ctgA', 'ctgB'] },
+      { assembly: 'mm39', regions: [] },
     ],
   })
 })

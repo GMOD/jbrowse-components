@@ -1,7 +1,7 @@
 import type { Region } from './types/data.ts'
 
 /**
- * The `displayedRegionNames` entry naming an assembly's whole genome
+ * The `regions` entry naming an assembly's whole genome
  */
 export const GENOME = 'genome'
 
@@ -164,7 +164,7 @@ export function parseRegionNames(value: string) {
 
 /**
  * `selectNamedRegions` plus the report a miss owes the user, which each of the
- * four views taking `displayedRegionNames` had written out for itself — and two
+ * four views taking `regions` had written out for itself — and two
  * of them had not written at all, so a typo there showed the whole assembly and
  * read as the field being ignored. A typo is no longer only a hand-authored-JSON
  * mistake either: the dotplot and synteny import forms put this syntax in a text
@@ -206,9 +206,7 @@ export function resolveNamedRegions({
   if (picked.length) {
     return picked
   }
-  notify(
-    `displayedRegionNames matched no regions in ${assemblyName}: ${names.join(', ')}`,
-  )
+  notify(`regions matched nothing in ${assemblyName}: ${names.join(', ')}`)
   return undefined
 }
 

@@ -130,7 +130,7 @@ test('Manual restricts each genome by its own chromosome box', async () => {
   )
   expect(await launch(model)).toEqual({
     assembly: ['hg38', 'rn7'],
-    displayedRegionNames: { rn7: ['ctgA'] },
+    regions: [{ assembly: 'rn7', refNames: ['ctgA'] }],
     tracks: ['hg38_rn7'],
     autoDiagonalize: false,
   })

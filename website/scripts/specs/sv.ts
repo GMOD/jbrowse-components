@@ -450,7 +450,7 @@ export const svSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'hg19',
-          displayedRegionNames: HG19_MAIN_CHROMS,
+          regions: HG19_MAIN_CHROMS,
           tracks: [
             {
               trackId: 'colo829_cnv_coverage',

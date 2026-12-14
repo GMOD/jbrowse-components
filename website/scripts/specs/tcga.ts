@@ -244,7 +244,7 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          displayedRegionNames: HG38_MAIN_CHROMS,
+          regions: HG38_MAIN_CHROMS,
           trackLabels: 'offset',
           tracks: [
             {
@@ -355,7 +355,7 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          displayedRegionNames: HG38_MAIN_CHROMS,
+          regions: HG38_MAIN_CHROMS,
           trackLabels: 'offset',
           tracks: [
             {
@@ -471,7 +471,7 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          displayedRegionNames: HG38_MAIN_CHROMS,
+          regions: HG38_MAIN_CHROMS,
           trackLabels: 'offset',
           tracks: [
             {

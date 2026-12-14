@@ -261,9 +261,7 @@ describe('resolveNamedRegions', () => {
   it('reports a list that matched nothing and leaves the fallback to the caller', () => {
     const said: string[] = []
     expect(resolve(['nope', '*_hap3'], m => said.push(m))).toBeUndefined()
-    expect(said).toEqual([
-      'displayedRegionNames matched no regions in asm: nope, *_hap3',
-    ])
+    expect(said).toEqual(['regions matched nothing in asm: nope, *_hap3'])
   })
 
   it('reports a partial miss as a success, since the named part is showable', () => {

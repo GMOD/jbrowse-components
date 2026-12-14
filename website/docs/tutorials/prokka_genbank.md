@@ -192,7 +192,7 @@ and prints the sequence's name and length in the middle:
       {
         "type": "CircularView",
         "assembly": "sakai",
-        "displayedRegionNames": ["NC_002128.1"],
+        "regions": ["NC_002128.1"],
         "tracks": ["sakai_prokka"]
       }
     ]

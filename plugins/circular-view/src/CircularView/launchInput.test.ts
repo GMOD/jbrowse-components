@@ -26,12 +26,12 @@ async function open(snap: Record<string, unknown>) {
 test('a launch key written on the view object reaches the launch state', async () => {
   const view = await open({
     assembly: 'volvox',
-    displayedRegionNames: ['ctgA'],
+    regions: ['ctgA'],
     tracks: ['sv'],
   })
   expect(view.launch).toEqual({
     assembly: 'volvox',
-    displayedRegionNames: ['ctgA'],
+    regions: ['ctgA'],
     tracks: ['sv'],
   })
   expect(warnings()).toEqual([])

@@ -77,7 +77,7 @@ async function openTracklist(
 
 // Restrict a whole-genome view to a named subset of the assembly's regions, in
 // the requested order. Entries may be globs (`*_hap1`) — see selectNamedRegions,
-// shared with the dotplot's per-axis `displayedRegionNames` so both views read
+// shared with the dotplot's per-axis `regions` so both views read
 // the same name list the same way.
 function showNamedRegions(
   self: LinearGenomeViewModel,
@@ -90,7 +90,7 @@ function showNamedRegions(
   if (all) {
     // resolveNamedRegions is what reports a list that matched nothing —
     // otherwise a typo'd refName silently shows the whole genome and reads as
-    // displayedRegionNames being ignored. The FALLBACK stays here because it is
+    // `regions` being ignored. The FALLBACK stays here because it is
     // this view's alone: nothing shown yet means show the whole genome rather
     // than an empty view, but already navigated (URL params layered onto a
     // defaultSession) means keep what's there, since a typo shouldn't discard
@@ -107,7 +107,7 @@ function showNamedRegions(
       },
     })
     if (regions) {
-      // showRegions, not showAllRegionsInAssembly: `displayedRegionNames` is
+      // showRegions, not showAllRegionsInAssembly: `regions` is
       // the spec naming what it wants shown, so it gets the width
       self.showRegions(regions)
     } else if (!self.hasDisplayedRegions) {
@@ -186,16 +186,16 @@ function navigateWithoutLoc(
   session: AssemblyHost & NotificationSink,
   init: InitState,
 ) {
-  if (init.displayedRegionNames?.length) {
+  if (init.regions?.length) {
     // an explicit region list is a navigation request just like `loc`, so it
     // applies even when regions already exist (URL params layered onto a
     // defaultSession that already navigated)
     //
     // `?.length`, not the bare key: an empty array is truthy, so a spec
-    // writing `displayedRegionNames: []` took this path with nothing to name
+    // writing `regions: []` took this path with nothing to name
     // and got told its list of no names had matched no regions. That is why
     // LinearSyntenyView's doSubmit omits the key rather than passing [].
-    showNamedRegions(self, session, init.assembly, init.displayedRegionNames)
+    showNamedRegions(self, session, init.assembly, init.regions)
   } else if (!self.hasDisplayedRegions) {
     // a highlight-only init (nothing to navigate to) must not clobber a
     // defaultSession's existing navigation, so only auto-navigate when

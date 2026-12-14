@@ -48,7 +48,7 @@ export default function CircularSynteny() {
     tracks,
     view: {
       height: 700,
-      displayedRegionNames: chromosomes,
+      regions: chromosomes,
       filter: [{ field: 'length', gte: 100_000 }],
       tracks: ['hg38ToMm39_liftover'],
     },

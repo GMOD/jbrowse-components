@@ -28764,7 +28764,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           ]
         },
-        "displayedRegionNames": {
+        "regions": {
           "description": "Launch key, resolved by the LinearGenomeView launcher on open."
         },
         "tracklist": {
@@ -29894,7 +29894,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           ]
         },
-        "displayedRegionNames": {
+        "regions": {
           "description": "Launch key, resolved by the CircularView launcher on open."
         },
         "autoDiagonalize": {

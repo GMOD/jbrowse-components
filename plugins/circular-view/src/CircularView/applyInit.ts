@@ -4,7 +4,7 @@ import {
   normalizeTrackInit,
 } from '@jbrowse/core/util/tracks'
 
-import type { CircularViewCommands } from './types.ts'
+import type { AssemblyRegions, CircularViewCommands } from './types.ts'
 import type { AssemblyNameResolver } from '@jbrowse/core/util/tracks'
 import type { Region } from '@jbrowse/core/util/types'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
@@ -41,16 +41,20 @@ export function launchAssemblyNames(
   )
 }
 
+function isRefNameList(names: string[] | AssemblyRegions[]): names is string[] {
+  return names.every(name => typeof name === 'string')
+}
+
 function namesForAssembly(
-  names: CircularViewCommands['displayedRegionNames'],
+  names: CircularViewCommands['regions'],
   assemblyName: string,
   assemblyManager: AssemblyNameResolver,
 ) {
-  return Array.isArray(names) || names === undefined
+  return names === undefined || isRefNameList(names)
     ? names
-    : Object.entries(names).find(([name]) =>
-        isSameAssemblyName(name, assemblyName, assemblyManager),
-      )?.[1]
+    : names.find(entry =>
+        isSameAssemblyName(entry.assembly, assemblyName, assemblyManager),
+      )?.refNames
 }
 
 /**
@@ -73,11 +77,7 @@ export async function applyInit(
     if (!assembly || !regions) {
       continue
     }
-    const names = namesForAssembly(
-      init.displayedRegionNames,
-      assemblyName,
-      assemblyManager,
-    )
+    const names = namesForAssembly(init.regions, assemblyName, assemblyManager)
     // a list matching nothing in this assembly draws it whole, and warns;
     // `?.length` because `[]` is truthy
     const whole = assembly.wholeGenomeRegions

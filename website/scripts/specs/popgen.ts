@@ -120,14 +120,7 @@ export const popgenSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'dm6',
-          displayedRegionNames: [
-            'chr2L',
-            'chr2R',
-            'chr3L',
-            'chr3R',
-            'chr4',
-            'chrX',
-          ],
+          regions: ['chr2L', 'chr2R', 'chr3L', 'chr3R', 'chr4', 'chrX'],
           tracks: [
             {
               trackId: 'in2lt_inversion',
@@ -231,14 +224,7 @@ export const popgenSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'dm6',
-          displayedRegionNames: [
-            'chr2L',
-            'chr2R',
-            'chr3L',
-            'chr3R',
-            'chr4',
-            'chrX',
-          ],
+          regions: ['chr2L', 'chr2R', 'chr3L', 'chr3R', 'chr4', 'chrX'],
           tracks: [
             {
               trackId: 'in2lt_inversion',
@@ -304,14 +290,7 @@ export const popgenSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'dm6',
-          displayedRegionNames: [
-            'chr2L',
-            'chr2R',
-            'chr3L',
-            'chr3R',
-            'chr4',
-            'chrX',
-          ],
+          regions: ['chr2L', 'chr2R', 'chr3L', 'chr3R', 'chr4', 'chrX'],
           tracks: [
             {
               trackId: 'in2lt_inversion',

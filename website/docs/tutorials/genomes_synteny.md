@@ -177,18 +177,11 @@ The session below opens the same view:
         "views": [
           {
             "assembly": "GCF_016772045.2",
-            "displayedRegionNames": ["chr1", "chr2", "chr3"]
+            "regions": ["chr1", "chr2", "chr3"]
           },
           {
             "assembly": "bosTau9",
-            "displayedRegionNames": [
-              "chr3",
-              "chr1",
-              "chr8",
-              "chr2",
-              "chr11",
-              "chr5"
-            ]
+            "regions": ["chr3", "chr1", "chr8", "chr2", "chr11", "chr5"]
           }
         ],
         "tracks": ["bosTau9_to_GCF_016772045.2_liftOver"],

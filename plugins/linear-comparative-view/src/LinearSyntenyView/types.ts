@@ -32,7 +32,7 @@ export type SyntenyTrackInit =
 export interface LinearSyntenyViewCommands extends SyntenyViewSharedCommands {
   // The genome rows, top to bottom; a row is an LGV panel, so it takes the
   // LGV's own launch keys and props (loc, tracks, highlight, trackLabels, …).
-  // `displayedRegionNames` decides what a row displays and `loc` navigates
+  // `regions` decides what a row displays and `loc` navigates
   // within it, which is what a self-alignment needs: two rows of one
   // haplotype-resolved assembly, a haplotype each. Optional because
   // hand-authored JSON is what fills this and a spec naming only a setting

@@ -224,7 +224,7 @@ test.each([0, 2])(
       views: [
         { assembly: 'volvox0', loc: 'ctgA:1-8000' },
         { assembly: 'volvox1' },
-        { assembly: 'volvox2', displayedRegionNames: ['ctgA'] },
+        { assembly: 'volvox2', regions: ['ctgA'] },
       ],
       navigation: { follow: true, anchor: followAnchorIndex },
     })

@@ -285,7 +285,7 @@ describe('the loc/assembly shorthand', () => {
     ).spec.views
     expect(view).toMatchObject({
       tracks: ['alignments', 'variants'],
-      displayedRegionNames: ['ctgA', 'ctgB'],
+      regions: ['ctgA', 'ctgB'],
     })
   })
 
@@ -295,7 +295,7 @@ describe('the loc/assembly shorthand', () => {
     const [view] = parseSessionSpecUrl(
       `${base}?assembly=volvox&regions=ctgA,%20ctgB`,
     ).spec.views
-    expect(view).toMatchObject({ displayedRegionNames: ['ctgA', 'ctgB'] })
+    expect(view).toMatchObject({ regions: ['ctgA', 'ctgB'] })
   })
 
   // present-but-empty is the readHubUrlParam trap: truthy, so it took the
@@ -303,7 +303,7 @@ describe('the loc/assembly shorthand', () => {
   test('&regions= with nothing in it asks for no restriction at all', () => {
     const [view] = parseSessionSpecUrl(`${base}?assembly=volvox&regions=`).spec
       .views
-    expect(view).not.toHaveProperty('displayedRegionNames')
+    expect(view).not.toHaveProperty('regions')
   })
 
   // the two booleans default opposite ways round, which is exactly the sort of

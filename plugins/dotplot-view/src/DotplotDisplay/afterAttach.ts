@@ -109,7 +109,7 @@ export function doAfterAttach(
       })
       // Skipped features are only worth warning about when the refName is
       // genuinely absent from the assembly. An axis restricted to a subset of
-      // its assembly (per-axis `displayedRegionNames` — e.g. one haplotype of a
+      // its assembly (per-axis `regions` — e.g. one haplotype of a
       // haplotype-resolved assembly) skips every alignment to the regions it
       // isn't showing, which is exactly what was asked for; warning there fires
       // on every such plot and tells the user to go fix a name mismatch that

@@ -14,14 +14,14 @@ structural variants as chords and synteny alignments as ribbons across it.
 
 Hand-authored under `defaultSession.views`, with every setting written
 directly on the view object. `assembly` names the genome, a `tracks` entry may
-include display config inline, and `displayedRegionNames` lists the regions
+include display config inline, and `regions` lists the regions
 to draw, which keeps an assembly's alt/unplaced contigs off the circle:
 
 ```js
 {
   type: 'CircularView',
   assembly: 'hg38',
-  displayedRegionNames: ['chr1', 'chr2', 'chr3'],
+  regions: ['chr1', 'chr2', 'chr3'],
   tracks: [{ trackId: 'my-sv-vcf', encoding: { color: { value: 'red' } } }],
 }
 ```
@@ -29,7 +29,7 @@ to draw, which keeps an assembly's alt/unplaced contigs off the circle:
 `assembly` also takes a list, for a synteny ribbon plot: each
 assembly lays its contigs out in turn, so the first genome takes one arc of
 the circle and the second the next, and a `SyntenyTrack` covering both draws
-a ribbon per alignment between them. `displayedRegionNames` keyed by assembly
+a ribbon per alignment between them. `regions` as `{ assembly, refNames }` records
 restricts each genome separately, and `autoDiagonalize` reorders the second
 to follow the first:
 
@@ -37,7 +37,7 @@ to follow the first:
 {
   type: 'CircularView',
   assembly: ['hg38', 'mm39'],
-  displayedRegionNames: { hg38: ['chr1', 'chr2'] },
+  regions: [{ assembly: 'hg38', refNames: ['chr1', 'chr2'] }],
   tracks: ['hg38_vs_mm39'],
   autoDiagonalize: true,
 }
@@ -60,7 +60,7 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-disableimportform">**disableImportForm**</span><br><code>boolean</code> · default <code>false</code> | never show the import form, even on an error, for an embed that picks the assembly itself (the SV inspector) |
 | <span id="property-legend">**legend**</span><br><code><a href="../../config/hiddenlegend">HiddenLegendConfig</a></code> · default <code>{}</code> | the key naming each track's ring, chords or ribbons in the corner, a [](/docs/config/hiddenlegend) object: `{ show: true }` draws it |
 | <span id="property-height">**height**</span><br><code>number</code> · default <code>400</code> | the view's height in px, which sizes the fitted circle. Left at its default in a multi-view session, the view opens square to its width |
-| <span id="property-displayedregions">**displayedRegions**</span><br><code>Region[]</code> · default <code>[]</code> | the regions the circle lays out, one arc each, in this order. `displayedRegionNames` names the same thing by refName and is the shorter form. |
+| <span id="property-displayedregions">**displayedRegions**</span><br><code>Region[]</code> · default <code>[]</code> | the regions the circle lays out, one arc each, in this order. `regions` names the same thing by refName and is the shorter form. |
 | <span id="property-minimumradiuspx">**minimumRadiusPx**</span><br><code>number</code> · default <code>25</code> | how far out the circle may zoom, as the smallest radius it shrinks to; it caps bpPerPx |
 | <span id="property-spacingpx">**spacingPx**</span><br><code>number</code> · default <code>10</code> | the gap drawn between adjacent chromosome arcs |
 | <span id="property-paddingpx">**paddingPx**</span><br><code>number</code> · default <code>80</code> | blank margin between the circle and the edge of the figure |

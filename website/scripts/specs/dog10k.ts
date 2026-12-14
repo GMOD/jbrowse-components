@@ -608,7 +608,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     url: lgvSession(DOG_CONFIG, {
       assembly: 'UU_Cfam_GSD_1.0',
       // The scan is autosomal, so chrX would be an empty lane.
-      displayedRegionNames: Array.from({ length: 38 }, (_, i) => `chr${i + 1}`),
+      regions: Array.from({ length: 38 }, (_, i) => `chr${i + 1}`),
       tracks: [
         {
           trackId: 'dog10k_size_fst',

@@ -60,7 +60,7 @@ export interface DotplotFeaturesAndPositionsResult extends BlockSideLanes {
   // not index. The worker only knows what each axis DISPLAYS, so it cannot tell
   // "this name isn't in the assembly" (a real misconfiguration) from "this name
   // is in the assembly but the axis was restricted to a subset of it" — a
-  // deliberate, supported state (per-axis `displayedRegionNames`). It reports
+  // deliberate, supported state (per-axis `regions`). It reports
   // the names instead and lets the main thread, which has the assemblyManager,
   // make that call. Distinct, so this is bounded by scaffold count, not feature
   // count.

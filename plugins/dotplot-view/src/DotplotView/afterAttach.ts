@@ -99,7 +99,7 @@ export function parseInitHighlights(
 // Returns whether it navigated. False means the refName is in the assembly (an
 // unknown one throws out of `parseLocString`) but not on this axis, which is
 // reachable exactly one way: the same init restricted the axis with
-// `displayedRegionNames` and then asked for a `loc` outside the restriction. The
+// `regions` and then asked for a `loc` outside the restriction. The
 // caller reports it — the whole-genome plot that comes back otherwise looks like
 // the `loc` was ignored for no reason.
 export function navAxisToLoc(
@@ -225,7 +225,7 @@ function applyInitDisplayedRegions(
   let changed = false
   for (const [i, v] of init.views.entries()) {
     const axis = self.views[i]
-    const names = v.displayedRegionNames
+    const names = v.regions
     const assemblyName = self.assemblyNames[i]!
     const all = session.assemblyManager.get(assemblyName)
     if (axis && names?.length && all?.regions) {
@@ -291,7 +291,7 @@ function navigateInitLocs(self: DotplotViewModel, init: DotplotLaunch) {
         ) {
           // a warning rather than an error: the plot is up and usable, just not
           // where it was asked to be. The only way here is a `loc` outside the
-          // same init's `displayedRegionNames` restriction, so name what the
+          // same init's `regions` restriction, so name what the
           // axis does show — capped, since an unrestricted axis on a fragmented
           // assembly has thousands of names and a snackbar is one line.
           session.notify(
@@ -350,7 +350,7 @@ async function applyInit(
     // must land before autoDiagonalize: the reorder is computed over whatever
     // the axes currently display, so restricting afterwards would diagonalize
     // the full assembly and then throw most of it away
-    if (init.views.some(v => v.displayedRegionNames?.length)) {
+    if (init.views.some(v => v.regions?.length)) {
       await waitForInit(self, () => self.initialized, superseded)
       // re-check rather than assume: the wait also returns on an assembly
       // failure, and restricting regions on an uninitialized view would write

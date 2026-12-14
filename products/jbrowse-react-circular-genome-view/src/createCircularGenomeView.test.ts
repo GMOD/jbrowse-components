@@ -68,11 +68,11 @@ test('the whole assembly is on the ring when no regions are named', async () => 
   controller.destroy()
 })
 
-test('displayedRegionNames restricts the ring at build time', async () => {
+test('regions restricts the ring at build time', async () => {
   const el = document.createElement('div')
   const controller = createCircularGenomeView(el, {
     assembly,
-    displayedRegionNames: ['ctgB'],
+    regions: ['ctgB'],
   })
   const state = await controller.whenReady()
   const { view } = state.session
@@ -87,7 +87,7 @@ test('displayedRegionNames restricts the ring at build time', async () => {
 // Re-stating the region names redraws the ring. It goes through the view's own
 // `view` field rather than a setDisplayedRegions written here, so the alias and
 // glob resolution is the one the URL and session-spec launches use.
-test('update({ displayedRegionNames }) redraws the ring', async () => {
+test('update({ regions }) redraws the ring', async () => {
   const el = document.createElement('div')
   const controller = createCircularGenomeView(el, { assembly })
   const state = await controller.whenReady()
@@ -97,13 +97,13 @@ test('update({ displayedRegionNames }) redraws the ring', async () => {
     expect(regionNames(view)).toEqual(['ctgA', 'ctgB'])
   })
 
-  await controller.update({ displayedRegionNames: ['ctgB'] })
+  await controller.update({ regions: ['ctgB'] })
   await waitFor(() => {
     expect(regionNames(view)).toEqual(['ctgB'])
   })
 
   // an empty list is "the whole assembly", the same as never naming any
-  await controller.update({ displayedRegionNames: [] })
+  await controller.update({ regions: [] })
   await waitFor(() => {
     expect(regionNames(view)).toEqual(['ctgA', 'ctgB'])
   })
@@ -142,7 +142,7 @@ test('a field an update omits is untouched', async () => {
   })
   const state = await controller.whenReady()
 
-  await controller.update({ displayedRegionNames: ['ctgB'] })
+  await controller.update({ regions: ['ctgB'] })
   expect(shownIds(state.session.view)).toEqual(['t1'])
   controller.destroy()
 })

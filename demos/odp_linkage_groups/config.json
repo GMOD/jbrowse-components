@@ -220,7 +220,7 @@
           },
           {
             "assembly": "EMU",
-            "displayedRegionNames": ["EMU*"]
+            "regions": ["EMU*"]
           }
         ],
         "tracks": ["RES_EMU"],

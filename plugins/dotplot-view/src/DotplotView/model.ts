@@ -1256,7 +1256,7 @@ export default function stateModelFactory(pm: PluginManager) {
           // Per axis, not "either axis is empty, rewrite both": the whole-genome
           // default is only ever the fallback for an axis that has nothing, and
           // an axis that does have regions has them because something chose
-          // them — `init.displayedRegionNames`, a diagonalize reorder, a
+          // them — `init.regions`, a diagonalize reorder, a
           // restored snapshot. Rewriting it because its neighbour was empty
           // threw that choice away.
           const { assemblyManager } = getSession(self)

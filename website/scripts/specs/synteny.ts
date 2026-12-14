@@ -1288,7 +1288,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
               { assembly: 'hg38', loc: 'chr2', hideNoTracksActive: true },
               {
                 assembly: 'GCF_028858775.2',
-                displayedRegionNames: ['chr12', 'chr13'],
+                regions: ['chr12', 'chr13'],
                 hideNoTracksActive: true,
               },
             ],
@@ -1726,8 +1726,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           type: 'DotplotView',
           displayName: 'Oat self-alignment, dS',
           views: [
-            { assembly: 'oat', displayedRegionNames: OAT_HOMOEOLOG_GROUPS },
-            { assembly: 'oat', displayedRegionNames: OAT_HOMOEOLOG_GROUPS },
+            { assembly: 'oat', regions: OAT_HOMOEOLOG_GROUPS },
+            { assembly: 'oat', regions: OAT_HOMOEOLOG_GROUPS },
           ],
           tracks: ['oat_homoeologs'],
           encoding: {
@@ -2570,19 +2570,12 @@ export const syntenySpecs: ScreenshotSpec[] = [
           views: [
             {
               assembly: 'GCF_016772045.2',
-              displayedRegionNames: ['chr1', 'chr2', 'chr3'],
+              regions: ['chr1', 'chr2', 'chr3'],
               hideNoTracksActive: true,
             },
             {
               assembly: 'bosTau9',
-              displayedRegionNames: [
-                'chr3',
-                'chr1',
-                'chr8',
-                'chr2',
-                'chr11',
-                'chr5',
-              ],
+              regions: ['chr3', 'chr1', 'chr8', 'chr2', 'chr11', 'chr5'],
               hideNoTracksActive: true,
             },
           ],
@@ -2605,7 +2598,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
         displayName: `HG008-T v3.2 ${hap} vs GRCh38`,
         views: [
           { assembly: 'GRCh38_GIABv3' },
-          { assembly: 'HG008T_v3.2', displayedRegionNames: [`*_${hap}`] },
+          { assembly: 'HG008T_v3.2', regions: [`*_${hap}`] },
         ],
         tracks: ['HG008T_v3.2_pif'],
         autoDiagonalize: true,

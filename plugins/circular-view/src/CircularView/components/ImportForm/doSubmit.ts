@@ -11,7 +11,7 @@ import type {
 
 /**
  * One launch blob from the form's rows: the assemblies in row order, each row's
- * chromosome list keyed by its assembly, the synteny track picked for the pair,
+ * chromosome list under its assembly, the synteny track picked for the pair,
  * and the reorder. A self-alignment names one assembly twice and draws one arc.
  */
 export function doSubmit({
@@ -40,21 +40,21 @@ export function doSubmit({
       },
     })
     const assembly = [...new Set(rows)]
-    const displayedRegionNames: Record<string, string[]> = {}
+    const named = new Map<string, string[]>()
     for (const [idx, name] of rows.entries()) {
       const names = parseRegionNames(regionNames[idx] ?? '')
       if (names.length) {
-        displayedRegionNames[name] = [
-          ...new Set([...(displayedRegionNames[name] ?? []), ...names]),
-        ]
+        named.set(name, [...new Set([...(named.get(name) ?? []), ...names])])
       }
     }
+    const regions = [...named].map(([name, refNames]) => ({
+      assembly: name,
+      refNames,
+    }))
     model.setDisplayedRegions([])
     model.setLaunch({
       assembly,
-      ...(Object.keys(displayedRegionNames).length
-        ? { displayedRegionNames }
-        : {}),
+      ...(regions.length ? { regions } : {}),
       ...(tracks.length ? { tracks } : {}),
       ...(tracks.length && assembly.length === 2 ? { autoDiagonalize } : {}),
     })

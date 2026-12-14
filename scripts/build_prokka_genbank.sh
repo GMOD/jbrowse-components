@@ -85,7 +85,7 @@ jb add-track "annotation/$NAME.gbk" --trackId "${NAME}_prokka" \
   --force
 jb text-index --out "$APP" --tracks "${NAME}_prokka" --force
 if [ -n "$RING" ]; then
-  view_type='"type": "CircularView", "displayedRegionNames": ["'"$RING"'"]'
+  view_type='"type": "CircularView", "regions": ["'"$RING"'"]'
 else
   view_type='"type": "LinearGenomeView"'
 fi

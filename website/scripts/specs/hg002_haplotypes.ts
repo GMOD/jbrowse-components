@@ -173,12 +173,12 @@ const CAPTURE = {
 const MATERNAL_GLOB = '*_MATERNAL'
 const PATERNAL_GLOB = '*_PATERNAL'
 
-// `displayedRegionNames` matches globs through selectNamedRegions.
+// `regions` matches globs through selectNamedRegions.
 // chrX_MATERNAL and chrY_PATERNAL have no counterpart on the other axis, so
 // those lanes come out empty, as they should for a male sample.
 const WHOLE_GENOME_AXES = [
-  { assembly: 'hg002v1.2', displayedRegionNames: [MATERNAL_GLOB] },
-  { assembly: 'hg002v1.2', displayedRegionNames: [PATERNAL_GLOB] },
+  { assembly: 'hg002v1.2', regions: [MATERNAL_GLOB] },
+  { assembly: 'hg002v1.2', regions: [PATERNAL_GLOB] },
 ]
 
 // What videos/synteny.ts films. `views: []` opens the view launcher, so `Add ->
@@ -260,8 +260,8 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
           displayName: 'chr8 maternal (x) vs paternal (y)',
           encoding: { color: 'strand' },
           views: [
-            { assembly: 'hg002v1.2', displayedRegionNames: ['chr8_MATERNAL'] },
-            { assembly: 'hg002v1.2', displayedRegionNames: ['chr8_PATERNAL'] },
+            { assembly: 'hg002v1.2', regions: ['chr8_MATERNAL'] },
+            { assembly: 'hg002v1.2', regions: ['chr8_PATERNAL'] },
           ],
           tracks: ['hg002v1.2_mat_vs_pat'],
         },

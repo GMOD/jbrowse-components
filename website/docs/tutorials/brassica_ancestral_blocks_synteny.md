@@ -264,11 +264,11 @@ In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
         "views": [
           {
             "assembly": "GCF_000001735.4",
-            "displayedRegionNames": ["chr1", "chr2", "chr3", "chr4", "chr5"]
+            "regions": ["chr1", "chr2", "chr3", "chr4", "chr5"]
           },
           {
             "assembly": "GCF_000309985.3",
-            "displayedRegionNames": [
+            "regions": [
               "chrA01",
               "chrA02",
               "chrA03",
@@ -321,10 +321,10 @@ linear synteny view:
         "type": "LinearSyntenyView",
         "displayName": "Arabidopsis chr4 over three Brassica rapa copies",
         "views": [
-          { "assembly": "GCF_000001735.4", "displayedRegionNames": ["chr4"] },
+          { "assembly": "GCF_000001735.4", "regions": ["chr4"] },
           {
             "assembly": "GCF_000309985.3",
-            "displayedRegionNames": ["chrA01", "chrA03", "chrA08"]
+            "regions": ["chrA01", "chrA03", "chrA08"]
           }
         ],
         "tracks": [["arabidopsis_brapa_ack"]],

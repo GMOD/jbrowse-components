@@ -9,7 +9,7 @@ import type { CircularViewCommands } from './types.ts'
 export const circularLaunchKeys = defineLaunchKeys<CircularViewCommands>()(
   {
     assembly: { kind: 'launch' },
-    displayedRegionNames: { kind: 'launch' },
+    regions: { kind: 'launch' },
     tracks: { kind: 'trackEntries' },
     autoDiagonalize: { kind: 'launch' },
   },

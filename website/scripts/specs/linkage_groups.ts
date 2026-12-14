@@ -22,10 +22,7 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
         {
           type: 'DotplotView',
           displayName: 'Rhopilema (jellyfish) vs Ephydatia (sponge)',
-          views: [
-            { assembly: 'RES' },
-            { assembly: 'EMU', displayedRegionNames: ['EMU*'] },
-          ],
+          views: [{ assembly: 'RES' }, { assembly: 'EMU', regions: ['EMU*'] }],
           tracks: ['RES_EMU'],
           encoding: { color: 'gene_group' },
           autoDiagonalize: true,
@@ -64,11 +61,11 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
           views: [
             {
               assembly: 'RES',
-              displayedRegionNames: ['RES10', 'RES11', 'RES15'],
+              regions: ['RES10', 'RES11', 'RES15'],
             },
             {
               assembly: 'EMU',
-              displayedRegionNames: ['EMU5', 'EMU2', 'EMU23'],
+              regions: ['EMU5', 'EMU2', 'EMU23'],
             },
           ],
           tracks: ['RES_EMU'],
@@ -93,12 +90,12 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
           type: 'LinearSyntenyView',
           displayName: 'Comb jellies, jellyfish, amphioxus, sponges',
           views: [
-            { assembly: 'BIN', displayedRegionNames: ['BIN*'] },
-            { assembly: 'HCA', displayedRegionNames: ['HCA*'] },
-            { assembly: 'RES', displayedRegionNames: ['RES*'] },
-            { assembly: 'BFL', displayedRegionNames: ['BFL*'] },
-            { assembly: 'EMU', displayedRegionNames: ['EMU*'] },
-            { assembly: 'CLAa', displayedRegionNames: ['CLA*_hapA'] },
+            { assembly: 'BIN', regions: ['BIN*'] },
+            { assembly: 'HCA', regions: ['HCA*'] },
+            { assembly: 'RES', regions: ['RES*'] },
+            { assembly: 'BFL', regions: ['BFL*'] },
+            { assembly: 'EMU', regions: ['EMU*'] },
+            { assembly: 'CLAa', regions: ['CLA*_hapA'] },
           ],
           tracks: [
             ['BIN_HCA'],

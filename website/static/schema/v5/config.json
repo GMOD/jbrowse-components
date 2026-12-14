@@ -27683,7 +27683,7 @@
             }
           ]
         },
-        "displayedRegionNames": {
+        "regions": {
           "description": "Launch key, resolved by the LinearGenomeView launcher on open."
         },
         "tracklist": {
@@ -28764,7 +28764,7 @@
             }
           ]
         },
-        "displayedRegionNames": {
+        "regions": {
           "description": "Launch key, resolved by the CircularView launcher on open."
         },
         "autoDiagonalize": {

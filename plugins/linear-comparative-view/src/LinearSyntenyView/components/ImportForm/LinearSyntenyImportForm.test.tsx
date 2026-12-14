@@ -659,13 +659,13 @@ test('the chromosome boxes are hidden until asked for', async () => {
   expect(chromosomeBox(1)).toBeInTheDocument()
 })
 
-test('a chromosome box reaches that row as its init displayedRegionNames', async () => {
+test('a chromosome box reaches that row as its init regions', async () => {
   const { model } = await setup({ assemblyNames: ['hg38', 'mm39'] })
   showChromosomeBoxes()
   fireEvent.change(chromosomeBox(0), { target: { value: 'ctgA, ctgB' } })
   fireEvent.click(launchButton())
   expect(launchedViews(model)).toEqual([
-    { assembly: 'hg38', displayedRegionNames: ['ctgA', 'ctgB'] },
+    { assembly: 'hg38', regions: ['ctgA', 'ctgB'] },
     // omitted rather than [], which would take the named-regions path with
     // nothing to name
     { assembly: 'mm39' },

@@ -1,5 +1,10 @@
 import type { TrackInit } from '@jbrowse/core/util/tracks'
 
+export interface AssemblyRegions {
+  assembly: string
+  refNames: string[]
+}
+
 /**
  * The launch keys `CircularView` resolves before they become view state; a
  * plain setting is declared on the model instead.
@@ -15,9 +20,9 @@ export interface CircularViewCommands {
   assembly?: string | string[]
   // whole chromosomes to draw, in this order; the rest of the assembly's
   // contigs are left off the circle. A list applies to every assembly on the
-  // circle, and `{ hg38: ['chr1'], mm39: ['chr2'] }` restricts each one
-  // separately, leaving an assembly it does not name whole
-  displayedRegionNames?: string[] | Record<string, string[]>
+  // circle, and `[{ assembly: 'hg38', refNames: ['chr1'] }]` restricts each
+  // assembly it names separately, leaving one it does not name whole
+  regions?: string[] | AssemblyRegions[]
   tracks?: TrackInit[]
   // On a circle of two genomes with a synteny track, reorder the second
   // genome's chromosomes to follow the first's and lay them out mirrored, so the

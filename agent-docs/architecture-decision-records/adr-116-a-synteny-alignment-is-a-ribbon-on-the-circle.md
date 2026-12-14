@@ -15,8 +15,9 @@ draws every shape as a path.
 **Amended 2026-09-16**: the import form now opens a two-genome circle. It
 answers the rejected alternative's question the dotplot's way — two rows at
 most, the synteny track picked for the pair, and a Quick start from any track —
-so a circle of three is still authored. `displayedRegionNames` also takes a
-record keyed by assembly, which is what the form's per-row chromosome boxes
+so a circle of three is still authored. `regions` (then `displayedRegionNames`)
+also takes per-assembly records, `[{ assembly, refNames }]` (a map keyed by
+assembly until 2026-12-14), which is what the form's per-row chromosome boxes
 write. Both chord displays now compose `BaseChordDisplay`, so the variant
 chords take the per-assembly slice index too, and a track fetches and draws
 only the arcs of its own assemblies.
@@ -108,7 +109,7 @@ an `assemblyName` per region, `assemblyNames` is already the set of them, and
 the slices, the ruler and the track selector's filter all work per region. What
 was single was the **launch** — `applyInit` resolved one name, and the
 `initialized`, `error` and `loadingAssembly` gates waited on one. Those now
-iterate. `displayedRegionNames` resolves against each assembly separately, so a
+iterate. `regions` resolves against each assembly separately, so a
 list naming contigs of both restricts both and each reports its own misses.
 
 ## Alternatives rejected

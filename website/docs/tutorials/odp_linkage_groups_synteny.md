@@ -275,7 +275,7 @@ axis. In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
         "displayName": "Rhopilema (jellyfish) vs Ephydatia (sponge)",
         "views": [
           { "assembly": "RES" },
-          { "assembly": "EMU", "displayedRegionNames": ["EMU*"] }
+          { "assembly": "EMU", "regions": ["EMU*"] }
         ],
         "tracks": ["RES_EMU"],
         "encoding": { "color": "gene_group" },
@@ -295,9 +295,9 @@ axis. In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
 The jellyfish's RES10 holds J1 and Qa, and the sponge's EMU23 holds J2 and K.
 We'll draw those two chromosomes and the four they pair with.
 
-`displayedRegionNames` lists the chromosomes on each axis, in the order drawn,
-and the session leaves `autoDiagonalize` off so that order holds. `filter` keeps
-the orthologs that have a group, so the legend names only the four drawn:
+`regions` lists the chromosomes on each axis, in the order drawn, and the
+session leaves `autoDiagonalize` off so that order holds. `filter` keeps the
+orthologs that have a group, so the legend names only the four drawn:
 
 ```json session config=https://jbrowse.org/demos/odp_linkage_groups/config.json
 {
@@ -310,11 +310,11 @@ the orthologs that have a group, so the legend names only the four drawn:
         "views": [
           {
             "assembly": "RES",
-            "displayedRegionNames": ["RES10", "RES11", "RES15"]
+            "regions": ["RES10", "RES11", "RES15"]
           },
           {
             "assembly": "EMU",
-            "displayedRegionNames": ["EMU5", "EMU2", "EMU23"]
+            "regions": ["EMU5", "EMU2", "EMU23"]
           }
         ],
         "tracks": ["RES_EMU"],
@@ -372,12 +372,12 @@ Each setting in the session has a menu route except `render` and the
         "type": "LinearSyntenyView",
         "displayName": "Comb jellies, jellyfish, amphioxus, sponges",
         "views": [
-          { "assembly": "BIN", "displayedRegionNames": ["BIN*"] },
-          { "assembly": "HCA", "displayedRegionNames": ["HCA*"] },
-          { "assembly": "RES", "displayedRegionNames": ["RES*"] },
-          { "assembly": "BFL", "displayedRegionNames": ["BFL*"] },
-          { "assembly": "EMU", "displayedRegionNames": ["EMU*"] },
-          { "assembly": "CLAa", "displayedRegionNames": ["CLA*_hapA"] }
+          { "assembly": "BIN", "regions": ["BIN*"] },
+          { "assembly": "HCA", "regions": ["HCA*"] },
+          { "assembly": "RES", "regions": ["RES*"] },
+          { "assembly": "BFL", "regions": ["BFL*"] },
+          { "assembly": "EMU", "regions": ["EMU*"] },
+          { "assembly": "CLAa", "regions": ["CLA*_hapA"] }
         ],
         "tracks": [
           ["BIN_HCA"],

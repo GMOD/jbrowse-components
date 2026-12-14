@@ -147,8 +147,8 @@ up:
 - **`assembly` takes a list**, and the view lays out each assembly's chromosomes
   in turn: hg38 on the first arc of the circle, mm39 on the next, with ribbons
   crossing between them.
-- **`displayedRegionNames` matches against each assembly** separately, so one
-  list of chromosome names keeps both genomes' unplaced contigs off the circle.
+- **`regions` matches against each assembly** separately, so one list of
+  chromosome names keeps both genomes' unplaced contigs off the circle.
 
 ```json session config=https://jbrowse.org/demos/circular_synteny/config.json
 {
@@ -159,7 +159,7 @@ up:
         "type": "CircularView",
         "assembly": ["hg38", "mm39"],
         "filter": [{ "field": "length", "gte": 100000 }],
-        "displayedRegionNames": [
+        "regions": [
           "chr1",
           "chr2",
           "chr3",
@@ -316,7 +316,7 @@ before the synteny track:
         "type": "CircularView",
         "assembly": ["hg38", "mm39"],
         "filter": [{ "field": "length", "gte": 100000 }],
-        "displayedRegionNames": [
+        "regions": [
           "chr1",
           "chr2",
           "chr3",
@@ -363,9 +363,8 @@ before the synteny track:
 
 ## Narrow the circle and hover a ribbon
 
-Open the ring session above with `displayedRegionNames` cut to
-`["chr1", "chr2", "chrX"]`, so each ribbon between the three human and three
-mouse arcs reads clearly.
+Open the ring session above with `regions` cut to `["chr1", "chr2", "chrX"]`, so
+each ribbon between the three human and three mouse arcs reads clearly.
 
 <Figure src="/img/circular_synteny/x_control.png" caption="Human chr1, chr2 and chrX against the same three mouse chromosomes, with a gene density ring. Every ribbon from the human X ends on the mouse X, as Waterston et al. (2002) report." />
 

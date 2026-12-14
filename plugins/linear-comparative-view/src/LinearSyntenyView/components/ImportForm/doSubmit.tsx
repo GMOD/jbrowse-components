@@ -38,10 +38,10 @@ export function doSubmit({
     // re-order land in the order applyInit already keeps
     model.setLaunch({
       views: selectedAssemblyNames.map((assembly, idx) => {
-        const displayedRegionNames = parseRegionNames(regionNames[idx] ?? '')
+        const regions = parseRegionNames(regionNames[idx] ?? '')
         return {
           assembly,
-          ...(displayedRegionNames.length ? { displayedRegionNames } : {}),
+          ...(regions.length ? { regions } : {}),
         }
       }),
       tracks,

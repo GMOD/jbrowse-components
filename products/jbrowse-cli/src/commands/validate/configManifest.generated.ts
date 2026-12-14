@@ -13099,11 +13099,11 @@ export const configManifest: ConfigManifest = {
       ],
       "launchKeys": [
         "assembly",
-        "displayedRegionNames",
         "grow",
         "highlight",
         "loc",
         "nav",
+        "regions",
         "showHitTrack",
         "tracklist",
         "tracks"
@@ -13149,7 +13149,7 @@ export const configManifest: ConfigManifest = {
       "launchKeys": [
         "assembly",
         "autoDiagonalize",
-        "displayedRegionNames",
+        "regions",
         "tracks"
       ],
       "passThrough": [

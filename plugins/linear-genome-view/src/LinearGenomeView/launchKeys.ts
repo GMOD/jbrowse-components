@@ -24,7 +24,7 @@ export const lgvLaunchKeys = defineLaunchKeys<InitState>()(
     grow: { kind: 'launch' },
     showHitTrack: { kind: 'launch' },
     assembly: { kind: 'launch' },
-    displayedRegionNames: { kind: 'launch' },
+    regions: { kind: 'launch' },
     tracklist: { kind: 'launch' },
     nav: { kind: 'launch' },
     tracks: { kind: 'trackEntries' },

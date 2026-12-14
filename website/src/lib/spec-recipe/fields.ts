@@ -2500,7 +2500,7 @@ export const IGNORED_FIELDS = new Set([
   'tracks',
   'views',
   'sessionTracks',
-  'displayedRegionNames',
+  'regions',
   'id',
   'trackLabels',
   'hideNoTracksActive',

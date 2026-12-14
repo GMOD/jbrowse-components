@@ -183,27 +183,27 @@ export interface ChordSyntenyDisplaySelf extends IStateTreeNode {
  * #example
  * Hand-authored under `defaultSession.views`, with every setting written
  * directly on the view object. `assembly` names the genome, a `tracks` entry may
- * include display config inline, and `displayedRegionNames` lists the regions
+ * include display config inline, and `regions` lists the regions
  * to draw, which keeps an assembly's alt/unplaced contigs off the circle:
  * ```js
  * {
  *   type: 'CircularView',
  *   assembly: 'hg38',
- *   displayedRegionNames: ['chr1', 'chr2', 'chr3'],
+ *   regions: ['chr1', 'chr2', 'chr3'],
  *   tracks: [{ trackId: 'my-sv-vcf', encoding: { color: { value: 'red' } } }],
  * }
  * ```
  * `assembly` also takes a list, for a synteny ribbon plot: each
  * assembly lays its contigs out in turn, so the first genome takes one arc of
  * the circle and the second the next, and a `SyntenyTrack` covering both draws
- * a ribbon per alignment between them. `displayedRegionNames` keyed by assembly
+ * a ribbon per alignment between them. `regions` as `{ assembly, refNames }` records
  * restricts each genome separately, and `autoDiagonalize` reorders the second
  * to follow the first:
  * ```js
  * {
  *   type: 'CircularView',
  *   assembly: ['hg38', 'mm39'],
- *   displayedRegionNames: { hg38: ['chr1', 'chr2'] },
+ *   regions: [{ assembly: 'hg38', refNames: ['chr1', 'chr2'] }],
  *   tracks: ['hg38_vs_mm39'],
  *   autoDiagonalize: true,
  * }
@@ -299,7 +299,7 @@ function stateModelFactory(pluginManager: PluginManager) {
         /**
          * #property
          * the regions the circle lays out, one arc each, in this order.
-         * `displayedRegionNames` names the same thing by refName and is the
+         * `regions` names the same thing by refName and is the
          * shorter form.
          */
         displayedRegions: types.stripDefault(types.frozen<Region[]>(), []),
@@ -1382,7 +1382,7 @@ function stateModelFactory(pluginManager: PluginManager) {
           return {
             assembly,
             tracks: self.linearTracksFor(assembly),
-            ...(isWholeGenome ? {} : { displayedRegionNames: names }),
+            ...(isWholeGenome ? {} : { regions: names }),
           }
         }
         void session.launchView('LinearSyntenyView', {

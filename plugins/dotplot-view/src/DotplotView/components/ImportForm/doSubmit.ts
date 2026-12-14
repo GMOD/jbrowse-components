@@ -44,15 +44,15 @@ export function doSubmit({
     // `*_MATERNAL` needs the assembly's regions, the re-order needs the track's
     // display, and applyInit already awaits each ahead of the next.
     const views = [
-      { assembly: assemblyX, displayedRegionNames: parseRegionNames(regionsX) },
-      { assembly: assemblyY, displayedRegionNames: parseRegionNames(regionsY) },
+      { assembly: assemblyX, regions: parseRegionNames(regionsX) },
+      { assembly: assemblyY, regions: parseRegionNames(regionsY) },
     ]
     // undefined rather than an init with nothing to do when no track and
     // neither box was used: `init` is persisted and is what "has something to
     // show" consults, so an empty one is a request that never resolves to
     // anything.
     model.setLaunch(
-      tracks.length > 0 || views.some(v => v.displayedRegionNames.length > 0)
+      tracks.length > 0 || views.some(v => v.regions.length > 0)
         ? {
             views,
             ...(tracks.length > 0

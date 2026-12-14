@@ -3381,11 +3381,11 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
     expect(model.width * model.bpPerPx).toBeCloseTo(1000, 0)
   })
 
-  // displayedRegionNames used to sit behind the same "don't clobber existing
+  // `regions` used to sit behind the same "don't clobber existing
   // navigation" guard as the whole-genome fallback, so URL params layered onto a
   // defaultSession that had already navigated (&extendSession=true&regions=)
   // silently did nothing. An explicit region list is a navigation request.
-  test('init.displayedRegionNames applies to an already-navigated view', async () => {
+  test('init.regions applies to an already-navigated view', async () => {
     const { Session, LinearGenomeModel } = initialize()
     const model = Session.create({ configuration: {} }).setView(
       LinearGenomeModel.create({
@@ -3394,7 +3394,7 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
           { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 100 },
         ],
         assembly: 'volvox',
-        displayedRegionNames: ['ctgB'],
+        regions: ['ctgB'],
       }),
     )
     model.setWidth(800)
@@ -3405,7 +3405,7 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
 
   // a name that matches nothing warns; it must not discard the navigation the
   // session already had, which the unconditional showAllRegionsInAssembly did
-  test('init.displayedRegionNames matching nothing keeps existing regions', async () => {
+  test('init.regions matching nothing keeps existing regions', async () => {
     const { Session, LinearGenomeModel } = initialize()
     const model = Session.create({ configuration: {} }).setView(
       LinearGenomeModel.create({
@@ -3414,7 +3414,7 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
           { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 100 },
         ],
         assembly: 'volvox',
-        displayedRegionNames: ['nonexistent'],
+        regions: ['nonexistent'],
       }),
     )
     model.setWidth(800)

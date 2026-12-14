@@ -58,7 +58,7 @@ export const CNV_CONFIG = 'test_data/1000g_cnv/config.json'
 
 // No whole-genome figure: swiftshader cannot rasterize 2504 rows x ~3100 bins
 // before puppeteer's protocolTimeout, though a real browser renders it.
-// `displayedRegionNames` on this config are unprefixed (`1`, `10`), matching
+// `regions` on this config are unprefixed (`1`, `10`), matching
 // the assembly's index; a chr-prefixed name launches a blank view.
 
 export const cnv1000gSpecs: ScreenshotSpec[] = [

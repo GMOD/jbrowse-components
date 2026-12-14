@@ -48,7 +48,7 @@ export interface InitState {
    * `'chr3:25,325,000-25,361,000 chr10:58,716,500-58,718,500'`. Multiple
    * regions are the only declarative way to frame something spread across loci
    * (a derivative allele against its sources, a gene's partners in a fusion) --
-   * `displayedRegionNames` takes whole chromosomes, not intervals.
+   * `regions` takes whole chromosomes, not intervals.
    */
   loc?: string
   // fractional zoom-out applied around `loc` for context (passed to
@@ -64,7 +64,7 @@ export interface InitState {
   // chromosomes), in the order given. Names resolve through the assembly's
   // aliases, and may be globs or `genome` (see selectNamedRegions).
   // Ignored when `loc` is set (which navigates to a single region instead).
-  displayedRegionNames?: string[]
+  regions?: string[]
   tracks?: TrackInit[]
   tracklist?: boolean
   nav?: boolean

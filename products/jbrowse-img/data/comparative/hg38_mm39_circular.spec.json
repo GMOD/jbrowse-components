@@ -3,7 +3,7 @@
   "assembly": ["hg38", "mm39"],
   "autoDiagonalize": true,
   "filter": [{ "field": "length", "gte": 100000 }],
-  "displayedRegionNames": ["chr1", "chr2", "chrX"],
+  "regions": ["chr1", "chr2", "chrX"],
   "tracks": [
     {
       "trackId": "hg38ToMm39_gene_density",

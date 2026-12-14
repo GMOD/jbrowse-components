@@ -12,7 +12,7 @@ export default function WithoutReact() {
         <button
           type="button"
           onClick={() => {
-            void controller.current?.update({ displayedRegionNames: ['ctgA'] })
+            void controller.current?.update({ regions: ['ctgA'] })
           }}
         >
           Only ctgA
@@ -20,7 +20,7 @@ export default function WithoutReact() {
         <button
           type="button"
           onClick={() => {
-            void controller.current?.update({ displayedRegionNames: [] })
+            void controller.current?.update({ regions: [] })
           }}
         >
           The whole assembly

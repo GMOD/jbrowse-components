@@ -55,10 +55,10 @@ export interface DotplotViewCommands extends SyntenyViewSharedCommands {
     // haplotype-resolved assembly against the reference, instead of both
     // interleaved on one axis). Entries may be globs — `['*_hap1']` beats
     // hand-listing 16 scaffolds and survives the assembly being rebuilt. Same
-    // field and same matching as LinearGenomeView's init.displayedRegionNames
+    // field and same matching as LinearGenomeView's init.regions
     // (both go through selectNamedRegions). Applied before autoDiagonalize, so
     // the reorder runs over the restricted set.
-    displayedRegionNames?: string[]
+    regions?: string[]
   }[]
   tracks?: string[]
   // loc-strings ("chr1:100-200"), JSON strings or objects, mirroring the

@@ -23,7 +23,7 @@ export interface LgvUrlInit {
   tracklist?: boolean
   nav?: boolean
   highlight?: string[]
-  displayedRegionNames?: string[]
+  regions?: string[]
 }
 
 // split a space-separated &highlight= URL param into individual highlights.
@@ -131,7 +131,7 @@ export function buildLgvInit(args: {
     // readHubUrlParam below.
     const names = parseRegionNames(regions)
     if (names.length) {
-      init.displayedRegionNames = names
+      init.regions = names
     }
   }
   return init

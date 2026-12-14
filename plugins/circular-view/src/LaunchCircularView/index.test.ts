@@ -48,17 +48,17 @@ test('assembly and trackIds reach the view object', async () => {
 
 // the two keys a session spec needs to draw a readable circos of one callset:
 // which chromosomes get a slice, and the display config of the chord track
-test('displayedRegionNames and per-track display props are forwarded', async () => {
+test('regions and per-track display props are forwarded', async () => {
   const { captured, session, run } = setup()
   await run({
     session,
     assembly: 'hg38',
-    displayedRegionNames: ['chr1', 'chr2'],
+    regions: ['chr1', 'chr2'],
     tracks: [{ trackId: 'sv', encoding: { color: { value: 'red' } } }],
   })
   expect(captured[0]!.initialState).toEqual({
     assembly: 'hg38',
-    displayedRegionNames: ['chr1', 'chr2'],
+    regions: ['chr1', 'chr2'],
     tracks: [{ trackId: 'sv', encoding: { color: { value: 'red' } } }],
   })
 })
