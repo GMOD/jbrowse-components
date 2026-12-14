@@ -75,7 +75,10 @@ const VOLVOX = 'test_data/volvox/config.json'
 test('an entry naming no display is checked against the one it opens as', () => {
   expect(
     sessionSchemaProblems([
-      spec(lgv({ trackId: 'volvox_bam', geneGlyphMode: 'all' }), VOLVOX),
+      spec(
+        lgv({ trackId: 'volvox_bam', transcripts: { mode: 'all' } }),
+        VOLVOX,
+      ),
     ]).join('\n'),
   ).toMatch('tracks[0]')
 })

@@ -5691,6 +5691,20 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "x-closed": true,
       "properties": {
+        "mode": {
+          "description": "how many of a gene's isoforms draw: \\"auto\\" collapses each gene to one transcript when zoomed out and trims the rest to what the track height holds, \\"all\\" draws every transcript and scrolls the surplus instead of trimming, \\"representative\\" draws one transcript per gene, the first by \`sort\`, else the longest coding.",
+          "default": "auto",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "enum": [
+              "auto",
+              "all",
+              "representative"
+            ]
+          }
+        },
         "types": {
           "description": "types the geneLike filter field counts beside every gene, transcript and RNA type, and the fallback that recognizes a childless transcript as an isoform.",
           "default": [
@@ -5949,32 +5963,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/FeatureUtrs"
           }
         },
-        "geneGlyphMode": {
-          "description": "Gene glyph display mode: \\"auto\\" collapses each gene to one transcript when zoomed out and trims the rest to what the track height holds, \\"all\\" draws every transcript and scrolls the surplus instead of trimming, \\"representative\\" shows one transcript per gene — the first by \`transcripts.sort\`, else the longest coding.",
-          "default": "auto",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "anyOf": [
-              {
-                "enum": [
-                  "auto",
-                  "all",
-                  "representative"
-                ]
-              },
-              {
-                "enum": [
-                  "longest",
-                  "longestCoding"
-                ],
-                "deprecated": true,
-                "description": "Legacy spellings a migration rewrites when the config loads."
-              }
-            ]
-          }
-        },
         "arrows": {
           "if": {
             "type": "null"
@@ -6036,6 +6024,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "transcriptTypes": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "geneGlyphMode": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
@@ -18560,9 +18552,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "utrs": {
               "$ref": "#/$defs/LinearBasicDisplaySlots/properties/utrs"
             },
-            "geneGlyphMode": {
-              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/geneGlyphMode"
-            },
             "arrows": {
               "$ref": "#/$defs/LinearBasicDisplaySlots/properties/arrows"
             },
@@ -18653,6 +18642,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "transcriptTypes": {
               "$ref": "#/$defs/LinearBasicDisplaySlots/properties/transcriptTypes",
+              "deprecated": true
+            },
+            "geneGlyphMode": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/geneGlyphMode",
               "deprecated": true
             },
             "containerTypes": {

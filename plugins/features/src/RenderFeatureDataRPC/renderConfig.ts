@@ -79,7 +79,7 @@ export type DisplayConfig = {
   // compact/superCompact height scaling, so switching modes skips an RPC
   // round-trip. Track height is not sent either — the fit ladder trims isoforms
   // where it can see the packing.
-  geneGlyphMode: 'auto' | 'all' | 'representative'
+  transcriptMode: 'auto' | 'all' | 'representative'
   // `arrows.show` off; unset draws the strand arrows, so a display that does
   // not declare the slot sends nothing.
   hideArrows?: boolean

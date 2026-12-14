@@ -115,7 +115,7 @@ a file, and fails on a key it does not know.
 |  | `displayDirectionalChevrons` | `chevrons.show` |
 |  | `displayMode: "collapse"`, `displayMode: "reducedRepresentation"` | `displayMode: "normal"` |
 |  | `featureHeight` | `mark.height` |
-|  | `geneGlyphMode: "longest"`, `geneGlyphMode: "longestCoding"` | `geneGlyphMode: "representative"` |
+|  | `geneGlyphMode` | `transcripts.mode` |
 |  | `renderer` | `encoding.color.value`, `utrs.encoding.color.value` |
 |  | `showDescriptions` | `labels.description.show` |
 |  | `subfeatureLabels` | `labels.subfeatures.placement`, `labels.subfeatures.show` |
@@ -124,7 +124,7 @@ a file, and fails on a key it does not know.
 |  | `color2`, `impliedUTRs`, `outline` | dropped |
 |  | `trackDisplayDirectionalChevrons` (session) | `chevrons.show` |
 |  | `trackDisplayMode` (session) | `displayMode` |
-|  | `trackGeneGlyphMode` (session) | `geneGlyphMode` |
+|  | `trackGeneGlyphMode` (session) | `transcripts.mode` |
 |  | `trackShowDescriptions` (session) | `labels.description.show` |
 |  | `trackShowLabels` (session) | `labels.name.show` |
 |  | `trackSubfeatureLabels` (session) | `labels.subfeatures.placement`, `labels.subfeatures.show` |

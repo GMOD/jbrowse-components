@@ -199,8 +199,8 @@ describe('layoutSubfeatures layout', () => {
     })
   })
 
-  describe('geneGlyphMode = "representative" isoformsCollapsed flag', () => {
-    const config = mockDisplayConfig({ geneGlyphMode: 'representative' })
+  describe('transcriptMode = "representative" isoformsCollapsed flag', () => {
+    const config = mockDisplayConfig({ transcriptMode: 'representative' })
 
     it('reports collapsed when multiple transcript isoforms exist', () => {
       const gene = makeGeneWithTranscripts(['mRNA-1', 'mRNA-2'])
@@ -292,7 +292,7 @@ describe('layoutSubfeatures layout', () => {
     const trimmedNames = (names: string[], maxIsoforms: number) => {
       const layout = layoutSubfeatures({
         feature: makeGeneWithTranscripts(names),
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       const stack = layout.isoformStack!
       const kept = trimIsoformStack(stack, maxIsoforms).keptOrdinals
@@ -304,7 +304,7 @@ describe('layoutSubfeatures layout', () => {
     it('ships every isoform and counts them', () => {
       const layout = layoutSubfeatures({
         feature: makeGeneWithTranscripts(['a', 'b', 'c', 'd', 'e']),
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       expect(layout.children).toHaveLength(5)
       expect(layout.isoformsCollapsed).toBe(false)
@@ -317,7 +317,7 @@ describe('layoutSubfeatures layout', () => {
     it('carries the box the inter-transcript gap is spent from', () => {
       const layout = layoutSubfeatures({
         feature: makeGeneWithTranscripts(['a', 'b']),
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       const stack = layout.isoformStack!
       const [first, second] = stack.children
@@ -332,7 +332,7 @@ describe('layoutSubfeatures layout', () => {
       const names = ['a', 'b', 'c']
       const longest = layoutSubfeatures({
         feature: makeGeneWithTranscripts(names),
-        config: mockDisplayConfig({ geneGlyphMode: 'representative' }),
+        config: mockDisplayConfig({ transcriptMode: 'representative' }),
       }).children.map(c => c.feature.get('name'))
       expect(trimmedNames(names, 1)).toEqual(longest)
     })
@@ -365,7 +365,7 @@ describe('layoutSubfeatures layout', () => {
       })
       const layout = layoutSubfeatures({
         feature: gene,
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       const stack = layout.isoformStack!
       const kept = trimIsoformStack(stack, 1).keptOrdinals
@@ -397,7 +397,7 @@ describe('layoutSubfeatures layout', () => {
       })
       const layout = layoutSubfeatures({
         feature: gene,
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       const stack = layout.isoformStack!
       expect(stack.isoformCount).toBe(5)
@@ -414,7 +414,7 @@ describe('layoutSubfeatures layout', () => {
     it('counts every isoform under representative too', () => {
       const layout = layoutSubfeatures({
         feature: makeGeneWithTranscripts(['a', 'b', 'c']),
-        config: mockDisplayConfig({ geneGlyphMode: 'representative' }),
+        config: mockDisplayConfig({ transcriptMode: 'representative' }),
       })
       expect(layout.children).toHaveLength(1)
       expect(layout.isoformStack).toMatchObject({ isoformCount: 3 })
@@ -461,7 +461,7 @@ describe('layoutSubfeatures layout', () => {
       layoutSubfeatures({
         feature: geneWithTag(attributes),
         config: mockDisplayConfig({
-          geneGlyphMode: 'representative',
+          transcriptMode: 'representative',
           ...overrides,
         }),
       }).children.map(c => c.feature.get('name'))
@@ -545,7 +545,7 @@ describe('layoutSubfeatures layout', () => {
       layoutSubfeatures({
         feature,
         config: mockDisplayConfig({
-          geneGlyphMode: 'representative',
+          transcriptMode: 'representative',
           canonicalTranscriptTags: shippedTags,
         }),
       }).children.map(c => c.feature.get('name'))
@@ -581,7 +581,7 @@ describe('layoutSubfeatures layout', () => {
     it('is the first isoform a trim to one keeps', () => {
       const layout = layoutSubfeatures({
         feature: geneWithTag({ tag: 'RefSeq Select' }),
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       const stack = layout.isoformStack!
       const kept = trimIsoformStack(stack, 1).keptOrdinals
@@ -597,7 +597,7 @@ describe('layoutSubfeatures layout', () => {
     it('stacks on top of the untagged isoforms', () => {
       const layout = layoutSubfeatures({
         feature: geneWithTag({ tag: 'RefSeq Select' }, true),
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       expect(layout.children.map(c => c.feature.get('name'))).toEqual([
         'short',
@@ -609,7 +609,7 @@ describe('layoutSubfeatures layout', () => {
     it('leaves an untagged gene stacked in its original order', () => {
       const layout = layoutSubfeatures({
         feature: geneWithTag({}, true),
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       expect(layout.children.map(c => c.feature.get('name'))).toEqual([
         'long',
@@ -627,7 +627,7 @@ describe('layoutSubfeatures layout', () => {
         layoutSubfeatures({
           feature: geneWithTag(attributes),
           config: mockDisplayConfig({
-            geneGlyphMode: 'representative',
+            transcriptMode: 'representative',
             ...overrides,
           }),
         }).canonicalTag
@@ -652,13 +652,13 @@ describe('layoutSubfeatures layout', () => {
         expect(
           layoutSubfeatures({
             feature: geneWithTag({ tag: 'RefSeq Select' }),
-            config: mockDisplayConfig({ geneGlyphMode: 'representative' }),
+            config: mockDisplayConfig({ transcriptMode: 'representative' }),
           }).isoformStack?.canonicalTag,
         ).toBe('RefSeq Select')
       })
 
       it('is absent on a gene that kept every isoform', () => {
-        expect(tagOf({ tag: 'RefSeq Select' }, { geneGlyphMode: 'all' })) //
+        expect(tagOf({ tag: 'RefSeq Select' }, { transcriptMode: 'all' })) //
           .toBeUndefined()
       })
     })
@@ -669,7 +669,7 @@ describe('layoutSubfeatures layout', () => {
       const gene = makeGeneWithTranscripts(['mRNA-1', 'mRNA-2'])
       const layout = layoutSubfeatures({
         feature: gene,
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       expect(layout.hasMultipleIsoforms).toBe(true)
       expect(layout.isoformsCollapsed).toBe(false)
@@ -680,7 +680,7 @@ describe('layoutSubfeatures layout', () => {
       expect(
         layoutSubfeatures({
           feature: gene,
-          config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+          config: mockDisplayConfig({ transcriptMode: 'all' }),
         }).hasMultipleIsoforms,
       ).toBe(false)
     })
@@ -707,7 +707,7 @@ describe('layoutSubfeatures layout', () => {
   })
 
   describe('representative CDS-length ranking', () => {
-    const config = mockDisplayConfig({ geneGlyphMode: 'representative' })
+    const config = mockDisplayConfig({ transcriptMode: 'representative' })
 
     function mrnaWithCds(name: string, cdsRanges: [number, number][]) {
       const start = Math.min(...cdsRanges.map(r => r[0]))
@@ -777,7 +777,7 @@ describe('layoutSubfeatures layout', () => {
       expect(
         layoutSubfeatures({
           feature: gene,
-          config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+          config: mockDisplayConfig({ transcriptMode: 'all' }),
         }).hasMultipleIsoforms,
       ).toBe(false)
     })
@@ -861,7 +861,7 @@ describe('layoutSubfeatures layout', () => {
     it("survives representative against the gene's plain mRNAs", () => {
       const layout = layoutSubfeatures({
         feature: viralGene(),
-        config: mockDisplayConfig({ geneGlyphMode: 'representative' }),
+        config: mockDisplayConfig({ transcriptMode: 'representative' }),
       })
       expect(names(layout)).toEqual(['polyprotein'])
     })
@@ -871,7 +871,7 @@ describe('layoutSubfeatures layout', () => {
     it('carries its real height on the isoform stack', () => {
       const layout = layoutSubfeatures({
         feature: viralGene(),
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       const [polyprotein, tx1] = layout.isoformStack!.children
       expect(polyprotein!.heightPx).toBeGreaterThan(tx1!.heightPx * 4)
@@ -880,7 +880,7 @@ describe('layoutSubfeatures layout', () => {
     it('outranks the plain mRNAs beside it', () => {
       const layout = layoutSubfeatures({
         feature: viralGene(),
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       const stack = layout.isoformStack!
       const kept = trimIsoformStack(stack, 1).keptOrdinals
@@ -894,7 +894,7 @@ describe('layoutSubfeatures layout', () => {
     it('stacks on top when nothing is collapsed', () => {
       const layout = layoutSubfeatures({
         feature: viralGene(),
-        config: mockDisplayConfig({ geneGlyphMode: 'all' }),
+        config: mockDisplayConfig({ transcriptMode: 'all' }),
       })
       expect(layout.isoformsCollapsed).toBe(false)
       expect(names(layout)).toEqual(['polyprotein', 'tx1', 'tx2', 'tx3'])
@@ -916,7 +916,7 @@ describe('layoutSubfeatures layout', () => {
       })
       const layout = layoutSubfeatures({
         feature: gene,
-        config: mockDisplayConfig({ geneGlyphMode: 'representative' }),
+        config: mockDisplayConfig({ transcriptMode: 'representative' }),
       })
       expect(names(layout)).toEqual(['longer'])
     })

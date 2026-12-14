@@ -10,6 +10,7 @@ import registerLinearBasicDisplay from './index.ts'
 type DisplaySnapshot = {
   type?: string
   geneGlyphMode?: string
+  transcripts?: unknown
   showLabels?: unknown
   labels?: unknown
   encoding?: { color?: { value?: string } }
@@ -45,12 +46,13 @@ function evaluate(snap: TrackConfigSnapshot) {
   } as TrackConfigSnapshot
 }
 
-test('remaps legacy geneGlyphMode "longest"', () => {
+test('lifts a legacy geneGlyphMode "longest" onto transcripts.mode', () => {
   const out = evaluate({
     type: 'FeatureTrack',
     displays: [{ type: 'LinearBasicDisplay', geneGlyphMode: 'longest' }],
   })
-  expect(out.displays![0]!.geneGlyphMode).toBe('representative')
+  expect(out.displays![0]!.geneGlyphMode).toBeUndefined()
+  expect(out.displays![0]!.transcripts).toEqual({ mode: 'representative' })
 })
 
 test('lifts a v4 boolean showLabels onto labels.name.show', () => {
@@ -67,7 +69,8 @@ test('matches the LinearFeatureDisplay alias too', () => {
     type: 'FeatureTrack',
     displays: [{ type: 'LinearFeatureDisplay', geneGlyphMode: 'longest' }],
   })
-  expect(out.displays![0]!.geneGlyphMode).toBe('representative')
+  expect(out.displays![0]!.geneGlyphMode).toBeUndefined()
+  expect(out.displays![0]!.transcripts).toEqual({ mode: 'representative' })
 })
 
 test('leaves other displays untouched', () => {

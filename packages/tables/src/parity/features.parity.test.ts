@@ -246,9 +246,9 @@ describe("volvox's genes at 50 bp/px", () => {
     },
     {
       name: 'representative transcripts',
-      config: { ...GROW, geneGlyphMode: 'representative' },
+      config: { ...GROW, transcripts: { mode: 'representative' } },
     },
-    { name: 'every transcript', config: { geneGlyphMode: 'all' } },
+    { name: 'every transcript', config: { transcripts: { mode: 'all' } } },
     {
       name: 'encoding.color by type',
       config: { ...GROW, encoding: { color: { field: 'type' } } },
@@ -285,7 +285,7 @@ describe("a 10 kb window of volvox's genes, features crossing both edges", () =>
     { name: 'defaults', config: {} },
     { name: 'grow', config: GROW },
     { name: 'a short fit track', config: { height: 40 } },
-    { name: 'every transcript', config: { geneGlyphMode: 'all' } },
+    { name: 'every transcript', config: { transcripts: { mode: 'all' } } },
     {
       name: 'encoding.color by type',
       config: { ...GROW, encoding: { color: { field: 'type' } } },
@@ -313,7 +313,7 @@ describe("two loci of volvox's genes on ctgA, end to end", () => {
   parityCases(gff3(10, TWO_LOCI), [
     { name: 'defaults', config: {} },
     { name: 'grow', config: GROW },
-    { name: 'every transcript', config: { geneGlyphMode: 'all' } },
+    { name: 'every transcript', config: { transcripts: { mode: 'all' } } },
     {
       name: 'encoding.color by type',
       config: { ...GROW, encoding: { color: { field: 'type' } } },
@@ -391,7 +391,7 @@ describe("volvox's EDEN gene as a GTF", () => {
   parityCases(featureParity({ ...GTF, regions: [GTF.region] }), [
     { name: 'defaults', config: {} },
     { name: 'grow', config: GROW },
-    { name: 'every transcript', config: { geneGlyphMode: 'all' } },
+    { name: 'every transcript', config: { transcripts: { mode: 'all' } } },
     {
       name: 'subfeature labels below',
       config: {

@@ -664,7 +664,7 @@ export const uiSpecs: ScreenshotSpec[] = [
               // pushes the coverage off; `representative` plus 'grow' keeps RHD
               // in frame.
               heightMode: 'grow',
-              geneGlyphMode: 'representative',
+              transcripts: { mode: 'representative' },
               labels: { description: { show: false } },
               filter: ['geneLike'],
             },

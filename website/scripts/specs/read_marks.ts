@@ -24,7 +24,7 @@ const geneTrack = {
   trackId: 'ncbi_refseq_hg38',
   height: 50,
   filter: ['geneLike'],
-  geneGlyphMode: 'representative',
+  transcripts: { mode: 'representative' },
 }
 
 function readsSpec(

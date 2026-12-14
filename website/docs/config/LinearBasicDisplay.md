@@ -74,7 +74,6 @@ Display slots go on a display entry: `"displays": [{ "type": "LinearBasicDisplay
 | <span id="slot-fetchsizelimit">**fetchSizeLimit**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>5000000</code> | Feature (GFF/BED) tracks are light text, and the tabix byte estimate is block-granular (a small region still pulls whole BGZF blocks), so a single gene can trip a tighter gate.<br>_advanced_ |
 | <span id="slot-maxfeaturescreendensity">**maxFeatureScreenDensity**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>10</code> | Only top-level features count, so a whole bacterial genome (~4,700 genes over 4.6 Mb, about 3 per pixel) draws without a click. The variant display's records band keeps 1.<br>_advanced_ |
 | <span id="slot-utrs">**utrs**</span><br>[FeatureUtrs](../featureutrs) | The UTR boxes, a [](/docs/config/featureutrs) object. Unset, a UTR takes its transcript's fill, a feature's own BED itemRgb included (matching UCSC's whole-item coloring), else a contrasting blue. |
-| <span id="slot-geneglyphmode">**geneGlyphMode**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('auto', 'all', 'representative') = <code>'auto'</code> | Gene glyph display mode: "auto" collapses each gene to one transcript when zoomed out and trims the rest to what the track height holds, "all" draws every transcript and scrolls the surplus instead of trimming, "representative" shows one transcript per gene — the first by `transcripts.sort`, else the longest coding |
 | <span id="slot-labels">**labels**</span><br>[FeatureLabels sub-schema](#slot-labelsname) | The text drawn beside each feature: the base's name and description, and the names of its parts. |
 | <span id="slot-labelsname">**labels.name**</span><br>[FeatureNameLabel](../featurenamelabel) | Each feature's name, a [](/docs/config/featurenamelabel) object. |
 | <span id="slot-labelsdescription">**labels.description**</span><br>[FeatureDescriptionLabel](../featuredescriptionlabel) | The line under each name, a [](/docs/config/featuredescriptionlabel) object. |
@@ -83,7 +82,7 @@ Display slots go on a display entry: `"displays": [{ "type": "LinearBasicDisplay
 | <span id="slot-arrowsshow">**arrows.show**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | draw an arrow past the 3' end of a stranded feature, pointing the way it reads |
 | <span id="slot-chevrons">**chevrons**</span><br>[FeatureChevrons sub-schema](#slot-chevronsshow) | The arrows on a feature's intron lines. |
 | <span id="slot-chevronsshow">**chevrons.show**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | draw chevrons on intron lines pointing the way the feature reads |
-| <span id="slot-transcripts">**transcripts**</span><br>[FeatureTranscripts](../featuretranscripts) | How a gene's isoforms are read and ranked, a [](/docs/config/featuretranscripts) object. |
+| <span id="slot-transcripts">**transcripts**</span><br>[FeatureTranscripts](../featuretranscripts) | How a gene's isoforms are read, ranked and drawn, a [](/docs/config/featuretranscripts) object. |
 | <span id="slot-containers">**containers**</span><br>[FeatureContainers](../featurecontainers) | The top-level types whose children each stack on a separate row, a [](/docs/config/featurecontainers) object. |
 | <span class="slot-group">Inherited from [LinearFeatureBaseDisplay](../linearfeaturebasedisplay)</span> | <span class="slot-group-count">9 slots</span> |
 | <span id="slot-filter">**filter**</span><br>[list of FieldPredicate entries](../fieldpredicate) | The features the display draws, a list of [](/docs/config/fieldpredicate) entries a feature must all pass: a field of the feature's own (`{ field: "score", gte: 100 }`), a `jexl:` expression that must hold (`"jexl:feature.type == 'gene'"`), or `geneLike`, true for every gene, transcript and RNA type, the `transcripts.types` and `containers.types`, and a top-level CDS. |
@@ -114,6 +113,7 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `color3` | moved into a current slot |
 | `featureHeight` | moved into a current slot |
 | `transcriptTypes` | moved into a current slot |
+| `geneGlyphMode` | moved into a current slot |
 | `containerTypes` | moved into a current slot |
 | `showLabels` | moved into a current slot |
 | `showDescriptions` | moved into a current slot |

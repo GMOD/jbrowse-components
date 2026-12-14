@@ -106,7 +106,7 @@ function collapseIsoforms({
   scores: Scores
   config: DisplayConfig
 }) {
-  return config.geneGlyphMode === 'representative' && isoforms.length > 1
+  return config.transcriptMode === 'representative' && isoforms.length > 1
     ? keepBest(rankIsoforms(isoforms, scores), scores, config)
     : undefined
 }
@@ -176,7 +176,7 @@ function buildIsoformStack({
 
 export function layoutSubfeatures(args: LayoutArgs): FeatureLayout {
   const { feature, config } = args
-  const { geneGlyphMode } = config
+  const { transcriptMode } = config
 
   // Spent only on the inter-transcript gap below — each stacked child carries
   // whatever height its own glyph resolved.
@@ -266,7 +266,7 @@ export function layoutSubfeatures(args: LayoutArgs): FeatureLayout {
             boxHeightPx: heightPx,
             canonicalTag: collapsed?.canonicalTag,
             collapsedIsoformCount:
-              geneGlyphMode === 'representative' && hasMultipleIsoforms
+              transcriptMode === 'representative' && hasMultipleIsoforms
                 ? 1
                 : undefined,
           })

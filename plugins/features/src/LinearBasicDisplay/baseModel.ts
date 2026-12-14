@@ -140,10 +140,10 @@ import type { FeatureRenderingBackend } from './components/featureRenderingBacke
 import type { PlacedFeatureLabels } from './components/labelPositioning.ts'
 import type { FeatureContextMenuInfo } from './featureContextMenu.ts'
 import type { FeatureMatch } from './featureHighlightInk.ts'
-import type { GeneGlyphMode, ResolvedGeneGlyphMode } from './geneGlyphMode.ts'
 import type { LayoutRegionData } from './layoutInputs.ts'
 import type { GroupByScanOptions } from './scanGroupByCandidates.ts'
 import type { ShowLabelsMode } from './showLabelsMode.ts'
+import type { GeneGlyphMode, ResolvedGeneGlyphMode } from './transcriptMode.ts'
 import type { SequenceHoverPosition } from '@jbrowse/core/BaseFeatureWidget'
 import type { AnyConfigurationModel, Plot } from '@jbrowse/core/configuration'
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -272,7 +272,7 @@ export default function baseStateModelFactory(
         /**
          * #property
          * Genes the user opened from the isoform badge on the gene's label:
-         * these draw every isoform whatever `geneGlyphMode` or the fit
+         * these draw every isoform whatever `transcripts.mode` or the fit
          * ladder's isoform rung would otherwise collapse them to.
          */
         expandedGeneIds: types.stripDefault(types.array(types.string), []),

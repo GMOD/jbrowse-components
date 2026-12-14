@@ -3,7 +3,7 @@ import { toJS } from 'mobx'
 import { shouldRenderPeptideBackground } from '../RenderFeatureDataRPC/zoomThresholds.ts'
 
 import type { RenderFeatureDataArgs } from '../RenderFeatureDataRPC/rpcTypes.ts'
-import type { ResolvedGeneGlyphMode } from './geneGlyphMode.ts'
+import type { ResolvedGeneGlyphMode } from './transcriptMode.ts'
 import type { ColorSlots } from '@jbrowse/core/util/colorScale'
 
 /** What {@link featureRpcPropsViews} reads. */
@@ -78,14 +78,14 @@ export function featureZoomFetchArgsViews(self: FeatureZoomFetchArgsHost) {
      * collapses in.
      */
     zoomFetchArgs() {
-      const geneGlyphMode = self.effectiveGeneGlyphMode
+      const transcriptMode = self.effectiveGeneGlyphMode
       return {
-        geneGlyphMode,
+        transcriptMode,
         peptides:
           self.showAminoAcids &&
           shouldRenderPeptideBackground(self.host.bpPerPx),
         expandedGeneIds:
-          geneGlyphMode === 'representative' && self.expandedGeneIds.length > 0
+          transcriptMode === 'representative' && self.expandedGeneIds.length > 0
             ? toJS(self.expandedGeneIds)
             : undefined,
       }

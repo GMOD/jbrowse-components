@@ -62,7 +62,7 @@ const PROTEIN_LAUNCH_SESSION = sessionSpec(UCSC_HG38_CONFIG, {
       tracks: [
         {
           trackId: PROTEIN_LAUNCH_GENE_TRACK,
-          geneGlyphMode: 'representative',
+          transcripts: { mode: 'representative' },
           height: 60,
         },
       ],
@@ -93,7 +93,7 @@ export const proteinLaunchFixtures = {
 const GROUPING_WINDOW = 'chr17:7,540,000-7,640,000'
 const GROUPING_TRACK = {
   trackId: 'ncbi_refseq_109_hg38_latest',
-  geneGlyphMode: 'representative',
+  transcripts: { mode: 'representative' },
   // description rows push the reverse-strand section off the frame
   labels: { description: { show: false } },
 }
@@ -163,7 +163,7 @@ export const featuresSpecs: ScreenshotSpec[] = [
         'Pd8Wh30ei9R',
         {
           trackId: 'ncbi_gff_hg19',
-          geneGlyphMode: 'representative',
+          transcripts: { mode: 'representative' },
         },
       ],
     }),
@@ -210,7 +210,7 @@ export const featuresSpecs: ScreenshotSpec[] = [
         'Pd8Wh30ei9R',
         {
           trackId: 'ncbi_gff_hg19',
-          geneGlyphMode: 'representative',
+          transcripts: { mode: 'representative' },
         },
       ],
     }),
@@ -287,7 +287,7 @@ export const featuresSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'ncbi_refseq_109_hg38_latest',
-              geneGlyphMode: 'representative',
+              transcripts: { mode: 'representative' },
             },
             {
               trackId: 'pten_directrna',
@@ -346,7 +346,7 @@ export const featuresSpecs: ScreenshotSpec[] = [
       tracks: [
         {
           trackId: 'ncbi_refseq_109_hg38_latest',
-          geneGlyphMode: 'representative',
+          transcripts: { mode: 'representative' },
           height: 200,
         },
       ],
@@ -378,7 +378,7 @@ export const featuresSpecs: ScreenshotSpec[] = [
       tracks: [
         {
           trackId: 'ncbi_refseq_109_hg38_latest',
-          geneGlyphMode: 'representative',
+          transcripts: { mode: 'representative' },
           height: 200,
         },
       ],
@@ -489,7 +489,7 @@ export const featuresSpecs: ScreenshotSpec[] = [
             tracks: [
               {
                 trackId: 'hg38-ncbiRefSeq',
-                geneGlyphMode: 'representative',
+                transcripts: { mode: 'representative' },
                 height: 70,
               },
             ],

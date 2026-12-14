@@ -4,8 +4,8 @@ import { facetSettingOf } from '@jbrowse/display-kit/facetConfigSchema'
 import { subfeatureLabelsOf } from '../RenderFeatureDataRPC/displayModes.ts'
 import { labelFontSize } from '../RenderFeatureDataRPC/glyphs/glyphUtils.ts'
 import { hiddenSectionFeatureIds, sectionHeadPxOn } from './facet.ts'
-import { resolvedGeneGlyphMode } from './geneGlyphMode.ts'
 import { labelVisibility } from './showLabelsMode.ts'
+import { resolvedGeneGlyphMode } from './transcriptMode.ts'
 
 import type {
   DisplayMode,
@@ -15,7 +15,7 @@ import type { SectionStamp } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { LinearFeatureBaseDisplayConfigModel } from './baseConfigSchema.ts'
 import type { LinearBasicDisplayConfig } from './configSchema.ts'
 import type { FeatureFacet } from './facet.ts'
-import type { GeneGlyphMode, ResolvedGeneGlyphMode } from './geneGlyphMode.ts'
+import type { GeneGlyphMode, ResolvedGeneGlyphMode } from './transcriptMode.ts'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 /**
@@ -156,9 +156,10 @@ export function basicDisplayGlyphViews(self: BasicDisplayGlyphHost) {
 
     /**
      * #getter
+     * `transcripts.mode`
      */
-    get geneGlyphMode(): GeneGlyphMode {
-      return getConf(self, 'geneGlyphMode')
+    get transcriptMode(): GeneGlyphMode {
+      return getConf(self, ['transcripts', 'mode'])
     },
 
     /**
@@ -178,7 +179,7 @@ export function basicDisplayGlyphViews(self: BasicDisplayGlyphHost) {
      * it.
      */
     get effectiveGeneGlyphMode(): ResolvedGeneGlyphMode {
-      return resolvedGeneGlyphMode(this.geneGlyphMode, self.host.bpPerPx)
+      return resolvedGeneGlyphMode(this.transcriptMode, self.host.bpPerPx)
     },
 
     /**
@@ -189,7 +190,7 @@ export function basicDisplayGlyphViews(self: BasicDisplayGlyphHost) {
      * fit ladder's trim.
      */
     get showsEveryIsoform() {
-      return this.geneGlyphMode === 'all'
+      return this.transcriptMode === 'all'
     },
   }
 }

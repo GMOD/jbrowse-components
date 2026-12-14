@@ -21,7 +21,7 @@ const KIV2_BUBBLE_REGION = {
 function hg38GeneLane(height: number) {
   return {
     trackId: 'hg38_ncbiRefSeq_ucsc',
-    geneGlyphMode: 'representative',
+    transcripts: { mode: 'representative' },
     displayMode: 'compact',
     height,
   }

@@ -90,8 +90,9 @@ list being the AND of its entries.
 - The label density gate always runs at fixed thresholds
   (`MAX_LABEL_FEATURE_DENSITY`, `MAX_DESCRIPTION_FEATURE_DENSITY`).
 - `tooltip.field` replaces `mouseover`, which lifts permanently.
-- `geneGlyphMode: 'representative'` draws the first isoform by
-  `transcripts.sort`. `utrs.encoding.color` is a constant or a jexl value.
+- `transcripts.mode: 'representative'` draws the first isoform by
+  `transcripts.sort`; the mode was a top-level `geneGlyphMode` until
+  2026-12-14, and that spelling lifts permanently, as jb2hubs links write it. `utrs.encoding.color` is a constant or a jexl value.
 - The multi-way strand split is the only layout, and its ticks are `axis.show`.
 - `link` is one mark for ribbons, dotplot segments and chords; `interpolate` is
   the one curve word. A chord's `mark.depth` is larger for more curve.

@@ -55,8 +55,8 @@ function geneNamed(features: Feature[], name: string) {
   return features.find(f => f.get('type') === 'gene' && f.get('name') === name)!
 }
 
-function configFor(geneGlyphMode: DisplayConfig['geneGlyphMode']) {
-  return mockDisplayConfig({ ...GENE_GLYPH_DEFAULTS, geneGlyphMode })
+function configFor(transcriptMode: DisplayConfig['transcriptMode']) {
+  return mockDisplayConfig({ ...GENE_GLYPH_DEFAULTS, transcriptMode })
 }
 
 function layoutGene(gene: Feature, config: DisplayConfig) {
@@ -65,7 +65,7 @@ function layoutGene(gene: Feature, config: DisplayConfig) {
 
 const extent = (f: Feature) => [f.get('start'), f.get('end')]
 
-describe.each(MODES)('SARS-CoV-2 ORF1ab, geneGlyphMode %s', mode => {
+describe.each(MODES)('SARS-CoV-2 ORF1ab, transcriptMode %s', mode => {
   it('draws pp1ab first as 15 products, with nsp12 on one row across the frameshift', async () => {
     const gene = geneNamed(await loadGenome('sars'), 'ORF1ab')
     const layout = layoutGene(gene, configFor(mode))
@@ -196,7 +196,7 @@ describe('SARS-CoV-2 ORF1ab translation', () => {
   })
 })
 
-describe.each(MODES)('HIV-1, geneGlyphMode %s', mode => {
+describe.each(MODES)('HIV-1, transcriptMode %s', mode => {
   it('draws gag-pol as one CDS of six products, p6* on one row', async () => {
     const gene = geneNamed(await loadGenome('hiv'), 'gag-pol')
     const layout = layoutGene(gene, configFor(mode))
@@ -267,7 +267,7 @@ describe.each([500, 100])('the featured demo at height %i', height => {
       features,
       config: mockDisplayConfig({
         ...GENE_GLYPH_DEFAULTS,
-        geneGlyphMode: 'auto',
+        transcriptMode: 'auto',
         subfeatureLabels: 'overlay',
       }),
       jexl: JexlF(),

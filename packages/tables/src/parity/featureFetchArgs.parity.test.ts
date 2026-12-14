@@ -102,7 +102,7 @@ test.each([
 ])(
   'the table sends the worker what the display sends at $bpPerPx bp/px, amino acids $showAminoAcids',
   async ({ peptides, ...frame }) => {
-    for (const display of [{}, { geneGlyphMode: 'representative' }]) {
+    for (const display of [{}, { transcripts: { mode: 'representative' } }]) {
       const fetched = await fetchedSettings({ display, ...frame })
       expect(fetched.display?.peptides).toBe(peptides)
       expect(fetched.table).toEqual(fetched.display)

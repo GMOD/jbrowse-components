@@ -12,7 +12,7 @@ const geneTrack = (assembly: string) => ({
   uri: `https://jbrowse.org/ucsc/${assembly}/ncbiRefSeqCurated.gff.gz`,
   index: `https://jbrowse.org/ucsc/${assembly}/ncbiRefSeqCurated.gff.gz.csi`,
   assemblyNames: [assembly],
-  displayDefaults: { height: 110, geneGlyphMode: 'representative' },
+  displayDefaults: { height: 110, transcripts: { mode: 'representative' } },
 })
 
 const chromSizes = (assembly: string) => ({

@@ -575,7 +575,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/render-core/marks/backend': ['Canvas2DMarkBackend', 'GpuMarkBackend', 'MarkTextureBinder', 'createMarkBackend', 'drawMarks', 'drawPlannedPasses', 'uploadMarks'],
   '@jbrowse/render-core/marks/colorFill': ['abgrToCssRgba', 'makeAbgrFill'],
   '@jbrowse/render-core/marks/connectorPlacement': ['connectorPlacement', 'newPlaced', 'placeConnector'],
-  '@jbrowse/render-core/marks/drawAgainstHit': ['inkViolations', 'recordingContext', 'sweepMarkAgainstHit'],
+  '@jbrowse/render-core/marks/drawAgainstHit': ['fillRectOps', 'inkViolations', 'paintedPaths', 'recordingContext', 'sweepMarkAgainstHit'],
   '@jbrowse/render-core/marks/ellipseDistance': ['ellipseNearest'],
   '@jbrowse/render-core/marks/glyphPaint': ['appendGlyph', 'glyphBox', 'pointInsetPx'],
   '@jbrowse/render-core/marks/hit': ['inkAtPoint', 'inkHitNearest', 'inkOnRect', 'inkOnStroke', 'nearSegment', 'nearestInk', 'reachesBox', 'shapeHitNearest'],

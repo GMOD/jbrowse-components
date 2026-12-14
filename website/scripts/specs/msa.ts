@@ -27,7 +27,7 @@ const NLRP1_LGV = {
   tracks: [
     {
       trackId: 'hg38-ncbiRefSeqCurated',
-      geneGlyphMode: 'representative',
+      transcripts: { mode: 'representative' },
       height: 60,
     },
   ],
@@ -94,7 +94,7 @@ export const proteinTourFixtures = {
           {
             trackId: TP53_GENE_TRACK,
             // The right-click resolves against the band, as in NLRP1_LGV.
-            geneGlyphMode: 'representative',
+            transcripts: { mode: 'representative' },
             height: 60,
           },
           { trackId: TP53_CLINVAR_TRACK, height: 90 },
@@ -214,7 +214,7 @@ export const msaSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'hg38-ncbiRefSeqCurated',
-              geneGlyphMode: 'representative',
+              transcripts: { mode: 'representative' },
               height: 60,
             },
             // unipDomain has one feature per record per isoform; unfiltered,

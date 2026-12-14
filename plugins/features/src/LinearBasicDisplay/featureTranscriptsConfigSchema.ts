@@ -1,29 +1,47 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { stringList } from '@jbrowse/display-kit/rowArrangementConfigSchema'
+import { types } from '@jbrowse/mobx-state-tree'
 
 import { GENE_GLYPH_DEFAULTS } from '../RenderFeatureDataRPC/renderConfig.ts'
+import { GENE_GLYPH_MODES } from './transcriptMode.ts'
 
 /**
  * #config FeatureTranscripts
  * #category display
  * The feature display's `transcripts`: which children read as a gene's
- * isoforms, and the order they rank in. `field` names the attribute holding
- * a curated tag and `sort` the tag values that rank first, in order, as a
- * `facet` sorts; the isoforms past the list follow by coding length. The
- * first-ranked is the one transcript `geneGlyphMode: 'representative'` draws,
- * and the first kept when `auto` caps a gene at the rows the track has.
+ * isoforms, the order they rank in, and how many of them draw. `field` names
+ * the attribute holding a curated tag and `sort` the tag values that rank
+ * first, in order, as a `facet` sorts; the isoforms past the list follow by
+ * coding length. The first-ranked is the one transcript `mode:
+ * 'representative'` draws, and the first kept when `auto` caps a gene at the
+ * rows the track has.
  *
  * #example
  * ```js
  * {
  *   type: 'LinearBasicDisplay',
- *   transcripts: { field: 'tag', sort: ['MANE Select', 'Ensembl_canonical'] },
+ *   transcripts: {
+ *     mode: 'representative',
+ *     field: 'tag',
+ *     sort: ['MANE Select', 'Ensembl_canonical'],
+ *   },
  * }
  * ```
  */
 export const featureTranscriptsConfigSchema = ConfigurationSchema(
   'FeatureTranscripts',
   {
+    /**
+     * #slot
+     * How many of a gene's isoforms draw.
+     */
+    mode: {
+      type: 'stringEnum',
+      model: types.enumeration('transcriptsMode', [...GENE_GLYPH_MODES]),
+      description:
+        'how many of a gene\'s isoforms draw: "auto" collapses each gene to one transcript when zoomed out and trims the rest to what the track height holds, "all" draws every transcript and scrolls the surplus instead of trimming, "representative" draws one transcript per gene, the first by `sort`, else the longest coding',
+      defaultValue: 'auto',
+    },
     /**
      * #slot
      * Types the `geneLike` filter field counts beside every gene,

@@ -148,7 +148,7 @@ function standUp(shape: Shape, data: FeatureDataResult) {
   const { display } = createLoadedDisplay({
     config: {
       heightMode: shape.heightMode,
-      geneGlyphMode: shape.everyIsoform ? 'all' : 'auto',
+      transcripts: { mode: shape.everyIsoform ? 'all' : 'auto' },
       labels: {
         name: { show: shape.labels },
         description: { show: shape.labels },

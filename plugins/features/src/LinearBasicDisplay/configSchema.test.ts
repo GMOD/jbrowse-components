@@ -34,7 +34,7 @@ describe('LinearBasicDisplay configSchema', () => {
     ).toBeUndefined()
     expect(readConfObject(config, ['mark', 'height'])).toBe(10)
     expect(readConfObject(config, 'displayMode')).toBe('normal')
-    expect(readConfObject(config, 'geneGlyphMode')).toBe('auto')
+    expect(readConfObject(config, ['transcripts', 'mode'])).toBe('auto')
     expect(readConfObject(config, 'maxFeatureScreenDensity')).toBe(10)
     expect(readConfObject(config, ['transcripts', 'types'])).toEqual([
       'mRNA',
@@ -333,7 +333,7 @@ describe('LinearBasicDisplay configSchema', () => {
       ]).toEqual(expected)
     })
 
-    it('maps legacy geneGlyphMode "longest" lifted from renderer to "representative"', () => {
+    it('lifts a renderer geneGlyphMode "longest" onto transcripts.mode "representative"', () => {
       const config = schema.create(
         {
           displayId: 'test',
@@ -342,10 +342,12 @@ describe('LinearBasicDisplay configSchema', () => {
         },
         { pluginManager: pm },
       )
-      expect(readConfObject(config, 'geneGlyphMode')).toBe('representative')
+      expect(readConfObject(config, ['transcripts', 'mode'])).toBe(
+        'representative',
+      )
     })
 
-    it('maps v4.3.0 geneGlyphMode "longestCoding" to "representative"', () => {
+    it('lifts the v4.3.0 geneGlyphMode "longestCoding" onto transcripts.mode "representative"', () => {
       const config = schema.create(
         {
           displayId: 'test',
@@ -354,15 +356,17 @@ describe('LinearBasicDisplay configSchema', () => {
         },
         { pluginManager: pm },
       )
-      expect(readConfObject(config, 'geneGlyphMode')).toBe('representative')
+      expect(readConfObject(config, ['transcripts', 'mode'])).toBe(
+        'representative',
+      )
     })
 
-    it('leaves valid geneGlyphMode untouched', () => {
+    it('lifts a top-level geneGlyphMode a share link writes onto transcripts.mode', () => {
       const config = schema.create(
         { displayId: 'test', type: 'LinearBasicDisplay', geneGlyphMode: 'all' },
         { pluginManager: pm },
       )
-      expect(readConfObject(config, 'geneGlyphMode')).toBe('all')
+      expect(readConfObject(config, ['transcripts', 'mode'])).toBe('all')
     })
   })
 

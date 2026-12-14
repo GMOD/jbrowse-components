@@ -6153,7 +6153,9 @@
     "@jbrowse/render-core/marks/drawAgainstHit": {
       "package": "@jbrowse/render-core",
       "names": [
+        "fillRectOps",
         "inkViolations",
+        "paintedPaths",
         "recordingContext",
         "sweepMarkAgainstHit"
       ],

@@ -34,7 +34,7 @@ export async function executeRenderFeatureData({
   const {
     sessionId,
     displayConfig,
-    geneGlyphMode,
+    transcriptMode,
     region,
     bpPerPx: requestedBpPerPx,
     colorByFrame,
@@ -49,7 +49,7 @@ export async function executeRenderFeatureData({
     signal,
     statusCallback,
   } = args
-  const config: DisplayConfig = { ...displayConfig, geneGlyphMode }
+  const config: DisplayConfig = { ...displayConfig, transcriptMode }
 
   const dataAdapter = await getFeatureAdapterOrThrow({ ...args, pluginManager })
 

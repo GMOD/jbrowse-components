@@ -52,7 +52,7 @@ grow:   full
   integer bisection. At k = 1 overflowing, the rungs below inherit 1: every
   isoform goes before any name does. A gene the user expanded is never trimmed.
 - **"All transcripts" withholds the rung** (`showsEveryIsoform`, off the raw
-  `geneGlyphMode`), so under `all` transcripts outlast names. Withheld rather
+  `transcripts.mode`), so under `all` transcripts outlast names. Withheld rather
   than solved to a no-op, which would report `level: 'isoforms'` over a stack
   every transcript survived.
 - What crosses the boundary for it: a child ordinal per primitive, stamped over

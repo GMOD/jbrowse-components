@@ -3548,10 +3548,6 @@ export const configManifest: ConfigManifest = {
           "writes": "members"
         },
         {
-          "name": "geneGlyphMode",
-          "type": "geneGlyphMode"
-        },
-        {
           "name": "arrows",
           "type": "FeatureArrowsConfigurationSchema",
           "subSlots": [
@@ -3579,6 +3575,10 @@ export const configManifest: ConfigManifest = {
           "name": "transcripts",
           "type": "FeatureTranscriptsConfigurationSchema",
           "subSlots": [
+            {
+              "name": "mode",
+              "type": "transcriptsMode"
+            },
             {
               "name": "types",
               "type": "string[]"
@@ -3619,6 +3619,7 @@ export const configManifest: ConfigManifest = {
         "color3",
         "featureHeight",
         "transcriptTypes",
+        "geneGlyphMode",
         "containerTypes",
         "showLabels",
         "showDescriptions",
@@ -3642,10 +3643,6 @@ export const configManifest: ConfigManifest = {
         "displayMode": [
           "reducedRepresentation",
           "collapse"
-        ],
-        "geneGlyphMode": [
-          "longest",
-          "longestCoding"
         ]
       },
       "aliases": [

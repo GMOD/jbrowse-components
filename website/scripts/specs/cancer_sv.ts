@@ -60,7 +60,7 @@ const SPLIT_READS_ONLY = {
 // gene name's floating label falls below the fixed track height and clips.
 const GENE_TRACK = {
   trackId: GENES,
-  geneGlyphMode: 'representative',
+  transcripts: { mode: 'representative' },
   height: 60,
 }
 

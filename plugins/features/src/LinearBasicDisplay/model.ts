@@ -24,9 +24,9 @@ import baseStateModelFactory from './baseModel.ts'
 import { basicDisplayGlyphViews } from './basicDisplayLayoutViews.ts'
 import { collapseIntronsMenuItem } from './collapseIntronsMenu.ts'
 import { geneGlyphRequestViews } from './featureRequestViews.ts'
-import { GENE_GLYPH_MODE_OPTIONS } from './geneGlyphMode.ts'
 import { planIsoformTrims } from './isoformTrim.ts'
 import { hintedRadioItems, inertLabelHint } from './trackMenus.ts'
+import { GENE_GLYPH_MODE_OPTIONS } from './transcriptMode.ts'
 
 import type { DisplayConfig } from '../RenderFeatureDataRPC/renderConfig.ts'
 import type { IsoformStack } from '../RenderFeatureDataRPC/rpcTypes.ts'
@@ -184,8 +184,8 @@ export default function stateModelFactory(
         }
       },
 
-      setGeneGlyphMode(value: DisplayConfig['geneGlyphMode']) {
-        setConf(self, 'geneGlyphMode', value)
+      setGeneGlyphMode(value: DisplayConfig['transcriptMode']) {
+        setConf(self, ['transcripts', 'mode'], value)
       },
 
       dismissGeneGlyphNotice() {
@@ -240,7 +240,7 @@ export default function stateModelFactory(
               maxIsoforms: self.geneGlyphIsoformCap,
               picks: self.geneGlyphIsoformPicks,
               dismissed: self.geneGlyphNoticeDismissed,
-              mode: self.geneGlyphMode,
+              mode: self.transcriptMode,
               setMode: self.setGeneGlyphMode,
               dismiss: self.dismissGeneGlyphNotice,
             }
@@ -312,7 +312,7 @@ export default function stateModelFactory(
               subMenu: [
                 ...radioItems(
                   GENE_GLYPH_MODE_OPTIONS,
-                  self.geneGlyphMode,
+                  self.transcriptMode,
                   value => {
                     self.setGeneGlyphMode(value)
                   },

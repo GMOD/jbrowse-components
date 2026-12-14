@@ -84,7 +84,7 @@ describe('gene-glyph collapse notice', () => {
     })
 
     display.geneGlyphNotice!.setMode('all')
-    expect(display.geneGlyphMode).toBe('all')
+    expect(display.transcriptMode).toBe('all')
     expect(display.geneGlyphNotice!.collapsed).toBe(false)
 
     display.geneGlyphNotice!.dismiss()

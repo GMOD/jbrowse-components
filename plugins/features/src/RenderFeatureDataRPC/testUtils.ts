@@ -53,7 +53,7 @@ export function mockDisplayConfig({
     canonicalTranscriptField: 'tag',
     canonicalTranscriptTags: ['MANE Select', 'RefSeq Select'],
     containerTypes: [],
-    geneGlyphMode: 'all',
+    transcriptMode: 'all',
     tooltip: `jexl:get(feature,'name')||get(feature,'id')`,
     filter: [],
     // the `maybeColor` slots default to unset, as a real config does

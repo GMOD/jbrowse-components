@@ -44,7 +44,7 @@ import {
 } from '../../../../packages/synteny-core/src/colorModes.ts'
 import { paintedField } from '../../../../packages/synteny-core/src/syntenyColorBy.ts'
 import { SETTINGS_SURFACE_LABELS } from '../../../../packages/synteny-core/src/settingsSurfaces.ts'
-import { GENE_GLYPH_MODE_OPTIONS } from '../../../../plugins/features/src/LinearBasicDisplay/geneGlyphMode.ts'
+import { GENE_GLYPH_MODE_OPTIONS } from '../../../../plugins/features/src/LinearBasicDisplay/transcriptMode.ts'
 import {
   DISPLAY_MODE_OPTIONS,
   SUBFEATURE_LABEL_OPTIONS,
@@ -1853,7 +1853,7 @@ export const trackFields: Record<string, FieldRecipe> = {
         }
       : undefined
   },
-  geneGlyphMode: geneGlyphStep,
+  'transcripts.mode': geneGlyphStep,
   // the size presets carry their own pixel heights, so the figure's number
   // names its preset without a second table to keep in sync
   'pileup.mark': (value, context) =>

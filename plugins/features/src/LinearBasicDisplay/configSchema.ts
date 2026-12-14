@@ -1,6 +1,5 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { featureUtrsConfigSchema } from '@jbrowse/display-kit/featureUtrsConfigSchema'
-import { types } from '@jbrowse/mobx-state-tree'
 
 import { featureGateConfigSchemaFields } from '../shared/featureGateConfigSchemaFields.ts'
 import baseConfigSchemaFactory from './baseConfigSchema.ts'
@@ -9,7 +8,6 @@ import { featureDescriptionLabelConfigSchema } from './featureDescriptionLabelCo
 import { featureNameLabelConfigSchema } from './featureNameLabelConfigSchema.ts'
 import { featureSubfeatureLabelsConfigSchema } from './featureSubfeatureLabelsConfigSchema.ts'
 import { featureTranscriptsConfigSchema } from './featureTranscriptsConfigSchema.ts'
-import { GENE_GLYPH_MODES } from './geneGlyphMode.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { Instance } from '@jbrowse/mobx-state-tree'
@@ -75,16 +73,6 @@ export default function configSchemaFactory(pluginManager?: PluginManager) {
        * (matching UCSC's whole-item coloring), else a contrasting blue.
        */
       utrs: featureUtrsConfigSchema,
-      /**
-       * #slot
-       */
-      geneGlyphMode: {
-        type: 'stringEnum',
-        model: types.enumeration('geneGlyphMode', [...GENE_GLYPH_MODES]),
-        description:
-          'Gene glyph display mode: "auto" collapses each gene to one transcript when zoomed out and trims the rest to what the track height holds, "all" draws every transcript and scrolls the surplus instead of trimming, "representative" shows one transcript per gene — the first by `transcripts.sort`, else the longest coding',
-        defaultValue: 'auto',
-      },
       /**
        * #slot labels
        * The text drawn beside each feature: the base's name and description,
@@ -153,7 +141,7 @@ export default function configSchemaFactory(pluginManager?: PluginManager) {
       ),
       /**
        * #slot
-       * How a gene's isoforms are read and ranked, a
+       * How a gene's isoforms are read, ranked and drawn, a
        * [](/docs/config/featuretranscripts) object.
        */
       transcripts: featureTranscriptsConfigSchema,

@@ -178,7 +178,7 @@ per haplotype, on matching contig names:
     "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/JHULiftoff/v0.6/hg002v1.1.MAT.loff.v0.6.gff.gz"
   },
   "displayDefaults": {
-    "geneGlyphMode": "representative",
+    "transcripts": { "mode": "representative" },
     "labels": { "name": "jexl:feature.gene_name || feature.name || feature.id" }
   }
 }
@@ -186,7 +186,7 @@ per haplotype, on matching contig names:
 
 Set these on each gene track:
 
-- with `geneGlyphMode`, JBrowse draws one representative transcript per gene,
+- with `transcripts.mode`, JBrowse draws one representative transcript per gene,
   the RefSeq or MANE Select one where the file tags it and the longest coding
   one otherwise, so the track is one row deep
 - **Color by → Strand** colors forward genes red and reverse genes blue,
@@ -206,7 +206,7 @@ separate `trackId`, whose `filter` keeps a few genes:
     "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/JHULiftoff/v0.6/hg002v1.1.MAT.loff.v0.6.gff.gz"
   },
   "displayDefaults": {
-    "geneGlyphMode": "representative",
+    "transcripts": { "mode": "representative" },
     "labels": {
       "name": "jexl:feature.gene_name || feature.name || feature.id"
     },

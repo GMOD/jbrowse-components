@@ -552,7 +552,7 @@ describe('validateConfig', () => {
       type: 'FeatureTrack',
       adapter: { type: 'Gff3TabixAdapter', uri: 'g.gff.gz' },
       // @ts-expect-error the old renderer's value
-      displays: [{ type: 'LinearBasicDisplay', geneGlyphMode: 'longest' }],
+      displays: [{ type: 'LinearBasicDisplay', displayMode: 'collapse' }],
     }
     expect(errorsOf(config)).toEqual([])
     expect(warningsOf(config)[0]?.message).toContain('legacy value')

@@ -218,7 +218,7 @@ const readEvidence = ({
           tracks: [
             {
               trackId: 'hg38_ncbiRefSeq_ucsc',
-              geneGlyphMode: 'representative',
+              transcripts: { mode: 'representative' },
               height: h(60),
             },
             {

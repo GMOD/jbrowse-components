@@ -1441,7 +1441,7 @@
         "uri": "volvox.canonical_tags.gff3.gz"
       },
       "displayDefaults": {
-        "geneGlyphMode": "representative"
+        "transcripts": { "mode": "representative" }
       }
     },
     {

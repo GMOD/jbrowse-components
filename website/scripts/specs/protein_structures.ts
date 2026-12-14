@@ -35,7 +35,11 @@ function tp53Session({
           assembly: 'hg38',
           loc,
           tracks: [
-            { trackId: GENES, geneGlyphMode: 'representative', height: 50 },
+            {
+              trackId: GENES,
+              transcripts: { mode: 'representative' },
+              height: 50,
+            },
           ],
         },
       },

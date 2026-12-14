@@ -14,7 +14,6 @@ extent
 facet
 frame
 gene
-geneGlyphMode
 genes.data
 genotypes.show
 height

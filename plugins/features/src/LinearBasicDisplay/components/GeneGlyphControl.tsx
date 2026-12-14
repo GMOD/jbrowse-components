@@ -1,11 +1,11 @@
 import TrackControl from '@jbrowse/display-kit/TrackControl'
 import { observer } from 'mobx-react'
 
-import { GENE_GLYPH_MODE_OPTIONS } from '../geneGlyphMode.ts'
+import { GENE_GLYPH_MODE_OPTIONS } from '../transcriptMode.ts'
 import { geneGlyphChipLabel, geneGlyphTooltip } from './geneGlyphTooltip.ts'
 
 import type { IsoformPicks } from '../../RenderFeatureDataRPC/isoformPicks.ts'
-import type { GeneGlyphMode } from '../geneGlyphMode.ts'
+import type { GeneGlyphMode } from '../transcriptMode.ts'
 
 // Opening the menu is how the user reads the notice, so the menu closing by any
 // route is the acknowledgement that shrinks the chip back to its icon.
@@ -14,7 +14,7 @@ const GeneGlyphControl = observer(function GeneGlyphControl({
   maxIsoforms,
   picks,
   dismissed,
-  geneGlyphMode,
+  transcriptMode,
   onSetGeneGlyphMode,
   onDismiss,
 }: {
@@ -22,7 +22,7 @@ const GeneGlyphControl = observer(function GeneGlyphControl({
   maxIsoforms?: number
   picks?: IsoformPicks
   dismissed: boolean
-  geneGlyphMode: GeneGlyphMode
+  transcriptMode: GeneGlyphMode
   onSetGeneGlyphMode: (value: GeneGlyphMode) => void
   onDismiss: () => void
 }) {
@@ -31,7 +31,7 @@ const GeneGlyphControl = observer(function GeneGlyphControl({
     <TrackControl
       icon="isoform"
       tooltip={geneGlyphTooltip({
-        mode: geneGlyphMode,
+        mode: transcriptMode,
         collapsed,
         maxIsoforms,
         picks,
@@ -40,7 +40,7 @@ const GeneGlyphControl = observer(function GeneGlyphControl({
       onMenuClose={noticeShowing ? onDismiss : undefined}
       options={GENE_GLYPH_MODE_OPTIONS.map(option => ({
         label: option.label,
-        selected: geneGlyphMode === option.value,
+        selected: transcriptMode === option.value,
         onSelect: () => {
           onSetGeneGlyphMode(option.value)
         },

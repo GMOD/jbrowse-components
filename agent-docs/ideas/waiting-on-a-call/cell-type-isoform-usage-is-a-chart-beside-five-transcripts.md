@@ -22,7 +22,7 @@ groups by a tag already gives from a tagged BAM?
   are not deposited. PacBio's Kinnex PBMC data and Al'Khafaji et al. are ruled
   out on licence or access.
 - **The picture**: a five-feature GFF3 with an `isoform` attribute,
-  `encoding.color` on it, `chevrons` and `arrows` off, `geneGlyphMode: 'all'`;
+  `encoding.color` on it, `chevrons` and `arrows` off, `transcripts.mode: 'all'`;
   the page draws one stacked bar per cell type with molecule counts. Home:
   `SingleCellUmap.tsx` in the linear-genome-view examples site, captured as
   `scrna/umap_embed` is. Junction arcs per section, a row per molecule, coverage

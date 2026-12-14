@@ -25,12 +25,12 @@ function mockFeature(opts: {
 }
 
 describe.each(['auto', 'all', 'representative'] as const)(
-  'findGlyph structural dispatch, geneGlyphMode %s',
-  geneGlyphMode => {
+  'findGlyph structural dispatch, transcriptMode %s',
+  transcriptMode => {
     const config = mockDisplayConfig({
       transcriptTypes: ['mRNA'],
       containerTypes: ['proteoform_orf'],
-      geneGlyphMode,
+      transcriptMode,
     })
 
     it('routes a leaf feature to Box', () => {

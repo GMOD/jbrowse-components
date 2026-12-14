@@ -1856,7 +1856,9 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
         "Miscellaneous",
       ],
       "displayDefaults": {
-        "geneGlyphMode": "representative",
+        "transcripts": {
+          "mode": "representative",
+        },
       },
       "name": "GFF3Tabix canonical transcript tags",
       "trackId": "gff3tabix_canonical_tags",

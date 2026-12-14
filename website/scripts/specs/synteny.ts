@@ -140,7 +140,7 @@ export function hg38ChimpSynteny(
   // featureHeight draws each short exon as a square beside flat repeat bars.
   const genes = (id: string) => ({
     trackId: id,
-    geneGlyphMode: 'representative',
+    transcripts: { mode: 'representative' },
     heightMode: 'grow',
   })
   // 'fit' inflates the boxes and drops labels; the repeat names are the point.
@@ -192,7 +192,7 @@ const CHRY_P_PALINDROME_WINDOW = 'chrY:22,330,000-22,810,000'
 const CHRY_GENE_LANE = {
   trackId: 'hs1_chrY_genes',
   filter: ['geneLike'],
-  geneGlyphMode: 'representative',
+  transcripts: { mode: 'representative' },
   displayMode: 'compact',
   // 'auto' adds RefSeq's sentence-long descriptions at this density
   labels: { description: { show: false } },
@@ -212,7 +212,10 @@ function tnnt3Session(view: Record<string, unknown> = {}) {
             assembly: 'hg38',
             loc: 'chr11:1,881,000-1,955,000',
             tracks: [
-              { trackId: 'hg38-genes', geneGlyphMode: 'representative' },
+              {
+                trackId: 'hg38-genes',
+                transcripts: { mode: 'representative' },
+              },
             ],
             trackLabels: 'offset',
           },
@@ -224,7 +227,7 @@ function tnnt3Session(view: Record<string, unknown> = {}) {
             tracks: [
               {
                 trackId: 'hs1-genes',
-                geneGlyphMode: 'representative',
+                transcripts: { mode: 'representative' },
                 filter: ['geneLike'],
               },
             ],
@@ -3122,7 +3125,7 @@ export const syntenyVideoFixtures = {
         tracks: [
           {
             trackId: 'hg38-ncbiRefSeqCurated',
-            geneGlyphMode: 'representative',
+            transcripts: { mode: 'representative' },
             height: 90,
           },
           {

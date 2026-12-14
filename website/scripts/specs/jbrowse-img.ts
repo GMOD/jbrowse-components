@@ -250,7 +250,7 @@ export const jbrowseImgSpecs: CliSpec[] = [
     '--track',
     'hg38-ncbiRefSeqCurated',
     'height:60',
-    '{"filter":["geneLike"],"geneGlyphMode":"representative"}',
+    '{"filter":["geneLike"],"transcripts":{"mode":"representative"}}',
     '--refseq',
     '--loc',
     'chr17:7,675,018-7,675,098',

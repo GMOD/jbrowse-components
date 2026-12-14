@@ -93,7 +93,7 @@ export interface FeatureTablesArgs {
   displayedRegions?: TablesRegion[]
   /**
    * The display's config as a track's `displays` entry writes it:
-   * `encoding`, `displayMode`, `labels`, `geneGlyphMode`, `filter`, `mark`,
+   * `encoding`, `displayMode`, `labels`, `transcripts.mode`, `filter`, `mark`,
    * `facet` and the rest of a `LinearBasicDisplay`'s slots. Unset draws the
    * default display.
    */

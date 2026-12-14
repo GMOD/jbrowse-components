@@ -620,7 +620,7 @@ test('samples past the row limit are refused before any is decoded', async () =>
 // with bpPerPx
 const NAMES = {
   ...GROW,
-  geneGlyphMode: 'all',
+  transcripts: { mode: 'all' },
   labels: { description: { show: false } },
 }
 

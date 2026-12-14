@@ -410,13 +410,13 @@ describe('the schema', () => {
       ...config.tracks[0]!,
       type: 'FeatureTrack',
       adapter: { type: 'Gff3TabixAdapter', uri: 'g.gff.gz' },
-      displays: [{ type: 'LinearBasicDisplay', geneGlyphMode: 'longest' }],
+      displays: [{ type: 'LinearBasicDisplay', displayMode: 'collapse' }],
     }
     expect(schemaProblems(config)).toEqual([])
     config.tracks[0].displays = [
-      { type: 'LinearBasicDisplay', geneGlyphMode: 'sometimes' },
+      { type: 'LinearBasicDisplay', displayMode: 'sometimes' },
     ]
-    expect(whereOf(config)).toEqual(['tracks[0].displays[0].geneGlyphMode'])
+    expect(whereOf(config)).toEqual(['tracks[0].displays[0].displayMode'])
   })
 
   // Configs the app loads and rewrites, which the schema has to admit too: a

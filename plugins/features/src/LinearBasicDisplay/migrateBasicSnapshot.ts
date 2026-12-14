@@ -2,12 +2,12 @@ import { applyRetiredSpellings } from '@jbrowse/core/configuration'
 import { retiredFilterState } from '@jbrowse/core/util/jexlFilters'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 
-import { legacyGeneGlyphMode } from './geneGlyphMode.ts'
 import {
   SHOW_LABELS_MODES,
   modeCanShowDescription,
   modeCanShowName,
 } from './showLabelsMode.ts'
+import { legacyGeneGlyphMode } from './transcriptMode.ts'
 
 import type { ShowLabelsMode } from './showLabelsMode.ts'
 import type { RetiredDisplayState } from '@jbrowse/core/pluggableElementTypes'
@@ -88,7 +88,7 @@ const V4_TRACK_SETTINGS = {
 /**
  * A v4 session's display-instance state: `jexlFiltersSetting`, the feature
  * height preset `trackDisplayMode`, which the config slot `displayMode` holds
- * now, the gene glyph mode, and the label and chevron toggles, lifted as the
+ * now, the gene glyph mode as `transcripts.mode`, and the label and chevron toggles, lifted as the
  * renderer slot each shadowed. `trackMaxHeight` drops, as `maxHeight` does.
  */
 export const retiredBasicState: RetiredDisplayState = {
@@ -105,7 +105,11 @@ export const retiredBasicState: RetiredDisplayState = {
       ? { displayMode: normalizeDisplayMode(instance.trackDisplayMode) }
       : {}),
     ...(typeof instance.trackGeneGlyphMode === 'string'
-      ? { geneGlyphMode: legacyGeneGlyphMode(instance.trackGeneGlyphMode) }
+      ? {
+          transcripts: {
+            mode: legacyGeneGlyphMode(instance.trackGeneGlyphMode),
+          },
+        }
       : {}),
     ...applyRetiredSpellings(
       basicRetired,
@@ -138,6 +142,10 @@ export const basicRetired: Record<
   featureHeight: (height: unknown) =>
     isJexl(height) ? {} : { mark: { height } },
   transcriptTypes: (types: unknown) => ({ transcripts: { types } }),
+  // permanent: jb2hubs share links write the top-level spelling
+  geneGlyphMode: (mode: unknown) => ({
+    transcripts: { mode: legacyGeneGlyphMode(mode) },
+  }),
   containerTypes: (types: unknown) => ({ containers: { types } }),
   // permanent: jb2hubs writes `mouseover`, the one spelling v4 hosts read
   mouseover: (field: unknown) => ({ tooltip: { field } }),
@@ -186,9 +194,6 @@ function isShowLabelsMode(value: unknown): value is ShowLabelsMode {
 
 export function migrateBasicConfigSnapshot(snap: Record<string, unknown>) {
   const result = { ...snap }
-  if (result.geneGlyphMode !== undefined) {
-    result.geneGlyphMode = legacyGeneGlyphMode(result.geneGlyphMode)
-  }
   if (result.displayMode !== undefined) {
     result.displayMode = normalizeDisplayMode(result.displayMode)
   }

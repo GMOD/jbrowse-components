@@ -15,10 +15,10 @@ export interface LabelItem {
 
 export interface RenderFeatureDataArgs extends GatedFetchArgs {
   adapterConfig: Record<string, unknown>
-  displayConfig: Omit<DisplayConfig, 'geneGlyphMode'>
+  displayConfig: Omit<DisplayConfig, 'transcriptMode'>
   // Resolved against the zoom by the display, beside `displayConfig` because
   // it is a zoom input rather than a setting.
-  geneGlyphMode: Exclude<DisplayConfig['geneGlyphMode'], 'auto'>
+  transcriptMode: Exclude<DisplayConfig['transcriptMode'], 'auto'>
   // A caller that synthesizes a region must round start/end to integer bp
   // itself; the worker does no defensive re-round.
   region: {
@@ -44,7 +44,7 @@ export interface RenderFeatureDataArgs extends GatedFetchArgs {
   soloFeatureIds?: string[]
   // Hidden wins when a feature is in both this and soloFeatureIds.
   hiddenFeatureIds?: string[]
-  // These genes draw every isoform whatever geneGlyphMode / maxIsoforms would
+  // These genes draw every isoform whatever transcriptMode / maxIsoforms would
   // collapse them to.
   expandedGeneIds?: string[]
   maxFeatureDensity?: number
@@ -150,7 +150,7 @@ export interface FeatureDataResult {
   featureCount: number
 
   // True when at least one gene in this region has >1 isoform, independent of
-  // the current geneGlyphMode. Undefined in fixtures that predate it; treat the
+  // the current transcriptMode. Undefined in fixtures that predate it; treat the
   // same as false.
   hasMultiIsoformGenes?: boolean
 

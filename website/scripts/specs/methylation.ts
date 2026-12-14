@@ -38,7 +38,7 @@ const HG38_GENCODE_PROMOTER_TRACK = {
 
 const HG38_GENE_LANE = {
   trackId: 'ncbi_refseq_109_hg38_latest',
-  geneGlyphMode: 'representative',
+  transcripts: { mode: 'representative' },
   displayMode: 'compact',
   height: 90,
 }
@@ -281,7 +281,7 @@ export const methylationSpecs: ScreenshotSpec[] = [
             // GAPDH here.
             {
               trackId: 'ncbi_refseq_109_hg38_latest',
-              geneGlyphMode: 'representative',
+              transcripts: { mode: 'representative' },
             },
             'gencode_promoter_hg38_ucsc',
             {

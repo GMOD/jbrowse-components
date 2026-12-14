@@ -5,7 +5,7 @@ import {
 } from '../../RenderFeatureDataRPC/isoformPicks.ts'
 
 import type { IsoformPicks } from '../../RenderFeatureDataRPC/isoformPicks.ts'
-import type { GeneGlyphMode } from '../geneGlyphMode.ts'
+import type { GeneGlyphMode } from '../transcriptMode.ts'
 
 export function geneGlyphChipLabel(
   maxIsoforms: number | undefined,

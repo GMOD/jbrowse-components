@@ -761,9 +761,9 @@ describe('collectRenderData collapsed-gene label + hit-box anchor', () => {
     })
   }
 
-  const labelConfig = (geneGlyphMode: 'auto' | 'all' | 'representative') =>
+  const labelConfig = (transcriptMode: 'auto' | 'all' | 'representative') =>
     mockDisplayConfig({
-      geneGlyphMode,
+      transcriptMode,
       labels: { name: `jexl:get(feature,'id')`, description: '' },
     })
 

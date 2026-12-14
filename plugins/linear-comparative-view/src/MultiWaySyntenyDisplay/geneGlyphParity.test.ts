@@ -122,7 +122,7 @@ const config: DisplayConfig = {
   canonicalTranscriptField: DEFAULT_CANONICAL_TRANSCRIPTS.field,
   canonicalTranscriptTags: [...DEFAULT_CANONICAL_TRANSCRIPTS.tags],
   containerTypes: [],
-  geneGlyphMode: 'all',
+  transcriptMode: 'all',
   tooltip: '',
   filter: [],
   color: { value: undefined, field: '' },
@@ -130,10 +130,10 @@ const config: DisplayConfig = {
   labels: { name: '', description: '' },
 }
 
-function render(gene: SimpleFeature, geneGlyphMode: 'all' | 'representative') {
+function render(gene: SimpleFeature, transcriptMode: 'all' | 'representative') {
   const track = buildFeatureRenderData({
     features: [gene],
-    config: { ...config, geneGlyphMode },
+    config: { ...config, transcriptMode },
     jexl: createJexlInstance(),
     regionStart: 0,
     regionEnd: 1000,

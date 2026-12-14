@@ -118,7 +118,7 @@ export function recordsDisplayConfig({
     ...(faceted ? { facetField: RECORD_GROUP_FIELD } : {}),
     filter: [],
     ...GENE_GLYPH_DEFAULTS,
-    geneGlyphMode: 'all',
+    transcriptMode: 'all',
   }
 }
 

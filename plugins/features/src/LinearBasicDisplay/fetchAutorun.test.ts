@@ -473,12 +473,12 @@ describe('FetchVisibleRegions autorun', () => {
     it('rides in zoomFetchArgs and the RPC call, not in rpcProps', async () => {
       const { display, view, mockRpcCall } = await loadedCollapsed()
       const settings = display.settingsFetchInputs
-      expect(display.zoomFetchArgs().geneGlyphMode).toBe('representative')
+      expect(display.zoomFetchArgs().transcriptMode).toBe('representative')
       expect(mockRpcCall.mock.lastCall?.[2]).toMatchObject({
-        geneGlyphMode: 'representative',
+        transcriptMode: 'representative',
       })
       expect(display.rpcProps().displayConfig).not.toHaveProperty(
-        'geneGlyphMode',
+        'transcriptMode',
       )
 
       view.zoomTo(50)
@@ -488,10 +488,10 @@ describe('FetchVisibleRegions autorun', () => {
 
       await waitFor(() => {
         expect(mockRpcCall.mock.lastCall?.[2]).toMatchObject({
-          geneGlyphMode: 'all',
+          transcriptMode: 'all',
         })
       })
-      expect(display.zoomFetchArgs().geneGlyphMode).toBe('all')
+      expect(display.zoomFetchArgs().transcriptMode).toBe('all')
       expect(display.settingsFetchInputs).toEqual(settings)
       expect(display.staleSettingsDrawn).toBe(false)
     })
@@ -516,7 +516,7 @@ describe('FetchVisibleRegions autorun', () => {
       jest.advanceTimersByTime(800)
       await jest.runAllTimersAsync()
 
-      expect(display.zoomFetchArgs().geneGlyphMode).toBe('all')
+      expect(display.zoomFetchArgs().transcriptMode).toBe('all')
       expect(mockRpcCall.mock.calls.length).toBe(callsBefore)
     })
 
@@ -528,7 +528,7 @@ describe('FetchVisibleRegions autorun', () => {
       display.toggleExpandedGene('gene1')
       expect(display.rpcProps()).not.toHaveProperty('expandedGeneIds')
       expect(display.zoomFetchArgs()).toEqual({
-        geneGlyphMode: 'representative',
+        transcriptMode: 'representative',
         peptides: false,
         expandedGeneIds: ['gene1'],
       })
@@ -1639,7 +1639,7 @@ describe('label density gate', () => {
   })
 })
 
-describe('geneGlyphMode auto collapse', () => {
+describe('transcripts.mode auto collapse', () => {
   function setup() {
     const env = createTestEnvironment()
     const { display, view } = env.createDisplay()
@@ -1652,7 +1652,7 @@ describe('geneGlyphMode auto collapse', () => {
 
   it('switches to representative when zoomed out past 100 bp/px', () => {
     const { display, view } = setup()
-    expect(display.geneGlyphMode).toBe('auto')
+    expect(display.transcriptMode).toBe('auto')
 
     view.zoomTo(200)
     expect(view.bpPerPx).toBeGreaterThan(100)

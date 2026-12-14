@@ -223,7 +223,7 @@ export const mafSpecs: ScreenshotSpec[] = [
             {
               trackId: 'ce11_ncbi_refseq',
               displayMode: 'compact',
-              geneGlyphMode: 'representative',
+              transcripts: { mode: 'representative' },
             },
             {
               trackId: 'ce11.26way',
@@ -306,7 +306,7 @@ export const mafSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'ncbi_genes_hg38_ucsc',
-              geneGlyphMode: 'representative',
+              transcripts: { mode: 'representative' },
               filter: ['geneLike'],
             },
             {
@@ -397,7 +397,7 @@ export const mafSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'ncbi_genes_hg38_ucsc',
-              geneGlyphMode: 'representative',
+              transcripts: { mode: 'representative' },
               filter: ['geneLike'],
             },
             {
@@ -464,7 +464,7 @@ export const mafSpecs: ScreenshotSpec[] = [
             {
               trackId: 'ncbi_genes_hg38_ucsc',
               filter: ['geneLike'],
-              geneGlyphMode: 'representative',
+              transcripts: { mode: 'representative' },
               heightMode: 'grow',
             },
             {
