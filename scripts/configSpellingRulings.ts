@@ -91,8 +91,21 @@ export const RULINGS: Record<string, Ruling> = {
     why: 'read connections map `reads` over a fixed domain, one read to 44, past which more reads add no width, so no `domainMin` or `domainMax` (readConnectionsStrokeWidthConfigSchema.ts, arcLineWidth.ts, ADR-240)',
   },
   'encoding.y': {
-    shapes: ['axis rules scale', 'field', '', 'axis field rules scale'],
-    why: "`encoding.y` is the value-axis channel (ADR-238): wiggle's holds its plotted `field` beside `scale`, `axis` and `rules`; the mark display's has no `field`, each mark's bare `y` naming it, and a coverage band's has none either; MAF's holds `field` alone, its only value scale being `coverage.encoding.y` (mafYConfigSchema.ts)",
+    shapes: [
+      'axis rules scale',
+      'field',
+      '',
+      'axis field rules scale',
+      'scale',
+    ],
+    why: "`encoding.y` is the value-axis channel (ADR-238): wiggle's holds its plotted `field` beside `scale`, `axis` and `rules`; the mark display's has no `field`, each mark's bare `y` naming it, and a coverage band's has none either; MAF's holds `field` alone, its only value scale being `coverage.encoding.y` (mafYConfigSchema.ts); a multi-way lane track's holds `scale` alone, since its strip draws no axis or rules (laneTrackYConfigSchema.ts, ADR-180)",
+  },
+  'encoding.y.scale': {
+    shapes: [
+      'constant domainMax domainMin fenceQuantile share type zero',
+      'constant domainMax domainMin fenceQuantile type zero',
+    ],
+    why: "a multi-way lane track's scale has no `share`: its lanes already share one scale, and nothing beside it in a view can autoscale with it (yScaleSlots in yScaleConfigSchema.ts, ADR-180)",
   },
   facet: {
     shapes: ['field hidden sort', 'field hidden sort transform', 'field sort'],
