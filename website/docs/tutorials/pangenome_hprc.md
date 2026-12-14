@@ -74,44 +74,21 @@ builds the same files for a graph of your own.
 
 ## Launch tracks from the HPRC page
 
-Open the [HPRC page](https://genomes.jbrowse.org/pangenomes/hprc), which opens
-on its first example, **CFH / CFHR**. Pick another **Examples** entry, or type a
-gene symbol or a region such as `chr6:32,655,001-32,670,000` into the **Gene or
-region** box and press **Show**. The page draws a map of the window: GRCh38's
-genes, a row for the haplotypes with no change against GRCh38 of the size the
-map draws (50 bp or more in this window, larger in a wider one), then one row
-per structural form the haplotypes fall into, commonest first, each with its
-share of the haplotypes aligned there. Forms that differ only by small changes
-share a row.
+Open the [HPRC page](https://genomes.jbrowse.org/pangenomes/hprc), type a gene
+symbol or a region such as `chr6:32,655,001-32,670,000` into the **Gene or
+region** box and press **Show**. The page draws a map of the window, one row per
+structural form the haplotypes fall into, and keeps the window in its address
+([`?region=chr6:32,655,001-32,670,000`](https://genomes.jbrowse.org/pangenomes/hprc/?region=chr6%3A32%2C655%2C001-32%2C670%2C000)).
 
 <Figure caption="The HPRC page's map of chr6:32,655,001-32,670,000, over HLA-DQB1 in MHC class II. The boxed button opens the window in JBrowse." src="/img/pangenome/genomes_hprc_loci.png" />
 
-**Open in JBrowse** opens the window in a JBrowse tab: the region drawn as a
-graph, with the structural variants each haplotype has under it. Under the map
-the page draws the window as a graph, cut from the graph's haplotype walks,
-where that cut is small. Clicking a row lights its path in that graph. Two
-buttons above the graph switch its layout: **Stress**, the one it opens in,
-holds the reference straight, and **FMMM** is Bandage's own force layout.
-
-Under the graph, the fold **One haplotype of each row, aligned to GRCh38** draws
-one lane per row's haplotype against GRCh38, with the clicked row's lane on top
-and each lane's protein-coding genes
-([part 2](/docs/tutorials/pangenome_hprc_haplotypes#haplotype-genes) describes
-them). Open it to see where one haplotype of each form gains or loses sequence,
-or a gene, against GRCh38. **Multiway synteny** beside **Open in JBrowse** opens
-the same lanes in a JBrowse tab, where you can choose other lanes. To count
-which haplotypes have a change, use **Open in JBrowse**, whose variant matrix
-has a row for every haplotype.
-
-Every launch for a window up to 150 kb wide adds two rows under the genes: the
-[known alleles](#a-known-allele-cfhr3-cfhr1) in it, and the
-[GWAS Catalog](https://www.ebi.ac.uk/gwas/)'s hits. Under the matrix it adds
-structural variants called outside this graph, to check the window against: 1000
-Genomes' from Illumina reads, HGSVC3's from phased assemblies, and UCSC's HPRC
-inversions and duplications. For a window over 150 kb, the page offers the graph
-alone. The page keeps the window in its address, so a link such as
-[`?region=chr6:32,655,001-32,670,000`](https://genomes.jbrowse.org/pangenomes/hprc/?region=chr6%3A32%2C655%2C001-32%2C670%2C000)
-opens the same map.
+- **Open in JBrowse** opens the window as a graph over a variant matrix with a
+  row for every haplotype. For a window up to 150 kb it adds the
+  [known alleles](#a-known-allele-cfhr3-cfhr1), the
+  [GWAS Catalog](https://www.ebi.ac.uk/gwas/)'s hits and structural variants
+  called outside this graph; over 150 kb it opens the graph alone
+- **Multiway synteny** opens one haplotype of each row as lanes against GRCh38
+  ([part 2](/docs/tutorials/pangenome_hprc_haplotypes#haplotype-genes))
 
 ## Find a published deletion at CFHR3–CFHR1 {#a-known-allele-cfhr3-cfhr1}
 
@@ -132,9 +109,9 @@ Press **Open in JBrowse**. Under **NCBI RefSeq genes (hg38)**:
 - the matrix under **HPRC release 2 graph, read from the haplotype walk files**
   marks the deletion in the row of each haplotype with it
 - below the matrix, **1000 Genomes SVs, Illumina high coverage (3,202 samples)**
-  and **HGSVC3 SVs, 65 phased assemblies** each call the deletion, about 3 and
-  10.5 kb left of where the graph starts it. **HPRC inversions (UCSC)** and
-  **HPRC duplications (UCSC)** have nothing in this window
+  and **HGSVC3 SVs, 65 phased assemblies** each call the deletion, left of where
+  the graph starts it. **HPRC inversions (UCSC)** and **HPRC duplications
+  (UCSC)** have nothing in this window
 
 <Figure caption="The CFH / CFHR launch: the Known alleles and GWAS Catalog rows under the genes, the graph track, the variant matrix, one row per haplotype, and the structural variants called outside the graph. The red block at the foot of the matrix marks the haplotypes with the deletion." src="/img/pangenome/hprc_cfh_graph_launch.png" />
 
