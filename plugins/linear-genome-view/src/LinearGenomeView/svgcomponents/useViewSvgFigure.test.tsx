@@ -101,7 +101,7 @@ function displayModel(
               data-legend={self.legendSpec.sections.map(s => s.id).join(',')}
               data-hidden={[...self.hiddenGroups].join(',')}
               data-reload={self.reloadCounter}
-              data-cds={String(view.colorByFrame)}
+              data-cds={String(view.translation.frame)}
             />
           )
         },
@@ -682,10 +682,10 @@ test('toggling color by CDS redraws the figure', async () => {
   const { svg } = await renderFigure(view)
   const cds = () =>
     svg().querySelector<SVGRectElement>('[data-testid="body"]')?.dataset.cds
-  const before = view.colorByFrame
+  const before = view.translation.frame
 
   await act(async () => {
-    view.setColorByFrame(!before)
+    view.setTranslationFrame(!before)
     await Promise.resolve()
   })
 

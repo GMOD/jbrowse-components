@@ -3480,15 +3480,15 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
     const model = makeModel({
       assembly: 'volvox',
       loc: 'ctgA:1-1000',
-      colorByFrame: true,
+      translation: { frame: true },
     } as InitState)
     await waitFor(() => {
       expect(model.pendingLaunch).toBeUndefined()
     })
     expect(console.warn).not.toHaveBeenCalledWith(
-      expect.stringContaining('ignored unknown key(s): colorByFrame'),
+      expect.stringContaining('ignored unknown key(s): translation'),
     )
-    expect(model.colorByFrame).toBe(true)
+    expect(model.translation.frame).toBe(true)
   })
 
   test('init.nav false hides the header', async () => {
@@ -3537,8 +3537,7 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
         type: 'LinearGenomeView',
         showCytobands: false,
         trackLabels: 'hidden',
-        colorByFrame: true,
-        showAminoAcids: false,
+        translation: { frame: true, aminoAcids: false },
         showTrackOutlines: false,
       }),
     )
@@ -3555,7 +3554,7 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
         showCytobands: false,
       }),
     )
-    a.setColorByFrame(true)
+    a.setTranslationFrame(true)
     a.setTrackLabels('offset')
     a.setShowCenterLine(true)
     expect(storedEntries()).toEqual({
@@ -3564,7 +3563,7 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
       'lgv-showCenterLine': 'true',
     })
     const b = LinearGenomeModel.create({ type: 'LinearGenomeView' })
-    expect(b.colorByFrame).toBe(true)
+    expect(b.translation.frame).toBe(true)
     expect(b.trackLabels).toBe('offset')
     expect(b.showCenterLine).toBe(true)
     expect(b.showCytobands).toBe(true)
@@ -3578,10 +3577,10 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
     )
     setToggle([open], 'lgv-showAminoAcids', false)
     setTrackLabels([open], 'hidden', 'offset')
-    expect(open.showAminoAcids).toBe(false)
+    expect(open.translation.aminoAcids).toBe(false)
     expect(open.trackLabels).toBe('hidden')
     const next = LinearGenomeModel.create({ type: 'LinearGenomeView' })
-    expect(next.showAminoAcids).toBe(false)
+    expect(next.translation.aminoAcids).toBe(false)
     expect(next.trackLabels).toBe('hidden')
 
     setTrackLabels([open], '', 'offset')
@@ -3646,8 +3645,7 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
     const reader = LinearGenomeModel.create(snap)
     expect(reader.showCytobands).toBe(true)
     expect(reader.trackLabels).toBe('')
-    expect(reader.colorByFrame).toBe(false)
-    expect(reader.showAminoAcids).toBe(true)
+    expect(reader.translation).toEqual({ frame: false, aminoAcids: true })
     expect(reader.showTrackOutlines).toBe(true)
     localStorage.clear()
   })

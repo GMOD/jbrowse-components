@@ -150,7 +150,7 @@ export function modelFactory(
        * not be the session's.
        */
       colorPaletteIn(palette: JBrowsePalette): ColorPalette {
-        return buildColorPalette(palette, self.view.colorByFrame)
+        return buildColorPalette(palette, self.view.translation.frame)
       },
       /**
        * #getter

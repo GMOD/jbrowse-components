@@ -74,7 +74,7 @@ async function fetchedSettings({
     regions: [region],
     contigLengths: VOLVOX_CONTIGS,
     bpPerPx,
-    viewToggles: { colorByFrame, showAminoAcids },
+    translation: { frame: colorByFrame, aminoAcids: showAminoAcids },
   })
   dispose()
   const displayFetch = mockFetches.at(-1)

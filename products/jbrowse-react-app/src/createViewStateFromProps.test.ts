@@ -29,13 +29,17 @@ describe('viewsToSession', () => {
 
   it('carries a persisted view property through beside the launch keys', () => {
     const session = viewsToSession('s', [
-      { type: 'LinearGenomeView', assembly: 'hg38', colorByFrame: true },
+      {
+        type: 'LinearGenomeView',
+        assembly: 'hg38',
+        translation: { frame: true },
+      },
     ])
     expect(session.views?.[0]).toEqual({
       id: 'view-0',
       type: 'LinearGenomeView',
       assembly: 'hg38',
-      colorByFrame: true,
+      translation: { frame: true },
     })
   })
 

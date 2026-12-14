@@ -10,6 +10,7 @@ import {
   getEnv,
   getNotificationSink,
   getSession,
+  isObject,
   isSessionModelWithWidgets,
   localStorageSetBoolean,
   localStorageSetItem,
@@ -412,7 +413,7 @@ function isTrackSelectorVisible(self: IAnyStateTreeNode & { id: string }) {
  *   views: [
  *     {
  *       type: 'LinearGenomeView',
- *       colorByFrame: true,
+ *       translation: { frame: true },
  *       assembly: 'hg38',
  *       loc: 'chr1:1,000,000-1,100,000',
  *       tracks: ['genes', 'alignments'],
@@ -422,7 +423,7 @@ function isTrackSelectorVisible(self: IAnyStateTreeNode & { id: string }) {
  * ```
  * `assembly`, `loc`, `tracks`, `tracklist`, `nav` and `highlight` need
  * on-attach resolution and are captured into the `launch` property below;
- * `colorByFrame`, `showAminoAcids`, `showCenterLine` and `trackLabels` are plain
+ * `translation`, `showCenterLine` and `trackLabels` are plain
  * view props MST restores natively. Both are written the same way.
  * At runtime the same model is driven imperatively — every property and action
  * below is reachable on `viewState.session.views[0]`:
@@ -544,8 +545,8 @@ export function stateModelFactory(pluginManager: PluginManager) {
         /**
          * #property
          * show the "center line". A personal preference: never in a session
-         * snapshot. It, showCytobands, trackLabels, colorByFrame, showAminoAcids
-         * and showTrackOutlines start from this browser's last choice, which
+         * snapshot. It, showCytobands, trackLabels, translation and
+         * showTrackOutlines start from this browser's last choice, which
          * their setters record.
          */
         showCenterLine: types.optional(types.boolean, () =>
@@ -585,21 +586,21 @@ export function stateModelFactory(pluginManager: PluginManager) {
 
         /**
          * #property
-         * color CDS segments by reading frame
+         * how coding features show their translation: `frame` colors CDS
+         * segments by reading frame; `aminoAcids` draws translated codons once
+         * zoomed in far enough, an alternating per-codon shading with the amino
+         * acid letters on top of it at base-level zoom
          */
-        colorByFrame: types.optional(types.boolean, () =>
-          storedToggle('lgv-colorByFrame'),
-        ),
-
-        /**
-         * #property
-         * draw translated codons on coding features once zoomed in far enough:
-         * an alternating per-codon shading, and the amino acid letters on top of
-         * it at base-level zoom. Independent of `colorByFrame`, which only
-         * recolors the segments by frame.
-         */
-        showAminoAcids: types.optional(types.boolean, () =>
-          storedToggle('lgv-showAminoAcids'),
+        translation: types.optional(
+          types.model('LinearGenomeViewTranslation', {
+            frame: types.optional(types.boolean, () =>
+              storedToggle('lgv-colorByFrame'),
+            ),
+            aminoAcids: types.optional(types.boolean, () =>
+              storedToggle('lgv-showAminoAcids'),
+            ),
+          }),
+          {},
         ),
 
         /**
@@ -1466,15 +1467,15 @@ export function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #action
        */
-      setColorByFrame(flag: boolean) {
-        self.colorByFrame = flag
+      setTranslationFrame(flag: boolean) {
+        self.translation.frame = flag
         localStorageSetBoolean('lgv-colorByFrame', flag)
       },
       /**
        * #action
        */
-      setShowAminoAcids(flag: boolean) {
-        self.showAminoAcids = flag
+      setTranslationAminoAcids(flag: boolean) {
+        self.translation.aminoAcids = flag
         localStorageSetBoolean('lgv-showAminoAcids', flag)
       },
       /**
@@ -3656,13 +3657,18 @@ export function stateModelFactory(pluginManager: PluginManager) {
       }
       // v4's `showCytobandsSetting` persists as the bare `showCytobands` prop
       // (the capability-gated getter is `effectiveShowCytobands`), v4's
-      // `colorByCDS` as `colorByFrame`, and its `showGridlines` as
+      // `colorByCDS` and the beta's `colorByFrame` as `translation.frame`, the
+      // beta's `showAminoAcids` as `translation.aminoAcids`, and v4's
+      // `showGridlines` as
       // `axis.grid`. v2.10–v4.3.0 wrote `trackSelectorType` into every saved
       // view, and v4 its per-view highlight toggles `highlightsVisible` and
       // `labelsVisible`, which are session-wide now; none is read.
       const {
         showCytobandsSetting,
         colorByCDS,
+        colorByFrame,
+        showAminoAcids,
+        translation,
         showGridlines,
         offsetPx,
         bpPerPx,
@@ -3675,7 +3681,11 @@ export function stateModelFactory(pluginManager: PluginManager) {
         ...(showCytobandsSetting !== undefined
           ? { showCytobands: showCytobandsSetting }
           : {}),
-        ...(colorByCDS !== undefined ? { colorByFrame: colorByCDS } : {}),
+        ...liftTranslation(
+          translation,
+          colorByFrame ?? colorByCDS,
+          showAminoAcids,
+        ),
         ...(typeof showGridlines === 'boolean' && rest.axis === undefined
           ? { axis: { grid: showGridlines } }
           : {}),
@@ -3716,6 +3726,19 @@ export function stateModelFactory(pluginManager: PluginManager) {
       const { showCenterLine, ...rest } = snap
       return rest
     })
+}
+
+function liftTranslation(
+  translation: unknown,
+  frame: unknown,
+  aminoAcids: unknown,
+) {
+  const lifted = {
+    ...(frame !== undefined ? { frame } : {}),
+    ...(aminoAcids !== undefined ? { aminoAcids } : {}),
+    ...(isObject(translation) ? translation : {}),
+  }
+  return Object.keys(lifted).length ? { translation: lifted } : {}
 }
 
 // an interface, so a model composing this one names it in its declaration

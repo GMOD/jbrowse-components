@@ -46,13 +46,13 @@ export const LGV_TOGGLES = [
     key: 'lgv-colorByFrame',
     defaultValue: false,
     label: 'Show CDS reading frame colors',
-    setter: 'setColorByFrame',
+    setter: 'setTranslationFrame',
   },
   {
     key: 'lgv-showAminoAcids',
     defaultValue: true,
     label: 'Show amino acids when zoomed in',
-    setter: 'setShowAminoAcids',
+    setter: 'setTranslationAminoAcids',
   },
 ] as const
 

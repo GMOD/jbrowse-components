@@ -56,14 +56,14 @@ test('a launch key and a persisted property both land written flat', async () =>
         type: 'LinearGenomeView',
         assembly: 'volvox',
         loc: 'ctgA:1-10',
-        colorByFrame: true,
+        translation: { frame: true },
       },
     ],
   })
 
   const view = controller.viewState.session.views[0] as LinearGenomeViewModel
   expect(view.launch).toMatchObject({ assembly: 'volvox', loc: 'ctgA:1-10' })
-  expect(view.colorByFrame).toBe(true)
+  expect(view.translation.frame).toBe(true)
 
   controller.destroy()
 })
@@ -77,7 +77,11 @@ test('a flat view warns about nothing, a nested init warns and still opens', asy
   const flat = await createApp(mount(), {
     assemblies,
     views: [
-      { type: 'LinearGenomeView', assembly: 'volvox', colorByFrame: true },
+      {
+        type: 'LinearGenomeView',
+        assembly: 'volvox',
+        translation: { frame: true },
+      },
     ],
   })
   await settled()
@@ -108,13 +112,13 @@ test('addView takes the flat shape too', async () => {
   const id = controller.addView({
     type: 'LinearGenomeView',
     assembly: 'volvox',
-    colorByFrame: true,
+    translation: { frame: true },
   })
 
   const view = controller.viewState.session.views[0] as LinearGenomeViewModel
   expect(view.id).toBe(id)
   expect(view.launch).toMatchObject({ assembly: 'volvox' })
-  expect(view.colorByFrame).toBe(true)
+  expect(view.translation.frame).toBe(true)
 
   controller.destroy()
 })

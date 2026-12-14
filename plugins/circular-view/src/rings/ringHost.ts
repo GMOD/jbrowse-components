@@ -557,11 +557,8 @@ export const RingHost = types
     get tracks() {
       return self.view.tracks
     },
-    get colorByFrame() {
-      return false
-    },
-    get showAminoAcids() {
-      return false
+    get translation() {
+      return { frame: false, aminoAcids: false }
     },
     /**
      * A 0-based coord's strip pixel, as the linear genome view answers it:

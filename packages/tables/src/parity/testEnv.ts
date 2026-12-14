@@ -78,8 +78,8 @@ export interface ParityViewSpec<T extends ExportableDisplay> {
   /** Each contig's length by name: the contigs the assembly lists. */
   contigLengths: Record<string, number>
   bpPerPx: number
-  /** The view's coloring toggles, where a case sets them. */
-  viewToggles?: { colorByFrame?: boolean; showAminoAcids?: boolean }
+  /** The view's `translation`, where a case sets it. */
+  translation?: { frame?: boolean; aminoAcids?: boolean }
   /** Whether the track's display is the model the adapter reads. */
   isDisplay: (display: unknown) => display is T
 }
@@ -175,7 +175,7 @@ export async function standUpDisplay<T extends ExportableDisplay>(
   const view = session.setView(
     ViewModel.create({
       type: 'LinearGenomeView',
-      ...spec.viewToggles,
+      translation: spec.translation,
       tracks: [
         {
           type: spec.track.type,

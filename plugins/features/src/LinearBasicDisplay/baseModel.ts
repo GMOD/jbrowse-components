@@ -480,7 +480,7 @@ export default function baseStateModelFactory(
        */
       get colorByFrame() {
         const view = containingLgv(self)
-        return view.colorByFrame
+        return view.translation.frame
       },
 
       /**
@@ -488,7 +488,7 @@ export default function baseStateModelFactory(
        */
       get showAminoAcids() {
         const view = containingLgv(self)
-        return view.showAminoAcids
+        return view.translation.aminoAcids
       },
 
       /**

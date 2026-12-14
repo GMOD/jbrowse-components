@@ -122,10 +122,10 @@ test('a plain view prop stays on the snapshot', () => {
   const view = open({
     type: 'LinearGenomeView',
     assembly: 'hg38',
-    colorByFrame: true,
+    translation: { frame: true },
     hideHeader: true,
   })
-  expect(view.colorByFrame).toBe(true)
+  expect(view.translation.frame).toBe(true)
   expect(view.hideHeader).toBe(true)
   expect(view.launch).toEqual({ assembly: 'hg38' })
 })
@@ -143,16 +143,41 @@ test('a legacy viewport snapshot converts rather than reporting typos', () => {
   expect(view.windowStartBp).toBe(10000)
 })
 
-test("v4's colorByCDS opens as colorByFrame and saves under the new name", () => {
+test("v4's colorByCDS opens as translation.frame and saves under the new name", () => {
   const view = open({
     type: 'LinearGenomeView',
     assembly: 'hg38',
     colorByCDS: true,
   })
   expect(warnings()).toEqual([])
-  expect(view.colorByFrame).toBe(true)
+  expect(view.translation.frame).toBe(true)
   expect(getSnapshot(view)).not.toHaveProperty('colorByCDS')
-  expect(getSnapshot(view).colorByFrame).toBe(true)
+  expect(getSnapshot(view).translation.frame).toBe(true)
+})
+
+// The beta's flat spelling, which launch specs, ggjbrowse and share links
+// still write.
+test('flat colorByFrame and showAminoAcids open under translation', () => {
+  const view = open({
+    type: 'LinearGenomeView',
+    assembly: 'hg38',
+    colorByFrame: true,
+    showAminoAcids: false,
+  })
+  expect(warnings()).toEqual([])
+  expect(view.translation).toEqual({ frame: true, aminoAcids: false })
+  expect(getSnapshot(view)).not.toHaveProperty('colorByFrame')
+  expect(getSnapshot(view)).not.toHaveProperty('showAminoAcids')
+})
+
+test('a written translation wins over a flat spelling beside it', () => {
+  const view = open({
+    type: 'LinearGenomeView',
+    assembly: 'hg38',
+    colorByFrame: true,
+    translation: { frame: false },
+  })
+  expect(view.translation.frame).toBe(false)
 })
 
 // Kept only while there is nothing on screen, so an autosave firing mid-load

@@ -118,7 +118,7 @@ async function buildViews(
           displayedRegions: rowRegions(asm, v.assembly, v.regions, message => {
             session.notify(message, 'warning')
           }),
-          // The row's LGV props (trackLabels, showAminoAcids, colorByFrame, …) go
+          // The row's LGV props (trackLabels, translation, …) go
           // onto its snapshot, minus the launch keys this file applies itself.
           // The LGV's own partition then takes every property it declares and
           // reports a typo, with no list here to keep in step.

@@ -80,17 +80,21 @@ test('a row spec sets the LGV view props on its own panel', async () => {
   const session = setup()
   const view = (await session.launchView('LinearSyntenyView', {
     views: [
-      { assembly: 'volvox', showAminoAcids: false, trackLabels: 'offset' },
+      {
+        assembly: 'volvox',
+        translation: { aminoAcids: false },
+        trackLabels: 'offset',
+      },
       { assembly: 'volvox2' },
     ],
   })) as LinearSyntenyViewModel
   view.setWidth(800)
 
   await when(() => view.pendingLaunch === undefined)
-  expect(view.views[0]!.showAminoAcids).toBe(false)
+  expect(view.views[0]!.translation.aminoAcids).toBe(false)
   expect(view.views[0]!.trackLabels).toBe('offset')
   // the row that asked for nothing keeps the defaults
-  expect(view.views[1]!.showAminoAcids).toBe(true)
+  expect(view.views[1]!.translation.aminoAcids).toBe(true)
 })
 
 // The row's launch keys are applied by this view, so they must not reach the

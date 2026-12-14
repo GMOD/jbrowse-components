@@ -40,7 +40,7 @@ test('the spec reaches addView flat, id and all', async () => {
       assembly: 'volvox',
       loc: 'ctgA:1-100',
       tracks: ['gff3tabix_genes'],
-      colorByFrame: true,
+      translation: { frame: true },
     },
   )
 
@@ -49,7 +49,7 @@ test('the spec reaches addView flat, id and all', async () => {
     assembly: 'volvox',
     loc: 'ctgA:1-100',
     tracks: ['gff3tabix_genes'],
-    colorByFrame: true,
+    translation: { frame: true },
   })
 })
 

@@ -297,8 +297,8 @@ interface FigureKeyDisplay {
  * (hidden sections, collapses, height overrides: `groupStateKey`), which are
  * volatile and in no snapshot; **the reload counter**, since a Retry or a Force
  * load leaves every snapshot as it was while the figure has an error or a
- * too-large note to replace; **the view's coloring toggles** (`colorByFrame`,
- * `showAminoAcids`), named one by one because the view's own snapshot moves
+ * too-large note to replace; **the view's coloring toggles** (`translation.frame`,
+ * `translation.aminoAcids`), named one by one because the view's own snapshot moves
  * every pan frame; **the width**, since a resize can widen the canvas without
  * moving the locus; **the theme**, since each display bakes colors into its own
  * bodies, so a figure from the other mode is not stale but unreadable; and **the
@@ -344,8 +344,8 @@ function figureKey(view: LinearGenomeViewModel, themeName: string | undefined) {
         display?.reloadCounter,
       ]
     }),
-    view.colorByFrame,
-    view.showAminoAcids,
+    view.translation.frame,
+    view.translation.aminoAcids,
     session.getActiveThemeOptions?.(themeName),
     session.highlightsVisible ? view.highlights : false,
     session.highlightLabelsVisible,

@@ -425,7 +425,7 @@ describe('FetchVisibleRegions autorun', () => {
       const { display, view, mockRpcCall } = await loadedAboveTheThreshold()
       const callsBefore = mockRpcCall.mock.calls.length
 
-      view.setShowAminoAcids(false)
+      view.setTranslationAminoAcids(false)
       expect(display.staleSettingsDrawn).toBe(false)
       jest.advanceTimersByTime(800)
       await jest.runAllTimersAsync()
@@ -435,7 +435,7 @@ describe('FetchVisibleRegions autorun', () => {
 
     it('does not refetch on a crossing zoom with amino acids off', async () => {
       const { display, view, mockRpcCall } = await loadedAboveTheThreshold()
-      view.setShowAminoAcids(false)
+      view.setTranslationAminoAcids(false)
       jest.advanceTimersByTime(800)
       await jest.runAllTimersAsync()
       const callsBefore = mockRpcCall.mock.calls.length

@@ -8,7 +8,8 @@ import type { InitState } from './types.ts'
 //
 // `bpPerPx`/`offsetPx` are v4's viewport spelling from before it was stored as
 // a window, `showCytobandsSetting` its cytoband toggle, `colorByCDS` its frame
-// coloring, `showGridlines` its ruler grid, `highlightsVisible` and
+// coloring (the beta's `colorByFrame`, with `showAminoAcids`, now under
+// `translation`), `showGridlines` its ruler grid, `highlightsVisible` and
 // `labelsVisible` its per-view highlight toggles, and `trackSelectorType` a
 // slot every v2.10–v4.3.0 view saved and nothing read. None is a declared
 // property, so the partition would read them as typos; the model's own
@@ -36,6 +37,8 @@ export const lgvLaunchKeys = defineLaunchKeys<InitState>()(
       'offsetPx',
       'showCytobandsSetting',
       'colorByCDS',
+      'colorByFrame',
+      'showAminoAcids',
       'showGridlines',
       'highlightsVisible',
       'labelsVisible',

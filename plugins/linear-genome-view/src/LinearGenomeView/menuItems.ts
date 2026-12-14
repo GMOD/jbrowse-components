@@ -304,17 +304,17 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
       {
         label: 'Show CDS reading frame colors',
         type: 'checkbox',
-        checked: self.colorByFrame,
+        checked: self.translation.frame,
         onClick: () => {
-          self.setColorByFrame(!self.colorByFrame)
+          self.setTranslationFrame(!self.translation.frame)
         },
       },
       {
         label: 'Show amino acids when zoomed in',
         type: 'checkbox',
-        checked: self.showAminoAcids,
+        checked: self.translation.aminoAcids,
         onClick: () => {
-          self.setShowAminoAcids(!self.showAminoAcids)
+          self.setTranslationAminoAcids(!self.translation.aminoAcids)
         },
       },
     ]),
