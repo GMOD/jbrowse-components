@@ -1,6 +1,10 @@
+import {
+  fillRectOps,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
+
 import { drawDensity } from './wiggleDrawFunctions.ts'
 
-import type { MarkContext2D } from '@jbrowse/render-core/marks'
 import type { SourceRenderData } from '@jbrowse/wiggle-core'
 
 // Seven heatmap rows in 100 px meet on fractional px. Canvas2D has no samples
@@ -8,15 +12,9 @@ import type { SourceRenderData } from '@jbrowse/wiggle-core'
 function rowEdges(numRows: number, canvasHeight: number, dpr: number) {
   const rowHeight = canvasHeight / numRows
   return Array.from({ length: numRows }, (_, rowIndex) => {
-    const rects: { y: number; h: number }[] = []
-    const ctx = {
-      fillStyle: '',
-      fillRect: (_x: number, y: number, _w: number, h: number) => {
-        rects.push({ y, h })
-      },
-    }
+    const { ctx, ops } = recordingContext()
     drawDensity({
-      ctx: ctx as unknown as MarkContext2D,
+      ctx,
       source: {
         featurePositions: new Uint32Array([0, 100]),
         featureScores: new Float32Array([1]),
@@ -45,7 +43,7 @@ function rowEdges(numRows: number, canvasHeight: number, dpr: number) {
       rampMid: undefined,
       rgb: '#00008b',
     })
-    return rects[0]!
+    return fillRectOps(ops)[0]!
   })
 }
 

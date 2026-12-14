@@ -1,7 +1,10 @@
 import { clipBlock } from '@jbrowse/render-core/blockClipUtils'
 import { MockHal } from '@jbrowse/render-core/hal'
 import { defineMark, paintMarkBlocks } from '@jbrowse/render-core/marks'
-import { sweepMarkAgainstHit } from '@jbrowse/render-core/marks/drawAgainstHit'
+import {
+  recordingContext,
+  sweepMarkAgainstHit,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import { featureInfoOf } from '../../shared/cellData.fixture.ts'
 import { matrixCellMark } from './matrixCellMark.ts'
@@ -14,7 +17,6 @@ import type {
   VariantMatrixRenderBlock,
   VariantMatrixUploadData,
 } from './variantMatrixRenderingBackendTypes.ts'
-import type { MarkContext2D } from '@jbrowse/render-core/marks'
 
 Object.defineProperty(globalThis, 'devicePixelRatio', {
   value: 1,
@@ -64,37 +66,20 @@ function block(
   }
 }
 
-function createMockCtx() {
-  const fillRectCalls: [number, number, number, number][] = []
-  const ctx = {
-    save: jest.fn(),
-    restore: jest.fn(),
-    rect: jest.fn(),
-    clip: jest.fn(),
-    beginPath: jest.fn(),
-    closePath: jest.fn(),
-    moveTo: jest.fn(),
-    lineTo: jest.fn(),
-    arc: jest.fn(),
-    fill: jest.fn(),
-    fillRect: jest.fn((...args: [number, number, number, number]) =>
-      fillRectCalls.push(args),
-    ),
-    fillStyle: '',
-  }
-  return { ctx: ctx as unknown as MarkContext2D, raw: ctx, fillRectCalls }
-}
-
 function paint(data: VariantMatrixUploadData, state = STATE) {
-  const mock = createMockCtx()
+  const { ctx, ops } = recordingContext()
   paintMarkBlocks(
-    mock.ctx,
+    ctx,
     VARIANT_MATRIX_MARKS,
     new Map([[0, data]]),
     [block(data, state)],
     state,
   )
-  return mock
+  const fills = ops.filter(o => o.op === 'fillRect')
+  return {
+    fillRectCalls: fills.map(o => o.args),
+    fillStyle: fills[0]?.fillStyle,
+  }
 }
 
 test('the declaration feeds indices/rows/colors to featureIndex/row/color', () => {
@@ -198,10 +183,10 @@ describe('painter', () => {
   })
 
   test('sets the fill from the packed color', () => {
-    const { raw } = paint(
+    const { fillStyle } = paint(
       makeData({ cellColors: new Uint32Array([0x7f204080]) }),
     )
-    expect(raw.fillStyle).toBe(`rgba(128,64,32,${127 / 255})`)
+    expect(fillStyle).toBe(`rgba(128,64,32,${127 / 255})`)
   })
 })
 

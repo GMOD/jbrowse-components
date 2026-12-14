@@ -4,6 +4,10 @@ import { LD_NOT_COMPUTED } from '@jbrowse/ld-core'
 import { MockHal } from '@jbrowse/render-core/hal'
 import { paintMarkBlocks } from '@jbrowse/render-core/marks'
 import { GpuMarkBackend } from '@jbrowse/render-core/marks/backend'
+import {
+  fillRectOps,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 import { canvasWideBlocks } from '@jbrowse/render-core/renderBlock'
 import { SCALE_TYPE_LINEAR } from '@jbrowse/render-core/scoreScale'
 
@@ -24,7 +28,6 @@ import { INSTANCE_STRIDE_BYTES as UNIFORM_STRIDE } from './shaders/ldUniform.ifa
 
 import type { LDRenderState, LDUploadData } from './ldRenderingBackendTypes.ts'
 import type { MatrixColorState } from '@jbrowse/display-kit/MatrixRampMixin'
-import type { MarkContext2D } from '@jbrowse/render-core/marks'
 
 Object.defineProperty(window, 'devicePixelRatio', { value: 1, writable: true })
 
@@ -268,27 +271,12 @@ describe('the LD mark list, paint reporting', () => {
 })
 
 function recordingCtx() {
-  const rects: number[][] = []
-  const ctx = {
-    fillStyle: '',
-    strokeStyle: '',
-    lineWidth: 1,
-    fillRect: jest.fn((...args: number[]) => rects.push(args)),
-    strokeRect: jest.fn(),
-    save: jest.fn(),
-    restore: jest.fn(),
-    rect: jest.fn(),
-    clip: jest.fn(),
-    translate: jest.fn(),
-    scale: jest.fn(),
-    rotate: jest.fn(),
-    beginPath: jest.fn(),
-  }
-  return { ctx: ctx as unknown as MarkContext2D, raw: ctx, rects }
+  const { ctx, ops } = recordingContext()
+  return { ctx, rects: () => fillRectOps(ops) }
 }
 
 function paint(data: LDUploadData | undefined, state = makeRenderState()) {
-  const { ctx, raw, rects } = recordingCtx()
+  const { ctx, rects } = recordingCtx()
   paintMarkBlocks(
     ctx,
     LD_MARKS,
@@ -296,7 +284,7 @@ function paint(data: LDUploadData | undefined, state = makeRenderState()) {
     canvasWideBlocks([0], state.canvasWidth),
     state,
   )
-  return { ctx: raw, rects }
+  return { fillStyle: rects()[0]?.fillStyle, rects: rects() }
 }
 
 // The shader's own transform (render-core `diagonalCellToClip`), so the
@@ -365,17 +353,16 @@ describe('the LD painter', () => {
   })
 
   it('reads ldValue as the ramp position over the default domain, and clamps at both ends', () => {
-    expect(paint(makeOneCell()).ctx.fillStyle).toBe(rampFill(REDS, 0.5))
+    expect(paint(makeOneCell()).fillStyle).toBe(rampFill(REDS, 0.5))
     expect(
-      paint(makeOneCell({ ldValues: new Float32Array([1]) })).ctx.fillStyle,
+      paint(makeOneCell({ ldValues: new Float32Array([1]) })).fillStyle,
     ).toBe(rampFill(REDS, 1))
   })
 
   it('places ldValue within a pinned domain, as the shader does', () => {
     const pinned = makeRenderState({ color: { domain: [0.25, 0.75] } })
     const at = (v: number) =>
-      paint(makeOneCell({ ldValues: new Float32Array([v]) }), pinned).ctx
-        .fillStyle
+      paint(makeOneCell({ ldValues: new Float32Array([v]) }), pinned).fillStyle
     expect(at(0.5)).toBe(rampFill(REDS, 0.5))
     expect(at(0.625)).toBe(rampFill(REDS, 0.75))
     expect(at(0.1)).toBe(rampFill(REDS, 0))
@@ -389,7 +376,7 @@ describe('the LD painter', () => {
       paint(
         makeOneCell({ ldValues: new Float32Array([v]) }),
         makeRenderState({ color: { midNorm } }),
-      ).ctx.fillStyle
+      ).fillStyle
     expect(at(0.5, 0.25)).toBe(at(2 / 3, 0.5))
     expect(at(0.5, 0.25)).not.toBe(at(0.5, 0.5))
   })
@@ -497,9 +484,9 @@ describe('drawLDBlocks over a real band', () => {
     )
 
     // the rect sits at (column, row) in cell space
-    return rects.map(([x, y]) => ({
-      i: Math.round(y! / CELL),
-      j: Math.round(x! / CELL),
+    return rects().map(({ x, y }) => ({
+      i: Math.round(y / CELL),
+      j: Math.round(x / CELL),
     }))
   }
 
@@ -567,9 +554,9 @@ describe('drawLDBlocks over a cell nothing computed', () => {
     )
 
     // the rect sits at (column, row) in cell space
-    return rects.map(([x, y]) => ({
-      i: Math.round(y! / CELL),
-      j: Math.round(x! / CELL),
+    return rects().map(({ x, y }) => ({
+      i: Math.round(y / CELL),
+      j: Math.round(x / CELL),
     }))
   }
 

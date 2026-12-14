@@ -1,7 +1,10 @@
 import { clipBlock } from '@jbrowse/render-core/blockClipUtils'
 import { MockHal } from '@jbrowse/render-core/hal'
 import { defineMark, paintMarkBlocks } from '@jbrowse/render-core/marks'
-import { sweepMarkAgainstHit } from '@jbrowse/render-core/marks/drawAgainstHit'
+import {
+  recordingContext,
+  sweepMarkAgainstHit,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import { HIDDEN_ROW } from '../../shared/constants.ts'
 import { cellMark } from './cellMark.ts'
@@ -15,7 +18,6 @@ import type {
   VariantRenderState,
   VariantUploadData,
 } from './variantRenderingBackendTypes.ts'
-import type { MarkContext2D } from '@jbrowse/render-core/marks'
 
 Object.defineProperty(globalThis, 'devicePixelRatio', {
   value: 1,
@@ -62,25 +64,22 @@ const STATE: VariantRenderState = {
 }
 
 function createMockCtx() {
-  const fillRectCalls: [number, number, number, number][] = []
-  const pathOps: string[] = []
-  const ctx = {
-    save: jest.fn(),
-    restore: jest.fn(),
-    rect: jest.fn(),
-    clip: jest.fn(),
-    fillRect: jest.fn((...args: [number, number, number, number]) =>
-      fillRectCalls.push(args),
-    ),
-    beginPath: jest.fn(() => pathOps.push('beginPath')),
-    moveTo: jest.fn((...args: number[]) => pathOps.push(`moveTo(${args})`)),
-    lineTo: jest.fn((...args: number[]) => pathOps.push(`lineTo(${args})`)),
-    closePath: jest.fn(() => pathOps.push('closePath')),
-    fill: jest.fn(() => pathOps.push('fill')),
-    arc: jest.fn(),
-    fillStyle: '',
+  const { ctx, ops } = recordingContext()
+  return {
+    ctx,
+    fillRectCalls: () =>
+      ops.flatMap(o => (o.op === 'fillRect' ? [o.args] : [])),
+    pathOps: () =>
+      ops.flatMap(o =>
+        o.op === 'beginPath' ||
+        o.op === 'closePath' ||
+        o.op === 'fill' ||
+        o.op === 'moveTo' ||
+        o.op === 'lineTo'
+          ? [o.args.length > 0 ? `${o.op}(${o.args.join(',')})` : o.op]
+          : [],
+      ),
   }
-  return { ctx: ctx as unknown as MarkContext2D, fillRectCalls, pathOps }
 }
 
 function paint(
@@ -88,9 +87,9 @@ function paint(
   block = makeBlock(),
   state: VariantRenderState = STATE,
 ) {
-  const mock = createMockCtx()
-  paintMarkBlocks(mock.ctx, VARIANT_MARKS, new Map([[0, data]]), [block], state)
-  return mock
+  const { ctx, fillRectCalls, pathOps } = createMockCtx()
+  paintMarkBlocks(ctx, VARIANT_MARKS, new Map([[0, data]]), [block], state)
+  return { fillRectCalls: fillRectCalls(), pathOps: pathOps() }
 }
 
 // The declaration's own claim: which of this display's arrays reach which of

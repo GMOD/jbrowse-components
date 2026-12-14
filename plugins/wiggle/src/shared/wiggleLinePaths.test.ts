@@ -1,4 +1,5 @@
 import { normalizedRgbToABGR } from '@jbrowse/core/util/colorBits'
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 import { RENDERING_TYPE_LINE } from '@jbrowse/wiggle-core'
 
 import { drawLine, drawLineCenter } from './wiggleDrawFunctions.ts'
@@ -14,18 +15,20 @@ import type { ScaleTypeCode } from '@jbrowse/render-core/scoreScale'
 // splitting the strokes.
 
 function recorder() {
-  const path: (string | number)[][] = []
-  const ctx = {
-    strokeStyle: '',
-    lineWidth: 1,
-    lineJoin: 'miter',
-    lineCap: 'butt',
-    beginPath: () => {},
-    moveTo: (x: number, y: number) => path.push(['M', x, y]),
-    lineTo: (x: number, y: number) => path.push(['L', x, y]),
-    stroke: () => path.push(['stroke', ctx.strokeStyle]),
+  const { ctx, ops } = recordingContext()
+  return {
+    ctx,
+    path: () =>
+      ops.flatMap(o =>
+        o.op === 'moveTo'
+          ? [['M', ...o.args]]
+          : o.op === 'lineTo'
+            ? [['L', ...o.args]]
+            : o.op === 'stroke'
+              ? [['stroke', String(o.strokeStyle)]]
+              : [],
+      ),
   }
-  return { ctx: ctx as unknown as MarkContext2D, path }
 }
 
 function fixture(
@@ -216,5 +219,5 @@ test.each([
   const [scaleType, reversed, cuts] = fixtures[fixtureName]
   const { ctx, path } = recorder()
   painters[painter](fixture(ctx, scaleType, reversed, [...cuts]))
-  expect(path).toEqual(expected)
+  expect(path()).toEqual(expected)
 })

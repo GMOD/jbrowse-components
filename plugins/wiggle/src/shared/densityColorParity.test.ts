@@ -1,6 +1,10 @@
 import { rampLutOf } from '@jbrowse/core/util/colorRamp'
 import { COLOR_RAMP_LUT_ENTRIES } from '@jbrowse/render-core/colorRampLut'
 import { RAMP_LINE_BANDS, paintMarkBlocks } from '@jbrowse/render-core/marks'
+import {
+  paintedPaths,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 import { denormalizeScore, rampMidNorm } from '@jbrowse/render-core/scoreScale'
 import { rampFadeT, rampMidT } from '@jbrowse/render-core/shaders/colorRampLut'
 import { normalizeScore } from '@jbrowse/render-core/shaders/scoreScale'
@@ -35,6 +39,7 @@ import { WGSL_SOURCE as SCATTER_WGSL_SOURCE } from './shaders/wiggleScatter.wgsl
 import { WIGGLE_MARKS } from './wiggleMarks.ts'
 
 import type { MarkContext2D } from '@jbrowse/render-core/marks'
+import type { RecordedOp } from '@jbrowse/render-core/marks/drawAgainstHit'
 import type { ScaleTypeCode } from '@jbrowse/render-core/scoreScale'
 import type { WiggleRenderingType } from '@jbrowse/wiggle-core'
 
@@ -379,39 +384,19 @@ describe('the emitted ramp sample lands entry i on its own texel', () => {
   })
 })
 
-function recordingContext() {
-  const fills: string[] = []
-  const strokes: { style: string; ys: number[] }[] = []
-  let ys: number[] = []
-  const record = () => fills.push(ctx.fillStyle)
-  const ctx = {
-    fillStyle: '',
-    strokeStyle: '',
-    lineWidth: 1,
-    lineJoin: 'miter',
-    lineCap: 'butt',
-    fillRect: record,
-    rect: record,
-    arc: record,
-    save() {},
-    restore() {},
-    beginPath() {
-      ys = []
-    },
-    moveTo(_x: number, y: number) {
-      ys.push(y)
-    },
-    lineTo(_x: number, y: number) {
-      ys.push(y)
-    },
-    closePath() {},
-    fill() {},
-    stroke() {
-      strokes.push({ style: ctx.strokeStyle, ys })
-    },
-    clip() {},
-  }
-  return { ctx: ctx as unknown as MarkContext2D, fills, strokes }
+const FILL_OPS = new Set<RecordedOp['op']>(['fillRect', 'rect', 'arc'])
+
+function fillsOf(ops: readonly RecordedOp[]) {
+  return ops.filter(o => FILL_OPS.has(o.op)).map(o => String(o.fillStyle))
+}
+
+function strokesOf(ops: readonly RecordedOp[]) {
+  return paintedPaths(ops)
+    .filter(p => p.paint === 'stroke')
+    .map(p => ({
+      style: String(p.strokeStyle),
+      ys: p.points.map(([, y]) => y),
+    }))
 }
 
 const CANVAS_HEIGHT = 100
@@ -521,10 +506,10 @@ describe('bars and points under a gradient', () => {
     domainY: [number, number],
     rampLut: Uint8Array | null,
   ) {
-    const { ctx, fills } = recordingContext()
+    const { ctx, ops } = recordingContext()
     paintScores(ctx, renderingType, scores, domainY, rampLut)
     // the block's clip rect, drawn before any fill is set
-    return fills.filter(fill => fill !== '')
+    return fillsOf(ops).filter(fill => fill !== '')
   }
 
   describe.each(GRADIENTS)('$name', ({ lut }) => {
@@ -637,8 +622,9 @@ describe('lines under a gradient', () => {
         ['line', RENDERING_TYPE_LINE],
         ['linecenter', RENDERING_TYPE_LINE_CENTER],
       ] as const)('%s', (_name, renderingType) => {
-        const { ctx, strokes } = recordingContext()
+        const { ctx, ops } = recordingContext()
         paintScores(ctx, renderingType, scores, domain, lut, scaleType, rampMid)
+        const strokes = strokesOf(ops)
 
         test.each(scores)(
           'Canvas2D strokes the height of score %p in the color the GPU samples',
@@ -705,7 +691,7 @@ describe('a heatmap over source fades each row from white to its own color', () 
     symlogConstant: number,
     origin: number,
   ) {
-    const { ctx, fills } = recordingContext()
+    const { ctx, ops } = recordingContext()
     const positions = new Uint32Array(
       scores.flatMap((_, i) => [i * 10, i * 10 + 10]),
     )
@@ -753,7 +739,7 @@ describe('a heatmap over source fades each row from white to its own color', () 
         rowFade: true,
       },
     )
-    return fills.filter(fill => fill !== '')
+    return fillsOf(ops).filter(fill => fill !== '')
   }
 
   describe.each(CASES.filter(c => c.domain[1] > c.domain[0]))(
