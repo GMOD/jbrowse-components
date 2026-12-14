@@ -8,11 +8,14 @@ import {
 import { measureText } from '@jbrowse/core/util/measureText'
 import { getFeatureName } from '@jbrowse/plugin-features'
 import {
+  bandGroundColor,
   bandInk,
   chipEntries,
   colorByScales,
   colorByShortLabel,
   getColorBySwatch,
+  legendChipAlpha,
+  legendChipColor,
   noStrandLevel,
   resolveCategoricalMode,
   resolveNumericMode,
@@ -379,6 +382,36 @@ function drawnRibbonScale(scale: CategoricalScale, drawn: ReadonlySet<number>) {
       MAX_LEGEND_ENTRIES,
     ),
   }
+}
+
+export function fadedRibbonScales(
+  scales: readonly ColorScale[],
+  alpha: number,
+): ColorScale[] {
+  const ground = bandGroundColor()
+  return scales.map(scale =>
+    scale.id !== 'ribbons'
+      ? scale
+      : scale.kind === 'ramp'
+        ? {
+            ...scale,
+            stops: scale.stops.map(stop => ({
+              ...stop,
+              opacity: (stop.opacity ?? 1) * legendChipAlpha(alpha),
+            })),
+          }
+        : {
+            ...scale,
+            entries: scale.entries.map(entry =>
+              entry.color === undefined || entry.value === 'mismatch'
+                ? entry
+                : {
+                    ...entry,
+                    color: legendChipColor(entry.color, alpha, ground),
+                  },
+            ),
+          },
+  )
 }
 
 function isCategorical(scale: ColorScale): scale is CategoricalScale {

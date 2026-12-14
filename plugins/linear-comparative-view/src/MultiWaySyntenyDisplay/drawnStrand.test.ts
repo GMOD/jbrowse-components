@@ -1,4 +1,5 @@
 import { SimpleFeature } from '@jbrowse/core/util'
+import { bandGroundColor, legendChipColor } from '@jbrowse/synteny-core'
 
 import { createDisplayWithSession } from './testEnv.ts'
 
@@ -112,6 +113,24 @@ test('the ribbon key names the repeat color only while the track holds an array 
       ]),
     ),
   ).toContain('Repeat, copies not paired')
+})
+
+test('the ribbon key draws its swatches at the ribbons’ opacity', async () => {
+  const display = await drawn()
+  const ribbonColors = () =>
+    display.colorScales.flatMap(scale =>
+      scale.id === 'ribbons' && scale.kind === 'categorical'
+        ? scale.entries.map(e => e.color)
+        : [],
+    )
+  display.setOpacity(1)
+  const opaque = ribbonColors()
+  expect(opaque.length).toBeGreaterThan(0)
+  display.setOpacity(0.7)
+  expect(ribbonColors()).toEqual(
+    opaque.map(color => legendChipColor(color!, 0.7, bandGroundColor())),
+  )
+  expect(ribbonColors()).not.toEqual(opaque)
 })
 
 test("a graph's walk lanes name no changes or repeats in their headers, where an alignment's lanes do", async () => {

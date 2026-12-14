@@ -11,11 +11,17 @@ import {
   colorFieldOf,
   colorSnapshotOf,
 } from '@jbrowse/display-kit/colorConfigSchema'
+import {
+  LEGEND_CHIP_ALPHA_FLOOR,
+  bandGroundColor,
+  legendChipColor,
+} from '@jbrowse/synteny-core'
 
 import { geneColorConfigSchema } from './geneColorConfigSchema.ts'
 import {
   declaresOneKey,
   drawnRibbonScales,
+  fadedRibbonScales,
   keyRowsOf,
   laneColorKey,
   laneFieldKey,
@@ -741,4 +747,59 @@ test('a gene no-value row that also holds a value keeps that value, so a ribbon 
   expect(
     mergeSharedFieldKey([genes, ...ribbons], 'group').map(s => s.id),
   ).toEqual(['genes', 'ribbons'])
+})
+
+describe('the ribbon key at the ribbons’ opacity', () => {
+  const ground = bandGroundColor()
+  const genes: ColorScale = {
+    kind: 'categorical',
+    id: 'genes',
+    entries: [{ value: 'a', label: 'a', color: '#ff0000' }],
+  }
+  const ribbons: ColorScale = {
+    kind: 'categorical',
+    id: 'ribbons',
+    entries: [
+      { value: 'INV', label: 'INV', color: '#ff0000' },
+      { value: 'mismatch', label: 'Differs', color: 'brown' },
+      { value: 'note', label: 'a note' },
+    ],
+  }
+  const ramp: ColorScale = {
+    kind: 'ramp',
+    id: 'ribbons',
+    domain: [0, 1],
+    stops: [
+      { offset: 0, color: '#ffffff' },
+      { offset: 1, color: '#0000ff', opacity: 0.5 },
+    ],
+  }
+
+  test('blends each chip over the band, leaving the mismatch tile, a note and the gene key as drawn', () => {
+    const [geneKey, ribbonKey] = fadedRibbonScales([genes, ribbons], 0.7)
+    expect(geneKey).toBe(genes)
+    expect(ribbonKey?.kind === 'categorical' && ribbonKey.entries).toEqual([
+      {
+        value: 'INV',
+        label: 'INV',
+        color: legendChipColor('#ff0000', 0.7, ground),
+      },
+      { value: 'mismatch', label: 'Differs', color: 'brown' },
+      { value: 'note', label: 'a note' },
+    ])
+  })
+
+  test("gives a ramp's stops the opacity, over any they carry", () => {
+    const [faded] = fadedRibbonScales([ramp], 0.7)
+    expect(faded?.kind === 'ramp' && faded.stops.map(s => s.opacity)).toEqual([
+      0.7, 0.35,
+    ])
+  })
+
+  test('floors the opacity where faint ribbons would wash the chips out', () => {
+    const [faded] = fadedRibbonScales([ramp], 0.1)
+    expect(faded?.kind === 'ramp' && faded.stops[0]?.opacity).toBe(
+      LEGEND_CHIP_ALPHA_FLOOR,
+    )
+  })
 })

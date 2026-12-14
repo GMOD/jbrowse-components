@@ -227,6 +227,7 @@ import {
   laneSequenceKey,
   KEY_LINE_PX,
   drawnRibbonScales,
+  fadedRibbonScales,
   keyRowsOf,
   declaresOneKey,
   mergeSharedFieldKey,
@@ -2872,14 +2873,17 @@ export function stateModelFactory(
           self.configuration.ribbons.encoding.color,
         )
         return [
-          ...(declaresOneKey(geneColor, ribbonColor)
-            ? mergeSharedFieldKey(
-                drawn,
-                geneColor.legend.title ??
-                  ribbonColor.legend.title ??
-                  geneColor.field,
-              )
-            : drawn),
+          ...fadedRibbonScales(
+            declaresOneKey(geneColor, ribbonColor)
+              ? mergeSharedFieldKey(
+                  drawn,
+                  geneColor.legend.title ??
+                    ribbonColor.legend.title ??
+                    geneColor.field,
+                )
+              : drawn,
+            self.opacityLevel,
+          ),
           ...constantKeyScales(
             laneLayerMarks(self.configuration.laneLayers),
             () => true,
