@@ -37,7 +37,7 @@ export function addRelativeUris(
 
 // the keys whose value may be a file written as a bare string, which has no
 // object to carry a baseUri until it becomes `{ uri }`
-// `textSearchAdapter` is the v4 spelling of `textSearch.adapter`
+// `textSearchAdapter` is the betas' spelling of `textSearch.adapter`
 const FILE_KEYS = new Set([
   'textSearchAdapter',
   'refNameAliases',

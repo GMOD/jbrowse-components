@@ -3,7 +3,7 @@ import { genomeConfigUrl } from './genome.ts'
 
 import type { HostedConfig } from './hostedGenomes.ts'
 
-// `textSearchAdapter` is the v4 spelling of `textSearch.adapter`
+// `textSearchAdapter` is the betas' spelling of `textSearch.adapter`
 const FILE_KEYS = new Set([
   'textSearchAdapter',
   'refNameAliases',
