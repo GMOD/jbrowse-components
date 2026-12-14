@@ -310,6 +310,7 @@ import type {
   HeldLaneTrack,
   LaneMarkEntries,
   LaneTrackFetchSpec,
+  LaneTrackScaleSetting,
   LaneTrackPlacement,
   LaneTrackSource,
 } from './laneTracks.ts'
@@ -3146,6 +3147,24 @@ export function stateModelFactory(
       },
       /**
        * #getter
+       * each lane track's `encoding.y.scale` and `origin`, as written
+       */
+      get laneTrackScaleSettings(): LaneTrackScaleSetting[] {
+        return self.configuration.laneTracks.map(layer => {
+          const { scale } = layer.encoding.y
+          return {
+            type: scale.type,
+            domainMin: scale.domainMin,
+            domainMax: scale.domainMax,
+            zero: scale.zero,
+            fenceQuantile: scale.fenceQuantile,
+            constant: scale.constant,
+            origin: layer.origin,
+          }
+        })
+      },
+      /**
+       * #getter
        * each lane track's y domain and row count, shared by every lane;
        * undefined domain for one no drawn lane holds values for yet
        */
@@ -3155,7 +3174,7 @@ export function stateModelFactory(
           marks: self.laneMarkEntries,
           coloredLayersOf: held => self.coloredLayersOf(held),
           bpPerPxOf: assemblyName => self.laneTrackBpPerPxOf(assemblyName),
-          layerCount: self.configuration.laneTracks.length,
+          settings: this.laneTrackScaleSettings,
           visiblePx: self.settledStackPx,
         })
       },
@@ -3170,14 +3189,14 @@ export function stateModelFactory(
         const { entries } = self.laneMarkEntries
         const markSizes = marks.map(mark => markSizeOf(mark))
         return {
-          scales: this.laneTrackScales.map(({ domain, rowCount, drawing }) => ({
-            domainY: domain ?? [0, 1],
-            scaleTypeY: 'linear',
-            symlogConstantY: 1,
-            origin: 0,
-            rowCount,
+          scales: this.laneTrackScales.map(scale => ({
+            domainY: scale.domain ?? [0, 1],
+            scaleTypeY: scale.scaleType,
+            symlogConstantY: scale.symlogConstant,
+            origin: scale.origin,
+            rowCount: scale.rowCount,
             valueInsetPx: valueInsetPxOf(
-              drawing.map(i => ({
+              scale.drawing.map(i => ({
                 type: entries[i]!.type,
                 size: markSizes[i]!,
               })),
@@ -3208,7 +3227,10 @@ export function stateModelFactory(
                 : ''
               const notes = [
                 ...(pastCap[i] ? ['zoom in'] : []),
-                ...laneTrackProblems(layer),
+                ...laneTrackProblems({
+                  marks: layer.marks,
+                  share: layer.encoding.y.scale.share,
+                }),
               ]
               return {
                 key: String(i),

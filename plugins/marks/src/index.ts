@@ -36,6 +36,7 @@ export {
   markDrawsAt,
 } from './LinearMarkDisplay/markList.ts'
 export {
+  baselineReached,
   valueInsetPxOf,
   visibleLayersDomain,
 } from './LinearMarkDisplay/markAutoscale.ts'

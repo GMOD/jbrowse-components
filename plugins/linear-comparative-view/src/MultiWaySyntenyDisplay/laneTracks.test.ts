@@ -29,7 +29,11 @@ import { drawnPx, screenMapOf } from './multiwayRenderTypes.ts'
 import { createDisplay, createDisplayWithSession } from './testEnv.ts'
 
 import type { Lane } from './laneStack.ts'
-import type { HeldLaneTrack, LaneTrackFetchSpec } from './laneTracks.ts'
+import type {
+  HeldLaneTrack,
+  LaneTrackFetchSpec,
+  LaneTrackScaleSetting,
+} from './laneTracks.ts'
 import type { RowFrame, Span } from './layoutMultiWay.ts'
 import type { LaneMap } from './multiwayRenderTypes.ts'
 import type {
@@ -330,15 +334,27 @@ describe('laneTrackCellsOf', () => {
   })
 })
 
+// the schema's defaults: a 0.99 fence, from zero, nothing pinned
+const DEFAULT_SCALE: LaneTrackScaleSetting = {
+  type: 'linear',
+  domainMin: undefined,
+  domainMax: undefined,
+  zero: true,
+  fenceQuantile: 0.99,
+  constant: 0,
+  origin: 0,
+}
+
 describe('the shared scale', () => {
   const scalesOf = (
     placements: ReturnType<typeof placementOf>[],
     visiblePx: readonly [number, number] = [0, 1000],
+    setting: Partial<LaneTrackScaleSetting> = {},
   ) =>
     laneTrackScalesOf({
       ...drawInputs,
       placements,
-      layerCount: 2,
+      settings: [{ ...DEFAULT_SCALE, ...setting }, DEFAULT_SCALE],
       visiblePx,
     })
 
@@ -396,14 +412,85 @@ test('the piece of a lane in view is the bp between the view’s stack px, eithe
   expect(visibleBpOf(segment, [1200, 1500])).toBeUndefined()
 })
 
-test('a text or link mark in a lane track is said in its band title', () => {
-  expect(laneTrackProblems({ marks: [markOf('bar')] })).toEqual([])
+describe('an entry’s written scale', () => {
+  const values = [2, 3, 4, 5]
+  const scaleOf = (setting: Partial<LaneTrackScaleSetting>) =>
+    laneTrackScalesOf({
+      ...drawInputs,
+      placements: [placementOf(held(0, values, values))],
+      settings: [{ ...DEFAULT_SCALE, ...setting }, DEFAULT_SCALE],
+      visiblePx: [0, 1000],
+    })[0]!
+
+  test('pins the ends it names, whatever the lanes hold', () => {
+    expect(scaleOf({ domainMin: 0, domainMax: 1 }).domain).toEqual([0, 1])
+    expect(scaleOf({ domainMax: 10 }).domain).toEqual([0, 10])
+  })
+
+  test('leaves zero where `zero` is off and no bar reaches it', () => {
+    const lineOnly = laneMarkEntriesOf([{ marks: [markOf('line')] }])
+    expect(
+      laneTrackScalesOf({
+        ...drawInputs,
+        marks: lineOnly,
+        placements: [placementOf(held(0, values))],
+        settings: [{ ...DEFAULT_SCALE, zero: false }],
+        visiblePx: [0, 1000],
+      })[0]!.domain,
+    ).toEqual([2, 5])
+  })
+
+  test('reaches the origin a bar grows from, unless a log scale cannot', () => {
+    expect(scaleOf({ zero: false, origin: 10 }).domain).toEqual([2, 10])
+    const log = scaleOf({ type: 'log', zero: false })
+    expect(log.scaleType).toBe('log')
+    expect(log.domain![0]).toBeGreaterThan(0)
+  })
+
+  test('resolves a symlog constant from the domain, as the mark display does', () => {
+    expect(scaleOf({ type: 'symlog' }).symlogConstant).toBe(0.005)
+    expect(scaleOf({ type: 'symlog', constant: 2 }).symlogConstant).toBe(2)
+  })
+})
+
+test('what a lane track asks for that a strip cannot draw is said in its band title', () => {
   expect(
-    laneTrackProblems({ marks: [markOf('text'), markOf('link')] }),
+    laneTrackProblems({ marks: [markOf('bar')], share: undefined }),
+  ).toEqual([])
+  expect(
+    laneTrackProblems({
+      marks: [markOf('text'), markOf('link')],
+      share: 'depth',
+    }),
   ).toEqual([
     'text marks are not drawn in a lane',
     'link marks are not drawn in a lane',
+    'scale.share is not read by a lane track',
   ])
+})
+
+test('an entry’s scale defaults to a 0.99 fence from zero, and its slots reach the strips', () => {
+  const display = createDisplay()
+  setConf(display, 'laneTracks', [
+    {
+      encoding: { y: { scale: { type: 'log', domainMax: 1 } } },
+      origin: 0.5,
+    },
+    {},
+  ])
+  expect(display.laneTrackScaleSettings).toEqual([
+    { ...DEFAULT_SCALE, type: 'log', domainMax: 1, origin: 0.5 },
+    DEFAULT_SCALE,
+  ])
+  expect(display.laneTracksState.scales[0]).toMatchObject({
+    scaleTypeY: 'log',
+    origin: 0.5,
+  })
+  expect(() => {
+    setConf(display, 'laneTracks', [
+      { encoding: { y: { axis: { title: 'GC' } } } },
+    ])
+  }).toThrow()
 })
 
 test('a lane reads its layer at a power of two, so a resize inside one refetches nothing', () => {

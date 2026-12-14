@@ -1,5 +1,6 @@
 import { toTrackConfigEntry } from '@jbrowse/core/util/tracks'
 import {
+  baselineReached,
   highestRow,
   layerRequestsOf,
   markChannelsOf,
@@ -8,6 +9,7 @@ import {
   visibleLayersDomain,
   withMarkColor,
 } from '@jbrowse/plugin-marks'
+import { getNiceDomain, resolveSymlogConstant } from '@jbrowse/wiggle-core'
 
 import { regionKey } from './laneFetch.ts'
 import { frameSegments } from './layoutMultiWay.ts'
@@ -28,6 +30,7 @@ import type {
   StoredLayer,
   VisibleLayer,
 } from '@jbrowse/plugin-marks'
+import type { MarkValueScaleType } from '@jbrowse/render-core/marks'
 
 export const LANE_TRACK_GAP_PX = 2
 
@@ -287,12 +290,21 @@ export function laneMarkEntriesOf(
 
 export type LaneMarkEntries = ReturnType<typeof laneMarkEntriesOf>
 
-/** The marks a lane track cannot draw in a strip, said in its band's title. */
-export function laneTrackProblems(layer: { marks: readonly MarkConfig[] }) {
+/**
+ * What a lane track asks for that a strip cannot draw, said in its band's
+ * title: a text or link mark, and a scale shared with other tracks.
+ */
+export function laneTrackProblems(layer: {
+  marks: readonly MarkConfig[]
+  share: string | undefined
+}) {
   const types = new Set(layer.marks.map(mark => mark.mark.type))
   return [
     ...(types.has('text') ? ['text marks are not drawn in a lane'] : []),
     ...(types.has('link') ? ['link marks are not drawn in a lane'] : []),
+    ...(layer.share === undefined
+      ? []
+      : ['scale.share is not read by a lane track']),
   ]
 }
 
@@ -435,21 +447,33 @@ export function visibleBpOf(
     : undefined
 }
 
+/** An entry's `encoding.y.scale` and `origin`, as written. */
+export interface LaneTrackScaleSetting {
+  type: MarkValueScaleType
+  domainMin: number | undefined
+  domainMax: number | undefined
+  zero: boolean
+  fenceQuantile: number
+  constant: number
+  origin: number
+}
+
 export interface LaneTrackScaleInputs extends LaneTrackDrawInputs {
-  layerCount: number
+  settings: readonly LaneTrackScaleSetting[]
   /** the stack px the view shows, once it settles */
   visiblePx: readonly [number, number]
 }
 
 /**
- * Each entry's y domain and row count, one per entry shared by every lane:
- * the `y` of its drawing marks over the bp each lane shows, unioned across
- * the lanes and fenced as the wiggle display fences one track, so one lane's
- * spike leaves the others legible; widened to 0 where a bar grows from it.
- * The rows a rect stacks in are the most any lane packs.
+ * Each entry's y scale and row count, one per entry shared by every lane: the
+ * `y` of its drawing marks over the bp each lane shows, unioned across the
+ * lanes, fenced and nice-rounded inside the pinned ends as the mark display
+ * resolves its own scale, widened to `origin` where a bar grows from it. The
+ * rows a rect stacks in are the most any lane packs.
  */
 export function laneTrackScalesOf(inputs: LaneTrackScaleInputs) {
-  const { placements, marks, coloredLayersOf, layerCount, visiblePx } = inputs
+  const { placements, marks, coloredLayersOf, settings, visiblePx } = inputs
+  const layerCount = settings.length
   const spans = Array.from({ length: layerCount }, (): VisibleLayer[] => [])
   const highest = Array.from({ length: layerCount }, () => 0)
   const drawing = Array.from({ length: layerCount }, () => new Set<number>())
@@ -482,14 +506,30 @@ export function laneTrackScalesOf(inputs: LaneTrackScaleInputs) {
       })
     }
   }
-  return spans.map((entries, layer) => {
+  return settings.map((setting, layer) => {
     const types = [...drawing[layer]!].map(i => marks.entries[i]!.type)
+    const { type, origin, zero } = setting
+    const range = visibleLayersDomain(spans[layer]!, {
+      quantile: setting.fenceQuantile,
+      zero,
+      reached:
+        types.includes('bar') && baselineReached(origin, type) ? [origin] : [],
+    })
+    const domain =
+      range &&
+      getNiceDomain({
+        domain: range,
+        bounds: [setting.domainMin, setting.domainMax],
+        scaleType: type,
+        zero,
+      })
     return {
-      domain: visibleLayersDomain(entries, {
-        quantile: LANE_TRACK_FENCE_QUANTILE,
-        zero: true,
-        reached: types.includes('bar') ? [0] : [],
-      }),
+      domain,
+      scaleType: type,
+      symlogConstant: domain
+        ? resolveSymlogConstant(domain[0], domain[1], setting.constant)
+        : 1,
+      origin,
       rowCount: highest[layer]! + 1,
       drawing: [...drawing[layer]!],
     }
@@ -497,8 +537,6 @@ export function laneTrackScalesOf(inputs: LaneTrackScaleInputs) {
 }
 
 export type LaneTrackScale = ReturnType<typeof laneTrackScalesOf>[number]
-
-export const LANE_TRACK_FENCE_QUANTILE = 0.99
 
 /**
  * Stack px through the lane's screen map, sorted since a mirrored lane hands

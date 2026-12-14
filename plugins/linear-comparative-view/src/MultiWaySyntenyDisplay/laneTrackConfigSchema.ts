@@ -1,5 +1,37 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { markListSchema } from '@jbrowse/plugin-marks'
+import { yScaleSchema } from '@jbrowse/wiggle-core'
+
+/**
+ * #config MultiWayLaneTrackEncoding
+ * #category display
+ * A lane track's `encoding`: `y.scale`, the value scale every lane's strip
+ * draws its marks through, spelled as the mark display's `encoding.y.scale`
+ * ([YScale](../yscale)). It starts at a 0.99 fence, so one lane's spike
+ * leaves the others legible, and reaches 0, since a strip draws no axis to
+ * show a cut-off bar. A strip has no axis or rules to draw, and its scale is
+ * shared by its own lanes rather than other tracks, so `share` is said in the
+ * band's title rather than honored.
+ */
+export const laneTrackEncodingSchema = ConfigurationSchema(
+  'MultiWayLaneTrackEncoding',
+  {
+    /**
+     * #slot y
+     */
+    y: ConfigurationSchema(
+      'MultiWayLaneTrackY',
+      {
+        /**
+         * #slot y.scale
+         */
+        scale: yScaleSchema({ fenceQuantile: 0.99 }),
+      },
+      { closed: true },
+    ),
+  },
+  { closed: true },
+)
 
 /**
  * #config MultiWayLaneTrack
@@ -78,6 +110,24 @@ export const laneTrackConfigSchema = ConfigurationSchema(
       defaultValue: 24,
       exclusiveMinimum: 0,
       description: 'px of band the entry takes in each lane',
+    },
+    /**
+     * #slot encoding
+     * `y.scale`, the scale every lane's strip shares, a
+     * [MultiWayLaneTrackEncoding](../multiwaylanetrackencoding).
+     */
+    encoding: laneTrackEncodingSchema,
+    /**
+     * #slot origin
+     * The value bars grow from and a line drops to across a gap, as the mark
+     * display's `origin`; the scale reaches it whenever a bar draws, unless a
+     * log scale cannot.
+     */
+    origin: {
+      type: 'number',
+      defaultValue: 0,
+      description:
+        'The value bars grow from and a line drops to across a gap; the scale reaches it whenever a bar draws, unless a log scale cannot',
     },
     /**
      * #slot marks
