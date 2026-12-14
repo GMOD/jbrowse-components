@@ -212,7 +212,7 @@ transcripts only, with a filter on each track:
 
 ```json
 "displayDefaults": {
-  "filter": [{ "field": "jexl:get(feature,'type')=='mRNA'", "equal": true }]
+  "filter": [{ "field": "jexl:feature.type=='mRNA'", "equal": true }]
 }
 ```
 
@@ -251,7 +251,7 @@ end to end. HG00097 haplotype 1's entries:
     "csi": true
   },
   "displayDefaults": {
-    "filter": [{ "field": "jexl:get(feature,'type')=='mRNA'", "equal": true }]
+    "filter": [{ "field": "jexl:feature.type=='mRNA'", "equal": true }]
   }
 }
 ```
