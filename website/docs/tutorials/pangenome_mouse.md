@@ -74,13 +74,12 @@ your own.
 <details>
 <summary>The files</summary>
 
-| What it is                                                                         | File                                                                                                                                 |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| mm39 (GRCm39)                                                                      | [mm39.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz)                                                     |
-| The strain assemblies, one GenArk folder per GenBank accession                     | [GCA/](https://hgdownload.soe.ucsc.edu/hubs/GCA/)                                                                                    |
-| Each strain's walk through the graph, filed by its place on mm39                   | [mouse-mm39-minigraph.mm39.walks.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39.walks.gz)                   |
-| Bubbles, where the strains' paths split and rejoin                                 | [mouse-mm39-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz)                 |
-| The whole-chromosome overview, with variants under 10 kb folded into the reference | [mouse-mm39-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000.graph.bed.gz) |
+| What it is                                                       | File                                                                                                                 |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| mm39 (GRCm39)                                                    | [mm39.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz)                                     |
+| The strain assemblies, one GenArk folder per GenBank accession   | [GCA/](https://hgdownload.soe.ucsc.edu/hubs/GCA/)                                                                    |
+| Each strain's walk through the graph, filed by its place on mm39 | [mouse-mm39-minigraph.mm39.walks.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39.walks.gz)   |
+| Bubbles, where the strains' paths split and rejoin               | [mouse-mm39-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz) |
 
 </details>
 
@@ -120,11 +119,9 @@ The portal's launches load these tracks for you. In your own JBrowse, we'll load
 the reference and its genes, then the graph and its bubbles. The graph track
 reads the walk file, which lists each strain's route through the graph, as
 [Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
-prefix, and `coarse` names the overview the build folds at 10 kb, which the
-track draws when zoomed out to a whole chromosome. The graph names the
-reference's sequences `mm39#0#chr13`, so `assemblyNameToPanSN` maps the assembly
-to that prefix. The URLs below are our hosted copy, so swap both prefixes for
-your own build's.
+prefix. The graph names the reference's sequences `mm39#0#chr13`, so
+`assemblyNameToPanSN` maps the assembly to that prefix. The URLs below are our
+hosted copy, so swap both prefixes for your own build's.
 
 ```json addassembly genome=mm39
 {
@@ -164,11 +161,6 @@ gene's name beside it.
   "adapter": {
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39",
-    "coarse": {
-      "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000",
-      "format": 2,
-      "aboveBpPerPx": 1000
-    },
     "assemblyNameToPanSN": { "mm39": "mm39#0" }
   }
 }
@@ -217,8 +209,8 @@ minigraph -cxggs -t 8 mm39.chr13.fa strain1.chr13.fa strain2.chr13.fa > chr13.gf
 Each chromosome's graph numbers its segments from 1, so the build script adds
 10,000,000 times the chromosome's place in the join order to every segment id,
 130,000,000 for chr13, and joins the chromosomes into
-`mouse-mm39-minigraph.rgfa.gz`. The commands below turn the joined graph into
-the bubbles and the coarse tier:
+`mouse-mm39-minigraph.rgfa.gz`. The command below turns the joined graph into
+the bubbles:
 
 <!-- from: scripts/build_mouse_pangenome.sh -->
 
@@ -227,14 +219,6 @@ the bubbles and the coarse tier:
 gzip -dc mouse-mm39-minigraph.rgfa.gz | gfatools bubble - | sort -k1,1 -k2,2n |
   bgzip > mouse-mm39-minigraph.bubbles.bed.gz
 tabix -f -C -p bed mouse-mm39-minigraph.bubbles.bed.gz
-```
-
-<!-- from: scripts/build_mouse_pangenome.sh -->
-
-```bash
-# --below: fold variants under 10 kb into the reference
-# --layout contig: each segment under its coordinate on its source contig
-gfa-to-tabix fold mouse-mm39-minigraph.rgfa.gz --below 10000 --layout contig -o mouse-mm39-minigraph.fold10000
 ```
 
 ## Make the walk file

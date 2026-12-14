@@ -105,7 +105,6 @@ shape it reads, so you can open a scan or panel of your own.
 | The graph, as rGFA                                                                            | [rice-agis1-minigraph.rgfa.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.rgfa.gz)                                     |
 | Each assembly's walk through the graph, filed by its place on AGIS-1.0                        | [rice-agis1-minigraph.Nipponbare.walks.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.Nipponbare.walks.gz)             |
 | Bubbles, where the assemblies' paths split and rejoin                                         | [rice-agis1-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz)                       |
-| The whole-chromosome overview, with variants under 10 kb folded into the reference            | [rice-agis1-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000.graph.bed.gz)       |
 | The callset, each assembly's allele at every bubble                                           | [rice-agis1-minigraph.vcf.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz)                                       |
 | The lanes, each assembly aligned to the one above it                                          | [rice-agis1-minigraph.lanes.pif.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz)                     |
 | Kasalath's genes, lifted from AGIS-1.0, and PSTOL1                                            | [rice-agis1-minigraph.Kasalath.genes.gff3.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.genes.gff3.gz) |
@@ -620,10 +619,9 @@ reference's path and pins each gene's name beside it.
 
 It reads the walk file, which lists each assembly's route through the graph, as
 [Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
-prefix, and `coarse` names the overview the build folds at 10 kb, which the
-track draws when zoomed out to a whole chromosome. The graph names the
-reference's sequences `Nipponbare#1#chr1`, so `assemblyNameToPanSN` maps the
-assembly to that prefix. Swap both prefixes for your own build's:
+prefix. The graph names the reference's sequences `Nipponbare#1#chr1`, so
+`assemblyNameToPanSN` maps the assembly to that prefix. Swap both prefixes for
+your own build's:
 
 ```json addtrack
 {
@@ -634,11 +632,6 @@ assembly to that prefix. Swap both prefixes for your own build's:
   "adapter": {
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.Nipponbare",
-    "coarse": {
-      "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000",
-      "format": 2,
-      "aboveBpPerPx": 1000
-    },
     "assemblyNameToPanSN": { "GCF_034140825.1": "Nipponbare#1" }
   }
 }
@@ -702,16 +695,6 @@ The bubbles track reads gfatools' bubbles:
 ```bash
 gfatools bubble rice.rgfa | sort -k1,1 -k2,2n | bgzip > rice.bubbles.bed.gz
 tabix -C -p bed rice.bubbles.bed.gz
-```
-
-The overview folds every variant under 10 kb into the reference, for whole
-chromosomes:
-
-<!-- from: scripts/build_rice_pangenome.sh -->
-
-```bash
-# --below: the size to fold under; --layout contig: each segment at its SN/SO coordinate
-gfa-to-tabix fold rice.rgfa.gz --below 10000 --layout contig -o rice.fold10000
 ```
 
 ## Make the callset

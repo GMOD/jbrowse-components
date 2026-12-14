@@ -100,18 +100,17 @@ own.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                              | File                                                                                                                                          |
-| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| ce11 (WBcel235), as 2bit                                                                                | [ce11.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit)                                                                |
-| The graph, as rGFA                                                                                      | [celegans-ce11-minigraph.rgfa.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.rgfa.gz)                               |
-| Bubbles, where the strains' paths split and rejoin                                                      | [celegans-ce11-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz)                 |
-| The whole-chromosome overview, with variants under 10 kb folded into the reference                      | [celegans-ce11-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz) |
-| The callset, each strain's allele at every bubble                                                       | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                                 |
-| The walk file, each strain's route through the graph                                                    | [celegans-ce11-minigraph.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11.walks.gz)                   |
-| Each strain's assembly aligned to ce11 by minimap2, one indexed PAF per strain, such as CB4856's        | [CB4856_vs_ce11.pif.gz](https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz)                                             |
-| ce11's RefSeq genes lifted onto each strain's assembly by Liftoff, one GFF3 per strain, such as DL238's | [DL238.liftoff.gff3.gz](https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz)                                           |
-| MY2693's Illumina reads around _plg-1_, aligned to ce11 by minimap2                                     | [MY2693_illumina.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam)                                  |
-| MY2693's PacBio HiFi reads around _plg-1_, aligned to ce11 by minimap2                                  | [MY2693_hifi.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam)                                          |
+| What it is                                                                                              | File                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| ce11 (WBcel235), as 2bit                                                                                | [ce11.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit)                                                |
+| The graph, as rGFA                                                                                      | [celegans-ce11-minigraph.rgfa.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.rgfa.gz)               |
+| Bubbles, where the strains' paths split and rejoin                                                      | [celegans-ce11-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz) |
+| The callset, each strain's allele at every bubble                                                       | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                 |
+| The walk file, each strain's route through the graph                                                    | [celegans-ce11-minigraph.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11.walks.gz)   |
+| Each strain's assembly aligned to ce11 by minimap2, one indexed PAF per strain, such as CB4856's        | [CB4856_vs_ce11.pif.gz](https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz)                             |
+| ce11's RefSeq genes lifted onto each strain's assembly by Liftoff, one GFF3 per strain, such as DL238's | [DL238.liftoff.gff3.gz](https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz)                           |
+| MY2693's Illumina reads around _plg-1_, aligned to ce11 by minimap2                                     | [MY2693_illumina.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam)                  |
+| MY2693's PacBio HiFi reads around _plg-1_, aligned to ce11 by minimap2                                  | [MY2693_hifi.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam)                          |
 
 </details>
 
@@ -155,10 +154,9 @@ It reads the walk file, which lists each strain's route through the graph. The
 rGFA has no path lines, so the build maps each assembly onto the graph once more
 and turns each contig's alignments into walks, as
 [Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
-prefix, and `coarse` names the overview the build folds at 10 kb, which the
-track draws when zoomed out to a whole chromosome. The walk file names the
-reference's sequences `ce11#1#chrI`, so `assemblyNameToPanSN` maps the assembly
-to that prefix. Swap both prefixes for your own build's:
+prefix. The walk file names the reference's sequences `ce11#1#chrI`, so
+`assemblyNameToPanSN` maps the assembly to that prefix. Swap both prefixes for
+your own build's:
 
 ```json addtrack
 {
@@ -169,11 +167,6 @@ to that prefix. Swap both prefixes for your own build's:
   "adapter": {
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11",
-    "coarse": {
-      "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000",
-      "format": 2,
-      "aboveBpPerPx": 1000
-    },
     "assemblyNameToPanSN": { "ce11": "ce11#1" }
   }
 }
@@ -668,17 +661,6 @@ The bubbles come from gfatools:
 ```bash
 gfatools bubble worm.rgfa | sort -k1,1 -k2,2n | bgzip > worm.bubbles.bed.gz
 tabix -C -p bed worm.bubbles.bed.gz
-```
-
-The overview folds every variant under 10 kb into the reference, for whole
-chromosomes:
-
-<!-- from: scripts/build_celegans_pangenome.sh -->
-
-```bash
-# --below: the size to fold under
-# --layout contig: each segment at its SN/SO coordinate
-gfa-to-tabix fold worm.rgfa.gz --below 10000 --layout contig -o worm.fold10000
 ```
 
 ## Make the callset
