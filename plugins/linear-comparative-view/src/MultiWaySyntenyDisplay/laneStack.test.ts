@@ -14,9 +14,10 @@ import {
   geneLabelRowPx,
   laneContentHeight,
   laneGeometry,
+  MORE_LANES_NOTICE_PX,
+  defaultLaneCount,
   lanePitchFloor,
   lanesAtFloor,
-  readableLaneCount,
 } from './laneStack.ts'
 import { groupFeatures, rowFrameX } from './layoutMultiWay.ts'
 import { createDisplay, createDisplayWithSession } from './testEnv.ts'
@@ -823,20 +824,34 @@ test('every checked-in multiway demo sizes its track to the whole stack', () => 
 })
 
 describe('the lanes a stack with no lanes kept draws', () => {
-  test('as many as fit at twice the floor pitch, and never fewer than the default', () => {
-    const labels = geneLabelRowPx(true)
-    const pitch = 2 * lanePitchFloor(labels)
-    expect(readableLaneCount(240, labels)).toBe(DEFAULT_LANE_COUNT)
-    expect(readableLaneCount(900, labels)).toBe(Math.floor(900 / pitch) - 1)
-    expect(readableLaneCount(900, labels)).toBeGreaterThan(DEFAULT_LANE_COUNT)
-    expect(readableLaneCount(900)).toBeGreaterThan(
-      readableLaneCount(900, labels),
+  const labels = geneLabelRowPx(true)
+  const floor = lanePitchFloor(labels)
+
+  test('every lane where they all fit at the floor pitch, or number no more than the default', () => {
+    expect(defaultLaneCount(240, 5, labels)).toBe(5)
+    expect(defaultLaneCount(240, DEFAULT_LANE_COUNT, labels)).toBe(
+      DEFAULT_LANE_COUNT,
     )
+    expect(defaultLaneCount(1500, 43, labels)).toBe(43)
+  })
+
+  test('past that, as many as fit unscrolled above the notice, up to the default', () => {
+    const count = defaultLaneCount(240, 20, labels)
+    expect(count).toBeLessThanOrEqual(DEFAULT_LANE_COUNT)
+    expect((count + 1) * floor).toBeLessThanOrEqual(240 - MORE_LANES_NOTICE_PX)
+    expect((count + 2) * floor).toBeGreaterThan(240 - MORE_LANES_NOTICE_PX)
+  })
+
+  test('or more, where more fit at twice the floor pitch', () => {
+    const count = defaultLaneCount(900, 33, labels)
+    expect(count).toBe(
+      Math.floor((900 - MORE_LANES_NOTICE_PX) / (2 * floor)) - 1,
+    )
+    expect(count).toBeGreaterThan(DEFAULT_LANE_COUNT)
   })
 
   test('rows press to the floor once they would divide the height below it', () => {
-    const floor = lanePitchFloor(geneLabelRowPx(true))
-    expect(lanesAtFloor(10 * floor, 10, geneLabelRowPx(true))).toBe(false)
-    expect(lanesAtFloor(10 * floor, 11, geneLabelRowPx(true))).toBe(true)
+    expect(lanesAtFloor(10 * floor, 10, labels)).toBe(false)
+    expect(lanesAtFloor(10 * floor, 11, labels)).toBe(true)
   })
 })

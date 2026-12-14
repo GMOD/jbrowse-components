@@ -36,7 +36,7 @@ import {
 } from './laneFetch.ts'
 import { labelBoxTop } from './laneHeader.ts'
 import { laneResetLabel } from './laneSelection.ts'
-import { MIN_LANE_PITCH } from './laneStack.ts'
+import { MIN_LANE_PITCH, MORE_LANES_NOTICE_PX } from './laneStack.ts'
 import * as laneStage from './laneStage.ts'
 import { laneHeaderMenuItems, lanesMenuItem } from './menus.ts'
 import { SEQUENCE_BAR_PX, boxesKey, glyphsKey } from './multiwayGeometry.ts'
@@ -3869,51 +3869,87 @@ test('each lane write saves the track config to the session at once', () => {
 describe('a track of more lanes than fit, with no lanes kept', () => {
   const MATES = 20
   const mates = Array.from({ length: MATES }, (_, i) => `mate${i}`)
-  const stage = (
-    geneTracks = mates.map(mate => ({
-      trackId: `${mate}_genes`,
-      assemblyNames: [mate],
-    })),
-  ) => {
+  const stage = (count = MATES) => {
+    const lanes = mates.slice(0, count)
     const { display, session } = createDisplayWithSession({
-      trackAssemblyNames: ['volvox', ...mates],
+      trackAssemblyNames: ['volvox', ...lanes],
       geneTracks: [
         { trackId: 'volvox_genes', assemblyNames: ['volvox'] },
-        ...geneTracks,
+        ...lanes.map(mate => ({
+          trackId: `${mate}_genes`,
+          assemblyNames: [mate],
+        })),
       ],
     })
     display.setFeatures(
-      mates.map((mate, i) => mateRecord(`m${i}`, mate, 'gene1')),
+      lanes.map((mate, i) => mateRecord(`m${i}`, mate, 'gene1')),
     )
     return { display, session }
   }
 
-  test('draws the lanes that fit and counts the rest', () => {
+  test('draws the lanes that fit unscrolled above the notice and counts the rest', () => {
     const { display } = stage()
-    expect(display.laneCapacity).toBe(8)
-    expect(display.rowAssemblies).toEqual(mates.slice(0, 8))
-    expect(display.lanesPastCapacity).toBe(MATES - 8)
+    const capacity = display.laneCapacity
+    expect(capacity).toBeGreaterThan(0)
+    expect(capacity).toBeLessThan(MATES)
+    expect(display.rowAssemblies).toEqual(mates.slice(0, capacity))
+    expect(display.lanesPastCapacity).toBe(MATES - capacity)
+    expect(display.scrollableHeight).toBe(0)
+    expect(display.scrollContentHeight).toBeLessThanOrEqual(
+      display.height - MORE_LANES_NOTICE_PX,
+    )
     expect(display.laneChoice).toEqual([])
   })
 
   test('a taller track draws more of them', () => {
     const { display } = stage()
+    const capacity = display.laneCapacity
     display.setHeight(1200)
+    expect(display.laneCapacity).toBeGreaterThan(capacity)
     expect(display.rowAssemblies.length).toBe(display.laneCapacity)
-    expect(display.laneCapacity).toBeGreaterThan(8)
   })
 
-  test('rows.kept draws every lane it names', () => {
+  test('a track whose lanes all fit at the floor pitch, or no more than eight of them, draws every lane', () => {
+    const { display } = stage()
+    display.setHeight(1500)
+    expect(display.lanesPastCapacity).toBe(0)
+    const few = stage(7).display
+    expect(few.rowAssemblies).toHaveLength(7)
+    expect(few.scrollableHeight).toBeGreaterThan(0)
+    expect(few.lanesCrowded).toBe(false)
+    expect(few.laneGeneTracks.get('mate0')?.trackId).toBe('mate0_genes')
+  })
+
+  test('the lanes drawn stay the same across windows that stack them differently', () => {
+    const { display } = stage()
+    const drawn = new Set(display.rowAssemblies)
+    display.setFeatures(
+      mates.toReversed().map((mate, i) => mateRecord(`r${i}`, mate, 'gene1')),
+    )
+    expect(new Set(display.rowAssemblies)).toEqual(drawn)
+    expect(display.rowAssemblies).not.toEqual([...drawn])
+  })
+
+  test('hiding a drawn lane lets the next one in', () => {
+    const { display } = stage()
+    const capacity = display.laneCapacity
+    display.hideLane('mate0')
+    expect(display.rowAssemblies).toEqual(mates.slice(1, capacity + 1))
+  })
+
+  test('rows.kept draws every lane it names, each taking its gene track', () => {
     const { display } = stage()
     setConf(display, ['rows', 'kept'], mates)
     expect(display.rowAssemblies).toEqual(mates)
     expect(display.lanesPastCapacity).toBe(0)
+    expect(display.lanesCrowded).toBe(false)
+    expect(display.laneGeneTracks.get('mate0')?.trackId).toBe('mate0_genes')
   })
 
   test('the picker offers the lanes past the capacity unticked, and ticking every lane keeps them all', () => {
     const { display } = stage()
     const ticked = display.laneUniverse.filter(lane => lane.drawn)
-    expect(ticked.map(lane => lane.name)).toEqual(mates.slice(0, 8))
+    expect(ticked.map(lane => lane.name)).toEqual(display.rowAssemblies)
     display.chooseLanes(mates)
     expect(display.laneChoice).toEqual(mates)
     expect(display.rowAssemblies).toEqual(mates)
@@ -3921,10 +3957,12 @@ describe('a track of more lanes than fit, with no lanes kept', () => {
 
   test('the reset returns to the lanes that fit', () => {
     const { display } = stage()
-    expect(laneResetLabel(display)).toBe(`Show the first 8 of ${MATES} lanes`)
+    expect(laneResetLabel(display)).toBe(
+      `Show the first ${display.laneCapacity} of ${MATES} lanes`,
+    )
   })
 
-  test('a crowded stack takes no fallback gene track for a mate lane, but the anchor and a named track keep theirs', () => {
+  test('a capped stack takes no fallback gene track for a mate lane, but the anchor and a named track keep theirs', () => {
     const { display } = stage()
     expect(display.lanesCrowded).toBe(true)
     expect(display.laneGeneTracks.get('volvox')?.trackId).toBe('volvox_genes')
@@ -3933,11 +3971,28 @@ describe('a track of more lanes than fit, with no lanes kept', () => {
     expect(display.laneGeneTracks.get('mate1')?.trackId).toBe('mate1_genes')
     expect(display.laneGeneTracks.has('mate0')).toBe(false)
   })
+})
 
-  test('a stack with room takes every lane its fallback gene track', () => {
-    const { display } = stage()
-    display.setHeight(2000)
-    expect(display.lanesCrowded).toBe(false)
-    expect(display.laneGeneTracks.get('mate0')?.trackId).toBe('mate0_genes')
+describe('a capped track of piece lanes', () => {
+  test('the picker ticks the genomes whose pieces draw', () => {
+    const haplotypes = Array.from({ length: 20 }, (_, i) => `hap${i}`)
+    const { display } = createDisplayWithSession({
+      trackAssemblyNames: ['volvox', ...haplotypes],
+      geneTracks: [],
+      laneField: 'piece',
+    })
+    display.setFeatures(
+      haplotypes.map((hap, i) => mateRecord(`p${i}`, hap, 'gene1')),
+    )
+    expect(display.lanesPastCapacity).toBeGreaterThan(0)
+    expect(display.rowAssemblies[0]).toMatch(/^\{hap0\}ctgB\[\d+\]$/)
+    const ticked = display.laneUniverse
+      .filter(lane => lane.drawn)
+      .map(lane => lane.name)
+    const drawn = display.rowAssemblies.length
+    expect(ticked).toEqual([
+      ...haplotypes.slice(0, drawn),
+      ...display.rowAssemblies,
+    ])
   })
 })

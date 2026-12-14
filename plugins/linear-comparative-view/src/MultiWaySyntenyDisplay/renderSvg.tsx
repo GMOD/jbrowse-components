@@ -8,6 +8,8 @@ import { bandGroundColor, bandInk, bandPalette } from '@jbrowse/synteny-core'
 import { offscreenMateColors } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
 import { SvgLaneHeaders } from './components/SvgLaneHeaders.tsx'
 import { GENE_LABEL_FONT_PX, GENE_LABEL_HALO_PX } from './laneLabels.ts'
+import { moreLanesCount } from './laneSelection.ts'
+import { MORE_LANES_NOTICE_PX } from './laneStack.ts'
 import { KEY_FONT_PX, KEY_LINE_PX } from './legend.ts'
 import { MULTIWAY_MARKS, multiwayBlocks } from './multiwayMarks.ts'
 import { unelectedMarkPaths } from './unelectedMatches.ts'
@@ -141,6 +143,27 @@ function MultiWaySvgBody({
           </SvgHaloText>
         ))}
       </g>
+      {model.lanesPastCapacity > 0 ? (
+        <g data-testid="multiway-more-lanes">
+          <SvgHaloText
+            x={canvasWidth - 4}
+            y={
+              model.svgControlsStrip.height +
+              model.height -
+              (MORE_LANES_NOTICE_PX - GENE_LABEL_FONT_PX) / 2 -
+              GENE_LABEL_FONT_PX * (1 - TEXT_BASELINE_RATIO)
+            }
+            anchor="end"
+            fontSize={GENE_LABEL_FONT_PX}
+            fontFamily={fontFamily}
+            fill={ink}
+            halo={halo}
+            haloWidth={GENE_LABEL_HALO_PX * 2}
+          >
+            {moreLanesCount(model.lanesPastCapacity)}
+          </SvgHaloText>
+        </g>
+      ) : null}
     </g>
   )
 }

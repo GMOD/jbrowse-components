@@ -13,7 +13,11 @@ import { when } from 'mobx'
 import { renderToString } from 'react-dom/server'
 
 import { REPEAT_NOTICE } from './repeatNotice.ts'
-import { createDisplay, repeatNoticeDisplay } from './testEnv.ts'
+import {
+  createDisplay,
+  createDisplayWithSession,
+  repeatNoticeDisplay,
+} from './testEnv.ts'
 
 test('the SVG export carries no hover and no selection; the chrome ink does', async () => {
   const display = createDisplay()
@@ -418,4 +422,39 @@ test('the SVG export draws the repeat notice in the band text color behind a war
       .querySelector('[data-testid="multiway-repeat-notice-icon"]')
       ?.getAttribute('fill'),
   ).toBe(bandPalette.warning.main)
+})
+
+test('the export of a capped stack counts the lanes it leaves out', async () => {
+  const mates = Array.from({ length: 20 }, (_, i) => `mate${i}`)
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', ...mates],
+    geneTracks: [],
+  })
+  await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
+  display.setFeatures(
+    mates.map(
+      (mate, i) =>
+        new SimpleFeature({
+          uniqueId: `m${i}`,
+          refName: 'ctgA',
+          start: 100,
+          end: 300,
+          strand: 1,
+          mate: { assemblyName: mate, refName: 'ctgB', start: 100, end: 300 },
+        }),
+    ),
+  )
+  await when(() => display.svgReady, { timeout: 5000 })
+  const exported = async () =>
+    withFreshSvgClipIds(async () =>
+      renderToString(<svg>{await display.renderSvg()}</svg>),
+    )
+  const past = display.lanesPastCapacity
+  expect(past).toBeGreaterThan(0)
+  const capped = await exported()
+  expect(capped).toContain(`${past} more lanes`)
+  expect(capped).not.toContain('Choose lanes')
+
+  setConf(display, ['rows', 'kept'], mates)
+  expect(await exported()).not.toContain('more lanes')
 })

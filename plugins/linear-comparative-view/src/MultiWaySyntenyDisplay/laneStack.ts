@@ -66,16 +66,7 @@ export function laneContentHeight(
   )
 }
 
-// a readable pitch leaves a gutter as tall as the lane's band
-export function readableLaneCount(
-  height: number,
-  geneLabelPx = 0,
-  layerPx = 0,
-  inlineNames = false,
-) {
-  const pitch = 2 * lanePitchFloor(geneLabelPx, layerPx, inlineNames)
-  return Math.max(DEFAULT_LANE_COUNT, Math.floor(height / pitch) - 1)
-}
+export const MORE_LANES_NOTICE_PX = 16
 
 export function lanesAtFloor(
   height: number,
@@ -85,6 +76,26 @@ export function lanesAtFloor(
   inlineNames = false,
 ) {
   return rowCount * lanePitchFloor(geneLabelPx, layerPx, inlineNames) > height
+}
+
+export function defaultLaneCount(
+  height: number,
+  laneCount: number,
+  geneLabelPx = 0,
+  layerPx = 0,
+  inlineNames = false,
+) {
+  const floor = lanePitchFloor(geneLabelPx, layerPx, inlineNames)
+  const room = height - MORE_LANES_NOTICE_PX
+  const unscrolled = Math.max(1, Math.floor(room / floor) - 1)
+  const readable = Math.floor(room / (2 * floor)) - 1
+  return laneCount > DEFAULT_LANE_COUNT &&
+    lanesAtFloor(height, laneCount + 1, geneLabelPx, layerPx, inlineNames)
+    ? Math.min(
+        laneCount,
+        Math.max(Math.min(DEFAULT_LANE_COUNT, unscrolled), readable),
+      )
+    : laneCount
 }
 
 export interface LaneBand {

@@ -6,7 +6,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { autorun } from 'mobx'
 
 import { LaneGene } from '../geneGlyph.ts'
-import { lanePitchFloor } from '../laneStack.ts'
 import { createDisplayWithSession, heldSpecs } from '../testEnv.ts'
 import LaneGeneLabels from './LaneGeneLabels.tsx'
 import LaneHeaders from './LaneHeaders.tsx'
@@ -112,18 +111,13 @@ async function until(cond: () => boolean) {
   expect(cond()).toBe(true)
 }
 
-async function stackWithGenes({ roomy = false } = {}) {
+async function stackWithGenes() {
   const { display } = createDisplayWithSession({
     trackAssemblyNames: ['volvox', ...laneNames],
     geneTracks: [],
     rpc: () => new Promise(() => {}),
   })
   setConf(display, ['rows', 'kept'], laneNames)
-  if (roomy) {
-    display.setHeight(
-      2 * (LANES + 2) * lanePitchFloor(display.geneLabelPx, display.layerPx),
-    )
-  }
   display.setFeatures(anchorFeatures())
   await until(() => display.laneDecisions.size === LANES)
   const held = new Map(
@@ -235,7 +229,7 @@ function laneRows() {
 }
 
 test("a lane's slide renders no gene label and moves that lane's row alone", async () => {
-  const display = await stackWithGenes({ roomy: true })
+  const display = await stackWithGenes()
   const pinnable = display.ribbonGeometry.targets.find(
     target => target.groupKey !== undefined,
   )!
@@ -260,7 +254,7 @@ test("a lane's slide renders no gene label and moves that lane's row alone", asy
 })
 
 test('a zoom step inside the stamp renders no header row, gene label or lane row, and rescales their one container', async () => {
-  const display = await stackWithGenes({ roomy: true })
+  const display = await stackWithGenes()
   renderOverlays(display)
   const rows = laneRows()
   expect(rows.length).toBeGreaterThan(1)

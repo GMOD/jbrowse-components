@@ -135,6 +135,33 @@ test('a star file, every genome aligned to the anchor alone, exports each lane a
   }
 })
 
+test('a track of more lanes than its height fits exports every lane', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'many-lane-paf-'))
+  const manyPaf = path.join(dir, 'many.paf')
+  const lerLines = readFileSync(path.resolve('test_data/syri/syri.paf'), 'utf8')
+    .split('\n')
+    .filter(line => line.startsWith('Ler#'))
+  const lanes = Array.from({ length: 12 }, (_, i) => `L${i}`)
+  writeFileSync(
+    manyPaf,
+    lanes
+      .flatMap(lane => lerLines.map(line => line.replace(/^Ler#/, `${lane}#`)))
+      .join('\n'),
+  )
+  const tables = await multiwayTables(engine([]), {
+    ...SYRI,
+    adapterConfig: {
+      ...SYRI.adapterConfig,
+      pafLocation: {
+        uri: pathToFileURL(manyPaf).href,
+        locationType: 'UriLocation',
+      },
+    },
+    display: { height: 120 },
+  })
+  expect(new Set(tables.lanes.assembly)).toEqual(new Set(['Col-0', ...lanes]))
+})
+
 test('the exported ribbon key names the repeat color only for a track holding an array record', async () => {
   const keyOf = async (array: boolean) => {
     const real = getFeatures.executeMultiWayFeatures

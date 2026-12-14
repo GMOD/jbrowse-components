@@ -30,6 +30,7 @@ import {
   labelBoxTop,
 } from '../laneHeader.ts'
 import { moreLanesText } from '../laneSelection.ts'
+import { MORE_LANES_NOTICE_PX } from '../laneStack.ts'
 import { laneHeaderMenuItems } from '../menus.ts'
 import StackScroll from './StackScroll.tsx'
 
@@ -134,14 +135,16 @@ const MoreLanesNotice = observer(function MoreLanesNotice({
       style={{
         position: 'absolute',
         right: HEADER_INSET_PX,
-        bottom: HEADER_INSET_PX,
+        bottom: 0,
+        height: MORE_LANES_NOTICE_PX,
+        boxSizing: 'border-box',
         padding: `0 ${BADGE_PAD_PX}px`,
         border: `1px solid ${bandPalette.divider}`,
         borderRadius: 3,
         background: bandGroundColor(),
         font: 'inherit',
         fontSize: LABEL_FONT_SIZE,
-        lineHeight: `${LABEL_FONT_SIZE + 4}px`,
+        lineHeight: 1,
         color: bandInk().text,
         cursor: 'pointer',
         pointerEvents: 'all',

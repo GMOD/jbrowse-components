@@ -8,6 +8,7 @@ import {
   laneLabelOf,
   laneOrderOf,
   laneResetLabel,
+  moreLanesCount,
   moreLanesText,
   laneRowsOf,
   laneUniverseOf,
@@ -640,7 +641,7 @@ test('Show every lane counts the lanes an empty choice draws, an unasked lane am
   expect(
     laneResetLabel({
       configuredLanes: [],
-      laneCapacity: 8,
+      defaultLaneCount: (count: number) => Math.min(count, 8),
       laneKey: name => name,
       laneUniverse: [
         lane('grape', true),
@@ -665,15 +666,16 @@ test('the reset names the capped default where every lane would not fit', () => 
     laneKey: (name: string) => name,
     laneUniverse: universe,
   }
-  expect(laneResetLabel({ ...model, laneCapacity: 8 })).toBe(
-    'Show the first 8 of 12 lanes',
-  )
-  expect(laneResetLabel({ ...model, laneCapacity: 12 })).toBe(
+  expect(
+    laneResetLabel({ ...model, defaultLaneCount: count => Math.min(count, 8) }),
+  ).toBe('Show the first 8 of 12 lanes')
+  expect(laneResetLabel({ ...model, defaultLaneCount: count => count })).toBe(
     'Show every lane (12)',
   )
 })
 
 test('the notice counts the lanes past the capacity', () => {
+  expect(moreLanesCount(3)).toBe('3 more lanes')
   expect(moreLanesText(1)).toBe('1 more lane · Choose lanes…')
   expect(moreLanesText(25)).toBe('25 more lanes · Choose lanes…')
 })

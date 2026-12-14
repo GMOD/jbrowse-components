@@ -184,7 +184,9 @@ import {
   laneIndelViews,
   laneOrderHoldActions,
   laneOrderViews,
+  laneCapacityViews,
   laneRowAssemblyViews,
+  laneShownViews,
   laneSelectionActions,
   laneSelectionViews,
   laneSourceViews,
@@ -193,7 +195,12 @@ import {
   unalignedLaneViews,
 } from './laneRowViews.ts'
 import { laneUniverseOf, noLanesPlacedText } from './laneSelection.ts'
-import { gutterNearViewport, laneGeometry, stackReach } from './laneStack.ts'
+import {
+  MORE_LANES_NOTICE_PX,
+  gutterNearViewport,
+  laneGeometry,
+  stackReach,
+} from './laneStack.ts'
 import {
   canvasBlocks,
   decideLanesOn,
@@ -1122,7 +1129,61 @@ export function stateModelFactory(
     .views(againstAnchorViews)
     .views(unalignedLaneViews)
     .views(placelessLaneViews)
+    .views(self => ({
+      /**
+       * #getter
+       * the lines the key row takes: the marks every lane source draws alike,
+       * whose longest list is known before a draw (the ribbons' orientation,
+       * a mismatch, a lane's sequence and its deletion box), laid across the
+       * canvas. None where no lane is placed, so a pan that draws more or less
+       * moves no lane
+       */
+      get keyRows(): number {
+        const noun = headerDeclaresHaplotypeLanes(self.adapterHeader)
+          ? 'haplotype'
+          : 'lane'
+        const marks = [
+          ...(self.ribbonColorField === 'strand'
+            ? ribbonColorScales('strand', self.ribbonAttributeRanges, {
+                paint: self.ribbonPaint,
+                names: getConf(self, [
+                  'ribbons',
+                  'encoding',
+                  'color',
+                  'scale',
+                  'names',
+                ]),
+                against: self.againstAnchor,
+                repeats: self.features.some(isArrayRecord),
+                mismatch: bandInk().sequence,
+                graphNodes: self.adapterPairsOnAnchor,
+              })
+            : []),
+          ...laneSequenceKey([{ holes: [[0, 0]] }], noun),
+        ]
+        return self.showLegend && lanesPlacedIn(self.groups).size > 0
+          ? keyRowsOf(
+              marks.flatMap(scale =>
+                scale.kind === 'categorical'
+                  ? scale.entries.map(entry => entry.label)
+                  : [],
+              ),
+              self.canvasWidthPx - KEY_CLOSE_PX,
+            )
+          : 0
+      },
+      /**
+       * #getter
+       * the band above the anchor lane the key row stands in, which no lane
+       * enters
+       */
+      get keyBandPx(): number {
+        return this.keyRows * KEY_LINE_PX
+      },
+    }))
     .views(laneRowAssemblyViews)
+    .views(laneCapacityViews)
+    .views(laneShownViews)
     .views(self => ({
       /**
        * #getter
@@ -1146,11 +1207,12 @@ export function stateModelFactory(
           landedLanes: self.currentFetch.lanes,
           underFloor: self.copyLanesUnderFloor,
         })
-        const shown = new Set(self.rowAssemblies.map(self.laneKey))
+        const genomeKey = (name: string) => self.laneKey(laneGenome(name))
+        const shown = new Set(self.rowAssemblies.map(genomeKey))
         return self.lanesPastCapacity > 0
           ? universe.map(lane => ({
               ...lane,
-              drawn: lane.drawn && shown.has(self.laneKey(lane.name)),
+              drawn: lane.drawn && shown.has(genomeKey(lane.name)),
             }))
           : universe
       },
@@ -1247,58 +1309,6 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
-       * the lines the key row takes: the marks every lane source draws alike,
-       * whose longest list is known before a draw (the ribbons' orientation,
-       * a mismatch, a lane's sequence and its deletion box), laid across the
-       * canvas. None where no lane is placed, so a pan that draws more or less
-       * moves no lane
-       */
-      get keyRows(): number {
-        const noun = headerDeclaresHaplotypeLanes(self.adapterHeader)
-          ? 'haplotype'
-          : 'lane'
-        const marks = [
-          ...(self.ribbonColorField === 'strand'
-            ? ribbonColorScales('strand', self.ribbonAttributeRanges, {
-                paint: self.ribbonPaint,
-                names: getConf(self, [
-                  'ribbons',
-                  'encoding',
-                  'color',
-                  'scale',
-                  'names',
-                ]),
-                against: self.againstAnchor,
-                repeats: self.features.some(isArrayRecord),
-                mismatch: bandInk().sequence,
-                graphNodes: self.adapterPairsOnAnchor,
-              })
-            : []),
-          ...laneSequenceKey([{ holes: [[0, 0]] }], noun),
-        ]
-        return self.showLegend && lanesPlacedIn(self.groups).size > 0
-          ? keyRowsOf(
-              marks.flatMap(scale =>
-                scale.kind === 'categorical'
-                  ? scale.entries.map(entry => entry.label)
-                  : [],
-              ),
-              self.canvasWidthPx - KEY_CLOSE_PX,
-            )
-          : 0
-      },
-      /**
-       * #getter
-       * the band above the anchor lane the key row stands in, which no lane
-       * enters
-       */
-      get keyBandPx(): number {
-        return this.keyRows * KEY_LINE_PX
-      },
-    }))
-    .views(self => ({
-      /**
-       * #getter
        * uncut at the viewport edge, cut only at a displayed region's end
        */
       get visibleGroups() {
@@ -1325,7 +1335,9 @@ export function stateModelFactory(
        */
       get stackGeometry() {
         return laneGeometry(
-          self.height,
+          self.lanesPastCapacity > 0
+            ? self.height - MORE_LANES_NOTICE_PX
+            : self.height,
           1 + self.rowAssemblies.length,
           true,
           self.geneLabelPx,

@@ -55,11 +55,17 @@ and it still holds for this display's lanes, whose hides stay in
 
 ## Amended 2026-12-13: an empty `rows.kept` draws the lanes that fit
 
-An empty `rows.kept` draws the first `laneCapacity` of the track's lanes or of
-every lane: those that fit the height at twice the floor pitch, and at least
-eight. A notice counts the rest and opens the picker, and the picker offers
+An empty `rows.kept` draws every lane where they number eight or fewer or fit
+the height at the floor pitch. Past that it draws as many as fit unscrolled,
+up to eight or more where more fit at twice the floor pitch, picked from
+`rows.sort`, then the declared lanes, then the track's, so a pan never swaps
+them. A notice counts the rest and opens the picker, and the picker offers
 them unticked, so ticking every lane writes `kept`. Nothing writes `kept` for
 the reader. A 34-haplotype SyRI track drew 33 lanes at the 22 px floor.
+
+Structure order, once only a graph's, now applies to any source that is not a
+star and whose records call for lane pairs while `rows.sort` pins none: an
+all-pairs file, a plain PAF and a reference-anchored SyRI file included.
 
 ## Rejected alternatives
 

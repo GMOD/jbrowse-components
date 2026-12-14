@@ -14,10 +14,10 @@ import { LANE_ROWS_SETTINGS } from './copyLane.ts'
  * rest following densest-first so a ribbon chain through adjacent lanes is
  * cut as late as possible; among copy lanes the anchor's assembly named in
  * it stacks the anchor at that place, where otherwise it stacks first. `kept` names the
- * lanes drawn, empty drawing the first of the track's lanes or of every lane
- * that fit the height at a readable pitch, and at least eight. Lanes whose
- * ribbons join neighbours, an all-pairs alignment's or haplotypes read off a
- * graph, follow by structure instead, so lanes whose deletions and
+ * lanes drawn, empty drawing every lane, or past eight lanes that do not fit
+ * the height, those that fit it unscrolled with a notice counting the rest.
+ * Lanes whose ribbons join neighbours, an alignment's that is not a star or
+ * haplotypes read off a graph, follow by structure instead, so lanes whose deletions and
  * insertions against the anchor match sit together, in an order worked out
  * once per window: a graph's below any lanes `sort` pins, an alignment's
  * only while `sort` pins none. Lanes take no tree. A string is the field.
@@ -122,16 +122,18 @@ export const laneRowsConfigSchema = ConfigurationSchema(
      * #slot kept
      * The lanes drawn, by lane name: it selects rather than narrows,
      * replacing the track's lanes and able to add a lane the track does not
-     * configure. Empty draws the first of the track's lanes, or of every
-     * lane where it configures none, that fit the track's height at a
-     * readable pitch, and at least eight; a notice under the stack counts
-     * the rest and opens the lane picker.
+     * configure. Empty draws the track's lanes, or every lane where it
+     * configures none; past eight lanes that do not fit the height at the
+     * floor pitch, it draws as many as fit unscrolled, more where more fit at
+     * twice that pitch, taken from `sort`, then the lanes the source
+     * declares, then the track's, and a notice under the stack counts the
+     * rest and opens the lane picker.
      */
     kept: {
       type: 'stringArray',
       defaultValue: [],
       description:
-        "the lanes drawn, by lane name, selecting rather than narrowing: it replaces the track's lanes and can add one; empty draws the first of the track's lanes, or of every lane, that fit the height at a readable pitch, at least eight, with a notice counting the rest",
+        "the lanes drawn, by lane name, selecting rather than narrowing: it replaces the track's lanes and can add one; empty draws the track's lanes, or every lane; past eight lanes that do not fit the height at the floor pitch, as many as fit unscrolled, taken from sort, then the declared lanes, then the track's, with a notice counting the rest",
     },
   },
   {

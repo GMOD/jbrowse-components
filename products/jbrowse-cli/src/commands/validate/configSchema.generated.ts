@@ -9515,7 +9515,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               }
             },
             "kept": {
-              "description": "the lanes drawn, by lane name, selecting rather than narrowing: it replaces the track's lanes and can add one; empty draws the first of the track's lanes, or of every lane, that fit the height at a readable pitch, at least eight, with a notice counting the rest.",
+              "description": "the lanes drawn, by lane name, selecting rather than narrowing: it replaces the track's lanes and can add one; empty draws the track's lanes, or every lane; past eight lanes that do not fit the height at the floor pitch, as many as fit unscrolled, taken from sort, then the declared lanes, then the track's, with a notice counting the rest.",
               "if": {
                 "type": "null"
               },
@@ -11893,7 +11893,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "laneGeneTracks": {
-          "description": "the trackId of the gene track each lane draws, one per genome, or an entry spelling \`{assembly}\`, such as \`{assembly}-ncbiRefSeq\`, naming in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank \`{assembly}\` entries, and an earlier entry outranks a later one. A lane whose genome no entry names draws the session's best-ranked annotation track for it, which on a config holding several gene sets per genome is whichever is declared first, and never a BED track that sets \`disableGeneHeuristic\`; where the stack draws more lanes than fit at a readable pitch, or presses them to the floor pitch, only the anchor lane takes that fallback, and lanes besides the anchor draw no gene names.",
+          "description": "the trackId of the gene track each lane draws, one per genome, or an entry spelling \`{assembly}\`, such as \`{assembly}-ncbiRefSeq\`, naming in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank \`{assembly}\` entries, and an earlier entry outranks a later one. A lane whose genome no entry names draws the session's best-ranked annotation track for it, which on a config holding several gene sets per genome is whichever is declared first, and never a BED track that sets \`disableGeneHeuristic\`; where an empty \`rows.kept\` leaves lanes out, only the anchor lane takes that fallback, and lanes besides the anchor draw no gene names.",
           "if": {
             "type": "null"
           },

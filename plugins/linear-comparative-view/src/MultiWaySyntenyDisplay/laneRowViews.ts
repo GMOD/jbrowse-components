@@ -6,6 +6,7 @@ import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 import { isNamedRecord } from '../syntenyMate.ts'
 import {
   anchorInBlocks,
+  laneGenome,
   copyLaneFiling,
   copyLaneName,
   groupsOfField,
@@ -25,7 +26,7 @@ import {
   withLaneHidden,
   withLaneShown,
 } from './laneSelection.ts'
-import { lanesAtFloor, readableLaneCount } from './laneStack.ts'
+import { defaultLaneCount } from './laneStack.ts'
 import { groupFeatures, laneIndelsOf } from './layoutMultiWay.ts'
 import {
   headerDeclaresHaplotypeLanes,
@@ -434,6 +435,7 @@ export function placelessLaneViews(
 
 export interface LaneStackRoom {
   height: number
+  keyBandPx: number
   geneLabelPx: number
   layerPx: number
   inlineLaneNames: boolean
@@ -445,19 +447,16 @@ export type LaneRowAssemblyHost = Pick<
   | 'anchorAssemblyName'
   | 'heldLaneOrder'
   | 'laneKey'
-  | 'laneChoice'
   | 'adapterCapabilities'
 > &
   Pick<LaneGroups, 'groups'> &
   Pick<LaneDomain, 'domain'> &
   Pick<ReturnType<typeof laneFetchViews>, 'laneFetchKinds'> &
   LaneSelection &
-  Pick<ReturnType<typeof unalignedLaneViews>, 'unalignedChosenLanes'> &
-  LaneStackRoom
+  Pick<ReturnType<typeof unalignedLaneViews>, 'unalignedChosenLanes'>
 
 export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
   const sameOrdered = sameAsLast<string[]>()
-  const sameRows = sameAsLast<string[]>()
   return {
     /**
      * #getter
@@ -495,14 +494,28 @@ export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
         }),
       )
     },
+  }
+}
+
+type OrderedLanes = ReturnType<typeof laneRowAssemblyViews>
+
+export function laneCapacityViews(
+  self: LaneStackRoom &
+    Pick<LaneRowInputs, 'laneChoice'> &
+    Pick<OrderedLanes, 'orderedLanes'>,
+) {
+  return {
     /**
-     * #getter
-     * how many lanes besides the anchor an empty `rows.kept` draws
-     * (`readableLaneCount`)
+     * #method
+     * how many of `count` lanes besides the anchor an empty `rows.kept`
+     * draws: all of them where they fit the height at the floor pitch, else
+     * as many as fit it unscrolled above the notice, up to eight, or more
+     * where more fit at twice the floor pitch (`defaultLaneCount`)
      */
-    get laneCapacity(): number {
-      return readableLaneCount(
-        self.height,
+    defaultLaneCount(count: number) {
+      return defaultLaneCount(
+        self.height - self.keyBandPx,
+        count,
         self.geneLabelPx,
         self.layerPx,
         self.inlineLaneNames,
@@ -510,14 +523,64 @@ export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
     },
     /**
      * #getter
-     * the mate lanes the stack draws: `orderedLanes`, the first
-     * `laneCapacity` of them while `rows.kept` is empty
+     * how many lanes besides the anchor the stack draws
+     */
+    get laneCapacity(): number {
+      const count = self.orderedLanes.length
+      return self.laneChoice.length === 0 ? this.defaultLaneCount(count) : count
+    },
+  }
+}
+
+export type LaneShownHost = Pick<
+  LaneRowInputs,
+  'anchorAssemblyName' | 'laneKey' | 'trackAssemblyNames'
+> &
+  Pick<LaneDomain, 'domain'> &
+  LaneSelection &
+  Pick<OrderedLanes, 'orderedLanes'> & {
+    laneCapacity: number
+    declaredLanes: readonly { name: string }[]
+  }
+
+export function laneShownViews(self: LaneShownHost) {
+  const sameRows = sameAsLast<string[]>()
+  return {
+    /**
+     * #getter
+     * the genomes a capped stack draws: the first `laneCapacity` of
+     * `rows.sort`, then the lanes the source declares, then the track's, then
+     * any other, none hidden, so a pan never swaps the lanes drawn
+     */
+    get cappedGenomes(): ReadonlySet<string> {
+      const genomeKey = (name: string) => self.laneKey(laneGenome(name))
+      const anchor = genomeKey(self.anchorAssemblyName)
+      const hidden = new Set(self.hiddenLanes.map(self.laneKey))
+      const order = new Set(
+        [
+          ...self.domain,
+          ...self.declaredLanes.map(lane => lane.name),
+          ...self.trackAssemblyNames,
+          ...self.orderedLanes,
+        ]
+          .map(genomeKey)
+          .filter(key => key !== anchor && !hidden.has(key)),
+      )
+      return new Set([...order].slice(0, self.laneCapacity))
+    },
+    /**
+     * #getter
+     * the mate lanes the stack draws: `orderedLanes`, cut to the
+     * `cappedGenomes` where `laneCapacity` leaves some out
      */
     get rowAssemblies() {
-      const lanes = this.orderedLanes
+      const lanes = self.orderedLanes
+      const capped = this.cappedGenomes
       return sameRows(
-        self.laneChoice.length === 0
-          ? lanes.slice(0, this.laneCapacity)
+        self.laneCapacity < lanes.length
+          ? lanes
+              .filter(lane => capped.has(self.laneKey(laneGenome(lane))))
+              .slice(0, self.laneCapacity)
           : lanes,
       )
     },
@@ -526,31 +589,20 @@ export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
      * the lanes an empty `rows.kept` leaves out past `laneCapacity`
      */
     get lanesPastCapacity(): number {
-      return this.orderedLanes.length - this.rowAssemblies.length
+      return self.orderedLanes.length - this.rowAssemblies.length
     },
     /**
      * #getter
-     * whether the stack draws more lanes than `laneCapacity` or presses them
-     * to the floor pitch, where a mate lane fetches no gene track its config
-     * does not name and draws no gene names
+     * whether an empty `rows.kept` leaves lanes out, where a mate lane
+     * fetches no gene track its config does not name and draws no gene names
      */
     get lanesCrowded(): boolean {
-      const count = this.rowAssemblies.length
-      return (
-        count > this.laneCapacity ||
-        lanesAtFloor(
-          self.height,
-          count + 1,
-          self.geneLabelPx,
-          self.layerPx,
-          self.inlineLaneNames,
-        )
-      )
+      return this.lanesPastCapacity > 0
     },
   }
 }
 
-type LaneRowAssemblies = ReturnType<typeof laneRowAssemblyViews>
+type LaneRowAssemblies = ReturnType<typeof laneShownViews>
 
 export type AnchorRowHost = Pick<
   LaneRowInputs,

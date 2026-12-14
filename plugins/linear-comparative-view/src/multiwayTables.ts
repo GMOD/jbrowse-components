@@ -76,6 +76,7 @@ import {
   laneOrderHoldActions,
   laneOrderViews,
   laneRowAssemblyViews,
+  laneShownViews,
   laneSelectionViews,
   laneSourceViews,
   unalignedLaneViews,
@@ -397,8 +398,8 @@ const MultiWayTablesHost = types
     get filedPieces(): readonly FiledPiece[] {
       return []
     },
-    get height(): number {
-      return readConfObject(self.configuration, 'height')
+    get laneCapacity() {
+      return Number.POSITIVE_INFINITY
     },
   }))
   .views(self => ({
@@ -433,6 +434,7 @@ const MultiWayTablesHost = types
   .views(againstAnchorViews)
   .views(unalignedLaneViews)
   .views(laneRowAssemblyViews)
+  .views(laneShownViews)
   .views(anchorRowViews)
   .views(laneOrderViews)
   .actions(laneOrderHoldActions)

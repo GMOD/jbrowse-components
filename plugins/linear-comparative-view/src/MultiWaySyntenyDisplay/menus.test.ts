@@ -176,7 +176,7 @@ function trackModel({
     })),
     laneChoice,
     configuredLanes,
-    laneCapacity: 8,
+    defaultLaneCount: (count: number) => Math.min(count, 8),
     hiddenLanes,
     showHiddenLanes: () => {
       calls.push('show hidden')

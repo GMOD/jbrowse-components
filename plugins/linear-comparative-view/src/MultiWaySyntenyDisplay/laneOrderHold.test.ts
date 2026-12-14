@@ -43,10 +43,11 @@ async function displayFor(
   type: string,
   anchorFetch: unknown = { features: [], ops: new Map() },
   anchored = true,
+  lanes = ['l1', 'l2', 'l3', 'l4'],
 ) {
   const { display } = createDisplayWithSession({
     syntenyAdapter: { type },
-    trackAssemblyNames: ['volvox', 'l1', 'l2', 'l3', 'l4'],
+    trackAssemblyNames: ['volvox', ...lanes],
     geneTracks: [],
     rpc: async (name, args) =>
       name === 'CoreGetInfo'
@@ -176,4 +177,26 @@ test('an all-pairs alignment naming no anchor stacks by structure while rows.sor
   expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
   display.setDomain(['l3'])
   expect(display.rowAssemblies).toEqual(['l3', 'l1', 'l2', 'l4'])
+})
+
+test('a graph track of more haplotypes than fit draws the first the track names, stacked by structure', async () => {
+  const many = Array.from({ length: 20 }, (_, i) => `l${i + 1}`)
+  const display = await displayFor(
+    'GbzBaseSyntenyAdapter',
+    undefined,
+    true,
+    many,
+  )
+  land(
+    display,
+    many.map((lane, i) => [lane, i % 2 === 0 ? 'insertion' : 'same']),
+  )
+  const capacity = display.laneCapacity
+  expect(display.lanesPastCapacity).toBe(many.length - capacity)
+  const first = many.slice(0, capacity)
+  expect(new Set(display.rowAssemblies)).toEqual(new Set(first))
+  expect(display.rowAssemblies).toEqual([
+    ...first.filter((_, i) => i % 2 === 1),
+    ...first.filter((_, i) => i % 2 === 0),
+  ])
 })

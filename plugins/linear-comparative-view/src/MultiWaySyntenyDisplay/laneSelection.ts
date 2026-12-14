@@ -32,7 +32,7 @@ export interface LaneSelectionModel {
   /** `rows.kept` as a choice: empty while it names no lane */
   laneChoice: readonly string[]
   configuredLanes: readonly string[]
-  laneCapacity: number
+  defaultLaneCount: (count: number) => number
   chooseLanes: (names: string[]) => void
   setSelectedLanes: (names: readonly string[] | undefined) => void
 }
@@ -57,22 +57,27 @@ function lanesAnEmptyChoiceDraws(
 export function laneResetLabel(
   model: Pick<
     LaneSelectionModel,
-    'configuredLanes' | 'laneUniverse' | 'laneKey' | 'laneCapacity'
+    'configuredLanes' | 'laneUniverse' | 'laneKey' | 'defaultLaneCount'
   >,
 ) {
   const configured = model.configuredLanes.length
   const all =
     configured ||
     lanesAnEmptyChoiceDraws(model.laneUniverse, model.laneKey).length
-  return all > model.laneCapacity
-    ? `Show the first ${model.laneCapacity} of ${all} lanes`
+  const drawn = model.defaultLaneCount(all)
+  return drawn < all
+    ? `Show the first ${drawn} of ${all} lanes`
     : configured
       ? `Show the track's lanes (${configured})`
       : `Show every lane (${all})`
 }
 
+export function moreLanesCount(count: number) {
+  return `${count} more lane${count === 1 ? '' : 's'}`
+}
+
 export function moreLanesText(count: number) {
-  return `${count} more lane${count === 1 ? '' : 's'} · Choose lanes…`
+  return `${moreLanesCount(count)} · Choose lanes…`
 }
 
 export function noLanesPlacedText(declared: number, haplotypes: boolean) {

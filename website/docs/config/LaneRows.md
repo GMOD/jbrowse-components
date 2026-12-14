@@ -14,10 +14,10 @@ the members stated. `sort` lists the lanes that stack first, in order, the
 rest following densest-first so a ribbon chain through adjacent lanes is
 cut as late as possible; among copy lanes the anchor's assembly named in
 it stacks the anchor at that place, where otherwise it stacks first. `kept` names the
-lanes drawn, empty drawing the first of the track's lanes or of every lane
-that fit the height at a readable pitch, and at least eight. Lanes whose
-ribbons join neighbours, an all-pairs alignment's or haplotypes read off a
-graph, follow by structure instead, so lanes whose deletions and
+lanes drawn, empty drawing every lane, or past eight lanes that do not fit
+the height, those that fit it unscrolled with a notice counting the rest.
+Lanes whose ribbons join neighbours, an alignment's that is not a star or
+haplotypes read off a graph, follow by structure instead, so lanes whose deletions and
 insertions against the anchor match sit together, in an order worked out
 once per window: a graph's below any lanes `sort` pins, an alignment's
 only while `sort` pins none. Lanes take no tree. A string is the field.
@@ -57,4 +57,4 @@ A setting written to it names members one by one: a member left out stays as it 
 | <span id="slot-sort">**sort**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) of strings or numbers = <code>[]</code> | The lanes that stack first, by name, in this order; the rest follow densest-first, or beside the lane most alike where a graph joins neighbouring lanes. Empty, an alignment joining neighbouring lanes stacks each beside the lane most alike. Among copy lanes, the anchor's assembly named here stacks the anchor at that place. |
 | <span id="slot-labels">**labels**</span><br>[`stringMap`](/docs/config_guides/slot_types#stringmap) = <code>{}</code> | A label drawn for a lane in place of its name, by lane name. Where the lane labels draw is `labels.lanes`. |
 | <span id="slot-colors">**colors**</span><br>[`stringMap`](/docs/config_guides/slot_types#stringmap) = <code>{}</code> | A color pinned on a lane, by lane name, the anchor's included, over the color its source declares for it: ggplot2's `scale_*_manual(values = c(name = ...))`. It draws as a bar beside the lane's label; a lane with neither draws none. A lane menu's Color... writes it. |
-| <span id="slot-kept">**kept**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) of strings or numbers = <code>[]</code> | The lanes drawn, by lane name: it selects rather than narrows, replacing the track's lanes and able to add a lane the track does not configure. Empty draws the first of the track's lanes, or of every lane where it configures none, that fit the track's height at a readable pitch, and at least eight; a notice under the stack counts the rest and opens the lane picker. |
+| <span id="slot-kept">**kept**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) of strings or numbers = <code>[]</code> | The lanes drawn, by lane name: it selects rather than narrows, replacing the track's lanes and able to add a lane the track does not configure. Empty draws the track's lanes, or every lane where it configures none; past eight lanes that do not fit the height at the floor pitch, it draws as many as fit unscrolled, more where more fit at twice that pitch, taken from `sort`, then the lanes the source declares, then the track's, and a notice under the stack counts the rest and opens the lane picker. |
