@@ -375,7 +375,7 @@ has no alignment to K12 there; the coverage band shows which case applies.
 `samples` lists the rows in the order they are drawn. To order them by shared
 graph content instead, build a tree from
 [`odgi similarity`](https://odgi.readthedocs.io/en/latest/rst/commands/odgi_similarity.html)
-and point `nhLocation` at it, as the
+and point `treeLocation` at it, as the
 [pggb tutorial's MAF track](/docs/tutorials/pangenome_ecoli#whole-genome-alignment-maf-projection)
 does:
 
@@ -386,7 +386,7 @@ in_cactus odgi similarity -i /data/mc/ecoli.full.og -D '#' -p 1 > ecoli_cactus_s
 python3 odgi_similarity_to_newick.py ecoli_cactus_similarity.tsv ecoli_cactus.nh
 ```
 
-Then add `"nhLocation": { "uri": "ecoli_cactus.nh" }` to the MAF track's
+Then add `"treeLocation": { "uri": "ecoli_cactus.nh" }` to the MAF track's
 adapter.
 
 ## Plot depth and per-strain presence on K12

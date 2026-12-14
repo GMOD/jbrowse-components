@@ -240,7 +240,7 @@
       "adapter": {
         "type": "MafTabixAdapter",
         "samples": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
-        "nhLocation": {
+        "treeLocation": {
           "uri": "ecoli_pggb.nh"
         },
         "uri": "ecoli_pggb.maf.bed.gz",

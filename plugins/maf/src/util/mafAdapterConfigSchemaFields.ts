@@ -28,7 +28,7 @@ export function mafAdapterConfigSchemaFields({
     /**
      * #slot
      */
-    nhLocation: {
+    treeLocation: {
       type: 'maybeFileLocation',
       description:
         'newick tree naming and ordering the species rows; its leaf names are the sample ids, and any `samples` entries supply label/color overrides matched by id',
@@ -52,6 +52,10 @@ export function mafAdapterConfigSchemaFields({
         "optional sub-adapter (typically a BigBedAdapter over a UCSC multiz<N>wayFrames.bb) supplying each species' CDS reading frames for the frames strip, the codon view and the codon conservation band; leave it unset to disable",
     },
   } as const
+}
+
+export const retiredMafAdapterSpellings = {
+  nhLocation: (treeLocation: unknown) => ({ treeLocation }),
 }
 
 /** The node of any MAF adapter, read through the slots all four declare. */

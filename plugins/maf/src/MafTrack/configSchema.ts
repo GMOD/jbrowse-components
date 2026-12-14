@@ -22,7 +22,7 @@ import type PluginManager from '@jbrowse/core/PluginManager'
  *   adapter: {
  *     type: 'MafTabixAdapter',
  *     uri: 'https://jbrowse.org/demos/ce/ce11.26way.bed.gz',
- *     nhLocation: {
+ *     treeLocation: {
  *       uri: 'https://hgdownload.soe.ucsc.edu/goldenPath/ce11/multiz26way/ce11.26way.nh',
  *     },
  *   },

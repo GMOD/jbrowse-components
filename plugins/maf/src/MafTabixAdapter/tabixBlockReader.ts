@@ -38,7 +38,7 @@ function parseDecimal(text: string, from: number, to: number) {
  * range of the column. An entry is `sample.chr:start:size:strand:srcSize:seq`,
  * every field inside the entry and the sequence non-empty, else it is
  * skipped; the sequence runs to the entry's end. The reference row is the one
- * `refAssemblyName` names, else the queried assembly's, else the column's
+ * `refSample` names, else the queried assembly's, else the column's
  * first entry, read before the sample filter so a reference the filter drops
  * still positions the block and names no row.
  */
@@ -58,16 +58,16 @@ export class MafTabixBlockReader {
   private strand: number[] = []
   private srcSize: number[] = []
 
-  private refAssemblyName: string | undefined
+  private refSample: string | undefined
   private queryAssemblyName: string | undefined
 
   constructor(
     sampleIds: Set<string> | undefined,
-    refAssemblyName: string | undefined,
+    refSample: string | undefined,
     queryAssemblyName: string | undefined,
   ) {
     this.resolver = makeSourceResolver(sampleIds)
-    this.refAssemblyName = refAssemblyName
+    this.refSample = refSample
     this.queryAssemblyName = queryAssemblyName
   }
 
@@ -163,7 +163,7 @@ export class MafTabixBlockReader {
       from = to + 1
     }
 
-    let ref = rows.slotOf(this.refAssemblyName)
+    let ref = rows.slotOf(this.refSample)
     if (ref === -1) {
       ref = rows.slotOf(this.queryAssemblyName)
     }

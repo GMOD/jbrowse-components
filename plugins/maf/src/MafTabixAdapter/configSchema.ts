@@ -3,7 +3,10 @@ import {
   tabixIndexSchema,
 } from '@jbrowse/core/configuration'
 
-import { mafAdapterConfigSchemaFields } from '../util/mafAdapterConfigSchemaFields.ts'
+import {
+  mafAdapterConfigSchemaFields,
+  retiredMafAdapterSpellings,
+} from '../util/mafAdapterConfigSchemaFields.ts'
 import { expandMafShorthand, tabixIndexSlot } from '../util/mafShorthand.ts'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
@@ -13,8 +16,9 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  * #trackType MafTrack
  * #fileFormat maf | MAF (tabix)
  * Multiple alignment format converted to a bgzipped, tabix-indexed BED. The
- * `nhLocation` newick tree orders and labels the species rows; `refAssemblyName`
- * names the MAF's reference species when it differs from the assembly name.
+ * `treeLocation` newick tree orders and labels the species rows; `refSample`
+ * names the MAF's reference row when its sample id differs from the assembly
+ * name.
  *
  * #example
  * ```js
@@ -22,7 +26,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *   type: 'MafTabixAdapter',
  *   bedGzLocation: { uri: 'https://example.com/multiz.bed.gz' },
  *   index: { location: { uri: 'https://example.com/multiz.bed.gz.tbi' } },
- *   nhLocation: { uri: 'https://example.com/multiz.nh' },
+ *   treeLocation: { uri: 'https://example.com/multiz.nh' },
  * }
  * ```
  */
@@ -45,12 +49,13 @@ const configSchema = ConfigurationSchema(
     },
     /**
      * #slot
-     * name of the MAF's reference species, spelled as it appears in the file's
-     * `s` lines (the `hg38` of `hg38.chr1`). Set it when that differs from the
-     * JBrowse assembly name; left empty, the reference row is looked up by the
-     * queried assembly's name and falls back to the block's first species.
+     * the sample id of the MAF's reference row, spelled as it appears in the
+     * file's `s` lines (the `hg38` of `hg38.chr1`): a MAF species id, not a
+     * JBrowse assembly name. Set it when that differs from the assembly name;
+     * left empty, the reference row is the one named like the queried
+     * assembly, else the block's first species.
      */
-    refAssemblyName: {
+    refSample: {
       type: 'string',
       defaultValue: '',
     },
@@ -68,6 +73,10 @@ const configSchema = ConfigurationSchema(
   {
     explicitlyTyped: true,
     closed: true,
+    retired: {
+      ...retiredMafAdapterSpellings,
+      refAssemblyName: (refSample: unknown) => ({ refSample }),
+    },
     /**
      * #preProcessSnapshot
      *

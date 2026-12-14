@@ -83,7 +83,7 @@ interface BuildArgs {
   indexTypeChoice: IndexTypeOptions
   loc: FileLocation | undefined
   indexLoc: FileLocation | undefined
-  nhLoc: FileLocation | undefined
+  treeLoc: FileLocation | undefined
   summaryLoc: FileLocation | undefined
   framesLoc: FileLocation | undefined
   samples: SampleConfig
@@ -95,7 +95,7 @@ export function buildAdapterConfig(args: BuildArgs) {
     indexTypeChoice,
     loc,
     indexLoc,
-    nhLoc,
+    treeLoc,
     summaryLoc,
     framesLoc,
     samples,
@@ -109,7 +109,7 @@ export function buildAdapterConfig(args: BuildArgs) {
         type: fileTypeChoice,
         bigBedLocation: loc,
         samples,
-        nhLocation: nhLoc,
+        treeLocation: treeLoc,
         // Optional UCSC bigMafSummary.bb for cheap zoom-out rendering; no
         // standard suffix to guess, so it's an explicit field left null
         // when unset.
@@ -127,7 +127,7 @@ export function buildAdapterConfig(args: BuildArgs) {
       return {
         type: fileTypeChoice,
         bedGzLocation: loc,
-        nhLocation: nhLoc,
+        treeLocation: treeLoc,
         // A picked index has an extension, and the adapter's index sub-schema
         // reads the type off it; stamping the radio's answer over that lets the
         // two disagree. The radio answers the other case, where there is no name
@@ -147,7 +147,7 @@ export function buildAdapterConfig(args: BuildArgs) {
         type: fileTypeChoice,
         tafGzLocation: loc,
         taiLocation: indexLoc ?? makeIndex(loc, '.tai'),
-        nhLocation: nhLoc,
+        treeLocation: treeLoc,
         samples,
         // The .tai keeps a read proportional to the span on screen, not to the
         // alignment — but a deep one still costs span x depth, so the zoom-out
@@ -165,7 +165,7 @@ export function buildAdapterConfig(args: BuildArgs) {
         type: fileTypeChoice,
         mafGzLocation: loc,
         taiLocation: indexLoc ?? makeIndex(loc, '.tai'),
-        nhLocation: nhLoc,
+        treeLocation: treeLoc,
         samples,
         ...bedTabixSummary(summaryLoc),
         ...framesSlot(framesLoc),

@@ -34,14 +34,10 @@ function bedOver(lines: string[]) {
   } as unknown as BaseFeatureDataAdapter
 }
 
-function adapterOver(
-  lines: string[],
-  refAssemblyName = '',
-  samples: string[] = [],
-) {
+function adapterOver(lines: string[], refSample = '', samples: string[] = []) {
   const bed = bedOver(lines)
   return new MafTabixAdapter(
-    MafTabixConfigSchema.create({ refAssemblyName, samples }),
+    MafTabixConfigSchema.create({ refSample, samples }),
     () =>
       Promise.resolve({
         dataAdapter: bed,
@@ -55,10 +51,10 @@ const region = { refName: 'chr1', start: 0, end: 1000, assemblyName: 'hg38' }
 async function featuresBothWays(
   lines: string[],
   sampleIds?: string[],
-  refAssemblyName = '',
+  refSample = '',
 ) {
   const rebuilt = await firstValueFrom(
-    adapterOver(lines, refAssemblyName, sampleIds)
+    adapterOver(lines, refSample, sampleIds)
       .getFeatures(region)
       .pipe(toArray()),
   )
@@ -67,7 +63,7 @@ async function featuresBothWays(
       bedOver(lines),
       region,
       { sampleIds },
-      refAssemblyName,
+      refSample,
     ).pipe(toArray()),
   )
   return { rebuilt, legacy }
@@ -194,7 +190,7 @@ test('a row identical to a filtered-out reference is not named the reference', a
   expect(listed.direct).toEqual(listed.features)
 })
 
-test('refAssemblyName picks the reference row both ways', async () => {
+test('refSample picks the reference row both ways', async () => {
   const { direct, features } = await packedBothWays(
     adapterOver(LINES, 'panTro6'),
   )
@@ -242,13 +238,13 @@ describe('getFeatures answers the MafFeatures the old parse did', () => {
     ['every species', undefined, ''],
     ['a sample set', ['hg38', 'mm10', '3', 'rn6'], ''],
     ['a filtered-out reference', ['mm10'], ''],
-    ['refAssemblyName', undefined, 'mm10'],
-    ['an absent refAssemblyName', undefined, 'galGal6'],
-  ] as const)('%s', async (_, sampleIds, refAssemblyName) => {
+    ['refSample', undefined, 'mm10'],
+    ['an absent refSample', undefined, 'galGal6'],
+  ] as const)('%s', async (_, sampleIds, refSample) => {
     const { rebuilt, legacy } = await featuresBothWays(
       LINES,
       sampleIds && [...sampleIds],
-      refAssemblyName,
+      refSample,
     )
     expect(rebuilt).toHaveLength(LINES.length)
     expect(rebuilt.every(f => f instanceof MafFeature)).toBe(true)

@@ -31,11 +31,13 @@ a file, and fails on a key it does not know.
 | --- | --- | --- |
 | `BamAdapter` | `chunkSizeLimit` | dropped |
 | `BamAdapter`, `CramAdapter`, `HtsgetBamAdapter` | `sequenceAdapter` | dropped |
+| `BgzipMafAdapter`, `BgzipTaffyAdapter`, `BigMafAdapter`, `MafTabixAdapter` | `nhLocation` | `treeLocation` |
 | `CytobandAdapter` | `cytobandsLocation` | `cytobandLocation` |
 | `FromConfigAdapter`, `FromConfigRegionsAdapter`, `FromConfigSequenceAdapter` | `featureClass` | dropped |
 | `GCContentAdapter` | `windowDelta` | `step` |
 |  | `windowSize` | `window` |
 | `HicAdapter` | `resolutionMultiplier` | dropped |
+| `MafTabixAdapter` | `refAssemblyName` | `refSample` |
 | `MCScanAnchorsAdapter` | `subadapters` | dropped |
 | `NcbiSequenceReportAliasAdapter` | `useUcscNameOverride` | `useNameOverride` |
 | `JBrowse1TextSearchAdapter`, `TrixTextSearchAdapter` | `tracks` | dropped |

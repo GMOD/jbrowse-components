@@ -1,12 +1,15 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 
-import { mafAdapterConfigSchemaFields } from '../util/mafAdapterConfigSchemaFields.ts'
+import {
+  mafAdapterConfigSchemaFields,
+  retiredMafAdapterSpellings,
+} from '../util/mafAdapterConfigSchemaFields.ts'
 import { expandMafShorthand } from '../util/mafShorthand.ts'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 // a bigMaf carries its alignment inside the BigBed, so there is no index or
-// sibling to derive — only the `nhUri` its three siblings also take
+// sibling to derive — only the `tree` its three siblings also take
 export function normalizeSnapshot(snap: Record<string, unknown>) {
   return expandMafShorthand(snap, 'bigBedLocation', () => ({}))
 }
@@ -56,6 +59,7 @@ const configSchema = ConfigurationSchema(
   {
     explicitlyTyped: true,
     closed: true,
+    retired: retiredMafAdapterSpellings,
 
     /**
      * #preProcessSnapshot

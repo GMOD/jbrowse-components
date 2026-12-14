@@ -71,7 +71,7 @@ From [BaseDisplay](../basedisplay): <span id="property-id">[`id`](../basedisplay
 | <span id="volatile-treenewickvolatile">**treeNewickVolatile**</span><br><code>string &#124; undefined</code> | The adapter's guide tree as newick, which `rowTree` draws while some rotation of it lists `rows.sort` in order. |
 | <span id="volatile-specieslisted">**speciesListed**</span><br><code>boolean</code> | Whether the adapter lists its species, by a `samples` config or its guide tree, rather than discovering them from the blocks it reads. |
 | <span id="volatile-samplewarnings">**sampleWarnings**</span><br><code>string[]</code> | What the adapter's samples table disagreed with its species about. |
-| <span id="volatile-refsampleidvolatile">**refSampleIdVolatile**</span><br><code>string &#124; undefined</code> | The reference sample row the worker resolved, held here because the region store that delivers it empties on chromosome navigation.<br><br>Last write wins, not a latch: a re-pointed adapter or edited `refAssemblyName` keeps the display instance. |
+| <span id="volatile-refsampleidvolatile">**refSampleIdVolatile**</span><br><code>string &#124; undefined</code> | The reference sample row the worker resolved, held here because the region store that delivers it empties on chromosome navigation.<br><br>Last write wins, not a latch: a re-pointed adapter or edited `refSample` keeps the display instance. |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>33 inherited volatiles from 11 models</summary>

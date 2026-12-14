@@ -26,7 +26,7 @@ interface MafForm {
   samples: string
   loc?: FileLocation
   indexLoc?: FileLocation
-  nhLoc?: FileLocation
+  treeLoc?: FileLocation
   summaryLoc?: FileLocation
   framesLoc?: FileLocation
   trackName: string
@@ -92,7 +92,7 @@ const MultiMAFWidget = observer(function MultiMAFWidget({
     samples,
     loc,
     indexLoc,
-    nhLoc,
+    treeLoc,
     summaryLoc,
     framesLoc,
     trackName,
@@ -120,7 +120,7 @@ const MultiMAFWidget = observer(function MultiMAFWidget({
             indexTypeChoice,
             loc,
             indexLoc,
-            nhLoc,
+            treeLoc,
             summaryLoc,
             framesLoc,
             samples: parseSampleNames(samples),
@@ -251,12 +251,12 @@ const MultiMAFWidget = observer(function MultiMAFWidget({
           }}
         />
         <FileSelector
-          location={nhLoc}
+          location={treeLoc}
           name="Newick tree (.nh)"
           description="Optional."
           rootModel={rootModel}
           setLocation={arg => {
-            update({ nhLoc: arg })
+            update({ treeLoc: arg })
           }}
         />
         <TextField

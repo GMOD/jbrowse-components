@@ -4,7 +4,7 @@ import { runMafClustering } from './runMafClustering.ts'
 import { createMafTestEnvironment, stageDetailRegion } from './testEnv.ts'
 
 // The MAF's own name for its reference, deliberately not the view's assembly
-// (`volvox`) — the case `refAssemblyName` exists for, and the one where the two
+// (`volvox`) — the case `refSample` exists for, and the one where the two
 // possible answers differ.
 const REF = 'hg38'
 
@@ -111,7 +111,7 @@ test('the hidden row stays hidden once the alignment data is dropped', () => {
   expect(rowNames(display)).toEqual(['panTro4', 'mm10'])
 })
 
-// A track can be re-pointed at another adapter, or have `refAssemblyName`
+// A track can be re-pointed at another adapter, or have `refSample`
 // edited, without the display being torn down — `invalidateSettings` keeps the
 // instance. A latched id would go on hiding the row the old config named.
 test('a later region naming a different reference moves the hidden row', () => {

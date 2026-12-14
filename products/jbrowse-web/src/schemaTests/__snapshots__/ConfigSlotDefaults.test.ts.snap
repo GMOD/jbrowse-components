@@ -54,20 +54,20 @@ exports[`every registered schema slot default 1`] = `
   "adapter: BgzipMafAdapter": {
     "framesAdapter": "maybeFrozen = undefined",
     "mafGzLocation": "fileLocation = {"uri":"/path/to/my.maf.gz","locationType":"UriLocation"}",
-    "nhLocation": "maybeFileLocation = undefined",
     "samples": "frozen = []",
     "samplesTsvLocation": "maybeFileLocation = undefined",
     "summaryAdapter": "maybeFrozen = undefined",
     "taiLocation": "fileLocation = {"uri":"/path/to/my.maf.gz.tai","locationType":"UriLocation"}",
+    "treeLocation": "maybeFileLocation = undefined",
   },
   "adapter: BgzipTaffyAdapter": {
     "framesAdapter": "maybeFrozen = undefined",
-    "nhLocation": "maybeFileLocation = undefined",
     "samples": "frozen = []",
     "samplesTsvLocation": "maybeFileLocation = undefined",
     "summaryAdapter": "maybeFrozen = undefined",
     "tafGzLocation": "fileLocation = {"uri":"/path/to/my.taf.gz","locationType":"UriLocation"}",
     "taiLocation": "fileLocation = {"uri":"/path/to/my.taf.gz.tai","locationType":"UriLocation"}",
+    "treeLocation": "maybeFileLocation = undefined",
   },
   "adapter: BigBedAdapter": {
     "aggregateField": "string = "geneName2"",
@@ -78,10 +78,10 @@ exports[`every registered schema slot default 1`] = `
   "adapter: BigMafAdapter": {
     "bigBedLocation": "fileLocation = {"uri":"/path/to/my.bb","locationType":"UriLocation"}",
     "framesAdapter": "maybeFrozen = undefined",
-    "nhLocation": "maybeFileLocation = undefined",
     "samples": "frozen = []",
     "samplesTsvLocation": "maybeFileLocation = undefined",
     "summaryAdapter": "maybeFrozen = undefined",
+    "treeLocation": "maybeFileLocation = undefined",
   },
   "adapter: BigWigAdapter": {
     "bigWigLocation": "fileLocation = {"uri":"/path/to/my.bw","locationType":"UriLocation"}",
@@ -228,11 +228,11 @@ exports[`every registered schema slot default 1`] = `
     "framesAdapter": "maybeFrozen = undefined",
     "index.indexType": "stringEnum = "TBI" of ["TBI","CSI"]",
     "index.location": "fileLocation = {"uri":"/path/to/my.gz.tbi","locationType":"UriLocation"}",
-    "nhLocation": "maybeFileLocation = undefined",
-    "refAssemblyName": "string = """,
+    "refSample": "string = """,
     "samples": "frozen = []",
     "samplesTsvLocation": "maybeFileLocation = undefined",
     "summaryAdapter": "maybeFrozen = undefined",
+    "treeLocation": "maybeFileLocation = undefined",
   },
   "adapter: MashMapAdapter": {
     "assemblyNameToPanSN": "frozen = {}",

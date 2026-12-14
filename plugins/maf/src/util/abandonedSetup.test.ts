@@ -26,7 +26,7 @@ const tai = {
   localPath: require.resolve('../../test_data/celegans/chrI.taf.gz.tai'),
   locationType: 'LocalPathLocation',
 }
-const nhLocation = {
+const treeLocation = {
   localPath: require.resolve('../../test_data/celegans/ce10.7way.nh'),
   locationType: 'LocalPathLocation',
 }
@@ -36,7 +36,7 @@ function makeTaffy() {
     bgzipTaffyConfigSchema.create({
       tafGzLocation: taf,
       taiLocation: tai,
-      nhLocation,
+      treeLocation,
     }),
   )
 }
@@ -46,7 +46,7 @@ function makeMaf() {
     bgzipMafConfigSchema.create({
       mafGzLocation: taf,
       taiLocation: tai,
-      nhLocation,
+      treeLocation,
     }),
   )
 }

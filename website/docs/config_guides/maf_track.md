@@ -9,7 +9,7 @@ guide_category: Track types
 A `MafTrack` (with a `LinearMafDisplay`) shows a multiple alignment of several
 species against a reference, one row per species with a coverage summary on top.
 JBrowse reads three formats (BigMaf, tabix MAF, bgzipped TAF). Supply the
-species with a `samples` array, an `nhLocation` Newick tree, or both.
+species with a `samples` array, a `treeLocation` Newick tree, or both.
 
 ## Adapters
 
@@ -28,7 +28,7 @@ species with a `samples` array, an `nhLocation` Newick tree, or both.
 The UCSC ce11 26-way as a tabix BED, ordered by its phylogenetic tree.
 `MafTabixAdapter` takes the
 [`uri` shorthand](/docs/config_guides/file_types#the-uri-shorthand) for the BED
-and its `.tbi`, plus an `nhUri` for the tree:
+and its `.tbi`, plus a `tree` for the tree:
 
 ```json addtrack
 {
@@ -39,7 +39,7 @@ and its `.tbi`, plus an `nhUri` for the tree:
   "adapter": {
     "type": "MafTabixAdapter",
     "uri": "https://jbrowse.org/demos/ce/ce11.26way.bed.gz",
-    "nhUri": "https://hgdownload.soe.ucsc.edu/goldenPath/ce11/multiz26way/ce11.26way.nh"
+    "tree": "https://hgdownload.soe.ucsc.edu/goldenPath/ce11/multiz26way/ce11.26way.nh"
   }
 }
 ```
@@ -49,7 +49,7 @@ and its `.tbi`, plus an `nhUri` for the tree:
 
 ## The samples array
 
-The species come from a `samples` array, an `nhLocation`/`nhUri` Newick tree, or
+The species come from a `samples` array, a `treeLocation`/`tree` Newick tree, or
 both. With a tree, its leaf names are the sample set and the row order, and
 `samples` becomes an override table matched by id; a leaf with no entry keeps
 its leaf name as its label.

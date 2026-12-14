@@ -87,7 +87,7 @@ const POPULATIONS: { label: string; slots: string[] }[] = [
   },
   {
     label: 'helper shared by adapters, typed as the bare base class',
-    slots: ['pifGzLocation', 'nhLocation', 'samplesTsvLocation'],
+    slots: ['pifGzLocation', 'treeLocation', 'samplesTsvLocation'],
   },
 ]
 

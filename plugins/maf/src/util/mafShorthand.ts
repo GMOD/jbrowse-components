@@ -4,7 +4,7 @@ type Snapshot = Record<string, unknown>
 
 /**
  * The one-line shorthand every MAF adapter's schema accepts: `uri` becomes the
- * adapter's gz slot, an `nhUri` sidecar becomes `nhLocation`, and `index`
+ * adapter's gz slot, a `tree` sidecar becomes `treeLocation`, and `index`
  * derives the index slot the format uses. A snapshot already in full form
  * passes through untouched.
  */
@@ -18,13 +18,13 @@ export function expandMafShorthand(
     ? fillLocations(
         snap,
         {
-          ...(snap.nhUri
-            ? { nhLocation: { uri: snap.nhUri, baseUri: snap.baseUri } }
+          ...(snap.tree
+            ? { treeLocation: { uri: snap.tree, baseUri: snap.baseUri } }
             : {}),
           [gzSlot]: { uri: snap.uri, baseUri: snap.baseUri },
           ...index(snap),
         },
-        ['nhUri', ...indexKeys],
+        ['tree', ...indexKeys],
       )
     : snap
 }

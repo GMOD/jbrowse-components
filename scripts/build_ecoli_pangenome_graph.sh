@@ -351,7 +351,7 @@ tabix -f -C -p bed ecoli_pggb.maf.bed.gz
 # The order the MAF rows are drawn in, from the graph rather than from this
 # script's strain list. `odgi similarity -D '#' -p 1` reports how much of the
 # graph each pair of samples shares; UPGMA over 1 - estimated.identity turns that
-# into a Newick the MAF track reads as `nhLocation`, which both orders the rows
+# into a Newick the MAF track reads as `treeLocation`, which both orders the rows
 # and draws them as a dendrogram. Seconds on a bacterial pangenome, and it is a
 # graph quantity, so the rows group by what the graph says rather than
 # alphabetically.
@@ -568,7 +568,7 @@ jb add-track ecoli_pggb.vcf.gz --trackId ecoli_pggb_variants \
 
 # projection 3: whole-genome MAF (MafTabixAdapter carries the sample list).
 # add-track-json takes a file/inline JSON (no --load copy), so drop the bed files
-# beside config.json where the relative uris point. `nhLocation` is the odgi
+# beside config.json where the relative uris point. `treeLocation` is the odgi
 # similarity tree built above, which orders and groups the rows; `samples` still
 # names them, so a tree that fails to build leaves the track working.
 cp ecoli_pggb.maf.bed.gz ecoli_pggb.maf.bed.gz.csi ecoli_pggb.nh "$APP/"
@@ -581,7 +581,7 @@ cat > maf_track.json <<JSON
   "adapter": {
     "type": "MafTabixAdapter",
     "samples": [$(echo "$STRAINS" | sed 's/ /", "/g; s/^/"/; s/$/"/')],
-    "nhLocation": { "uri": "ecoli_pggb.nh" },
+    "treeLocation": { "uri": "ecoli_pggb.nh" },
     "uri": "ecoli_pggb.maf.bed.gz",
     "csi": true
   }

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Turn `odgi similarity` output into a Newick tree, for a MAF track's
-`nhLocation`.
+`treeLocation`.
 
 `odgi similarity -D '#' -p 1` reports, for every pair of PanSN samples, how much
 of the graph their paths share (jaccard/dice/cosine and an estimated sequence
 identity). That is a distance matrix derived from the GRAPH rather than from a
 tree inference on an alignment, and it takes seconds on a bacterial pangenome.
-Feeding it to a MAF track as `nhLocation` orders and groups the rows by graph
+Feeding it to a MAF track as `treeLocation` orders and groups the rows by graph
 similarity, so related samples sit together instead of in input order.
 
 UPGMA, because the input is a similarity matrix over whole genomes rather than

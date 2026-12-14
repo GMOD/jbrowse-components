@@ -126,7 +126,7 @@ export async function executeMafSummaryData({
     },
   )
   return {
-    // A sample-discovery track (no `samples`, no `nhLocation`) has no row set
+    // A sample-discovery track (no `samples`, no `treeLocation`) has no row set
     // until something names one, and only the alignment path used to. A track
     // opened already zoomed out past the summary threshold therefore resolved
     // zero rows, so `rowIndexBySrc` matched no `src` and the summary bars

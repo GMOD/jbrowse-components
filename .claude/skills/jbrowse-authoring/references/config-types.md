@@ -139,13 +139,13 @@ explicit location slot, and derive the index location from it.
   shorthands: uri, baseUri
 - [GCContentAdapter](https://jbrowse.org/jb2/docs/config/gccontentadapter.md)
 - [BgzipMafAdapter](https://jbrowse.org/jb2/docs/config/bgzipmafadapter.md) —
-  shorthands: uri, baseUri, nhUri
+  shorthands: uri, baseUri, tree
 - [BgzipTaffyAdapter](https://jbrowse.org/jb2/docs/config/bgziptaffyadapter.md)
-  — shorthands: uri, baseUri, nhUri
+  — shorthands: uri, baseUri, tree
 - [BigMafAdapter](https://jbrowse.org/jb2/docs/config/bigmafadapter.md) —
-  shorthands: uri, baseUri, nhUri
+  shorthands: uri, baseUri, tree
 - [MafTabixAdapter](https://jbrowse.org/jb2/docs/config/maftabixadapter.md) —
-  shorthands: uri, baseUri, csi, nhUri
+  shorthands: uri, baseUri, csi, tree
 - [HicAdapter](https://jbrowse.org/jb2/docs/config/hicadapter.md) — shorthands:
   uri, baseUri
 - [PAFAdapter](https://jbrowse.org/jb2/docs/config/pafadapter.md) — shorthands:

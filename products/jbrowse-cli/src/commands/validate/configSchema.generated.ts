@@ -3240,7 +3240,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "nhLocation": {
+        "treeLocation": {
           "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply label/color overrides matched by id.",
           "if": {
             "type": "null"
@@ -3284,8 +3284,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "type": "string",
           "description": "Shorthand: a base URL \`uri\` resolves against."
         },
-        "nhUri": {
+        "tree": {
           "description": "Shorthand the adapter's snapshot normalizer expands."
+        },
+        "nhLocation": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -3351,7 +3355,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "nhLocation": {
+        "treeLocation": {
           "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply label/color overrides matched by id.",
           "if": {
             "type": "null"
@@ -3395,8 +3399,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "type": "string",
           "description": "Shorthand: a base URL \`uri\` resolves against."
         },
-        "nhUri": {
+        "tree": {
           "description": "Shorthand the adapter's snapshot normalizer expands."
+        },
+        "nhLocation": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -3448,7 +3456,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "nhLocation": {
+        "treeLocation": {
           "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply label/color overrides matched by id.",
           "if": {
             "type": "null"
@@ -3492,8 +3500,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "type": "string",
           "description": "Shorthand: a base URL \`uri\` resolves against."
         },
-        "nhUri": {
+        "tree": {
           "description": "Shorthand the adapter's snapshot normalizer expands."
+        },
+        "nhLocation": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -3534,7 +3546,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/FileLocation"
           }
         },
-        "refAssemblyName": {
+        "refSample": {
           "default": "",
           "if": {
             "type": "null"
@@ -3562,7 +3574,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "nhLocation": {
+        "treeLocation": {
           "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply label/color overrides matched by id.",
           "if": {
             "type": "null"
@@ -3610,8 +3622,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "type": "boolean",
           "description": "Shorthand: the index beside \`uri\` is a \`.csi\` rather than a \`.tbi\`/\`.bai\`."
         },
-        "nhUri": {
+        "tree": {
           "description": "Shorthand the adapter's snapshot normalizer expands."
+        },
+        "nhLocation": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "refAssemblyName": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },

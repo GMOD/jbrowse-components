@@ -63,7 +63,7 @@ export function tabixIndexSnapshot(snap: Record<string, unknown>) {
  *
  * `locationKey` is the only thing that differs between adapters
  * (`gffGzLocation`, `vcfGzLocation`, `bedGzLocation`, `pifGzLocation`, …). An
- * adapter whose shorthand carries more (maf's `nhUri`) composes
+ * adapter whose shorthand carries more (maf's `tree`) composes
  * `tabixIndexSnapshot` directly.
  *
  * Kept a plain function rather than folded into `ConfigurationSchema`:

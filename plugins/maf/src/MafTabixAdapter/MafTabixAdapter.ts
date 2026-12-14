@@ -21,7 +21,7 @@ export default class MafTabixAdapter extends MafSubAdapterBase<MafTabixAdapterCo
   protected async blockReader(query: Region, opts?: BaseOptions) {
     return new MafTabixBlockReader(
       await this.sampleIds(opts),
-      this.getConf('refAssemblyName'),
+      this.getConf('refSample'),
       query.assemblyName,
     )
   }

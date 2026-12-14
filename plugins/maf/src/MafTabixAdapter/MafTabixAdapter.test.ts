@@ -32,7 +32,7 @@ function adapter(conf: Record<string, unknown> = {}) {
           locationType: 'LocalPathLocation',
         },
       },
-      nhLocation: {
+      treeLocation: {
         localPath:
           require.resolve('../../../../test_data/volvox/volvox.maf.nh'),
         locationType: 'LocalPathLocation',
@@ -63,7 +63,7 @@ function features(a: MafTabixAdapter) {
 // A `samples` list in place of the fixture's guide tree, which would otherwise
 // be the sample set.
 function listing(...samples: string[]) {
-  return adapter({ nhLocation: undefined, samples })
+  return adapter({ treeLocation: undefined, samples })
 }
 
 function alignmentsOf(f: Feature) {
@@ -123,10 +123,10 @@ describe('MafTabixAdapter reads a maf_to_bed BED', () => {
     }
   })
 
-  // `refAssemblyName` exists for the case where the MAF names its reference
+  // `refSample` exists for the case where the MAF names its reference
   // differently from the JBrowse assembly, so it must win over `query.assemblyName`.
-  it('honors refAssemblyName over the queried assembly name', async () => {
-    const out = await features(adapter({ refAssemblyName: 'simvolvox' }))
+  it('honors refSample over the queried assembly name', async () => {
+    const out = await features(adapter({ refSample: 'simvolvox' }))
     expect(out[0]!.get('seq')).toBe(alignmentsOf(out[0]!).simvolvox!.seq)
   })
 

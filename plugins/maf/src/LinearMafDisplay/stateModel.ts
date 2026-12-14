@@ -236,7 +236,7 @@ export default function stateModelFactory(
            * region store that delivers it empties on chromosome navigation.
            *
            * Last write wins, not a latch: a re-pointed adapter or edited
-           * `refAssemblyName` keeps the display instance.
+           * `refSample` keeps the display instance.
            */
           refSampleIdVolatile: undefined,
         }),

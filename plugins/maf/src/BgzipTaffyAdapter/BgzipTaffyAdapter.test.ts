@@ -685,7 +685,7 @@ describe('BgzipTaffyAdapter integration tests', () => {
             require.resolve('../../test_data/celegans/chrI.taf.gz.tai'),
           locationType: 'LocalPathLocation',
         },
-        nhLocation: {
+        treeLocation: {
           localPath: require.resolve('../../test_data/celegans/ce10.7way.nh'),
           locationType: 'LocalPathLocation',
         },
@@ -727,7 +727,7 @@ describe('BgzipTaffyAdapter integration tests', () => {
             require.resolve('../../test_data/celegans/chrI.taf.gz.tai'),
           locationType: 'LocalPathLocation',
         },
-        nhLocation: {
+        treeLocation: {
           localPath: require.resolve('../../test_data/celegans/ce10.7way.nh'),
           locationType: 'LocalPathLocation',
         },
@@ -782,7 +782,7 @@ describe('BgzipTaffyAdapter integration tests', () => {
             require.resolve('../../test_data/celegans/chrI.taf.gz.tai'),
           locationType: 'LocalPathLocation',
         },
-        nhLocation: {
+        treeLocation: {
           localPath: require.resolve('../../test_data/celegans/ce10.7way.nh'),
           locationType: 'LocalPathLocation',
         },

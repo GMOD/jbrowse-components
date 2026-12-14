@@ -33,24 +33,27 @@ describe('BgzipTaffyAdapter configSchema', () => {
     })
   })
 
-  // MST drops an undeclared key, so an `nhUri` the shorthand ignored loaded
+  // MST drops an undeclared key, so a `tree` the shorthand ignored loaded
   // the track with no tree and no message.
   test.each<[string, AnyConfigurationSchemaType, string]>([
     ['BgzipTaffyAdapter', configSchema, 'tafGzLocation'],
     ['BgzipMafAdapter', mafConfigSchema, 'mafGzLocation'],
-  ])('%s uri shorthand carries nhUri to nhLocation', (type, schema, gzSlot) => {
-    const conf = schema.create({
-      type,
-      uri: 'https://example.com/aln.gz',
-      nhUri: 'https://example.com/aln.nh',
-    })
-    expect(readConfObject(conf, gzSlot)).toEqual({
-      uri: 'https://example.com/aln.gz',
-      locationType: 'UriLocation',
-    })
-    expect(readConfObject(conf, 'nhLocation')).toEqual({
-      uri: 'https://example.com/aln.nh',
-      locationType: 'UriLocation',
-    })
-  })
+  ])(
+    '%s uri shorthand carries tree to treeLocation',
+    (type, schema, gzSlot) => {
+      const conf = schema.create({
+        type,
+        uri: 'https://example.com/aln.gz',
+        tree: 'https://example.com/aln.nh',
+      })
+      expect(readConfObject(conf, gzSlot)).toEqual({
+        uri: 'https://example.com/aln.gz',
+        locationType: 'UriLocation',
+      })
+      expect(readConfObject(conf, 'treeLocation')).toEqual({
+        uri: 'https://example.com/aln.nh',
+        locationType: 'UriLocation',
+      })
+    },
+  )
 })

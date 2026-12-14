@@ -1,6 +1,9 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 
-import { mafAdapterConfigSchemaFields } from '../util/mafAdapterConfigSchemaFields.ts'
+import {
+  mafAdapterConfigSchemaFields,
+  retiredMafAdapterSpellings,
+} from '../util/mafAdapterConfigSchemaFields.ts'
 import { expandMafShorthand, taiIndexSlot } from '../util/mafShorthand.ts'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
@@ -13,7 +16,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  * `.tai` index.
  *
  * #example
- * The `uri` shorthand auto-resolves the sibling `.tai` index; `nhUri` names the
+ * The `uri` shorthand auto-resolves the sibling `.tai` index; `tree` names the
  * Newick tree:
  * ```js
  * {
@@ -56,6 +59,7 @@ const configSchema = ConfigurationSchema(
   {
     explicitlyTyped: true,
     closed: true,
+    retired: retiredMafAdapterSpellings,
     preProcessSnapshot: snap =>
       expandMafShorthand(snap, 'tafGzLocation', taiIndexSlot),
   },

@@ -3947,10 +3947,6 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
             "uri": "volvox.maf.bed.gz.tbi",
           },
         },
-        "nhLocation": {
-          "locationType": "UriLocation",
-          "uri": "volvox.maf.nh",
-        },
         "samples": [
           "volvox",
           "simvolvox",
@@ -3963,6 +3959,10 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
           "hypervolvox",
           "metavolvox",
         ],
+        "treeLocation": {
+          "locationType": "UriLocation",
+          "uri": "volvox.maf.nh",
+        },
         "type": "MafTabixAdapter",
       },
       "assemblyNames": [

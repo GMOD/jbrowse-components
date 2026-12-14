@@ -130,7 +130,7 @@ function mafConfig() {
           assemblyNames: ['ce11'],
           adapter: {
             type: 'MafTabixAdapter',
-            nhLocation: {
+            treeLocation: {
               localPath: path.join(testData, 'ce11.26way.nh'),
             },
             bedGzLocation: { localPath: bed },

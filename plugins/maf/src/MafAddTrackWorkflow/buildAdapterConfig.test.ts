@@ -4,7 +4,7 @@ import type { FileLocation } from '@jbrowse/core/util'
 
 const loc: FileLocation = { uri: 'data.bb', locationType: 'UriLocation' }
 const indexLoc: FileLocation = { uri: 'data.tbi', locationType: 'UriLocation' }
-const nhLoc: FileLocation = { uri: 'tree.nh', locationType: 'UriLocation' }
+const treeLoc: FileLocation = { uri: 'tree.nh', locationType: 'UriLocation' }
 const summaryLoc: FileLocation = {
   uri: 'data.summary.bb',
   locationType: 'UriLocation',
@@ -73,7 +73,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'TBI',
         loc,
         indexLoc: undefined,
-        nhLoc,
+        treeLoc,
         summaryLoc: undefined,
         framesLoc: undefined,
         samples,
@@ -82,7 +82,7 @@ describe('buildAdapterConfig', () => {
       type: 'BigMafAdapter',
       bigBedLocation: loc,
       samples,
-      nhLocation: nhLoc,
+      treeLocation: treeLoc,
     })
   })
 
@@ -93,7 +93,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'TBI',
         loc,
         indexLoc: undefined,
-        nhLoc,
+        treeLoc,
         summaryLoc,
         framesLoc: undefined,
         samples,
@@ -102,7 +102,7 @@ describe('buildAdapterConfig', () => {
       type: 'BigMafAdapter',
       bigBedLocation: loc,
       samples,
-      nhLocation: nhLoc,
+      treeLocation: treeLoc,
       summaryAdapter: {
         type: 'BigBedAdapter',
         bigBedLocation: summaryLoc,
@@ -121,7 +121,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'CSI',
         loc,
         indexLoc,
-        nhLoc,
+        treeLoc,
         summaryLoc: undefined,
         framesLoc: undefined,
         samples,
@@ -129,7 +129,7 @@ describe('buildAdapterConfig', () => {
     ).toEqual({
       type: 'MafTabixAdapter',
       bedGzLocation: loc,
-      nhLocation: nhLoc,
+      treeLocation: treeLoc,
       index: { location: indexLoc },
       samples,
     })
@@ -142,7 +142,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'TBI',
         loc,
         indexLoc: { uri: 'data.csi', locationType: 'UriLocation' },
-        nhLoc,
+        treeLoc,
         summaryLoc: undefined,
         framesLoc: undefined,
         samples,
@@ -162,7 +162,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'CSI',
         loc,
         indexLoc: undefined,
-        nhLoc,
+        treeLoc,
         summaryLoc: undefined,
         framesLoc: undefined,
         samples,
@@ -186,7 +186,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'TBI',
         loc: tafGz,
         indexLoc: undefined,
-        nhLoc,
+        treeLoc,
         summaryLoc: undefined,
         framesLoc: undefined,
         samples,
@@ -212,7 +212,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'TBI',
         loc,
         indexLoc,
-        nhLoc,
+        treeLoc,
         summaryLoc: summaryBed,
         framesLoc: undefined,
         samples,
@@ -220,7 +220,7 @@ describe('buildAdapterConfig', () => {
     ).toEqual({
       type: 'MafTabixAdapter',
       bedGzLocation: loc,
-      nhLocation: nhLoc,
+      treeLocation: treeLoc,
       index: { location: indexLoc },
       samples,
       summaryAdapter: {
@@ -245,7 +245,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'TBI',
         loc,
         indexLoc,
-        nhLoc,
+        treeLoc,
         summaryLoc: undefined,
         framesLoc: undefined,
         samples,
@@ -254,7 +254,7 @@ describe('buildAdapterConfig', () => {
       type: 'BgzipTaffyAdapter',
       tafGzLocation: loc,
       taiLocation: indexLoc,
-      nhLocation: nhLoc,
+      treeLocation: treeLoc,
       samples,
     })
   })
@@ -275,7 +275,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'TBI',
         loc,
         indexLoc,
-        nhLoc,
+        treeLoc,
         summaryLoc: summaryBed,
         framesLoc: undefined,
         samples,
@@ -284,7 +284,7 @@ describe('buildAdapterConfig', () => {
       type: 'BgzipTaffyAdapter',
       tafGzLocation: loc,
       taiLocation: indexLoc,
-      nhLocation: nhLoc,
+      treeLocation: treeLoc,
       samples,
       summaryAdapter: {
         type: 'BedTabixAdapter',
@@ -314,7 +314,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'TBI',
         loc: mafGz,
         indexLoc: undefined,
-        nhLoc,
+        treeLoc,
         summaryLoc: undefined,
         framesLoc: undefined,
         samples,
@@ -325,7 +325,7 @@ describe('buildAdapterConfig', () => {
       // not asked for — the adapter's own `uri` shorthand assumes the same
       // sibling, so a published pair needs no second picker
       taiLocation: { uri: 'aln.maf.gz.tai', locationType: 'UriLocation' },
-      nhLocation: nhLoc,
+      treeLocation: treeLoc,
       samples,
     })
   })
@@ -345,7 +345,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'TBI',
         loc: mafGz,
         indexLoc: tai,
-        nhLoc,
+        treeLoc,
         summaryLoc: undefined,
         framesLoc: undefined,
         samples,
@@ -372,7 +372,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'TBI',
         loc,
         indexLoc,
-        nhLoc,
+        treeLoc,
         summaryLoc: undefined,
         framesLoc,
         samples,
@@ -392,7 +392,7 @@ describe('buildAdapterConfig', () => {
         indexTypeChoice: 'TBI',
         loc: undefined,
         indexLoc,
-        nhLoc,
+        treeLoc,
         summaryLoc: undefined,
         framesLoc: undefined,
         samples,

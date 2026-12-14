@@ -135,14 +135,14 @@ export function resolveSamplesFromTree(
  * new adapter, so one read per adapter is all it can ever need.
  */
 export async function getSamplesFromConfig(
-  nhLocation: FileLocation | undefined,
+  treeLocation: FileLocation | undefined,
   samplesConfig: SampleConfig,
   samplesTsvLocation?: FileLocation,
   pluginManager?: PluginManager,
   signal?: AbortSignal,
 ) {
-  const treeNewick = nhLocation
-    ? await openLocation(nhLocation, pluginManager).readFile({
+  const treeNewick = treeLocation
+    ? await openLocation(treeLocation, pluginManager).readFile({
         encoding: 'utf8',
         signal,
       })
@@ -208,7 +208,7 @@ export function getSamplesFromAdapter(
   signal?: AbortSignal,
 ) {
   return getSamplesFromConfig(
-    readConfObject(conf, 'nhLocation'),
+    readConfObject(conf, 'treeLocation'),
     readConfObject(conf, 'samples'),
     readConfObject(conf, 'samplesTsvLocation'),
     pluginManager,

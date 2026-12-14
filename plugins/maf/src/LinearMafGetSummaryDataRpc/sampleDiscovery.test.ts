@@ -68,7 +68,7 @@ async function run({
   )
 }
 
-// A sample-discovery track has no `samples` and no `nhLocation`, so nothing
+// A sample-discovery track has no `samples` and no `treeLocation`, so nothing
 // names its rows until a fetch does. Only the alignment path used to, and the
 // summary path is exactly where that fetch does not happen: opened already
 // zoomed out past the force-load floor, the display resolved zero rows, so

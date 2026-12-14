@@ -1,4 +1,7 @@
-import { getConfigurationSchemaDefinition } from '@jbrowse/core/configuration'
+import {
+  getConfigurationSchemaDefinition,
+  readConfObject,
+} from '@jbrowse/core/configuration'
 
 import bgzipMaf from '../BgzipMafAdapter/configSchema.ts'
 import bgzipTaffy from '../BgzipTaffyAdapter/configSchema.ts'
@@ -20,12 +23,32 @@ function slot(schema: (typeof SCHEMAS)[keyof typeof SCHEMAS], name: string) {
 
 const NAMES = Object.keys(SCHEMAS) as (keyof typeof SCHEMAS)[]
 
+// jbrowse-plugin-mafviewer 1.6.1, the last release for v4, spelled the tree
+// `nhLocation` and the reference species `refAssemblyName`.
+test.each(NAMES)('%s loads a v4 nhLocation as treeLocation', adapter => {
+  const conf = SCHEMAS[adapter].create({
+    type: adapter,
+    nhLocation: { uri: 'tree.nh' },
+  })
+  expect(readConfObject(conf, 'treeLocation')).toMatchObject({
+    uri: 'tree.nh',
+  })
+})
+
+test('MafTabixAdapter loads a v4 refAssemblyName as refSample', () => {
+  const conf = mafTabix.create({
+    type: 'MafTabixAdapter',
+    refAssemblyName: 'hg38',
+  })
+  expect(readConfObject(conf, 'refSample')).toBe('hg38')
+})
+
 // The slots `MafAdapterBase` reads. Each adapter used to spell them out
 // itself, and two had drifted: both bgzip schemas' `samples` description
 // stopped at `assemblyName` and never mentioned `assemblyConfigLocation`, which
 // `normalizeSamples` honors on all four — so a `.maf.gz` track's config page
 // said the field did not exist.
-test.each(['samples', 'nhLocation', 'samplesTsvLocation', 'framesAdapter'])(
+test.each(['samples', 'treeLocation', 'samplesTsvLocation', 'framesAdapter'])(
   '%s is one table, not four',
   name => {
     const first = slot(SCHEMAS[NAMES[0]!], name)

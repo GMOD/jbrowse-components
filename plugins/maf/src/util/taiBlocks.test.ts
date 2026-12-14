@@ -80,7 +80,7 @@ async function bothWays(
   }
 }
 
-const nh = { nhLocation: local('celegans/ce10.7way.nh') }
+const nh = { treeLocation: local('celegans/ce10.7way.nh') }
 
 const CASES: [
   string,

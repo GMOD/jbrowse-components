@@ -27,7 +27,7 @@
       "assemblyNames": ["ce11"],
       "adapter": {
         "type": "MafTabixAdapter",
-        "nhLocation": {
+        "treeLocation": {
           "uri": "ce11.26way.nh",
           "locationType": "UriLocation"
         },

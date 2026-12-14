@@ -72,11 +72,11 @@ export function scanMafTabixEntry(
 
 export function selectReferenceSequenceString(
   alignments: Record<string, { seq: string }>,
-  refAssemblyName: string | undefined,
+  refSample: string | undefined,
   queryAssemblyName: string | undefined,
   firstEntrySeq: string | undefined,
 ) {
-  for (const name of [refAssemblyName, queryAssemblyName]) {
+  for (const name of [refSample, queryAssemblyName]) {
     if (name && alignments[name]) {
       return alignments[name].seq
     }
@@ -134,7 +134,7 @@ export function legacyMafTabixFeatures(
   bed: BaseFeatureDataAdapter,
   query: Region,
   opts?: LegacyReadOptions,
-  refAssemblyName = '',
+  refSample = '',
 ) {
   return ObservableCreate<Feature>(async observer => {
     const resolver = makeSourceResolver(sampleFilter(opts))
@@ -172,7 +172,7 @@ export function legacyMafTabixFeatures(
           alignments,
           selectReferenceSequenceString(
             alignments,
-            refAssemblyName,
+            refSample,
             query.assemblyName,
             firstEntrySeq,
           ) ?? '',

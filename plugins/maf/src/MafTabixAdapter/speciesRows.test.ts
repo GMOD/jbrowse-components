@@ -57,7 +57,7 @@ const adapterOf = (samples?: string[]) =>
       ...(samples
         ? { samples }
         : {
-            nhLocation: {
+            treeLocation: {
               localPath: fixture('volvox.maf.nh'),
               locationType: 'LocalPathLocation',
             },

@@ -370,7 +370,7 @@ tabix -C -p bed ecoli_pggb.maf.bed.gz
 To order the rows by how much graph each pair of strains shares, build a tree
 from
 [`odgi similarity`](https://odgi.readthedocs.io/en/latest/rst/commands/odgi_similarity.html)
-and point `nhLocation` at it:
+and point `treeLocation` at it:
 
 <!-- from: scripts/build_ecoli_pangenome_graph.sh -->
 
@@ -389,7 +389,7 @@ python3 odgi_similarity_to_newick.py ecoli_pggb_similarity.tsv ecoli_pggb.nh
   "adapter": {
     "type": "MafTabixAdapter",
     "samples": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
-    "nhLocation": { "uri": "ecoli_pggb.nh" },
+    "treeLocation": { "uri": "ecoli_pggb.nh" },
     "uri": "ecoli_pggb.maf.bed.gz",
     "csi": true
   }

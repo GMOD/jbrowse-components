@@ -16,7 +16,7 @@ rows and ADR-187's cells.
 A MAF's species rows on the mark display (ADR-186) came from the features
 alone: a species aligned nowhere in the loaded regions had no row, the rows
 stood in the order their values arrived and then alphabetically, and the
-guide tree the adapter reads from `nhLocation` drew nowhere. The MAF display
+guide tree the adapter reads from `treeLocation` drew nowhere. The MAF display
 has all three, through `getSamples` and its own guide-tree overrides of the
 tree sidebar's getters. The mark display already listed a multi-BigWig's
 files through `MarkGetRowSources`, gated on `rows: "source"` and duck-typed

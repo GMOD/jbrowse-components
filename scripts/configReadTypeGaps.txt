@@ -248,7 +248,7 @@ plugins/linear-genome-view/src/LinearGenomeView/viewPreferences.ts  (1)
 plugins/linear-genome-view/src/TrackModifiers/writeMembers.test.ts  (1)  [test]
   123	readConfObject(['rows', 'tree', 'provenance'])
 plugins/maf/src/BgzipTaffyAdapter/configSchema.test.ts  (1)  [test]
-  51	readConfObject('nhLocation')
+  51	readConfObject('treeLocation')
 plugins/maf/src/LinearMafDisplay/configSlotViews.ts  (2)
   30	readConfObject(['alignments', 'bases', 'show'])
   31	readConfObject(['alignments', 'bases', 'encoding', 'color', 'field'])

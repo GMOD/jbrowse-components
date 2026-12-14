@@ -1156,7 +1156,7 @@ export const configManifest: ConfigManifest = {
           "type": "frozen"
         },
         {
-          "name": "nhLocation",
+          "name": "treeLocation",
           "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         },
         {
@@ -1174,10 +1174,13 @@ export const configManifest: ConfigManifest = {
           "holds": "adapter"
         }
       ],
+      "legacyKeys": [
+        "nhLocation"
+      ],
       "shorthandKeys": [
         "uri",
         "baseUri",
-        "nhUri"
+        "tree"
       ]
     },
     "BgzipTaffyAdapter": {
@@ -1199,7 +1202,7 @@ export const configManifest: ConfigManifest = {
           "type": "frozen"
         },
         {
-          "name": "nhLocation",
+          "name": "treeLocation",
           "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         },
         {
@@ -1217,10 +1220,13 @@ export const configManifest: ConfigManifest = {
           "holds": "adapter"
         }
       ],
+      "legacyKeys": [
+        "nhLocation"
+      ],
       "shorthandKeys": [
         "uri",
         "baseUri",
-        "nhUri"
+        "tree"
       ]
     },
     "BigMafAdapter": {
@@ -1238,7 +1244,7 @@ export const configManifest: ConfigManifest = {
           "type": "frozen"
         },
         {
-          "name": "nhLocation",
+          "name": "treeLocation",
           "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         },
         {
@@ -1256,10 +1262,13 @@ export const configManifest: ConfigManifest = {
           "holds": "adapter"
         }
       ],
+      "legacyKeys": [
+        "nhLocation"
+      ],
       "shorthandKeys": [
         "uri",
         "baseUri",
-        "nhUri"
+        "tree"
       ]
     },
     "MafTabixAdapter": {
@@ -1273,7 +1282,7 @@ export const configManifest: ConfigManifest = {
           "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
         },
         {
-          "name": "refAssemblyName",
+          "name": "refSample",
           "type": "string"
         },
         {
@@ -1297,7 +1306,7 @@ export const configManifest: ConfigManifest = {
           "type": "frozen"
         },
         {
-          "name": "nhLocation",
+          "name": "treeLocation",
           "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         },
         {
@@ -1315,11 +1324,15 @@ export const configManifest: ConfigManifest = {
           "holds": "adapter"
         }
       ],
+      "legacyKeys": [
+        "nhLocation",
+        "refAssemblyName"
+      ],
       "shorthandKeys": [
         "uri",
         "baseUri",
         "csi",
-        "nhUri"
+        "tree"
       ]
     },
     "HicAdapter": {

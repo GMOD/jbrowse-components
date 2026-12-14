@@ -3094,7 +3094,7 @@
           "uri": "volvox.maf.bed.gz",
           "locationType": "UriLocation"
         },
-        "nhLocation": {
+        "treeLocation": {
           "uri": "volvox.maf.nh",
           "locationType": "UriLocation"
         },
