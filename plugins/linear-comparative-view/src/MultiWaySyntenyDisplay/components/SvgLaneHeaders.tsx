@@ -173,9 +173,14 @@ export function SvgLaneHeaders({
         const changesLeft = row.changes
           ? changesRight - changesWidth - HEADER_GAP_PX
           : changesRight
-        const strandWidth = row.strand ? boxWidth(row.strand.text) : 0
         const labelPad = row.color || row.inline ? INLINE_CHIP_PAD_PX : 0
-        const labelRight = row.strand
+        const strandWidth = row.strand ? boxWidth(row.strand.text) : 0
+        const strand =
+          row.strand &&
+          changesLeft - labelX - labelPad >= strandWidth + HEADER_GAP_PX
+            ? row.strand
+            : undefined
+        const labelRight = strand
           ? changesLeft - strandWidth - HEADER_GAP_PX
           : changesLeft
         const label = truncateToWidth(
@@ -245,10 +250,10 @@ export function SvgLaneHeaders({
             >
               {label}
             </SvgHaloText>
-            {row.strand ? (
+            {strand ? (
               <SvgHeaderChip
-                text={row.strand.text}
-                title={row.strand.title}
+                text={strand.text}
+                title={strand.title}
                 right={strandRight}
                 width={strandWidth}
                 y={row.y}

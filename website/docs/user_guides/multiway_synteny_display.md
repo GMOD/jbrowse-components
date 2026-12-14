@@ -49,8 +49,8 @@ the ruler's:
 - **Strand chip:** `reversed vs hg38` where every piece the lane draws runs
   against the anchor, or `drawn opposite to hg38` where the lane is drawn
   against the anchor's order, which says how it is drawn and nothing of its
-  sequence. A reversed lane drawn opposite reads `reversed vs hg38`, and its
-  hover says how it is drawn
+  sequence. A reversed lane drawn opposite reads
+  `reversed vs hg38, drawn opposite`
 - **Right end:** the anchor prints its window's span. A lane that holds more
   sequence across the window than the anchor, such as one with insertions, is
   drawn at more bp per pixel to fit. A stretch of the anchor the lane lacks is
@@ -84,8 +84,8 @@ listing only what is drawn. In a pane too narrow for one line the row takes as
 many as its entries need, and a label wider than the pane wraps within it.
 Colors picked by data, such as a gene's or a ribbon field's, are keyed in the
 floating legend under the anchor lane. A ribbon's swatch is drawn at the
-ribbons' opacity over the band, no fainter than 0.45 so its colors stay apart.
-Either × hides both.
+ribbons' opacity over the band, no fainter than 0.45 so its colors stay apart; a
+section genes and ribbons share is drawn at full color. Either × hides both.
 
 A pin or a hidden lane made on a piece holds after a reload, on the piece of its
 contig whose start is nearest the one it was made on.

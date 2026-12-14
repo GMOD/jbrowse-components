@@ -314,7 +314,9 @@ export function laneHeaderRows(
     const flipped = drawnFlippedOf(lane)
     return reversed
       ? {
-          text: `reversed vs ${anchorName}`,
+          text: flipped
+            ? `reversed vs ${anchorName}, drawn opposite`
+            : `reversed vs ${anchorName}`,
           title: flipped
             ? `Every run this lane draws reads on the other strand from ${anchorName}, and the lane is drawn opposite to it, so its ribbons run straight.`
             : `Every run this lane draws reads on the other strand from ${anchorName}.`,

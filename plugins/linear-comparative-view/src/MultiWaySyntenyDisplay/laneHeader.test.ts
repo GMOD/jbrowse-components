@@ -213,7 +213,7 @@ describe('the label', () => {
     ).toBe('drawn opposite to grape')
   })
 
-  test('calls a reversed lane drawn opposite to the anchor reversed alone, the drawing left to the hover', () => {
+  test('names both in one chip for a reversed lane drawn opposite to the anchor', () => {
     const row = rowOf(
       mateLane({ placements: runsOf([-1, -1]) }),
       2000,
@@ -222,7 +222,7 @@ describe('the label', () => {
     )
     expect(row.label).toBe('peach  Pp1:1..1,960')
     expect(row.strand).toEqual({
-      text: 'reversed vs grape',
+      text: 'reversed vs grape, drawn opposite',
       title:
         'Every run this lane draws reads on the other strand from grape, and the lane is drawn opposite to it, so its ribbons run straight.',
     })

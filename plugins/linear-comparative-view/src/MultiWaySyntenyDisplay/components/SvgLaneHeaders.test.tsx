@@ -176,3 +176,22 @@ test('a monospace export sizes the chips and cuts the label in monospace', () =>
     mono(row.changes!.text),
   )
 })
+
+test('the strand chip is left out where the label leaves it no room, so it never overlaps the changes chip', () => {
+  render(
+    <svg>
+      <SvgLaneHeaders
+        rows={[
+          {
+            ...row,
+            label: 'mate',
+            strand: { text: 'reversed vs hg38, drawn opposite', title: '' },
+          },
+        ]}
+        width={120}
+      />
+    </svg>,
+  )
+  expect(screen.queryByTestId('multiway-lane-strand')).toBeNull()
+  expect(screen.getByTestId('multiway-lane-changes')).toBeTruthy()
+})
