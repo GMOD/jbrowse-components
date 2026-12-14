@@ -122,13 +122,15 @@ describe('the tree routes the agent docs name', () => {
         trackId: string,
         options?: {
           settings?: Record<string, unknown>
+          trackSnapshot?: Record<string, unknown>
           inlineConf?: Record<string, unknown>
         },
       ) => Promise<unknown>
-      getTrack: (
-        trackId: string,
-      ) =>
-        | { activeDisplay: { configuration: AnyConfigurationModel } }
+      getTrack: (trackId: string) =>
+        | {
+            minimized: boolean
+            activeDisplay: { configuration: AnyConfigurationModel }
+          }
         | undefined
       visibleRegions: unknown[]
       tracks: { configuration: { trackId: string } }[]
@@ -264,6 +266,12 @@ describe('the tree routes the agent docs name', () => {
     })
   })
 
+  it('applies trackSnapshot to the track it launches', async () => {
+    const { view } = await overTwoAssemblies()
+    await view.launchTrack('here', { trackSnapshot: { minimized: true } })
+    expect(view.getTrack('here')?.minimized).toBe(true)
+  })
+
   it('rejects the positional form and a key outside the options record', async () => {
     const { view, shown } = await overTwoAssemblies()
     const form =
@@ -288,6 +296,10 @@ describe('the tree routes the agent docs name', () => {
       // @ts-expect-error settings written outside settings
       view.launchTrack('here', { height: 333, color: 'red' }),
     ).rejects.toThrow(`${form} height, color are not options`)
+    await expect(
+      // @ts-expect-error beta.26 named the track snapshot snapshot
+      view.launchTrack('here', { snapshot: {} }),
+    ).rejects.toThrow(`${form} snapshot is not an option`)
     expect(shown()).toEqual([])
   })
 
