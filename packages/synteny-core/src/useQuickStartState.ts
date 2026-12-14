@@ -14,6 +14,14 @@ import type { ImportFormSyntenyModel } from './SelectorTypes.ts'
 import type { SessionAssemblies } from '@jbrowse/core/util/tracks'
 
 /**
+ * A track naming more assemblies than this, such as one merged all-vs-all file,
+ * would open a view far taller than anyone reads. Quick start then asks which
+ * of its assemblies to stack, starting from the first `QUICK_START_DEFAULT_ROWS`.
+ */
+export const QUICK_START_MAX_ROWS = 4
+export const QUICK_START_DEFAULT_ROWS = 2
+
+/**
  * The Quick start / Manual mode state shared by the linear synteny and dotplot
  * import forms: which pre-configured synteny track is picked, and the assembly
  * rows it implies.
@@ -65,12 +73,23 @@ export function useQuickStartState(
   const mode = chosenMode ?? (quickTracks.length ? 'quick' : 'manual')
   const [preferredTrackId, setPreferredTrackId] = useState('')
   const [swapped, setSwapped] = useState(false)
+  // indices into the track's assemblies, so a track naming one assembly twice
+  // keeps both; held with its track so another track starts from the defaults
+  const [pick, setPick] = useState<{ trackId: string; indices: number[] }>()
 
   const trackId = pickSyntenyTrackId(preferredTrackId, quickTracks) ?? ''
   const track = quickTracks.find(t => t.trackId === trackId)
   const trackRows = track
     ? syntenyTrackRows(track, session.assemblyManager)
     : []
+
+  const manyWay = trackRows.length > QUICK_START_MAX_ROWS
+  const pickedIndices = !manyWay
+    ? trackRows.map((_, idx) => idx)
+    : pick?.trackId === trackId
+      ? pick.indices
+      : trackRows.slice(0, QUICK_START_DEFAULT_ROWS).map((_, idx) => idx)
+  const shownRows = pickedIndices.map(idx => trackRows[idx]!)
 
   return {
     quickTracks,
@@ -87,8 +106,22 @@ export function useQuickStartState(
     /** the track's own assembly order, before Swap */
     trackRows,
     swapped,
-    /** `trackRows` in the order the form should present them */
-    rows: swapped ? [...trackRows].reverse() : trackRows,
+    /** the rows Quick start opens, in the order the form should present them:
+     * all of `trackRows` unless the track is many-way and the reader picked */
+    rows: swapped ? [...shownRows].reverse() : shownRows,
+    /** a track naming more assemblies than a view should stack asks which */
+    manyWay,
+    /** indices into `trackRows` of the assemblies picked, in track order */
+    pickedIndices,
+    /** picks or drops one of `trackRows`; at least two stay picked */
+    togglePicked: (index: number) => {
+      const next = pickedIndices.includes(index)
+        ? pickedIndices.filter(i => i !== index)
+        : [...pickedIndices, index].sort((a, b) => a - b)
+      if (next.length >= QUICK_START_DEFAULT_ROWS) {
+        setPick({ trackId, indices: next })
+      }
+    },
     swap: () => {
       setSwapped(prev => !prev)
     },

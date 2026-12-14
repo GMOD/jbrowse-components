@@ -18,6 +18,7 @@ import {
   Checkbox,
   Container,
   FormControlLabel,
+  FormGroup,
   Typography,
 } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -63,6 +64,18 @@ const useStyles = makeStyles()(theme => ({
   rows: {
     width: 'fit-content',
     marginTop: theme.spacing(1),
+  },
+  // a merged track can name dozens of assemblies, so they sit in a compact grid
+  // that scrolls rather than a column as tall as the track is long
+  picker: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(11em, 1fr))',
+    maxHeight: 240,
+    overflowY: 'auto',
+    marginTop: theme.spacing(1),
+  },
+  pickerItem: {
+    margin: 0,
   },
 }))
 
@@ -154,24 +167,58 @@ const LinearSyntenyViewImportForm = observer(
           swapTitle="Reverse the row order (flips the stack top to bottom)"
           swapLabel="Reverse rows"
           quickSummary={
-            /* the rows the chosen track implies, shown where the picker is
+            <>
+              {/* the rows the chosen track implies, shown where the picker is
             rather than written into a form elsewhere on the page. A synteny
             track is queryable in either direction, so the order it implies is a
-            starting point the user can flip, not a property of the track. */
-            <Typography
-              data-testid="quick-start-rows"
-              variant="body2"
-              className={classes.rows}
-            >
+            starting point the user can flip, not a property of the track. */}
               <Typography
-                component="span"
+                data-testid="quick-start-rows"
                 variant="body2"
-                color="text.secondary"
+                className={classes.rows}
               >
-                Rows, top to bottom:
-              </Typography>{' '}
-              {quick.rows.join(', ')}
-            </Typography>
+                <Typography
+                  component="span"
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  Rows, top to bottom:
+                </Typography>{' '}
+                {quick.rows.join(', ')}
+              </Typography>
+              {quick.manyWay ? (
+                <FormGroup>
+                  <Typography variant="body2" color="text.secondary">
+                    This track names {quick.trackRows.length} assemblies; pick
+                    the ones to compare
+                  </Typography>
+                  <div className={classes.picker}>
+                    {quick.trackRows.map((name, idx) => {
+                      const picked = quick.pickedIndices.includes(idx)
+                      return (
+                        <FormControlLabel
+                          key={`${name}-${idx}`}
+                          className={classes.pickerItem}
+                          label={name}
+                          control={
+                            <Checkbox
+                              size="small"
+                              checked={picked}
+                              disabled={
+                                picked && quick.pickedIndices.length <= 2
+                              }
+                              onChange={() => {
+                                quick.togglePicked(idx)
+                              }}
+                            />
+                          }
+                        />
+                      )
+                    })}
+                  </div>
+                </FormGroup>
+              ) : null}
+            </>
           }
           manualToolbar={
             /* off unless asked for — see useChromosomeFilters. One box per row

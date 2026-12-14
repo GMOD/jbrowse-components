@@ -243,6 +243,29 @@ test('an all-vs-all track stacks every assembly it names', async () => {
   })
 })
 
+test('a track naming many assemblies asks which to stack', async () => {
+  const names = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6']
+  const { model } = await setup({
+    assemblyNames: names,
+    tracks: [syntenyTrack('many', names)],
+  })
+  expect(screen.getByTestId('quick-start-rows')).toHaveTextContent('a1, a2')
+  // the last two picked stay picked, so a comparison always has two rows
+  expect(screen.getByRole('checkbox', { name: 'a1' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('checkbox', { name: 'a5' }))
+  expect(screen.getByTestId('quick-start-rows')).toHaveTextContent('a1, a2, a5')
+  fireEvent.click(launchButton())
+  expect(launchedRows(model)).toEqual(['a1', 'a2', 'a5'])
+})
+
+test('a track naming few assemblies shows no picker', async () => {
+  await setup({
+    assemblyNames: ['hg38', 'mm39', 'rn7'],
+    tracks: [syntenyTrack('all', ['hg38', 'mm39', 'rn7'])],
+  })
+  expect(screen.queryByRole('checkbox', { name: 'hg38' })).toBeNull()
+})
+
 test('switching to Manual hands over the rows Quick start had set up', async () => {
   await setup({
     assemblyNames: ['hg38', 'mm39', 'rn7'],
