@@ -144,7 +144,8 @@ export function ScoreScaleMixin(paths: YScalePaths) {
        * The y scale's `share`, `undefined` while it names none.
        */
       get autoscaleGroup(): string | undefined {
-        return readY(self, paths, 'share') || undefined
+        const share: unknown = readY(self, paths, 'share')
+        return typeof share === 'string' && share ? share : undefined
       },
       /**
        * #getter
