@@ -139,10 +139,10 @@ digraph gpu_display_lifecycle {
   // instead, which is not a thing renderNow() touches, and renderState is
   // read by the render callback, so pointing the tick there implied the upload
   // path recomputes frame uniforms.
-  upload -> renderrun [
+  renderrun -> upload [
     label="  renderNow(): renderTick++"
     style=dashed
-    constraint=false
+    dir=back
   ]
 
   viewstate -> renderstate
@@ -150,7 +150,4 @@ digraph gpu_display_lifecycle {
   renderrun -> render
   render -> frame
   render -> drawn [label="  if it drew"]
-  // Both outputs on one rank under the lanes, so neither lands inside the GPU
-  // cluster's box and reads as another thing the HAL owns.
-  { rank=same; frame; drawn }
 }

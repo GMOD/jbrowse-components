@@ -44,12 +44,6 @@
 // That leaves ONE cluster, and it now means something a fill color could not
 // say on its own: everything inside it is the display's to write.
 //
-// `increment fetchGeneration` looks like the same case and is not. Dropping it
-// turns two SOLID in-cluster edges into two more dashed ones leaving the box, so
-// the picture pays a crossing and a label sitting on the cluster border to save
-// one node. Keeping it holds the whole rule "dashed means look again" to two
-// places, both below the chain.
-//
 // The cluster's label is left-justified AND short because the edge into the box
 // enters at the first node's horizontal centre: a label reaching that far right
 // gets struck through by the arrow, which is why fetchNeeded moved to the edge
@@ -105,13 +99,13 @@ digraph fetch_chain {
       fillcolor="#dcedc8"
     ]
     bump [
-      label=<fetch complete<br/><font point-size="9" face="Courier" color="#6b6b6b">fetchGeneration++</font>>
+      label=<fetch complete<br/><font point-size="9" face="Courier" color="#6b6b6b">fetchGeneration++</font><br/><font point-size="9">re-checks the region</font>>
       fillcolor="#dcedc8"
     ]
   }
 
   toolarge [
-    label=<halt, and offer Force load<br/><font point-size="9" face="Courier" color="#8a6d3b">regionTooLarge</font>>
+    label=<halt, and offer Force load<br/><font point-size="9" face="Courier" color="#8a6d3b">regionTooLarge</font><br/><font point-size="9">re-checks on the next settled viewport</font>>
     style="filled,dashed"
     fillcolor="#fff3e0"
   ]
@@ -126,26 +120,4 @@ digraph fetch_chain {
   stale -> commit [label="  no"]
   stale -> bump [label="  yes; discard the result"]
   commit -> bump
-
-  // Both loose ends re-enter the same debounced check, so they meet at a
-  // junction and travel back as ONE edge. Drawn as two they were two long dashed
-  // sweeps up the whole right side, which is most of what a reader sees before
-  // they see the chain — and both said the same thing anyway. What differs is
-  // only what re-fires the autorun, which the edge's own label now names.
-  reenter [shape=point, width=0.06, color="#555555"]
-  // The junction's rank comes from this one edge keeping its constraint, which
-  // puts it just below the last node of the chain. `{ rank=same; bump; reenter }`
-  // is the obvious alternative and is wrong: a rankset EJECTS its members from
-  // their cluster ("bump was already in a rankset, deleted from cluster"), which
-  // drops that node out of the green box it belongs to.
-  bump -> reenter [style=dashed, arrowhead=none]
-  // The other two are constraint=false: they close the loop but must not pull
-  // their targets back up a rank, which is what left the entry node stranded
-  // mid-graph and crossed every edge around it.
-  toolarge -> reenter [style=dashed, constraint=false, arrowhead=none]
-  reenter -> check [
-    label=<  re-evaluate<br align="left"/>  <font point-size="9">on fetch completion, or at the next settled viewport</font><br align="left"/>>
-    style=dashed
-    constraint=false
-  ]
 }
