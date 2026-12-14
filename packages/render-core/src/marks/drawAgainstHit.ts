@@ -32,7 +32,14 @@ interface RecordedOpArgs {
     x: number,
     y: number,
   ]
-  arc: [x: number, y: number, radius: number, start: number, end: number]
+  arc: [
+    x: number,
+    y: number,
+    radius: number,
+    start: number,
+    end: number,
+    counterclockwise: boolean,
+  ]
   ellipse: [
     x: number,
     y: number,
@@ -58,6 +65,7 @@ export type RecordedOp = RecordedCall & {
   fillStyle: MarkContext2D['fillStyle']
   strokeStyle: MarkContext2D['strokeStyle']
   lineWidth: number
+  lineCap: MarkContext2D['lineCap']
 }
 
 // The CTM, in Canvas2D's own `[a, b, c, d, e, f]` order. A recorder that left
@@ -141,9 +149,9 @@ export function recordingContext() {
   }
   const log = (
     call: RecordedCall,
-    { fillStyle, strokeStyle, lineWidth }: MarkContext2D,
+    { fillStyle, strokeStyle, lineWidth, lineCap }: MarkContext2D,
   ) => {
-    ops.push({ ...call, fillStyle, strokeStyle, lineWidth })
+    ops.push({ ...call, fillStyle, strokeStyle, lineWidth, lineCap })
   }
   // The transformed box of an axis-aligned rect. An axis-aligned CTM scales the
   // extents directly rather than differencing two mapped corners, so an
@@ -248,8 +256,18 @@ export function recordingContext() {
       pushPoint(cp2x, cp2y)
       pushPoint(x, y)
     },
-    arc(x: number, y: number, radius: number, start = 0, end = 2 * Math.PI) {
-      log({ op: 'arc', args: [x, y, radius, start, end] }, this)
+    arc(
+      x: number,
+      y: number,
+      radius: number,
+      start = 0,
+      end = 2 * Math.PI,
+      counterclockwise = false,
+    ) {
+      log(
+        { op: 'arc', args: [x, y, radius, start, end, counterclockwise] },
+        this,
+      )
       pushCurve(x, y, radius, radius, start, end)
     },
     ellipse(
@@ -344,6 +362,36 @@ export function fillRectOps(ops: readonly RecordedOp[]) {
         ]
       : [],
   )
+}
+
+/**
+ * Each `fill` and `stroke` among `ops`, with the `moveTo`/`lineTo` points of
+ * the path it painted: every one since the last `beginPath`, as a canvas keeps
+ * a path across paints until the next one.
+ */
+export function paintedPaths(ops: readonly RecordedOp[]) {
+  const paths: {
+    paint: 'fill' | 'stroke'
+    points: [x: number, y: number][]
+    fillStyle: MarkContext2D['fillStyle']
+    strokeStyle: MarkContext2D['strokeStyle']
+  }[] = []
+  let points: [x: number, y: number][] = []
+  for (const o of ops) {
+    if (o.op === 'beginPath') {
+      points = []
+    } else if (o.op === 'moveTo' || o.op === 'lineTo') {
+      points.push([o.args[0], o.args[1]])
+    } else if (o.op === 'fill' || o.op === 'stroke') {
+      paths.push({
+        paint: o.op,
+        points: [...points],
+        fillStyle: o.fillStyle,
+        strokeStyle: o.strokeStyle,
+      })
+    }
+  }
+  return paths
 }
 
 /** The extent of a painting, in canvas px. */
