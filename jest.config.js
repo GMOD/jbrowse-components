@@ -7,13 +7,11 @@ import remoteSuites from './config/jest/remoteSuites.cjs'
 
 const { WEB_SUITES, LOCAL_DIR, CI_ONLY } = remoteSuites
 
-// `JEST_SCOPE=local` (what `pnpm test` sets) leaves out the projects remote CI
-// runs. A config switch rather than `--ignoreProjects`, which is variadic and
-// swallows every path after it as another project name.
-const REMOTE_PROJECTS = new Set(['jbrowse-web', 'ci-only'])
-const inScope = project =>
-  process.env.JEST_SCOPE !== 'local' ||
-  !REMOTE_PROJECTS.has(project.displayName)
+// `JEST_SCOPE=local` (what `pnpm test` sets) leaves out what remote CI runs:
+// the jbrowse-web project and the `*.ci.test.*` suites. A config switch rather
+// than `--ignoreProjects`, which is variadic and swallows every path after it
+// as another project name.
+const local = process.env.JEST_SCOPE === 'local'
 
 // availableParallelism() honours the CPU affinity mask, so a run already pinned
 // to a subset of cores (taskset, a container's cpuset) sizes itself to what it
@@ -187,7 +185,6 @@ const baseConfig = {
     '<rootDir>/config/jest/testingLibraryTimeout.js',
   ],
   snapshotSerializers: ['<rootDir>/config/jest/emotionClassSerializer.cjs'],
-  testEnvironmentOptions: { url: 'http://localhost' },
 }
 
 const jsdomConfig = {
@@ -293,6 +290,7 @@ export default {
       testEnvironment: 'node',
       ...baseConfig,
       id: 'jbrowse-img',
+      roots: ['<rootDir>/products/jbrowse-img', '<rootDir>/packages/__mocks__'],
     },
     {
       // All other tests use jsdom with the fetch mock below
@@ -308,30 +306,12 @@ export default {
         '<rootDir>/products/jbrowse-img/',
         // every jbrowse-web suite but the schema-level ones, which boot nothing
         `<rootDir>/${WEB_SUITES}(?!${LOCAL_DIR})`,
-        CI_ONLY.source,
+        ...(local ? [CI_ONLY.source] : []),
         // Own lockfile/test runner (vitest), CI'd separately (lambdas job).
         '<rootDir>/products/aws/',
       ],
       ...jsdomConfig,
       id: 'jbrowse-default',
-    },
-    {
-      // The default project's `*.ci.test.*` suites, run where the default
-      // project's are, on remote CI only (config/jest/remoteSuites.cjs).
-      displayName: 'ci-only',
-      testMatch: [
-        '<rootDir>/packages/**/*.ci.test.{ts,tsx,js,jsx}',
-        '<rootDir>/products/**/*.ci.test.{ts,tsx,js,jsx}',
-        '<rootDir>/plugins/**/*.ci.test.{ts,tsx,js,jsx}',
-        '<rootDir>/example-plugins/**/*.ci.test.{ts,tsx,js,jsx}',
-      ],
-      testPathIgnorePatterns: [
-        '/dist/',
-        `<rootDir>/${WEB_SUITES}`,
-        '<rootDir>/products/aws/',
-      ],
-      ...jsdomConfig,
-      id: 'jbrowse-ci-only',
     },
     {
       // Runs on remote CI only. Narrow roots keep a second haste crawl off
@@ -345,5 +325,5 @@ export default {
       id: 'jbrowse-web',
       roots: ['<rootDir>/products/jbrowse-web', '<rootDir>/packages/__mocks__'],
     },
-  ].filter(inScope),
+  ].filter(project => !local || project.displayName !== 'jbrowse-web'),
 }

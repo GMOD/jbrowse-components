@@ -1,6 +1,6 @@
 const { createHash } = require('node:crypto')
-const { readFileSync } = require('node:fs')
-const { join, relative } = require('node:path')
+const { existsSync, readFileSync, realpathSync } = require('node:fs')
+const { dirname, join, relative } = require('node:path')
 
 // The root's babel-jest, bound to the root's Babel 8. jest-config's own copy is
 // bound to a Babel 7 that babel-preset-current-node-syntax's 7.x plugins pull
@@ -28,9 +28,13 @@ const transformer = require('babel-jest').default.createTransformer({
 //
 // - `babel.config.cjs` verbatim, since it IS the config (there is no other
 //   babel config in the tree — `rootMode: 'upward'` finds this one and stops).
-// - `pnpm-lock.yaml`, which moves whenever a preset, a plugin or babel itself
-//   does. Coarse on purpose: a dependency bump invalidating the whole cache is
-//   the version that cannot silently serve output from an older compiler.
+// - The name@version of every package the compiler is built from: babel-jest,
+//   babel, the presets and the React Compiler, with everything they depend on
+//   (browserslist and caniuse-lite included, which decide preset-env's
+//   targets), plus `@mui/material`, whose index `muiPathImports.cjs` reads.
+//   This used to be all of `pnpm-lock.yaml`, and two in three lockfile changes
+//   touch none of these packages, yet each one recompiled the whole tree cold
+//   in every project and left the old entries behind.
 // - `NO_RC`, the one env var `babel.config.cjs` branches on — it drops
 //   babel-plugin-react-compiler, so the same source compiles two ways.
 //
@@ -38,6 +42,56 @@ const transformer = require('babel-jest').default.createTransformer({
 // key. That is deliberate: entries are then valid in any checkout, so the
 // `cacheDirectory` can be shared and an agent worktree starts warm instead of
 // paying the whole cold transform again.
+// Node's lookup without `exports`, which hides `package.json` in some packages.
+// Under pnpm a package's dependencies are its siblings in the store, so walking
+// up from its real path finds the copy it actually loads.
+function findPackageJson(name, fromDir) {
+  for (let dir = fromDir; ; dir = dirname(dir)) {
+    const candidate = join(dir, 'node_modules', name, 'package.json')
+    if (existsSync(candidate)) {
+      return realpathSync(candidate)
+    }
+    if (dirname(dir) === dir) {
+      return undefined
+    }
+  }
+}
+
+function compilerPackages(root) {
+  const versions = new Map()
+  const visit = (name, fromDir) => {
+    const file = name.startsWith('@types/')
+      ? undefined
+      : findPackageJson(name, fromDir)
+    if (file && !versions.has(file)) {
+      const pkg = JSON.parse(readFileSync(file, 'utf8'))
+      versions.set(file, `${pkg.name}@${pkg.version}`)
+      for (const dep of Object.keys({
+        ...pkg.dependencies,
+        ...pkg.optionalDependencies,
+        ...pkg.peerDependencies,
+      })) {
+        visit(dep, dirname(file))
+      }
+    }
+  }
+  for (const name of [
+    'babel-jest',
+    '@babel/core',
+    '@babel/preset-env',
+    '@babel/preset-react',
+    '@babel/preset-typescript',
+    'babel-plugin-react-compiler',
+  ]) {
+    visit(name, root)
+  }
+  const mui = findPackageJson('@mui/material', root)
+  const muiVersion = mui
+    ? `@mui/material@${JSON.parse(readFileSync(mui, 'utf8')).version}`
+    : ''
+  return [...new Set(versions.values()), muiVersion].sort().join('\n')
+}
+
 function fingerprint() {
   const root = join(__dirname, '..', '..')
   const read = f => {
@@ -59,7 +113,7 @@ function fingerprint() {
       .update('\0')
       .update(read('config/jest/muiPathImports.cjs'))
       .update('\0')
-      .update(read('pnpm-lock.yaml'))
+      .update(compilerPackages(root))
       .update('\0')
       .update(process.env.NO_RC ?? '')
       .update('\0')

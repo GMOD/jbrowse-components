@@ -46,18 +46,17 @@ its argument and accepts only its own realm's Blob. One realm has to own a type
 the DOM APIs consume; fill the methods it is missing rather than replacing it.
 `jsdomRealms.test.ts` pins both halves, including what the choice costs.
 
-## Console warning filters
+## Console output fails the test
 
-`console.js` filters expected warnings at test startup to keep test output
-clean. Warnings are filtered _globally_ rather than per-test because the jest
-wrapper captures `originalWarn` in a closure — per-test
-`jest.spyOn(console, 'warn')` spies cannot intercept warnings that bypass
-through the captured reference.
+A test that writes to the console fails: `consoleGate.js` reads what got past
+`console.js` after each test and after the file. `console.js` filters only
+output no one test causes, React's act() warnings and the GPU backend ladder's
+diagnostics.
 
-To silence an expected warning: add a string check to the `console.warn` filter
-in `console.js` (e.g. `r.includes('your warning text')`). Document in the code
-why it's expected (e.g., "ldToIndex.test.ts: index SNP not found is the expected
-test case").
+A test whose output is expected spies on the console and asserts the message:
+`jest.spyOn(console, 'warn').mockImplementation(() => {})` replaces the
+recorder, so the gate never sees it. Don't add a test's message to the run-wide
+filter.
 
 ## Emotion class hashes are normalized out of DOM snapshots
 
