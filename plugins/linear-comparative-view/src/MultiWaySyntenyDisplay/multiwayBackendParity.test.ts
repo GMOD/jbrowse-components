@@ -1,6 +1,7 @@
 import { MockHal } from '@jbrowse/render-core/hal'
 import { paintMarkBlocks } from '@jbrowse/render-core/marks'
 import { GpuMarkBackend } from '@jbrowse/render-core/marks/backend'
+import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 import { sharedBackendKey } from '@jbrowse/render-core/sharedBackendKey'
 
 import { rectShader as featureGlyphShader } from '../../../features/src/LinearBasicDisplay/passes/index.ts'
@@ -23,7 +24,6 @@ import type {
   MultiWayRenderState,
   RibbonLayer,
 } from './multiwayRenderTypes.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 
 const MULTIWAY_PASSES = MULTIWAY_MARKS.map(m => m.pass)
 const RIBBON_KEY = sharedBackendKey('ribbons:0')
@@ -103,30 +103,13 @@ const state: MultiWayRenderState = {
   ]),
 }
 
-function drawMultiWay(ctx: Ctx2D, s: MultiWayRenderState) {
+function drawMultiWay(s: MultiWayRenderState) {
+  const { ctx, ops } = recordingContext()
   paintMarkBlocks(ctx, MULTIWAY_MARKS, cells, multiwayBlocks(s), s)
-}
-
-interface Call {
-  method: string
-  args: number[]
-}
-
-function recordingCtx() {
-  const calls: Call[] = []
-  const ctx = new Proxy(
-    {},
-    {
-      get: (_target, prop: string) =>
-        prop === 'calls'
-          ? calls
-          : (...args: unknown[]) => {
-              calls.push({ method: prop, args: args as number[] })
-            },
-      set: () => true,
-    },
-  ) as Ctx2D & { calls: Call[] }
-  return ctx
+  return {
+    fillRects: ops.flatMap(o => (o.op === 'fillRect' ? [o.args] : [])),
+    moveTos: ops.flatMap(o => (o.op === 'moveTo' ? [o.args] : [])),
+  }
 }
 
 function gpuFrame(renderState = state) {
@@ -142,18 +125,17 @@ function gpuFrame(renderState = state) {
 }
 
 test('a glyph lands at the same px on both backends: the drag rides the layer transform alone', () => {
-  const ctx = recordingCtx()
-  drawMultiWay(ctx, state)
-  const fill = ctx.calls.find(c => c.method === 'fillRect')!
-  expect(fill.args[0]).toBe(500 + DRAG)
-  expect(fill.args[1]).toBe(120)
+  const painted = drawMultiWay(state)
+  const fill = painted.fillRects[0]!
+  expect(fill[0]).toBe(500 + DRAG)
+  expect(fill[1]).toBe(120)
 
   // the line rides the box's centre, snapped to a half pixel
-  const stroke = ctx.calls.find(
-    c => c.method === 'moveTo' && Math.abs(c.args[1]! - GLYPH_CENTRE) <= 1,
+  const stroke = painted.moveTos.find(
+    ([, y]) => Math.abs(y - GLYPH_CENTRE) <= 1,
   )!
-  expect(stroke.args[0]).toBe(400 + DRAG)
-  expect(stroke.args[1]).toBeGreaterThan(fill.args[1]!)
+  expect(stroke[0]).toBe(400 + DRAG)
+  expect(stroke[1]).toBeGreaterThan(fill[1])
 
   const { hal } = gpuFrame()
   const rectDraw = hal.draws().find(d => d.passId === 'rect')!
@@ -169,11 +151,10 @@ test('a glyph lands at the same px on both backends: the drag rides the layer tr
 })
 
 test('a ribbon projects through the same pan on both backends', () => {
-  const ctx = recordingCtx()
-  drawMultiWay(ctx, state)
-  const move = ctx.calls.find(c => c.method === 'moveTo')!
-  expect(move.args[0]).toBe(100 + DRAG)
-  expect(move.args[1]).toBe(30)
+  const painted = drawMultiWay(state)
+  const move = painted.moveTos[0]!
+  expect(move[0]).toBe(100 + DRAG)
+  expect(move[1]).toBe(30)
 
   const { hal } = gpuFrame()
   const fill = hal.draws().find(d => d.passId === 'fillStraight')!
@@ -261,13 +242,12 @@ describe('a scrolled stack shifts every layer by the same offset', () => {
   const scrolled = { ...state, scrollTopPx: SCROLL }
 
   test('on Canvas2D', () => {
-    const ctx = recordingCtx()
-    drawMultiWay(ctx, scrolled)
-    const fill = ctx.calls.find(c => c.method === 'fillRect')!
-    expect(fill.args[0]).toBe(500 + DRAG)
-    expect(fill.args[1]).toBe(GLYPH_TOP - SCROLL)
-    const move = ctx.calls.find(c => c.method === 'moveTo')!
-    expect(move.args[1]).toBe(30 - SCROLL)
+    const painted = drawMultiWay(scrolled)
+    const fill = painted.fillRects[0]!
+    expect(fill[0]).toBe(500 + DRAG)
+    expect(fill[1]).toBe(GLYPH_TOP - SCROLL)
+    const move = painted.moveTos[0]!
+    expect(move[1]).toBe(30 - SCROLL)
   })
 
   test('on the GPU', () => {
@@ -301,9 +281,8 @@ describe('a ribbon with one end off the canvas', () => {
   }
 
   test('draws on Canvas2D', () => {
-    const ctx = recordingCtx()
-    drawMultiWay(ctx, offLeft)
-    expect(ctx.calls.find(c => c.method === 'moveTo')!.args[0]).toBe(-400)
+    const painted = drawMultiWay(offLeft)
+    expect(painted.moveTos[0]![0]).toBe(-400)
   })
 
   test('reaches the GPU cull with the same overdraw', () => {
@@ -353,12 +332,11 @@ describe.each([
   const drawn = (px: number) => map.scale * px + map.offset + DRAG
 
   test('a glyph lands where the map puts it on both backends', () => {
-    const ctx = recordingCtx()
-    drawMultiWay(ctx, moving)
-    const fill = ctx.calls.find(c => c.method === 'fillRect')!
+    const painted = drawMultiWay(moving)
+    const fill = painted.fillRects[0]!
     const [x1, x2] = [drawn(500), drawn(560)].sort((a, b) => a - b)
-    expect(fill.args[0]).toBeCloseTo(x1!, 6)
-    expect(fill.args[2]).toBeCloseTo(x2! - x1!, 6)
+    expect(fill[0]).toBeCloseTo(x1!, 6)
+    expect(fill[2]).toBeCloseTo(x2! - x1!, 6)
 
     const { hal } = gpuFrame(moving)
     const u = hal.uniformsOf(hal.draws().find(d => d.passId === 'rect')!)!
@@ -370,10 +348,9 @@ describe.each([
   })
 
   test('the ribbon edge on that lane moves with it, the other edge stays', () => {
-    const ctx = recordingCtx()
-    drawMultiWay(ctx, moving)
-    const move = ctx.calls.find(c => c.method === 'moveTo')!
-    expect(move.args[0]).toBe(100 + DRAG)
+    const painted = drawMultiWay(moving)
+    const move = painted.moveTos[0]!
+    expect(move[0]).toBe(100 + DRAG)
 
     const { hal } = gpuFrame(moving)
     const u = hal.uniformsOf(

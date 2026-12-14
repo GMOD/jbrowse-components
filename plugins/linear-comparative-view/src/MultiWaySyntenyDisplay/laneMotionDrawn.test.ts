@@ -1,5 +1,10 @@
 import { MORPH_DURATION_MS, SimpleFeature } from '@jbrowse/core/util'
 import { paintMarkBlocks } from '@jbrowse/render-core/marks'
+import {
+  fillRectOps,
+  paintedPaths,
+  recordingContext,
+} from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import { LaneGene } from './geneGlyph.ts'
 import { buildLanes, laneGeometry } from './laneStack.ts'
@@ -13,7 +18,6 @@ import type { LaneDecision } from './laneDecision.ts'
 import type { RowFrame } from './layoutMultiWay.ts'
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
 import type { AnimationMode } from '@jbrowse/core/util'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 
 const A = 'volvox'
 const B = 'volvox_random'
@@ -93,24 +97,8 @@ function redecide(
   display.setLaneFrames(decisions)
 }
 
-interface Call {
-  method: string
-  args: number[]
-}
-
 function picture(display: MultiWaySyntenyDisplayModel) {
-  const calls: Call[] = []
-  const ctx = new Proxy(
-    {},
-    {
-      get:
-        (_target, method: string) =>
-        (...args: number[]) => {
-          calls.push({ method, args })
-        },
-      set: () => true,
-    },
-  ) as Ctx2D
+  const { ctx, ops } = recordingContext()
   paintMarkBlocks(
     ctx,
     MULTIWAY_MARKS,
@@ -119,34 +107,26 @@ function picture(display: MultiWaySyntenyDisplayModel) {
     display.renderState,
   )
   const width = display.canvasWidthPx
-  const rects = calls
-    .filter(c => c.method === 'fillRect')
-    .flatMap(({ args }) => {
-      const [x, y, w, h] = args as [number, number, number, number]
-      const x1 = Math.max(0, x)
-      const x2 = Math.min(width, x + w)
-      return x2 > x1 ? [[x1, x2, y, h]] : []
-    })
+  const rects = fillRectOps(ops).flatMap(({ x, y, w, h }) => {
+    const x1 = Math.max(0, x)
+    const x2 = Math.min(width, x + w)
+    return x2 > x1 ? [[x1, x2, y, h]] : []
+  })
   // a ribbon is a closed four-corner path, an arrowhead a three-corner one
-  const ribbons: number[][] = []
-  const heads: number[][] = []
-  let path: number[] = []
-  for (const { method, args } of calls) {
-    if (method === 'beginPath') {
-      path = []
-    } else if (method === 'moveTo' || method === 'lineTo') {
-      path.push(args[0]!, args[1]!)
-    } else if (method === 'fill' && path.length === 8) {
-      ribbons.push(path)
-    } else if (
-      method === 'fill' &&
-      path.length === 6 &&
-      Math.max(path[0]!, path[4]!) > 0 &&
-      Math.min(path[0]!, path[4]!) < width
-    ) {
-      heads.push(path)
-    }
-  }
+  const filled = paintedPaths(ops)
+    .filter(p => p.paint === 'fill')
+    .map(p => p.points)
+  const ribbons = filled
+    .filter(points => points.length === 4)
+    .map(p => p.flat())
+  const heads = filled
+    .filter(
+      points =>
+        points.length === 3 &&
+        Math.max(points[0]![0], points[2]![0]) > 0 &&
+        Math.min(points[0]![0], points[2]![0]) < width,
+    )
+    .map(p => p.flat())
   return { rects, ribbons, heads }
 }
 
