@@ -299,6 +299,9 @@ function migrateReadKeys(
   return [...read]
 }
 
+// A sidecar key a shorthand expands only beside its `uri`
+const SHORTHAND_CONTEXT: Snap = { uri: 'probe' }
+
 // A legacy key the schema's own preProcessSnapshot lifts rather than `retired`
 function preProcessedKeyRows(
   deps: MigrationDeps,
@@ -316,17 +319,31 @@ function preProcessedKeyRows(
   )
   for (const key of deps.manifest[group]?.[element.name]?.legacyKeys ?? []) {
     if (pre && !(key in retired) && !readByMigrate.has(key)) {
-      const lift: Lift = value => {
-        const { [key]: _gone, ...rest } = pre({ [key]: value }) as Snap
-        return rest
-      }
+      const liftBeside =
+        (context: Snap): Lift =>
+        value => {
+          const { [key]: _gone, ...rest } = pre({
+            ...context,
+            [key]: value,
+          }) as Snap
+          return rest
+        }
+      const alone = landings(deps, meta, key, liftBeside({}))
       rows.push({
         group,
         owners: [element.name],
         key,
         kind: 'key',
         session: false,
-        lands: landings(deps, meta, key, lift),
+        lands: alone.length
+          ? alone
+          : landings(
+              deps,
+              meta,
+              key,
+              liftBeside(SHORTHAND_CONTEXT),
+              pre(SHORTHAND_CONTEXT),
+            ),
       })
     }
   }

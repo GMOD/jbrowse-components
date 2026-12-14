@@ -1,6 +1,7 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 
 import mafConfigSchema from '../BgzipMafAdapter/configSchema.ts'
+import tabixConfigSchema from '../MafTabixAdapter/configSchema.ts'
 import configSchema from './configSchema.ts'
 
 import type { AnyConfigurationSchemaType } from '@jbrowse/core/configuration'
@@ -56,4 +57,21 @@ describe('BgzipTaffyAdapter configSchema', () => {
       })
     },
   )
+
+  test.each<[string, AnyConfigurationSchemaType]>([
+    ['BgzipTaffyAdapter', configSchema],
+    ['MafTabixAdapter', tabixConfigSchema],
+  ])('%s expands a v4 relative nhUri against baseUri', (type, schema) => {
+    const conf = schema.create({
+      type,
+      uri: 'aln.gz',
+      nhUri: 'aln.nh',
+      baseUri: 'https://example.com/config.json',
+    })
+    expect(readConfObject(conf, 'treeLocation')).toEqual({
+      uri: 'aln.nh',
+      baseUri: 'https://example.com/config.json',
+      locationType: 'UriLocation',
+    })
+  })
 })

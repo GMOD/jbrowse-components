@@ -57,3 +57,4 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | Key | On load |
 | --- | --- |
 | `nhLocation` | moved into a current slot |
+| `nhUri` | moved into a current slot |

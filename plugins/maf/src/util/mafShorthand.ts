@@ -14,17 +14,19 @@ export function expandMafShorthand(
   index: (snap: Snapshot) => Snapshot,
   indexKeys: readonly string[] = [],
 ) {
+  // @deprecated `nhUri`, jbrowse-plugin-mafviewer 1.6.1's spelling: write `tree`
+  const tree = snap.tree ?? snap.nhUri
   return snap.uri
     ? fillLocations(
         snap,
         {
-          ...(snap.tree
-            ? { treeLocation: { uri: snap.tree, baseUri: snap.baseUri } }
+          ...(tree
+            ? { treeLocation: { uri: tree, baseUri: snap.baseUri } }
             : {}),
           [gzSlot]: { uri: snap.uri, baseUri: snap.baseUri },
           ...index(snap),
         },
-        ['tree', ...indexKeys],
+        ['tree', 'nhUri', ...indexKeys],
       )
     : snap
 }
