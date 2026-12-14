@@ -299,7 +299,7 @@ test('mate lane genes follow the lanes when the anchor fetch fails', async () =>
   display.lgv.zoomTo(display.lgv.bpPerPx / 2)
   await until(() => display.error !== undefined)
   expect(display.laneLinksFetchSpecs.length).toBeGreaterThan(0)
-  await until(() => mateGenes.length === askedMates + 2)
+  await until(() => mateGenes.length >= askedMates + 2)
   await until(() =>
     display.laneGenesFetchSpecs.every(
       spec => display.laneGenes.held.get(spec.lane)?.key === spec.key,
@@ -308,6 +308,26 @@ test('mate lane genes follow the lanes when the anchor fetch fails', async () =>
   expect(error).toHaveBeenCalled()
   error.mockRestore()
 })
+
+test.each([
+  ['the anchor', 'volvox'],
+  ['a mate', MATE],
+])(
+  'held lane genes settle when only %s lane has a gene track',
+  async (_side, assemblyName) => {
+    const { display } = createDisplayWithSession({
+      trackAssemblyNames: ['volvox', MATE],
+      geneTracks: [{ trackId: 'genes', assemblyNames: [assemblyName] }],
+      rpc: async name => (name === 'MultiWayGetFeatures' ? orthologs : []),
+    })
+    await until(() => display.laneGenes.held.has(assemblyName))
+    await pastDebounce()
+    const settled = display.laneGenes
+    await pastDebounce()
+    await pastDebounce()
+    expect(display.laneGenes).toBe(settled)
+  },
+)
 
 test('a lane fetch in flight is superseded once a new lane is stale', async () => {
   const { display, signals, live } = await stalledDisplay()

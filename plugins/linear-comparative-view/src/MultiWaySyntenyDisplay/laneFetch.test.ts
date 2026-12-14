@@ -216,9 +216,7 @@ describe('an empty landing', () => {
   }
 
   test('drops every held lane, a pair held under a current key included', () => {
-    expect(landLaneFetch(state, new Map(), [], 'anchor', true).held.size).toBe(
-      0,
-    )
+    expect(landLaneFetch(state, new Map(), [], 'anchor').held.size).toBe(0)
   })
 
   test('keeps the anchor it landed for, so nothing is awaited or claimed', () => {
@@ -230,7 +228,7 @@ describe('an empty landing', () => {
   test('is not this: a pair scrolled out while another is asked for stays held', () => {
     const asked = [{ lane: 'b|c', key: 'w1', assemblyName: 'b' }]
     expect([
-      ...landLaneFetch(state, new Map(), asked, 'anchor', true).held.keys(),
+      ...landLaneFetch(state, new Map(), asked, 'anchor', asked).held.keys(),
     ]).toEqual(['a|b', 'b|c'])
   })
 })

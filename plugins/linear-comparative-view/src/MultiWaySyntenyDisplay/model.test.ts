@@ -494,6 +494,66 @@ test('a lane pair whose ribbons failed lets lane genes go ahead', () => {
   expect(display.laneLinksLanded).toBe(true)
 })
 
+test('a lane scrolled away and back shows the genes it held for the same window', () => {
+  const mates = ['volvox_random', 'volvox_ins']
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', ...mates],
+    geneTracks: ['volvox', ...mates].map(assemblyName => ({
+      trackId: `${assemblyName}_genes`,
+      assemblyNames: [assemblyName],
+    })),
+  })
+  display.lgv.setDisplayedRegions([
+    { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
+  ])
+  display.setFeatures(
+    mates.map(mate => mateRecord(mate, mate)),
+    'volvox',
+  )
+  display.setLaneFrames(
+    new Map(mates.map(mate => [mate, decisionOn('ctgB', 200)])),
+  )
+  display.setHeight(20)
+  const land = () => {
+    display.setLaneGenes(
+      new Map(
+        display.laneGenesFetchSpecs.map(spec => [
+          spec.lane,
+          { key: spec.key, genes: [] },
+        ]),
+      ),
+      display.laneGenesFetchSpecs,
+      display.anchorAssemblyName,
+      display.laneGenesWindowSpecs,
+    )
+  }
+  const asked = () => display.laneGenesFetchSpecs.map(spec => spec.lane)
+  display.setScrollTop(1e9)
+  expect(asked()).toContain('volvox_ins')
+  land()
+  const held = display.laneGenes.held.get('volvox_ins')
+
+  display.setScrollTop(0)
+  expect(asked()).not.toContain('volvox_ins')
+  land()
+  expect(display.laneGenes.held.get('volvox_ins')).toBe(held)
+
+  display.setScrollTop(1e9)
+  expect(
+    display.laneGenesFetchSpecs.every(
+      spec => display.laneGenes.held.get(spec.lane)?.key === spec.key,
+    ),
+  ).toBe(true)
+  expect(display.laneGenes.held.get('volvox_ins')).toBe(held)
+
+  display.setScrollTop(0)
+  display.setLaneFrames(
+    new Map(mates.map(mate => [mate, decisionOn('ctgA', 200)])),
+  )
+  land()
+  expect(display.laneGenes.held.has('volvox_ins')).toBe(false)
+})
+
 test('lane links are asked for only between lanes the session holds', () => {
   const display = createDisplay()
   const nameless = (id: string, mateAssembly: string) =>

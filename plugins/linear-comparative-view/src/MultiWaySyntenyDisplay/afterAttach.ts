@@ -34,7 +34,6 @@ import type {
   LaneFetchInFlight,
   LaneFetchSpec,
   LaneFetchState,
-  LaneGenesFetchSpec,
   LaneLinksFetchSpec,
 } from './laneFetch.ts'
 import type { HeldLaneLayer } from './laneLayers.ts'
@@ -283,10 +282,13 @@ function installLaneFetch<Spec extends LaneFetchSpec, Result extends HeldLane>(
     empty,
     commit,
     ready = () => true,
+    owns = () => true,
   }: {
     name: string
     /** a tracked skip beside the minimized and moving ones */
     ready?: () => boolean
+    /** the held lanes this fetch answers for, where another shares its state */
+    owns?: (lane: string) => boolean
     fetchSpecs: () => Spec[]
     state: () => LaneFetchState<HeldLane>
     fetchOne: (spec: Spec, ctx: FetchContext) => Promise<Result>
@@ -311,7 +313,7 @@ function installLaneFetch<Spec extends LaneFetchSpec, Result extends HeldLane>(
       const current = state()
       const stale = staleLaneSpecs(specs, current)
       const anchor = self.anchorAssemblyName
-      return specs.length > 0 || current.held.size > 0
+      return specs.length > 0 || [...current.held.keys()].some(owns)
         ? { specs, stale, anchor }
         : undefined
     },
@@ -497,19 +499,20 @@ function installLaneGenesFetch(
   viewStill: () => boolean,
   {
     name,
-    fetchSpecs,
+    owns,
     ready,
   }: {
     name: string
-    fetchSpecs: () => LaneGenesFetchSpec[]
+    owns: (lane: string) => boolean
     ready: () => boolean
   },
 ) {
   installLaneFetch(self, viewStill, {
     name,
-    fetchSpecs,
+    fetchSpecs: () => self.laneGenesFetchSpecs.filter(spec => owns(spec.lane)),
     state: () => self.laneGenes,
     ready,
+    owns,
     fetchOne: async (spec, ctx) => {
       const features = await ctx.callRpc('CoreGetFeatures', {
         adapterConfig: spec.adapterConfig,
@@ -533,7 +536,12 @@ function installLaneGenesFetch(
     },
     empty: spec => ({ key: spec.key, genes: [] }),
     commit: (byLane, _specs, anchor) => {
-      self.setLaneGenes(byLane, self.laneGenesFetchSpecs, anchor)
+      self.setLaneGenes(
+        byLane,
+        self.laneGenesFetchSpecs,
+        anchor,
+        self.laneGenesWindowSpecs,
+      )
     },
   })
 }
@@ -581,18 +589,12 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
 
   installLaneGenesFetch(self, viewStill, {
     name: 'MultiWayAnchorGenes',
-    fetchSpecs: () =>
-      self.laneGenesFetchSpecs.filter(
-        spec => spec.lane === self.anchorAssemblyName,
-      ),
+    owns: lane => lane === self.anchorAssemblyName,
     ready: () => true,
   })
   installLaneGenesFetch(self, viewStill, {
     name: 'MultiWayLaneGenes',
-    fetchSpecs: () =>
-      self.laneGenesFetchSpecs.filter(
-        spec => spec.lane !== self.anchorAssemblyName,
-      ),
+    owns: lane => lane !== self.anchorAssemblyName,
     ready: () => self.laneLinksLanded,
   })
 

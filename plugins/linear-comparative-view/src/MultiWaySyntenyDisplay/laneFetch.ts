@@ -144,36 +144,38 @@ export function inFlightAnswers(
 }
 
 /**
- * Drops a lane no spec names, held or fetched; with `keepCurrentKeys`, one
- * under a key a spec still carries stays, as a scrolled-out pair does
+ * Drops a lane no spec names, held or fetched, unless its key is one a `kept`
+ * spec carries, as a scrolled-out pair's is. A landing that changes nothing
+ * returns `state` itself, so no observer wakes.
  */
 export function landLaneFetch<Held extends HeldLane>(
   state: LaneFetchState<Held>,
   fetched: ReadonlyMap<string, Held>,
   specs: LaneFetchSpec[],
   anchor: string,
-  keepCurrentKeys = false,
+  kept: readonly LaneFetchSpec[] = [],
 ): LaneFetchState<Held> {
   const current = new Set(specs.map(spec => spec.lane))
-  const keys = new Set(keepCurrentKeys ? specs.map(spec => spec.key) : [])
+  const keys = new Set(kept.map(spec => spec.key))
   const named = ([lane, result]: [string, Held]) =>
     current.has(lane) || keys.has(result.key)
-  const landed = {
-    held: new Map([
-      ...[...state.held].filter(named),
-      ...[...fetched].filter(named),
-    ]),
-    landed: true,
-  }
+  const held = new Map([
+    ...[...state.held].filter(named),
+    ...[...fetched].filter(named),
+  ])
   const covers = specsCoverMate(specs, anchor)
-  return {
-    ...landed,
-    landedFor: covers ? anchor : state.landedFor,
-    answeredFor:
-      covers && staleLaneSpecs(specs, landed).length === 0
-        ? anchor
-        : state.answeredFor,
-  }
+  const landedFor = covers ? anchor : state.landedFor
+  const answeredFor =
+    covers && staleLaneSpecs(specs, { held, landed: true }).length === 0
+      ? anchor
+      : state.answeredFor
+  const unchanged =
+    state.landed &&
+    landedFor === state.landedFor &&
+    answeredFor === state.answeredFor &&
+    held.size === state.held.size &&
+    [...held].every(([lane, result]) => state.held.get(lane) === result)
+  return unchanged ? state : { held, landed: true, landedFor, answeredFor }
 }
 
 /** each current spec whose held answer is a failure, with that answer */

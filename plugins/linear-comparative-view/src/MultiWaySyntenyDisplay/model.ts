@@ -630,15 +630,23 @@ export function stateModelFactory(
         },
         /**
          * #action
-         * `specs` are the lanes current as the run lands, and `anchor` the
-         * one the run was issued under
+         * `specs` are the lanes current as the run lands, `anchor` the one
+         * the run was issued under, and `kept` the lanes further off whose
+         * genes stay while their window does
          */
         setLaneGenes(
           fetched: ReadonlyMap<string, HeldLaneGenes>,
           specs: LaneFetchSpec[],
           anchor: string,
+          kept: readonly LaneFetchSpec[] = [],
         ) {
-          self.laneGenes = landLaneFetch(self.laneGenes, fetched, specs, anchor)
+          self.laneGenes = landLaneFetch(
+            self.laneGenes,
+            fetched,
+            specs,
+            anchor,
+            kept,
+          )
         },
         /** #action */
         setLaneLayerData(
@@ -664,7 +672,7 @@ export function stateModelFactory(
             fetched,
             specs,
             anchor,
-            true,
+            specs,
           )
           for (const { links } of fetched.values()) {
             observeRibbonFeatures(links)
@@ -1889,21 +1897,27 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
+       * every framed lane's, near the screen or not; a lane scrolled off keeps
+       * the genes it holds under one of these
+       */
+      get laneGenesWindowSpecs(): LaneGenesFetchSpec[] {
+        return laneGenesFetchSpecsOf({
+          windows: self.laneWindows,
+          adapters: self.laneGeneAdapters,
+          tracks: self.laneGeneTrackEntries,
+        })
+      },
+      /**
+       * #getter
        * the anchor lane's, and each mate lane's near the screen, so genes for
        * lanes further off fetch as they come near
        */
       get laneGenesFetchSpecs(): LaneGenesFetchSpec[] {
         const near = this.nearScreenLanes
         const anchor = self.anchorAssemblyName
-        return laneGenesFetchSpecsOf({
-          windows: new Map(
-            [...self.laneWindows].filter(
-              ([lane]) => lane === anchor || near.has(lane),
-            ),
-          ),
-          adapters: self.laneGeneAdapters,
-          tracks: self.laneGeneTrackEntries,
-        })
+        return this.laneGenesWindowSpecs.filter(
+          spec => spec.lane === anchor || near.has(spec.lane),
+        )
       },
       /**
        * #getter
@@ -2919,12 +2933,20 @@ export function stateModelFactory(
        * the deletion box across a hole
        */
       get laneSequenceScales(): ColorScale[] {
+        const asked = new Map(
+          self.laneGenesFetchSpecs.map(spec => [spec.lane, spec.key]),
+        )
+        const geneless = (lane: string) => {
+          const key = asked.get(lane)
+          const held = self.laneGenes.held.get(lane)
+          return (key === undefined || held?.key === key) && !held?.genes.length
+        }
         return laneSequenceKey(
           self.laneStack.lanes.filter(
             lane =>
               drawsSequenceBar(lane) &&
               self.nearScreenLanes.has(lane.assemblyName) &&
-              !self.laneGenes.held.get(lane.assemblyName)?.genes.length,
+              geneless(lane.assemblyName),
           ),
           headerDeclaresHaplotypeLanes(self.adapterHeader)
             ? 'haplotype'
