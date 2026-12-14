@@ -1,11 +1,11 @@
 {
   "main": {
-    "bytes": 8590891,
+    "bytes": 8590898,
     "uiBytes": 2395032,
     "modules": 2222
   },
   "worker": {
-    "bytes": 5902705,
+    "bytes": 5902712,
     "uiBytes": 570814,
     "modules": 1336
   },
