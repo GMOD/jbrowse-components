@@ -140,4 +140,8 @@ export type {
 export { type WiggleGpuDisplayModel } from './displayModel.ts'
 
 export { collectWiggleTransferables } from './transferables.ts'
-export { yScaleSchema } from './yScaleConfigSchema.ts'
+export {
+  yScaleSchema,
+  yScaleSchemaOptions,
+  yScaleSlots,
+} from './yScaleConfigSchema.ts'

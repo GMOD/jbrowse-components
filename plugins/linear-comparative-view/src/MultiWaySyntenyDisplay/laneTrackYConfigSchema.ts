@@ -1,5 +1,13 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
-import { yScaleSchema } from '@jbrowse/wiggle-core'
+import { yScaleSchemaOptions, yScaleSlots } from '@jbrowse/wiggle-core'
+
+function laneYScaleSchema() {
+  return ConfigurationSchema(
+    'YScale',
+    yScaleSlots({ fenceQuantile: 0.99 }),
+    yScaleSchemaOptions,
+  )
+}
 
 /**
  * #config MultiWayLaneTrackY
@@ -22,7 +30,7 @@ export const laneTrackYSchema = ConfigurationSchema(
      * The scale every lane's strip draws through, a [YScale](../yscale) with
      * no `share`, starting at a 0.99 fence.
      */
-    scale: yScaleSchema({ fenceQuantile: 0.99, shareable: false }),
+    scale: laneYScaleSchema(),
   },
   { closed: true },
 )
