@@ -1,4 +1,6 @@
 import {
+  keptUnderLaneSpecs,
+  keptUnderSpecKeys,
   landLaneFetch,
   laneFetchAwaits,
   laneGenesFetchSpecsOf,
@@ -228,7 +230,55 @@ describe('an empty landing', () => {
   test('is not this: a pair scrolled out while another is asked for stays held', () => {
     const asked = [{ lane: 'b|c', key: 'w1', assemblyName: 'b' }]
     expect([
-      ...landLaneFetch(state, new Map(), asked, 'anchor', asked).held.keys(),
+      ...landLaneFetch(
+        state,
+        new Map(),
+        asked,
+        'anchor',
+        keptUnderSpecKeys(asked),
+      ).held.keys(),
     ]).toEqual(['a|b', 'b|c'])
+  })
+})
+
+describe('a landing', () => {
+  const asked = [
+    { lane: 'a', key: 'k', assemblyName: 'a' },
+    { lane: 'b', key: 'k', assemblyName: 'b' },
+  ]
+  const state = {
+    held: new Map([
+      ['a', { key: 'k' }],
+      ['b', { key: 'k' }],
+    ]),
+    landed: true,
+    landedFor: 'anchor',
+    answeredFor: 'anchor',
+  }
+
+  test('that changes nothing returns the state it was given', () => {
+    expect(landLaneFetch(state, new Map(), asked, 'anchor')).toBe(state)
+  })
+
+  test('keeps a gene lane only where its own lane asks for that key', () => {
+    const [onA] = asked
+    expect([
+      ...landLaneFetch(
+        state,
+        new Map(),
+        [],
+        'anchor',
+        keptUnderLaneSpecs([onA!]),
+      ).held.keys(),
+    ]).toEqual(['a'])
+    expect([
+      ...landLaneFetch(
+        state,
+        new Map(),
+        [],
+        'anchor',
+        keptUnderSpecKeys([onA!]),
+      ).held.keys(),
+    ]).toEqual(['a', 'b'])
   })
 })

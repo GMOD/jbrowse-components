@@ -120,7 +120,7 @@ export interface LaneFetchInFlight {
   asked: ReadonlySet<string>
 }
 
-function askedKey(spec: LaneFetchSpec) {
+function askedKey(spec: Pick<LaneFetchSpec, 'lane' | 'key'>) {
   return `${spec.lane}|${spec.key}`
 }
 
@@ -143,22 +143,35 @@ export function inFlightAnswers(
   )
 }
 
+export type KeptLanes = (lane: string, held: HeldLane) => boolean
+
+/** a held answer under any key one of `specs` carries, on whichever lane */
+export function keptUnderSpecKeys(specs: readonly LaneFetchSpec[]): KeptLanes {
+  const keys = new Set(specs.map(spec => spec.key))
+  return (_lane, held) => keys.has(held.key)
+}
+
+/** a held answer its own lane's spec among `specs` still asks for */
+export function keptUnderLaneSpecs(specs: readonly LaneFetchSpec[]): KeptLanes {
+  const asked = new Set(specs.map(askedKey))
+  return (lane, held) => asked.has(askedKey({ lane, key: held.key }))
+}
+
 /**
- * Drops a lane no spec names, held or fetched, unless its key is one a `kept`
- * spec carries, as a scrolled-out pair's is. A landing that changes nothing
- * returns `state` itself, so no observer wakes.
+ * Drops a lane no spec names, held or fetched, unless `kept` keeps it, as a
+ * scrolled-out pair is kept. A landing that changes nothing returns `state`
+ * itself, so no observer wakes.
  */
 export function landLaneFetch<Held extends HeldLane>(
   state: LaneFetchState<Held>,
   fetched: ReadonlyMap<string, Held>,
   specs: LaneFetchSpec[],
   anchor: string,
-  kept: readonly LaneFetchSpec[] = [],
+  kept: KeptLanes = () => false,
 ): LaneFetchState<Held> {
   const current = new Set(specs.map(spec => spec.lane))
-  const keys = new Set(kept.map(spec => spec.key))
   const named = ([lane, result]: [string, Held]) =>
-    current.has(lane) || keys.has(result.key)
+    current.has(lane) || kept(lane, result)
   const held = new Map([
     ...[...state.held].filter(named),
     ...[...fetched].filter(named),

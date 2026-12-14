@@ -21,6 +21,7 @@ import { lanePairKey } from './alignmentOps.ts'
 import { laneGeneFeatures } from './geneGlyph.ts'
 import {
   inFlightAnswers,
+  keptUnderLaneSpecs,
   laneFetchInFlight,
   staleLaneSpecs,
 } from './laneFetch.ts'
@@ -31,6 +32,7 @@ import type { MultiWayFeatures } from './MultiWayGetFeatures.ts'
 import type {
   HeldLane,
   HeldLaneLinks,
+  KeptLanes,
   LaneFetchInFlight,
   LaneFetchSpec,
   LaneFetchState,
@@ -283,12 +285,15 @@ function installLaneFetch<Spec extends LaneFetchSpec, Result extends HeldLane>(
     commit,
     ready = () => true,
     owns = () => true,
+    retained = () => () => false,
   }: {
     name: string
     /** a tracked skip beside the minimized and moving ones */
     ready?: () => boolean
     /** the held lanes this fetch answers for, where another shares its state */
     owns?: (lane: string) => boolean
+    /** the held lanes a landing keeps though no spec names them */
+    retained?: () => KeptLanes
     fetchSpecs: () => Spec[]
     state: () => LaneFetchState<HeldLane>
     fetchOne: (spec: Spec, ctx: FetchContext) => Promise<Result>
@@ -313,7 +318,11 @@ function installLaneFetch<Spec extends LaneFetchSpec, Result extends HeldLane>(
       const current = state()
       const stale = staleLaneSpecs(specs, current)
       const anchor = self.anchorAssemblyName
-      return specs.length > 0 || [...current.held.keys()].some(owns)
+      const kept = retained()
+      return specs.length > 0 ||
+        [...current.held].some(
+          ([lane, held]) => owns(lane) && !kept(lane, held),
+        )
         ? { specs, stale, anchor }
         : undefined
     },
@@ -513,6 +522,7 @@ function installLaneGenesFetch(
     state: () => self.laneGenes,
     ready,
     owns,
+    retained: () => keptUnderLaneSpecs(self.laneGenesWindowSpecs),
     fetchOne: async (spec, ctx) => {
       const features = await ctx.callRpc('CoreGetFeatures', {
         adapterConfig: spec.adapterConfig,

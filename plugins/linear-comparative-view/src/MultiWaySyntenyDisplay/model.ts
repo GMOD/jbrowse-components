@@ -131,6 +131,8 @@ import {
   laneFetchAwaits,
   laneGenesFetchSpecsOf,
   laneGroupsFetchSpecsOf,
+  keptUnderLaneSpecs,
+  keptUnderSpecKeys,
   laneLinksFetchSpecsOf,
   lanePairsOf,
   starAnchorOf,
@@ -645,7 +647,7 @@ export function stateModelFactory(
             fetched,
             specs,
             anchor,
-            kept,
+            keptUnderLaneSpecs(kept),
           )
         },
         /** #action */
@@ -672,7 +674,7 @@ export function stateModelFactory(
             fetched,
             specs,
             anchor,
-            specs,
+            keptUnderSpecKeys(specs),
           )
           for (const { links } of fetched.values()) {
             observeRibbonFeatures(links)

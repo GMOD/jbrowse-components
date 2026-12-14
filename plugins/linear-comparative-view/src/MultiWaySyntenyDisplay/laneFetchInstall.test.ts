@@ -7,6 +7,31 @@ import { LANE_TEMPLATE_MAX_BP } from './laneLayers.ts'
 import { createDisplayWithSession } from './testEnv.ts'
 
 import type { RpcCall } from './testEnv.ts'
+import type { installFetch as InstallFetch } from '@jbrowse/core/util/installFetch'
+
+const mockRuns = new Map<string, number>()
+jest.mock('@jbrowse/core/util/installFetch', () => {
+  const actual = jest.requireActual<{ installFetch: typeof InstallFetch }>(
+    '@jbrowse/core/util/installFetch',
+  )
+  return {
+    ...actual,
+    installFetch: (...[self, opts]: Parameters<typeof InstallFetch>) => {
+      actual.installFetch(self, {
+        ...opts,
+        run: (args, ctx) => {
+          mockRuns.set(opts.name, (mockRuns.get(opts.name) ?? 0) + 1)
+          return opts.run(args, ctx)
+        },
+      })
+    },
+  }
+})
+
+const geneRuns = () =>
+  (mockRuns.get('MultiWayAnchorGenes') ?? 0) +
+  (mockRuns.get('MultiWayLaneGenes') ?? 0)
+const mateGeneRuns = () => mockRuns.get('MultiWayLaneGenes') ?? 0
 
 const MATE = 'volvox_random'
 
@@ -185,7 +210,7 @@ test('an anchor-only gene run landing after the mate lanes are placed leaves the
 
 const INS = 'volvox_ins'
 
-function stalledRibbonsDisplay() {
+function stalledRibbonsDisplay(withGenes = ['volvox', MATE, INS]) {
   const records = [MATE, INS].map(
     mate =>
       new SimpleFeature({
@@ -204,11 +229,10 @@ function stalledRibbonsDisplay() {
   let recordsFail = false
   const { display } = createDisplayWithSession({
     trackAssemblyNames: ['volvox', MATE, INS],
-    geneTracks: [
-      { trackId: 'volvox_genes', assemblyNames: ['volvox'] },
-      { trackId: 'random_genes', assemblyNames: [MATE] },
-      { trackId: 'ins_genes', assemblyNames: [INS] },
-    ],
+    geneTracks: withGenes.map(assemblyName => ({
+      trackId: `${assemblyName}_genes`,
+      assemblyNames: [assemblyName],
+    })),
     rpc: async (name, args) => {
       const asked = JSON.stringify(args.regions)
       if (name === 'MultiWayGetFeatures') {
@@ -299,7 +323,7 @@ test('mate lane genes follow the lanes when the anchor fetch fails', async () =>
   display.lgv.zoomTo(display.lgv.bpPerPx / 2)
   await until(() => display.error !== undefined)
   expect(display.laneLinksFetchSpecs.length).toBeGreaterThan(0)
-  await until(() => mateGenes.length >= askedMates + 2)
+  await until(() => mateGenes.length === askedMates + 2)
   await until(() =>
     display.laneGenesFetchSpecs.every(
       spec => display.laneGenes.held.get(spec.lane)?.key === spec.key,
@@ -323,11 +347,69 @@ test.each([
     await until(() => display.laneGenes.held.has(assemblyName))
     await pastDebounce()
     const settled = display.laneGenes
+    const ran = geneRuns()
     await pastDebounce()
     await pastDebounce()
+    expect(geneRuns()).toBe(ran)
     expect(display.laneGenes).toBe(settled)
   },
 )
+
+test('the mate gene run sits out while the anchor lane alone refetches its genes', async () => {
+  const anchorGenes: (() => void)[] = []
+  let stallGenes = false
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', MATE],
+    rpc: async name => {
+      if (name === 'CoreGetFeatures' && stallGenes) {
+        await new Promise<void>(resolve => {
+          anchorGenes.push(resolve)
+        })
+      }
+      return name === 'MultiWayGetFeatures' ? orthologs : []
+    },
+  })
+  await until(() => display.laneGenes.held.has('volvox'))
+  await pastDebounce()
+  const ran = mateGeneRuns()
+  stallGenes = true
+  display.lgv.zoomTo(display.lgv.bpPerPx / 2)
+  await until(() => anchorGenes.length > 0)
+  await pastDebounce()
+  expect(mateGeneRuns()).toBe(ran)
+  for (const resolve of anchorGenes) {
+    resolve()
+  }
+})
+
+test('a mate lane scrolled off with its genes kept wakes no gene run', async () => {
+  const { display, ribbonCalls, releaseRibbons } = stalledRibbonsDisplay([
+    'volvox',
+    MATE,
+  ])
+  await until(() => ribbonCalls.length > 0)
+  releaseRibbons()
+  await until(() => display.laneGenes.held.has(MATE))
+  display.setHeight(20)
+  display.setScrollTop(0)
+  expect(display.laneGenesFetchSpecs.map(spec => spec.lane)).not.toContain(MATE)
+  await pastDebounce()
+  const held = display.laneGenes.held.get(MATE)
+  expect(held).toBeDefined()
+  const ran = mateGeneRuns()
+  const [anchorSpec] = display.laneGenesFetchSpecs
+  for (const _ of [1, 2, 3]) {
+    display.setLaneGenes(
+      new Map([[anchorSpec!.lane, { key: anchorSpec!.key, genes: [] }]]),
+      display.laneGenesFetchSpecs,
+      display.anchorAssemblyName,
+      display.laneGenesWindowSpecs,
+    )
+    await pastDebounce()
+  }
+  expect(mateGeneRuns()).toBe(ran)
+  expect(display.laneGenes.held.get(MATE)).toBe(held)
+})
 
 test('a lane fetch in flight is superseded once a new lane is stale', async () => {
   const { display, signals, live } = await stalledDisplay()

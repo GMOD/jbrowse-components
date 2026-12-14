@@ -39,10 +39,15 @@ import { laneResetLabel } from './laneSelection.ts'
 import { MIN_LANE_PITCH, MORE_LANES_NOTICE_PX } from './laneStack.ts'
 import * as laneStage from './laneStage.ts'
 import { laneHeaderMenuItems, lanesMenuItem } from './menus.ts'
-import { SEQUENCE_BAR_PX, boxesKey, glyphsKey } from './multiwayGeometry.ts'
+import {
+  SEQUENCE_BAR_PX,
+  boxesKey,
+  drawsSequenceBar,
+  glyphsKey,
+} from './multiwayGeometry.ts'
 import { createDisplay, createDisplayWithSession } from './testEnv.ts'
 
-import type { LaneFetchSpec } from './laneFetch.ts'
+import type { HeldLaneGenes, LaneFetchSpec } from './laneFetch.ts'
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
 import type { Feature } from '@jbrowse/core/util'
 
@@ -494,39 +499,46 @@ test('a lane pair whose ribbons failed lets lane genes go ahead', () => {
   expect(display.laneLinksLanded).toBe(true)
 })
 
-test('a lane scrolled away and back shows the genes it held for the same window', () => {
-  const mates = ['volvox_random', 'volvox_ins']
+function framedMatesDisplay(
+  geneTracks = ['volvox', ...MATES].map(assemblyName => ({
+    trackId: `${assemblyName}_genes`,
+    assemblyNames: [assemblyName],
+  })),
+) {
   const { display } = createDisplayWithSession({
-    trackAssemblyNames: ['volvox', ...mates],
-    geneTracks: ['volvox', ...mates].map(assemblyName => ({
-      trackId: `${assemblyName}_genes`,
-      assemblyNames: [assemblyName],
-    })),
+    trackAssemblyNames: ['volvox', ...MATES],
+    geneTracks,
   })
   display.lgv.setDisplayedRegions([
     { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
   ])
   display.setFeatures(
-    mates.map(mate => mateRecord(mate, mate)),
+    MATES.map(mate => mateRecord(mate, mate)),
     'volvox',
   )
   display.setLaneFrames(
-    new Map(mates.map(mate => [mate, decisionOn('ctgB', 200)])),
+    new Map(MATES.map(mate => [mate, decisionOn('ctgB', 200)])),
   )
-  display.setHeight(20)
-  const land = () => {
+  const land = (answer: (key: string) => HeldLaneGenes = emptyGenes) => {
     display.setLaneGenes(
       new Map(
-        display.laneGenesFetchSpecs.map(spec => [
-          spec.lane,
-          { key: spec.key, genes: [] },
-        ]),
+        display.laneGenesFetchSpecs.map(spec => [spec.lane, answer(spec.key)]),
       ),
       display.laneGenesFetchSpecs,
       display.anchorAssemblyName,
       display.laneGenesWindowSpecs,
     )
   }
+  return { display, land }
+}
+
+const MATES = ['volvox_random', 'volvox_ins']
+const emptyGenes = (key: string) => ({ key, genes: [] })
+
+test('a lane scrolled away and back shows the genes it held for the same window', () => {
+  const mates = MATES
+  const { display, land } = framedMatesDisplay()
+  display.setHeight(20)
   const asked = () => display.laneGenesFetchSpecs.map(spec => spec.lane)
   display.setScrollTop(1e9)
   expect(asked()).toContain('volvox_ins')
@@ -553,6 +565,40 @@ test('a lane scrolled away and back shows the genes it held for the same window'
   land()
   expect(display.laneGenes.held.has('volvox_ins')).toBe(false)
 })
+
+test('a gene landing keeps a lane off the list only under its own lane spec', () => {
+  const display = createDisplay()
+  const kept = {
+    lane: 'volvox_random',
+    key: 'k',
+    assemblyName: 'volvox_random',
+  }
+  display.setLaneGenes(
+    new Map(MATES.map(lane => [lane, emptyGenes('k')])),
+    [],
+    'volvox',
+    [kept],
+  )
+  expect([...display.laneGenes.held.keys()]).toEqual(['volvox_random'])
+})
+
+test.each([
+  ['empty', emptyGenes],
+  [
+    'failed',
+    (key: string) => ({ ...emptyGenes(key), error: new Error('503') }),
+  ],
+])(
+  'a near lane keys its sequence only once its gene answer lands, %s',
+  (_kind, answer) => {
+    const { display, land } = framedMatesDisplay()
+    const keyed = () => display.laneSequenceScales.map(scale => scale.id)
+    expect(display.laneStack.lanes.filter(drawsSequenceBar)).toHaveLength(2)
+    expect(keyed()).toEqual([])
+    land(answer)
+    expect(keyed()).toEqual(['lane-sequence'])
+  },
+)
 
 test('lane links are asked for only between lanes the session holds', () => {
   const display = createDisplay()
