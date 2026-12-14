@@ -155,8 +155,7 @@ test("v4's colorByCDS opens as translation.frame and saves under the new name", 
   expect(getSnapshot(view).translation.frame).toBe(true)
 })
 
-// The beta's flat spelling, which launch specs, ggjbrowse and share links
-// still write.
+// The beta's flat spelling, which launch specs and share links still carry.
 test('flat colorByFrame and showAminoAcids open under translation', () => {
   const view = open({
     type: 'LinearGenomeView',

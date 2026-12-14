@@ -587,11 +587,8 @@ export function stateModelFactory(pluginManager: PluginManager) {
 
         /**
          * #property
-         * how coding features show their translation: `frame` colors CDS
-         * segments by reading frame; `aminoAcids` draws translated codons once
-         * zoomed in far enough, an alternating per-codon shading with the amino
-         * acid letters on top of it at base-level zoom. Each starts from this
-         * browser's last choice.
+         * how coding features show their translation: `{ frame: true }`
+         * colors CDS segments by reading frame
          */
         translation: types.optional(translationModel, {}),
 
@@ -3651,8 +3648,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
       // (the capability-gated getter is `effectiveShowCytobands`), v4's
       // `colorByCDS` and the beta's `colorByFrame` as `translation.frame`, the
       // beta's `showAminoAcids` as `translation.aminoAcids`, and v4's
-      // `showGridlines` as
-      // `axis.grid`. v2.10–v4.3.0 wrote `trackSelectorType` into every saved
+      // `showGridlines` as `axis.grid`. v2.10–v4.3.0 wrote `trackSelectorType` into every saved
       // view, and v4 its per-view highlight toggles `highlightsVisible` and
       // `labelsVisible`, which are session-wide now; none is read.
       const {

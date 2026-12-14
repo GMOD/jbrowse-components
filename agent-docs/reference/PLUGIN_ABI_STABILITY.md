@@ -141,6 +141,7 @@ is in git history, and an entry leaves once `upgrading_v5.md` covers it.
 - **The variant display's `renderingMode` is `unit`**, and `setPhasedMode` is gone. Opt-out: `display.unit` (`'sample' | 'haplotype'`), `setUnit`.
 - **The wiggle display lost `setColor`**, which throws. Opt-out: `setColorValue(value)` or `applyPlot({ color })`.
 - **LD's `ldMetric` / `setLDMetric` are `colorField` / `colorByField`**; the old getter reads `undefined` and the old setter throws.
+- **A linear genome view's `colorByCDS` / `setColorByCDS` are `translation.frame` / `setTranslationFrame`**; the old getter reads `undefined` and the old setter throws.
 - **A feature id is unique within its track, not across tracks**: adapters no longer prefix ids with `BaseAdapter.id`. A display matching `session.selection.id()` highlights another track's feature, and `setSelection(feature)` with no trackId highlights nowhere. Opt-out: `display.selectedFeatureId` or `selectedFeatureIdFor(session, trackId)`, and pass the trackId (`openFeatureWidget`'s `sourceTrackId`). Saved hidden, solo, pinned and expanded ids match nothing.
 - **An RPC call cannot be pinned to a driver.** `rpcDriverName`, `effectiveRpcDriverName`, `setRpcDriverName`, `parentDisplay`, the track slot and the driver-factory API are gone. No opt-out. ADR-086.
 - **An RPC method's `args.sessionId` is the driver's claim, `rpc<N>:<id>`.** A plugin comparing it with a literal, or calling `getAdapter` outside an RPC under `rpcSessionId`, misses the track's claim. Opt-out: claim through `rpcManager.call`.

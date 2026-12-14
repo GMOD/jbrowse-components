@@ -184,3 +184,16 @@ test('a note repeats none of the sentences an earlier note said', () => {
     'Pins the axis: Min 0 and Max 40.',
   ])
 })
+
+test('translation names a menu row for each setting it carries', () => {
+  expect(
+    stepPaths(
+      'translation',
+      { frame: true, aminoAcids: false },
+      'LinearGenomeView',
+    ),
+  ).toEqual([
+    'View menu → Show → Show CDS reading frame colors (checked)',
+    'View menu → Show → Show amino acids when zoomed in (unchecked)',
+  ])
+})
