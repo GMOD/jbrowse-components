@@ -44,7 +44,7 @@ read -ra REF_CONTIGS <<<"$4"
 MEM_GB=${5:-90} CORES=${6:-20}
 
 GFA_TO_TABIX="${GFA_TO_TABIX:-gfa-to-tabix}"
-for tool in apptainer "$GFA_TO_TABIX" sha256sum gzip xargs tar; do
+for tool in apptainer "$GFA_TO_TABIX" python3 sha256sum gzip xargs tar; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -127,9 +127,9 @@ cd walks
 echo "== walks: each haplotype's walk on $REF, format 8"
 if [ ! -e walks.finished ]; then
   "$GFA_TO_TABIX" "../out/$NAME.gfa.gz" --walks --refs "$REF" -o "$NAME" >walks.log 2>&1
-  header=$(gzip -dc "$NAME.$REF.walks.gz" | head -1 || true)
+  header=$(python3 -c 'import gzip,sys; print(gzip.open(sys.argv[1], "rt").readline(), end="")' "$NAME.$REF.walks.gz")
   want=$(($(wc -l <../seqfile.txt) - 1))
-  have=$(gzip -dc "$NAME.$REF.walks.gz" | head -200 | grep -c '^#haplotype' || true)
+  have=$(python3 -c 'import gzip,itertools,sys; print(sum(l.startswith("#haplotype") for l in itertools.islice(gzip.open(sys.argv[1], "rt"), 200)))' "$NAME.$REF.walks.gz")
   echo "$header"
   case "$header" in
     *revisited:i:0*) ;;
