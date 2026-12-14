@@ -1253,9 +1253,6 @@ importers:
         specifier: '>=19.0.0'
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@jbrowse/display-test-utils':
-        specifier: workspace:^
-        version: link:../../packages/display-test-utils
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../alignments
