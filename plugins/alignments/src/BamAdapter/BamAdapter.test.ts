@@ -1,6 +1,5 @@
 import { statusMessageText } from '@jbrowse/core/util'
-import { makeAbortError } from '@jbrowse/core/util/aborting'
-import { CachedFilehandle } from '@jbrowse/core/util/io'
+import { hangReadsOf, until } from '@jbrowse/display-test-utils/hangReads'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
@@ -288,32 +287,6 @@ test('every read carrying SA is clipped at an end', async () => {
   expect(withSA.length).toBeGreaterThan(0)
   expect(withSA.every(r => r.hasEndClip)).toBe(true)
 })
-
-function hangReadsOf(suffix: string) {
-  const signals: (AbortSignal | undefined)[] = []
-  const { readFile } = CachedFilehandle.prototype
-  jest
-    .spyOn(CachedFilehandle.prototype, 'readFile')
-    .mockImplementation(function (this: CachedFilehandle, opts) {
-      if (!this.source?.endsWith(suffix)) {
-        return readFile.call(this, opts)
-      }
-      const signal = typeof opts === 'object' ? opts.signal : undefined
-      signals.push(signal)
-      return new Promise((_resolve, reject) => {
-        signal?.addEventListener('abort', () => {
-          reject(makeAbortError())
-        })
-      })
-    })
-  return signals
-}
-
-async function until(done: () => boolean) {
-  for (let i = 0; i < 100 && !done(); i++) {
-    await new Promise(resolve => setTimeout(resolve, 5))
-  }
-}
 
 describe('an abandoned setup', () => {
   afterEach(() => {

@@ -49,5 +49,8 @@
       ".": "./esm/index.js"
     }
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "devDependencies": {
+    "@jbrowse/display-test-utils": "workspace:^"
+  }
 }

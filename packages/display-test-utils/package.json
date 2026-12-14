@@ -9,7 +9,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./enableReactRenderLogging": "./src/enableReactRenderLogging.ts",
-    "./renderLogRecord": "./src/renderLogRecord.ts"
+    "./renderLogRecord": "./src/renderLogRecord.ts",
+    "./hangReads": "./src/hangReads.ts"
   },
   "dependencies": {
     "@jbrowse/core": "workspace:^",

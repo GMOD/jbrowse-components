@@ -1052,6 +1052,10 @@ importers:
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
+    devDependencies:
+      '@jbrowse/display-test-utils':
+        specifier: workspace:^
+        version: link:../../packages/display-test-utils
 
   plugins/breakpoint-split-view:
     dependencies:
@@ -1427,6 +1431,10 @@ importers:
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
+    devDependencies:
+      '@jbrowse/display-test-utils':
+        specifier: workspace:^
+        version: link:../../packages/display-test-utils
 
   plugins/gtf:
     dependencies:
@@ -1451,6 +1459,10 @@ importers:
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
+    devDependencies:
+      '@jbrowse/display-test-utils':
+        specifier: workspace:^
+        version: link:../../packages/display-test-utils
 
   plugins/gwas:
     dependencies:
