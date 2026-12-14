@@ -352,11 +352,6 @@ each lane draws the copies found on its own assembly as its boxes.
 
 <Figure caption="fw3.2 on Heinz 1706 (SL4.0) above ten tomato assemblies as multi-way lanes, wild S. pimpinellifolium first and the four M82 assemblies last. Each box is a copy of the unit holding SlKLUH; ribbons fan from SL4.0's one copy to a lane's two or three." src="/img/pangenome/tomato_fw32_lanes.png" />
 
-The wild and cherry lanes hold one copy, TS-60 and VF36 two. The four M82
-assemblies hold three, two, one and one; the two one-copy lanes are Alonge et
-al.'s own assemblies, though their 2020 paper reports two copies. Short-read
-depth decides, [below](#turn-each-accessions-reads-into-a-depth-bigwig).
-
 ## Count STM3 copies at sb1
 
 _STM3_ (SISTER OF TM3) is a MADS-box gene beside _TM3_ on chromosome 1. Alonge
@@ -601,21 +596,6 @@ python3 tomato_fw32_expression_chart.py tomato_fw32_depth expression_chart.png
 ```
 
 <Figure caption="SlKLUH apex expression per accession, carriers of the duplication in blue and non-carriers in grey, beside the control gene Solyc03g114920. TR00019 and EA00940 are one-copy rows with the derived M9." src="/img/pangenome/tomato_fw32_expression.png" />
-
-## Check the rows against the papers
-
-| Result                                                       | Paper                     | The rows                                                                                          |
-| ------------------------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------- |
-| Duplication absent in wild, rising in cherry and big-fruited | Alonge 2020, Fig. 5       | absent in 8 of 8 SP, present in 5 of 21 SLC and 32 of 38 SLL, six of those outside Alonge's panel |
-| Duplication called from each accession's nanopore reads      | Alonge 2020               | the same, but EA00990, TR00022 and LYC3153 read two copies where Sniffles called none             |
-| The duplication and M9 highly, not completely, associated    | Alonge 2020               | no carrier with the ancestral M9; four one-copy rows with the derived                             |
-| Derived M9 rises from wild to big-fruited                    | Chakrabarti 2013, Fig. 3C | across Lin's origin and category subgroups: PIM 0.00 to 0.11, CER 0.10 to 0.45, BIG 0.79 to 0.97  |
-| fw3.2 in an improvement sweep                                | Lin 2014, Table S8        | inside IS054                                                                                      |
-| Carriers express _SlKLUH_ about twice as high                | Alonge 2020, Fig. 5C      | median 1.67 times, the control gene's 0.75 times                                                  |
-| M82 carries two copies per haplotype                         | Alonge 2020               | 2.90 by depth; GCA_057925105.1 (Shi 2026) assembles three                                         |
-| Chromosome 3 diversity, big-fruited over wild                | Chakrabarti 2013: 56.9 %  | 14.0 % in Lin's 360                                                                               |
-
-Chakrabarti's chromosome 3 diversity came from 10 accessions a side.
 
 ## Reproduce it end to end
 
