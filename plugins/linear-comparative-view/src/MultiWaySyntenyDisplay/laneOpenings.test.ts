@@ -924,6 +924,53 @@ describe('an inversion the lane carries against the anchor', () => {
     expect(labels(middle)).toEqual(['900 kb inversion'])
   })
 
+  test('a SyRI call names the run only where it holds more than half its anchor bp', () => {
+    const called = (syri?: string) => (f: SimpleFeature) =>
+      new SimpleFeature({ ...f.toJSON(), syri })
+    const label = (
+      [bigLength, bigCall]: [number, string | undefined],
+      [smallCall]: [string | undefined],
+    ) =>
+      laneIndelsOf(
+        groupFeatures([
+          run('l', 0, 0, 40_000, 1),
+          called(bigCall)(
+            run('m1', 40_000, 940_000 - bigLength, bigLength, -1),
+          ),
+          called(smallCall)(
+            run('m2', 40_000 + bigLength, 40_000, 900_000 - bigLength, -1),
+          ),
+          run('r', 940_000, 940_000, 40_000, 1),
+        ]),
+      )
+        .changes('HG01123.1', ref)
+        .map(changeLabel)
+    expect(label([600_000, undefined], ['INVTR'])).toEqual(['900 kb inversion'])
+    expect(label([600_000, 'SYN'], ['INVTR'])).toEqual(['900 kb inversion'])
+    expect(label([600_000, 'INVTR'], [undefined])).toEqual([
+      '900 kb inverted translocation',
+    ])
+    expect(label([450_000, 'INVTR'], [undefined])).toEqual(['900 kb inversion'])
+  })
+
+  test('a SyRI TRANS or DUP tag names no inverted run', () => {
+    const called = (syri: string) => (f: SimpleFeature) =>
+      new SimpleFeature({ ...f.toJSON(), syri })
+    for (const syri of ['TRANS', 'DUP']) {
+      expect(
+        laneIndelsOf(
+          groupFeatures([
+            run('l', 0, 0, 40_000, 1),
+            called(syri)(run('m', 40_000, 40_000, 900_000, -1)),
+            run('r', 940_000, 940_000, 40_000, 1),
+          ]),
+        )
+          .changes('HG01123.1', ref)
+          .map(changeLabel),
+      ).toEqual(['900 kb inversion'])
+    }
+  })
+
   test('states nothing but the inversion for an unaligned stretch under SPLIT_AT_GAP_BP at each breakpoint', () => {
     expect(
       laneIndelsOf(

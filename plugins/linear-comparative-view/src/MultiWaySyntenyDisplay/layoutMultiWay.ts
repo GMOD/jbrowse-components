@@ -152,8 +152,6 @@ const SYRI_CALLS = new Map([
   ['INV', 'inversion'],
   ['INVTR', 'inverted translocation'],
   ['INVDP', 'inverted duplication'],
-  ['TRANS', 'translocation'],
-  ['DUP', 'duplication'],
 ])
 
 function callOf(feature: Feature) {
@@ -169,21 +167,24 @@ interface LaneRun {
   anchorStart: number
   anchorEnd: number
   anchors: { start: number; end: number }[]
-  calls: Map<string, number>
+  calls: Map<string | undefined, number>
 }
 
-function addCall(calls: Map<string, number>, piece: PlacedPiece) {
+function addCall(calls: Map<string | undefined, number>, piece: PlacedPiece) {
   const call = callOf(piece.lane.feature)
-  if (call) {
-    calls.set(
-      call,
-      (calls.get(call) ?? 0) + piece.anchor.end - piece.anchor.start,
-    )
-  }
+  calls.set(
+    call,
+    (calls.get(call) ?? 0) + piece.anchor.end - piece.anchor.start,
+  )
 }
 
-function runCall(calls: Map<string, number>) {
-  return [...calls].toSorted((a, b) => b[1] - a[1])[0]?.[0]
+function runCall(calls: Map<string | undefined, number>) {
+  const total = [...calls.values()].reduce((sum, bp) => sum + bp, 0)
+  const [call, bp = 0] =
+    [...calls]
+      .filter(([name]) => name !== undefined)
+      .toSorted((a, b) => b[1] - a[1])[0] ?? []
+  return bp * 2 > total ? call : undefined
 }
 
 /**
@@ -214,7 +215,7 @@ function laneRunsOf(sorted: readonly PlacedPiece[]) {
         last.anchors.push(anchor)
         addCall(last.calls, piece)
       } else {
-        const calls = new Map<string, number>()
+        const calls = new Map<string | undefined, number>()
         addCall(calls, piece)
         runs.push({
           orientation: lane.orientation,
