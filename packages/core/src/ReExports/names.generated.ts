@@ -154,7 +154,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/core/data_adapters/BaseAdapter/stats': ['aggregateQuantitativeStats', 'blankStats', 'calculateFeatureDensityStats'],
   '@jbrowse/core/data_adapters/BaseAdapter/types': [],
   '@jbrowse/core/data_adapters/BaseAdapter/zoomRange': [],
-  '@jbrowse/core/data_adapters/dataAdapterCache': ['READS_REFERENCE', 'adapterConfigCacheKey', 'adapterRequests', 'cachedAdapterCount', 'clearAdapterCache', 'freeAdapterResources', 'getAdapter', 'keepAdapters', 'withAdapterId'],
+  '@jbrowse/core/data_adapters/dataAdapterCache': ['COMPUTES_FROM_REFERENCE', 'READS_REFERENCE', 'adapterConfigCacheKey', 'adapterRequests', 'cachedAdapterCount', 'clearAdapterCache', 'freeAdapterResources', 'getAdapter', 'keepAdapters', 'withAdapterId'],
   '@jbrowse/core/data_adapters/getFeatureAdapter': ['getFeatureAdapter', 'getFeatureAdapterOrThrow', 'tablesAdapter', 'tablesFeatureAdapter'],
   '@jbrowse/core/data_adapters/getSequenceSubAdapter': ['getSequenceSubAdapter'],
   '@jbrowse/core/data_adapters/intervalTreeFeatures': ['buildPairedIntervalTree', 'intervalTreeFeatures'],

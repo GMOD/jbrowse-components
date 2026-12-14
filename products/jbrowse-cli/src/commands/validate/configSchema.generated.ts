@@ -10193,6 +10193,126 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
+    "YScale2": {
+      "title": "YScale",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "type": {
+          "description": "linear or log or symlog.",
+          "default": "linear",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "enum": [
+              "linear",
+              "log",
+              "symlog"
+            ]
+          }
+        },
+        "domainMin": {
+          "description": "pinned bottom of the axis; unset autoscales.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "domainMax": {
+          "description": "pinned top of the axis; unset autoscales.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "zero": {
+          "description": "an autoscaled linear or symlog axis reaches 0; off, it spans the loaded values.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        },
+        "fenceQuantile": {
+          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, where a color ramp's domainQuantile clips at the quantile itself.",
+          "default": 0.99,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "constant": {
+          "description": "width of symlog's linear region around zero.",
+          "default": 0,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "share": {
+          "description": "tracks giving the same name share an autoscaled axis.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
+    "MultiWayLaneTrackY": {
+      "title": "MultiWayLaneTrackY",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "scale": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/YScale2"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
+    "MultiWayLaneTrackEncoding": {
+      "title": "MultiWayLaneTrackEncoding",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "y": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/MultiWayLaneTrackY"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "MarkHeight": {
       "title": "MarkHeight",
       "type": "object",
@@ -11842,8 +11962,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "adapter": {
-          "description": "an adapter computing from the sequence, such as \`{ type: 'GCContentAdapter' }\`, which each lane that \`tracks\` names nothing for reads through that lane's genome. A lane reads it only while its window is under 5 Mb, since that window is the sequence it downloads, and the band's title tells the reader to zoom in past that",
+        "fromSequence": {
+          "description": "an adapter computing its features from the sequence alone, such as \`{ type: 'GCContentAdapter' }\` or \`MotifListAdapter\`, which each lane that \`tracks\` names nothing for reads through that lane's own genome. Any other adapter reads one file at every lane's coordinates, so it is read by no lane and the band's title says so. A lane reads it only while its window is under 5 Mb, since that window is the sequence it downloads, and the band's title tells the reader to zoom in past that",
           "if": {
             "type": "null"
           },
@@ -11860,6 +11980,24 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "type": "number",
             "exclusiveMinimum": 0
+          }
+        },
+        "encoding": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/MultiWayLaneTrackEncoding"
+          }
+        },
+        "origin": {
+          "description": "The value bars grow from and a line drops to across a gap; the scale reaches it whenever a bar draws, unless a log scale cannot.",
+          "default": 0,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
           }
         },
         "marks": {
@@ -14954,88 +15092,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "additionalProperties": false
         }
       ]
-    },
-    "YScale2": {
-      "title": "YScale",
-      "type": "object",
-      "x-closed": true,
-      "properties": {
-        "type": {
-          "description": "linear or log or symlog.",
-          "default": "linear",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "enum": [
-              "linear",
-              "log",
-              "symlog"
-            ]
-          }
-        },
-        "domainMin": {
-          "description": "pinned bottom of the axis; unset autoscales.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
-        "domainMax": {
-          "description": "pinned top of the axis; unset autoscales.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
-        "zero": {
-          "description": "an autoscaled linear or symlog axis reaches 0; off, it spans the loaded values.",
-          "default": true,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
-        },
-        "fenceQuantile": {
-          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, where a color ramp's domainQuantile clips at the quantile itself.",
-          "default": 0.99,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
-        "constant": {
-          "description": "width of symlog's linear region around zero.",
-          "default": 0,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
-        "share": {
-          "description": "tracks giving the same name share an autoscaled axis.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "$ref": "#/$defs/PlainString"
-          }
-        }
-      },
-      "patternProperties": {
-        "^_+comment": {}
-      },
-      "additionalProperties": false
     },
     "YFieldChannel": {
       "title": "YFieldChannel",

@@ -314,6 +314,8 @@ function slotsOf(type) {
       holds: def?.holds
         ? def.holds + (Array.isArray(def.defaultValue) ? '[]' : '')
         : undefined,
+      // the capability each adapter the slot holds must declare
+      capability: def?.capability,
       legacyKeys: sub ? subLegacyKeysOf(subMeta) : undefined,
       // the sub-schema by name and how a settings bag writes it, which the
       // config reference states on that schema's page
@@ -959,6 +961,10 @@ function collect(group, getType) {
       ...misnamedOf(entry.configSchema),
       ...(group === 'adapter' || group === 'text search adapter'
         ? { shorthandKeys: shorthandKeysOf(entry) }
+        : {}),
+      // what an adapter declares it does, which a slot's capability asks of it
+      ...(group === 'adapter' && entry.adapterCapabilities.length
+        ? { capabilities: entry.adapterCapabilities }
         : {}),
       // Old type names a DisplayType still answers to, from its
       // retiredTypes, or an AdapterType, from its aliases. The config loads

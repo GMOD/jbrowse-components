@@ -544,7 +544,7 @@ describe('a template layer', () => {
     setConf(display, 'laneTracks', [
       {
         name: 'GC',
-        adapter,
+        fromSequence: adapter,
         tracks,
         marks: [{ mark: 'bar', encoding: { y: 'score' } }],
       },
@@ -653,10 +653,16 @@ describe('a template layer', () => {
     })
   })
 
-  test('an adapter that computes from no sequence is read by no lane, since each would read the one file at its own coordinates', async () => {
-    const display = await templateDisplay({ type: 'Gff3TabixAdapter' })
-    expect(reads(display)).toEqual([])
-  })
+  test.each(['Gff3TabixAdapter', 'TestReferenceReadingAdapter'])(
+    'a %s computes nothing from a sequence, so no lane reads it and the title says so',
+    async type => {
+      const display = await templateDisplay({ type })
+      expect(reads(display)).toEqual([])
+      expect(display.laneTrackTitles[0]!.text).toBe(
+        `GC · fromSequence: ${type} computes nothing from a sequence`,
+      )
+    },
+  )
 
   test('a lane whose genome the session lacks reads it once its temporary assembly is held', async () => {
     const display = await templateDisplay(GC, { mate: 'hg002' })

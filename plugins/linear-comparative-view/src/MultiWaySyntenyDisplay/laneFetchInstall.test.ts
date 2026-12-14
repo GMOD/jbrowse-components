@@ -56,7 +56,7 @@ const orthologs = [0, 1, 2, 3].map(
 function gcLayer(name: string) {
   return {
     name,
-    adapter: { type: 'TestSequenceScoreAdapter' },
+    fromSequence: { type: 'TestSequenceScoreAdapter' },
     tracks: [],
     marks: [{ mark: 'bar', encoding: { y: 'score' } }],
   }

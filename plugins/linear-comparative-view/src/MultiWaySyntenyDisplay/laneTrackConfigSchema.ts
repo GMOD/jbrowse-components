@@ -1,4 +1,5 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import { COMPUTES_FROM_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { markListSchema } from '@jbrowse/plugin-marks'
 import { yScaleSchema } from '@jbrowse/wiggle-core'
 
@@ -66,7 +67,7 @@ export const laneTrackEncodingSchema = ConfigurationSchema(
  *   laneTracks: [
  *     {
  *       name: 'GC',
- *       adapter: { type: 'GCContentAdapter', window: 1000 },
+ *       fromSequence: { type: 'GCContentAdapter', window: 1000 },
  *       marks: [{ mark: 'bar', encoding: { y: 'score' } }],
  *     },
  *   ],
@@ -94,13 +95,14 @@ export const laneTrackConfigSchema = ConfigurationSchema(
         "the trackIds the lanes draw the entry from, matched to a lane by the track's assembly. An entry spelling `{assembly}`, such as `{assembly}-gc5Base`, names in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank `{assembly}` entries, and an earlier entry outranks a later one. A lane no entry names draws an empty band",
     },
     /**
-     * #slot adapter
+     * #slot fromSequence
      */
-    adapter: {
+    fromSequence: {
       type: 'maybeFrozen',
       holds: 'adapter',
+      capability: COMPUTES_FROM_REFERENCE,
       description:
-        "an adapter computing from the sequence, such as `{ type: 'GCContentAdapter' }`, which each lane that `tracks` names nothing for reads through that lane's genome. A lane reads it only while its window is under 5 Mb, since that window is the sequence it downloads, and the band's title tells the reader to zoom in past that",
+        "an adapter computing its features from the sequence alone, such as `{ type: 'GCContentAdapter' }` or `MotifListAdapter`, which each lane that `tracks` names nothing for reads through that lane's own genome. Any other adapter reads one file at every lane's coordinates, so it is read by no lane and the band's title says so. A lane reads it only while its window is under 5 Mb, since that window is the sequence it downloads, and the band's title tells the reader to zoom in past that",
     },
     /**
      * #slot height

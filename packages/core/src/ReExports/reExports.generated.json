@@ -1055,6 +1055,7 @@
     "@jbrowse/core/data_adapters/dataAdapterCache": {
       "package": "@jbrowse/core",
       "names": [
+        "COMPUTES_FROM_REFERENCE",
         "READS_REFERENCE",
         "adapterConfigCacheKey",
         "adapterRequests",

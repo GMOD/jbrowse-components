@@ -157,6 +157,22 @@ function warnSlots(
           report,
           manifest,
         )
+        const { capability } = slot
+        const type = isRecord(item) ? item.type : undefined
+        const adapter =
+          typeof type === 'string'
+            ? typeEntry(manifest.adapters, type)
+            : undefined
+        if (
+          capability &&
+          adapter &&
+          !adapter[1].capabilities?.includes(capability)
+        ) {
+          report.warn(
+            `${where}.${slot.name}${suffix}.type`,
+            `${adapter[0]} does not declare "${capability}", which "${slot.name}" asks of the adapter it holds, so it is read by nothing`,
+          )
+        }
       }
     }
     if (!slot.subSlots) {

@@ -92,7 +92,7 @@ export interface LaneTrackSourcesInputs {
 
 /**
  * Per lane track, the adapter each lane reads: its named track, else the
- * entry's template where the adapter reads a reference.
+ * entry's `fromSequence`, read through the lane's own genome.
  */
 export function laneTrackSourcesOf({
   lanes,
@@ -292,14 +292,21 @@ export type LaneMarkEntries = ReturnType<typeof laneMarkEntriesOf>
 
 /**
  * What a lane track asks for that a strip cannot draw, said in its band's
- * title: a text or link mark, and a scale shared with other tracks.
+ * title: a text or link mark, a scale shared with other tracks, and a
+ * `fromSequence` adapter that reads a file rather than the lane's sequence.
  */
 export function laneTrackProblems(layer: {
   marks: readonly MarkConfig[]
   share: string | undefined
+  refusedSource?: string
 }) {
   const types = new Set(layer.marks.map(mark => mark.mark.type))
   return [
+    ...(layer.refusedSource === undefined
+      ? []
+      : [
+          `fromSequence: ${layer.refusedSource} computes nothing from a sequence`,
+        ]),
     ...(types.has('text') ? ['text marks are not drawn in a lane'] : []),
     ...(types.has('link') ? ['link marks are not drawn in a lane'] : []),
     ...(layer.share === undefined

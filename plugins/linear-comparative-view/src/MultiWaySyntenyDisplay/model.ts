@@ -3,7 +3,7 @@ import {
   getConf,
   setConf,
 } from '@jbrowse/core/configuration'
-import { READS_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
+import { COMPUTES_FROM_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import {
   BaseDisplay,
   preprocessTrackConfigSnapshot,
@@ -2030,22 +2030,33 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
-       * READS_REFERENCE also admits BAM, CRAM and MultiWiggleAdapter, none of
-       * which computes from the reference; kept, since no config uses one
+       * each lane track's `fromSequence` adapter, and whether its type
+       * computes from the reference (COMPUTES_FROM_REFERENCE), so each lane
+       * reads it through its own genome
        */
-      get laneTrackTemplates(): (Record<string, unknown> | undefined)[] {
+      get laneTrackFromSequence() {
         const { pluginManager } = getEnv(self)
         return self.configuration.laneTracks.map(layer => {
-          const adapter: unknown = layer.adapter
-          return isObject(adapter) &&
-            typeof adapter.type === 'string' &&
-            pluginManager.hasAdapterType(adapter.type) &&
+          const adapter: unknown = layer.fromSequence
+          const type =
+            isObject(adapter) && typeof adapter.type === 'string'
+              ? adapter.type
+              : undefined
+          const computes =
+            type !== undefined &&
+            pluginManager.hasAdapterType(type) &&
             pluginManager
-              .getAdapterType(adapter.type)
-              .adapterCapabilities.includes(READS_REFERENCE)
-            ? adapter
-            : undefined
+              .getAdapterType(type)
+              .adapterCapabilities.includes(COMPUTES_FROM_REFERENCE)
+          return {
+            template: computes && isObject(adapter) ? adapter : undefined,
+            refused: computes ? undefined : type,
+          }
         })
+      },
+      /** #getter */
+      get laneTrackTemplates(): (Record<string, unknown> | undefined)[] {
+        return this.laneTrackFromSequence.map(source => source.template)
       },
     }))
     .views(self => ({
@@ -3230,6 +3241,7 @@ export function stateModelFactory(
                 ...laneTrackProblems({
                   marks: layer.marks,
                   share: layer.encoding.y.scale.share,
+                  refusedSource: self.laneTrackFromSequence[i]?.refused,
                 }),
               ]
               return {

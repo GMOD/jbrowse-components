@@ -46,6 +46,16 @@ export function withAdapterId<T extends Record<string, unknown>>(conf: T) {
  */
 export const READS_REFERENCE = 'readsReference'
 
+/**
+ * The `adapterCapabilities` entry of an adapter whose features are computed
+ * from the reference sequence alone, so one config answers every genome from
+ * that genome's own sequence: GC content and the reference scans. Unlike
+ * {@link READS_REFERENCE}, which BAM and CRAM declare too, it says the adapter
+ * reads no file of its own. A multi-way lane track's `fromSequence` takes only
+ * these.
+ */
+export const COMPUTES_FROM_REFERENCE = 'computesFromReference'
+
 function readsReference(
   pluginManager: PluginManager,
   adapterConfig: ConfigSnap | undefined,

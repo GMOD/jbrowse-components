@@ -143,8 +143,13 @@ export function createDisplayWithSession({
       slots: {},
       capabilities: ['headerLanes', 'lanePairsOnAnchor', 'lanePairBatches'],
     },
-    // stands in for GCContentAdapter's readsReference capability
+    // stands in for GCContentAdapter, which computes from the reference
     TestSequenceScoreAdapter: {
+      slots: {},
+      capabilities: ['readsReference', 'computesFromReference'],
+    },
+    // stands in for BamAdapter, which reads the reference beside its own file
+    TestReferenceReadingAdapter: {
       slots: {},
       capabilities: ['readsReference'],
     },

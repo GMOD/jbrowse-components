@@ -27,6 +27,8 @@ export interface SlotEntry {
    * (`adapter[]`), the slot definition's `holds`.
    */
   holds?: 'adapter' | 'adapter[]'
+  /** The capability every adapter a `holds` slot takes must declare. */
+  capability?: string
   /**
    * A sub-schema slot: the keys an older release wrote inside it that its
    * `retired` still moves.
@@ -101,6 +103,8 @@ export interface TypeEntry {
    * even though the schema declares `bamLocation`.
    */
   shorthandKeys?: string[]
+  /** Adapters only: the type's `adapterCapabilities`, where it declares any. */
+  capabilities?: string[]
   /**
    * The words a reader writes in place of a slot, each to the path from this
    * entry it means (`rowHeight` to `rows.step`), the schema's `misnamed`.

@@ -273,6 +273,12 @@ interface ConfigSlotDefinitionCommon {
    */
   holds?: 'adapter'
   /**
+   * The `adapterCapabilities` entry every adapter a `holds` slot takes must
+   * declare, which `jbrowse validate` checks: a multi-way lane track's
+   * `fromSequence` takes only adapters computing from the reference.
+   */
+  capability?: string
+  /**
    * The bound a numeric slot's number stays above, JSON Schema's word: a
    * config loading a number at or below it names it on the console and loads
    * the default, a write refuses it, and `jbrowse validate` reports it. A word

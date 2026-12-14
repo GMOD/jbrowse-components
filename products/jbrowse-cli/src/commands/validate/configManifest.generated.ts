@@ -55,6 +55,9 @@ export const configManifest: ConfigManifest = {
       "shorthandKeys": [
         "uri",
         "baseUri"
+      ],
+      "capabilities": [
+        "readsReference"
       ]
     },
     "BamAdapter": {
@@ -100,6 +103,9 @@ export const configManifest: ConfigManifest = {
         "uri",
         "baseUri",
         "csi"
+      ],
+      "capabilities": [
+        "readsReference"
       ]
     },
     "SamAdapter": {
@@ -120,6 +126,9 @@ export const configManifest: ConfigManifest = {
       "shorthandKeys": [
         "uri",
         "baseUri"
+      ],
+      "capabilities": [
+        "readsReference"
       ]
     },
     "HtsgetBamAdapter": {
@@ -144,7 +153,10 @@ export const configManifest: ConfigManifest = {
       "droppedKeys": [
         "sequenceAdapter"
       ],
-      "shorthandKeys": []
+      "shorthandKeys": [],
+      "capabilities": [
+        "readsReference"
+      ]
     },
     "BigBedAdapter": {
       "slots": [
@@ -809,7 +821,11 @@ export const configManifest: ConfigManifest = {
           "type": "boolean"
         }
       ],
-      "shorthandKeys": []
+      "shorthandKeys": [],
+      "capabilities": [
+        "readsReference",
+        "computesFromReference"
+      ]
     },
     "CrisprGuideAdapter": {
       "slots": [
@@ -863,7 +879,11 @@ export const configManifest: ConfigManifest = {
           "type": "boolean"
         }
       ],
-      "shorthandKeys": []
+      "shorthandKeys": [],
+      "capabilities": [
+        "readsReference",
+        "computesFromReference"
+      ]
     },
     "MotifListAdapter": {
       "slots": [
@@ -889,7 +909,11 @@ export const configManifest: ConfigManifest = {
           "type": "boolean"
         }
       ],
-      "shorthandKeys": []
+      "shorthandKeys": [],
+      "capabilities": [
+        "readsReference",
+        "computesFromReference"
+      ]
     },
     "VcfAdapter": {
       "slots": [
@@ -913,6 +937,9 @@ export const configManifest: ConfigManifest = {
       "shorthandKeys": [
         "uri",
         "baseUri"
+      ],
+      "capabilities": [
+        "exportData"
       ]
     },
     "VcfTabixAdapter": {
@@ -958,6 +985,9 @@ export const configManifest: ConfigManifest = {
         "uri",
         "baseUri",
         "csi"
+      ],
+      "capabilities": [
+        "exportData"
       ]
     },
     "SplitVcfTabixAdapter": {
@@ -991,7 +1021,10 @@ export const configManifest: ConfigManifest = {
           "type": "number"
         }
       ],
-      "shorthandKeys": []
+      "shorthandKeys": [],
+      "capabilities": [
+        "exportData"
+      ]
     },
     "PlinkLDAdapter": {
       "slots": [
@@ -1081,7 +1114,11 @@ export const configManifest: ConfigManifest = {
           "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         }
       ],
-      "shorthandKeys": []
+      "shorthandKeys": [],
+      "capabilities": [
+        "hasResolution",
+        "readsReference"
+      ]
     },
     "BigWigAdapter": {
       "slots": [
@@ -1105,6 +1142,9 @@ export const configManifest: ConfigManifest = {
       "shorthandKeys": [
         "uri",
         "baseUri"
+      ],
+      "capabilities": [
+        "hasResolution"
       ]
     },
     "GCContentAdapter": {
@@ -1135,7 +1175,11 @@ export const configManifest: ConfigManifest = {
         "windowSize",
         "windowDelta"
       ],
-      "shorthandKeys": []
+      "shorthandKeys": [],
+      "capabilities": [
+        "readsReference",
+        "computesFromReference"
+      ]
     },
     "BgzipMafAdapter": {
       "slots": [
@@ -1475,7 +1519,10 @@ export const configManifest: ConfigManifest = {
           "type": "frozen"
         }
       ],
-      "shorthandKeys": []
+      "shorthandKeys": [],
+      "capabilities": [
+        "headerLanes"
+      ]
     },
     "DeltaAdapter": {
       "slots": [
@@ -6425,12 +6472,70 @@ export const configManifest: ConfigManifest = {
               "type": "string[]"
             },
             {
-              "name": "adapter",
+              "name": "fromSequence",
               "type": "(frozen | undefined)",
-              "holds": "adapter"
+              "holds": "adapter",
+              "capability": "computesFromReference"
             },
             {
               "name": "height",
+              "type": "number"
+            },
+            {
+              "name": "encoding",
+              "type": "MultiWayLaneTrackEncodingConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "y",
+                  "type": "MultiWayLaneTrackYConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "scale",
+                      "type": "YScaleConfigurationSchema",
+                      "subSlots": [
+                        {
+                          "name": "type",
+                          "type": "YScaleType"
+                        },
+                        {
+                          "name": "domainMin",
+                          "type": "(number | undefined)"
+                        },
+                        {
+                          "name": "domainMax",
+                          "type": "(number | undefined)"
+                        },
+                        {
+                          "name": "zero",
+                          "type": "boolean"
+                        },
+                        {
+                          "name": "fenceQuantile",
+                          "type": "number"
+                        },
+                        {
+                          "name": "constant",
+                          "type": "number"
+                        },
+                        {
+                          "name": "share",
+                          "type": "(string | undefined)"
+                        }
+                      ],
+                      "schema": "YScale",
+                      "writes": "members",
+                      "scaleFence": "fenceQuantile"
+                    }
+                  ],
+                  "schema": "MultiWayLaneTrackY",
+                  "writes": "members"
+                }
+              ],
+              "schema": "MultiWayLaneTrackEncoding",
+              "writes": "members"
+            },
+            {
+              "name": "origin",
               "type": "number"
             },
             {

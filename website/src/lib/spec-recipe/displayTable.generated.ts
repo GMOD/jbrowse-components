@@ -176,13 +176,16 @@ export const displayTable: DisplayTable = {
     "IndexedFastaAdapter": [],
     "UnindexedFastaAdapter": [],
     "SequenceSearchAdapter": [
-      "readsReference"
+      "readsReference",
+      "computesFromReference"
     ],
     "CrisprGuideAdapter": [
-      "readsReference"
+      "readsReference",
+      "computesFromReference"
     ],
     "MotifListAdapter": [
-      "readsReference"
+      "readsReference",
+      "computesFromReference"
     ],
     "VcfAdapter": [
       "exportData"
@@ -204,7 +207,8 @@ export const displayTable: DisplayTable = {
       "hasResolution"
     ],
     "GCContentAdapter": [
-      "readsReference"
+      "readsReference",
+      "computesFromReference"
     ],
     "BgzipMafAdapter": [],
     "BgzipTaffyAdapter": [],

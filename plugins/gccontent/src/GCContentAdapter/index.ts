@@ -1,4 +1,7 @@
-import { READS_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
+import {
+  COMPUTES_FROM_REFERENCE,
+  READS_REFERENCE,
+} from '@jbrowse/core/data_adapters/dataAdapterCache'
 import AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 
 import configSchemaF from './configSchema.ts'
@@ -10,7 +13,7 @@ export default function GCContentAdapterF(pluginManager: PluginManager) {
     () =>
       new AdapterType({
         name: 'GCContentAdapter',
-        adapterCapabilities: [READS_REFERENCE],
+        adapterCapabilities: [READS_REFERENCE, COMPUTES_FROM_REFERENCE],
         displayName: 'GC content adapter',
         adapterMetadata: {
           hiddenFromGUI: true,

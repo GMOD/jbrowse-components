@@ -1,4 +1,7 @@
-import { READS_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
+import {
+  COMPUTES_FROM_REFERENCE,
+  READS_REFERENCE,
+} from '@jbrowse/core/data_adapters/dataAdapterCache'
 import AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 
 import configSchema from './configSchema.ts'
@@ -9,7 +12,7 @@ export default function MotifListAdapterF(pluginManager: PluginManager) {
   pluginManager.addAdapterType(() => {
     return new AdapterType({
       name: 'MotifListAdapter',
-      adapterCapabilities: [READS_REFERENCE],
+      adapterCapabilities: [READS_REFERENCE, COMPUTES_FROM_REFERENCE],
       displayName: 'Motif list adapter',
       adapterMetadata: {
         hiddenFromGUI: true,

@@ -196,7 +196,7 @@ describe('validateConfig', () => {
     ])
   })
 
-  it("checks a multi-way lane track's adapter as an adapter", () => {
+  it("checks a multi-way lane track's fromSequence as an adapter", () => {
     const config = baseConfig()
     Object.assign(config.tracks[0]!, {
       type: 'SyntenyTrack',
@@ -208,7 +208,7 @@ describe('validateConfig', () => {
           laneTracks: [
             {
               name: 'GC',
-              adapter: {
+              fromSequence: {
                 type: 'GCContentAdapter',
                 windowSize: 100,
                 windowDelta: 50,
@@ -219,7 +219,7 @@ describe('validateConfig', () => {
         },
       ],
     })
-    const at = 'tracks[0].displays[0].laneTracks[0].adapter'
+    const at = 'tracks[0].displays[0].laneTracks[0].fromSequence'
     expect(errorsOf(config).map(p => p.where)).toEqual([`${at}.stepSize`])
     expect(warningsOf(config).map(p => [p.where, p.message])).toEqual([
       [
@@ -231,6 +231,36 @@ describe('validateConfig', () => {
         '"windowDelta" is a legacy key that a migration rewrites into current slots — the config loads, but check the settings inside it landed',
       ],
     ])
+  })
+
+  it("warns on a lane track's fromSequence adapter that computes nothing from the sequence", () => {
+    const config = baseConfig()
+    Object.assign(config.tracks[0]!, {
+      type: 'SyntenyTrack',
+      adapter: { type: 'MafTabixAdapter', uri: 'multiz.maf.gz' },
+      displays: [
+        {
+          type: 'MultiWaySyntenyDisplay',
+          displayId: 'sample_bam-MultiWaySyntenyDisplay',
+          laneTracks: [
+            { fromSequence: { type: 'BigWigAdapter', uri: 'gc.bw' } },
+            { fromSequence: { type: 'BamAdapter', uri: 'reads.bam' } },
+            { fromSequence: { type: 'MotifListAdapter' } },
+          ],
+        },
+      ],
+    })
+    const at = 'tracks[0].displays[0].laneTracks'
+    expect(
+      warningsOf(config)
+        .filter(p => p.where.startsWith(at))
+        .map(p => [p.where, p.message]),
+    ).toEqual(
+      ['BigWigAdapter', 'BamAdapter'].map((type, i) => [
+        `${at}[${i}].fromSequence.type`,
+        `${type} does not declare "computesFromReference", which "fromSequence" asks of the adapter it holds, so it is read by nothing`,
+      ]),
+    )
   })
 
   it("warns on the v4 spellings of an assembly's alias and cytoband adapters", () => {
