@@ -28,6 +28,8 @@ METHYLATION_CONTEXTS = ('CG', 'CHG', 'CHH')
 HISTONE_MARKS = ('H3K4me3', 'H3K36me3', 'H3K27me3', 'H3K9me2', 'H1')
 GENARK = 'https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1'
 GRAPH = 'arabidopsis-tair10-minigraph'
+# the plugin resolves walksUri and coarse.uri against the page, not the config
+HOSTED_GRAPH = f'https://jbrowse.org/demos/arabidopsis_pangenome/{GRAPH}'
 PANSN = {'assemblyNameToPanSN': {'TAIR10': 'TAIR10'}}
 # the portal's gene annotation of 85-3 is named after its corrected assembly
 GENE_FILE_ID = {'22001': '22001f'}
@@ -158,8 +160,8 @@ def graph_tracks(names):
             'assemblyNames': ['TAIR10'],
             'adapter': {
                 'type': 'GfaTabixAdapter',
-                'walksUri': f'{GRAPH}.TAIR10',
-                'coarse': {'uri': f'{GRAPH}.fold10000', 'format': 2, 'aboveBpPerPx': 1000},
+                'walksUri': f'{HOSTED_GRAPH}.TAIR10',
+                'coarse': {'uri': f'{HOSTED_GRAPH}.fold10000', 'format': 2, 'aboveBpPerPx': 1000},
                 'assemblyNameToPanSN': {'TAIR10': 'TAIR10#1'},
             },
             'displays': [
@@ -216,7 +218,7 @@ def graph_tracks(names):
 def absolutize(node):
     if isinstance(node, dict):
         return {
-            k: BASE + v if k in ('uri', 'walksUri') and isinstance(v, str) and '://' not in v else absolutize(v)
+            k: BASE + v if k == 'uri' and isinstance(v, str) and '://' not in v else absolutize(v)
             for k, v in node.items()
         }
     if isinstance(node, list):
