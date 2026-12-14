@@ -22,11 +22,11 @@ function paint(
     textBaseline: 'alphabetic',
     fillRect(x: number, _y: number, w: number) {
       if (w < 100) {
-        cells[x / w] = this.fillStyle
+        cells[x / w] = String(this.fillStyle)
       }
     },
     fillText() {
-      letters.push(this.fillStyle)
+      letters.push(String(this.fillStyle))
     },
   } satisfies SequenceGridContext
   drawSequenceGrid({

@@ -14,7 +14,7 @@ function mockCtx() {
     textAlign: 'start',
     textBaseline: 'alphabetic',
     fillText(text: string) {
-      texts.push({ text, fillStyle: this.fillStyle })
+      texts.push({ text, fillStyle: String(this.fillStyle) })
     },
   } satisfies MafLabelContext2D
   return { ctx, texts }

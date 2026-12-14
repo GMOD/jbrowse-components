@@ -16,7 +16,7 @@ function fillOf(label: VisibleLabel, mode: 'light' | 'dark') {
     textAlign: 'start',
     textBaseline: 'alphabetic',
     fillText() {
-      fill = this.fillStyle
+      fill = String(this.fillStyle)
     },
   } satisfies MafLabelContext2D
   drawMafLabels(ctx, [label], getMafLabelColors(palette))
