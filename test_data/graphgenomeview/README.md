@@ -22,9 +22,7 @@ These configs live here:
   of the strains that contribute to it. Derived from the hosted
   `demos/ecoli_pangenome/config.json` by keeping the assemblies, genes and
   `ecoli_pggb_ava`, and adding the plugin plus the rGFA track.
-- `celegans_synteny_loci.json` — ce11 with DL238's and CB4856's chrV and their
-  alignments to ce11 at N2's chrV inverted duplication
-  (`scripts/build_celegans_n2_hairpin.sh`), and the Lee et al. DL238 and MY2693
+- `celegans_synteny_loci.json` — ce11, and the Lee et al. DL238 and MY2693
   contigs at the chrII bubble where DL238 has ~83 kb MY2693 lacks
   (`scripts/build_celegans_chrII_bubble.sh`).
 - `pangenome_mouse.json`, `pangenome_cattle.json`, `pangenome_rice.json`,

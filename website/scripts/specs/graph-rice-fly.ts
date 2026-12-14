@@ -615,56 +615,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       ),
     ],
   }),
-  // DL238 above ce11, CB4856 below. Each strain's one arm aligns forward to
-  // one ce11 copy and reversed to the other: DL238's to the right copy
-  // forward, CB4856's to the left.
-  {
-    mode: 'url',
-    name: 'pangenome/worm_n2_hairpin_synteny',
-    url: sessionSpec(SYNTENY_LOCI_CONFIG, {
-      views: [
-        {
-          type: 'LinearSyntenyView',
-          views: [
-            {
-              assembly: 'DL238',
-              loc: 'CAWUDZ010000005.1:17,286,001-17,328,000',
-            },
-            {
-              assembly: 'ce11',
-              loc: 'chrV:16,636,001-16,678,000',
-              tracks: [{ trackId: worm.genes, height: 90 }],
-              highlight: [
-                {
-                  assemblyName: 'ce11',
-                  refName: 'chrV',
-                  start: 16_649_582,
-                  end: 16_657_297,
-                  label: 'left arm',
-                },
-                {
-                  assemblyName: 'ce11',
-                  refName: 'chrV',
-                  start: 16_658_238,
-                  end: 16_665_875,
-                  label: 'right arm',
-                },
-              ],
-            },
-            { assembly: 'CB4856', loc: 'chrV:16,518,001-16,558,000' },
-          ],
-          tracks: [['DL238_vs_ce11'], ['CB4856_vs_ce11']],
-          levelHeights: [220, 220],
-          collapseEmptyRows: true,
-          encoding: { color: 'strand' },
-        },
-      ],
-    }),
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 120000,
-    viewportWidth: 1400,
-    viewportHeight: 790,
-  },
   // DL238's ~83 kb (Lee et al. 2021's contig 11, 1,664,865-1,748,588) where
   // MY2693's contig 5 has 135 bp: a two-strain graph draws it as DL238's
   // alone. Ribbons by identity show its 78 to 91% matches back to MY2693's
