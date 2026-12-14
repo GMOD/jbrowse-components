@@ -1814,7 +1814,7 @@ describe('the isoform rung across the three height modes', () => {
       const { createDisplay } = createTestEnvironment()
       const { display } = createDisplay()
       display.setHeightMode(mode)
-      display.setGeneGlyphMode('all')
+      display.setTranscriptMode('all')
       display.setRpcData(0, ISOFORM_GENES, ctgA)
 
       expect(display.fitStage.maxIsoforms).toBeUndefined()

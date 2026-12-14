@@ -13405,6 +13405,7 @@ export const configManifest: ConfigManifest = {
       "showSidebarLabelsSetting",
       "showTreeSetting",
       "subtreeFilter",
+      "trackDisplayMode",
       "treeAreaWidth"
     ],
     "LinearWiggleDisplay": [

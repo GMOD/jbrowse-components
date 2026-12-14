@@ -3,7 +3,7 @@ import {
   RETIRED_ROW_STATE_KEYS,
   liftRetiredRowState,
 } from '@jbrowse/display-kit/retiredSettings'
-import { basicRetired } from '@jbrowse/plugin-features'
+import { basicRetired, displayModeSlots } from '@jbrowse/plugin-features'
 import { renameNewickLeaves } from '@jbrowse/tree-sidebar'
 
 import { haplotypeRowName } from '../shared/getSources.ts'
@@ -194,8 +194,9 @@ export const retiredTypes: RetiredDisplayType[] = [
  * config's own retired spellings, which `retiredConfigSpellings` then lifts.
  * The menus' MAF floor lands the same way, and the reference-allele
  * toggle's `'draw' | 'skip'` is `genotypes.reference.show`. A v4
- * `LinearVariantDisplay` held its filters as `jexlFiltersSetting`, and a v4
- * matrix its dragged connector band as `lineZoneHeight`. A pixel
+ * `LinearVariantDisplay` held its filters as `jexlFiltersSetting` and its
+ * record height preset as `trackDisplayMode`, which `records` takes, and a
+ * v4 matrix its dragged connector band as `lineZoneHeight`. A pixel
  * `rowHeightMode` is `rows.step`; its `'auto'` is the default fit.
  */
 export const retiredState: RetiredDisplayState = {
@@ -208,6 +209,7 @@ export const retiredState: RetiredDisplayState = {
     'minorAlleleFrequencyFilterSetting',
     'referenceDrawingModeSetting',
     'rowHeightMode',
+    'trackDisplayMode',
   ],
   lift: instance => {
     const { rows, ...lifted } = liftRetiredRowState(
@@ -222,6 +224,9 @@ export const retiredState: RetiredDisplayState = {
     return {
       ...lifted,
       ...(Object.keys(rowsSetting).length > 0 ? { rows: rowsSetting } : {}),
+      ...(typeof instance.trackDisplayMode === 'string'
+        ? { records: displayModeSlots(instance.trackDisplayMode) }
+        : {}),
       ...retiredFilterState.lift(instance),
       ...(Array.isArray(instance.jexlFilters)
         ? { jexlFilters: instance.jexlFilters }

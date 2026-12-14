@@ -7,27 +7,27 @@
 //
 // 'representative' draws the first isoform by `transcripts.sort` (MANE or
 // RefSeq Select), else the longest coding.
-export const GENE_GLYPH_MODES = ['auto', 'all', 'representative'] as const
+export const TRANSCRIPT_MODES = ['auto', 'all', 'representative'] as const
 
-export type GeneGlyphMode = (typeof GENE_GLYPH_MODES)[number]
+export type TranscriptMode = (typeof TRANSCRIPT_MODES)[number]
 
 /** A mode the worker collapses under: `auto` is the display's to resolve. */
-export type ResolvedGeneGlyphMode = Exclude<GeneGlyphMode, 'auto'>
+export type ResolvedTranscriptMode = Exclude<TranscriptMode, 'auto'>
 
-export const GENE_GLYPH_MODE_OPTIONS = [
+export const TRANSCRIPT_MODE_OPTIONS = [
   { value: 'auto', label: 'Auto' },
   { value: 'all', label: 'All transcripts' },
   { value: 'representative', label: 'Representative transcript' },
-] as const satisfies readonly { value: GeneGlyphMode; label: string }[]
+] as const satisfies readonly { value: TranscriptMode; label: string }[]
 
 /** `auto` draws every transcript up to 100 bp/px and one per gene past it. */
-export function resolvedGeneGlyphMode(mode: GeneGlyphMode, bpPerPx: number) {
+export function resolvedTranscriptMode(mode: TranscriptMode, bpPerPx: number) {
   return mode === 'auto' ? (bpPerPx > 100 ? 'representative' : 'all') : mode
 }
 
 // v4.3.0's 'longestCoding' and the old renderer's 'longest' both drew one
 // transcript per gene.
-export function legacyGeneGlyphMode(value: unknown): unknown {
+export function legacyTranscriptMode(value: unknown): unknown {
   return value === 'longest' || value === 'longestCoding'
     ? 'representative'
     : value

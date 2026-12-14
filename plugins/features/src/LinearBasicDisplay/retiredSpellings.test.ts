@@ -41,6 +41,9 @@ test('a retired preset survives the display union as the slots it became', () =>
   expect(() => displays.create([{ ...base, compactness: 'notAMode' }])).toThrow(
     /compactness/,
   )
+  expect(() => displays.create([{ ...base, displayMode: 'huge' }])).toThrow(
+    /compactness/,
+  )
 })
 
 test('a retired color key becomes the slot that replaced it', () => {

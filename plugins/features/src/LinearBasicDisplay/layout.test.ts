@@ -454,6 +454,23 @@ test('collapsed mode stacks overlapping features onto a single row', () => {
   expect(r.flatbushItems[1]!.topPx).toBe(0)
 })
 
+test('collapsed at a compact size draws one shorter row than collapsed at normal', () => {
+  const data = makeFeatureData({
+    features: [
+      { featureId: 'f1', startBp: 100, endBp: 500, height: 20 },
+      { featureId: 'f2', startBp: 200, endBp: 600, height: 20 },
+    ],
+  })
+  const at = (compactness: Compactness) =>
+    layout(new Map([[0, data]]), 1, false, false, false, compactness, true)
+  const normal = at('normal')
+  const compact = at('compact')
+  expect(new Set(compact.get(0)!.flatbushItems.map(i => i.topPx))).toEqual(
+    new Set([0]),
+  )
+  expect(maxBottom(compact)).toBeLessThan(maxBottom(normal))
+})
+
 const collapsedModeLayout = (data: LayoutRegionData, bpPerPx: number) =>
   layout(
     new Map([[0, data]]),

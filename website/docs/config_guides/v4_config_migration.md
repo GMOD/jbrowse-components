@@ -172,6 +172,7 @@ a file, and fails on a key it does not know.
 |  | `referenceDrawingModeSetting` (session) | `genotypes.reference.show` |
 |  | `renderingModeSetting` (session) | `rows.field` |
 |  | `rowHeightMode` (session) | `rows.step` |
+|  | `trackDisplayMode` (session) | `records.collapsed`, `records.compactness` |
 |  | `minorAlleleFrequencyFilterSetting` (session) | dropped |
 | `LinearVariantDisplay`, `LinearWiggleDisplay` | `minimalTicks` | dropped |
 |  | `clusterTree` (session) | `rows.tree` |

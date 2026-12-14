@@ -327,7 +327,7 @@ describe('isoforms the fit trimmed', () => {
     const { createDisplay } = createTestEnvironment()
     const { display, session, mockRpcCall } = createDisplay()
     mockRpcCall.mockResolvedValue({ feature: fullGene })
-    display.setGeneGlyphMode('auto')
+    display.setTranscriptMode('auto')
     display.configuration.setSlot('height', 15)
     const stacked = packStackedGenes([
       { featureId: 'EDEN', startBp: 0, endBp: 9000, isoforms: 2 },

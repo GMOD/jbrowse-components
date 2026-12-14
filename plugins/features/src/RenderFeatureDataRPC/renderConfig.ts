@@ -76,8 +76,9 @@ export const GENE_LIKE_FIELD = 'geneLike'
 // error rather than silently typing as `unknown`.
 export type DisplayConfig = {
   // `compactness` and `collapsed` are NOT sent to the worker: the main thread
-  // scales the heights and packs the rows, so switching either skips an RPC
-  // round-trip. Track height is not sent either — the fit ladder trims isoforms
+  // scales the heights and packs the rows, so compactness never refetches.
+  // Collapsed refetches only when subfeature labels are drawn, since it turns
+  // `subfeatureLabels` to 'none', which the worker bakes. Track height is not sent either — the fit ladder trims isoforms
   // where it can see the packing.
   transcriptMode: 'auto' | 'all' | 'representative'
   // `arrows.show` off; unset draws the strand arrows, so a display that does

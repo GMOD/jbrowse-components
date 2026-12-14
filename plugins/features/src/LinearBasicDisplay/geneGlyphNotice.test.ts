@@ -16,7 +16,7 @@ describe('gene-glyph collapse notice', () => {
   it('shows whenever a multi-isoform gene is loaded, in every mode', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
-    display.setGeneGlyphMode('representative')
+    display.setTranscriptMode('representative')
 
     display.setRpcData(
       0,
@@ -33,7 +33,7 @@ describe('gene-glyph collapse notice', () => {
     expect(display.showGeneGlyphNotice).toBe(true)
     expect(display.geneGlyphCollapsed).toBe(true)
 
-    display.setGeneGlyphMode('all')
+    display.setTranscriptMode('all')
     expect(display.showGeneGlyphNotice).toBe(true)
     expect(display.geneGlyphCollapsed).toBe(false)
   })
@@ -41,7 +41,7 @@ describe('gene-glyph collapse notice', () => {
   it('dismiss keeps the control (minimizes it), it does not remove it', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
-    display.setGeneGlyphMode('representative')
+    display.setTranscriptMode('representative')
     display.setRpcData(
       0,
       makeFeatureData({ hasMultiIsoformGenes: true }),
@@ -60,7 +60,7 @@ describe('gene-glyph collapse notice', () => {
   it('exposes the control as a geneGlyphNotice bundle wired to the actions', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
-    display.setGeneGlyphMode('representative')
+    display.setTranscriptMode('representative')
 
     display.setRpcData(
       0,
@@ -94,7 +94,7 @@ describe('gene-glyph collapse notice', () => {
   it('sums each region’s picks into the notice the chip reads', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
-    display.setGeneGlyphMode('representative')
+    display.setTranscriptMode('representative')
 
     for (const [num, byTag] of [
       [0, { 'RefSeq Select': 3 }],
@@ -120,7 +120,7 @@ describe('gene-glyph collapse notice', () => {
   it('announces the trim only once the ladder has made one', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
-    display.setGeneGlyphMode('auto')
+    display.setTranscriptMode('auto')
     display.configuration.setSlot('height', 600)
     display.setRpcData(
       0,
@@ -149,10 +149,10 @@ describe('gene-glyph collapse notice', () => {
       region,
     )
 
-    display.setGeneGlyphMode('auto')
+    display.setTranscriptMode('auto')
     expect(display.geneGlyphIsoformCap).toBeLessThan(12)
 
-    display.setGeneGlyphMode('all')
+    display.setTranscriptMode('all')
     expect(display.showsEveryIsoform).toBe(true)
     expect(display.geneGlyphIsoformCap).toBeUndefined()
     expect(display.geneGlyphCollapsed).toBe(false)
@@ -162,7 +162,7 @@ describe('gene-glyph collapse notice', () => {
   it('does not announce a trim on data the collapse mode hid', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
-    display.setGeneGlyphMode('auto')
+    display.setTranscriptMode('auto')
     display.configuration.setSlot('height', 600)
 
     display.setRpcData(

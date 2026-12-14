@@ -191,3 +191,20 @@ test('rowGeometrySignature separates gene names only from every name', () => {
     })
   expect(at(true)).not.toBe(at(false))
 })
+
+test('rowGeometrySignature separates collapsed from stacked', () => {
+  const at = (collapsed: boolean) =>
+    rowGeometrySignature({
+      compactness: 'compact',
+      collapsed,
+      renderedShowLabels: false,
+      renderedShowDescriptions: false,
+      fitScale: 1,
+      bodyScale: 1,
+      fitLevel: 'full',
+      labelRoomFactors: undefined,
+      geneNamesOnly: false,
+      maxIsoforms: undefined,
+    })
+  expect(at(true)).not.toBe(at(false))
+})

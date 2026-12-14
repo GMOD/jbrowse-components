@@ -26,7 +26,7 @@ import { collapseIntronsMenuItem } from './collapseIntronsMenu.ts'
 import { geneGlyphRequestViews } from './featureRequestViews.ts'
 import { planIsoformTrims } from './isoformTrim.ts'
 import { hintedRadioItems, inertLabelHint } from './trackMenus.ts'
-import { GENE_GLYPH_MODE_OPTIONS } from './transcriptMode.ts'
+import { TRANSCRIPT_MODE_OPTIONS } from './transcriptMode.ts'
 
 import type { DisplayConfig } from '../RenderFeatureDataRPC/renderConfig.ts'
 import type { IsoformStack } from '../RenderFeatureDataRPC/rpcTypes.ts'
@@ -172,7 +172,7 @@ export default function stateModelFactory(
 
       get geneGlyphCollapsed() {
         return (
-          self.effectiveGeneGlyphMode === 'representative' ||
+          self.effectiveTranscriptMode === 'representative' ||
           this.geneGlyphIsoformCap !== undefined
         )
       },
@@ -186,7 +186,7 @@ export default function stateModelFactory(
         }
       },
 
-      setGeneGlyphMode(value: DisplayConfig['transcriptMode']) {
+      setTranscriptMode(value: DisplayConfig['transcriptMode']) {
         setConf(self, ['transcripts', 'mode'], value)
       },
 
@@ -243,7 +243,7 @@ export default function stateModelFactory(
               picks: self.geneGlyphIsoformPicks,
               dismissed: self.geneGlyphNoticeDismissed,
               mode: self.transcriptMode,
-              setMode: self.setGeneGlyphMode,
+              setMode: self.setTranscriptMode,
               dismiss: self.dismissGeneGlyphNotice,
             }
           : undefined
@@ -313,10 +313,10 @@ export default function stateModelFactory(
               icon: SegmentIcon,
               subMenu: [
                 ...radioItems(
-                  GENE_GLYPH_MODE_OPTIONS,
+                  TRANSCRIPT_MODE_OPTIONS,
                   self.transcriptMode,
                   value => {
-                    self.setGeneGlyphMode(value)
+                    self.setTranscriptMode(value)
                   },
                 ),
                 // Absent while nothing is expanded, so the submenu stays the

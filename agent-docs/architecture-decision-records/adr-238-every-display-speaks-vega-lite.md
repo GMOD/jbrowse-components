@@ -124,7 +124,7 @@ list being the AND of its entries.
 | `subParts`, or a per-feature `mark.height` callback | The coding-transcript glyph draws its own boxes, and `pileup.mark.height` takes no callback |
 | A `maxDensity` member on each label part, or the two label thresholds as slots | A new `max*` word with no value for "always", and no config wrote the slots |
 | `show: true \| false \| 'auto'` on a label part | `show` is a boolean on every part |
-| `displayMode`'s presets as `mark.height` values, `collapsed` as a `layout` | `mark.height` is read by the worker, so a preset written as a height would refetch; the presets scale it on the main thread and also step the font size and padding. The preset split on 2026-12-14 into a boolean `collapsed` and a `compactness` of `normal \| compact \| superCompact`, as alignments' `pileup.collapsed` (ADR-240) |
+| `displayMode`'s presets as `mark.height` values, `collapsed` as a `layout` | `mark.height` is read by the worker, so a preset written as a height would refetch; the presets scale it on the main thread and also step the font size and padding |
 | `containers` as `unnest` | Only the layout changes; filters, tables and counts see the same records |
 | A flat `utrColor`, or `encoding.utrColor` | Flat, it is the one fill outside an `encoding`; under it, a part-qualified channel, which Vega-Lite never spells |
 | `labels.subfeatures.filter` in place of `placement: 'auto'` | Labeling every part would take `[{ field: 'type' }]` |

@@ -3,7 +3,7 @@ import { stringList } from '@jbrowse/display-kit/rowArrangementConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { GENE_GLYPH_DEFAULTS } from '../RenderFeatureDataRPC/renderConfig.ts'
-import { GENE_GLYPH_MODES } from './transcriptMode.ts'
+import { TRANSCRIPT_MODES } from './transcriptMode.ts'
 
 /**
  * #config FeatureTranscripts
@@ -37,7 +37,7 @@ export const featureTranscriptsConfigSchema = ConfigurationSchema(
      */
     mode: {
       type: 'stringEnum',
-      model: types.enumeration('transcriptsMode', [...GENE_GLYPH_MODES]),
+      model: types.enumeration('transcriptsMode', [...TRANSCRIPT_MODES]),
       description:
         'how many of a gene\'s isoforms draw: "auto" collapses each gene to one transcript when zoomed out and trims the rest to what the track height holds, "all" draws every transcript and scrolls the surplus instead of trimming, "representative" draws one transcript per gene, the first by `sort`, else the longest coding',
       defaultValue: 'auto',

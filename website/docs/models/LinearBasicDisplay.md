@@ -98,8 +98,8 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-showchevrons">**showChevrons**</span><br><code>boolean</code> | `chevrons.show`, over the base's hook. |
 | <span id="getter-transcriptmode">**transcriptMode**</span><br><code>"all" &#124; "auto" &#124; "representative"</code> | `transcripts.mode` |
 | <span id="getter-effectivesubfeaturelabels">**effectiveSubfeatureLabels**</span><br><code>"auto" &#124; "below" &#124; "none" &#124; "overlay"</code> | The subfeature-label mode the worker bakes: `subfeatureLabels`, but none while collapsed, since the label is baked in the worker. |
-| <span id="getter-effectivegeneglyphmode">**effectiveGeneGlyphMode**</span><br><code>ResolvedGeneGlyphMode</code> | The gene-glyph mode the worker collapses under, `auto` resolved off the live zoom: off the debounced one, a region fetched in the mode the view just left read as current for 500ms, and an export in that window drew it. |
-| <span id="getter-showseveryisoform">**showsEveryIsoform**</span><br><code>boolean</code> | Whether the user picked "All transcripts", off the raw mode rather than `effectiveGeneGlyphMode`: `auto` resolves to `all` under 100bp/px and its job is to fit the track, so only the explicit pick withholds the fit ladder's trim. |
+| <span id="getter-effectivetranscriptmode">**effectiveTranscriptMode**</span><br><code>ResolvedTranscriptMode</code> | The gene-glyph mode the worker collapses under, `auto` resolved off the live zoom: off the debounced one, a region fetched in the mode the view just left read as current for 500ms, and an export in that window drew it. |
+| <span id="getter-showseveryisoform">**showsEveryIsoform**</span><br><code>boolean</code> | Whether the user picked "All transcripts", off the raw mode rather than `effectiveTranscriptMode`: `auto` resolves to `all` under 100bp/px and its job is to fit the track, so only the explicit pick withholds the fit ladder's trim. |
 | <span id="getter-geneglyphsettings">**geneGlyphSettings**</span><br><code>GeneGlyphSettings</code> | The half of the worker's settings that shapes a multi-part glyph, `labels.subfeatures.field` and `utrs.encoding.color.value` raw: a `jexl:` expression there is the worker's to evaluate per feature. |
 | <span id="getter-showgeneglyphnotice">**showGeneGlyphNotice**</span><br><code>boolean</code> |  |
 | <span id="getter-geneglyphisoformpicks">**geneGlyphIsoformPicks**</span><br><code>IsoformPicks</code> | What picked the transcript each collapsed gene in the loaded view is showing, summed over its regions: the chip names the commonest rule (`RefSeq Select`) instead of only saying that transcripts are hidden. |
@@ -177,7 +177,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | Member | Description |
 | --- | --- |
 | <span id="action-setsubfeaturelabels">**setSubfeatureLabels**</span><br><code>(value: "auto" &#124; "below" &#124; "none" &#124; "overlay") =&gt; void</code> |  |
-| <span id="action-setgeneglyphmode">**setGeneGlyphMode**</span><br><code>(value: "all" &#124; "auto" &#124; "representative") =&gt; void</code> |  |
+| <span id="action-settranscriptmode">**setTranscriptMode**</span><br><code>(value: "all" &#124; "auto" &#124; "representative") =&gt; void</code> |  |
 | <span id="action-dismissgeneglyphnotice">**dismissGeneGlyphNotice**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-setgenesfilter">**setGenesFilter**</span><br><code>(value?: "exclude" &#124; "only") =&gt; void</code> |  |
 | <span id="action-setshowarrows">**setShowArrows**</span><br><code>(value: boolean) =&gt; void</code> |  |

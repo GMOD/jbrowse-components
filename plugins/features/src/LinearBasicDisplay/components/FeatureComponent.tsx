@@ -86,7 +86,7 @@ const GeneGlyphIndicator = observer(function GeneGlyphIndicator({
       picks={notice.picks}
       dismissed={notice.dismissed}
       transcriptMode={notice.mode}
-      onSetGeneGlyphMode={value => {
+      onSetTranscriptMode={value => {
         notice.setMode(value)
       }}
       onDismiss={() => {

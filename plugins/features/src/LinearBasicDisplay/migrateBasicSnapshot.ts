@@ -2,13 +2,12 @@ import { applyRetiredSpellings } from '@jbrowse/core/configuration'
 import { retiredFilterState } from '@jbrowse/core/util/jexlFilters'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 
-import { isCompactness } from '../RenderFeatureDataRPC/displayModes.ts'
 import {
   SHOW_LABELS_MODES,
   modeCanShowDescription,
   modeCanShowName,
 } from './showLabelsMode.ts'
-import { legacyGeneGlyphMode } from './transcriptMode.ts'
+import { legacyTranscriptMode } from './transcriptMode.ts'
 
 import type { ShowLabelsMode } from './showLabelsMode.ts'
 import type { RetiredDisplayState } from '@jbrowse/core/pluggableElementTypes'
@@ -72,15 +71,16 @@ function liftRenderer(renderer: unknown): Record<string, unknown> {
 
 /**
  * The one `displayMode` preset as the two settings it became: `collapsed` is
- * `collapsed: true`, a size is `compactness`. v4's removed
- * `reducedRepresentation` and `collapse` read as the default, `normal`.
+ * `collapsed: true`, any other value `compactness`, whose enum refuses one it
+ * does not know. v4's removed `reducedRepresentation` and `collapse` read as
+ * the default, `normal`.
  */
 export function displayModeSlots(mode: unknown) {
   return mode === 'collapsed'
     ? { collapsed: true }
-    : isCompactness(mode)
-      ? { compactness: mode }
-      : {}
+    : mode === 'reducedRepresentation' || mode === 'collapse'
+      ? {}
+      : { compactness: mode }
 }
 
 // v4's menu toggles, each shadowing the renderer slot it names without `track`
@@ -111,7 +111,7 @@ export const retiredBasicState: RetiredDisplayState = {
     ...(typeof instance.trackGeneGlyphMode === 'string'
       ? {
           transcripts: {
-            mode: legacyGeneGlyphMode(instance.trackGeneGlyphMode),
+            mode: legacyTranscriptMode(instance.trackGeneGlyphMode),
           },
         }
       : {}),
@@ -150,7 +150,7 @@ export const basicRetired: Record<
   transcriptTypes: (types: unknown) => ({ transcripts: { types } }),
   // permanent: jb2hubs share links write the top-level spelling
   geneGlyphMode: (mode: unknown) => ({
-    transcripts: { mode: legacyGeneGlyphMode(mode) },
+    transcripts: { mode: legacyTranscriptMode(mode) },
   }),
   containerTypes: (types: unknown) => ({ containers: { types } }),
   // permanent: jb2hubs writes `mouseover`, the one spelling v4 hosts read

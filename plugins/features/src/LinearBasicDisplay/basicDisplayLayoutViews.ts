@@ -5,7 +5,7 @@ import { subfeatureLabelsOf } from '../RenderFeatureDataRPC/displayModes.ts'
 import { labelFontSize } from '../RenderFeatureDataRPC/glyphs/glyphUtils.ts'
 import { hiddenSectionFeatureIds, sectionHeadPxOn } from './facet.ts'
 import { labelVisibility } from './showLabelsMode.ts'
-import { resolvedGeneGlyphMode } from './transcriptMode.ts'
+import { resolvedTranscriptMode } from './transcriptMode.ts'
 
 import type {
   Compactness,
@@ -15,7 +15,10 @@ import type { SectionStamp } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { LinearFeatureBaseDisplayConfigModel } from './baseConfigSchema.ts'
 import type { LinearBasicDisplayConfig } from './configSchema.ts'
 import type { FeatureFacet } from './facet.ts'
-import type { GeneGlyphMode, ResolvedGeneGlyphMode } from './transcriptMode.ts'
+import type {
+  TranscriptMode,
+  ResolvedTranscriptMode,
+} from './transcriptMode.ts'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 /**
@@ -167,7 +170,7 @@ export function basicDisplayGlyphViews(self: BasicDisplayGlyphHost) {
      * #getter
      * `transcripts.mode`
      */
-    get transcriptMode(): GeneGlyphMode {
+    get transcriptMode(): TranscriptMode {
       return getConf(self, ['transcripts', 'mode'])
     },
 
@@ -187,14 +190,14 @@ export function basicDisplayGlyphViews(self: BasicDisplayGlyphHost) {
      * just left read as current for 500ms, and an export in that window drew
      * it.
      */
-    get effectiveGeneGlyphMode(): ResolvedGeneGlyphMode {
-      return resolvedGeneGlyphMode(this.transcriptMode, self.host.bpPerPx)
+    get effectiveTranscriptMode(): ResolvedTranscriptMode {
+      return resolvedTranscriptMode(this.transcriptMode, self.host.bpPerPx)
     },
 
     /**
      * #getter
      * Whether the user picked "All transcripts", off the raw mode rather than
-     * `effectiveGeneGlyphMode`: `auto` resolves to `all` under 100bp/px and
+     * `effectiveTranscriptMode`: `auto` resolves to `all` under 100bp/px and
      * its job is to fit the track, so only the explicit pick withholds the
      * fit ladder's trim.
      */

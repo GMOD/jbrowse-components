@@ -44,7 +44,7 @@ import {
 } from '../../../../packages/synteny-core/src/colorModes.ts'
 import { paintedField } from '../../../../packages/synteny-core/src/syntenyColorBy.ts'
 import { SETTINGS_SURFACE_LABELS } from '../../../../packages/synteny-core/src/settingsSurfaces.ts'
-import { GENE_GLYPH_MODE_OPTIONS } from '../../../../plugins/features/src/LinearBasicDisplay/transcriptMode.ts'
+import { TRANSCRIPT_MODE_OPTIONS } from '../../../../plugins/features/src/LinearBasicDisplay/transcriptMode.ts'
 import {
   COMPACTNESS_OPTIONS,
   SUBFEATURE_LABEL_OPTIONS,
@@ -956,8 +956,8 @@ function isHicOnlyField(displayType: string | undefined) {
 // editor, which sits directly in the track menu.
 const MARK_DISPLAYS = new Set(['LinearMarkDisplay', 'LinearManhattanDisplay'])
 
-function geneGlyphStep(value: unknown): FieldStep | undefined {
-  const option = GENE_GLYPH_MODE_OPTIONS.find(o => o.value === value)
+function transcriptModeStep(value: unknown): FieldStep | undefined {
+  const option = TRANSCRIPT_MODE_OPTIONS.find(o => o.value === value)
   return option
     ? { path: `${TRACK_MENU} → Gene glyph → ${option.label}` }
     : undefined
@@ -1853,7 +1853,7 @@ export const trackFields: Record<string, FieldRecipe> = {
         }
       : undefined
   },
-  'transcripts.mode': geneGlyphStep,
+  'transcripts.mode': transcriptModeStep,
   // the size presets carry their own pixel heights, so the figure's number
   // names its preset without a second table to keep in sync
   'pileup.mark': (value, context) =>

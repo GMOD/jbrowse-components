@@ -210,6 +210,32 @@ describe('the display config schema', () => {
       expect(readConfObject(conf, ['rows', 'field'])).toBe('haplotype')
     })
 
+    it("a v4.3 LinearVariantDisplay's trackDisplayMode lands under records", () => {
+      const pluginManager = new PluginManager([
+        new LinearGenomeViewPlugin(),
+        new FeaturesPlugin(),
+        new VariantsPlugin(),
+      ])
+      pluginManager.createPluggableElements()
+      pluginManager.configure()
+      const display = pluginManager.getDisplayType('LinearVariantDisplay')
+      const confOf = (trackDisplayMode: string) =>
+        display.configSchema.create(
+          {
+            type: 'LinearVariantDisplay',
+            displayId: 'd',
+            ...display.retiredState!.lift({ trackDisplayMode }),
+          },
+          { pluginManager },
+        )
+      expect(
+        readConfObject(confOf('compact'), ['records', 'compactness']),
+      ).toBe('compact')
+      expect(
+        readConfObject(confOf('collapsed'), ['records', 'collapsed']),
+      ).toBe(true)
+    })
+
     // v4.3 named a phased row from HP0, and its layout rows carry the sample
     // and the index
     it("a v4.3 phased session's rows, tree and focus name the haplotypes from HP1", () => {

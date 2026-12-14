@@ -143,7 +143,10 @@ import type { FeatureMatch } from './featureHighlightInk.ts'
 import type { LayoutRegionData } from './layoutInputs.ts'
 import type { GroupByScanOptions } from './scanGroupByCandidates.ts'
 import type { ShowLabelsMode } from './showLabelsMode.ts'
-import type { GeneGlyphMode, ResolvedGeneGlyphMode } from './transcriptMode.ts'
+import type {
+  TranscriptMode,
+  ResolvedTranscriptMode,
+} from './transcriptMode.ts'
 import type { SequenceHoverPosition } from '@jbrowse/core/BaseFeatureWidget'
 import type { AnyConfigurationModel, Plot } from '@jbrowse/core/configuration'
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -193,8 +196,8 @@ export interface GeneGlyphNotice {
   maxIsoforms?: number
   picks?: IsoformPicks
   dismissed: boolean
-  mode: GeneGlyphMode
-  setMode: (mode: GeneGlyphMode) => void
+  mode: TranscriptMode
+  setMode: (mode: TranscriptMode) => void
   dismiss: () => void
 }
 
@@ -585,7 +588,7 @@ export default function baseStateModelFactory(
        * Overridable hook (default all): the gene-glyph mode the worker
        * collapses under.
        */
-      get effectiveGeneGlyphMode(): ResolvedGeneGlyphMode {
+      get effectiveTranscriptMode(): ResolvedTranscriptMode {
         return 'all'
       },
       /**

@@ -456,7 +456,7 @@ describe('FetchVisibleRegions autorun', () => {
       mockRpcCall.mockResolvedValue(makeFeatureData())
       const { display, view } = createDisplay()
       if (mode) {
-        display.setGeneGlyphMode(mode)
+        display.setTranscriptMode(mode)
       }
       view.setDisplayedRegions([
         { assemblyName: 'volvox', start: 0, end: 500_000, refName: 'ctgA' },
@@ -1656,18 +1656,18 @@ describe('transcripts.mode auto collapse', () => {
 
     view.zoomTo(200)
     expect(view.bpPerPx).toBeGreaterThan(100)
-    expect(display.effectiveGeneGlyphMode).toBe('representative')
+    expect(display.effectiveTranscriptMode).toBe('representative')
 
     view.zoomTo(50)
     expect(view.bpPerPx).toBeLessThan(100)
-    expect(display.effectiveGeneGlyphMode).toBe('all')
+    expect(display.effectiveTranscriptMode).toBe('all')
   })
 
   it('respects an explicit mode regardless of zoom', () => {
     const { display, view } = setup()
-    display.setGeneGlyphMode('all')
+    display.setTranscriptMode('all')
     zoomAndSettle(view, 200)
-    expect(display.effectiveGeneGlyphMode).toBe('all')
+    expect(display.effectiveTranscriptMode).toBe('all')
   })
 })
 
