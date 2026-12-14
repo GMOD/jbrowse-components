@@ -227,24 +227,21 @@ for strain in $STRAINS; do
   bedGraphToBigWig "ecoli_cactus_pav_${strain}.bedgraph" chrom.sizes "ecoli_cactus_pav_${strain}.bw"
 done
 
-# ── The graph itself, browsable by locus (the two tabix indexes) ───────────────
-# Every projection above flattens the graph onto K12; this indexes the graph so
-# it can be drawn AS a graph, at any locus, with no per-window extraction step.
-# Only the minigraph stage of Minigraph-Cactus writes rGFA, so mc/ecoli.gfa.gz
-# carries no SN/SO/SR tags and gfa-to-tabix's walk of the paths stands in for
-# them: it derives each segment's reference interval from the path lines, and $REF anchors
-# rank 0 on the K12 path. Cactus writes the reference as a P line and the
-# haplotypes as W lines, which the walk reads alike; the trailing subpath tag on
-# a non-reference path (Sakai#0#chr#0) changes nothing, since PanSN still
-# resolves the sample. Emits the two BEDs GfaTabixAdapter reads, so the region
-# query, the subgraph cut, both anchored layouts and hover sync all work off
-# these. Host-side (python3 only, no container).
+# ── The graph itself, browsable by locus ─────────────────────────────────────
+# Every projection above flattens the graph onto K12; the walk file lets the
+# graph be drawn AS a graph, at any locus, with each strain's route through it.
+# Cactus writes the reference as a P line and the haplotypes as W lines, so
+# `--walks` files every path by its place on $REF. `build` writes the coarse
+# tier with variants under 50 bp folded (ecoli_cactus.fold50), which the track
+# draws zoomed out, and the segment index whose SB:H: bits the tutorial's
+# strains-per-segment track colors by. Host-side, no container.
 # --gfa writes mc/ecoli.gfa.gz; fall back to whatever GFA the run did write, so
 # a cactus bump that renames it fails in gfa-to-tabix with the name it
 # looked for rather than here with a glob.
 GRAPH_GFA=mc/ecoli.gfa.gz
 [ -f "$GRAPH_GFA" ] || GRAPH_GFA=$(ls mc/*.gfa.gz | awk 'NR <= 1')
-gfa-to-tabix "$GRAPH_GFA" --layout contig --reference "$REF" -o ecoli_cactus
+gfa-to-tabix "$GRAPH_GFA" --walks --refs "$REF" -o ecoli_cactus
+gfa-to-tabix build "$GRAPH_GFA" -o ecoli_cactus --reference "$REF"
 
 # ── Projection 5: map a new isolate's short reads through the graph ────────────
 # Unlike every projection above (which re-plots the graph's own genomes), this
@@ -430,34 +427,24 @@ jb add-track-json pav_track.json --update --out "$APP"
 jb add-track ecoli_cactus_reads.bam --trackId ecoli_cactus_reads \
   --name "KTa004 reads mapped through the graph (vs K12)" -a K12 --load copy --force --out "$APP"
 
-# the graph itself: GfaTabixAdapter reads the index built above; its `uri` is
-# the prefix, and with `format: 2` it resolves `.graph.bed.gz` and its `.tbi`.
-# The graph's stable names are PanSN and the sample prefix already equals the
-# assembly name, so no assemblyNameToPanSN mapping is needed. Needs both files
-# beside config.json, since add-track-json copies nothing.
-cp ecoli_cactus.graph.bed.gz ecoli_cactus.graph.bed.gz.tbi "$APP/"
-cat > segments_track.json <<'JSON'
+# the graph itself, read from the walk file and drawing from the coarse tier
+# past five bp per pixel. Cactus names the reference haplotype 0, so the K12
+# assembly maps to `K12#0`. Needs the files beside config.json, since
+# add-track-json copies nothing.
+cp ecoli_cactus."$REF".walks.gz ecoli_cactus."$REF".walks.gz.idx "$APP/"
+cp ecoli_cactus.fold50.graph.bed.gz ecoli_cactus.fold50.graph.bed.gz.tbi "$APP/"
+cat > segments_track.json <<JSON
 {
   "type": "GraphTrack",
   "trackId": "ecoli_cactus_segments",
-  "name": "MC graph: segments (whole graph, by locus)",
-  "assemblyNames": ["K12"],
+  "name": "MC graph (whole graph, by locus)",
+  "assemblyNames": ["$REF"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "ecoli_cactus",
-    "format": 2
-  },
-  "displays": [
-    {
-      "type": "LinearGraphDisplay",
-      "displayId": "ecoli_cactus_segments-LinearGraphDisplay"
-    },
-    {
-      "type": "LinearBasicDisplay",
-      "displayId": "ecoli_cactus_segments-LinearBasicDisplay",
-      "labels": { "name": { "show": false } }
-    }
-  ]
+    "walksUri": "ecoli_cactus.$REF",
+    "coarse": { "uri": "ecoli_cactus.fold50", "format": 2, "aboveBpPerPx": 5 },
+    "assemblyNameToPanSN": { "$REF": "$REF#0" }
+  }
 }
 JSON
 jb add-track-json segments_track.json --update --out "$APP"
@@ -516,7 +503,7 @@ echo
 echo "Built $APP/config.json with the $(echo "$STRAINS" | wc -w) assemblies, gene tracks, the"
 echo "Minigraph-Cactus projections (synteny, variants, MAF, depth, per-strain"
 echo "presence), the KTa004 read pileup mapped through the graph, and the graph"
-echo "itself as a segments track. Serve it:"
+echo "itself as a graph track. Serve it:"
 echo "  npx serve $(pwd)/$APP"
-echo "Turn on 'MC graph: segments' to draw any window as a graph; the config"
+echo "Turn on 'MC graph' to draw any window as a graph; the config"
 echo "declares the plugin that does it."

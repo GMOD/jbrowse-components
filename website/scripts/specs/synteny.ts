@@ -453,7 +453,6 @@ const ECOLI_ONE_VS_ALL_LANES = sessionSpec(
   },
 )
 
-// The segments lane rides into the graph launch on the stack's K-12 row.
 // The window covers K-12 chr:807,327, where all_vs_all.paf breaks Sakai's
 // alignment around a 38.5 kb phage insert.
 const ECOLI_ROUND_TRIP_START = sessionSpec(
@@ -470,12 +469,6 @@ const ECOLI_ROUND_TRIP_START = sessionSpec(
             facet: { field: 'mateAssembly', hidden: ['K12'] },
             pileup: { mark: { height: 14 } },
             height: 135,
-          },
-          {
-            trackId: 'ecoli_minigraph_segments',
-            type: 'LinearBasicDisplay',
-            labels: { name: { show: false }, description: { show: false } },
-            height: 60,
           },
         ],
       },

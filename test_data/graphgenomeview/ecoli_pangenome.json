@@ -134,38 +134,13 @@
     {
       "type": "GraphTrack",
       "trackId": "ecoli_minigraph_segments",
-      "name": "minigraph graph segments (rGFA)",
+      "name": "minigraph graph (whole graph, by locus)",
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_minigraph",
-        "format": 2
-      },
-      "displayDefaults": {
-        "encoding": {
-          "color": {
-            "field": "rank",
-            "scale": {
-              "type": "threshold",
-              "domain": ["1"],
-              "range": ["rgb(52,152,219)", "rgb(237,137,44)"],
-              "names": ["reference", "other assemblies"]
-            },
-            "legend": { "title": "Segment rank" }
-          }
-        },
-        "nodes": { "encoding": { "color": { "field": "rank" } } }
-      },
-      "displays": [
-        {
-          "type": "LinearGraphDisplay",
-          "displayId": "ecoli_minigraph_segments-LinearGraphDisplay"
-        },
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "ecoli_minigraph_segments-LinearBasicDisplay"
-        }
-      ]
+        "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_minigraph.K12",
+        "assemblyNameToPanSN": { "K12": "K12#1" }
+      }
     }
   ]
 }

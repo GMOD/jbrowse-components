@@ -31,7 +31,7 @@ const ECOLI_PANGENOME_CONFIG = local(
 )
 const DATA = ECOLI_DEMO_BASE
 const ECOLI_DOC = 'tutorials/pangenome_ecoli.md'
-const ECOLI_SEGMENTS_TRACK = 'ecoli_minigraph_segments'
+const ECOLI_SEGMENTS_TRACK = 'ecoli_minigraph_rgfa_segments'
 
 // The graph view's 'Stable rank' colors, so a segment's block and node match.
 const RANK_COLOR_DEFAULTS = {
@@ -49,7 +49,8 @@ const RANK_COLOR_DEFAULTS = {
   },
 }
 
-// A session track: the fixture config carries only the K12 assembly.
+// A session track: the fixture configs carry the graph as a walk file, which has
+// no segments lane or rank.
 const ECOLI_SEGMENTS_SESSION_TRACK = {
   type: 'GraphTrack',
   trackId: ECOLI_SEGMENTS_TRACK,
@@ -903,6 +904,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'pangenome/rgfa_paa_bubble',
     url: sessionSpec(ECOLI_PANGENOME_CONFIG, {
+      sessionTracks: [ECOLI_SEGMENTS_SESSION_TRACK],
       views: [
         {
           type: 'LinearSyntenyView',
@@ -1307,6 +1309,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'pangenome/rgfa_strain_launch',
     url: sessionSpec(ECOLI_PANGENOME_CONFIG, {
+      sessionTracks: [ECOLI_SEGMENTS_SESSION_TRACK],
       views: [
         {
           // pinned so the close click misses the view the launch adds

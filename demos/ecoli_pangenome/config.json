@@ -291,23 +291,13 @@
     {
       "type": "GraphTrack",
       "trackId": "ecoli_minigraph_segments",
-      "name": "minigraph graph: rGFA segments (browsable by locus)",
+      "name": "minigraph graph (whole graph, by locus)",
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "uri": "ecoli_minigraph",
-        "format": 2
-      },
-      "displays": [
-        {
-          "type": "LinearGraphDisplay",
-          "displayId": "ecoli_minigraph_segments-LinearGraphDisplay"
-        },
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "ecoli_minigraph_segments-LinearBasicDisplay"
-        }
-      ]
+        "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_minigraph.K12",
+        "assemblyNameToPanSN": { "K12": "K12#1" }
+      }
     },
     {
       "type": "GraphTrack",
@@ -453,28 +443,19 @@
     {
       "type": "GraphTrack",
       "trackId": "ecoli_cactus_segments",
-      "name": "MC graph: segments (whole graph, by locus)",
+      "name": "MC graph (whole graph, by locus)",
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "uri": "ecoli_cactus",
-        "format": 2
-      },
-      "displays": [
-        {
-          "type": "LinearGraphDisplay",
-          "displayId": "ecoli_cactus_segments-LinearGraphDisplay"
+        "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.K12",
+        "coarse": {
+          "uri": "ecoli_cactus.fold50",
+          "format": 2,
+          "aboveBpPerPx": 5
         },
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "ecoli_cactus_segments-LinearBasicDisplay",
-          "labels": {
-            "name": { "show": false },
-            "description": { "show": false }
-          }
-        }
-      ],
-      "description": "The Minigraph-Cactus graph itself, indexed by locus the same way the pggb segments track is: gfa-to-tabix walks the graph's P and W lines offline and writes the two tabix BEDs GfaTabixAdapter reads. It opens as a graph cut over whatever window is on screen, so the two builders' graphs can be compared over the same locus."
+        "assemblyNameToPanSN": { "K12": "K12#0" }
+      },
+      "description": "The Minigraph-Cactus graph itself, read from its walk file the same way the pggb graph track is: gfa-to-tabix --walks files every strain's route through the graph by its place on K12. It opens as a graph cut over whatever window is on screen, so the two builders' graphs can be compared over the same locus."
     }
   ],
   "plugins": [

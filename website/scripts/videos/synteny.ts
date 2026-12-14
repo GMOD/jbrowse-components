@@ -1115,7 +1115,7 @@ export const syntenyVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 2500,
-        say: 'K-12, with one lane per strain and the graph segments',
+        say: 'K-12, with one lane per strain',
       },
       {
         type: 'drag',

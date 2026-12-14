@@ -15,13 +15,15 @@ These configs live here:
 - `hprc.json` — hg38 plus the HPRC release 2 graph, bubble, allele and callset
   tracks.
 - `ecoli_pangenome.json` — all five E. coli strains as assemblies, their gene
-  tracks, the all-vs-all synteny track, and the rGFA segments track. This is the
-  only fixture where a contributing assembly of the graph is also a loaded
+  tracks, the all-vs-all synteny track, and the minigraph graph track. This is
+  the only fixture where a contributing assembly of the graph is also a loaded
   assembly, which is what the graph view's outbound launch needs: a node can
   open the strain it came from, and the whole window can open as a synteny view
   of the strains that contribute to it. Derived from the hosted
   `demos/ecoli_pangenome/config.json` by keeping the assemblies, genes and
-  `ecoli_pggb_ava`, and adding the plugin plus the rGFA track.
+  `ecoli_pggb_ava`, and adding the plugin plus the minigraph graph track. The
+  user guide's rGFA figures add the segment index as a session track, since only
+  it has the segments lane and rank colours.
 - `celegans_synteny_loci.json` — ce11, and the Lee et al. DL238 and MY2693
   contigs at the chrII bubble where DL238 has ~83 kb MY2693 lacks
   (`scripts/build_celegans_chrII_bubble.sh`).

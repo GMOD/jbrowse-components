@@ -85,9 +85,10 @@ the short reads too, and the graph track reads our hosted copy.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                       | File                                                                                             |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| The graph's segments and links, tabix-indexed, which the graph track below reads | [ecoli_cactus.graph.bed.gz](https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.graph.bed.gz) |
+| What it is                                                                                          | File                                                                                             |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Each strain's route through the graph, filed by its place on K12, which the graph track below reads | [ecoli_cactus.K12.walks.gz](https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.K12.walks.gz) |
+| The graph's segments and links, tabix-indexed, which the strains-per-segment track below reads      | [ecoli_cactus.graph.bed.gz](https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.graph.bed.gz) |
 
 </details>
 
@@ -586,52 +587,54 @@ graph as a track of the linear view.
 
 ### Index the graph
 
-[`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) indexes the base-level
-graph, where every SNP is a bubble. That GFA has no rGFA tags, so `--reference`
-makes the command place segments by following the reference's path lines:
+[`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) writes a
+[walk file](/docs/tutorials/pangenome_prepare_graph#haplotype-walks-tabix),
+which lists each strain's route through the graph filed by its place on K12, and
+for the zoomed-out view a coarse tier with variants under 50 bp folded into the
+reference:
 
 <!-- from: scripts/build_ecoli_pangenome_cactus.sh -->
 
 ```bash
-# --layout contig: each segment under its coordinate on its strain's contig
-gfa-to-tabix mc/ecoli.gfa.gz --layout contig --reference K12 -o ecoli_cactus
+# --walks --refs K12: write ecoli_cactus.K12.walks.gz and its .idx, in K12's coordinates
+gfa-to-tabix mc/ecoli.gfa.gz --walks --refs K12 -o ecoli_cactus
+# the coarse tier, ecoli_cactus.fold50, and the segment index the strain-count track below reads
+gfa-to-tabix build mc/ecoli.gfa.gz -o ecoli_cactus --reference K12
 ```
 
-The command writes the segment and link index alone, with no bubble file or
-coarse tier; the `uri` below is our hosted copy.
+`walksUri` is the walk file's prefix, and `assemblyNameToPanSN` maps the K12
+assembly to its PanSN prefix in the graph, `K12#0`: cactus numbers the
+reference's haplotype 0. The `uri`s below are our hosted copy.
 
 ```json addtrack
 {
   "type": "GraphTrack",
   "trackId": "ecoli_cactus_segments",
-  "name": "MC graph: segments (whole graph, by locus)",
+  "name": "MC graph (whole graph, by locus)",
   "assemblyNames": ["K12"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus",
-    "format": 2
-  },
-  "displayDefaults": {
-    "labels": { "name": { "show": false }, "description": { "show": false } }
-  },
-  "displays": [
-    { "type": "LinearGraphDisplay" },
-    { "type": "LinearBasicDisplay" }
-  ]
+    "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.K12",
+    "coarse": {
+      "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.fold50",
+      "format": 2,
+      "aboveBpPerPx": 5
+    },
+    "assemblyNameToPanSN": { "K12": "K12#0" }
+  }
 }
 ```
 
-Turned on, the track draws the window as a graph on K12's coordinates; **Display
-types → Feature display** in its menu draws the segments as a row.
+Turned on, the track draws the window as a graph on K12's coordinates, with a
+thread for each strain's route through it.
 
 **File → Open track... → Add pangenome graph track** adds the same track from an
 empty session:
 
 <Video src="/media/pangenome_cactus/subgraph_launch.mp4" caption="Adding the graph track to an empty K12 session with File → Open track... → Add pangenome graph track." />
 
-The index holds an `SB:H:` bitmask of the strains that pass through each
-segment, and a feature track over the same files colors each segment by their
-count:
+The segment index holds an `SB:H:` bitmask of the strains that pass through each
+segment, and a feature track over it colors each segment by their count:
 
 ```json addtrack
 {
@@ -692,10 +695,10 @@ runs every step above. It:
   runs `cactus-pangenome`
 - converts the HAL, VCF, `odgi depth` and `odgi pav` into the projections above,
   and maps the KTa004 reads
-- indexes the base-level graph by following the reference's paths, with the
-  command under [Index the graph](#index-the-graph)
+- writes the walk file and the coarse tier, with the commands under
+  [Index the graph](#index-the-graph)
 - writes a `config.json` with the assemblies, per-strain gene tracks, the
-  projection and segments tracks, the plugin declaration and a default session
+  projection and graph tracks, the plugin declaration and a default session
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_ecoli_pangenome_cactus.sh

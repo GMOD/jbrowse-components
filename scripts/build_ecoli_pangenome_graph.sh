@@ -441,10 +441,27 @@ in_cactus gfatools view -R "${REF}#1#chr:1000000-1300000" -r 1 \
 in_cactus gfatools view -R "${REF}#1#chr:1445000-1474500" -r 1 \
   /data/ecoli_minigraph.rgfa > ecoli_paa_subgraph.gfa
 
-# Index the whole rGFA so the graph is browsable by locus instead of one cut
-# window at a time: the graph becomes a track on REF, cut from whatever is on
-# screen. The same command the HPRC tutorial points at.
+# The segment index of the whole rGFA, which the graph genome view user guide's
+# segments-lane figures read; the graph track below reads the walk file.
 gfa-to-tabix ecoli_minigraph.rgfa --layout contig -o ecoli_minigraph
+
+# minigraph's rGFA has no W lines, so map each strain back onto the graph with
+# --vc, which writes each alignment's path as segment ids, and `gfa-to-tabix
+# from-gaf` turns the alignments into W lines. Its GFA renames segment s123 to
+# 123, so the walk file's node ids drop the rGFA's `s`.
+GAFS=""
+for strain in $STRAINS; do
+  [ "$strain" = "$REF" ] && continue
+  if [ ! -s "$strain.gaf" ]; then
+    in_cactus minigraph -cxasm --vc -t "$THREADS" /data/ecoli_minigraph.rgfa \
+      "/data/${strain}.pansn.fa" > "$strain.gaf.tmp"
+    mv "$strain.gaf.tmp" "$strain.gaf"
+  fi
+  GAFS="$GAFS $strain.gaf"
+done
+# shellcheck disable=SC2086
+gfa-to-tabix from-gaf ecoli_minigraph.rgfa $GAFS -o ecoli_minigraph_walks.gfa.gz
+gfa-to-tabix ecoli_minigraph_walks.gfa.gz --walks --refs "$REF" -o ecoli_minigraph
 
 # ── Set up JBrowse ────────────────────────────────────────────────────────────
 APP=jbrowse2
@@ -603,35 +620,20 @@ cat > pav_track.json <<JSON
 JSON
 jb add-track-json pav_track.json --update --out "$APP"
 
-# ── The graph itself, browsable by locus (rGFA segments as a feature track) ────
-# GfaTabixAdapter reads the index built above; its `uri` is the prefix, and
-# with `format: 2` it resolves `.graph.bed.gz` and its `.tbi`. The graph's
-# stable names are PanSN (`K12#1#chr`), and the sample prefix already equals
-# the assembly name, so no assemblyNameToPanSN mapping is needed. The track
-# opens as the graph and its segments lane is the second display. Needs both
-# files beside config.json, since add-track-json copies nothing.
-cp ecoli_minigraph.graph.bed.gz ecoli_minigraph.graph.bed.gz.tbi "$APP/"
-cat > rgfa_track.json <<'JSON'
+# ── The minigraph graph, read from its walk file ─────────────────────────────
+# Needs the walk file beside config.json, since add-track-json copies nothing.
+cp ecoli_minigraph."$REF".walks.gz ecoli_minigraph."$REF".walks.gz.idx "$APP/"
+cat > rgfa_track.json <<JSON
 {
   "type": "GraphTrack",
   "trackId": "ecoli_minigraph_segments",
-  "name": "minigraph graph: rGFA segments (browsable by locus)",
-  "assemblyNames": ["K12"],
+  "name": "minigraph graph (whole graph, by locus)",
+  "assemblyNames": ["$REF"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "ecoli_minigraph",
-    "format": 2
-  },
-  "displays": [
-    {
-      "type": "LinearGraphDisplay",
-      "displayId": "ecoli_minigraph_segments-LinearGraphDisplay"
-    },
-    {
-      "type": "LinearBasicDisplay",
-      "displayId": "ecoli_minigraph_segments-LinearBasicDisplay"
-    }
-  ]
+    "walksUri": "ecoli_minigraph.$REF",
+    "assemblyNameToPanSN": { "$REF": "$REF#1" }
+  }
 }
 JSON
 jb add-track-json rgfa_track.json --update --out "$APP"

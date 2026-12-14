@@ -35,15 +35,8 @@ const CACTUS_DOC = 'tutorials/pangenome_cactus.md'
 const MC_SEGMENTS_TRACK = 'ecoli_cactus_segments'
 const MC_SEGMENTS_SESSION_TRACK = ecoliPageTrack(CACTUS_DOC, MC_SEGMENTS_TRACK)
 
-// A view shows a track once, so the carriage lane needs its own trackId.
 const MC_CARRIAGE_TRACK = 'ecoli_cactus_carriage'
-const MC_CARRIAGE_SESSION_TRACK = {
-  type: 'FeatureTrack',
-  trackId: MC_CARRIAGE_TRACK,
-  name: 'MC graph: strains per segment',
-  assemblyNames: MC_SEGMENTS_SESSION_TRACK.assemblyNames,
-  adapter: MC_SEGMENTS_SESSION_TRACK.adapter,
-}
+const MC_CARRIAGE_SESSION_TRACK = ecoliPageTrack(CACTUS_DOC, MC_CARRIAGE_TRACK)
 
 const MC_MAF_TRACK = 'ecoli_cactus_maf'
 const MC_MAF_SESSION_TRACK = ecoliPageTrack(CACTUS_DOC, MC_MAF_TRACK)
@@ -63,7 +56,7 @@ const K12_GENES_SESSION_TRACK = {
   },
 }
 
-// Segment 258914 (chr:1,978,494-1,979,270) is K12-only, and both its anchors
+// Segment 258882 (chr:1,978,494-1,979,270) is K12-only, and both its anchors
 // sit inside this window, so the bubble closes in frame. A rebuilt graph
 // renumbers it; `probe-graph-nodes.ts` prints the cut's ids.
 const IS1_WINDOW = 'chr:1,978,100-1,979,700'
@@ -136,7 +129,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
         text: 'the other four strains skip this node',
         fontSize: 18,
         leader: true,
-        anchor: { graphNode: '258914' },
+        anchor: { graphNode: '258882' },
         dx: 120,
         dy: 70,
       },
