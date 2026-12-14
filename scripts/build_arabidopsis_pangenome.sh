@@ -33,7 +33,7 @@ for tool in curl unzip awk sort gzip python3 samtools minimap2 minigraph gfatool
   }
 done
 
-HELPERS=(arabidopsis_pangenome_config.py)
+HELPERS=(arabidopsis_pangenome_config.py split_mixed_molecules.sh split_mixed_molecule.py)
 for h in "${HELPERS[@]}"; do
   [ -f "$SCRIPT_DIR/$h" ] || { curl -fsSL -o "$SCRIPT_DIR/$h.part" \
     "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
@@ -160,6 +160,13 @@ while read -r id name _ _; do
   fi
   rm -f "$name.fa" "$name.fa.fai"
 done <accessions.tsv
+
+echo "== mc/: the Minigraph-Cactus inputs, 85-3's translocation split"
+# 85-3's Chr3 and Chr5 have swapped ends: its Chr3 opens with TAIR10 Chr5's
+# last 10.8 Mb, its Chr5 ends with Chr3's first 1.8 Mb. cactus assigns each
+# contig to one chromosome and would drop the swapped ends, so mc/ cuts both
+# at the junctions, into Chr5_in_Chr3, Chr3, Chr5 and Chr3_in_Chr5.
+bash "$SCRIPT_DIR/split_mixed_molecules.sh" "graph/$REF.pansn.fa" graph mc "$THREADS" 85-3:Chr3 85-3:Chr5
 
 echo "== one PAF for every pair, one BED of every accession's regions on TAIR10"
 PAIRS=()
