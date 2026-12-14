@@ -117,13 +117,13 @@ How to drive JBrowse once it is running. New here? Start with the
 
 #### Other species
 
+- [](/docs/tutorials/pangenome_fly)
 - [](/docs/tutorials/pangenome_mouse)
 - [](/docs/tutorials/pangenome_cattle)
-- [](/docs/tutorials/pangenome_fly)
 - [](/docs/tutorials/pangenome_rice)
-- [](/docs/tutorials/pangenome_arabidopsis_genes)
 - [](/docs/tutorials/pangenome_tomato)
 - [](/docs/tutorials/pangenome_celegans)
+- [](/docs/tutorials/pangenome_arabidopsis_genes)
 
 #### Building a graph
 

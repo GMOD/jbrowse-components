@@ -614,15 +614,11 @@ Load a pangenome graph of wild C. elegans strains and a callset with one row per
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/celegans_synteny_loci.json
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_celegans.json
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz
-- https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.chrom.sizes
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz
-- https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.chrV.paf
-- https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/DL238_vs_ce11.paf
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam
 - https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz
@@ -653,7 +649,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_fly/
 - https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.2bit
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_fly.json
 - https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.bubbles.bed.gz
-- https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.vcf.gz
 - https://jbrowse.org/ucsc/dm6/ncbiRefSeq.gff.gz
 
@@ -722,8 +717,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_mouse/
 - https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_mouse.json
 - https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz
-- https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000.graph.bed.gz
-- https://jbrowse.org/ucsc/mm39/config-staging.json
 - https://jbrowse.org/ucsc/mm39/ncbiRefSeq.gff.gz
 
 ## Pangenome (hosting your own graph)
@@ -733,7 +726,6 @@ gfa-to-tabix turns your pangenome graph's haplotype walks, segments and bubbles 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/hprc.json
 - https://jbrowse.org/demos/arabidopsis_pangenome/config.json
 - https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
 - https://jbrowse.org/demos/hprc/config.json
@@ -758,7 +750,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_rice/
 - https://jbrowse.org/demos/rice/rice_gwas.rdp1_samples.tsv
 - https://jbrowse.org/demos/rice/rice_gwas.seedwidth.bed.gz
 - https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz
-- https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz
 - https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.IR64.chrom.sizes
 - https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.IR64.genes.gff3.gz
