@@ -1,6 +1,8 @@
+import { withHitIndex } from '@jbrowse/core/util/markEncoding'
 import { toTrackConfigEntry } from '@jbrowse/core/util/tracks'
 import {
   baselineReached,
+  buildMarkList,
   highestRow,
   layerRequestsOf,
   markChannelsOf,
@@ -20,6 +22,7 @@ import type { FetchRegion, Span } from './layoutMultiWay.ts'
 import type { LaneTrackLayer, MultiWayCell } from './multiwayRenderTypes.ts'
 import type { AnyTrackConfig } from '@jbrowse/core/configuration'
 import type {
+  CoreGetEncodedLayersArgs,
   EncodedChannels,
   LayerRequest,
 } from '@jbrowse/core/util/markEncoding'
@@ -27,6 +30,7 @@ import type {
   ColorSource,
   MarkConfig,
   MarkEntry,
+  MarkRegionData,
   StoredLayer,
   VisibleLayer,
 } from '@jbrowse/plugin-marks'
@@ -56,6 +60,12 @@ export interface HeldLaneTrack extends HeldLane {
   layer: number
   region: FetchRegion
   channels: EncodedChannels[]
+  /**
+   * The request the channels came back under, which `CoreGetEncodedFeature`
+   * takes again to name the feature behind an instance; absent on a payload
+   * no fetch produced.
+   */
+  request?: Omit<CoreGetEncodedLayersArgs, 'byteLimit'>
 }
 
 export function laneTracksPx(heights: readonly number[]) {
@@ -374,7 +384,10 @@ export function laneTrackCellOf(
       layers[offset + i] = layer
     }
   })
-  const cell: MultiWayCell = { kind: 'laneTrack', data: { layers } }
+  const cell: MultiWayCell = {
+    kind: 'laneTrack',
+    data: { layers, request: held.request },
+  }
   laneCells.set(held, { offset, colored, drawn, cell })
   return cell
 }
@@ -560,4 +573,38 @@ export function laneTrackBlockSpan(
     screenEndPx: Math.max(a, b),
     reversed: a > b,
   }
+}
+
+const hitMarks = new WeakMap<
+  readonly MarkEntry[],
+  ReturnType<typeof buildMarkList>
+>()
+
+/**
+ * The lane tracks' marks as the mark display's hit test reads them, over a
+ * strip's own payload and render state; one list per entry list.
+ */
+export function laneHitMarksOf(entries: readonly MarkEntry[]) {
+  const held = hitMarks.get(entries)
+  const marks = held ?? buildMarkList(entries).filter(m => !m.spansView)
+  if (!held) {
+    hitMarks.set(entries, marks)
+  }
+  return marks
+}
+
+const hitIndexed = new WeakMap<StoredLayer, StoredLayer>()
+
+/**
+ * A strip's payload with each layer's Flatbush built, on the first hover
+ * that reaches it rather than for every lane as it lands.
+ */
+export function hitIndexedRegion(data: MarkRegionData): MarkRegionData {
+  const layers: StoredLayer[] = []
+  data.layers.forEach((layer, i) => {
+    const indexed = hitIndexed.get(layer) ?? withHitIndex(layer)
+    hitIndexed.set(layer, indexed)
+    layers[i] = indexed
+  })
+  return { ...data, layers }
 }

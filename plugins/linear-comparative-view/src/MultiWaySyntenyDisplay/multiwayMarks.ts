@@ -106,7 +106,7 @@ const stripStates = new WeakMap<
  * rows splitting the strip, placed at the strip's top. One object per strip
  * while the scroll, the canvas and the scales hold.
  */
-function laneStripState(state: MultiWayRenderState, block: RenderBlock) {
+export function laneStripState(state: MultiWayRenderState, block: RenderBlock) {
   const layer = laneTrackLayerOf(state, block)
   const held = layer && stripStates.get(layer)
   const inputs = held?.inputs
@@ -157,7 +157,7 @@ export function multiwayBlockBand(
 }
 
 /** Glyphs read x off the block's range; ribbons read theirs through `panPx`. */
-function multiwayBlock(
+export function multiwayBlock(
   key: number,
   layer: MultiWayLayer,
   state: MultiWayRenderState,

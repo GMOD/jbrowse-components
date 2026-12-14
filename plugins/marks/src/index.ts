@@ -20,9 +20,13 @@ export {
   withMarkColor,
 } from './LinearMarkDisplay/markColor.ts'
 export {
+  buildMarkLegend,
   constantKeyScales,
+  keySettingOf,
+  markColorScales,
   paintScalesOver,
 } from './LinearMarkDisplay/legend.ts'
+export { findMarkHit } from './LinearMarkDisplay/findMarkHit.ts'
 export {
   layerRequestsOf,
   markChannelsOf,
@@ -32,6 +36,7 @@ export {
 export {
   MIN_MARK_WIDTH_PX,
   buildLensedMarkList,
+  buildMarkList,
   highestRow,
   markDrawsAt,
 } from './LinearMarkDisplay/markList.ts'
@@ -51,6 +56,9 @@ export type {
   MarkSnapshot,
   StepSnapshot,
 } from './LinearMarkDisplay/markProblems.ts'
+export type { MarkHitInfo } from './LinearMarkDisplay/findMarkHit.ts'
+export type { MarkLegendSection } from './LinearMarkDisplay/legend.ts'
+export type { FacetLayout } from './LinearMarkDisplay/facet.ts'
 export type {
   RegionLayer,
   VisibleLayer,

@@ -19,7 +19,8 @@
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./LinearMarkDisplay/stateModel": "./src/LinearMarkDisplay/model.ts"
+    "./LinearMarkDisplay/stateModel": "./src/LinearMarkDisplay/model.ts",
+    "./MarkTooltip": "./src/LinearMarkDisplay/components/MarkTooltip.tsx"
   },
   "files": [
     "esm"
@@ -54,7 +55,8 @@
     "types": "esm/index.d.ts",
     "exports": {
       ".": "./esm/index.js",
-      "./LinearMarkDisplay/stateModel": "./esm/LinearMarkDisplay/model.js"
+      "./LinearMarkDisplay/stateModel": "./esm/LinearMarkDisplay/model.js",
+      "./MarkTooltip": "./esm/LinearMarkDisplay/components/MarkTooltip.js"
     }
   },
   "sideEffects": false,

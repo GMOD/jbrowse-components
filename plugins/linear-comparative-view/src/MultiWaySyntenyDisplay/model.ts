@@ -30,6 +30,7 @@ import {
   persistTrackConfigNow,
   selectedFeatureIdFor,
 } from '@jbrowse/core/util'
+import { createAbortRotation } from '@jbrowse/core/util/createAbortRotation'
 import { fieldReader } from '@jbrowse/core/util/fieldReader'
 import { valueText } from '@jbrowse/core/util/groupKeys'
 import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
@@ -37,6 +38,7 @@ import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import { runLazyAfterAttach } from '@jbrowse/core/util/lazyAfterAttach'
 import { MAX_LEGEND_ENTRIES } from '@jbrowse/core/util/legendCandidates'
 import { measureText } from '@jbrowse/core/util/measureText'
+import { selectEncodedFeature } from '@jbrowse/core/util/selectEncodedFeature'
 import {
   allSessionTracks,
   getConfAssemblyNamesOrNone,
@@ -66,8 +68,12 @@ import { isAlive, isStateTreeNode, types } from '@jbrowse/mobx-state-tree'
 import { FEATURE_NAME_FIELD, getFeatureName } from '@jbrowse/plugin-features'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import {
+  buildMarkLegend,
   constantKeyScales,
+  findMarkHit,
+  keySettingOf,
   markChannelsOf,
+  markColorScales,
   markColorsOf,
   markSizeOf,
   paintScalesOver,
@@ -205,6 +211,8 @@ import { laneTrackIds } from './laneTrackPattern.ts'
 import {
   LANE_TEMPLATE_MAX_BP,
   coloredLaneTrack,
+  hitIndexedRegion,
+  laneHitMarksOf,
   laneMarkEntriesOf,
   laneTrackCellsOf,
   laneTrackMarks,
@@ -258,7 +266,12 @@ import {
   ribbonFeatureId,
   ribbonTooltip,
 } from './multiwayGeometry.ts'
-import { multiwayBlocks, multiwayMarkList } from './multiwayMarks.ts'
+import {
+  laneStripState,
+  multiwayBlock,
+  multiwayBlocks,
+  multiwayMarkList,
+} from './multiwayMarks.ts'
 import {
   drawnPx,
   layerYSpan,
@@ -341,7 +354,10 @@ import type { ContextMenuAnchor, MenuItem, MouseState } from '@jbrowse/core/ui'
 import type { ColorScale } from '@jbrowse/core/ui/colorScale'
 import type { LegendSpec } from '@jbrowse/core/ui/legendSpec'
 import type { Feature } from '@jbrowse/core/util'
-import type { EncodedChannels } from '@jbrowse/core/util/markEncoding'
+import type {
+  CoreGetEncodedLayersArgs,
+  EncodedChannels,
+} from '@jbrowse/core/util/markEncoding'
 import type {
   HighlightRect,
   HighlightStyle,
@@ -350,7 +366,12 @@ import type { SvgControlsStrip } from '@jbrowse/display-kit/renderDisplaySvg'
 import type { ExportSvgDisplayOptions } from '@jbrowse/display-kit/types'
 import type { ValueRamp } from '@jbrowse/display-kit/valueRamp'
 import type { Instance } from '@jbrowse/mobx-state-tree'
-import type { ColorSource } from '@jbrowse/plugin-marks'
+import type {
+  ColorSource,
+  MarkHitInfo,
+  MarkLegendSection,
+  StoredLayer,
+} from '@jbrowse/plugin-marks'
 import type { MarkColorScale } from '@jbrowse/render-core/marks'
 import type { AttributeRange, DeclaredLane } from '@jbrowse/synteny-core'
 import type React from 'react'
@@ -366,6 +387,17 @@ export interface HoverTarget extends RibbonRef {
   loci?: LaneEnd[]
   /** a click places the lane here rather than opening the feature */
   pin?: LanePlacePin
+}
+
+/**
+ * A lane track mark instance under the pointer: the hit as the mark
+ * display's hit test answers it, at its flat mark index, and the request its
+ * payload came back under, at the entry's own mark index.
+ */
+export interface LaneTrackHover {
+  hit: MarkHitInfo
+  layer: number
+  request?: Omit<CoreGetEncodedLayersArgs, 'byteLimit'>
 }
 
 export interface MultiWayContextMenu extends ContextMenuAnchor {
@@ -398,6 +430,7 @@ interface MultiWayVolatiles {
   laneLinks: LaneFetchState<HeldLaneLinks>
   laneGroups: LaneFetchState<HeldLaneGroups>
   laneTrackData: LaneFetchState<HeldLaneTrack>
+  laneTrackHover: LaneTrackHover | undefined
   hoverTarget: HoverTarget | undefined
   clickedTarget: RibbonRef | undefined
   laneDecisions: Map<string, LaneDecision | undefined>
@@ -531,6 +564,11 @@ export function stateModelFactory(
       laneGroups: unlandedLaneFetch(),
       /** #volatile */
       laneTrackData: unlandedLaneFetch(),
+      /**
+       * #volatile
+       * the lane track mark instance under the pointer
+       */
+      laneTrackHover: undefined,
       /** #volatile */
       hoverTarget: undefined,
       /** #volatile */
@@ -567,6 +605,13 @@ export function stateModelFactory(
       laneMotionHalfway: new Set(),
       /** #volatile */
       laneDragPx: new Map(),
+    }))
+    .volatile(self => ({
+      // a click on a lane track mark fetches its feature, and a second click
+      // supersedes the first
+      detailsRotation: createAbortRotation(self, {
+        statusWindow: self.statusWindow,
+      }),
     }))
     .actions(self => {
       function observeRibbonFeatures(features: readonly Feature[]) {
@@ -2877,6 +2922,61 @@ export function stateModelFactory(
         ])
       },
     }))
+    .views(self => {
+      // a fresh array per read would recolor every held payload on each read
+      // nothing observes, so an equal one keeps the last one's identity
+      const sameColors = sameAsLast<ColorSource[][]>()
+      return {
+        /**
+         * #getter
+         * where each lane track's marks take their color from, one per mark,
+         * read the way the mark display reads its colors
+         */
+        get laneTrackColors(): ColorSource[][] {
+          return sameColors(
+            self.configuration.laneTracks.map(layer =>
+              markColorsOf(layer.marks, markChannelsOf(layer.marks), self),
+            ),
+          )
+        },
+        /**
+         * #method
+         * a held payload's layers, each colored as its mark declares
+         */
+        coloredLayersOf(held: HeldLaneTrack): EncodedChannels[] {
+          const colors = this.laneTrackColors[held.layer]
+          return held.channels.map((channels, mark) => {
+            const color = colors?.[mark]
+            return color ? coloredLaneTrack(channels, color) : channels
+          })
+        },
+        /**
+         * #getter
+         * the color keys of every lane track mark whose color is a scale,
+         * over every held lane's payload, at the marks' flat indices, as the
+         * mark display builds its own
+         */
+        get laneTrackLegendSections(): MarkLegendSection[] {
+          const { laneTracks } = self.configuration
+          const marks = laneTracks.flatMap(layer => [...layer.marks])
+          const offsets = laneTracks.map((_, i) =>
+            laneTracks.slice(0, i).reduce((n, l) => n + l.marks.length, 0),
+          )
+          const regions = [...self.laneTrackData.held.values()].map(held => {
+            const layers: StoredLayer[] = []
+            this.coloredLayersOf(held).forEach((layer, i) => {
+              layers[(offsets[held.layer] ?? 0) + i] = layer
+            })
+            return { layers }
+          })
+          return buildMarkLegend(
+            regions,
+            () => true,
+            (i, channel) => keySettingOf(marks[i], channel),
+          )
+        },
+      }
+    })
     .views(self => ({
       /** #getter */
       get colorScales(): ColorScale[] {
@@ -2945,6 +3045,7 @@ export function stateModelFactory(
             laneTrackMarks(self.configuration.laneTracks),
             () => true,
           ),
+          ...markColorScales(self.laneTrackLegendSections),
         ]
       },
       /**
@@ -3080,36 +3181,6 @@ export function stateModelFactory(
          */
         get markList() {
           return multiwayMarkList(this.laneMarkEntries.entries)
-        },
-      }
-    })
-    .views(self => {
-      // a fresh array per read would recolor every held payload on each read
-      // nothing observes, so an equal one keeps the last one's identity
-      const sameColors = sameAsLast<ColorSource[][]>()
-      return {
-        /**
-         * #getter
-         * where each lane track's marks take their color from, one per mark,
-         * read the way the mark display reads its colors
-         */
-        get laneTrackColors(): ColorSource[][] {
-          return sameColors(
-            self.configuration.laneTracks.map(layer =>
-              markColorsOf(layer.marks, markChannelsOf(layer.marks), self),
-            ),
-          )
-        },
-        /**
-         * #method
-         * a held payload's layers, each colored as its mark declares
-         */
-        coloredLayersOf(held: HeldLaneTrack): EncodedChannels[] {
-          const colors = this.laneTrackColors[held.layer]
-          return held.channels.map((channels, mark) => {
-            const color = colors?.[mark]
-            return color ? coloredLaneTrack(channels, color) : channels
-          })
         },
       }
     })
@@ -3604,6 +3675,49 @@ export function stateModelFactory(
       },
       /**
        * #method
+       * the lane track mark instance under container-relative `x`, `y`,
+       * through the mark display's hit test over the strip it is in
+       */
+      laneTrackHitAt(x: number, y: number): LaneTrackHover | undefined {
+        const state = self.renderState
+        const { offsets, entries } = self.laneMarkEntries
+        let found: LaneTrackHover | undefined
+        for (const [key, layer] of state.layers) {
+          const top =
+            layer.kind === 'laneTrack' ? layer.top - self.scrollTop : 0
+          const cell = self.renderCells.get(key)
+          const data = cell?.kind === 'laneTrack' ? cell.data : undefined
+          const region = data?.request?.region
+          if (
+            !found &&
+            layer.kind === 'laneTrack' &&
+            y >= top &&
+            y < top + layer.height &&
+            data &&
+            region
+          ) {
+            const block = multiwayBlock(key, layer, state)
+            const hit = findMarkHit(
+              x,
+              y,
+              [{ ...block, displayedRegionIndex: 0 }],
+              new Map([[0, hitIndexedRegion(data)]]),
+              laneHitMarksOf(entries),
+              laneStripState(state, block),
+              [region],
+              (a, b) => a === b,
+            )
+            found = hit && {
+              hit,
+              layer: hit.markIndex - (offsets[layer.entry] ?? 0),
+              request: data.request,
+            }
+          }
+        }
+        return found
+      },
+      /**
+       * #method
        * `x` and `y` are container-relative
        */
       hitTest(x: number, y: number): HoverTarget | undefined {
@@ -3895,21 +4009,29 @@ export function stateModelFactory(
     .actions(self => ({
       /** #action */
       setPointer(state?: MouseState) {
+        const live = state && !self.isLoadingOrCanceled ? state : undefined
+        const laneTrack = live && self.laneTrackHitAt(live.x, live.y)
+        self.laneTrackHover = laneTrack
         self.setHoverTarget(
-          state && !self.isLoadingOrCanceled
-            ? self.hitTest(state.x, state.y)
-            : undefined,
+          live && !laneTrack ? self.hitTest(live.x, live.y) : undefined,
         )
       },
       /** #action */
       clearHoveredFeature() {
+        self.laneTrackHover = undefined
         self.setHoverTarget(undefined)
       },
       /** #action */
       selectHovered() {
-        const { hoverTarget } = self
+        const { hoverTarget, laneTrackHover } = self
         const pin = hoverTarget?.pin
-        if (pin) {
+        if (laneTrackHover?.request) {
+          selectEncodedFeature(self, self.detailsRotation, {
+            ...laneTrackHover.request,
+            layer: laneTrackHover.layer,
+            featureIndex: laneTrackHover.hit.featureIndex,
+          })
+        } else if (pin) {
           self.pinLane(pin.lane, pin)
         } else {
           self.clickedTarget = hoverTarget && {

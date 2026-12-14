@@ -14,6 +14,7 @@ import LaneGeneLabels from './LaneGeneLabels.tsx'
 import LaneHeaders from './LaneHeaders.tsx'
 import LaneKeyRow from './LaneKeyRow.tsx'
 import LaneTrackTitles from './LaneTrackTitles.tsx'
+import LaneTrackTooltip from './LaneTrackTooltip.tsx'
 import LaneUnelectedMarks from './LaneUnelectedMarks.tsx'
 import StackScroll from './StackScroll.tsx'
 import { useLaneSlide } from './useLaneSlide.ts'
@@ -55,7 +56,12 @@ const MultiWayBody = observer(function MultiWayBody({
             position: 'absolute',
             left: 0,
             top: 0,
-            cursor: hoverTarget ? 'pointer' : lanesFrozen ? 'grab' : undefined,
+            cursor:
+              hoverTarget || model.laneTrackHover
+                ? 'pointer'
+                : lanesFrozen
+                  ? 'grab'
+                  : undefined,
           }}
         />
         <LaneUnelectedMarks model={model} />
@@ -75,7 +81,9 @@ const MultiWayBody = observer(function MultiWayBody({
             <BaseTooltip clientPoint={{ x: mouse.clientX, y: mouse.clientY }}>
               <div style={{ whiteSpace: 'pre-wrap' }}>{hoverTarget.label}</div>
             </BaseTooltip>
-          ) : null
+          ) : (
+            <LaneTrackTooltip model={model} mouseState={mouse} />
+          )
         }
       </PointerLayer>
     </>

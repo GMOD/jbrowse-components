@@ -11,8 +11,10 @@ import { render } from '@testing-library/react'
 import { when } from 'mobx'
 
 import LaneTrackTitles from './components/LaneTrackTitles.tsx'
+import LaneTrackTooltip from './components/LaneTrackTooltip.tsx'
 import {
   LANE_TEMPLATE_MAX_BP,
+  hitIndexedRegion,
   laneMarkEntriesOf,
   laneTrackBlockSpan,
   laneTrackBpPerPx,
@@ -25,6 +27,7 @@ import {
   visibleBpOf,
 } from './laneTracks.ts'
 import { rowFrameX } from './layoutMultiWay.ts'
+import { multiwayBlock } from './multiwayMarks.ts'
 import { drawnPx, screenMapOf } from './multiwayRenderTypes.ts'
 import { createDisplay, createDisplayWithSession } from './testEnv.ts'
 
@@ -401,6 +404,29 @@ describe('the shared scale', () => {
     ])
     expect(rect!.rowCount).toBe(4)
   })
+})
+
+test('a payload builds its hit index on the first hover that reaches it, once', () => {
+  const features = [1, 2].map(
+    i =>
+      new SimpleFeature({
+        uniqueId: `p${i}`,
+        refName: 'chr1',
+        start: 10 * i,
+        end: 10 * i + 5,
+        score: i,
+      }),
+  )
+  const layer = encodeFeatures(features, { y: 'score' }, ['y', 'index'])
+  const layers: EncodedChannels[] = []
+  layers[3] = layer
+  const data = { layers }
+  expect(layer.flatbushData).toBeDefined()
+  expect('flatbush' in layer).toBe(false)
+  const indexed = hitIndexedRegion(data)
+  expect(Object.keys(indexed.layers)).toEqual(['3'])
+  expect(indexed.layers[3]!.flatbush).toBeDefined()
+  expect(hitIndexedRegion(data).layers[3]).toBe(indexed.layers[3])
 })
 
 test('the piece of a lane in view is the bp between the view’s stack px, either way round', () => {
@@ -877,6 +903,133 @@ describe('a template layer', () => {
         domain: [10, 30],
       })
     }
+  })
+
+  describe('a hover over a lane track', () => {
+    const scores = [1, 2, 3].map(
+      i =>
+        new SimpleFeature({
+          uniqueId: `s${i}`,
+          refName: 'ctgA',
+          start: 100 * i,
+          end: 100 * i + 50,
+          score: i,
+          kind: i === 2 ? 'b' : 'a',
+        }),
+    )
+
+    async function hoverDisplay(
+      calls: { name: string; args: Record<string, unknown> }[] = [],
+    ) {
+      const display = await templateDisplay(GC, {
+        rpc: async (name, args) => {
+          calls.push({ name, args })
+          return name === 'CoreGetEncodedLayers'
+            ? {
+                layers: (args.layers as LayerRequest[]).map(l =>
+                  encodeFeatures(scores, l.encoding, l.lanes),
+                ),
+              }
+            : name === 'CoreGetEncodedFeature'
+              ? scores[1]!.toJSON()
+              : []
+        },
+      })
+      setConf(display, 'laneTracks', [
+        { name: 'cov', marks: [{ mark: 'line', encoding: { y: 'score' } }] },
+        {
+          name: 'GC',
+          fromSequence: GC,
+          marks: [{ mark: 'rect' }, { mark: 'bar', encoding: { y: 'score' } }],
+        },
+      ])
+      await when(() => display.laneTrackCells.layers.some(l => l.entry === 1), {
+        timeout: 5000,
+      })
+      return display
+    }
+
+    // where the anchor lane's strip for entry `entry` draws bp `bp`, mid-strip
+    function pointAt(
+      display: Awaited<ReturnType<typeof hoverDisplay>>,
+      entry: number,
+      bp: number,
+    ) {
+      const state = display.renderState
+      const [key, layer] = [...state.layers].find(
+        ([, l]) =>
+          l.kind === 'laneTrack' &&
+          l.entry === entry &&
+          l.key.startsWith(`laneTrack:${display.anchorAssemblyName}\u0000`),
+      )!
+      const block = multiwayBlock(key, layer, state)
+      const top = layer.kind === 'laneTrack' ? layer.top : 0
+      return {
+        x: makeBpMapper(block)(bp),
+        y: top - display.scrollTop + 22,
+        clientX: 0,
+        clientY: 0,
+      }
+    }
+
+    test('names the instance under the pointer through the mark display’s hit test', async () => {
+      const display = await hoverDisplay()
+      display.setPointer(pointAt(display, 1, 225))
+      expect(display.hoverTarget).toBeUndefined()
+      expect(display.laneTrackHover?.hit).toMatchObject({
+        markIndex: 2,
+        y: 2,
+        start: 200,
+        end: 250,
+      })
+      expect(display.laneTrackHover?.layer).toBe(1)
+      display.setPointer(pointAt(display, 1, 175))
+      expect(display.laneTrackHover).toBeUndefined()
+    })
+
+    test('opens the mark display’s hover box on the instance', async () => {
+      const display = await hoverDisplay()
+      const mouseState = pointAt(display, 1, 225)
+      display.setPointer(mouseState)
+      const { findByText } = render(
+        createElement(LaneTrackTooltip, { model: display, mouseState }),
+      )
+      expect(await findByText('ctgA:201..250')).toBeTruthy()
+      expect(await findByText('score: 2')).toBeTruthy()
+    })
+
+    test('a click opens the feature its request names, at the entry’s own mark index', async () => {
+      const calls: { name: string; args: Record<string, unknown> }[] = []
+      const display = await hoverDisplay(calls)
+      display.setPointer(pointAt(display, 1, 225))
+      display.selectHovered()
+      await when(
+        () => calls.some(call => call.name === 'CoreGetEncodedFeature'),
+        { timeout: 5000 },
+      )
+      const { args } = calls.find(c => c.name === 'CoreGetEncodedFeature')!
+      expect(args).toMatchObject({
+        layer: 1,
+        featureIndex: 1,
+        adapterConfig: GC,
+        region: { refName: 'ctgA' },
+      })
+    })
+
+    test('a lane mark colored by a field keys its values in the legend', async () => {
+      const display = await hoverDisplay()
+      setConf(display.configuration.laneTracks[1]!.marks[0]!, 'encoding', {
+        color: { field: 'kind' },
+      })
+      await when(
+        () => display.colorScales.some(scale => scale.id === 'mark-1-color'),
+        { timeout: 5000 },
+      )
+      const key = display.colorScales.find(scale => scale.id === 'mark-1-color')
+      expect(
+        key?.kind === 'categorical' && key.entries.map(e => e.value),
+      ).toEqual(['a', 'b'])
+    })
   })
 
   // The band is white in every theme, and a dark theme's palette text is white.
