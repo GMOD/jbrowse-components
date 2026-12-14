@@ -168,9 +168,32 @@
     "na12878_read_marks": "NA12878 insert size (1000 Genomes, 30x)",
     "ncbi_refseq_hg38": "NCBI RefSeq genes"
   },
+  "https://jbrowse.org/demos/soybean/config.json": {
+    "soybean_rhg1_chip": "SoySNP50K within 1 Mb of Rhg1, 1500 of 19280 USDA accessions (Song et al. 2015), ordered by their genotypes in Lee et al. 2015's S2 block",
+    "soybean_rhg1_chip_fst_typed": "Fst per SNP, single- vs multi-copy: 103 lines typed by read depth here, 76 more by Lee et al. 2015 Table S1",
+    "soybean_rhg1_chip_ld": "r2 between SoySNP50K SNPs within 1 Mb of Rhg1, 19280 accessions (PLINK 1.9)",
+    "soybean_rhg1_copies_Jack": "Jack: Rhg1 repeat copies and their genes",
+    "soybean_rhg1_copies_Peking": "Peking: Rhg1 repeat copies and their genes",
+    "soybean_rhg1_copies_Wm82": "Williams 82: Rhg1 repeat copies and their genes",
+    "soybean_rhg1_lanes": "Soybean assemblies at Rhg1, each aligned to the next (minimap2)",
+    "soybean_rhg4_copies_Peking": "Peking: Rhg4 repeat copies",
+    "soybean_rhg4_copies_Wm82": "Williams 82: Rhg4 repeat unit",
+    "soybean_rhg4_depth": "Rhg4 copy number from read depth, in the Rhg1 rows' order (noisy); labels: line and Rhg1 copies",
+    "soybean_rhg4_genes": "RefSeq genes around Rhg4 (GmSHMT08 is SHMT)",
+    "soybean_rhg4_lanes": "Peking over Williams 82 at Rhg4 (minimap2)",
+    "soybean_scn_kasp": "KASP markers for Rhg1 and Rhg4 (Shi et al. 2015), placed by their primers"
+  },
   "https://jbrowse.org/demos/t2t_apes_cactus/config.json": {
     "hg38-ncbiRefSeq": "NCBI RefSeq - RefSeq All",
     "t2t_apes_cactus": "T2T apes (Cactus alignment)"
+  },
+  "https://jbrowse.org/demos/tomato/config.json": {
+    "SL4.0-fw32_depth": "Short-read depth at fw3.2 over each accession's flanks: copies per haplotype",
+    "SL4.0-ITAG4.0": "ITAG4.0 genes",
+    "SL4.0-lin360_pi_ratio_10000": "Nucleotide diversity, big-fruited over S. pimpinellifolium (Lin 2014, log2, 10 kb windows)",
+    "SL4.0-lin360_pi_ratio_100000": "Nucleotide diversity, big-fruited over S. pimpinellifolium (Lin 2014, log2, 100 kb windows)",
+    "SL4.0-lin360_sweeps": "Domestication and improvement sweeps (Lin 2014, Supplementary Tables 7 and 8)",
+    "tomato_fw32_lanes": "fw3.2 in wild, cherry and cultivated tomato assemblies, each aligned to SL4.0 (minimap2)"
   },
   "https://jbrowse.org/hubs/genark/GCF/003/254/395/GCF_003254395.2/config.json": {},
   "https://jbrowse.org/hubs/genark/GCF/040/938/575/GCF_040938575.1/config.json": {},
@@ -184,6 +207,7 @@
     "hprc_v2_1_walk_lanes": "HPRC release 2 haplotypes, read from the haplotype walk files"
   },
   "https://jbrowse.org/ucsc/anoGam3/config.json": {},
+  "https://jbrowse.org/ucsc/bosTau9/config.json": {},
   "https://jbrowse.org/ucsc/canFam4/config.json": {},
   "https://jbrowse.org/ucsc/dm6/config.json": {
     "dm6-ncbiRefSeqCurated": "NCBI RefSeq - RefSeq Curated"

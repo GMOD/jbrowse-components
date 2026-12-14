@@ -821,36 +821,6 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
       { type: 'delay', ms: 500 },
     ],
   },
-  // Everything is blue: a query on `GRCh38#0#chr6` returns rank 0 only. The
-  // lane carries the color jexl of the page's `addtrack` fence.
-  {
-    mode: 'url' as const,
-    name: 'pangenome/prepare_graph_segments',
-    url: sessionSpec(HPRC_CONFIG, {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: C4_WINDOW,
-          tracks: [
-            hg38GeneLane(70),
-            {
-              trackId: SEGMENTS_TRACK,
-              type: 'LinearBasicDisplay',
-              labels: { name: { show: false }, description: { show: false } },
-              // grown to the rows alone, the rank key clipped
-              height: 110,
-            },
-          ],
-        },
-      ],
-    }),
-    // content, not the track name the header prints before anything draws
-    readyText: 'C4A',
-    readyTimeout: 180000,
-    // the lane grown to its rows held 404; the fixed 110 px lane takes 50 more
-    viewportHeight: 454,
-  },
   // gfa-to-tabix paths over FLC: one lane per accession, each block its
   // allele at a bubble, colored by class from the file's itemRgb.
   {

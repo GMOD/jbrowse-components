@@ -21,8 +21,8 @@ lacks. We:
 - index the haplotypes' walks and load them as a graph track with one lane per
   haplotype, with the gene tracks the graph and the lanes draw genes from
 - convert the walks to PAF for a linear synteny view
-- index the segments and bubbles with `gfa-to-tabix build`, and load them as a
-  graph track and as a row of segments with **Display types**
+- index the bubbles and the whole-chromosome tier with `gfa-to-tabix build`, and
+  add them to the graph track
 - add the tracks that show which haplotypes pass through each segment
 
 :::caution Experimental
@@ -123,8 +123,8 @@ The sections that apply depend on the file you have:
 - **A GBZ** converts to that GFA with `vg convert -f`.
 - **An rGFA** gives walk files once
   [its assemblies are mapped back onto it](#rgfa-walks), and
-  [`build`](#what-your-graph-can-produce) gives the segment graph track, the
-  bubbles and the coarse tier, and with the assemblies,
+  [`build`](#what-your-graph-can-produce) gives the bubbles and the coarse tier,
+  and with the assemblies,
   [each haplotype's allele at every bubble](#which-haplotypes-walk-each-segment).
 - **A plain GFA** gives the same `build` tracks from a snarl VCF, and
   [the haplotypes on each segment](#which-haplotypes-walk-each-segment) from its
@@ -306,8 +306,8 @@ end to end):
 }
 ```
 
-A graph track with no lanes names a walk file through `GfaTabixAdapter`, here
-the CHM13 graph's:
+The graph track reads the same walk file through `GfaTabixAdapter`, here the
+CHM13 graph's:
 
 ```json addtrack
 {
@@ -393,9 +393,9 @@ one lane per haplotype under GRCh38.
 
 ## Index a graph with gfa-to-tabix build {#what-your-graph-can-produce}
 
-The walk files have no bubbles and no tier for whole-chromosome views, and an
-rGFA without its assemblies has no walks. `gfa-to-tabix build` writes those from
-the graph's segments, with the config that puts them on tracks.
+The walk files have no bubbles and no tier for whole-chromosome views.
+`gfa-to-tabix build` writes those from the graph's segments, with the config
+that puts them on tracks.
 
 An **rGFA**, from minigraph or the minigraph stage of Minigraph-Cactus, needs an
 output prefix and the assembly name your config uses. Its bubbles come from
@@ -496,17 +496,12 @@ drew. The threshold is in the file name, 10,000 bp by default for an rGFA;
 single bases. Without a tier, the graph track cuts at most 5 Mb of segments and
 asks you to zoom in past that.
 
-## Configure the graph track {#the-two-indexes-a-graph-track-reads}
+## Add the tier and the bubbles to the graph track {#the-two-indexes-a-graph-track-reads}
 
-The config's first track is the graph track, whose adapter holds:
-
-- `uri`, the prefix, and `"format": 2`, which reads `<prefix>.graph.bed.gz`
-- `coarse`, which names the tier and its threshold, `foldBelowBp`; the track
-  draws the tier past a tenth of that in bp per pixel, or past `aboveBpPerPx`
-  where `coarse` sets it
-- `assemblyNameToPanSN`, which maps your assembly name to the graph's PanSN
-  sample (`GRCh38`), or to one haplotype of it (`GRCh38#0`); the command writes
-  it only when the two differ
+The graph track still reads the walk file. Its adapter's `coarse` names the
+tier, with the threshold it was folded at, `foldBelowBp`; the track draws the
+tier past a tenth of that in bp per pixel, or past `aboveBpPerPx` where `coarse`
+sets it:
 
 ```json addtrack
 {
@@ -516,48 +511,22 @@ The config's first track is the graph track, whose adapter holds:
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "hprc",
-    "format": 2,
+    "walksUri": "hprc-v2.1-mc-grch38.GRCh38",
     "assemblyNameToPanSN": { "hg38": "GRCh38" },
     "coarse": { "uri": "hprc.fold10000", "format": 2, "foldBelowBp": 10000 }
-  },
-  "displayDefaults": {
-    "labels": { "name": { "show": false }, "description": { "show": false } }
-  },
-  "displays": [
-    { "type": "LinearGraphDisplay" },
-    { "type": "LinearBasicDisplay" }
-  ]
+  }
 }
 ```
 
-`build` writes the config as `<prefix>.config.json`, here `hprc.config.json`.
-Merge its `plugins` and `tracks` entries into your own config, then run
-`jbrowse validate config.json`, which reports a misspelled or undeclared slot
-JBrowse otherwise ignores. Without a config, **File → Open track... → Add
-pangenome graph track** reads `hprc.graph.json` beside `hprc.graph.bed.gz`, so a
-track opened from that url gets the coarse tier too.
+`build` writes the bubble tracks and the plugin entry into
+`<prefix>.config.json`, here `hprc.config.json`. Merge its `plugins` entry and
+its bubble tracks into your own config, then run `jbrowse validate config.json`,
+which reports a misspelled or undeclared slot JBrowse otherwise ignores.
 
-A plain GFA's index and tier are in the contig layout, each segment under its
-coordinate on its source contig. In the anchored layout an rGFA gets, each
-segment is filed under every reference position its branch spans. On the _E.
-coli_ pggb and Minigraph-Cactus graphs, that layout makes the track draw
-multi-megabase rows across every window.
+The bubble tracks draw the bubbles as a row and each bubble's segment count as a
+bar. Turn them on above the graph track over C4, `chr6:31,980,000-32,050,000`:
 
-Turned on, the track draws as a graph. **Display types → Feature display** in
-its track menu draws the same segments as a row.
-
-<Figure caption="The HPRC graph's segment index over C4 on hg38." src="/img/pangenome/prepare_graph_segments.png" />
-
-The other two tracks in the config draw the bubbles as a row and each bubble's
-segment count as a bar. Turn them on and switch the graph back with **Display
-types → Graph**.
-
-<Figure caption="The three tracks the command writes, over the C4 region on hg38: the bubbles as a row and their segment counts as bars, and the graph track at the bottom." src="/img/pangenome/host_your_own.png" />
-
-A node's right-click menu offers **Open in** the haplotype its rGFA id names
-(`NA20809#2#CM094351.1` opens `NA20809#2`), when the session holds an assembly
-named or aliased `sample#haplotype`.
+<Figure caption="The bubbles as a row and their segment counts as bars, over the C4 region on hg38, above the graph track." src="/img/pangenome/host_your_own.png" />
 
 ## Record which haplotypes pass through each segment {#which-haplotypes-walk-each-segment}
 
@@ -620,8 +589,8 @@ under `TAIR10_genes`:
 
 With a **plain GFA**, the command records the haplotypes whose paths pass
 through each segment while it reads the paths, as an `SB:H:` bitmask over the
-haplotypes the file's `#samples` header lists (`SM:Z:` names in format 1). The
-track below is written for a build like the
+haplotypes the file's `#samples` header lists. The track below is written for a
+build like the
 [pggb graph of five _E. coli_ strains](/docs/tutorials/pangenome_ecoli#strains-per-segment-as-a-track),
 indexed against K12.
 
@@ -667,8 +636,8 @@ separately.
 
 ## Reproduce it end to end
 
-`gfa-to-tabix build` builds the graph track, the bubbles and the tier, with the
-tools under [Prerequisites](#prerequisites). It:
+`gfa-to-tabix build` builds the bubbles and the tier, with the tools under
+[Prerequisites](#prerequisites). It:
 
 - places every segment on a genome: an rGFA holds each position in tags on the
   segment, and for a plain GFA the command follows the backbone's paths first,
