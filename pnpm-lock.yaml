@@ -1095,6 +1095,9 @@ importers:
       '@jbrowse/cigar-utils':
         specifier: workspace:^
         version: link:../../packages/cigar-utils
+      '@jbrowse/display-test-utils':
+        specifier: workspace:^
+        version: link:../../packages/display-test-utils
 
   plugins/circular-view:
     dependencies:
@@ -1138,6 +1141,9 @@ importers:
         specifier: '>=19.0.0'
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@jbrowse/display-test-utils':
+        specifier: workspace:^
+        version: link:../../packages/display-test-utils
       '@jbrowse/plugin-bed':
         specifier: workspace:^
         version: link:../bed
@@ -1247,6 +1253,9 @@ importers:
         specifier: '>=19.0.0'
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@jbrowse/display-test-utils':
+        specifier: workspace:^
+        version: link:../../packages/display-test-utils
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../alignments
@@ -1307,6 +1316,10 @@ importers:
       react-dom:
         specifier: '>=19.0.0'
         version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@jbrowse/display-test-utils':
+        specifier: workspace:^
+        version: link:../../packages/display-test-utils
 
   plugins/features:
     dependencies:
@@ -2386,6 +2399,9 @@ importers:
       '@jbrowse/browser-test-utils':
         specifier: workspace:*
         version: link:../../packages/browser-test-utils
+      '@jbrowse/display-test-utils':
+        specifier: workspace:^
+        version: link:../../packages/display-test-utils
       '@types/selenium-webdriver':
         specifier: ^4.35.7
         version: 4.35.7

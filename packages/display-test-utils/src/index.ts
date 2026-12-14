@@ -9,6 +9,7 @@ export {
   hasMenuItem,
   menuSubItems,
 } from './menuItems.ts'
+export { sequenceAssembly } from './sequenceAssembly.ts'
 export { stageByteEstimate } from './stageByteEstimate.ts'
 export {
   captureTeardownNoise,

@@ -102,6 +102,7 @@
     "@electron/notarize": "^3.1.2",
     "@electron/packager": "^20.3.1",
     "@jbrowse/browser-test-utils": "workspace:*",
+    "@jbrowse/display-test-utils": "workspace:^",
     "@types/selenium-webdriver": "^4.35.7",
     "electron": "^45.7.0",
     "electron-chromedriver": "^45.7.0",

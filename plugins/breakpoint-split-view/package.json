@@ -40,7 +40,8 @@
     "mobx-react": "catalog:"
   },
   "devDependencies": {
-    "@jbrowse/cigar-utils": "workspace:^"
+    "@jbrowse/cigar-utils": "workspace:^",
+    "@jbrowse/display-test-utils": "workspace:^"
   },
   "peerDependencies": {
     "react": ">=19.0.0",

@@ -44,6 +44,7 @@
     "mobx-react": "catalog:"
   },
   "devDependencies": {
+    "@jbrowse/display-test-utils": "workspace:^",
     "@jbrowse/plugin-bed": "workspace:^"
   },
   "peerDependencies": {

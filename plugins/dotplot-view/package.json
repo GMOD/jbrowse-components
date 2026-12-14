@@ -58,5 +58,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./tables": "./src/tables.ts"
+  },
+  "devDependencies": {
+    "@jbrowse/display-test-utils": "workspace:^"
   }
 }
