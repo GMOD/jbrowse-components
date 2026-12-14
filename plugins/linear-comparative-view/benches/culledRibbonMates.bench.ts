@@ -39,6 +39,8 @@ import {
   offscreenMateAt,
 } from '../src/LinearSyntenyDisplay/drawOffscreenMates.ts'
 
+import type { OffscreenMateContext } from '../src/LinearSyntenyDisplay/drawOffscreenMates.ts'
+
 const ROUNDS = 15
 const WIDTH = 1500
 const HEIGHT = 100
@@ -109,20 +111,21 @@ function features(n: number) {
 const noop = () => {}
 // The fill is a no-op, so rasterization is not in any column here — what these
 // measure is layout and path building, the same boundary the overlay bench draws.
-const ctx = {
+const ctx: OffscreenMateContext = {
   fillStyle: '',
   strokeStyle: '',
   lineWidth: 0,
-  lineJoin: '',
+  lineJoin: 'miter',
   font: '',
-  textBaseline: '',
+  textBaseline: 'alphabetic',
   beginPath: noop,
   rect: noop,
   fill: noop,
+  stroke: noop,
   measureText: (text: string) => ({ width: text.length * 6 }),
   strokeText: noop,
   fillText: noop,
-} as unknown as CanvasRenderingContext2D
+}
 
 function min(fn: () => void) {
   let best = Infinity

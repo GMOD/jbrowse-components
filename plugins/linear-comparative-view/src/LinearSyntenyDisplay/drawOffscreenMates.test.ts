@@ -9,6 +9,7 @@ import {
 
 import type { OffscreenMateData } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
 import type {
+  OffscreenMateContext,
   OffscreenMateDataset,
   OffscreenMateLane,
   OffscreenMatePaint,
@@ -33,19 +34,20 @@ function fakeCtx() {
   const rects: Rect[] = []
   // The same rects grouped by the style each fill() was made under, which is
   // what says whether marks of one color went down as one path
-  const fills: { style: string; rects: Rect[] }[] = []
+  const fills: { style: OffscreenMateContext['fillStyle']; rects: Rect[] }[] =
+    []
   const texts: { text: string; x: number; y: number }[] = []
   const strokes: { text: string; x: number; y: number }[] = []
   // Recorded on fill(), not on rect(), so a path built and never filled records
   // nothing — which is the whole failure mode of drawing the strip as one path.
   let pending: Rect[] = []
-  const ctx = {
+  const ctx: OffscreenMateContext = {
     fillStyle: '',
     strokeStyle: '',
     font: '',
-    textBaseline: '',
+    textBaseline: 'alphabetic',
     lineWidth: 0,
-    lineJoin: '',
+    lineJoin: 'miter',
     beginPath() {
       pending = []
     },
@@ -57,6 +59,7 @@ function fakeCtx() {
       fills.push({ style: ctx.fillStyle, rects: pending })
       pending = []
     },
+    stroke() {},
     fillText(text: string, x: number, y: number) {
       texts.push({ text, x, y })
     },
@@ -72,7 +75,7 @@ function fakeCtx() {
     fills,
     texts,
     strokes,
-    ctx: ctx as unknown as CanvasRenderingContext2D,
+    ctx,
   }
 }
 
@@ -129,7 +132,7 @@ const params = {
 // Overrides split the way the two arguments do: the ruler and the axis per lane,
 // the box and the colors per band.
 function draw(
-  ctx: CanvasRenderingContext2D,
+  ctx: OffscreenMateContext,
   lanes: (Partial<OffscreenMateLane> & { datasets: OffscreenMateDataset[] })[],
   over: Partial<OffscreenMateLane & OffscreenMatePaint> = {},
 ) {

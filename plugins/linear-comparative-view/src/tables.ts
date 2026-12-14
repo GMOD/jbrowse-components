@@ -73,6 +73,7 @@ import { offscreenMateSummary } from './LinearSyntenyViewHelper/offscreenMateStr
 import type { CulledRibbonMateData } from './LinearSyntenyDisplay/culledRibbonMates.ts'
 import type {
   MateBand,
+  OffscreenMateContext,
   OffscreenMateLane,
 } from './LinearSyntenyDisplay/drawOffscreenMates.ts'
 import type {
@@ -81,7 +82,6 @@ import type {
 } from './LinearSyntenyRPC/collectOffscreenMates.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type {
   AxisArgs,
   ColorArg,
@@ -243,9 +243,9 @@ function recordingContext() {
     fillStyle: '',
     strokeStyle: '',
     font: '',
-    textBaseline: '',
+    textBaseline: 'alphabetic',
     lineWidth: 0,
-    lineJoin: '',
+    lineJoin: 'miter',
     beginPath() {
       path = []
     },
@@ -264,6 +264,10 @@ function recordingContext() {
       }
       path = []
     },
+    stroke() {},
+    measureText(text: string) {
+      return { width: measureText(text, LABEL_FONT_PX) }
+    },
     strokeText() {
       halo = unpack(cssColorToABGR(ctx.strokeStyle)).color
     },
@@ -276,8 +280,8 @@ function recordingContext() {
       labels.alpha.push(alpha)
       labels.halo.push(halo)
     },
-  }
-  return { ctx: ctx as unknown as Ctx2D, marks, labels }
+  } satisfies OffscreenMateContext
+  return { ctx, marks, labels }
 }
 
 // What a lane's strip walks, as the display hangs it: the worker's marks,

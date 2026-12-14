@@ -2,7 +2,7 @@ import { alpha, getContrastText } from '@jbrowse/core/ui/palette'
 import { CappedPath } from '@jbrowse/render-core/canvas2dUtils'
 
 import type { OffscreenMateData } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
-import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
+import type { PathPaintContext } from '@jbrowse/render-core/canvas2dUtils'
 
 // A mark is a short tick hanging off one edge of the band for an alignment the
 // level cannot draw a ribbon for; a strip is the row of them along one edge.
@@ -637,13 +637,37 @@ function placeLabels(
   return placed
 }
 
+export interface OffscreenMateMarkContext extends PathPaintContext {
+  fillStyle: string | CanvasGradient | CanvasPattern
+  rect(x: number, y: number, w: number, h: number): void
+}
+
+export interface OffscreenMateLabelContext {
+  font: string
+  textBaseline: CanvasTextBaseline
+  lineWidth: number
+  lineJoin: CanvasLineJoin
+  strokeStyle: string | CanvasGradient | CanvasPattern
+  fillStyle: string | CanvasGradient | CanvasPattern
+  measureText(text: string): { width: number }
+  strokeText(text: string, x: number, y: number): void
+  fillText(text: string, x: number, y: number): void
+}
+
+export interface OffscreenMateContext
+  extends OffscreenMateMarkContext, OffscreenMateLabelContext {}
+
 // One path per color rather than a fill per mark: the color carries alpha, so
 // marks filled separately composite against each other and a dense strip
 // saturates to a solid bar. Marks of different colors do composite, which is
 // honest, weakest color first by its longest alignment in this lane, the order
 // `offscreenMateAt` names a pixel by. An uncolored lane, the common one, is
 // rected straight from its arrays with no grouping at all.
-function fillMarks(ctx: Ctx2D, marks: LaneMarks, markColor: string) {
+function fillMarks(
+  ctx: OffscreenMateMarkContext,
+  marks: LaneMarks,
+  markColor: string,
+) {
   const { xs, widths, strip, count } = marks
   const colorFor = marks.lane.markColorFor
   const groups = colorFor
@@ -677,7 +701,7 @@ export function offscreenMateMarks(lanes: OffscreenMateLane[]) {
 }
 
 export function fillOffscreenMateMarks(
-  ctx: Ctx2D,
+  ctx: OffscreenMateMarkContext,
   marks: LaneMarks[],
   markColor: string,
 ) {
@@ -690,7 +714,7 @@ export function fillOffscreenMateMarks(
 // labels stack into. A label names a stretch and goes on wherever it fits;
 // fitting is what "too many to label" means.
 export function drawOffscreenMateLabels(
-  ctx: Ctx2D,
+  ctx: OffscreenMateLabelContext,
   marks: LaneMarks[],
   { labelColor, haloColor, fontFamily, measure }: OffscreenMatePaint,
 ) {
@@ -722,7 +746,7 @@ export function drawOffscreenMateLabels(
 }
 
 export function drawOffscreenMates(
-  ctx: Ctx2D,
+  ctx: OffscreenMateContext,
   lanes: OffscreenMateLane[],
   paint: OffscreenMatePaint,
 ) {

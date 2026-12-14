@@ -52,7 +52,10 @@ import {
   offscreenMateAt,
 } from '../src/LinearSyntenyDisplay/drawOffscreenMates.ts'
 
-import type { OffscreenMateLane } from '../src/LinearSyntenyDisplay/drawOffscreenMates.ts'
+import type {
+  OffscreenMateContext,
+  OffscreenMateLane,
+} from '../src/LinearSyntenyDisplay/drawOffscreenMates.ts'
 import type { OffscreenMateData } from '../src/LinearSyntenyRPC/collectOffscreenMates.ts'
 
 const args = process.argv.slice(2)
@@ -198,19 +201,19 @@ function fakeCtx() {
     fillStyle: '',
     strokeStyle: '',
     font: '',
-    textBaseline: '',
+    textBaseline: 'alphabetic',
     lineWidth: 0,
-    lineJoin: '',
-    fillRect() {},
+    lineJoin: 'miter',
     beginPath() {},
     rect() {},
     fill() {},
+    stroke() {},
     fillText() {},
     strokeText() {},
     measureText(text: string) {
       return { width: text.length * 6 }
     },
-  } as unknown as CanvasRenderingContext2D
+  } satisfies OffscreenMateContext
 }
 
 // A faster hit test that answers differently is not a faster hit test. Sweep the
