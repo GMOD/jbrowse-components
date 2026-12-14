@@ -213,6 +213,36 @@ if ! diff <(sort ref.chrom.sizes) <(sort "graph/$REF.chrom.sizes"); then
   echo "refusing: the reference's chromosomes are not AGIS-1.0's" >&2
   exit 1
 fi
+
+echo "== mc/: the Minigraph-Cactus inputs, in the reference's chromosome numbering"
+# Changxianggeng 1813's GenBank record numbers its chromosomes its own way: its
+# chr1 aligns whole to AGIS-1.0's chr10. graph/ keeps NCBI's numbering, which
+# the minigraph build was published with; mc/, which build_mc.sh reads, takes
+# the number of the reference chromosome each one aligns to.
+RENUMBER="Changxianggeng1813 1:10 2:7 3:8 4:5 5:12 6:11 7:1 8:2 9:6 10:4 11:3 12:9"
+mkdir -p mc
+while read -r _ name; do
+  out="mc/$name.pansn.fa"
+  map=$(printf '%s\n' "$RENUMBER" | awk -v n="$name" '$1 == n { $1 = ""; print }')
+  if [ -e "$out" ]; then
+    :
+  elif [ -n "$map" ]; then
+    awk -v name="$name" -v map="$map" '
+      BEGIN { n = split(map, pairs, " "); for (i = 1; i <= n; i++) { split(pairs[i], p, ":"); to["chr" p[1]] = "chr" p[2] } }
+      /^>/ { c = $1; sub(/^>[^#]*#1#/, "", c); print ">" name "#1#" to[c]; next }
+      { print }' "graph/$name.pansn.fa" >"$out.tmp"
+    mv "$out.tmp" "$out"
+  else
+    ln -s "../graph/$name.pansn.fa" "$out"
+  fi
+  awk '/^>/ { if (n) print n "\t" len; n = $1; sub(/^>[^#]*#1#/, "", n); len = 0; next }
+    { len += length($0) } END { if (n) print n "\t" len }' "$out" >"mc/$name.chrom.sizes"
+  if ! diff -q <(cut -f1 ref.chrom.sizes | sort) <(cut -f1 "mc/$name.chrom.sizes" | sort) >/dev/null; then
+    echo "refusing: mc/$name.pansn.fa does not have exactly chr1 to chr12" >&2
+    exit 1
+  fi
+done <panel.tsv
+
 if [ "${FETCH_ONLY:-0}" = 1 ]; then
   echo "FETCH_ONLY=1: stopping before minigraph"
   exit 0
