@@ -68,8 +68,8 @@ export default class TrixTextSearchAdapter
   ) {
     super(config, getSubAdapter, pluginManager)
     this.trixJs = new Trix(
-      openLocation(readConfObject(config, 'ixxFilePath'), pluginManager),
-      openLocation(readConfObject(config, 'ixFilePath'), pluginManager),
+      openLocation(readConfObject(config, 'ixxLocation'), pluginManager),
+      openLocation(readConfObject(config, 'ixLocation'), pluginManager),
       1500,
     )
   }

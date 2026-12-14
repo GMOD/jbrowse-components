@@ -71,8 +71,8 @@ The others differ from GFF3:
 ## TrixTextSearchAdapter config
 
 `text-index` writes three files, and the adapter reads two of them: the `uri`
-shorthand names `ixFilePath` (the `.ix` the search box reads) and derives
-`ixxFilePath` (`uri` plus an `x`, the prefix index). Set the two
+shorthand names `ixLocation` (the `.ix` the search box reads) and derives
+`ixxLocation` (`uri` plus an `x`, the prefix index). Set the two
 [slots](/docs/config/trixtextsearchadapter) individually when the files do not
 sit together under those names. The third file, `<name>_meta.json`, records what
 the index was built from for whoever built it; JBrowse does not read it and has

@@ -516,7 +516,7 @@ test("a search index written as just a uri is found for the embed's assembly", (
   })
 
   const indexes = state.textSearchManager.relevantAdapters('volvox')
-  expect(indexes.map(i => readConfObject(i, 'ixFilePath').uri).sort()).toEqual([
+  expect(indexes.map(i => readConfObject(i, 'ixLocation').uri).sort()).toEqual([
     'https://example.com/genes.ix',
     'https://example.com/volvox.ix',
   ])

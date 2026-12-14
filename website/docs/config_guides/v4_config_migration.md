@@ -41,7 +41,9 @@ a file, and fails on a key it does not know.
 | `MCScanAnchorsAdapter` | `subadapters` | dropped |
 | `NcbiSequenceReportAliasAdapter` | `useUcscNameOverride` | `useNameOverride` |
 | `JBrowse1TextSearchAdapter`, `TrixTextSearchAdapter` | `tracks` | dropped |
-| `TrixTextSearchAdapter` | `metaFilePath`, `textSearchAdapterId` | dropped |
+| `TrixTextSearchAdapter` | `ixFilePath` | `ixLocation` |
+|  | `ixxFilePath` | `ixxLocation` |
+|  | `metaFilePath`, `textSearchAdapterId` | dropped |
 | Every track | `rpcDriverName` | dropped |
 | Every track but `ReferenceSequenceTrack` | `textSearchAdapter` | `textSearching.textSearchAdapter` |
 |  | `textSearchIndexingAttributes` | `textSearching.indexingAttributes` |

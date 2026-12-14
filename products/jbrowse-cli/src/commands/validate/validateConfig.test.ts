@@ -1301,8 +1301,8 @@ describe('validateConfig', () => {
           {
             type: 'TrixTextSearchAdapter',
             textSearchAdapterId: 'hg38-index',
-            ixFilePath: { uri: 'trix/hg38.ix' },
-            ixxFilePath: { uri: 'trix/hg38.ixx' },
+            ixLocation: { uri: 'trix/hg38.ix' },
+            ixxLocation: { uri: 'trix/hg38.ixx' },
             metaFilePath: { uri: 'trix/hg38_meta.json' },
             tracks: ['sample_bam'],
             assemblyNames: ['hg38'],

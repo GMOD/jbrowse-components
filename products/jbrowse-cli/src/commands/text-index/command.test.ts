@@ -553,8 +553,8 @@ test('a trackId with a slash indexes to the path its adapter names', async () =>
 
     const conf = readJSON(path.join(ctx.dir, 'config.json'))
     const adapter = conf.tracks[0].textSearching.textSearchAdapter
-    expect(adapter.ixFilePath.uri).toBe('trix/test_a_b-1234.ix')
-    for (const uri of [adapter.ixFilePath.uri, adapter.ixxFilePath.uri]) {
+    expect(adapter.ixLocation.uri).toBe('trix/test_a_b-1234.ix')
+    for (const uri of [adapter.ixLocation.uri, adapter.ixxLocation.uri]) {
       expect(fs.existsSync(path.join(ctx.dir, uri))).toBe(true)
     }
     // the `_meta.json` is written beside them under the same sanitized name,
@@ -588,11 +588,11 @@ test('--force points a track at the files it just wrote', async () => {
             textSearching: {
               textSearchAdapter: {
                 type: 'TrixTextSearchAdapter',
-                ixFilePath: {
+                ixLocation: {
                   localPath: '/desktop/userData/genes-index.ix',
                   locationType: 'LocalPathLocation',
                 },
-                ixxFilePath: {
+                ixxLocation: {
                   localPath: '/desktop/userData/genes-index.ixx',
                   locationType: 'LocalPathLocation',
                 },
@@ -612,7 +612,7 @@ test('--force points a track at the files it just wrote', async () => {
     ])
     expect(error).toBeUndefined()
     const conf = readJSON(path.join(ctx.dir, 'config.json'))
-    expect(conf.tracks[0].textSearching.textSearchAdapter.ixFilePath).toEqual({
+    expect(conf.tracks[0].textSearching.textSearchAdapter.ixLocation).toEqual({
       uri: 'trix/genes.ix',
       locationType: 'UriLocation',
     })

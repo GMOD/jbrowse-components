@@ -17,8 +17,8 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  * {
  *   type: 'BigBedTextSearchAdapter',
  *   bigBedLocation: { uri: 'bbi/ncbiRefSeq.bb' },
- *   ixFilePath: { uri: 'ixIxx/ncbiRefSeq.ix' },
- *   ixxFilePath: { uri: 'ixIxx/ncbiRefSeq.ixx' },
+ *   ixLocation: { uri: 'ixIxx/ncbiRefSeq.ix' },
+ *   ixxLocation: { uri: 'ixIxx/ncbiRefSeq.ixx' },
  * }
  * ```
  */
@@ -38,14 +38,14 @@ const BigBedTextSearchAdapter = ConfigurationSchema(
      * a UCSC `searchTrix` `.ix`, whose records are the names the extra
      * indexes hold. Unset, a search matches a name exactly as typed
      */
-    ixFilePath: {
+    ixLocation: {
       type: 'maybeFileLocation',
     },
     /**
      * #slot
-     * the `.ixx` beside `ixFilePath`
+     * the `.ixx` beside `ixLocation`
      */
-    ixxFilePath: {
+    ixxLocation: {
       type: 'maybeFileLocation',
     },
     /**

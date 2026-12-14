@@ -109,11 +109,11 @@
   "aggregateTextSearchAdapters": [
     {
       "type": "TrixTextSearchAdapter",
-      "ixFilePath": {
+      "ixLocation": {
         "uri": "trix/volvox.ix",
         "locationType": "UriLocation"
       },
-      "ixxFilePath": {
+      "ixxLocation": {
         "uri": "trix/volvox.ixx",
         "locationType": "UriLocation"
       },
@@ -121,11 +121,11 @@
     },
     {
       "type": "TrixTextSearchAdapter",
-      "ixFilePath": {
+      "ixLocation": {
         "uri": "trix/volvox-rev-del.ix",
         "locationType": "UriLocation"
       },
-      "ixxFilePath": {
+      "ixxLocation": {
         "uri": "trix/volvox-rev-del.ixx",
         "locationType": "UriLocation"
       },

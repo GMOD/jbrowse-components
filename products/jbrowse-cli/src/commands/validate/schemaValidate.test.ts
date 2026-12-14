@@ -632,14 +632,14 @@ describe('the schema', () => {
     config.tracks[0]!.textSearching = {
       textSearchAdapter: {
         type: 'TrixTextSearchAdapter',
-        ixFilePth: { uri: 'a.ix' },
+        ixLocaton: { uri: 'a.ix' },
       },
     }
     const [error] = schemaProblems(config)
     expect(error?.where).toBe(
-      'tracks[0].textSearching.textSearchAdapter.ixFilePth',
+      'tracks[0].textSearching.textSearchAdapter.ixLocaton',
     )
-    expect(error?.message).toContain('did you mean "ixFilePath"')
+    expect(error?.message).toContain('did you mean "ixLocation"')
   })
 
   it('accepts the uri shorthand a text search adapter expands', () => {

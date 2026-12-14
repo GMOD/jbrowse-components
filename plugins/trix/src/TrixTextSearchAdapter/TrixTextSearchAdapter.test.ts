@@ -15,8 +15,8 @@ describe('normalizeSnapshot uri shorthand', () => {
       uri: 'x.ix',
     })
     expect(snap).toMatchObject({
-      ixFilePath: { uri: 'x.ix' },
-      ixxFilePath: { uri: 'x.ixx' },
+      ixLocation: { uri: 'x.ix' },
+      ixxLocation: { uri: 'x.ixx' },
     })
     // the indexer still writes `_meta.json` beside the index; nothing in
     // JBrowse reads it, so no slot points at it
@@ -24,8 +24,35 @@ describe('normalizeSnapshot uri shorthand', () => {
   })
 
   it('leaves explicit file paths untouched when no uri given', () => {
-    const snap = { type: 'TrixTextSearchAdapter', ixFilePath: { uri: 'a.ix' } }
+    const snap = { type: 'TrixTextSearchAdapter', ixLocation: { uri: 'a.ix' } }
     expect(normalizeSnapshot(snap)).toBe(snap)
+  })
+})
+
+describe('a v4 config', () => {
+  it('loads ixFilePath and ixxFilePath as ixLocation and ixxLocation', async () => {
+    const conf = configSchema.create({
+      type: 'TrixTextSearchAdapter',
+      ixFilePath: {
+        localPath: path.resolve(__dirname, 'test_data/volvox.ix'),
+        locationType: 'LocalPathLocation',
+      },
+      ixxFilePath: {
+        localPath: path.resolve(__dirname, 'test_data/volvox.ixx'),
+        locationType: 'LocalPathLocation',
+      },
+      metaFilePath: { uri: 'volvox_meta.json' },
+    })
+    expect(conf.ixLocation).toMatchObject({
+      localPath: path.resolve(__dirname, 'test_data/volvox.ix'),
+    })
+    expect(conf.ixxLocation).toMatchObject({
+      localPath: path.resolve(__dirname, 'test_data/volvox.ixx'),
+    })
+    const results = await new Adapter(conf).searchIndex({
+      queryString: 'apple',
+    })
+    expect(results[0]!.getLabel()).toEqual('Apple2')
   })
 })
 
@@ -61,11 +88,11 @@ describe('TrixTextSearchAdapter', () => {
   const adapter = new Adapter(
     configSchema.create({
       type: 'TrixTextSearchAdapter',
-      ixFilePath: {
+      ixLocation: {
         localPath: path.resolve(__dirname, 'test_data/volvox.ix'),
         locationType: 'LocalPathLocation',
       },
-      ixxFilePath: {
+      ixxLocation: {
         localPath: path.resolve(__dirname, 'test_data/volvox.ixx'),
         locationType: 'LocalPathLocation',
       },
@@ -169,8 +196,8 @@ describe('an unreadable record', () => {
       const adapter = new Adapter(
         configSchema.create({
           type: 'TrixTextSearchAdapter',
-          ixFilePath: { localPath: ix, locationType: 'LocalPathLocation' },
-          ixxFilePath: { localPath: ixx, locationType: 'LocalPathLocation' },
+          ixLocation: { localPath: ix, locationType: 'LocalPathLocation' },
+          ixxLocation: { localPath: ixx, locationType: 'LocalPathLocation' },
         }),
       )
       const results = await adapter.searchIndex({ queryString: 'apple' })
@@ -204,8 +231,8 @@ describe('a query whose first word is on more records than one scan reads', () =
   const adapter = new Adapter(
     configSchema.create({
       type: 'TrixTextSearchAdapter',
-      ixFilePath: { localPath: ix, locationType: 'LocalPathLocation' },
-      ixxFilePath: { localPath: ixx, locationType: 'LocalPathLocation' },
+      ixLocation: { localPath: ix, locationType: 'LocalPathLocation' },
+      ixxLocation: { localPath: ixx, locationType: 'LocalPathLocation' },
     }),
   )
   afterAll(() => {

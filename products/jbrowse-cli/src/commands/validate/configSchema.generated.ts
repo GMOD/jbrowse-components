@@ -17900,7 +17900,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/FileLocation"
           }
         },
-        "ixFilePath": {
+        "ixLocation": {
           "if": {
             "type": "null"
           },
@@ -17908,7 +17908,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/FileLocation"
           }
         },
-        "ixxFilePath": {
+        "ixxLocation": {
           "if": {
             "type": "null"
           },
@@ -18010,7 +18010,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "TrixTextSearchAdapterSlots": {
       "type": "object",
       "properties": {
-        "ixFilePath": {
+        "ixLocation": {
           "default": {
             "uri": "out.ix",
             "locationType": "UriLocation"
@@ -18022,7 +18022,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/FileLocation"
           }
         },
-        "ixxFilePath": {
+        "ixxLocation": {
           "default": {
             "uri": "out.ixx",
             "locationType": "UriLocation"
@@ -18053,6 +18053,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "baseUri": {
           "type": "string",
           "description": "Shorthand: a base URL \`uri\` resolves against."
+        },
+        "ixFilePath": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "ixxFilePath": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchAdapterId": {
           "deprecated": true,

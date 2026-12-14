@@ -22,13 +22,13 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
       "assemblyNames": [
         "volvox",
       ],
-      "ixFilePath": {
+      "ixLocation": {
         "internetAccountId": undefined,
         "internetAccountPreAuthorization": undefined,
         "locationType": "UriLocation",
         "uri": "trix/volvox.ix",
       },
-      "ixxFilePath": {
+      "ixxLocation": {
         "internetAccountId": undefined,
         "internetAccountPreAuthorization": undefined,
         "locationType": "UriLocation",
@@ -40,13 +40,13 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
       "assemblyNames": [
         "volvox-rev-del",
       ],
-      "ixFilePath": {
+      "ixLocation": {
         "internetAccountId": undefined,
         "internetAccountPreAuthorization": undefined,
         "locationType": "UriLocation",
         "uri": "trix/volvox-rev-del.ix",
       },
-      "ixxFilePath": {
+      "ixxLocation": {
         "internetAccountId": undefined,
         "internetAccountPreAuthorization": undefined,
         "locationType": "UriLocation",

@@ -30,8 +30,8 @@ export interface Assembly {
 
 export interface TrixTextSearchAdapter {
   type: string
-  ixFilePath: UriLocation | LocalPathLocation
-  ixxFilePath: UriLocation | LocalPathLocation
+  ixLocation: UriLocation | LocalPathLocation
+  ixxLocation: UriLocation | LocalPathLocation
   assemblyNames: string[]
 }
 
@@ -42,7 +42,7 @@ export type SearchIndexEntry =
   | {
       type?: string
       uri?: string
-      ixFilePath?: UriLocation | LocalPathLocation
+      ixLocation?: UriLocation | LocalPathLocation
       assemblyNames?: string[]
     }
 

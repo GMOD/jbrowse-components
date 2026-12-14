@@ -55,11 +55,11 @@
   "aggregateTextSearchAdapters": [
     {
       "type": "TrixTextSearchAdapter",
-      "ixFilePath": {
+      "ixLocation": {
         "uri": "https://jbrowse.org/ucsc/canFam4/trix/canFam4.ix",
         "locationType": "UriLocation"
       },
-      "ixxFilePath": {
+      "ixxLocation": {
         "uri": "https://jbrowse.org/ucsc/canFam4/trix/canFam4.ixx",
         "locationType": "UriLocation"
       },

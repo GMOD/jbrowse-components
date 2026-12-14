@@ -17375,7 +17375,7 @@
             "$ref": "#/$defs/FileLocation"
           }
         },
-        "ixFilePath": {
+        "ixLocation": {
           "if": {
             "type": "null"
           },
@@ -17383,7 +17383,7 @@
             "$ref": "#/$defs/FileLocation"
           }
         },
-        "ixxFilePath": {
+        "ixxLocation": {
           "if": {
             "type": "null"
           },
@@ -17481,7 +17481,7 @@
     "TrixTextSearchAdapterSlots": {
       "type": "object",
       "properties": {
-        "ixFilePath": {
+        "ixLocation": {
           "default": {
             "uri": "out.ix",
             "locationType": "UriLocation"
@@ -17493,7 +17493,7 @@
             "$ref": "#/$defs/FileLocation"
           }
         },
-        "ixxFilePath": {
+        "ixxLocation": {
           "default": {
             "uri": "out.ixx",
             "locationType": "UriLocation"
@@ -17524,6 +17524,14 @@
         "baseUri": {
           "type": "string",
           "description": "Shorthand: a base URL `uri` resolves against."
+        },
+        "ixFilePath": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "ixxFilePath": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "textSearchAdapterId": {
           "deprecated": true,

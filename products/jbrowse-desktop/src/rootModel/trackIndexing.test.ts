@@ -76,9 +76,9 @@ function createRoot() {
 function indexFileOf(track: Record<string, unknown> | undefined) {
   const localPath = (
     track?.textSearching as
-      | { textSearchAdapter?: { ixFilePath?: { localPath?: string } } }
+      | { textSearchAdapter?: { ixLocation?: { localPath?: string } } }
       | undefined
-  )?.textSearchAdapter?.ixFilePath?.localPath
+  )?.textSearchAdapter?.ixLocation?.localPath
   return localPath === undefined ? undefined : path.basename(localPath)
 }
 

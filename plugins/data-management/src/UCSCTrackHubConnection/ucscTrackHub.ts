@@ -185,8 +185,8 @@ function bigBedSearch(
     bigBedLocation,
     ...(searchTrix
       ? {
-          ixFilePath: hubLocation(searchTrix),
-          ixxFilePath: hubLocation(`${searchTrix}x`),
+          ixLocation: hubLocation(searchTrix),
+          ixxLocation: hubLocation(`${searchTrix}x`),
         }
       : {}),
   }

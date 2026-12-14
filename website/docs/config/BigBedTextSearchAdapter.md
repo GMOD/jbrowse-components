@@ -19,8 +19,8 @@ its first gene track declaring a `searchIndex`, GenArk's `ncbiRefSeq`.
 {
   type: 'BigBedTextSearchAdapter',
   bigBedLocation: { uri: 'bbi/ncbiRefSeq.bb' },
-  ixFilePath: { uri: 'ixIxx/ncbiRefSeq.ix' },
-  ixxFilePath: { uri: 'ixIxx/ncbiRefSeq.ixx' },
+  ixLocation: { uri: 'ixIxx/ncbiRefSeq.ix' },
+  ixxLocation: { uri: 'ixIxx/ncbiRefSeq.ixx' },
 }
 ```
 
@@ -32,6 +32,6 @@ its first gene track declaring a `searchIndex`, GenArk's `ncbiRefSeq`.
 | Slot | Description |
 | --- | --- |
 | <span id="slot-bigbedlocation">**bigBedLocation**</span><br>[`fileLocation`](/docs/config_guides/slot_types#filelocation) = <code>{ uri: '/path/to/my.bb', locationType: 'UriLocation' }</code> | the BigBed whose extra indexes resolve a name to its features |
-| <span id="slot-ixfilepath">**ixFilePath**</span><br>[`maybeFileLocation`](/docs/config_guides/slot_types#the-maybe-types) | a UCSC `searchTrix` `.ix`, whose records are the names the extra indexes hold. Unset, a search matches a name exactly as typed |
-| <span id="slot-ixxfilepath">**ixxFilePath**</span><br>[`maybeFileLocation`](/docs/config_guides/slot_types#the-maybe-types) | the `.ixx` beside `ixFilePath` |
+| <span id="slot-ixlocation">**ixLocation**</span><br>[`maybeFileLocation`](/docs/config_guides/slot_types#the-maybe-types) | a UCSC `searchTrix` `.ix`, whose records are the names the extra indexes hold. Unset, a search matches a name exactly as typed |
+| <span id="slot-ixxlocation">**ixxLocation**</span><br>[`maybeFileLocation`](/docs/config_guides/slot_types#the-maybe-types) | the `.ixx` beside `ixLocation` |
 | <span id="slot-assemblynames">**assemblyNames**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) = <code>[]</code> | List of assemblies covered by text search adapter |

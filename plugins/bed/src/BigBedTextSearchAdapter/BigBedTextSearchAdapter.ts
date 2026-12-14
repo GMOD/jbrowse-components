@@ -98,8 +98,8 @@ export default class BigBedTextSearchAdapter
       filehandle: openLocation(this.getConf('bigBedLocation'), pluginManager),
       cacheBudget: decompressedBytesBudget,
     })
-    const ix = this.getConf('ixFilePath')
-    const ixx = this.getConf('ixxFilePath')
+    const ix = this.getConf('ixLocation')
+    const ixx = this.getConf('ixxLocation')
     if (ix && ixx) {
       this.trix = new Trix(
         openLocation(ixx, pluginManager),

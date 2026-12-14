@@ -11,11 +11,11 @@ describe('createTextSearchConf', () => {
 
   it('generates correct file paths for a simple name', () => {
     const conf = createTextSearchConf('volvox-index', ['volvox'], outDir)
-    expect(conf.ixFilePath).toEqual({
+    expect(conf.ixLocation).toEqual({
       localPath: path.join(trixBase, 'volvox-index.ix'),
       locationType: 'LocalPathLocation',
     })
-    expect(conf.ixxFilePath).toEqual({
+    expect(conf.ixxLocation).toEqual({
       localPath: path.join(trixBase, 'volvox-index.ixx'),
       locationType: 'LocalPathLocation',
     })
@@ -27,11 +27,11 @@ describe('createTextSearchConf', () => {
     // slashes, while runIxIxx used sanitizeForFilename which replaced with _.
     // This caused ENOENT when looking up the index file.
     const conf = createTextSearchConf('test_a/b-1234-index', ['volvox'], outDir)
-    expect(conf.ixFilePath).toEqual({
+    expect(conf.ixLocation).toEqual({
       localPath: path.join(trixBase, 'test_a_b-1234-index.ix'),
       locationType: 'LocalPathLocation',
     })
-    expect(conf.ixxFilePath).toEqual({
+    expect(conf.ixxLocation).toEqual({
       localPath: path.join(trixBase, 'test_a_b-1234-index.ixx'),
       locationType: 'LocalPathLocation',
     })
@@ -43,7 +43,7 @@ describe('createTextSearchConf', () => {
       [],
       outDir,
     )
-    expect(conf.ixFilePath).toEqual({
+    expect(conf.ixLocation).toEqual({
       localPath: path.join(trixBase, 'track________name-index.ix'),
       locationType: 'LocalPathLocation',
     })

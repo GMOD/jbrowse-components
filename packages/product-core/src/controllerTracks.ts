@@ -176,14 +176,14 @@ export function searchIndexKey(entry: LooseSearchIndex) {
   if (typeof entry === 'string') {
     return entry
   }
-  const { uri, baseUri, ixFilePath } = entry as {
+  const { uri, baseUri, ixLocation } = entry as {
     uri?: string
     baseUri?: string
-    ixFilePath?: { uri?: string; baseUri?: string; localPath?: string }
+    ixLocation?: { uri?: string; baseUri?: string; localPath?: string }
   }
-  return ixFilePath?.uri !== undefined
-    ? resolved(ixFilePath.uri, ixFilePath.baseUri)
-    : (ixFilePath?.localPath ??
+  return ixLocation?.uri !== undefined
+    ? resolved(ixLocation.uri, ixLocation.baseUri)
+    : (ixLocation?.localPath ??
         (uri !== undefined ? resolved(uri, baseUri) : entry))
 }
 

@@ -187,7 +187,7 @@ test.each([
       rootModel.session!.textSearchManager.relevantAdapters('volvox')
     expect(
       indexes
-        .map((i: AnyConfigurationModel) => readConfObject(i, 'ixFilePath').uri)
+        .map((i: AnyConfigurationModel) => readConfObject(i, 'ixLocation').uri)
         .sort(),
     ).toEqual(['genes.ix', 'volvox.ix'])
   },

@@ -1042,8 +1042,8 @@ exports[`every registered schema slot default 1`] = `
   "text search adapter: BigBedTextSearchAdapter": {
     "assemblyNames": "stringArray = []",
     "bigBedLocation": "fileLocation = {"uri":"/path/to/my.bb","locationType":"UriLocation"}",
-    "ixFilePath": "maybeFileLocation = undefined",
-    "ixxFilePath": "maybeFileLocation = undefined",
+    "ixLocation": "maybeFileLocation = undefined",
+    "ixxLocation": "maybeFileLocation = undefined",
   },
   "text search adapter: JBrowse1TextSearchAdapter": {
     "assemblyNames": "stringArray = []",
@@ -1051,8 +1051,8 @@ exports[`every registered schema slot default 1`] = `
   },
   "text search adapter: TrixTextSearchAdapter": {
     "assemblyNames": "stringArray = []",
-    "ixFilePath": "fileLocation = {"uri":"out.ix","locationType":"UriLocation"}",
-    "ixxFilePath": "fileLocation = {"uri":"out.ixx","locationType":"UriLocation"}",
+    "ixLocation": "fileLocation = {"uri":"out.ix","locationType":"UriLocation"}",
+    "ixxLocation": "fileLocation = {"uri":"out.ixx","locationType":"UriLocation"}",
   },
   "track: AlignmentsTrack": {
     "aliases": "stringArray = []",

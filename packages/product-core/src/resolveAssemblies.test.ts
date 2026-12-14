@@ -27,7 +27,7 @@ test('an assembly with no hub and a host with nothing adds no keys a spread coul
 test("a hub's catalog and indexes come back merged with the host's, the host winning an id or a file", async () => {
   const mine = {
     type: 'TrixTextSearchAdapter',
-    ixFilePath: { uri: 'trix/hg38-extra.ix' },
+    ixLocation: { uri: 'trix/hg38-extra.ix' },
     assemblyNames: ['hg38'],
   }
   const resolved = await resolveAssemblies([hub], {

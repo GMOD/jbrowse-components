@@ -92,11 +92,11 @@
   "aggregateTextSearchAdapters": [
     {
       "type": "TrixTextSearchAdapter",
-      "ixFilePath": {
+      "ixLocation": {
         "uri": "https://jbrowse.org/hubs/genark/GCF/016/746/395/GCF_016746395.2/trix/GCF_016746395.2.ix",
         "locationType": "UriLocation"
       },
-      "ixxFilePath": {
+      "ixxLocation": {
         "uri": "https://jbrowse.org/hubs/genark/GCF/016/746/395/GCF_016746395.2/trix/GCF_016746395.2.ixx",
         "locationType": "UriLocation"
       },
@@ -104,11 +104,11 @@
     },
     {
       "type": "TrixTextSearchAdapter",
-      "ixFilePath": {
+      "ixLocation": {
         "uri": "https://jbrowse.org/hubs/genark/GCF/004/382/145/GCF_004382145.1/trix/GCF_004382145.1.ix",
         "locationType": "UriLocation"
       },
-      "ixxFilePath": {
+      "ixxLocation": {
         "uri": "https://jbrowse.org/hubs/genark/GCF/004/382/145/GCF_004382145.1/trix/GCF_004382145.1.ixx",
         "locationType": "UriLocation"
       },

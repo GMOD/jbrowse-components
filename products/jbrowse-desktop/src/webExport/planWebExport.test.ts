@@ -796,7 +796,7 @@ test('planWebExport keeps a remote track whose text-search index is local', () =
           indexingAttributes: ['Name', 'ID'],
           textSearchAdapter: {
             type: 'TrixTextSearchAdapter',
-            ixFilePath: {
+            ixLocation: {
               localPath: '/home/me/trix/remote-gff.ix',
               locationType: 'LocalPathLocation',
             },
@@ -830,7 +830,7 @@ test('planWebExport still drops a track whose data file is local', () => {
         },
         textSearching: {
           textSearchAdapter: {
-            ixFilePath: {
+            ixLocation: {
               localPath: '/home/me/trix/local-bam.ix',
               locationType: 'LocalPathLocation',
             },
@@ -852,7 +852,7 @@ test('planWebExport does not ship a local text index as a hub track edit', () =>
     name: 'Hub track',
     textSearching: {
       textSearchAdapter: {
-        ixFilePath: {
+        ixLocation: {
           uri: 'https://hub.example/hub-track.ix',
           locationType: 'UriLocation',
         },
@@ -867,7 +867,7 @@ test('planWebExport does not ship a local text index as a hub track edit', () =>
           ...base,
           textSearching: {
             textSearchAdapter: {
-              ixFilePath: {
+              ixLocation: {
                 localPath: '/home/me/trix/hub-track.ix',
                 locationType: 'LocalPathLocation',
               },

@@ -34,8 +34,8 @@ const hub = {
     {
       type: 'TrixTextSearchAdapter',
       assemblyNames: ['volvox'],
-      ixFilePath: { uri: 'https://example.com/volvox.ix' },
-      ixxFilePath: { uri: 'https://example.com/volvox.ixx' },
+      ixLocation: { uri: 'https://example.com/volvox.ix' },
+      ixxLocation: { uri: 'https://example.com/volvox.ixx' },
       metaFilePath: { uri: 'https://example.com/volvox_meta.json' },
     },
   ],
@@ -64,7 +64,7 @@ test("jbrowseHub brings the hub's assembly, catalog and search index, and the ho
     })
     expect(
       state.config.aggregateTextSearchAdapters.map(
-        (a: AnyConfigurationModel) => readConfObject(a, 'ixFilePath').uri,
+        (a: AnyConfigurationModel) => readConfObject(a, 'ixLocation').uri,
       ),
     ).toEqual(['https://example.com/volvox.ix'])
     // the 2bit has no fixture, so the launch's assembly load 404s; settling

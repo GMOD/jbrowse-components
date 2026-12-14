@@ -20,7 +20,7 @@ function adapter(withTrix: boolean) {
     configSchema.create({
       bigBedLocation: local('genes.bb'),
       ...(withTrix
-        ? { ixFilePath: local('genes.ix'), ixxFilePath: local('genes.ixx') }
+        ? { ixLocation: local('genes.ix'), ixxLocation: local('genes.ixx') }
         : {}),
     }),
   )

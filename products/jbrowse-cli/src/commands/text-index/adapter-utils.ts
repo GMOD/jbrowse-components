@@ -9,11 +9,11 @@ export function createTrixAdapter(
   const uris = trixFileUris(name)
   return {
     type: 'TrixTextSearchAdapter',
-    ixFilePath: {
+    ixLocation: {
       uri: uris.ix,
       locationType: 'UriLocation',
     },
-    ixxFilePath: {
+    ixxLocation: {
       uri: uris.ixx,
       locationType: 'UriLocation',
     },
@@ -29,10 +29,10 @@ export function indexFileOf(entry: SearchIndexEntry) {
   if (typeof entry === 'string') {
     return entry
   }
-  const { ixFilePath, uri } = entry
-  return ixFilePath
-    ? 'uri' in ixFilePath
-      ? ixFilePath.uri
-      : ixFilePath.localPath
+  const { ixLocation, uri } = entry
+  return ixLocation
+    ? 'uri' in ixLocation
+      ? ixLocation.uri
+      : ixLocation.localPath
     : (uri ?? entry)
 }

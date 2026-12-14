@@ -13,11 +13,11 @@ export function createTextSearchConf(
   const paths = trixFilePaths(locationPath, name)
   return {
     type: 'TrixTextSearchAdapter' as const,
-    ixFilePath: {
+    ixLocation: {
       localPath: paths.ix,
       locationType: 'LocalPathLocation' as const,
     },
-    ixxFilePath: {
+    ixxLocation: {
       localPath: paths.ixx,
       locationType: 'LocalPathLocation' as const,
     },

@@ -9,7 +9,7 @@ import { jbrowseUrl } from './url.ts'
 const search = (name: string) => ({
   type: 'TrixTextSearchAdapter',
   textSearchAdapterId: `${name}-index`,
-  ixFilePath: { uri: `trix/${name}.ix` },
+  ixLocation: { uri: `trix/${name}.ix` },
   assemblyNames: [name],
 })
 
@@ -106,7 +106,7 @@ test('the top row is the page config, the rest ride in the spec', async () => {
         textSearching: {
           textSearchAdapter: {
             ...search('mm39'),
-            ixFilePath: {
+            ixLocation: {
               uri: 'trix/mm39.ix',
               baseUri: 'https://jbrowse.org/ucsc/mm39/config.json',
             },

@@ -56,8 +56,8 @@ async function setup() {
       textSearchAdapter: {
         type: 'BigBedTextSearchAdapter',
         bigBedLocation: local('genes.bb'),
-        ixFilePath: local('genes.ix'),
-        ixxFilePath: local('genes.ixx'),
+        ixLocation: local('genes.ix'),
+        ixxLocation: local('genes.ixx'),
       },
     },
   })

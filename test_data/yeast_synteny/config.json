@@ -751,11 +751,11 @@
   "aggregateTextSearchAdapters": [
     {
       "type": "TrixTextSearchAdapter",
-      "ixFilePath": {
+      "ixLocation": {
         "uri": "trix/R64.ix",
         "locationType": "UriLocation"
       },
-      "ixxFilePath": {
+      "ixxLocation": {
         "uri": "trix/R64.ixx",
         "locationType": "UriLocation"
       },
@@ -763,11 +763,11 @@
     },
     {
       "type": "TrixTextSearchAdapter",
-      "ixFilePath": {
+      "ixLocation": {
         "uri": "trix/YJM1447.ix",
         "locationType": "UriLocation"
       },
-      "ixxFilePath": {
+      "ixxLocation": {
         "uri": "trix/YJM1447.ixx",
         "locationType": "UriLocation"
       },

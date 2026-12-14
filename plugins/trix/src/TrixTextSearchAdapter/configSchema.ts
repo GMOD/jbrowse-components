@@ -7,11 +7,11 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
     ? fillLocations(snap, {
         // `uri` points at the `.ix` file and the `.ixx` sits beside it (the
         // `jbrowse text-index` naming convention), so derive the pair
-        ixFilePath: {
+        ixLocation: {
           uri: snap.uri,
           baseUri: snap.baseUri,
         },
-        ixxFilePath: {
+        ixxLocation: {
           uri: `${snap.uri}x`,
           baseUri: snap.baseUri,
         },
@@ -50,7 +50,7 @@ const TrixTextSearchAdapter = ConfigurationSchema(
      * location of the Trix `.ix` index written by `jbrowse text-index`: the
      * sorted term-to-feature table the search box reads.
      */
-    ixFilePath: {
+    ixLocation: {
       type: 'fileLocation',
       defaultValue: {
         uri: 'out.ix',
@@ -63,7 +63,7 @@ const TrixTextSearchAdapter = ConfigurationSchema(
      * each prefix begins, so a lookup takes a couple of range requests instead
      * of a download of the whole index.
      */
-    ixxFilePath: {
+    ixxLocation: {
       type: 'fileLocation',
       defaultValue: {
         uri: 'out.ixx',
@@ -83,8 +83,11 @@ const TrixTextSearchAdapter = ConfigurationSchema(
     explicitlyTyped: true,
     // v4's `jbrowse text-index` wrote the id and the `_meta.json` location
     // into every entry, beside v4's `tracks` slot. Nothing reads any of them:
-    // the search manager caches an adapter by a hash of its config.
+    // the search manager caches an adapter by a hash of its config. v4 spelt
+    // the two locations `ixFilePath` and `ixxFilePath`.
     retired: {
+      ixFilePath: ixLocation => ({ ixLocation }),
+      ixxFilePath: ixxLocation => ({ ixxLocation }),
       textSearchAdapterId: () => ({}),
       metaFilePath: () => ({}),
       tracks: () => ({}),

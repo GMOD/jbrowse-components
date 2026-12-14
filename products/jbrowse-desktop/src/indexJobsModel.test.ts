@@ -200,7 +200,7 @@ test('the worker is given the index root and the track, and its directory lands 
   expect(tracks[0]!.textSearching).toMatchObject({
     indexingFeatureTypesToInclude: ['gene', 'mRNA'],
     textSearchAdapter: {
-      ixFilePath: { localPath: path.join(OUT_DIR, 'trix', 't1-index.ix') },
+      ixLocation: { localPath: path.join(OUT_DIR, 'trix', 't1-index.ix') },
     },
   })
 })

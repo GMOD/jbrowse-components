@@ -222,8 +222,8 @@ searchTrix ixIxx/refSeq.ix
       textSearchAdapter: {
         type: 'BigBedTextSearchAdapter',
         bigBedLocation: uri('https://x.org/volvox/bbi/refSeq.bb'),
-        ixFilePath: uri('https://x.org/volvox/ixIxx/refSeq.ix'),
-        ixxFilePath: uri('https://x.org/volvox/ixIxx/refSeq.ixx'),
+        ixLocation: uri('https://x.org/volvox/ixIxx/refSeq.ix'),
+        ixxLocation: uri('https://x.org/volvox/ixIxx/refSeq.ixx'),
       },
     },
   })
@@ -268,7 +268,7 @@ searchIndex name
       },
     },
   })
-  expect(track).not.toHaveProperty('textSearching.textSearchAdapter.ixFilePath')
+  expect(track).not.toHaveProperty('textSearching.textSearchAdapter.ixLocation')
 })
 
 // GenArk's GCF hubs declare searchIndex on the assembly's sequence names, a

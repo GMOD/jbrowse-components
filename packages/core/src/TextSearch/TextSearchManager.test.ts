@@ -82,7 +82,7 @@ describe('search resilience', () => {
 
   it('reports what failed and how many indexes it asked', async () => {
     const m = new TextSearchManager({} as never)
-    const notLoaded = new Error('no ixFilePath')
+    const notLoaded = new Error('no ixLocation')
     const notFound = new Error('404 out.ix')
     m.loadTextSearchAdapters = async () => ({
       values: [

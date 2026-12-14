@@ -317,9 +317,9 @@ products/jbrowse-react-app/src/sessionTrackEdits.test.ts  (2)  [test]
 products/jbrowse-react-linear-genome-view/src/createLinearGenomeView.test.tsx  (1)  [test]
   234	readConfObject(['adapter', 'bedGzLocation'])
 products/jbrowse-react-linear-genome-view/src/createViewState.test.ts  (1)  [test]
-  519	readConfObject('ixFilePath')
+  519	readConfObject('ixLocation')
 products/jbrowse-react-linear-genome-view/src/jbrowseHub.test.ts  (1)  [test]
-  67	readConfObject('ixFilePath')
+  67	readConfObject('ixLocation')
 products/jbrowse-react-linear-genome-view/src/legacySessions.test.ts  (1)  [test]
   100	getConf(['rows', 'colors'])
 products/jbrowse-react-linear-genome-view/src/trackWorkCensus.test.ts  (1)  [test]
@@ -361,7 +361,7 @@ products/jbrowse-web/src/tests/jbSetSession.test.tsx  (2)  [test]
   49	getConf('height')
   59	getConf('height')
 products/jbrowse-web/src/tests/LooseTrackConfig.test.tsx  (1)  [test]
-  194	readConfObject('ixFilePath')
+  194	readConfObject('ixLocation')
 products/jbrowse-web/src/tests/MultiSampleVariantDemoConfig.test.ts  (5)  [test]
   64	readConfObject('samplesTsvLocation')
   69	readConfObject('type')

@@ -12693,11 +12693,11 @@ export const configManifest: ConfigManifest = {
           "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
         },
         {
-          "name": "ixFilePath",
+          "name": "ixLocation",
           "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         },
         {
-          "name": "ixxFilePath",
+          "name": "ixxLocation",
           "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         },
         {
@@ -12737,11 +12737,11 @@ export const configManifest: ConfigManifest = {
           "type": "\"TrixTextSearchAdapter\""
         },
         {
-          "name": "ixFilePath",
+          "name": "ixLocation",
           "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
         },
         {
-          "name": "ixxFilePath",
+          "name": "ixxLocation",
           "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
         },
         {
@@ -12750,6 +12750,8 @@ export const configManifest: ConfigManifest = {
         }
       ],
       "legacyKeys": [
+        "ixFilePath",
+        "ixxFilePath",
         "textSearchAdapterId",
         "metaFilePath",
         "tracks"

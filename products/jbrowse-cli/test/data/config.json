@@ -75,11 +75,11 @@
         "indexingFeatureTypesToExclude": ["CDS", "exon"],
         "textSearchAdapter": {
           "type": "TrixTextSearchAdapter",
-          "ixFilePath": {
+          "ixLocation": {
             "uri": "trix/au9_scaffold.ix",
             "locationType": "UriLocation"
           },
-          "ixxFilePath": {
+          "ixxLocation": {
             "uri": "trix/au9_scaffold.ixx",
             "locationType": "UriLocation"
           },
@@ -111,11 +111,11 @@
         "indexingFeatureTypesToExclude": ["CDS", "exon"],
         "textSearchAdapter": {
           "type": "TrixTextSearchAdapter",
-          "ixFilePath": {
+          "ixLocation": {
             "uri": "trix/gff3tabix_genes.ix",
             "locationType": "UriLocation"
           },
-          "ixxFilePath": {
+          "ixxLocation": {
             "uri": "trix/gff3tabix_genes.ixx",
             "locationType": "UriLocation"
           },
@@ -147,11 +147,11 @@
         "indexingFeatureTypesToExclude": ["CDS", "exon"],
         "textSearchAdapter": {
           "type": "TrixTextSearchAdapter",
-          "ixFilePath": {
+          "ixLocation": {
             "uri": "trix/online_gff3tabix_genes.ix",
             "locationType": "UriLocation"
           },
-          "ixxFilePath": {
+          "ixxLocation": {
             "uri": "trix/online_gff3tabix_genes.ixx",
             "locationType": "UriLocation"
           },
@@ -182,11 +182,11 @@
         "indexingAttributes": ["exon_id"],
         "textSearchAdapter": {
           "type": "TrixTextSearchAdapter",
-          "ixFilePath": {
+          "ixLocation": {
             "uri": "trix/gtfdemo.ix",
             "locationType": "UriLocation"
           },
-          "ixxFilePath": {
+          "ixxLocation": {
             "uri": "trix/gtfdemo.ixx",
             "locationType": "UriLocation"
           },
@@ -218,11 +218,11 @@
         "indexingFeatureTypesToExclude": ["CDS", "exon"],
         "textSearchAdapter": {
           "type": "TrixTextSearchAdapter",
-          "ixFilePath": {
+          "ixLocation": {
             "uri": "trix/online_au9_scaffold.ix",
             "locationType": "UriLocation"
           },
-          "ixxFilePath": {
+          "ixxLocation": {
             "uri": "trix/online_au9_scaffold.ixx",
             "locationType": "UriLocation"
           },
@@ -278,11 +278,11 @@
   "aggregateTextSearchAdapters": [
     {
       "type": "TrixTextSearchAdapter",
-      "ixFilePath": {
+      "ixLocation": {
         "uri": "trix/volvox.ix",
         "locationType": "UriLocation"
       },
-      "ixxFilePath": {
+      "ixxLocation": {
         "uri": "trix/volvox.ixx",
         "locationType": "UriLocation"
       },
