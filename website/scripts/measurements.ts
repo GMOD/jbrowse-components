@@ -348,7 +348,7 @@ const DEFAULT_PRECISION: Partial<Record<Format, number>> = {
 const group = (n: string) => n.replaceAll(/\B(?=(\d{3})+(?!\d))/g, ',')
 
 const writtenDecimals = (value: number) =>
-  (value.toString().split('.')[1] ?? '').length
+  (String(value).split('.')[1] ?? '').length
 
 /** A cell's rendered text — the one place a unit is spelled. */
 export function formatValue(
@@ -365,7 +365,7 @@ export function formatValue(
   const fixed = value.toFixed(precision)
   switch (format) {
     case 'int': {
-      return group(Math.round(value).toString())
+      return group(String(Math.round(value)))
     }
     case 'ms': {
       // Ungrouped. `2446ms` is one quantity and `2,446ms` reads as two, and the

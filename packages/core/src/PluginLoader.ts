@@ -370,7 +370,7 @@ function addCacheBuster(url: string) {
     return url
   }
   const u = new URL(url)
-  u.searchParams.set('_cb', Date.now().toString())
+  u.searchParams.set('_cb', String(Date.now()))
   return u.href
 }
 

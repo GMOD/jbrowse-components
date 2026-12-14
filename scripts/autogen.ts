@@ -526,7 +526,7 @@ if (fixStale && failed.length > 0) {
   await rewriteAll()
 }
 
-const ms = (n: number) => Math.round(n).toString().padStart(6)
+const ms = (n: number) => String(Math.round(n)).padStart(6)
 console.log('\ntimings (ms):')
 for (const t of [...timings].sort((a, b) => b.ms - a.ms)) {
   console.log(`  ${ms(t.ms)}  ${t.name}`)

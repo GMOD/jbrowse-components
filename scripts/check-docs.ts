@@ -471,12 +471,12 @@ try {
 
 console.log('\ntimings (ms):')
 for (const { name, ms } of [...timings].sort((a, b) => b.ms - a.ms)) {
-  console.log(`  ${Math.round(ms).toString().padStart(6)}  ${name}`)
+  console.log(`  ${String(Math.round(ms)).padStart(6)}  ${name}`)
 }
 console.log(
-  `  ${Math.round(timings.reduce((a, t) => a + t.ms, 0))
-    .toString()
-    .padStart(6)}  TOTAL`,
+  `  ${String(Math.round(timings.reduce((a, t) => a + t.ms, 0))).padStart(
+    6,
+  )}  TOTAL`,
 )
 
 if (failed.length > 0) {

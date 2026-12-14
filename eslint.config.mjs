@@ -397,6 +397,8 @@ export default defineConfig(
       // (const x of [...this.drafts])` around a `this.drafts.delete()` iterates
       // a snapshot because the loop mutates the collection.
       'unicorn/no-useless-spread': 'off', // 31
+      'unicorn/no-magic-escape-sequences': 'off', // 115 — \u0000 and \u2019 in tests and key joins read fine inline
+      'unicorn/no-useless-boolean-cast': 'off', // 26 — `filter(f => !!f)` states the intent; no autofix
       // Off: the sites are test queries from a known root, where nothing is
       // ambiguous about which subtree is being searched.
       'unicorn/prefer-scoped-selector': 'off', // 8
