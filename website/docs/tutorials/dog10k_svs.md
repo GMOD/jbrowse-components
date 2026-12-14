@@ -557,6 +557,10 @@ the _FGF4_ check does.
 - [](/docs/user_guides/sv_visualization)
 - [](/docs/user_guides/linear_synteny_view)
 
+## External links
+
+- [Dog pangenome](https://genomes.jbrowse.org/pangenomes/dog/)
+
 ## Citations
 
 - Axelsson et al. (2013).
