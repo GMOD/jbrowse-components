@@ -395,6 +395,7 @@ export type { ImportFormMode } from './ImportFormModeToggle.tsx'
 export { default as ImportFormModes } from './ImportFormModes.tsx'
 export { default as QuickStartPanel } from './QuickStartPanel.tsx'
 export {
+  QUICK_START_MIN_ROWS,
   applyQuickStartSelections,
   useQuickStartState,
 } from './useQuickStartState.ts'

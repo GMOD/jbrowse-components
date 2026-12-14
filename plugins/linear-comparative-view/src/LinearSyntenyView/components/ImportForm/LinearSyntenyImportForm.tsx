@@ -7,6 +7,7 @@ import {
   ImportFormModes,
   ImportFormSyntenyTrackPanel,
   allSessionTracks,
+  QUICK_START_MIN_ROWS,
   applyQuickStartSelections,
   blockedByUnfinishedUpload,
   syntenyPairStatuses,
@@ -95,6 +96,7 @@ const LinearSyntenyViewImportForm = observer(
     // one piece of text, rather than a heading and a duplicate screen-reader
     // label that can disagree
     const pairHeadingId = useId()
+    const pickerHeadingId = useId()
 
     // computed once for the whole form: the row icons, the Auto-arrange offer
     // and the Launch button are three views of the same answer, and each entry
@@ -187,10 +189,14 @@ const LinearSyntenyViewImportForm = observer(
                 {quick.rows.join(', ')}
               </Typography>
               {quick.manyWay ? (
-                <FormGroup>
-                  <Typography variant="body2" color="text.secondary">
+                <FormGroup role="group" aria-labelledby={pickerHeadingId}>
+                  <Typography
+                    id={pickerHeadingId}
+                    variant="body2"
+                    color="text.secondary"
+                  >
                     This track names {quick.trackRows.length} assemblies; pick
-                    the ones to compare
+                    the ones to compare (at least {QUICK_START_MIN_ROWS})
                   </Typography>
                   <div className={classes.picker}>
                     {quick.trackRows.map((name, idx) => {
@@ -205,7 +211,9 @@ const LinearSyntenyViewImportForm = observer(
                               size="small"
                               checked={picked}
                               disabled={
-                                picked && quick.pickedIndices.length <= 2
+                                picked &&
+                                quick.pickedIndices.length <=
+                                  QUICK_START_MIN_ROWS
                               }
                               onChange={() => {
                                 quick.togglePicked(idx)

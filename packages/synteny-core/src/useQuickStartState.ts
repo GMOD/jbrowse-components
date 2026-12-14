@@ -20,11 +20,14 @@ import type { SessionAssemblies } from '@jbrowse/core/util/tracks'
  */
 export const QUICK_START_MAX_ROWS = 4
 export const QUICK_START_DEFAULT_ROWS = 2
+/** the fewest rows a comparison has, so the fewest the picker leaves ticked */
+export const QUICK_START_MIN_ROWS = 2
 
 /**
  * The Quick start / Manual mode state shared by the linear synteny and dotplot
  * import forms: which pre-configured synteny track is picked, and the assembly
- * rows it implies.
+ * rows it implies. A track naming more assemblies than `QUICK_START_MAX_ROWS`
+ * also carries the reader's pick of which of them to stack (`pickedIndices`).
  *
  * A synteny track answers in either direction, so the row order it implies is a
  * starting point the user can flip, not a property of the track — hence `swap`.
@@ -89,7 +92,9 @@ export function useQuickStartState(
     : pick?.trackId === trackId
       ? pick.indices
       : trackRows.slice(0, QUICK_START_DEFAULT_ROWS).map((_, idx) => idx)
-  const shownRows = pickedIndices.map(idx => trackRows[idx]!)
+  const shownRows = pickedIndices.flatMap(idx =>
+    idx < trackRows.length ? [trackRows[idx]!] : [],
+  )
 
   return {
     quickTracks,
@@ -118,7 +123,7 @@ export function useQuickStartState(
       const next = pickedIndices.includes(index)
         ? pickedIndices.filter(i => i !== index)
         : [...pickedIndices, index].sort((a, b) => a - b)
-      if (next.length >= QUICK_START_DEFAULT_ROWS) {
+      if (next.length >= QUICK_START_MIN_ROWS) {
         setPick({ trackId, indices: next })
       }
     },
