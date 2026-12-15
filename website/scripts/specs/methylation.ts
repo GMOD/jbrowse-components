@@ -476,8 +476,8 @@ export const methylationSpecs: ScreenshotSpec[] = [
     ],
   },
 
-  // The config guide's bedMethyl section: one modkit file loaded by `uri`
-  // alone, its `m` rows drawn as one subtrack.
+  // The config guide's bedMethyl section: one modkit file through
+  // BedTabixAdapter, its `m` rows drawn as one subtrack.
   {
     mode: 'url',
     name: 'methylation/hg002_snrpn_bedmethyl',

@@ -66,6 +66,8 @@ the [cookbook's metadata track](/docs/cookbook#instance-wide-settings), and each
 key that groups tracks also gets a filter chip
 ([](/docs/user_guides/basic_usage#filtering-tracks)).
 
+<Figure caption="The same Available tracks drawer as a tree (left) and as a table (right). The boxed toggle switches between them." src="/img/track_selector/tree_table_toggle.png" />
+
 Beside the name, the table shows as many columns as fit its width, with no
 sideways scroll. By default those are the fields that sort tracks into groups:
 category first, then kind and each metadata key with at least two values that

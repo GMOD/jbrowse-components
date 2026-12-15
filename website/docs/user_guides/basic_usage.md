@@ -387,7 +387,10 @@ the left or right side.
 ## Track table
 
 The tree and table buttons at the right of the filter box in "Available tracks"
-switch to a filterable table of all tracks. The rows follow the tree's order,
+switch to a filterable table of all tracks.
+
+<Figure caption="The same Available tracks drawer as a tree (left) and as a table (right). The boxed toggle switches between them." src="/img/track_selector/tree_table_toggle.png" />
+ The rows follow the tree's order,
 with each track's category in the column beside its name, until you click a
 column header to sort; a search lists the tracks whose name matches first. The
 filter chips stay set when you switch between the tree and the table. In table

@@ -313,6 +313,8 @@ JBrowse reads two columns: `score` (column 11), the percent methylation from 0
 to 100, and `name` (column 4), the modification code (`m` for 5mC, `h` for 5hmC)
 used as the subtrack label.
 
+<Figure caption="One haplotype's modkit bedMethyl from HG002 nanopore reads over the SNRPN CpG island, as a multi-quantitative track: a bar per CpG on a 0 to 100 scale." src="/img/methylation/hg002_snrpn_bedmethyl.png" />
+
 ## See also
 
 - [](/docs/user_guides/quantitative_track)
