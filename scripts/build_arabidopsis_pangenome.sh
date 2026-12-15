@@ -16,6 +16,10 @@
 #           or later, and syri2jbrowse
 #           (pip install git+https://github.com/cmdcolin/syri2jbrowse)
 # Usage:    bash build_arabidopsis_pangenome.sh [outdir]
+#           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa and mc/,
+#           the Minigraph-Cactus inputs, then stops before SyRI and minigraph;
+#           build_arabidopsis_pangenome_cactus.sh runs it so, and it needs only
+#           the first loop's tools
 #
 # ROWS is one `<id> <name> <country> <admixture group>` line per accession,
 # reference-like Col-0 first and then by admixture group, which is the lane
@@ -26,12 +30,21 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-for tool in curl unzip awk sort gzip python3 samtools minimap2 minigraph gfatools bgzip tabix bedGraphToBigWig datasets gfa-to-tabix syri2jbrowse; do
+FETCH_ONLY="${FETCH_ONLY:-0}"
+for tool in curl unzip awk sort gzip python3 samtools minimap2 bgzip tabix datasets; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
   }
 done
+if [ "$FETCH_ONLY" != 1 ]; then
+  for tool in minigraph gfatools bedGraphToBigWig gfa-to-tabix syri2jbrowse; do
+    command -v "$tool" >/dev/null 2>&1 || {
+      echo "error: '$tool' not found on PATH" >&2
+      exit 1
+    }
+  done
+fi
 
 HELPERS=(arabidopsis_pangenome_config.py split_mixed_molecules.sh split_mixed_molecule.py)
 for h in "${HELPERS[@]}"; do
@@ -121,7 +134,9 @@ mkdir -p graph
 echo "== each accession: fetch, align to TAIR10, SyRI"
 while read -r id name _ _; do
   pair="${REF}_$name"
-  if [ ! -s "$name.fa" ] && { [ ! -s "$pair.syri.out" ] || [ ! -s "graph/$name.pansn.fa" ]; }; then
+  need_syri=0
+  [ "$FETCH_ONLY" = 1 ] || [ -s "$pair.syri.out" ] || need_syri=1
+  if [ ! -s "$name.fa" ] && { [ "$need_syri" = 1 ] || [ ! -s "graph/$name.pansn.fa" ]; }; then
     for ext in "" .fai .gzi; do
       curl -fsSL -o "$id.fa.gz$ext" "$PORTAL/assemblies/$id.scaffolds_corrected.v2.1.fasta.gz$ext"
     done
@@ -151,7 +166,7 @@ while read -r id name _ _; do
     esac
     printf 'Chr%s\t%s_Chr%s%s\n' "$c" "$id" "$c" "$extra"
   done >"$name.aliases.txt"
-  if [ ! -s "$pair.syri.out" ]; then
+  if [ "$need_syri" = 1 ]; then
     # asm5 is for genomes of one species; --eqx writes the =/X CIGAR SyRI reads
     minimap2 -cx asm5 --eqx -t "$THREADS" $REF.fa "$name.fa" >"$pair.aln.paf"
     # -F P says the alignment is PAF; --nc runs the chromosomes in parallel
@@ -168,6 +183,11 @@ echo "== mc/: the Minigraph-Cactus inputs, 85-3's translocation split"
 # at the junctions, into Chr5_in_Chr3, Chr3, Chr5 and Chr3_in_Chr5.
 bash "$SCRIPT_DIR/split_mixed_molecules.sh" "graph/$REF.pansn.fa" graph mc "$THREADS" \
   <(echo "$REF"; cut -f2 accessions.tsv) 85-3:Chr3 85-3:Chr5
+
+if [ "$FETCH_ONLY" = 1 ]; then
+  echo "FETCH_ONLY=1: stopping before SyRI's PAF and minigraph"
+  exit 0
+fi
 
 echo "== one PAF for every pair, one BED of every accession's regions on TAIR10"
 PAIRS=()
