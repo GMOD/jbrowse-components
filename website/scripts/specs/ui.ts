@@ -1459,8 +1459,9 @@ export const uiSpecs: ScreenshotSpec[] = [
         actions: [
           { type: 'click', selector: '[data-testid="show-as-table"]' },
           // the toggle's tooltip would otherwise sit over the second frame;
-          // PARK_CURSOR's logo is gone at this width
-          { type: 'hover', selector: RUBBERBAND },
+          // PARK_CURSOR's logo is gone at this width, and the scalebar draws
+          // a position readout
+          { type: 'hover', text: 'Filter tracks' },
           // the column header only the table draws
           { type: 'waitForText', text: 'Name' },
         ],
