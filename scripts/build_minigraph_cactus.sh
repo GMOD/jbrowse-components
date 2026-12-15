@@ -26,6 +26,13 @@
 #                                 image's whenever cactus resumes its job store
 #           CONSOLIDATED_FIRST=1  binds it from the first attempt too
 #           WAVE=0                stops before vcfwave
+#           VCFWAVE=              a vcfwave binary bound over the image's, e.g.
+#                                 build_vcfwave_bounded.sh's, which bounds the
+#                                 alignment of long alleles; its sha256 goes to
+#                                 build.info, and chunks one vcfwave wrote are
+#                                 refused by another
+#           WAVE_THREADS=1        vcfwave -t, the records each chunk decomposes
+#                                 in parallel
 #           WAVE_JOBS, CHUNK, CHUNK_MEM, RETRY_CHUNK_MEM: vcfwave chunks run
 #           side by side (6 of 5000 records, 18G each); a chunk over its memory
 #           fails alone and is rerun alone at RETRY_CHUNK_MEM (48G)
@@ -69,6 +76,7 @@ MC_ROOT=$(realpath -m "${MC_ROOT:-mc}")
 CACTUS_IMAGE=quay.io/comparative-genomics-toolkit/cactus@sha256:fb66c681fa7809c201c98c2fa1379c95620e9badf0423c8738c4fc90cc43696e
 CACTUS_SIF="${CACTUS_SIF:-$MC_ROOT/cactus-v4.0.0.sif}"
 CACTUS_CONSOLIDATED="${CACTUS_CONSOLIDATED:-}"
+VCFWAVE="${VCFWAVE:-}"
 DIR=$MC_ROOT/$NAME
 mkdir -p "$DIR/home" "$DIR/tmp" "$DIR/out" "$DIR/walks"
 [ -s "$CACTUS_SIF" ] || apptainer pull "$CACTUS_SIF" "docker://$CACTUS_IMAGE"
@@ -164,8 +172,8 @@ cd ..
 if [ "${WAVE:-1}" = 1 ] && [ ! -s "wave/$NAME.wave.vcf.gz" ]; then
   # cactus --vcfwave's steps on the VCF's records with a 50 bp+ REF or ALT, as
   # the HPRC release's wave.vcf.gz: vcfwave -I 1000 over chunks, bcftools norm
-  # -f, AC=0 dropped, merge_duplicates.py, norm -m +any | vcffixup. vcfwave
-  # runs on one core whatever -t says, so chunks run side by side.
+  # -f, AC=0 dropped, merge_duplicates.py, norm -m +any | vcffixup. Stock
+  # vcfwave runs on one core whatever -t says, so chunks run side by side.
   echo "== vcfwave over the structural records"
   W=$DIR/wave
   CHUNK=${CHUNK:-5000} WAVE_JOBS=${WAVE_JOBS:-6}
@@ -177,12 +185,25 @@ if [ "${WAVE:-1}" = 1 ] && [ ! -s "wave/$NAME.wave.vcf.gz" ]; then
         split -l $CHUNK -d -a 4 - $W/chunks/body."
     echo "$(find "$W/chunks" -name 'body.*' | wc -l) chunks of $CHUNK records" | tee "$W/chunks/done"
   fi
+  WAVE_BINDS=$BINDS WAVE_ID=stock
+  if [ -n "$VCFWAVE" ]; then
+    WAVE_BINDS+=",$(realpath "$VCFWAVE"):/home/cactus/bin/vcfwave"
+    WAVE_ID=$(sha256sum "$VCFWAVE" | cut -d' ' -f1)
+  fi
+  [ -e "$W/chunks/vcfwave" ] || ! compgen -G "$W/chunks/wave.*.vcf.gz" >/dev/null || echo stock >"$W/chunks/vcfwave"
+  if [ ! -e "$W/chunks/vcfwave" ]; then
+    echo "$WAVE_ID" >"$W/chunks/vcfwave"
+    echo "vcfwave $WAVE_ID $(date -Is)" | tee -a build.info
+  elif [ "$(cat "$W/chunks/vcfwave")" != "$WAVE_ID" ]; then
+    echo "error: wave/chunks was written by vcfwave $(cat "$W/chunks/vcfwave"), not $WAVE_ID: remove its wave.* and vcfwave files" >&2
+    exit 1
+  fi
   rm -f "$W"/chunks/*.part
   wave_chunk() {
     local out=${2/body./wave.}.vcf.gz
     [ -s "$out" ] && return
-    if scope "$1" apptainer exec --bind "$BINDS" "$CACTUS_SIF" bash -c "set -euo pipefail
-      cat $W/chunks/header.vcf $2 | vcfwave -I 1000 | bgzip >$out.part"; then
+    if scope "$1" apptainer exec --bind "$WAVE_BINDS" "$CACTUS_SIF" bash -c "set -euo pipefail
+      cat $W/chunks/header.vcf $2 | vcfwave -I 1000 -t $WAVE_THREADS | bgzip >$out.part"; then
       mv "$out.part" "$out"
     else
       echo "chunk $2 failed at $1" >&2
@@ -190,7 +211,7 @@ if [ "${WAVE:-1}" = 1 ] && [ ! -s "wave/$NAME.wave.vcf.gz" ]; then
     fi
   }
   export -f wave_chunk scope
-  export BINDS CACTUS_SIF W
+  export WAVE_BINDS WAVE_THREADS=${WAVE_THREADS:-1} CACTUS_SIF W
   # shellcheck disable=SC2016
   printf '%s\n' "$W"/chunks/body.* | xargs -P "$WAVE_JOBS" -n 1 bash -c 'wave_chunk "$0" "$1"' "${CHUNK_MEM:-18G}"
   # shellcheck disable=SC2016
