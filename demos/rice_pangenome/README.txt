@@ -135,11 +135,10 @@ Caveats
   - The graph holds no path per assembly. minigraph -cxggs writes no P or W
     lines, so a segment's rank (SR) is the order in which minigraph added it,
     never which accessions carry it. The walk file recovers each assembly's
-    path from a second mapping, not from the build. The structural-state sidecar the
-    genomes.jbrowse.org pangenome page reads
-    (https://jbrowse.org/pangenome/rice-agis1/sv-states/) recovers carriage
-    per bubble by mapping each assembly back with minigraph --call; its own
-    README says how.
+    path from a second mapping, not from the build. The Minigraph-Cactus
+    graph beside it (rice-agis1-mc.*, rice-agis1-mc.README.txt) records each
+    assembly's path, and the genomes.jbrowse.org rice pangenome page reads
+    that one.
   - The panel is chosen for assembly quality, not as a population sample:
     East Asian japonica and indica lines outnumber aus, tropical japonica,
     weedy and wild rice. A share of the panel is not a population frequency.

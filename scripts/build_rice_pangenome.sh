@@ -38,8 +38,9 @@
 #           liftoff, miniprot, and the jbrowse CLI (or npx, which fetches it)
 # Usage:    bash scripts/build_rice_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_rice_pangenome.sh /mnt/sdb/rice
-#           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops
-#           before minigraph, so the fetch can run while the box is busy
+#           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa and the
+#           Minigraph-Cactus inputs mc/*.pansn.fa, then stops before
+#           minigraph; build_rice_pangenome_cactus.sh runs it so
 #           CALL_MAX_GB=24 caps the memory of each minigraph --call, which
 #           peaks at 16 to 19 GB of RAM, so an overrun stops the script
 #           LANES="Nipponbare IR64 Kasalath PI653432" picks the lanes and their
@@ -225,8 +226,10 @@ fi
 echo "== mc/: the Minigraph-Cactus inputs, in the reference's chromosome numbering"
 # Changxianggeng 1813's GenBank record numbers its chromosomes its own way: its
 # chr1 aligns whole to AGIS-1.0's chr10. graph/ keeps NCBI's numbering, which
-# the minigraph build was published with; mc/, which build_mc.sh reads, names
-# each of its chromosomes after the reference chromosome most of it aligns to.
+# the minigraph build was published with; mc/, which
+# build_rice_pangenome_cactus.sh reads, names each of its chromosomes after the
+# reference chromosome most of it aligns to. Cactus assigned every molecule
+# whole to its namesake chromosome (rice-agis1-mc.stats), so none is split.
 RENUMBER=(Changxianggeng1813)
 mkdir -p mc
 while read -r _ name; do

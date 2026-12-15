@@ -1,0 +1,81 @@
+Rice pangenome (Minigraph-Cactus on AGIS-1.0), indexed for JBrowse 2
+=====================================================================
+
+A base-level Minigraph-Cactus graph of 47 NCBI rice assemblies on the T2T
+Nipponbare reference AGIS-1.0, with each assembly's path through it, plus the
+files JBrowse 2 reads by region. It replaces the minigraph graph beside it
+(rice-agis1-minigraph.*, README.txt), which records no paths. Built on
+2026-12-14.
+
+Assemblies
+----------
+
+  The minigraph build's 47 assemblies and reference (README.txt), each one
+  haplotype, named <name>#1 in the graph; the reference path is Nipponbare#0.
+  Chromosomes 1 to 12 were kept. Changxianggeng 1813's GenBank record numbers
+  its chromosomes its own way (its chr1 aligns whole to AGIS-1.0's chr10), so
+  here each of its chromosomes takes the number of the AGIS-1.0 chromosome it
+  aligns to (minimap2 -x asm5); the minigraph build keeps NCBI's numbers.
+  Cactus assigned every chromosome of every assembly whole to its namesake
+  reference chromosome, so none was split.
+
+How it was built
+----------------
+
+  cactus-pangenome js seqfile.txt --outDir out --outName rice-agis1-mc \
+    --reference Nipponbare --refContigs chr1 ... chr12 \
+    --otherContig chrOther --gfa clip full --vcf --validate \
+    --maxMemory 90G --maxCores 20
+
+  with cactus v4.0.0 (quay.io/comparative-genomics-toolkit/cactus@sha256:
+  fb66c681fa7809c201c98c2fa1379c95620e9badf0423c8738c4fc90cc43696e) through
+  apptainer, stock: the chromosome 3 abort the dog build met (cactus issue
+  2120) did not occur. The seqfile lists AGIS-1.0 first, then the others in
+  alphabetical order, case ignored. Toil stopped after 8 h 19 min and the run
+  was resumed from its job store (--restart), finishing 1 h 21 min later, on
+  20 cores.
+
+  The clip step left out 3.1% of the input, a median 3.5% per assembly (0.72%
+  for SL126 to 6.5% for the wild CW15): long stretches that align to nothing.
+  rice-agis1-mc.stats.tar.gz has cactus's per-genome tables.
+
+Files
+-----
+
+  rice-agis1-mc.gfa.gz             the clipped graph, with W lines
+  rice-agis1-mc.vcf.gz             cactus's VCF (vcfbub), on AGIS-1.0
+  rice-agis1-mc.raw.vcf.gz         cactus's raw VCF (vg deconstruct)
+  rice-agis1-mc.wave.vcf.gz        the vcfbub VCF's records with a 50 bp+
+                                   allele, normalized as cactus --vcfwave does:
+                                   vcfwave -I 1000 (vcflib, from the cactus
+                                   image), bcftools norm -f, AC=0 dropped,
+                                   merge_duplicates.py,
+                                   bcftools norm -m +any | vcffixup
+  rice-agis1-mc.Nipponbare.walks.gz
+                                   each assembly's walk on AGIS-1.0, format 8
+                                   (+ .idx), gfa-to-tabix 5.3.0 --walks
+  rice-agis1-mc.graph.bed.gz       every node and link at its coordinate
+                                   (+ .tbi), gfa-to-tabix 5.3.0 build
+  rice-agis1-mc.fold10000.graph.bed.gz
+                                   the graph with variants under 10 kb folded
+                                   (+ .tbi), gfa-to-tabix 5.3.0 fold
+  rice-agis1-mc.bubbles.bed.gz     the top-level snarls of the raw VCF
+                                   (+ .tbi), gfa-to-tabix 5.3.0 bubbles
+  rice-agis1-mc.checksums.sha256   sha256 of each file here
+
+  The jb2hubs repository (https://github.com/GMOD/jb2hubs) builds the
+  /pangenomes/rice page's callset from the wave VCF
+  (website/pangenome-config/buildRiceSvCallset.sh); the page reads its
+  structural forms and graph from the walk file.
+
+Reproduce
+---------
+
+  bash scripts/build_rice_pangenome_cactus.sh <outdir>   (GMOD/jbrowse-components)
+
+  It fetches the panel from NCBI and writes the cactus inputs with
+  scripts/build_rice_pangenome.sh (FETCH_ONLY=1), refuses any input whose
+  SHA-256 differs from the one this build read, and runs
+  scripts/build_minigraph_cactus.sh, which holds the cactus, gfa-to-tabix and
+  vcfwave steps above. Toil schedules jobs in parallel, so a rebuild can
+  number the graph's nodes differently.
