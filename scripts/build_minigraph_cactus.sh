@@ -13,8 +13,8 @@
 # bound into the container at the same path.
 #
 # Requires: apptainer, gfa-to-tabix 5.3.0, GNU time (/usr/bin/time),
-#           coreutils, gzip, xargs; systemd-run --user is used to cap memory
-#           where it works
+#           coreutils, gzip, xargs, curl, what build_vcfwave_bounded.sh
+#           requires; systemd-run --user is used to cap memory where it works
 # Usage:    bash scripts/build_minigraph_cactus.sh NAME REF SEQFILE "REF_CONTIGS" [MEM_GB] [CORES]
 #             NAME         output name, e.g. dog-canfam4-mc
 #             REF          the reference sample, the seqfile's first name
@@ -26,11 +26,14 @@
 #                                 image's whenever cactus resumes its job store
 #           CONSOLIDATED_FIRST=1  binds it from the first attempt too
 #           WAVE=0                stops before vcfwave
-#           VCFWAVE=              a vcfwave binary bound over the image's, e.g.
+#           VCFWAVE=              the vcfwave bound over the image's (default:
 #                                 build_vcfwave_bounded.sh's, which bounds the
-#                                 alignment of long alleles; its sha256 goes to
-#                                 build.info, and chunks one vcfwave wrote are
-#                                 refused by another
+#                                 alignment of long alleles, built under
+#                                 MC_ROOT/vcfwave-bounded and refused unless
+#                                 its sha256 is VCFWAVE_SHA256); a path uses
+#                                 that binary, stock the image's vcfwave 1.0.15.
+#                                 Its sha256 goes to build.info, and chunks one
+#                                 vcfwave wrote are refused by another
 #           WAVE_THREADS=1        vcfwave -t, the records each chunk decomposes
 #                                 in parallel
 #           WAVE_JOBS, CHUNK, CHUNK_MEM, RETRY_CHUNK_MEM: vcfwave chunks run
@@ -56,7 +59,7 @@ read -ra REF_CONTIGS <<<"$4"
 MEM_GB=${5:-90} CORES=${6:-20}
 
 GFA_TO_TABIX="${GFA_TO_TABIX:-gfa-to-tabix}"
-for tool in apptainer "$GFA_TO_TABIX" python3 sha256sum gzip xargs tar; do
+for tool in apptainer "$GFA_TO_TABIX" python3 sha256sum gzip xargs tar curl git; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -72,12 +75,27 @@ G2T_VERSION=$("$GFA_TO_TABIX" --version)
   exit 1
 }
 
+SCRIPTS=$(cd "$(dirname "$0")" && pwd)
+HELPERS=(build_vcfwave_bounded.sh)
+for h in "${HELPERS[@]}"; do
+  [ -f "$SCRIPTS/$h" ] || { curl -fsSL -o "$SCRIPTS/$h.part" \
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPTS/$h.part" "$SCRIPTS/$h"; }
+done
 MC_ROOT=$(realpath -m "${MC_ROOT:-mc}")
 CACTUS_IMAGE=quay.io/comparative-genomics-toolkit/cactus@sha256:fb66c681fa7809c201c98c2fa1379c95620e9badf0423c8738c4fc90cc43696e
 CACTUS_SIF="${CACTUS_SIF:-$MC_ROOT/cactus-v4.0.0.sif}"
 CACTUS_CONSOLIDATED="${CACTUS_CONSOLIDATED:-}"
 VCFWAVE="${VCFWAVE:-}"
+VCFWAVE_SHA256=c877b367ca6b23ec478fc4fb47bce8c10a0c76cc05bc020d877251c62c2a524c
 DIR=$MC_ROOT/$NAME
+if [ "${WAVE:-1}" = 1 ] && [ ! -s "$DIR/wave/$NAME.wave.vcf.gz" ] && [ -z "$VCFWAVE" ]; then
+  bash "$SCRIPTS/build_vcfwave_bounded.sh" "$MC_ROOT/vcfwave-bounded"
+  VCFWAVE=$MC_ROOT/vcfwave-bounded/vcfwave-bounded-92ef54e7f
+  [ "$(sha256sum <"$VCFWAVE" | cut -d' ' -f1)" = "$VCFWAVE_SHA256" ] || {
+    echo "error: $VCFWAVE's sha256 is not the pinned $VCFWAVE_SHA256; VCFWAVE=$VCFWAVE uses it anyway" >&2
+    exit 1
+  }
+fi
 mkdir -p "$DIR/home" "$DIR/tmp" "$DIR/out" "$DIR/walks"
 [ -s "$CACTUS_SIF" ] || apptainer pull "$CACTUS_SIF" "docker://$CACTUS_IMAGE"
 cd "$DIR"
@@ -186,7 +204,7 @@ if [ "${WAVE:-1}" = 1 ] && [ ! -s "wave/$NAME.wave.vcf.gz" ]; then
     echo "$(find "$W/chunks" -name 'body.*' | wc -l) chunks of $CHUNK records" | tee "$W/chunks/done"
   fi
   WAVE_BINDS=$BINDS WAVE_ID=stock
-  if [ -n "$VCFWAVE" ]; then
+  if [ "$VCFWAVE" != stock ]; then
     WAVE_BINDS+=",$(realpath "$VCFWAVE"):/home/cactus/bin/vcfwave"
     WAVE_ID=$(sha256sum "$VCFWAVE" | cut -d' ' -f1)
   fi

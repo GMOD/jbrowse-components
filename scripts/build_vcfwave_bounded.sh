@@ -14,7 +14,8 @@
 # vcfwave (VCFWAVE). It is built in an apptainer image of the Ubuntu 22.04 the
 # cactus image is built on, against the same distro htslib, with vcflib and
 # WFA2-lib linked in statically (the image's own libwfa2.so is another
-# version) and no -march=native.
+# version) and no -march=native. It is built under /work whatever the workdir,
+# since the debug info records source paths, so a rebuild is byte-identical.
 #
 # Requires: apptainer (with --fakeroot), git
 # Usage:    bash scripts/build_vcfwave_bounded.sh [workdir]
@@ -62,8 +63,8 @@ if [ ! -d src ]; then
   sed -i 's/set(WFALIB wfa2)/set(WFALIB wfa2_static)/' src.tmp/CMakeLists.txt
   mv src.tmp src
 fi
-apptainer exec --bind "$WORK" "$WORK/builder.sif" bash -c "set -euo pipefail
-  cmake -S src -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWFA_GITMODULE=ON \
+apptainer exec --bind "$WORK:/work" --pwd /work "$WORK/builder.sif" bash -c "set -euo pipefail
+  cmake -S /work/src -B /work/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWFA_GITMODULE=ON \
     -DBUILD_STATIC_LIBS=ON -DBUILD_DOC=OFF -DZIG=OFF
   cmake --build build --target vcfwave -j $JOBS" >build.log 2>&1 || {
   tail -30 build.log >&2
