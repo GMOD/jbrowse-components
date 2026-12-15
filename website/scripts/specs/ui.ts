@@ -1434,7 +1434,7 @@ export const uiSpecs: ScreenshotSpec[] = [
       loc: 'chr17:7,661,779-7,687,538',
       tracklist: true,
     }),
-    readyText: 'chr17',
+    readyText: 'Available tracks',
     readySelector: TRACK_SELECTOR,
     viewportWidth: 1300,
     viewportHeight: 760,
