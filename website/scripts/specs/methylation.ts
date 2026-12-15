@@ -54,11 +54,6 @@ const SNRPN_MODKIT_MULTI_TRACK = pageTrack(
   'HG002_snrpn_modkit_multi',
 )
 
-const SNRPN_MODKIT_HP1_TRACK = pageTrack(
-  'tutorials/methylation.md',
-  'HG002_snrpn_modkit_hp1',
-)
-
 const IMPRINTED_SMOOTHED_TRACK = pageTrack(
   'tutorials/methylation.md',
   'HG002_imprinted_5mC_smoothed',
@@ -477,12 +472,12 @@ export const methylationSpecs: ScreenshotSpec[] = [
   },
 
   // The config guide's bedMethyl section: one modkit file through
-  // BedTabixAdapter, its `m` rows drawn as one subtrack.
+  // BedTabixAdapter, its `m` rows drawn as one subtrack. The track ships in
+  // config_demo.json, so the spec names it without a session copy.
   {
     mode: 'url',
     name: 'methylation/hg002_snrpn_bedmethyl',
     url: sessionSpec(DEMO_CONFIG, {
-      sessionTracks: [SNRPN_MODKIT_HP1_TRACK],
       views: [
         {
           type: 'LinearGenomeView',
