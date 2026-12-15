@@ -1137,7 +1137,9 @@ export const uiSpecs: ScreenshotSpec[] = [
         type: 'circle',
         anchor: { selector: '[data-testid="view_menu_icon"]' },
       },
-      ...cascadeBoxes(['Track labels', 'Overlapping']),
+      // the parent row only: its submenu opens flush against it, so a second
+      // box on a submenu item overlaps the first
+      ...cascadeBoxes(['Track labels']),
     ],
   },
 

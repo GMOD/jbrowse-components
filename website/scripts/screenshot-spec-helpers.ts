@@ -202,13 +202,18 @@ export function menuCascade(path: string[]): ScreenshotAction[] {
 // Box every item along a menu path — the callout counterpart to `menuCascade`,
 // so the highlighted items can't drift from the items actually hovered.
 export function cascadeBoxes(path: string[]): Annotation[] {
-  return path.map((label, i) => ({
-    type: 'box' as const,
-    anchor: {
-      selector:
-        i === path.length - 1 ? menuRowSelector(label) : submenuSelector(label),
-    },
-  }))
+  // A submenu opens flush against its parent row, so default-padded boxes on
+  // both would overlap: the parents draw tight and the last item a hair out.
+  return path.map((label, i) => {
+    const terminal = i === path.length - 1
+    return {
+      type: 'box' as const,
+      pad: path.length > 1 ? (terminal ? 3 : 0) : undefined,
+      anchor: {
+        selector: terminal ? menuRowSelector(label) : submenuSelector(label),
+      },
+    }
+  })
 }
 
 export const trackMenuIcon = (trackId: string): ScreenshotAction => ({

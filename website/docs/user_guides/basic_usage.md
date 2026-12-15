@@ -368,7 +368,7 @@ sub-region gives an arbitrary slice of bands.
 Track labels sit on a separate row, overlap the data, or hide entirely, from the
 **Track labels** submenu in the view's hamburger menu.
 
-<Figure caption="The overlap and offset track label positioning options." src="/img/tracklabels.png" />
+<Figure caption="The **Track labels** submenu: overlapping, offset or hidden." src="/img/tracklabels.png" />
 
 ### Horizontally flip
 
