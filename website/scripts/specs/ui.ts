@@ -1475,6 +1475,42 @@ export const uiSpecs: ScreenshotSpec[] = [
     ],
   },
 
+  // The table slid out over the genome view with the button that does it
+  // boxed: the narrow table in tree_table_toggle shows only a column or two.
+  {
+    mode: 'url',
+    name: 'track_selector/table_wide',
+    url: lgvSession(DEMO_CONFIG, {
+      assembly: 'hg38',
+      loc: 'chr17:7,661,779-7,687,538',
+      tracklist: true,
+      tracks: [
+        {
+          trackId: 'ncbi_refseq_109_hg38_latest',
+          transcripts: { mode: 'representative' },
+        },
+      ],
+    }),
+    readyText: 'Available tracks',
+    readySelector: TRACK_SELECTOR,
+    viewportWidth: 1500,
+    viewportHeight: 760,
+    actions: [
+      { type: 'click', selector: '[data-testid="show-as-table"]' },
+      { type: 'waitForText', text: 'Name' },
+      { type: 'click', selector: '[data-testid="table-bump-out"]' },
+      {
+        type: 'waitForSelector',
+        selector: '[data-testid="table-bump-out"][aria-pressed="true"]',
+      },
+      // off the button, whose tooltip would cover the table's header
+      { type: 'hover', text: 'Filter tracks' },
+    ],
+    annotations: [
+      { type: 'box', anchor: { selector: '[data-testid="table-bump-out"]' } },
+    ],
+  },
+
   {
     mode: 'url',
     name: 'favorite_tracks',
