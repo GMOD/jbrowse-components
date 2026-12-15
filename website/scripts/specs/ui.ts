@@ -1434,11 +1434,18 @@ export const uiSpecs: ScreenshotSpec[] = [
       assembly: 'hg38',
       loc: 'chr17:7,661,779-7,687,538',
       tracklist: true,
+      tracks: [
+        {
+          trackId: 'ncbi_refseq_109_hg38_latest',
+          transcripts: { mode: 'representative' },
+        },
+      ],
     }),
     readyText: 'Available tracks',
     readySelector: TRACK_SELECTOR,
-    viewportWidth: 1300,
-    viewportHeight: 760,
+    // narrow, so the drawer each frame is about takes a good share of it
+    viewportWidth: 1000,
+    viewportHeight: 700,
     columns: 2,
     stages: [
       {
