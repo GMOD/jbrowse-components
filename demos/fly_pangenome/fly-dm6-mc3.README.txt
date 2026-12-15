@@ -52,8 +52,8 @@ Files
   fly-dm6-mc3.raw.vcf.gz          cactus's raw VCF (vg deconstruct)
   fly-dm6-mc3.wave.vcf.gz         the vcfbub VCF's records with a 50 bp+
                                   allele, normalized as cactus --vcfwave does:
-                                  vcfwave -I 1000 (vcflib 1.0.15, from the
-                                  cactus image), bcftools norm -f, AC=0
+                                  vcfwave -I 1000 (the bounded vcfwave,
+                                  below), bcftools norm -f, AC=0
                                   dropped, merge_duplicates.py,
                                   bcftools norm -m +any | vcffixup
   fly-dm6-mc3.dm6.walks.gz        each haplotype's walk on dm6, format 8
@@ -87,3 +87,10 @@ Reproduce
   vcfwave steps above. It refuses a genome that loses over 20% of its input,
   or a whole contig left out beside CantonS_Yunnan's chrY. Toil schedules jobs
   in parallel, so a rebuild can number the graph's nodes differently.
+
+  vcfwave was cmdcolin/vcflib's bounded vcfwave at commit 92ef54e7f75d, which
+  bounds the alignment of alleles of 10 kb or more and merges an allele that
+  several ALTs share into one record, built by scripts/build_vcfwave_bounded.sh
+  as sha256 c877b367ca6b23ec478fc4fb47bce8c10a0c76cc05bc020d877251c62c2a524c.
+  The wave VCF was rebuilt with it on 2026-12-15, replacing one from the
+  cactus image's vcfwave 1.0.15.

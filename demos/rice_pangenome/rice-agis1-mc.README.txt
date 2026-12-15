@@ -47,8 +47,8 @@ Files
   rice-agis1-mc.raw.vcf.gz         cactus's raw VCF (vg deconstruct)
   rice-agis1-mc.wave.vcf.gz        the vcfbub VCF's records with a 50 bp+
                                    allele, normalized as cactus --vcfwave does:
-                                   vcfwave -I 1000 (vcflib, from the cactus
-                                   image), bcftools norm -f, AC=0 dropped,
+                                   vcfwave -I 1000 (the bounded vcfwave,
+                                   below), bcftools norm -f, AC=0 dropped,
                                    merge_duplicates.py,
                                    bcftools norm -m +any | vcffixup
   rice-agis1-mc.Nipponbare.walks.gz
@@ -79,3 +79,12 @@ Reproduce
   scripts/build_minigraph_cactus.sh, which holds the cactus, gfa-to-tabix and
   vcfwave steps above. Toil schedules jobs in parallel, so a rebuild can
   number the graph's nodes differently.
+
+  vcfwave was cmdcolin/vcflib's bounded vcfwave at commit 92ef54e7f75d, which
+  bounds the alignment of alleles of 10 kb or more and merges an allele that
+  several ALTs share into one record. The binary's sha256 is
+  3ca3a21cce4890ce3a372f02e53d1f447d9b3b703a0e4575e7e041caa57adbe7.
+  scripts/build_vcfwave_bounded.sh, which build_minigraph_cactus.sh runs, now
+  builds it under a fixed path as sha256
+  c877b367ca6b23ec478fc4fb47bce8c10a0c76cc05bc020d877251c62c2a524c; the two
+  wrote identical output on a 400-record sample.
