@@ -244,6 +244,7 @@ export const figureLiveRefs: Record<string, string> = {
   "hierarchical/hierarchical_user_menu-fs8": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-20000%22%2C%22tracks%22%3A%5B%5D%2C%22tracklist%22%3Atrue%7D%5D%7D&sessionName=Screenshot",
   "recent_tracks": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%221%3A1-100%2C000%22%2C%22tracklist%22%3Atrue%7D%5D%7D&sessionName=Screenshot",
   "track_selector/tree_table_toggle": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr17%3A7%2C661%2C779-7%2C687%2C538%22%2C%22tracklist%22%3Atrue%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ncbi_refseq_109_hg38_latest%22%2C%22transcripts%22%3A%7B%22mode%22%3A%22representative%22%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "track_selector/table_wide": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr17%3A7%2C661%2C779-7%2C687%2C538%22%2C%22tracklist%22%3Atrue%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ncbi_refseq_109_hg38_latest%22%2C%22transcripts%22%3A%7B%22mode%22%3A%22representative%22%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "favorite_tracks": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-20000%22%2C%22tracks%22%3A%5B%22volvox_bam%22%5D%7D%5D%7D&sessionName=Screenshot",
   "plugin_store": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-20000%22%7D%5D%7D&sessionName=Screenshot",
   "plugin_store_install": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-20000%22%7D%5D%7D&sessionName=Screenshot",
@@ -1961,6 +1962,10 @@ export const figureFrames: Record<
     "width": 1000,
     "height": 700
   },
+  "track_selector/table_wide": {
+    "width": 1500,
+    "height": 760
+  },
   "favorite_tracks": {
     "width": 1500,
     "height": 560
@@ -3509,6 +3514,7 @@ export const figureCallouts: Record<string, object[]> = {
   "highlight_list_edit_label": [{"type":"text","text":"Single-click the label to edit it","anchor":{"text":"Location"},"dx":-190,"dy":170,"maxWidth":230},{"type":"arrow","fromAnchor":{"selector":"[data-testid=\"highlight-table\"] tbody td:nth-child(3)","dx":-162,"dy":125},"anchor":{"selector":"[data-testid=\"highlight-table\"] tbody td:nth-child(3)"},"dx":-7,"dy":18}],
   "hierarchical/hierarchical_user_menu-fs8": [{"type":"box","anchor":{"text":"Collapse all categories"}},{"type":"box","anchor":{"text":"Expand all categories"}}],
   "recent_tracks": [{"type":"circle","anchor":{"selector":"[data-testid=\"list-recent\"]"}}],
+  "track_selector/table_wide": [{"type":"box","pad":1,"anchor":{"selector":"[data-testid=\"table-bump-out\"]"}}],
   "plugin_store": [{"type":"circle","anchor":{"text":"Tools"},"radius":24,"dy":8},{"type":"box","anchor":{"text":"Plugin store"}},{"type":"box","anchor":{"text":"Installed plugins"}}],
   "plugin_store_install": [{"type":"box","anchor":{"selector":"[data-testid=\"installPlugin-MsaView\"]"}}],
   "plugin_store_keep": [{"type":"box","anchor":{"selector":"[data-testid=\"keepPlugin-MsaView\"]"}}],
@@ -3708,6 +3714,7 @@ export const figureClicks: Record<
   "hierarchical/hierarchical_user_menu-fs8": {},
   "recent_tracks": {},
   "track_selector/tree_table_toggle": {"stages":2},
+  "track_selector/table_wide": {},
   "favorite_tracks": {"stages":2},
   "plugin_store": {},
   "plugin_store_install": {"open":"the plugin store, filtered to MsaView"},
