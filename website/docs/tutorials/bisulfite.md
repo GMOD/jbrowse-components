@@ -181,8 +181,8 @@ jbrowse add-track arabidopsis_wgbs.bam --assemblyNames GCF_000001735.4 \
   --name "Arabidopsis WGBS (bwameth)" --load copy
 ```
 
-The `displayDefaults` in the alignments track config set the context the track
-opens on, and the track menu switches it afterwards:
+The `displayDefaults` in the alignments track config set the contexts the track
+opens on, and the track menu switches them afterwards:
 
 ```json addtrack
 {
@@ -195,20 +195,34 @@ opens on, and the track menu switches it afterwards:
       "bases": {
         "show": true,
         "encoding": { "color": "bisulfite" },
-        "filter": [{ "field": "context", "oneOf": ["CG"] }]
+        "filter": [{ "field": "context" }]
       }
     }
   }
 }
 ```
 
-In [grammar-of-graphics](/docs/config_guides/mark_display) terms, `pileup.bases`
-is a color channel for each base, here set from the `bisulfite` field. The
-`context` entry in its [`filter`](/docs/config/pileupbases/#slot-filter) takes
-any of `CG`, `CHG` and `CHH` (`["CHG", "CHH"]` for non-CpG), and
-`{ "field": "context" }` paints every context.
+JBrowse describes a track in
+[grammar-of-graphics](/docs/config_guides/mark_display) terms: data fields map
+to visual channels. Here `pileup.bases` is the color channel for each base, set
+from the `bisulfite` field, and its
+[`filter`](/docs/config/pileupbases/#slot-filter) picks the cytosine contexts:
+
+- `{ "field": "context" }` paints all three: `CG`, `CHG` and `CHH`.
+- `"oneOf": ["CG"]` keeps CpG only, and `["CHG", "CHH"]` keeps non-CpG.
+
+Add
 [`"unmodified": { "show": true }`](/docs/config/pileupbases/#slot-unmodified)
-beside `encoding` also paints each converted, unmethylated cytosine blue.
+beside `encoding` to also paint each converted, unmethylated cytosine blue, so
+reads that covered a site without methylating it show up too:
+
+```json
+"bases": {
+  "show": true,
+  "encoding": { "color": "bisulfite" },
+  "unmodified": { "show": true }
+}
+```
 
 ## Summarize methylation per context with MethylDackel
 
