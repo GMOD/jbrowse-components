@@ -1424,6 +1424,48 @@ export const uiSpecs: ScreenshotSpec[] = [
     ],
   },
 
+  // One drawer in both modes, side by side: the tree and the table are one
+  // selector a toggle apart, not two selectors.
+  {
+    mode: 'url',
+    name: 'track_selector/tree_table_toggle',
+    url: lgvSession(DEMO_CONFIG, {
+      assembly: 'hg38',
+      loc: 'chr17:7,661,779-7,687,538',
+      tracklist: true,
+    }),
+    readyText: 'chr17',
+    readySelector: TRACK_SELECTOR,
+    viewportWidth: 1300,
+    viewportHeight: 760,
+    columns: 2,
+    stages: [
+      {
+        actions: [
+          { type: 'waitForSelector', selector: '[data-testid="show-as-tree"]' },
+        ],
+        annotations: [
+          { type: 'box', anchor: { selector: '[data-testid="show-as-tree"]' } },
+        ],
+      },
+      {
+        actions: [
+          { type: 'click', selector: '[data-testid="show-as-table"]' },
+          {
+            type: 'waitForSelector',
+            selector: '[aria-label="Show all matching tracks"]',
+          },
+        ],
+        annotations: [
+          {
+            type: 'box',
+            anchor: { selector: '[data-testid="show-as-table"]' },
+          },
+        ],
+      },
+    ],
+  },
+
   {
     mode: 'url',
     name: 'favorite_tracks',

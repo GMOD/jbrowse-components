@@ -54,6 +54,11 @@ const SNRPN_MODKIT_MULTI_TRACK = pageTrack(
   'HG002_snrpn_modkit_multi',
 )
 
+const SNRPN_MODKIT_HP1_TRACK = pageTrack(
+  'tutorials/methylation.md',
+  'HG002_snrpn_modkit_hp1',
+)
+
 const IMPRINTED_SMOOTHED_TRACK = pageTrack(
   'tutorials/methylation.md',
   'HG002_imprinted_5mC_smoothed',
@@ -469,6 +474,35 @@ export const methylationSpecs: ScreenshotSpec[] = [
       'methylation/hg002_snrpn_marked_only',
       'methylation/hg002_snrpn_fill_unmarked',
     ],
+  },
+
+  // The config guide's bedMethyl section: one modkit file loaded by `uri`
+  // alone, its `m` rows drawn as one subtrack.
+  {
+    mode: 'url',
+    name: 'methylation/hg002_snrpn_bedmethyl',
+    url: sessionSpec(DEMO_CONFIG, {
+      sessionTracks: [SNRPN_MODKIT_HP1_TRACK],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr15:24,948,000-24,962,000',
+          tracks: [
+            {
+              trackId: 'cpgisland_ucsc_hg38',
+              type: 'LinearBasicDisplay',
+              height: 40,
+            },
+            HG38_GENE_LANE,
+            { trackId: 'HG002_snrpn_modkit_hp1', height: 120 },
+          ],
+        },
+      ],
+    }),
+    readyText: 'HG002 methylation HP1',
+    readyTimeout: 90000,
+    viewportHeight: 560,
   },
 
   {
