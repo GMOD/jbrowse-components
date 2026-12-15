@@ -407,6 +407,8 @@ the same button slides it back. Tracks with `metadata` fields get extra columns:
 }
 ```
 
+<Figure caption="The track table slid out over the genome view, with a column for each field most tracks have. The boxed button slides it back." src="/img/track_selector/table_wide.png" />
+
 See the [configuration guide](/docs/config_guides/track_selector).
 
 ## See also
