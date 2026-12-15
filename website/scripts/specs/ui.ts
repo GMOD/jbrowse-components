@@ -1507,7 +1507,12 @@ export const uiSpecs: ScreenshotSpec[] = [
       { type: 'hover', text: 'Filter tracks' },
     ],
     annotations: [
-      { type: 'box', anchor: { selector: '[data-testid="table-bump-out"]' } },
+      // the button sits at the frame's edge, which clips the default pad
+      {
+        type: 'box',
+        pad: 1,
+        anchor: { selector: '[data-testid="table-bump-out"]' },
+      },
     ],
   },
 
