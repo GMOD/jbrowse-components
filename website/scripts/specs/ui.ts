@@ -3,7 +3,6 @@ import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 import { SPLIT_VIEW_LINK_LABEL } from '../../../plugins/variants/src/VariantFeatureWidget/LaunchBreakendPanel/labels.ts'
 import {
   DEMO_CONFIG,
-  PARK_CURSOR,
   HG38_RMSK_TRACK,
   RUBBERBAND,
   TRACK_SELECTOR,
@@ -1459,8 +1458,9 @@ export const uiSpecs: ScreenshotSpec[] = [
       {
         actions: [
           { type: 'click', selector: '[data-testid="show-as-table"]' },
-          // the toggle's tooltip would otherwise sit over the second frame
-          PARK_CURSOR,
+          // the toggle's tooltip would otherwise sit over the second frame;
+          // PARK_CURSOR's logo is gone at this width
+          { type: 'hover', selector: RUBBERBAND },
           // the column header only the table draws
           { type: 'waitForText', text: 'Name' },
         ],
