@@ -120,10 +120,14 @@ shape it reads, so you can open a scan or panel of your own.
 ## Open SD1 on the rice graph page
 
 We'll start from the rice graph page, which opens AGIS-1.0 with its RefSeq genes
-over the graph track, and add the callset to that session.
+over the graph track, and add the callset to that session. That page now
+launches the Minigraph-Cactus graph of the same panel
+([`build_rice_pangenome_cactus.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rice_pangenome_cactus.sh)),
+not the minigraph graph this tutorial builds.
 
-- Open the [rice graph page](https://genomes.jbrowse.org/pangenomes/rice/),
-  which opens on its sd1 example, and press **Open in JBrowse**.
+- Open the [rice graph page](https://genomes.jbrowse.org/pangenomes/rice/), type
+  `sd1` in its **Gene or region** box, press **Show**, then press **Open in
+  JBrowse**.
 - Add the callset below to the session JBrowse opens.
 
 The callset has a record for each bubble where AGIS-1.0's own call is the
@@ -184,8 +188,8 @@ The semi-dwarf rice varieties of the Green Revolution have defective alleles of
 _SD1_, which encodes an oxidase of gibberellin biosynthesis. Monna et al. (2002)
 found that the allele from the Taiwanese variety Dee-geo-woo-gen, sd1-d, is a
 383 bp deletion that starts in the middle of exon 1 and shifts the frame. RefSeq
-names _SD1_ by its gene ID, LOC4325003, and the rice graph page's sd1 example
-opens on it, at `chr1:39,008,001-39,020,000`:
+names _SD1_ by its gene ID, LOC4325003, and typing `sd1` on the rice graph page
+opens that gene, at `chr1:39,002,696-39,025,818`:
 
 - Right-click the 383 bp record in the callset and pick **Sort rows by genotype
   here**, which moves the assemblies with the deletion to the top.
@@ -581,10 +585,12 @@ To open the insertion:
 
 ## Load the genome, the graph and the bubbles in your own JBrowse
 
-The rice graph page's session reads AGIS-1.0 from its GenArk hub, and the graph
-and bubbles from the files in the data table. The hub's alias table maps the
-RefSeq names (`NC_089035.1`) to `chr1` to `chr12`, the names the graph uses, and
-`refNameColumnHeaderName` makes `chr1` the name the view shows:
+The rice graph page's session reads AGIS-1.0 from its GenArk hub, and its
+Minigraph-Cactus graph and bubbles from `rice-agis1-mc.*` beside the files in
+the data table; the config below reads this tutorial's minigraph files. The
+hub's alias table maps the RefSeq names (`NC_089035.1`) to `chr1` to `chr12`,
+the names the graph uses, and `refNameColumnHeaderName` makes `chr1` the name
+the view shows:
 
 ```json
 {

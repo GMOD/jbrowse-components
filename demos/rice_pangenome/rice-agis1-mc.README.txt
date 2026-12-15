@@ -53,7 +53,9 @@ Files
                                    bcftools norm -m +any | vcffixup
   rice-agis1-mc.Nipponbare.walks.gz
                                    each assembly's walk on AGIS-1.0, format 8
-                                   (+ .idx), gfa-to-tabix 5.3.0 --walks
+                                   (+ .idx), gfa-to-tabix 5.3.0 --walks; the
+                                   235 paths that visit no Nipponbare node
+                                   are left out of it
   rice-agis1-mc.graph.bed.gz       every node and link at its coordinate
                                    (+ .tbi), gfa-to-tabix 5.3.0 build
   rice-agis1-mc.fold10000.graph.bed.gz
