@@ -29,7 +29,8 @@
 # one molecule ("3", about 65 Mb, where dm6 has 3L and 3R), and are kept as
 # chr3 in graph/: minigraph aligns it to both arms. Minigraph-Cactus cannot,
 # so mc/ holds the same FASTAs with each chr3 cut at its centromere into chr3L
-# and chr3R (split_mixed_molecules.sh), for build_mc.sh to read.
+# and chr3R (split_mixed_molecules.sh), which build_fly_pangenome_cactus.sh
+# reads.
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minigraph,
