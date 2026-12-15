@@ -553,8 +553,8 @@ test('a trackId with a slash indexes to the path its adapter names', async () =>
 
     const conf = readJSON(path.join(ctx.dir, 'config.json'))
     const adapter = conf.tracks[0].textSearch.adapter
-    expect(adapter.ixLocation.uri).toBe('trix/test_a_b-1234.ix')
-    for (const uri of [adapter.ixLocation.uri, adapter.ixxLocation.uri]) {
+    expect(adapter.uri).toBe('trix/test_a_b-1234.ix')
+    for (const uri of [adapter.uri, `${adapter.uri}x`]) {
       expect(fs.existsSync(path.join(ctx.dir, uri))).toBe(true)
     }
     // the `_meta.json` is written beside them under the same sanitized name,
@@ -612,10 +612,7 @@ test('--force points a track at the files it just wrote', async () => {
     ])
     expect(error).toBeUndefined()
     const conf = readJSON(path.join(ctx.dir, 'config.json'))
-    expect(conf.tracks[0].textSearch.adapter.ixLocation).toEqual({
-      uri: 'trix/genes.ix',
-      locationType: 'UriLocation',
-    })
+    expect(conf.tracks[0].textSearch.adapter.uri).toBe('trix/genes.ix')
   })
 })
 
@@ -662,9 +659,11 @@ test('re-indexing a v4 track writes its textSearching back as textSearch', async
     const [track] = readJSON(path.join(ctx.dir, 'config.json')).tracks
     expect(track).not.toHaveProperty('textSearching')
     expect(track.textSearch.attributes).toEqual(['Name'])
-    expect(track.textSearch.adapter.ixLocation).toEqual({
+    expect(track.textSearch.adapter).toEqual({
+      type: 'TrixTextSearchAdapter',
+      textSearchAdapterId: 'genes-index',
       uri: 'trix/genes.ix',
-      locationType: 'UriLocation',
+      assemblyNames: ['volvox'],
     })
   })
 })

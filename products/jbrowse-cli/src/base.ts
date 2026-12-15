@@ -30,8 +30,10 @@ export interface Assembly {
 
 export interface TrixTextSearchAdapter {
   type: string
-  ixLocation: UriLocation | LocalPathLocation
-  ixxLocation: UriLocation | LocalPathLocation
+  /** only v4.3.0 reads it, and refuses an entry without it */
+  textSearchAdapterId: string
+  /** the `.ix`, the `.ixx` beside it */
+  uri: string
   assemblyNames: string[]
 }
 

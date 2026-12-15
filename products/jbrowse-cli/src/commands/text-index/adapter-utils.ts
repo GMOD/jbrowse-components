@@ -1,24 +1,21 @@
-import { trixFileUris } from '@jbrowse/text-indexing-core'
+import { sanitizeForFilename, trixFileUris } from '@jbrowse/text-indexing-core'
 
 import { isRecord } from '../../utils.ts'
 
 import type { TrixTextSearchAdapter } from '../../base.ts'
 
+// written as v4.3.0 also reads it, so a config indexed here still loads and
+// searches on a host pinned to v4: v4's schema expands the `uri` shorthand
+// too (into `ixFilePath`, deriving the same `.ixx`), and refuses an entry
+// with no `textSearchAdapterId`, an MST identifier there, which v5 ignores
 export function createTrixAdapter(
   name: string,
   assemblyNames: string[],
 ): TrixTextSearchAdapter {
-  const uris = trixFileUris(name)
   return {
     type: 'TrixTextSearchAdapter',
-    ixLocation: {
-      uri: uris.ix,
-      locationType: 'UriLocation',
-    },
-    ixxLocation: {
-      uri: uris.ixx,
-      locationType: 'UriLocation',
-    },
+    textSearchAdapterId: `${sanitizeForFilename(name)}-index`,
+    uri: trixFileUris(name).ix,
     assemblyNames,
   }
 }

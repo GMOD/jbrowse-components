@@ -1339,7 +1339,7 @@ describe('validateConfig', () => {
     const at = (problems: { where: string; message: string }[]) =>
       problems.map(p => `${p.where}: ${p.message}`)
 
-    it('says the id, meta file and track list v4 wrote into a search index are never read', () => {
+    it('says the meta file and track list v4 wrote into a search index are never read, and leaves the id text-index still writes for v4 hosts', () => {
       const config = {
         ...baseConfig(),
         aggregateTextSearchAdapters: [
@@ -1356,7 +1356,6 @@ describe('validateConfig', () => {
       }
       expect(errorsOf(config)).toEqual([])
       expect(warningsOf(config).map(p => p.where)).toEqual([
-        'aggregateTextSearchAdapters[0].textSearchAdapterId',
         'aggregateTextSearchAdapters[0].metaFilePath',
         'aggregateTextSearchAdapters[0].tracks',
       ])

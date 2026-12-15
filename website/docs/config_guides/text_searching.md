@@ -75,7 +75,8 @@ shorthand names `ixLocation` (the `.ix` the search box reads) and derives
 [slots](/docs/config/trixtextsearchadapter) individually when the files do not
 sit together under those names. The third file, `<name>_meta.json`, records what
 the index was built from for whoever built it; JBrowse does not read it and has
-no slot for it.
+no slot for it. The entry also carries a `textSearchAdapterId`, which JBrowse 5
+ignores and JBrowse 4 needs to load the config.
 
 A names index from JBrowse 1's `generate-names.pl` still works through
 [`JBrowse1TextSearchAdapter`](/docs/config/jbrowse1textsearchadapter), with

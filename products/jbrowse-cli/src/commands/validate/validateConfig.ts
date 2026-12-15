@@ -110,6 +110,10 @@ function entriesOf(value: unknown) {
       : []
 }
 
+// Keys v5 never reads but `jbrowse text-index` writes anyway, since v4.3.0
+// refuses a config without them: a search index's MST identifier there
+const WRITTEN_FOR_V4 = new Set(['textSearchAdapterId'])
+
 // The warnings a slot table carries: a legacy key or value a migration
 // rewrites, and a declared key JBrowse fills in for itself.
 function warnSlots(
@@ -136,7 +140,11 @@ function warnSlots(
         `${where}.${key}`,
         `${JSON.stringify(value)} is a legacy value of "${key}" that a migration rewrites — the config loads, but the current spelling is one of the enum's members`,
       )
-    } else if (!declared.has(key) && entry.legacyKeys?.includes(key)) {
+    } else if (
+      !declared.has(key) &&
+      !WRITTEN_FOR_V4.has(key) &&
+      entry.legacyKeys?.includes(key)
+    ) {
       report.warn(
         `${where}.${key}`,
         entry.droppedKeys?.includes(key)
