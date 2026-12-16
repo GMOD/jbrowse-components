@@ -17,10 +17,8 @@ const groups = [...new Set(pages.map(e => e.group))]
           .filter(e => e.group === group)
           .map(e => (
             <li>
-              <a href={`${base}${e.slug}/`}>
-                <div class="title">{e.title}</div>
-                <div class="desc">{e.description}</div>
-              </a>
+              <a href={`${base}${e.slug}/`}>{e.title}</a>
+              <span class="desc"> — {e.description}</span>
             </li>
           ))}
       </ul>

@@ -433,34 +433,22 @@ try {
         padding-bottom: 4px;
       }
       .gallery ul {
-        list-style: none;
-        padding: 0;
-        margin: 12px 0;
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 12px;
+        margin: 8px 0;
+        padding-left: 1.2em;
+      }
+      .gallery li {
+        margin: 3px 0;
       }
       .gallery li a {
-        display: block;
-        height: 100%;
-        padding: 12px 14px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
+        font-weight: 600;
         text-decoration: none;
-        color: inherit;
+        color: var(--accent);
       }
       .gallery li a:hover {
-        border-color: var(--accent);
-        background: var(--card-hover);
-      }
-      .gallery .title {
-        font-weight: 600;
-        color: var(--accent);
+        text-decoration: underline;
       }
       .gallery .desc {
         color: var(--muted);
-        font-size: 0.9em;
-        margin-top: 4px;
       }
       @media (max-width: 820px) {
         .layout {
