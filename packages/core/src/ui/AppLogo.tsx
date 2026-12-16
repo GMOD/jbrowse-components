@@ -59,7 +59,7 @@ const Logo = observer(function Logo({
   const { jbrowse } = session
   const src = useLogoSrc(
     isEditableJBrowseConfig(jbrowse)
-      ? readConfObject(jbrowse.configuration, 'logoPath')
+      ? readConfObject(jbrowse.configuration, 'logoLocation')
       : undefined,
   )
   return src ? (

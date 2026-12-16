@@ -33,6 +33,9 @@ a file, and fails on a key it does not know.
 <!-- prettier-ignore -->
 | Type | v4.3.0 key | v5 |
 | --- | --- | --- |
+| `configuration` | `logoPath` | `logoLocation` |
+|  | `rpc.drivers` | `rpc.workerCount` |
+|  | `formatDetails.depth`, `highResolutionScaling` | dropped |
 | `BamAdapter` | `chunkSizeLimit` | dropped |
 | `BamAdapter`, `CramAdapter`, `HtsgetBamAdapter` | `sequenceAdapter` | dropped |
 | `BedAdapter` | `colEnd` | `endColumn` |
@@ -159,7 +162,7 @@ a file, and fails on a key it does not know.
 |  | `showReverse` (session) | `reverse.show` |
 |  | `showTranslation` (session) | `translation.show` |
 | `LinearSNPCoverageDisplay` | `mouseover` | dropped |
-| `LinearSyntenyDisplay` | `middle` | dropped |
+| `LinearSyntenyDisplay` | `middle`, `trackIds` | dropped |
 |  | `alpha` (session) | `encoding.opacity` on `LinearSyntenyView` |
 |  | `colorBy` (session) | `encoding.color.field` on `LinearSyntenyView` |
 |  | `minAlignmentLength` (session) | `filter` on `LinearSyntenyView` |
@@ -208,6 +211,7 @@ a file, and fails on a key it does not know.
 |  | `scale` (session) | `encoding.y.scale.type` |
 |  | `summaryScoreMode` (session) | `encoding.y.field`, `mark.extent` |
 | `MultiLinearWiggleDisplay` | `defaultRendering` | `mark.interpolate`, `mark.type`, `rows.field` on `LinearWiggleDisplay` |
+| Every internet account but `ExternalTokenInternetAccount`, `HTTPBasicInternetAccount` | `state` | dropped |
 | `CircularView` | `trackSelectorType` (session) | dropped |
 | `DotplotView` | `alpha` (session) | `encoding.opacity` |
 |  | `colorBy` (session) | `encoding.color.field` |

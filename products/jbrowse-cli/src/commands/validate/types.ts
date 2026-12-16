@@ -34,6 +34,8 @@ export interface SlotEntry {
    * `retired` still moves.
    */
   legacyKeys?: string[]
+  /** A sub-schema slot: the legacy keys whose value lands in no slot. */
+  droppedKeys?: string[]
   /** A sub-schema slot: the schema's name, its config reference page. */
   schema?: string
   /**
@@ -166,6 +168,8 @@ export interface ConfigManifest {
   connections: TypeGroup
   internetAccounts: TypeGroup
   views: ViewGroup
+  /** The root `configuration` schema, as `RootConfiguration`. */
+  configuration: TypeGroup
   /**
    * Legacy display-instance keys product-core's sessionMigrations still lifts
    * onto the config slots that replaced them, keyed by the display type they

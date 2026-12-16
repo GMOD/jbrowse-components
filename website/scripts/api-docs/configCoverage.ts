@@ -164,21 +164,22 @@ export function assertManifestSlotsAreDocumented(
 // The slots each page owes a row: a type's are its manifest entry's, and a
 // sub-schema's, which no entry names, are what the manifest lists under that
 // schema where a slot first nests it. `keys` are the slot names that nest it,
-// since a sub-schema page may name its rows from there (`formatAbout.config`).
+// since a sub-schema page may name its rows from there (`formatAbout.config`),
+// and a root setting's from the config file (`configuration.preferences.…`).
 export function manifestPages(
   manifest: Record<string, { slots: ManifestSlot[] }>,
 ) {
   const pages = new Map<string, { slots: ManifestSlot[]; keys: Set<string> }>()
-  const visit = (slots: ManifestSlot[]) => {
+  const visit = (slots: ManifestSlot[], prefix = '') => {
     for (const slot of slots) {
       if (slot.schema && slot.subSlots) {
         const page = pages.get(slot.schema)
         if (page) {
-          page.keys.add(slot.name)
+          page.keys.add(`${prefix}${slot.name}`)
         } else {
           pages.set(slot.schema, {
             slots: slot.subSlots,
-            keys: new Set([slot.name]),
+            keys: new Set([`${prefix}${slot.name}`]),
           })
         }
       }
@@ -188,8 +189,8 @@ export function manifestPages(
   for (const [name, entry] of Object.entries(manifest)) {
     pages.set(name, { slots: entry.slots, keys: new Set() })
   }
-  for (const entry of Object.values(manifest)) {
-    visit(entry.slots)
+  for (const [name, entry] of Object.entries(manifest)) {
+    visit(entry.slots, name === 'RootConfiguration' ? 'configuration.' : '')
   }
   return pages
 }

@@ -190,7 +190,11 @@ function warnSlots(
       if (isRecord(item)) {
         warnSlots(
           item,
-          { slots: slot.subSlots, legacyKeys: slot.legacyKeys },
+          {
+            slots: slot.subSlots,
+            legacyKeys: slot.legacyKeys,
+            droppedKeys: slot.droppedKeys,
+          },
           `${where}.${slot.name}${suffix}`,
           report,
           manifest,
@@ -1482,6 +1486,11 @@ export function validateConfig(
       : coreKeys,
   )) {
     report.add(problem)
+  }
+
+  const rootEntry = manifest.configuration.RootConfiguration
+  if (rootEntry && isRecord(configuration)) {
+    warnSlots(configuration, rootEntry, 'configuration', report, manifest)
   }
 
   const assemblies = listOf(config.assemblies).filter(isRecord)

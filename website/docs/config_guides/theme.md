@@ -100,13 +100,13 @@ row the user sees:
 
 ## Logo
 
-`logoPath` replaces the JBrowse 2 logo in the top right corner with an SVG from
-your server:
+`logoLocation` replaces the JBrowse 2 logo in the top right corner with an SVG
+from your server:
 
 ```json
 {
   "configuration": {
-    "logoPath": { "uri": "path/to/my/custom-logo.svg" }
+    "logoLocation": { "uri": "path/to/my/custom-logo.svg" }
   }
 }
 ```

@@ -33,8 +33,13 @@ function configSchemaFactory() {
       explicitlyTyped: true,
       explicitIdentifier: 'displayId',
       // v4's renderer block held the color the view paints with now, and
-      // `middle` drew the ribbons from the view's midline
-      retired: { renderer: () => ({}), middle: () => ({}) },
+      // `middle` drew the ribbons from the view's midline; nothing read
+      // `trackIds`
+      retired: {
+        renderer: () => ({}),
+        middle: () => ({}),
+        trackIds: () => ({}),
+      },
     },
   )
 }

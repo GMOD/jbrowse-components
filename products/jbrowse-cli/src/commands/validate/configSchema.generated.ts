@@ -8501,6 +8501,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "middle": {
           "deprecated": true,
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
+        "trackIds": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },
@@ -22288,6 +22292,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "$ref": "#/$defs/LinearSyntenyDisplaySlots/properties/middle",
               "deprecated": true
             },
+            "trackIds": {
+              "$ref": "#/$defs/LinearSyntenyDisplaySlots/properties/trackIds",
+              "deprecated": true
+            },
             "fetchSizeLimit": {
               "anyOf": [
                 {
@@ -23184,6 +23192,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "$ref": "#/$defs/PlainString"
           }
+        },
+        "state": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },
@@ -23526,6 +23538,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "type": "boolean"
           }
+        },
+        "state": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },
@@ -23690,6 +23706,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "$ref": "#/$defs/PlainString"
           }
+        },
+        "state": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },
@@ -31791,6 +31811,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "title": "RpcOptions",
       "type": "object",
       "properties": {
+        "drivers": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
         "defaultDriver": {
           "description": "the RPC driver to run data fetching on: MainThreadRpcDriver or WebWorkerRpcDriver. Leave empty to use the default for this application.",
           "default": "",
@@ -32038,6 +32062,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "description": "Site-wide settings under the top-level \`configuration\` key.",
       "type": "object",
       "properties": {
+        "logoPath": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "highResolutionScaling": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
         "rpc": {
           "if": {
             "type": "null"
@@ -32082,7 +32114,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "boolean"
           }
         },
-        "logoPath": {
+        "logoLocation": {
           "description": "a custom logo image displayed in the app header; unset, the JBrowse logo.",
           "if": {
             "type": "null"

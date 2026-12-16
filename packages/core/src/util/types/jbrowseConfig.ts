@@ -57,7 +57,7 @@ export const appRootConfigSchemaFields = {
     description: 'disables collection of anonymous usage analytics',
     advanced: true,
   },
-  logoPath: {
+  logoLocation: {
     type: 'maybeFileLocation',
     description:
       'a custom logo image displayed in the app header; unset, the JBrowse logo',

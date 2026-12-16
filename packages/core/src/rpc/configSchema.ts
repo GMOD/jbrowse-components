@@ -1,6 +1,14 @@
 import { ConfigurationSchema } from '../configuration/index.ts'
+import { isPlainObject } from '../util/objectUtils.ts'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
+
+function legacyWorkerCount(drivers: unknown) {
+  return ['WebWorkerRpcDriver', 'MainThreadRpcDriver']
+    .map(name => (isPlainObject(drivers) ? drivers[name] : undefined))
+    .map(driver => (isPlainObject(driver) ? driver.workerCount : undefined))
+    .find(count => count !== undefined)
+}
 
 /**
  * #config RpcOptions
@@ -41,23 +49,12 @@ const rpcConfigSchema = ConfigurationSchema(
     },
   },
   {
-    // legacy sessions stored per-driver config under a `drivers` map
-    // (`{ WebWorkerRpcDriver: { workerCount } }`); hoist any saved workerCount
-    // to the flat slot and drop the map so the snapshot validates.
-    preProcessSnapshot(snapshot) {
-      if ('drivers' in snapshot) {
-        const { drivers, ...rest } = snapshot as {
-          drivers?: Record<string, { workerCount?: number }>
-          workerCount?: number
-        }
-        const legacyWorkerCount =
-          drivers?.WebWorkerRpcDriver?.workerCount ??
-          drivers?.MainThreadRpcDriver?.workerCount
-        return rest.workerCount === undefined && legacyWorkerCount !== undefined
-          ? { ...rest, workerCount: legacyWorkerCount }
-          : rest
-      }
-      return snapshot
+    retired: {
+      // v4's map of settings by driver name, of which a worker count survives
+      drivers: (drivers: unknown) => {
+        const workerCount = legacyWorkerCount(drivers)
+        return workerCount === undefined ? {} : { workerCount }
+      },
     },
   },
 )

@@ -17,6 +17,7 @@ function manifestOf(tracks: TypeGroup, displays: TypeGroup): ConfigManifest {
     textSearchAdapters: {},
     connections: {},
     internetAccounts: {},
+    configuration: {},
     views: {},
     migratedDisplayKeys: {},
   }

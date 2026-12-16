@@ -1924,6 +1924,9 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "depth"
           ],
+          "droppedKeys": [
+            "depth"
+          ],
           "schema": "FormatDetails",
           "writes": "members"
         },
@@ -2050,6 +2053,9 @@ export const configManifest: ConfigManifest = {
             }
           ],
           "legacyKeys": [
+            "depth"
+          ],
+          "droppedKeys": [
             "depth"
           ],
           "schema": "FormatDetails",
@@ -2246,6 +2252,9 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "depth"
           ],
+          "droppedKeys": [
+            "depth"
+          ],
           "schema": "FormatDetails",
           "writes": "members"
         },
@@ -2372,6 +2381,9 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "depth"
           ],
+          "droppedKeys": [
+            "depth"
+          ],
           "schema": "FormatDetails",
           "writes": "members"
         },
@@ -2494,6 +2506,9 @@ export const configManifest: ConfigManifest = {
             }
           ],
           "legacyKeys": [
+            "depth"
+          ],
+          "droppedKeys": [
             "depth"
           ],
           "schema": "FormatDetails",
@@ -2621,6 +2636,9 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "depth"
           ],
+          "droppedKeys": [
+            "depth"
+          ],
           "schema": "FormatDetails",
           "writes": "members"
         },
@@ -2746,6 +2764,9 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "depth"
           ],
+          "droppedKeys": [
+            "depth"
+          ],
           "schema": "FormatDetails",
           "writes": "members"
         },
@@ -2868,6 +2889,9 @@ export const configManifest: ConfigManifest = {
             }
           ],
           "legacyKeys": [
+            "depth"
+          ],
+          "droppedKeys": [
             "depth"
           ],
           "schema": "FormatDetails",
@@ -2995,6 +3019,9 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "depth"
           ],
+          "droppedKeys": [
+            "depth"
+          ],
           "schema": "FormatDetails",
           "writes": "members"
         },
@@ -3117,6 +3144,9 @@ export const configManifest: ConfigManifest = {
             }
           ],
           "legacyKeys": [
+            "depth"
+          ],
+          "droppedKeys": [
             "depth"
           ],
           "schema": "FormatDetails",
@@ -3248,6 +3278,9 @@ export const configManifest: ConfigManifest = {
             }
           ],
           "legacyKeys": [
+            "depth"
+          ],
+          "droppedKeys": [
             "depth"
           ],
           "schema": "FormatDetails",
@@ -4988,11 +5021,13 @@ export const configManifest: ConfigManifest = {
       ],
       "legacyKeys": [
         "renderer",
-        "middle"
+        "middle",
+        "trackIds"
       ],
       "droppedKeys": [
         "renderer",
-        "middle"
+        "middle",
+        "trackIds"
       ],
       "stateModelProps": [
         "id",
@@ -13056,6 +13091,12 @@ export const configManifest: ConfigManifest = {
           "name": "responseType",
           "type": "string"
         }
+      ],
+      "legacyKeys": [
+        "state"
+      ],
+      "droppedKeys": [
+        "state"
       ]
     },
     "ExternalTokenInternetAccount": {
@@ -13188,6 +13229,12 @@ export const configManifest: ConfigManifest = {
           "name": "chooser",
           "type": "boolean"
         }
+      ],
+      "legacyKeys": [
+        "state"
+      ],
+      "droppedKeys": [
+        "state"
       ]
     },
     "GoogleDriveOAuthInternetAccount": {
@@ -13252,6 +13299,12 @@ export const configManifest: ConfigManifest = {
           "name": "appId",
           "type": "string"
         }
+      ],
+      "legacyKeys": [
+        "state"
+      ],
+      "droppedKeys": [
+        "state"
       ]
     }
   },
@@ -13483,6 +13536,200 @@ export const configManifest: ConfigManifest = {
       "passThrough": [
         "height",
         "showIntraviewLinks"
+      ]
+    }
+  },
+  "configuration": {
+    "RootConfiguration": {
+      "slots": [
+        {
+          "name": "rpc",
+          "type": "RpcOptionsConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "defaultDriver",
+              "type": "string"
+            },
+            {
+              "name": "workerCount",
+              "type": "number"
+            }
+          ],
+          "legacyKeys": [
+            "drivers"
+          ],
+          "schema": "RpcOptions",
+          "writes": "members"
+        },
+        {
+          "name": "formatDetails",
+          "type": "FormatDetailsConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "feature",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "subfeatures",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "maxDepth",
+              "type": "(number | undefined)"
+            }
+          ],
+          "legacyKeys": [
+            "depth"
+          ],
+          "droppedKeys": [
+            "depth"
+          ],
+          "schema": "FormatDetails",
+          "writes": "members"
+        },
+        {
+          "name": "formatAbout",
+          "type": "FormatAboutConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "config",
+              "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "hideUris",
+              "type": "boolean"
+            }
+          ],
+          "schema": "FormatAbout",
+          "writes": "members"
+        },
+        {
+          "name": "shareURL",
+          "type": "string"
+        },
+        {
+          "name": "disableAnalytics",
+          "type": "boolean"
+        },
+        {
+          "name": "logoLocation",
+          "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
+        },
+        {
+          "name": "hierarchical",
+          "type": "hierarchicalConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "sort",
+              "type": "hierarchicalSortConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "trackNames",
+                  "type": "boolean"
+                },
+                {
+                  "name": "categories",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "hierarchicalSort",
+              "writes": "members"
+            },
+            {
+              "name": "defaultFolderCategories",
+              "type": "string[]"
+            },
+            {
+              "name": "table",
+              "type": "hierarchicalTableConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "columns",
+                  "type": "string[]"
+                }
+              ],
+              "schema": "hierarchicalTable",
+              "writes": "members"
+            },
+            {
+              "name": "defaultCollapsed",
+              "type": "defaultCollapsedConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "categoryNames",
+                  "type": "string[]"
+                },
+                {
+                  "name": "topLevelCategories",
+                  "type": "boolean"
+                },
+                {
+                  "name": "subCategories",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "defaultCollapsed",
+              "writes": "members"
+            }
+          ],
+          "schema": "hierarchical",
+          "writes": "members"
+        },
+        {
+          "name": "preferences",
+          "type": "PreferencesConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "animationMode",
+              "type": "AnimationMode"
+            },
+            {
+              "name": "scrollZoom",
+              "type": "boolean"
+            },
+            {
+              "name": "showBandChips",
+              "type": "boolean"
+            },
+            {
+              "name": "numberGrouping",
+              "type": "boolean"
+            },
+            {
+              "name": "developerMode",
+              "type": "boolean"
+            }
+          ],
+          "schema": "Preferences",
+          "writes": "members"
+        },
+        {
+          "name": "theme",
+          "type": "frozen"
+        },
+        {
+          "name": "extraThemes",
+          "type": "frozen"
+        },
+        {
+          "name": "LinearGenomeViewPlugin",
+          "type": "LinearGenomeViewConfigSchemaConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "trackLabels",
+              "type": "trackLabelOptions"
+            }
+          ],
+          "schema": "LinearGenomeViewConfigSchema",
+          "writes": "members"
+        }
+      ],
+      "legacyKeys": [
+        "logoPath",
+        "highResolutionScaling"
+      ],
+      "droppedKeys": [
+        "highResolutionScaling"
       ]
     }
   },

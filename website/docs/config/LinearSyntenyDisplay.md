@@ -55,3 +55,4 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | --- | --- |
 | `renderer` | ignored |
 | `middle` | ignored |
+| `trackIds` | ignored |

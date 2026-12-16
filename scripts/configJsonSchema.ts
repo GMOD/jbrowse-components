@@ -345,6 +345,15 @@ function isEmptyRecord(value: unknown) {
   return isRecord(value) && Object.keys(value).length === 0
 }
 
+function retiredSlots(meta: SchemaMetadata) {
+  return Object.fromEntries(
+    Object.entries(meta.options.retired ?? {}).map(([key, lift]) => [
+      key,
+      legacyKeySchema(dropsRetiredKey(lift)),
+    ]),
+  )
+}
+
 /** The JSON schema of a key a schema's `retired` lifts or drops. */
 export function legacyKeySchema(dropped: boolean): JsonSchema {
   return {
@@ -1001,12 +1010,7 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
       slots.field = { ...slots.field, examples: presetFields }
     }
     const properties = {
-      ...Object.fromEntries(
-        Object.entries(meta.options.retired ?? {}).map(([key, lift]) => [
-          key,
-          legacyKeySchema(dropsRetiredKey(lift)),
-        ]),
-      ),
+      ...retiredSlots(meta),
       ...identityOf(meta, name),
       ...slots,
       ...(forms.uri
@@ -1768,7 +1772,7 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
   defs.RootConfiguration = {
     title: 'RootConfiguration',
     description: 'Site-wide settings under the top-level `configuration` key.',
-    ...closed(slotTable(rootMeta, 0)),
+    ...closed({ ...retiredSlots(rootMeta), ...slotTable(rootMeta, 0) }),
   }
 
   const pluginLoc = closed(

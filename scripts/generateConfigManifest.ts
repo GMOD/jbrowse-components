@@ -316,7 +316,7 @@ function slotsOf(type) {
         : undefined,
       // the capability each adapter the slot holds must declare
       capability: def?.capability,
-      legacyKeys: sub ? subLegacyKeysOf(subMeta) : undefined,
+      ...retiredKeysOf(subMeta),
       // the sub-schema by name and how a settings bag writes it, which the
       // config reference states on that schema's page
       schema: subMeta?.name,
@@ -349,13 +349,17 @@ function slotsOf(type) {
   })
 }
 
-// The keys a sub-schema slot still lifts, its own retired spellings
-function subLegacyKeysOf(subMeta) {
-  const declared = new Set(Object.keys(subMeta?.definition ?? {}))
-  const keys = Object.keys(subMeta?.options.retired ?? {}).filter(
-    key => !declared.has(key),
-  )
-  return keys.length > 0 ? keys : undefined
+// The keys a schema still lifts, its own retired spellings, and which of them
+// land nowhere
+function retiredKeysOf(meta) {
+  const retired = meta?.options.retired ?? {}
+  const declared = new Set(Object.keys(meta?.definition ?? {}))
+  const keys = Object.keys(retired).filter(key => !declared.has(key))
+  const dropped = keys.filter(key => dropsRetiredKey(retired[key]))
+  return {
+    legacyKeys: keys.length > 0 ? keys : undefined,
+    droppedKeys: dropped.length > 0 ? dropped : undefined,
+  }
 }
 
 function defaultEntriesOf(prop) {
@@ -987,6 +991,9 @@ function collect(group, getType) {
   return out
 }
 
+const assemblyConfigSchema = assemblyConfigSchemaFactory(pm)
+const configModel = JBrowseConfigF({ pluginManager: pm, assemblyConfigSchema })
+
 const manifest = {
   adapters: collect('adapter', n => pm.getAdapterType(n)),
   tracks: collect('track', n => pm.getTrackType(n)),
@@ -995,6 +1002,15 @@ const manifest = {
   connections: collect('connection', n => pm.getConnectionType(n)),
   internetAccounts: collect('internet account', n => pm.getInternetAccountType(n)),
   views: collectViews(),
+  // The root \`configuration\`, which is one schema rather than a registry
+  configuration: {
+    RootConfiguration: {
+      slots: slotsOf(configModel.properties.configuration),
+      ...retiredKeysOf(
+        getConfigurationSchemaMetadata(configModel.properties.configuration),
+      ),
+    },
+  },
   // Legacy display-instance keys the session migration still lifts into the
   // config, keyed by display type ('*' = any), read off the DisplayTypes the
   // migration reads, so the two cannot disagree about what is stale versus dead.
@@ -1030,8 +1046,6 @@ function elements(group, getType) {
   )
 }
 
-const assemblyConfigSchema = assemblyConfigSchemaFactory(pm)
-const configModel = JBrowseConfigF({ pluginManager: pm, assemblyConfigSchema })
 const schema = buildConfigJsonSchema({
   schemaId: __SCHEMA_ID__,
   version: __VERSION__,
@@ -1222,6 +1236,12 @@ const migration = migrationRows({
     internetAccounts: elements('internet account', n =>
       pm.getInternetAccountType(n),
     ),
+    configuration: [
+      {
+        name: 'configuration',
+        configSchema: configModel.properties.configuration,
+      },
+    ],
   },
   views: viewTypes,
   manifest,

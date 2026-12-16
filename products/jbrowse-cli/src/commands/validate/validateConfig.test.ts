@@ -182,6 +182,30 @@ describe('validateConfig', () => {
     expect(warning?.message).toContain('is never read')
   })
 
+  it("warns on v4's root settings, saying which still land", () => {
+    const config = {
+      ...baseConfig(),
+      configuration: {
+        logoPath: { uri: 'logo.svg' },
+        highResolutionScaling: 2,
+        rpc: { drivers: { WebWorkerRpcDriver: { workerCount: 4 } } },
+        formatDetails: { depth: 1 },
+      },
+    }
+    expect(errorsOf(config)).toEqual([])
+    expect(
+      warningsOf(config).map(p => [
+        p.where,
+        p.message.includes('never read') ? 'dropped' : 'lifted',
+      ]),
+    ).toEqual([
+      ['configuration.logoPath', 'lifted'],
+      ['configuration.highResolutionScaling', 'dropped'],
+      ['configuration.rpc.drivers', 'lifted'],
+      ['configuration.formatDetails.depth', 'dropped'],
+    ])
+  })
+
   it('says a legacy key nothing reads can be deleted, not that it was rewritten', () => {
     const config = baseConfig()
     // @ts-expect-error a slot every track declared in v4

@@ -126,6 +126,7 @@ const SHAPED: Record<string, unknown[]> = {
   PileupDisplay: [{ colorBySetting: { type: 'strand' }, trackMaxHeight: 7 }],
   SNPCoverageDisplay: [{ scale: 'log', displayCrossHatches: true }],
   constraints: [{ min: 1, max: 7 }],
+  drivers: [{ WebWorkerRpcDriver: { workerCount: 4 } }],
   layout: [[{ name: 'probe', color: COLOR }]],
   minAlignmentLength: [1000],
   displayMode: ['compact', 'collapsed'],
@@ -133,6 +134,7 @@ const SHAPED: Record<string, unknown[]> = {
 }
 
 const GROUP_ORDER = [
+  'configuration',
   'adapters',
   'textSearchAdapters',
   'tracks',
@@ -624,6 +626,7 @@ export function migrationRows(deps: MigrationDeps): Migration {
 }
 
 const NOUN: Record<string, string> = {
+  configuration: 'root setting',
   adapters: 'adapter',
   textSearchAdapters: 'text search adapter',
   tracks: 'track',
