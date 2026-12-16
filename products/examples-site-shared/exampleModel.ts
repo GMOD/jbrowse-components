@@ -8,6 +8,7 @@ export type ExampleGroup =
   | 'Sessions'
   | 'Theming'
   | 'Integration'
+  | 'Plugins and accounts'
   | 'Real-world demos'
   | 'View types'
   | 'Data sources'

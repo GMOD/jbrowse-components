@@ -160,19 +160,19 @@ export const pages: ExamplePage[] = [
     slug: 'external-plugin',
     title: 'External plugin',
     description: 'loadPlugins fetches a bundle at runtime.',
-    group: 'Integration',
+    group: 'Plugins and accounts',
   },
   {
     slug: 'inline-plugin',
     title: 'Inline plugin',
     description: 'Pass a Plugin subclass from your own source.',
-    group: 'Integration',
+    group: 'Plugins and accounts',
   },
   {
     slug: 'internet-accounts',
     title: 'Internet accounts (authentication)',
     description: 'A per-track fetch override, usually a bearer token.',
-    group: 'Integration',
+    group: 'Plugins and accounts',
   },
   {
     slug: 'web-worker',

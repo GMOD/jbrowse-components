@@ -79,13 +79,13 @@ export const pages: ExamplePage[] = [
     slug: 'inline-plugin',
     title: 'Inline plugin',
     description: 'A Plugin class from your own source.',
-    group: 'Integration',
+    group: 'Plugins and accounts',
   },
   {
     slug: 'external-plugin',
     title: 'External plugin',
     description: 'loadPlugins fetches a bundle at runtime.',
-    group: 'Integration',
+    group: 'Plugins and accounts',
   },
   {
     slug: 'without-react',
