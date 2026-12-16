@@ -26,3 +26,11 @@ test('legacy drivers map is dropped and its workerCount hoisted', () => {
     workerCount: 4,
   })
 })
+
+test('a workerCount written beside a legacy drivers map wins', () => {
+  const config = rpcConfigSchema.create({
+    workerCount: 2,
+    drivers: { WebWorkerRpcDriver: { workerCount: 4 } },
+  })
+  expect(readConfObject(config, 'workerCount')).toBe(2)
+})
