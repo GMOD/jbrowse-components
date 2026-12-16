@@ -97,7 +97,7 @@ describe('getAboutDialogConfig', () => {
       trackId: 't1',
       name: 'Track 1',
       textSearch: { searchLabel: 'genes.ix', attributes: ['Name'] },
-      formatDetails: { feature: 'jexl:{x:feature.id}', depth: 3 },
+      formatDetails: { feature: 'jexl:{x:feature.id}', maxDepth: 3 },
     }
 
     it('moves advanced and callback slots out of the main config', () => {
@@ -113,7 +113,7 @@ describe('getAboutDialogConfig', () => {
       })
       expect(out.advanced.formatDetails).toEqual({
         feature: 'jexl:{x:feature.id}',
-        depth: 3,
+        maxDepth: 3,
       })
     })
 

@@ -23,6 +23,10 @@ a file, and fails on a key it does not know.
 - A dotted path is a nested slot: `pileup.mark.height` is
   `{ "pileup": { "mark": { "height": 7 } } }`.
 - "on `LinearSyntenyView`" means the setting moves from the display to the view.
+- `BigWigAdapter`'s `resolutionMultiplier` is dropped, and the track's
+  [`data.resolution`](/docs/config/wiggledata/) is its inverse: write
+  `"displayDefaults": { "data": { "resolution": 1000 } }` for a multiplier of
+  `0.001`.
 
 <!-- BEGIN GENERATED V4_CONFIG_MIGRATION -->
 
