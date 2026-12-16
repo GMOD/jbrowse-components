@@ -342,3 +342,20 @@ test('absolute uris and local paths need no replacing', () => {
     flatten(desktopTrackNodes(config, JSON.stringify(config))),
   ).not.toContain('relative to a config.json')
 })
+
+test('a pasted track with only hosted files says how to use local copies', () => {
+  const config = {
+    type: 'GraphTrack',
+    trackId: 'g',
+    assemblyNames: ['mm39'],
+    adapter: {
+      type: 'GfaTabixAdapter',
+      walksUri: 'https://example.com/g.mm39',
+      assemblyNameToPanSN: { mm39: 'mm39#0' },
+    },
+    displays: [{ type: 'LinearGraphDisplay' }],
+  }
+  expect(
+    flatten(desktopTrackNodes(config, JSON.stringify(config))),
+  ).toContain('replace each URL with the file’s path on this computer; JBrowse Web cannot read a path')
+})

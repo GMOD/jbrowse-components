@@ -163,7 +163,9 @@ function uris(value: unknown, key?: string): string[] {
     return []
   }
   return Object.entries(value).flatMap(([k, child]) =>
-    k === 'uri' && typeof child === 'string' ? [child] : uris(child, k),
+    (k === 'uri' || k === 'walksUri') && typeof child === 'string'
+      ? [child]
+      : uris(child, k),
   )
 }
 
@@ -180,12 +182,23 @@ export function configFileUris(config: unknown) {
   return [...new Set(uris(lifted))]
 }
 
+// `hosted` adds the note that a URL can be swapped for a local path, for the
+// steps (a paste, a graph form) that do not say so themselves.
 // A relative uri resolves against the config.json it sits in, and a paste or a
 // form has none, so the reader's copy loads nothing until it names a real file.
-function relativeUriNote(config: unknown): RootContent[] {
-  const relative = configFileUris(config).filter(
-    uri => !/^(\w+:\/\/|\/)/.test(uri),
-  )
+function relativeUriNote(config: unknown, hosted = false): RootContent[] {
+  const all = configFileUris(config)
+  const relative = all.filter(uri => !/^(\w+:\/\/|\/)/.test(uri))
+  // A hosted copy says nothing to a reader holding the files locally.
+  if (hosted && !relative.length && all.some(uri => /^https?:\/\//.test(uri))) {
+    return [
+      paragraph([
+        text(
+          'This opens the files at their URLs. To open your own copies in JBrowse Desktop, replace each URL with the file’s path on this computer; JBrowse Web cannot read a path, so open a local file through the file picker in the Open track form instead.',
+        ),
+      ]),
+    ]
+  }
   return relative.length
     ? [
         paragraph([
@@ -243,7 +256,7 @@ function graphFormNodes(
       field(GRAPH_FORM_LABELS.trackName, String(config.name ?? config.trackId)),
       field(GRAPH_FORM_LABELS.assembly, assembly),
     ]),
-    ...relativeUriNote(config),
+    ...relativeUriNote(config, true),
     raw('</div>'),
   ]
 }
@@ -347,7 +360,7 @@ export function desktopTrackNodes(
       text(', and paste:'),
     ]),
     { type: 'code', lang: 'json', value: json } satisfies Code,
-    ...relativeUriNote(config),
+    ...relativeUriNote(config, true),
     ...(track.type === 'SyntenyTrack'
       ? [
           paragraph([
