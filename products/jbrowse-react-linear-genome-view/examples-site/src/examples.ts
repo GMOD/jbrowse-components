@@ -128,7 +128,7 @@ export const pages: ExamplePage[] = [
     title: 'Dark theme and your own colors',
     description:
       'palette.mode: dark, and four named colors that drive the chrome.',
-    group: 'Theming',
+    group: 'Integration',
   },
   {
     slug: 'fixed-height',
