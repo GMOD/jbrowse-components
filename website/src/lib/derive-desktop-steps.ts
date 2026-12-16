@@ -72,6 +72,7 @@ export const DESKTOP_UI_LABELS = {
   openGenomeMenu: 'File → Open genome...',
   allGenomes: 'Browse hosted genomes',
   fromUrl: 'Open from a URL',
+  localFiles: 'Use local files',
   openTrack: 'File → Open track...',
   pasteJson: 'Add track from pasted JSON',
   addFromFile: 'Add a track from file or URL',
@@ -191,7 +192,19 @@ function relativeUriNote(config: unknown, hosted = false): RootContent[] {
   const relative = all.filter(uri => !/^(\w+:\/\/|\/)/.test(uri))
   // A hosted copy says nothing to a reader holding the files locally.
   if (hosted && !relative.length && all.some(uri => /^https?:\/\//.test(uri))) {
+    const walks = asRecord(asRecord(config).adapter).walksUri
     return [
+      ...(typeof walks === 'string'
+        ? [
+            paragraph([
+              text('A walk track reads '),
+              inline(`${walks}.walks.gz`),
+              text(' and the '),
+              inline('.idx'),
+              text(' beside it, so keep those two together.'),
+            ]),
+          ]
+        : []),
       paragraph([
         text(
           'This opens the files at their URLs. To open your own copies in JBrowse Desktop, replace each URL with the file’s path on this computer; JBrowse Web cannot read a path, so open a local file through the file picker in the Open track form instead.',
@@ -491,6 +504,19 @@ export function desktopAssemblyNodes(
           lang: 'text',
           value: resolved.urls.join('\n'),
         } satisfies Code,
+        ...(resolved.urls.some(url => /^https?:\/\//.test(url))
+          ? [
+              paragraph([
+                text('To use copies on this computer, click '),
+                strong(DESKTOP_UI_LABELS.localFiles),
+                text(
+                  resolved.urls.length > 1
+                    ? ' and choose these files together.'
+                    : ' and choose the file.',
+                ),
+              ]),
+            ]
+          : []),
         paragraph([
           text('JBrowse reads the format off the file name. Then fill in:'),
         ]),

@@ -29,6 +29,7 @@ test('a bgzipped fasta names the two index files the form asks for', () => {
     https://example.com/hg38.fa.gz
     https://example.com/hg38.fa.gz.fai
     https://example.com/hg38.fa.gz.gzi
+    To use copies on this computer, click Use local files and choose these files together.
     JBrowse reads the format off the file name. Then fill in:
     Genome name: hg38Assembly display name (under More options): Human (hg38)
     </div>"
@@ -355,7 +356,10 @@ test('a pasted track with only hosted files says how to use local copies', () =>
     },
     displays: [{ type: 'LinearGraphDisplay' }],
   }
-  expect(
-    flatten(desktopTrackNodes(config, JSON.stringify(config))),
-  ).toContain('replace each URL with the file’s path on this computer; JBrowse Web cannot read a path')
+  expect(flatten(desktopTrackNodes(config, JSON.stringify(config)))).toContain(
+    'replace each URL with the file’s path on this computer; JBrowse Web cannot read a path',
+  )
+  expect(flatten(desktopTrackNodes(config, JSON.stringify(config)))).toContain(
+    'A walk track reads https://example.com/g.mm39.walks.gz and the .idx beside it',
+  )
 })
