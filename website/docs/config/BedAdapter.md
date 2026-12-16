@@ -62,8 +62,19 @@ Adapter slots go inside the track's `adapter`: `"adapter": { "type": "BedAdapter
 | <span id="slot-columnnames">**columnNames**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) = <code>[]</code> | List of column names. A column named like a standard BED column is parsed as that column's type (chromStart numeric, blockSizes a numeric list); any other column is text |
 | <span id="slot-scorecolumn">**scoreColumn**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | The column to use as a "score" attribute |
 | <span id="slot-autosql">**autoSql**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | The autoSql definition for the data fields in the file |
-| <span id="slot-colref">**colRef**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>0</code> | The column to use as a "refName" attribute |
-| <span id="slot-colstart">**colStart**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>1</code> | The column to use as a "start" attribute |
-| <span id="slot-colend">**colEnd**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>2</code> | The column to use as an "end" attribute. Set it to colStart for a file with one position column (a GWAS or plink table), which is then read as 1-based |
+| <span id="slot-refnamecolumn">**refNameColumn**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>0</code> | The 0-based number of the column holding the "refName" attribute |
+| <span id="slot-startcolumn">**startColumn**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>1</code> | The 0-based number of the column holding the "start" attribute |
+| <span id="slot-endcolumn">**endColumn**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>2</code> | The 0-based number of the column holding the "end" attribute. Set it to startColumn for a file with one position column (a GWAS or plink table), which is then read as 1-based |
 | <span id="slot-disablegeneheuristic">**disableGeneHeuristic**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | Disable the heuristic that auto-detects BED12 features as gene/transcript structures. Useful for files that have BED12-like structure but are not genes (e.g. tandem duplications) |
 | <span id="slot-samplestsvlocation">**samplesTsvLocation**</span><br>[`maybeFileLocation`](/docs/config_guides/slot_types#the-maybe-types) | optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of `rows.field`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as `rows.annotations` columns; a blank cell is no value. Reserved columns: `label` names the row; `color` colors it, below `rows.colors` and a `rows.color` by attribute; a VCF's table ignores `sampleName`, `HP` and `sole` with a warning; a MAF table reads only `label`, `color` and `assemblyName`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows |
+
+## Retired keys
+
+An older config may still write these. Each loads without an error, and `jbrowse validate` reports it as stale.
+
+<!-- prettier-ignore -->
+| Key | On load |
+| --- | --- |
+| `colRef` | moved into a current slot |
+| `colStart` | moved into a current slot |
+| `colEnd` | moved into a current slot |

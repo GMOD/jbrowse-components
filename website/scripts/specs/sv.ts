@@ -56,7 +56,7 @@ const CGIAB_FTP_READS =
 // BAF is unfolded over germline het sites (baf_bcftools.sh). HiFiCNV's own
 // maf.bw folds to min(AF, 1-AF), collapsing an LOH arm onto one band near 0.
 //
-// resolutionMultiplier 0.001 keeps the fetch on raw per-site values out to
+// data.resolution 1000 keeps the fetch on raw per-site values out to
 // ~1.28 Mbp/px; a bigWig zoom summary over an LOH arm is min 0, max 1 and
 // paints a full-height wash. Whole-genome views still summarize.
 export const HG008_DEPTH_TRACK = {
@@ -88,8 +88,8 @@ export const HG008_BAF_TRACK = {
       uri: 'https://jbrowse.org/demos/cgiab/HG008-T_baf.bcftools.bw',
       locationType: 'UriLocation',
     },
-    resolutionMultiplier: 0.001,
   },
+  displayDefaults: { data: { resolution: 1000 } },
 }
 
 // goleft indexcov normalizes each sample to its own median, so the normal sits

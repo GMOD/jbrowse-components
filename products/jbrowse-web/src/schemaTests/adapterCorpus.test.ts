@@ -74,8 +74,8 @@ const corpus: Record<string, Source> = {
   'lone position plain BED': {
     type: 'BedAdapter',
     uri: `${bed}/BedAdapter/test_data/gwas.bed`,
-    colStart: 1,
-    colEnd: 1,
+    startColumn: 1,
+    endColumn: 1,
   },
   'lone position 1-based tabix BED': {
     type: 'BedTabixAdapter',

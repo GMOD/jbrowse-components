@@ -209,15 +209,15 @@ export const configManifest: ConfigManifest = {
           "type": "string"
         },
         {
-          "name": "colRef",
+          "name": "refNameColumn",
           "type": "number"
         },
         {
-          "name": "colStart",
+          "name": "startColumn",
           "type": "number"
         },
         {
-          "name": "colEnd",
+          "name": "endColumn",
           "type": "number"
         },
         {
@@ -228,6 +228,11 @@ export const configManifest: ConfigManifest = {
           "name": "samplesTsvLocation",
           "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         }
+      ],
+      "legacyKeys": [
+        "colRef",
+        "colStart",
+        "colEnd"
       ],
       "shorthandKeys": [
         "uri",
@@ -1133,11 +1138,13 @@ export const configManifest: ConfigManifest = {
         {
           "name": "source",
           "type": "string"
-        },
-        {
-          "name": "resolutionMultiplier",
-          "type": "number"
         }
+      ],
+      "legacyKeys": [
+        "resolutionMultiplier"
+      ],
+      "droppedKeys": [
+        "resolutionMultiplier"
       ],
       "shorthandKeys": [
         "uri",
@@ -1910,13 +1917,12 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
+          ],
+          "legacyKeys": [
+            "depth"
           ],
           "schema": "FormatDetails",
           "writes": "members"
@@ -2039,13 +2045,12 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
+          ],
+          "legacyKeys": [
+            "depth"
           ],
           "schema": "FormatDetails",
           "writes": "members"
@@ -2234,13 +2239,12 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
+          ],
+          "legacyKeys": [
+            "depth"
           ],
           "schema": "FormatDetails",
           "writes": "members"
@@ -2361,13 +2365,12 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
+          ],
+          "legacyKeys": [
+            "depth"
           ],
           "schema": "FormatDetails",
           "writes": "members"
@@ -2486,13 +2489,12 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
+          ],
+          "legacyKeys": [
+            "depth"
           ],
           "schema": "FormatDetails",
           "writes": "members"
@@ -2612,13 +2614,12 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
+          ],
+          "legacyKeys": [
+            "depth"
           ],
           "schema": "FormatDetails",
           "writes": "members"
@@ -2738,13 +2739,12 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
+          ],
+          "legacyKeys": [
+            "depth"
           ],
           "schema": "FormatDetails",
           "writes": "members"
@@ -2863,13 +2863,12 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
+          ],
+          "legacyKeys": [
+            "depth"
           ],
           "schema": "FormatDetails",
           "writes": "members"
@@ -2989,13 +2988,12 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
+          ],
+          "legacyKeys": [
+            "depth"
           ],
           "schema": "FormatDetails",
           "writes": "members"
@@ -3114,13 +3112,12 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
+          ],
+          "legacyKeys": [
+            "depth"
           ],
           "schema": "FormatDetails",
           "writes": "members"
@@ -3246,13 +3243,12 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "depth",
-              "type": "(number | undefined)"
-            },
-            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
+          ],
+          "legacyKeys": [
+            "depth"
           ],
           "schema": "FormatDetails",
           "writes": "members"

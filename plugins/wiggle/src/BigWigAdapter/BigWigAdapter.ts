@@ -151,14 +151,8 @@ export default class BigWigAdapter extends BaseFeatureDataAdapter<BigWigAdapterC
     )
   }
 
-  // A config naming 0 or less would declare a zoom range no zoom falls in.
-  private get resolutionMultiplier() {
-    const multiplier = this.getConf('resolutionMultiplier')
-    return multiplier > 0 ? multiplier : 1
-  }
-
   private basesPerSpan({ bpPerPx = 0, resolution = 1 }: WiggleOptions) {
-    return (bpPerPx / resolution) * this.resolutionMultiplier
+    return bpPerPx / resolution
   }
 
   // The tier a fetch at this zoom reads, as the span range it serves: the one
@@ -169,11 +163,10 @@ export default class BigWigAdapter extends BaseFeatureDataAdapter<BigWigAdapterC
 
   public async getZoomRange(opts: WiggleOptions = {}): Promise<ZoomRange> {
     const { resolution = 1 } = opts
-    const bpPerPxPerSpan = resolution / this.resolutionMultiplier
     const [lo, hi] = await this.tierSpans(opts)
     return {
-      minBpPerPx: lo * bpPerPxPerSpan,
-      maxBpPerPx: hi * bpPerPxPerSpan,
+      minBpPerPx: lo * resolution,
+      maxBpPerPx: hi * resolution,
     }
   }
 

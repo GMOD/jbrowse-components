@@ -45,9 +45,9 @@ export default class BedAdapter extends BaseFeatureDataAdapter<BedAdapterConfig>
         autoSql: this.getConf('autoSql'),
         columnNames: await this.getNames(),
         coordinateColumns: [
-          this.getConf('colRef'),
-          this.getConf('colStart'),
-          this.getConf('colEnd'),
+          this.getConf('refNameColumn'),
+          this.getConf('startColumn'),
+          this.getConf('endColumn'),
         ],
       }),
   })
@@ -62,7 +62,7 @@ export default class BedAdapter extends BaseFeatureDataAdapter<BedAdapterConfig>
     const { headerLines, linesByRef } = groupLinesByRef(
       buffer,
       opts?.statusCallback,
-      { refColumn: this.getConf('colRef'), skipUcscDirectives: true },
+      { refColumn: this.getConf('refNameColumn'), skipUcscDirectives: true },
     )
     return { header: headerLines.join('\n'), features: linesByRef }
   }
@@ -102,9 +102,9 @@ export default class BedAdapter extends BaseFeatureDataAdapter<BedAdapterConfig>
     const names = await this.getNames()
     const parser = await this.getParser()
     const scoreColumn = this.getConf('scoreColumn')
-    const colRef = this.getConf('colRef')
-    const colStart = this.getConf('colStart')
-    const colEnd = this.getConf('colEnd')
+    const colRef = this.getConf('refNameColumn')
+    const colStart = this.getConf('startColumn')
+    const colEnd = this.getConf('endColumn')
     const disableGeneHeuristic = this.getConf('disableGeneHeuristic')
 
     const intervalTree = new IntervalTree<Feature>()

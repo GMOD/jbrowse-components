@@ -327,9 +327,9 @@ bedGraphToBigWig baf.bedgraph GRCh38.chrom.sizes HG008-T_baf.bcftools.bw
 ```
 
 Plot it as a scatter over a fixed 0 to 1 range. Zoomed out, the default bigWig
-summary paints an LOH arm as a solid block of full height. A small
-[`resolutionMultiplier`](/docs/config/bigwigadapter/#slot-resolutionmultiplier)
-makes the adapter fetch raw per-site values at the zoom levels of these figures:
+summary paints an LOH arm as a solid block of full height. A high
+[`data.resolution`](/docs/config/wiggledata/), in points per pixel, fetches raw
+per-site values at the zoom levels of these figures:
 
 ```json addtrack
 {
@@ -339,10 +339,10 @@ makes the adapter fetch raw per-site values at the zoom levels of these figures:
   "assemblyNames": ["GRCh38_GIABv3"],
   "adapter": {
     "type": "BigWigAdapter",
-    "uri": "HG008-T_baf.bcftools.bw",
-    "resolutionMultiplier": 0.001
+    "uri": "HG008-T_baf.bcftools.bw"
   },
   "displayDefaults": {
+    "data": { "resolution": 1000 },
     "mark": "point",
     "encoding": {
       "size": 1,

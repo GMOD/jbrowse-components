@@ -66,7 +66,7 @@
 # somewhere else is unrecoverable.
 # Then regenerate the tutorial figures: cd website && pnpm screenshots --filter sv_cgiab
 #
-# A config-only change (e.g. the BAF track's resolutionMultiplier) needs no
+# A config-only change (e.g. the BAF track's data.resolution) needs no
 # rebuild and no data upload: deploy demos/cgiab/config.json on its own.
 #
 set -euo pipefail
@@ -281,10 +281,10 @@ fi
 # only min/avg/max per bin: a fair summary of read depth, a meaningless one for
 # BAF, whose per-bin values are a distribution. Every summary bin over an LOH arm
 # comes back min 0 / max 1 / avg noise, and the default min-max extent paints
-# all three as one solid full-height wash. resolutionMultiplier scales the
-# bases-per-bin the adapter asks for; the finest zoom level in this file reduces
+# all three as one solid full-height wash. data.resolution is the points
+# per pixel the display asks for; the finest zoom level in this file reduces
 # at 2560 bp and bbi takes a zoom level when reductionLevel <= 2*basesPerSpan, so
-# 0.001 keeps the fetch on raw per-site values out to ~1.28 Mbp/px. That covers
+# 1000 keeps the fetch on raw per-site values out to ~1.28 Mbp/px. That covers
 # every single-chromosome view (whole chr1 is ~190 kbp/px, 1.4 MB of raw points);
 # whole-genome view still summarizes, which is what the Wakhan track below is for.
 cp -f "$BAF_BW" "$APP/$BAF_BW"
@@ -297,10 +297,10 @@ cat > baf_track.json <<JSON
   "assemblyNames": ["$REF_BUILD"],
   "adapter": {
     "type": "BigWigAdapter",
-    "uri": "$BAF_BW",
-    "resolutionMultiplier": 0.001
+    "uri": "$BAF_BW"
   },
   "displayDefaults": {
+    "data": { "resolution": 1000 },
     "mark": "point",
     "encoding": {
       "size": 1,

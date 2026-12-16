@@ -213,9 +213,9 @@ that `tabix` indexed, with its `.csi` beside it.
 ## Add Fst, recombination rate and the pooled LD track
 
 The [Fst bigWig](#compute-fst-per-variant-with-plink2) loads first. Its track
-config sets a lower `resolutionMultiplier` on the adapter. Zoomed out, JBrowse
-reads summary bins from a bigWig, and the average over a bin hides the few
-differentiated variants among the many around them:
+config asks for 1000 points per pixel with `data.resolution`. Zoomed out,
+JBrowse reads summary bins from a bigWig by default, and the average over a bin
+hides the few differentiated variants among the many around them:
 
 ```json addtrack
 {
@@ -225,10 +225,10 @@ differentiated variants among the many around them:
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "BigWigAdapter",
-    "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_fst_eur_vs_rest.bw",
-    "resolutionMultiplier": 0.001
+    "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_fst_eur_vs_rest.bw"
   },
   "displayDefaults": {
+    "data": { "resolution": 1000 },
     "mark": { "type": "point", "extent": "none" },
     "encoding": {
       "size": 2,
@@ -253,10 +253,10 @@ Mb of chr2, loads the same way:
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "BigWigAdapter",
-    "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_fst_eur_vs_rest_scan.bw",
-    "resolutionMultiplier": 0.001
+    "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_fst_eur_vs_rest_scan.bw"
   },
   "displayDefaults": {
+    "data": { "resolution": 1000 },
     "mark": { "type": "point", "extent": "none" },
     "encoding": {
       "size": 2,

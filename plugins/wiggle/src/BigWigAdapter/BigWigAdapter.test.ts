@@ -18,22 +18,6 @@ jest.mock('./syntheticTiers.ts', () => {
   }
 })
 
-it('reads a resolutionMultiplier of 0 or less as 1', async () => {
-  const zoomRange = (resolutionMultiplier: number) =>
-    new BigWigAdapter(
-      configSchema.create({
-        bigWigLocation: {
-          localPath: require.resolve('./test_data/volvox.bw'),
-          locationType: 'LocalPathLocation',
-        },
-        resolutionMultiplier,
-      }),
-    ).getZoomRange({ bpPerPx: 400 })
-  const expected = await zoomRange(1)
-  expect(await zoomRange(0)).toEqual(expected)
-  expect(await zoomRange(-2)).toEqual(expected)
-})
-
 // Under the shared budget, a MultiWiggle of many large files is bounded with
 // every other parser cache rather than per zoom level per file.
 it("holds the file's index under the shared parser budget", async () => {

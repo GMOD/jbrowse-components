@@ -1,21 +1,14 @@
 import { ConfigurationSchema } from './configurationSchema.ts'
 
 /**
- * Levels of subfeature the `subfeatures` callback runs on when no tier sets
- * `depth`. Applied by the reader rather than as the slot's `defaultValue`, so
- * the slot can still read as unset and the session's value reach a track.
- */
-export const DEFAULT_FORMAT_DETAILS_DEPTH = 2
-
-/**
  * #config FormatDetails
  * #category root
  * Holds jexl callbacks that add, rewrite or hide fields in the feature-details
  * panel. Every track has this schema, and so does the root config as
  * `configuration.formatDetails`, which applies to every track at once. Where
  * both are set, the callbacks merge with the track's object over the session's,
- * so a track can override individual keys the global callback added, and the
- * numeric slots take the track's value when the track sets one.
+ * so a track can override individual keys the global callback added, and
+ * `maxDepth` takes the track's value when the track sets one.
  *
  * #example
  * On a track. The callback returns an object merged over the feature: a new key
@@ -38,55 +31,48 @@ export const DEFAULT_FORMAT_DETAILS_DEPTH = 2
  * ```
  */
 export function FormatDetailsConfigSchemaFactory() {
-  return ConfigurationSchema('FormatDetails', {
-    /**
-     * #slot formatDetails.feature
-     * callback returning an object of fields to merge onto the clicked feature.
-     * `track` is the track's config, so one session-wide callback can link out
-     * per assembly or name the track. A plain object works too, for fields
-     * that are the same on every feature
-     */
-    feature: {
-      type: 'frozen',
-      description: 'adds extra fields to the feature details',
-      defaultValue: {},
-      contextVariable: ['feature', 'track'],
+  return ConfigurationSchema(
+    'FormatDetails',
+    {
+      /**
+       * #slot formatDetails.feature
+       * callback returning an object of fields to merge onto the clicked feature.
+       * `track` is the track's config, so one session-wide callback can link out
+       * per assembly or name the track. A plain object works too, for fields
+       * that are the same on every feature
+       */
+      feature: {
+        type: 'frozen',
+        description: 'adds extra fields to the feature details',
+        defaultValue: {},
+        contextVariable: ['feature', 'track'],
+      },
+      /**
+       * #slot formatDetails.subfeatures
+       * the same, applied to every subfeature the panel shows. `parent` is the
+       * feature it sits in and `depth` how far down, 1 for a gene's transcript
+       * and 2 for the transcript's exon, so a callback for one level tests it:
+       * `jexl:depth == 1 ? {Transcript: feature.name} : {}`
+       */
+      subfeatures: {
+        type: 'frozen',
+        description: 'adds extra fields to the subfeatures of a feature',
+        defaultValue: {},
+        contextVariable: ['feature', 'parent', 'depth', 'track'],
+      },
+      /**
+       * #slot formatDetails.maxDepth
+       * The number of subfeature card levels the panel renders. Unset means no
+       * limit. A track's value wins over the session's
+       */
+      maxDepth: {
+        type: 'maybeNumber',
+        description:
+          'hide subfeatures nested deeper than this, default no limit',
+        advanced: true,
+      },
     },
-    /**
-     * #slot formatDetails.subfeatures
-     * the same, applied to each subfeature down to `depth`. `parent` is the
-     * feature it sits in and `depth` how far down, 1 for a gene's transcript
-     * and 2 for the transcript's exon
-     */
-    subfeatures: {
-      type: 'frozen',
-      description: 'adds extra fields to the subfeatures of a feature',
-      defaultValue: {},
-      contextVariable: ['feature', 'parent', 'depth', 'track'],
-    },
-    /**
-     * #slot formatDetails.depth
-     * The number of subfeature levels the `subfeatures` callback runs on,
-     * defaulting to 2, which reaches a gene's transcripts and their exons and
-     * CDSs; 1 stops at the transcripts. A track's value wins over the
-     * session's
-     */
-    depth: {
-      type: 'maybeNumber',
-      description:
-        'levels of subfeature the formatDetails.subfeatures callback runs on, default 2',
-      advanced: true,
-    },
-    /**
-     * #slot formatDetails.maxDepth
-     * The number of subfeature card levels the panel renders at all,
-     * independent of how deep `subfeatures` formats. Unset means no
-     * limit. A track's value wins over the session's
-     */
-    maxDepth: {
-      type: 'maybeNumber',
-      description: 'hide subfeatures nested deeper than this, default no limit',
-      advanced: true,
-    },
-  })
+    // v4's cap on the levels `subfeatures` ran on; the callback reads `depth`
+    { retired: { depth: () => ({}) } },
+  )
 }

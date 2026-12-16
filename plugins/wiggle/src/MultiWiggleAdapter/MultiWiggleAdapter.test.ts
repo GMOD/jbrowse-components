@@ -389,7 +389,7 @@ it("lists a subadapter's extra keys as row attributes and none of its slots", as
           type: 'BigWigAdapter',
           name: 'Alpha',
           group: 'Islet',
-          resolutionMultiplier: 2,
+          source: 'Alpha',
           bigWigLocation: { uri: 'https://x/alpha.bw' },
         },
       ],

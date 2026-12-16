@@ -1,8 +1,4 @@
-import {
-  DEFAULT_FORMAT_DETAILS_DEPTH,
-  mergeFormatCallbacks,
-  readConfObject,
-} from '../configuration/index.ts'
+import { mergeFormatCallbacks, readConfObject } from '../configuration/index.ts'
 import { isPlainObject } from '../util/objectUtils.ts'
 
 import type { AnyConfigurationModel } from '../configuration/index.ts'
@@ -81,11 +77,14 @@ function declaresCallback(
   })
 }
 
-/** `depth` or `maxDepth`: the track's value when set, else the session's. */
-export function formatDetailsNumber(tiers: FormatDetailsTiers, slot: string) {
-  const fromSession = readConfObject(tiers.session, ['formatDetails', slot])
+/** `maxDepth`: the track's value when set, else the session's. */
+export function formatDetailsMaxDepth(tiers: FormatDetailsTiers) {
+  const fromSession = readConfObject(tiers.session, [
+    'formatDetails',
+    'maxDepth',
+  ])
   const fromTrack = tiers.track
-    ? readConfObject(tiers.track, ['formatDetails', slot])
+    ? readConfObject(tiers.track, ['formatDetails', 'maxDepth'])
     : undefined
   return typeof fromTrack === 'number'
     ? fromTrack
@@ -97,7 +96,7 @@ export function formatDetailsNumber(tiers: FormatDetailsTiers, slot: string) {
 /**
  * The feature as the details panel shows it: each tier's `feature` callback
  * output spread over the clicked feature, and `subfeatures` output over each
- * subfeature down to `depth`. A key set to null or undefined hides that row,
+ * subfeature down to `maxDepth`. A key set to null or undefined hides that row,
  * since every detail component filters with `!= null`. A config declaring no
  * callback gets the input back untouched.
  */
@@ -111,7 +110,7 @@ export function applyFormatDetails(
     return feature
   }
   const depth = formatsSubfeatures
-    ? (formatDetailsNumber(tiers, 'depth') ?? DEFAULT_FORMAT_DETAILS_DEPTH)
+    ? (formatDetailsMaxDepth(tiers) ?? Infinity)
     : 0
   const track = tiers.track ? readConfObject(tiers.track) : undefined
 

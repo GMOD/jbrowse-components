@@ -165,48 +165,31 @@ test('the track object is spread over the session object', () => {
   })
 })
 
-// depth and maxDepth are `maybeNumber` precisely so this works. As plain number
-// slots the track read back its own default whether or not anyone set it, so a
-// session-wide value could never reach a track, and every real config has one.
-test('session depth applies to a track that does not set its own', () => {
+test('a subfeatures callback runs on every level the panel shows', () => {
+  const subfeatures = 'jexl:{note:feature.name}'
+  const all = setup({ trackFormatDetails: { subfeatures } })
+  all.widget.setFeatureData(feature)
+  expect(atDepth(all.widget.featureData, 3)?.note).toBe('level3')
+
+  const capped = setup({ trackFormatDetails: { subfeatures, maxDepth: 1 } })
+  capped.widget.setFeatureData(feature)
+  expect(atDepth(capped.widget.featureData, 1)?.note).toBe('level1')
+  expect(atDepth(capped.widget.featureData, 2)?.note).toBeUndefined()
+})
+
+test('a subfeatures callback picks its level by depth', () => {
   const model = setup({
-    sessionFormatDetails: {
-      subfeatures: "jexl:{note:'formatted ' + feature.name}",
-      depth: 3,
+    trackFormatDetails: {
+      subfeatures: 'jexl:depth == 1 ? {note:feature.name} : {}',
     },
-    trackFormatDetails: {},
   })
   model.widget.setFeatureData(feature)
-  const { featureData } = model.widget
-  expect(atDepth(featureData, 1)?.note).toBe('formatted level1')
-  expect(atDepth(featureData, 2)?.note).toBe('formatted level2')
-  // the default of 2 would have stopped here
-  expect(atDepth(featureData, 3)?.note).toBe('formatted level3')
+  expect(atDepth(model.widget.featureData, 1)?.note).toBe('level1')
+  expect(atDepth(model.widget.featureData, 2)?.note).toBeUndefined()
 })
 
-test('a track depth overrides the session, in both directions', () => {
-  const deeper = setup({
-    sessionFormatDetails: { subfeatures: 'jexl:{note:feature.name}' },
-    trackFormatDetails: { depth: 3 },
-  })
-  deeper.widget.setFeatureData(feature)
-  expect(atDepth(deeper.widget.featureData, 3)?.note).toBe('level3')
-
-  // a track asking for less than the session gets less: the reason these
-  // override rather than combining monotonically
-  const shallower = setup({
-    sessionFormatDetails: {
-      subfeatures: 'jexl:{note:feature.name}',
-      depth: 3,
-    },
-    trackFormatDetails: { depth: 1 },
-  })
-  shallower.widget.setFeatureData(feature)
-  expect(atDepth(shallower.widget.featureData, 1)?.note).toBe('level1')
-  expect(atDepth(shallower.widget.featureData, 2)?.note).toBeUndefined()
-})
-
-// maxDepth is the render limit the panel reads, not a format depth
+// `maybeNumber`, since a plain number slot reads back its own default and
+// every track config has one, so a session value could never reach a track
 test('session maxDepth reaches a track, and the track overrides it', () => {
   const fromSession = setup({
     sessionFormatDetails: { maxDepth: 1 },
@@ -251,7 +234,7 @@ test('declaring only a subfeatures callback still formats subfeatures', () => {
   const { featureData } = model.widget
   expect(Object.keys(featureData!)).toEqual(Object.keys(feature))
   expect(atDepth(featureData, 1)?.c).toBe('d')
-  expect(atDepth(featureData, 3)?.c).toBeUndefined()
+  expect(atDepth(featureData, 3)?.c).toBe('d')
 })
 
 test('a static object needs no jexl at all', () => {

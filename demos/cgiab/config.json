@@ -209,13 +209,13 @@
       "assemblyNames": ["GRCh38_GIABv3"],
       "adapter": {
         "type": "BigWigAdapter",
-        "uri": "HG008-T_baf.bcftools.bw",
-        "resolutionMultiplier": 0.001
+        "uri": "HG008-T_baf.bcftools.bw"
       },
       "displays": [
         {
           "type": "LinearWiggleDisplay",
           "displayId": "HG008-T_baf-LinearWiggleDisplay",
+          "data": { "resolution": 1000 },
           "mark": "point",
           "encoding": {
             "size": 1,

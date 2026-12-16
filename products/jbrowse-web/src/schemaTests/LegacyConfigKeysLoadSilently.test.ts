@@ -284,6 +284,18 @@ const adapters: Record<string, unknown>[] = [
     location: loc('a.jsonl'),
     useUcscNameOverride: true,
   },
+  {
+    type: 'BedAdapter',
+    bedLocation: loc('a.bed'),
+    colRef: 1,
+    colStart: 2,
+    colEnd: 3,
+  },
+  {
+    type: 'BigWigAdapter',
+    bigWigLocation: loc('a.bw'),
+    resolutionMultiplier: 0.001,
+  },
 ]
 
 function undeclaredLines(load: () => unknown) {
@@ -381,6 +393,14 @@ test('a renamed adapter key lands on its slot', () => {
     .getAdapterType('NcbiSequenceReportAliasAdapter')
     .configSchema.create(adapters[2]!)
   expect(readConfObject(ncbi, 'useNameOverride')).toBe(true)
+  const bed = pluginManager
+    .getAdapterType('BedAdapter')
+    .configSchema.create(adapters[3]!)
+  expect(
+    ['refNameColumn', 'startColumn', 'endColumn'].map(slot =>
+      readConfObject(bed, slot),
+    ),
+  ).toEqual([1, 2, 3])
 })
 
 test('a v4 textSearching loads whole into textSearch', () => {

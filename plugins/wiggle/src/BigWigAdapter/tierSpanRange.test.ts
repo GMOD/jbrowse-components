@@ -20,10 +20,8 @@ const MICROARRAY = {
   locationType: 'LocalPathLocation' as const,
 }
 
-function microarrayAdapter(resolutionMultiplier = 1) {
-  return new BigWigAdapter(
-    configSchema.create({ bigWigLocation: MICROARRAY, resolutionMultiplier }),
-  )
+function microarrayAdapter() {
+  return new BigWigAdapter(configSchema.create({ bigWigLocation: MICROARRAY }))
 }
 
 class PickingBigWig extends BigWig {
@@ -56,7 +54,7 @@ test('the range is where @gmod/bbi picks the same view, over a real header', asy
   expect(checked).toBeGreaterThan(20)
 })
 
-test('the range is in bp/px, scaled back through resolution and the multiplier', async () => {
+test('the range is in bp/px, scaled back through resolution', async () => {
   expect(await microarrayAdapter().getZoomRange({ bpPerPx: 2000 })).toEqual({
     minBpPerPx: 1739,
     maxBpPerPx: 6956,
@@ -72,10 +70,6 @@ test('the range is in bp/px, scaled back through resolution and the multiplier',
   expect(
     await microarrayAdapter().getZoomRange({ bpPerPx: 8000, resolution: 4 }),
   ).toEqual({ minBpPerPx: 6956, maxBpPerPx: 27824 })
-  expect(await microarrayAdapter(2).getZoomRange({ bpPerPx: 1000 })).toEqual({
-    minBpPerPx: 869.5,
-    maxBpPerPx: 3478,
-  })
   expect(await microarrayAdapter().getZoomRange({ bpPerPx: 1e6 })).toEqual({
     minBpPerPx: 27824,
     maxBpPerPx: Infinity,

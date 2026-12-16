@@ -132,7 +132,7 @@ export const ldSpecs: ScreenshotSpec[] = [
   // Per-site Weir & Cockerham Fst, the European panel against the other 2001
   // unrelated samples, from build_lct_ld.sh, which prints rs4988235's rank.
   // Keep it per site: 10 kb windows average the swept haplotype into the
-  // flanks, and the page's resolutionMultiplier keeps a zoom bin from
+  // flanks, and the page's data.resolution keeps a zoom bin from
   // averaging ninety variants into background.
   {
     mode: 'url',
@@ -218,7 +218,7 @@ export const ldSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'ld/lct_fst_scan',
     url: sessionSpec(HG38_HUB, {
-      // The page's resolutionMultiplier matters here: at ~27 kb/px the
+      // The page's data.resolution matters here: at ~27 kb/px the
       // 40,960 bp zoom bin's max lifts the background to within 0.14 of the
       // peak.
       sessionTracks: [pageTrack(LD_HUMAN_DOC, 'kgp_lct_fst_scan')],

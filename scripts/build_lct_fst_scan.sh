@@ -36,7 +36,7 @@
 # block those bins have a median of 0.160 against the 0.0002 of the sites they
 # summarize, so half the drawn scatter was the bin rather than the data, and the
 # lane's 99th percentile ran to 0.333 against a per-site 0.118. The spec pins
-# `resolutionMultiplier: 0.001` and reads all 930k points -- one ~5.5 MB read,
+# `data.resolution: 1000` and reads all 930k points -- one ~5.5 MB read,
 # and only 13,676 of them are above the lane's 0.1 floor to draw.
 #
 # Same release, same panels, same estimator and same tool as build_lct_ld.sh, so

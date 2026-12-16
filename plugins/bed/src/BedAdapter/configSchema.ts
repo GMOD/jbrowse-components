@@ -75,26 +75,28 @@ const BedAdapter = ConfigurationSchema(
     /**
      * #slot
      */
-    colRef: {
+    refNameColumn: {
       type: 'number',
-      description: 'The column to use as a "refName" attribute',
+      description:
+        'The 0-based number of the column holding the "refName" attribute',
       defaultValue: 0,
     },
     /**
      * #slot
      */
-    colStart: {
+    startColumn: {
       type: 'number',
-      description: 'The column to use as a "start" attribute',
+      description:
+        'The 0-based number of the column holding the "start" attribute',
       defaultValue: 1,
     },
     /**
      * #slot
      */
-    colEnd: {
+    endColumn: {
       type: 'number',
       description:
-        'The column to use as an "end" attribute. Set it to colStart for a file with one position column (a GWAS or plink table), which is then read as 1-based',
+        'The 0-based number of the column holding the "end" attribute. Set it to startColumn for a file with one position column (a GWAS or plink table), which is then read as 1-based',
       defaultValue: 2,
     },
 
@@ -112,6 +114,11 @@ const BedAdapter = ConfigurationSchema(
   {
     explicitlyTyped: true,
     closed: true,
+    retired: {
+      colRef: refNameColumn => ({ refNameColumn }),
+      colStart: startColumn => ({ startColumn }),
+      colEnd: endColumn => ({ endColumn }),
+    },
 
     /**
      * #preProcessSnapshot

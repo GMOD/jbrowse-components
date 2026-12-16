@@ -148,9 +148,9 @@ test('adapter can use gwas header', async () => {
         localPath: require.resolve('./test_data/gwas.bed'),
         locationType: 'LocalPathLocation',
       },
-      colRef: 0,
-      colStart: 1,
-      colEnd: 1,
+      refNameColumn: 0,
+      startColumn: 1,
+      endColumn: 1,
     }),
   )
 
@@ -172,16 +172,16 @@ test('adapter can use gwas header', async () => {
   ])
 })
 
-test('rows are grouped by the configured colRef', async () => {
+test('rows are grouped by the configured refNameColumn', async () => {
   const adapter = new BedAdapter(
     MyConfigSchema.create({
       bedLocation: {
         localPath: require.resolve('./test_data/refcolumn.bed'),
         locationType: 'LocalPathLocation',
       },
-      colRef: 1,
-      colStart: 2,
-      colEnd: 3,
+      refNameColumn: 1,
+      startColumn: 2,
+      endColumn: 3,
     }),
   )
   expect(await adapter.getRefNames()).toEqual(['chr1', 'chr2'])

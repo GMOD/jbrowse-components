@@ -8,7 +8,7 @@ import {
 } from '../util/isoformRank.ts'
 import { ElementId } from '../util/types/mst.ts'
 import { SequenceFeatureDetailsF } from './SequenceFeatureDetails/model.ts'
-import { applyFormatDetails, formatDetailsNumber } from './formatDetails.ts'
+import { applyFormatDetails, formatDetailsMaxDepth } from './formatDetails.ts'
 
 import type PluginManager from '../PluginManager.ts'
 import type { TrackConfigModel } from '../pluggableElementTypes/models/baseTrackConfig.ts'
@@ -186,7 +186,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * levels of subfeature card the panel renders; unset means no limit
        */
       get maxDepth() {
-        return formatDetailsNumber(self.formatDetailsTiers, 'maxDepth')
+        return formatDetailsMaxDepth(self.formatDetailsTiers)
       },
     }))
     .views(self => ({

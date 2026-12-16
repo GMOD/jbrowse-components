@@ -31,12 +31,15 @@ a file, and fails on a key it does not know.
 | --- | --- | --- |
 | `BamAdapter` | `chunkSizeLimit` | dropped |
 | `BamAdapter`, `CramAdapter`, `HtsgetBamAdapter` | `sequenceAdapter` | dropped |
+| `BedAdapter` | `colEnd` | `endColumn` |
+|  | `colRef` | `refNameColumn` |
+|  | `colStart` | `startColumn` |
 | `BgzipTaffyAdapter`, `BigMafAdapter`, `MafTabixAdapter` | `nhLocation` | `treeLocation` |
+| `BigWigAdapter`, `HicAdapter` | `resolutionMultiplier` | dropped |
 | `CytobandAdapter` | `cytobandsLocation` | `cytobandLocation` |
 | `FromConfigAdapter`, `FromConfigRegionsAdapter`, `FromConfigSequenceAdapter` | `featureClass` | dropped |
 | `GCContentAdapter` | `windowDelta` | `step` |
 |  | `windowSize` | `window` |
-| `HicAdapter` | `resolutionMultiplier` | dropped |
 | `MafTabixAdapter` | `refAssemblyName` | `refSample` |
 | `MCScanAnchorsAdapter` | `subadapters` | dropped |
 | `NcbiSequenceReportAliasAdapter` | `useUcscNameOverride` | `useNameOverride` |
@@ -49,6 +52,7 @@ a file, and fails on a key it does not know.
 |  | `textSearchIndexingAttributes`, `textSearching.indexingAttributes` | `textSearch.attributes` |
 |  | `textSearching.indexingFeatureTypesToExclude` | `textSearch.excludeTypes` |
 |  | `textSearching` | `textSearch` |
+|  | `formatDetails.depth` | dropped |
 | `ReferenceSequenceTrack` | `rendering` | dropped |
 |  | type `LinearGCContentDisplay`, type `LinearGCContentTrackDisplay`, type `MultiLinearWiggleDisplay` | dropped |
 | `SyntenyTrack` | `trackIds` | dropped |

@@ -88,7 +88,6 @@ const RefNameAliasAdapter = ConfigurationSchema(
 
     /**
      * #slot
-     * refNameColumnHeaderName
      */
     refNameColumnHeaderName: {
       type: 'string',

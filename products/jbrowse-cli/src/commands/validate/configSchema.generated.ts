@@ -799,8 +799,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
-        "colRef": {
-          "description": "The column to use as a \\"refName\\" attribute.",
+        "refNameColumn": {
+          "description": "The 0-based number of the column holding the \\"refName\\" attribute.",
           "default": 0,
           "if": {
             "type": "null"
@@ -809,8 +809,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "number"
           }
         },
-        "colStart": {
-          "description": "The column to use as a \\"start\\" attribute.",
+        "startColumn": {
+          "description": "The 0-based number of the column holding the \\"start\\" attribute.",
           "default": 1,
           "if": {
             "type": "null"
@@ -819,8 +819,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "number"
           }
         },
-        "colEnd": {
-          "description": "The column to use as an \\"end\\" attribute. Set it to colStart for a file with one position column (a GWAS or plink table), which is then read as 1-based.",
+        "endColumn": {
+          "description": "The 0-based number of the column holding the \\"end\\" attribute. Set it to startColumn for a file with one position column (a GWAS or plink table), which is then read as 1-based.",
           "default": 2,
           "if": {
             "type": "null"
@@ -855,6 +855,18 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "baseUri": {
           "type": "string",
           "description": "Shorthand: a base URL \`uri\` resolves against."
+        },
+        "colRef": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "colStart": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "colEnd": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -3075,16 +3087,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
-        "resolutionMultiplier": {
-          "description": "Resolution multiplier applied to every fetch: <1 fetches more points (higher resolution), >1 fetches fewer (e.g. 2 = half as many points).",
-          "default": 1,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
         "uri": {
           "type": "string",
           "description": "Shorthand: the data file, from which the location slots (and the index location) are derived."
@@ -3092,6 +3094,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "baseUri": {
           "type": "string",
           "description": "Shorthand: a base URL \`uri\` resolves against."
+        },
+        "resolutionMultiplier": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },
@@ -18303,20 +18309,15 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "title": "FormatDetails",
       "type": "object",
       "properties": {
+        "depth": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
         "feature": {
           "description": "adds extra fields to the feature details. Any JSON value: the slot is \`frozen\`, so its shape is not checked here."
         },
         "subfeatures": {
           "description": "adds extra fields to the subfeatures of a feature. Any JSON value: the slot is \`frozen\`, so its shape is not checked here."
-        },
-        "depth": {
-          "description": "levels of subfeature the formatDetails.subfeatures callback runs on, default 2.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
         },
         "maxDepth": {
           "description": "hide subfeatures nested deeper than this, default no limit.",

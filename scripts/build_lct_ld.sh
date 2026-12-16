@@ -385,13 +385,13 @@ cfg['tracks'] += [
         'adapter': {
             'type': 'BigWigAdapter',
             'uri': fst,
+        },
+        'displayDefaults': {
             # raw per-site values: a bigWig zoom bin carries min/avg/max, and
             # the average over ninety variants is the background, so a
             # summarized lane draws the haze and drops the peak that is the
             # whole point
-            'resolutionMultiplier': 0.001,
-        },
-        'displayDefaults': {
+            'data': {'resolution': 1000},
             'mark': {'type': 'point', 'extent': 'none'},
             'encoding': {
                 'size': 2,

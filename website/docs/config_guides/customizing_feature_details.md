@@ -73,16 +73,14 @@ link with no extra markup; the
 [cookbook's details recipe](/docs/cookbook#labels-tooltips-details) links a gene
 to NCBI that way.
 
-### Static fields, depth and maxDepth
+### Static fields and maxDepth
 
 Only a string starting with `jexl:` is evaluated, so a field that is the same on
 every feature is written as a plain object. A GFF3 gene nests three levels deep
-(gene, mRNA, then exon and CDS), and two slots bound how far the panel goes:
-
-- **`depth`** bounds the `subfeatures` callback. At `1` it reformats only the
-  transcript rows.
-- **`maxDepth`** bounds the panel. At `1` it shows the transcript cards but not
-  the exon and CDS cards inside them, formatted or not.
+(gene, mRNA, then exon and CDS). `maxDepth` bounds how far the panel goes: at
+`1` it shows the transcript cards but not the exon and CDS cards inside them.
+The `subfeatures` callback runs on every level shown and reads its level as
+`depth`, so `depth == 1 ? {...} : {}` reformats only the transcripts.
 
 ```json addtrack
 {
@@ -97,7 +95,6 @@ every feature is written as a plain object. A GFF3 gene nests three levels deep
       "phase": null
     },
     "subfeatures": "jexl:{Transcript:feature.name, phase:undefined}",
-    "depth": 1,
     "maxDepth": 1
   }
 }
@@ -105,7 +102,7 @@ every feature is written as a plain object. A GFF3 gene nests three levels deep
 
 ## Session-wide `formatDetails`
 
-The `feature`, `subfeatures`, `depth` and `maxDepth` slots also exist under
+The `feature`, `subfeatures` and `maxDepth` slots also exist under
 [`configuration.formatDetails`](/docs/config/formatdetails/), applied to every
 track:
 
@@ -122,8 +119,8 @@ track:
 ```
 
 Where a track sets the same slot, `feature` and `subfeatures` objects are
-**merged** (the track's keys over the session's) and `depth`/`maxDepth`
-**override** (the track's value wins).
+**merged** (the track's keys over the session's) and `maxDepth` **overrides**
+(the track's value wins).
 
 ## Complex logic goes in a jexl function
 
