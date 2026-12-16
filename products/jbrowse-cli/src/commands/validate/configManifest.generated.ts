@@ -847,8 +847,8 @@ export const configManifest: ConfigManifest = {
           "type": "number"
         },
         {
-          "name": "pamLocation",
-          "type": "PamLocation"
+          "name": "pamSide",
+          "type": "PamSide"
         },
         {
           "name": "cutOffset",
@@ -1888,7 +1888,6 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "indexingAttributes",
             "indexingFeatureTypesToExclude",
-            "indexingFeatureTypesToInclude",
             "textSearchAdapter"
           ],
           "schema": "textSearch",
@@ -2018,7 +2017,6 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "indexingAttributes",
             "indexingFeatureTypesToExclude",
-            "indexingFeatureTypesToInclude",
             "textSearchAdapter"
           ],
           "schema": "textSearch",
@@ -2214,7 +2212,6 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "indexingAttributes",
             "indexingFeatureTypesToExclude",
-            "indexingFeatureTypesToInclude",
             "textSearchAdapter"
           ],
           "schema": "textSearch",
@@ -2342,7 +2339,6 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "indexingAttributes",
             "indexingFeatureTypesToExclude",
-            "indexingFeatureTypesToInclude",
             "textSearchAdapter"
           ],
           "schema": "textSearch",
@@ -2468,7 +2464,6 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "indexingAttributes",
             "indexingFeatureTypesToExclude",
-            "indexingFeatureTypesToInclude",
             "textSearchAdapter"
           ],
           "schema": "textSearch",
@@ -2595,7 +2590,6 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "indexingAttributes",
             "indexingFeatureTypesToExclude",
-            "indexingFeatureTypesToInclude",
             "textSearchAdapter"
           ],
           "schema": "textSearch",
@@ -2722,7 +2716,6 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "indexingAttributes",
             "indexingFeatureTypesToExclude",
-            "indexingFeatureTypesToInclude",
             "textSearchAdapter"
           ],
           "schema": "textSearch",
@@ -2848,7 +2841,6 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "indexingAttributes",
             "indexingFeatureTypesToExclude",
-            "indexingFeatureTypesToInclude",
             "textSearchAdapter"
           ],
           "schema": "textSearch",
@@ -2975,7 +2967,6 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "indexingAttributes",
             "indexingFeatureTypesToExclude",
-            "indexingFeatureTypesToInclude",
             "textSearchAdapter"
           ],
           "schema": "textSearch",
@@ -3101,7 +3092,6 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "indexingAttributes",
             "indexingFeatureTypesToExclude",
-            "indexingFeatureTypesToInclude",
             "textSearchAdapter"
           ],
           "schema": "textSearch",
@@ -3234,7 +3224,6 @@ export const configManifest: ConfigManifest = {
           "legacyKeys": [
             "indexingAttributes",
             "indexingFeatureTypesToExclude",
-            "indexingFeatureTypesToInclude",
             "textSearchAdapter"
           ],
           "schema": "textSearch",
@@ -7720,9 +7709,6 @@ export const configManifest: ConfigManifest = {
               "schema": "RecordsBandLabels",
               "writes": "members"
             }
-          ],
-          "legacyKeys": [
-            "displayMode"
           ],
           "schema": "RecordsBand",
           "writes": "members"
@@ -13312,11 +13298,9 @@ export const configManifest: ConfigManifest = {
       "passThrough": [
         "bpPerPx",
         "colorByCDS",
-        "colorByFrame",
         "highlightsVisible",
         "labelsVisible",
         "offsetPx",
-        "showAminoAcids",
         "showCytobandsSetting",
         "showGridlines",
         "trackSelectorType"

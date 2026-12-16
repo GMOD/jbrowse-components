@@ -5,7 +5,6 @@ const v4Track = {
   textSearching: {
     indexingAttributes: ['Name'],
     indexingFeatureTypesToExclude: ['CDS'],
-    indexingFeatureTypesToInclude: ['gene'],
     textSearchAdapter: 'trix/genes.ix',
   },
 }
@@ -16,7 +15,6 @@ test('textSearch wins over textSearching member by member', () => {
   ).toEqual({
     attributes: ['ID'],
     excludeTypes: ['CDS'],
-    includeTypes: ['gene'],
     adapter: 'trix/genes.ix',
   })
 })

@@ -155,25 +155,11 @@ test("v4's colorByCDS opens as translation.frame and saves under the new name", 
   expect(getSnapshot(view).translation.frame).toBe(true)
 })
 
-// The beta's flat spelling, which launch specs and share links still carry.
-test('flat colorByFrame and showAminoAcids open under translation', () => {
+test('a written translation wins over a v4 colorByCDS beside it', () => {
   const view = open({
     type: 'LinearGenomeView',
     assembly: 'hg38',
-    colorByFrame: true,
-    showAminoAcids: false,
-  })
-  expect(warnings()).toEqual([])
-  expect(view.translation).toEqual({ frame: true, aminoAcids: false })
-  expect(getSnapshot(view)).not.toHaveProperty('colorByFrame')
-  expect(getSnapshot(view)).not.toHaveProperty('showAminoAcids')
-})
-
-test('a written translation wins over a flat spelling beside it', () => {
-  const view = open({
-    type: 'LinearGenomeView',
-    assembly: 'hg38',
-    colorByFrame: true,
+    colorByCDS: true,
     translation: { frame: false },
   })
   expect(view.translation.frame).toBe(false)

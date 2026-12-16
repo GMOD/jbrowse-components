@@ -2353,7 +2353,7 @@
             "type": "number"
           }
         },
-        "pamLocation": {
+        "pamSide": {
           "default": "3prime",
           "if": {
             "type": "null"
@@ -13224,10 +13224,6 @@
       "type": "object",
       "x-closed": true,
       "properties": {
-        "displayMode": {
-          "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
-        },
         "show": {
           "description": "draw the records themselves above the genotype rows, at their genomic positions.",
           "default": true,
@@ -17700,10 +17696,6 @@
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "indexingFeatureTypesToExclude": {
-          "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
-        },
-        "indexingFeatureTypesToInclude": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
@@ -28023,14 +28015,6 @@
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },
         "colorByCDS": {
-          "deprecated": true,
-          "description": "Legacy spelling the view's own preProcessSnapshot converts."
-        },
-        "colorByFrame": {
-          "deprecated": true,
-          "description": "Legacy spelling the view's own preProcessSnapshot converts."
-        },
-        "showAminoAcids": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },

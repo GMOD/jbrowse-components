@@ -3646,16 +3646,13 @@ export function stateModelFactory(pluginManager: PluginManager) {
       }
       // v4's `showCytobandsSetting` persists as the bare `showCytobands` prop
       // (the capability-gated getter is `effectiveShowCytobands`), v4's
-      // `colorByCDS` and the beta's `colorByFrame` as `translation.frame`, the
-      // beta's `showAminoAcids` as `translation.aminoAcids`, and v4's
-      // `showGridlines` as `axis.grid`. v2.10–v4.3.0 wrote `trackSelectorType` into every saved
+      // `colorByCDS` as `translation.frame`, and v4's `showGridlines` as
+      // `axis.grid`. v2.10–v4.3.0 wrote `trackSelectorType` into every saved
       // view, and v4 its per-view highlight toggles `highlightsVisible` and
       // `labelsVisible`, which are session-wide now; none is read.
       const {
         showCytobandsSetting,
         colorByCDS,
-        colorByFrame,
-        showAminoAcids,
         translation,
         showGridlines,
         offsetPx,
@@ -3669,11 +3666,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
         ...(showCytobandsSetting !== undefined
           ? { showCytobands: showCytobandsSetting }
           : {}),
-        ...liftTranslation(
-          translation,
-          colorByFrame ?? colorByCDS,
-          showAminoAcids,
-        ),
+        ...liftTranslation(translation, colorByCDS),
         ...(typeof showGridlines === 'boolean' && rest.axis === undefined
           ? { axis: { grid: showGridlines } }
           : {}),
@@ -3716,14 +3709,9 @@ export function stateModelFactory(pluginManager: PluginManager) {
     })
 }
 
-function liftTranslation(
-  translation: unknown,
-  frame: unknown,
-  aminoAcids: unknown,
-) {
+function liftTranslation(translation: unknown, frame: unknown) {
   const lifted = {
     ...(frame !== undefined ? { frame } : {}),
-    ...(aminoAcids !== undefined ? { aminoAcids } : {}),
     ...(isObject(translation) ? translation : {}),
   }
   return Object.keys(lifted).length ? { translation: lifted } : {}

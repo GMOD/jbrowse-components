@@ -3,7 +3,6 @@ import { sectionFacetConfigSchema } from '@jbrowse/display-kit/sectionFacetConfi
 import { types } from '@jbrowse/mobx-state-tree'
 import {
   COMPACTNESS_VALUES,
-  displayModeSlots,
   featureDescriptionLabelConfigSchema,
   featureGateConfigSchemaFields,
   featureMarkConfigSchema,
@@ -157,7 +156,5 @@ export const recordsBandConfigSchema = ConfigurationSchema(
   {
     closed: true,
     plot: true,
-    // permanent: launch links and ggjbrowse write the betas' one preset
-    retired: { displayMode: displayModeSlots },
   },
 )

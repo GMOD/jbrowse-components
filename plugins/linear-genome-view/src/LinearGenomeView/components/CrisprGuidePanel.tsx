@@ -42,7 +42,7 @@ const ENZYME_PRESETS: Record<
   {
     pam: string
     guideLength: number
-    pamLocation: string
+    pamSide: string
     cutOffset: number
     cutOffsetBottom: number
   }
@@ -50,21 +50,21 @@ const ENZYME_PRESETS: Record<
   SpCas9: {
     pam: 'NGG',
     guideLength: 20,
-    pamLocation: '3prime',
+    pamSide: '3prime',
     cutOffset: 3,
     cutOffsetBottom: 3,
   },
   SaCas9: {
     pam: 'NNGRRT',
     guideLength: 21,
-    pamLocation: '3prime',
+    pamSide: '3prime',
     cutOffset: 3,
     cutOffsetBottom: 3,
   },
   'Cas12a (Cpf1)': {
     pam: 'TTTV',
     guideLength: 23,
-    pamLocation: '5prime',
+    pamSide: '5prime',
     cutOffset: 18,
     cutOffsetBottom: 23,
   },
@@ -88,7 +88,7 @@ const CrisprGuidePanel = observer(function CrisprGuidePanel({
   const { classes } = useStyles()
   const [enzyme, setEnzyme] = useState(DEFAULT_ENZYME)
   const [pam, setPam] = useState(DEFAULT_PRESET.pam)
-  const [pamLocation, setPamLocation] = useState(DEFAULT_PRESET.pamLocation)
+  const [pamSide, setPamSide] = useState(DEFAULT_PRESET.pamSide)
   const [guideLengthStr, setGuideLengthStr] = useState(
     String(DEFAULT_PRESET.guideLength),
   )
@@ -134,7 +134,7 @@ const CrisprGuidePanel = observer(function CrisprGuidePanel({
     const preset = ENZYME_PRESETS[name]
     if (preset) {
       setPam(preset.pam)
-      setPamLocation(preset.pamLocation)
+      setPamSide(preset.pamSide)
       setGuideLengthStr(String(preset.guideLength))
       setCutOffsetStr(String(preset.cutOffset))
     }
@@ -151,7 +151,7 @@ const CrisprGuidePanel = observer(function CrisprGuidePanel({
         type: 'CrisprGuideAdapter',
         pam,
         guideLength,
-        pamLocation,
+        pamSide,
         cutOffset,
         cutOffsetBottom,
         searchForward,
@@ -224,15 +224,15 @@ const CrisprGuidePanel = observer(function CrisprGuidePanel({
           </div>
           <div className={classes.toggleRow}>
             <Typography variant="body2" color="textSecondary">
-              PAM location
+              PAM side
             </Typography>
             <ToggleButtonGroup
               exclusive
               size="small"
-              value={pamLocation}
+              value={pamSide}
               onChange={(_event, value) => {
                 if (value) {
-                  setPamLocation(value)
+                  setPamSide(value)
                 }
               }}
             >

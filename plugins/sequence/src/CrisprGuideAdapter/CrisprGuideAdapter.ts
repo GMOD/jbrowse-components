@@ -28,7 +28,7 @@ export default class CrisprGuideAdapter extends ReferenceScanAdapter<CrisprGuide
       )
     }
     const guideLength = this.getConf('guideLength')
-    const pamLocation = this.getConf('pamLocation')
+    const pamSide = this.getConf('pamSide')
     const cutOffset = this.getConf('cutOffset')
     const cutOffsetBottom = this.getConf('cutOffsetBottom')
     const searchForward = this.getConf('searchForward')
@@ -45,7 +45,7 @@ export default class CrisprGuideAdapter extends ReferenceScanAdapter<CrisprGuide
           matchStart: windowStart + match.index,
           pamLength: pam.length,
           guideLength,
-          pamLocation,
+          pamSide,
           cutOffset,
           cutOffsetBottom,
           strand,

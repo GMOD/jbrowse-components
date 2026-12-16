@@ -81,12 +81,7 @@ describe('records.compactness and records.collapsed', () => {
     expect(display.recordsLayoutInputs.compactness).toBe('superCompact')
   })
 
-  test("the betas' records.displayMode lifts into the two slots", () => {
-    const collapsed = recordsDisplayAt(KIT, 51, { displayMode: 'collapsed' })
-    expect(collapsed.display.recordsCollapsed).toBe(true)
-    const compact = recordsDisplayAt(KIT, 51, { displayMode: 'superCompact' })
-    expect(compact.display.recordsCompactness).toBe('superCompact')
-    expect(compact.display.recordsCollapsed).toBe(false)
+  test('a top-level displayMode lifts into the records band', () => {
     const topLevel = recordsDisplayAt(KIT, 51, {}, true, {
       displayMode: 'collapsed',
     })

@@ -238,7 +238,6 @@ const tracks: Record<string, unknown>[] = [
       textSearching: {
         indexingAttributes: ['Name', 'ID'],
         indexingFeatureTypesToExclude: ['CDS'],
-        indexingFeatureTypesToInclude: ['gene'],
         textSearchAdapter: {
           type: 'TrixTextSearchAdapter',
           textSearchAdapterId: 'genes-index',
@@ -394,7 +393,6 @@ test('a v4 textSearching loads whole into textSearch', () => {
     'ID',
   ])
   expect(readConfObject(conf, ['textSearch', 'excludeTypes'])).toEqual(['CDS'])
-  expect(readConfObject(conf, ['textSearch', 'includeTypes'])).toEqual(['gene'])
   expect(readConfObject(conf, ['textSearch', 'adapter'])).toMatchObject({
     type: 'TrixTextSearchAdapter',
     ixLocation: loc('trix/genes.ix'),

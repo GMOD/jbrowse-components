@@ -2424,7 +2424,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "number"
           }
         },
-        "pamLocation": {
+        "pamSide": {
           "default": "3prime",
           "if": {
             "type": "null"
@@ -13626,10 +13626,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "x-closed": true,
       "properties": {
-        "displayMode": {
-          "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
-        },
         "show": {
           "description": "draw the records themselves above the genotype rows, at their genomic positions.",
           "default": true,
@@ -18235,10 +18231,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "indexingFeatureTypesToExclude": {
-          "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
-        },
-        "indexingFeatureTypesToInclude": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
@@ -29102,14 +29094,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },
         "colorByCDS": {
-          "deprecated": true,
-          "description": "Legacy spelling the view's own preProcessSnapshot converts."
-        },
-        "colorByFrame": {
-          "deprecated": true,
-          "description": "Legacy spelling the view's own preProcessSnapshot converts."
-        },
-        "showAminoAcids": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },

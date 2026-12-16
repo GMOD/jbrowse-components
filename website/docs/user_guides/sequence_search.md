@@ -35,7 +35,7 @@ sites.
 ## CRISPR guide RNAs
 
 Choose an enzyme preset (SpCas9 `NGG`, SaCas9 `NNGRRT`, Cas12a `TTTV`, ...) or
-set the PAM, guide length, and PAM location by hand, and search either or both
+set the PAM, guide length, and PAM side by hand, and search either or both
 strands.
 
 <Figure src="/img/sequence_search/crispr_guides.png" caption="SpCas9 guides on both strands under the reference sequence, each a protospacer box with its PAM in red and a tick at the cut. One guide's details are open." />

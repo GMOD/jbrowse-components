@@ -112,7 +112,6 @@ test("v4's textSearching moves into textSearch member by member", () => {
       textSearchAdapter: 'genes.ix',
       indexingAttributes: ['Name'],
       indexingFeatureTypesToExclude: ['CDS'],
-      indexingFeatureTypesToInclude: ['gene'],
     },
   })
   expect(readConfObject(conf, ['textSearch', 'adapter'])).toMatchObject({
@@ -121,7 +120,6 @@ test("v4's textSearching moves into textSearch member by member", () => {
   })
   expect(readConfObject(conf, ['textSearch', 'attributes'])).toEqual(['Name'])
   expect(readConfObject(conf, ['textSearch', 'excludeTypes'])).toEqual(['CDS'])
-  expect(readConfObject(conf, ['textSearch', 'includeTypes'])).toEqual(['gene'])
 })
 
 test('a raw entry reads its current adapter whole over a v4 one', () => {

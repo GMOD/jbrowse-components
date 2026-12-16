@@ -39,7 +39,7 @@ export function placeGuide({
   matchStart,
   pamLength,
   guideLength,
-  pamLocation,
+  pamSide,
   cutOffset,
   cutOffsetBottom,
   strand,
@@ -47,14 +47,14 @@ export function placeGuide({
   matchStart: number
   pamLength: number
   guideLength: number
-  pamLocation: string
+  pamSide: string
   cutOffset: number
   cutOffsetBottom: number
   strand: 1 | -1
 }): GuidePlacement {
   const pamStart = matchStart
   const pamEnd = matchStart + pamLength
-  const isFivePrime = pamLocation === '5prime'
+  const isFivePrime = pamSide === '5prime'
 
   // the protospacer sits on the low-coordinate side of the PAM for a plus-strand
   // 3' PAM or a minus-strand 5' PAM, and on the high-coordinate side otherwise

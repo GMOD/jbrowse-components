@@ -5,7 +5,6 @@
 export const retiredTextSearchMembers = {
   indexingAttributes: 'attributes',
   indexingFeatureTypesToExclude: 'excludeTypes',
-  indexingFeatureTypesToInclude: 'includeTypes',
   textSearchAdapter: 'adapter',
 } as const
 

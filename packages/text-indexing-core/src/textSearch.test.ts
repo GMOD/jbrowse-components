@@ -5,7 +5,6 @@ const v4Track = {
   textSearching: {
     indexingAttributes: ['Name'],
     indexingFeatureTypesToExclude: ['CDS'],
-    indexingFeatureTypesToInclude: ['gene'],
     textSearchAdapter: 'trix/genes.ix',
   },
 }
@@ -14,7 +13,6 @@ test('a v4 track indexes under its textSearching settings', () => {
   expect(trackIndexingPolicy(v4Track, { attributes: ['ID'] })).toEqual({
     attributes: ['Name'],
     exclude: ['CDS'],
-    include: ['gene'],
   })
 })
 
@@ -24,7 +22,6 @@ test('a respelt track carries textSearch alone', () => {
     textSearch: {
       attributes: ['Name'],
       excludeTypes: ['CDS'],
-      includeTypes: ['gene'],
       adapter: 'trix/genes.ix',
     },
   })

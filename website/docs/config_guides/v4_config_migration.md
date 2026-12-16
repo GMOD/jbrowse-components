@@ -48,7 +48,6 @@ a file, and fails on a key it does not know.
 | Every track but `ReferenceSequenceTrack` | `textSearchAdapter`, `textSearching.textSearchAdapter` | `textSearch.adapter` |
 |  | `textSearchIndexingAttributes`, `textSearching.indexingAttributes` | `textSearch.attributes` |
 |  | `textSearching.indexingFeatureTypesToExclude` | `textSearch.excludeTypes` |
-|  | `textSearching.indexingFeatureTypesToInclude` | `textSearch.includeTypes` |
 |  | `textSearching` | `textSearch` |
 | `ReferenceSequenceTrack` | `rendering` | dropped |
 |  | type `LinearGCContentDisplay`, type `LinearGCContentTrackDisplay`, type `MultiLinearWiggleDisplay` | dropped |
@@ -157,7 +156,7 @@ a file, and fails on a key it does not know.
 |  | `colorBy` (session) | `encoding.color.field` on `LinearSyntenyView` |
 |  | `minAlignmentLength` (session) | `filter` on `LinearSyntenyView` |
 | `LinearVariantDisplay` | `colorBy` | `rows.color` |
-|  | `displayMode`, `records.displayMode` | `records.collapsed`, `records.compactness` |
+|  | `displayMode` | `records.collapsed`, `records.compactness` |
 |  | `featureHeight` | `records.mark.height` |
 |  | `maxFeatureScreenDensity` | `records.maxFeatureScreenDensity` |
 |  | `minorAlleleFrequencyFilter` | `filter` |

@@ -25,7 +25,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *   type: 'CrisprGuideAdapter',
  *   pam: 'NGG',
  *   guideLength: 20,
- *   pamLocation: '3prime',
+ *   pamSide: '3prime',
  *   cutOffset: 3,
  *   minGcPercent: 40,
  *   maxGcPercent: 60,
@@ -35,13 +35,13 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *
  * #example a different nuclease
  * Cas12a/Cpf1 reads a `TTTV` PAM at the 5' end with a longer guide, and cuts
- * far from the PAM — so `pamLocation` and both cut offsets move too, or the
+ * far from the PAM — so `pamSide` and both cut offsets move too, or the
  * guides are found in the right places and drawn cutting in the wrong ones:
  * ```js
  * {
  *   type: 'CrisprGuideAdapter',
  *   pam: 'TTTV',
- *   pamLocation: '5prime',
+ *   pamSide: '5prime',
  *   guideLength: 23,
  *   cutOffset: 18,
  *   cutOffsetBottom: 23,
@@ -82,9 +82,9 @@ const configSchema = ConfigurationSchema(
      * #slot
      * whether the PAM is 3' (Cas9) or 5' (Cas12a) of the protospacer
      */
-    pamLocation: {
+    pamSide: {
       type: 'stringEnum',
-      model: types.enumeration('PamLocation', ['3prime', '5prime']),
+      model: types.enumeration('PamSide', ['3prime', '5prime']),
       defaultValue: '3prime',
     },
     /**

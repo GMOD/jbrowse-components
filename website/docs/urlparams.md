@@ -551,9 +551,7 @@ restores natively:
 - `showCytobandsSetting` is the old name of `showCytobands`. It is not a
   declared property, but the view converts it on the way in, so a v4 link or
   saved spec naming it still works; write `showCytobands` in a new one.
-- `colorByCDS` is the old name of `translation.frame`, converted the same way,
-  as are `colorByFrame` and `showAminoAcids`, the flat spellings of
-  `translation.frame` and `translation.aminoAcids`.
+- `colorByCDS` is the old name of `translation.frame`, converted the same way.
 - `showGridlines` is the old name of `axis.grid`, converted the same way.
 - `highlightsVisible` and `labelsVisible` were v4's per-view highlight toggles,
   which are session-wide now. The view accepts and drops them.

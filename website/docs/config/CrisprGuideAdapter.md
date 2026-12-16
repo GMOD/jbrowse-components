@@ -32,7 +32,7 @@ usable ones. SaCas9 is the same track with `pam: 'NNGRRT'` and
     type: 'CrisprGuideAdapter',
     pam: 'NGG',
     guideLength: 20,
-    pamLocation: '3prime',
+    pamSide: '3prime',
     cutOffset: 3,
     minGcPercent: 40,
     maxGcPercent: 60,
@@ -44,7 +44,7 @@ usable ones. SaCas9 is the same track with `pam: 'NNGRRT'` and
 ### Example: a different nuclease
 
 Cas12a/Cpf1 reads a `TTTV` PAM at the 5' end with a longer guide, and cuts
-far from the PAM — so `pamLocation` and both cut offsets move too, or the
+far from the PAM — so `pamSide` and both cut offsets move too, or the
 guides are found in the right places and drawn cutting in the wrong ones:
 
 ```js
@@ -56,7 +56,7 @@ guides are found in the right places and drawn cutting in the wrong ones:
   adapter: {
     type: 'CrisprGuideAdapter',
     pam: 'TTTV',
-    pamLocation: '5prime',
+    pamSide: '5prime',
     guideLength: 23,
     cutOffset: 18,
     cutOffsetBottom: 23,
@@ -84,7 +84,7 @@ Adapter slots go inside the track's `adapter`: `"adapter": { "type": "CrisprGuid
 | <span id="slot-sequenceadapter">**sequenceAdapter**</span><br>[`maybeFrozen`](/docs/config_guides/slot_types#the-maybe-types) | discouraged: leave unset. JBrowse supplies the assembly's sequence adapter automatically; this override exists only for the rare case of scanning a sequence other than the one the track is displayed against. |
 | <span id="slot-pam">**pam**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>'NGG'</code> | PAM motif in IUPAC codes, e.g. NGG for SpCas9, TTTV for Cas12a |
 | <span id="slot-guidelength">**guideLength**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>20</code> | protospacer length in bp |
-| <span id="slot-pamlocation">**pamLocation**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('3prime', '5prime') = <code>'3prime'</code> | whether the PAM is 3' (Cas9) or 5' (Cas12a) of the protospacer |
+| <span id="slot-pamside">**pamSide**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('3prime', '5prime') = <code>'3prime'</code> | whether the PAM is 3' (Cas9) or 5' (Cas12a) of the protospacer |
 | <span id="slot-cutoffset">**cutOffset**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>3</code> | distance in bp from the PAM-proximal end of the protospacer to the cut on the protospacer-matching strand (3 for SpCas9, 18 for Cas12a) |
 | <span id="slot-cutoffsetbottom">**cutOffsetBottom**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>3</code> | same, for the cut on the opposite strand. Equal to `cutOffset` for a blunt cutter like SpCas9; larger for a staggered one like Cas12a (23), whose two cuts leave a 5' overhang. |
 | <span id="slot-mingcpercent">**minGcPercent**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>0</code> | drop guides below this GC percent. A PAM occurs every ~8bp of genome, so an unfiltered scan is far denser than a display can draw; the defaults keep everything and leave the choice to the caller. |
