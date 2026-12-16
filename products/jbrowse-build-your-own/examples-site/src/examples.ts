@@ -78,20 +78,20 @@ export const pages: ExamplePage[] = [
     title: 'Track loading and error states',
     description:
       "EmbedProvider's overlays swap what a track draws while it loads or fails.",
-    group: 'Loading and errors',
+    group: 'Tracks',
   },
   {
     slug: 'view-loading-and-errors',
     title: 'View loading and error states',
     description:
       'Every way a view can fail to show data, and what each one draws.',
-    group: 'Loading and errors',
+    group: 'Tracks',
   },
   {
     slug: 'dark-theme',
     title: 'Dark theme',
     description: "The mode option sets light or dark from your app's state.",
-    group: 'Theming',
+    group: 'Integration',
   },
   {
     slug: 'genome-by-name',
@@ -149,7 +149,7 @@ export const pages: ExamplePage[] = [
     slug: 'session-in-url',
     title: 'Session in the URL',
     description: 'Save the view to a link and restore it on load.',
-    group: 'Sessions',
+    group: 'Integration',
   },
   {
     slug: 'web-worker',

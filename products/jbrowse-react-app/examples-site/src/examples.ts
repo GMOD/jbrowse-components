@@ -53,7 +53,7 @@ export const pages: ExamplePage[] = [
     slug: 'dark-theme',
     title: 'Dark theme',
     description: 'palette.mode: dark.',
-    group: 'Theming',
+    group: 'Integration',
   },
   {
     slug: 'fit-to-container',

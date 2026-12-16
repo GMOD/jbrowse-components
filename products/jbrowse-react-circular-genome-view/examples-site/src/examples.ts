@@ -17,19 +17,19 @@ export const pages: ExamplePage[] = [
     slug: 'show-track',
     title: 'Show and hide a track',
     description: 'Toggle a track from your own button.',
-    group: 'Tracks',
+    group: 'Getting started',
   },
   {
     slug: 'session-in-url',
     title: 'Put the session in the URL',
     description: 'encodeSession and decodeSession, for a sharable link.',
-    group: 'Sessions',
+    group: 'Getting started',
   },
   {
     slug: 'dark-theme',
     title: 'Dark theme',
     description: 'A Material UI palette, through configuration.theme.',
-    group: 'Theming',
+    group: 'Integration',
   },
   {
     slug: 'inline-plugin',
