@@ -200,6 +200,7 @@ const c4WalkThreadsSpec = c4ThreadsSpec(
           trackId: C4_READS_TRACK.trackId,
           loc: 'chr6:32,020,600',
           fracY: 0.17,
+          dy: -26,
         },
         dx: 120,
         dy: 0,
