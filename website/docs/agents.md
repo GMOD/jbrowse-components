@@ -2,22 +2,24 @@
 title: Using JBrowse with AI agents
 sidebar_label: Connecting an agent
 description:
-  The two ways an AI agent works with JBrowse, and how to connect an MCP client
-  to JBrowse Desktop or a browser agent to JBrowse Web
+  Ask a coding agent for a JBrowse figure, or connect an MCP client to JBrowse
+  Desktop or a browser agent to JBrowse Web
 ---
 
 An AI agent works with JBrowse in two ways:
 
+- **Making a figure from a prompt.** Ask a coding agent such as Claude Code for
+  a picture, as in "screenshot the gene track and a multi-way synteny display
+  around this gene". It writes a `config.json` or session spec, validates it,
+  and renders it with `@jbrowse/capture` or `@jbrowse/img`. The tutorial figures
+  on this site were made this way, and [](/docs/agents_authoring) covers the
+  loop.
 - **Driving the open app.** JBrowse Desktop runs an MCP server, and JBrowse Web
   publishes a helper library on `window`, so an agent can open genomes, add
   tracks, read the data and screenshot the result in the app you already have
   open. The sections below set that up.
-- **Writing the config from a shell.** An agent such as Claude Code writes a
-  `config.json` or session spec, validates it, and renders it with
-  `@jbrowse/img` or `@jbrowse/capture`. [](/docs/agents_authoring) covers that
-  loop.
 
-<Figure src="/img/agent_routes.png" caption="Three routes from an agent to JBrowse. The first two drive the open app's live session; the third writes a config and renders screenshots from a script. Nothing listens on a network port."/>
+<Figure src="/img/agent_routes.png" caption="The top row makes a figure: a coding agent writes a session spec and @jbrowse/capture renders it to an image. The two rows below drive the JBrowse you have open."/>
 
 Install the [JBrowse skills](#skills) in a coding agent: they brief it on
 configs, hosted data, rendering, and driving a running JBrowse.
@@ -79,6 +81,9 @@ that serves the bridge, which is the quickest way to tell.
 
 3. Restart the client and ask it to open JBrowse. If it lists your recent
    sessions, the client, the app and the bridge are all connected.
+
+The relay reaches the running app over a local socket that only your user
+account can open.
 
 Then ask in plain words:
 
