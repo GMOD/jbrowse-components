@@ -211,8 +211,11 @@ export const msaSpecs: ScreenshotSpec[] = [
           { type: 'click', selector: '[data-testid="view_menu"]' },
           { type: 'click', selector: '[role="menuitem"]::-p-text(Zoom)' },
           { type: 'click', text: 'Fit width' },
-          // The domain key stays open: it names the colored blocks, which
-          // nothing else in the frame does.
+          // the domain key would cover the alignment's right-hand columns
+          // (open, it lists ~30 entries whose colors repeat, so it names no
+          // block either); collapsed after the gate, which waits on its
+          // `Pyrin_NALPs` row
+          { type: 'click', selector: 'button[title="Collapse key"]' },
           { type: 'delay', ms: 500 },
         ],
         viewportHeight: 700,

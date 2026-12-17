@@ -317,7 +317,8 @@ export const trioSpecs: ScreenshotSpec[] = [
       })),
       {
         type: 'text',
-        text: 'Half depth in both: one copy deleted',
+        text: 'Half depth: one copy deleted',
+        fontSize: 18,
         leader: true,
         anchor: {
           trackId: FATHER_READS.trackId,
@@ -325,7 +326,7 @@ export const trioSpecs: ScreenshotSpec[] = [
           fracY: 0.3,
         },
         // right of the box, in the lane's empty arc band
-        dx: 170,
+        dx: 40,
         dy: -30,
       },
     ],
@@ -367,9 +368,10 @@ export const trioSpecs: ScreenshotSpec[] = [
           row: 'HG02024',
           loc: 'chr1:54,002,094',
         },
-        // up in the gene lane's empty top-left, clear of LDLRAD1
+        // up in the gene lane's empty lower corners, clear of LDLRAD1 and
+        // the ruler
         dx: -100,
-        dy: -230,
+        dy: -140,
       },
       {
         type: 'text',
@@ -379,10 +381,10 @@ export const trioSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: TRIO_VCF_TRACK,
           row: 'HG02024',
-          loc: 'chr1:54,019,009',
+          loc: 'chr1:54,021,452',
         },
-        dx: 0,
-        dy: -230,
+        dx: -10,
+        dy: -140,
       },
     ],
   },

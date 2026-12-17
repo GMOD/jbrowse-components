@@ -1176,8 +1176,9 @@ export const dog10kSpecs: ScreenshotSpec[] = [
           loc: 'chr6:47,383,000',
           fracY: 0.66,
         },
-        dx: 0,
-        dy: -120,
+        // left of its anchor, clear of the split-reads pill
+        dx: -20,
+        dy: -100,
       },
       {
         type: 'text',
@@ -1192,7 +1193,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
           loc: 'chr6:47,390,529',
           fracY: 0.35,
         },
-        dx: -190,
+        dx: -150,
         dy: -40,
         maxWidth: 400,
       },

@@ -243,7 +243,7 @@ export const methylationSpecs: ScreenshotSpec[] = [
           feature: 'AT1G12930',
           loc: 'chr1:4,402,000',
         },
-        dx: 150,
+        dx: 60,
         dy: 70,
       },
       {
@@ -257,7 +257,7 @@ export const methylationSpecs: ScreenshotSpec[] = [
           loc: 'chr1:4,409,500',
           fracY: 0.3,
         },
-        dx: -60,
+        dx: -10,
         dy: -70,
       },
     ],

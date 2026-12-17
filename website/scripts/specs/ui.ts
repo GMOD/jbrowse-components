@@ -2016,8 +2016,9 @@ export const uiSpecs: ScreenshotSpec[] = [
           row: 'K562',
           loc: 'chr7:27,150,000',
         },
-        dx: -230,
-        dy: -165,
+        // a pill left of its anchor ends at x + dx: under HOXA1 and HOTAIRM1
+        dx: -70,
+        dy: -125,
       },
       {
         type: 'text',
@@ -2029,8 +2030,9 @@ export const uiSpecs: ScreenshotSpec[] = [
           row: 'HSMM',
           loc: 'chr7:27,215,000',
         },
-        dx: 370,
-        dy: -265,
+        // between HOTTIP and EVX1
+        dx: 260,
+        dy: -252,
       },
     ],
   },

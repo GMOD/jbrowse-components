@@ -164,7 +164,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
       {
         type: 'text',
         text: 'Split reads link all three panels',
-        fontSize: 18,
+        fontSize: 16,
         leader: true,
         anchor: {
           view: [0, 1],
@@ -172,7 +172,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           loc: 'chr10:58,717,800',
           fracY: 0.2,
         },
-        dx: 300,
+        dx: 120,
         dy: 0,
       },
     ],

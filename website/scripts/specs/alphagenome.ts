@@ -215,14 +215,17 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
         text: 'K562: junctions across TAL1',
         fontSize: 18,
         leader: true,
+        // The K562 track's id is the plugin's to choose, so this anchors on
+        // the GM12878 track's top edge and rises into the K562 arcs' left foot.
         anchor: {
-          trackId: 'demo-tal1-interval-junctions-reference-1',
-          loc: 'chr1:47,219,800',
-          fracY: 0.75,
+          trackId: 'demo-tal1-interval-junctions-reference-2',
+          loc: 'chr1:47,220,300',
+          fracY: 0,
+          dy: -22,
         },
         // left, over the track's empty 5' flank
-        dx: -330,
-        dy: 0,
+        dx: -120,
+        dy: -30,
       },
       {
         type: 'text',

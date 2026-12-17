@@ -199,7 +199,7 @@ Close the gene tracks and take the synteny view to the 2R region.
 The agent opens the simulans row at `chr2R:1-1,800,000` and the mauritiana row
 at `chr2R:1,600,000-3,700,000`.
 
-<Figure caption="The 2R region, the alignment alone. The first 1.8 Mb of simulans 2R lies reversed in mauritiana, so its ribbons (blue) cross in an X." src="/img/agent_synteny/inversion_2r.png" />
+<Figure caption="The 2R region, the alignment alone. The first 1.8 Mb of simulans 2R lies reversed in mauritiana, so its ribbons (blue) cross in an X; the red ribbons crossing them are forward blocks from further along simulans 2R, which sit before it in mauritiana." src="/img/agent_synteny/inversion_2r.png" />
 
 Then ask for the first X region, `chrX:8,100,000-8,950,000` over
 `chrX:8,330,000-9,180,000`, where the reverse blocks are fewer and longer:

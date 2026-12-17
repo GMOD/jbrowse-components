@@ -113,33 +113,34 @@ export const genomesBasicsVideoFixtures = {
 }
 
 export const genomesBasicsSpecs: ScreenshotSpec[] = [
-  // 1100 wide: the site's fixed column leaves a wider capture blank on the
-  // right. Any height past 720 cuts a row of the species-category table.
+  // The site's fixed column leaves a wider capture blank on the right, which
+  // is where the two labels sit, past each full-width heading's right edge.
   {
     mode: 'url',
     name: 'genomes_basics/site_home',
     noSession: true,
     url: SITE,
     readyText: 'GenArk',
-    viewportWidth: 1100,
+    viewportWidth: 1340,
     viewportHeight: 720,
     liveLabel: 'Open genomes.jbrowse.org',
     diffThreshold: 0.02,
-    // the empty page right of each heading holds its label
     annotations: [
       {
         type: 'text',
         text: 'Main UCSC genomes',
+        fontSize: 20,
         leader: true,
         anchor: { text: 'UCSC genome browsers', alignX: 'right' },
-        dx: 150,
+        dx: 60,
       },
       {
         type: 'text',
         text: 'GenArk catalog',
+        fontSize: 20,
         leader: true,
         anchor: { text: 'UCSC GenArk', alignX: 'right' },
-        dx: 150,
+        dx: 60,
       },
     ],
   },

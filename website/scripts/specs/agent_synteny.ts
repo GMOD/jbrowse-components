@@ -178,8 +178,8 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
           dy: 12,
         },
         // down into the empty left wedge of the X
-        dx: 60,
-        dy: 170,
+        dx: 0,
+        dy: 125,
       },
     ],
   },

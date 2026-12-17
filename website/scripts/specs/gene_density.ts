@@ -50,7 +50,7 @@ export const geneDensitySpecs: ScreenshotSpec[] = [
           fracY: 0.8,
         },
         dx: 0,
-        dy: 70,
+        dy: 48,
       },
     ],
   },

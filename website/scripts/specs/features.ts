@@ -576,10 +576,16 @@ export const featuresSpecs: ScreenshotSpec[] = [
       // protein3d opens ClinVar last
       { type: 'waitForText', text: 'ClinVar', timeout: 120000 },
       { type: 'waitForAppSettled' },
+      // the four keys: UniProt, pLDDT, AlphaMissense, ClinVar. Each click
+      // closes the first one left. Not hideSelectors, which also hid the
+      // track's own type chips the wait above reads.
+      ...Array.from({ length: 4 }, () => ({
+        type: 'click' as const,
+        selector: 'button[aria-label="Hide legend"]',
+      })),
     ],
     // the launch leaves the cursor over the new view's tracks
     tooltip: 'hide',
-    hideSelectors: ['[data-testid="floating-legend"]'],
     viewportHeight: 1545,
     annotations: [
       {

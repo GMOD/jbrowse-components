@@ -102,8 +102,9 @@ export const proteinSncaE46kSpecs: ScreenshotSpec[] = [
         maxWidth: 400,
         leader: true,
         anchor: { residue: 'A:46', view: 2 },
-        dx: 200,
-        dy: -250,
+        // below the strand under Lys46, clear of its residue label
+        dx: 100,
+        dy: 110,
       },
       {
         type: 'text',
