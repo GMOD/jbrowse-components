@@ -163,7 +163,7 @@ const VALIDATORS: Validator[] = [
     argv: web('check-quoted-figures.ts'),
   },
   {
-    name: 'no link duplicates its target title',
+    name: 'link titles resolve and are not retyped',
     argv: web('check-wiki-titles.ts'),
   },
   {
