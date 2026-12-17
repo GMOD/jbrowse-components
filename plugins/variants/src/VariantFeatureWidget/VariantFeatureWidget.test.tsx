@@ -274,6 +274,31 @@ test('draws a <CNV:TR> record as a tandem repeat panel', async () => {
   expect(getByText('HG00128#2')).toBeTruthy()
 })
 
+test('the reference allele line is painted over the bars', async () => {
+  const { findByTestId, getByTestId, getAllByTestId } = renderWidget({
+    uniqueId: 'kiv2-reference',
+    refName: 'chr6',
+    start: 160616002,
+    end: 160616022,
+    REF: 'A',
+    ALT: ['<CNV:TR>'],
+    INFO: { SVLEN: [30], RN: [1], RUS: ['ACGTACGTAC'], RUC: [3], RB: [30] },
+    samples: { HG00128: { GT: ['1|0'] } },
+  })
+  await findByTestId('tandem-repeat-view')
+  const reference = getByTestId('tandem-repeat-reference')
+  const rows = getAllByTestId('tandem-repeat-row')
+  // SVG paints in document order: the line has to follow every row
+  expect(
+    rows.every(
+      row =>
+        row.compareDocumentPosition(reference) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ),
+  ).toBe(true)
+  expect(reference.getAttribute('stroke-dasharray')).toBeNull()
+})
+
 test('a <CNV:TR> record with RUNAME labels its units by name', async () => {
   const { findByText, getAllByTestId, queryByText } = renderWidget({
     uniqueId: 'kiv2-named',

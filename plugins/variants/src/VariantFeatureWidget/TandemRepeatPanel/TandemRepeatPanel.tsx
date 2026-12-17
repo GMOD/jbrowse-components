@@ -106,7 +106,8 @@ const Legend = observer(function Legend({
             x2={9}
             y1={0}
             y2={BAR_PX}
-            stroke={palette.text.secondary}
+            stroke={palette.text.primary}
+            strokeWidth={1.5}
           />
         </svg>
         <span>reference allele · {formatBp(referenceBp)}</span>
@@ -361,13 +362,6 @@ const TandemRepeatView = observer(function TandemRepeatView({
               </text>
             </g>
           ))}
-          <line
-            x1={X(referenceBp)}
-            x2={X(referenceBp)}
-            y1={AXIS_PX - 3}
-            y2={height - PAD / 2}
-            stroke={faint}
-          />
           {rows.map((allele, i) => (
             <Row
               // eslint-disable-next-line @eslint-react/no-array-index-key -- nothing makes a row label unique
@@ -398,6 +392,17 @@ const TandemRepeatView = observer(function TandemRepeatView({
               }
             />
           ))}
+          {/* after the rows, so the bars it crosses do not hide it */}
+          <line
+            data-testid="tandem-repeat-reference"
+            x1={X(referenceBp)}
+            x2={X(referenceBp)}
+            y1={AXIS_PX - 3}
+            y2={height - PAD / 2}
+            stroke={text}
+            strokeWidth={1.5}
+            pointerEvents="none"
+          />
         </svg>
         {undrawn > 0 ? (
           <Typography variant="caption" component="div">
