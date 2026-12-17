@@ -4,7 +4,8 @@ import { PROTEIN3D_CONFIG } from './features.ts'
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
 // protein3d releases older than the mapped-chain scheme fall back to the
-// default chain coloring
+// default chain coloring. The views stack, as the page's links open them: side
+// by side, the short genome view left half its column empty.
 const R248_CODON = 'chr17:7,674,219-7,674,221'
 const GENES = 'hg38-ncbiRefSeq'
 
@@ -26,7 +27,6 @@ function tp53Session({
         structures,
         transcriptId: 'NM_000546.6',
         height,
-        sideBySide: true,
         zoomToBaseLevel: false,
         showProteinTracks: false,
         showAlignment,
@@ -66,12 +66,12 @@ export const proteinStructuresSpecs: ScreenshotSpec[] = [
         { pdbId: '1TUP', initialResidues: { start: 248, end: 248 } },
       ],
       loc: 'chr17:7,674,161-7,674,280',
-      height: 720,
+      height: 640,
       showAlignment: false,
     }),
     ...READY,
-    viewportWidth: 2000,
-    viewportHeight: 912,
+    viewportWidth: 1500,
+    viewportHeight: 1000,
     annotations: [
       {
         type: 'text',
@@ -82,18 +82,16 @@ export const proteinStructuresSpecs: ScreenshotSpec[] = [
         dx: 120,
         dy: 26,
       },
+      // chain B sits on the DNA's binding site: its Arg248 guanidinium is
+      // 3.7-3.9 Å from the sugars of both strands, across the minor groove
       {
         type: 'text',
-        text: 'R248 in magenta, with the residues and bases around it',
-        maxWidth: 520,
-        fontSize: 18,
-        anchor: {
-          selector: '[data-testid="protein-view-molstar"]',
-          alignX: 'left',
-          alignY: 'top',
-        },
-        dx: 200,
-        dy: 40,
+        text: "Arg248 in the DNA's minor groove",
+        fontSize: 20,
+        leader: true,
+        anchor: { residue: 'B:248' },
+        dx: -260,
+        dy: -120,
       },
     ],
   },
@@ -103,12 +101,12 @@ export const proteinStructuresSpecs: ScreenshotSpec[] = [
     url: tp53Session({
       structures: [{ pdbId: '1YCR' }],
       loc: 'chr17:7,668,000-7,688,000',
-      height: 640,
+      height: 600,
       showAlignment: true,
     }),
     ...READY,
-    viewportWidth: 2000,
-    viewportHeight: 880,
+    viewportWidth: 1500,
+    viewportHeight: 960,
     clicksOpen: "a structure's chain list",
     actions: [
       {
@@ -148,13 +146,13 @@ export const proteinStructuresSpecs: ScreenshotSpec[] = [
         },
       ],
       loc: 'chr17:7,676,140-7,676,640',
-      height: 720,
+      height: 640,
       showAlignment: false,
     }),
     ...READY,
     readyTimeout: 240000,
-    viewportWidth: 2000,
-    viewportHeight: 912,
+    viewportWidth: 1500,
+    viewportHeight: 1000,
     clicksChange: "reset the structure's camera to fit the whole ensemble",
     // Reset Zoom fits nothing until the seed's camera focus stops moving
     actions: [
@@ -162,6 +160,27 @@ export const proteinStructuresSpecs: ScreenshotSpec[] = [
       { type: 'click', selector: 'button[title="Reset Zoom"]' },
       PARK_CURSOR,
       { type: 'delay', ms: 5000 },
+    ],
+    // 2L14's HELIX records: B 18-26 and B 46-54
+    annotations: [
+      {
+        type: 'text',
+        text: 'Helix 18-26',
+        fontSize: 20,
+        leader: true,
+        anchor: { residue: 'B:22' },
+        dx: -240,
+        dy: -60,
+      },
+      {
+        type: 'text',
+        text: 'Helix 46-54',
+        fontSize: 20,
+        leader: true,
+        anchor: { residue: 'B:50' },
+        dx: 240,
+        dy: 80,
+      },
     ],
   },
 ]

@@ -11,7 +11,7 @@ import {
 } from './cgiab-junction.ts'
 import { SCREEN_PRINT, readEvidenceSpecs } from './paper-sv-reads.ts'
 import { proteinTp53Y220cSpecs } from './protein_figure_tp53_y220c.ts'
-import { proteinVariantSpecs } from './protein_variants.ts'
+import { HBB_1000G_THREE_VIEWS } from './protein_variants.ts'
 
 import type {
   Annotation,
@@ -112,10 +112,7 @@ const GWAS_SUBSET = 'gwasCatalog_sickle_cell_traits'
 
 // The renewal's figure: the tutorial's 1000 Genomes figure without the 1000
 // Genomes track, its alignment colored by domain and given the freed height.
-const hbb1000g = byName(
-  proteinVariantSpecs,
-  'protein/hbb_1000_genomes',
-) as Annotated & { url: string }
+const hbb1000g = HBB_1000G_THREE_VIEWS
 const sickleSpec = {
   ...hbb1000g,
   url: editSession(hbb1000g.url, session => {

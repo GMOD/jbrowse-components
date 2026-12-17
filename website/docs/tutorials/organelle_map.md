@@ -210,7 +210,7 @@ The track's `height` sets how much of the circle's radius the track takes, and
 its rows are laid out in that band. In a circle of one sequence, feature names
 are drawn outside the ruler, each joined to its feature by a line.
 
-<Figure src="/img/organelle_map/mito_ring.png" caption="NC_012920.1 as a circle, the NCBI genes grouped by strand and colored by type." />
+<Figure src="/img/organelle_map/mito_ring.png" caption="NC_012920.1 as a circle, the genes colored by type. The outer band holds the plus strand and the inner band the minus strand, where ND6 is the only protein-coding gene." />
 
 ## Open ND6 and its neighbours in a linear view
 
@@ -233,7 +233,7 @@ linear view of the same assembly and track to see the three side by side:
 }
 ```
 
-<Figure src="/img/organelle_map/nd6_linear.png" caption="The end of NC_012920.1, the NCBI genes grouped by strand." />
+<Figure src="/img/organelle_map/nd6_linear.png" caption="The end of NC_012920.1 by strand: ND6 is the one protein-coding gene on the reverse strand, between ND5 and CYTB." />
 
 ## Reproduce it end to end
 

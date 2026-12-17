@@ -236,7 +236,7 @@ For your own data, point `uri` at your `pfam.gff3.gz` and `assemblyNames` at
 your assembly. To follow along on genomes.jbrowse.org, open the honey bee
 genome, add the track above, and go to `NC_037653.1:4,839,300-4,850,050`.
 
-<Figure src="/img/protein_domains/suvar39.png" caption="Honey bee Su(var)3-9: each RefSeq transcript in a separate row, its UTR and coding exons grey and its Pfam domains over them, colored by family." />
+<Figure src="/img/protein_domains/suvar39.png" caption="Honey bee Su(var)3-9, on the minus strand. The two curated transcripts share their first three exons (right), then encode different proteins: SET and Chromo domains in one, the eIF2γ domains in the other." />
 
 Each row is one transcript. The transcripts include different exons, so the
 domains over their exons differ from row to row: the two curated transcripts

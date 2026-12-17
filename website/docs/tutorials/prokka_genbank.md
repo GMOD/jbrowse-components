@@ -177,7 +177,7 @@ code in the CDS's `/transl_table`:
 }
 ```
 
-<Figure src="/img/prokka_genbank/stx_protein.png" caption="stxA_1 and stxB_1 on the Sakai chromosome, with stxA_1's details open and its sequence shown as protein." />
+<Figure src="/img/prokka_genbank/stx_protein.png" caption="stxA_1's details: Prokka's product, Shiga toxin subunit A, its /translation, and below them the CDS's bases translated as protein." />
 
 ## Open pO157 in the circular view
 
@@ -200,7 +200,7 @@ and prints the sequence's name and length in the middle:
 }
 ```
 
-<Figure src="/img/prokka_genbank/po157_ring.png" caption="pO157 as a circle, with Prokka's genes around it." />
+<Figure src="/img/prokka_genbank/po157_ring.png" caption="pO157 as a circle with Prokka's genes. The enterohemolysin operon, hlyC to hlyD, sits at about three o'clock." />
 
 Find `hlyC`, `ehxA`, `hlyB` and `hlyD`, the enterohemolysin operon, in the ring.
 

@@ -90,7 +90,7 @@ Click the R248 hotspot on its STRUCT row, or
 The ruler and the transcript row give the same number, because the 1TUP authors
 numbered their construct the way UniProt numbers the whole protein.
 
-<Figure src="/img/protein/tp53_hotspot.png" caption="NCBI RefSeq at TP53's R248 codon beside 1TUP with R248 selected. R248 is magenta, and a band marks its codon on the gene." />
+<Figure src="/img/protein/tp53_hotspot.png" caption="Selecting R248 in 1TUP marks its codon on TP53 and draws Arg248 in magenta, in each copy of p53 in the crystal. In the copy bound to its DNA site, Arg248 reaches into the minor groove." />
 
 Hovering the codon on the gene highlights the residue on the structures that
 contain it; hovering the intron beside the exon highlights nothing.
@@ -108,7 +108,7 @@ transactivation region, which the transcript encodes. Open the 1YCR panel: its
 **Mapped chain** picker lists both chains, and the plugin picked the peptide, a
 short exact match near the start of the transcript row.
 
-<Figure src="/img/protein/tp53_mapped_chain.png" caption="1YCR with its Mapped chain picker open." />
+<Figure src="/img/protein/tp53_mapped_chain.png" caption="1YCR's Mapped chain picker: the plugin chose chain B, the 15-residue p53 peptide (blue), over MDM2 (gray)." />
 
 Switch the picker to Chain A. The plugin realigns against MDM2, which turns
 blue, and the GENOME row becomes a scatter of gapped fragments, because the
@@ -128,7 +128,7 @@ translation. The view opens slowly because the plugin loads each model as a
 separate structure. Click **Reset Zoom**, the circular arrow at the top right of
 the canvas, to fit the whole ensemble.
 
-<Figure src="/img/protein/tp53_nmr_ensemble.png" caption="TP53's first coding exons beside every model of 2L14. Yellow bands on the gene mark the codons of the helices the structure draws in magenta." />
+<Figure src="/img/protein/tp53_nmr_ensemble.png" caption="All 20 models of 2L14. Pink bands on the gene mark the codons of the two p53 helices, drawn in magenta; between and around them the p53 chain (blue) differs from model to model." />
 
 ## Open structures of your own gene
 

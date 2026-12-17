@@ -27,6 +27,19 @@ export const organelleMapSpecs: ScreenshotSpec[] = [
     readyTimeout: 60000,
     viewportWidth: 1000,
     viewportHeight: 900,
+    // the ring names features by SVG text; ND6's label leads to its arc
+    annotations: [
+      {
+        type: 'text',
+        text: 'The one protein gene on the minus strand',
+        fontSize: 18,
+        maxWidth: 220,
+        leader: true,
+        anchor: { text: 'ND6' },
+        dx: 150,
+        dy: 120,
+      },
+    ],
   },
   {
     mode: 'url',
@@ -34,10 +47,21 @@ export const organelleMapSpecs: ScreenshotSpec[] = [
     url: lgvSession(CONFIG, {
       assembly: 'human_mito',
       loc: 'NC_012920.1:12,000-16,569',
-      tracks: ['mito_genes'],
+      tracks: [{ trackId: 'mito_genes', height: 215 }],
     }),
     readyText: 'ND6',
     readyTimeout: 60000,
-    viewportHeight: 520,
+    viewportHeight: 440,
+    annotations: [
+      {
+        type: 'text',
+        text: 'The one protein gene on the reverse strand',
+        fontSize: 18,
+        leader: true,
+        anchor: { trackId: 'mito_genes', feature: 'ND6' },
+        dx: -330,
+        dy: 30,
+      },
+    ],
   },
 ]

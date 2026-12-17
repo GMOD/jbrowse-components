@@ -74,7 +74,7 @@ label the two hotspots there:
   the residue on the structure, and the protein view's header shows both
   letters: glycine in the genome, cysteine in the crystal
 
-<Figure src="/img/protein/kras_codon_hover.png" caption="KRAS at codons 12 and 13 with ClinVar, the ortholog alignment pinned to its human row, and 6OIM. The hovered codon, the alignment column and Cys12 mark one position." />
+<Figure src="/img/protein/kras_codon_hover.png" caption="Hovering codon 12 lights it on the gene, its column in the alignment and Cys12 in 6OIM, the residue sotorasib binds." />
 
 Click a box in the ClinVar track to open its record, which names the protein
 change, its classification and the conditions submitters reported.
@@ -94,7 +94,7 @@ takes on HBB:
   and highlight it as `Q61`
 - in the protein view's palette menu, pick **Domains from the alignment**
 
-<Figure src="/img/protein/kras_domains_three_views.png" caption="KRAS in three linked views, colored by the alignment's domains and sites: the genome's domain track, the alignment's rows and the 6OIM cartoon, with each site's side chains as sticks." />
+<Figure src="/img/protein/kras_domains_three_views.png" caption="Each domain and site keeps one color on the gene, in the alignment and on 6OIM, where a site's side chains draw as sticks. Switch II, which holds Q61, is one of them." />
 
 The header's **From the alignment** rows list the sites each codon falls in.
 

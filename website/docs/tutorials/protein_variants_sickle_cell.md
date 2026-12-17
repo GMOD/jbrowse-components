@@ -81,7 +81,7 @@ protein loses, so the literature's Glu6 is the transcript's residue 7. For the
 hovered residue, the protein view's header shows both numbers and both letters,
 glutamate in the transcript and valine in the crystal.
 
-<Figure src="/img/protein/hbb_codon_hover.png" caption="HBB at codon 7 with its ortholog alignment and 2HBS. The codon band, the alignment column and Val6 mark the same position." />
+<Figure src="/img/protein/hbb_codon_hover.png" caption="The sickle-cell codon in three views: codon 7 on the gene, column 7 of the alignment, and Val6 in 2HBS, the crystal of hemoglobin S." />
 
 ## Add the GWAS Catalog at rs334
 
@@ -132,18 +132,19 @@ p-value, first author and year from the file's columns:
 To keep other traits, edit the filter with **Filter by → Edit filters...** in
 the track menu.
 
-<Figure src="/img/protein/hbb_gwas_catalog.png" caption="The GWAS Catalog under HBB, and the copy filtered to rs334's strongest record for each trait, labeled with its trait." />
+<Figure src="/img/protein/hbb_gwas_catalog.png" caption="rs334 in the GWAS Catalog: a stack of records, which the filtered copy cuts to the strongest for malaria, hemolytic anemias, glycated hemoglobin and kidney disease." />
 
 ## Sort the 1000 Genomes genotypes at rs334
 
 The 1000 Genomes callset is a VCF with a column per genome, which JBrowse draws
-as one row per genome:
+as one row per genome. It holds structural variants too, and three large
+deletions draw as red bars across the window:
 
 ```json addtrack loc=chr11:5226956-5227046
 {
   "type": "VariantTrack",
   "trackId": "kgp3202_chr11_snv",
-  "name": "1000 Genomes 30x, chr11 SNVs and indels",
+  "name": "1000 Genomes 30x, chr11 variants",
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "VcfTabixAdapter",
@@ -167,9 +168,10 @@ as one row per genome:
 
 rs334 sits under the highlighted codon. Right-click its column and pick **Sort
 rows by genotype here**, which gathers the genomes with the allele into one
-block.
+block. At 3,202 rows the block is a few pixels tall, so in the track menu pick
+**Row height → Custom...** and enter `2`.
 
-<Figure src="/img/protein/hbb_1000_genomes.png" caption="1000 Genomes genotypes under HBB, one row per genome, sorted by genotype at rs334." />
+<Figure src="/img/protein/hbb_1000_genomes.png" caption="1000 Genomes genotypes sorted at rs334. Its 183 carriers sit in one block at the top, all but one heterozygous (light blue). A synonymous variant nearby is in most genomes." />
 
 ## Color all three views by the alignment's domains {#the-domains-across-all-three-views}
 
@@ -190,7 +192,7 @@ one color in every view:
 In the protein view's header, the **From the alignment** rows list the same
 domains and sites.
 
-<Figure src="/img/protein/hbb_domains_three_views.png" caption="HBB in three linked views: the genome's GWAS, 1000 Genomes and domain tracks, the alignment's rows and the 2HBS cartoon, colored by the alignment's domains. On the structure a cartoon color marks a domain and side-chain sticks mark a site." />
+<Figure src="/img/protein/hbb_domains_three_views.png" caption="HBB's domains and sites keep one color in the domain track, the alignment and 2HBS. Glu6 lies in none of them, and in the crystal Val6 docks into a pocket on the next tetramer." />
 
 The figure's callouts add two details:
 

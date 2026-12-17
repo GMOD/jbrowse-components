@@ -113,7 +113,7 @@ there in the DNA reads, copy the view to the end of exon 14:
 - type `chr7:116771975-116772005` into the copy's location box
 - right-click a read at chr7:116,771,990 and pick **Sort by → Base**
 
-<Figure src="/img/protein/met_ex14.png" caption="MET exons 13 to 15 with NCI-H596 DNA and RNA-seq reads and EBC-1 RNA-seq reads (A), the view copied to the end of exon 14 (B), and 3BUX with the exon 14 highlight on the MET stretch CBL binds (C)." />
+<Figure src="/img/protein/met_ex14.png" caption="Why NCI-H596 skips MET exon 14: its RNA-seq reads join exon 13 to exon 15 (A), every DNA read carries G>T at the first base of the intron after exon 14 (B), and exon 14 encodes pY1003, the residue CBL binds (C)." />
 
 In panel A, an arc that joins exon 13 to exon 15 marks the skip. In panel B, the
 sorted column holds the base at the first intron position.

@@ -23,8 +23,8 @@ across the Dog10K collection. We:
   view...** and **Launch → MSA view...**
 - slice _SOD1_ out of the Dog10K SNV callset with `bcftools`, and write a sample
   sheet of each animal's category
-- add the slice as a variant track, one row per animal, with the rows colored by
-  category
+- add the slice as a variant track, one row per animal, with the rows banded and
+  colored by category
 - open 7WX0 on the E40K record from a session spec, with the protein view's
   `variant` key labeling the change on the gene and the structure
 
@@ -95,7 +95,7 @@ JBrowse lights the codon on the gene, the column in the alignment and the
 residue on the structure, and the protein view's header shows both letters:
 glutamate in the dog genome, lysine in the crystal.
 
-<Figure src="/img/protein/sod1_codon_hover.png" caption="SOD1 at codon 40 with its ortholog alignment and 7WX0. The hovered column, the codon band and Lys40 mark one position." />
+<Figure src="/img/protein/sod1_codon_hover.png" caption="Hovering column 40 lights codon 40, GAA for glutamate in the dog genome, and the lysine at that position in 7WX0, the E40K protein." />
 
 ## Add the Dog10K genotypes under SOD1
 
@@ -134,7 +134,8 @@ awk -F'\t' 'BEGIN { OFS = "\t"
 
 The track reads hosted copies of the slice and the sheet; for your own, point
 `vcfGzLocation` and `samplesTsvLocation` at the files the commands wrote.
-`rows.color` is the sheet column that sets each row's color:
+`rows.color` is the sheet column that sets each row's color, and `facet` bands
+the rows by it, each band labeled:
 
 ```json addtrack
 {
@@ -160,16 +161,17 @@ The track reads hosted copies of the slice and the sheet; for your own, point
     {
       "type": "LinearVariantDisplay",
       "displayId": "dog10k_sod1-LinearVariantDisplay",
-      "rows": { "color": "category" }
+      "rows": { "color": "category" },
+      "facet": "category"
     }
   ]
 }
 ```
 
-Type `chr31:27123013-27123103` into the location box to read the genotypes
-around codon 40, the rows grouped by category down the left edge.
+Type `chr31:27122805-27122834 chr31:27123013-27123103` into the location box,
+which puts an intronic SNV beside codon 40.
 
-<Figure src="/img/protein/sod1_dog10k.png" caption="Dog10K genotypes under SOD1, one row per canid, colored down the left edge by category." />
+<Figure src="/img/protein/sod1_dog10k.png" caption="Dog10K genotypes under SOD1, one row per canid, banded by category. No wolf or coyote carries E40K, which 198 of the 1,920 dogs do, while the intronic SNV runs through every band." />
 
 ## Open the structure on the E40K record
 
@@ -187,7 +189,6 @@ the PDB id and the record for your own:
       "gene": "SOD1",
       "pdbId": "7WX0",
       "variant": "chr31:27123057 G>A",
-      "sideBySide": true,
       "connectedView": { "loc": "chr31:27123013-27123103" }
     }
   ]
@@ -200,7 +201,7 @@ the region in `connectedView.loc`. It then translates the record on that
 transcript, labels the base with the protein change and frames residue 40 on the
 structure.
 
-<Figure src="/img/protein/sod1_e40k_variant.png" caption="SOD1 at codon 40 beside 7WX0, opened on the E40K record. The band on the gene shows the change's label, and the structure labels the residue it has there." />
+<Figure src="/img/protein/sod1_e40k_variant.png" caption="SOD1 opened on the E40K record: the band on codon 40 carries the change's label, and 7WX0 marks lysine 40 in both chains of its dimer." />
 
 ## See also
 

@@ -45,5 +45,17 @@ export const prokkaGenbankSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportWidth: 1000,
     viewportHeight: 900,
+    annotations: [
+      {
+        type: 'text',
+        text: 'Enterohemolysin operon, hlyC to hlyD',
+        fontSize: 18,
+        maxWidth: 200,
+        leader: true,
+        anchor: { text: 'ehxA' },
+        dx: -260,
+        dy: 40,
+      },
+    ],
   },
 ]

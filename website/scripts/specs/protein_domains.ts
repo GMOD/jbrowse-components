@@ -98,5 +98,21 @@ export const proteinDomainsSpecs: ScreenshotSpec[] = [
     readyTimeout: 60000,
     viewportWidth: 1600,
     viewportHeight: 430,
+    // the gene is on the minus strand, so its first exons are at the right
+    annotations: [
+      {
+        type: 'text',
+        text: 'Shared first exons',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'pfam_domains',
+          row: 'NM_001040277.1',
+          loc: 'NC_037653.1:4,848,270-4,849,198',
+        },
+        dx: -170,
+        dy: 0,
+      },
+    ],
   },
 ]

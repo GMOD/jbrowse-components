@@ -16,7 +16,9 @@ import type {
 //   HBB rs334 (codon 7 GAG>GTG): 182 het, 1 hom of 3,202 genomes; rs713040
 //   (His3, synonymous) 1,143 het, 1,725 hom. The GWAS filter keeps one row per
 //   trait at the codon.
-//   SOD1 E40K (canFam4): no wolf or coyote carries it; 198 of 1,987 dogs do.
+//   SOD1 E40K (canFam4): no wolf or coyote carries it; 198 of the 1,920 dogs
+//   (breed, village, mixed) do. The intronic SNV at chr31:27,122,819 is in 62
+//   of 63 wolves and all 4 coyotes.
 //   AGL11 codon 197: Arg in Pinot Noir, Leu in A0A217EJJ0 (cv. Sultanina);
 //   AlphaFold pLDDT 57.6 there.
 
@@ -35,6 +37,8 @@ interface LayoutPanel {
 
 export interface SessionJson {
   layout?: { children: LayoutPanel[] }
+  useWorkspaces?: boolean
+  activePanelId?: string
   views: ViewJson[]
   sessionTracks?: object[]
   highlights?: object[]
@@ -86,6 +90,8 @@ interface SessionOptions {
   pairColor?: object
   highlights?: object[]
   msaReference?: string
+  // keep the genome view alone, for a step that changes only its tracks
+  genomeOnly?: boolean
 }
 
 function linkedSession(
@@ -106,6 +112,7 @@ function linkedSession(
     pairColor,
     highlights,
     msaReference,
+    genomeOnly = false,
   }: SessionOptions,
 ) {
   const session = structuredClone(base)
@@ -160,6 +167,12 @@ function linkedSession(
   if (highlights) {
     session.highlights = highlights
   }
+  if (genomeOnly) {
+    session.views = [lgv]
+    delete session.layout
+    delete session.useWorkspaces
+    delete session.activePanelId
+  }
   return `?config=${encodeURIComponent(config)}&session=encoded-${deflateSync(
     JSON.stringify(session),
   ).toString('base64url')}`
@@ -173,6 +186,13 @@ const READY = {
   tooltip: 'hide',
   viewportWidth: 2000,
   viewportHeight: 1050,
+} satisfies Partial<SessionUrlSpec>
+
+// A figure of the genome view alone, for a step that only adds its tracks
+const READY_GENOME = {
+  readyTimeout: 300000,
+  tooltip: 'hide',
+  viewportWidth: 1500,
 } satisfies Partial<SessionUrlSpec>
 
 const RESET_ZOOM = [
@@ -195,22 +215,6 @@ function hoverAlignment({ dx, dy }: { dx?: number; dy: number }) {
     },
     { type: 'delay' as const, ms: 1500 },
   ]
-}
-
-function structureCallout(text: string, fontSize = 18): Annotation {
-  return {
-    type: 'text',
-    text,
-    maxWidth: 420,
-    fontSize,
-    anchor: {
-      selector: '[data-testid="protein-view-molstar"]',
-      alignX: 'left',
-      alignY: 'top',
-    },
-    dx: 90,
-    dy: 30,
-  }
 }
 
 function codonCallout(
@@ -340,8 +344,6 @@ const DOG10K_TRACK = pageTrack(
 const SOD1_CODON = 'chr31:27123013-27123103'
 const SOD1_E40K = 'chr31:27,123,058'
 const SOD1_CONTROL = 'chr31:27,122,819'
-// A gray wolf amid the wolves and coyotes at the top of the rows
-const SOD1_WILD_CANID = 'CLUPPT000002'
 const SOD1_GENE_TRACK = { trackId: SOD1_GENES, height: 60 }
 
 function sod1Session(options: SessionOptions) {
@@ -396,6 +398,8 @@ function hotspotSession(
   { session: base, gene, hotspots }: HotspotGene,
   region: { start: number; end: number },
   options: Omit<SessionOptions, 'highlights'>,
+  // the hotspots the tutorial has highlighted by this step
+  labels = hotspots.map(h => h.label),
 ) {
   const session = structuredClone(base)
   const [, msa, protein] = session.views as [ViewJson, ViewJson, ViewJson]
@@ -411,10 +415,12 @@ function hotspotSession(
     { row: 'human_query', ...region },
     {
       ...options,
-      highlights: hotspots.map(h => ({
-        ...h,
-        assemblyName: 'hg38',
-      })),
+      highlights: hotspots
+        .filter(h => labels.includes(h.label))
+        .map(h => ({
+          ...h,
+          assemblyName: 'hg38',
+        })),
     },
   )
 }
@@ -517,6 +523,22 @@ const KRAS_DOMAIN_WINDOWS =
   'chr12:25245328-25245372[rev] chr12:25227320-25227364[rev]'
 const KRAS_G12 = 'chr12:25,245,350'
 
+// The grant renewal's figure (grant_callout_sizes.ts) starts from the
+// three-view 1000 Genomes capture the tutorial used to show.
+export const HBB_1000G_THREE_VIEWS: SessionUrlSpec = {
+  mode: 'url',
+  name: 'protein/hbb_1000_genomes',
+  url: hbbSession({
+    tracks: [HBB_GENE_TRACK, { trackId: GWAS_SUBSET, height: 170 }, KG_SORTED],
+    sessionTracks: [GWAS_SUBSET_TRACK, KG_TRACK],
+    msaHeight: 300,
+  }),
+  ...READY,
+  viewportHeight: 1210,
+  actions: hoverAlignment({ dx: 193, dy: 8 }),
+  annotations: kgCallouts(190),
+}
+
 export const proteinVariantSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -529,58 +551,66 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     ],
   },
   {
+    // the step adds genome tracks only, so the alignment and the structure
+    // stay out of frame
     mode: 'url',
     name: 'protein/hbb_gwas_catalog',
     url: hbbSession({
       tracks: [
         HBB_GENE_TRACK,
-        { trackId: GWAS, height: 160 },
-        { trackId: GWAS_SUBSET, height: 170 },
+        { trackId: GWAS, height: 150 },
+        { trackId: GWAS_SUBSET, height: 180 },
       ],
       sessionTracks: [GWAS_SUBSET_TRACK],
+      genomeOnly: true,
     }),
-    ...READY,
-    viewportHeight: 1300,
-    actions: hoverAlignment({ dx: 193, dy: 8 }),
+    ...READY_GENOME,
+    readyText: 'Glycated hemoglobin levels',
+    viewportHeight: 620,
     annotations: [
       {
         type: 'text',
-        text: 'Every GWAS hit at this codon',
+        text: 'Every GWAS record at rs334',
         fontSize: HBB_FONT_SIZE,
         leader: true,
         anchor: { trackId: GWAS, loc: RS334, fracY: 0.5 },
-        dx: -60,
+        dx: -260,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'The strongest record for each trait',
+        fontSize: HBB_FONT_SIZE,
+        maxWidth: 300,
+        leader: true,
+        anchor: { ...MALARIA_GWAS_HIT, alignX: 'left' },
+        dx: -260,
         dy: 0,
       },
     ],
   },
   {
+    // 2 px rows: at auto-fit the 183 carriers of 3,202 genomes are a few px
     mode: 'url',
     name: 'protein/hbb_1000_genomes',
     url: hbbSession({
       tracks: [
         HBB_GENE_TRACK,
-        { trackId: GWAS_SUBSET, height: 170 },
-        KG_SORTED,
+        { ...KG_SORTED, height: 560, rows: { step: 2 } },
       ],
-      sessionTracks: [GWAS_SUBSET_TRACK, KG_TRACK],
-      msaHeight: 300,
+      sessionTracks: [KG_TRACK],
+      genomeOnly: true,
     }),
-    ...READY,
-    viewportHeight: 1210,
-    actions: hoverAlignment({ dx: 193, dy: 8 }),
-    annotations: kgCallouts(190),
+    ...READY_GENOME,
+    readyText: '1000 Genomes',
+    viewportHeight: 800,
+    annotations: kgCallouts(260),
   },
   {
     mode: 'url',
     name: 'protein/hbb_domains_three_views',
     url: hbbSession({
-      tracks: [
-        HBB_GENE_TRACK,
-        { trackId: GWAS_SUBSET, height: 170 },
-        KG_SORTED,
-      ],
-      sessionTracks: [GWAS_SUBSET_TRACK, KG_TRACK],
+      tracks: [HBB_GENE_TRACK],
       loc: `${HBB_CODON_7} ${HBB_EXON_2_START}`,
       msaHeight: 490,
       domains: true,
@@ -592,7 +622,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     // The alignment's columns widen with the viewport, so the hover's dx
     // follows it to column 7.
     viewportWidth: 2300,
-    viewportHeight: 1550,
+    viewportHeight: 1150,
     clicksChange: "close the domain track's legend",
     actions: [
       {
@@ -605,49 +635,22 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'One copy protects against malaria; two cause sickle cell disease',
+        text: 'Glu6: in no domain or site',
         fontSize: HBB_FONT_SIZE,
-        maxWidth: 300,
         leader: true,
-        anchor: MALARIA_GWAS_HIT,
-        dx: 400,
-        dy: -30,
-      },
-      {
-        type: 'text',
-        text: 'Sickle allele carriers, nearly all with one copy',
-        fontSize: HBB_FONT_SIZE,
-        maxWidth: 300,
-        leader: true,
-        anchor: SICKLE_CARRIER,
+        anchor: { trackId: HBB_DOMAINS, loc: RS334, fracY: 0.3 },
         dx: 200,
-        dy: 40,
+        dy: 60,
       },
       {
         type: 'text',
-        text: 'No heme or interface site at glutamate 6',
+        text: 'Val6 docks into the next tetramer',
         fontSize: HBB_FONT_SIZE,
-        maxWidth: 340,
-        leader: true,
-        anchor: {
-          selector: '[data-testid="msa_canvas"]',
-          alignX: 'left',
-          dx: 92,
-          alignY: 'top',
-          dy: 152,
-        },
-        dx: 25,
-        dy: -250,
-      },
-      {
-        type: 'text',
-        text: 'Valine 6 docks into a pocket on the next tetramer, stringing haemoglobin S into fibres',
-        fontSize: HBB_FONT_SIZE,
-        maxWidth: 420,
+        maxWidth: 300,
         leader: true,
         anchor: { residue: 'H:6' },
-        dx: 20,
-        dy: 470,
+        dx: 200,
+        dy: 160,
       },
     ],
   },
@@ -665,49 +668,52 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         'SOD1',
         SOD1_E40K,
       ),
-      structureCallout(
-        'Lys40 outlined in pink: 7WX0 is the E40K protein itself',
-      ),
+      {
+        type: 'text',
+        text: 'Lys40: 7WX0 is the E40K protein',
+        fontSize: 18,
+        leader: true,
+        anchor: { residue: 'A:40' },
+        dx: -160,
+        dy: -170,
+      },
     ],
   },
   {
+    // the step adds a genome track only; `facet` bands the rows by the
+    // sheet's category, so the wolf rows can be pointed at
     mode: 'url',
     name: 'protein/sod1_dog10k',
     url: sod1Session({
       loc: `chr31:27122805-27122834 ${SOD1_CODON}`,
       tracks: [
         SOD1_GENE_TRACK,
-        {
-          trackId: DOG10K,
-          type: 'LinearVariantDisplay',
-          height: 640,
-        },
+        { trackId: DOG10K, type: 'LinearVariantDisplay', height: 900 },
       ],
       sessionTracks: [DOG10K_TRACK],
-      msaHeight: 300,
-      msaReference: 'dog_query',
+      genomeOnly: true,
     }),
-    ...READY,
-    viewportHeight: 1300,
-    actions: RESET_ZOOM,
+    ...READY_GENOME,
+    readyText: 'Dog10K SNVs at SOD1',
+    viewportHeight: 1150,
     annotations: [
       {
         type: 'text',
-        text: 'E40K: no wolf or coyote carries it',
-        fontSize: 18,
+        text: 'No wolf carries E40K',
+        fontSize: 20,
         leader: true,
-        anchor: { trackId: DOG10K, row: SOD1_WILD_CANID, loc: SOD1_E40K },
-        dx: -80,
-        dy: 120,
+        anchor: { trackId: DOG10K, row: 'Wolf', loc: SOD1_E40K },
+        dx: 260,
+        dy: 40,
       },
       {
         type: 'text',
-        text: 'Intronic SNV, in every category',
-        fontSize: 18,
+        text: 'Wolves carry this intronic SNV',
+        fontSize: 20,
         leader: true,
-        anchor: { trackId: DOG10K, loc: SOD1_CONTROL, fracY: 0.5 },
-        dx: 120,
-        dy: 0,
+        anchor: { trackId: DOG10K, row: 'Wolf', loc: SOD1_CONTROL },
+        dx: 260,
+        dy: 120,
       },
     ],
   },
@@ -722,16 +728,44 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
           gene: 'SOD1',
           pdbId: '7WX0',
           variant: 'chr31:27123057 G>A',
-          sideBySide: true,
           connectedView: { loc: SOD1_CODON },
         },
       ],
     }),
     ...READY,
     readySelector: '[data-testid="protein-view-ready"]',
-    viewportWidth: 1600,
-    viewportHeight: 870,
+    viewportWidth: 1500,
+    viewportHeight: 1100,
     actions: [PARK_CURSOR],
+    annotations: [
+      {
+        type: 'text',
+        text: 'E40K, labelled on codon 40',
+        fontSize: 20,
+        leader: true,
+        anchor: { text: 'E40K' },
+        dx: 220,
+        dy: 30,
+      },
+      {
+        type: 'text',
+        text: 'Lys40, chain A',
+        fontSize: 20,
+        leader: true,
+        anchor: { residue: 'A:40' },
+        dx: -220,
+        dy: -80,
+      },
+      {
+        type: 'text',
+        text: 'Lys40, chain B',
+        fontSize: 20,
+        leader: true,
+        anchor: { residue: 'B:40' },
+        dx: -220,
+        dy: 80,
+      },
+    ],
   },
   {
     mode: 'url',
@@ -774,6 +808,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     ],
   },
   {
+    // G12 and G13 only: the page highlights Q61 a step later
     mode: 'url',
     name: 'protein/kras_codon_hover',
     url: hotspotSession(
@@ -781,13 +816,14 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
       { start: 1, end: 31 },
       {
         loc: KRAS_G12_WINDOW,
-        tracks: [HG38_GENE_TRACK, CLINVAR_TRACK],
+        tracks: [HG38_GENE_TRACK, { ...CLINVAR_TRACK, height: 170 }],
         msaHeight: 420,
       },
+      ['G12', 'G13'],
     ),
     ...READY,
-    viewportWidth: 2300,
-    viewportHeight: 1150,
+    viewportWidth: 1900,
+    viewportHeight: 1000,
     actions: hoverCodon(KRAS_G12),
     annotations: [residueCallout('Cys12 beside sotorasib', 'A:12', 160, 260)],
   },
@@ -806,5 +842,20 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     ),
     ...domainFigure('KRAS', KRAS_G12, 110),
     viewportHeight: 1220,
+    annotations: [
+      {
+        type: 'text',
+        text: 'Switch II on the gene',
+        fontSize: HOTSPOT_FONT_SIZE,
+        leader: true,
+        anchor: {
+          trackId: 'msaview-domains-msa-KRAS',
+          feature: 'Switch II region',
+        },
+        dx: 120,
+        dy: 90,
+      },
+      residueCallout('Switch II on 6OIM', 'A:65', -260, 200),
+    ],
   },
 ]
