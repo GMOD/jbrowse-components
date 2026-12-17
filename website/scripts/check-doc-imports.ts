@@ -428,60 +428,28 @@ function scanRelativeAnchors(path: string, lines: string[]): Problem[] {
 // it still exists somewhere. That is enough to catch renames, which is the
 // failure that actually happens.
 //
-// Scoped to developer_guides plus the agent docs that state current API
-// (ARCHITECTURE.md, DISPLAY_PIPELINE.md, ARCHITECTURAL_LIMITS.md): the tutorials and
-// FAQ are full of gene symbols (`CDKN2A`), accession IDs, and third-party type
-// names that legitimately don't appear in this repo. The rest of agent-docs is
-// exempt because the ADRs deliberately record superseded
-// names — but those three declare themselves the canonical *current* spec, so
-// that exemption is the opposite of what it wants. It named `renderProps` as
-// the live precedent for the `rpcProps()`/`gpuProps()` super-capture pattern
-// for however long after the server-side block system that owned `renderProps`
-// was deleted, because a camelCase claim matched no pattern here.
-//
-// agent-docs/reference/ was scanned once to see whether the exemption should be
-// narrowed per-doc, and it should not. Of the identifiers it names that no
-// source file has, all but three were deliberate — "the retired
-// `FeatureRendererType` path", "`BaseLinearDisplayComponent` ... are all gone",
-// `hasRects`/`hasLines` offered as the shape a renderer must NOT cache. That
-// "it used to be X, and here is why it isn't" idiom is most of what those docs
-// are *for*, so an allowlist would grow past the drift it catches, one entry per
-// sentence. The three that were real drift (a chord component, a clustering
-// action, a context-menu anchor — each also wrong about more than its name) were
-// fixed directly. Re-run the scan after a big refactor rather than wiring it up.
-//
-// Re-run 2026-08-15: ~120 unresolved identifiers, and the exemption still holds.
-// Two classes account for nearly all of them, and neither is drift — the
-// "deleted on purpose" idiom above (a reference doc listing removed names "so a
-// reader doesn't go looking for them"), and symbols belonging to a DIFFERENT
-// repo, since several of these docs are
-// about a boundary with one: `@gmod/bam`'s and `@gmod/cram`'s options, and the
-// graph plugin's launcher, which lives in jbrowse-plugin-graphgenomeviewer.
-// One real find: the former CONFIG_PATTERN "Key functions" table listed a
-// `createRenderConfigContext` that no longer exists, which is the one shape the
-// exemption is genuinely bad at — a table of CURRENT API, where the idiom that
-// justifies the exemption cannot apply.
-const SYMBOL_DIRS = [join(docsDir, 'developer_guides')]
-// The one guide in that directory whose subject is names that no longer exist.
-// A migration guide is the "it used to be X, and here is why it isn't" idiom
-// end to end -- the removed renderer registry, the dockview seam, the lollipop
-// display -- so an allowlist entry per sentence is the outcome the exemption
-// for agent-docs/reference/ was written to avoid. The page carries no claim
-// about current API that this check could defend: what it says about live
-// symbols it says through links to the guides that own them.
+// Scoped to developer_guides, ARCHITECTURE.md, agent-docs/reference/ and every
+// CLAUDE.md: the docs that state current API. The tutorials and FAQ are full of
+// gene symbols (`CDKN2A`), accession IDs and third-party names, and ideas/ and
+// the ADRs record proposed or superseded names (the Accepted ADRs get their own
+// past-tense-aware check, check-adr-claims.ts). A reference doc naming a gone
+// symbol on purpose lists it in DOC_ABSENT_ON_PURPOSE; one naming something
+// that is not ours lists it in REFERENCE_NOT_OURS.
+const SYMBOL_DIRS = [
+  join(docsDir, 'developer_guides'),
+  join(repoRoot, 'agent-docs', 'reference'),
+]
+// Two pages whose subject is names that no longer exist: the v5 migration guide
+// and the plugin ABI ledger. An allowlist entry per sentence would be the whole
+// page, and what they say about live symbols they say through links.
 const SYMBOL_EXEMPT_FILES = new Set([
   join(docsDir, 'developer_guides', 'upgrading_v5.md'),
+  join(repoRoot, 'agent-docs', 'reference', 'PLUGIN_ABI_STABILITY.md'),
 ])
-const SYMBOL_FILES = new Set([
-  join(repoRoot, 'agent-docs', 'ARCHITECTURE.md'),
-  join(repoRoot, 'agent-docs', 'reference', 'DISPLAY_PIPELINE.md'),
-  join(repoRoot, 'agent-docs', 'reference', 'ARCHITECTURAL_LIMITS.md'),
-])
-// Every CLAUDE.md is symbol-checked too — see claudeDocs() below for why, and
-// for the baseline. They describe current practice by definition, so the
-// "records superseded names on purpose" exemption that keeps reference/ out
-// does not apply to them.
-const isClaudeDoc = (path: string) => path.endsWith('/CLAUDE.md')
+const SYMBOL_FILES = new Set([join(repoRoot, 'agent-docs', 'ARCHITECTURE.md')])
+// Every CLAUDE.md and skill page is symbol-checked too — see instructionDocs().
+const isClaudeDoc = (path: string) =>
+  path.endsWith('/CLAUDE.md') || path.includes('/.claude/skills/')
 // PascalCase, plus camelCase with an internal capital. The internal capital is
 // what keeps this from flagging ordinary backticked prose (`true`, `undefined`,
 // `error`) while still catching `renderProps`, `canvasWidthPx`, `isCacheValid`.
@@ -516,11 +484,12 @@ const isClaudeDoc = (path: string) => path.endsWith('/CLAUDE.md')
 // what `codeOf` (codeOf.ts) fixed.
 const TICKED_SYMBOL =
   /`([A-Z][A-Za-z0-9]{4,}|[a-z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)[`(]/g
-// Two placeholder conventions, both standing in for a name the reader supplies:
-// `My*` in the guides (`MyAdapterConfig`, `MyPlugin`), and `Xxx` as an infix in
-// the architecture spec, where a rule holds across a family of per-plugin
-// symbols (`GpuXxxRenderer`, `drawXxxToCtx`, `XxxSvgBody`).
-const PLACEHOLDER = /^My[A-Z]|Xxx/
+// Three placeholder conventions, all standing in for a name the reader
+// supplies: `My*` in the guides (`MyAdapterConfig`, `MyPlugin`), `Xxx` as an
+// infix in the architecture spec, where a rule holds across a family of
+// per-plugin symbols (`GpuXxxRenderer`, `drawXxxToCtx`, `XxxSvgBody`), and a
+// leading `X` in the root CLAUDE.md (`XSelf`).
+const PLACEHOLDER = /^My[A-Z]|Xxx|^X[A-Z][a-z]/
 // Symbols a doc names in order to say they are *gone* or must not be written.
 // Their absence from the tree is the claim, so absence must not fail the check.
 // Keep each entry pinned to the sentence that needs it — if that sentence goes,
@@ -559,7 +528,31 @@ const DOC_THIRD_PARTY = new Set([
   // ARCHITECTURAL_LIMITS.md §"A canvas past the backing-store caps draws at reduced resolution": the DOMException the browser throws, quoted because the guard
   // exists to keep it from being thrown. The name is the browser's.
   'InvalidStateError',
+  // website/scripts/CLAUDE.md: the esbuild option behind tsx that breaks
+  // page.evaluate'd functions.
+  'keepNames',
 ])
+
+// Names in agent-docs/reference/ that are not identifiers in our source: a
+// dependency's, the platform's, a tool's, or a file name. The value says whose.
+const REFERENCE_NOT_OURS: Record<string, string> = {
+  ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX: 'Node error code',
+  ELECTRON_OVERRIDE_DIST_PATH: 'Electron environment variable',
+  webpackChunkName: 'webpack magic comment',
+  allFunctionsCalledOnLoad: 'V8 compile-hint magic comment',
+  JEST_IMAGE_SNAPSHOT_TRACK_OBSOLETE:
+    'jest-image-snapshot environment variable',
+  HttpVersion: 'AWS CloudFront config key (HOSTING.md)',
+  CachePolicyId: 'AWS CloudFront config key (HOSTING.md)',
+  E12EBG02P68TDO: 'CloudFront distribution id (HOSTING.md)',
+  ERR_CERT_COMMON_NAME_INVALID: 'Chrome net error (HOSTING.md)',
+  POOL_MIN_DECOMPRESSED_BYTES: '@gmod/bgzf-filehandle constant',
+  Uint32: 'the JS typed-array element type',
+  CustomC: "MST's creation-type parameter",
+  TS2307: 'TypeScript diagnostic code',
+  schemaTests: 'a jbrowse-web test directory, not a symbol',
+  publicApi: 'the publicApi.test.ts file name, not a symbol',
+}
 
 // Build output, which must not contribute symbols. `esm/` holds a `.d.ts` per
 // module and so matched the old `.tsx?$` filter: a symbol deleted from `src/`
@@ -658,13 +651,16 @@ function scanSymbols(path: string, lines: string[]): Problem[] {
           !PLACEHOLDER.test(id) &&
           !DOC_ABSENT_ON_PURPOSE.has(id) &&
           !DOC_THIRD_PARTY.has(id) &&
+          !(
+            id in REFERENCE_NOT_OURS && path.includes('/agent-docs/reference/')
+          ) &&
           !symbolCache!.has(id)
         ) {
           problems.push({
             file: path,
             line: i + 1,
             specifier: id,
-            reason: `no such identifier in packages/plugins/products/example-plugins`,
+            reason: `no such identifier in the source tree`,
           })
         }
       }
@@ -826,25 +822,28 @@ function isPointInTimeDoc(file: string) {
     // was `name === 'OTHER_IDEAS.md'` until that file was exploded into one doc
     // per proposal; the exemption follows the directory
     file.includes('/agent-docs/ideas/') ||
-    file.includes('/agent-docs/architecture-decision-records/') ||
     name.endsWith('_PLAN.md')
   )
 }
 
-// The CLAUDE.md files scattered through packages/plugins/products. They are the
-// highest-traffic docs in the tree — loaded into an agent's context by being in
-// the directory, rather than opened deliberately — and until now the only ones
-// nothing checked at all, since they live outside both website/docs and
-// agent-docs. A stale name in one misleads every session that touches that
-// directory, which is the worst reach-per-error ratio here.
-//
-// Scanned at a measured baseline of zero: 25 files, five apparent claims, all
-// five legitimate (two jest config keys, a tsx option, an elided method name
-// since written out in full, and one deliberate past-tense mention below).
-function claudeDocs() {
-  return ['packages', 'plugins', 'products', 'example-plugins'].flatMap(base =>
-    walkFiles(join(repoRoot, base), n => n === 'CLAUDE.md', BUILD_DIRS),
-  )
+// Every tracked CLAUDE.md outside the two doc trees, and every tracked skill
+// page. They are loaded into an agent's context by being in the directory or by
+// a trigger rather than opened deliberately, so a stale name in one misleads
+// every session that touches it. Listed from git so a new one is covered by
+// existing, and so a nested worktree's copies are not.
+function instructionDocs() {
+  const listed = spawnSync(
+    'git',
+    ['ls-files', '--', '*CLAUDE.md', '.claude/skills/*.md'],
+    { cwd: repoRoot, encoding: 'utf8' },
+  ).stdout
+  return listed
+    .split('\n')
+    .filter(Boolean)
+    .map(rel => join(repoRoot, rel))
+    .filter(
+      f => isFile(f) && !f.startsWith(docsDir) && !f.startsWith(agentDocsDir),
+    )
 }
 
 // Read each doc once; imports are checked everywhere, prose paths only in
@@ -853,7 +852,7 @@ const isDoc = (name: string) => /\.mdx?$/.test(name)
 const problems = [
   ...walkFiles(docsDir, isDoc),
   ...walkFiles(agentDocsDir, isDoc),
-  ...claudeDocs(),
+  ...instructionDocs(),
 ].flatMap(file => {
   if (isPointInTimeDoc(file)) {
     return []

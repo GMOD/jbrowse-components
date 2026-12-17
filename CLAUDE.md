@@ -45,8 +45,9 @@ exists, the rule leaves this file — lint (`no-restricted-syntax` in
 - **Worker side, use `regions[]` as given** — `renameRegionsIfNeeded` already
   renamed them.
 - An assembly name off a track config must be canonical
-  (`canonicalAssemblyNames`) **and** present (`assemblyManager.has`). Compare
-  two with `isSameAssemblyName` (`reference/VIEW_INIT.md`).
+  (`canonicalAssemblyNames`) **and** present (`assemblyManager.has`)
+  (`reference/VIEW_INIT.md`). Compare two with `isSameAssemblyName`
+  (`packages/core/src/util/tracks.ts`).
 - **Resolve an assembly name before the RPC** — a worker has no assembly
   manager.
 

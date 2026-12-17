@@ -23,6 +23,7 @@
 // carries the other with its reason.
 //
 // Run: `pnpm check-agent-doc-types`, or the root `pnpm check-docs`.
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -33,7 +34,13 @@ import { docsDir, repoRoot } from './paths.ts'
 // The pages and strings an agent reads: every page the `docs` tool serves — off
 // the declaration the server itself reads, so a topic added there is checked
 // without touching this list — plus the pages and strings that reach an agent by
-// another route.
+// another route, every tracked skill page among them.
+const skillPages = spawnSync('git', ['ls-files', '--', '.claude/skills/*.md'], {
+  cwd: repoRoot,
+  encoding: 'utf8',
+})
+  .stdout.split('\n')
+  .filter(Boolean)
 const SOURCES = [
   ...Object.values(DOC_TOPICS).map(t => t.file),
   'website/docs/agents.md',
@@ -41,7 +48,7 @@ const SOURCES = [
   'products/jbrowse-desktop/electron/mcp/toolDefinitions.ts',
   'products/jbrowse-desktop/electron/mcp/README.md',
   'packages/app-core/src/JbApi/jbApi.ts',
-  '.claude/skills/jbrowse-mcp/SKILL.md',
+  ...skillPages,
 ]
 
 // A name with no generated page that is still correct to print. Each entry
