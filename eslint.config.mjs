@@ -227,6 +227,21 @@ const noFileExtensionRegex = {
 // both RPC-handle guards, in the two places most likely to call an RPC. Neither
 // scope violates them today, so nothing was reported; that is the point. A block
 // carving out one rule filters this list rather than rebuilding it.
+const noDynamicTreeSidebar = {
+  selector: "ImportExpression[source.value='@jbrowse/tree-sidebar']",
+  message:
+    'Do not `import()` @jbrowse/tree-sidebar: the barrel is also imported statically, so the rest of it lands in an async chunk (608KB against 539KB).',
+}
+const noBareDevicePixelRatio = {
+  name: 'devicePixelRatio',
+  message:
+    'Take the pixel ratio from `getDpr()` (@jbrowse/render-core/canvas2dUtils), which caps it at 2 so every canvas and its uniforms agree.',
+}
+const noCliGlobalFetch = {
+  name: 'fetch',
+  message:
+    "Import `fetch` from './cliFetch.ts', so a test's `jest.mock('../cliFetch')` intercepts it; the global `fetch` hits the real API.",
+}
 const sourceRestrictedSyntax = [
   ...restrictedSyntax,
   ...displayRestrictedSyntax,
@@ -237,6 +252,7 @@ const sourceRestrictedSyntax = [
   noUnexplainedUntracked,
   noFileExtensionRegex,
   noRemoteStat,
+  noDynamicTreeSidebar,
   ...noHtmlStitching,
 ]
 
@@ -679,6 +695,35 @@ export default defineConfig(
     ignores: ['**/*.test.{ts,tsx}', '**/tests/**', '**/browser-tests/**'],
     rules: {
       'no-restricted-syntax': ['error', ...sourceRestrictedSyntax],
+    },
+  },
+  // `no-restricted-globals` lives in these two blocks only, and the second
+  // re-lists the first's entry: a later block overrides the rule for its files.
+  {
+    files: ['packages/*/src/**', 'plugins/*/src/**', 'products/*/src/**'],
+    ignores: [
+      '**/*.test.{ts,tsx}',
+      '**/tests/**',
+      '**/browser-tests/**',
+      'packages/render-core/src/canvas2dUtils.ts',
+    ],
+    rules: {
+      'no-restricted-globals': ['error', noBareDevicePixelRatio],
+    },
+  },
+  {
+    files: ['products/jbrowse-cli/src/**'],
+    ignores: [
+      '**/*.test.{ts,tsx}',
+      '**/tests/**',
+      'products/jbrowse-cli/src/cliFetch.ts',
+    ],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        noBareDevicePixelRatio,
+        noCliGlobalFetch,
+      ],
     },
   },
   // Where an extension regex is not a copy of the format table: the table

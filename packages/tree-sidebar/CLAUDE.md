@@ -36,5 +36,3 @@
 - Paint over rows through `TrackOverlayPortal`. A display sits in
   `contain: strict`, so no `z-index` escapes the view's masks. The picking box
   and resize handle stay inline, where `RowsPanel` binds its wheel listener.
-- Don't `import()` this barrel: it is also imported statically, so the rest of
-  it lands in an async chunk (608KB against 539KB).

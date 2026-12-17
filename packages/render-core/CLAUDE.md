@@ -37,8 +37,6 @@ a worker strand → `flipX` before it becomes left/right; `bpRangeX` →
 
 - **Position DOM overlays from `model.scrollTop`, as the GPU canvas does**
   (`ScrollLockedOverlay`); a native `overflow:auto` tears labels from glyphs.
-- **Take the pixel ratio from `getDpr()`** (capped at 2), not bare
-  `devicePixelRatio`.
 - **Write uniforms with the `writeUniforms` packer, or offset-pokes** where
   writes are incremental (alignments only). A poke left out redraws last frame's
   value.
