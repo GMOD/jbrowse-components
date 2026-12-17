@@ -1,0 +1,42 @@
+{
+  "assemblies": [
+    {
+      "name": "volvox",
+      "uri": "../volvox/volvox.fa"
+    }
+  ],
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes.sorted.gff3",
+      "name": "Genes",
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "genes.sorted.gff3.gz"
+      },
+      "assemblyNames": ["volvox"]
+    },
+    {
+      "type": "AlignmentsTrack",
+      "trackId": "reads",
+      "name": "Reads",
+      "uri": "../volvox/volvox-sorted.bam",
+      "assemblyNames": ["volvox"]
+    },
+    {
+      "type": "VariantTrack",
+      "trackId": "variants.vcf",
+      "name": "Variants",
+      "uri": "../volvox/volvox.filtered.vcf.gz",
+      "assemblyNames": ["volvox"]
+    }
+  ],
+  "aggregateTextSearchAdapters": [
+    {
+      "type": "TrixTextSearchAdapter",
+      "textSearchAdapterId": "volvox-index",
+      "uri": "trix/volvox.ix",
+      "assemblyNames": ["volvox"]
+    }
+  ]
+}

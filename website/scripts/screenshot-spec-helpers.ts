@@ -19,6 +19,7 @@ import { displaySettled, encodeSessionSpec } from '@jbrowse/browser-test-utils'
 import type { Annotation, ScreenshotAction } from './screenshot-spec-types.ts'
 
 export const VOLVOX = 'test_data/volvox/config.json'
+export const QUICKSTART = 'test_data/volvox_quickstart/config.json'
 // HG002 ultralong ONT BAM (the same file the DEMO_CONFIG hg002_nanopore track
 // points at). Used to build the two HP-grouped session subtracks the smalldel
 // group-by figure renders.

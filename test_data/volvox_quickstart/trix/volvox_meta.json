@@ -1,0 +1,15 @@
+{
+  "dateCreated": "2026-12-17T17:43:39.988Z",
+  "tracks": [
+    {
+      "trackId": "genes.sorted.gff3",
+      "attributesIndexed": ["Name", "ID", "symbol", "gene", "locus_tag"],
+      "excludedChildTypes": ["exon", "CDS"],
+      "adapterConf": {
+        "type": "Gff3TabixAdapter",
+        "uri": "genes.sorted.gff3.gz"
+      }
+    }
+  ],
+  "assemblyNames": ["volvox"]
+}

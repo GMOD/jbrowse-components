@@ -41,19 +41,6 @@ function potatoTrack(trackId: string, name: string) {
 export const variantsSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
-    name: 'volvox_variants',
-    url: lgvSession(VOLVOX, {
-      assembly: 'volvox',
-      loc: 'ctgA:5000-10000',
-      tracks: ['volvox_test_vcf'],
-    }),
-    viewportWidth: 1000,
-    viewportHeight: 550,
-    readyText: 'ctgA',
-  },
-
-  {
-    mode: 'url',
     name: 'variant_with_pileup',
     url: lgvSession(VOLVOX, {
       assembly: 'volvox',

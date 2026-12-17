@@ -1,0 +1,9 @@
+apple2 ["ctgA%3A13000..17200"|"genes.sorted.gff3"|"Apple2"|"cds-Apple2"],1
+apple3 ["ctgA%3A17400..23000"|"genes.sorted.gff3"|"Apple3"|"rna-Apple3"],1
+apple4 ["ctgA%3A10000..11500"|"genes.sorted.gff3"|"Apple4"],1
+cds-apple2 ["ctgA%3A13000..17200"|"genes.sorted.gff3"|"Apple2"|"cds-Apple2"],1
+eden ["ctgA%3A1050..9000"|"genes.sorted.gff3"|"EDEN"|"EDEN"],1
+eden.1 ["ctgA%3A1050..9000"|"genes.sorted.gff3"|"EDEN.1"|"EDEN.1"],1
+eden.2 ["ctgA%3A1050..9000"|"genes.sorted.gff3"|"EDEN.2"|"EDEN.2"],1
+eden.3 ["ctgA%3A1300..9000"|"genes.sorted.gff3"|"EDEN.3"|"EDEN.3"],1
+rna-apple3 ["ctgA%3A17400..23000"|"genes.sorted.gff3"|"Apple3"|"rna-Apple3"],1

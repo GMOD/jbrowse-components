@@ -4,6 +4,7 @@ import { SPLIT_VIEW_LINK_LABEL } from '../../../plugins/variants/src/VariantFeat
 import {
   DEMO_CONFIG,
   HG38_RMSK_TRACK,
+  QUICKSTART,
   RUBBERBAND,
   TRACK_SELECTOR,
   VOLVOX,
@@ -1717,23 +1718,73 @@ export const uiSpecs: ScreenshotSpec[] = [
     actions: [...openAssemblyManager(), { type: 'delay', ms: 1500 }],
   },
 
+  // The quickstart_web walkthrough's own files, so a reader's browser matches
+  // the picture.
   {
     mode: 'url',
-    name: 'sample_config',
-    url: sessionSpec(VOLVOX, {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'volvox',
-          loc: 'ctgA:1-50000',
-          tracklist: true,
-        },
-      ],
+    name: 'quickstart/finished',
+    url: lgvSession(QUICKSTART, {
+      assembly: 'volvox',
+      loc: 'ctgA:1-20000',
+      tracks: ['genes.sorted.gff3', 'reads', 'variants.vcf'],
+      tracklist: true,
+    }),
+    viewportWidth: 1200,
+    viewportHeight: 790,
+    readyText: 'EDEN',
+    readySelector: TRACK_SELECTOR,
+  },
+
+  {
+    mode: 'url',
+    name: 'quickstart/track_selector',
+    url: lgvSession(QUICKSTART, {
+      assembly: 'volvox',
+      loc: 'ctgA',
+      tracklist: true,
     }),
     viewportWidth: 1000,
-    viewportHeight: 600,
+    viewportHeight: 330,
     readyText: 'ctgA',
     readySelector: TRACK_SELECTOR,
+    annotations: [
+      { type: 'box', anchor: { text: 'Open track selector' } },
+      {
+        type: 'text',
+        text: 'Tick a track to show it',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          selector: '[data-testid="htsTrackLabel-Tracks,variants.vcf"]',
+        },
+        dx: 60,
+        dy: 55,
+      },
+    ],
+  },
+
+  {
+    mode: 'url',
+    name: 'quickstart/search',
+    // Starts away from EDEN, whose floating label would otherwise match the
+    // search option's text.
+    url: lgvSession(QUICKSTART, {
+      assembly: 'volvox',
+      loc: 'ctgA:30,000..40,000',
+      tracks: ['genes.sorted.gff3'],
+    }),
+    viewportWidth: 1000,
+    viewportHeight: 330,
+    readyText: 'ctgA',
+    actions: [
+      {
+        type: 'type',
+        selector: 'input[placeholder="Search for location"]',
+        value: 'EDEN',
+        clear: true,
+      },
+      { type: 'waitForText', text: 'EDEN.1' },
+    ],
   },
 
   {

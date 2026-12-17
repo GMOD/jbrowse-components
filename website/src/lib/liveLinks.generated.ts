@@ -132,7 +132,6 @@ export const figureLiveRefs: Record<string, string> = {
   "alphagenome2/ets2_enhancer_atac": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Falphagenome2_singlecell%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr21%3A39%2C094%2C486-39%2C094%2C785%22%2C%22type%22%3A%22LinearGenomeView%22%2C%22highlight%22%3A%5B%7B%22assemblyName%22%3A%22hg38%22%2C%22refName%22%3A%22chr21%22%2C%22start%22%3A39094635%2C%22end%22%3A39094636%2C%22label%22%3A%22rs2836882%22%7D%5D%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ets2_ibd_credible_set%22%2C%22height%22%3A60%7D%2C%7B%22trackId%22%3A%22ag2_ets2_atac_reference%22%2C%22height%22%3A240%7D%2C%7B%22trackId%22%3A%22ag2_ets2_atac_change%22%2C%22height%22%3A240%7D%2C%7B%22trackId%22%3A%22pbmc5k_scatac_monocytes_hg38%22%2C%22height%22%3A100%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "alphagenome2/ets2_enhancer_ism": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Falphagenome2_singlecell%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr21%3A39%2C094%2C602-39%2C094%2C686%22%2C%22type%22%3A%22LinearGenomeView%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22hg38-refseq%22%2C%22forward%22%3A%7B%22show%22%3Atrue%7D%2C%22reverse%22%3A%7B%22show%22%3Afalse%7D%2C%22translation%22%3A%7B%22show%22%3Afalse%7D%2C%22height%22%3A30%7D%2C%7B%22trackId%22%3A%22ets2_ibd_credible_set%22%2C%22height%22%3A40%7D%2C%7B%22trackId%22%3A%22ag2_ets2_ism%22%2C%22height%22%3A80%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "gene_prediction_merge": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr22%3A49%2C987%2C402-50%2C067%2C759%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22tiberius_grch38%22%2C%22height%22%3A90%7D%2C%7B%22trackId%22%3A%22gencode_47%22%2C%22filter%22%3A%5B%22geneLike%22%5D%2C%22height%22%3A150%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "volvox_variants": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A5000-10000%22%2C%22tracks%22%3A%5B%22volvox_test_vcf%22%5D%7D%5D%7D&sessionName=Screenshot",
   "variant_with_pileup": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A14439-14515%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22volvox_filtered_vcf%22%2C%22height%22%3A60%7D%2C%22volvox_cram_alignments%22%5D%7D%5D%7D&sessionName=Screenshot",
   "variants/consequence_impact_1000g": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%221%3A155%2C015%2C000-155%2C035%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%221000g_chr1_snpeff_consequence%22%2C%22height%22%3A500%2C%22runClustering%22%3Atrue%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "variants/population_1000genomes": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%221%3A155%2C000%2C000-155%2C050%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%221kGP_high_coverage_Illumina.chr1.filtered.SNV_INDEL_SV_phased_panel.vcf%22%2C%22height%22%3A500%7D%5D%7D%5D%7D&sessionName=Screenshot",
@@ -240,7 +239,9 @@ export const figureLiveRefs: Record<string, string> = {
   "plugin_store_keep": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-20000%22%7D%5D%7D&sessionName=Screenshot",
   "lgv_assembly": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%5D%7D&sessionName=Screenshot",
   "add_hg38_assembly": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%5D%7D&sessionName=Screenshot",
-  "sample_config": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-50000%22%2C%22tracklist%22%3Atrue%7D%5D%7D&sessionName=Screenshot",
+  "quickstart/finished": "?config=test_data%2Fvolvox_quickstart%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-20000%22%2C%22tracks%22%3A%5B%22genes.sorted.gff3%22%2C%22reads%22%2C%22variants.vcf%22%5D%2C%22tracklist%22%3Atrue%7D%5D%7D&sessionName=Screenshot",
+  "quickstart/track_selector": "?config=test_data%2Fvolvox_quickstart%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%22%2C%22tracklist%22%3Atrue%7D%5D%7D&sessionName=Screenshot",
+  "quickstart/search": "?config=test_data%2Fvolvox_quickstart%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A30%2C000..40%2C000%22%2C%22tracks%22%3A%5B%22genes.sorted.gff3%22%5D%7D%5D%7D&sessionName=Screenshot",
   "hierarchical/collapse_toplevelcategories-fs8": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-50000%22%2C%22tracklist%22%3Atrue%7D%5D%7D&sessionName=Screenshot",
   "default_theme": "?config=test_data%2Fvolvox%2Fconfig_theme_default.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-50000%22%2C%22tracklist%22%3Atrue%7D%5D%7D&sessionName=Screenshot",
   "customized_theme": "?config=test_data%2Fvolvox%2Fconfig_theme_custom.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-50000%22%2C%22tracklist%22%3Atrue%7D%5D%7D&sessionName=Screenshot",
@@ -1462,10 +1463,6 @@ export const figureFrames: Record<
     "height": 520,
     "timeout": 90000
   },
-  "volvox_variants": {
-    "width": 1000,
-    "height": 550
-  },
   "variant_with_pileup": {
     "width": 1500,
     "height": 600
@@ -1922,9 +1919,17 @@ export const figureFrames: Record<
     "width": 1500,
     "height": 800
   },
-  "sample_config": {
+  "quickstart/finished": {
+    "width": 1200,
+    "height": 790
+  },
+  "quickstart/track_selector": {
     "width": 1000,
-    "height": 600
+    "height": 330
+  },
+  "quickstart/search": {
+    "width": 1000,
+    "height": 330
   },
   "hierarchical/collapse_toplevelcategories-fs8": {
     "width": 1500,
@@ -3472,6 +3477,7 @@ export const figureCallouts: Record<string, object[]> = {
   "plugin_store": [{"type":"circle","anchor":{"text":"Tools"},"radius":24,"dy":8},{"type":"box","anchor":{"text":"Plugin store"}},{"type":"box","anchor":{"text":"Installed plugins"}}],
   "plugin_store_install": [{"type":"box","anchor":{"selector":"[data-testid=\"installPlugin-MsaView\"]"}}],
   "plugin_store_keep": [{"type":"box","anchor":{"selector":"[data-testid=\"keepPlugin-MsaView\"]"}}],
+  "quickstart/track_selector": [{"type":"box","anchor":{"text":"Open track selector"}},{"type":"text","text":"Tick a track to show it","fontSize":18,"leader":true,"anchor":{"selector":"[data-testid=\"htsTrackLabel-Tracks,variants.vcf\"]"},"dx":60,"dy":55}],
   "chromhmm": [{"type":"box","anchor":{"trackId":"roadmap_chromhmm_multirow_hg19","loc":"chr9:36,833,266-37,034,265"},"pad":2},{"type":"text","text":"B cells: PAX5 transcribed, with genic enhancers","leader":true,"anchor":{"trackId":"roadmap_chromhmm_multirow_hg19","row":"Primary B cells from peripheral blood","loc":"chr9:36,900,000","fracY":0},"dx":-200,"dy":-60}],
   "chromhmm_hoxa_fibroblasts": [{"type":"text","text":"Lung fibroblasts: HOXA1–A7 active","leader":true,"anchor":{"trackId":"roadmap_chromhmm_multirow_hg19","row":"NHLF Lung Fibroblast Primary Cells","loc":"chr7:27,140,000","fracY":0},"dx":60,"dy":-70},{"type":"text","text":"Foreskin fibroblasts: HOXA9–A13 active","leader":true,"anchor":{"trackId":"roadmap_chromhmm_multirow_hg19","row":"Foreskin Fibroblast Primary Cells skin01","loc":"chr7:27,240,000","fracY":0},"dx":-40,"dy":-130}],
   "chromhmm_encode_hoxa": [{"type":"text","text":"Repressed (grey)","fontSize":18,"leader":true,"anchor":{"trackId":"broad_chromhmm_multirow_hg19","row":"K562","loc":"chr7:27,150,000"},"dx":-70,"dy":-125},{"type":"text","text":"Active (red, orange)","fontSize":18,"leader":true,"anchor":{"trackId":"broad_chromhmm_multirow_hg19","row":"HSMM","loc":"chr7:27,215,000"},"dx":260,"dy":-252}],
@@ -3737,6 +3743,7 @@ export const figureClicks: Record<
   "plugin_store_keep": {"change":"install MsaView from the plugin store"},
   "lgv_assembly": {},
   "add_hg38_assembly": {},
+  "quickstart/search": {},
   "hierarchical/collapse_toplevelcategories-fs8": {},
   "assembly_manager": {},
   "hg38_assembly_table": {},

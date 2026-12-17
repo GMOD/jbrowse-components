@@ -6,13 +6,6 @@
     "reviewedAt": "2026-09-14T04:12:52.212Z",
     "hash": "0357638ee6f9cbea6c681664cbf19d7d5a99ab23"
   },
-  "volvox_variants": {
-    "name": "volvox_variants",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T04:12:53.544Z",
-    "hash": "3f990b0c9c08d4a5134ca8957b274355f8801e42"
-  },
   "variant_with_pileup": {
     "name": "variant_with_pileup",
     "status": "good",
@@ -523,12 +516,6 @@
     "status": "good",
     "note": "",
     "reviewedAt": "2026-06-14T14:23:16.208Z"
-  },
-  "sample_config": {
-    "name": "sample_config",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-06-14T14:23:20.630Z"
   },
   "searching_lgv": {
     "name": "searching_lgv",

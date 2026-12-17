@@ -1,206 +1,333 @@
 ---
 title: JBrowse web quick start
 description:
-  Set up a self-hosted JBrowse Web instance and add an assembly and tracks
+  Build a genome browser on your own computer, with a genome, genes, reads and
+  variants, then put it online
 ---
 
-The `@jbrowse/cli` command-line tool sets up a self-hosted JBrowse Web instance:
-download JBrowse, add an assembly and tracks, and serve the result as a folder
-of files on a web server. The same folder opens in
-[JBrowse Desktop](/docs/quickstart_desktop) with no server
-([](/docs/tutorials/cli_desktop)), and [](/docs/embedded_components) puts a view
-in your own web app. An AI agent with a shell, such as Claude Code, can run
-these steps for you: [](/docs/agents_authoring).
+JBrowse Web is a folder of HTML, JavaScript and CSS files that you put in your
+web server's directory, with your data files next to them. You'll build that
+folder on your own computer from small sample files, adding a genome, its genes,
+sequencing reads and variants, then copy it to a web server. The same commands
+work on your own data.
 
-## Four commands
+<Figure caption="The finished browser: genes, sequencing reads and variants along the same stretch of genome, with the track list on the right." src="/img/quickstart/finished.png"/>
 
-Adding an assembly or a track writes an entry to `config.json` and copies the
-data file next to it, so the folder is a self-contained static site: no
-database, no server-side code. The commands need Node.js 18+, samtools and
-tabix, and use placeholder filenames you swap for your own.
+- An **assembly** is the genome itself, the sequence everything else lines up
+  against.
+- A **track** is one data file drawn along the genome, such as a set of genes.
+- **`config.json`** is the file that lists your assemblies and tracks. The
+  `jbrowse` command writes it for you.
+
+## Quick version
+
+If you have samtools and tabix installed, swap in your own filenames. The
+sections below take the same steps one at a time.
 
 ```bash
 npm install -g @jbrowse/cli
-jbrowse create jbrowse2 && cd jbrowse2
+jbrowse create jbrowse2            # download JBrowse into ./jbrowse2
 
-jbrowse add-assembly genome.fa --load copy
+samtools faidx genome.fa
+jbrowse add-assembly genome.fa --load copy --out jbrowse2
 
-samtools index file.bam
-jbrowse add-track file.bam --load copy
+jbrowse sort-gff genes.gff3 | bgzip > genes.sorted.gff3.gz
+tabix genes.sorted.gff3.gz
+jbrowse add-track genes.sorted.gff3.gz --load copy --out jbrowse2
 
-bgzip file.vcf
-tabix file.vcf.gz
-jbrowse add-track file.vcf.gz --load copy
+samtools index reads.bam
+jbrowse add-track reads.bam --load copy --out jbrowse2
 
-jbrowse text-index
-npx serve -S .
+bgzip variants.vcf
+tabix variants.vcf.gz
+jbrowse add-track variants.vcf.gz --load copy --out jbrowse2
+
+jbrowse text-index --out jbrowse2  # search for genes by name
+npx serve jbrowse2                 # preview it at the URL this prints
 ```
 
-## Reproduce it end to end
-
-[`build_quickstart_web.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_quickstart_web.sh)
-runs the same flow against the volvox sample data JBrowse ships, with a FASTA, a
-BAM, a BigWig, a VCF and a GFF3, every input pinned:
+In the browser, click **Open**, then **Open track selector**, and tick your
+tracks. To publish it, copy the folder into your web server's directory, here
+from your computer to a server called `your-server`:
 
 ```bash
-curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_quickstart_web.sh
-bash build_quickstart_web.sh               # builds ./quickstart_web_build/jbrowse2
-npx serve -S quickstart_web_build/jbrowse2 # then open the printed URL
+scp -r jbrowse2 you@your-server:/var/www/html/
 ```
 
 ## Prerequisites
 
-- Node.js 18+, from [NodeSource](https://github.com/nodesource) or
-  [NVM](https://github.com/nvm-sh/nvm) rather than `apt`, which installs old
-  versions
-- [samtools](http://www.htslib.org/): `sudo apt install samtools` or
-  `brew install samtools`
-- [tabix](http://www.htslib.org/doc/tabix.html): `sudo apt install tabix` or
-  `brew install htslib`
-- [bcftools](https://samtools.github.io/bcftools/), optional, for sorting a VCF
+The commands run in a terminal on macOS or Linux, or in
+[WSL](https://learn.microsoft.com/en-us/windows/wsl/install) on Windows.
+
+- Node.js 18.3 or newer, which [NVM](https://github.com/nvm-sh/nvm) installs,
+  since `apt` often has an old version
+- [samtools](http://www.htslib.org/), and `bgzip` and `tabix` from HTSlib
+
+```bash
+sudo apt install samtools tabix   # Debian and Ubuntu
+brew install samtools htslib      # macOS
+```
 
 ## Install and run
 
+Make a folder to work in, install the `jbrowse` command, and download JBrowse
+into a new `jbrowse2` folder:
+
 ```bash
-npm install -g @jbrowse/cli   # or npx @jbrowse/cli in place of jbrowse below
-jbrowse create jbrowse2       # downloads and unzips jbrowse-web
-cd jbrowse2
-npx serve -S .                # http://localhost:3000
+mkdir my-browser
+cd my-browser
+npm install -g @jbrowse/cli
+jbrowse create jbrowse2
 ```
 
-- JBrowse needs a web server; opening `index.html` directly does not work. The
-  `-S` flag makes `serve` follow symlinks, for tracks added with
-  `--load symlink`.
-- Click the sample config to confirm the install works.
-- For production, put the folder in your web server's static directory, such as
-  `/var/www/html/jbrowse2/`.
+If `npm install -g` stops with `EACCES`, Node.js was installed for the whole
+computer, so put `sudo` in front.
 
-<Figure caption="The fresh-install screen JBrowse shows when no config.json is present." src="/img/config_not_found.png"/>
+`jbrowse2` now holds an `index.html` and the files it loads. A browser refuses
+to load them from a double-clicked `index.html`, so preview the folder with a
+small local web server:
 
-<Figure caption="JBrowse with a sample configuration." src="/img/sample_config.png"/>
+```bash
+npx serve jbrowse2
+```
+
+`npx serve` is only for trying things out on your own computer. To publish, you
+[copy the folder to a real web server](#put-it-on-your-web-server).
+
+Open the URL it prints, usually `http://localhost:3000`. You should see this
+page, since there is no `config.json` yet:
+
+<Figure caption="JBrowse is installed and has no data yet." src="/img/config_not_found.png"/>
+
+Leave the server running, and open a second terminal in `my-browser` for the
+rest of the commands.
+
+## Download the sample data
+
+The sample genome is a made-up 56 kb sequence called volvox. Each file is under
+half a megabyte:
+
+```bash
+DATA=https://jbrowse.org/code/jb2/main/test_data
+curl -f $DATA/volvox/volvox.fa -o genome.fa
+curl -f $DATA/volvox_quickstart/genes.gff3 -o genes.gff3
+curl -f $DATA/volvox/volvox-sorted.bam -o reads.bam
+curl -f $DATA/volvox/volvox.filtered.vcf -o variants.vcf
+```
+
+## Add the genome
+
+The genome comes first, because every track belongs to one. `samtools faidx`
+writes a small index, `genome.fa.fai`, that lets JBrowse read any part of the
+sequence without loading all of it:
+
+```bash
+samtools faidx genome.fa
+jbrowse add-assembly genome.fa --name volvox --load copy --out jbrowse2
+```
+
+- `--name` is what the browser calls the genome. Without it, JBrowse uses the
+  filename.
+- `--load copy` copies the file into the JBrowse folder.
+- `--out` says which JBrowse folder to change.
+
+Reload the page. It now offers your genome:
+
+<Figure caption="The new assembly, volvox, ready to open." src="/img/lgv_assembly.png"/>
+
+Click **Open** to see the empty genome. If the page says "Select a view to
+launch" instead, click **Launch view** first.
 
 ## Adding tracks
 
-- The examples run from inside `jbrowse2/`. To write elsewhere, add
-  `--out /var/www/html/jbrowse2`, a directory containing `config.json` or a path
-  to a config file.
-- `--load copy` puts the data file next to `config.json` so one server serves
-  both; `--load symlink` links it instead. For data your lab already hosts, pass
-  the URL in place of a path and the track config stores that URL:
-  `jbrowse add-track https://data.myuniversity.edu/rnaseq/sample1.bam`.
-- The track type and adapter come from the file's extension.
-  [](/docs/config_guides/file_types) lists every format and the adapter it maps
-  to, and `jbrowse add-track --help` the options.
-
-### Genome assembly (FASTA)
-
-```bash
-jbrowse add-assembly genome.fa --load copy
-```
-
-A FASTA with no `genome.fa.fai` beside it gets one generated, so samtools is
-optional here. `--name` (`-n`) sets the assembly name, which defaults to the
-filename. bgzip-compressed indexed FASTA and 2bit work too.
-
-<Figure caption="The linear genome view setup with volvox in the assembly dropdown." src="/img/lgv_assembly.png"/>
-
-### BAM / CRAM
-
-```bash
-samtools index file.bam   # or file.cram
-jbrowse add-track file.bam --load copy
-```
-
-<Figure caption="The linear genome view with an alignments track." src="/img/volvox_alignments.png"/>
-
-### VCF
-
-A VCF must be bgzip-compressed and tabix-indexed. If tabix reports it unsorted,
-`bcftools sort file.vcf > file.sorted.vcf` first.
-
-```bash
-bgzip file.vcf
-tabix file.vcf.gz
-jbrowse add-track file.vcf.gz --load copy
-```
-
-<Figure caption="The linear genome view with a variant track." src="/img/volvox_variants.png"/>
-
-### BigWig / BigBed
-
-BigWig and BigBed need no index: `jbrowse add-track file.bw --load copy`.
+Every track takes the same two steps: sort or index the file, then add it. With
+an index, JBrowse fetches only the part of a file that is on screen.
 
 ### GFF3 and GTF
 
-`jbrowse sort-gff` sorts either format, since GTF shares GFF3's refName and
-start columns:
+Gene annotations are sorted by position, compressed and indexed:
 
 ```bash
-jbrowse sort-gff yourfile.gff | bgzip > yourfile.sorted.gff.gz
-tabix yourfile.sorted.gff.gz
-jbrowse add-track yourfile.sorted.gff.gz --load copy
+jbrowse sort-gff genes.gff3 | bgzip > genes.sorted.gff3.gz
+tabix genes.sorted.gff3.gz
+jbrowse add-track genes.sorted.gff3.gz --name Genes --load copy --out jbrowse2
 ```
 
-A plain `.gff3` or `.gtf` loads without any of this, but the whole file is read
-at once, so sort and index anything genome-scale. How a GTF's per-feature lines
-become gene models is on [](/docs/config_guides/file_types#gtf-gene-models).
+JBrowse 5 takes a GTF through the same commands; version 4 loads only a plain
+`.gtf`. JBrowse reads a plain `.gff3` or `.gtf` whole, so index anything
+genome-sized. [](/docs/config_guides/file_types#gtf-gene-models) explains how
+GTF lines become gene models.
 
-### Synteny
+### BAM and CRAM
 
-An alignment between two assemblies (PAF, delta, chain, MCScan anchors, MashMap)
-loads as a synteny track naming both, `--assemblyNames query,target`.
-[](/docs/config_guides/synteny_track) covers the formats and minimap2 presets,
-and [](/docs/tutorials/synteny_visualization) runs one end to end.
+Aligned sequencing reads need an index next to them:
 
-## Hosting your own data
+```bash
+samtools index reads.bam
+jbrowse add-track reads.bam --name Reads --load copy --out jbrowse2
+```
 
-The folder is a static site: plain files a web server hands out unchanged, and
-the visitor's browser fetches the pieces of each data file it needs. Any web
-server, S3 or GCS bucket, or institutional file host can serve it
-([](/docs/config_guides/deploying)). A host must support both of the following.
-A host missing either shows no error message, only a track that looks broken:
+The reads must be sorted by position. If `samtools index` complains, run
+`samtools sort reads.bam -o reads.sorted.bam` first. CRAM files take the same
+commands.
 
-- **Byte-range requests.** JBrowse reads slices of a BAM, CRAM, BigWig or tabix
-  file, so the host has to answer a `Range` header with `206 Partial Content`. A
-  host returning the whole file with `200` is the usual reason a track that
-  works locally shows nothing in production
-  ([](/docs/config_guides/serving_data#indexed-binary-files-do-not-work-on-my-server)).
-- **No re-compression of compressed files.** Serving a `.bam` or `.bgz` through
-  gzip corrupts the byte offsets the index depends on
-  ([](/docs/config_guides/serving_data#configure-gzip-for-text-never-for-bgzf)).
+### VCF
 
-Object storage satisfies both, which is why S3 and GCS commonly host the data
-even when the app is served elsewhere. Data on a different domain than the app
-needs a
-[CORS policy](/docs/config_guides/serving_data#cors-errors-on-remote-files), and
-data that cannot be public needs
-[authentication](/docs/config_guides/authentication).
+Variants are compressed and indexed. `bgzip` replaces `variants.vcf` with
+`variants.vcf.gz`:
+
+```bash
+bgzip variants.vcf
+tabix variants.vcf.gz
+jbrowse add-track variants.vcf.gz --name Variants --load copy --out jbrowse2
+```
+
+If `tabix` reports an unsorted file, sort it with
+[bcftools](https://samtools.github.io/bcftools/):
+`bcftools sort variants.vcf.gz -Oz -o variants.sorted.vcf.gz`.
 
 ## Indexing feature names for searching
 
+Index the gene names so you can type one to jump to it:
+
 ```bash
-jbrowse text-index
+jbrowse text-index --out jbrowse2
 ```
 
-`text-index` indexes the GFF3, GTF, VCF and GenBank tracks in the config so
-names can be typed into the location box. Every other track is skipped with no
-message; name one with `--tracks` and it explains why.
-[](/docs/config_guides/text_searching) covers which attributes are indexed and
-how to narrow the set.
+After adding another GFF3, GTF, GenBank or VCF track, rebuild the index with
+`jbrowse text-index --force --out jbrowse2`. Other file types have no names to
+index. [](/docs/config_guides/text_searching) covers which attributes are
+indexed.
 
-## Tips
+## Look around your browser
 
-- **Subdirectories:**
-  `jbrowse add-track myfile.bam --subDir my_bams --load copy --out /var/www/html/jbrowse2`
-- **Upgrade JBrowse:** `jbrowse upgrade /var/www/html/jbrowse2`
-- **Upgrade the CLI:** `npm install -g @jbrowse/cli`
-- **A second config in the same folder:**
-  `jbrowse add-assembly mygenome.fa --out /path/to/jbrowse2/alt_config.json --load copy`,
-  opened at `?config=alt_config.json`
+Reload the page. The genome you opened comes back with no tracks showing (if you
+see the form again, click **Open**). Click **Open track selector** and tick
+**Genes**, **Reads** and **Variants**:
+
+<Figure caption="The Open track selector button, and the track list it opens on the right." src="/img/quickstart/track_selector.png"/>
+
+- **Go somewhere:** type `ctgA:1-20,000` in the location box and press Enter.
+  The view now matches the picture at the top of this page.
+- **Move and zoom:** drag left or right to move, and use the magnifying glass
+  buttons to zoom.
+- **Get details:** click a gene, read or variant to open everything the file
+  says about it.
+- **Find a gene:** type `EDEN` in the location box and pick it from the list.
+
+<Figure caption="Typing a gene name in the location box lists the matches from the Genes track." src="/img/quickstart/search.png"/>
+
+[](/docs/user_guides/basic_usage) covers the rest of the controls.
+
+## Put it on your web server
+
+`jbrowse2` is the whole site. The `jbrowse` commands only downloaded files,
+copied your data in, and wrote `config.json`:
+
+```text
+jbrowse2/
+├── index.html              the JBrowse page
+├── static/                 its JavaScript and CSS
+├── config.json             your list of assemblies and tracks
+├── genome.fa               your data, each file with its index
+├── genome.fa.fai
+├── genes.sorted.gff3.gz
+├── genes.sorted.gff3.gz.tbi
+├── reads.bam
+├── reads.bam.bai
+├── variants.vcf.gz
+├── variants.vcf.gz.tbi
+├── trix/                   the gene name index
+├── test_data/              JBrowse's demo data, safe to delete
+└── ...                     small files such as manifest.json
+```
+
+Copy it into the directory your web server already serves, often `/var/www/html`
+for Apache or nginx. Whoever runs the server can tell you the directory:
+
+```bash
+scp -r jbrowse2 you@your-server:/var/www/html/   # from your computer
+sudo cp -r jbrowse2 /var/www/html/               # or, if you built it on the server
+```
+
+It is then at `https://your-server/jbrowse2/`. Nothing else has to run: there is
+no database, no Node.js process and no build step on the server. An S3 bucket,
+GitHub Pages or your institution's web space works the same way
+([](/docs/config_guides/deploying)).
+
+If tracks work on your computer but not on the server, check the server for
+these:
+
+- **It must support byte-range requests**, so JBrowse can read small pieces of
+  large files
+  ([details](/docs/config_guides/serving_data#what-the-server-has-to-support)).
+  This prints `206` on a server that does:
+  `curl -s -o /dev/null -w '%{http_code}\n' -r 0-99 https://your-server/jbrowse2/reads.bam`
+- **It must not label `.bam` or `.gz` files `Content-Encoding: gzip`**
+  ([how to check](/docs/config_guides/serving_data#indexed-binary-files-do-not-work-on-my-server)).
+- **Data on a different domain needs a CORS policy**
+  ([CORS setup](/docs/config_guides/serving_data#cors-errors-on-remote-files)).
+
+To send someone a view you like, use **Share** in the menu bar, or write the
+location and tracks in the [URL](/docs/urlparams). To choose what every visitor
+sees first, set a [default session](/docs/config_guides/default_session). For
+data that cannot be public, see [](/docs/config_guides/authentication).
+
+## Use your own data
+
+Start again with a new folder, `jbrowse create` and your own files. These are
+the differences you are most likely to meet:
+
+- **Other formats:** BigWig and BigBed need no index, so one `add-track` command
+  is enough. JBrowse picks the track type from the file's extension, and
+  [](/docs/config_guides/file_types) lists every format.
+- **Large files:** `--load symlink` links to a file instead of copying it. Your
+  web server has to be set to follow symlinks, and the local preview takes `-S`:
+  `npx serve -S jbrowse2`.
+- **Files already online:** give the URL in place of the filename and leave out
+  `--load`. JBrowse reads the file from where it is:
+  `jbrowse add-track https://example.com/reads.bam --out jbrowse2`.
+- **Chromosome names:** a track draws only where its names match the genome's.
+  If one file says `chr1` and another says `1`, add
+  [aliases](/docs/config_guides/assemblies#configuring-reference-name-aliasing).
+- **Two genomes:** an alignment between assemblies loads as a synteny track
+  ([](/docs/config_guides/synteny_track)).
+
+## Upgrade JBrowse
+
+The command-line tool and the JBrowse folder upgrade separately. Your data and
+`config.json` stay in place:
+
+```bash
+npm install -g @jbrowse/cli
+jbrowse upgrade jbrowse2
+```
+
+Then copy the folder to your web server again.
+
+### Beta and nightly versions
+
+`jbrowse create` and `jbrowse upgrade` install the newest release. Either one
+takes a flag for a newer build:
+
+```bash
+jbrowse upgrade jbrowse2 --nightly           # today's development build
+jbrowse create --listVersions                # every release and beta
+jbrowse upgrade jbrowse2 --tag v5.0.0-rc.1   # one version from that list
+```
+
+The beta command-line tool is `npm install -g @jbrowse/cli@next`, and it
+installs the newest beta of JBrowse by default.
 
 ## See also
 
 - [](/docs/user_guide)
+- [](/docs/tutorials)
 - [](/docs/config_guide)
 - [CLI reference](/docs/cli)
+- [](/docs/tutorials/cli_desktop)
+- [](/docs/embedded_components)
+- [](/docs/agents_authoring)
 - [](/docs/faq)
+- [`build_quickstart_web.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_quickstart_web.sh),
+  this page's commands as one script
