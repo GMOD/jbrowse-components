@@ -632,7 +632,7 @@ indexed against K12.
 The count is per haplotype (`HG002.1`), so a diploid sample's two copies count
 separately.
 
-<Figure caption="Haplotypes per segment over the pggb E. coli graph at K12's insH21. The IS5 element sits on one long segment only one strain has (red); grey segments are on all five. Segments that share K12 coordinates, the graph's alternative alleles, stack in rows." src="/img/pangenome/prepare_graph_haplotypes_per_segment.png" />
+<Figure caption="Haplotypes per segment over the pggb E. coli graph, under the K12 genes at insH21. The IS5 element sits on one long segment only one strain has (red); grey segments are on all five. Segments that share K12 coordinates, the graph's alternative alleles, stack in rows." src="/img/pangenome/prepare_graph_haplotypes_per_segment.png" />
 
 ## Reproduce it end to end
 
