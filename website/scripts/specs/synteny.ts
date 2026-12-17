@@ -1717,11 +1717,11 @@ export const syntenySpecs: ScreenshotSpec[] = [
           trackId: 'hg38_liftover_multiway',
           lane: 'panTro6',
           loc: 'chr2:113,640,000',
-          fracY: 0,
         },
-        // in the empty band above the lane, clear of its header
+        // on the lane's own empty stretch left of the fusion site, under
+        // its header
         dx: -380,
-        dy: -36,
+        dy: 4,
       },
     ],
   },
