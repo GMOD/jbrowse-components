@@ -52,6 +52,7 @@
     "check-video-specs": "node scripts/check-video-specs.ts",
     "rehearse-tours": "node scripts/rehearse-tours.ts",
     "check-live-configs": "node scripts/check-live-configs.ts",
+    "check-graph-figures": "node scripts/check-graph-figures.ts",
     "check-figure-refs": "node scripts/check-figure-refs.ts",
     "check-paste-configs": "node scripts/check-paste-configs.ts",
     "check-config-cli": "node scripts/check-config-cli.ts",

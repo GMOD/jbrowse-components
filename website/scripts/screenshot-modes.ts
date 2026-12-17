@@ -5,6 +5,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { promisify } from 'node:util'
 
+import {
+  pluginRelease,
+  recordGraphFigureVersion,
+  resolveGraphFigureVersion,
+} from './graph-figure-versions.ts'
 import { commitScreenshot, optimizePng } from './image-pipeline.ts'
 import { recordNotebookRunKey } from './notebook-figure-keys.ts'
 import { arrangeFrames } from './screenshot-arrange.ts'
@@ -23,6 +28,7 @@ import {
 } from './screenshot-options.ts'
 import { renderUrlSpecToTemp } from './screenshot-url.ts'
 
+import type { GraphFigureVersion } from './graph-figure-versions.ts'
 import type { CommitResult } from './image-pipeline.ts'
 import type {
   BrowserScreenshotSpec,
@@ -30,6 +36,7 @@ import type {
   ComposeSpec,
   NotebookSpec,
   ScreenshotSpec,
+  SessionUrlSpec,
 } from './screenshot-specs.ts'
 import type { Page } from 'puppeteer'
 
@@ -153,10 +160,45 @@ const notebook: Renderer<NotebookSpec> = {
   },
 }
 
+// The graph plugin release a url figure's page loaded goes into
+// graph-figures.json with the figure, unchanged bytes included, so
+// check-graph-figures.ts can tell when the hosted release moved past it.
+const graphPluginLoaded = new Map<string, GraphFigureVersion>()
+const url: Renderer<SessionUrlSpec> = {
+  render: (spec, suffix) =>
+    withFreshPage(spec, async page => {
+      let pluginUrl: string | undefined
+      page.on('request', req => {
+        if (pluginRelease(req.url()) !== undefined) {
+          pluginUrl ??= req.url()
+        }
+      })
+      const renderPath = await renderUrlSpecToTemp(
+        page,
+        spec,
+        servePort,
+        suffix,
+      )
+      if (pluginUrl) {
+        graphPluginLoaded.set(
+          spec.name,
+          await resolveGraphFigureVersion(pluginUrl),
+        )
+      }
+      return renderPath
+    }),
+  commit(spec, renderPath) {
+    const result = commitToOutDir(spec, renderPath)
+    const loaded = graphPluginLoaded.get(spec.name)
+    if (loaded) {
+      recordGraphFigureVersion(spec.name, loaded)
+    }
+    return result
+  },
+}
+
 const renderers: { [M in Mode]: Renderer<SpecOf<M>> } = {
-  url: inBrowser((page, spec, suffix) =>
-    renderUrlSpecToTemp(page, spec, servePort, suffix),
-  ),
+  url,
   embedded: inBrowser(captureEmbeddedToTemp),
   notebook,
   cli,
