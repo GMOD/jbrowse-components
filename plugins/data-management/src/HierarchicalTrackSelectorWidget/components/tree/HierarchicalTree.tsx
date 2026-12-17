@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 import DelegatedTooltip from '@jbrowse/core/ui/DelegatedTooltip'
 import { useSearchHighlight } from '@jbrowse/core/ui/useSearchHighlight'
@@ -37,6 +37,44 @@ const HierarchicalTree = observer(function HierarchicalTree({
   }
   const { startIndex, endIndex } = model.visibleRange(height, scrollTop)
 
+  // Clearing a filter brings the full tree back, which would otherwise keep
+  // the short list's offset. Scroll to the last track turned on while it was
+  // narrowed, or else back to where the user was before. The offset is kept
+  // from scroll events, since by this effect the shorter list has capped the
+  // container's own. Show all records nothing in recentlyUsed, so a bulk show
+  // does not anchor
+  const lastScrollTop = useRef(0)
+  const narrowedFrom = useRef<{ scrollTop: number; lastUsed?: string }>(
+    undefined,
+  )
+  const { filterActive } = model
+  useLayoutEffect(() => {
+    const el = containerRef.current
+    const from = narrowedFrom.current
+    if (filterActive) {
+      narrowedFrom.current ??= {
+        scrollTop: lastScrollTop.current,
+        lastUsed: model.recentlyUsed.at(-1),
+      }
+    } else if (from && el) {
+      narrowedFrom.current = undefined
+      const id = model.recentlyUsed.at(-1)
+      const row =
+        id !== from.lastUsed && id && model.shownTrackIds.has(id)
+          ? model.rows.find(
+              r => r.item.type === 'track' && r.item.trackId === id,
+            )
+          : undefined
+      const target = Math.min(
+        Math.max(0, model.treeHeight - height),
+        Math.max(0, row ? row.top - height / 3 : from.scrollTop),
+      )
+      el.scrollTop = target
+      lastScrollTop.current = target
+      setScrollTop(target)
+    }
+  }, [filterActive, model, height])
+
   return (
     <div
       ref={containerRef}
@@ -45,6 +83,7 @@ const HierarchicalTree = observer(function HierarchicalTree({
         // the overscan means most scroll events don't change which rows are
         // mounted; only re-render when they cross out of the rendered window
         const next = e.currentTarget.scrollTop
+        lastScrollTop.current = next
         const range = model.visibleRange(height, next)
         if (range.startIndex !== startIndex || range.endIndex !== endIndex) {
           setScrollTop(next)

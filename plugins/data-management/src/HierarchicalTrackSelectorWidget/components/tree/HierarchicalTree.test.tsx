@@ -67,13 +67,14 @@ function scrollTo(container: HTMLElement, top: number) {
   fireEvent.scroll(container)
 }
 
-test('a filter that shrinks then restores the tree leaves the top rendered', () => {
+test('clearing a filter after turning nothing on restores the earlier offset', () => {
   const { model, container } = setup(200)
   const scroller = container.querySelector('div')!
 
   // scroll near the bottom of the full list
+  const before = model.treeHeight - VIEWPORT
   act(() => {
-    scrollTo(scroller, model.treeHeight - VIEWPORT)
+    scrollTo(scroller, before)
   })
   expect(container.textContent).not.toContain('zzz unique')
 
@@ -87,12 +88,42 @@ test('a filter that shrinks then restores the tree leaves the top rendered', () 
   })
   expect(container.textContent).toContain('zzz unique')
 
-  // clearing the filter restores the full list. The DOM is still scrolled to
-  // the top, so the rendered window must be too
+  // clearing the filter scrolls the container back, and the rendered window
+  // follows it
   act(() => {
     model.clearFilterText()
   })
-  expect(container.textContent).toContain('zzz unique')
+  expect(scroller.scrollTop).toBe(before)
+  expect(container.textContent).toContain('track 199')
+  expect(container.textContent).not.toContain('zzz unique')
+})
+
+test('clearing a filter scrolls to the track turned on while it was set', async () => {
+  const { model, container } = setup(200)
+  const scroller = container.querySelector('div')!
+
+  act(() => {
+    model.setFilterText('150')
+  })
+  act(() => {
+    scrollTo(scroller, 0)
+  })
+  await act(async () => {
+    await model.toggleTrack('track150')
+  })
+  expect(model.shownTrackIds.has('track150')).toBe(true)
+
+  act(() => {
+    model.clearFilterText()
+  })
+  const row = model.rows.find(
+    r => r.item.type === 'track' && r.item.trackId === 'track150',
+  )!
+  const top = scroller.scrollTop
+  expect(top).toBeGreaterThan(0)
+  expect(row.top).toBeGreaterThanOrEqual(top)
+  expect(row.top + row.height).toBeLessThanOrEqual(top + VIEWPORT)
+  expect(container.textContent).toContain('track 150')
 })
 
 test('a row kept for a metadata value names it only while a query is set', () => {
