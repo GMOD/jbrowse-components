@@ -318,7 +318,7 @@ that drops the reads the aligner could not place, as the BED cut did:
 "filter": [{ "field": "mapq", "gte": 20 }]
 ```
 
-<Figure src="/img/read_marks/chromosome.png" caption="Chromosome 20 above: the centromere's mis-mapped pairs fill the bins around 26 to 31 Mb, the EFCAB8 deletion makes a short bar, and the bar at 34.2 Mb is over twice as tall. Below, the reads there with mapping quality 20 or more: pairs span the 3.3 kb gap, which the 1000 Genomes callset genotypes as deleted on both copies. Reads that map equally well elsewhere still fall in the gap; the filter hides them." />
+<Figure src="/img/read_marks/chromosome.png" caption="Chromosome 20 above: mis-mapped pairs fill the centromere's bins, EFCAB8's deletion makes a short bar, and the bar at 34.2 Mb is over twice as tall. Below, the reads there with mapping quality 20 or more: pairs span a 3.3 kb gap that the 1000 Genomes callset calls deleted on both copies. The filter hides reads that map equally well elsewhere." />
 
 ## Reproduce it end to end
 
