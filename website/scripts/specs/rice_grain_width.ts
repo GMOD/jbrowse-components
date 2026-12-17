@@ -115,6 +115,7 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('variant-matrix-display'),
     readyTimeout: 120000,
+    viewportWidth: 1000,
     viewportHeight: 1075,
     // the rows' seed-width strip is their left edge
     annotations: [
@@ -169,16 +170,22 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
     viewportHeight: 1180,
     annotations: [
       callout(
+        { trackId: 'rice_gse5_3k', loc: 'chr5:5,384,075', fracY: 0.05 },
+        'the 44K lead SNP',
+        120,
+        0,
+      ),
+      callout(
         { trackId: 'rice_gse5_3k', row: 'B015', alignX: 'left' },
         'indica, alt at the lead SNP: DEL1+IN1',
-        60,
-        -30,
+        80,
+        30,
       ),
       callout(
         { trackId: 'rice_gse5_3k', row: 'B079', alignX: 'left' },
         'indica, reference: GSE5',
-        60,
-        30,
+        80,
+        80,
       ),
     ],
   },

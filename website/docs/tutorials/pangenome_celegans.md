@@ -271,7 +271,7 @@ _pha-1_, and ECA36 has a mutated copy.
 - Right-click the record over _sup-35_ and _pha-1_ and pick **Sort rows by
   genotype here**.
 
-<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. Grey rows match ce11, blue rows have the commonest alt allele and red rows one of the others. The callouts give the four shortest; the shortest, DL238's, lacks pha-1." src="/img/pangenome/worm_sup35_pha1.png" />
+<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. Grey rows match ce11, blue rows have the commonest alt allele and red rows one of the others. The callout marks the shortest, DL238's 6.5 kb, which lacks pha-1." src="/img/pangenome/worm_sup35_pha1.png" />
 
 The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
 with QX1211. Liu and Zheng (2026) found _pha-1_ split into two short open
@@ -415,13 +415,12 @@ gene of the loop, _pha-1_ among them, as its 6.5 kb allele does in the callset.
 The same tracks at _peel-1_ show what the strains without the element carry in
 its place:
 
-- Type `chrI:2,336,001-2,366,000` into the location box and turn the walk file
-  track back on, so its lanes draw over the copy.
+- Type `chrI:2,336,001-2,366,000` into the location box.
 - In the copy's track menu, open **Drawing: Haplotype threads** and pick
   **Bandage graph**, which draws every segment. Threads fold the short ones into
   one line.
 
-<Figure caption="peel-1 and zeel-1 with CB4856, DL238 and QX1211 as lanes over the Bandage graph. ce11's line alone runs through both genes, and the three strains shown share one path beneath it." src="/img/pangenome/worm_peel1_threads.png" />
+<Figure caption="peel-1 and zeel-1 on the Bandage graph of ce11, CB4856, DL238 and QX1211. ce11's line alone runs through both genes, and the three strains shown share one path beneath it." src="/img/pangenome/worm_peel1_threads.png" />
 
 ### Lift ce11's genes onto each strain {#lane-genes}
 

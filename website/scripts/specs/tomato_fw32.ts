@@ -40,17 +40,6 @@ export const tomatoFw32Specs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     viewportWidth: 1400,
     viewportHeight: 1150,
-    annotations: [
-      {
-        type: 'text',
-        text: 'SlKLUH',
-        fontSize: 18,
-        leader: true,
-        anchor: { trackId: 'SL4.0-ITAG4.0', feature: 'Solyc03g114940.3' },
-        dx: 60,
-        dy: 60,
-      },
-    ],
   },
   {
     mode: 'url',

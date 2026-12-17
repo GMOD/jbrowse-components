@@ -530,14 +530,14 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       geneCallout(worm, 'plg-1', 'plg-1'),
       graphCallout(worm, '37378+', 'Cer1, 8.9 kb, in N2', 200, -60),
-      // the edge past the Cer1 runs under its node; the app labels it with
-      // the 8.9 kb it skips
+      // the edge past the Cer1 runs under its node, left of the 8.9 kb label
+      // the app writes on it
       {
         type: 'text',
         text: 'the plugging strains skip it',
         fontSize: 18,
         leader: true,
-        anchor: { trackId: worm.graph, graphNode: '37378+', dy: 55 },
+        anchor: { trackId: worm.graph, graphNode: '37378+', dx: -50, dy: 72 },
         dx: 120,
         dy: 60,
       },
@@ -587,7 +587,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       laneCallout(
         'celegans_minigraph_walks',
         'chrIII:8,857,000',
-        0.6,
+        0.45,
         'MY2693 skips the Cer1',
         0,
         60,
@@ -595,10 +595,10 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       laneCallout(
         'celegans_my2693_illumina',
         'chrIII:8,857,000',
-        0.55,
+        0.5,
         'no reads inside; read pairs span it',
+        -100,
         0,
-        60,
       ),
     ],
   },
@@ -619,18 +619,15 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       geneCallout(worm, 'sup-35', 'sup-35'),
       // above the gene rows, clear of fbxa-128 and the isoforms chip
       geneCallout(worm, 'pha-1', 'pha-1', 140, -22),
-      // pills stacked in the grey rows under the block, in row order, each
-      // lower one further left, so no leader crosses a pill above it
-      rowCallout(worm, SUP35_EDGE, 'ECA36', 'ECA36, QX1211: 15.8 kb', 260, 165),
-      rowCallout(worm, SUP35_EDGE, 'XZ1516', 'XZ1516: 27.0 kb', 200, 200),
-      rowCallout(worm, SUP35_EDGE, 'ECA396', 'ECA396: 10.5 kb', 140, 235),
+      // the shortest allele alone: four row callouts cross each other's
+      // leaders at any stacking, and the prose names the others
       rowCallout(
         worm,
         SUP35_EDGE,
         'DL238',
         'DL238: 6.5 kb, without pha-1',
-        80,
-        270,
+        200,
+        200,
       ),
     ],
   }),
@@ -765,9 +762,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   threadsSpec({
     name: 'pangenome/worm_peel1_threads',
     loc: 'chrI:2,336,001-2,366,000',
-    // without the lanes the cut folds the element's sites and draws it
-    // shorter than the strains' path
-    lanes: true,
     geneHeight: 110,
     graphHeight: 360,
     graphSpan: 30_000,
@@ -912,7 +906,7 @@ function flyThreadsSpec({
     readySelector: GRAPH_DRAWN,
     readyTimeout: 300000,
     viewportWidth: 1400,
-    viewportHeight: 420 + vcfHeight + graphHeight,
+    viewportHeight: (callset ? 420 : 350) + vcfHeight + graphHeight,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
     annotations,
