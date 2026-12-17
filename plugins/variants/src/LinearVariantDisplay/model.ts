@@ -1661,6 +1661,19 @@ export function stateModelFactory(
         get colorScales(): ColorScale[] {
           return [...self.dataColorScales, ...self.rowColorScales]
         },
+        /**
+         * #getter
+         * False while columns draw: the view's highlight bands leave a gap
+         * over the track rather than cover columns at genomic pixels. Follows
+         * the attached backend, which draws the old layout until a switch's
+         * chrome hands over the new one; with none attached (an SVG export),
+         * the layout the export draws.
+         */
+        get drawsGenomicCoordinates(): boolean {
+          return self.currentRenderingBackend
+            ? !self.backendDrawsColumns
+            : self.atGenomicPositions
+        },
         async renderSvg(opts?: ExportSvgDisplayOptions) {
           if (self.atGenomicPositions) {
             const { renderSvg } = await import('./renderSvg.tsx')

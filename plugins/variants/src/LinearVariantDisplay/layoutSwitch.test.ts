@@ -62,3 +62,25 @@ test('columns leave the view highlight bands a gap over the track', () => {
     expect.objectContaining({ height: display.height }),
   ])
 })
+
+test('the highlight gap follows the backend drawing, not the setting', () => {
+  const { display, view } = createTestEnvironment().createDisplay()
+  const backend = (columns: boolean) =>
+    ({
+      columns,
+      uploadRegion: jest.fn(),
+      pruneRegions: jest.fn(),
+      renderBlocks: jest.fn(),
+      dispose: jest.fn(),
+    }) as unknown as Parameters<typeof display.startRenderingBackend>[0]
+  display.startRenderingBackend(backend(false))
+
+  // the setting changes first; the genomic backend still draws
+  display.setVariantLayout('columns')
+  expect(view.nonGenomicTrackBands()).toEqual([])
+
+  display.startRenderingBackend(backend(true))
+  expect(view.nonGenomicTrackBands()).toEqual([
+    expect.objectContaining({ height: display.height }),
+  ])
+})
