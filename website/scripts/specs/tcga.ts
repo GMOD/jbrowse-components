@@ -453,26 +453,35 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     viewportWidth: 1500,
     viewportHeight:
       MATRIX_ROWS_HEIGHT + LINE_ZONE_HEIGHT + MATRIX_CHROME_HEIGHT,
-    // A locus anchors at its genomic x, not its matrix column, so each label
-    // names the codon in the MANE lane and the connector leads on to the
-    // column. H1047R has 131 calls (87 HR+/HER2-), E545K 67 (45); no call lies
+    // A locus anchors at its genomic x, not its matrix column, so each leader
+    // names the apex of the codon's connector fan, at the matrix track's top,
+    // and the fan leads on to the column; the labels sit in the MANE lane's
+    // empty band under the transcript. H1047R has 131 calls (87 HR+/HER2-), E545K 67 (45); no call lies
     // 3' of H1047R, so its column is the matrix's last.
     annotations: [
       {
         type: 'text',
         text: 'H1047R',
         leader: true,
-        anchor: { trackId: MANE_TRACK.trackId, loc: '3:179,234,297' },
-        dx: 120,
-        dy: 20,
+        anchor: {
+          trackId: 'tcga_brca_mutations',
+          loc: '3:179,234,297',
+          fracY: 0,
+        },
+        dx: 80,
+        dy: -50,
       },
       {
         type: 'text',
         text: 'E545K',
         leader: true,
-        anchor: { trackId: MANE_TRACK.trackId, loc: '3:179,218,303' },
-        dx: -110,
-        dy: 20,
+        anchor: {
+          trackId: 'tcga_brca_mutations',
+          loc: '3:179,218,303',
+          fracY: 0,
+        },
+        dx: -80,
+        dy: -50,
       },
     ],
   },
@@ -507,9 +516,9 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     viewportWidth: 1300,
     viewportHeight: SUBTYPE_ROWS_HEIGHT + 210,
     annotations: [
-      // Each leader comes down onto its spike's tip from above and to the
-      // side: a level arrow stops its head gap short of a 1px spike and reads
-      // as a miss.
+      // Each leader comes down onto its spike's tip from nearly straight
+      // above: the head stops 14px short of its target, which along a 1px
+      // spike reads as pointing at it and across one reads as a miss.
       subtypeCallout({
         trackId: MUTATION_RECURRENCE_TRACK_ID,
         text: 'TP53',
@@ -517,9 +526,10 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         row: 'triple-negative',
         // 81.8% on the 0..100 axis
         fracY: 0.2,
-        labelRows: -0.12,
-        // left of the spike, so the card's crop at chr19 keeps it
-        labelDx: -110,
+        // up in the HER2+ row's flat stretch left of chr17, so the leader comes
+        // down along the spike
+        labelRows: -0.55,
+        labelDx: -20,
       }),
       subtypeCallout({
         trackId: MUTATION_RECURRENCE_TRACK_ID,
@@ -528,8 +538,8 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         row: 'HR+/HER2-',
         // 41.1% on the 0..100 axis
         fracY: 0.6,
-        labelRows: -0.3,
-        labelDx: 70,
+        labelRows: -0.42,
+        labelDx: 20,
       }),
     ],
   },

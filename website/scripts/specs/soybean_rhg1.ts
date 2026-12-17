@@ -35,7 +35,8 @@ const depthSession = (depthHeight: number) =>
       {
         type: 'LinearGenomeView',
         assembly: WM82,
-        loc: 'chr18:1,628,000-1,665,000',
+        // past the repeat's right end so the floating key sits over the flank
+        loc: 'chr18:1,627,000-1,672,000',
         tracks: [
           { trackId: 'soybean_rhg1_copies_Wm82', height: 70 },
           { trackId: DEPTH_ID, height: depthHeight },
@@ -111,7 +112,7 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
     readySelector: DEPTH_READY,
     readyTimeout: 300000,
     viewportWidth: 1280,
-    viewportHeight: 1000,
+    viewportHeight: 1060,
     actions: [
       ...openSortMenu,
       { type: 'click', text: SORT_ITEM },
@@ -212,6 +213,8 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
           trackId: 'soybean_rhg4_depth',
           row: 'PI 468915 (Valliyodan 2016)',
           loc: 'chr8:8,372,000',
+          // the Williams 82 panel of the synteny view
+          view: [0, 1],
         },
         dx: 140,
         dy: -70,

@@ -212,7 +212,7 @@ export const trioSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'trio-merr',
-    viewportHeight: 820,
+    viewportHeight: 900,
     // The cells colored by bcftools +mendelian2's INFO/MERR, one cut at 1:
     // de novo candidates near 196.76 Mb, where the 30x CRAMs show the child's
     // alt allele in a parent the low-coverage calls made hom-ref, and a run of
@@ -223,7 +223,9 @@ export const trioSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc: 'chr1:196,745,000-196,850,000',
+          // past the deletion's ends (about 196.76-196.87 Mb), so each read
+          // lane's depth has a full-depth flank to step down from
+          loc: 'chr1:196,720,000-196,890,000',
           tracks: [
             TRIO_GENE_LANE,
             {
@@ -248,7 +250,7 @@ export const trioSpecs: ScreenshotSpec[] = [
             ...[CHILD_READS, FATHER_READS].map(t => ({
               trackId: t.trackId,
               height: 150,
-              // 105 kb of 30x is past the byte budget
+              // 170 kb of 30x is past the byte budget
               forceLoad: true,
             })),
           ],
@@ -288,7 +290,7 @@ export const trioSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'trio-matrix',
-    viewportHeight: 470,
+    viewportHeight: 560,
     url: lgvSession(DEMO_CONFIG, {
       assembly: 'hg38',
       loc: TRIO_MATRIX_ZOOM_LOC,
@@ -333,7 +335,7 @@ export const trioSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'trio-matrix-phased-clean',
-    viewportHeight: 560,
+    viewportHeight: 640,
     url: lgvSession(DEMO_CONFIG, {
       assembly: 'hg38',
       loc: TRIO_MATRIX_ZOOM_LOC,

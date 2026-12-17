@@ -6,6 +6,11 @@ import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
 const PAINTING = 'bxd_chromosome_painting_mm10'
 
+// Near-black rather than the default red: a red leader over the painting's red
+// D blocks shows only as its white halo. The gene callout matches so the figure
+// keeps one callout style.
+const CALLOUT_COLOR = '#222'
+
 // A coat-color section that carries D at the locus, named by one of its strains
 // that does. From bxd_painting.bed.gz: at Tyrp1 (chr4:82.5 Mb) brown is 40 of
 // 45 D and dilute brown 43 of 45, black and grey B; at Myo5a (chr9:75.1 Mb)
@@ -61,11 +66,13 @@ const locusPanel = (
       anchor: { text: gene, alignX: 'right', dx: 12 },
       maxWidth: 360,
       fontSize: 15,
+      color: CALLOUT_COLOR,
       text: callout,
     },
     ...sections.map(({ text, strain, dx, dy }): Annotation => ({
       type: 'text',
       text,
+      color: CALLOUT_COLOR,
       leader: true,
       anchor: { trackId: PAINTING, row: strain, loc: locus },
       dx,

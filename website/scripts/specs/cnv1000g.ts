@@ -19,8 +19,9 @@ const CCL3L1_WINDOW = 'chr17:36,080,000-36,270,000'
 // past that the flanks render empty and read as two-copy sequence.
 const CCL3L1_CONTEXT_WINDOW = 'chr17:35,975,000-36,675,000'
 
-const SV_MAP_TRACK =
-  'ALL.wgs.integrated_sv_map_v2_GRCh38.20130502.svs.genotypes.vcf'
+// The page's SV map fence, which names the track; config_demo.json's copy
+// shows its filename.
+const SV_MAP_TRACK = 'integrated_sv_map_v2'
 const GENE_TRACK = 'ncbi_refseq_109_hg38_latest'
 
 // Six PUR individuals from 10 to 0 copies over the unit, high to low. Ten rows
@@ -110,7 +111,8 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
             { trackId: GENE_TRACK, compactness: 'compact', height: 80 },
             {
               trackId: 'pur_cnv_ladder',
-              height: 500,
+              // ~120px a row, tall enough for the axis to tick between 0 and 12
+              height: 720,
             },
           ],
         },
@@ -118,14 +120,14 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('wiggle-display'),
     readyTimeout: 120000,
-    viewportHeight: 830,
+    viewportHeight: 1050,
   },
 
   {
     mode: 'url',
     name: 'cnv1000g/ugt2b17_biallelic',
     url: sessionSpec(DEMO_CONFIG, {
-      sessionTracks: READ_TRACKS,
+      sessionTracks: [pageTrack(PAGE, SV_MAP_TRACK), ...READ_TRACKS],
       views: [
         {
           type: 'LinearGenomeView',
@@ -154,7 +156,7 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
     }),
     readySelector: CLUSTERED_READY,
     readyTimeout: 300000,
-    viewportHeight: 1060,
+    viewportHeight: 1110,
   },
 
   {
@@ -202,14 +204,19 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
           fracY: 0,
           dy: 130,
         },
-        dx: 260,
+        // into the right flank, clear of the block's last columns
+        dx: 400,
       },
     ],
   },
 
   // The page's two-allele deletion, with the reads of one individual for each
-  // allele: the 114 kb call (HGSV_105993, 162,764,345) and the 21.9 kb one
-  // inside it (162,807,955).
+  // allele: HGSVC3's 114 kb call (162,794,345-162,908,546) and the 21.9 kb one
+  // inside it (162,807,955). Clustered over this window the heatmap stacks, top
+  // down: two short alleles (no copy over 162,808-162,830 kb), one short, two
+  // long (no copy over the whole call), then one long beside one short or
+  // none. The callouts' fracY name the two homozygous blocks in that order, so
+  // a new window or a rebuilt store moves them.
   {
     mode: 'url',
     name: 'cnv1000g/two_allele_reads',
@@ -247,26 +254,26 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: '114 kb allele',
+        text: '114 kb allele, homozygous',
         leader: true,
         anchor: {
           trackId: 'cnv_1000g_zarr',
-          loc: 'chr3:162,860,000',
-          fracY: 0.1,
+          loc: 'chr3:162,880,000',
+          fracY: 0.45,
         },
-        dx: 150,
-        dy: -10,
+        dx: 40,
+        dy: -95,
       },
       {
         type: 'text',
-        text: '21.9 kb allele',
+        text: '21.9 kb allele, homozygous',
         leader: true,
         anchor: {
           trackId: 'cnv_1000g_zarr',
-          loc: 'chr3:162,818,000',
-          fracY: 0.75,
+          loc: 'chr3:162,815,000',
+          fracY: 0.07,
         },
-        dx: -230,
+        dx: -120,
         dy: 0,
       },
     ],

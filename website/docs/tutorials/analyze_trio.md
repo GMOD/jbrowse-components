@@ -197,7 +197,7 @@ one color and a site with any error another. Set it as the variant display's
 ]
 ```
 
-Type `chr1:196,745,000-196,850,000` in the location box to go to _CFHR3_ and
+Type `chr1:196,720,000-196,890,000` in the location box to go to _CFHR3_ and
 _CFHR1_, where both kinds of error show.
 
 A child's allele that neither parent was called with is a de novo candidate, and
