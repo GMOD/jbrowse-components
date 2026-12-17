@@ -13,13 +13,9 @@ their source as `*.test.ts`.
 
 ## Browser tests
 
-**Look at `__snapshots__/<backend>/<name>.diff.png` before believing a golden's
-diff percentage and before running `-u`.** Goldens never run in CI and carry
-drift from unrelated commits, so a percentage alone attributes nothing; check
-whether your change can reach those pixels. The directory is untracked: git
-holds `browser-tests/snapshots.lock`, and the bytes live in the `jb2-snapshots/`
-store. Read [CROSS_BACKEND_GATE.md](CROSS_BACKEND_GATE.md) before widening the
-blocking cross-backend gate.
+Goldens: `products/jbrowse-web/CLAUDE.md`. Read
+[CROSS_BACKEND_GATE.md](CROSS_BACKEND_GATE.md) before widening the blocking
+cross-backend gate.
 
 ### WebGPU
 
@@ -108,15 +104,13 @@ run changed, or a directory it listed gained or lost a file
 
 One builder in `@jbrowse/display-test-utils`; a plugin's `testEnv.ts` names its
 track type, display type and the two factories. **Don't hand-roll one, and don't
-mute `console.error` in one**: it is the channel every display-contract check
-reports on.
+mute `console.error` in one** (the contract gate,
+[ARCHITECTURAL_LIMITS.md](ARCHITECTURAL_LIMITS.md) §"Ordering is the contract").
 
-- **`displayConfig`** carries display config **slots**. The builder writes them
-  into the track config's own `displays` entry and references it by id, because
-  a slot name on a display's *session* snapshot is dropped silently
-  (ARCHITECTURE.md, "where a display's state lives"). `displaySnapshot` on
-  `createDisplay` is the MST-property half: a slot name there is discarded, so
-  a test expecting the slot unset passes with nothing exercised. Change a slot
+- **`displayConfig`** carries display config **slots**, and `displaySnapshot` on
+  `createDisplay` the MST properties: a slot name there is dropped
+  ([ARCHITECTURE.md](../ARCHITECTURE.md#where-a-displays-state-lives)), so a
+  test expecting the slot unset passes with nothing exercised. Change a slot
   after creation with `setConf`.
 - **A test states its world as data**: `createLoadedDisplay({ config,
   regions, view })` in a kit-based plugin's `testEnv.ts`,
@@ -147,16 +141,7 @@ reports on.
 
 ## Wait signals
 
-**Do not** wait on `LoadingOverlay` text: it keeps the literal `"Loading"` in the
-DOM at `opacity:0`, so a `textContent` check is always true.
-
-- `data-testid="loading-overlay"` **absent** → data finished **fetching**
-  (`waitForLoadingToComplete`). `waitForDataLoaded` waits instead for
-  capture's `waitForAppSettled`, and throws when it times out.
-- `data-display-drawn="true"` → canvas finished **painting**. Don't hand-write the
-  conjunction: `displayPainted(base)` / `displaySettled(base)` from
-  `@jbrowse/capture`, `findDisplayPainted` / `findAnyDisplayPainted` in jest, which
-  report which half failed ([DISPLAYCHROME.md](DISPLAYCHROME.md)).
+[DISPLAYCHROME.md](DISPLAYCHROME.md) §"Wait signals".
 
 ## jbrowse-web suites
 
@@ -255,9 +240,8 @@ MST and MobX:
 - **`view.setNewView` is a jump**: it settles the coarse blocks on every call,
   so a pan driven by it re-fires anything keyed on `settledDynamicBlocks` each
   frame. Drive pan frames with `view.scrollTo`.
-- **MobX swallows a throw inside an `autorun` or `observer` body** and logs it;
-  the contract gate fails the test on that line. A test that mocks
-  `console.error` leaves the gate, so assert with `onReactionError` there.
+- **MobX swallows a throw inside an `autorun` or `observer` body** and logs it.
+  A test that mocks `console.error` asserts it with `onReactionError`.
 
 Fixtures:
 

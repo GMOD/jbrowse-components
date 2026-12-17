@@ -52,10 +52,8 @@ follows is what nothing refuses.
   (`createTestServer` from `packages/browser-test-utils/src/server.ts` with the
   primary's `jbrowseWebRoot` and `repoRoot`); a `build/` assembled from symlinks
   404s and the run dies with `no census on the page at all`.
-- **Publish from the worktree root** with `node website/scripts/figures.ts push
-  --exact --filter a,b`, which rewrites only your lines of the root
-  `figures.lock`; in the primary, use a plain `pull`
-  ([HOSTING.md](HOSTING.md) §"Figure and media stores").
+- **Publish from the worktree root** ([HOSTING.md](HOSTING.md) §"Figure and
+  media stores").
 
 ## Working beside other sessions
 
@@ -167,8 +165,7 @@ re-derive it rather than trusting a written list.
   hold.
 - **`git worktree remove` takes the gitignored files with it**, browser-test
   goldens in `__snapshots__` included, and nothing downstream notices a lost
-  golden. Push them (`pnpm --filter @jbrowse/web snapshots push --filter
-  <name>`) or copy them out first.
+  golden. Push them first (`products/jbrowse-web/CLAUDE.md`).
 - **`git branch -d` refuses a rebased branch that was ever pushed.** That is no
   reason for `-D`: merged into local `main` is not on `origin`, so deleting the
   remote branch can leave no remote copy.

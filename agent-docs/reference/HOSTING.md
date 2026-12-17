@@ -51,7 +51,8 @@ reflect the change before regenerating anything that reads it.
 
 ## Figure and media stores
 
-`website/static/img/` and `products/jbrowse-img`'s `img/` are gitignored. Bytes
+`website/static/img/`, `website/static/media/` and `products/jbrowse-img`'s
+`img/` are gitignored, tracked by `figures.lock` and `media.lock`. Bytes
 live at `s3://jbrowse.org/jb2-figures/<name>.<sha256[0:12]>.<ext>`; git tracks
 `figures.lock`. CLI: `website/scripts/figures.ts` (`pnpm figures`, `:pull`,
 `:push`). **Keep every object in the store, orphans included**: URLs get pasted
@@ -65,6 +66,15 @@ into issues and papers. There is deliberately no `gc`.
   differ from figures.lock").
 - **Fetch an older figure by its `figures.lock` hash** from the URL above;
   `git show <ref>:figures.lock` reaches past the current lock.
+- **Publish with `push --exact --filter <names>`**, from the worktree root when
+  in a worktree: a bare push rewrites both locks from whatever is on disk,
+  another agent's files included. Publish only what moved. When main moved a
+  figure after your base, main's line wins in the `figures.lock` merge.
+- **Delete a file the manifest stopped naming**: `pull` never prunes, so a push
+  publishes it back.
+- **To retire a figure, drop its lock line in the same commit and delete the PNG
+  last** (`push --allow-deletions`): where `static/img` is linked across
+  worktrees, another agent's `pull` restores a file removed early.
 
 ## Hosted genomes and the launch surface
 

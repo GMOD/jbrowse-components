@@ -13,8 +13,8 @@ Composition and fetch rules a display must not break:
 - A super-captured view is called bare, so it reaches no siblings off `this`;
   put the overridable view in its own later `.views()` block.
 - A `reload()` that neither bumps `reloadCounter` nor chains to `superReload()`
-  turns the retry check off silently. A secondary fetch passes no `contract`,
-  and `awaitingPrerequisite` must be narrower than the gate it explains.
+  turns the retry check off silently, and `awaitingPrerequisite` must be
+  narrower than the gate it explains.
 - The contract checks read everything `untracked`: they run inside the fetch
   autorun, so a tracked read is one more thing that re-fires the fetch.
 - `visibleBlocks` is a fresh array every frame, so an observer reading it

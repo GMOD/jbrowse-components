@@ -27,15 +27,13 @@
   not what the fetched sites could paint.
 - A split multiallelic site keeps one matrix column per record; whether two of
   its alleles are one event is the data build's call.
-- `rpcProps()` reads nothing fetch-derived (`sourcesBase`, never `drawnRows`),
-  and sends a setting only in the layout that reads it.
+- `rpcProps()` sends a setting only in the layout that reads it.
 - `filter` is the only feature filter. A runtime override shadows the slot, so a
   filter written through `applyDisplaySettings` would do nothing.
 - Read the attached backend (`backendDrawsColumns`), not `variantLayout`, which
   changes first. A region with no records still gets an empty payload, or the
   track reads as loading.
-- `variantTopBands.ts` is the one fold the layout, painter and pointer read. The
-  bands read `fitTargetHeight`, never `height`, a cycle with the rows hidden. A
+- `variantTopBands.ts` is the one fold the layout, painter and pointer read. A
   seam drag clamps against its own band's stack, or the chips' strip is
   subtracted twice.
 - Count label density off the payload's spans, not the render data, whose label

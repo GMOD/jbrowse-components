@@ -117,6 +117,25 @@ return. Watch for destructuring a throwing getter beside the flag that gates it
   Website specs and cypress use the static bases, puppeteer uses `display-${id}`,
   only jest asserts co-location.
 
+### Wait signals
+
+**Do not** wait on `LoadingOverlay` text: it keeps the literal `"Loading"` in the
+DOM at `opacity:0`, so a `textContent` check is always true.
+
+- `data-testid="loading-overlay"` **absent** → data finished **fetching**
+  (`waitForLoadingToComplete`). `waitForDataLoaded` waits instead for
+  capture's `waitForAppSettled`, and throws when it times out.
+- `data-display-drawn="true"` → canvas finished **painting**. Don't hand-write the
+  conjunction: `displayPainted(base)` / `displaySettled(base)` from
+  `@jbrowse/capture`, `findDisplayPainted` / `findAnyDisplayPainted` in jest, which
+  report which half failed.
+- **A figure gates on a data-derived DOM signal**, such as the color legend,
+  which exists only once data is binned (`readySelector:
+  '[data-testid="floating-legend"]'`). A `readySelector` waits with puppeteer's
+  `waitForSelector({visible:true})`, so `displayPainted('<name>-display')` fails
+  it: a GPU display paints into a `position:absolute` canvas, leaving the
+  DisplayChrome element 0 px tall. Pick a drawn element.
+
 ## The bring-your-own seams
 
 Everything lives in `@jbrowse/display-ui`, which declares no `@mui/*` dependency;

@@ -27,9 +27,9 @@ entry that links nothing, and a section this index never points at unless
 
 ### State, config and composition
 
-- Don't add an MST property where a config slot would do, and don't write a slot
-  name onto a *session* display node, which drops it. See [where a display's
-  state lives](../ARCHITECTURE.md#where-a-displays-state-lives).
+- Don't add an MST property where a config slot would do, or a slot name onto a
+  *session* display node. See [where a display's state
+  lives](../ARCHITECTURE.md#where-a-displays-state-lives).
 - Don't declare a retired setting name anywhere but the config schema's
   `retired` map, the one place all four doors read. See [where a display's
   state lives](../ARCHITECTURE.md#where-a-displays-state-lives).
@@ -205,9 +205,8 @@ site, and `sessionId` is the first argument alone.
 **`assertDisplayContract` catches a doubled installer at runtime**, reporting
 through `contractReports`, which a production build keeps silent until armed: a
 display that chains to `super` in its own `afterAttach`, or composes two fetch
-foundations, installs every autorun twice. A **secondary** fetch on a display
-whose foundation already installed the checks passes no `contract` and skips
-them.
+foundations, installs every autorun twice. A secondary fetch skips the checks
+([DISPLAYCHROME.md](DISPLAYCHROME.md) §"The retry contract").
 
 What each tier costs when it moves, and the traps: [FETCH_KEYS.md](FETCH_KEYS.md).
 

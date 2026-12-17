@@ -6,14 +6,19 @@ trips: `measure-load-latency.ts`.
 
 ## Browser (e2e) tests
 
-Harness, goldens and readiness signals:
-`agent-docs/reference/TEST_INFRASTRUCTURE.md`.
+Harness: `agent-docs/reference/TEST_INFRASTRUCTURE.md`; readiness signals:
+`agent-docs/reference/DISPLAYCHROME.md`.
 
 - **Build first** — the tests load `build/`, and a stale one gives false
   failures.
 - **`suites/local-file-blob.ts` is the only check that a locally opened file
   resolves in the worker.** Jest runs worker code in the main thread's realm,
   where the blob map is already populated.
+- **Look at `__snapshots__/<backend>/<name>.diff.png` before believing a
+  golden's diff percentage and before running `-u`.** Goldens never run in CI
+  and carry drift from unrelated commits, so a percentage alone attributes
+  nothing. The directory is untracked: git holds `browser-tests/snapshots.lock`,
+  and the bytes live in the `jb2-snapshots/` store.
 - **Publish goldens with `pnpm snapshots push --filter <suite>`** and commit
   `browser-tests/snapshots.lock`; a bare push rewrites the lock from every
   golden on disk, another agent's included.
