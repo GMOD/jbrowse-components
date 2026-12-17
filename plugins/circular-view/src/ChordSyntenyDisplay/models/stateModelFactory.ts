@@ -452,7 +452,13 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
        * #method
        */
       shapeLabel(feature: Feature) {
-        return ribbonLabel(feature)
+        const { assemblyManager } = getSession(self)
+        const twoGenomes = self.trackAssemblyNames.length > 1
+        return ribbonLabel(feature, assemblyName =>
+          twoGenomes
+            ? (assemblyManager.get(assemblyName)?.displayName ?? assemblyName)
+            : undefined,
+        )
       },
       /**
        * #getter
