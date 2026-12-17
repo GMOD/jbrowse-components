@@ -30,18 +30,10 @@ Default to `@jbrowse/img`. Use `@jbrowse/capture` when the answer needs the real
 application: a canvas-rendered display, a view type the static exporter does not
 cover, a menu or dialog, or reading state back out of a running session.
 
-`@jbrowse/capture` spends agent turns as well as wall clock: a Chromium launch,
-then a page lifecycle whose readiness signals are negative-only and can be
-satisfied before the app has even started (see below) — a missed gate reruns the
-whole capture. `@jbrowse/img` renders in a single Node process and awaits its
-own promises: a real fetch error throws, and a resolved render means the data
-landed, so the race below is specific to `capture`.
-
-Reading the result costs the same image tokens for either tool, and a wrong
-refName or empty region resolves cleanly either way — a valid, contentless
-image, the same config-validates-but-shows-nothing class from the top of this
-doc. `@jbrowse/img` saves machinery and timing; reading what actually rendered
-is a manual step both tools share equally.
+`@jbrowse/capture` costs a Chromium launch and a page lifecycle it has to wait
+out (see below); a missed gate reruns the whole capture. `@jbrowse/img` renders
+in one Node process and awaits its own promises: a real fetch error throws, and
+a resolved render means the data landed.
 
 ```bash
 npx @jbrowse/img --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --out out.png
@@ -83,24 +75,22 @@ Same origin for app and data, so CORS is not a question. The server must honor
 `Range`: `npx serve` answers `206`, `python3 -m http.server` ignores the header
 and returns the whole file with `200`.
 
-## The one thing that goes wrong
+## Knowing when it has drawn
 
-**Most readiness signals are negative** — no loading overlay, no display in its
-loading phase, no unpainted canvas — so they pass on a page whose app has not
-started yet. The order of events is:
+`[data-app-phase="ready"]` is the whole readiness contract. The session renders
+it on a hidden marker: `ready` when no view is resolving an assembly and no
+display is fetching. It is positive, so it cannot be true before the app exists.
+Per-element phases (`data-display-phase`, "no loading overlay") are negative and
+pass on a page whose app has not started, and `networkidle` fires before the
+session is built.
 
-```
-navigation resolves -> session exists -> assembly and tracks land -> loading overlay goes up -> displays draw
-```
+Three things the marker does not say, each of which `@jbrowse/capture` handles
+and your own Puppeteer script has to:
 
-Waiting only on the negative signals is satisfied at the **first** arrow. The
-script finishes in about a second, exits 0, and writes a photograph of an empty
-browser. `networkidle` does not help: it fires before the session is built, and
-an app streaming track data may never go idle.
-
-If you are writing your own Puppeteer script rather than using the CLI, the fix
-is a **positive gate** first — jbrowse-web publishes what is open as a census on
-a hidden `[data-app-tracks]` element:
+- **What is open.** `ready` reads before a launch adds its views, so a 404ing
+  config URL, a trackId the config does not define and a wrong assembly name all
+  reach `ready` over an empty browser. Wait first on the census attributes on
+  the same element, which name what is open:
 
 ```js
 await page.waitForFunction(
@@ -121,14 +111,9 @@ await page.waitForFunction(
 )
 ```
 
-A 404ing config URL, a trackId the config does not define, and a wrong assembly
-name all fail there and nowhere else.
-
-Then the app's own verdict, `[data-app-phase="ready"]`. It is positive, but it
-reads `ready` before a launch adds its views, which is why the census comes
-first. Wait for it **held for a second** with none of these on the page: a
-display drops to ready in the gap between one fetch finishing and the debounced
-next one starting.
+- **Whether it will stay ready.** After a click the app is already `ready` until
+  the click's work registers, and a display drops to ready between one fetch and
+  the debounced next. Hold `ready` for a second with none of these on the page:
 
 | Must be absent during the hold    | Means                                             |
 | --------------------------------- | ------------------------------------------------- |
@@ -137,9 +122,10 @@ next one starting.
 | `[data-busy="true"]`              | a view body, panel or dialog still loading        |
 | `[data-display-animating="true"]` | a display between a morph's two pictures          |
 
-After the hold, `[data-display-drawn="false"]` and
-`[data-display-phase="error"]`, `"renderError"` or `"canceled"` name a display
-that is not showing its data, which is a failed capture, not a wait.
+- **Whether each display drew.** An error or a cancel is finished, so it reads
+  `ready`. After the hold, `[data-display-drawn="false"]` and
+  `[data-display-phase="error"]`, `"renderError"` or `"canceled"` name a display
+  not showing its data: a failed capture, not a wait.
 
 A JBrowse older than v5 publishes no `[data-app-phase]`, and nothing positive
 exists to wait on there.
@@ -199,14 +185,9 @@ in place of their features, which is no failure but is not the picture either.
 
 ## Practical
 
-- Headless Chromium rasterizes in **software**. A view that is slow or dies on
-  volume there may be fine on real hardware — do not write a product limit into
-  a comment on that basis.
-- In a container, nothing to pass: the library already launches Chromium with
-  `--no-sandbox`.
-- `--dpr 2` is the default and is what a figure wants; `--dpr 1` for a
-  screenshot you only intend to read.
-- Raise `--timeout` for a slow remote file.
+The "Practical notes" of <https://jbrowse.org/jb2/docs/agents_authoring.md>
+cover software rendering, containers, `--dpr` and `--timeout`. Beyond those:
+
 - A track that shows "Region too large to render" or "Requested too much data"
   is over its byte gate, common for ClinVar or reads over a whole gene. Add
   `force:true` after its `--track`, or set `"forceLoad": true` on its display in
