@@ -92,7 +92,13 @@ const VALIDATORS: Validator[] = [
     argv: web('check-doc-citations.ts'),
   },
   {
-    name: 'no handoff points at a branch or a worktree',
+    // Ratcheted: the ADRs whose Status already runs long are held at their
+    // length, so the amendment pile stops growing.
+    name: "no ADR's Status section grows past three lines",
+    argv: web('check-adr-status.ts'),
+  },
+  {
+    name: 'no handoff, idea, todo or reference doc points at a branch or a worktree',
     argv: web('check-handoff-pointers.ts'),
   },
   {
