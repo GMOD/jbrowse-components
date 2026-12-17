@@ -176,14 +176,13 @@ export reuses it, so the GPU path is an accelerator over it.
 | Task | Read |
 | --- | --- |
 | Changing what a track draws, or a color, facet, rows or filter setting | [GRAMMAR_OF_GRAPHICS.md](reference/GRAMMAR_OF_GRAPHICS.md) |
-| Respelling or reviewing a config key | `node scripts/printConfigSpellings.ts`, `packages/core/src/configuration/CLAUDE.md` |
+| Respelling, renaming or removing a config key or any other name | [RENAMES.md](reference/RENAMES.md), `node scripts/printConfigSpellings.ts`, `packages/core/src/configuration/CLAUDE.md` |
 | Writing or changing a display | [DISPLAY_PIPELINE.md](reference/DISPLAY_PIPELINE.md), [DISPLAYCHROME.md](reference/DISPLAYCHROME.md), `packages/display-kit/CLAUDE.md` |
 | A fetch that loops, refetches or never wakes | [FETCH_KEYS.md](reference/FETCH_KEYS.md) |
 | A shader, a backend or context loss | [GPU_RENDERING.md](reference/GPU_RENDERING.md), [GPU_SHADERS.md](reference/GPU_SHADERS.md) |
 | Opening a view from a spec or URL | [VIEW_INIT.md](reference/VIEW_INIT.md) |
 | Removing or renaming a plugin-facing name | [PLUGIN_ABI_STABILITY.md](reference/PLUGIN_ABI_STABILITY.md) |
-| Tests and their harnesses | [TEST_INFRASTRUCTURE.md](reference/TEST_INFRASTRUCTURE.md) |
-| Rebasing, landing, pushing or removing a worktree | [WORKTREES.md](reference/WORKTREES.md) |
-| Landing a stale branch, calling something uncovered, or a rename/removal sweep | [VERIFYING_CLAIMS.md](reference/VERIFYING_CLAIMS.md) |
+| Tests and their harnesses, or whether a green suite covers a change | [TEST_INFRASTRUCTURE.md](reference/TEST_INFRASTRUCTURE.md) |
+| Rebasing, landing, pushing, removing a worktree, or whose red it is | [WORKTREES.md](reference/WORKTREES.md) |
 | Seeing or probing a change in the running app | [DRIVING_THE_APP.md](reference/DRIVING_THE_APP.md), then [FIGURE_CAPTURE.md](reference/FIGURE_CAPTURE.md) |
 | Measuring performance or bytes | [BENCHMARKING.md](reference/BENCHMARKING.md) |

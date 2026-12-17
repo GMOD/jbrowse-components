@@ -1,6 +1,6 @@
 ---
 name: worktrees
-description: How do a fresh worktree's install, rebasing, landing on the shared local main, pushing and worktree removal work when several agents share one checkout, and which git steps fail silently? Read before landing a branch, resolving a rebase conflict, pushing main or removing a worktree.
+description: How do a fresh worktree's install, rebasing, landing, pushing and worktree removal work when several agents share one checkout, and which git steps and CI reds mislead? Read before landing a branch, resolving a rebase conflict, pushing main or removing a worktree.
 audience: internal
 kind: operations
 ---
@@ -95,9 +95,24 @@ follows is what nothing refuses.
 
 ## Landing
 
-- **Land one branch at a time**: rebase onto local `main`, `pnpm typecheck`,
-  land, remove. Landing overlapping shader branches one after another still
-  needs a `pnpm typecheck` on `main` after the last.
+- **Land one branch at a time**: rebase onto local `main`, re-verify, land,
+  remove. Landing overlapping shader branches one after another still needs a
+  `pnpm typecheck` on `main` after the last.
+- **A rebase or `merge --ff-only` runs no pre-commit hook, and a rebased
+  branch's repo-wide gates move while its scoped suites stay green.** Lint green
+  on every original commit can be red on the result (an unused import left by a
+  conflict). After the last rebase run `pnpm verify` (`--all` after changing a
+  widely read type: type-aware oxlint then flags redundant casts in files you
+  never opened); for a stale branch, `pnpm verify --full`, `pnpm autogen
+  --check` and `pnpm gen:shaders`. A branch merged from parallel slice agents
+  also reddens suites no slice owns: jbrowse-web `schemaTests`, a `publicApi`
+  snapshot, a CLI test.
+- **A failed CI step hides the steps after it, and `needs:` jobs show
+  `skipped`.** In `.github/workflows/push.yml`, "Build and pack artifacts" runs
+  `check-declaration-leaks` before `check-extension-point-reachability`, and
+  the two component-test jobs need its packed artifacts. Run the rest of the
+  job's `steps:` locally after a fix; read `gh run view --json jobs` for skipped
+  jobs.
 - **Send the merge alone and read its result before any cleanup.** `main` moves
   between calls, so `--ff-only` refuses often, and a removal that runs past a
   refused merge loses the worktree. A refusal means not landed: check `git log
@@ -129,6 +144,15 @@ follows is what nothing refuses.
   closed by remote host", exit 141, nothing pushed), since git connects before
   the hook runs. Push with `GIT_SSH_COMMAND="ssh -o ServerAliveInterval=20 -o
   ServerAliveCountMax=60"`.
+
+- **The pre-push hook's fixes are not tested.** It commits what its linters,
+  formatter and `autogen --fix-stale` rewrote, and only `build:esm` and
+  whole-tree oxlint run after them, so a fix that breaks website types
+  (`.dataset` on a `querySelector` `Element`) or a jsdom test (`CSS.escape`)
+  lands unread. After a push whose hook reported fixes, re-run the touched
+  suites and `pnpm --filter @jbrowse/website-astro typecheck`, then repair so
+  the rule has nothing left to fix (`querySelector<HTMLElement>`), since a
+  revert is re-fixed on the next push.
 
 ## Removing a worktree
 

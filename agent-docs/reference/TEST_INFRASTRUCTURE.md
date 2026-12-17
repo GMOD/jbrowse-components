@@ -29,6 +29,9 @@ blocking cross-backend gate.
   TransferListDiagnostics (reads Chrome's `DataCloneError` wording). Read the
   names before chasing any. None are goldens, so `--update-snapshots` leaves
   them alone.
+- **WebGPU is verifiable here**: `runner.ts --backend=webgpu` runs on Firefox
+  Nightly. `--backend=all --gate-only` is the cheapest GPU oracle, and a webgpu
+  snapshot failure is usually a stale golden.
 - **The webgpu window has to stay in the foreground.** A backgrounded headed
   Firefox throttles rAF, and `page.waitForFunction` polls on rAF by default, so
   the wait burns its whole timeout on a test that is not broken. Pass `polling:
@@ -56,8 +59,8 @@ and a half.
 
 **A jbrowse-web suite that boots no app goes in
 `products/jbrowse-web/src/schemaTests`**, which runs in the default project;
-one that creates a session or a view stays in `src/tests`, which `pnpm test`
-leaves to CI. `schemaTests/PlotExamples.test.ts` requires a top-level display
+one that creates a session or a view stays in `src/tests`, which runs in CI
+only. `schemaTests/PlotExamples.test.ts` requires a top-level display
 key to be one kind (slot, object, list) and one `plot` flag on every display
 declaring it, so match the kind (`git grep -n "^\s*<key>: "` over the schemas)
 before naming or reshaping one, and run it on the first reshaping commit.
@@ -168,6 +171,49 @@ DOM at `opacity:0`, so a `textContent` check is always true.
   (`JEST_IMAGE_SNAPSHOT_TRACK_OBSOLETE` with the reporter): it deletes every
   `-snap.png` in a touched directory that the run did not write, filtered runs
   included.
+
+## Does a green suite cover it
+
+- **The only end-to-end jsdom layer is `products/jbrowse-web/src/tests`**,
+  which `pnpm test` leaves to CI. Unit suites mock the seam under test, so a
+  sabotage can stay green across every core and plugin suite and redden one
+  jbrowse-web file. Before calling a mechanism uncovered, grep jbrowse-web tests
+  and `browser-tests/` for the call (`await executeX(`), not the import, and run
+  that suite with the sabotage.
+- **Sabotage the code before trusting a green check.** Checks here have passed
+  because the React Compiler stood in for the memo (`NO_RC=1`,
+  [TOOLCHAIN.md](TOOLCHAIN.md)), because a census sampled only the quiet page,
+  because every copy agreed and all were wrong, because every example passed
+  the input that skips the branch, because a sweep modelled the ideal geometry
+  and not the vertex expressions, because a parity test sampled where both
+  sides agree, and because a filename named a property its tests never touched.
+- **`session.getTrackById` resolves from several stores**: the track list,
+  `sessionTracks`, each assembly's and temporary assembly's `sequence`, a
+  connection's `tracks` and persisted connection-track configs, plus inline
+  display configs (ADR-084). An id none of them has resolves to the track
+  listing it in `aliases` (`canonicalTrackId`). A change to config reads or
+  writes gets a probe writing through each, asserting the read-back and where it
+  was saved. A display snapshot without `configuration:
+  '<trackId>-<DisplayType>'` gets an inline config, so the probe passes on both
+  arms.
+- **A hand-built hub fixture holds only the types its author expected.** The
+  hosted `https://jbrowse.org/ucsc/hg38/config.json` carries two-assembly
+  `SyntenyTrack`s that an embedded LGV registers no type for. A change to how a
+  hub config or catalog resolves gets a browser check against the hosted hub
+  through the rebuilt bundle, and the fixture gets one entry of an unregistered
+  type.
+- **A grow-only ratchet stays green after an improvement.** Run the `check-*` or
+  `audit-*` script before and after, and lower the baseline; take the number
+  from the script, not from a handoff. `audit-config-read-types.ts --write` also
+  rewrites `agent-docs/measurements/config-read-*.json`, which docs embed.
+- **A converged twin owes a corpus pair.** Two readers of one format, or a site
+  moved onto a shared filename predicate, are held together only by
+  `adapterCorpus.test.ts` and `fileNameCorpus.test.ts`
+  (`products/jbrowse-web/src/schemaTests`), so a convergence or a one-twin fix
+  adds its entry there.
+- **A mirror test spells the constant it copies.** After unifying one, grep for
+  the old literal, and make the survivor importable (`//! export-consts` for a
+  shader constant, ADR-051).
 
 ## Tests that pass while testing nothing
 

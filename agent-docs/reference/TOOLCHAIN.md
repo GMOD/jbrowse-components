@@ -1,6 +1,6 @@
 ---
 name: toolchain
-description: How do the TypeScript 6/7 split, the oxlint/eslint split, incremental builds, the React Compiler, the pre-push fixers and pnpm autogen work, and what breaks silently? Read before changing a TypeScript version, a lint rule, a hook that reads MobX, or a docstring autogen reads.
+description: How do the TypeScript 6/7 split, the oxlint/eslint split, incremental builds, the React Compiler and pnpm autogen work, and what breaks silently? Read before changing a TypeScript version, a lint rule, a hook that reads MobX, or a docstring autogen reads.
 audience: internal
 kind: operations
 ---
@@ -111,21 +111,6 @@ callback, or `contributeToExtensionPoint` rejecting the name outright.
 - **`eslint-disable-next-line` means the next line.** A directive followed by more
   comment lines applies to the comment and fails silently. Put the prose first and the
   directive last.
-- **A rebase or `merge --ff-only` runs no pre-commit hook**, so lint green on
-  every original commit can be red on the result (an unused import left by a
-  conflict). Run `pnpm verify` after the last rebase, and `pnpm verify --all`
-  after changing a widely read type: type-aware oxlint then flags redundant
-  casts in files you never opened.
-
-## The pre-push hook's fixes are not tested
-
-`.githooks/pre-push` commits what its linters, formatter and `autogen
---fix-stale` rewrote, and only `build:esm` and whole-tree oxlint run after them,
-so a fix that breaks website types (`.dataset` on a `querySelector` `Element`) or
-a jsdom test (`CSS.escape`) lands unread. After a push whose hook reported fixes,
-re-run the touched suites and `pnpm --filter @jbrowse/website-astro
-typecheck`, then repair so the rule has nothing left to fix
-(`querySelector<HTMLElement>`), since a revert is re-fixed on the next push.
 
 ## Formatting
 

@@ -52,7 +52,7 @@ const ABSENCE_DOCS = new Set(['PLUGIN_ABI_STABILITY.md'])
 const ABSENT_ON_PURPOSE = new Map([
   [
     'referenceDrawingMode',
-    'CONFIG_COMPAT names the v4 renderer prop as the worked example of a word in a tag that never was a config slot',
+    'RENAMES names the v4 renderer prop as the worked example of a word in a tag that never was a config slot',
   ],
   [
     'BAR_OVERDRAW_PX',

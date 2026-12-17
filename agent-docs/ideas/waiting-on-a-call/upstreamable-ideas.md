@@ -15,7 +15,7 @@ ideas die in the repo, which is cheaper to fix.
 - **General programming**: the idea travels alone (a React Compiler issue, a MobX
   discussion). Worth writing:
   an autorun split into a plan and an installer (`planRegionFetch`), and the green
-  checks that could not fail ([VERIFYING_CLAIMS](../../reference/VERIFYING_CLAIMS.md)).
+  checks that could not fail ([TEST_INFRASTRUCTURE](../../reference/TEST_INFRASTRUCTURE.md)).
 
 A package makes an idea citable and runnable, a writeup findable; neither works
 alone. **The test for an extraction proposal

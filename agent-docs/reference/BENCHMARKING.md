@@ -79,10 +79,8 @@ change as a 2.2x win that an interleaved A/B put at zero.
 
 - Check `uptime` before believing anything, and again after.
 - `website/scripts/ab-compare.ts` interleaves two prebuilt `build/` trees. For a
-  source A/B, `git worktree add --detach <dir> <sha>` and install it
-  (`CI=true pnpm install --frozen-lockfile`) to run jest in
-  both trees; a symlinked root `node_modules` resolves every `@jbrowse/*` import
-  to the primary's sources ([WORKTREES.md](WORKTREES.md) §"A fresh worktree").
+  source A/B, `git worktree add --detach <dir> <sha>` and install it to run jest
+  in both trees ([WORKTREES.md](WORKTREES.md) §"A fresh worktree").
 
 ## Whole-app benchmarks against released JBrowse
 
