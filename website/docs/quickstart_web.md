@@ -322,7 +322,7 @@ installs the newest beta of JBrowse by default.
 ## See also
 
 - [](/docs/user_guide)
-- [](/docs/tutorials)
+- [Tutorials](/docs/tutorials)
 - [](/docs/config_guide)
 - [CLI reference](/docs/cli)
 - [](/docs/tutorials/cli_desktop)
