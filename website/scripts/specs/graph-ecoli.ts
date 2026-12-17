@@ -644,6 +644,33 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1000,
     viewportHeight: 650,
     tooltip: 'hide',
+    // The MAF's blocks 1340 and 1341 hold K12's 1,299,498-1,300,697 only:
+    // every other strain aligns 188 of block 1340's 1,088 bp. 75955 is the
+    // tier's 1,199 bp insH21 segment (probe-graph-nodes.ts).
+    annotations: [
+      {
+        type: 'text',
+        text: 'insH21: K12 only',
+        leader: true,
+        fontSize: 16,
+        anchor: { trackId: PGGB_GRAPH_TRACK, graphNode: '75955+' },
+        dx: 120,
+        dy: 95,
+      },
+      {
+        type: 'text',
+        text: 'three strains break here',
+        leader: true,
+        fontSize: 16,
+        anchor: {
+          trackId: PGGB_MAF_TRACK,
+          loc: 'chr:1,296,900',
+          fracY: 0.45,
+        },
+        dx: 110,
+        dy: -110,
+      },
+    ],
   },
   // The depth lane is the carriage lane's control. Needs the fixture's plugin
   // bundle at 0093d998d280 or later, or `sampleCount` is absent and the lane
@@ -767,20 +794,9 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1000,
     viewportHeight: 520,
     tooltip: 'hide',
-    // Each pill sits where its lane is empty.
+    // The pill sits where its lane is empty. The depth lane's own "K12 alone"
+    // line names its step; the caption says why the step is early.
     annotations: [
-      {
-        type: 'text' as const,
-        text: 'Depth averages 500 bp windows, so it steps early',
-        fontSize: 15,
-        leader: true,
-        anchor: {
-          trackId: PGGB_DEPTH_TRACK,
-          loc: 'chr:1,300,520',
-          fracY: 0.35,
-        },
-        dx: -80,
-      },
       {
         type: 'text' as const,
         text: 'Only K12 has this segment',
