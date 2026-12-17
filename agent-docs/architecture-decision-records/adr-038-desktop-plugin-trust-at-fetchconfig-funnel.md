@@ -14,8 +14,8 @@ control for untrusted plugins rather than a stopgap.
 
 `electron/window.ts` creates the main window with `nodeIntegration: true`,
 `contextIsolation: false` and no preload. A plugin is therefore not sandboxed
-code: `PluginLoader` hands its javascript to `fetchCJS`, which writes it to a
-temp dir and `require()`s it, so a plugin runs with the user's full privileges.
+code: a UMD or ESM plugin evaluated in the renderer reaches Node through
+`window.require`, so it runs with the user's full privileges.
 
 A config declares its plugins. So "load this config" means "run this
 javascript", and the only question that matters is whose config it is.

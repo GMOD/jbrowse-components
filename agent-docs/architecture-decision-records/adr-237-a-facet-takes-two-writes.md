@@ -32,7 +32,7 @@ picks, whose tests for "a field paints" had drifted four ways.
 
 - **`FacetWritesMixin`** gives the feature, multi-row, multi-sample variant,
   alignments (and LGV synteny through it) and mark displays
-  `facetByField(field)` and `setFacetDomain(domain)`, each over the object as
+  `facetByField(field)` and `setFacetSort(sort)`, each over the object as
   written (`writtenFacet`), writing nothing where the pick already holds.
 - **`facetForField(current, field)`** is the rule: the field already grouping
   keeps everything, another drops `domain` and `hidden`, and `''` drops the
@@ -51,8 +51,7 @@ for the field in force and drops `sort`, `labels`, `tree`, `treeProvenance` and
 `kept` for another, since they name the old field's values. Multi-row's One row
 per and the mark display's Edit plot form write through it. Wiggle's
 Multi-row/Overlapping toggle writes the field alone, since overlaid sources are
-still the rows the arrangement names. The setter is `setFacetSort`, and the
-facet's `domain` is `sort`.
+still the rows the arrangement names. The facet's order is its `sort`.
 
 ## Consequences
 

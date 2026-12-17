@@ -116,7 +116,7 @@ gradient painting, the cases where it can turn the palette on.
 The dialog is a drawer that writes each change at once
 ([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)),
 with no draft, Submit or Cancel. A swatch's picker offers Automatic in place of
-Clear buttons, and there is no Other swatch or None state. The row color object
+Clear buttons, and there is no Other swatch, nor its None state. The row color object
 it shows is unchanged.
 
 ## Consequences

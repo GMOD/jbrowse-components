@@ -155,4 +155,5 @@ field, and keep their names; a v4 session's `colorBy` lifts from the old names.
   `insertSizeGradient`; `pinnedInsertSizeBand` holds the reason.
 - ~~**Renaming the runtime scheme names to the field names.** The shader takes
   the scheme as an integer, so no hot path gains, and `ReadColorBy`'s parsed
-  tag form is worth keeping.~~ Done 2026-10-20; see the amendment.
+  tag form is worth keeping.~~ Adopted: see "A scheme is named by its field"
+  under Decision.

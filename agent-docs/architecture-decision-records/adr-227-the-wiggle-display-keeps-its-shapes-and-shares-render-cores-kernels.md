@@ -23,16 +23,17 @@ not.
 
 ## Why the port is hard
 
-- **A color from the row and the value at once.** A line paints a source's
-  own color above the cut and the shared negative color below it
-  (`buildSourceRenderData.ts`, "Do NOT fix this"; `bandColorAt` in
-  `wiggleCommon.slang`), and density fades from white to each row's own color
-  (`wiggleDensity.slang`). render-core's color is one field through one scale,
-  and its row table either replaces a row's whole color (`rowTable.slang`) or,
-  for an overridden row, turns off a line's color along y
-  (`lineColorAlongY` in `lineCommon.slang`). Carrying wiggle's meaning means a
-  second row-table color plane and a per-row density fade: new channels with
-  one user, which ADR-040's two-consumer bar refuses.
+- **A color from the row and the value at once.** A heatmap over a written
+  `source` fades each row from white to the row's own color by its score
+  ([ADR-251](adr-251-a-wiggle-color-over-source-paints-each-subtrack-whole.md)):
+  render-core's `rampFadeT`, which `wiggleDensity.slang` runs under
+  `RAMP_LUT_ROW_FADE`. render-core's mark color is one field through one
+  scale, and its row table either replaces a row's whole color
+  (`rowTable.slang`) or, for an overridden row, turns off a line's color along
+  y (`lineColorAlongY` in `lineCommon.slang`). Carrying the fade onto a mark
+  means a second row-table color plane: a new channel with one user, which
+  ADR-040's two-consumer bar refuses. A line needs no such plane, since a
+  subtrack's color paints both sides of its cut (ADR-251).
 - **Per-source layers against one flat channel set.** Wiggle keeps a layer per
   source and band, aliasing the payload arrays, and the layer order is what
   nests the signed min-max bars, darker toward the origin and lighter at the
@@ -53,7 +54,7 @@ not.
 
 About 1,500 net lines (`wiggleMarks.ts`, `wiggleInstanceBuffer.ts`, most of
 `wiggleDrawFunctions.ts` and four shaders), against render-core growing a
-symlog ramp, a second row color plane, a per-row fade and a faster painter
+symlog ramp, a second row color plane and a faster painter
 path. `wiggleLayers.ts`, `buildSourceRenderData.ts`, the min-max line band and
 the hit test stay either way. Nothing user-visible. Sharing code was not the
 port's to win: the float32 cut bug of 2026-10-12 sat in render-core's own
@@ -86,11 +87,6 @@ line painter as well as wiggle's, and the shared `thresholdBandOf` fixed both.
   cluster or a hidden row would upload a texture rather than re-encode every
   region; and the worker could stop interleaving bbi's starts and ends.
   Neither is scheduled.
-
-None of the color reasons below stands: a heatmap reads its color scale rather
-than fading to each row's own color, render-core's line reads a ramp along y as
-wiggle's does, and a subtrack's color paints both sides of the cut
-([ADR-251](adr-251-a-wiggle-color-over-source-paints-each-subtrack-whole.md)).
 
 ## When to reconsider
 

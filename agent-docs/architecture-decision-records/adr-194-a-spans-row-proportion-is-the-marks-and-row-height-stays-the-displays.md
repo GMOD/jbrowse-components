@@ -28,16 +28,25 @@ display; or place each where the grammar libraries do.
 
 ## Decision
 
-**`rowProportion` is a mark's slot.** `marks[].rowProportion`, default 1
-(`DEFAULT_ROW_PROPORTION`), sits beside `interpolate` and `linkShape`, the
-other settings one mark type alone reads, and `markProblems` reports it on a
-mark that is not a span (`unread-row-proportion`), as it reports those two.
-The render state carries `rowProportions`, one per mark as `markSizes` is, so
-a change re-renders without rebuilding the mark list. The model's
-`rowProportion` is the first span's, undefined without a span, and
-`setRowProportion` writes every span's. That is the pair `rowHeightMenuItem`
-and `SetRowHeightDialog` already read as optional, so the presets reach every
-span and the dialog shows a proportion field only where a span reads it.
+**A span's row proportion is a mark's slot**, inside the mark object as
+`marks[].mark.height.band`, Vega-Lite's own spelling, beside the link's and the
+line's `interpolate` and the line's `gapBp`. One `unread-mark-member` rule in
+`markProblems` reports any of the three on a mark that does not read it. The
+render state carries `rowProportions`, one per mark as `markSizes` is, so a
+change re-renders without rebuilding the mark list.
+
+The model's `rowProportion` is the tallest sized span's band, undefined without
+one, and `setRowProportion(n)` makes that `n` and scales every other sized span
+by the same factor; a band-0 span stays a line. A plot whose sized spans share
+one band gets `n` on every span. This keeps the thick-and-thin pair: the
+transcript and protein plot draws its UTR at a quarter of the row under coding
+exons, and writing one band to every span would draw the UTR as tall as the
+CDS. A tallest span is written `n` as given, and a preset already in effect
+writes nothing, so Normal → Compact → Normal returns the plot's bands; a
+thinner span can come back off by a rounding error of the ratio. The preset
+ticked in the menu follows the row height alone. `rowHeightMenuItem` and
+`SetRowHeightDialog` read the pair as optional, so the dialog shows a
+proportion field only where a span reads it.
 
 This is where Vega-Lite (`"mark": {"type": "rect", "height": {"band": 0.8}}`)
 and ggplot2 (`geom_tile(height = 0.8)`) put a band fraction. A span fills that
@@ -74,29 +83,12 @@ Vega-Lite's "no step". Writing `0` is a second spelling of that, and 0 px has
 no other reading. `maybeNumber` with unset meaning fit would change what an
 author can write by that one spelling.
 
-**MAF and the multi-row feature display keep a display-level `rowProportion`.**
-Each draws one glyph family into the band, so the display is its one mark. A
-MAF config on the mark display ([maf-on-the-mark-display](../ideas/waiting-on-a-call/maf-on-the-mark-display.md)) puts the
-proportion on its span, the word unchanged.
-
-The slot lives inside the mark object as `marks[].mark.height.band`, Vega-Lite's
-own spelling, beside the link's and the line's `interpolate` and the line's
-`gapBp`, and one `unread-mark-member` rule covers the three. The multi-row
-feature display is a mark display (ADR-249), and MAF's alignments proportion is
-`alignments.mark.height.band`, the same spelling, with no retired lift (it was
-beta-only). The display's proportion is its tallest span's, and the presets
-scale every span to it.
-
-The model's `rowProportion` is the tallest sized span's band, and
-`setRowProportion(n)` makes that `n` and scales every other sized span by the
-same factor; a band-0 span stays a line. A plot whose sized spans share one band
-gets `n` on every span. This keeps the thick-and-thin pair: the transcript and
-protein plot draws its UTR at a quarter of the row under coding exons, and
-writing one band to every span would draw the UTR as tall as the CDS. A tallest
-span is written `n` as given, and a preset already in effect writes nothing, so
-Normal → Compact → Normal returns the plot's bands; a thinner span can come back
-off by a rounding error of the ratio. The preset ticked in the menu follows the
-row height alone.
+**The multi-row feature display is a mark display** (ADR-249), so its spans
+carry the same slot. MAF draws one glyph family into the band, so the display
+is its one mark, and its proportion is `alignments.mark.height.band`, the same
+spelling, with no retired lift (it was beta-only). A MAF config on the mark
+display ([maf-on-the-mark-display](../ideas/waiting-on-a-call/maf-on-the-mark-display.md))
+puts the proportion on its span, the word unchanged.
 
 ## Consequences
 
@@ -104,8 +96,8 @@ row height alone.
   with no report (v5 breaks configs, and only v5 betas wrote it). In-repo, no
   config did.
 - The track menu's Normal and Compact presets still pair a height with a
-  proportion, and now write it to every span, not to a display slot a bar
-  display ignored.
+  proportion, and scale every sized span, not a display slot a bar display
+  ignored.
 - A mark display of bars or points opens a one-field **Custom...** dialog, as
   the variant displays do.
 - `rowHeight`, `setRowHeight`, `setFitToHeight` and the shared menu stay as

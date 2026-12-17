@@ -29,11 +29,9 @@ nothing while the dialog's override stood.
 
 ## Decision
 
-- **A display's plot is its grammar slots by name.** `PLOT_VOCABULARY`
-  (`core/configuration/plot.ts`) is the one hand list, each slot name with the
-  line the dialog shows for it; `plotKeysOf` is it
-  intersected with the slots the display's config declares, so no display
-  lists its own keys and LD, the reference sequence and the synteny views,
+- **A display's plot is its grammar slots by name.** `plotKeysOf`
+  (`core/configuration/plot.ts`) reads the slots the display's config declares
+  `plot: true`, so no display lists its own keys and LD, the reference sequence and the synteny views,
   which declare none, offer nothing. `plotOf` reads them off the config
   snapshot, defaults left off, a one-member object folded back to its
   shorthand (`facet: "strand"`), and a list at a non-empty default shown, so

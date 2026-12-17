@@ -32,10 +32,9 @@ cohort callset that re-read is the slow part of the display.
   and `constant` are how the main thread paints what was read.
 - **The worker ships values, not colors.** `cellHueReaderOf` reads each
   variant once: a record field's value as `valueText`, the impact tier, or the
-  callback's color. Each region carries `colorValues`, the distinct values,
-  `featureColorValues`, each variant's one-based index into them, and
-  `paintedColorValues`, those a variant with an alt cell carried. The matrix
-  carries the same three and gains `cellAltDosage`. The payload stamps the read
+  callback's color. Each region carries `colorValues`, the distinct values, and
+  `featureColorValues`, each variant's one-based index into them. The matrix
+  carries the same two and gains `cellAltDosage`. The payload stamps the read
   it answered (`colorRead`), and a payload read for another field paints as
   though it read nothing.
 - **`paintCellColors` repaints the alt cells** (`LinearVariantDisplay/paintCells.ts`): in
@@ -58,8 +57,7 @@ cohort callset that re-read is the slow part of the display.
   there is no per-variant value to ship.
 
 The key reads which variants painted an alt cell off `featureCategories`, per
-variant, so it can list the values on screen (ADR-093); there is no
-`paintedColorValues`.
+variant, so it can list the values on screen (ADR-093).
 
 ## Consequences
 

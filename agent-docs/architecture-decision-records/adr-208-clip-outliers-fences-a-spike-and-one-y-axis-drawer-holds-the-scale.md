@@ -54,11 +54,12 @@ slot as it changes, so the plot answers while the reader watches:
 
 - Scale (linear, log, symlog); Min and Max, debounced 300 ms and flushed on
   blur or close, held back while the text is not a number rather than read as
-  empty; Values in view beneath them.
+  empty. An empty one shows where `autoscaledDomain` put that end
+  (`auto (280)`).
 - Include 0 (`zero`) and Clip extreme outliers (`domainQuantile`), both moving
-  only an empty end, so both grey out once Min and Max are set, Include 0 also
-  on a log axis. Include 0 and the guides are offered where the scale rules a
-  band (`scoreRulesDrawn`), which a density plot does not.
+  only an empty end, so both leave the panel once Min and Max are set, Include
+  0 also on a log axis. Include 0 and the guides are offered where the scale
+  rules a band (`scoreRulesDrawn`), which a density plot does not.
 - Share axis with, the peer list `autoscaleWith` writes; Grid lines; Reference
   lines, each row writing once every row reads.
 - Reset to defaults writes `baseDisplayConfig`'s `scales.y` back whole, so an
@@ -66,9 +67,8 @@ slot as it changes, so the plot answers while the reader watches:
 
 Each write calls the track's `persistConfigurationNow()`, so undo steps one
 edit at a time. The display is a `safeReference`: hiding the track or closing
-the view empties it, and the widget says so. The row's label carries only what
-the plot cannot show, a pinned end and a non-linear scale ("Y axis (190 –
-auto, log)..."). The coverage band's row is Coverage axis..., beside its own
+the view empties it, and the widget says so. The menu row's label names no
+setting ("Y axis..."). The coverage band's row is Coverage axis..., beside its own
 Color alleles above...; a density plot's is Score range.... Summary score mode
 moves under Resolution, the other setting about how bins are read.
 
@@ -81,10 +81,9 @@ The Y axis drawer applies each change at once. A submenu, a hybrid and the
 Settings form (ADR-252) are declined as worse. Range folds into Scale beside
 Grid lines, and Reference lines is a section with its add button in the heading.
 A control that cannot act leaves the panel rather than greying out under a
-reason. An empty Min or Max shows where `autoscaledDomain` put that end (`auto
-(280)`). The explanations live in the header's help, and a line's color is a
+reason. The explanations live in the header's help, and a line's color is a
 swatch. The fields and line rows follow a write from off the panel, such as an
-undo or Reset. The menu row's label names no setting. The outlier fence clips
+undo or Reset. The outlier fence clips
 only extreme outliers, not a slight deviation.
 
 ## Consequences

@@ -7,9 +7,8 @@ summary: "The mark display's fetch sends the view's `bpPerPx`, so a BigWig under
 
 ## Status
 
-Accepted (2026-09-16). The per-step refetch is superseded by
-[ADR-125](adr-125-the-adapter-declares-the-zoom-range-its-answer-serves.md);
-what stands is the value sent and what a tier's fields mean.
+Accepted (2026-09-16). When a zoom step refetches is
+[ADR-125](adr-125-the-adapter-declares-the-zoom-range-its-answer-serves.md)'s.
 
 ## Context
 
@@ -46,29 +45,28 @@ raw section. Wiggle resolves this with a Summary score mode submenu behind
 
 ## Decision
 
-**The display resolves the zoom, and only for an adapter that reads it.**
-`LinearMarkDisplay.zoomFetchArgs()` answers `{ bpPerPx }` when the adapter type
-declares the `hasResolution` capability and `{}` otherwise. The display spreads
-it into the `CoreGetEncodedLayers` call, and the RPC hands it to
-`getFeaturesArray`. `MultiRegionDisplayMixin` stamps the same object beside
-each region it loads and compares it in `isCacheValid`, so the key and the
-argument are one fact, the way `fetchInputs.ts` asks.
+**The fetch sends the view's `bpPerPx` to every adapter.**
+`LinearMarkDisplay.fetchArgs()` adds it beside `rpcProps`, the RPC hands it to
+`getFeaturesArray`, and an adapter without zoom levels ignores it. Whether a
+zoom step refetches is the adapter's answer, not the display's: a payload
+carries the zoom range it serves
+([ADR-125](adr-125-the-adapter-declares-the-zoom-range-its-answer-serves.md)),
+and a payload with no range, such as a BAM's, answers at every zoom.
 
-**The value is the view's `bpPerPx`, as wiggle sends it.** bbi then picks the
-finest tier whose reduction level fits twice into a pixel, so the mark display
-and the wiggle display read the same tier at the same zoom, and tier rows are
-at most two pixels wide. A zoom step refetches for the BigWig
-alone; a BAM under the same display sends nothing and refetches only where an
-`auto` bin crosses a rung. Refetching per step is the cost this ADR accepts
-until the adapter declares the zoom range its answer serves, which retires
-the per-step refetch for both displays at once.
+**The value is the view's `bpPerPx`, as wiggle sends it**, not the auto-bin
+rung's floor (the file name keeps the first title). bbi then picks the finest
+tier whose reduction level fits twice into a pixel, so the mark display and
+the wiggle display read the same tier at the same zoom, and tier rows are at
+most two pixels wide.
 
 **A tier's fields are the adapter's, and a config names what it reads.** No
 summary mode. `score` off a tier is the mean, the reading every wiggle track
 gives in its default mode; `minScore` and `maxScore` are the tier's extremes
-and a mark that wants them declares them. At the raw section those two
-answered `undefined` and the encoder skipped the row, until the 2026-10-20
-amendment. An aggregate over a tier aggregates tier
+and a mark that wants them declares them. A raw record answers its score as
+`minScore` and `maxScore`, so `y: 'maxScore'` draws at the raw section:
+@gmod/bbi's `ArrayFeatureView` holds `scores` there, and the BigWig and
+MultiWiggle tables declare both fields on every row. An aggregate over a tier
+aggregates tier
 rows: `mean` is a mean of means, `min` and `max` of `score` are extremes of
 means and a config wanting true extremes aggregates `minScore` or `maxScore`,
 and `sum` and `count` count rows. A mark that must see every raw row declares
@@ -78,24 +76,13 @@ nothing zoom-shaped and sits on a track whose adapter has no zoom levels.
 it answer `getFeaturesArray`, and with the zoom passed they answer it at the
 size the wiggle display already fetches.
 
-The value sent is the raw view value, not the auto-bin rung's floor (the file
-name keeps the first title). The fetch sends the view's `bpPerPx` to every
-adapter. A raw record answers its score as `minScore` and `maxScore`, so `y:
-'maxScore'` draws at the raw section: @gmod/bbi's `ArrayFeatureView` holds
-`scores` there, and the BigWig and MultiWiggle tables declare both fields on
-every row.
-
 ## Consequences
 
 - A `marks` entry over a BigWig at chromosome scale reads a summary tier, not
   the raw section: the fetch is the wiggle display's size, and an `auto` bin
   aggregates a handful of rows per bar instead of thousands.
-- A zoom step refetches a BigWig, as it does under the wiggle display, and a
-  BAM only where a mark declares an `auto` bin and the step crosses a rung,
-  exactly as before.
-- The term lives in the zoom tier, so a rung crossing raises no
-  `staleSettingsDrawn` scrim and supersedes nothing in flight, unlike the bin
-  width in `rpcProps()` that ADR-117 accepted the scrim for.
+- A zoom step refetches a BigWig only when it leaves the tier's range, as
+  under the wiggle display, and never refetches a BAM for the zoom alone.
 - The mark display over a BigWig is still ungated: `BigWigAdapter` implements
   no `getRegionByteSize`. With the zoom passed the fetch is bounded by the
   tier and the gate has nothing to do, which is the premise the
@@ -104,9 +91,8 @@ every row.
   the tier, and reverted: `check-gated-adapter-budgets` requires a budget
   decision for every estimating adapter, and a gate on a self-summarizing
   adapter is a budget row nobody wants to own.
-- `model.test.ts` pins the hook empty over a BED adapter and at the view's
-  zoom over a BigWig, and `CoreGetEncodedLayers.test.ts` pins the term reaching
-  the adapter.
+- `model.test.ts` pins the view's zoom in what a fetch sends, and
+  `CoreGetEncodedLayers.test.ts` pins the term reaching the adapter.
 
 ## Rejected alternatives
 
@@ -133,10 +119,7 @@ every row.
 - **A summary score mode submenu on the mark display.** Wiggle's answer, a
   runtime switch over three arrays. The grammar's answer is a field name in
   the declaration, and `minScore`/`maxScore` already are one.
-- **The term in `rpcProps()`, beside the bin width.** A settings term raises
-  the scrim on a change and supersedes the in-flight fetch; a zoom is neither
-  a settings change nor wrong to draw stale for a frame. The zoom tier exists
-  for exactly this term, and wiggle keeps its `bpPerPx` there.
-- **Sending the zoom to every adapter and letting the others ignore it.** The
-  ignoring is free in the worker and not in the fetch inputs: a BAM under the
-  display would have refetched on every rung crossing for an identical answer.
+- **Keying the refetch on the term in the fetch inputs.** A term that moves
+  with the zoom refetches every region it is stamped on, so a BAM would
+  refetch on every step for an answer that could not change; the payload's
+  zoom range decides instead.

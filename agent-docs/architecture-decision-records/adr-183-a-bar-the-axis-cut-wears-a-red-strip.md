@@ -60,8 +60,8 @@ depth bar's top by, on the stack's height against the half-band, and it picks
 the one segment whose end is over and whose start is not. The stack is cut edge
 by edge (`interbaseEdgePx`), so the segments past the cut draw nothing, and the
 hover still reads every count at the position. The strip is the second quad of
-each instance, as on the wiggle xyplot. A clamp is declined, since a flat end
-reads as "exactly at the peak". Under the default axis, which follows the
+each instance, as on the wiggle xyplot. A bare clamp with no strip is
+declined, since a flat end reads as "exactly at the peak". Under the default axis, which follows the
 deepest pile, a stack keeps to its half (2 Mb of NA12878 at 30x held no boundary
 with clips over the depth beside it); the cut is for an axis the outlier fence,
 a pinned `domainMax` or a shared scale put below it. On a hard-clip segment the

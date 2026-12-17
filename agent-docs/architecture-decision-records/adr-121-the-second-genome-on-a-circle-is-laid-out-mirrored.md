@@ -42,9 +42,9 @@ whole-genome scale that is a red ribbon beside a blue one all the way round.
 ### The reorder is the shared one; the mirror is the circle's
 
 `runCircularDiagonalize` is the third caller of `@jbrowse/core`'s
-`diagonalizeRegions`, beside the synteny cascade and the dotplot. (It ran behind
-its own `DiagonalizeCircular` RPC until the amendment above.) `autoDiagonalize` is the launch key and **Re-order chromosomes** the
-menu item, both spelled as the comparative views spell them, and the shared
+`diagonalizeRegions`, beside the synteny cascade and the dotplot, and runs it
+on the main thread with no RPC (below). `autoDiagonalize` is the launch key and
+**Re-order chromosomes** the menu item, both spelled as the comparative views spell them, and the shared
 `DiagonalizeProgressMixin`, `withDiagonalizeProgress`, `DiagonalizeDialog` and
 `DiagonalizeLoadingScreen` drive the wait, the bar, the cancel and the gate.
 
@@ -101,12 +101,11 @@ anchors by.
 
 ### One flat translucent fill
 
-`rgba(70,130,180,0.25)`, a literal in the config schema so the eagerly-built
-schema still pulls none of synteny-core in with it. **The strand is already in
-the geometry** — a reverse alignment twists between its two ends, which is
-ADR-116's decision and the reason a ribbon beats a chord — so a per-strand
-palette spends the figure's whole color budget restating the shape. The strand
-jexl is two lines in the schema's own `#example` for anyone who wants it.
+The default ribbon is one steel blue, `rgb(70,130,180)` at the view's opacity.
+**The strand is already in the geometry** — a reverse alignment twists between
+its two ends, which is ADR-116's decision and the reason a ribbon beats a
+chord — so a per-strand palette spends the figure's whole color budget
+restating the shape.
 
 The ribbon fetch asks for every genome's regions but the last's. A pairwise
 adapter answers from either end and a ribbon draws only with both ends on the
@@ -118,9 +117,11 @@ The reorder has no RPC. The circle holds every alignment on the main thread, so
 `diagonalizeRegions` over `ChordSyntenyDisplay.alignmentsBetween`. The ribbon
 fetch keys on the region set ignoring order and `reversed`, so the reorder's own
 region write does not refetch. A reorder that throws shows in the ribbons' error
-ring, whose Retry runs it again. The display-model `colorBy` fills a ribbon by
-`'chromosome'` (its first-genome arc's ideogram color), `'strand'` (the strand
-pair) or `'default'` (the flat fill).
+ring, whose Retry runs it again.
+
+The view's `encoding.color` picks another fill, as in the linear synteny view:
+a `query` or `target` field paints each ribbon its chromosome's ideogram color,
+so a ribbon matches the arc it leaves.
 
 ## Alternatives rejected
 
@@ -136,15 +137,7 @@ pair) or `'default'` (the flat fill).
   already writes exactly that field. One mechanism.
 - **Reusing `DiagonalizeSynteny`.** It is registered by
   `linear-comparative-view`, which a product carrying the circular view need not
-  load. `runDiagonalize`'s own docstring says why each caller registers its own
-  name.
-- **Coloring the ribbons by chromosome** (the Circos convention, and what
-  `colorBy: 'query'` does in a linear synteny view). It reads well and it is the
-  obvious next step, but it is a `colorBy` machine the SVG ribbons do not have:
-  synteny-core's color functions answer packed ABGR for a GPU renderer, and the
-  circular displays' color is a `jexl:` config slot. Flat first, since flat is
-  what the figure needed; the palette is a display-model `colorBy` when someone
-  wants it.
+  load, and the circle already holds every alignment on the main thread.
 - **Diagonalizing three or more genomes as a cascade**, each against the one
   before it, as the synteny stack does. The stack's rows are parallel, so a
   cascade converges; three arcs of a circle have no direction assignment that

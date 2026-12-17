@@ -52,8 +52,9 @@ alone draws 30 to 60.
 The mark display's bar rule stays: a bar reaches its `origin`, which is not
 always 0, and that is a different statement from the axis reaching 0.
 
-The 0 rule stays; the option to drop it is exposed plainly rather than replaced
-by "everything else spans its data".
+ggplot2's rule, where only bars reach 0 and every other mark spans its data, is
+declined: the 0 rule stays, and turning it off is one visible control rather
+than a default that changes by mark.
 
 ## Consequences
 

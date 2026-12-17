@@ -86,9 +86,6 @@
     "glyphTypes": 1,
     "plugins/features/src/CanvasFeatureRenderer/glyphs/README.md": 1
   },
-  "adr-038-desktop-plugin-trust-at-fetchconfig-funnel.md": {
-    "fetchCJS": 1
-  },
   "adr-039-synteny-no-read-time-binning.md": {
     "hasCoarseTierPrefix": 1,
     "minFeaturePx": 1,
@@ -133,9 +130,6 @@
     "MAX_CACHE_ENTRIES": 1,
     "sizeCache": 1,
     "ttlAutopurge": 1
-  },
-  "adr-064-parsed-chunk-budgets-are-per-worker-not-per-file.md": {
-    "decodedRecordsBudget": 1
   },
   "adr-065-display-readiness-selectors.md": {
     "PAINT_CONTRACT_NOTE": 1
@@ -282,7 +276,6 @@
     "zoomFetchKey": 1
   },
   "adr-121-the-second-genome-on-a-circle-is-laid-out-mirrored.md": {
-    "DiagonalizeCircular": 1,
     "ribbonEndRadians": 1
   },
   "adr-122-cancellation-is-an-abortsignal.md": {
@@ -517,7 +510,7 @@
     "useColorPercentile": 1
   },
   "adr-176-gc-content-is-a-track-the-wiggle-display-draws.md": {
-    "gcMode": 2
+    "gcMode": 1
   },
   "adr-178-manhattan-is-the-mark-display-with-a-default-plot.md": {
     "colorByLd": 1,
@@ -558,9 +551,6 @@
   "adr-192-a-span-answers-a-hover-by-its-row.md": {
     "facetLayer": 1
   },
-  "adr-194-a-spans-row-proportion-is-the-marks-and-row-height-stays-the-displays.md": {
-    "DEFAULT_ROW_PROPORTION": 1
-  },
   "adr-198-a-constant-color-rides-as-a-scalar.md": {
     "colorConstant": 1
   },
@@ -578,7 +568,7 @@
     "FilterSetting": 1,
     "liftRetiredFilterSetting": 1,
     "MARK_PLOT_KEYS": 1,
-    "PLOT_VOCABULARY": 2
+    "PLOT_VOCABULARY": 1
   },
   "adr-205-a-categorical-color-is-dealt-once-on-first-sight.md": {
     "geneColorDomain": 1,
@@ -628,10 +618,6 @@
   },
   "adr-215-rows-and-color-write-whole-on-every-display.md": {
     "SampleRows": 3
-  },
-  "adr-216-the-quantitative-display-spells-its-mark-as-the-mark-display-does.md": {
-    "PLOT_VOCABULARY": 1,
-    "yFieldConfigSchemaFields": 1
   },
   "adr-218-the-read-filter-and-row-groups-are-typed-objects.md": {
     "AlignmentsModifications": 1,
@@ -716,7 +702,7 @@
     "openSetColorDialog": 1,
     "pickDefaultGeneColor": 1,
     "pickGeneSolidColor": 1,
-    "setFacetDomain": 2,
+    "setFacetDomain": 1,
     "setFacetField": 2
   },
   "adr-238-every-display-speaks-vega-lite.md": {
@@ -784,10 +770,6 @@
   },
   "adr-268-jbrowse-draws-no-dashed-lines.md": {
     "HIDDEN_SEGMENT_DASH": 1
-  },
-  "adr-272-an-arc-band-sits-above-over-or-below-coverage.md": {
-    "effectiveSashimiPlacement": 1,
-    "SASHIMI_SIDES": 1
   },
   "adr-281-a-sources-blocks-draw-under-its-gene-pairs.md": {
     "ribbonLayers": 1

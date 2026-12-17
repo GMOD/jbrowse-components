@@ -91,7 +91,10 @@ clipped to the top edge reads as a value sitting there.
 
 A Tukey fence, Q3 + 3·IQR, is declined: it cut nearly every peak of ChIP-like
 coverage, where the tall values are the signal. `min(max, 2 × the 0.99
-quantile)` is declined: it keeps the quantile's blind spot and adds a constant.
+quantile)` keeps the quantile's blind spot, so it is not the band's default
+either; it is the fence
+[ADR-208](adr-208-clip-outliers-fences-a-spike-and-one-y-axis-drawer-holds-the-scale.md)
+applies once Clip outliers is on.
 
 ### 0 belongs to the axis, not the quantile
 

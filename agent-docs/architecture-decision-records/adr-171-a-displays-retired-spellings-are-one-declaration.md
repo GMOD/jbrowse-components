@@ -41,10 +41,10 @@ out of `displayDefaults` onto an explicit entry where the refusal could see it.
 ## Decision
 
 `ConfigurationSchemaOptions` gains `retired`: a map from the name an older
-release used to a function answering the members its value becomes, or to a
-string naming what replaced a setting that is gone, which the schema throws on. There is no string
-form. It merges per key down the `baseConfiguration` chain, so a subclass adds a
-spelling without dropping the ones its base retired.
+release used to a function answering the members its value becomes. A setting
+that is gone with no replacement is a function that throws, naming what to use
+instead. It merges per key down the `baseConfiguration` chain, so a subclass
+adds a spelling without dropping the ones its base retired.
 
 `liftRetiredSpellings` applies it, and four readers share that one function:
 
@@ -53,9 +53,9 @@ spelling without dropping the ones its base retired.
   `applyConfSettings` all take it, which covers the config entry, the share
   link and the agent bag.
 - `expandTrackConfigShorthand`, which asks each display whether it declares a
-  key **or retires one**, and routes the members a lift answers. A retired key
-  with no replacement is a `refused` entry, so the shorthand fails the load
-  naming the replacement rather than warning about a key nobody declares.
+  key **or retires one**, and routes the members a lift answers. A lift that
+  throws is a `refused` entry, so the shorthand fails the load naming the
+  replacement rather than warning about a key nobody declares.
 - `migrateRetiredDisplays`, which keeps running it before the
   `Core-preProcessTrackConfig` handlers so a handler still reads current names.
 - product-core's session migration, over a v4 display instance.

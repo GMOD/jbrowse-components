@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "An alignments arc band's `placement` is a position against the coverage band: `overlay`, `above` or `below`, with `auto` on sashimi. `above` is a strip of the band's own over coverage. The defaults draw as before"
+summary: "An alignments arc band's `placement` is a position against the coverage band: `overlay`, `above` or `below`, with `auto` on junctions. `above` is a strip of the band's own over coverage, the junctions' default; read connections stay `below`"
 ---
 
 # ADR-272: An arc band sits above, over or below coverage
@@ -32,28 +32,29 @@ Amended by
 ## Decision
 
 - **`placement` says where a band sits against the coverage band.** One value
-  set serves every band and label that has the word.
+  set serves every band and label that has the word. The arc band is
+  `junctions` (ADR-231).
 
   | Slot                        | Values                                          |
   | --------------------------- | ----------------------------------------------- |
-  | `sashimi.placement`         | `overlay` (default), `above`, `below`, `auto`   |
+  | `junctions.placement`       | `above` (default), `overlay`, `below`, `auto`   |
   | `readConnections.placement` | `below` (default), `overlay`, `above`           |
 
-  `overlay` is the old `up` and `below` the old `down`. `auto` still sends a
+  `overlay` is the old `up` and `below` the old `down`. `auto` sends a
   junction below where it would cross another.
 - **`above` is a strip of the band's own over coverage.** It reserves the
   band's `height` px ahead of the coverage band. Its arcs stand on the strip's
-  floor and rise, so their feet meet the coverage band's top edge.
-- **No default changes and no existing picture moves.** Sashimi stays
-  `overlay` and read connections stay `below`.
-- **With both bands above, the order is read connections, sashimi, coverage**
+  floor and rise, so their feet meet the coverage band's top edge. Junctions
+  default to it, in a 60 px strip
+  ([ADR-295](adr-295-aggregate-arcs-stand-above-coverage-thinner-and-see-through.md)).
+- **With both bands above, the order is read connections, junctions, coverage**
   (`laneBandOrder`). That is the order the two keep below coverage, so their
   relative order never depends on placement, and the junctions' feet stay on
   the coverage they explain.
-- **With coverage hidden there is nothing to overlay, and each band keeps the
-  fallback it had.** The two differ:
-  - Sashimi `overlay` and `auto` draw every arc in the strip below, hanging
-    (`effectiveSashimiPlacement` is `below`, ADR-232 step 5).
+- **With coverage hidden there is nothing to overlay, and each band keeps its
+  own fallback.** The two differ:
+  - Junctions `overlay` and `auto` draw every arc in the strip below, hanging
+    (`effectiveJunctionsPlacement` is `below`).
   - Read connections `overlay` draws in a strip of its own, arcs rising
     (`arcsOverlayCoverage`).
   - `above` keeps its strip and its arcs keep rising, on both bands, so
@@ -62,27 +63,23 @@ Amended by
   Each slot's description states its fallback, which keeps the word `overlay`
   honest.
 - **The menus name positions**: "Over coverage", "Above coverage" and "Below
-  coverage" on both bands, and "Auto (minimize overlap)" on sashimi.
-  "Sashimi placement" stays in the menu with coverage hidden, since the choice
-  between the rising strip and the hanging strip is still real there.
+  coverage" on both bands, and "Auto (minimize overlap)" on junctions. The
+  junctions' placement stays in the menu with coverage hidden, since the
+  choice between the rising strip and the hanging strip is still real there.
 - **`up` and `down` get no lift.** They were beta-only: v4.3.0 declares no
   `placement` slot and no model state for it. A config that writes them
   fails the slot's enum.
-- **The `arcs:` and `sashimi:` modifiers take the slot's values**
+- **The `arcs:` and `junctions:` modifiers take the slot's values**
   ([ADR-212](adr-212-jb2export-spells-a-display-setting-by-its-slot.md)):
-  `arcs:overlay`, `arcs:above`, `arcs:below`, and the same on `sashimi:` beside
-  `auto`.
+  `arcs:overlay`, `arcs:above`, `arcs:below`, and the same on `junctions:`
+  beside `auto`.
 - **The tables say where each band sits.** `bandStack` lists the bands a
   section stacks above its pileup, top to bottom, with the px each reserves.
   `junctions.band` names the band each junction draws in, `coverage` or
-  `sashimi`. No existing table field is respelled.
-- **The mark sides keep their names.** `SASHIMI_SIDES` is still `up` and
+  `junctions`. No existing table field is respelled.
+- **The mark sides keep their names.** `JUNCTION_SIDES` is still `up` and
   `down`, and an arc band still carries `down`: they say which way an arc
   bows, which a placement no longer does.
-
-The band is `junctions`, so the slot below is `junctions.placement` and the
-modifiers are `junctions:` (ADR-231). `junctions.placement` defaults to `above`,
-in a 60 px strip (ADR-295). Read connections stay `below`.
 
 ## Rejected
 
@@ -90,9 +87,9 @@ in a 60 px strip (ADR-295). Read connections stay `below`.
 | -------- | --- |
 | `above` as the default for read connections | Colin: the current defaults are good. For the junctions band this was reversed by ADR-295, whose Context carries the reasons it gave |
 | Keeping `up` and `down` and adding `above` | `up` and `above` both read as "over coverage", and the value set would mix a direction with a position |
-| Mirroring the order above coverage (sashimi, read connections, coverage) | The bands' relative order would depend on placement, and the read connections would sit between the junctions' feet and the coverage they explain |
-| One coverage-hidden fallback for both bands | Either choice moves an existing picture on a display that hides coverage: sashimi `overlay` would start rising, or read connections `overlay` would start hanging |
-| Hiding "Sashimi placement" with coverage hidden (ADR-232 step 5) | A display left on `above` could not be moved off it from the menu, and with `above` the row is no longer a choice among identical pictures |
+| Mirroring the order above coverage (junctions, read connections, coverage) | The bands' relative order would depend on placement, and the read connections would sit between the junctions' feet and the coverage they explain |
+| One coverage-hidden fallback for both bands | Either choice moves an existing picture on a display that hides coverage: junctions `overlay` would start rising, or read connections `overlay` would start hanging |
+| Hiding the junctions' placement with coverage hidden (ADR-232 step 5) | A display left on `above` could not be moved off it from the menu, and with `above` the row is no longer a choice among identical pictures |
 | A lift from `up` and `down` | Beta spellings may break with no migration (`reference/RENAMES.md`), and no v1 to v4 release declared the slot |
 | A gap, a moved chip or a moved indicator where the strip meets coverage | See Consequences. Each is a look decision, and none was needed to offer the position |
 

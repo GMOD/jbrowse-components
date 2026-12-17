@@ -7,7 +7,7 @@ summary: "The `@gmod/bam`, `@gmod/tabix` and `@gmod/cram` parsed-chunk caches sh
 
 ## Status
 
-Accepted (2026-08). The "two budgets" half below is superseded: see Decision.
+Accepted (2026-08).
 
 ## Context
 
@@ -50,22 +50,19 @@ the complaint.
 main thread — in `packages/core/src/util/cacheBudgets.ts`, passed by every
 adapter that constructs one of these files.
 
-The numbers are the libraries' own per-file defaults moved to per-context: 1 GB
-and 1,000,000 records. That makes this a strict tightening, since retention can
-only fall, and avoids inventing a number needing its own justification.
+The number is the libraries' own per-file default moved to per-context: 1 GB.
+That makes this a strict tightening, since retention can only fall, and avoids
+inventing a number needing its own justification.
 
-**Two budgets, because units cannot mix.** `SharedBudget.total` is a sum over
-members, so they must weigh in the same unit. bam and tabix weigh decompressed
-bytes; cram weighs decoded *records*, because a decoded record has no cheap
-size. One budget spanning them would add records to bytes and bound neither, and
-`sizeOf` is opaque so nothing catches it at runtime. Hence
-`decompressedBytesBudget` and `decodedRecordsBudget`, named for their units.
-
-CRAM has no budget of its own: `@gmod/cram` weighs its slice cache in bytes
-(`DecodedSlice.byteLength`), so CRAM files report into `decompressedBytesBudget`
-beside BAM and tabix (`packages/core/src/util/cacheBudgets.ts`,
-`plugins/alignments/src/CramAdapter/cramBudgetWiring.test.ts`). A record budget
-never bound long-read data, where a 6 MB slice counted as 37.
+**One budget, because every member weighs bytes.** `SharedBudget.total` is a sum
+over members, so they must weigh in the same unit, and `sizeOf` is opaque so
+nothing would catch a mismatch at runtime. bam and tabix weigh decompressed
+bytes, and `@gmod/cram` weighs its slice cache in bytes
+(`DecodedSlice.byteLength`), so CRAM files report into
+`decompressedBytesBudget` beside BAM and tabix
+(`plugins/alignments/src/CramAdapter/cramBudgetWiring.test.ts`). A record
+budget is declined because it cannot be added to bytes and never bound
+long-read data, where a 6 MB slice counted as 37.
 
 ## Rejected: divide each library's ceiling by the track count
 

@@ -23,10 +23,11 @@ as the user guide said to, drew content. It also pinned a content axis to
 ## Decision
 
 - **The adapter holds the three settings**, since it computes from them. The
-  `GCContentTrack` model answers `windowSize`, `windowDelta` and `gcMode` off
-  it, and its `trackMenuItems` add GC parameters (the window and step sliders)
-  and GC skew beside the wiggle display's own items. Writing the adapter
-  refetches through `settingsFetchInputs`, which holds the adapter config.
+  `GCContentTrack` model reads them off it, and its `trackMenuItems` add a GC
+  parameters submenu (content or skew, Window size, Step size) beside the
+  wiggle display's own items, so the window is one menu away. Writing the
+  adapter refetches through `settingsFetchInputs`, which holds the adapter
+  config.
 - **The data says its bounds.** `BaseFeatureDataAdapter.getValueDomain` is the
   interval an adapter's values lie in by definition, `undefined` by default;
   the wiggle executor carries it on each region's result and
@@ -38,16 +39,14 @@ as the user guide said to, drew content. It also pinned a content axis to
   the GC plugin's `Core-preProcessTrackConfig` handler (`liftGCSettings`) moves
   the settings off the display entry and `displayDefaults` onto the adapter.
 
-The GC window stays easy to set.
-
 ## Consequences
 
 - GC is no longer a display of the reference sequence track; its "Add GC
   content track" makes the track. The eight test configs that hosted one drop
   the entry, and a session that showed the reference track in GC mode opens
   it as the sequence display.
-- Zoom inside a loaded region still refetches nothing, since the GC adapter
-  declares no zoom range (ADR-125).
+- With a fixed `step`, zoom inside a loaded region refetches nothing; an
+  `auto` step refetches across a rung (below, and ADR-125).
 - The browser suite's two GC captures read `test_data/volvox/config_gc.json`,
   whose tracks carry the 500 bp window on their adapters.
 
