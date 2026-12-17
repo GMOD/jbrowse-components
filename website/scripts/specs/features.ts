@@ -473,19 +473,21 @@ export const featuresSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'protein/connected',
     viewportWidth: 2000,
-    viewportHeight: 632,
+    viewportHeight: 820,
     url: sessionSpec(PROTEIN3D_CONFIG, {
       views: [
         {
           type: 'ProteinView',
           uniprotId: 'P04637',
           transcriptId: 'NM_000546.6',
-          height: 340,
+          height: 530,
           sideBySide: true,
           zoomToBaseLevel: false,
           connectedView: {
             assembly: 'hg38',
-            loc: 'chr17:7,668,000-7,688,000',
+            // the exon holding the export signal's codons, so their band is
+            // a block rather than a hairline
+            loc: 'chr17:7,670,450-7,670,850',
             tracks: [
               {
                 trackId: 'hg38-ncbiRefSeq',
@@ -499,6 +501,7 @@ export const featuresSpecs: ScreenshotSpec[] = [
     }),
     readySelector: '[data-testid="protein-view-ready"]',
     readyTimeout: 90000,
+    hideSelectors: ['.msp-highlight-info'],
     clicksChange:
       'select the nuclear export signal, banding its codons on the gene and its residues on the structure',
     // the motif sits off-screen in the alignment panel's scroller until `scroll`

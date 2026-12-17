@@ -1,0 +1,349 @@
+{
+  "name": "F5 Leiden",
+  "views": [
+    {
+      "id": "lgv-F5",
+      "type": "LinearGenomeView",
+      "hideHeaderOverview": true,
+      "assembly": "hg38",
+      "loc": "chr1:169300000-169800000",
+      "tracks": [
+        {
+          "trackId": "finngen_r12_vte_f5",
+          "height": 200
+        },
+        {
+          "trackId": "hg38-ncbiRefSeqSelect",
+          "height": 70
+        }
+      ]
+    },
+    {
+      "id": "protein-F5-9mov",
+      "type": "ProteinView",
+      "displayName": "Factor Va bound to activated protein C (PDB 9MOV)",
+      "height": 600,
+      "zoomToBaseLevel": false,
+      "showAlignment": false,
+      "transform": [
+        {
+          "type": "lookup",
+          "from": {
+            "values": {
+              "534": "Arg506"
+            }
+          },
+          "default": "Factor Va"
+        }
+      ],
+      "encoding": {
+        "color": {
+          "field": "value",
+          "scale": {
+            "domain": ["Factor Va", "Arg506"],
+            "range": ["#d9dde3", "#d1007a"]
+          },
+          "legend": {
+            "title": "Colored"
+          }
+        }
+      },
+      "camera": {
+        "position": [179.267, 220.031, 147.651],
+        "target": [192.446, 166.648, 148.884],
+        "up": [-0.9706, -0.24, -0.0189],
+        "mode": "orthographic"
+      },
+      "silhouettes": {
+        "show": true
+      },
+      "occlusion": {
+        "show": true
+      },
+      "marks": [
+        {
+          "site": "C:*",
+          "mark": "cartoon",
+          "encoding": {
+            "color": {
+              "value": "#009696",
+              "name": "Activated protein C"
+            }
+          }
+        },
+        {
+          "site": "D:*",
+          "mark": "cartoon",
+          "encoding": {
+            "color": {
+              "value": "#009696",
+              "name": "Activated protein C"
+            }
+          }
+        },
+        {
+          "site": "A:506",
+          "mark": {
+            "type": "stick",
+            "atoms": "sidechain"
+          },
+          "encoding": {
+            "color": {
+              "value": "#d1007a"
+            }
+          }
+        }
+      ],
+      "structures": [
+        {
+          "pdbId": "9mov",
+          "filter": [
+            {
+              "field": "chain",
+              "oneOf": ["A", "B"]
+            }
+          ],
+          "feature": {
+            "uniqueId": "NM_000130.5",
+            "type": "mRNA",
+            "refName": "chr1",
+            "start": 169514312,
+            "end": 169586386,
+            "strand": -1,
+            "name": "NM_000130.5",
+            "subfeatures": [
+              {
+                "type": "CDS",
+                "start": 169514312,
+                "end": 169514459,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 169515443,
+                "end": 169515626,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 169518411,
+                "end": 169518563,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169520519,
+                "end": 169520664,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 169523196,
+                "end": 169523352,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 169523800,
+                "end": 169523904,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169524836,
+                "end": 169524908,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169525900,
+                "end": 169526017,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169527914,
+                "end": 169528094,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169529607,
+                "end": 169529818,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 169530785,
+                "end": 169531022,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 169536505,
+                "end": 169536680,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 169540293,
+                "end": 169543114,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169544295,
+                "end": 169544508,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169546441,
+                "end": 169546592,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 169549800,
+                "end": 169550015,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169550639,
+                "end": 169550739,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 169552556,
+                "end": 169552734,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 169555181,
+                "end": 169555347,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169556645,
+                "end": 169556867,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169559152,
+                "end": 169559296,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169560553,
+                "end": 169560766,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169572220,
+                "end": 169572343,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 169582430,
+                "end": 169582522,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 169586228,
+                "end": 169586386,
+                "strand": -1,
+                "phase": 0
+              }
+            ]
+          },
+          "userProvidedTranscriptSequence": "MFPGCPRLWVLVVLGTSWVGWGSQGTEAAQLRQFYVAAQGISWSYRPEPTNSSLNLSVTSFKKIVYREYEPYFKKEKPQSTISGLLGPTLYAEVGDIIKVHFKNKADKPLSIHPQGIRYSKLSEGASYLDHTFPAEKMDDAVAPGREYTYEWSISEDSGPTHDDPPCLTHIYYSHENLIEDFNSGLIGPLLICKKGTLTEGGTQKTFDKQIVLLFAVFDESKSWSQSSSLMYTVNGYVNGTMPDITVCAHDHISWHLLGMSSGPELFSIHFNGQVLEQNHHKVSAITLVSATSTTANMTVGPEGKWIISSLTPKHLQAGMQAYIDIKNCPKKTRNLKKITREQRRHMKRWEYFIAAEEVIWDYAPVIPANMDKKYRSQHLDNFSNQIGKHYKKVMYTQYEDESFTKHTVNPNMKEDGILGPIIRAQVRDTLKIVFKNMASRPYSIYPHGVTFSPYEDEVNSSFTSGRNNTMIRAVQPGETYTYKWNILEFDEPTENDAQCLTRPYYSDVDIMRDIASGLIGLLLICKSRSLDRRGIQRAADIEQQAVFAVFDENKSWYLEDNINKFCENPDEVKRDDPKFYESNIMSTINGYVPESITTLGFCFDDTVQWHFCSVGTQNEILTIHFTGHSFIYGKRHEDTLTLFPMRGESVTVTMDNVGTWMLTSMNSSPRSKKLRLKFRDVKCIPDDDEDSYEIFEPPESTVMATRKMHDRLEPEDEESDADYDYQNRLAAALGIRSFRNSSLNQEEEEFNLTALALENGTEFVSSNTDIIVGSNYSSPSNISKFTVNNLAEPQKAPSHQQATTAGSPLRHLIGKNSVLNSSTAEHSSPYSEDPIEDPLQPDVTGIRLLSLGAGEFKSQEHAKHKGPKVERDQAAKHRFSWMKLLAHKVGRHLSQDTGSPSGMRPWEDLPSQDTGSPSRMRPWKDPPSDLLLLKQSNSSKILVGRWHLASEKGSYEIIQDTDEDTAVNNWLISPQNASRAWGESTPLANKPGKQSGHPKFPRVRHKSLQVRQDGGKSRLKKSQFLIKTRKKKKEKHTHHAPLSPRTFHPLRSEAYNTFSERRLKHSLVLHKSNETSLPTDLNQTLPSMDFGWIASLPDHNQNSSNDTGQASCPPGLYQTVPPEEHYQTFPIQDPDQMHSTSDPSHRSSSPELSEMLEYDRSHKSFPTDISQMSPSSEHEVWQTVISPDLSQVTLSPELSQTNLSPDLSHTTLSPELIQRNLSPALGQMPISPDLSHTTLSPDLSHTTLSLDLSQTNLSPELSQTNLSPALGQMPLSPDLSHTTLSLDFSQTNLSPELSHMTLSPELSQTNLSPALGQMPISPDLSHTTLSLDFSQTNLSPELSQTNLSPALGQMPLSPDPSHTTLSLDLSQTNLSPELSQTNLSPDLSEMPLFADLSQIPLTPDLDQMTLSPDLGETDLSPNFGQMSLSPDLSQVTLSPDISDTTLLPDLSQISPPPDLDQIFYPSESSQSLLLQEFNESFPYPDLGQMPSPSSPTLNDTFLSKEFNPLVIVGLSKDGTDYIEIIPKEEVQSSEDDYAEIDYVPYDDPYKTDVRTNINSSRDPDNIAAWYLRSNNGNRRNYYIAAEEISWDYSEFVQRETDIEDSDDIPEDTTYKKVVFRKYLDSTFTKRDPRGEYEEHLGILGPIIRAEVDDVIQVRFKNLASRPYSLHAHGLSYEKSSEGKTYEDDSPEWFKEDNAVQPNSSYTYVWHATERSGPESPGSACRAWAYYSAVNPEKDIHSGLIGPLLICQKGILHKDSNMPMDMREFVLLFMTFDEKKSWYYEKKSRSSWRLTSSEMKKSHEFHAINGMIYSLPGLKMYEQEWVRLHLLNIGGSQDIHVVHFHGQTLLENGNKQHQLGVWPLLPGSFKTLEMKASKPGWWLLNTEVGENQRAGMQTPFLIMDRDCRMPMGLSTGIISDSQIKASEFLGYWEPRLARLNNGGSYNAWSVEKLAAEFASKPWIQVDMQKEVIITGIQTQGAKHYLKSCYTTEFYVAYSSNQINWQIFKGNSTRNVMYFNGNSDASTIKENQFDPPIVARYIRISPTRAYNRPTLRLELQGCEVNGCSTPLGMENGKIENKQITASSFKKSWWGDYWEPFRARLNAQGRVNAWQAKANNNKQWLEIDLLKIKKITAIITQGCKSLSSEMYVKSYTIHYSEQGVEWKPYRLKSSMVDKIFEGNTNTKGHVKNFFNPPIISRFIRVIPKTWNQSIALRLELFGCDIY",
+          "connectedViewId": "lgv-F5"
+        }
+      ]
+    }
+  ],
+  "sessionTracks": [
+    {
+      "type": "GWASTrack",
+      "trackId": "finngen_r12_vte_f5",
+      "name": "FinnGen R12 venous thromboembolism",
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "GWASAdapter",
+        "uri": "https://jbrowse.org/demos/factor_v/finngen_r12_vte_f5.bed.gz"
+      }
+    }
+  ],
+  "highlights": [],
+  "useWorkspaces": true,
+  "activePanelId": "panel-top",
+  "layout": {
+    "id": "branch-root",
+    "direction": "column",
+    "size": 1,
+    "children": [
+      {
+        "id": "panel-top",
+        "size": 40,
+        "activeTabId": "tab-top",
+        "tabs": [
+          {
+            "id": "tab-top",
+            "viewIds": ["lgv-F5"]
+          }
+        ]
+      },
+      {
+        "id": "branch-bottom",
+        "direction": "row",
+        "size": 60,
+        "children": [
+          {
+            "id": "panel-0",
+            "size": 100.0,
+            "activeTabId": "tab-0",
+            "tabs": [
+              {
+                "id": "tab-0",
+                "viewIds": ["protein-F5-9mov"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

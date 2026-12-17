@@ -1,0 +1,328 @@
+{
+  "name": "APOE ε4",
+  "views": [
+    {
+      "id": "lgv-APOE",
+      "type": "LinearGenomeView",
+      "hideHeaderOverview": true,
+      "assembly": "hg38",
+      "loc": "chr19:44750000-45070000",
+      "tracks": [
+        {
+          "trackId": "finngen_r12_ad_apoe",
+          "height": 200
+        },
+        {
+          "trackId": "hg38-ncbiRefSeqSelect",
+          "height": 70
+        }
+      ]
+    },
+    {
+      "id": "protein-APOE-af",
+      "type": "ProteinView",
+      "displayName": "ε3, Cys112 (AlphaFold P02649)",
+      "height": 600,
+      "zoomToBaseLevel": false,
+      "showAlignment": false,
+      "transform": [
+        {
+          "type": "lookup",
+          "from": {
+            "values": {
+              "130": "Residue 112",
+              "127": "Glu109",
+              "79": "Arg61"
+            }
+          },
+          "default": "apoE"
+        }
+      ],
+      "encoding": {
+        "color": {
+          "field": "value",
+          "scale": {
+            "domain": ["apoE", "Residue 112", "Glu109", "Arg61"],
+            "range": ["#d9dde3", "#d1007a", "#f28e2b", "#009696"]
+          },
+          "legend": {
+            "title": "Colored"
+          }
+        }
+      },
+      "camera": {
+        "position": [-34.547, 3.874, -14.459],
+        "target": [-10.898, 1.646, 3.866],
+        "up": [-0.5589, 0.3289, 0.7613],
+        "mode": "orthographic"
+      },
+      "silhouettes": {
+        "show": true
+      },
+      "occlusion": {
+        "show": true
+      },
+      "marks": [
+        {
+          "site": "A:130",
+          "mark": {
+            "type": "stick",
+            "atoms": "sidechain"
+          },
+          "encoding": {
+            "color": {
+              "value": "#d1007a"
+            }
+          }
+        },
+        {
+          "site": "A:127",
+          "mark": {
+            "type": "stick",
+            "atoms": "sidechain"
+          },
+          "encoding": {
+            "color": {
+              "value": "#f28e2b"
+            }
+          }
+        },
+        {
+          "site": "A:79",
+          "mark": {
+            "type": "stick",
+            "atoms": "sidechain"
+          },
+          "encoding": {
+            "color": {
+              "value": "#009696"
+            }
+          }
+        }
+      ],
+      "structures": [
+        {
+          "uniprotId": "P02649",
+          "feature": {
+            "uniqueId": "NM_000041.4",
+            "type": "mRNA",
+            "refName": "chr19",
+            "start": 44906624,
+            "end": 44909250,
+            "strand": 1,
+            "name": "NM_000041.4",
+            "subfeatures": [
+              {
+                "type": "CDS",
+                "start": 44906624,
+                "end": 44906667,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 44907759,
+                "end": 44907952,
+                "strand": 1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 44908532,
+                "end": 44909250,
+                "strand": 1,
+                "phase": 1
+              }
+            ]
+          },
+          "userProvidedTranscriptSequence": "MKVLWAALLVTFLAGCQAKVEQAVETEPEPELRQQTEWQSGQRWELALGRFWDYLRWVQTLSEQVQEELLSSQVTQELRALMDETMKELKAYKSELEEQLTPVAEETRARLSKELQAAQARLGADMEDVCGRLVQYRGEVQAMLGQSTEELRVRLASHLRKLRKRLLRDADDLQKRLAVYQAGAREGAERGLSAIRERLGPLVEQGRVRAATVGSLAGQPLQERAQAWGERLRARMEEMGSRTRDRLDEVKEQVAEVRAKLEEQAQQIRLQAEAFQARLKSWFEPLVEDMQRQWAGLVEKVQAAVGTSAAPVPSDNH",
+          "connectedViewId": "lgv-APOE"
+        }
+      ]
+    },
+    {
+      "id": "protein-APOE-1b68",
+      "type": "ProteinView",
+      "displayName": "ε4, Arg112 (PDB 1B68)",
+      "height": 600,
+      "zoomToBaseLevel": false,
+      "showAlignment": false,
+      "transform": [
+        {
+          "type": "lookup",
+          "from": {
+            "values": {
+              "130": "Residue 112",
+              "127": "Glu109",
+              "79": "Arg61"
+            }
+          },
+          "default": "apoE"
+        }
+      ],
+      "encoding": {
+        "color": {
+          "field": "value",
+          "scale": {
+            "domain": ["apoE", "Residue 112", "Glu109", "Arg61"],
+            "range": ["#d9dde3", "#d1007a", "#f28e2b", "#009696"]
+          },
+          "legend": {
+            "title": "Colored"
+          }
+        }
+      },
+      "camera": {
+        "position": [37.551, 18.225, 7.598],
+        "target": [13.814, 12.361, 24.981],
+        "up": [0.6062, -0.3758, 0.701],
+        "mode": "orthographic"
+      },
+      "silhouettes": {
+        "show": true
+      },
+      "occlusion": {
+        "show": true
+      },
+      "marks": [
+        {
+          "site": "A:112",
+          "mark": {
+            "type": "stick",
+            "atoms": "sidechain"
+          },
+          "encoding": {
+            "color": {
+              "value": "#d1007a"
+            }
+          }
+        },
+        {
+          "site": "A:109",
+          "mark": {
+            "type": "stick",
+            "atoms": "sidechain"
+          },
+          "encoding": {
+            "color": {
+              "value": "#f28e2b"
+            }
+          }
+        },
+        {
+          "site": "A:61",
+          "mark": {
+            "type": "stick",
+            "atoms": "sidechain"
+          },
+          "encoding": {
+            "color": {
+              "value": "#009696"
+            }
+          }
+        }
+      ],
+      "structures": [
+        {
+          "pdbId": "1b68",
+          "feature": {
+            "uniqueId": "NM_000041.4",
+            "type": "mRNA",
+            "refName": "chr19",
+            "start": 44906624,
+            "end": 44909250,
+            "strand": 1,
+            "name": "NM_000041.4",
+            "subfeatures": [
+              {
+                "type": "CDS",
+                "start": 44906624,
+                "end": 44906667,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 44907759,
+                "end": 44907952,
+                "strand": 1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 44908532,
+                "end": 44909250,
+                "strand": 1,
+                "phase": 1
+              }
+            ]
+          },
+          "userProvidedTranscriptSequence": "MKVLWAALLVTFLAGCQAKVEQAVETEPEPELRQQTEWQSGQRWELALGRFWDYLRWVQTLSEQVQEELLSSQVTQELRALMDETMKELKAYKSELEEQLTPVAEETRARLSKELQAAQARLGADMEDVCGRLVQYRGEVQAMLGQSTEELRVRLASHLRKLRKRLLRDADDLQKRLAVYQAGAREGAERGLSAIRERLGPLVEQGRVRAATVGSLAGQPLQERAQAWGERLRARMEEMGSRTRDRLDEVKEQVAEVRAKLEEQAQQIRLQAEAFQARLKSWFEPLVEDMQRQWAGLVEKVQAAVGTSAAPVPSDNH",
+          "connectedViewId": "lgv-APOE"
+        }
+      ]
+    }
+  ],
+  "sessionTracks": [
+    {
+      "type": "GWASTrack",
+      "trackId": "finngen_r12_ad_apoe",
+      "name": "FinnGen R12 Alzheimer's disease",
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "GWASAdapter",
+        "uri": "https://jbrowse.org/demos/apoe/finngen_r12_ad_apoe.bed.gz"
+      }
+    }
+  ],
+  "highlights": [],
+  "useWorkspaces": true,
+  "activePanelId": "panel-top",
+  "layout": {
+    "id": "branch-root",
+    "direction": "column",
+    "size": 1,
+    "children": [
+      {
+        "id": "panel-top",
+        "size": 38,
+        "activeTabId": "tab-top",
+        "tabs": [
+          {
+            "id": "tab-top",
+            "viewIds": ["lgv-APOE"]
+          }
+        ]
+      },
+      {
+        "id": "branch-bottom",
+        "direction": "row",
+        "size": 62,
+        "children": [
+          {
+            "id": "panel-0",
+            "size": 50.0,
+            "activeTabId": "tab-0",
+            "tabs": [
+              {
+                "id": "tab-0",
+                "viewIds": ["protein-APOE-af"]
+              }
+            ]
+          },
+          {
+            "id": "panel-1",
+            "size": 50.0,
+            "activeTabId": "tab-1",
+            "tabs": [
+              {
+                "id": "tab-1",
+                "viewIds": ["protein-APOE-1b68"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

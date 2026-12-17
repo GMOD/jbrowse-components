@@ -1,0 +1,518 @@
+{
+  "name": "TP53 R273H",
+  "views": [
+    {
+      "id": "lgv-TP53",
+      "type": "LinearGenomeView",
+      "translation": {
+        "frame": false
+      },
+      "hideHeaderOverview": true,
+      "axis": {
+        "grid": true
+      },
+      "assembly": "hg38",
+      "loc": "chr17:7673757-7673847[rev]",
+      "tracks": [
+        {
+          "trackId": "tp53-sge",
+          "height": 190
+        },
+        {
+          "trackId": "tp53-mane",
+          "height": 50
+        }
+      ]
+    },
+    {
+      "id": "protein-TP53-5mg7",
+      "type": "ProteinView",
+      "displayName": "Wild type on DNA (PDB 5MG7)",
+      "height": 600,
+      "zoomToBaseLevel": false,
+      "showAlignment": false,
+      "transform": [
+        {
+          "type": "lookup",
+          "from": {
+            "values": {
+              "273": "Arg273"
+            }
+          },
+          "default": "p53"
+        }
+      ],
+      "encoding": {
+        "color": {
+          "field": "value",
+          "scale": {
+            "domain": ["p53", "Arg273"],
+            "range": ["#d9dde3", "#d1007a"]
+          },
+          "legend": {
+            "title": "Colored"
+          }
+        }
+      },
+      "camera": {
+        "position": [29.304, 22.63, 44.974],
+        "target": [10.651, 19.226, 16.752],
+        "up": [-0.4388, -0.8106, 0.3878],
+        "mode": "orthographic"
+      },
+      "silhouettes": {
+        "show": true
+      },
+      "occlusion": {
+        "show": true
+      },
+      "marks": [
+        {
+          "site": "A:273",
+          "mark": {
+            "type": "stick",
+            "atoms": "sidechain"
+          },
+          "encoding": {
+            "color": {
+              "value": "#d1007a"
+            }
+          }
+        }
+      ],
+      "structures": [
+        {
+          "pdbId": "5mg7",
+          "feature": {
+            "uniqueId": "NM_000546.6",
+            "type": "mRNA",
+            "refName": "chr17",
+            "start": 7669608,
+            "end": 7676594,
+            "strand": -1,
+            "name": "NM_000546.6",
+            "subfeatures": [
+              {
+                "type": "CDS",
+                "start": 7669608,
+                "end": 7669690,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 7670608,
+                "end": 7670715,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7673534,
+                "end": 7673608,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 7673700,
+                "end": 7673837,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 7674180,
+                "end": 7674290,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7674858,
+                "end": 7674971,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 7675052,
+                "end": 7675236,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7675993,
+                "end": 7676272,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7676381,
+                "end": 7676403,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 7676520,
+                "end": 7676594,
+                "strand": -1,
+                "phase": 0
+              }
+            ]
+          },
+          "userProvidedTranscriptSequence": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGPDEAPRMPEAAPPVAPAPAAPTPAAPAPAPSWPLSSSVPSQKTYQGSYGFRLGFLHSGTAKSVTCTYSPALNKMFCQLAKTCPVQLWVDSTPPPGTRVRAMAIYKQSQHMTEVVRRCPHHERCSDSDGLAPPQHLIRVEGNLRVEYLDDRNTFRHSVVVPYEPPEVGSDCTTIHYNYMCNSSCMGGMNRRPILTIITLEDSSGNLLGRNSFEVRVCACPGRDRRTEEENLRKKGEPHHELPPGSTKRALPNNTSSSPQPKKKPLDGEYFTLQIRGRERFEMFRELNEALELKDAQAGKEPGGSRAHSSHLKSKKGQSTSRHKKLMFKTEGPDSD",
+          "connectedViewId": "lgv-TP53"
+        }
+      ]
+    },
+    {
+      "id": "protein-TP53-7b49",
+      "type": "ProteinView",
+      "displayName": "R273H on DNA (PDB 7B49)",
+      "height": 600,
+      "zoomToBaseLevel": false,
+      "showAlignment": false,
+      "transform": [
+        {
+          "type": "lookup",
+          "from": {
+            "values": {
+              "273": "His273"
+            }
+          },
+          "default": "p53"
+        }
+      ],
+      "encoding": {
+        "color": {
+          "field": "value",
+          "scale": {
+            "domain": ["p53", "His273"],
+            "range": ["#d9dde3", "#d1007a"]
+          },
+          "legend": {
+            "title": "Colored"
+          }
+        }
+      },
+      "camera": {
+        "position": [28.938, -3.152, 45.099],
+        "target": [10.462, -6.384, 16.741],
+        "up": [-0.4382, -0.8153, 0.3785],
+        "mode": "orthographic"
+      },
+      "silhouettes": {
+        "show": true
+      },
+      "occlusion": {
+        "show": true
+      },
+      "marks": [
+        {
+          "site": "A:273",
+          "mark": {
+            "type": "stick",
+            "atoms": "sidechain"
+          },
+          "encoding": {
+            "color": {
+              "value": "#d1007a"
+            }
+          }
+        }
+      ],
+      "structures": [
+        {
+          "pdbId": "7b49",
+          "feature": {
+            "uniqueId": "NM_000546.6",
+            "type": "mRNA",
+            "refName": "chr17",
+            "start": 7669608,
+            "end": 7676594,
+            "strand": -1,
+            "name": "NM_000546.6",
+            "subfeatures": [
+              {
+                "type": "CDS",
+                "start": 7669608,
+                "end": 7669690,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 7670608,
+                "end": 7670715,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7673534,
+                "end": 7673608,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 7673700,
+                "end": 7673837,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 7674180,
+                "end": 7674290,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7674858,
+                "end": 7674971,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 7675052,
+                "end": 7675236,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7675993,
+                "end": 7676272,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7676381,
+                "end": 7676403,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 7676520,
+                "end": 7676594,
+                "strand": -1,
+                "phase": 0
+              }
+            ]
+          },
+          "userProvidedTranscriptSequence": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGPDEAPRMPEAAPPVAPAPAAPTPAAPAPAPSWPLSSSVPSQKTYQGSYGFRLGFLHSGTAKSVTCTYSPALNKMFCQLAKTCPVQLWVDSTPPPGTRVRAMAIYKQSQHMTEVVRRCPHHERCSDSDGLAPPQHLIRVEGNLRVEYLDDRNTFRHSVVVPYEPPEVGSDCTTIHYNYMCNSSCMGGMNRRPILTIITLEDSSGNLLGRNSFEVRVCACPGRDRRTEEENLRKKGEPHHELPPGSTKRALPNNTSSSPQPKKKPLDGEYFTLQIRGRERFEMFRELNEALELKDAQAGKEPGGSRAHSSHLKSKKGQSTSRHKKLMFKTEGPDSD",
+          "connectedViewId": "lgv-TP53"
+        }
+      ]
+    }
+  ],
+  "sessionTracks": [
+    {
+      "type": "QuantitativeTrack",
+      "trackId": "tp53-sge",
+      "name": "TP53 CRISPR scan, every missense change (Funk 2025)",
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "BedGraphTabixAdapter",
+        "uri": "https://jbrowse.org/demos/tp53_sge/TP53.sge.missense.bedGraph.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearWiggleDisplay",
+          "displayId": "tp53-sge-LinearWiggleDisplay",
+          "mark": "point",
+          "legend": {
+            "show": false
+          },
+          "encoding": {
+            "size": 11,
+            "y": {
+              "scale": {
+                "domainMin": -2,
+                "domainMax": 3.0
+              },
+              "axis": {
+                "title": "loss of function ↑"
+              },
+              "rules": [
+                {
+                  "value": 0,
+                  "label": "cutoff (Funk 2025)",
+                  "color": "#555555"
+                }
+              ]
+            },
+            "color": {
+              "scale": {
+                "type": "threshold",
+                "domain": [0],
+                "range": ["#4f8fc6", "#c51b1b"],
+                "names": ["p53 works (score ≤ 0)", "p53 broken (score > 0)"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "tp53-mane",
+      "name": "TP53 NM_000546.6 (MANE Select)",
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "FromConfigAdapter",
+        "features": [
+          {
+            "uniqueId": "NM_000546.6",
+            "type": "mRNA",
+            "refName": "chr17",
+            "start": 7669608,
+            "end": 7676594,
+            "strand": -1,
+            "name": "NM_000546.6",
+            "subfeatures": [
+              {
+                "type": "CDS",
+                "start": 7669608,
+                "end": 7669690,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 7670608,
+                "end": 7670715,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7673534,
+                "end": 7673608,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 7673700,
+                "end": 7673837,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 7674180,
+                "end": 7674290,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7674858,
+                "end": 7674971,
+                "strand": -1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 7675052,
+                "end": 7675236,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7675993,
+                "end": 7676272,
+                "strand": -1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 7676381,
+                "end": 7676403,
+                "strand": -1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 7676520,
+                "end": 7676594,
+                "strand": -1,
+                "phase": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "highlights": [
+    {
+      "assemblyName": "hg38",
+      "refName": "chr17",
+      "start": 7673800,
+      "end": 7673803,
+      "color": "rgba(209,0,122,0.16)",
+      "label": "R273H"
+    }
+  ],
+  "useWorkspaces": true,
+  "activePanelId": "panel-top",
+  "layout": {
+    "id": "branch-root",
+    "direction": "column",
+    "size": 1,
+    "children": [
+      {
+        "id": "panel-top",
+        "size": 38,
+        "activeTabId": "tab-top",
+        "tabs": [
+          {
+            "id": "tab-top",
+            "viewIds": ["lgv-TP53"]
+          }
+        ]
+      },
+      {
+        "id": "branch-bottom",
+        "direction": "row",
+        "size": 62,
+        "children": [
+          {
+            "id": "panel-0",
+            "size": 50.0,
+            "activeTabId": "tab-0",
+            "tabs": [
+              {
+                "id": "tab-0",
+                "viewIds": ["protein-TP53-5mg7"]
+              }
+            ]
+          },
+          {
+            "id": "panel-1",
+            "size": 50.0,
+            "activeTabId": "tab-1",
+            "tabs": [
+              {
+                "id": "tab-1",
+                "viewIds": ["protein-TP53-7b49"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

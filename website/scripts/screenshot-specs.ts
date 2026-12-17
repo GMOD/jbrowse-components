@@ -79,6 +79,7 @@ import { proteinBrca1M1775rSpecs } from './specs/protein_figure_brca1_m1775r.ts'
 import { proteinCcr5ComboSpecs } from './specs/protein_figure_ccr5_combo.ts'
 import { proteinCcr5Delta32Specs } from './specs/protein_figure_ccr5_delta32.ts'
 import { proteinCcr5GeneSpecs } from './specs/protein_figure_ccr5_gene.ts'
+import { proteinGallerySpecs } from './specs/protein_figure_gallery.ts'
 import { proteinHbbE6vSpecs } from './specs/protein_figure_hbb_e6v.ts'
 import { proteinHbbE6vMsaSpecs } from './specs/protein_figure_hbb_e6v_msa.ts'
 import { proteinHbbE6vPocketSpecs } from './specs/protein_figure_hbb_e6v_pocket.ts'
@@ -126,6 +127,7 @@ export const specs: ScreenshotSpec[] = [
   ...proteinVariantSpecs,
   ...proteinScanVsAlphaMissenseSpecs,
   ...proteinTp53Y220cSpecs,
+  ...proteinGallerySpecs,
   ...proteinKrasG12cSpecs,
   ...proteinHbbE6vSpecs,
   ...proteinHbbE6vMsaSpecs,

@@ -1,0 +1,572 @@
+{
+  "name": "CFTR F508del",
+  "views": [
+    {
+      "id": "lgv-CFTR",
+      "type": "LinearGenomeView",
+      "translation": {
+        "frame": false
+      },
+      "hideHeaderOverview": true,
+      "axis": {
+        "grid": true
+      },
+      "assembly": "hg38",
+      "loc": "chr7:117559548-117559638",
+      "tracks": [
+        {
+          "trackId": "hg38-clinvarMain",
+          "height": 160
+        },
+        {
+          "trackId": "cftr-mane",
+          "height": 50
+        }
+      ]
+    },
+    {
+      "id": "protein-CFTR-5uak",
+      "type": "ProteinView",
+      "displayName": "CFTR (PDB 5UAK)",
+      "height": 600,
+      "zoomToBaseLevel": false,
+      "showAlignment": false,
+      "transform": [
+        {
+          "type": "lookup",
+          "from": {
+            "values": {
+              "508": "Phe508",
+              "1070": "Arg1070"
+            }
+          },
+          "default": "CFTR"
+        }
+      ],
+      "encoding": {
+        "color": {
+          "field": "value",
+          "scale": {
+            "domain": ["CFTR", "Phe508", "Arg1070"],
+            "range": ["#d9dde3", "#d1007a", "#009696"]
+          },
+          "legend": {
+            "title": "Colored"
+          }
+        }
+      },
+      "camera": {
+        "position": [162.971, 152.172, 166.152],
+        "target": [151.438, 117.454, 149.976],
+        "up": [0.6146, 0.1561, -0.7732],
+        "mode": "orthographic"
+      },
+      "silhouettes": {
+        "show": true
+      },
+      "occlusion": {
+        "show": true
+      },
+      "marks": [
+        {
+          "site": "A:508",
+          "mark": {
+            "type": "stick",
+            "atoms": "sidechain"
+          },
+          "encoding": {
+            "color": {
+              "value": "#d1007a"
+            }
+          }
+        },
+        {
+          "site": "A:1070",
+          "mark": {
+            "type": "stick",
+            "atoms": "sidechain"
+          },
+          "encoding": {
+            "color": {
+              "value": "#009696"
+            }
+          }
+        }
+      ],
+      "structures": [
+        {
+          "pdbId": "5uak",
+          "filter": [
+            {
+              "field": "chain",
+              "oneOf": ["A"]
+            }
+          ],
+          "feature": {
+            "uniqueId": "NM_000492.4",
+            "type": "mRNA",
+            "refName": "chr7",
+            "start": 117480094,
+            "end": 117667108,
+            "strand": 1,
+            "name": "NM_000492.4",
+            "subfeatures": [
+              {
+                "type": "CDS",
+                "start": 117480094,
+                "end": 117480147,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117504252,
+                "end": 117504363,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117509033,
+                "end": 117509142,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117530898,
+                "end": 117531114,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117534275,
+                "end": 117534365,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117535247,
+                "end": 117535411,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117536547,
+                "end": 117536673,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117540099,
+                "end": 117540346,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117542015,
+                "end": 117542108,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117548640,
+                "end": 117548823,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117559463,
+                "end": 117559655,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117587738,
+                "end": 117587833,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117590352,
+                "end": 117590439,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117591933,
+                "end": 117592657,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117594929,
+                "end": 117595058,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117602825,
+                "end": 117602863,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117603531,
+                "end": 117603782,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117606673,
+                "end": 117606753,
+                "strand": 1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 117610518,
+                "end": 117610669,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117611580,
+                "end": 117611808,
+                "strand": 1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 117614612,
+                "end": 117614713,
+                "strand": 1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 117627521,
+                "end": 117627770,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117642437,
+                "end": 117642593,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117652841,
+                "end": 117652931,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117664687,
+                "end": 117664860,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117665458,
+                "end": 117665564,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117666907,
+                "end": 117667108,
+                "strand": 1,
+                "phase": 0
+              }
+            ]
+          },
+          "userProvidedTranscriptSequence": "MQRSPLEKASVVSKLFFSWTRPILRKGYRQRLELSDIYQIPSVDSADNLSEKLEREWDRELASKKNPKLINALRRCFFWRFMFYGIFLYLGEVTKAVQPLLLGRIIASYDPDNKEERSIAIYLGIGLCLLFIVRTLLLHPAIFGLHHIGMQMRIAMFSLIYKKTLKLSSRVLDKISIGQLVSLLSNNLNKFDEGLALAHFVWIAPLQVALLMGLIWELLQASAFCGLGFLIVLALFQAGLGRMMMKYRDQRAGKISERLVITSEMIENIQSVKAYCWEEAMEKMIENLRQTELKLTRKAAYVRYFNSSAFFFSGFFVVFLSVLPYALIKGIILRKIFTTISFCIVLRMAVTRQFPWAVQTWYDSLGAINKIQDFLQKQEYKTLEYNLTTTEVVMENVTAFWEEGFGELFEKAKQNNNNRKTSNGDDSLFFSNFSLLGTPVLKDINFKIERGQLLAVAGSTGAGKTSLLMVIMGELEPSEGKIKHSGRISFCSQFSWIMPGTIKENIIFGVSYDEYRYRSVIKACQLEEDISKFAEKDNIVLGEGGITLSGGQRARISLARAVYKDADLYLLDSPFGYLDVLTEKEIFESCVCKLMANKTRILVTSKMEHLKKADKILILHEGSSYFYGTFSELQNLQPDFSSKLMGCDSFDQFSAERRNSILTETLHRFSLEGDAPVSWTETKKQSFKQTGEFGEKRKNSILNPINSIRKFSIVQKTPLQMNGIEEDSDEPLERRLSLVPDSEQGEAILPRISVISTGPTLQARRRQSVLNLMTHSVNQGQNIHRKTTASTRKVSLAPQANLTELDIYSRRLSQETGLEISEEINEEDLKECFFDDMESIPAVTTWNTYLRYITVHKSLIFVLIWCLVIFLAEVAASLVVLWLLGNTPLQDKGNSTHSRNNSYAVIITSTSSYYVFYIYVGVADTLLAMGFFRGLPLVHTLITVSKILHHKMLHSVLQAPMSTLNTLKAGGILNRFSKDIAILDDLLPLTIFDFIQLLLIVIGAIAVVAVLQPYIFVATVPVIVAFIMLRAYFLQTSQQLKQLESEGRSPIFTHLVTSLKGLWTLRAFGRQPYFETLFHKALNLHTANWFLYLSTLRWFQMRIEMIFVIFFIAVTFISILTTGEGEGRVGIILTLAMNIMSTLQWAVNSSIDVDSLMRSVSRVFKFIDMPTEGKPTKSTKPYKNGQLSKVMIIENSHVKKDDIWPSGGQMTVKDLTAKYTEGGNAILENISFSISPGQRVGLLGRTGSGKSTLLSAFLRLLNTEGEIQIDGVSWDSITLQQWRKAFGVIPQKVFIFSGTFRKNLDPYEQWSDQEIWKVADEVGLRSVIEQFPGKLDFVLVDGGCVLSHGHKQLMCLARSVLSKAKILLLDEPSAHLDPVTYQIIRRTLKQAFADCTVILCEHRIEAMLECQQFLVIEENKVRQYDSIQKLLNERSLFRQAISPSDRVKLFPHRNSSKCKSKPQIAALKEETEEEVQDTRL",
+          "connectedViewId": "lgv-CFTR"
+        }
+      ]
+    }
+  ],
+  "sessionTracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "cftr-mane",
+      "name": "cftr NM_000492.4 (MANE Select)",
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "FromConfigAdapter",
+        "features": [
+          {
+            "uniqueId": "NM_000492.4",
+            "type": "mRNA",
+            "refName": "chr7",
+            "start": 117480094,
+            "end": 117667108,
+            "strand": 1,
+            "name": "NM_000492.4",
+            "subfeatures": [
+              {
+                "type": "CDS",
+                "start": 117480094,
+                "end": 117480147,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117504252,
+                "end": 117504363,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117509033,
+                "end": 117509142,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117530898,
+                "end": 117531114,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117534275,
+                "end": 117534365,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117535247,
+                "end": 117535411,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117536547,
+                "end": 117536673,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117540099,
+                "end": 117540346,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117542015,
+                "end": 117542108,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117548640,
+                "end": 117548823,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117559463,
+                "end": 117559655,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117587738,
+                "end": 117587833,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117590352,
+                "end": 117590439,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117591933,
+                "end": 117592657,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117594929,
+                "end": 117595058,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117602825,
+                "end": 117602863,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117603531,
+                "end": 117603782,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117606673,
+                "end": 117606753,
+                "strand": 1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 117610518,
+                "end": 117610669,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117611580,
+                "end": 117611808,
+                "strand": 1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 117614612,
+                "end": 117614713,
+                "strand": 1,
+                "phase": 2
+              },
+              {
+                "type": "CDS",
+                "start": 117627521,
+                "end": 117627770,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117642437,
+                "end": 117642593,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117652841,
+                "end": 117652931,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117664687,
+                "end": 117664860,
+                "strand": 1,
+                "phase": 0
+              },
+              {
+                "type": "CDS",
+                "start": 117665458,
+                "end": 117665564,
+                "strand": 1,
+                "phase": 1
+              },
+              {
+                "type": "CDS",
+                "start": 117666907,
+                "end": 117667108,
+                "strand": 1,
+                "phase": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "highlights": [
+    {
+      "assemblyName": "hg38",
+      "refName": "chr7",
+      "start": 117559592,
+      "end": 117559595,
+      "color": "rgba(209,0,122,0.16)",
+      "label": "Phe508"
+    }
+  ],
+  "useWorkspaces": true,
+  "activePanelId": "panel-top",
+  "layout": {
+    "id": "branch-root",
+    "direction": "column",
+    "size": 1,
+    "children": [
+      {
+        "id": "panel-top",
+        "size": 36,
+        "activeTabId": "tab-top",
+        "tabs": [
+          {
+            "id": "tab-top",
+            "viewIds": ["lgv-CFTR"]
+          }
+        ]
+      },
+      {
+        "id": "branch-bottom",
+        "direction": "row",
+        "size": 64,
+        "children": [
+          {
+            "id": "panel-0",
+            "size": 100.0,
+            "activeTabId": "tab-0",
+            "tabs": [
+              {
+                "id": "tab-0",
+                "viewIds": ["protein-CFTR-5uak"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -62,14 +62,6 @@ const SUBMIT_AND_WAIT: ScreenshotAction[] = [
   { type: 'waitForText', text: 'Pyrin_NALPs', timeout: ALIGNMENT_TIMEOUT },
 ]
 
-// The domain key covers residues the frame is of. Collapse it by click after
-// the gate: `showDomainLegend: false` would hide `Pyrin_NALPs`, the text the
-// gate waits on.
-const COLLAPSE_DOMAIN_KEY: ScreenshotAction[] = [
-  { type: 'click', selector: 'button[title="Collapse key"]' },
-  { type: 'delay', ms: 500 },
-]
-
 // The protein tour's session. A hover does not scroll the alignment panel, so
 // the window covers only the gene's right-hand end (TP53 is minus strand), and
 // at 20 kb ClinVar paints "Too many features".
@@ -105,14 +97,24 @@ export const proteinTourFixtures = {
 }
 
 // The protein browser's Open in JBrowse session for TP53 with Colour set to
-// AlphaMissense.
-const PROTEIN_BROWSER_TP53 = deflateSync(
-  readFileSync(
-    fileURLToPath(
-      new URL('protein_browser_tp53.session.json', import.meta.url),
+// AlphaMissense, its structure grown to the window's height so the right-hand
+// column has no blank under it.
+const PROTEIN_BROWSER_TP53 = (() => {
+  const session = JSON.parse(
+    readFileSync(
+      fileURLToPath(
+        new URL('protein_browser_tp53.session.json', import.meta.url),
+      ),
+      'utf8',
     ),
-  ),
-).toString('base64url')
+  ) as { views: { type: string; height?: number }[] }
+  for (const view of session.views) {
+    if (view.type === 'ProteinView') {
+      view.height = 1170
+    }
+  }
+  return deflateSync(JSON.stringify(session)).toString('base64url')
+})()
 
 const PROTEIN_BROWSER_PAGE =
   'https://genomes.jbrowse.org/protein-browser/?gene=TP53&ref=9606&residue=248&label=Cancer+hotspot+R248&structure=3kmd'
@@ -151,6 +153,30 @@ export const msaSpecs: ScreenshotSpec[] = [
     tooltip: 'hide',
     viewportWidth: 2000,
     viewportHeight: 1300,
+    annotations: [
+      {
+        type: 'text',
+        text: 'Codon 248',
+        fontSize: 22,
+        leader: true,
+        anchor: {
+          trackId: 'hg38-ncbiRefSeqSelect',
+          loc: 'chr17:7,674,220',
+          fracY: 0.3,
+        },
+        dx: 110,
+        dy: 40,
+      },
+      {
+        type: 'text',
+        text: 'Arg248, magenta in each chain',
+        fontSize: 22,
+        leader: true,
+        anchor: { residue: 'A:248' },
+        dx: 120,
+        dy: 260,
+      },
+    ],
   },
   {
     mode: 'url',
@@ -158,19 +184,15 @@ export const msaSpecs: ScreenshotSpec[] = [
     url: NLRP1_SESSION,
     stages: [
       {
-        actions: [RIGHT_CLICK_NLRP1, ...menuCascade(['Launch', 'MSA view...'])],
-        // An unresolved anchor throws, so these boxes also assert that
-        // genomes.jbrowse.org still offers both launchers, as the tutorial says.
-        annotations: [
-          { type: 'box', anchor: { text: 'MSA view...' } },
-          { type: 'box', anchor: { text: 'Protein view...' } },
+        actions: [
+          RIGHT_CLICK_NLRP1,
+          ...menuCascade(['Launch', 'MSA view...']),
+          // asserts genomes.jbrowse.org still offers both launchers, as the
+          // tutorial says
+          { type: 'waitForText', text: 'Protein view...' },
+          ...OPEN_LAUNCH_DIALOG,
         ],
-        viewportHeight: 540,
-      },
-      {
-        actions: OPEN_LAUNCH_DIALOG,
         annotations: [
-          { type: 'box', anchor: { text: 'Orthologs' } },
           {
             type: 'box',
             anchor: {
@@ -178,21 +200,27 @@ export const msaSpecs: ScreenshotSpec[] = [
                 '[role="dialog"] .MuiTextField-root:has(input[type="number"])',
             },
           },
+          { type: 'box', anchor: { text: 'Submit' } },
         ],
-        // A stage without its own height inherits the previous stage's 540,
-        // which cuts off Submit.
-        viewportHeight: 580,
+        viewportHeight: 720,
       },
       {
         actions: [
           ...SUBMIT_AND_WAIT,
+          // the alignment fills the window, so the genome view's empty half
+          // under it does not
+          {
+            type: 'click',
+            selector:
+              '[data-panel-id]:has([data-testid="msa_canvas"]) button[aria-label="Panel menu"]',
+          },
+          { type: 'click', text: 'Maximize panel' },
           // A bare `Zoom` text would match the genome view's "Zoom on scroll".
           { type: 'click', selector: '[data-testid="view_menu"]' },
           { type: 'click', selector: '[role="menuitem"]::-p-text(Zoom)' },
           { type: 'click', text: 'Fit width' },
-          ...COLLAPSE_DOMAIN_KEY,
+          { type: 'delay', ms: 500 },
         ],
-        // The domain key's last row is a scrollable list, not a clip.
         viewportHeight: 700,
       },
     ],
@@ -210,7 +238,8 @@ export const msaSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc: NLRP1_WINDOW,
+          // reversed so the minus-strand gene reads N terminus first
+          loc: 'chr17:5,512,000-5,588,000[rev]',
           tracks: [
             {
               trackId: 'hg38-ncbiRefSeqCurated',

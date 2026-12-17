@@ -422,32 +422,6 @@ const domainTrackTestid = (gene: string) =>
 const domainTrackReady = (gene: string) =>
   `:has([data-testid="${domainTrackTestid(gene)}"])`
 
-// A hotspot with a second structure beside the first: both are gated, since a
-// Reset Zoom on a structure still loading leaves its camera unfitted.
-const pairedStructures = (viewId: string, extraReady = '') => {
-  const container = (id: string) => `[data-testid="view-container-${id}"]`
-  const resetZoom = (id: string) => ({
-    type: 'click' as const,
-    selector: `${container(id)} button[title="Reset Zoom"]`,
-  })
-  const ready = (id: string) =>
-    `:has(${container(id)} [data-testid="protein-view-ready"])`
-  const pairId = `${viewId}-pair`
-  return {
-    ...READY,
-    readySelector: `${READY.readySelector}${ready(viewId)}${ready(pairId)}${extraReady}`,
-    viewportWidth: 2600,
-    viewportHeight: 1150,
-    actions: [
-      { type: 'waitForAppSettled' as const },
-      resetZoom(viewId),
-      resetZoom(pairId),
-      PARK_CURSOR,
-      { type: 'delay' as const, ms: 1500 },
-    ],
-  }
-}
-
 function domainFigure(
   gene: string,
   codon: string,
@@ -530,125 +504,6 @@ const KRAS_G12_WINDOW = 'chr12:25245320-25245380[rev]'
 const KRAS_DOMAIN_WINDOWS =
   'chr12:25245328-25245372[rev] chr12:25227320-25227364[rev]'
 const KRAS_G12 = 'chr12:25,245,350'
-
-const BRAF: HotspotGene = {
-  session: readSession('protein_browser_braf.session.json'),
-  gene: 'BRAF',
-  hotspots: [
-    { label: 'V600', refName: 'chr7', start: 140753334, end: 140753337 },
-  ],
-}
-const BRAF_V600E: HotspotGene = {
-  ...BRAF,
-  hotspots: [{ ...BRAF.hotspots[0]!, label: 'V600E' }],
-}
-const BRAF_V600_WINDOW = 'chr7:140753306-140753366[rev]'
-const BRAF_V600 = 'chr7:140,753,336'
-const BRAF_UNSHOWN = [
-  '340654',
-  '410421',
-  '340654:putative RBD_Raf-Ras interaction site',
-  '340654:putative RBD_Raf-KRas interaction site',
-  '340654:homodimer interface',
-  '340654:putative Ca binding site',
-  '270964:active',
-  '270964:polypeptide substrate binding site',
-  '270964:dimer interface',
-]
-
-const CFTR: HotspotGene = {
-  session: readSession('protein_browser_cftr.session.json'),
-  gene: 'CFTR',
-  hotspots: [
-    { label: 'F508del', refName: 'chr7', start: 117559592, end: 117559595 },
-  ],
-}
-const CFTR_F508_WINDOW = 'chr7:117559577-117559607'
-const CFTR_F508 = 'chr7:117,559,593'
-
-const APOE: HotspotGene = {
-  session: readSession('protein_browser_apoe.session.json'),
-  gene: 'APOE',
-  hotspots: [
-    { label: 'C112R', refName: 'chr19', start: 44908683, end: 44908686 },
-    { label: 'R158C', refName: 'chr19', start: 44908821, end: 44908824 },
-  ],
-}
-const APOE_WIDE = 'chr19:44400000-45400000'
-const FINNGEN_AD = 'finngen_r12_ad_apoe'
-const FINNGEN_AD_TRACK = {
-  type: 'GWASTrack',
-  trackId: FINNGEN_AD,
-  name: "FinnGen R12 Alzheimer's disease",
-  assemblyNames: ['hg38'],
-  adapter: {
-    type: 'GWASAdapter',
-    uri: 'https://jbrowse.org/demos/apoe/finngen_r12_ad_apoe.bed.gz',
-  },
-  displayDefaults: { height: 200 },
-}
-
-const F5: HotspotGene = {
-  session: readSession('protein_browser_f5.session.json'),
-  gene: 'F5',
-  hotspots: [
-    { label: 'R506Q', refName: 'chr1', start: 169549809, end: 169549812 },
-  ],
-}
-function withPdb(base: SessionJson, pdbId: string): SessionJson {
-  const session = structuredClone(base)
-  const protein = session.views[2]!
-  protein.structures = (protein.structures as object[]).map(st => ({
-    ...st,
-    pdbId,
-  }))
-  return session
-}
-
-const F5_WIDE = 'chr1:169049811-170049811'
-const FINNGEN_VTE = 'finngen_r12_vte_f5'
-const FINNGEN_VTE_TRACK = {
-  type: 'GWASTrack',
-  trackId: FINNGEN_VTE,
-  name: 'FinnGen R12 venous thromboembolism',
-  assemblyNames: ['hg38'],
-  adapter: {
-    type: 'GWASAdapter',
-    uri: 'https://jbrowse.org/demos/factor_v/finngen_r12_vte_f5.bed.gz',
-  },
-  displayDefaults: { height: 200 },
-}
-
-// 5MG7 (wild type) and 7B49 (R273H) share a crystal form, both DNA-bound. The
-// SGE track is Funk 2025 (MaveDB urn:mavedb:00001277-a-1), where a HIGHER
-// score means loss of function.
-const TP53_R273H: HotspotGene = {
-  session: readSession('protein_browser_tp53_r273h.session.json'),
-  gene: 'TP53',
-  hotspots: [
-    { label: 'R273H', refName: 'chr17', start: 7673800, end: 7673803 },
-  ],
-}
-const TP53_EXONS_5_8 = 'chr17:7673400-7676400[rev]'
-const TP53_SGE = 'tp53_sge_position_mean'
-const TP53_SGE_TRACK = {
-  type: 'QuantitativeTrack',
-  trackId: TP53_SGE,
-  name: 'TP53 saturation genome editing, mean score per base',
-  assemblyNames: ['hg38'],
-  adapter: {
-    type: 'BigWigAdapter',
-    uri: 'https://jbrowse.org/demos/tp53_sge/TP53.sge.position_mean.bw',
-  },
-  displayDefaults: { height: 170 },
-}
-const TP53_CDD_UNSHOWN = [
-  '462520',
-  '375947',
-  '462238',
-  '176262:zinc binding site',
-  '176262:dimerization site',
-]
 
 export const proteinVariantSpecs: ScreenshotSpec[] = [
   {
@@ -888,9 +743,15 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         'MADS5',
         AGL11_R197,
       ),
-      structureCallout(
-        'Leu197 outlined in pink, where the model turns from blue to yellow and orange',
-      ),
+      {
+        type: 'text',
+        text: 'Leu197: confidence drops here',
+        fontSize: 18,
+        leader: true,
+        anchor: { residue: 'A:197' },
+        dx: -220,
+        dy: -120,
+      },
     ],
   },
   {
@@ -926,100 +787,5 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     ),
     ...domainFigure('KRAS', KRAS_G12, 110),
     viewportHeight: 1220,
-  },
-  {
-    mode: 'url',
-    name: 'protein/braf_v600e',
-    url: hotspotSession(
-      BRAF_V600E,
-      { start: 570, end: 630 },
-      {
-        loc: BRAF_V600_WINDOW,
-        tracks: [HG38_GENE_TRACK],
-        msaHeight: 490,
-        domains: true,
-        turnedOff: BRAF_UNSHOWN,
-      },
-    ),
-    ...domainFigure('BRAF', BRAF_V600, 0, true),
-    viewportHeight: 1100,
-  },
-  {
-    mode: 'url',
-    name: 'protein/cftr_f508',
-    url: hotspotSession(
-      CFTR,
-      { start: 488, end: 528 },
-      {
-        loc: CFTR_F508_WINDOW,
-        tracks: [HG38_GENE_TRACK],
-        msaHeight: 420,
-        proteinColor: { field: 'clinvarPathogenicCount' },
-      },
-    ),
-    ...READY,
-    viewportWidth: 2300,
-    viewportHeight: 1150,
-    actions: hoverCodon(CFTR_F508),
-  },
-  {
-    mode: 'url',
-    name: 'protein/apoe_e4',
-    url: hotspotSession(
-      APOE,
-      { start: 120, end: 185 },
-      {
-        loc: APOE_WIDE,
-        tracks: [{ trackId: FINNGEN_AD, height: 220 }, HG38_GENE_TRACK],
-        sessionTracks: [FINNGEN_AD_TRACK],
-        msaHeight: 420,
-        hideTracks: ['property-conservation'],
-        pairStructure: { pdbId: undefined, uniprotId: 'P02649' },
-        pairColor: { field: 'plddt' },
-      },
-    ),
-    ...pairedStructures('protein-APOE-1b68'),
-  },
-  {
-    mode: 'url',
-    name: 'protein/f5_leiden',
-    url: hotspotSession(
-      { ...F5, session: withPdb(F5.session, '7kxy') },
-      { start: 515, end: 555 },
-      {
-        loc: F5_WIDE,
-        tracks: [{ trackId: FINNGEN_VTE, height: 220 }, HG38_GENE_TRACK],
-        sessionTracks: [FINNGEN_VTE_TRACK],
-        msaHeight: 420,
-        hideTracks: ['property-conservation'],
-        pairStructure: { pdbId: '9mov' },
-      },
-    ),
-    ...pairedStructures('protein-F5-9mot'),
-    annotations: [
-      {
-        ...residueCallout('APC cuts here', 'A:506', 120, 200),
-        anchor: { residue: 'A:506', view: 3 },
-      },
-    ],
-  },
-  {
-    mode: 'url',
-    name: 'protein/tp53_r273h',
-    url: hotspotSession(
-      TP53_R273H,
-      { start: 240, end: 300 },
-      {
-        loc: TP53_EXONS_5_8,
-        tracks: [{ trackId: TP53_SGE, height: 170 }, HG38_GENE_TRACK],
-        sessionTracks: [TP53_SGE_TRACK],
-        msaHeight: 420,
-        domains: true,
-        turnedOff: TP53_CDD_UNSHOWN,
-        hideTracks: ['property-conservation'],
-        pairStructure: { pdbId: '7b49' },
-      },
-    ),
-    ...pairedStructures('protein-TP53-5mg7', domainTrackReady('TP53')),
   },
 ]
