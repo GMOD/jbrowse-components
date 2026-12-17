@@ -573,8 +573,13 @@ export const featuresSpecs: ScreenshotSpec[] = [
       ...OPEN_PROTEIN_LAUNCH_MENU,
       { type: 'click', text: 'Launch 1D protein annotation view' },
       { type: 'waitForText', text: 'type: Natural variant', timeout: 120000 },
-      // protein3d opens ClinVar last
-      { type: 'waitForText', text: 'ClinVar', timeout: 120000 },
+      // protein3d opens ClinVar last. The track's own label, since the text
+      // 'ClinVar' also matches the notification that it could not be opened.
+      {
+        type: 'waitForSelector',
+        selector: '[data-testid^="trackLabel-"][data-testid$="-ClinVar"]',
+        timeout: 120000,
+      },
       { type: 'waitForAppSettled' },
       // the four keys: UniProt, pLDDT, AlphaMissense, ClinVar. Each click
       // closes the first one left. Not hideSelectors, which also hid the
