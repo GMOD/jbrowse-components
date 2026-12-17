@@ -41,6 +41,15 @@ describe('atGenomicPositions follows the loaded matrix', () => {
     expect(display.atGenomicPositions).toBe(false)
     expect(display.matrixTop).toBe(display.connectorsHeight)
   })
+
+  it('gaps the view highlight bands over a columns matrix', () => {
+    const { display, view } = createTestEnvironment().createDisplay()
+    expect(view.nonGenomicTrackBands()).toEqual([
+      expect.objectContaining({ height: display.height }),
+    ])
+    display.setVariantLayout('genomic')
+    expect(view.nonGenomicTrackBands()).toEqual([])
+  })
 })
 
 // The hover crosshair's ticks, the view's vertical guides and the connector

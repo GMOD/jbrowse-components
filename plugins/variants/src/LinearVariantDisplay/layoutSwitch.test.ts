@@ -51,3 +51,14 @@ test('a kept subset puts the focus chip in a line above the rows', () => {
   expect(display.rowsTopOffset).toBe(BAND_CHIPS_HEIGHT + SIDEBAR_HINT_LINE_PX)
   expect(display.availableHeight).toBe(height - SIDEBAR_HINT_LINE_PX)
 })
+
+test('columns leave the view highlight bands a gap over the track', () => {
+  const { display, view } = createTestEnvironment().createDisplay()
+  expect(view.nonGenomicTrackBands()).toEqual([])
+
+  display.setVariantLayout('columns')
+
+  expect(view.nonGenomicTrackBands()).toEqual([
+    expect.objectContaining({ height: display.height }),
+  ])
+})

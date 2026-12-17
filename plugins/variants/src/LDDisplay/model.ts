@@ -224,6 +224,14 @@ export default function stateModelFactory(configSchema: LDDisplayConfigSchema) {
       },
       /**
        * #getter
+       * False in columns: the view's highlight bands leave a gap over the
+       * matrix rather than cover columns at genomic pixels.
+       */
+      get drawsGenomicCoordinates(): boolean {
+        return this.atGenomicPositions
+      },
+      /**
+       * #getter
        */
       get r2Available(): boolean {
         return self.rpcData?.hasR2 ?? true

@@ -207,6 +207,14 @@ export function variantGenotypeRowViews(self: VariantGenotypeRowHost) {
     get atGenomicPositions(): boolean {
       return this.variantLayout === 'genomic'
     },
+    /**
+     * #getter
+     * False in columns: the view's highlight bands leave a gap over the
+     * track rather than cover columns at genomic pixels.
+     */
+    get drawsGenomicCoordinates(): boolean {
+      return this.atGenomicPositions
+    },
   }
 }
 

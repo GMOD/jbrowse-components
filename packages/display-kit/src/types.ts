@@ -42,7 +42,7 @@ export interface LinearDisplayModel extends DisplayModel {
   prefersOffset?: boolean
   /**
    * False while the display lays its content out on its own x axis rather
-   * than the view's genomic one (a graph in force layout); the view's
+   * than the view's genomic one (a variant matrix in columns); the view's
    * highlight bands leave a gap over it.
    */
   drawsGenomicCoordinates?: boolean
