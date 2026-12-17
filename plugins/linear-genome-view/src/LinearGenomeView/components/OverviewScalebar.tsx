@@ -9,6 +9,7 @@ import { HEADER_BAR_HEIGHT, HEADER_OVERVIEW_HEIGHT } from '../consts.ts'
 import {
   REF_NAME_LABEL_FONT_SIZE,
   getBlockRefName,
+  overviewRefNameLabel,
   showRefNameLabels,
 } from '../util.ts'
 import Cytobands from './Cytobands.tsx'
@@ -28,7 +29,14 @@ const useStyles = makeStyles()(theme => ({
     contain: 'layout style',
   },
   scalebarBorder: {
-    border: '1px solid',
+    border: `1px solid ${theme.palette.grey[theme.palette.mode === 'dark' ? 600 : 400]}`,
+  },
+  refNameColorRule: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 3,
   },
   scalebarContig: {
     backgroundColor: theme.palette.background.default,
@@ -61,6 +69,7 @@ const useStyles = makeStyles()(theme => ({
     top: 0,
     fontSize: REF_NAME_LABEL_FONT_SIZE,
     fontWeight: 'bold',
+    color: theme.palette.text.primary,
     pointerEvents: 'none',
     zIndex: 100,
     // clip, not hidden: transform is patched per zoom frame, and clip keeps this
@@ -106,21 +115,23 @@ const OverviewBox = observer(function OverviewBox({
   model,
   block,
   showRefName,
+  showColorRule,
 }: {
   model: LGV
   block: ContentBlock
   showRefName: boolean
+  showColorRule: boolean
 }) {
   const { classes, theme } = useStyles()
   const {
     cytobandOffset,
+    displayedRegionsOrientation,
     effectiveShowCytobands,
     overviewLayout: overview,
   } = model
   const { reversed, refName, assemblyName } = block
   const { assemblyManager } = getSession(model)
   const assembly = assemblyManager.get(assemblyName)
-  const refNameColor = assembly?.getRefNameColor(refName)
 
   const cytobands = effectiveShowCytobands
     ? cytobandsFor(assembly, refName)
@@ -162,6 +173,10 @@ const OverviewBox = observer(function OverviewBox({
     )
   }
 
+  const refNameLabel = showRefName
+    ? overviewRefNameLabel(block, displayedRegionsOrientation)
+    : undefined
+
   return (
     <div
       className={cx(
@@ -174,23 +189,25 @@ const OverviewBox = observer(function OverviewBox({
       style={{
         transform: `translateX(${block.offsetPx + cytobandOffset}px)`,
         width: block.widthPx,
-        borderColor: refNameColor,
       }}
     >
-      {showRefName ? (
-        <Typography
-          style={{ color: refNameColor, left: 3 }}
-          className={classes.scalebarRefName}
-        >
-          {refName}
+      {refNameLabel ? (
+        <Typography style={{ left: 3 }} className={classes.scalebarRefName}>
+          {refNameLabel}
         </Typography>
       ) : null}
       <OverviewScalebarTickLabels
         model={model}
         block={block}
-        refNameColor={refNameColor}
-        showRefName={showRefName}
+        refNameLabel={refNameLabel}
       />
+      {showColorRule ? (
+        <div
+          data-testid="overview-refname-color"
+          className={classes.refNameColorRule}
+          style={{ backgroundColor: assembly?.getRefNameColor(refName) }}
+        />
+      ) : null}
     </div>
   )
 })
@@ -237,6 +254,9 @@ const OverviewScalebarContent = observer(function OverviewScalebarContent({
   const { overviewLayout: overview, overviewBlocks } = model
 
   const showRefName = showRefNameLabels(overviewBlocks, getBlockRefName)
+  // with one refName on show, its color tells nothing apart
+  const showColorRule =
+    new Set(overviewBlocks.map(getBlockRefName).filter(Boolean)).size > 1
 
   return (
     <div className={classes.scalebar}>
@@ -247,6 +267,7 @@ const OverviewScalebarContent = observer(function OverviewScalebarContent({
             block={block}
             model={model}
             showRefName={showRefName[i]!}
+            showColorRule={showColorRule}
             key={block.key}
           />
         ) : block.type === 'ElidedBlock' ? (

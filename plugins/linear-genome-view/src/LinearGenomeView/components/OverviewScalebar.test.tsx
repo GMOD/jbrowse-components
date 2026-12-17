@@ -3,6 +3,7 @@ import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
 import { render } from '@testing-library/react'
 
+import { overviewRefNameLabel } from '../util.ts'
 import OverviewScalebar from './OverviewScalebar.tsx'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
@@ -33,14 +34,18 @@ function overview(numRegions: number) {
   return model
 }
 
-function renderOverview(numRegions: number) {
+function renderModel(model: ReturnType<typeof overview>) {
   return render(
     <ThemeProvider theme={createJBrowseTheme()}>
-      <OverviewScalebar model={overview(numRegions)}>
+      <OverviewScalebar model={model}>
         <div />
       </OverviewScalebar>
     </ThemeProvider>,
   )
+}
+
+function renderOverview(numRegions: number) {
+  return renderModel(overview(numRegions))
 }
 
 // Width of the trapezoid's top edge, i.e. the span it claims the row below
@@ -67,6 +72,70 @@ describe('OverviewScalebar tick labels', () => {
   })
 })
 
+describe('OverviewScalebar refName color rule', () => {
+  it('draws one per region when several refNames are shown', () => {
+    const { getAllByTestId } = renderOverview(4)
+    expect(getAllByTestId('overview-refname-color')).toHaveLength(4)
+  })
+
+  it('draws none for a single refName', () => {
+    const { queryByTestId } = renderOverview(1)
+    expect(queryByTestId('overview-refname-color')).toBeNull()
+  })
+
+  it('draws none for many regions of one refName', () => {
+    const model = overview(1)
+    model.setDisplayedRegions(
+      [0, 100_000_000].map(start => ({
+        assemblyName: 'volvox',
+        refName: 'ctg0',
+        start,
+        end: start + 50_000_000,
+      })),
+    )
+    const { queryByTestId } = renderModel(model)
+    expect(queryByTestId('overview-refname-color')).toBeNull()
+  })
+})
+
+describe('OverviewScalebar reversed regions', () => {
+  function withReversed(reversed: boolean[]) {
+    const model = overview(1)
+    model.setDisplayedRegions(
+      reversed.map((r, i) => ({
+        assemblyName: 'volvox',
+        refName: `ctg${i}`,
+        start: 0,
+        end: 250_000_000,
+        reversed: r,
+      })),
+    )
+    return model
+  }
+
+  it('marks only the reversed region of a mixed row', () => {
+    const { getByText, queryByText } = renderModel(withReversed([false, true]))
+    expect(getByText('ctg1 [rev]')).toBeTruthy()
+    expect(queryByText('ctg0 [rev]')).toBeNull()
+  })
+
+  it('leaves a uniformly flipped row to the scalebar caption', () => {
+    const { container } = renderModel(withReversed([true, true]))
+    expect(container.textContent).toContain('ctg1')
+    expect(container.textContent).not.toContain('[rev]')
+  })
+
+  it('falls back to the bare name when the marked one does not fit', () => {
+    const block = { refName: 'ctg1', reversed: true }
+    expect(overviewRefNameLabel({ ...block, widthPx: 200 }, 'mixed')).toBe(
+      'ctg1 [rev]',
+    )
+    expect(overviewRefNameLabel({ ...block, widthPx: 35 }, 'mixed')).toBe(
+      'ctg1',
+    )
+  })
+})
+
 describe('OverviewScalebar "you are here" trapezoid', () => {
   function overviewAt(windowWidthBp: number) {
     const model = overview(1)
@@ -74,18 +143,10 @@ describe('OverviewScalebar "you are here" trapezoid', () => {
     return model
   }
 
-  function renderPolygon(model: ReturnType<typeof overviewAt>) {
-    return render(
-      <ThemeProvider theme={createJBrowseTheme()}>
-        <OverviewScalebar model={model}>
-          <div />
-        </OverviewScalebar>
-      </ThemeProvider>,
-    ).container
-  }
-
   it('spans the visible window on the chromosome', () => {
     // 2.5Mb of the 250Mb overview, drawn 800px wide
-    expect(topEdgeWidth(renderPolygon(overviewAt(2_500_000)))).toBeCloseTo(8, 0)
+    expect(
+      topEdgeWidth(renderModel(overviewAt(2_500_000)).container),
+    ).toBeCloseTo(8, 0)
   })
 })

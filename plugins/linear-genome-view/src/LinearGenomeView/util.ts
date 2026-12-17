@@ -643,6 +643,24 @@ export function overviewRefNameLabelWidth(refName: string) {
 }
 
 /**
+ * The overview's name for a block. Under `mixed` orientation a reversed block
+ * says ` [rev]` after its name, as the scalebar's label does; a uniformly
+ * flipped row is captioned once on the scalebar below, so no overview name
+ * repeats it. A marked name too wide for its block falls back to the bare one.
+ */
+export function overviewRefNameLabel(
+  block: { refName: string; reversed?: boolean; widthPx: number },
+  orientation: RegionsOrientation,
+) {
+  const marked = `${block.refName}${REV_MARKER}`
+  return orientation === 'mixed' &&
+    block.reversed &&
+    overviewRefNameLabelWidth(marked) <= block.widthPx
+    ? marked
+    : block.refName
+}
+
+/**
  * Breathing room between the chromosome name and the ideogram to its right, on
  * top of the space the name itself needs.
  */

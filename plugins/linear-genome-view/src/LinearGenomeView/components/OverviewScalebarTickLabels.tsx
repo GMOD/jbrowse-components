@@ -12,7 +12,7 @@ import {
 import type { LinearGenomeViewModel } from '../index.ts'
 import type { ContentBlock } from '@jbrowse/core/util/blockTypes'
 
-const useStyles = makeStyles()({
+const useStyles = makeStyles()(theme => ({
   scalebarLabel: {
     height: HEADER_OVERVIEW_HEIGHT,
     position: 'absolute',
@@ -22,36 +22,35 @@ const useStyles = makeStyles()({
     // block using tickLabelWidth, which measures at 11px
     fontSize: TICK_LABEL_FONT_SIZE,
     pointerEvents: 'none',
+    color: theme.palette.text.secondary,
   },
-})
+}))
 
 const OverviewScalebarTickLabels = observer(
   function OverviewScalebarTickLabels({
     block,
     model,
-    refNameColor,
-    showRefName,
+    refNameLabel,
   }: {
     model: LinearGenomeViewModel
     block: ContentBlock
-    refNameColor: string | undefined
-    showRefName: boolean
+    refNameLabel: string | undefined
   }) {
     const { classes } = useStyles()
-    const { refName } = block
     const { bpPerPx } = model.overviewLayout
     return makeOverviewTickLabels({
       block,
       bpPerPx,
       // the bold refName label pinned at the block's left edge takes precedence
-      refNameLabelPx: showRefName ? overviewRefNameLabelWidth(refName) : 0,
+      refNameLabelPx: refNameLabel
+        ? overviewRefNameLabelWidth(refNameLabel)
+        : 0,
     }).map(({ genomicCoord, offsetPx, label }) => (
       <Typography
         key={genomicCoord}
         className={classes.scalebarLabel}
         style={{
           transform: `translateX(${offsetPx}px)`,
-          color: refNameColor,
         }}
       >
         {label}
