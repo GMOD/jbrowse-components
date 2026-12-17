@@ -502,6 +502,7 @@ export const ldSpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Lactase-persistence haplotype: one uniform block',
         fontSize: 22,
+        maxWidth: 700,
         leader: true,
         anchor: {
           trackId: 'kgp_lct_haplotypes',

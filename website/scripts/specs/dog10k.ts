@@ -846,7 +846,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'chr18',
     readyTimeout: 120000,
-    viewportHeight: 900,
+    viewportHeight: 940,
     annotations: [
       {
         type: 'text',
@@ -1153,8 +1153,8 @@ export const dog10kSpecs: ScreenshotSpec[] = [
           loc: 'chr6:47,375,677',
           fracY: 0.35,
         },
-        dx: -220,
-        dy: 0,
+        dx: 260,
+        dy: 60,
       },
     ],
   },
@@ -1170,13 +1170,23 @@ export const dog10kSpecs: ScreenshotSpec[] = [
       loc: 'chr30:38,236,000-38,289,000',
       tracks: [
         { trackId: 'canFam4_ncbi_refseq', height: 60 },
-        { trackId: 'dog10k_cyp1a2_reads_chih', height: 300 },
-        { trackId: 'dog10k_cyp1a2_reads_gree', height: 300 },
+        // A tall coverage band: the claim is the depth step, which at the
+        // default height is a few px against an axis twice its size.
+        {
+          trackId: 'dog10k_cyp1a2_reads_chih',
+          coverage: { height: 130 },
+          height: 330,
+        },
+        {
+          trackId: 'dog10k_cyp1a2_reads_gree',
+          coverage: { height: 130 },
+          height: 330,
+        },
       ],
     }),
     readyText: 'chr30',
     readyTimeout: 120000,
-    viewportHeight: 880,
+    viewportHeight: 1010,
     annotations: [
       {
         type: 'text',
@@ -1186,7 +1196,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'dog10k_cyp1a2_reads_chih',
           loc: 'chr30:38,262,000',
-          fracY: 0.1,
+          fracY: 0.4,
         },
         dx: 380,
         dy: 40,
@@ -1199,7 +1209,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'dog10k_cyp1a2_reads_gree',
           loc: 'chr30:38,262,000',
-          fracY: 0.1,
+          fracY: 0.4,
         },
         dx: 380,
         dy: 40,
