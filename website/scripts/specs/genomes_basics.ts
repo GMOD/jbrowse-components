@@ -3,7 +3,6 @@ import {
   UCSC_HG38_CONFIG,
   cascadeBoxes,
   menuCascade,
-  readIsoformNotice,
   sessionSpec,
   trackMenuIcon,
 } from '../screenshot-spec-helpers.ts'
@@ -57,7 +56,7 @@ const H3K27AC_ROWS = { ...H3K27AC_OVERLAY, rows: 'source' }
 
 // Written out, not imported: check-menu-labels resolves each segment against
 // the app's literals, and an import would make that check vacuous.
-const PLOT_TYPE_PATH = ['Plot type', 'Multi-row', 'Bar plot']
+const GNOMAD_FILTER_PATH = ['Filter by', 'Edit filters...']
 
 const GNOMAD_PLOF = "feature.annot == 'pLoF'"
 
@@ -152,6 +151,23 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
         timeout: 60000,
       },
     ],
+    // The empty page right of the dropdown holds both labels.
+    annotations: [
+      {
+        type: 'text',
+        text: 'UCSC databases',
+        leader: true,
+        anchor: { text: 'hg38 · GRCh38', alignX: 'right' },
+        dx: 230,
+      },
+      {
+        type: 'text',
+        text: 'GenArk accessions',
+        leader: true,
+        anchor: { text: 'GCF_000001405.40', alignX: 'right' },
+        dx: 230,
+      },
+    ],
   },
 
   {
@@ -160,7 +176,19 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
     noSession: true,
     url: `${SITE}/ucsc`,
     readyText: 'hg38',
-    viewportHeight: 1000,
+    viewportHeight: 640,
+    annotations: [
+      {
+        type: 'text',
+        text: 'Filter by name or species',
+        leader: true,
+        anchor: {
+          selector: 'input[aria-label="Filter genomes"]',
+          alignX: 'right',
+        },
+        dx: 180,
+      },
+    ],
     liveLabel: 'Open the UCSC genome list',
     diffThreshold: 0.02,
   },
@@ -201,21 +229,33 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
             },
           ],
         }),
-        viewportHeight: 340,
+        // taller than the view, so the labels sit on page background below it
+        viewportHeight: 410,
         actions: [PARK_CURSOR],
         annotations: [
           {
-            type: 'circle',
+            type: 'text',
+            text: "Open this gene's transcripts",
+            leader: true,
+            anchor: { selector: '[data-more-isoforms]' },
+            dx: 40,
+            dy: 60,
+          },
+          {
+            type: 'text',
+            text: 'Trim isoforms here',
+            leader: true,
             anchor: { selector: '[data-testid="track-control-isoform"]' },
+            dx: -60,
+            dy: 60,
           },
         ],
       },
     ],
   },
 
-  // `readIsoformNotice` dismisses the first-session chip so the figure shows the
-  // quiet icon a reader meets afterwards. `auto` would show no chip at all: it
-  // resolves to `all` below 100 bp/px.
+  // The view search_tp53 ends on, so the chip is the same "Isoforms trimmed"
+  // one the reader just saw, and the popover opens over the same transcripts.
   {
     mode: 'url',
     name: 'genomes_basics/isoform_control',
@@ -224,29 +264,28 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc: TP53_EXON_WINDOW,
-          tracks: [GENE_TRACK_COLLAPSED],
+          loc: TP53_TRANSCRIPT_WINDOW,
+          tracks: [GENE_TRACK],
         },
       ],
     }),
     readyText: 'TP53',
     readyTimeout: 120000,
-    viewportWidth: 900,
-    viewportHeight: 340,
+    viewportHeight: 410,
     diffThreshold: 0.02,
     clicksOpen: "the gene track's isoform control",
     actions: [
-      ...readIsoformNotice(),
       { type: 'click', selector: '[data-testid="track-control-isoform"]' },
       { type: 'waitForText', text: 'Representative transcript' },
       { type: 'delay', ms: 800 },
     ],
-    // MUI opens the popover in the opposite corner, so the ring says what was
-    // clicked.
     annotations: [
       {
-        type: 'circle',
-        anchor: { selector: '[data-testid="track-control-isoform"]' },
+        type: 'text',
+        text: 'One transcript per gene',
+        leader: true,
+        anchor: { text: 'Representative transcript', alignX: 'left' },
+        dx: -60,
       },
     ],
   },
@@ -275,6 +314,36 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportHeight: 825,
     diffThreshold: 0.02,
+    // phyloP470 (hgdownload, read 2026-12-16): 7,674,218 scores +0.6 under a
+    // column where the differing species all carry one base; 7,674,231 scores
+    // -15.2 under a column of mixed bases. The labels sit in the gene track's
+    // empty band and the leaders end at the alignment's top edge.
+    annotations: [
+      {
+        type: 'text',
+        text: 'One shared change: above the line',
+        leader: true,
+        anchor: {
+          trackId: 'hg38-phyloP470wayBW',
+          loc: 'chr17:7,674,218',
+          fracY: 1,
+        },
+        dx: -40,
+        dy: -170,
+      },
+      {
+        type: 'text',
+        text: 'Species disagree: red',
+        leader: true,
+        anchor: {
+          trackId: 'hg38-phyloP470wayBW',
+          loc: 'chr17:7,674,231',
+          fracY: 1,
+        },
+        dx: 40,
+        dy: -170,
+      },
+    ],
   },
 
   // The view the homepage's Demo button opens.
@@ -310,9 +379,9 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
 
   // The page steps through one locus, so the tracks below stay at TP53.
 
-  // Frame 2 loads a session: a click changes one track, and one mark split
-  // beside one still overlaid reads as a bug. EPDnew closes the stack because
-  // JASPAR draws a solid field of motif matches at any width.
+  // One frame, the result: the bullet above it names the menu path, and a
+  // menu panel beside it halves both to illegible at page width. EPDnew closes
+  // the stack because JASPAR draws a solid field of motif matches at any width.
   {
     mode: 'url',
     name: 'genomes_basics/promoter_regulation',
@@ -326,8 +395,8 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
             { ...GENE_TRACK_COLLAPSED, height: 60 },
             { trackId: 'hg38-cpgIslandExt', height: 50 },
             { trackId: 'hg38-cCREregistry', height: 60 },
-            { ...H3K4ME3_OVERLAY, height: 150 },
-            { ...H3K27AC_OVERLAY, height: 150 },
+            { ...H3K4ME3_ROWS, height: 150 },
+            { ...H3K27AC_ROWS, height: 150 },
             { trackId: 'hg38-epdNewPromoter', height: 60 },
           ],
         },
@@ -335,71 +404,11 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'TP53',
     readyTimeout: 180000,
-    viewportWidth: 1000,
-    viewportHeight: 940,
-    columns: 2,
-    // room for the arrow; the 24px default leaves it a hairline
-    gutter: 240,
+    viewportWidth: 1100,
+    viewportHeight: 820,
     diffThreshold: 0.02,
     tooltip: 'hide',
-    // `alignY: 'top'` puts the arrow on the app bars, the one empty band
-    annotations: [
-      {
-        type: 'arrow',
-        strokeWidth: 10,
-        fromAnchor: {
-          selector: '[data-part="0"]',
-          alignX: 'right',
-          alignY: 'top',
-          dy: 60,
-        },
-        anchor: {
-          selector: '[data-part="1"]',
-          alignX: 'left',
-          alignY: 'top',
-          dy: 60,
-        },
-      },
-    ],
-    stages: [
-      {
-        actions: [
-          trackMenuIcon(H3K4ME3_OVERLAY.trackId),
-          ...menuCascade(PLOT_TYPE_PATH),
-        ],
-        // The menu opens over another track's rows, so the ring marks which ⋮
-        // opened it.
-        annotations: [
-          ...cascadeBoxes(PLOT_TYPE_PATH),
-          {
-            type: 'circle',
-            anchor: {
-              selector: `[data-testid="track_menu_icon"][data-trackid="${H3K4ME3_OVERLAY.trackId}"]`,
-            },
-          },
-        ],
-      },
-      {
-        url: sessionSpec(UCSC_HG38_CONFIG, {
-          views: [
-            {
-              type: 'LinearGenomeView',
-              assembly: 'hg38',
-              loc: TP53_LOCUS_WINDOW,
-              tracks: [
-                { ...GENE_TRACK_COLLAPSED, height: 60 },
-                { trackId: 'hg38-cpgIslandExt', height: 50 },
-                { trackId: 'hg38-cCREregistry', height: 60 },
-                { ...H3K4ME3_ROWS, height: 150 },
-                { ...H3K27AC_ROWS, height: 150 },
-                { trackId: 'hg38-epdNewPromoter', height: 60 },
-              ],
-            },
-          ],
-        }),
-        actions: [PARK_CURSOR],
-      },
-    ],
+    actions: [PARK_CURSOR],
   },
 
   // The track starts unfiltered: with a filter in effect, `filterMenuItems`
@@ -425,16 +434,18 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
     tooltip: 'hide',
     stages: [
       {
+        // Hover Filter by, so its own submenu is the one open: a bare click
+        // left the pointer over Track actions and opened that one instead.
         actions: [
           trackMenuIcon(GNOMAD_TRACK_ID),
           { type: 'waitForText', text: 'Filter by' },
+          ...menuCascade(GNOMAD_FILTER_PATH),
         ],
-        annotations: cascadeBoxes(['Filter by']),
+        annotations: cascadeBoxes(GNOMAD_FILTER_PATH),
         viewportHeight: 560,
       },
       {
         actions: [
-          { type: 'click', text: 'Filter by' },
           { type: 'click', text: 'Edit filters...' },
           { type: 'waitForSelector', selector: FILTER_TEXT },
           { type: 'type', selector: FILTER_TEXT, value: GNOMAD_PLOF },
@@ -446,6 +457,9 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
     ],
   },
 
+  // The dialog alone: the menu path is one phrase in the prose, and a menu
+  // panel beside the dialog halved both to illegible. Metadata is folded so the
+  // Configuration rows, the file URL among them, fill the frame.
   {
     mode: 'url',
     name: 'genomes_basics/about_track',
@@ -455,43 +469,33 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'hg38',
           loc: TP53_TRANSCRIPT_WINDOW,
-          // at default height the menu panel sits two-thirds empty beside the
-          // dialog's panel
-          tracks: [{ ...PHYLOP_TRACK, height: 400 }],
+          tracks: [PHYLOP_TRACK],
         },
       ],
     }),
     readyText: 'phyloP',
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 700,
-    columns: 2,
+    viewportHeight: 520,
     diffThreshold: 0.02,
-    stages: [
+    actions: [
+      trackMenuIcon('hg38-phyloP100way'),
+      { type: 'click', text: 'About track' },
+      { type: 'waitForText', text: 'bigWigLocation' },
       {
-        actions: [
-          trackMenuIcon('hg38-phyloP100way'),
-          { type: 'waitForText', text: 'About track' },
-          { type: 'delay', ms: 800 },
-        ],
-        // The menu opens where it fits, so the ring marks the kebab that opened
-        // it.
-        annotations: [
-          {
-            type: 'circle',
-            anchor: {
-              selector:
-                '[data-testid="track_menu_icon"][data-trackid="hg38-phyloP100way"]',
-            },
-          },
-          ...cascadeBoxes(['About track']),
-        ],
+        type: 'click',
+        selector: '[data-testid="BaseCard-Metadata"] .MuiAccordionSummary-root',
       },
+      { type: 'delay', ms: 800 },
+    ],
+    annotations: [
       {
-        actions: [
-          { type: 'click', text: 'About track' },
-          { type: 'waitForText', text: 'bigWigLocation' },
-        ],
+        type: 'text',
+        text: 'The file JBrowse reads',
+        leader: true,
+        anchor: { text: 'hg38.phyloP100way.bw' },
+        dx: 0,
+        dy: 40,
       },
     ],
   },

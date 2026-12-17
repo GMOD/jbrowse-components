@@ -1,6 +1,6 @@
 import { displaySettled } from '@jbrowse/browser-test-utils'
 
-import { readIsoformNotice } from '../screenshot-spec-helpers.ts'
+import { PARK_CURSOR, readIsoformNotice } from '../screenshot-spec-helpers.ts'
 
 import type {
   ScreenshotAction,
@@ -123,6 +123,13 @@ const CLOSE_DIALOG: ScreenshotAction[] = [
   { type: 'waitForSelector', selector: '.MuiDialog-root', hidden: true },
 ]
 
+// A typed location leaves the box focused, its caret in the frame; a click on
+// the wordmark blurs it without selecting anything in the view.
+const BLUR_LOCATION: ScreenshotAction[] = [
+  { type: 'click', selector: PARK_CURSOR.selector },
+  PARK_CURSOR,
+]
+
 const addAndSettle = (display: string): ScreenshotAction[] => [
   { type: 'click', selector: '[data-testid="alphagenome-add-selected"]' },
   ...CLOSE_DIALOG,
@@ -198,6 +205,7 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
         clear: true,
       },
       { type: 'press', key: 'Enter' },
+      ...BLUR_LOCATION,
       { type: 'waitForAppSettled' },
     ],
     viewportHeight: 690,
@@ -213,38 +221,6 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
         },
       },
     ],
-  },
-
-  // Widen to the predicted megabase only after Predict: the window at Predict
-  // keys the recording.
-  {
-    ...common,
-    name: 'alphagenome/contact_map',
-    actions: [
-      ...buildQuery,
-      ...predictCached,
-      ...pick('contact_maps', 'GM12878'),
-      row('contact_maps', 'gm12878-in-situ-hi-c'),
-      { type: 'click', selector: '[data-testid="alphagenome-add-selected"]' },
-      ...CLOSE_DIALOG,
-      // read at 70 kb, where the chip is known to be up
-      ...readIsoformNotice(),
-      {
-        type: 'type',
-        selector: 'input[placeholder="Search for location"]',
-        value: 'chr1:46,700,544..47,749,119',
-        clear: true,
-      },
-      { type: 'press', key: 'Enter' },
-      { type: 'waitForAppSettled' },
-      {
-        type: 'waitForSelector',
-        selector: displaySettled('hic-display'),
-        timeout: 120000,
-      },
-      { type: 'waitForAppSettled' },
-    ],
-    viewportHeight: 670,
   },
 
   {
@@ -303,6 +279,7 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
         clear: true,
       },
       { type: 'press', key: 'Enter' },
+      ...BLUR_LOCATION,
       { type: 'waitForAppSettled' },
       ...['dnase.0', 'rna_seq.0', 'chip_histone.0'].map(output => ({
         type: 'click' as const,

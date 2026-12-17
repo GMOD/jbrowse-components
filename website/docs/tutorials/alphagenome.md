@@ -184,7 +184,7 @@ on one axis:
 The panel stacks any tracks in the same units this way. For one track per pick,
 untick **Stack on a shared scale**.
 
-<Figure caption="Predicted polyA plus RNA-seq over TAL1 in K562 and GM12878 on one y-axis." src="/img/alphagenome/expression_two_cell_lines.png" />
+<Figure caption="Predicted polyA plus RNA-seq on one y-axis: TAL1 is expressed in K562 and nearly silent in GM12878, while STIL, at the right, is expressed in both." src="/img/alphagenome/expression_two_cell_lines.png" />
 
 ## Compare accessibility in both cell lines
 
@@ -194,7 +194,7 @@ Add four accessibility rows to the prediction:
 - Type `ATAC` and tick both again; the ticks stay set when the filter changes.
 - Click **Add 4 selected** to put all four in one track on one axis.
 
-<Figure caption="Predicted DNase and ATAC for K562 and GM12878, the rows on one shared y-axis." src="/img/alphagenome/accessibility_shared_axis.png" />
+<Figure caption="Predicted ATAC and DNase on one shared y-axis: K562 (blue, green) is open across TAL1 and the region upstream of it, while GM12878 (orange, pink) barely opens." src="/img/alphagenome/accessibility_shared_axis.png" />
 
 ## Add each cell line's splice junctions as arcs
 
@@ -208,9 +208,7 @@ them and zoom in to _TAL1_.[^junctions]
 
 AlphaGenome predicts Hi-C-style contact maps for a set of cell lines, GM12878
 among them. Tick the GM12878 contact map in the track list, filtered as above,
-add it and zoom out to the whole predicted megabase:
-
-<Figure caption="The predicted GM12878 contact map across the window." src="/img/alphagenome/contact_map.png" />
+add it and zoom out to the whole predicted megabase.
 
 ## Score a TAL1 variant against the reference
 

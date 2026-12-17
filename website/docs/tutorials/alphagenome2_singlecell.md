@@ -296,7 +296,7 @@ output, and for ileum scATAC it is `imputed_supported`, which the track names
 spell out as "imputed: no ileum scATAC in training". The change track's axis is
 pinned symmetric, so zero sits mid-row. The fence lists three of its rows:
 
-```json addtrack loc=chr21:39,094,144..39,095,144
+```json addtrack loc=chr21:39,094,486..39,094,785
 {
   "type": "MultiQuantitativeTrack",
   "trackId": "ag2_ets2_atac_change",
@@ -377,10 +377,10 @@ predictions:
 }
 ```
 
-Open the kilobase around rs2836882:
+Open the 300 bases around rs2836882:
 
 ```text
-chr21:39,094,144-39,095,144
+chr21:39,094,486-39,094,785
 ```
 
 <Figure caption="Predicted scATAC around rs2836882 in each ileum cell type for the risk allele and for the protective allele minus the risk allele, over measured scATAC from blood CD14 and CD16 monocytes. The protective allele lowers predicted accessibility at rs2836882 in the myeloid rows only." src="/img/alphagenome2/ets2_enhancer_atac.png" />
