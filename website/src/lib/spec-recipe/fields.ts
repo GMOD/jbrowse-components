@@ -1381,7 +1381,7 @@ export const GRAPH_LABELS: Record<string, string[]> = {
   'Color submenu and select': Object.values(GRAPH_COLOR_SCHEMES),
   'Bubble spread select': Object.values(GRAPH_BUBBLE_SPREADS),
   'Layout quality radios': Object.values(GRAPH_LAYOUT_QUALITIES),
-  'Graph context select': Object.values(GRAPH_CONTEXTS),
+  'Hops select': Object.values(GRAPH_CONTEXTS),
   'the track menu': [
     'Layout',
     'Color',
@@ -1390,11 +1390,12 @@ export const GRAPH_LABELS: Record<string, string[]> = {
     'Show bubble halos',
     'Show links that skip reference',
     'Show genes on the backbone',
+    'Show small sites',
     'Graph settings...',
   ],
   'the view toolbar': ['Highlight haplotypes...'],
   'the settings dialog itself': [
-    'Graph context',
+    'Hops',
     'Layout quality',
     'Bubble spread',
     'Haplotypes',
@@ -1509,7 +1510,7 @@ const graphFields: Record<string, FieldRecipe> = {
   'data.hops': (value, context) =>
     typeof value === 'number' && GRAPH_CONTEXTS[value]
       ? {
-          path: `${graphSettings(context)} → Graph context → ${GRAPH_CONTEXTS[value]}`,
+          path: `${graphSettings(context)} → Hops → ${GRAPH_CONTEXTS[value]}`,
           note: 'How far the cut follows links out of the region. Each hop costs a query per off-reference segment already reached, so it stops at one by default.',
         }
       : undefined,
@@ -1542,6 +1543,10 @@ const graphFields: Record<string, FieldRecipe> = {
   'bubbles.show': graphCheckbox('Show bubble halos'),
   'genes.show': graphCheckbox('Show genes on the backbone'),
   'deletions.show': graphCheckbox('Show links that skip reference'),
+  'sites.small': (value, context) =>
+    typeof value === 'object' && value !== null && 'show' in value
+      ? graphCheckbox('Show small sites')(value.show, context)
+      : undefined,
 }
 
 // On any display but a graph track these names mean nothing.

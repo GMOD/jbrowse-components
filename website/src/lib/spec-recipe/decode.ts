@@ -224,6 +224,7 @@ const BAND_OBJECTS = new Set([
   'bubbles',
   'genes',
   'deletions',
+  'sites',
   'paths',
   'transcripts',
 ])

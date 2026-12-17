@@ -113,6 +113,8 @@ export const PATH_PROSE = new Set([
   'the plot color swatches',
   // a right-click on the data, before the context menu's row
   'Right-click the track at the column to sort on',
+  // the graph view's own ☰, an icon with no label
+  'Graph view menu',
 ])
 
 /**

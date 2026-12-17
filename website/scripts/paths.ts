@@ -104,10 +104,14 @@ export const primaryRepoRoot = findPrimaryRepoRoot()
 
 // A JBrowse plugin developed in its own repo, checked out beside this one. The
 // readers are the label checks (its source, below) and `specs/graph-fixtures.ts`
-// (its `dist/`, under GRAPH_PLUGIN_LOCAL), so the `jb2plugins` directory and the
-// `jbrowse-plugin-` prefix are written once.
+// (its `dist/`, under GRAPH_PLUGIN_LOCAL), so the two places a checkout sits and
+// the `jbrowse-plugin-` prefix are written once.
 export function pluginCheckout(name: string) {
-  return join(primaryRepoRoot, '..', 'jb2plugins', `jbrowse-plugin-${name}`)
+  const repo = `jbrowse-plugin-${name}`
+  const beside = join(primaryRepoRoot, '..', repo)
+  return existsSync(beside)
+    ? beside
+    : join(primaryRepoRoot, '..', 'jb2plugins', repo)
 }
 
 // The libraries a plugin's labels come from besides its own `src/`, each

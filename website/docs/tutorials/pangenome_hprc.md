@@ -228,9 +228,9 @@ FASTA) under a display name, with the walk file's name as an alias:
 }
 ```
 
-Take **Open in → NA20809.2**. A second linear view opens below the first, on
-that haplotype's chromosome 6, framed on the allele with its CAT (Comparative
-Annotation Toolkit) gene annotation, which
+Take **Open in → NA20809.2**. <!-- menu-path-ok --> A second linear view opens
+below the first, on that haplotype's chromosome 6, framed on the allele with its
+CAT (Comparative Annotation Toolkit) gene annotation, which
 [part 2](/docs/tutorials/pangenome_hprc_haplotypes#haplotype-genes) describes.
 Zoom out a few steps.
 

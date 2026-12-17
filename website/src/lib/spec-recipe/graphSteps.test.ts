@@ -33,6 +33,7 @@ test("a graph track's settings are track menu steps", () => {
       layout: { mode: 'force', spread: 'open' },
       nodes: { encoding: { color: { field: 'position' } } },
       bubbles: { show: false },
+      sites: { small: { show: true } },
     }),
   )
   expect(titles).toEqual(
@@ -40,6 +41,7 @@ test("a graph track's settings are track menu steps", () => {
       'Track menu → Layout → Force-directed',
       'Track menu → Color → Reference position',
       'Track menu → Show → Show bubble halos (unchecked)',
+      'Track menu → Show → Show small sites (checked)',
       'Track menu → Graph settings... → Bubble spread → Open bubbles',
     ]),
   )
