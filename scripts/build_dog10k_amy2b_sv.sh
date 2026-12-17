@@ -17,7 +17,8 @@
 # handful of animals on the wrong side of it is the reason to draw a panel
 # rather than quote a frequency. What the record CANNOT say is how many copies
 # an animal has, which is the measurement the locus is famous for: a dog with
-# four copies and a dog with twenty are both "1/1" here. The tutorial says so,
+# four copies and a dog with twenty are both "1/1" here, which is also why it
+# was declined as the Arctic low-copy result. The tutorial says so,
 # and points at the depth-ratio recipe in the CYP1A2 tutorial for the other
 # half.
 #

@@ -185,6 +185,3 @@ transition: `mouseleave` cannot fire on an element unmounted under the cursor, s
 without `handleMouseLeave()` the tracker keeps publishing the position from when
 the banner went up, and the body reads it on its first render after Force load or
 Retry.
-
-Every chrome component is an inline `observer`, which the React Compiler leaves
-alone ([TOOLCHAIN.md](TOOLCHAIN.md) §"React Compiler and MobX").

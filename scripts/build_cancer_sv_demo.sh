@@ -6,7 +6,8 @@
 #   COLO829 / COLO829BL  ONT R10 somatic SV calls and coverage from the ONT
 #                        open-data release, plus the published RARB/BICC1/TRHDE
 #                        derivative contig, which this script fetches rather than
-#                        rebuilds -- see ADR-140
+#                        rebuilds -- see ADR-140. Declined for an imprinting
+#                        figure: COLO829 has LOH at every DMR.
 #   K562                 ENCODE PacBio Iso-Seq alignments, DepMap 24Q4
 #                        STAR-Fusion calls and copy-number segments, and the
 #                        10X linked-read DNA breakpoints lifted from hg19

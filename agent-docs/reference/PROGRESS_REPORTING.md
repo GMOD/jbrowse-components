@@ -12,10 +12,9 @@ kind: spec
 is the one channel. A determinate status states `current` and `total`; never bake
 a percentage into a message.
 
-**No callback is a value, and it travels.** It means no reporting, and
-`downloadStatus`, `createProgressReporter` and `openPhase` each branch on it. A
-no-op callback is truthy at all three. Keep the type
-`StatusCallback | undefined` and call `statusCallback?.(…)`.
+**No callback is a value, and it travels**: it means no reporting. Lint refuses
+a no-op default; a no-op passed at a call site is truthy too and turns
+reporting on.
 
 <!-- BEGIN GENERATED MEASUREMENT download-read-path -->
 

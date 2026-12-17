@@ -1,6 +1,6 @@
 ---
 name: cross-backend-gate
-description: What does the blocking canvas2d-vs-GPU render gate cover, what can it not see, and how is a threshold override tested? Read before widening CI_GATE_SUITES or adding an override.
+description: What does the blocking canvas2d-vs-GPU render gate cover, what can it not see, and how is a threshold override tested, and how is a GPU picture judged on software rendering? Read before widening CI_GATE_SUITES or adding an override.
 audience: internal
 kind: operations
 ---
@@ -89,3 +89,18 @@ alike, and `perBaseQuality` by 1.8%: Canvas2D blends overlapping cells where
 `pileupCellX` snaps each to a whole column and the winner covers it. No scene
 covers them, since an override that never comes down is the meaningless ceiling
 the audit deletes.
+
+## Judging a GPU picture on software or headless rendering
+
+- **SwiftShader truncates huge quads**: a 10-50 Mbp dotplot segment at 50 px/bp
+  drew as a ~10 px stub before and after a precision fix, while the real GPU
+  (`--use-gl=angle --use-angle=gl-egl --ignore-gpu-blocklist`) drew the line.
+- **On ada's RTX A6000, headless Chrome through gl-egl drops whole draws at
+  random** (35 of 50 loads of `marks_line`). Take a line or wiggle picture there
+  from SwiftShader, or require several loads to agree.
+- WebGL2 under headless Chrome needs `--enable-unsafe-swiftshader
+  --use-angle=swiftshader`. Read
+  `globalThis.__jbrowseRenderCoreGpuDeviceV1.builtRenderer` before calling a
+  capture a GPU check.
+- **`?renderer=` goes in the hash when the hash holds params**: `paramLocation`
+  reads the hash or the search, never both.

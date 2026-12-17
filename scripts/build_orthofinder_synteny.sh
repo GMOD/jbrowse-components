@@ -156,7 +156,9 @@ MSA="${MSA:-}"
 # nothing either does not.
 #
 # CHAIN_FLAGS go to every `orthologs2jbrowse mcscanx` call on the chained blocks; only
-# the wheat set sets one.
+# the wheat set passes `--drop-overlapped-blocks`. Widening `.blocks`, or
+# `--pick expand` between two polyploids, was declined: the pairing of copies is
+# near chance.
 CHAIN_FLAGS=()
 case "$SET" in
 vertebrates)

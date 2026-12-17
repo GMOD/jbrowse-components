@@ -41,21 +41,6 @@ wedges the main thread. WebGPU shares one device and has no per-canvas cap.
 
 **Retire when** WebGL2 retires or track-level mount/release lands.
 
-### Judging a GPU picture on software or headless rendering
-
-- **SwiftShader truncates huge quads**: a 10-50 Mbp dotplot segment at 50 px/bp
-  drew as a ~10 px stub before and after a precision fix, while the real GPU
-  (`--use-gl=angle --use-angle=gl-egl --ignore-gpu-blocklist`) drew the line.
-- **On ada's RTX A6000, headless Chrome through gl-egl drops whole draws at
-  random** (35 of 50 loads of `marks_line`). Take a line or wiggle picture there
-  from SwiftShader, or require several loads to agree.
-- WebGL2 under headless Chrome needs `--enable-unsafe-swiftshader
-  --use-angle=swiftshader`. Read
-  `globalThis.__jbrowseRenderCoreGpuDeviceV1.builtRenderer` before calling a
-  capture a GPU check.
-- **`?renderer=` goes in the hash when the hash holds params**: `paramLocation`
-  reads the hash or the search, never both.
-
 ### No session-level GPU memory budget
 
 **Status:** Accepted. Limit checks are per buffer and per texture, so OOM is

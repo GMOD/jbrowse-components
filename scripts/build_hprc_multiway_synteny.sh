@@ -22,7 +22,9 @@
 # assemblies rather than the graph's own; what is drawn is the graph. The PAF
 # is a star (every row is one haplotype against GRCh38), which is exactly the
 # shape a lane stack anchored on hg38 reads; a band between two haplotypes is
-# empty by construction.
+# empty by construction. Also declined: impg's TPA route (`-o gfa` over 200 kb:
+# 14 min, 23.5 GB), and a composition tool (`jbrowse transitive-paf`), since
+# three stacked rows need two bands with the reference between them.
 #
 # Requires: curl, awk, sort, gzip, xargs, python3, bgzip, tabix, node and the
 #           JBrowse CLI (`jbrowse`, npx, or

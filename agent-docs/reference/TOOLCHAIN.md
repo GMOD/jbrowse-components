@@ -183,9 +183,8 @@ stable identity, so a compiled function can drop a MobX update:
   compiler memoizes on `(identity, args)`. A read inside a conditional, in a block
   that also passes the node whole to a child, goes stale too. Unconditional
   property reads stay live.
-- Inline `observer(function(){})` is not compiled, so always write observers that
-  way. `function Decl(){}; observer(Decl)` and **every `use`-prefixed hook are
-  compiled**, even under inline observers. Pass already-read values into a hook,
+- **Every `use`-prefixed hook is compiled**, even inside the inline observer the
+  lint requires and the compiler skips. Pass already-read values into a hook,
   or add `'use no memo'`.
 - To check a suspicion, compile the file with `babel.transformSync` and look for a
   `_c(n)` cache around the call. A unit test catches it only by re-rendering after

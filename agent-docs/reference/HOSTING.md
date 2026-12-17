@@ -156,16 +156,6 @@ Each demo's `README.txt` or build script holds provenance. What those do not say
 - FinnGen R12 has no CORS: slice with remote `tabix -h`, then `bgzip`.
 - The v2.1 HPRC MAF gives a haplotype one row per copy. Read v2.1, not v2.0.
 
-**Rejected**
-
-- COLO829 for imprinting (LOH at every DMR); AMY2B as the Arctic low-copy result
-  (the genotype is presence, not copies).
-- impg's TPA route for HPRC (`-o gfa` over 200 kb: 14 min, 23.5 GB), and a
-  composition tool (`jbrowse transitive-paf`), since three stacked rows need two
-  bands with the reference between them.
-- Widening `.blocks`, or `--pick expand` between two polyploids: the pairing of
-  copies is near chance. Only the wheat set passes `--drop-overlapped-blocks`.
-
 **Format traps**
 
 - Compare `.fai` lengths before translating names between two builds.
