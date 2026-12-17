@@ -632,7 +632,7 @@ export const jbrowseImgComposedSpecs: ScreenshotSpec[] = [
                 selector: '[data-part="1"]',
                 alignX: 'right' as const,
                 alignY: 'top' as const,
-                dx: -170,
+                dx: -360,
                 dy: -22,
               },
             },

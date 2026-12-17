@@ -105,7 +105,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
         maxWidth: 300,
         leader: true,
         anchor: { trackId: TUMOUR, loc: 'chr3:25,359,568', fracY: 0.3 },
-        dx: -380,
+        dx: -230,
         dy: 0,
       },
       {
@@ -115,7 +115,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
         maxWidth: 300,
         leader: true,
         anchor: { trackId: NORMAL, loc: 'chr3:25,359,568', fracY: 0.6 },
-        dx: -380,
+        dx: -230,
         dy: 0,
       },
     ],
@@ -165,7 +165,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'cancer_sv/derivative_inserts',
-    viewportHeight: 1745,
+    viewportHeight: 1640,
     viewportWidth: 1600,
     url: sessionSpec(CONFIG, {
       sessionTracks: [TRUTH_SET_TRACK],
@@ -234,7 +234,8 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
                   unit: 'chain',
                   filter: [{ field: 'flags.SECONDARY', equal: false }],
                   // Its arcs are the realigned chains' own splits, which the
-                  // figure's claim does not use, drawn over the bottom rows.
+                  // figure's claim does not use.
+                  junctions: { show: false },
                   readConnections: { show: false },
                 },
               ],
@@ -260,8 +261,8 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           loc: 'chr3:25,359,568',
           fracY: 0.3,
         },
-        dx: -200,
-        dy: -260,
+        dx: -40,
+        dy: -305,
       },
       {
         type: 'text',
@@ -274,7 +275,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           loc: 'der3_RARB_BICC1_TRHDE:32,732',
           fracY: 0.5,
         },
-        dx: -260,
+        dx: 150,
         dy: -230,
       },
     ],
@@ -310,6 +311,8 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           { type: 'waitForText', text: SPLIT_VIEW_MENU_LABEL },
         ],
         annotations: [{ type: 'box', anchor: { text: SPLIT_VIEW_MENU_LABEL } }],
+        // The view ends here; the dialog needs the spec's full 600.
+        viewportHeight: 545,
       },
       {
         actions: [
@@ -463,7 +466,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           loc: 'chr22:16,806,000',
           fracY: 0.35,
         },
-        dx: 180,
+        dx: 130,
         dy: 10,
       },
     ],
@@ -541,7 +544,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           fracY: 0,
           dy: 140,
         },
-        dx: 120,
+        dx: 40,
         dy: -260,
       },
     ],
@@ -615,7 +618,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'BCR-ABL1 junction, called by STAR-Fusion from RNA-seq',
+        text: 'BCR-ABL1, called from RNA-seq',
         maxWidth: 600,
         fontSize: 17,
         leader: true,
@@ -650,8 +653,23 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           loc: 'chr9:131,280,138',
           fracY: 0.3,
         },
-        dx: -90,
-        dy: 80,
+        dx: -330,
+        dy: 0,
+      },
+      // STAR-Fusion's NUP214--XKR3 at 131,199,015; the 10X break at 131,199,198
+      // joins chr22:16,819,350, inside XKR3.
+      {
+        type: 'text',
+        text: 'NUP214-XKR3, in RNA and DNA',
+        fontSize: 17,
+        leader: true,
+        anchor: {
+          trackId: 'K562_star_fusion',
+          loc: 'chr9:131,199,015',
+          fracY: 0.3,
+        },
+        dx: -230,
+        dy: 12,
       },
       // K562_cn.bw steps 6.8 -> 4.6 at 131,152,326 with no 10X breakend
       // within 40 kb; the pill says only what the picture shows.
