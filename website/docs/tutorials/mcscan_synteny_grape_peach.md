@@ -229,26 +229,21 @@ memory.
 
 ## View gene pairs and blocks in one synteny view
 
-We'll start with **Add → Linear synteny view** and pick peach and grape. Then:
+We'll start with **Add → Linear synteny view** and pick grape and peach. Then
+turn on both MCScan tracks in the band between them.
 
-- Turn on both MCScan tracks in the band between them.
-- Turn on the simple-anchors track in each panel's track selector, where it
-  shows as a row of bars.
+<Figure src="/img/mcscan_synteny/anchors_vs_simple.png" links="Gene pairs=mcscan_synteny/anchors,Blocks=mcscan_synteny/anchors_simple" caption="Grape chr9 against peach chrG3. Top: .anchors alone, one thin ribbon per gene pair. Bottom: the .anchors.simple blocks add a pale band behind each run of pairs." />
 
-<Figure caption="Peach and grape with both MCScan tracks: .anchors.simple blocks as wide ribbons, the per-gene .anchors pairs over them." src="/img/mcscan_anchors.png" />
-
-The bars in each panel are the block track's `LGVSyntenyDisplay`, the display a
-synteny track opens as in a linear genome view, which draws synteny as features
-in an ordinary row.
-
-<Figure src="/img/mcscan_synteny/anchors_vs_simple.png" links="Gene pairs=mcscan_synteny/anchors,Blocks=mcscan_synteny/anchors_simple" caption="MCScan blocks on grape chr9 against peach chrG3. Top: .anchors alone. Bottom: both files on one band." />
+The simple-anchors track also turns on in each panel's own track selector, where
+its `LGVSyntenyDisplay`, the display a synteny track opens as in a linear genome
+view, draws the blocks as bars in an ordinary row.
 
 ## Zoom to a single gene pair {#what-an-anchor-looks-like-up-close}
 
 Zoom to one block with both gene tracks on and set to **Filter by → Genes → Only
 genes**.
 
-<Figure caption="One MCScan block with both gene tracks set to Only genes. Each ribbon is one .anchors line, spanning the two genes it pairs." src="/img/mcscan_synteny/gene_level.png" />
+<Figure caption="One MCScan block, grape chr13 over peach chrG2, both gene tracks set to Only genes. Each ribbon is one .anchors line joining the two genes it pairs; genes with no ribbon have no partner in the block." src="/img/mcscan_synteny/gene_level.png" />
 
 ## Color the gene pairs by syntenic depth {#syntenic-depth}
 
@@ -257,7 +252,7 @@ header. A ribbon stays grey where its two genes pair only with each other, and
 turns orange where several genes share one ortholog. The count covers the whole
 `.anchors` file, so a gene whose other copies are off screen is still colored.
 
-<Figure caption="Grape chr3 against peach chrG8, the .anchors track colored by syntenic depth." src="/img/mcscan_synteny/syntenic_depth.png" />
+<Figure caption="Grape chr3 against peach chrG8, colored by syntenic depth. Grey pairs are one-to-one; orange marks a gene that also pairs with copies elsewhere, deepest where one peach gene pairs with three grape genes." src="/img/mcscan_synteny/syntenic_depth.png" />
 
 ### Draw the triplicated copies in lanes
 
@@ -276,7 +271,7 @@ and turn on the .anchors track:
   so the older copy sits above peach and the ortholog below, each facing peach
   across a separate gutter.
 
-<Figure caption="A 370 kb stretch of peach chrG7 between an older grape copy on chr9 (above) and its grape ortholog on chr11 (below), one lane per copy, each gutter joining peach genes to one copy's." src="/img/mcscan_synteny/gamma_copies.png" />
+<Figure caption="A 370 kb stretch of peach chrG7 between two grape copies. Its ortholog on chr11 (below) still pairs 50 genes with it; the older copy on chr9 (above), from the triplication before the two lineages split, keeps 9." src="/img/mcscan_synteny/gamma_copies.png" />
 
 The pale tint behind the ribbons is the MCScan block this window sits inside,
 which the display draws as a band under its gene pairs.
@@ -294,7 +289,7 @@ where several blocks join peach to grape chr8:
   menu. Each block takes one color, its band included, and hovering a ribbon or
   a band names the block.
 
-<Figure src="/img/mcscan_synteny/blocks.png" links="By strand=mcscan_synteny/blocks_by_strand,By block=mcscan_synteny/blocks_by_block" caption="Peach chrG7 against grape chr8 in the .anchors track, each block a pale band under its gene pairs. Top: colored by strand. Bottom: colored by block." />
+<Figure src="/img/mcscan_synteny/blocks.png" links="By strand=mcscan_synteny/blocks_by_strand,By block=mcscan_synteny/blocks_by_block" caption="Peach chrG7 against grape chr8, each block a pale band under its gene pairs. Top, by strand: red (same orientation) and blue (inverted) pairs mix inside one block. Bottom, by block: each block takes one color, its band included." />
 
 A block holds gene pairs on both strands, so the strand colors mix inside one
 block, whose band has the color of the block's overall direction.
@@ -342,7 +337,7 @@ menu, sorts the vertical axis to follow the horizontal one.
 
 <Video src="/media/synteny/dotplot_reorder.mp4" caption="The dotplot axes in index order, then re-sorted from the header's ⋮ menu." />
 
-<Figure caption="Peach against grape after Re-order chromosomes, every point one .anchors gene pair." src="/img/mcscan_synteny/dotplot.png" />
+<Figure caption="Peach against grape after Re-order chromosomes, every point one .anchors gene pair. The main diagonal is each stretch's best match; the shorter runs off it are the other copies the triplication left." src="/img/mcscan_synteny/dotplot.png" />
 
 ## Convert an MCScanX run {#coming-from-mcscanx}
 

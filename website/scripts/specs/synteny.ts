@@ -351,7 +351,12 @@ function hostedStarSession(
 // one-block window draws `.anchors.simple` as a single slab.
 function mcscanFilePartSpecs(): ScreenshotSpec[] {
   // blocks first in the level so the gene threads paint on top
-  const part = (name: string, trackIds: string[], label: string) => ({
+  const part = (
+    name: string,
+    trackIds: string[],
+    label: string,
+    opacity?: number,
+  ) => ({
     mode: 'url' as const,
     name,
     url: sessionSpec(GRAPE_PEACH_CONFIG, {
@@ -360,6 +365,9 @@ function mcscanFilePartSpecs(): ScreenshotSpec[] {
           type: 'LinearSyntenyView',
           tracks: [trackIds],
           mark: { interpolate: 'linear' },
+          // the grey chr marks are gene pairs to other chromosomes
+          offscreen: { show: false },
+          ...(opacity === undefined ? {} : { encoding: { opacity } }),
           levelHeights: [260],
           collapseEmptyRows: true,
           views: [
@@ -380,13 +388,14 @@ function mcscanFilePartSpecs(): ScreenshotSpec[] {
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 60000,
     viewportHeight: 445,
+    // in the view header's empty stretch right of the location boxes, which
+    // covers no control and no ribbon
     annotations: [
       {
         type: 'text' as const,
-        x: 24,
-        y: 56,
-        fontSize: 22,
-        maxWidth: 700,
+        anchor: { text: 'peach 5.15Mbp', alignX: 'right' as const, dx: 30 },
+        fontSize: 20,
+        maxWidth: 520,
         text: label,
       },
     ],
@@ -395,12 +404,13 @@ function mcscanFilePartSpecs(): ScreenshotSpec[] {
     part(
       'mcscan_synteny/anchors',
       ['grape_peach_anchors'],
-      '.anchors open; one ribbon per gene pair',
+      'Gene pairs only (.anchors)',
     ),
     part(
       'mcscan_synteny/anchors_simple',
       ['grape_peach_anchors_simple', 'grape_peach_anchors'],
-      '.anchors and .anchors.simple open; one ribbon per gene\nrendered on top of chained synteny blocks',
+      'Blocks (.anchors.simple) behind the gene pairs',
+      0.35,
     ),
   ]
 }
@@ -410,7 +420,8 @@ function mcscanFilePartSpecs(): ScreenshotSpec[] {
 function mcscanBlockPartSpecs(): ScreenshotSpec[] {
   const part = (
     name: string,
-    ribbons?: Record<string, unknown>,
+    ribbons: Record<string, unknown>,
+    annotations: ScreenshotSpec['annotations'] = [],
   ): ScreenshotSpec => ({
     mode: 'url',
     name,
@@ -426,7 +437,9 @@ function mcscanBlockPartSpecs(): ScreenshotSpec[] {
               type: 'MultiWaySyntenyDisplay',
               rows: { kept: [`{${GRAPE}}chr8`] },
               height: 300,
-              ...(ribbons ? { ribbons } : {}),
+              // the caption decodes the colors; the keys sat on the ribbons
+              legend: { show: false },
+              ribbons,
             },
           ],
         },
@@ -435,13 +448,52 @@ function mcscanBlockPartSpecs(): ScreenshotSpec[] {
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportHeight: 520,
+    annotations,
   })
   return [
-    part('mcscan_synteny/blocks_by_strand', {
-      encoding: { opacity: 0.6 },
-    }),
+    part('mcscan_synteny/blocks_by_strand', { encoding: { opacity: 0.6 } }, [
+      {
+        // a forward pair's red line runs inside block252's blue fan
+        type: 'text',
+        text: 'Both strands inside one block',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          trackId: 'grape_peach_anchors',
+          loc: 'chrG7:9,860,000',
+          fracY: 0.2,
+        },
+        dx: 520,
+      },
+    ]),
+    // The six blocks of 30 or more genes in this window, from
+    // grape.peach.anchors (block0 is the file's first); the default palette
+    // gave block250 and block252, side by side, two near-identical browns.
     part('mcscan_synteny/blocks_by_block', {
-      encoding: { color: 'block', opacity: 0.6 },
+      encoding: {
+        color: {
+          field: 'block',
+          scale: {
+            domain: [
+              'block249',
+              'block252',
+              'block250',
+              'block243',
+              'block246',
+              'block247',
+            ],
+            range: [
+              '#1b9e77',
+              '#d95f02',
+              '#7570b3',
+              '#e7298a',
+              '#66a61e',
+              '#e6ab02',
+            ],
+          },
+        },
+        opacity: 0.6,
+      },
       filter: [{ field: 'blockSpan', gte: 30 }],
     }),
   ]
@@ -2434,47 +2486,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
 
   {
     mode: 'url',
-    name: 'mcscan_anchors',
-    url: sessionSpec(GRAPE_PEACH_CONFIG, {
-      views: [
-        {
-          type: 'LinearSyntenyView',
-          mark: { interpolate: 'bump' },
-          offscreen: { show: false },
-          tracks: [['grape_peach_anchors', 'grape_peach_anchors_simple']],
-          levelHeights: [236],
-          views: [
-            {
-              assembly: PEACH,
-              loc: 'chrG7:18,000,000-22,388,614',
-              tracks: [
-                {
-                  trackId: 'grape_peach_anchors_simple',
-                  height: 60,
-                },
-              ],
-            },
-            {
-              assembly: GRAPE,
-              loc: 'chr11:1-10,000,000',
-              tracks: [
-                {
-                  trackId: 'grape_peach_anchors_simple',
-                  height: 60,
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    }),
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 60000,
-    viewportHeight: 640,
-  },
-
-  {
-    mode: 'url',
     name: 'mcscan_synteny/gamma_copies',
     // a lane per grape copy, the older chr9 one above peach and the ortholog
     // on chr11 below, each gutter joining peach genes to one copy's
@@ -2492,6 +2503,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
                 sort: [`{${GRAPE}}chr9`, PEACH, `{${GRAPE}}chr11`],
                 kept: [`{${GRAPE}}chr9`, `{${GRAPE}}chr11`],
               },
+              // the caption names the one color; the key sat on the ribbons
+              legend: { show: false },
               height: 420,
             },
           ],
@@ -2501,6 +2514,34 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportHeight: 640,
+    // grape.peach.anchors over this peach window: 50 pairs to grape chr11,
+    // 9 to chr9. fracY picks the gutter: upper ~0.3, lower ~0.72.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Older copy: 9 gene pairs',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          trackId: 'grape_peach_anchors',
+          loc: 'chrG7:18,420,000',
+          fracY: 0.3,
+        },
+        dx: 30,
+      },
+      {
+        type: 'text',
+        text: 'Ortholog: 50 gene pairs',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          trackId: 'grape_peach_anchors',
+          loc: 'chrG7:18,630,000',
+          fracY: 0.72,
+        },
+        dx: -30,
+      },
+    ],
   },
 
   ...mcscanBlockPartSpecs(),
@@ -2575,6 +2616,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           tracks: [['grape_peach_anchors']],
           mark: { interpolate: 'linear' },
           levelHeights: [220],
+          // the grey chr marks are gene pairs to other chromosomes
+          offscreen: { show: false },
         },
       ],
     }),
@@ -2623,12 +2666,32 @@ export const syntenySpecs: ScreenshotSpec[] = [
           mark: { interpolate: 'linear' },
           levelHeights: [220],
           encoding: { color: 'syntenicDepth' },
+          // the grey chr marks are the other copies' pairs, off screen
+          offscreen: { show: false },
         },
       ],
     }),
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 60000,
     viewportHeight: 616,
+    // grape.peach.anchors: peach rna-XM_007201738.2 (chrG8 18,110,308) pairs
+    // with three grape genes, one of them rna-XM_002282939.4 here on chr3
+    annotations: [
+      {
+        type: 'text',
+        text: 'One peach gene, three grape copies',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          view: [0, 1],
+          loc: 'chrG8:18,112,500',
+          alignY: 'top',
+          dy: -70,
+        },
+        dx: 60,
+        dy: -40,
+      },
+    ],
   },
 
   {
