@@ -993,8 +993,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
         text: 'Cacao chr3 (purple): mostly peach chrG5',
         leader: true,
         fontSize: 17,
-        // by refLabel testid, scoped to the row: a collapsed row has no tracks
-        // area for a `loc` anchor, and cacao's row has a chr2 too
+        // by refLabel testid, scoped to the row, since the pill names the label
+        // (cacao's row has a chr2 too); a `{ view, loc }` anchor would land on
+        // this collapsed row's ruler
         anchor: {
           view: [0, 0],
           selector: '[data-testid="refLabel-chrG5"]',
@@ -2290,8 +2291,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
   // Re-derive the counts with
   //   python3 scripts/orthofinder_window_stats.py wheat \
   //     --row 'tauschii 1 2 3 4 5 6 7' --row 'wheat 4A' --query wheat
-  // The bottom row is a bare scalebar, so a locus anchor or `highlight` on it
-  // has nowhere to land; the pill anchors on the top row's label instead.
+  // The bottom row is a bare scalebar; the pill anchors on the top row's label,
+  // though a `{ view: [0, 1], loc }` anchor now lands on that scalebar.
   {
     mode: 'url',
     name: 'orthofinder_synteny/wheat_4a',
