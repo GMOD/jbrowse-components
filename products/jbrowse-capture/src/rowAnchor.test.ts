@@ -18,6 +18,15 @@ interface DisplayOverrides {
   effectiveRowHeight?: number
   scrollTop?: number
   scrollViewportHeight?: number
+  facetLayout?: {
+    rows: boolean
+    sections: {
+      key: string
+      label: string
+      firstRow: number
+      rowCount: number
+    }[]
+  }
 }
 
 function setSession(overrides: DisplayOverrides = {}) {
@@ -161,6 +170,38 @@ test('a band whose name a row also answers to misses', () => {
     rowBands: [{ key: 'a', label: 'A', start: 0, end: 2 }],
   })
   expect(rect('a')).toBeUndefined()
+})
+
+// A LinearMarkDisplay faceted into panels draws no named rows, so its panels
+// were reachable only by a fraction of the track.
+const panels = (rows = false) => ({
+  rows,
+  sections: [
+    { key: 'pos', label: 'Plus strand', firstRow: 0, rowCount: 3 },
+    { key: 'neg', label: 'Minus strand', firstRow: 3, rowCount: 1 },
+  ],
+})
+
+test('a facet panel is the strip its rows take, by label or key', () => {
+  setSession({ drawnRows: [], facetLayout: panels() })
+  expect(rect('Plus strand')).toEqual({
+    left: 10,
+    top: 140,
+    width: 800,
+    height: 60,
+  })
+  expect(rect('neg')).toEqual({ left: 10, top: 200, width: 800, height: 20 })
+  expect(rect('neg', { start: 1000, end: 3000 })).toEqual({
+    left: 110,
+    top: 200,
+    width: 200,
+    height: 20,
+  })
+})
+
+test('under rows the facet sections are the rows, which name themselves', () => {
+  setSession({ drawnRows: rows('pos', 'neg'), facetLayout: panels(true) })
+  expect(rect('pos')).toEqual({ left: 10, top: 140, width: 800, height: 20 })
 })
 
 test('a track with no row display misses', () => {

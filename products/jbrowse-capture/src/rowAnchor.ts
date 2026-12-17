@@ -27,6 +27,17 @@ interface RowDisplay {
   effectiveRowHeight: number
   scrollTop: number
   scrollViewportHeight: number
+  // a LinearMarkDisplay's facet panels, each a run of its rows; under `rows`
+  // they are the rows themselves, which `drawnRows` already names
+  facetLayout?: {
+    rows: boolean
+    sections: readonly {
+      key: string
+      label: string
+      firstRow: number
+      rowCount: number
+    }[]
+  }
 }
 
 interface RowTrack extends AnchorTrack {
@@ -36,9 +47,9 @@ interface RowTrack extends AnchorTrack {
 // Where a row display drew the row or band of rows it names, in viewport CSS
 // px: the strip it takes across the track, or across `region`, from the
 // display's own row layout. A name matches a drawn row's name or sidebar label,
-// or a band's label or key; it is a miss unless exactly one matches and some of
-// it is inside the rows viewport. Serialized into the page, so it closes over
-// nothing.
+// a band's label or key, or a facet panel's; it is a miss unless exactly one
+// matches and some of it is inside the rows viewport. Serialized into the page,
+// so it closes over nothing.
 export function rowRectInPage(
   { view, track, container }: LocatedView<RowTrack>,
   name: string,
@@ -71,7 +82,17 @@ export function rowRectInPage(
           ? [{ start: Math.min(...drawn), end: Math.max(...drawn) + 1 }]
           : []
       })
-    return [...rows, ...bands]
+    const facet = display.facetLayout
+    const panels =
+      facet && !facet.rows
+        ? facet.sections
+            .filter(panel => panel.label === name || panel.key === name)
+            .map(({ firstRow, rowCount }) => ({
+              start: firstRow,
+              end: firstRow + rowCount,
+            }))
+        : []
+    return [...rows, ...bands, ...panels]
   }
 
   function stripIn(display: RowDisplay, view: AnchorView, container: Element) {

@@ -57,8 +57,9 @@ export interface AnnotationAnchor {
   // (`featureAnchor.ts`) through the display's own `featuresNamed`.
   feature?: string
   // a row the `trackId` row display drew, by its name or the label its
-  // sidebar shows (`Gaur`, `Child hap1`), or a band of rows by its label
-  // (`In(2L)t`). The resolved rect is the strip the row or band takes, across
+  // sidebar shows (`Gaur`, `Child hap1`), a band of rows by its label
+  // (`In(2L)t`), or a LinearMarkDisplay's facet panel by its chip's label or
+  // its value. The resolved rect is the strip the row or band takes, across
   // the `loc` where one is given, so it holds when a band is added above the
   // rows. A name matching more than one row or band is a miss, as is a row
   // not drawn: narrowed away, hidden or scrolled out of sight. With `fracY`
