@@ -289,10 +289,10 @@ with more of them in its lane and names the other in the lane header, and **Show
 ⟨contig⟩ in this lane** on the header menu switches the lane to that other
 contig.
 
-Navigate to `chr17:36,300,000-37,800,000` on 17q, where the strand color
+Navigate to `chr17:34,000,000-38,000,000` on 17q, where the strand color
 separates forward blocks from reversed ones.
 
-<Figure caption="17q over the other primates' lanes, ribbons colored by strand. Blue marks a block read backwards from the lane above." src="/img/multiway_synteny/primate_chr17_inversions.png" />
+<Figure caption="17q over the other primates' lanes, ribbons colored by strand. A band blue end to end joins two lanes stored in opposite orientations; a block whose ribbons cross is inverted between the two lanes it joins." src="/img/multiway_synteny/primate_chr17_inversions.png" />
 
 ## Read human chromosome 2 against chimpanzee
 
@@ -395,7 +395,7 @@ here mostly shows which way each genome was deposited:
 }
 ```
 
-<Figure caption="The O-antigen cluster on K-12 over seven strains of other serotypes. Every lane has gnd at one end and galF at the other, and a different set of genes between them." src="/img/multiway_synteny/ecoli_symbol_oantigen.png" />
+<Figure caption="The O-antigen cluster on K-12 over seven strains of other serotypes. The genes left of gnd match from lane to lane, and the genes after it differ with the serotype." src="/img/multiway_synteny/ecoli_symbol_oantigen.png" />
 
 ## Reproduce it end to end
 

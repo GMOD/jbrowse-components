@@ -1289,7 +1289,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
         type: 'text',
         text: '[rev]: siamang drawn flipped',
         leader: true,
-        anchor: { text: '[rev]', alignX: 'right' },
+        anchor: { text: 'Siamang (', alignX: 'right' },
         dx: 230,
         dy: -40,
       },
@@ -1306,7 +1306,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
           {
             type: 'LinearGenomeView',
             assembly: 'hg38',
-            loc: 'chr17:36,300,000-37,800,000',
+            loc: 'chr17:34,000,000-38,000,000',
             tracks: [
               {
                 trackId: 'primate_orthologs',
@@ -1322,6 +1322,23 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 180000,
     viewportHeight: 860,
+    // the AATF-HNF1B block crosses itself in the gorilla-rhesus band, the
+    // fourth of seven; fracY picks that band
+    annotations: [
+      {
+        type: 'text',
+        text: 'Inverted between gorilla and rhesus',
+        leader: true,
+        fontSize: 16,
+        anchor: {
+          trackId: 'primate_orthologs',
+          loc: 'chr17:37,440,000',
+          fracY: 0.5,
+        },
+        dx: -420,
+        dy: -20,
+      },
+    ],
   },
 
   // A lane follows one contig, so only a synteny view draws both chimp halves.
@@ -1495,8 +1512,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           loc: 'chr17:45,900,000',
           fracY: 0.13,
         },
-        dx: 330,
-        dy: 30,
+        dx: 520,
+        dy: -85,
       },
       {
         type: 'text',
@@ -1507,8 +1524,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           loc: 'chr17:46,000,000',
           fracY: 0.58,
         },
-        dx: 330,
-        dy: 30,
+        dx: 300,
+        dy: 75,
       },
     ],
   },
@@ -1643,7 +1660,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Chr4 inversion in Col-0',
         leader: true,
-        anchor: { view: [0, 0], loc: 'Chr4:2,200,000', fracY: 1, dy: 60 },
+        // a scalebar-only row has no tracks area for a loc to resolve in, so
+        // this hangs off the row's Chr4 label: ~11 px per Mb puts 2.2 Mb at
+        // +25, and half the 150 px band is +75
+        anchor: { view: [0, 0], text: 'Chr4', alignX: 'left', dx: 25, dy: 75 },
         dx: 230,
         dy: 20,
       },
@@ -1651,7 +1671,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Chr3 inversion in Sha',
         leader: true,
-        anchor: { view: [0, 4], loc: 'Chr3:4,000,000', fracY: 1, dy: 75 },
+        anchor: { view: [0, 4], text: 'Chr3', alignX: 'left', dx: 45, dy: 75 },
         dx: -260,
         dy: 0,
       },
@@ -1765,18 +1785,20 @@ export const syntenySpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Flipped lane: straight, still blue',
         leader: true,
+        fontSize: 16,
         anchor: {
           trackId: 'hg38_liftover_multiway',
           loc: 'chr17:16,250,000',
           fracY: 0.1,
         },
-        dx: -330,
-        dy: 40,
+        dx: -880,
+        dy: 60,
       },
       {
         type: 'text',
         text: 'Block runs against its neighbours',
         leader: true,
+        fontSize: 16,
         anchor: {
           trackId: 'hg38_liftover_multiway',
           loc: 'chr17:16,182,000',
@@ -1789,6 +1811,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'The other stretch, named',
         leader: true,
+        fontSize: 16,
         anchor: { text: 'also at chr5', alignX: 'right' },
         dx: 200,
         dy: -28,
@@ -2602,9 +2625,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Curved lines is in this menu',
         leader: true,
+        fontSize: 16,
         anchor: { selector: '[aria-label="Synteny display settings"]' },
-        dx: 230,
-        dy: 95,
+        dx: 140,
+        dy: 165,
       },
     ],
   },
@@ -2674,11 +2698,12 @@ export const syntenySpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'Platypus: only short pieces, on many chromosomes',
+        text: 'Platypus: only short pieces',
         leader: true,
+        fontSize: 16,
         anchor: { text: 'platypus (', alignX: 'right' },
-        dx: 120,
-        dy: -60,
+        dx: 460,
+        dy: -50,
       },
     ],
   },
@@ -2728,18 +2753,20 @@ export const syntenySpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Nnt exons 7–11, missing from mm39',
         leader: true,
+        fontSize: 16,
         anchor: {
           trackId: 'mm39_liftOver_multiway',
           loc: 'chr13:119,511,998',
           fracY: 0.2,
         },
-        dx: -260,
-        dy: 30,
+        dx: 330,
+        dy: 0,
       },
       {
         type: 'text',
         text: 'C57BL/6J T2T: no insertion',
         leader: true,
+        fontSize: 16,
         anchor: {
           trackId: 'mm39_liftOver_multiway',
           loc: 'chr13:119,511,998',
@@ -2782,14 +2809,15 @@ export const syntenySpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Inverted in H9 hap2',
         leader: true,
+        fontSize: 16,
         // the band between hg38 and H9 hap2, the first lane
         anchor: {
           trackId: 'hg38_liftOver_multiway',
           loc: 'chr17:46,050,000',
           fracY: 0.2,
         },
-        dx: 200,
-        dy: 70,
+        dx: 230,
+        dy: 30,
       },
     ],
   },

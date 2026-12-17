@@ -242,7 +242,7 @@ chromosomes, human here. To color by strand instead:
   second color, and **Show legend** names the two.
 - In a session, set `"encoding": { "color": "strand" }` on the view.
 
-<Figure src="/img/circular_synteny/x_strand.png" caption="CAPTION_X_STRAND" />
+<Figure src="/img/circular_synteny/x_strand.png" caption="Human chr1, chr2 and chrX against the same mouse chromosomes, colored by strand. The X ribbons come in both colors: the mouse X holds the human X's genes in blocks turned both ways." />
 
 ## Add a gene density ring over both genomes
 

@@ -242,7 +242,7 @@ by → Strand**, under **Ribbons** in the track menu). Each ribbon has the stran
 of the chain record it comes from, red where the lane runs the same way as hg38
 and blue where it runs reversed.
 
-<Figure caption="The chromosome 2 fusion site on hg38 over eight UCSC genome lanes in tree order, ribbons colored by strand. Each ape lane starts at the fusion site: it draws chromosome 2B, and its header names 2A, which holds the left side." src="/img/multiway_synteny/hg38_vertebrates_chr2.png" />
+<Figure caption="The chromosome 2 fusion site on hg38 over eight UCSC genome lanes in tree order, ribbons colored by strand. Each ape lane starts just right of the fusion site: it draws chromosome 2B, and its header names 2A, which holds the left side." src="/img/multiway_synteny/hg38_vertebrates_chr2.png" />
 
 A lane shows one chromosome per genome. To give each chromosome holding part of
 the window its own lane, in the track menu:
