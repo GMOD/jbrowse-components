@@ -113,7 +113,20 @@ Press **Open in JBrowse**. Under **NCBI RefSeq genes (hg38)**:
   the graph starts it. **HPRC inversions (UCSC)** and **HPRC duplications
   (UCSC)** have nothing in this window
 
-<Figure caption="The CFH / CFHR launch: the Known alleles and GWAS Catalog rows under the genes, the graph track, the variant matrix, one row per haplotype, and the structural variants called outside the graph. The red block at the foot of the matrix marks the haplotypes with the deletion." src="/img/pangenome/hprc_cfh_graph_launch.png" />
+The same deletion shows in a sample's reads. HG01960 carries it on both
+haplotypes, and the 1000 Genomes Project sequenced it to 30x with Illumina reads
+aligned to GRCh38:
+
+```json addtrack loc=chr1:196,740,001-196,850,000
+{
+  "trackId": "HG01960_1kg_cram",
+  "name": "HG01960 Illumina reads (1000 Genomes high coverage)",
+  "assemblyNames": ["hg38"],
+  "uri": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988961/HG01960.final.cram"
+}
+```
+
+<Figure caption="The CFH / CFHR launch with HG01960's reads at the foot. The graph's 84.7 kb arc skips CFHR3 and CFHR1, the red block in the matrix is the haplotypes with the deletion, and HG01960, with it on both haplotypes, has no reads across it." src="/img/pangenome/hprc_cfh_graph_launch.png" />
 
 ## Open chr1 with small variants folded {#a-chromosome-and-back}
 
@@ -125,7 +138,7 @@ variant under 10 kb folded into the reference, so the whole chromosome fits. A
 curve of segments per bubble (how many pieces of sequence each bubble holds)
 shows how much the haplotypes disagree at each locus.
 
-<Figure caption="GRCh38 chr1 with the cytogenetic bands, the amylase, 1q21.1 and CFHR loci as landmarks, segments per bubble as a blue curve, and the coarse tier, HPRC's sv.gfa with variants under 10 kb folded into the reference, as gold segments." src="/img/pangenome/hprc_whole_chromosome.png" />
+<Figure caption="Segments per bubble along GRCh38 chr1, in blue: the haplotypes disagree at scattered spikes along both arms, and the graph has no bubbles across the 1q12 pericentromere. The gold coarse tier, HPRC's sv.gfa with variants under 10 kb folded into the reference, is what draws at this zoom." src="/img/pangenome/hprc_whole_chromosome.png" />
 
 ## Open C4 as a force-directed graph
 
@@ -136,7 +149,7 @@ the structural variants each haplotype has, one row per haplotype. Hide the GWAS
 Catalog, the variant matrix and the tracks below it in the track selector,
 leaving the genes over the graph.
 
-<Figure caption="C4 as a force-directed graph under the hg38 genes. An arc skips one copy of the C4-CYP21-TNX module." src="/img/pangenome/hprc_graph_anatomy.png" />
+<Figure caption="C4 as a force-directed graph under the hg38 genes. The grey arc labelled 32.7 kb, beside C4A, skips one copy of the C4-CYP21-TNX module." src="/img/pangenome/hprc_graph_anatomy.png" />
 
 The graph has four kinds of object, each drawn thicker the more haplotypes pass
 through it:
@@ -179,7 +192,7 @@ carry an allele. Add it as a track to set the two side by side:
 }
 ```
 
-<Figure caption="C4 drawn from the walk files, above, and from HPRC's sv.gfa, below." src="/img/pangenome/hprc_graph_sources.png" />
+<Figure caption="C4 drawn from the walk files, above, and from HPRC's sv.gfa, below. The walk files draw each node as thick as the haplotypes through it; sv.gfa records no haplotype routes, so every node below draws at one width and its key has no thickness." src="/img/pangenome/hprc_graph_sources.png" />
 
 ## Open a haplotype with the HLA-DRB5 allele {#opening-the-haplotype-an-allele-came-from}
 
@@ -208,7 +221,7 @@ Annotation Toolkit) gene annotation, which
 [part 2](/docs/tutorials/pangenome_hprc_haplotypes#haplotype-genes) describes.
 Zoom out a few steps.
 
-<Figure caption="MHC class II with an allele circled, and the view Open in → NA20809.2 opens. NA20809.2 has no HLA-DRB5 in the boxed span." src="/img/pangenome/hprc_haplotype_launch.png" />
+<Figure caption="MHC class II with the allele circled, and below it the view Open in → NA20809.2 opens on that haplotype's chromosome 6. The boxed span is the allele on NA20809.2, and no HLA-DRB5 is annotated there." src="/img/pangenome/hprc_haplotype_launch.png" />
 
 ## List every haplotype with the HLA-DRB5 allele {#every-haplotype-with-the-allele}
 
@@ -276,7 +289,7 @@ lanes:
 - Drag **NCBI RefSeq genes (hg38)** down to sit over the lanes, so its genes
   line up with the lanes' own.
 
-<Figure caption="The force-directed graph over the VCF clustered by genotype, the RefSeq genes and four haplotypes as lanes. The arrow runs from the HLA-DRB5 allele's band to the same allele in the graph, and the lane of NA20809 haplotype 2, one haplotype with the allele, has no gene in the band." src="/img/pangenome/hprc_graph_vs_callset.png" />
+<Figure caption="The HLA-DRB5 allele, shaded, in the graph, in the VCF clustered by genotype, and in four haplotypes as lanes. NA20809 haplotype 2 carries it and has no DRB gene, where the other three lanes carry HLA-DRB5, HLA-DRB3 or HLA-DRB4." src="/img/pangenome/hprc_graph_vs_callset.png" />
 
 ## Read C4's alleles as aligned bases {#the-same-alleles-as-aligned-bases}
 
@@ -316,7 +329,7 @@ sequence that haplotype lacks. Then:
 - To shade CYP21A1P and TNXA, drag across `chr6:32,005,691-32,011,057` on the
   scale bar and pick **Highlight region**.
 
-<Figure caption="C4 with the RefSeq genes, the VCF, alignment rows and the graph track, which shades the segment holding the band." src="/img/maf_hprc_pangenome.png" />
+<Figure caption="C4 with the RefSeq genes, the VCF, alignment rows and the graph. The haplotypes with one copy of the C4-CYP21-TNX module have nothing aligned across the second copy, the white block in the lower rows, where the VCF's 32.7 kb deletion and the graph's 32.7 kb arcs mark the same allele." src="/img/maf_hprc_pangenome.png" />
 
 ## Follow haplotypes through C4 {#haplotype-threads}
 
@@ -335,7 +348,19 @@ same window:
   height** <!-- menu-path-ok --> in the track menu, which draws the whole graph
   inside the track.
 
-<Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the graph track. The boxed button in the key lists the haplotypes." src="/img/pangenome/hprc_c4_threads.png" />
+To check a thread against sequencing, add HG00133's 1000 Genomes Illumina reads
+under the graph:
+
+```json addtrack loc=chr6:31,980,000-32,050,000
+{
+  "trackId": "HG00133_1kg_cram",
+  "name": "HG00133 Illumina reads (1000 Genomes high coverage)",
+  "assemblyNames": ["hg38"],
+  "uri": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240141/HG00133.final.cram"
+}
+```
+
+<Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the graph track, from the boxed button in the key, and HG00133's reads below. GRCh38's grey thread runs through the HERV-K in C4B, HG00133's orange thread skips it, and HG00128's blue thread alone runs the large loop." src="/img/pangenome/hprc_c4_threads.png" />
 
 Each highlighted walk takes its color in the key. Read the threads this way:
 
@@ -355,7 +380,7 @@ walk to the end. A panel's title gives the stretch of the haplotype's contig the
 walk covers and its length, and clicking a title highlights that haplotype
 alone.
 
-<Figure caption="The same three haplotypes with a panel each. A panel's title gives its walk's stretch of its contig and its length." src="/img/pangenome/hprc_c4_panels.png" />
+<Figure caption="The same three haplotypes with a panel each, every walk shaded light to dark from its start to its end. A panel's title gives the stretch of its contig the walk covers and its length." src="/img/pangenome/hprc_c4_panels.png" />
 
 ## Check where the graph leaves out variation {#limits}
 

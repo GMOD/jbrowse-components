@@ -5,6 +5,7 @@ import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 import { sessionSpec } from '../screenshot-spec-helpers.ts'
 import {
   PORTAL_CONFIG,
+  fewLanesSession,
   portalGraphLaunch,
   portalLaunchSession,
 } from './genomes_pangenome.ts'
@@ -33,8 +34,6 @@ const SEGMENTS_TRACK = 'hprc_minigraph_segments'
 // scripts/probe-graph-nodes.ts pangenome/hprc_haplotype_launch` prints the
 // cut's ids.
 const HPRC_ALLELE = 'ins:163319511:1769:163324573+'
-// Stops an arrow short of the gene labels under the allele's node
-const ALLELE_LABELS = 36
 
 // A tandem-repeat record's 6px bar at the top of the records band, with the
 // genotype rows hidden so no chip row heads the band. Its label lists every
@@ -52,7 +51,8 @@ const RECORD_BAR = {
 // The block between FLNA and EMD's inverted repeats, which
 // `hprc-v2.1-mc-grch38.bubbles.bed.gz` flags as an inversion.
 const INV_BLOCK = { refName: 'chrX', start: 154347246, end: 154384867 }
-const INV_LAUNCH = portalLaunchSession('flna', 'haplotypes')
+// three lanes of each orientation, so a lane's text reads at page width
+const INV_LAUNCH = fewLanesSession('flna', 3)
 
 // C4. FMMM lays a near-path graph out as one thread, so a wider cut only
 // shrinks every bubble; the force figures pass `data.limits.bp` a little over
@@ -230,6 +230,11 @@ const MHC_FORCE_LAUNCH = portalGraphLaunch({
 // The CFH / CFHR graph launch as the HPRC page builds it. Its figure holds the
 // reference straight, so the graph track names the stress engine.
 const CFH_GRAPH_LAUNCH = portalLaunchSession('cfh', 'graph')
+// a sample with the CFHR3-CFHR1 deletion on both haplotypes, by the phased VCF
+const CFH_READS_TRACK = pageTrack(
+  'tutorials/pangenome_hprc.md',
+  'HG01960_1kg_cram',
+)
 // UCSC's HPRC inversions and duplications, which the prose says are empty here.
 const CFH_EMPTY_TRACKS = new Set([
   'hg38-hprcArrInvBedV1',
@@ -363,13 +368,16 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
       {
         type: 'text',
         text: 'centromere',
+        leader: true,
         fontSize: 14,
         maxWidth: 100,
         anchor: {
           trackId: 'hprc_tier',
-          loc: 'chr1:126,000,000',
-          fracY: 0.06,
+          loc: 'chr1:123,400,000',
+          fracY: 0.3,
         },
+        dx: 20,
+        dy: 0,
       },
     ],
   },
@@ -486,7 +494,13 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
       ...INV_LAUNCH,
       views: INV_LAUNCH.views.map(view => ({
         ...view,
-        highlight: [{ ...INV_BLOCK, color: 'rgba(60,65,72,0.10)' }],
+        highlight: [
+          {
+            ...INV_BLOCK,
+            color: 'rgba(60,65,72,0.10)',
+            label: 'FLNA–EMD block',
+          },
+        ],
         tracks: [
           ...view.tracks.slice(0, -1),
           {
@@ -501,33 +515,104 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     }),
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
-    viewportWidth: 1000,
-    viewportHeight: 1850,
+    viewportWidth: 1400,
+    viewportHeight: 900,
     tooltip: 'hide',
+    // where the last lane in GRCh38's orientation meets the first inverted one
+    annotations: [
+      {
+        type: 'text',
+        text: 'Inverted lanes below: the band crosses',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          trackId: 'hprc_v2_1_walk_lanes',
+          loc: 'chrX:154,366,000',
+          fracY: 0.5,
+        },
+        dx: 120,
+        dy: 0,
+      },
+    ],
   },
   {
     mode: 'url',
     name: 'pangenome/hprc_cfh_graph_launch',
     url: sessionSpec(PORTAL_CONFIG, {
       ...CFH_GRAPH_LAUNCH,
+      sessionTracks: [
+        ...(CFH_GRAPH_LAUNCH.sessionTracks ?? []),
+        CFH_READS_TRACK,
+      ],
       views: CFH_GRAPH_LAUNCH.views.map(view => ({
         ...view,
-        tracks: view.tracks
-          .filter(
-            track => typeof track !== 'string' || !CFH_EMPTY_TRACKS.has(track),
-          )
-          .map(track =>
-            isGraphTrack(track)
-              ? { ...track, layout: { engine: 'stress' } }
-              : track,
-          ),
+        tracks: [
+          ...view.tracks
+            .filter(
+              track =>
+                typeof track !== 'string' || !CFH_EMPTY_TRACKS.has(track),
+            )
+            .map(track =>
+              isGraphTrack(track)
+                ? { ...track, layout: { engine: 'stress' } }
+                : track,
+            ),
+          {
+            trackId: CFH_READS_TRACK.trackId,
+            coverage: { height: 60 },
+            height: 200,
+            forceLoad: true,
+          },
+        ],
       })),
     }),
-    readySelector: `body:has(${displaySettled('variant-display')}) ${GRAPH_DRAWN}`,
+    readySelector: `body:has(${displaySettled('variant-display')}):has(${displayPainted('pileup-display')}) ${GRAPH_DRAWN}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 1520,
+    viewportHeight: 1740,
     tooltip: 'hide',
+    annotations: [
+      // the arc's apex, which its "84.7 kb" label sits on
+      {
+        type: 'text',
+        text: 'The deletion: CFHR3 and CFHR1 skipped',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          trackId: SEGMENTS_TRACK,
+          loc: 'chr1:196,779,000',
+          fracY: 0.25,
+        },
+        dx: 90,
+        dy: -10,
+      },
+      {
+        type: 'text',
+        text: 'Haplotypes with it',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          trackId: 'hprc-v2.1-mc-grch38-pangenome-vcf',
+          loc: 'chr1:196,762,000',
+          fracY: 0.9,
+        },
+        dx: -30,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'HG01960: no reads across the deletion',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          trackId: CFH_READS_TRACK.trackId,
+          loc: 'chr1:196,800,000',
+          fracY: 0.5,
+        },
+        dx: 0,
+        dy: -10,
+      },
+    ],
   },
   // pangenome/hprc_repeat_classes is retired. A synteny view of its two windows
   // fails: the liftOver chain paints one flat block across the band.
@@ -616,7 +701,17 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           displayName: 'HLA / MHC graph',
           assembly: 'hg38',
           loc: 'chr6:32,500,000-32,560,000',
-          highlight: [MHC_MARKED_DELETION],
+          // grey, so the tint does not turn the matrix's blue or the lanes'
+          // pink into another hue
+          highlight: [
+            {
+              refName: 'chr6',
+              start: 32_517_421,
+              end: 32_529_435,
+              color: 'rgba(60,65,72,0.10)',
+              label: 'HLA-DRB5 allele',
+            },
+          ],
           tracks: [
             graphTrack(SEGMENTS_TRACK, {
               layout: { mode: 'force', engine: 'stress' },
@@ -652,17 +747,39 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     tooltip: 'hide',
     annotations: [
       {
-        type: 'arrow',
-        fromAnchor: {
-          view: 0,
-          trackId: PGBI_TRACK,
-          loc: MHC_MARKED_DELETION,
-          fracY: 0,
-          dy: 8,
-        },
+        type: 'text',
+        text: 'The allele in the graph',
+        leader: true,
+        fontSize: 18,
         anchor: { graphNode: HPRC_ALLELE },
-        pad: ALLELE_LABELS,
-        strokeWidth: 3,
+        dx: 50,
+        dy: 70,
+      },
+      {
+        type: 'text',
+        text: "NA20809 HP2's row: the allele",
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          trackId: PGBI_TRACK,
+          row: 'NA20809 HP2',
+          loc: MHC_MARKED_DELETION,
+        },
+        dx: 60,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'NA20809 haplotype 2: no DRB gene',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          trackId: 'hprc_v2_1_walk_lanes',
+          loc: MHC_MARKED_DELETION,
+          fracY: 0.74,
+        },
+        dx: 60,
+        dy: 0,
       },
     ],
   },
@@ -710,16 +827,18 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
             pad: 4,
           },
           {
-            type: 'arrow',
-            fromAnchor: { graphNode: HPRC_ALLELE, dy: 22 },
+            type: 'text',
+            text: 'The allele on NA20809.2: no HLA-DRB5',
+            leader: true,
+            fontSize: 20,
             anchor: {
               view: 1,
               trackId: HAPLOTYPE_GENES_TRACK,
               loc: HAPLOTYPE_ALLELE_LOCUS,
-              fracY: 0,
-              dy: -6,
+              fracY: 0.5,
             },
-            strokeWidth: 3,
+            dx: -40,
+            dy: 0,
           },
         ],
       },

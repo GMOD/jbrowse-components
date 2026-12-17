@@ -516,18 +516,20 @@ export const mafSpecs: ScreenshotSpec[] = [
       },
     ],
     annotations: [
+      // inside the white block it names, the one span of the rows with no ink
       {
         type: 'text' as const,
-        text: 'Grey: aligned to GRCh38\nWhite: no aligned sequence for that haplotype',
+        text: 'One C4 module copy: nothing aligned here',
+        leader: true,
         fontSize: 18,
-        maxWidth: 380,
-        // End-aligned so the pill stays inside the frame.
-        textAlign: 'end' as const,
+        maxWidth: 240,
         anchor: {
           trackId: 'hprc_v2_1_mc_grch38',
-          loc: 'chr6:32,049,000',
-          fracY: 0.12,
+          loc: 'chr6:32,003,000',
+          fracY: 0.75,
         },
+        dx: 160,
+        dy: 0,
       },
     ],
   },

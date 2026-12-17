@@ -98,7 +98,7 @@ alternate contig and no chr22 track draws it. Open the figure's live link:
 - **The band between two lanes** connects the two haplotypes at the nodes both
   walks share, and widens where the lower lane has sequence the upper lacks.
 
-<Figure caption="GSTT1 in haplotype lanes stacked by structure." src="/img/multiway_synteny/hprc_gstt1_lanes.png" />
+<Figure caption="GSTT1 in haplotype lanes stacked by structure. GRCh38 and the top six lanes lack it; from HG00097 haplotype 2 down, every lane carries it." src="/img/multiway_synteny/hprc_gstt1_lanes.png" />
 
 ## Filter the bubbles to inversions at FLNA / EMD {#inversions}
 
@@ -117,7 +117,7 @@ live link, whose bubbles track is already added and filtered:
   jexl:feature.inversion
   ```
 
-<Figure caption="FLNA / EMD in haplotype lanes, with the bubbles track filtered to inversions. The band crosses in blue where the inverted lanes meet the lanes in GRCh38's orientation." src="/img/pangenome/hprc_inversion.png" />
+<Figure caption="FLNA / EMD in haplotype lanes, three of each orientation, with the bubbles track filtered to inversions. The band crosses in blue where the inverted lanes, below, meet the lanes in GRCh38's orientation." src="/img/pangenome/hprc_inversion.png" />
 
 ## Choose lanes by name at IGL
 

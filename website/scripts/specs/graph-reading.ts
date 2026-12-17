@@ -1,8 +1,9 @@
-import { displaySettled } from '@jbrowse/browser-test-utils'
+import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
 import { PORTAL_CONFIG } from './genomes_pangenome.ts'
 import { GRAPH_DRAWN, graphTrack, local } from './graph-fixtures.ts'
+import { pageTrack } from './pageTrack.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -124,16 +125,24 @@ const C4_THREADS = [
   'HG00133#1#CM090050.1',
 ]
 
+// HG00133's own reads: haplotype 1 lacks the HERV-K in C4B and haplotype 2
+// one C4-CYP21-TNX module, by the phased VCF
+const C4_READS_TRACK = pageTrack(
+  'tutorials/pangenome_hprc.md',
+  'HG00133_1kg_cram',
+)
+
 function c4ThreadsSpec(
   name: string,
   viewportHeight: number,
   pane: Record<string, unknown>,
-  annotations?: Annotation[],
+  { annotations, reads }: { annotations?: Annotation[]; reads?: boolean } = {},
 ): ScreenshotSpec {
   return {
     mode: 'url',
     name,
     url: sessionSpec(PORTAL_CONFIG, {
+      ...(reads ? { sessionTracks: [C4_READS_TRACK] } : {}),
       views: [
         {
           type: 'LinearGenomeView',
@@ -147,11 +156,23 @@ function c4ThreadsSpec(
               walks: threads(C4_THREADS),
               ...pane,
             }),
+            ...(reads
+              ? [
+                  {
+                    trackId: C4_READS_TRACK.trackId,
+                    coverage: { height: 70 },
+                    height: 200,
+                    forceLoad: true,
+                  },
+                ]
+              : []),
           ],
         },
       ],
     }),
-    readySelector: GRAPH_DRAWN,
+    readySelector: reads
+      ? `body:has(${displayPainted('pileup-display')}) ${GRAPH_DRAWN}`
+      : GRAPH_DRAWN,
     readyTimeout: 240000,
     viewportWidth: 1400,
     viewportHeight,
@@ -163,14 +184,16 @@ function c4ThreadsSpec(
 
 const c4WalkThreadsSpec = c4ThreadsSpec(
   'pangenome/hprc_c4_threads',
-  820,
+  1030,
   { heightMode: 'fit', frame: 'cut', height: 480 },
-  HAPLOTYPE_BUTTON,
+  { annotations: HAPLOTYPE_BUTTON, reads: true },
 )
 
-const c4WalkPanelsSpec = c4ThreadsSpec('pangenome/hprc_c4_panels', 880, {
-  facet: { field: 'walk', columns: 2 },
-  height: 540,
+// one column: at half width a panel's two-line title wraps to three and its
+// last line, the walk's length, is clipped
+const c4WalkPanelsSpec = c4ThreadsSpec('pangenome/hprc_c4_panels', 940, {
+  facet: { field: 'walk', columns: 1 },
+  height: 600,
 })
 
 const NNT_WINDOW = 'chr13:119,440,000-119,600,000'

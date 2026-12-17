@@ -102,7 +102,7 @@ open it from the HPRC page:
   **Show**, then **Open in JBrowse**.
 - Tick **Show → Show bubble halos** in the graph track's menu.
 
-<Figure caption="LPA over the force-directed graph track. The KIV-2 array is the haloed knot of loops on the right." src="/img/pangenome/hprc_lpa_kiv2.png" />
+<Figure caption="LPA over the force-directed graph track. The KIV-2 array is the haloed knot of loops on the right, and the boxed bubble is the array's record, 3 to 175 kb across the haplotypes." src="/img/pangenome/hprc_lpa_kiv2.png" />
 
 Click the array's label, **3–175 kb repeat array (KIV-2)**, to lay the bubble's
 segments out alone, with a button back to the window.
@@ -154,7 +154,7 @@ allele's share of the haplotypes. **By haplotype** draws one bar per haplotype,
 and hovering a copy names its haplotype. Clicking a bar fades the other bars and
 narrows the **Samples** card to the samples with that allele.
 
-<Figure caption="The KIV-2 record's Tandem repeat card, by haplotype. Each bar is one haplotype's array, each copy colored by its type." src="/img/pangenome/hprc_kiv2_copies.png" />
+<Figure caption="The KIV-2 record's Tandem repeat card, by haplotype: one bar per haplotype's array, longest first, from about 175 kb down to a few kb. The orange KIV-2B copies sit at the start of an array." src="/img/pangenome/hprc_kiv2_copies.png" />
 
 The track selector also holds `LPA KIV-2 copies by unit, eight HPRC haplotypes`,
 few enough bars to label each by name.
@@ -263,7 +263,7 @@ Open `chr19:1,049,000-1,050,500` and click the record. The **Tandem repeat**
 card starts on **By allele** here too. Hover a copy for its allele, that
 allele's share and its length.
 
-<Figure caption="The ABCA7 VNTR record's Tandem repeat card, by allele. The dotted line is GRCh38's allele." src="/img/pangenome/hprc_abca7_tandem_repeat_alleles.png" />
+<Figure caption="The ABCA7 VNTR record's Tandem repeat card, by allele. The solid line is GRCh38's allele." src="/img/pangenome/hprc_abca7_tandem_repeat_alleles.png" />
 
 ## Count AMY1 copies per haplotype {#amylase}
 
@@ -397,7 +397,7 @@ copy:
 }
 ```
 
-<Figure caption="Haplotypes from the fewest AMY1 copies at the top to the most at the bottom, each aligned to the row below by minimap2." src="/img/multiway_synteny/hprc_amylase_stack.png" />
+<Figure caption="Haplotypes from the fewest AMY1 copies at the top to the most at the bottom: 1, 3 in GRCh38, 3, 5 and 6. Each row is aligned to the row below by minimap2, and a blue ribbon joins a stretch to a reverse-strand match." src="/img/multiway_synteny/hprc_amylase_stack.png" />
 
 ## Reproduce it end to end
 

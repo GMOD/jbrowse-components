@@ -101,6 +101,10 @@ function isLanesTrack(track: unknown): track is LanesTrack {
 // The haplotypes launch with the first few lanes of each structural form, read
 // off each lane's "1 of N alike" label, so a lane's text reads at page width.
 export function portalLaunchFewLanes(locus: string, perForm: number) {
+  return sessionSpec(PORTAL_CONFIG, fewLanesSession(locus, perForm))
+}
+
+export function fewLanesSession(locus: string, perForm: number) {
   const session = portalLaunchSession(locus, 'haplotypes')
   for (const view of session.views) {
     for (const track of view.tracks) {
@@ -120,7 +124,7 @@ export function portalLaunchFewLanes(locus: string, perForm: number) {
       }
     }
   }
-  return sessionSpec(PORTAL_CONFIG, session)
+  return session
 }
 
 export function portalLanesView({
