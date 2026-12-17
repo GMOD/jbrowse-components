@@ -1119,16 +1119,19 @@ export const dog10kSpecs: ScreenshotSpec[] = [
       loc: 'chr6:47,370,000-47,396,000',
       tracks: [
         { trackId: 'canFam4_ncbi_refseq', height: 80 },
+        // The split band is mostly empty; the unsplit band's coverage carries
+        // the depth claim, so it gets the height.
         {
           trackId: 'dog10k_amy2b_reads_gree',
           facet: 'split',
-          height: 520,
+          coverage: { height: 110 },
+          height: 560,
         },
       ],
     }),
     readyText: 'chr6',
     readyTimeout: 120000,
-    viewportHeight: 820,
+    viewportHeight: 900,
     annotations: [
       {
         type: 'text',
@@ -1138,10 +1141,10 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'dog10k_amy2b_reads_gree',
           loc: 'chr6:47,383,000',
-          fracY: 0.08,
+          fracY: 0.66,
         },
         dx: 0,
-        dy: 120,
+        dy: -150,
       },
       {
         type: 'text',
@@ -1174,12 +1177,22 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         // default height is a few px against an axis twice its size.
         {
           trackId: 'dog10k_cyp1a2_reads_chih',
-          coverage: { height: 130 },
+          // One axis for both dogs: autoscaled, the two-copy dog's 0-40
+          // matched the carrier's 0-80 and the step vanished.
+          coverage: {
+            height: 130,
+            encoding: { y: { scale: { domainMax: 80 } } },
+          },
           height: 330,
         },
         {
           trackId: 'dog10k_cyp1a2_reads_gree',
-          coverage: { height: 130 },
+          // One axis for both dogs: autoscaled, the two-copy dog's 0-40
+          // matched the carrier's 0-80 and the step vanished.
+          coverage: {
+            height: 130,
+            encoding: { y: { scale: { domainMax: 80 } } },
+          },
           height: 330,
         },
       ],
