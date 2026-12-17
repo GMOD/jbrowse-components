@@ -5,7 +5,11 @@ import { displayPainted } from '@jbrowse/browser-test-utils'
 
 import { CGIAB_CONFIG, sessionSpec } from '../screenshot-spec-helpers.ts'
 
-import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
+import type {
+  Annotation,
+  ScreenshotSpec,
+  SessionUrlSpec,
+} from '../screenshot-spec-types.ts'
 
 const PIF = 'HG008T_v3.2_pif'
 export const READS = 'HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3'
@@ -167,7 +171,7 @@ export const junctionReads = (
   name: string,
   opts: Chrome = {},
   readsExtra: Record<string, unknown> = {},
-): ScreenshotSpec => ({
+): SessionUrlSpec => ({
   mode: 'url',
   name,
   url: sessionSpec(CGIAB_CONFIG, {

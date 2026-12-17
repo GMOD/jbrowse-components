@@ -30,6 +30,7 @@ import {
 import type {
   ScreenshotAction,
   ScreenshotSpec,
+  SessionUrlSpec,
 } from '../screenshot-spec-types.ts'
 
 // Shrinks each gene track's isoform chip to its icon. A chip still showing
@@ -424,8 +425,8 @@ function mcscanBlockPartSpecs(): ScreenshotSpec[] {
   const part = (
     name: string,
     ribbons: Record<string, unknown>,
-    annotations: ScreenshotSpec['annotations'] = [],
-  ): ScreenshotSpec => ({
+    annotations: SessionUrlSpec['annotations'] = [],
+  ): SessionUrlSpec => ({
     mode: 'url',
     name,
     url: sessionSpec(GRAPE_PEACH_CONFIG, {
