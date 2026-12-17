@@ -499,12 +499,6 @@
     "note": "removed the box around the recently-used popover; kept icon ring",
     "reviewedAt": "2026-06-20T18:30:00.000Z"
   },
-  "rnaseq/compact_stacked": {
-    "name": "rnaseq/compact_stacked",
-    "status": "good",
-    "note": "fixed: added trackLabels:offset; regenerated",
-    "reviewedAt": "2026-06-21T17:36:31.000Z"
-  },
   "rnaseq/longread_isoseq": {
     "name": "rnaseq/longread_isoseq",
     "status": "good",
@@ -2340,13 +2334,6 @@
     "reviewedAt": "2026-09-14T03:40:53.139Z",
     "hash": "8430e292e15eb3e4c7eb882465da4e194512e299"
   },
-  "methylation/hg002_snrpn_ungrouped": {
-    "name": "methylation/hg002_snrpn_ungrouped",
-    "status": "good",
-    "note": "DONE, composed. methylation/hg002_snrpn_group_by_hp is the two-part figure: the same reads in file order on top, grouped by the HP tag below, built from two real captures whose specs differ in exactly one field. It sits in the section that explains Group by HP rather than sixty lines above it, so the before is on screen when the after is being read; the standalone ungrouped Figure is gone from the earlier section, whose paragraph now points ahead instead. The reads lane is 320 rather than 460 in each half, since the composed figure pays for that height twice. This spec stays as the top half and keeps its own live link off the figure's links= list.",
-    "reviewedAt": "2026-08-04T18:45:57.202Z",
-    "hash": "0c6f3e742b2d0e5a4d45a80eb9260172ae6266d7"
-  },
   "orthofinder_synteny/wheat_4a": {
     "name": "orthofinder_synteny/wheat_4a",
     "status": "good",
@@ -2395,13 +2382,6 @@
     "note": "",
     "reviewedAt": "2026-08-24T05:40:06.250Z",
     "hash": "f73623b056a21b8dd9e432eb55f9e273185d6b0d"
-  },
-  "methylation/hg002_snrpn_group_by_hp": {
-    "name": "methylation/hg002_snrpn_group_by_hp",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-17T21:58:22.920Z",
-    "hash": "9412b982236e8f8594d45f4ddc0a89ddc7d42755"
   },
   "multisv_rhd": {
     "name": "multisv_rhd",

@@ -145,7 +145,7 @@ one row across it:
 
 Open both tracks at `chr20:32,934,000-32,945,000`.
 
-<Figure src="/img/read_marks/depth.png" caption="An EFCAB8 intron in NA12878: depth halves across the deletion, from about 40 to about 20, since one copy is lost, and the reads show the pairs that span it." />
+<Figure src="/img/read_marks/depth.png" caption="An EFCAB8 intron in NA12878: depth halves across the deletion, from about 40 to about 20, since one copy is lost. In the reads below, red rows are pairs whose mates straddle the deletion and tan rows reads split across it." />
 
 ## Plot each pair's insert size
 
@@ -197,7 +197,7 @@ is the mapping quality, and the track colors the points by it.
 
 Open it above the reads in the same window.
 
-<Figure src="/img/read_marks/insert_size.png" caption="The same window: the pairs whose mates straddle the deletion map about 4.4 kb apart, the 3.9 kb deletion plus the usual insert, as points above and as rows across it in the reads below." />
+<Figure src="/img/read_marks/insert_size.png" caption="The same window: the pairs whose mates straddle the deletion map about 4.4 kb apart, the 3.9 kb deletion plus the usual insert, as points above, and as the red rows across it in the reads below (tan rows are reads split across it)." />
 
 Click a point to open its read.
 
@@ -308,15 +308,17 @@ In the counts track the `aggregate` step has no `groupby`, so it groups by the
 bin edges from the `bin` step above it.
 
 Open both tracks on the whole of `chr20`. The tallest bar off the centromere, at
-34.2 Mb, holds more than twice the EFCAB8 deletion's pairs. To see its reads,
-open the reads track at `chr20:34,226,000-34,233,500` with a filter that drops
-the reads the aligner could not place, as the BED cut did:
+34.2 Mb, holds more than twice the EFCAB8 deletion's pairs. The 1000 Genomes
+high-coverage SV callset calls a 3.3 kb deletion there (`HGSV_90402`) on both of
+NA12878's copies, where it calls the EFCAB8 one (`HGSV_90315`) on one. To see
+its reads, open the reads track at `chr20:34,226,000-34,233,500` with a filter
+that drops the reads the aligner could not place, as the BED cut did:
 
 ```json
 "filter": [{ "field": "mapq", "gte": 20 }]
 ```
 
-<Figure src="/img/read_marks/chromosome.png" caption="Chromosome 20 above: the centromere's mis-mapped pairs fill the bins around 26 to 31 Mb, the EFCAB8 deletion makes a short bar, and the bar at 34.2 Mb is over twice as tall. Below, the reads there: pairs span a gap of about 3.3 kb that no uniquely placed read falls in. A pair count over twice that of EFCAB8's one-copy loss points to both copies deleted." />
+<Figure src="/img/read_marks/chromosome.png" caption="Chromosome 20 above: the centromere's mis-mapped pairs fill the bins around 26 to 31 Mb, the EFCAB8 deletion makes a short bar, and the bar at 34.2 Mb is over twice as tall. Below, the reads there with mapping quality 20 or more: pairs span the 3.3 kb gap, which the 1000 Genomes callset genotypes as deleted on both copies. Reads that map equally well elsewhere still fall in the gap; the filter hides them." />
 
 ## Reproduce it end to end
 

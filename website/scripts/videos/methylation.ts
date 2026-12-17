@@ -64,13 +64,10 @@ export const methylationVideos: VideoSpec[] = [
     ],
     tailMs: 3000,
   },
-  // A RE-LAYOUT, and the one on this page that a pair of stills states least
-  // well. hg002_snrpn_group_by_hp stacks the ungrouped reads over the grouped
-  // ones and its caption has to carry the whole claim in a sentence -- "Only the
-  // grouping differs" -- because that is precisely what two pictures of a
-  // pileup cannot show. Which read in the top half is which read in the bottom
-  // is the question, and reads have no identity a reader can track across two
-  // frames; watching them move answers it and a caption only asserts it.
+  // A RE-LAYOUT, which a pair of stills states least well: reads have no
+  // identity a reader can track across two frames, so which read in the
+  // ungrouped pileup is which in the grouped one is a question only watching
+  // them move answers.
   //
   // The dialog is the other half, and no still on the page has it at all. The
   // section says to "enter HP", and what the app does with that is worth

@@ -457,8 +457,9 @@ export const methylationSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('mark-display'),
     readyTimeout: 90000,
     viewportHeight: 725,
-    // HP2's average dips to 0 at the SNRPN CpG island and sits near 95% from
-    // there to about 25.11 Mb
+    // HP2's average dips to 0 at the SNRPN CpG island and sits at 90-97% from
+    // there to about 25.11 Mb; SNHG14 starts upstream, so the plateau is not
+    // all of it
     annotations: [
       {
         type: 'text',
@@ -476,7 +477,7 @@ export const methylationSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'HP2 methylated across SNHG14',
+        text: 'HP2 methylated for ~150 kb downstream',
         fontSize: 18,
         leader: true,
         anchor: {

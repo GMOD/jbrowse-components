@@ -16,11 +16,13 @@ const CONFIG = 'https://jbrowse.org/demos/read_marks/config.json'
 // 32,937,680-32,941,583. Depth inside it is about half the flanks' (273 reads
 // against 565 per 2 kb), so it is heterozygous.
 const DELETION = 'chr20:32,934,000-32,945,000'
-// The tallest pair-count bar off the centromere: about 45 pairs of 3.6-4.1 kb
-// from 34,227.6 to 34,231.9 kb. Inside the gap 4 reads have MAPQ 20 or more
-// against 519 in a flank of the same length; 327 more map there at MAPQ 0, so
-// the panel filters them, and hides the coverage, whose MAPQ-0 spike at
-// 34,228.1 kb (6,500 reads) flattens the rest.
+// The tallest pair-count bar off the centromere: HGSV_90402 in the same
+// callset, a 3,287 bp deletion (34,228,132-34,231,419) genotyped 1/1 in
+// NA12878. About 45 pairs of 3.6-4.1 kb span it. Inside the gap 4 reads have
+// MAPQ 20 or more against 519 in a flank of the same length, and 327 map there
+// at MAPQ 0 from repeat copies elsewhere; the panel filters those, as the BED
+// cut did, and hides the coverage, whose MAPQ-0 spike at 34,228.1 kb (6,500
+// reads) flattens the rest.
 const HOM_DELETION = 'chr20:34,226,000-34,233,500'
 
 const READS = 'na12878_reads'
@@ -179,7 +181,7 @@ export const readMarksSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'na12878_chr20_pairs',
-          loc: 'chr20:32,939,000',
+          loc: 'chr20:32,937,600',
           fracY: 0.75,
         },
         dx: 200,
@@ -200,7 +202,7 @@ export const readMarksSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'no uniquely placed reads inside',
+        text: 'only multi-mapped reads inside, filtered here',
         fontSize: 18,
         leader: true,
         anchor: {
@@ -209,7 +211,7 @@ export const readMarksSpecs: ScreenshotSpec[] = [
           loc: 'chr20:34,229,700',
           fracY: 0.58,
         },
-        dx: 400,
+        dx: 150,
       },
     ],
   },

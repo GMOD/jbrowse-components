@@ -17,7 +17,7 @@ and the other's is not. In HG002 nanopore reads there we:
   multi-quantitative track
 - group the reads by their `HP` haplotype tag to pull the two parental alleles
   apart, with a per-haplotype bedMethyl row above them
-- smooth each haplotype with a moving-average mark across the imprinted domain
+- smooth each haplotype with a moving-average mark around _SNRPN_
 
 ## Prerequisites
 
@@ -268,7 +268,7 @@ whatshap haplotag --reference reference.fa -o haplotagged.bam phased.vcf.gz read
 samtools index haplotagged.bam
 ```
 
-## Smooth across the imprinted domain
+## Smooth each haplotype around SNRPN
 
 A single CpG's fraction rests on the few reads covering it, so per-site values
 scatter from 0 to 100 and a difference spread over many sites is hard to see. A
@@ -372,7 +372,7 @@ Three more settings configure the track:
 Type `chr15:24,800,000-25,200,000` into the location box to see the _SNRPN_
 promoter and the stretch of _SNHG14_ downstream of it:
 
-<Figure caption="HG002 5mC by haplotype, each CpG in grey under its moving average: at the SNRPN promoter HP2 drops to 0, and across SNHG14 it stays above 90% while HP1 sits near 50%." src="/img/methylation/hg002_imprinted_smoothed.png" />
+<Figure caption="HG002 5mC by haplotype, each CpG in grey under its moving average: at the SNRPN promoter HP2 drops to 0, then stays at about 90% or more for some 150 kb downstream, while HP1 sits near 50%." src="/img/methylation/hg002_imprinted_smoothed.png" />
 
 ## See also
 

@@ -13,8 +13,9 @@ const CONTROL_READS = 'hela_control_reads'
 // ZKSCAN1's circle: exon 2 starts at 100,023,410 and exon 3 ends at
 // 100,024,310, so the back-splice arc spans the two and peaks midway.
 const BACKSPLICE_APEX = 'chr7:100,023,860'
-// the linear splice from exon 3 out to the next exon, near 100,029,800
-const LINEAR_OUT_APEX = 'chr7:100,027,050'
+// the linear splice from exon 3 out to the next exon, near 100,029,800, left
+// of its apex so the arrowhead clears the count printed there
+const LINEAR_OUT_APEX = 'chr7:100,026,400'
 
 // A callout on a reads track's aggregate arc: the arcs sit in the strip at the
 // top of the track, so the anchor counts down from its top edge.

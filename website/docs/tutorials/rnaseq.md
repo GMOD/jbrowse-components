@@ -194,7 +194,7 @@ location box, then pick this path from the track menu:
 
 **Color by → First-of-pair strand**
 
-<Figure caption="The surfeit locus colored by first-of-pair strand: each gene's reads take its strand, pink for RPL7A and SURF2 on the plus strand, purple for SURF1 on the minus." src="/img/rnaseq/strand_specific.png" />
+<Figure caption="The surfeit locus colored by first-of-pair strand: each gene's reads take its strand, pink for RPL7A on the plus strand and purple for SURF1 on the minus." src="/img/rnaseq/strand_specific.png" />
 
 To compare the strands over a whole gene, **Group by → First-of-pair strand**
 applies a `facet`, one section per strand, each with a coverage histogram drawn

@@ -1159,7 +1159,8 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     readyText: 'FOLH1',
     readyTimeout: 60000,
     viewportHeight: 528,
-    // the red 1161-read arc, the outermost one over the 3' exons
+    // the red 1161-read arc, the outermost one over the 5' exons (FOLH1 is on
+    // the minus strand)
     annotations: [
       {
         type: 'text',

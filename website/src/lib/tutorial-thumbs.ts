@@ -732,12 +732,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.3, 0.98],
   },
   read_marks: {
-    // The highlighted deletion in the depth and insert-size lanes, tight on the
-    // highlight: the depth dip, the lifted pairs at both edges, the cloud below.
-    src: 'read_marks/insert_size.png',
-    caption: 'NA12878 read depth and insert sizes at a deletion in EFCAB8.',
-    band: [0.4, 0.99],
-    xband: [0.3, 0.7],
+    // The deletion in the depth lane and the reads under it, left of the
+    // callout pills: the depth dip over the red and tan rows that span it.
+    src: 'read_marks/depth.png',
+    caption:
+      "NA12878's reads at a one-copy deletion in EFCAB8: depth halves, and the pairs and split reads spanning it run across the gap.",
+    band: [0.33, 0.86],
+    xband: [0.25, 0.7],
     position: 'center',
   },
 }
