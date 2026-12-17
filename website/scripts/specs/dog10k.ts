@@ -1153,11 +1153,13 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'dog10k_amy2b_reads_gree',
-          loc: 'chr6:47,375,677',
+          // The right breakpoint, so the pill hangs clear of the depth pill
+          // in the middle of the split band.
+          loc: 'chr6:47,390,529',
           fracY: 0.35,
         },
-        dx: 260,
-        dy: 60,
+        dx: 170,
+        dy: 70,
       },
     ],
   },
