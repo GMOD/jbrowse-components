@@ -85,6 +85,16 @@ export const proteinKrasG12cSpecs: ScreenshotSpec[] = [
       })),
       {
         type: 'text',
+        text: 'Switch II',
+        fontSize: 24,
+        maxWidth: 300,
+        leader: true,
+        anchor: { residue: 'A:62', view: 1 },
+        dx: 140,
+        dy: 60,
+      },
+      {
+        type: 'text',
         text: 'Pocket closed',
         fontSize: 24,
         maxWidth: 300,

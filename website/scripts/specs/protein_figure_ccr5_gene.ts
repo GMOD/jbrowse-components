@@ -34,8 +34,35 @@ export const proteinCcr5GeneSpecs: ScreenshotSpec[] = [
       PARK_CURSOR,
       { type: 'delay', ms: 500 },
     ],
-    // No callout: the Δ32 track's own features say "31 novel residues" and
-    // "premature stop", and the two CDS bars differ in length on their own.
-    annotations: [],
+    // The Δ32 track's own labels say "31 novel residues" and "premature
+    // stop" at about 7 px in the docs column, so the callouts say it again.
+    annotations: [
+      {
+        type: 'text',
+        text: '32 bases missing',
+        fontSize: 22,
+        leader: true,
+        anchor: {
+          trackId: 'ccr5_hg38_gene',
+          loc: 'chr3:46,373,470',
+          fracY: 1,
+        },
+        dx: -320,
+        dy: 70,
+      },
+      {
+        type: 'text',
+        text: 'Coding sequence stops early',
+        fontSize: 22,
+        leader: true,
+        anchor: {
+          trackId: 'ccr5_delta32_gene',
+          loc: 'chr3_delta32:5,540',
+          fracY: 0.2,
+        },
+        dx: 260,
+        dy: 40,
+      },
+    ],
   },
 ]

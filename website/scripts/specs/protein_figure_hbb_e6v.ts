@@ -85,6 +85,16 @@ export const proteinHbbE6vSpecs: ScreenshotSpec[] = [
       })),
       {
         type: 'text',
+        text: 'Glu6: no partner',
+        fontSize: 24,
+        maxWidth: 320,
+        leader: true,
+        anchor: { residue: 'B:6', view: PANELS[0].view },
+        dx: 120,
+        dy: 160,
+      },
+      {
+        type: 'text',
         text: "Next molecule's pocket",
         fontSize: 24,
         maxWidth: 320,

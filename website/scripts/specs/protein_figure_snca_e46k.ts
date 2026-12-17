@@ -85,6 +85,16 @@ export const proteinSncaE46kSpecs: ScreenshotSpec[] = [
       })),
       {
         type: 'text',
+        text: 'Glu46 touches Lys80',
+        fontSize: 24,
+        maxWidth: 400,
+        leader: true,
+        anchor: { residue: 'E:46', view: 1 },
+        dx: -260,
+        dy: -170,
+      },
+      {
+        type: 'text',
         text: '5.8 kb not shown',
         fontSize: 16,
         maxWidth: 600,
