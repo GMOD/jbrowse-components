@@ -1732,7 +1732,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
           row: 'IP-Gra-0',
           loc: 'Chr4:3,500,000',
         },
-        dx: -150,
+        dx: -70,
         dy: -150,
       },
     ],
