@@ -9326,6 +9326,18 @@
                 }
               }
             },
+            "spans": {
+              "description": "the stretch of its contig a lane draws, by lane name, the anchor's included, as a locstring with [rev] for a reversed mate row: the lane starts where the anchor's span starts (on the right in a reversed view, where the sheet mirrors), draws at the anchor's bp per px and only its span, and opens no hole and states no change.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
             "kept": {
               "description": "the lanes drawn, by lane name, selecting rather than narrowing: it replaces the track's lanes and can add one; empty draws the track's lanes, or every lane; past eight lanes that do not fit the height at the floor pitch, as many as fit unscrolled, taken from sort, then the declared lanes, then the track's, with a notice counting the rest.",
               "if": {

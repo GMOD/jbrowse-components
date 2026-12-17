@@ -6091,6 +6091,10 @@ export const configManifest: ConfigManifest = {
               "type": "Map<string, string>"
             },
             {
+              "name": "spans",
+              "type": "Map<string, string>"
+            },
+            {
               "name": "kept",
               "type": "string[]",
               "liftsString": true,
