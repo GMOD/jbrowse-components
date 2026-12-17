@@ -281,8 +281,8 @@ const IGF1_PEAK_WINDOW = 'chr15:41,400,000-41,600,000'
 const IGF1_CLUSTER_CORE = 'chr15:41,440,000-41,580,000'
 const IGF1_DRAWN_WINDOW = 'chr15:41,348,000-41,752,000'
 // The figure's frame: the stretch where per-site Fst clears 0.5
-// (dog10k_igf1_fst.bed.gz has 66 such sites, 41,455,349-41,603,412, all but
-// two inside this window). 107 columns at ~13 px each; the 606 across the
+// (dog10k_igf1_fst.bed.gz has 66 such sites, 41,455,349-41,603,412, 60 of
+// them inside this window). 107 columns at ~13 px each; the 606 across the
 // drawn window were sub-pixel.
 const IGF1_HIGH_FST = 'chr15:41,478,000-41,572,000'
 
@@ -448,8 +448,9 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'dog10k_wolfdog_named',
+          // Inside its 30.88-44.61 Mb wolf block (dog10k_wolfdog_named.chr1.bed.gz).
           row: 'Saarloos 3 hap1',
-          loc: 'chr1:28,000,000',
+          loc: 'chr1:38,000,000',
         },
         dx: 440,
         dy: 10,
