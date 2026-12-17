@@ -705,30 +705,16 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
        */
       get defaultCategoryModes() {
         const session = getSession(self)
+        const collapse = ['hierarchical', 'defaultCollapsed'] as const
         const inMainGroup = (paths: string[]) =>
           paths.map(path => categoryId(mainGroupId, path))
+        const { topLevel, sub } = this.categoryLevels
         const collapsed = [
-          ...(getConf(session, [
-            'hierarchical',
-            'defaultCollapsed',
-            'topLevelCategories',
-          ])
-            ? this.categoryLevels.topLevel
+          ...(getConf(session, [...collapse, 'topLevelCategories'])
+            ? topLevel
             : []),
-          ...(getConf(session, [
-            'hierarchical',
-            'defaultCollapsed',
-            'subCategories',
-          ])
-            ? this.categoryLevels.sub
-            : []),
-          ...inMainGroup(
-            getConf(session, [
-              'hierarchical',
-              'defaultCollapsed',
-              'categoryNames',
-            ]),
-          ),
+          ...(getConf(session, [...collapse, 'subCategories']) ? sub : []),
+          ...inMainGroup(getConf(session, [...collapse, 'categoryNames'])),
         ]
         const folders = inMainGroup(
           getConf(session, ['hierarchical', 'defaultFolderCategories']),
