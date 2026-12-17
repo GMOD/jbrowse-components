@@ -56,10 +56,11 @@
         }
       },
       "camera": {
-        "position": [162.971, 152.172, 166.152],
+        "position": [174.456, 132.931, 130.314],
         "target": [151.438, 117.454, 149.976],
-        "up": [0.6146, 0.1561, -0.7732],
-        "mode": "orthographic"
+        "up": [-0.0503, -0.7553, -0.6534],
+        "mode": "orthographic",
+        "radius": 14
       },
       "silhouettes": {
         "show": true

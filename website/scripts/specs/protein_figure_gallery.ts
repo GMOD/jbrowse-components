@@ -175,7 +175,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       { id: 'protein-F5-9mov', pill: 'FACTOR Va + ACTIVATED PROTEIN C' },
     ],
     viewportWidth: 1600,
-    viewportHeight: 1100,
+    viewportHeight: 1160,
     annotations: [
       callout(
         'rs6025, the Leiden change: the top hit',
@@ -196,7 +196,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
     lgv: 'lgv-CFTR',
     panels: [{ id: 'protein-CFTR-5uak', pill: 'CFTR' }],
     viewportWidth: 1600,
-    viewportHeight: 1100,
+    viewportHeight: 1160,
     annotations: [
       callout(
         'Phe508 packs against Arg1070',

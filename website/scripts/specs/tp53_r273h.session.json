@@ -55,10 +55,11 @@
         }
       },
       "camera": {
-        "position": [29.304, 22.63, 44.974],
+        "position": [30.12, 28.87, 37.438],
         "target": [10.651, 19.226, 16.752],
-        "up": [-0.4388, -0.8106, 0.3878],
-        "mode": "orthographic"
+        "up": [-0.269, -0.7508, 0.6033],
+        "mode": "orthographic",
+        "radius": 14
       },
       "silhouettes": {
         "show": true
@@ -200,10 +201,11 @@
         }
       },
       "camera": {
-        "position": [28.938, -3.152, 45.099],
+        "position": [29.777, 3.153, 37.62],
         "target": [10.462, -6.384, 16.741],
-        "up": [-0.4382, -0.8153, 0.3785],
-        "mode": "orthographic"
+        "up": [-0.2699, -0.7567, 0.5954],
+        "mode": "orthographic",
+        "radius": 14
       },
       "silhouettes": {
         "show": true

@@ -173,8 +173,8 @@ export const msaSpecs: ScreenshotSpec[] = [
         fontSize: 22,
         leader: true,
         anchor: { residue: 'A:248' },
-        dx: 120,
-        dy: 260,
+        dx: -420,
+        dy: 250,
       },
     ],
   },
@@ -260,6 +260,6 @@ export const msaSpecs: ScreenshotSpec[] = [
     readyText: 'UniProt - Domains',
     readyTimeout: 120000,
     tooltip: 'hide',
-    viewportHeight: 390,
+    viewportHeight: 405,
   },
 ]
