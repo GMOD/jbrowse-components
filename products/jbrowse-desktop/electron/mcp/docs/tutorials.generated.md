@@ -79,10 +79,13 @@ Paint a child's inherited haplotype blocks from hap-ibd IBD segments, one row pe
 Page: https://jbrowse.org/jb2/docs/tutorials/analyze_trio/
 
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988976/HG02024.final.cram
+- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242041/HG02026.final.cram
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242042/HG02025.final.cram
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
+- https://jbrowse.org/demos/kgp-trio/HG02024.chr1_CFHR.cram
 - https://jbrowse.org/demos/kgp-trio/HG02024_VN049_KHVTrio.chr1.merr.vcf.gz
 - https://jbrowse.org/demos/kgp-trio/HG02024_VN049_KHVTrio.chr1.vcf.gz
+- https://jbrowse.org/demos/kgp-trio/HG02026.chr1_CFHR.cram
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GRCh38_latest_genomic.sort.gff.gz
 
@@ -216,6 +219,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_lof/
 - https://jbrowse.org/code/jb2/main/test_data/dog10k/dog10k_cyp1a2_cpg.bed.gz
 - https://jbrowse.org/code/jb2/main/test_data/dog10k/dog10k_cyp1a2_stop_site.vcf.gz
 - https://jbrowse.org/code/jb2/main/test_data/dog10k/dog10k_sample_table.tsv
+- https://jbrowse.org/demos/dog10k_sv_reads/dog10k_cyp1a2_CHIH000005.bam
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz.csi
 - https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz
@@ -241,6 +245,8 @@ Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_svs/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
 - https://jbrowse.org/code/jb2/main/test_data/dog10k/config.json
+- https://jbrowse.org/demos/dog10k_sv_reads/dog10k_amy2b_GREE000003.bam
+- https://jbrowse.org/demos/dog10k_sv_reads/dog10k_fgf4_CHIH000005.bam
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz.csi
 - https://kiddlabshare.med.umich.edu/dog10K/Manta-SV_2022-03-28/SV-genotype-v2.merge.agg_only.08032022.vcf.gz
@@ -658,8 +664,12 @@ Open HPRC release 2's pangenome graph from genomes.jbrowse.org as a track of the
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/
 
+- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988961/HG01960.final.cram
+- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240141/HG00133.final.cram
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/hprc.json
 - https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.bubbles.bed.gz
+- https://jbrowse.org/demos/hprc_1000g/HG00133.chr6_C4.cram
+- https://jbrowse.org/demos/hprc_1000g/HG01960.chr1_CFH.cram
 - https://jbrowse.org/pangenome/hprc-grch38/NA20809.2.chrom.sizes
 - https://jbrowse.org/pangenome/hprc-grch38/config.json
 - https://jbrowse.org/pangenome/hprc-grch38/known-alleles.gff3
@@ -781,10 +791,15 @@ Read k-mer depth copy number for every individual in the 1000 Genomes panel, and
 
 Page: https://jbrowse.org/jb2/docs/tutorials/population_cnv/
 
+- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241696/HG00554.final.cram
+- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241726/HG00637.final.cram
 - https://1000genomes.s3.amazonaws.com/phase3/integrated_sv_map/supporting/GRCh38_positions/ALL.wgs.integrated_sv_map_v2_GRCh38.20130502.svs.genotypes.vcf.gz
 - https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz
 - https://jbrowse.org/code/jb2/main/test_data/1000g_cnv/config.json
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
+- https://jbrowse.org/demos/cnv1000g/HG00554.cnv_windows.cram
+- https://jbrowse.org/demos/cnv1000g/HG00637.cnv_windows.cram
+- https://jbrowse.org/demos/cnv1000g/integrated_sv_map_v2.UGT2B17.vcf.gz
 - https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00551.qm2.CN.1k.bw
 - https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00553.qm2.CN.1k.bw
 - https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00731.qm2.CN.1k.bw
@@ -887,8 +902,8 @@ Follow the sickle cell allele of HBB from its GWAS Catalog associations and its 
 
 Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_sickle_cell/
 
-- https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr11.filtered.SNV_INDEL_SV_phased_panel.vcf.gz
-- https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr11.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi
+- https://jbrowse.org/demos/hbb_1000g/1kGP_3202.chr11_HBB.vcf.gz
+- https://jbrowse.org/demos/hbb_1000g/1kGP_3202.chr11_HBB.vcf.gz.tbi
 - https://jbrowse.org/ucsc/hg38/config.json
 - https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz
 - https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz.csi
@@ -912,7 +927,9 @@ Split a hub's RepeatMasker track into a labelled row per repeat class, without p
 
 Page: https://jbrowse.org/jb2/docs/tutorials/repeatmasker_classes/
 
+- https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/ucsc/hg38/rmsk.bed.gz
+- https://jbrowse.org/ucsc/hg38/rmsk.bed.gz.csi
 
 ## RNA-seq visualization
 

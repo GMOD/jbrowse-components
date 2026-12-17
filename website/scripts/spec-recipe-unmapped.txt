@@ -5,13 +5,13 @@
 #
 # Adding a name here is a coverage regression — prefer a verified click-path in
 # src/lib/spec-recipe/fields.ts. Removing one is the win.
+camera
 connectedView
 connectors.show
 data.limits
 encoding.color
 encoding.opacity
 extent
-facet
 frame
 gene
 genes.data
@@ -20,6 +20,7 @@ height
 hideHeader
 key
 labels
+laneTracks
 layers
 layout.engine
 layout.mode
