@@ -333,7 +333,7 @@ encodes.[^constructs]
 
 <Figure src="/img/protein/hbb_e6v.png" caption="HBB at the sickle codon with its two single-base changes, above wild-type and sickle hemoglobin. Val6 sits in a pocket of the next molecule; wild-type Glu6 has no partner." />
 
-<Figure src="/img/protein/ccr5_delta32.png" caption="CCR5 reads from a Δ32/Δ32, a Δ32/+ and a +/+ sample over the deletion, above the shifted frame's codons, then the receptor bound by HIV gp120 beside what Δ32 leaves of it." />
+<Figure src="/img/protein/ccr5_delta32.png" caption="CCR5 reads from a Δ32/Δ32, a Δ32/+ and a +/+ sample over the deletion, which shifts the frame to an early stop, then the receptor bound by HIV gp120 beside what Δ32 leaves of it." />
 
 <Figure src="/img/protein/ccr5_delta32_gene.png" caption="CCR5 on hg38 above the Δ32 allele as its own assembly. The deletion is the pinch between the two alignment blocks, and the Δ32 coding sequence stops early." />
 

@@ -106,16 +106,18 @@ export const proteinCcr5Delta32Specs: ScreenshotSpec[] = [
         maxWidth: 400,
         leader: true,
         anchor: { trackId: 'ccr5-frameshift', feature: 'STOP' },
-        dx: -40,
-        dy: -150,
+        // from the right, off K215's label
+        dx: 30,
+        dy: -120,
       },
       {
         type: 'text',
-        text: 'Helices 5-7 and the tail',
+        text: 'Lost: helices 5-7 and the tail',
         fontSize: 24,
         maxWidth: 340,
         leader: true,
-        anchor: { residue: 'B:250', view: 1 },
+        // helix 5's middle, in front at this camera; helix 6 is behind a kept one
+        anchor: { residue: 'B:212', view: 1 },
         dx: 150,
         dy: 120,
       },

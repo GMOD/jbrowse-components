@@ -195,7 +195,7 @@ const FATHER_READS = {
 }
 
 // where the child's and the father's 30x depth halves
-const DELETION_SPAN = 'chr1:196,758,000-196,844,000'
+const DELETION_SPAN = 'chr1:196,766,000-196,844,000'
 
 export const trioSpecs: ScreenshotSpec[] = [
   {
@@ -286,7 +286,7 @@ export const trioSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'de novo candidate',
+        text: 'de novo candidates',
         leader: true,
         anchor: {
           trackId: TRIO_VCF_TRACK,
@@ -309,8 +309,9 @@ export const trioSpecs: ScreenshotSpec[] = [
         dy: 0,
       },
       // The low-depth span, from samtools counts in 2 kb bins: both the
-      // father and the child drop to about half from ~196,758,000 to
-      // ~196,844,000.
+      // father and the child sit at about half from ~196,766,000 to
+      // ~196,844,000. The father's drops from ~196,758,000, the child's not
+      // until past the de novo candidates.
       ...[CHILD_READS, FATHER_READS].map(t => ({
         type: 'box' as const,
         anchor: { trackId: t.trackId, loc: DELETION_SPAN },
@@ -370,7 +371,7 @@ export const trioSpecs: ScreenshotSpec[] = [
         },
         // up in the gene lane's empty lower corners, clear of LDLRAD1 and
         // the ruler
-        dx: -100,
+        dx: -20,
         dy: -140,
       },
       {

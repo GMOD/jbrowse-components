@@ -237,7 +237,7 @@ both carry one copy of a deletion of the two genes. A genotype called on one
 copy reads as homozygous, so the trio's calls there break Mendel's rules with no
 new mutation:
 
-<Figure caption="The trio VCF colored by INFO.MERR (pink: an error) across CFHR3 and CFHR1, over the child's and the father's reads. The child's errors near 196.76 Mb are de novo candidates; the run of errors in the parents' rows falls inside a deletion (boxed), where the father's and child's read depth halves." src="/img/trio-merr.png"/>
+<Figure caption="The trio VCF colored by INFO.MERR (pink: an error) across CFHR3 and CFHR1, over the child's and the father's reads. The child's errors near 196.76 Mb are de novo candidates, though the mother's own reads carry the first; the run of errors in the parents' rows falls inside a deletion (boxed), where the father's and child's read depth halves." src="/img/trio-merr.png"/>
 
 **Color by → Genotype** returns the cells to the genotype colors the steps below
 use.
@@ -249,7 +249,7 @@ In the track menu, check **Layout → Genotype matrix** (the
 settings), then go to `chr1:53,997,000-54,022,500`, a window narrow enough for
 each column to resolve.
 
-<Figure caption="The variant display as a genotype matrix over 25 kb: one column per variant, each with a line back to its position under the genes. Both parents are het (pale blue) almost throughout; the child is hom-ref (grey) at the first 40 sites and hom-alt (dark blue) at most of the rest." src="/img/trio-matrix.png"/>
+<Figure caption="The variant display as a genotype matrix over 25 kb: one column per variant, each with a line back to its position under the genes. Both parents are het (pale blue) almost throughout; the child is hom-ref (grey) at 39 of the first 40 sites and hom-alt (dark blue) at most of the rest." src="/img/trio-matrix.png"/>
 
 ## Split each sample into two haplotype rows
 

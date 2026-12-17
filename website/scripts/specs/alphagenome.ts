@@ -219,9 +219,10 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
         // the GM12878 track's top edge and rises into the K562 arcs' left foot.
         anchor: {
           trackId: 'demo-tal1-interval-junctions-reference-2',
-          loc: 'chr1:47,220,300',
+          loc: 'chr1:47,220,450',
           fracY: 0,
-          dy: -32,
+          // measured from below the track's label
+          dy: -75,
         },
         // left, over the track's empty 5' flank
         dx: -120,

@@ -21,9 +21,8 @@ export const geneDensitySpecs: ScreenshotSpec[] = [
     }),
     readyText: 'RefSeq genes per kb',
     readyTimeout: 60000,
-    // From about 123 to 143 Mb, the centromere and the 1q12 heterochromatin
-    // block, no track has a feature. hg38 models the centromere's sequence, so
-    // the label names what is absent.
+    // UCSC's gap track: hg38 has no sequence at 125,184,587-143,184,587, the
+    // 1q12 heterochromatin. The modeled centromere left of it has sequence.
     annotations: [
       {
         type: 'text',
@@ -41,7 +40,7 @@ export const geneDensitySpecs: ScreenshotSpec[] = [
       // below the view, in the frame's empty foot, pointing up into the gap
       {
         type: 'text',
-        text: 'Centromere and 1q12: no genes, Alu or L1',
+        text: '1q12: no sequence in hg38',
         fontSize: 18,
         leader: true,
         anchor: {
