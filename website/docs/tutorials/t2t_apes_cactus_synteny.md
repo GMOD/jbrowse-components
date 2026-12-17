@@ -203,7 +203,7 @@ human. The ribbons are colored by strand (**Color by → Strand**, under
 }
 ```
 
-<Figure caption="MAPT on hg38 over the T2T ape lanes. The chimpanzee, bonobo, orangutan and siamang headers each name an inversion of the region against human, the H2 orientation that Zody et al. (2008, Fig. 2) found predominates in chimpanzee and orangutan samples. A band blue end to end marks an assembly that stores the chromosome reversed." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
+<Figure caption="MAPT on hg38 over the T2T ape lanes, ribbons colored by strand. Ribbons cross where a lane carries the region inverted against the lane above; a band blue end to end joins an assembly stored the other way round." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
 
 ## Reproduce it end to end
 

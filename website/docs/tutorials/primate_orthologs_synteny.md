@@ -282,14 +282,14 @@ in orientation. The session below opens the _TP53_ neighbourhood:
 }
 ```
 
-<Figure caption="TP53 on human chr17 over the other primates' lanes, each with that genome's RefSeq genes. The reversed siamang lane shows [rev], and its ribbons are straight." src="/img/multiway_synteny/primate_tp53_lanes.png" />
+<Figure caption="TP53 on human chr17 over the other primates' lanes, ribbons red where two lanes agree in orientation and blue where they disagree. The siamang lane is drawn flipped, so its blue ribbons still run straight." src="/img/multiway_synteny/primate_tp53_lanes.png" />
 
 Where a genome has the window's genes on two contigs, the track shows the contig
 with more of them in its lane and names the other in the lane header, and **Show
 ⟨contig⟩ in this lane** on the header menu switches the lane to that other
 contig.
 
-Navigate to `chr17:34,000,000-38,000,000` on 17q, where the strand color
+Navigate to `chr17:36,300,000-37,800,000` on 17q, where the strand color
 separates forward blocks from reversed ones.
 
 <Figure caption="17q over the other primates' lanes, ribbons colored by strand. Blue marks a block read backwards from the lane above." src="/img/multiway_synteny/primate_chr17_inversions.png" />
@@ -354,14 +354,14 @@ Each strain then takes a gene track like the chimpanzee one above, and the
 `SyntenyTrack` lists strains where the primate track lists primates. The
 O-antigen cluster between _galF_ and _gnd_ holds the genes that build a strain's
 surface sugar chain, a different set in each serotype. The session opens it on
-the hosted config, which has every strain, with `height` set to fit the stack
-and the ribbons grey, since their strand color here mostly shows which way each
-genome was deposited:
+the hosted config, which has every strain, with `rows.kept` picking K-12 and
+seven strains of other serotypes and the ribbons grey, since their strand color
+here mostly shows which way each genome was deposited:
 
 ```json session config=https://jbrowse.org/demos/ecoli_orthologs/config.json
 {
   "defaultSession": {
-    "name": "The O-antigen cluster across 44 genomes",
+    "name": "The O-antigen cluster across eight serotypes",
     "views": [
       {
         "type": "LinearGenomeView",
@@ -371,7 +371,19 @@ genome was deposited:
           {
             "trackId": "ecoli_orthologs",
             "type": "MultiWaySyntenyDisplay",
-            "height": 1500,
+            "rows": {
+              "kept": [
+                "MG1655",
+                "Sakai",
+                "CFT073",
+                "UTI89",
+                "APEC_O1",
+                "E24377A",
+                "IAI39",
+                "Sflexneri_301"
+              ]
+            },
+            "height": 560,
             "ribbons": {
               "encoding": { "color": { "value": "rgb(130,130,130)" } }
             }
@@ -383,7 +395,7 @@ genome was deposited:
 }
 ```
 
-<Figure caption="The O-antigen cluster on K-12 over the E. coli and Shigella lanes, each with that genome's RefSeq genes." src="/img/multiway_synteny/ecoli_symbol_oantigen.png" />
+<Figure caption="The O-antigen cluster on K-12 over seven strains of other serotypes. Every lane has gnd at one end and galF at the other, and a different set of genes between them." src="/img/multiway_synteny/ecoli_symbol_oantigen.png" />
 
 ## Reproduce it end to end
 

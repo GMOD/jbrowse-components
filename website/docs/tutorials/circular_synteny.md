@@ -202,7 +202,7 @@ the same labels. To read the circle:
   in the [linear synteny view](/docs/user_guides/linear_synteny_view), so large
   blocks dominate and short rows stay faint.
 
-<Figure src="/img/circular_synteny/ribbons.png" caption="Human and mouse chromosomes around the circle, every liftOver row of 100 kb and over as a ribbon in the color of its human chromosome." />
+<Figure src="/img/circular_synteny/ribbons.png" caption="Human (right) and mouse (left) chromosomes, each ribbon in its human chromosome's color. Most mouse ideograms are striped with several human colors; the mouse X is one color, the human X's." />
 
 In native contig order, a mouse chromosome sits wherever its number falls, so
 ribbons cross the middle of the circle to reach their human partners. On open,
@@ -228,7 +228,7 @@ Hover the mouse chr11 band on the circle opened above to dim every ribbon that
 misses it. The tooltip lists each human chromosome aligned to it with the share
 it covers.
 
-<Figure src="/img/circular_synteny/band_hover.png" caption="Hovering mouse chr11 dims every ribbon that does not touch it, and the tooltip lists the human chromosomes aligned to it." />
+<Figure src="/img/circular_synteny/band_hover.png" caption="Mouse chr11 hovered: only its ribbons stay bright, and the tooltip ranks the human chromosomes aligned to it, chr17 first." />
 
 ## Color the ribbons by strand
 
@@ -242,15 +242,14 @@ chromosomes, human here. To color by strand instead:
   second color, and **Show legend** names the two.
 - In a session, set `"encoding": { "color": "strand" }` on the view.
 
-<Figure src="/img/circular_synteny/color_by_strand.png" caption="The human and mouse circle colored by strand." />
+<Figure src="/img/circular_synteny/x_strand.png" caption="CAPTION_X_STRAND" />
 
 ## Add a gene density ring over both genomes
 
 A track type drawn in the linear genome view is also drawn on the circle, as a
-ring inside the ideogram, so asking whether the conserved blocks are the
-gene-rich stretches takes one more track. `jbrowse make-density` counts a GFF3's
-top-level features per bin into a bigWig, so a gene is one count however many
-transcripts it has.
+ring inside the ideogram, so a gene density ring over both genomes takes one
+more track. `jbrowse make-density` counts a GFF3's top-level features per bin
+into a bigWig, so a gene is one count however many transcripts it has.
 
 For one genome, `make-density` takes the GFF3 and its chrom.sizes directly:
 
@@ -359,19 +358,19 @@ before the synteny track:
 }
 ```
 
-<Figure src="/img/circular_synteny/rings.png" caption="The human and mouse circle with a gene density ring inside the ideogram, dark where a stretch is gene-rich." />
-
 ## Narrow the circle and hover a ribbon
 
 Open the ring session above with `regions` cut to `["chr1", "chr2", "chrX"]`, so
 each ribbon between the three human and three mouse arcs reads clearly.
 
-<Figure src="/img/circular_synteny/x_control.png" caption="Human chr1, chr2 and chrX against the same three mouse chromosomes, with a gene density ring. Every ribbon from the human X ends on the mouse X, as Waterston et al. (2002) report." />
+<Figure src="/img/circular_synteny/x_control.png" caption="Human chr1, chr2 and chrX against the same three mouse chromosomes, with the gene density ring dark where a stretch is gene-rich. The orange X ribbons along the bottom all end on the mouse X, as Waterston et al. (2002) report." />
 
-Hover the widest ribbon, the X block that runs reverse between the two genomes
-and so twists. A tooltip gives its span in each genome and its strand.
+Hover the widest ribbon, an X block that runs reverse between the two genomes. A
+tooltip gives its span in each genome, with `←` for the reverse strand. The
+circle flipped the mouse X to face the human X, so this reverse block runs
+straight across and the forward X blocks are the ones that twist.
 
-<Figure src="/img/circular_synteny/ribbon_hover.png" caption="The widest X ribbon hovered, filled grey and crossing itself because it is on the reverse strand. The tooltip names its span in each genome." />
+<Figure src="/img/circular_synteny/ribbon_hover.png" caption="The widest X ribbon hovered and drawn darker. The tooltip gives its span in each genome, and its arrow marks the reverse strand." />
 
 Below the 100 kb **Min length** cut, the PIF holds short rows between human chrX
 and mouse autosomes, and lowering **Min length** brings them back.

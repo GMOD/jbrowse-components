@@ -308,7 +308,7 @@ as the long ribbons:
 }
 ```
 
-<Figure caption="Arabidopsis accessions stacked, each band the SyRI comparison of the two genomes it joins. The crossed ribbon on Chr3 between Kyo and Sha is an inversion." src="/img/syri/six_accessions.png" />
+<Figure caption="Arabidopsis accessions stacked, each band the SyRI comparison of the two genomes it joins, inversions orange." src="/img/syri/six_accessions.png" />
 
 ## Draw every accession as a lane under Columbia {#every-accession-in-columbia-coordinates}
 
@@ -346,7 +346,7 @@ Col-0 at `Chr4:1-6,000,000` and turn on **SyRI regions on Col-0, by genome** and
 JBrowse places each lane by that accession's run against Col-0, and draws the
 band between two lanes from the run between those two accessions.
 
-<Figure caption="Col-0 chromosome 4 with a row of SyRI regions per accession above, and the accessions as lanes below." src="/img/syri/col0_lanes.png" />
+<Figure caption="Col-0 chromosome 4 with a row of SyRI regions per accession above and the accessions as lanes below, inversions orange. Every row is orange over the same stretch, so Col-0 is the accession carrying the inversion." src="/img/syri/col0_lanes.png" />
 
 ## Scale up to the 1001 Genomes Plus accessions
 
@@ -358,7 +358,7 @@ the chromosome 4 inversion. They are the **SyRI regions on TAIR10, one row per
 accession** track of the hosted
 [Arabidopsis pangenome config](https://jbrowse.org/demos/arabidopsis_pangenome/config.json):
 
-<Figure caption="TAIR10 chromosome 4 with a row of SyRI regions per 1001 Genomes Plus accession." src="/img/syri/tair10_1001g.png" />
+<Figure caption="TAIR10 chromosome 4 with a row of SyRI regions per 1001 Genomes Plus accession, inversions orange. TAIR10 is Col-0, so almost every row is orange over the Col-0 inversion." src="/img/syri/tair10_1001g.png" />
 
 ## Reproduce it end to end
 

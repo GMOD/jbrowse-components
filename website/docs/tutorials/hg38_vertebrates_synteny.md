@@ -242,7 +242,7 @@ by → Strand**, under **Ribbons** in the track menu). Each ribbon has the stran
 of the chain record it comes from, red where the lane runs the same way as hg38
 and blue where it runs reversed.
 
-<Figure caption="The chromosome 2 fusion site on hg38 over eight UCSC genome lanes in tree order, ribbons colored by strand. Each ape lane shows its chromosome 2B, and its header lists chromosome 2A as also aligned." src="/img/multiway_synteny/hg38_vertebrates_chr2.png" />
+<Figure caption="The chromosome 2 fusion site on hg38 over eight UCSC genome lanes in tree order, ribbons colored by strand. Each ape lane starts at the fusion site: it draws chromosome 2B, and its header names 2A, which holds the left side." src="/img/multiway_synteny/hg38_vertebrates_chr2.png" />
 
 A lane shows one chromosome per genome. To give each chromosome holding part of
 the window its own lane, in the track menu:
@@ -251,7 +251,7 @@ the window its own lane, in the track menu:
   orangutan
 - tick **Lanes → One lane per copy**
 
-<Figure caption="The same window with a lane per ape chromosome. In each ape, chromosome 2A holds the window left of the fusion site and chromosome 2B the right." src="/img/multiway_synteny/hg38_vertebrates_chr2_copies.png" />
+<Figure caption="The same window with a lane per ape chromosome: in each ape, chromosome 2A holds the window left of the fusion site and 2B the right." src="/img/multiway_synteny/hg38_vertebrates_chr2_copies.png" />
 
 Untick **Lanes → One lane per copy**, pick **Lanes → Show every lane**,
 and <!-- menu-path-ok --> navigate to `chr17:15,200,000-16,400,000`, near
@@ -283,7 +283,7 @@ frame:
   whose blocks split about evenly between the two orientations.
 - **Unpin orientation on ⟨contig⟩** restores the automatic orientation.
 
-<Figure caption="The same lanes near the PMP22 duplications. A flipped lane, marked reversed in its header, has straight ribbons that are still blue." src="/img/multiway_synteny/hg38_vertebrates_17p_strand.png" />
+<Figure caption="The same lanes near the PMP22 duplications, with a callout on each drawing rule." src="/img/multiway_synteny/hg38_vertebrates_17p_strand.png" />
 
 ## Reproduce it end to end
 

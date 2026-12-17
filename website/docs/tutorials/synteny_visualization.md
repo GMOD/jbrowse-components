@@ -177,9 +177,7 @@ jbrowse add-track alignment.pif.gz -a query,target --load copy
 just added and click **Launch**. **Swap** transposes the axes. **Manual** picks
 each axis and a synteny file by hand.
 
-<Figure caption="The dotplot import form in Manual mode." src="/img/sv_synteny/dotplot_import.png" />
-
-<Figure caption="26695 (x) against J99 (y). The backbone runs anti-diagonal with a few blocks off it: the two strains share most of their gene order, as Alm et al. (1999) found." src="/img/sv_synteny/dotplot.png" />
+<Figure caption="26695 (x) against J99 (y). The backbone runs anti-diagonal, so the two strains share most of their gene order, as Alm et al. (1999) found; it jumps from the bottom edge to the top because the two circular chromosomes start at different bases." src="/img/sv_synteny/dotplot.png" />
 
 To open any part of the dotplot at base resolution, drag a box across it, then
 right-click inside the box and choose **Linear synteny view**.
@@ -238,7 +236,7 @@ track's menu:
 An ortholog is then one color down all the rows, and a gene with no `gene` value
 (most genes here have only a locus tag) stays grey.
 
-<Figure caption="Left, the Color by attribute dialog on the first gene track. Right, the strains after applying it, a shared symbol one color down all of them." src="/img/sv_synteny/color_by_attribute_steps.png" links="Dialog=sv_synteny/color_by_attribute,Result=sv_synteny/ortholog_colors" />
+<Figure caption="The strains after Color by → Attribute... with gene: a shared symbol takes one color down all three rows, and genes with only a locus tag stay grey." src="/img/sv_synteny/ortholog_colors.png" />
 
 The config below is the same setting on the hub's gene track:
 

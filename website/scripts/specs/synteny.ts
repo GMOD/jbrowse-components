@@ -47,7 +47,31 @@ const readEveryIsoformNotice = (count: number): ScreenshotAction[] =>
     { type: 'delay' as const, ms: 300 },
   ])
 
+// K-12 and seven strains of other serotypes (O157, O6, O18, O1, O139, O7 and
+// a Shigella flexneri), few enough lanes that gene labels read
+const ECOLI_SEROTYPE_LANES = [
+  'MG1655',
+  'Sakai',
+  'CFT073',
+  'UTI89',
+  'APEC_O1',
+  'E24377A',
+  'IAI39',
+  'Sflexneri_301',
+]
 const HG38_CHR2_FUSION = 'chr2:112,100,000-115,100,000'
+// Between the chimp chr2A chain's end (113,404,812) and its chr2B chain's
+// start (113,624,423) on hg38; the fusion site (IJdo et al. 1991) is inside.
+const HG38_CHR2_FUSION_HIGHLIGHT = [
+  {
+    refName: 'chr2',
+    assemblyName: 'hg38',
+    start: 113_404_812,
+    end: 113_624_423,
+    label: 'Fusion site',
+    color: 'rgba(120,120,120,0.12)',
+  },
+]
 // Down the tree from human, so breaks and flips grow top to bottom.
 const HG38_VERTEBRATES_TREE_ORDER = [
   'panTro6',
@@ -211,6 +235,8 @@ function tnnt3Session(view: Record<string, unknown> = {}) {
         type: 'LinearSyntenyView',
         encoding: { color: 'strand' },
         tracks: [['hg38_hs1_synteny']],
+        // shown, the alt-contig mate labels sit on the ribbons compared
+        offscreen: { show: false },
         ...view,
         views: [
           {
@@ -280,6 +306,8 @@ function tnnt3StarSession() {
             trackId: 'hg38_liftOver_multiway',
             rows: { sort: lanes, kept: lanes },
             ribbons: { encoding: { color: 'strand' } },
+            // the hub's GC bars are the inverted-ribbon blue
+            laneTracks: [],
             height: (lanes.length + 1) * 60,
           },
         ],
@@ -1242,6 +1270,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
               {
                 trackId: 'primate_orthologs',
                 ribbons: { encoding: { color: 'strand' } },
+                // the caption decodes the two colors; the key sat on the
+                // chimp-bonobo ribbons
+                legend: { show: false },
                 height: 620,
               },
             ],
@@ -1253,6 +1284,16 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     viewportHeight: 833,
     tooltip: 'hide',
+    annotations: [
+      {
+        type: 'text',
+        text: '[rev]: siamang drawn flipped',
+        leader: true,
+        anchor: { text: '[rev]', alignX: 'right' },
+        dx: 230,
+        dy: -40,
+      },
+    ],
   },
 
   {
@@ -1265,11 +1306,12 @@ export const syntenySpecs: ScreenshotSpec[] = [
           {
             type: 'LinearGenomeView',
             assembly: 'hg38',
-            loc: 'chr17:34,000,000-38,000,000',
+            loc: 'chr17:36,300,000-37,800,000',
             tracks: [
               {
                 trackId: 'primate_orthologs',
                 ribbons: { encoding: { color: 'strand' } },
+                legend: { show: false },
                 height: 620,
               },
             ],
@@ -1337,7 +1379,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'ecoli_orthologs',
-              height: 1500,
+              rows: { kept: ECOLI_SEROTYPE_LANES },
+              height: 560,
               // strand color here mostly shows deposit orientation and drowns
               // the gene colors
               ribbons: {
@@ -1350,7 +1393,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
-    viewportHeight: 1740,
+    viewportHeight: 820,
   },
 
   // The human chromosome 2 fusion site (IJdo et al. 1991) sits in the gap near
@@ -1365,6 +1408,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'hg38',
           loc: HG38_CHR2_FUSION,
+          highlight: HG38_CHR2_FUSION_HIGHLIGHT,
           tracks: [
             'hg38-ncbiRefSeq',
             {
@@ -1391,6 +1435,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'hg38',
           loc: HG38_CHR2_FUSION,
+          highlight: HG38_CHR2_FUSION_HIGHLIGHT,
           tracks: [
             'hg38-ncbiRefSeq',
             {
@@ -1438,6 +1483,34 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     viewportHeight: 1000,
+    // the two crossings over MAPT: human to chimpanzee, and gorilla to
+    // Sumatran orangutan; fracY picks the band, seven lanes in 600 px
+    annotations: [
+      {
+        type: 'text',
+        text: 'Inverted in chimpanzee',
+        leader: true,
+        anchor: {
+          trackId: 't2t_apes_cactus',
+          loc: 'chr17:45,900,000',
+          fracY: 0.13,
+        },
+        dx: 330,
+        dy: 30,
+      },
+      {
+        type: 'text',
+        text: 'Inverted in the orangutans',
+        leader: true,
+        anchor: {
+          trackId: 't2t_apes_cactus',
+          loc: 'chr17:46,000,000',
+          fracY: 0.58,
+        },
+        dx: 330,
+        dy: 30,
+      },
+    ],
   },
 
   // built by scripts/build_amylase_haplotypes.sh
@@ -1562,6 +1635,27 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     viewportHeight: 1040,
+    // syri.paf: Ler, Cvi, Eri, Kyo and Sha are each INV against Col-0 over
+    // Col-0 Chr4 1.6-2.8 Mb; Sha is INV against both Kyo and Col-0 over Chr3
+    // 2.8-5.3 Mb, which Kyo and Col-0 share
+    annotations: [
+      {
+        type: 'text',
+        text: 'Chr4 inversion in Col-0',
+        leader: true,
+        anchor: { view: [0, 0], loc: 'Chr4:2,200,000', fracY: 1, dy: 60 },
+        dx: 230,
+        dy: 20,
+      },
+      {
+        type: 'text',
+        text: 'Chr3 inversion in Sha',
+        leader: true,
+        anchor: { view: [0, 4], loc: 'Chr3:4,000,000', fracY: 1, dy: 75 },
+        dx: -260,
+        dy: 0,
+      },
+    ],
   },
 
   {
@@ -1573,13 +1667,16 @@ export const syntenySpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'Col-0',
           loc: 'Chr4:1-6,000,000',
+          // the caption decodes orange; both keys sat on rows and lanes
           tracks: [
             {
               trackId: 'syri_regions_on_Col-0',
+              legend: { show: false },
               height: 110,
             },
             {
               trackId: 'syri',
+              legend: { show: false },
               height: 640,
             },
           ],
@@ -1601,10 +1698,13 @@ export const syntenySpecs: ScreenshotSpec[] = [
           {
             type: 'LinearGenomeView',
             assembly: 'TAIR10',
-            loc: 'Chr4:1-4,000,000',
+            // the first 1.2 Mb is grey in every row
+            loc: 'Chr4:1,200,000-4,000,000',
             tracks: [
               {
                 trackId: 'syri_regions_on_TAIR10',
+                // the caption decodes orange; the key sat on the top rows
+                legend: { show: false },
                 height: 644,
               },
             ],
@@ -1616,6 +1716,22 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: '[data-testid="mark-display"] canvas',
     readyTimeout: 120000,
     viewportHeight: 870,
+    // syri_regions.bed.gz: INV 3,061,550-3,950,519 in ET-86.4, Tnz-1,
+    // Rabacal-1, Areeiro-1 and IP-Gra-0, 3,219,891-3,766,815 in IP-Ven-0
+    annotations: [
+      {
+        type: 'text',
+        text: 'A second inversion in six accessions',
+        leader: true,
+        anchor: {
+          trackId: 'syri_regions_on_TAIR10',
+          row: 'IP-Gra-0',
+          loc: 'Chr4:3,500,000',
+        },
+        dx: -80,
+        dy: -150,
+      },
+    ],
   },
 
   {
@@ -1642,6 +1758,42 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     viewportHeight: 1000,
+    // one callout per drawing rule the prose lists; fracY picks the band
+    // above the lane, nine lanes in 600 px
+    annotations: [
+      {
+        type: 'text',
+        text: 'Flipped lane: straight, still blue',
+        leader: true,
+        anchor: {
+          trackId: 'hg38_liftover_multiway',
+          loc: 'chr17:16,250,000',
+          fracY: 0.1,
+        },
+        dx: -330,
+        dy: 40,
+      },
+      {
+        type: 'text',
+        text: 'Block runs against its neighbours',
+        leader: true,
+        anchor: {
+          trackId: 'hg38_liftover_multiway',
+          loc: 'chr17:16,182,000',
+          fracY: 0.8,
+        },
+        dx: -330,
+        dy: -40,
+      },
+      {
+        type: 'text',
+        text: 'The other stretch, named',
+        leader: true,
+        anchor: { text: 'also at chr5', alignX: 'right' },
+        dx: 200,
+        dy: -28,
+      },
+    ],
   },
 
   {
@@ -1654,8 +1806,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
   },
 
   // The rhesus window is the human span scaled by 0.994, the assemblies' local
-  // length ratio, on LYZ's partner; otherwise the ribbons shear. The
-  // the default alpha washes out a dozen ribbons.
+  // length ratio, on LYZ's partner; otherwise the ribbons shear. The default
+  // alpha washes out a dozen ribbons. 600 kb holds CPSF6 to RAB3IP, where
+  // LYZ's ribbon is 15 px wide; at the session's 3 Mb it is a sliver.
   {
     mode: 'url',
     name: 'selection_pressure/lysozyme',
@@ -1668,7 +1821,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
             views: [
               {
                 assembly: 'human',
-                loc: '12:67,835,000-70,835,000',
+                loc: '12:69,050,000-69,650,000',
                 tracks: [
                   {
                     trackId: 'human_genes',
@@ -1679,7 +1832,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
               },
               {
                 assembly: 'rhesus',
-                loc: '11:74,978,000-77,959,000',
+                loc: '11:76,186,000-76,782,000',
                 tracks: [
                   {
                     trackId: 'rhesus_genes',
@@ -1703,22 +1856,19 @@ export const syntenySpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'LYZ, the only pair above 1. Every neighbour is blue',
-        fontSize: 18,
-        maxWidth: 300,
+        text: 'LYZ: dN/dS above 1',
         leader: true,
-        // the top of LYZ's ribbon, just under the human genes; the pill sits
+        // the middle of LYZ's ribbon, under the human genes; the pill sits
         // right of it, since centred it covers the ribbon it names
         anchor: {
           view: [0, 0],
           trackId: 'human_genes',
-          loc: '12:69,351,000',
+          loc: '12:69,351,288',
           fracY: 1,
-          dy: 52,
-          dx: 3,
+          dy: 50,
         },
-        dx: 92,
-        dy: -7,
+        dx: 140,
+        dy: 0,
       },
     ],
   },
@@ -1752,6 +1902,24 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 300000,
     viewportHeight: 767,
     viewportWidth: 900,
+    annotations: [
+      {
+        type: 'text',
+        text: 'A–D pairs: low dS',
+        leader: true,
+        anchor: { hLoc: '5A', vLoc: '5D' },
+        dx: 40,
+        dy: -95,
+      },
+      {
+        type: 'text',
+        text: 'Pairs with C: higher dS',
+        leader: true,
+        anchor: { hLoc: '5A', vLoc: '5C' },
+        dx: 20,
+        dy: 130,
+      },
+    ],
   },
 
   // melanogaster repeats between the others so every band touches it and
@@ -2421,10 +2589,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ...TNNT3_FRAME,
     name: 'genomes_synteny/ribbons_default',
     url: tnnt3Session(),
-    actions: [
-      { type: 'click', selector: '[aria-label="Synteny display settings"]' },
-      { type: 'waitForText', text: 'CIGAR indels' },
-    ],
+    // the menu itself stays shut: open, it covers the ribbons compared
     annotations: [
       {
         type: 'text',
@@ -2433,7 +2598,14 @@ export const syntenySpecs: ScreenshotSpec[] = [
         fontSize: 22,
         text: 'Straight ribbons',
       },
-      { type: 'box', anchor: { text: 'Curved lines' } },
+      {
+        type: 'text',
+        text: 'Curved lines is in this menu',
+        leader: true,
+        anchor: { selector: '[aria-label="Synteny display settings"]' },
+        dx: 230,
+        dy: 95,
+      },
     ],
   },
   {
@@ -2499,6 +2671,16 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 240000,
     viewportWidth: 1300,
     viewportHeight: 770,
+    annotations: [
+      {
+        type: 'text',
+        text: 'Platypus: only short pieces, on many chromosomes',
+        leader: true,
+        anchor: { text: 'platypus (', alignX: 'right' },
+        dx: 120,
+        dy: -60,
+      },
+    ],
   },
 
   {
@@ -2523,8 +2705,14 @@ export const syntenySpecs: ScreenshotSpec[] = [
         'GCA_921997135.2',
         'GCF_900094665.2',
       ],
-      // one gene in the window, so the gene track gives its height to the lanes
-      { height: 15 * 52 },
+      // one gene in the window, so the gene track gives its height to the
+      // lanes; the hub's GC bars are the inverted-ribbon blue, and each lane's
+      // strain-prefixed transcript ids repeat the RefSeq track above
+      {
+        height: 15 * 52,
+        laneTracks: [],
+        labels: { name: { show: false } },
+      },
       { height: 70 },
     ),
     readySelector: displaySettled('multiway-synteny-display'),
@@ -2532,6 +2720,35 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportWidth: 1300,
     viewportHeight: 1102,
     liveLabel: 'Open the mouse strains at Nnt',
+    // 129S1's chain opens a 16,813 bp insertion at mm39 chr13:119,511,998
+    // (C57BL/6NJ's 16,392 bp at the same base); the T2T C57BL/6J chain runs
+    // through unbroken. fracY picks the lane: anchor lane, then 52 px each.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Nnt exons 7–11, missing from mm39',
+        leader: true,
+        anchor: {
+          trackId: 'mm39_liftOver_multiway',
+          loc: 'chr13:119,511,998',
+          fracY: 0.2,
+        },
+        dx: -260,
+        dy: 30,
+      },
+      {
+        type: 'text',
+        text: 'C57BL/6J T2T: no insertion',
+        leader: true,
+        anchor: {
+          trackId: 'mm39_liftOver_multiway',
+          loc: 'chr13:119,511,998',
+          fracY: 0.07,
+        },
+        dx: 260,
+        dy: 10,
+      },
+    ],
   },
 
   {
@@ -2551,6 +2768,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
       {
         ribbons: { encoding: { color: 'strand' } },
         labels: { name: { show: false } },
+        laneTracks: [],
         height: 6 * 60,
       },
     ),
@@ -2559,6 +2777,21 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportWidth: 1300,
     viewportHeight: 725,
     liveLabel: 'Open the five haplotypes at 17q21.31',
+    annotations: [
+      {
+        type: 'text',
+        text: 'Inverted in H9 hap2',
+        leader: true,
+        // the band between hg38 and H9 hap2, the first lane
+        anchor: {
+          trackId: 'hg38_liftOver_multiway',
+          loc: 'chr17:46,050,000',
+          fracY: 0.2,
+        },
+        dx: 200,
+        dy: 70,
+      },
+    ],
   },
 
   // Each of sheep chr1-3 above the two cattle chromosomes it aligns to, in
@@ -2594,6 +2827,18 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 240000,
     viewportWidth: 1400,
     viewportHeight: 620,
+    // sheep chr1 holds cattle chr3 reversed to 120,801,861 and cattle chr1
+    // forward from 120,925,663 (the liftOver PIF's query rows)
+    annotations: [
+      {
+        type: 'text',
+        text: 'Fusion point',
+        leader: true,
+        anchor: { view: [0, 0], loc: 'chr1:120,860,000', fracY: 1 },
+        dx: 150,
+        dy: 110,
+      },
+    ],
   },
 
   // One dotplot per haplotype: both on one y axis double every diagonal.
@@ -2727,23 +2972,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
 
   {
     mode: 'url',
-    // setting assemblies auto-launches the view past the import form
-    name: 'sv_synteny/dotplot_import',
-    viewportHeight: 561,
-    url: sessionSpec(HPYLORI_CONFIG, {
-      views: [{ type: 'DotplotView', views: [{}, {}] }],
-    }),
-    readyText: 'Quick start',
-    readyTimeout: 60000,
-    clicksChange: 'switch the import form to Manual',
-    actions: [
-      { type: 'click', text: 'Manual' },
-      { type: 'waitForText', text: 'Select assemblies for dotplot view' },
-    ],
-  },
-
-  {
-    mode: 'url',
     name: 'sv_synteny/dotplot',
     url: sessionSpec(HPYLORI_CONFIG, {
       views: [
@@ -2759,6 +2987,21 @@ export const syntenySpecs: ScreenshotSpec[] = [
         },
       ],
     }),
+    // 26695 1,071,698-1,155,835 runs forward against J99 612,715-695,712
+    // while the backbone runs reverse (the PIF's rows)
+    annotations: [
+      {
+        type: 'text',
+        text: 'Inverted block',
+        leader: true,
+        anchor: {
+          hLoc: 'NC_018939v1:1,071,698-1,155,835',
+          vLoc: 'NZ_CP011330v1:612,715-695,712',
+        },
+        dx: 150,
+        dy: 90,
+      },
+    ],
   },
 
   {
@@ -2778,46 +3021,20 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 60000,
     // the default 800 clips the bottom strain's gene labels
     viewportHeight: 842,
-    // half of a side-by-side pair; see color_by_attribute_steps
-    viewportWidth: 900,
-  },
-
-  // The Autocomplete field takes typing by testid only: its label resolves to
-  // an element that takes no focus. Escape folds the suggestion list.
-  {
-    mode: 'url',
-    name: 'sv_synteny/color_by_attribute',
-    url: hpyloriSyntenyWithGenes(),
-    readyText: 'NC_018939v1',
-    readyTimeout: 60000,
-    viewportHeight: 842,
-    viewportWidth: 900,
-    tooltip: 'hide',
-    actions: [
-      { type: 'click', selector: '[data-testid="track_menu_icon"]' },
-      { type: 'waitForText', text: 'Color by' },
-      { type: 'hover', text: 'Color by' },
-      { type: 'waitForText', text: 'Attribute...' },
-      { type: 'click', text: 'Attribute...' },
-      { type: 'waitForText', text: 'Color by attribute' },
+    annotations: [
       {
-        type: 'type',
-        selector: '[data-testid="color-by-attribute"]',
-        value: 'gene',
-        clear: true,
+        type: 'text',
+        text: 'sppA: one color in every strain',
+        leader: true,
+        anchor: {
+          view: [0, 2],
+          trackId: 'GCF_000982695.1-ncbiGff',
+          feature: 'sppA',
+        },
+        dx: 60,
+        dy: -95,
       },
-      { type: 'waitForText', text: 'Found' },
-      { type: 'press', key: 'Escape' },
-      { type: 'delay', ms: 300 },
     ],
-  },
-
-  // the parts are 900 wide so the pair is not nearly 4:1
-  {
-    mode: 'compose',
-    name: 'sv_synteny/color_by_attribute_steps',
-    parts: ['sv_synteny/color_by_attribute', 'sv_synteny/ortholog_colors'],
-    columns: 2,
   },
 
   // The hosted PIF with its two assemblyNames swapped, so the view draws

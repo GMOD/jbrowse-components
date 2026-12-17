@@ -236,7 +236,7 @@ color means one dS wherever the view goes; the menu has no field for them:
 }
 ```
 
-<Figure caption="Oat against itself over groups 4, 5 and 7, each homoeolog pair colored by dS on a pinned ramp." src="/img/homoeolog_synteny/oat_ds.png" links="Open this view=homoeolog_synteny/oat_ds" />**dN/dS** on the palette button colors each pair by the ratio instead.
+<Figure caption="Oat against itself over groups 4, 5 and 7, each homoeolog pair colored by dS. The A–D pairs are dark, with lower dS than the pairs with the C subgenome." src="/img/homoeolog_synteny/oat_ds.png" links="Open this view=homoeolog_synteny/oat_ds" />**dN/dS** on the palette button colors each pair by the ratio instead.
 
 ## Reproduce it end to end
 

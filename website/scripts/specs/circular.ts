@@ -173,6 +173,19 @@ export const circularSpecs: ScreenshotSpec[] = [
     ...circularSyntenyReady,
   },
 
+  // The strand reading on three chromosome pairs, where each ribbon can be
+  // told apart; the whole circle is half blue from mouse chromosomes assembled
+  // the other way round.
+  {
+    mode: 'url',
+    name: 'circular_synteny/x_strand',
+    url: circularSyntenyView(['chr1', 'chr2', 'chrX'], [LIFTOVER], {
+      encoding: { color: 'strand' },
+      legend: { show: true },
+    }),
+    ...circularSyntenyReady,
+  },
+
   {
     mode: 'url',
     name: 'circular_synteny/rings',
@@ -225,10 +238,16 @@ export const circularSpecs: ScreenshotSpec[] = [
         text: 'Hovered ribbon',
         leader: true,
         // the overlay resolves no chord anchor; the id is the PIF row index
-        // plus the first genome, stable while the file is
-        anchor: { selector: 'path[data-testid="ribbon-28-t-hg38"]' },
-        dx: 200,
-        dy: 140,
+        // plus the first genome, stable while the file is. The box's centre
+        // falls in the hollow under the arc, so the arrow aims at its top
+        // edge, the ribbon's crest, nudged into the band.
+        anchor: {
+          selector: 'path[data-testid="ribbon-28-t-hg38"]',
+          alignY: 'top',
+          dy: 25,
+        },
+        dx: 220,
+        dy: 260,
       },
     ],
     viewportWidth: 1000,

@@ -73,7 +73,7 @@ ribbon settings. **Curved lines** draws each ribbon as a curve, easier to follow
 across a gap. Insertions and deletions inside each block are see-through gaps;
 **CIGAR indels** → **Colored indels** colors them instead.
 
-<Figure src="/img/genomes_synteny/ribbon_settings.png" links="As it opens=genomes_synteny/ribbons_default,Curved=genomes_synteny/ribbons_curved" caption="The TNNT3 comparison before and after Curved lines, with the menu open on top." />
+<Figure src="/img/genomes_synteny/ribbon_settings.png" links="As it opens=genomes_synteny/ribbons_default,Curved=genomes_synteny/ribbons_curved" caption="The TNNT3 ribbons straight (top) and with Curved lines (bottom), which bows each ribbon so it reads across the gap between the rows." />
 
 ## Stack many genomes under hg38 in one track {#many-genomes-at-once}
 
@@ -101,7 +101,7 @@ many to read at once. In its track menu:
   **Ribbons**: red where the two lanes a ribbon joins run the same way, blue
   where one is inverted against the other
 
-<Figure src="/img/genomes_synteny/star_lanes.png" caption="hg38 at TNNT3 over genomes from chimp to platypus, ribbons colored by strand." />
+<Figure src="/img/genomes_synteny/star_lanes.png" caption="hg38 at TNNT3 over genomes from chimp to platypus, ribbons colored by strand. From chimp to elephant the genes keep their order; platypus aligns only in short pieces." />
 
 [The multi-way synteny display guide](/docs/user_guides/multiway_synteny_display)
 covers the lane labels, `[rev]`, the ribbons and the lane menus.
@@ -122,7 +122,7 @@ lanes at that gene:
   filter and tick the house mouse strains, the C57BL/6J T2T assembly among them,
   then the western wild mouse (SPRET/EiJ) and the Ryukyu mouse
 
-<Figure src="/img/genomes_synteny/mouse_strains_nnt.png" caption="mm39 at Nnt over the Mus assemblies the track holds, the C57BL/6J T2T assembly first." />
+<Figure src="/img/genomes_synteny/mouse_strains_nnt.png" caption="mm39 at Nnt over the Mus assemblies, the C57BL/6J T2T assembly first. Every other lane opens a white wedge inside Nnt, where its strain holds the exons mm39 lacks." />
 
 ## Put one person's two haplotypes side by side
 
@@ -141,7 +141,7 @@ turn on **hg38 vs 242 genomes (liftOver, multi-way)**, type
 - turn off **Show → Show gene labels**, since the RefSeq track above names the
   genes
 
-<Figure src="/img/genomes_synteny/human_17q21_haplotypes.png" caption="hg38 from ARHGAP27 to WNT3 over five human haplotypes, ribbons colored by strand. The H9 hap2 lane's ribbons turn blue across the inversion, and its header chip gives the length of the inverted alignment." />
+<Figure src="/img/genomes_synteny/human_17q21_haplotypes.png" caption="hg38 from ARHGAP27 to WNT3 over five human haplotypes, ribbons colored by strand. The H9 hap2 ribbons turn blue across the inversion; the white gaps below are insertions their header chips size." />
 
 ## Compare whole chromosomes of cattle and sheep {#cattle-sheep}
 
@@ -194,7 +194,7 @@ The session below opens the same view:
 }
 ```
 
-<Figure src="/img/genomes_synteny/cattle_sheep_fusions.png" caption="Sheep chr1, chr2 and chr3 (top) over cattle (bottom), liftOver chains of 100 kb or more colored by strand. Each sheep chromosome aligns to two cattle chromosomes: the first reversed (blue) into the fusion point, the second forward (red) out of it." />
+<Figure src="/img/genomes_synteny/cattle_sheep_fusions.png" caption="Sheep chr1, chr2 and chr3 (top) over cattle (bottom), chains of 100 kb or more colored by strand. Each sheep chromosome is two cattle chromosomes joined at the fusion point, the first reversed (blue, drawn as an hourglass) and the second forward (red)." />
 
 ## See also
 
