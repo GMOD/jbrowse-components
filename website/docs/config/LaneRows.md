@@ -20,7 +20,9 @@ Lanes whose ribbons join neighbours, an alignment's that is not a star or
 haplotypes read off a graph, follow by structure instead, so lanes whose deletions and
 insertions against the anchor match sit together, in an order worked out
 once per window: a graph's below any lanes `sort` pins, an alignment's
-only while `sort` pins none. Lanes take no tree. A string is the field.
+only while `sort` pins none. Lanes take no tree and no groups: grouping
+lanes by phenotype was declined, so write that order into `sort`. A string
+is the field.
 
 ## Example usage
 

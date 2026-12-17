@@ -8,7 +8,9 @@ sidebar_label: Assembly Management -> AssemblyManager
 Auto-generated from the @jbrowse/mobx-state-tree model in the source. See the [developer guide](/docs/developer_guide/) for concepts. Built into JBrowse core. [View source](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/assemblyManager/assemblyManager.ts).
 
 Keeps an `Assembly` for each assembly in the config and the session, and
-looks one up by name or alias.
+looks one up by name or alias. A loaded assembly's regions, aliases and
+refName maps hold until a page reload, even after an Assembly Editor edit: a
+reload reaction and load epoch for live edits were built and backed out.
 
 ## Properties
 

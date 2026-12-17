@@ -123,7 +123,9 @@ entry's `probStart` moves past the calls dropped ahead of them, so ML
 indexing is unchanged. The deltas count from the read's 5' end, which is the
 END of `fseq` on a reverse read: the bases between that end and the window
 are still counted, but only as a tally, and nothing past the far side of the
-window is walked.
+window is walked. A run past the read clamps, for this call and every later
+one; neither it nor an ML/MM length mismatch is rejected, since no producer
+we know writes them and counting the read measured 0.62x at a 1 kb view.
 
 ```ts
 import { getModPositions } from '@jbrowse/modifications-utils'
