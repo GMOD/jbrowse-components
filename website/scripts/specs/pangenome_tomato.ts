@@ -99,7 +99,7 @@ const csrGraphSpec: ScreenshotSpec = {
       0,
       -60,
     ),
-    csrGraphCallout(CSR_D_NODE, "CSR-D's path: 22 bp in its place", 0, 90),
+    csrGraphCallout(CSR_D_NODE, 'CSR-D: skips 1.5 kb, holds 22 bp', 0, 90),
   ],
 }
 

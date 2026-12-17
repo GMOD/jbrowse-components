@@ -447,7 +447,7 @@ Open the genes, the 3K rows and the LD triangle at `chr5:5,374,001-5,392,000`:
 - Right-click the 3K record at chr5:5,384,075, the 44K lead SNP, and pick **Sort
   rows by genotype here**.
 
-<Figure caption="qSW5 with the 3K Rice Genomes, banded by subpopulation, tinted by qSW5 allele at the left and sorted at the 44K lead SNP, over an LD triangle of the indica accessions. Indica rows with the lead's alt allele mostly carry DEL1+IN1 (orange); its r² is 0.73 with DEL1 and 0.87 with IN1." src="/img/pangenome/rice_gse5_3k.png" />
+<Figure caption="qSW5 with the 3K Rice Genomes, banded by subpopulation, tinted by qSW5 allele at the left and sorted at the 44K lead SNP, over an LD triangle of the indica accessions. In every indica band, the rows with the lead's alt allele, mostly DEL1+IN1 (orange), sort above those with GSE5 (green); its r² is 0.73 with DEL1 and 0.87 with IN1." src="/img/pangenome/rice_gse5_3k.png" />
 
 The shares of each allele among the accessions with a call, beside Duan et
 al.'s, come from `rice_gse5.freq.tsv`, which the build script writes. Other

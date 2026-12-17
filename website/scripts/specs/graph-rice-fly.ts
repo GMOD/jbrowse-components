@@ -154,7 +154,6 @@ function threadsSpec({
   graphSpan,
   transform,
   annotations,
-  lanes = false,
 }: {
   name: string
   loc: string
@@ -165,9 +164,6 @@ function threadsSpec({
   graphSpan?: number
   transform?: Record<string, unknown>[]
   annotations?: Annotation[]
-  // the walk file's own lanes over the threads, their key hidden (it sat
-  // over a lane)
-  lanes?: boolean
 }): ScreenshotSpec {
   const refName = loc.split(':')[0]!
   const names = Object.keys(strains)
@@ -184,16 +180,6 @@ function threadsSpec({
           loc,
           tracks: [
             { trackId: worm.genes, height: geneHeight },
-            ...(lanes
-              ? [
-                  {
-                    trackId: WALK_TRACK.trackId,
-                    type: 'MultiWaySyntenyDisplay',
-                    legend: { show: false },
-                    height: 290,
-                  },
-                ]
-              : []),
             graphTrack(WALK_COPY_TRACK.trackId, {
               layout: { mode: 'force', spread },
               walks: [
@@ -211,12 +197,10 @@ function threadsSpec({
         },
       ],
     }),
-    readySelector: lanes
-      ? `body:has(${GRAPH_DRAWN}) [data-testid$="-${WALK_TRACK.trackId}"] ${displaySettled('multiway-synteny-display')}`
-      : GRAPH_DRAWN,
+    readySelector: GRAPH_DRAWN,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: (lanes ? 590 : 300) + geneHeight + graphHeight,
+    viewportHeight: 300 + geneHeight + graphHeight,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
     ...(annotations ? { annotations } : {}),
@@ -530,17 +514,15 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       geneCallout(worm, 'plg-1', 'plg-1'),
       graphCallout(worm, '37378+', 'Cer1, 8.9 kb, in N2', 200, -60),
-      // the edge past the Cer1 runs under its node, left of the 8.9 kb label
-      // the app writes on it
-      {
-        type: 'text',
-        text: 'the plugging strains skip it',
-        fontSize: 18,
-        leader: true,
-        anchor: { trackId: worm.graph, graphNode: '37378+', dx: -50, dy: 72 },
-        dx: 120,
-        dy: 60,
-      },
+      // the lower 8.9 kb edge, 37377 to 37380, has no node of its own, so
+      // the callout names 37380, the 248 bp segment where it rejoins ce11
+      graphCallout(
+        worm,
+        '37380+',
+        'the plugging strains rejoin by the lower 8.9 kb edge',
+        -40,
+        80,
+      ),
       rowCallout(worm, PLG1_RECORD, 'CB4856', 'strains without it', 200),
       rowCallout(worm, PLG1_RECORD, 'AB1', "strains with N2's Cer1", 200),
     ],
@@ -626,8 +608,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         SUP35_EDGE,
         'DL238',
         'DL238: 6.5 kb, without pha-1',
-        200,
-        200,
+        300,
+        120,
       ),
     ],
   }),
@@ -778,8 +760,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: { trackId: WALK_COPY_TRACK.trackId, graphNode: '3558+' },
-        dx: 120,
-        dy: -90,
+        // from the upper left, clear of the peel-1 label right of centre
+        dx: -150,
+        dy: -80,
       },
       {
         type: 'text',

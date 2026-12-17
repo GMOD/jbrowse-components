@@ -175,17 +175,13 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
         120,
         0,
       ),
+      // each indica (XI) band, sorted at the lead, draws its orange rows
+      // over its green ones
       callout(
-        { trackId: 'rice_gse5_3k', row: 'B015', alignX: 'left' },
-        'indica, alt at the lead SNP: DEL1+IN1',
+        { trackId: 'rice_gse5_3k', row: 'XI-2', alignX: 'left' },
+        'each indica band: DEL1+IN1 (orange) above GSE5 (green)',
         80,
-        30,
-      ),
-      callout(
-        { trackId: 'rice_gse5_3k', row: 'B079', alignX: 'left' },
-        'indica, reference: GSE5',
-        80,
-        80,
+        0,
       ),
     ],
   },

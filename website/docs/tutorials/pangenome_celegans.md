@@ -420,7 +420,7 @@ its place:
   **Bandage graph**, which draws every segment. Threads fold the short ones into
   one line.
 
-<Figure caption="peel-1 and zeel-1 on the Bandage graph of ce11, CB4856, DL238 and QX1211. ce11's line alone runs through both genes, and the three strains shown share one path beneath it." src="/img/pangenome/worm_peel1_threads.png" />
+<Figure caption="peel-1 and zeel-1 on the Bandage graph of ce11, CB4856, DL238 and QX1211. ce11's line alone runs through both genes, and the three strains shown share one path beneath it. Lengths are compressed: the 19 kb element draws short, the strains' path long." src="/img/pangenome/worm_peel1_threads.png" />
 
 ### Lift ce11's genes onto each strain {#lane-genes}
 
@@ -493,7 +493,7 @@ in the callset.
 - Right-click the record over _plg-1_ and pick **Sort rows by genotype here**.
 - Choose **Rows → Per sample**.
 
-<Figure caption="plg-1 with the callset sorted at the record over the Cer1, one row per strain: grey rows share N2's Cer1, blue rows lack it. On the graph, the Cer1 is the arc; the plugging strains take the edge beneath it, which the graph labels with the 8.9 kb it skips." src="/img/pangenome/worm_plg1.png" />
+<Figure caption="plg-1 with the callset sorted at the record over the Cer1, one row per strain: grey rows share N2's Cer1, blue rows lack it. On the graph, the Cer1 is the short arc; the plugging strains take the lower of the two edges labelled 8.9 kb, the length they skip." src="/img/pangenome/worm_plg1.png" />
 
 To check one plugging strain against its own sequencing data, load MY2693's
 Illumina and PacBio HiFi reads aligned to all of ce11, so that reads from Cer1
