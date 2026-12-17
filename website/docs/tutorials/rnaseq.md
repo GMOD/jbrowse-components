@@ -146,8 +146,6 @@ track-menu settings separate the splicing evidence from the rest.
 first rows, so the junction-spanning reads sit together at the top of the
 pileup.
 
-<Figure caption="The ACTB pileup at compact read height, in file order above and sorted with spliced reads first below, where the teal skips fill the top rows." src="/img/rnaseq/sort_spliced_first.png" links="File order=rnaseq/deep_pileup_file_order,Spliced first=rnaseq/deep_pileup_spliced_first" />
-
 **Filter by → Spliced reads → Only spliced reads** sets a `filter` that drops
 every read without a skip from the pileup, leaving the junction-spanning
 evidence alone. The coverage histogram still counts every read. **Hide spliced

@@ -148,7 +148,7 @@ const islandCoverageCallout = (text: string) => ({
     fracY: 0,
     dy: 22,
   },
-  dx: 330,
+  dx: 150,
   dy: -40,
 })
 
@@ -366,9 +366,7 @@ export const methylationSpecs: ScreenshotSpec[] = [
     viewportHeight: 742,
     hideSelectors: ['.MuiTooltip-popper'],
     tooltip: 'hide',
-    annotations: [
-      islandCoverageCallout('unmethylated calls added: blue, half the reads'),
-    ],
+    annotations: [islandCoverageCallout('blue added: the unmethylated reads')],
   },
 
   {
@@ -473,7 +471,7 @@ export const methylationSpecs: ScreenshotSpec[] = [
           loc: 'chr15:24,955,300',
           fracY: 0.9,
         },
-        dx: -300,
+        dx: -60,
         dy: -20,
       },
       {

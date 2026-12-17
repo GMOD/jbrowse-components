@@ -308,10 +308,15 @@ In the counts track the `aggregate` step has no `groupby`, so it groups by the
 bin edges from the `bin` step above it.
 
 Open both tracks on the whole of `chr20`. The tallest bar off the centromere, at
-34.2 Mb, holds more than twice the EFCAB8 deletion's pairs; open the reads track
-at `chr20:34,226,000-34,233,500` to see why.
+34.2 Mb, holds more than twice the EFCAB8 deletion's pairs. To see its reads,
+open the reads track at `chr20:34,226,000-34,233,500` with a filter that drops
+the reads the aligner could not place, as the BED cut did:
 
-<Figure src="/img/read_marks/chromosome.png" caption="Chromosome 20 above: the centromere's mis-mapped pairs fill the bins around 26 to 31 Mb, the EFCAB8 deletion makes a short bar, and the bar at 34.2 Mb is taller. Below, the reads at 34.2 Mb stop on both sides of the gap: both copies are deleted." />
+```json
+"filter": [{ "field": "mapq", "gte": 20 }]
+```
+
+<Figure src="/img/read_marks/chromosome.png" caption="Chromosome 20 above: the centromere's mis-mapped pairs fill the bins around 26 to 31 Mb, the EFCAB8 deletion makes a short bar, and the bar at 34.2 Mb is over twice as tall. Below, the reads there: pairs span a gap of about 3.3 kb that no uniquely placed read falls in. A pair count over twice that of EFCAB8's one-copy loss points to both copies deleted." />
 
 ## Reproduce it end to end
 

@@ -156,7 +156,7 @@ function strandSpecificSpec(): ScreenshotSpec {
         fracY: 0.75,
       },
       dx,
-      dy: -290,
+      dy: -335,
     })),
   })
   return spec('rnaseq/strand_specific', { field: 'firstOfPairStrand' })
@@ -1078,65 +1078,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     readyText: 'ACTB',
     readyTimeout: 60000,
     viewportHeight: 760,
-  },
-
-  ...(
-    [
-      { suffix: 'file_order', display: {}, annotations: [] },
-      {
-        suffix: 'spliced_first',
-        display: { sort: 'spliced' },
-        // the teal connectors over the second intron, in the top rows
-        annotations: [
-          {
-            type: 'text',
-            text: 'spliced reads now in the top rows',
-            fontSize: 18,
-            leader: true,
-            anchor: {
-              trackId: 'Pairend_StrandSpecific_51mer_Human_hg19',
-              loc: 'chr7:5,567,720',
-              fracY: 0.45,
-            },
-            dx: 330,
-            dy: 30,
-          },
-        ],
-      },
-    ] as const
-  ).map(({ suffix, display, annotations }) => ({
-    mode: 'url' as const,
-    name: `rnaseq/deep_pileup_${suffix}`,
-    url: lgvSession(DEMO_CONFIG, {
-      assembly: 'hg19',
-      loc: 'chr7:5,566,500-5,570,500',
-      trackLabels: 'offset' as const,
-      tracks: [
-        'ncbi_gff_hg19',
-        {
-          trackId: 'Pairend_StrandSpecific_51mer_Human_hg19',
-          pileup: { mark: { height: 3 }, maxLayoutHeight: 2000 },
-          coverage: { height: 120 },
-          filter: [{ field: 'junction.reads', gte: 3 }],
-          height: 420,
-          ...display,
-        },
-      ],
-    }),
-    readyText: 'ACTB',
-    readyTimeout: 60000,
-    // 760 clips the bottom
-    viewportHeight: 772,
-    annotations: [...annotations],
-  })),
-
-  {
-    mode: 'compose',
-    name: 'rnaseq/sort_spliced_first',
-    parts: [
-      'rnaseq/deep_pileup_file_order',
-      'rnaseq/deep_pileup_spliced_first',
-    ],
   },
 
   // No `minReads` here: the support floor would remove most of what the motif

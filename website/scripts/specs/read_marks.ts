@@ -17,8 +17,10 @@ const CONFIG = 'https://jbrowse.org/demos/read_marks/config.json'
 // against 565 per 2 kb), so it is heterozygous.
 const DELETION = 'chr20:32,934,000-32,945,000'
 // The tallest pair-count bar off the centromere: about 45 pairs of 3.6-4.1 kb
-// ending at 34,227,6-34,231,9 kb, and 4 reads inside it against 519 in the
-// flank, so both copies are deleted.
+// from 34,227.6 to 34,231.9 kb. Inside the gap 4 reads have MAPQ 20 or more
+// against 519 in a flank of the same length; 327 more map there at MAPQ 0, so
+// the panel filters them, and hides the coverage, whose MAPQ-0 spike at
+// 34,228.1 kb (6,500 reads) flattens the rest.
 const HOM_DELETION = 'chr20:34,226,000-34,233,500'
 
 const READS = 'na12878_reads'
@@ -92,9 +94,9 @@ export const readMarksSpecs: ScreenshotSpec[] = [
         text: 'pairs spanning the deletion',
         fontSize: 18,
         leader: true,
-        anchor: { trackId: READS, loc: 'chr20:32,939,600', fracY: 0.08 },
+        anchor: { trackId: READS, loc: 'chr20:32,939,600', fracY: 0.38 },
         dx: 330,
-        dy: 40,
+        dy: -20,
       },
     ],
   },
@@ -111,8 +113,8 @@ export const readMarksSpecs: ScreenshotSpec[] = [
           loc: 'chr20:32,937,400',
           fracY: 0.25,
         },
-        dx: -330,
-        dy: 10,
+        dx: 60,
+        dy: -10,
       },
     ],
   },
@@ -144,8 +146,9 @@ export const readMarksSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: READS,
-              height: 230,
-              coverage: { height: 50 },
+              height: 200,
+              coverage: { show: false },
+              filter: [{ field: 'mapq', gte: 20 }],
               pileup: { mark: { height: 2 } },
             },
           ],
@@ -197,16 +200,16 @@ export const readMarksSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'no reads: both copies deleted',
+        text: 'no uniquely placed reads inside',
         fontSize: 18,
         leader: true,
         anchor: {
           view: 1,
           trackId: READS,
           loc: 'chr20:34,229,700',
-          fracY: 0.5,
+          fracY: 0.75,
         },
-        dx: 300,
+        dx: 400,
       },
     ],
   },
