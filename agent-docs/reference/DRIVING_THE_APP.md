@@ -1,6 +1,6 @@
 ---
 name: driving-the-app
-description: How do you see, probe or capture a change in the running app? The blankest session, the dev server, probes against the built app, hosted configs, share links; figure callouts, steps that act on nothing, reshoots, blank captures; Desktop under xvfb, vite previews and selenium figures.
+description: How do you see, probe or capture a change in the running app? The blankest session, the dev server, probes, hosted configs, share links; figure callouts, steps that act on nothing, reshoots, blank captures; Desktop under xvfb, vite previews and selenium figures.
 audience: internal
 kind: operations
 ---
