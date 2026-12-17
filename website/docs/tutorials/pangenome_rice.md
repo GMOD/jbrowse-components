@@ -187,14 +187,12 @@ found that the allele from the Taiwanese variety Dee-geo-woo-gen, sd1-d, is a
 names _SD1_ by its gene ID, LOC4325003, and the rice graph page's sd1 example
 opens on it, at `chr1:39,008,001-39,020,000`:
 
-- Type `chr1:39,011,001-39,017,000` into the location box, which holds _SD1_ and
-  the records over it.
 - Right-click the 383 bp record in the callset and pick **Sort rows by genotype
   here**, which moves the assemblies with the deletion to the top.
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record, which starts in exon 1: the assemblies with the sd1-d deletion sort to the top, blue. On the graph track, the callout marks the 383 bp segment they skip." src="/img/pangenome/rice_sd1.png" />
+<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record, which starts in exon 1: the assemblies with the sd1-d deletion sort to the top, blue. The tall blue column at the left is a 237 bp record most assemblies carry. On the graph track, the callout marks the 383 bp segment sd1-d skips." src="/img/pangenome/rice_sd1.png" />
 
 ## Tell three grain-width alleles apart at qSW5
 
@@ -347,13 +345,13 @@ sparse SNPs fill the window. The track menu's **Color by** lists the samples
 table's columns under Samples, so **Color by → Subpopulation** tints the rows by
 another column. <!-- menu-path-ok -->
 
-Open the indica scan over the panel at `chr5:5,180,001-5,600,000`, then sort the
-rows at the scan's lead SNP, chr5:5,384,075:
+Open the indica scan over the panel at `chr5:5,370,001-5,400,000`, where the
+scan's lead SNP, chr5:5,384,075, is the panel's only SNP, then sort the rows by
+their genotype there:
 
-- Right-click the panel's column that the lead's connector leads to and pick
-  **Sort rows by genotype here**.
+- Right-click the panel's column and pick **Sort rows by genotype here**.
 
-<Figure caption="qSW5 with the indica scan over the 44K panel, one row per accession, banded by subpopulation, tinted by seed width at the left and sorted at the indica lead SNP. Indica rows with its alt allele have the wider seeds, mostly red; those with the reference the narrower, yellow and orange." src="/img/pangenome/rice_qsw5_panel.png" />
+<Figure caption="The indica scan's lead SNP at qSW5 over the 44K panel, one row per accession, banded by subpopulation, tinted by seed width at the left and sorted by genotype. Indica rows with the alt allele have the wider seeds, mostly red; those with the reference the narrower, yellow and orange." src="/img/pangenome/rice_qsw5_panel.png" />
 
 ## Color the 3K Rice Genomes by their qSW5 allele
 

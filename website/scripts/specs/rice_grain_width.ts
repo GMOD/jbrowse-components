@@ -98,7 +98,9 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: ASSEMBLY,
-          loc: 'chr5:5,180,001-5,600,000',
+          // the lead SNP is the panel's only SNP from 5,363,646 to 5,409,985,
+          // so the matrix is its one column
+          loc: 'chr5:5,370,001-5,400,000',
           tracks: [
             { trackId: GENES, height: 60 },
             { trackId: 'rice_gwas_seedwidth_indica', height: 120 },
@@ -170,13 +172,13 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
         { trackId: 'rice_gse5_3k', row: 'B015', alignX: 'left' },
         'indica, alt at the lead SNP: DEL1+IN1',
         60,
-        0,
+        -30,
       ),
       callout(
         { trackId: 'rice_gse5_3k', row: 'B079', alignX: 'left' },
         'indica, reference: GSE5',
         60,
-        0,
+        30,
       ),
     ],
   },

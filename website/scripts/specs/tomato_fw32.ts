@@ -47,8 +47,8 @@ export const tomatoFw32Specs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: { trackId: 'SL4.0-ITAG4.0', feature: 'Solyc03g114940.3' },
-        dx: 0,
-        dy: 40,
+        dx: 60,
+        dy: 60,
       },
     ],
   },
@@ -63,7 +63,7 @@ export const tomatoFw32Specs: ScreenshotSpec[] = [
     readySelector: displayPainted('wiggle-display'),
     readyTimeout: 180000,
     viewportWidth: 1400,
-    viewportHeight: 1660,
+    viewportHeight: 1600,
     // the rows' own shade says copies, so the callouts name the two ends of it
     // over the duplication, from the right flank
     annotations: [
@@ -99,10 +99,10 @@ export const tomatoFw32Specs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'SL4.0-lin360_sweeps',
           loc: `${DUPLICATION.refName}:${DUPLICATION.start + 1}-${DUPLICATION.end}`,
-          fracY: 0.5,
+          fracY: 0.22,
         },
         dx: -250,
-        dy: 70,
+        dy: 80,
       },
     ],
   },

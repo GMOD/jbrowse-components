@@ -154,6 +154,7 @@ function threadsSpec({
   graphSpan,
   transform,
   annotations,
+  lanes = false,
 }: {
   name: string
   loc: string
@@ -164,6 +165,9 @@ function threadsSpec({
   graphSpan?: number
   transform?: Record<string, unknown>[]
   annotations?: Annotation[]
+  // the walk file's own lanes over the threads, their key hidden (it sat
+  // over a lane)
+  lanes?: boolean
 }): ScreenshotSpec {
   const refName = loc.split(':')[0]!
   const names = Object.keys(strains)
@@ -178,10 +182,18 @@ function threadsSpec({
           id: `${name.replace('/', '-')}-lgv`,
           assembly: 'ce11',
           loc,
-          // the lanes above the copy are worm_sup35_lanes' own figure, so
-          // the threads stand alone under the genes
           tracks: [
             { trackId: worm.genes, height: geneHeight },
+            ...(lanes
+              ? [
+                  {
+                    trackId: WALK_TRACK.trackId,
+                    type: 'MultiWaySyntenyDisplay',
+                    legend: { show: false },
+                    height: 290,
+                  },
+                ]
+              : []),
             graphTrack(WALK_COPY_TRACK.trackId, {
               layout: { mode: 'force', spread },
               walks: [
@@ -199,10 +211,12 @@ function threadsSpec({
         },
       ],
     }),
-    readySelector: GRAPH_DRAWN,
+    readySelector: lanes
+      ? `body:has(${GRAPH_DRAWN}) [data-testid$="-${WALK_TRACK.trackId}"] ${displaySettled('multiway-synteny-display')}`
+      : GRAPH_DRAWN,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 300 + geneHeight + graphHeight,
+    viewportHeight: (lanes ? 590 : 300) + geneHeight + graphHeight,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
     ...(annotations ? { annotations } : {}),
@@ -248,7 +262,7 @@ function riceLanesSpec({
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 300000,
     viewportWidth: 1400,
-    viewportHeight: 300 + laneHeight * (lanes.length + 1),
+    viewportHeight: 240 + laneHeight * (lanes.length + 1),
     tooltip: 'hide',
     ...(annotations ? { annotations } : {}),
   }
@@ -349,11 +363,11 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   locusSpec({
     name: 'pangenome/rice_sd1',
     species: rice,
-    // SD1 and its records alone: the 237 bp record at 39,009,400, which most
-    // assemblies carry, stays out of the window
-    loc: 'chr1:39,011,001-39,017,000',
+    // a narrower window folds the 383 bp bubble out of the graph pane, so the
+    // 237 bp record most assemblies carry stays in, named in the caption
+    loc: 'chr1:39,008,001-39,020,000',
     sortAt: 39_013_200,
-    graphSpan: 6_000,
+    graphSpan: 12_000,
     // the callouts decode the blue; the key's "<X:2>" names one cell
     hideKey: true,
     annotations: [
@@ -407,8 +421,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       laneCallout(
         RICE_LANES,
-        'chr12:15,863,000',
-        0.67,
+        'chr12:15,862,900',
+        0.65,
         "PSTOL1, in Kasalath's own sequence",
         220,
         -40,
@@ -416,7 +430,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       laneCallout(
         RICE_LANES,
         'chr12:15,843,000',
-        0.97,
+        0.94,
         "PI653432's PSTOL1",
         220,
         -30,
@@ -523,7 +537,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         text: 'the plugging strains skip it',
         fontSize: 18,
         leader: true,
-        anchor: { trackId: worm.graph, graphNode: '37378+', dy: 70 },
+        anchor: { trackId: worm.graph, graphNode: '37378+', dy: 55 },
         dx: 120,
         dy: 60,
       },
@@ -576,7 +590,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         0.6,
         'MY2693 skips the Cer1',
         0,
-        25,
+        60,
       ),
       laneCallout(
         'celegans_my2693_illumina',
@@ -584,7 +598,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         0.55,
         'no reads inside; read pairs span it',
         0,
-        20,
+        60,
       ),
     ],
   },
@@ -605,18 +619,18 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       geneCallout(worm, 'sup-35', 'sup-35'),
       // above the gene rows, clear of fbxa-128 and the isoforms chip
       geneCallout(worm, 'pha-1', 'pha-1', 140, -22),
-      // pills stacked in the grey rows under the block, in row order, so no
-      // two leaders cross
-      rowCallout(worm, SUP35_EDGE, 'ECA36', 'ECA36, QX1211: 15.8 kb', 200, 170),
-      rowCallout(worm, SUP35_EDGE, 'XZ1516', 'XZ1516: 27.0 kb', 200, 190),
-      rowCallout(worm, SUP35_EDGE, 'ECA396', 'ECA396: 10.5 kb', 200, 215),
+      // pills stacked in the grey rows under the block, in row order, each
+      // lower one further left, so no leader crosses a pill above it
+      rowCallout(worm, SUP35_EDGE, 'ECA36', 'ECA36, QX1211: 15.8 kb', 260, 165),
+      rowCallout(worm, SUP35_EDGE, 'XZ1516', 'XZ1516: 27.0 kb', 200, 200),
+      rowCallout(worm, SUP35_EDGE, 'ECA396', 'ECA396: 10.5 kb', 140, 235),
       rowCallout(
         worm,
         SUP35_EDGE,
         'DL238',
         'DL238: 6.5 kb, without pha-1',
-        200,
-        245,
+        80,
+        270,
       ),
     ],
   }),
@@ -731,9 +745,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       laneCallout(
         trackId,
         'chrIII:11,125,000',
-        0.77,
+        0.66,
         'DL238: no sup-35, no pha-1',
-        150,
+        -150,
         0,
       ),
     ),
@@ -751,6 +765,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   threadsSpec({
     name: 'pangenome/worm_peel1_threads',
     loc: 'chrI:2,336,001-2,366,000',
+    // without the lanes the cut folds the element's sites and draws it
+    // shorter than the strains' path
+    lanes: true,
     geneHeight: 110,
     graphHeight: 360,
     graphSpan: 30_000,
@@ -918,9 +935,10 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     // the callset colors its cells by allele and its rows by thread, two
     // color systems for three rows the threads already show
     callset: false,
+    graphHeight: 440,
     annotations: [
       loopCallout('ins:13611:10770+', "A1's 10.8 kb and B4's 6.1 kb", 0, -120),
-      loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", -110, 60),
+      loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", 120, -40),
     ],
   }),
   // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb and returns to the

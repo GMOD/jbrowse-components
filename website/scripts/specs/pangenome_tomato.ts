@@ -99,14 +99,24 @@ const csrGraphSpec: ScreenshotSpec = {
       0,
       -60,
     ),
-    csrGraphCallout(CSR_D_NODE, "CSR-D's path: 22 bp in its place", 0, 50),
+    csrGraphCallout(CSR_D_NODE, "CSR-D's path: 22 bp in its place", 0, 90),
   ],
 }
 
+// geneHeight shortens the rows where each holds one row of genes; sb1's rows
+// stack STM3's copies and keep the default.
 function stackSpec(
   id: string,
   rows: Row[],
-  annotations?: Annotation[],
+  {
+    geneHeight,
+    viewportHeight = 1150,
+    annotations,
+  }: {
+    geneHeight?: number
+    viewportHeight?: number
+    annotations?: Annotation[]
+  } = {},
 ): ScreenshotSpec {
   return {
     mode: 'url',
@@ -124,7 +134,7 @@ function stackSpec(
                   assembly === MICROTOM
                     ? STACK_GENES
                     : `tomato_liftoff_${assembly}`,
-                height: 50,
+                ...(geneHeight ? { height: geneHeight } : {}),
               },
             ],
           })),
@@ -140,7 +150,7 @@ function stackSpec(
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 860,
+    viewportHeight,
     ...(annotations ? { annotations } : {}),
   }
 }
@@ -172,6 +182,7 @@ export const pangenomeTomatoSpecs: ScreenshotSpec[] = [
         anchor: {
           selector:
             '.ui-lane-name[title^="CSR-D"] + .ui-track .ui-mark:last-child',
+          alignX: 'right',
         },
         dx: 120,
         dy: 0,
@@ -181,21 +192,25 @@ export const pangenomeTomatoSpecs: ScreenshotSpec[] = [
   csrGraphSpec,
   // The 1.4 kb TS-623 holds and Heinz1706 lacks: the white wedge between them,
   // TS-623's chr11:59,001,300-59,002,760.
-  stackSpec('csr', CSR_ROWS, [
-    {
-      type: 'text',
-      text: 'CSR-D, a 1.4 kb deletion',
-      fontSize: 18,
-      leader: true,
-      anchor: {
-        view: [0, 1],
-        trackId: 'tomato_liftoff_TS-623',
-        loc: 'chr11:59,001,300-59,002,760',
-        fracY: 1,
+  stackSpec('csr', CSR_ROWS, {
+    geneHeight: 50,
+    viewportHeight: 940,
+    annotations: [
+      {
+        type: 'text',
+        text: 'CSR-D, a 1.4 kb deletion',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          view: [0, 1],
+          trackId: 'tomato_liftoff_TS-623',
+          loc: 'chr11:59,001,300-59,002,760',
+          fracY: 1,
+        },
+        dx: 160,
+        dy: 60,
       },
-      dx: 160,
-      dy: 60,
-    },
-  ]),
+    ],
+  }),
   stackSpec('sb1', SB1_ROWS),
 ]
