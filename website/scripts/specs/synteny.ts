@@ -2788,6 +2788,28 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('dotplot_webgl_canvas'),
     readyTimeout: 60000,
+    // grape.peach.anchors: peach chrG1 33-41 Mb pairs 797 times with grape
+    // chr18 over the chromosome and 482 with chr4, nearly all here
+    annotations: [
+      {
+        type: 'text',
+        text: 'main diagonal',
+        fontSize: 16,
+        leader: true,
+        anchor: { hLoc: 'chrG1:33,000,000-41,000,000', vLoc: 'chr18' },
+        dx: -150,
+        dy: -70,
+      },
+      {
+        type: 'text',
+        text: 'another copy',
+        fontSize: 16,
+        leader: true,
+        anchor: { hLoc: 'chrG1:33,000,000-41,000,000', vLoc: 'chr4' },
+        dx: 120,
+        dy: 60,
+      },
+    ],
   },
 
   // A collinear forward run of 21 pairs, about 140 kb on each side, so the
@@ -2837,6 +2859,38 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 60000,
     // any shorter clips the peach gene lane
     viewportHeight: 616,
+    // grape.bed: rna-XM_019224033.1 (chr13 1,199,685-1,201,216) is in no
+    // .anchors pair with this window's peach genes; rna-XM_002278769.4
+    // (1,250,170-1,255,109) is
+    annotations: [
+      {
+        type: 'text',
+        text: 'unpaired gene',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          view: [0, 0],
+          trackId: `${GRAPE}-ncbiRefSeq`,
+          loc: 'chr13:1,200,450',
+          alignY: 'bottom',
+        },
+        dx: 150,
+        dy: 70,
+      },
+      {
+        type: 'text',
+        text: 'one ribbon, one gene pair',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          view: [0, 0],
+          loc: 'chr13:1,252,600',
+          alignY: 'bottom',
+        },
+        dx: -150,
+        dy: 110,
+      },
+    ],
   },
 
   // One-to-one pairs beside depth-2 and depth-3 ones in one window, so the
