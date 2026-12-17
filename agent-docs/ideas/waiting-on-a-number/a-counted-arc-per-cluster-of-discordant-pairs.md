@@ -1,6 +1,6 @@
 ---
 name: a-counted-arc-per-cluster-of-discordant-pairs
-description: Discordant pairs draw no counted mark per cluster. On one chromosome the Aggregate arcs hide a short-read deletion's pairs, and a spike's fixed three-pair floor is noise on deep samples, so it waits on a depth-relative floor; between chromosomes a mate-pair cluster draws N marks and waits on a position rule.
+description: No counted mark per cluster of discordant pairs. On one chromosome a spike's fixed three-pair floor is noise on deep samples, so it waits on a depth-relative floor; between chromosomes a mate-pair cluster draws N marks and waits on a position rule.
 ---
 
 # A counted arc per cluster of discordant pairs

@@ -1,6 +1,6 @@
-// Generates agent-docs/TODO.md's three tables — and the sentence that counts
-// them — from the entries under agent-docs/todo/, one table per
-// `metadata.category`.
+// Generates agent-docs/TODO.md's tables — and the sentence that counts them —
+// from the entries under agent-docs/todo/, one section per `metadata.category`
+// that has entries. An empty category renders no heading at all.
 //
 // This replaced a hand-maintained index and the checker that guarded it. The
 // argument for checking rather than generating was that two of the three
@@ -38,19 +38,25 @@ import { repoRoot } from './paths.ts'
 const TABLES = [
   {
     category: 'ready',
-    marker: 'TODO_READY_INDEX',
+    heading: 'Ready to take',
+    intro:
+      "Checks owed on code that landed in the v5 window come first. The release candidate's two weeks in real use go here the moment a date exists.",
     verb: ['is', 'are'],
     clause: 'ordinary work someone can pick up',
   },
   {
     category: 'visual-call',
-    marker: 'TODO_VISUAL_CALL_INDEX',
+    heading: 'Blocked on a visual call',
+    intro: '',
     verb: ['is', 'are'],
     clause: "blocked on a visual call that is not the implementer's to make",
   },
   {
     category: 'measure-first',
-    marker: 'TODO_MEASURE_FIRST_INDEX',
+    heading:
+      'Measure first: the premise or the cost attribution is unconfirmed',
+    intro:
+      'Only about something v5 itself changed. What gates a build nobody has committed to is a proposal.',
     verb: ['opens', 'open'],
     clause:
       'with an instruction to go measure something, because the premise is not established and building first would be guessing',
@@ -181,20 +187,25 @@ export function writeTodoIndex() {
     }
   }
 
-  const tables = TABLES.flatMap(({ category, marker }) =>
-    rewriteMarkerBlock(
-      marker,
-      byCategory(category).length === 0
-        ? '_No entries._'
-        : markdownTableLines(
-            ['Item', 'Area', 'First move'],
-            byCategory(category).map(e => [
-              `[${e.title}](todo/${e.file})`,
-              e.area,
-              e.firstMove,
-            ]),
-          ).join('\n'),
-    ),
+  const sections = TABLES.filter(
+    ({ category }) => byCategory(category).length > 0,
+  ).map(({ category, heading, intro }) =>
+    [
+      `## ${heading}`,
+      ...(intro ? [wrap(intro).join('\n')] : []),
+      markdownTableLines(
+        ['Item', 'Area', 'First move'],
+        byCategory(category).map(e => [
+          `[${e.title}](todo/${e.file})`,
+          e.area,
+          e.firstMove,
+        ]),
+      ).join('\n'),
+    ].join('\n\n'),
+  )
+  const tables = rewriteMarkerBlock(
+    'TODO_TABLES',
+    sections.length ? sections.join('\n\n') : '_No entries._',
   )
 
   const clauses = TABLES.map(({ category, verb, clause }) => {
