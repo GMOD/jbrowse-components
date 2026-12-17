@@ -177,3 +177,10 @@ test('<JBrowse> takes every prop the snippet passes', () => {
     expect(props).toMatch(new RegExp(`^ {2}${prop}\\??:`, 'm'))
   }
 })
+
+test('the Embed and Notebook panels carry a language class for the highlighter', () => {
+  const html = recipeDialogHtml(recipeOf(linearSpec), 'x')
+  expect(html).toContain('<code class="language-tsx">')
+  expect(html).toContain('<code class="language-python">')
+  expect(html).toContain('<code class="language-bash">')
+})

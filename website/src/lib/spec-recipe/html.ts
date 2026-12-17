@@ -23,11 +23,16 @@ function renderInline(text: string): string {
 // `<code>` text — decoded straight from the figure's link, so what a reader
 // copies is exactly what produced the image above and cannot drift from it.
 // The copy handler is delegated in DocsLayout (the dialog is not hydrated).
-function copyableBlock(text: string, className: string, wrap = ''): string {
+function copyableBlock(
+  text: string,
+  className: string,
+  wrap = '',
+  lang = '',
+): string {
   return [
     `<div class="code-copywrap${wrap ? ` ${wrap}` : ''}">`,
     '<button type="button" class="code-copy">Copy</button>',
-    `<pre class="${className}"><code>${escapeAttr(text)}</code></pre>`,
+    `<pre class="${className}"><code${lang ? ` class="language-${lang}"` : ''}>${escapeAttr(text)}</code></pre>`,
     '</div>',
   ].join('')
 }
@@ -141,7 +146,7 @@ export function panels(recipe: Recipe, id: string, inlineOpens = false): Panel[]
               note(
                 `${cliLead(recipe.cli.missing)} Point each <code>uri</code> at your file${recipe.cli.commands.includes(OWN_FILE) ? ` (replace <code>${OWN_FILE}</code>)` : ''}.`,
               ),
-              copyableBlock(recipe.cli.commands, 'spec-json'),
+              copyableBlock(recipe.cli.commands, 'spec-json', '', 'bash'),
               note(
                 `Run beside <code>config.json</code>, or add <code>--out &lt;dir&gt;</code>.${assembliesNote(recipe.cli.assemblies)}`,
               ),
@@ -158,7 +163,7 @@ export function panels(recipe: Recipe, id: string, inlineOpens = false): Panel[]
               note(
                 'This view in a notebook, with <a href="/docs/jbrowse_anywidget/">jbrowse-anywidget</a>. Swap a track\'s <code>uri</code> for your file.',
               ),
-              copyableBlock(recipe.python, 'spec-python'),
+              copyableBlock(recipe.python, 'spec-python', '', 'python'),
             ].join(''),
           },
         ]
@@ -172,7 +177,7 @@ export function panels(recipe: Recipe, id: string, inlineOpens = false): Panel[]
               note(
                 `This view in your React 19 app, with <a href="/docs/embedded_components/">${EMBED_PACKAGE}</a> and <code>@jbrowse/core</code>. Add your own files to <code>tracks</code>.`,
               ),
-              copyableBlock(recipe.embed, 'spec-json'),
+              copyableBlock(recipe.embed, 'spec-json', '', 'tsx'),
             ].join(''),
           },
         ]
@@ -186,7 +191,7 @@ export function panels(recipe: Recipe, id: string, inlineOpens = false): Panel[]
               note(
                 '<a href="/docs/jbrowse-img/">jbrowse-img</a> draws this view as an SVG, no browser needed. Swap <code>--config</code> or <a href="/docs/jbrowse-img/#track-params">a track</a> for your own.',
               ),
-              copyableBlock(recipe.img.command, 'spec-json'),
+              copyableBlock(recipe.img.command, 'spec-json', '', 'bash'),
               note(
                 'For a PNG, <code>--out figure.png</code> (needs <code>rsvg-convert</code>: <code>apt install librsvg2-bin</code>, <code>brew install librsvg</code>).',
               ),
@@ -201,7 +206,7 @@ export function panels(recipe: Recipe, id: string, inlineOpens = false): Panel[]
         note(
           `The <a href="/docs/urlparams/#session-spec">session spec</a> behind the figure, over <a href="${escapeAttr(recipe.configUrl)}">this config</a>.`,
         ),
-        copyableBlock(recipe.specJson, 'spec-json'),
+        copyableBlock(recipe.specJson, 'spec-json', '', 'json'),
       ].join(''),
     },
   ]
@@ -222,10 +227,10 @@ function agentPanel({ brief, frames, stack, notes }: AgentRecipe): Panel {
       ...(frame.label
         ? [note(`<strong>${escapeAttr(frame.label)}</strong>`)]
         : []),
-      copyableBlock(frame.command, 'spec-json'),
+      copyableBlock(frame.command, 'spec-json', '', 'bash'),
       ...frame.notes.map(text => note(renderInline(text))),
     ]),
-    ...(stack ? [copyableBlock(stack, 'spec-json')] : []),
+    ...(stack ? [copyableBlock(stack, 'spec-json', '', 'bash')] : []),
     ...notes.map(text => note(renderInline(text))),
   ].join('')
   return {
