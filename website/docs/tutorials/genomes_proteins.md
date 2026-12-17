@@ -273,13 +273,14 @@ and choose **Launch → MSA view...**. The dialog opens on its **Orthologs** tab
 - **MSA Algorithm** sets which aligner EBI runs, Clustal Omega by default
 - **BLAST query**, a separate tab, takes a gene with no resolvable symbol
 
-Press **Submit**. The alignment opens below the genome view at residue zoom on
-the N terminus, with a tree on the left and NCBI's conserved domains drawn over
-the residues once NCBI returns them. Choose **View → Zoom → Fit width** (View is
-the eye icon in the alignment's toolbar) to put the whole alignment on screen,
-the zoom at which the domain blocks are readable.
+Press **Submit**. With **Open beside the genome view** ticked, as it is by
+default, the alignment opens beside the genome view at residue zoom on the N
+terminus, with a tree on the left and NCBI's conserved domains drawn over the
+residues once NCBI returns them. Choose **View → Zoom → Fit width** (View is the
+eye icon in the alignment's toolbar) to put the whole alignment on screen, the
+zoom at which the domain blocks are readable.
 
-<Figure src="/img/genomes_msa/launch_sequence.png" caption="The Launch MSA view dialog on its Orthologs tab, then the alignment Submit builds, fit to width, with NCBI's conserved domains as colored blocks." />
+<Figure src="/img/genomes_msa/launch_sequence.png" caption="The Launch MSA view dialog on its Orthologs tab, then the alignment Submit builds, maximized and fit to width, with NCBI's conserved domains as colored blocks." />
 
 ### Read NLRP1's conserved domains on the MSA
 
@@ -319,17 +320,13 @@ Open a figure's live link to load its session, then hover the highlighted codon
 in the genome view: each protein view highlights the residue that codon
 encodes.[^constructs]
 
-<Figure src="/img/protein/brca1_sge_alphamissense.png" caption="BRCA1 around M1775 with measured function scores and AlphaMissense over the genome, each painted onto 1T15 below. Both color the pocket around Met1775 red." />
-
-<Figure src="/img/protein/tp53_scan_alphamissense.png" caption="TP53 around R248 with a CRISPR scan's function scores and AlphaMissense, each painted onto the p53 core on DNA (3KMD) below. Both color the residues around Arg248 red." />
-
 <Figure src="/img/protein/tp53_y220c.png" caption="TP53 codon 220 in a CRISPR scan, above the p53 surface in wild type, Y220C and Y220C with rezatapopt, from one camera. Y220C opens a pocket that the drug fills." />
 
 <Figure src="/img/protein/brca1_m1775r_pocket.png" caption="BRCA1 codon 1775 with function scores and ClinVar, above the BACH1 peptide in its pocket on wild-type BRCA1 and on M1775R, where Arg1775 takes the place of the peptide's phenylalanine." />
 
 <Figure src="/img/protein/snca_e46k.png" caption="SNCA codons 46 and 80, above one layer of the wild-type and E46K α-synuclein fibrils. Glu46 touches Lys80 in wild type; in E46K the two sit on opposite sides of a different fold." />
 
-<Figure src="/img/protein/tp53_r273h.png" caption="TP53 codon 273 in a CRISPR scan, above p53 on DNA in wild type and R273H, from one camera. Arg273 reaches a DNA phosphate; the shorter His273 stops short of it." />
+<Figure src="/img/protein/tp53_r273h.png" caption="TP53 codon 273 in a CRISPR scan, above p53 on DNA in wild type and R273H, from one camera. Arg273 reaches a DNA phosphate; the shorter His273 stops farther from it." />
 
 <Figure src="/img/protein/kras_g12c.png" caption="KRAS codon 12 with its single-base missense changes, above the KRAS surface in wild type, G12C and G12C with sotorasib, from one camera. The drug bonds Cys12 in a pocket under switch II." />
 
@@ -377,7 +374,7 @@ encodes.[^constructs]
   [AlphaFold Protein Structure Database in 2024: providing structure coverage for over 214 million protein sequences](https://doi.org/10.1093/nar/gkad1011)
 
 [^constructs]:
-    Some of these crystals contain engineered mutations. In the TP53 figure,
+    Some of these crystals contain engineered mutations. In the Y220C figure,
     2J1X and 9S9O have the stabilizing M133L, V203A, N239Y and N268D, none of
     them in the pocket. In the KRAS figure, 6OIM has C51S, C80L and C118S, which
     remove the construct's other cysteines a covalent drug could react with.

@@ -313,7 +313,7 @@
     {
       "type": "FeatureTrack",
       "trackId": "cftr-mane",
-      "name": "cftr NM_000492.4 (MANE Select)",
+      "name": "CFTR NM_000492.4 (MANE Select)",
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "FromConfigAdapter",

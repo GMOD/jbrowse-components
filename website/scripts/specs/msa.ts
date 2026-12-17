@@ -192,16 +192,7 @@ export const msaSpecs: ScreenshotSpec[] = [
           { type: 'waitForText', text: 'Protein view...' },
           ...OPEN_LAUNCH_DIALOG,
         ],
-        annotations: [
-          {
-            type: 'box',
-            anchor: {
-              selector:
-                '[role="dialog"] .MuiTextField-root:has(input[type="number"])',
-            },
-          },
-          { type: 'box', anchor: { text: 'Submit' } },
-        ],
+        annotations: [{ type: 'box', anchor: { text: 'Submit' } }],
         viewportHeight: 720,
       },
       {
@@ -219,6 +210,9 @@ export const msaSpecs: ScreenshotSpec[] = [
           { type: 'click', selector: '[data-testid="view_menu"]' },
           { type: 'click', selector: '[role="menuitem"]::-p-text(Zoom)' },
           { type: 'click', text: 'Fit width' },
+          // the domain key would cover the alignment's right-hand columns;
+          // collapsed after the gate, which waits on its `Pyrin_NALPs` row
+          { type: 'click', selector: 'button[title="Collapse key"]' },
           { type: 'delay', ms: 500 },
         ],
         viewportHeight: 700,

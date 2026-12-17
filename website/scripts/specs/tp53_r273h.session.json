@@ -79,10 +79,26 @@
               "value": "#d1007a"
             }
           }
+        },
+        {
+          "site": "C:*",
+          "mark": "cartoon",
+          "encoding": {
+            "color": {
+              "value": "#f28e2b",
+              "name": "DNA"
+            }
+          }
         }
       ],
       "structures": [
         {
+          "filter": [
+            {
+              "field": "chain",
+              "oneOf": ["A", "B"]
+            }
+          ],
           "pdbId": "5mg7",
           "feature": {
             "uniqueId": "NM_000546.6",
@@ -168,6 +184,17 @@
           "userProvidedTranscriptSequence": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGPDEAPRMPEAAPPVAPAPAAPTPAAPAPAPSWPLSSSVPSQKTYQGSYGFRLGFLHSGTAKSVTCTYSPALNKMFCQLAKTCPVQLWVDSTPPPGTRVRAMAIYKQSQHMTEVVRRCPHHERCSDSDGLAPPQHLIRVEGNLRVEYLDDRNTFRHSVVVPYEPPEVGSDCTTIHYNYMCNSSCMGGMNRRPILTIITLEDSSGNLLGRNSFEVRVCACPGRDRRTEEENLRKKGEPHHELPPGSTKRALPNNTSSSPQPKKKPLDGEYFTLQIRGRERFEMFRELNEALELKDAQAGKEPGGSRAHSSHLKSKKGQSTSRHKKLMFKTEGPDSD",
           "connectedViewId": "lgv-TP53"
         }
+      ],
+      "distances": [
+        {
+          "a": "A:273@NH2",
+          "b": "C:16@OP2",
+          "encoding": {
+            "color": {
+              "value": "#111111"
+            }
+          }
+        }
       ]
     },
     {
@@ -225,10 +252,26 @@
               "value": "#d1007a"
             }
           }
+        },
+        {
+          "site": "C:*",
+          "mark": "cartoon",
+          "encoding": {
+            "color": {
+              "value": "#f28e2b",
+              "name": "DNA"
+            }
+          }
         }
       ],
       "structures": [
         {
+          "filter": [
+            {
+              "field": "chain",
+              "oneOf": ["A", "B"]
+            }
+          ],
           "pdbId": "7b49",
           "feature": {
             "uniqueId": "NM_000546.6",
@@ -313,6 +356,17 @@
           },
           "userProvidedTranscriptSequence": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGPDEAPRMPEAAPPVAPAPAAPTPAAPAPAPSWPLSSSVPSQKTYQGSYGFRLGFLHSGTAKSVTCTYSPALNKMFCQLAKTCPVQLWVDSTPPPGTRVRAMAIYKQSQHMTEVVRRCPHHERCSDSDGLAPPQHLIRVEGNLRVEYLDDRNTFRHSVVVPYEPPEVGSDCTTIHYNYMCNSSCMGGMNRRPILTIITLEDSSGNLLGRNSFEVRVCACPGRDRRTEEENLRKKGEPHHELPPGSTKRALPNNTSSSPQPKKKPLDGEYFTLQIRGRERFEMFRELNEALELKDAQAGKEPGGSRAHSSHLKSKKGQSTSRHKKLMFKTEGPDSD",
           "connectedViewId": "lgv-TP53"
+        }
+      ],
+      "distances": [
+        {
+          "a": "A:273@NE2",
+          "b": "C:17@OP2",
+          "encoding": {
+            "color": {
+              "value": "#111111"
+            }
+          }
         }
       ]
     }

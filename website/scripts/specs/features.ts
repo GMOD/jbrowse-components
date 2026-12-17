@@ -483,6 +483,14 @@ export const featuresSpecs: ScreenshotSpec[] = [
           height: 530,
           sideBySide: true,
           zoomToBaseLevel: false,
+          // the export signal's helix side-on, away from the core:
+          // ~/src/protein-figure-builders/gallery/motif_cameras.py
+          camera: {
+            position: [28.719, 37.515, -58.792],
+            target: [6.524, 13.294, -28.04],
+            up: [0.833, -0.5186, 0.1928],
+            mode: 'orthographic',
+          },
           connectedView: {
             assembly: 'hg38',
             // the exon holding the export signal's codons, so their band is
@@ -494,6 +502,9 @@ export const featuresSpecs: ScreenshotSpec[] = [
                 transcripts: { mode: 'representative' },
                 height: 70,
               },
+              // the signal's codons over their ClinVar records, which also
+              // fills the column beside the structure
+              { trackId: 'clinvar_ncbi_hg38', height: 330 },
             ],
           },
         },

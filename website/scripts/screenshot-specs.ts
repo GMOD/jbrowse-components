@@ -84,7 +84,6 @@ import { proteinHbbE6vMsaSpecs } from './specs/protein_figure_hbb_e6v_msa.ts'
 import { proteinHbbE6vPocketSpecs } from './specs/protein_figure_hbb_e6v_pocket.ts'
 import { proteinKrasG12cSpecs } from './specs/protein_figure_kras_g12c.ts'
 import { proteinMetEx14Specs } from './specs/protein_figure_met_ex14.ts'
-import { proteinScanVsAlphaMissenseSpecs } from './specs/protein_figure_scan_vs_alphamissense.ts'
 import { proteinSncaE46kSpecs } from './specs/protein_figure_snca_e46k.ts'
 import { proteinTp53Y220cSpecs } from './specs/protein_figure_tp53_y220c.ts'
 import { proteinStructuresSpecs } from './specs/protein_structures.ts'
@@ -124,7 +123,6 @@ export const specs: ScreenshotSpec[] = [
   ...featuresSpecs,
   ...proteinStructuresSpecs,
   ...proteinVariantSpecs,
-  ...proteinScanVsAlphaMissenseSpecs,
   ...proteinTp53Y220cSpecs,
   ...proteinGallerySpecs,
   ...proteinKrasG12cSpecs,

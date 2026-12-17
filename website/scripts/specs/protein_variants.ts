@@ -361,6 +361,18 @@ function sod1Session(options: SessionOptions) {
 const AGL11_SESSION = readSession('protein_browser_agl11.session.json')
 const GRAPE_GENES = 'GCF_030704535.1-ncbiRefSeqCurated'
 const AGL11_R197 = 'chr18:32,255,718'
+// The model's C-terminal helix side-on, residues 182-212 across the frame:
+// ~/src/protein-figure-builders/gallery/motif_cameras.py
+const AGL11_ON_HELIX: SessionJson = (() => {
+  const session = structuredClone(AGL11_SESSION)
+  session.views[2]!.camera = {
+    position: [85.938, 42.293, -102.2],
+    target: [49.809, 31.465, -77.655],
+    up: [-0.0985, 0.9559, 0.2766],
+    mode: 'orthographic',
+  }
+  return session
+})()
 
 const HG38_GENES = 'hg38-ncbiRefSeqSelect'
 const HG38_GENE_TRACK = { trackId: HG38_GENES, height: 60 }
@@ -725,7 +737,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'protein/agl11_codon_hover',
     url: linkedSession(
-      AGL11_SESSION,
+      AGL11_ON_HELIX,
       'https://jbrowse.org/hubs/genark/GCF/030/704/535/GCF_030704535.1/config.json',
       'AGL11 orthologs',
       { row: 'wine_grape_query', start: 182, end: 212 },
@@ -735,7 +747,14 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
       },
     ),
     ...READY,
-    actions: hoverAlignment({ dy: 24 }),
+    hideSelectors: [
+      ...READY.hideSelectors,
+      // react-msaview's load-warnings badge, about rows whose names did not
+      // resolve, which the figure does not discuss
+      'button[aria-label="Dismiss warnings"]',
+    ],
+    // the session's camera frames the helix, so no Reset Zoom
+    actions: hoverAlignment({ dy: 24 }).slice(RESET_ZOOM.length),
     annotations: [
       codonCallout(
         'Codon 197, CGC in Pinot Noir',

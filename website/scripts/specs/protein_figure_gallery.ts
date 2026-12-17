@@ -36,6 +36,7 @@ function gallerySpec({
   panels,
   viewportWidth = 1800,
   viewportHeight = 1150,
+  hide = [],
   annotations,
 }: {
   name: string
@@ -43,6 +44,7 @@ function gallerySpec({
   panels: { id: string; pill: string }[]
   viewportWidth?: number
   viewportHeight?: number
+  hide?: string[]
   annotations: Annotation[]
 }): ScreenshotSpec {
   return {
@@ -59,6 +61,7 @@ function gallerySpec({
       '.msp-background-tasks',
       '.msp-highlight-info',
       '[data-testid="header-alignment-quality"]',
+      ...hide,
     ],
     tooltip: 'hide',
     viewportWidth,
@@ -125,7 +128,10 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       { id: 'protein-TP53-5mg7', pill: 'WILD TYPE' },
       { id: 'protein-TP53-7b49', pill: 'R273H' },
     ],
-    viewportHeight: 1195,
+    viewportHeight: 1215,
+    // the highlight's residue labels go to the nearest visible copy, another
+    // molecule of the assembly; the callouts and distances name the contact
+    hide: ['[data-testid="protein-view-highlight-labels"]'],
     annotations: [
       {
         type: 'legend',
@@ -185,7 +191,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       { id: 'protein-F5-9mov', pill: 'FACTOR Va + ACTIVATED PROTEIN C' },
     ],
     viewportWidth: 1600,
-    viewportHeight: 1265,
+    viewportHeight: 1285,
     annotations: [
       callout(
         'rs6025, the Leiden change: the top hit',
