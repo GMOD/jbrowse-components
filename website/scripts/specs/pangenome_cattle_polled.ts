@@ -228,44 +228,47 @@ export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
     // split reads in his top rows.
     annotations: [
       callout(
-        "Sire's split reads end at the segment's end",
+        'Split reads end here',
         { trackId: SIRE, loc: 'chr1:2,709,243', fracY: 0.35 },
-        200,
+        -230,
         10,
       ),
       callout(
-        '...and restart at its start',
+        '...and restart here',
         { trackId: SIRE, loc: 'chr1:2,629,116', fracY: 0.35 },
-        -200,
+        230,
         10,
       ),
-      callout(
-        "Dam's and calf's reads run straight through",
-        { trackId: DAM, loc: 'chr1:2,690,000', fracY: 0.45 },
-        250,
-        40,
-      ),
+      {
+        ...callout(
+          'Dam and calf: reads run straight through',
+          { trackId: DAM, loc: 'chr1:2,690,000', fracY: 0.45 },
+          -250,
+          30,
+        ),
+        maxWidth: 380,
+      },
     ],
   },
   {
     ...trioFigure('pangenome/bovine_polled_joins', JOINS_WINDOW),
     annotations: [
       callout(
-        "Split reads end at the segment's end",
+        'Split reads end here',
         { view: 0, trackId: SIRE, loc: 'chr1:2,709,243', fracY: 0.35 },
-        -230,
-        40,
+        220,
+        -35,
       ),
       callout(
-        '...and restart at its start',
+        '...and restart here',
         { view: 0, trackId: SIRE, loc: 'chr1:2,629,116', fracY: 0.35 },
-        230,
-        40,
+        -220,
+        45,
       ),
       callout(
         "Dam's reads run straight through",
         { view: 0, trackId: DAM, loc: 'chr1:2,709,243', fracY: 0.5 },
-        230,
+        330,
         0,
       ),
     ],

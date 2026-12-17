@@ -105,8 +105,8 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
         'bovine_lanes_hspa1a',
         'chr23:27,521,000',
         0.34,
-        -60,
-        -90,
+        130,
+        -70,
       ),
     ],
   },
@@ -152,7 +152,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'Gaur alone: the 17 kb deletion',
+        text: 'Gaur alone: 17 kb deletion',
         leader: true,
         fontSize: 18,
         anchor: {
@@ -160,8 +160,8 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
           row: 'Gaur',
           loc: 'chr5:98,600,000',
         },
-        dx: 330,
-        dy: 30,
+        dx: 260,
+        dy: 40,
       },
       callout(
         "Gaur's lane skips both genes",
