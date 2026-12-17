@@ -10,6 +10,7 @@ const ANCHOR_KEYS = new Set(
     graphNode: 0,
     feature: 0,
     row: 0,
+    lane: 0,
     hLoc: 0,
     vLoc: 0,
     residue: 0,
@@ -105,18 +106,21 @@ function anchorProblem({
   residue,
   feature,
   row,
+  lane,
   trackId,
 }: AnnotationAnchor) {
   return feature !== undefined && trackId === undefined
     ? `a feature anchor needs the trackId of the track that drew "${feature}"`
     : row !== undefined && trackId === undefined
       ? `a row anchor needs the trackId of the track that drew row "${row}"`
-      : ((loc === undefined
-          ? undefined
-          : thrown(() => parseAnnotationLocus(loc))) ??
-        (residue === undefined
-          ? undefined
-          : thrown(() => parseResidue(residue))))
+      : lane !== undefined && trackId === undefined
+        ? `a lane anchor needs the trackId of the multi-way synteny track that drew lane "${lane}"`
+        : ((loc === undefined
+            ? undefined
+            : thrown(() => parseAnnotationLocus(loc))) ??
+          (residue === undefined
+            ? undefined
+            : thrown(() => parseResidue(residue))))
 }
 
 const anchorProblems = (a: Annotation) =>

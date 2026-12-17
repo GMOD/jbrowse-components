@@ -8,6 +8,7 @@ import { assertValidAnnotations } from './annotationSpec.ts'
 import { dotplotAnchorRect } from './dotplotAnchor.ts'
 import { featureRect } from './featureAnchor.ts'
 import { graphNodeRect } from './graphAnchor.ts'
+import { laneRect } from './laneAnchor.ts'
 import { rowRect } from './rowAnchor.ts'
 import { residueRect } from './structureAnchor.ts'
 
@@ -56,11 +57,13 @@ async function withRegion(
         ? await featureRect(page, resolved, anchor.feature)
         : anchor.row
           ? await rowRect(page, resolved, anchor.row)
-          : isDotplot
-            ? await dotplotAnchorRect(page, anchor, wrapBase)
-            : anchor.residue
-              ? await residueRect(page, anchor, anchor.residue, fit)
-              : undefined,
+          : anchor.lane
+            ? await laneRect(page, resolved, anchor.lane)
+            : isDotplot
+              ? await dotplotAnchorRect(page, anchor, wrapBase)
+              : anchor.residue
+                ? await residueRect(page, anchor, anchor.residue, fit)
+                : undefined,
   }
 }
 

@@ -70,6 +70,16 @@ export interface AnnotationAnchor {
   // Resolved by the caller (`rowAnchor.ts`) through the display's own row
   // geometry.
   row?: string
+  // a lane of the `trackId` multi-way synteny track (the LGV synteny lanes
+  // track), by its genome's assembly name or the label its header shows
+  // (`Gorilla`). The resolved rect is the strip the lane's genes and baseline
+  // take, across the `loc` where one is given: the view's coordinates, as for
+  // every anchor, so the anchor column the lane's record sits under. A name
+  // matching more than one lane is a miss, as is a lane scrolled out of
+  // sight. With `fracY` the strip collapses to a
+  // line at that fraction of its height. Resolved by the caller
+  // (`laneAnchor.ts`) through the display's own lane stack.
+  lane?: string
   // the two axes of a DotplotView, as `4A` (the whole chromosome) or
   // `4A:1-5,000,000`. The resolved rect is the grid cell the pair makes, which
   // for two bare refNames is the box an off-diagonal block sits in. Naming one
@@ -628,6 +638,7 @@ export function drawAnnotationOverlay(
       anchor.graphNode !== undefined ||
       anchor.feature !== undefined ||
       anchor.row !== undefined ||
+      anchor.lane !== undefined ||
       anchor.hLoc !== undefined ||
       anchor.vLoc !== undefined ||
       anchor.residue !== undefined
