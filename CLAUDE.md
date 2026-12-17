@@ -38,12 +38,10 @@ exists, the rule leaves this file — lint (`no-restricted-syntax` in
 
 ## Names
 
-- **Main thread**: user-supplied refName text goes through
-  `getCanonicalRefName2`, since `getCanonicalRefName` throws before the aliases
-  load; a display reading its own state uses `canonicalizeViewRefName`
+- **Main thread**: user-typed refNames go through `getCanonicalRefName2`, a
+  display's own state through `canonicalizeViewRefName`
   (`reference/REFNAME_NAMESPACES.md`).
-- **Worker side, use `regions[]` as given** — `renameRegionsIfNeeded` already
-  renamed them.
+- **Worker side, use `regions[]` as given**: they arrive renamed.
 - An assembly name off a track config must be canonical
   (`canonicalAssemblyNames`) **and** present (`assemblyManager.has`)
   (`reference/VIEW_INIT.md`). Compare two with `isSameAssemblyName`
@@ -53,18 +51,14 @@ exists, the rule leaves this file — lint (`no-restricted-syntax` in
 
 ## Tooling
 
-- **`pnpm verify`, then the changed code's own suites.** `npx jest <file>` for a
-  named test file or two; `pnpm test-related` when you cannot name the blast
-  radius, reading `-- --listTests` first, or `jb-test` where it is installed,
-  since a hook refuses `test-related` there. `reference/TEST_INFRASTRUCTURE.md`.
+- **`pnpm verify`, then the changed code's own suites**: `npx jest <file>`, or
+  `pnpm test-related` (read `-- --listTests` first) when you cannot name the
+  blast radius. `reference/TEST_INFRASTRUCTURE.md`.
 - **The `jbrowse-web` jest project is CI's**, snapshot changes included —
   `pnpm test-ci` runs it on push, and a red there gets fixed forward.
-- **Prove a memo sabotage with `NO_RC=1 npx jest <file>`** — the React Compiler
-  stands in for a missing memo under `pnpm test`.
 - `pnpm autogen` answers any "X is out of date", and only that. **Land without
   running it** — pre-push regenerates and commits.
 - Removing a plugin export, session member or extension point fails quietly:
   `reference/PLUGIN_ABI_STABILITY.md`.
-- Deploy demos with `scripts/deploy-demo.sh`.
 - **Examples, demo configs, tests and CI fetch from copies hosted on
   jbrowse.org**, Ensembl data included — Ensembl's outages turn main red.
