@@ -251,9 +251,10 @@ tabix -f -C -p bed mouse-mm39-minigraph.bubbles.bed.gz
 
 The walk file comes from one more mapping of each strain onto the graph, a
 chromosome at a time. `--vc` writes each alignment's path as segment ids, and
-`gfa-to-tabix from-gaf` turns each contig's alignments into walks. A walk starts
-where the alignment puts its first node, its other nodes follow by their
-lengths, and it ends where the contig and the graph part by more than 1 kb.
+`gfa-to-tabix from-gaf` turns each alignment into one walk. An insertion or
+deletion of 50 bp or more that only the alignment has goes into the walk file's
+graph too, an insertion as a node with a length and no bases. A walk ends where
+its alignment does, mostly in repeat arrays.
 
 <!-- from: scripts/build_mouse_pangenome.sh -->
 

@@ -114,15 +114,23 @@ Files
                                             graph with minigraph -cxasm --vc,
                                             the segment ids renumbered as the
                                             joined graph numbers them, turned
-                                            into walks by gfa-to-tabix 5.2.0
+                                            into walks by gfa-to-tabix 6.1.0
                                             from-gaf and --walks --refs mm39.
                                             GfaTabixAdapter takes the prefix
                                             mouse-mm39-minigraph.mm39 as
-                                            walksUri. A walk breaks where the
-                                            contig and the graph part by more
-                                            than 1 kb, so in a repeat array a
+                                            walksUri. A walk is one alignment,
+                                            and breaks where that ends, mostly
+                                            in a repeat array, so there a
                                             path's strain count is a lower
-                                            bound
+                                            bound. Indels of 50 bp and over
+                                            that only an alignment has are in
+                                            this file's graph and not in the
+                                            rGFA, with some smaller ones, so
+                                            its ids from 210,000,002 up and its
+                                            lengths of cut nodes are its own.
+                                            Replaced 2026-12-17: the file
+                                            before it split walks at indels
+                                            that added up to 1 kb
 
 Retired files
 -------------

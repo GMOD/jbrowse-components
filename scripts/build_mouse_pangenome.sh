@@ -34,7 +34,7 @@
 #
 # Requires: curl, gzip, samtools, bgzip + tabix (htslib), minigraph, gfatools,
 #           gawk (as `awk`), sort, flock, xargs, perl, python3, node (npx) and
-#           gfa-to-tabix 5.3.0 or later
+#           gfa-to-tabix 6.1.0 or later
 # Usage:    bash scripts/build_mouse_pangenome.sh [outdir]
 #           THREADS=8 JOBS=2 MEM_FLOOR_GB=30 bash scripts/build_mouse_pangenome.sh
 #
@@ -309,9 +309,8 @@ echo "=== coarse tier: variants under 10 kb folded into the reference ==="
 echo "=== walks: map each strain onto its chromosome's graph once more, as segment ids ==="
 # minigraph's rGFA has no W lines, so --vc writes each alignment's path as
 # segment ids, renumbered as the concatenation numbers them, and
-# `gfa-to-tabix from-gaf` turns the alignments into W lines: each node at the
-# contig position its alignment's CIGAR gives, a new W line where the contig
-# and the nodes part by more than 1 kb, and mm39's walk from its rank-0
+# `gfa-to-tabix from-gaf` turns each alignment into one W line, its indels of
+# 50 bp and over added to the graph, and takes mm39's walk from its rank-0
 # segments.
 walk_one() {
   c=$1 s=$2 out="walks/$1/$2.gaf"
