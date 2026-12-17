@@ -195,7 +195,6 @@
     "@jbrowse/core/util#isGeneLikeType",
     "@jbrowse/core/util#isSessionWithAddSessionTrack",
     "@jbrowse/core/util#isSessionWithDeleteTrackConf",
-    "@jbrowse/core/util#isSessionWithSessionTracks",
     "@jbrowse/core/util#notEmpty",
     "@jbrowse/core/util#shorten2",
     "@jbrowse/core/util#statusProgressLabel",
