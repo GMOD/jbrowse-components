@@ -378,7 +378,7 @@ export const proteinVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 4000,
-        say: 'UniProt features, AlphaFold scores and ClinVar by residue',
+        say: 'UniProt, AlphaFold and ClinVar tracks, by residue',
       },
     ],
     tailMs: 3000,
