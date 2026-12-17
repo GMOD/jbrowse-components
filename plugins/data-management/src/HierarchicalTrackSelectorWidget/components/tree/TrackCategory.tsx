@@ -30,7 +30,7 @@ import { useMenuGuardedClick } from './useMenuGuardedClick.ts'
 
 import type { HierarchicalTrackSelectorModel } from '../../model.ts'
 import type {
-  ResolvedCategoryMode,
+  CategoryMode,
   TreeCategoryNode,
   TreeTrackNode,
 } from '../../types.ts'
@@ -164,15 +164,15 @@ function removeConnectionMenuItems(
     : []
 }
 
-// Reads the *stored* mode rather than the resolved one, so a folder that an
-// active filter has forced open still offers "Show as list". A top-level group
+// Reads the mode before a filter forces it open, so a folder that an active
+// filter has forced open still offers "Show as list". A top-level group
 // row (a connection, or the config's own tracks) is what lazily loads a
 // connection when clicked, so it can never become a folder.
 function folderModeMenuItems(
   model: HierarchicalTrackSelectorModel,
   item: TreeCategoryNode,
 ) {
-  const isFolder = model.categoryMode.get(item.id) === 'folder'
+  const isFolder = model.categoryModeOf(item.id) === 'folder'
   return item.nestingLevel > 0
     ? [
         {
@@ -385,7 +385,7 @@ const TrackCategory = observer(function TrackCategory({
 }: {
   item: TreeCategoryNode
   model: HierarchicalTrackSelectorModel
-  mode: ResolvedCategoryMode
+  mode: CategoryMode
 }) {
   return mode === 'folder' ? (
     <FolderCategoryLabel item={item} model={model} />

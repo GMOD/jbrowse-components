@@ -22,8 +22,6 @@ import { generateHierarchy } from './generateHierarchy.ts'
 import { sortSources, treeOrder } from './sortUtils.ts'
 import {
   categoryId,
-  findSubCategories,
-  findTopLevelCategories,
   getAllTrackNodes,
   hintField,
   trackNodeSourceFor,
@@ -31,7 +29,6 @@ import {
 
 import type {
   CategoryMode,
-  ResolvedCategoryMode,
   TrackGroup,
   TreeNode,
   TreeRow,
@@ -56,7 +53,8 @@ const listGroupNames = {
   recent: 'Recently used tracks',
 } as const
 
-type CategoryModes = ReadonlyMap<string, CategoryMode>
+// a category's mode before a filter forces it open, by id
+type ModeOf = (id: string) => CategoryMode
 
 function recentlyUsedK(assemblyNames: string[]) {
   return configScopedKey('recentlyUsedTracks', assemblyNames)
@@ -86,15 +84,17 @@ export function isFilterForcedOpen(item: TreeNode, filterActive: boolean) {
   return filterActive && !(item.type === 'category' && item.defaultCollapsed)
 }
 
-// A category is expanded unless the user put it in a mode, or it defaults
-// collapsed (dormant connection categories)
+// A dormant connection's category is collapsed, whatever was stored for it,
+// since expanding it is what loads it (see toggleCategory)
 function resolveCategoryMode(
   item: TreeNode,
-  modes: CategoryModes,
+  modeOf: ModeOf,
   filterActive: boolean,
-): ResolvedCategoryMode {
+): CategoryMode {
   return item.type === 'category' && !isFilterForcedOpen(item, filterActive)
-    ? (modes.get(item.id) ?? (item.defaultCollapsed ? 'collapsed' : 'expanded'))
+    ? item.defaultCollapsed
+      ? 'collapsed'
+      : modeOf(item.id)
     : 'expanded'
 }
 
@@ -103,14 +103,14 @@ function resolveCategoryMode(
 // doesn't resolve it a second time
 function sortedTreeChildren(
   items: TreeNode[],
-  modes: CategoryModes,
+  modeOf: ModeOf,
   filterActive: boolean,
 ) {
-  const tracks: { item: TreeNode; mode: ResolvedCategoryMode }[] = []
+  const tracks: { item: TreeNode; mode: CategoryMode }[] = []
   const folders: typeof tracks = []
   const categories: typeof tracks = []
   for (const item of items) {
-    const mode = resolveCategoryMode(item, modes, filterActive)
+    const mode = resolveCategoryMode(item, modeOf, filterActive)
     if (item.type === 'track') {
       tracks.push({ item, mode })
     } else if (mode === 'folder') {
@@ -129,7 +129,7 @@ function sortedTreeChildren(
 // expandable (non-folder) category gets the taller accordion styling.
 function buildRows(
   children: TreeNode[],
-  modes: CategoryModes,
+  modeOf: ModeOf,
   filterActive: boolean,
 ) {
   const rows: TreeRow[] = []
@@ -137,7 +137,7 @@ function buildRows(
   function walk(items: TreeNode[], depth: number) {
     for (const { item, mode } of sortedTreeChildren(
       items,
-      modes,
+      modeOf,
       filterActive,
     )) {
       const accordion = item.type === 'category' && mode !== 'folder'
@@ -222,9 +222,10 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
       selectedTrackIds: [] as string[],
       /**
        * #volatile
-       * per-category rendering mode; absent means expanded. Collapsed and
-       * folder are mutually exclusive by construction, so un-foldering a
-       * category can't reveal a stale collapse underneath it
+       * the user's own per-category modes, where they differ from the
+       * config's default (defaultCategoryModes). Collapsed and folder are
+       * mutually exclusive by construction, so un-foldering a category can't
+       * reveal a stale collapse underneath it
        */
       categoryMode: observable.map<string, CategoryMode>(),
       /**
@@ -509,25 +510,6 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
     .actions(self => ({
       /**
        * #action
-       * the single gate on accordion state: a folder is a mode the user picked,
-       * not an accordion that happens to be shut, so every collapse/expand —
-       * one row, a bulk menu item, or "expand all" — passes it by
-       */
-      setCategoryCollapsed(id: string, collapsed: boolean) {
-        if (self.categoryMode.get(id) !== 'folder') {
-          self.setCategoryMode(id, collapsed ? 'collapsed' : undefined)
-        }
-      },
-      /**
-       * #action
-       * folder and collapsed are the same slot, so leaving folder mode always
-       * yields an expanded category
-       */
-      setFolderCategory(id: string, isFolder: boolean) {
-        self.setCategoryMode(id, isFolder ? 'folder' : undefined)
-      },
-      /**
-       * #action
        * shows or hides a track, recording one it showed as recently used
        */
       async toggleTrack(trackId: string) {
@@ -694,6 +676,69 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
         },
       }
     })
+    .views(self => ({
+      /**
+       * #getter
+       * the ids of every group's top-level categories, and of the categories
+       * below them that directly hold a track
+       */
+      get categoryLevels() {
+        const topLevel = new Set<string>()
+        const sub = new Set<string>()
+        for (const { id, tracks } of self.allTracks) {
+          for (const { categories } of tracks) {
+            if (categories.length > 0) {
+              topLevel.add(categoryId(id, categories[0]!))
+            }
+            if (categories.length > 1) {
+              sub.add(categoryId(id, categories.join(',')))
+            }
+          }
+        }
+        return { topLevel, sub }
+      },
+      /**
+       * #getter
+       * the mode the config gives each category it doesn't leave expanded,
+       * by id. Derived from the current tracks, so a category that appears
+       * later, or a connection's once it loads, gets its default too
+       */
+      get defaultCategoryModes() {
+        const session = getSession(self)
+        const conf = (...path: string[]) =>
+          getConf(session, ['hierarchical', ...path]) as unknown
+        const inMainGroup = (paths: unknown) =>
+          (paths as string[]).map(path => categoryId(mainGroupId, path))
+        const collapsed = [
+          ...(conf('defaultCollapsed', 'topLevelCategories')
+            ? this.categoryLevels.topLevel
+            : []),
+          ...(conf('defaultCollapsed', 'subCategories')
+            ? this.categoryLevels.sub
+            : []),
+          ...inMainGroup(conf('defaultCollapsed', 'categoryNames')),
+        ]
+        return new Map<string, CategoryMode>([
+          ...collapsed.map(id => [id, 'collapsed'] as const),
+          // last, so a folder wins over a collapse of the same category
+          ...inMainGroup(conf('defaultFolderCategories')).map(
+            id => [id, 'folder'] as const,
+          ),
+        ])
+      },
+      /**
+       * #method
+       * a category's mode before a filter forces it open: the user's own
+       * choice, else the config's default
+       */
+      categoryModeOf(id: string): CategoryMode {
+        return (
+          self.categoryMode.get(id) ??
+          this.defaultCategoryModes.get(id) ??
+          'expanded'
+        )
+      },
+    }))
     .views(self => ({
       /**
        * #getter
@@ -901,7 +946,7 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
       get rows() {
         return buildRows(
           self.hierarchy.children,
-          self.categoryMode,
+          id => self.categoryModeOf(id),
           self.filterActive,
         )
       },
@@ -967,23 +1012,50 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
         return stats
       },
     }))
+    .actions(self => {
+      // only a choice that differs from the config's default is stored, so
+      // a later change to the config reaches every category the user left
+      function choose(id: string, mode: CategoryMode) {
+        const fallback = self.defaultCategoryModes.get(id) ?? 'expanded'
+        self.setCategoryMode(id, mode === fallback ? undefined : mode)
+      }
+      return {
+        /**
+         * #action
+         * the single gate on accordion state: a folder is a mode, not an
+         * accordion that happens to be shut, so every collapse/expand — one
+         * row, a bulk menu item, or "expand all" — passes it by
+         */
+        setCategoryCollapsed(id: string, collapsed: boolean) {
+          if (self.categoryModeOf(id) !== 'folder') {
+            choose(id, collapsed ? 'collapsed' : 'expanded')
+          }
+        },
+        /**
+         * #action
+         * folder and collapsed are the same slot, so leaving folder mode
+         * always yields an expanded category
+         */
+        setFolderCategory(id: string, isFolder: boolean) {
+          choose(id, isFolder ? 'folder' : 'expanded')
+        },
+      }
+    })
     .actions(self => ({
       /**
        * #action
        */
       collapseSubCategories() {
-        for (const path of findSubCategories(self.hierarchy.children)) {
-          self.setCategoryCollapsed(path, true)
+        for (const id of self.categoryLevels.sub) {
+          self.setCategoryCollapsed(id, true)
         }
       },
       /**
        * #action
        */
       collapseTopLevelCategories() {
-        for (const trackGroups of self.hierarchy.children) {
-          for (const path of findTopLevelCategories(trackGroups.children)) {
-            self.setCategoryCollapsed(path, true)
-          }
+        for (const id of self.categoryLevels.topLevel) {
+          self.setCategoryCollapsed(id, true)
         }
       },
       /**
@@ -991,11 +1063,9 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
        * expanding a dormant connection's category loads the connection
        */
       toggleCategory(id: string) {
-        const mode = self.categoryMode.get(id)
         const group = self.allTracks.find(g => g.id === id)
-        const collapsed = mode
-          ? mode === 'collapsed'
-          : !!group?.defaultCollapsed
+        const collapsed =
+          !!group?.defaultCollapsed || self.categoryModeOf(id) === 'collapsed'
         self.setCategoryCollapsed(id, !collapsed)
         if (collapsed && group?.connectionId !== undefined) {
           getSession(self).hydrateConnection?.(group.connectionId)
@@ -1014,59 +1084,23 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
         return view ? `${assemblyNames.join(',')}|${view.type}` : ''
       }
 
-      // One in-memory mode per category, persisted as the two lists it shipped
-      // as, so an older build reads back what this one wrote
+      // The user's modes, persisted as the two lists they shipped as, so an
+      // older build reads back what this one wrote: an expanded entry is
+      // `[id, false]`, which an older build drops or reads as expanded
       function loadCategoryModes(assemblyNames: string[], viewType: string) {
-        const session = getSession(self)
-        const savedCollapsed = localStorageGetJSON<
-          [string, boolean][] | undefined
-        >(scopedK('collapsedCategories', assemblyNames, viewType), undefined)
-        const savedFolders = localStorageGetJSON<string[] | undefined>(
-          scopedK('folderCategories', assemblyNames, viewType),
-          undefined,
-        )
-
         self.clearCategoryModes()
-        if (savedCollapsed) {
-          for (const [id, collapsed] of savedCollapsed) {
-            self.setCategoryCollapsed(id, collapsed)
-          }
-        } else {
-          if (
-            getConf(session, [
-              'hierarchical',
-              'defaultCollapsed',
-              'topLevelCategories',
-            ])
-          ) {
-            self.collapseTopLevelCategories()
-          }
-          if (
-            getConf(session, [
-              'hierarchical',
-              'defaultCollapsed',
-              'subCategories',
-            ])
-          ) {
-            self.collapseSubCategories()
-          }
-          for (const elt of getConf(session, [
-            'hierarchical',
-            'defaultCollapsed',
-            'categoryNames',
-          ])) {
-            self.setCategoryCollapsed(categoryId(mainGroupId, elt), true)
-          }
+        for (const [id, collapsed] of localStorageGetJSON<[string, boolean][]>(
+          scopedK('collapsedCategories', assemblyNames, viewType),
+          [],
+        )) {
+          self.setCategoryMode(id, collapsed ? 'collapsed' : 'expanded')
         }
         // applied last: folder wins over a collapse recorded for the same
         // category, the two can't both be in effect
-        const folders =
-          savedFolders ??
-          getConf(session, ['hierarchical', 'defaultFolderCategories']).map(
-            (elt: string) => categoryId(mainGroupId, elt),
-          )
-        for (const id of folders) {
-          self.setFolderCategory(id, true)
+        for (const id of localStorageGetStringArray(
+          scopedK('folderCategories', assemblyNames, viewType),
+        )) {
+          self.setCategoryMode(id, 'folder')
         }
       }
 
@@ -1147,8 +1181,8 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
               localStorageSetJSON(
                 scopedK('collapsedCategories', assemblyNames, view.type),
                 modes
-                  .filter(([, m]) => m === 'collapsed')
-                  .map(([id]) => [id, true]),
+                  .filter(([, m]) => m !== 'folder')
+                  .map(([id, m]) => [id, m === 'collapsed']),
               )
               localStorageSetJSON(
                 scopedK('folderCategories', assemblyNames, view.type),
