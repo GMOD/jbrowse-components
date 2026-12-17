@@ -71,6 +71,13 @@ believed in this repo.
   pass the file. In a module a bench can reach, declare the field and assign it
   in the constructor body.
 
+- **`Runtime.getHeapUsage`, what `memstress.ts` reports as its floor, does not
+  count external ArrayBuffers**, where the range cache's bytes live: it
+  reported 7.3 MB for a worker holding 214.7 MB. Only a heap snapshot sees that
+  layer; stream it rather than `JSON.parse` it, since a 300 MB heap serializes
+  past V8's maximum string length. `memstress` also runs on volvox, a few MB
+  end to end, too small to show a cache.
+
 ## Measuring on a contended box
 
 Other agents run `tsc` concurrently, so load average often sits far above core
@@ -81,6 +88,29 @@ change as a 2.2x win that an interleaved A/B put at zero.
 - `website/scripts/ab-compare.ts` interleaves two prebuilt `build/` trees. For a
   source A/B, `git worktree add --detach <dir> <sha>` and install it to run jest
   in both trees ([WORKTREES.md](WORKTREES.md) §"A fresh worktree").
+
+## The jb2bench_link memory corpus
+
+The memory probes in `products/jbrowse-web/browser-tests/` (`rangecache-probe.ts`,
+`rangecache-budget.ts`, `memsticky.ts`) read `test_data/jb2bench_link/mem_config.json`.
+That directory is gitignored: hundreds of MB of BAM, generated rather than
+downloaded. Hard-link (a symlink 404s under `serve-handler`) from a
+[jb2bench](https://github.com/cmdcolin/jb2bench) data directory:
+
+```
+mkdir -p test_data/jb2bench_link && cd test_data/jb2bench_link
+for f in hg19mod.fa hg19mod.fa.fai 1000x.shortread.bam 1000x.shortread.bam.bai \
+         1000x.longread.bam 1000x.longread.bam.bai; do ln ../../../jb2bench/data/$f .; done
+```
+
+Then write a `mem_config.json` beside them with an `hg19mod` assembly
+(`IndexedFastaAdapter` over that fa/fai, one contig, `chr22_mask`, 250001 bp)
+and an `AlignmentsTrack` per BAM whose `BamAdapter` carries
+`"fetchSizeLimit": 20000000`, so a 12 kb window of 1000x coverage loads. Build
+`products/jbrowse-web` first; the probes serve `build/`. A cache-budget run
+uses `LocalFile` with `cacheIdleTimeoutMs: 0`, so the idle sweep cannot pass for
+the budget, and measures working sets with the budget off, or `totalSize`
+reports what survived eviction rather than what the query needed.
 
 ## Whole-app benchmarks against released JBrowse
 

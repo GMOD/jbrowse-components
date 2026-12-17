@@ -26,8 +26,9 @@
 // 3-minute sweep but not this module's 15, which is the asymmetry ADR-059 argues
 // for: C was 73.5 MB when the two matched, and is 0.0 MB now.
 //
-// Needs test_data/jb2bench_link and a built products/jbrowse-web; ADR-059 has the
-// setup, since that directory is gitignored.
+// Needs test_data/jb2bench_link and a built products/jbrowse-web;
+// agent-docs/reference/BENCHMARKING.md has the setup, since that directory is
+// gitignored.
 // Env: HEADLESS=0, TRACK, WINDOWS, WIN_KB, LABEL, SKIP_IDLE=1.
 import { encodeSessionSpec } from '@jbrowse/browser-test-utils'
 

@@ -59,14 +59,9 @@ joined by a mate link apart from the rows joined by a split.
 
 ## Measurements
 
-- **Layout time**, `plugins/alignments/benches/chainJoin.bench.ts`'s chain
-  layout on ada (load 9 to 13), three runs interleaved with main's, min and
-  range in ms: 1 region of 100k paired reads 42.4 (42.4-48.5) before, 44.1
-  (44.1-49.5) after; 8 regions of 200k 247.8 (247.8-272.2) and 229.8
-  (229.8-277.7). `--long`: 1 region of 20k molecules 17.1 (17.1-31.7) and 17.8
-  (17.8-23.7); 8 regions of 40k 39.0 (39.0-41.7) and 36.5 (36.5-71.3);
-  `--nofold` 29.0 (29.0-32.3) and 28.6 (28.6-41.4). The two overlap in every
-  case. The bench's reads carry no category bits, so it times the order and
+- **Layout time** (`plugins/alignments/benches/chainJoin.bench.ts`) is
+  unchanged within noise: 1 region of 100k paired reads lays out in 42.4 ms
+  before and 44.1 ms after, 8 regions of 200k in 247.8 and 229.8 ms. The bench's reads carry no category bits, so it times the order and
   the extra pass, not a view with evidence blocks.
 
 ## Consequences

@@ -14,8 +14,9 @@
 // long body in pieces of that size, a shape nothing else in the stack allocates.
 // Shorter bodies and each body's last piece go uncounted.
 //
-// Needs test_data/jb2bench_link and a built products/jbrowse-web; ADR-059 has the
-// setup, since that directory is gitignored.
+// Needs test_data/jb2bench_link and a built products/jbrowse-web;
+// agent-docs/reference/BENCHMARKING.md has the setup, since that directory is
+// gitignored.
 // Env: HEADLESS=0, TRACK, WINDOWS, WIN_KB, IDLE_MINUTES, SKIP_IDLE=1.
 import { encodeSessionSpec } from '@jbrowse/browser-test-utils'
 

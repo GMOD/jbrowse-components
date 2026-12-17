@@ -131,10 +131,3 @@ budgets, so the override was doing nothing on the tracks it did not break.
 
 Those nine call sites now pass `chunkCacheBudget` instead. The lesson worth
 keeping is that the bug was found by checking a *unit*, not by reading the code.
-
-## Re-running the measurements
-
-`@gmod/bam` ADR 0018 §Methodology: `~/src/jb2bench/data`, `LocalFile`, and
-`cacheIdleTimeoutMs: 0` so the idle sweep cannot be mistaken for the budget
-working. Working sets must be measured with the budget off, or `totalSize`
-reports what survived eviction rather than what the query needed.

@@ -124,12 +124,3 @@ and the mutation counts are the result.
 | ---- | --------: | --------------------: | ----: | ----------------: | ----: | ----------------------: | ----: |
 | volvox `spliced.bam`, `ctgA:1-50,000` | 11 | 2,462-2,471 | 1,241-1,261 | 213-286 | 99-171 | 31-35 | 18-24 |
 | K562 Iso-Seq, `chr22:23,180,000-23,330,000` | 76 | 8,671-8,693 | 823 | 1,011-1,615 | 624-680 | 75-93 | 55-56 |
-
-## Verification
-
-Driven in the dev build on Canvas2D and WebGL2 over volvox `spliced.bam`:
-eleven junctions drew on each, ungrouped and under a strand facet in `down`
-mode, the hover named the junction under the cursor and lit its reads, and a
-click opened the junction's widget and outlined it. One forward region only;
-a reversed region and a junction across two displayed regions are covered by
-`sashimiHitTest.test.tsx`. WebGPU was not driven.

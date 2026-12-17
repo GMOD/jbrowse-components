@@ -31,12 +31,9 @@ was set against what a reorder costs today.
 ## The measurement
 
 One block of 1,000 records with every cell present, as the columns layout
-fetches it; min of 30 rounds on a laptop at load 4-8, main-thread controls
-0.88-1.00x (`plugins/variants/benches/variantReorder.bench.ts`); the upload in
-headed Chrome on an Intel UHD 630 through the HAL's own `bufferData`
-(`plugins/variants/benches/variantReorderUpload.probe.ts`). The upload arms
-read up to 3x apart by their position in the round until the order rotated,
-after which the controls' mins agreed within 10%; the mins are the figures.
+fetches it (`plugins/variants/benches/variantReorder.bench.ts`; the upload
+through the HAL's own `bufferData`,
+`plugins/variants/benches/variantReorderUpload.probe.ts`).
 
 | Reorder                              | Main thread | Upload        | Through the table |
 | ------------------------------------ | ----------- | ------------- | ----------------- |
