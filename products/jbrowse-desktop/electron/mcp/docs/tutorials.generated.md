@@ -341,6 +341,9 @@ Type a gene into the protein browser and open its exons, its 3D structure and a 
 
 Page: https://jbrowse.org/jb2/docs/tutorials/genomes_proteins/
 
+- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240114/HG00096.final.cram
+- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240118/HG00101.final.cram
+- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240143/HG00137.final.cram
 - https://jbrowse.org/code/jb2/main/test_data/protein3d_config.json
 - https://jbrowse.org/demos/ccr5/config.json
 - https://jbrowse.org/hubs/genark/GCF/030/704/535/GCF_030704535.1/config.json
