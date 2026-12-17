@@ -311,12 +311,14 @@ const graphCallout = (
   text: string,
   dx: number,
   dy: number,
+  // where on the node the head lands, off the middle of its drawn line
+  at: { dx?: number; dy?: number } = {},
 ): Annotation => ({
   type: 'text',
   text,
   fontSize: 18,
   leader: true,
-  anchor: { trackId: species.graph, graphNode: segment },
+  anchor: { trackId: species.graph, graphNode: segment, ...at },
   dx,
   dy,
 })
@@ -453,8 +455,10 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         fly,
         'ins:13610:15668:13612+',
         "A2's and CantonS_Yunnan's 15.7 kb",
-        155,
+        125,
         0,
+        // right of the node's own "15.7 kb"
+        { dx: 25 },
       ),
       graphCallout(
         fly,
@@ -505,8 +509,10 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         worm,
         'ins:3557:1242:3559+',
         'the short paths in its place',
-        170,
+        -80,
         95,
+        // its left end, clear of the path's length and the peel-1 label
+        { dx: -80 },
       ),
     ],
   }),
@@ -527,7 +533,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       graphCallout(worm, '37378~323537+', 'Cer1, 8.9 kb, in N2', 60, 62),
       // the lower 8.9 kb edge, 37377 to 37380, has no node of its own, so
       // the callout names 37380, the 248 bp segment where it rejoins ce11
-      graphCallout(worm, '37380+', 'plugging strains rejoin here', 200, -120),
+      graphCallout(worm, '37380+', 'plugging strains rejoin here', 200, -120, {
+        dx: -30,
+      }),
       rowCallout(worm, PLG1_RECORD, 'CB4856', 'strains without it', 200),
       rowCallout(worm, PLG1_RECORD, 'AB1', "strains with N2's Cer1", 200),
     ],
@@ -799,12 +807,13 @@ const loopCallout = (
   text: string,
   dx: number,
   dy: number,
+  at: { dx?: number; dy?: number } = {},
 ): Annotation => ({
   type: 'text',
   text,
   fontSize: 18,
   leader: true,
-  anchor: { trackId: WALKS_TRACK, graphNode: node },
+  anchor: { trackId: WALKS_TRACK, graphNode: node, ...at },
   dx,
   dy,
 })
@@ -888,8 +897,13 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     callset: false,
     graphHeight: 440,
     annotations: [
-      loopCallout('ins:13611:10770+', "A1's 10.8 kb and B4's 6.1 kb", 290, -20),
-      loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", -330, -20),
+      loopCallout('ins:13611:10770+', "A1's 10.8 kb and B4's 6.1 kb", 240, -20),
+      // A2's lane runs outside the node's own line, so the head lands on the
+      // loop's left side
+      loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", -260, 40, {
+        dx: -68,
+        dy: -62,
+      }),
     ],
   }),
   // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb and returns to the
@@ -941,7 +955,7 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: { trackId: WALKS_TRACK, graphNode: DOC_NODE, dy: -60 },
-        dx: 330,
+        dx: 230,
         dy: -20,
       },
     ],
