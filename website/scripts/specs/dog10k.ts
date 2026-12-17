@@ -576,8 +576,8 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: { trackId: 'canFam4_ncbi_refseq', feature: 'LOC607460' },
-        dx: 0,
-        dy: 50,
+        dx: 230,
+        dy: 30,
       },
       {
         type: 'text',
@@ -585,8 +585,8 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: { trackId: 'canFam4_ncbi_refseq', feature: 'LOC475395' },
-        dx: 0,
-        dy: 50,
+        dx: -200,
+        dy: 30,
       },
     ],
   },
@@ -786,6 +786,35 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         dx: 420,
         dy: 20,
       },
+      // 55 rows at 6 px draw no names, so the two groups are named here:
+      // every Dachshund, Basset, Corgi and spaniel is 0/1 at both records,
+      // every Labrador, German Shepherd and Greek wolf 0/0.
+      {
+        type: 'text' as const,
+        fontSize: 18,
+        text: 'Short-legged breeds and spaniels: all carry both',
+        leader: true,
+        anchor: {
+          view: [0, 1],
+          trackId: 'dog10k_fgf4_svs',
+          row: 'Basset Hound 4',
+          loc: 'chr18:48,870,600',
+        },
+        dx: 620,
+      },
+      {
+        type: 'text' as const,
+        fontSize: 18,
+        text: 'Labradors, Shepherds, wolves: none',
+        leader: true,
+        anchor: {
+          view: [0, 1],
+          trackId: 'dog10k_fgf4_svs',
+          row: 'Greek wolf 6',
+          loc: 'chr18:48,870,600',
+        },
+        dx: 620,
+      },
     ],
   },
 
@@ -830,6 +859,8 @@ export const dog10kSpecs: ScreenshotSpec[] = [
           // an unfiltered column would put a full wolf row beside the claim.
           // `start` is POS-1.
           filter: [{ field: 'start', equal: 38261634 }],
+          // The caption decodes the two blues; the key sat under the pill.
+          legend: { show: false },
         },
       ],
     }),

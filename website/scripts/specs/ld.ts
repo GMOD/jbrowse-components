@@ -221,7 +221,7 @@ export const ldSpecs: ScreenshotSpec[] = [
           loc: 'chr2:135,851,076',
           fracY: 0.2,
         },
-        dx: 330,
+        dx: -330,
         dy: 30,
       },
       {
@@ -234,7 +234,7 @@ export const ldSpecs: ScreenshotSpec[] = [
           loc: 'chr2:135,851,076',
           fracY: 0.2,
         },
-        dx: 330,
+        dx: -330,
         dy: 30,
       },
     ],
@@ -553,7 +553,7 @@ export const ldSpecs: ScreenshotSpec[] = [
         },
       ],
     }),
-    viewportHeight: 700,
+    viewportHeight: 640,
     annotations: [
       {
         type: 'text',
