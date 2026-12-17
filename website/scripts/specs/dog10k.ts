@@ -28,11 +28,6 @@ function arrangedSamples(rows: SampleRow[]) {
   }
 }
 
-// One x for the four local-ancestry pills, so they left-align. The display's
-// row labels overlay its data, so the x must clear ~220px; at 6 Mb every pill
-// sat on the labels.
-const WOLFDOG_PILL_X = 'chr1:20,000,000'
-
 // IDs in the VCF's own order. The track facets them on the samples table's
 // `clade`.
 const CEA_GROUPS = [
@@ -213,10 +208,6 @@ const AMY2B_ROWS = arrangedSamples(
   ),
 )
 
-// Inside the widest unbroken run of carriers (Boxer 1 to Alaska village dog 3).
-// The wolves below it are non-carriers and paint nothing.
-const AMY2B_CALLOUT_ROW = 'SAMO000001'
-
 const CEA_ROWS = arrangedSamples(
   CEA_GROUPS.flatMap(({ label, ids }) =>
     ids.map((name, i) => ({
@@ -289,6 +280,21 @@ const IGF1_PEAK_WINDOW = 'chr15:41,400,000-41,600,000'
 // dog10k-igf1-haplotype and the video tour both read these.
 const IGF1_CLUSTER_CORE = 'chr15:41,440,000-41,580,000'
 const IGF1_DRAWN_WINDOW = 'chr15:41,348,000-41,752,000'
+// The figure's frame: the stretch where per-site Fst clears 0.5
+// (dog10k_igf1_fst.bed.gz has 66 such sites, 41,455,349-41,603,412, all but
+// two inside this window). 107 columns at ~13 px each; the 606 across the
+// drawn window were sub-pixel.
+const IGF1_HIGH_FST = 'chr15:41,478,000-41,572,000'
+
+// Purple, orange and red swatches: the default steel blue for toy/small read
+// as one more genotype blue.
+const IGF1_SIZE_COLORS = {
+  field: 'size',
+  scale: {
+    domain: ['Toy/small', 'Giant', 'Gray wolf'],
+    range: ['#7B3294', '#E69F00', '#D62728'],
+  },
+}
 
 // The clustering tour's start: the figure's matrix with no row order yet. The
 // Fst lane is left out, since nothing in it moves during the route.
@@ -361,6 +367,8 @@ function fgf4SyntenySession(parent: string, retro: Record<string, string>) {
                 trackId: 'dog10k_fgf4_svs',
                 height: 330,
                 rows: { color: 'group' },
+                // The caption names the carriers; the key sat on the rows.
+                legend: { show: false },
               },
             ],
           },
@@ -405,30 +413,59 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     readySelector: '[data-testid="floating-legend"]',
     readyTimeout: 60000,
     viewportHeight: 905,
-    // Each pill sits on a row inside its group; keep both one line, since a
-    // wrapped pill hangs below the row.
+    // Every pill sits on painted rows, so each points at the rows it names.
+    // Gray wolves 5 and 6 are CLUPSE000001-2, the two Swedish wolves
+    // (build_dog10k_wolfdog_ancestry.sh's target table).
     annotations: [
       {
         type: 'text',
-        text: 'Eight gray wolves, left out of the reference panel',
-        fontSize: 21,
-        maxWidth: 760,
+        text: 'Gray wolves, held out of the panel',
+        fontSize: 20,
+        leader: true,
         anchor: {
           trackId: 'dog10k_wolfdog_named',
-          row: 'Gray wolf 8 hap1',
-          loc: WOLFDOG_PILL_X,
+          row: 'Gray wolf 3 hap1',
+          loc: 'chr1:30,000,000',
         },
+        dx: 420,
       },
       {
         type: 'text',
-        text: 'Saarloos Wolfdogs: recent wolf introgression',
-        fontSize: 21,
-        maxWidth: 700,
+        text: 'Two Swedish wolves: partly painted dog',
+        fontSize: 20,
+        leader: true,
         anchor: {
           trackId: 'dog10k_wolfdog_named',
-          row: 'Saarloos 4 hap1',
-          loc: WOLFDOG_PILL_X,
+          row: 'Gray wolf 5 hap2',
+          loc: 'chr1:30,000,000',
         },
+        dx: 420,
+      },
+      {
+        type: 'text',
+        text: 'Saarloos Wolfdogs: long wolf blocks',
+        fontSize: 20,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_wolfdog_named',
+          row: 'Saarloos 3 hap1',
+          loc: 'chr1:28,000,000',
+        },
+        dx: 440,
+        dy: 10,
+      },
+      {
+        type: 'text',
+        text: 'Czechoslovakian Wolfdogs too',
+        fontSize: 20,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_wolfdog_named',
+          row: 'Czechoslovakian 3 hap1',
+          loc: 'chr1:100,000,000',
+        },
+        dx: -380,
+        dy: 30,
       },
     ],
   },
@@ -442,9 +479,10 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     name: 'dog10k-nhej1-cea-deletion',
     url: lgvSession(DOG_CONFIG, {
       assembly: 'UU_Cfam_GSD_1.0',
-      // The whole NHEJ1 gene and nothing past it; a wider right edge adds a
-      // fourth packed gene row the 110px track cannot fit.
-      loc: 'chr37:25,510,000-25,596,000',
+      // The 7.8 kb deletion takes a quarter of the frame, with NHEJ1's last
+      // exons to its right. A right edge past 25,596,000 adds a fourth packed
+      // gene row the 110px track cannot fit.
+      loc: 'chr37:25,560,000-25,592,000',
       // No highlight: the tint washes the het/hom blues against an untinted
       // legend.
       tracks: [
@@ -470,134 +508,87 @@ export const dog10kSpecs: ScreenshotSpec[] = [
           // homozygous Collies and paints a yellow stripe against them. `start`
           // is POS-1.
           filter: [{ field: 'start', equal: 25574004 }],
+          // The caption decodes the two blues; the key sat on the Collie rows.
+          legend: { show: false },
         },
       ],
     }),
     readyText: 'chr37',
     readyTimeout: 90000,
     viewportHeight: 1044,
-    // The pill sits left of the column over lane that paints nothing.
+    // Carriers: 11 of 13 Collies, 2 of 4 Shetland Sheepdogs, 1 of 2 Silken
+    // Windhounds; no other row (bcftools query on dog10k_nhej1_svs.vcf.gz).
     annotations: [
       {
         type: 'text',
-        text: '7.8 kb intron deletion, recessive:\nhomozygotes have Collie eye anomaly',
-        fontSize: 22,
-        maxWidth: 460,
+        text: 'Only Collie-clade dogs carry it',
+        fontSize: 20,
         leader: true,
         anchor: {
           trackId: 'dog10k_nhej1_svs',
           row: 'Collie clade',
           loc: 'chr37:25,574,005-25,581,807',
-          dx: -100,
+          alignX: 'left',
         },
-        dx: -149,
+        dx: -260,
       },
     ],
   },
 
-  // AMY2B: both groups leak. The Arctic breeds stop the reading that sled
-  // breeds lack the expansion. build_dog10k_amy2b_sv.sh prints the tally.
+  // AMY2B and RNASE1 as two columns of one matrix: dog10k_diet_svs.vcf.gz is
+  // the two slices concatenated (build_dog10k_amy2b_sv.sh), so every animal is
+  // one row across both. The duplication is carried by 27 of the 31 dogs and 5
+  // of the 55 wolves, the insertion by 26 wolves (all heterozygous) and no dog.
+  // Stacked as two app screenshots, the 3000x5112 composite drew its row labels
+  // at ~3 px in the page column.
+  //
+  // RefSeq names the genes LOC607460 (AMY2B) and LOC475395 (RNASE1); the pills
+  // supply the names.
   {
     mode: 'url',
-    name: 'dog10k-amy2b-duplication',
+    name: 'dog10k-diet-genes',
     url: lgvSession(DOG_CONFIG, {
       assembly: 'UU_Cfam_GSD_1.0',
-      // Both breakpoints inside the frame, with flank either side.
-      loc: 'chr6:47,362,000-47,398,000',
+      loc: 'chr6:47,365,000-47,400,000 chr15:18,155,000-18,175,000',
       tracks: [
-        // RefSeq names the gene LOC607460, so the pill supplies AMY2B. RNPC3
-        // needs the second row.
         {
           trackId: 'canFam4_ncbi_refseq',
-          height: 100,
+          height: 90,
         },
         {
-          trackId: 'dog10k_amy2b_svs',
-          height: 900,
+          trackId: 'dog10k_diet_svs',
+          height: 860,
           ...AMY2B_ROWS,
+          // The caption decodes the blues and the facet labels name the
+          // groups.
+          legend: { show: false },
         },
       ],
     }),
     readyText: 'chr6',
     readyTimeout: 90000,
-    // Both halves of dog10k-diet-genes share this height.
-    viewportHeight: 1278,
-    // The pill sits left of the block over lane that paints nothing.
+    viewportWidth: 1200,
+    viewportHeight: 1150,
     annotations: [
       {
         type: 'text',
-        text: 'LOC607460 is AMY2B.\nCells mark carriers\nof the duplication.',
-        fontSize: 22,
-        maxWidth: 300,
-        // `textAlign: 'end'` places the pill's right edge, where the arrow
-        // leaves.
-        textAlign: 'end',
+        text: 'AMY2B duplication',
+        fontSize: 18,
         leader: true,
-        anchor: {
-          trackId: 'dog10k_amy2b_svs',
-          row: AMY2B_CALLOUT_ROW,
-          loc: 'chr6:47,375,677-47,390,529',
-          dx: -40,
-        },
-        dx: -390,
+        anchor: { trackId: 'canFam4_ncbi_refseq', feature: 'LOC607460' },
+        dx: 0,
+        dy: 50,
       },
-    ],
-  },
-
-  // RNASE1, the right half of dog10k-diet-genes, from the Zenodo Paragraph set:
-  // the Manta set lacks this insertion.
-  {
-    mode: 'url',
-    name: 'dog10k-rnase1-insertion',
-    url: lgvSession(DOG_CONFIG, {
-      assembly: 'UU_Cfam_GSD_1.0',
-      // The insertion spans a few reference bases, so a window the width of
-      // the gene drew each carrier as a hairline. 150 bp keeps the start codon
-      // and the 5' UTR beside it, and each carrier a cell wide enough to read.
-      loc: 'chr15:18,163,998-18,164,147',
-      tracks: [
-        // LOC106557526 spans the window, so the gene track needs two rows.
-        {
-          trackId: 'canFam4_ncbi_refseq',
-          height: 100,
-        },
-        {
-          trackId: 'dog10k_rnase1_svs',
-          height: 900,
-          ...AMY2B_ROWS,
-        },
-      ],
-    }),
-    readyText: 'chr15',
-    readyTimeout: 90000,
-    viewportHeight: 1278,
-    // The anchor is an insertion mid-way across 5.5 kb, so the dx values differ
-    // from the AMY2B part's.
-    annotations: [
       {
         type: 'text',
-        text: 'LOC475395 is RNASE1.',
-        fontSize: 22,
-        maxWidth: 300,
-        textAlign: 'end',
+        text: 'RNASE1 insertion',
+        fontSize: 18,
         leader: true,
-        anchor: {
-          trackId: 'dog10k_rnase1_svs',
-          row: 'CLUPRU000002',
-          loc: 'chr15:18,164,072-18,164,074',
-          dx: -8,
-        },
-        dx: -172,
+        anchor: { trackId: 'canFam4_ncbi_refseq', feature: 'LOC475395' },
+        dx: 0,
+        dy: 50,
       },
     ],
-  },
-
-  // Stacked, the same animals in the same order in both halves. Side by side,
-  // the 6048 px composite drew its row labels at about 3 px in the page column.
-  {
-    mode: 'compose',
-    name: 'dog10k-diet-genes',
-    parts: ['dog10k-amy2b-duplication', 'dog10k-rnase1-insertion'],
   },
 
   // Hudson Fst per 200 kb window between toy/small and giant animals, as a
@@ -740,48 +731,60 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     // 5:3 below the app bar, so the tutorial card shows all three levels
     viewportWidth: 1800,
     viewportHeight: 1128,
+    // The three labels sit under each gene line over its 3' UTR, which is
+    // empty track; at the CDS start they covered the exons.
     annotations: [
       {
         type: 'text' as const,
         fontSize: 18,
-        maxWidth: 320,
-        text: 'retrogene - no introns (CFA18)',
+        text: 'CFA18 retrocopy: no introns',
         anchor: {
           view: [0, 0],
           trackId: 'dog10k_fgf4_retro_cfa18_genes',
-          loc: 'FGF4retro-CFA18:1',
+          loc: 'FGF4retro-CFA18:1,900',
           fracY: 1,
-          dx: 14,
           dy: -26,
         },
       },
       {
         type: 'text' as const,
         fontSize: 18,
-        maxWidth: 320,
-        text: 'regular gene (dog reference)',
+        text: 'Parent FGF4: two introns',
         anchor: {
           view: [0, 1],
           trackId: 'canFam4_ncbi_refseq',
-          loc: 'chr18:48,869,100',
+          loc: 'chr18:48,872,200',
           fracY: 1,
-          dx: 14,
           dy: -26,
         },
       },
       {
         type: 'text' as const,
         fontSize: 18,
-        maxWidth: 320,
-        text: 'retrogene - no introns (CFA12)',
+        text: 'CFA12 retrocopy: no introns',
         anchor: {
           view: [0, 2],
           trackId: 'dog10k_fgf4_retro_cfa12_genes',
-          loc: 'FGF4retro-CFA12:2',
+          loc: 'FGF4retro-CFA12:1,900',
           fracY: 1,
-          dx: 14,
           dy: -26,
         },
+      },
+      // The two DEL records' bars, above the genotype rows.
+      {
+        type: 'text' as const,
+        fontSize: 18,
+        text: 'Each intron called as a deletion',
+        leader: true,
+        anchor: {
+          view: [0, 1],
+          trackId: 'dog10k_fgf4_svs',
+          loc: 'chr18:48,870,419-48,870,952',
+          fracY: 0,
+          dy: 20,
+        },
+        dx: 420,
+        dy: 20,
       },
     ],
   },
@@ -797,8 +800,10 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     name: 'dog10k-cyp1a2-nonsense',
     url: lgvSession(DOG_CONFIG, {
       assembly: 'UU_Cfam_GSD_1.0',
-      // At base level a per-sample SNV call reads as a block.
-      loc: 'chr30:38,261,590-38,261,690',
+      // 31 bp: the stop's column is ~48 px wide, and the reference
+      // translation's own stop codons (38,261,603 and 38,261,673) stay out of
+      // frame, where they read as "the stop".
+      loc: 'chr30:38,261,620-38,261,650',
       // translation.frame paints the translation rows in the gene track's CDS
       // palette, so the coding frame matches the gene's pink. A view prop, not
       // a display one.
@@ -832,20 +837,32 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportHeight: 971,
     annotations: [
-      // Points at the reference codon; the label hangs right of the genotype
-      // column, over homozygous-reference grey.
       {
         type: 'text',
-        text: 'CGA → TGA (Arg373 → stop)\nhomozygotes make no CYP1A2:\npoor drug metabolizers',
-        fontSize: 22,
+        text: 'CGA → TGA: Arg373 becomes a stop',
+        fontSize: 20,
         leader: true,
         anchor: {
           trackId: 'UU_Cfam_GSD_1.0-ReferenceSequenceTrack',
-          loc: 'chr30:38,261,636',
+          loc: 'chr30:38,261,635',
           fracY: 1,
         },
-        dx: 29,
-        dy: 182,
+        dx: 300,
+        dy: 150,
+      },
+      // A homozygous carrier (build_dog10k_cyp1a2.sh prints the genotypes).
+      {
+        type: 'text',
+        text: 'Two copies: no working CYP1A2',
+        fontSize: 20,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_cyp1a2_snvs',
+          row: 'Bohemian Shepherd 5',
+          loc: 'chr30:38,261,635',
+        },
+        dx: 320,
+        dy: 0,
       },
     ],
   },
@@ -876,14 +893,17 @@ export const dog10kSpecs: ScreenshotSpec[] = [
           // Two rows: the labels collide before the islands do.
           height: 62,
         },
+        // The caption decodes the colors; the key sat over the wolves' rows.
         {
           trackId: 'dog10k_cyp1a2_breed_cn',
           height: 380,
+          legend: { show: false },
         },
         {
           trackId: 'dog10k_cyp1a2_cohort_cn',
           height: 300,
           runClustering: true,
+          legend: { show: false },
           // No breed swatch: the four named groups are ~10 px of this lane, and
           // `facet: 'group'` pulls them out of the clustered order.
         },
@@ -896,6 +916,23 @@ export const dog10kSpecs: ScreenshotSpec[] = [
       'body:has([data-testid="tree_sidebar_dendrogram"]) [data-testid="mark-row-labels"]',
     readyTimeout: 180000,
     viewportHeight: 1162,
+    // 1,604 of 1,987 canids call three or more copies at 38,262,000
+    // (dog10k_cyp1a2_cohort_cn.bed.gz); the pill hangs over the flat right half.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Extra copies over CYP1A2',
+        fontSize: 20,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_cyp1a2_cohort_cn',
+          loc: 'chr30:38,262,000',
+          fracY: 0.3,
+        },
+        dx: 420,
+        dy: 0,
+      },
+    ],
   },
 
   // The IGF1 haplotype as a clustered genotype matrix over 167 canids. The
@@ -911,7 +948,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     name: 'dog10k-igf1-haplotype',
     url: lgvSession(DOG_CONFIG, {
       assembly: 'UU_Cfam_GSD_1.0',
-      loc: IGF1_DRAWN_WINDOW,
+      loc: IGF1_HIGH_FST,
       tracks: [
         {
           trackId: 'canFam4_ncbi_refseq',
@@ -934,7 +971,10 @@ export const dog10kSpecs: ScreenshotSpec[] = [
           connectors: { height: 34 },
           runClustering: true,
           clusterRegion: IGF1_CLUSTER_CORE,
-          rows: { color: 'size' },
+          rows: { color: IGF1_SIZE_COLORS },
+          // The caption decodes the swatches and blues; the key sat on the
+          // top rows.
+          legend: { show: false },
         },
       ],
     }),
@@ -943,5 +983,37 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     // Below ~2px a matrix row becomes a hairline; 620 is 3.7px a row.
     viewportHeight: 1135,
+    // Over the 66 sites with Fst > 0.5, toy/small dogs carry the alternate
+    // allele on 80% of their copies (49 of 76 above 80%), giants on 15% (55 of
+    // 79 below 20%). SHIH000002 is alternate at every one of those sites,
+    // BRMD000002 at none.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Toy and small dogs: alternate allele',
+        fontSize: 20,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_igf1_haplotype',
+          row: 'SHIH000002',
+          loc: 'chr15:41,500,000',
+        },
+        dx: 330,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'Giants: mostly reference',
+        fontSize: 20,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_igf1_haplotype',
+          row: 'BRMD000002',
+          loc: 'chr15:41,500,000',
+        },
+        dx: 330,
+        dy: 0,
+      },
+    ],
   },
 ]

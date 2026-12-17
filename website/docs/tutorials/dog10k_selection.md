@@ -178,7 +178,7 @@ WINDOW=20000 REGIONS=chr15:40600000-42600000 \
   bash build_dog10k_size_fst.sh
 ```
 
-<Figure caption="Top: Fst between toy/small and giant breeds across the autosomes. Bottom: the IGF1 region rebinned to 20 kb, the band marking the window from the top half." src="/img/dog10k-size-fst-scan.png" links="Whole genome=dog10k-size-fst-scan-genome,IGF1 window=dog10k-size-fst-scan-igf1" />
+<Figure caption="Fst between toy/small and giant breeds peaks at HMGA2 on chr10; IGF1 is the only window off chr10 above the 99.9th-percentile line, and IGF2BP2 sits just under it. Rebinned to 20 kb (bottom), the IGF1 peak sits on the gene." src="/img/dog10k-size-fst-scan.png" links="Whole genome=dog10k-size-fst-scan-genome,IGF1 window=dog10k-size-fst-scan-igf1" />
 
 Fst has no p-value, so the cutoff is a
 [reference line](/docs/config/ychannel/#slot-rules) at the 99.9th percentile of
@@ -233,8 +233,9 @@ STBD000001	Saint Bernard	Giant
 CLUPGR000001	Greek gray wolf	Gray wolf
 ```
 
-`rows.color` is a color scale on each row's label bar, and here it names the
-column whose values color the swatch:
+`rows.color` is a color scale on each row's label bar. Its `field` names the
+column whose values color the swatch, and `scale` pairs each value with a color
+that no genotype uses:
 
 ```json addtrack
 {
@@ -251,7 +252,15 @@ column whose values color the swatch:
   "displays": [
     {
       "type": "LinearVariantDisplay",
-      "rows": { "color": "size" },
+      "rows": {
+        "color": {
+          "field": "size",
+          "scale": {
+            "domain": ["Toy/small", "Giant", "Gray wolf"],
+            "range": ["#7B3294", "#E69F00", "#D62728"]
+          }
+        }
+      },
       "height": 760
     }
   ]
@@ -351,10 +360,10 @@ loads like the genome scan:
 }
 ```
 
-Open `chr15:41,348,000-41,752,000` with that Fst track above the clustered
-variant track, as the session above does:
+Put that Fst track above the clustered variant track, as the session above does,
+and zoom to `chr15:41,478,000-41,572,000`, the stretch where Fst stays high:
 
-<Figure caption="SNVs across IGF1 as a matrix, one row per canid with its size class as the sidebar swatch, under per-site Fst." src="/img/dog10k-igf1-haplotype.png" />
+<Figure caption="Clustered by genotype, the toy and small dogs (purple swatch) carry the alternate allele across the high-Fst stretch of IGF1, most on both copies (dark blue); the giants (orange) mostly carry the reference (grey). Wolves are red." src="/img/dog10k-igf1-haplotype.png" />
 
 The Fst track has one point per matrix column. The matrix gives each record
 equal width and the Fst track keeps genomic spacing, so sloped lines tie each

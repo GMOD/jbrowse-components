@@ -239,8 +239,19 @@ for c, t in sorted(by.items(), key=lambda kv: -sum(kv[1].values())):
     print(f'    {c:14s} {n:3d} {"wolf" if n == 1 else "wolves"}, {carr} carrying')
 PY
 
+# ── Both records in one file ────────────────────────────────────────────────
+# The figure draws the two records as two columns of one matrix, one row per
+# animal, so the reading "dogs carry one, wolves the other" sits on one line per
+# animal. The slices hold the same samples in the same order, which is all
+# `bcftools concat` needs; it merges the two callsets' headers (and warns that
+# their AF/AN definitions differ, which nothing here reads).
+bcftools concat dog10k_amy2b_svs.vcf.gz dog10k_rnase1_svs.vcf.gz \
+  -Oz -o dog10k_diet_svs.vcf.gz
+tabix -f -C -p vcf dog10k_diet_svs.vcf.gz
+
 echo
 echo "Wrote $(pwd)/dog10k_amy2b_svs.vcf.gz and $(pwd)/dog10k_rnase1_svs.vcf.gz"
+echo "      and both records together in $(pwd)/dog10k_diet_svs.vcf.gz"
 echo "      (plus their .csi) and $(pwd)/dog10k_amy2b_samples.tsv, which labels"
 echo "      both: the two slices carry the same panel in the same order."
 echo "Load them with the track JSON in the structural-variant tutorial."

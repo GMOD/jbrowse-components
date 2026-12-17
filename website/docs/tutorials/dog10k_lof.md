@@ -249,10 +249,10 @@ the filter shows them.
 }
 ```
 
-Open `chr30:38,261,590-38,261,690` with the reference sequence, the genes and
+Open `chr30:38,261,620-38,261,650` with the reference sequence, the genes and
 the filtered track:
 
-<Figure caption="The CYP1A2 stop-gained variant at base level: the sequence and its translation, the site as a variant track, then one row per dog." src="/img/dog10k-cyp1a2-nonsense.png" />
+<Figure caption="A C→T change turns codon 373 of CYP1A2 from arginine (CGA) into a stop (TGA). Pale blue cells carry one copy and dark cells two. Carriers come from five breeds; no Labrador, Boxer or wolf here has it." src="/img/dog10k-cyp1a2-nonsense.png" />
 
 The build script genotypes the stop site over every canid in the callset and
 prints the breeds that have the allele.
@@ -412,7 +412,7 @@ entry, which orders them by each animal's profile across the window. Then open
 `chr30:38,210,000-38,395,000` with the genes, the CpG islands and both
 copy-number tracks:
 
-<Figure caption="Copy number over CYP1A2, named animals above and the whole collection below." src="/img/dog10k-cyp1a2-cohort-copy-number.png" />
+<Figure caption="Copy number over CYP1A2, for named animals (top) and all 1,987 canids (bottom). Red is three or more copies, darker for more; grey is two and blue fewer. About four in five animals carry extra copies over the gene. White stripes are windows with no call." src="/img/dog10k-cyp1a2-cohort-copy-number.png" />
 
 The upper track holds every Golden Retriever, Labrador Retriever and Boxer in
 the collection, plus the wolves from the genotype figure. The wolves' calls rest

@@ -81,14 +81,14 @@ digraph wolfdog_ancestry_pipeline {
   sampletable -> panels [label="derive panel lists"]
   phasedbcf -> refvcf [label="bcftools view -r"]
   phasedbcf -> gtvcf [label="bcftools view -r"]
-  panels -> refvcf [label="-S refpanel.txt", style=dashed]
-  panels -> gtvcf [label="-S targets.txt", style=dashed]
+  panels -> refvcf [label="-S refpanel.txt"]
+  panels -> gtvcf [label="-S targets.txt"]
   campbell -> map
 
   refvcf -> ancvcf
   gtvcf -> ancvcf
   map -> ancvcf
-  ancvcf -> globalanc [style=dashed, label="same run"]
+  ancvcf -> globalanc [label="same run"]
 
   ancvcf -> bedall [label="flare_anc_to_bed.py\n+ labels.tsv"]
   ancvcf -> bednamed [label="flare_anc_to_bed.py\n+ named.tsv"]

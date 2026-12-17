@@ -254,7 +254,7 @@ CanFam3.1.
 Add the OMIA track and the assembly's gene annotation to the session above to
 see where the deletion falls in _NHEJ1_:
 
-<Figure caption="A deletion inside an NHEJ1 intron genotyped across breeds, with OMIA's record of the same variant between the genes and the genotypes." src="/img/dog10k-nhej1-cea-deletion.png" />
+<Figure caption="The 7.8 kb deletion in an NHEJ1 intron that OMIA records as Collie eye anomaly. Only Collie-clade dogs carry it: pale blue rows carry one copy, and the four dark rows, all Collies, carry two." src="/img/dog10k-nhej1-cea-deletion.png" />
 
 ## Load AMY2B and RNASE1 slices with matching row order
 
@@ -269,8 +269,7 @@ ribonuclease (_RNASE1_) sits at chr15:18,164,072 in the Zenodo Paragraph set.
 [`build_dog10k_amy2b_sv.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dog10k_amy2b_sv.sh)
 prints both records' genotypes tallied by population.
 
-The build script slices the same animals from both callsets in the same order,
-so the two tracks line up row for row:
+The build script slices the same animals from both callsets in the same order:
 
 - two ordinary breeds
 - the three Arctic breeds
@@ -278,33 +277,46 @@ so the two tracks line up row for row:
 - the Alaskan village dogs
 - every gray wolf, labelled by country
 
+It then joins the two slices into one VCF with `bcftools concat`, which needs
+only that the samples match, so one track draws both records with one row per
+animal. `variantLayout: "columns"` gives each record a column of the same width,
+however far apart the two genes are, and `facet` splits the rows into breed
+dogs, village dogs and wolves:
+
 ```json addtrack
 {
   "type": "VariantTrack",
-  "trackId": "dog10k_amy2b_svs",
-  "name": "Dog10K structural variants at AMY2B (dogs and every wolf)",
+  "trackId": "dog10k_diet_svs",
+  "name": "Dog10K SVs at AMY2B and RNASE1 (dogs and every wolf)",
   "assemblyNames": ["UU_Cfam_GSD_1.0"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "dog10k_amy2b_svs.vcf.gz",
+    "uri": "dog10k_diet_svs.vcf.gz",
     "csi": true,
     "samplesTsvLocation": { "uri": "dog10k_amy2b_samples.tsv" }
   },
   "displays": [
     {
       "type": "LinearVariantDisplay",
+      "variantLayout": "columns",
       "rows": { "color": "group" },
-      "height": 900
+      "facet": {
+        "field": "group",
+        "sort": ["Breed dog", "Village dog", "Gray wolf"]
+      },
+      "height": 860
     }
   ]
 }
 ```
 
 The row labels come from a samples TSV. Its first column is the sample name and
-every other column is an attribute that `rows.color` can name. The _RNASE1_
-track is the same config with the other slice's `uri`.
+every other column is an attribute that `rows.color` and `facet` can name.
 
-<Figure caption="Top: a duplication over pancreatic amylase. Bottom: an insertion in pancreatic ribonuclease. The same animals are in the same order in both." src="/img/dog10k-diet-genes.png" />
+Type both genes into the location box, separated by a space, to open them side
+by side: `chr6:47,365,000-47,400,000 chr15:18,155,000-18,175,000`.
+
+<Figure caption="One row per animal, one column per record. The amylase duplication (left) is in 27 of 31 dogs and 5 of 55 wolves; the RNASE1 insertion (right) is in 26 wolves, each with one copy, and in no dog. Pale blue is one copy, dark blue two." src="/img/dog10k-diet-genes.png" />
 
 A genotype marks whether an animal has the duplication, so an animal with four
 copies and one with twenty are both `1/1`.
@@ -506,7 +518,7 @@ To put the parent gene between the two retrocopies:
 
 Each indel is a see-through gap.
 
-<Figure caption="Two FGF4 retrocopies aligned to the parent gene between them, with the Manta calls in reference coordinates and across Dog10K genomes." src="/img/dog10k-fgf4-retrogene-synteny.png" />
+<Figure caption="Both FGF4 retrocopies align to the parent gene's exons and skip its two introns (white wedges). Short reads from a retrocopy do the same, so Manta calls each intron as a deletion: every short-legged and spaniel dog here carries both calls (blue), and no Labrador, German Shepherd or wolf does." src="/img/dog10k-fgf4-retrogene-synteny.png" />
 
 ## Reproduce it end to end
 
@@ -518,7 +530,8 @@ directory. The tools are under [Prerequisites](#prerequisites). The scripts:
 - `build_omia_dog_variants.sh` reads OMIA's nightly mysqldump, since OMIA has no
   coordinate API.
 - `build_dog10k_amy2b_sv.sh` slices the _AMY2B_ duplication and _RNASE1_
-  insertion records for one panel, in the same order.
+  insertion records for one panel, in the same order, and joins them into one
+  VCF.
 - `build_dog10k_fgf4_retrogene.sh` slices the two _FGF4_ intron records, and
   also writes `dog10k_fgf4_cohort_svs`, the same records over every canid in the
   callset.

@@ -99,7 +99,7 @@ accessions:
 
 Every file between the phased panel and the painted track is text, VCF or BED:
 
-<Figure caption="The sample table and phased BCF, FLARE's inputs, and the BED9 files the track reads." src="/img/wolfdog_ancestry_pipeline.png" />
+<Figure caption="Two published files become the reference and target panels FLARE paints, and its output becomes one BED row per haplotype." src="/img/wolfdog_ancestry_pipeline.png" />
 
 ### Choose the targets and the reference panels
 
@@ -357,7 +357,7 @@ and this one shows the extent:
 
 Open the whole of chr1 with the named-animals track and the full-cohort track:
 
-<Figure caption="FLARE's local ancestry along chr1, wolf in orange and dog in blue, two rows per animal." src="/img/dog10k-wolfdog-ancestry.png" />
+<Figure caption="FLARE's local ancestry along chr1, two rows per animal: wolf in orange, dog in blue, from most wolf at the top to least. The Saarloos and three of the four Czechoslovakian Wolfdogs carry long wolf blocks; most other breeds carry only short ones." src="/img/dog10k-wolfdog-ancestry.png" />
 
 Each pair of rows is the two chromosome copies of one animal. Orange marks a
 stretch resembling a present-day gray wolf more than a breed dog. Wolf on one
