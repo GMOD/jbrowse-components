@@ -550,9 +550,10 @@ export const featuresSpecs: ScreenshotSpec[] = [
         text: 'Its residues, outlined on the structure',
         fontSize: 18,
         leader: true,
-        anchor: { residue: 'A:345' },
+        // the residue's own point sits under the helix at this camera
+        anchor: { residue: 'A:345', dy: -55 },
         dx: 60,
-        dy: 170,
+        dy: 220,
       },
     ],
   },

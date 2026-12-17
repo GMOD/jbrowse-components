@@ -128,7 +128,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       { id: 'protein-TP53-5mg7', pill: 'WILD TYPE' },
       { id: 'protein-TP53-7b49', pill: 'R273H' },
     ],
-    viewportHeight: 1215,
+    viewportHeight: 1235,
     // the highlight's residue labels go to the nearest visible copy, another
     // molecule of the assembly; the callouts and distances name the contact
     hide: ['[data-testid="protein-view-highlight-labels"]'],
@@ -149,15 +149,17 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
         -10,
       ),
       // The residue anchor lands on another copy of the assembly, so these
-      // point at the camera's target, between Arg273 and the phosphate.
+      // point at the camera's target, between Arg273 and the phosphate. Mol*
+      // depth-tests the distance labels, which the backbone half hides, so
+      // the callouts repeat the measured distances.
       callout(
-        'Arg273 reaches the DNA backbone',
+        'Arg273 reaches the DNA backbone: 2.9 Å',
         { selector: molstar('protein-TP53-5mg7'), dx: -20, dy: 20 },
         60,
         215,
       ),
       callout(
-        'His273 falls short',
+        'His273 falls short: 3.9 Å',
         { selector: molstar('protein-TP53-7b49'), dx: -20, dy: 20 },
         60,
         215,
