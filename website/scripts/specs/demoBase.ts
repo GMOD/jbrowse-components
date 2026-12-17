@@ -35,10 +35,30 @@ export function ecoliAvaStack(trackId: string) {
     // Pinned so the capture default cannot curve the chords; the slant is the
     // signal on a whole-genome stack.
     mark: { interpolate: 'linear' },
+    // blue is the inversion each caption names
+    encoding: { color: 'strand' },
+    // the callout decodes blue; the key sat on the K12-Sakai ribbons
+    legend: { show: false },
     filter: [{ field: 'length', gte: 10000 }],
     levelHeights: [110, 110, 110, 110],
     collapseEmptyRows: true,
   }
+}
+
+// IAI39's large inversion against NCTC86 crosses the bottom band; the arrow
+// lands where its ribbons cross, under NCTC86's 1.75 Mb, half a band down.
+export const ECOLI_AVA_INVERSION_CALLOUT = {
+  type: 'text' as const,
+  text: 'Inverted in IAI39',
+  leader: true,
+  anchor: {
+    view: [0, 3],
+    loc: 'chr:1,750,000',
+    alignY: 'bottom' as const,
+    dy: 55,
+  },
+  dx: 70,
+  dy: 0,
 }
 
 // Five collapsed scalebar rows plus four 110px bands.

@@ -5,6 +5,7 @@ import {
   ECOLI_AVA_STACK_HEIGHT,
   ECOLI_AVA_STACK_WIDTH,
   ECOLI_DEMO_BASE,
+  ECOLI_AVA_INVERSION_CALLOUT,
   ecoliAvaStack,
 } from './demoBase.ts'
 
@@ -14,13 +15,10 @@ import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 // so these figures load it against the local build.
 const CONFIG = `${ECOLI_DEMO_BASE}/config.json`
 
-// Red is the rows' own Inverted color, so no box uses it.
+// Red is the rows' own Inverted color, so no box uses it. The 50 kb arm at
+// K12 213-263 kb is left out: its dotplot stroke shows, but its rows draw no
+// red, so its box framed nothing above.
 const UNTANGLE_ARMS = [
-  {
-    k12: 'chr:213,443-262,948',
-    iai39: 'chr:449,188-493,004',
-    color: '#ef6c00',
-  },
   {
     k12: 'chr:302,899-501,436',
     iai39: 'chr:228,426-443,280',
@@ -48,17 +46,13 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'pangenome/pggb_synteny',
     url: sessionSpec(CONFIG, {
-      views: [
-        {
-          ...ecoliAvaStack('ecoli_pggb_ava'),
-          encoding: { color: { field: 'strand' } },
-        },
-      ],
+      views: [ecoliAvaStack('ecoli_pggb_ava')],
     }),
     viewportWidth: ECOLI_AVA_STACK_WIDTH,
     viewportHeight: ECOLI_AVA_STACK_HEIGHT,
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
+    annotations: [ECOLI_AVA_INVERSION_CALLOUT],
   },
   // odgi pav picks this window: all four strains are 29-40% absent in it.
   {
@@ -95,6 +89,18 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     viewportHeight: 745,
     tooltip: 'hide',
     actions: [PARK_CURSOR],
+    // every non-K12 MAF row breaks across mcrBC-hsdRMS, ~4,571-4,590 kb; the
+    // pill sits in that empty stretch
+    annotations: [
+      {
+        type: 'text',
+        text: 'No other strain aligns here',
+        leader: true,
+        fontSize: 16,
+        anchor: { trackId: 'ecoli_pggb_maf', loc: 'chr:4,574,000', fracY: 0.6 },
+        dx: 30,
+      },
+    ],
   },
 
   // The BED's own itemRgb (scripts/untangle_to_bed.py) colors the rows. No
@@ -176,14 +182,16 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'K12',
           loc: 'chr:450,000-590,000',
-          // Low alpha keeps the white notch under the band visible;
-          // getHighlightColor uses a supplied color as-is.
+          // A faint grey keeps the blue under the band blue (a yellow tint
+          // turned it slate) and the white notch visible; getHighlightColor
+          // uses a supplied color as-is.
           highlight: [
             {
               refName: 'chr',
               start: 501500,
               end: 539000,
-              color: 'rgba(255,193,7,0.30)',
+              label: 'IAI39 lacks this',
+              color: 'rgba(120,120,120,0.10)',
             },
           ],
           tracks: [
@@ -217,5 +225,21 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     viewportHeight: 775,
     tooltip: 'hide',
     actions: [PARK_CURSOR],
+    // depth sits at 1 from ~562 kb, where every other strain's row is white
+    annotations: [
+      {
+        type: 'text',
+        text: 'Only K12 has this',
+        leader: true,
+        fontSize: 16,
+        anchor: {
+          trackId: 'ecoli_pggb_depth',
+          loc: 'chr:566,000',
+          fracY: 0.8,
+        },
+        dx: -60,
+        dy: -40,
+      },
+    ],
   },
 ]

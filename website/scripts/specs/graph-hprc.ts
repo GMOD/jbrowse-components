@@ -933,7 +933,9 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           {
             type: 'LinearGenomeView',
             assembly: 'TAIR10',
-            loc: 'Chr5:3,170,000-3,186,000',
+            // FLC and the bubbles beside it; wider, the 1 bp blocks were
+            // sub-pixel slivers
+            loc: 'Chr5:3,173,000-3,182,000',
             tracks: [
               { trackId: 'TAIR10_genes', height: 70 },
               { trackId: 'arabidopsis_minigraph_paths', height: 560 },
@@ -946,6 +948,22 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('mark-display'),
     readyTimeout: 120000,
     viewportHeight: 890,
+    // ET-86.4 and Tnz-1 are the two dark rows across the big bubble in FLC's
+    // first intron
+    annotations: [
+      {
+        type: 'text',
+        text: 'Deleted in ET-86.4 and Tnz-1',
+        leader: true,
+        anchor: {
+          trackId: 'arabidopsis_minigraph_paths',
+          row: 'ET-86.4',
+          loc: 'Chr5:3,177,200',
+        },
+        dx: 0,
+        dy: -110,
+      },
+    ],
   },
   {
     mode: 'url',

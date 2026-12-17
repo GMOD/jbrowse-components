@@ -215,7 +215,7 @@ Stack the strains with **Add → Linear synteny view**, whose Quick start fills 
 a row per assembly the track lists, then pick **Strand** from the palette
 button.
 
-<Figure caption="The wfmash alignment pggb built the graph from, the strains stacked and colored by strand. Each ribbon is an aligned block." src="/img/pangenome/pggb_synteny.png" />
+<Figure caption="The wfmash alignment pggb built the graph from, colored by strand. The strains run forward (red) end to end, except the stretches inverted in IAI39, whose blue ribbons cross the bottom band." src="/img/pangenome/pggb_synteny.png" />
 
 Select a span on K12's ruler and pick **Launch → Linear synteny view...** to
 stack the strains over that span alone. The same selection on another strain's
@@ -304,7 +304,7 @@ tabix -C -p bed ecoli_pggb_untangle_rows.bed.gz
 }
 ```
 
-<Figure caption="The odgi untangle synteny two ways, each inverted arm boxed in a distinct color, the same in both panels. Above, one row per strain over K12. Below, K12 against IAI39 as a dotplot." src="/img/pangenome/pggb_untangle_inversion.png" links="Rows=pangenome/pggb_untangle_rows,Dotplot=pangenome/pggb_untangle_dotplot" />
+<Figure caption="IAI39 alone carries inverted arms against K12: red in its row above, backward diagonals in the dotplot below. Each box color marks the same arm in both panels." src="/img/pangenome/pggb_untangle_inversion.png" links="Rows=pangenome/pggb_untangle_rows,Dotplot=pangenome/pggb_untangle_dotplot" />
 
 ## Load the variants and alignment onto K12 {#whole-genome-alignment-maf-projection}
 
@@ -398,7 +398,7 @@ python3 odgi_similarity_to_newick.py ecoli_pggb_similarity.tsv ecoli_pggb.nh
 
 Open `chr:4,540,000-4,600,000` with the K12 genes and the variant track on.
 
-<Figure caption="The graph's alignment projected onto K12 as a MAF over chr:4,540,000-4,600,000, one row per strain, under the variant calls." src="/img/pangenome/maf.png" />
+<Figure caption="The graph's alignment projected onto K12 as a MAF, under the variant calls. No other strain aligns across K12's mcrBC–hsdRMS genes: all four MAF rows break there, and the variant track calls the span a deletion (red bar)." src="/img/pangenome/maf.png" />
 
 Drag across the rows, and the menu on release lists each strain the selection
 covers under two submenus:
@@ -518,7 +518,7 @@ column is a stretch that strain lacks:
 
 Open `chr:450,000-590,000` with the K12 genes on.
 
-<Figure caption="K12 genes, the aggregate depth curve, and odgi pav below it, one row per non-K12 strain. The shaded span is a stretch IAI39 lacks." src="/img/pangenome/pav.png" />
+<Figure caption="Depth over K12, and odgi pav below it, one row per other strain. Over the shaded stretch IAI39's row turns white and depth drops from five paths to four; further right depth falls to 1, where the other rows go white and only K12 has the sequence." src="/img/pangenome/pav.png" />
 
 ## Load the graph as a graph track {#opening-the-graph-in-the-graph-genome-view}
 
@@ -578,7 +578,7 @@ To set the graph beside the strains:
 - Add a second copy of the K12 genes and keep the insertion sequences with
   **Filter by → Edit filters...** and `startsWith(feature.name || '','ins')`.
 
-<Figure caption="K12 around two insertion sequences: the MAF's strain rows over the graph track, which draws the coarse tier, variants under 50 bp folded into the reference. The highlight is insH21." src="/img/pangenome/pggb_bubble_tier.png" />
+<Figure caption="K12 around two insertion sequences, the MAF's strain rows over the graph's coarse tier. CFT073, IAI39 and Sakai break across insH21 (shaded), and the graph draws the same span as a bubble, with a 1.2 kb arc for the paths that skip it." src="/img/pangenome/pggb_bubble_tier.png" />
 
 A segment K12 lacks has coordinates on the strain that has it, and its
 right-click menu opens that strain's genome there. Type
@@ -631,7 +631,7 @@ count:
 Type `chr:1,299,499-1,300,693`, the IS5 element. **Advanced → Edit plot...** in
 the track menu shows the `encoding.color` block as text and applies edits live.
 
-<Figure caption="The IS5 element: the depth curve over the strains-per-segment track. Red marks a segment K12 alone has." src="/img/pangenome/pggb_carriage_lane.png" />
+<Figure caption="The IS5 element insH21: depth over the strains-per-segment track. The red segment is one only K12 has, and depth sits at 1 across it; depth's 500 bp windows blur its edges." src="/img/pangenome/pggb_carriage_lane.png" />
 
 ## Reproduce it end to end
 

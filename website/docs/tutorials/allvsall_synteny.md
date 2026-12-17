@@ -192,7 +192,7 @@ views.[^coarse]
 **Manual** mode builds the stack by hand: **Add row** per strain, and the
 connector button between each pair to pick its track.
 
-<Figure caption="The all-vs-all Quick start in the import form, the ecoli_ava track filling in its assemblies as rows." src="/img/multiway_synteny/ecoli_import_form.png" />
+<Figure caption="The import form in Quick start: choosing the ecoli_ava track lists its five strains as the stack's rows." src="/img/multiway_synteny/ecoli_import_form.png" />
 
 ### Stack the strains in a defaultSession
 
@@ -228,7 +228,7 @@ A `defaultSession` holding a `LinearSyntenyView` opens the stack on load:
 Row order is a free choice with an all-vs-all PAF, since the file contains an
 alignment for every pair.
 
-<Figure caption="Five E. coli strains stacked from one minimap2 all-vs-all PAF, short alignments filtered out by length." src="/img/multiway_synteny/ecoli_pangenome.png" />
+<Figure caption="Five E. coli strains stacked from one all-vs-all PAF. Most ribbons run forward (red); the blue ribbons crossing the bottom band are stretches inverted in IAI39. White gaps are DNA one of the two strains lacks." src="/img/multiway_synteny/ecoli_pangenome.png" />
 
 ## Add gene tracks to see what a gap holds
 
@@ -245,13 +245,13 @@ for strain in K12 Sakai CFT073 NCTC86 IAI39; do
 done
 ```
 
-Navigate the K-12 row to `chr:1,026,000-1,126,000` and the Sakai row to
-`chr:1,205,000-1,305,000`. The gap right of the ribbon holds _stx2A_ and
+Navigate the K-12 row to `chr:1,026,000-1,146,000` and the Sakai row to
+`chr:1,205,000-1,325,000`. The gap between the two ribbons holds _stx2A_ and
 _stx2B_, the Shiga-toxin subunits, on one of the Sakai prophages that
 [Hayashi et al. (2001)](https://doi.org/10.1093/dnares/8.1.11) found absent from
 K-12.
 
-<Figure caption="K-12 (top) and Sakai (bottom) with their gene tracks at the Sp5 prophage. The ribbon runs out where the shared backbone ends." src="/img/multiway_synteny/ecoli_stx_island.png" />
+<Figure caption="K-12 (top) and Sakai (bottom) at the Sp5 prophage. The shared backbone breaks off at the left ribbon and resumes at the right one; the 63 kb of Sakai between, with the Shiga toxin genes, has no match in K-12." src="/img/multiway_synteny/ecoli_stx_island.png" />
 
 ## Read one strain against all the others
 
@@ -281,7 +281,7 @@ the sections on the K-12 row:
 - Pick **Strand** from the palette button, so an inversion is blue in both
   halves.
 
-<Figure caption="The one-vs-all sections on the K-12 row of the strain stack, colored by strand." src="/img/multiway_synteny/ecoli_one_vs_all_whole_genome.png" />
+<Figure caption="K-12 against each other strain, one lane per strain, over the K-12–IAI39 band. IAI39's lane turns blue over four inverted stretches, the longest at 1.65–2.23 Mb, and the band below shows the same blocks crossing." src="/img/multiway_synteny/ecoli_one_vs_all_whole_genome.png" />
 
 A strain with no alignment to the backbone is a white gap on the K-12 axis. With
 **Display types → Multi-way synteny display**, JBrowse redraws each lane in the
@@ -335,7 +335,7 @@ applies edits live.
 }
 ```
 
-<Figure caption="K-12 against each other strain, one row per strain, each alignment a line at its identity." src="/img/multiway_synteny/ecoli_identity_rows.png" />
+<Figure caption="K-12 against each other strain, each alignment a line at its identity. NCTC86's line runs flat and high almost end to end (99.5% identity on average); Sakai, CFT073 and IAI39 average 97–98% and dip more often." src="/img/multiway_synteny/ecoli_identity_rows.png" />
 
 ## Launch a stacked view at one locus
 
@@ -356,7 +356,7 @@ Right-clicking a single alignment offers three routes under **Launch**:
 
 <Figure caption="Right-clicking one alignment in the one-vs-all lanes opens the Launch submenu." src="/img/multiway_synteny/ecoli_alignment_menu.png" />
 
-<Figure caption="A rubberband selection, the Launch → Linear synteny view... entry it raises, and the stack it opens." src="/img/multiway_synteny/ecoli_launch_from_selection.png" links="Selection=multiway_synteny/ecoli_launch_selection,Result=multiway_synteny/ecoli_launch_result" />
+<Figure caption="Top: a scale-bar selection raises a menu, and Launch → Linear synteny view... (boxed) opens the dialog. Bottom: the stack it launches, every strain aligned across the 8 kb." src="/img/multiway_synteny/ecoli_launch_from_selection.png" links="Selection=multiway_synteny/ecoli_launch_selection,Result=multiway_synteny/ecoli_launch_result" />
 
 <Video src="/media/synteny/allvsall_launch_from_selection.mp4" caption="From the lanes to the stack for one locus: a scale-bar selection raises Launch, and the dialog's arrows reorder the panels before launch." />
 

@@ -526,7 +526,7 @@ which reports a misspelled or undeclared slot JBrowse otherwise ignores.
 The bubble tracks draw the bubbles as a row and each bubble's segment count as a
 bar. Turn them on above the graph track over C4, `chr6:31,980,000-32,050,000`:
 
-<Figure caption="The bubbles as a row and their segment counts as bars, over the C4 region on hg38, above the graph track." src="/img/pangenome/host_your_own.png" />
+<Figure caption="The bubble tracks over C4 on hg38, above the graph track. The long bubble, 18 segments and up to 21 paths, spans C4A to C4B; below, the graph draws its routes: a dashed 32.7 kb arc for haplotypes lacking a copy GRCh38 has, and 32.7 kb loops of sequence GRCh38 lacks." src="/img/pangenome/host_your_own.png" />
 
 ## Record which haplotypes pass through each segment {#which-haplotypes-walk-each-segment}
 
@@ -582,10 +582,10 @@ needs no color config:
 ```
 
 The arabidopsis pangenome config includes one such file as the track
-`arabidopsis_minigraph_paths`. Open it over _FLC_ at `Chr5:3,170,000-3,186,000`,
+`arabidopsis_minigraph_paths`. Open it over _FLC_ at `Chr5:3,173,000-3,182,000`,
 under `TAIR10_genes`:
 
-<Figure caption="The 1001 Genomes+ minigraph graph's paths file over FLC on TAIR10: one row per accession, each block its allele at a bubble: teal a substitution, magenta an insertion, dark grey a deletion, light grey the reference's." src="/img/pangenome/prepare_graph_paths.png" />
+<Figure caption="The 1001 Genomes+ minigraph paths over FLC, one row per accession. Across the large bubble in FLC's first intron, ET-86.4 and Tnz-1 take the deletion (dark grey) while the others carry the reference's sequence (light grey). Teal marks a substitution, magenta an insertion." src="/img/pangenome/prepare_graph_paths.png" />
 
 With a **plain GFA**, the command records the haplotypes whose paths pass
 through each segment while it reads the paths, as an `SB:H:` bitmask over the
@@ -632,7 +632,7 @@ indexed against K12.
 The count is per haplotype (`HG002.1`), so a diploid sample's two copies count
 separately.
 
-<Figure caption="The haplotypes-per-segment track over the pggb E. coli graph, under K12 genes at insH21, red for a segment on one strain and grey for a segment on all five." src="/img/pangenome/prepare_graph_haplotypes_per_segment.png" />
+<Figure caption="Haplotypes per segment over the pggb E. coli graph at K12's insH21. The IS5 element sits on one long segment only one strain has (red); grey segments are on all five. Segments that share K12 coordinates, the graph's alternative alleles, stack in rows." src="/img/pangenome/prepare_graph_haplotypes_per_segment.png" />
 
 ## Reproduce it end to end
 

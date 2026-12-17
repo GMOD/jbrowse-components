@@ -16,7 +16,11 @@ import {
   rowLabel,
   scaffoldOverview,
 } from './cgiab-junction.ts'
-import { ECOLI_AVA_STACK_HEIGHT, ecoliAvaStack } from './demoBase.ts'
+import {
+  ECOLI_AVA_INVERSION_CALLOUT,
+  ECOLI_AVA_STACK_HEIGHT,
+  ecoliAvaStack,
+} from './demoBase.ts'
 import {
   PORTAL_LOCI,
   portalHaplotypeLanes,
@@ -650,6 +654,15 @@ function launchFromSelectionParts(): ScreenshotSpec[] {
       name: 'multiway_synteny/ecoli_launch_selection',
       viewportHeight: 420,
       actions: select,
+      annotations: [
+        {
+          type: 'box',
+          anchor: {
+            selector:
+              '[data-testid="cascading-menuitem-linear_synteny_view..."]',
+          },
+        },
+      ],
     },
     {
       ...base,
@@ -666,7 +679,16 @@ function launchFromSelectionParts(): ScreenshotSpec[] {
           type: 'waitForSelector',
           selector: displayPainted('synteny_canvas'),
         },
+        // the grey chr marks are alignments to elsewhere in the genomes
+        { type: 'click', selector: '[aria-label="Synteny display settings"]' },
+        { type: 'click', text: 'Off-screen mates' },
+        { type: 'press', key: 'Escape' },
+        {
+          type: 'waitForSelector',
+          selector: displayPainted('synteny_canvas'),
+        },
       ],
+      clicksChange: 'hide the off-screen mate marks',
     },
     {
       ...base,
@@ -743,6 +765,9 @@ export function ecoliOneVsAllUrl(
     rowsTrackHeight = 100,
     config = 'https://jbrowse.org/demos/ecoli_pangenome/config.json',
     sessionName = 'Screenshot',
+    // IAI39 must sit next to K12 for a K12<->IAI39 band to exist
+    stacked = ['IAI39', 'Sakai', 'CFT073', 'NCTC86'],
+    legend = true,
   } = {},
 ) {
   return sessionSpec(
@@ -770,11 +795,7 @@ export function ecoliOneVsAllUrl(
                 },
               ],
             },
-            // IAI39 must sit next to K12 for a K12<->IAI39 band to exist
-            { assembly: 'IAI39' },
-            { assembly: 'Sakai' },
-            { assembly: 'CFT073' },
-            { assembly: 'NCTC86' },
+            ...stacked.map(assembly => ({ assembly })),
           ],
           tracks: ['ecoli_ava'],
           mark: { interpolate: 'linear' },
@@ -782,12 +803,10 @@ export function ecoliOneVsAllUrl(
           encoding: { color: 'strand' },
           filter: [{ field: 'length', gte: 10000 }],
           collapseEmptyRows: true,
-          levelHeights: [
-            firstLevelHeight,
-            levelHeight,
-            levelHeight,
-            levelHeight,
-          ],
+          ...(legend ? {} : { legend: { show: false } }),
+          levelHeights: stacked.map((_, i) =>
+            i === 0 ? firstLevelHeight : levelHeight,
+          ),
         },
       ],
     },
@@ -2225,11 +2244,14 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportHeight: ECOLI_AVA_STACK_HEIGHT,
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
+    annotations: [ECOLI_AVA_INVERSION_CALLOUT],
   },
 
-  // Both windows span the same 100 kb, so the rows share a bp/px, and start
+  // Both windows span the same 120 kb, so the rows share a bp/px, and start
   // at the shared backbone block (Sakai 1,210,882 <-> K12 1,031,619) so its
-  // ribbon runs level. The island's far flanks align to K12 ~566 kb instead.
+  // ribbon runs level. all_vs_all.paf.gz: that block ends at Sakai 1,246,166
+  // and K12's next block (1,067,658) resumes at Sakai 1,308,861, so the Sakai
+  // span between is the island, and both ribbons sit in the window.
   {
     mode: 'url',
     name: 'multiway_synteny/ecoli_stx_island',
@@ -2240,7 +2262,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
           views: [
             {
               assembly: 'K12',
-              loc: 'chr:1,026,000-1,126,000',
+              loc: 'chr:1,026,000-1,146,000',
               tracks: [
                 {
                   trackId: 'K12_genes',
@@ -2251,7 +2273,16 @@ export const syntenySpecs: ScreenshotSpec[] = [
             },
             {
               assembly: 'Sakai',
-              loc: 'chr:1,205,000-1,305,000',
+              loc: 'chr:1,205,000-1,325,000',
+              highlight: [
+                {
+                  refName: 'chr',
+                  start: 1_246_166,
+                  end: 1_308_861,
+                  label: 'Not in K-12',
+                  color: 'rgba(120,120,120,0.10)',
+                },
+              ],
               tracks: [
                 {
                   trackId: 'Sakai_genes',
@@ -2263,6 +2294,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           ],
           tracks: [['ecoli_ava']],
           mark: { interpolate: 'bump' },
+          // the grey chr marks are alignments to the far flanks at K12 ~566 kb
+          offscreen: { show: false },
         },
       ],
     }),
@@ -2271,18 +2304,13 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     annotations: [
       {
-        // x is the frame's right edge, so the pill and the arrow tail stay raw
         type: 'text',
-        text: 'stx2 (Shiga toxin) prophage island\npresent in Sakai, absent from K-12',
-        x: 1470,
-        y: 335,
-        textAlign: 'end',
-        maxWidth: 380,
-      },
-      {
-        type: 'arrow',
-        from: { x: 1085, y: 365 },
+        text: 'Shiga toxin genes',
+        leader: true,
         anchor: { ...STX2B, alignY: 'top', dy: -4 },
+        // dx 0 stacks the pill above, in the band's empty span over the island
+        dx: 0,
+        dy: -45,
       },
     ],
   },
@@ -2301,13 +2329,30 @@ export const syntenySpecs: ScreenshotSpec[] = [
   // Not ecoli_pggb_ava: its NCTC86 is the reverse-complemented 4,903,501 bp
   // deposit, which draws as a whole-genome inversion, and it holds every pair
   // in both directions, doubling the overlap shading.
+  // K12 and IAI39 only: the bands below repeat ecoli_pangenome.
   {
     mode: 'url',
     name: 'multiway_synteny/ecoli_one_vs_all_whole_genome',
-    url: ecoliOneVsAllUrl(120),
-    viewportHeight: 890,
+    url: ecoliOneVsAllUrl(150, { stacked: ['IAI39'], legend: false }),
+    viewportHeight: 520,
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
+    // IAI39 is the second of the four lanes left once K12's is hidden
+    annotations: [
+      {
+        type: 'text',
+        text: 'IAI39 runs reversed here',
+        leader: true,
+        anchor: {
+          view: [0, 0],
+          trackId: 'ecoli_ava',
+          loc: 'chr:1,950,000',
+          fracY: 0.38,
+        },
+        dx: 0,
+        dy: 120,
+      },
+    ],
   },
 
   // ECOLI_IDENTITY_TRACK matches the page's own config fence
@@ -2358,13 +2403,16 @@ export const syntenySpecs: ScreenshotSpec[] = [
       },
     ],
     annotations: [
+      // the arrow comes in under the MANUAL toggle to the button's lower
+      // edge, so both toggle labels stay readable
       {
         type: 'text',
-        text: 'Quick start launches straight from a synteny track',
-        anchor: { text: 'Quick start', alignX: 'right' },
+        text: 'Quick start: launch from one track',
+        anchor: { text: 'Quick start', alignY: 'bottom' },
         leader: true,
-        dx: 390,
-        maxWidth: 320,
+        dx: 470,
+        dy: 14,
+        maxWidth: 520,
       },
       {
         type: 'box',
@@ -2372,14 +2420,14 @@ export const syntenySpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'Every assembly in the track becomes a row',
+        text: 'Each assembly becomes a row',
         anchor: {
           selector: '[data-testid="quick-start-rows"]',
           alignX: 'right',
         },
         leader: true,
-        dx: 130,
-        maxWidth: 340,
+        dx: 480,
+        maxWidth: 520,
       },
     ],
   },

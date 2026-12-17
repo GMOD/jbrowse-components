@@ -610,8 +610,10 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
               refName: 'chr',
               start: 1299498,
               end: 1300697,
-              // light enough that the MAF rows under it still read blank
-              color: 'rgba(21,101,192,0.12)',
+              label: 'insH21',
+              // grey, light enough that the MAF rows under it still read blank
+              // and the graph's colors keep their hue
+              color: 'rgba(120,120,120,0.10)',
             },
           ],
           tracks: [
@@ -630,7 +632,8 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
             {
               ...pggbTierCut,
               genes: { data: { track: 'K12_genes' } },
-              height: 240,
+              // the graph and its key fill ~170 px; 240 left a blank strip
+              height: 190,
             },
           ],
         },
@@ -639,7 +642,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     readySelector: graphCutDrawn('coarse'),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 700,
+    viewportHeight: 650,
     tooltip: 'hide',
   },
   // The depth lane is the carriage lane's control. Needs the fixture's plugin
@@ -702,6 +705,23 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1000,
     viewportHeight: 500,
     tooltip: 'hide',
+    // insH21's segment is the long red bar in the top layout row; the pill
+    // sits in the empty rows under it
+    annotations: [
+      {
+        type: 'text',
+        text: 'On one strain only',
+        leader: true,
+        fontSize: 16,
+        anchor: {
+          trackId: 'graph_haplotypes_per_segment',
+          loc: 'chr:1,300,100',
+          fracY: 0.12,
+        },
+        dx: 0,
+        dy: 45,
+      },
+    ],
   },
   {
     mode: 'url',
@@ -732,8 +752,10 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
             {
               trackId: PGGB_CARRIAGE_TRACK,
               type: 'LinearBasicDisplay',
-              // tall enough for the five-row legend the display floats over it
-              height: 150,
+              // the callout and caption decode red; the five-row key needed
+              // a 150 px track over one 10 px strip
+              legend: { show: false },
+              height: 60,
             },
           ],
         },
@@ -741,30 +763,34 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     }),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 610,
+    viewportHeight: 520,
     tooltip: 'hide',
-    // Each pill sits where its lane is empty; on the left flank the depth pill
-    // covered the axis ticks.
+    // Each pill sits where its lane is empty.
     annotations: [
       {
         type: 'text' as const,
-        text: 'odgi depth, windowed',
+        text: 'Depth averages 500 bp windows, so it steps early',
         fontSize: 15,
+        leader: true,
         anchor: {
           trackId: PGGB_DEPTH_TRACK,
-          loc: 'chr:1,300,000',
-          fracY: 0.3,
+          loc: 'chr:1,300,520',
+          fracY: 0.35,
         },
+        dx: -40,
       },
       {
         type: 'text' as const,
-        text: 'GFA SB:H: bitmask, per segment',
+        text: 'Only K12 has this segment',
         fontSize: 15,
+        leader: true,
         anchor: {
           trackId: PGGB_CARRIAGE_TRACK,
-          loc: 'chr:1,299,340',
-          fracY: 0.55,
+          loc: 'chr:1,299,900',
+          fracY: 0.2,
         },
+        dx: 0,
+        dy: 12,
       },
     ],
   },

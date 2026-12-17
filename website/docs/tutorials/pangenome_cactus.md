@@ -292,7 +292,7 @@ In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
 the two strains run the same way and blue where one is inverted against the
 other.
 
-<Figure caption="The Minigraph-Cactus graph's halSynteny projection, the strains stacked and colored by strand." src="/img/pangenome_cactus/synteny.png" />
+<Figure caption="The Minigraph-Cactus graph's alignments between the strains, stacked and colored by strand. Every band runs forward (red) except the bottom one, where blue ribbons cross: stretches inverted in IAI39." src="/img/pangenome_cactus/synteny.png" />
 
 ## Load the variants and alignment onto K12 {#whole-genome-alignment-maf-projection}
 
@@ -367,7 +367,7 @@ writes one line per block, which a
 
 Type `chr:2,554,000-2,570,000`.
 
-<Figure caption="The HAL projected onto K12 as a MAF over chr:2,554,000-2,570,000, one row per strain, colored where each differs from K12." src="/img/pangenome_cactus/maf.png" />
+<Figure caption="The HAL projected onto K12 as a MAF, colored where a strain differs from K12. The other four strains have no alignment across K12's 7 kb prophage (shaded), so their rows stop; NCTC86's row, with no colored columns, matches K12 base for base on either side." src="/img/pangenome_cactus/maf.png" />
 
 A row with no colored columns shares its sequence with K12, and a row that stops
 has no alignment to K12 there; the coverage band shows which case applies.
@@ -504,7 +504,7 @@ operon (a ribosomal RNA gene copy):
 }
 ```
 
-<Figure caption="odgi depth over the rrnC operon against each builder's graph, on one axis." src="/img/pangenome_cactus/builders.png" />
+<Figure caption="odgi depth over the rrnC operon (shaded), both builders on one axis. pggb's depth doubles to about 10, since seqwish folded rrnC and rrnB onto one run of nodes; Minigraph-Cactus keeps them apart, and its depth holds level." src="/img/pangenome_cactus/builders.png" />
 
 ## Map a new isolate through the graph
 
@@ -574,7 +574,7 @@ Turn on **K12 genes** and type `chr:555,000-595,000`. KTa004's reads cover K12
 on either side of the prophage that begins at _intD_ and nearly vanish across
 it.
 
-<Figure caption="KTa004's short reads, mapped through the graph and surjected onto K12, across the prophage that begins at intD." src="/img/pangenome_cactus/reads.png" />
+<Figure caption="KTa004's short reads, mapped through the graph and surjected onto K12. They cover K12 on either side of the prophage and vanish across it (shaded), bar one short patch near 578 kb: KTa004 lacks the prophage." src="/img/pangenome_cactus/reads.png" />
 
 `vg giraffe` rewrites `ecoli.d2.dist` as it runs, leaving it newer than the
 `.min` and `.zipcodes` built from it, so a second run refuses to start. `touch`
@@ -680,11 +680,11 @@ the other four lack. To see it:
   the strains-per-segment track shows how many strains have each segment, and
   the MAF's rows show which.
 
-The dashed link is the other four strains' route, labelled with the length of
-the node it skips; **Show → Show links that skip reference** in the track menu
+The grey link is the other four strains' route, labelled with the length of the
+node it skips; **Show → Show links that skip reference** in the track menu
 toggles it.
 
-<Figure caption="1.6 kb of K12 past flhD as tracks above and as the graph track below. The shaded span is the IS1 element." src="/img/pangenome_cactus/graph_bubble.png" />
+<Figure caption="1.6 kb of K12 past flhD, as tracks above and as the graph below. The IS1 element (shaded) is on one strain only (red): the MAF's other four rows skip its 776 bp, and in the graph they take the grey link around it." src="/img/pangenome_cactus/graph_bubble.png" />
 
 ## Reproduce it end to end
 

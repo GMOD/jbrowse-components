@@ -9,6 +9,7 @@ import {
   ECOLI_AVA_STACK_HEIGHT,
   ECOLI_AVA_STACK_WIDTH,
   ECOLI_DEMO_BASE,
+  ECOLI_AVA_INVERSION_CALLOUT,
   ecoliAvaStack,
   ecoliPageTrack,
 } from './demoBase.ts'
@@ -64,7 +65,8 @@ const IS1_HIGHLIGHT = {
   refName: 'chr',
   start: 1978494,
   end: 1979270,
-  color: 'rgba(214,137,16,0.13)',
+  label: 'IS1',
+  color: 'rgba(120,120,120,0.10)',
 }
 
 export const pangenomeCactusSpecs: ScreenshotSpec[] = [
@@ -98,9 +100,11 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
               trackId: MC_CARRIAGE_TRACK,
               type: 'LinearBasicDisplay',
               collapsed: true,
-              // The five-entry legend needs this height.
-              height: 150,
               ...STRAINS_PER_SEGMENT_DISPLAY,
+              // the caption decodes red; the five-entry key needed 150 px over
+              // one strip
+              legend: { show: false },
+              height: 40,
             },
             { trackId: MC_MAF_TRACK, height: 130 },
             graphTrack(MC_SEGMENTS_TRACK, {
@@ -121,18 +125,19 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     readySelector: GRAPH_DRAWN,
     readyTimeout: 90000,
     viewportWidth: 1000,
-    viewportHeight: 1070,
+    viewportHeight: 960,
     tooltip: 'hide',
+    // The node's top edge, so the arrowhead clears the insA5 label under it.
     annotations: [
       {
         type: 'text',
-        text: 'the other four strains skip this node',
+        text: 'IS1: K12 alone carries it',
         fontSize: 18,
         leader: true,
-        anchor: { graphNode: '258882' },
+        anchor: { graphNode: '258882', alignY: 'top' },
         // further right, the label covers the legend's last lines
         dx: 20,
-        dy: 130,
+        dy: -70,
       },
     ],
   },
@@ -141,17 +146,13 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'pangenome_cactus/synteny',
     url: sessionSpec(CONFIG, {
-      views: [
-        {
-          ...ecoliAvaStack('ecoli_cactus_ava'),
-          encoding: { color: { field: 'strand' } },
-        },
-      ],
+      views: [ecoliAvaStack('ecoli_cactus_ava')],
     }),
     viewportWidth: ECOLI_AVA_STACK_WIDTH,
     viewportHeight: ECOLI_AVA_STACK_HEIGHT,
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
+    annotations: [ECOLI_AVA_INVERSION_CALLOUT],
   },
 
   // One multiwiggle so both builders share an axis. Session tracks skip the
@@ -208,7 +209,9 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
               start: 3941447,
               end: 3946786,
               assemblyName: 'K12',
-              label: 'rrnC operon: the copies pggb collapses',
+              label: 'rrnC operon',
+              // grey: a yellow tint over the blue rows read slate
+              color: 'rgba(120,120,120,0.10)',
             },
           ],
           tracks: [
@@ -229,40 +232,45 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     viewportHeight: 690,
     tooltip: 'hide',
     actions: [PARK_CURSOR],
-    // Both pills sit over the flat right flank of their builder's row, where an
-    // opaque pill covers no shape.
+    // Both pills sit over the empty upper half of their builder's row, right
+    // of the operon, each arrow on its row's level over the operon.
     annotations: [
       {
         type: 'text',
-        text: 'seqwish collapses the copies onto one run of nodes',
-        maxWidth: 430,
+        text: 'pggb: depth doubles, the rRNA copies folded together',
+        maxWidth: 480,
         fontSize: 16,
-        textAlign: 'end',
+        leader: true,
         anchor: {
           trackId: 'ecoli_depth_by_builder',
           row: 'pggb',
-          loc: 'chr:3,954,300',
-          fracY: 0.24,
+          loc: 'chr:3,945,500',
+          fracY: 0.05,
         },
+        dx: 180,
+        dy: 10,
       },
       {
         type: 'text',
-        text: 'Minigraph-Cactus keeps the copies apart',
-        maxWidth: 430,
+        text: 'Minigraph-Cactus: depth unchanged',
+        maxWidth: 480,
         fontSize: 16,
-        textAlign: 'end',
+        leader: true,
         anchor: {
           trackId: 'ecoli_depth_by_builder',
           row: 'Minigraph-Cactus',
-          loc: 'chr:3,954,300',
-          fracY: 0.24,
+          loc: 'chr:3,945,500',
+          fracY: 0.58,
         },
+        dx: 180,
+        dy: -40,
       },
     ],
   },
 
   // KTa004's surjected reads across K12's prophage near intD, which KTa004
-  // lacks: coverage falls to nothing over chr:565,000-585,000.
+  // lacks: samtools depth on the hosted BAM is ~0 over 568,000-586,000 in
+  // 500 bp bins, but for 4-10x at 577,500-578,500.
   {
     mode: 'url',
     name: 'pangenome_cactus/reads',
@@ -273,6 +281,16 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'K12',
           loc: 'chr:555,000-595,000',
+          highlight: [
+            {
+              refName: 'chr',
+              start: 568000,
+              end: 586000,
+              assemblyName: 'K12',
+              label: 'No KTa004 reads',
+              color: 'rgba(120,120,120,0.10)',
+            },
+          ],
           tracks: [
             { trackId: 'K12_genes' },
             {
@@ -302,8 +320,22 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'K12',
           loc: 'chr:2,554,007-2,570,007',
+          // the prophage's own record drew its raw RefSeq ID as a label
+          highlight: [
+            {
+              refName: 'chr',
+              start: 2558690,
+              end: 2565480,
+              assemblyName: 'K12',
+              label: 'Prophage',
+              color: 'rgba(120,120,120,0.10)',
+            },
+          ],
           tracks: [
-            { trackId: 'K12_genes' },
+            {
+              trackId: 'K12_genes',
+              filter: [{ field: 'type', equal: 'gene' }],
+            },
             {
               trackId: 'ecoli_cactus_maf',
               height: 130,
