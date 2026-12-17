@@ -2596,7 +2596,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readyText: 'Select a view to launch',
     readyTimeout: 60000,
-    viewportHeight: 430,
+    viewportHeight: 455,
     clicksChange: "open a Linear synteny view's import form from the Add menu",
     actions: [
       { type: 'click', text: 'Add' },
