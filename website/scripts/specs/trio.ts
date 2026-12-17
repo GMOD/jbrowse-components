@@ -278,7 +278,7 @@ export const trioSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'deletion in father and child',
+        text: 'errors over the deletion',
         leader: true,
         anchor: {
           trackId: TRIO_VCF_TRACK,
@@ -287,6 +287,19 @@ export const trioSpecs: ScreenshotSpec[] = [
         },
         dx: -260,
         dy: 0,
+      },
+      {
+        type: 'text',
+        text: "father's depth halves",
+        leader: true,
+        anchor: {
+          trackId: FATHER_READS.trackId,
+          loc: 'chr1:196,805,000',
+          fracY: 0.7,
+        },
+        // up in the lane's empty arc band
+        dx: 160,
+        dy: -70,
       },
     ],
   },

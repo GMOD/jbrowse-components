@@ -236,7 +236,7 @@ the flanks: both carry one copy of a deletion of _CFHR3_ and _CFHR1_. A genotype
 called on one copy reads as homozygous, so the trio's calls there break Mendel's
 rules with no new mutation:
 
-<Figure caption="The trio VCF colored by INFO.MERR (pink: an error) across CFHR3 and CFHR1, over the child's and the father's reads. The child's lone error is a de novo candidate; the run of errors in the parents' rows falls where the father and child have half the reads." src="/img/trio-merr.png"/>
+<Figure caption="The trio VCF colored by INFO.MERR (pink: an error) across CFHR3 and CFHR1, over the child's and the father's reads. The child's lone error is a de novo candidate; the run of errors in the parents' rows falls over a deletion, where the father's and child's read depth halves." src="/img/trio-merr.png"/>
 
 **Color by → Genotype** returns the cells to the genotype colors the steps below
 use.

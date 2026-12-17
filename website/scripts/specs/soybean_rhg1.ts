@@ -213,7 +213,8 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'soybean_rhg4_depth',
           row: 'PI 468915 (Valliyodan 2016)',
-          loc: 'chr8:8,372,000',
+          // mid-band: the read depth runs ~8,356,000-8,370,000
+          loc: 'chr8:8,364,000',
           // the Williams 82 panel of the synteny view
           view: [0, 1],
         },
