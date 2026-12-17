@@ -1,6 +1,6 @@
 {
   "name": "@jbrowse/plugin-features",
-  "version": "5.0.0-rc.1",
+  "version": "5.0.0-rc.2",
   "type": "module",
   "description": "JBrowse 2 plugin for feature tracks",
   "keywords": [

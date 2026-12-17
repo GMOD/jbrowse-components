@@ -1,6 +1,6 @@
 {
   "name": "@jbrowse/synteny-core",
-  "version": "5.0.0-rc.1",
+  "version": "5.0.0-rc.2",
   "type": "module",
   "description": "Shared utilities for synteny and dotplot rendering",
   "keywords": [

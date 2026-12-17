@@ -1,6 +1,6 @@
 {
   "name": "@jbrowse/sv-core",
-  "version": "5.0.0-rc.1",
+  "version": "5.0.0-rc.2",
   "type": "module",
   "description": "Breakpoint split view launchers, the breakend chain walk, and connector drawing constants shared by the alignments and split-view plugins",
   "keywords": [

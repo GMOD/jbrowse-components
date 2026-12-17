@@ -1,6 +1,6 @@
 {
   "name": "@jbrowse/ld-core",
-  "version": "5.0.0-rc.1",
+  "version": "5.0.0-rc.2",
   "type": "module",
   "description": "PLINK .ld parsing and the LD record-source contract, with no rendering or framework deps",
   "keywords": [
