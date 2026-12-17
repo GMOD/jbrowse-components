@@ -360,7 +360,7 @@ under the graph:
 }
 ```
 
-<Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the graph track, from the boxed button in the key, and HG00133's reads below. GRCh38's grey thread runs through the HERV-K in C4B, HG00133's orange thread skips it, and HG00128's blue thread alone runs the large loop." src="/img/pangenome/hprc_c4_threads.png" />
+<Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the graph track, from the boxed button in the key, and HG00133's reads below. GRCh38's grey thread runs through the HERV-K in C4B, HG00133's orange thread skips it, and HG00128's blue thread alone runs the large loop. HG00133's read pairs span the 32.7 kb of the module copy its second haplotype lacks." src="/img/pangenome/hprc_c4_threads.png" />
 
 Each highlighted walk takes its color in the key. Read the threads this way:
 
@@ -380,7 +380,7 @@ walk to the end. A panel's title gives the stretch of the haplotype's contig the
 walk covers and its length, and clicking a title highlights that haplotype
 alone.
 
-<Figure caption="The same three haplotypes with a panel each, every walk shaded light to dark from its start to its end. A panel's title gives the stretch of its contig the walk covers and its length." src="/img/pangenome/hprc_c4_panels.png" />
+<Figure caption="The same three haplotypes with a panel each, every walk shaded light to dark from its start to its end. A panel's title gives the stretch of its contig the walk covers. HG00133's walk skips the loops the other two run." src="/img/pangenome/hprc_c4_panels.png" />
 
 ## Check where the graph leaves out variation {#limits}
 
