@@ -318,7 +318,7 @@ genome) at once in a linear genome view on grape:
   blocks)**, which shows every mate in one pileup.
 - Pick **Group by → Mate assembly** to facet the track into one lane per genome.
 
-<Figure caption="One grape locus against the other plants, the blocks track grouped by mate assembly, one lane per genome." src="/img/multiway_synteny/blocks_one_vs_all.png" />
+<Figure caption="Grape chr11 with one lane per genome, each bar a grape gene's mate there. Of the 15 grape genes in view, cacao has a mate for 14, peach and poplar for 12, citrus 8, tomato 4 and arabidopsis 3; blue mates lie on the opposite strand." src="/img/multiway_synteny/blocks_one_vs_all.png" />
 
 ## Redraw each lane in its genome's coordinates {#each-genome-in-its-own-coordinates}
 
@@ -392,7 +392,7 @@ config, so name your own `trackId` instead):
 }
 ```
 
-<Figure caption="The grape gene track above multi-way lanes from one MCScan blocks track. A chain of ribbons bridges past a lane with no ortholog in view." src="/img/multiway_synteny/lgv_track_lanes.png" />
+<Figure caption="The same locus redrawn as multi-way lanes, each genome in its own coordinates. Ribbons join each gene to its ortholog in the next lane, red where the two lanes run the same way and blue where they run opposite ways, as the citrus and tomato lanes, reversed against grape, do against their neighbours. Grey bars are gene spans from the table where a lane has no gene model." src="/img/multiway_synteny/lgv_track_lanes.png" />
 
 Each lane header gives the lane's range, with `[rev]` where its gene order runs
 against grape's, and, on a lane zoomed out past grape, its span as a multiple of

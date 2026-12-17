@@ -235,7 +235,7 @@ A session over the hosted wheat config opens the same view:
 }
 ```
 
-<Figure caption="Aegilops tauschii over bread wheat on the wheat orthogroups track, each link colored by its tauschii chromosome." src="/img/orthofinder_synteny/wheat.png" />
+<Figure caption="Aegilops tauschii over bread wheat, each link colored by its tauschii chromosome. Each tauschii chromosome fans down to its three wheat copies, A, B and D; the long purple and pink diagonals into 4A are the translocated segments the next figure zooms to." src="/img/orthofinder_synteny/wheat.png" />
 
 ### Narrow wheat to 4A against the D genome
 
@@ -243,7 +243,7 @@ Wheat 4A carries a segment of 5AL and one of 7BS, translocated onto it during
 wheat's history (Devos et al. 1995), so it pairs with tauschii 4, 5 and 7.
 Navigate the wheat row to `4A` alone, keeping **Query sequence**:
 
-<Figure caption="Aegilops tauschii's D-genome chromosomes over wheat 4A." src="/img/orthofinder_synteny/wheat_4a.png" />
+<Figure caption="Wheat 4A against the whole tauschii genome. Most of 4A pairs with tauschii 4 in reverse, so its links cross; its far end pairs with the end of 5 and the start of 7, the translocated 5AL and 7BS segments." src="/img/orthofinder_synteny/wheat_4a.png" />
 
 ## Chain wheat and durum into collinear blocks {#collinear-blocks}
 
@@ -253,7 +253,7 @@ join a durum chromosome to the wheat chromosome of its own subgenome; the
 fainter diagonals are copies paired across subgenomes, durum 1A with wheat 1B
 and durum 1B with wheat 1A:
 
-<Figure caption="Durum 1A and 1B over wheat 1A and 1B from the wheat orthogroups track, each link colored by its durum chromosome." src="/img/orthofinder_synteny/wheat_durum_orthogroups.png" />
+<Figure caption="Durum 1A and 1B over wheat 1A and 1B from the orthogroups, each link colored by its durum chromosome. Most links run straight down, each durum chromosome to its own subgenome; the faint diagonals pair copies across subgenomes." src="/img/orthofinder_synteny/wheat_durum_orthogroups.png" />
 
 An orthogroup is an unordered list of related genes.
 [MCScanX](https://github.com/wyp1125/MCScanX)'s `MCScanX_h` chains ortholog
@@ -329,7 +329,7 @@ every band of a stack:
 Pick `wheat_blocks` in the band instead. Each durum chromosome now pairs with
 the wheat chromosome of its own subgenome:
 
-<Figure caption="The same rows from the wheat_blocks track, one ribbon per collinear block." src="/img/orthofinder_synteny/wheat_durum_blocks.png" />
+<Figure caption="The same rows from the wheat_blocks track, one ribbon per collinear block. The cross-subgenome diagonals are gone: each durum chromosome is one block to its own wheat counterpart." src="/img/orthofinder_synteny/wheat_durum_blocks.png" />
 
 ## Open rice against two maize copies {#grasses}
 
@@ -352,7 +352,7 @@ Open the `grasses` config and stack sorghum over rice over maize, with
 - Pick **Target sequence** in the palette button menu to color each link by the
   chromosome of its target gene.
 
-<Figure caption="One rice locus between sorghum and maize from the grasses orthogroups track, a gene track under each row." src="/img/orthofinder_synteny/grasses_maize_wgd.png" />
+<Figure caption="One rice locus between sorghum and maize. Rice pairs with one stretch of sorghum (green) but with two of maize, one on chromosome 1 (blue) and one on 5 (purple): the maize genome duplication." src="/img/orthofinder_synteny/grasses_maize_wgd.png" />
 
 ### Open a rice window against four grasses
 
@@ -386,7 +386,7 @@ unnecessary:
 }
 ```
 
-<Figure caption="A rice window over four grass lanes from one orthogroups track, each with the gene models annotated in that genome." src="/img/multiway_synteny/grasses_rice_lanes.png" />
+<Figure caption="A rice window over four grass lanes, each in its own coordinates. The ribbons run nearly parallel down the stack: gene order holds in every grass. Blue joins a lane drawn opposite to the one above it." src="/img/multiway_synteny/grasses_rice_lanes.png" />
 
 A stacked view shows both maize copies at once. **Advanced → Launch → Linear
 synteny view (visible region)** in the lane track menu offers a full row per
@@ -416,7 +416,7 @@ one fly against melanogaster, with `drosophila_orthogroups` in each band. Then:
 - Pick **Reference** in the palette button menu to color each ribbon by its
   melanogaster arm.
 
-<Figure caption="Four flies stacked with melanogaster between each pair, ribbons colored by melanogaster arm." src="/img/orthofinder_synteny/drosophila.png" />
+<Figure caption="Four flies stacked with melanogaster between each pair, each ribbon colored by its melanogaster arm. Each arm stays one block in every fly, its genes reshuffled inside it; in pseudoobscura, 3L (brown) is part of the X. Each melanogaster row is ordered to face its neighbours, so its arm order differs from row to row." src="/img/orthofinder_synteny/drosophila.png" />
 
 ### Compare gene order in one 3L window
 
@@ -424,7 +424,7 @@ Open melanogaster at `3L:5,789,000-5,931,000` with the
 [multi-way synteny display](/docs/user_guides/multiway_synteny_display), which
 draws a lane per fly.
 
-<Figure caption="Melanogaster 3L over four Drosophila lanes from one orthogroups track." src="/img/multiway_synteny/drosophila_lanes.png" />
+<Figure caption="Melanogaster 3L over four Drosophila lanes. Simulans keeps melanogaster's gene order, its ribbons running straight down; in yakuba the Bre1-to-vn genes sit further along, so their ribbons fan right; pseudoobscura and virilis, drawn reversed, keep Bre1, S6k, kri and vn together in the same order." src="/img/multiway_synteny/drosophila_lanes.png" />
 
 ## Open an orthogroup's alignment and gene tree {#orthogroup-alignments}
 

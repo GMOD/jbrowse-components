@@ -1362,6 +1362,23 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportHeight: 700,
+    // the simulans-yakuba gutter, the second of four, where the Bre1-vn
+    // genes' ribbons fan right
+    annotations: [
+      {
+        type: 'text',
+        text: 'Bre1 to vn sit further along in yakuba',
+        fontSize: 17,
+        leader: true,
+        anchor: {
+          trackId: 'drosophila_orthogroups',
+          loc: '3L:5,830,000',
+          fracY: 0.42,
+        },
+        dx: 120,
+        dy: -10,
+      },
+    ],
   },
 
   // Strand color is what shows siamang's lane as inverted, since the flipped
@@ -1912,6 +1929,17 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportHeight: 700,
+    annotations: [
+      {
+        type: 'text',
+        text: "Maize's second copy, on 5, is not drawn",
+        fontSize: 17,
+        leader: true,
+        anchor: { text: 'also on 5', alignX: 'right' },
+        dx: 60,
+        dy: -18,
+      },
+    ],
   },
 
   // The rhesus window is the human span scaled by 0.994, the assemblies' local
@@ -2070,12 +2098,19 @@ export const syntenySpecs: ScreenshotSpec[] = [
     // matches melanogaster's first
     annotations: [
       {
+        // the arrow lands on the brown 3L ribbons arriving at the X
         type: 'text',
-        text: 'XR = 3L',
-        fontSize: 20,
-        anchor: { text: 'X [rev]', alignX: 'left' },
-        dx: 20,
-        dy: -70,
+        text: 'Melanogaster 3L lands on the X here',
+        fontSize: 18,
+        anchor: {
+          text: 'X [rev]',
+          alignX: 'right',
+          alignY: 'top',
+          dx: 70,
+          dy: -6,
+        },
+        dx: 40,
+        dy: -60,
         leader: true,
       },
     ],
@@ -2162,6 +2197,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
             mark: { interpolate: 'linear' },
             // the bottom band's crossings are unavoidable and need the room
             levelHeights: [190, 500],
+            // the grey numbered marks are links to chromosomes out of view
+            offscreen: { show: false },
           },
         ],
       },
@@ -2169,28 +2206,33 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     actions: readEveryIsoformNotice(3),
+    // each arrow lands on its maize copy's own stretch of the bottom row
     annotations: [
       {
         type: 'text',
-        text: 'maize 1',
+        text: 'Copy on maize 1 (blue)',
+        leader: true,
         anchor: {
           view: [0, 2],
           trackId: 'maize_genes',
           loc: '1:286,900,000',
           fracY: 0,
         },
-        dy: -100,
+        dx: 40,
+        dy: -60,
       },
       {
         type: 'text',
-        text: 'maize 5',
+        text: 'Copy on maize 5 (purple)',
+        leader: true,
         anchor: {
           view: [0, 2],
           trackId: 'maize_genes',
           loc: '5:6,450,000',
           fracY: 0,
         },
-        dy: -100,
+        dx: -40,
+        dy: -60,
       },
     ],
   },
@@ -2274,15 +2316,54 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     viewportHeight: 640,
-    // by testid: a bare `text: '7'` matches a tick label first
+    // By testid: a bare `text: '7'` matches a tick label first. Each arrow
+    // lands just under the tauschii ruler where its bundle leaves: the end of
+    // 5 (left of 6's label), the start of 7, and the X under 4.
     annotations: [
       {
         type: 'text',
-        text: '4AL/7BS',
-        fontSize: 20,
-        anchor: { selector: '[data-testid="refLabel-7"]', alignX: 'right' },
-        dx: -30,
-        dy: 150,
+        text: '4A inverted against 4',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          selector: '[data-testid="refLabel-4"]',
+          alignX: 'left',
+          alignY: 'bottom',
+          dx: 55,
+          dy: 45,
+        },
+        dx: -60,
+        dy: 30,
+      },
+      {
+        type: 'text',
+        text: 'Segment from 5',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          selector: '[data-testid="refLabel-6"]',
+          alignX: 'left',
+          alignY: 'bottom',
+          dx: -8,
+          dy: 40,
+        },
+        dx: -60,
+        dy: 40,
+      },
+      {
+        type: 'text',
+        text: 'Segment from 7',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          selector: '[data-testid="refLabel-7"]',
+          alignX: 'left',
+          alignY: 'bottom',
+          dx: 15,
+          dy: 50,
+        },
+        dx: 80,
+        dy: 30,
       },
     ],
   },
@@ -2315,9 +2396,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
             collapseEmptyRows: true,
             levelHeights: [430],
             mark: { interpolate: 'linear' },
-            // the blocks' 1D chips label ribbons whose mates lie on the 1D
-            // the view leaves out
-            ...(source === 'blocks' ? { offscreen: { show: false } } : {}),
+            // the 1D chips label links whose mates lie on the 1D the view
+            // leaves out
+            offscreen: { show: false },
           },
         ],
       },
@@ -2325,6 +2406,31 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 300000,
     viewportHeight: 640,
+    // The faint durum 1B -> wheat 1A diagonal runs from durum 1B's start to
+    // wheat 1A's; the arrow lands on it a little way down from the top row.
+    // Collapsed rows give a `loc` anchor no tracks area, so it measures off
+    // durum's 1B label.
+    annotations:
+      source === 'orthogroups'
+        ? [
+            {
+              type: 'text' as const,
+              text: 'Durum 1B to wheat 1A',
+              fontSize: 18,
+              leader: true,
+              anchor: {
+                view: [0, 0],
+                selector: '[data-testid="refLabel-1B"]',
+                alignX: 'left' as const,
+                alignY: 'bottom' as const,
+                dx: -150,
+                dy: 93,
+              },
+              dx: -60,
+              dy: 40,
+            },
+          ]
+        : [],
   })),
 
   {
