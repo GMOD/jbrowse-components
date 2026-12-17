@@ -60,7 +60,8 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
         flySynteny(
           'chr3R:16,090,000-16,120,000',
           'chr3R:16,826,000-16,856,000',
-          { genes: true, levelHeights: [140] },
+          // the caption decodes the one color; the key sat on the band
+          { genes: true, levelHeights: [140], legend: { show: false } },
         ),
       ],
     }),
@@ -92,6 +93,35 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 900,
+    // the two regions the page opens next, at the start of 2R and on X
+    annotations: [
+      {
+        type: 'text',
+        text: 'Reversed on 2R',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          hLoc: 'chr2R:1-2,400,000',
+          vLoc: 'chr2R:500,000-3,800,000',
+          alignX: 'right',
+        },
+        dx: 80,
+        dy: -60,
+      },
+      {
+        type: 'text',
+        text: 'Reversed on X',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          hLoc: 'chrX:8,100,000-8,950,000',
+          vLoc: 'chrX:8,330,000-9,180,000',
+          alignX: 'left',
+        },
+        dx: -80,
+        dy: 20,
+      },
+    ],
   },
 
   {
@@ -105,10 +135,25 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
             { field: 'mapq', gte: 30 },
           ],
           indels: { show: false },
+          // the caption and callout decode blue; the key sat on the ribbons
+          legend: { show: false },
         }),
       ],
     }),
     ...SYNTENY_FRAME,
+    // sim_vs_mau.pif: simulans 2R 0-1.62 Mb aligns reversed to mauritiana
+    // 1.75-3.65 Mb, so every ribbon leaving 0.5 Mb on the top row is blue
+    annotations: [
+      {
+        type: 'text',
+        text: 'Reversed in D. mauritiana',
+        fontSize: 18,
+        leader: true,
+        anchor: { view: [0, 0], text: '0.5M', alignY: 'bottom', dy: 14 },
+        dx: 60,
+        dy: 50,
+      },
+    ],
   },
 
   {

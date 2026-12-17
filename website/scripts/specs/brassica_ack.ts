@@ -27,7 +27,7 @@ const FLOATING_LEGEND = '[data-testid="floating-legend"]'
 // no tracks area for a `loc` anchor, so each letter measures off the chr4
 // label, which sits at ~1.56 Mb, on the 1400 px frame's ~74.7 px per Mb.
 const BLOCK_LETTERS = [
-  ['O', 1.0],
+  ['O', 1],
   ['P', 6.7],
   ['T', 8.5],
   ['U', 14.1],

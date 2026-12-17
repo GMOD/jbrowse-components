@@ -121,7 +121,7 @@ comes first and the target second, the order of the PAF columns. In the other
 order JBrowse matches none of the chromosome names to an assembly, so the
 synteny band is empty.
 
-<Figure caption="chr3R on both genomes with RefSeq genes on each row and the minimap2 alignment between them, colored by strand." src="/img/agent_synteny/comparison_built.png" />
+<Figure caption="chr3R on both genomes, RefSeq genes on each row: the same gene sits at matching positions on both copies, and one forward alignment (red) fills the band between them." src="/img/agent_synteny/comparison_built.png" />
 
 ## Ask for a dotplot restricted to the chromosome arms
 
@@ -143,7 +143,7 @@ and a forward one red:
 Color the dotplot by strand.
 ```
 
-<Figure caption="The alignment as a dotplot cut to the chromosome arms, colored by strand." src="/img/agent_synteny/dotplot_arms.png" />
+<Figure caption="D. simulans (x) against D. mauritiana (y), cut to the chromosome arms and colored by strand: one forward diagonal (red), broken by reversed stretches (blue) at the start of 2R and on X." src="/img/agent_synteny/dotplot_arms.png" />
 
 ## Ask where the two genomes run in opposite directions
 
@@ -199,7 +199,7 @@ Close the gene tracks and take the synteny view to the 2R region.
 The agent opens the simulans row at `chr2R:1-2,400,000` and the mauritiana row
 at `chr2R:500,000-3,800,000`.
 
-<Figure caption="The 2R region, the alignment alone. Reverse-strand blocks are drawn blue and cross the band." src="/img/agent_synteny/inversion_2r.png" />
+<Figure caption="The 2R region, the alignment alone. The first 1.6 Mb of simulans 2R lies reversed in mauritiana, so its ribbons (blue) cross in an X; the red ribbons crossing them run from simulans 2.1–2.6 Mb to the start of mauritiana's 2R." src="/img/agent_synteny/inversion_2r.png" />
 
 Then ask for the first X region, `chrX:8,100,000-8,950,000` over
 `chrX:8,330,000-9,180,000`, where the reverse blocks are fewer and longer:
