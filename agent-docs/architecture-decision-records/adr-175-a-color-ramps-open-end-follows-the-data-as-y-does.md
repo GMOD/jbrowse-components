@@ -7,11 +7,9 @@ summary: "A linear or log color ramp's open ends follow the loaded values by `sc
 
 ## Status
 
-Amended by [ADR-179](adr-179-an-open-scale-end-follows-one-quantile.md): the
-two members are one number, `domainQuantile`, on the ramps as on `scales.y`.
-
-Accepted (2026-09-26). Colin chose "ramps clip at a percentile". Reverses the
-convergence handoff's "Hi-C's percentile domain is a domain rule of its own".
+Accepted (2026-09-26). Amended by
+[ADR-179](adr-179-an-open-scale-end-follows-one-quantile.md): the two members
+are one number, `domainQuantile`.
 
 ## Context
 
@@ -34,6 +32,9 @@ alignments bake per read, and the Hi-C worker per contact, which keeps its
 quickselect since a 4.5M-count selection belongs off the main thread.
 `colorEncodingOf` carries `numQuantile` only under `localpercentile`, so tuning
 it on a `local` ramp refetches nothing.
+
+Ramps clip at a percentile, as `scales.y` does, so Hi-C's percentile domain is
+not a domain rule of its own.
 
 ## Consequences
 

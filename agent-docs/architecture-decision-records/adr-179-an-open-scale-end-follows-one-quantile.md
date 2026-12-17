@@ -7,11 +7,8 @@ summary: "An unpinned end of a value scale or color ramp follows one number, `do
 
 ## Status
 
-Accepted (2026-09-26). Colin: "numStdDev is kind of a funky historical
-thing. if there is more standard approach from ggplot2 or other grammars we
-should use that", after asking for a holistic pass over the grammar.
-
-Amended by [ADR-208](adr-208-clip-outliers-fences-a-spike-and-one-y-axis-drawer-holds-the-scale.md):
+Accepted (2026-09-26). Amended by
+[ADR-208](adr-208-clip-outliers-fences-a-spike-and-one-y-axis-drawer-holds-the-scale.md):
 below 1, `scales.y`'s quantile fences the extremes rather than replacing them.
 
 ## Context

@@ -7,11 +7,8 @@ summary: "The multi-sample variant displays' `featureColor` string becomes `colo
 
 ## Status
 
-Accepted (2026-09-24). Extends
-[ADR-135](adr-135-the-color-objects-share-one-shape-and-a-preset-is-a-field.md)'s
-"a preset is a field" to the two variant displays, and
-[ADR-156](adr-156-the-feature-color-takes-a-threshold.md)'s threshold to the
-genotype cells.
+Accepted (2026-09-24). Extends ADR-135's "a preset is a field" to the two
+variant displays, and ADR-156's threshold to the genotype cells.
 
 ## Context
 

@@ -7,8 +7,7 @@ summary: "`LinearGCContentDisplay` retires onto `LinearWiggleDisplay` drawing a 
 
 ## Status
 
-Accepted (2026-09-26). Colin chose "GC → wiggle", asking that the window stay
-easy to set. The same shape as
+Accepted (2026-09-26). The same shape as
 [ADR-143](adr-143-one-quantitative-display-and-facet-is-the-layout.md)'s
 multi-wiggle retirement.
 
@@ -38,6 +37,8 @@ as the user guide said to, drew content. It also pinned a content axis to
 - **v4 configs load**: the wiggle display retires both GC display names, and
   the GC plugin's `Core-preProcessTrackConfig` handler (`liftGCSettings`) moves
   the settings off the display entry and `displayDefaults` onto the adapter.
+
+The GC window stays easy to set.
 
 ## Consequences
 

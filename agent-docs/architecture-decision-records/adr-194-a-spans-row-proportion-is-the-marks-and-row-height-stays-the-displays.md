@@ -7,20 +7,7 @@ summary: "On the mark display a span's row proportion moves onto the mark (now `
 
 ## Status
 
-Accepted (2026-09-28). Amended 2026-10-22: the slot moved inside the mark
-object as `marks[].mark.height.band`, Vega-Lite's own spelling, beside the
-link's and the line's `interpolate` and the line's `gapBp`, and the
-`unread-*` rules for the three became one, `unread-mark-member`. Amended
-2026-10-30: the multi-row feature display became a mark display (ADR-249),
-and MAF's `alignments.rowProportion` became `alignments.mark.height.band`, the
-same spelling; it was beta-only, so it has no retired lift. Amended
-2026-11-12: the display's proportion is its tallest span's, and the presets
-scale every span to it, below.
-
-Follows `9b74cc729e`, which gave the mark display
-`RowHeightMixin`'s `rowHeight` and a display-level `rowProportion`. Colin asked
-whether the two fit the display's grammar vocabulary: `marks[].encoding`,
-`transform`, `facet`, `rows` and `scales`.
+Accepted (2026-09-28).
 
 ## Context
 
@@ -91,6 +78,14 @@ author can write by that one spelling.
 Each draws one glyph family into the band, so the display is its one mark. A
 MAF config on the mark display ([maf-on-the-mark-display](../ideas/waiting-on-a-call/maf-on-the-mark-display.md)) puts the
 proportion on its span, the word unchanged.
+
+The slot lives inside the mark object as `marks[].mark.height.band`, Vega-Lite's
+own spelling, beside the link's and the line's `interpolate` and the line's
+`gapBp`, and one `unread-mark-member` rule covers the three. The multi-row
+feature display is a mark display (ADR-249), and MAF's alignments proportion is
+`alignments.mark.height.band`, the same spelling, with no retired lift (it was
+beta-only). The display's proportion is its tallest span's, and the presets
+scale every span to it.
 
 ## Consequences
 

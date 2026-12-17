@@ -7,14 +7,8 @@ summary: "The canvas feature display's worker ships the color field's values per
 
 ## Status
 
-Accepted (2026-09-24), amended by
-[ADR-166](adr-166-an-identity-scale-names-the-colors-a-file-carries.md),
-which replaces the multi-row `legend` slot with an identity scale. Amends
-[ADR-156](adr-156-the-feature-color-takes-a-threshold.md), whose last
-Rejected row refused `linear` and `log` because this display packed finished
-colors in the worker. Brings the canvas feature color level with
-[ADR-148](adr-148-the-alignments-read-fill-is-the-color-object.md), where a
-declared scale on the alignments read fill recolors with no refetch.
+Accepted (2026-09-24). Amends ADR-156. Amended by
+[ADR-166](adr-166-an-identity-scale-names-the-colors-a-file-carries.md).
 
 ## Context
 

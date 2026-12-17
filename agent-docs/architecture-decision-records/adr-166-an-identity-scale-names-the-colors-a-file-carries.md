@@ -7,21 +7,8 @@ summary: "FeatureColor takes `scale: 'identity'`: each feature paints the color 
 
 ## Status
 
-Accepted (2026-09-24), Colin's answer to the question the identity-coloring
-round left open. Amends
-[ADR-167](adr-167-the-feature-colors-scale-resolves-on-the-main-thread.md),
-which kept the multi-row display's `legend` slot for a file's own `itemRgb`
-relabelled and called that, in grammar terms, an identity scale with labels.
-
-Amended by [ADR-243](adr-243-a-mark-paints-a-files-own-colors-through-an-identity-key.md): the mark display takes the identity scale too.
-
-Amended 2026-11-11: identity reads a written `field` on the feature displays
-and the variant display as the mark display does
-([ADR-249](adr-249-the-multi-row-display-is-the-mark-display-with-a-paintings-default-plot.md)),
-each feature painting the CSS color the field holds, a part with none taking
-its nearest ancestor's. With no field it still paints the file's own color,
-and a set `value` still paints over both. The worker gets the field as
-`WorkerColor.identityField`, apart from the parked field `color.field` ships.
+Accepted (2026-09-24). Amends ADR-167. Amended by
+[ADR-243](adr-243-a-mark-paints-a-files-own-colors-through-an-identity-key.md).
 
 ## Context
 
@@ -54,6 +41,15 @@ colors at all.
   identity scale the same way; Edit as JSON reads and writes it.
 - `COLOR_SCALES` stays the field scales, so wiggle and the mark display, which
   declare all of those, do not offer identity.
+
+The mark display takes the identity scale too (ADR-243). Identity reads a
+written `field` on the feature displays and the variant display as the mark
+display does
+([ADR-249](adr-249-the-multi-row-display-is-the-mark-display-with-a-paintings-default-plot.md)),
+each feature painting the CSS color the field holds, a part with none taking its
+nearest ancestor's. With no field it paints the file's own color, and a set
+`value` paints over both. The worker gets the field as
+`WorkerColor.identityField`, apart from the parked field `color.field` ships.
 
 ## Consequences
 

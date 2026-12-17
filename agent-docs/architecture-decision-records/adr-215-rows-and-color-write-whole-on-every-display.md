@@ -7,15 +7,9 @@ summary: "A settings bag, session spec, share link and jb2export write `rows` an
 
 ## Status
 
-Accepted (2026-10-07). Settles call 2 of the 2026-10-07 grammar audit;
-narrows [ADR-142](adr-142-one-value-scale-object.md) §"A partial sub-schema
-write merges" to `scales`. Amended 2026-10-09: the shorthand claim below
-covers the color objects that declare no `value`. Amended 2026-10-17 by
-[ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md): a schema
-with a `shorthand` declares `writes: 'whole' | 'members'`, and
-`ConfigurationSchema` throws without one, overturning the Rejected row on a
-declared write mode, since a `filter` list shorthand needs member merging.
-Every channel this ADR names declares `whole`.
+Accepted (2026-10-07). Narrows ADR-142's "A partial sub-schema write merges" to
+`scales`. Amended by
+[ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md).
 
 ## Context
 
@@ -48,6 +42,12 @@ lifted.
 - **`scales` is the one namespace**, and the rule that a shorthand marks a
   channel stands: with every color object and every `rows` a channel, the
   derivation and a declared write mode would say the same thing.
+
+The shorthand claim below covers the color objects that declare no `value`. A
+schema with a `shorthand` declares `writes: 'whole' | 'members'`, and
+`ConfigurationSchema` throws without one, overturning the Rejected row on a
+declared write mode, since a `filter` list shorthand needs member merging. Every
+channel this ADR names declares `whole`.
 
 ## Consequences
 

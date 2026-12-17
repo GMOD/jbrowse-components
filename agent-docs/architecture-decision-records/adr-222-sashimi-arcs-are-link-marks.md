@@ -7,11 +7,8 @@ summary: "The alignments display's sashimi arcs draw through render-core's `link
 
 ## Status
 
-Accepted (2026-10-08), Colin's go-ahead on the analysis of where
-`plugins/alignments` could lean further into the grammar. Continues
-[ADR-170](adr-170-the-read-connections-band-is-a-marks-list.md), which moved
-the read-connections band onto the link mark and left sashimi as the display's
-one arc layer outside the marks.
+Accepted (2026-10-08). Continues
+[ADR-170](adr-170-the-read-connections-band-is-a-marks-list.md).
 
 ## Context
 

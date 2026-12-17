@@ -8,10 +8,8 @@ summary: "Row color on the multi-row, variant, wiggle, MAF and mark displays res
 ## Status
 
 Accepted (2026-10-03). Amends
-[ADR-160](adr-160-a-rows-color-is-one-categorical-channel-on-the-row-axis.md),
-whose dealer kept each display's palette and order, and
-[ADR-164](adr-164-the-arrangement-dialog-shows-the-row-color-object.md),
-whose dialog read each display's identity channel.
+[ADR-160](adr-160-a-rows-color-is-one-categorical-channel-on-the-row-axis.md)
+and [ADR-164](adr-164-the-arrangement-dialog-shows-the-row-color-object.md).
 
 ## Context
 

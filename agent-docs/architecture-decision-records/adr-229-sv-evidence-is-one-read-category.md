@@ -7,10 +7,8 @@ summary: "`svSignal` replaces `properPairs` as the one SV-evidence read category
 
 ## Status
 
-Accepted (2026-10-12), from Colin's decisions. Amends
-[ADR-226](adr-226-reads-are-categorized-once.md). What each category filter does
-to coverage is
-[ADR-259](adr-259-category-filters-pick-drawn-reads-and-leave-coverage-whole.md)'s.
+Accepted (2026-10-12). Amends [ADR-226](adr-226-reads-are-categorized-once.md).
+What a category filter does to coverage is ADR-259's.
 
 ## Context
 

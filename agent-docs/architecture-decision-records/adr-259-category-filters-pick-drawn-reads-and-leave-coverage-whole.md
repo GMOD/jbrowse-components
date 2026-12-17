@@ -7,34 +7,8 @@ summary: "The alignments `filter`'s flags, `mapq` and tags decide which reads co
 
 ## Status
 
-Accepted (2026-11-04). Colin decided the line on 2026-10-12, in the proposal
-this replaces (its Idea 1 landed as ADR-229 and ADR-230 declined its Idea 3).
-The SV channels redesign (ADR-258's second 2026-11-04 amendment) needed it
-built: its filter hides the reads without evidence and its "No SV evidence"
-band must keep their depth.
-
-Amended 2026-11-08: the facet's read fields (`pairOrientation`, `pairing`,
-`svKind`, `firstOfPairStrand`, `mateRefName`, `mateAssembly`) filter at the
-drawn tier, each read by the section a facet by read files it under, through
-the facet's own keys (`FACET_DIMENSIONS`, `svKind` by its chain). The set is
-`READ_DIMENSIONS` less the fields the filter reads its own way, so a new
-dimension filters without a list edit. `strand` is refused, naming
-`flags.REVERSE`: it is flag 0x10, which counts. A `pairing` entry is a plain
-category, judged per record, and leaves ADR-229's `svSignal` the SV-evidence
-test. A `mateRefName` value is listed in the adapter's spelling beside its own
-where the regions are renamed (`adapterSpelledFilter`).
-
-Amended 2026-11-15: `alignedRefNames`, the set of references every alignment of
-a read's chain is on (each record's own and SA entries', so its split pieces
-and a pair's both mates), filters, facets and colors beside `mateRefName`,
-which keeps naming only the mate's reference. An entry on it passes when any
-member does, so an entry each for `chr9` and `chr22` keeps a split read aligned
-to both and a discordant pair with a mate on each; every record of a chain
-holds the same set, so the mates and pieces stay in one section.
-
-Amended 2026-12-06: the group-by-tag scan reads the counted reads, not the
-drawn ones, and lists `''` when a read lacks the tag, so the dialog refuses
-exactly where the worker's cap would merge.
+Accepted (2026-11-04). Replaces the category-filters proposal (Idea 1 landed as
+ADR-229; ADR-230 declined Idea 3).
 
 ## Context
 
@@ -84,6 +58,32 @@ exactly where the worker's cap would merge.
   `k562_fusion_inspector_reads` and `k562_bcr_abl_split` take
   `facet: { field: 'split', hidden: ['unsplit'] }` beside the filter, in chain
   unit, which keeps every record of a split read in one section.
+
+The SV channels filter hides the reads without evidence while the "No SV
+evidence" band keeps their depth (ADR-258).
+
+The facet's read fields (`pairOrientation`, `pairing`, `svKind`,
+`firstOfPairStrand`, `mateRefName`, `mateAssembly`) filter at the drawn tier,
+each read by the section a facet by read files it under, through the facet's own
+keys (`FACET_DIMENSIONS`, `svKind` by its chain). The set is `READ_DIMENSIONS`
+less the fields the filter reads its own way, so a new dimension filters without
+a list edit. `strand` is refused, naming `flags.REVERSE`: it is flag 0x10, which
+counts. A `pairing` entry is a plain category, judged per record, and leaves
+ADR-229's `svSignal` the SV-evidence test. A `mateRefName` value is listed in
+the adapter's spelling beside its own where the regions are renamed
+(`adapterSpelledFilter`).
+
+`alignedRefNames`, the set of references every alignment of a read's chain is on
+(each record's own and SA entries', so its split pieces and a pair's both
+mates), filters, facets and colors beside `mateRefName`, which names only the
+mate's reference. An entry on it passes when any member does, so an entry each
+for `chr9` and `chr22` keeps a split read aligned to both and a discordant pair
+with a mate on each; every record of a chain holds the same set, so the mates
+and pieces stay in one section.
+
+The group-by-tag scan reads the counted reads, not the drawn ones, and lists
+`''` when a read lacks the tag, so the dialog refuses exactly where the worker's
+cap would merge.
 
 ## Consequences
 

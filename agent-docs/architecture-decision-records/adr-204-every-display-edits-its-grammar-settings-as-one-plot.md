@@ -7,29 +7,8 @@ summary: "Every display's grammar settings are one `plot` object, edited in disp
 
 ## Status
 
-Accepted (2026-10-01). Step 1 of the grammar-unity handoff's order of work.
-Amended by [ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md):
-the hand list gives way to declared plot words, and a draft patches the plot
-as a settings bag does (a `writes: 'members'` object takes the members named),
-while the dialog's text states the whole plot (`applyPlot(draft, { whole:
-true })`, a deleted line resetting).
-Supersedes the JSON-box halves of
-[ADR-131](adr-131-a-categorical-channel-is-one-config-object.md) (`parseChannelSpec`
-over `preProcessConfigSnapshot`) and
-[ADR-144](adr-144-one-color-object-on-the-quantitative-display.md)'s amended
-"the box is the escape".
-
-Amended 2026-10-07: LD declares a plot since `86fa244e40` (2026-10-04), when
-its metric became `color.field` on an `LDColor` object, so its track menu
-offers the box with `color` in it. The reference sequence, linear synteny,
-dotplot and chord synteny displays still declare none.
-
-Amended 2026-10-17 by
-[ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md): a slot,
-a field table or a sub-schema declares itself a plot setting with
-`plot: true`, a list with `plotList`, and `PLOT_VOCABULARY`, the hand list
-below, is gone. The dialog links each key to its row in the config reference
-in place of the list's lines.
+Accepted (2026-10-01). Supersedes the JSON-box halves of ADR-131 and ADR-144.
+Amended by [ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md).
 
 ## Context
 
@@ -97,6 +76,16 @@ nothing while the dialog's override stood.
   which "Clear all filters" writes back and the narrowing count compares
   against. A v4 `jexlFiltersSetting` is `retiredFilterState` on the canvas and
   single-sample variant displays (ADR-168). `baseDisplayConfig` moves to core.
+
+A slot, a field table or a sub-schema declares itself a plot setting with `plot:
+true`, a list with `plotList`; there is no hand list (`PLOT_VOCABULARY`). The
+dialog links each key to its row in the config reference. A draft patches the
+plot as a settings bag does (a `writes: 'members'` object takes the members
+named), while the dialog's text states the whole plot (`applyPlot(draft, {
+whole: true })`, a deleted line resetting). LD declares a plot, its metric being
+`color.field` on an `LDColor` object, so its track menu offers the box with
+`color` in it. The reference sequence, linear synteny, dotplot and chord synteny
+displays declare none.
 
 ## Consequences
 

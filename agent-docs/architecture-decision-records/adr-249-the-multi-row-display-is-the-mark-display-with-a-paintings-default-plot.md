@@ -7,13 +7,8 @@ summary: "`LinearMultiRowFeatureDisplay` keeps its name but becomes a mark displ
 
 ## Status
 
-Accepted (2026-10-25). Amends ADR-165 and ADR-169: the mark display now drives the row table
-and the bands on the painting's behalf. Amended by
-[ADR-263](adr-263-a-row-field-is-a-lane-field-and-the-field-scans-share-one-census.md):
-the default rows field is the scan's lane field, and Group by is the mark
-display's. Amended by
-[ADR-265](adr-265-the-multi-row-display-draws-what-its-config-states.md): the plot is stated in the config schema (a `rect` per feature),
-rows come only from `rows.field`, and nothing is picked from a scan.
+Accepted (2026-10-25). Amends ADR-165 and ADR-169. Amended by ADR-263 and
+[ADR-265](adr-265-the-multi-row-display-draws-what-its-config-states.md).
 
 ## Context
 
@@ -56,6 +51,10 @@ AC, 2026-10-24 and 2026-10-25:
   on its blocks rather than on the line under them.
 - **An identity scale reads its `field`'s CSS colors**, as Vega-Lite's does;
   with no field it paints the BED color as before.
+
+The plot is stated in the config schema (a `rect` per feature), rows come only
+from `rows.field`, and nothing is picked from a scan (ADR-265). Group by is the
+mark display's.
 
 ## Consequences
 

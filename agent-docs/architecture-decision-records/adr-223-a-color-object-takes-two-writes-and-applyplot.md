@@ -7,8 +7,7 @@ summary: "Displays whose menus pick a color field or constant compose display-ki
 
 ## Status
 
-Accepted (2026-10-09), the second item of the grammar convergence the
-2026-10-09 analysis and its two reviews ordered. Changes how
+Accepted (2026-10-09). Changes how
 [ADR-148](adr-148-the-alignments-read-fill-is-the-color-object.md) writes the
 read fill back; its runtime form, the scheme name, stays.
 

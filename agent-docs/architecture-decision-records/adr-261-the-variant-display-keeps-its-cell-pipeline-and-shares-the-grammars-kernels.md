@@ -7,13 +7,7 @@ summary: "Rejected replacing `LinearVariantDisplay` with a `LinearMarkDisplay` s
 
 ## Status
 
-Rejected (2026-11-09). Colin, on the review of the parked idea
-`variant-display-as-grammar`: "if it is a full rejection we can make it an
-adr", and "i do want to aim for the ideal rather than hacky intermediaries".
-The idea doc is retired into this record. Its measurement, a declared spec of
-the RHD structural-variant picture timed against the display at 3,202 samples,
-was never run: the review found that no result of it decides the port. It can
-be reconsidered; the conditions are below.
+Rejected (2026-11-09). It can be reconsidered; the conditions are below.
 
 ## Context
 
@@ -103,6 +97,10 @@ plot from its port, and the variant display has those.
   one**, not to retire this display. There is one genotype path today, and a
   second one built to parity would be the two-path state the MAF display is
   in.
+
+The port is declined in full rather than by a measurement: no result of timing a
+declared spec of the RHD structural-variant picture at 3,202 samples decides it.
+The aim is the ideal, not a hacky intermediary.
 
 ## When to reconsider
 

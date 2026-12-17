@@ -7,10 +7,7 @@ summary: "On the mark display, a facet on a row attribute (the `group` a `rowGro
 
 ## Status
 
-Accepted (2026-10-25), on Colin's call in
-the multi-row swap plan, retired by
-[ADR-249](adr-249-the-multi-row-display-is-the-mark-display-with-a-paintings-default-plot.md): "a facet
-section is a band". Amends
+Accepted (2026-10-25): a facet section is a band. Amends
 [ADR-169](adr-169-a-band-draws-the-clade-of-its-rows.md), whose bands of rows
 reach the mark display.
 

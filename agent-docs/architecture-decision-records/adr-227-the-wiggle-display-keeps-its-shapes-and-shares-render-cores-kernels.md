@@ -7,17 +7,7 @@ summary: "Rejected moving `LinearWiggleDisplay` onto render-core's bar, point, l
 
 ## Status
 
-Rejected (2026-10-12), Colin's call after two reviews of the parked idea
-`wiggle-onto-bar-and-point`: a re-size at 8.5-12.5 days and an independent
-review that judged that figure low. The idea doc is retired into this record.
-It can be reconsidered; the conditions are below. Amended 2026-10-20: the
-density fade to each row's own color went (a heatmap reads its color scale),
-so of the color reasons below only the line's row color
-above the cut stands; and render-core's line reads a ramp along y as wiggle's
-does, so the two lines now color alike. Amended 2026-10-27: a subtrack's
-color paints both sides of the cut
-([ADR-251](adr-251-a-wiggle-color-over-source-paints-each-subtrack-whole.md)),
-so that last color reason is gone too.
+Rejected (2026-10-12). It can be reconsidered; the conditions are below.
 
 ## Context
 
@@ -96,6 +86,11 @@ line painter as well as wiggle's, and the shared `thresholdBandOf` fixed both.
   cluster or a hidden row would upload a texture rather than re-encode every
   region; and the worker could stop interleaving bbi's starts and ends.
   Neither is scheduled.
+
+None of the color reasons below stands: a heatmap reads its color scale rather
+than fading to each row's own color, render-core's line reads a ramp along y as
+wiggle's does, and a subtrack's color paints both sides of the cut
+([ADR-251](adr-251-a-wiggle-color-over-source-paints-each-subtrack-whole.md)).
 
 ## When to reconsider
 

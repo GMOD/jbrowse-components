@@ -8,9 +8,8 @@ summary: "A `cells` step followed by a whole-base `bin` and a match-weighted `ag
 ## Status
 
 Accepted (2026-09-30). The lever
-[ADR-197](adr-197-a-bin-cuts-an-interval-at-its-edges.md) left and
-[ADR-199](adr-199-the-maf-display-stays-its-own-and-shares-the-grammars-kernels.md)
-named as the one identity walk.
+[ADR-197](adr-197-a-bin-cuts-an-interval-at-its-edges.md) left and ADR-199 named
+as the one identity walk.
 
 ## Context
 

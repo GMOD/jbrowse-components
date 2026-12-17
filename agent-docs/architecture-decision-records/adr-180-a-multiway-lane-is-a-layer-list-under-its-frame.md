@@ -7,22 +7,7 @@ summary: "A `MultiWaySyntenyDisplay` lane is a list of grammar layers drawn thro
 
 ## Status
 
-Accepted (2026-09-26), on Colin's call to take the lanes onto the grammar so a
-lane can print gene names and, later, carry extra rows. Settles which lanes print gene names:
-every lane, fit-or-drop.
-
-Amended 2026-10-16: the placement moves a blocked name right along its own gene,
-and drops it only where no free slot is left.
-
-- The left-to-right overlap cull (`cullOverlappingLabels`) dropped HG00128#1's
-  GSTT2 at GSTT1. GSTT2 sits inside GSTT3P, and GSTT3P's name, at its own left
-  edge, covered GSTT2's left edge though GSTT3P's gene ran 110 px past the name.
-- Placing the tightest fit first draws both, GSTT2 at its edge and GSTT3P
-  beside it.
-- The placement orders names by their room in px, which a pan changes only at
-  the screen edges, so names hold still under pan as
-  [collapsed-mode-labels](../ideas/waiting-on-a-call/collapsed-mode-labels.md)
-  requires.
+Accepted (2026-09-26). Every lane prints gene names, fit-or-drop.
 
 ## Context
 
@@ -61,6 +46,14 @@ lifecycle of its own.
   prints the name its table gives the gene.
 - **Screen and export share one placement**, `laneGeneLabels`: DOM text through
   `FloatingText` on screen, `SvgHaloText` in the figure.
+
+The placement moves a blocked name right along its own gene, and drops it only
+where no free slot is left. It places the tightest fit first, so a gene inside
+another (GSTT2 inside GSTT3P) keeps its name beside the outer one's. It orders
+names by their room in px, which a pan changes only at the screen edges, so
+names hold still under pan as
+[collapsed-mode-labels](../ideas/waiting-on-a-call/collapsed-mode-labels.md)
+requires.
 
 ## Lane tracks draw the mark grammar (2026-12-14)
 

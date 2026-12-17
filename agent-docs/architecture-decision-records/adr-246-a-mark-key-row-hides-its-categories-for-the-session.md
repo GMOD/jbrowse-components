@@ -7,11 +7,8 @@ summary: "The mark display hides a color key row's categories for the session th
 
 ## Status
 
-Accepted (2026-10-25). The third gap in
-the multi-row swap plan, retired by
-[ADR-249](adr-249-the-multi-row-display-is-the-mark-display-with-a-paintings-default-plot.md). A Fable
-design read weighed the options below against the code; this records its
-recommendation as built.
+Accepted (2026-10-25). Its multi-row swap plan is retired by
+[ADR-249](adr-249-the-multi-row-display-is-the-mark-display-with-a-paintings-default-plot.md).
 
 ## Context
 

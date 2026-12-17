@@ -8,16 +8,7 @@ summary: "Every display whose menus pick a facet composes `FacetWritesMixin`, wh
 ## Status
 
 Accepted (2026-10-20). The facet counterpart of
-[ADR-223](adr-223-a-color-object-takes-two-writes-and-applyplot.md), from the
-2026-10-20 grammar write-API audit and its design review.
-
-Amended 2026-10-27: `rows` takes the same rule. `rowsForField` (display-kit)
-keeps the arrangement for the field in force and drops `sort`, `labels`,
-`tree`, `treeProvenance` and `kept` for another, since they name the old
-field's values. Multi-row's One row per and the mark display's Edit plot
-form write through it. Wiggle's Multi-row/Overlapping toggle still writes the
-field alone, since overlaid sources are still the rows the arrangement names.
-`setFacetDomain` is now `setFacetSort`, and the facet's `domain` is `sort`.
+[ADR-223](adr-223-a-color-object-takes-two-writes-and-applyplot.md).
 
 ## Context
 
@@ -54,6 +45,14 @@ picks, whose tests for "a field paints" had drifted four ways.
   `HiddenGroupsMixin` calls when `groupKeySpace` moves.
 - **`ColorWritesMixin` holds `pickDefaultColor` and `pickSolidColor`**; a
   display supplies `openSolidColorDialog`.
+
+`rows` takes the same rule. `rowsForField` (display-kit) keeps the arrangement
+for the field in force and drops `sort`, `labels`, `tree`, `treeProvenance` and
+`kept` for another, since they name the old field's values. Multi-row's One row
+per and the mark display's Edit plot form write through it. Wiggle's
+Multi-row/Overlapping toggle writes the field alone, since overlaid sources are
+still the rows the arrangement names. The setter is `setFacetSort`, and the
+facet's `domain` is `sort`.
 
 ## Consequences
 

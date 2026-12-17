@@ -7,13 +7,8 @@ summary: "The alignments read filter becomes the typed `filter` slot, replacing 
 
 ## Status
 
-Accepted (2026-10-07). Settles call 5 of the 2026-10-07 grammar audit, under
-[ADR-107](adr-107-the-quantitative-class-is-authored-in-config.md)'s rule that
-a typed sub-schema beats a `frozen` slot where the reader expects a shape.
-Amended 2026-10-17 by
-[ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md), to build
-before 5.0.0: `filter` is an object on every display that reads one, a jexl list
-being its `expressions` member and its shorthand; `tagFilters` becomes `tags`.
+Accepted (2026-10-07). Amended by
+[ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md).
 
 ## Context
 
@@ -51,6 +46,12 @@ configs that load today.
   type, so the slot is an ordinary `stringArray` and the menu switches the
   layer off where it wrote `[]`. **`sortedBy` stays `maybeFrozen`**: the menu
   writes it and unset is its no-sort.
+
+This follows
+[ADR-107](adr-107-the-quantitative-class-is-authored-in-config.md)'s rule that a
+typed sub-schema beats a `frozen` slot where the reader expects a shape.
+`filter` is an object on every display that reads one, a jexl list being its
+`expressions` member and its shorthand; `tagFilters` is `tags` (ADR-232).
 
 ## Consequences
 

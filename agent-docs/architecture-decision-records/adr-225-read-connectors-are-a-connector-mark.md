@@ -7,10 +7,8 @@ summary: "The alignments display's curved and cross-region read connectors draw 
 
 ## Status
 
-Accepted (2026-10-10), grammar move 5 of the 2026-10-10 review of
-LinearAlignmentsDisplay. Continues
-[ADR-222](adr-222-sashimi-arcs-are-link-marks.md), which ported sashimi off
-its SVG overlay and left this one as the display's last.
+Accepted (2026-10-10). Continues
+[ADR-222](adr-222-sashimi-arcs-are-link-marks.md).
 
 ## Context
 

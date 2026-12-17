@@ -7,12 +7,8 @@ summary: "Every display's settings take Vega-Lite's words and shapes over its ow
 
 ## Status
 
-Accepted (2026-10-20). `scripts/printConfigSpellings.ts` prints the spellings in force. The alignments stage is
-[ADR-240](adr-240-the-alignments-display-speaks-vega-lite.md) and the row axis
-[ADR-257](adr-257-the-row-axis-owns-its-settings.md).
-
-Colin's steer: ideal grammar-of-graphics terms rather than house ones, elegance
-over "a maze of booleans/flags", speed as the one extra constraint.
+Accepted (2026-10-20). `scripts/printConfigSpellings.ts` prints the spellings in
+force. The alignments stage is ADR-240 and the row axis ADR-257.
 
 ## Context
 
@@ -100,6 +96,9 @@ list being the AND of its entries.
   family's unit: synteny's stored tier, wiggle's points per pixel, Hi-C's
   binsize steps.
 - `indels: { encoding: { opacity: { value: 0 } } }` leaves indels as gaps.
+
+The terms are ideal grammar-of-graphics ones rather than house ones, elegance
+over a maze of booleans and flags, with speed the one extra constraint.
 
 ## Rejected
 

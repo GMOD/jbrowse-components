@@ -9,12 +9,7 @@ summary: "The multi-sample variant display's worker reads what the alt cells' hu
 
 Accepted (2026-10-01). Carries
 [ADR-202](adr-202-every-mark-color-resolves-on-the-main-thread.md) to the
-multi-sample variant display, whose Consequences named it as the one display
-still sending its color encoding in `rpcProps()`.
-
-Amended 2026-11-01: `paintedColorValues` is gone. The key reads which variants
-painted an alt cell off `featureCategories`, per variant, so it can list the
-values on screen (ADR-093).
+multi-sample variant display.
 
 ## Context
 
@@ -61,6 +56,10 @@ cohort callset that re-read is the slow part of the display.
   diploid het's 128/255, rather than 1/2.
 - **A phase-set hue stays the worker's.** PS is per cell, not per variant, so
   there is no per-variant value to ship.
+
+The key reads which variants painted an alt cell off `featureCategories`, per
+variant, so it can list the values on screen (ADR-093); there is no
+`paintedColorValues`.
 
 ## Consequences
 

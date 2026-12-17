@@ -7,10 +7,9 @@ summary: "`EncodedChannels.color` and render-core's `ColorChannel.color` are `Ui
 
 ## Status
 
-Accepted (2026-09-28). Meets the second of
-[ADR-152](adr-152-wiggle-stays-off-the-column-encoder-until-two-lanes-go.md)'s
-conditions and answers, for color, the call the wiggle port waited on
-([ADR-227](adr-227-the-wiggle-display-keeps-its-shapes-and-shares-render-cores-kernels.md) later declines the port).
+Accepted (2026-09-28). Meets the second of ADR-152's conditions;
+[ADR-227](adr-227-the-wiggle-display-keeps-its-shapes-and-shares-render-cores-kernels.md)
+declines the wiggle port.
 
 ## Context
 

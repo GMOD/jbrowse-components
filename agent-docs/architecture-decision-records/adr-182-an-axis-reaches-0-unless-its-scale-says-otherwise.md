@@ -7,12 +7,9 @@ summary: "A linear or symlog value axis reaches 0 by default, written as `scales
 
 ## Status
 
-Accepted (2026-09-27). Colin, offered ggplot2's rule: "i am not sure i like
-the 'everything else spans its data' i think we just need to expose this
-'option' more clearly somehow, but still keep our 0 rule".
-
-Amended by [ADR-208](adr-208-clip-outliers-fences-a-spike-and-one-y-axis-drawer-holds-the-scale.md):
-Start axis at 0 is now Include 0 in the Y axis drawer widget.
+Accepted (2026-09-27). Amended by
+[ADR-208](adr-208-clip-outliers-fences-a-spike-and-one-y-axis-drawer-holds-the-scale.md):
+Start axis at 0 is Include 0 in the Y axis drawer widget.
 
 ## Context
 
@@ -54,6 +51,9 @@ alone draws 30 to 60.
 
 The mark display's bar rule stays: a bar reaches its `origin`, which is not
 always 0, and that is a different statement from the axis reaching 0.
+
+The 0 rule stays; the option to drop it is exposed plainly rather than replaced
+by "everything else spans its data".
 
 ## Consequences
 

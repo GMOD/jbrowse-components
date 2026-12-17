@@ -7,12 +7,7 @@ summary: "The mark display's worker pipeline runs over tables (`featureTable.ts`
 
 ## Status
 
-Accepted (2026-09-28). The first of three landings, with
-[ADR-192](adr-192-a-span-answers-a-hover-by-its-row.md) and
-[ADR-193](adr-193-an-adapter-answers-the-mark-pipeline-its-typed-arrays.md),
-of the table pipeline, which Colin asked to be built as the ideal system rather than a shim after
-[ADR-190](adr-190-the-maf-display-stays-off-the-feature-steps.md) found the
-Feature steps taking seconds where the MAF display takes tenths.
+Accepted (2026-09-28). With ADR-192 and ADR-193, the table pipeline.
 
 ## Context
 
@@ -60,6 +55,10 @@ priced a port and found the object per row.
 - `runTransforms` and `facetLayers` answer tables, and `FacetedLayer` carries
   `table` where it carried `features`: a plugin ABI break, taken before v5
   ships, with no caller in this tree or the store plugins' checkouts.
+
+The table pipeline is built as the ideal system rather than a shim:
+[ADR-190](adr-190-the-maf-display-stays-off-the-feature-steps.md) found the
+Feature steps taking seconds where the MAF display takes tenths.
 
 ## Measured
 

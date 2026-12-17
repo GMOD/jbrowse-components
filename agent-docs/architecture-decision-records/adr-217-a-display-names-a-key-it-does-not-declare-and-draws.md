@@ -7,12 +7,9 @@ summary: "A display given a config key it does not declare draws without it and 
 
 ## Status
 
-Accepted (2026-10-07).
-[ADR-221](adr-221-a-closed-schema-warns-on-load-and-refuses-on-a-write.md)
-supersedes the `'warn'` value and the third decision bullet: `closed` is a
-boolean, a load warns and a write refuses, and a display is closed by
-construction. [ADR-133](adr-133-a-channel-objects-slots-are-each-valid-alone.md)'s
-closed channel objects are unchanged.
+Accepted (2026-10-07). The `'warn'` value and the third decision bullet are
+superseded by
+[ADR-221](adr-221-a-closed-schema-warns-on-load-and-refuses-on-a-write.md).
 
 ## Context
 
@@ -46,6 +43,9 @@ same day. It cost more than the typo it caught:
   `baseLinearDisplayConfigSchema` or declared on the standalone ones.
 - **`DisplayType` registers any schema.** A plugin display that declares
   nothing drops an undeclared key in silence, as it did before v5.
+
+`closed` is a boolean: a load warns and a write refuses, and a display is closed
+by construction (ADR-221). ADR-133's closed channel objects are unchanged.
 
 ## Consequences
 

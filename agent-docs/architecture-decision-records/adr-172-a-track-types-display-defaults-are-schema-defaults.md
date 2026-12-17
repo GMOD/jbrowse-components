@@ -8,9 +8,8 @@ summary: "A `MultiQuantitativeTrack` states its display defaults as slot default
 ## Status
 
 Accepted (2026-09-25). Amends
-[ADR-143](adr-143-one-quantitative-display-and-facet-is-the-layout.md), whose
-"the track types differ in defaults and nothing else" stands; how the defaults
-are stated changes.
+[ADR-143](adr-143-one-quantitative-display-and-facet-is-the-layout.md): how the
+defaults are stated changes, not that they are the only difference.
 
 ## Context
 

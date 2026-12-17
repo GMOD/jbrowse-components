@@ -8,9 +8,8 @@ summary: "A categorical color's deal keeps on-screen values apart by CIEDE2000 d
 ## Status
 
 Accepted (2026-10-17). Amends
-[ADR-205](adr-205-a-categorical-color-is-dealt-once-on-first-sight.md): its
-first decision bullet's twin test and its "past the palette's length, the
-hash".
+[ADR-205](adr-205-a-categorical-color-is-dealt-once-on-first-sight.md)'s twin
+test and its "past the palette's length, the hash".
 
 ## Context
 

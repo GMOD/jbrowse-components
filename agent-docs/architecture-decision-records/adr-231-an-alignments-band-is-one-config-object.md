@@ -7,15 +7,8 @@ summary: "The alignments display's settings group by band: `coverage`, `pileup`,
 
 ## Status
 
-Accepted (2026-10-16), Colin's call between one object per band and flat
-band-prefixed slots. Filters moved to the display's own
-([ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md)), members
-are spelled as [ADR-240](adr-240-the-alignments-display-speaks-vega-lite.md) has
-them, `placement` is
-[ADR-272](adr-272-an-arc-band-sits-above-over-or-below-coverage.md)'s, and the
-sashimi band is `junctions`
-([ADR-288](adr-288-the-junctions-band-counts-a-deletion-the-reads-carry-as-a-gap.md)),
-since a reader took "Sashimi arcs" for RNA-seq or read pairs.
+Accepted (2026-10-16). Amended by ADR-232 (filters), ADR-240 (spelling), ADR-272
+(`placement`) and ADR-288 (the `junctions` band).
 
 ## Context
 
@@ -37,6 +30,15 @@ words.
   `maxHeight` beside `growMaxHeight`.
 - The model keeps a scalar getter per member, so a reaction reads only what it
   needs.
+
+Filters are the display's own
+([ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md)), members
+are spelled as [ADR-240](adr-240-the-alignments-display-speaks-vega-lite.md) has
+them, `placement` is
+[ADR-272](adr-272-an-arc-band-sits-above-over-or-below-coverage.md)'s, and the
+sashimi band is `junctions`
+([ADR-288](adr-288-the-junctions-band-counts-a-deletion-the-reads-carry-as-a-gap.md)),
+since a reader took "Sashimi arcs" for RNA-seq or read pairs.
 
 ## Rejected
 

@@ -7,30 +7,9 @@ summary: "Clip extreme outliers stops an open axis end only at a fence (`fenceOu
 
 ## Status
 
-Accepted (2026-10-04). Amended 2026-10-23 by
+Accepted (2026-10-04). Amends ADR-179, ADR-182 and ADR-183. Amended by
 [ADR-238](adr-238-every-display-speaks-vega-lite.md): the y fence is
-`encoding.y.scale.fenceQuantile`. Amended 2026-11-16, on Colin's "it feels a
-little raw": the drawer stays, and two reviews judged a submenu, a hybrid and the
-Settings form (ADR-252) worse. Range folds into Scale beside Grid lines, and
-Guides gives way to a Reference lines section with its add button in the
-heading. A control that cannot act leaves the panel rather than greying out
-under a reason. An empty Min or Max shows where `autoscaledDomain` put that end
-(`auto (280)`), replacing Values in view. The explanations move to the
-header's help, and a line's color is a swatch. The fields and line rows follow a
-write from off the panel, such as an undo or Reset, where a stale draft used to
-write itself back on blur or close. The menu row's label names no setting,
-which this ADR's decision had it do. Colin: "The 'score at 0' uncheck does nothing", "The
-scores at 0 conflicts with set min/max...fuse them", "The outliers thing shows
-clipping even when there is barely any deviation e.g. in multiwiggle. it should
-only be for extreme outliers", and, over the first fused dialog, "this frankly
-feels like a mess. having a mix of submenus, checkboxes, dialogs, and misc
-concerns 'reference lines'...its all too much". He chose a drawer that applies
-each change at once ("having the instantly change data instead of having to
-click apply may be good...it can make things more tangible"). Subagent reviews
-arbitrated the fence, the shape and the build. Amends
-[ADR-179](adr-179-an-open-scale-end-follows-one-quantile.md),
-[ADR-182](adr-182-an-axis-reaches-0-unless-its-scale-says-otherwise.md) and
-[ADR-183](adr-183-a-bar-the-axis-cut-wears-a-red-strip.md).
+`encoding.y.scale.fenceQuantile`.
 
 ## Context
 
@@ -97,6 +76,16 @@ The wiggle plugin registers the widget through
 `@jbrowse/wiggle-core/scoreAxisWidget`, a subpath that keeps its React out of
 the package entry; alignments and the mark display open it by name, and every
 product bundling either bundles wiggle.
+
+The Y axis drawer applies each change at once. A submenu, a hybrid and the
+Settings form (ADR-252) are declined as worse. Range folds into Scale beside
+Grid lines, and Reference lines is a section with its add button in the heading.
+A control that cannot act leaves the panel rather than greying out under a
+reason. An empty Min or Max shows where `autoscaledDomain` put that end (`auto
+(280)`). The explanations live in the header's help, and a line's color is a
+swatch. The fields and line rows follow a write from off the panel, such as an
+undo or Reset. The menu row's label names no setting. The outlier fence clips
+only extreme outliers, not a slight deviation.
 
 ## Consequences
 

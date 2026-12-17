@@ -7,23 +7,9 @@ summary: "The feature display's `labels.name` and `labels.description` are `feat
 
 ## Status
 
-Accepted (2026-10-07). Settles the canvas `labels.name` → `text` rename of the
-2026-10-07 grammar audit, which Colin approved and a review then priced; he
-chose this form. Extends
+Accepted (2026-10-07). Extends
 [ADR-155](adr-155-a-slot-takes-a-callback-only-where-it-declares-one.md).
-
-Amended 2026-10-26 by
-[ADR-238](adr-238-every-display-speaks-vega-lite.md)'s feature display
-section: `labels.name` and `labels.description` are parts with `show` and a
-`field`, the `featureField` this record settled, and a bare string still
-names the field through the part's shorthand. The multi-way display's `text`
-is its `labels.name.field`, whose empty value now draws no name, as here.
-
-Amended 2026-11-30: a feature's parts no longer follow `labels.name`. They
-read `labels.subfeatures.field`, a `featureField` defaulting to the name, else
-the ID, so `labels.name: "gene_name"` on an Ensembl GTF, whose transcript
-lines carry `gene_name` too, no longer prints the gene's name under every
-isoform. A cleavage product still reads its `product` first.
+Amended by [ADR-238](adr-238-every-display-speaks-vega-lite.md).
 
 ## Context
 
@@ -64,6 +50,15 @@ review of that plan found four costs:
   (`labelUtils.ts`), which is once per render: the layout pass and the collect
   pass both read labels off the one config. An expression that does not
   compile, or throws on a feature, draws no label.
+
+`labels.name` and `labels.description` are parts with `show` and a `field`, the
+`featureField` this record settled, and a bare string names the field through
+the part's shorthand. The multi-way display's `text` is its `labels.name.field`,
+whose empty value draws no name. A feature's parts read
+`labels.subfeatures.field`, a `featureField` defaulting to the name, else the
+ID, not `labels.name`, so `labels.name: "gene_name"` on an Ensembl GTF does not
+print the gene's name under every isoform. A cleavage product reads its
+`product` first.
 
 ## Consequences
 

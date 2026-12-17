@@ -7,18 +7,8 @@ summary: "Row bands on the multi-sample variant and multi-row feature displays s
 
 ## Status
 
-Amended 2026-10-25 by ADR-249: the multi-row feature display is the mark
-display, which drives this on its behalf; its own engine is deleted.
-
-Accepted (2026-09-25). Step 5 of
-the one-row-model plan,
-on Colin's answers to calls 6, 7 and 8 of the row-model handoff. Builds on
-[ADR-157](adr-157-a-row-displays-arrangement-is-the-rows-config-object.md),
-whose `rows.tree` this gives a second shape, and
-[ADR-160](adr-160-a-rows-color-is-one-categorical-channel-on-the-row-axis.md),
-whose dealer deals over the unbanded rows, so a band recolors nothing.
-[packages/tree-sidebar/CLAUDE.md](../../packages/tree-sidebar/CLAUDE.md) holds
-the rules.
+Accepted (2026-09-25). Amended by ADR-249: the multi-row feature display is the
+mark display, which drives this on its behalf.
 
 ## Context
 
@@ -75,6 +65,14 @@ hold it, cut short with an ellipsis where not and whole on hover: ggplot2's
 `strip.position = "left"`, ComplexHeatmap's `row_title`. `RowLabelsOverlay` and
 `SvgTreeSidebar` both draw it and move the row labels past it, so the SVG
 export draws what the screen does. It has no hide control.
+
+This builds on
+[ADR-157](adr-157-a-row-displays-arrangement-is-the-rows-config-object.md),
+whose `rows.tree` it gives a second shape, and
+[ADR-160](adr-160-a-rows-color-is-one-categorical-channel-on-the-row-axis.md),
+whose dealer deals over the unbanded rows, so a band recolors nothing.
+[packages/tree-sidebar/CLAUDE.md](../../packages/tree-sidebar/CLAUDE.md) holds
+the rules.
 
 ## Consequences
 

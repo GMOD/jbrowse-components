@@ -7,18 +7,9 @@ summary: "The mark display's `text` mark (`encoding.text`) is a DOM layer, not a
 
 ## Status
 
-**Amended 2026-10-09:** a ring of the circular view draws a text mark's
-labels. The display answers them through display-kit's `FloatingLabelHost`
-(`floatingLabels`, the same `placeTextMarks` call), and the ring's overlay
-curves them along its arc and re-culls them at the ring's size, on screen and
-in the export.
-
-Accepted (2026-09-24), the text layer the grammar handoff listed next, built on
-Colin's 2026-09-23 call that the layer draws DOM text on screen for
-accessibility.
-[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) and
-[mark_display.md](../../website/docs/config_guides/mark_display.md) carry the
-operational description.
+Accepted (2026-09-24).
+[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the operational
+doc.
 
 ## Context
 
@@ -78,6 +69,12 @@ loop flushes style recalc, which is why ADR-106 kept labels off the mark layer.
 - **A text mark moves nothing.** The point inset the axis and the points share
   is taken over the point marks drawing, with text marks beside them counted
   as neither bar nor point.
+
+The layer draws DOM text on screen for accessibility. A ring of the circular
+view draws a text mark's labels: the display answers them through display-kit's
+`FloatingLabelHost` (`floatingLabels`, the same `placeTextMarks` call), and the
+ring's overlay curves them along its arc and re-culls them at the ring's size,
+on screen and in the export.
 
 ## Consequences
 

@@ -7,25 +7,8 @@ summary: "A retired display type and its old instance props are declared on the 
 
 ## Status
 
-Accepted (2026-09-25). Reverses the "no migration" consequence of
-[ADR-143](adr-143-one-quantitative-display-and-facet-is-the-layout.md) and
-[ADR-157](adr-157-a-row-displays-arrangement-is-the-rows-config-object.md) for
-sessions, share links and the multi-wiggle config spelling, under the rule
-[ADR-070](adr-070-viewport-is-a-stored-window.md) records for `bpPerPx`: v5
-breaks configs and plugin APIs freely, but not state in URLs other people hold.
-
-Amended by [ADR-255](adr-255-one-variant-display.md) (2026-10-30): the
-multi-sample variant display's declarations below are `LinearVariantDisplay`'s,
-in its `retired.ts`, with `LinearMultiSampleVariantDisplay` (the betas' name)
-retired into it and v4 `LinearVariantDisplay`'s feature-display spellings
-re-rooted under `records`.
-
-Amended 2026-11-03: a display type only the betas registered stays declared,
-so a beta session naming it still loads (Colin: "we still need to load old
-snapshots from sessions"). `LinearMultiSampleVariantMatrixDisplay` (beta.1 to
-beta.9), dropped on 2026-09-26, is retired into `LinearVariantDisplay` in
-columns again; without it the track left the session. Beta-only config keys
-still get no lift.
+Accepted (2026-09-25). Reverses the "no migration" consequence of ADR-143 and
+ADR-157 for state in URLs. Amended by [ADR-255](adr-255-one-variant-display.md).
 
 ## Context
 
@@ -116,6 +99,17 @@ an explicit id.
 
 `legacySessions.test.ts` loads v4 sessions through `setSession` and reads the
 live display.
+
+This follows the rule [ADR-070](adr-070-viewport-is-a-stored-window.md) records
+for `bpPerPx`: v5 breaks configs and plugin APIs freely, but not state in URLs
+other people hold. The multi-sample variant display's declarations below are
+`LinearVariantDisplay`'s, in its `retired.ts`, with
+`LinearMultiSampleVariantDisplay` (the betas' name) retired into it and v4
+`LinearVariantDisplay`'s feature-display spellings re-rooted under `records`.
+
+A display type only the betas registered stays declared, so a beta session
+naming it still loads: `LinearMultiSampleVariantMatrixDisplay` is retired into
+`LinearVariantDisplay` in columns. Beta-only config keys get no lift.
 
 ## Consequences
 

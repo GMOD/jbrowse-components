@@ -7,14 +7,9 @@ summary: "A categorical value missing from `domain` is dealt a palette slot once
 
 ## Status
 
-Accepted (2026-10-03). Amends
-[ADR-131](adr-131-a-categorical-channel-is-one-config-object.md),
-[ADR-136](adr-136-a-legend-follows-its-scale-and-a-color-slot-is-a-color.md)
-and [ADR-156](adr-156-the-feature-color-takes-a-threshold.md) where they
-describe "Pin distinct colors". Amended by
-[ADR-233](adr-233-a-categorical-deal-keeps-the-colors-on-screen-apart.md): twins
-are CIEDE2000 15 apart, a batch deals around its own colors, and a value with no
-free entry takes the farthest one rather than its hash.
+Accepted (2026-10-03). Amends ADR-131, ADR-136 and ADR-156 on "Pin distinct
+colors". Amended by
+[ADR-233](adr-233-a-categorical-deal-keeps-the-colors-on-screen-apart.md).
 
 ## Context
 
@@ -76,6 +71,9 @@ color, once on screen, does not move.
   and has three glyphs; "Pin distinct shapes" (`pinDistinctShapes`) and its
   notice stay until a `shapeKey` lane, as ADR-202's `colorKey`, brings it to
   the main thread.
+
+Twins are CIEDE2000 15 apart, a batch deals around its own colors, and a value
+with no free entry takes the farthest one rather than its hash (ADR-233).
 
 ## Consequences
 

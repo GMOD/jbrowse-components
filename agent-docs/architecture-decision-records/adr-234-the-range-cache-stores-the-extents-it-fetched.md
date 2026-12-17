@@ -8,9 +8,7 @@ summary: "`@gmod/range-cache-filehandle` 2.0 stores the exact byte extents it fe
 ## Status
 
 Accepted (2026-10-18), shipped as `@gmod/range-cache-filehandle` 2.0.0. Amends
-[ADR-059](adr-059-the-raw-chunk-cache-is-the-long-tail-layer.md): its 256 KB
-chunks and entry-count cap are gone; its fifteen-minute idle sweep, its 256 MiB
-bound and its long-tail argument stand.
+[ADR-059](adr-059-the-raw-chunk-cache-is-the-long-tail-layer.md).
 
 ## Context
 
@@ -50,6 +48,9 @@ Cold pass through the real parsers against a counting server, MB / requests:
 | bigWig | 3.67 / 14 | 0.98 / 15 |
 
 A revisit made no request in either version.
+
+ADR-059's 256 KB chunks and entry-count cap are gone; its fifteen-minute idle
+sweep, its 256 MiB bound and its long-tail argument stand.
 
 ## Consequences
 

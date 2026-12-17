@@ -7,13 +7,9 @@ summary: "The mark display resolves every color but a `jexl:` callback on the ma
 
 ## Status
 
-Accepted (2026-09-30). Extends
-[ADR-185](adr-185-a-color-over-the-plotted-value-reads-the-y-lane.md), which
-moved a quantitative color over the plotted field off the fetch, to every
-color the mark display paints.
-
-Amended by [ADR-243](adr-243-a-mark-paints-a-files-own-colors-through-an-identity-key.md): a fifth `ColorSource`, `identity`, keys each feature's own
-BED color.
+Accepted (2026-09-30). Extends ADR-185. Amended by
+[ADR-243](adr-243-a-mark-paints-a-files-own-colors-through-an-identity-key.md):
+a fifth `ColorSource`, `identity`, keys each feature's own BED color.
 
 ## Context
 

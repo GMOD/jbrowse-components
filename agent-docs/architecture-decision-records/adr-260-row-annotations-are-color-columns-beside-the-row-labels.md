@@ -7,14 +7,7 @@ summary: "`rows.annotations` on `Rows` lists `RowAnnotation` entries, each a 12 
 
 ## Status
 
-Accepted (2026-11-09). Amends
-[ADR-207](adr-207-a-rows-color-resolves-once-and-shows-beside-its-label.md);
-builds on
-[ADR-160](adr-160-a-rows-color-is-one-categorical-channel-on-the-row-axis.md) and
-[ADR-257](adr-257-the-row-axis-owns-its-settings.md).
-
-Amended (2026-12-12): a column is 12 px, not 8; 8 px did not read on a
-projector.
+Accepted (2026-11-09). Amends ADR-207; builds on ADR-160 and ADR-257.
 
 ## Context
 
@@ -44,6 +37,8 @@ Each display also built its own sidebar props for the export.
 - **Each has a key**, listing only drawn values, since its entries focus nothing.
 - What draws nothing says so in a notice (`rowAnnotationNotices`).
 - **`rowSidebarProps` states the sidebar once**, for screen and export.
+
+A column is 12 px; 8 px did not read on a projector.
 
 ## Consequences
 

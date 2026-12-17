@@ -7,10 +7,8 @@ summary: "Rejected: drawing the MAF display's rows through the mark display's `F
 
 ## Status
 
-Rejected (2026-09-28). Measured by `plugins/maf/benches/mafOnMarks.bench.ts`
-after the first four steps putting a MafTrack on the mark display
-([what is left](../ideas/waiting-on-a-call/maf-on-the-mark-display.md))
-landed, none of which had been timed against the display it would replace.
+Rejected (2026-09-28). Measured by `plugins/maf/benches/mafOnMarks.bench.ts`;
+[what is left](../ideas/waiting-on-a-call/maf-on-the-mark-display.md).
 
 ## Context
 

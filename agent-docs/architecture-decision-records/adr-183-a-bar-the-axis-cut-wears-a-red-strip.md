@@ -7,37 +7,9 @@ summary: "A bar clamped at the y domain's edge wears a 2 px red strip across tha
 
 ## Status
 
-Accepted (2026-09-27). Colin: "the red clip is fine with me", from a
-three-way capture of the coverage band over a collapsed-repeat pile-up.
-
-Amended by [ADR-208](adr-208-clip-outliers-fences-a-spike-and-one-y-axis-drawer-holds-the-scale.md):
+Accepted (2026-09-27). Amended by
+[ADR-208](adr-208-clip-outliers-fences-a-spike-and-one-y-axis-drawer-holds-the-scale.md):
 a default wiggle plot strips only the bars past the outlier fence.
-
-Amended 2026-11-17: the coverage band's interbase bars are cut by the same
-axis. A bar of N insertion and clip events stands half as tall as a depth bar
-of N reads, so a stack of more events than the depth axis tops out at stops at
-half the band's drawing height and wears the strip across its cut end, the
-bottom, since the bars hang from the band's top. Until then nothing cut it: at
-chr5:70,954,910 in NA12878, 661 soft clips at one boundary under an axis the
-0.99 fence put near 120 ran through the depth bars to the band's bottom edge,
-and Colin's rule for the layer is half the band. The cut is `cutAbove`, the
-test `clipSide` cuts a depth bar's top by, on the stack's height against the
-half-band, and it picks the one segment whose end is over and whose start is
-not. The stack is cut edge by edge (`interbaseEdgePx`), so the segments past
-the cut draw nothing, and the hover still reads every count at the position.
-The strip is the second quad of each instance, as on the wiggle xyplot. This
-closes the breakend case parked on 2026-08-14, where the reads ending and
-starting at one base outnumber the peak depth; a clamp was declined there
-because a flat end read as "exactly at the peak". That case was measured on
-a synthetic stack and has no instance on real data on record: clips cannot
-outnumber the reads on their own side of a boundary, and 2 Mb of NA12878 at
-30x (chr1:100,000,000-102,000,000) held 47 boundaries with ten or more clips,
-none with clips on both sides and none over the depth beside it. Under the
-default axis, which follows the deepest pile, a stack therefore keeps to its
-half; the cut is for an axis the outlier fence, a pinned `domainMax` or a
-shared scale put below it. The strip marks the cut on
-an insertion or soft-clip segment; on a hard-clip segment it is dark red on
-red, one pixel wide, and reads weakly.
 
 ## Context
 
@@ -78,6 +50,22 @@ bar sent off clip. **The coverage band draws it as a sixth layer**,
 stack inside the bar and would paint over a strip drawn with it. A `bar`
 cut to no height, its origin on the same edge, paints only the strip, which
 is then its ink.
+
+The coverage band's interbase bars are cut by the same axis. A bar of N
+insertion and clip events stands half as tall as a depth bar of N reads, so a
+stack of more events than the depth axis tops out at stops at half the band's
+drawing height and wears the strip across its cut end, the bottom, since the
+bars hang from the band's top. The cut is `cutAbove`, the test `clipSide` cuts a
+depth bar's top by, on the stack's height against the half-band, and it picks
+the one segment whose end is over and whose start is not. The stack is cut edge
+by edge (`interbaseEdgePx`), so the segments past the cut draw nothing, and the
+hover still reads every count at the position. The strip is the second quad of
+each instance, as on the wiggle xyplot. A clamp is declined, since a flat end
+reads as "exactly at the peak". Under the default axis, which follows the
+deepest pile, a stack keeps to its half (2 Mb of NA12878 at 30x held no boundary
+with clips over the depth beside it); the cut is for an axis the outlier fence,
+a pinned `domainMax` or a shared scale put below it. On a hard-clip segment the
+strip is dark red on red and reads weakly.
 
 ## Consequences
 

@@ -7,31 +7,8 @@ summary: "`closed` is a boolean: a config load names an undeclared key on the co
 
 ## Status
 
-Accepted (2026-10-07). Supersedes the `'warn'` value and the third decision
-bullet of
-[ADR-217](adr-217-a-display-names-a-key-it-does-not-declare-and-draws.md), and
-the load-time refusal
-[ADR-133](adr-133-a-channel-objects-slots-are-each-valid-alone.md) kept on the
-channel objects. ADR-133's rule that a channel object refuses no combination of
-its slots stands.
-
-Amended 2026-11-02 (ADR-257): the same two doors take two more checks. A
-schema's `misnamed` names the words a reader reaches for in place of a
-member (`rowHeight` for `rows.step`), and the load notice and the write
-refusal both add the pointer; it never applies a value, so a key `retired`
-lifts cannot also be misnamed. A numeric slot's `exclusiveMinimum` meets a
-value at or below it as a key: a load names it once and takes the default, a
-write refuses it.
-
-Amended 2026-11-02 (ADR-257, row colors): a schema's `refuses`, the converse
-of `requires` (`{ id, when, slots, message }`), meets a member held under the
-values `when` names as a key too: a load names it once and loads without it,
-a write refuses it, from a whole object, a bag, `displayDefaults` routing or a
-member `setConf` on either side of the condition, and the generated JSON
-Schema carries it as `if`/`then`. `rows.color` declares the one: no
-`scale.domain` under `field: 'name'`, since a per-row pair has a member of
-its own, `rows.colors`. It is the one combination a channel object refuses,
-an exception ADR-257 makes to ADR-133's rule.
+Accepted (2026-10-07). Supersedes parts of ADR-217 and ADR-133. Amended by
+[ADR-257](adr-257-the-row-axis-owns-its-settings.md).
 
 ## Context
 
@@ -95,6 +72,24 @@ adapter dropped it in silence. Three reviews of that state found:
   config per schema and is the list. The v1-v4 base display's keys are one
   shared map, declared on the base and spread by the displays standing apart
   from it, which is why a retired name a schema still declares is left alone.
+
+ADR-133's rule that a channel object refuses no combination of its slots stands,
+with the one exception below.
+
+The same two doors take two more checks. A schema's `misnamed` names the words a
+reader reaches for in place of a member (`rowHeight` for `rows.step`), and the
+load notice and the write refusal both add the pointer; it never applies a
+value, so a key `retired` lifts cannot also be misnamed. A numeric slot's
+`exclusiveMinimum` meets a value at or below it as a key: a load names it once
+and takes the default, a write refuses it.
+
+A schema's `refuses`, the converse of `requires` (`{ id, when, slots, message
+}`), meets a member held under the values `when` names as a key too: a load
+names it once and loads without it, a write refuses it, from a whole object, a
+bag, `displayDefaults` routing or a member `setConf` on either side of the
+condition, and the generated JSON Schema carries it as `if`/`then`. `rows.color`
+declares the one: no `scale.domain` under `field: 'name'`, since a per-row pair
+has a member of its own, `rows.colors`.
 
 ## Consequences
 

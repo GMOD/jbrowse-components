@@ -7,14 +7,9 @@ summary: "A track-config delta stores a channel its schema marks `writes: 'whole
 
 ## Status
 
-Accepted (2026-10-20). Narrows the member-by-member merge that
+Accepted (2026-10-20). Narrows the member-by-member merge of
 [ADR-158](adr-158-a-session-tracks-entry-is-the-base-its-edits-diff-against.md)
-and the `trackConfigDelta.ts` header describe, for the objects
-[ADR-215](adr-215-rows-and-color-write-whole-on-every-display.md) and
-[ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md) rule 5
-make channels. Asked whether a user's pick or a later admin edit should win
-inside a channel, Colin called it a tension, noted that few users pick, and
-leaned toward the user's choice.
+for channels (ADR-215, ADR-232 rule 5).
 
 ## Context
 
@@ -41,6 +36,9 @@ colors, the mixed object ADR-215 removed from the other paths. `rows`, `facet`,
 - The session's `SessionTracks` mixin and the desktop web export
   (`HydratedForms.wholeAt`) pass the test. `localFileTracks` reads file
   locations only and passes none.
+
+Inside a channel, the user's pick wins over a later admin edit; few users pick,
+so the tension is small.
 
 ## Consequences
 

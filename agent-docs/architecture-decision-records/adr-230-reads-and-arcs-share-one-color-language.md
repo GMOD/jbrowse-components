@@ -7,10 +7,9 @@ summary: "Alignments reads paint only in the arcs' colors, so the read categorie
 
 ## Status
 
-Accepted (2026-10-16), Colin's call after reviewing a built version.
-Declines Idea 3 of the category-filters proposal (its Idea 2 became
-[ADR-259](adr-259-category-filters-pick-drawn-reads-and-leave-coverage-whole.md)),
-which his 2026-10-12 decisions had kept as a color field.
+Accepted (2026-10-16). Declines Idea 3 of the category-filters proposal (Idea 2
+became
+[ADR-259](adr-259-category-filters-pick-drawn-reads-and-leave-coverage-whole.md)).
 
 ## Context
 

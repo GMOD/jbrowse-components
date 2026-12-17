@@ -7,16 +7,8 @@ summary: "The mark display's `color` takes `scale: 'identity'`, painting each fe
 
 ## Status
 
-Accepted (2026-10-25). The first gap in
-the multi-row swap plan, retired by
-[ADR-249](adr-249-the-multi-row-display-is-the-mark-display-with-a-paintings-default-plot.md).
-Amends [ADR-166](adr-166-an-identity-scale-names-the-colors-a-file-carries.md),
-which kept identity off the mark display, and
-[ADR-202](adr-202-every-mark-color-resolves-on-the-main-thread.md), whose
-`ColorSource` gains a fifth kind. Amended by
-[ADR-265](adr-265-the-multi-row-display-draws-what-its-config-states.md): an identity color with no `domain` keys nothing, the multi-row
-display's feature-name labels are gone, and its unset color is the file's own,
-read strictly.
+Accepted (2026-10-25). Amends ADR-166 and ADR-202. Amended by
+[ADR-265](adr-265-the-multi-row-display-draws-what-its-config-states.md).
 
 ## Context
 
@@ -50,6 +42,10 @@ of the multi-row worker against 0.46-0.50x for a key over the column.
   does. The key's name for no value is dropped on a switch to identity,
   since its key lists `domain` alone, and shown under identity only while a
   value is held, so it can be cleared.
+
+An identity color with no `domain` keys nothing, the multi-row display draws no
+feature-name labels, and its unset color is the file's own, read strictly
+(ADR-265).
 
 ## Consequences
 

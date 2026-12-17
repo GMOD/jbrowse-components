@@ -7,14 +7,8 @@ summary: "The multi-sample display, records band included, is registered as `Lin
 
 ## Status
 
-Accepted (2026-10-30), Colin: "i'd like convergence". Amends
-[ADR-168](adr-168-a-retired-display-is-declared-on-its-successor.md) and
-[ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md). The records
-band is
+Accepted (2026-10-30). Amends ADR-168 and ADR-232. The records band is
 [ADR-254](adr-254-the-multi-sample-variant-display-draws-a-stacking-records-band.md)'s.
-`variantLayout: genomic | columns` stays a house word in v5; if
-`ideas/waiting-on-a-call/a-site-index-x-axis-for-per-site-tracks.md` lands,
-columns are an ordinal x scale and lift it.
 
 ## Context
 
@@ -43,6 +37,10 @@ existed only where plugin-features was installed.
   undid Reset 600 ms later and sized the track for every other view. A written
   slot wins over the volatile, which is never cleared. The cost is that a track
   nobody resized sizes itself again on each opening.
+
+`variantLayout: genomic | columns` stays a house word in v5; if
+`ideas/waiting-on-a-call/a-site-index-x-axis-for-per-site-tracks.md` lands,
+columns are an ordinal x scale and lift it.
 
 ## Rejected alternatives
 

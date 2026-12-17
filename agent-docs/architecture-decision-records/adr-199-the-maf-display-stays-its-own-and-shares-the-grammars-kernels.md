@@ -7,14 +7,9 @@ summary: "The MAF display stays its own display type, keeping its codon view, su
 
 ## Status
 
-Accepted (2026-09-28), Colin's call after
+Accepted (2026-09-28), after
 [ADR-190](adr-190-the-maf-display-stays-off-the-feature-steps.md) to
-[ADR-198](adr-198-a-constant-color-rides-as-a-scalar.md) brought the mark
-display's MAF span to
-1.06-1.26x<!--m:typed-sources-maf-display.typedVsMaf.range--> the MAF
-display's time: the MAF track has enough of its own that a display type of its
-own serves it, and aligning it with the grammar's concepts wherever they fit
-is still the aim.
+[ADR-198](adr-198-a-constant-color-rides-as-a-scalar.md).
 
 ## Context
 
@@ -59,6 +54,12 @@ ADR-197), and lacks the rest.
   is built when a track declares a need for it, not to retire the MAF display.
 - **Speed work on either path is welcome**, and lands in the shared kernel
   where one exists.
+
+The mark display's MAF span ran at
+1.06-1.26x<!--m:typed-sources-maf-display.typedVsMaf.range--> the MAF display's
+time: the MAF track has enough of its own that a display type of its own serves
+it, and aligning it with the grammar's concepts wherever they fit is still the
+aim.
 
 ## Consequences
 

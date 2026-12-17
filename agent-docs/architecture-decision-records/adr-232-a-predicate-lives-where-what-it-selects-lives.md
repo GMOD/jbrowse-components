@@ -7,18 +7,8 @@ summary: "A display's `filter` holds every test on its fetched records: the alig
 
 ## Status
 
-Accepted (2026-10-17). The config shapes are spelled as
-[ADR-238](adr-238-every-display-speaks-vega-lite.md) and
-[ADR-240](adr-240-the-alignments-display-speaks-vega-lite.md) have them (a
-predicate list in place of the `filter` objects), a records band's as
-[ADR-254](adr-254-the-multi-sample-variant-display-draws-a-stacking-records-band.md)
-does, and arc placement as
-[ADR-272](adr-272-an-arc-band-sits-above-over-or-below-coverage.md). What stands
-here is the rules and the declines.
-
-Colin's steer: the settings are linked, a filter applies across its parts, and a
-value menu actions keep in step is "just duplicated in config"; he wants a
-"shared source of truth".
+Accepted (2026-10-17). Shapes are spelled as ADR-238, ADR-240, ADR-254 and
+ADR-272 have them; what stands here is the rules and the declines.
 
 ## Context
 
@@ -62,6 +52,10 @@ value menu actions keep in step is "just duplicated in config"; he wants a
   display and LD. `show` replaces a special 0, so a dragged height survives it,
   and a drag is bound against the plot it is taken from: the fixed 1000 px
   ceiling let it take the rows to 0 px with the handle out of reach.
+
+The settings are linked: a filter applies across its parts, and a value that
+menu actions keep in step has one shared source of truth rather than a duplicate
+in config.
 
 ## Rejected
 

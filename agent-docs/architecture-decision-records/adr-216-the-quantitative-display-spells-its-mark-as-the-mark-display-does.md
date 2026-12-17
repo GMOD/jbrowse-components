@@ -7,43 +7,9 @@ summary: "The quantitative display spells its mark as the mark display does: `ma
 
 ## Status
 
-Accepted (2026-10-07). Settles call 3 of the 2026-10-07 grammar audit. Amends
-[ADR-174](adr-174-a-quantitative-plot-names-its-mark.md)'s
-`heatmap`. Amended 2026-10-10: `summaryScoreMode` is `aggregate`, joins
-`PLOT_VOCABULARY`, and lifts with its `avg` through the display's `retired`
-spellings (`LinearWiggleDisplay/retired.ts`) instead of `preProcessSnapshot`,
-which also reaches the slot inside a v4 `renderers` block. The menu label stays
-"Summary score mode". The slot picks a summary the source stored per zoom bin
-rather than computing one, which is what the mark display spells as
-`y: 'maxScore'` (ADR-123); the name stays because the drawing is that
-aggregate's, run ahead of time, and a top-level slot cannot meet the mark
-display's `aggregate` transform step. `summary` was the rename considered.
-`whiskers` named a span and no operation, so it left the enum the same day:
-`aggregate` is `mean`, `min` or `max`, and `extent` (`'min-max'` or `'none'`,
-Vega-Lite's boxplot word) says whether the bin's min-to-max span is drawn
-around it. The single-source display defaults to `min-max`, the multi track
-and GC content to `none`; v4's `whiskers` lifts to `mean` with `min-max`, and
-its other modes to `none`. The menu's row is "Bin summary", the three
-operations as a radio and "Show min and max" as a checkbox. Neither is a fetch
-key: one fetch ships all three summaries, and `aggregate`'s place in
-`rpcProps`, held for an adapter that might skip the min and max under `mean`,
-would have emptied the default min-max band. Amended 2026-10-20: the
-`aggregate` slot goes, and `y` picks the stored summary as the mark display's
-does: `score`, `minScore` or `maxScore`. One word meant "compute" on the mark
-display and "pick a stored column" here, and wiggle's own `y` was ignored over
-a BigWig, so `y: 'maxScore'` plotted the mean. A feature adapter reads `score`
-for any of the three, a raw record answering its score for each. `y` stays a
-fetch key as written, so a summary pick refetches. v4's `summaryScoreMode`
-lifts onto `y`; the beta `aggregate` gets no lift. The Bin summary radio reads
-Mean, Minimum and Maximum, writes `y`, and hides while `y` names another field.
-Amended 2026-10-26: the one `size` splits into two channels, as ADR-238 spells
-them: `encoding.size`, a point's diameter, and `encoding.strokeWidth`, a line's
-width, each a `WiggleSize` whose bare number is its `value`. Neither maps a
-field. `size` and `lineWidth` shipped only in v5 betas (v4.3.0 has neither), so
-neither lifts.
-Amended 2026-10-24 by
-[ADR-238](adr-238-every-display-speaks-vega-lite.md): the density strip's mark
-is spelled `rect`, not `span`.
+Accepted (2026-10-07). Amends
+[ADR-174](adr-174-a-quantitative-plot-names-its-mark.md)'s `heatmap`. Amended by
+[ADR-238](adr-238-every-display-speaks-vega-lite.md).
 
 ## Context
 
@@ -77,6 +43,20 @@ agent's `plot`, though the Plot type menu wrote it.
   stays "Average".
 - **`mark`, `interpolate`, `size` and `origin` join `PLOT_VOCABULARY`**, each
   with its line.
+
+`y` picks the stored summary as the mark display's does: `score`, `minScore` or
+`maxScore` (ADR-123). A feature adapter reads `score` for any of the three, a
+raw record answering its score for each. `y` is a fetch key as written, so a
+summary pick refetches. `extent` (`'min-max'` or `'none'`, Vega-Lite's boxplot
+word) says whether the bin's min-to-max span is drawn; the single-source display
+defaults to `min-max`, the multi track and GC content to `none`. v4's
+`summaryScoreMode` lifts onto `y` and `extent` through the display's `retired`
+spellings (`LinearWiggleDisplay/retired.ts`), which also reach the slot inside a
+v4 `renderers` block. The menu's "Bin summary" radio reads Mean, Minimum and
+Maximum, writes `y`, and hides while `y` names another field; "Show min and max"
+is a checkbox. `encoding.size` is a point's diameter and `encoding.strokeWidth`
+a line's width, each a `WiggleSize` whose bare number is its `value`; neither
+maps a field. The density strip's mark is spelled `rect` (ADR-238).
 
 ## Consequences
 

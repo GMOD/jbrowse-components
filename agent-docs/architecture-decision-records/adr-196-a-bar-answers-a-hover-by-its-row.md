@@ -7,10 +7,9 @@ summary: "A bar, rule and line answer a hover by their row, through `rowSpanInde
 
 ## Status
 
-Accepted (2026-09-28). Follows [ADR-192](adr-192-a-span-answers-a-hover-by-its-row.md)
-from the span to the value marks, and closes the hit-index gap
-[ADR-193](adr-193-an-adapter-answers-the-mark-pipeline-its-typed-arrays.md)
-left between a bar over a BigWig and wiggle.
+Accepted (2026-09-28). Follows
+[ADR-192](adr-192-a-span-answers-a-hover-by-its-row.md) from the span to the
+value marks.
 
 ## Context
 

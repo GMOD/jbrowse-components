@@ -7,10 +7,8 @@ summary: "The variant display (`LinearVariantDisplay`, ADR-255) draws a `records
 
 ## Status
 
-Accepted (2026-10-30), Colin: the two variant displays converge into one with a
-records band and a genotypes band
-([ADR-255](adr-255-one-variant-display.md)). `height` became the whole track on
-2026-11-17.
+Accepted (2026-10-30). The two variant displays converge into one with a records
+band and a genotypes band ([ADR-255](adr-255-one-variant-display.md)).
 
 ## Context
 
@@ -88,6 +86,8 @@ alone.
 - `@jbrowse/plugin-features/band` is its own entry, so layout and fit load with
   the lazy display model. Through the barrel they added 23 modules and 147 KB of
   source to the eager closure.
+
+`height` is the whole track.
 
 ## Rejected alternatives
 
