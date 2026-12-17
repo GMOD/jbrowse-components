@@ -225,7 +225,8 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
   // down: two short alleles (no copy over 162,808-162,830 kb), one short, two
   // long (no copy over the whole call), then one long beside one short or
   // none. Each callout names one individual's row: HG00637 (no copy over the
-  // whole call, the reads above) and HG00731 (one short allele).
+  // whole call, the reads above) and HG00731 (no copy over the short allele
+  // alone).
   {
     mode: 'url',
     name: 'cnv1000g/two_allele_reads',
@@ -277,8 +278,8 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        // HG00731 reads ~2 copies over the long allele and 1 over the short
-        text: '21.9 kb allele on one copy',
+        // HG00731 reads 0 over 162,808,247-162,827,799 and 2 either side
+        text: '21.9 kb allele on both copies',
         leader: true,
         anchor: {
           trackId: 'cnv_1000g_zarr',
