@@ -94,7 +94,10 @@ function laneOf(display: MultiWaySyntenyDisplayModel, name: string) {
 }
 
 /** a stack px span on screen, as `viewMap` draws it */
-function onScreen(display: MultiWaySyntenyDisplayModel, [a, b]: number[]) {
+function onScreen(
+  display: MultiWaySyntenyDisplayModel,
+  [a, b]: readonly number[],
+) {
   const { scale, offset } = display.viewMap
   return [scale * a! + offset, scale * b! + offset] as const
 }
@@ -225,7 +228,7 @@ test('nothing draws outside a span, the anchor row included', async () => {
   const anchor = screenSpan(display, A, ANCHOR)
   const b = screenSpan(display, B, B_SPAN)
   const within = (span: readonly number[], [lo, hi]: readonly number[]) => {
-    const [x0, x1] = onScreen(display, span as number[])
+    const [x0, x1] = onScreen(display, span)
     expect(Math.min(x0, x1)).toBeGreaterThanOrEqual(lo! - 1e-6)
     expect(Math.max(x0, x1)).toBeLessThanOrEqual(hi! + 1e-6)
   }
@@ -318,7 +321,7 @@ test('votes, pins, freeze and flip leave a spanned row where its span puts it, a
     undefined,
   )
   const labels = laneHeaderMenuItems(display, lane).map(item =>
-    'label' in item ? item.label : '',
+    'label' in item && typeof item.label === 'string' ? item.label : '',
   )
   expect(labels).not.toContain('Flip lane')
   expect(labels).not.toContain('Re-align lane')
