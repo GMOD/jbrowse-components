@@ -432,7 +432,7 @@ horned calf) the same way, with their IDs in place of `HF964` in the `trackId`,
 `(sire, Pf/Pf)` in the `name`. Then open `chr1:2,590,001-2,750,000` with the
 OMIA track above them:
 
-<Figure caption="The sire, dam and calf across the Friesian duplication, coverage over reads. The sire's split reads stop at the segment's end and pick up at its start, the arc joining the two, and his depth doubles between; the dam's and calf's reads run straight through." src="/img/pangenome/bovine_polled_trio.png" />
+<Figure caption="The sire, dam and calf across the Friesian duplication, coverage over reads. The sire's split reads stop at the segment's end and pick up at its start, the arc joining the two, and his depth about doubles between; the dam's and calf's reads run straight through." src="/img/pangenome/bovine_polled_trio.png" />
 
 The sire's depth steps up across the segment, as a duplication on both his
 chromosomes predicts. The calf's is flat, with no arc: the chromosome its sire
