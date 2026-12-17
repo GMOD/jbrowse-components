@@ -55,6 +55,7 @@ function setSession(overrides: DisplayOverrides = {}) {
   ;(window as unknown as { JBrowseSession: unknown }).JBrowseSession = {
     assemblyManager: {
       get: () => ({
+        // the assembly spells it `1`, aliased `chr1`
         getCanonicalRefName2: (refName: string) => refName.replace(/^chr/, ''),
       }),
     },
@@ -250,6 +251,26 @@ test('in columns a range loc spans the columns of the records it covers', () => 
     width: 100,
     height: 20,
   })
+})
+
+// a VCF whose CHROM spells it `chr1` on an assembly spelling it `1`: the
+// records keep the file's spelling, and the locus says it the other way
+test("in columns a record's own refName spelling is resolved too", () => {
+  setSession({
+    ...columns,
+    cellData: {
+      simplifiedFeatures: columns.cellData.simplifiedFeatures.map(f => ({
+        data: { ...f.data, refName: 'chr1' },
+      })),
+    },
+  })
+  expect(
+    rowRectInPage(locateViewInPage([0], 'vcf'), 'b', {
+      refName: '1',
+      start: 5000,
+      end: 5000,
+    })?.left,
+  ).toBe(10 + 175)
 })
 
 test('in columns a loc holding no record misses', () => {

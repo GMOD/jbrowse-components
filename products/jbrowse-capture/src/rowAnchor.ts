@@ -116,8 +116,9 @@ export function rowRectInPage(
   // columns, in the frame getHighlightCoords answers in: the one column at its
   // centre for a point locus, which points at the record, and the run of
   // columns otherwise. A point locus is the base after it, as a record at
-  // 1-based 100 starts at 99. Records arrive under the view's canonical
-  // refName, so the locus's is resolved through the view's assembly.
+  // 1-based 100 starts at 99. Records keep the file's own CHROM spelling, so
+  // theirs and the locus's are both resolved through the view's assembly, as
+  // the display's own connector lines resolve them.
   function columnsOf(display: RowDisplay, view: AnchorView) {
     const { columnGeometry: geometry, cellData } = display
     if (!region || !geometry || !cellData) {
@@ -126,16 +127,16 @@ export function rowRectInPage(
     const assemblyName = view.assemblyNames?.[0]
     const session = (window as unknown as { JBrowseSession?: AssemblySession })
       .JBrowseSession
-    const refName =
-      (assemblyName &&
-        session?.assemblyManager
-          ?.get(assemblyName)
-          ?.getCanonicalRefName2?.(region.refName)) ||
-      region.refName
+    const assembly = assemblyName
+      ? session?.assemblyManager?.get(assemblyName)
+      : undefined
+    const canonical = (name: string) =>
+      assembly?.getCanonicalRefName2?.(name) || name
+    const refName = canonical(region.refName)
     const point = region.end === region.start
     const end = point ? region.start + 1 : region.end
     const hit = cellData.simplifiedFeatures.flatMap(({ data }, i) =>
-      String(data.refName) === refName &&
+      canonical(String(data.refName)) === refName &&
       Number(data.start) < end &&
       Number(data.end) > region.start
         ? [i]
