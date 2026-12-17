@@ -65,6 +65,11 @@ every other shape in the band to reach the DOM overlay to cross a seam.
   and `color`; rule 4 of the grammar
   (GRAMMAR_OF_GRAPHICS.md §"Four rules for how far to take it") keeps them the display's.
 
+A tick's stem is 30 px (`ARC_TICK_STEM_PX`), or the band's height where that is
+less: at the band's height the ticks at a K562 fusion stood as a fence across
+its arcs in a 90 px band, and a third of the band's height shrank der(3)'s only
+translocation mark to 12 px in a 35 px band.
+
 ## Consequences
 
 - A junction's support count reaches the stroke through `encoding.size` on a
@@ -110,13 +115,6 @@ Settled while building, each against the picture the band drew before:
   dense cloud still reads as density.
 - **The arc debug overlay is retired** with the private geometry it traced; the
   link's painter, ink and hit are held to each other by render-core's sweeps.
-
-## Amendment: a tick's stem is capped (2026-12-03)
-
-A tick's stem is 30 px (`ARC_TICK_STEM_PX`), or the band's height where that is
-less. At the band's height, the ticks at a K562 fusion stood as a fence across
-its arcs in a 90 px band. A third of the band's height was declined: in a 35 px
-band, der(3)'s only translocation mark shrank to 12 px.
 
 ## Rejected alternatives
 

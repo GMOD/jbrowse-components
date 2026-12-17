@@ -40,39 +40,30 @@ against each other.
 - **jb2export** writes the slot by name: `sort=split` is the slot, `sort:strand`
   still the center-line option.
 
+`sort` is a plot setting, so "Edit plot..." shows and writes the row order
+beside `facet` and `color`, and a plot example can stack split reads first.
+LGVSyntenyDisplay's `sort` joins its plot the same way.
+
+`sort` names a `field`, spelling the fields `color` and `facet` spell: a tag
+sort is `{ field: "tags.HP", pos, refName }`, and the base at a column is
+`base`, the `baseColor` word. The string shorthand names the field (`sort:
+"split"`). `field` is an open string, so the schema refuses a value that is
+neither a listed field nor a `tags.XX` tag (`refuseUnknownSortField`). A
+whole-window order is one of `position`, `length`, `spliced`, `split` and
+`svSignal`, and a column sort one of the rest.
+
+- **No `order` or `domain` member.** Each field ranks in its own order (`mapq`
+  highest first, the abnormal pair orientations over LR), and nothing asks to
+  reverse one. Vega-Lite's `order` is the word if one does; the color object's
+  `descending` orders a threshold legend, and is not it.
+- **No whole-window sort by `strand` or `mapq`.** Packed first-fit, a field near
+  50/50 barely reads as sorted, and `facet` sections it with labels.
+- **v5-beta `sort.type` is not lifted**; a v4 session's `sortedBy` lifts into
+  this shape, and `jb2export` keeps `sort:basePair` as an alias of `sort:base`.
+
 ## Consequences
 
 One fewer slot, and the setters no longer coordinate. A column sort on another
 chromosome now falls back to `position` rather than to whatever `layoutOrder`
 held; the menu could not reach that combination. `sortedBy` and `layoutOrder` in
 a v5-beta config or session warn on load and are dropped (ADR-221).
-
-## Amendment (2026-10-16): `sort` is a plot word
-
-`sort` joins `PLOT_VOCABULARY`, so "Edit plot..." shows and writes the row
-order beside `facet` and `color`, and a plot example can stack split reads
-first. Before, the plot refused `{ "sort": "split" }` as a key outside it,
-though the row order is as much a grammar setting as the facet beside it.
-LGVSyntenyDisplay's `sort` joins its plot the same way.
-
-## Amendment (2026-10-20): `sort` names a `field`
-
-`sort.type` becomes `sort.field`, spelling the fields `color` and `facet`
-spell: a tag sort is `{ field: "tags.HP", pos, refName }` where it was
-`{ type: "tag", tag: "HP", ... }`, and the base at a column is `base`, the
-`baseColor` word, where it was `basePair`. The string shorthand names the field
-(`sort: "split"`). `field` is an open string, so the schema refuses a value
-that is neither a listed field nor a `tags.XX` tag (`refuseUnknownSortField`).
-The fields each order admits do not change: a whole-window order is still one
-of `position`, `length`, `spliced`, `split` and `svSignal`, and a column sort
-one of the rest.
-
-- **No `order` or `domain` member.** Each field ranks in its own order (`mapq`
-  highest first, the abnormal pair orientations over LR), and nothing asks to
-  reverse one. Vega-Lite's `order` is the word if one does; the color
-  object's `descending` orders a threshold legend, and is not it.
-- **No whole-window sort by `strand` or `mapq`.** Packed first-fit, a field
-  near 50/50 barely reads as sorted, and `facet` sections it with labels.
-- **v5-beta `sort.type` is not lifted**; a v4 session's `sortedBy` lifts into
-  the new shape, and `jb2export` keeps `sort:basePair` as an alias of
-  `sort:base`.

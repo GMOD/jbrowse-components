@@ -87,6 +87,17 @@ feature display is a mark display (ADR-249), and MAF's alignments proportion is
 beta-only). The display's proportion is its tallest span's, and the presets
 scale every span to it.
 
+The model's `rowProportion` is the tallest sized span's band, and
+`setRowProportion(n)` makes that `n` and scales every other sized span by the
+same factor; a band-0 span stays a line. A plot whose sized spans share one band
+gets `n` on every span. This keeps the thick-and-thin pair: the transcript and
+protein plot draws its UTR at a quarter of the row under coding exons, and
+writing one band to every span would draw the UTR as tall as the CDS. A tallest
+span is written `n` as given, and a preset already in effect writes nothing, so
+Normal → Compact → Normal returns the plot's bands; a thinner span can come back
+off by a rounding error of the ratio. The preset ticked in the menu follows the
+row height alone.
+
 ## Consequences
 
 - A mark display config that wrote `rowProportion` beside `marks` loses it
@@ -99,25 +110,6 @@ scale every span to it.
   the variant displays do.
 - `rowHeight`, `setRowHeight`, `setFitToHeight` and the shared menu stay as
   they are.
-
-## Amended 2026-11-12: the presets keep each span's ratio to the tallest
-
-The model's `rowProportion` is the tallest sized span's band, and
-`setRowProportion(n)` makes that `n` and scales every other sized span by the
-same factor; a band-0 span stays a line. A plot whose sized spans share one
-band, the cases above, still gets `n` on every span.
-
-Writing one band to every span erased the thick-and-thin pair the Decision
-argues for. The transcript and protein plot draws its UTR at a quarter of the
-row under coding exons at the Normal proportion, and **Row height → Normal**
-or **Compact** drew the UTR as tall as the CDS. The first span's band was the
-UTR's, so **Custom...** offered it and wrote it back on submit, thinning every
-coding rect to it even when only the px height changed.
-
-A tallest span is written `n` as given, and a preset already in effect writes
-nothing, so Normal → Compact → Normal returns the plot's bands; a thinner span
-can come back off by a rounding error of the ratio. The preset ticked in the
-menu still follows the row height alone.
 
 ## Rejected alternatives
 

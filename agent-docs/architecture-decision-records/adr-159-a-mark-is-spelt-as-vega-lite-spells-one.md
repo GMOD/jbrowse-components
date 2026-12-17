@@ -46,6 +46,14 @@ because `MarkShape` already names render-core's painter/shader/hit triple.
   a key the schema does not declare, `glyph` included, is refused like any
   other.
 
+A bare string in `encoding` is a field, on every channel (`x`, `x2`, `y`, `row`,
+`text`, `size`, `color`, `shape`), as Vega-Lite and Altair read it; a constant
+is `{ value }`. A display-level `color` outside `encoding` keeps its constant
+shorthand, as Vega-Lite's `mark.color` does. The rule `field-spells-constant`
+reports a field that spells a CSS color or a shape name, so an old config says
+what to write instead of painting every feature the no-value grey. There is no
+migration: the mark display shipped only in v5 betas.
+
 ## Consequences
 
 - A config writing `shape: 'bar'` or `encoding.glyph` fails to load, naming
@@ -62,20 +70,6 @@ because `MarkShape` already names render-core's painter/shader/hit triple.
   config or an error message.
 - The measurement rows `jexl-glyph` and `scale-glyph` keep their ids, which
   the generated tables key on.
-
-## Amended 2026-09-27: a bare string in `encoding` is a field
-
-`encoding.color` and `encoding.shape` read a bare string as a field, as `x`,
-`x2`, `y`, `row`, `text` and a string `size` already did, and as Vega-Lite and
-Altair read every bare string on a channel; a constant is `{ value }`. They
-read it as the constant before, so one `encoding` block mixed the two
-readings (`{ y: 'score', color: 'steelblue' }`), and Altair's
-`color: 'type'` failed to load as not a color. A display-level `color`
-outside `encoding` keeps its constant shorthand, as Vega-Lite's `mark.color`
-does. The rule `field-spells-constant` reports a field that spells a CSS
-color or a shape name, so an old config says what to write instead of
-painting every feature the no-value grey. No migration: the mark display
-shipped only in v5 betas.
 
 ## Rejected alternatives
 

@@ -59,6 +59,24 @@ grammar rather than from what shipped.
   overrides only the mixin members documented as hooks, which
   `declaredHooks.test.ts` checks.
 
+`rowColorResetTarget` (`rowColorChoice.ts`) is the one rule for "is this the
+reader's" and "what does a reset write", and `resetRowArrangement` is the one
+reset. The key over a shared panel is titled by `rowNoun` ("Subtrack" on
+wiggle), and the attribute is the mixin's `rowColorAttribute`.
+
+`RowColor` has no `scale`: nothing a reader does writes `scale: 'none'`, and
+`rowColor` has no `value` for a parked field to stand behind (ADR-135's reason
+to park), so a hand-written `none` would be only a second spelling of None. A
+config naming it is refused, as any closed schema refuses an unknown member.
+What None means, what a choice starts from and what a reset writes are
+[ADR-209](adr-209-each-row-is-a-choice-like-an-attribute.md)'s.
+
+The dialog is one drawer
+([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)).
+Its swatch reads `rowColorPaintsMarks`: a square where the row's color paints
+the marks, and the label's bar where it does not. MAF answers never, and a mark
+display while some mark takes the row color.
+
 ## Consequences
 
 - A multi-row track with no row colors draws every row in its feature
@@ -84,29 +102,3 @@ grammar rather than from what shipped.
 - **A reset that returns the config's field**: it treats a Color by pick as an
   arrangement, which no other Color by is, and a mode switch, which resets the
   arrangement, would drop the reader's Color by.
-
-## Amended 2026-10-04: one rule for custom and reset, and no `scale`
-
-An audit of the landing found the "is this the reader's" and "what does a
-reset write" rules spelled twice and drifted, so `rowColorResetTarget`
-(`rowColorChoice.ts`) became both, and `resetRowStyling`, a public action
-with no consumer, went; `resetRowArrangement` is the one reset. The `unknown`
-became the dialog's Other swatch, the key over a shared panel is titled by a
-new hook, `rowNoun` ("Subtrack" on wiggle), and variants' `rowColorField`
-became the mixin's `rowColorAttribute`.
-
-A scope review then cut `scale` from `RowColor`. Once the variant menu wrote
-the dialog's object, nothing a reader did wrote `scale: 'none'`, and
-`rowColor` has no `value` for a parked field to stand behind (ADR-135's reason
-to park), so a hand-written `none` was only a second spelling of None. A
-config naming it is refused, as any closed schema refuses an unknown member.
-
-What None means, what a choice starts from and what a reset writes are
-[ADR-209](adr-209-each-row-is-a-choice-like-an-attribute.md)'s.
-
-## Amended 2026-12-02: the dialog is a drawer, and its swatch can be the bar
-
-[ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md) replaces the one dialog with one drawer. Its swatch reads
-`rowColorPaintsMarks`: a square where the row's color paints the marks, and
-the label's bar where it does not. MAF and the mark display answer the hook,
-MAF never and a mark display while some mark takes the row color.

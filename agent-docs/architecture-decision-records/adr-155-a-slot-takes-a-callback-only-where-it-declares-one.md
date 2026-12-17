@@ -51,6 +51,21 @@ but web), `setSlot` and `slotValueRefusal` through `slotWriteRefusal`, the
 color editor, the JSON Schema (`PlainString` and `not: JexlString`) and
 `jbrowse validate`'s explanation of it.
 
+A list of expressions is `expressionArray`. The display filter list, v4's
+`jexlFilters`, is `filter`: a list whose every entry is a `jexl:` expression the
+display evaluates per feature, and which refuses a bare entry, so the slot, the
+"Filter by..." override and the Edit as JSON box spell one expression one way.
+The session override is `filterSetting`, held to the same entry type. The
+refusal runs on every surface the callback refusal does: the MST type, `setSlot`
+(naming the bare entry), the JSON Schema (`JexlExpression`), and `jbrowse
+validate`. The config editor puts `jexl:` in front of each entry as a fixed
+adornment, so typing never writes a refused entry. Both v4 names load: the three
+schemas declaring the slot retire `jexlFilters` with a prefixing lift
+(`retiredFilterSpelling`), and the three display models lift a
+`jexlFiltersSetting` in `preProcessSnapshot` (`liftRetiredFilterSetting`).
+jb2hubs keeps writing `jexlFilters`, since its hosted configs load in older
+releases.
+
 ## Consequences
 
 - A config that wrote `jexl:` into a slot that never evaluated it usefully now
@@ -70,26 +85,6 @@ color editor, the JSON Schema (`PlainString` and `not: JexlString`) and
   what it newly caught, such as a `jexl:` assembly name, nobody writes.
 - `jb2export`'s `color:` modifier cannot carry a `jexl:` value through its `:`
   split.
-
-## Amended 2026-09-27: a list of expressions is `expressionArray`
-
-The display filter list, v4's `jexlFilters`, is `filter`, an `expressionArray`:
-a list whose every entry is a `jexl:` expression the display evaluates per
-feature, and which refuses a bare entry. v4 stored the entries bare and
-prefixed them on read, so the slot, the "Filter by..." override and the Edit as
-JSON box spelled one expression two ways, and a bare override entry threw in
-the worker on every display but canvas. The session override is
-`filterSetting`, held to the same entry type.
-
-The refusal runs on every surface the callback refusal does: the MST type,
-`setSlot` (naming the bare entry), the JSON Schema (`JexlExpression`), and
-`jbrowse validate`. The config editor puts `jexl:` in front of each entry as a
-fixed adornment, so typing never writes a refused entry. Both v4 names load:
-the three schemas declaring the slot retire `jexlFilters` with a prefixing lift
-(`retiredFilterSpelling`), and the three display models lift a
-`jexlFiltersSetting` in `preProcessSnapshot` (`liftRetiredFilterSetting`).
-jb2hubs keeps writing `jexlFilters`, since its hosted configs still load in
-older releases.
 
 ## Rejected alternatives
 

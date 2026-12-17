@@ -36,6 +36,22 @@ two spellings of one idea.
 - **No lift**: `domain` and `laneFilter` were spellings only v5 betas wrote.
   The in-tree configs, figure specs and the tutorial move by hand.
 
+`Rows` (wiggle, variant, marks) has `rows.hidden`, written by a row checkbox in
+its drawer
+([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)).
+The rejection below was for menu hides with no editor, and holds for this
+display's lanes, whose hides stay in `hiddenLaneNames`.
+
+An empty `rows.kept` draws every lane where they number eight or fewer or fit
+the height at the floor pitch. Past that it draws as many as fit unscrolled, up
+to eight or more where more fit at twice the floor pitch, picked from
+`rows.sort`, then the declared lanes, then the track's, so a pan never swaps
+them. A notice counts the rest and opens the picker, and the picker offers them
+unticked, so ticking every lane writes `kept`. Nothing writes `kept` for the
+reader. Structure order applies to any source that is not a star and whose
+records call for lane pairs while `rows.sort` pins none: an all-pairs file, a
+plain PAF and a reference-anchored SyRI file included.
+
 ## Consequences
 
 - `rows` appears in Edit plot and the agent's `plot` for a multi-way track,
@@ -45,27 +61,6 @@ two spellings of one idea.
   choice leaves in force.
 - A spec that wrote `laneFilter: { only: lanes }, domain: lanes` writes
   `rows: { domain: lanes, kept: lanes }`.
-
-## Amended 2026-12-02: `rows.hidden` on the row displays
-
-[ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md) adds `rows.hidden` to `Rows` (wiggle, variant, marks), written by a row
-checkbox in its drawer. The rejection below was for menu hides with no editor,
-and it still holds for this display's lanes, whose hides stay in
-`hiddenLaneNames`.
-
-## Amended 2026-12-13: an empty `rows.kept` draws the lanes that fit
-
-An empty `rows.kept` draws every lane where they number eight or fewer or fit
-the height at the floor pitch. Past that it draws as many as fit unscrolled,
-up to eight or more where more fit at twice the floor pitch, picked from
-`rows.sort`, then the declared lanes, then the track's, so a pan never swaps
-them. A notice counts the rest and opens the picker, and the picker offers
-them unticked, so ticking every lane writes `kept`. Nothing writes `kept` for
-the reader. A 34-haplotype SyRI track drew 33 lanes at the 22 px floor.
-
-Structure order, once only a graph's, now applies to any source that is not a
-star and whose records call for lane pairs while `rows.sort` pins none: an
-all-pairs file, a plain PAF and a reference-anchored SyRI file included.
 
 ## Rejected alternatives
 

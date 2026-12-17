@@ -50,6 +50,29 @@ review's second color finding, is open below.
   source (`markSources`). `perSource` leaves gpuProps, since a source's own
   color decides its two sides.
 
+Where subtrack colors paint, the plot color line still shows, says a pick there
+replaces them, and stays editable; on a multi-row wiggle it lives in Edit
+plot.... Where a written plot color keeps the row colors off the marks, a Color
+by choice parks it in the same action (`colorRowsBy`), and a row's swatch draws
+as the label's bar
+([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)).
+
+A heatmap over source fades each row: each cell fades its row's color from white
+at the `origin` by its score across the y domain, on both sides of it, as bars
+paint the row color on both sides, so lightness carries the score and hue the
+subtrack. A flat row color would leave the score unencoded on the one mark with
+no y position to carry it. A row with no color fades to the score's pair, the
+default heatmap's picture for that row.
+
+- The default, a heatmap writing no color, stays the one shared ramp, so a
+  copy-number heatmap grouped by population reads one scale across every row.
+- `rampFadeT` in colorRampLut.slang is the fade, which the density shader runs
+  under `rampLut == RAMP_LUT_ROW_FADE` and Canvas2D, the SVG export and
+  `wiggleTables` round per channel.
+- The score key is a white-to-grey bar over the y domain, since the heatmap has
+  no axis and the row key already names the hues; there is no threshold key
+  about the `origin` and no corner notice.
+
 ## Consequences
 
 - The display now draws a stacked multi-wiggle whose subtracks carry colors
@@ -102,33 +125,6 @@ there.
 - The guide follows: on a heatmap the ramp key takes the axis's place
   (`scoreRampReplacesAxis`), so the y scale's one guide still shows its
   domain.
-
-## Amended 2026-12-02: the plot color line never hides
-
-Where subtrack colors paint, the plot color line still shows, says a pick
-there replaces them, and stays editable; on a multi-row wiggle it lives in
-Edit plot.... Where a written plot color keeps the row colors off the marks,
-a Color by choice parks it in the same action (`colorRowsBy`), and a row's
-swatch draws as the label's bar ([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)).
-
-## Amended 2026-12-13: a heatmap over source fades each row
-
-Colin's call. The flat row color left the score unencoded on the one mark
-that has no y position to carry it. Each cell now fades its row's color from
-white at the `origin` by its score across the y domain, on both sides of it,
-as bars paint the row color on both sides: lightness carries the score and
-hue the subtrack. A row with no color fades to the score's pair, which is the
-default heatmap's picture for that row.
-
-- The default, a heatmap writing no color, stays the one shared ramp: the
-  copy-number heatmap grouped by population that set it on 2026-10-20 still
-  reads one scale across every row.
-- `rampFadeT` in colorRampLut.slang is the fade, which the density shader
-  runs under `rampLut == RAMP_LUT_ROW_FADE` and Canvas2D, the SVG export and
-  `wiggleTables` round per channel.
-- The score key is a white-to-grey bar over the y domain, since the heatmap
-  has no axis and the row key already names the hues; the threshold key's
-  rows about the `origin` go. The corner notice goes.
 
 ## Rejected
 

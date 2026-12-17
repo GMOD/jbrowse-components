@@ -44,6 +44,22 @@ one-sample build.
   `variantPassCoverage.test.ts` pins both passes at four samples and their
   vertex stages free of `snappedRowTopPx`.
 
+`spanMark` places its rows through `rowRectClipPos`, at fractional y, with no
+`devicePixelRatio` uniform, so a MAF fitted to height, whose sub-pixel rows are
+by design (`autoRowHeight`), blends them at four samples rather than dashing on
+and off on a resize. Its Canvas2D painter keeps `rowSnap`, as the variant
+painters do. `markPassCoverage.test.ts` pins the vertex stage free of
+`snappedRowTopPx`.
+
+The `cell` pass's `drawnCellHeightPx` is `max(rowHeight, 2 - rowHeight)`. Rows
+of a pixel or more draw their own height and do not overlap the row below, so
+the overlap in Context is left only where rows are under a pixel, and those
+blend at four samples. There the mark climbs back toward 2 CSS px as rows thin,
+so a lone carrier stays visible at any device pixel ratio. A plain 1px floor,
+`max(rowHeight, 1)` as `matrixCell` has, is rejected: on a 3,202-row cohort
+figure it thinned the one-carrier lines from 2px to 1px and doubled the soft
+left edge of an inversion on sub-pixel rows.
+
 ## Rejected
 
 - **Blend sub-pixel rows by coverage at one sample.** OVER compositing turns
@@ -68,32 +84,6 @@ one-sample build.
 - A row boundary pixel blends two genotype colors again, as before 2026-10-30.
 - The `variant-*` pixel fixtures score against fractional rows and carry no
   one-sample budget.
-
-## Amendment (2026-10-31): span rows
-
-- `spanMark` already drew at four samples but placed its rows through
-  `rowRectClipPosOnDeviceRows`, on the device grid, so all four samples agreed
-  and blended nothing. A MAF fitted to height keeps sub-pixel rows by design
-  (`autoRowHeight`: more species than pixels), and the same resize slit-scan
-  showed its colored rows dashing on and off.
-- It now places rows through `rowRectClipPos`, at fractional y, and drops its
-  `devicePixelRatio` uniform; `rowRectClipPosOnDeviceRows` had no other caller
-  and is gone. Its Canvas2D painter keeps `rowSnap`, as the variant painters do.
-  `markPassCoverage.test.ts` pins the vertex stage free of `snappedRowTopPx`.
-
-## Amendment (2026-11-18): a cell is its row from a pixel up
-
-- The `cell` pass's `drawnCellHeightPx` is `max(rowHeight, 2 - rowHeight)`, not
-  `max(rowHeight, 2)`. Rows of a pixel or more draw their own height and no
-  longer overlap the row below, so the overlap in Context is left only where
-  rows are under a pixel, and those still blend at four samples. There the
-  mark climbs back toward 2 CSS px as rows thin, so a lone carrier stays
-  visible at any device pixel ratio.
-- **A plain 1px floor, `max(rowHeight, 1)` as `matrixCell` has, was
-  rejected.** On the manuscript's 3,202-row cohort figure it thinned the
-  one-carrier lines from 2px to 1px and doubled the soft left edge of an
-  inversion on sub-pixel rows; this formula left that figure within 258 pixels
-  of the 2px floor's.
 
 ## Revisit if
 

@@ -100,6 +100,14 @@ retired `methylation` and `stranded` names now resolve.
 `domainMin` and `domainMax`, and an unset `scale` under a tag or attribute is
 not `linear` beside a ramp (ADR-151).
 
+A scheme is named by its field: `mapq`, `baseQuality` and `base` (not
+`mappingQuality`, `perBaseQuality`, `perBaseLetter`). `COLOR_FIELDS` and
+`BASE_COLOR_FIELDS` are the field lists the scheme types derive from, so a
+scheme and its field cannot drift apart. `ColorBy` keeps its parsed tag form (`{
+type: 'tag', tag }`) and its `normal` plain fill, the two schemes no single
+field names. The mark folders (`features/perBaseQuality`) name a mark, not a
+field, and keep their names; a v4 session's `colorBy` lifts from the old names.
+
 ## Consequences
 
 - A config or session writing `colorBy` on an alignments display that skips the
@@ -148,16 +156,3 @@ not `linear` beside a ramp (ADR-151).
 - ~~**Renaming the runtime scheme names to the field names.** The shader takes
   the scheme as an integer, so no hot path gains, and `ReadColorBy`'s parsed
   tag form is worth keeping.~~ Done 2026-10-20; see the amendment.
-
-## Amendment (2026-10-20): a scheme is named by its field
-
-The three schemes whose names differed from their fields take the field's
-name: `mappingQuality` is `mapq`, `perBaseQuality` is `baseQuality` and
-`perBaseLetter` is `base`. `COLOR_FIELDS` and `BASE_COLOR_FIELDS` become the
-field lists the scheme types derive from, where they were maps translating one
-vocabulary into the other, so a scheme and its field cannot drift apart. The
-gain is one vocabulary, not speed. `ColorBy` keeps its parsed tag form
-(`{ type: 'tag', tag }`) and its `normal` plain fill, the two schemes no single
-field names. The mark folders (`features/perBaseQuality`) name a mark, not a
-field, and keep their names; a v4 session's `colorBy` still lifts from the old
-names.

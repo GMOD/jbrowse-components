@@ -124,6 +124,18 @@ one fired, and it is the one about retained bytes:
 - **`columns-cursor-jexl` above 1.2x `features-jexl`** — did not fire.
   0.26-0.40x<!--m:column-encode-jexl.cursorVsFeatures.range-->.
 
+The first two conditions are met.
+[ADR-193](adr-193-an-adapter-answers-the-mark-pipeline-its-typed-arrays.md) made
+`featureIndex` absent where it is the identity.
+[ADR-198](adr-198-a-constant-color-rides-as-a-scalar.md) made a constant color
+one number on the layer, so a bar over a BigWig's raw rows holds
+12<!--m:scalar-color-bigwig.raw.headBytes--> bytes a feature, wiggle's own, and
+the table arm runs at 1.09x<!--m:scalar-color-bigwig.raw.headVsWiggle--> wiggle
+there. Two conditions remain: a multi-wiggle's `row` as a per-layer constant
+([ADR-227](adr-227-the-wiggle-display-keeps-its-shapes-and-shares-render-cores-kernels.md)
+declines the port that asked it), and a `pileup` kernel that sorts without a
+comparator.
+
 ## Consequences
 
 - **The `features` arm builds a `SimpleFeature` per row, and no display runs
@@ -169,20 +181,3 @@ with `y2` are on, on four conditions the numbers name:
   difference between
   1.22x<!--m:column-kernels.pileup-pileup-columns.vsBase--> and
   2.31x<!--m:column-kernels.pileup-pileup-columns-cmp.vsBase-->.
-
-
-## Amended 2026-09-28: the first two conditions are met
-
-[ADR-193](adr-193-an-adapter-answers-the-mark-pipeline-its-typed-arrays.md)
-met the first: `featureIndex` is absent where it is the identity.
-[ADR-198](adr-198-a-constant-color-rides-as-a-scalar.md) meets the second: a
-constant color is one number on the layer, expanded for the GPU pack alone and
-once for Canvas2D, so a bar over a BigWig's raw rows holds
-12<!--m:scalar-color-bigwig.raw.headBytes--> bytes a feature, wiggle's own.
-The time sits on the line over the same rows rather than under it: the table
-arm runs at 1.09x<!--m:scalar-color-bigwig.raw.headVsWiggle--> wiggle there,
-and a quieter A/B read it level with the lane's 1.12x; what remains is the
-encode's copy of the positions and its admit pass over `y`. Two conditions remain: a multi-wiggle's `row` as a
-per-layer constant, the question ADR-198 answered for color
-([ADR-227](adr-227-the-wiggle-display-keeps-its-shapes-and-shares-render-cores-kernels.md) declines the port that asked it),
-and a `pileup` kernel that sorts without a comparator.

@@ -55,14 +55,14 @@ names hold still under pan as
 [collapsed-mode-labels](../ideas/waiting-on-a-call/collapsed-mode-labels.md)
 requires.
 
-## Lane tracks draw the mark grammar (2026-12-14)
+### Lane tracks draw the mark grammar
 
-Before the freeze, so no 5.0.0 config changes its picture later, a lane track
-draws through the mark display's own mark list instead of a bar-only path.
+A lane track draws through the mark display's own mark list, not a bar-only
+path.
 
-- **One drawing path.** `buildMarkList` became `buildLensedMarkList`, reading
-  a host's payload and render state through two lenses; the mark display
-  passes its own as they are, and its tests and goldens did not move. The lane
+- **One drawing path.** `buildLensedMarkList` reads a host's payload and
+  render state through two lenses; the mark display passes its own as they
+  are. The lane
   list is derived from config, the stack's marks then one mark per lane track
   mark indexed flat across the entries, so pass ids never collide. Bar, line,
   point, rule and rect draw; a rect with no `y` fills the strip, or its row,
@@ -73,12 +73,12 @@ draws through the mark display's own mark list instead of a bar-only path.
   the lane's own zoom left out at cell build, since each lane has its own
   bpPerPx and render-core's `enabled` sees one frame.
 - **Each strip is clipped by the backend** (`blockBand`: a scissor on the GPU,
-  a clip on Canvas2D and in the export), replacing the bars' CPU clamp.
+  a clip on Canvas2D and in the export).
 - **The y scale is the entry's** `encoding.y.scale` and `origin`, spelled as
   the mark display's, resolved the way it resolves its own over the visible
   values unioned across lanes. It starts at a 0.99 fence, the wiggle display's,
   so one spike in 40 lanes does not flatten the rest, and at `zero`, since a
-  strip draws no axis to show a cut-off bar; a GC band's bars now start at 0.
+  strip draws no axis to show a cut-off bar, so a GC band's bars start at 0.
   No per-lane y: it defeats comparison, and Vega-Lite's `resolve` can add it.
   The entry declares the scale's members a strip honors and no more: no
   `share` (the scale is the entry's own lanes'), and no axis, grid or rules, so
@@ -94,19 +94,12 @@ draws through the mark display's own mark list instead of a bar-only path.
   its `MarkTooltip`, `selectEncodedFeature` with the request each held lane
   track keeps, a Flatbush built on the first hover that reaches a layer, and
   `buildMarkLegend` keys.
-- **Deleted**: `barChannelsOf`, `barCellOf`, `laneTrackDomains`,
-  `laneTrackOrigin`, `BarLayer`, the `'bars'` cell kind and the multi-way bar
-  `defineMark`.
 - **Cut**: a one-track PanSN source, until a fixture proves refName prefixes
   rename; the gene fold stays stage 2's.
 
-Measured with `benches/multiwayLaneTrackFrame.bench.ts` (40 lanes by 3
-entries, 800 bins each, 1600 px; one process per arm, six interleaved
-rounds, min; laptop, load about 2): 120 draw calls either way, over 1 pass
-before and 3 after, one per entry. The GPU path's main-thread frame over a
-recording HAL went from 0.78 to 0.93 ms (control 0.77), the per-strip scissor
-and render-state lens; Canvas2D under `@napi-rs/canvas` held at 63 ms (62.5
-before, control 60.5). Three marks of different kinds cost what three bars do.
+Over 40 lanes by 3 entries (`benches/multiwayLaneTrackFrame.bench.ts`), the
+mark list keeps 120 draw calls and the GPU main-thread frame moved from 0.78 to
+0.93 ms, so three marks of different kinds cost what three bars do.
 
 ## Consequences
 

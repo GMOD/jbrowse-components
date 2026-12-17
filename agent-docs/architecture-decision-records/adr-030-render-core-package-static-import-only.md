@@ -46,9 +46,10 @@ utilities, `slangPass`, `gpuDevice`, and the React hooks (`useRenderingBackend`,
 (+ `react` peer) — **never on `@jbrowse/core`**. The dependency runs the other
 way: `@jbrowse/core` and the LGV plugin consume render-core.
 
-`src/index.ts` is the curated public barrel, marked `@experimental` until the
-surface is frozen under semver. The package's `exports` map *is* the public API
-contract — decoupled from file layout.
+The package's `exports` map *is* the public API contract, decoupled from file
+layout. There is no barrel (no `src/index.ts`, `main` or `"."` entry), so each
+symbol has one import path, its subpath. The `@experimental` notice, until the
+surface is frozen under semver, is in `packages/render-core/CLAUDE.md`.
 
 **What stays in `@jbrowse/core/gpu`:** the shared `passes/` and `shaders/` dirs
 (the runtime simple-shape passes and the `.slang` codegen includes — the codegen
@@ -95,6 +96,22 @@ The easy, stable path for third parties is a **Canvas2D-only display** via
 toolchain." `creating_gpu_display.md` should lead with the Canvas2D + static-build
 on-ramp.
 
+A static-import package holds module state only where a second copy holding its
+own is harmless. Anything page-wide (device handles, policy flags, caches the
+host tears down) either shares a cell or does not belong in a package third
+parties bundle. `gpuDevice.ts` holds the page's one `GPUDevice` and the
+page-wide GPU override only the host writes (`?renderer=`, the context-loss
+banner's "disable GPU"), so it keeps them in a `globalThis` cell
+(`GpuDeviceCell`). The cell needs no `ReExports` entry and survives version skew
+between a plugin and the host, which makes its shape a cross-version contract:
+changing it means bumping the `V1` in the global's name. `@jbrowse/core`'s
+`dataAdapterCache` has the same shape one layer up, which is why it is served as
+ABI.
+
+`publicApi.test.ts` pins the contract: the subpath list, no wildcard,
+workspace/`publishConfig` parity, and every declared subpath resolving to a
+file.
+
 ## Consequences
 
 - `@jbrowse/render-core` is the unit a third-party GPU/Canvas2D display depends
@@ -113,78 +130,3 @@ on-ramp.
   exists; 580 in-tree sites import `@jbrowse/render-core` directly), the guard
   is `packages/render-core/src/publicApi.test.ts`, and the guide leads with the
   Canvas2D on-ramp.
-
-## Amendment (2026-08): the package is not uniformly duplication-safe
-
-Found while auditing the first publish. The decision above is unchanged — what
-was missing is that it rests on an unstated premise: **that a second copy of
-render-core is equivalent to one.** For almost all of it that is true. Classes,
-mixins, hooks and geometry helpers are things a second copy can own its own
-instances of, and `createCanvas2DBackend` — the documented on-ramp — touches no
-module state at all, so the easy path was always safe.
-
-`gpuDevice.ts` was the exception, and it is the module the whole ladder reads.
-Its five module locals are one physical `GPUDevice` and one **page-wide** policy
-flag, and the flag is written only by the host: `?renderer=` at startup
-(`InitialLoad.tsx`, desktop's `Loader.tsx`) and the "disable GPU" button on the
-context-loss banner (`DisplayRenderErrorOverlay`, `plainChromeOverlays`), which
-`packages/render-core/CLAUDE.md` names as the only sanctioned fallback once a
-backend exists. `hal/createHal.ts` reads it at every backend construction. So a
-bundled plugin started with `gpuOverride = null` and kept it: the user pins the
-page away from the GPU, or clicks the one recovery affordance offered after a
-crash, and the plugin takes WebGPU anyway. Plus two devices per page, each with
-its own `.lost` handling, both spending from a WebGL2 context budget that is
-per-page (`reference/ARCHITECTURAL_LIMITS.md`) while the accounting was per-copy.
-
-The fix is a `globalThis` cell in `gpuDevice.ts`, and it is worth naming *why
-that rather than the obvious two*, because the ReExports-vs-bundle framing in
-`reference/PLUGIN_ABI_STABILITY.md` presents them as the only options:
-
-- It needs no `ReExports` entry, so nothing joins the frozen ABI. Decision 3
-  above stands exactly as written.
-- It survives version skew, which neither alternative does — a plugin pinned to
-  4.4 and a host on 4.6 still share one device. That makes the cell's shape a
-  cross-version contract; changing it means bumping the `V1` in the global's
-  name, and the comment on `GpuDeviceCell` says so.
-
-The general rule this leaves: **a static-import package may hold module state
-only where a second copy holding its own is harmless.** Anything page-wide —
-device handles, policy flags, caches the host tears down — either shares a cell
-or does not belong in a package we tell third parties to bundle. `@jbrowse/core`
-has the same shape one layer up (`dataAdapterCache`'s `adapterCache`), which is
-why that module is now served as ABI instead.
-
-## Amendment (2026-08): the curated barrel is gone; the `exports` map is alone
-
-Decision 1's "`src/index.ts` is the curated public barrel, marked
-`@experimental`" no longer holds, and the sentence beside it — "the package's
-`exports` map *is* the public API contract — decoupled from file layout" — is
-what survived. Both were written as one idea. They turned out to be two, and
-they disagreed.
-
-The barrel exported 90 names. 88 of them were the same symbols the `exports` map
-already served on their own subpaths, so almost every symbol in this package had
-two import paths and nothing kept them in agreement. The other two were
-`RecoveryBudget` / `RecoveryVerdict`, `useRenderingBackend` internals — which the
-barrel's own docblock said it did not re-export ("internal building blocks …
-intentionally not re-exported here"). So the curation the barrel claimed was not
-happening: it was a union of the subpaths, plus a leak.
-
-The usage went the other way too, decisively. In-tree there were 336 subpath
-imports against 15 barrel ones, and the 15 wanted three symbols
-(`OverlayCanvas`, and `getDpr`/`MAX_CANVAS_DIM_PX`/`clampBlockScissor` out of
-`canvas2dUtils`). Those moved to subpaths and `src/index.ts` was deleted, along
-with `main` and the `"."` entry in both `exports` and the generated
-`publishConfig`.
-
-Note what this does *not* change. Decision 3 stands untouched — the surface is
-still static-import-only and still absent from `ReExports`. The
-`@experimental` notice moved to `packages/render-core/CLAUDE.md`; the window it
-describes is the reason this was a change worth making now rather than a
-compatibility burden to carry.
-
-`publicApi.test.ts` lost its barrel-snapshot case and kept the other four, which
-are the ones that pin the contract that actually exists: the subpath list, no
-wildcard, workspace/`publishConfig` parity, and every declared subpath resolving
-to a file. A guard on a second spelling of a surface only ever proves the second
-spelling is pinned — never that the two spellings say the same thing.

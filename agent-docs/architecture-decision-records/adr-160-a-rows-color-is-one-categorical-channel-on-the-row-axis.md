@@ -116,6 +116,10 @@ applies the channel object of ADR-131 and ADR-135 to the row axis; it amends
 ADR-153's color-per-source sentence and ADR-157's "pairs, which the palette
 still beats".
 
+Values keep the order the source first lists them, and `dealRowColors` counts a
+paired value's turn too, so a pick neither moves a value nor recolors the others
+([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)).
+
 ## Consequences
 
 - A variant display's config writing `{ field: 'population', domain: [samples],
@@ -139,12 +143,6 @@ palette, deals every display over the base arrangement (so a wiggle drag no
 longer recolors) and brings the variant displays to the one precedence. Then
 the legend reads the channel, which retires `colorRowLabels` and
 `rowGroups[].color`.
-
-## Amended 2026-12-02: the deal cursor counts a paired value
-
-Values keep the order the source first lists them, and `dealRowColors` counts
-a paired value's turn too, so a pick neither moves a value nor recolors the
-others ([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)).
 
 ## Rejected alternatives
 

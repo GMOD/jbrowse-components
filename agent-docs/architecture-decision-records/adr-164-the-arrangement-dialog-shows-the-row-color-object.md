@@ -118,6 +118,12 @@ per-subtrack palette deals (`rowColorChoiceOf`, fed the display's own answer),
 and `rowPaletteDeals` offers Each row only over several subtracks with no
 gradient painting, the cases where it can turn the palette on.
 
+The dialog is a drawer that writes each change at once
+([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)),
+with no draft, Submit or Cancel. A swatch's picker offers Automatic in place of
+Clear buttons, and there is no Other swatch or None state. The row color object
+it shows is unchanged.
+
 ## Consequences
 
 - A dialog swatch under a Color by no longer recolors anything; the value's
@@ -127,13 +133,6 @@ gradient painting, the cases where it can turn the palette on.
 - `paletteColorsByRow`, `RowPalettizer` and `enableRowPalettizer` are gone.
 - A config writing `rowColor: 'group'` on wiggle now colors by group, where it
   did nothing before.
-
-## Amended 2026-12-02: the dialog is a drawer
-
-[ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md) replaces the dialog with a drawer that writes each change at once, so the
-draft, Submit and Cancel are gone. A swatch's picker offers Automatic in place
-of the Clear buttons, and the Other swatch and its None state leave the UI.
-The row color object it shows is unchanged.
 
 ## Rejected
 

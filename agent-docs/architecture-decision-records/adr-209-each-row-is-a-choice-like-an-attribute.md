@@ -64,6 +64,13 @@ palette, and a reset was the way back to the config's value colors.
   `rowColorChoiceLabel` names each choice. The variant menu's Samples group
   offers None and those attributes, and Each row while it is the choice.
 
+The choices are one "Color by" select
+([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)):
+None, the attributes, and Each row under the key's own row noun, offered only
+where the rows share one panel or while it is the choice. There is no Other
+control; `scale.unknown` stays in the schema, and "(no value)" is an ordinary
+value whose swatch shows the color its rows draw in.
+
 ## Consequences
 
 - The dialog loses "Start from" and the None-with-swatches mode; a reader
@@ -75,14 +82,6 @@ palette, and a reset was the way back to the config's value colors.
 - Each row with no pick and Other on Auto colors nothing on stacked rows, so
   it is the same object as None and the dialog reopens on None; on an
   overlay, Other on None with no pick does the same.
-
-## Amended 2026-12-02: the choices are a select, and Other leaves
-
-[ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md) draws the choices as one "Color by" select: None, the attributes, and Each
-row under the key's own row noun, offered only where the rows share one panel
-or while it is the choice. The Other control leaves the UI; `scale.unknown`
-stays in the schema, and "(no value)" is an ordinary value whose swatch shows
-the color its rows draw in.
 
 ## Rejected
 
