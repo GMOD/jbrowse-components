@@ -1965,11 +1965,12 @@ export const uiSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'roadmap_chromhmm_multirow_hg19',
           row: 'Foreskin Fibroblast Primary Cells skin01',
-          loc: 'chr7:27,235,000',
+          loc: 'chr7:27,240,000',
           fracY: 0,
         },
-        dx: -60,
-        dy: -150,
+        // low and right enough to clear the HOXA10 label above it
+        dx: -40,
+        dy: -130,
       },
     ],
     readyText: 'ChromHMM',

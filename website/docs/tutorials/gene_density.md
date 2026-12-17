@@ -198,7 +198,7 @@ The L1 track and the simple-repeat control follow, with the file names swapped:
 
 Add the tracks above, then open chromosome 1 with all of them.
 
-<Figure src="/img/gene_density_chr1.png" caption="Chromosome 1, each track as features per kilobase on its own scale: Alu density rises where genes cluster, as near 150 Mb (1q21), while L1 and the simple-repeat control show no such peaks. hg38 has no sequence across the centromere and 1q12 gap." />
+<Figure src="/img/gene_density_chr1.png" caption="Chromosome 1, each track as features per kilobase on its own scale: Alu density rises where genes cluster, as near 150 Mb (1q21), while L1 and the simple-repeat control show no such peaks. There are no genes, Alu or L1 across the centromere and 1q12." />
 
 ## Zoom in to 1q21 with the genes as features
 

@@ -44,8 +44,21 @@ The CLI copies or references your data files as they are, and JBrowse reads
 indexed, compressed files, so prepare each input first: a bgzipped and
 `faidx`-indexed FASTA, a sorted and indexed BAM or CRAM, a bgzipped and tabixed
 VCF, GFF3, or BED. The [web quickstart](/docs/quickstart_web#adding-tracks) has
-the [samtools](http://www.htslib.org/) / htslib recipe per format, and the
-commands below assume you have already run them.
+the [samtools](http://www.htslib.org/) / htslib recipe per format.
+
+The commands below use JBrowse's small volvox demo files, already indexed, so
+they run as written. Fetch them:
+
+```bash
+B=https://jbrowse.org/code/jb2/main/test_data/volvox
+for f in volvox.fa volvox.fa.fai volvox-sorted.bam volvox-sorted.bam.bai \
+  volvox.filtered.vcf.gz volvox.filtered.vcf.gz.tbi \
+  volvox.sort.gff3.gz volvox.sort.gff3.gz.tbi; do
+  curl -fO "$B/$f"
+done
+```
+
+For your own genome, swap in your files and their assembly name.
 
 ## Build a config directory with add-assembly and add-track
 
@@ -54,13 +67,13 @@ creates if needed. The first `add-assembly` writes `myproject/config.json`, and
 each later command edits that file in place:
 
 ```bash
-jbrowse add-assembly GRCh38.fa.gz --name hg38 --load copy --out myproject
-jbrowse add-track sample.bam --load copy --out myproject --name "My reads"
-jbrowse add-track variants.vcf.gz --load copy --out myproject --name "My variants"
-jbrowse add-track genes.gff3.gz --load copy --out myproject --name "My genes"
+jbrowse add-assembly volvox.fa --name volvox --load copy --out myproject
+jbrowse add-track volvox-sorted.bam --load copy --out myproject --name "My reads"
+jbrowse add-track volvox.filtered.vcf.gz --load copy --out myproject --name "My variants"
+jbrowse add-track volvox.sort.gff3.gz --load copy --out myproject --name "My genes"
 ```
 
-`--name hg38` is the assembly name the session and the assembly selector use.
+`--name volvox` is the assembly name the session and the assembly selector use.
 `--name` on a track is its label in the track list.
 
 `--load` sets how the CLI places a local file relative to the config:
@@ -78,10 +91,10 @@ jbrowse add-track genes.gff3.gz --load copy --out myproject --name "My genes"
 ```text
 myproject/
 ├── config.json
-├── GRCh38.fa.gz  (+ .fa.gz.fai, .fa.gz.gzi)
-├── sample.bam    (+ .bam.bai)
-├── variants.vcf.gz  (+ .vcf.gz.tbi)
-└── genes.gff3.gz    (+ .gff3.gz.tbi)
+├── volvox.fa  (+ .fa.fai)
+├── volvox-sorted.bam  (+ .bam.bai)
+├── volvox.filtered.vcf.gz  (+ .vcf.gz.tbi)
+└── volvox.sort.gff3.gz  (+ .gff3.gz.tbi)
 ```
 
 <details>
@@ -92,9 +105,9 @@ Each file appears by its bare relative name:
 ```json
 "adapter": {
   "type": "BamAdapter",
-  "bamLocation": { "uri": "sample.bam", "locationType": "UriLocation" },
+  "bamLocation": { "uri": "volvox-sorted.bam", "locationType": "UriLocation" },
   "index": {
-    "location": { "uri": "sample.bam.bai", "locationType": "UriLocation" },
+    "location": { "uri": "volvox-sorted.bam.bai", "locationType": "UriLocation" },
     "indexType": "BAI"
   }
 }
@@ -127,9 +140,9 @@ session and hand it to the CLI. In the session:
   "views": [
     {
       "type": "LinearGenomeView",
-      "assembly": "hg38",
-      "loc": "chr1:1-100,000",
-      "tracks": ["sample", "variants.vcf"]
+      "assembly": "volvox",
+      "loc": "ctgA:1-20,000",
+      "tracks": ["volvox-sorted", "volvox.filtered.vcf"]
     }
   ]
 }
@@ -160,7 +173,7 @@ it off the `PATH`, so call the binary by its path
 open -a "JBrowse 2" myproject/config.json                 # macOS
 ```
 
-<Figure src="/img/desktop-cli-config.png" caption="The same commands run on JBrowse's volvox demo files, a FASTA, a BAM and a VCF, so the assembly is volvox rather than hg38, then opened in Desktop by path. The session name myproject and the track labels My reads and My variants come from the commands."/>
+<Figure src="/img/desktop-cli-config.png" caption="myproject/config.json opened in Desktop by path. The session name myproject, the volvox assembly and the track labels My reads and My variants come from the commands above."/>
 
 Desktop autosaves your work to a separate session in **Recently opened
 sessions**, with a copy of the config. So after another `add-track`, reopen
@@ -192,5 +205,6 @@ instance alongside it, set up either way:
 
 [^files]:
     Desktop also opens the data files with no config, for a first look:
-    `jbrowse-desktop GRCh38.fa.gz sample.bam --loc chr1:1-100000`, the arguments
-    `jb2export` takes ([](/docs/quickstart_desktop#opening-data-files)).
+    `jbrowse-desktop volvox.fa volvox-sorted.bam --loc ctgA:1-20000`, the
+    arguments `jb2export` takes
+    ([](/docs/quickstart_desktop#opening-data-files)).

@@ -211,7 +211,7 @@ Type `chr5:69,200,000-71,700,000` into the location box for the whole region,
 and open a second view at `chr5:70,889,000-70,989,000`, the SMN cassette, for
 the reads.
 
-<Figure src="/img/qc/smn_block_and_reads.png" caption="Top: across the duplicated block around SMN2 and SMN1, gnomAD coverage drops and GIAB flags the whole stretch; the red band marks the window below. Below: that 100 kb around SMN1, one read per row, colored by mapping quality: nearly every read is dark blue, MAPQ 0." links="Open the wide view=qc/smn_problematic_regions,Open the zoomed view=qc/smn1_evidence" />
+<Figure src="/img/qc/smn_block_and_reads.png" caption="Top: across the duplicated block around SMN2 and SMN1, gnomAD coverage drops and GIAB flags the whole stretch; the red band marks the window below. Below: that 100 kb around SMN1, one read per row, colored by mapping quality: most reads are dark blue, MAPQ 0." links="Open the wide view=qc/smn_problematic_regions,Open the zoomed view=qc/smn1_evidence" />
 
 Dark blue is MAPQ 0; yellow is MAPQ 30 and above. **Advanced → Edit plot...** on
 the reads track shows this `encoding.color` as text and applies edits live.

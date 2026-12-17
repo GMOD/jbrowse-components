@@ -199,7 +199,7 @@ Serve the folder again and open the URL it prints:
 npx serve -S .
 ```
 
-<Figure caption="The more complete example running: the reference bases, the RefSeq genes, NA12878's exome reads over the stretch the capture kit targets, phyloP and the 1000 Genomes variant sites, all from the config above." src="/img/embed_linear_genome_view/final.png"/>
+<Figure caption="The more complete example running: the reference bases, the RefSeq genes, NA12878's exome reads, phyloP and the 1000 Genomes variant sites, all from the config above." src="/img/embed_linear_genome_view/final.png"/>
 
 ## Use the component in a React app
 

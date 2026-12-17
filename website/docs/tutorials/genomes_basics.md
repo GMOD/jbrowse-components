@@ -107,7 +107,7 @@ the 470-way pair. Tick both, under Comparative Genomics:
 - **Multiz Alignments - 470-way Mammal Alignment (Hiller lab)**
 - **Basewise Conservation (phyloP) - 470 phyloP**
 
-<Figure src="/img/genomes_basics/multiz_alignment.png" caption="TP53's DNA binding domain at base zoom with phyloP and the 470-way multiz alignment. A base is drawn only where it differs from human: a column of one shared base scores above the line, a column of mixed bases red below it." />
+<Figure src="/img/genomes_basics/multiz_alignment.png" caption="TP53's DNA binding domain at base zoom with phyloP and the 470-way multiz alignment. A base is drawn only where it differs from human: a column of one shared base scores just above the line, a column of mixed bases red below it." />
 
 In the alignment track, most columns are blank because every species matches
 human at those bases. phyloP counts substitution events on the tree, so a column

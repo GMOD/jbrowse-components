@@ -325,11 +325,15 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'H3K27ac gained across the locus',
         fontSize: 18,
+        leader: true,
+        // the gain's highest stretch; the label hangs left over the low curve,
+        // clear of the y axis
         anchor: {
           trackId: `${VARIANT_TOKEN}-delta-chip_histone.0`,
-          loc: 'chr1:47,212,300',
-          fracY: 0.3,
+          loc: 'chr1:47,231,500',
+          fracY: 0.4,
         },
+        dx: -80,
       },
     ],
   },

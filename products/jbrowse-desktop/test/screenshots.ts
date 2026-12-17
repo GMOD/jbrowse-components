@@ -784,9 +784,18 @@ function buildCliConfig(): string {
     '--name',
     'My variants',
   )
+  cli(
+    'add-track',
+    join(volvox, 'volvox.sort.gff3.gz'),
+    ...load,
+    '--name',
+    'My genes',
+  )
+  cli('text-index')
 
   // Track ids are read back out of the config the CLI just wrote (it derives
-  // them from the filenames) rather than assumed here.
+  // them from the filenames) rather than assumed here. The session opens the
+  // first two, reads and variants, as the page's session.json does.
   const config = resolve(out, 'config.json')
   const trackIds = (
     JSON.parse(readFileSync(config, 'utf8')) as {
@@ -803,7 +812,7 @@ function buildCliConfig(): string {
           type: 'LinearGenomeView',
           assembly: 'volvox',
           loc: 'ctgA:1-20,000',
-          tracks: trackIds,
+          tracks: trackIds.slice(0, 2),
         },
       ],
     }),

@@ -21,8 +21,9 @@ export const geneDensitySpecs: ScreenshotSpec[] = [
     }),
     readyText: 'RefSeq genes per kb',
     readyTimeout: 60000,
-    // hg38's chr1 has no sequence from about 123 to 143 Mb: the centromere and
-    // the 1q12 heterochromatin block
+    // From about 123 to 143 Mb, the centromere and the 1q12 heterochromatin
+    // block, no track has a feature. hg38 models the centromere's sequence, so
+    // the label names what is absent.
     annotations: [
       {
         type: 'text',
@@ -39,7 +40,7 @@ export const geneDensitySpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'No sequence: centromere, 1q12',
+        text: 'Centromere, 1q12: no genes, Alu or L1',
         fontSize: 14,
         maxWidth: 100,
         anchor: {

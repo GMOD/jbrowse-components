@@ -240,7 +240,7 @@ file without a defline.
 
 Type `chr7:27,110,000-27,300,000` into the location box, the _HOXA_ cluster:
 
-<Figure src="/img/chromhmm_encode_hoxa.png" caption="The nine ENCODE cell types over HOXA, one row each: HOXA is active (red, orange) in five lines, repressed (grey) in GM12878 and K562, and poised (magenta) or repressed in H1-hESC." />
+<Figure src="/img/chromhmm_encode_hoxa.png" caption="The nine ENCODE cell types over HOXA, one row each: HOXA is active (red, orange) in six lines (HepG2, HUVEC, HMEC, HSMM, NHEK, NHLF), repressed (grey) in GM12878 and K562, and poised (magenta) or repressed in H1-hESC." />
 
 H1-hESC's magenta is `3_Poised_Promoter`.
 

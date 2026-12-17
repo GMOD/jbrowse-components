@@ -180,8 +180,9 @@ export const qcSpecs: ScreenshotSpec[] = [
     }),
     hideSelectors: HIDE_ISOFORM_CHIP,
     viewportHeight: 934,
-    // The leaders rise from the blank band under the pileup into the reads:
-    // dark blue at SERF1A's flank, the yellow patch in SMN1's 3' half.
+    // The leaders rise from the blank band under the pileup into the top rows
+    // of reads, the coverage band being the lane's first ~45 px: dark blue at
+    // SERF1A's flank, and the yellow patch just past SMN1's 3' end.
     annotations: [
       {
         type: 'text',
@@ -191,10 +192,10 @@ export const qcSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'na12878_qc_reads',
           loc: 'chr5:70,895,000',
-          fracY: 0.4,
+          fracY: 0.2,
         },
         dx: 30,
-        dy: 150,
+        dy: 228,
       },
       {
         type: 'text',
@@ -203,11 +204,11 @@ export const qcSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'na12878_qc_reads',
-          loc: 'chr5:70,953,500',
-          fracY: 0.35,
+          loc: 'chr5:70,957,000',
+          fracY: 0.18,
         },
         dx: 30,
-        dy: 160,
+        dy: 226,
       },
     ],
   },
