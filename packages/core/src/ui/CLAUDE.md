@@ -1,7 +1,5 @@
 # packages/core/src/ui
 
-- **Dismiss the menu before touching the view in a test or figure spec that
-  toggles a setting** — a `checkbox`/`radio` row keeps `CascadingMenu` open.
 - **Leave `endAdornment` and `icon` off a shared menu builder** — the element
   drags its component graph into every caller
   (`agent-docs/reference/EAGER_BUNDLE.md`).

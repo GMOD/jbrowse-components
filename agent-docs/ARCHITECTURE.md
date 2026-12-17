@@ -184,5 +184,5 @@ export reuses it, so the GPU path is an accelerator over it.
 | Removing or renaming a plugin-facing name | [PLUGIN_ABI_STABILITY.md](reference/PLUGIN_ABI_STABILITY.md) |
 | Tests and their harnesses, or whether a green suite covers a change | [TEST_INFRASTRUCTURE.md](reference/TEST_INFRASTRUCTURE.md) |
 | Rebasing, landing, pushing, removing a worktree, or whose red it is | [WORKTREES.md](reference/WORKTREES.md) |
-| Seeing or probing a change in the running app | [DRIVING_THE_APP.md](reference/DRIVING_THE_APP.md), then [FIGURE_CAPTURE.md](reference/FIGURE_CAPTURE.md) |
+| Seeing, probing or capturing a change in the running app | [DRIVING_THE_APP.md](reference/DRIVING_THE_APP.md) |
 | Measuring performance or bytes | [BENCHMARKING.md](reference/BENCHMARKING.md) |

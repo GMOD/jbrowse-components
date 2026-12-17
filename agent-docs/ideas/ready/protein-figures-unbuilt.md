@@ -6,7 +6,7 @@ description: "Protein-browser figures the data supports and nobody has built: ge
 # Protein figures not yet built
 
 Rules the built ones follow:
-[FIGURE_CAPTURE](../../reference/FIGURE_CAPTURE.md).
+[DRIVING_THE_APP](../../reference/DRIVING_THE_APP.md).
 
 - **Genome evidence that drives the structure**: a constraint track whose
   depleted stretch lands on an interface; tumor reads at KRAS codon 12; a long

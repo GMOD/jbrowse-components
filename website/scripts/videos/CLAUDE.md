@@ -10,16 +10,13 @@ What a clip is for: `agent-docs/reference/WEBSITE_WRITING.md` §"Videos".
   (`probe-clip-motion.ts`).
 - A `say` goes up when its step starts, so the meaning goes on a `delay` after
   the result has drawn. Write it from frames pulled either side of the beat.
-- A radio menu item leaves its menu open over its result; close it with
-  `leaveMenu(row)`. Put `cut` on the wait, not the click. Anchor a `drag` by
-  locus.
+- Anchor a `drag` by locus.
 - **A display over its density gate still reports `ready`**: wait on
   `{ type: 'waitForText', text: 'Too many features', hidden: true }`. Opening
   the track selector zooms every row out about 25%.
-- An action can write a second setting, so a later click can change nothing and
-  report success; a radio already selected before the click is the tell.
-- A `type` into an Autocomplete or a `hover: { text }` on a canvas can act on
-  nothing: `agent-docs/reference/FIGURE_CAPTURE.md`.
+- A menu toggle, a `type` into an Autocomplete or a `hover: { text }` on a
+  canvas can act on nothing: `agent-docs/reference/DRIVING_THE_APP.md` §"Steps
+  that report success and act on nothing".
 - **An absolute `url` drives the hosted release**, which publishes no
   `data-display-*`, so every display gate passes unread. Gate it on a positive
   `readyText`, and prefer a relative `url` with the remote config.

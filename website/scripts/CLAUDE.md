@@ -1,7 +1,7 @@
 # website/scripts
 
 Before writing or re-shooting a figure spec, read
-`agent-docs/reference/FIGURE_CAPTURE.md`.
+`agent-docs/reference/DRIVING_THE_APP.md`.
 
 - Run `generate-screenshots.ts` with `node`, **not `npx tsx`**: its `keepNames`
   breaks `page.evaluate`'d functions.

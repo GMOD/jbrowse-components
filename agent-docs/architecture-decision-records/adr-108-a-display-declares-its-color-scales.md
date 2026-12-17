@@ -77,7 +77,7 @@ lost its legend component, its SVG twin and its two placement sites.
   at the same edge as categorical keys (y 0, right 4), the multi-row key is a
   `FloatingLegend` box rather than an SVG overlay, HiC's log scale is in the
   title, and the variants' export key reads the session palette as MAF's did.
-  The `dog10k` figure spec and FIGURE_CAPTURE.md gate on `floating-legend`.
+  The `dog10k` figure spec and DISPLAYCHROME.md gate on `floating-legend`.
 - The chrome carries `FloatingLegend` for every display, +26 KB plain / +10 KB
   gzip on the web bundle baseline.
 - **Pass two** took gwas (the r² bins and the field's values, with a note

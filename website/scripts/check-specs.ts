@@ -93,7 +93,7 @@ const ratchets: Ratchet[] = [
     advice: [
       'Write the new one as one annotation: `leader: true` on the text, with',
       'the anchor on what it names and `dx` placing the label off it. See',
-      'reference/FIGURE_CAPTURE.md.',
+      'reference/DRIVING_THE_APP.md.',
     ],
     count: countDetachableLabels(specs),
   },
