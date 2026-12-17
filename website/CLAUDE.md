@@ -11,5 +11,5 @@ Before writing prose, a caption, a card, a doc page or a tutorial, read
 ## Figure and media store
 
 Publishing, pulling and retiring a figure: `agent-docs/reference/HOSTING.md`
-§"Figure and media stores". A bare push or an early delete clobbers other
+§"Figure and media stores". An `--all` push or an early delete clobbers other
 agents' files.

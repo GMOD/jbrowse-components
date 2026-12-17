@@ -1032,8 +1032,6 @@ names what to use instead.
   plugin built against v5 that imports it error-pages on an older host.
 - **The variant display's `renderingMode` is `unit`**, and `setPhasedMode` is
   gone: use `display.unit` (`'sample' | 'haplotype'`) and `setUnit`.
-- **The wiggle display's `setColor` throws.** Use `setColorValue(value)` or
-  `applyPlot({ color })`.
 - **LD's `ldMetric` / `setLDMetric` are `colorField` / `colorByField`**, and a
   linear genome view's `colorByCDS` / `setColorByCDS` are `translation.frame` /
   `setTranslationFrame`. The old getters read `undefined` and the old setters

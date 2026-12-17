@@ -20,8 +20,8 @@ Harness: `agent-docs/reference/TEST_INFRASTRUCTURE.md`; readiness signals:
   nothing. The directory is untracked: git holds `browser-tests/snapshots.lock`,
   and the bytes live in the `jb2-snapshots/` store.
 - **Publish goldens with `pnpm snapshots push --filter <suite>`** and commit
-  `browser-tests/snapshots.lock`; a bare push rewrites the lock from every
-  golden on disk, another agent's included.
+  `browser-tests/snapshots.lock`; `--all` rewrites the lock from every golden on
+  disk, another agent's included.
 - **Only canvas2d goldens travel.** WebGPU runs in Firefox, which follows the OS
   pixel ratio, so on a retina Mac every webgpu golden fails on size. Shoot them
   where the existing ones were shot; never `-u` them elsewhere.

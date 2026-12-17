@@ -67,8 +67,8 @@ into issues and papers. There is deliberately no `gc`.
 - **Fetch an older figure by its `figures.lock` hash** from the URL above;
   `git show <ref>:figures.lock` reaches past the current lock.
 - **Publish with `push --exact --filter <names>`**, from the worktree root when
-  in a worktree: a bare push rewrites both locks from whatever is on disk,
-  another agent's files included. Publish only what moved. When main moved a
+  in a worktree: `--all` rewrites both locks from whatever is on disk, another
+  agent's files included. Publish only what moved. When main moved a
   figure after your base, main's line wins in the `figures.lock` merge.
 - **Delete a file the manifest stopped naming**: `pull` never prunes, so a push
   publishes it back.
