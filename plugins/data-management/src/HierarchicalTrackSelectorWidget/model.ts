@@ -705,25 +705,38 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
        */
       get defaultCategoryModes() {
         const session = getSession(self)
-        const conf = (...path: string[]) =>
-          getConf(session, ['hierarchical', ...path]) as unknown
-        const inMainGroup = (paths: unknown) =>
-          (paths as string[]).map(path => categoryId(mainGroupId, path))
+        const inMainGroup = (paths: string[]) =>
+          paths.map(path => categoryId(mainGroupId, path))
         const collapsed = [
-          ...(conf('defaultCollapsed', 'topLevelCategories')
+          ...(getConf(session, [
+            'hierarchical',
+            'defaultCollapsed',
+            'topLevelCategories',
+          ])
             ? this.categoryLevels.topLevel
             : []),
-          ...(conf('defaultCollapsed', 'subCategories')
+          ...(getConf(session, [
+            'hierarchical',
+            'defaultCollapsed',
+            'subCategories',
+          ])
             ? this.categoryLevels.sub
             : []),
-          ...inMainGroup(conf('defaultCollapsed', 'categoryNames')),
+          ...inMainGroup(
+            getConf(session, [
+              'hierarchical',
+              'defaultCollapsed',
+              'categoryNames',
+            ]),
+          ),
         ]
+        const folders = inMainGroup(
+          getConf(session, ['hierarchical', 'defaultFolderCategories']),
+        )
         return new Map<string, CategoryMode>([
           ...collapsed.map(id => [id, 'collapsed'] as const),
           // last, so a folder wins over a collapse of the same category
-          ...inMainGroup(conf('defaultFolderCategories')).map(
-            id => [id, 'folder'] as const,
-          ),
+          ...folders.map(id => [id, 'folder'] as const),
         ])
       },
       /**
