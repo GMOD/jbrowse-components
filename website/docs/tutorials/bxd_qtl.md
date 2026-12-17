@@ -303,7 +303,7 @@ With the coat-color sections in place:
   menu (`jexl:feature.name=='Tyrp1'`).
 - Open chr4 with the genes, the scan and the painting.
 
-<Figure src="/img/qtl/bxd_tyrp1_locus.png" caption="chr4 with the painting's rows banded by coat color, B in blue and D in red."/>
+<Figure src="/img/qtl/bxd_tyrp1_locus.png" caption="chr4 with the painting's rows banded by coat color, B in blue and D in red. Under the LOD peak at Tyrp1, the brown and dilute brown sections turn red while black and grey stay blue."/>
 
 ## Repeat the coat-color facets at the chr9 peak
 
@@ -311,7 +311,7 @@ The chr9 peak falls on _Myo5a_, the dilute locus (its mutation lightens coat
 color). Open chr9 with the same grouped painting, and filter the gene track to
 _Myo5a_ the same way:
 
-<Figure src="/img/qtl/bxd_myo5a_locus.png" caption="chr9, banded the same way."/>
+<Figure src="/img/qtl/bxd_myo5a_locus.png" caption="chr9, banded the same way. At Myo5a the grey and dilute brown sections carry D, so grey strains are dilute black."/>
 
 ## Reproduce it end to end
 

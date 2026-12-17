@@ -203,7 +203,7 @@ We open the matrix over _CDH1_'s exons (see [](/docs/user_guides/gene_track)):
 
 <Video src="/media/tcga/mutations_collapse_introns.mp4" caption="The CDH1 transcript reshaped to its exons from the gene's menu, and the tumor matrix redrawn over it." />
 
-<Figure caption="CDH1's exons, rows grouped and colored by histology, cells colored by VEP impact." src="/img/tcga/mutations_cdh1_histology.png" />
+<Figure caption="CDH1's exons, rows grouped and colored by histology, cells colored by VEP impact. The calls crowd the small lobular band; the ductal band above it stays mostly grey." src="/img/tcga/mutations_cdh1_histology.png" />
 
 ## Facet rows by receptor subtype
 
@@ -246,7 +246,7 @@ The bottom band is the tumors whose receptor calls do not resolve a subtype.
 
 Collapse _PIK3CA_'s introns the same way.
 
-<Figure caption="PIK3CA's exons, rows banded and colored by receptor subtype." src="/img/tcga/mutations_pik3ca_grouped.png" />
+<Figure caption="PIK3CA's exons, rows banded and colored by receptor subtype. Each connector leads from a codon to its column; the H1047R and E545K hotspot columns are densest in the HR+/HER2- band." src="/img/tcga/mutations_pik3ca_grouped.png" />
 
 ## Add a track of mutation frequency per gene
 
@@ -293,7 +293,7 @@ per group.
 }
 ```
 
-<Figure caption="Mutation rate per gene across the genome, one row per receptor subtype." src="/img/tcga/mutation_recurrence_genome.png" />
+<Figure caption="Mutation rate per gene across the genome, one row per receptor subtype. PIK3CA is the tallest spike in the HR+/HER2- row and TP53 in the triple-negative row." src="/img/tcga/mutation_recurrence_genome.png" />
 
 Open the track above the matrix to read each band's rate over it.
 

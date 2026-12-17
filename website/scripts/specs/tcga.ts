@@ -98,26 +98,19 @@ export const tcgaVideoFixtures = {
   }),
 }
 
-// BRCA1 (germline, not copy number) and PTEN (too faint here) stay unlabeled.
-//
-// `labelDy`/`headDy` are px below the stack's top edge, since the ~1105px stack
-// runs off the bottom of the viewport. MYC's large `labelDx` and CDKN2A's lower
-// row keep their pills apart; the two stripes sit ~20px apart.
-const RECURRENT_LOCI = [
-  { gene: 'MYC (8q24)', locus: '8:127,735,434', labelDx: -162, tailDx: -22 },
-  {
-    gene: 'CDKN2A (9p21)',
-    locus: '9:21,967,752',
-    labelDx: -44,
-    tailDx: 26,
-    labelDy: 645,
-    headDy: 457,
-  },
-  { gene: 'CCND1 (11q13)', locus: '11:69,641,156', labelDx: -63, tailDx: -3 },
-  { gene: 'ERBB2 (17q12)', locus: '17:39,688,094', labelDx: -69, tailDx: -4 },
+// Each label sits in the recurrence track's empty band beyond the bars and its
+// leader names the peak's tip: the axis is pinned to +-100%, so a bar of v%
+// ends at fracY 0.5 - v/200. Peaks from tcga_brca_cnv_recurrence.bedGraph.gz:
+// 1q gain 58.9% (1:204.7 Mb), 8q gain 49.7% (8:127.6 Mb), 17q12 gain 19.9% at
+// ERBB2, 16q loss 46.4% (16:89.2 Mb). CDKN2A's 9p21 loss (~20%) does not stand
+// out from its arm, so it gets no label.
+const RECURRENCE_HEIGHT = 200
+const RECURRENT_PEAKS = [
+  { text: '1q gain', loc: '1:204,700,000', pct: 58.9, dx: 70, dy: -24 },
+  { text: '8q gain (MYC)', loc: '8:127,700,000', pct: 49.7, dx: -90, dy: -30 },
+  { text: 'ERBB2', loc: '17:39,700,000', pct: 19.9, dx: 70, dy: -42 },
+  { text: '16q loss', loc: '16:85,000,000', pct: -46.2, dx: -80, dy: 30 },
 ]
-
-const COHORT_TRACK_ID = 'tcga_brca_cnv'
 
 // The page restates the mutation track in each section that groups it, so a
 // figure names the section whose config it draws.
@@ -249,7 +242,7 @@ export const tcgaSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'tcga_brca_cnv_recurrence',
-              height: 120,
+              height: RECURRENCE_HEIGHT,
             },
             {
               trackId: 'tcga_brca_cnv',
@@ -270,29 +263,22 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     readyTimeout: 900000,
     viewportWidth: 1900,
     // a shorter viewport clips the bottom rows of the 760px stack
-    viewportHeight: 1132,
+    viewportHeight: 1132 + RECURRENCE_HEIGHT - 120,
     // 1104 one-pixel rows jitter at row boundaries between runs
     diffThreshold: 0.02,
-    annotations: RECURRENT_LOCI.flatMap(
-      ({ gene, locus, labelDx, tailDx, labelDy = 532, headDy = 422 }) => {
-        const at = { trackId: COHORT_TRACK_ID, loc: locus, fracY: 0 }
-        return [
-          {
-            type: 'text' as const,
-            text: gene,
-            fontSize: 20,
-            maxWidth: 200,
-            anchor: { ...at, dy: labelDy },
-            dx: labelDx,
-          },
-          {
-            type: 'arrow' as const,
-            fromAnchor: { ...at, dx: tailDx, dy: labelDy - 13 },
-            anchor: { ...at, dy: headDy },
-          },
-        ]
+    annotations: RECURRENT_PEAKS.map(({ text, loc, pct, dx, dy }) => ({
+      type: 'text' as const,
+      text,
+      fontSize: 18,
+      leader: true,
+      anchor: {
+        trackId: 'tcga_brca_cnv_recurrence',
+        loc,
+        fracY: 0.5 - pct / 200,
       },
-    ),
+      dx,
+      dy,
+    })),
   },
 
   {
@@ -391,6 +377,16 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         // over chr13-14, where this row is flat
         labelDx: -250,
       }),
+      // triple-negative's deepest loss (48% at 5:90.9 Mb on the -70..70 axis)
+      subtypeCallout({
+        trackId: 'tcga_brca_cnv_recurrence_by_subtype',
+        text: '5q loss',
+        locus: '5:90,900,000',
+        row: 'triple-negative',
+        fracY: 0.8,
+        labelRows: 0.05,
+        labelDx: 90,
+      }),
     ],
   },
 
@@ -418,11 +414,13 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     viewportHeight:
       MATRIX_ROWS_HEIGHT + LINE_ZONE_HEIGHT + MATRIX_CHROME_HEIGHT,
     // Only the lobular band gets a label: one in the empty ductal band names an
-    // absence. The pill sits up over the ductal band's empty columns.
+    // absence. The pill sits up over the ductal band's empty columns. Lobular
+    // tumors carry 104 of the window's 136 calls; ductal, four times as many
+    // tumors, 19.
     annotations: [
       {
         type: 'text',
-        text: 'lobular: most of the calls in this window',
+        text: 'lobular: most CDH1 calls',
         leader: true,
         anchor: {
           trackId: 'tcga_brca_mutations',
@@ -455,6 +453,28 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     viewportWidth: 1500,
     viewportHeight:
       MATRIX_ROWS_HEIGHT + LINE_ZONE_HEIGHT + MATRIX_CHROME_HEIGHT,
+    // A locus anchors at its genomic x, not its matrix column, so each label
+    // names the codon in the MANE lane and the connector leads on to the
+    // column. H1047R has 131 calls (87 HR+/HER2-), E545K 67 (45); no call lies
+    // 3' of H1047R, so its column is the matrix's last.
+    annotations: [
+      {
+        type: 'text',
+        text: 'H1047R',
+        leader: true,
+        anchor: { trackId: MANE_TRACK.trackId, loc: '3:179,234,297' },
+        dx: 120,
+        dy: 20,
+      },
+      {
+        type: 'text',
+        text: 'E545K',
+        leader: true,
+        anchor: { trackId: MANE_TRACK.trackId, loc: '3:179,218,303' },
+        dx: -110,
+        dy: 20,
+      },
+    ],
   },
 
   // TP53 by subtype at half a pixel per row draws its density difference as a
@@ -487,24 +507,29 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     viewportWidth: 1300,
     viewportHeight: SUBTYPE_ROWS_HEIGHT + 210,
     annotations: [
+      // Each leader comes down onto its spike's tip from above and to the
+      // side: a level arrow stops its head gap short of a 1px spike and reads
+      // as a miss.
       subtypeCallout({
         trackId: MUTATION_RECURRENCE_TRACK_ID,
         text: 'TP53',
         locus: '17:7,670,683',
         row: 'triple-negative',
+        // 81.8% on the 0..100 axis
         fracY: 0.2,
-        labelRows: 0,
+        labelRows: -0.12,
         // left of the spike, so the card's crop at chr19 keeps it
-        labelDx: -150,
+        labelDx: -110,
       }),
       subtypeCallout({
         trackId: MUTATION_RECURRENCE_TRACK_ID,
         text: 'PIK3CA',
         locus: '3:179,199,065',
         row: 'HR+/HER2-',
-        fracY: 0.5,
-        labelRows: 0,
-        labelDx: 60,
+        // 41.1% on the 0..100 axis
+        fracY: 0.6,
+        labelRows: -0.3,
+        labelDx: 70,
       }),
     ],
   },
