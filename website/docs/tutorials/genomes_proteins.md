@@ -222,7 +222,7 @@ which selects its residues and bands their codons on the gene. With just the
 genome view and the structure side by side, each gets half the window, wide
 enough to read a codon beside the residue it encodes.
 
-<Figure caption="The nuclear export signal clicked on the AlphaFold model's Motif row: its codons band the gene, and its residues turn magenta on the structure." src="/img/protein/connected.png" />
+<Figure caption="The nuclear export signal clicked on the AlphaFold model's Motif row: its codons band the gene over their ClinVar records, and its residues are outlined on the structure." src="/img/protein/connected.png" />
 
 ### Pick another structure source or view
 
