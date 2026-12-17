@@ -318,7 +318,7 @@ genome) at once in a linear genome view on grape:
   blocks)**, which shows every mate in one pileup.
 - Pick **Group by → Mate assembly** to facet the track into one lane per genome.
 
-<Figure caption="Grape chr11 with one lane per genome, each bar a grape gene's mate there. Of the 15 grape genes in view, cacao has a mate for 14, peach and poplar for 12, citrus 8, tomato 4 and arabidopsis 3; blue mates lie on the opposite strand." src="/img/multiway_synteny/blocks_one_vs_all.png" />
+<Figure caption="Grape chr11 with one lane per genome, each bar a grape gene's mate there. Of the 15 grape genes in view, cacao has a mate for 14, peach and poplar for 12, citrus 8, tomato 4 and arabidopsis 3, counting the first gene's bars, which sit under the lane names; blue mates lie on the opposite strand." src="/img/multiway_synteny/blocks_one_vs_all.png" />
 
 ## Redraw each lane in its genome's coordinates {#each-genome-in-its-own-coordinates}
 

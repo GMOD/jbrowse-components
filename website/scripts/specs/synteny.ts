@@ -1325,8 +1325,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
         },
       },
     ],
-    // cacao's LOC18588274, drawn under grape's 844 kb column once the
-    // details drawer narrows the view, is in the clicked group
+    // the clicked ribbon's right edge in the grape-peach gutter, with the pill
+    // in the gutter's empty stretch, clear of every gene and its label
     annotations: [
       {
         type: 'text',
@@ -1335,13 +1335,12 @@ export const syntenySpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'grape_peach_cacao_blocks',
-          lane: 'GCF_000208745.1',
-          loc: 'chr11:844,400',
-          // the gene, above its bold label
-          fracY: 0.2,
+          loc: 'chr11:837,800',
+          fracY: 0,
+          dy: 60,
         },
         dx: 170,
-        dy: 48,
+        dy: 4,
       },
     ],
   },

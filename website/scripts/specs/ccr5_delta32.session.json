@@ -570,7 +570,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "CramAdapter",
-        "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3240143/HG00137.final.cram"
+        "uri": "https://jbrowse.org/demos/1000g_slices/HG00137.chr3_CCR5.cram"
       }
     },
     {
@@ -580,7 +580,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "CramAdapter",
-        "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3240118/HG00101.final.cram"
+        "uri": "https://jbrowse.org/demos/1000g_slices/HG00101.chr3_CCR5.cram"
       }
     },
     {
@@ -590,7 +590,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "CramAdapter",
-        "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3240114/HG00096.final.cram"
+        "uri": "https://jbrowse.org/demos/1000g_slices/HG00096.chr3_CCR5.cram"
       }
     },
     {

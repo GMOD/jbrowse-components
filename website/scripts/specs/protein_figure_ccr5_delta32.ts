@@ -13,7 +13,8 @@ function ccr5Session() {
   ).toString('base64url')}`
 }
 
-// The reads stream from the 1000 Genomes 30x CRAMs on the public S3 bucket:
+// The reads are slices of the 1000 Genomes 30x CRAMs, cut by
+// scripts/build_1000g_tutorial_slices.sh:
 // HG00137 is Δ32/Δ32, HG00101 Δ32/+ and HG00096 +/+ in the 2022 phased panel.
 // The read tracks are tall and sorted on a base inside the deletion, since a
 // short unsorted track packs the reads carrying it out of sight. The two
