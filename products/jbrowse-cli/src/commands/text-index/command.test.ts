@@ -742,3 +742,35 @@ test('--perTrack writes the assembly name where the track spelled it by an alias
     ).toEqual(['volvox'])
   })
 })
+
+test('indexes a track that gives a uri and no adapter, and leaves it as written', async () => {
+  await runInTmpDir(async ctx => {
+    fs.copyFileSync(
+      dataDir('volvox.sort.gff3.gz'),
+      path.join(ctx.dir, 'volvox.sort.gff3.gz'),
+    )
+    const tracks = [
+      { trackId: 'genes', uri: 'volvox.sort.gff3.gz' },
+      { trackId: 'reads', uri: 'volvox.bam' },
+    ]
+    fs.writeFileSync(
+      'config.json',
+      JSON.stringify({
+        assemblies: [{ name: 'volvox', uri: 'volvox.fa' }],
+        tracks,
+      }),
+    )
+    const { error } = await runCommand(['text-index'])
+    expect(error).toBeUndefined()
+    expect(readText(ixLoc(ctx.dir))).toMatch(/^eden .*genes/m)
+    const config = readJSON('config.json')
+    expect(config.tracks).toEqual(tracks)
+    expect(config.aggregateTextSearchAdapters).toHaveLength(1)
+
+    await runCommand(['text-index', '--perTrack'])
+    const [genes] = readJSON('config.json').tracks
+    expect(genes).toMatchObject(tracks[0]!)
+    expect(genes.adapter).toBeUndefined()
+    expect(genes.textSearch.adapter.uri).toBe('trix/genes.ix')
+  })
+})

@@ -1,5 +1,7 @@
 import path from 'node:path'
 
+import { fileNameOf, matchFormat } from '@jbrowse/add-track-core'
+
 import { supported } from '../../types/common.ts'
 import {
   parseCommaSeparatedString,
@@ -110,6 +112,19 @@ export function formatDryRun(
 // a track the index can name an assembly for
 export type PlacedTrack = Track & { assemblyNames: string[] }
 
+// A `{ trackId, uri }` track with the adapter its extension names, as the app
+// opens it
+function withAdapter(track: Track): Track {
+  const { adapter, uri } = track
+  const spec =
+    !adapter && uri !== undefined
+      ? matchFormat(fileNameOf(uri))?.spec
+      : undefined
+  return spec && 'adapterType' in spec
+    ? { ...track, adapter: { type: spec.adapterType, uri } }
+    : track
+}
+
 // why a track was left out, or undefined if it is indexable
 function skipReason(
   track: Track,
@@ -146,9 +161,9 @@ export function getTrackConfigs(
   const assemblies =
     config.assemblies ?? (config.assembly ? [config.assembly] : [])
   const only = assemblies.length === 1 ? [assemblies[0]!.name] : undefined
-  const tracks = (config.tracks ?? []).map(t =>
-    t.assemblyNames || !only ? t : { ...t, assemblyNames: only },
-  )
+  const tracks = (config.tracks ?? [])
+    .map(t => (t.assemblyNames || !only ? t : { ...t, assemblyNames: only }))
+    .map(withAdapter)
 
   // when specific trackIds are requested every one must exist; otherwise
   // consider all tracks in the config

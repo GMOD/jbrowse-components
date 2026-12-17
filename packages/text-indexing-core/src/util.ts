@@ -47,6 +47,8 @@ export interface TypedTextSearch<A> extends TextSearch {
 export interface Track<A = unknown> {
   type?: string
   adapter?: { type: string; [key: string]: unknown }
+  /** the data file of a track that leaves `adapter` to its extension */
+  uri?: string
   textSearch?: TypedTextSearch<A>
   /** v4's spelling of `textSearch`, which `currentTextSearch` reads */
   textSearching?: Record<string, unknown>
