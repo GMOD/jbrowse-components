@@ -346,7 +346,7 @@ Col-0 at `Chr4:1-6,000,000` and turn on **SyRI regions on Col-0, by genome** and
 JBrowse places each lane by that accession's run against Col-0, and draws the
 band between two lanes from the run between those two accessions.
 
-<Figure caption="Col-0 chromosome 4 with a row of SyRI regions per accession above and the accessions as lanes below, inversions orange. Every row is orange over the same stretch, so Col-0 is the accession carrying the inversion." src="/img/syri/col0_lanes.png" />
+<Figure caption="Col-0 chromosome 4 with a row of SyRI regions per accession above and the accessions as lanes below: inversions orange, translocations green, duplications blue. Every row is orange over the same stretch, so Col-0 is the accession carrying the inversion." src="/img/syri/col0_lanes.png" />
 
 ## Scale up to the 1001 Genomes Plus accessions
 

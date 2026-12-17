@@ -25,7 +25,7 @@ async function launch(session: ReturnType<typeof setup>, views: unknown[]) {
   return view
 }
 
-// `[{}, {}]` is what sv_synteny/dotplot_import asks for, `[]` is what a bare
+// `[{}, {}]` is a spec naming two empty axes, `[]` is what a bare
 // `{type: 'DotplotView'}` spec becomes. Both mean "open a dotplot and let me
 // choose".
 test.each([

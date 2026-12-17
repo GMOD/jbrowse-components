@@ -283,7 +283,7 @@ frame:
   whose blocks split about evenly between the two orientations.
 - **Unpin orientation on ⟨contig⟩** restores the automatic orientation.
 
-<Figure caption="The same lanes near the PMP22 duplications, with a callout on each drawing rule." src="/img/multiway_synteny/hg38_vertebrates_17p_strand.png" />
+<Figure caption="The same lanes near the PMP22 duplications. The chimp lane is drawn flipped, so its blue ribbons run straight; in the dog lane a block reversed against its neighbours crosses itself." src="/img/multiway_synteny/hg38_vertebrates_17p_strand.png" />
 
 ## Reproduce it end to end
 

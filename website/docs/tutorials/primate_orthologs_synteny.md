@@ -254,7 +254,7 @@ gene's ortholog group, named by its gene symbol, to a color:
 
 In a linear genome view on human, the track draws a lane per primate under the
 human axis, each in that genome's coordinates. Each lane's header names the
-chromosome and span, with `[rev]` where the lane runs against human
+chromosome and span, with `reversed vs` where the lane runs against human
 ([lane headers](/docs/user_guides/multiway_synteny_display#reading-a-lane-header)).
 The ribbons are colored by strand by default (**Color by → Strand**, under
 **Ribbons** on the track menu), so each ribbon shows whether its two lanes agree
@@ -282,7 +282,7 @@ in orientation. The session below opens the _TP53_ neighbourhood:
 }
 ```
 
-<Figure caption="TP53 on human chr17 over the other primates' lanes, ribbons red where two lanes agree in orientation and blue where they disagree. The siamang lane is drawn flipped, so its blue ribbons still run straight." src="/img/multiway_synteny/primate_tp53_lanes.png" />
+<Figure caption="TP53 on human chr17 over the other primates' lanes, ribbons red where two lanes agree in orientation and blue where they disagree. The siamang lane is drawn opposite, so its blue ribbons still run straight." src="/img/multiway_synteny/primate_tp53_lanes.png" />
 
 Where a genome has the window's genes on two contigs, the track shows the contig
 with more of them in its lane and names the other in the lane header, and **Show
@@ -292,7 +292,7 @@ contig.
 Navigate to `chr17:34,000,000-38,000,000` on 17q, where the strand color
 separates forward blocks from reversed ones.
 
-<Figure caption="17q over the other primates' lanes, ribbons colored by strand. A band blue end to end joins two lanes stored in opposite orientations; a block whose ribbons cross is inverted between the two lanes it joins." src="/img/multiway_synteny/primate_chr17_inversions.png" />
+<Figure caption="17q over the other primates' lanes, ribbons colored by strand. A band blue end to end joins two lanes stored in opposite orientations. The AATF–HNF1B block crosses between gorilla and rhesus and again between Bornean orangutan and siamang: rhesus and both orangutans carry it reversed." src="/img/multiway_synteny/primate_chr17_inversions.png" />
 
 ## Read human chromosome 2 against chimpanzee
 
@@ -395,7 +395,7 @@ here mostly shows which way each genome was deposited:
 }
 ```
 
-<Figure caption="The O-antigen cluster on K-12 over seven strains of other serotypes. The genes left of gnd match from lane to lane, and the genes after it differ with the serotype." src="/img/multiway_synteny/ecoli_symbol_oantigen.png" />
+<Figure caption="The O-antigen cluster on K-12 over seven strains of other serotypes. The genes left of gnd match from lane to lane, and the genes between gnd and the rfb genes differ." src="/img/multiway_synteny/ecoli_symbol_oantigen.png" />
 
 ## Reproduce it end to end
 

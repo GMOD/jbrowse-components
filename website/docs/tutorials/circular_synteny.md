@@ -228,8 +228,6 @@ Hover the mouse chr11 band on the circle opened above to dim every ribbon that
 misses it. The tooltip lists each human chromosome aligned to it with the share
 it covers.
 
-<Figure src="/img/circular_synteny/band_hover.png" caption="Mouse chr11 hovered: only its ribbons stay bright, and the tooltip ranks the human chromosomes aligned to it, chr17 first." />
-
 ## Color the ribbons by strand
 
 The chromosome colors show where each piece went, and strand shows which way

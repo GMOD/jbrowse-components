@@ -152,19 +152,6 @@ export const circularSpecs: ScreenshotSpec[] = [
 
   {
     mode: 'url',
-    name: 'circular_synteny/band_hover',
-    url: circularSyntenyView(CHROMOSOMES, [LIFTOVER]),
-    ...circularSyntenyReady,
-    tooltip: 'expect',
-    clicksOpen: "a chromosome band's tooltip",
-    actions: [
-      { type: 'hover', anchor: { ideogram: 'mm39 chr11' } },
-      { type: 'delay', ms: 1500 },
-    ],
-  },
-
-  {
-    mode: 'url',
     name: 'circular_synteny/color_by_strand',
     url: circularSyntenyView(CHROMOSOMES, [LIFTOVER], {
       encoding: { color: 'strand' },

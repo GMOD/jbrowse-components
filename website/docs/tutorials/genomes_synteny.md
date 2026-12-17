@@ -104,7 +104,8 @@ many to read at once. In its track menu:
 <Figure src="/img/genomes_synteny/star_lanes.png" caption="hg38 at TNNT3 over genomes from chimp to platypus, ribbons colored by strand. From chimp to elephant the genes keep their order; platypus aligns only in short pieces." />
 
 [The multi-way synteny display guide](/docs/user_guides/multiway_synteny_display)
-covers the lane labels, `[rev]`, the ribbons and the lane menus.
+covers the lane labels, the `reversed vs` and `drawn opposite` chips, the
+ribbons and the lane menus.
 
 ## Choose lanes to compare mouse strains
 
@@ -122,7 +123,7 @@ lanes at that gene:
   filter and tick the house mouse strains, the C57BL/6J T2T assembly among them,
   then the western wild mouse (SPRET/EiJ) and the Ryukyu mouse
 
-<Figure src="/img/genomes_synteny/mouse_strains_nnt.png" caption="mm39 at Nnt over the Mus assemblies, the C57BL/6J T2T assembly first. Every other lane opens a white wedge inside Nnt, where its strain holds the exons mm39 lacks." />
+<Figure src="/img/genomes_synteny/mouse_strains_nnt.png" caption="mm39 at Nnt over the Mus assemblies, the C57BL/6J T2T assembly first. Every lane but the T2T one opens a white wedge inside Nnt, where its strain holds the exons mm39 lacks." />
 
 ## Put one person's two haplotypes side by side
 
@@ -141,7 +142,7 @@ turn on **hg38 vs 242 genomes (liftOver, multi-way)**, type
 - turn off **Show → Show gene labels**, since the RefSeq track above names the
   genes
 
-<Figure src="/img/genomes_synteny/human_17q21_haplotypes.png" caption="hg38 from ARHGAP27 to WNT3 over five human haplotypes, ribbons colored by strand. The H9 hap2 ribbons turn blue across the inversion; the white gaps below are insertions their header chips size." />
+<Figure src="/img/genomes_synteny/human_17q21_haplotypes.png" caption="hg38 from ARHGAP27 to WNT3 over five human haplotypes, ribbons colored by strand. The H9 hap2 ribbons turn blue across the inversion; below it, the lanes skip a ~200 kb duplicated stretch near KANSL1 and LRRC37A." />
 
 ## Compare whole chromosomes of cattle and sheep {#cattle-sheep}
 

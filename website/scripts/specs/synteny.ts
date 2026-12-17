@@ -1287,11 +1287,18 @@ export const syntenySpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: '[rev]: siamang drawn flipped',
+        text: 'Siamang drawn flipped',
         leader: true,
-        anchor: { text: 'Siamang (', alignX: 'right' },
-        dx: 230,
-        dy: -40,
+        fontSize: 16,
+        // a straight blue ribbon in the siamang-rhesus band, sixth of seven;
+        // the pill sits in the white gap right of it
+        anchor: {
+          trackId: 'primate_orthologs',
+          loc: 'chr17:7,480,000',
+          fracY: 0.77,
+        },
+        dx: 265,
+        dy: 5,
       },
     ],
   },
@@ -1724,7 +1731,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
           row: 'IP-Gra-0',
           loc: 'Chr4:3,500,000',
         },
-        dx: -80,
+        dx: 40,
         dy: -150,
       },
     ],
@@ -1754,8 +1761,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     viewportHeight: 1000,
-    // one callout per drawing rule the prose lists; fracY picks the band
-    // above the lane, nine lanes in 600 px
+    // the two drawing rules a picture can show; fracY picks the band above
+    // the lane, nine lanes in 600 px
     annotations: [
       {
         type: 'text',
@@ -1782,15 +1789,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
         },
         dx: -330,
         dy: -40,
-      },
-      {
-        type: 'text',
-        text: 'The other stretch, named',
-        leader: true,
-        fontSize: 16,
-        anchor: { text: 'also at chr5', alignX: 'right' },
-        dx: 200,
-        dy: -28,
       },
     ],
   },
@@ -2677,9 +2675,14 @@ export const syntenySpecs: ScreenshotSpec[] = [
         text: 'Platypus: only short pieces',
         leader: true,
         fontSize: 16,
-        anchor: { text: 'platypus (', alignX: 'right' },
-        dx: 460,
-        dy: -50,
+        // the blue slivers in the elephant-platypus band, the last of eight
+        anchor: {
+          trackId: 'hg38_liftOver_multiway',
+          loc: 'chr11:1,985,000',
+          fracY: 0.9,
+        },
+        dx: -330,
+        dy: -5,
       },
     ],
   },
@@ -3035,8 +3038,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           trackId: 'GCF_000982695.1-ncbiGff',
           feature: 'sppA',
         },
-        dx: 60,
-        dy: -95,
+        dx: 150,
+        dy: 60,
       },
     ],
   },
