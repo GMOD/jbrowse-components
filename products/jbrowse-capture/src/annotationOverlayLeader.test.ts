@@ -132,11 +132,48 @@ test('a label sitting on what it names is a reported miss', () => {
 
 // The line ends at the head's base, a head's length short of the target, so a
 // run shorter than the head ended behind its own tail and the head turned round.
+// Below 34px from pill to target at the default stroke even a half head has no
+// room.
 test('a label too near what it names for the head is a reported miss', () => {
-  const { unresolved, line } = draw([callout('IGF1', 40)])
+  const { unresolved, line } = draw([callout('IGF1', 30)])
   expect(line).toBeNull()
   expect(unresolved).toHaveLength(1)
-  expect(unresolved[0]).toMatch(/too near what it names/)
+  expect(unresolved[0]).toMatch(/too near what it names.*needs 34px/)
+})
+
+const headScaleOf = (line: Element) =>
+  Number(
+    document
+      .querySelector(`${line.getAttribute('marker-end')!.slice(4, -1)} path`)!
+      .getAttribute('d')!
+      .split(' ')[1]!
+      .slice(1)
+      .split(',')[0],
+  ) / 8
+
+// A pill stacked 45px over a row was a miss: the full 32px head and both gaps
+// take 54px. A short leader closes its head gap and shrinks its head instead.
+test('a short stacked leader draws, its head shrunk to the room it has', () => {
+  const { unresolved, pill } = draw([callout('IGF1', 0, -45)])
+  expect(unresolved).toEqual([])
+  expect(pill!.bottom).toBe(55)
+  const line = document.querySelector('line')!
+  const num = (a: string) => Number(line.getAttribute(a))
+  expect(num('x1')).toBe(500)
+  expect(num('x2')).toBe(500)
+  // 8px below the pill, and the tip 6px short of the target
+  expect(num('y1')).toBe(63)
+  const scale = headScaleOf(line)
+  expect(scale).toBeGreaterThanOrEqual(0.5)
+  expect(scale).toBeLessThan(1)
+  expect(num('y2') + 8 * 4 * scale).toBeCloseTo(94)
+})
+
+test('a leader with room keeps its full head and its gaps', () => {
+  draw([callout('IGF1', 0, -60)])
+  const line = document.querySelector('line')!
+  expect(headScaleOf(line)).toBe(1)
+  expect(Number(line.getAttribute('y2')) + 32).toBe(86)
 })
 
 test('a thin leader whose pill reaches past what it names is a reported miss', () => {

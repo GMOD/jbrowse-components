@@ -222,7 +222,8 @@ export interface Annotation {
   // and the pill's facing edge (so a column of callouts lines up whatever each
   // one says), and `dy` centres the pill on that line. A `dx` of 0 stacks the
   // label above or below instead: the pill centres on the target's x and `dy`
-  // is the gap to its facing edge.
+  // is the gap to its facing edge. A gap under ~54px (at the default stroke)
+  // draws a shorter head; under 34px there is no room for one and it is a miss.
   leader?: boolean
   fontSize?: number // label size: text default 22, legend 20, circle 18; text and legend floor at 13
   strokeWidth?: number // box/circle stroke width (default 5); arrow line+head (default 4)
@@ -811,8 +812,10 @@ export function drawAnnotationOverlay(
     // One marker per distinct arrow color. A single shared marker recolored
     // per arrow would paint every head in whichever color was drawn last.
     const markerIds = new Map<string, string>()
-    function arrowMarker(color: string) {
-      const existing = markerIds.get(color)
+    // `scale` shrinks the head for a leader too short for a full one
+    function arrowMarker(color: string, scale = 1) {
+      const markerKey = `${color} ${scale}`
+      const existing = markerIds.get(markerKey)
       if (existing) {
         return existing
       }
@@ -822,17 +825,20 @@ export function drawAnnotationOverlay(
       // avoids the butt-capped line poking past the sharp tip as a "nub"
       const marker = svgEl('marker', {
         id,
-        markerWidth: 10,
-        markerHeight: 10,
+        markerWidth: 10 * scale,
+        markerHeight: 10 * scale,
         refX: 0,
-        refY: 3,
+        refY: 3 * scale,
         orient: 'auto',
       })
       marker.append(
-        svgEl('path', { d: `M0,0 L${ARROW_LEN},3 L0,6 Z`, fill: color }),
+        svgEl('path', {
+          d: `M0,0 L${ARROW_LEN * scale},${3 * scale} L0,${6 * scale} Z`,
+          fill: color,
+        }),
       )
       defs.append(marker)
-      markerIds.set(color, id)
+      markerIds.set(markerKey, id)
       return id
     }
     // A white outline around a line and its head, so a red arrow still reads
@@ -887,6 +893,7 @@ export function drawAnnotationOverlay(
       to: { x: number; y: number },
       color: string,
       strokeWidth: number,
+      headScale = 1,
     ) {
       // pull the line endpoint back to the arrowhead's base so the triangle
       // (placed base-first at the endpoint) extends forward to the true target;
@@ -894,7 +901,7 @@ export function drawAnnotationOverlay(
       const ddx = to.x - from.x
       const ddy = to.y - from.y
       const dist = Math.hypot(ddx, ddy)
-      const headLen = ARROW_LEN * strokeWidth
+      const headLen = ARROW_LEN * strokeWidth * headScale
       // the arrowhead marker uses markerUnits=strokeWidth, so a thinner line
       // also shrinks the head proportionally
       return dist > headLen
@@ -905,7 +912,7 @@ export function drawAnnotationOverlay(
             y2: to.y - (ddy / dist) * headLen,
             stroke: color,
             'stroke-width': strokeWidth,
-            'marker-end': `url(#${arrowMarker(color)})`,
+            'marker-end': `url(#${arrowMarker(color, headScale)})`,
             filter: `url(#${arrowHalo()})`,
           })
         : undefined
@@ -929,6 +936,14 @@ export function drawAnnotationOverlay(
     // names a point without covering it.
     const LEADER_TAIL_GAP = 5 + 2 * ARROW_HALO_PX
     const LEADER_HEAD_GAP = 14
+    // A leader too short for those gaps and a full head keeps going rather
+    // than failing: its head gap closes to this, then its head shrinks to as
+    // little as half, over a shaft at least this long. A pill stacked 45px over
+    // a row (`dx: 0, dy: -45`) is a reasonable leader and used to be a miss,
+    // since the full head and both gaps take 54px at the default stroke.
+    const LEADER_MIN_HEAD_GAP = 6
+    const LEADER_MIN_HEAD_SCALE = 0.5
+    const LEADER_MIN_SHAFT = 4
 
     // The arrow a `leader` pill draws back to what it names. The tail is the point
     // where the target's direction leaves the MEASURED pill, so it is the pill's
@@ -961,10 +976,15 @@ export function drawAnnotationOverlay(
         y: midY + (dy / dist) * d,
       })
       const start = edge * dist + LEADER_TAIL_GAP
-      const end = dist - LEADER_HEAD_GAP
+      const headLen = ARROW_LEN * strokeWidth
+      const roomy = dist - LEADER_HEAD_GAP - start > headLen
+      const end = dist - (roomy ? LEADER_HEAD_GAP : LEADER_MIN_HEAD_GAP)
+      const headScale = roomy
+        ? 1
+        : Math.min(1, (end - start - LEADER_MIN_SHAFT) / headLen)
       const line =
-        end > start
-          ? drawArrowLine(at(start), at(end), color, strokeWidth)
+        headScale >= LEADER_MIN_HEAD_SCALE
+          ? drawArrowLine(at(start), at(end), color, strokeWidth, headScale)
           : undefined
       return line && { line, from: at(start), to: at(end) }
     }
@@ -1389,7 +1409,7 @@ export function drawAnnotationOverlay(
             misses.push(
               JSON.stringify({
                 leader: a.target
-                  ? 'the label sits on or too near what it names for an arrow — raise dx or dy'
+                  ? `the label sits on or too near what it names for an arrow, which needs ${LEADER_TAIL_GAP + LEADER_MIN_HEAD_GAP + LEADER_MIN_SHAFT + ARROW_LEN * (a.strokeWidth ?? 4) * LEADER_MIN_HEAD_SCALE}px from the pill's edge to the point it names — raise dx or dy`
                   : 'a leader needs an anchor to point back at',
                 text: a.text,
                 anchor: a.anchor,
