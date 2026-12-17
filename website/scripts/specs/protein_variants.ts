@@ -843,7 +843,11 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         KRAS_G12,
         HOTSPOT_FONT_SIZE,
       ),
-      residueCallout('Cys12 beside sotorasib', 'A:12', 160, 260),
+      // wrapped: on the narrower frame one line ran past its right edge
+      {
+        ...residueCallout('Cys12 beside sotorasib', 'A:12', 60, 260),
+        maxWidth: 220,
+      },
     ],
   },
   {
