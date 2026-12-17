@@ -21,7 +21,18 @@ const POINTERS = [
     pattern: /\.claude\/worktrees\/[A-Za-z0-9._-]+/g,
     what: 'a worktree directory',
   },
-  { pattern: /\bworktree-[A-Za-z0-9._-]+/g, what: 'a worktree branch' },
+  // Not a file or a script that happens to start with the word
+  // (`worktree-hook.log`, `pnpm worktree-triage`).
+  {
+    pattern: /(?<![\w/.-])(?<!pnpm )worktree-[A-Za-z0-9_-]+(?![\w.-])/g,
+    what: 'a worktree branch',
+  },
+  // Any other branch, by the way a doc introduces one: a local `keep/…` branch
+  // is as unreachable from another machine as a worktree's.
+  {
+    pattern: /(?<=\bbranch `)(?!main`|worktree-)[^`\s]+(?=`)/g,
+    what: 'a branch',
+  },
 ]
 
 export function findHandoffPointers(text: string): HandoffPointer[] {

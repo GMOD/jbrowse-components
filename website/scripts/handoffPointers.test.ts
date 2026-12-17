@@ -44,8 +44,19 @@ test('citing a commit stays legal, in every form the handoffs use', () => {
   expect(tokens('Run it in your own worktree before landing.')).toEqual([])
 })
 
-test('the handoffs in the tree name none', () => {
-  const found = docFiles(join(repoRoot, 'agent-docs', 'handoffs'))
+test('a named branch is refused, a file or script named worktree-* is not', () => {
+  expect(tokens('Two commits sit on branch `keep/mcp-eval-baseline`.')).toEqual(
+    ['keep/mcp-eval-baseline'],
+  )
+  expect(tokens('rebase onto branch `main`')).toEqual([])
+  expect(
+    tokens('`~/.claude/worktree-hook.log` says so; run `pnpm worktree-triage`'),
+  ).toEqual([])
+})
+
+test('the docs in the tree name none', () => {
+  const found = ['handoffs', 'ideas', 'todo', 'reference']
+    .flatMap(dir => docFiles(join(repoRoot, 'agent-docs', dir)))
     .filter(file => !file.endsWith('README.md'))
     .flatMap(file => findHandoffPointers(readFileSync(file, 'utf8')))
   expect(found).toEqual([])

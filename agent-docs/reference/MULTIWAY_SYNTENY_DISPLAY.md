@@ -147,7 +147,7 @@ none of gets a tick at the lane's foot, which pins the lane there
 (`unelectedMatches.ts`). Only a source whose records are all named ticks: on
 hg38 liftOver chains the ticks tile into bars under every lane before any
 zoom-out. A second region per lane, drawn beside the first, was built and
-declined (branch `worktree-lane-second-stretch`): on the zoom-out walk it cut
+declined: on the zoom-out walk it cut
 grape drops from 32 to 21 but raised liftOver's from 45 to 72, for about 1,400
 source lines.
 

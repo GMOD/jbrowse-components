@@ -10,8 +10,8 @@ description: No counted mark per cluster of discordant pairs. On one chromosome 
 The Aggregate arcs hide a short-read deletion's paired evidence. Ruled: not as
 built, since a fixed pair floor is noise on some deep libraries.
 
-**The spike** (branch `worktree-agent-aea8b8b06621f22b2`: `3e4dc37b14` clusters,
-`2138a185f5` draws; ~390 lines, no shader change) joins `svSignal` pairs of one
+**The spike** (two local commits, `3e4dc37b14` clusters and `2138a185f5`
+draws; ~390 lines, no shader change) joins `svSignal` pairs of one
 class whose 3' ends lie within the insert band's upper bound, by
 `linkWithinWindow`, and draws feet at the innermost 3' ends with "N pairs". At
 HG008-T chr9:21,930,000-21,990,000 it reads well (80 pairs under 59 split reads).

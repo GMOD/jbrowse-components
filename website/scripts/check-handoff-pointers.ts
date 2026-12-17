@@ -1,4 +1,4 @@
-// Every handoff names what is unfinished rather than where someone was doing
+// Every handoff, idea, todo and reference doc names what is unfinished rather than where someone was doing
 // it. `handoffPointers.ts` carries the reasoning, including why naming a commit
 // stays legal.
 //
@@ -10,7 +10,10 @@ import { docFiles, reportProblems } from './check-utils.ts'
 import { findHandoffPointers } from './handoffPointers.ts'
 import { repoRoot } from './paths.ts'
 
-const problems = docFiles(join(repoRoot, 'agent-docs', 'handoffs'))
+// ideas/, todo/ and reference/ outlive a branch for the same reason a handoff
+// does, and longer.
+const problems = ['handoffs', 'ideas', 'todo', 'reference']
+  .flatMap(dir => docFiles(join(repoRoot, 'agent-docs', dir)))
   .filter(file => !file.endsWith('README.md'))
   .sort()
   .flatMap(file =>
@@ -20,4 +23,7 @@ const problems = docFiles(join(repoRoot, 'agent-docs', 'handoffs'))
     ),
   )
 
-reportProblems(problems, 'No handoff points at a branch or a worktree')
+reportProblems(
+  problems,
+  'No handoff, idea, todo or reference doc points at a branch or a worktree',
+)
