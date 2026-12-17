@@ -22,6 +22,19 @@ const HAS_BLOCK = [{ field: 'ack_block', valid: true }]
 // pairs; the captions name the colors instead
 const FLOATING_LEGEND = '[data-testid="floating-legend"]'
 
+// Each block's median gene on Arabidopsis chr4, in Mb, from
+// arabidopsis_brapa.blocks: O 1.0, P 6.7, T 8.5, U 14.1. A collapsed row has
+// no tracks area for a `loc` anchor, so each letter measures off the chr4
+// label, which sits at ~1.56 Mb, on the 1400 px frame's ~74.7 px per Mb.
+const BLOCK_LETTERS = [
+  ['O', 1.0],
+  ['P', 6.7],
+  ['T', 8.5],
+  ['U', 14.1],
+] as const
+const CHR4_PX_PER_MB = 74.7
+const CHR4_LABEL_MB = 1.56
+
 export const brassicaAckSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -39,7 +52,17 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
             { assembly: BRAPA, regions: BRAPA_CHROMOSOMES },
           ],
           tracks: ['arabidopsis_brapa_ack'],
-          encoding: BY_BLOCK,
+          // the page's fence: block U alone in color
+          encoding: {
+            color: {
+              field: 'ack_block',
+              scale: {
+                domain: ['U'],
+                range: ['#d62728'],
+                unknown: 'lightgrey',
+              },
+            },
+          },
           filter: HAS_BLOCK,
           lineWidth: 3,
           height: 760,
@@ -51,6 +74,27 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
     viewportWidth: 1400,
     viewportHeight: 930,
     hideSelectors: [FLOATING_LEGEND],
+    // arabidopsis_brapa.blocks: block U spans chr4 9.2-18.6 Mb and pairs 1,476
+    // genes with chrA01, 895 with chrA03 and 698 with chrA08
+    annotations: [
+      ...['chrA01', 'chrA03', 'chrA08'].map(vLoc => ({
+        type: 'box' as const,
+        strokeWidth: 3,
+        anchor: { hLoc: 'chr4:9,200,000-18,585,000', vLoc },
+      })),
+      {
+        type: 'text',
+        text: 'Block U: three copies in B. rapa',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          hLoc: 'chr4:9,200,000-18,585,000',
+          vLoc: 'chrA08',
+          alignX: 'right',
+        },
+        dx: 60,
+      },
+    ],
   },
   {
     mode: 'url',
@@ -68,7 +112,8 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
             },
           ],
           tracks: [['arabidopsis_brapa_ack']],
-          encoding: BY_BLOCK,
+          // at the default the blocks' ribbons read faint
+          encoding: { ...BY_BLOCK, opacity: 0.5 },
           filter: HAS_BLOCK,
           mark: { interpolate: 'bump' },
           levelHeights: [420],
@@ -83,6 +128,21 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
     viewportWidth: 1400,
     viewportHeight: 640,
     hideSelectors: [FLOATING_LEGEND],
+    annotations: BLOCK_LETTERS.map(([letter, mb]) => ({
+      type: 'text' as const,
+      text: letter,
+      fontSize: 18,
+      leader: true,
+      anchor: {
+        selector: '[data-testid="refLabel-chr4"]',
+        alignX: 'left' as const,
+        alignY: 'bottom' as const,
+        dx: Math.round(CHR4_PX_PER_MB * (mb - CHR4_LABEL_MB)),
+        dy: 20,
+      },
+      dx: 0,
+      dy: 50,
+    })),
   },
   {
     mode: 'url',
@@ -93,8 +153,8 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: ARABIDOPSIS,
           loc: 'chr4:8,700,000-9,800,000',
+          // no RefSeq track: the lanes' top row draws the same genes
           tracks: [
-            `${ARABIDOPSIS}-ncbiRefSeq`,
             {
               trackId: 'arabidopsis_brapa_ack',
               type: 'MultiWaySyntenyDisplay',
@@ -108,7 +168,21 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportWidth: 1400,
-    viewportHeight: 1000,
+    viewportHeight: 840,
+    // T ends at ~9.04 Mb and U starts at ~9.2 Mb (arabidopsis_brapa.blocks);
+    // each arrow lands on its block's ribbons just under the Arabidopsis row
+    annotations: [
+      ['Block T', 'chr4:8,960,000'],
+      ['Block U', 'chr4:9,330,000'],
+    ].map(([text, loc]) => ({
+      type: 'text' as const,
+      text,
+      fontSize: 18,
+      leader: true,
+      anchor: { trackId: 'arabidopsis_brapa_ack', loc, fracY: 0.13 },
+      dx: 0,
+      dy: 50,
+    })),
     // opening the isoform chip to shrink it selects the view, which marks its
     // title; the chip is hidden instead
     hideSelectors: [FLOATING_LEGEND, '[data-testid="track-control-isoform"]'],

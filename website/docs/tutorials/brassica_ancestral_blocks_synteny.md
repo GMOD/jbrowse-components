@@ -256,7 +256,9 @@ rapa on the vertical, and turn on the track. Then:
   block.
 
 In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
-`encoding.color` maps the `ack_block` field to colors:
+`encoding.color` maps the `ack_block` field to colors. Twenty-odd blocks are too
+many colors to follow, so the session below names one block, U, in the scale's
+`domain`, and `unknown` greys the rest:
 
 ```json session config=https://jbrowse.org/demos/brassica_ack/config.json
 {
@@ -288,7 +290,16 @@ In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
           }
         ],
         "tracks": ["arabidopsis_brapa_ack"],
-        "encoding": { "color": "ack_block" },
+        "encoding": {
+          "color": {
+            "field": "ack_block",
+            "scale": {
+              "domain": ["U"],
+              "range": ["#d62728"],
+              "unknown": "lightgrey"
+            }
+          }
+        },
         "filter": [{ "field": "ack_block", "valid": true }],
         "lineWidth": 3,
         "height": 760
@@ -298,7 +309,7 @@ In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
 }
 ```
 
-<Figure caption="Arabidopsis against B. rapa, each gene pair colored by the block of its Arabidopsis gene. Nearly all of each block's Arabidopsis genes pair with three B. rapa chromosomes or fewer." src="/img/brassica_ack/dotplot.png" />
+<Figure caption="Arabidopsis against B. rapa, block U in red and every other block grey. U, the second half of Arabidopsis chr4, appears three times in B. rapa, on chrA01, chrA03 and chrA08: the mark of its genome triplication." src="/img/brassica_ack/dotplot.png" />
 
 ## Stack Arabidopsis chromosome 4 over three B. rapa copies
 
@@ -346,7 +357,7 @@ linear synteny view:
 }
 ```
 
-<Figure caption="Arabidopsis chr4 over B. rapa chrA03, chrA08 and chrA01, reordered against chr4, gene pairs colored by block, O, P, T and U from the left of chr4. Block U fans out to each of the three." src="/img/brassica_ack/stack_chr4.png" />
+<Figure caption="Arabidopsis chr4 over B. rapa chrA03, chrA08 and chrA01, gene pairs colored by block, O, P, T and U from the left of chr4. Block U (green) fans out to all three B. rapa chromosomes." src="/img/brassica_ack/stack_chr4.png" />
 
 ## Open the T and U join in three B. rapa lanes
 
@@ -354,8 +365,7 @@ Blocks T and U meet near 9.2 Mb on Arabidopsis chromosome 4. We'll open that
 stretch in a linear genome view on Arabidopsis and draw each B. rapa copy as its
 own lane:
 
-- Navigate to `chr4:8,700,000-9,800,000` and turn on the **NCBI RefSeq - RefSeq
-  All** track.
+- Navigate to `chr4:8,700,000-9,800,000`.
 - Turn on the gene-pair track and pick **Display types → Multi-way synteny
   display** in its track menu. Each B. rapa chromosome that holds a copy of the
   window gets a lane, drawn with its own genes in its own coordinates.
@@ -372,7 +382,6 @@ own lane:
         "assembly": "GCF_000001735.4",
         "loc": "chr4:8,700,000-9,800,000",
         "tracks": [
-          "GCF_000001735.4-ncbiRefSeq",
           {
             "trackId": "arabidopsis_brapa_ack",
             "type": "MultiWaySyntenyDisplay",
@@ -389,7 +398,7 @@ own lane:
 }
 ```
 
-<Figure caption="1.1 Mb of Arabidopsis chr4 across the T and U boundary, T on the left, with a lane for each of the three B. rapa chromosomes holding both blocks side by side." src="/img/brassica_ack/lanes_t_u.png" />
+<Figure caption="1.1 Mb of Arabidopsis chr4 across the T and U boundary, with a lane for each of the three B. rapa copies. Every lane keeps T (pink) and U (green) side by side." src="/img/brassica_ack/lanes_t_u.png" />
 
 ## Reproduce it end to end
 
