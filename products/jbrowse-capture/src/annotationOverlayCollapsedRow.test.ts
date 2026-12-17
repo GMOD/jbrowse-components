@@ -6,7 +6,7 @@ import {
   drawAnnotationOverlay,
 } from './annotationOverlay.ts'
 
-import type { AnnotationAnchor } from './annotationOverlay.ts'
+import type { ResolvedAnnotationAnchor } from './annotationOverlay.ts'
 
 // A synteny row collapsed to its ruler (`scalebarOnly`) draws no tracks area,
 // so a `loc` on it found nothing to measure and every callout on a collapsed
@@ -57,7 +57,7 @@ beforeEach(() => {
   }
 })
 
-function target(anchor: AnnotationAnchor & { region?: object }) {
+function target(anchor: ResolvedAnnotationAnchor) {
   const { unresolved, targets } = drawAnnotationOverlay(
     [{ type: 'circle', anchor }],
     ANNOTATION_OVERLAY_ID,
