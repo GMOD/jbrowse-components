@@ -98,7 +98,7 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
         leader: true,
         fontSize: 15,
         anchor: { trackId: 'ecoli_pggb_maf', loc: 'chr:4,572,500', fracY: 0.6 },
-        dx: 35,
+        dx: 55,
       },
     ],
   },

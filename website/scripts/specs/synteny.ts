@@ -1007,7 +1007,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'and three grape chromosomes',
+        text: 'and grape chr2, chr16 and chr17',
         leader: true,
         fontSize: 17,
         anchor: {
@@ -2596,7 +2596,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readyText: 'Select a view to launch',
     readyTimeout: 60000,
-    viewportHeight: 360,
+    viewportHeight: 430,
     clicksChange: "open a Linear synteny view's import form from the Add menu",
     actions: [
       { type: 'click', text: 'Add' },
@@ -2625,16 +2625,11 @@ export const syntenySpecs: ScreenshotSpec[] = [
         // this heading add the rest
         type: 'text',
         text: 'Tick the strains to stack',
-        // the heading is a full-width block, so the arrow measures to the
-        // end of its text from its left edge
-        anchor: {
-          text: 'pick the ones to compare',
-          alignX: 'left',
-          alignY: 'bottom',
-          dx: 380,
-        },
+        // the picker's checkboxes, K12 and Sakai ticked by default
+        anchor: { text: 'NCTC86', alignY: 'top' },
         leader: true,
-        dx: 100,
+        dx: 60,
+        dy: -45,
         maxWidth: 520,
       },
     ],

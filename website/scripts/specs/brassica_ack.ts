@@ -140,8 +140,8 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
         dx: Math.round(CHR4_PX_PER_MB * (mb - CHR4_LABEL_MB)),
         dy: 20,
       },
-      dx: 25,
-      dy: 60,
+      dx: 30,
+      dy: 85,
     })),
   },
   {
