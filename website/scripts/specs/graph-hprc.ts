@@ -232,11 +232,24 @@ const CFH_READS_TRACK = pageTrack(
   'tutorials/pangenome_hprc.md',
   'HG01960_1kg_cram',
 )
-// UCSC's HPRC inversions and duplications, which the prose says are empty here.
-const CFH_EMPTY_TRACKS = new Set([
+// Tracks the CFH figure's caption does not use: the GWAS Catalog, the two
+// population SV callsets, and UCSC's HPRC inversions and duplications, which
+// the prose says are empty here. The page lists them all; the figure keeps
+// the graph, the matrix and the reads.
+const CFH_UNSHOWN_TRACKS = new Set([
+  'hprc-gwas-catalog',
+  'hg38-1KGP_3202.Illumina_ensemble_callset.freeze_V1',
+  'hg38-HGSVC3-sv-insdel',
   'hg38-hprcArrInvBedV1',
   'hg38-hprcArrDupBedV1',
 ])
+function trackIdOf(track: unknown) {
+  return typeof track === 'string'
+    ? track
+    : typeof track === 'object' && track !== null && 'trackId' in track
+      ? String(track.trackId)
+      : undefined
+}
 function isGraphTrack(track: unknown): track is { type: string } {
   return (
     typeof track === 'object' &&
@@ -418,15 +431,17 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
         dx: 60,
         dy: 90,
       },
-      // a 32.7 kb C4-CYP21-TNX module off the reference beside C4B
+      // the thick charcoal loop off the reference before C4A: 32,738 bp,
+      // the distance from the start of GRCh38's first C4-CYP21-TNX module to
+      // its second (31,984,685 to 32,017,423), so one more module
       {
         type: 'text',
         text: 'allele',
         leader: true,
         fontSize: 20,
-        anchor: { graphNode: 'ins:163283873:32699:163284646+' },
-        dx: 110,
-        dy: 70,
+        anchor: { graphNode: 'ins:163281770:32738+' },
+        dx: -60,
+        dy: -60,
       },
       // the 6.3 kb HERV-K in C4B, which the haplotypes that skip it make a
       // bubble of
@@ -481,6 +496,27 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1000,
     viewportHeight: 1100,
     tooltip: 'hide',
+    // the 25 kb reference node CYP21A2 and TNXB sit on, in each graph
+    annotations: [
+      {
+        type: 'text',
+        text: 'width = haplotypes through it',
+        leader: true,
+        fontSize: 18,
+        anchor: { trackId: SEGMENTS_TRACK, graphNode: '163284855~163286213+' },
+        dx: 100,
+        dy: 90,
+      },
+      {
+        type: 'text',
+        text: 'every node one width',
+        leader: true,
+        fontSize: 18,
+        anchor: { trackId: SV_GFA_TRACK.trackId, graphNode: 's329770+' },
+        dx: 120,
+        dy: 120,
+      },
+    ],
   },
   // No graph pane: nothing draws a node's orientation yet, so the force layout
   // drew the inverted block as straight backbone.
@@ -538,14 +574,15 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
         ...view,
         tracks: [
           ...view.tracks
-            .filter(
-              track =>
-                typeof track !== 'string' || !CFH_EMPTY_TRACKS.has(track),
-            )
+            .filter(track => !CFH_UNSHOWN_TRACKS.has(trackIdOf(track) ?? ''))
             .map(track =>
               isGraphTrack(track)
                 ? { ...track, layout: { engine: 'stress' } }
-                : track,
+                : trackIdOf(track) === 'hprc-v2.1-mc-grch38-pangenome-vcf'
+                  ? // the SV type key sat on the deletion's red bars; the
+                    // callouts name them
+                    { trackId: trackIdOf(track), legend: { show: false } }
+                  : track,
             ),
           {
             trackId: CFH_READS_TRACK.trackId,
@@ -559,7 +596,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     readySelector: `body:has(${displaySettled('variant-display')}):has(${displayPainted('pileup-display')}) ${GRAPH_DRAWN}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 1740,
+    viewportHeight: 1400,
     tooltip: 'hide',
     annotations: [
       // the arc's apex, which its "84.7 kb" label sits on

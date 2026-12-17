@@ -139,7 +139,7 @@ samtools index HG01960.chr1_CFH.cram
 }
 ```
 
-<Figure caption="The CFH / CFHR launch with HG01960's reads at the foot. The graph's 84.7 kb arc skips CFHR3 and CFHR1, the red block in the matrix is the haplotypes with the deletion, and almost none of HG01960's reads, with the deletion on both haplotypes, align across it." src="/img/pangenome/hprc_cfh_graph_launch.png" />
+<Figure caption="The CFH / CFHR launch with the GWAS Catalog and the two SV callsets hidden, and HG01960's reads at the foot. The graph's 84.7 kb arc skips CFHR3 and CFHR1, the red block in the matrix is the haplotypes with the deletion, and almost none of HG01960's reads, with the deletion on both haplotypes, align across it." src="/img/pangenome/hprc_cfh_graph_launch.png" />
 
 ## Open chr1 with small variants folded {#a-chromosome-and-back}
 
@@ -162,7 +162,7 @@ the structural variants each haplotype has, one row per haplotype. Hide the GWAS
 Catalog, the variant matrix and the tracks below it in the track selector,
 leaving the genes over the graph.
 
-<Figure caption="C4 as a force-directed graph under the hg38 genes. The grey arc labelled 32.7 kb, beside C4A, skips one copy of the C4-CYP21-TNX module." src="/img/pangenome/hprc_graph_anatomy.png" />
+<Figure caption="C4 as a force-directed graph under the hg38 genes. The haplotypes agree along the backbone and differ at bubbles; the charcoal loop is a 32.7 kb allele GRCh38 lacks, the length of one C4-CYP21-TNX module." src="/img/pangenome/hprc_graph_anatomy.png" />
 
 The graph has four kinds of object, each drawn thicker the more haplotypes pass
 through it:

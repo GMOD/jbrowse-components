@@ -516,13 +516,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       graphCallout(worm, '37378+', 'Cer1, 8.9 kb, in N2', 200, -60),
       // the lower 8.9 kb edge, 37377 to 37380, has no node of its own, so
       // the callout names 37380, the 248 bp segment where it rejoins ce11
-      graphCallout(
-        worm,
-        '37380+',
-        'the plugging strains rejoin by the lower 8.9 kb edge',
-        -40,
-        80,
-      ),
+      graphCallout(worm, '37380+', 'plugging strains rejoin here', -40, 80),
       rowCallout(worm, PLG1_RECORD, 'CB4856', 'strains without it', 200),
       rowCallout(worm, PLG1_RECORD, 'AB1', "strains with N2's Cer1", 200),
     ],
