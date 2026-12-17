@@ -2,9 +2,8 @@
 // How much GPU buffer allocation a pan with alignments open actually does.
 //
 // `uploadBuffer` destroys and recreates one buffer per `(regionKey, passId)`
-// per upload, and GPU.md §"What this architecture deliberately does
-// not have" declines buffer pooling on the allocation churn of a pan with
-// alignments open. This is that number.
+// per upload, and the comment there (`gpuHalBase.ts`) declines buffer pooling
+// on the allocation churn of a pan with alignments open. This is that number.
 //
 // The count is taken by wrapping the browser's own buffer entry points in the
 // page — `GPUDevice.createBuffer` / `GPUBuffer.destroy` on the WebGPU rung,

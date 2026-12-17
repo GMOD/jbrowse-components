@@ -162,15 +162,10 @@ past its extent counts as scrollable overflow, so a canvas ending at a scroll
 container's content edge needs an ancestor that clips. The backing-store caps
 and the reported scale are in [ARCHITECTURAL_LIMITS.md](ARCHITECTURAL_LIMITS.md).
 
-## What this architecture deliberately does not have
+## No depth buffer
 
-**A depth buffer**: every pass blends, and blending composes only in draw order.
-
-**Buffer pooling / sub-allocation.** `uploadBuffer` destroys and recreates one
-`GPUBuffer` per `(regionKey, passId)` per upload. Measured and declined: a pan
-allocates at the fetch cadence, a pan inside loaded blocks allocates none, and
-create time is 0.004% of the gesture. A display whose uploads arrive
-per frame would reopen it; none does.
+Every pass blends, and blending composes only in draw order. Buffer pooling was
+declined at `GpuHalBase.uploadBuffer`.
 
 ## Compiling shaders
 

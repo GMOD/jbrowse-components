@@ -90,7 +90,11 @@ export abstract class GpuHalBase<Buf extends { count: number }> {
     count: number,
   ) {
     // The prior buffer goes before the count is looked at, which is what makes
-    // an empty upload the release rather than a no-op.
+    // an empty upload the release rather than a no-op. One buffer per
+    // (regionKey, passId) per upload, no pooling: declined on measurement
+    // (probe-buffer-churn.ts), since a pan allocates at the fetch cadence, a pan
+    // inside loaded blocks allocates none, and create time is 0.004% of the
+    // gesture. A display uploading every frame would reopen it.
     this.regions.deleteBuffer(regionKey, passId)
     if (count > 0) {
       const { maxBufferBytes } = this.limits()
