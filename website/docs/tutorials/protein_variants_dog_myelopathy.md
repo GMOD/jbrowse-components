@@ -82,9 +82,8 @@ and:
 
 - type `chr31:27123013-27123103` into the location box
 - in the track selector, tick **NCBI RefSeq - RefSeq Curated**
-- right-click the _SOD1_ transcript and choose **Launch → Protein view...**. On
-  the **PDB search** tab pick 7WX0, then choose **Open side by side** from the
-  arrow beside **Launch**
+- right-click the _SOD1_ transcript and choose **Launch → Protein view...**.
+  Check 7WX0 in the list, uncheck the AlphaFold model, and press **Launch**
 - right-click the transcript again and choose **Launch → MSA view...**, which
   opens on its **Orthologs** tab; press **Submit**
 - click **Reset Zoom**, the circular arrow at the top right of the structure, to

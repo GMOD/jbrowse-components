@@ -351,7 +351,7 @@ export const tcgaSpecs: ScreenshotSpec[] = [
           loc: '17:72,000,000',
           fracY: 0.17,
         },
-        dx: 20,
+        dx: -60,
         dy: 90,
       },
       {

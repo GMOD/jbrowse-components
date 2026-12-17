@@ -4,7 +4,6 @@
 // launch dialog's split button are both readable.
 import { deflateSync } from 'node:zlib'
 
-import { RELEASED_CODE_BASE } from '../../src/lib/code-base.ts'
 import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
 import { proteinLaunchFixtures } from '../specs/features.ts'
 import { proteinTourFixtures } from '../specs/msa.ts'
@@ -153,24 +152,21 @@ export const proteinVideos: VideoSpec[] = [
     ],
     tailMs: 1200,
   },
-  // Filmed on the RELEASED app, and the layout is why: protein3d's
-  // `maybeLaunchSideBySide` needs two workspace actions the release lacks, so
-  // it stacks the views full width where main splits them into half-width
-  // panes, and the residue a hover lands on is off the right edge of a
-  // half-width alignment panel.
+  // The dialog's side-by-side box is unticked, so the views stack full width:
+  // in half-width panes the residue a hover lands on is off the right edge of
+  // the alignment panel.
   {
     name: 'proteins/genomes_protein_launch',
     description:
       'From a gene to its AlphaFold structure on genomes.jbrowse.org: the right-click launcher, the dialog resolving a UniProt entry, and the connected view answering a hover with a residue',
     goal: 'From a gene to its AlphaFold structure, linked base by residue',
-    url: `${RELEASED_CODE_BASE}${proteinTourFixtures.session}`,
+    url: proteinTourFixtures.session,
     // 383px of app before the launch and 1397px after
     viewportHeight: 1400,
     readyTimeout: 120000,
-    // the release publishes no session census, so the gene's label is the gate
-    noSession: true,
-    readyText: 'TP53',
+    readySelector: '::-p-text(NCBI RefSeq)',
     steps: [
+      { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
       {
         type: 'rightclick',
         anchor: TP53_MENU_ANCHOR,
@@ -187,7 +183,13 @@ export const proteinVideos: VideoSpec[] = [
         timeout: 180000,
         cut: true,
       },
-      { type: 'delay', ms: 3500 },
+      { type: 'delay', ms: 3000 },
+      {
+        type: 'click',
+        text: 'Open beside the genome view',
+        say: 'Untick this box to stack the views',
+        hold: 1000,
+      },
       {
         type: 'click',
         selector: '[data-testid="protein-launch-button"]',
@@ -376,7 +378,7 @@ export const proteinVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 4000,
-        say: 'A section per UniProt feature type, then AlphaFold scores, residue by residue',
+        say: 'UniProt features, AlphaFold scores and ClinVar by residue',
       },
     ],
     tailMs: 3000,

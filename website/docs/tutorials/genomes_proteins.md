@@ -191,19 +191,23 @@ into the location box, and right-click the gene. Its **Launch** submenu has
 **Protein view...** from protein3d and **MSA view...** from msaview. Choose
 **Launch → Protein view...**.
 
-The dialog opens on its **AlphaFoldDB search** tab:
+The dialog opens on its **Structures for TP53** tab:
 
-- **Look up from the feature's identifiers** (selected) maps the transcript's
-  accession to UniProt entries and picks the reviewed one.
+- The bar at the top names the UniProt entry found from the transcript's
+  accession and gene name, the reviewed one where there is one. **Change** picks
+  another.
+- The list holds AlphaFold's model, checked, then the experimental PDB entries
+  for the protein, alone and with partners. Check several to open them in one
+  view, superposed.
 - **Choose transcript isoform** opens on the isoform you right-clicked, picks
   which transcript becomes the query, and tags the isoforms whose translation
   matches the structure's residues.
 - **Launch** renders the structure.
 
-<Video src="/media/proteins/genomes_protein_launch.mp4" caption="TP53's right-click launcher, the dialog resolving a UniProt entry and an isoform, and the structure Launch renders. Hovering a coding position picks out its residue." />
+<Video src="/media/proteins/genomes_protein_launch.mp4" caption="TP53's right-click launcher, the dialog listing the protein's structures, and the AlphaFold model Launch renders. Hovering a coding position picks out its residue." />
 
-The structure opens under the genome view, linked the same way as the protein
-browser's:
+The structure opens beside the genome view, or under it with **Open beside the
+genome view** unticked, linked the same way as the protein browser's:
 
 - **The Pairwise alignment panel** shows each residue the structure lacks as a
   gap, where the structure's sequence differs from the transcript's translation.
@@ -215,13 +219,12 @@ browser's:
 - **Per-residue tracks** in the protein view show pLDDT, domains, helices and
   hydrophobicity.
 
-To put the two views beside each other, open the arrow beside the dialog's
-**Launch** button and choose **Open side by side**, at the foot of the list.
-Then click the nuclear export signal on the alignment panel's **Motif** row,
-which selects its residues and bands their codons on the gene. With just the
-genome view and the structure side by side, each gets half the window, wide
-enough to read a codon beside the residue it encodes. Turn on **ClinVar variants
-(NCBI)** in the genome view to see the records under those codons.
+Leave **Open beside the genome view** ticked, then click the nuclear export
+signal on the alignment panel's **Motif** row, which selects its residues and
+bands their codons on the gene. With just the genome view and the structure side
+by side, each gets half the window, wide enough to read a codon beside the
+residue it encodes. Turn on **ClinVar variants (NCBI)** in the genome view to
+see the records under those codons.
 
 <Figure caption="The nuclear export signal clicked on the AlphaFold model's Motif row: its codons band the gene over their ClinVar records, and its residues are outlined on the structure." src="/img/protein/connected.png" />
 
@@ -229,10 +232,8 @@ enough to read a codon beside the residue it encodes. Turn on **ClinVar variants
 
 The dialog's other tabs take a structure from elsewhere:
 
-- **PDB search** lists the experimental structures PDBe maps to the protein's
-  UniProt entry
-- **Foldseek search** finds structures similar to the protein's
-- **File or URL** takes a PDB or mmCIF file of yours
+- **Similar structures (Foldseek)** searches for structures of a similar shape
+- **Your file or URL** takes a PDB or mmCIF file of yours
 
 Click the arrow beside **Launch** to list everything the dialog can build, and
 choose **Launch 1D protein annotation view**. It opens a linear genome view

@@ -101,7 +101,7 @@ export const proteinCcr5Delta32Specs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'Frame shifts → stop',
+        text: 'Early stop',
         fontSize: 26,
         maxWidth: 400,
         leader: true,

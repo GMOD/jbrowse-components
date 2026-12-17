@@ -1100,10 +1100,11 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           graphNode: 'ins:163283873:32699:163284646+',
-          alignX: 'right',
+          // up the loop's right side, clear of its length label
+          dy: -32,
         },
         dx: 150,
-        dy: -10,
+        dy: 0,
       },
     ],
   },
