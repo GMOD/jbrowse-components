@@ -158,5 +158,9 @@
   "paper/hprc_lanes_graph_stacked_force": {
     "loaded": "10.6.0",
     "version": "10.6.0"
+  },
+  "paper/hprc_rows_graph_vs_minimap2": {
+    "loaded": "12.1.1",
+    "version": "12.1.1"
   }
 }
