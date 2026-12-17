@@ -362,7 +362,7 @@ under the graph:
 }
 ```
 
-<Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the graph track, from the boxed button in the key, and HG00133's reads below. GRCh38's grey thread runs through the HERV-K in C4B, HG00133's orange thread skips it, and HG00128's blue thread alone runs the large loop. Over HG00133's reads, the short arc is pairs spanning the HERV-K, which its first haplotype lacks; the two long arcs join reads in C4A to mates in C4B, near-identical copies." src="/img/pangenome/hprc_c4_threads.png" />
+<Figure caption="C4 with three haplotypes highlighted, and HG00133's reads below. GRCh38's grey thread runs through the HERV-K in C4B, HG00133's orange thread skips it, and HG00128's blue thread alone runs the large loop. In HG00133's reads the short arc is pairs spanning the HERV-K its first haplotype lacks; the long arcs join C4A reads to mates in C4B." src="/img/pangenome/hprc_c4_threads.png" />
 
 Each highlighted walk takes its color in the key. Read the threads this way:
 
