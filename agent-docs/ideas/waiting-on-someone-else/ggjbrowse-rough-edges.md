@@ -1,6 +1,6 @@
 ---
 name: ggjbrowse-rough-edges
-description: Small ggjbrowse defects and layout options from the 2026-10-11 API and gallery reviews, how tall a deep pileup exports, and the missing r-universe build. Read before a ggjbrowse review round, so it does not re-find them.
+description: Small ggjbrowse defects and layout options from API and gallery reviews, how tall a deep pileup exports, and the missing r-universe build. Read before a ggjbrowse review round, so it does not re-find them.
 ---
 
 # ggjbrowse rough edges

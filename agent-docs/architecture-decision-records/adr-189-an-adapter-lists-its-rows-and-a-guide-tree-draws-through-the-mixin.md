@@ -8,7 +8,7 @@ summary: "An adapter lists its rows, with labels, colors and an optional Newick 
 ## Status
 
 Accepted (2026-09-28). The fourth step putting a MafTrack on the mark display
-([what is left](../ideas/collections/maf-on-the-mark-display.md)), behind ADR-186's species
+([what is left](../ideas/waiting-on-a-call/maf-on-the-mark-display.md)), behind ADR-186's species
 rows and ADR-187's cells.
 
 ## Context

@@ -8,7 +8,7 @@ kind: spec
 # MultiWaySyntenyDisplay
 
 Decisions: ADRs 180, 219, 278 and 281. Unbuilt follow-ups:
-[../ideas/collections/multiway-synteny-lgv-track.md](../ideas/collections/multiway-synteny-lgv-track.md).
+[../ideas/ready/multiway-synteny-lgv-track.md](../ideas/ready/multiway-synteny-lgv-track.md).
 Pairwise records stay the primitive, not native N-way blocks: a missing
 alignment empties one lane.
 

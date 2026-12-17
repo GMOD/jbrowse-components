@@ -78,7 +78,6 @@ const PARKED_GROUPS = [
     'waiting-on-someone-else',
     'Waiting on someone else: upstream, a client, data or a CI runner',
   ],
-  ['collections', 'Collections: several proposals in one file, triage inside'],
 ].map(([folder, title]) => ({
   title: title!,
   match: (doc: Doc) => doc.folder === folder,

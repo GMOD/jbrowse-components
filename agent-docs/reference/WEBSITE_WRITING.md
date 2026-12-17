@@ -228,7 +228,7 @@ no em-dashes.
 ### Before adding a locus
 
 Read [HOSTING.md](HOSTING.md#demo-data),
-`ideas/collections/tutorial-ideas-audit.md` and
+`ideas/ready/tutorial-ideas-audit.md` and
 `ideas/waiting-on-someone-else/figures-blocked-on-data.md`, which also lists the
 removed pages that should not come back as written. `methylation.md`'s SNRPN
 figure is the pattern: the methylated haplotype above its unmethylated partner.

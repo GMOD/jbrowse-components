@@ -1,6 +1,6 @@
 ---
 name: adapter-cache-leftovers
-description: "What the 2026-11-21 dataAdapterCache audit left open, none of it wrong data: claims nothing releases on worker drivers, tables totals counting the whole page cache, credential churn needing a generation number, an unmeasured config rehash, nits."
+description: "What is open in dataAdapterCache, none of it wrong data: claims nothing releases on worker drivers, tables totals counting the whole page cache, credential churn needing a generation number, an unmeasured config rehash, nits."
 ---
 
 # Adapter cache leftovers

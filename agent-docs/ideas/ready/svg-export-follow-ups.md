@@ -1,11 +1,11 @@
 ---
 name: svg-export-follow-ups
-description: "SVG export leftovers from the 2026-11 audit: sans-serif pileup label fits, labels cut at a scrolled track's top, a dotplot corner label, duplicated breakpoint values, thin golden coverage, circular callout text, raster rings, growing jbrowse-img pileups, the pinned-highlight box."
+description: "SVG export leftovers: sans-serif pileup label fits, labels cut at a scrolled track's top, a dotplot corner label, duplicated breakpoint values, thin golden coverage, circular callout text, raster rings, growing jbrowse-img pileups, the pinned-highlight box."
 ---
 
 # SVG export follow-ups
 
-Small, independent gaps from the 2026-11 export audit.
+Small, independent gaps.
 
 - **Pileup label fits are measured in sans-serif** (`labelFont`,
   `alignments-core/src/labelConstants.ts`) while text exports in the export's

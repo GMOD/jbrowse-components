@@ -5,8 +5,6 @@ description: A long read's category bits (ADR-226) read every CIGAR op, a second
 
 # Category bits on `@gmod/bam`'s end pass
 
-Moved from a handoff on 2026-10-11, the one item left of ADR-226.
-
 `numericCigarCategoryBits` (`packages/cigar-utils/src/cigarCategoryBits.ts`)
 reads every op of a read's CIGAR, while the windowed walk stops at the region.
 On `200x.longread.bam` (7,300 ops a read) the bits cost 0.37 of the walk, and a

@@ -1,12 +1,11 @@
 ---
 name: reference-trim-leftovers
-description: "Open items the 2026-09-30 pare-down of reference/ cut, re-checked on 2026-11-27: a dead MST node returned as a live Region, no Canvas2D fallback after repeated context losses, all-or-nothing WebGPU pipeline compiles, two bpToPx, a BAM name pair to move upstream."
+description: "Open work cut from reference/: a dead MST node returned as a live Region, no Canvas2D fallback after repeated context losses, all-or-nothing WebGPU pipeline compiles, two bpToPx, a BAM name pair to move upstream."
 ---
 
 # Reference trim leftovers
 
-The 2026-09-30 pass cut `reference/` to rules and mechanisms, and these were
-open work rather than reference. Each still held on 2026-11-27.
+Open work rather than reference, cut from `reference/`.
 
 - **`renameRegionIfNeeded`** (`packages/core/src/util/renameRegions.ts`)
   returns a dead MST node as is, typed as a live `Region`, where a live one is
