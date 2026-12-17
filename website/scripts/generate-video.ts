@@ -58,6 +58,13 @@ import { delay } from '@jbrowse/browser-test-utils'
 import { actionTargetPoint, dragPoints, runAction } from './actions.ts'
 import { withHarness } from './dev-harness.ts'
 import { matchesFilterTokens, parseFilterTokens } from './filter-tokens.ts'
+import {
+  pluginRelease,
+  recordGraphFigureVersion,
+  resolveGraphFigureVersion,
+  sessionDrawsGraphPlugin,
+  tourKey,
+} from './graph-figure-versions.ts'
 import { debugDump } from './screenshot-asserts.ts'
 import {
   describeNetwork,
@@ -870,6 +877,13 @@ async function main() {
         // network was doing at that moment is the difference between a spec to
         // fix and a host that is down.
         const net = trackNetwork(page)
+        // which graph plugin release the tour loaded, for graph-figures.json
+        let pluginUrl: string | undefined
+        page.on('request', req => {
+          if (pluginRelease(req.url()) !== undefined) {
+            pluginUrl ??= req.url()
+          }
+        })
         let segments: string[] = []
         try {
           await page.setViewport({
@@ -942,6 +956,22 @@ async function main() {
                 .map(([step, what]) => `${what} after "${step}"`)
                 .join('; ')}`,
             )
+          } else if (pluginUrl) {
+            // the session as the tour left it, so a graph track it opened on
+            // camera counts; check-graph-figures.ts holds the release recorded
+            // here to jbrowse.org's latest/
+            const session = await page.evaluate(() =>
+              JSON.stringify(
+                (window as unknown as { jb?: { session?: unknown } }).jb
+                  ?.session ?? null,
+              ),
+            )
+            if (sessionDrawsGraphPlugin(session)) {
+              recordGraphFigureVersion(
+                tourKey(spec.name),
+                await resolveGraphFigureVersion(pluginUrl),
+              )
+            }
           }
         } catch (err: unknown) {
           failures.push(spec.name)

@@ -1,8 +1,8 @@
-// Which graph plugin release drew each graph figure. The figures load the
-// plugin from jbrowse.org's `latest/` (check-live-configs.ts says why), so a
-// store step that moves it stales every graph figure at once, and nothing in
-// this repo changes when it does. The url renderer records the release a
-// figure's page loaded in graph-figures.json, beside figures.lock, and
+// Which graph plugin release drew each graph figure and tour. The figures
+// load the plugin from jbrowse.org's `latest/` (check-live-configs.ts says
+// why), so a store step that moves it stales every graph figure at once, and
+// nothing in this repo changes when it does. The url renderer and the tour
+// filmer record the release a page loaded in graph-figures.json, and
 // check-graph-figures.ts names the figures drawn by a release older than the
 // hosted one. Kept free of the capture's browser imports, which the check does
 // not load.
@@ -81,10 +81,27 @@ export function figureDrawsGraphPlugin(url: string) {
   const { tracks = [] } = JSON.parse(text) as {
     tracks?: (Parameters<typeof drawnByPlugin>[0] & { trackId?: string })[]
   }
-  return [
-    ...[...PLUGIN_TYPES, 'GraphTrack'].map(type => `"${type}"`),
-    ...tracks.filter(drawnByPlugin).map(track => `"${track.trackId}"`),
-  ].some(needle => session.includes(needle))
+  return (
+    sessionDrawsGraphPlugin(session) ||
+    tracks
+      .filter(drawnByPlugin)
+      .some(track => session.includes(`"${track.trackId}"`))
+  )
+}
+
+// Whether a session's JSON names one of the plugin's types or a GraphTrack.
+// A tour reads it off the live session once filmed, since several add their
+// graph track mid-tour: a shown track there carries its display's type.
+export function sessionDrawsGraphPlugin(session: string) {
+  return [...PLUGIN_TYPES, 'GraphTrack'].some(type =>
+    session.includes(`"${type}"`),
+  )
+}
+
+// A tour's key in graph-figures.json, apart from the figures as its files
+// are under static/media/.
+export function tourKey(name: string) {
+  return `media/${name}`
 }
 
 let latest: Promise<string> | undefined
@@ -121,16 +138,46 @@ export function readGraphFigureVersions(): Record<string, GraphFigureVersion> {
     : {}
 }
 
+// jb-shoot films tours in parallel processes over one checkout, so a write
+// takes a lock file; one left by a crash goes after ten seconds.
+function withLock(body: () => void) {
+  const lock = `${GRAPH_FIGURE_VERSIONS}.lock`
+  const pause = new Int32Array(new SharedArrayBuffer(4))
+  let fd: number | undefined
+  while (fd === undefined) {
+    try {
+      fd = fs.openSync(lock, 'wx')
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') {
+        throw e
+      }
+      const held = fs.statSync(lock, { throwIfNoEntry: false })
+      if (held && Date.now() - held.mtimeMs > 10_000) {
+        fs.rmSync(lock, { force: true })
+      }
+      Atomics.wait(pause, 0, 0, 50)
+    }
+  }
+  try {
+    body()
+  } finally {
+    fs.closeSync(fd)
+    fs.rmSync(lock, { force: true })
+  }
+}
+
 export function recordGraphFigureVersion(
   name: string,
   version: GraphFigureVersion,
 ) {
-  const all = { ...readGraphFigureVersions(), [name]: version }
-  const sorted = Object.fromEntries(
-    Object.entries(all).sort(([a], [b]) => a.localeCompare(b, 'en')),
-  )
-  fs.writeFileSync(
-    GRAPH_FIGURE_VERSIONS,
-    `${JSON.stringify(sorted, null, 2)}\n`,
-  )
+  withLock(() => {
+    const all = { ...readGraphFigureVersions(), [name]: version }
+    const sorted = Object.fromEntries(
+      Object.entries(all).sort(([a], [b]) => a.localeCompare(b, 'en')),
+    )
+    fs.writeFileSync(
+      GRAPH_FIGURE_VERSIONS,
+      `${JSON.stringify(sorted, null, 2)}\n`,
+    )
+  })
 }

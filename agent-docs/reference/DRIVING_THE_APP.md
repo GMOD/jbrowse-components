@@ -268,9 +268,9 @@ stale local build and reports what it cannot rebuild. What it does not catch:
   through the store step, so check the hosted `latest/package.json` before
   calling a fix unreleased. A store step that moves the graph plugin stales every
   graph figure at once, and nothing in this repo changes: each shoot records the
-  release a graph figure drew in `website/scripts/graph-figures.json`, and `pnpm
-  check-graph-figures` (network; jb-shoot runs it after a publish) names the
-  figures behind `latest/` and prints their reshoot line. A config pinned to a
+  release a graph figure or tour drew in `website/scripts/graph-figures.json`,
+  and `pnpm check-graph-figures` (network; jb-shoot runs it after a publish)
+  names the ones behind `latest/` and prints their reshoot lines. A config pinned to a
   release, such as the paper's 10.6.0, is never behind.
 
 ### Notebook figures
