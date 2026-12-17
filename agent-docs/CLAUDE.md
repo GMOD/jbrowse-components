@@ -50,6 +50,12 @@ Nothing generates these, so change both by hand in the same pass:
 - `website/docs/config_guides/grammar.md` is the public face of
   `reference/GRAMMAR_OF_GRAPHICS.md`: a new grammar object or a respelling changes
   both.
+- Under `website/docs/developer_guides/`, each of these pairs with a reference
+  doc, which holds what the page leaves out: `svg_export.md` with
+  `SVG_EXPORT.md`, `plugin_load_cost.md` with `EAGER_BUNDLE.md`,
+  `rpc_workers.md` with `PROGRESS_REPORTING.md`, `testing_plugins.md` with
+  `TEST_INFRASTRUCTURE.md`, and `upgrading_v5.md` §"What to check in your own
+  plugin" with `PLUGIN_ABI_STABILITY.md`, whose behavior changes it lists.
 
 ## Third parties: say what we chose, not how they rank
 
