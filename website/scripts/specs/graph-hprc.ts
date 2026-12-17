@@ -957,6 +957,34 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
       },
       { type: 'delay', ms: 500 },
     ],
+    // TRGT's record: 167 alleles over 188 called haplotypes, 383 bp to
+    // 8,614 bp past the padding base, 158 longer than the 689 bp REF
+    annotations: [
+      {
+        type: 'text',
+        text: 'GRCh38: 689 bp',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          selector: '[data-testid="tandem-repeat-reference"]',
+          alignY: 'bottom',
+        },
+        dx: 120,
+        dy: -50,
+      },
+      {
+        type: 'text',
+        text: 'longest: 8.6 kb',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          selector: '[data-testid="tandem-repeat-row"]',
+          alignX: 'right',
+        },
+        dx: -80,
+        dy: 70,
+      },
+    ],
   },
   // gfa-to-tabix paths over FLC: one lane per accession, each block its
   // allele at a bubble, colored by class from the file's itemRgb.

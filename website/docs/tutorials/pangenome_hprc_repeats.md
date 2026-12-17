@@ -263,7 +263,7 @@ Open `chr19:1,049,000-1,050,500` and click the record. The **Tandem repeat**
 card starts on **By allele** here too. Hover a copy for its allele, that
 allele's share and its length.
 
-<Figure caption="The ABCA7 VNTR record's Tandem repeat card, by allele. The solid line is GRCh38's allele." src="/img/pangenome/hprc_abca7_tandem_repeat_alleles.png" />
+<Figure caption="The ABCA7 VNTR's Tandem repeat card, by allele: 167 alleles from 0.4 to 8.6 kb, longest first, and 158 of them longer than GRCh38's 689 bp, the thin vertical line." src="/img/pangenome/hprc_abca7_tandem_repeat_alleles.png" />
 
 ## Count AMY1 copies per haplotype {#amylase}
 
