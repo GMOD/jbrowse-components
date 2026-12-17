@@ -8,6 +8,7 @@ import {
 } from './graph-fixtures.ts'
 
 import type {
+  Annotation,
   ScreenshotSpec,
   SessionUrlSpec,
 } from '../screenshot-spec-types.ts'
@@ -66,6 +67,25 @@ function bovineLocusSpec(
   }
 }
 
+// A red callout with an arrow, anchored at a locus of a track; `fracY` picks
+// the lane or row inside it.
+const callout = (
+  text: string,
+  trackId: string,
+  loc: string,
+  fracY: number,
+  dx: number,
+  dy: number,
+): Annotation => ({
+  type: 'text',
+  text,
+  leader: true,
+  fontSize: 18,
+  anchor: { trackId, loc, fracY },
+  dx,
+  dy,
+})
+
 export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
   // Graph, then genes directly over the lanes, so the two rows of gene glyphs
   // line up. Every assembly but yak has the 11 kb insertion Hereford lacks.
@@ -77,6 +97,18 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
       1260,
     ),
     readySelector: graphAndLanesDrawn('bovine_lanes_hspa1a'),
+    // Angus's lane, the first under the anchor's: its HSPA1A and HSPA1L sit
+    // 11 kb further apart than ARS-UCD1.2's.
+    annotations: [
+      callout(
+        "Angus's extra 11 kb",
+        'bovine_lanes_hspa1a',
+        'chr23:27,521,000',
+        0.34,
+        -60,
+        -90,
+      ),
+    ],
   },
   // Simmental's lane holds the 37.5 kb allele, Hereford's (the anchor) 20.6 kb,
   // and Angus's, as every color-headed assembly's, part of one copy.
@@ -85,9 +117,21 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
       'pangenome/bovine_kit',
       'chr6:70,050,000-70,260,000',
       [bovineGraph(300, 210_000), bovineGenes(50), bovineLanes('kit', 2)],
-      1000,
+      920,
     ),
     readySelector: graphAndLanesDrawn('bovine_lanes_kit'),
+    // The white wedge between Simmental's lane and Angus's is the stretch
+    // Angus lacks.
+    annotations: [
+      callout(
+        'Angus lacks this stretch',
+        'bovine_lanes_kit',
+        'chr6:70,108,000',
+        0.74,
+        260,
+        30,
+      ),
+    ],
   },
   // Highland keeps Hereford's 17 kb, Angus adds 955 bp to it, and gaur's
   // deletion takes TAS2R46. The callset's matrix says which of all eleven
@@ -105,6 +149,29 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
       1300,
     ),
     readySelector: graphAndLanesDrawn('bovine_lanes_tas2r46'),
+    annotations: [
+      {
+        type: 'text',
+        text: 'Gaur alone: the 17 kb deletion',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          trackId: 'bovine_pangenome_vcf',
+          row: 'Gaur',
+          loc: 'chr5:98,600,000',
+        },
+        dx: 330,
+        dy: 30,
+      },
+      callout(
+        "Gaur's lane skips both genes",
+        'bovine_lanes_tas2r46',
+        'chr5:98,596,000',
+        0.82,
+        330,
+        -20,
+      ),
+    ],
   },
   {
     mode: 'url',
@@ -121,7 +188,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
             'bovine_bubble_score',
             // Past the adapter's aboveBpPerPx, the graph display cuts the
             // coarse tier; the feature display reads only the fine pair.
-            graphTrack('bovine_minigraph_walks', { height: 260 }),
+            graphTrack('bovine_minigraph_walks', { height: 210 }),
           ],
         },
       ],
@@ -129,7 +196,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
     readySelector: graphCutDrawn('coarse'),
     readyTimeout: 300000,
     viewportWidth: 1400,
-    viewportHeight: 760,
+    viewportHeight: 710,
     tooltip: 'hide',
     annotations: [
       {

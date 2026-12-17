@@ -95,14 +95,14 @@ deletion in the graph:
   and press **Open in JBrowse**, which draws the graph at
   `chr13:119,440,000-119,600,000`.
 - In the graph track's menu, tick **Show → Show bubble halos**.
-- Turn on the bubbles track in the track selector.
 
-<Figure caption="Nnt with the RefSeq genes and the bubbles track above the force-directed graph track. The bubble inside Nnt is the sequence the other strains have and C57BL/6J lacks." src="/img/pangenome/graph_mouse_nnt_halos.png" />
+<Figure caption="Nnt on mm39 above the graph track. The dark loop inside Nnt is sequence on no mm39 path: the exons the other strains have and C57BL/6J lacks." src="/img/pangenome/graph_mouse_nnt_halos.png" />
 
 The graph's line thickness counts the strains on each path. To see which strains
 have the exons, we'll read the same walk file as lanes, one per strain. A strain
 with no assembly in the session is still a lane, named by its walk's PanSN
-prefix (`C57BL_6NJ#1`), so the track needs mm39 alone:
+prefix (`C57BL_6NJ#1`), so the track needs mm39 alone. `rows.kept` keeps four
+strains, C57BL/6J's T2T build first; leave it out for every strain:
 
 ```json addtrack
 {
@@ -116,15 +116,28 @@ prefix (`C57BL_6NJ#1`), so the track needs mm39 alone:
     "assemblyNames": ["mm39"],
     "assemblyNameToPanSN": { "mm39": "mm39#0" }
   },
-  "displays": [{ "type": "MultiWaySyntenyDisplay", "height": 1060 }]
+  "displays": [
+    {
+      "type": "MultiWaySyntenyDisplay",
+      "height": 380,
+      "rows": {
+        "sort": [
+          "C57BL_6J_T2T#1",
+          "C57BL_6NJ#1",
+          "129S1_SvImJ#1",
+          "CAST_EiJ#1"
+        ],
+        "kept": ["C57BL_6J_T2T#1", "C57BL_6NJ#1", "129S1_SvImJ#1", "CAST_EiJ#1"]
+      }
+    }
+  ]
 }
 ```
 
 - Type `chr13:119,460,000-119,560,000` into the location box.
-- Turn on **Mouse strains vs mm39, read from the walk file**, which opens a lane
-  for every strain in the walk file.
+- Turn on **Mouse strains vs mm39, read from the walk file**.
 
-<Figure caption="Nnt on mm39 over one lane per strain, read from the walk file. C57BL/6J T2T runs collinear with mm39; every other strain, C57BL/6NJ among them, opens a wedge inside the gene, the sequence holding the exons C57BL/6J lacks." src="/img/pangenome/graph_mouse_nnt_lanes.png" />
+<Figure caption="Nnt on mm39 over four strains as lanes. C57BL/6J's T2T build runs straight down from mm39; each other strain, C57BL/6NJ among them, opens a wedge inside Nnt, the sequence holding the exons C57BL/6J lacks." src="/img/pangenome/graph_mouse_nnt_lanes.png" />
 
 ## Load the graph in your own JBrowse {#load-the-graph}
 

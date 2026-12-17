@@ -174,6 +174,13 @@ const c4WalkPanelsSpec = c4ThreadsSpec('pangenome/hprc_c4_panels', 880, {
 })
 
 const NNT_WINDOW = 'chr13:119,440,000-119,600,000'
+// The page's lanes track keeps these, T2T first.
+const NNT_LANES = [
+  'C57BL_6J_T2T#1',
+  'C57BL_6NJ#1',
+  '129S1_SvImJ#1',
+  'CAST_EiJ#1',
+]
 
 // The walk file draws the Nnt allele C57BL/6J lacks, s130043141 and the
 // segments after it, as one 16,471 bp node: ins:130037900:16471:130037902.
@@ -191,15 +198,10 @@ const nntHalosSpec: ScreenshotSpec = {
             trackId: 'mm39_ncbiRefSeq_ucsc',
             height: 48,
           },
-          {
-            trackId: 'mouse_minigraph_bubbles',
-            type: 'LinearBasicDisplay',
-            height: 52,
-          },
           graphTrack('mouse_minigraph_walks', {
             layout: { mode: 'force' },
             nodes: { encoding: { color: { field: 'position' } } },
-            height: 420,
+            height: 300,
             bubbles: { show: true },
           }),
         ],
@@ -209,14 +211,13 @@ const nntHalosSpec: ScreenshotSpec = {
   readySelector: GRAPH_DRAWN,
   readyTimeout: 300000,
   viewportWidth: 1400,
-  viewportHeight: 830,
+  viewportHeight: 620,
   tooltip: 'hide',
   annotations: [
     {
       type: 'text',
-      text: 'Sequence the other strains have and C57BL/6J lacks: its Nnt deletion',
-      fontSize: 17,
-      maxWidth: 330,
+      text: 'Exons C57BL/6J lacks',
+      fontSize: 18,
       leader: true,
       // A rebuilt graph renumbers it; `probe-graph-nodes.ts` prints the cut's
       // ids.
@@ -227,9 +228,12 @@ const nntHalosSpec: ScreenshotSpec = {
   ],
 }
 
-// Every strain in the walk file as a lane at Nnt. C57BL_6J_T2T runs collinear
-// with mm39; every other strain, C57BL_6NJ included, opens a wedge at
-// chr13:119,507,000, the sequence holding the exons C57BL/6J lacks.
+// Four strains of the walk file as lanes at Nnt, the page's `rows.kept`.
+// C57BL_6J_T2T runs collinear with mm39; every other strain, C57BL_6NJ
+// included, opens a wedge at chr13:119,507,000, the sequence holding the exons
+// C57BL/6J lacks.
+const NNT_LANES_TRACK = 'mouse_minigraph_lanes'
+const NNT_WEDGE = 'chr13:119,507,000'
 const nntLanesSpec: ScreenshotSpec = {
   mode: 'url',
   name: 'pangenome/graph_mouse_nnt_lanes',
@@ -241,7 +245,11 @@ const nntLanesSpec: ScreenshotSpec = {
         loc: 'chr13:119,460,000-119,560,000',
         tracks: [
           { trackId: 'mm39_ncbiRefSeq_ucsc', height: 60 },
-          { trackId: 'mouse_minigraph_lanes', height: 1060 },
+          {
+            trackId: NNT_LANES_TRACK,
+            height: 380,
+            rows: { sort: NNT_LANES, kept: NNT_LANES },
+          },
         ],
       },
     ],
@@ -249,8 +257,28 @@ const nntLanesSpec: ScreenshotSpec = {
   readySelector: displaySettled('multiway-synteny-display'),
   readyTimeout: 240000,
   viewportWidth: 1300,
-  viewportHeight: 1380,
+  viewportHeight: 720,
   tooltip: 'hide',
+  annotations: [
+    {
+      type: 'text',
+      text: 'No wedge: same as mm39',
+      leader: true,
+      fontSize: 18,
+      anchor: { trackId: NNT_LANES_TRACK, loc: NNT_WEDGE, fracY: 0.25 },
+      dx: 300,
+      dy: 0,
+    },
+    {
+      type: 'text',
+      text: 'Wedge: the exons C57BL/6J lacks',
+      leader: true,
+      fontSize: 18,
+      anchor: { trackId: NNT_LANES_TRACK, loc: NNT_WEDGE, fracY: 0.45 },
+      dx: 300,
+      dy: 10,
+    },
+  ],
 }
 
 export const graphReadingSpecs: ScreenshotSpec[] = [

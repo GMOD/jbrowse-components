@@ -1,7 +1,11 @@
 import { sessionSpec } from '../screenshot-spec-helpers.ts'
 import { pageTrack } from './pageTrack.ts'
 
-import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
+import type {
+  Annotation,
+  AnnotationAnchor,
+  ScreenshotSpec,
+} from '../screenshot-spec-types.ts'
 
 // scripts/build_bovine_polled_reads.sh builds every track here. The pictures
 // follow the PAG slide specs (round3/capture3 on ada), cut to one view each.
@@ -15,17 +19,21 @@ const OMIA = pageTrack(DOC, 'bovine-omia-variants', { section: CHIP_SECTION })
 
 // Medugorac et al. 2012's nine core markers are the BovineSNP50 markers between
 // UMD3.1 1,760,113 and 1,983,902; on bosTau9 they run from ARS-BFGL-BAC-13059
-// to ARS-BFGL-BAC-7317. The build script's haplotypes step prints the span and
-// the AGACAAGGA counts the page's table quotes.
-const CORE = [
-  {
-    refName: 'chr1',
-    start: 2_482_684,
-    end: 2_703_664,
-    assemblyName: 'bosTau9',
-  },
-]
-const HAPLOTYPE_WINDOW = 'chr1:1,330,001-3,900,000'
+// (2,482,685) to ARS-BFGL-BAC-7317 (2,703,664). The build script's haplotypes
+// step prints the span and the AGACAAGGA counts the page's table quotes.
+//
+// The chip window holds eleven markers, the core and one either side, so the
+// middle column (2,574,098) is a core marker. No highlight: in columns layout
+// the markers sit at equal widths, not at their genomic pixels.
+const CHIP_WINDOW = 'chr1:2,380,001-2,780,000'
+// The every-SNP window starts past 2.36-2.40 Mb, where every haplotype differs
+// from the reference (~100 SNPs per 20 kb), and ends past 2.74-2.78 Mb, where
+// the Pf rows part from the Pc rows (median 52-78 differences per 20 kb against
+// Pc's 2-4). The build clusters rows within each allele over 2.38-2.76 Mb.
+const WGS_WINDOW = 'chr1:2,400,001-2,790,000'
+// A p haplotype in the middle of the block of p rows (138 of 418) that differ
+// from the reference at more than 50 of the core's 2,616 SNPs.
+const OTHER_P_ROW = 'Holstein RM3749 a'
 
 // The Friesian segment, chr1:2,629,116-2,709,243, with ~40 kb of flank each
 // side as the flat control. The trio's depth ratios are the build script's
@@ -57,7 +65,7 @@ const facetLabels = (trackId: string) =>
   ['Pf', 'Pc', 'p'].map(row => ({
     type: 'text' as const,
     text: row,
-    fontSize: 24,
+    fontSize: 18,
     color: '#333333',
     anchor: {
       trackId,
@@ -68,7 +76,27 @@ const facetLabels = (trackId: string) =>
     dx: 48,
   }))
 
-function haplotypeFigure(name: string, trackId: string) {
+const callout = (
+  text: string,
+  anchor: AnnotationAnchor,
+  dx: number,
+  dy: number,
+): Annotation => ({
+  type: 'text',
+  text,
+  leader: true,
+  fontSize: 18,
+  anchor,
+  dx,
+  dy,
+})
+
+function haplotypeFigure(
+  name: string,
+  trackId: string,
+  loc: string,
+  callouts: Annotation[],
+) {
   return {
     mode: 'url' as const,
     name,
@@ -83,16 +111,20 @@ function haplotypeFigure(name: string, trackId: string) {
         {
           type: 'LinearGenomeView',
           assembly: 'bosTau9',
-          loc: HAPLOTYPE_WINDOW,
-          highlight: CORE,
-          tracks: [{ trackId: OMIA.trackId, height: 60 }, { trackId }],
+          loc,
+          tracks: [
+            { trackId: OMIA.trackId, height: 60 },
+            // The caption decodes grey and blue, and the facet labels name
+            // the groups; the key would sit over the Pf and Pc rows.
+            { trackId, legend: { show: false } },
+          ],
         },
       ],
     }),
     readyTimeout: 240000,
     viewportWidth: 1500,
     viewportHeight: 1000,
-    annotations: facetLabels(trackId),
+    annotations: [...facetLabels(trackId), ...callouts],
   }
 }
 
@@ -116,40 +148,126 @@ function trioFigure(name: string, loc: string) {
     }),
     readyTimeout: 240000,
     viewportWidth: 1500,
-    viewportHeight: 760,
+    viewportHeight: 1150,
   }
 }
+
+const SIRE = 'bovine_polled_ont_HF964'
+const DAM = 'bovine_polled_ont_HF963'
 
 export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
   haplotypeFigure(
     'pangenome/bovine_polled_chip',
     'bovine_polled_haplotypes_snp50',
+    CHIP_WINDOW,
+    [
+      callout(
+        'Core markers: polled rows grey',
+        {
+          trackId: 'bovine_polled_haplotypes_snp50',
+          row: 'Pc',
+          alignX: 'center',
+          alignY: 'top',
+        },
+        260,
+        -120,
+      ),
+      callout(
+        'These p rows carry other alleles',
+        {
+          trackId: 'bovine_polled_haplotypes_snp50',
+          row: OTHER_P_ROW,
+          alignX: 'center',
+        },
+        300,
+        0,
+      ),
+    ],
   ),
   haplotypeFigure(
     'pangenome/bovine_polled_wgs',
     'bovine_polled_haplotypes_wgs',
+    WGS_WINDOW,
+    [
+      callout(
+        'Pf and Pc rows match the reference',
+        {
+          trackId: 'bovine_polled_haplotypes_wgs',
+          row: 'Pc',
+          loc: 'chr1:2,560,000',
+          alignY: 'top',
+        },
+        200,
+        -60,
+      ),
+      callout(
+        'p rows on another haplotype',
+        {
+          trackId: 'bovine_polled_haplotypes_wgs',
+          row: OTHER_P_ROW,
+          loc: 'chr1:2,620,000',
+        },
+        260,
+        0,
+      ),
+      callout(
+        'Pf rows part from Pc here',
+        {
+          trackId: 'bovine_polled_haplotypes_wgs',
+          row: 'Pf',
+          loc: 'chr1:2,760,000',
+        },
+        -260,
+        60,
+      ),
+    ],
   ),
-  trioFigure('pangenome/bovine_polled_trio', SEGMENT_WINDOW),
+  {
+    ...trioFigure('pangenome/bovine_polled_trio', SEGMENT_WINDOW),
+    // The segment runs 2,629,116-2,709,243; `sort: 'split'` puts the sire's
+    // split reads in his top rows.
+    annotations: [
+      callout(
+        "Sire's split reads end at the segment's end",
+        { trackId: SIRE, loc: 'chr1:2,709,243', fracY: 0.35 },
+        200,
+        10,
+      ),
+      callout(
+        '...and restart at its start',
+        { trackId: SIRE, loc: 'chr1:2,629,116', fracY: 0.35 },
+        -200,
+        10,
+      ),
+      callout(
+        "Dam's and calf's reads run straight through",
+        { trackId: DAM, loc: 'chr1:2,690,000', fracY: 0.45 },
+        250,
+        40,
+      ),
+    ],
+  },
   {
     ...trioFigure('pangenome/bovine_polled_joins', JOINS_WINDOW),
-    // The arc's count reads off the app at 7 px in the docs column; what it
-    // joins is what the picture cannot say.
     annotations: [
-      {
-        type: 'text',
-        text: "Split reads joining the segment's end to its start",
-        leader: true,
-        fontSize: 20,
-        maxWidth: 320,
-        anchor: {
-          view: 0,
-          trackId: 'bovine_polled_ont_HF964',
-          loc: 'chr1:2,628,300',
-          fracY: 0.15,
-        },
-        dx: 130,
-        dy: -30,
-      },
+      callout(
+        "Split reads end at the segment's end",
+        { view: 0, trackId: SIRE, loc: 'chr1:2,709,243', fracY: 0.35 },
+        -230,
+        40,
+      ),
+      callout(
+        '...and restart at its start',
+        { view: 0, trackId: SIRE, loc: 'chr1:2,629,116', fracY: 0.35 },
+        230,
+        40,
+      ),
+      callout(
+        "Dam's reads run straight through",
+        { view: 0, trackId: DAM, loc: 'chr1:2,709,243', fracY: 0.5 },
+        230,
+        0,
+      ),
     ],
   },
 ]

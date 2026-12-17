@@ -126,7 +126,7 @@ this zoom leaves chr23 as one line with its genes:
 
 The link opens the whole chromosome, `chr23:1-52,498,615`.
 
-<Figure caption="Chromosome 23 with RefSeq genes, segments per bubble as a curve, and the graph track." src="/img/pangenome/bovine_whole_chromosome.png" />
+<Figure caption="Chromosome 23 as one line, under its RefSeq genes. The segments-per-bubble curve climbs highest in a cluster at BoLA, the cattle MHC, where the assemblies differ most." src="/img/pangenome/bovine_whole_chromosome.png" />
 
 ## Open HSPA1A with the assemblies as lanes
 
@@ -141,7 +141,7 @@ Liftoff. [Align the assemblies as lanes](#align-the-assemblies-as-lanes) builds
 them and loads them as a track; the link under each figure opens them with the
 graph.
 
-<Figure caption="HSPA1A with the graph track over the RefSeq genes and four assemblies as lanes, each aligned to the one above. Every lane's header names an 11 kb insertion against ARS-UCD1.2. Yak's lane is an unplaced contig, the only place the window aligns in its assembly." src="/img/pangenome/bovine_bola.png" />
+<Figure caption="HSPA1A with the graph over four assemblies as lanes. The graph's loop is the 11 kb segment, holding HSPA1B, that ARS-UCD1.2 lacks; in every lane it pushes HSPA1A and HSPA1L apart, and each lane's header counts it as an 11 kb insertion. Yak's lane is an unplaced contig." src="/img/pangenome/bovine_bola.png" />
 
 ## Open published variants
 
@@ -157,7 +157,7 @@ built have only part of one copy. On the portal page, type
 `chr6:70,050,000-70,260,000` into the region box and press **Open in JBrowse**.
 The lanes are Simmental and Angus.
 
-<Figure caption="Upstream of KIT with the graph track over the RefSeq genes and two assemblies as lanes, each aligned to the one above. Across the repeat the graph draws as a 14.3 kb loop, Simmental's lane has a 14 kb insertion against ARS-UCD1.2 and Angus's a 21 kb deletion." src="/img/pangenome/bovine_kit.png" />
+<Figure caption="Upstream of KIT with the graph over Simmental and Angus as lanes, each aligned to the one above. The graph's 14.3 kb lobe is one repeat copy. The white wedge is the stretch of Simmental's repeat that Angus lacks; the lanes' headers count a 14 kb insertion in Simmental and a 21 kb deletion in Angus against ARS-UCD1.2." src="/img/pangenome/bovine_kit.png" />
 
 ### Open the TAS2R46 deletion in gaur
 
@@ -166,7 +166,7 @@ deletion in gaur that removes it. On the portal page, type
 `chr5:98,575,000-98,615,000` into the region box and press **Open in JBrowse**,
 which opens the callset under the graph. The lanes are Highland, Angus and gaur.
 
-<Figure caption="TAS2R46 with the graph track, the callset and the RefSeq genes over three assemblies as lanes, each aligned to the one above. Gaur's lane has a 17 kb deletion across TAS2R46 and LOC782957, and the callset gives gaur alone the deletion allele (red)." src="/img/pangenome/bovine_tas2r46.png" />
+<Figure caption="TAS2R46 with the graph, the callset and three assemblies as lanes. Only gaur has the callset's 17 kb deletion allele (red), and its lane skips TAS2R46 and LOC782957. The blue rows carry the same record's other allele, a 955 bp insertion." src="/img/pangenome/bovine_tas2r46.png" />
 
 ## Follow POLLED from chip haplotypes to Nanopore reads
 
@@ -237,11 +237,9 @@ name	haplotype	animal_alleles	breed	breed_horns
 Holstein RM5804 b	Pf	Pf/p	Holstein	both
 ```
 
-The haplotype and `breed_horns` columns are what the figures facet on.
-
-Neither panel records an animal's horns, so `breed_horns` is the breed's
-standard (polled, horned or both), not the animal's. Compress and index each
-VCF:
+The figures facet on the haplotype column. Neither panel records an animal's
+horns, so `breed_horns` is the breed's standard (polled, horned or both), not
+the animal's. Compress and index each VCF:
 
 ```bash
 bgzip haplotypes.snp50.vcf
@@ -253,7 +251,7 @@ tabix -C -p vcf haplotypes.snp50.vcf.gz
 OMIA's causal-variant track marks where the two alleles sit on bosTau9. In the
 portal's session, or any with bosTau9, add OMIA's variants:
 
-```json addtrack loc=chr1:1,330,001-3,900,000
+```json addtrack loc=chr1:2,380,001-2,780,000
 {
   "type": "FeatureTrack",
   "trackId": "bovine-omia-variants",
@@ -271,12 +269,11 @@ The track config:
 
 - reads the samples table through `samplesTsvLocation`
 - facets the rows by `haplotype`, Pf first
-- colors each row's label bar by its haplotype, and adds a strip of the breed's
-  horn standard
+- colors each row's label bar by its haplotype
 - lays the markers out as equal columns (`variantLayout: "columns"`), since they
   sit tens of kilobases apart
 
-```json addtrack loc=chr1:1,330,001-3,900,000
+```json addtrack loc=chr1:2,380,001-2,780,000
 {
   "type": "VariantTrack",
   "trackId": "bovine_polled_haplotypes_snp50",
@@ -301,27 +298,18 @@ The track config:
           "domain": ["Pf", "Pc", "Pc+Pf", "p"],
           "range": ["#542788", "#b35806", "#1b7837", "#e0e0e0"]
         }
-      },
-      "annotations": [
-        {
-          "field": "breed_horns",
-          "scale": {
-            "domain": ["polled", "both", "horned"],
-            "range": ["#4d4d4d", "#999999", "#e6e6e6"]
-          },
-          "legend": { "title": "Breed standard for horns" }
-        }
-      ]
+      }
     }
   }
 }
 ```
 
-Open `chr1:1,330,001-3,900,000`. The highlight marks Medugorac et al.'s nine
-core markers, `chr1:2,482,685-2,703,664`: drag across that span in the ruler and
-pick **Highlight region**:
+Open `chr1:2,380,001-2,780,000`, eleven markers: Medugorac et al.'s nine core
+markers, `chr1:2,482,685-2,703,664`, and one either side. Grey is the reference
+genome's base and blue the other, so a haplotype the reference carries draws
+grey:
 
-<Figure caption="The chip's markers as columns, one row per haplotype, faceted Pf, Pc and p. Blue is the alternate allele, grey the reference; the highlight is the nine-marker core." src="/img/pangenome/bovine_polled_chip.png" />
+<Figure caption="One row per haplotype, one column per chip marker, rows grouped by the POLLED allele they carry. At the nine middle markers, the core, the Pf and Pc rows are grey: both alleles sit on the haplotype the reference carries. A block of p rows is not." src="/img/pangenome/bovine_polled_chip.png" />
 
 Over the core, nearly every Pf and Pc haplotype and most p haplotypes carry the
 same alleles, the reference's. Counted from the samples table and the VCF (the
@@ -339,7 +327,7 @@ The same rows at every SNP show what the chip's spacing leaves out. The track is
 the chip track with `wgs` in place of `snp50`, genomic layout, and the records
 band hidden:
 
-```json addtrack loc=chr1:1,330,001-3,900,000
+```json addtrack loc=chr1:2,400,001-2,790,000
 {
   "type": "VariantTrack",
   "trackId": "bovine_polled_haplotypes_wgs",
@@ -364,28 +352,19 @@ band hidden:
           "domain": ["Pf", "Pc", "Pc+Pf", "p"],
           "range": ["#542788", "#b35806", "#1b7837", "#e0e0e0"]
         }
-      },
-      "annotations": [
-        {
-          "field": "breed_horns",
-          "scale": {
-            "domain": ["polled", "both", "horned"],
-            "range": ["#4d4d4d", "#999999", "#e6e6e6"]
-          },
-          "legend": { "title": "Breed standard for horns" }
-        }
-      ]
+      }
     }
   }
 }
 ```
 
-Open the same window with the same highlight:
+Open `chr1:2,400,001-2,790,000`, the core with the flanks where the alleles
+part:
 
-<Figure caption="The same haplotypes at every SNP over the same window, faceted the same way, with the nine-marker core highlighted." src="/img/pangenome/bovine_polled_wgs.png" />
+<Figure caption="The same rows at every SNP. The Pf and Pc rows stay grey, the reference's bases, across a stretch wider than the nine markers, while a block of p rows differs from it throughout. Past the Friesian duplication's end, the Pf rows turn blue and the Pc rows stay grey." src="/img/pangenome/bovine_polled_wgs.png" />
 
-At sequence density the Pc and Pf haplotypes part mainly in the flanks; over the
-core they stay close.[^beagle]
+Over the core's 2,616 SNPs, a Pf or Pc haplotype differs from the reference at
+about nine. From 2.74 Mb the Pf haplotypes part from the Pc ones.[^beagle]
 
 ### Align a trio's Nanopore reads to the locus
 
@@ -417,9 +396,10 @@ samtools index -c reads.bam
 
 ### Load the trio's reads as coverage over the duplication
 
-Each animal's reads load as an `AlignmentsTrack` with the pileup hidden, so the
-coverage band carries the depth, on a fixed 0 to 60 axis so that the three
-animals compare. Split reads draw as arcs over the coverage, with their counts:
+Each animal's reads load as an `AlignmentsTrack`: the coverage band on a fixed 0
+to 60 axis, so that the three animals compare, over the reads themselves, with
+split reads sorted to the top and mismatches left out. Split reads also draw as
+arcs over the coverage, with their counts:
 
 ```json addtrack loc=chr1:2,590,001-2,750,000
 {
@@ -433,10 +413,11 @@ animals compare. Split reads draw as arcs over the coverage, with their counts:
     "csi": true
   },
   "displayDefaults": {
-    "height": 120,
-    "pileup": { "show": false },
+    "height": 260,
+    "sort": "split",
+    "pileup": { "mark": { "height": 3 }, "mismatches": { "show": false } },
     "coverage": {
-      "height": 110,
+      "height": 60,
       "interbase": { "show": false },
       "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 60 } } }
     },
@@ -451,7 +432,7 @@ horned calf) the same way, with their IDs in place of `HF964` in the `trackId`,
 `(sire, Pf/Pf)` in the `name`. Then open `chr1:2,590,001-2,750,000` with the
 OMIA track above them:
 
-<Figure caption="The sire, dam and calf on one depth axis across the Friesian duplication. The sire's coverage rises over the segment, with one arc spanning it; the dam's and calf's stay flat." src="/img/pangenome/bovine_polled_trio.png" />
+<Figure caption="The sire, dam and calf across the Friesian duplication, coverage over reads. The sire's split reads stop at the segment's end and pick up at its start, the arc joining the two, and his depth doubles between; the dam's and calf's reads run straight through." src="/img/pangenome/bovine_polled_trio.png" />
 
 The sire's depth steps up across the segment, as a duplication on both his
 chromosomes predicts. The calf's is flat, with no arc: the chromosome its sire
@@ -467,7 +448,7 @@ them side by side:
 chr1:2,707,501-2,710,500 chr1:2,627,801-2,630,800
 ```
 
-<Figure caption="The segment's end, left, beside its start, right. The sire's arc joins the two, and his depth steps up inside the segment on both sides; the dam and calf have no step and no arc." src="/img/pangenome/bovine_polled_joins.png" />
+<Figure caption="The segment's end, left, beside its start, right. The sire's split reads stop at the end and restart at the start, the arc joining them, and his depth is higher inside the segment on both sides; the dam's and calf's reads run straight across both." src="/img/pangenome/bovine_polled_joins.png" />
 
 This is Upadhyay et al.'s Fig. 3d, the sire's reads split across the
 duplication's junction.
