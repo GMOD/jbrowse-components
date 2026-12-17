@@ -110,7 +110,7 @@ const PROTEIN_BROWSER_TP53 = (() => {
   ) as { views: { type: string; height?: number }[] }
   for (const view of session.views) {
     if (view.type === 'ProteinView') {
-      view.height = 1170
+      view.height = 1030
     }
   }
   return deflateSync(JSON.stringify(session)).toString('base64url')

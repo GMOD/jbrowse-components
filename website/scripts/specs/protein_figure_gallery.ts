@@ -143,10 +143,10 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       callout(
         'Arg273 reaches the DNA backbone',
         { residue: 'A:273', view: 1 },
-        60,
-        180,
+        -300,
+        150,
       ),
-      callout('His273 falls short', { residue: 'A:273', view: 2 }, 60, 180),
+      callout('His273 falls short', { residue: 'A:273', view: 2 }, -300, 150),
     ],
   }),
   gallerySpec({
@@ -163,8 +163,8 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
         120,
         40,
       ),
-      callout('Glu109 holds Arg61', { residue: 'A:127', view: 1 }, 60, 180),
-      callout('Arg112 takes Glu109', { residue: 'A:112', view: 2 }, 60, 180),
+      callout('Glu109 holds Arg61', { residue: 'A:127', view: 1 }, 60, -150),
+      callout('Arg112 takes Glu109', { residue: 'A:112', view: 2 }, 60, -150),
       callout('Arg61 left free', { residue: 'A:61', view: 2 }, -60, -160),
     ],
   }),
@@ -186,8 +186,8 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       callout(
         "Arg506 in the protease's cutting pocket",
         { residue: 'A:506', view: 1 },
-        80,
-        200,
+        250,
+        -220,
       ),
     ],
   }),
@@ -196,7 +196,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
     lgv: 'lgv-CFTR',
     panels: [{ id: 'protein-CFTR-5uak', pill: 'CFTR' }],
     viewportWidth: 1600,
-    viewportHeight: 1160,
+    viewportHeight: 1180,
     annotations: [
       callout(
         'Phe508 packs against Arg1070',

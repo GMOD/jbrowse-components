@@ -90,7 +90,7 @@ export const proteinSncaE46kSpecs: ScreenshotSpec[] = [
         maxWidth: 400,
         leader: true,
         anchor: { residue: 'E:46', view: 1 },
-        dx: -260,
+        dx: -60,
         dy: -170,
       },
       {
