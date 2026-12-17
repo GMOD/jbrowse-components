@@ -1140,8 +1140,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,
     viewportHeight: 494,
-    // Each pill sits in its lane's empty stretch: no mate in any lane from
-    // 840 to 852 kb, none in arabidopsis's from 790 to 806 kb. A `row` anchor
+    // The citrus pill sits where no lane has a mate, 840 to 852 kb; the
+    // arabidopsis one under the lanes. A `row` anchor
     // does not resolve on this faceted pileup, so each lane is its row's
     // centre as a fraction of the 140 px track: arabidopsis at 39 px, citrus
     // at 55.
@@ -1167,10 +1167,11 @@ export const syntenySpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'grape_peach_cacao_blocks',
           fracY: 0.28,
-          loc: 'chr11:808,700',
+          loc: 'chr11:818,000',
         },
-        dx: -210,
-        dy: 0,
+        // under the six lanes, where the track is empty
+        dx: 150,
+        dy: 75,
       },
     ],
   },
@@ -1244,8 +1245,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'grape_peach_cacao_blocks',
           lane: 'tomato',
-          loc: 'chr11:803,500',
+          loc: 'chr11:803,200',
           fracY: 1,
+          // the span bar draws under the lane's gene labels
+          dy: 14,
         },
         dx: 230,
         dy: 0,
@@ -1330,9 +1333,11 @@ export const syntenySpecs: ScreenshotSpec[] = [
           trackId: 'grape_peach_cacao_blocks',
           lane: 'GCF_000208745.1',
           loc: 'chr11:844,400',
+          // the gene, above its bold label
+          fracY: 0.2,
         },
-        dx: 180,
-        dy: 32,
+        dx: 170,
+        dy: 48,
       },
     ],
   },
@@ -1716,7 +1721,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
         },
         // in the empty band above the lane, clear of its header
         dx: -380,
-        dy: -28,
+        dy: -42,
       },
     ],
   },

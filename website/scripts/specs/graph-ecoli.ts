@@ -669,7 +669,8 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           loc: 'chr:1,294,900',
           fracY: 0.45,
         },
-        dx: -110,
+        // in the insertion lane, between insZ's label and insH21
+        dx: 150,
         dy: -100,
       },
     ],

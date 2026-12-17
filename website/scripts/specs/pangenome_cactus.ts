@@ -353,7 +353,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'no alignment here',
+        text: 'rows stop at the prophage',
         fontSize: 14,
         leader: true,
         anchor: {

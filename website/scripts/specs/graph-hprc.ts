@@ -440,8 +440,9 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
         leader: true,
         fontSize: 20,
         anchor: { graphNode: 'ins:163281770:32738+' },
-        dx: 80,
-        dy: -70,
+        // right of the loop's apex, which its midpoint lands on
+        dx: 120,
+        dy: 25,
       },
       // the 6.3 kb HERV-K in C4B, which the haplotypes that skip it make a
       // bubble of
@@ -494,7 +495,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     allowUnsettled: true,
     viewportWidth: 1000,
-    viewportHeight: 1100,
+    viewportHeight: 1160,
     tooltip: 'hide',
     // the 25 kb reference node CYP21A2 and TNXB sit on, in each graph
     annotations: [
@@ -504,9 +505,9 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
         leader: true,
         fontSize: 16,
         anchor: { trackId: SEGMENTS_TRACK, graphNode: '163284855~163286213+' },
-        // under the node, left of the key's thickness wedge
-        dx: 70,
-        dy: 110,
+        // under the node, left of the key's column
+        dx: -30,
+        dy: 130,
       },
       {
         type: 'text',
@@ -984,8 +985,9 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           selector: '[data-testid="tandem-repeat-row"]',
           alignX: 'right',
         },
-        dx: -80,
-        dy: 70,
+        // down into the white right of the shorter alleles
+        dx: -70,
+        dy: 115,
       },
     ],
   },
