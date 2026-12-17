@@ -2788,8 +2788,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('dotplot_webgl_canvas'),
     readyTimeout: 60000,
-    // grape.peach.anchors: peach chrG1 33-41 Mb pairs 797 times with grape
-    // chr18 over the chromosome and 482 with chr4, nearly all here
+    // grape.peach.anchors: peach chrG1's 797 pairs with grape chr18 lie at
+    // 32.9-45.5 Mb, and 478 of its 482 with chr4 at 32-42 Mb
     annotations: [
       {
         type: 'text',
