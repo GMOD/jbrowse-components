@@ -35,6 +35,8 @@ export function HierarchicalConfigSchemaFactory() {
     }),
     /**
      * #slot configuration.hierarchical.defaultFolderCategories
+     * categories that show as folders, e.g. `['Wiggle', 'Alignments,Coverage']`.
+     * A user's own choice for a category overrides this
      */
     defaultFolderCategories: {
       type: 'stringArray',
@@ -63,9 +65,8 @@ export function HierarchicalConfigSchemaFactory() {
     defaultCollapsed: ConfigurationSchema('defaultCollapsed', {
       /**
        * #slot configuration.hierarchical.defaultCollapsed.categoryNames
-       * named top-level categories that start collapsed, e.g.
-       * `['ENCODE', 'RNA-seq']`. Once a user expands or collapses anything, the
-       * selector remembers their state instead
+       * categories that start collapsed, e.g. `['ENCODE', 'RNA-seq,Liver']`.
+       * A user's own choice for a category overrides this
        */
       categoryNames: {
         type: 'stringArray',

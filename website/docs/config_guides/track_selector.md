@@ -32,8 +32,8 @@ Tracks appear in config.json order unless the `hierarchical` settings change it.
 
 - **A nested category is a comma-joined path** in `categoryNames` and
   `defaultFolderCategories` (`"Wiggle,Wiggle Rendering Styles"`).
-- **`defaultCollapsed` and `defaultFolderCategories` apply on first load only.**
-  Afterwards the user's own choice is kept in their session.
+- **A user's own choice for a category overrides these defaults**, and is kept
+  in their browser's local storage. Every other category follows the config.
 - **Typing in the filter box opens every category** while the query is active,
   so a match inside a collapsed category or a folder still shows. Clearing the
   box restores what was collapsed.

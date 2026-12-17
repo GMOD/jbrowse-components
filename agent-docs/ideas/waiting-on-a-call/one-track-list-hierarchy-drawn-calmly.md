@@ -30,7 +30,5 @@ measurement over samples a multi-row track (Fiber-seq took hg38 to 558; SGDP
 Copy Number and T2T Encode next); or a coarse tree to browse and the table with
 filter chips to pick.
 
-Constraints: NCBI RefSeq stays one click; "no new tree folders"; a change that
-adds closed levels lands here before jb2hubs emits them, since collapse defaults
-apply only until `collapsedCategories` is first written; jb2hubs must emit set
-membership and a resolved default.
+Constraints: NCBI RefSeq stays one click; "no new tree folders"; jb2hubs must
+emit set membership and a resolved default.
