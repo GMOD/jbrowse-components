@@ -14,6 +14,7 @@ const ANCHOR_KEYS = new Set(
     hLoc: 0,
     vLoc: 0,
     residue: 0,
+    domain: 0,
     view: 0,
     trackId: 0,
     loc: 0,

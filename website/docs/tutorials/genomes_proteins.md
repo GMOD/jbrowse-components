@@ -281,7 +281,7 @@ residues once NCBI returns them. Choose **View → Zoom → Fit width** (View is
 eye icon in the alignment's toolbar) to put the whole alignment on screen, the
 zoom at which the domain blocks are readable.
 
-<Figure src="/img/genomes_msa/launch_sequence.png" caption="The Launch MSA view dialog on its Orthologs tab, then the alignment Submit builds, maximized and fit to width, with NCBI's conserved domains as colored blocks." />
+<Figure src="/img/genomes_msa/launch_sequence.png" caption="The Launch MSA view dialog on its Orthologs tab, then the alignment Submit builds, fit to width. Each colored block is a domain NCBI calls on that species' protein: the NACHT, FIIND and CARD blocks line up down the rows, and some rows have no pyrin block." />
 
 ### Read NLRP1's conserved domains on the MSA
 

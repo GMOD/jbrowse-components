@@ -334,8 +334,9 @@ export const proteinVideos: VideoSpec[] = [
       "The gene menu to a linear genome view whose genome is a protein: the launch dialog's split button, then the 1D view arriving with its tracks in residue coordinates",
     goal: "Open TP53's protein as a genome of its own, with tracks on it",
     url: proteinLaunchFixtures.session,
-    // the genome view and the 1D view's first tracks
-    viewportHeight: 1170,
+    // the genome view and the 1D view down to ClinVar, its last track, with the
+    // caption's 100px under it
+    viewportHeight: 1640,
     // the UCSC hub config is ~570 tracks and pulls four remote plugins
     readySelector: '::-p-text(NCBI RefSeq)',
     readyTimeout: 120000,

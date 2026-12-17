@@ -29,6 +29,8 @@ import type { JSHandle, Page } from 'puppeteer'
 //   and the layout can change underneath it.
 // - `hLoc`/`vLoc`: a dotplot's cell, read off the two axes' own layout.
 // - `residue`: a protein view's residue, projected through the Mol* camera.
+// - `domain`: a protein domain an MSA view drew, read off its own row and column
+//   layout.
 // - `selector`: the first matching element.
 // - `text`: the smallest-area element whose visible text matches — for menu
 //   items and buttons with no testid. Scans the whole document, so prefer
@@ -93,6 +95,11 @@ export interface AnnotationAnchor {
   // (`B:6`). The resolved rect is where the camera drew its atoms. Resolved by
   // the caller (`structureAnchor.ts`): the structure is one WebGL canvas.
   residue?: string
+  // a domain an MSA view drew over its rows, by the name its key lists
+  // (`NACHT`). The resolved rect is the domain's block in the topmost row on
+  // screen that has one. Resolved by the caller (`domainAnchor.ts`): the
+  // alignment is canvases with no element per domain.
+  domain?: string
   // which view to resolve against: an index into `session.views` (default 0
   // for a model anchor; a `selector`/`text` anchor without one searches the
   // whole document). An array descends through nested `.views` — `[0, 1]` is
@@ -629,7 +636,7 @@ export function drawAnnotationOverlay(
     if (!anchor) {
       return undefined
     }
-    // a graph-node, dotplot or residue anchor arrives already resolved by the
+    // a graph-node, dotplot, residue or domain anchor arrives already resolved by the
     // caller — each is one canvas with nothing per feature to measure in here
     // — and an unresolved one carries no rect, so it falls through to the
     // miss below. Named by key rather than by a flag the resolver sets: the
@@ -642,7 +649,8 @@ export function drawAnnotationOverlay(
       anchor.lane !== undefined ||
       anchor.hLoc !== undefined ||
       anchor.vLoc !== undefined ||
-      anchor.residue !== undefined
+      anchor.residue !== undefined ||
+      anchor.domain !== undefined
     const rect = preResolved
       ? anchor.rect
       : isModel(anchor)

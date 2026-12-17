@@ -9,6 +9,7 @@ import {
 } from '../screenshot-spec-helpers.ts'
 
 import type {
+  Annotation,
   ScreenshotAction,
   ScreenshotSpec,
 } from '../screenshot-spec-types.ts'
@@ -61,6 +62,20 @@ const SUBMIT_AND_WAIT: ScreenshotAction[] = [
   { type: 'click', selector: 'button::-p-text(Submit)' },
   { type: 'waitForText', text: 'Pyrin_NALPs', timeout: ALIGNMENT_TIMEOUT },
 ]
+
+const domainCallout = (
+  text: string,
+  domain: string,
+  dx: number,
+): Annotation => ({
+  type: 'text',
+  text,
+  fontSize: 18,
+  leader: true,
+  anchor: { domain },
+  dx,
+  dy: -125,
+})
 
 // The protein tour's session. A hover does not scroll the alignment panel, so
 // the window covers only the gene's right-hand end (TP53 is minus strand), and
@@ -217,6 +232,13 @@ export const msaSpecs: ScreenshotSpec[] = [
           // `Pyrin_NALPs` row
           { type: 'click', selector: 'button[title="Collapse key"]' },
           { type: 'delay', ms: 500 },
+        ],
+        // in the toolbar's empty right-hand side, above the columns each names
+        annotations: [
+          domainCallout('Pyrin', 'Pyrin_NALPs', -60),
+          domainCallout('NACHT', 'NACHT', -30),
+          domainCallout('FIIND', 'FIIND', -70),
+          domainCallout('CARD', 'CARD_ASC_NALP1', -10),
         ],
         viewportHeight: 700,
       },

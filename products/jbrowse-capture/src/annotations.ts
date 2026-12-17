@@ -5,6 +5,7 @@ import {
   parseAnnotationLocus,
 } from './annotationOverlay.ts'
 import { assertValidAnnotations } from './annotationSpec.ts'
+import { domainRect } from './domainAnchor.ts'
 import { dotplotAnchorRect } from './dotplotAnchor.ts'
 import { featureRect } from './featureAnchor.ts'
 import { graphNodeRect } from './graphAnchor.ts'
@@ -22,9 +23,9 @@ import type { Page } from 'puppeteer'
 
 // Attach the parsed region so page context never parses strings, plus the
 // viewport rect of the anchor kinds that resolve out here rather than in the
-// overlay: a graph node, a dotplot's pair of axes and a structure's residue.
-// Each draws into a single canvas, so there is no element in the page for the overlay to measure
-// and the view's own layout is the only thing that knows where they went.
+// overlay: a graph node, a dotplot's pair of axes, a structure's residue and
+// an alignment's domain. Each draws into a canvas, so there is no element in the
+// page for the overlay to measure and the view's own layout is the only thing that knows where they went.
 //
 // `fit` is the same question for every kind of anchor: does this callout WRAP
 // the thing it names, or point at it? A force-directed graph node bends, so the
@@ -63,7 +64,9 @@ async function withRegion(
               ? await dotplotAnchorRect(page, anchor, wrapBase)
               : anchor.residue
                 ? await residueRect(page, anchor, anchor.residue, fit)
-                : undefined,
+                : anchor.domain
+                  ? await domainRect(page, anchor, anchor.domain)
+                  : undefined,
   }
 }
 
