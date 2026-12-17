@@ -137,23 +137,26 @@ the track menu.
 ## Sort the 1000 Genomes genotypes at rs334
 
 The 1000 Genomes callset is a VCF with a column per genome, which JBrowse draws
-as one row per genome. It holds structural variants too, and three large
-deletions draw as red bars across the window:
+as one row per genome. The track reads a slice of its chr11 file around _HBB_,
+cut by
+[`build_hbb_1000g_slice.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hbb_1000g_slice.sh).
+The callset holds structural variants too, and three large deletions draw as red
+bars across the window:
 
 ```json addtrack loc=chr11:5226956-5227046
 {
   "type": "VariantTrack",
   "trackId": "kgp3202_chr11_snv",
-  "name": "1000 Genomes 30x, chr11 variants",
+  "name": "1000 Genomes 30x at HBB",
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "VcfTabixAdapter",
     "vcfGzLocation": {
-      "uri": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr11.filtered.SNV_INDEL_SV_phased_panel.vcf.gz"
+      "uri": "https://jbrowse.org/demos/hbb_1000g/1kGP_3202.chr11_HBB.vcf.gz"
     },
     "index": {
       "location": {
-        "uri": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr11.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi"
+        "uri": "https://jbrowse.org/demos/hbb_1000g/1kGP_3202.chr11_HBB.vcf.gz.tbi"
       }
     }
   },
@@ -166,12 +169,12 @@ deletions draw as red bars across the window:
 }
 ```
 
-rs334 sits under the highlighted codon. Right-click its column and pick **Sort
+rs334 is the T>A record under codon 7. Right-click its column and pick **Sort
 rows by genotype here**, which gathers the genomes with the allele into one
 block. At 3,202 rows the block is a few pixels tall, so in the track menu pick
 **Row height → Custom...** and enter `2`.
 
-<Figure src="/img/protein/hbb_1000_genomes.png" caption="1000 Genomes genotypes sorted at rs334. Its 183 carriers sit in one block at the top, all but one heterozygous (light blue). A synonymous variant nearby is in most genomes." />
+<Figure src="/img/protein/hbb_1000_genomes.png" caption="1000 Genomes genotypes sorted at rs334. Its 183 carriers sit in one block at the top, all but one heterozygous (light blue). A synonymous variant nearby is in most genomes, and the full-width rows near the bottom carry one of the large deletions." />
 
 ## Color all three views by the alignment's domains {#the-domains-across-all-three-views}
 

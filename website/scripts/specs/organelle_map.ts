@@ -31,7 +31,7 @@ export const organelleMapSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'The one protein gene on the minus strand',
+        text: 'The one protein gene on the reverse strand',
         fontSize: 18,
         maxWidth: 220,
         leader: true,

@@ -244,8 +244,8 @@ const KG_TRACK = pageTrack(SICKLE_CELL_PAGE, KG)
 export const GWAS_SUBSET = 'gwasCatalog_sickle_cell_traits'
 export const GWAS_SUBSET_TRACK = pageTrack(SICKLE_CELL_PAGE, GWAS_SUBSET)
 const RS334 = 'chr11:5,227,002'
-// Inside the run of rs334 heterozygotes the sort puts under the four
-// homozygotes.
+// Inside the run of rs334 heterozygotes the sort puts under the one
+// homozygote.
 const SICKLE_CARRIER = { trackId: KG, row: 'HG03445', loc: RS334 }
 const MALARIA_GWAS_HIT = { trackId: GWAS_SUBSET, feature: 'Malaria' }
 const RS713040 = 'chr11:5,227,013'
@@ -734,7 +734,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'E40K, labelled on codon 40',
+        text: 'E40K, labeled on codon 40',
         fontSize: 20,
         leader: true,
         anchor: { text: 'E40K' },

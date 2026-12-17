@@ -108,7 +108,7 @@ export const proteinDomainsSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'pfam_domains',
           row: 'NM_001040277.1',
-          loc: 'NC_037653.1:4,848,270-4,849,198',
+          loc: 'NC_037653.1:4,848,496-4,848,559',
         },
         dx: -170,
         dy: 0,
