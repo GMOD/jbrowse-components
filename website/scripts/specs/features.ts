@@ -599,9 +599,9 @@ export const featuresSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         // the orange UniProt bar, the first row under the track's top
-        anchor: { view: 1, loc: 'P04637:102-292', fracY: 0, dy: 47 },
+        anchor: { view: 1, loc: 'P04637:102-292', fracY: 0, dy: 68 },
         dx: 250,
-        dy: -28,
+        dy: -49,
       },
     ],
   },
