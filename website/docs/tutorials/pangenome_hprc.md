@@ -117,14 +117,15 @@ Press **Open in JBrowse**. Under **NCBI RefSeq genes (hg38)**:
 
 The same deletion shows in a sample's reads. HG01960 carries it on both
 haplotypes, and the 1000 Genomes Project sequenced it to 30x with Illumina reads
-aligned to GRCh38:
+aligned to GRCh38. The track reads a slice of its CRAM around the window, cut by
+[`build_hprc_1000g_cram_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hprc_1000g_cram_slices.sh):
 
 ```json addtrack loc=chr1:196,740,001-196,850,000
 {
   "trackId": "HG01960_1kg_cram",
   "name": "HG01960 Illumina reads (1000 Genomes high coverage)",
   "assemblyNames": ["hg38"],
-  "uri": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988961/HG01960.final.cram"
+  "uri": "https://jbrowse.org/demos/hprc_1000g/HG01960.chr1_CFH.cram"
 }
 ```
 
@@ -351,14 +352,14 @@ same window:
   inside the track.
 
 To check a thread against sequencing, add HG00133's 1000 Genomes Illumina reads
-under the graph:
+under the graph, sliced to C4 by the same script:
 
 ```json addtrack loc=chr6:31,980,000-32,050,000
 {
   "trackId": "HG00133_1kg_cram",
   "name": "HG00133 Illumina reads (1000 Genomes high coverage)",
   "assemblyNames": ["hg38"],
-  "uri": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240141/HG00133.final.cram"
+  "uri": "https://jbrowse.org/demos/hprc_1000g/HG00133.chr6_C4.cram"
 }
 ```
 
