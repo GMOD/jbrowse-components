@@ -2020,4 +2020,34 @@ export const uiSpecs: ScreenshotSpec[] = [
     ],
     annotations: cascadeBoxes(['Display types', 'Multi-row display']),
   },
+
+  // A part of multirow/rows_field_picker. Same window and viewport width as
+  // display_types_pick, so the two read as one track before and after.
+  {
+    mode: 'url',
+    name: 'multirow/display_types_rows',
+    url: sessionSpec(DEMO_CONFIG, {
+      sessionTracks: [HG38_RMSK_TRACK],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr17:45,700,000-45,750,000',
+          tracks: [
+            {
+              trackId: 'rmsk_hg38_ucsc',
+              type: 'LinearMultiRowFeatureDisplay',
+              // No rows.colors: the figure shows what the menu path produces.
+              rows: { field: 'repClass', axis: { grid: true } },
+              height: 260,
+            },
+          ],
+        },
+      ],
+    }),
+    readyText: 'RepeatMasker',
+    readyTimeout: 60000,
+    viewportWidth: 1000,
+    viewportHeight: 470,
+  },
 ]
