@@ -1637,6 +1637,107 @@ test('category modes persist as the collapsed and folder lists', async () => {
   ).toEqual(['Tracks-Epigenomics,Histone Marks'])
 })
 
+// Foo Category holds fooC and the Bar Category subcategory, which holds barC.
+// Each call is a fresh visit, reading what the last one left in localStorage
+function categorizedSelector(hierarchical: Record<string, unknown> = {}) {
+  const session = addCategorizedTestData(
+    createTestSession({
+      adminMode: true,
+      jbrowseConfig: { configuration: { hierarchical } },
+    }),
+  )
+  const view = session.addView('LinearGenomeView', {
+    displayedRegions: [
+      { assemblyName: 'volMyt1', refName: 'ctgA', start: 0, end: 1000 },
+    ],
+  })
+  const model = view.activateTrackSelector() as HierarchicalTrackSelectorModel
+  return { session, model }
+}
+
+function rowMode(model: HierarchicalTrackSelectorModel, id: string) {
+  return model.rows.find(r => r.item.id === id)?.mode
+}
+
+const foo = 'Tracks-Foo Category'
+const fooBar = 'Tracks-Foo Category,Bar Category'
+const collapsedKey = 'collapsedCategories-/-volMyt1-LinearGenomeView'
+const folderKey = 'folderCategories-/-volMyt1-LinearGenomeView'
+
+// an untouched visit stores no choices, so a default the admin adds later
+// still reaches this user
+test('a collapse default added after a visit still applies', async () => {
+  categorizedSelector()
+  await timeout(1)
+  expect(localStorage.getItem(collapsedKey)).toBe('[]')
+
+  const { model } = categorizedSelector({
+    defaultCollapsed: { categoryNames: ['Foo Category'] },
+  })
+  expect(rowMode(model, foo)).toBe('collapsed')
+})
+
+test('subCategories collapses a subcategory that appears after load', () => {
+  const { session, model } = categorizedSelector({
+    defaultCollapsed: { subCategories: true },
+  })
+  expect(rowMode(model, foo)).toBe('expanded')
+  expect(rowMode(model, fooBar)).toBe('collapsed')
+
+  session.publishTrackConf({
+    trackId: 'bazC',
+    name: 'bazC',
+    assemblyNames: ['volMyt1'],
+    type: 'FeatureTrack',
+    category: ['Foo Category', 'Baz Category'],
+    adapter: { type: 'FromConfigAdapter', features: [] },
+  })
+  expect(rowMode(model, 'Tracks-Foo Category,Baz Category')).toBe('collapsed')
+})
+
+// a choice against the config's default is the one kind that must be stored
+// as an explicit expanded, or the next visit resolves the default again
+test('expanding a default collapse and listing a default folder survive a reload', async () => {
+  const hierarchical = {
+    defaultCollapsed: { categoryNames: ['Foo Category'] },
+    defaultFolderCategories: ['Foo Category,Bar Category'],
+  }
+  const { model } = categorizedSelector(hierarchical)
+  expect(rowMode(model, foo)).toBe('collapsed')
+  model.toggleCategory(foo)
+  expect(rowMode(model, fooBar)).toBe('folder')
+
+  const { findByTestId, findByText } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <HierarchicalTrackSelector model={model} toolbarHeight={20} />
+    </ThemeProvider>,
+  )
+  fireEvent.click(await findByTestId('htsCategoryMenu-Bar Category'))
+  fireEvent.click(await findByText('Show as list'))
+  expect(rowMode(model, fooBar)).toBe('expanded')
+  await timeout(1)
+  expect(JSON.parse(localStorage.getItem(collapsedKey)!)).toEqual([
+    [foo, false],
+    [fooBar, false],
+  ])
+
+  const reloaded = categorizedSelector(hierarchical).model
+  expect(rowMode(reloaded, foo)).toBe('expanded')
+  expect(rowMode(reloaded, fooBar)).toBe('expanded')
+})
+
+// an older build wrote its defaults into the lists, and v4 wrote an expand as
+// [id, false]; both read back as the user's own choices
+test('category lists an older build wrote still read', () => {
+  localStorage.setItem(collapsedKey, JSON.stringify([[foo, false]]))
+  localStorage.setItem(folderKey, JSON.stringify([fooBar]))
+  const { model } = categorizedSelector({
+    defaultCollapsed: { categoryNames: ['Foo Category'] },
+  })
+  expect(rowMode(model, foo)).toBe('expanded')
+  expect(rowMode(model, fooBar)).toBe('folder')
+})
+
 // a locus jump hands the selector a new array of the same assembly names
 test('navigating within an assembly rebuilds no track list', () => {
   const session = addTestData(createTestSession())
