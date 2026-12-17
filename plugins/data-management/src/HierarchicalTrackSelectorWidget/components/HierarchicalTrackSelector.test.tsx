@@ -2079,6 +2079,63 @@ test('Show all on a category skips the tracks whose checkbox is disabled', async
   expect(model.shownTrackIds.has('undrawable')).toBe(false)
 })
 
+// a category's menu offers only the rows that would change something for its
+// tracks, so an empty selection has no "Remove from selection" and an all-shown
+// category no "Show all"
+test("a category's menu shows only the rows that apply", async () => {
+  const session = addTestAssembly(createTestSession({ adminMode: true }))
+  for (const trackId of ['one', 'two']) {
+    session.publishTrackConf({
+      trackId,
+      name: trackId,
+      category: ['Cat'],
+      assemblyNames: ['volMyt1'],
+      type: 'FeatureTrack',
+      adapter: { type: 'FromConfigAdapter', features: [] },
+    })
+  }
+  const view = session.addView('LinearGenomeView', {
+    displayedRegions: [
+      { assemblyName: 'volMyt1', refName: 'ctgA', start: 0, end: 1000 },
+    ],
+  })
+  const model = view.activateTrackSelector() as HierarchicalTrackSelectorModel
+  const { findByTestId, findByRole } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <HierarchicalTrackSelector model={model} toolbarHeight={20} />
+    </ThemeProvider>,
+  )
+  const trackRows = new Set([
+    'Add to selection',
+    'Remove from selection',
+    'Show all',
+    'Hide all',
+  ])
+  async function menuRows() {
+    fireEvent.click(await findByTestId('htsCategoryMenu-Cat'))
+    const menu = await findByRole('menu')
+    return [...menu.querySelectorAll('[role="menuitem"]')]
+      .map(e => e.textContent)
+      .filter(t => trackRows.has(t))
+  }
+  async function pick(name: string) {
+    fireEvent.click(await findByRole('menuitem', { name }))
+    await waitFor(() => {
+      expect(document.querySelector('[role="menu"]')).toBeNull()
+    })
+  }
+
+  expect(await menuRows()).toEqual(['Add to selection', 'Show all'])
+  await pick('Show all')
+  await waitFor(() => {
+    expect(model.shownTrackIds.size).toBe(2)
+  })
+  expect(await menuRows()).toEqual(['Add to selection', 'Hide all'])
+  await pick('Add to selection')
+  expect(model.selectionSet.size).toBe(2)
+  expect(await menuRows()).toEqual(['Remove from selection', 'Hide all'])
+})
+
 // the exemption from the filter's forced-open is for groups that are shut
 // because they aren't loaded: opening one shows nothing, and only a click is
 // supposed to hydrate it

@@ -185,51 +185,60 @@ function folderModeMenuItems(
     : []
 }
 
-// Menu items shared by folder-mode and normal-mode category labels
+// Menu items shared by folder-mode and normal-mode category labels. Each row
+// shows only when it would change something for the category's tracks
 function categoryTrackMenuItems(
   model: HierarchicalTrackSelectorModel,
   item: TreeCategoryNode,
 ) {
   const trackNodes = getAllTrackNodes(item)
+  const ids = trackNodes.map(n => n.trackId)
+  const { selectionSet, shownTrackIds } = model
+  // an unsupported track's checkbox is disabled, so Show all skips it too
+  const showable = trackNodes
+    .filter(n => !isUnsupported(n.name) && !shownTrackIds.has(n.trackId))
+    .map(n => n.trackId)
   return [
-    {
-      label: 'Add to selection',
-      onClick: () => {
-        model.addToSelection(trackNodes.map(n => n.trackId))
-      },
-    },
-    {
-      label: 'Remove from selection',
-      onClick: () => {
-        model.removeFromSelection(trackNodes.map(n => n.trackId))
-      },
-    },
-    {
-      label: 'Show all',
-      onClick: () => {
-        // an unsupported track's checkbox is disabled, so this skips it too
-        setTracksShown(
-          model,
-          trackNodes
-            .filter(
-              n =>
-                !isUnsupported(n.name) && !model.shownTrackIds.has(n.trackId),
-            )
-            .map(n => n.trackId),
-          true,
-        )
-      },
-    },
-    {
-      label: 'Hide all',
-      onClick: () => {
-        setTracksShown(
-          model,
-          trackNodes.map(n => n.trackId),
-          false,
-        )
-      },
-    },
+    ...(ids.some(id => !selectionSet.has(id))
+      ? [
+          {
+            label: 'Add to selection',
+            onClick: () => {
+              model.addToSelection(ids)
+            },
+          },
+        ]
+      : []),
+    ...(ids.some(id => selectionSet.has(id))
+      ? [
+          {
+            label: 'Remove from selection',
+            onClick: () => {
+              model.removeFromSelection(ids)
+            },
+          },
+        ]
+      : []),
+    ...(showable.length > 0
+      ? [
+          {
+            label: 'Show all',
+            onClick: () => {
+              setTracksShown(model, showable, true)
+            },
+          },
+        ]
+      : []),
+    ...(ids.some(id => shownTrackIds.has(id))
+      ? [
+          {
+            label: 'Hide all',
+            onClick: () => {
+              setTracksShown(model, ids, false)
+            },
+          },
+        ]
+      : []),
   ]
 }
 
