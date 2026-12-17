@@ -1339,6 +1339,23 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 240000,
     viewportWidth: 1400,
     viewportHeight: 900,
+    // HG002#1 is the first lane of the form without CFHR3 and CFHR1; the pill
+    // sits in its empty stretch
+    annotations: [
+      {
+        type: 'text',
+        text: 'no CFHR3, no CFHR1',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          trackId: 'hprc_v2_1_walk_lanes',
+          lane: 'HG002#1',
+          loc: 'chr1:196,780,000',
+        },
+        dx: 200,
+        dy: 0,
+      },
+    ],
   },
 
   {
@@ -1348,6 +1365,23 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     viewportHeight: 620,
+    // the pill sits on the empty lane above HG002#2, HG00097#1's gene-free
+    // stretch right of IGLV2-8
+    annotations: [
+      {
+        type: 'text',
+        text: 'no ribbons: no reference step here',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          trackId: 'hprc_v2_1_walk_lanes',
+          lane: 'HG002#2',
+          loc: 'chr22:22,830,000',
+        },
+        dx: 0,
+        dy: -40,
+      },
+    ],
   },
 
   {
