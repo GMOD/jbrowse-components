@@ -396,8 +396,8 @@ samtools index -c reads.bam
 
 Each animal's reads load as an `AlignmentsTrack`: the coverage band on a fixed 0
 to 60 axis, so that the three animals compare, over the reads themselves, with
-split reads in a band of their own (`facet: "split"`) and mismatches left out.
-Split reads also draw as arcs over the coverage, with their counts:
+split reads sorted to the top and mismatches left out. Split reads also draw as
+arcs over the coverage, with their counts:
 
 ```json addtrack loc=chr1:2,590,001-2,750,000
 {
@@ -412,7 +412,7 @@ Split reads also draw as arcs over the coverage, with their counts:
   },
   "displayDefaults": {
     "height": 260,
-    "facet": "split",
+    "sort": "split",
     "pileup": { "mark": { "height": 3 }, "mismatches": { "show": false } },
     "coverage": {
       "height": 60,
@@ -430,7 +430,7 @@ horned calf) the same way, with their IDs in place of `HF964` in the `trackId`,
 `(sire, Pf/Pf)` in the `name`. Then open `chr1:2,590,001-2,750,000` with the
 OMIA track above them:
 
-<Figure caption="The sire, dam and calf across the Friesian duplication, coverage over reads. The sire's split reads stop at the segment's end and pick up at its start, the arc joining the two, and his depth about doubles between; the dam's and calf's reads run straight through. The dam's run is partial, at about half the depth: 9.4× over the flanks against the sire's 17.9×." src="/img/pangenome/bovine_polled_trio.png" />
+<Figure caption="The sire, dam and calf across the Friesian duplication, coverage over reads. The sire's depth about doubles across the segment, with an arc joining its two ends; the dam's and calf's stay flat, their reads running straight through. The dam's run is partial, at about half the depth: 9.4× over the flanks against the sire's 17.9×. The next figure shows where his split reads join." src="/img/pangenome/bovine_polled_trio.png" />
 
 The sire's depth steps up across the segment, as a duplication on both his
 chromosomes predicts. The calf's is flat, with no arc: the chromosome its sire
@@ -445,6 +445,9 @@ them side by side:
 ```text
 chr1:2,707,501-2,710,500 chr1:2,627,801-2,630,800
 ```
+
+In the sire's track menu, pick **Group by → Split reads** to put his split reads
+in a band of their own:
 
 <Figure caption="The segment's end, left, beside its start, right. The sire's split reads stop at the end and restart at the start, the arc joining them, and his depth is higher inside the segment on both sides; the dam's and calf's reads run straight across both." src="/img/pangenome/bovine_polled_joins.png" />
 

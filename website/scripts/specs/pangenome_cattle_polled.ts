@@ -49,22 +49,20 @@ const TRIO_NAMES = {
   HF963: 'HF963 Nanopore reads (dam, p/p)',
   HF962: 'HF962 Nanopore reads (horned calf, p/p)',
 }
-// The sire's track is the page's, its split reads in a band of their own. The
-// dam and calf have no split reads at the segment, and a split band would only
-// hold their stray ones elsewhere and push the reads that run straight through
-// to the bottom, so their copies sort split reads first instead.
+const SIRE = 'bovine_polled_ont_HF964'
+const DAM = 'bovine_polled_ont_HF963'
+const CALF = 'bovine_polled_ont_HF962'
+
 const trioTracks = Object.entries(TRIO_NAMES).map(([sample, name]) => {
   const track = pageTrack(DOC, 'bovine_polled_ont_HF964', {
     section: TRIO_SECTION,
   })
-  const copy = JSON.parse(
-    JSON.stringify(track).replaceAll('HF964', sample),
-  ) as { trackId: string; displayDefaults: Record<string, unknown> }
-  if (sample !== 'HF964') {
-    const { facet: _facet, ...rest } = copy.displayDefaults
-    copy.displayDefaults = { ...rest, sort: 'split' }
+  return {
+    ...(JSON.parse(JSON.stringify(track).replaceAll('HF964', sample)) as {
+      trackId: string
+    }),
+    name,
   }
-  return { ...copy, name }
 })
 
 const facetLabels = (trackId: string) =>
@@ -134,7 +132,9 @@ function haplotypeFigure(
   }
 }
 
-function trioFigure(name: string, loc: string) {
+// `facetSire` is the joins step's Group by -> Split reads on the sire's track,
+// which puts his split reads in a band of their own.
+function trioFigure(name: string, loc: string, facetSire = false) {
   return {
     mode: 'url' as const,
     name,
@@ -147,12 +147,12 @@ function trioFigure(name: string, loc: string) {
           loc,
           tracks: [
             { trackId: OMIA.trackId, height: 64 },
-            // The sire's split reads stack above his others; the dam's and
-            // calf's few rows need less room.
             ...trioTracks.map(t => ({
               trackId: t.trackId,
               forceLoad: true,
-              height: t.trackId.endsWith('HF964') ? 250 : 150,
+              ...(t.trackId === SIRE
+                ? { height: 250, ...(facetSire ? { facet: 'split' } : {}) }
+                : { height: 150 }),
             })),
           ],
         },
@@ -163,10 +163,6 @@ function trioFigure(name: string, loc: string) {
     viewportHeight: 990,
   }
 }
-
-const SIRE = 'bovine_polled_ont_HF964'
-const DAM = 'bovine_polled_ont_HF963'
-const CALF = 'bovine_polled_ont_HF962'
 
 // One pill over the dam's reads, its leader on hers and an arrow on to the
 // calf's, at the locus where the sire's split reads stop.
@@ -268,26 +264,31 @@ export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
   ),
   {
     ...trioFigure('pangenome/bovine_polled_trio', SEGMENT_WINDOW),
-    // The segment runs 2,629,116-2,709,243; `facet: 'split'` puts the sire's
-    // split reads in his top rows.
+    // The segment runs 2,629,116-2,709,243. Depth is the build's trios step:
+    // the sire 33.2 over the segment against 17.9 over its flanks.
     annotations: [
       callout(
-        'Split reads end here',
-        { trackId: SIRE, loc: 'chr1:2,709,243', fracY: 0.4 },
-        -160,
-        -25,
+        'Sire: depth doubles across the segment',
+        { trackId: SIRE, loc: 'chr1:2,690,000', fracY: 0.13 },
+        250,
+        -35,
       ),
       callout(
-        '...and restart here',
-        { trackId: SIRE, loc: 'chr1:2,629,116', fracY: 0.4 },
-        160,
-        45,
+        'Dam: flat, reads run straight through',
+        { trackId: DAM, loc: 'chr1:2,670,000', fracY: 0.55 },
+        -420,
+        -30,
       ),
-      ...damAndCalf('chr1:2,709,243', -420),
+      callout(
+        'Calf: the same',
+        { trackId: CALF, loc: 'chr1:2,670,000', fracY: 0.55 },
+        -420,
+        -30,
+      ),
     ],
   },
   {
-    ...trioFigure('pangenome/bovine_polled_joins', JOINS_WINDOW),
+    ...trioFigure('pangenome/bovine_polled_joins', JOINS_WINDOW, true),
     annotations: [
       callout(
         'Split reads end here',
