@@ -1583,6 +1583,22 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     viewportHeight: 1060,
+    // the chimp chr2B chain starts at 113,624,423, the highlight's right edge
+    annotations: [
+      {
+        type: 'text',
+        text: "chimp's lane starts at the fusion site",
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          trackId: 'hg38_liftover_multiway',
+          lane: 'panTro6',
+          loc: 'chr2:113,640,000',
+        },
+        dx: -380,
+        dy: 0,
+      },
+    ],
   },
 
   {
@@ -1614,6 +1630,36 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     viewportHeight: 1060,
+    // chimp's chr2A chain ends at 113,404,812 and its chr2B one starts at
+    // 113,624,423; each pill sits in its lane's empty side
+    annotations: [
+      {
+        type: 'text',
+        text: 'chimp 2B: right of the fusion',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          trackId: 'hg38_liftover_multiway',
+          lane: '{panTro6}chr2B',
+          loc: 'chr2:113,700,000',
+        },
+        dx: -380,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'chimp 2A: left of it',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          trackId: 'hg38_liftover_multiway',
+          lane: '{panTro6}chr2A',
+          loc: 'chr2:113,300,000',
+        },
+        dx: 380,
+        dy: 0,
+      },
+    ],
   },
 
   // built by scripts/build_t2t_apes_cactus_multiway.sh
