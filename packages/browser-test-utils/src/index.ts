@@ -1,6 +1,6 @@
 // Re-exported from the published @jbrowse/capture, so the figure generator,
 // the browser tests and outside scripts share one meaning of "finished
-// rendering" and one callout overlay. See website/docs/agents_capture.md.
+// rendering" and one callout overlay. See website/docs/agents_authoring.md.
 export {
   PENDING_DISPLAYS,
   assemblyFromSession,

@@ -219,10 +219,42 @@ stay. `jb.rootModel.history.undo()` instead undoes recent edits in place: edits
 within 300 ms of each other are one step, a session replace (this one or a spec
 load) clears the history, and `history.canUndo` says whether there is a step.
 
-A variation the display owns is a setting on it: an alignments track has one
-`LinearAlignmentsDisplay` whose per-read arcs, read cloud and coverage are
-slots, so arcs are `applyDisplaySettings({ readConnections: { show: true } })`
-and `describeSlots` lists what else it takes.
+- Reads are plain property or getter access; **mutations only through actions**
+  (`view.setWidth(800)` works, `view.width = 800` throws).
+- Snapshots (`jb.mst.getSnapshot(node)`) omit computed getters, so read getters
+  off the live node.
+- `launchTrack` on an already shown track applies the inline settings it was
+  given through `track.applyDisplaySettings(settings)`, so
+  `view.launchTrack(trackId, { settings: { height } })` restyles a shown track
+  as well as opening a new one. Every route puts each key through the same slot
+  machinery.
+- A misspelled key on a spec's track entry — one that is neither a config slot
+  nor something the display has — raises an error notification naming it. A spec
+  returns no value, so the notification is the report, and the track does not
+  load with the setting missing. A spec `layout` indexes the spec's `views`
+  array.
+- An action's signature is under `docs topic:"model:<modelType>"`
+  `section:"Actions"` — the `name` `jb.mst.getMembers(node)` answers — config
+  slots by type under `docs topic:"config:BamAdapter"`, every name under
+  `docs topic:"types"`. A display's actions, for anything a slot does not cover,
+  are in the model topic. With the name already in hand, pass it as the
+  `section`: `section:"setColor"` returns that one line, where the section
+  holding it is the whole getter or action list, and the page's contents lists
+  how many characters that is.
+- A track too tall for the window needs a height strategy, not `compactness`: a
+  display may take `heightMode` `fit` or `grow`, and `compact` only shrinks each
+  feature. `describeSlots` lists both.
+- The `drawer` in `jb.sessionSummary()` is the widget panel, and it reports the
+  width that panel takes off every view; `jb.session.hideAllWidgets()` closes
+  it. `jb.session.trackCatalog` covers connection and hub tracks as well as the
+  session's own, where `jb.session.tracks` holds only the session's.
+- The catalog is plain JSON: `jb.session.tracks` and
+  `jb.rootModel.jbrowse.tracks` hold plain objects, so read `t.adapter` or
+  `JSON.stringify(t)` directly; `jb.mst.getSnapshot(t)` throws that it is no MST
+  node. A shown track's `configuration` is a live node, read with
+  `jb.readConfObject`.
+
+## Changing a display's plot
 
 A display's grammar settings are its plot: `display.plot` lists them by slot
 name, and `display.plotKeys` names the ones that display's config declares a
@@ -288,48 +320,7 @@ an `encoding` over feature fields and its `transform` steps), `transform`,
 another track's mark display draws the same thing there. The docs topic `plots`
 is the whole vocabulary, with the ggplot2 and Vega-Lite name for each idea.
 
-A feature's label is whatever `name` it has, else its `id`, and which one
-depends on the file: the hosted RefSeq GFF names a gene by `ID` and `gene_id`
-and has no `Name`, so `f.get('name')` is `null` there and `f.get('id')` is the
-symbol. `Object.keys(f.toJSON())` lists what one feature has before you filter
-on a field.
-
-- Reads are plain property or getter access; **mutations only through actions**
-  (`view.setWidth(800)` works, `view.width = 800` throws).
-- Snapshots (`jb.mst.getSnapshot(node)`) omit computed getters, so read getters
-  off the live node.
-- `launchTrack` on an already shown track applies the inline settings it was
-  given through `track.applyDisplaySettings(settings)`, so
-  `view.launchTrack(trackId, { settings: { height } })` restyles a shown track
-  as well as opening a new one. Every route puts each key through the same slot
-  machinery.
-- A misspelled key on a spec's track entry — one that is neither a config slot
-  nor something the display has — raises an error notification naming it. A spec
-  returns no value, so the notification is the report, and the track does not
-  load with the setting missing. A spec `layout` indexes the spec's `views`
-  array.
-- An action's signature is under `docs topic:"model:<modelType>"`
-  `section:"Actions"` — the `name` `jb.mst.getMembers(node)` answers — config
-  slots by type under `docs topic:"config:BamAdapter"`, every name under
-  `docs topic:"types"`. A display's actions, for anything a slot does not cover,
-  are in the model topic. With the name already in hand, pass it as the
-  `section`: `section:"setColor"` returns that one line, where the section
-  holding it is the whole getter or action list, and the page's contents lists
-  how many characters that is.
-- A track too tall for the window needs a height strategy, not `compactness`: a
-  display may take `heightMode` `fit` or `grow`, and `compact` only shrinks each
-  feature. `describeSlots` lists both.
-- The `drawer` in `jb.sessionSummary()` is the widget panel, and it reports the
-  width that panel takes off every view; `jb.session.hideAllWidgets()` closes
-  it. `jb.session.trackCatalog` covers connection and hub tracks as well as the
-  session's own, where `jb.session.tracks` holds only the session's.
-- The catalog is plain JSON: `jb.session.tracks` and
-  `jb.rootModel.jbrowse.tracks` hold plain objects, so read `t.adapter` or
-  `JSON.stringify(t)` directly; `jb.mst.getSnapshot(t)` throws that it is no MST
-  node. A shown track's `configuration` is a live node, read with
-  `jb.readConfObject`.
-
-More detail on the building helpers:
+## The helpers in detail
 
 - A `notReady` entry's `phase` is `tooLarge`, `error`, `renderError`, `loading`,
   or `canceled` for a load the user stopped, which
@@ -420,6 +411,12 @@ return {
   returns one feature per region whose `seq` holds the bases.
 - Never `return` thousands of raw features: aggregate, slice, or put them on
   screen as a track.
+
+A feature's label is whatever `name` it has, else its `id`, and which one
+depends on the file: the hosted RefSeq GFF names a gene by `ID` and `gene_id`
+and has no `Name`, so `f.get('name')` is `null` there and `f.get('id')` is the
+symbol. `Object.keys(f.toJSON())` lists what one feature has before you filter
+on a field.
 
 For a read of your own, `jb.require('@jbrowse/core/util')` has `parseLocString`,
 `renameRegionsIfNeeded` and the `getRpcSessionId` an `rpcManager.call` needs;

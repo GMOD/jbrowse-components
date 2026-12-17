@@ -50,8 +50,8 @@ ready for Illustrator or Inkscape. In the linear genome, linear synteny and
 breakpoint split views, setting Size to "Page width" lays the tracks out for a
 width such as 183 mm, with labels at a point size you choose. To regenerate
 figures as the data changes, [@jbrowse/img](/docs/jbrowse-img) renders from the
-command line, and [](/docs/agents_capture) drives the running app for a
-screenshot of a menu or an interaction.
+command line, and [@jbrowse/capture](/docs/jbrowse-capture) drives the running
+app for a screenshot of a menu or an interaction.
 
 ### How do I cite JBrowse 2
 

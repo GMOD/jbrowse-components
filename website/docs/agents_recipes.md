@@ -285,11 +285,11 @@ return {
 }
 ```
 
-- A fresh `trackId` per computation is deliberate: re-adding a known `trackId`
-  with different content is refused. Leave `adapterId` unset, so the adapter
-  cache keys on the features and a recomputed track never reads an older array.
-- Plan for a few thousand features and no more; above that, write a real file
-  and load it with `jb.addTrack`, then show it with `view.launchTrack`.
+- A fresh `trackId` keeps the snippet rerunnable, since re-adding a known
+  `trackId` with different content is refused. To replace a track in place,
+  delete it and re-add it, as the live model guide's "Showing something you
+  derived" shows; that section also says why `adapterId` stays unset and where
+  the size limit is.
 
 ## Plot a field of a track you already have
 
@@ -376,11 +376,8 @@ return {
 ```
 
 - `unapplied` is the misspelling; `failed` is a key the display declares and
-  could not set. A `no-slot` entry carries `owners` when the key belongs inside
-  an object slot, as `step` belongs in `rows.step`. A `reason` of `setter-only`
-  is neither: the display takes that setting through a `set<Key>` action rather
-  than a slot. A `display-prop` is a property of the display, which a first show
-  or a display switch takes from settings.
+  could not set. The live model guide's "The helpers in detail" lists every
+  `reason` an `unapplied` entry can carry.
 - Anything a slot does not cover is an action on the display itself, listed by
   `docs topic:"model:<Name>" section:"Actions"` with the type name from
   `jb.mst.getMembers(track.activeDisplay).name`.

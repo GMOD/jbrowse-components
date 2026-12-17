@@ -74,7 +74,7 @@ export function commandLineAgentRoute(version: string): AgentRoute {
         For an agent with a shell, such as Claude Code, Codex CLI or Gemini CLI.
         It makes images without opening JBrowse.{' '}
         <Link
-          href="https://jbrowse.org/jb2/docs/agents_skills/"
+          href="https://jbrowse.org/jb2/docs/agents/#skills"
           target="_blank"
           rel="noopener noreferrer"
         >

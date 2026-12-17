@@ -221,7 +221,7 @@ chr22  50012765  50018574  g14001.t1:split          0  -
 
 ## See also
 
-- [](/docs/agents_capture)
+- [](/docs/agents_authoring)
 - [](/docs/config_guides/file_types)
 - [](/docs/tutorials/rnaseq)
 - [](/docs/tutorials/protein_domains)

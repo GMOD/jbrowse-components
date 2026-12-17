@@ -85,9 +85,9 @@ and returns the whole file with `200`.
 
 ## The one thing that goes wrong
 
-**Every readiness signal JBrowse publishes is negative** — no loading overlay,
-no display in its loading phase, no unpainted canvas — so all of them pass on a
-page whose app has not started yet. The order of events is:
+**Most readiness signals are negative** — no loading overlay, no display in its
+loading phase, no unpainted canvas — so they pass on a page whose app has not
+started yet. The order of events is:
 
 ```
 navigation resolves -> session exists -> assembly and tracks land -> loading overlay goes up -> displays draw
@@ -124,9 +124,11 @@ await page.waitForFunction(
 A 404ing config URL, a trackId the config does not define, and a wrong assembly
 name all fail there and nowhere else.
 
-Then the app's own verdict, `[data-app-phase="ready"]`, **held for a second**
-with none of these on the page. It has to hold: a display drops to ready in the
-gap between one fetch finishing and the debounced next one starting.
+Then the app's own verdict, `[data-app-phase="ready"]`. It is positive, but it
+reads `ready` before a launch adds its views, which is why the census comes
+first. Wait for it **held for a second** with none of these on the page: a
+display drops to ready in the gap between one fetch finishing and the debounced
+next one starting.
 
 | Must be absent during the hold    | Means                                             |
 | --------------------------------- | ------------------------------------------------- |
@@ -219,7 +221,7 @@ in place of their features, which is no failure but is not the picture either.
 
 ## Reference
 
-- <https://jbrowse.org/jb2/docs/agents_capture.md>
+- <https://jbrowse.org/jb2/docs/agents_authoring.md>
 - <https://jbrowse.org/jb2/docs/jbrowse-img.md>
 - Related skills: `jbrowse-authoring` (write the config), `jbrowse-hosted-data`
   (data to point it at)

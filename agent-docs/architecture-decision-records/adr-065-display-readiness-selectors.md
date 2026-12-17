@@ -19,7 +19,7 @@ display" (what is emitted today, and the three testid shapes this already
 replaced),
 [ADR-058](adr-058-track-paint-containment-stays.md),
 [ADR-009](adr-009-canvas-drawn-reliability.md) (`canvasDrawn` scope),
-[website/docs/agents_capture.md](../../website/docs/agents_capture.md) (the
+[website/docs/agents_authoring.md](../../website/docs/agents_authoring.md) (the
 published contract).
 
 ## Context
@@ -46,7 +46,7 @@ So the attributes already exist, already cover every view, and are already the
 
 - `@jbrowse/capture` exports `PENDING_DISPLAYS = '[data-display-drawn="false"]'`,
   re-exported from `@jbrowse/browser-test-utils`.
-- `agents_capture.md` documents five DOM signals for third parties, all
+- `agents_authoring.md` documents five DOM signals for third parties, all
   attributes. **Neither `-done` nor `_done` appears in it.**
 - Grepping `products/jbrowse-capture/src` and `packages/browser-test-utils/src`
   for the suffixes returns three hits, all of them prose in comments. No
@@ -103,7 +103,7 @@ ever a data attribute.** Concretely:
   `@jbrowse/browser-test-utils` beside them, since it is the same composite.
 
 **Nothing about the published contract changes**, which is the point: the
-attributes are already what `agents_capture.md` documents and what
+attributes are already what `agents_authoring.md` documents and what
 `@jbrowse/capture` selects on. This deletes an internal second mechanism, it
 does not introduce a public one.
 

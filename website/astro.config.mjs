@@ -115,6 +115,8 @@ export default defineConfig({
     '/docs/config_and_session_json/': `${BASE}/docs/automating/`,
     '/docs/agents_mcp/': `${BASE}/docs/agents/`,
     '/docs/agents_web/': `${BASE}/docs/agents/`,
+    '/docs/agents_skills/': `${BASE}/docs/agents/#skills`,
+    '/docs/agents_capture/': `${BASE}/docs/agents_authoring/#rendering-it`,
     '/docs/tutorials/pangenome_nonhuman/': `${BASE}/docs/tutorials/pangenome_cattle/`,
     '/docs/tutorials/pangenome_graph_nested/': `${BASE}/docs/tutorials/pangenome_mouse/`,
     '/docs/tutorials/genomes_pangenome/': `${BASE}/docs/tutorials/pangenome_hprc/`,

@@ -181,7 +181,7 @@ test("msaview's new-tab launch still gets its own tab, and shows it", () => {
 // `views[].tracks[].configuration.trackId` — is what answers "did the thing I
 // asked for actually open". The positive readiness gate in `@jbrowse/capture`
 // is exactly this walk, and the published docs
-// (`website/docs/agents_capture.md`) and the `jbrowse-capture` skill both print
+// (`website/docs/agents_authoring.md`) and the `jbrowse-capture` skill both print
 // it for readers to paste.
 //
 // It fails even quieter than the plugin surface. A script has no import to break
