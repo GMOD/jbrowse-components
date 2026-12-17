@@ -125,6 +125,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       { id: 'protein-TP53-5mg7', pill: 'WILD TYPE' },
       { id: 'protein-TP53-7b49', pill: 'R273H' },
     ],
+    viewportHeight: 1195,
     annotations: [
       {
         type: 'legend',
@@ -141,13 +142,20 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
         260,
         -10,
       ),
+      // The residue anchor lands on another copy of the assembly, so these
+      // point at the camera's target, between Arg273 and the phosphate.
       callout(
         'Arg273 reaches the DNA backbone',
-        { residue: 'A:273', view: 1 },
-        -300,
-        150,
+        { selector: molstar('protein-TP53-5mg7'), dx: -20, dy: 20 },
+        60,
+        250,
       ),
-      callout('His273 falls short', { residue: 'A:273', view: 2 }, -300, 150),
+      callout(
+        'His273 falls short',
+        { selector: molstar('protein-TP53-7b49'), dx: -20, dy: 20 },
+        60,
+        250,
+      ),
     ],
   }),
   gallerySpec({
@@ -157,7 +165,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       { id: 'protein-APOE-af', pill: 'ε3' },
       { id: 'protein-APOE-1b68', pill: 'ε4: C112R' },
     ],
-    viewportHeight: 1190,
+    viewportHeight: 1200,
     annotations: [
       callout(
         'rs429358, the ε4 change: the top hit',
@@ -177,7 +185,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       { id: 'protein-F5-9mov', pill: 'FACTOR Va + ACTIVATED PROTEIN C' },
     ],
     viewportWidth: 1600,
-    viewportHeight: 1240,
+    viewportHeight: 1265,
     annotations: [
       callout(
         'rs6025, the Leiden change: the top hit',
