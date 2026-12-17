@@ -109,9 +109,8 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
             { trackId: MC_MAF_TRACK, height: 130 },
             graphTrack(MC_SEGMENTS_TRACK, {
               layout: { mode: 'force' },
-              // 600 leaves 330 px blank above the drawing; 320 pushes the
-              // callout past the frame's bottom.
-              height: 400,
+              // the drawing and the callout above it fill ~280 px
+              height: 310,
               nodes: { encoding: { color: { field: 'position' } } },
               // On, bubbles draw a SNP halo on every backbone joint.
               bubbles: { show: false },
@@ -125,7 +124,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     readySelector: GRAPH_DRAWN,
     readyTimeout: 90000,
     viewportWidth: 1000,
-    viewportHeight: 960,
+    viewportHeight: 870,
     tooltip: 'hide',
     // The node's top edge, so the arrowhead clears the insA5 label under it.
     annotations: [
@@ -237,7 +236,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'pggb: depth doubles, the rRNA copies folded together',
+        text: 'pggb: depth doubles',
         maxWidth: 480,
         fontSize: 16,
         leader: true,
@@ -247,7 +246,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
           loc: 'chr:3,945,500',
           fracY: 0.05,
         },
-        dx: 180,
+        dx: 120,
         dy: 10,
       },
       {
@@ -262,7 +261,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
           loc: 'chr:3,945,500',
           fracY: 0.58,
         },
-        dx: 180,
+        dx: 120,
         dy: -40,
       },
     ],

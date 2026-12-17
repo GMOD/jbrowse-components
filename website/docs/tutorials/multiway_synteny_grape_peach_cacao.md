@@ -280,7 +280,7 @@ As a `defaultSession`, the same stack ordered peach-cacao-grape:
   `reference` field, both bands are colored by the chromosomes of the shared
   middle row
 
-<Figure caption="Peach, cacao and grape stacked from one MCScan .blocks file. Color by → Reference colors both bands by the middle row's chromosomes." src="/img/multiway_synteny/grape_peach_cacao.png" />
+<Figure caption="Peach, cacao and grape from one MCScan .blocks file, every ribbon colored by its cacao chromosome, so one color follows one cacao chromosome both ways. Cacao chr3 (purple) lands mostly on one peach chromosome, chrG5, but splits across three grape chromosomes, chr2, chr16 and chr17." src="/img/multiway_synteny/grape_peach_cacao.png" />
 
 Every row of `grape.blocks` starts from a grape gene, as in any jcvi MCScan
 table, so the bands of a stack differ in where their ribbons come from:
@@ -304,7 +304,7 @@ that order. Then:
 - Pick **Color by value → Syntenic depth** on the palette button in the view
   header.
 
-<Figure caption="One conserved block at gene level with each genome's gene track, ribbons colored by syntenic depth." src="/img/multiway_synteny/grape_peach_cacao_gene_orthologs.png" />
+<Figure caption="One conserved block at gene level, ribbons colored by syntenic depth: grey pairs are one-to-one, and the orange fan is a grape tandem array whose copies all match a single peach gene and a single cacao gene." src="/img/multiway_synteny/grape_peach_cacao_gene_orthologs.png" />
 
 ## Open one grape locus against all the genomes
 

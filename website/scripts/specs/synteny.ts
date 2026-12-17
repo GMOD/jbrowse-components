@@ -8,6 +8,7 @@ import {
   sessionSpec,
   CGIAB_CONFIG,
   HPYLORI_CONFIG,
+  PARK_CURSOR,
   RUBBERBAND,
 } from '../screenshot-spec-helpers.ts'
 import {
@@ -739,6 +740,8 @@ function launchFromSelectionParts(): ScreenshotSpec[] {
           type: 'waitForSelector',
           selector: displayPainted('synteny_canvas'),
         },
+        // the settings button's tooltip stays up under a resting cursor
+        PARK_CURSOR,
       ],
       clicksChange: 'hide the off-screen mate marks',
     },
@@ -981,6 +984,37 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     viewportHeight: 433,
+    // One color traced both ways. grape.blocks: cacao chr3's mates sit on
+    // peach chrG5 (1,393 genes, chrG2 496) and grape chr2, chr17 and chr16
+    // (780, 746, 630); purple is the one hue no other cacao chromosome shares.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Cacao chr3 (purple): mostly peach chrG5',
+        leader: true,
+        fontSize: 17,
+        anchor: {
+          view: [0, 0],
+          loc: 'chrG5:6,000,000',
+          alignY: 'bottom',
+          dy: 30,
+        },
+        dx: -40,
+      },
+      {
+        type: 'text',
+        text: 'and three grape chromosomes',
+        leader: true,
+        fontSize: 17,
+        anchor: {
+          view: [0, 2],
+          loc: 'chr2:10,000,000',
+          alignY: 'top',
+          dy: -40,
+        },
+        dx: -40,
+      },
+    ],
   },
 
   {
@@ -1031,6 +1065,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
             tracks: ['grape_peach_cacao_blocks'],
             mark: { interpolate: 'bump' },
             encoding: { color: 'syntenicDepth' },
+            // the caption decodes grey and orange; the key sat on the ribbons
+            legend: { show: false },
           },
         ],
       },
@@ -1042,18 +1078,22 @@ export const syntenySpecs: ScreenshotSpec[] = [
     // 774-784 kb) that would paint the same dark orange from the left edge.
     annotations: [
       {
+        // in the empty right half of the lower band, the arrow on the fan
+        // leaving the array, so the pill covers neither genes nor labels
         type: 'text',
-        text: 'grape TMTT synthase array: tandem copies against one peach and one cacao gene',
+        text: 'Tandem grape copies, one peach and one cacao gene',
         fontSize: 18,
         maxWidth: 300,
         leader: true,
-        dx: 90,
+        dx: 140,
+        dy: 10,
         anchor: {
           // without the view path the anchor resolves against peach, on top
           view: [0, 1],
           trackId: 'GCF_030704535.1-ncbiRefSeq',
-          loc: 'chr11:863,000',
-          fracY: 0.5,
+          loc: 'chr11:866,000',
+          alignY: 'bottom',
+          dy: 30,
         },
       },
     ],
@@ -2360,9 +2400,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
         text: 'Shiga toxin genes',
         leader: true,
         anchor: { ...STX2B, alignY: 'top', dy: -4 },
-        // dx 0 stacks the pill above, in the band's empty span over the island
-        dx: 0,
-        dy: -45,
+        // above and right, in the band's empty span over the island
+        dx: 40,
+        dy: -70,
       },
     ],
   },
@@ -2442,7 +2482,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readyText: 'Select a view to launch',
     readyTimeout: 60000,
-    viewportHeight: 290,
+    viewportHeight: 360,
     clicksChange: "open a Linear synteny view's import form from the Add menu",
     actions: [
       { type: 'click', text: 'Add' },
@@ -2467,18 +2507,13 @@ export const syntenySpecs: ScreenshotSpec[] = [
         maxWidth: 520,
       },
       {
-        type: 'box',
-        anchor: { selector: '[data-testid="quick-start-rows"]' },
-      },
-      {
+        // the five-strain track opens with two picked; the checkboxes under
+        // this heading add the rest
         type: 'text',
-        text: 'Each assembly becomes a row',
-        anchor: {
-          selector: '[data-testid="quick-start-rows"]',
-          alignX: 'right',
-        },
+        text: 'Tick the strains to stack',
+        anchor: { text: 'pick the ones to compare', alignX: 'right' },
         leader: true,
-        dx: 480,
+        dx: 120,
         maxWidth: 520,
       },
     ],

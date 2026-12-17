@@ -186,13 +186,14 @@ views.[^coarse]
 ### Stack the strains from the import form {#from-the-ui}
 
 - **Add → Linear synteny view** opens the form in **Quick start**.
-- Choose `ecoli_ava`, whose assemblies become rows.
+- Choose `ecoli_ava`, and tick the strains to stack; the rows list them top to
+  bottom.
 - Click **Launch**.
 
 **Manual** mode builds the stack by hand: **Add row** per strain, and the
 connector button between each pair to pick its track.
 
-<Figure caption="The import form in Quick start: choosing the ecoli_ava track lists its five strains as the stack's rows." src="/img/multiway_synteny/ecoli_import_form.png" />
+<Figure caption="The import form in Quick start, with the ecoli_ava track chosen: each strain ticked below becomes a row of the stack." src="/img/multiway_synteny/ecoli_import_form.png" />
 
 ### Stack the strains in a defaultSession
 
