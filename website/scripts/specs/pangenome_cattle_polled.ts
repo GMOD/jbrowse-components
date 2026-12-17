@@ -49,16 +49,22 @@ const TRIO_NAMES = {
   HF963: 'HF963 Nanopore reads (dam, p/p)',
   HF962: 'HF962 Nanopore reads (horned calf, p/p)',
 }
+// The sire's track is the page's, its split reads in a band of their own. The
+// dam and calf have no split reads at the segment, and a split band would only
+// hold their stray ones elsewhere and push the reads that run straight through
+// to the bottom, so their copies sort split reads first instead.
 const trioTracks = Object.entries(TRIO_NAMES).map(([sample, name]) => {
   const track = pageTrack(DOC, 'bovine_polled_ont_HF964', {
     section: TRIO_SECTION,
   })
-  return {
-    ...(JSON.parse(JSON.stringify(track).replaceAll('HF964', sample)) as {
-      trackId: string
-    }),
-    name,
+  const copy = JSON.parse(
+    JSON.stringify(track).replaceAll('HF964', sample),
+  ) as { trackId: string; displayDefaults: Record<string, unknown> }
+  if (sample !== 'HF964') {
+    const { facet: _facet, ...rest } = copy.displayDefaults
+    copy.displayDefaults = { ...rest, sort: 'split' }
   }
+  return { ...copy, name }
 })
 
 const facetLabels = (trackId: string) =>
@@ -146,7 +152,7 @@ function trioFigure(name: string, loc: string) {
             ...trioTracks.map(t => ({
               trackId: t.trackId,
               forceLoad: true,
-              height: t.trackId.endsWith('HF964') ? 250 : 220,
+              height: t.trackId.endsWith('HF964') ? 250 : 150,
             })),
           ],
         },
@@ -154,7 +160,7 @@ function trioFigure(name: string, loc: string) {
     }),
     readyTimeout: 240000,
     viewportWidth: 1500,
-    viewportHeight: 1060,
+    viewportHeight: 990,
   }
 }
 
@@ -162,9 +168,7 @@ const SIRE = 'bovine_polled_ont_HF964'
 const DAM = 'bovine_polled_ont_HF963'
 const CALF = 'bovine_polled_ont_HF962'
 
-// The split facet gives the dam and calf a band of stray split reads and a
-// second coverage band, so their through-running reads sit at the bottom of
-// each track. One pill over the dam's reads, its leader on hers and an arrow on to the
+// One pill over the dam's reads, its leader on hers and an arrow on to the
 // calf's, at the locus where the sire's split reads stop.
 function damAndCalf(loc: string, dx: number, view?: number): Annotation[] {
   const at = (trackId: string, fracY: number) => ({
@@ -177,20 +181,20 @@ function damAndCalf(loc: string, dx: number, view?: number): Annotation[] {
     {
       ...callout(
         'Dam and calf: reads run straight through',
-        at(DAM, 0.85),
+        at(DAM, 0.6),
         dx,
-        -70,
+        75,
       ),
       maxWidth: 380,
     },
     {
       type: 'arrow',
       fromAnchor: {
-        ...at(DAM, 0.85),
+        ...at(DAM, 0.6),
         dx: dx > 0 ? dx - 120 : dx + 120,
-        dy: -45,
+        dy: 100,
       },
-      anchor: at(CALF, 0.85),
+      anchor: at(CALF, 0.55),
     },
   ]
 }
