@@ -411,7 +411,8 @@ legend:
           }
         }
       },
-      "records": { "labels": { "name": { "show": false } }, "height": 40 }
+      "records": { "labels": { "name": { "show": false } }, "height": 40 },
+      "variantLayout": "columns"
     }
   ]
 }

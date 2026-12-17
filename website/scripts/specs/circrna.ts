@@ -94,7 +94,7 @@ export const circrnaSpecs: ScreenshotSpec[] = [
       ],
     }),
     readySelector: displayPainted('pileup-display'),
-    viewportHeight: 900,
+    viewportHeight: 800,
     // The teal back-splice runs the whole exon, over the purple splices. Each
     // exact span is its own arc, and the reads' ends scatter, so the apex
     // prints several counts; the leader takes the arc's left shoulder, clear
@@ -104,9 +104,9 @@ export const circrnaSpecs: ScreenshotSpec[] = [
     annotations: [
       arcCallout(
         'hek293_isocirc_reads',
-        'chrX:140,783,050',
+        'chrX:140,783,350',
         'back-splice: 9 laps, from 5 reads',
-        42,
+        33,
         200,
         90,
       ),

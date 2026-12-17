@@ -299,7 +299,12 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
               legend: { show: false },
               height: 90,
             },
-            ...readLanes(150),
+            // HG00554's coverage at 90px, so its halved depth reads
+            ...readLanes(150).map(t =>
+              t.trackId === 'hg00554_cram'
+                ? { ...t, height: 200, coverage: { height: 90 } }
+                : t,
+            ),
             {
               ...CN_HEATMAP_SETTINGS,
               trackId: 'cnv_1000g_zarr',
@@ -315,7 +320,7 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
     }),
     readySelector: CLUSTERED_READY,
     readyTimeout: 300000,
-    viewportHeight: 1000,
+    viewportHeight: 1050,
     diffThreshold: 0.02,
     annotations: [
       // HG00637 reads 0 inside the long allele; HG00554 reads 492 against
@@ -341,10 +346,10 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'hg00554_cram',
           loc: 'chr3:162,818,000',
-          fracY: 0.45,
+          fracY: 0.5,
         },
         dx: 230,
-        dy: -50,
+        dy: -60,
       },
       {
         type: 'text',

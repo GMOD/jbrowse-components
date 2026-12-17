@@ -1676,7 +1676,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     // 80px under the last lane holds the two callouts, which point up at the
-    // S. flexneri lane: gnd, the last gene every lane shares, and the
+    // bottom edge of the S. flexneri lane, under the gene labels: gnd, the last gene every lane shares, and the
     // serotype genes after it. A lane's `loc` is the view's column.
     viewportHeight: 900,
     annotations: [
@@ -1689,9 +1689,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
           trackId: 'ecoli_orthologs',
           lane: 'Sflexneri_301',
           loc: 'NC_000913.3:2,099,400',
+          alignY: 'bottom',
         },
         dx: 0,
-        dy: 85,
+        dy: 70,
       },
       {
         type: 'text',
@@ -1702,9 +1703,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
           trackId: 'ecoli_orthologs',
           lane: 'Sflexneri_301',
           loc: 'NC_000913.3:2,102,500',
+          alignY: 'bottom',
         },
-        dx: 330,
-        dy: 85,
+        dx: 200,
+        dy: 70,
       },
     ],
   },

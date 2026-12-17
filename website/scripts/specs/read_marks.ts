@@ -175,7 +175,7 @@ export const readMarksSpecs: ScreenshotSpec[] = [
         dx: -80,
       },
       // on EFCAB8's bar in the counts track, the "short bar" the caption names;
-      // the label sits between the two tracks, right of the centromere's bars
+      // the label sits centered over it, between the two tracks
       {
         type: 'text',
         text: 'EFCAB8: one copy deleted',
@@ -186,8 +186,8 @@ export const readMarksSpecs: ScreenshotSpec[] = [
           loc: 'chr20:32,937,600',
           fracY: 0.7,
         },
-        dx: 60,
-        dy: -75,
+        dx: 0,
+        dy: -80,
       },
       {
         type: 'text',

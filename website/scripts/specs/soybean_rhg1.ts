@@ -53,7 +53,7 @@ const typeCallout = (row: string, text: string): Annotation => ({
   text,
   fontSize: 18,
   leader: true,
-  anchor: { trackId: DEPTH_ID, row, alignX: 'left', dx: 8 },
+  anchor: { trackId: DEPTH_ID, row, alignX: 'left', dx: -4 },
   dx: 300,
   dy: 0,
 })

@@ -526,7 +526,7 @@ which reports a misspelled or undeclared slot JBrowse otherwise ignores.
 The bubble tracks draw the bubbles as a row and each bubble's segment count as a
 bar. Turn them on above the graph track over C4, `chr6:31,980,000-32,050,000`:
 
-<Figure caption="The bubble tracks over C4 on hg38, above the graph track. The long bubble, 18 segments and up to 21 paths, spans C4A to C4B; below, the graph draws its routes: a dashed 32.7 kb arc for haplotypes lacking a copy GRCh38 has, and 32.7 kb loops of sequence GRCh38 lacks." src="/img/pangenome/host_your_own.png" />
+<Figure caption="The bubble tracks over C4 on hg38, above the graph track. The long bubble, 18 segments and up to 21 paths, spans C4A to C4B; below, the graph draws its routes: a 32.7 kb arc for haplotypes lacking a C4 copy GRCh38 has, and loops of 26.4 to 32.9 kb, C4 copies GRCh38 lacks." src="/img/pangenome/host_your_own.png" />
 
 ## Record which haplotypes pass through each segment {#which-haplotypes-walk-each-segment}
 

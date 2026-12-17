@@ -226,7 +226,7 @@ Type `chr11:60,714,601-60,721,000` into the location box and turn on the gene
 track, the bubbles and the graph track, which draws the window as a
 force-directed graph.
 
-<Figure caption="CSR (LOC101262990) on the graph. The thick arc is the sequence Micro-Tom carries at CSR's 3' end; the CSR-D assemblies leave it for the thin path beneath, through the 22 bp they hold in its place. A line's thickness counts the walks along it." src="/img/pangenome/tomato_csr_graph.png" />
+<Figure caption="CSR (LOC101262990) on the graph. The thick arc is the 1,464 bp Micro-Tom carries at CSR's 3' end; the CSR-D assemblies take the thin path beneath, labelled with the 1.5 kb it skips, through the 22 bp they hold in its place: a 1.4 kb deletion. A line's thickness counts the walks along it." src="/img/pangenome/tomato_csr_graph.png" />
 
 ## Stack four assemblies at CSR, each aligned to the next
 

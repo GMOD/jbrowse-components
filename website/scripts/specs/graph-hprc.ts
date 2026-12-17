@@ -1087,8 +1087,8 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: SEGMENTS_TRACK,
-          loc: 'chr6:32,017,000',
-          fracY: 0.25,
+          loc: 'chr6:32,016,000',
+          fracY: 0.19,
         },
         dx: 150,
         dy: -40,

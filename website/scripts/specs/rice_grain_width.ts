@@ -34,6 +34,8 @@ const QSW5 = {
 // them 3.0 or more; 26 of the 27 ref rows are under 3.0); in the 3K indica, 485 of 571 alt rows carry DEL1+IN1 and 542 of
 // 574 ref rows GSE5.
 const LEAD_POS = 5_384_074
+// the lead SNP as a 1-based locus
+const LEAD_LOC = 'chr5:5,384,075'
 
 const callout = (
   anchor: Annotation['anchor'],
@@ -169,11 +171,13 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     viewportHeight: 1180,
     annotations: [
+      // In columns layout (the page's fence) a `row` with a `loc` lands on the
+      // SNP's own column, so both leaders name the lead's column.
       callout(
-        { trackId: 'rice_gse5_3k', loc: 'chr5:5,384,075', fracY: 0.05 },
+        { trackId: 'rice_gse5_3k', row: 'XI-1A', loc: LEAD_LOC, fracY: 0 },
         'the 44K lead SNP',
         120,
-        0,
+        -40,
       ),
       // each indica (XI) band, sorted at the lead, draws its orange rows
       // over its green ones
@@ -183,15 +187,10 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
         80,
         0,
       ),
-      // the same band at the lead's column, where the sort puts the alt
-      // (blue) rows on top: the tint strip's order follows it
+      // the same band at the lead's column: its alt (blue) rows sorted on top,
+      // in the order the tint strip follows
       callout(
-        {
-          trackId: 'rice_gse5_3k',
-          row: 'XI-3',
-          loc: 'chr5:5,384,075',
-          fracY: 0.2,
-        },
+        { trackId: 'rice_gse5_3k', row: 'XI-3', loc: LEAD_LOC, fracY: 0.15 },
         "lead's alt rows (blue) sorted up",
         150,
         30,

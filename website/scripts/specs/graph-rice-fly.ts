@@ -393,7 +393,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           rice,
           'ins:98372:766:98374',
           '950 bp deletion: this 766 bp path',
-          -200,
+          200,
           80,
         ),
         anchor: {

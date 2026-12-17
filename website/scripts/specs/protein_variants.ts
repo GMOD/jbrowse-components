@@ -826,8 +826,9 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     viewportWidth: 1900,
     viewportHeight: 1040,
     actions: hoverCodon(KRAS_G12),
-    // One callout per pane the hover lights: the codon on the gene, its
-    // alignment column, the residue on 6OIM.
+    // The codon on the gene and the residue on 6OIM; the alignment's column
+    // is the orange band its own G12 chip names, which the msaview canvas
+    // draws, so no anchor finds it.
     annotations: [
       codonCallout(
         'Codon 12 on the gene',
@@ -836,17 +837,6 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         KRAS_G12,
         HOTSPOT_FONT_SIZE,
       ),
-      {
-        type: 'text',
-        text: 'its alignment column',
-        fontSize: HOTSPOT_FONT_SIZE,
-        leader: true,
-        // the alignment's own G12 chip; the gene track and the protein
-        // header name G12 too
-        anchor: { view: 1, text: 'G12', alignY: 'bottom' },
-        dx: 200,
-        dy: 120,
-      },
       residueCallout('Cys12 beside sotorasib', 'A:12', 160, 260),
     ],
   },

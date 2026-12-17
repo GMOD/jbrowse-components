@@ -64,7 +64,7 @@ export const scatacSpecs: ScreenshotSpec[] = [
         'MAIT',
         'chr2:86,786,000',
         "CD8A's 3' end: CD8, MAIT, NK",
-        0,
+        120,
         95,
       ),
       atacCallout(

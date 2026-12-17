@@ -489,8 +489,8 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     viewportHeight:
       MATRIX_ROWS_HEIGHT + LINE_ZONE_HEIGHT + MATRIX_CHROME_HEIGHT,
     // A `row` with a `loc` lands on the record's matrix column, so each leader
-    // names the hotspot's column at the top of the HR+/HER2- band and the label
-    // sits up in the connector zone. H1047R has 131 calls (87 HR+/HER2-),
+    // names the hotspot's column at the top of the HR+/HER2- band and comes
+    // straight down onto it from the connector zone. H1047R has 131 calls (87 HR+/HER2-),
     // E545K 67 (45).
     annotations: [
       {
@@ -503,8 +503,8 @@ export const tcgaSpecs: ScreenshotSpec[] = [
           loc: '3:179,234,297',
           fracY: 0,
         },
-        dx: -90,
-        dy: -60,
+        dx: 0,
+        dy: -80,
       },
       {
         type: 'text',
@@ -516,8 +516,8 @@ export const tcgaSpecs: ScreenshotSpec[] = [
           loc: '3:179,218,303',
           fracY: 0,
         },
-        dx: -90,
-        dy: -60,
+        dx: 0,
+        dy: -80,
       },
     ],
   },
