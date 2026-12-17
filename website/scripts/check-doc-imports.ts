@@ -892,11 +892,11 @@ function adrBaselineProblems(): Problem[] {
   if (process.argv.includes('--write-adr-baseline')) {
     const sorted = Object.fromEntries(
       Object.keys(found)
-        .sort((a, b) => a.localeCompare(b))
+        .sort((a, b) => a.localeCompare(b, 'en'))
         .map(adr => [
           adr,
           Object.fromEntries(
-            Object.entries(found[adr]!).sort(([a], [b]) => a.localeCompare(b)),
+            Object.entries(found[adr]!).sort(([a], [b]) => a.localeCompare(b, 'en')),
           ),
         ]),
     )

@@ -35,7 +35,7 @@ function statusLines(text: string) {
 }
 
 const lengths: Record<string, number> = {}
-for (const file of readdirSync(adrDir).sort((a, b) => a.localeCompare(b))) {
+for (const file of readdirSync(adrDir).sort((a, b) => a.localeCompare(b, 'en'))) {
   if (/^adr-\d+-.*\.md$/.test(file)) {
     const n = statusLines(readFileSync(join(adrDir, file), 'utf8'))
     if (n > MAX_LINES) {

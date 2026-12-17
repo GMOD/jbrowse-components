@@ -99,7 +99,7 @@ renamed before import. [Severus](https://github.com/KolmogorovLab/Severus)
 writes `CLUSTERID`, and `MATE_ID` where the specification has `MATEID`:
 
 ```bash
-zcat severus_somatic.vcf.gz |
+gzip -dc severus_somatic.vcf.gz |
   sed -e 's/^##INFO=<ID=CLUSTERID,/##INFO=<ID=EVENT,/' \
       -e 's/^##INFO=<ID=MATE_ID,/##INFO=<ID=MATEID,/' \
       -e 's/;CLUSTERID=/;EVENT=/' -e 's/;MATE_ID=/;MATEID=/' |
