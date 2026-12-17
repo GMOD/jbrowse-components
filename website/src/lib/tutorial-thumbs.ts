@@ -241,8 +241,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   },
   k562_fusions: {
     // The two loci with the molecules crossing between them, framed off the
-    // divider: the arc fan above and the pileup converging on it below. The
-    // xband drops the right-hand callouts and the band the one below.
+    // divider: coverage and the arc fan above, the pileup converging on it
+    // below. The xband drops the right-hand callouts.
     src: 'cancer_sv/k562_fusion_inspector_reads.png',
     caption:
       "K562 PacBio Iso-Seq reads across the NUP214-XKR3 fusion, with STAR-Fusion's calls.",

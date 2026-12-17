@@ -232,11 +232,13 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
                   },
                   unit: 'chain',
                   filter: [{ field: 'flags.SECONDARY', equal: false }],
-                  // The realigned chains' own splits, which the figure's claim
-                  // does not use: no arc band and no connectors over the rows.
+                  // No arc band for the realigned chains' own splits, which the
+                  // figure's claim does not use. The chain connectors of the
+                  // reads that split at the fold-back still draw over the
+                  // bottom rows; `pileup.connectors` does not hide them.
                   junctions: { show: false },
                   readConnections: { show: false },
-                  pileup: { mark: { height: 5 }, connectors: { show: false } },
+                  pileup: { mark: { height: 5 } },
                 },
               ],
             },
@@ -534,7 +536,8 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Coverage in ABL1 intron 1, no ABL1 exon',
         fontSize: 18,
-        maxWidth: 300,
+        // One line, in the strip under the gene labels, clear of ABL1's name.
+        maxWidth: 480,
         leader: true,
         anchor: {
           trackId: 'K562_isoseq',
@@ -542,8 +545,8 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           fracY: 0,
           dy: 75,
         },
-        dx: -40,
-        dy: -190,
+        dx: 20,
+        dy: -125,
       },
       {
         type: 'text',
