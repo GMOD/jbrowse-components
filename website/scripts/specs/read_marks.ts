@@ -207,7 +207,7 @@ export const readMarksSpecs: ScreenshotSpec[] = [
           view: 1,
           trackId: READS,
           loc: 'chr20:34,229,700',
-          fracY: 0.75,
+          fracY: 0.58,
         },
         dx: 400,
       },
