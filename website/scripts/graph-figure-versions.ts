@@ -42,21 +42,21 @@ export function pluginRelease(url: string) {
 // The plugin's own view and display types. A figure that only loads the plugin
 // through its config, a synteny figure on the E. coli pangenome for one, does
 // not move when the plugin does.
-const PLUGIN_TYPES = [
+const PLUGIN_TYPES = new Set([
   'GraphGenomeView',
   'GraphKeyView',
   'LinearGraphDisplay',
   'GeneLaneDisplay',
   'MinigraphBubbleAdapter',
   'GbzBaseSyntenyAdapter',
-]
+])
 
 // A track drawn by the plugin: a GraphTrack, whose display it registers, or a
 // track reading one of its adapters.
 function drawnByPlugin(track: { type?: string; adapter?: { type?: string } }) {
   return (
     track.type === 'GraphTrack' ||
-    PLUGIN_TYPES.includes(track.adapter?.type ?? '')
+    PLUGIN_TYPES.has(track.adapter?.type ?? '')
   )
 }
 
