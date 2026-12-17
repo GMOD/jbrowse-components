@@ -18,7 +18,7 @@ capture's `resolveAnchor`.
 - **An MSA cell** by row name and column; `sod1_codon_hover` moved from dog to
   rabbit when a row above it left.
 - **A wiggle value** by locus and score (`dog10k.ts` copies the plot inset).
-- **An alignments group band** (`hg002_snrpn_grouped`'s `text` stopgap).
+- **An alignments group band**, by its chip's label.
 - **The dotplot drag** in `synteny_from_dotplot_view`: `dotplotAnchor.ts` takes
   `hLoc`/`vLoc` already.
 
