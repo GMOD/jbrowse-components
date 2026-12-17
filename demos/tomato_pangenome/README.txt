@@ -100,7 +100,7 @@ Files
     (+ .idx)                                   the graph, from one more mapping
                                                onto it with minigraph -cxasm
                                                --vc, turned into walks by
-                                               gfa-to-tabix 5.3.0 from-gaf and
+                                               gfa-to-tabix 6.2.0 from-gaf and
                                                --walks --refs MicroTom.
                                                GfaTabixAdapter takes the prefix
                                                tomato-microtom-minigraph.MicroTom
