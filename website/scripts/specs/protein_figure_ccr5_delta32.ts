@@ -114,12 +114,12 @@ export const proteinCcr5Delta32Specs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Lost: helices 5-7 and the tail',
         fontSize: 24,
-        maxWidth: 340,
+        maxWidth: 200,
         leader: true,
         // helix 5's middle, in front at this camera; helix 6 is behind a kept one
         anchor: { residue: 'B:212', view: 1 },
-        dx: 150,
-        dy: 120,
+        dx: 110,
+        dy: 20,
       },
       {
         type: 'text',

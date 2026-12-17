@@ -37,7 +37,8 @@ function setSession(overrides: Record<string, unknown> = {}) {
         scrollX: 0,
         scrollY: 0,
         leaves: ['pig', 'horse', 'human'].map(name => ({ data: { name } })),
-        domainBands: new Map([
+        actuallyShowDomains: true,
+        markedBands: new Map([
           ['human', [band('NACHT', 30, 90), band('Pyrin', 0, 20)]],
           ['horse', [band('NACHT', 40, 90), band('NACHT', 100, 110)]],
         ]),
@@ -81,6 +82,11 @@ test('a domain no row has in sight, or a view that is no alignment, is a miss', 
   expect(rect('Pyrin')).toBeUndefined()
   expect(rect('CARD')).toBeUndefined()
   expect(rect('NACHT', [0])).toBeUndefined()
+})
+
+test('a view with its domains switched off draws none to point at', () => {
+  setSession({ actuallyShowDomains: false })
+  expect(rect('NACHT')).toBeUndefined()
 })
 
 test('an unresolved domain anchor is reported, not drawn elsewhere', () => {

@@ -148,7 +148,7 @@ Each of these produces a plausible figure rather than an error:
   which lands on another lane once the lane order or count changes. Its `loc`
   is the view's column, as every `loc` is, not a position in the lane's own
   genome.
-- **A domain of an MSA view is `{ domain: '<name in its key>' }`**, the topmost
+- **A domain of an MSA view is `{ domain: '<feature name>' }`**, the topmost
   row on screen that has one, not a pixel off `msa_canvas`.
 - **A `graphNode` anchor names a node id of the file the track reads.** A walk
   file's ids drop the rGFA's `s` and name merged nodes `ins:<from>:<len>:<to>`

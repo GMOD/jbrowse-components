@@ -95,9 +95,9 @@ export interface AnnotationAnchor {
   // (`B:6`). The resolved rect is where the camera drew its atoms. Resolved by
   // the caller (`structureAnchor.ts`): the structure is one WebGL canvas.
   residue?: string
-  // a domain an MSA view drew over its rows, by the name its key lists
-  // (`NACHT`). The resolved rect is the domain's block in the topmost row on
-  // screen that has one. Resolved by the caller (`domainAnchor.ts`): the
+  // a domain an MSA view drew over its rows, by the feature's name (`NACHT`).
+  // The resolved rect is the domain's columns in the topmost row on screen that
+  // has one, the row's full height whatever the mark fills of it. Resolved by the caller (`domainAnchor.ts`): the
   // alignment is canvases with no element per domain.
   domain?: string
   // which view to resolve against: an index into `session.views` (default 0
