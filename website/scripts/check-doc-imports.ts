@@ -896,7 +896,9 @@ function adrBaselineProblems(): Problem[] {
         .map(adr => [
           adr,
           Object.fromEntries(
-            Object.entries(found[adr]!).sort(([a], [b]) => a.localeCompare(b, 'en')),
+            Object.entries(found[adr]!).sort(([a], [b]) =>
+              a.localeCompare(b, 'en'),
+            ),
           ),
         ]),
     )

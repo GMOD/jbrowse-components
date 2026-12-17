@@ -55,8 +55,7 @@ const PLUGIN_TYPES = new Set([
 // track reading one of its adapters.
 function drawnByPlugin(track: { type?: string; adapter?: { type?: string } }) {
   return (
-    track.type === 'GraphTrack' ||
-    PLUGIN_TYPES.has(track.adapter?.type ?? '')
+    track.type === 'GraphTrack' || PLUGIN_TYPES.has(track.adapter?.type ?? '')
   )
 }
 

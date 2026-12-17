@@ -85,6 +85,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/analyze_trio/
 - https://jbrowse.org/demos/kgp-trio/HG02024.chr1_CFHR.cram
 - https://jbrowse.org/demos/kgp-trio/HG02024_VN049_KHVTrio.chr1.merr.vcf.gz
 - https://jbrowse.org/demos/kgp-trio/HG02024_VN049_KHVTrio.chr1.vcf.gz
+- https://jbrowse.org/demos/kgp-trio/HG02025.chr1_CFHR.cram
 - https://jbrowse.org/demos/kgp-trio/HG02026.chr1_CFHR.cram
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GRCh38_latest_genomic.sort.gff.gz
@@ -130,7 +131,11 @@ Follow a three-chromosome rearrangement across a breakpoint split view, then ali
 Page: https://jbrowse.org/jb2/docs/tutorials/cancer_sv/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
+- https://jbrowse.org/demos/cancer_sv/COLO829.somatic-sv.vcf.gz
+- https://jbrowse.org/demos/cancer_sv/COLO829BL_normal.multihop.bam
+- https://jbrowse.org/demos/cancer_sv/COLO829_tumor.ht.multihop.bam
 - https://jbrowse.org/demos/cancer_sv/config.json
+- https://jbrowse.org/demos/cancer_sv/truthset_somaticSVs_COLO829_hg38lifted.vcf
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz.csi
@@ -182,10 +187,7 @@ Load published copy-number callsets and a depth and B-allele frequency track for
 
 Page: https://jbrowse.org/jb2/docs/tutorials/cnv_cgiab/
 
-- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/DRAGEN-v4.2.4_ILMN-WGS_20240312/standard/dragen_4.2.4_HG008-mosaic_tumor.cnv.vcf.gz
-- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH_HiFi-HiC_Wakhan-CNA_20240424/bed_output/HG008_HiFi_HiC_copynumbers_segments.bed
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH_HiFi_Wakhan-CNA_20240308/vcf_inputs/merge_output_tumor.vcf.gz
-- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NYGC-somatic-pipeline_20240412/GRCh38-GIABv3/HG008-T--HG008-N.cnv.annotated.v7.final.bed
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/PacBio_Revio_20240125/pacbio-wgs-wdl_germline_20240206/HG008-N-P.GRCh38.deepvariant.phased.vcf.gz
 - https://jbrowse.org/demos/cgiab/HG008-N-P_PacBio-HiFi-Revio_20240125_35x_GRCh38-GIABv3.cram.all.bw
 - https://jbrowse.org/demos/cgiab/HG008-N_indexcov.bw
@@ -197,6 +199,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/cnv_cgiab/
 - https://jbrowse.org/demos/cgiab/HG008-T_coverage_perbase.bw
 - https://jbrowse.org/demos/cgiab/HG008-T_indexcov.bw
 - https://jbrowse.org/demos/cgiab/config.json
+- https://jbrowse.org/demos/cgiab/giab/HG008-T--HG008-N.cnv.annotated.v7.final.bed
+- https://jbrowse.org/demos/cgiab/giab/HG008_HiFi_HiC_copynumbers_segments.bed
+- https://jbrowse.org/demos/cgiab/giab/dragen_4.2.4_HG008-mosaic_tumor.cnv.vcf.gz
 - https://jbrowse.org/genomes/GRCh38/mane/MANE.GRCh38.v1.4.refseq.bb
 - https://jbrowse.org/ucsc/hg38/hg38.cytoBand.txt.gz
 
@@ -359,8 +364,10 @@ Load T2T-HG002 v1.2 and the Q100 project's own chain between the haplotypes, plo
 Page: https://jbrowse.org/jb2/docs/tutorials/hg002_haplotypes/
 
 - https://jbrowse.org/demos/hg002/config.json
+- https://jbrowse.org/demos/hg002/t2t/hg002v1.1.MAT.loff.v0.6.gff.gz
+- https://jbrowse.org/demos/hg002/t2t/hg002v1.1.PAT.loff.v0.6.gff.gz
+- https://jbrowse.org/demos/hg002/t2t/hg002v1.2.fasta.gz
 - https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/JHULiftoff/v0.6/hg002v1.1.MAT.loff.v0.6.gff.gz
-- https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/JHULiftoff/v0.6/hg002v1.1.PAT.loff.v0.6.gff.gz
 - https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/hg002v1.2.fasta.gz
 
 ## Synteny from liftOver chains (hg38 and other vertebrates)
@@ -391,6 +398,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/hic_structural_variants/
 - https://encode-public.s3.amazonaws.com/2021/10/28/70e6944c-1212-45f9-855c-dbc74e9a21f5/ENCFF712NKX.bedpe.gz
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/mane/mane.1.0.bb
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
+- https://jbrowse.org/demos/hic/ENCFF301CUL.bedpe.gz
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 
 ## Synteny from a polyploid against itself (oat subgenomes)
@@ -485,13 +493,14 @@ Page: https://jbrowse.org/jb2/docs/tutorials/mappability_qc/
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/grcExclusions.bb
 - https://hgdownload.soe.ucsc.edu/goldenPath/hs1/bigZips/hs1.2bit
 - https://jbrowse.org/code/jb2/main/test_data/hg38_hs1_synteny/config.json
+- https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram
+- https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram.crai
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/ucsc/hg38/config.json
 - https://jbrowse.org/ucsc/hg38/liftOver/hg38ToHs1.over.pif.gz
 - https://s3.amazonaws.com/1000g-ont/PROCESSED_DATA/ALIGNED_TO_CHM13/MINIMAP2_ALIGNED_BAMS/GM18501-ONT-chm13-R9-LSK110-guppy-sup-5mC.phased.bam
 - https://s3.amazonaws.com/1000g-ont/PROCESSED_DATA/ALIGNED_TO_HG38/MINIMAP2_ALIGNED_BAMS/GM18501-ONT-hg38-R9-LSK110-guppy-sup-5mC.phased.bam
 - https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram
-- https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram.crai
 
 ## Synteny from MCScan anchors (grape, peach)
 
@@ -668,6 +677,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240141/HG00133.final.cram
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/hprc.json
 - https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.bubbles.bed.gz
+- https://jbrowse.org/demos/hprc/pgbi/hprc-v2.1-mc-grch38.pgbi.chr6_MHC.vcf.gz
 - https://jbrowse.org/demos/hprc_1000g/HG00133.chr6_C4.cram
 - https://jbrowse.org/demos/hprc_1000g/HG01960.chr1_CFH.cram
 - https://jbrowse.org/pangenome/hprc-grch38/NA20809.2.chrom.sizes
@@ -794,11 +804,11 @@ Page: https://jbrowse.org/jb2/docs/tutorials/population_cnv/
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241696/HG00554.final.cram
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241726/HG00637.final.cram
 - https://1000genomes.s3.amazonaws.com/phase3/integrated_sv_map/supporting/GRCh38_positions/ALL.wgs.integrated_sv_map_v2_GRCh38.20130502.svs.genotypes.vcf.gz
-- https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz
 - https://jbrowse.org/code/jb2/main/test_data/1000g_cnv/config.json
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/demos/cnv1000g/HG00554.cnv_windows.cram
 - https://jbrowse.org/demos/cnv1000g/HG00637.cnv_windows.cram
+- https://jbrowse.org/demos/cnv1000g/hgsvc3/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz
 - https://jbrowse.org/demos/cnv1000g/integrated_sv_map_v2.UGT2B17.vcf.gz
 - https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00551.qm2.CN.1k.bw
 - https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00553.qm2.CN.1k.bw
@@ -915,6 +925,7 @@ Declare a read's depth, insert size and mapping quality as the channels of a plo
 
 Page: https://jbrowse.org/jb2/docs/tutorials/read_marks/
 
+- https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram
 - https://jbrowse.org/demos/read_marks/NA12878.chr20.discordant_pairs.bed.gz
 - https://jbrowse.org/demos/read_marks/config.json
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
@@ -1022,6 +1033,8 @@ Page: https://jbrowse.org/jb2/docs/tutorials/sv_multisamples/
 - https://jbrowse.org/code/jb2/main/test_data/1000g_cnv/config.json
 - https://jbrowse.org/demos/1000g/1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf.gz
 - https://jbrowse.org/demos/1000g/config.json
+- https://jbrowse.org/demos/1000g_slices/HG00113.chr1_RHD.cram
+- https://jbrowse.org/demos/1000g_slices/HG02768.chr1_cpx.cram
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
 
@@ -1031,18 +1044,21 @@ Load a tumor/normal HiFi site's somatic SV callsets and read one translocation a
 
 Page: https://jbrowse.org/jb2/docs/tutorials/sv_visualization_cgiab/
 
-- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/DRAGEN-v4.2.4_ILMN-WGS_20240312/standard/dragen_4.2.4_HG008-mosaic_tumor.sv.vcf.gz
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH-NCI_minda-ensemble_20240710/HG008_minda_ensemble.vcf
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH_HiFi_Severus-SV_20240308/somatic_SVs/severus_somatic.vcf.gz
-- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIST_HG008-T_somatic-stvar-CNV_DraftBenchmark_V0.5-20260318/GRCh38_HG008-T-V0.5_somatic-CNV_PASS.draftbenchmark.calls.bed
-- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIST_HG008-T_somatic-stvar-CNV_DraftBenchmark_V0.5-20260318/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmark.vcf.gz
-- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NYGC-somatic-pipeline_20240412/GRCh38-GIABv3/HG008-T--HG008-N.sv.annotated.v7.somatic.high_confidence.final.bedpe
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarCnv.bb
+- https://jbrowse.org/demos/cgiab/GRCh38_GIABv3.fa.gz
+- https://jbrowse.org/demos/cgiab/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmark.vcf.gz
 - https://jbrowse.org/demos/cgiab/HG008-T.hificnv.depth.bw
 - https://jbrowse.org/demos/cgiab/HG008-T_chr10_CUZD1_deletion.bam
 - https://jbrowse.org/demos/cgiab/HG008-T_chr10_CUZD1_deletion.bam.bai
 - https://jbrowse.org/demos/cgiab/config.json
+- https://jbrowse.org/demos/cgiab/giab/GRCh38_HG008-T-V0.5_somatic-CNV_PASS.draftbenchmark.calls.bed
+- https://jbrowse.org/demos/cgiab/giab/HG008-T--HG008-N.sv.annotated.v7.somatic.high_confidence.final.bedpe
+- https://jbrowse.org/demos/cgiab/giab/HG008_minda_ensemble.vcf
+- https://jbrowse.org/demos/cgiab/giab/dragen_4.2.4_HG008-mosaic_tumor.sv.vcf.gz
+- https://jbrowse.org/demos/cgiab/giab/severus_somatic.vcf.gz
 - https://jbrowse.org/genomes/GRCh38/cgiab/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmark.vcf.gz
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz.csi
@@ -1088,10 +1104,10 @@ Plot somatic copy number across a cohort of tumors, one row per sample
 
 Page: https://jbrowse.org/jb2/docs/tutorials/tcga_cohort_cnv/
 
-- https://ftp.ncbi.nlm.nih.gov/refseq/MANE/trackhub/data/release_1.4/MANE.GRCh38.v1.4.refseq.bb
 - https://jbrowse.org/demos/1000g/config.json
 - https://jbrowse.org/demos/tcga/tcga_brca_cnv.bed.gz
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
+- https://jbrowse.org/genomes/GRCh38/mane/MANE.GRCh38.v1.4.refseq.bb
 
 ## Mutation cohort (TCGA)
 
@@ -1099,11 +1115,11 @@ Read somatic point mutations across a cohort of tumors as a genotype matrix, fac
 
 Page: https://jbrowse.org/jb2/docs/tutorials/tcga_cohort_mutations/
 
-- https://ftp.ncbi.nlm.nih.gov/refseq/MANE/trackhub/data/release_1.4/MANE.GRCh38.v1.4.refseq.bb
 - https://jbrowse.org/demos/1000g/config.json
 - https://jbrowse.org/demos/tcga/tcga_brca_clinical.tsv
 - https://jbrowse.org/demos/tcga/tcga_brca_mutations.vcf.gz
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
+- https://jbrowse.org/genomes/GRCh38/mane/MANE.GRCh38.v1.4.refseq.bb
 
 ## TP53 from prediction to crystal
 
