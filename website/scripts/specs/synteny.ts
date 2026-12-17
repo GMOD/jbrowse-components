@@ -2436,7 +2436,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: '5 → 4A',
+        text: 'from 5 to 4A',
         fontSize: 18,
         leader: true,
         anchor: {
@@ -2450,7 +2450,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: '7 → 4A',
+        text: 'from 7 to 4A',
         fontSize: 18,
         leader: true,
         anchor: {
