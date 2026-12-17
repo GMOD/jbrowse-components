@@ -629,10 +629,11 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Glu6: in no domain or site',
         fontSize: HBB_FONT_SIZE,
+        maxWidth: 200,
         leader: true,
         anchor: { trackId: HBB_DOMAINS, loc: RS334, fracY: 0.3 },
-        dx: -230,
-        dy: 30,
+        dx: -210,
+        dy: 20,
       },
       {
         type: 'text',
