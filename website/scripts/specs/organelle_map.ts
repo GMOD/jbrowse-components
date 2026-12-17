@@ -27,17 +27,36 @@ export const organelleMapSpecs: ScreenshotSpec[] = [
     readyTimeout: 60000,
     viewportWidth: 1000,
     viewportHeight: 900,
-    // the ring names features by SVG text; ND6's label leads to its arc
+    // The ring draws its arcs on a canvas, so each callout anchors on the
+    // name's leader line: the ring's callouts are in feature order, ND5 the
+    // 27th and ND6 the 26th, and a leader's inner end, the corner of its
+    // bounds nearest the ring's centre, is on the arc.
     annotations: [
       {
         type: 'text',
-        text: 'The one protein gene on the reverse strand',
+        text: 'reverse strand: ND6',
         fontSize: 18,
-        maxWidth: 220,
         leader: true,
-        anchor: { text: 'ND6' },
-        dx: 150,
-        dy: 120,
+        anchor: {
+          selector: '[data-testid="ring-callouts"] > g:nth-child(26) polyline',
+          alignX: 'right',
+          alignY: 'bottom',
+        },
+        dx: 130,
+        dy: 70,
+      },
+      {
+        type: 'text',
+        text: 'forward strand: ND5',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          selector: '[data-testid="ring-callouts"] > g:nth-child(27) polyline',
+          alignX: 'right',
+          alignY: 'bottom',
+        },
+        dx: 140,
+        dy: 150,
       },
     ],
   },
