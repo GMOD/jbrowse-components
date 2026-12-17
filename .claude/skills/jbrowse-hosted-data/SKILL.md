@@ -37,40 +37,11 @@ UCSC database     https://jbrowse.org/ucsc/<db>/config.json
 GenArk accession  https://jbrowse.org/hubs/genark/<GCA|GCF>/<3>/<3>/<3>/<accession>/config.json
 ```
 
-GenArk fans the first nine digits into three directories: `GCA_964188535.1` ->
-`.../genark/GCA/964/188/535/GCA_964188535.1/config.json`. Both are wrapped by
-the `--genome` flag below, so usually you name the assembly and never build the
-URL.
-
-`https://jbrowse.org/ucsc/all.json` is every UCSC assembly in one config, with
-both directions of every pairwise liftOver. Reach for it when a session spans
-two genomes, since both assemblies are then already declared and neither has to
-be resolved at run time. It is a much bigger fetch, so use a per-assembly config
-otherwise.
-
-## Find the assembly
-
-`npx @jbrowse/img list` prints the couple of hundred UCSC databases. The GenArk
-tail is tens of thousands, so search it instead —
-`https://genomes.jbrowse.org/searchIndex.json`, one bare array per assembly:
-
-```
-[accession, commonName, scientificName, assemblyName, assemblyStatus,
- source, taxonId, ncbiStatusBits, year, ucscRank, altAccession]
-```
-
-```bash
-curl -s https://genomes.jbrowse.org/searchIndex.json |
-  jq -r '.[] | select((.[2]|ascii_downcase) | test("ambystoma mexicanum")) |
-         "\(.[0])\t\(.[1])\t\(.[3])"'
-# GCF_040938575.1   axolotl (Mex_15411 2024 refseq)  UKY_AmexF1_1
-```
-
-The accession is the `--genome` name; the config URL follows from the scheme
-above. 7.5 MB, so filter it with `jq` — do not read it into context.
-`source == "ucsc"` means a UCSC db exists for that row; prefer the db name, its
-track set is richer. `ncbiStatusBits & 1` marks NCBI's designated reference for
-the species.
+The `--genome` flag on `@jbrowse/img` and `@jbrowse/capture` wraps both, so
+usually you name the assembly and never build the URL. For the GenArk path's
+digit fan-out, searching the tens of thousands of GenArk assemblies
+(`searchIndex.json`), and `all.json` for a session spanning two genomes, read
+<https://jbrowse.org/jb2/docs/agents_hosted_data.md>.
 
 ## Find the track
 
@@ -92,15 +63,11 @@ one** — a trackId that does not exist opens nothing and reports nothing.
 
 ## Open it
 
+Pass `--genome <name>` to `@jbrowse/img` or `@jbrowse/capture` (the
+`jbrowse-capture` skill). For a link:
+
 ```bash
-## a static image, no browser
-npx @jbrowse/img --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --width 1200 --out out.png
-
-## a link
 npx @jbrowse/capture url --genome hg38 --loc BRCA1 --track hg38-ncbiRefSeqCurated
-
-## the real app, screenshotted once it has drawn
-npx @jbrowse/capture --genome hg38 --loc BRCA1 --track hg38-ncbiRefSeqCurated -o out.png
 ```
 
 The link is a plain
