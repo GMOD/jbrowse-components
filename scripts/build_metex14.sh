@@ -8,7 +8,7 @@
 # not, so the BAMs are what a reader's own pipeline would give. Mates are
 # aligned one read at a time.
 #
-# Requires: curl, gzip (zcat), sra-tools (sam-dump), samtools, hisat2
+# Requires: curl, gzip, sra-tools (sam-dump), samtools, hisat2
 #           (hisat2 and hisat2-build)
 # Usage:    bash build_metex14.sh [outdir]
 #
@@ -19,7 +19,7 @@ set -euo pipefail
 
 work=${1:-metex14_build}
 
-for tool in curl zcat gzip samtools sam-dump hisat2 hisat2-build; do
+for tool in curl gzip samtools sam-dump hisat2 hisat2-build; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -39,7 +39,7 @@ DNA_REGION=CM000669.1:116410800-116415800
 
 if [ ! -f ref/hisat2/chr7.1.ht2 ]; then
   curl -sfo ref/chr7.fa.gz https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr7.fa.gz
-  zcat ref/chr7.fa.gz >ref/chr7.fa
+  gzip -dc ref/chr7.fa.gz >ref/chr7.fa
   samtools faidx ref/chr7.fa
   mkdir -p ref/hisat2
   hisat2-build -p 8 ref/chr7.fa ref/hisat2/chr7 >ref/hisat2/build.log

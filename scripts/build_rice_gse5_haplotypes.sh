@@ -871,7 +871,7 @@ echo "== LD over the 3K indica accessions at GSE5, with the haplotype calls as v
 # triangle; every other variant is '·' there and keeps its position
 # (gse5/ld.ld has every name).
 LD_REGION=chr5:$((WIN_START + off - 6000))-$((WIN_START + off + 14000))
-LEAD_44K=$(zcat rice_gwas.seedwidth.bed.gz | awk -F'\t' 'NR > 1 && $8 != "." && $8 + 0 > best { best = $8 + 0; at = $3; id = $4 } END { print at ":" id }')
+LEAD_44K=$(gzip -dc rice_gwas.seedwidth.bed.gz | awk -F'\t' 'NR > 1 && $8 != "." && $8 + 0 > best { best = $8 + 0; at = $3; id = $4 } END { print at ":" id }')
 if stale rice_gse5.ld.gz.csi "$SCRIPT" gse5/3k_calls.vcf.gz.csi; then
   awk -F'\t' '$5 == "indica" { print $1 }' rice_gse5.3k_samples.tsv >gse5/indica.txt
   bcftools view -S gse5/indica.txt -r "$LD_REGION" gse5/3k_calls.vcf.gz -Ov |

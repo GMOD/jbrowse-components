@@ -265,6 +265,15 @@ for f in scripts:
                   f"`{ln.strip()}`; a re-run fails on the existing trackId")
             failed = True
 
+    # macOS `zcat` is compress(1)'s: it wants a `.Z` name, so on a `.gz` it
+    # errors and the pipe or redirect it feeds gets an empty input.
+    for i, ln in enumerate(lines):
+        code = ln.split("#", 1)[0]
+        if re.search(r"\bzcat\b", code):
+            print(f"FAIL zcat in {f}:{i + 1}: `{ln.strip()}`; macOS zcat "
+                  f"wants a .Z and yields nothing on a .gz, write `gzip -dc`")
+            failed = True
+
     # The scripts write main's config spellings, so every CLI they run must be
     # v5 or later. A stable `jbrowse` on PATH is v4.3.0: its `create` installs
     # an app with no MCScanBlocksAdapter, and it has no make-density or
@@ -1074,7 +1083,7 @@ BASE_TOOLS = {
     "awk", "bash", "cut", "curl", "docker", "find", "flock", "gawk", "git",
     "grep", "gunzip", "gzip", "java", "jq", "make", "md5sum", "mv", "paste",
     "perl", "python3", "sed", "sha256sum", "sort", "tar", "unzip", "uv", "wget", "xargs",
-    "zcat", "apptainer", "singularity", "Rscript", "R",
+    "apptainer", "singularity", "Rscript", "R",
 }
 _registry = json.load(open("website/scripts/api-docs/tutorialInstall.json"))
 BINS_OF = {tool: entry.get("bins", [tool]) for tool, entry in _registry.items()}
@@ -1201,6 +1210,16 @@ for f in scripts:
                 print(f"FAIL {f}: asks for {tool} {got}, below the "
                       f"tutorialInstall.json minVersion {floor}")
                 failed = True
+
+# The same zcat rule for the commands a reader copies off a tutorial or agent
+# page, which run on whatever machine the reader has.
+for page in sorted(glob.glob("website/docs/tutorials/**/*.md", recursive=True)
+                   + glob.glob("website/docs/agents_*.md")):
+    for i, ln in enumerate(open(page).read().split("\n")):
+        if re.search(r"(^|[|;&(]|\$\()\s*zcat\b", ln):
+            print(f"FAIL zcat in {page}:{i + 1}: `{ln.strip()}`; macOS zcat "
+                  f"wants a .Z and yields nothing on a .gz, write `gzip -dc`")
+            failed = True
 
 if failed:
     sys.exit(1)

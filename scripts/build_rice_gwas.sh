@@ -300,23 +300,23 @@ fi
 echo "== audit: the leads, how far the lift moved them, and the panels' genotypes at the indica lead"
 # column 7 is the whole panel's -log10(p), column 8 indica's
 for col in 7:whole 8:indica; do
-  zcat rice_gwas.seedwidth.bed.gz | awk -F'\t' -v c="${col%%:*}" -v label="${col##*:}" '
+  gzip -dc rice_gwas.seedwidth.bed.gz | awk -F'\t' -v c="${col%%:*}" -v label="${col##*:}" '
     NR == FNR { if (FNR > 1) irgsp[$4] = $3; next }
     $c != "." && $c + 0 > best { best = $c + 0; line = $1 ":" $3 " " $4 " -log10(p) " $c; shift = $3 - irgsp[$4] }
     END { printf "  %s-panel lead: %s, %d bp past its IRGSP-1.0 position\n", label, line, shift }' \
     rice_gwas.seedwidth.irgsp.bed -
 done
 for track in seedwidth qtl; do
-  printf '  %s: %s of %s lines lifted\n' "$track" "$(zcat "rice_gwas.$track.bed.gz" | grep -vc '^#')" \
+  printf '  %s: %s of %s lines lifted\n' "$track" "$(gzip -dc "rice_gwas.$track.bed.gz" | grep -vc '^#')" \
     "$(grep -vc '^#' "rice_gwas.$track.irgsp.bed")"
 done
 printf '  of those, %s have no indica p-value, the source file writing NA\n' \
-  "$(zcat rice_gwas.seedwidth.bed.gz | awk -F'\t' 'NR > 1 && $8 == "."' | wc -l)"
+  "$(gzip -dc rice_gwas.seedwidth.bed.gz | awk -F'\t' 'NR > 1 && $8 == "."' | wc -l)"
 for panel in rdp1 3k; do
   printf '  %s: %s samples, %s of %s sites lifted\n' "$panel" "$(bcftools query -l "rice_gwas.$panel.vcf.gz" | wc -l)" \
     "$(bcftools view -H "rice_gwas.$panel.vcf.gz" | wc -l)" "$(bcftools view -H "src/$panel.slice.vcf.gz" | wc -l)"
 done
-lead=$(zcat rice_gwas.seedwidth.bed.gz | awk -F'\t' 'NR > 1 && $8 != "." && $8 + 0 > best { best = $8 + 0; at = $3 } END { print at }')
+lead=$(gzip -dc rice_gwas.seedwidth.bed.gz | awk -F'\t' 'NR > 1 && $8 != "." && $8 + 0 > best { best = $8 + 0; at = $3 } END { print at }')
 echo "  the 44K panel's genotypes at the indica lead (chr5:$lead), by subpopulation and seed width:"
 bcftools query -r "chr5:$lead" -f '[%SAMPLE\t%GT\n]' rice_gwas.rdp1.vcf.gz |
   awk -F'\t' 'NR == FNR { w[$1] = $6 == "" ? "no phenotype" : $6; s[$1] = $4; next }

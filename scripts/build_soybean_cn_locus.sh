@@ -486,7 +486,7 @@ echo "   $(wc -l <runs.tsv) runs"
 echo "== the reads near Rhg1 in each run, aligned to the whole genome"
 # the retrotransposon's site on Williams 82: the unit base after which
 #   Peking's copies hold it
-JUNCTION=$(zcat genes/Peking.gff3.gz | awk -F'\t' -v s="$UNIT_START" '$3 == "insertion" { match($9, /after base [0-9]+/); print s + substr($9, RSTART + 11, RLENGTH - 11); exit }')
+JUNCTION=$(gzip -dc genes/Peking.gff3.gz | awk -F'\t' -v s="$UNIT_START" '$3 == "insertion" { match($9, /after base [0-9]+/); print s + substr($9, RSTART + 11, RLENGTH - 11); exit }')
 # fastq-dump reads the run from the SRA a piece at a time, so -X SPOTS fetches
 #   no more of it than the first SPOTS pairs; --split-spot writes each mate as
 #   its own read; a read is kept if it aligns anywhere near Rhg1

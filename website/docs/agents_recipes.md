@@ -514,8 +514,8 @@ chromosome of each with `asm20` and read the divergence off the `de:f` tag. The
 two genomes may name that chromosome differently, so pick it from each `.fai`:
 
 ```bash
-zcat query.fa.gz | bgzip > q.fa.gz && samtools faidx q.fa.gz
-zcat target.fa.gz | bgzip > t.fa.gz && samtools faidx t.fa.gz
+gzip -dc query.fa.gz | bgzip > q.fa.gz && samtools faidx q.fa.gz
+gzip -dc target.fa.gz | bgzip > t.fa.gz && samtools faidx t.fa.gz
 samtools faidx q.fa.gz "$(sort -k2,2nr q.fa.gz.fai | head -1 | cut -f1)" > q1.fa
 samtools faidx t.fa.gz "$(sort -k2,2nr t.fa.gz.fai | head -1 | cut -f1)" > t1.fa
 minimap2 -cx asm20 t1.fa q1.fa |
