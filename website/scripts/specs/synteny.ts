@@ -2291,8 +2291,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
   // Re-derive the counts with
   //   python3 scripts/orthofinder_window_stats.py wheat \
   //     --row 'tauschii 1 2 3 4 5 6 7' --row 'wheat 4A' --query wheat
-  // The bottom row is a bare scalebar; the pill anchors on the top row's label,
-  // though a `{ view: [0, 1], loc }` anchor now lands on that scalebar.
   {
     mode: 'url',
     name: 'orthofinder_synteny/wheat_4a',
@@ -2325,9 +2323,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     viewportHeight: 640,
-    // By testid: a bare `text: '7'` matches a tick label first. Each arrow
-    // lands just under the tauschii ruler where its bundle leaves: the end of
-    // 5 (left of 6's label), the start of 7, and the X under 4.
+    // Each arrow lands just under the tauschii ruler where its bundle
+    // leaves: the X under 4, the end of 5 and the start of 7.
     annotations: [
       {
         type: 'text',
@@ -2335,13 +2332,12 @@ export const syntenySpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: {
-          selector: '[data-testid="refLabel-4"]',
-          alignX: 'left',
+          view: [0, 0],
+          loc: '4:195,000,000',
           alignY: 'bottom',
-          dx: 55,
-          dy: 45,
+          dy: 48,
         },
-        dx: -60,
+        dx: -100,
         dy: 30,
       },
       {
@@ -2350,10 +2346,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: {
-          selector: '[data-testid="refLabel-6"]',
-          alignX: 'left',
+          view: [0, 0],
+          loc: '5:575,000,000',
           alignY: 'bottom',
-          dx: 6,
           dy: 40,
         },
         dx: -60,
@@ -2365,10 +2360,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: {
-          selector: '[data-testid="refLabel-7"]',
-          alignX: 'left',
+          view: [0, 0],
+          loc: '7:110,000,000',
           alignY: 'bottom',
-          dx: 15,
           dy: 50,
         },
         dx: 80,
@@ -2416,9 +2410,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 300000,
     viewportHeight: 640,
     // The faint durum 1B -> wheat 1A diagonal runs from durum 1B's start to
-    // wheat 1A's; the arrow lands on it a little way down from the top row.
-    // Collapsed rows give a `loc` anchor no tracks area, so it measures off
-    // durum's 1B label.
+    // wheat 1A's; the arrow lands on it 90 px under the durum ruler, which it
+    // crosses under durum 1A's ~463 Mb.
     annotations:
       source === 'orthogroups'
         ? [
@@ -2429,11 +2422,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
               leader: true,
               anchor: {
                 view: [0, 0],
-                selector: '[data-testid="refLabel-1B"]',
-                alignX: 'left' as const,
+                loc: '1A:463,000,000',
                 alignY: 'bottom' as const,
-                dx: -150,
-                dy: 93,
+                dy: 90,
               },
               dx: -60,
               dy: 40,
@@ -2992,7 +2983,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     liveLabel: 'Open the mouse strains at Nnt',
     // 129S1's chain opens a 16,813 bp insertion at mm39 chr13:119,511,998
     // (C57BL/6NJ's 16,392 bp at the same base); the T2T C57BL/6J chain runs
-    // through unbroken. fracY picks the lane: anchor lane, then 52 px each.
+    // through unbroken. Each arrow lands on its strain's lane, at the top of
+    // its genes, where the insertion's wedge opens above it.
     annotations: [
       {
         type: 'text',
@@ -3001,11 +2993,13 @@ export const syntenySpecs: ScreenshotSpec[] = [
         fontSize: 16,
         anchor: {
           trackId: 'mm39_liftOver_multiway',
+          // 129S1/SvImJ
+          lane: 'GCA_921998555.2',
           loc: 'chr13:119,511,998',
-          fracY: 0.2,
+          alignY: 'top',
         },
         dx: 200,
-        dy: 0,
+        dy: -10,
       },
       {
         type: 'text',
@@ -3014,11 +3008,12 @@ export const syntenySpecs: ScreenshotSpec[] = [
         fontSize: 16,
         anchor: {
           trackId: 'mm39_liftOver_multiway',
+          lane: 'GCA_964188535.1',
           loc: 'chr13:119,511,998',
-          fracY: 0.07,
+          alignY: 'top',
         },
         dx: 260,
-        dy: 10,
+        dy: -10,
       },
     ],
   },

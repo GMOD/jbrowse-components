@@ -23,17 +23,14 @@ const HAS_BLOCK = [{ field: 'ack_block', valid: true }]
 const FLOATING_LEGEND = '[data-testid="floating-legend"]'
 
 // Each block's median gene on Arabidopsis chr4, in Mb, from
-// arabidopsis_brapa.blocks: O 1.0, P 6.7, T 8.5, U 14.1. A collapsed row has
-// no tracks area for a `loc` anchor, so each letter measures off the chr4
-// label, which sits at ~1.56 Mb, on the 1400 px frame's ~74.7 px per Mb.
+// arabidopsis_brapa.blocks: O 1.0, P 6.7, T 8.5, U 14.1. Each letter's arrow
+// lands on the chr4 ruler there, just under it.
 const BLOCK_LETTERS = [
   ['O', 1],
   ['P', 6.7],
   ['T', 8.5],
   ['U', 14.1],
 ] as const
-const CHR4_PX_PER_MB = 74.7
-const CHR4_LABEL_MB = 1.56
 
 export const brassicaAckSpecs: ScreenshotSpec[] = [
   {
@@ -134,10 +131,9 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
       fontSize: 18,
       leader: true,
       anchor: {
-        selector: '[data-testid="refLabel-chr4"]',
-        alignX: 'left' as const,
+        view: [0, 0],
+        loc: `chr4:${Math.round(mb * 1_000_000)}`,
         alignY: 'bottom' as const,
-        dx: Math.round(CHR4_PX_PER_MB * (mb - CHR4_LABEL_MB)),
         dy: 20,
       },
       dx: 30,

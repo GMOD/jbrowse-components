@@ -67,21 +67,23 @@ function bovineLocusSpec(
   }
 }
 
-// A red callout with an arrow, anchored at a locus of a track; `fracY` picks
-// the lane or row inside it.
+// A red callout with an arrow at a lane, named by its assembly, under a locus
+// of the view; `alignY: 'top'` lands it where the band above the lane meets
+// the lane's genes.
 const callout = (
   text: string,
   trackId: string,
   loc: string,
-  fracY: number,
+  lane: string,
   dx: number,
   dy: number,
+  alignY?: 'top',
 ): Annotation => ({
   type: 'text',
   text,
   leader: true,
   fontSize: 18,
-  anchor: { trackId, loc, fracY },
+  anchor: { trackId, lane, loc, ...(alignY ? { alignY } : {}) },
   dx,
   dy,
 })
@@ -104,7 +106,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
         'Extra 11 kb, in every lane',
         'bovine_lanes_hspa1a',
         'chr23:27,521,000',
-        0.34,
+        'ANG',
         130,
         -70,
       ),
@@ -127,9 +129,10 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
         'Angus lacks this stretch',
         'bovine_lanes_kit',
         'chr6:70,108,000',
-        0.74,
+        'ANG',
         260,
         30,
+        'top',
       ),
     ],
   },
@@ -167,9 +170,10 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
         "Gaur's lane skips both genes",
         'bovine_lanes_tas2r46',
         'chr5:98,596,000',
-        0.82,
+        'GAU',
         330,
         -20,
+        'top',
       ),
     ],
   },

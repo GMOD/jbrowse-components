@@ -157,10 +157,9 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
     viewportHeight: 944,
     clicksChange: 'close the legend',
     actions: [HIDE_LEGEND],
-    // One callout per side of the contrast: the comb-jelly band, where every
-    // bundle carries many groups, and the solid blue group running from
-    // jellyfish RES14 into amphioxus BFL4. By refLabel testid: a collapsed
-    // row has no tracks area for a `loc` anchor.
+    // One callout per side of the contrast: the comb-jelly band over HCA9,
+    // where every bundle carries many groups, and the solid blue group leaving
+    // jellyfish RES14 for amphioxus BFL4.
     annotations: [
       {
         type: 'text',
@@ -168,11 +167,7 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
         fontSize: 17,
         maxWidth: 600,
         leader: true,
-        anchor: {
-          selector: '[data-testid="refLabel-HCA9"]',
-          alignY: 'top',
-          dy: -55,
-        },
+        anchor: { view: [0, 1], loc: 'HCA9', alignY: 'top', dy: -55 },
         dx: 60,
         dy: -20,
       },
@@ -182,13 +177,7 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
         fontSize: 17,
         maxWidth: 600,
         leader: true,
-        anchor: {
-          selector: '[data-testid="refLabel-BFL4"]',
-          alignX: 'left',
-          alignY: 'top',
-          dx: 25,
-          dy: -60,
-        },
+        anchor: { view: [0, 2], loc: 'RES14', alignY: 'bottom', dy: 78 },
         dx: -60,
         dy: -10,
       },

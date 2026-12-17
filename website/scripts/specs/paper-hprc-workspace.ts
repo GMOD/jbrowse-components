@@ -73,6 +73,9 @@ const view = (
 const DELETION_NODE = 's621574'
 // left of the deletion's middle, so the label centres in the lanes' gap
 const DELETION_LOCUS = 'chr1:196,778,000'
+// the second of the four haplotypes without the 84.7 kb, so the label sits in
+// the middle of their gap
+const DELETION_LANE = 'HG01123.1'
 
 const session = (
   mode: 'auto' | 'force',
@@ -104,7 +107,12 @@ const callouts: Annotation[] = [
     type: 'text',
     text: '84.7 kb deletion',
     fontSize: CALLOUT_FONT,
-    anchor: { trackId: LANES_TRACK, loc: DELETION_LOCUS, fracY: 0.75 },
+    anchor: {
+      trackId: LANES_TRACK,
+      lane: DELETION_LANE,
+      loc: DELETION_LOCUS,
+      alignY: 'bottom',
+    },
   },
   {
     type: 'text',

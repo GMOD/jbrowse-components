@@ -143,9 +143,8 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
     }),
     ...SYNTENY_FRAME,
     // sim_vs_mau.pif: simulans 2R 0-1.62 Mb aligns reversed to mauritiana
-    // 1.75-3.65 Mb, and its blue ribbons cross in an X. A collapsed row has no
-    // tracks area for a `loc` anchor, so the arrow measures to the crossing
-    // off the simulans ruler's 1M label in this fixed 1400 px frame.
+    // 1.75-3.65 Mb, and its blue ribbons cross in an X, under simulans
+    // ~1.23 Mb and 190 px below its ruler.
     annotations: [
       {
         type: 'text',
@@ -154,9 +153,8 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           view: [0, 0],
-          text: '1M',
+          loc: 'chr2R:1,226,000',
           alignY: 'bottom',
-          dx: 131,
           dy: 190,
         },
         dx: -80,

@@ -46,20 +46,15 @@ export function ecoliAvaStack(trackId: string) {
 }
 
 // IAI39's large inversion against NCTC86 crosses the bottom band; the arrow
-// lands where its ribbons cross, under NCTC86's ~1.75 Mb, half a band down.
-// A collapsed row has no tracks area for a `loc` anchor to resolve against,
-// so this measures off the NCTC86 row label; the whole-genome rows fill the
-// fixed ECOLI_AVA_STACK_WIDTH, so the offset holds.
+// lands where its ribbons cross, under NCTC86's ~1.66 Mb, half a band down.
 export const ECOLI_AVA_INVERSION_CALLOUT = {
   type: 'text' as const,
   text: 'Inverted in IAI39',
   leader: true,
   anchor: {
     view: [0, 3],
-    text: 'NCTC86',
-    alignX: 'left' as const,
+    loc: 'chr:1,660,000',
     alignY: 'bottom' as const,
-    dx: 495,
     dy: 55,
   },
   dx: 90,

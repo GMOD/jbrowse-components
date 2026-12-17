@@ -269,12 +269,12 @@ const rowCallout = (
   dy,
 })
 
-// A lane track draws its lanes at fixed heights, so a lane is a fraction of
-// the track; the loc is the reference column the lane's feature sits under.
+// A lane by its assembly; the loc is the reference column the lane's feature
+// sits under.
 const laneCallout = (
   trackId: string,
   loc: string,
-  fracY: number,
+  lane: string,
   text: string,
   dx: number,
   dy: number,
@@ -283,7 +283,7 @@ const laneCallout = (
   text,
   fontSize: 18,
   leader: true,
-  anchor: { trackId, loc, fracY },
+  anchor: { trackId, lane, loc },
   dx,
   dy,
 })
@@ -406,7 +406,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       laneCallout(
         RICE_LANES,
         'chr12:15,862,900',
-        0.65,
+        'Kasalath',
         "PSTOL1, in Kasalath's own sequence",
         220,
         -40,
@@ -414,7 +414,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       laneCallout(
         RICE_LANES,
         'chr12:15,843,000',
-        0.94,
+        'PI653432',
         "PI653432's PSTOL1",
         220,
         -30,
@@ -566,22 +566,32 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
     // the Cer1 is ce11's chrIII:8,852,595-8,861,463
     annotations: [
-      laneCallout(
-        'celegans_minigraph_walks',
-        'chrIII:8,857,000',
-        0.45,
-        'MY2693 skips the Cer1',
-        0,
-        60,
-      ),
-      laneCallout(
-        'celegans_my2693_illumina',
-        'chrIII:8,857,000',
-        0.5,
-        'no reads inside; read pairs span it',
-        -100,
-        0,
-      ),
+      {
+        type: 'text',
+        text: 'MY2693 skips the Cer1',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'celegans_minigraph_walks',
+          loc: 'chrIII:8,857,000',
+          fracY: 0.45,
+        },
+        dx: 0,
+        dy: 60,
+      },
+      {
+        type: 'text',
+        text: 'no reads inside; read pairs span it',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'celegans_my2693_illumina',
+          loc: 'chrIII:8,857,000',
+          fracY: 0.5,
+        },
+        dx: -100,
+        dy: 0,
+      },
     ],
   },
   // ALEN 36977 (ce11) and ten others; the four shortest, 6,480 to 27,047
@@ -724,7 +734,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       laneCallout(
         trackId,
         'chrIII:11,125,000',
-        0.66,
+        'DL238',
         'DL238: no sup-35, no pha-1',
         -150,
         0,

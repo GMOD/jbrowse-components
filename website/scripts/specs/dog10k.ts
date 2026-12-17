@@ -544,9 +544,9 @@ export const dog10kSpecs: ScreenshotSpec[] = [
   // at ~3 px in the page column.
   //
   // RefSeq names the genes LOC607460 (AMY2B) and LOC475395 (RNASE1); the pills
-  // supply the names. They point at the genes, not the columns: no anchor
-  // resolves a matrix column (a variant record anchors on the genomic band,
-  // and `fracX` is the trapezoid's alone), so each pill says which column.
+  // supply the names. Each points at its record's column, in the facet band
+  // that carries it: the duplication in the breed dogs, the insertion in the
+  // wolves.
   {
     mode: 'url',
     name: 'dog10k-diet-genes',
@@ -577,21 +577,29 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'AMY2B duplication: left column',
+        text: 'AMY2B duplication',
         fontSize: 18,
         leader: true,
-        anchor: { trackId: 'canFam4_ncbi_refseq', feature: 'LOC607460' },
-        dx: 230,
-        dy: 30,
+        anchor: {
+          trackId: 'dog10k_diet_svs',
+          row: 'Breed dog',
+          loc: 'chr6:47,375,677',
+        },
+        dx: 260,
+        dy: 0,
       },
       {
         type: 'text',
-        text: 'RNASE1 insertion: right column',
+        text: 'RNASE1 insertion',
         fontSize: 18,
         leader: true,
-        anchor: { trackId: 'canFam4_ncbi_refseq', feature: 'LOC475395' },
-        dx: -200,
-        dy: 30,
+        anchor: {
+          trackId: 'dog10k_diet_svs',
+          row: 'Gray wolf',
+          loc: 'chr15:18,164,072',
+        },
+        dx: 220,
+        dy: 0,
       },
     ],
   },

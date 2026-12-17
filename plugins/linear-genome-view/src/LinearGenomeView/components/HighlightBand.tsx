@@ -18,7 +18,11 @@ const useStyles = makeStyles()(theme => ({
   },
   // a sibling of the band, so a label wider than a narrow band runs past its
   // right edge. No `top`: its static position is the band's top edge, where
-  // the first track's TrackLabel (zIndex 200) would otherwise cover it
+  // the first track's TrackLabel (zIndex 200) would otherwise cover it.
+  // Moving it to the band's top-right was tried 2026-12-16 and declined: a
+  // band at the view's left edge pushed it off-view, it landed under the
+  // hideHeader MiniControls, the SVG export keeps its label at the left, and
+  // ~15 labelled-highlight figures would have moved.
   overlay: {
     position: 'absolute',
     left: 3,
