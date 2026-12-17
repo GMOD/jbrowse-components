@@ -24,10 +24,12 @@
 set -euo pipefail
 
 OUTDIR="${1:-hprc_1000g_build}"
-command -v samtools >/dev/null 2>&1 || {
-  echo "error: 'samtools' not found on PATH" >&2
-  exit 1
-}
+for tool in samtools curl; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "error: '$tool' not found on PATH" >&2
+    exit 1
+  }
+done
 mkdir -p "$OUTDIR"
 OUTDIR="$(cd "$OUTDIR" && pwd)"
 

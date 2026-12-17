@@ -268,6 +268,17 @@ The reads show the same deletion. Every 1000 Genomes individual has a 30x CRAM;
 the tracks here read slices of two of them around _UGT2B17_ and the chr3
 deletion below, cut by
 [`build_cnv_trio_1000g_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_cnv_trio_1000g_slices.sh).
+
+<!-- from: scripts/build_cnv_trio_1000g_slices.sh -->
+
+```bash
+# -C writes CRAM; -T is the GRCh38 reference the 1000 Genomes CRAMs use
+samtools view -C -T GRCh38.fa -o HG00637.UGT2B17.cram \
+  https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241726/HG00637.final.cram \
+  chr4:68440000-68700000
+samtools index HG00637.UGT2B17.cram
+```
+
 HG00637 carries no copy of _UGT2B17_:
 
 ```json addtrack loc=chr4:68,480,000-68,660,000

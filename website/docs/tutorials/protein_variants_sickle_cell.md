@@ -140,6 +140,16 @@ The 1000 Genomes callset is a VCF with a column per genome, which JBrowse draws
 as one row per genome. The track reads a slice of its chr11 file around _HBB_,
 cut by
 [`build_hbb_1000g_slice.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hbb_1000g_slice.sh).
+
+<!-- from: scripts/build_hbb_1000g_slice.sh -->
+
+```bash
+# -r reads only the window over HTTP; -Oz writes bgzipped VCF
+bcftools view -r chr11:5220000-5235000 -Oz -o 1kGP_3202.chr11_HBB.vcf.gz \
+  https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr11.filtered.SNV_INDEL_SV_phased_panel.vcf.gz
+tabix -p vcf 1kGP_3202.chr11_HBB.vcf.gz
+```
+
 The callset holds structural variants too, and three large deletions draw as red
 bars across the window:
 

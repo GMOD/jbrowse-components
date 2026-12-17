@@ -35,16 +35,21 @@ _FGF4_ retrogene leaves at its parent gene. We:
 - the UCSC `liftOver` binary for the OMIA track, which the build script fetches
   itself
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,bcftools,htslib,minimap2 -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,bcftools,htslib,minimap2,twoBitToFa -->
 
 ```bash
 # Debian/Ubuntu
 sudo apt install samtools bcftools tabix minimap2
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge samtools bcftools htslib minimap2
+conda install -c bioconda -c conda-forge samtools bcftools htslib minimap2 \
+  ucsc-twobittofa
+# or Linux x86_64 binaries for the tools apt lacks
+wget -P ~/.local/bin \
+  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/twoBitToFa
+chmod +x ~/.local/bin/twoBitToFa
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,bcftools,htslib,minimap2 -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,bcftools,htslib,minimap2,twoBitToFa -->
 
 The scripts write local files, which [JBrowse Desktop](/docs/quickstart_desktop)
 opens by path and JBrowse Web takes through **Add track**.

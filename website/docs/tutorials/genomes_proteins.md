@@ -220,7 +220,8 @@ To put the two views beside each other, open the arrow beside the dialog's
 Then click the nuclear export signal on the alignment panel's **Motif** row,
 which selects its residues and bands their codons on the gene. With just the
 genome view and the structure side by side, each gets half the window, wide
-enough to read a codon beside the residue it encodes.
+enough to read a codon beside the residue it encodes. Turn on **ClinVar variants
+(NCBI)** in the genome view to see the records under those codons.
 
 <Figure caption="The nuclear export signal clicked on the AlphaFold model's Motif row: its codons band the gene over their ClinVar records, and its residues are outlined on the structure." src="/img/protein/connected.png" />
 

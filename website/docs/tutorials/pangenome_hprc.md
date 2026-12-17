@@ -120,6 +120,17 @@ haplotypes, and the 1000 Genomes Project sequenced it to 30x with Illumina reads
 aligned to GRCh38. The track reads a slice of its CRAM around the window, cut by
 [`build_hprc_1000g_cram_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hprc_1000g_cram_slices.sh):
 
+<!-- from: scripts/build_hprc_1000g_cram_slices.sh -->
+
+```bash
+# -C writes CRAM; -T is the GRCh38 reference the 1000 Genomes CRAMs use
+samtools view -C -T GRCh38.fa -o HG01960.chr1_CFH.cram \
+  https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988961/HG01960.final.cram \
+  chr1:196700001-196890000
+samtools index HG01960.chr1_CFH.cram
+```
+
+
 ```json addtrack loc=chr1:196,740,001-196,850,000
 {
   "trackId": "HG01960_1kg_cram",
