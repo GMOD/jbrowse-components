@@ -7,8 +7,8 @@ digraph agent_routes {
   node [fontname="Helvetica", shape=box, style="rounded,filled", fontsize=13, width=1.75, height=0.42, margin="0.1,0.04", fillcolor="#FFFFFF", color="#555555", penwidth=1.2];
   edge [fontname="Helvetica", fontsize=11, penwidth=1.2, arrowsize=0.7, color="#777777", fontcolor="#444444"];
 
-  node [shape=plaintext, style="", width=1.8, fixedsize=true, fontsize=13, fontname="Helvetica-Bold"];
-  shellLabel   [label="No app\r", fontcolor="#555555"];
+  node [shape=plaintext, style="", width=2.25, fixedsize=true, fontsize=13, fontname="Helvetica-Bold"];
+  shellLabel   [label="Scripted screenshots\r", fontcolor="#555555"];
   webLabel     [label="JBrowse Web\r", fontcolor="#8A3357"];
   desktopLabel [label="JBrowse Desktop\r", fontcolor="#33488A"];
 
