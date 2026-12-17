@@ -41,12 +41,12 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
       { type: 'box', anchor: A1A_BLOCK },
       {
         type: 'text',
-        text: 'A1a: one sponge chromosome',
+        text: 'One group, one chromosome in each animal',
         fontSize: 18,
         leader: true,
         anchor: { ...A1A_BLOCK, alignY: 'top' },
-        dx: 10,
-        dy: -400,
+        dx: 60,
+        dy: -110,
       },
     ],
   },
@@ -80,6 +80,27 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 900,
     viewportHeight: 870,
+    // Both pills sit in the empty RES11-RES15 x EMU2 cells.
+    annotations: [
+      {
+        type: 'text',
+        text: 'RES10: J1 and Qa, fused in the jellyfish',
+        fontSize: 17,
+        leader: true,
+        anchor: { hLoc: 'RES10', vLoc: 'EMU2', alignX: 'right' },
+        dx: 60,
+        dy: 90,
+      },
+      {
+        type: 'text',
+        text: 'EMU23: J2 and K, fused in the sponge',
+        fontSize: 17,
+        leader: true,
+        anchor: { vLoc: 'EMU23', alignY: 'bottom' },
+        dx: 0,
+        dy: 70,
+      },
+    ],
   },
   {
     mode: 'url',
@@ -129,5 +150,39 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
     viewportHeight: 944,
     clicksChange: 'close the legend',
     actions: [HIDE_LEGEND],
+    // One callout per side of the contrast: the comb-jelly band, where every
+    // bundle carries many groups, and the solid blue group running from
+    // jellyfish RES14 into amphioxus BFL4. By refLabel testid: a collapsed
+    // row has no tracks area for a `loc` anchor.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Comb jellies: each chromosome mixes many groups',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          selector: '[data-testid="refLabel-HCA9"]',
+          alignY: 'top',
+          dy: -55,
+        },
+        dx: 60,
+        dy: -20,
+      },
+      {
+        type: 'text',
+        text: 'Jellyfish to sponge: one group, one chromosome',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          selector: '[data-testid="refLabel-BFL4"]',
+          alignX: 'left',
+          alignY: 'top',
+          dx: 25,
+          dy: -60,
+        },
+        dx: -60,
+        dy: -10,
+      },
+    ],
   },
 ]

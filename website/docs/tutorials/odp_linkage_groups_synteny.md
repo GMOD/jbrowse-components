@@ -290,7 +290,7 @@ axis. In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
 }
 ```
 
-<Figure caption="Jellyfish against sponge as a dotplot, each ortholog colored by its linkage group." src="/img/linkage_groups/alg_dotplot_res_emu.png" />
+<Figure caption="Jellyfish against sponge, each ortholog colored by its ancient linkage group. Each colored block sits on one chromosome in each animal; grey dots are orthologs outside any group." src="/img/linkage_groups/alg_dotplot_res_emu.png" />
 
 ## Narrow the dotplot to two fusions
 
@@ -330,7 +330,7 @@ orthologs that have a group, so the legend names only the four drawn:
 }
 ```
 
-<Figure caption="Three jellyfish chromosomes against three sponge chromosomes, orthologs colored by linkage group." src="/img/linkage_groups/alg_fusions.png" />
+<Figure caption="Three jellyfish chromosomes against three sponge chromosomes. Jellyfish RES10 carries J1 and Qa, which sit on two separate sponge chromosomes; sponge EMU23 carries J2 and K, which sit on two separate jellyfish chromosomes." src="/img/linkage_groups/alg_fusions.png" />
 
 ## Stack the genomes, ribbons colored by linkage group
 
@@ -412,7 +412,7 @@ Each setting in the session has a menu route except `render` and the
 }
 ```
 
-<Figure caption="The genomes in the paper's order, ribbons colored by linkage group, solid on significantly paired chromosomes and faint elsewhere." src="/img/linkage_groups/alg_stack.png" />
+<Figure caption="The genomes in the paper's order, ribbons colored by linkage group, solid on significantly paired chromosomes. From the jellyfish down through amphioxus and both sponges, each group runs as one solid bundle between single chromosomes; in the two comb jellies every chromosome carries a mix of groups." src="/img/linkage_groups/alg_stack.png" />
 
 ## Reproduce it end to end
 
