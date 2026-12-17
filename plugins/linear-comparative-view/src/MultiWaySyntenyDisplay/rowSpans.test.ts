@@ -1,0 +1,345 @@
+import { setConf } from '@jbrowse/core/configuration'
+import { SimpleFeature } from '@jbrowse/core/util'
+import { when } from 'mobx'
+
+import { NO_OPS } from './alignmentOps.ts'
+import { laneHeaderMenuItems } from './menus.ts'
+import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
+
+import type { MultiWaySyntenyDisplayModel } from './model.ts'
+
+const A = 'volvox'
+const B = 'volvox_random'
+const C = 'volvox_ins'
+
+// 0-based half-open, as the locstrings in SPANS read
+const ANCHOR = { refName: 'ctgA', start: 1000, end: 3000 }
+const B_SPAN = { refName: 'ctgB', start: 5000, end: 9000 }
+const C_SPAN = { refName: 'ctgC', start: 100, end: 1100 }
+const SPANS = {
+  [A]: 'ctgA:1,001-3,000',
+  [B]: 'ctgB:5,001-9,000',
+  [C]: 'ctgC:101-1,100',
+}
+
+/** an anchor record placing `lane`, or a pair link when `anchorRef` is a lane's */
+function record(
+  id: string,
+  [refName, start, end]: [string, number, number],
+  [assemblyName, mateRef, mateStart, mateEnd]: [string, string, number, number],
+  strand = 1,
+) {
+  return new SimpleFeature({
+    uniqueId: id,
+    refName,
+    start,
+    end,
+    strand,
+    mate: { assemblyName, refName: mateRef, start: mateStart, end: mateEnd },
+  })
+}
+
+async function spannedDisplay({
+  spans = SPANS,
+  features = [
+    record('a1', ['ctgA', 1200, 1800], [B, 'ctgB', 5200, 5800]),
+    record('a2', ['ctgA', 2000, 2600], [B, 'ctgB', 7000, 7600]),
+  ],
+  region = { start: 0, end: 50_000 },
+  bpPerPx = 10,
+  offsetPx = 0,
+}: {
+  spans?: Record<string, string>
+  features?: SimpleFeature[]
+  region?: { start: number; end: number }
+  bpPerPx?: number
+  offsetPx?: number
+} = {}) {
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: [A, B, C],
+    geneTracks: [],
+    rpc: () => new Promise(() => {}),
+  })
+  const view = display.lgv
+  view.setDisplayedRegions([{ refName: 'ctgA', ...region, assemblyName: A }])
+  view.zoomTo(bpPerPx)
+  view.scrollTo(offsetPx)
+  setConf(display, ['rows', 'spans'], spans)
+  setConf(display, ['rows', 'sort'], [B, C])
+  display.setFeatures(features)
+  // every record here is in view once the view's settled blocks catch up
+  await when(() => display.visibleGroups.length === features.length, {
+    timeout: 5000,
+  })
+  await settled(display)
+  return display
+}
+
+/** the lane frames hold the span decisions, which the autorun installs */
+async function settled(display: MultiWaySyntenyDisplayModel) {
+  await when(
+    () =>
+      display.rowAssemblies.every(lane =>
+        display.isSpannedLane(lane)
+          ? display.laneDecisions.get(lane) ===
+            display.rowSpanDecisions.get(display.laneKey(lane))
+          : true,
+      ) && display.laneDecisions.size > 0,
+    { timeout: 5000 },
+  )
+}
+
+function laneOf(display: MultiWaySyntenyDisplayModel, name: string) {
+  return display.laneStack.lanes.find(lane => lane.assemblyName === name)!
+}
+
+/** a stack px span on screen, as `viewMap` draws it */
+function onScreen(display: MultiWaySyntenyDisplayModel, [a, b]: number[]) {
+  const { scale, offset } = display.viewMap
+  return [scale * a! + offset, scale * b! + offset] as const
+}
+
+/** where a lane draws `[start, end)` of its contig on screen */
+function screenSpan(
+  display: MultiWaySyntenyDisplayModel,
+  name: string,
+  { refName, start, end }: { refName: string; start: number; end: number },
+) {
+  const span = laneOf(display, name).spanOf(refName, start, end)
+  expect(span).toBeDefined()
+  return onScreen(display, span!)
+}
+
+function expectOneSheet(display: MultiWaySyntenyDisplayModel) {
+  const anchor = screenSpan(display, A, ANCHOR)
+  const b = screenSpan(display, B, B_SPAN)
+  const c = screenSpan(display, C, C_SPAN)
+  const bpPerPx = display.lgv.bpPerPx
+  // each row's drawn length over its bp is the anchor's
+  expect((anchor[1] - anchor[0]) * bpPerPx).toBeCloseTo(2000, 6)
+  expect((b[1] - b[0]) * bpPerPx).toBeCloseTo(4000, 6)
+  expect((c[1] - c[0]) * bpPerPx).toBeCloseTo(1000, 6)
+  // and every left edge is the anchor span's
+  expect(b[0]).toBeCloseTo(anchor[0], 6)
+  expect(c[0]).toBeCloseTo(anchor[0], 6)
+  return anchor[0]
+}
+
+test('two rows of different length draw at the anchor bp per px, left edges together, at two zooms and after a pan', async () => {
+  const display = await spannedDisplay()
+  const view = display.lgv
+  expect(expectOneSheet(display)).toBeCloseTo(1000 / 10 - view.offsetPx, 6)
+
+  view.zoomTo(4)
+  expectOneSheet(display)
+
+  view.horizontalScroll(150)
+  const left = expectOneSheet(display)
+  expect(left).toBeCloseTo(1000 / view.bpPerPx - view.offsetPx, 6)
+})
+
+test('a row longer than the anchor span draws past it, and its fetch window covers it there', async () => {
+  const display = await spannedDisplay({
+    features: [
+      record('a1', ['ctgA', 1200, 1800], [B, 'ctgB', 5200, 5800]),
+      // B's last kilobase, past the anchor span's end on screen
+      record('a2', ['ctgA', 2400, 2900], [B, 'ctgB', 8200, 8900]),
+    ],
+  })
+  const anchorEnd = screenSpan(display, A, ANCHOR)[1]
+  const tail = screenSpan(display, B, {
+    refName: 'ctgB',
+    start: 8000,
+    end: 9000,
+  })
+  expect(tail[0]).toBeGreaterThan(anchorEnd - 1e-6)
+  expect(tail[1] - tail[0]).toBeCloseTo(1000 / display.lgv.bpPerPx, 6)
+  // the record placed there draws, its lane end past the anchor span too
+  const placed = laneOf(display, B).placements.get(
+    display.groups.find(g => g.feature.id() === 'a2')!.key,
+  )
+  expect(onScreen(display, placed!.spans[0]!)[1]).toBeGreaterThan(anchorEnd)
+
+  const [region] = display.laneWindows.get(B)!.regions
+  expect(region!.refName).toBe('ctgB')
+  expect(region!.start).toBeLessThanOrEqual(B_SPAN.start)
+  expect(region!.end).toBeGreaterThanOrEqual(B_SPAN.end)
+})
+
+// HG00133#1's PIF rows at the amylase locus (amylaseLanes.test.ts), on the
+// test session's names: a 94 kb deletion and a reversed copy against the anchor
+const AMY = [
+  [103_500_000, 103_620_893, 103_648_773, 103_769_666, 1],
+  [103_715_097, 103_732_624, 103_769_666, 103_787_184, 1],
+  [103_715_097, 103_732_624, 103_862_188, 103_879_705, -1],
+  [103_619_297, 103_620_893, 103_879_705, 103_881_330, -1],
+  [103_732_641, 103_800_000, 103_881_330, 103_948_689, 1],
+] as const
+
+async function amylaseDisplay(spans: Record<string, string>) {
+  const display = await spannedDisplay({
+    spans,
+    features: AMY.map(([s, e, ms, me, strand], i) =>
+      record(`amy${i}`, ['ctgA', s, e], [B, 'CM090045.1', ms, me], strand),
+    ),
+    region: { start: 103_000_000, end: 104_500_000 },
+    bpPerPx: 400,
+    offsetPx: 500_000 / 400,
+  })
+  await when(() => display.laneDecisions.get(B) !== undefined, {
+    timeout: 5000,
+  })
+  return display
+}
+
+test('a spanned row opens no hole and states no change where its records would give both', async () => {
+  const unspanned = await amylaseDisplay({})
+  expect(unspanned.laneOpenings(B, 'CM090045.1').length).toBeGreaterThan(0)
+  expect(laneOf(unspanned, B).holes.length).toBeGreaterThan(0)
+  const before = unspanned.laneHeaderRows.find(r => r.assemblyName === B)!
+  expect(before.changes?.text).toMatch(/deletion|insertion|replaced|inver/)
+
+  const display = await amylaseDisplay({
+    [A]: 'ctgA:103,500,001-103,800,000',
+    [B]: 'CM090045.1:103,648,774-103,948,689',
+  })
+  expect(display.laneOpenings(B, 'CM090045.1')).toEqual([])
+  expect(display.laneChanges(B, 'CM090045.1')).toEqual([])
+  expect(laneOf(display, B).holes).toEqual([])
+  const row = display.laneHeaderRows.find(r => r.assemblyName === B)!
+  expect(row.changes).toBeUndefined()
+  expect(row.repeats).toBeUndefined()
+  expect(row.alsoOn).toBeUndefined()
+  expect(display.repeatNotice).toBeUndefined()
+})
+
+test('nothing draws outside a span, the anchor row included', async () => {
+  const display = await spannedDisplay({
+    features: [
+      // reaches past both ends of the anchor's span and of B's
+      record('wide', ['ctgA', 500, 3500], [B, 'ctgB', 4500, 9500]),
+      // on screen, but wholly past B's span
+      record('past', ['ctgA', 2800, 2900], [B, 'ctgB', 9500, 9800]),
+    ],
+  })
+  const anchor = screenSpan(display, A, ANCHOR)
+  const b = screenSpan(display, B, B_SPAN)
+  const within = (span: readonly number[], [lo, hi]: readonly number[]) => {
+    const [x0, x1] = onScreen(display, span as number[])
+    expect(Math.min(x0, x1)).toBeGreaterThanOrEqual(lo! - 1e-6)
+    expect(Math.max(x0, x1)).toBeLessThanOrEqual(hi! + 1e-6)
+  }
+  const key = display.groups[0]!.key
+  for (const [name, edges] of [
+    [A, anchor],
+    [B, b],
+  ] as const) {
+    const lane = laneOf(display, name)
+    expect(lane.baseline.length).toBeGreaterThan(0)
+    for (const span of lane.baseline) {
+      within(span, edges)
+    }
+    for (const span of lane.placements.get(key)!.spans) {
+      within(span, edges)
+    }
+  }
+  const past = display.groups.find(g => g.feature.id() === 'past')!.key
+  expect(laneOf(display, B).placements.has(past)).toBe(false)
+  // a gene reaching past B's span is cut to it, and one wholly outside is not placed
+  within(laneOf(display, B).spanOf('ctgB', 0, 20_000)!, b)
+  expect(laneOf(display, B).spanOf('ctgB', 9500, 9900)).toBeUndefined()
+  expect(laneOf(display, A).spanOf('ctgA', 3500, 3900)).toBeUndefined()
+})
+
+test('a row no anchor record places still draws, and its neighbour ribbons do', async () => {
+  const display = await spannedDisplay()
+  // C is placed by no anchor record
+  expect(display.groups.every(g => !g.mates.has(C))).toBe(true)
+  expect(display.rowAssemblies).toEqual([B, C])
+  const c = laneOf(display, C)
+  expect(c.frame?.refName).toBe('ctgC')
+  expect(c.baseline.length).toBeGreaterThan(0)
+  expect(display.laneWindows.get(C)).toBeDefined()
+
+  const specs = display.laneLinksFetchSpecs
+  expect(specs.map(s => [s.assemblyName, s.lowerAssembly])).toEqual([[B, C]])
+  const forward = record('L1', ['ctgB', 5500, 6000], [C, 'ctgC', 200, 700])
+  const reversed = record(
+    'L2',
+    ['ctgB', 7000, 7300],
+    [C, 'ctgC', 800, 1100],
+    -1,
+  )
+  const held = new Map([
+    [
+      specs[0]!.lane,
+      { key: specs[0]!.key, ops: NO_OPS, links: [forward, reversed] },
+    ],
+  ])
+  display.setLaneLinks(held, heldSpecs(held), display.anchorAssemblyName)
+  expect(
+    display.ribbonGeometry.targets.flatMap(t =>
+      'linkId' in t ? [t.linkId] : [],
+    ),
+  ).toEqual(['L1', 'L2'])
+})
+
+test('a reversed row draws its span right to left from the anchor span left edge', async () => {
+  const display = await spannedDisplay({
+    spans: { ...SPANS, [C]: 'ctgC:101-1,100[rev]' },
+  })
+  const anchor = screenSpan(display, A, ANCHOR)
+  const c = laneOf(display, C)
+  expect(c.frame!.flipped).toBe(true)
+  const bpPerPx = display.lgv.bpPerPx
+  // in the interval's own order: its first base 1 kb right of its last,
+  // which sits at the anchor span's left edge
+  const [firstX, lastX] = onScreen(display, c.spanOf('ctgC', 100, 1100)!)
+  expect(lastX).toBeCloseTo(anchor[0], 6)
+  expect(firstX).toBeCloseTo(anchor[0] + 1000 / bpPerPx, 6)
+})
+
+test('votes, pins, freeze and flip leave a spanned row where its span puts it, and its menu offers none of them', async () => {
+  const display = await spannedDisplay()
+  const decided = display.laneDecisions.get(B)
+  display.setLanesFrozen(true)
+  display.flipLane(B)
+  display.pinLane(B, { refName: 'ctgB', at: 7000 })
+  display.setLaneDragPx(B, 40)
+  display.nudgeLane(B, 40)
+  display.setFeatures([
+    record('moved', ['ctgA', 1200, 1800], [B, 'ctgB', 8200, 8800]),
+  ])
+  await settled(display)
+  expect(display.laneDecisions.get(B)).toBe(decided)
+  expect(display.laneDragPx.size).toBe(0)
+  const lane = laneOf(display, B)
+  expect(display.slidableLaneAt(lane.glyphTop + 1 - display.scrollTop)).toBe(
+    undefined,
+  )
+  const labels = laneHeaderMenuItems(display, lane).map(item =>
+    'label' in item ? item.label : '',
+  )
+  expect(labels).not.toContain('Flip lane')
+  expect(labels).not.toContain('Re-align lane')
+  expect(labels.filter(label => /^(Show|Unpin) /.test(label))).toEqual([])
+})
+
+test('a malformed span is reported in the notices, and draws as no span', async () => {
+  const display = await spannedDisplay({
+    spans: { [B]: 'ctgB:9,000-1', [C]: 'nonsense' },
+  })
+  expect(display.notices).toEqual([
+    expect.stringMatching(/^rows\.spans\.volvox_random: /),
+    expect.stringMatching(/^rows\.spans\.volvox_ins: /),
+  ])
+  expect(display.isSpannedLane(B)).toBe(false)
+  expect(() => display.laneStack).not.toThrow()
+})
+
+test('with no spans nothing reads one', async () => {
+  const { display } = createDisplayWithSession()
+  expect(display.rowSpans.size).toBe(0)
+  expect(display.spannedLanes).toEqual([])
+  expect(display.notices).toEqual([])
+})

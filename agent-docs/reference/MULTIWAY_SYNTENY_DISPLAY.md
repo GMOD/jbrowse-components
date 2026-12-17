@@ -31,6 +31,13 @@ alignment empties one lane.
 - A gene draws the one transcript the feature track's `representative` draws, so
   a lane's introns, label and hole cuts sit on it.
 - Strand is the record's, never the drawn twist.
+- A lane `rows.spans` names (`rowSpans.ts`) skips all of this. Its decision is
+  fixed, rung 1 with its span's first base on the anchor span's (or the
+  displayed region's) start, and it goes in through the `frozen` path, so no
+  vote, pin, freeze or slide moves it. Its frame carries the span, and
+  `frameReach` and `frameSegments` cut what it draws to that span. It opens no
+  hole and states no change (`laneIndelViews`). It draws a row whether or not
+  a record places it.
 
 ## What the changes chip may say
 

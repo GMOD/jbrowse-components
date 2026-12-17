@@ -1,6 +1,7 @@
 import {
   ConfigurationReference,
   getConf,
+  readConfObject,
   setConf,
 } from '@jbrowse/core/configuration'
 import { COMPUTES_FROM_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
@@ -282,6 +283,11 @@ import {
 import { REPEAT_NOTICE, showsRepeatNotice } from './repeatNotice.ts'
 import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
 import { RIBBON_OPACITY } from './ribbonPaint.ts'
+import {
+  decideWithRowSpans,
+  rowSpanProblems,
+  rowSpanViews,
+} from './rowSpans.ts'
 import { headerDeclaresHaplotypeLanes } from './sourceShape.ts'
 import {
   ticksUnelectedMatches,
@@ -349,6 +355,7 @@ import type {
 } from './multiwayRenderTypes.ts'
 import type { AssemblyDescription } from '@jbrowse/core/PluginManager'
 import type {
+  AnyConfigurationModel,
   AnyTrackConfig,
   TrackConfigEntry,
 } from '@jbrowse/core/configuration'
@@ -912,7 +919,6 @@ export function stateModelFactory(
     .views(laneGroupViews)
     .views(filedGroupViews)
     .views(laneGroupListViews)
-    .views(laneIndelViews)
     .views(self => ({
       /** #getter */
       get ribbonColorAttributes(): string[] {
@@ -1164,6 +1170,24 @@ export function stateModelFactory(
         })
       },
     }))
+    .views(rowSpanViews)
+    .views(self => {
+      const superConfigProblemsOf = self.configProblemsOf
+      return {
+        /**
+         * #method
+         * the schema's rules, then each `rows.spans` value that does not
+         * read as a locstring with a start and an end
+         */
+        configProblemsOf(conf: AnyConfigurationModel): string[] {
+          return [
+            ...superConfigProblemsOf(conf),
+            ...rowSpanProblems(readConfObject(conf, ['rows', 'spans'])),
+          ]
+        },
+      }
+    })
+    .views(laneIndelViews)
     .views(laneSourceViews)
     .views(laneFetchViews)
     .views(laneDomainViews)
@@ -1653,7 +1677,9 @@ export function stateModelFactory(
        * #method
        * at the settled view, as `fitGroups` are cut to it: which group is the
        * pivot and what the hold test counts are judged in it. A lane in
-       * `frozen` keeps its frozen decision
+       * `frozen` keeps its frozen decision, and a spanned lane its
+       * `rowSpanDecisions` one, which the lane below votes against as it
+       * would a frozen one
        */
       settledLaneDecisions({
         previous,
@@ -1663,18 +1689,22 @@ export function stateModelFactory(
         frozen: ReadonlyMap<string, LaneDecision>
       }) {
         const { coarseOffsetPx, coarseBpPerPx } = self.lgv
-        return decideLanesOn(
-          self.anchorStageAt(coarseOffsetPx, coarseBpPerPx),
-          {
-            groups: self.fitGroups,
-            assemblyNames: self.rowAssemblies,
-            anchorRow: self.anchorRow,
-            vsAnchor: readsCopies(self.laneField),
-            previous,
-            frozen,
-            pins: self.pinsInForce,
-            openingsOf: self.laneOpenings,
-          },
+        return decideWithRowSpans(
+          self.rowAssemblies,
+          self.laneKey,
+          self.rowSpanDecisions,
+          frozen,
+          held =>
+            decideLanesOn(self.anchorStageAt(coarseOffsetPx, coarseBpPerPx), {
+              groups: self.fitGroups,
+              assemblyNames: self.rowAssemblies,
+              anchorRow: self.anchorRow,
+              vsAnchor: readsCopies(self.laneField),
+              previous,
+              frozen: held,
+              pins: self.pinsInForce,
+              openingsOf: self.laneOpenings,
+            }),
         )
       },
     }))
@@ -1692,6 +1722,9 @@ export function stateModelFactory(
         self.frozenLanes = { ...self.frozenLanes!, decisions }
       }
       function setLaneDragPx(assemblyName: string, dxPx: number | undefined) {
+        if (dxPx !== undefined && self.isSpannedLane(assemblyName)) {
+          return
+        }
         const next = new Map(self.laneDragPx)
         if (dxPx === undefined) {
           next.delete(assemblyName)
@@ -1720,7 +1753,12 @@ export function stateModelFactory(
       }
       function nudgeLane(assemblyName: string, dxPx: number) {
         const base = self.laneDecisions.get(assemblyName)
-        if (self.lanesFrozen && base && dxPx !== 0) {
+        if (
+          self.lanesFrozen &&
+          base &&
+          dxPx !== 0 &&
+          !self.isSpannedLane(assemblyName)
+        ) {
           const nudged = nudgeDecision(
             base,
             dxPx,
@@ -2152,6 +2190,7 @@ export function stateModelFactory(
        */
       laneStackAt(width: number): LaneStack {
         const { assemblyManager } = getSession(self)
+        const { anchorSpan } = self
         const heldAssembly = (assemblyName: string) =>
           self.holdsAssembly(assemblyName)
             ? assemblyManager.get(laneGenome(assemblyName))
@@ -2179,6 +2218,11 @@ export function stateModelFactory(
             geometry: self.stackGeometry,
             pastHalfway: self.laneMotionHalfway,
             labelOf: assemblyName => self.laneLabel(assemblyName),
+            anchorSpan: anchorSpan && {
+              refName: self.anchorCanon(anchorSpan.refName),
+              start: anchorSpan.start,
+              end: anchorSpan.end,
+            },
           },
         )
       },
@@ -2280,9 +2324,13 @@ export function stateModelFactory(
        * #method
        * the stretch of a lane's contig from the first to the last base its
        * records match to the settled window, inside its frame; a gene
-       * lane's frame
+       * lane's frame; a spanned lane's span
        */
       laneMatchedOf(lane: Lane) {
+        const span = lane.frame?.span
+        if (span) {
+          return span
+        }
         const region = laneRegion(lane)
         const own = this.groupsOfLane.get(lane.assemblyName) ?? []
         const aligned = own.some(group => !isNamedRecord(group.feature))
@@ -2330,10 +2378,17 @@ export function stateModelFactory(
       /**
        * #getter
        * the line beside the key, where one side of a shown lane pair has
-       * repeated sequence without a ribbon
+       * repeated sequence without a ribbon; a pair with a spanned lane
+       * raises none
        */
       get repeatNotice() {
-        return showsRepeatNotice(self.lanePairs, this.pairLinks)
+        return showsRepeatNotice(
+          self.lanePairs.filter(
+            ({ upper, lower }) =>
+              !self.isSpannedLane(upper) && !self.isSpannedLane(lower),
+          ),
+          this.pairLinks,
+        )
           ? REPEAT_NOTICE
           : undefined
       },
@@ -3673,7 +3728,8 @@ export function stateModelFactory(
       },
       /**
        * #method
-       * `y` is container-relative; undefined unless the lanes are frozen
+       * `y` is container-relative; undefined unless the lanes are frozen,
+       * and over a spanned lane
        */
       slidableLaneAt(y: number): string | undefined {
         const oy = y + self.scrollTop
@@ -3686,7 +3742,8 @@ export function stateModelFactory(
                 oy <= lane.glyphTop + glyphHeight + self.geneLabelPx,
             )
           : undefined
-        return lane?.frame ? lane.assemblyName : undefined
+        // a span places its lane, so a slide would not move it
+        return lane?.frame && !lane.frame.span ? lane.assemblyName : undefined
       },
       /**
        * #method

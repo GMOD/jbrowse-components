@@ -54,16 +54,18 @@ export function rowsReadAgainstAnchor(
  * The fetches beyond the anchor's that its records call for: each adjacent
  * lane pair's alignments, or each mate lane's own rows of a gene table, which a
  * star indexes on its anchor alone and lanes read against the anchor never
- * draw
+ * draw. With `spanned` (`rows.spans`), the lane pairs whether or not the
+ * anchor's window holds a record
  */
 export function laneFetchesFor(
   features: readonly Feature[],
   rowsVsAnchor: boolean,
   starAnchor: string | undefined,
+  spanned = false,
 ) {
   const named = features.some(isNamedRecord)
   return {
-    lanePairs: features.length > 0 && !named && !rowsVsAnchor,
+    lanePairs: (features.length > 0 || spanned) && !named && !rowsVsAnchor,
     laneRows: named && starAnchor === undefined && !rowsVsAnchor,
   }
 }

@@ -45,6 +45,7 @@ import type { Placeless } from './laneHeader.ts'
 import type { LanePin } from './lanePins.ts'
 import type { LaneChoice } from './laneSelection.ts'
 import type { FetchRegion } from './layoutMultiWay.ts'
+import type { rowSpanViews } from './rowSpans.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 /**
@@ -64,7 +65,12 @@ export interface HeldLaneOrder {
  * blocks its settled viewport shows
  */
 export interface LaneRowFrame {
-  displayedRegions: readonly { assemblyName: string; refName: string }[]
+  displayedRegions: readonly {
+    assemblyName: string
+    refName: string
+    start: number
+    end: number
+  }[]
   settledDynamicBlocks: readonly {
     refName: string
     start: number
@@ -206,32 +212,48 @@ export function laneGroupListViews(self: ReturnType<typeof filedGroupViews>) {
   }
 }
 
-export function laneIndelViews(self: ReturnType<typeof laneGroupListViews>) {
+type RowSpans = ReturnType<typeof rowSpanViews>
+
+export type LaneIndelHost = ReturnType<typeof laneGroupListViews> &
+  Pick<RowSpans, 'spannedOrNone'>
+
+export function laneIndelViews(self: LaneIndelHost) {
   return {
     /**
      * #getter
      * each lane's holes on the strand it is drawn on, where `laneIndels`
-     * finds the anchor's side of a gap longer than the lane's
+     * finds the anchor's side of a gap longer than the lane's; none on a
+     * spanned lane
      */
-    get laneOpenings() {
-      return self.laneIndels.openings
+    get laneOpenings(): ReturnType<typeof laneIndelsOf>['openings'] {
+      const { openings } = self.laneIndels
+      return (assemblyName, refName, reversed) =>
+        self.spannedOrNone(assemblyName, () =>
+          openings(assemblyName, refName, reversed),
+        )
     },
     /**
      * #getter
      * each lane's deletions, insertions, stretches replaced and inversions
      * as its records state them, read first on the strand it is drawn on,
-     * for the header
+     * for the header; none on a spanned lane
      */
-    get laneChanges() {
-      return self.laneIndels.changes
+    get laneChanges(): ReturnType<typeof laneIndelsOf>['changes'] {
+      const { changes } = self.laneIndels
+      return (assemblyName, refName, reversed) =>
+        self.spannedOrNone(assemblyName, () =>
+          changes(assemblyName, refName, reversed),
+        )
     },
     /**
      * #getter
      * each lane's array records, stretches whose copies its records pair
-     * with none of the anchor's, for the header
+     * with none of the anchor's, for the header; none on a spanned lane
      */
-    get laneRepeats() {
-      return self.laneIndels.repeats
+    get laneRepeats(): ReturnType<typeof laneIndelsOf>['repeats'] {
+      const { repeats } = self.laneIndels
+      return (assemblyName, refName) =>
+        self.spannedOrNone(assemblyName, () => repeats(assemblyName, refName))
     },
   }
 }
@@ -264,15 +286,23 @@ export function laneSourceViews(self: LaneSourceHost) {
 
 export function laneFetchViews(
   self: Pick<LaneRowInputs, 'starAnchor' | 'features'> &
-    ReturnType<typeof laneSourceViews>,
+    ReturnType<typeof laneSourceViews> &
+    Pick<RowSpans, 'spannedLanes'>,
 ) {
   return {
     /**
      * #getter
-     * the fetches beyond the anchor's that its records call for
+     * the fetches beyond the anchor's that its records call for; spanned
+     * lanes fetch their pairs' records even where the anchor's window holds
+     * none
      */
     get laneFetchKinds() {
-      return laneFetchesFor(self.features, self.rowsVsAnchor, self.starAnchor)
+      return laneFetchesFor(
+        self.features,
+        self.rowsVsAnchor,
+        self.starAnchor,
+        self.spannedLanes.length > 0,
+      )
     },
   }
 }
@@ -408,15 +438,19 @@ export function unalignedLaneViews(self: UnalignedLaneHost) {
 
 export function placelessLaneViews(
   self: Pick<LaneRowInputs, 'laneKey' | 'windowDeletions'> &
-    ReturnType<typeof unalignedLaneViews>,
+    ReturnType<typeof unalignedLaneViews> &
+    Pick<RowSpans, 'isSpannedLane'>,
 ) {
   return {
     /**
      * #method
      * why a lane the window shows none of draws a row, or undefined where it
-     * draws none
+     * draws none or a span sets it
      */
     placelessOf(assemblyName: string): Placeless | undefined {
+      if (self.isSpannedLane(assemblyName)) {
+        return undefined
+      }
       const key = self.laneKey(assemblyName)
       const spanning = self.windowDeletions.filter(
         d => self.laneKey(d.assemblyName) === key,
@@ -453,7 +487,8 @@ export type LaneRowAssemblyHost = Pick<
   Pick<LaneDomain, 'domain'> &
   Pick<ReturnType<typeof laneFetchViews>, 'laneFetchKinds'> &
   LaneSelection &
-  Pick<ReturnType<typeof unalignedLaneViews>, 'unalignedChosenLanes'>
+  Pick<ReturnType<typeof unalignedLaneViews>, 'unalignedChosenLanes'> &
+  Pick<RowSpans, 'spannedLanes'>
 
 export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
   const sameOrdered = sameAsLast<string[]>()
@@ -491,6 +526,7 @@ export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
           selection: self.laneSelection,
           hidden: self.hiddenLanes,
           keyOf: self.laneKey,
+          framed: self.spannedLanes,
         }),
       )
     },

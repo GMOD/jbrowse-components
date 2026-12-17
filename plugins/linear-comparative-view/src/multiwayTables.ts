@@ -114,6 +114,10 @@ import {
 } from './MultiWaySyntenyDisplay/multiwayGeometry.ts'
 import { MULTIWAY_FADE_THIN } from './MultiWaySyntenyDisplay/multiwayRenderTypes.ts'
 import { RIBBON_OPACITY } from './MultiWaySyntenyDisplay/ribbonPaint.ts'
+import {
+  decideWithRowSpans,
+  rowSpanViews,
+} from './MultiWaySyntenyDisplay/rowSpans.ts'
 import { headerDeclaresHaplotypeLanes } from './MultiWaySyntenyDisplay/sourceShape.ts'
 import { getMate, getRecordName, isArrayRecord } from './syntenyMate.ts'
 
@@ -426,6 +430,7 @@ const MultiWayTablesHost = types
   .views(laneGroupViews)
   .views(filedGroupViews)
   .views(laneGroupListViews)
+  .views(rowSpanViews)
   .views(laneIndelViews)
   .views(laneSourceViews)
   .views(laneFetchViews)
@@ -852,6 +857,8 @@ export async function multiwayTables(
     anchorRow,
     laneOrder,
     pinsInForce,
+    spanDecisions,
+    anchorSpan,
     declared,
     against,
     ribbon,
@@ -867,6 +874,8 @@ export async function multiwayTables(
     anchorRow: host.anchorRow,
     laneOrder: host.laneOrder,
     pinsInForce: host.pinsInForce,
+    spanDecisions: host.rowSpanDecisions,
+    anchorSpan: host.anchorSpan,
     declared: host.declaredLanes,
     against: host.againstAnchor,
     ribbon: {
@@ -905,15 +914,23 @@ export async function multiwayTables(
     axis.regions,
     fetched.ops,
   )
-  const decisions = decideLanesOn(stage, {
-    groups: fit,
-    assemblyNames: rows,
-    anchorRow,
-    vsAnchor: readsCopies(field),
-    previous: new Map(),
-    pins: pinsInForce,
-    openingsOf,
-  })
+  const decisions = decideWithRowSpans(
+    rows,
+    keyOf,
+    spanDecisions,
+    new Map(),
+    frozen =>
+      decideLanesOn(stage, {
+        groups: fit,
+        assemblyNames: rows,
+        anchorRow,
+        vsAnchor: readsCopies(field),
+        previous: new Map(),
+        frozen,
+        pins: pinsInForce,
+        openingsOf,
+      }),
+  )
   const rowFrames = new Map<string, RowFrame | undefined>(
     rows.map(name => {
       const decision = decisions.get(name)
@@ -1000,6 +1017,11 @@ export async function multiwayTables(
       refNameAliasOf: name => laneAssemblyOf(laneGenome(name))?.canonical,
       geometry: laneGeom,
       labelOf: name => host.laneLabel(name),
+      anchorSpan: anchorSpan && {
+        refName: stage.canon(anchorSpan.refName),
+        start: anchorSpan.start,
+        end: anchorSpan.end,
+      },
     }),
   )
 

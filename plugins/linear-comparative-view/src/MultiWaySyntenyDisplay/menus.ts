@@ -135,6 +135,7 @@ export function laneHeaderMenuItems(
   const region = laneRegion(lane)
   const loc =
     region && assembleLocStringRaw({ ...region, reversed: lane.frame?.flipped })
+  const spanned = lane.frame?.span !== undefined
   return [
     ...laneMoveItems(model, name),
     {
@@ -150,10 +151,11 @@ export function laneHeaderMenuItems(
       reanchor: `Re-anchor on ${lane.label}`,
     }),
     ...laneChangeMenuItems(model, lane),
-    ...laneContigMenuItems(model, lane),
-    ...laneFlipMenuItems(model, lane),
+    // a span places the lane, so nothing a pin, flip or re-align does moves it
+    ...(spanned ? [] : laneContigMenuItems(model, lane)),
+    ...(spanned ? [] : laneFlipMenuItems(model, lane)),
     ...laneColorMenuItems(model, name),
-    ...(model.lanesFrozen
+    ...(model.lanesFrozen && !spanned
       ? [
           {
             label: 'Re-align lane',

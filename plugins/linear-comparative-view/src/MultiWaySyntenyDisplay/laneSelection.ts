@@ -278,9 +278,12 @@ export function laneRowsOf({
   selection,
   hidden,
   keyOf,
+  framed = [],
 }: {
   groups: MultiWayGroup[]
   placeless: readonly string[]
+  /** lanes with a frame whatever the window places (`rows.spans`) */
+  framed?: readonly string[]
   anchor: string
   preferred: readonly string[]
   selection: readonly string[] | undefined
@@ -293,6 +296,7 @@ export function laneRowsOf({
     preferred.filter(name => keyOf(name) !== anchorKey),
     keyOf,
     placeless,
+    framed,
   )
   const drawn = drawnLaneTest(selection, hidden, rows, keyOf)
   return rows.filter(name => keyOf(name) !== anchorKey && drawn(name))

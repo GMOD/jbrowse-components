@@ -30,6 +30,7 @@ import type { LanePin, LanePlacePin } from './lanePins.ts'
 import type {
   FetchRegion,
   LaneBlock,
+  LaneSpan,
   LaneOpening,
   MultiWayGroup,
   MultiWayPlacement,
@@ -67,6 +68,8 @@ export interface LaneDecision {
   /** the reader's pin chose the contig, so it is no incumbent once unpinned */
   pinned: boolean
   orientationPinned: boolean
+  /** the lane bp a `rows.spans` row draws, which nothing moves */
+  span?: LaneSpan
 }
 
 /** decisions in `anchor`'s coordinates; `window` is what the view showed */
@@ -570,6 +573,7 @@ export function frameFromDecision(
       alsoOn: d.alsoOn,
       alsoOnMore: d.alsoOnMore,
       alsoAt: d.alsoAt,
+      ...(d.span ? { span: d.span } : {}),
     },
     openings,
   )

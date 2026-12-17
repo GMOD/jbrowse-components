@@ -455,12 +455,14 @@ export function buildLanes({
         }
       }
 
+      // a spanned row's line is its span, whatever its records place
       const sequence =
         frame && !isAnchor
-          ? sequenceExtent(contig, own, assemblyName, frame.refName)
+          ? (frame.span ??
+            sequenceExtent(contig, own, assemblyName, frame.refName))
           : undefined
       const read =
-        frame && !isAnchor
+        frame && !isAnchor && !frame.span
           ? readStretches(own, assemblyName, frame.refName)
           : undefined
       const spansOf = isAnchor

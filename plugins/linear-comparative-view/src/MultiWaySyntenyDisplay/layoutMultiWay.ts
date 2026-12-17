@@ -420,6 +420,12 @@ export interface LaneBlock {
  * `min` and `max` are in the opened coordinate, the lane's bp plus every
  * opening before it, which is the lane's bp wherever it has no openings.
  */
+/** lane bp, 0-based half-open */
+export interface LaneSpan {
+  start: number
+  end: number
+}
+
 export interface RowFrame {
   refName: string
   min: number
@@ -434,6 +440,8 @@ export interface RowFrame {
   alsoAt: LaneBlock[]
   openings?: readonly LaneOpening[]
   morphFrom?: readonly { frame: RowFrame; weight: number }[]
+  /** a `rows.spans` row's stretch, which all it draws is cut to */
+  span?: LaneSpan
 }
 
 /** An interval's start at an opening sits after the hole, all else before. */
@@ -1147,13 +1155,16 @@ export function sortedLanes(
  * `preferred` ones leading in its order (`sortedLanes`);
  * `placeless` lanes, which the window shows none of, sit at the foot whatever
  * `preferred` says, since a frameless lane between two others leaves both
- * gutters empty
+ * gutters empty. `framed` lanes always have a frame (`rows.spans`), so one
+ * the window places nothing of follows the placed lanes and `preferred`
+ * places it as it places them
  */
 export function rowAssembliesOf(
   groups: MultiWayGroup[],
   preferred: readonly string[],
   keyOf: (assemblyName: string) => string = name => name,
   placeless: readonly string[] = [],
+  framed: readonly string[] = [],
 ) {
   const evidence = new Map<string, Map<string, number>>()
   for (const group of groups) {
@@ -1194,6 +1205,13 @@ export function rowAssembliesOf(
       )
     })
     .map(lane => lane.assemblyName)
+  const placedKeys = new Set(present.map(keyOf))
+  for (const name of framed) {
+    if (!placedKeys.has(keyOf(name))) {
+      placedKeys.add(keyOf(name))
+      present.push(name)
+    }
+  }
   const pinned = new Set(sortedLanes(present, preferred, keyOf))
   const presentKeys = new Set(
     present.flatMap(name => [keyOf(name), keyOf(laneGenome(name))]),
@@ -1235,11 +1253,20 @@ function frameExtent(frame: RowFrame) {
   return { min, max }
 }
 
-/** a screen either side of the frame, as `stackReach` reaches */
+/**
+ * a screen either side of the frame, as `stackReach` reaches, cut to a
+ * spanned row's span
+ */
 export function frameReach(frame: RowFrame) {
   const { min, max } = frameExtent(frame)
   const margin = max - min
-  return { min: min - margin, max: max + margin }
+  const { span } = frame
+  return span
+    ? {
+        min: Math.max(min - margin, span.start),
+        max: Math.max(Math.min(max + margin, span.end), span.start),
+      }
+    : { min: min - margin, max: max + margin }
 }
 
 /** `frameReach` in the lane's own px, ascending */
@@ -1341,7 +1368,10 @@ export function frameSpans(
   )
 }
 
-/** each hole-free piece of a stretch of the lane, with its px span */
+/**
+ * each hole-free piece of a stretch of the lane, with its px span, cut to a
+ * spanned row's span
+ */
 export function frameSegments(
   frame: RowFrame,
   start: number,
@@ -1349,7 +1379,13 @@ export function frameSegments(
   width: number,
 ) {
   const openings = frameOpenings(frame)
-  return cutAtOpenings(openings, start, end).map(([from, to]) => ({
+  const { span } = frame
+  const lo = span ? Math.max(start, span.start) : start
+  const hi = span ? Math.min(end, span.end) : end
+  if (hi <= lo && span) {
+    return []
+  }
+  return cutAtOpenings(openings, lo, hi).map(([from, to]) => ({
     start: from,
     end: to,
     px: [
@@ -1373,7 +1409,10 @@ export function groupRunsOnRow(
   assemblyName: string,
   frame: RowFrame,
 ): PlacementRun[] {
-  const { min, max } = frameExtent(frame)
+  const extent = frameExtent(frame)
+  // a spanned row places nothing outside its span
+  const min = Math.max(extent.min, frame.span?.start ?? extent.min)
+  const max = Math.min(extent.max, frame.span?.end ?? extent.max)
   const openings = frameOpenings(frame)
   const placements = (group.mates.get(assemblyName) ?? [])
     .filter(

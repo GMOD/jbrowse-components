@@ -116,24 +116,49 @@ export function windowGroupsOn(
   return { shown, fit }
 }
 
-/** Each anchored group's span in px relative to the stage's origin. */
+/** an anchor's `rows.spans` stretch, its refName as the layout spells it */
+export interface AnchorSpan {
+  refName: string
+  start: number
+  end: number
+}
+
+/** `[start, end)` cut to `span`, undefined where nothing is left */
+function cutTo(
+  span: AnchorSpan | undefined,
+  refName: string,
+  start: number,
+  end: number,
+) {
+  if (!span) {
+    return { start, end }
+  }
+  const lo = Math.max(start, span.start)
+  const hi = Math.min(end, span.end)
+  return refName === span.refName && lo < hi
+    ? { start: lo, end: hi }
+    : undefined
+}
+
+/**
+ * Each anchored group's span in px relative to the stage's origin, cut to
+ * the anchor's `span` where it has one
+ */
 export function anchorSpansOn(
   { layout, originPx, canon }: AnchorStage,
   groups: readonly PlacedGroup[],
+  anchorSpan?: AnchorSpan,
 ) {
   const out = new Map<string, Span>()
   for (const { key, anchor } of groups) {
-    const span =
-      anchor &&
-      axisSpan(
-        layout,
-        canon(anchor.refName),
-        anchor.start,
-        anchor.end,
-        originPx,
-      )
-    if (span) {
-      out.set(key, span)
+    if (anchor) {
+      const refName = canon(anchor.refName)
+      const cut = cutTo(anchorSpan, refName, anchor.start, anchor.end)
+      const span =
+        cut && axisSpan(layout, refName, cut.start, cut.end, originPx)
+      if (span) {
+        out.set(key, span)
+      }
     }
   }
   return out
@@ -216,10 +241,16 @@ export function laneFrameOn(
       )
 }
 
-/** `buildLanes` with the anchor lane read off the stage */
+/**
+ * `buildLanes` with the anchor lane read off the stage, everything the
+ * anchor lane draws cut to `anchorSpan` where it has one
+ */
 export function laneStackOn(
   stage: AnchorStage,
-  opts: Omit<
+  {
+    anchorSpan,
+    ...opts
+  }: Omit<
     BuildLanesOpts,
     | 'anchorSpans'
     | 'axisSpanOf'
@@ -227,17 +258,29 @@ export function laneStackOn(
     | 'anchorRegionSpans'
     | 'anchorBpPerPx'
     | 'width'
-  >,
+  > & { anchorSpan?: AnchorSpan },
 ) {
   const { layout, originPx, width } = stage
   return buildLanes({
     ...opts,
-    anchorSpans: anchorSpansOn(stage, opts.groups),
-    axisSpanOf: (refName, start, end) =>
-      axisSpan(layout, refName, start, end, originPx),
-    axisSpansOf: (refName, start, end) =>
-      axisSpans(layout, refName, start, end, originPx),
-    anchorRegionSpans: displayedRegionSpans(layout, originPx),
+    anchorSpans: anchorSpansOn(stage, opts.groups, anchorSpan),
+    axisSpanOf: (refName, start, end) => {
+      const cut = cutTo(anchorSpan, refName, start, end)
+      return cut && axisSpan(layout, refName, cut.start, cut.end, originPx)
+    },
+    axisSpansOf: (refName, start, end) => {
+      const cut = cutTo(anchorSpan, refName, start, end)
+      return cut ? axisSpans(layout, refName, cut.start, cut.end, originPx) : []
+    },
+    anchorRegionSpans: anchorSpan
+      ? axisSpans(
+          layout,
+          anchorSpan.refName,
+          anchorSpan.start,
+          anchorSpan.end,
+          originPx,
+        )
+      : displayedRegionSpans(layout, originPx),
     anchorBpPerPx: layout.bpPerPx,
     width,
   })

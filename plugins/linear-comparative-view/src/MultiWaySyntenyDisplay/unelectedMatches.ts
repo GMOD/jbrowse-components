@@ -116,7 +116,8 @@ export function unelectedLanesOf(
   }
   return anchor
     ? lanes.flatMap(lane =>
-        lane.isAnchor || isPieceLane(lane.assemblyName)
+        // a spanned lane elects nothing, so a tick there would pin nothing
+        lane.isAnchor || isPieceLane(lane.assemblyName) || lane.frame?.span
           ? []
           : [
               {
