@@ -303,7 +303,7 @@ With the coat-color sections in place:
   menu (`jexl:feature.name=='Tyrp1'`).
 - Open chr4 with the genes, the scan and the painting.
 
-<Figure src="/img/qtl/bxd_tyrp1_locus.png" caption="chr4 with the painting's rows banded by coat color, B in blue and D in red. Under the LOD peak at Tyrp1, the brown and dilute brown sections turn red while black and grey stay blue."/>
+<Figure src="/img/qtl/bxd_tyrp1_locus.png" caption="chr4 with the painting's rows banded by coat color, each section labeled in the sidebar, B in blue and D in red. Under the LOD peak at Tyrp1, the brown and dilute brown sections turn red while black and grey stay blue."/>
 
 ## Repeat the coat-color facets at the chr9 peak
 
