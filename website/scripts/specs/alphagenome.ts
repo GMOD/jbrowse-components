@@ -221,7 +221,7 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
           trackId: 'demo-tal1-interval-junctions-reference-2',
           loc: 'chr1:47,220,300',
           fracY: 0,
-          dy: -22,
+          dy: -32,
         },
         // left, over the track's empty 5' flank
         dx: -120,

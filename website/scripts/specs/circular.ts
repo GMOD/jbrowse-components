@@ -162,13 +162,13 @@ export const circularSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'Every human X ribbon ends on the mouse X',
+        text: 'Human X: all to mouse X',
         fontSize: 18,
         leader: true,
         anchor: { text: 'chrX' },
         // right, in the frame's empty bottom-right corner
-        dx: 90,
-        dy: 20,
+        dx: 60,
+        dy: 30,
       },
     ],
   },

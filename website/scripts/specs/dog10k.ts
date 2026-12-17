@@ -1151,11 +1151,13 @@ export const dog10kSpecs: ScreenshotSpec[] = [
           assembly: 'UU_Cfam_GSD_1.0',
           loc: 'chr6:47,390,150-47,390,910',
           tracks: [
+            // 5 px rows: the 43 split reads and the unsplit band both fit
             {
               trackId: 'dog10k_amy2b_reads_gree',
               facet: 'split',
               coverage: { height: 60 },
-              height: 330,
+              pileup: { mark: { height: 5 } },
+              height: 500,
             },
           ],
         },
@@ -1163,7 +1165,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'chr6',
     readyTimeout: 120000,
-    viewportHeight: 1060,
+    viewportHeight: 1240,
     annotations: [
       {
         type: 'text',

@@ -113,15 +113,17 @@ export const genomesBasicsVideoFixtures = {
 }
 
 export const genomesBasicsSpecs: ScreenshotSpec[] = [
-  // The site's fixed column leaves a wider capture blank on the right, which
-  // is where the two labels sit, past each full-width heading's right edge.
+  // 1100 wide: the site's fixed column leaves a wider capture blank on the
+  // right. The table sizes to its content, so the blank right of it holds the
+  // label; the headings run the column's full width, so nothing fits right of
+  // the GenArk one, and the caption names it.
   {
     mode: 'url',
     name: 'genomes_basics/site_home',
     noSession: true,
     url: SITE,
     readyText: 'GenArk',
-    viewportWidth: 1340,
+    viewportWidth: 1100,
     viewportHeight: 720,
     liveLabel: 'Open genomes.jbrowse.org',
     diffThreshold: 0.02,
@@ -129,18 +131,10 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
       {
         type: 'text',
         text: 'Main UCSC genomes',
-        fontSize: 20,
+        fontSize: 18,
         leader: true,
-        anchor: { text: 'UCSC genome browsers', alignX: 'right' },
-        dx: 60,
-      },
-      {
-        type: 'text',
-        text: 'GenArk catalog',
-        fontSize: 20,
-        leader: true,
-        anchor: { text: 'UCSC GenArk', alignX: 'right' },
-        dx: 60,
+        anchor: { selector: 'table', alignX: 'right' },
+        dx: 20,
       },
     ],
   },
