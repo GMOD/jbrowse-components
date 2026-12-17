@@ -581,7 +581,7 @@ To set the graph beside the strains:
 - Add a second copy of the K12 genes and keep the insertion sequences with
   **Filter by → Edit filters...** and `startsWith(feature.name || '','ins')`.
 
-<Figure caption="K12 around two insertion sequences, the MAF's strain rows over the graph's coarse tier. All four other strains break across insH21 (shaded), which the graph draws as a bubble with a 1.2 kb arc for the paths that skip it; CFT073, IAI39 and Sakai also break across insZ, which only K12 and NCTC86 carry." src="/img/pangenome/pggb_bubble_tier.png" />
+<Figure caption="K12 around two insertion sequences, the MAF's strain rows over the graph's coarse tier. All four other strains break across insH21 (shaded), which the graph draws with an arc over it for the paths that skip its 1.2 kb; CFT073, IAI39 and Sakai also break across insZ, which only K12 and NCTC86 carry." src="/img/pangenome/pggb_bubble_tier.png" />
 
 A segment K12 lacks has coordinates on the strain that has it, and its
 right-click menu opens that strain's genome there. Type

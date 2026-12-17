@@ -443,15 +443,15 @@ function pggbLocusSession(
   })
 }
 
-// The paa island at Hops None and at 1 hop. s2093 and s2095 are where
-// a CFT073 detour leaves and rejoins the backbone, s2094 its interior, which
-// only the hop reaches; at None the fold drops the 43 bp s2093. Keep the
-// window: at 60 kb the boxed nodes shrink to specks, and 29.5 kb is the
-// smallest that holds both.
+// The paa island at Hops None and at 1 hop. s2093 and s2095 are where a CFT073
+// detour leaves and rejoins the backbone, s2094 and s2633 its interior, which
+// only the hop reaches. Keep the window: at 60 kb the boxed nodes shrink to
+// specks, and 29.5 kb is the smallest that holds both.
 function graphContextPartSpecs(): ScreenshotSpec[] {
   const DETOUR_ENTRY = 's2093+'
   const DETOUR_EXIT = 's2095+'
   const DETOUR_INTERIOR = 's2094+'
+  const DETOUR_INTERIOR_2 = 's2633+'
   // One color per node in both halves, so each pair reads across the composite.
   const ENTRY_COLOR = '#1a56db'
   const EXIT_COLOR = '#e8710a'
@@ -492,11 +492,11 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
               height: 60,
             },
             graphTrack(ECOLI_SEGMENTS_TRACK, {
-              // compress draws the 21.8 kb island as an arc, not a ring;
-              // quality 4 is FMMM's top iteration budget
-              layout: { mode: 'force', spread: 'compress', quality: 4 },
-              height: 600,
-              frame: 'cut',
+              // compress keeps the 21.8 kb island from taking the whole width
+              layout: { mode: 'force', spread: 'compress' },
+              height: 260,
+              // the stubs a hop closes are too short to draw otherwise
+              sites: { small: { show: true } },
               nodes: { encoding: { color: { field: 'position' } } },
               data: { limits: { bp: cutNear(PAA_REGION) }, hops },
               // bubble labels differ between the cuts and read as the finding
@@ -513,8 +513,8 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
     allowUnsettled: true,
     // half the composed width each
     viewportWidth: 750,
-    // the 1 hop cut is the taller and sets this; re-measure at the reshoot
-    viewportHeight: 912,
+    // the key sets this; re-measure at the reshoot
+    viewportHeight: 572,
     tooltip: 'hide',
     annotations: [
       ...(
@@ -522,28 +522,25 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
           [DETOUR_ENTRY, ENTRY_COLOR],
           [DETOUR_EXIT, EXIT_COLOR],
         ] as const
-      )
-        .filter(([graphNode]) => hops > 0 || graphNode !== DETOUR_ENTRY)
-        .map(([graphNode, color]): Annotation => ({
-          type: 'box',
-          anchor: { graphNode },
-          strokeWidth: 3,
-          color,
-          // a wash survives thumbnail size, where a 3px outline does not
-          fillOpacity: 0.1,
-          // clear of the node's length label, which the graph draws across the
-          // node
-          pad: 22,
-        })),
+      ).map(([graphNode, color]): Annotation => ({
+        type: 'box',
+        anchor: { graphNode },
+        strokeWidth: 3,
+        color,
+        // a wash survives thumbnail size, where a 3px outline does not
+        fillOpacity: 0.1,
+        pad: 6,
+      })),
       label(text),
       ...(hops > 0
         ? [
             {
-              type: 'circle',
+              type: 'box',
               anchor: { graphNode: DETOUR_INTERIOR },
-              radius: 26,
+              fromAnchor: { graphNode: DETOUR_INTERIOR_2 },
               strokeWidth: 3,
               color: INTERIOR_COLOR,
+              pad: 6,
             } satisfies Annotation,
           ]
         : []),
@@ -642,7 +639,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     readySelector: graphCutDrawn('coarse'),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 650,
+    viewportHeight: 670,
     tooltip: 'hide',
     // The MAF's blocks 1340 and 1341 hold K12's 1,299,498-1,300,697 only:
     // every other strain aligns 188 of block 1340's 1,088 bp. 75955 is the
@@ -656,7 +653,8 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         leader: true,
         fontSize: 16,
         anchor: { trackId: PGGB_GRAPH_TRACK, graphNode: '75955+' },
-        dx: 120,
+        // left of the key
+        dx: 75,
         dy: 95,
       },
       {
@@ -1165,15 +1163,14 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         anchor: { graphNode: HOVERED_ALLELE },
         radius: 22,
       },
-      // The tooltip and legend fill the right side, so the pill sits left of
-      // the loop.
+      // Between the loop and the key, above the tooltip.
       {
         type: 'text',
         text: 'the ringed node is sequence only CFT073 has',
         anchor: { graphNode: HOVERED_ALLELE },
-        dx: -380,
-        dy: -60,
-        maxWidth: 230,
+        dx: 110,
+        dy: -160,
+        maxWidth: 155,
         fontSize: 16,
       },
       // s403 and s404 are the band's K12 span, where the loop leaves and

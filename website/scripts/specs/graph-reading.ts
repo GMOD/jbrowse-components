@@ -259,7 +259,7 @@ const NNT_LANES = [
 ]
 
 // The walk file draws the Nnt allele C57BL/6J lacks, s130043141 and the
-// segments after it, as one 16,471 bp node: ins:130037900:16471:130037902.
+// segments after it, as one 16,471 bp node: ins:210512431:16471:130037902.
 const nntHalosSpec: ScreenshotSpec = {
   mode: 'url',
   name: 'pangenome/graph_mouse_nnt_halos',
@@ -297,7 +297,7 @@ const nntHalosSpec: ScreenshotSpec = {
       leader: true,
       // A rebuilt graph renumbers it; `probe-graph-nodes.ts` prints the cut's
       // ids.
-      anchor: { graphNode: 'ins:130037900:16471:130037902+' },
+      anchor: { graphNode: 'ins:210512431:16471:130037902+' },
       dx: 90,
       dy: 40,
     },

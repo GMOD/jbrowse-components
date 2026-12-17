@@ -418,10 +418,10 @@ hops** handles a graph with alleles nested inside alleles.
 
 The two halves of the figure below share the genes and segments lanes and color
 each node the same way. A hop is one step and expands only over off-reference
-segments, so the right half still ends in a loose end and does not pull in the
-backbone on either side of the window.
+segments, so the right half does not pull in the backbone on either side of the
+window.
 
-<Figure caption="The same graph cut at Hops None (left) and 1 hop (right). The red ring marks the nodes the extra queries fetched." src="/img/pangenome/graph_context.png" links="None=pangenome/graph_context_none,1 hop=pangenome/graph_context_hop1" />
+<Figure caption="The same graph cut at Hops None (left) and 1 hop (right). The blue and orange boxes mark the two ends of one detour, loose stubs on the left; the red box marks the nodes between them that the hop fetched." src="/img/pangenome/graph_context.png" links="None=pangenome/graph_context_none,1 hop=pangenome/graph_context_hop1" />
 
 An index in the anchored layout, which
 [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) writes by default and the
