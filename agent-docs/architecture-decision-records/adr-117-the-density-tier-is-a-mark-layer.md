@@ -7,20 +7,8 @@ summary: "A `bin` step's `step: 'auto'` resolves before the RPC to a 1/2/5 rung 
 
 ## Status
 
-Accepted (2026-09-10); **the density layer was removed 2026-10-11** with the
-tier it drew ([ADR-102](adr-102-the-density-tier-swaps-on-the-gates-verdict.md)'s
-status says why). `step: "auto"` and the mark display's byte gate stand; a
-mark has no `source` slot, and past the budget the display shows the banner.
-Takes
-[ADR-112](adr-112-a-layer-owns-its-transform-and-its-zoom-range.md)'s declined
-zoom-following bin, which
-[ADR-113](adr-113-one-scale-rule-in-one-place.md) re-declined on the same terms,
-and joins the mark display to
-[ADR-102](adr-102-the-density-tier-swaps-on-the-gates-verdict.md)'s density
-tier, which ADR-112's Consequences named as the thing that would close the seam.
-[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) and
-[REGION_TOO_LARGE.md](../reference/REGION_TOO_LARGE.md) are the operational
-docs, `website/docs/config_guides/mark_display.md` the public one.
+Accepted (2026-09-10); the density layer was removed with its tier
+([ADR-102](adr-102-the-density-tier-swaps-on-the-gates-verdict.md)).
 
 ## Context
 
@@ -111,6 +99,12 @@ banner is the answer it always was.
 span and runs the mark's steps over them again (ADR-112); past the budget that
 read-back is the download the gate refused. It returns early, and the context
 menu drops its one item.
+
+The density layer is gone. `step: "auto"` and the mark display's byte gate
+stand; a mark has no `source` slot, and past the budget the display shows the
+banner. [GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) and
+[REGION_TOO_LARGE.md](../reference/REGION_TOO_LARGE.md) are the operational
+docs, `website/docs/config_guides/mark_display.md` the public one.
 
 ## Consequences
 

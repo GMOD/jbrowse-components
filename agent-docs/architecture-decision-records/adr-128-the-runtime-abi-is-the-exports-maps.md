@@ -7,13 +7,8 @@ summary: "The runtime plugin ABI is generated from the exports maps of `@jbrowse
 
 ## Status
 
-Accepted (2026-09-16, narrowed to core and the display toolkit 2026-09-17).
-Supersedes decision 3 of
-[ADR-030](adr-030-render-core-package-static-import-only.md) — the render
-API is served now, not bundled — and closes the first two follow-ups in
-[reference/PLUGIN_ABI_STABILITY.md](../reference/PLUGIN_ABI_STABILITY.md).
-`scripts/generateReExports.ts` is the mechanism; the plugin-facing statement
-is the dependencies guide.
+Accepted (2026-09-16), narrowed to core and the display toolkit. Supersedes
+decision 3 of [ADR-030](adr-030-render-core-package-static-import-only.md).
 
 ## Context
 
@@ -119,6 +114,9 @@ plugin has no route to it.
 beside the declaration-leak and extension-point checks: it builds the exemplar
 with the template's externals and fails on any workspace source in the
 metafile.
+
+`scripts/generateReExports.ts` is the mechanism; the plugin-facing statement is
+the dependencies guide.
 
 ## Consequences
 

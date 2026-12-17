@@ -7,25 +7,8 @@ summary: "A SyntenyTrack draws on the circular view as `ChordSyntenyDisplay`, ea
 
 ## Status
 
-**Amended 2026-09-26 by [ADR-177](adr-177-a-chord-is-a-mark-under-the-circles-polar-stage.md)**:
-ribbons and chords are GPU marks drawn through the circle's polar stage, and
-the SVG holds only the hovered and selected shape on screen; the export still
-draws every shape as a path.
-
-**Amended 2026-09-16**: the import form now opens a two-genome circle. It
-answers the rejected alternative's question the dotplot's way — two rows at
-most, the synteny track picked for the pair, and a Quick start from any track —
-so a circle of three is still authored. `regions` (then `displayedRegionNames`)
-also takes per-assembly records, `[{ assembly, refNames }]` (a map keyed by
-assembly until 2026-12-14), which is what the form's per-row chromosome boxes
-write. Both chord displays now compose `BaseChordDisplay`, so the variant
-chords take the per-assembly slice index too, and a track fetches and draws
-only the arcs of its own assemblies.
-
-Accepted (2026-09-10). Builds on the chord machinery
-[ADR-019](adr-019-synteny-cpu-picking.md) and the GPU synteny stack do not
-touch: the circular view's displays are React SVG, drawn on the main thread
-from features fetched whole.
+Accepted (2026-09-10). Amended by
+[ADR-177](adr-177-a-chord-is-a-mark-under-the-circles-polar-stage.md).
 
 ## Context
 
@@ -111,6 +94,18 @@ was single was the **launch** — `applyInit` resolved one name, and the
 `initialized`, `error` and `loadingAssembly` gates waited on one. Those now
 iterate. `regions` resolves against each assembly separately, so a
 list naming contigs of both restricts both and each reports its own misses.
+
+Ribbons and chords are GPU marks drawn through the circle's polar stage; the SVG
+holds only the hovered and selected shape on screen, and the export draws every
+shape as a path.
+
+The import form opens a two-genome circle the dotplot's way: two rows at most,
+the synteny track picked for the pair, and a Quick start from any track, so a
+circle of three is still authored. `regions` takes per-assembly records, `[{
+assembly, refNames }]`, which is what the form's per-row chromosome boxes write.
+Both chord displays compose `BaseChordDisplay`, so the variant chords take the
+per-assembly slice index too, and a track fetches and draws only the arcs of its
+own assemblies.
 
 ## Alternatives rejected
 

@@ -7,11 +7,9 @@ summary: "Track paint containment stays; display chrome escapes the inter-region
 
 ## Status
 
-Accepted (2026-08). Measured, and the measurement is re-runnable:
-`products/jbrowse-web/browser-tests/probe-containment.ts`.
-
-Related: [ADR-026](adr-026-displaychrome-layering-stays.md) (the chrome's
-layering), [DISPLAYCHROME.md](../reference/DISPLAYCHROME.md).
+Accepted (2026-08). Probe:
+`products/jbrowse-web/browser-tests/probe-containment.ts`. Related:
+[ADR-026](adr-026-displaychrome-layering-stays.md).
 
 ## Context
 

@@ -9,12 +9,7 @@ summary: "A feature field plotted on a score axis is authored in config: display
 
 Accepted (2026-09-09). Amends
 [ADR-095](adr-095-a-shape-composes-a-scale-at-compile-time.md) §"The grammar
-position", whose first rung — authoring: refused, "a track is a file format, and
-the reader never picks a mark" — is reopened for the quantitative class and
-stands for every other. ADR-091's rejection of a spec that composes a display
-stack is untouched: nothing here composes a stack for anyone.
-[reference/GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the operational
-doc for the encoding; the display's config page is generated.
+position": authoring is reopened for the quantitative class only.
 
 ## Context
 
@@ -88,6 +83,10 @@ The ladder is then: **config first** (a `marks` entry over any feature
 adapter), **then a shape** (a plugin-local `MarkShape` over one `.slang`, the
 example plugin's form), **then a display** (the hand-composed stack, for layout
 and per-display meaning). Each rung is a real consumer of the one below.
+
+ADR-091's rejection of a spec that composes a display stack is untouched.
+[reference/GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the
+operational doc for the encoding; the display's config page is generated.
 
 ## Consequences
 

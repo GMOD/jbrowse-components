@@ -8,9 +8,7 @@ summary: '`loadingSuppressed`, `svgReadyExtraTerminal` and the comparative `fetc
 ## Status
 
 Accepted (2026-08-20). Same genre as
-[ADR-076](adr-076-a-shared-canvas-answers-readiness-twice.md) and the `painted`
-argument in `RenderLifecycleMixin`: a state whose readers live outside the
-display gets one name on the display.
+[ADR-076](adr-076-a-shared-canvas-answers-readiness-twice.md).
 
 ## Context
 

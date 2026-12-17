@@ -7,13 +7,8 @@ summary: "Extract `@jbrowse/render-core`; GPU rendering API is static-import-onl
 
 ## Status
 
-Accepted (2026-06). Sequel to [ADR-026](adr-026-displaychrome-layering-stays.md)
-(the chrome-stack layering audit) and the GPU public-API refinement pass that
-merged `useRenderer` into `useRenderingBackend`.
-
-Decision 3 is superseded by
-[ADR-128](adr-128-the-runtime-abi-is-the-exports-maps.md): the host serves
-render-core to runtime plugins like every bundled `@jbrowse` package.
+Accepted (2026-06). Decision 3 is superseded by
+[ADR-128](adr-128-the-runtime-abi-is-the-exports-maps.md).
 
 ## Context
 

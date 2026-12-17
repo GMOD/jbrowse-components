@@ -8,9 +8,8 @@ summary: "The grammar's transform stage is a typed `TransformStep` list run in t
 ## Status
 
 Accepted (2026-09-10). Fills the transform row of
-[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md), which
-[ADR-107](adr-107-the-quantitative-class-is-authored-in-config.md) left at
-one step kind, and adds the layer row's semantic zoom.
+[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) and adds the layer
+row's semantic zoom.
 
 ## Context
 

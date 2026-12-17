@@ -8,10 +8,7 @@ summary: "Rejected: folding `colorBaseA/C/G/T/N` into one slot-indexed `float4[N
 ## Status
 
 Rejected (2026-08). Bounds the "indexed palettes beat branch chains" rule in
-[reference/GPU.md](../reference/GPU.md), which
-is otherwise correct and was applied twice on purpose. This ADR is the decision
-of record for the one candidate that keeps looking like the next application and
-is not.
+[reference/GPU.md](../reference/GPU.md).
 
 ## Context
 

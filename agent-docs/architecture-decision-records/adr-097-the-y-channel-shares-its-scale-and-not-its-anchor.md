@@ -7,23 +7,9 @@ summary: "A per-instance scalar's y position is a shared scale plus a per-consum
 
 ## Status
 
-Accepted (2026-08-29). This ADR describes what six live shader arms already do;
-it proposes nothing and carries no gate — a description of the tree cannot fail.
-The composition step the census was run to justify was declined on measurement,
-and it was declined.
-
-It is the y-axis counterpart to
-[ADR-094](adr-094-color-cardinality-is-one-channel-not-four-shapes.md), which
-ran the same census on color, and it reaches the same shape of answer on
-different evidence: one half of the encoding factors and the other must not.
-[ADR-095](adr-095-a-shape-composes-a-scale-at-compile-time.md) is where the
-scale half actually landed — this file states the rule that landing left
-implicit, and records that the axis has no second composition owing.
-[ADR-040](adr-040-no-genome-quad-vertex-helper.md) (two real consumers,
-non-obvious math, no parameter with a single caller) and
-[ADR-051](adr-051-shader-js-codegen-is-scalar-only.md) (codegen is scalar-only,
-shaders stay hand-written) both stand and are the two rules that decided the
-refusals below.
+Accepted (2026-08-29). Describes what live shader arms do; the y-axis
+counterpart to
+[ADR-094](adr-094-color-cardinality-is-one-channel-not-four-shapes.md).
 
 ## Context
 
@@ -98,6 +84,13 @@ row within a stack of rows, a baseline inside a band that reserves a label inset
 at both ends, the whole canvas, a band edge whose direction flips with the arc
 orientation — and where two of those anchors agree numerically over the ordinary
 range, they disagree in exactly the corner one of them exists to handle.
+
+[ADR-095](adr-095-a-shape-composes-a-scale-at-compile-time.md) is where the
+scale half landed; the axis has no second composition owing.
+[ADR-040](adr-040-no-genome-quad-vertex-helper.md) (two real consumers,
+non-obvious math, no parameter with a single caller) and
+[ADR-051](adr-051-shader-js-codegen-is-scalar-only.md) (codegen is scalar-only,
+shaders stay hand-written) decide the refusals below.
 
 ## The measured refusals
 

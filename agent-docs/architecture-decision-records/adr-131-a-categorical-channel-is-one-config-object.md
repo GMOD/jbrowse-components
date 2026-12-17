@@ -7,12 +7,9 @@ summary: "A display's facet and categorical color are one config object each, `f
 
 ## Status
 
-Accepted (2026-09-18). Supersedes the "two flat slots" sentence of
-[ADR-130](adr-130-a-facet-is-the-displays-and-splits-before-each-layers-steps.md),
-whose level and semantics for the facet stand. The color object's `palette`,
-which this record's shapes spell out, is `range` since
-[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md), and
-`categoricalField` takes `{ domain, range }`.
+Accepted (2026-09-18). Supersedes ADR-130's "two flat slots" sentence. `palette`
+is spelled `range` per
+[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md).
 
 ## Context
 

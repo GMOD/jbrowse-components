@@ -7,11 +7,8 @@ summary: "Dotplot/synteny auto-diagonalize stays single-axis; both-axis seriatio
 
 ## Status
 
-Accepted. Both-axis ("seriate both arrays") layout — including a faithful
-mummerplot `--layout` recursive-spanning implementation — is **Rejected** for
-the reference-vs-assembly case that motivated it. It is **Deferred** (not
-foreclosed) for de-novo-vs-de-novo, where it is the only option that orders both
-unordered axes.
+Accepted. Both-axis layout is Rejected for reference-vs-assembly and Deferred
+for de-novo-vs-de-novo.
 
 ## Context
 

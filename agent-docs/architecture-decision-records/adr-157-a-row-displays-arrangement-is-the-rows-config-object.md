@@ -7,13 +7,8 @@ summary: "A row display's arrangement (order, labels, cluster tree, clade focus)
 
 ## Status
 
-Accepted (2026-09-23). Supersedes ADR-143's "`facet` is the layout". The members
-are spelled, and written, as
-[ADR-257](adr-257-the-row-axis-owns-its-settings.md) has them (`domain` is
-`sort`, `rowColor` is `rows.colors` and `rows.color`); `rows.field` names any
-source attribute on the quantitative display
-([ADR-270](adr-270-a-wiggle-row-per-source-attribute-overlays-its-sources.md)),
-and a field change drops the arrangement.
+Accepted (2026-09-23). Supersedes ADR-143's "`facet` is the layout". Members are
+spelled as [ADR-257](adr-257-the-row-axis-owns-its-settings.md) has them.
 
 ## Context
 
@@ -49,6 +44,11 @@ displays.
   provenance marks a tree as a run's, already rotated.
 - `rows.kept` is a show-set and `facet.hidden` a hide-set: a newly discovered
   key is hidden by the first and shown by the second.
+
+`domain` is `sort`, and `rowColor` is `rows.colors` and `rows.color` (ADR-257).
+`rows.field` names any source attribute on the quantitative display
+([ADR-270](adr-270-a-wiggle-row-per-source-attribute-overlays-its-sources.md)),
+and a field change drops the arrangement.
 
 ## Consequences
 

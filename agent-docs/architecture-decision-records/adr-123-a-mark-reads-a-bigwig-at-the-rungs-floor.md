@@ -7,22 +7,9 @@ summary: "The mark display's fetch sends the view's `bpPerPx`, so a BigWig under
 
 ## Status
 
-Accepted (2026-09-16). Closes the first two items of the 2026-09-15 grammar
-handoff, and the caveat on the data row of
-`reference/GRAMMAR_OF_GRAPHICS.md`. The value sent was the auto-bin rung's
-floor for part of that day; the arithmetic under Rejected alternatives
-replaced it with the raw view value before the day was out, and the file name
-keeps the first title. The per-step refetch this ADR accepted closed the
-same day under [ADR-125](adr-125-the-adapter-declares-the-zoom-range-its-answer-serves.md):
-the adapter declares the zoom range its answer serves, `zoomFetchArgs()` left
-the display, and the fetch sends the view's `bpPerPx` to every adapter. What
-stands from this ADR is the value sent and what a tier's fields mean.
-
-Amended 2026-10-20: a raw record answers its score as `minScore` and
-`maxScore`, so `y: 'maxScore'` draws at the raw section. @gmod/bbi 12's
-`ArrayFeatureView` holds `scores` there, and the BigWig and MultiWiggle tables
-declare both fields on every row, as the wiggle display's `y` already reads
-them.
+Accepted (2026-09-16). The per-step refetch is superseded by
+[ADR-125](adr-125-the-adapter-declares-the-zoom-range-its-answer-serves.md);
+what stands is the value sent and what a tier's fields mean.
 
 ## Context
 
@@ -90,6 +77,13 @@ nothing zoom-shaped and sits on a track whose adapter has no zoom levels.
 **QuantitativeTrack is the display's fourth track type.** The adapters behind
 it answer `getFeaturesArray`, and with the zoom passed they answer it at the
 size the wiggle display already fetches.
+
+The value sent is the raw view value, not the auto-bin rung's floor (the file
+name keeps the first title). The fetch sends the view's `bpPerPx` to every
+adapter. A raw record answers its score as `minScore` and `maxScore`, so `y:
+'maxScore'` draws at the raw section: @gmod/bbi's `ArrayFeatureView` holds
+`scores` there, and the BigWig and MultiWiggle tables declare both fields on
+every row.
 
 ## Consequences
 

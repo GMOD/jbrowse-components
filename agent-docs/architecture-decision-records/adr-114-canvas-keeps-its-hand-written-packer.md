@@ -7,12 +7,9 @@ summary: "Canvas's `packRenderArrays` stays hand-written, since most of its type
 
 ## Status
 
-Accepted (2026-09-10). Closes the last row of
-[ADR-106](adr-106-a-display-declares-its-marks.md) §Consequences and
-[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md)'s "one
-hand-written packer left". Extends
-[ADR-112](adr-112-a-layer-owns-its-transform-and-its-zoom-range.md)'s step
-list with a sixth kind.
+Accepted (2026-09-10). Extends
+[ADR-112](adr-112-a-layer-owns-its-transform-and-its-zoom-range.md)'s step list
+with a sixth kind.
 
 ## Context
 

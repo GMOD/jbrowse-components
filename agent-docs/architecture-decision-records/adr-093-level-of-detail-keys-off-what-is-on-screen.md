@@ -8,34 +8,8 @@ summary: "Level-of-detail decisions key off what is on screen, not the fetch buf
 ## Status
 
 Accepted (2026-08). Amends
-[ADR-092](adr-092-isoform-trimming-is-a-rung-of-the-fit-ladder.md), whose "the
-badge is main-thread" consequence recorded that a `longestCoding` gene carries
-no badge. That is reversed here, along with the rationale on
-`moreIsoformsBadge.test.tsx`'s representative-transcript case. Everything else
-in ADR-092 stands.
-
-Amended 2026-11-01: a key row that reports presence reports presence on
-screen. The alignments display's keys (read buckets, tag values and MAPQs,
-modification types, connection slots and ticks, connectors, junction strands
-and classes, the overlap mark) list what touches the view's settled window
-(`keyWindows.ts`, over `settledDynamicBlocks`), so a pan's frames rebuild no
-key and a settled pan rebuilds it once. They listed everything fetched, and a
-figure keyed an inter-chromosomal tick that lay off screen while the R export
-of the same locus did not. A key row that names a domain (a declared `domain`,
-a threshold's bins, an identity palette, ADR-166) still lists whole, and a
-scale extent (the base-quality ramp, a baked ramp's ends) is not windowed,
-since windowing it would recolor the reads on a pan. The tables pass their
-regions as the windows, so the display and the export share the rule.
-The variant display's key follows the same rule (`keyedVariants.ts`, over the
-same windows): its cell loop records the categories each variant painted, a
-byte per variant in place of one mask per fetch, which measured no slower
-(5M cells), and the pass per settle is 8 ms over 500k variants. So does the
-mark display's (`LinearMarkDisplay/keyOnScreen.ts`): a categorical, identity
-or shape key lists the values an instance on screen paints, read back off its
-packed color or glyph, and a threshold's or baked ramp's no-value rows the
-same way; a ramp's extent stays over every loaded region, since the shaders
-paint through it. The scan stops once every row is found: 2 ms over 1M
-instances, 22 ms when a value lies only off screen.
+[ADR-092](adr-092-isoform-trimming-is-a-rung-of-the-fit-ladder.md): a
+`longestCoding` gene now carries the badge.
 
 ## Context
 
@@ -112,6 +86,26 @@ boundary did the hiding.**
 
 - **A note reports a loss, not a rung.** `fitDrops` (`fitNotes.ts`) takes the
   committed decimated factor and says "some names hidden" only above 0.
+
+A key row that reports presence reports presence on screen. The alignments
+display's keys (read buckets, tag values and MAPQs, modification types,
+connection slots and ticks, connectors, junction strands and classes, the
+overlap mark) list what touches the view's settled window (`keyWindows.ts`, over
+`settledDynamicBlocks`), so a pan's frames rebuild no key and a settled pan
+rebuilds it once. A key row that names a domain (a declared `domain`, a
+threshold's bins, an identity palette, ADR-166) lists whole, and a scale extent
+(the base-quality ramp, a baked ramp's ends) is not windowed, since windowing it
+would recolor the reads on a pan. The tables pass their regions as the windows,
+so the display and the export share the rule.
+
+The variant display's key follows the same rule (`keyedVariants.ts`): its cell
+loop records the categories each variant painted, a byte per variant, and the
+pass per settle is 8 ms over 500k variants. So does the mark display's
+(`LinearMarkDisplay/keyOnScreen.ts`): a categorical, identity or shape key lists
+the values an instance on screen paints, read back off its packed color or
+glyph, and a threshold's or baked ramp's no-value rows the same way; a ramp's
+extent stays over every loaded region, since the shaders paint through it. The
+scan stops once every row is found: 2 ms over 1M instances.
 
 ## Consequences
 

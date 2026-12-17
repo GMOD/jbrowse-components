@@ -7,11 +7,8 @@ summary: "`fadeThinAlignments` stays a view-wide boolean and its transition stay
 
 ## Status
 
-Accepted (2026-08-21). Settles what
-[ADR-083](adr-083-the-auto-thin-fade-averages-capped-widths.md) left open —
-that ADR chose the criterion and measured the decision, not what the decision
-changing looks like. The fade itself is
-[ADR-033](adr-033-synteny-lod-prune-at-data-draw-crisp-at-shader.md).
+Accepted (2026-08-21). Settles what changing the decision looks like, which
+[ADR-083](adr-083-the-auto-thin-fade-averages-capped-widths.md) left open.
 
 ## Context
 

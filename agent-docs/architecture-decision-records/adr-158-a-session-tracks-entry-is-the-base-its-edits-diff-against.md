@@ -7,13 +7,8 @@ summary: "A session-owned track edits like a config.json track: its `sessionTrac
 
 ## Status
 
-Accepted (2026-09-23). Amends
-[ADR-032](adr-032-track-config-nodes-are-throwaway-views.md)'s working-copy
-stamp,
-[ADR-157](adr-157-a-row-displays-arrangement-is-the-rows-config-object.md)'s
-reset on a track the session owns, and
-[ADR-100](adr-100-an-index-every-reader-shares-is-kept-alive.md)'s held index,
-which `getTrackById` no longer reads.
+Accepted (2026-09-23). Amends ADR-032's working-copy stamp, ADR-157's reset on a
+session-owned track, and ADR-100's held index.
 
 ## Context
 

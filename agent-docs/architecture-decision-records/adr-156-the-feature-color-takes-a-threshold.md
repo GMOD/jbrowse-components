@@ -7,13 +7,9 @@ summary: "FeatureColor's scales are `none | categorical | threshold`; `threshold
 
 ## Status
 
-Accepted (2026-09-21), amended by
-[ADR-167](adr-167-the-feature-colors-scale-resolves-on-the-main-thread.md),
-which moves the scale to the main thread and adds `linear` and `log`. Extends
-[ADR-153](adr-153-every-display-resolves-its-color-through-one-function.md)'s
-resolver to a second scale on the canvas feature and multi-way gene colors,
-and [ADR-136](adr-136-a-legend-follows-its-scale-and-a-color-slot-is-a-color.md)'s
-derived key to a scale whose domain is every key it can file under.
+Accepted (2026-09-21). Amended by
+[ADR-167](adr-167-the-feature-colors-scale-resolves-on-the-main-thread.md)
+(main-thread scale, `linear` and `log`).
 
 ## Context
 

@@ -7,11 +7,8 @@ summary: "Synteny worker emits geometry only; main thread owns colors and pickin
 
 ## Status
 
-Accepted. Partially superseded: picking is now CPU-side
-(`syntenyPickEngine.ts`, Flatbush + `isPointInPath`). The `+1`
-picking-ID offset and picking framebuffer no longer exist; the rest of
-this ADR (worker emits geometry only, main thread recomputes colors)
-still holds.
+Accepted. Picking is superseded by [ADR-019](adr-019-synteny-cpu-picking.md): it
+is CPU-side, so the `+1` picking-ID offset and picking framebuffer are gone.
 
 ## Context
 

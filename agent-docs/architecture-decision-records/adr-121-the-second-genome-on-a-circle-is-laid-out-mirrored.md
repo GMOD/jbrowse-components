@@ -7,31 +7,9 @@ summary: "A two-genome circle reorders its second genome with `diagonalizeRegion
 
 ## Status
 
-**Amended 2026-10-14**: the ribbon fetch asks for every genome's regions but
-the last's. Until then it asked both genomes, read each alignment once from
-each end, and `dedupeRibbons` dropped the second copy, so "halved" below held
-for the draw and not the read. A pairwise adapter answers from either end and a
-ribbon draws only with both ends on the circle, so the earlier genome reaches
-every pair; the copy kept is the one the dedupe kept before.
-
-**Amended 2026-09-16**: the reorder no longer has an RPC. The circle holds every
-alignment on the main thread already, so `runCircularDiagonalize` waits for the
-ribbon displays' fetch and runs `diagonalizeRegions` over
-`ChordSyntenyDisplay.alignmentsBetween`; `DiagonalizeCircularRpc` is gone. The
-ribbon fetch keys on the region set ignoring order and `reversed`, so the
-reorder's own region write does not refetch, and a two-genome launch reads the
-file once where it read it three times. A reorder that throws now shows in the
-ribbons' error ring, whose Retry runs it again, rather than leaving them on
-their loading ring with the reason only in a toast. And the chromosome palette
-the alternatives below parked landed as the display-model `colorBy` they
-proposed: `'chromosome'` fills a ribbon with its first-genome arc's ideogram
-color, `'strand'` with the strand pair, and `'default'` stays the flat fill.
-
 Accepted (2026-09-10). Builds on
-[ADR-116](adr-116-a-synteny-alignment-is-a-ribbon-on-the-circle.md), which put
-two genomes on the circle and drew the alignments between them, and on
-[ADR-119](adr-119-the-circular-view-is-a-coordinate-stage-over-the-linear-displays.md),
-whose ring strip is what carries a reversed region into a quantitative track.
+[ADR-116](adr-116-a-synteny-alignment-is-a-ribbon-on-the-circle.md) and
+[ADR-119](adr-119-the-circular-view-is-a-coordinate-stage-over-the-linear-displays.md).
 
 ## Context
 
@@ -129,6 +107,20 @@ the geometry** — a reverse alignment twists between its two ends, which is
 ADR-116's decision and the reason a ribbon beats a chord — so a per-strand
 palette spends the figure's whole color budget restating the shape. The strand
 jexl is two lines in the schema's own `#example` for anyone who wants it.
+
+The ribbon fetch asks for every genome's regions but the last's. A pairwise
+adapter answers from either end and a ribbon draws only with both ends on the
+circle, so the earlier genome reaches every pair and each alignment is read
+once.
+
+The reorder has no RPC. The circle holds every alignment on the main thread, so
+`runCircularDiagonalize` waits for the ribbon displays' fetch and runs
+`diagonalizeRegions` over `ChordSyntenyDisplay.alignmentsBetween`. The ribbon
+fetch keys on the region set ignoring order and `reversed`, so the reorder's own
+region write does not refetch. A reorder that throws shows in the ribbons' error
+ring, whose Retry runs it again. The display-model `colorBy` fills a ribbon by
+`'chromosome'` (its first-genome arc's ideogram color), `'strand'` (the strand
+pair) or `'default'` (the flat fill).
 
 ## Alternatives rejected
 

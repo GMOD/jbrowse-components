@@ -7,12 +7,9 @@ summary: "The quantitative display's `color`, `posColor`, `negColor`, `useBicolo
 
 ## Status
 
-Accepted (2026-09-19). Follows [ADR-142](adr-142-one-value-scale-object.md) and
-[ADR-143](adr-143-one-quantitative-display-and-facet-is-the-layout.md). Members
-are spelled as
-[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md) has them,
-and [ADR-153](adr-153-every-display-resolves-its-color-through-one-function.md)
-resolves them.
+Accepted (2026-09-19). Members are spelled as
+[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md) has them
+and resolved by ADR-153.
 
 ## Context
 

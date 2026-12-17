@@ -7,37 +7,9 @@ summary: "Every display resolves its color object through display-kit's `colorEn
 
 ## Status
 
-Accepted (2026-09-21). Amended 2026-09-24: the two arc displays' `color` is
-the object too, `ArcColor` and `PairedArcColor` (`none | categorical |
-threshold`, the paired `value` a callback over `feature` and `alt`), resolved
-through `colorEncodingOf` in `arcStyles` and painted per feature by
-`arcColorPainter`; both compose `LegendMixin`, and `DisplayChromeBase` places
-the key for every display, so a display with no rendering backend gets its
-legend by composing the mixin. Amended 2026-09-25: the arc displays are gone, an arc being a `link`
-mark on the mark display
-([ADR-163](adr-163-a-link-is-a-mark-and-the-arc-plugin-is-gone.md)). Amended
-again 2026-09-25: the second argument is the display's field presets, the
-scale a field paints through while `scale` is unset and the members that scale
-reads while the config leaves them unwritten, filled only while the color
-paints through the preset's own scale; Manhattan's LD cuts and colors are the
-first. Extends
-[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md)'s one
-bridge from two displays to every display holding a color object. Narrows the
-quantitative display's `field` from
-[ADR-144](adr-144-one-color-object-on-the-quantitative-display.md) and the
-alignments insert-size `domain` from
-[ADR-148](adr-148-the-alignments-read-fill-is-the-color-object.md).
-
-Amended 2026-11-01: `insertSizeAndOrientation` paints through `ordinal`
-over its levels, and the band between `short` and `long` moved off the color
-scale to the display's `normalInsertSize: { min, max }`. A `domain` holding
-both the cut points and the level names meant a config could not pin the band
-and recolor `RL` at once, and the band is a fact about the reads, which the
-connections and the hover classify by whatever field colors the reads. A cold
-Fable design read chose the spelling over `insertSize: { breaks }`, since
-`insertSize` names the per-read value (the reads table's column) and an object
-of settings under it would give the word a second meaning, and over a
-`transform`, which the alignments display has no `marks` config to want.
+Accepted (2026-09-21). Extends
+[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md)'s bridge
+to every display holding a color object.
 
 ## Context
 
@@ -112,6 +84,26 @@ is `threshold`, so `{ field: 'insertSize', domain: ['150', '600'] }` pins as it
 did, cuts written high to low pin too, and a `domain` under an explicit
 `categorical` scale is an order and pins nothing.~~ Since 2026-11-01 an
 insert-size `domain` names levels, and `normalInsertSize` pins the band.
+
+`DisplayChromeBase` places the key for every display, so a display with no
+rendering backend gets its legend by composing `LegendMixin`. An arc is a `link`
+mark on the mark display
+([ADR-163](adr-163-a-link-is-a-mark-and-the-arc-plugin-is-gone.md)). The
+resolver's second argument is the display's field presets: the scale a field
+paints through while `scale` is unset, and the members that scale reads while
+the config leaves them unwritten, filled only while the color paints through the
+preset's own scale; Manhattan's LD cuts and colors are the first. This narrows
+the quantitative display's `field` from ADR-144 and the alignments insert-size
+`domain` from ADR-148.
+
+`insertSizeAndOrientation` paints through `ordinal` over its levels, and the
+band between `short` and `long` lives off the color scale in the display's
+`normalInsertSize: { min, max }`. A `domain` holding both the cut points and the
+level names meant a config could not pin the band and recolor `RL` at once, and
+the band is a fact about the reads, which the connections and the hover classify
+by whatever field colors the reads. `insertSize: { breaks }` is declined because
+`insertSize` names the per-read value (the reads table's column); a `transform`
+is declined because the alignments display has no `marks` config to want one.
 
 ## Consequences
 

@@ -7,19 +7,9 @@ summary: "A display's shader composes a shared shape, a per-consumer scale and o
 
 ## Status
 
-Accepted (2026-08-29). This ADR records the composition work that acted on
-[ADR-094](adr-094-color-cardinality-is-one-channel-not-four-shapes.md)'s rule.
-The library itself is documented in
-[reference/GPU.md](../reference/GPU.md), which
-stays the operational doc (what each shape draws, who imports it, how to add
-one). This ADR holds the decision, the measured gates, and the grammar position.
-
-Amended (2026-09-24): Hi-C's scale is `scoreScale`'s. `hic.slang` calls
-`normalizeScore` over the `HicColor` domain, and its Canvas2D painter the
-`makeScoreNormalizer` twin, so the three backends still land on one LUT entry,
-now through `normalizeScoreParity.test.ts`. `mapHicCount` differed only on a
-degenerate domain (a log-scale top below 2), and a pinnable `domainMax`, the
-ADR-151 spelling, needed the one rule. LD's stays its own.
+Accepted (2026-08-29). Acts on
+[ADR-094](adr-094-color-cardinality-is-one-channel-not-four-shapes.md)'s rule;
+[reference/GPU.md](../reference/GPU.md) is the operational doc.
 
 ## Context
 
@@ -74,6 +64,12 @@ The three parts:
   `uploadColorRampLut` (`render-core/src/colorRampLut.ts`). HiC, LD and wiggle
   density all go through both halves; no `hal.uploadTexture` call is left under
   `plugins/`.
+
+Hi-C's scale is `scoreScale`'s: `hic.slang` calls `normalizeScore` over the
+`HicColor` domain, and its Canvas2D painter the `makeScoreNormalizer` twin, so
+the backends land on one LUT entry (`normalizeScoreParity.test.ts`). A pinnable
+`domainMax`, the ADR-151 spelling, needed the one rule. LD's scale stays its
+own.
 
 ## The measured record
 

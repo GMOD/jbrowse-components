@@ -7,21 +7,9 @@ summary: "Layout is a transform: `pileup` is a TransformStep writing a greedy fi
 
 ## Status
 
-Superseded by [ADR-141](adr-141-one-y-scale-the-displays.md) for
-§"`encoding.y.resolve: 'independent'`"; the `pileup` step and the three track
-types stand.
-
-Accepted (2026-09-10). Closes
-[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md)'s "no scale
-resolution across layers" gap for y, narrows its "the config rung covers one
-class" seam, and extends
-[ADR-112](adr-112-a-layer-owns-its-transform-and-its-zoom-range.md)'s step list
-with a seventh kind, as
-[ADR-114](adr-114-canvas-keeps-its-hand-written-packer.md) did with the sixth.
-Answers the per-mark scale
-[ADR-113](adr-113-one-scale-rule-in-one-place.md) parked in its Rejected rows.
-[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the operational doc and
-`website/docs/config_guides/mark_display.md` the public one.
+Accepted (2026-09-10). §"`encoding.y.resolve: 'independent'`" is superseded by
+[ADR-141](adr-141-one-y-scale-the-displays.md); the `pileup` step and the three
+track types stand.
 
 ## Context
 

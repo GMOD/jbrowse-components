@@ -7,13 +7,9 @@ summary: "Rejected, with ADR-089 and ADR-090: `defineDisplay` track-type specs a
 
 ## Status
 
-Rejected (2026-08-24), with
-[ADR-089](adr-089-a-track-type-is-a-spec-the-factory-composes-the-stack.md) and
-[ADR-090](adr-090-a-mark-is-a-shape-plus-its-channels.md). The mark half came
-back in a measured form ([ADR-106](adr-106-a-display-declares-its-marks.md)).
-`defineDisplay` and the settings table are gone. The port is at the tag
-`archive/manhattan-lazy-spike`; figures marked branch-only describe code that
-exists only there.
+Rejected (2026-08-24), with ADR-089 and ADR-090; the mark half came back as
+[ADR-106](adr-106-a-display-declares-its-marks.md). The port is at the tag
+`archive/manhattan-lazy-spike`.
 
 ## Context
 

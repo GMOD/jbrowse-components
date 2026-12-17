@@ -7,17 +7,9 @@ summary: "`MultiLinearWiggleDisplay` folds into `LinearWiggleDisplay`, registere
 
 ## Status
 
-Accepted (2026-09-19). Follows
-[ADR-141](adr-141-one-y-scale-the-displays.md) and
-[ADR-142](adr-142-one-value-scale-object.md). Extends
-[ADR-130](adr-130-a-facet-is-the-displays-and-splits-before-each-layers-steps.md)
-and [ADR-131](adr-131-a-categorical-channel-is-one-config-object.md)'s `facet`
-object to the quantitative display.
-[ADR-157](adr-157-a-row-displays-arrangement-is-the-rows-config-object.md)
-supersedes the `facet` half: the layout is `rows: 'source'`, and the row order
-is `rows.domain`.
-[plugins/wiggle/src/CLAUDE.md](../../plugins/wiggle/src/CLAUDE.md) is the
-operational doc.
+Accepted (2026-09-19). The `facet` half is superseded by
+[ADR-157](adr-157-a-row-displays-arrangement-is-the-rows-config-object.md): the
+layout is `rows: 'source'`, the order `rows.domain`.
 
 ## Context
 
@@ -103,6 +95,9 @@ GCContent) carries one signal and no source column, so the executor takes
 features to build the one bucket they already are and declining the coalesced
 multi-region pass. Only an adapter carrying several sources in one file
 (bedMethyl, a bedGraph with a source column) falls back to grouping.
+
+[plugins/wiggle/src/CLAUDE.md](../../plugins/wiggle/src/CLAUDE.md) is the
+operational doc.
 
 ## Consequences
 

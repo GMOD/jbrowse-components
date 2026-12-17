@@ -7,19 +7,9 @@ summary: "A color or glyph object spells its scale like `scales.y`: `range` is t
 
 ## Status
 
-Accepted (2026-09-20). Supersedes the `palette` and `ramp` members of
-[ADR-135](adr-135-the-color-objects-share-one-shape-and-a-preset-is-a-field.md)
-and [ADR-144](adr-144-one-color-object-on-the-quantitative-display.md), the
-mark color's "unset beside a field, `linear` with a ramp and `categorical`
-without", and the same rule on the alignments color under a tag or attribute
-([ADR-148](adr-148-the-alignments-read-fill-is-the-color-object.md)'s
-consequences). The flattening of
-[ADR-131](adr-131-a-categorical-channel-is-one-config-object.md) and
-[ADR-142](adr-142-one-value-scale-object.md) stands: a channel carries its
-scale's members, it does not nest a scale object.
-[ADR-153](adr-153-every-display-resolves-its-color-through-one-function.md)
-extends the one bridge below from the mark and Manhattan displays to every
-display holding a color object.
+Accepted (2026-09-20). Supersedes member spellings of ADR-135, ADR-144 and
+ADR-148. Extended by
+[ADR-153](adr-153-every-display-resolves-its-color-through-one-function.md).
 
 ## Context
 
@@ -84,6 +74,11 @@ a fetch key compares alike whatever members a config happens to write. The
 mark display and the Manhattan display both send it; the Manhattan worker no
 longer rebuilds an encoding from a `ManhattanColor` of its own. `colorSpecOf`
 is the Edit as JSON counterpart, the color as written.
+
+The flattening of
+[ADR-131](adr-131-a-categorical-channel-is-one-config-object.md) and
+[ADR-142](adr-142-one-value-scale-object.md) stands: a channel carries its
+scale's members and does not nest a scale object.
 
 ## Consequences
 

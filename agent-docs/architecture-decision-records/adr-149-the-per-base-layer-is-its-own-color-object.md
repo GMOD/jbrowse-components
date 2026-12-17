@@ -7,13 +7,8 @@ summary: "The alignments displays hold two color objects: `color` fills the read
 
 ## Status
 
-Accepted (2026-09-20). Supersedes one decision of
-[ADR-148](adr-148-the-alignments-read-fill-is-the-color-object.md) ("A per-base
-variable is a field too") and its rejected alternative "Splitting the per-base
-layers from the read fill". Everything else in ADR-148 stands.
-[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md) spells
-the color object's `palette` and `ramp` as `range` and `scheme`, so the
-spellings below that name them read that way now.
+Accepted (2026-09-20). Supersedes ADR-148's "A per-base variable is a field
+too". `palette` and `ramp` below read `range` and `scheme` (ADR-151).
 
 ## Context
 

@@ -8,12 +8,8 @@ summary: "A legend key row names every value painted in its color (`CategoricalE
 ## Status
 
 Accepted (2026-09-18). Extends
-[ADR-108](adr-108-a-display-declares-its-color-scales.md) (the legend derives
-from the display's color scales) and
-[ADR-131](adr-131-a-categorical-channel-is-one-config-object.md) (a
-categorical channel is one config object).
-[reference/GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) carries
-the operational description.
+[ADR-108](adr-108-a-display-declares-its-color-scales.md) and
+[ADR-131](adr-131-a-categorical-channel-is-one-config-object.md).
 
 ## Context
 

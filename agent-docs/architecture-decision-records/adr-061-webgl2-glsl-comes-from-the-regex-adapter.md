@@ -7,11 +7,8 @@ summary: "WebGL2 GLSL keeps coming from vulkanGlslToWebgl2.ts, not from -target 
 
 ## Status
 
-Rejected (2026-08). Extends [ADR-005](adr-005-shader-codegen-slang.md) (author
-shaders in Slang, cross-compile to WGSL/GLSL). ADR-005 settled *that* the WebGL2
-backend is generated; this settles *by what*, and is the decision of record for
-the recurring "why is a regex post-processor in the compile path — shouldn't a
-real compiler do this?" question.
+Rejected (2026-08). Extends [ADR-005](adr-005-shader-codegen-slang.md), which
+settled that the WebGL2 backend is generated; this settles by what.
 
 ## Context
 

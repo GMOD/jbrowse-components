@@ -7,12 +7,8 @@ summary: "'auto' asks whether ribbons are predominantly sub-pixel and answered w
 
 ## Status
 
-Accepted (2026-08-21). Refines the criterion introduced by `4f1c8ebd97` and
-latched by `f48af92b65`; the fade itself is
+Accepted (2026-08-21). The fade itself is
 [ADR-033](adr-033-synteny-lod-prune-at-data-draw-crisp-at-shader.md).
-The rule, the latch and the mode live in synteny-core (`fadeThin.ts`,
-`SyntenyFadeMixin`) since 2026-09-26, where the circular view's ribbons fade by
-them too ([ADR-177](adr-177-a-chord-is-a-mark-under-the-circles-polar-stage.md)).
 
 ## Context
 
@@ -70,6 +66,10 @@ fading only the last third of a pan (0.96 Mb at 1000 px, 3.99 Mb at 4000 px);
 capped, both commit for the whole pan. The capped mean's remaining flips at
 5–10 Mb views on the chain file all fall between windows holding fewer than 50
 blocks, where there is no hairball to repaint.
+
+The rule, the latch and the mode live in synteny-core (`fadeThin.ts`,
+`SyntenyFadeMixin`), where the circular view's ribbons fade by them too
+([ADR-177](adr-177-a-chord-is-a-mark-under-the-circles-polar-stage.md)).
 
 ## Alternatives, all measured and declined
 

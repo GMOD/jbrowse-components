@@ -7,10 +7,8 @@ summary: "Delete the stranded pluggable glyph registry; glyph extensibility reop
 
 ## Status
 
-Accepted (2026-07). Related to
-[ADR-030](adr-030-render-core-package-static-import-only.md) (what the plugin
-API surface is and isn't) and `reference/PLUGIN_ABI_STABILITY.md` (why stranded
-surfaces ossify).
+Accepted (2026-07). Related:
+[ADR-030](adr-030-render-core-package-static-import-only.md).
 
 ## Context
 

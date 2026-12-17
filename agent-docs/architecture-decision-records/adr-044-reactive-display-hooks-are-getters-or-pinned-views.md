@@ -7,10 +7,7 @@ summary: "Reactive display hooks are getters where possible, pinned views where 
 
 ## Status
 
-Accepted (2026-07). Applies to every overridable hook a display exposes that is
-read from an autorun or a computed. Implements the rule stated in
-`packages/display-kit/CLAUDE.md` and closes the
-failure mode behind two shipped bugs.
+Accepted (2026-07). Implements the rule in `packages/display-kit/CLAUDE.md`.
 
 ## Context
 

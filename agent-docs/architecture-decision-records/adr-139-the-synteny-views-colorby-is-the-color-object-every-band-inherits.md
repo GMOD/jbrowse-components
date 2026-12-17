@@ -7,30 +7,8 @@ summary: "The synteny, dotplot and circular views hold a `SyntenyColor` object u
 
 ## Status
 
-**Amended 2026-09-25**: the property is named `color`, as every other color
-object in the tree is (FeatureColor, ManhattanColor, AlignmentsColor, MarkColor
-and the rest sit under `color`), and the circular view composes it too, through
-`SyntenyColorsMixin`. The model's members follow the house spelling —
-`colorSetting`, `colorField`, `colorValue`, `setColorField` — and the "Color
-by..." menu keeps its label. Older spellings lift into place
-(`liftSyntenyViewSettings`, in both views' `preProcessSnapshot`): v4.3.0 held
-`colorBy`, `alpha` and `minAlignmentLength` on each synteny display, so the
-first display carrying each lands on the view, `colorBy` as `color`, a mode
-string mapped the way `coerceColorBy` mapped it. Launch links the genomes
-portal handed out carry the mode string on the view, which lifts the same way.
-That reverses the rejected alternative below that let the string fail at load:
-state other people hold in URLs keeps working. The two views name `colorBy` as
-launch-key `passThrough`, and the validator manifest takes the display keys
-from the lift, so `jbrowse validate` accepts an older session. jbrowse-img
-keeps its `--colorBy` flag and writes `color`. Amended 2026-09-26: the betas'
-`colorDomain`, the object under `colorBy`, the `attribute:` prefix, the modes
-v4.3.0 lacked and the `init` lift went, since only the betas wrote them.
-
-Accepted (2026-09-18). Supersedes one consequence of
-[ADR-131](adr-131-a-categorical-channel-is-one-config-object.md) ("The
-synteny view's `colorBy` stays a mode string"). Extends
-[ADR-135](adr-135-the-color-objects-share-one-shape-and-a-preset-is-a-field.md),
-whose factory and field-not-scale rule this object follows.
+Accepted (2026-09-18). Supersedes one consequence of ADR-131. Extends
+[ADR-135](adr-135-the-color-objects-share-one-shape-and-a-preset-is-a-field.md).
 
 ## Context
 
@@ -116,6 +94,23 @@ the mixin's. jbrowse-img's `--colorBy` takes the field name and writes
 `{ field }`; its enum is the named fields, checked against
 `SYNTENY_VIEW_FIELDS` and `continuousRampConfig` at build time, and a
 declared column goes through `--spec`.
+
+The property is named `color`, as every other color object in the tree is, and
+the circular view composes it too, through `SyntenyColorsMixin`. The model's
+members follow the house spelling (`colorSetting`, `colorField`, `colorValue`,
+`setColorField`) and the "Color by..." menu keeps its label. Older spellings
+lift into place (`liftSyntenyViewSettings`, in both views'
+`preProcessSnapshot`): v4.3.0 held `colorBy`, `alpha` and `minAlignmentLength`
+on each synteny display, so the first display carrying each lands on the view,
+`colorBy` as `color`, a mode string mapped the way `coerceColorBy` mapped it.
+Launch links the genomes portal handed out carry the mode string on the view,
+which lifts the same way, so the rejected alternative below that let the string
+fail at load is reversed: state other people hold in URLs keeps working. The two
+views name `colorBy` as launch-key `passThrough`, and the validator manifest
+takes the display keys from the lift, so `jbrowse validate` accepts an older
+session. jbrowse-img keeps its `--colorBy` flag and writes `color`. The betas'
+`colorDomain`, object-valued `colorBy`, `attribute:` prefix and extra modes are
+not lifted.
 
 ## Consequences
 

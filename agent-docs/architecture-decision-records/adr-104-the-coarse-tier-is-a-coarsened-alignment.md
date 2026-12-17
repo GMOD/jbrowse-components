@@ -7,10 +7,8 @@ summary: "The PIF coarse tier is one row per alignment with a coarse CIGAR (`cr:
 
 ## Status
 
-Accepted (2026-09). Amends the tier description in ADR-039, whose "the coarse
-tier is gap-split, not row-reduced" observation described the format this
-replaces; its conclusion (no read-time binning, the N→M lever is a further
-tier) stands.
+Accepted (2026-09). Amends ADR-039's tier description; its conclusion (no
+read-time binning, the N→M lever is a further tier) stands.
 
 ## Context
 

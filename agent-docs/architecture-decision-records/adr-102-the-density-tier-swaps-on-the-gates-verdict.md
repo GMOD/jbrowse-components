@@ -7,17 +7,7 @@ summary: "Rejected: a `densityAdapter` sidecar drawn in the region-too-large ban
 
 ## Status
 
-Accepted (2026-09), **removed 2026-10-11**. The tier stood in a display's place
-on four displays (the two canvas feature displays, alignments' coverage band,
-the mark display's `source: 'density'`), each drawing the bins its own way, and
-put a `densityAdapter` slot on ten adapters, three of which no display read
-(GWAS, multi-sample VCF, split VCF). BAM gave the slot a second meaning, read
-depth, which left the band's readout without a unit. A
-QuantitativeTrack over the same `make-density` bigWig draws the same picture
-beside the features, so the slot, the worker read, `DensityTierMixin`, the band
-consumers and `add-track --density` went. `CoarseTierMixin` stays, trimmed to
-MAF's gated summary tier. The measurements under "No index estimate" are the
-reason a per-bin estimate from the index is not the replacement either.
+Accepted (2026-09), then removed (2026-10). See Decision.
 
 ## Context
 
@@ -81,6 +71,14 @@ region; both have since moved to their displays' `zoomFetchArgs`.
   with counted read starts at 0.28 per bin. Neither is a density a band can
   draw, so the sidecar is the only source and `FeatureDensity` carries no
   exactness flag.
+
+The density tier is removed. A QuantitativeTrack over the same `make-density`
+bigWig draws the same picture beside the features, so the `densityAdapter` slot,
+the worker read, `DensityTierMixin`, the band consumers and `add-track
+--density` are gone; BAM had given the slot a second meaning, read depth, which
+left the readout without a unit. `CoarseTierMixin` stays, trimmed to MAF's gated
+summary tier. The measurements under "No index estimate" are why a per-bin
+estimate from the index is not the replacement either.
 
 ## Consequences
 

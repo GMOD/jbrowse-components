@@ -7,10 +7,8 @@ summary: "RPC workers parse 2.2 MB of MUI/react-dom they never run; the fix is b
 
 ## Status
 
-Accepted (2026-07) as a deliberate deferral, not as a design we endorse. The
-cost is measured, the fix is understood, and the reason we are not doing it is
-scope — recorded so the next reader can pick it up with the numbers already in
-hand instead of re-deriving them.
+Accepted (2026-07) as a deliberate deferral: the cost is measured and the fix
+understood; the reason it is not done is scope.
 
 ## Context
 

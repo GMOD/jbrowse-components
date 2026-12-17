@@ -7,12 +7,9 @@ summary: "Rejected: `defineDisplay`, a display written as a spec that display-ki
 
 ## Status
 
-Rejected (2026-08-24), and the code removed: [ADR-091](adr-091-a-displays-settings-are-a-declaration.md) has the measurements. The port of an in-tree display showed the spec holds a display's wiring and nothing else, so it was not kept for third parties either. What follows is the record as accepted; the file paths in it no longer exist.
-
-As accepted: `packages/display-kit/src/defineDisplay.tsx`;
-`plugins/linear-genome-view/src/displayKitTests/defineDisplay.test.ts` pins
-the fetch, the settings split and the registration; `example-plugins/score-example`
-is the gauge.
+Rejected (2026-08-24), and the code removed:
+[ADR-091](adr-091-a-displays-settings-are-a-declaration.md) has the
+measurements. The file paths below no longer exist.
 
 ## Context
 

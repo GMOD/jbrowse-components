@@ -7,18 +7,9 @@ summary: "A channel object refuses keys and types, never a combination of slots,
 
 ## Status
 
-Accepted (2026-09-18). Supersedes two refusals in
-[ADR-131](adr-131-a-categorical-channel-is-one-config-object.md): a `domain` or
-`palette` naming no `field`, and a `field` under any scale but `categorical`
-(`normalizeScaledColor`). ADR-131's object, shorthand, `closed` keys and
-whole-object writers stand.
-[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md) spells
-the objects' `palette` and `ramp` as `range` and `scheme`, and reads a field's
-kind off `scale` alone, which retires the MarkColor exception below; the rule
-this record states stands.
-[ADR-221](adr-221-a-closed-schema-warns-on-load-and-refuses-on-a-write.md)
-keeps the `closed` refusal on a write and turns it into a console line on a
-load.
+Accepted (2026-09-18). Supersedes two refusals in ADR-131. Amended by
+[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md) and
+[ADR-221](adr-221-a-closed-schema-warns-on-load-and-refuses-on-a-write.md).
 
 ## Context
 
@@ -59,6 +50,10 @@ paints by LD and keeps the field. The Manhattan Single color and LD items and
 the multi-way scheme modes write the scale over the whole object, so picking
 the field again finds its order and palette; picking a different field still
 starts from neither.
+
+The objects' `palette` and `ramp` are spelled `range` and `scheme`, and a
+field's kind is read off `scale` alone, which retires the MarkColor exception
+below. The `closed` refusal holds on a write; on a load it is a console line.
 
 ## Consequences
 

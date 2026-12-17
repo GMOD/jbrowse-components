@@ -7,21 +7,7 @@ summary: "Two \"collapse\" mechanisms stay distinct — automatic sub-pixel dens
 
 ## Status
 
-Accepted. Amended 2026-12-06: while a fitted track draws names and its
-fetched regions hold a gene name, its rungs below `thinned` fold at
-`FIT_DENSITY_COLLAPSE_DEPTH` (6), so a pile gives up its rows before the gene
-names do. Every other track keeps 25: a VCF's, a BED's or a SNV track's names
-are records, not landmarks, and those are the dense variant views the bar of 3
-below flipped on. At the BRCA1–NBR2 promoter on hosted RefSeq All (100 kb,
-1400 px), 36 sub-pixel `protein_binding_site` and regulatory records at most 12
-deep at a point packed 26 rows, since each claims 3 px with the layout's
-padding. That column alone needed the squeeze floor, so no gene name fit below
-about 150 px. Folded at 6, BRCA1's window keeps 9 names at 120 px against 0,
-and CFTR's 13 at 160 px against 0; five RefSeq windows stayed monotone in
-names over a 4 px height sweep. 3 named more at CFTR (18), but it is the bar
-rejected below; 10 left BRCA1 unnamed at 80 px. A pan or resize that moves the
-ladder across `thinned` and `decimated` now restacks or folds such a pile as
-well as dropping or restoring names.
+Accepted.
 
 ## Context
 
@@ -55,6 +41,15 @@ keeps labels where they fit, and shows density; the setting discards all three.
 - **A pile of named marks folds at the `decimated` rung** into its leader's name
   (`pileSize`, `foldedName`). 28 insertions at one site stacked 836 px deep and
   cost every name in the view.
+
+- **A fitted track that draws names folds early when its regions hold a gene
+name**: its rungs below `thinned` fold at `FIT_DENSITY_COLLAPSE_DEPTH` (6), so a
+pile gives up its rows before the gene names do. Every other track keeps 25,
+since a VCF's, a BED's or a SNV track's names are records, not landmarks. At the
+BRCA1–NBR2 promoter on RefSeq All (100 kb, 1400 px), 36 sub-pixel records packed
+26 rows and no gene name fit below about 150 px; folded at 6, 9 names show at
+120 px. A pan or resize that moves the ladder across `thinned` and `decimated`
+restacks or folds such a pile as well as dropping or restoring names.
 
 ## Rejected
 

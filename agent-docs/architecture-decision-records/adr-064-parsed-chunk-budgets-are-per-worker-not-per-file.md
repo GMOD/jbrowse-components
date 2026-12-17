@@ -7,16 +7,7 @@ summary: "The `@gmod/bam`, `@gmod/tabix` and `@gmod/cram` parsed-chunk caches sh
 
 ## Status
 
-Accepted (2026-08). Requires `@gmod/shared-read-cache` 1.5.0, `@gmod/bam` 8.4.0,
-`@gmod/tabix` 3.7.1, `@gmod/cram` 11.4.0.
-
-Amended (2026-09): the "two budgets" half below is superseded. `@gmod/cram` 14
-weighs its slice cache in bytes (`DecodedSlice.byteLength`, its ADR 0013), so
-`decodedRecordsBudget` is gone and CRAM files report into
-`decompressedBytesBudget` beside BAM and tabix —
-`packages/core/src/util/cacheBudgets.ts` and
-`plugins/alignments/src/CramAdapter/cramBudgetWiring.test.ts`. The record
-budget also never bound long-read data, where a 6 MB slice counted as 37.
+Accepted (2026-08). The "two budgets" half below is superseded: see Decision.
 
 ## Context
 
@@ -69,6 +60,12 @@ bytes; cram weighs decoded *records*, because a decoded record has no cheap
 size. One budget spanning them would add records to bytes and bound neither, and
 `sizeOf` is opaque so nothing catches it at runtime. Hence
 `decompressedBytesBudget` and `decodedRecordsBudget`, named for their units.
+
+CRAM has no budget of its own: `@gmod/cram` weighs its slice cache in bytes
+(`DecodedSlice.byteLength`), so CRAM files report into `decompressedBytesBudget`
+beside BAM and tabix (`packages/core/src/util/cacheBudgets.ts`,
+`plugins/alignments/src/CramAdapter/cramBudgetWiring.test.ts`). A record budget
+never bound long-read data, where a 6 MB slice counted as 37.
 
 ## Rejected: divide each library's ceiling by the track count
 

@@ -7,20 +7,9 @@ summary: "Every color object shares one shape from one display-kit factory, `sca
 
 ## Status
 
-Accepted (2026-09-18). Supersedes one consequence of
-[ADR-133](adr-133-a-channel-objects-slots-are-each-valid-alone.md)
-("FeatureColor has no `scale`") and one rejected row of
-[ADR-134](adr-134-displaydefaults-routes-a-value-to-the-displays-that-take-it.md)
-("one color vocabulary across the four color objects"). Everything else in
-ADR-131, ADR-133 and ADR-134 stands.
-
-Superseded by
-[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md) for the
-`palette` and `ramp` members, which it spells `range` and `scheme` beside
-`domainMin`, `domainMax`, `domainMid` and `reverse`, and for the factory's
-`colorPaletteSlot` and `colorRampSlot`, which are its `colorRangeSlot`,
-`colorRampSlots` and `colorDomainEndsSlots`. One shape, one factory, a preset as
-a field and `none` as the set/map switch stand.
+Accepted (2026-09-18). Supersedes parts of ADR-133 and ADR-134. Superseded by
+[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md) for
+member and slot spellings.
 
 ## Context
 
@@ -108,6 +97,11 @@ worker's `featureColorScale`, `channelSpec` and the Group by dialog's
 dormant field paints nothing and offers no pin row.
 
 **MarkColor, MarkGlyph and MarkValue are `closed`.**
+
+The members are spelled `range` and `scheme` beside `domainMin`, `domainMax`,
+`domainMid` and `reverse`, and the factory's slots are `colorRangeSlot`,
+`colorRampSlots` and `colorDomainEndsSlots` (ADR-151). One shape, one factory, a
+preset as a field and `none` as the set/map switch stand.
 
 ## Consequences
 

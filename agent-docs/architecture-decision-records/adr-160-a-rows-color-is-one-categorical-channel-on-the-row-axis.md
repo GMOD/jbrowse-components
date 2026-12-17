@@ -7,15 +7,9 @@ summary: "A row display's `rowColor` is display-kit's `RowColor`, one categorica
 
 ## Status
 
-Accepted (2026-09-23); amended by [ADR-207](adr-207-a-rows-color-resolves-once-and-shows-beside-its-label.md), which deals one palette for every display and resolves a row's color once, and by [ADR-239](adr-239-a-row-palette-deals-in-source-order.md), which deals in source order rather than the base arrangement. The first half of step 4 of
-the one-row-model plan
-("Color, after the rows"), gated on a zero image diff. Builds on
-[ADR-157](adr-157-a-row-displays-arrangement-is-the-rows-config-object.md),
-which put the row colors in `rowColor`, and applies
-[ADR-131](adr-131-a-categorical-channel-is-one-config-object.md) and
-[ADR-135](adr-135-the-color-objects-share-one-shape-and-a-preset-is-a-field.md)'s
-channel object to the row axis. Amends ADR-153's color-per-source sentence and
-ADR-157's "pairs, which the palette still beats".
+Accepted (2026-09-23). Amended by
+[ADR-207](adr-207-a-rows-color-resolves-once-and-shows-beside-its-label.md) and
+[ADR-239](adr-239-a-row-palette-deals-in-source-order.md).
 
 ## Context
 
@@ -113,6 +107,14 @@ categorical `scale.scheme` name, `tableau10`, `tableau20`, `category10`,
 (`paletteFromSpec`). Every deal then takes that palette. A puppeteer capture
 sets it with `evaluateOnNewDocument`, which `generate-screenshots.ts` already
 calls for `freezeAnimations`; production pays one property read at load.
+
+One palette is dealt for every display, a row's color resolves once (ADR-207),
+and the deal runs in source order rather than the base arrangement (ADR-239).
+This builds on
+[ADR-157](adr-157-a-row-displays-arrangement-is-the-rows-config-object.md) and
+applies the channel object of ADR-131 and ADR-135 to the row axis; it amends
+ADR-153's color-per-source sentence and ADR-157's "pairs, which the palette
+still beats".
 
 ## Consequences
 

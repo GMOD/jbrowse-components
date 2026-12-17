@@ -7,11 +7,7 @@ summary: "Wheel-input semantics stay per-handler — a unified resolver is reloc
 
 ## Status
 
-Accepted. Records the outcome of a "scrolls-within-scrolls is too complex" audit
-prompted by the scroll-latching fix (`packages/core/src/util/scrollLatch.ts`,
-[key_pattern_scroll_latch]). The mechanics of inner-panel scrolling were unified
-in that change; this ADR is about the **dispatch** — deciding what a wheel event
-*means* — and why it deliberately stays distributed.
+Accepted.
 
 ## Context: a wheel event over an inner panel is handled twice
 

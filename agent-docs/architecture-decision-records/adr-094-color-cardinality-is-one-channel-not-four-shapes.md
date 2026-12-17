@@ -7,29 +7,9 @@ summary: "Constant, per-instance value, palette index and scalar through a scale
 
 ## Status
 
-Accepted (2026-08-28). This ADR describes what five live shaders already do; it
-proposes nothing and carries no gate — a description of the tree cannot fail.
-[ADR-095](adr-095-a-shape-composes-a-scale-at-compile-time.md) records the work
-that acted on the rule and its measured gates; nothing beyond the description is
-committed here. Hi-C's scale moved onto `scoreScale` on 2026-09-24 (ADR-095's
-amendment), so the "three normalizers" below are two.
-
-On the color axis this ADR replaces
-[ADR-090](adr-090-a-mark-is-a-shape-plus-its-channels.md)'s ruling that "a
-per-instance color channel … is a second shape variant rather than an option on
-this one".
-[ADR-091](adr-091-a-displays-settings-are-a-declaration.md) rejected ADR-090
-with the factory, so the ruling binds nothing today — but ADR-090's file reads
-as live to anyone who opens it, and writing the replacement down is what stops
-the ruling returning by default. ADR-090's surviving clause — a shape joins on
-a consumer's pull, not on completeness — still governs admission.
-[ADR-040](adr-040-no-genome-quad-vertex-helper.md) (no single-consumer
-composition helper, no generic vertex skeleton) and
-[ADR-051](adr-051-shader-js-codegen-is-scalar-only.md) (codegen covers scalar
-decisions, never a draw stage) both stand: nothing here is a generated draw
-stage or a shared vertex framework, and a composed shape remains hand-written
-Slang importing hand-written modules, which is what `maf.slang` and
-`multiRow.slang` already are.
+Accepted (2026-08-28). Describes what live shaders do;
+[ADR-095](adr-095-a-shape-composes-a-scale-at-compile-time.md) acted on it. Hi-C
+uses `scoreScale`, so the "three normalizers" below are two.
 
 ## Context
 
@@ -88,6 +68,17 @@ factors:
 So the composition the cardinality admits is shape × scale × ramp, with the
 scale staying per-consumer. ADR-095 records the work that built it; this ADR
 holds only the rule the five shaders already obey.
+
+On the color axis this replaces
+[ADR-090](adr-090-a-mark-is-a-shape-plus-its-channels.md)'s ruling that "a
+per-instance color channel … is a second shape variant rather than an option on
+this one". ADR-090's surviving clause, that a shape joins on a consumer's pull
+and not on completeness, still governs admission.
+[ADR-040](adr-040-no-genome-quad-vertex-helper.md) and
+[ADR-051](adr-051-shader-js-codegen-is-scalar-only.md) both stand: nothing here
+is a generated draw stage or a shared vertex framework, and a composed shape
+remains hand-written Slang importing hand-written modules, as `maf.slang` and
+`multiRow.slang` are.
 
 ## Consequences
 

@@ -8,9 +8,7 @@ summary: "Fetch keys hold settings and adapter config as values compared with `c
 ## Status
 
 Accepted (2026-09-18). Finishes what
-[ADR-105](adr-105-the-comparative-displays-compose-fetchmixin.md) started:
-that record gave both keyed families one compare, and this one gives the
-compare the per-region family's vocabulary.
+[ADR-105](adr-105-the-comparative-displays-compose-fetchmixin.md) started.
 
 ## Context
 

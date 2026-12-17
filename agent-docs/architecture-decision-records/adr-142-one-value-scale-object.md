@@ -7,10 +7,8 @@ summary: "Every quantitative display writes its y scale as one object built by `
 
 ## Status
 
-Accepted (2026-09-19). Generalises
-[ADR-141](adr-141-one-y-scale-the-displays.md). The object is `encoding.y`
-([ADR-238](adr-238-every-display-speaks-vega-lite.md)), and the autoscale mode is
-one quantile
+Accepted (2026-09-19). Generalises ADR-141. The object is `encoding.y`
+(ADR-238); the autoscale mode is one quantile
 ([ADR-179](adr-179-an-open-scale-end-follows-one-quantile.md)).
 
 ## Context

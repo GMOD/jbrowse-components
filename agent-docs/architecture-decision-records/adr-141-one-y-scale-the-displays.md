@@ -7,26 +7,9 @@ summary: "The mark display has one y scale, owned by the display (`scales.y`, no
 
 ## Status
 
-Accepted (2026-09-19). Amended 2026-10-23 by
-[ADR-238](adr-238-every-display-speaks-vega-lite.md): `scales.y` becomes
-`encoding.y`, a channel object. Generalised by
-[ADR-142](adr-142-one-value-scale-object.md): `scales.y` is now built by a
-shared factory and every quantitative display declares one. Supersedes
-[ADR-113](adr-113-one-scale-rule-in-one-place.md)
-§"`encoding.y` carries the value scale" and
-[ADR-115](adr-115-one-mark-may-read-its-own-axis.md)'s
-`encoding.y.resolve` decision; amends
-[ADR-124](adr-124-the-score-axis-autoscales-over-what-is-loaded.md)'s pin
-destination, which is now `scales.y` rather than the owning mark's declaration.
-ADR-113's other half — a quantitative color ramp resolving on the main thread
-against a domain unioned over the loaded regions — is untouched, as is
-ADR-115's `pileup` step and its three track types.
-Amended 2026-11-09: two right-side axes ruling the same rows now stand side
-by side (`rightAxisStackInsets`), where `axisGutterLeft` alone overprinted
-them, for the alignments coverage band under its up-mode read cloud. The
-mark display still declares one scale, for the reading below.
-[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the
-operational doc.
+Accepted (2026-09-19). Generalised by
+[ADR-142](adr-142-one-value-scale-object.md); amended by ADR-238 (`scales.y` is
+`encoding.y`).
 
 ## Context
 
@@ -139,6 +122,21 @@ writes them as two tracks, or as a multiscale pair on one:
 
 `test_data/volvox/config_marks.json`'s `marks_two_axes` track is that pair now,
 and the browser suite's scene shows the coverage run zoomed out.
+
+This supersedes [ADR-113](adr-113-one-scale-rule-in-one-place.md) §"`encoding.y`
+carries the value scale" and
+[ADR-115](adr-115-one-mark-may-read-its-own-axis.md)'s `encoding.y.resolve`
+decision, and moves
+[ADR-124](adr-124-the-score-axis-autoscales-over-what-is-loaded.md)'s pin to
+`scales.y`. ADR-113's other half (a quantitative color ramp resolving on the
+main thread against a domain unioned over the loaded regions) is untouched, as
+are ADR-115's `pileup` step and its three track types.
+
+Two right-side axes ruling the same rows stand side by side
+(`rightAxisStackInsets`), as for the alignments coverage band under its up-mode
+read cloud. The mark display still declares one scale.
+[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the operational
+doc.
 
 ## Consequences
 

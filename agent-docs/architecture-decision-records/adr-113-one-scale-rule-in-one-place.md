@@ -7,10 +7,8 @@ summary: "A scale is declared on the channel it scales; a quantitative color ram
 
 ## Status
 
-Accepted (2026-09-10). The `encoding.y` half is
-[ADR-141](adr-141-one-y-scale-the-displays.md)'s; the color members are spelled
-as [ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md) has
-them. [GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the operational doc.
+Accepted (2026-09-10). Amended by [ADR-141](adr-141-one-y-scale-the-displays.md)
+(`encoding.y`) and ADR-151 (color spelling).
 
 ## Context
 

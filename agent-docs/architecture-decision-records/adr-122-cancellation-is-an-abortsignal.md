@@ -8,9 +8,8 @@ summary: "Cancellation is a plain `AbortSignal` from caller to reader. The stop 
 ## Status
 
 Accepted (2026-09-15). Closes the revisit condition
-[ADR-056](adr-056-jbrowse-org-is-not-cross-origin-isolated.md) left open, "a
-cancel measurement on an await-free workload", and retires both mechanisms
-that ADR weighed.
+[ADR-056](adr-056-jbrowse-org-is-not-cross-origin-isolated.md) left open and
+retires both mechanisms it weighed.
 
 ## Context
 

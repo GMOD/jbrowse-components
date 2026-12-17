@@ -7,20 +7,9 @@ summary: "Display readiness is a data attribute and `data-testid` no longer muta
 
 ## Status
 
-**Accepted** (2026-08-10). Written as Proposed before moving any call site,
-then implemented in the same session once agreed. The counts under Consequences
-are what the migration cost, not what it was estimated at — the estimate was
-~162 sites in three tranches and the real figure was ~200 across ~130 files,
-because the inventory that produced it counted selector *lines* and missed the
-regex forms (`/-display-done$/`) and the testids passed around as values.
-
-Related: [DISPLAYCHROME.md](../reference/DISPLAYCHROME.md) §"One element per
-display" (what is emitted today, and the three testid shapes this already
-replaced),
-[ADR-058](adr-058-track-paint-containment-stays.md),
-[ADR-009](adr-009-canvas-drawn-reliability.md) (`canvasDrawn` scope),
-[website/docs/agents_authoring.md](../../website/docs/agents_authoring.md) (the
-published contract).
+Accepted (2026-08-10). Related:
+[DISPLAYCHROME.md](../reference/DISPLAYCHROME.md),
+[ADR-058](adr-058-track-paint-containment-stays.md).
 
 ## Context
 

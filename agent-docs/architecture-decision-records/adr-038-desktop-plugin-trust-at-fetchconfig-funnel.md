@@ -10,21 +10,6 @@ summary: "Desktop vets remote-config plugins at the `fetchConfig` funnel, not pe
 Accepted (2026-07). The renderer keeps Node (ADR-253), so this gate is the
 control for untrusted plugins rather than a stopgap.
 
-Amended 2026-09-25: `fetchCJS` is gone with the CJS plugin format, so the
-Context below describes the loader as it was. The gate is unchanged and still
-needed — a plugin evaluated in a `nodeIntegration` renderer reaches Node through
-`window.require` whatever format it shipped in.
-
-Amended 2026-11-20: a link's data is held to the same line as its plugins.
-`launchFromLink` refuses a linked config, spec or session that names a file on
-this machine (`StartScreen/linkData.ts`, with core's `locationLocalPath` making
-openLocation's own test), since Desktop reads one with Node and on Windows a
-`file://host/share` location offers the user's credentials to that host. The
-check sits in `launchFromLink`, not `fetchConfig`: a favorite or a `--config`
-url is the user's own choice, as a local file is. And the protocol dialog names
-the origin of the config the link loads, not the page it points at, which any
-link can name freely.
-
 ## Context
 
 `electron/window.ts` creates the main window with `nodeIntegration: true`,
@@ -109,6 +94,18 @@ It narrows *which configs* can reach `require()`; it does not remove
 user who clicks "Load plugins" still gets a plugin with full Node. ADR-253
 records why the contextIsolation flip does not change that while the RPC
 workers have Node.
+
+The gate holds whatever format a plugin ships in: one evaluated in a
+`nodeIntegration` renderer reaches Node through `window.require`.
+
+A link's data is held to the same line as its plugins. `launchFromLink` refuses
+a linked config, spec or session that names a file on this machine
+(`StartScreen/linkData.ts`, with core's `locationLocalPath`), since Desktop
+reads one with Node and on Windows a `file://host/share` location offers the
+user's credentials to that host. The check sits in `launchFromLink`, not
+`fetchConfig`: a favorite or a `--config` url is the user's own choice, as a
+local file is. The protocol dialog names the origin of the config the link
+loads, not the page it points at.
 
 ## Consequences
 

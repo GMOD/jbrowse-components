@@ -7,18 +7,8 @@ summary: "The alignments displays' `colorBy` becomes `color`, the display-kit co
 
 ## Status
 
-Accepted (2026-09-20). Supersedes one consequence of
-[ADR-131](adr-131-a-categorical-channel-is-one-config-object.md) ("like
-alignments' `colorBy` it selects a scheme and is outside this decision").
-Extends
-[ADR-135](adr-135-the-color-objects-share-one-shape-and-a-preset-is-a-field.md)
-to the last display holding a mode vocabulary in a `frozen` slot.
-
-[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md)
-supersedes the `palette` and `ramp` members this record declares, which it
-spells `range` and `scheme`, a ramp pinned by a two-entry `domain`, which is
-`domainMin` and `domainMax`, and the consequence that an unset `scale` under a
-tag or attribute is `linear` beside a ramp.
+Accepted (2026-09-20). Extends ADR-135. Member spellings are superseded by
+[ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md).
 
 ## Context
 
@@ -105,6 +95,10 @@ which no array slot type says.
 **A v4 `colorBy` migrates**, in the session migration and on a config display
 node alike (`colorSlotsOf`, `sessionMigrations/index.ts`), which is where the
 retired `methylation` and `stranded` names now resolve.
+
+`palette` and `ramp` are spelled `range` and `scheme`, a ramp is pinned by
+`domainMin` and `domainMax`, and an unset `scale` under a tag or attribute is
+not `linear` beside a ramp (ADR-151).
 
 ## Consequences
 

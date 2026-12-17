@@ -7,10 +7,9 @@ summary: "The in-app \"Reconstruct derivative allele\" workflow is removed becau
 
 ## Status
 
-Accepted (2026-09-18). Removes the derivative-allele picker, its lettering and
-segment map, and the derive-command button. Makes
-[ideas/route-as-a-launch-input](../ideas/ready/route-as-a-launch-input.md) the only
-in-app path to drawing an allele.
+Accepted (2026-09-18). Makes
+[ideas/route-as-a-launch-input](../ideas/ready/route-as-a-launch-input.md) the
+only in-app path to drawing an allele.
 
 ## Context
 

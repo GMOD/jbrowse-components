@@ -7,13 +7,8 @@ summary: "Pileup/chain row layout stays on the main thread; the packing cost it 
 
 ## Status
 
-Accepted. Consolidates a decision already made once — find the commits by
-message, not hash (agents rebase each other in this worktree): "No layout on
-worker for alignments", then "refactor: derive alignments pileup layout via
-getter; restore tag sort", which replaced the layout autorun with the derived
-`laidOutPileupMap` getter. Re-proposed several times since. Read this before
-proposing that `sortLayout.ts` / `computeChainLayout.ts` move into
-`RenderAlignmentDataRPC`'s worker.
+Accepted. Read this before proposing that `sortLayout.ts` /
+`computeChainLayout.ts` move into `RenderAlignmentDataRPC`'s worker.
 
 ## Context
 

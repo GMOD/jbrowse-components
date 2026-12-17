@@ -7,10 +7,7 @@ summary: "Hover tooltips pass a controlled `clientPoint`; floating-ui pointer-tr
 
 ## Status
 
-Accepted. Records the root cause and fix of an "increasingly slower as the mouse
-moves, with heap growth" report against the MAF display's hover tooltip
-(`plugins/maf/src/LinearMafDisplay/components/MAFTooltip.tsx`), plus the general
-rule it establishes for every `BaseTooltip` consumer.
+Accepted.
 
 ## Context: `BaseTooltip` has two positioning modes, and the cheap one is not the default
 

@@ -7,22 +7,9 @@ summary: "A display declares its color scales as `colorScales` on `LegendMixin`,
 
 ## Status
 
-Accepted (2026-09-09), both passes landed the same day. Amended 2026-09-24
-([ADR-153](adr-153-every-display-resolves-its-color-through-one-function.md)):
-`DisplayChromeBase` mounts `ChromeLegend`, so a display without a rendering
-backend gets the key by composing `LegendMixin`; the arc displays that did so are gone (ADR-163).
-Amended 2026-10-14: the exported key is the exporting view's. Every export sets
-each key in a gutter right of the plot, sized after the data lands from the keys
-that exist, and `svgLegendWidth` and the key floated over the plot are gone.
-Amended 2026-11-28 ([ADR-238](adr-238-every-display-speaks-vega-lite.md)): a
-`RampScale` carries `names`, its channel's `scale.names`, and `rampLabels`
-prints each in place of its end's number.
-Extends
-[ADR-094](adr-094-color-cardinality-is-one-channel-not-four-shapes.md): the
-four cardinalities of the color channel resolve, for a legend, to two scales.
-`LegendMixin`'s docstring and
-[reference/DISPLAY_PIPELINE.md](../reference/DISPLAY_PIPELINE.md) are the operational
-docs.
+Accepted (2026-09-09). Amended by
+[ADR-153](adr-153-every-display-resolves-its-color-through-one-function.md) and
+[ADR-238](adr-238-every-display-speaks-vega-lite.md).
 
 ## Context
 
@@ -70,6 +57,15 @@ variant displays, `LDDisplay` (metric LUT as a ramp), `LinearHicDisplay` (its
 count ramp), `LinearMafDisplay` (the row rendering as one categorical scale),
 `MultiWaySyntenyDisplay` (gene and ribbon scales), and `LinearMarkDisplay`. Each
 lost its legend component, its SVG twin and its two placement sites.
+
+`DisplayChromeBase` mounts `ChromeLegend`, so a display without a rendering
+backend gets the key by composing `LegendMixin`. The exported key is the
+exporting view's: every export sets each key in a gutter right of the plot,
+sized after the data lands from the keys that exist. A `RampScale` carries
+`names`, its channel's `scale.names`, and `rampLabels` prints each in place of
+its end's number. `LegendMixin`'s docstring and
+[reference/DISPLAY_PIPELINE.md](../reference/DISPLAY_PIPELINE.md) are the
+operational docs.
 
 ## Consequences
 
