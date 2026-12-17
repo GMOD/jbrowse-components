@@ -440,8 +440,8 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
         leader: true,
         fontSize: 20,
         anchor: { graphNode: 'ins:163281770:32738+' },
-        dx: -60,
-        dy: -60,
+        dx: 80,
+        dy: -70,
       },
       // the 6.3 kb HERV-K in C4B, which the haplotypes that skip it make a
       // bubble of
@@ -500,12 +500,13 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'width = haplotypes through it',
+        text: 'width = haplotypes',
         leader: true,
-        fontSize: 18,
+        fontSize: 16,
         anchor: { trackId: SEGMENTS_TRACK, graphNode: '163284855~163286213+' },
-        dx: 100,
-        dy: 90,
+        // under the node, left of the key's thickness wedge
+        dx: 70,
+        dy: 110,
       },
       {
         type: 'text',
@@ -596,7 +597,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     readySelector: `body:has(${displaySettled('variant-display')}):has(${displayPainted('pileup-display')}) ${GRAPH_DRAWN}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 1400,
+    viewportHeight: 1326,
     tooltip: 'hide',
     annotations: [
       // the arc's apex, which its "84.7 kb" label sits on
@@ -966,7 +967,9 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
         fontSize: 16,
         leader: true,
         anchor: {
-          selector: '[data-testid="tandem-repeat-reference"]',
+          // the plot's line, not the key's swatch of it
+          selector:
+            '[data-testid="tandem-repeat-view"] [data-testid="tandem-repeat-reference"]',
           alignY: 'bottom',
         },
         dx: 120,

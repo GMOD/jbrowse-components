@@ -92,7 +92,6 @@ export const pangenesSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1400,
     viewportHeight: 920,
-    // RPS5 is AT1G12220, Chr1:4,149,000-4,152,000 on Col-0
     annotations: [
       {
         type: 'text',
@@ -102,11 +101,13 @@ export const pangenesSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'pangenes_1001g',
           lane: 'KBS-Mac-74',
-          loc: 'Chr1:4,150,500',
+          // where KBS-Mac-74's AT1G12210 meets its AT1G12230, closed up
+          // over the missing RPS5
+          loc: 'Chr1:4,148,800',
           fracY: 0,
         },
-        dx: 230,
-        dy: -35,
+        dx: 200,
+        dy: -20,
       },
     ],
   },
@@ -152,7 +153,7 @@ export const pangenesSpecs: ScreenshotSpec[] = [
           row: 'Angit-1',
           loc: 'Chr1:4,150,500',
         },
-        dx: 500,
+        dx: 380,
         dy: 0,
       },
     ],
@@ -187,15 +188,25 @@ export const pangenesSpecs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     viewportWidth: 1400,
     viewportHeight: 760,
+    // a box over the span on Col-0's ruler, and the pill pointing at it
     annotations: [
+      {
+        type: 'box',
+        strokeWidth: 3,
+        anchor: { view: [0, 0], loc: 'Chr5:10,000,000-16,000,000' },
+      },
       {
         type: 'text',
         text: 'densest from 10 to 16 Mb',
         fontSize: 16,
         leader: true,
-        anchor: { view: [0, 0], loc: 'Chr5:13,000,000', alignY: 'bottom' },
-        dx: 330,
-        dy: 90,
+        anchor: {
+          view: [0, 0],
+          loc: 'Chr5:16,000,000',
+          alignY: 'bottom',
+        },
+        dx: 250,
+        dy: 80,
       },
     ],
   },

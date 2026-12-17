@@ -102,7 +102,7 @@ const kiv2WalksSpec: ScreenshotSpec = {
   readySelector: GRAPH_DRAWN,
   readyTimeout: 240000,
   viewportWidth: 1400,
-  viewportHeight: 1010,
+  viewportHeight: 930,
   tooltip: 'hide',
   actions: [
     { type: 'waitForSelector', selector: WALK_READOUT },
@@ -119,7 +119,8 @@ const kiv2WalksSpec: ScreenshotSpec = {
       fontSize: 16,
       leader: true,
       anchor: { graphNode: 'ins:165804416:105375+' },
-      dx: 200,
+      // clear of the key's column
+      dx: 110,
       dy: 0,
     },
     {

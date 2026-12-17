@@ -1141,7 +1141,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportHeight: 494,
     // Each pill sits in its lane's empty stretch: no mate in any lane from
-    // 840 to 852 kb, none in arabidopsis's from 790 to 806 kb.
+    // 840 to 852 kb, none in arabidopsis's from 790 to 806 kb. A `row` anchor
+    // does not resolve on this faceted pileup, so each lane is its row's
+    // centre as a fraction of the 140 px track: arabidopsis at 39 px, citrus
+    // at 55.
     annotations: [
       {
         type: 'text',
@@ -1150,7 +1153,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'grape_peach_cacao_blocks',
-          row: 'citrus',
+          fracY: 0.39,
           loc: 'chr11:829,500',
         },
         dx: 270,
@@ -1163,7 +1166,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'grape_peach_cacao_blocks',
-          row: 'arabidopsis',
+          fracY: 0.28,
           loc: 'chr11:808,700',
         },
         dx: -210,
@@ -1214,7 +1217,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportHeight: 694,
-    // each pill on its lane's header line, right of the header's text
+    // the citrus pill in the band over its lane, the tomato one on its
+    // lane's empty stretch
     annotations: [
       {
         type: 'text',
@@ -1226,9 +1230,11 @@ export const syntenySpecs: ScreenshotSpec[] = [
           lane: 'citrus',
           loc: 'chr11:812,500',
           fracY: 0,
+          // up into the blue ribbons over the lane
+          dy: -16,
         },
         dx: 260,
-        dy: -15,
+        dy: 0,
       },
       {
         type: 'text',
@@ -1241,8 +1247,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           loc: 'chr11:803,500',
           fracY: 1,
         },
-        dx: 220,
-        dy: -35,
+        dx: 230,
+        dy: 0,
       },
     ],
   },
@@ -1312,8 +1318,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
         },
       },
     ],
-    // cacao's LOC18588274, drawn under grape's 845 kb column, is in the
-    // clicked group
+    // cacao's LOC18588274, drawn under grape's 844 kb column once the
+    // details drawer narrows the view, is in the clicked group
     annotations: [
       {
         type: 'text',
@@ -1323,10 +1329,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'grape_peach_cacao_blocks',
           lane: 'GCF_000208745.1',
-          loc: 'chr11:845,100',
+          loc: 'chr11:844,400',
         },
-        dx: 230,
-        dy: 28,
+        dx: 180,
+        dy: 32,
       },
     ],
   },
@@ -1706,9 +1712,11 @@ export const syntenySpecs: ScreenshotSpec[] = [
           trackId: 'hg38_liftover_multiway',
           lane: 'panTro6',
           loc: 'chr2:113,640,000',
+          fracY: 0,
         },
+        // in the empty band above the lane, clear of its header
         dx: -380,
-        dy: 0,
+        dy: -28,
       },
     ],
   },
@@ -1743,7 +1751,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 240000,
     viewportHeight: 1060,
     // chimp's chr2A chain ends at 113,404,812 and its chr2B one starts at
-    // 113,624,423; each pill sits in its lane's empty side
+    // 113,624,423; each pill sits in the empty side of the band above its
+    // lane, clear of the lane's header and genes
     annotations: [
       {
         type: 'text',
@@ -1754,9 +1763,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
           trackId: 'hg38_liftover_multiway',
           lane: '{panTro6}chr2B',
           loc: 'chr2:113,700,000',
+          fracY: 0,
         },
         dx: -380,
-        dy: 0,
+        dy: -30,
       },
       {
         type: 'text',
@@ -1767,9 +1777,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
           trackId: 'hg38_liftover_multiway',
           lane: '{panTro6}chr2A',
           loc: 'chr2:113,300,000',
+          fracY: 0,
         },
         dx: 380,
-        dy: 0,
+        dy: -30,
       },
     ],
   },
@@ -1882,19 +1893,19 @@ export const syntenySpecs: ScreenshotSpec[] = [
     // HG00232.1 has four AMY1C, so its callout takes AMY1A.
     annotations: (
       [
-        ['hprc_genes_HG01361_1', 'AMY1C', '1 AMY1 copy', 150],
-        ['hg38_ncbiRefSeq_ucsc', 'AMY1C', '3 AMY1 copies', 100],
-        ['hprc_genes_HG00133_1', 'AMY1C', '3 AMY1 copies', 0],
-        ['hprc_genes_NA18608_2', 'AMY1C', '5 AMY1 copies', 0],
-        ['hprc_genes_HG00232_1', 'AMY1A', '6 AMY1 copies', 0],
+        ['hprc_genes_HG01361_1', 'AMY1C', '1 AMY1 copy'],
+        ['hg38_ncbiRefSeq_ucsc', 'AMY1C', '3 AMY1 copies'],
+        ['hprc_genes_HG00133_1', 'AMY1C', '3 AMY1 copies'],
+        ['hprc_genes_NA18608_2', 'AMY1C', '5 AMY1 copies'],
+        ['hprc_genes_HG00232_1', 'AMY1A', '6 AMY1 copies'],
       ] as const
-    ).map(([trackId, feature, text, dx], i) => ({
+    ).map(([trackId, feature, text], i) => ({
       type: 'text' as const,
       text,
       fontSize: 16,
       leader: true,
       anchor: { view: [0, i], trackId, feature },
-      dx,
+      dx: 0,
       dy: 55,
     })),
   },
@@ -2465,8 +2476,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportHeight: 640,
     // the row controls cover 7B and 7D at the right edge
     hideSelectors: ['[data-testid="lgv-mini-controls"]'],
-    // where the two translocated bundles leave tauschii, as
-    // orthofinder_synteny/wheat_4a marks them: the end of 5, the start of 7
+    // where the two translocated bundles leave tauschii: the end of 5, the
+    // start of 7
     annotations: [
       {
         type: 'text',
@@ -2489,12 +2500,14 @@ export const syntenySpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           view: [0, 0],
-          loc: '7:110,000,000',
+          // the 7 bundle leaves 7's start for 4A at a slant, so 30 px under
+          // the ruler it runs above the end of 6
+          loc: '6:400,000,000',
           alignY: 'bottom',
-          dy: 50,
+          dy: 30,
         },
-        dx: 90,
-        dy: 50,
+        dx: 110,
+        dy: 70,
       },
     ],
   },
@@ -3003,8 +3016,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 60000,
     // any shorter clips the peach gene lane
     viewportHeight: 616,
-    // grape.bed: rna-XM_019224033.1 (chr13 1,199,685-1,201,216) is in no
-    // .anchors pair with this window's peach genes; rna-XM_002278769.4
+    // grape.bed: rna-XM_019224033.1 (chr13 1,199,685-1,201,216, the gene
+    // LOC104881104) is in no .anchors pair with this window's peach genes;
+    // rna-XM_002278769.4
     // (1,250,170-1,255,109) is
     annotations: [
       {
@@ -3015,10 +3029,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
         anchor: {
           view: [0, 0],
           trackId: `${GRAPE}-ncbiRefSeq`,
-          loc: 'chr13:1,200,450',
+          feature: 'LOC104881104',
           alignY: 'bottom',
         },
-        dx: 150,
+        dx: 190,
         dy: 70,
       },
       {

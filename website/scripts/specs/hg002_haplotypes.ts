@@ -318,8 +318,10 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
           view: [0, 0],
           trackId: 'hg002v1.2_mat_vs_pat',
           loc: 'chr8_MATERNAL:10,200,000',
+          // the chain bar draws in the lane's top half
+          fracY: 0.3,
         },
-        dx: 120,
+        dx: 230,
         dy: 40,
       },
       {

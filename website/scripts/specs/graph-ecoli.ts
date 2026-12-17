@@ -646,7 +646,9 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     tooltip: 'hide',
     // The MAF's blocks 1340 and 1341 hold K12's 1,299,498-1,300,697 only:
     // every other strain aligns 188 of block 1340's 1,088 bp. 75955 is the
-    // tier's 1,199 bp insH21 segment (probe-graph-nodes.ts).
+    // tier's 1,199 bp insH21 segment (probe-graph-nodes.ts). Block
+    // 1,295,009-1,295,412 holds K12 and NCTC86 alone, and CFT073, IAI39 and
+    // Sakai align 441 of the 1,036 bp before it: the three lack insZ.
     annotations: [
       {
         type: 'text',
@@ -659,16 +661,16 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'three strains break here',
+        text: 'three strains lack insZ',
         leader: true,
         fontSize: 16,
         anchor: {
           trackId: PGGB_MAF_TRACK,
-          loc: 'chr:1,296,900',
+          loc: 'chr:1,294,900',
           fracY: 0.45,
         },
-        dx: 110,
-        dy: -110,
+        dx: -110,
+        dy: -100,
       },
     ],
   },
