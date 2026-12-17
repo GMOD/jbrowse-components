@@ -345,7 +345,7 @@ const DOG10K_TRACK = pageTrack(
   DOG10K,
 )
 const SOD1_CODON = 'chr31:27123013-27123103'
-const SOD1_E40K = 'chr31:27,123,058'
+const SOD1_E40K = 'chr31:27,123,057'
 const SOD1_CONTROL = 'chr31:27,122,819'
 const SOD1_GENE_TRACK = { trackId: SOD1_GENES, height: 60 }
 
@@ -621,21 +621,9 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
       msaEnd: 75,
       assembly: 'deposited',
     }),
-    ...READY,
-    readySelector: `${READY.readySelector}:has([data-testid="trackRenderingContainer-lgv-HBB-${HBB_DOMAINS}"])`,
-    // The alignment's columns widen with the viewport, so the hover's dx
-    // follows it to column 7.
-    viewportWidth: 2300,
+    // grown so the tetramer-interface row and its label show
+    ...domainFigure('HBB', RS334, 60),
     viewportHeight: 1150,
-    clicksChange: "close the domain track's legend",
-    actions: [
-      {
-        type: 'click',
-        selector: `[data-track-overlay-slot]:has([data-testid="trackRenderingContainer-lgv-HBB-${HBB_DOMAINS}"]) [aria-label="Hide legend"]`,
-      },
-      { type: 'waitForAppSettled' },
-      ...RESET_ZOOM,
-    ],
     annotations: [
       {
         type: 'text',
@@ -643,8 +631,8 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         fontSize: HBB_FONT_SIZE,
         leader: true,
         anchor: { trackId: HBB_DOMAINS, loc: RS334, fracY: 0.3 },
-        dx: 200,
-        dy: 60,
+        dx: -230,
+        dy: 30,
       },
       {
         type: 'text',
@@ -653,8 +641,8 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         maxWidth: 300,
         leader: true,
         anchor: { residue: 'H:6' },
-        dx: -380,
-        dy: 170,
+        dx: 120,
+        dy: 230,
       },
     ],
   },
@@ -692,14 +680,14 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
       loc: `chr31:27122805-27122834 ${SOD1_CODON}`,
       tracks: [
         SOD1_GENE_TRACK,
-        { trackId: DOG10K, type: 'LinearVariantDisplay', height: 860 },
+        { trackId: DOG10K, type: 'LinearVariantDisplay', height: 1100 },
       ],
       sessionTracks: [DOG10K_TRACK],
       genomeOnly: true,
     }),
     ...READY_GENOME,
     readyText: 'Dog10K SNVs at SOD1',
-    viewportHeight: 1180,
+    viewportHeight: 1420,
     annotations: [
       {
         type: 'text',
@@ -707,8 +695,8 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         fontSize: 20,
         leader: true,
         anchor: { trackId: DOG10K, row: 'Wolf', loc: SOD1_E40K },
-        dx: 260,
-        dy: -110,
+        dx: 200,
+        dy: 130,
       },
       {
         type: 'text',
@@ -717,7 +705,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: { trackId: DOG10K, row: 'Wolf', loc: SOD1_CONTROL },
         dx: 260,
-        dy: -230,
+        dy: 130,
       },
     ],
   },

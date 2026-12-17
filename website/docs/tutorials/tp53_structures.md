@@ -90,7 +90,7 @@ Click the R248 hotspot on its STRUCT row, or
 The ruler and the transcript row give the same number, because the 1TUP authors
 numbered their construct the way UniProt numbers the whole protein.
 
-<Figure src="/img/protein/tp53_hotspot.png" caption="Selecting R248 in 1TUP marks its codon on TP53 and draws Arg248 in magenta, in each copy of p53 in the crystal. In the copy bound to its DNA site, Arg248 reaches into the minor groove." />
+<Figure src="/img/protein/tp53_hotspot.png" caption="Selecting R248 in 1TUP marks its codon on TP53 and draws Arg248 in magenta on the copies of p53 in view. In the copy bound to its DNA site, Arg248 reaches into the minor groove." />
 
 Hovering the codon on the gene highlights the residue on the structures that
 contain it; hovering the intron beside the exon highlights nothing.

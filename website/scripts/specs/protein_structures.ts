@@ -108,7 +108,7 @@ export const proteinStructuresSpecs: ScreenshotSpec[] = [
     }),
     ...READY,
     viewportWidth: 1500,
-    viewportHeight: 960,
+    viewportHeight: 1000,
     clicksOpen: "a structure's chain list",
     actions: [
       {

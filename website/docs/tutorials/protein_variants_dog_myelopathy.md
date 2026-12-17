@@ -135,7 +135,7 @@ awk -F'\t' 'BEGIN { OFS = "\t"
 The track reads hosted copies of the slice and the sheet; for your own, point
 `vcfGzLocation` and `samplesTsvLocation` at the files the commands wrote.
 `rows.color` is the sheet column that sets each row's color, and `facet` bands
-the rows by it, each band labeled:
+the rows by it, each band labeled, in the sheet's order:
 
 ```json addtrack
 {
@@ -162,7 +162,10 @@ the rows by it, each band labeled:
       "type": "LinearVariantDisplay",
       "displayId": "dog10k_sod1-LinearVariantDisplay",
       "rows": { "color": "category" },
-      "facet": "category"
+      "facet": {
+        "field": "category",
+        "sort": ["Wolf", "Coyote", "Village_Dogs", "Mixed/Other", "Breed_Dogs"]
+      }
     }
   ]
 }
