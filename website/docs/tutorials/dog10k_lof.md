@@ -424,6 +424,34 @@ of the reference, so the build script drops it from every row.[^cpg]
 
 The lower track repeats the estimate for every canid.
 
+### See the extra copies in the reads
+
+Copy number here is read off depth, so the reads show it directly. Of the dogs
+with published CRAMs, a Chihuahua has five copies in the lower track and a
+Greenland Dog two.
+[`build_dog10k_sv_reads.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dog10k_sv_reads.sh)
+slices both over _CYP1A2_ into BAMs on jbrowse.org, as
+`dog10k_cyp1a2_reads_chih` and `dog10k_cyp1a2_reads_gree`:
+
+```json addtrack
+{
+  "type": "AlignmentsTrack",
+  "trackId": "dog10k_cyp1a2_reads_chih",
+  "name": "Chihuahua CHIH000005 reads at CYP1A2 (5 copies)",
+  "assemblyNames": ["UU_Cfam_GSD_1.0"],
+  "adapter": {
+    "type": "BamAdapter",
+    "uri": "https://jbrowse.org/demos/dog10k_sv_reads/dog10k_cyp1a2_CHIH000005.bam"
+  }
+}
+```
+
+The Greenland Dog's track is the same config with
+`dog10k_cyp1a2_GREE000003.bam`. Open `chr30:38,236,000-38,289,000` with the
+genes and both read tracks:
+
+<Figure caption="Reads over CYP1A2 from a Chihuahua with extra copies (top) and a Greenland Dog with two (bottom). The Chihuahua's depth about doubles across the element against its own flanks; the Greenland Dog's stays flat." src="/img/dog10k-cyp1a2-reads.png" />
+
 ## Reproduce it end to end
 
 [`build_dog10k_cyp1a2.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dog10k_cyp1a2.sh)

@@ -70,6 +70,7 @@ slice any tabix-indexed SV VCF of your own the same way.
 | The CFA18 retrocopy, MF040222, fetched from GenBank                                                                                                                                                                                        | [efetch.fcgi](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=MF040222&rettype=fasta&retmode=text)                                      |
 | The CFA12 retrocopy, MF040221, fetched from GenBank                                                                                                                                                                                        | [efetch.fcgi](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=MF040221&rettype=fasta&retmode=text)                                      |
 | The _FGF4_ parent-locus sequence the two retrocopies are aligned against, over UCSC's canFam4 REST API                                                                                                                                     | [sequence](https://api.genome.ucsc.edu/getData/sequence?genome=canFam4;chrom=chr18;start=48865000;end=48876000)                                                 |
+| The published CRAMs of fifteen Dog10K dogs, from which the build script slices reads at _FGF4_ and _AMY2B_ into small BAMs on jbrowse.org                                                                                                  | [cram-share/](https://kiddlabshare.med.umich.edu/dog10K/cram-share/)                                                                                            |
 
 ## Load the UU_Cfam_GSD_1.0 dog assembly
 
@@ -256,6 +257,9 @@ see where the deletion falls in _NHEJ1_:
 
 <Figure caption="The 7.8 kb deletion in an NHEJ1 intron that OMIA records as Collie eye anomaly. Only Collie-clade dogs carry it: pale blue rows carry one copy, and the four dark rows, all Collies, carry two." src="/img/dog10k-nhej1-cea-deletion.png" />
 
+No reads are hosted for this deletion: none of the fifteen dogs whose CRAMs the
+Dog10K share publishes is a Collie-clade dog.
+
 ## Load AMY2B and RNASE1 slices with matching row order
 
 A 14.9 kb duplication (`DUP`) at chr6:47,375,677 in the Michigan Manta callset
@@ -320,6 +324,33 @@ by side: `chr6:47,370,000-47,395,000 chr15:18,160,000-18,169,000`.
 
 A genotype marks whether an animal has the duplication, so an animal with four
 copies and one with twenty are both `1/1`.
+
+### See the duplication in a carrier's reads
+
+The Dog10K share publishes CRAMs for fifteen dogs, and every one of them carries
+the duplication, so there are no reads from a dog without it to compare.
+[`build_dog10k_sv_reads.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dog10k_sv_reads.sh)
+slices a few kilobases of those CRAMs into BAMs on jbrowse.org. A Greenland Dog
+homozygous for the duplication loads as an alignments track:
+
+```json addtrack
+{
+  "type": "AlignmentsTrack",
+  "trackId": "dog10k_amy2b_reads_gree",
+  "name": "Greenland Dog GREE000003 reads at AMY2B (duplication carrier)",
+  "assemblyNames": ["UU_Cfam_GSD_1.0"],
+  "adapter": {
+    "type": "BamAdapter",
+    "uri": "https://jbrowse.org/demos/dog10k_sv_reads/dog10k_amy2b_GREE000003.bam"
+  }
+}
+```
+
+Open `chr6:47,370,000-47,396,000` with the genes and that track, and choose
+**Group by → Split reads** in its track menu, which puts the reads with a
+supplementary alignment in a band of their own:
+
+<Figure caption="One Greenland Dog's reads over the amylase duplication. Depth is about six times the flanks' across it (124 reads deep against 20), and reads split at both of its ends, where the copies join." src="/img/dog10k-amy2b-reads.png" />
 
 ## Find an FGF4 retrogene among the intron deletions
 
@@ -520,6 +551,31 @@ Each indel is a see-through gap.
 
 <Figure caption="Both FGF4 retrocopies align to the parent gene's exons and skip its two introns (white wedges). Short reads from a retrocopy do the same, so Manta calls each intron as a deletion: every short-legged and spaniel dog here carries both calls (blue), and no Labrador, German Shepherd or wolf does." src="/img/dog10k-fgf4-retrogene-synteny.png" />
 
+### See a retrocopy's reads at the parent gene
+
+Two of the dogs with published CRAMs, both Chihuahuas, carry the two intron
+records; the Greenland Dog above does not. The build script slices both dogs'
+reads over _FGF4_, as `dog10k_fgf4_reads_chih` and `dog10k_fgf4_reads_gree`:
+
+```json addtrack
+{
+  "type": "AlignmentsTrack",
+  "trackId": "dog10k_fgf4_reads_chih",
+  "name": "Chihuahua CHIH000005 reads at FGF4 (retrogene carrier)",
+  "assemblyNames": ["UU_Cfam_GSD_1.0"],
+  "adapter": {
+    "type": "BamAdapter",
+    "uri": "https://jbrowse.org/demos/dog10k_sv_reads/dog10k_fgf4_CHIH000005.bam"
+  }
+}
+```
+
+The non-carrier's track is the same config with `dog10k_fgf4_GREE000003.bam`.
+Open `chr18:48,869,000-48,871,300` with the genes and both read tracks, and
+group the carrier's reads with **Group by → Split reads**:
+
+<Figure caption="Reads at FGF4 from a retrogene carrier (top) and a non-carrier (bottom). The carrier's reads split at the exon ends and jump the introns, as reads from an intronless copy must; the non-carrier's run straight through the gene." src="/img/dog10k-fgf4-reads.png" />
+
 ## Reproduce it end to end
 
 These scripts build the tracks in the figures, and each writes a `*_build/`
@@ -538,6 +594,9 @@ directory. The tools are under [Prerequisites](#prerequisites). The scripts:
 - `build_dog10k_fgf4_synteny.sh` aligns the two _FGF4_ retrocopies to their
   parent gene. It exits non-zero unless every gap in both alignments is in an
   annotated _FGF4_ intron and each deposited CDS is a single interval.
+- `build_dog10k_sv_reads.sh` slices the published CRAMs over _FGF4_, _AMY2B_ and
+  _CYP1A2_ into small BAMs, after checking the reference it decodes them with
+  against the CRAM header.
 
 ```bash
 BASE=https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts
@@ -546,11 +605,13 @@ curl -fO $BASE/build_omia_dog_variants.sh
 curl -fO $BASE/build_dog10k_amy2b_sv.sh
 curl -fO $BASE/build_dog10k_fgf4_retrogene.sh
 curl -fO $BASE/build_dog10k_fgf4_synteny.sh
+curl -fO $BASE/build_dog10k_sv_reads.sh
 bash build_dog10k_nhej1_sv.sh
 bash build_omia_dog_variants.sh
 bash build_dog10k_amy2b_sv.sh
 bash build_dog10k_fgf4_retrogene.sh
 bash build_dog10k_fgf4_synteny.sh
+bash build_dog10k_sv_reads.sh
 ```
 
 Any clade-associated SV on Schall and Kidd's list slices and loads the same way.

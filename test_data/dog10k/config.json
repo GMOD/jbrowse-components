@@ -181,6 +181,56 @@
       }
     },
     {
+      "type": "AlignmentsTrack",
+      "trackId": "dog10k_fgf4_reads_chih",
+      "name": "Chihuahua CHIH000005 reads at FGF4 (retrogene carrier)",
+      "assemblyNames": ["UU_Cfam_GSD_1.0"],
+      "adapter": {
+        "type": "BamAdapter",
+        "uri": "https://jbrowse.org/demos/dog10k_sv_reads/dog10k_fgf4_CHIH000005.bam"
+      }
+    },
+    {
+      "type": "AlignmentsTrack",
+      "trackId": "dog10k_fgf4_reads_gree",
+      "name": "Greenland Dog GREE000003 reads at FGF4 (non-carrier)",
+      "assemblyNames": ["UU_Cfam_GSD_1.0"],
+      "adapter": {
+        "type": "BamAdapter",
+        "uri": "https://jbrowse.org/demos/dog10k_sv_reads/dog10k_fgf4_GREE000003.bam"
+      }
+    },
+    {
+      "type": "AlignmentsTrack",
+      "trackId": "dog10k_amy2b_reads_gree",
+      "name": "Greenland Dog GREE000003 reads at AMY2B (duplication carrier)",
+      "assemblyNames": ["UU_Cfam_GSD_1.0"],
+      "adapter": {
+        "type": "BamAdapter",
+        "uri": "https://jbrowse.org/demos/dog10k_sv_reads/dog10k_amy2b_GREE000003.bam"
+      }
+    },
+    {
+      "type": "AlignmentsTrack",
+      "trackId": "dog10k_cyp1a2_reads_chih",
+      "name": "Chihuahua CHIH000005 reads at CYP1A2 (5 copies)",
+      "assemblyNames": ["UU_Cfam_GSD_1.0"],
+      "adapter": {
+        "type": "BamAdapter",
+        "uri": "https://jbrowse.org/demos/dog10k_sv_reads/dog10k_cyp1a2_CHIH000005.bam"
+      }
+    },
+    {
+      "type": "AlignmentsTrack",
+      "trackId": "dog10k_cyp1a2_reads_gree",
+      "name": "Greenland Dog GREE000003 reads at CYP1A2 (2 copies)",
+      "assemblyNames": ["UU_Cfam_GSD_1.0"],
+      "adapter": {
+        "type": "BamAdapter",
+        "uri": "https://jbrowse.org/demos/dog10k_sv_reads/dog10k_cyp1a2_GREE000003.bam"
+      }
+    },
+    {
       "type": "VariantTrack",
       "trackId": "dog10k_diet_svs",
       "name": "Dog10K SVs at AMY2B and RNASE1 (dogs and every wolf)",

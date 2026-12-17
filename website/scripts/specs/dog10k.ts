@@ -823,6 +823,60 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     ],
   },
 
+  // The reads behind the FGF4 intron calls, sliced from the Dog10K CRAMs by
+  // build_dog10k_sv_reads.sh. CHIH000005 is 0/1 at both records; GREE000003
+  // 0/0. The carrier's 75 split reads cluster at exon 1's end, around exon 2
+  // and at exon 3's start; the non-carrier's 11 sit only at the gene's far 3'
+  // end, past this frame.
+  {
+    mode: 'url',
+    name: 'dog10k-fgf4-reads',
+    url: lgvSession(DOG_CONFIG, {
+      assembly: 'UU_Cfam_GSD_1.0',
+      loc: 'chr18:48,869,000-48,871,300',
+      tracks: [
+        { trackId: 'canFam4_ncbi_refseq', height: 60 },
+        {
+          trackId: 'dog10k_fgf4_reads_chih',
+          facet: 'split',
+          height: 360,
+        },
+        { trackId: 'dog10k_fgf4_reads_gree', height: 220 },
+      ],
+    }),
+    readyText: 'chr18',
+    readyTimeout: 120000,
+    viewportHeight: 900,
+    annotations: [
+      {
+        type: 'text',
+        text: 'Carrier: reads split at the exon ends',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_fgf4_reads_chih',
+          loc: 'chr18:48,869,782',
+          fracY: 0.3,
+        },
+        dx: 330,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'Non-carrier: none split here',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_fgf4_reads_gree',
+          loc: 'chr18:48,869,782',
+          fracY: 0.5,
+        },
+        dx: 330,
+        dy: 0,
+      },
+    ],
+  },
+
   // No whole-collection figure for `dog10k_fgf4_cohort_svs`: 1,879 rows in 520
   // px alias, so stripe density misstates the carrier rate.
 
@@ -1049,6 +1103,106 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         },
         dx: 330,
         dy: 0,
+      },
+    ],
+  },
+  // GREE000003's reads over the AMY2B duplication (1/1), sliced by
+  // build_dog10k_sv_reads.sh: ~124x depth inside against ~20x in the flanks,
+  // and split reads at both breakpoints (81 near 47,375,500, 79 near
+  // 47,390,000). Every CRAM dog carries the duplication, so no read panel here
+  // runs straight through it.
+  {
+    mode: 'url',
+    name: 'dog10k-amy2b-reads',
+    url: lgvSession(DOG_CONFIG, {
+      assembly: 'UU_Cfam_GSD_1.0',
+      loc: 'chr6:47,370,000-47,396,000',
+      tracks: [
+        { trackId: 'canFam4_ncbi_refseq', height: 80 },
+        {
+          trackId: 'dog10k_amy2b_reads_gree',
+          facet: 'split',
+          height: 520,
+        },
+      ],
+    }),
+    readyText: 'chr6',
+    readyTimeout: 120000,
+    viewportHeight: 820,
+    annotations: [
+      {
+        type: 'text',
+        text: 'Depth about six times the flanks',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_amy2b_reads_gree',
+          loc: 'chr6:47,383,000',
+          fracY: 0.08,
+        },
+        dx: 0,
+        dy: 120,
+      },
+      {
+        type: 'text',
+        text: 'Split reads at both ends',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_amy2b_reads_gree',
+          loc: 'chr6:47,375,677',
+          fracY: 0.35,
+        },
+        dx: -220,
+        dy: 0,
+      },
+    ],
+  },
+
+  // CHIH000005 (5 copies in the cohort painting) against GREE000003 (2 copies)
+  // over the CYP1A2 element, sliced by build_dog10k_sv_reads.sh: depth 40
+  // against 19-20 in the Chihuahua's flanks, flat in the Greenland Dog.
+  {
+    mode: 'url',
+    name: 'dog10k-cyp1a2-reads',
+    url: lgvSession(DOG_CONFIG, {
+      assembly: 'UU_Cfam_GSD_1.0',
+      loc: 'chr30:38,236,000-38,289,000',
+      tracks: [
+        { trackId: 'canFam4_ncbi_refseq', height: 60 },
+        { trackId: 'dog10k_cyp1a2_reads_chih', height: 300 },
+        { trackId: 'dog10k_cyp1a2_reads_gree', height: 300 },
+      ],
+    }),
+    readyText: 'chr30',
+    readyTimeout: 120000,
+    viewportHeight: 880,
+    annotations: [
+      {
+        type: 'text',
+        text: 'Extra copies: depth doubles over CYP1A2',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_cyp1a2_reads_chih',
+          loc: 'chr30:38,262,000',
+          fracY: 0.1,
+        },
+        dx: 380,
+        dy: 40,
+      },
+      {
+        type: 'text',
+        text: 'Two copies: flat depth',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'dog10k_cyp1a2_reads_gree',
+          loc: 'chr30:38,262,000',
+          fracY: 0.1,
+        },
+        dx: 380,
+        dy: 40,
       },
     ],
   },
