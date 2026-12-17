@@ -73,26 +73,26 @@ catch: an empty track, a refName mismatch, a region with no data. Inside JBrowse
 Desktop the MCP `screenshot` tool already waits and reports for you. From a
 script there are two tools:
 
-|        | [`@jbrowse/img`](/docs/jbrowse-img) | [`@jbrowse/capture`](/docs/jbrowse-capture)              |
-| ------ | ----------------------------------- | -------------------------------------------------------- |
-| how    | server-side React, no browser       | Puppeteer against a real instance, v5 or later           |
-| output | SVG, PNG or PDF                     | PNG, JPEG or WebP                                        |
-| speed  | fast, no Chromium download          | slower, launches a browser                               |
-| shows  | the tracks                          | the whole app: chrome, menus, dialogs, overview ideogram |
-| covers | the SVG-export rendering path       | canvas and WebGPU rendering, exactly as a user sees it   |
+|        | [`@jbrowse/capture`](/docs/jbrowse-capture)              | [`@jbrowse/img`](/docs/jbrowse-img) |
+| ------ | -------------------------------------------------------- | ----------------------------------- |
+| how    | Puppeteer against a real instance, v5 or later           | server-side React, no browser       |
+| output | PNG, JPEG or WebP                                        | SVG, PNG or PDF                     |
+| speed  | slower, launches a browser                               | fast, no Chromium download          |
+| shows  | the whole app: chrome, menus, dialogs, overview ideogram | the tracks                          |
+| covers | canvas and WebGPU rendering, exactly as a user sees it   | the SVG-export rendering path       |
 
-- Use `@jbrowse/img` by default; most requests are just a static figure of some
-  tracks.
-- Use `@jbrowse/capture` when the result depends on the real application: a
-  canvas-rendered display, a dialog or menu, or state you want to click into and
-  read back.
+- Use `@jbrowse/capture` by default. It draws every view and display as a user
+  sees it, and the tutorial figures on this site were shot the same way: a
+  session spec, rendered in the real app by Puppeteer.
+- Use `@jbrowse/img` for a quick figure of plain tracks, or for SVG or PDF
+  output. It renders in one Node process and downloads no Chromium.
 
 ```bash
-## a static render
-npx @jbrowse/img --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --out brca1.png
-
 ## the real app
 npx @jbrowse/capture --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 -o brca1.png
+
+## a static render
+npx @jbrowse/img --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --out brca1.png
 
 ## your own config, or a whole session spec
 npx @jbrowse/capture --config https://example.org/config.json --assembly mygenome \

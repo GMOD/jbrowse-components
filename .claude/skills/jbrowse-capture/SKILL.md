@@ -18,17 +18,18 @@ and then **read it**.
 
 ## Pick the tool
 
-|        | `@jbrowse/img`                | `@jbrowse/capture`                              |
-| ------ | ----------------------------- | ----------------------------------------------- |
-| how    | server-side React, no browser | Puppeteer against a real instance               |
-| output | SVG, PNG or PDF               | PNG, JPEG or WebP                               |
-| cost   | fast                          | launches Chromium                               |
-| shows  | the tracks                    | the whole app: chrome, menus, dialogs, ideogram |
-| covers | the SVG-export path           | canvas / WebGPU rendering, as a user sees it    |
+|        | `@jbrowse/capture`                              | `@jbrowse/img`                |
+| ------ | ----------------------------------------------- | ----------------------------- |
+| how    | Puppeteer against a real instance               | server-side React, no browser |
+| output | PNG, JPEG or WebP                               | SVG, PNG or PDF               |
+| cost   | launches Chromium                               | fast                          |
+| shows  | the whole app: chrome, menus, dialogs, ideogram | the tracks                    |
+| covers | canvas / WebGPU rendering, as a user sees it    | the SVG-export path           |
 
-Default to `@jbrowse/img`. Use `@jbrowse/capture` when the answer needs the real
-application: a canvas-rendered display, a view type the static exporter does not
-cover, a menu or dialog, or reading state back out of a running session.
+Default to `@jbrowse/capture`: it draws every view type and display as a user
+sees it, can open a menu or dialog, and reads state back out of the running
+session. Use `@jbrowse/img` for a quick figure of plain tracks, or when the
+figure has to be SVG or PDF.
 
 `@jbrowse/capture` costs a Chromium launch and a page lifecycle it has to wait
 out (see below); a missed gate reruns the whole capture. `@jbrowse/img` renders
@@ -36,8 +37,8 @@ in one Node process and awaits its own promises: a real fetch error throws, and
 a resolved render means the data landed.
 
 ```bash
-npx @jbrowse/img --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --out out.png
 npx @jbrowse/capture --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 -o out.png
+npx @jbrowse/img --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --out out.png
 ```
 
 Both take `--genome` (a hosted assembly), `--config <url>`, `--loc` (locstring,
