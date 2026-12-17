@@ -146,7 +146,7 @@ function trioFigure(name: string, loc: string) {
             ...trioTracks.map(t => ({
               trackId: t.trackId,
               forceLoad: true,
-              height: t.trackId.endsWith('HF964') ? 250 : 150,
+              height: t.trackId.endsWith('HF964') ? 250 : 220,
             })),
           ],
         },
@@ -154,7 +154,7 @@ function trioFigure(name: string, loc: string) {
     }),
     readyTimeout: 240000,
     viewportWidth: 1500,
-    viewportHeight: 990,
+    viewportHeight: 1060,
   }
 }
 
@@ -162,7 +162,9 @@ const SIRE = 'bovine_polled_ont_HF964'
 const DAM = 'bovine_polled_ont_HF963'
 const CALF = 'bovine_polled_ont_HF962'
 
-// One pill over the dam's reads, its leader on hers and an arrow on to the
+// The split facet gives the dam and calf a band of stray split reads and a
+// second coverage band, so their through-running reads sit at the bottom of
+// each track. One pill over the dam's reads, its leader on hers and an arrow on to the
 // calf's, at the locus where the sire's split reads stop.
 function damAndCalf(loc: string, dx: number, view?: number): Annotation[] {
   const at = (trackId: string, fracY: number) => ({
@@ -175,20 +177,20 @@ function damAndCalf(loc: string, dx: number, view?: number): Annotation[] {
     {
       ...callout(
         'Dam and calf: reads run straight through',
-        at(DAM, 0.6),
+        at(DAM, 0.85),
         dx,
-        75,
+        -70,
       ),
       maxWidth: 380,
     },
     {
       type: 'arrow',
       fromAnchor: {
-        ...at(DAM, 0.6),
+        ...at(DAM, 0.85),
         dx: dx > 0 ? dx - 120 : dx + 120,
-        dy: 100,
+        dy: -45,
       },
-      anchor: at(CALF, 0.55),
+      anchor: at(CALF, 0.85),
     },
   ]
 }
