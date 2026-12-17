@@ -142,16 +142,24 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
     }),
     ...SYNTENY_FRAME,
     // sim_vs_mau.pif: simulans 2R 0-1.62 Mb aligns reversed to mauritiana
-    // 1.75-3.65 Mb, so every ribbon leaving 0.5 Mb on the top row is blue
+    // 1.75-3.65 Mb, and its blue ribbons cross in an X. A collapsed row has no
+    // tracks area for a `loc` anchor, so the arrow measures to the crossing
+    // off the simulans ruler's 1M label in this fixed 1400 px frame.
     annotations: [
       {
         type: 'text',
         text: 'Reversed in D. mauritiana',
         fontSize: 18,
         leader: true,
-        anchor: { view: [0, 0], text: '0.5M', alignY: 'bottom', dy: 14 },
-        dx: 60,
-        dy: 50,
+        anchor: {
+          view: [0, 0],
+          text: '1M',
+          alignY: 'bottom',
+          dx: 131,
+          dy: 190,
+        },
+        dx: -80,
+        dy: -30,
       },
     ],
   },

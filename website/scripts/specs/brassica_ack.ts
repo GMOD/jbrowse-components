@@ -90,9 +90,9 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
         anchor: {
           hLoc: 'chr4:9,200,000-18,585,000',
           vLoc: 'chrA08',
-          alignX: 'right',
+          alignX: 'left',
         },
-        dx: 60,
+        dx: -60,
       },
     ],
   },
@@ -140,8 +140,8 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
         dx: Math.round(CHR4_PX_PER_MB * (mb - CHR4_LABEL_MB)),
         dy: 20,
       },
-      dx: 0,
-      dy: 50,
+      dx: 25,
+      dy: 60,
     })),
   },
   {
@@ -180,8 +180,8 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
       fontSize: 18,
       leader: true,
       anchor: { trackId: 'arabidopsis_brapa_ack', loc, fracY: 0.13 },
-      dx: 0,
-      dy: 50,
+      dx: 40,
+      dy: 60,
     })),
     // opening the isoform chip to shrink it selects the view, which marks its
     // title; the chip is hidden instead

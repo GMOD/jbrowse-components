@@ -44,9 +44,10 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
         text: 'One group, one chromosome in each animal',
         fontSize: 18,
         leader: true,
+        // right of the diagonal, over the grey dots of the EMU7 row
         anchor: { ...A1A_BLOCK, alignY: 'top' },
-        dx: 60,
-        dy: -110,
+        dx: 230,
+        dy: -70,
       },
     ],
   },
@@ -80,16 +81,22 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 900,
     viewportHeight: 870,
-    // Both pills sit in the empty RES11-RES15 x EMU2 cells.
+    // Both pills sit in the empty cells right of RES10.
     annotations: [
       {
         type: 'text',
         text: 'RES10: J1 and Qa, fused in the jellyfish',
         fontSize: 17,
         leader: true,
-        anchor: { hLoc: 'RES10', vLoc: 'EMU2', alignX: 'right' },
+        // the corner where RES10's J1 (EMU5) and Qa (EMU2) dots meet
+        anchor: {
+          hLoc: 'RES10',
+          vLoc: 'EMU2',
+          alignX: 'right',
+          alignY: 'bottom',
+        },
         dx: 60,
-        dy: 90,
+        dy: 80,
       },
       {
         type: 'text',
@@ -158,7 +165,8 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
       {
         type: 'text',
         text: 'Comb jellies: each chromosome mixes many groups',
-        fontSize: 18,
+        fontSize: 17,
+        maxWidth: 600,
         leader: true,
         anchor: {
           selector: '[data-testid="refLabel-HCA9"]',
@@ -170,8 +178,9 @@ export const linkageGroupsSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'Jellyfish to sponge: one group, one chromosome',
-        fontSize: 18,
+        text: 'Jellyfish down: one group, one chromosome',
+        fontSize: 17,
+        maxWidth: 600,
         leader: true,
         anchor: {
           selector: '[data-testid="refLabel-BFL4"]',

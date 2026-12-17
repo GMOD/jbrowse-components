@@ -94,11 +94,11 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'No other strain aligns here',
+        text: 'No other strain aligns',
         leader: true,
-        fontSize: 16,
-        anchor: { trackId: 'ecoli_pggb_maf', loc: 'chr:4,574,000', fracY: 0.6 },
-        dx: 80,
+        fontSize: 15,
+        anchor: { trackId: 'ecoli_pggb_maf', loc: 'chr:4,572,500', fracY: 0.6 },
+        dx: 35,
       },
     ],
   },

@@ -8,7 +8,6 @@ import {
   sessionSpec,
   CGIAB_CONFIG,
   HPYLORI_CONFIG,
-  PARK_CURSOR,
   RUBBERBAND,
 } from '../screenshot-spec-helpers.ts'
 import {
@@ -411,7 +410,8 @@ function mcscanFilePartSpecs(): ScreenshotSpec[] {
       'mcscan_synteny/anchors_simple',
       ['grape_peach_anchors_simple', 'grape_peach_anchors'],
       'Blocks (.anchors.simple) behind the gene pairs',
-      0.35,
+      // lighter than the default, so the gene pairs read over the blocks
+      0.2,
     ),
   ]
 }
@@ -740,9 +740,9 @@ function launchFromSelectionParts(): ScreenshotSpec[] {
           type: 'waitForSelector',
           selector: displayPainted('synteny_canvas'),
         },
-        // the settings button's tooltip stays up under a resting cursor
-        PARK_CURSOR,
       ],
+      // the settings button keeps focus after Escape, and its tooltip with it
+      tooltip: 'hide',
       clicksChange: 'hide the off-screen mate marks',
     },
     {
@@ -993,13 +993,17 @@ export const syntenySpecs: ScreenshotSpec[] = [
         text: 'Cacao chr3 (purple): mostly peach chrG5',
         leader: true,
         fontSize: 17,
+        // by refLabel testid, scoped to the row: a collapsed row has no tracks
+        // area for a `loc` anchor, and cacao's row has a chr2 too
         anchor: {
           view: [0, 0],
-          loc: 'chrG5:6,000,000',
+          selector: '[data-testid="refLabel-chrG5"]',
+          alignX: 'right',
           alignY: 'bottom',
-          dy: 30,
+          dx: 20,
+          dy: 25,
         },
-        dx: -40,
+        dx: -60,
       },
       {
         type: 'text',
@@ -1008,11 +1012,13 @@ export const syntenySpecs: ScreenshotSpec[] = [
         fontSize: 17,
         anchor: {
           view: [0, 2],
-          loc: 'chr2:10,000,000',
+          selector: '[data-testid="refLabel-chr2"]',
+          alignX: 'left',
           alignY: 'top',
-          dy: -40,
+          dx: 20,
+          dy: -30,
         },
-        dx: -40,
+        dx: -60,
       },
     ],
   },
@@ -2218,8 +2224,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
           loc: '1:286,900,000',
           fracY: 0,
         },
+        // above the maize ruler, in the band, so the ruler's labels read
         dx: 40,
-        dy: -60,
+        dy: -120,
       },
       {
         type: 'text',
@@ -2231,8 +2238,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
           loc: '5:6,450,000',
           fracY: 0,
         },
+        // above the maize ruler, in the band, so the ruler's labels read
         dx: -40,
-        dy: -60,
+        dy: -120,
       },
     ],
   },
@@ -2344,7 +2352,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
           selector: '[data-testid="refLabel-6"]',
           alignX: 'left',
           alignY: 'bottom',
-          dx: -8,
+          dx: 6,
           dy: 40,
         },
         dx: -60,
@@ -2508,7 +2516,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
         anchor: { ...STX2B, alignY: 'top', dy: -4 },
         // above and right, in the band's empty span over the island
         dx: 40,
-        dy: -70,
+        dy: -100,
       },
     ],
   },
@@ -2617,9 +2625,16 @@ export const syntenySpecs: ScreenshotSpec[] = [
         // this heading add the rest
         type: 'text',
         text: 'Tick the strains to stack',
-        anchor: { text: 'pick the ones to compare', alignX: 'right' },
+        // the heading is a full-width block, so the arrow measures to the
+        // end of its text from its left edge
+        anchor: {
+          text: 'pick the ones to compare',
+          alignX: 'left',
+          alignY: 'bottom',
+          dx: 380,
+        },
         leader: true,
-        dx: 120,
+        dx: 100,
         maxWidth: 520,
       },
     ],
@@ -2668,7 +2683,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           loc: 'chrG7:18,420,000',
           fracY: 0.3,
         },
-        dx: 30,
+        dx: 60,
+        dy: -30,
       },
       {
         type: 'text',
@@ -2680,7 +2696,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           loc: 'chrG7:18,630,000',
           fracY: 0.72,
         },
-        dx: -30,
+        dx: -60,
+        dy: 30,
       },
     ],
   },
