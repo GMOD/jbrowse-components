@@ -1,6 +1,6 @@
 ---
 name: screenshot-anchors-for-reads-arcs-blocks-and-cells
-description: Screenshot callouts and clicks still guess a fraction of a track for reads, arcs, synteny blocks, MSA cells, wiggle values and unlabelled VCF records, because no anchor names them (the `feature`, `row`, dotplot, graph and structure anchors exist).
+description: Screenshot callouts and clicks still guess a fraction of a track for reads, arcs, synteny blocks, MSA cells, wiggle values and unlabelled VCF records, because no anchor names them (the `feature`, `row`, `lane`, dotplot, graph and structure anchors exist).
 ---
 
 # Anchors for what `feature` and `row` cannot name
@@ -14,7 +14,10 @@ capture's `resolveAnchor`.
   on its own.
 - **An alignments read** by name (`alignments.ts`, `ui.ts`, `cancer_sv.ts`).
 - **A junction arc or `link`** by its two ends.
-- **A synteny chain block or multi-way lane record.**
+- **A synteny chain block, or a record inside a multi-way lane**: `lane`
+  names the lane and its `loc` the view's column, so a lane fit to its own span
+  places a record off that column by its indels; a position in the lane's own
+  genome would land on it.
 - **An MSA cell** by row name and column; `sod1_codon_hover` moved from dog to
   rabbit when a row above it left.
 - **A wiggle value** by locus and score (`dog10k.ts` copies the plot inset).

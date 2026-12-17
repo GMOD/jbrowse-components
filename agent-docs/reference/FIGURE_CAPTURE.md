@@ -16,8 +16,9 @@ figures").
 
 Never hand-measure a callout position: every annotation `anchor`s, and a click
 anchors too (`AnnotationAnchor` in
-`products/jbrowse-capture/src/annotationOverlay.ts`). Prefer `trackId`+`loc`,
-then `graphNode`, `selector`, `text`.
+`products/jbrowse-capture/src/annotationOverlay.ts`). Prefer `trackId`+`loc`
+(or `view`+`loc` on a synteny row, collapsed to its ruler or not), then
+`graphNode`, `selector`, `text`.
 
 Each of these produces a plausible figure rather than an error:
 
@@ -28,7 +29,14 @@ Each of these produces a plausible figure rather than an error:
 - **A callout or click on a feature, record or row names it**
   (`{ trackId, feature }`, `{ trackId, row }`, `{ chord: '<label>' }`) rather
   than a `fracY`, which lands on another row once a band is added above it. A
-  chord's feature id is parse order and drifts; its label does not.
+  chord's feature id is parse order and drifts; its label does not. A `row` also
+  names a faceted LinearMarkDisplay's panel by its chip, and its `loc` on a
+  variant track in columns layout lands on the variant's column, not its
+  genomic x.
+- **A multi-way synteny lane is `{ trackId, lane: '<assembly or label>' }`**,
+  not a `fracY`, which lands on another lane once the lane order or count
+  changes. Its `loc` is the view's column, as every `loc` is, not a position in
+  the lane's own genome.
 - **A `graphNode` anchor names a node id of the file the track reads.** A walk
   file's ids drop the rGFA's `s` and name merged nodes `ins:<from>:<len>:<to>`
   or `<a>~<b>`, so moving a track off the segment index re-anchors every
