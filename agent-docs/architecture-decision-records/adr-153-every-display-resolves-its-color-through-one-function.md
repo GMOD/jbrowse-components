@@ -11,10 +11,9 @@ Accepted (2026-09-21). Amended 2026-09-24: the two arc displays' `color` is
 the object too, `ArcColor` and `PairedArcColor` (`none | categorical |
 threshold`, the paired `value` a callback over `feature` and `alt`), resolved
 through `colorEncodingOf` in `arcStyles` and painted per feature by
-`arcColorPainter`; both compose `LegendMixin`, and `DisplayStatusChromeBase`
-places the key, which `DisplayChromeBase` had placed for the GPU displays
-alone, so a display with no rendering backend gets its legend by composing the
-mixin. Amended 2026-09-25: the arc displays are gone, an arc being a `link`
+`arcColorPainter`; both compose `LegendMixin`, and `DisplayChromeBase` places
+the key for every display, so a display with no rendering backend gets its
+legend by composing the mixin. Amended 2026-09-25: the arc displays are gone, an arc being a `link`
 mark on the mark display
 ([ADR-163](adr-163-a-link-is-a-mark-and-the-arc-plugin-is-gone.md)). Amended
 again 2026-09-25: the second argument is the display's field presets, the

@@ -18,7 +18,9 @@
 //      reverse) left dangling by a renamed heading.
 //   4. Every relative markdown link between docs (`](../ARCHITECTURE.md#x)`),
 //      the same check as 3 for the way agent-docs actually cross-links itself.
-//   5. Every backticked identifier in developer-guide and ARCHITECTURE.md prose
+//   5. Every backticked identifier in developer-guide, ARCHITECTURE.md,
+//      reference/, CLAUDE.md and skill prose (and in Accepted ADRs, past-tense
+//      lines aside, against adrClaimsBaseline.json)
 //      — `PascalCase`, or `camelCase` with an internal capital — checked to
 //      appear somewhere in source CODE — `codeOf` strips comments first, or a
 //      stale one whitelists the very name it got wrong. Catches a symbol
@@ -48,7 +50,7 @@
 // are only held to account when their package anchor is real, so illustrative
 // placeholder paths pass. Run: `pnpm check-doc-imports`.
 import { spawnSync } from 'node:child_process'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
 import { isFile, reportProblems, walkFiles } from './check-utils.ts'
@@ -432,7 +434,7 @@ function scanRelativeAnchors(path: string, lines: string[]): Problem[] {
 // CLAUDE.md: the docs that state current API. The tutorials and FAQ are full of
 // gene symbols (`CDKN2A`), accession IDs and third-party names, and ideas/ and
 // the ADRs record proposed or superseded names (the Accepted ADRs get their own
-// past-tense-aware check, check-adr-claims.ts). A reference doc naming a gone
+// past-tense-aware check, scanAcceptedAdr below). A reference doc naming a gone
 // symbol on purpose lists it in DOC_ABSENT_ON_PURPOSE; one naming something
 // that is not ours lists it in REFERENCE_NOT_OURS.
 const SYMBOL_DIRS = [
@@ -502,11 +504,6 @@ const DOC_ABSENT_ON_PURPOSE = new Set([
   // suppression flag that was unenforceable, and the layout-echo comparison.
   'withSuppressedPanelRemoval',
   'layoutsEqual',
-  // adr-007:
-  // the second global foundation, named to say it is gone and why the argument
-  // for splitting the family in two did not survive. `GlobalFetchMixin` is the
-  // whole family now, so the name must stay unwritten.
-  'GlobalDataDisplayMixin',
 ])
 
 // Symbols belonging to a DEPENDENCY, named because our behaviour turns on
@@ -640,6 +637,10 @@ function scanSymbols(path: string, lines: string[]): Problem[] {
   ) {
     return []
   }
+  return unresolvedSymbols(path, lines)
+}
+
+function unresolvedSymbols(path: string, lines: string[]): Problem[] {
   symbolCache ??= collectSymbols()
   const problems: Problem[] = []
   const fenced = fencedLines(lines)
@@ -846,6 +847,91 @@ function instructionDocs() {
     )
 }
 
+// An Accepted ADR is a decision still in force, so a path or symbol it names
+// in the present tense is a claim about the tree. A line that says what used to
+// be (the past-tense markers below) is the record and is left alone; every
+// other line is held to the same path and symbol checks as reference/. Known
+// hits that predate the check sit in adrClaimsBaseline.json, which fails on a
+// new hit and on an entry that no longer hits.
+const adrDir = join(agentDocsDir, 'architecture-decision-records')
+const PAST_TENSE =
+  /\b(?:was|were|gone|removed|replaced|renamed|deleted|merged|folded|used to|no longer|before|formerly|retired|dropped)\b/i
+
+function isAcceptedAdr(file: string) {
+  return (
+    file.startsWith(adrDir) &&
+    /\/adr-\d+-/.test(file) &&
+    /^status:\s*Accepted\s*$/m.test(readFileSync(file, 'utf8'))
+  )
+}
+
+function scanAcceptedAdr(file: string) {
+  const lines = readFileSync(file, 'utf8')
+    .split('\n')
+    .map(l => (PAST_TENSE.test(l) ? '' : l))
+  return [...scanFilePaths(file, lines), ...unresolvedSymbols(file, lines)]
+}
+
+// Keyed by ADR file and name, not line, so an edit above a known hit does not
+// move it. A count, since one ADR may name the same gone symbol twice.
+const adrBaselinePath = join(repoRoot, 'website/scripts/adrClaimsBaseline.json')
+const adrClaims: Problem[] = []
+
+function adrClaimCounts(found: Problem[]) {
+  const counts: Record<string, Record<string, number>> = {}
+  for (const p of found) {
+    const adr = p.file.slice(p.file.lastIndexOf('/') + 1)
+    counts[adr] ??= {}
+    counts[adr][p.specifier] = (counts[adr][p.specifier] ?? 0) + 1
+  }
+  return counts
+}
+
+function adrBaselineProblems(): Problem[] {
+  const found = adrClaimCounts(adrClaims)
+  if (process.argv.includes('--write-adr-baseline')) {
+    const sorted = Object.fromEntries(
+      Object.keys(found)
+        .sort((a, b) => a.localeCompare(b))
+        .map(adr => [
+          adr,
+          Object.fromEntries(
+            Object.entries(found[adr]!).sort(([a], [b]) => a.localeCompare(b)),
+          ),
+        ]),
+    )
+    writeFileSync(adrBaselinePath, `${JSON.stringify(sorted, null, 2)}\n`)
+    return []
+  }
+  const baseline = JSON.parse(readFileSync(adrBaselinePath, 'utf8')) as Record<
+    string,
+    Record<string, number>
+  >
+  const out: Problem[] = []
+  for (const p of adrClaims) {
+    const adr = p.file.slice(p.file.lastIndexOf('/') + 1)
+    if ((found[adr]![p.specifier] ?? 0) > (baseline[adr]?.[p.specifier] ?? 0)) {
+      out.push({
+        ...p,
+        reason: `${p.reason} (an Accepted ADR, present tense: fix the name, or say it is gone)`,
+      })
+    }
+  }
+  for (const [adr, names] of Object.entries(baseline)) {
+    for (const [name, n] of Object.entries(names)) {
+      if ((found[adr]?.[name] ?? 0) < n) {
+        out.push({
+          file: join(adrDir, adr),
+          line: 0,
+          specifier: name,
+          reason: `fixed, so drop it from website/scripts/adrClaimsBaseline.json (or rerun with --write-adr-baseline)`,
+        })
+      }
+    }
+  }
+  return out
+}
+
 // Read each doc once; imports are checked everywhere, prose paths only in
 // hand-written guides (autogen dirs embed GitHub blob URLs, not repo paths).
 const isDoc = (name: string) => /\.mdx?$/.test(name)
@@ -854,6 +940,10 @@ const problems = [
   ...walkFiles(agentDocsDir, isDoc),
   ...instructionDocs(),
 ].flatMap(file => {
+  if (isAcceptedAdr(file)) {
+    adrClaims.push(...scanAcceptedAdr(file))
+    return []
+  }
   if (isPointInTimeDoc(file)) {
     return []
   }
@@ -932,6 +1022,8 @@ for (const name of readdirSync(repoRoot)) {
     }
   }
 }
+
+problems.push(...adrBaselineProblems())
 
 const errorLines: string[] = []
 if (problems.length > 0) {

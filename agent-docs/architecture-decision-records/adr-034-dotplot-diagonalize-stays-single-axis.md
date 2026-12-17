@@ -44,9 +44,7 @@ current `sv_cgiab/dotplot_result` spec and it is correct as-is.
 
 ## Reasoning
 
-Established against the real PIF and the real WebGL render pipeline (prototype
-scripts + proof renders were kept in `agent-docs/dotplot-diagonalize-analysis/`
-during the investigation and deleted once this ADR captured the conclusion).
+Established against the real PIF and the real WebGL render pipeline.
 
 ### Single-axis reorder always produces a clean diagonal
 

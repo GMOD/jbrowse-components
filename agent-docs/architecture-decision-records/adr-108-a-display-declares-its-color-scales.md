@@ -9,9 +9,8 @@ summary: "A display declares its color scales as `colorScales` on `LegendMixin`,
 
 Accepted (2026-09-09), both passes landed the same day. Amended 2026-09-24
 ([ADR-153](adr-153-every-display-resolves-its-color-through-one-function.md)):
-`DisplayStatusChromeBase` mounts `ChromeLegend`, not `DisplayChromeBase`, so a
-display rendering the status chrome without a rendering backend gets the key
-by composing `LegendMixin`; the arc displays that did so are gone (ADR-163).
+`DisplayChromeBase` mounts `ChromeLegend`, so a display without a rendering
+backend gets the key by composing `LegendMixin`; the arc displays that did so are gone (ADR-163).
 Amended 2026-10-14: the exported key is the exporting view's. Every export sets
 each key in a gutter right of the plot, sized after the data lands from the keys
 that exist, and `svgLegendWidth` and the key floated over the plot are gone.

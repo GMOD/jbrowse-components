@@ -84,7 +84,7 @@ level is not a display and not a view; teaching the marker a third node type buy
 nothing that publishing the displays does not, and it would leave each display
 still unable to answer for itself.
 
-**Put the phase getter on `SyntenyFetchStateMixin`.** It reads `error`, which is a
+**Put the phase getter on the comparative fetch mixin (`KeyedFetchMixin`).** It reads `error`, which is a
 `BaseDisplay` volatile; declaring it on the mixin would put a second `error` in the
 compose chain, where one silently wins by argument order. That is the hazard the
 mixin's own header documents, and it is why `loading` / `refetching` /

@@ -44,8 +44,7 @@ Four moves, one class:
   is `string | string[]`, with one reader (`PluginManager.addTrackType`), and
   Manhattan registers for `GWASTrack` and `FeatureTrack`. Not gccontent's
   two-registration idiom, which needs two display names.
-- **One `scoreField` slot** (`plugins/wiggle/src/shared/scoreFieldConfigSchemaFields.ts`),
-  default `score`, on both wiggle displays and Manhattan, read natively in the
+- **One field slot** (`y` since ADR-216), default `score`, on both wiggle displays and Manhattan, read natively in the
   worker and carried in `rpcProps`. The default reads what the adapter served,
   a `scoreColumn` rewrite included; an explicit name reaches the raw column.
 - **Manhattan colors by a field.** `colorBy` gains `'field'` beside `'normal'`

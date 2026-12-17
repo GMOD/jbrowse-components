@@ -1,0 +1,851 @@
+{
+  "adr-007-global-data-display-mixin.md": {
+    "renderingStopToken": 1
+  },
+  "adr-009-canvas-drawn-reliability.md": {
+    "invalidateLoadedRegions": 1
+  },
+  "adr-012-synteny-worker-output-split.md": {
+    "Canvas2DSyntenyRenderer": 2,
+    "ensureCapacity": 2,
+    "GpuSyntenyRenderer": 1,
+    "growF32": 2
+  },
+  "adr-019-synteny-cpu-picking.md": {
+    "Canvas2DSyntenyRenderer": 1,
+    "dispatchHoverPick": 1,
+    "GpuSyntenyRenderer": 3,
+    "hoverGeneration": 2,
+    "isEdgeCulled": 3,
+    "nextPick": 2,
+    "pickingFbo": 1,
+    "pickingStagingBuffer": 1,
+    "pickingTex": 1,
+    "pickingTexture": 1,
+    "readPickingPixel": 1,
+    "readPickingPixelAsync": 1,
+    "viewBp0": 2,
+    "viewBp1": 2,
+    "widenCorners": 2
+  },
+  "adr-020-wiggle-line-plot-encoding.md": {
+    "clipNextY": 1,
+    "clipPrevY": 1,
+    "clipScoreY": 2,
+    "gapAfter": 2,
+    "PASS_LINE": 1,
+    "WiggleInstance": 1
+  },
+  "adr-021-getfeaturearrays-stays-duck-typed.md": {
+    "bicolorPivot": 4,
+    "executeRenderWiggleData": 1,
+    "getMultiSourceFeatureArrays": 3,
+    "hasFeatureArrays": 2,
+    "processFeatures": 1
+  },
+  "adr-026-displaychrome-layering-stays.md": {
+    "renderFrame": 1,
+    "uploadFrame": 1,
+    "useRenderer": 1
+  },
+  "adr-027-wheel-input-semantics.md": {
+    "normalizeWheelDeltaY": 1,
+    "resolveWheelIntent": 1
+  },
+  "adr-028-tooltip-clientpoint-vs-pointer-tracking.md": {
+    "ArcTooltip": 2,
+    "EmptyLinesOverlay": 1,
+    "SummaryBarsOverlay": 1,
+    "useFollowPointer": 2
+  },
+  "adr-030-render-core-package-static-import-only.md": {
+    "GlobalDataDisplayMixin": 1,
+    "installPerRegionLifecycle": 1,
+    "packages/core/src/gpu": 1,
+    "regionUploadSync": 1
+  },
+  "adr-031-track-config-hydration-cache-on-pluginmanager.md": {
+    "CustomReferenceType": 1,
+    "finalizeNewInstance": 1,
+    "IdentifierReferenceType": 1,
+    "StoredReference": 1,
+    "storedRefNode": 1
+  },
+  "adr-032-track-config-nodes-are-throwaway-views.md": {
+    "CustomReferenceType": 1
+  },
+  "adr-033-synteny-lod-prune-at-data-draw-crisp-at-shader.md": {
+    "Coarse": 1,
+    "fillCoverage": 2
+  },
+  "adr-034-dotplot-diagonalize-stays-single-axis.md": {
+    "diagonalizeRegionsBothAxes": 2,
+    "fixedSeqIndex": 1
+  },
+  "adr-036-delete-stranded-pluggable-glyph-registry.md": {
+    "addGlyphType": 5,
+    "getGlyphType": 1,
+    "getGlyphTypes": 1,
+    "glyphTypes": 1,
+    "plugins/features/src/CanvasFeatureRenderer/glyphs/README.md": 1
+  },
+  "adr-038-desktop-plugin-trust-at-fetchconfig-funnel.md": {
+    "fetchCJS": 1
+  },
+  "adr-039-synteny-no-read-time-binning.md": {
+    "hasCoarseTierPrefix": 1,
+    "minFeaturePx": 1,
+    "splitCigarOnLargeGaps": 1
+  },
+  "adr-040-no-genome-quad-vertex-helper.md": {
+    "genomeQuad": 1,
+    "genomeSpanX": 2
+  },
+  "adr-043-rpc-workers-carry-ui-code.md": {
+    "BaseLinearDisplayComponent": 1,
+    "scripts/build.ts": 1
+  },
+  "adr-044-reactive-display-hooks-are-getters-or-pinned-views.md": {
+    "byteGateBlocksFetch": 1,
+    "derivedRegionTooLargeEnabled": 1,
+    "getByteEstimateConfig": 1,
+    "measuresBytesPreFlight": 1,
+    "rpcPropsCacheKey": 1
+  },
+  "adr-049-region-bound-wrapper-stays.md": {
+    "readBamFeatures": 2
+  },
+  "adr-050-track-containers-are-not-view-types.md": {
+    "addTrackContainerType": 1,
+    "getRefSeqTrackConf": 1
+  },
+  "adr-051-shader-js-codegen-is-scalar-only.md": {
+    "snpColor": 1
+  },
+  "adr-053-alignments-layout-stays-on-the-main-thread.md": {
+    "layoutGroupRowCounts": 1
+  },
+  "adr-055-mst-model-types-are-interfaces.md": {
+    "DotplotDisplayView": 1
+  },
+  "adr-059-the-raw-chunk-cache-is-the-long-tail-layer.md": {
+    "cacheIdleTimeoutMs": 1,
+    "getCached": 1,
+    "getCachedRange": 1,
+    "lastTouched": 1,
+    "MAX_CACHE_ENTRIES": 1,
+    "SharedReadCache": 1,
+    "sizeCache": 1,
+    "ttlAutopurge": 1
+  },
+  "adr-064-parsed-chunk-budgets-are-per-worker-not-per-file.md": {
+    "decodedRecordsBudget": 1
+  },
+  "adr-065-display-readiness-selectors.md": {
+    "PAINT_CONTRACT_NOTE": 1
+  },
+  "adr-066-callback-slots-are-read-raw-at-the-call-site.md": {
+    "partitionField": 2
+  },
+  "adr-067-synteny-dotplot-window-relative-float32.md": {
+    "MAX_REGIONS": 2
+  },
+  "adr-068-workspace-layout-is-an-mst-tree.md": {
+    "dockviewLayout": 1
+  },
+  "adr-069-detach-do-not-destroy-what-react-may-hold.md": {
+    "endBatch": 1,
+    "isX": 1,
+    "pluginLifecycleHooks": 1,
+    "rootModelTeardown": 1,
+    "sessionSwitchTeardown": 1,
+    "undoTeardown": 1,
+    "viewTeardown": 1
+  },
+  "adr-070-viewport-is-a-stored-window.md": {
+    "buildDerivativeVsRefSpec": 1
+  },
+  "adr-071-a-status-phase-must-outlive-the-window.md": {
+    "createGuardedStatusSink": 1,
+    "createStatusThrottle": 2,
+    "pageBusy": 1,
+    "runNow": 2
+  },
+  "adr-073-delegated-member-blocks-are-followed.md": {
+    "isChainMode": 1,
+    "makePin": 1,
+    "resolveConf": 1
+  },
+  "adr-074-force-load-is-one-boolean-per-track.md": {
+    "FORCE_LOAD_HEADROOM": 1,
+    "forceLoadByteLimit": 1,
+    "raiseForceLoadLimits": 1,
+    "raiseLimitPast": 1,
+    "resolveForceLoadLimits": 1,
+    "userByteLimit": 1,
+    "userFeatureDensityLimit": 1
+  },
+  "adr-076-a-shared-canvas-answers-readiness-twice.md": {
+    "computeLoadingTerm": 1,
+    "pendingDisplayStates": 1,
+    "waitForDisplaysDone": 1
+  },
+  "adr-077-format-guessing-is-a-table-plus-the-adapter-registry.md": {
+    "LdmatAdapter": 1
+  },
+  "adr-082-one-hook-for-a-display-that-will-not-fetch.md": {
+    "computeLoadingTerm": 1,
+    "loadingSuppressed": 2,
+    "svgReadyExtraTerminal": 2,
+    "waitForDisplaysDone": 1
+  },
+  "adr-084-a-view-local-track-config-rides-on-its-track.md": {
+    "viewTrackConfigs": 4
+  },
+  "adr-086-freeing-a-session-is-a-driver-operation.md": {
+    "finalizeDeath": 1,
+    "notifyStopToken": 2,
+    "RpcDriverConstructorArgs": 1,
+    "WebWorkerRpcDriverConstructorArgs": 1
+  },
+  "adr-094-color-cardinality-is-one-channel-not-four-shapes.md": {
+    "arcColorByIndex": 1,
+    "densityGradientT": 1
+  },
+  "adr-095-a-shape-composes-a-scale-at-compile-time.md": {
+    "arcFlat": 1,
+    "capStyle": 1,
+    "densityColorRamp": 2,
+    "densityRampLut": 1
+  },
+  "adr-096-a-bands-contract-is-a-type-its-allocator-is-a-function.md": {
+    "BAND_ORDER": 1,
+    "belowCoverageBandsGeometry": 1,
+    "computeArcBand": 1,
+    "defineDisplay": 1,
+    "VARIANT_LANE_BOUNDS": 1
+  },
+  "adr-097-the-y-channel-shares-its-scale-and-not-its-anchor.md": {
+    "arcAnchorY": 1,
+    "arcMarkY": 1,
+    "arcYFraction": 2,
+    "arcYOffsetPx": 1,
+    "rowScoreToClipY": 1,
+    "scoreToYPx": 3
+  },
+  "adr-099-a-view-takes-one-authored-object.md": {
+    "applyInitSettings": 1
+  },
+  "adr-100-an-index-every-reader-shares-is-kept-alive.md": {
+    "keepAlive": 5,
+    "tracksByIdRecord": 1,
+    "unanimousResult": 1
+  },
+  "adr-101-readiness-is-answered-three-times-on-purpose.md": {
+    "BUSY_SELECTOR": 1,
+    "isPageBusyInPage": 1,
+    "readViews": 1
+  },
+  "adr-107-the-quantitative-class-is-authored-in-config.md": {
+    "RegionTooLarge": 1
+  },
+  "adr-108-a-display-declares-its-color-scales.md": {
+    "ScoreLegend": 1,
+    "SvgGradientLegend": 2
+  },
+  "adr-111-display-type-defaults-backed-out.md": {
+    "promotedBase": 1
+  },
+  "adr-112-a-layer-owns-its-transform-and-its-zoom-range.md": {
+    "aggregateValue": 1,
+    "DerivedFeature": 1,
+    "MadeFeature": 1,
+    "markVisible": 1
+  },
+  "adr-114-canvas-keeps-its-hand-written-packer.md": {
+    "subStart": 1,
+    "Uint16": 1
+  },
+  "adr-115-one-mark-may-read-its-own-axis.md": {
+    "DerivedFeature": 1,
+    "hasBarMark": 1,
+    "markValueScale": 1,
+    "sharedMarkIndices": 1,
+    "valueMarkIndex": 1
+  },
+  "adr-116-a-synteny-alignment-is-a-ribbon-on-the-circle.md": {
+    "displayedRegionNames": 1,
+    "minRibbonEndPx": 1,
+    "ribbonPath": 1
+  },
+  "adr-117-the-density-tier-is-a-mark-layer.md": {
+    "coarseTierMode": 1,
+    "densityAdapter": 2,
+    "densityPayloads": 1,
+    "densityTierConfigSchemaFields": 1,
+    "densityToUniformBins": 1,
+    "zoomFetchKey": 1
+  },
+  "adr-121-the-second-genome-on-a-circle-is-laid-out-mirrored.md": {
+    "DiagonalizeCircular": 1,
+    "ribbonEndRadians": 1
+  },
+  "adr-122-cancellation-is-an-abortsignal.md": {
+    "checkCancellation": 1,
+    "checkStopTokenThrottled": 2,
+    "isStopped": 1,
+    "notifyStopToken": 1,
+    "stopTokenSignal": 1,
+    "withStopTokenSignal": 2
+  },
+  "adr-124-the-score-axis-autoscales-over-what-is-loaded.md": {
+    "getMultiRegionQuantitativeStats": 3,
+    "getRegionQuantitativeStats": 2,
+    "makeScoreSubMenu": 1,
+    "maxScoreBound": 1,
+    "minScoreBound": 1,
+    "remapRetiredAutoscale": 1,
+    "setDeclaredBound": 1
+  },
+  "adr-125-the-adapter-declares-the-zoom-range-its-answer-serves.md": {
+    "loadedBpPerPx": 1
+  },
+  "adr-126-a-row-lane-on-bar-and-point.md": {
+    "SHAPE_SPECS": 1
+  },
+  "adr-129-a-bigwigs-raw-section-answers-in-synthetic-tiers.md": {
+    "dataCount": 1
+  },
+  "adr-130-a-facet-is-the-displays-and-splits-before-each-layers-steps.md": {
+    "facetDomain": 1,
+    "facetRegion": 1
+  },
+  "adr-131-a-categorical-channel-is-one-config-object.md": {
+    "facetDomain": 1,
+    "facetOf": 1,
+    "getPortableSettings": 1,
+    "ManhattanColor": 1,
+    "MarkGlyph": 1,
+    "MarkValue": 1,
+    "setColorScale": 1,
+    "setFeatureColor": 1,
+    "setJexlFilters": 1
+  },
+  "adr-132-fetch-keys-are-values-compared-structurally.md": {
+    "adapterConfigKey": 1,
+    "byteGateAdapterKey": 1,
+    "fetchInputsCurrent": 1,
+    "hRegionSignature": 1,
+    "rpcPropsCacheKey": 1
+  },
+  "adr-133-a-channel-objects-slots-are-each-valid-alone.md": {
+    "normalizeScaledColor": 1
+  },
+  "adr-135-the-color-objects-share-one-shape-and-a-preset-is-a-field.md": {
+    "channelSpec": 1,
+    "colorChannelSchema": 1,
+    "colorPaletteSlot": 2,
+    "colorRampSlot": 2,
+    "continuousRampConfig": 1,
+    "featureColorScale": 1,
+    "ManhattanColorScale": 1,
+    "parseChannelSpec": 1
+  },
+  "adr-136-a-legend-follows-its-scale-and-a-color-slot-is-a-color.md": {
+    "pinnedColorDomain": 1
+  },
+  "adr-137-jbrowse-shows-sv-evidence-and-does-not-infer-alleles.md": {
+    "computeDerivativePaths": 1,
+    "CPX_INTERVALS": 1
+  },
+  "adr-139-the-synteny-views-colorby-is-the-color-object-every-band-inherits.md": {
+    "coerceColorBy": 4,
+    "continuousRampConfig": 2,
+    "launchInput": 1,
+    "SyntenyColorBy": 1
+  },
+  "adr-140-sv-analysis-is-not-ours-to-ship.md": {
+    "scripts/sv_multihop.py": 1
+  },
+  "adr-141-one-y-scale-the-displays.md": {
+    "AutoscaleModel": 1,
+    "declaredValueScale": 1,
+    "hasManualScoreBounds": 2,
+    "independentMarkIndex": 1,
+    "independentValueScale": 1,
+    "independentY": 1,
+    "manualMaxScore": 1,
+    "manualMinScore": 1,
+    "markValueScale": 2,
+    "maxScoreBound": 1,
+    "minScoreBound": 1,
+    "scatterPointSize": 1,
+    "scoreAxisConfigSchemaFields": 1,
+    "sharedMarkIndices": 1,
+    "showCrossHatches": 1,
+    "valueMarkIndex": 1
+  },
+  "adr-143-one-quantitative-display-and-facet-is-the-layout.md": {
+    "checkFacetField": 1,
+    "isOverlayMode": 1,
+    "MULTI_WIGGLE_OVERLAY_TYPES": 1,
+    "MULTI_WIGGLE_RENDERING_GROUPS": 1,
+    "MULTI_WIGGLE_RENDERING_TYPES": 1,
+    "rowColorMode": 1,
+    "rowDomain": 2,
+    "SharedGCContentDisplay": 1,
+    "SINGLE_TO_MULTI_RENDERING": 2,
+    "treeSidebarConfigSchemaFields": 1,
+    "WIGGLE_RENDERINGS": 1
+  },
+  "adr-144-one-color-object-on-the-quantitative-display.md": {
+    "bicolorPivot": 3,
+    "densityColorRamp": 2
+  },
+  "adr-146-null-is-the-json-spelling-of-a-slot-reset.md": {
+    "annotationAdapter": 1,
+    "densityAdapter": 1,
+    "mergedSubschemaValue": 2
+  },
+  "adr-148-the-alignments-read-fill-is-the-color-object.md": {
+    "ColorBy": 2,
+    "colorByOf": 1,
+    "colorPaletteSlot": 1,
+    "colorRampSlot": 1,
+    "colorSnapshotFor": 1,
+    "GROUP_BY_LABELS": 1,
+    "insertSizeGradient": 1,
+    "ReadColorBy": 1,
+    "shownModifications": 1
+  },
+  "adr-149-the-per-base-layer-is-its-own-color-object.md": {
+    "bodyColorScheme": 1,
+    "ReadColorBy": 1,
+    "setBaseLayer": 1,
+    "workerColorBy": 1
+  },
+  "adr-150-a-transform-step-is-one-schema-per-type.md": {
+    "liftAs": 2,
+    "MarkTransformStep": 1
+  },
+  "adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md": {
+    "colorMembersOf": 1,
+    "colorSpecOf": 1,
+    "ManhattanColor": 1
+  },
+  "adr-153-every-display-resolves-its-color-through-one-function.md": {
+    "ArcColor": 1,
+    "arcColorPainter": 1,
+    "arcStyles": 1,
+    "buildSources": 1,
+    "colorByOf": 1,
+    "declaredCut": 1,
+    "featureColorScale": 1,
+    "geneColorScale": 1,
+    "PairedArcColor": 1,
+    "sourceColorDeal": 1,
+    "sourcePalette": 1
+  },
+  "adr-154-the-color-menus-default-is-the-tracks-own-color.md": {
+    "ConfigOverrideMixin": 1,
+    "setColorScale": 1
+  },
+  "adr-155-a-slot-takes-a-callback-only-where-it-declares-one.md": {
+    "clusterField": 1,
+    "filterSetting": 1,
+    "liftRetiredFilterSetting": 1,
+    "partitionField": 2
+  },
+  "adr-156-the-feature-color-takes-a-threshold.md": {
+    "geneColorScale": 1
+  },
+  "adr-159-a-mark-is-spelt-as-vega-lite-spells-one.md": {
+    "SPELLED_HERE": 1
+  },
+  "adr-160-a-rows-color-is-one-categorical-channel-on-the-row-axis.md": {
+    "buildPaletteColors": 1,
+    "colorByPalette": 1,
+    "colorRowLabels": 1,
+    "editableSources": 2,
+    "identityChannel": 1,
+    "orderRowsByDomain": 1,
+    "resetRowStyling": 1,
+    "resolveRowColorStrings": 1,
+    "rowColorDeal": 1,
+    "rowColorScale": 1,
+    "rowStylingIsCustom": 1,
+    "VariantRowColor": 3
+  },
+  "adr-161-a-variant-color-preset-is-a-field-and-cells-take-any-record-field.md": {
+    "CONSEQUENCE_IMPACT_JEXL": 1,
+    "SV_TYPE_COLOR_JEXL": 1
+  },
+  "adr-164-the-arrangement-dialog-shows-the-row-color-object.md": {
+    "applyRowEdits": 3,
+    "dialogSources": 1,
+    "displayControls": 1,
+    "identityChannel": 1,
+    "resetRowStyling": 1,
+    "rowColorDeal": 2,
+    "rowColorDealFor": 1,
+    "rowColorForChoice": 1,
+    "rowColorsFor": 1,
+    "rowStylingIsCustom": 2,
+    "setRowColorField": 1
+  },
+  "adr-167-the-feature-colors-scale-resolves-on-the-main-thread.md": {
+    "FEATURE_FIELD_SCALES": 1,
+    "pickDisplayConfig": 1
+  },
+  "adr-168-a-retired-display-is-declared-on-its-successor.md": {
+    "addDisplayConfigMigration": 1,
+    "displayTypeMap": 2,
+    "foldRetiredMatrixDisplay": 3,
+    "invertedSetting": 1,
+    "minSize": 1,
+    "retiredConfig": 1
+  },
+  "adr-169-a-band-draws-the-clade-of-its-rows.md": {
+    "applyRowGroups": 1,
+    "BAND_LABEL_WIDTH": 1,
+    "bandedSources": 2,
+    "checkRowsField": 1,
+    "clusterableSources": 1,
+    "maybeApplyFacet": 1,
+    "rowColorKeyOrder": 1
+  },
+  "adr-170-the-read-connections-band-is-a-marks-list.md": {
+    "arcFlat": 1,
+    "arcHeightFactor": 1,
+    "clampApex": 1,
+    "CrossRegionArcsOverlay": 2,
+    "CrossRegionArcsSvg": 1,
+    "hitTestArcBand": 2,
+    "readConnectionsDown": 1
+  },
+  "adr-171-a-displays-retired-spellings-are-one-declaration.md": {
+    "retiredConfig": 3,
+    "scatterPointSize": 3
+  },
+  "adr-173-a-step-names-the-channel-its-output-feeds.md": {
+    "survivingPileupField": 1
+  },
+  "adr-175-a-color-ramps-open-end-follows-the-data-as-y-does.md": {
+    "colorAutoscaleSlots": 1,
+    "numQuantile": 3,
+    "useColorPercentile": 1
+  },
+  "adr-176-gc-content-is-a-track-the-wiggle-display-draws.md": {
+    "gcMode": 3
+  },
+  "adr-178-manhattan-is-the-mark-display-with-a-default-plot.md": {
+    "colorByLd": 1,
+    "ManhattanColor": 1
+  },
+  "adr-179-an-open-scale-end-follows-one-quantile.md": {
+    "clipQuantile": 1,
+    "domainRaw": 1,
+    "numQuantile": 4
+  },
+  "adr-180-a-multiway-lane-is-a-layer-list-under-its-frame.md": {
+    "BarLayer": 1,
+    "laneLayers": 1,
+    "laneTrackOrigin": 1,
+    "MultiLGVSyntenyDisplay": 1
+  },
+  "adr-181-a-point-stands-at-its-intervals-middle-and-a-rule-draws-the-interval.md": {
+    "pointDrawsBar": 2
+  },
+  "adr-183-a-bar-the-axis-cut-wears-a-red-strip.md": {
+    "clipColor": 1
+  },
+  "adr-185-a-color-over-the-plotted-value-reads-the-y-lane.md": {
+    "markInstanceColor": 1,
+    "valueColorOf": 2,
+    "withValueColors": 2
+  },
+  "adr-187-a-cells-step-reads-a-row-against-the-block-it-came-from.md": {
+    "DerivedFeature": 2,
+    "FlattenedFeature": 1
+  },
+  "adr-188-the-worker-knows-no-chains.md": {
+    "reconcileChainSuppAcrossRegions": 1
+  },
+  "adr-191-the-mark-pipeline-runs-over-tables.md": {
+    "DerivedFeature": 1,
+    "FlattenedFeature": 1,
+    "MadeFeature": 1
+  },
+  "adr-192-a-span-answers-a-hover-by-its-row.md": {
+    "facetLayer": 1
+  },
+  "adr-194-a-spans-row-proportion-is-the-marks-and-row-height-stays-the-displays.md": {
+    "DEFAULT_ROW_PROPORTION": 1
+  },
+  "adr-198-a-constant-color-rides-as-a-scalar.md": {
+    "colorConstant": 1
+  },
+  "adr-202-every-mark-color-resolves-on-the-main-thread.md": {
+    "rampResolvesPerRegion": 1,
+    "withValueColors": 1
+  },
+  "adr-203-the-variant-cells-hue-resolves-on-the-main-thread.md": {
+    "regionFeatureColors": 1
+  },
+  "adr-204-every-display-edits-its-grammar-settings-as-one-plot.md": {
+    "activeJexlFilters": 1,
+    "ChannelSpec": 2,
+    "filterSetting": 2,
+    "FilterSetting": 1,
+    "liftRetiredFilterSetting": 1,
+    "MARK_PLOT_KEYS": 1,
+    "parseChannelSpec": 1,
+    "PLOT_VOCABULARY": 2
+  },
+  "adr-205-a-categorical-color-is-dealt-once-on-first-sight.md": {
+    "geneColorDomain": 1,
+    "geneColorScale": 1,
+    "pinColorDomain": 1,
+    "pinGeneColorDomain": 1,
+    "pinnedColorDomain": 1,
+    "pinnedGeneColorDomain": 1
+  },
+  "adr-207-a-rows-color-resolves-once-and-shows-beside-its-label.md": {
+    "colorRowLabels": 2,
+    "resetRowStyling": 1,
+    "rowColorAttribute": 1
+  },
+  "adr-208-clip-outliers-fences-a-spike-and-one-y-axis-drawer-holds-the-scale.md": {
+    "computeAutoscaleDomain": 1,
+    "makeAutoscaleGroupItem": 1,
+    "makeClipOutliersItem": 1,
+    "makeCrossHatchItem": 1,
+    "makeScaleTypeSubMenu": 1,
+    "makeScoreSubMenu": 1,
+    "makeSetMinMaxScoreItem": 1,
+    "makeSetScoreRulesItem": 1,
+    "ScoreSubMenuOptions": 1,
+    "SetMinMaxDialog": 1
+  },
+  "adr-209-each-row-is-a-choice-like-an-attribute.md": {
+    "applyRowEdits": 1,
+    "labelEdits": 1,
+    "rowColorAttributesOffered": 1,
+    "rowEdits": 2
+  },
+  "adr-210-both-variant-layouts-ship-one-cell-payload.md": {
+    "computeVariantMatrixCells": 1,
+    "featureGenotypeMap": 1,
+    "featureIdList": 1,
+    "featureInsertedBp": 1
+  },
+  "adr-212-jb2export-spells-a-display-setting-by-its-slot.md": {
+    "sashimiHeight": 1,
+    "sashimiScore": 1
+  },
+  "adr-213-the-workspace-is-always-on.md": {
+    "bakeSessionCascades": 1,
+    "ClassicViewsContainer": 1,
+    "resetUseWorkspaces": 1,
+    "setUseWorkspacesPreference": 1
+  },
+  "adr-215-rows-and-color-write-whole-on-every-display.md": {
+    "SampleRows": 3
+  },
+  "adr-216-the-quantitative-display-spells-its-mark-as-the-mark-display-does.md": {
+    "PLOT_VOCABULARY": 1,
+    "yFieldConfigSchemaFields": 1
+  },
+  "adr-218-the-read-filter-and-row-groups-are-typed-objects.md": {
+    "AlignmentsModifications": 1,
+    "maybeStringArray": 1,
+    "normalizeFilterBy": 3,
+    "PLOT_VOCABULARY": 1,
+    "properPairs": 1,
+    "readFilterOf": 1,
+    "setReadFilter": 1,
+    "shownModifications": 2
+  },
+  "adr-219-a-multi-way-lane-order-and-choice-are-its-rows.md": {
+    "laneFilter": 2,
+    "SampleRows": 1
+  },
+  "adr-222-sashimi-arcs-are-link-marks.md": {
+    "drawsSashimi": 1,
+    "projectSashimiArcs": 2,
+    "resolveSashimiHover": 1,
+    "SASHIMI_HIT_SLOP_PX": 1,
+    "SASHIMI_MARKS": 1,
+    "sashimiArcHeightFraction": 1,
+    "sashimiArcSections": 1,
+    "SashimiArcsOverlay": 2,
+    "SashimiArcsSvg": 2,
+    "SashimiBandFeed": 1,
+    "sashimiBandsOf": 1,
+    "sashimiJunctionSections": 1,
+    "sashimiLabels": 2,
+    "SashimiLabelsOverlay": 1,
+    "sashimiStrokeWidth": 1,
+    "showSashimiLabels": 1
+  },
+  "adr-223-a-color-object-takes-two-writes-and-applyplot.md": {
+    "ColorBy": 1,
+    "pickColorOptions": 1,
+    "ReadColorBy": 1,
+    "setColorByTag": 1,
+    "setColorScale": 3,
+    "setFeatureColor": 1
+  },
+  "adr-224-the-alignments-row-order-is-one-sort-slot.md": {
+    "PLOT_VOCABULARY": 1,
+    "refuseUnknownSortField": 1,
+    "setLayoutOrder": 1
+  },
+  "adr-225-read-connectors-are-a-connector-mark.md": {
+    "bezierArcKey": 1,
+    "computePileupBezierArcs": 2,
+    "PileupBezierArcsSvg": 2,
+    "PileupBezierOverlay": 3,
+    "SectionBandClip": 1
+  },
+  "adr-226-reads-are-categorized-once.md": {
+    "dropsRead": 1,
+    "isProperPairChain": 1,
+    "noOrientation": 1,
+    "properPairs": 2
+  },
+  "adr-229-sv-evidence-is-one-read-category.md": {
+    "properPairs": 2
+  },
+  "adr-231-an-alignments-band-is-one-config-object.md": {
+    "showCounts": 1
+  },
+  "adr-232-a-predicate-lives-where-what-it-selects-lives.md": {
+    "hideSelfAlignments": 1
+  },
+  "adr-234-the-range-cache-stores-the-extents-it-fetched.md": {
+    "CHUNK_SIZE": 1,
+    "MAX_CACHE_ENTRIES": 1,
+    "MIN_REQUEST": 2,
+    "setChunkCacheLimit": 1
+  },
+  "adr-235-a-pifs-bytes-follow-its-format-version.md": {
+    "BGZIP_TOOLCHAIN_SIGNATURE": 1
+  },
+  "adr-236-a-track-edit-stores-a-channel-whole.md": {
+    "displayWholeAt": 1
+  },
+  "adr-237-a-facet-takes-two-writes.md": {
+    "facetOf": 1,
+    "openSetColorDialog": 1,
+    "pickDefaultGeneColor": 1,
+    "pickGeneSolidColor": 1,
+    "setFacetDomain": 3,
+    "setFacetField": 2
+  },
+  "adr-238-every-display-speaks-vega-lite.md": {
+    "bridgeSkippedLanes": 1,
+    "connectorColor": 1,
+    "maxDensity": 1,
+    "minBandSize": 1,
+    "minIdentity": 1,
+    "showOffscreenMates": 1
+  },
+  "adr-239-a-row-palette-deals-in-source-order.md": {
+    "baseRowDomain": 2
+  },
+  "adr-240-the-alignments-display-speaks-vega-lite.md": {
+    "hideSelfAlignments": 1
+  },
+  "adr-244-span-rows-compare-on-their-color.md": {
+    "buildMultiRowMatrix": 1,
+    "clusterField": 1,
+    "valueMarkIndex": 1
+  },
+  "adr-245-protein-domains-are-their-own-track.md": {
+    "proteinFeatures": 2,
+    "transcriptFeatures": 2
+  },
+  "adr-249-the-multi-row-display-is-the-mark-display-with-a-paintings-default-plot.md": {
+    "bedColored": 1,
+    "clusterField": 1,
+    "defaultPlotOf": 1,
+    "multiRowPlot": 1
+  },
+  "adr-251-a-wiggle-color-over-source-paints-each-subtrack-whole.md": {
+    "altColor": 1
+  },
+  "adr-256-variant-rows-draw-at-fractional-y-on-four-samples.md": {
+    "rowRectClipPosOnDeviceRows": 2
+  },
+  "adr-258-sv-channels-band-reads-by-the-sv-their-evidence-points-at.md": {
+    "svChannel": 1
+  },
+  "adr-259-category-filters-pick-drawn-reads-and-leave-coverage-whole.md": {
+    "selectChains": 1
+  },
+  "adr-260-row-annotations-are-color-columns-beside-the-row-labels.md": {
+    "sideColors": 1
+  },
+  "adr-262-jb2export-stays-on-the-session-path.md": {
+    "lgvChromeOf": 1,
+    "MarkStaticHost": 1,
+    "renderDisplaySvgInFrame": 1,
+    "staticFeaturesSvg": 1,
+    "staticLgvFrame": 1,
+    "staticLgvSvg": 1,
+    "staticMarkSvg": 1,
+    "staticWiggleSvg": 1
+  },
+  "adr-263-a-row-field-is-a-lane-field-and-the-field-scans-share-one-census.md": {
+    "bedColored": 1,
+    "multiRowPlot": 2
+  },
+  "adr-264-chevrons-sit-on-a-genome-grid-and-fit-their-box.md": {
+    "chevronCount": 1,
+    "chevronFirstVisible": 1,
+    "chevronLastVisible": 1,
+    "chevronOffset": 1,
+    "dragOffsetPx": 1
+  },
+  "adr-266-a-rect-floors-at-two-px-and-three-in-a-row-with-room.md": {
+    "MULTI_ROW_MIN_CELL_PX": 2,
+    "SPARSE_EXON_MIN_WIDTH_PX": 2
+  },
+  "adr-268-jbrowse-draws-no-dashed-lines.md": {
+    "HIDDEN_SEGMENT_DASH": 1
+  },
+  "adr-272-an-arc-band-sits-above-over-or-below-coverage.md": {
+    "effectiveSashimiPlacement": 1,
+    "SASHIMI_SIDES": 1
+  },
+  "adr-281-a-sources-blocks-draw-under-its-gene-pairs.md": {
+    "ribbonLayers": 1
+  },
+  "adr-284-a-phased-alt-cell-takes-the-hue-of-its-alleles-frequency-rank.md": {
+    "mostFrequentAlt": 1,
+    "SECONDARY_ALT_COLOR": 1
+  },
+  "adr-287-a-variant-rows-label-bar-takes-its-walks-color.md": {
+    "linkedRowColors": 1,
+    "resolveEncoding": 1,
+    "sheetColorOf": 1
+  },
+  "adr-288-the-junctions-band-counts-a-deletion-the-reads-carry-as-a-gap.md": {
+    "inRead": 1
+  },
+  "adr-289-an-unpaired-split-segment-paints-its-own-strand.md": {
+    "applyChainStrandFrames": 1,
+    "CHAIN_FRAME_REV": 2,
+    "chainFrame": 1,
+    "consensusChainStrandFrames": 1,
+    "framesChainStrand": 1,
+    "framesUnpairedChainStrand": 2,
+    "laidOutByGroupFramed": 1,
+    "withChainFrame": 1
+  },
+  "adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md": {
+    "applyRowEdits": 1,
+    "rowOrderWillDropTree": 1
+  }
+}

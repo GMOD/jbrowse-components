@@ -31,7 +31,7 @@ the menu:
   (`buildSyntenyGeometry.ts`, `dotplotGeometry.ts`, and the parse gate in
   `executeSyntenyFeaturesAndPositions.ts`).
 - `MIN_INDEL_PX` + the `span <= bpPerPx` accumulation in
-  `visitCigarRenderedSegments` (`packages/cigar-utils/src/cigarOpsVisitor.ts`) —
+  `visitCigarRenderedSegments` (`packages/cigar-utils/src/cigarRenderedSegments.ts`) —
   per-*op* gate. Individual indels below ~1px merge into surrounding match
   context.
 

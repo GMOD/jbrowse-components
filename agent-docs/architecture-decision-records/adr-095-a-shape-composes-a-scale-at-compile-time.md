@@ -8,9 +8,8 @@ summary: "A display's shader composes a shared shape, a per-consumer scale and o
 ## Status
 
 Accepted (2026-08-29). This ADR records the composition work that acted on
-[ADR-094](adr-094-color-cardinality-is-one-channel-not-four-shapes.md)'s rule —
-the plan ran as `ideas/a-shape-composes-a-scale.md` during 2026-08-28/29 and is
-closed; this file is its record. The library itself is documented in
+[ADR-094](adr-094-color-cardinality-is-one-channel-not-four-shapes.md)'s rule.
+The library itself is documented in
 [reference/GPU_SHADERS.md](../reference/GPU_SHADERS.md), which
 stays the operational doc (what each shape draws, who imports it, how to add
 one). This ADR holds the decision, the measured gates, and the grammar position.

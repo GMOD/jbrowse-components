@@ -26,7 +26,7 @@ published contract).
 
 Two mechanisms answer "has this display finished" and they grew in that order.
 
-**The suffix.** `DisplayStatusChromeBase` emits
+**The suffix.** `DisplayChromeBase` emits
 `data-testid={`${testid}${drawn ? '-done' : ''}`}` — so a display's testid
 *changes value* on first paint. The two non-LGV views (synteny, dotplot) have no
 chrome and spell the same idea with an underscore: `synteny_canvas_done`,
@@ -84,7 +84,7 @@ Three costs follow from having both:
 **Make `data-testid` stable and delete the suffix convention. Readiness is only
 ever a data attribute.** Concretely:
 
-- `DisplayStatusChromeBase` emits `data-testid={testid}`, unconditionally.
+- `DisplayChromeBase` emits `data-testid={testid}`, unconditionally.
 - The synteny and dotplot canvases emit `synteny_canvas` /
   `dotplot_webgl_canvas`, unconditionally. They already publish
   `data-display-drawn`, so nothing is lost.

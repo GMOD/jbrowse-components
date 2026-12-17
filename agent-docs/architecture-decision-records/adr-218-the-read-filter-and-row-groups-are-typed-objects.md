@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "The alignments read filter becomes the typed `filter` slot (`ReadFilter`), replacing `filterBy` and `tagFilter`, and `rowGroups` becomes closed `RowGroup` entries, so the schema refuses a misspelt member. Amended by ADR-232"
+summary: "The alignments read filter becomes the typed `filter` slot, replacing `filterBy` and `tagFilter`, and `rowGroups` becomes closed `RowGroup` entries, so the schema refuses a misspelt member. Amended by ADR-232 and ADR-240"
 ---
 
 # ADR-218: The read filter and the row groups are typed objects
@@ -29,9 +29,8 @@ configs that load today.
 
 ## Decision
 
-- **The read filter is the display's `filter` slot, `ReadFilter`**
-  (`plugins/alignments/src/LinearAlignmentsDisplay/readFilterConfigSchema.ts`),
-  where it was `filterBy`: the grammar's word for a predicate is `filter`,
+- **The read filter is the display's `filter` slot** (one predicate list since
+  ADR-240), where it was `filterBy`: the grammar's word for a predicate is `filter`,
   and Vega-Lite's `filter` takes an expression or a predicate object, which
   is the two forms this tree has, a `jexl:` list on the feature displays and
   a predicate object here. The model reads it as `readFilter` and writes it

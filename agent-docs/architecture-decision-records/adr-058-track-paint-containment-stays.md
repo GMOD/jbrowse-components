@@ -46,7 +46,7 @@ Concretely:
   masks, below `TrackLabel` at 200) and falls back to rendering in place outside
   a TrackContainer.
 - The **shared status overlays portal once, as a group**, in
-  `DisplayStatusChromeBase` — not per overlay, and not in an overlay set. That
+  `DisplayChromeBase` — not per overlay, and not in an overlay set. That
   level is the one both the MUI set and `plainChromeOverlays` pass through, so a
   replacement set can't silently keep the bug (the two have drifted before).
   `children` — the canvas — stays behind, because the masks are supposed to

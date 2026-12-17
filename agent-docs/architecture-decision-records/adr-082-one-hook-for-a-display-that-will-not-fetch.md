@@ -34,10 +34,8 @@ comparative family answered all four with one hook, `fetchInert`.
 
 ## Decision
 
-**One hook, `fetchInert`, declared on `FetchMixin` and on
-`SyntenyFetchStateMixin`** — the two families compose no mixin in common, so one
-name with two declaration sites is the honest shape, and the generated hook table
-carries an `owner` array to say so. `loadingSuppressed` and
+**One hook, `fetchInert`, declared on `FetchMixin`**, which every fetch family
+composes (the global and comparative ones through `KeyedFetchMixin`). `loadingSuppressed` and
 `svgReadyExtraTerminal` are gone.
 
 `installComparativeFetchAutorun` now installs `makeRetryContractCheck` too, which
