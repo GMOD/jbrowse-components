@@ -1165,7 +1165,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'chr6',
     readyTimeout: 120000,
-    viewportHeight: 1240,
+    viewportHeight: 1170,
     annotations: [
       {
         type: 'text',

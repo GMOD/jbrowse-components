@@ -166,9 +166,9 @@ export const circularSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: { text: 'chrX' },
-        // right, in the frame's empty bottom-right corner
-        dx: 60,
-        dy: 30,
+        // left and below, so the arrow clears the human chr19 label
+        dx: -60,
+        dy: 35,
       },
     ],
   },

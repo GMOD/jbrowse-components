@@ -134,7 +134,7 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: { selector: 'table', alignX: 'right' },
-        dx: 20,
+        dx: 50,
       },
     ],
   },
