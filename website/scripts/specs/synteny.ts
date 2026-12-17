@@ -2347,9 +2347,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           view: [0, 0],
-          loc: '5:575,000,000',
+          loc: '5:582,000,000',
           alignY: 'bottom',
-          dy: 40,
+          dy: 25,
         },
         dx: -60,
         dy: 40,
