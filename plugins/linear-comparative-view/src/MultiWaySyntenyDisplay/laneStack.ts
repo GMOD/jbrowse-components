@@ -225,6 +225,11 @@ export interface Lane {
   bandEnd: number
   /** two gene rows when set; -1 while a flip is short of halfway */
   strandRows?: 1 | -1
+  /**
+   * the stretch `rows.spans` sets this row to, its refName canonical: all the
+   * row draws, and the region and length its header states
+   */
+  span?: { refName: string; start: number; end: number }
 }
 
 interface LaneGroup {
@@ -268,6 +273,8 @@ export interface BuildLanesOpts {
   anchorRow?: number
   pastHalfway?: ReadonlySet<string>
   labelOf?: (assemblyName: string) => string
+  /** the anchor's `rows.spans` stretch, its refName as the layout spells it */
+  anchorSpan?: { refName: string; start: number; end: number }
 }
 
 /** px a lane's baseline and the anchor's rule draw over, a screen either side */
@@ -400,6 +407,7 @@ export function buildLanes({
   anchorRow = 0,
   pastHalfway = new Set(),
   labelOf = assemblyName => assemblyName,
+  anchorSpan,
 }: BuildLanesOpts): LaneStack {
   const reach = stackReach(width)
   const byLane = groupsByLane(groups)
@@ -472,11 +480,17 @@ export function buildLanes({
             frame && canon(refName) === frameRefName
               ? frameSpans(frame, start, end, width)
               : []
+      const span = isAnchor
+        ? anchorSpan
+        : frame?.span && frameRefName !== undefined
+          ? { refName: frameRefName, ...frame.span }
+          : undefined
       return {
         assemblyName,
         label: labelOf(assemblyName),
         isAnchor,
         frame,
+        ...(span ? { span } : {}),
         placements,
         canon,
         spanOf: isAnchor

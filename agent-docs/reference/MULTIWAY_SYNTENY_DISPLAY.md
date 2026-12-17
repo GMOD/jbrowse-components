@@ -37,7 +37,10 @@ alignment empties one lane.
   vote, pin, freeze or slide moves it. Its frame carries the span, and
   `frameReach` and `frameSegments` cut what it draws to that span. It opens no
   hole and states no change (`laneIndelViews`). It draws a row whether or not
-  a record places it.
+  a record places it. Its header states its span's locstring and length, the
+  anchor's included (`Lane.span`). A ribbon piece crossing a span's edge is
+  cut on both rows together (`cutToRowSpans` in `addAcrossHoles`). A CIGAR
+  piece is one match run, so that cut follows the alignment.
 
 ## What the changes chip may say
 

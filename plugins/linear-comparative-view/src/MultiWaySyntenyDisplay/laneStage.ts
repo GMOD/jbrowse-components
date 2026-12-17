@@ -263,6 +263,7 @@ export function laneStackOn(
   const { layout, originPx, width } = stage
   return buildLanes({
     ...opts,
+    ...(anchorSpan ? { anchorSpan } : {}),
     anchorSpans: anchorSpansOn(stage, opts.groups, anchorSpan),
     axisSpanOf: (refName, start, end) => {
       const cut = cutTo(anchorSpan, refName, start, end)

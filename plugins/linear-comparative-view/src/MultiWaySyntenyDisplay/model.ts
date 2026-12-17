@@ -1289,6 +1289,7 @@ export function stateModelFactory(
           mateNames: [
             ...self.groups.flatMap(group => [...group.mates.keys()]),
             ...self.windowDeletions.map(d => d.assemblyName),
+            ...self.spannedLanes,
           ],
           declared: self.declaredLanes,
           trackAssemblies: getTrackAssemblyNames(self.parentTrack),
@@ -2324,13 +2325,9 @@ export function stateModelFactory(
        * #method
        * the stretch of a lane's contig from the first to the last base its
        * records match to the settled window, inside its frame; a gene
-       * lane's frame; a spanned lane's span
+       * lane's frame. A spanned row's header states its span instead
        */
       laneMatchedOf(lane: Lane) {
-        const span = lane.frame?.span
-        if (span) {
-          return span
-        }
         const region = laneRegion(lane)
         const own = this.groupsOfLane.get(lane.assemblyName) ?? []
         const aligned = own.some(group => !isNamedRecord(group.feature))

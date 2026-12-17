@@ -1,8 +1,13 @@
+import { createElement } from 'react'
+
+import { CIGAR_D, CIGAR_I, CIGAR_M } from '@jbrowse/cigar-utils'
 import { setConf } from '@jbrowse/core/configuration'
-import { SimpleFeature } from '@jbrowse/core/util'
+import { SimpleFeature, getBpDisplayStr } from '@jbrowse/core/util'
 import { when } from 'mobx'
+import { renderToString } from 'react-dom/server'
 
 import { NO_OPS } from './alignmentOps.ts'
+import { SvgLaneHeaders } from './components/SvgLaneHeaders.tsx'
 import { laneHeaderMenuItems } from './menus.ts'
 import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
 
@@ -48,15 +53,17 @@ async function spannedDisplay({
   region = { start: 0, end: 50_000 },
   bpPerPx = 10,
   offsetPx = 0,
+  trackAssemblyNames = [A, B, C],
 }: {
   spans?: Record<string, string>
   features?: SimpleFeature[]
   region?: { start: number; end: number }
   bpPerPx?: number
   offsetPx?: number
+  trackAssemblyNames?: string[]
 } = {}) {
   const { display } = createDisplayWithSession({
-    trackAssemblyNames: [A, B, C],
+    trackAssemblyNames,
     geneTracks: [],
     rpc: () => new Promise(() => {}),
   })
@@ -345,4 +352,199 @@ test('with no spans nothing reads one', async () => {
   expect(display.rowSpans.size).toBe(0)
   expect(display.spannedLanes).toEqual([])
   expect(display.notices).toEqual([])
+})
+
+test("a spanned row's header states its span's locstring and length, the anchor's included, on screen and in the SVG export", async () => {
+  const display = await spannedDisplay()
+  const rows = display.laneHeaderRows
+  const anchor = rows.find(r => r.assemblyName === A)!
+  expect(anchor.label).toContain('ctgA:1,001..3,000')
+  expect(anchor.label).not.toContain(display.anchorLocString)
+  expect(anchor.scale).toBe(getBpDisplayStr(2000))
+  expect(anchor.scaleTitle).toMatch(/span of this row/)
+  const b = rows.find(r => r.assemblyName === B)!
+  expect(b.label).toContain('ctgB:5,001..9,000')
+  expect(b.scale).toBe(getBpDisplayStr(4000))
+  const c = rows.find(r => r.assemblyName === C)!
+  expect(c.label).toContain('ctgC:101..1,100')
+  expect(c.scale).toBe(getBpDisplayStr(1000))
+
+  // the export's header layer, which renderSvg draws from laneHeaderRows
+  const svg = renderToString(
+    createElement(
+      'svg',
+      null,
+      createElement(SvgLaneHeaders, {
+        rows: display.laneHeaderRows,
+        width: display.canvasWidthPx,
+        fontFamily: 'sans-serif',
+      }),
+    ),
+  )
+  for (const text of [
+    'ctgA:1,001..3,000',
+    'ctgB:5,001..9,000',
+    'ctgC:101..1,100',
+  ]) {
+    expect(svg).toContain(text)
+  }
+  for (const bp of [2000, 4000, 1000]) {
+    expect(svg).toContain(`>${getBpDisplayStr(bp)}<`)
+  }
+  expect(svg).not.toContain(display.anchorLocString)
+  expect(svg).not.toContain(`>${getBpDisplayStr(display.stackBpSpan)}<`)
+})
+
+test('the lane picker lists a spanned lane no record places', async () => {
+  // a track not naming C, so only its span puts it in the picker
+  const display = await spannedDisplay({ trackAssemblyNames: [A, B] })
+  expect(display.groups.every(g => !g.mates.has(C))).toBe(true)
+  expect(display.laneUniverse.map(lane => lane.name)).toContain(C)
+})
+
+/** a packed CIGAR, `[length, op]` pairs */
+const cigar = (...ops: [number, number][]) =>
+  Uint32Array.from(ops.map(([length, op]) => (length << 4) | op))
+// 200 matched, 100 the record's own side has and its mate lacks, 700 matched
+const WITH_DELETION = cigar([200, CIGAR_M], [100, CIGAR_D], [700, CIGAR_M])
+// 300 matched, 100 the mate has and the record's own side lacks, 600 matched
+const WITH_INSERTION = cigar([300, CIGAR_M], [100, CIGAR_I], [600, CIGAR_M])
+
+/** the px a target's ribbons reach on their upper and lower rows */
+function ribbonReach(display: MultiWaySyntenyDisplayModel, target: number) {
+  const upper = [Infinity, -Infinity]
+  const lower = [Infinity, -Infinity]
+  for (const cell of display.ribbonGeometry.cells.values()) {
+    if (cell.kind === 'ribbons') {
+      const d = cell.data
+      for (let i = 0; i < d.instanceCount; i++) {
+        if (d.instanceFeatureIdx[i] === target) {
+          for (const x of [d.bp1[i]!, d.bp2[i]!]) {
+            upper[0] = Math.min(upper[0]!, x)
+            upper[1] = Math.max(upper[1]!, x)
+          }
+          for (const x of [d.bp3[i]!, d.bp4[i]!]) {
+            lower[0] = Math.min(lower[0]!, x)
+            lower[1] = Math.max(lower[1]!, x)
+          }
+        }
+      }
+    }
+  }
+  return { upper, lower }
+}
+
+/** the px a lane draws `[start, end)` over, ascending */
+function pxOf(
+  display: MultiWaySyntenyDisplayModel,
+  name: string,
+  refName: string,
+  start: number,
+  end: number,
+) {
+  const [a, b] = laneOf(display, name).spanOf(refName, start, end)!
+  return [Math.min(a, b), Math.max(a, b)]
+}
+
+function expectReach(
+  reach: { upper: number[]; lower: number[] },
+  upper: number[],
+  lower: number[],
+) {
+  // Float32 buffers, so within a hundredth of a px
+  expect(reach.upper[0]).toBeCloseTo(upper[0]!, 2)
+  expect(reach.upper[1]).toBeCloseTo(upper[1]!, 2)
+  expect(reach.lower[0]).toBeCloseTo(lower[0]!, 2)
+  expect(reach.lower[1]).toBeCloseTo(lower[1]!, 2)
+}
+
+test('a record crossing a span edge is cut on both rows together, through its CIGAR, strand honoured', async () => {
+  const anchorRecords = [
+    // crosses the anchor span's end at 3,000, a deletion before it: the
+    // anchor's 500 bp to the edge are the mate's first 400
+    record('fwd', ['ctgA', 2500, 3500], [B, 'ctgB', 7000, 7900]),
+    // reversed, crosses B's span start at 5,000, an insertion before it:
+    // the mate's last 600 bp from its end are the anchor's first 500
+    record('rev', ['ctgA', 1100, 2000], [B, 'ctgB', 4600, 5600], -1),
+    // no CIGAR, reversed across the anchor's end: cut in proportion, the
+    // anchor's last 200 bp in the span joining the mate's last 200
+    record('plain', ['ctgA', 2800, 3200], [B, 'ctgB', 8000, 8400], -1),
+  ]
+  const display = await spannedDisplay({ features: anchorRecords })
+  display.setFeatures(
+    anchorRecords,
+    A,
+    undefined,
+    new Map([
+      ['fwd', WITH_DELETION],
+      ['rev', WITH_INSERTION],
+    ]),
+  )
+  const { groupTarget } = display.ribbonGeometry
+  const keyOf = (id: string) =>
+    display.groups.find(g => g.feature.id() === id)!.key
+  expectReach(
+    ribbonReach(display, groupTarget.get(keyOf('fwd'))!),
+    pxOf(display, A, 'ctgA', 2500, 3000),
+    pxOf(display, B, 'ctgB', 7000, 7400),
+  )
+  expectReach(
+    ribbonReach(display, groupTarget.get(keyOf('rev'))!),
+    pxOf(display, A, 'ctgA', 1100, 1600),
+    pxOf(display, B, 'ctgB', 5000, 5600),
+  )
+
+  expectReach(
+    ribbonReach(display, groupTarget.get(keyOf('plain'))!),
+    pxOf(display, A, 'ctgA', 2800, 3000),
+    pxOf(display, B, 'ctgB', 8200, 8400),
+  )
+
+  const specs = display.laneLinksFetchSpecs
+  const links = [
+    // forward, crosses B's span end at 9,000 after a deletion
+    record('L-fwd', ['ctgB', 8500, 9500], [C, 'ctgC', 150, 1050]),
+    // reversed, crosses C's span start at 100 after an insertion
+    record('L-rev', ['ctgB', 6000, 6900], [C, 'ctgC', 0, 1000], -1),
+    // no CIGAR, forward across B's end: cut in proportion
+    record('P-fwd', ['ctgB', 8800, 9200], [C, 'ctgC', 300, 700]),
+    // no CIGAR, reversed across B's start
+    record('P-rev', ['ctgB', 4800, 5200], [C, 'ctgC', 600, 1000], -1),
+  ]
+  const held = new Map([
+    [
+      specs[0]!.lane,
+      {
+        key: specs[0]!.key,
+        ops: new Map([
+          ['L-fwd', WITH_DELETION],
+          ['L-rev', WITH_INSERTION],
+        ]),
+        links,
+      },
+    ],
+  ])
+  display.setLaneLinks(held, heldSpecs(held), display.anchorAssemblyName)
+  const { linkTarget } = display.ribbonGeometry
+  const linkReach = (id: string) => ribbonReach(display, linkTarget.get(id)!)
+  expectReach(
+    linkReach('L-fwd'),
+    pxOf(display, B, 'ctgB', 8500, 9000),
+    pxOf(display, C, 'ctgC', 150, 550),
+  )
+  expectReach(
+    linkReach('L-rev'),
+    pxOf(display, B, 'ctgB', 6000, 6800),
+    pxOf(display, C, 'ctgC', 100, 1000),
+  )
+  expectReach(
+    linkReach('P-fwd'),
+    pxOf(display, B, 'ctgB', 8800, 9000),
+    pxOf(display, C, 'ctgC', 300, 500),
+  )
+  expectReach(
+    linkReach('P-rev'),
+    pxOf(display, B, 'ctgB', 5000, 5200),
+    pxOf(display, C, 'ctgC', 600, 800),
+  )
 })

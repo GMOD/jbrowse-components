@@ -53,8 +53,9 @@ export interface LaneHeaderRow {
   label: string
   /** the contigs holding more of the window than the lane shows, `· also on chr9` */
   alsoOn?: string
+  /** a length beside the label: a spanned row's span, else on the anchor the window's */
   scale: string
-  /** the scale the lane is drawn at, as a hover title: on the anchor's span, else on the lane's name */
+  /** the scale the lane is drawn at, as a hover title: on the length where one shows, else on the lane's name */
   scaleTitle?: string
   /** the text baseline, in stack px */
   y: number
@@ -242,9 +243,18 @@ export interface HeaderWindow {
 }
 
 function scaleOf(lane: Lane, shown: HeaderWindow) {
-  const { frame } = lane
+  const { frame, span } = lane
   const drawable = shown.bp > 0 && shown.px > 0
   const ruler = bpPerPxText(shown.bp / shown.px)
+  // a spanned row states its span's length, whatever the window shows
+  if (span) {
+    return {
+      text: getBpDisplayStr(span.end - span.start),
+      title: drawable
+        ? `The span of this row, drawn at ${ruler} as every spanned row is.`
+        : undefined,
+    }
+  }
   return lane.isAnchor
     ? drawable
       ? {
@@ -330,15 +340,21 @@ export function laneHeaderRows(
   }
   return lanes.map(lane => {
     const matched = lane.frame && matchedOf(lane)
-    const region = lane.frame &&
-      matched && { refName: lane.canon(lane.frame.refName), ...matched }
+    const region =
+      lane.span ??
+      (lane.frame &&
+        matched && { refName: lane.canon(lane.frame.refName), ...matched })
     const loc = region && assembleLocString(region)
     // a copy lane's label names its contig already
     const shownRegion =
       region && laneOf(lane.assemblyName).refName !== undefined
         ? loc?.slice(region.refName.length + 1)
         : loc
-    const where = lane.isAnchor ? anchorWhere : lane.frame && shownRegion
+    const where = lane.span
+      ? shownRegion
+      : lane.isAnchor
+        ? anchorWhere
+        : lane.frame && shownRegion
     const more = lane.frame?.alsoOnMore
       ? ` and ${lane.frame.alsoOnMore} more`
       : ''

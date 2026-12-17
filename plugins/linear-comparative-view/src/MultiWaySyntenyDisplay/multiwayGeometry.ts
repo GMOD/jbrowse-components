@@ -113,6 +113,63 @@ function holesOn(lane: Lane, refName: string) {
 }
 
 /**
+ * A ribbon piece, `[start1, end1)` on `upper` aligned linearly to the
+ * stretch running `from2` to `to2` on `lower` (`to2` below `from2` on the
+ * reverse strand), cut on both rows together to the part each row's
+ * `rows.spans` stretch holds, so its edges still join the bases the piece
+ * aligns. Undefined where nothing is left; the piece as given where neither
+ * row has a span on its contig.
+ */
+export function cutToRowSpans(
+  upper: Pick<Lane, 'span' | 'canon'>,
+  refName1: string,
+  start1: number,
+  end1: number,
+  lower: Pick<Lane, 'span' | 'canon'>,
+  refName2: string,
+  from2: number,
+  to2: number,
+) {
+  let t0 = 0
+  let t1 = 1
+  // narrows [t0, t1] to the share of a -> b inside the lane's span
+  const within = (
+    lane: Pick<Lane, 'span' | 'canon'>,
+    refName: string,
+    a: number,
+    b: number,
+  ) => {
+    const { span } = lane
+    if (!span || lane.canon(refName) !== span.refName) {
+      return true
+    }
+    if (a === b) {
+      return a >= span.start && a <= span.end
+    }
+    const ta = (span.start - a) / (b - a)
+    const tb = (span.end - a) / (b - a)
+    t0 = Math.max(t0, Math.min(ta, tb))
+    t1 = Math.min(t1, Math.max(ta, tb))
+    return true
+  }
+  if (
+    !within(upper, refName1, start1, end1) ||
+    !within(lower, refName2, from2, to2) ||
+    t1 <= t0
+  ) {
+    return undefined
+  }
+  return t0 === 0 && t1 === 1
+    ? { start1, end1, from2, to2 }
+    : {
+        start1: start1 + t0 * (end1 - start1),
+        end1: start1 + t1 * (end1 - start1),
+        from2: from2 + t0 * (to2 - from2),
+        to2: from2 + t1 * (to2 - from2),
+      }
+}
+
+/**
  * Adds the ribbon between `upper`'s `start1`..`end1` and `lower`'s
  * `from2`..`to2`, which runs the other way when `from2 > to2`, cut wherever
  * either lane opens a hole inside its stretch, so the hole stays open. The
@@ -123,6 +180,50 @@ function holesOn(lane: Lane, refName: string) {
  * under a copy lane stacked above it.
  */
 function addAcrossHoles(
+  builder: RibbonBuilder,
+  upper: Lane,
+  refName1: string,
+  start1: number,
+  end1: number,
+  lower: Lane,
+  refName2: string,
+  from2: number,
+  to2: number,
+  kind: number,
+  featureIdx: number,
+  color: number,
+  upperBelow = false,
+) {
+  const cut = cutToRowSpans(
+    upper,
+    refName1,
+    start1,
+    end1,
+    lower,
+    refName2,
+    from2,
+    to2,
+  )
+  if (cut) {
+    addPiecesAcrossHoles(
+      builder,
+      upper,
+      refName1,
+      cut.start1,
+      cut.end1,
+      lower,
+      refName2,
+      cut.from2,
+      cut.to2,
+      kind,
+      featureIdx,
+      color,
+      upperBelow,
+    )
+  }
+}
+
+function addPiecesAcrossHoles(
   builder: RibbonBuilder,
   upper: Lane,
   refName1: string,
@@ -560,6 +661,42 @@ function* ribbonRecords(
   }
 }
 
+/**
+ * A placement pair's ribbon in px, cut where a row has a span so both
+ * sides end on the bases the pair aligns, in proportion along the pair as
+ * the untiled ribbon is drawn; undefined where the cut leaves nothing
+ */
+function spannedRibbon(
+  upper: Lane,
+  own: MultiWayPlacement,
+  lower: Lane,
+  far: MultiWayPlacement,
+  orientation: number,
+) {
+  const reversed = orientation < 0
+  const cut = cutToRowSpans(
+    upper,
+    own.refName,
+    own.start,
+    own.end,
+    lower,
+    far.refName,
+    reversed ? far.end : far.start,
+    reversed ? far.start : far.end,
+  )
+  const s1 = cut && upper.spanOf(own.refName, cut.start1, cut.end1)
+  const s2 =
+    cut &&
+    lower.spanOf(
+      far.refName,
+      Math.min(cut.from2, cut.to2),
+      Math.max(cut.from2, cut.to2),
+    )
+  return s1 && s2
+    ? ([s1, reversed ? ([s2[1], s2[0]] as Span) : s2] as const)
+    : undefined
+}
+
 export function buildRibbonGeometry({
   stack,
   anchorOps = new Map(),
@@ -767,10 +904,27 @@ export function buildRibbonGeometry({
                 mismatch,
                 farLane.isAnchor,
               )
-            if (!tiled && isArrayRecord(record)) {
-              builder.add(ascending(s1), ascending(s2), KIND_BASE, target, fill)
-            } else if (!tiled) {
-              builder.add(s1, s2, KIND_BASE, target, fill)
+            const cut = tiled
+              ? undefined
+              : upper.span || farLane.span
+                ? spannedRibbon(
+                    upper,
+                    intervals[i]!,
+                    farLane,
+                    far.intervals[j]!,
+                    orientations[i]! * far.orientations[j]!,
+                  )
+                : ([s1, s2] as const)
+            if (cut && isArrayRecord(record)) {
+              builder.add(
+                ascending(cut[0]),
+                ascending(cut[1]),
+                KIND_BASE,
+                target,
+                fill,
+              )
+            } else if (cut) {
+              builder.add(cut[0], cut[1], KIND_BASE, target, fill)
             }
             if (record !== group.feature) {
               for (let k = first; k < builder.count; k++) {
