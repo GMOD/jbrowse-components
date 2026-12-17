@@ -16,6 +16,7 @@ import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 //   9MOV factor V Arg506 to activated protein C Asp354 (chymotrypsin Asp189,
 //   the S1 pocket's floor) 2.8 Å
 //   5UAK Phe508 to Arg1070 3.4 Å
+//   Funk 2025 scan, codon 273: 5 of its 6 missense changes score above 0.
 // The GWAS tracks' top rows: rs429358 (APOE C112R, ε4), -log10 p 917, and
 // rs6025 (F5 R506Q, Leiden), 249.
 
@@ -135,10 +136,10 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
         anchor: { trackId: 'tp53-sge', loc: 'chr17:7673842', fracY: 0.14 },
       },
       callout(
-        'Codon 273: 5 of 6 changes break p53',
+        'Codon 273: most changes break p53',
         { trackId: 'tp53-sge', loc: 'chr17:7673802', fracY: 0.3 },
-        -380,
-        -20,
+        260,
+        -10,
       ),
       callout(
         'Arg273 reaches the DNA backbone',
@@ -156,6 +157,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       { id: 'protein-APOE-af', pill: 'ε3' },
       { id: 'protein-APOE-1b68', pill: 'ε4: C112R' },
     ],
+    viewportHeight: 1190,
     annotations: [
       callout(
         'rs429358, the ε4 change: the top hit',
@@ -175,7 +177,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       { id: 'protein-F5-9mov', pill: 'FACTOR Va + ACTIVATED PROTEIN C' },
     ],
     viewportWidth: 1600,
-    viewportHeight: 1160,
+    viewportHeight: 1240,
     annotations: [
       callout(
         'rs6025, the Leiden change: the top hit',
