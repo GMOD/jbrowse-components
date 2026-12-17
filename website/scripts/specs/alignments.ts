@@ -99,24 +99,10 @@ const CTX_MENU_READ = {
   dy: 57,
 }
 
-// A point on a gene, in the strip its `heightMode: 'fixed'` track reserves
-// under the gene rows.
-const strandArrowEnd = (gene: string, position: number) => ({
-  trackId: 'ncbi_gff_hg19',
-  feature: gene,
-  loc: `chr9:${position}`,
-  alignY: 'top' as const,
-  dy: 129,
-})
-
 // The surfeit locus: abutting genes on alternating strands (RPL7A +, SURF1 -,
 // SURF2 +).
 function strandSpecificSpec(): ScreenshotSpec {
-  const spec = (
-    name: string,
-    color: { field: string },
-    label: string,
-  ): ScreenshotSpec => ({
+  const spec = (name: string, color: { field: string }): ScreenshotSpec => ({
     mode: 'url',
     name,
     url: lgvSession(DEMO_CONFIG, {
@@ -124,9 +110,9 @@ function strandSpecificSpec(): ScreenshotSpec {
       loc: 'chr9:136,214,000-136,229,000',
       trackLabels: 'offset',
       tracks: [
-        // Reserves the strip the strand arrows sit in. Without `heightMode:
+        // Reserves the strip the callouts sit in. Without `heightMode:
         // 'fixed'` the display grows to its content and packs snoRNA rows under
-        // the arrows; hiding the descriptions drops their description lines.
+        // the callouts; hiding the descriptions drops their description lines.
         {
           trackId: 'ncbi_gff_hg19',
           labels: { description: { show: false } },
@@ -152,40 +138,28 @@ function strandSpecificSpec(): ScreenshotSpec {
     readyTimeout: 60000,
     viewportHeight: 718,
     tooltip: 'hide',
-    annotations: [
-      {
-        type: 'text' as const,
-        fontSize: 22,
-        maxWidth: 700,
-        text: label,
-        anchor: {
-          trackId: 'ncbi_gff_hg19',
-          loc: 'chr9:136,216,000',
-          fracY: 0.6,
-        },
+    // each callout sits in the strip under the gene rows, its leader on
+    // that gene's reads
+    annotations: (
+      [
+        ['RPL7A (+): pink reads', 'chr9:136,217,300', -120],
+        ['SURF1 (−): purple reads', 'chr9:136,220,600', 120],
+      ] as const
+    ).map(([text, loc, dx]) => ({
+      type: 'text' as const,
+      text,
+      fontSize: 18,
+      leader: true,
+      anchor: {
+        trackId: 'Pairend_StrandSpecific_51mer_Human_hg19',
+        loc,
+        fracY: 0.75,
       },
-      // Each arrow runs along its gene, in the strip under the gene rows. A
-      // locus outside its gene's glyph clamps to the glyph's end.
-      ...(
-        [
-          ['RPL7A', 136_215_300, 136_218_000],
-          // tail right, head left: SURF1 is the minus-strand gene
-          ['SURF1', 136_222_900, 136_219_000],
-          ['SURF2', 136_223_800, 136_227_500],
-        ] as const
-      ).map(([gene, from, to]) => ({
-        type: 'arrow' as const,
-        strokeWidth: 9,
-        fromAnchor: strandArrowEnd(gene, from),
-        anchor: strandArrowEnd(gene, to),
-      })),
-    ],
+      dx,
+      dy: -290,
+    })),
   })
-  return spec(
-    'rnaseq/strand_specific',
-    { field: 'firstOfPairStrand' },
-    'Color by first of pair strand',
-  )
+  return spec('rnaseq/strand_specific', { field: 'firstOfPairStrand' })
 }
 
 export const alignmentsSpecs: ScreenshotSpec[] = [
@@ -1059,7 +1033,7 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     name: 'rnaseq/basic',
     url: lgvSession(DEMO_CONFIG, {
       assembly: 'hg19',
-      loc: 'chr7:5,567,000-5,570,000',
+      loc: 'chr7:5,566,500-5,570,500',
       trackLabels: 'offset',
       tracks: [
         'ncbi_gff_hg19',
@@ -1079,33 +1053,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
 
   {
     mode: 'url',
-    name: 'rnaseq/compact_stacked',
-    url: lgvSession(DEMO_CONFIG, {
-      assembly: 'hg19',
-      loc: 'chr7:5,566,500-5,570,500',
-      trackLabels: 'offset',
-      tracks: [
-        'ncbi_gff_hg19',
-        {
-          trackId: 'Pairend_StrandSpecific_51mer_Human_hg19',
-          pileup: { mark: { height: 3 }, maxLayoutHeight: 2000 },
-          coverage: {
-            height: 120,
-          },
-          // ACTB's forward-strand arcs are 1-2 read aligner noise; its real
-          // junctions have 4 or more
-          filter: [{ field: 'junction.reads', gte: 3 }],
-          height: 480,
-        },
-      ],
-    }),
-    readyText: 'ACTB',
-    readyTimeout: 60000,
-    viewportHeight: 820,
-  },
-
-  {
-    mode: 'url',
     name: 'rnaseq/longread_isoseq',
     url: sessionSpec(DEMO_CONFIG, {
       sessionTracks: [pageTrack('tutorials/rnaseq.md', 'alzheimers_isoseq')],
@@ -1113,15 +1060,16 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'hg19',
-          loc: 'chr7:5,566,000-5,571,000',
+          loc: 'chr7:5,566,500-5,570,500',
           trackLabels: 'offset',
           tracks: [
             'ncbi_gff_hg19',
             {
+              // the default read height, so each read is a row to follow;
+              // the track shows the first 30 or so of thousands
               trackId: 'alzheimers_isoseq',
-              coverage: { height: 120 },
-              pileup: { mark: { height: 1 } },
-              height: 620,
+              coverage: { height: 80 },
+              height: 420,
             },
           ],
         },
@@ -1129,15 +1077,34 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'ACTB',
     readyTimeout: 60000,
-    viewportHeight: 960,
+    viewportHeight: 760,
   },
 
   ...(
     [
-      { suffix: 'file_order', display: {} },
-      { suffix: 'spliced_first', display: { sort: 'spliced' } },
+      { suffix: 'file_order', display: {}, annotations: [] },
+      {
+        suffix: 'spliced_first',
+        display: { sort: 'spliced' },
+        // the teal connectors over the second intron, in the top rows
+        annotations: [
+          {
+            type: 'text',
+            text: 'spliced reads now in the top rows',
+            fontSize: 18,
+            leader: true,
+            anchor: {
+              trackId: 'Pairend_StrandSpecific_51mer_Human_hg19',
+              loc: 'chr7:5,567,720',
+              fracY: 0.45,
+            },
+            dx: 330,
+            dy: 30,
+          },
+        ],
+      },
     ] as const
-  ).map(({ suffix, display }) => ({
+  ).map(({ suffix, display, annotations }) => ({
     mode: 'url' as const,
     name: `rnaseq/deep_pileup_${suffix}`,
     url: lgvSession(DEMO_CONFIG, {
@@ -1160,6 +1127,7 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     readyTimeout: 60000,
     // 760 clips the bottom
     viewportHeight: 772,
+    annotations: [...annotations],
   })),
 
   {
@@ -1178,20 +1146,23 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
       {
         suffix: 'all',
         display: {},
-        // the two thin red arcs, which the canonical filter removes
+        // the two thin red arcs, which the canonical filter removes. Both
+        // leave 5,567,407; their left legs rise clear of the purple
+        // 5,567,522-5,567,634 arc.
         annotations: [
           {
             type: 'text',
-            text: 'Non-canonical',
+            text: 'red: non-canonical splices',
+            fontSize: 18,
             leader: true,
             anchor: {
               trackId: 'Pairend_StrandSpecific_51mer_Human_hg19',
-              loc: 'chr7:5,567,615',
+              loc: 'chr7:5,567,430',
               fracY: 0,
               dy: 55,
             },
-            dx: 30,
-            dy: -75,
+            dx: 120,
+            dy: -40,
           },
         ],
       },
@@ -1247,6 +1218,22 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     readyText: 'FOLH1',
     readyTimeout: 60000,
     viewportHeight: 528,
+    // the red 1161-read arc, the outermost one over the 3' exons
+    annotations: [
+      {
+        type: 'text',
+        text: 'novel: no transcript joins these ends',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'rnaseq_junctions_hg19',
+          loc: 'chr11:49,228,000',
+          fracY: 0.22,
+        },
+        dx: -330,
+        dy: 70,
+      },
+    ],
   },
 
   strandSpecificSpec(),

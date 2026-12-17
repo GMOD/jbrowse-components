@@ -2,11 +2,8 @@ import { displayPainted } from '@jbrowse/browser-test-utils'
 
 import {
   DEMO_CONFIG,
-  cascadeBoxes,
   lgvSession,
-  menuCascade,
   sessionSpec,
-  trackMenuIcon,
 } from '../screenshot-spec-helpers.ts'
 import { pageTrack } from './pageTrack.ts'
 
@@ -59,23 +56,7 @@ const IMPRINTED_SMOOTHED_TRACK = pageTrack(
   'HG002_imprinted_5mC_smoothed',
 )
 
-function imprintedMarksWithFrame(rows: number) {
-  const [display] = IMPRINTED_SMOOTHED_TRACK.displays as {
-    marks: { transform?: { type: string; frame?: unknown }[] }[]
-  }[]
-  return display!.marks.map(mark => ({
-    ...mark,
-    ...(mark.transform
-      ? {
-          transform: mark.transform.map(step =>
-            step.type === 'window' ? { ...step, frame: [-rows, rows] } : step,
-          ),
-        }
-      : {}),
-  }))
-}
-
-function imprintedPanel(loc: string, marks?: unknown[]) {
+function imprintedPanel(loc: string) {
   return sessionSpec(DEMO_CONFIG, {
     sessionTracks: [IMPRINTED_SMOOTHED_TRACK],
     views: [
@@ -94,7 +75,6 @@ function imprintedPanel(loc: string, marks?: unknown[]) {
             trackId: 'HG002_imprinted_5mC_smoothed',
             height: 300,
             forceLoad: true,
-            ...(marks ? { marks } : {}),
           },
         ],
       },
@@ -128,9 +108,8 @@ const ARABIDOPSIS_CONTEXT_LANES = [
   },
 ]
 
-// videos/methylation.ts films the route between these two states, starting
-// from `grouped: false`.
-const snrpnReadsPanel = ({ grouped = false, unmarked = true } = {}) =>
+// videos/methylation.ts films the grouping from this ungrouped state.
+const snrpnReadsPanel = ({ unmarked = true } = {}) =>
   lgvSession(DEMO_CONFIG, {
     assembly: 'hg38',
     loc: 'chr15:24,948,000-24,962,000',
@@ -145,7 +124,6 @@ const snrpnReadsPanel = ({ grouped = false, unmarked = true } = {}) =>
         trackId: 'HG002_snrpn_5mC_reads',
         height: 320,
         forceLoad: true,
-        ...(grouped ? { facet: 'tags.HP' } : {}),
         pileup: {
           bases: {
             show: true,
@@ -156,6 +134,23 @@ const snrpnReadsPanel = ({ grouped = false, unmarked = true } = {}) =>
       },
     ],
   })
+
+// The coverage band over the SNRPN CpG island (24,954,800-24,955,800), which
+// sums each mode's colors: red alone in one mode, red under blue in the other.
+const islandCoverageCallout = (text: string) => ({
+  type: 'text' as const,
+  text,
+  fontSize: 18,
+  leader: true,
+  anchor: {
+    trackId: 'HG002_snrpn_5mC_reads',
+    loc: 'chr15:24,955,300',
+    fracY: 0,
+    dy: 22,
+  },
+  dx: 330,
+  dy: -40,
+})
 
 export const methylationVideoFixtures = {
   ungrouped: snrpnReadsPanel(),
@@ -350,82 +345,6 @@ export const methylationSpecs: ScreenshotSpec[] = [
 
   {
     mode: 'url',
-    name: 'methylation/hg002_snrpn_ungrouped',
-    url: snrpnReadsPanel(),
-    readySelector: displayPainted('pileup-display'),
-    readyTimeout: 90000,
-    viewportHeight: 730,
-    // The track menu tooltip persists after the click, and the parked cursor
-    // raises a read tooltip.
-    hideSelectors: ['.MuiTooltip-popper'],
-    tooltip: 'hide',
-    actions: [
-      trackMenuIcon('HG002_snrpn_5mC_reads'),
-      ...menuCascade(['Group by', 'Tag...']),
-    ],
-    annotations: cascadeBoxes(['Group by', 'Tag...']),
-  },
-
-  {
-    mode: 'url',
-    name: 'methylation/hg002_snrpn_grouped',
-    url: snrpnReadsPanel({ grouped: true }),
-    readySelector: displayPainted('pileup-display'),
-    readyTimeout: 90000,
-    viewportHeight: 742,
-    // HP: 1 is the first group, so `dy` drops its pill off the track header.
-    annotations: [
-      {
-        type: 'text',
-        text: 'HP1',
-        anchor: { text: 'HP: 1', alignX: 'right', dx: 90, dy: 18 },
-      },
-      {
-        type: 'text',
-        text: 'HP2',
-        anchor: { text: 'HP: 2', alignX: 'right', dx: 90 },
-      },
-      {
-        type: 'text',
-        text: 'HP unknown',
-        anchor: { text: 'HP: none', alignX: 'right', dx: 90 },
-      },
-      {
-        type: 'text',
-        text: 'Methylated',
-        leader: true,
-        anchor: {
-          trackId: 'HG002_snrpn_5mC_reads',
-          loc: 'chr15:24,955,800',
-          fracY: 0.12,
-        },
-        dx: 120,
-      },
-      {
-        type: 'text',
-        text: 'Unmethylated',
-        leader: true,
-        anchor: {
-          trackId: 'HG002_snrpn_5mC_reads',
-          loc: 'chr15:24,955,800',
-          fracY: 0.45,
-        },
-        dx: 120,
-      },
-    ],
-  },
-
-  {
-    mode: 'compose',
-    name: 'methylation/hg002_snrpn_group_by_hp',
-    parts: [
-      'methylation/hg002_snrpn_ungrouped',
-      'methylation/hg002_snrpn_grouped',
-    ],
-  },
-
-  {
-    mode: 'url',
     name: 'methylation/hg002_snrpn_marked_only',
     url: snrpnReadsPanel({ unmarked: false }),
     readySelector: displayPainted('pileup-display'),
@@ -434,13 +353,7 @@ export const methylationSpecs: ScreenshotSpec[] = [
     viewportHeight: 742,
     hideSelectors: ['.MuiTooltip-popper'],
     tooltip: 'hide',
-    annotations: [
-      {
-        type: 'text',
-        text: 'Modified positions only',
-        anchor: { text: 'HG002 ONT reads', alignX: 'right', dx: 90 },
-      },
-    ],
+    annotations: [islandCoverageCallout('only the methylated calls: red')],
   },
 
   {
@@ -454,11 +367,7 @@ export const methylationSpecs: ScreenshotSpec[] = [
     hideSelectors: ['.MuiTooltip-popper'],
     tooltip: 'hide',
     annotations: [
-      {
-        type: 'text',
-        text: 'Every CpG filled in',
-        anchor: { text: 'HG002 ONT reads', alignX: 'right', dx: 90 },
-      },
+      islandCoverageCallout('unmethylated calls added: blue, half the reads'),
     ],
   },
 
@@ -541,26 +450,6 @@ export const methylationSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 90000,
     viewportHeight: 1085,
-    // The HP tags are arbitrary: read which haplotype is methylated off the
-    // render.
-    annotations: [
-      {
-        type: 'text',
-        text: 'HP1',
-        // HP: 1 is the first group; without dy its pill overhangs the header.
-        anchor: { text: 'HP: 1', alignX: 'right', dx: 90, dy: 18 },
-      },
-      {
-        type: 'text',
-        text: 'HP2',
-        anchor: { text: 'HP: 2', alignX: 'right', dx: 90 },
-      },
-      {
-        type: 'text',
-        text: 'HP unknown',
-        anchor: { text: 'HP: none', alignX: 'right', dx: 90 },
-      },
-    ],
   },
 
   {
@@ -570,28 +459,36 @@ export const methylationSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('mark-display'),
     readyTimeout: 90000,
     viewportHeight: 725,
-    annotations: (
-      [
-        ['Haplotype 1', 'HP1'],
-        ['Haplotype 2', 'HP2'],
-      ] as const
-    ).map(([text, row]) => ({
-      type: 'text' as const,
-      text,
-      // in the lower half of each row, under its moving average
-      anchor: { text: row, alignX: 'right' as const, dx: 80, dy: 40 },
-    })),
-  },
-
-  {
-    mode: 'url',
-    name: 'methylation/hg002_imprinted_domain',
-    url: imprintedPanel(
-      'chr15:22,200,000-26,900,000',
-      imprintedMarksWithFrame(500),
-    ),
-    readySelector: displayPainted('mark-display'),
-    readyTimeout: 90000,
-    viewportHeight: 725,
+    // HP2's average dips to 0 at the SNRPN CpG island and sits near 95% from
+    // there to about 25.11 Mb
+    annotations: [
+      {
+        type: 'text',
+        text: 'HP2 unmethylated at the SNRPN promoter',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'HG002_imprinted_5mC_smoothed',
+          row: 'HP2',
+          loc: 'chr15:24,955,300',
+          fracY: 0.9,
+        },
+        dx: -300,
+        dy: -20,
+      },
+      {
+        type: 'text',
+        text: 'HP2 methylated across SNHG14',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'HG002_imprinted_5mC_smoothed',
+          row: 'HP2',
+          loc: 'chr15:25,060,000',
+          fracY: 0.08,
+        },
+        dy: 90,
+      },
+    ],
   },
 ]

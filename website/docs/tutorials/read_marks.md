@@ -100,9 +100,9 @@ The figures also show NCBI's RefSeq genes as a track:
 
 ## Plot read depth over the EFCAB8 deletion
 
-The window covers 30 kb of an _EFCAB8_ intron on chromosome 20.
+The window covers 11 kb of an _EFCAB8_ intron on chromosome 20.
 
-```json addtrack loc=chr20:32,925,000-32,955,000
+```json addtrack loc=chr20:32,934,000-32,945,000
 {
   "type": "AlignmentsTrack",
   "trackId": "na12878_read_depth",
@@ -125,9 +125,27 @@ The window covers 30 kb of an _EFCAB8_ intron on chromosome 20.
 }
 ```
 
-Open the track at `chr20:32,925,000-32,955,000`.
+The reads themselves go on a plain alignments track over the same file, one row
+per pair (`unit: "chain"`), so a pair whose mates straddle the deletion draws as
+one row across it:
 
-<Figure src="/img/read_marks/depth.png" caption="An EFCAB8 intron in NA12878, the read depth as bars." />
+```json addtrack
+{
+  "type": "AlignmentsTrack",
+  "trackId": "na12878_reads",
+  "name": "NA12878 reads (1000 Genomes, 30x)",
+  "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram",
+  "assemblyNames": ["hg38"],
+  "displayDefaults": {
+    "unit": "chain",
+    "encoding": { "color": "insertSizeAndOrientation" }
+  }
+}
+```
+
+Open both tracks at `chr20:32,934,000-32,945,000`.
+
+<Figure src="/img/read_marks/depth.png" caption="An EFCAB8 intron in NA12878: depth halves across the deletion, from about 40 to about 20, since one copy is lost, and the reads show the pairs that span it." />
 
 ## Plot each pair's insert size
 
@@ -177,9 +195,9 @@ is the mapping quality, and the track colors the points by it.
 }
 ```
 
-Open it under the depth track in the same window.
+Open it above the reads in the same window.
 
-<Figure src="/img/read_marks/insert_size.png" caption="The same window, depth as bars above and each pair's insert size as a point below." />
+<Figure src="/img/read_marks/insert_size.png" caption="The same window: the pairs whose mates straddle the deletion map about 4.4 kb apart, the 3.9 kb deletion plus the usual insert, as points above and as rows across it in the reads below." />
 
 Click a point to open its read.
 
@@ -289,9 +307,11 @@ it:
 In the counts track the `aggregate` step has no `groupby`, so it groups by the
 bin edges from the `bin` step above it.
 
-Open both tracks on the whole of `chr20`.
+Open both tracks on the whole of `chr20`. The tallest bar off the centromere, at
+34.2 Mb, holds more than twice the EFCAB8 deletion's pairs; open the reads track
+at `chr20:34,226,000-34,233,500` to see why.
 
-<Figure src="/img/read_marks/chromosome.png" caption="Chromosome 20: every pair with an insert under 20 kb as a point, and red bars counting the 2 to 10 kb pairs per bin." />
+<Figure src="/img/read_marks/chromosome.png" caption="Chromosome 20 above: the centromere's mis-mapped pairs fill the bins around 26 to 31 Mb, the EFCAB8 deletion makes a short bar, and the bar at 34.2 Mb is taller. Below, the reads at 34.2 Mb stop on both sides of the gap: both copies are deleted." />
 
 ## Reproduce it end to end
 

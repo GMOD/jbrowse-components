@@ -1,6 +1,7 @@
 import { displayPainted } from '@jbrowse/browser-test-utils'
 
 import { sessionSpec } from '../screenshot-spec-helpers.ts'
+import { pageTrack } from './pageTrack.ts'
 
 import type {
   ScreenshotSpec,
@@ -11,14 +12,17 @@ import type {
 // 2bit stalls captures. A mark display draws one y axis, so each measure is a
 // track of its own.
 const CONFIG = 'https://jbrowse.org/demos/read_marks/config.json'
-const DELETION = 'chr20:32,925,000-32,955,000'
-// HGSV_90315 in the 1000 Genomes high-coverage SV callset
-const DELETION_SPAN = {
-  refName: 'chr20',
-  start: 32_937_680,
-  end: 32_941_583,
-  label: 'Deletion',
-}
+// HGSV_90315 in the 1000 Genomes high-coverage SV callset spans
+// 32,937,680-32,941,583. Depth inside it is about half the flanks' (273 reads
+// against 565 per 2 kb), so it is heterozygous.
+const DELETION = 'chr20:32,934,000-32,945,000'
+// The tallest pair-count bar off the centromere: about 45 pairs of 3.6-4.1 kb
+// ending at 34,227,6-34,231,9 kb, and 4 reads inside it against 519 in the
+// flank, so both copies are deleted.
+const HOM_DELETION = 'chr20:34,226,000-34,233,500'
+
+const READS = 'na12878_reads'
+const READS_TRACK = pageTrack('tutorials/read_marks.md', READS)
 
 const geneTrack = {
   trackId: 'ncbi_refseq_hg38',
@@ -27,10 +31,18 @@ const geneTrack = {
   transcripts: { mode: 'representative' },
 }
 
+// one row per pair, 30x at 2 px a row
+const readsTrack = (height: number) => ({
+  trackId: READS,
+  height,
+  coverage: { show: false },
+  pileup: { mark: { height: 2 } },
+})
+
 function readsSpec(
   name: string,
-  loc: string,
   marks: [string, number][],
+  readsHeight: number,
 ): SessionUrlSpec {
   const tracks = marks.map(([trackId, height]) => ({
     trackId,
@@ -40,36 +52,75 @@ function readsSpec(
     mode: 'url',
     name,
     url: sessionSpec(CONFIG, {
+      sessionTracks: [READS_TRACK],
       views: [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc,
-          highlight: [DELETION_SPAN],
-          tracks: [geneTrack, ...tracks],
+          loc: DELETION,
+          tracks: [geneTrack, ...tracks, readsTrack(readsHeight)],
         },
       ],
     }),
-    readySelector: displayPainted('mark-display'),
+    readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,
     hideSelectors: ['.MuiChip-root'],
-    viewportHeight: marks.reduce((a, [, h]) => a + h, 0) + 300,
+    tooltip: 'hide',
+    viewportHeight: marks.reduce((a, [, h]) => a + h, 0) + readsHeight + 330,
   }
 }
 
 export const readMarksSpecs: ScreenshotSpec[] = [
-  readsSpec('read_marks/depth', DELETION, [['na12878_read_depth', 160]]),
   {
-    ...readsSpec('read_marks/insert_size', DELETION, [
-      ['na12878_read_depth', 120],
-      ['na12878_read_marks', 200],
-    ]),
-    viewportHeight: 655,
+    ...readsSpec('read_marks/depth', [['na12878_read_depth', 130]], 300),
+    annotations: [
+      {
+        type: 'text',
+        text: 'depth halves: one copy lost',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'na12878_read_depth',
+          loc: 'chr20:32,939,600',
+          fracY: 0.75,
+        },
+        dx: 300,
+        dy: -60,
+      },
+      {
+        type: 'text',
+        text: 'pairs spanning the deletion',
+        fontSize: 18,
+        leader: true,
+        anchor: { trackId: READS, loc: 'chr20:32,939,600', fracY: 0.08 },
+        dx: 330,
+        dy: 40,
+      },
+    ],
+  },
+  {
+    ...readsSpec('read_marks/insert_size', [['na12878_read_marks', 180]], 260),
+    annotations: [
+      {
+        type: 'text',
+        text: 'pairs spanning the deletion: about 4.4 kb apart',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'na12878_read_marks',
+          loc: 'chr20:32,937,400',
+          fracY: 0.25,
+        },
+        dx: -330,
+        dy: 10,
+      },
+    ],
   },
   {
     mode: 'url',
     name: 'read_marks/chromosome',
     url: sessionSpec(CONFIG, {
+      sessionTracks: [READS_TRACK],
       views: [
         {
           type: 'LinearGenomeView',
@@ -82,31 +133,30 @@ export const readMarksSpecs: ScreenshotSpec[] = [
             },
             {
               trackId: 'na12878_chr20_pair_counts',
-              height: 100,
+              height: 110,
+            },
+          ],
+        },
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: HOM_DELETION,
+          tracks: [
+            {
+              trackId: READS,
+              height: 230,
+              coverage: { height: 50 },
+              pileup: { mark: { height: 2 } },
             },
           ],
         },
       ],
     }),
-    readySelector: displayPainted('mark-display'),
+    readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,
-    viewportHeight: 510,
-    // 34.2 Mb is the homozygous deletion the tutorial names
+    tooltip: 'hide',
+    viewportHeight: 900,
     annotations: [
-      {
-        type: 'text',
-        text: 'a tall red bar: a deletion on both copies',
-        maxWidth: 420,
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'na12878_chr20_pair_counts',
-          loc: 'chr20:34,250,000',
-          fracY: 0.3,
-        },
-        dx: 80,
-        dy: -8,
-      },
       {
         type: 'text',
         text: 'centromere: pairs mis-mapped in repeats',
@@ -118,6 +168,45 @@ export const readMarksSpecs: ScreenshotSpec[] = [
           fracY: 0.5,
         },
         dx: -80,
+      },
+      {
+        type: 'text',
+        text: 'EFCAB8: one copy deleted',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'na12878_chr20_pairs',
+          loc: 'chr20:32,939,000',
+          fracY: 0.75,
+        },
+        dx: 200,
+        dy: -60,
+      },
+      {
+        type: 'text',
+        text: '34.2 Mb: over twice the pairs',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'na12878_chr20_pair_counts',
+          loc: 'chr20:34,229,000',
+          fracY: 0.3,
+        },
+        dx: 200,
+        dy: -5,
+      },
+      {
+        type: 'text',
+        text: 'no reads: both copies deleted',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          view: 1,
+          trackId: READS,
+          loc: 'chr20:34,229,700',
+          fracY: 0.5,
+        },
+        dx: 300,
       },
     ],
   },

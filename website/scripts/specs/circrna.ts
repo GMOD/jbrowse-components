@@ -10,9 +10,30 @@ const CIRCRNA_CONFIG = 'https://jbrowse.org/demos/circrna/config.json'
 const READS = 'hela_rnaser_reads'
 const CONTROL_READS = 'hela_control_reads'
 
-// A duplication-type split junction takes its read arc twin's color, the RL
-// pair teal (`colorPairRL` in packages/core/src/ui/palette.ts).
-const DUPLICATION_TYPE_TEAL = '#0099bb'
+// ZKSCAN1's circle: exon 2 starts at 100,023,410 and exon 3 ends at
+// 100,024,310, so the back-splice arc spans the two and peaks midway.
+const BACKSPLICE_APEX = 'chr7:100,023,860'
+// the linear splice from exon 3 out to the next exon, near 100,029,800
+const LINEAR_OUT_APEX = 'chr7:100,027,050'
+
+// A callout on a reads track's aggregate arc: the arcs sit in the strip at the
+// top of the track, so the anchor counts down from its top edge.
+const arcCallout = (
+  trackId: string,
+  loc: string,
+  text: string,
+  arcDy: number,
+  dx: number,
+  dy: number,
+) => ({
+  type: 'text' as const,
+  text,
+  fontSize: 18,
+  leader: true,
+  anchor: { trackId, loc, fracY: 0, dy: arcDy },
+  dx,
+  dy,
+})
 
 export const circrnaSpecs: ScreenshotSpec[] = [
   {
@@ -20,7 +41,7 @@ export const circrnaSpecs: ScreenshotSpec[] = [
     name: 'circrna/zkscan1_backsplice',
     url: lgvSession(CIRCRNA_CONFIG, {
       assembly: 'hg38',
-      loc: 'chr7:100,021,500..100,026,000',
+      loc: 'chr7:100,023,200..100,024,600',
       tracks: [
         'ncbi_refseq_genes',
         'hela_rnaser_backsplice',
@@ -30,17 +51,7 @@ export const circrnaSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     viewportHeight: 900,
     annotations: [
-      {
-        type: 'legend',
-        fontSize: 18,
-        entries: [
-          {
-            label: 'Back-splice (duplication-type split)',
-            color: DUPLICATION_TYPE_TEAL,
-          },
-        ],
-        anchor: { trackId: READS, loc: 'chr7:100,024,750', fracY: 0.1 },
-      },
+      arcCallout(READS, BACKSPLICE_APEX, 'back-splice: 31 reads', 58, 420, 30),
     ],
   },
   {
@@ -57,6 +68,18 @@ export const circrnaSpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('pileup-display'),
     viewportHeight: 900,
+    annotations: [
+      arcCallout(READS, BACKSPLICE_APEX, 'back-splice stays', 58, -200, 95),
+      arcCallout(READS, LINEAR_OUT_APEX, 'linear splice: 2 reads', 48, 0, 80),
+      arcCallout(
+        CONTROL_READS,
+        LINEAR_OUT_APEX,
+        'untreated: 75 reads',
+        48,
+        0,
+        80,
+      ),
+    ],
   },
   {
     mode: 'url',
@@ -71,5 +94,16 @@ export const circrnaSpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('pileup-display'),
     viewportHeight: 900,
+    // the teal back-splice runs the whole exon, over the purple splices
+    annotations: [
+      arcCallout(
+        'hek293_isocirc_reads',
+        'chrX:140,783,200',
+        'back-splice: counted once per lap',
+        48,
+        -60,
+        130,
+      ),
+    ],
   },
 ]

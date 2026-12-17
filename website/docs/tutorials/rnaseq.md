@@ -79,7 +79,7 @@ its index beside it:
 }
 ```
 
-```json addtrack loc=chr7:5,567,000-5,570,000
+```json addtrack loc=chr7:5,566,500-5,570,500
 {
   "trackId": "rnaseq_paired_stranded",
   "name": "Paired-end stranded RNA-seq (RSeQC sample)",
@@ -99,13 +99,13 @@ its index beside it:
 
 ## Read the splice arcs over ACTB
 
-Type `chr7:5,567,000-5,570,000` into the location box. The gene there is _ACTB_,
+Type `chr7:5,566,500-5,570,500` into the location box. The gene there is _ACTB_,
 a compact gene with deep read coverage.
 
 The thin teal lines spanning a gap are spliced alignments, where a read maps
 partly to one exon and partly to the next, skipping the intron between them.
 
-<Figure caption="RNA-seq reads over ACTB: coverage with strand-colored splice arcs, then the spliced pileup." src="/img/rnaseq/basic.png" />
+<Figure caption="RNA-seq reads over ACTB: each purple arc joins two exons (purple for the reverse strand, ACTB's), and the teal lines in the pileup are the introns the spliced reads skip." src="/img/rnaseq/basic.png" />
 
 A spliced aligner like [STAR](https://github.com/alexdobin/STAR) split-maps a
 read that crosses an intron and encodes the skip in its CIGAR string, the
@@ -138,18 +138,15 @@ It finds the strand two ways:
 
 A deeply covered gene has more reads than the track shows at once. The histogram
 above the pileup counts the reads at each position, and **Read height →
-Compact** in the track menu packs the full stack into view:
-
-<Figure caption="ACTB at compact read height, the whole stack fitting the track." src="/img/rnaseq/compact_stacked.png" />
-
-In the compact _ACTB_ stack, reads with a skip sit among many more that have
-none. Three track-menu settings separate the splicing evidence from the rest.
+Compact** in the track menu packs more of the stack into view. In the compact
+_ACTB_ stack, reads with a skip sit among many more that have none. Three
+track-menu settings separate the splicing evidence from the rest.
 
 **Sort by → Spliced reads first** puts every read whose CIGAR has a skip in the
 first rows, so the junction-spanning reads sit together at the top of the
 pileup.
 
-<Figure caption="The ACTB pileup in file order above, sorted with spliced reads first below." src="/img/rnaseq/sort_spliced_first.png" links="File order=rnaseq/deep_pileup_file_order,Spliced first=rnaseq/deep_pileup_spliced_first" />
+<Figure caption="The ACTB pileup at compact read height, in file order above and sorted with spliced reads first below, where the teal skips fill the top rows." src="/img/rnaseq/sort_spliced_first.png" links="File order=rnaseq/deep_pileup_file_order,Spliced first=rnaseq/deep_pileup_spliced_first" />
 
 **Filter by → Spliced reads → Only spliced reads** sets a `filter` that drops
 every read without a skip from the pileup, leaving the junction-spanning
@@ -162,7 +159,7 @@ either strand. Raising **Min reads at a junction** in **Filter by → More
 filters...** also drops thin arcs, along with any real junction few reads
 support.
 
-<Figure caption="Every junction above, only the canonical ones below." src="/img/rnaseq/hide_non_canonical.png" links="All junctions=rnaseq/junctions_all,Canonical only=rnaseq/junctions_canonical_only" />
+<Figure caption="Every junction above, where two thin red arcs mark non-canonical splices; below, the filter has dropped them and kept the purple canonical arcs." src="/img/rnaseq/hide_non_canonical.png" links="All junctions=rnaseq/junctions_all,Canonical only=rnaseq/junctions_canonical_only" />
 
 ## Follow whole transcripts in IsoSeq reads over ACTB
 
@@ -172,7 +169,7 @@ Nanopore) often spans a whole transcript, aligning across every exon with one
 `N` skip per intron, and JBrowse draws the same arcs and connectors from those
 skips. The IsoSeq alignments are a second BAM on the same assembly:
 
-```json addtrack loc=chr7:5,567,000-5,570,000
+```json addtrack loc=chr7:5,566,500-5,570,500
 {
   "trackId": "alzheimers_isoseq",
   "name": "IsoSeq high-quality isoforms",
@@ -181,7 +178,7 @@ skips. The IsoSeq alignments are a second BAM on the same assembly:
 }
 ```
 
-<Figure caption="IsoSeq isoforms over ACTB." src="/img/rnaseq/longread_isoseq.png" />
+<Figure caption="IsoSeq reads over ACTB: each read runs the gene end to end, with a teal skip across every intron, so one molecule joins all six exons." src="/img/rnaseq/longread_isoseq.png" />
 
 ## Color and group reads by strand {#strand-specific-rna-seq}
 
@@ -199,17 +196,17 @@ location box, then pick this path from the track menu:
 
 **Color by → First-of-pair strand**
 
-<Figure caption="The surfeit locus colored by first-of-pair strand." src="/img/rnaseq/strand_specific.png" />
+<Figure caption="The surfeit locus colored by first-of-pair strand: each gene's reads take its strand, pink for RPL7A and SURF2 on the plus strand, purple for SURF1 on the minus." src="/img/rnaseq/strand_specific.png" />
 
 To compare the strands over a whole gene, **Group by → First-of-pair strand**
 applies a `facet`, one section per strand, each with a coverage histogram drawn
-from that section's reads, forward and reverse on one autoscaled axis. **Show →
-Show pileup**, unticked, hides the reads and leaves the two histograms.
+from that section's reads, forward and reverse on one autoscaled axis. To keep
+only the two histograms, untick **Show → Show pileup**.
 
 On chr6, _NELFE_ and _SKIV2L_ sit back to back on opposite strands. Type
 `chr6:31,920,500-31,933,000` into the location box:
 
-<Figure caption="NELFE and SKIV2L grouped by first-of-pair strand." src="/img/rnaseq/strand_split_coverage.png" />
+<Figure caption="NELFE and SKIV2L grouped by first-of-pair strand: the reads of SKIV2L, on the plus strand, fill the forward section, and those of NELFE, on the minus, the reverse." src="/img/rnaseq/strand_split_coverage.png" />
 
 ## Draw a circular RNA's back-splice from split reads
 
@@ -321,10 +318,10 @@ with the read count:
 }
 ```
 
-Type `chr7:100,021,500-100,026,000` into the location box. At _ZKSCAN1_ the
+Type `chr7:100,023,200-100,024,600` into the location box. At _ZKSCAN1_ the
 circle spans two exons:
 
-<Figure caption="ZKSCAN1: the STAR back-splice table above the reads, and above their coverage a splice arc and the back-splice as a teal duplication-type split junction." src="/img/circrna/zkscan1_backsplice.png" links="Open this view=circrna/zkscan1_backsplice" />
+<Figure caption="ZKSCAN1: the reads' teal back-splice arc counts 31 reads, as STAR's table above does; the pink arc under it is the linear splice between the circle's two exons." src="/img/circrna/zkscan1_backsplice.png" links="Open this view=circrna/zkscan1_backsplice" />
 
 RNase R digests linear RNA and leaves the circles, so after treatment a circle's
 back-splice should keep its reads while the linear splices into and out of its
@@ -371,7 +368,7 @@ _CDR1as_ is a single-exon circle antisense to _CDR1_. Type
 JBrowse counts every lap of every read as a crossing of the back-splice, and the
 pileup shows the pieces of each read stacked over the one exon:
 
-<Figure caption="CDR1as in HEK293 isoCirc reads: one back-splice spanning the exon, counted once per lap." src="/img/circrna/cdr1as_isocirc.png" links="Open this view=circrna/cdr1as_isocirc" />
+<Figure caption="CDR1as in HEK293 isoCirc reads: the teal back-splice arc spans the one exon, and its count is laps, not reads." src="/img/circrna/cdr1as_isocirc.png" links="Open this view=circrna/cdr1as_isocirc" />
 
 ## Load STAR, regtools and portcullis junction tables
 

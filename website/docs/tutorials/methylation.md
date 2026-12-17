@@ -143,7 +143,7 @@ covers both modes and the probability and cytosine-context filters.
 
 <Video src="/media/methylation/open_modbam.mp4" caption="The modBAM opened by URL and colored from its track menu." />
 
-<Figure caption="HG002 ONT reads over the SNRPN CpG island in both modification color modes. The bottom mode fills every unmarked CpG in blue." src="/img/methylation/hg002_snrpn_mod_modes.png" links="Modified only=methylation/hg002_snrpn_marked_only,Every CpG=methylation/hg002_snrpn_fill_unmarked" />
+<Figure caption="The same HG002 reads over the SNRPN CpG island in both modes. On top only the methylated CpGs are marked, so the unmethylated reads stay blank there; below, those reads fill in blue, about half of them." src="/img/methylation/hg002_snrpn_mod_modes.png" links="Modified only=methylation/hg002_snrpn_marked_only,Every CpG=methylation/hg002_snrpn_fill_unmarked" />
 
 ## Tally the calls into a bedMethyl track with modkit
 
@@ -218,8 +218,6 @@ that box starts unchecked, and leaving it unchecked keeps the coloring.
 
 <Video src="/media/methylation/group_by_hp.mp4" caption="Group by → Tag... with HP, splitting the pileup by haplotype." />
 
-<Figure caption="HG002 ONT reads over the SNRPN CpG island colored by 5mC. Top: file order. Bottom: grouped by the HP tag." src="/img/methylation/hg002_snrpn_group_by_hp.png" links="Ungrouped=methylation/hg002_snrpn_ungrouped,Grouped by HP=methylation/hg002_snrpn_grouped" />
-
 The two per-haplotype bedMethyl files from `--phased` load as one track above
 the reads, with a row per file. With the axis pinned at 0 to 100, both rows
 share one scale, so an unmethylated row stays flat:
@@ -259,7 +257,7 @@ share one scale, so an unmethylated row stays flat:
 }
 ```
 
-<Figure caption="The SNRPN CpG island: the per-haplotype profile on top, the reads grouped by HP below." src="/img/methylation/hg002_snrpn_combined.png" />
+<Figure caption="Over the SNRPN CpG island HP1 is methylated and HP2 is not, both in the modkit profile on top (HP1 near 100%, HP2 near 0) and in the reads grouped by HP below (red methylated, blue unmethylated)." src="/img/methylation/hg002_snrpn_combined.png" />
 
 For reads without an `HP` tag, `whatshap haplotag` writes one from a phased VCF.
 The [alignments track guide](/docs/user_guides/alignments_track#grouping-reads)
@@ -374,13 +372,7 @@ Three more settings configure the track:
 Type `chr15:24,800,000-25,200,000` into the location box to see the _SNRPN_
 promoter and the stretch of _SNHG14_ downstream of it:
 
-<Figure caption="HG002 5mC by haplotype over SNRPN and SNHG14, each CpG in grey under its moving average." src="/img/methylation/hg002_imprinted_smoothed.png" />
-
-**Edit marks...** in the track menu opens the marks. In the line's `window`
-step, set **rows before** and **rows after** to 500 for a wider average, then
-type `chr15:22,200,000-26,900,000` to take in the whole imprinted domain:
-
-<Figure caption="The same track across the Prader-Willi and Angelman domain with a wider moving average." src="/img/methylation/hg002_imprinted_domain.png" />
+<Figure caption="HG002 5mC by haplotype, each CpG in grey under its moving average: at the SNRPN promoter HP2 drops to 0, and across SNHG14 it stays above 90% while HP1 sits near 50%." src="/img/methylation/hg002_imprinted_smoothed.png" />
 
 ## See also
 
