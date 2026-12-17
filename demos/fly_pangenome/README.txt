@@ -125,7 +125,7 @@ Files
                                             graph, from one more mapping onto
                                             it with minigraph -cxasm --vc,
                                             turned into walks by gfa-to-tabix
-                                            5.2.0 from-gaf and --walks --refs
+                                            6.2.0 from-gaf and --walks --refs
                                             dm6. GfaWalksSyntenyAdapter takes
                                             the prefix fly-dm6-minigraph.dm6
 

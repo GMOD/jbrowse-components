@@ -34,7 +34,7 @@
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minigraph,
-#           gfatools, gfa-to-tabix (5.3 or later), k8, bcftools
+#           gfatools, gfa-to-tabix (6.2 or later), k8, bcftools
 # Usage:    bash scripts/build_fly_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_fly_pangenome.sh /mnt/sdb/fly
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops
@@ -303,10 +303,9 @@ fi
 
 echo "== walks: map each assembly onto the graph once more, as segment ids"
 # minigraph's rGFA has no W lines, so --vc writes each alignment's path as
-# segment ids, and `gfa-to-tabix from-gaf` turns the alignments into W lines:
-# each node at the contig position its alignment's CIGAR gives, a new W line
-# where the contig and the nodes part by more than 1 kb, and dm6's walk from
-# its rank-0 segments.
+# segment ids, and `gfa-to-tabix from-gaf` turns each alignment into one W
+# line, its indels of 50 bp and over added to the graph, and takes dm6's walk
+# from its rank-0 segments.
 mkdir -p walks
 GAFS=()
 while read -r _ name; do

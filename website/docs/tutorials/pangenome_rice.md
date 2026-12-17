@@ -794,9 +794,9 @@ tabix -p vcf rice.vcf.gz
 
 The walk file comes from one more mapping of each assembly onto the graph.
 `--vc` writes each alignment's path as segment ids, and `gfa-to-tabix from-gaf`
-turns each contig's alignments into walks. A walk starts where the alignment
-puts its first node, its other nodes follow by their lengths, and it ends where
-the contig and the graph part by more than 1 kb.
+turns each alignment into one walk. An insertion or deletion of 50 bp or more
+that only the alignment has goes into the walk file's graph too, an insertion as
+a node with a length and no bases. A walk ends where its alignment does.
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 

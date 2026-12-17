@@ -39,7 +39,7 @@
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minimap2,
 #           fasterq-dump (sra-tools), purge_dups, minigraph, gfatools,
-#           gfa-to-tabix (5.3 or later), k8, bcftools, liftoff
+#           gfa-to-tabix (6.2 or later), k8, bcftools, liftoff
 # Usage:    bash scripts/build_celegans_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_celegans_pangenome.sh /mnt/sdb/worm
 #           FETCH_ONLY=1 ... downloads, purges, runs the QC and writes
@@ -454,9 +454,8 @@ fi
 
 # THE WALKS: minigraph's rGFA has no W lines, so each assembly is mapped onto
 # the graph once more, with --vc writing its path as segment ids, and
-# `gfa-to-tabix from-gaf` turns the alignments into W lines: each node at the
-# contig position its alignment's CIGAR gives, a new W line where the contig
-# and the nodes part by more than 1 kb, and ce11's walk from its rank-0
+# `gfa-to-tabix from-gaf` turns each alignment into one W line, its indels of
+# 50 bp and over added to the graph, and takes ce11's walk from its rank-0
 # segments.
 mkdir -p walks
 GAFS=()

@@ -743,10 +743,9 @@ A strain whose assembly has no contig across a bubble gets a no-call there.
 
 The walk file comes from one more mapping of each assembly onto the graph.
 `--vc` writes each alignment's path as segment ids, and `gfa-to-tabix from-gaf`
-turns each contig's alignments into walks. A walk starts where the alignment
-puts its first node, its other nodes follow by their lengths, and it ends where
-the contig and the graph part by more than 1 kb, so no node sits more than 1 kb
-from where the alignment puts it.
+turns each alignment into one walk. An insertion or deletion of 50 bp or more
+that only the alignment has goes into the walk file's graph too, an insertion as
+a node with a length and no bases. A walk ends where its alignment does.
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 

@@ -32,7 +32,7 @@
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, bgzip and tabix (htslib), minigraph,
-#           gfatools, gfa-to-tabix (5.3.0 or later, for from-gaf)
+#           gfatools, gfa-to-tabix (6.2.0 or later, for from-gaf)
 # Usage:    bash scripts/build_tomato_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_tomato_pangenome.sh /mnt/sdb/tomato
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops
@@ -238,11 +238,10 @@ done
 
 echo "== walks: map each assembly onto the graph once more, as segment ids"
 # minigraph's rGFA has no W lines, so --vc writes each alignment's path as
-# segment ids, and `gfa-to-tabix from-gaf` turns the alignments into W lines:
-# each node at the contig position its alignment's CIGAR gives, a new W line
-# where the contig and the nodes part by more than 1 kb, and Micro-Tom's walk
-# from its rank-0 segments. Each mapping loads the whole graph's index, so they
-# run one at a time.
+# segment ids, and `gfa-to-tabix from-gaf` turns each alignment into one W
+# line, its indels of 50 bp and over added to the graph, and takes Micro-Tom's
+# walk from its rank-0 segments. Each mapping loads the whole graph's index,
+# so they run one at a time.
 mkdir -p walks
 GAFS=()
 while read -r _ name; do

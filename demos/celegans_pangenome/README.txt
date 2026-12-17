@@ -152,6 +152,15 @@ Files
                                             per strain, symbolic alleles, ALEN
                                             each allele's length, ce11's first
 
+  celegans-ce11-minigraph.ce11.walks.gz     each strain's path through the
+    (+ .idx)                                graph, from one more mapping onto
+                                            it with minigraph -cxasm --vc,
+                                            turned into walks by gfa-to-tabix
+                                            6.2.0 from-gaf and --walks --refs
+                                            ce11. GfaTabixAdapter takes the
+                                            prefix celegans-ce11-minigraph.ce11
+                                            as walksUri
+
   qc.dropped.tsv                            strain, contig, length, reason
                                             and evidence for every contig the
                                             input QC dropped

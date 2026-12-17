@@ -116,7 +116,7 @@ Files
     (+ .idx)                                   the graph, from one more mapping
                                                onto it with minigraph -cxasm
                                                --vc, turned into walks by
-                                               gfa-to-tabix 5.2.0 from-gaf and
+                                               gfa-to-tabix 6.2.0 from-gaf and
                                                --walks --refs Nipponbare.
                                                GfaTabixAdapter takes the prefix
                                                rice-agis1-minigraph.Nipponbare
