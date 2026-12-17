@@ -155,5 +155,22 @@ export const alphagenome2Specs: ScreenshotSpec[] = [
     }),
     readyTimeout: 120000,
     viewportHeight: 460,
+    // TGCGTCA is 39,094,641-647 on hg38 (samtools faidx); the pill sits in
+    // the credible-set lane's empty left half
+    annotations: [
+      {
+        type: 'text',
+        text: 'TGCGTCA: most changes lower ETS2',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'ag2_ets2_ism',
+          loc: 'chr21:39,094,641-39,094,647',
+          fracY: 0,
+        },
+        dx: -330,
+        dy: -60,
+      },
+    ],
   },
 ]

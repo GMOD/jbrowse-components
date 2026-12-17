@@ -241,6 +241,8 @@ function tnnt3Session(view: Record<string, unknown> = {}) {
         tracks: [['hg38_hs1_synteny']],
         // shown, the alt-contig mate labels sit on the ribbons compared
         offscreen: { show: false },
+        // the caption decodes blue; the key sat on the ribbons
+        legend: { show: false },
         ...view,
         views: [
           {
@@ -2861,6 +2863,25 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportHeight: 620,
     readySelector: displayPainted('mark-display'),
     readyTimeout: 120000,
+    // all_vs_all.paf.gz, length-weighted identity to K-12: NCTC86 99.51%,
+    // Sakai 98.2%, IAI39 97.6%, CFT073 97.3%
+    annotations: [
+      {
+        type: 'text',
+        text: 'NCTC86: flat near 99.5%',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'ecoli_ava_identity',
+          row: 'NCTC86',
+          loc: 'chr:3,400,000',
+          fracY: 0.04,
+        },
+        // down into the row's empty middle, under its line
+        dx: 0,
+        dy: 45,
+      },
+    ],
   },
 
   // A session spec cannot open the import form: sessionSpec rejects a
@@ -3183,18 +3204,19 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ...TNNT3_FRAME,
     name: 'genomes_synteny/ribbons_default',
     url: tnnt3Session(),
-    // the menu itself stays shut: open, it covers the ribbons compared
+    // the menu itself stays shut: open, it covers the ribbons compared. The
+    // frame label sits in the app bar's empty middle, off its menus.
     annotations: [
       {
         type: 'text',
-        x: 24,
-        y: 56,
+        x: 300,
+        y: 33,
         fontSize: 22,
         text: 'Straight ribbons',
       },
       {
         type: 'text',
-        text: 'Curved lines is in this menu',
+        text: 'Curved lines: this menu',
         leader: true,
         fontSize: 16,
         anchor: { selector: '[aria-label="Synteny display settings"]' },
@@ -3210,8 +3232,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        x: 24,
-        y: 56,
+        x: 300,
+        y: 33,
         fontSize: 22,
         text: 'Curved lines',
       },
@@ -3416,6 +3438,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           mark: { interpolate: 'bump' },
           filter: [{ field: 'length', gte: 100_000 }],
           levelHeights: [320],
+          // the caption decodes the two colors; the key sat on the ribbons
+          legend: { show: false },
           views: [
             {
               assembly: 'GCF_016772045.2',

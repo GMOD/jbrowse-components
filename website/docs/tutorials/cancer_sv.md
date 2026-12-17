@@ -175,7 +175,7 @@ of the chain:
 
 <Figure caption="Right-click the breakend for Open breakpoint split view, then tick Follow further breakends at each end in the dialog." src="/img/cancer_sv/split_view_from_breakend.png" />
 
-<Figure caption="The chain the dialog opens, one panel each for chr3, chr10 and chr12. Curves join each tumor molecule's pieces from panel to panel." src="/img/cancer_sv/multihop_split_view.png" />
+<Figure caption="The chain the dialog opens, one panel each for chr3, chr10 and chr12. Curves join each tumor read's pieces from panel to panel, linking all three junctions." src="/img/cancer_sv/multihop_split_view.png" />
 
 To follow a single read, right-click it and choose **Linear read vs ref...**.
 JBrowse opens a synteny view with the read as an assembly along the bottom and

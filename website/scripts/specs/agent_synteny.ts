@@ -67,6 +67,25 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
     }),
     ...SYNTENY_FRAME,
     viewportHeight: 604,
+    // Each RefSeq annotation numbers its own genes, so the one gene is
+    // LOC6728701 on simulans and LOC117143226 on mauritiana.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Same gene, another RefSeq ID',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          view: [0, 1],
+          trackId: MAU_GENES,
+          loc: 'chr3R:16,838,000',
+          fracY: 0.25,
+        },
+        // up into the alignment band, which is one flat color here
+        dx: 0,
+        dy: -120,
+      },
+    ],
   },
 
   // Unrestricted to the arms, unplaced scaffolds break the diagonal apart.
@@ -130,7 +149,7 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
     name: 'agent_synteny/inversion_2r',
     url: sessionSpec(FLY_CONFIG, {
       views: [
-        flySynteny('chr2R:1-2,400,000', 'chr2R:500,000-3,800,000', {
+        flySynteny('chr2R:1-1,800,000', 'chr2R:1,600,000-3,700,000', {
           filter: [
             { field: 'length', gte: 5000 },
             { field: 'mapq', gte: 30 },
@@ -142,9 +161,10 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
       ],
     }),
     ...SYNTENY_FRAME,
-    // sim_vs_mau.pif: simulans 2R 0-1.62 Mb aligns reversed to mauritiana
-    // 1.75-3.65 Mb, and its blue ribbons cross in an X, under simulans
-    // ~1.23 Mb and 190 px below its ruler.
+    // sim_vs_mau.pif (MAPQ 30, blocks of 5 kb or more): simulans 2R
+    // 0.06-1.80 Mb aligns reversed to mauritiana 1.62-3.65 Mb, so its blue
+    // ribbons fill the band as an X. The forward blocks around it (simulans
+    // past 1.83 Mb, on mauritiana 0.2-1.35 Mb) fall outside both windows.
     annotations: [
       {
         type: 'text',
@@ -153,12 +173,13 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           view: [0, 0],
-          loc: 'chr2R:1,226,000',
+          loc: 'chr2R:250,000',
           alignY: 'bottom',
-          dy: 190,
+          dy: 12,
         },
-        dx: -80,
-        dy: -30,
+        // down into the empty left wedge of the X
+        dx: 60,
+        dy: 170,
       },
     ],
   },
@@ -171,9 +192,29 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
         flySynteny('chrX:8,100,000-8,950,000', 'chrX:8,330,000-9,180,000', {
           filter: [{ field: 'mapq', gte: 30 }],
           indels: { show: false },
+          // the caption decodes blue; the key sat on the forward ribbons
+          legend: { show: false },
         }),
       ],
     }),
     ...SYNTENY_FRAME,
+    // simulans X 8.30-8.75 Mb on mauritiana 8.53-8.98 Mb, reversed
+    annotations: [
+      {
+        type: 'text',
+        text: 'Reversed in D. mauritiana',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          view: [0, 0],
+          loc: 'chrX:8,380,000',
+          alignY: 'bottom',
+          dy: 12,
+        },
+        // down into the empty wedge left of the X
+        dx: -60,
+        dy: 150,
+      },
+    ],
   },
 ]

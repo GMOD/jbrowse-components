@@ -121,7 +121,7 @@ comes first and the target second, the order of the PAF columns. In the other
 order JBrowse matches none of the chromosome names to an assembly, so the
 synteny band is empty.
 
-<Figure caption="chr3R on both genomes, RefSeq genes on each row: the same gene sits at matching positions on both copies, and one forward alignment (red) fills the band between them." src="/img/agent_synteny/comparison_built.png" />
+<Figure caption="chr3R on both genomes, RefSeq genes on each row, and one forward alignment (red) filling the band between them. The large gene sits at matching positions with matching exons on both; each annotation numbers its genes separately, so it is LOC6728701 on simulans and LOC117143226 on mauritiana." src="/img/agent_synteny/comparison_built.png" />
 
 ## Ask for a dotplot restricted to the chromosome arms
 
@@ -196,15 +196,15 @@ track id or an empty region still renders as a plausible browser.
 Close the gene tracks and take the synteny view to the 2R region.
 ```
 
-The agent opens the simulans row at `chr2R:1-2,400,000` and the mauritiana row
-at `chr2R:500,000-3,800,000`.
+The agent opens the simulans row at `chr2R:1-1,800,000` and the mauritiana row
+at `chr2R:1,600,000-3,700,000`.
 
-<Figure caption="The 2R region, the alignment alone. The first 1.6 Mb of simulans 2R lies reversed in mauritiana, so its ribbons (blue) cross in an X; the red ribbons crossing them are forward blocks from further along simulans 2R, which sit before it in mauritiana." src="/img/agent_synteny/inversion_2r.png" />
+<Figure caption="The 2R region, the alignment alone. The first 1.8 Mb of simulans 2R lies reversed in mauritiana, so its ribbons (blue) cross in an X." src="/img/agent_synteny/inversion_2r.png" />
 
 Then ask for the first X region, `chrX:8,100,000-8,950,000` over
 `chrX:8,330,000-9,180,000`, where the reverse blocks are fewer and longer:
 
-<Figure caption="The X region, the alignment alone. Two reverse blocks cross in the middle." src="/img/agent_synteny/inversion_x.png" />
+<Figure caption="The X region, the alignment alone. About 450 kb of simulans X lies reversed in mauritiana (blue), between forward blocks (red) on either side." src="/img/agent_synteny/inversion_x.png" />
 
 ## Reproduce it end to end
 

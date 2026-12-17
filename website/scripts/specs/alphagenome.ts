@@ -212,6 +212,20 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
+        text: 'K562: junctions across TAL1',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'demo-tal1-interval-junctions-reference-1',
+          loc: 'chr1:47,219,800',
+          fracY: 0.75,
+        },
+        // left, over the track's empty 5' flank
+        dx: -330,
+        dy: 0,
+      },
+      {
+        type: 'text',
         text: 'GM12878: TAL1 is off, so no junctions',
         fontSize: 18,
         anchor: {

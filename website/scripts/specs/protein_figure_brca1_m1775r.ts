@@ -89,16 +89,6 @@ export const proteinBrca1M1775rSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: "Arg1775 fills BACH1's phenylalanine pocket, so M1775R breaks BRCA1",
-        fontSize: 30,
-        maxWidth: 1400,
-        color: '#ffffff',
-        anchor: { selector: WT, alignX: 'right', alignY: 'top' },
-        dx: -500,
-        dy: -22,
-      },
-      {
-        type: 'text',
         text: 'Arg −1.39, Val −1.52, Lys −1.83',
         fontSize: 18,
         maxWidth: 400,
@@ -116,7 +106,7 @@ export const proteinBrca1M1775rSpecs: ScreenshotSpec[] = [
       badge('C', MUT),
       {
         type: 'text',
-        text: "Met1775 sits under\nthe partner's Phe (orange)",
+        text: "Met1775 under\nBACH1's Phe (orange)",
         fontSize: 22,
         maxWidth: 400,
         leader: true,

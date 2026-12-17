@@ -149,17 +149,17 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
         -10,
       ),
       // The residue anchor lands on another copy of the assembly, so these
-      // point at the camera's target, between Arg273 and the phosphate. Mol*
-      // depth-tests the distance labels, which the backbone half hides, so
-      // the callouts repeat the measured distances.
+      // point at the camera's target, between Arg273 and the phosphate. The
+      // sessions draw no measurement line (Mol* draws it dashed, its label
+      // half hidden by the backbone), so the callouts carry the distances.
       callout(
-        'Arg273 reaches the DNA backbone: 2.9 Å',
+        'Arg273 → DNA: 2.9 Å',
         { selector: molstar('protein-TP53-5mg7'), dx: -20, dy: 20 },
         20,
         215,
       ),
       callout(
-        'His273 falls short: 3.9 Å',
+        'His273 → DNA: 3.9 Å',
         { selector: molstar('protein-TP53-7b49'), dx: -20, dy: 20 },
         60,
         215,
@@ -195,8 +195,10 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
     viewportWidth: 1600,
     viewportHeight: 1285,
     annotations: [
+      // five linked SNPs sit within a few px of the top, so the pill names
+      // the value rather than "the top hit"
       callout(
-        'rs6025, the Leiden change: the top hit',
+        'rs6025, the Leiden change: −log10 p 249',
         { trackId: 'finngen_r12_vte_f5', loc: 'chr1:169549811', fracY: 0.06 },
         120,
         40,
@@ -215,6 +217,8 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
     panels: [{ id: 'protein-CFTR-5uak', pill: 'CFTR' }],
     viewportWidth: 1600,
     viewportHeight: 1180,
+    // the ClinVar key sat on the variants; the caption names the red
+    hide: ['[data-testid="floating-legend"]'],
     annotations: [
       callout(
         'Phe508 packs against Arg1070',

@@ -202,7 +202,7 @@ the same labels. To read the circle:
   in the [linear synteny view](/docs/user_guides/linear_synteny_view), so large
   blocks dominate and short rows stay faint.
 
-<Figure src="/img/circular_synteny/ribbons.png" caption="Human (right) and mouse (left) chromosomes, each ribbon in its human chromosome's color. Most mouse ideograms are striped with several human colors; the mouse X is one color, the human X's." />
+<Figure src="/img/circular_synteny/ribbons.png" caption="Human (right) and mouse (left) chromosomes, each ribbon in its human chromosome's color. Most mouse ideograms are striped with several human colors; the mouse X is one color, the human X's, and every X ribbon runs between the two Xs." />
 
 In native contig order, a mouse chromosome sits wherever its number falls, so
 ribbons cross the middle of the circle to reach their human partners. On open,
@@ -239,6 +239,9 @@ chromosomes, human here. To color by strand instead:
 - **Color by → Strand** in the view's menu paints the reverse alignments a
   second color, and **Show legend** names the two.
 - In a session, set `"encoding": { "color": "strand" }` on the view.
+
+Cut the view's `regions` to `["chr1", "chr2", "chrX"]` so each ribbon between
+the three human and three mouse arcs reads clearly:
 
 <Figure src="/img/circular_synteny/x_strand.png" caption="Human chr1, chr2 and chrX against the same mouse chromosomes, colored by strand. The X ribbons come in both colors: the mouse X holds the human X's genes in blocks turned both ways." />
 
@@ -358,17 +361,16 @@ before the synteny track:
 
 ## Narrow the circle and hover a ribbon
 
-Open the ring session above with `regions` cut to `["chr1", "chr2", "chrX"]`, so
-each ribbon between the three human and three mouse arcs reads clearly.
-
-<Figure src="/img/circular_synteny/x_control.png" caption="Human chr1, chr2 and chrX against the same three mouse chromosomes, with the gene density ring dark where a stretch is gene-rich. The orange X ribbons along the bottom all end on the mouse X, as Waterston et al. (2002) report." />
+Open the ring session above with `regions` cut to the same three chromosomes.
+The X ribbons along the bottom all end on the mouse X, as Waterston et al.
+(2002) report.
 
 Hover the widest ribbon, an X block that runs reverse between the two genomes. A
 tooltip gives its span in each genome, with `←` for the reverse strand. The
 circle flipped the mouse X to face the human X, so this reverse block runs
 straight across and the forward X blocks are the ones that twist.
 
-<Figure src="/img/circular_synteny/ribbon_hover.png" caption="The widest X ribbon hovered and drawn darker. The tooltip gives its span in each genome, and its arrow marks the reverse strand." />
+<Figure src="/img/circular_synteny/ribbon_hover.png" caption="Human chr1, chr2 and chrX against the same three mouse chromosomes, inside the gene density ring. Every X ribbon ends on the mouse X; the widest, hovered, is drawn darker, and the tooltip's arrow marks it reverse." />
 
 Below the 100 kb **Min length** cut, the PIF holds short rows between human chrX
 and mouse autosomes, and lowering **Min length** brings them back.

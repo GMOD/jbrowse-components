@@ -73,7 +73,7 @@ ribbon settings. **Curved lines** draws each ribbon as a curve, easier to follow
 across a gap. Insertions and deletions inside each block are see-through gaps;
 **CIGAR indels** → **Colored indels** colors them instead.
 
-<Figure src="/img/genomes_synteny/ribbon_settings.png" links="As it opens=genomes_synteny/ribbons_default,Curved=genomes_synteny/ribbons_curved" caption="The TNNT3 ribbons straight (top) and with Curved lines (bottom), which bows each ribbon so it reads across the gap between the rows." />
+<Figure src="/img/genomes_synteny/ribbon_settings.png" links="As it opens=genomes_synteny/ribbons_default,Curved=genomes_synteny/ribbons_curved" caption="The TNNT3 ribbons straight (top) and with Curved lines (bottom), which bows each ribbon so it reads across the gap between the rows. Blue ribbons are reverse alignments." />
 
 ## Stack many genomes under hg38 in one track {#many-genomes-at-once}
 

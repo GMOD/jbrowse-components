@@ -37,7 +37,6 @@ export const trioVcfRows = {
 }
 export const TRIO_VCF_DISPLAY_H = 260
 
-export const TRIO_HL_FILL = 0.16
 export const TRIO_MATERNAL_COLORS = { left: '#15a01a', right: '#ff6f00' }
 export const TRIO_PATERNAL_COLORS = { left: '#caa200', right: '#8e44ad' }
 
@@ -90,14 +89,14 @@ export function crossoverHighlights(opts: TrioCrossover): Annotation[] {
     ({
       type: 'box',
       color,
-      fillOpacity: TRIO_HL_FILL,
       anchor: { trackId: TRIO_VCF_TRACK, loc: locus, row },
       pad: 0,
     }) satisfies Annotation
-  const caption = (color: string, anchor: AnnotationAnchor, text: string) =>
+  // The captions keep the callout red; the frames' outline colour, never a
+  // fill, pairs each half (a tint shifted the genotype blues and greys).
+  const caption = (anchor: AnnotationAnchor, text: string) =>
     ({
       type: 'text',
-      color,
       anchor: { trackId: TRIO_VCF_TRACK, fracY: 1, dy: 27, ...anchor },
       text,
       maxWidth: 600,
@@ -124,8 +123,8 @@ export function crossoverHighlights(opts: TrioCrossover): Annotation[] {
     frame(palette.left, half.left, child),
     frame(palette.right, half.right, rightSource),
     frame(palette.right, half.right, child),
-    caption(palette.left, { alignX: 'left', dx: 60 }, opts.leftText),
-    caption(palette.right, { loc: crossover, dx: 50 }, opts.rightText),
+    caption({ alignX: 'left', dx: 60 }, opts.leftText),
+    caption({ loc: crossover, dx: 50 }, opts.rightText),
   ]
 }
 
@@ -195,6 +194,9 @@ const FATHER_READS = {
   uri: 'https://jbrowse.org/demos/kgp-trio/HG02026.chr1_CFHR.cram',
 }
 
+// where the child's and the father's 30x depth halves
+const DELETION_SPAN = 'chr1:196,758,000-196,844,000'
+
 export const trioSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -209,6 +211,22 @@ export const trioSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'chr1',
     readyTimeout: 60000,
+    // 236,136,627 T>C: child 1|0, mother 0|0, father 1|1
+    annotations: [
+      {
+        type: 'text',
+        text: 'Het child: one allele from each parent',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: TRIO_VCF_TRACK,
+          row: 'HG02024',
+          loc: 'chr1:236,136,627',
+        },
+        dx: 330,
+        dy: 0,
+      },
+    ],
   },
 
   {
@@ -290,18 +308,25 @@ export const trioSpecs: ScreenshotSpec[] = [
         dx: -260,
         dy: 0,
       },
+      // The low-depth span, from samtools counts in 2 kb bins: both the
+      // father and the child drop to about half from ~196,758,000 to
+      // ~196,844,000.
+      ...[CHILD_READS, FATHER_READS].map(t => ({
+        type: 'box' as const,
+        anchor: { trackId: t.trackId, loc: DELETION_SPAN },
+      })),
       {
         type: 'text',
-        text: "father's depth halves",
+        text: 'Half depth in both: one copy deleted',
         leader: true,
         anchor: {
           trackId: FATHER_READS.trackId,
-          loc: 'chr1:196,805,000',
-          fracY: 0.7,
+          loc: 'chr1:196,844,000',
+          fracY: 0.3,
         },
-        // up in the lane's empty arc band
-        dx: 160,
-        dy: -70,
+        // right of the box, in the lane's empty arc band
+        dx: 170,
+        dy: -30,
       },
     ],
   },
@@ -320,11 +345,46 @@ export const trioSpecs: ScreenshotSpec[] = [
           variantLayout: 'columns',
           connectors: { height: 60 },
           height: 220,
+          // the caption decodes the three colors; the key sat on the
+          // connectors
+          legend: { show: false },
         },
       ],
     }),
     readyText: 'chr1',
     readyTimeout: 60000,
+    // Over the window both parents are 0|1 at all but a few of the 74 sites;
+    // the child is 0|0 at the first 40 (bar 53,999,944) and 1|1 at most of
+    // the rest.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Child hom-ref, parents het',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: TRIO_VCF_TRACK,
+          row: 'HG02024',
+          loc: 'chr1:54,002,094',
+        },
+        // up in the gene lane's empty top-left, clear of LDLRAD1
+        dx: -100,
+        dy: -230,
+      },
+      {
+        type: 'text',
+        text: 'Child hom-alt, parents het',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: TRIO_VCF_TRACK,
+          row: 'HG02024',
+          loc: 'chr1:54,019,009',
+        },
+        dx: 0,
+        dy: -230,
+      },
+    ],
   },
 
   {

@@ -104,7 +104,7 @@ lights up in turn. [g2p_mapper](https://github.com/cmdcolin/g2p_mapper) maps
 each position through the transcript's coding sequence, so hovering an intron, a
 UTR or a residue outside the structure highlights nothing.
 
-<Figure caption="TP53 as the protein browser opens it: the coding exons over ClinVar and AlphaMissense, the P53 family alignment, and 3KMD. Codon 248, its alignment column and Arg248 in each chain mark one residue." src="/img/protein/protein_browser_tp53.png" />
+<Figure caption="TP53 as the protein browser opens it: the coding exons over ClinVar (red: pathogenic) and AlphaMissense, the P53 family alignment, and 3KMD. Codon 248, its alignment column and Arg248 in each chain mark one residue." src="/img/protein/protein_browser_tp53.png" />
 
 ## Change what the TP53 session opens on
 
@@ -245,7 +245,7 @@ are residues. The view opens with these tracks on:
 - **AlphaFold confidence** (pLDDT) and **AlphaMissense scores**
 - **ClinVar**, the transcript's missense variants
 
-<Figure src="/img/protein/annotation_1d.png" caption="TP53 above its 1D protein view, on residues rather than base pairs. Across the DNA-binding domain AlphaFold is confident, AlphaMissense runs red and ClinVar's pathogenic calls crowd." />
+<Figure src="/img/protein/annotation_1d.png" caption="TP53 above its 1D protein view, on residues rather than base pairs. Across the DNA-binding domain (orange bar) AlphaFold is confident (dark blue), AlphaMissense runs red and ClinVar's pathogenic calls (dark red) crowd." />
 
 <Video src="/media/proteins/annotation_1d.mp4" caption="TP53's launch dialog opened on the arrow beside Launch, then the 1D annotation view." />
 
@@ -323,7 +323,7 @@ encodes.[^constructs]
 
 <Figure src="/img/protein/tp53_y220c.png" caption="TP53 codon 220 in a CRISPR scan, above the p53 surface in wild type, Y220C and Y220C with rezatapopt, from one camera. Y220C opens a pocket that the drug fills." />
 
-<Figure src="/img/protein/brca1_m1775r_pocket.png" caption="BRCA1 codon 1775 with function scores and ClinVar, above the BACH1 peptide in its pocket on wild-type BRCA1 and on M1775R, where Arg1775 takes the place of the peptide's phenylalanine." />
+<Figure src="/img/protein/brca1_m1775r_pocket.png" caption="BRCA1 codon 1775 with function scores and ClinVar, above the BACH1 peptide in its pocket on wild-type BRCA1 and on M1775R, where Arg1775 takes the place of the peptide's phenylalanine. Arg, Val and Lys at codon 1775 all score as loss of function." />
 
 <Figure src="/img/protein/snca_e46k.png" caption="SNCA codons 46 and 80, above one layer of the wild-type and E46K α-synuclein fibrils. Glu46 touches Lys80 in wild type; in E46K the two sit on opposite sides of a different fold." />
 
@@ -341,7 +341,7 @@ encodes.[^constructs]
 
 <Figure src="/img/protein/f5_leiden.png" caption="F5 under FinnGen venous thromboembolism statistics, above factor Va bound to activated protein C (9MOV). Arg506, the residue Leiden changes, sits in the protease's cutting pocket." />
 
-<Figure src="/img/protein/cftr_f508.png" caption="CFTR codon 508 with ClinVar, above 5UAK. Phe508, the residue F508del removes, packs against Arg1070 in a loop of the membrane domain." />
+<Figure src="/img/protein/cftr_f508.png" caption="CFTR codon 508 with ClinVar (red: pathogenic), above 5UAK. Phe508, the residue F508del removes, packs against Arg1070 in a loop of the membrane domain." />
 
 ## See also
 

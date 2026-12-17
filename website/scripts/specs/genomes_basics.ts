@@ -125,6 +125,23 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
     viewportHeight: 720,
     liveLabel: 'Open genomes.jbrowse.org',
     diffThreshold: 0.02,
+    // the empty page right of each heading holds its label
+    annotations: [
+      {
+        type: 'text',
+        text: 'Main UCSC genomes',
+        leader: true,
+        anchor: { text: 'UCSC genome browsers', alignX: 'right' },
+        dx: 150,
+      },
+      {
+        type: 'text',
+        text: 'GenArk catalog',
+        leader: true,
+        anchor: { text: 'UCSC GenArk', alignX: 'right' },
+        dx: 150,
+      },
+    ],
   },
 
   // The search index loads only once the box takes focus, so the wait is on an
@@ -427,7 +444,10 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'hg38',
           loc: TP53_TRANSCRIPT_WINDOW,
-          tracks: [{ trackId: GNOMAD_TRACK_ID, height: 200 }],
+          // the key sat on the variants; the menu is the point here
+          tracks: [
+            { trackId: GNOMAD_TRACK_ID, height: 200, legend: { show: false } },
+          ],
         },
       ],
     }),

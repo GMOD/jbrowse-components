@@ -340,7 +340,7 @@ short simple repeats in the window drop out and the LTR element stays.
 With **All cytosines** picked as the cytosine context, one pileup draws every
 context, and the aggregate track's rows say which:
 
-<Figure caption="RefSeq genes, RepeatMasker, the aggregate MethylDackel track and the WGBS pileup at All cytosines. The red columns over AT1G12930 line up with the CpG row; over the transposon, every row is high." src="/img/methylation/arabidopsis_wgbs_contexts.png" />
+<Figure caption="The aggregate MethylDackel track and the WGBS pileup at All cytosines over a gene and a transposon. Over the expressed gene AT1G12930 only the CpG row is methylated; over the silenced LTR/Copia element the CpG, CHG and CHH rows all are, and the pileup turns red across it." src="/img/methylation/arabidopsis_wgbs_contexts.png" />
 
 <Video src="/media/epigenomics/bisulfite_contexts.mp4" caption="One WGBS pileup recolored CpG, then CHG, then CHH from the track menu." />
 

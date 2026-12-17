@@ -49,6 +49,12 @@ const demoConfig = (name: string) =>
   `https://jbrowse.org/demos/${name}/config.json`
 const HUMAN_AUTOSOMES = Array.from({ length: 22 }, (_, i) => `chr${i + 1}`)
 
+// The widest X ribbon, chrX:10,447,551..34,924,653 reverse. The overlay
+// resolves no chord anchor; the id is the PIF row index plus the first genome,
+// stable while the file is. The box's centre falls in the hollow under the
+// arc, so a callout aims at its top edge, the ribbon's crest.
+const X_RIBBON = 'path[data-testid="ribbon-28-t-hg38"]'
+
 const circularSyntenyReady = {
   readySelector: displayPainted('circular-chord-display'),
   readyTimeout: 180000,
@@ -143,11 +149,24 @@ export const circularSpecs: ScreenshotSpec[] = [
     viewportHeight: 900,
   },
 
+  // The callout's ribbon is the widest X block (ribbon_hover hovers it),
+  // which runs human X to mouse X like every X ribbon at this length cut.
   {
     mode: 'url',
     name: 'circular_synteny/ribbons',
     url: circularSyntenyView(CHROMOSOMES, [LIFTOVER]),
     ...circularSyntenyReady,
+    annotations: [
+      {
+        type: 'text',
+        text: 'Human X to mouse X only',
+        leader: true,
+        anchor: { selector: X_RIBBON, alignY: 'top', dy: 6 },
+        // down-left, below the circle's mouse arc
+        dx: -300,
+        dy: 150,
+      },
+    ],
   },
 
   {
@@ -171,6 +190,16 @@ export const circularSpecs: ScreenshotSpec[] = [
       legend: { show: true },
     }),
     ...circularSyntenyReady,
+    annotations: [
+      {
+        type: 'text',
+        text: 'Reverse X block',
+        leader: true,
+        anchor: { selector: X_RIBBON, alignY: 'top', dy: 25 },
+        dx: 220,
+        dy: 260,
+      },
+    ],
   },
 
   {
@@ -179,22 +208,6 @@ export const circularSpecs: ScreenshotSpec[] = [
     url: circularSyntenyView(CHROMOSOMES, [DENSITY_RING, LIFTOVER], {
       legend: { show: true },
     }),
-    readySelector: displayPainted('circular-ring-canvas'),
-    readyTimeout: 180000,
-    viewportWidth: 1000,
-    viewportHeight: 900,
-  },
-
-  {
-    mode: 'url',
-    name: 'circular_synteny/x_control',
-    url: circularSyntenyView(
-      ['chr1', 'chr2', 'chrX'],
-      [DENSITY_RING, LIFTOVER],
-      {
-        legend: { show: true },
-      },
-    ),
     readySelector: displayPainted('circular-ring-canvas'),
     readyTimeout: 180000,
     viewportWidth: 1000,
@@ -224,15 +237,8 @@ export const circularSpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Hovered ribbon',
         leader: true,
-        // the overlay resolves no chord anchor; the id is the PIF row index
-        // plus the first genome, stable while the file is. The box's centre
-        // falls in the hollow under the arc, so the arrow aims at its top
-        // edge, the ribbon's crest, nudged into the band.
-        anchor: {
-          selector: 'path[data-testid="ribbon-28-t-hg38"]',
-          alignY: 'top',
-          dy: 25,
-        },
+        // the ribbon's crest, nudged into the band
+        anchor: { selector: X_RIBBON, alignY: 'top', dy: 25 },
         dx: 220,
         dy: 260,
       },

@@ -202,7 +202,7 @@ Splice junctions come back as arcs joining exons, as in a sashimi plot. Tick the
 K562 and GM12878 polyA junction rows in the track list, filtered as above, add
 them and zoom in to _TAL1_.[^junctions]
 
-<Figure caption="Predicted splice junctions over TAL1 for K562 and GM12878 as arcs." src="/img/alphagenome/splice_junctions.png" />
+<Figure caption="Predicted splice junctions over TAL1 as arcs joining exons. K562, which expresses TAL1, has junctions across the gene; GM12878, where TAL1 is nearly silent, has none." src="/img/alphagenome/splice_junctions.png" />
 
 ## Add the GM12878 contact map over the window
 
@@ -246,7 +246,7 @@ where positive is a gain from the insertion.[^mapping] To read the differences:
   because on a row this sparse the default clipping flattens the gain at the
   insertion.
 
-<Figure caption="The Jurkat insertion scored in CD34+ progenitors: alternate minus reference for DNase, RNA-seq and H3K27ac." src="/img/alphagenome/variant_difference.png" />
+<Figure caption="The Jurkat insertion scored in CD34+ progenitors, alternate minus reference. Accessibility rises at the insertion, TAL1 transcription rises, and H3K27ac rises across the locus. The variants track labels the site Patient_2, the top of the insertions stacked there." src="/img/alphagenome/variant_difference.png" />
 
 ## See also
 

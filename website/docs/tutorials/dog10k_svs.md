@@ -353,9 +353,10 @@ homozygous for the duplication loads as an alignments track:
 
 Open `chr6:47,370,000-47,396,000` with the genes and that track, and choose
 **Group by → Split reads** in its track menu, which puts the reads with a
-supplementary alignment in a band of their own:
+supplementary alignment in a band of their own. A second view at
+`chr6:47,390,150-47,390,910` shows the right end at base scale:
 
-<Figure caption="One Greenland Dog's reads over the amylase duplication. Depth is about six times the flanks' across it (124 reads deep against 20), and reads split at both of its ends, where the copies join." src="/img/dog10k-amy2b-reads.png" />
+<Figure caption="One Greenland Dog's reads over the amylase duplication (top) and its right end at base scale (bottom). Depth is about six times the flanks' across it (124 reads deep against 20), and reads split at both ends, where the copies join; at the right end every split read stops at the same base." src="/img/dog10k-amy2b-reads.png" />
 
 ## Find an FGF4 retrogene among the intron deletions
 

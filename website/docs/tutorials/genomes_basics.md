@@ -38,7 +38,7 @@ instance with a URL you can share:
 
 - The front page's table of main genomes, with the GenArk catalog below it
 
-<Figure src="/img/genomes_basics/site_home.png" caption="The genomes.jbrowse.org front page." />
+<Figure src="/img/genomes_basics/site_home.png" caption="The genomes.jbrowse.org front page: the main UCSC genomes in a table at the top, and the GenArk catalog below it." />
 
 - The [/ucsc](https://genomes.jbrowse.org/ucsc) page, with a filter box over
   every UCSC database's name, species and description

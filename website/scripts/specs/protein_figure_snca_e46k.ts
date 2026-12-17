@@ -93,6 +93,18 @@ export const proteinSncaE46kSpecs: ScreenshotSpec[] = [
         dx: -60,
         dy: -170,
       },
+      // 6UFR chain A, NZ to NZ: 35.7 A (computed from the deposited
+      // coordinates). No measurement line: Mol* draws it dashed.
+      {
+        type: 'text',
+        text: 'Lys46 now 36 Å from Lys80',
+        fontSize: 24,
+        maxWidth: 400,
+        leader: true,
+        anchor: { residue: 'A:46', view: 2 },
+        dx: 200,
+        dy: -250,
+      },
       {
         type: 'text',
         text: '5.8 kb not shown',

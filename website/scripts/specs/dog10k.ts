@@ -363,10 +363,12 @@ function fgf4SyntenySession(parent: string, retro: Record<string, string>) {
               },
               // 330 = 55 rows x 6 px, in fit-to-height mode. Below 6 px a row
               // draws a bare swatch with no name (MIN_TEXT_ROW_HEIGHT).
+              // No body-shape swatches: the spaniels carry both calls but sit
+              // in the standard-proportioned group with the Labradors, so the
+              // carrier block ran past its swatch. The callouts name the groups.
               {
                 trackId: 'dog10k_fgf4_svs',
                 height: 330,
-                rows: { color: 'group' },
                 // The caption names the carriers; the key sat on the rows.
                 legend: { show: false },
               },
@@ -1119,27 +1121,49 @@ export const dog10kSpecs: ScreenshotSpec[] = [
   // and split reads at both breakpoints (81 near 47,375,500, 79 near
   // 47,390,000). Every CRAM dog carries the duplication, so no read panel here
   // runs straight through it.
+  //
+  // At 26 kb a split read is an 8 px stub, so the lower panel is the right
+  // junction at base scale: the split reads end at 47,390,531 (samtools: 120M30S
+  // from 47,390,412 and the rest), where the unsplit reads run on at flank depth.
   {
     mode: 'url',
     name: 'dog10k-amy2b-reads',
-    url: lgvSession(DOG_CONFIG, {
-      assembly: 'UU_Cfam_GSD_1.0',
-      loc: 'chr6:47,370,000-47,396,000',
-      tracks: [
-        { trackId: 'canFam4_ncbi_refseq', height: 80 },
-        // The split band is mostly empty; the unsplit band's coverage carries
-        // the depth claim, so it gets the height.
+    url: sessionSpec(DOG_CONFIG, {
+      views: [
         {
-          trackId: 'dog10k_amy2b_reads_gree',
-          facet: 'split',
-          coverage: { height: 110 },
-          height: 560,
+          type: 'LinearGenomeView',
+          assembly: 'UU_Cfam_GSD_1.0',
+          loc: 'chr6:47,370,000-47,396,000',
+          tracks: [
+            { trackId: 'canFam4_ncbi_refseq', height: 70 },
+            // The split band is mostly empty; the unsplit band's coverage
+            // carries the depth claim, so it gets the height.
+            {
+              trackId: 'dog10k_amy2b_reads_gree',
+              facet: 'split',
+              coverage: { height: 90 },
+              height: 330,
+            },
+          ],
+        },
+        {
+          type: 'LinearGenomeView',
+          assembly: 'UU_Cfam_GSD_1.0',
+          loc: 'chr6:47,390,150-47,390,910',
+          tracks: [
+            {
+              trackId: 'dog10k_amy2b_reads_gree',
+              facet: 'split',
+              coverage: { height: 60 },
+              height: 330,
+            },
+          ],
         },
       ],
     }),
     readyText: 'chr6',
     readyTimeout: 120000,
-    viewportHeight: 900,
+    viewportHeight: 1060,
     annotations: [
       {
         type: 'text',
@@ -1147,12 +1171,13 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: {
+          view: 0,
           trackId: 'dog10k_amy2b_reads_gree',
           loc: 'chr6:47,383,000',
           fracY: 0.66,
         },
         dx: 0,
-        dy: -150,
+        dy: -120,
       },
       {
         type: 'text',
@@ -1160,6 +1185,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: {
+          view: 0,
           trackId: 'dog10k_amy2b_reads_gree',
           // The right breakpoint; the pill hangs left of it, above and right
           // of the depth pill.
@@ -1169,6 +1195,20 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         dx: -190,
         dy: -40,
         maxWidth: 400,
+      },
+      {
+        type: 'text',
+        text: 'Split reads end at the junction',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          view: 1,
+          trackId: 'dog10k_amy2b_reads_gree',
+          loc: 'chr6:47,390,531',
+          fracY: 0.3,
+        },
+        dx: 230,
+        dy: 0,
       },
     ],
   },

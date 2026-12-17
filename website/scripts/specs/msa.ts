@@ -149,7 +149,8 @@ export const msaSpecs: ScreenshotSpec[] = [
     readySelector:
       'body:has([data-testid="protein-view-ready"]):has([data-testid="msa_canvas"])',
     readyTimeout: 300000,
-    hideSelectors: ['.msp-background-tasks'],
+    // the ClinVar key sat on the variants; the caption names the colors
+    hideSelectors: ['.msp-background-tasks', '[data-testid="floating-legend"]'],
     tooltip: 'hide',
     viewportWidth: 2000,
     viewportHeight: 1300,
@@ -210,9 +211,8 @@ export const msaSpecs: ScreenshotSpec[] = [
           { type: 'click', selector: '[data-testid="view_menu"]' },
           { type: 'click', selector: '[role="menuitem"]::-p-text(Zoom)' },
           { type: 'click', text: 'Fit width' },
-          // the domain key would cover the alignment's right-hand columns;
-          // collapsed after the gate, which waits on its `Pyrin_NALPs` row
-          { type: 'click', selector: 'button[title="Collapse key"]' },
+          // The domain key stays open: it names the colored blocks, which
+          // nothing else in the frame does.
           { type: 'delay', ms: 500 },
         ],
         viewportHeight: 700,

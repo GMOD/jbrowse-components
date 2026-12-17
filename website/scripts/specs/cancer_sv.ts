@@ -157,6 +157,25 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
     readySelector: `[data-testid="${TUMOUR}-loaded"]`,
     readyTimeout: 300000,
     tooltip: 'hide',
+    // The chr10 split band: the curves from chr3 arrive at its left junction
+    // and leave for chr12 from its right, ~200 bp on. The pill sits right of
+    // them, over the band's empty end.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Split reads link all three panels',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          view: [0, 1],
+          trackId: TUMOUR,
+          loc: 'chr10:58,717,800',
+          fracY: 0.2,
+        },
+        dx: 300,
+        dy: 0,
+      },
+    ],
   },
 
   // The kilobase holding the junctions, against hg38 above and against the

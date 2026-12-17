@@ -2004,6 +2004,35 @@ export const uiSpecs: ScreenshotSpec[] = [
     readyText: 'ChromHMM',
     readyTimeout: 120000,
     viewportHeight: 620,
+    // Both pills sit in the gene lane's empty flanks, off the state rows.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Repressed (grey)',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'broad_chromhmm_multirow_hg19',
+          row: 'K562',
+          loc: 'chr7:27,150,000',
+        },
+        dx: -230,
+        dy: -165,
+      },
+      {
+        type: 'text',
+        text: 'Active (red, orange)',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'broad_chromhmm_multirow_hg19',
+          row: 'HSMM',
+          loc: 'chr7:27,215,000',
+        },
+        dx: 370,
+        dy: -265,
+      },
+    ],
   },
 
   // Shot on a track still in its default display.

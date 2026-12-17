@@ -232,29 +232,33 @@ export const methylationSpecs: ScreenshotSpec[] = [
       // (META1, LTR/Copia). Ensembl Plants' AT4TE22180 is a chr4 id, so take
       // names from TAIR. The left label stops at "CpG only" because what
       // gene-body methylation does is contested.
+      // Both pills sit in the gene lane's empty lower half.
       {
         type: 'text' as const,
         text: 'expressed gene body: CpG only',
         fontSize: 20,
+        leader: true,
         anchor: {
           trackId: TAIR10_GENES,
-          // AT1G12930's span, from NM_101164.5
-          loc: 'chr1:4,398,322-4,405,669',
-          fracY: 1,
-          dy: -16,
+          feature: 'AT1G12930',
+          loc: 'chr1:4,402,000',
         },
+        dx: 150,
+        dy: 70,
       },
       {
         type: 'text' as const,
         text: 'LTR/Copia transposon, silenced: all three contexts',
         fontSize: 20,
         maxWidth: 300,
+        leader: true,
         anchor: {
-          trackId: TAIR10_GENES,
-          loc: 'chr1:4,405,996-4,411,119',
-          fracY: 1,
-          dy: -16,
+          trackId: `${TAIR10}-repeatMasker`,
+          loc: 'chr1:4,409,500',
+          fracY: 0.3,
         },
+        dx: -60,
+        dy: -70,
       },
     ],
   },

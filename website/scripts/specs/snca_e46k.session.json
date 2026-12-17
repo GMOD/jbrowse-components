@@ -141,17 +141,7 @@
       },
       "silhouettes": { "show": true },
       "displayName": "E46K fibril, one layer seen end-on (PDB 6UFR)",
-      "distances": [
-        {
-          "a": "A:46@NZ",
-          "b": "A:80@NZ",
-          "encoding": {
-            "color": {
-              "value": "#111111"
-            }
-          }
-        }
-      ],
+      "distances": [],
       "structures": [
         {
           "pdbId": "6ufr",

@@ -558,8 +558,10 @@ export const featuresSpecs: ScreenshotSpec[] = [
     ],
   },
 
-  // No callouts: protein3d prefixes each trackId with the view's generated id,
-  // so no anchor can name one of its tracks.
+  // protein3d prefixes each trackId with the view's generated id, so no anchor
+  // can name one of its tracks; the callout takes the protein view's own locus
+  // (UniProt P04637 DNA binding 102-292) and the view's tracks area. The four
+  // keys sat on the data; the caption decodes the colors.
   {
     mode: 'url',
     name: 'protein/annotation_1d',
@@ -577,6 +579,19 @@ export const featuresSpecs: ScreenshotSpec[] = [
     ],
     // the launch leaves the cursor over the new view's tracks
     tooltip: 'hide',
+    hideSelectors: ['[data-testid="floating-legend"]'],
     viewportHeight: 1545,
+    annotations: [
+      {
+        type: 'text',
+        text: 'DNA-binding domain',
+        fontSize: 18,
+        leader: true,
+        // the orange UniProt bar, the first row under the track's top
+        anchor: { view: 1, loc: 'P04637:102-292', fracY: 0, dy: 47 },
+        dx: 250,
+        dy: -28,
+      },
+    ],
   },
 ]

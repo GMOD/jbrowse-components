@@ -453,7 +453,7 @@ row stays empty, since changing a base to itself has no effect:
 The figure shows the forward strand of the Reference sequence track,
 `hg38-refseq`, above it.
 
-<Figure caption="The predicted effect on ETS2 expression in ileum macrophages of each base change in the 64 bases around rs2836882, one row per base mutated to, under the reference sequence. Most changes lower ETS2, most consistently across TGCGTCA at rs2836882." src="/img/alphagenome2/ets2_enhancer_ism.png" />
+<Figure caption="The predicted effect on ETS2 expression in ileum macrophages of each base change in the 64 bases around rs2836882, one row per base mutated to, under the reference sequence. Most changes lower ETS2 (red), most consistently across TGCGTCA at rs2836882." src="/img/alphagenome2/ets2_enhancer_ism.png" />
 
 ## Reproduce it end to end
 
