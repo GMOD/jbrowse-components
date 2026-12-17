@@ -134,7 +134,7 @@ Genome-wide, an inversion of a few megabases is a pixel or two of the line, so
 open a second dotplot the same way with `chr8_MATERNAL` and `chr8_PATERNAL` in
 the boxes, colored by strand.
 
-<Figure caption="The Q100 chain as dotplots colored by strand: the whole genome above, chr8 below." src="/img/hg002_haplotypes_wholegenome.png" />
+<Figure caption="The Q100 chain as dotplots, collinear blocks red and inverted ones blue. Genome-wide the two haplotypes align end to end and inversions are specks on the line (top); chr8 alone shows the 3.9 Mb 8p23.1 inversion as a blue segment (bottom)." src="/img/hg002_haplotypes_wholegenome.png" />
 
 ## Open the 8p23.1 inversion in a linear synteny view
 
@@ -220,7 +220,7 @@ separate `trackId`, whose `filter` keeps a few genes:
 **Advanced → Edit plot...** in a gene track's menu shows its `encoding.color` (a
 color scale) and `filter` (drops records) as text and applies edits live.
 
-<Figure caption="HG002 maternal (top) against paternal (bottom) at 8p23.1, colored by strand. The inverted block is the long blue bar." src="/img/hg002_haplotypes_8p23_inversion.png" />
+<Figure caption="HG002 maternal (top) against paternal (bottom) at 8p23.1, colored by strand. The inverted block is the blue bar in each chain lane and the blue ribbon between them, and the landmark genes run MFHAS1 to GATA4 on the maternal copy and GATA4 to MFHAS1 on the paternal. The full gene lanes color each gene by its own strand, so their red and blue is gene orientation, not more inversions." src="/img/hg002_haplotypes_8p23_inversion.png" />
 
 Turn follow off to pan the paternal panel by hand, or right-click a chain block
 for **Move other panel to the matching region**, which does the follow move
@@ -228,7 +228,7 @@ once. With **Gridlines** on, in the header's settings menu, the view draws a
 line through each ribbon from a point on the top row to where it maps on the
 bottom.
 
-<Figure caption="Before and after ticking Follow, maternal over paternal." src="/img/hg002_haplotypes_follow_panel.png" />
+<Figure caption="Before and after ticking Follow, maternal over paternal. Typed to the same coordinates, the paternal panel holds other sequence; Follow moves it about 150 kb left, onto the stretch the chain joins. The white wedge is a 5,975 bp stretch with no counterpart on the other haplotype." src="/img/hg002_haplotypes_follow_panel.png" />
 
 <Video src="/media/synteny/hg002_follow_panels.mp4" caption="Follow places the paternal panel from the maternal one through the chain, so the location markers stay vertical as the top panel is dragged." />
 

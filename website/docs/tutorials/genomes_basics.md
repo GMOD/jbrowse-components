@@ -43,12 +43,12 @@ instance with a URL you can share:
 - The [/ucsc](https://genomes.jbrowse.org/ucsc) page, with a filter box over
   every UCSC database's name, species and description
 
-<Figure src="/img/genomes_basics/site_ucsc_list.png" caption="The UCSC database listing." />
+<Figure src="/img/genomes_basics/site_ucsc_list.png" caption="The UCSC database listing, with a filter box over every database's name, species and description." />
 
 - The header search box, which takes a common name, a species, an assembly name
   or an accession across both catalogs
 
-<Figure src="/img/genomes_basics/site_search.png" caption="The header search box, mid-query, mixing UCSC databases with GenArk accessions." />
+<Figure src="/img/genomes_basics/site_search.png" caption="The header search box, mid-query: UCSC databases (hg38) and GenArk accessions (GCF_, GCA_) in one list." />
 
 ## Search for TP53 and trim its isoforms
 
@@ -60,17 +60,17 @@ hosted config ships a name index, or a coordinate range such as
 
 - Type `TP53` into the location box and press Enter
 
-<Figure src="/img/genomes_basics/search_tp53.png" caption="Top: TP53 typed into the location box. Bottom: the view Enter opens, with the isoform control circled." />
+<Figure src="/img/genomes_basics/search_tp53.png" caption="Top: TP53 typed into the location box. Bottom: the view Enter opens, with the two controls that trim its transcripts." />
 
 The RefSeq All track has a row per transcript, and _TP53_ has more transcripts
 than fit in the track's height. Two controls trim them:
 
-- Click the **+19 more** link beside the gene name to open that one gene
+- Click the **+N more** link beside the gene name to open that one gene
 - Click the `Isoforms trimmed` chip at the bottom right for **Auto / All
   transcripts / Representative transcript**. The last collapses every gene to
   one transcript, which the rest of this page uses
 
-<Figure src="/img/genomes_basics/isoform_control.png" caption="The gene track's isoform control and the popover it opens." />
+<Figure src="/img/genomes_basics/isoform_control.png" caption="The popover the Isoforms trimmed chip opens. Representative transcript collapses every gene to one transcript." />
 
 ## Find the phyloP conservation track in the catalog
 
@@ -107,7 +107,7 @@ the 470-way pair. Tick both, under Comparative Genomics:
 - **Multiz Alignments - 470-way Mammal Alignment (Hiller lab)**
 - **Basewise Conservation (phyloP) - 470 phyloP**
 
-<Figure src="/img/genomes_basics/multiz_alignment.png" caption="TP53's DNA binding domain at base zoom with phyloP and the 470-way multiz alignment. A base is drawn only where it differs from human." />
+<Figure src="/img/genomes_basics/multiz_alignment.png" caption="TP53's DNA binding domain at base zoom with phyloP and the 470-way multiz alignment. A base is drawn only where it differs from human: a column of one shared base scores above the line, a column of mixed bases red below it." />
 
 In the alignment track, most columns are blank because every species matches
 human at those bases. phyloP counts substitution events on the tree, so a column
@@ -134,7 +134,7 @@ give each cell line a row:
 
 - Choose **Plot type → Multi-row → Bar plot** in each layered track's menu
 
-<Figure src="/img/genomes_basics/promoter_regulation.png" caption="TP53's promoter. Left: the Plot type menu over the overlaid marks. Right: a row per cell line." />
+<Figure src="/img/genomes_basics/promoter_regulation.png" caption="TP53 with a row per cell line in each layered track: H3K4me3 and H3K27ac peak at TP53's promoter, at the right where it meets WRAP53's, in all seven lines." />
 
 ## Filter gnomAD's TP53 variants to loss of function
 
@@ -151,7 +151,7 @@ records that match an expression:
   consequence class (the others are missense, synonymous and other)
 - Add `feature.AF >= 0.001` on a second line to drop the rarest variants
 
-<Figure src="/img/genomes_basics/gnomad_filter_menu.png" caption="The gnomAD track's menu and the filter dialog Edit filters... opens." />
+<Figure src="/img/genomes_basics/gnomad_filter_menu.png" caption="Top: the gnomAD track's menu with Filter by → Edit filters... boxed. Bottom: the dialog it opens, with the first filter line typed." />
 
 <Video src="/media/genomes_basics/gnomad_filter.mp4" caption="gnomAD Exomes over TP53, filtered to one consequence class from the track menu." />
 
@@ -186,7 +186,7 @@ data from hgdownload by byte range. Back on hg38, **About track** in the phyloP
 track's menu prints the adapter and its file URL, which is where to look when a
 track is slow or missing.
 
-<Figure src="/img/genomes_basics/about_track.png" caption="Left: the phyloP track menu with About track boxed. Right: the dialog it opens." />
+<Figure src="/img/genomes_basics/about_track.png" caption="About track on the phyloP track: adapter.bigWigLocation is the file JBrowse reads by range." />
 
 The URL is the file itself, and any program that reads a BigWig by range can
 open it, such as `rtracklayer` in R:

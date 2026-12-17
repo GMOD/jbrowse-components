@@ -125,9 +125,11 @@ const na12878Track = {
   displayDefaults: { junctions: { show: false } },
 }
 
+// No key: it sat over the reads, and the two callouts name the colours the
+// claim rests on.
 const READS_BY_ROW = {
   encoding: { color: 'mapq' },
-  legend: { show: true },
+  legend: { show: false },
   pileup: {
     // At the default height the lane hits "Max layout height reached" and
     // crops the pileup.
@@ -140,18 +142,25 @@ const DEPTH_BY_MAPQ = {
   pileup: { show: false },
 }
 
-const panel = (loc: string, reads: Record<string, unknown> = READS_BY_ROW) => ({
+const READS_HEIGHT = 390
+
+const panel = (
+  loc: string,
+  reads: Record<string, unknown> = READS_BY_ROW,
+  context = true,
+  readsHeight = READS_HEIGHT,
+) => ({
   type: 'LinearGenomeView',
   assembly: 'hg38',
   loc,
   tracks: [
     geneTrack(70, false),
-    mappabilityTrack,
-    gnomadCoverageTrack(),
+    ...(context ? [mappabilityTrack, gnomadCoverageTrack()] : []),
     {
       trackId: 'na12878_qc_reads',
       ...reads,
-      height: 300,
+      // taller than the pileup, so the callouts sit in the blank band under it
+      height: readsHeight,
       // 100 kb of a 30x CRAM is past the byte gate, and a capture has nobody to
       // click the banner.
       forceLoad: true,
@@ -170,20 +179,35 @@ export const qcSpecs: ScreenshotSpec[] = [
       views: [panel(SMN1_ZOOM_LOC)],
     }),
     hideSelectors: HIDE_ISOFORM_CHIP,
-    // At 723, which the blank-below report suggests, the run reports 110 px
-    // clipped.
-    viewportHeight: 844,
+    viewportHeight: 934,
+    // The leaders rise from the blank band under the pileup into the reads:
+    // dark blue at SERF1A's flank, the yellow patch in SMN1's 3' half.
     annotations: [
       {
         type: 'text',
-        text: 'Dark blue is MAPQ 0: mapped here, but they fit elsewhere just as well',
-        fontSize: 20,
-        maxWidth: 430,
+        text: 'Dark blue: MAPQ 0, fits elsewhere as well',
+        fontSize: 18,
+        leader: true,
         anchor: {
           trackId: 'na12878_qc_reads',
           loc: 'chr5:70,895,000',
-          fracY: 0.22,
+          fracY: 0.4,
         },
+        dx: 30,
+        dy: 150,
+      },
+      {
+        type: 'text',
+        text: 'Yellow: MAPQ 30+, placed with confidence',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'na12878_qc_reads',
+          loc: 'chr5:70,953,500',
+          fracY: 0.35,
+        },
+        dx: 30,
+        dy: 160,
       },
     ],
   },
@@ -192,10 +216,28 @@ export const qcSpecs: ScreenshotSpec[] = [
     name: 'qc/smn1_mapq_coverage',
     url: sessionSpec(HG38_HUB, {
       sessionTracks: [na12878Track, umapTrack],
-      views: [panel(SMN1_ZOOM_LOC, DEPTH_BY_MAPQ)],
+      // the Umap and gnomAD lanes repeat smn1_evidence; their height goes to
+      // the four bands
+      views: [panel(SMN1_ZOOM_LOC, DEPTH_BY_MAPQ, false, 480)],
     }),
     hideSelectors: HIDE_ISOFORM_CHIP,
-    viewportHeight: 844,
+    viewportHeight: 790,
+    // The MAPQ 0 band is the facet's last, the bottom quarter of the lane; the
+    // label sits in the near-empty MAPQ 1-9 band above it.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Most reads: MAPQ 0',
+        leader: true,
+        anchor: {
+          trackId: 'na12878_qc_reads',
+          loc: 'chr5:70,940,000',
+          fracY: 0.88,
+        },
+        dx: 40,
+        dy: -110,
+      },
+    ],
   },
   {
     mode: 'url',
@@ -217,6 +259,7 @@ export const qcSpecs: ScreenshotSpec[] = [
             },
             {
               trackId: LR_SV,
+              legend: { show: false },
               height: 100,
             },
           ],
@@ -225,39 +268,33 @@ export const qcSpecs: ScreenshotSpec[] = [
     }),
     viewportHeight: 642,
     hideSelectors: HIDE_ISOFORM_CHIP,
+    // Both labels sit in the SV lane, which is empty inside the block.
     annotations: [
       {
         type: 'text',
-        text: 'Typical coverage',
-        fontSize: 19,
-        maxWidth: 300,
-        anchor: {
-          trackId: 'hg38-gnomad3MeanCoverage',
-          loc: 'chr5:71,390,000',
-          fracY: 0.1,
-        },
-      },
-      {
-        type: 'text',
-        text: 'Coverage stays low across the whole block',
-        fontSize: 19,
-        maxWidth: 340,
-        anchor: {
-          trackId: 'hg38-gnomad3MeanCoverage',
-          loc: 'chr5:70,400,000',
-          fracY: 0.15,
-        },
-      },
-      {
-        type: 'text',
-        text: 'Few long-read SV calls inside the block',
+        text: 'Coverage drops across the block',
         fontSize: 18,
-        maxWidth: 340,
+        leader: true,
         anchor: {
-          trackId: LR_SV,
-          loc: 'chr5:70,300,000',
-          fracY: 0.55,
+          trackId: 'hg38-gnomad3MeanCoverage',
+          loc: 'chr5:70,050,000',
+          fracY: 0.75,
         },
+        dx: 0,
+        dy: 150,
+      },
+      {
+        type: 'text',
+        text: 'GIAB flags the whole block',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg38-alllowmapandsegdupregions',
+          loc: 'chr5:70,700,000',
+          fracY: 0.5,
+        },
+        dx: 0,
+        dy: 60,
       },
     ],
   },
@@ -296,6 +333,8 @@ export const qcSpecs: ScreenshotSpec[] = [
           mark: { interpolate: 'bump' },
           filter: [{ field: 'length', gte: 10000 }],
           levelHeights: [300],
+          // the alt-contig mate labels name nothing the figure is about
+          offscreen: { show: false },
           tracks: [['hg38_hs1_synteny']],
           views: [
             {
@@ -341,19 +380,21 @@ export const qcSpecs: ScreenshotSpec[] = [
     viewportHeight: 900,
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 180000,
+    // the caption names the two ribbon colours
+    hideSelectors: ['[data-testid="floating-legend"]'],
     annotations: [
       {
         type: 'text',
         fontSize: 20,
-        maxWidth: 420,
+        leader: true,
         anchor: {
-          selector: displayPainted('synteny_canvas'),
-          alignX: 'left',
-          alignY: 'top',
-          dx: 24,
-          dy: 30,
+          view: [0, 0],
+          trackId: 'hg38-genes',
+          feature: 'SMN1',
         },
-        text: 'The same GRCh38 sequence chains to more than one place in T2T',
+        dx: -60,
+        dy: 140,
+        text: 'Chains from here reach several places in T2T',
       },
     ],
   },

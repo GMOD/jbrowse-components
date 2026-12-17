@@ -75,7 +75,8 @@ export const scrnaSpecs: ScreenshotSpec[] = [
       ],
     }),
     readyTimeout: 120000,
-    viewportWidth: 1900,
+    // narrower than the 1900 it was, so the gene names read at page width
+    viewportWidth: 1400,
     viewportHeight: 730,
   },
   // The window covers LYZ's 3' end only: over the 20 kb the Zarr covers, the
@@ -96,19 +97,36 @@ export const scrnaSpecs: ScreenshotSpec[] = [
               trackId: 'pbmc5k_scrna_pseudobulk_hg38',
               height: 330,
             },
+            // The key drew a grey Score ramp beside rows painted in cell-type
+            // hues; the label bars and the pooled rows above name the types.
             {
               trackId: 'pbmc5k_scrna_percell_hg38',
               type: 'LinearWiggleDisplay',
               encoding: { y: { scale: { domainMin: 0, domainMax: 2 } } },
+              legend: { show: false },
               height: 620,
             },
           ],
         },
       ],
     }),
-    // No color key: the app cannot key colors set by row name, so the rows'
-    // label bars name the cell types.
     readyTimeout: 120000,
+    // the CD14 monocyte block sits low in the per-cell track, after the T, NK
+    // and B blocks; the label hangs in the white past the gene's 3' end
+    annotations: [
+      {
+        type: 'text',
+        text: 'Monocytes: reads across the window',
+        leader: true,
+        anchor: {
+          trackId: 'pbmc5k_scrna_percell_hg38',
+          loc: 'chr12:69,354,150',
+          fracY: 0.82,
+        },
+        dx: 40,
+        dy: -160,
+      },
+    ],
     // the monocyte block is the per-cell track's last; a shorter frame cuts it
     viewportHeight: 1305,
   },
@@ -124,6 +142,8 @@ export const scrnaSpecs: ScreenshotSpec[] = [
     // The example's own box, past the site's sidebar (x) and the page's title
     // and one-line description (y); a crop reports no overflow if they move.
     crop: { x: 277, y: 192, width: 1208, height: 1522 },
+    // the per-cell track's grey Score key contradicts its cell-type hues
+    hideSelectors: ['[data-testid="floating-legend"]'],
     liveLabel: 'Open the example',
     diffThreshold: 0.02,
   },

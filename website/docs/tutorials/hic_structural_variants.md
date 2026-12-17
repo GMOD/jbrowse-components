@@ -159,7 +159,11 @@ between them stays faint unless the two are fused. K562 has the Philadelphia
 chromosome, t(9;22)(q34;q11) ([Rowley 1973](https://doi.org/10.1038/243290a0)),
 joining _BCR_ on chr22 to _ABL1_ on chr9.
 
-<Figure src="/img/hic/bcr_abl1_translocation.png" caption="ABL1 and BCR as two windows in one view, GM12878 above and K562 below. The wedge between the panels is chr9 against chr22." links="Open this view=hic/bcr_abl1_translocation" />
+<Figure src="/img/hic/bcr_abl1_translocation.png" caption="ABL1 (chr9) and BCR (chr22) as two windows in one view, GM12878 above and K562 below. The wedge between the panels holds the chr9-to-chr22 contacts, and only K562, which carries the Philadelphia chromosome, fills it." links="Open this view=hic/bcr_abl1_translocation" />
+
+No whole-genome reads of K562 are hosted for this junction. The fusion
+transcript's split Iso-Seq reads are on the
+[K562 fusions](/docs/tutorials/k562_fusions) page.
 
 ## Rank chr9-chr22 contact bins with juicer_tools
 

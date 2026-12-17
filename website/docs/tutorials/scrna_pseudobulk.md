@@ -368,7 +368,7 @@ polyadenylation site. Type each gene's 3' end into the location box:
 chrX:136,658,390-136,662,390 chr12:10,556,794-10,560,794 chr4:1,164,931-1,168,931 chr19:35,345,361-35,349,361 chr1:153,371,710-153,375,710 chr1:996,963-1,000,963 chr9:34,519,042-34,523,042 chr9:137,166,757-137,170,757 chr7:93,926,610-93,930,610
 ```
 
-<Figure caption="The per-cell-type BigWigs as one MultiQuantitativeTrack over the nine marker loci, in the order of the rows they mark. Each marker peaks highest in its own row." src="/img/scrna/marker_panel.png" />
+<Figure caption="The per-cell-type BigWigs as one MultiQuantitativeTrack over the nine marker loci, in the order of the rows they mark, so the tallest peaks run down a diagonal: each marker peaks highest in its own cell type's row." src="/img/scrna/marker_panel.png" />
 
 ## Add one row per cell from a Zarr store {#per-cell-coverage-rows-from-a-zarr-store}
 
@@ -541,7 +541,7 @@ VBox([umap, view])
 Click _MS4A1_ in the gene track. The UMAP recolors by its expression, which
 lights up the B cluster, the cells whose pooled row carries the reads:
 
-<Figure caption="A scanpy UMAP colored by MS4A1 above the notebook's JBrowse view of the pooled RNA rows, after a click on the MS4A1 transcript." src="/img/scrna/umap_notebook.png" />
+<Figure caption="After a click on the MS4A1 transcript (outlined), the scanpy UMAP is colored by its expression: only the ring-shaped cluster at the left lights up, the B cells, whose pooled row is the only one carrying MS4A1 reads." src="/img/scrna/umap_notebook.png" />
 
 ## Load the ATAC rows
 
@@ -594,7 +594,7 @@ Type both into the location box to open _CD8A_ and _MS4A1_ side by side:
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="The per-cell-type ATAC BigWigs as one MultiQuantitativeTrack over CD8A and MS4A1 side by side. CD8A opens in the CD8, MAIT and NK rows; MS4A1 in the B rows." src="/img/scatac/pbmc5k_marker_swap.png" />
+<Figure caption="The per-cell-type ATAC BigWigs as one MultiQuantitativeTrack over CD8A and MS4A1 side by side. CD8A is on the minus strand: its 3' end (left) opens only in the CD8, MAIT and NK rows, while the peak by its promoter (right) shows in most rows. MS4A1 opens only in the B rows." src="/img/scatac/pbmc5k_marker_swap.png" />
 
 [CATlas](https://www.catlas.org/) serves hg38 per-cell-type accessibility, one
 file per cell type, from
@@ -711,7 +711,7 @@ RefSeq Curated genes:
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="Measured Multiome ATAC per RNA label above AlphaGenome 2's ATAC predicted from each label's cells, over CD8A and MS4A1 side by side. The CD8 T and NK rows of both tracks peak inside CD8A, toward its 3' end." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
+<Figure caption="Measured Multiome ATAC per RNA label (top) above AlphaGenome 2's ATAC predicted from each label's cells (bottom), over CD8A and MS4A1. In both tracks the CD8 T and NK rows peak toward CD8A's 3' end. At the MS4A1 promoter only the measured B row opens, while the prediction opens it in the CD8 T and NK rows too." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
 
 The measured NK peaks there are weak beside CD8 T, while the predicted NK row
 matches CD8 T. The predicted _CD8A_ promoter is open in every row, the myeloid

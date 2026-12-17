@@ -74,44 +74,34 @@ export const hicSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('hic-display'),
     // three region pairs per track from a 55GB and a 20GB file: ~50s measured
     readyTimeout: 240000,
+    // The display draws a contact at the midpoint of its two positions, so
+    // the fusion block's apex sits at the chr22 region's start, not under
+    // either breakpoint. Both labels hang in the white lower left of their
+    // panel and point at the same spot of the wedge.
     annotations: [
       {
         type: 'text',
-        text: 'GM12878, normal karyotype: no chr9-chr22 contacts',
+        text: 'No chr9–chr22 contact',
+        leader: true,
         anchor: {
           trackId: 'hic_gm12878_insitu',
-          fracY: 0,
-          alignX: 'left',
-          dx: 12,
-          dy: 34,
+          loc: 'chr22:22,300,000',
+          fracY: 0.7,
         },
+        dx: -300,
+        dy: 60,
       },
       {
         type: 'text',
-        text: 'K562 (CML): t(9;22) fuses chr9 to chr22, so they contact',
-        anchor: {
-          trackId: 'hic_k562_insitu',
-          fracY: 0,
-          alignX: 'left',
-          dx: 12,
-          dy: 34,
-        },
-      },
-      // The display draws a contact at the midpoint of its two positions, so
-      // the fusion block's apex sits at the chr22 region's start, not under
-      // either breakpoint. The overlay drops `text` on an arrow.
-      {
-        type: 'arrow',
+        text: 't(9;22): chr9 touches chr22',
+        leader: true,
         anchor: {
           trackId: 'hic_k562_insitu',
           loc: 'chr22:22,300,000',
           fracY: 0.7,
         },
-        fromAnchor: {
-          trackId: 'hic_k562_insitu',
-          loc: 'chr9:130,200,000',
-          fracY: 0.34,
-        },
+        dx: -300,
+        dy: 60,
       },
     ],
   },

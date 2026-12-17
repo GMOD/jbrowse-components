@@ -455,21 +455,9 @@ export const uiSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'display_settings_url_snapshot',
-    // The tour's last frame plus the colour key, which sits over the sparse
-    // reads at the right; the frame holds the track's whole 250 px.
-    url: lgvSession(VOLVOX, {
-      assembly: 'volvox',
-      loc: SV_CRAM_WINDOW,
-      tracks: [
-        {
-          trackId: SV_CRAM_TRACK_ID,
-          height: SV_CRAM_HEIGHT,
-          unit: 'chain',
-          encoding: { color: 'insertSizeAndOrientation' },
-          legend: { show: true },
-        },
-      ],
-    }),
+    // The tour's last frame, holding the track's whole 250 px. No key: shown,
+    // it covered a fifth of the reads; the caption names the colours.
+    url: settingsVideoFixtures.settledSession,
     readyText: 'volvox-sv (cram)',
     viewportHeight: 480,
   },
@@ -1909,7 +1897,8 @@ export const uiSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'PAX5 transcribed, with genic enhancers, in B cells only',
+        // not "only": an H9-derived neuronal row is transcribed across PAX5 too
+        text: 'B cells: PAX5 transcribed, with genic enhancers',
         leader: true,
         // the top edge of the second of the two B cell rows, between them
         anchor: {
@@ -1967,7 +1956,7 @@ export const uiSpecs: ScreenshotSpec[] = [
           fracY: 0,
         },
         dx: 0,
-        dy: 45,
+        dy: -45,
       },
       {
         type: 'text',
@@ -1980,7 +1969,7 @@ export const uiSpecs: ScreenshotSpec[] = [
           fracY: 0,
         },
         dx: 0,
-        dy: 125,
+        dy: -125,
       },
     ],
     readyText: 'ChromHMM',
@@ -2030,41 +2019,5 @@ export const uiSpecs: ScreenshotSpec[] = [
       ...menuCascade(['Display types', 'Multi-row display']),
     ],
     annotations: cascadeBoxes(['Display types', 'Multi-row display']),
-  },
-
-  // Same window and viewport width as display_types_pick: a vertical compose
-  // pads a narrower part.
-  {
-    mode: 'url',
-    name: 'multirow/display_types_rows',
-    url: sessionSpec(DEMO_CONFIG, {
-      sessionTracks: [HG38_RMSK_TRACK],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: 'chr17:45,700,000-45,750,000',
-          tracks: [
-            {
-              trackId: 'rmsk_hg38_ucsc',
-              type: 'LinearMultiRowFeatureDisplay',
-              // No rows.colors: the figure shows what the menu path produces.
-              rows: { field: 'repClass', axis: { grid: true } },
-              height: 260,
-            },
-          ],
-        },
-      ],
-    }),
-    readyText: 'RepeatMasker',
-    readyTimeout: 60000,
-    viewportWidth: 1000,
-    viewportHeight: 470,
-  },
-
-  {
-    mode: 'compose',
-    name: 'multirow/display_types_menu',
-    parts: ['multirow/display_types_pick', 'multirow/display_types_rows'],
   },
 ]

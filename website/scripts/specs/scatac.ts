@@ -52,6 +52,25 @@ export const scatacSpecs: ScreenshotSpec[] = [
             assembly: 'hg38',
             loc: 'chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000',
             type: 'LinearGenomeView',
+            // grey bands, so the rows keep their own hues under them
+            highlight: [
+              {
+                assemblyName: 'hg38',
+                refName: 'chr2',
+                start: 86_784_000,
+                end: 86_792_000,
+                color: 'rgba(0,0,0,0.07)',
+                label: "CD8A 3' end",
+              },
+              {
+                assemblyName: 'hg38',
+                refName: 'chr11',
+                start: 60_454_800,
+                end: 60_456_600,
+                color: 'rgba(0,0,0,0.07)',
+                label: 'MS4A1 promoter',
+              },
+            ],
             tracks: [
               {
                 trackId: 'hg38-ncbiRefSeqCurated',

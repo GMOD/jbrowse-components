@@ -40,11 +40,11 @@ export const geneDensitySpecs: ScreenshotSpec[] = [
       {
         type: 'text',
         text: 'No sequence: centromere, 1q12',
-        fontSize: 16,
-        maxWidth: 110,
+        fontSize: 14,
+        maxWidth: 100,
         anchor: {
           trackId: 'hg38_L1_density',
-          loc: 'chr1:133,000,000',
+          loc: 'chr1:132,500,000',
           fracY: 0.5,
         },
       },

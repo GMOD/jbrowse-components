@@ -273,6 +273,21 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
     // would draw the plot twice as wide as tall.
     viewportWidth: 950,
     viewportHeight: 1450,
+    // the chain's largest inverted block, the coordinates INVERSION_RANGE frames
+    annotations: [
+      {
+        type: 'text',
+        text: '8p23.1 inversion',
+        leader: true,
+        anchor: {
+          view: 1,
+          hLoc: 'chr8_MATERNAL:7,822,846-11,688,252',
+          vLoc: 'chr8_PATERNAL:7,774,085-11,631,556',
+        },
+        dx: 80,
+        dy: -40,
+      },
+    ],
   },
   {
     ...CAPTURE,
@@ -300,6 +315,17 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
       ],
     ),
     viewportHeight: 850,
+    // The tracks' names say which colour is which strand, and the key sat on
+    // the ribbons. The label sits in the white between the two blue curves.
+    hideSelectors: ['[data-testid="floating-legend"]'],
+    annotations: [
+      {
+        type: 'text',
+        text: 'Inverted block: the genes run in reverse order',
+        fontSize: 20,
+        anchor: { selector: displayPainted('synteny_canvas') },
+      },
+    ],
   },
   {
     ...CAPTURE,
@@ -308,32 +334,28 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
     viewportHeight: 454,
     // Stacked: two 1400px frames side by side are too wide for the page.
     tooltip: 'hide',
+    hideSelectors: ['[data-testid="floating-legend"]'],
     stages: [
       {
         actions: [{ type: 'delay', ms: 500 }],
-        // Stage titles anchor inside the app bar, whose left half is empty;
-        // lower, the title covers the MATERNAL search box both frames rely on.
-        // At the 420 default `maxWidth` this title wraps onto the toolbar.
+        // The paternal chain lane is empty at these coordinates; the label sits
+        // in it, on nothing.
         annotations: [
           {
             type: 'text',
+            fontSize: 20,
             anchor: {
-              selector: '[data-testid="app-bar"]',
-              alignX: 'left',
-              alignY: 'top',
-              dx: 24,
-              dy: 30,
+              view: [0, 1],
+              trackId: 'hg002v1.2_mat_vs_pat',
+              loc: 'chr8_PATERNAL:7,735,000',
+              fracY: 0.5,
             },
-            maxWidth: 640,
-            fontSize: 22,
-            // Do not phrase this as the rulers sharing coordinates; readers
-            // take that as the regions matching.
-            text: '(1) The two panels show non-matching sequence, so the synteny ribbons do not line up here',
+            text: 'Same coordinates, other sequence: no chain here',
           },
           {
-            type: 'circle',
+            type: 'box',
             anchor: { selector: '[data-testid="follow-synteny-toggle"]' },
-            strokeWidth: 4,
+            strokeWidth: 3,
           },
         ],
       },
@@ -347,21 +369,22 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
         annotations: [
           {
             type: 'text',
+            fontSize: 20,
+            leader: true,
             anchor: {
-              selector: '[data-testid="app-bar"]',
-              alignX: 'left',
-              alignY: 'top',
-              dx: 24,
-              dy: 30,
+              view: [0, 1],
+              trackId: 'hg002v1.2_mat_vs_pat',
+              loc: 'chr8_PATERNAL:7,600,000',
+              fracY: 0,
             },
-            maxWidth: 640,
-            fontSize: 22,
-            text: '(2) Follow moves the paternal panel to the matching sequence, and holds it there as you pan',
+            dx: 80,
+            dy: -60,
+            text: 'Follow moved the paternal panel to the match',
           },
           {
-            type: 'circle',
+            type: 'box',
             anchor: { selector: '[data-testid="follow-synteny-toggle"]' },
-            strokeWidth: 4,
+            strokeWidth: 3,
           },
         ],
       },

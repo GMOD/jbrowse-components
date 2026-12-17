@@ -58,7 +58,7 @@ Open the track's menu from the track label, then change three settings:
 **Advanced → Edit plot...** is a second route to the `encoding.color` and
 `unit`: it shows them as text and applies edits live.
 
-<Figure caption="The volvox-sv (cram) track as a pileup, reads viewed as pairs and colored by insert size and orientation." src="/img/display_settings_url_snapshot.png" />
+<Figure caption="The volvox-sv (cram) track 250 px tall, each read on a row with its mate and colored by insert size and orientation: gray pairs are normal, red ones sit too far apart, and teal, green and purple ones face the wrong way for a normal pair." src="/img/display_settings_url_snapshot.png" />
 
 ## Read the setting names back out of the session JSON
 

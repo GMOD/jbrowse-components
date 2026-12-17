@@ -240,7 +240,7 @@ file without a defline.
 
 Type `chr7:27,110,000-27,300,000` into the location box, the _HOXA_ cluster:
 
-<Figure src="/img/chromhmm_encode_hoxa.png" caption="The nine ENCODE cell types over HOXA, one row each: HOXA is active (red, orange) in five lines, repressed (grey) in GM12878 and K562, and largely poised (magenta) in H1-hESC." />
+<Figure src="/img/chromhmm_encode_hoxa.png" caption="The nine ENCODE cell types over HOXA, one row each: HOXA is active (red, orange) in five lines, repressed (grey) in GM12878 and K562, and poised (magenta) or repressed in H1-hESC." />
 
 H1-hESC's magenta is `3_Poised_Promoter`.
 
@@ -431,7 +431,7 @@ show which tissues a cluster spans. The PAX5 figure adds `facet` with this
 Type `chr9:36,500,000-37,350,000` into the location box, _PAX5_ with about 300
 kb either side:
 
-<Figure src="/img/chromhmm.png" caption="All 127 Roadmap epigenomes over PAX5, banded by tissue group with facet. Only the B-cell rows carry transcription (green) and genic enhancers (yellow-green) across the boxed gene."/>
+<Figure src="/img/chromhmm.png" caption="All 127 Roadmap epigenomes over PAX5, banded by tissue group with facet. The B-cell rows carry transcription (green) and genic enhancers (yellow-green) the length of the boxed gene; one H9-derived neuronal row is transcribed there too, without the enhancers."/>
 
 ## Narrow the rows to fibroblasts and ES cells
 
