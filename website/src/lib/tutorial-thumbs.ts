@@ -738,7 +738,7 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     caption:
       "NA12878's reads at a one-copy deletion in EFCAB8: depth halves, and the pairs and split reads spanning it run across the gap.",
     band: [0.33, 0.86],
-    xband: [0.25, 0.7],
+    xband: [0.28, 0.705],
     position: 'center',
   },
 }
