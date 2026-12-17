@@ -206,7 +206,7 @@ so the callset records the other two as alternate alleles of one record.
 - Right-click the record at `chr5:5,379,833` and pick **Sort rows by genotype
   here**.
 
-<Figure caption="qSW5 (LOC4338011) with the callset sorted at the record upstream of the gene: blue rows have no deletion, red rows the 950 bp deletion and grey rows AGIS-1.0's 1,212 bp deletion. On the graph track, the callout marks the 766 bp path the 950 bp deletion takes." src="/img/pangenome/rice_qsw5.png" />
+<Figure caption="qSW5 (LOC4338011) with the callset sorted at the record upstream of the gene: blue rows have no deletion, red rows the 950 bp deletion and grey rows AGIS-1.0's 1,212 bp deletion. On the graph track, the callout marks the 766 bp path the 950 bp deletion takes; the 1.2 kb label beside it is the skip of AGIS-1.0's deletion." src="/img/pangenome/rice_qsw5.png" />
 
 ## Load the seed-width scan as a Manhattan track
 

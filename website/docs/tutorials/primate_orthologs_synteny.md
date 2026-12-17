@@ -306,7 +306,7 @@ halves:
 - Pick **Target sequence** in the palette button menu, which colors each ribbon
   by the chimpanzee chromosome it maps to
 
-<Figure caption="Human chr2 over chimpanzee chr12 and chr13, ribbons colored by chimpanzee chromosome." src="/img/multiway_synteny/primate_chr2_fusion.png" />
+<Figure caption="Human chr2 over chimpanzee chr12 and chr13, ribbons colored by chimpanzee chromosome. Human chr2's left arm matches chimpanzee chr12 (red) and its right arm chr13 (blue); the two meet at the fusion site near 114 Mb." src="/img/multiway_synteny/primate_chr2_fusion.png" />
 
 ## Rebuild the join over E. coli annotations
 

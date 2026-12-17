@@ -47,9 +47,12 @@ const MARKER_PANEL = [
   ['GNG11', 'chr7', 93928610],
 ] as const
 
+// The first window reaches 6 kb left of CD40LG's 3' end, not 2 kb: the row-label
+// column covers the start of the first region, and over a 4 kb window it hid
+// CD40LG's peak in the CD4 T row.
 const MARKER_PANEL_LOC = MARKER_PANEL.map(
-  ([, refName, threePrime]) =>
-    `${refName}:${threePrime - 2000}-${threePrime + 2000}`,
+  ([, refName, threePrime], i) =>
+    `${refName}:${threePrime - (i === 0 ? 6000 : 2000)}-${threePrime + 2000}`,
 ).join(' ')
 
 export const scrnaSpecs: ScreenshotSpec[] = [
@@ -78,6 +81,37 @@ export const scrnaSpecs: ScreenshotSpec[] = [
     // narrower than the 1900 it was, so the gene names read at page width
     viewportWidth: 1400,
     viewportHeight: 730,
+    // The diagonal's two ends: CD40LG in the top row, and GNG11 in the platelet
+    // row, a 100 bp bar of 10.5 CPM in a pseudobulk of few cells, drawn in the
+    // row's grey.
+    annotations: [
+      {
+        type: 'text',
+        text: 'CD4 T: CD40LG',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'pbmc5k_scrna_pseudobulk_hg38',
+          row: 'CD4 T',
+          loc: 'chrX:136,660,240',
+        },
+        dx: 150,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'Platelet: GNG11, few reads',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'pbmc5k_scrna_pseudobulk_hg38',
+          row: 'Platelet',
+          loc: 'chr7:93,928,300',
+        },
+        dx: -260,
+        dy: -10,
+      },
+    ],
   },
   // The window covers LYZ's 3' end only: over the 20 kb the Zarr covers, the
   // signal is a narrow column in white. At domainMax 2 the one-ambient-UMI

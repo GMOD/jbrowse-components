@@ -366,7 +366,7 @@ _CDR1as_ is a single-exon circle antisense to _CDR1_. Type
 JBrowse counts every lap of every read as a crossing of the back-splice, and the
 pileup shows the pieces of each read stacked over the one exon:
 
-<Figure caption="CDR1as in HEK293 isoCirc reads: the teal back-splice arc spans the one exon, and its count is laps, not reads." src="/img/circrna/cdr1as_isocirc.png" links="Open this view=circrna/cdr1as_isocirc" />
+<Figure caption="CDR1as in HEK293 isoCirc reads: the teal back-splice arc spans the one exon, and its count is laps, not reads. The 9 on its main span comes from 5 reads, one of them crossing three times." src="/img/circrna/cdr1as_isocirc.png" links="Open this view=circrna/cdr1as_isocirc" />
 
 ## Load STAR, regtools and portcullis junction tables
 

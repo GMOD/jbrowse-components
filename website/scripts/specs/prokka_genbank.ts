@@ -26,6 +26,28 @@ export const prokkaGenbankSpecs: ScreenshotSpec[] = [
       { type: 'click', selector: '[aria-label="Sequence type"]' },
       { type: 'click', text: 'Protein' },
     ],
+    // Both are the same 319 residues (Biopython on sakai.gbk.gz: the
+    // /translation equals the CDS's bases translated with table 11).
+    annotations: [
+      {
+        type: 'text',
+        text: "Prokka's /translation",
+        fontSize: 18,
+        leader: true,
+        anchor: { text: 'translation', alignX: 'left' },
+        dx: -240,
+        dy: 40,
+      },
+      {
+        type: 'text',
+        text: "JBrowse's translation: the same protein",
+        fontSize: 18,
+        leader: true,
+        anchor: { text: 'stxA_1-protein', alignX: 'left' },
+        dx: -380,
+        dy: 40,
+      },
+    ],
   },
   {
     mode: 'url',

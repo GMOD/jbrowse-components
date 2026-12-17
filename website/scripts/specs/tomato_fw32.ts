@@ -24,6 +24,16 @@ const depthCallout = (row: string, text: string): Annotation => ({
   dy: 0,
 })
 
+const laneCallout = (lane: string, loc: string, text: string): Annotation => ({
+  type: 'text',
+  text,
+  fontSize: 18,
+  leader: true,
+  anchor: { trackId: 'tomato_fw32_lanes', lane, loc },
+  dx: 230,
+  dy: 0,
+})
+
 export const tomatoFw32Specs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -40,6 +50,17 @@ export const tomatoFw32Specs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     viewportWidth: 1400,
     viewportHeight: 1150,
+    // one lane per copy count, each on the lane's last copy; a lane's `loc`
+    // is the SL4.0 column its box sits under
+    annotations: [
+      laneCallout(
+        'pimpinellifolium_LA2093',
+        'SL4.0ch03:59,245,000',
+        'one copy',
+      ),
+      laneCallout('TS-60', 'SL4.0ch03:59,245,000', 'two copies'),
+      laneCallout('M82_GCA_057925105', 'SL4.0ch03:59,268,000', 'three copies'),
+    ],
   },
   {
     mode: 'url',

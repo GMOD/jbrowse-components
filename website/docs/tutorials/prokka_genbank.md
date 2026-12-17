@@ -177,7 +177,7 @@ code in the CDS's `/transl_table`:
 }
 ```
 
-<Figure src="/img/prokka_genbank/stx_protein.png" caption="stxA_1's details: Prokka's product, Shiga toxin subunit A, its /translation, and below them the CDS's bases translated as protein." />
+<Figure src="/img/prokka_genbank/stx_protein.png" caption="stxA_1's details, Shiga toxin subunit A: Prokka's /translation and, below it, JBrowse's own translation of the CDS's bases read the same 319 residues." />
 
 ## Open pO157 in the circular view
 

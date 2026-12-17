@@ -56,6 +56,45 @@ const RMSK_CLASS_COLOR = {
   },
 }
 
+function colorByTypeSpec(name: string, legend: boolean): ScreenshotSpec {
+  return {
+    mode: 'url',
+    name,
+    url: sessionSpec(DEMO_CONFIG, {
+      sessionTracks: [
+        {
+          ...HG38_RMSK_TRACK,
+          displays: [
+            {
+              type: 'LinearBasicDisplay',
+              encoding: { color: RMSK_CLASS_COLOR },
+            },
+          ],
+        },
+      ],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr17:45,700,000-45,750,000',
+          tracks: [
+            {
+              trackId: 'rmsk_hg38_ucsc',
+              // the repeats pack into about seven rows here
+              height: 260,
+              ...(legend ? {} : { legend: { show: false } }),
+            },
+          ],
+        },
+      ],
+    }),
+    readyText: 'RepeatMasker',
+    readyTimeout: 60000,
+    viewportWidth: 1200,
+    viewportHeight: 465,
+  }
+}
+
 // Each spec applies a docs/cookbook.md recipe's exact config to a demo track, so
 // a recipe whose syntax goes stale changes its figure.
 export const cookbookSpecs: ScreenshotSpec[] = [
@@ -79,41 +118,10 @@ export const cookbookSpecs: ScreenshotSpec[] = [
     viewportHeight: 460,
   },
 
-  {
-    mode: 'url',
-    name: 'cookbook_color_by_type',
-    url: sessionSpec(DEMO_CONFIG, {
-      sessionTracks: [
-        {
-          ...HG38_RMSK_TRACK,
-          displays: [
-            {
-              type: 'LinearBasicDisplay',
-              encoding: { color: RMSK_CLASS_COLOR },
-            },
-          ],
-        },
-      ],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: 'chr17:45,700,000-45,750,000',
-          tracks: [
-            {
-              trackId: 'rmsk_hg38_ucsc',
-              // the repeats pack into about seven rows here
-              height: 260,
-            },
-          ],
-        },
-      ],
-    }),
-    readyText: 'RepeatMasker',
-    readyTimeout: 60000,
-    viewportWidth: 1200,
-    viewportHeight: 465,
-  },
+  colorByTypeSpec('cookbook_color_by_type', true),
+  // The two-ways figure's top part: the rows below it name each class in the
+  // same color, so its key only covered features.
+  colorByTypeSpec('cookbook_color_by_type_packed', false),
 
   // The figure above's data with the class as the row, in the same colors so
   // the pair reads as one dataset.
@@ -169,7 +177,7 @@ export const cookbookSpecs: ScreenshotSpec[] = [
   {
     mode: 'compose',
     name: 'cookbook_color_by_type_two_ways',
-    parts: ['cookbook_color_by_type', 'cookbook_color_by_type_rows'],
+    parts: ['cookbook_color_by_type_packed', 'cookbook_color_by_type_rows'],
   },
 
   // The window reaches past the amylase CNV so the flat-2 flanks give every

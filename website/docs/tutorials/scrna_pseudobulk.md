@@ -362,13 +362,14 @@ Set three things in the `subadapters` list from the single-cell object:
 Marker genes, one per cell type, open side by side: _CD40LG_, _LINC02446_,
 _SPON2_, _CD22_, _S100A12_, _HES4_, _ENHO_, _LRRC26_ and _GNG11_. 10x 3' kits
 sequence the 3' end of each transcript, so coverage is a spike near the
-polyadenylation site. Type each gene's 3' end into the location box:
+polyadenylation site. Type each gene's 3' end into the location box; the first
+window reaches further left, since the row labels cover the start of the view:
 
 ```text
-chrX:136,658,390-136,662,390 chr12:10,556,794-10,560,794 chr4:1,164,931-1,168,931 chr19:35,345,361-35,349,361 chr1:153,371,710-153,375,710 chr1:996,963-1,000,963 chr9:34,519,042-34,523,042 chr9:137,166,757-137,170,757 chr7:93,926,610-93,930,610
+chrX:136,654,390-136,662,390 chr12:10,556,794-10,560,794 chr4:1,164,931-1,168,931 chr19:35,345,361-35,349,361 chr1:153,371,710-153,375,710 chr1:996,963-1,000,963 chr9:34,519,042-34,523,042 chr9:137,166,757-137,170,757 chr7:93,926,610-93,930,610
 ```
 
-<Figure caption="The per-cell-type BigWigs as one MultiQuantitativeTrack over the nine marker loci, in the order of the rows they mark, so the tallest peaks run down a diagonal: each marker peaks highest in its own cell type's row." src="/img/scrna/marker_panel.png" />
+<Figure caption="The per-cell-type BigWigs as one MultiQuantitativeTrack over the nine marker loci, in the order of the rows they mark. The tallest peaks run down a diagonal, from CD40LG in the CD4 T row to GNG11 in the platelet row, where few cells give a thin grey spike." src="/img/scrna/marker_panel.png" />
 
 ## Add one row per cell from a Zarr store {#per-cell-coverage-rows-from-a-zarr-store}
 

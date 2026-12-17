@@ -99,8 +99,30 @@ const csrGraphSpec: ScreenshotSpec = {
       0,
       -60,
     ),
-    csrGraphCallout(CSR_D_NODE, 'CSR-D: skips 1.5 kb, holds 22 bp', 0, 90),
+    // Micro-Tom's allele spans 1,464 bp of the bubble (60,716,919-60,718,383)
+    // and CSR-D holds 22 bp in its place: 1.4 kb lost, as the page and the
+    // stack below say. The bubble's 1,526 bp is its longest allele, not
+    // Micro-Tom's.
+    csrGraphCallout(CSR_D_NODE, 'CSR-D: 22 bp in place of 1.4 kb', 0, 90),
   ],
+}
+
+function stm3Callout(row: number, text: string, loc?: string): Annotation {
+  const { assembly } = SB1_ROWS[row]!
+  return {
+    type: 'text',
+    text,
+    fontSize: 18,
+    leader: true,
+    anchor: {
+      view: [0, row],
+      trackId: `tomato_liftoff_${assembly}`,
+      feature: 'STM3',
+      ...(loc ? { loc } : {}),
+    },
+    dx: 150,
+    dy: 30,
+  }
 }
 
 // geneHeight shortens the rows where each holds one row of genes; sb1's rows
@@ -212,5 +234,14 @@ export const pangenomeTomatoSpecs: ScreenshotSpec[] = [
       },
     ],
   }),
-  stackSpec('sb1', SB1_ROWS),
+  // One callout per STM3 count, each on a copy the row's Liftoff placed
+  // (Micro-Tom's matches TS-60's one); a `loc` picks one copy where a row
+  // has several.
+  stackSpec('sb1', SB1_ROWS, {
+    annotations: [
+      stm3Callout(1, 'one STM3'),
+      stm3Callout(2, 'two STM3 copies', 'chr1:80,049,700'),
+      stm3Callout(3, 'three STM3 copies', 'chr1:80,788,400'),
+    ],
+  }),
 ]

@@ -95,15 +95,20 @@ export const circrnaSpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('pileup-display'),
     viewportHeight: 900,
-    // the teal back-splice runs the whole exon, over the purple splices
+    // The teal back-splice runs the whole exon, over the purple splices. Each
+    // exact span is its own arc, and the reads' ends scatter, so the apex
+    // prints several counts; the leader takes the arc's left shoulder, clear
+    // of them. The main span (140,783,152-140,784,660) counts 9 crossings,
+    // from 5 reads: one read crosses 3 times, two twice, two once
+    // (samtools view of SRR10612055.slice.bam, read-adjacent segments).
     annotations: [
       arcCallout(
         'hek293_isocirc_reads',
-        'chrX:140,783,900',
-        'back-splice: counted once per lap',
-        22,
-        60,
-        110,
+        'chrX:140,783,050',
+        'back-splice: 9 laps, from 5 reads',
+        42,
+        200,
+        90,
       ),
     ],
   },

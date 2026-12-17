@@ -1063,5 +1063,48 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     viewportHeight: 1010,
     tooltip: 'hide',
+    // The skip arc has no node to name, so its callout takes the arc's apex
+    // over C4's middle by `fracY` of the graph track; the loop beside C4B is
+    // the 32.7 kb C4-CYP21-TNX module hprc_graph_anatomy names.
+    annotations: [
+      {
+        type: 'text',
+        text: 'one bubble, C4A to C4B',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hprc_minigraph_bubbles',
+          loc: 'chr6:32,022,000',
+          fracY: 0.25,
+        },
+        dx: 120,
+        dy: 50,
+      },
+      {
+        type: 'text',
+        text: 'skips a 32.7 kb C4 copy',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: SEGMENTS_TRACK,
+          loc: 'chr6:32,017,000',
+          fracY: 0.25,
+        },
+        dx: 150,
+        dy: -40,
+      },
+      {
+        type: 'text',
+        text: '32.7 kb copy GRCh38 lacks',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          graphNode: 'ins:163283873:32699:163284646+',
+          alignX: 'right',
+        },
+        dx: 160,
+        dy: 40,
+      },
+    ],
   },
 ]

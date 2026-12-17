@@ -150,13 +150,20 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
               filter: [{ field: 'type', equal: 'gene' }],
               height: 80,
             },
-            { trackId: SV_MAP_TRACK, genotypes: { show: false } },
+            // the records' labels say CN0 and DUP; the key sat on the DUP bar
+            {
+              trackId: SV_MAP_TRACK,
+              genotypes: { show: false },
+              legend: { show: false },
+            },
             ...readLanes(120, { arcs: false }),
             {
               ...CN_HEATMAP,
               height: 300,
               runClustering: true,
               rows: { axis: { tree: false } },
+              // the callout and the caption name the dark blue
+              legend: { show: false },
             },
           ],
         },
@@ -165,6 +172,50 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
     readySelector: CLUSTERED_READY,
     readyTimeout: 300000,
     viewportHeight: 1050,
+    // HG00637's reads stop at the deletion's left end (about 68,508 kb) and
+    // leave the span empty; HG00554's run across it. The clustered heatmap's
+    // top rows are the individuals with no copy.
+    annotations: [
+      {
+        type: 'text',
+        text: 'HG00637: reads stop at the ends',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg00637_cram',
+          loc: 'chr4:68,508,000',
+          fracY: 0.6,
+        },
+        dx: 160,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'HG00554: reads run through',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg00554_cram',
+          loc: 'chr4:68,560,000',
+          fracY: 0.6,
+        },
+        dx: 160,
+        dy: -45,
+      },
+      {
+        type: 'text',
+        text: 'no copy (dark blue)',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: CN_HEATMAP.trackId,
+          loc: 'chr4:68,600,000',
+          fracY: 0.03,
+        },
+        dx: 250,
+        dy: 40,
+      },
+    ],
   },
 
   {
@@ -240,10 +291,12 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
           // depth returns in view
           loc: 'chr3:162,730,000-162,930,000',
           tracks: [
+            // the records' labels say DEL; the callouts name the blue
             {
               trackId: 'hgsvc3_sv_insdel',
               filter: ['jexl:alleleLength(feature)>=5000'],
               genotypes: { show: false },
+              legend: { show: false },
               height: 90,
             },
             ...readLanes(150),
@@ -254,6 +307,7 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
               height: 300,
               runClustering: true,
               rows: { axis: { tree: false, labels: false } },
+              legend: { show: false },
             },
           ],
         },
@@ -264,6 +318,34 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
     viewportHeight: 1000,
     diffThreshold: 0.02,
     annotations: [
+      // HG00637 reads 0 inside the long allele; HG00554 reads 492 against
+      // ~1,100 over the short one (the counts above READ_TRACKS)
+      {
+        type: 'text',
+        text: 'HG00637: no reads across the long allele',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg00637_cram',
+          loc: 'chr3:162,860,000',
+          fracY: 0.6,
+        },
+        dx: -80,
+        dy: -60,
+      },
+      {
+        type: 'text',
+        text: 'HG00554: depth halves over the short one',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg00554_cram',
+          loc: 'chr3:162,818,000',
+          fracY: 0.45,
+        },
+        dx: 230,
+        dy: -50,
+      },
       {
         type: 'text',
         text: '114 kb allele on both copies',

@@ -77,7 +77,7 @@ each would make, `repFamily` among them. <!-- menu-path-ok -->
 
 <Video src="/media/repeats/painting_display_switch.mp4" caption="The RepeatMasker track from one packed row to a labelled row per class: the track menu's Display types, and the multi-row display with one row per repeat class." />
 
-<Figure caption="Top: RepeatMasker colored by repClass, packed, where the classes interleave and their labels crowd. Bottom: the same track with one row per repClass, where each class reads at a glance and SINEs are the most numerous in this window." src="/img/cookbook_color_by_type_two_ways.png"/>
+<Figure caption="Top: RepeatMasker colored by repClass, packed, where the classes interleave and their labels crowd. Bottom: the same track with one row per repClass, named in the same colors, where each class reads at a glance and SINEs are the most numerous in this window." src="/img/cookbook_color_by_type_two_ways.png"/>
 
 ## Pin row order and colors in a track config
 

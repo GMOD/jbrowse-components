@@ -174,18 +174,20 @@ export const readMarksSpecs: ScreenshotSpec[] = [
         },
         dx: -80,
       },
+      // on EFCAB8's bar in the counts track, the "short bar" the caption names;
+      // the label sits between the two tracks, right of the centromere's bars
       {
         type: 'text',
         text: 'EFCAB8: one copy deleted',
         fontSize: 18,
         leader: true,
         anchor: {
-          trackId: 'na12878_chr20_pairs',
+          trackId: 'na12878_chr20_pair_counts',
           loc: 'chr20:32,937,600',
-          fracY: 0.75,
+          fracY: 0.7,
         },
-        dx: 200,
-        dy: -60,
+        dx: 60,
+        dy: -75,
       },
       {
         type: 'text',

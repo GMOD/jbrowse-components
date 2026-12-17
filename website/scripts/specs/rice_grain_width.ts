@@ -183,6 +183,19 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
         80,
         0,
       ),
+      // the same band at the lead's column, where the sort puts the alt
+      // (blue) rows on top: the tint strip's order follows it
+      callout(
+        {
+          trackId: 'rice_gse5_3k',
+          row: 'XI-3',
+          loc: 'chr5:5,384,075',
+          fracY: 0.2,
+        },
+        "lead's alt rows (blue) sorted up",
+        150,
+        30,
+      ),
     ],
   },
 ]

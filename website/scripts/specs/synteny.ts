@@ -1675,7 +1675,38 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
-    viewportHeight: 820,
+    // 80px under the last lane holds the two callouts, which point up at the
+    // S. flexneri lane: gnd, the last gene every lane shares, and the
+    // serotype genes after it. A lane's `loc` is the view's column.
+    viewportHeight: 900,
+    annotations: [
+      {
+        type: 'text',
+        text: 'his to gnd: the same genes in every lane',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'ecoli_orthologs',
+          lane: 'Sflexneri_301',
+          loc: 'NC_000913.3:2,099,400',
+        },
+        dx: 0,
+        dy: 85,
+      },
+      {
+        type: 'text',
+        text: 'after gnd: genes differ by serotype',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'ecoli_orthologs',
+          lane: 'Sflexneri_301',
+          loc: 'NC_000913.3:2,102,500',
+        },
+        dx: 330,
+        dy: 85,
+      },
+    ],
   },
 
   // The human chromosome 2 fusion site (IJdo et al. 1991) sits in the gap near
@@ -1989,6 +2020,29 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     viewportHeight: 1040,
+    // syri.paf's two longest INV records in these bands: Col-0 Chr4
+    // 1,612,605-2,782,621 against Ler, and Kyo Chr3 2,865,972-5,267,990
+    // against Sha. Each leader leaves its row's ruler for the band below.
+    annotations: [
+      {
+        type: 'text',
+        text: "Col-0's Chr4 inversion",
+        fontSize: 18,
+        leader: true,
+        anchor: { view: [0, 0], loc: 'Chr4:2,200,000', fracY: 1 },
+        dx: 170,
+        dy: 70,
+      },
+      {
+        type: 'text',
+        text: "Sha's Chr3 inversion",
+        fontSize: 18,
+        leader: true,
+        anchor: { view: [0, 4], loc: 'Chr3:4,000,000', fracY: 1 },
+        dx: 170,
+        dy: 70,
+      },
+    ],
   },
 
   {

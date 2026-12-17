@@ -300,7 +300,7 @@ from reads at the two codons Liu et al. name:
 }
 ```
 
-<Figure src="/img/soybean/rhg4.png" caption="Peking's two Rhg4 copies over Williams 82's one, then Rhg4 read depth in the Rhg1 rows' order, with most single-copy lines hidden. Peking-type rows (blue strip) that carry Rhg4-a (black strip) read extra Rhg4 depth." />
+<Figure src="/img/soybean/rhg4.png" caption="Peking's two Rhg4 copies over Williams 82's one, then Rhg4 read depth in the Rhg1 rows' order, with most single-copy lines hidden. Peking-type rows (blue strip) that carry Rhg4-a (black strip) read extra Rhg4 depth, darker orange for more copies." />
 
 15 of the 23 called Peking-type rows carry Rhg4-a; no PI 88788-type row does.
 

@@ -65,8 +65,10 @@ const TCGA_BRCA_RECURRENCE_BY_SUBTYPE_TRACK = pageTrack(
   'tcga_brca_cnv_recurrence_by_subtype',
 )
 
-// TreeSidebar mounts its dendrogram only once clustering has finished.
-const CLUSTERED = '[data-testid="tree_sidebar_dendrogram"]'
+// The chrome publishes `data-clustered` once the clustered frame paints. The
+// figures hide the tree: its gutter is drawn over the first locus, which at
+// genome scale is chr1p and on chr17 its first 4 Mb.
+const CLUSTERED = `${displayPainted('mark-display')}[data-clustered="true"]`
 
 // The clustering tour films the ERBB2 window, since whole-genome is too heavy to
 // software-rasterize per frame. `runClustering` stays absent: the tour starts
@@ -248,7 +250,7 @@ export const tcgaSpecs: ScreenshotSpec[] = [
               trackId: 'tcga_brca_cnv',
               height: 760,
               runClustering: true,
-              rows: { axis: { tree: true } },
+              rows: { axis: { tree: false } },
             },
           ],
         },
@@ -305,7 +307,10 @@ export const tcgaSpecs: ScreenshotSpec[] = [
               height: 700,
               runClustering: true,
               clusterRegion: '17:39,000,000-40,500,000',
-              rows: { axis: { tree: true } },
+              rows: { axis: { tree: false } },
+              // the callouts name the three colors the claim reads; the key
+              // sat on the amplified rows' 17q end
+              legend: { show: false },
             },
           ],
         },
@@ -316,10 +321,13 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     viewportWidth: 1500,
     viewportHeight: 1024,
     diffThreshold: 0.02,
+    // Clustered on the ERBB2 window, the stack runs top down: the amplified
+    // group (dark red at ERBB2), a whole-17q gain group (orange), then a loss
+    // group (light blue) across 17p and most of 17q.
     annotations: [
       {
         type: 'text',
-        text: 'amplified',
+        text: 'amplified at ERBB2 (dark red)',
         leader: true,
         anchor: {
           trackId: 'tcga_brca_cnv',
@@ -328,6 +336,30 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         },
         dx: 160,
         dy: 60,
+      },
+      {
+        type: 'text',
+        text: '17q gained (orange)',
+        leader: true,
+        anchor: {
+          trackId: 'tcga_brca_cnv',
+          loc: '17:60,000,000',
+          fracY: 0.17,
+        },
+        dx: 120,
+        dy: 70,
+      },
+      {
+        type: 'text',
+        text: 'lost (blue)',
+        leader: true,
+        anchor: {
+          trackId: 'tcga_brca_cnv',
+          loc: '17:12,000,000',
+          fracY: 0.27,
+        },
+        dx: 80,
+        dy: 80,
       },
     ],
   },
@@ -444,6 +476,9 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     url: mutationFigure({
       loc: '3:179,148,000-179,240,500',
       section: SUBTYPE_SECTION,
+      // the band strip names the subtypes and the claim reads no impact
+      // color; the key covered the end of the connector fan
+      displayOverrides: { legend: { show: false } },
     }),
     readySelector: MATRIX_DONE,
     readyTimeout: 180000,
@@ -453,11 +488,10 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     viewportWidth: 1500,
     viewportHeight:
       MATRIX_ROWS_HEIGHT + LINE_ZONE_HEIGHT + MATRIX_CHROME_HEIGHT,
-    // A locus anchors at its genomic x, not its matrix column, so each leader
-    // names the apex of the codon's connector fan, at the matrix track's top,
-    // and the fan leads on to the column; the labels sit in the MANE lane's
-    // empty band under the transcript. H1047R has 131 calls (87 HR+/HER2-), E545K 67 (45); no call lies
-    // 3' of H1047R, so its column is the matrix's last.
+    // A `row` with a `loc` lands on the record's matrix column, so each leader
+    // names the hotspot's column at the top of the HR+/HER2- band and the label
+    // sits up in the connector zone. H1047R has 131 calls (87 HR+/HER2-),
+    // E545K 67 (45).
     annotations: [
       {
         type: 'text',
@@ -465,11 +499,12 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'tcga_brca_mutations',
+          row: 'HR+/HER2-',
           loc: '3:179,234,297',
           fracY: 0,
         },
-        dx: 80,
-        dy: -50,
+        dx: -90,
+        dy: -60,
       },
       {
         type: 'text',
@@ -477,11 +512,12 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'tcga_brca_mutations',
+          row: 'HR+/HER2-',
           loc: '3:179,218,303',
           fracY: 0,
         },
-        dx: -80,
-        dy: -50,
+        dx: -90,
+        dy: -60,
       },
     ],
   },

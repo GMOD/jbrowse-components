@@ -599,7 +599,14 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     url: hbbSession({
       tracks: [
         HBB_GENE_TRACK,
-        { ...KG_SORTED, height: 560, rows: { step: 2 } },
+        // the caption and the callouts decode the blues; the key sat on the
+        // deletion records' right ends
+        {
+          ...KG_SORTED,
+          height: 560,
+          rows: { step: 2 },
+          legend: { show: false },
+        },
       ],
       sessionTracks: [KG_TRACK],
       genomeOnly: true,
@@ -819,7 +826,29 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     viewportWidth: 1900,
     viewportHeight: 1040,
     actions: hoverCodon(KRAS_G12),
-    annotations: [residueCallout('Cys12 beside sotorasib', 'A:12', 160, 260)],
+    // One callout per pane the hover lights: the codon on the gene, its
+    // alignment column, the residue on 6OIM.
+    annotations: [
+      codonCallout(
+        'Codon 12 on the gene',
+        HG38_GENES,
+        'KRAS',
+        KRAS_G12,
+        HOTSPOT_FONT_SIZE,
+      ),
+      {
+        type: 'text',
+        text: 'its alignment column',
+        fontSize: HOTSPOT_FONT_SIZE,
+        leader: true,
+        // the alignment's own G12 chip; the gene track and the protein
+        // header name G12 too
+        anchor: { view: 1, text: 'G12', alignY: 'bottom' },
+        dx: 200,
+        dy: 120,
+      },
+      residueCallout('Cys12 beside sotorasib', 'A:12', 160, 260),
+    ],
   },
   {
     mode: 'url',

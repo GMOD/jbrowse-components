@@ -277,7 +277,9 @@ dN/dS. The build script's default session is the same view.
 <Figure caption="The session zoomed to 600 kb around LYZ, each ribbon an ortholog pair colored by dN/dS. LYZ is the one orange ribbon among blue neighbours." src="/img/selection_pressure/lysozyme.png" />
 
 Messier and Stewart (1997) found an adaptive episode in lysozyme on the lineage
-leading to the common ancestor of the hominoids.
+leading to the common ancestor of the hominoids. This one pair is weak evidence
+of it: _LYZ_'s dN/dS of 1.56 rests on 3.5 synonymous changes, and its Fisher p
+is 0.80.
 
 Click a ribbon for its synonymous count and Fisher p in the detail panel.
 

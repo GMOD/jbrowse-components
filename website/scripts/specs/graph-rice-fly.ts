@@ -385,13 +385,23 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         "1,212 bp deletion, AGIS-1.0's",
         300,
       ),
-      graphCallout(
-        rice,
-        'ins:98372:766:98374',
-        "the 950 bp deletion's path",
-        200,
-        70,
-      ),
+      // the head stops at the path's lower edge, so the dark path stays in
+      // view; the app's "1.2 kb" beside it labels the skip AGIS-1.0's 1,212
+      // bp deletion takes (284387 and 284388, 445 + 766 bp)
+      {
+        ...graphCallout(
+          rice,
+          'ins:98372:766:98374',
+          '950 bp deletion: this 766 bp path',
+          -200,
+          80,
+        ),
+        anchor: {
+          trackId: rice.graph,
+          graphNode: 'ins:98372:766:98374',
+          alignY: 'bottom',
+        },
+      },
     ],
   }),
   // Kasalath and PI653432 carry the 88.9 and 66.2 kb insertions, each holding

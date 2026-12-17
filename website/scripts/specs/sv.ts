@@ -1256,6 +1256,9 @@ export const svSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'chr10',
     readyTimeout: 60000,
+    // the page's prose turns the center line on; its position chip sat on the
+    // pileup
+    hideSelectors: ['[data-testid="centerline_text"]'],
     // Sorted by base at the deletion, so the reads carrying it stack on top
     // and the reads running through it sit under them.
     annotations: [

@@ -5,6 +5,7 @@ import { pageTrack } from './pageTrack.ts'
 
 import type {
   ActionAnchor,
+  Annotation,
   ScreenshotAction,
   ScreenshotSpec,
 } from '../screenshot-spec-types.ts'
@@ -46,6 +47,16 @@ const depthSession = (depthHeight: number) =>
   })
 
 const DEPTH_READY = displayPainted('mark-display')
+
+const typeCallout = (row: string, text: string): Annotation => ({
+  type: 'text',
+  text,
+  fontSize: 18,
+  leader: true,
+  anchor: { trackId: DEPTH_ID, row, alignX: 'left', dx: 8 },
+  dx: 300,
+  dy: 0,
+})
 
 const openSortMenu: ScreenshotAction[] = [
   { type: 'hover', anchor: SORT_COLUMN },
@@ -117,6 +128,14 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
       ...openSortMenu,
       { type: 'click', text: SORT_ITEM },
       { type: 'waitForAppSettled' },
+    ],
+    // Each leader ends at its row's left edge, on the Type strip; the rows'
+    // types are soybean_rhg1_rows.tsv's, Jack 11 copies, Peking 3, Williams
+    // 82 the reference's one.
+    annotations: [
+      typeCallout('Jack (PRJNA503613)', 'PI 88788 type (purple): most copies'),
+      typeCallout('Peking (Valliyodan 2016)', 'Peking type (blue): three'),
+      typeCallout('Williams 82 (PRJNA343259)', 'single copy'),
     ],
   },
 
@@ -191,7 +210,13 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
                 { trackId: 'soybean_rhg4_copies_Wm82', height: 30 },
                 { trackId: 'soybean_rhg4_genes', height: 60 },
                 { trackId: 'soybean_scn_kasp', height: 30 },
-                { trackId: 'soybean_rhg4_depth', height: 740 },
+                // the caption names the strips' and the cells' colors; the
+                // key covered the right flank's cells
+                {
+                  trackId: 'soybean_rhg4_depth',
+                  height: 740,
+                  legend: { show: false },
+                },
               ],
             },
           ],
