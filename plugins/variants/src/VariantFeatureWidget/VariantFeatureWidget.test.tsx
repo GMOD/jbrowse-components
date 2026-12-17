@@ -274,8 +274,8 @@ test('draws a <CNV:TR> record as a tandem repeat panel', async () => {
   expect(getByText('HG00128#2')).toBeTruthy()
 })
 
-test('the reference allele line is painted over the bars', async () => {
-  const { findByTestId, getByTestId, getAllByTestId } = renderWidget({
+test('the reference allele line is painted over the bars, under the readouts', async () => {
+  const { findByTestId, getAllByTestId } = renderWidget({
     uniqueId: 'kiv2-reference',
     refName: 'chr6',
     start: 160616002,
@@ -285,18 +285,19 @@ test('the reference allele line is painted over the bars', async () => {
     INFO: { SVLEN: [30], RN: [1], RUS: ['ACGTACGTAC'], RUC: [3], RB: [30] },
     samples: { HG00128: { GT: ['1|0'] } },
   })
-  await findByTestId('tandem-repeat-view')
-  const reference = getByTestId('tandem-repeat-reference')
+  const plot = await findByTestId('tandem-repeat-view')
+  const reference = plot.querySelector(
+    '[data-testid="tandem-repeat-reference"]',
+  )!
   const rows = getAllByTestId('tandem-repeat-row')
-  // SVG paints in document order: the line has to follow every row
-  expect(
-    rows.every(
-      row =>
-        row.compareDocumentPosition(reference) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ),
-  ).toBe(true)
-  expect(reference.getAttribute('stroke-dasharray')).toBeNull()
+  const readouts = getAllByTestId('tandem-repeat-readout')
+  expect(readouts).toHaveLength(rows.length)
+  // SVG paints in document order: the line follows every row's bars and
+  // precedes every readout
+  const follows = (a: Element, b: Element) =>
+    (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+  expect(rows.every(row => follows(row, reference))).toBe(true)
+  expect(readouts.every(text => follows(reference, text))).toBe(true)
 })
 
 test('a <CNV:TR> record with RUNAME labels its units by name', async () => {

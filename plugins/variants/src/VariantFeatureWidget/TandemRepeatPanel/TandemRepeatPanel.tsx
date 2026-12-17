@@ -49,6 +49,42 @@ function unitColor(unit: number) {
   return UNIT_COLORS[unit % UNIT_COLORS.length]!
 }
 
+// Black clears 4.6:1 on every unit color and on NO_RUNS, in either theme; the
+// white halo carries it over a dark theme's paper, where black is 1.1:1
+const REFERENCE_INK = '#000'
+const REFERENCE_HALO = '#fff'
+
+const ReferenceLine = observer(function ReferenceLine({
+  x,
+  y1,
+  y2,
+}: {
+  x: number
+  y1: number
+  y2: number
+}) {
+  return (
+    <g data-testid="tandem-repeat-reference" pointerEvents="none">
+      <line
+        x1={x}
+        x2={x}
+        y1={y1}
+        y2={y2}
+        stroke={REFERENCE_HALO}
+        strokeWidth={3.5}
+      />
+      <line
+        x1={x}
+        x2={x}
+        y1={y1}
+        y2={y2}
+        stroke={REFERENCE_INK}
+        strokeWidth={1.5}
+      />
+    </g>
+  )
+})
+
 const swatch = { width: 18, height: BAR_PX - 4, borderRadius: 2 }
 const legendRow = {
   display: 'flex',
@@ -67,7 +103,6 @@ const Legend = observer(function Legend({
   alleles: RepeatAllele[]
   referenceBp: number
 }) {
-  const palette = usePalette()
   const unstated = alleles.some(a => !a.runs)
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px' }}>
@@ -101,14 +136,7 @@ const Legend = observer(function Legend({
       ) : null}
       <div style={legendRow}>
         <svg width={18} height={BAR_PX}>
-          <line
-            x1={9}
-            x2={9}
-            y1={0}
-            y2={BAR_PX}
-            stroke={palette.text.primary}
-            strokeWidth={1.5}
-          />
+          <ReferenceLine x={9} y1={0} y2={BAR_PX} />
         </svg>
         <span>reference allele · {formatBp(referenceBp)}</span>
       </div>
@@ -232,12 +260,41 @@ const Row = observer(function Row({
             />
           ))
         : null}
-      {labelled ? (
-        <text x={X(allele.bp) + 6} y={y + 4} fontSize={11} fill={text}>
-          {readout(allele, referenceBp, unit)}
-        </text>
-      ) : null}
     </g>
+  )
+})
+
+// A row's length readout, drawn in a pass after the reference line so the line
+// crosses the bars but not the text. Clicks fall through to the row beneath.
+const RowReadout = observer(function RowReadout({
+  allele,
+  repeat,
+  y,
+  X,
+  text,
+  referenceBp,
+  dimmed,
+}: {
+  allele: RepeatAllele
+  repeat: TandemRepeat
+  y: number
+  X: (bp: number) => number
+  text: string
+  referenceBp: number
+  dimmed: boolean
+}) {
+  return (
+    <text
+      data-testid="tandem-repeat-readout"
+      x={X(allele.bp) + 6}
+      y={y + 4}
+      fontSize={11}
+      fill={text}
+      opacity={dimmed ? 0.3 : 1}
+      pointerEvents="none"
+    >
+      {readout(allele, referenceBp, repeat.unitLength)}
+    </text>
   )
 })
 
@@ -392,17 +449,29 @@ const TandemRepeatView = observer(function TandemRepeatView({
               }
             />
           ))}
-          {/* after the rows, so the bars it crosses do not hide it */}
-          <line
-            data-testid="tandem-repeat-reference"
-            x1={X(referenceBp)}
-            x2={X(referenceBp)}
+          {/* over the bars, under the readouts */}
+          <ReferenceLine
+            x={X(referenceBp)}
             y1={AXIS_PX - 3}
             y2={height - PAD / 2}
-            stroke={text}
-            strokeWidth={1.5}
-            pointerEvents="none"
           />
+          {labelled
+            ? rows.map((allele, i) => (
+                <RowReadout
+                  // eslint-disable-next-line @eslint-react/no-array-index-key -- nothing makes a row label unique
+                  key={`${allele.label}-${i}`}
+                  allele={allele}
+                  repeat={repeat}
+                  y={AXIS_PX + i * rowPx + rowPx / 2}
+                  X={X}
+                  text={text}
+                  referenceBp={referenceBp}
+                  dimmed={
+                    selectedAlt !== null && allele.altIndex !== selectedAlt
+                  }
+                />
+              ))
+            : null}
         </svg>
         {undrawn > 0 ? (
           <Typography variant="caption" component="div">
