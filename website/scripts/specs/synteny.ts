@@ -2630,6 +2630,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
       {
         type: 'box',
         strokeWidth: 3,
+        // flush to the row, clear of the next row's axis label
+        pad: 0,
         anchor: { view: 0, vLoc: 'chr3_chr13_hap1' },
       },
       {

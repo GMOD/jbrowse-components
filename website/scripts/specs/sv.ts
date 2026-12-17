@@ -717,8 +717,8 @@ export const svSpecs: ScreenshotSpec[] = [
               facet: 'svKind',
               junctions: { show: false },
               legend: { show: true },
-              // The four bands' own stack. A taller box pads the frame from
-              // inside, which neither size report sees.
+              // Taller than the four bands' stack; the frame below cuts it
+              // under the "No SV evidence" band.
               height: 800,
             },
           ],
@@ -727,14 +727,13 @@ export const svSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'HG02768',
     readyTimeout: 60000,
-    // A shorter frame drops the "No SV evidence" band at the bottom.
+    // Ends under the "No SV evidence" band; a shorter frame cuts it.
     viewportHeight: 950,
     annotations: [
       {
         type: 'text',
-        text: 'same-strand pairs across each end of the inversion',
+        text: 'inversion: same-strand pairs',
         fontSize: 18,
-        maxWidth: 300,
         leader: true,
         anchor: {
           trackId: 'HG02768.final',
@@ -983,9 +982,12 @@ export const svSpecs: ScreenshotSpec[] = [
         text: 'SV_20: the chr3–chr13 translocation',
         fontSize: 20,
         leader: true,
-        anchor: { text: 'SV_20', alignX: 'right' },
-        dx: 280,
-        dy: -60,
+        // along the grid line under SV_20's row, so neither the shaft nor the
+        // head lands on a cell's text
+        anchor: { text: 'SV_20', alignX: 'right', alignY: 'bottom' },
+        strokeWidth: 3,
+        dx: 270,
+        dy: 0,
       },
     ],
   },
@@ -1043,7 +1045,9 @@ export const svSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'GRCh38_GIABv3',
-          loc: 'chr3:139,970,000-140,005,000',
+          // SV_20 clear of the track-name column, so its box strikes no label;
+          // the slice runs 139,930,000-140,010,000
+          loc: 'chr3:139,962,000-140,004,000',
           trackLabels: 'offset',
           tracks: [
             {
@@ -1466,15 +1470,14 @@ export const svSpecs: ScreenshotSpec[] = [
   // run sets --cnv-filter-length=50000), and Wakhan's 50 kb segmentation holds
   // the arm state. DRAGEN's label is split() off the record ID.
   //
-  // 70 kb, inside the demo read slice (chr9:21,920,000-22,000,000), so the
-  // tumour reads show the deletion the callsets are judged on.
+  // No reads: driver_cdkn2a_deletion shows them over the same window, and this
+  // figure's claim is which callsets call the deletion.
   {
     mode: 'url',
     name: 'sv_cgiab/cnv_callset_comparison',
     url: sessionSpec(CGIAB_CONFIG, {
       sessionTracks: [
         HG008_DEPTH_TRACK,
-        HG008_T_READS_CDKN2A_TRACK,
         cgiabPageTrack('hg008t_nygc_cnv', 'cnv'),
         cgiabPageTrack('hg008t_dragen_cnv', 'cnv'),
         cgiabPageTrack('hg008t_wakhan_hifi_hic', 'cnv'),
@@ -1501,7 +1504,6 @@ export const svSpecs: ScreenshotSpec[] = [
               },
               height: 90,
             },
-            splitReadsLane('hg008_t_reads_cdkn2a', 230),
             { ...benchmarkCnvLane(), height: 70 },
             {
               trackId: 'hg008t_nygc_cnv',
@@ -1528,7 +1530,7 @@ export const svSpecs: ScreenshotSpec[] = [
     readyText: 'chr9',
     readyTimeout: 180000,
     viewportWidth: 1500,
-    viewportHeight: 1115,
+    viewportHeight: 885,
     annotations: [
       {
         type: 'text',

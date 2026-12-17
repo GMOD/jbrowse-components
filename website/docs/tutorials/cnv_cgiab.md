@@ -298,10 +298,10 @@ We'll load the depth as bars:
 
 To compare the depth with the callsets, give it a fixed axis from **Y axis... →
 Min** and **Max**, so a halving in depth shows as a lower level. Open
-`chr9:21,925,000-21,995,000`, around _CDKN2A_, with the depth and the tumor
-reads (the `hg008_t_reads_cdkn2a` track below) above the four CNV callsets:
+`chr9:21,925,000-21,995,000`, around _CDKN2A_, with the depth above the four CNV
+callsets:
 
-<Figure caption="The tumor has no reads over a 20 kb deletion at CDKN2A; split reads jump it. The benchmark and NYGC call the deletion, DRAGEN and Wakhan do not." src="/img/sv_cgiab/cnv_callset_comparison.png" />
+<Figure caption="The tumor's depth falls to zero over a 20 kb deletion at CDKN2A. The benchmark and NYGC call it, DRAGEN and Wakhan do not; the CDKN2A figure below shows the reads." src="/img/sv_cgiab/cnv_callset_comparison.png" />
 
 **B-allele frequency** (BAF) is the fraction of tumor reads with the alternate
 allele, drawn unfolded. A balanced region is one band at 0.5, and a region with
@@ -498,15 +498,11 @@ with split reads in a section of their own:
   "name": "HG008-T PacBio HiFi reads",
   "uri": "https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.demo_slices.bam",
   "assemblyNames": ["GRCh38_GIABv3"],
-  "displayDefaults": {
-    "unit": "chain",
-    "facet": "split",
-    "readConnections": { "show": true }
-  }
+  "displayDefaults": { "unit": "chain", "facet": "split" }
 }
 ```
 
-<Figure caption="The tumor has no reads over 20 kb that takes two of CDKN2A's three exons, while the normal's coverage is flat; the tumor's split reads join the two sides." src="/img/sv_cgiab/driver_cdkn2a_deletion.png" />
+<Figure caption="The tumor has no reads over a 20 kb deletion that takes two of CDKN2A's three exons, while the normal's coverage is flat; the tumor's split reads join the two sides." src="/img/sv_cgiab/driver_cdkn2a_deletion.png" />
 
 ### Separate two kinds of LOH on chromosome 17
 
@@ -532,7 +528,7 @@ Navigate to _SMAD4_ on chr18. The copy-ratio track fills one color above its
 `origin` of 0 and another below, on a symmetric axis, so a step down and a step
 up fill equally.
 
-<Figure caption="Chromosome 18 from 28.5 Mb to its end, SMAD4 included: the tumor's coverage falls below the normal's and the BAF splits to 0 and 1, one copy lost with LOH." src="/img/sv_cgiab/driver_smad4_loh.png" />
+<Figure caption="18q holds one copy (CN 1) from about 28.5 Mb to the end, SMAD4 included: there the tumor's coverage falls below the normal's and the BAF splits to 0 and 1, LOH." src="/img/sv_cgiab/driver_smad4_loh.png" />
 
 ## Reproduce it end to end
 

@@ -190,7 +190,7 @@ them:
 Severus and DRAGEN are indexed VCFs with a record at each breakend, so they load
 with no display settings:
 
-```json addtrack config=https://jbrowse.org/demos/cgiab/config.json loc=chr3:139,970,000-140,005,000
+```json addtrack config=https://jbrowse.org/demos/cgiab/config.json loc=chr3:139,962,000-140,004,000
 {
   "type": "VariantTrack",
   "trackId": "hg008t_severus_sv",
@@ -203,7 +203,7 @@ with no display settings:
 }
 ```
 
-```json addtrack config=https://jbrowse.org/demos/cgiab/config.json loc=chr3:139,970,000-140,005,000
+```json addtrack config=https://jbrowse.org/demos/cgiab/config.json loc=chr3:139,962,000-140,004,000
 {
   "type": "VariantTrack",
   "trackId": "hg008t_dragen_sv",
@@ -221,7 +221,7 @@ with no display settings:
 The minda ensemble callset is a plain VCF, so
 [`VcfAdapter`](/docs/config/vcfadapter) loads it whole, with no index:
 
-```json addtrack config=https://jbrowse.org/demos/cgiab/config.json loc=chr3:139,970,000-140,005,000
+```json addtrack config=https://jbrowse.org/demos/cgiab/config.json loc=chr3:139,962,000-140,004,000
 {
   "type": "VariantTrack",
   "trackId": "hg008t_minda_sv",
@@ -264,7 +264,7 @@ no index, and serves it to a variant track:
 }
 ```
 
-Open `chr3:139,970,000-140,005,000` with the five callsets loaded. JBrowse draws
+Open `chr3:139,962,000-140,004,000` with the five callsets loaded. JBrowse draws
 a link whose other breakend lies outside the view as a short stem, as for both
 NYGC records below. The figure also shows the HiFiCNV depth, which
 [part 2](/docs/tutorials/cnv_cgiab#building-depth-per-bin-and-b-allele-frequency-tracks)
@@ -399,7 +399,8 @@ clinical significance, served by UCSC as a bigBed:
 }
 ```
 
-At SV_85 it holds no CNV shorter than the filter's 50 kb.
+The ClinVar CNV track holds none under 50 kb at SV_85, so the figure leaves it
+out.
 
 <Figure caption="Searching the SV inspector for SV_85 leaves one row; its location link opens the 1.8 kb deletion over CUZD1 in a linear genome view." src="/img/sv_cgiab/deletion_sv_inspector_search.png" />
 

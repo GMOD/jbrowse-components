@@ -257,8 +257,9 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   },
   sv_visualization_cgiab: {
     // The split reads at both breakends with the arcs joining them, over the
-    // ribbons crossing into the fused scaffold. The frame clears every callout,
-    // which sit along the left edge, the top and the bottom.
+    // ribbons crossing into the fused scaffold. The frame keeps one callout
+    // whole, the junction's ("the same reads run unbroken on hap1"), and
+    // clears the breakend callouts at the top and the row label at the left.
     src: 'sv_cgiab/junction_synteny.png',
     caption:
       'PacBio HiFi split reads at a chr13-chr3 translocation in the HG008 tumor, on GRCh38 and on the tumor assembly.',
