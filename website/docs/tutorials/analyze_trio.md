@@ -81,6 +81,7 @@ script fetches everything itself.
 | The 1000 Genomes pedigree, which names each sample's parents | [20130606_g1k_3202_samples_ped_population.txt](https://jbrowse.org/demos/kgp-trio/20130606_g1k_3202_samples_ped_population.txt)               |
 | The child's (HG02024) high-coverage CRAM                     | [HG02024.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988976/HG02024.final.cram) |
 | The mother's (HG02025) high-coverage CRAM                    | [HG02025.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242042/HG02025.final.cram)                        |
+| The father's (HG02026) high-coverage CRAM                    | [HG02026.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242041/HG02026.final.cram)                        |
 
 </details>
 
@@ -209,8 +210,9 @@ the reads show which call is wrong.
   site's other INFO fields and each sample's genotype.
 
 The reads show which call at a flagged site is wrong. The child has a
-high-coverage CRAM from the 1000 Genomes 30x resequencing, streamed from the
-project's S3 bucket:
+high-coverage CRAM from the 1000 Genomes 30x resequencing. The track reads a
+slice of it around _CFHR3_ and _CFHR1_, cut by
+[`build_cnv_trio_1000g_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_cnv_trio_1000g_slices.sh):
 
 ```json addtrack loc=chr1:196,762,950-196,763,030
 {
@@ -218,7 +220,7 @@ project's S3 bucket:
   "trackId": "hg02024_cram",
   "name": "HG02024 high coverage",
   "assemblyNames": ["hg38"],
-  "uri": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988976/HG02024.final.cram"
+  "uri": "https://jbrowse.org/demos/kgp-trio/HG02024.chr1_CFHR.cram"
 }
 ```
 
@@ -229,14 +231,14 @@ there, so the child's call stands. The mother's CRAM,
 loaded the same way, also has reads with G, so the low-coverage calls missed the
 mother's het.
 
-Load the father's CRAM the same way too, as **HG02026 high coverage**, from
-`https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242041/HG02026.final.cram`.
-Over the whole window his reads and the child's run at about half the depth of
-the flanks: both carry one copy of a deletion of _CFHR3_ and _CFHR1_. A genotype
-called on one copy reads as homozygous, so the trio's calls there break Mendel's
-rules with no new mutation:
+Load the father's slice the same way too, as **HG02026 high coverage**, from
+`https://jbrowse.org/demos/kgp-trio/HG02026.chr1_CFHR.cram`. Over _CFHR3_ and
+_CFHR1_ his reads and the child's run at about half the depth of the flanks:
+both carry one copy of a deletion of the two genes. A genotype called on one
+copy reads as homozygous, so the trio's calls there break Mendel's rules with no
+new mutation:
 
-<Figure caption="The trio VCF colored by INFO.MERR (pink: an error) across CFHR3 and CFHR1, over the child's and the father's reads. The child's lone error is a de novo candidate; the run of errors in the parents' rows falls over a deletion, where the father's and child's read depth halves." src="/img/trio-merr.png"/>
+<Figure caption="The trio VCF colored by INFO.MERR (pink: an error) across CFHR3 and CFHR1, over the child's and the father's reads. The child's errors near 196.76 Mb are de novo candidates; the run of errors in the parents' rows falls over a deletion, where the father's and child's read depth halves." src="/img/trio-merr.png"/>
 
 **Color by → Genotype** returns the cells to the genotype colors the steps below
 use.

@@ -182,15 +182,17 @@ export const trioVideoFixtures = {
 
 // The child's 30x CRAM from the page, and the father's loaded the same way.
 // samtools counts per 10 kb, every primary read: the father reads ~950 over
-// 196.80-196.84 Mb against ~1,950 in both flanks, the child about half too, and
-// the mother ~2,050 throughout. That is the CFHR3-CFHR1 deletion on one copy: a hemizygous call reads as homozygous, so the trio's
+// 196.80-196.84 Mb against ~1,950 in both flanks, the child ~1,000 against
+// ~2,130, and the mother ~2,050 throughout. That is the CFHR3-CFHR1 deletion
+// (about 196.76-196.845 Mb) on one copy: a hemizygous call reads as homozygous, so the trio's
 // genotypes there break Mendel's rules without a de novo event.
 const CHILD_READS = pageTrack('tutorials/analyze_trio.md', 'hg02024_cram')
 const FATHER_READS = {
   ...CHILD_READS,
   trackId: 'hg02026_cram',
   name: 'HG02026 high coverage',
-  uri: 'https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242041/HG02026.final.cram',
+  // sliced to this window by scripts/build_cnv_trio_1000g_slices.sh
+  uri: 'https://jbrowse.org/demos/kgp-trio/HG02026.chr1_CFHR.cram',
 }
 
 export const trioSpecs: ScreenshotSpec[] = [
@@ -383,7 +385,8 @@ export const trioSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'trio-hapibd-painting',
     // No legend (the row labels are the key), so the gate is the canvas.
-    viewportHeight: 337,
+    // the painting plus a blank band under its last row for the two labels
+    viewportHeight: 410,
     url: lgvSession(DEMO_CONFIG, {
       assembly: 'hg38',
       loc: 'chr1:1-248,956,422',
@@ -398,7 +401,9 @@ export const trioSpecs: ScreenshotSpec[] = [
     readySelector: '[data-testid="mark-display"] canvas',
     readyTimeout: 60000,
     // The two crossovers the figures below zoom into, each pointed at the
-    // seam between its parent's two rows. Labels sit in the painting's gaps.
+    // seam between its parent's two rows. The labels sit in the blank band
+    // under the painting, so neither covers a block; the leaders rise to the
+    // seams.
     annotations: [
       {
         type: 'text',
@@ -410,9 +415,8 @@ export const trioSpecs: ScreenshotSpec[] = [
           loc: 'chr1:29,697,418',
           fracY: 1,
         },
-        // over Father hap2's empty stretch at 39-53 Mb
-        dx: 90,
-        dy: 18,
+        dx: 20,
+        dy: 135,
       },
       {
         type: 'text',
@@ -424,9 +428,8 @@ export const trioSpecs: ScreenshotSpec[] = [
           loc: 'chr1:55,753,613',
           fracY: 1,
         },
-        // over Mother hap2's empty stretch at 76-89 Mb
-        dx: 140,
-        dy: 22,
+        dx: 90,
+        dy: 80,
       },
     ],
   },

@@ -3020,7 +3020,7 @@
                 "field": "rhg4_allele",
                 "scale": {
                   "domain": ["Rhg4-a", "Rhg4-b", "no call"],
-                  "range": ["#1b7837", "#bababa", "#ffffff"]
+                  "range": ["#252525", "#bababa", "#ffffff"]
                 },
                 "legend": {
                   "title": "GmSHMT08 allele (Liu et al. 2012)"
@@ -3432,7 +3432,7 @@
                 "field": "rhg4_allele",
                 "scale": {
                   "domain": ["Rhg4-a", "Rhg4-b", "no call"],
-                  "range": ["#1b7837", "#bababa", "#ffffff"]
+                  "range": ["#252525", "#bababa", "#ffffff"]
                 },
                 "legend": {
                   "title": "GmSHMT08 allele (Liu et al. 2012)"
@@ -3461,7 +3461,7 @@
               "scale": {
                 "type": "ordinal",
                 "domain": ["Rhg4-a", "Rhg4-b", "no call"],
-                "range": ["#1b7837", "#bababa", "#ffffff"]
+                "range": ["#252525", "#bababa", "#ffffff"]
               },
               "legend": {
                 "title": "GmSHMT08 allele"

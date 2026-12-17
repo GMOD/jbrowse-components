@@ -48,22 +48,30 @@ export const CN_HEATMAP_SETTINGS = {
 
 const PAGE = 'tutorials/population_cnv.md'
 
-// 1000 Genomes 30x CRAMs, counted with samtools (MAPQ>=20, 5 kb windows):
-// HG00637 reads 0 inside UGT2B17's deletion and inside chr3's long allele, about
-// 1,000 in each flank; HG00554 runs straight through UGT2B17 and reads 492
-// against ~1,100 over chr3's short allele, which it carries on one copy.
+// 1000 Genomes 30x CRAMs, sliced to the page's windows by
+// scripts/build_cnv_trio_1000g_slices.sh. Counted with samtools (MAPQ>=20, 5 kb
+// windows), HG00637 reads 0 inside UGT2B17's deletion and inside chr3's long
+// allele against about 1,000 in each flank, so the lane is nearly empty there
+// (stray low-MAPQ reads remain); HG00554 runs straight through UGT2B17 and reads
+// 492 against ~1,100 over chr3's short allele, which it carries on one copy.
 const HG00637_READS = pageTrack(PAGE, 'hg00637_cram')
 const HG00554_READS = {
   ...HG00637_READS,
   trackId: 'hg00554_cram',
   name: 'HG00554 high coverage',
-  uri: 'https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241696/HG00554.final.cram',
+  uri: 'https://jbrowse.org/demos/cnv1000g/HG00554.cnv_windows.cram',
 }
 const READ_TRACKS = [HG00637_READS, HG00554_READS]
 // Over 160-180 kb a 30x CRAM is past the byte budget, and without forceLoad
 // each lane banners instead of drawing its reads.
-const readLanes = (height: number) =>
-  READ_TRACKS.map(t => ({ trackId: t.trackId, height, forceLoad: true }))
+// `arcs: false` drops the arc band where no pair spans anything in view.
+const readLanes = (height: number, { arcs = true } = {}) =>
+  READ_TRACKS.map(t => ({
+    trackId: t.trackId,
+    height,
+    forceLoad: true,
+    ...(arcs ? {} : { readConnections: { show: false } }),
+  }))
 
 const CN_HEATMAP = {
   ...CN_HEATMAP_SETTINGS,
@@ -143,7 +151,7 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
               height: 80,
             },
             { trackId: SV_MAP_TRACK, genotypes: { show: false } },
-            ...readLanes(150),
+            ...readLanes(120, { arcs: false }),
             {
               ...CN_HEATMAP,
               height: 300,
@@ -156,7 +164,7 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
     }),
     readySelector: CLUSTERED_READY,
     readyTimeout: 300000,
-    viewportHeight: 1110,
+    viewportHeight: 1050,
   },
 
   {
@@ -200,7 +208,8 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'cnv_1000g_zarr',
-          loc: 'chr17:36,300,000',
+          // inside the CCL3L1 unit (36,181,641-36,239,109)
+          loc: 'chr17:36,210,000',
           fracY: 0,
           dy: 130,
         },
@@ -215,8 +224,8 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
   // inside it (162,807,955). Clustered over this window the heatmap stacks, top
   // down: two short alleles (no copy over 162,808-162,830 kb), one short, two
   // long (no copy over the whole call), then one long beside one short or
-  // none. The callouts' fracY name the two homozygous blocks in that order, so
-  // a new window or a rebuilt store moves them.
+  // none. Each callout names one individual's row: HG00637 (no copy over the
+  // whole call, the reads above) and HG00731 (one short allele).
   {
     mode: 'url',
     name: 'cnv1000g/two_allele_reads',
@@ -226,7 +235,9 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc: 'chr3:162,730,000-162,910,000',
+          // past the long allele's right end (162,908,546), so HG00637's
+          // depth returns in view
+          loc: 'chr3:162,730,000-162,930,000',
           tracks: [
             {
               trackId: 'hgsvc3_sv_insdel',
@@ -254,25 +265,25 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: '114 kb allele, homozygous',
+        text: '114 kb allele on both copies',
         leader: true,
         anchor: {
           trackId: 'cnv_1000g_zarr',
+          row: 'HG00637',
           loc: 'chr3:162,880,000',
-          fracY: 0.45,
         },
-        // left of the anchor, over the white two-copy rows at the top
         dx: -60,
         dy: -95,
       },
       {
         type: 'text',
-        text: '21.9 kb allele, homozygous',
+        // HG00731 reads ~2 copies over the long allele and 1 over the short
+        text: '21.9 kb allele on one copy',
         leader: true,
         anchor: {
           trackId: 'cnv_1000g_zarr',
+          row: 'HG00731',
           loc: 'chr3:162,815,000',
-          fracY: 0.07,
         },
         dx: -120,
         dy: 0,

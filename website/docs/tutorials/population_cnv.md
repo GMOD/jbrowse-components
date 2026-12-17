@@ -68,10 +68,12 @@ own.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                                                                                                                                                     | File                                                                                                                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The per-sample bigWigs, one individual's copy number in 1 kb bins, re-hosted unmodified because the lab's download share is offline. Each file sits under its population, so HG00551 and HG00553 are under PUR/ (Puerto Rican) | [HG00551.qm2.CN.1k.bw](https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00551.qm2.CN.1k.bw)<br>[HG00553.qm2.CN.1k.bw](https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00553.qm2.CN.1k.bw) |
-| The same values packed into one Zarr store for the [whole panel](#a-zarr-store-for-the-whole-panel). The store is a directory of chunks that 404s at its root, and an adapter takes the URL as `uri`                           | [qm2_cn_1kb.zarr](https://jbrowse.org/demos/1000g/qm2_cn_1kb.zarr)                                                                                                                                               |
+| What it is                                                                                                                                                                                                                     | File                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The per-sample bigWigs, one individual's copy number in 1 kb bins, re-hosted unmodified because the lab's download share is offline. Each file sits under its population, so HG00551 and HG00553 are under PUR/ (Puerto Rican) | [HG00551.qm2.CN.1k.bw](https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00551.qm2.CN.1k.bw)<br>[HG00553.qm2.CN.1k.bw](https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00553.qm2.CN.1k.bw)                                 |
+| The same values packed into one Zarr store for the [whole panel](#a-zarr-store-for-the-whole-panel). The store is a directory of chunks that 404s at its root, and an adapter takes the URL as `uri`                           | [qm2_cn_1kb.zarr](https://jbrowse.org/demos/1000g/qm2_cn_1kb.zarr)                                                                                                                                                                               |
+| The 1000 Genomes integrated SV map (phase 3); the SV map track reads a slice of it around UGT2B17                                                                                                                              | [ALL.wgs.integrated_sv_map_v2_GRCh38.20130502.svs.genotypes.vcf.gz](https://1000genomes.s3.amazonaws.com/phase3/integrated_sv_map/supporting/GRCh38_positions/ALL.wgs.integrated_sv_map_v2_GRCh38.20130502.svs.genotypes.vcf.gz)                 |
+| HG00637's and HG00554's 30x CRAMs; the read tracks read slices of them around UGT2B17 and the chr3 deletion                                                                                                                    | [HG00637.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241726/HG00637.final.cram)<br>[HG00554.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241696/HG00554.final.cram) |
 
 </details>
 
@@ -244,8 +246,9 @@ with these settings already applied. Rows stay in file order, so run
 **Clustering → Cluster rows by score...** from the track menu to bring the
 individuals with the deletion together.
 
-Add the SV map as a variant track. For your own callset, swap `uri` for a
-bgzip-compressed, tabix-indexed VCF on the same assembly:
+Add the SV map as a variant track; this one reads a slice of it around _UGT2B17_
+(the data table links the whole file). For your own callset, swap `uri` for a
+bgzip-compressed, CSI-indexed VCF on the same assembly:
 
 ```json addtrack
 {
@@ -253,12 +256,19 @@ bgzip-compressed, tabix-indexed VCF on the same assembly:
   "trackId": "integrated_sv_map_v2",
   "name": "1000 Genomes integrated SV map (phase 3)",
   "assemblyNames": ["hg38"],
-  "uri": "https://1000genomes.s3.amazonaws.com/phase3/integrated_sv_map/supporting/GRCh38_positions/ALL.wgs.integrated_sv_map_v2_GRCh38.20130502.svs.genotypes.vcf.gz"
+  "adapter": {
+    "type": "VcfTabixAdapter",
+    "uri": "https://jbrowse.org/demos/cnv1000g/integrated_sv_map_v2.UGT2B17.vcf.gz",
+    "csi": true
+  }
 }
 ```
 
-The reads show the same deletion. Every 1000 Genomes individual has a 30x CRAM
-in the project's S3 bucket; HG00637 carries no copy of _UGT2B17_:
+The reads show the same deletion. Every 1000 Genomes individual has a 30x CRAM;
+the tracks here read slices of two of them around _UGT2B17_ and the chr3
+deletion below, cut by
+[`build_cnv_trio_1000g_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_cnv_trio_1000g_slices.sh).
+HG00637 carries no copy of _UGT2B17_:
 
 ```json addtrack loc=chr4:68,480,000-68,660,000
 {
@@ -266,15 +276,15 @@ in the project's S3 bucket; HG00637 carries no copy of _UGT2B17_:
   "trackId": "hg00637_cram",
   "name": "HG00637 high coverage",
   "assemblyNames": ["hg38"],
-  "uri": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241726/HG00637.final.cram"
+  "uri": "https://jbrowse.org/demos/cnv1000g/HG00637.cnv_windows.cram"
 }
 ```
 
 Add HG00554, who carries two, the same way from
-`https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241696/HG00554.final.cram`,
-as **HG00554 high coverage**:
+`https://jbrowse.org/demos/cnv1000g/HG00554.cnv_windows.cram`, as **HG00554 high
+coverage**:
 
-<Figure caption="UGT2B17 with the SV map, two individuals' reads and the PUR heatmap, clustered. HG00637's reads stop at the deletion's ends and leave its span empty, while HG00554's run straight through; the dark-blue heatmap rows carry no copy." src="/img/cnv1000g/ugt2b17_biallelic.png" />
+<Figure caption="UGT2B17 with the SV map, two individuals' reads and the PUR heatmap, clustered. HG00637's reads stop at the deletion's ends and leave its span nearly empty, while HG00554's run straight through; the dark-blue heatmap rows carry no copy." src="/img/cnv1000g/ugt2b17_biallelic.png" />
 
 ## Scale up to the whole panel with one Zarr store {#a-zarr-store-for-the-whole-panel}
 

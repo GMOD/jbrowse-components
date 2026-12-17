@@ -252,7 +252,10 @@ between SoySNP50K SNPs** draws LD:
 }
 ```
 
-<Figure src="/img/soybean/rhg1_chip.png" caption="Fst between single- and multi-copy lines over 2 Mb around Rhg1, the repeat shaded. The tallest bars sit at the repeat and just past its right end." />
+The figure keeps the Fst track alone: at this width the genotype rows draw as
+stripes too fine to read, so zoom in on the repeat to read them.
+
+<Figure src="/img/soybean/rhg1_chip.png" caption="Fst between single- and multi-copy lines over 2 Mb around Rhg1, the repeat shaded. The three tallest bars sit just past the repeat's right end." />
 
 ## Set Rhg4 beside the same rows
 
@@ -297,7 +300,7 @@ from reads at the two codons Liu et al. name:
 }
 ```
 
-<Figure src="/img/soybean/rhg4.png" caption="Peking's two Rhg4 copies over Williams 82's one, then Rhg4 read depth in the Rhg1 rows' order, with most single-copy lines hidden. Peking-type rows (blue strip) that carry Rhg4-a (green strip) read extra Rhg4 depth." />
+<Figure src="/img/soybean/rhg4.png" caption="Peking's two Rhg4 copies over Williams 82's one, then Rhg4 read depth in the Rhg1 rows' order, with most single-copy lines hidden. Peking-type rows (blue strip) that carry Rhg4-a (black strip) read extra Rhg4 depth." />
 
 15 of the 23 called Peking-type rows carry Rhg4-a; no PI 88788-type row does.
 
