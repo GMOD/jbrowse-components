@@ -1326,7 +1326,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
       },
     ],
     // the clicked ribbon's right edge in the grape-peach gutter, with the pill
-    // in the gutter's empty stretch, clear of every gene and its label
+    // over unclicked ribbons, clear of every gene and its label
     annotations: [
       {
         type: 'text',
