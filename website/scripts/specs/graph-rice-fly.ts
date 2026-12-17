@@ -386,8 +386,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         300,
       ),
       // the head stops at the path's lower edge, so the dark path stays in
-      // view; the app's "1.2 kb" beside it labels the skip AGIS-1.0's 1,212
-      // bp deletion takes (284387 and 284388, 445 + 766 bp)
+      // view
       {
         ...graphCallout(
           rice,

@@ -103,7 +103,7 @@ const csrGraphSpec: ScreenshotSpec = {
     // and CSR-D holds 22 bp in its place: 1.4 kb lost, as the page and the
     // stack below say. The graph labels the skip 1.5 kb, the 1,464 rounded;
     // the bubble's 1,526 bp is its longest allele, not Micro-Tom's.
-    csrGraphCallout(CSR_D_NODE, 'CSR-D: 22 bp in place of 1,464', 0, 90),
+    csrGraphCallout(CSR_D_NODE, 'CSR-D: 22 bp in place of 1,464 bp', 0, 90),
   ],
 }
 
@@ -248,7 +248,7 @@ export const pangenomeTomatoSpecs: ScreenshotSpec[] = [
       stm3Callout(1, 'one STM3'),
       stm3Callout(2, 'two STM3 copies', 'chr1:80,049,700'),
       // left of the copy, clear of LOC544075's label
-      stm3Callout(3, 'three STM3 copies', 'chr1:80,788,400', -200, 35),
+      stm3Callout(3, 'three STM3 copies', 'chr1:80,788,400', -100, 50),
     ],
   }),
 ]

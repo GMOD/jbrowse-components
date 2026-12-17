@@ -817,13 +817,19 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
       { start: 1, end: 31 },
       {
         loc: KRAS_G12_WINDOW,
-        tracks: [HG38_GENE_TRACK, { ...CLINVAR_TRACK, height: 170 }],
+        // the claim reads no ClinVar color; the key sat on its records
+        tracks: [
+          HG38_GENE_TRACK,
+          { ...CLINVAR_TRACK, height: 170, legend: { show: false } },
+        ],
         msaHeight: 420,
       },
       ['G12', 'G13'],
     ),
     ...READY,
-    viewportWidth: 1900,
+    // narrower than the 1900 it was, so the gene and alignment panes read at
+    // page width
+    viewportWidth: 1600,
     viewportHeight: 1040,
     actions: hoverCodon(KRAS_G12),
     // The codon on the gene and the residue on 6OIM; the alignment's column

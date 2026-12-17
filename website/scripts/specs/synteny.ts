@@ -1702,10 +1702,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'ecoli_orthologs',
           lane: 'Sflexneri_301',
-          loc: 'NC_000913.3:2,102,500',
+          loc: 'NC_000913.3:2,104,500',
           alignY: 'bottom',
         },
-        dx: 200,
+        dx: 0,
         dy: 70,
       },
     ],

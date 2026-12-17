@@ -503,7 +503,8 @@ export const tcgaSpecs: ScreenshotSpec[] = [
           loc: '3:179,234,297',
           fracY: 0,
         },
-        dx: 0,
+        // the matrix's last columns: the pill sits left of its leader
+        dx: -10,
         dy: -80,
       },
       {

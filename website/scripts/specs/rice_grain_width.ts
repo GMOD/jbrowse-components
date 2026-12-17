@@ -167,7 +167,8 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
         },
       ],
     }),
-    readySelector: `body:has(${displayPainted('ld-display')}) ${displayPainted('variant-display')}`,
+    // in columns layout the matrix is the variant-matrix display
+    readySelector: `body:has(${displayPainted('ld-display')}) ${displayPainted('variant-matrix-display')}`,
     readyTimeout: 180000,
     viewportHeight: 1180,
     annotations: [
