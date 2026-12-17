@@ -732,13 +732,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.3, 0.98],
   },
   read_marks: {
-    // The deletion in the depth lane and the reads under it, left of the
-    // callout pills: the depth dip over the red and tan rows that span it.
+    // The depth dip and the red and tan rows that span the deletion, with
+    // both callout pills in frame.
     src: 'read_marks/depth.png',
     caption:
       "NA12878's reads at a one-copy deletion in EFCAB8: depth halves, and the pairs and split reads spanning it run across the gap.",
-    band: [0.33, 0.86],
-    xband: [0.28, 0.705],
+    band: [0.38, 0.8],
+    xband: [0.28, 0.93],
     position: 'center',
   },
 }
