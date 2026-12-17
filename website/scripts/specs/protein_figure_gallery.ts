@@ -140,7 +140,8 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
           { label: 'p53 broken', color: '#c51b1b' },
           { label: 'p53 works', color: '#4f8fc6' },
         ],
-        anchor: { trackId: 'tp53-sge', loc: 'chr17:7673842', fracY: 0.14 },
+        // in the band over the codon 265 to 269 dots, the scan's lowest
+        anchor: { trackId: 'tp53-sge', loc: 'chr17:7673825', fracY: 0 },
       },
       callout(
         'Codon 273: most changes break p53',
@@ -222,9 +223,10 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
     annotations: [
       callout(
         'Phe508 packs against Arg1070',
-        { residue: 'A:508', view: 1 },
-        80,
-        200,
+        // Phe508 carries its own label, so this names the residue beside it
+        { residue: 'A:1070', view: 1 },
+        130,
+        60,
       ),
     ],
   }),

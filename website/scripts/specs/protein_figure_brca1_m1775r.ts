@@ -95,7 +95,8 @@ export const proteinBrca1M1775rSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'brca1_sge_missense',
-          loc: 'chr17:43051071-43051072',
+          // the next base over, so the head stops short of the dots
+          loc: 'chr17:43051071',
           fracY: 0.72,
         },
         dx: 120,
