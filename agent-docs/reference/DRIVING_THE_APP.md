@@ -270,7 +270,9 @@ stale local build and reports what it cannot rebuild. What it does not catch:
   graph figure at once, and nothing in this repo changes: each shoot records the
   release a graph figure or tour drew in `website/scripts/graph-figures.json`,
   and `pnpm check-graph-figures` (network; jb-shoot runs it after a publish)
-  names the ones behind `latest/` and prints their reshoot lines. A config pinned to a
+  names the ones behind `latest/` and prints their reshoot lines. A config that
+  names the plugin as a store ref (`storePlugin`, as `demos/hprc` does) loads
+  the store's current build, which moves with `latest/`; a config pinned to a
   release, such as the paper's 10.6.0, is never behind.
 
 ### Notebook figures

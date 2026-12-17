@@ -59,11 +59,10 @@ import { actionTargetPoint, dragPoints, runAction } from './actions.ts'
 import { withHarness } from './dev-harness.ts'
 import { matchesFilterTokens, parseFilterTokens } from './filter-tokens.ts'
 import {
-  pluginRelease,
   recordGraphFigureVersion,
-  resolveGraphFigureVersion,
   sessionDrawsGraphPlugin,
   tourKey,
+  watchGraphPluginRelease,
 } from './graph-figure-versions.ts'
 import { debugDump } from './screenshot-asserts.ts'
 import {
@@ -788,6 +787,28 @@ function poster(
 
 // ---------------------------------------------------------------------------
 
+// Records the graph plugin release a tour loaded, when the session as the tour
+// left it draws with the plugin: several open their graph track on camera.
+// check-graph-figures.ts holds the record to jbrowse.org's latest/.
+async function recordTourGraphRelease(
+  page: Page,
+  name: string,
+  pluginRelease: ReturnType<typeof watchGraphPluginRelease>,
+) {
+  const loaded = await pluginRelease()
+  if (!loaded) {
+    return
+  }
+  const session = await page.evaluate(() =>
+    JSON.stringify(
+      (window as unknown as { jb?: { session?: unknown } }).jb?.session ?? null,
+    ),
+  )
+  if (sessionDrawsGraphPlugin(session)) {
+    recordGraphFigureVersion(tourKey(name), loaded)
+  }
+}
+
 async function main() {
   if (values.help) {
     console.log(
@@ -878,12 +899,7 @@ async function main() {
         // fix and a host that is down.
         const net = trackNetwork(page)
         // which graph plugin release the tour loaded, for graph-figures.json
-        let pluginUrl: string | undefined
-        page.on('request', req => {
-          if (pluginRelease(req.url()) !== undefined) {
-            pluginUrl ??= req.url()
-          }
-        })
+        const pluginRelease = watchGraphPluginRelease(page)
         let segments: string[] = []
         try {
           await page.setViewport({
@@ -956,22 +972,8 @@ async function main() {
                 .map(([step, what]) => `${what} after "${step}"`)
                 .join('; ')}`,
             )
-          } else if (pluginUrl) {
-            // the session as the tour left it, so a graph track it opened on
-            // camera counts; check-graph-figures.ts holds the release recorded
-            // here to jbrowse.org's latest/
-            const session = await page.evaluate(() =>
-              JSON.stringify(
-                (window as unknown as { jb?: { session?: unknown } }).jb
-                  ?.session ?? null,
-              ),
-            )
-            if (sessionDrawsGraphPlugin(session)) {
-              recordGraphFigureVersion(
-                tourKey(spec.name),
-                await resolveGraphFigureVersion(pluginUrl),
-              )
-            }
+          } else {
+            await recordTourGraphRelease(page, spec.name, pluginRelease)
           }
         } catch (err: unknown) {
           failures.push(spec.name)

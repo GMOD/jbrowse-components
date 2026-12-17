@@ -1,6 +1,7 @@
 // Which graph plugin release drew each graph figure and tour. The figures
-// load the plugin from jbrowse.org's `latest/` (check-live-configs.ts says
-// why), so a store step that moves it stales every graph figure at once, and
+// load the plugin from jbrowse.org's `latest/` or through a store ref
+// (check-live-configs.ts says why), so a store step that moves it stales every
+// graph figure at once, and
 // nothing in this repo changes when it does. The url renderer and the tour
 // filmer record the release a page loaded in graph-figures.json, and
 // check-graph-figures.ts names the figures drawn by a release older than the
@@ -9,6 +10,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import type { Page } from 'puppeteer'
 
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -25,8 +28,10 @@ export const PLUGIN_ROOT =
   'https://jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/'
 
 // `loaded` is the url's release segment, `latest` or a pinned version such as
-// the paper's 10.6.0, or `local` when SCREENSHOT_URL_OVERRIDES served a build
-// from disk; `version` is the release it resolved to.
+// the paper's 10.6.0; `store` when the config names the plugin as a store ref
+// (`storePlugin`, as demos/hprc does), which loads the store's current build;
+// or `local` when SCREENSHOT_URL_OVERRIDES served a build from disk. `version`
+// is the release it resolved to.
 export interface GraphFigureVersion {
   loaded: string
   version: string
@@ -37,6 +42,28 @@ export function pluginRelease(url: string) {
   return url.startsWith(PLUGIN_ROOT)
     ? url.slice(PLUGIN_ROOT.length).split('/')[0]
     : undefined
+}
+
+const STORE_ROOT = 'https://jbrowse.org/plugin-store/'
+
+// Watches a page for the first graph plugin bundle it loads, and returns a
+// reader for the release that bundle was. A store ref loads a url that names a
+// version, as a pinned config does, but it floats with the store; the store
+// manifest is read before the bundle only for a ref, so that read tells the
+// two apart.
+export function watchGraphPluginRelease(page: Page) {
+  let storeRead = false
+  let loaded: { url: string; viaStore: boolean } | undefined
+  page.on('request', req => {
+    const url = req.url()
+    if (url.startsWith(STORE_ROOT)) {
+      storeRead = true
+    } else if (!loaded && pluginRelease(url) !== undefined) {
+      loaded = { url, viaStore: storeRead }
+    }
+  })
+  return () =>
+    loaded ? resolveGraphFigureVersion(loaded.url, loaded.viaStore) : undefined
 }
 
 // The plugin's own view and display types. A figure that only loads the plugin
@@ -116,8 +143,9 @@ export function hostedLatestVersion() {
   return latest
 }
 
-export async function resolveGraphFigureVersion(
+async function resolveGraphFigureVersion(
   url: string,
+  viaStore: boolean,
 ): Promise<GraphFigureVersion> {
   const overrides = Object.keys(
     JSON.parse(process.env.SCREENSHOT_URL_OVERRIDES ?? '{}') as object,
@@ -125,10 +153,10 @@ export async function resolveGraphFigureVersion(
   if (overrides.some(prefix => url.startsWith(prefix))) {
     return { loaded: 'local', version: 'local' }
   }
-  const loaded = pluginRelease(url)!
+  const release = pluginRelease(url)!
   return {
-    loaded,
-    version: loaded === 'latest' ? await hostedLatestVersion() : loaded,
+    loaded: viaStore ? 'store' : release,
+    version: release === 'latest' ? await hostedLatestVersion() : release,
   }
 }
 

@@ -34,10 +34,14 @@ const locked = new Set(
 const recorded = readGraphFigureVersions()
 const latest = await hostedLatestVersion()
 
-// A pinned release is what its config asks for, so only `latest` and a local
-// build can fall behind.
+// A pinned release is what its config asks for, so only `latest`, a store ref
+// (the store step moves its build with latest/) and a local build can fall
+// behind.
 function behind({ loaded, version }: GraphFigureVersion) {
-  return loaded === 'local' || (loaded === 'latest' && version !== latest)
+  return (
+    loaded === 'local' ||
+    ((loaded === 'latest' || loaded === 'store') && version !== latest)
+  )
 }
 function drawnBy({ loaded, version }: GraphFigureVersion) {
   return loaded === 'local'

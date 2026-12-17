@@ -6,9 +6,8 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 
 import {
-  pluginRelease,
   recordGraphFigureVersion,
-  resolveGraphFigureVersion,
+  watchGraphPluginRelease,
 } from './graph-figure-versions.ts'
 import { commitScreenshot, optimizePng } from './image-pipeline.ts'
 import { recordNotebookRunKey } from './notebook-figure-keys.ts'
@@ -167,23 +166,16 @@ const graphPluginLoaded = new Map<string, GraphFigureVersion>()
 const url: Renderer<SessionUrlSpec> = {
   render: (spec, suffix) =>
     withFreshPage(spec, async page => {
-      let pluginUrl: string | undefined
-      page.on('request', req => {
-        if (pluginRelease(req.url()) !== undefined) {
-          pluginUrl ??= req.url()
-        }
-      })
+      const pluginRelease = watchGraphPluginRelease(page)
       const renderPath = await renderUrlSpecToTemp(
         page,
         spec,
         servePort,
         suffix,
       )
-      if (pluginUrl) {
-        graphPluginLoaded.set(
-          spec.name,
-          await resolveGraphFigureVersion(pluginUrl),
-        )
+      const loaded = await pluginRelease()
+      if (loaded) {
+        graphPluginLoaded.set(spec.name, loaded)
       }
       return renderPath
     }),

@@ -86,6 +86,8 @@ test/data
 *.log
 .cache/
 website/.astro/
+# held while a parallel shoot writes graph-figures.json (graph-figure-versions.ts)
+website/scripts/graph-figures.json.lock
 
 # generated each build/dev start with the current git hash
 products/jbrowse-web/src/buildInfo.ts
