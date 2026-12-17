@@ -23,8 +23,10 @@ const SV_MAP_TRACK =
   'ALL.wgs.integrated_sv_map_v2_GRCh38.20130502.svs.genotypes.vcf'
 const GENE_TRACK = 'ncbi_refseq_109_hg38_latest'
 
-// Six PUR individuals from ~9 to 0 copies, high to low. Ten rows on a shared
-// 0-10 axis leave the diploid baseline indistinguishable from a plateau.
+// Six PUR individuals from 10 to 0 copies over the unit, high to low. Ten rows
+// on a shared axis leave the diploid baseline indistinguishable from a
+// plateau. The axis tops out at 12: HG01177 reads exactly 10 over
+// 36,181,641-36,196,272, and a 0-10 axis clipped that plateau at its edge.
 const LADDER_TRACK = pageTrack('tutorials/population_cnv.md', 'pur_cnv_ladder')
 
 // Pinned: a domainQuantile clip pins the top just above 2 and clamps the
@@ -42,6 +44,25 @@ export const CN_HEATMAP_SETTINGS = {
     },
   },
 }
+
+const PAGE = 'tutorials/population_cnv.md'
+
+// 1000 Genomes 30x CRAMs, counted with samtools (MAPQ>=20, 5 kb windows):
+// HG00637 reads 0 inside UGT2B17's deletion and inside chr3's long allele, about
+// 1,000 in each flank; HG00554 runs straight through UGT2B17 and reads 492
+// against ~1,100 over chr3's short allele, which it carries on one copy.
+const HG00637_READS = pageTrack(PAGE, 'hg00637_cram')
+const HG00554_READS = {
+  ...HG00637_READS,
+  trackId: 'hg00554_cram',
+  name: 'HG00554 high coverage',
+  uri: 'https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241696/HG00554.final.cram',
+}
+const READ_TRACKS = [HG00637_READS, HG00554_READS]
+// Over 160-180 kb a 30x CRAM is past the byte budget, and without forceLoad
+// each lane banners instead of drawing its reads.
+const readLanes = (height: number) =>
+  READ_TRACKS.map(t => ({ trackId: t.trackId, height, forceLoad: true }))
 
 const CN_HEATMAP = {
   ...CN_HEATMAP_SETTINGS,
@@ -72,6 +93,19 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'hg38',
           loc: CCL3L1_WINDOW,
+          // HG00553's zero-copy run, the unit every row's plateau spans;
+          // hg38's RefSeq names its genes CCL3L3 and CCL4L2, so the label
+          // carries the name the page uses.
+          highlight: [
+            {
+              refName: 'chr17',
+              assemblyName: 'hg38',
+              start: 36_181_641,
+              end: 36_239_109,
+              label: 'CCL3L1 copy unit',
+              color: 'rgba(0,0,0,0.06)',
+            },
+          ],
           tracks: [
             { trackId: GENE_TRACK, compactness: 'compact', height: 80 },
             {
@@ -90,30 +124,37 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'cnv1000g/ugt2b17_biallelic',
-    url: lgvSession(DEMO_CONFIG, {
-      assembly: 'hg38',
-      loc: 'chr4:68,480,000-68,660,000',
-      tracks: [
+    url: sessionSpec(DEMO_CONFIG, {
+      sessionTracks: READ_TRACKS,
+      views: [
         {
-          trackId: GENE_TRACK,
-          compactness: 'compact',
-          // Gene records only: `geneLike` admits pseudogenes and leaves
-          // the extra rows that overflow 80px.
-          filter: [{ field: 'type', equal: 'gene' }],
-          height: 80,
-        },
-        { trackId: SV_MAP_TRACK, genotypes: { show: false } },
-        {
-          ...CN_HEATMAP,
-          height: 420,
-          runClustering: true,
-          rows: { axis: { tree: false } },
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr4:68,480,000-68,660,000',
+          tracks: [
+            {
+              trackId: GENE_TRACK,
+              compactness: 'compact',
+              // Gene records only: `geneLike` admits pseudogenes and leaves
+              // the extra rows that overflow 80px.
+              filter: [{ field: 'type', equal: 'gene' }],
+              height: 80,
+            },
+            { trackId: SV_MAP_TRACK, genotypes: { show: false } },
+            ...readLanes(150),
+            {
+              ...CN_HEATMAP,
+              height: 300,
+              runClustering: true,
+              rows: { axis: { tree: false } },
+            },
+          ],
         },
       ],
     }),
     readySelector: CLUSTERED_READY,
     readyTimeout: 300000,
-    viewportHeight: 875,
+    viewportHeight: 1060,
   },
 
   {
@@ -146,24 +187,87 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
     viewportHeight: 972,
     // Sub-pixel row-boundary jitter between runs.
     diffThreshold: 0.02,
-    // Anchored to a locus in the right flank, the wider diploid strip the block
-    // is read against; `dy` clears the score ramp in the same corner.
-    // `textAlign: 'end'` would right-align every line inside the pill.
+    // The label sits in the right flank, the diploid strip the block is read
+    // against, and its leader names the block; `dy` clears the score ramp in
+    // the same corner.
     annotations: [
       {
         type: 'text',
-        anchor: {
-          trackId: 'cnv_1000g_zarr',
-          loc: 'chr17:36,470,000',
-          fracY: 0,
-          alignX: 'left',
-          dx: 12,
-          dy: 96,
-        },
-        textAlign: 'start',
         text: 'CCL3L1 / CCL4L1',
         fontSize: 19,
-        maxWidth: 420,
+        leader: true,
+        anchor: {
+          trackId: 'cnv_1000g_zarr',
+          loc: 'chr17:36,300,000',
+          fracY: 0,
+          dy: 130,
+        },
+        dx: 260,
+      },
+    ],
+  },
+
+  // The page's two-allele deletion, with the reads of one individual for each
+  // allele: the 114 kb call (HGSV_105993, 162,764,345) and the 21.9 kb one
+  // inside it (162,807,955).
+  {
+    mode: 'url',
+    name: 'cnv1000g/two_allele_reads',
+    url: sessionSpec(CNV_CONFIG, {
+      sessionTracks: [pageTrack(PAGE, 'hgsvc3_sv_insdel'), ...READ_TRACKS],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr3:162,730,000-162,910,000',
+          tracks: [
+            {
+              trackId: 'hgsvc3_sv_insdel',
+              filter: ['jexl:alleleLength(feature)>=5000'],
+              genotypes: { show: false },
+              height: 90,
+            },
+            ...readLanes(150),
+            {
+              ...CN_HEATMAP_SETTINGS,
+              trackId: 'cnv_1000g_zarr',
+              type: 'LinearWiggleDisplay',
+              height: 300,
+              runClustering: true,
+              rows: { axis: { tree: false, labels: false } },
+            },
+          ],
+        },
+      ],
+    }),
+    readySelector: CLUSTERED_READY,
+    readyTimeout: 300000,
+    viewportHeight: 1000,
+    diffThreshold: 0.02,
+    annotations: [
+      {
+        type: 'text',
+        text: '114 kb allele',
+        leader: true,
+        anchor: {
+          trackId: 'cnv_1000g_zarr',
+          loc: 'chr3:162,860,000',
+          fracY: 0.1,
+        },
+        dx: 150,
+        dy: -10,
+      },
+      {
+        type: 'text',
+        text: '21.9 kb allele',
+        leader: true,
+        anchor: {
+          trackId: 'cnv_1000g_zarr',
+          loc: 'chr3:162,818,000',
+          fracY: 0.75,
+        },
+        dx: -230,
+        dy: 0,
       },
     ],
   },

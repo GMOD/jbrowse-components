@@ -198,9 +198,7 @@ one color and a site with any error another. Set it as the variant display's
 ```
 
 Type `chr1:196,745,000-196,850,000` in the location box to go to _CFHR3_ and
-_CFHR1_, where both kinds of error show:
-
-<Figure caption="The trio VCF colored by INFO.MERR across CFHR3 and CFHR1, rows HG02024 (daughter), HG02025 (mother) and HG02026 (father)." src="/img/trio-merr.png"/>
+_CFHR1_, where both kinds of error show.
 
 A child's allele that neither parent was called with is a de novo candidate, and
 the reads show which call is wrong.
@@ -231,6 +229,15 @@ there, so the child's call stands. The mother's CRAM,
 loaded the same way, also has reads with G, so the low-coverage calls missed the
 mother's het.
 
+Load the father's CRAM the same way too, as **HG02026 high coverage**, from
+`https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242041/HG02026.final.cram`.
+Over the whole window his reads and the child's run at about half the depth of
+the flanks: both carry one copy of a deletion of _CFHR3_ and _CFHR1_. A genotype
+called on one copy reads as homozygous, so the trio's calls there break Mendel's
+rules with no new mutation:
+
+<Figure caption="The trio VCF colored by INFO.MERR (pink: an error) across CFHR3 and CFHR1, over the child's and the father's reads. The child's lone error is a de novo candidate; the run of errors in the parents' rows falls where the father and child have half the reads." src="/img/trio-merr.png"/>
+
 **Color by → Genotype** returns the cells to the genotype colors the steps below
 use.
 
@@ -238,17 +245,22 @@ use.
 
 In the track menu, check **Layout → Genotype matrix** (the
 [variant sample rows guide](/docs/user_guides/multivariant_track) has the other
-settings).
+settings), then go to `chr1:53,997,000-54,022,500`, a window narrow enough for
+each column to resolve.
 
-<Figure caption="The variant display as a genotype matrix. One row per sample, one column per variant, black lines connecting columns to their genome positions." src="/img/trio-matrix.png"/>
+<Figure caption="The variant display as a genotype matrix over 25 kb: one row per sample, one column per variant, and a line from each column back to its position under the genes." src="/img/trio-matrix.png"/>
 
 ## Split each sample into two haplotype rows
 
 Choose **Rows → Per haplotype** from the track menu, which splits each sample
 into its two haplotypes. Per-haplotype rows need phased genotypes, written
-`0|1`; unphased calls (`0/1`) need a phasing program such as SHAPEIT first.
+`0|1`; unphased calls (`0/1`) need a phasing program such as SHAPEIT first. The
+figure also renames the rows and reorders them with `rows.labels` and
+`rows.sort`, which
+[the crossover section](#compare-the-painted-blocks-with-the-raw-genotypes) sets
+the same way.
 
-<Figure caption="One row per haplotype: the two haplotypes (HP1, HP2) of HG02024, HG02025 and HG02026, top to bottom, each label followed by the pedigree's relationship (daughter, mother, father), under the RefSeq genes, with connector lines tying each matrix column back to the position it came from." src="/img/trio-matrix-phased-clean.png"/>
+<Figure caption="One row per haplotype over the same window, renamed and reordered so each of the child's haplotypes sits beside a parent's. Each framed pair matches at every column: the child carries the father's hap2 and the mother's hap2 here." src="/img/trio-matrix-phased-clean.png"/>
 
 <Video src="/media/variants/trio_phased_matrix.mp4" caption="Layout → Genotype matrix switched on, then Rows → Per haplotype splitting each trio member into its two haplotype rows." />
 
@@ -347,7 +359,7 @@ already name the four categories:
 Open the whole of chr1 with the painted track. JBrowse draws each parent's two
 copies as rows, blue for father HG02026 and red for mother HG02025:
 
-<Figure caption="hap-ibd inheritance blocks in the multi-row feature display, the father's haplotypes blue and the mother's red." src="/img/trio-hapibd-painting.png"/>
+<Figure caption="hap-ibd inheritance blocks along chr1, the father's two haplotypes in blue and the mother's in red. Each step from one of a parent's rows to the other is a crossover." src="/img/trio-hapibd-painting.png"/>
 
 The blue rows together are the child's paternal chromosome. A filled blue row
 marks the father's copy the child inherited there, so each step from one blue

@@ -173,15 +173,15 @@ draws step lines on one pinned axis, so each plateau lines up with a copy count:
     "mark": "line",
     "encoding": {
       "y": {
-        "scale": { "domainMin": 0, "domainMax": 10 },
-        "axis": { "title": "Copy number" }
+        "scale": { "domainMin": 0, "domainMax": 12 },
+        "axis": { "title": "Copy number", "grid": true }
       }
     }
   }
 }
 ```
 
-<Figure caption="CCL3L1 as six stacked profiles on one shared axis." src="/img/cnv1000g/ccl3l1_ladder.png" />
+<Figure caption="Six individuals' copy number on one shared axis, the CCL3L1 copy unit shaded (hg38 names its genes CCL3L3 and CCL4L2). Over the unit the plateaus step down from HG01177 at the top to none in HG00553 at the bottom." src="/img/cnv1000g/ccl3l1_ladder.png" />
 
 ## Compare one population against the SV map at UGT2B17
 
@@ -257,7 +257,24 @@ bgzip-compressed, tabix-indexed VCF on the same assembly:
 }
 ```
 
-<Figure caption="UGT2B17 with the SV map above the PUR heatmap, clustered." src="/img/cnv1000g/ugt2b17_biallelic.png" />
+The reads show the same deletion. Every 1000 Genomes individual has a 30x CRAM
+in the project's S3 bucket; HG00637 carries no copy of _UGT2B17_:
+
+```json addtrack loc=chr4:68,480,000-68,660,000
+{
+  "type": "AlignmentsTrack",
+  "trackId": "hg00637_cram",
+  "name": "HG00637 high coverage",
+  "assemblyNames": ["hg38"],
+  "uri": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241726/HG00637.final.cram"
+}
+```
+
+Add HG00554, who carries two, the same way from
+`https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241696/HG00554.final.cram`,
+as **HG00554 high coverage**:
+
+<Figure caption="UGT2B17 with the SV map, two individuals' reads and the PUR heatmap, clustered. HG00637's reads stop at the deletion's ends and leave its span empty, while HG00554's run straight through; the dark-blue heatmap rows carry no copy." src="/img/cnv1000g/ugt2b17_biallelic.png" />
 
 ## Scale up to the whole panel with one Zarr store {#a-zarr-store-for-the-whole-panel}
 
@@ -307,7 +324,7 @@ With the plugin loaded, the adapter's `uri` names the store:
 A relative `uri` resolves against the config that holds it, so for a store
 beside your `config.json`, the `uri` is `qm2_cn_1kb.zarr`.
 
-<Figure caption="Every individual from one Zarr store, clustered. Red is a gain, blue a loss, white two copies." src="/img/cnv1000g/zarr_cohort.png" />
+<Figure caption="Every individual from one Zarr store, clustered. Red is a gain, blue a loss, white two copies; over CCL3L1 and CCL4L1 the gains and the losses each run in shared blocks of rows." src="/img/cnv1000g/zarr_cohort.png" />
 
 ## Sort the panel by which deletion alleles each person carries {#a-deletion-with-two-alleles-on-chr3-sorted-by-clustering}
 
@@ -340,7 +357,10 @@ kb:
 jexl:alleleLength(feature)>=5000
 ```
 
-<Figure caption="Every individual over the two-allele deletion, clustered, under HGSVC3 structural variants." src="/img/paper/cohort_cnv.png" />
+Load the two individuals' reads here too. HG00637 carries the long allele on
+both copies of chr3 and HG00554 the short allele on one:
+
+<Figure caption="HGSVC3 calls, two individuals' reads and every individual's copy number over the two-allele deletion, clustered. HG00637 has no reads across the long allele; HG00554's depth halves over the short one, and the heatmap's wide and narrow blue blocks sort the panel by allele." src="/img/cnv1000g/two_allele_reads.png" />
 
 ## Run QuicK-mer2 on your own samples {#your-own-samples}
 

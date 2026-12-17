@@ -2,7 +2,9 @@ import {
   DEMO_CONFIG,
   lgvSession,
   menuCascade,
+  sessionSpec,
 } from '../screenshot-spec-helpers.ts'
+import { pageTrack } from './pageTrack.ts'
 
 import type {
   Annotation,
@@ -139,6 +141,31 @@ const TRIO_GENE_LANE = {
 
 const TRIO_MATRIX_LOC = 'chr1:62,174,000-65,097,304'
 
+// 74 variants, few enough that each column and its connector resolve. Over it
+// the phased calls have child hap1 = father hap2 and child hap2 = mother hap2
+// at every site, while the parents' other copies differ at 73 and 71 of them,
+// as the hap-ibd painting also has it (Father hap2 and Mother hap2 at 54 Mb).
+const TRIO_MATRIX_ZOOM_LOC = 'chr1:53,997,000-54,022,500'
+
+// Each child haplotype beside the parental copy it carries here.
+const TRIO_PAIRED_ORDER = [
+  'HG02026 HP1',
+  'HG02026 HP2',
+  'HG02024 HP1',
+  'HG02024 HP2',
+  'HG02025 HP2',
+  'HG02025 HP1',
+]
+
+const pairFrame = (top: string, bottom: string, color: string) =>
+  ({
+    type: 'box',
+    color,
+    fromAnchor: { trackId: TRIO_VCF_TRACK, row: top },
+    anchor: { trackId: TRIO_VCF_TRACK, row: bottom },
+    pad: 0,
+  }) satisfies Annotation
+
 // The tour opens 1/128th as wide, so seven zoom-outs land on the matrix window.
 // Over 2.9 Mb the default display gates at "Too many features".
 const TRIO_DENSE_LOC = 'chr1:63,624,200-63,647,100'
@@ -151,6 +178,19 @@ export const trioVideoFixtures = {
     loc: TRIO_DENSE_LOC,
     tracks: [TRIO_GENE_LANE, { trackId: TRIO_VCF_TRACK }],
   }),
+}
+
+// The child's 30x CRAM from the page, and the father's loaded the same way.
+// samtools counts (MAPQ>=20, per 10 kb) put the father and child at about half
+// the flanks' depth from 196.76 to 196.84 Mb, the CFHR3-CFHR1 deletion, and the
+// mother at full depth: a hemizygous call reads as homozygous, so the trio's
+// genotypes there break Mendel's rules without a de novo event.
+const CHILD_READS = pageTrack('tutorials/analyze_trio.md', 'hg02024_cram')
+const FATHER_READS = {
+  ...CHILD_READS,
+  trackId: 'hg02026_cram',
+  name: 'HG02026 high coverage',
+  uri: 'https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242041/HG02026.final.cram',
 }
 
 export const trioSpecs: ScreenshotSpec[] = [
@@ -172,68 +212,98 @@ export const trioSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'trio-merr',
-    viewportHeight: 495,
+    viewportHeight: 820,
     // The cells colored by bcftools +mendelian2's INFO/MERR, one cut at 1:
     // de novo candidates near 196.76 Mb, where the 30x CRAMs show the child's
     // alt allele in a parent the low-coverage calls made hom-ref, and a run of
-    // errors across CFHR1, inside the deletion HGSV_9982 that the 1000 Genomes
-    // SV callset gives the father and child. The labels' relationship
-    // subtitles name the rows' roles.
-    url: lgvSession(DEMO_CONFIG, {
-      assembly: 'hg38',
-      loc: 'chr1:196,745,000-196,850,000',
-      tracks: [
-        TRIO_GENE_LANE,
+    // errors across CFHR1, inside the deletion the father and child carry.
+    url: sessionSpec(DEMO_CONFIG, {
+      sessionTracks: [CHILD_READS, FATHER_READS],
+      views: [
         {
-          trackId: TRIO_VCF_TRACK,
-          height: 160,
-          encoding: {
-            color: {
-              field: 'INFO.MERR',
-              scale: {
-                type: 'threshold',
-                domain: [1],
-                range: ['#90a4ae', '#c2185b'],
-                names: ['No Mendelian error', 'Mendelian error'],
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr1:196,745,000-196,850,000',
+          tracks: [
+            TRIO_GENE_LANE,
+            {
+              trackId: TRIO_VCF_TRACK,
+              height: 160,
+              encoding: {
+                color: {
+                  field: 'INFO.MERR',
+                  scale: {
+                    type: 'threshold',
+                    domain: [1],
+                    range: ['#90a4ae', '#c2185b'],
+                    names: ['No Mendelian error', 'Mendelian error'],
+                  },
+                  legend: { title: 'MERR' },
+                },
               },
-              legend: { title: 'MERR' },
+              // the caption names the pink; the key covered the child's row
+              legend: { show: false },
+              records: { show: false },
             },
-          },
-          records: { show: false },
+            ...[CHILD_READS, FATHER_READS].map(t => ({
+              trackId: t.trackId,
+              height: 150,
+              // 105 kb of 30x is past the byte budget
+              forceLoad: true,
+            })),
+          ],
         },
       ],
     }),
     readyText: 'chr1',
-    readyTimeout: 60000,
+    readyTimeout: 180000,
+    annotations: [
+      {
+        type: 'text',
+        text: 'de novo candidate',
+        leader: true,
+        anchor: {
+          trackId: TRIO_VCF_TRACK,
+          row: 'HG02024',
+          loc: 'chr1:196,762,987',
+        },
+        dx: 90,
+        dy: -6,
+      },
+      {
+        type: 'text',
+        text: 'deletion in father and child',
+        leader: true,
+        anchor: {
+          trackId: TRIO_VCF_TRACK,
+          row: 'HG02026',
+          loc: 'chr1:196,815,000',
+        },
+        dx: -260,
+        dy: 0,
+      },
+    ],
   },
 
   {
     mode: 'url',
     name: 'trio-matrix',
+    viewportHeight: 470,
     url: lgvSession(DEMO_CONFIG, {
       assembly: 'hg38',
-      loc: TRIO_MATRIX_LOC,
+      loc: TRIO_MATRIX_ZOOM_LOC,
       tracks: [
+        TRIO_GENE_LANE,
         {
-          trackId: 'HG02024_VN049_KHVTrio.chr1.vcf',
+          trackId: TRIO_VCF_TRACK,
           variantLayout: 'columns',
-          height: 250,
+          connectors: { height: 60 },
+          height: 220,
         },
       ],
     }),
     readyText: 'chr1',
     readyTimeout: 60000,
-    clicksOpen: 'the track menu at its Layout submenu',
-    actions: [
-      { type: 'click', selector: '[data-testid="track_menu_icon"]' },
-      ...menuCascade(['Layout', 'Genotype matrix']),
-    ],
-    annotations: [
-      {
-        type: 'box',
-        anchor: { text: 'Genotype matrix' },
-      },
-    ],
   },
 
   {
@@ -263,22 +333,31 @@ export const trioSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'trio-matrix-phased-clean',
-    viewportHeight: 597,
+    viewportHeight: 560,
     url: lgvSession(DEMO_CONFIG, {
       assembly: 'hg38',
-      loc: TRIO_MATRIX_LOC,
+      loc: TRIO_MATRIX_ZOOM_LOC,
       tracks: [
         TRIO_GENE_LANE,
         {
           trackId: TRIO_VCF_TRACK,
           variantLayout: 'columns',
-          height: 250,
-          rows: 'haplotype',
+          connectors: { height: 60 },
+          height: 300,
+          rows: {
+            field: 'haplotype',
+            ...trioVcfRows,
+            sort: TRIO_PAIRED_ORDER,
+          },
         },
       ],
     }),
     readyText: 'chr1',
     readyTimeout: 60000,
+    annotations: [
+      pairFrame('Father hap2', 'Child hap1', TRIO_PATERNAL_COLORS.left),
+      pairFrame('Child hap2', 'Mother hap2', TRIO_MATERNAL_COLORS.left),
+    ],
   },
 
   {
@@ -299,6 +378,38 @@ export const trioSpecs: ScreenshotSpec[] = [
     readyText: 'chr1',
     readySelector: '[data-testid="mark-display"] canvas',
     readyTimeout: 60000,
+    // The two crossovers the figures below zoom into, each pointed at the
+    // seam between its parent's two rows. Labels sit in the painting's gaps.
+    annotations: [
+      {
+        type: 'text',
+        text: 'paternal crossover',
+        leader: true,
+        anchor: {
+          trackId: TRIO_PAINT_TRACK,
+          row: 'Father hap1',
+          loc: 'chr1:29,697,418',
+          fracY: 1,
+        },
+        // over Father hap2's empty stretch at 39-53 Mb
+        dx: 90,
+        dy: 18,
+      },
+      {
+        type: 'text',
+        text: 'maternal crossover',
+        leader: true,
+        anchor: {
+          trackId: TRIO_PAINT_TRACK,
+          row: 'Mother hap1',
+          loc: 'chr1:55,753,613',
+          fracY: 1,
+        },
+        // over Mother hap2's empty stretch at 76-89 Mb
+        dx: 140,
+        dy: 22,
+      },
+    ],
   },
 
   // Two crossovers the raw genotype transmission corroborates; most hap-ibd
