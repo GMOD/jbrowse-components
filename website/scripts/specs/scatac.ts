@@ -141,9 +141,10 @@ export const scatacSpecs: ScreenshotSpec[] = [
         MEASURED,
         'CD8 T',
         'chr2:86,786,000',
-        "CD8A's 3' end: CD8 T and NK, both tracks",
-        250,
-        0,
+        'CD8 T and NK, both tracks',
+        // under the two rows, left of CD8A's promoter peaks at 86.808 Mb
+        85,
+        150,
       ),
       atacCallout(
         MEASURED,

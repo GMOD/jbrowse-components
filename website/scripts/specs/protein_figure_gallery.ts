@@ -159,13 +159,13 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       // sessions draw no measurement line (Mol* draws it dashed, its label
       // half hidden by the backbone), so the callouts carry the distances.
       callout(
-        'Arg273 → DNA: 2.9 Å',
+        'Arg273 N → DNA: 2.9 Å',
         { selector: molstar('protein-TP53-5mg7'), dx: -20, dy: 20 },
         20,
         215,
       ),
       callout(
-        'His273 → DNA: 3.9 Å',
+        'His273 N → DNA: 3.9 Å',
         { selector: molstar('protein-TP53-7b49'), dx: -20, dy: 20 },
         60,
         215,

@@ -123,13 +123,14 @@ export const proteinCcr5Delta32Specs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'Never reaches the cell surface',
+        text: 'This stub never reaches the cell surface',
         fontSize: 26,
         maxWidth: 300,
         leader: true,
-        anchor: { residue: 'B:184', view: 2 },
-        dx: 80,
-        dy: 140,
+        // a kept helix, since the magenta residue is the deletion's edge
+        anchor: { residue: 'B:150', view: 2 },
+        dx: 110,
+        dy: 60,
       },
     ],
   },
