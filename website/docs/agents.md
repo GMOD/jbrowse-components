@@ -207,4 +207,5 @@ model, through its getters and actions.
   config.
 - Inside Desktop the same three are `docs` topics, so an agent never needs this
   site.
-- [](/docs/agents_authoring) is the shell route: write a config, then render it.
+- [](/docs/agents_authoring) is the figure route: write a config, then render
+  it.

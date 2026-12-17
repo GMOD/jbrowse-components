@@ -1,16 +1,16 @@
 ---
-title: Writing and rendering a config with an agent
-sidebar_label: Writing and rendering
+title: Making a figure with an agent
+sidebar_label: Making a figure
 description:
   An agent with a shell fetches and indexes the data, writes a JBrowse config,
-  validates it and renders it to an image, with no app running, and knows when
-  the render has finished drawing
+  validates it and renders it to an image, and knows when the render has
+  finished drawing
 ---
 
-An agent with a shell, such as Claude Code, can build a JBrowse view as a file.
-The [config and session JSON](/docs/automating) is the whole interface: the
-agent writes it, checks it, and opens or renders it. No app has to be running,
-and the result is a file you can keep, share or regenerate.
+Ask an agent with a shell, such as Claude Code, for a picture and it builds the
+JBrowse view as a file. The [config and session JSON](/docs/automating) is the
+whole interface: the agent writes it, checks it, and renders it to an image. The
+config is a file you can keep, share or regenerate the figure from.
 
 ## The loop
 

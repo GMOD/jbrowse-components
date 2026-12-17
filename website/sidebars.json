@@ -95,10 +95,10 @@
       "label": "AI agents",
       "items": [
         "agents",
-        "agents_live_model",
-        "agents_recipes",
         "agents_authoring",
-        "agents_hosted_data"
+        "agents_hosted_data",
+        "agents_live_model",
+        "agents_recipes"
       ]
     },
     "embedded_components",
