@@ -1,7 +1,8 @@
 # Agent evals
 
 Each driver's header says what it runs; Desktop's is
-`products/jbrowse-desktop/test/mcpAgentEval.ts`.
+`products/jbrowse-desktop/test/mcpAgentEval.ts`; the build and attach rules are
+in `products/jbrowse-desktop/electron/mcp/README.md`.
 
 - **Do not tune `jb.help` or the live-model guide on `--set heldout` or
   `--set tutorials`**, or they become dev tasks.
