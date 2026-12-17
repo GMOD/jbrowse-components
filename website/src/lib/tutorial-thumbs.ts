@@ -237,7 +237,7 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // derivative's gene lane left, a callout sits between the segment labels
     // and the realigned pileup, so the band stops above it.
     src: 'cancer_sv/derivative_inserts.png',
-    band: [0.33, 0.71],
+    band: [0.35, 0.72],
   },
   k562_fusions: {
     // The two loci with the molecules crossing between them, framed off the
