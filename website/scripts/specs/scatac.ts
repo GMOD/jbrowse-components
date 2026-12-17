@@ -52,6 +52,8 @@ export const scatacSpecs: ScreenshotSpec[] = [
             assembly: 'hg38',
             loc: 'chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000',
             type: 'LinearGenomeView',
+            // the band labels otherwise sit on the gene track's name
+            trackLabels: 'offset',
             // grey bands, so the rows keep their own hues under them
             highlight: [
               {

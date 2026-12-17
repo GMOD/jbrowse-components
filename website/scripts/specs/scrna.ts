@@ -112,7 +112,7 @@ export const scrnaSpecs: ScreenshotSpec[] = [
     }),
     readyTimeout: 120000,
     // the CD14 monocyte block sits low in the per-cell track, after the T, NK
-    // and B blocks; the label hangs in the white past the gene's 3' end
+    // and B blocks; the label hangs in the near-white T-cell block above it
     annotations: [
       {
         type: 'text',
@@ -123,7 +123,7 @@ export const scrnaSpecs: ScreenshotSpec[] = [
           loc: 'chr12:69,354,150',
           fracY: 0.82,
         },
-        dx: 40,
+        dx: -40,
         dy: -160,
       },
     ],

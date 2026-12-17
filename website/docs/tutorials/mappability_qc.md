@@ -211,7 +211,7 @@ Type `chr5:69,200,000-71,700,000` into the location box for the whole region,
 and open a second view at `chr5:70,889,000-70,989,000`, the SMN cassette, for
 the reads.
 
-<Figure src="/img/qc/smn_block_and_reads.png" caption="Top: 2.5 Mb of chr5 around SMN2 and SMN1, the band marking the window below. Below: that 100 kb around SMN1, one read per row, colored by mapping quality." links="Open the wide view=qc/smn_problematic_regions,Open the zoomed view=qc/smn1_evidence" />
+<Figure src="/img/qc/smn_block_and_reads.png" caption="Top: across the duplicated block around SMN2 and SMN1, gnomAD coverage drops and GIAB flags the whole stretch; the red band marks the window below. Below: that 100 kb around SMN1, one read per row, colored by mapping quality: nearly every read is dark blue, MAPQ 0." links="Open the wide view=qc/smn_problematic_regions,Open the zoomed view=qc/smn1_evidence" />
 
 Dark blue is MAPQ 0; yellow is MAPQ 30 and above. **Advanced → Edit plot...** on
 the reads track shows this `encoding.color` as text and applies edits live.
@@ -236,7 +236,7 @@ config that is a `facet` on the `mapq` field:
 }
 ```
 
-<Figure src="/img/qc/smn1_mapq_coverage.png" caption="The same 100 kb around SMN1 with the reads grouped by mapping quality and the pileup hidden: one coverage band per MAPQ bin, on a shared scale." links="Open this view=qc/smn1_mapq_coverage" />
+<Figure src="/img/qc/smn1_mapq_coverage.png" caption="The same 100 kb around SMN1 with the reads grouped by mapping quality and the pileup hidden, one coverage band per MAPQ bin on a shared scale: almost all of the coverage sits in the MAPQ 0 band, and confident reads (MAPQ 30+) appear only in a few patches." links="Open this view=qc/smn1_mapq_coverage" />
 
 ## Check the SMN duplication against T2T-CHM13
 
@@ -276,7 +276,7 @@ the hs1 assembly and the chain file, whose query is the genome it lifts to:
 }
 ```
 
-<Figure src="/img/qc/smn_vs_t2t.png" caption="GRCh38 above T2T-CHM13, each on its SMN2-to-SMN1 span, ribbons from UCSC's liftOver chains colored by strand." links="Open this view=qc/smn_vs_t2t" />
+<Figure src="/img/qc/smn_vs_t2t.png" caption="GRCh38 above T2T-CHM13, each on its SMN2-to-SMN1 span, ribbons from UCSC's liftOver chains, red forward and blue reversed. The chains overlap and cross: the same GRCh38 sequence chains to more than one place in T2T." links="Open this view=qc/smn_vs_t2t" />
 
 The crossing chains join each GRCh38 copy to both CHM13 copies, so a read from
 either copy still has two places to go.

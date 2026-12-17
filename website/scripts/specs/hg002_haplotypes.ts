@@ -273,6 +273,8 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
     // would draw the plot twice as wide as tall.
     viewportWidth: 950,
     viewportHeight: 1450,
+    // the keys touched each diagonal's end; the caption names the two colours
+    hideSelectors: ['[data-testid="floating-legend"]'],
     // the chain's largest inverted block, the coordinates INVERSION_RANGE frames
     annotations: [
       {
@@ -316,16 +318,8 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
     ),
     viewportHeight: 850,
     // The tracks' names say which colour is which strand, and the key sat on
-    // the ribbons. The label sits in the white between the two blue curves.
+    // the ribbons.
     hideSelectors: ['[data-testid="floating-legend"]'],
-    annotations: [
-      {
-        type: 'text',
-        text: 'Inverted block: the genes run in reverse order',
-        fontSize: 20,
-        anchor: { selector: displayPainted('synteny_canvas') },
-      },
-    ],
   },
   {
     ...CAPTURE,
@@ -374,10 +368,10 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
             anchor: {
               view: [0, 1],
               trackId: 'hg002v1.2_mat_vs_pat',
-              loc: 'chr8_PATERNAL:7,600,000',
+              loc: 'chr8_PATERNAL:7,610,000',
               fracY: 0,
             },
-            dx: 80,
+            dx: -80,
             dy: -60,
             text: 'Follow moved the paternal panel to the match',
           },

@@ -82,7 +82,7 @@ export const embeddedSpecs: ScreenshotSpec[] = [
           id: 'linearGenomeView',
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc: '17:7,674,170..7,674,300',
+          loc: '10:29,838,565..29,838,850',
           tracks: [
             'hg38-ReferenceSequenceTrack',
             'ncbi_genes',
