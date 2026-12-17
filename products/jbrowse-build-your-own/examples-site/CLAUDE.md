@@ -1,7 +1,6 @@
 # examples-site
 
-Shared rules for all four sites:
-[examples-site-shared/CLAUDE.md](../../examples-site-shared/CLAUDE.md).
+@../../examples-site-shared/CLAUDE.md
 
 - **An example file is its engine options, its own controls and nothing else.**
   Mounting, status and chrome come from `@jbrowse/display-ui/embed`. A control
