@@ -165,7 +165,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'cancer_sv/derivative_inserts',
-    viewportHeight: 1640,
+    viewportHeight: 1575,
     viewportWidth: 1600,
     url: sessionSpec(CONFIG, {
       sessionTracks: [TRUTH_SET_TRACK],
@@ -660,7 +660,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
       // joins chr22:16,819,350, inside XKR3.
       {
         type: 'text',
-        text: 'NUP214-XKR3, in RNA and DNA',
+        text: 'NUP214-XKR3 fusion',
         fontSize: 17,
         leader: true,
         anchor: {
@@ -668,7 +668,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           loc: 'chr9:131,199,015',
           fracY: 0.3,
         },
-        dx: -230,
+        dx: 40,
         dy: 12,
       },
       // K562_cn.bw steps 6.8 -> 4.6 at 131,152,326 with no 10X breakend
