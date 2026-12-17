@@ -582,7 +582,7 @@ copies or more) against non-carriers:
 python3 tomato_fw32_expression_chart.py tomato_fw32_depth expression_chart.png
 ```
 
-<Figure caption="SlKLUH apex expression per accession, carriers of the duplication in blue and non-carriers in grey, beside the control gene Solyc03g114920. TR00019 and EA00940 are one-copy rows with the derived M9." src="/img/pangenome/tomato_fw32_expression.png" />
+<Figure caption="SlKLUH apex expression per accession: the 13 carriers of the duplication (blue) have a median 1.67 times the 10 non-carriers' (grey), and the control gene Solyc03g114920 does not rise with them. Bars are an accession's median, dots its replicates; TR00019 and EA00940 are one-copy rows with the derived M9." src="/img/pangenome/tomato_fw32_expression.png" />
 
 ## Reproduce it end to end
 
