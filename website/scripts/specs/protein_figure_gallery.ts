@@ -155,7 +155,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       callout(
         'Arg273 reaches the DNA backbone: 2.9 Å',
         { selector: molstar('protein-TP53-5mg7'), dx: -20, dy: 20 },
-        -40,
+        20,
         215,
       ),
       callout(
