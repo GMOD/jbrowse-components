@@ -544,13 +544,15 @@ export const dog10kSpecs: ScreenshotSpec[] = [
   // at ~3 px in the page column.
   //
   // RefSeq names the genes LOC607460 (AMY2B) and LOC475395 (RNASE1); the pills
-  // supply the names.
+  // supply the names. They point at the genes, not the columns: no anchor
+  // resolves a matrix column (a variant record anchors on the genomic band,
+  // and `fracX` is the trapezoid's alone), so each pill says which column.
   {
     mode: 'url',
     name: 'dog10k-diet-genes',
     url: lgvSession(DOG_CONFIG, {
       assembly: 'UU_Cfam_GSD_1.0',
-      loc: 'chr6:47,365,000-47,400,000 chr15:18,155,000-18,175,000',
+      loc: 'chr6:47,370,000-47,395,000 chr15:18,160,000-18,169,000',
       tracks: [
         {
           trackId: 'canFam4_ncbi_refseq',
@@ -568,12 +570,14 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'chr6',
     readyTimeout: 90000,
-    viewportWidth: 1200,
+    // The matrix is two columns wide whatever the width, so a narrower frame
+    // only trims blank track either side of it.
+    viewportWidth: 1000,
     viewportHeight: 1210,
     annotations: [
       {
         type: 'text',
-        text: 'AMY2B duplication',
+        text: 'AMY2B duplication: left column',
         fontSize: 18,
         leader: true,
         anchor: { trackId: 'canFam4_ncbi_refseq', feature: 'LOC607460' },
@@ -582,7 +586,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'RNASE1 insertion',
+        text: 'RNASE1 insertion: right column',
         fontSize: 18,
         leader: true,
         anchor: { trackId: 'canFam4_ncbi_refseq', feature: 'LOC475395' },

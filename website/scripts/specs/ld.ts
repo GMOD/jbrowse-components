@@ -500,7 +500,7 @@ export const ldSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'Swept haplotype: one uniform cluster',
+        text: 'Lactase-persistence haplotype: one uniform block',
         fontSize: 22,
         leader: true,
         anchor: {
@@ -512,7 +512,7 @@ export const ldSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'Every other haplotype: mosaic',
+        text: 'Every other haplotype: a mosaic',
         fontSize: 22,
         leader: true,
         anchor: {
@@ -557,13 +557,13 @@ export const ldSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'rs4988235: common in Europe',
+        text: 'rs4988235: common in northern Europe',
         fontSize: 18,
         leader: true,
         anchor: {
           trackId: 'kgp_lct_population_af',
           row: 'CEU',
-          loc: 'chr2:135,851,076',
+          loc: 'chr2:135,851,076-135,851,076',
         },
         dx: 300,
         dy: 0,
@@ -576,7 +576,10 @@ export const ldSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'kgp_lct_population_af',
           row: 'CHB',
-          loc: 'chr2:135,851,076',
+          // The base itself, above the row's baseline: CHB's only bar here is
+          // a 0.015 two bases left, which a baseline arrow reads as this one.
+          loc: 'chr2:135,851,076-135,851,076',
+          fracY: 0.3,
         },
         dx: 300,
         dy: -30,

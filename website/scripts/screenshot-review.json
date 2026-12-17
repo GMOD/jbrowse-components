@@ -3012,13 +3012,6 @@
     "reviewedAt": "2026-08-15T12:14:57.468Z",
     "hash": "d45600cbb6cdaf336c15a8fcdd8cd1f9c525d4ad"
   },
-  "dog10k-amy2b-duplication": {
-    "name": "dog10k-amy2b-duplication",
-    "status": "good",
-    "note": "Sweep of 2026-08-15: every differing band is the new scroll-edge shadow. Fitting now=(1-a)*base+a*ink per row recovers a=0.29-0.30, the constant itself, and leaves nothing else.",
-    "reviewedAt": "2026-08-15T22:56:21.551Z",
-    "hash": "9857b64a8c2708b5aa4251e5a3b91f35008f405a"
-  },
   "ld/lct_sweep_two_scales": {
     "name": "ld/lct_sweep_two_scales",
     "status": "good",

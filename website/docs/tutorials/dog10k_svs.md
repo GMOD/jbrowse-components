@@ -314,9 +314,9 @@ The row labels come from a samples TSV. Its first column is the sample name and
 every other column is an attribute that `rows.color` and `facet` can name.
 
 Type both genes into the location box, separated by a space, to open them side
-by side: `chr6:47,365,000-47,400,000 chr15:18,155,000-18,175,000`.
+by side: `chr6:47,370,000-47,395,000 chr15:18,160,000-18,169,000`.
 
-<Figure caption="One row per animal, one column per record. The amylase duplication (left) is in 27 of 31 dogs and 5 of 55 wolves; the RNASE1 insertion (right) is in 26 wolves, each with one copy, and in no dog. Pale blue is one copy, dark blue two." src="/img/dog10k-diet-genes.png" />
+<Figure caption="One row per animal, one column per record. The amylase duplication (left) is in 27 of 31 dogs and 5 of 55 wolves; the RNASE1 insertion (right) is in 26 wolves, each on one allele, and in no dog. Pale blue is one allele, dark blue both." src="/img/dog10k-diet-genes.png" />
 
 A genotype marks whether an animal has the duplication, so an animal with four
 copies and one with twenty are both `1/1`.

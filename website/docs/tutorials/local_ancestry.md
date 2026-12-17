@@ -99,7 +99,7 @@ accessions:
 
 Every file between the phased panel and the painted track is text, VCF or BED:
 
-<Figure caption="Two published files become the reference and target panels FLARE paints, and its output becomes one BED row per haplotype." src="/img/wolfdog_ancestry_pipeline.png" />
+<Figure caption="Three published inputs, the sample table, the phased panel and the genetic map, become the files FLARE reads, and its output becomes one BED row per haplotype." src="/img/wolfdog_ancestry_pipeline.png" />
 
 ### Choose the targets and the reference panels
 
