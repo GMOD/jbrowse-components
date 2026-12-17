@@ -17,7 +17,9 @@ capture's `resolveAnchor`.
 - **A synteny chain block, or a record inside a multi-way lane**: `lane`
   names the lane and its `loc` the view's column, so a lane fit to its own span
   places a record off that column by its indels; a position in the lane's own
-  genome would land on it.
+  genome would land on it. The ribbon band between two lanes has no anchor
+  either (`synteny.ts`'s gorilla-rhesus, MAPT, flipped-lane and H9 hap2
+  callouts pick it by `fracY`).
 - **An MSA cell** by row name and column; `sod1_codon_hover` moved from dog to
   rabbit when a row above it left.
 - **A wiggle value** by locus and score (`dog10k.ts` copies the plot inset).
