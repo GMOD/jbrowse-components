@@ -112,7 +112,7 @@ function callout(
     type: 'text',
     text,
     fontSize: 22,
-    maxWidth: 420,
+    maxWidth: 560,
     leader: true,
     anchor,
     dx,
@@ -155,7 +155,7 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       callout(
         'Arg273 reaches the DNA backbone: 2.9 Å',
         { selector: molstar('protein-TP53-5mg7'), dx: -20, dy: 20 },
-        60,
+        -40,
         215,
       ),
       callout(
