@@ -2431,6 +2431,38 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportHeight: 640,
     // the row controls cover 7B and 7D at the right edge
     hideSelectors: ['[data-testid="lgv-mini-controls"]'],
+    // where the two translocated bundles leave tauschii, as
+    // orthofinder_synteny/wheat_4a marks them: the end of 5, the start of 7
+    annotations: [
+      {
+        type: 'text',
+        text: '5 → 4A',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          view: [0, 0],
+          loc: '5:582,000,000',
+          alignY: 'bottom',
+          dy: 25,
+        },
+        dx: -80,
+        dy: 60,
+      },
+      {
+        type: 'text',
+        text: '7 → 4A',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          view: [0, 0],
+          loc: '7:110,000,000',
+          alignY: 'bottom',
+          dy: 50,
+        },
+        dx: 90,
+        dy: 50,
+      },
+    ],
   },
 
   // Re-derive the counts with
