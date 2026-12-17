@@ -129,6 +129,8 @@ export function buildSourceRenderData(
           ...layer,
           rowIndex: row,
           renderingType: renderingTypeInt,
+          // linecenter connects every pair: breaking it at a multiple of mean
+          // spacing was removed, since a reduced BigWig does not tile
           gapScore:
             !layer.band && renderingTypeInt === RENDERING_TYPE_LINE
               ? origin

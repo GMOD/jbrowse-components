@@ -1,7 +1,7 @@
 # Read connections
 
-Decisions: ADRs 170, 258, 268, 272, 286, 288 and 295. "Per-read arcs" is the
-arcs mark's name in the UI and "Aggregate arcs" the junctions band's.
+"Per-read arcs" is the arcs mark's name in the UI and "Aggregate arcs" the
+junctions band's.
 
 - **An interchromosomal connection is one arc where both feet are displayed,
   else two ticks**, per connection. Arc mode only: TLEN is 0 across references,
@@ -18,9 +18,7 @@ arcs mark's name in the UI and "Aggregate arcs" the junctions band's.
   length (`clusteredInterchromSupport`) and over every lane. At a coordinate the
   count is 1 for nearly every pair.
 - An interchromosomal connection, split or mate, draws only between records
-  placed above MAPQ 0 (`shared/placedReads.ts`). On HG008-T at 195x every tick
-  over "No SV evidence" was a MAPQ-0 read, 173 at CDKN2A. MAPQ 20 was declined:
-  it hides real short supplementaries (COLO829's der(3)).
+  placed above MAPQ 0 (`shared/placedReads.ts`).
 - Support counts fragments: a mate link repeating another's unclipped 5' ends is
   a copy. Split junctions never are. A supplementary with no primary in view
   draws no mate link.
@@ -35,16 +33,11 @@ arcs mark's name in the UI and "Aggregate arcs" the junctions band's.
   and `plotsOnInsertSizeAxis`, not `isFlatArcShape`, sizes the axis.
 - No arc draws feet (ADR-286); a tick draws the one at its own end and is a
   breakend, keyed on position and kept side.
-- No mark is dashed. A tick an arc hides stays solid by Colin's call.
+- No mark is dashed; a tick an arc hides stays solid.
 - **Colors derive** from `ARC_SLOT_CATEGORY`; add a meaning, not a color or a
   `case`. Both sides classify `|TLEN|` through `pairCategory`: span-colored arcs
   went red over grey reads at TLEN 0. Test a caller with an all-distinct
   palette, since the stock one hides a baked constant.
 - **A cut calibrated as a fraction of the sample flags a fixed fraction of it**,
   however deep: median ± 3 MAD of insert size paints about 1% of any sample, so
-  `widenBandToEventScale` floors the band. Declined: windowed support on
-  same-chromosome pairs, a density filter harshest where coverage is deepest; a
-  share per interbase type, since an insertion's clips spell the insertion;
-  skipping piles of only 1-2 bp clips (2009 to 1618 triangles on one RNA-seq
-  set, none on DNA); a short clip counting only beside an insertion (lost the
-  UHR IGL V-J joins at chr22:22,906,588).
+  `widenBandToEventScale` floors the band.

@@ -375,7 +375,8 @@ export default function stateModelFactory(configSchema: HicTrackConfigModel) {
       /**
        * #getter
        * The binsize index auto mode picks: the largest at most 2 bp/px, about
-       * half a bin per pixel, else the finest.
+       * half a bin per pixel, else the finest. Going coarser where the
+       * expected count is under 1 was declined: binsize matches Juicebox.
        */
       get autoBinSizeIdx(): number {
         const avail = self.availableBinSizes

@@ -187,6 +187,13 @@ export function getInsertSizeStats(
 // Widen a raw statistical band out to the event scale — see
 // LONG_INSERT_MIN_RATIO for why, and for the measurements.
 //
+// Declined against a cut that flags a fixed share of any sample: windowed
+// support on same-chromosome pairs, a density filter harshest where coverage
+// is deepest; a share per interbase type, since an insertion's clips spell the
+// insertion; skipping piles of only 1-2 bp clips (2009 to 1618 triangles on
+// one RNA-seq set, none on DNA); a short clip counting only beside an
+// insertion (lost the UHR IGL V-J joins at chr22:22,906,588).
+//
 // Deliberately NOT folded into `getInsertSizeStats`, which is the statistics and
 // stays that: `robustSpread` also serves callers that want a spread rather than
 // a color rule, and the widening is a claim about what a color should mean.

@@ -1,11 +1,7 @@
 # Hi-C
 
 Statistics match straw and Juicebox; a better one is computed outside and loaded
-as a track. Declined on that ground: scaling the between-chromosome average by
-the vectors' means, a coarser automatic binsize where the expected count is
-under 1, and a pseudocount on each map's average in observed/control (both
-counts scale to the geometric-mean depth first instead). Observed/control keeps
-a cell either map lists, where Juicebox pairs only the cells both list.
+as a track.
 
 - **Expected values come from the normalization each pair actually got**; a
   chromosome can lack the requested one, whose vector draws a plausible wrong

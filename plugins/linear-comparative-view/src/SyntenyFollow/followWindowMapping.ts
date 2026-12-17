@@ -431,7 +431,8 @@ export function followWindowsMapping({
  * places tens of Mb apart along the mate, and an edge in unaligned flank takes
  * the nearest block on the contig, however far along the mate it lands; hg38
  * chr6:49-51M answered mm39 chr1:19.5-169M through a 68bp fragment, a span the
- * window's real 1.2 Mb chain sat outside. The heaviest piece places the row,
+ * window's real 1.2 Mb chain sat outside, and 499 of 5,737 2 Mb hg38-to-mm39
+ * windows answered over 10x their width. The heaviest piece places the row,
  * with the incumbent's hysteresis, through the blocks whose part facing the
  * window lands within a window of it; the other notable pieces come back as
  * `elsewhere`.

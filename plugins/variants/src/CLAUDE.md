@@ -1,13 +1,8 @@
 # Variants
 
-Decisions: ADRs 203, 254, 255, 256, 261, 284.
-
 - **Hot loops** (`computeVariantCells.ts`, the upload/render callbacks) run 10⁸+
   times: only there, use indexed `for` and `for (const key in obj)`, and keep
   `??`/`||` off an allocating right-hand side.
-- The cell loops index interned codes by a source's column and key style memos
-  by code; a name-keyed path costs more than the packing saves. The site-filter
-  counting pass stays separate: fused with analysis it measured slower.
 - **A code's column is the canonical `sampleNames` position**, never
   `processGenotypes`' `sampleIdx`, which numbers its own file's header.
   `SplitVcfTabixAdapter` files can disagree, and each genotype then lands on a
@@ -24,9 +19,6 @@ Decisions: ADRs 203, 254, 255, 256, 261, 284.
   and `buildValueTable` must agree that a diploid sample has no allele for HP3
   and that haploid counts as phased (`isPhasedOrHaploid`, not `includes('|')`).
   A new phased fixture should mix ploidies.
-- Records paint longest first, so a shorter no-call covers an alt. Painting
-  every alt over every no-call was declined: a covered no-call reads as
-  reference, on 470 rows at `HGSV_1823` in the 1KGP SV callset.
 - Pass a cell's edges in record order, unsorted and unsnapped.
   `snappedCellLeftPx` hangs the 2 px floor off the record's start, its right
   edge on a reversed block.

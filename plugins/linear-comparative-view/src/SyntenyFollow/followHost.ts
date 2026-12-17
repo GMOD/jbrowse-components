@@ -13,7 +13,9 @@ export interface FollowAnchorHost extends IStateTreeNode, FollowHost {
 }
 
 // a level that refused its multi-contig answer: the anchor region the rows
-// follow, and the ones whose answers are off screen
+// follow, and the ones whose answers are off screen. It only reports: one that
+// navigated was declined, since a control moving a followed row fights the
+// follow.
 export interface FollowPartialReport {
   following: string
   elsewhere: string[]

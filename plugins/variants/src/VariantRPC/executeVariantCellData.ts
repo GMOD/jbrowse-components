@@ -37,7 +37,9 @@ function spanOf({ feature }: FilteredVariant) {
 // Which records each payload draws, under the key of the block that draws it.
 // At genomic positions, each displayed region's longest first, then by start,
 // so of two overlapping records the shorter paints over the longer whichever
-// starts first; two alike in both keep fetch order. In columns, every record
+// starts first; two alike in both keep fetch order. Painting every alt over
+// every no-call was declined: a covered no-call reads as reference, on 470 rows
+// at `HGSV_1823` in the 1KGP SV callset. In columns, every record
 // once under 0, in the screen order its column index is. A block with no
 // records still gets a payload, an empty one: the canvas counts as painted
 // only once a block on screen has a payload, so a window with no records at

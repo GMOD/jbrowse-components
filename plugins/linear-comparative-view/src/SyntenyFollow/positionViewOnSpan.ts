@@ -54,6 +54,11 @@ export function positionViewOnSpans(
   return true
 }
 
+/**
+ * Places a followed row on its span as the row is oriented. Flipping the row
+ * to match the anchor's orientation was declined: it hides half of an
+ * inversion.
+ */
 export function positionViewOnSpan(
   view: LinearGenomeViewModel,
   span: ResolvedSpan,

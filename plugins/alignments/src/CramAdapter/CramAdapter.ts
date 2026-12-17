@@ -123,6 +123,9 @@ export default class CramAdapter extends BaseSamAdapter<CramAdapterConfig> {
           this.pluginManager,
         ),
       })
+      // Declined, measured: the tag-decode option, which keys the slice cache,
+      // so toggling it decodes every slice twice; a reference prefetch, since
+      // @gmod/cram starts its own; slice-decode workers, 1.0-1.1x on a pan.
       const cram = new IndexedCramFile({
         cramFilehandle: openLocation(
           this.getConf('cramLocation'),

@@ -60,6 +60,12 @@ function svAlleles(alts: string[], ref: string, feature: Feature) {
   )
 }
 
+/**
+ * The cell loops index interned codes by a source's column and key style
+ * memos by code: a name-keyed path costs more than the packing saves. The
+ * site-filter counting pass stays separate, since fused with this one it
+ * measured slower.
+ */
 export function computeVariantCells({
   filteredVariants,
   sources,

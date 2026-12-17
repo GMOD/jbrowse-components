@@ -16,8 +16,3 @@
 - **Scan the blocks once per pass** (`followWindowMapping`'s `scan`).
 - **Assert a row's motion in bp**, not `offsetPx`: its scale changes through a
   pan.
-- Declined: mapping a window through the whole target contig rather than one
-  piece of it (499 of 5,737 2 Mb hg38-to-mm39 windows answered over 10x their
-  width); a `partial` report that navigates, since a control that moved a
-  followed row would fight the follow; and flipping a row to match orientation,
-  which hides half of an inversion.

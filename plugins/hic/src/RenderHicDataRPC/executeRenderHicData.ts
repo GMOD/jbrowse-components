@@ -125,7 +125,8 @@ export async function executeRenderHicData({
       }: RegionPairContacts) => {
         // Hoisted so the loop reads one array or one number: within a
         // chromosome the expected count indexes by distance, between
-        // chromosomes it is the map's average.
+        // chromosomes it is the map's average, as straw has it; scaling that
+        // average by the vectors' means was declined for that reason.
         const byDistance =
           expected?.kind === 'intra' ? expected.values : undefined
         const firstDistance =

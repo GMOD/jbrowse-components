@@ -1,7 +1,7 @@
 # plugins/wiggle
 
 Scale, axis and score machinery is `packages/wiggle-core`, shared with other
-plugins. Decisions: ADRs 129, 144, 227, 251 and 270.
+plugins.
 
 - **Land a rendering change in two places**: the Slang shader and its Canvas2D
   painter in `WIGGLE_MARKS`, which the SVG export paints through too.
@@ -20,9 +20,8 @@ plugins. Decisions: ADRs 129, 144, 227, 251 and 270.
   stages stay on sources. `rowIndex` is never the payload's, and
   `effectiveRowHeight` must equal `getRowHeight(...)`.
 - The source list keeps a stable identity; a new one re-encodes every region.
-- The step line falls to `origin` at a gap (`gapScore`). `linecenter` connects
-  every pair: breaking at a multiple of mean spacing was removed, since a
-  reduced BigWig does not tile.
+- The step line falls to `origin` at a gap (`gapScore`); `linecenter` connects
+  every pair.
 - `extent` and color are not fetch keys; `y` is, as written. Read
   `effectiveExtent`, which density resolves to `none`.
 - Bars grow from `origin` and the color parts at the cuts.
@@ -34,5 +33,4 @@ plugins. Decisions: ADRs 129, 144, 227, 251 and 270.
   every config that followed `origin`.
 - The shipped arrays are aliased: `processFeaturesFromArrays` puts min and max
   on `featureScores` when they do not vary. Read, never write.
-  `collectWiggleTransferables` takes every region's result at once. Aliasing the
-  adapter's arrays across regions was declined: it retains more than copying.
+  `collectWiggleTransferables` takes every region's result at once.

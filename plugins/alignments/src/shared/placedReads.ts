@@ -12,6 +12,8 @@ interface ReadAt {
  * placed. A record at MAPQ 0 carries no evidence (ADR-229), so an
  * interchromosomal connection, the family the arcs floor against mismapping,
  * draws only between placed records, on the band and the connectors alike.
+ * A MAPQ 20 floor was declined: it hides real short supplementaries
+ * (COLO829's der(3)).
  */
 export function isPlacedRead({ data, readIdx }: ReadAt) {
   return data.readMapqs[readIdx] !== 0

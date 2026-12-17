@@ -236,6 +236,12 @@ export default class BamAdapter extends BamAdapterBase<BamAdapterConfig> {
       const csi = this.getConf(['index', 'indexType']) === 'CSI'
       const location = this.getConf(['index', 'location'])
       // #endregion
+      // Declined, measured: @gmod/bam's reference and pairing options (records
+      // are shared between queries); a subset chunk served out of a cached
+      // superset (duplicated reads, @gmod/bam ADR 0019); evicting a chunk
+      // larger than the byte budget, or building records only for the window,
+      // though the chunk cache is most of a deep pileup's memory; a callback
+      // CIGAR walk (`forEachCigarOp`, 0.4x of `NUMERIC_CIGAR`); an SA lookup API.
       this.configureResult = {
         bam: new BamFile({
           bamFilehandle: openLocation(
