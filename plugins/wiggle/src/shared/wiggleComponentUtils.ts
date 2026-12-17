@@ -30,6 +30,9 @@ export function getRowHeight(canvasHeight: number, numRows: number) {
   return numRows > 0 ? canvasHeight / numRows : canvasHeight
 }
 
+/**
+ * Rows abut: a gap between row groups was declined as overbuilding.
+ */
 export function getRowTop(rowIndex: number, rowHeight: number) {
   return rowIndex * rowHeight
 }

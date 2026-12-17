@@ -66,6 +66,8 @@
 #                              (scripts/plot_rice_gse5_shares.py)
 #   rice_gse5.ld.gz            r^2 over the 3K indica SNPs at GSE5 with the
 #                              calls as variants (the LD stage)
+#                              (the 44K SNPs alone were declined for it:
+#                              one per ~10 kb is too sparse)
 #
 # Requires: the output folder of scripts/build_rice_gwas.sh (its ref/AGIS.fa,
 #           irgsp_to_agis.chain, rice_gwas.3k.vcf.gz, rice_gwas.3k_samples.tsv

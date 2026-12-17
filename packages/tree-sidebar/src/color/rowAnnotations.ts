@@ -68,7 +68,9 @@ function rowAnnotationScaleId(position: number) {
  * One key per annotation drawn, titled as its column is labelled: the values
  * some row of `rows` carries with a color, the ones `scale.domain` lists in
  * its order and the rest sorted (`groupKeyComparator`), never in the order
- * the rows turned them up.
+ * the rows turned them up. A numeric field takes no binned scale here, and a
+ * bin label gets no sorter: both were declined as overbuilding, so a
+ * precomputed bin names both bounds (`2.2-2.6 mm`) and so sorts in order.
  */
 export function rowAnnotationScales(
   rows: readonly Row[],

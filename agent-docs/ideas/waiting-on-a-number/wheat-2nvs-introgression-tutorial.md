@@ -19,3 +19,6 @@ Data: GrainGenes' JBrowse 2 serves ranges without CORS, so the demo needs hostin
 (its spelt GFF is `T_spelta.sorted.gff3.gz`); 2A needs CSI. ada's
 `/mnt/sdb/cdiesh/wheat_introgressions/build/` holds chr2A of all 11 and
 `chunktest/Mace.delta`; tools under `$HOME/.local/bin`.
+
+A neighbour: shared haplotype blocks across wheat cultivars
+([Brinton et al. 2020, Commun Biol](https://doi.org/10.1038/s42003-020-01413-2)).

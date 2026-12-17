@@ -68,6 +68,10 @@
 #
 # Your own animals: add BAM URLs with a BAI to short/panel.tsv (run, sample,
 # breed, project, bam), or Nanopore FASTQ to LONG_READS.
+#
+# Declined for want of public data: genome-wide runs of homozygosity (no
+# genome-wide VCF for the panel) and a QTLdb or chip polled-GWAS layer (no
+# public genotypes with phenotypes).
 
 set -euo pipefail
 

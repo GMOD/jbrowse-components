@@ -64,6 +64,9 @@
 #
 # Your own lanes: edit LANES, top to bottom, Williams 82 last. Your own panel:
 # edit PROJECTS and EXTRA_RUNS.
+#
+# Rhg1 methylation by copy number (Cook et al. 2014) was declined: no public
+# per-line bisulfite data.
 
 set -euo pipefail
 
