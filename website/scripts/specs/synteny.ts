@@ -1140,6 +1140,36 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,
     viewportHeight: 494,
+    // Each pill sits in its lane's empty stretch: no mate in any lane from
+    // 840 to 852 kb, none in arabidopsis's from 790 to 806 kb.
+    annotations: [
+      {
+        type: 'text',
+        text: 'blue: opposite strand',
+        fontSize: 15,
+        leader: true,
+        anchor: {
+          trackId: 'grape_peach_cacao_blocks',
+          row: 'citrus',
+          loc: 'chr11:829,500',
+        },
+        dx: 270,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'arabidopsis: 3 mates',
+        fontSize: 15,
+        leader: true,
+        anchor: {
+          trackId: 'grape_peach_cacao_blocks',
+          row: 'arabidopsis',
+          loc: 'chr11:808,700',
+        },
+        dx: -210,
+        dy: 0,
+      },
+    ],
   },
 
   // The domain orders lanes by how much of the block each keeps: a ribbon only
@@ -1184,6 +1214,37 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportHeight: 694,
+    // each pill on its lane's header line, right of the header's text
+    annotations: [
+      {
+        type: 'text',
+        text: 'blue: citrus runs reversed',
+        fontSize: 15,
+        leader: true,
+        anchor: {
+          trackId: 'grape_peach_cacao_blocks',
+          lane: 'citrus',
+          loc: 'chr11:812,500',
+          fracY: 0,
+        },
+        dx: 260,
+        dy: -15,
+      },
+      {
+        type: 'text',
+        text: 'grey: gene span, no model',
+        fontSize: 15,
+        leader: true,
+        anchor: {
+          trackId: 'grape_peach_cacao_blocks',
+          lane: 'tomato',
+          loc: 'chr11:803,500',
+          fracY: 1,
+        },
+        dx: 220,
+        dy: -35,
+      },
+    ],
   },
 
   {
@@ -1249,6 +1310,23 @@ export const syntenySpecs: ScreenshotSpec[] = [
           trackId: 'grape_peach_cacao_blocks',
           fracY: 0.15,
         },
+      },
+    ],
+    // cacao's LOC18588274, drawn under grape's 845 kb column, is in the
+    // clicked group
+    annotations: [
+      {
+        type: 'text',
+        text: 'the clicked group, outlined',
+        fontSize: 15,
+        leader: true,
+        anchor: {
+          trackId: 'grape_peach_cacao_blocks',
+          lane: 'GCF_000208745.1',
+          loc: 'chr11:845,100',
+        },
+        dx: 230,
+        dy: 28,
       },
     ],
   },
