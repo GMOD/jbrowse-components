@@ -76,7 +76,6 @@ import { popgenSpecs } from './specs/popgen.ts'
 import { prokkaGenbankSpecs } from './specs/prokka_genbank.ts'
 import { proteinDomainsSpecs } from './specs/protein_domains.ts'
 import { proteinBrca1M1775rSpecs } from './specs/protein_figure_brca1_m1775r.ts'
-import { proteinCcr5ComboSpecs } from './specs/protein_figure_ccr5_combo.ts'
 import { proteinCcr5Delta32Specs } from './specs/protein_figure_ccr5_delta32.ts'
 import { proteinCcr5GeneSpecs } from './specs/protein_figure_ccr5_gene.ts'
 import { proteinGallerySpecs } from './specs/protein_figure_gallery.ts'
@@ -132,7 +131,6 @@ export const specs: ScreenshotSpec[] = [
   ...proteinHbbE6vSpecs,
   ...proteinHbbE6vMsaSpecs,
   ...proteinHbbE6vPocketSpecs,
-  ...proteinCcr5ComboSpecs,
   ...proteinCcr5Delta32Specs,
   ...proteinMetEx14Specs,
   ...proteinCcr5GeneSpecs,

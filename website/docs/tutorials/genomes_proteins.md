@@ -75,7 +75,7 @@ cancer, where the protein contacts DNA. Open the
   how damaging AlphaMissense predicts a substitution there to be.
 - Click **Open in JBrowse ↗**.
 
-<Figure caption="The protein browser on the TP53 chip with Advanced ticked: the picked structure and coloring above the launch button, and the protein map below." src="/img/protein/protein_browser_page.png" />
+<Figure caption="The TP53 chip focuses the page on R248, ticked on the protein map. Advanced shows the structure it picked and the AlphaMissense coloring." src="/img/protein/protein_browser_page.png" />
 
 The protein browser page also opens a gene of your own:
 
@@ -104,7 +104,7 @@ lights up in turn. [g2p_mapper](https://github.com/cmdcolin/g2p_mapper) maps
 each position through the transcript's coding sequence, so hovering an intron, a
 UTR or a residue outside the structure highlights nothing.
 
-<Figure caption="TP53 as the protein browser launches it on R248: the coding exons over ClinVar and AlphaMissense, the P53 family alignment on R248's column, and 3KMD colored by AlphaMissense with R248 in magenta." src="/img/protein/protein_browser_tp53.png" />
+<Figure caption="TP53 as the protein browser opens it: the coding exons over ClinVar and AlphaMissense, the P53 family alignment, and 3KMD. Codon 248, its alignment column and Arg248 in each chain mark one residue." src="/img/protein/protein_browser_tp53.png" />
 
 ## Change what the TP53 session opens on
 
@@ -162,7 +162,7 @@ protein view's palette menu sets as **pLDDT confidence (AlphaFold)**. Dark blue
 is very high, light blue confident, yellow low and orange very low, and the
 header's **pLDDT** row shows the same scale along the sequence.
 
-<Figure src="/img/protein/agl11_codon_hover.png" caption="VviAGL11 at codon 197 with its UniRef alignment and the AlphaFold model colored by pLDDT." />
+<Figure src="/img/protein/agl11_codon_hover.png" caption="VviAGL11 at codon 197 with its UniRef alignment and the AlphaFold model colored by pLDDT. The model has Leu where Pinot Noir codes Arg, and its confidence drops there." />
 
 ## Add the plugins to your own instance
 
@@ -222,7 +222,7 @@ which selects its residues and bands their codons on the gene. With just the
 genome view and the structure side by side, each gets half the window, wide
 enough to read a codon beside the residue it encodes.
 
-<Figure caption="A connected session on TP53, NCBI RefSeq above the AlphaFold structure. A motif clicked on the protein's feature track selects its residues and bands their codons." src="/img/protein/connected.png" />
+<Figure caption="The nuclear export signal clicked on the AlphaFold model's Motif row: its codons band the gene, and its residues turn magenta on the structure." src="/img/protein/connected.png" />
 
 ### Pick another structure source or view
 
@@ -244,7 +244,7 @@ are residues. The view opens with these tracks on:
 - **AlphaFold confidence** (pLDDT) and **AlphaMissense scores**
 - **ClinVar**, the transcript's missense variants
 
-<Figure src="/img/protein/annotation_1d.png" caption="TP53 above the 1D protein view its gene menu launched, with its tracks in residue coordinates." />
+<Figure src="/img/protein/annotation_1d.png" caption="TP53 above its 1D protein view, on residues rather than base pairs. Across the DNA-binding domain AlphaFold is confident, AlphaMissense runs red and ClinVar's pathogenic calls crowd." />
 
 <Video src="/media/proteins/annotation_1d.mp4" caption="TP53's launch dialog opened on the arrow beside Launch, then the 1D annotation view." />
 
@@ -279,7 +279,7 @@ the residues once NCBI returns them. Choose **View → Zoom → Fit width** (Vie
 the eye icon in the alignment's toolbar) to put the whole alignment on screen,
 the zoom at which the domain blocks are readable.
 
-<Figure src="/img/genomes_msa/launch_sequence.png" caption="NLRP1's right-click menu, the Launch MSA view dialog on its Orthologs tab, and the alignment Submit builds." />
+<Figure src="/img/genomes_msa/launch_sequence.png" caption="The Launch MSA view dialog on its Orthologs tab, then the alignment Submit builds, fit to width, with NCBI's conserved domains as colored blocks." />
 
 ### Read NLRP1's conserved domains on the MSA
 
@@ -306,7 +306,7 @@ Predictions) in the linear view you launched from, then narrow it to one record:
 - **UniProt - Chains**, **Mutations** and **AA Modifications** hold the rest of
   the record, projected the same way.
 
-<Figure src="/img/genomes_msa/genomic_domains.png" caption="NLRP1 with NCBI RefSeq above UniProt - Domains, filtered to the gene's reviewed UniProt entry." />
+<Figure src="/img/genomes_msa/genomic_domains.png" caption="NLRP1 reversed to read from its N terminus, with UniProt - Domains filtered to the gene's reviewed entry. Each domain sits over the exons that encode it, Pyrin first and CARD last." />
 
 For a genome UCSC projects no UniProt record onto, or for your own gene models,
 [](/docs/tutorials/protein_domains) shows how to call Pfam domains on the
@@ -319,35 +319,31 @@ Open a figure's live link to load its session, then hover the highlighted codon
 in the genome view: each protein view highlights the residue that codon
 encodes.[^constructs]
 
-<Figure src="/img/protein/brca1_sge_alphamissense.png" caption="BRCA1 at codon 1775 with the saturation genome editing score of every missense change and the AlphaMissense score of every possible base change, above 1T15 twice: colored by the scan's residue mean on the left and by AlphaMissense on the right. The M1775R highlight names the residue in both structures." />
+<Figure src="/img/protein/brca1_sge_alphamissense.png" caption="BRCA1 around M1775 with measured function scores and AlphaMissense over the genome, each painted onto 1T15 below. Both color the pocket around Met1775 red." />
 
-<Figure src="/img/protein/tp53_scan_alphamissense.png" caption="TP53 at codon 248 with the Funk 2025 CRISPR scan and AlphaMissense, above the p53 dimer on DNA (3KMD) colored by the scan's mean per codon on the left and by AlphaMissense on the right." />
+<Figure src="/img/protein/tp53_scan_alphamissense.png" caption="TP53 around R248 with a CRISPR scan's function scores and AlphaMissense, each painted onto the p53 core on DNA (3KMD) below. Both color the residues around Arg248 red." />
 
-<Figure src="/img/protein/tp53_y220c.png" caption="TP53 with every missense change of a CRISPR scan around codon 220, above the p53 surface at residue 220 in wild type (2XWR), Y220C (2J1X) and Y220C bound to rezatapopt (9S9O), all from one camera." />
+<Figure src="/img/protein/tp53_y220c.png" caption="TP53 codon 220 in a CRISPR scan, above the p53 surface in wild type, Y220C and Y220C with rezatapopt, from one camera. Y220C opens a pocket that the drug fills." />
 
-<Figure src="/img/protein/brca1_m1775r_pocket.png" caption="BRCA1 with saturation genome editing scores and ClinVar records at codon 1775, above 1T15 with the BACH1 peptide and 1N5O, the M1775R crystal, with that peptide superposed from 1T15." />
+<Figure src="/img/protein/brca1_m1775r_pocket.png" caption="BRCA1 codon 1775 with function scores and ClinVar, above the BACH1 peptide in its pocket on wild-type BRCA1 and on M1775R, where Arg1775 takes the place of the peptide's phenylalanine." />
 
-<Figure src="/img/protein/snca_e46k.png" caption="SNCA codons 46 and 80 above one layer of the wild-type rod polymorph (6CU7) and the E46K (6UFR) α-synuclein fibrils, turned so Lys80 sits at the same place in both, with the distance between residues 46 and 80 drawn in the mutant." />
+<Figure src="/img/protein/snca_e46k.png" caption="SNCA codons 46 and 80, above one layer of the wild-type and E46K α-synuclein fibrils. Glu46 touches Lys80 in wild type; in E46K the two sit on opposite sides of a different fold." />
 
-<Figure src="/img/protein/tp53_r273h.png" caption="TP53 with a saturation genome editing score track, the alignment's domains and two protein views: 5MG7 and 7B49, both bound to DNA. R273H is labelled in every view." />
+<Figure src="/img/protein/tp53_r273h.png" caption="TP53 codon 273 in a CRISPR scan, above p53 on DNA in wild type and R273H, from one camera. Arg273 reaches a DNA phosphate; the shorter His273 stops short of it." />
 
-<Figure src="/img/protein/kras_g12c.png" caption="KRAS at codon 12 with its single-base missense changes, above the KRAS surface at residue 12 in wild type (4OBE), G12C (4LDJ) and G12C bound to sotorasib (6OIM), all from one camera, with switch II colored." />
+<Figure src="/img/protein/kras_g12c.png" caption="KRAS codon 12 with its single-base missense changes, above the KRAS surface in wild type, G12C and G12C with sotorasib, from one camera. The drug bonds Cys12 in a pocket under switch II." />
 
-<Figure src="/img/protein/hbb_e6v.png" caption="HBB at the sickle codon with its two single-base changes, above wild-type hemoglobin (2HHB) and two sickle hemoglobin molecules (2HBS), both from one camera. The sickle codon and its residue are magenta, and Phe85 and Leu88 of the neighboring molecule are teal." />
+<Figure src="/img/protein/hbb_e6v.png" caption="HBB at the sickle codon with its two single-base changes, above wild-type and sickle hemoglobin. Val6 sits in a pocket of the next molecule; wild-type Glu6 has no partner." />
 
-<Figure src="/img/protein/ccr5_delta32.png" caption="CCR5 with the 1000 Genomes 30x reads of a Δ32/Δ32, a Δ32/+ and a +/+ sample over the 32-base deletion, above the codons of the shifted frame, then CCR5 bound by HIV gp120, drawn green (6MEO), beside CCR5 alone, drawn only to the last residue before the frameshift." />
+<Figure src="/img/protein/ccr5_delta32.png" caption="CCR5 reads from a Δ32/Δ32, a Δ32/+ and a +/+ sample over the deletion, above the shifted frame's codons, then the receptor bound by HIV gp120 beside what Δ32 leaves of it." />
 
-<Figure src="/img/protein/ccr5_delta32_gene.png" caption="CCR5 on hg38 above the Δ32 allele as its own assembly, with the deletion drawn as the pinch between the two alignment blocks and the Δ32 coding sequence ending at its premature stop." />
+<Figure src="/img/protein/ccr5_delta32_gene.png" caption="CCR5 on hg38 above the Δ32 allele as its own assembly. The deletion is the pinch between the two alignment blocks, and the Δ32 coding sequence stops early." />
 
-<Figure src="/img/protein/ccr5_delta32_combo.png" caption="The same locus in one session: the three samples' reads over the deletion, CCR5 on hg38 above the Δ32 allele as its own assembly, and the receptor drawn whole beside the part before the frameshift." />
+<Figure src="/img/protein/apoe_e4.png" caption="APOE under FinnGen Alzheimer's disease statistics, above apoE ε3 (AlphaFold) and ε4 (1B68) from one camera. In ε3 Glu109 holds Arg61; in ε4 Arg112 takes Glu109 and Arg61 swings free." />
 
-<Figure src="/img/protein/apoe_e4.png" caption="APOE under a Manhattan plot of FinnGen Alzheimer's disease statistics, above the ortholog alignment and two protein views: the 1B68 crystal structure and its AlphaFold model colored by pLDDT." />
+<Figure src="/img/protein/f5_leiden.png" caption="F5 under FinnGen venous thromboembolism statistics, above factor Va bound to activated protein C (9MOV). Arg506, the residue Leiden changes, sits in the protease's cutting pocket." />
 
-<Figure src="/img/protein/f5_leiden.png" caption="F5 under a Manhattan plot of FinnGen venous thromboembolism statistics, with the alignment and two protein views: factor Va alone (7KXY) and bound to activated protein C (9MOV)." />
-
-<Figure src="/img/protein/braf_v600e.png" caption="BRAF with the activation loop and the ATP binding site as domain colors in the genome view, the alignment and 4MNF." />
-
-<Figure src="/img/protein/cftr_f508.png" caption="CFTR with its ortholog alignment and 5UAK colored by ClinVar pathogenic variant count." />
+<Figure src="/img/protein/cftr_f508.png" caption="CFTR codon 508 with ClinVar, above 5UAK. Phe508, the residue F508del removes, packs against Arg1070 in a loop of the membrane domain." />
 
 ## See also
 
