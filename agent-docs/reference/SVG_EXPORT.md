@@ -9,7 +9,7 @@ kind: spec
 SVG export and on-screen rendering share the same pure Canvas2D draw functions.
 **The GPU shader path is an accelerator; the Canvas2D draw function is the
 source of truth, and SVG export runs it.** See
-[GPU_RENDERING.md](GPU_RENDERING.md#keeping-the-two-backends-in-parity).
+[GPU.md](GPU.md#keeping-the-two-backends-in-parity).
 
 ## The renderSvg.tsx shape (every LGV display)
 

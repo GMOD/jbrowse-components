@@ -1,17 +1,14 @@
 # @jbrowse/render-core
 
 Lifecycle, upload cells, backend parity, HAL and shaders:
-`agent-docs/reference/GPU_RENDERING.md`. **@experimental** — third-party plugins
-pin an exact version.
+`agent-docs/reference/GPU.md`. **@experimental** — third-party plugins pin an
+exact version.
 
 - **Keep module state duplication-safe, or put it on the `globalThis` cell.**
   Old plugins bundle their own copy, so `GpuDeviceCell`'s shape is a
   cross-version contract.
 - **The WebGL→Canvas2D ladder runs at backend construction only.** Later loss is
   `renderError`; `setGpuOverride` is the page-wide escape.
-- **A backend subclass implements `draw`, never `render`/`renderBlocks`.** The
-  bases own the frame scaffold and the `canvasDrawn` answer; a display never
-  re-derives it from its own data.
 - **Land a behavior change to one HAL in the other and in `MockHal`**, including
   the per-backend leaf hooks under `GpuHalBase`.
 - Put `//! coverage: analytic` only on a shader whose fragments compute their
@@ -31,7 +28,6 @@ a worker strand → `flipX` before it becomes left/right; `bpRangeX` →
   upload-count test (`outlineUploadSchedule.test.ts`) sees that.
 - **Observe a `createEncodeMemo` that the hit test or SVG export reads from an
   `afterAttach` autorun**, or it re-encodes every region per read.
-- **Upload an empty pack unguarded** — an empty pack is the release.
 
 ## Drawing
 

@@ -8,7 +8,7 @@ summary: "Author shaders in Slang, cross-compile to WGSL/GLSL + generate TS layo
 ## Status
 
 Accepted. Every shader is authored in Slang. Operational rules:
-[GPU_RENDERING.md](../reference/GPU_RENDERING.md).
+[GPU.md](../reference/GPU.md).
 
 ## Context
 

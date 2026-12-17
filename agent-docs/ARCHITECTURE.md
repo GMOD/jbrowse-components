@@ -133,7 +133,7 @@ JBrowse uses **0-based half-open intervals** `[start, end)` internally, matching
 BED/BAM. Worker output is **absolute genomic uint32** — no regionStart-relative
 arithmetic crosses the worker boundary. The precision machinery that makes this
 work on a float32 GPU is in
-[reference/GPU_SHADERS.md](reference/GPU_SHADERS.md#bp-precision).
+[reference/GPU.md](reference/GPU.md#bp-precision).
 
 **Positions cross the worker boundary cleanly; names do not.** `refName` means
 one thing on the main thread and another to an adapter, and which side is
@@ -179,7 +179,7 @@ export reuses it, so the GPU path is an accelerator over it.
 | Respelling, renaming or removing a config key or any other name | [RENAMES.md](reference/RENAMES.md), `node scripts/printConfigSpellings.ts`, `packages/core/src/configuration/CLAUDE.md` |
 | Writing or changing a display | [DISPLAY_PIPELINE.md](reference/DISPLAY_PIPELINE.md), [DISPLAYCHROME.md](reference/DISPLAYCHROME.md), `packages/display-kit/CLAUDE.md` |
 | A fetch that loops, refetches or never wakes | [FETCH_KEYS.md](reference/FETCH_KEYS.md) |
-| A shader, a backend or context loss | [GPU_RENDERING.md](reference/GPU_RENDERING.md), [GPU_SHADERS.md](reference/GPU_SHADERS.md) |
+| A shader, a backend or context loss | [GPU.md](reference/GPU.md) |
 | Opening a view from a spec or URL | [VIEW_INIT.md](reference/VIEW_INIT.md) |
 | Removing or renaming a plugin-facing name | [PLUGIN_ABI_STABILITY.md](reference/PLUGIN_ABI_STABILITY.md) |
 | Tests and their harnesses, or whether a green suite covers a change | [TEST_INFRASTRUCTURE.md](reference/TEST_INFRASTRUCTURE.md) |

@@ -371,7 +371,7 @@ double-single representation to the same problem.
 The two alternatives each cost more: `uint32` converted in one step loses
 precision above about 16 Mbp, and float hi/lo vertex attributes double
 per-vertex position memory and push the split onto every CPU packer.
-[GPU_SHADERS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU_SHADERS.md)
+[GPU.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU.md)
 has the rules a shader follows.
 
 ### Interaction cost is React re-render

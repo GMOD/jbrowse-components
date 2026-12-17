@@ -123,7 +123,7 @@ VsOut vs_main(WiggleFillInstance inst, uint vid : SV_VertexID) {
 //
 // The VERTICAL cuts stay hard on purpose. Bins tile, so two neighbours split
 // one pixel column, and per-fragment alpha on both sides of that shared edge
-// composites to less than full ink — the seam GPU_SHADERS.md refuses for hi-C.
+// composites to less than full ink — the seam GPU.md refuses for hi-C.
 //
 // The horizontal cuts conflate too, and the bound is worth knowing rather than
 // claiming away: `extendToMinWidthX` above floors a bin at MIN_FILL_WIDTH_PX by

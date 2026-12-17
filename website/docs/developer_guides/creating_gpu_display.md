@@ -658,7 +658,7 @@ Compose `MultiRegionDisplayMixin` (which includes `RenderLifecycleMixin` and the
 fetch autoruns), store the worker output in an `rpcDataMap`, and wire the render
 lifecycle with `installUpload`. This is the **per-region streamed** upload
 pattern from the
-[architecture spec's upload patterns](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU_RENDERING.md#upload-patterns),
+[architecture spec's upload patterns](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU.md#upload-patterns),
 which fits when each region's data is independent (no cross-region layout
 coupling).
 
@@ -689,7 +689,7 @@ startRenderingBackend(backend: ScoreRenderingBackend) {
 ```
 
 `installUpload` wires the
-[render lifecycle](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU_RENDERING.md#the-core-contract)
+[render lifecycle](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU.md#the-core-contract)
 for you. It remembers what it last sent for each key and uploads only what
 changed, so N regions streaming in cost N uploads rather than N². The key is
 whatever your map is keyed by. Here it is a `displayedRegionIndex`. On a canvas
@@ -968,10 +968,8 @@ section of the architecture spec is the full quick-scan list.
 - [](/docs/developer_guides/rpc_workers)
 - [](/docs/developer_guides/creating_display)
 - [](/docs/developer_guides/svg_export)
-- [GPU_RENDERING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU_RENDERING.md)
-  — uploads, context loss, backend parity and the HAL, with shaders and
-  antialiasing in
-  [GPU_SHADERS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU_SHADERS.md)
+- [GPU.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU.md)
+  — uploads, context loss, backend parity, the HAL, shaders and antialiasing
 - [ARCHITECTURAL_LIMITS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/ARCHITECTURAL_LIMITS.md)
   — the WebGL2 context ceiling one display spends against, what reaches it, and
   the four fixes already measured and eliminated

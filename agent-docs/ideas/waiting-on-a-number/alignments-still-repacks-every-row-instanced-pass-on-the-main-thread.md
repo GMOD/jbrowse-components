@@ -20,4 +20,4 @@ separable:
 **Measure first**, at a deep pileup with per-base quality on: `packReadSegments` is
 0.63 ms for 60k segments, so the read pass justifies none; the per-base passes and
 the upload are unmeasured. Reusing HAL buffers was declined
-([GPU_RENDERING](../../reference/GPU_RENDERING.md)).
+([GPU](../../reference/GPU.md)).

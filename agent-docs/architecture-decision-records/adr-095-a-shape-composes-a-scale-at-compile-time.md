@@ -10,7 +10,7 @@ summary: "A display's shader composes a shared shape, a per-consumer scale and o
 Accepted (2026-08-29). This ADR records the composition work that acted on
 [ADR-094](adr-094-color-cardinality-is-one-channel-not-four-shapes.md)'s rule.
 The library itself is documented in
-[reference/GPU_SHADERS.md](../reference/GPU_SHADERS.md), which
+[reference/GPU.md](../reference/GPU.md), which
 stays the operational doc (what each shape draws, who imports it, how to add
 one). This ADR holds the decision, the measured gates, and the grammar position.
 
@@ -122,7 +122,7 @@ their definition.
   butt-capped, ink neither Canvas2D nor SVG drew. They now measure
   `buttSegmentCoverage`; `buttSegmentCoverage.test.ts` pins the cut and the
   wiring. The cap split (one named coverage per cap style, no `capStyle` flag)
-  is documented in GPU_SHADERS.md.
+  is documented in GPU.md.
 
 ## The grammar position, as one ladder
 
@@ -181,6 +181,6 @@ because a rule describing five shaders is a census, not a mechanism.
   stack, which neither a shape library nor a mark list is.
 - The layout boundary holds: placement, tiering and the fetch stay imperative
   and per-display. Nothing in this work touched `sortLayout.ts` or `layout.ts`.
-- [reference/GPU_SHADERS.md](../reference/GPU_SHADERS.md) is
+- [reference/GPU.md](../reference/GPU.md) is
   the living doc — the consumer table there is generated, and a shape or
   consumer added later changes that page, not this record.

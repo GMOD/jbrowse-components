@@ -27,9 +27,8 @@ wedges the main thread. WebGPU shares one device and has no per-canvas cap.
 
 - **View-level lazy mount** (`useViewVisibility`) unmounts an off-screen view's
   GPU subtree; a multi-panel workspace with every panel on screen gets nothing.
-- **Bounded auto-recovery** in `useRenderingBackend` spends a windowed
-  `RecoveryBudget`; `reset` runs only on a genuine `webglcontextrestored` or a
-  manual Retry.
+- **Bounded auto-recovery** in `useRenderingBackend`
+  ([GPU.md](GPU.md) §"Context-loss recovery").
 - **Under software rendering Canvas2D is ~25x cheaper than WebGL** per scroll pass
   (12 views x 3 tracks) and ~2x dearer on a real GPU; one view with three tracks
   already makes multi-second tasks. So `createGpuHal` steps over WebGL2 on a
@@ -169,9 +168,8 @@ and fails the next one.
   rebuilds the dep set per run ([FETCH_KEYS.md](FETCH_KEYS.md) §"The global-fetch
   trigger list must be read unconditionally"). The exposure is a `prepare()` that
   returns `undefined` above a read only it makes.
-- **An `installUpload` declares a narrow `inputs` getter, never `renderState`.**
-  Too narrow fails visibly; too wide rebuilds identical buffers every frame of a
-  height drag.
+- **An `installUpload`'s `inputs` getter** can be too wide, rebuilding identical
+  buffers every frame ([GPU.md](GPU.md) §"Upload patterns").
 - **The comparative `reload()` gate conflates two declines** ("nothing to fetch"
   and "not ready"), so a Retry before either view initializes reads as a decline.
   `FetchMixin.fetchInert` and `installFetch`'s `fetchKey` are the seams.

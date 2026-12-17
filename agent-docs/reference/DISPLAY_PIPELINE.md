@@ -78,7 +78,7 @@ entry that links nothing, and a section this index never points at unless
 - Don't destructure model methods, use `useMemo` for observable-dependent
   values, or redefine the slot mixin's volatiles and actions (`canvasDrawn`,
   `renderError` and the rest)
-  ([GPU_RENDERING.md](GPU_RENDERING.md)).
+  ([GPU.md](GPU.md)).
 - Don't mutate per-region values in place, fold a scalar into a per-instance
   array, or fold cheap work into an expensive derived map. See [derived region
   maps](FETCH_KEYS.md#gpuprops-and-derived-region-maps--re-upload-without-refetch).
@@ -92,7 +92,7 @@ entry that links nothing, and a section this index never points at unless
 - Don't compose another display's shell into a band; compose its pipeline. See
   [a band consumes the pipeline](#a-band-consumes-the-pipeline).
 - Don't make a renderer the owner of per-region data. See [renderers stay
-  stateless](GPU_RENDERING.md#renderers-stay-stateless).
+  stateless](GPU.md#renderers-stay-stateless).
 
 ### Chrome, readiness and export
 
@@ -117,7 +117,7 @@ entry that links nothing, and a section this index never points at unless
 - Don't diverge the two render backends, port a Canvas2D AA compensation into a
   `.slang`, or leave a per-instance vertex budget without the input range it
   covers. See [keeping the two backends in
-  parity](GPU_RENDERING.md#keeping-the-two-backends-in-parity).
+  parity](GPU.md#keeping-the-two-backends-in-parity).
 
 ## Display stacks
 
@@ -216,8 +216,7 @@ A GPU display composes `RenderLifecycleMixin` and calls
 `installUpload(self, backend, { cells, inputs, encode, render })` in its
 `startRenderingBackend(backend)` action, which spawns an upload autorun and a
 render autorun tied to the model's lifetime. React components are thin bridges.
-The contract is [GPU_RENDERING.md](GPU_RENDERING.md), shaders are
-[GPU_SHADERS.md](GPU_SHADERS.md), and the chrome around the canvas is
+The contract and shaders are [GPU.md](GPU.md), and the chrome around the canvas is
 [DISPLAYCHROME.md](DISPLAYCHROME.md). `@jbrowse/render-core` is a leaf package
 (**no** `@jbrowse/core`), so a third-party display can depend on it directly.
 
@@ -229,8 +228,7 @@ dotplot view and on `LinearSyntenyViewHelper` per level.
 
 - **Upload under `sharedBackendKey(self.id)`, never a list index**, which
   renumbers when a sibling is hidden, so the survivor's key names another
-  display's bytes. Delete each departed key; a prune from one display's map wipes
-  its siblings.
+  display's bytes. Release is per key ([GPU.md](GPU.md) §"Upload patterns").
 - **The owner lays the canvas out.** The band reserves `level.height` itself;
   sized from its displays it reserves 0px when it has none.
 - **Nothing fetch-derived joins the tracked reads** (`currentFetchKey`,

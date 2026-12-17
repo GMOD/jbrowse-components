@@ -221,7 +221,7 @@ function ribbonFillShape(
  * its own loop, where it already holds the projected corners and the fill/stroke
  * decision the outline is gated on — so painting here would be the second copy
  * of that, drawn from an outline cell that does not know which of its instances
- * the painter chose to fill. `GPU_RENDERING.md` §"Keeping the two backends in
+ * the painter chose to fill. `GPU.md` §"Keeping the two backends in
  * parity" carries the rest.
  */
 function ribbonEdgeShape(

@@ -51,7 +51,7 @@ Accepted (2026-10-30). Taken in three steps: the derivation (2d8a7fbe95,
   its own edge coverage, or pixel-snaps, and its hull is padded past its ramp
   on every side. `scripts/gpu-pixels/run.ts` scores a pass at 1 and at 4
   against a supersampled scene; that score decides the directive
-  (`reference/GPU_SHADERS.md` §"Scoring a pass's pixels on a real GPU").
+  (`reference/GPU.md` §"Scoring a pass's pixels on a real GPU").
 - **Derived to 1:** synteny, dotplot and the feature track, whose passes all
   declare it.
 - **Alignments states 1** (`AlignmentsRenderer.ts`), though its coverage band
@@ -99,7 +99,7 @@ Accepted (2026-10-30). Taken in three steps: the derivation (2d8a7fbe95,
 - **Every display at 1, with Hi-C and LD opting in to 4**: it inverts which
   displays opt in, and needs someone to look at Hi-C at 1 first. Not taken.
 - **Per-cell analytic AA on Hi-C and LD**: seams, found independently in both
-  backends (`drawHicBlocks.ts`, `GPU_SHADERS.md`). The shape that could free
+  backends (`drawHicBlocks.ts`, `GPU.md`). The shape that could free
   them is one primitive per visible strip, with the cell index derived in the
   fragment, so no two cells are adjacent primitives. That is a rewrite of
   `hic.slang`, and nothing has costed it.

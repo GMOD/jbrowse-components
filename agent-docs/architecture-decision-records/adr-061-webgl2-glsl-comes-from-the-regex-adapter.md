@@ -111,8 +111,8 @@ instead of rediscovering that slangc has no ES profile.
 
 - [ADR-005](adr-005-shader-codegen-slang.md) — why shaders are authored in Slang
   and cross-compiled at all.
-- [reference/GPU_SHADERS.md](../reference/GPU_SHADERS.md) — the pass/UBO
+- [reference/GPU.md](../reference/GPU.md) — the pass/UBO
   model and the generated-artifact rules around this path.
-- [reference/GPU_SHADERS.md](../reference/GPU_SHADERS.md) — the third
+- [reference/GPU.md](../reference/GPU.md) — the third
   generated target (Canvas2D twins), settled by
   [ADR-051](adr-051-shader-js-codegen-is-scalar-only.md).

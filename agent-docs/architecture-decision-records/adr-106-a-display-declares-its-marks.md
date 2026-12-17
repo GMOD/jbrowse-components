@@ -12,7 +12,7 @@ Accepted (2026-09-09). Amends
 [ADR-095](adr-095-a-shape-composes-a-scale-at-compile-time.md).
 [ADR-091](adr-091-a-displays-settings-are-a-declaration.md)'s rejection of the
 factory and the settings table stands.
-[GPU_RENDERING.md](../reference/GPU_RENDERING.md) is the operational doc.
+[GPU.md](../reference/GPU.md) is the operational doc.
 
 ## Context
 

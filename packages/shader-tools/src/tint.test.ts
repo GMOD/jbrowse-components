@@ -45,7 +45,7 @@ test('passes a derivative in uniform control flow', async () => {
   expect(await validate(fragment('  a = fwidth(v);'))).toBeUndefined()
 })
 
-// The class GPU_SHADERS.md names, which naga 30 accepts.
+// The class GPU.md names, which naga 30 accepts.
 test('refuses a derivative under a branch on a varying, at its line', async () => {
   const message = await wgslValidator(device)(
     fragment('  if (v > 0.5) { a = fwidth(v); }'),

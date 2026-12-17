@@ -700,7 +700,7 @@ function headingTexts(absPath: string) {
 // actually written from: the repo, the citing file's own directory, and
 // agent-docs. Only the first was tried, which meant a citation resolved or not
 // by where its author was standing — `../reference/CROSS_BACKEND_GATE.md` from
-// a `todo/` entry and `reference/GPU_SHADERS.md` from a sibling reference doc
+// a `todo/` entry and `reference/GPU.md` from a sibling reference doc
 // are both ordinary cross-links there, and neither is a repo path.
 //
 // A bare `CLAUDE.md` is the nearest one at or above the citing file (that is
