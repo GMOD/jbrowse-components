@@ -84,9 +84,6 @@ node scripts/flip-review.ts answered circular_synteny/rings \
 node scripts/flip-review.ts answered circular_view/coverage_ring_chords \
   "The same built-in key, off the tracks themselves."
 
-node scripts/flip-review.ts answered circular_synteny/x_control \
-  "The same built-in key, and the gene density ring is orange against the steel-blue ribbons."
-
 node scripts/flip-review.ts answered linkage_groups/alg_stack \
   "Resolved. Re-order chromosomes takes an anchor row: the row picked keeps its order and the sweep runs outward both ways from it, so this stack anchors on the jellyfish whose chromosomes are the linkage groups. The dialog asks for it on three rows or more."
 

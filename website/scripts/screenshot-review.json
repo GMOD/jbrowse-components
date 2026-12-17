@@ -3166,13 +3166,6 @@
     "reviewedAt": "2026-09-18T03:31:38.251Z",
     "hash": "6d25b0017b486d009f5b1153123a5da99b1904f1"
   },
-  "circular_synteny/x_control": {
-    "name": "circular_synteny/x_control",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-18T03:31:35.573Z",
-    "hash": "e972bf32e51b6e15f0b61fb6e83a77617b3ded4a"
-  },
   "display_autoruns": {
     "name": "display_autoruns",
     "status": "good",
