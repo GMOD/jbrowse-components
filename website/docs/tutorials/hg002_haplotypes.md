@@ -220,7 +220,7 @@ separate `trackId`, whose `filter` keeps a few genes:
 **Advanced → Edit plot...** in a gene track's menu shows its `encoding.color` (a
 color scale) and `filter` (drops records) as text and applies edits live.
 
-<Figure caption="HG002 maternal (top) against paternal (bottom) at 8p23.1, colored by strand. The inverted block is the blue bar in each chain lane and the blue ribbon between them, and the landmark genes run MFHAS1 to GATA4 on the maternal copy and GATA4 to MFHAS1 on the paternal. The full gene lanes color each gene by its own strand, so their red and blue is gene orientation, not more inversions." src="/img/hg002_haplotypes_8p23_inversion.png" />
+<Figure caption="HG002 maternal (top) against paternal (bottom) at 8p23.1, colored by strand. The 3.9 Mb inverted block is the blue bar in each chain lane and the blue ribbon between them, and the labelled genes run MFHAS1 to GATA4 on the maternal copy and GATA4 to MFHAS1 on the paternal." src="/img/hg002_haplotypes_8p23_inversion.png" />
 
 Turn follow off to pan the paternal panel by hand, or right-click a chain block
 for **Move other panel to the matching region**, which does the follow move

@@ -40,7 +40,8 @@ function landmarkTrack(hap: 'MAT' | 'PAT') {
   return {
     ...pageGeneTrack(hap),
     trackId: `hg002_landmarks_${hap.toLowerCase()}`,
-    name: `Landmark genes (${hap}), forward red / reverse blue`,
+    // the page's fence names the MAT one so
+    name: `Gene labels (JHU Liftoff v0.6, HG002 v1.1 ${hap})`,
   }
 }
 
@@ -298,28 +299,43 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
       INVERSION_WINDOW_MAT,
       INVERSION_WINDOW_PAT,
       // The landmark lanes sit next to the ribbons on both sides, so the two
-      // rows of names are as close as this layout allows.
-      [
-        CHAIN_BLOCKS,
-        geneLane('MAT', {
-          labels: { name: { show: false }, description: { show: false } },
-          height: 60,
-        }),
-        landmarkLane('MAT'),
-      ],
-      [
-        landmarkLane('PAT'),
-        CHAIN_BLOCKS,
-        geneLane('PAT', {
-          labels: { name: { show: false }, description: { show: false } },
-          height: 60,
-        }),
-      ],
+      // rows of names are as close as this layout allows. No full gene lanes:
+      // their per-gene strand colours read as more inversions.
+      [CHAIN_BLOCKS, landmarkLane('MAT')],
+      [landmarkLane('PAT'), CHAIN_BLOCKS],
     ),
-    viewportHeight: 850,
-    // The tracks' names say which colour is which strand, and the key sat on
-    // the ribbons.
+    viewportHeight: 660,
+    // The caption says which colour is which strand, and the key sat on the
+    // ribbons.
     hideSelectors: ['[data-testid="floating-legend"]'],
+    annotations: [
+      {
+        type: 'text',
+        text: 'inverted block',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          view: [0, 0],
+          trackId: 'hg002v1.2_mat_vs_pat',
+          loc: 'chr8_MATERNAL:10,200,000',
+        },
+        dx: 120,
+        dy: 40,
+      },
+      {
+        type: 'text',
+        text: 'same genes, reverse order',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          view: [0, 1],
+          trackId: 'hg002_landmarks_pat',
+          feature: 'GATA4',
+        },
+        dx: -170,
+        dy: 0,
+      },
+    ],
   },
   {
     ...CAPTURE,
