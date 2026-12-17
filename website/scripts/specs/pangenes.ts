@@ -79,6 +79,9 @@ export const pangenesSpecs: ScreenshotSpec[] = [
             {
               trackId: 'pangenes_1001g',
               rows: { kept: RPS5_LANES, sort: RPS5_LANES },
+              // the gene track's key above decodes the same colours; this
+              // one sat on the Sq-1 and Fly2-2 lanes
+              legend: { show: false },
               height: 560,
             },
           ],
@@ -89,6 +92,23 @@ export const pangenesSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1400,
     viewportHeight: 920,
+    // RPS5 is AT1G12220, Chr1:4,149,000-4,152,000 on Col-0
+    annotations: [
+      {
+        type: 'text',
+        text: 'no RPS5 from here down',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          trackId: 'pangenes_1001g',
+          lane: 'KBS-Mac-74',
+          loc: 'Chr1:4,150,500',
+          fracY: 0,
+        },
+        dx: 230,
+        dy: -35,
+      },
+    ],
   },
 
   {
@@ -119,6 +139,23 @@ export const pangenesSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1400,
     viewportHeight: 780,
+    // RPS5's column, in the RPS5_LACKING block; the pill sits right of the
+    // last gene column, where the matrix is empty
+    annotations: [
+      {
+        type: 'text',
+        text: 'these 13 lack RPS5',
+        fontSize: 15,
+        leader: true,
+        anchor: {
+          trackId: 'pangenes_pav',
+          row: 'Angit-1',
+          loc: 'Chr1:4,150,500',
+        },
+        dx: 500,
+        dy: 0,
+      },
+    ],
   },
 
   {
@@ -150,5 +187,16 @@ export const pangenesSpecs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     viewportWidth: 1400,
     viewportHeight: 760,
+    annotations: [
+      {
+        type: 'text',
+        text: 'densest from 10 to 16 Mb',
+        fontSize: 16,
+        leader: true,
+        anchor: { view: [0, 0], loc: 'Chr5:13,000,000', alignY: 'bottom' },
+        dx: 330,
+        dy: 90,
+      },
+    ],
   },
 ]
