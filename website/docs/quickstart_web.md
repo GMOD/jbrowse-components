@@ -316,9 +316,6 @@ jbrowse create --listVersions                # every release and beta
 jbrowse upgrade jbrowse2 --tag v5.0.0-rc.1   # one version from that list
 ```
 
-The beta command-line tool is `npm install -g @jbrowse/cli@next`, and it
-installs the newest beta of JBrowse by default.
-
 ## See also
 
 - [](/docs/user_guide)
