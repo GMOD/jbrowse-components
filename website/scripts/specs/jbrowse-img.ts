@@ -584,52 +584,66 @@ function partTitle(part: number, text: string): Annotation {
 export const jbrowseImgComposedSpecs: ScreenshotSpec[] = [
   // Stacked, so each panel draws at nearly the page's width. The derivative
   // panel the README shows beside them is not here: the tutorial says nothing
-  // about it.
+  // about it. The pills sit in each part's bottom-left corner, which is white.
   {
     mode: 'compose',
     name: 'jbrowse-img/sv_review_pair',
     parts: ['jbrowse-img/sv_review_tumor', 'jbrowse-img/sv_review_normal'],
     columns: 1,
     gutter: 24,
-    labelMargin: 44,
     annotations: [
-      partTitle(0, 'Tumor: der3_tumor.png'),
-      partTitle(1, 'Matched normal: der3_normal.png'),
-    ],
+      ['Tumor', 0],
+      ['Matched normal', 1],
+    ].map(([text, part]) => ({
+      type: 'text' as const,
+      text: String(text),
+      fontSize: 22,
+      anchor: {
+        selector: `[data-part="${part}"]`,
+        alignX: 'left' as const,
+        alignY: 'bottom' as const,
+        dx: 20,
+        dy: -30,
+      },
+    })),
   },
 
-  // The six images as the two directories hold them, a call per row, each
-  // titled with its path.
+  // A row per call, each image titled with its path in the two directories.
+  ...Object.entries(SV_SHEET_ROWS).map(([row, { file }]): ScreenshotSpec => ({
+    mode: 'compose',
+    name: `jbrowse-img/sv_sheet_${row}`,
+    parts: Object.keys(SV_SHEET_SAMPLES).map(
+      sample => `jbrowse-img/sv_sheet_${row}_${sample}`,
+    ),
+    columns: Object.keys(SV_SHEET_SAMPLES).length,
+    labelMargin: 44,
+    annotations: [
+      ...Object.keys(SV_SHEET_SAMPLES).map((sample, j) =>
+        partTitle(j, `${sample}/${file}`),
+      ),
+      // In the title strip over the normal image, right of its path.
+      ...(row === '009'
+        ? [
+            {
+              type: 'text' as const,
+              text: 'Split reads in the normal too',
+              fontSize: 22,
+              anchor: {
+                selector: '[data-part="1"]',
+                alignX: 'right' as const,
+                alignY: 'top' as const,
+                dx: -170,
+                dy: -22,
+              },
+            },
+          ]
+        : []),
+    ],
+  })),
   {
     mode: 'compose',
     name: 'jbrowse-img/sv_callset_sheet',
-    parts: Object.keys(SV_SHEET_ROWS).flatMap(row =>
-      Object.keys(SV_SHEET_SAMPLES).map(
-        sample => `jbrowse-img/sv_sheet_${row}_${sample}`,
-      ),
-    ),
-    columns: Object.keys(SV_SHEET_SAMPLES).length,
-    gutter: 24,
-    labelMargin: 44,
-    annotations: [
-      ...Object.values(SV_SHEET_ROWS).flatMap(({ file }, i) =>
-        Object.keys(SV_SHEET_SAMPLES).map((sample, j) =>
-          partTitle(i * 2 + j, `${sample}/${file}`),
-        ),
-      ),
-      // In the title strip over 009's normal image, beside its path.
-      {
-        type: 'text',
-        text: 'Split reads in the normal too',
-        fontSize: 22,
-        anchor: {
-          selector: `[data-part="${Object.keys(SV_SHEET_ROWS).indexOf('009') * 2 + 1}"]`,
-          alignX: 'right',
-          alignY: 'top',
-          dx: -170,
-          dy: -22,
-        },
-      },
-    ],
+    parts: Object.keys(SV_SHEET_ROWS).map(row => `jbrowse-img/sv_sheet_${row}`),
+    gutter: 40,
   },
 ]
