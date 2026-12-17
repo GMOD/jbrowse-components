@@ -308,7 +308,7 @@ as the long ribbons:
 }
 ```
 
-<Figure caption="Arabidopsis accessions stacked, each band the SyRI comparison of the two genomes it joins, inversions orange." src="/img/syri/six_accessions.png" />
+<Figure caption="Arabidopsis accessions stacked, each band the SyRI comparison of the two genomes it joins, inversions orange. The crossed ribbon on Chr3 between Kyo and Sha is an inversion Sha carries; the one on Chr4 in the top band is Col-0's." src="/img/syri/six_accessions.png" />
 
 ## Draw every accession as a lane under Columbia {#every-accession-in-columbia-coordinates}
 

@@ -1652,30 +1652,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     viewportHeight: 1040,
-    // syri.paf: Ler, Cvi, Eri, Kyo and Sha are each INV against Col-0 over
-    // Col-0 Chr4 1.6-2.8 Mb; Sha is INV against both Kyo and Col-0 over Chr3
-    // 2.8-5.3 Mb, which Kyo and Col-0 share
-    annotations: [
-      {
-        type: 'text',
-        text: 'Chr4 inversion in Col-0',
-        leader: true,
-        // a scalebar-only row has no tracks area for a loc to resolve in, so
-        // this hangs off the row's Chr4 label: ~11 px per Mb puts 2.2 Mb at
-        // +25, and half the 150 px band is +75
-        anchor: { view: [0, 0], text: 'Chr4', alignX: 'left', dx: 25, dy: 75 },
-        dx: 230,
-        dy: 20,
-      },
-      {
-        type: 'text',
-        text: 'Chr3 inversion in Sha',
-        leader: true,
-        anchor: { view: [0, 4], text: 'Chr3', alignX: 'left', dx: 45, dy: 75 },
-        dx: -260,
-        dy: 0,
-      },
-    ],
   },
 
   {
@@ -2759,7 +2735,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
           loc: 'chr13:119,511,998',
           fracY: 0.2,
         },
-        dx: 330,
+        dx: 200,
         dy: 0,
       },
       {
