@@ -109,7 +109,29 @@ const kiv2WalksSpec: ScreenshotSpec = {
     { type: 'waitForAppSettled', timeout: 180000 },
     PARK_CURSOR,
   ],
-  annotations: HAPLOTYPE_BUTTON,
+  // the cut's two longest off-reference nodes (probe-graph-nodes.ts): HG00133
+  // alone walks the 105,375 bp one, HG00097 alone the 22,201 bp one
+  annotations: [
+    ...HAPLOTYPE_BUTTON,
+    {
+      type: 'text',
+      text: 'HG00133 alone: 105 kb',
+      fontSize: 16,
+      leader: true,
+      anchor: { graphNode: 'ins:165804416:105375+' },
+      dx: 200,
+      dy: 0,
+    },
+    {
+      type: 'text',
+      text: 'HG00097 alone: 22 kb',
+      fontSize: 16,
+      leader: true,
+      anchor: { graphNode: 'ins:165802075:22201+' },
+      dx: -200,
+      dy: 80,
+    },
+  ],
 }
 
 const C4_WINDOW = 'chr6:31,980,000-32,050,000'
