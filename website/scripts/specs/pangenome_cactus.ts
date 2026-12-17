@@ -349,6 +349,35 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     viewportHeight: 480,
     tooltip: 'hide',
     actions: [PARK_CURSOR],
+    // both pills sit in the rows' gap across the prophage
+    annotations: [
+      {
+        type: 'text',
+        text: 'no alignment across the prophage',
+        fontSize: 15,
+        leader: true,
+        anchor: {
+          trackId: 'ecoli_cactus_maf',
+          row: 'Sakai',
+          loc: 'chr:2,558,550',
+        },
+        dx: 230,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'NCTC86: no differences',
+        fontSize: 15,
+        leader: true,
+        anchor: {
+          trackId: 'ecoli_cactus_maf',
+          row: 'NCTC86',
+          loc: 'chr:2,565,620',
+        },
+        dx: -200,
+        dy: 0,
+      },
+    ],
   },
 ]
 
