@@ -264,9 +264,3 @@ and needed config sync autoruns. The variant `records` band (ADR-254) is the mod
 - The band and the plot write one hover slot, every band with a height slot drags
   through `dragBandHeight`, and a display-wide height with per-lane activation is
   summed per lane.
-
-## SVG export
-
-The public
-[SVG export guide](https://jbrowse.org/jb2/docs/developer_guides/svg_export/),
-then [SVG_EXPORT.md](SVG_EXPORT.md).
