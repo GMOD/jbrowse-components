@@ -152,15 +152,21 @@ export const junction = (row: number, style: CalloutStyle = {}) =>
     style,
   )
 
-const splitPanel = (loc: string) => ({
+// `readsExtra` lays over each panel's reads, e.g. a `facet` that sets the
+// split reads apart
+const splitPanel = (loc: string, readsExtra: Record<string, unknown> = {}) => ({
   loc,
   assembly: GRCH38,
-  tracks: [{ trackId: CALLS, height: 40 }, reads],
+  tracks: [
+    { trackId: CALLS, height: 40 },
+    { ...reads, ...readsExtra },
+  ],
 })
 
 export const junctionReads = (
   name: string,
   opts: Chrome = {},
+  readsExtra: Record<string, unknown> = {},
 ): ScreenshotSpec => ({
   mode: 'url',
   name,
@@ -170,8 +176,8 @@ export const junctionReads = (
         type: 'BreakpointSplitView',
         views: [
           // the SV inspector's chord opens chr3 first
-          splitPanel('chr3:139,971,414-139,981,414'),
-          splitPanel('chr13:114,348,244-114,358,244'),
+          splitPanel('chr3:139,971,414-139,981,414', readsExtra),
+          splitPanel('chr13:114,348,244-114,358,244', readsExtra),
         ],
       },
     ],

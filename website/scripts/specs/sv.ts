@@ -11,7 +11,7 @@ import {
   KG_CONFIG,
   HG00151_ONT_1000G_BAM,
 } from '../screenshot-spec-helpers.ts'
-import { junctionReads } from './cgiab-junction.ts'
+import { READS, junctionReads } from './cgiab-junction.ts'
 import { pageTrack } from './pageTrack.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
@@ -210,8 +210,6 @@ const SV_85_RECORD = {
   feature: 'SV_85',
 }
 
-const CLINVAR_CNV_TRACK = cgiabPageTrack('hg38_clinvar_cnv_ucsc')
-
 // The origin for inverted_duplication's callouts: the pileup's top edge at the
 // view's left. The arc band is 2000px, so a fraction of the track height means
 // nothing here.
@@ -266,11 +264,58 @@ const BENCHMARK_CNV_COLOR = {
   },
   legend: { title: 'Copy number' },
 }
-// Below 120 px the key clips CN 4+.
+// No key: every bar carries its `CN n (a|b)` label, and the key covered the
+// bars at the window's right edge.
 const benchmarkCnvLane = (trackId = 'hg008t_somatic_cnv') => ({
   trackId,
   encoding: { color: BENCHMARK_CNV_COLOR },
+  legend: { show: false },
   height: 120,
+})
+
+// BAF as points on a domain padded past 0 and 1, so an LOH arm's two bands
+// clear the track's top and bottom edges. Points, since a line averages the
+// two LOH bands into 0.5.
+const BAF_DOMAIN = { domainMin: -0.05, domainMax: 1.05 }
+const bafLane = (size = 1, height = 140) => ({
+  trackId: 'hg008_baf',
+  mark: 'point',
+  encoding: { size, y: { scale: BAF_DOMAIN } },
+  height,
+})
+
+// The tumour HiFi slice over CDKN2A, as cnv_cgiab.md's fence declares it,
+// re-declared to raise fetchSizeLimit past the default 5 MB.
+const HG008_T_READS_CDKN2A_TRACK = {
+  type: 'AlignmentsTrack',
+  trackId: 'hg008_t_reads_cdkn2a',
+  name: 'HG008-T PacBio HiFi reads',
+  assemblyNames: ['GRCh38_GIABv3'],
+  adapter: {
+    type: 'BamAdapter',
+    fetchSizeLimit: 30_000_000,
+    bamLocation: { uri: HG008_T_PACBIO_BAM, locationType: 'UriLocation' },
+    index: {
+      indexType: 'BAI',
+      location: {
+        uri: `${HG008_T_PACBIO_BAM}.bai`,
+        locationType: 'UriLocation',
+      },
+    },
+  },
+}
+
+// Split reads in a section of their own, each read's two pieces joined across
+// the deletion, above the reads that end at it.
+const splitReadsLane = (trackId: string, height: number, rowHeight = 2) => ({
+  trackId,
+  unit: 'chain',
+  facet: 'split',
+  readConnections: { show: true, height: 50 },
+  heightMode: 'fixed',
+  pileup: { mark: { height: rowHeight } },
+  height,
+  forceLoad: true,
 })
 
 // The file user_guides/sv_inspector_view.md tells the reader to paste.
@@ -645,7 +690,14 @@ export const svSpecs: ScreenshotSpec[] = [
           loc: '1:39,658,200-39,661,800',
           trackLabels: 'offset',
           tracks: [
-            '1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf',
+            // The record only: every row of the genotype matrix is grey
+            // reference at this call.
+            {
+              trackId: '1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf',
+              genotypes: { show: false },
+              legend: { show: false },
+              height: 60,
+            },
             {
               trackId: 'HG02768.final',
               pileup: { show: true },
@@ -672,7 +724,23 @@ export const svSpecs: ScreenshotSpec[] = [
     readyText: 'HG02768',
     readyTimeout: 60000,
     // A shorter frame drops the "No SV evidence" band at the bottom.
-    viewportHeight: 1310,
+    viewportHeight: 1040,
+    annotations: [
+      {
+        type: 'text',
+        text: 'same-strand pairs across each end of the inversion',
+        fontSize: 18,
+        maxWidth: 300,
+        leader: true,
+        anchor: {
+          trackId: 'HG02768.final',
+          loc: '1:39,659,900',
+          fracY: 0.17,
+        },
+        dx: 220,
+        dy: 0,
+      },
+    ],
   },
 
   // SV channels on long and short reads of one event: HG008-T's homozygous
@@ -906,23 +974,55 @@ export const svSpecs: ScreenshotSpec[] = [
     annotations: [
       { type: 'box', anchor: { text: 'SV_20' } },
       {
+        // Right of the table, under the circle: the space above SV_20 is rows.
         type: 'text',
-        text: 'SV_20: the chr3↔chr13 translocation, drilled into below.',
-        maxWidth: 420,
-        anchor: { text: 'SV_20', alignX: 'left', alignY: 'top' },
-        dy: -54,
+        text: 'SV_20: the chr3–chr13 translocation',
+        fontSize: 20,
+        leader: true,
+        anchor: { text: 'SV_20', alignX: 'right' },
+        dx: 280,
+        dy: -60,
       },
     ],
   },
 
-  junctionReads('sv_cgiab/translocation_breakpoint_split'),
+  // The split reads in a section of their own on each panel, so the junction
+  // reads as reads that stop at it, not grey bars ending at a hairline. One red
+  // callout: the record tracks already name both breakends.
+  {
+    ...junctionReads(
+      'sv_cgiab/translocation_breakpoint_split',
+      {},
+      { facet: 'split', height: 300 },
+    ),
+    // the helper's 790 px stack plus the two taller read tracks
+    viewportHeight: 1040,
+    annotations: [
+      {
+        type: 'text',
+        text: 'split reads: one piece on chr3, one on chr13',
+        fontSize: 19,
+        leader: true,
+        anchor: {
+          view: [0, 0],
+          trackId: READS,
+          loc: 'chr3:139,976,350',
+          fracY: 0.35,
+        },
+        dx: -120,
+        dy: 0,
+      },
+    ],
+  },
 
-  // Five somatic SV callsets over the two cluster_3 breakends (SV_20, SV_21)
-  // with the HiFiCNV depth halving between them. The benchmark CNV lane's CN 2
-  // segment across the window is the negative.
+  // Five somatic SV callsets over the two cluster_3 breakends (SV_20, SV_21),
+  // the tumour reads split at both, and the HiFiCNV depth halving between
+  // them. The benchmark CNV lane's CN 2 across the window does not segment
+  // that dip, and is left out.
   //
   // Labels stay on the benchmark lane alone: the caller lanes' ids overlap at
-  // this width.
+  // this width. No keys: they covered the inversion bars at the right edge,
+  // and the claim is position, not class.
   {
     mode: 'url',
     name: 'sv_cgiab/sv_callset_comparison',
@@ -943,6 +1043,7 @@ export const svSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'hg008t_benchmark_sv',
+              legend: { show: false },
               height: 55,
             },
             {
@@ -950,6 +1051,7 @@ export const svSpecs: ScreenshotSpec[] = [
               records: {
                 labels: { name: { show: false }, description: { show: false } },
               },
+              legend: { show: false },
               height: 45,
             },
             {
@@ -957,6 +1059,7 @@ export const svSpecs: ScreenshotSpec[] = [
               records: {
                 labels: { name: { show: false }, description: { show: false } },
               },
+              legend: { show: false },
               height: 45,
             },
             {
@@ -965,9 +1068,11 @@ export const svSpecs: ScreenshotSpec[] = [
               records: {
                 labels: { name: { show: false }, description: { show: false } },
               },
+              legend: { show: false },
             },
             {
               trackId: 'hg008t_nygc_sv',
+              legend: { show: false },
               height: 45,
             },
             {
@@ -982,9 +1087,18 @@ export const svSpecs: ScreenshotSpec[] = [
                 },
                 color: { value: '#0068d1' },
               },
-              height: 180,
+              height: 130,
             },
-            benchmarkCnvLane(),
+            {
+              trackId: READS,
+              unit: 'chain',
+              facet: 'split',
+              filter: [{ field: 'connection.offscreen', equal: false }],
+              heightMode: 'fixed',
+              pileup: { mark: { height: 1 } },
+              height: 260,
+              forceLoad: true,
+            },
           ],
         },
       ],
@@ -992,7 +1106,45 @@ export const svSpecs: ScreenshotSpec[] = [
     readyText: 'chr3',
     readyTimeout: 180000,
     viewportWidth: 1500,
-    viewportHeight: 984,
+    viewportHeight: 1000,
+    // One box per breakend, from the benchmark record down to the NYGC stem,
+    // so the five calls read as one column.
+    annotations: [
+      ...['chr3:139,976,250-139,976,580', 'chr3:139,998,530-139,998,860'].map(
+        loc => ({
+          type: 'box' as const,
+          strokeWidth: 3,
+          anchor: { trackId: 'hg008t_benchmark_sv', loc },
+          fromAnchor: { trackId: 'hg008t_nygc_sv', loc },
+        }),
+      ),
+      {
+        type: 'text',
+        text: 'every callset: same two breakends',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg008t_minda_sv',
+          loc: 'chr3:139,976,580',
+          fracY: 0.5,
+        },
+        dx: 150,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'depth halves between them',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg008_depth',
+          loc: 'chr3:139,988,000',
+          fracY: 0.62,
+        },
+        dx: 0,
+        dy: -25,
+      },
+    ],
   },
 
   {
@@ -1000,7 +1152,6 @@ export const svSpecs: ScreenshotSpec[] = [
     name: 'sv_cgiab/deletion_sv_inspector_search',
     viewportHeight: 990,
     url: sessionSpec(CGIAB_CONFIG, {
-      sessionTracks: [CLINVAR_CNV_TRACK],
       views: [
         {
           type: 'SvInspectorView',
@@ -1018,15 +1169,10 @@ export const svSpecs: ScreenshotSpec[] = [
             { refName: 'chr10', start: 122_835_343, end: 122_837_142 },
           ],
           tracks: [
+            // No ClinVar CNV lane: under the page's `_varLen < 50000` filter it
+            // holds nothing here, and an empty lane read as a broken one.
             'hg38_ncbiRefSeq_ucsc',
-            // `_varLen < 50000` drops the chromosome-scale ClinVar losses that
-            // merely contain this 1.8 kb deletion; unfiltered, the lane is one
-            // red bar across the window.
-            {
-              trackId: CLINVAR_CNV_TRACK.trackId,
-              heightMode: 'grow',
-            },
-            'hg008t_benchmark_sv',
+            { trackId: 'hg008t_benchmark_sv', legend: { show: false } },
           ],
         },
       ],
@@ -1039,15 +1185,11 @@ export const svSpecs: ScreenshotSpec[] = [
       {
         type: 'text',
         text: 'search SV_85',
-        anchor: {
-          text: SV_85_DEL,
-          alignX: 'left',
-          alignY: 'top',
-          dx: 22,
-          dy: -40,
-        },
         fontSize: 18,
-        maxWidth: 420,
+        leader: true,
+        anchor: { selector: '[data-testid="spreadsheet-search"]' },
+        dx: 0,
+        dy: 90,
       },
       { type: 'box', anchor: { text: SV_85_DEL } },
       {
@@ -1057,16 +1199,12 @@ export const svSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'opens here',
-        anchor: {
-          ...SV_85_RECORD,
-          alignX: 'right',
-          alignY: 'top',
-          dx: 50,
-          dy: 14,
-        },
+        text: 'the link opens it here',
         fontSize: 18,
-        maxWidth: 360,
+        leader: true,
+        anchor: SV_85_RECORD,
+        dx: 60,
+        dy: 0,
       },
     ],
   },
@@ -1107,7 +1245,7 @@ export const svSpecs: ScreenshotSpec[] = [
           showCenterLine: true,
           tracks: [
             'hg38_ncbiRefSeq_ucsc',
-            'hg008t_benchmark_sv',
+            { trackId: 'hg008t_benchmark_sv', legend: { show: false } },
             {
               trackId: 'hg008t_pacbio_chr10_deletion_slice',
               height: 300,
@@ -1124,6 +1262,36 @@ export const svSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'chr10',
     readyTimeout: 60000,
+    // Sorted by base at the deletion, so the reads carrying it stack on top
+    // and the reads running through it sit under them.
+    annotations: [
+      {
+        type: 'text',
+        text: 'reads with the deletion',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg008t_pacbio_chr10_deletion_slice',
+          loc: 'chr10:122,837,100',
+          fracY: 0.5,
+        },
+        dx: 120,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'reads without it',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg008t_pacbio_chr10_deletion_slice',
+          loc: 'chr10:122,837,100',
+          fracY: 0.86,
+        },
+        dx: 120,
+        dy: 0,
+      },
+    ],
   },
 
   // SV_223, the V0.5 README's worked tandem-repeat example: an insertion in the
@@ -1205,7 +1373,8 @@ export const svSpecs: ScreenshotSpec[] = [
     name: 'sv_cgiab/cnv_with_bed_track',
     // The indexcov lane reads as copy number (median 1). chr5 carries three
     // allelic states, so the BAF lane shows one band, a gain's pair and LOH's
-    // two.
+    // two. Callouts name the two samples' colours in place of the key, which
+    // sat on the scatter.
     url: sessionSpec(CGIAB_CONFIG, {
       sessionTracks: [
         HG008_BICSEQ2_TRACK,
@@ -1232,19 +1401,11 @@ export const svSpecs: ScreenshotSpec[] = [
                   axis: { grid: true },
                 },
               },
+              legend: { show: false },
               data: { resolution: 8 },
               height: 200,
             },
-            {
-              trackId: 'hg008_baf',
-              // Points, since a line averages the two LOH bands into 0.5.
-              mark: 'point',
-              encoding: {
-                size: 1,
-                y: { scale: { domainMin: 0, domainMax: 1 } },
-              },
-              height: 140,
-            },
+            bafLane(),
             benchmarkCnvLane(),
           ],
         },
@@ -1252,20 +1413,9 @@ export const svSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'chr5',
     readyTimeout: 60000,
-    viewportWidth: 1800,
+    viewportWidth: 1500,
     viewportHeight: 922,
     annotations: [
-      {
-        type: 'text',
-        text: 'two copies',
-        maxWidth: 600,
-        fontSize: 18,
-        anchor: {
-          trackId: 'hg008t_bicseq2',
-          loc: 'chr5:6,000,000',
-          fracY: 0.8,
-        },
-      },
       {
         type: 'text',
         text: 'gain',
@@ -1283,26 +1433,58 @@ export const svSpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'one copy lost',
         fontSize: 18,
+        leader: true,
         anchor: {
           trackId: 'hg008t_bicseq2',
           loc: 'chr5:100,000,000',
-          fracY: 0.2,
+          fracY: 0.55,
         },
+        dx: 0,
+        dy: 28,
+      },
+      {
+        type: 'text',
+        text: 'normal',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg008_cnv_indexcov',
+          loc: 'chr5:130,000,000',
+          fracY: 0.62,
+        },
+        dx: 0,
+        dy: -45,
+      },
+      {
+        type: 'text',
+        text: 'tumor',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg008_cnv_indexcov',
+          loc: 'chr5:150,000,000',
+          fracY: 0.8,
+        },
+        dx: 0,
+        dy: -95,
       },
     ],
   },
 
   // chr9p21.3 is where the four CNV callsets differ: the benchmark and NYGC
-  // call both the CDKN2A homozygous deletion and the CN 2 segment, DRAGEN drops
-  // the 20 kb deletion (its run sets --cnv-filter-length=50000), and Wakhan's
-  // 50 kb segmentation holds the arm state. DRAGEN's label is split() off the
-  // record ID.
+  // call the CDKN2A homozygous deletion, DRAGEN drops the 20 kb deletion (its
+  // run sets --cnv-filter-length=50000), and Wakhan's 50 kb segmentation holds
+  // the arm state. DRAGEN's label is split() off the record ID.
+  //
+  // 70 kb, inside the demo read slice (chr9:21,920,000-22,000,000), so the
+  // tumour reads show the deletion the callsets are judged on.
   {
     mode: 'url',
     name: 'sv_cgiab/cnv_callset_comparison',
     url: sessionSpec(CGIAB_CONFIG, {
       sessionTracks: [
         HG008_DEPTH_TRACK,
+        HG008_T_READS_CDKN2A_TRACK,
         cgiabPageTrack('hg008t_nygc_cnv', 'cnv'),
         cgiabPageTrack('hg008t_dragen_cnv', 'cnv'),
         cgiabPageTrack('hg008t_wakhan_hifi_hic', 'cnv'),
@@ -1311,14 +1493,14 @@ export const svSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'GRCh38_GIABv3',
-          loc: 'chr9:21,850,000-23,050,000',
+          loc: 'chr9:21,925,000-21,995,000',
           trackLabels: 'offset',
           tracks: [
             {
               trackId: 'hg38_ncbiRefSeq_ucsc',
               transcripts: { mode: 'representative' },
               compactness: 'compact',
-              height: 90,
+              height: 70,
             },
             {
               trackId: 'hg008_depth',
@@ -1327,63 +1509,78 @@ export const svSpecs: ScreenshotSpec[] = [
                 y: { scale: { domainMin: 0, domainMax: 140 } },
                 color: { value: '#0068d1' },
               },
-              height: 110,
+              height: 90,
             },
-            benchmarkCnvLane(),
-            { trackId: 'hg008t_nygc_cnv', height: 70 },
+            splitReadsLane('hg008_t_reads_cdkn2a', 230),
+            { ...benchmarkCnvLane(), height: 70 },
+            {
+              trackId: 'hg008t_nygc_cnv',
+              legend: { show: false },
+              height: 60,
+            },
             {
               trackId: 'hg008t_dragen_cnv',
               records: { labels: { description: { show: false } } },
-              height: 70,
+              legend: { show: false },
+              height: 60,
             },
             {
               // Pinned so the two haplotype bands are equal; the fold report
               // cannot see this display's own height.
               trackId: 'hg008t_wakhan_hifi_hic',
-              height: 120,
+              legend: { show: false },
+              height: 80,
             },
           ],
         },
       ],
     }),
     readyText: 'chr9',
-    readyTimeout: 120000,
+    readyTimeout: 180000,
     viewportWidth: 1500,
-    viewportHeight: 990,
+    viewportHeight: 1000,
     annotations: [
       {
         type: 'text',
-        text: 'both copies of CDKN2A gone',
+        text: 'benchmark: CN 0',
         fontSize: 18,
         leader: true,
-        dx: 90,
-        dy: -75,
+        dx: 60,
+        anchor: { trackId: 'hg008t_somatic_cnv', feature: 'CN 0 (0|0)' },
+      },
+      {
+        type: 'text',
+        text: 'NYGC: deletion called',
+        fontSize: 18,
+        leader: true,
+        dx: 60,
         anchor: {
-          trackId: 'hg008_depth',
+          trackId: 'hg008t_nygc_cnv',
           loc: 'chr9:21,962,000',
-          fracY: 0.9,
+          fracY: 0.45,
         },
       },
       {
         type: 'text',
-        text: 'DRAGEN: no focal call',
+        text: 'DRAGEN: no call here',
         fontSize: 18,
-        maxWidth: 480,
         leader: true,
-        dx: 90,
+        dx: 60,
         anchor: {
           trackId: 'hg008t_dragen_cnv',
           loc: 'chr9:21,962,000',
-          fracY: 0.7,
+          fracY: 0.3,
         },
       },
       {
         type: 'text',
-        text: 'Wakhan: arm-level segments only',
+        text: 'Wakhan: no call here',
         fontSize: 18,
+        leader: true,
+        dx: 60,
         anchor: {
           trackId: 'hg008t_wakhan_hifi_hic',
-          loc: 'chr9:22,450,000',
+          loc: 'chr9:21,962,000',
           fracY: 0.5,
         },
       },
@@ -1423,16 +1620,7 @@ export const svSpecs: ScreenshotSpec[] = [
               data: { resolution: 10 },
               height: 180,
             },
-            {
-              trackId: 'hg008_baf',
-              // Points, since a line averages the two LOH bands into 0.5.
-              mark: 'point',
-              encoding: {
-                size: 1,
-                y: { scale: { domainMin: 0, domainMax: 1 } },
-              },
-              height: 140,
-            },
+            bafLane(),
             benchmarkCnvLane(),
           ],
         },
@@ -1442,21 +1630,37 @@ export const svSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportWidth: 1500,
     viewportHeight: 972,
+    // The benchmark: CN 1 (0|1) to 90.7 Mb, CN 2 (1|1) from 93.7 Mb.
     annotations: [
       {
         type: 'text',
-        text: 'p-arm: one copy left, heterozygosity lost',
+        text: 'p-arm: one copy left',
         fontSize: 18,
-        anchor: { trackId: 'hg008_depth', loc: 'chr3:45,000,000', fracY: 0.12 },
+        leader: true,
+        dx: 0,
+        dy: -40,
+        anchor: { trackId: 'hg008_depth', loc: 'chr3:40,000,000', fracY: 0.62 },
       },
       {
         type: 'text',
-        text: 'q-arm: two copies, both alleles',
+        text: 'BAF at 0 and 1: heterozygosity lost',
         fontSize: 18,
+        leader: true,
+        dx: 0,
+        dy: 30,
+        anchor: { trackId: 'hg008_baf', loc: 'chr3:25,000,000', fracY: 0.06 },
+      },
+      {
+        type: 'text',
+        text: 'q-arm: two copies, BAF at 0.5',
+        fontSize: 18,
+        leader: true,
+        dx: 0,
+        dy: 50,
         anchor: {
           trackId: 'hg008_depth',
-          loc: 'chr3:145,000,000',
-          fracY: 0.85,
+          loc: 'chr3:140,000,000',
+          fracY: 0.3,
         },
       },
     ],
@@ -1470,7 +1674,6 @@ export const svSpecs: ScreenshotSpec[] = [
     name: 'sv_cgiab/driver_cdkn2a_deletion',
     url: sessionSpec(CGIAB_CONFIG, {
       sessionTracks: [
-        HG008_BICSEQ2_TRACK,
         {
           type: 'MultiQuantitativeTrack',
           trackId: 'hg008_tn_perbase',
@@ -1500,28 +1703,7 @@ export const svSpecs: ScreenshotSpec[] = [
             ],
           },
         },
-        {
-          // Re-declared to raise fetchSizeLimit past the default 5 MB.
-          type: 'AlignmentsTrack',
-          trackId: 'hg008_t_reads_cdkn2a',
-          name: 'HG008-T PacBio HiFi reads',
-          assemblyNames: ['GRCh38_GIABv3'],
-          adapter: {
-            type: 'BamAdapter',
-            fetchSizeLimit: 30_000_000,
-            bamLocation: {
-              uri: HG008_T_PACBIO_BAM,
-              locationType: 'UriLocation',
-            },
-            index: {
-              indexType: 'BAI',
-              location: {
-                uri: `${HG008_T_PACBIO_BAM}.bai`,
-                locationType: 'UriLocation',
-              },
-            },
-          },
-        },
+        HG008_T_READS_CDKN2A_TRACK,
       ],
       views: [
         {
@@ -1537,7 +1719,6 @@ export const svSpecs: ScreenshotSpec[] = [
               trackId: 'hg38_ncbiRefSeq_ucsc',
               transcripts: { mode: 'representative' },
             },
-            HG008_BICSEQ2_LANE,
             {
               trackId: 'hg008_tn_perbase',
               mark: { type: 'bar', extent: 'none' },
@@ -1548,17 +1729,9 @@ export const svSpecs: ScreenshotSpec[] = [
                 },
               },
               data: { resolution: 10 },
-              height: 280,
-            },
-            {
-              trackId: 'hg008_t_reads_cdkn2a',
-              // 1px rows show the deletion as a coverage shape. `fixed`, since
-              // fit ignores featureHeight. `unit: 'read'`: chain connectors
-              // across the deletion merge into a solid grey block at 1px.
-              heightMode: 'fixed',
-              pileup: { mark: { height: 1 } },
               height: 220,
             },
+            splitReadsLane('hg008_t_reads_cdkn2a', 260),
             benchmarkCnvLane(),
           ],
         },
@@ -1567,7 +1740,7 @@ export const svSpecs: ScreenshotSpec[] = [
     readyText: 'chr9',
     readyTimeout: 120000,
     viewportWidth: 1500,
-    viewportHeight: 1222,
+    viewportHeight: 1050,
   },
 
   // KRAS: a CN 3 (2+1) gain, where BAF splits into bands near 1/3 and 2/3.
@@ -1597,15 +1770,7 @@ export const svSpecs: ScreenshotSpec[] = [
               height: 140,
               data: { resolution: 10 },
             },
-            {
-              trackId: 'hg008_baf',
-              mark: 'point',
-              encoding: {
-                size: 2,
-                y: { scale: { domainMin: 0, domainMax: 1 } },
-              },
-              height: 140,
-            },
+            bafLane(2),
             benchmarkCnvLane(),
           ],
         },
@@ -1617,8 +1782,9 @@ export const svSpecs: ScreenshotSpec[] = [
     viewportHeight: 952,
   },
 
-  // chr17: the p-arm is a one-copy loss with LOH, the q-arm copy-neutral LOH.
-  // Depth alone cannot see the q-arm event; BAF splits off 0.5 on both.
+  // chr17: the benchmark calls CN 1 (1|0) to 39.9 Mb (past the centromere, so
+  // not "the p-arm") and CN 2 (2|0), copy-neutral LOH, from there to the end.
+  // Depth alone cannot see the second event; BAF splits off 0.5 on both.
   {
     mode: 'url',
     name: 'sv_cgiab/cnv_chr17_loh',
@@ -1650,15 +1816,7 @@ export const svSpecs: ScreenshotSpec[] = [
               height: 140,
               data: { resolution: 10 },
             },
-            {
-              trackId: 'hg008_baf',
-              mark: 'point',
-              encoding: {
-                size: 1,
-                y: { scale: { domainMin: 0, domainMax: 1 } },
-              },
-              height: 140,
-            },
+            bafLane(),
             benchmarkCnvLane(),
           ],
         },
@@ -1671,22 +1829,28 @@ export const svSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'p-arm: one copy left, heterozygosity lost',
+        text: 'one copy left',
         fontSize: 18,
+        leader: true,
+        dx: 0,
+        dy: -30,
         anchor: {
           trackId: 'hg008_depth',
-          loc: 'chr17:12,000,000',
-          fracY: 0.15,
+          loc: 'chr17:15,000,000',
+          fracY: 0.62,
         },
       },
       {
         type: 'text',
-        text: 'q-arm: two copies, both of one allele',
+        text: 'two copies of one allele',
         fontSize: 18,
+        leader: true,
+        dx: 0,
+        dy: 40,
         anchor: {
           trackId: 'hg008_depth',
-          loc: 'chr17:45,000,000',
-          fracY: 0.85,
+          loc: 'chr17:62,000,000',
+          fracY: 0.3,
         },
       },
     ],
@@ -1706,9 +1870,11 @@ export const svSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'GRCh38_GIABv3',
-          loc: 'chr18:1-80,373,285',
-          // `offset` is safe here: SMAD4 sits at 51 Mb, clear of the name
-          // boxes.
+          // 18q from past the centromere, whose satellite paints a wall of
+          // BAF; the benchmark's CN 2 stretch to 28.4 Mb is the contrast for
+          // the CN 1 (0|1) loss from there to the end. `offset` is safe:
+          // SMAD4 sits at 51 Mb, clear of the name boxes.
+          loc: 'chr18:21,500,000-80,373,285',
           trackLabels: 'offset',
           tracks: [
             SMAD4_MANE.lane,
@@ -1723,18 +1889,11 @@ export const svSpecs: ScreenshotSpec[] = [
                   axis: { grid: true },
                 },
               },
+              legend: { show: false },
               data: { resolution: 8 },
               height: 200,
             },
-            {
-              trackId: 'hg008_baf',
-              mark: 'point',
-              encoding: {
-                size: 1,
-                y: { scale: { domainMin: 0, domainMax: 1 } },
-              },
-              height: 140,
-            },
+            bafLane(),
             benchmarkCnvLane(),
           ],
         },
@@ -1744,21 +1903,39 @@ export const svSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportWidth: 1500,
     viewportHeight: 1012,
-    // `textAlign: 'end'` runs the pill left from the gene's start; right of the
-    // glyph is the app's own "SMAD4" label.
     annotations: [
       {
         type: 'text',
-        // No copy numbers: the CNV lane draws `CN 1 (0|1)` under this
-        // coordinate.
-        text: 'SMAD4: heterozygous loss with LOH',
-        fontSize: 16,
-        textAlign: 'end',
+        text: 'SMAD4',
+        fontSize: 18,
+        leader: true,
+        dx: -60,
+        anchor: { trackId: 'mane_hg38', feature: 'SMAD4' },
+      },
+      {
+        type: 'text',
+        text: 'normal',
+        fontSize: 18,
+        leader: true,
+        dx: 0,
+        dy: -45,
         anchor: {
-          trackId: 'mane_hg38',
-          feature: 'SMAD4',
-          alignX: 'left',
-          dx: -16,
+          trackId: 'hg008_cnv_indexcov',
+          loc: 'chr18:62,000,000',
+          fracY: 0.62,
+        },
+      },
+      {
+        type: 'text',
+        text: 'tumor',
+        fontSize: 18,
+        leader: true,
+        dx: 0,
+        dy: -95,
+        anchor: {
+          trackId: 'hg008_cnv_indexcov',
+          loc: 'chr18:72,000,000',
+          fracY: 0.8,
         },
       },
     ],

@@ -265,7 +265,9 @@ const KGP_ENSEMBLE_SV_VCF =
 // figure's pre-click state. Uses the CNV tutorial's config because only a
 // config can declare the Zarr plugin. The variant display's records band
 // labels the calls above the genotype rows.
-const rhdPanel = (sortRowsBy?: RowSortSpec) =>
+// `noKeys` drops both lanes' keys for the still, whose callouts and caption
+// decode the colours; the film keeps them.
+const rhdPanel = (sortRowsBy?: RowSortSpec, noKeys = false) =>
   sessionSpec('test_data/1000g_cnv/config.json', {
     sessionTracks: [
       {
@@ -286,6 +288,7 @@ const rhdPanel = (sortRowsBy?: RowSortSpec) =>
             trackId: 'kgp_sv_matrix',
             forceLoad: true,
             sortRowsBy,
+            ...(noKeys ? { legend: { show: false } } : {}),
             height: 460,
           },
           // The store covers only the windows scripts/build_1000g_cnv_zarr.sh
@@ -305,6 +308,7 @@ const rhdPanel = (sortRowsBy?: RowSortSpec) =>
               },
             },
             height: 330,
+            ...(noKeys ? { legend: { show: false } } : {}),
             runClustering: true,
             rows: { axis: { tree: false } },
           },
@@ -621,7 +625,7 @@ export const uiSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'multisv_rhd',
-    url: rhdPanel(HGSV_1821_SORT),
+    url: rhdPanel(HGSV_1821_SORT, true),
     readyText: '1KGP',
     readyTimeout: 300000,
     viewportHeight: 1240,
@@ -631,6 +635,37 @@ export const uiSpecs: ScreenshotSpec[] = [
         type: 'waitForSelector',
         selector: multisvVideoFixtures.cnvClustered,
         timeout: 240000,
+      },
+    ],
+    // The callouts name the genotype colours and the no-call column, in place
+    // of the key that sat on the records band.
+    annotations: [
+      {
+        type: 'text',
+        text: 'deleted on both copies',
+        fontSize: 18,
+        leader: true,
+        anchor: { trackId: 'kgp_sv_matrix', loc: '1:25,325,000', fracY: 0.42 },
+        dx: 90,
+        dy: -10,
+      },
+      {
+        type: 'text',
+        text: 'deleted on one copy',
+        fontSize: 18,
+        leader: true,
+        anchor: { trackId: 'kgp_sv_matrix', loc: '1:25,325,000', fracY: 0.52 },
+        dx: 90,
+        dy: 25,
+      },
+      {
+        type: 'text',
+        text: 'no call at a copy-number record',
+        fontSize: 18,
+        leader: true,
+        anchor: { trackId: 'kgp_sv_matrix', loc: '1:25,284,000', fracY: 0.8 },
+        dx: -90,
+        dy: 0,
       },
     ],
   },
@@ -671,8 +706,12 @@ export const uiSpecs: ScreenshotSpec[] = [
             ...['HG00113', 'HG00096', 'HG00097'].map(s => ({
               trackId: `${s}.final`,
               forceLoad: true,
-              pileup: { show: false },
+              // Super-compact rows, so the reads over RHD show as a pileup:
+              // none in the homozygous sample, all of them in the reference.
+              heightMode: 'fixed',
+              pileup: { mark: { height: 1 } },
               coverage: {
+                height: 80,
                 encoding: { y: { scale: { share: 'depth' } } },
               },
               readConnections: {
@@ -682,6 +721,8 @@ export const uiSpecs: ScreenshotSpec[] = [
                 // (scripts/count_rhd_mate_pairs.py).
                 show: false,
               },
+              // the aggregate arcs, for the same reason
+              junctions: { show: false },
               height: 200,
             })),
           ],
@@ -691,6 +732,21 @@ export const uiSpecs: ScreenshotSpec[] = [
     readyText: 'HG00097.final',
     readyTimeout: 600000,
     viewportHeight: 1000,
+    annotations: (
+      [
+        ['HG00113', 'deleted on both copies'],
+        ['HG00096', 'deleted on one copy'],
+        ['HG00097', 'no deletion'],
+      ] as const
+    ).map(([sample, text]) => ({
+      type: 'text' as const,
+      text: `${sample}: ${text}`,
+      fontSize: 18,
+      leader: true,
+      anchor: { trackId: `${sample}.final`, loc: '1:25,301,000', fracY: 0.75 },
+      dx: 0,
+      dy: -70,
+    })),
   },
 
   // Reads are slices rehosted on jbrowse.org/demos/kgp-trio; the full NCBI

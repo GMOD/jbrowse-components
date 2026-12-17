@@ -10,7 +10,12 @@ import {
   HPYLORI_CONFIG,
   RUBBERBAND,
 } from '../screenshot-spec-helpers.ts'
-import { junctionScaffold, scaffoldOverview } from './cgiab-junction.ts'
+import {
+  BAND,
+  junctionScaffold,
+  rowLabel,
+  scaffoldOverview,
+} from './cgiab-junction.ts'
 import { ECOLI_AVA_STACK_HEIGHT, ecoliAvaStack } from './demoBase.ts'
 import {
   PORTAL_LOCI,
@@ -2620,9 +2625,16 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportWidth: 1800,
     viewportHeight: 820,
     annotations: [
+      // The fused scaffold's whole row, so its chr3 piece and its chr13 piece
+      // read as one sequence.
+      {
+        type: 'box',
+        strokeWidth: 3,
+        anchor: { view: 0, vLoc: 'chr3_chr13_hap1' },
+      },
       {
         type: 'text',
-        text: 'chr3/chr13 fusion',
+        text: 'one hap1 scaffold: chr13 joined to chr3',
         leader: true,
         anchor: { view: 0, hLoc: 'chr13', vLoc: 'chr3_chr13_hap1' },
         dx: 40,
@@ -2639,8 +2651,77 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ],
   },
 
-  junctionScaffold('sv_cgiab/junction_synteny', { assemblyReads: 170 }),
-  scaffoldOverview('sv_cgiab/synteny_view'),
+  // The tutorial's two scaffold figures in the default red callouts, the
+  // paper's blue pairing left to its own specs. Three callouts on the
+  // junction figure: the facet chips already name the split and unsplit
+  // reads.
+  junctionScaffold('sv_cgiab/junction_synteny', {
+    assemblyReads: 170,
+    annotations: [
+      rowLabel('hap1', 1),
+      {
+        type: 'text',
+        text: 'chr13 breakend',
+        fontSize: 19,
+        leader: true,
+        anchor: { selector: BAND, view: [0, 0], alignY: 'top' },
+        dx: 190,
+        dy: 70,
+      },
+      {
+        type: 'text',
+        text: 'chr3 breakend',
+        fontSize: 19,
+        leader: true,
+        anchor: { selector: `${BAND} ~ ${BAND}`, view: [0, 0], alignY: 'top' },
+        dx: 140,
+        dy: 70,
+      },
+      {
+        type: 'text',
+        text: 'the same reads run unbroken on hap1',
+        fontSize: 19,
+        leader: true,
+        anchor: { selector: BAND, view: [0, 1], alignY: 'top' },
+        dx: 0,
+        dy: -100,
+      },
+    ],
+  }),
+  scaffoldOverview('sv_cgiab/synteny_view', {
+    annotations: [
+      rowLabel('hap2', 0),
+      rowLabel('GRCh38', 1),
+      rowLabel('hap1', 2),
+      {
+        type: 'text',
+        text: 'chr13 breakend',
+        fontSize: 19,
+        leader: true,
+        anchor: { selector: BAND, view: [0, 1], alignY: 'top' },
+        dx: -150,
+        dy: 40,
+      },
+      {
+        type: 'text',
+        text: 'chr3 breakend',
+        fontSize: 19,
+        leader: true,
+        anchor: { selector: `${BAND} ~ ${BAND}`, view: [0, 1], alignY: 'top' },
+        dx: -150,
+        dy: 40,
+      },
+      {
+        type: 'text',
+        text: 'junction',
+        fontSize: 19,
+        leader: true,
+        anchor: { selector: BAND, view: [0, 2], alignY: 'center' },
+        dx: 170,
+        dy: 8,
+      },
+    ],
+  }),
 
   {
     mode: 'url',

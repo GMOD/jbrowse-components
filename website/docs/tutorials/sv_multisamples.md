@@ -167,7 +167,7 @@ The records band above the rows shows each call with its id, class and size, and
 [multi-variant track guide](/docs/user_guides/multivariant_track) shows. The
 figure draws both tracks over the hosted config's **NCBI RefSeq genes**.
 
-<Figure caption="The 1KGP SV callset over RHD with the panel's copy-number calls under it." src="/img/multisv_rhd.png" />
+<Figure caption="Sorted at the RHD deletion HGSV_1821, the samples carrying it stack at the top. The copy-number heatmap below, clustered on its own 2,504 rows, is blue (under two copies) over the same span." src="/img/multisv_rhd.png" />
 
 <Video src="/media/sv/multisample_sort.mp4" caption="Right-clicking the deletion sorts the cohort by its genotype there." />
 
@@ -177,12 +177,12 @@ Open three samples' alignments, one per genotype: HG00113 homozygous alt,
 HG00096 heterozygous, HG00097 homozygous reference. Two settings make them
 comparable:
 
-- Turn the pileup off with **Show → Show pileup** in the track menu, since at
-  this width the coverage curve shows the difference.
+- Set **Read height → Super-compact** in the track menu, so the pileup fits at
+  this width.
 - Share one axis from **Advanced → Coverage axis... → Share axis with**, ticking
   the other two tracks, so the samples compare by height.
 
-<Figure caption="Coverage over RHD in samples of each genotype on one shared axis, the RHD span banded." src="/img/multisv_rhd_dosage.png" />
+<Figure caption="Reads over RHD (banded) in one sample of each genotype, on one coverage axis: HG00113, deleted on both copies, has almost none there." src="/img/multisv_rhd_dosage.png" />
 
 Coverage over the deleted span in the top row sits just above zero. The
 neighbouring gene _RHCE_, just right of _RHD_, is nearly identical, so some
@@ -208,7 +208,7 @@ their arcs:
   reads across each end of the inversion, green for one end and blue for the
   other
 
-<Figure caption="HG02768's reads at the complex call, one band per kind of SV evidence. Reads whose mate is on another chromosome draw as inter-chromosomal ticks." src="/img/sv_channels.png" />
+<Figure caption="HG02768's reads at the complex call, one band per kind of SV evidence: the inversion band's same-strand pairs bridge the call's two ends." src="/img/sv_channels.png" />
 
 The call also lists a duplicated copy in `INFO.CPX_INTERVALS`. A copy inserted
 beside its origin leaves pair orientation unchanged, so the bands do not show

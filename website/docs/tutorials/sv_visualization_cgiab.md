@@ -268,9 +268,12 @@ Open `chr3:139,970,000-140,005,000` with the five callsets loaded. JBrowse draws
 a link whose other breakend lies outside the view as a short stem, as for both
 NYGC records below. The figure also shows the HiFiCNV depth, which
 [part 2](/docs/tutorials/cnv_cgiab#building-depth-per-bin-and-b-allele-frequency-tracks)
-builds.
+builds, and the tumor HiFi reads
+(`HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3` in the hosted config)
+with **Group by → Split reads**, which puts the reads aligned in pieces in a
+section of their own.
 
-<Figure caption="One benchmark rearrangement's breakends in the SV callsets, over the HiFiCNV depth and the benchmark's CNV track." src="/img/sv_cgiab/sv_callset_comparison.png" />
+<Figure caption="All five callsets mark the same two chr3 breakends (boxed). The tumor's split reads stop at them, and the depth halves between them." src="/img/sv_cgiab/sv_callset_comparison.png" />
 
 ## Convert the HiFi reads to CRAM
 
@@ -347,7 +350,7 @@ shows.
 **Add → SV inspector**, then **Open from track** to pick the C-GIAB benchmark
 VCF loaded earlier.
 
-<Figure caption="The SV inspector showing the benchmark VCF as a circular overview alongside a table of calls." src="/img/sv_cgiab/translocation_sv_inspector_view.png" />
+<Figure caption="The SV inspector: the benchmark's calls as a table, and as chords around a circle joining each call's two ends. SV_20 is the chr3–chr13 translocation opened below." src="/img/sv_cgiab/translocation_sv_inspector_view.png" />
 
 Use the **Search rows** box to find the chr3 to chr13 breakend. The benchmark
 groups the breakends of one rearrangement under an `EVENT`. To read the junction
@@ -357,10 +360,10 @@ in the reads:
   and chr13 to launch the breakpoint split view.
 - Set **Read height → Compact** on the tumor PacBio HiFi reads opened on each
   panel.
-- **Sort by → Split reads first** moves the split reads to the top of each
-  pileup.
+- **Group by → Split reads** puts the split reads in a section of their own at
+  the top of each pileup.
 
-<Figure caption="Breakpoint split view of the chr3-chr13 translocation with tumor HiFi reads. Splines join the two halves of each split read." src="/img/sv_cgiab/translocation_breakpoint_split.png" />
+<Figure caption="The chr3–chr13 translocation in a breakpoint split view: the tumor's split reads stop at each breakend, and a curve joins each read's chr3 piece to its chr13 piece." src="/img/sv_cgiab/translocation_breakpoint_split.png" />
 
 Compare the tumor with the normal and the assembly:
 
@@ -396,7 +399,9 @@ clinical significance, served by UCSC as a bigBed:
 }
 ```
 
-<Figure caption="The SV inspector after searching for SV_85, a heterozygous CUZD1 deletion, and the linear genome view its location link opens: the <DEL> ALT allele over the ClinVar CNV and NCBI RefSeq gene tracks." src="/img/sv_cgiab/deletion_sv_inspector_search.png" />
+At SV_85 it holds no CNV shorter than the filter's 50 kb.
+
+<Figure caption="Searching the SV inspector for SV_85 leaves one row; its location link opens the 1.8 kb deletion over CUZD1 in a linear genome view." src="/img/sv_cgiab/deletion_sv_inspector_search.png" />
 
 Add NCBI's RefSeq genes:
 
@@ -426,7 +431,7 @@ Compact** and **Sort by → Base** in the reads' track menu and center the
 deletion. **Show → Show center line** in the view menu helps line up the
 breakpoint.
 
-<Figure caption="Tumor HiFi reads at compact height, sorted by base pair at the deletion." src="/img/sv_cgiab/deletion_linear_view.png" />
+<Figure caption="Sorted at the deletion, about half the tumor's reads carry it as a dark gap over two CUZD1 exons, and the rest run straight through: a heterozygous deletion." src="/img/sv_cgiab/deletion_linear_view.png" />
 
 ### Open the translocation in dotplot and synteny views
 
@@ -439,13 +444,13 @@ certain chromosomes** and type `*_hap1` into the chromosomes box of the
 HG008T_v3.2 axis, then `*_hap2` in a second view, for a plain
 assembly-vs-reference diagonal per haplotype.
 
-<Figure caption="HG008-T's two haplotypes (y) against GRCh38 (x) as dotplots, hap1 left and hap2 right." src="/img/sv_cgiab/dotplot_haplotypes.png" />
+<Figure caption="HG008-T's hap1 (left) and hap2 (right) against GRCh38. One hap1 scaffold (boxed row) aligns to chr13 and then chr3; hap2 keeps chr13 on a scaffold of its own." src="/img/sv_cgiab/dotplot_haplotypes.png" />
 
 Drag over a region and take **Linear synteny view**, keeping **HG008T_v3.2 vs
 GRCh38_GIABv3** (**HG008T v3.2** in the hosted config) as the synteny track,
 then enter `chr13 chr3` in the GRCh38 search box.
 
-<Figure caption="The breakpoint split view's two reference windows with tumor reads grouped by split read, above the fused scaffold." src="/img/sv_cgiab/junction_synteny.png" />
+<Figure caption="The tumor reads split at the chr13 and chr3 breakends on GRCh38 (top) run unbroken across the junction on the fused hap1 scaffold (bottom)." src="/img/sv_cgiab/junction_synteny.png" />
 
 The hosted config's **HG008-T PacBio HiFi reads on the HG008T v3.2 assembly**
 track holds the reads from these two windows realigned to the tumor assembly
@@ -456,7 +461,7 @@ GRCh38 aligns across the junction on `chr3_chr13_hap1` without a break.
 **Add row** in the import form gives each haplotype a separate row: hap2,
 GRCh38, hap1, with ribbons between each adjacent pair.
 
-<Figure caption="A synteny view of hap2, GRCh38 chr13 and chr3, and the fused chr3_chr13_hap1 scaffold." src="/img/sv_cgiab/synteny_view.png" />
+<Figure caption="hap1's fused scaffold (bottom) runs along chr13 to its breakend, then along chr3 backward from its breakend, which twists the ribbons; hap2 (top) keeps chr13 whole." src="/img/sv_cgiab/synteny_view.png" />
 
 The [dotplot view guide](/docs/user_guides/dotplot_view) and the
 [linear synteny view guide](/docs/user_guides/linear_synteny_view) cover these

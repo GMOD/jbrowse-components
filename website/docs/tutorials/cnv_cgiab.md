@@ -298,10 +298,10 @@ We'll load the depth as bars:
 
 To compare the depth with the callsets, give it a fixed axis from **Y axis... →
 Min** and **Max**, so a halving in depth shows as a lower level. Open
-`chr9:21,850,000-23,050,000`, around _CDKN2A_, with the depth above the four CNV
-callsets:
+`chr9:21,925,000-21,995,000`, around _CDKN2A_, with the depth and the tumor
+reads (the `hg008_t_reads_cdkn2a` track below) above the four CNV callsets:
 
-<Figure caption="Four published CNV callsets over chr9p21.3, under the HiFiCNV depth." src="/img/sv_cgiab/cnv_callset_comparison.png" />
+<Figure caption="The tumor has no reads over a 20 kb deletion at CDKN2A; split reads jump it. The benchmark and NYGC call the deletion, DRAGEN and Wakhan do not." src="/img/sv_cgiab/cnv_callset_comparison.png" />
 
 **B-allele frequency** (BAF) is the fraction of tumor reads with the alternate
 allele, drawn unfolded. A balanced region is one band at 0.5, and a region with
@@ -326,8 +326,9 @@ bcftools mpileup -f GRCh38.fa -T hets.vcf.gz -a AD -q 1 -Q 0 tumor.bam |
 bedGraphToBigWig baf.bedgraph GRCh38.chrom.sizes HG008-T_baf.bcftools.bw
 ```
 
-Plot it as a scatter over a fixed 0 to 1 range. Zoomed out, the default bigWig
-summary paints an LOH arm as a solid block of full height. A high
+Plot it as a scatter over a fixed range a little wider than 0 to 1, so points at
+0 and 1 clear the track's edges. Zoomed out, the default bigWig summary paints
+an LOH arm as a solid block of full height. A high
 [`data.resolution`](/docs/config/wiggledata/), in points per pixel, fetches raw
 per-site values at the zoom levels of these figures:
 
@@ -346,7 +347,7 @@ per-site values at the zoom levels of these figures:
     "mark": "point",
     "encoding": {
       "size": 1,
-      "y": { "scale": { "domainMin": 0, "domainMax": 1 } }
+      "y": { "scale": { "domainMin": -0.05, "domainMax": 1.05 } }
     }
   }
 }
@@ -368,7 +369,10 @@ The chromosome figures add UCSC's cytobands as a track:
 }
 ```
 
-<Figure caption="Chromosome 3: the segmented copy ratio, the HiFiCNV depth and B-allele frequency over the benchmark CNV calls." src="/img/sv_cgiab/cnv_depth_baf.png" />
+Figures zoomed out to megabases draw depth and BAF without reads, since a pileup
+does not draw at that zoom.
+
+<Figure caption="Chromosome 3: the p-arm's depth halves and its BAF splits to 0 and 1, one copy lost with LOH; the q-arm holds two copies with BAF at 0.5." src="/img/sv_cgiab/cnv_depth_baf.png" />
 
 ## Check copy number at four pancreatic cancer drivers
 
@@ -430,7 +434,7 @@ Zoom to a region and open the benchmark CNV BED.
 
 <Video src="/media/sv_cgiab/copy_number_layout.mp4" caption="Plot type → Overlapping → Scatter on the coverage track, drawing the two rows as one band of points." />
 
-<Figure caption="Chromosome 5: the segmented copy ratio, tumor and normal coverage as overlapping scatter, the BAF and the benchmark CNV calls." src="/img/sv_cgiab/cnv_with_bed_track.png" />
+<Figure caption="Chromosome 5: on 5q the tumor's coverage falls below the normal's and the BAF splits to 0 and 1, one copy lost; on 5p the two overlap, with a small gain." src="/img/sv_cgiab/cnv_with_bed_track.png" />
 
 ### Find the homozygous deletion at CDKN2A
 
@@ -485,24 +489,30 @@ outputs for each sample's CRAM; swap in yours:
 }
 ```
 
-The figure adds the tumor's HiFi reads, from a slice of the CRAM part 1 loads:
+The figure adds the tumor's HiFi reads, from a slice of the CRAM part 1 loads,
+with split reads in a section of their own:
 
 ```json addtrack
 {
   "trackId": "hg008_t_reads_cdkn2a",
   "name": "HG008-T PacBio HiFi reads",
   "uri": "https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.demo_slices.bam",
-  "assemblyNames": ["GRCh38_GIABv3"]
+  "assemblyNames": ["GRCh38_GIABv3"],
+  "displayDefaults": {
+    "unit": "chain",
+    "facet": "split",
+    "readConnections": { "show": true }
+  }
 }
 ```
 
-<Figure caption="Tumor and normal coverage, the pileup and the CNV calls over CDKN2A." src="/img/sv_cgiab/driver_cdkn2a_deletion.png" />
+<Figure caption="The tumor has no reads over 20 kb that takes two of CDKN2A's three exons, while the normal's coverage is flat; the tumor's split reads join the two sides." src="/img/sv_cgiab/driver_cdkn2a_deletion.png" />
 
 ### Separate two kinds of LOH on chromosome 17
 
 Open chromosome 17 whole with the depth track above the BAF.
 
-<Figure caption="Chromosome 17: the segmented copy ratio, the HiFiCNV depth, the BAF and the benchmark CNV calls." src="/img/sv_cgiab/cnv_chr17_loh.png" />
+<Figure caption="Chromosome 17 loses heterozygosity end to end (BAF at 0 and 1), but only the first 40 Mb, TP53 included, lose a copy; past 40 Mb the depth holds, two copies of one allele." src="/img/sv_cgiab/cnv_chr17_loh.png" />
 
 Depth and BAF together separate the states: flat depth with one BAF band at 0.5
 is balanced diploid, flat depth with BAF split to 0 and 1 is copy-neutral LOH,
@@ -516,13 +526,13 @@ per-haplotype copy number. Click a CNV feature to see both.
 
 Navigate to _KRAS_ on chr12.
 
-<Figure caption="KRAS's MANE Select transcript over the copy ratio, depth and BAF, above the CNV calls." src="/img/sv_cgiab/driver_kras_gain.png" />
+<Figure caption="A 2 Mb gain over KRAS: the copy ratio and depth step up, the BAF splits into bands near 1/3 and 2/3, and the benchmark calls CN 3 (2|1)." src="/img/sv_cgiab/driver_kras_gain.png" />
 
 Navigate to _SMAD4_ on chr18. The copy-ratio track fills one color above its
 `origin` of 0 and another below, on a symmetric axis, so a step down and a step
 up fill equally.
 
-<Figure caption="SMAD4's MANE Select transcript over the copy ratio, tumor and normal coverage and the BAF, above the CNV calls." src="/img/sv_cgiab/driver_smad4_loh.png" />
+<Figure caption="Chromosome 18 from 28.5 Mb to its end, SMAD4 included: the tumor's coverage falls below the normal's and the BAF splits to 0 and 1, one copy lost with LOH." src="/img/sv_cgiab/driver_smad4_loh.png" />
 
 ## Reproduce it end to end
 
