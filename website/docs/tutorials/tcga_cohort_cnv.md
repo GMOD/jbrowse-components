@@ -214,7 +214,7 @@ losses down in the other.
 the axis, so a bar means the same fraction wherever you navigate. Place the
 track above the stack, so that each peak sits over a stripe:
 
-<Figure caption="Gain (red, up) and loss (blue, down) frequency per 100 kb above the copy-number stack of all primary tumors, clustered by profile. 1q and 8q gain most often and 16q is lost most often; ERBB2 rises as a narrow peak on 17q." src="/img/tcga/cohort_cnv_genome.png" />
+<Figure caption="Gain (red, up) and loss (blue, down) frequency per 100 kb above the copy-number stack of all primary tumors (orange to red gained, blue lost), clustered by profile. 1q and 8q gain most often and 16q is lost most often; ERBB2 rises as a narrow peak on 17q." src="/img/tcga/cohort_cnv_genome.png" />
 
 ## Split gain and loss frequency by clinical group {#split-the-recurrence-by-clinical-group}
 

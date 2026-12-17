@@ -1143,8 +1143,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,
     viewportHeight: 494,
-    // The citrus pill sits where no lane has a mate, 840 to 852 kb; the
-    // arabidopsis one under the lanes. A `row` anchor
+    // Both pills sit under the lanes. A `row` anchor
     // does not resolve on this faceted pileup, so each lane is its row's
     // centre as a fraction of the 140 px track: arabidopsis at 39 px, citrus
     // at 55.
@@ -1159,8 +1158,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
           fracY: 0.39,
           loc: 'chr11:829,500',
         },
+        // under the lanes, clear of their bars
         dx: 270,
-        dy: 0,
+        dy: 60,
       },
       {
         type: 'text',
@@ -1253,7 +1253,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           // the span bar draws under the lane's gene labels
           dy: 14,
         },
-        dx: 230,
+        // past the gene a ribbon from arabidopsis ends on
+        dx: 460,
         dy: 0,
       },
     ],
@@ -1379,12 +1380,11 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     viewportHeight: 620,
-    // the pill sits on the empty lane above HG002#2, HG00097#1's gene-free
-    // stretch right of IGLV2-8
+    // the pill sits between the two empty rows it names
     annotations: [
       {
         type: 'text',
-        text: 'no ribbons: no reference step here',
+        text: 'both rows skip this window',
         fontSize: 16,
         leader: true,
         anchor: {
@@ -1392,8 +1392,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           lane: 'HG002#2',
           loc: 'chr22:22,830,000',
         },
-        dx: 0,
-        dy: -40,
+        dx: -260,
+        dy: 22,
       },
     ],
   },
@@ -1757,7 +1757,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
         // on the lane's own empty stretch left of the fusion site, under
         // its header
         dx: -380,
-        dy: 4,
+        dy: 14,
       },
     ],
   },
@@ -1931,14 +1931,14 @@ export const syntenySpecs: ScreenshotSpec[] = [
     // The caption decodes blue; the key sat on the top ribbon.
     hideSelectors: ['[data-testid="floating-legend"]'],
     // Each row's AMY1 count, at a copy whose name is unique in its row:
-    // HG00232.1 has four AMY1C, so its callout takes AMY1A.
+    // HG00232.1 has five AMY1C, so its callout takes AMY1A.
     annotations: (
       [
         ['hprc_genes_HG01361_1', 'AMY1C', '1 AMY1 copy'],
         ['hg38_ncbiRefSeq_ucsc', 'AMY1C', '3 AMY1 copies'],
         ['hprc_genes_HG00133_1', 'AMY1C', '3 AMY1 copies'],
         ['hprc_genes_NA18608_2', 'AMY1C', '5 AMY1 copies'],
-        ['hprc_genes_HG00232_1', 'AMY1A', '6 AMY1 copies'],
+        ['hprc_genes_HG00232_1', 'AMY1A', '7 AMY1 copies'],
       ] as const
     ).map(([trackId, feature, text], i) => ({
       type: 'text' as const,
@@ -3028,25 +3028,29 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('dotplot_webgl_canvas'),
     readyTimeout: 60000,
-    // grape.peach.anchors: peach chrG1's 797 pairs with grape chr18 lie at
-    // 32.9-45.5 Mb, and 478 of its 482 with chr4 at 32-42 Mb
+    // chrG2's run with chr13 is the diagonal's longest clean stretch; chrG6's
+    // with chr7 lies well off it
     annotations: [
       {
         type: 'text',
         text: 'main diagonal',
         fontSize: 16,
         leader: true,
-        anchor: { hLoc: 'chrG1:33,000,000-41,000,000', vLoc: 'chr18' },
-        dx: -150,
-        dy: -70,
+        anchor: { hLoc: 'chrG2:1-15,000,000', vLoc: 'chr13' },
+        dx: 60,
+        dy: 100,
       },
       {
         type: 'text',
         text: 'another copy',
         fontSize: 16,
         leader: true,
-        anchor: { hLoc: 'chrG1:33,000,000-41,000,000', vLoc: 'chr4' },
-        dx: 120,
+        anchor: {
+          hLoc: 'chrG6:15,000,000-24,000,000',
+          vLoc: 'chr7',
+          alignY: 'bottom',
+        },
+        dx: 60,
         dy: 60,
       },
     ],

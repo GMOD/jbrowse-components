@@ -366,7 +366,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'NCTC86: identical',
+        text: 'NCTC86: nearly identical',
         fontSize: 14,
         leader: true,
         anchor: {

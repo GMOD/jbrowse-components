@@ -845,9 +845,11 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
       ),
       // wrapped: on the narrower frame one line ran past its right edge
       {
-        ...residueCallout('Cys12 beside sotorasib', 'A:12', 60, 260),
+        ...residueCallout('Cys12', 'A:12', 100, 230),
         maxWidth: 220,
       },
+      // MOV, the drug's component in 6OIM
+      residueCallout('sotorasib', 'A:303', -90, 190),
     ],
   },
   {

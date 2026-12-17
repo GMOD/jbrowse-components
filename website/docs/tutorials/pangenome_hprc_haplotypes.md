@@ -126,7 +126,7 @@ leave out. In any of the sessions above, type `chr22:22,800,001-22,850,000` and
 choose `HG00099.1`, `HG002.1`, `HG00097.1`, `HG002.2` and `HG01074.1`, which
 puts two rows with no ribbons at the foot.
 
-<Figure caption="IGL in five lanes. HG002 haplotype 2 and HG01074 haplotype 1 have no step on the reference across the window, so their rows at the foot draw no ribbons and are headed with the length of the stretch." src="/img/pangenome/hprc_igl_deletion_lanes.png" />
+<Figure caption="IGL in five lanes. HG002 haplotype 2 and HG01074 haplotype 1 skip this whole window, so their rows at the foot draw no ribbons and are headed with the length of the stretch they skip." src="/img/pangenome/hprc_igl_deletion_lanes.png" />
 
 ## Check where lanes mislead {#limits}
 

@@ -333,7 +333,7 @@ of one genome:
 - any track whose features have a `mate` per assembly can fill the same lanes
 
 Each lane's gene models come from a gene track on that lane's assembly, and gene
-spans from the table are outlined where there is none. We'll add one for grape;
+spans from the table are grey bars where there is none. We'll add one for grape;
 each other genome gets the same track under its accession. Swap the `uri` for
 your own GFF3, [sorted and indexed with tabix](/docs/quickstart_web), with the
 same refNames as the assembly:
@@ -394,10 +394,10 @@ config, so name your own `trackId` instead):
 
 <Figure caption="The same locus redrawn as multi-way lanes, each genome in its own coordinates. Ribbons join each gene to its ortholog in the next lane, red where the two lanes run the same way and blue where they run opposite ways, as the citrus and tomato lanes, reversed against grape, do against their neighbours. Grey bars are gene spans from the table where a lane has no gene model." src="/img/multiway_synteny/lgv_track_lanes.png" />
 
-Each lane header gives the lane's range, with `[rev]` where its gene order runs
-against grape's, and, on a lane zoomed out past grape, its span as a multiple of
-the grape window. `rows.sort` in the session above sets the lane order, peach
-and cacao first. The
+Each lane header gives the lane's range, with **reversed vs grape, drawn
+opposite** where its gene order runs against grape's, and, on a lane zoomed out
+past grape, its span as a multiple of the grape window. `rows.sort` in the
+session above sets the lane order, peach and cacao first. The
 [multi-way synteny display guide](/docs/user_guides/multiway_synteny_display)
 covers the headers, lane order and lane menus.
 
@@ -410,7 +410,7 @@ number differs.
 - Click a ribbon to open the details for that pair, and click empty canvas to
   clear the outline.
 
-<Figure caption="Lanes zoomed to a few genes with one ribbon clicked: its ortholog group is outlined down every lane, and the details panel opens on the pair." src="/img/multiway_synteny/lgv_track_clicked.png" />
+<Figure caption="Lanes zoomed to a few genes with one ribbon clicked: its ortholog group is outlined in each lane that has a member, and the details panel lists the mates." src="/img/multiway_synteny/lgv_track_clicked.png" />
 
 ## Restack the genomes around a locus
 

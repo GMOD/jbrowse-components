@@ -483,7 +483,7 @@ in the callset.
 - Right-click the record over _plg-1_ and pick **Sort rows by genotype here**.
 - Choose **Rows → Per sample**.
 
-<Figure caption="plg-1 with the callset sorted at the record over the Cer1, one row per strain: grey rows share N2's Cer1, blue rows lack it. On the graph, the Cer1 is the short arc; the plugging strains take the lower of the two edges labelled 8.9 kb, the length they skip." src="/img/pangenome/worm_plg1.png" />
+<Figure caption="plg-1 with the callset sorted at the record over the Cer1, one row per strain: grey rows share N2's Cer1, blue rows lack it. On the graph, the Cer1 is the short arc; the plugging strains take one or the other of the two edges labelled 8.9 kb, the length they skip." src="/img/pangenome/worm_plg1.png" />
 
 To check one plugging strain against its own sequencing data, load MY2693's
 Illumina and PacBio HiFi reads aligned to all of ce11, so that reads from Cer1

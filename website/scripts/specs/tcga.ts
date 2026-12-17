@@ -110,7 +110,9 @@ const RECURRENCE_HEIGHT = 200
 const RECURRENT_PEAKS = [
   { text: '1q gain', loc: '1:204,700,000', pct: 58.9, dx: 70, dy: -24 },
   { text: '8q gain (MYC)', loc: '8:127,700,000', pct: 49.7, dx: -90, dy: -30 },
-  { text: 'ERBB2', loc: '17:39,700,000', pct: 19.9, dx: 70, dy: -42 },
+  // straight down onto the spike: from the right, the head lands on the broad
+  // distal 17q gain beside it
+  { text: 'ERBB2', loc: '17:39,700,000', pct: 19.9, dx: 0, dy: -60 },
   { text: '16q loss', loc: '16:85,000,000', pct: -46.2, dx: -80, dy: 30 },
 ]
 
@@ -251,6 +253,9 @@ export const tcgaSpecs: ScreenshotSpec[] = [
               height: 760,
               runClustering: true,
               rows: { axis: { tree: false } },
+              // the key sat on the top rows over chr21 to X; the caption
+              // decodes the colors
+              legend: { show: false },
             },
           ],
         },
@@ -334,8 +339,8 @@ export const tcgaSpecs: ScreenshotSpec[] = [
           loc: '17:39,700,000',
           fracY: 0.05,
         },
-        dx: 160,
-        dy: 60,
+        dx: -190,
+        dy: 30,
       },
       {
         type: 'text',
@@ -343,11 +348,11 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'tcga_brca_cnv',
-          loc: '17:60,000,000',
+          loc: '17:72,000,000',
           fracY: 0.17,
         },
-        dx: 120,
-        dy: 70,
+        dx: 20,
+        dy: 90,
       },
       {
         type: 'text',

@@ -712,13 +712,13 @@ RefSeq Curated genes:
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="Measured Multiome ATAC per RNA label (top) above AlphaGenome 2's ATAC predicted from each label's cells (bottom), over CD8A and MS4A1. In both tracks the CD8 T and NK rows peak toward CD8A's 3' end (the left grey band). At the MS4A1 promoter (the right grey band) only the measured B row opens, while the prediction opens it in the CD8 T and NK rows too." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
+<Figure caption="Measured Multiome ATAC per RNA label (top) above AlphaGenome 2's ATAC predicted from each label's cells (bottom), over CD8A and MS4A1. In both tracks the CD8 T and NK rows peak toward CD8A's 3' end (the left grey band). At the MS4A1 promoter (the right grey band) only the measured B row opens, while the prediction opens it in the CD8 T row too, and weakly in NK." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
 
 The measured NK peaks there are weak beside CD8 T, while the predicted NK row
 matches CD8 T. The predicted _CD8A_ promoter is open in every row, the myeloid
 rows included, where the measured myeloid rows are weaker. At the _MS4A1_
-promoter the predicted CD8 T and NK rows peak with the B row; among the measured
-rows, only B peaks there.
+promoter the predicted CD8 T row peaks with the B row, and NK weakly; among the
+measured rows, only B peaks there.
 
 ## Load a plain list of BigWigs as one track
 

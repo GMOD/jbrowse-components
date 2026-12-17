@@ -239,7 +239,7 @@ has the Doc, so the assemblies without it have a 4.5 kb deletion in the callset.
 - Type `chr3R:25,320,001-25,335,000` into the location box.
 - Right-click the record over _CHKov1_ and pick **Sort rows by genotype here**.
 
-<Figure caption="CHKov1 with the callset sorted at the record over the gene. Blue rows lack the Doc that dm6 has. On the graph track, the callout marks the Doc, the arc over the short path the strains without it take." src="/img/pangenome/fly_chkov1.png" />
+<Figure caption="CHKov1 with the callset sorted at the record over the gene. Blue rows lack the Doc transposon that dm6 has. On the graph track, the callout marks the Doc, the arc over the short path the strains without it take." src="/img/pangenome/fly_chkov1.png" />
 
 ## Follow each assembly through the graph
 
@@ -252,7 +252,7 @@ passes through.
   `dm6`, `Canton-S_A1`, `OreR`, `BOG1_A2`, `BDSC_1349`, `BDSC_554`, `BDSC_6027`,
   `GUM_HiFi` and `SAM_HiFi`.
 
-<Figure caption="CHKov1 with dm6 and eight assemblies as threads, under their rows of the callset. Canton-S_A1's thread runs over the Doc beside dm6's; the assemblies with the deletion in the callset run straight past it." src="/img/pangenome/fly_chkov1_threads.png" />
+<Figure caption="CHKov1 with dm6 and eight assemblies as threads, under their rows of the callset. Canton-S_A1's thread runs over the Doc transposon beside dm6's; the assemblies with the deletion in the callset run straight past it." src="/img/pangenome/fly_chkov1_threads.png" />
 
 Threads side by side pass through the same nodes, and a thread that leaves the
 others takes a route they skip. Assemblies sharing one route share a color, and

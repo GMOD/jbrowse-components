@@ -370,10 +370,12 @@ writes one line per block, which a
 
 Type `chr:2,554,000-2,570,000`.
 
-<Figure caption="The HAL projected onto K12 as a MAF, colored where a strain differs from K12. The other four strains have no alignment across K12's 7 kb prophage (shaded), so their rows stop; NCTC86's row, with no colored columns, matches K12 base for base on either side." src="/img/pangenome_cactus/maf.png" />
+<Figure caption="The HAL projected onto K12 as a MAF, colored where a strain differs from K12. The other four strains have no alignment across K12's 7 kb prophage (shaded), so their rows stop. NCTC86 differs from K12 at only five bases on either side, too few to show at this zoom." src="/img/pangenome_cactus/maf.png" />
 
-A row with no colored columns shares its sequence with K12, and a row that stops
-has no alignment to K12 there; the coverage band shows which case applies.
+A row that stops has no alignment to K12 there. Zoomed out like this, a row
+draws one sampled base per pixel, so scattered mismatches drop out of it while
+the coverage band above still counts them. Zoom in to single bases to read a row
+with no colored columns as the same sequence as K12.
 
 `samples` lists the rows in the order they are drawn. To order them by shared
 graph content instead, build a tree from

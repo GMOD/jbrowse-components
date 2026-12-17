@@ -161,6 +161,9 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
               trackId: 'rice_gse5_3k',
               height: 520,
               sortRowsBy: { refName: 'chr5', pos: LEAD_POS },
+              // the key sat on the top rows' last columns; the callouts and
+              // the caption decode the three colors the claim reads
+              legend: { show: false },
             },
             { trackId: 'rice_gse5_ld', height: 320 },
           ],

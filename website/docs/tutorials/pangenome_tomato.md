@@ -346,7 +346,7 @@ unit. Open the track as multi-way lanes under SL4.0's genes:
 The track's display sets `laneGeneTracks` to `["{assembly}-fw32_copies"]`, so
 each lane draws the copies found on its own assembly as its boxes.
 
-<Figure caption="fw3.2 on Heinz 1706 (SL4.0) above ten assemblies as lanes. Each box is a copy of the unit holding SlKLUH, ITAG's Solyc03g114940: the wild and cherry assemblies hold one, TS-60 and VF36 two, and the M82 assemblies three, two, one and one, their ribbons fanning from SL4.0's one copy." src="/img/pangenome/tomato_fw32_lanes.png" />
+<Figure caption="fw3.2 on Heinz 1706 (SL4.0) above ten assemblies as lanes. Each copy n of m label starts a copy of the unit holding SlKLUH, ITAG's Solyc03g114940: the wild and cherry assemblies hold one, TS-60 and VF36 two, and the M82 assemblies three, two, one and one, their ribbons fanning from SL4.0's one copy." src="/img/pangenome/tomato_fw32_lanes.png" />
 
 ## Count STM3 copies at sb1
 

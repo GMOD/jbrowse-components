@@ -157,7 +157,7 @@ export const scatacSpecs: ScreenshotSpec[] = [
         PREDICTED,
         'CD8 T',
         'chr11:60,455,700',
-        'predicted: CD8 T and NK too',
+        'predicted: CD8 T too',
         200,
         0,
       ),
