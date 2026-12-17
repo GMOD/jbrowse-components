@@ -84,6 +84,24 @@ export function isFilterForcedOpen(item: TreeNode, filterActive: boolean) {
   return filterActive && !(item.type === 'category' && item.defaultCollapsed)
 }
 
+// The ids of the groups' top-level categories, and of the categories below
+// them that directly hold a track
+function categoryLevelsOf(groups: TrackGroup[]) {
+  const topLevel = new Set<string>()
+  const sub = new Set<string>()
+  for (const { id, tracks } of groups) {
+    for (const { categories } of tracks) {
+      if (categories.length > 0) {
+        topLevel.add(categoryId(id, categories[0]!))
+      }
+      if (categories.length > 1) {
+        sub.add(categoryId(id, categories.join(',')))
+      }
+    }
+  }
+  return { topLevel, sub }
+}
+
 // A dormant connection's category is collapsed, whatever was stored for it,
 // since expanding it is what loads it (see toggleCategory)
 function resolveCategoryMode(
@@ -683,32 +701,33 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
        * below them that directly hold a track
        */
       get categoryLevels() {
-        const topLevel = new Set<string>()
-        const sub = new Set<string>()
-        for (const { id, tracks } of self.allTracks) {
-          for (const { categories } of tracks) {
-            if (categories.length > 0) {
-              topLevel.add(categoryId(id, categories[0]!))
-            }
-            if (categories.length > 1) {
-              sub.add(categoryId(id, categories.join(',')))
-            }
-          }
-        }
-        return { topLevel, sub }
+        return categoryLevelsOf(self.allTracks)
       },
       /**
        * #getter
        * the mode the config gives each category it doesn't leave expanded,
        * by id. Derived from the current tracks, so a category that appears
-       * later, or a connection's once it loads, gets its default too
+       * later, or a connection's once it loads, gets its default too.
+       * Session tracks are left out, so a track the user adds shows up in an
+       * open category
        */
       get defaultCategoryModes() {
         const session = getSession(self)
         const collapse = ['hierarchical', 'defaultCollapsed'] as const
         const inMainGroup = (paths: string[]) =>
           paths.map(path => categoryId(mainGroupId, path))
-        const { topLevel, sub } = this.categoryLevels
+        const { topLevel, sub } = categoryLevelsOf(
+          self.allTracks.map(g =>
+            g.id === mainGroupId
+              ? {
+                  ...g,
+                  tracks: g.tracks.filter(
+                    t => !self.sessionTrackIds.has(t.conf.trackId),
+                  ),
+                }
+              : g,
+          ),
+        )
         const collapsed = [
           ...(getConf(session, [...collapse, 'topLevelCategories'])
             ? topLevel
@@ -1084,8 +1103,9 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
       }
 
       // The user's modes, persisted as the two lists they shipped as, so an
-      // older build reads back what this one wrote: an expanded entry is
-      // `[id, false]`, which an older build drops or reads as expanded
+      // older build reads the user's choices back; it drops an expanded entry,
+      // `[id, false]`, or reads it as expanded. It takes the `[]` of an
+      // untouched visit as already visited, though, and skips its defaults
       function loadCategoryModes(assemblyNames: string[], viewType: string) {
         self.clearCategoryModes()
         for (const [id, collapsed] of localStorageGetJSON<[string, boolean][]>(

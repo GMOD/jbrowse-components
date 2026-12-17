@@ -75,7 +75,8 @@ export function HierarchicalConfigSchemaFactory() {
       /**
        * #slot configuration.hierarchical.defaultCollapsed.topLevelCategories
        * start every top-level category collapsed, so a config with many
-       * categories opens as a short list rather than a wall of tracks
+       * categories opens as a short list rather than a wall of tracks. The
+       * Session tracks category stays open
        */
       topLevelCategories: {
         type: 'boolean',
@@ -84,7 +85,8 @@ export function HierarchicalConfigSchemaFactory() {
       /**
        * #slot configuration.hierarchical.defaultCollapsed.subCategories
        * start every nested category collapsed while leaving the top level
-       * open, for deeply categorized track sets
+       * open, for deeply categorized track sets. Categories inside Session
+       * tracks stay open
        */
       subCategories: {
         type: 'boolean',

@@ -25,6 +25,7 @@ function timeout(ms: number) {
 }
 
 afterEach(() => {
+  jest.restoreAllMocks()
   localStorage.clear()
   sessionStorage.clear()
 })
@@ -1639,11 +1640,14 @@ test('category modes persist as the collapsed and folder lists', async () => {
 
 // Foo Category holds fooC and the Bar Category subcategory, which holds barC.
 // Each call is a fresh visit, reading what the last one left in localStorage
-function categorizedSelector(hierarchical: Record<string, unknown> = {}) {
+function categorizedSelector(
+  hierarchical: Record<string, unknown> = {},
+  connections: Record<string, unknown>[] = [],
+) {
   const session = addCategorizedTestData(
     createTestSession({
       adminMode: true,
-      jbrowseConfig: { configuration: { hierarchical } },
+      jbrowseConfig: { configuration: { hierarchical }, connections },
     }),
   )
   const view = session.addView('LinearGenomeView', {
@@ -1653,6 +1657,17 @@ function categorizedSelector(hierarchical: Record<string, unknown> = {}) {
   })
   const model = view.activateTrackSelector() as HierarchicalTrackSelectorModel
   return { session, model }
+}
+
+function featureTrack(trackId: string, category: string[]) {
+  return {
+    trackId,
+    name: trackId,
+    assemblyNames: ['volMyt1'],
+    type: 'FeatureTrack',
+    category,
+    adapter: { type: 'FromConfigAdapter', features: [] },
+  }
 }
 
 function rowMode(model: HierarchicalTrackSelectorModel, id: string) {
@@ -1684,14 +1699,9 @@ test('subCategories collapses a subcategory that appears after load', () => {
   expect(rowMode(model, foo)).toBe('expanded')
   expect(rowMode(model, fooBar)).toBe('collapsed')
 
-  session.publishTrackConf({
-    trackId: 'bazC',
-    name: 'bazC',
-    assemblyNames: ['volMyt1'],
-    type: 'FeatureTrack',
-    category: ['Foo Category', 'Baz Category'],
-    adapter: { type: 'FromConfigAdapter', features: [] },
-  })
+  session.publishTrackConf(
+    featureTrack('bazC', ['Foo Category', 'Baz Category']),
+  )
   expect(rowMode(model, 'Tracks-Foo Category,Baz Category')).toBe('collapsed')
 })
 
@@ -1736,6 +1746,121 @@ test('category lists an older build wrote still read', () => {
   })
   expect(rowMode(model, foo)).toBe('expanded')
   expect(rowMode(model, fooBar)).toBe('folder')
+})
+
+test('topLevelCategories collapses top-level categories only', () => {
+  const { model } = categorizedSelector({
+    defaultCollapsed: { topLevelCategories: true },
+  })
+  expect(rowMode(model, foo)).toBe('collapsed')
+  model.toggleCategory(foo)
+  expect(rowMode(model, fooBar)).toBe('expanded')
+})
+
+test('a default folder wins over a default collapse, and Expand all passes it by', async () => {
+  const { model } = categorizedSelector({
+    defaultCollapsed: { topLevelCategories: true, subCategories: true },
+    defaultFolderCategories: ['Foo Category,Bar Category'],
+  })
+  expect(rowMode(model, foo)).toBe('collapsed')
+  const { findByTestId, findByText } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <HierarchicalTrackSelector model={model} toolbarHeight={20} />
+    </ThemeProvider>,
+  )
+  fireEvent.click(await findByTestId('htsCategoryMenu-Tracks'))
+  fireEvent.click(await findByText('Expand all categories'))
+  expect(rowMode(model, foo)).toBe('expanded')
+  expect(rowMode(model, fooBar)).toBe('folder')
+})
+
+test("a connection's categories take the collapse defaults once it loads, and keep the user's choices", async () => {
+  // restored in afterEach
+  jest.spyOn(global, 'fetch').mockImplementation(async () =>
+    Response.json({
+      tracks: [featureTrack('h1', ['Cat']), featureTrack('h2', ['Cat', 'Sub'])],
+    }),
+  )
+  const visit = () =>
+    categorizedSelector(
+      { defaultCollapsed: { topLevelCategories: true, subCategories: true } },
+      [
+        {
+          connectionId: 'hub',
+          type: 'JB2TrackHubConnection',
+          name: 'Hub',
+          assemblyNames: ['volMyt1'],
+          configJsonLocation: { uri: 'https://example.com/config.json' },
+        },
+      ],
+    )
+  const hub = 'connection-hub'
+  const cat = `${hub}-Cat`
+  const sub = `${hub}-Cat,Sub`
+
+  const { session, model } = visit()
+  expect(rowMode(model, hub)).toBe('collapsed')
+  model.toggleCategory(hub)
+  expect(session.connectionInstances).toHaveLength(1)
+  await waitFor(() => {
+    expect(rowMode(model, cat)).toBe('collapsed')
+  })
+  model.toggleCategory(cat)
+  expect(rowMode(model, sub)).toBe('collapsed')
+
+  model.toggleCategory(hub)
+  expect(rowMode(model, hub)).toBe('collapsed')
+  model.toggleCategory(hub)
+  expect(rowMode(model, cat)).toBe('expanded')
+
+  // the connection is dormant again after a reload, so its row is shut
+  const { model: reloaded } = visit()
+  expect(rowMode(reloaded, hub)).toBe('collapsed')
+  reloaded.toggleCategory(hub)
+  await waitFor(() => {
+    expect(rowMode(reloaded, cat)).toBe('expanded')
+  })
+  expect(rowMode(reloaded, sub)).toBe('collapsed')
+})
+
+// a track the user adds has to show up, so the config's collapse defaults
+// skip Session tracks and the categories under it
+test('a session track added after load is drawn, and collapsing Session tracks sticks', () => {
+  const visit = () => {
+    const session = addTestAssembly(
+      createTestSession({
+        jbrowseConfig: {
+          configuration: {
+            hierarchical: {
+              defaultCollapsed: {
+                topLevelCategories: true,
+                subCategories: true,
+              },
+            },
+          },
+          tracks: [featureTrack('siteTrack', ['Foo Category'])],
+        },
+      }),
+    )
+    const view = session.addView('LinearGenomeView', {
+      displayedRegions: [
+        { assemblyName: 'volMyt1', refName: 'ctgA', start: 0, end: 1000 },
+      ],
+    })
+    const model = view.activateTrackSelector() as HierarchicalTrackSelectorModel
+    session.addTrackConf(featureTrack('mine', ['Foo Category']))
+    return model
+  }
+  const sessionTracks = 'Tracks- Session tracks'
+
+  const model = visit()
+  expect(rowMode(model, foo)).toBe('collapsed')
+  expect(rowMode(model, sessionTracks)).toBe('expanded')
+  expect(trackNames(model)).toContain('mine')
+
+  model.toggleCategory(sessionTracks)
+  expect(trackNames(model)).not.toContain('mine')
+  expect(rowMode(visit(), sessionTracks)).toBe('collapsed')
 })
 
 // a locus jump hands the selector a new array of the same assembly names
