@@ -342,6 +342,8 @@ session, not pixel coordinates from an earlier capture:
   span (`chr4:1-5,000,000`).
 - `residue` names a residue of a protein view's 3D structure as chain and number
   (`B:6`); the callout points at its side chain wherever the camera drew it.
+- `domain` names a protein domain of an MSA view by its feature name (`NACHT`);
+  the callout points at the topmost row on screen that has one.
 - `selector` and `text` name an element of the page, such as a menu item.
 
 `dx` and `dy` nudge a callout off its anchor, and `fromAnchor` anchors an
