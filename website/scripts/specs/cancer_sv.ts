@@ -1,6 +1,5 @@
 import { SPLIT_VIEW_MENU_LABEL } from '../../../plugins/variants/src/LinearVariantDisplay/labels.ts'
 import { lgvSession, sessionSpec } from '../screenshot-spec-helpers.ts'
-import { DER3_GENES_TRACK } from './cancer_sv_der3_genes.ts'
 import { pageTrack } from './pageTrack.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
@@ -33,7 +32,7 @@ const DEEP_ONT = { forceLoad: true }
 const TRUTH_SET_TRACK = pageTrack('tutorials/cancer_sv.md', 'COLO829_truth_set')
 const TRUTH_SET = TRUTH_SET_TRACK.trackId
 
-// `+append` pads the shorter half, so each half keeps its measured height.
+// Each measured from the run's size report.
 const MULTIHOP_HEIGHT = 1126
 const MULTIHOP_CHAIN_HEIGHT = 1188
 const MULTIHOP_WIDTH = 1000
@@ -64,180 +63,6 @@ const GENE_TRACK = {
   height: 60,
 }
 
-// Step badge for staged figures. Radius 26 stays legible after a 2700 px strip
-// is scaled to a doc column.
-const FLOW_NUMBER = (n: number, extra?: { view: [number, number] }) =>
-  ({
-    type: 'circle',
-    text: String(n),
-    radius: 26,
-    fontSize: 30,
-    anchor: {
-      ...extra,
-      trackId: SV,
-      fracY: 0,
-      alignX: 'left',
-      dx: 34,
-      dy: 34,
-    },
-  }) as const
-
-// cancer_sv/realigned_reads: one junction (chr3:25,359,568, derivative 32,732)
-// against hg38 and against derive's allele.
-//
-// The reference pane needs the chr12 panel: without it, connectors step over the
-// chr12 insert, joining segments that are not adjacent on the molecule. It needs 5 kb a panel: at 380 bp a connector
-// with one end off-panel draws as a diagonal comb.
-//
-// The derivative pane stays at 380 bp; past ~1 kb it fills with clipped tails
-// of reads that never cross the junction.
-//
-// BreakpointSplitView's `init` drops a per-panel `highlight`, so only the
-// derivative pane draws the band.
-const JUNCTION_HL_DER3 = {
-  refName: 'der3_RARB_BICC1_TRHDE',
-  start: 32722,
-  end: 32742,
-  color: 'rgba(60,65,72,0.12)',
-}
-
-function realignedReadsPartSpecs(): ScreenshotSpec[] {
-  // Shared by both panes. The derivative rows are sized to meet the split
-  // view's height; neither size report sees an overflow inside a track.
-  const HEIGHT = 833
-  const WIDTH = 700
-  // chr10 and chr12 draw only the reads whose tails land there, so they get
-  // shorter tracks than chr3.
-  const BREAKPOINT_READS = {
-    trackId: TUMOUR,
-    ...DEEP_ONT,
-    pileup: {
-      softclips: { show: true },
-      // At 1px the rows fuse into a grey slab with white streaks.
-      mark: { height: 2 },
-    },
-    // Split reads only: otherwise connectors leave rows packed below the
-    // visible band and draw as diagonal ladders with no read at either end.
-    filter: [{ field: 'split', equal: true }],
-  }
-  return [
-    {
-      mode: 'url',
-      name: 'cancer_sv/realigned_reads_reference',
-      viewportHeight: HEIGHT,
-      viewportWidth: WIDTH,
-      url: sessionSpec(CONFIG, {
-        views: [
-          {
-            type: 'BreakpointSplitView',
-            displayName: 'RARB (chr3) - BICC1 (chr10) - TRHDE (chr12)',
-            // The view lays its panels out inside `height` and scrolls them, so
-            // a taller track needs a taller view. The launcher takes panels
-            // flat as `views` and rejects `init`.
-            height: 800,
-            // In the order the reads cross them, so connector bundles join
-            // adjacent panels.
-            views: [
-              {
-                assembly: 'hg38',
-                loc: 'chr3:25,357,000-25,362,000',
-                tracks: [{ ...BREAKPOINT_READS, height: 280 }],
-              },
-              {
-                assembly: 'hg38',
-                loc: 'chr10:58,715,000-58,720,000',
-                tracks: [{ ...BREAKPOINT_READS, height: 150 }],
-              },
-              {
-                assembly: 'hg38',
-                loc: 'chr12:72,270,700-72,275,700',
-                tracks: [{ ...BREAKPOINT_READS, height: 150 }],
-              },
-            ],
-          },
-        ],
-      }),
-      readySelector: `[data-testid="${TUMOUR}-loaded"]`,
-      // Decoding the ONT CRAM on a CI runner exceeds 120000 every time.
-      readyTimeout: 300000,
-      annotations: [
-        {
-          type: 'circle',
-          text: '1',
-          anchor: { view: [0, 0], trackId: TUMOUR, fracY: 0, alignX: 'left' },
-          radius: 15,
-          dx: 24,
-          dy: 78,
-        },
-        {
-          type: 'text',
-          text: 'aligned to hg38',
-          // Both panels show TUMOUR; `view: [0, 0]` picks the upper one.
-          anchor: {
-            view: [0, 0],
-            trackId: TUMOUR,
-            fracY: 0,
-            alignX: 'left',
-            dx: 10,
-            dy: 30,
-          },
-        },
-      ],
-    },
-    {
-      mode: 'url',
-      name: 'cancer_sv/realigned_reads_derivative',
-      viewportHeight: HEIGHT,
-      viewportWidth: WIDTH,
-      url: lgvSession(CONFIG, {
-        assembly: 'der3_RARB_BICC1_TRHDE',
-        loc: 'der3_RARB_BICC1_TRHDE:32,545-32,925',
-        highlight: [JUNCTION_HL_DER3],
-        tracks: [
-          { trackId: 'der3_segments', height: 70 },
-          {
-            trackId: 'reads_vs_der3',
-            pileup: {
-              softclips: { show: true },
-              // 43 reads overlap this window (29 span all four junctions). At a
-              // pitch of featureHeight + 1 they need 387 of the 425 px under
-              // the coverage band; at 11 the pileup ran onto a scrollbar.
-              mark: { height: 8 },
-            },
-            junctions: { show: false },
-            height: 470,
-          },
-        ],
-      }),
-      readyText: '32,5',
-      readyTimeout: 90000,
-      // A longer label wraps over the track header.
-      annotations: [
-        {
-          type: 'circle',
-          text: '2',
-          anchor: { trackId: 'reads_vs_der3', fracY: 0, alignX: 'left' },
-          radius: 15,
-          dx: 24,
-          dy: 78,
-        },
-        {
-          type: 'text',
-          text: 'realigned to the derived contig',
-          anchor: {
-            trackId: 'reads_vs_der3',
-            fracY: 0,
-            alignX: 'left',
-            dx: 10,
-            // Below 30 the ~44px pill covers the track name.
-            dy: 30,
-          },
-        },
-      ],
-    },
-  ]
-}
-
 export const cancerSvSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -253,10 +78,13 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
         { trackId: SV, height: 130 },
         // Each height is its 2px-row pileup plus coverage, measured; a miss
         // leaves blank inside the track, which no size report sees.
+        // The split reads take a labelled section of their own, so the reads
+        // that stop at a junction read apart from the ones that run through.
         {
           trackId: TUMOUR,
           ...DEEP_ONT,
           pileup: { softclips: { show: true }, mark: { height: 2 } },
+          facet: 'split',
           height: 470,
         },
         {
@@ -267,16 +95,28 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
         },
       ],
     }),
+    // Both pills sit over the left half, where no read is clipped, and point
+    // at the chr3-chr10 junction (r_12_1).
     annotations: [
       {
         type: 'text',
-        text: `Right-click a breakend → ${SPLIT_VIEW_MENU_LABEL}`,
+        text: 'Tumor reads stop here; the clipped rest is colored',
         fontSize: 17,
-        maxWidth: 260,
+        maxWidth: 300,
         leader: true,
-        anchor: { trackId: SV, feature: 'r_12_1' },
-        dx: -30,
-        dy: 95,
+        anchor: { trackId: TUMOUR, loc: 'chr3:25,359,568', fracY: 0.3 },
+        dx: -380,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'Normal reads run straight through',
+        fontSize: 17,
+        maxWidth: 300,
+        leader: true,
+        anchor: { trackId: NORMAL, loc: 'chr3:25,359,568', fracY: 0.6 },
+        dx: -380,
+        dy: 0,
       },
     ],
   },
@@ -306,6 +146,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
                 trackId: TUMOUR,
                 ...DEEP_ONT,
                 pileup: { ...SUPER_COMPACT, softclips: { show: true } },
+                facet: 'split',
                 height: 160,
               },
             ],
@@ -318,153 +159,16 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
     tooltip: 'hide',
   },
 
-  {
-    mode: 'compose',
-    name: 'cancer_sv/multihop_reads',
-    parts: [
-      'cancer_sv/multihop_tumour_vs_normal',
-      'cancer_sv/multihop_split_view',
-    ],
-    columns: 2,
-    annotations: [
-      {
-        type: 'arrow',
-        strokeWidth: 10,
-        fromAnchor: { selector: '[data-part="0"]', alignX: 'right', dx: -160 },
-        anchor: { selector: '[data-part="1"]', alignX: 'left', dx: 100 },
-      },
-    ],
-  },
-
-  // A synteny panel splits its width by bp, so every bp of zoom comes out of
-  // chr3.
-  //
-  // No realigned-read lane on the allele: 18 of its 29 reads split at
-  // derivative 32,275, where the inverted copy of chr3 begins, and count bases
-  // twice left of it.
-  {
-    mode: 'url',
-    name: 'cancer_sv/derivative_synteny',
-    viewportHeight: 1052,
-    viewportWidth: 1600,
-    url: sessionSpec(CONFIG, {
-      sessionTracks: [DER3_GENES_TRACK, TRUTH_SET_TRACK],
-      views: [
-        {
-          type: 'LinearSyntenyView',
-          displayName: 'Reconstructed derivative allele vs hg38',
-          views: [
-            {
-              assembly: 'hg38',
-              trackLabels: 'overlapping',
-              loc: 'chr3:25350000-25363000 chr10:58716500-58718500 chr12:72272000-72274500',
-              highlight: [
-                {
-                  refName: 'chr3',
-                  assemblyName: 'hg38',
-                  label: 'junctions',
-                  start: 25358000,
-                  end: 25360600,
-                },
-                {
-                  refName: 'chr3',
-                  assemblyName: 'hg38',
-                  label: 'not in the allele',
-                  start: 25360600,
-                  end: 25363000,
-                  color: 'rgba(60,65,72,0.10)',
-                },
-              ],
-              tracks: [
-                {
-                  ...GENE_TRACK,
-                  compactness: 'compact',
-                  height: 50,
-                },
-                {
-                  trackId: TRUTH_SET,
-                  records: { collapsed: true },
-                  height: 30,
-                },
-                {
-                  trackId: TUMOUR,
-                  ...DEEP_ONT,
-                  ...SPLIT_READS_ONLY,
-                  pileup: { mark: { height: 3 } },
-                  coverage: { height: 30 },
-                  readConnections: { show: true, height: 110 },
-                  heightMode: 'grow',
-                  height: 200,
-                  legend: { show: true },
-                },
-              ],
-            },
-            {
-              assembly: 'der3_RARB_BICC1_TRHDE',
-              // The same total span as the row above, so the ribbons run
-              // near-vertical.
-              loc: 'der3_RARB_BICC1_TRHDE:22,000-39,549',
-              trackLabels: 'offset',
-              tracks: [
-                {
-                  trackId: 'der3_segments',
-                  compactness: 'compact',
-                },
-                {
-                  ...GENE_TRACK,
-                  trackId: DER3_GENES_TRACK.trackId,
-                  compactness: 'compact',
-                  height: 74,
-                },
-              ],
-            },
-          ],
-          tracks: [['der3_vs_hg38']],
-          mark: { interpolate: 'bump' },
-          encoding: { color: 'reference' },
-          levelHeights: [88],
-        },
-      ],
-    }),
-    annotations: [
-      {
-        type: 'text',
-        anchor: {
-          view: [0, 1],
-          trackId: DER3_GENES_TRACK.trackId,
-          fracY: 0,
-          alignX: 'left',
-          dx: 40,
-          dy: 20,
-        },
-        text: 'fold-back',
-        fontSize: 18,
-        maxWidth: 900,
-      },
-      {
-        type: 'text',
-        text: 'reads cross twice',
-        fontSize: 17,
-        maxWidth: 380,
-        leader: true,
-        anchor: {
-          view: [0, 0],
-          trackId: TUMOUR,
-          loc: 'chr3:25,356,000',
-          fracY: 0.5,
-        },
-        dx: -140,
-        dy: 65,
-      },
-    ],
-  },
+  // The kilobase holding the junctions, against hg38 above and against the
+  // allele below; it stands for the whole derivative section, so the 17 kb
+  // overview and the side-by-side realigned pair were cut as repeats of it.
   {
     mode: 'url',
     name: 'cancer_sv/derivative_inserts',
     viewportHeight: 1745,
     viewportWidth: 1600,
     url: sessionSpec(CONFIG, {
-      sessionTracks: [DER3_GENES_TRACK, TRUTH_SET_TRACK],
+      sessionTracks: [TRUTH_SET_TRACK],
       views: [
         {
           type: 'LinearSyntenyView',
@@ -504,26 +208,14 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
                   // while fitting.
                   heightMode: 'grow',
                   height: 170,
-                  // The legend names the two connector families. FloatingLegend
-                  // pins top-right, over the chr12 window's first rows.
-                  legend: { show: true },
                 },
               ],
             },
             {
               assembly: 'der3_RARB_BICC1_TRHDE',
               loc: 'der3_RARB_BICC1_TRHDE:32,300-33,400',
-              // The projected CDS has no reading frame, since a junction can
-              // cut a codon.
-              translation: { aminoAcids: false },
               tracks: [
                 'der3_segments',
-                {
-                  ...GENE_TRACK,
-                  trackId: DER3_GENES_TRACK.trackId,
-                  compactness: 'compact',
-                  height: 95,
-                },
                 // 15 of the 46 records here are secondary. flagExclude drops
                 // them and `unit: 'chain'` merges split segments, leaving 28
                 // rows at a pitch of 9. A quality fade on the mismatches
@@ -541,6 +233,9 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
                   },
                   unit: 'chain',
                   filter: [{ field: 'flags.SECONDARY', equal: false }],
+                  // Its arcs are the realigned chains' own splits, which the
+                  // figure's claim does not use, drawn over the bottom rows.
+                  readConnections: { show: false },
                 },
               ],
             },
@@ -553,63 +248,56 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
       ],
     }),
     annotations: [
+      // Each pill sits in the empty gene lane above its pileup.
       {
         type: 'text',
-        text: 'validated calls, where the reads stop',
-        fontSize: 17,
+        text: 'Reads stop at each junction',
+        fontSize: 18,
         leader: true,
-        dx: 80,
         anchor: {
           view: [0, 0],
-          trackId: TRUTH_SET,
+          trackId: TUMOUR,
           loc: 'chr3:25,359,568',
-          fracY: 0.5,
+          fracY: 0.3,
         },
+        dx: -200,
+        dy: -260,
       },
       {
         type: 'text',
-        text: 'hg38, three source loci',
-        fontSize: 19,
-        anchor: {
-          view: [0, 0],
-          trackId: GENES,
-          loc: 'chr3:25,358,800',
-          fracY: 0.75,
-        },
-      },
-      {
-        type: 'text',
-        text: 'the derivative allele',
-        fontSize: 19,
-        // On the gene lane: on the reads lane the pill is taller than the lane.
+        text: 'The same reads run straight through',
+        fontSize: 18,
+        leader: true,
         anchor: {
           view: [0, 1],
-          trackId: 'der3_genes',
-          alignX: 'left',
-          dx: 10,
-          fracY: 0.95,
+          trackId: 'reads_vs_der3',
+          loc: 'der3_RARB_BICC1_TRHDE:32,732',
+          fracY: 0.5,
         },
+        dx: -260,
+        dy: -230,
       },
     ],
   },
 
   // The route is the BND record's right-click menu. An SA tag holds each
   // COLO829 ONT read's partner, so the read menu has no mate item. r_12_1 is
-  // the junction cancer_sv/realigned_reads shows.
+  // the chr3 junction at 25,359,568.
   {
     mode: 'url',
     name: 'cancer_sv/split_view_from_breakend',
     viewportWidth: 900,
-    // The blank-below report measures the page under a centred dialog and is
-    // wrong here; 771 comes from the clipped-below report.
-    viewportHeight: 771,
-    columns: 3,
+    viewportHeight: 600,
+    // The menu above the dialog it opens. The result is
+    // cancer_sv/multihop_split_view, the page's next figure.
+    columns: 1,
+    gutter: 24,
     url: lgvSession(CONFIG, {
       assembly: 'hg38',
       loc: 'chr3:25,359,318-25,359,818',
       tracks: [
         { trackId: SV, height: 130 },
-        { trackId: TUMOUR, height: 300, pileup: SUPER_COMPACT, ...DEEP_ONT },
+        { trackId: TUMOUR, height: 150, pileup: SUPER_COMPACT, ...DEEP_ONT },
       ],
     }),
     readyText: '25,359',
@@ -621,10 +309,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           { type: 'rightclick', anchor: { trackId: SV, feature: 'r_12_1' } },
           { type: 'waitForText', text: SPLIT_VIEW_MENU_LABEL },
         ],
-        annotations: [
-          FLOW_NUMBER(1),
-          { type: 'box', anchor: { text: SPLIT_VIEW_MENU_LABEL } },
-        ],
+        annotations: [{ type: 'box', anchor: { text: SPLIT_VIEW_MENU_LABEL } }],
       },
       {
         actions: [
@@ -632,82 +317,13 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           { type: 'waitForText', text: 'Window size (bp)' },
         ],
         annotations: [
-          FLOW_NUMBER(2),
           {
             type: 'box',
             anchor: { text: 'Follow further breakends at each end' },
           },
         ],
       },
-      {
-        // A session, so the live link opens the result. The three panels are
-        // walkBreakendChain's stops, as walkBreakendChain.test.ts asserts; the
-        // lane heights fit three panels into the frame height the step frames
-        // share.
-        url: sessionSpec(CONFIG, {
-          views: [
-            {
-              type: 'BreakpointSplitView',
-              displayName: 'RARB (chr3) - BICC1 (chr10) - TRHDE (chr12)',
-              views: [
-                {
-                  assembly: 'hg38',
-                  loc: 'chr3:25,354,568-25,364,568',
-                  tracks: [
-                    { trackId: SV, height: 40 },
-                    {
-                      trackId: TUMOUR,
-                      height: 50,
-                      pileup: SUPER_COMPACT,
-                      ...DEEP_ONT,
-                    },
-                  ],
-                },
-                {
-                  assembly: 'hg38',
-                  loc: 'chr10:58,712,464-58,722,464',
-                  tracks: [
-                    { trackId: SV, height: 40 },
-                    {
-                      trackId: TUMOUR,
-                      height: 50,
-                      pileup: SUPER_COMPACT,
-                      ...DEEP_ONT,
-                    },
-                  ],
-                },
-                {
-                  assembly: 'hg38',
-                  loc: 'chr12:72,268,294-72,278,294',
-                  tracks: [
-                    { trackId: SV, height: 40 },
-                    {
-                      trackId: TUMOUR,
-                      height: 50,
-                      pileup: SUPER_COMPACT,
-                      ...DEEP_ONT,
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        }),
-        readySelector: `[data-testid="${TUMOUR}-loaded"]`,
-        annotations: [FLOW_NUMBER(3, { view: [0, 0] })],
-      },
     ],
-  },
-
-  ...realignedReadsPartSpecs(),
-  {
-    mode: 'compose',
-    name: 'cancer_sv/realigned_reads',
-    parts: [
-      'cancer_sv/realigned_reads_reference',
-      'cancer_sv/realigned_reads_derivative',
-    ],
-    columns: 2,
   },
 
   // K562's STAR-Fusion calls in the SV inspector. A search for "chr9" leaves
@@ -778,8 +394,9 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
       // Each window ends on its breakpoint at the seam and grows outward only;
       // growing an inner side pushes the read piles apart into a diagonal fan.
       // The panels share one bp/px, so every kb added costs fan resolution, and
-      // unequal windows put the seam off-centre.
-      loc: 'chr9:131,183,000-131,199,515 chr22:16,792,068-16,808,583[rev]',
+      // unequal windows put the seam off-centre. 5 kb each holds every read;
+      // at 16.5 kb the NUP214 window was 40% empty.
+      loc: 'chr9:131,194,515-131,199,515 chr22:16,803,583-16,808,583[rev]',
       highlight: [
         { refName: 'chr9', start: 131_198_915, end: 131_199_115 },
         { refName: 'chr22', start: 16_807_983, end: 16_808_183 },
@@ -815,38 +432,39 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
             { field: 'alignedRefNames', equal: 'chr9' },
             { field: 'alignedRefNames', equal: 'chr22' },
           ],
-          legend: { show: true },
         },
       ],
     }),
     readyText: 'K562 PacBio Iso-Seq (ENCODE)',
     readyTimeout: 120000,
     annotations: [
+      // The pill sits in the empty chr22 rows past the reads' ends.
       {
         type: 'text' as const,
-        text: 'each line is one molecule, NUP214 into XKR3',
+        text: 'Each row is one molecule, NUP214 read into XKR3',
         fontSize: 18,
-        maxWidth: 250,
+        maxWidth: 260,
+        leader: true,
         anchor: {
           trackId: 'K562_isoseq',
-          loc: 'chr9:131,195,200',
-          fracY: 0.55,
-          alignX: 'left',
-          dx: 20,
+          loc: 'chr22:16,807,600',
+          fracY: 0.7,
         },
+        dx: 300,
+        dy: 0,
       },
-      // In the gene lane, which is empty on the chr22 side past the seam.
       {
         type: 'text' as const,
-        text: 'chr22 is flipped: its coordinates run right to left',
+        text: 'chr22 drawn reversed',
         fontSize: 17,
-        maxWidth: 330,
+        leader: true,
         anchor: {
           trackId: GENES,
-          loc: 'chr22:16,805,600',
-          fracY: 0.5,
-          alignX: 'left',
+          loc: 'chr22:16,806,000',
+          fracY: 0.35,
         },
+        dx: 180,
+        dy: 10,
       },
     ],
   },
@@ -861,7 +479,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'cancer_sv/k562_bcr_abl_split',
-    viewportHeight: 1140,
+    viewportHeight: 820,
     url: lgvSession(CONFIG, {
       assembly: 'hg38',
       loc: 'chr22:23,286,000-23,293,000 chr9:130,778,000-130,785,000 chr9:130,851,000-130,858,000',
@@ -874,7 +492,9 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
         { ...GENE_TRACK, height: 90 },
         {
           trackId: 'K562_isoseq',
-          height: 800,
+          // The pileup is the evidence but not the claim: a short lane keeps
+          // the arcs and coverage, which count the reads, in the eye.
+          height: 480,
           coverage: { height: 110 },
           junctions: { show: false },
           pileup: SPLIT_READS,
@@ -883,10 +503,9 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
             // `arcStrokeScale` caps at ~44 reads.
             show: true,
             // At 35 the two arcs read as one mark.
-            height: 90,
+            height: 120,
           },
           ...SPLIT_READS_ONLY,
-          legend: { show: true },
         },
       ],
     }),
@@ -894,33 +513,36 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
     // (ncbiRefSeq checked), so `representative` hides nothing. Whether it is an
     // acceptor or an artefact is not established; the pill stops at the
     // annotation.
+    // Each pill sits in the empty gene lane above the mark it points at.
     annotations: [
       {
         type: 'text',
-        text: 'each line is one molecule, BCR into ABL1',
+        text: 'Coverage in ABL1 intron 1, no annotated exon',
         fontSize: 18,
-        maxWidth: 250,
+        maxWidth: 300,
+        leader: true,
         anchor: {
           trackId: 'K562_isoseq',
-          loc: 'chr9:130,851,100',
-          fracY: 0.32,
-          alignX: 'left',
-          dx: 20,
+          loc: 'chr9:130,780,500',
+          fracY: 0,
+          dy: 75,
         },
+        dx: -40,
+        dy: -190,
       },
       {
         type: 'text',
-        text: 'ABL1 intron 1: coverage, no annotated exon',
+        text: 'Joins ABL1 exon 2',
         fontSize: 18,
-        maxWidth: 560,
+        leader: true,
         anchor: {
           trackId: 'K562_isoseq',
-          loc: 'chr9:130,778,200',
+          loc: 'chr9:130,854,064',
           fracY: 0,
-          dy: 230,
-          alignX: 'left',
-          dx: 6,
+          dy: 140,
         },
+        dx: 120,
+        dy: -260,
       },
     ],
   },
@@ -934,7 +556,9 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
     viewportWidth: 1600,
     url: lgvSession(CONFIG, {
       assembly: 'hg38',
-      loc: 'chr9:130,690,000-131,320,000',
+      // Starts far enough left that the first band's link chip clears the
+      // gene track's label.
+      loc: 'chr9:130,630,000-131,320,000',
       highlight: [
         { refName: 'chr9', start: 130_729_760, end: 130_733_760 },
         { refName: 'chr9', start: 131_197_198, end: 131_201_198 },
@@ -1005,7 +629,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'DNA break: copy number steps up',
+        text: 'DNA break to BCR, copy number steps up',
         fontSize: 17,
         leader: true,
         anchor: {
@@ -1018,7 +642,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'break to chr13, no fusion call',
+        text: 'Break to chr13, no fusion call',
         fontSize: 17,
         leader: true,
         anchor: {
@@ -1028,6 +652,21 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
         },
         dx: -90,
         dy: 80,
+      },
+      // K562_cn.bw steps 6.8 -> 4.6 at 131,152,326 with no 10X breakend
+      // within 40 kb; the pill says only what the picture shows.
+      {
+        type: 'text',
+        text: 'Steps down with no break called',
+        fontSize: 17,
+        leader: true,
+        anchor: {
+          trackId: 'K562_cn',
+          loc: 'chr9:131,152,326',
+          fracY: 0.35,
+        },
+        dx: -200,
+        dy: 70,
       },
     ],
   },

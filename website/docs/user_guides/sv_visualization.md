@@ -418,7 +418,7 @@ four. Only the two launches that can read the callset offer it, a variant
 track's right-click menu and a click on a chord drawn from that same file, and
 only for the stacked shape.
 
-<Figure caption="The breakend's right-click menu, the dialog with Follow further breakends ticked, and the three panels it opens." src="/img/cancer_sv/split_view_from_breakend.png" />
+<Figure caption="The breakend's right-click menu, then the dialog with Follow further breakends ticked; the three panels it opens are the figure above." src="/img/cancer_sv/split_view_from_breakend.png" />
 
 The walk treats two junctions leaving one locus as one molecule, which the
 caller does not assert, so it stops where that would be a guess: two open

@@ -8,7 +8,7 @@
 tutorials/agent_synteny.md 2
 tutorials/allvsall_synteny.md 2
 tutorials/bisulfite.md 1
-tutorials/cancer_sv.md 2
+tutorials/cancer_sv.md 1
 tutorials/genomes_synteny.md 8
 tutorials/hg002_haplotypes.md 3
 tutorials/ld_mosquitoes.md 2

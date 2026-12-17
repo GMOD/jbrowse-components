@@ -7,7 +7,11 @@ import {
   HG00151_ONT_1000G_BAM,
 } from '../screenshot-spec-helpers.ts'
 
-import type { CliSpec, ScreenshotSpec } from '../screenshot-spec-types.ts'
+import type {
+  Annotation,
+  CliSpec,
+  ScreenshotSpec,
+} from '../screenshot-spec-types.ts'
 
 export const YEAST =
   'https://s3.amazonaws.com/jbrowse.org/genomes/yeast/r64_vs_yjm1447'
@@ -558,88 +562,74 @@ export const jbrowseImgSpecs: CliSpec[] = [
   ]),
 ]
 
+// A part's title, bare, in the strip `labelMargin` leaves above its row.
+function partTitle(part: number, text: string): Annotation {
+  return {
+    type: 'text',
+    text,
+    fontSize: 24,
+    maxWidth: 1000,
+    color: 'none',
+    background: 'none',
+    anchor: {
+      selector: `[data-part="${part}"]`,
+      alignX: 'left',
+      alignY: 'top',
+      dx: 0,
+      dy: -22,
+    },
+  }
+}
+
 export const jbrowseImgComposedSpecs: ScreenshotSpec[] = [
-  // The pills sit in the bottom-left corner, which is white in all three
-  // parts.
+  // Stacked, so each panel draws at nearly the page's width. The derivative
+  // panel the README shows beside them is not here: the tutorial says nothing
+  // about it.
   {
     mode: 'compose',
     name: 'jbrowse-img/sv_review_pair',
-    parts: [
-      'jbrowse-img/sv_review_tumor',
-      'jbrowse-img/sv_review_normal',
-      'jbrowse-img/sv_review_derivative',
-    ],
-    columns: 3,
+    parts: ['jbrowse-img/sv_review_tumor', 'jbrowse-img/sv_review_normal'],
+    columns: 1,
+    gutter: 24,
+    labelMargin: 44,
     annotations: [
-      // fontSize 22 in this 1x composition; app captures are 2x, so the same
-      // number draws half as large there (see ComposeSpec)
-      {
-        type: 'text',
-        text: 'tumour',
-        fontSize: 22,
-        anchor: {
-          selector: '[data-part="0"]',
-          alignX: 'left',
-          alignY: 'bottom',
-          dx: 20,
-          dy: -30,
-        },
-      },
-      {
-        type: 'text',
-        text: 'matched normal, same loci',
-        fontSize: 22,
-        anchor: {
-          selector: '[data-part="1"]',
-          alignX: 'left',
-          alignY: 'bottom',
-          dx: 20,
-          dy: -30,
-        },
-      },
-      {
-        type: 'text',
-        text: 'the allele those curves imply, on one axis',
-        fontSize: 22,
-        // one line: at the 420 default this wraps, and the second line drops
-        // out of the white strip the pills are placed in
-        maxWidth: 600,
-        anchor: {
-          selector: '[data-part="2"]',
-          alignX: 'left',
-          alignY: 'bottom',
-          dx: 20,
-          dy: -30,
-        },
-      },
+      partTitle(0, 'Tumor: der3_tumor.png'),
+      partTitle(1, 'Matched normal: der3_normal.png'),
     ],
   },
 
-  ...Object.keys(SV_SHEET_ROWS).map((row): ScreenshotSpec => ({
-    mode: 'compose',
-    name: `jbrowse-img/sv_sheet_${row}`,
-    parts: Object.keys(SV_SHEET_SAMPLES).map(
-      sample => `jbrowse-img/sv_sheet_${row}_${sample}`,
-    ),
-    columns: Object.keys(SV_SHEET_SAMPLES).length,
-  })),
+  // The six images as the two directories hold them, a call per row, each
+  // titled with its path.
   {
     mode: 'compose',
     name: 'jbrowse-img/sv_callset_sheet',
-    parts: Object.keys(SV_SHEET_ROWS).map(row => `jbrowse-img/sv_sheet_${row}`),
-    gutter: 40,
-    annotations: Object.values(SV_SHEET_ROWS).map(({ file }, i) => ({
-      type: 'text' as const,
-      text: file,
-      maxWidth: 800,
-      fontSize: 22,
-      anchor: {
-        selector: `[data-part="${i}"]`,
-        alignX: 'left' as const,
-        alignY: 'bottom' as const,
-        dx: 20,
-        dy: -20,
+    parts: Object.keys(SV_SHEET_ROWS).flatMap(row =>
+      Object.keys(SV_SHEET_SAMPLES).map(
+        sample => `jbrowse-img/sv_sheet_${row}_${sample}`,
+      ),
+    ),
+    columns: Object.keys(SV_SHEET_SAMPLES).length,
+    gutter: 24,
+    labelMargin: 44,
+    annotations: [
+      ...Object.values(SV_SHEET_ROWS).flatMap(({ file }, i) =>
+        Object.keys(SV_SHEET_SAMPLES).map((sample, j) =>
+          partTitle(i * 2 + j, `${sample}/${file}`),
+        ),
+      ),
+      // In the title strip over 009's normal image, beside its path.
+      {
+        type: 'text',
+        text: 'Split reads in the normal too',
+        fontSize: 22,
+        anchor: {
+          selector: `[data-part="${Object.keys(SV_SHEET_ROWS).indexOf('009') * 2 + 1}"]`,
+          alignX: 'right',
+          alignY: 'top',
+          dx: -170,
+          dy: -22,
+        },
       },
-    })),
+    ],
   },
 ]

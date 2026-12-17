@@ -140,12 +140,12 @@ left unaligned. In each read track's menu:
 
 - **Show → Show soft clipping** draws the clipped ends, which are off by
   default.
-- **Sort by → Split reads first** lifts the reads that continue on another
-  chromosome to the top of the pileup.
+- **Group by → Split reads** gives the reads that continue on another chromosome
+  a labelled section above the rest.
 - **Force load** approves the download when the track asks first because the
   pileup is deep, and holds for the rest of the session.
 
-<Figure caption="Left: COLO829 tumor above its normal at the two chr3 breakpoints, soft clipping shown. Right: the breakpoint split view over every locus the chain visits." src="/img/cancer_sv/multihop_reads.png" />
+<Figure caption="COLO829 tumor above its matched normal at chr3's two breakpoints, 457 bp apart. The tumor's split reads stop at each, their clipped ends drawn in base colors; the normal's reads run straight through." src="/img/cancer_sv/multihop_tumour_vs_normal.png" />
 
 ## Follow the chain across split view panels {#following-the-chain-across-panels}
 
@@ -173,7 +173,9 @@ of the chain:
   chr10 breakend has a second junction a couple of hundred bases away, and its
   far end is on chr12.
 
-<Figure caption="Opening the split view by right-clicking the breakend." src="/img/cancer_sv/split_view_from_breakend.png" />
+<Figure caption="Right-click the breakend for Open breakpoint split view, then tick Follow further breakends at each end in the dialog." src="/img/cancer_sv/split_view_from_breakend.png" />
+
+<Figure caption="The chain the dialog opens, one panel each for chr3, chr10 and chr12. Curves join each tumor molecule's pieces from panel to panel." src="/img/cancer_sv/multihop_split_view.png" />
 
 To follow a single read, right-click it and choose **Linear read vs ref...**.
 JBrowse opens a synteny view with the read as an assembly along the bottom and
@@ -322,8 +324,6 @@ track. The view shows:
   so the coverage counts the split reads alone
 - each junction drawn once as an arc between the two loci it joins
 
-<Figure caption="The reconstructed derivative against its three source loci, each junction drawn once as an arc, and the annotation projected onto the allele below." src="/img/cancer_sv/derivative_synteny.png" />
-
 ## Check the der(3) contig against reads and truth set
 
 Zoom the synteny view to the kilobase holding the junctions, where the two
@@ -337,9 +337,7 @@ inserts have separate ribbons:
   the Not split group hidden by the hide button on its label chip, so its
   coverage counts only reads that cross a junction.
 
-<Figure caption="The derivative at base scale: reads against hg38 above, realigned to the allele below." src="/img/cancer_sv/derivative_inserts.png" />
-
-<Figure caption="Tumor ONT reads over one junction, against hg38 on the left and realigned to the derivative on the right. The panes are at different zooms." src="/img/cancer_sv/realigned_reads.png" links="hg38=cancer_sv/realigned_reads_reference,derivative=cancer_sv/realigned_reads_derivative" />
+<Figure caption="Tumor reads against hg38 (top) stop at each junction, where the truth set has a validated call. Realigned to the der(3) allele (bottom), most of the same reads run straight through. Ribbons join each segment of the allele to its source." src="/img/cancer_sv/derivative_inserts.png" />
 
 ## Reproduce it end to end
 

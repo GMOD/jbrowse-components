@@ -223,7 +223,7 @@ row's two breakpoints side by side as two regions of one view:
 }
 ```
 
-<Figure caption="NUP214--XKR3 as two regions of one view with reads linked, opened from its row in the SV inspector." src="/img/cancer_sv/k562_fusion_inspector_reads.png" links="Import form=cancer_sv/k562_fusion_inspector_form,All 44 calls=cancer_sv/k562_fusion_inspector_all,Searched for chr9=cancer_sv/k562_fusion_inspector_pair,Linked reads=cancer_sv/k562_fusion_inspector_reads" />
+<Figure caption="Iso-Seq molecules that read from NUP214 into XKR3, each on one row linked across the junction. Opened from the call's row in the SV inspector." src="/img/cancer_sv/k562_fusion_inspector_reads.png" links="Import form=cancer_sv/k562_fusion_inspector_form,All 44 calls=cancer_sv/k562_fusion_inspector_all,Searched for chr9=cancer_sv/k562_fusion_inspector_pair,Linked reads=cancer_sv/k562_fusion_inspector_reads" />
 
 Load the STAR-Fusion TSV as a track:
 
@@ -269,7 +269,7 @@ alignment (the second piece of the split read) on chr9. In the track menu:
 A vertical line at the _BCR_ donor marks molecules whose _ABL1_ alignment falls
 in neither window.
 
-<Figure caption="BCR beside two ABL1 windows, showing split reads only, with coverage counting the split reads alone." src="/img/cancer_sv/k562_bcr_abl_split.png" />
+<Figure caption="BCR's split reads join ABL1 in two places: exon 2, and a stretch of intron 1 with no annotated exon. Each arc and the coverage count split reads only." src="/img/cancer_sv/k562_bcr_abl_split.png" />
 
 ## Load the DNA breakpoints and copy number
 
@@ -326,7 +326,7 @@ shape drawn per record. A record that names its partner breakend is drawn as a
 ([mark display](/docs/config_guides/mark_display#links)), and a call whose
 partner is on another chromosome is drawn as a stem at its breakpoint.
 
-<Figure caption="chr9 from ABL1 past NUP214: STAR-Fusion junctions, 10X DNA breakends and DepMap copy number, the DNA breaks banded." src="/img/cancer_sv/k562_amplicon_dna.png" />
+<Figure caption="Copy number rises about sevenfold at the DNA break joining ABL1 intron 1 to BCR, and falls back at a break to chr13 past NUP214. The banded breaks are 10X calls; the demo hosts no K562 DNA reads to show under them." src="/img/cancer_sv/k562_amplicon_dna.png" />
 
 ## Reproduce it end to end
 

@@ -111,10 +111,7 @@ jb2export batch --sites COLO829.somatic-sv.vcf.gz \
   --outDir normal --flank 600 --width 1100 --manifest
 ```
 
-<Figure caption="Rows of the two batch directories, tumor on the left and normal on the right, each labelled with its file name." src="/img/jbrowse-img/sv_callset_sheet.png" />
-
-In the sheet, `009_chr1_168055349-chr19_23850381` has split reads in the normal
-image too.
+<Figure caption="Three calls from the two batch directories, tumor on the left and normal on the right. Each call shows in the tumor's reads; at 009 the normal's reads split too." src="/img/jbrowse-img/sv_callset_sheet.png" />
 
 ## Review the calls as a queue
 
@@ -192,7 +189,7 @@ jb2export breakpoint \
   --width 1000 --out der3_normal.png
 ```
 
-<Figure caption="COLO829's der(3) loci in separate panels with tumor and normal nanopore reads, and the same loci as one reconstructed contig on the right." src="/img/jbrowse-img/sv_review_pair.png" />
+<Figure caption="The two images: in the tumor, curves join reads across chr3, chr10 and chr12; in the matched normal, reads run straight through all three loci." src="/img/jbrowse-img/sv_review_pair.png" />
 
 ## Open a call in the browser {#opening-a-call-in-the-browser}
 
