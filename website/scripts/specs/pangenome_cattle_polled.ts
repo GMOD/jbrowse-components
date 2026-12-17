@@ -270,19 +270,19 @@ export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
       callout(
         'Sire: depth doubles across the segment',
         { trackId: SIRE, loc: 'chr1:2,690,000', fracY: 0.13 },
-        250,
+        150,
         -35,
       ),
       callout(
         'Dam: flat, reads run straight through',
         { trackId: DAM, loc: 'chr1:2,670,000', fracY: 0.55 },
-        -420,
+        -350,
         -30,
       ),
       callout(
         'Calf: the same',
         { trackId: CALF, loc: 'chr1:2,670,000', fracY: 0.55 },
-        -420,
+        -350,
         -30,
       ),
     ],
