@@ -1527,6 +1527,43 @@ export function laneFetchRegion(frame: RowFrame) {
 }
 
 /**
+ * `region` cut to a spanned frame's span, undefined where nothing is left.
+ * A spanned frame's fit is its whole span, so it is read off the screen
+ * alone: the fetch covers what the screen can show of the span, and nothing
+ * where the screen is far from it.
+ */
+function spannedRegion(
+  frame: RowFrame,
+  regionOf: (
+    frame: RowFrame,
+  ) => { refName: string; start: number; end: number } | undefined,
+) {
+  const { span } = frame
+  if (!span) {
+    return regionOf(frame)
+  }
+  const region = regionOf({ ...frame, fitMin: frame.min, fitMax: frame.max })
+  const start = region && Math.max(region.start, span.start)
+  const end = region && Math.min(region.end, span.end)
+  return region && start !== undefined && end !== undefined && end > start
+    ? { ...region, start, end }
+    : undefined
+}
+
+/**
+ * What a lane's dependent fetches read: `laneFetchRegion`, or a spanned
+ * frame's snapped screen cut to its span, undefined where that leaves nothing
+ */
+export function laneWindowRegion(frame: RowFrame) {
+  return spannedRegion(frame, laneFetchRegion)
+}
+
+/** `laneTemplateRegion`, cut as `laneWindowRegion` cuts the lane's fetch */
+export function laneWindowTemplateRegion(frame: RowFrame, maxBp: number) {
+  return spannedRegion(frame, f => laneTemplateRegion(f, maxBp))
+}
+
+/**
  * The region a lane reads a template layer over: the lane fetch's own, or
  * where that could pass `maxBp`, one on a finer grid down to a quarter of the
  * span, which refetches more often along a pan but keeps a 1-2 Mb lane's

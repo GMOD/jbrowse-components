@@ -267,6 +267,11 @@ export interface BuildLanesOpts {
   refNameAliasOf: (
     assemblyName: string,
   ) => ((refName: string) => string) | undefined
+  /**
+   * whether the lane's assembly is loaded, so a contig `contigOf` misses
+   * does not exist; a spanned row then draws no line there
+   */
+  contigsKnown?: (assemblyName: string) => boolean
   width: number
   /** `laneGeometry` over every lane, the anchor's included */
   geometry: LaneGeometry
@@ -357,6 +362,23 @@ function sequenceExtent(
     : (contig ?? WHOLE)
 }
 
+/**
+ * a spanned row's line: its span cut to its contig, the span alone where the
+ * contig's extent is not known yet, nothing where its loaded assembly lacks it
+ */
+function spannedSequence(
+  span: { start: number; end: number },
+  contig: { start: number; end: number } | undefined,
+  known: boolean,
+) {
+  if (!contig) {
+    return known ? undefined : span
+  }
+  const start = Math.max(span.start, contig.start)
+  const end = Math.min(span.end, contig.end)
+  return end > start ? { start, end } : undefined
+}
+
 /** the px a lane's glyphs are clipped to: its frame's reach, or the stack's */
 export function laneClip(frame: RowFrame | undefined, width: number): Span {
   const reach = stackReach(width)
@@ -402,6 +424,7 @@ export function buildLanes({
   anchorBpPerPx,
   contigOf,
   refNameAliasOf,
+  contigsKnown = () => false,
   width,
   geometry: { glyphHeight, bandHeight, strandRows, rows },
   anchorRow = 0,
@@ -463,11 +486,13 @@ export function buildLanes({
         }
       }
 
-      // a spanned row's line is its span, whatever its records place
+      // a spanned row's line is its span, whatever its records place, cut
+      // to its contig's extent, and none on a contig its loaded assembly lacks
       const sequence =
         frame && !isAnchor
-          ? (frame.span ??
-            sequenceExtent(contig, own, assemblyName, frame.refName))
+          ? frame.span
+            ? spannedSequence(frame.span, contig, contigsKnown(assemblyName))
+            : sequenceExtent(contig, own, assemblyName, frame.refName)
           : undefined
       const read =
         frame && !isAnchor && !frame.span

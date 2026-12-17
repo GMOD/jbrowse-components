@@ -123,22 +123,28 @@ export const laneRowsConfigSchema = ConfigurationSchema(
     /**
      * #slot spans
      * The stretch of its contig a lane draws, by lane name, the anchor's
-     * included: a locstring, 1-based, `[rev]` drawing it reversed. A lane
-     * with a span starts at the left edge of the anchor's span (of the
-     * displayed region where the anchor has none) and draws at the anchor's
-     * bp per px, so the rows scroll and zoom as one sheet and compare in
-     * length by eye. It draws only its span, line, genes and ribbons alike,
-     * and it draws a row whether or not a record places it against the
-     * anchor. Only the records say what matches what: the lane opens no
-     * hole, its header states no change against the anchor, and votes,
-     * pins and freezing leave it where it is. A value that does not read
-     * is named in the track's notices and draws as no span.
+     * included: a locstring, 1-based, `[rev]` drawing a mate lane reversed; a
+     * contig alias reads as its canonical name once the lane's assembly
+     * loads. A lane with a span starts where the anchor's span starts (at the
+     * displayed region's start where the anchor has none) and draws at the
+     * anchor's bp per px, so the rows scroll and zoom as one sheet and compare
+     * in length by eye. In a reversed view the whole sheet mirrors: the rows
+     * line up at the anchor span's start, on the right, and run leftward. It
+     * draws only its span, line, genes and ribbons alike, the line also cut
+     * to its contig, and it draws a row whether or not a record places it.
+     * Only the records say what matches what: the lane opens no hole, its
+     * header states its span and no change against the anchor, and votes,
+     * pins and freezing leave it where it is. The track's notices name a
+     * value that does not read, a `[rev]` on the anchor (the view sets its
+     * orientation), a lane name nothing answers to, a contig the lane's
+     * assembly lacks, a span past its contig's end, and an anchor span the
+     * view does not show.
      */
     spans: {
       type: 'stringMap',
       defaultValue: {},
       description:
-        "the stretch of its contig a lane draws, by lane name, the anchor's included, as a locstring with [rev] for a reversed row: the lane starts at the anchor's span's left edge, draws at the anchor's bp per px and only its span, and opens no hole and states no change",
+        "the stretch of its contig a lane draws, by lane name, the anchor's included, as a locstring with [rev] for a reversed mate row: the lane starts where the anchor's span starts (on the right in a reversed view, where the sheet mirrors), draws at the anchor's bp per px and only its span, and opens no hole and states no change",
     },
     /**
      * #slot kept

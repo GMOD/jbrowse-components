@@ -3,6 +3,7 @@ import { createElement } from 'react'
 import { CIGAR_D, CIGAR_I, CIGAR_M } from '@jbrowse/cigar-utils'
 import { setConf } from '@jbrowse/core/configuration'
 import { SimpleFeature, getBpDisplayStr } from '@jbrowse/core/util'
+import { testAssembly } from '@jbrowse/display-test-utils'
 import { when } from 'mobx'
 import { renderToString } from 'react-dom/server'
 
@@ -44,6 +45,24 @@ function record(
   })
 }
 
+// every assembly holds each contig these tests draw, `contigb` an alias
+const contig = (refName: string, end: number) => ({
+  assemblyName: 'volvox',
+  refName,
+  start: 0,
+  end,
+})
+const assemblyOf = () =>
+  testAssembly({
+    regions: [
+      contig('ctgA', 50_000),
+      contig('ctgB', 50_000),
+      contig('ctgC', 50_000),
+      contig('CM090045.1', 110_000_000),
+    ],
+    aliases: { chra: 'ctgA', contigb: 'ctgB' },
+  })
+
 async function spannedDisplay({
   spans = SPANS,
   features = [
@@ -66,6 +85,7 @@ async function spannedDisplay({
     trackAssemblyNames,
     geneTracks: [],
     rpc: () => new Promise(() => {}),
+    assemblyOf,
   })
   const view = display.lgv
   view.setDisplayedRegions([{ refName: 'ctgA', ...region, assemblyName: A }])
@@ -546,5 +566,142 @@ test('a record crossing a span edge is cut on both rows together, through its CI
     linkReach('P-rev'),
     pxOf(display, B, 'ctgB', 5000, 5200),
     pxOf(display, C, 'ctgC', 600, 800),
+  )
+})
+
+test('a mate span written under a contig alias draws its records and ribbons, and fetches under the canonical name', async () => {
+  const display = await spannedDisplay({
+    spans: { ...SPANS, [B]: 'contigB:5,001-9,000' },
+  })
+  const lane = laneOf(display, B)
+  expect(lane.frame?.refName).toBe('ctgB')
+  expect(lane.placements.size).toBe(2)
+  expect(display.ribbonGeometry.groupTarget.size).toBe(2)
+  expect(display.laneWindows.get(B)!.regions[0]!.refName).toBe('ctgB')
+})
+
+test("a spanned lane's fetch windows hold to its span and what the screen can show of it", async () => {
+  const near = await spannedDisplay({
+    region: { start: 0, end: 5_000_000 },
+    bpPerPx: 1,
+    features: [],
+  })
+  for (const [name, { refName, start, end }] of [
+    [B, B_SPAN],
+    [C, C_SPAN],
+  ] as const) {
+    const [region] = near.laneWindows.get(name)!.regions
+    expect(region!.refName).toBe(refName)
+    expect(region!.start).toBeGreaterThanOrEqual(start)
+    expect(region!.end).toBeLessThanOrEqual(end)
+    expect(region!.end).toBeGreaterThan(region!.start)
+  }
+  expect(near.laneLinksFetchSpecs.map(s => s.regions)).toEqual([
+    near.laneWindows.get(B)!.regions,
+  ])
+
+  // two million bp past every span: nothing on screen, so nothing fetched
+  const far = await spannedDisplay({
+    region: { start: 0, end: 5_000_000 },
+    bpPerPx: 1,
+    offsetPx: 2_000_000,
+    features: [],
+  })
+  expect(far.laneWindows.has(B)).toBe(false)
+  expect(far.laneWindows.has(C)).toBe(false)
+  expect(far.laneLinksFetchSpecs).toEqual([])
+})
+
+/** a lane's px for one base, on screen */
+function basePx(
+  display: MultiWaySyntenyDisplayModel,
+  name: string,
+  refName: string,
+  bp: number,
+) {
+  return screenSpan(display, name, { refName, start: bp, end: bp + 1 })[0]
+}
+
+test("rows pivot on the displayed region holding the anchor span's start, or line up with the anchor's drawn bases where none holds it", async () => {
+  const display = await spannedDisplay({ features: [] })
+  const view = display.lgv
+  const regions = (...pairs: [number, number][]) => {
+    view.setDisplayedRegions(
+      pairs.map(([start, end]) => ({
+        refName: 'ctgA',
+        start,
+        end,
+        assemblyName: A,
+      })),
+    )
+    view.zoomTo(10)
+    view.scrollTo(0)
+  }
+  // a later region of the same contig holds the start
+  regions([0, 500], [900, 50_000])
+  expect(basePx(display, B, 'ctgB', 5000)).toBeCloseTo(
+    basePx(display, A, 'ctgA', 1000),
+    6,
+  )
+  // the start sits in the gap between regions: the anchor draws from 1,500,
+  // and B's base 500 bp into its span sits there
+  regions([0, 500], [1500, 50_000])
+  expect(basePx(display, B, 'ctgB', 5500)).toBeCloseTo(
+    basePx(display, A, 'ctgA', 1500),
+    6,
+  )
+  expect(basePx(display, B, 'ctgB', 7000)).toBeCloseTo(
+    basePx(display, A, 'ctgA', 3000 - 1),
+    0,
+  )
+})
+
+test('a span that cannot draw as written is named in the notices, and draws no line where its contig is not there', async () => {
+  const display = await spannedDisplay({
+    spans: {
+      [A]: 'ctgA:1,001-3,000[rev]',
+      // ctgB ends at 50,000
+      [B]: 'ctgB:45,001-60,000',
+      [C]: 'ctgZZZ:1-2,000,000',
+      volvox_typo: 'ctgB:1-1,000',
+    },
+    features: [],
+  })
+  expect(display.notices).toEqual([
+    "rows.spans.volvox: [rev] is ignored on the anchor, whose orientation is the view's",
+    "rows.spans.volvox_random: runs past the end of ctgB at 50,000, where the row's line stops",
+    'rows.spans.volvox_ins: volvox_ins has no contig ctgZZZ, so the row draws no line',
+    'rows.spans.volvox_typo: no assembly, and no lane of this track, is named volvox_typo',
+  ])
+  expect(laneOf(display, B).sequence).toEqual({ start: 45_000, end: 50_000 })
+  expect(laneOf(display, C).baseline).toEqual([])
+
+  const offView = await spannedDisplay({
+    spans: { ...SPANS, [A]: 'ctgB:1,001-3,000' },
+    features: [],
+  })
+  expect(offView.notices).toEqual([
+    "rows.spans: the anchor's span on ctgB is in no displayed region, so the spanned rows draw nothing here",
+  ])
+})
+
+test('in a reversed view the sheet mirrors: rows line up at the anchor span start, on the right, and run leftward', async () => {
+  const display = await spannedDisplay({ features: [] })
+  const view = display.lgv
+  view.setDisplayedRegions([
+    { refName: 'ctgA', start: 0, end: 50_000, assemblyName: A, reversed: true },
+  ])
+  view.zoomTo(10)
+  view.scrollTo(4500)
+  const start = basePx(display, A, 'ctgA', 1000)
+  const end = basePx(display, A, 'ctgA', 2999)
+  // the anchor's first base is right of its last
+  expect(start).toBeGreaterThan(end)
+  expect(basePx(display, B, 'ctgB', 5000)).toBeCloseTo(start, 6)
+  expect(basePx(display, C, 'ctgC', 100)).toBeCloseTo(start, 6)
+  // B's 4 kb run leftward from there at the anchor's bp per px
+  expect(basePx(display, B, 'ctgB', 8999)).toBeCloseTo(
+    start - 3999 / view.bpPerPx,
+    6,
   )
 })

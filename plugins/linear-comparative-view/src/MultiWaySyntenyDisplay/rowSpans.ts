@@ -1,7 +1,10 @@
 import { getConf } from '@jbrowse/core/configuration'
 import { parseLocString } from '@jbrowse/core/util'
 
+import { laneGenome } from './copyLane.ts'
+
 import type { ConfigSlotSelf } from './configSlotViews.ts'
+import type { LaneAssemblies } from './copyLane.ts'
 import type { AnchorCoord, LaneDecision } from './laneDecision.ts'
 
 /**
@@ -35,11 +38,56 @@ export function parseRowSpan(locString: string): RowSpan | string {
   }
 }
 
-/** each `rows.spans` value that does not read as a span, as a line */
-export function rowSpanProblems(spans: Record<string, string>) {
+/**
+ * What `rowSpanProblems` reads off the session: the anchor, whether a lane
+ * name answers to an assembly or a lane of the track, and a lane's contig
+ * extent, `undefined` until its assembly is loaded and `null` where the
+ * loaded assembly has no such contig
+ */
+export interface RowSpanContext {
+  isAnchor: (lane: string) => boolean
+  laneKnown: (lane: string) => boolean
+  contigOf: (
+    lane: string,
+    refName: string,
+  ) => { start: number; end: number } | null | undefined
+}
+
+/**
+ * Each `rows.spans` value that cannot draw as written, as a line: one that
+ * does not read as a span, a `[rev]` on the anchor, a lane name nothing
+ * answers to, and once the lane's assembly is loaded, a contig it lacks or
+ * a span past its contig's end
+ */
+export function rowSpanProblems(
+  spans: Record<string, string>,
+  context?: RowSpanContext,
+) {
   return Object.entries(spans).flatMap(([lane, locString]) => {
     const span = parseRowSpan(locString)
-    return typeof span === 'string' ? [`rows.spans.${lane}: ${span}`] : []
+    const say = (text: string) => [`rows.spans.${lane}: ${text}`]
+    if (typeof span === 'string') {
+      return say(span)
+    }
+    if (!context) {
+      return []
+    }
+    if (context.isAnchor(lane)) {
+      return span.reversed
+        ? say("[rev] is ignored on the anchor, whose orientation is the view's")
+        : []
+    }
+    if (!context.laneKnown(lane)) {
+      return say(`no assembly, and no lane of this track, is named ${lane}`)
+    }
+    const contig = context.contigOf(lane, span.refName)
+    return contig === null
+      ? say(`${lane} has no contig ${span.refName}, so the row draws no line`)
+      : contig && span.end > contig.end
+        ? say(
+            `runs past the end of ${span.refName} at ${contig.end.toLocaleString('en-US')}, where the row's line stops`,
+          )
+        : []
   })
 }
 
@@ -50,27 +98,45 @@ interface DisplayedRegion {
 }
 
 /**
+ * Where a spanned row's first base sits on the anchor: the anchor span's
+ * first base in the displayed region holding it; where none does, the start
+ * of the first region holding part of the span, `moved` the bp the rows
+ * shift by so they still line up with the anchor's drawn bases; with no
+ * anchor span, the first displayed region's start. Undefined where no
+ * region holds any of the anchor span.
+ */
+export function rowSpanPivot(
+  regions: readonly DisplayedRegion[],
+  anchor: { refName: string; start: number; end: number } | undefined,
+) {
+  if (!anchor) {
+    const first = regions[0]
+    return first && { refName: first.refName, coord: first.start, moved: 0 }
+  }
+  const { refName, start, end } = anchor
+  const onContig = regions.filter(r => r.refName === refName)
+  if (onContig.some(r => r.start <= start && start < r.end)) {
+    return { refName, coord: start, moved: 0 }
+  }
+  const later = onContig.find(r => r.start < end && r.end > start)
+  return later && { refName, coord: later.start, moved: later.start - start }
+}
+
+/**
  * A spanned row's decision: at the anchor's bp per px (rung 1), its span's
- * first base on the anchor's `pivot`, its last where it is reversed. The
- * pivot is held inside the displayed region of its contig, the row's own
- * point moved by as much, so the frame stays where it would be.
+ * first base on the anchor's `pivot`, its last where it is reversed, each
+ * moved by the pivot's `moved`
  */
 export function rowSpanDecision(
   span: RowSpan,
-  pivot: AnchorCoord,
-  regions: readonly DisplayedRegion[],
-): LaneDecision | undefined {
-  const region = regions.find(r => r.refName === pivot.refName)
-  if (!region) {
-    return undefined
-  }
-  const coord = Math.min(Math.max(pivot.coord, region.start), region.end)
-  const moved = coord - pivot.coord
+  pivot: AnchorCoord & { moved: number },
+): LaneDecision {
+  const { moved } = pivot
   return {
     refName: span.refName,
     flipped: span.reversed,
     rung: 1,
-    pivotAnchor: { refName: pivot.refName, coord },
+    pivotAnchor: { refName: pivot.refName, coord: pivot.coord },
     pivotLaneBp: span.reversed ? span.end - moved : span.start + moved,
     pivotInHoleBp: 0,
     fitMin: span.start,
@@ -85,10 +151,12 @@ export function rowSpanDecision(
 }
 
 /**
- * `decide` with each spanned lane of `lanes` held at its span's decision, as
- * a frozen lane is held, so the lane below votes against it; and where that
- * decision is undefined, or `decide` lets the vote place a lane whose pivot
- * is off the displayed regions, the span's decision stands in the result
+ * `decide`, with each spanned lane of `lanes` given its span's decision.
+ * The decision goes in as a frozen one only so that a lane below it with no
+ * span votes against the row as it draws; `decideLaneFrames` drops a frozen
+ * decision whose pivot is off the displayed regions and lets the vote place
+ * that lane, and has no frozen form for an undefined decision, so the span's
+ * decision then overrides the result for every spanned lane
  */
 export function decideWithRowSpans(
   lanes: readonly string[],
@@ -127,7 +195,13 @@ export interface RowSpanHost extends ConfigSlotSelf {
   laneKey: (lane: string) => string
   anchorAssemblyName: string
   anchorCanon: (refName: string) => string
+  laneAssemblies: LaneAssemblies
   lgv: { displayedRegions: readonly DisplayedRegion[] }
+}
+
+/** a spanned lane's span, `lane` as `rows.spans` spells it */
+export interface NamedRowSpan extends RowSpan {
+  lane: string
 }
 
 export function rowSpanViews(self: RowSpanHost) {
@@ -137,13 +211,25 @@ export function rowSpanViews(self: RowSpanHost) {
      * `rows.spans` read, by `laneKey`, the values that do not read left out
      * (`configProblemsOf` names them)
      */
-    get rowSpans(): ReadonlyMap<string, RowSpan> {
+    get rowSpans(): ReadonlyMap<string, NamedRowSpan> {
       const spans: Record<string, string> = getConf(self, ['rows', 'spans'])
-      const out = new Map<string, RowSpan>()
+      const anchor = self.laneKey(self.anchorAssemblyName)
+      const assemblies = self.laneAssemblies
+      const out = new Map<string, NamedRowSpan>()
       for (const [lane, locString] of Object.entries(spans)) {
         const span = parseRowSpan(locString)
         if (typeof span !== 'string') {
-          out.set(self.laneKey(lane), span)
+          const key = self.laneKey(lane)
+          const genome = laneGenome(key)
+          // a contig alias reads as its canonical name once the lane's
+          // assembly loads, and as written until then, as laneKey's do
+          const refName =
+            key === anchor
+              ? self.anchorCanon(span.refName)
+              : (assemblies.has(genome) &&
+                  assemblies.get(genome)?.getCanonicalRefName2(span.refName)) ||
+                span.refName
+          out.set(key, { ...span, refName, lane })
         }
       }
       return out
@@ -155,37 +241,32 @@ export function rowSpanViews(self: RowSpanHost) {
      */
     get spannedLanes(): readonly string[] {
       const anchor = self.laneKey(self.anchorAssemblyName)
-      const spans: Record<string, string> = getConf(self, ['rows', 'spans'])
-      return Object.keys(spans).filter(lane => {
-        const key = self.laneKey(lane)
-        return key !== anchor && this.rowSpans.has(key)
-      })
+      return [...this.rowSpans]
+        .filter(([key]) => key !== anchor)
+        .map(([, { lane }]) => lane)
     },
     /**
      * #getter
-     * the anchor's span, undefined where `rows.spans` names none
+     * the anchor's span, its refName as the anchor spells it, undefined
+     * where `rows.spans` names none
      */
-    get anchorSpan(): RowSpan | undefined {
+    get anchorSpan(): NamedRowSpan | undefined {
       return this.rowSpans.get(self.laneKey(self.anchorAssemblyName))
     },
     /**
      * #getter
      * each spanned mate lane's decision by `laneKey`, one object per
      * lane while the config and displayed regions hold, so a caller
-     * comparing decisions by identity sees no change
+     * comparing decisions by identity sees no change; undefined where no
+     * displayed region holds any of the anchor's span
      */
     get rowSpanDecisions(): ReadonlyMap<string, LaneDecision | undefined> {
-      const regions = self.lgv.displayedRegions
-      const anchor = this.anchorSpan
-      const first = regions[0]
-      const pivot = anchor
-        ? { refName: self.anchorCanon(anchor.refName), coord: anchor.start }
-        : first && { refName: first.refName, coord: first.start }
+      const pivot = rowSpanPivot(self.lgv.displayedRegions, this.anchorSpan)
       const anchorKey = self.laneKey(self.anchorAssemblyName)
       const out = new Map<string, LaneDecision | undefined>()
       for (const [key, span] of this.rowSpans) {
         if (key !== anchorKey) {
-          out.set(key, pivot && rowSpanDecision(span, pivot, regions))
+          out.set(key, pivot && rowSpanDecision(span, pivot))
         }
       }
       return out

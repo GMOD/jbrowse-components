@@ -95,7 +95,7 @@ import {
   frameSegments,
   laneBpAt,
   laneBpOfOpened,
-  laneFetchRegion,
+  laneWindowRegion,
   mergeContiguousRegions,
   rowAssembliesOf,
   tickIntervalFor,
@@ -949,11 +949,10 @@ export async function multiwayTables(
     [anchor, { regions: anchorRegions }],
   ])
   for (const [name, frame] of rowFrames) {
-    if (frame) {
+    const region = frame && laneWindowRegion(frame)
+    if (region) {
       windows.set(name, {
-        regions: [
-          { assemblyName: laneGenome(name), ...laneFetchRegion(frame) },
-        ],
+        regions: [{ assemblyName: laneGenome(name), ...region }],
       })
     }
   }
@@ -1015,6 +1014,7 @@ export async function multiwayTables(
           r => r.refName === refName,
         ),
       refNameAliasOf: name => laneAssemblyOf(laneGenome(name))?.canonical,
+      contigsKnown: name => laneAssemblyOf(laneGenome(name)) !== undefined,
       geometry: laneGeom,
       labelOf: name => host.laneLabel(name),
       anchorSpan: anchorSpan && {

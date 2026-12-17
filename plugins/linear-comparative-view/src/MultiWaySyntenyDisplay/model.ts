@@ -228,10 +228,10 @@ import {
   anchorlessGroupsOf,
   frameBpPerPx,
   groupsByLane,
-  laneFetchRegion,
+  laneWindowRegion,
   laneFetchRegionMaxBp,
   laneMatchedInterval,
-  laneTemplateRegion,
+  laneWindowTemplateRegion,
   mergeContiguousRegions,
   tickIntervalFor,
 } from './layoutMultiWay.ts'
@@ -1171,22 +1171,6 @@ export function stateModelFactory(
       },
     }))
     .views(rowSpanViews)
-    .views(self => {
-      const superConfigProblemsOf = self.configProblemsOf
-      return {
-        /**
-         * #method
-         * the schema's rules, then each `rows.spans` value that does not
-         * read as a locstring with a start and an end
-         */
-        configProblemsOf(conf: AnyConfigurationModel): string[] {
-          return [
-            ...superConfigProblemsOf(conf),
-            ...rowSpanProblems(readConfObject(conf, ['rows', 'spans'])),
-          ]
-        },
-      }
-    })
     .views(laneIndelViews)
     .views(laneSourceViews)
     .views(laneFetchViews)
@@ -1311,6 +1295,91 @@ export function stateModelFactory(
           : universe
       },
     }))
+    .views(self => {
+      const superConfigProblemsOf = self.configProblemsOf
+      const genomeKey = (lane: string) => self.laneKey(laneGenome(lane))
+      return {
+        /**
+         * #method
+         * the schema's rules, then each `rows.spans` value that cannot draw
+         * as written (`rowSpanProblems`): one that does not read, a `[rev]`
+         * on the anchor, a lane name no assembly or lane of the track
+         * answers to, and once the lane's assembly is loaded, a contig it
+         * lacks or a span past its contig's end
+         */
+        configProblemsOf(conf: AnyConfigurationModel): string[] {
+          const anchor = self.laneKey(self.anchorAssemblyName)
+          return [
+            ...superConfigProblemsOf(conf),
+            ...rowSpanProblems(readConfObject(conf, ['rows', 'spans']), {
+              isAnchor: lane => self.laneKey(lane) === anchor,
+              laneKnown: lane => {
+                const key = genomeKey(lane)
+                return (
+                  self.holdsAssembly(lane) ||
+                  [
+                    ...self.trackAssemblyNames,
+                    ...self.declaredLanes.map(declared => declared.name),
+                  ].some(name => genomeKey(name) === key) ||
+                  self.groups.some(group =>
+                    [...group.mates.keys()].some(
+                      name => genomeKey(name) === key,
+                    ),
+                  )
+                )
+              },
+              contigOf: (lane, refName) => this.loadedContigOf(lane, refName),
+            }),
+          ]
+        },
+        /**
+         * #method
+         * a lane's contig as its loaded assembly holds it, null where the
+         * loaded assembly has no such contig, undefined until it loads or
+         * where the session does not hold it
+         */
+        loadedContigOf(
+          lane: string,
+          refName: string,
+        ): { start: number; end: number } | null | undefined {
+          if (!self.holdsAssembly(lane)) {
+            return undefined
+          }
+          const assembly = getSession(self).assemblyManager.get(
+            laneGenome(lane),
+          )
+          const regions = assembly?.regions
+          if (!assembly || !regions) {
+            return undefined
+          }
+          const index = assembly.refNameToIndex?.get(
+            assembly.getCanonicalRefName2(refName),
+          )
+          return index === undefined ? null : (regions[index] ?? null)
+        },
+        /**
+         * #getter
+         * where the anchor's `rows.spans` stretch is on no displayed region,
+         * which leaves every spanned row undrawn
+         */
+        get liveNotices(): string[] {
+          const span = self.anchorSpan
+          const shown =
+            !span ||
+            self.lgv.displayedRegions.some(
+              r =>
+                r.refName === span.refName &&
+                r.start < span.end &&
+                r.end > span.start,
+            )
+          return shown
+            ? []
+            : [
+                `rows.spans: the anchor's span on ${span.refName} is in no displayed region, so the spanned rows draw nothing here`,
+              ]
+        },
+      }
+    })
     .views(anchorRowViews)
     .views(laneOrderViews)
     .views(laneStructureOrderViews)
@@ -1964,11 +2033,15 @@ export function stateModelFactory(
           })
         }
         for (const [assemblyName, frame] of self.rowFrames) {
-          if (frame && self.holdsAssembly(assemblyName)) {
-            const template = laneTemplateRegion(frame, LANE_TEMPLATE_MAX_BP)
+          const region = frame && laneWindowRegion(frame)
+          if (frame && region && self.holdsAssembly(assemblyName)) {
+            const template = laneWindowTemplateRegion(
+              frame,
+              LANE_TEMPLATE_MAX_BP,
+            )
             const genome = laneGenome(assemblyName)
             out.set(assemblyName, {
-              regions: [{ assemblyName: genome, ...laneFetchRegion(frame) }],
+              regions: [{ assemblyName: genome, ...region }],
               templateRegions: template && [
                 { assemblyName: genome, ...template },
               ],
@@ -2210,6 +2283,8 @@ export function stateModelFactory(
                 ? undefined
                 : assembly?.regions?.[index]
             },
+            contigsKnown: assemblyName =>
+              heldAssembly(assemblyName)?.regions !== undefined,
             refNameAliasOf: assemblyName => {
               const assembly = heldAssembly(assemblyName)
               return (
@@ -2220,7 +2295,7 @@ export function stateModelFactory(
             pastHalfway: self.laneMotionHalfway,
             labelOf: assemblyName => self.laneLabel(assemblyName),
             anchorSpan: anchorSpan && {
-              refName: self.anchorCanon(anchorSpan.refName),
+              refName: anchorSpan.refName,
               start: anchorSpan.start,
               end: anchorSpan.end,
             },

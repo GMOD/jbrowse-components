@@ -41,6 +41,10 @@ alignment empties one lane.
   anchor's included (`Lane.span`). A ribbon piece crossing a span's edge is
   cut on both rows together (`cutToRowSpans` in `addAcrossHoles`). A CIGAR
   piece is one match run, so that cut follows the alignment.
+  Its fetch windows are its snapped screen cut to the span, and none where
+  that leaves nothing. It pivots on the displayed region holding the anchor
+  span's start. In a reversed view the sheet mirrors. `configProblemsOf` and
+  `liveNotices` name the spans that cannot draw as written.
 
 ## What the changes chip may say
 
