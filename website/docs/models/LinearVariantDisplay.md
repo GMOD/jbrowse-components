@@ -315,6 +315,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-highlightstyle">**highlightStyle**</span><br><code>HighlightStyle</code> | A record shades as a feature track's feature does; a cell takes a wash and a border, since the cell colors are the data. |
 | <span id="getter-datacolorscales">**dataColorScales**</span><br><code>ColorScale[]</code> | The records band's SV classes and, while `cellColorKeyed`, the cell coloring (`variantDataColorScales`): the display's `colorScales` less the row color key. |
 | <span id="getter-colorscales">**colorScales**</span><br><code>ColorScale[]</code> | `LegendMixin`'s hook: the records band's SV classes, the cell coloring while `cellColorKeyed`, and the row color key. |
+| <span id="getter-drawsgenomiccoordinates">**drawsGenomicCoordinates**</span><br><code>boolean</code> | False while columns draw: the view's highlight bands leave a gap over the track rather than cover columns at genomic pixels. Follows the attached backend, which draws the old layout until a switch's chrome hands over the new one; with none attached (an SVG export), the layout the export draws. |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>125 inherited getters from 15 models</summary>

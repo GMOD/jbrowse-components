@@ -59,7 +59,6 @@ From [DrawerWidgetSessionMixin](../drawerwidgetsessionmixin): <span id="volatile
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="getter-viewtitlebars">**viewTitleBars**</span><br><code>boolean</code> | An embedded view is drawn with no title bar above it, so its menu sits in the view's controls. |
 | <span id="getter-version">**version**</span><br><code>string</code> |  |
 | <span id="getter-assemblynames">**assemblyNames**</span><br><code>string[]</code> |  |
 | <span id="getter-assemblymanager">**assemblyManager**</span><br><code><a href="../assemblymanager">AssemblyManager</a></code> |  |

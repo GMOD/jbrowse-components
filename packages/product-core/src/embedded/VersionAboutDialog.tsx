@@ -1,6 +1,7 @@
 import { ExternalLink, InfoDialog } from '@jbrowse/core/ui'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import { Typography } from '@mui/material'
+import { observer } from 'mobx-react'
 
 const useStyles = makeStyles()({
   content: {
@@ -8,7 +9,7 @@ const useStyles = makeStyles()({
   },
 })
 
-export default function AboutDialog({
+const AboutDialog = observer(function AboutDialog({
   open,
   version,
   onClose,
@@ -59,4 +60,6 @@ export default function AboutDialog({
       </div>
     </InfoDialog>
   )
-}
+})
+
+export default AboutDialog

@@ -65,7 +65,7 @@ From [DrawerWidgetSessionMixin](../drawerwidgetsessionmixin): <span id="volatile
 | <span id="getter-views">**views**</span><br><code><a href="../circularview">CircularView</a>[]</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>30 inherited getters from 8 models</summary>
+<summary>29 inherited getters from 8 models</summary>
 
 From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <span id="getter-trackbasesbyid">[`trackBasesById`](../sessiontracksmanagersessionmixin#getter-trackbasesbyid)</span>, <span id="getter-tracks">[`tracks`](../sessiontracksmanagersessionmixin#getter-tracks)</span>, <span id="getter-promotabletrackids">[`promotableTrackIds`](../sessiontracksmanagersessionmixin#getter-promotabletrackids)</span>
 
@@ -75,7 +75,7 @@ From [BaseSessionModel](../basesessionmodel): <span id="getter-root">[`root`](..
 
 From [SnackbarModel](../snackbarmodel): <span id="getter-snackbarmessageset">[`snackbarMessageSet`](../snackbarmodel#getter-snackbarmessageset)</span>
 
-From [EmbeddedSessionMixin](../embeddedsessionmixin): <span id="getter-viewtitlebars">[`viewTitleBars`](../embeddedsessionmixin#getter-viewtitlebars)</span>, <span id="getter-version">[`version`](../embeddedsessionmixin#getter-version)</span>, <span id="getter-assemblynames">[`assemblyNames`](../embeddedsessionmixin#getter-assemblynames)</span>, <span id="getter-assemblymanager">[`assemblyManager`](../embeddedsessionmixin#getter-assemblymanager)</span>
+From [EmbeddedSessionMixin](../embeddedsessionmixin): <span id="getter-version">[`version`](../embeddedsessionmixin#getter-version)</span>, <span id="getter-assemblynames">[`assemblyNames`](../embeddedsessionmixin#getter-assemblynames)</span>, <span id="getter-assemblymanager">[`assemblyManager`](../embeddedsessionmixin#getter-assemblymanager)</span>
 
 From [EmbeddedSessionThemeMixin](../embeddedsessionthememixin): <span id="getter-themeoptions">[`themeOptions`](../embeddedsessionthememixin#getter-themeoptions)</span>, <span id="getter-palette">[`palette`](../embeddedsessionthememixin#getter-palette)</span>, <span id="getter-styletheme">[`styleTheme`](../embeddedsessionthememixin#getter-styletheme)</span>, <span id="getter-theme">[`theme`](../embeddedsessionthememixin#getter-theme)</span>
 

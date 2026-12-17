@@ -71,6 +71,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-cellwidth">**cellWidth**</span><br><code>number</code> | The column width the payload was laid out at. |
 | <span id="getter-viewsignature">**viewSignature**</span><br><code>string &#124; undefined</code> | The dynamic blocks: the SNP set is the viewport's, so a pan refetches while the stale triangle draws under the live transform. |
 | <span id="getter-atgenomicpositions">**atGenomicPositions**</span><br><code>boolean</code> | Whether the loaded matrix is at genomic positions, read off the payload so a stale one keeps its own layout until the refetch lands. |
+| <span id="getter-drawsgenomiccoordinates">**drawsGenomicCoordinates**</span><br><code>boolean</code> | False in columns: the view's highlight bands leave a gap over the matrix rather than cover columns at genomic pixels. |
 | <span id="getter-r2available">**r2Available**</span><br><code>boolean</code> |  |
 | <span id="getter-dprimeavailable">**dprimeAvailable**</span><br><code>boolean</code> |  |
 | <span id="getter-indexsnpcolumn">**indexSnpColumn**</span><br><code>number</code> | Index of the index SNP in `snps`, or -1. |
