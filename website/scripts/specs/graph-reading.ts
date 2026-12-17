@@ -189,19 +189,19 @@ const c4WalkThreadsSpec = c4ThreadsSpec(
   {
     annotations: [
       ...HAPLOTYPE_BUTTON,
-      // the pairs' arc spans chr6:31,996,629-32,029,367, the module copy
-      // HG00133's haplotype 2 lacks
+      // the short arc's apex: pairs spanning chr6:32,017,404-32,023,863, the
+      // HERV-K in C4B that HG00133's haplotype 1 lacks
       {
         type: 'text',
-        text: 'Read pairs 32.7 kb apart: one module copy missing',
+        text: 'Pairs spanning the HERV-K in C4B',
         leader: true,
         fontSize: 18,
         anchor: {
           trackId: C4_READS_TRACK.trackId,
-          loc: 'chr6:32,013,000',
+          loc: 'chr6:32,020,600',
           fracY: 0.17,
         },
-        dx: 200,
+        dx: 120,
         dy: 0,
       },
     ],
@@ -212,9 +212,9 @@ const c4WalkThreadsSpec = c4ThreadsSpec(
 // one row, so no quadrant stands empty. A title over two lines clips its
 // third, the walk's length, at any panel width: the plugin's FacetPanels
 // gives a title a fixed height.
-const c4WalkPanelsSpec = c4ThreadsSpec('pangenome/hprc_c4_panels', 700, {
+const c4WalkPanelsSpec = c4ThreadsSpec('pangenome/hprc_c4_panels', 600, {
   facet: { field: 'walk', columns: 3 },
-  height: 360,
+  height: 260,
 })
 
 const NNT_WINDOW = 'chr13:119,440,000-119,600,000'

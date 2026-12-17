@@ -376,8 +376,8 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           loc: 'chr1:123,400,000',
           fracY: 0.3,
         },
-        dx: 50,
-        dy: -15,
+        dx: 90,
+        dy: -25,
       },
     ],
   },
@@ -601,7 +601,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'HG01960: no reads across the deletion',
+        text: 'HG01960: almost no reads across it',
         leader: true,
         fontSize: 18,
         anchor: {
@@ -746,15 +746,6 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     viewportHeight: 1500,
     tooltip: 'hide',
     annotations: [
-      {
-        type: 'text',
-        text: 'The allele in the graph',
-        leader: true,
-        fontSize: 18,
-        anchor: { graphNode: HPRC_ALLELE },
-        dx: -40,
-        dy: 140,
-      },
       {
         type: 'text',
         text: "NA20809 HP2's row: the allele",

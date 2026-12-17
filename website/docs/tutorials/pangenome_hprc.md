@@ -126,7 +126,7 @@ aligned to GRCh38:
 }
 ```
 
-<Figure caption="The CFH / CFHR launch with HG01960's reads at the foot. The graph's 84.7 kb arc skips CFHR3 and CFHR1, the red block in the matrix is the haplotypes with the deletion, and HG01960, with it on both haplotypes, has no reads across it." src="/img/pangenome/hprc_cfh_graph_launch.png" />
+<Figure caption="The CFH / CFHR launch with HG01960's reads at the foot. The graph's 84.7 kb arc skips CFHR3 and CFHR1, the red block in the matrix is the haplotypes with the deletion, and almost none of HG01960's reads, with the deletion on both haplotypes, align across it." src="/img/pangenome/hprc_cfh_graph_launch.png" />
 
 ## Open chr1 with small variants folded {#a-chromosome-and-back}
 
@@ -360,7 +360,7 @@ under the graph:
 }
 ```
 
-<Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the graph track, from the boxed button in the key, and HG00133's reads below. GRCh38's grey thread runs through the HERV-K in C4B, HG00133's orange thread skips it, and HG00128's blue thread alone runs the large loop. HG00133's read pairs span the 32.7 kb of the module copy its second haplotype lacks." src="/img/pangenome/hprc_c4_threads.png" />
+<Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the graph track, from the boxed button in the key, and HG00133's reads below. GRCh38's grey thread runs through the HERV-K in C4B, HG00133's orange thread skips it, and HG00128's blue thread alone runs the large loop. The short arc over HG00133's reads is pairs spanning the HERV-K, which its first haplotype lacks." src="/img/pangenome/hprc_c4_threads.png" />
 
 Each highlighted walk takes its color in the key. Read the threads this way:
 
