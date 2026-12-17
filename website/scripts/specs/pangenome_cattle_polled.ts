@@ -141,14 +141,20 @@ function trioFigure(name: string, loc: string) {
           loc,
           tracks: [
             { trackId: OMIA.trackId, height: 64 },
-            ...trioTracks.map(t => ({ trackId: t.trackId, forceLoad: true })),
+            // The sire's split reads stack above his others; the dam's and
+            // calf's few rows need less room.
+            ...trioTracks.map(t => ({
+              trackId: t.trackId,
+              forceLoad: true,
+              height: t.trackId.endsWith('HF964') ? 250 : 150,
+            })),
           ],
         },
       ],
     }),
     readyTimeout: 240000,
     viewportWidth: 1500,
-    viewportHeight: 1150,
+    viewportHeight: 920,
   }
 }
 
@@ -230,19 +236,19 @@ export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
       callout(
         'Split reads end here',
         { trackId: SIRE, loc: 'chr1:2,709,243', fracY: 0.35 },
-        -230,
-        10,
+        -160,
+        -25,
       ),
       callout(
         '...and restart here',
         { trackId: SIRE, loc: 'chr1:2,629,116', fracY: 0.35 },
-        230,
-        10,
+        160,
+        45,
       ),
       {
         ...callout(
           'Dam and calf: reads run straight through',
-          { trackId: DAM, loc: 'chr1:2,690,000', fracY: 0.45 },
+          { trackId: DAM, loc: 'chr1:2,690,000', fracY: 0.6 },
           -250,
           30,
         ),
@@ -267,9 +273,9 @@ export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
       ),
       callout(
         "Dam's reads run straight through",
-        { view: 0, trackId: DAM, loc: 'chr1:2,709,243', fracY: 0.5 },
+        { view: 0, trackId: DAM, loc: 'chr1:2,709,243', fracY: 0.6 },
         330,
-        0,
+        20,
       ),
     ],
   },
