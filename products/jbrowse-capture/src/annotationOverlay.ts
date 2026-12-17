@@ -63,8 +63,12 @@ export interface AnnotationAnchor {
   // the `loc` where one is given, so it holds when a band is added above the
   // rows. A name matching more than one row or band is a miss, as is a row
   // not drawn: narrowed away, hidden or scrolled out of sight. With `fracY`
-  // the strip collapses to a line at that fraction of its height. Resolved by
-  // the caller (`rowAnchor.ts`) through the display's own row geometry.
+  // the strip collapses to a line at that fraction of its height. On a display
+  // drawing its records as columns (`drawsGenomicCoordinates: false`, a
+  // VariantTrack in columns layout) the `loc` names the column of the record
+  // there: a point locus that column's centre, a span its run of columns.
+  // Resolved by the caller (`rowAnchor.ts`) through the display's own row
+  // geometry.
   row?: string
   // the two axes of a DotplotView, as `4A` (the whole chromosome) or
   // `4A:1-5,000,000`. The resolved rect is the grid cell the pair makes, which

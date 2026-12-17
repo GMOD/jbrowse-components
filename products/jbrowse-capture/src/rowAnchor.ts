@@ -38,6 +38,23 @@ interface RowDisplay {
       rowCount: number
     }[]
   }
+  // false while a variant display draws its records as equal-width columns
+  // rather than at their genomic x
+  drawsGenomicCoordinates?: boolean
+  columnGeometry?: { n: number; columnWidth: number; left: number }
+  cellData?: {
+    simplifiedFeatures: readonly {
+      data: { refName: unknown; start: unknown; end: unknown }
+    }[]
+  }
+}
+
+interface AssemblySession {
+  assemblyManager?: {
+    get: (
+      name: string,
+    ) => { getCanonicalRefName2?: (refName: string) => string } | undefined
+  }
 }
 
 interface RowTrack extends AnchorTrack {
@@ -95,6 +112,44 @@ export function rowRectInPage(
     return [...rows, ...bands, ...panels]
   }
 
+  // The columns a locus's records drew in where the display lays them out as
+  // columns, in the frame getHighlightCoords answers in: the one column at its
+  // centre for a point locus, which points at the record, and the run of
+  // columns otherwise. A point locus is the base after it, as a record at
+  // 1-based 100 starts at 99. Records arrive under the view's canonical
+  // refName, so the locus's is resolved through the view's assembly.
+  function columnsOf(display: RowDisplay, view: AnchorView) {
+    const { columnGeometry: geometry, cellData } = display
+    if (!region || !geometry || !cellData) {
+      return undefined
+    }
+    const assemblyName = view.assemblyNames?.[0]
+    const session = (window as unknown as { JBrowseSession?: AssemblySession })
+      .JBrowseSession
+    const refName =
+      (assemblyName &&
+        session?.assemblyManager
+          ?.get(assemblyName)
+          ?.getCanonicalRefName2?.(region.refName)) ||
+      region.refName
+    const point = region.end === region.start
+    const end = point ? region.start + 1 : region.end
+    const hit = cellData.simplifiedFeatures.flatMap(({ data }, i) =>
+      String(data.refName) === refName &&
+      Number(data.start) < end &&
+      Number(data.end) > region.start
+        ? [i]
+        : [],
+    )
+    if (hit.length === 0) {
+      return undefined
+    }
+    const { columnWidth, left } = geometry
+    const first = left + Math.min(...hit) * columnWidth
+    const width = (Math.max(...hit) + 1) * columnWidth + left - first
+    return { left: point ? first + width / 2 : first, width }
+  }
+
   function stripIn(display: RowDisplay, view: AnchorView, container: Element) {
     const spans = namedSpans(display)
     const span = spans.length === 1 ? spans[0] : undefined
@@ -117,17 +172,20 @@ export function rowRectInPage(
           rowsTopOffset + span.end * effectiveRowHeight - scrollTop,
         )
       : 0
-    const x = region
-      ? view.getHighlightCoords?.({
-          ...region,
-          assemblyName: view.assemblyNames?.[0],
-        })
-      : { left: 0, width: r.width }
+    const x = !region
+      ? { left: 0, width: r.width }
+      : display.drawsGenomicCoordinates === false
+        ? columnsOf(display, view)
+        : view.getHighlightCoords?.({
+            ...region,
+            assemblyName: view.assemblyNames?.[0],
+          })
     return x && bottom > top
       ? {
           left: r.left + x.left,
           top: r.top + top,
-          width: !region || region.end > region.start ? x.width : 0,
+          // getHighlightCoords floors a point locus at 3px wide
+          width: region && region.end === region.start ? 0 : x.width,
           height: bottom - top,
         }
       : undefined

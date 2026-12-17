@@ -27,6 +27,13 @@ interface DisplayOverrides {
       rowCount: number
     }[]
   }
+  drawsGenomicCoordinates?: boolean
+  columnGeometry?: { n: number; columnWidth: number; left: number }
+  cellData?: {
+    simplifiedFeatures: {
+      data: { refName: string; start: number; end: number }
+    }[]
+  }
 }
 
 function setSession(overrides: DisplayOverrides = {}) {
@@ -46,6 +53,11 @@ function setSession(overrides: DisplayOverrides = {}) {
   el.getBoundingClientRect = () => TRACK as DOMRect
   document.body.append(el)
   ;(window as unknown as { JBrowseSession: unknown }).JBrowseSession = {
+    assemblyManager: {
+      get: () => ({
+        getCanonicalRefName2: (refName: string) => refName.replace(/^chr/, ''),
+      }),
+    },
     views: [
       {
         id: 'lgv',
@@ -202,6 +214,52 @@ test('a facet panel is the strip its rows take, by label or key', () => {
 test('under rows the facet sections are the rows, which name themselves', () => {
   setSession({ drawnRows: rows('pos', 'neg'), facetLayout: panels(true) })
   expect(rect('pos')).toEqual({ left: 10, top: 140, width: 800, height: 20 })
+})
+
+// A VariantTrack in columns layout draws each record in an equal-width column,
+// not at its genomic x, so a loc through getHighlightCoords landed beside the
+// column it named.
+const columns = {
+  drawsGenomicCoordinates: false,
+  columnGeometry: { n: 3, columnWidth: 50, left: 100 },
+  cellData: {
+    simplifiedFeatures: [
+      { data: { refName: '1', start: 99, end: 100 } },
+      { data: { refName: '1', start: 5000, end: 5001 } },
+      { data: { refName: '1', start: 90000, end: 90001 } },
+    ],
+  },
+}
+
+test("in columns a point loc names the centre of its record's column", () => {
+  setSession(columns)
+  // chr1:5,001, aliased to the records' canonical '1'
+  expect(rect('b', { start: 5000, end: 5000 })).toEqual({
+    left: 10 + 175,
+    top: 160,
+    width: 0,
+    height: 20,
+  })
+})
+
+test('in columns a range loc spans the columns of the records it covers', () => {
+  setSession(columns)
+  expect(rect('b', { start: 0, end: 6000 })).toEqual({
+    left: 10 + 100,
+    top: 160,
+    width: 100,
+    height: 20,
+  })
+})
+
+test('in columns a loc holding no record misses', () => {
+  setSession(columns)
+  expect(rect('b', { start: 7000, end: 8000 })).toBeUndefined()
+})
+
+test('a display at genomic x keeps the genomic loc whatever its columns say', () => {
+  setSession({ ...columns, drawsGenomicCoordinates: true })
+  expect(rect('b', { start: 5000, end: 5000 })?.left).toBe(10 + 500)
 })
 
 test('a track with no row display misses', () => {
