@@ -12,10 +12,6 @@ const ROW_WITHOUT_SEARCH_PX = 601
 // rather than left for the search box to absorb.
 const CLEAR_HIGHLIGHT_PX = 35
 
-// An embedded view has no title bar, so its menu button leads this row: a
-// 32px icon button and its flex gap.
-const VIEW_MENU_PX = 36
-
 // A touch device drops the scroll-zoom toggle, which has no wheel to
 // govern, and the pan buttons, which a swipe replaces: 119 + 156, and the flex
 // gaps of the three items.
@@ -60,23 +56,18 @@ export function headerFit({
   width,
   searchBoxPx,
   clearHighlight = false,
-  viewMenu = false,
   touch = false,
 }: {
   width: number | undefined
   searchBoxPx: number
   clearHighlight?: boolean
-  viewMenu?: boolean
   touch?: boolean
 }): HeaderFit {
   const fit = Object.fromEntries(SHEDDABLE.map(([k]) => [k, true])) as HeaderFit
   if (width === undefined) {
     return fit
   }
-  const room =
-    width -
-    (clearHighlight ? CLEAR_HIGHLIGHT_PX : 0) -
-    (viewMenu ? VIEW_MENU_PX : 0)
+  const room = width - (clearHighlight ? CLEAR_HIGHLIGHT_PX : 0)
   let need = ROW_WITHOUT_SEARCH_PX + searchBoxPx - (touch ? TOUCH_ABSENT_PX : 0)
   for (const [key, saves] of SHEDDABLE) {
     if (need <= room) {

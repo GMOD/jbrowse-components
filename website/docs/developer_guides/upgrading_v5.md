@@ -646,16 +646,6 @@ assembly's sequence track or a connection's track. The track selector's
 carry a `trackId` other than the one passed in; compare against the returned
 `trackId`.
 
-## An embedded view has no title bar
-
-The single-view components draw their view in a plain bordered box, with no
-shaded panel around it and no title bar above it. The view menu moved into the
-view's controls: the first button in the linear view's header, and the first in
-the circular view's control strip. It keeps `data-testid="view_menu_icon"`. The
-About dialog the title bar opened is gone. Session code can read
-`session.viewTitleBars`, which is `false` in these products, to tell whether the
-view hosts its menu.
-
 ## The LGV viewport is a stored bp window
 
 `LinearGenomeView` persisted its viewport as `offsetPx` and `bpPerPx`. Both are

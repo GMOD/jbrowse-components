@@ -14,15 +14,10 @@ const ASK = 194
 
 const shed = (
   width: number | undefined,
-  {
-    searchBoxPx = ASK,
-    clearHighlight = false,
-    viewMenu = false,
-    touch = false,
-  } = {},
+  { searchBoxPx = ASK, clearHighlight = false, touch = false } = {},
 ) =>
   ORDER.filter(
-    k => !headerFit({ width, searchBoxPx, clearHighlight, viewMenu, touch })[k],
+    k => !headerFit({ width, searchBoxPx, clearHighlight, touch })[k],
   )
 
 test('an unmeasured header keeps everything', () => {
@@ -111,12 +106,6 @@ test('shedding only ever grows as the header narrows', () => {
       previous = count
     }
   }
-})
-
-test("an embedded view's menu button sheds the row 36px earlier", () => {
-  expect(shed(795)).toEqual([])
-  expect(shed(830, { viewMenu: true })).toEqual(['trackSelectorIndent'])
-  expect(shed(831, { viewMenu: true })).toEqual([])
 })
 
 // A phone's header has no pan buttons or scroll-zoom toggle, so the room they

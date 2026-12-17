@@ -1,6 +1,4 @@
 import { TrackSelector as TrackSelectorIcon } from '@jbrowse/core/ui/Icons'
-import ViewMenuButton from '@jbrowse/core/ui/ViewMenuButton'
-import { getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import CenterFocusStrongIcon from '@mui/icons-material/CenterFocusStrong'
 import PhotoCamera from '@mui/icons-material/PhotoCamera'
@@ -32,9 +30,6 @@ const Controls = observer(function Controls({
   const { classes } = useStyles()
   return (
     <div className={classes.controls}>
-      {getSession(model).viewTitleBars === false ? (
-        <ViewMenuButton menuItems={() => model.menuItems()} />
-      ) : null}
       <IconButton
         onClick={() => {
           model.zoomOutButton()

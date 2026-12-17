@@ -1,7 +1,5 @@
 import ControlRow from '@jbrowse/core/ui/ControlRow'
 import ScrollZoomToggle from '@jbrowse/core/ui/ScrollZoomToggle'
-import ViewMenuButton from '@jbrowse/core/ui/ViewMenuButton'
-import { getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import {
   HeaderSearchBoxRow,
@@ -40,9 +38,6 @@ const Header = observer(function Header({
   return (
     <ControlRow className={classes.header}>
       <div className={classes.buttons}>
-        {getSession(model).viewTitleBars === false ? (
-          <ViewMenuButton menuItems={() => model.menuItems()} />
-        ) : null}
         <ScrollZoomToggle model={model} iconOnly />
         <Tooltip title="Link views (sync scroll/zoom across views)">
           <ToggleButton

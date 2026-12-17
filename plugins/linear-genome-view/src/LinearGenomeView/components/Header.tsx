@@ -1,7 +1,5 @@
 import ControlRow from '@jbrowse/core/ui/ControlRow'
 import ScrollZoomToggle from '@jbrowse/core/ui/ScrollZoomToggle'
-import ViewMenuButton from '@jbrowse/core/ui/ViewMenuButton'
-import { getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import useMeasure from '@jbrowse/core/util/useMeasure'
 import { useMediaQuery } from '@mui/material'
@@ -46,7 +44,6 @@ const Controls = observer(function Controls({
   // row
   const [ref, { width }] = useMeasure('width')
   const highlighted = highlightedDisplays(model)
-  const viewMenu = getSession(model).viewTitleBars === false
   // headless Chrome matches `(pointer: none)` and no `any-pointer`, so a test
   // for the absence of a fine pointer read every figure capture as a phone
   const touch = useMediaQuery('(pointer: coarse)', {
@@ -56,12 +53,10 @@ const Controls = observer(function Controls({
     width,
     searchBoxPx: searchBoxWidth(model.coarseVisibleLocStrings),
     clearHighlight: highlighted.length > 0,
-    viewMenu,
     touch,
   })
   return (
     <ControlRow className={classes.headerBar} ref={ref}>
-      {viewMenu ? <ViewMenuButton menuItems={() => model.menuItems()} /> : null}
       <HeaderTrackSelectorButton
         model={model}
         indent={fit.trackSelectorIndent}
