@@ -6,9 +6,9 @@ own apex 3' RNA-seq.
 
 Carriers are pooled, not split by copies: the three-copy rows' median sits
 below the two-copy rows', so bars per copy number would invite a dosage
-reading the data contradict. Each row names its M9 call, and a non-carrier
-with the derived M9 is called out, since M9 was once credited with the
-effect the duplication carries.
+reading the data contradict. A non-carrier with the derived M9 is called
+out by name, since M9 was once credited with the effect the duplication
+carries.
 
 The control, Solyc03g114920, ends 1.6 kb before the duplication starts and is
 the best expressed gene beside it, so a carrier's extra SlKLUH shows against
@@ -83,7 +83,7 @@ for ax, (gene, title) in zip(axes, genes):
     ax.margins(y=0.02)
 axes[0].set_yticks([y[a] for a in rows])
 axes[0].set_yticklabels(
-    [f"{a}  M9 {m9[a]['m9']}" + ("  (one copy)" if a in callouts else "") for a in rows], fontsize=9,
+    [a + ("  (one copy, derived M9)" if a in callouts else "") for a in rows], fontsize=9,
 )
 for label, a in zip(axes[0].get_yticklabels(), rows):
     if a in callouts:
@@ -111,11 +111,11 @@ lines.append(
     + ", ".join(f"{a} {median[a][genes[0][0]]:.0f}" for a in sorted(callouts))
     + " cpm SlKLUH"
 )
+# one line: the medians, the n and the method go in the caption, from what
+# this prints
 fig.suptitle(
-    "SlKLUH apex expression, carriers of the fw3.2 duplication against non-carriers\n"
-    "(Alonge et al. 2020 Fig. 5C, from its apex 3' RNA-seq; copies called from read depth;\n"
-    "bars, the median of an accession's replicates; dots, each replicate)\n" + "\n".join(lines),
-    fontsize=9.5, x=0.01, ha="left",
+    "SlKLUH apex expression: carriers of the fw3.2 duplication against non-carriers",
+    fontsize=10.5, x=0.01, ha="left",
 )
 fig.tight_layout()
 fig.savefig(png, dpi=200)

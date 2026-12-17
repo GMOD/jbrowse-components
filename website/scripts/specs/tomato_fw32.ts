@@ -2,7 +2,7 @@ import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { lgvSession } from '../screenshot-spec-helpers.ts'
 
-import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
+import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
 // built by scripts/build_tomato_fw32_depth.sh and build_tomato_fw32_lanes.sh
 const CONFIG = 'https://jbrowse.org/demos/tomato/config.json'
@@ -13,6 +13,16 @@ const DUPLICATION = {
   end: 59_256_861,
   assemblyName: 'SL4.0',
 }
+
+const depthCallout = (row: string, text: string): Annotation => ({
+  type: 'text',
+  text,
+  fontSize: 18,
+  leader: true,
+  anchor: { trackId: 'SL4.0-fw32_depth', row, loc: 'SL4.0ch03:59,250,000' },
+  dx: 260,
+  dy: 0,
+})
 
 export const tomatoFw32Specs: ScreenshotSpec[] = [
   {
@@ -30,6 +40,17 @@ export const tomatoFw32Specs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     viewportWidth: 1400,
     viewportHeight: 1150,
+    annotations: [
+      {
+        type: 'text',
+        text: 'SlKLUH',
+        fontSize: 18,
+        leader: true,
+        anchor: { trackId: 'SL4.0-ITAG4.0', feature: 'Solyc03g114940.3' },
+        dx: 0,
+        dy: 40,
+      },
+    ],
   },
   {
     mode: 'url',
@@ -37,17 +58,18 @@ export const tomatoFw32Specs: ScreenshotSpec[] = [
     url: lgvSession(CONFIG, {
       assembly: 'SL4.0',
       loc: 'SL4.0ch03:59,150,001-59,315,000',
-      highlight: [{ ...DUPLICATION, color: 'rgba(35,112,205,0.08)' }],
-      tracks: [
-        { trackId: 'SL4.0-ITAG4.0', height: 130 },
-        'SL4.0-lin360_pi_ratio_10000',
-        'SL4.0-fw32_depth',
-      ],
+      tracks: [{ trackId: 'SL4.0-ITAG4.0', height: 130 }, 'SL4.0-fw32_depth'],
     }),
     readySelector: displayPainted('wiggle-display'),
     readyTimeout: 180000,
     viewportWidth: 1400,
-    viewportHeight: 1800,
+    viewportHeight: 1660,
+    // the rows' own shade says copies, so the callouts name the two ends of it
+    // over the duplication, from the right flank
+    annotations: [
+      depthCallout('AilsaCraig', 'darkest: three copies'),
+      depthCallout('BGV006454', 'palest: one copy'),
+    ],
   },
   {
     mode: 'url',
@@ -68,5 +90,20 @@ export const tomatoFw32Specs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1400,
     viewportHeight: 460,
+    annotations: [
+      {
+        type: 'text',
+        text: 'fw3.2, inside sweep IS054',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'SL4.0-lin360_sweeps',
+          loc: `${DUPLICATION.refName}:${DUPLICATION.start + 1}-${DUPLICATION.end}`,
+          fracY: 0.5,
+        },
+        dx: -250,
+        dy: 70,
+      },
+    ],
   },
 ]

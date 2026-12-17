@@ -1,13 +1,7 @@
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
-import {
-  GRAPH_DRAWN,
-  cutNear,
-  graphAndLanesDrawn,
-  graphTrack,
-  local,
-} from './graph-fixtures.ts'
+import { GRAPH_DRAWN, cutNear, graphTrack, local } from './graph-fixtures.ts'
 import { pageTrack } from './pageTrack.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
@@ -184,13 +178,10 @@ function threadsSpec({
           id: `${name.replace('/', '-')}-lgv`,
           assembly: 'ce11',
           loc,
+          // the lanes above the copy are worm_sup35_lanes' own figure, so
+          // the threads stand alone under the genes
           tracks: [
             { trackId: worm.genes, height: geneHeight },
-            {
-              trackId: WALK_TRACK.trackId,
-              type: 'MultiWaySyntenyDisplay',
-              height: 290,
-            },
             graphTrack(WALK_COPY_TRACK.trackId, {
               layout: { mode: 'force', spread },
               walks: [
@@ -208,32 +199,31 @@ function threadsSpec({
         },
       ],
     }),
-    readySelector: `body:has(${GRAPH_DRAWN}) [data-testid$="-${WALK_TRACK.trackId}"] ${displaySettled('multiway-synteny-display')}`,
+    readySelector: GRAPH_DRAWN,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 590 + geneHeight + graphHeight,
+    viewportHeight: 300 + geneHeight + graphHeight,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
     ...(annotations ? { annotations } : {}),
   }
 }
 
-// The graph, then the reference's genes over the lanes, so the two rows of gene
-// glyphs line up.
+// The lanes alone: their reference lane carries AGIS-1.0's genes, and the
+// callouts name PSTOL1 where each lane draws it, at a fraction of the track
+// (lanes of laneHeight each under the reference's).
 function riceLanesSpec({
   name,
   loc,
   lanes,
-  graphSpan,
-  graphHeight = 260,
   laneHeight = 120,
+  annotations,
 }: {
   name: string
   loc: string
   lanes: string[]
-  graphSpan: number
-  graphHeight?: number
   laneHeight?: number
+  annotations?: Annotation[]
 }): ScreenshotSpec {
   return {
     mode: 'url',
@@ -246,13 +236,6 @@ function riceLanesSpec({
           assembly: rice.assembly,
           loc,
           tracks: [
-            graphTrack(rice.graph, {
-              layout: { mode: 'force', spread: 'compress' },
-              nodes: { encoding: { color: { field: 'position' } } },
-              height: graphHeight,
-              data: { limits: { bp: cutNear(graphSpan) } },
-            }),
-            { trackId: rice.genes, height: 60 },
             {
               trackId: RICE_LANES,
               rows: { kept: lanes },
@@ -262,11 +245,12 @@ function riceLanesSpec({
         },
       ],
     }),
-    readySelector: graphAndLanesDrawn(RICE_LANES),
+    readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 300000,
     viewportWidth: 1400,
-    viewportHeight: 400 + graphHeight + laneHeight * (lanes.length + 1),
+    viewportHeight: 300 + laneHeight * (lanes.length + 1),
     tooltip: 'hide',
+    ...(annotations ? { annotations } : {}),
   }
 }
 
@@ -283,6 +267,25 @@ const rowCallout = (
   fontSize: 18,
   leader: true,
   anchor: { trackId: species.vcf, loc, row },
+  dx,
+  dy,
+})
+
+// A lane track draws its lanes at fixed heights, so a lane is a fraction of
+// the track; the loc is the reference column the lane's feature sits under.
+const laneCallout = (
+  trackId: string,
+  loc: string,
+  fracY: number,
+  text: string,
+  dx: number,
+  dy: number,
+): Annotation => ({
+  type: 'text',
+  text,
+  fontSize: 18,
+  leader: true,
+  anchor: { trackId, loc, fracY },
   dx,
   dy,
 })
@@ -325,18 +328,14 @@ const SD1_RECORD = 'chr1:39,013,200'
 // insertion whole: a window narrower than the gap draws one flank and names
 // the other "also at"
 const PUP1_LOC = 'chr12:15,760,001-15,980,000'
-const PUP1_SPAN = 220_000
 const RICE_LANES = 'rice_lanes'
 const QSW5_RECORD = 'chr5:5,380,100'
-const CYP28D1_RECORD = 'chr2L:5,211,800'
+// just inside the record's two ends, chr2L:5,210,250-5,212,230
+const CYP28D1_LEFT = 'chr2L:5,210,350'
+const CYP28D1_RIGHT = 'chr2L:5,212,100'
 const PEEL1_RECORD = 'chrI:2,348,000'
-// staggered along the record, one per row, so the four heads do not overlap
-const SUP35_ROW_ENDS = {
-  ECA36: 'chrIII:11,126,000',
-  XZ1516: 'chrIII:11,123,000',
-  ECA396: 'chrIII:11,120,000',
-  DL238: 'chrIII:11,117,000',
-}
+// just inside the record's left edge, so each head lands beside its row's name
+const SUP35_EDGE = 'chrIII:11,104,600'
 const GLC1_EDGE = 'chrV:16,211,700'
 const PLG1_RECORD = 'chrIII:8,857,000'
 const SUP35_LANES = ['celegans_minigraph_walks', 'celegans_strains_vs_ce11']
@@ -350,9 +349,13 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   locusSpec({
     name: 'pangenome/rice_sd1',
     species: rice,
-    loc: 'chr1:39,008,001-39,020,000',
+    // SD1 and its records alone: the 237 bp record at 39,009,400, which most
+    // assemblies carry, stays out of the window
+    loc: 'chr1:39,011,001-39,017,000',
     sortAt: 39_013_200,
-    graphSpan: 12_000,
+    graphSpan: 6_000,
+    // the callouts decode the blue; the key's "<X:2>" names one cell
+    hideKey: true,
     annotations: [
       geneCallout(rice, 'LOC4325003', 'SD1'),
       rowCallout(rice, SD1_RECORD, 'IR64', 'sd1-d, a 383 bp deletion', 300),
@@ -370,6 +373,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     loc: 'chr5:5,374,001-5,390,000',
     sortAt: 5_380_000,
     graphSpan: 16_000,
+    // the key names alleles by their length against AGIS-1.0 (the 950 bp
+    // deletion reads "262 bp longer"); the callouts name them by deletion
+    hideKey: true,
     annotations: [
       geneCallout(rice, 'LOC4338011', 'qSW5'),
       rowCallout(rice, QSW5_RECORD, 'Kasalath', 'no deletion', 300),
@@ -398,7 +404,24 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     name: 'pangenome/rice_pup1',
     loc: PUP1_LOC,
     lanes: ['IR64', 'Kasalath', 'PI653432'],
-    graphSpan: PUP1_SPAN,
+    annotations: [
+      laneCallout(
+        RICE_LANES,
+        'chr12:15,863,000',
+        0.67,
+        "PSTOL1, in Kasalath's own sequence",
+        220,
+        -40,
+      ),
+      laneCallout(
+        RICE_LANES,
+        'chr12:15,843,000',
+        0.97,
+        "PI653432's PSTOL1",
+        220,
+        -30,
+      ),
+    ],
   }),
   // ALEN 1978 (dm6), then 12748 (Canton-S_A1's form), 7257, 17241
   // (BOG1_A2's), 40016 (BER1_B1's), 8042 (RVC3_B4's), 5256. In the walk
@@ -411,17 +434,12 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     sortAt: 5_210_500,
     graphSpan: 20_000,
     annotations: [
-      rowCallout(
-        fly,
-        CYP28D1_RECORD,
-        'Canton-S_A1',
-        'A1, 11 kb longer',
-        -420,
-        -10,
-      ),
-      rowCallout(fly, CYP28D1_RECORD, 'BOG1_A2', 'A2, 15 kb longer', -420, -10),
-      rowCallout(fly, CYP28D1_RECORD, 'BER1_B1', 'B1, 38 kb longer', -420, 40),
-      rowCallout(fly, CYP28D1_RECORD, 'RVC3_B4', 'B4, 6.1 kb longer', -420, 90),
+      // heads on the record's left edge, B4's on its right, as BER1_B1 and
+      // RVC3_B4 are adjacent rows
+      rowCallout(fly, CYP28D1_LEFT, 'Canton-S_A1', 'A1, 11 kb longer', -300),
+      rowCallout(fly, CYP28D1_LEFT, 'BOG1_A2', 'A2, 15 kb longer', -300, -15),
+      rowCallout(fly, CYP28D1_LEFT, 'BER1_B1', 'B1, 38 kb longer', -300, 30),
+      rowCallout(fly, CYP28D1_RIGHT, 'RVC3_B4', 'B4, 6.1 kb longer', 200, 40),
       graphCallout(
         fly,
         'ins:13610:15668:13612+',
@@ -498,6 +516,17 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       geneCallout(worm, 'plg-1', 'plg-1'),
       graphCallout(worm, '37378+', 'Cer1, 8.9 kb, in N2', 200, -60),
+      // the edge past the Cer1 runs under its node; the app labels it with
+      // the 8.9 kb it skips
+      {
+        type: 'text',
+        text: 'the plugging strains skip it',
+        fontSize: 18,
+        leader: true,
+        anchor: { trackId: worm.graph, graphNode: '37378+', dy: 70 },
+        dx: 120,
+        dy: 60,
+      },
       rowCallout(worm, PLG1_RECORD, 'CB4856', 'strains without it', 200),
       rowCallout(worm, PLG1_RECORD, 'AB1', "strains with N2's Cer1", 200),
     ],
@@ -525,7 +554,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
               // Graph settings → Haplotypes: the track's lanes alone leave
               // MY2693 out of the cut, and a tube map draws every path cut
               data: { haplotypes: ['ce11#1', 'MY2693#1'] },
-              height: 220,
+              height: 170,
             }),
             { trackId: 'celegans_my2693_illumina', height: 170 },
             { trackId: 'celegans_my2693_hifi', height: 170 },
@@ -536,9 +565,28 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     readySelector: GRAPH_DRAWN,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 1000,
+    viewportHeight: 950,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
+    // the Cer1 is ce11's chrIII:8,852,595-8,861,463
+    annotations: [
+      laneCallout(
+        'celegans_minigraph_walks',
+        'chrIII:8,857,000',
+        0.6,
+        'MY2693 skips the Cer1',
+        0,
+        25,
+      ),
+      laneCallout(
+        'celegans_my2693_illumina',
+        'chrIII:8,857,000',
+        0.55,
+        'no reads inside; read pairs span it',
+        0,
+        20,
+      ),
+    ],
   },
   // ALEN 36977 (ce11) and ten others; the four shortest, 6,480 to 27,047
   // bp, are DL238's, ECA396's, the one ECA36 and QX1211 share, and XZ1516's.
@@ -557,37 +605,18 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       geneCallout(worm, 'sup-35', 'sup-35'),
       // above the gene rows, clear of fbxa-128 and the isoforms chip
       geneCallout(worm, 'pha-1', 'pha-1', 140, -22),
+      // pills stacked in the grey rows under the block, in row order, so no
+      // two leaders cross
+      rowCallout(worm, SUP35_EDGE, 'ECA36', 'ECA36, QX1211: 15.8 kb', 200, 170),
+      rowCallout(worm, SUP35_EDGE, 'XZ1516', 'XZ1516: 27.0 kb', 200, 190),
+      rowCallout(worm, SUP35_EDGE, 'ECA396', 'ECA396: 10.5 kb', 200, 215),
       rowCallout(
         worm,
-        SUP35_ROW_ENDS.DL238,
+        SUP35_EDGE,
         'DL238',
-        'DL238: 6.5 kb',
-        300,
-        120,
-      ),
-      rowCallout(
-        worm,
-        SUP35_ROW_ENDS.ECA396,
-        'ECA396',
-        'ECA396: 10.5 kb',
-        300,
-        65,
-      ),
-      rowCallout(
-        worm,
-        SUP35_ROW_ENDS.ECA36,
-        'ECA36',
-        'ECA36, QX1211: 15.8 kb',
-        300,
-        -45,
-      ),
-      rowCallout(
-        worm,
-        SUP35_ROW_ENDS.XZ1516,
-        'XZ1516',
-        'XZ1516: 27.0 kb',
-        300,
-        10,
+        'DL238: 6.5 kb, without pha-1',
+        200,
+        245,
       ),
     ],
   }),
@@ -684,6 +713,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
               // the walk track opens as a graph unless told
               ...(i === 0 ? { type: 'MultiWaySyntenyDisplay' } : {}),
               rows: { sort: ['CB4856', 'DL238', 'QX1211'] },
+              // the caption names the red; the key sat over CB4856's lane
+              legend: { show: false },
               height: 290,
             })),
           ],
@@ -695,6 +726,17 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1400,
     viewportHeight: 1080,
     tooltip: 'hide',
+    // DL238's lane, the second under ce11's, has no gene over the loop
+    annotations: SUP35_LANES.map(trackId =>
+      laneCallout(
+        trackId,
+        'chrIII:11,125,000',
+        0.77,
+        'DL238: no sup-35, no pha-1',
+        150,
+        0,
+      ),
+    ),
   },
   // ce11 and three strains through the graph as threads, from the walk file
   // the build writes off each assembly's GAF. ce11 and CB4856 run the loop
@@ -739,6 +781,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       },
     ],
   }),
+  // DL238's 5,578 bp of its own run from 38366, before the loop, to 38391,
+  // after it (probe-graph-nodes.ts)
   threadsSpec({
     name: 'pangenome/worm_sup35_threads',
     loc: 'chrIII:11,100,001-11,145,000',
@@ -747,6 +791,20 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       DL238: 'CAWUDZ010000003.1',
       QX1211: 'CAWUEN010000003.1',
     },
+    annotations: [
+      {
+        type: 'text',
+        text: 'DL238 skips the loop, pha-1 with it',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: WALK_COPY_TRACK.trackId,
+          graphNode: 'ins:38366:5578:38391+',
+        },
+        dx: 0,
+        dy: 90,
+      },
+    ],
   }),
 ]
 
@@ -763,6 +821,8 @@ interface FlyThreadsLocus {
   contigs?: Record<string, string>
   annotations: Annotation[]
   graphHeight?: number
+  // the callset's rows, beside the threads
+  callset?: boolean
 }
 
 const loopCallout = (
@@ -788,9 +848,10 @@ function flyThreadsSpec({
   contigs = {},
   annotations,
   graphHeight = 520,
+  callset = true,
 }: FlyThreadsLocus): ScreenshotSpec {
   const refName = loc.split(':')[0]!
-  const vcfHeight = 40 + 22 * assemblies.length
+  const vcfHeight = callset ? 40 + 22 * assemblies.length : 0
   return {
     mode: 'url',
     name,
@@ -802,12 +863,20 @@ function flyThreadsSpec({
           loc,
           tracks: [
             { trackId: fly.genes, height: 70 },
-            {
-              trackId: fly.vcf,
-              height: vcfHeight,
-              rows: { field: 'haplotype', kept: assemblies, sort: assemblies },
-              sortRowsBy: { refName, pos: sortAt },
-            },
+            ...(callset
+              ? [
+                  {
+                    trackId: fly.vcf,
+                    height: vcfHeight,
+                    rows: {
+                      field: 'haplotype',
+                      kept: assemblies,
+                      sort: assemblies,
+                    },
+                    sortRowsBy: { refName, pos: sortAt },
+                  },
+                ]
+              : []),
             graphTrack(WALKS_TRACK, {
               layout: { mode: 'force' },
               walks: [
@@ -846,6 +915,9 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     loc: 'chr2L:5,200,001-5,220,000',
     sortAt: 5_210_500,
     assemblies: ['Canton-S_A1', 'RVC3_B4', 'BOG1_A2'],
+    // the callset colors its cells by allele and its rows by thread, two
+    // color systems for three rows the threads already show
+    callset: false,
     annotations: [
       loopCallout('ins:13611:10770+', "A1's 10.8 kb and B4's 6.1 kb", 0, -120),
       loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", -110, 60),

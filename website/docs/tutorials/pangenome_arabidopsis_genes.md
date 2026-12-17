@@ -393,7 +393,7 @@ the ribbons of dispensable genes:
 }
 ```
 
-<Figure caption="Chromosome 5 of Col-0, Sq-1, Nyl-7 and Tnz-1, one ribbon per dispensable gene, a gene some of the 27 accessions lack. They gather around the centromere." src="/img/pangenes/chr5_stack.png" />
+<Figure caption="Chromosome 5 of Col-0, Sq-1, Nyl-7 and Tnz-1, one ribbon per dispensable gene, a gene some of the 27 accessions lack. They are densest from about 10 to 16 Mb, around the chromosome's centromere." src="/img/pangenes/chr5_stack.png" />
 
 ## Reproduce it end to end
 

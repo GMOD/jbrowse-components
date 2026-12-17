@@ -4,7 +4,7 @@ import { sessionSpec } from '../screenshot-spec-helpers.ts'
 import { local } from './graph-fixtures.ts'
 import { pageTrack } from './pageTrack.ts'
 
-import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
+import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
 // The grain-width steps of pangenome_rice: Zhao et al. 2011's seed-width scan,
 // the 44K panel and the 3K Rice Genomes at qSW5, built by
@@ -27,6 +27,28 @@ const QSW5 = {
   assemblyName: ASSEMBLY,
   label: 'qSW5',
 }
+
+// The indica scan's lead, Zhao et al.'s id5002721 at chr5:5,384,075, 0-based
+// as sortRowsBy reads it. In the 44K panel its alt allele marks the wider
+// indica seeds (the 47 alt rows with a width are all 2.6 mm or more, 34 of
+// them 3.0 or more; 26 of the 27 ref rows are under 3.0); in the 3K indica, 485 of 571 alt rows carry DEL1+IN1 and 542 of
+// 574 ref rows GSE5.
+const LEAD_POS = 5_384_074
+
+const callout = (
+  anchor: Annotation['anchor'],
+  text: string,
+  dx: number,
+  dy: number,
+): Annotation => ({
+  type: 'text',
+  text,
+  fontSize: 18,
+  leader: true,
+  anchor,
+  dx,
+  dy,
+})
 
 const scan = pageTrack(DOC, 'rice_gwas_seedwidth')
 const indicaScan = pageTrack(DOC, 'rice_gwas_seedwidth_indica')
@@ -58,6 +80,14 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('mark-display'),
     readyTimeout: 120000,
     viewportHeight: 580,
+    annotations: [
+      callout(
+        { trackId: 'rice_gwas_seedwidth', loc: 'chr5:5,416,519', fracY: 0.15 },
+        "qSW5: each scan's highest peak",
+        120,
+        10,
+      ),
+    ],
   },
   {
     mode: 'url',
@@ -69,18 +99,46 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: ASSEMBLY,
           loc: 'chr5:5,180,001-5,600,000',
-          highlight: [QSW5],
           tracks: [
             { trackId: GENES, height: 60 },
             { trackId: 'rice_gwas_seedwidth_indica', height: 120 },
-            { trackId: 'rice_gwas_rdp1', height: 420 },
+            {
+              trackId: 'rice_gwas_rdp1',
+              height: 600,
+              sortRowsBy: { refName: 'chr5', pos: LEAD_POS },
+            },
           ],
         },
       ],
     }),
     readySelector: displayPainted('variant-matrix-display'),
     readyTimeout: 120000,
-    viewportHeight: 895,
+    viewportHeight: 1075,
+    // the rows' seed-width strip is their left edge
+    annotations: [
+      callout(
+        {
+          trackId: 'rice_gwas_seedwidth_indica',
+          loc: 'chr5:5,384,075',
+          fracY: 0.1,
+        },
+        'indica lead SNP',
+        100,
+        0,
+      ),
+      callout(
+        { trackId: 'rice_gwas_rdp1', row: '161', alignX: 'left' },
+        'indica, alt at the lead: wider seeds',
+        60,
+        0,
+      ),
+      callout(
+        { trackId: 'rice_gwas_rdp1', row: '30', alignX: 'left' },
+        'indica, reference: narrower seeds',
+        60,
+        0,
+      ),
+    ],
   },
   {
     mode: 'url',
@@ -94,7 +152,11 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
           loc: 'chr5:5,374,001-5,392,000',
           tracks: [
             { trackId: GENES, height: 50 },
-            { trackId: 'rice_gse5_3k', height: 520 },
+            {
+              trackId: 'rice_gse5_3k',
+              height: 520,
+              sortRowsBy: { refName: 'chr5', pos: LEAD_POS },
+            },
             { trackId: 'rice_gse5_ld', height: 320 },
           ],
         },
@@ -103,5 +165,19 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
     readySelector: `body:has(${displayPainted('ld-display')}) ${displayPainted('variant-display')}`,
     readyTimeout: 180000,
     viewportHeight: 1180,
+    annotations: [
+      callout(
+        { trackId: 'rice_gse5_3k', row: 'B015', alignX: 'left' },
+        'indica, alt at the lead SNP: DEL1+IN1',
+        60,
+        0,
+      ),
+      callout(
+        { trackId: 'rice_gse5_3k', row: 'B079', alignX: 'left' },
+        'indica, reference: GSE5',
+        60,
+        0,
+      ),
+    ],
   },
 ]

@@ -141,7 +141,7 @@ every site; each row under it is a form the other assemblies fall into, with its
 share of them. Pink marks sequence shorter than Micro-Tom's, purple sequence
 longer.
 
-<Figure caption="The tomato page at CSR (LOC101262990). The right-hand pink bar in the CSR-D row is the deletion, in Heinz1706, M82, TS-60, TS-9 and VF36; the boxed button opens the window in JBrowse." src="/img/pangenome/genomes_tomato_csr.png" />
+<Figure caption="The tomato page at CSR (LOC101262990). The CSR-D row's 1.4 kb deletion, which Heinz1706, M82, TS-60, TS-9 and VF36 carry, is called out; the boxed button opens the window in JBrowse." src="/img/pangenome/genomes_tomato_csr.png" />
 
 ## Draw CSR's bubble as a force-directed graph
 
@@ -226,7 +226,7 @@ Type `chr11:60,714,601-60,721,000` into the location box and turn on the gene
 track, the bubbles and the graph track, which draws the window as a
 force-directed graph.
 
-<Figure caption="CSR (LOC101262990) under Micro-Tom's RefSeq genes and the bubbles. On the graph, a line's thickness counts the walks along it: the thick green arc over the 3' end of CSR is Micro-Tom's sequence, and the thinner line under it is the shorter path the CSR-D assemblies take." src="/img/pangenome/tomato_csr_graph.png" />
+<Figure caption="CSR (LOC101262990) on the graph. The thick arc is the sequence Micro-Tom carries at CSR's 3' end; the CSR-D assemblies leave it for the thin path beneath, through the 22 bp they hold in its place. A line's thickness counts the walks along it." src="/img/pangenome/tomato_csr_graph.png" />
 
 ## Stack four assemblies at CSR, each aligned to the next
 
@@ -308,7 +308,7 @@ copy:
 }
 ```
 
-<Figure caption="CSR in Micro-Tom, TS-623, Heinz1706 and M82, each aligned to the row below by minimap2. The white wedge between TS-623 and Heinz1706 is the CSR-D deletion at the 3' end of CSR (LOC101262990), and Liftoff's CSR on Heinz1706 and M82 is shorter than on Micro-Tom and TS-623." src="/img/multiway_synteny/tomato_csr_stack.png" />
+<Figure caption="CSR in Micro-Tom, TS-623, Heinz1706 and M82, each aligned to the row below by minimap2. The white wedge between TS-623 and Heinz1706 is the CSR-D deletion at CSR's 3' end, so Liftoff's CSR on Heinz1706 and M82 is shorter than on Micro-Tom and TS-623." src="/img/multiway_synteny/tomato_csr_stack.png" />
 
 ## Count SlKLUH copies at fw3.2
 
@@ -319,17 +319,13 @@ that raises their expression (Figure 5C) and fruit weight. We take _SlKLUH_ to
 be RefSeq's LOC101258933, which RefSeq describes as cytochrome P450 78A5-like
 (KLUH is CYP78A5); _ABCB21_ and LOC101258639 sit beside it.
 
-- Type `chr3:61,640,001-61,680,000` into the location box, with the same three
-  tracks on.
-
-<Figure caption="SlKLUH (LOC101258933) on Micro-Tom. Two thin walks leave Micro-Tom's path at the left of the window and run past the pane's lower edge: sequence a few assemblies have there and Micro-Tom lacks." src="/img/pangenome/tomato_fw32_graph.png" />
-
-The copies read best as lanes under one genome. The track **fw3.2 in wild,
-cherry and cultivated tomato assemblies, each aligned to SL4.0 (minimap2)**
-aligns ten assemblies' stretch at fw3.2 to Heinz 1706 (SL4.0), with each copy of
-the unit chained on its own, so a lane with two copies sends two ribbons to
-SL4.0's one. A box on each lane marks a copy of the unit. Open the track as
-multi-way lanes under SL4.0's genes:
+On the graph, at `chr3:61,640,001-61,680,000`, the extra copies are long walks
+through sequence Micro-Tom lacks. They read best as lanes under one genome. The
+track **fw3.2 in wild, cherry and cultivated tomato assemblies, each aligned to
+SL4.0 (minimap2)** aligns ten assemblies' stretch at fw3.2 to Heinz 1706
+(SL4.0), with each copy of the unit chained on its own, so a lane with two
+copies sends two ribbons to SL4.0's one. A box on each lane marks a copy of the
+unit. Open the track as multi-way lanes under SL4.0's genes:
 
 ```json live config=https://jbrowse.org/demos/tomato/config.json
 {
@@ -350,7 +346,7 @@ multi-way lanes under SL4.0's genes:
 The track's display sets `laneGeneTracks` to `["{assembly}-fw32_copies"]`, so
 each lane draws the copies found on its own assembly as its boxes.
 
-<Figure caption="fw3.2 on Heinz 1706 (SL4.0) above ten tomato assemblies as multi-way lanes, wild S. pimpinellifolium first and the four M82 assemblies last. Each box is a copy of the unit holding SlKLUH; ribbons fan from SL4.0's one copy to a lane's two or three." src="/img/pangenome/tomato_fw32_lanes.png" />
+<Figure caption="fw3.2 on Heinz 1706 (SL4.0) above ten assemblies as lanes. Each box is a copy of the unit holding SlKLUH: the wild and cherry assemblies hold one, TS-60 and VF36 two, and the M82 assemblies three, two, one and one, their ribbons fanning from SL4.0's one copy." src="/img/pangenome/tomato_fw32_lanes.png" />
 
 ## Count STM3 copies at sb1
 
@@ -362,13 +358,10 @@ and _ej2_<sup>W</sup>. We take _STM3_ to be RefSeq's LOC101259089, the SOC1-like
 MADS-box gene next to _TM3_ (LOC544075), whose copies sit 22.5 kb apart in the
 M82 assembly, as Alonge et al. report for _STM3_.
 
-- Type `chr1:81,276,001-81,316,000` into the location box, with the same three
-  tracks on.
-
-<Figure caption="STM3 (LOC101259089) and TM3 (LOC544075) on Micro-Tom. On the graph, two long walks leave Micro-Tom's path through sequence it lacks." src="/img/pangenome/tomato_sb1_graph.png" />
-
-The session below stacks Micro-Tom over TS-60, M82 and Heinz1706, with each
-assembly's copies of _STM3_ as gene models on its row:
+On the graph, at `chr1:81,276,001-81,316,000`, two walks of about 45 kb leave
+Micro-Tom's path through sequence it lacks. The session below stacks Micro-Tom
+over TS-60, M82 and Heinz1706, with each assembly's copies of _STM3_ as gene
+models on its row:
 
 ```json session config=test_data/tomato_sv_loci/config.json
 {
@@ -529,8 +522,7 @@ and draws the group and M9 as columns beside the labels:
 The hosted track, **Short-read depth at fw3.2 over each accession's flanks:
 copies per haplotype**, carries the same display over 67 accessions, with each
 row's depth ratio and its reads over M9 per allele as a subtitle (`64A` is 64
-reads of A). Open it on SL4.0 under ITAG4.0's genes and **Nucleotide diversity,
-big-fruited over S. pimpinellifolium (Lin 2014, log2, 10 kb windows)**:
+reads of A). Open it on SL4.0 under ITAG4.0's genes:
 
 ```json live config=https://jbrowse.org/demos/tomato/config.json
 {
@@ -539,18 +531,13 @@ big-fruited over S. pimpinellifolium (Lin 2014, log2, 10 kb windows)**:
       "type": "LinearGenomeView",
       "assembly": "SL4.0",
       "loc": "SL4.0ch03:59,150,001-59,315,000",
-      "tracks": [
-        "SL4.0-ITAG4.0",
-        "SL4.0-lin360_pi_ratio_10000",
-        "SL4.0-fw32_depth"
-      ],
-      "highlight": ["SL4.0ch03:59,206,418-59,256,861"]
+      "tracks": ["SL4.0-ITAG4.0", "SL4.0-fw32_depth"]
     }
   ]
 }
 ```
 
-<Figure caption="fw3.2 on Heinz 1706 in 67 accessions, one depth row each, grouped wild (SP), cherry (SLC) and big-fruited (SLL), the duplication shaded. Darker rows carry more copies; the magenta column marks the derived M9." src="/img/pangenome/tomato_fw32_depth_rows.png" />
+<Figure caption="fw3.2 on Heinz 1706 in 67 accessions, one depth row each, grouped wild (SP), cherry (SLC) and big-fruited (SLL). Over the duplication, a row's depth and shade count its copies: the wild rows hold one, most big-fruited rows two or three. The magenta column marks the derived M9." src="/img/pangenome/tomato_fw32_depth_rows.png" />
 
 Every carrier with an M9 call has the derived M9, and the wild rows carry
 neither. Four one-copy rows have the derived M9 too, Heinz 1706 among them.
@@ -581,7 +568,7 @@ chromosome 3:
 }
 ```
 
-<Figure caption="SL4.0 chromosome 3 under Lin 2014's sweeps, with the diversity ratio of big-fruited over wild tomato below. The shaded band is fw3.2, inside improvement sweep IS054." src="/img/pangenome/tomato_fw32_ch03_sweeps.png" />
+<Figure caption="SL4.0 chromosome 3 under Lin 2014's sweeps, with the diversity ratio of big-fruited over wild tomato below. fw3.2, shaded, sits inside improvement sweep IS054, where big-fruited tomatoes lost diversity." src="/img/pangenome/tomato_fw32_ch03_sweeps.png" />
 
 ## Compare expression in carriers and non-carriers
 

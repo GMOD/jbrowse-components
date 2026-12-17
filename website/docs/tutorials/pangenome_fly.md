@@ -226,7 +226,7 @@ the callset has one multi-allelic record over _Cyp28d1_.
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="Cyp28d1 with the callset sorted at its record over the gene, above the graph track. The callouts name each DSPR founder's allele and how much longer it is than dm6's." src="/img/pangenome/fly_cyp28d1.png" />
+<Figure caption="Cyp28d1 with the callset sorted at its record over the gene, above the graph track. Each DSPR founder called out carries a longer allele than dm6's; most other assemblies share dm6's, grey." src="/img/pangenome/fly_cyp28d1.png" />
 
 ## Find which assemblies lack CHKov1's transposon
 
@@ -259,7 +259,8 @@ others takes a route they skip. Assemblies sharing one route share a color, and
 the key lists them.
 
 - Type `chr2L:5,200,001-5,220,000` and check `dm6`, `Canton-S_A1`, `RVC3_B4` and
-  `BOG1_A2` under **Haplotypes**.
+  `BOG1_A2` under **Haplotypes**, then turn off the callset, whose rows the
+  threads repeat.
 
 <Figure caption="Cyp28d1 with dm6, Canton-S_A1, RVC3_B4 and BOG1_A2 as threads. A1's and B4's threads leave dm6's route at the same node, and A2's takes a loop of its own." src="/img/pangenome/fly_cyp28d1_threads.png" />
 
@@ -267,8 +268,8 @@ Samano et al. (2026) traced the Curved (c¹) wing mutation to a 7.5 kb DM412
 retrotransposon inside an exon of the muscle gene _Strn-Mlck_, which truncates
 its transcript.
 
-- Type `chr2R:15,948,001-15,960,000` and check `dm6`, `BDSC_156` and `BDSC_1282`
-  under **Haplotypes**.
+- Type `chr2R:15,948,001-15,960,000`, check `dm6`, `BDSC_156` and `BDSC_1282`
+  under **Haplotypes** and turn the callset back on.
 
 <Figure caption="Strn-Mlck with dm6, BDSC_156 and BDSC_1282 as threads. BDSC_156's thread alone runs the 7.5 kb loop and returns to the base it left." src="/img/pangenome/fly_strn_mlck_threads.png" />
 

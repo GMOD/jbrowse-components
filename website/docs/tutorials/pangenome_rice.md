@@ -187,12 +187,14 @@ found that the allele from the Taiwanese variety Dee-geo-woo-gen, sd1-d, is a
 names _SD1_ by its gene ID, LOC4325003, and the rice graph page's sd1 example
 opens on it, at `chr1:39,008,001-39,020,000`:
 
+- Type `chr1:39,011,001-39,017,000` into the location box, which holds _SD1_ and
+  the records over it.
 - Right-click the 383 bp record in the callset and pick **Sort rows by genotype
   here**, which moves the assemblies with the deletion to the top.
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record, which starts in exon 1, and the assemblies with the deletion at the top. On the graph track, the callout marks the 383 bp segment sd1-d skips." src="/img/pangenome/rice_sd1.png" />
+<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record, which starts in exon 1: the assemblies with the sd1-d deletion sort to the top, blue. On the graph track, the callout marks the 383 bp segment they skip." src="/img/pangenome/rice_sd1.png" />
 
 ## Tell three grain-width alleles apart at qSW5
 
@@ -275,7 +277,7 @@ Open both scans over the twelve chromosomes: type
 `chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12` into the
 location box.
 
-<Figure caption="The seed-width scans of the whole 44K panel (top) and of its indica accessions (bottom) over the twelve chromosomes, with qSW5 shaded on chr5." src="/img/pangenome/rice_seedwidth_scan.png" />
+<Figure caption="The seed-width scans of the whole 44K panel (top) and of its indica accessions (bottom) over the twelve chromosomes. Both peak highest at qSW5 on chr5, shaded." src="/img/pangenome/rice_seedwidth_scan.png" />
 
 ## Color the 44K panel's genotypes by seed width at qSW5
 
@@ -345,9 +347,13 @@ sparse SNPs fill the window. The track menu's **Color by** lists the samples
 table's columns under Samples, so **Color by → Subpopulation** tints the rows by
 another column. <!-- menu-path-ok -->
 
-Open the indica scan over the panel at `chr5:5,180,001-5,600,000`:
+Open the indica scan over the panel at `chr5:5,180,001-5,600,000`, then sort the
+rows at the scan's lead SNP, chr5:5,384,075:
 
-<Figure caption="qSW5 with the indica scan over the 44K panel, one row per accession, banded by subpopulation and tinted by seed width." src="/img/pangenome/rice_qsw5_panel.png" />
+- Right-click the panel's column that the lead's connector leads to and pick
+  **Sort rows by genotype here**.
+
+<Figure caption="qSW5 with the indica scan over the 44K panel, one row per accession, banded by subpopulation, tinted by seed width at the left and sorted at the indica lead SNP. Indica rows with its alt allele have the wider seeds, mostly red; those with the reference the narrower, yellow and orange." src="/img/pangenome/rice_qsw5_panel.png" />
 
 ## Color the 3K Rice Genomes by their qSW5 allele
 
@@ -440,7 +446,10 @@ indica scan's highest point (`44K_lead_id5002721`):
 
 Open the genes, the 3K rows and the LD triangle at `chr5:5,374,001-5,392,000`:
 
-<Figure caption="qSW5 with the 3K Rice Genomes, one row per accession, banded by subpopulation and tinted by qSW5 allele, over an LD triangle of the indica accessions in which DEL1, IN1 and the 44K lead SNP are named." src="/img/pangenome/rice_gse5_3k.png" />
+- Right-click the 3K record at chr5:5,384,075, the 44K lead SNP, and pick **Sort
+  rows by genotype here**.
+
+<Figure caption="qSW5 with the 3K Rice Genomes, banded by subpopulation, tinted by qSW5 allele at the left and sorted at the 44K lead SNP, over an LD triangle of the indica accessions. Indica rows with the lead's alt allele mostly carry DEL1+IN1 (orange); its r² is 0.73 with DEL1 and 0.87 with IN1." src="/img/pangenome/rice_gse5_3k.png" />
 
 The shares of each allele among the accessions with a call, beside Duan et
 al.'s, come from `rice_gse5.freq.tsv`, which the build script writes. Other
@@ -566,9 +575,10 @@ To open the insertion:
 - Type `chr12:15,760,001-15,980,000` into the location box, which holds the
   insertion point and the bubbles around it.
 - Turn on **Rice assemblies as lanes, aligned to AGIS-1.0 and to the lane
-  above** in the track selector.
+  above** in the track selector, and turn off the graph and gene tracks: the
+  lanes' top row carries AGIS-1.0's genes.
 
-<Figure caption="Pup1 with the graph track over the RefSeq genes and three assemblies as lanes. Kasalath's lane holds a stretch that IR64's lane has no ribbon to, with PSTOL1 inside it, and PI653432's lane, aligned to Kasalath's, has PSTOL1 too. IR64 and AGIS-1.0 have none." src="/img/pangenome/rice_pup1.png" />
+<Figure caption="Pup1 with IR64, Kasalath and PI653432 as lanes under AGIS-1.0. Kasalath's lane holds a stretch that IR64's lane has no ribbon to, with PSTOL1 inside it, and PI653432's lane, aligned to Kasalath's, has PSTOL1 too. IR64 and AGIS-1.0 have none." src="/img/pangenome/rice_pup1.png" />
 
 ## Load the genome, the graph and the bubbles in your own JBrowse
 

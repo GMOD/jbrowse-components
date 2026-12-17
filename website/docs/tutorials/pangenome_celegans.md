@@ -271,7 +271,7 @@ _pha-1_, and ECA36 has a mutated copy.
 - Right-click the record over _sup-35_ and _pha-1_ and pick **Sort rows by
   genotype here**.
 
-<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. Grey rows match ce11, blue rows have the commonest alt allele and red rows one of the others, whose lengths the callouts give for the four shortest." src="/img/pangenome/worm_sup35_pha1.png" />
+<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. Grey rows match ce11, blue rows have the commonest alt allele and red rows one of the others. The callouts give the four shortest; the shortest, DL238's, lacks pha-1." src="/img/pangenome/worm_sup35_pha1.png" />
 
 The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
 with QX1211. Liu and Zheng (2026) found _pha-1_ split into two short open
@@ -391,10 +391,10 @@ to ce11's.
 - Turn on **C. elegans strains vs ce11 (minimap2 -cx asm20)** below it. Both
   tracks open with a lane each for CB4856, DL238 and QX1211.
 
-<Figure caption="sup-35 and pha-1 with CB4856, DL238 and QX1211 as lanes, read from the walk file (top) and from each assembly's minimap2 alignment (bottom). Each strain's lane draws the genes Liftoff placed on its assembly, red where one is under 95% identical to ce11's." src="/img/pangenome/worm_sup35_lanes.png" />
+<Figure caption="sup-35 and pha-1 with CB4856, DL238 and QX1211 as lanes, read from the walk file (top) and from each assembly's minimap2 alignment (bottom). Both put neither gene on DL238's lane. Each lane draws the genes Liftoff placed on its assembly, red where one is under 95% identical to ce11's." src="/img/pangenome/worm_sup35_lanes.png" />
 
 The walk track also draws each route as a thread through the graph. A copy of
-the track draws the threads below the lanes:
+the track draws the threads:
 
 - Turn off **C. elegans strains vs ce11 (minimap2 -cx asm20)** and the callset.
 - Pick **Track actions → Copy and open track** in the walk file track's menu.
@@ -404,8 +404,9 @@ the track draws the threads below the lanes:
   `CB4856`, `DL238` and `QX1211`.
 - Open **Graph settings...** in the copy's menu and set **Bubble spread** to
   **Compress lengths**.
+- Turn off the walk file track itself, whose lanes the figure above shows.
 
-<Figure caption="The four routes through sup-35 and pha-1 as threads, under the walk file's lanes. ce11's and CB4856's run together around the loop holding both genes, and DL238's passes under it." src="/img/pangenome/worm_sup35_threads.png" />
+<Figure caption="The four routes through sup-35 and pha-1 as threads. ce11's and CB4856's run together around the loop holding both genes, and DL238's passes under it." src="/img/pangenome/worm_sup35_threads.png" />
 
 Threads drawn side by side pass through the same segments, and a thread that
 leaves the others passes through segments they skip. DL238's thread skips every
@@ -419,7 +420,7 @@ its place:
   **Bandage graph**, which draws every segment. Threads fold the short ones into
   one line.
 
-<Figure caption="peel-1 and zeel-1 with CB4856, DL238 and QX1211 as lanes over the Bandage graph. ce11's line alone runs through both genes, and the three strains share one path beneath it." src="/img/pangenome/worm_peel1_threads.png" />
+<Figure caption="peel-1 and zeel-1 on the Bandage graph of ce11, CB4856, DL238 and QX1211. ce11's line alone runs through both genes, and the three strains shown share one path beneath it." src="/img/pangenome/worm_peel1_threads.png" />
 
 ### Lift ce11's genes onto each strain {#lane-genes}
 
@@ -492,7 +493,7 @@ in the callset.
 - Right-click the record over _plg-1_ and pick **Sort rows by genotype here**.
 - Choose **Rows → Per sample**.
 
-<Figure caption="plg-1 with the callset sorted at the record over the Cer1, one row per strain: grey rows share N2's Cer1, blue rows lack it. On the graph track, the callout marks the Cer1, the arc over the short path the plugging strains take." src="/img/pangenome/worm_plg1.png" />
+<Figure caption="plg-1 with the callset sorted at the record over the Cer1, one row per strain: grey rows share N2's Cer1, blue rows lack it. On the graph, the Cer1 is the arc; the plugging strains take the edge beneath it, which the graph labels with the 8.9 kb it skips." src="/img/pangenome/worm_plg1.png" />
 
 To check one plugging strain against its own sequencing data, load MY2693's
 Illumina and PacBio HiFi reads aligned to all of ce11, so that reads from Cer1
@@ -558,7 +559,7 @@ with the reads:
 - Beside **Layout** in its key, open **more** and pick **Tube map on
   reference**.
 
-<Figure caption="plg-1 with ce11's and MY2693's paths as tubes on ce11's coordinates, above MY2693's Illumina and HiFi reads. The long box on ce11's tube is N2's Cer1." src="/img/pangenome/worm_plg1_reads.png" />
+<Figure caption="plg-1 with ce11's and MY2693's paths as tubes on ce11's coordinates, above MY2693's Illumina and HiFi reads. The long box on ce11's tube is N2's Cer1: MY2693's tube passes beneath it, and its reads stop at the Cer1's ends, with read pairs and arcs joining them." src="/img/pangenome/worm_plg1_reads.png" />
 
 MY2693's tube passes beneath the Cer1's segment without entering it, from one
 end to the other, where the reads' coverage stops and starts again and the
