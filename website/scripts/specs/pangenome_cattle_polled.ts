@@ -160,6 +160,38 @@ function trioFigure(name: string, loc: string) {
 
 const SIRE = 'bovine_polled_ont_HF964'
 const DAM = 'bovine_polled_ont_HF963'
+const CALF = 'bovine_polled_ont_HF962'
+
+// One pill over the dam's reads, its leader on hers and an arrow on to the
+// calf's, at the locus where the sire's split reads stop.
+function damAndCalf(loc: string, dx: number, view?: number): Annotation[] {
+  const at = (trackId: string, fracY: number) => ({
+    ...(view === undefined ? {} : { view }),
+    trackId,
+    loc,
+    fracY,
+  })
+  return [
+    {
+      ...callout(
+        'Dam and calf: reads run straight through',
+        at(DAM, 0.6),
+        dx,
+        75,
+      ),
+      maxWidth: 380,
+    },
+    {
+      type: 'arrow',
+      fromAnchor: {
+        ...at(DAM, 0.6),
+        dx: dx > 0 ? dx - 120 : dx + 120,
+        dy: 100,
+      },
+      anchor: at(CALF, 0.55),
+    },
+  ]
+}
 
 export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
   haplotypeFigure(
@@ -175,7 +207,7 @@ export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
           alignX: 'center',
           alignY: 'top',
         },
-        260,
+        -260,
         -120,
       ),
       callout(
@@ -230,30 +262,22 @@ export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
   ),
   {
     ...trioFigure('pangenome/bovine_polled_trio', SEGMENT_WINDOW),
-    // The segment runs 2,629,116-2,709,243; `sort: 'split'` puts the sire's
+    // The segment runs 2,629,116-2,709,243; `facet: 'split'` puts the sire's
     // split reads in his top rows.
     annotations: [
       callout(
         'Split reads end here',
-        { trackId: SIRE, loc: 'chr1:2,709,243', fracY: 0.35 },
+        { trackId: SIRE, loc: 'chr1:2,709,243', fracY: 0.4 },
         -160,
         -25,
       ),
       callout(
         '...and restart here',
-        { trackId: SIRE, loc: 'chr1:2,629,116', fracY: 0.35 },
+        { trackId: SIRE, loc: 'chr1:2,629,116', fracY: 0.4 },
         160,
         45,
       ),
-      {
-        ...callout(
-          'Dam and calf: reads run straight through',
-          { trackId: DAM, loc: 'chr1:2,709,243', fracY: 0.6 },
-          -420,
-          30,
-        ),
-        maxWidth: 380,
-      },
+      ...damAndCalf('chr1:2,709,243', -420),
     ],
   },
   {
@@ -261,22 +285,17 @@ export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
     annotations: [
       callout(
         'Split reads end here',
-        { view: 0, trackId: SIRE, loc: 'chr1:2,709,243', fracY: 0.35 },
+        { view: 0, trackId: SIRE, loc: 'chr1:2,709,243', fracY: 0.4 },
         220,
         -35,
       ),
       callout(
         '...and restart here',
-        { view: 0, trackId: SIRE, loc: 'chr1:2,629,116', fracY: 0.35 },
+        { view: 0, trackId: SIRE, loc: 'chr1:2,629,116', fracY: 0.4 },
         -220,
         45,
       ),
-      callout(
-        "Dam's reads run straight through",
-        { view: 0, trackId: DAM, loc: 'chr1:2,709,243', fracY: 0.6 },
-        330,
-        20,
-      ),
+      ...damAndCalf('chr1:2,709,243', 330, 0),
     ],
   },
 ]

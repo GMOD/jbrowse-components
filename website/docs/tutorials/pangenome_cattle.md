@@ -237,9 +237,7 @@ name	haplotype	animal_alleles	breed	breed_horns
 Holstein RM5804 b	Pf	Pf/p	Holstein	both
 ```
 
-The figures facet on the haplotype column. Neither panel records an animal's
-horns, so `breed_horns` is the breed's standard (polled, horned or both), not
-the animal's. Compress and index each VCF:
+The figures facet on the haplotype column. Compress and index each VCF:
 
 ```bash
 bgzip haplotypes.snp50.vcf
@@ -361,7 +359,7 @@ band hidden:
 Open `chr1:2,400,001-2,790,000`, the core with the flanks where the alleles
 part:
 
-<Figure caption="The same rows at every SNP. The Pf and Pc rows stay grey, the reference's bases, across a stretch wider than the nine markers, while a block of p rows differs from it throughout. Past the Friesian duplication's end, the Pf rows turn blue and the Pc rows stay grey." src="/img/pangenome/bovine_polled_wgs.png" />
+<Figure caption="The same rows at every SNP. The Pf and Pc rows stay grey, the reference's bases, across a stretch wider than the nine markers, while two blocks of p rows, at the top and bottom of p, differ from it throughout. Past the Friesian duplication's end, the Pf rows turn blue and the Pc rows stay grey." src="/img/pangenome/bovine_polled_wgs.png" />
 
 Over the core's 2,616 SNPs, a Pf or Pc haplotype differs from the reference at
 about nine. From 2.74 Mb the Pf haplotypes part from the Pc ones.[^beagle]
@@ -398,8 +396,8 @@ samtools index -c reads.bam
 
 Each animal's reads load as an `AlignmentsTrack`: the coverage band on a fixed 0
 to 60 axis, so that the three animals compare, over the reads themselves, with
-split reads sorted to the top and mismatches left out. Split reads also draw as
-arcs over the coverage, with their counts:
+split reads in a band of their own (`facet: "split"`) and mismatches left out.
+Split reads also draw as arcs over the coverage, with their counts:
 
 ```json addtrack loc=chr1:2,590,001-2,750,000
 {
@@ -414,7 +412,7 @@ arcs over the coverage, with their counts:
   },
   "displayDefaults": {
     "height": 260,
-    "sort": "split",
+    "facet": "split",
     "pileup": { "mark": { "height": 3 }, "mismatches": { "show": false } },
     "coverage": {
       "height": 60,
@@ -432,7 +430,7 @@ horned calf) the same way, with their IDs in place of `HF964` in the `trackId`,
 `(sire, Pf/Pf)` in the `name`. Then open `chr1:2,590,001-2,750,000` with the
 OMIA track above them:
 
-<Figure caption="The sire, dam and calf across the Friesian duplication, coverage over reads. The sire's split reads stop at the segment's end and pick up at its start, the arc joining the two, and his depth about doubles between; the dam's and calf's reads run straight through." src="/img/pangenome/bovine_polled_trio.png" />
+<Figure caption="The sire, dam and calf across the Friesian duplication, coverage over reads. The sire's split reads stop at the segment's end and pick up at its start, the arc joining the two, and his depth about doubles between; the dam's and calf's reads run straight through. The dam's run is partial, at about half the depth: 9.4× over the flanks against the sire's 17.9×." src="/img/pangenome/bovine_polled_trio.png" />
 
 The sire's depth steps up across the segment, as a duplication on both his
 chromosomes predicts. The calf's is flat, with no arc: the chromosome its sire

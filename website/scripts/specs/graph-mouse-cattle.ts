@@ -101,7 +101,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
     // 11 kb further apart than ARS-UCD1.2's.
     annotations: [
       callout(
-        "Angus's extra 11 kb",
+        'Extra 11 kb, in every lane',
         'bovine_lanes_hspa1a',
         'chr23:27,521,000',
         0.34,
@@ -161,7 +161,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
           loc: 'chr5:98,600,000',
         },
         dx: 260,
-        dy: 40,
+        dy: 80,
       },
       callout(
         "Gaur's lane skips both genes",

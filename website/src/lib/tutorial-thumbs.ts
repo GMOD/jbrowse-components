@@ -569,7 +569,7 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     src: 'pangenome/graph_mouse_nnt_halos.png',
     caption:
       'The C57BL/6J Nnt deletion in the mouse strain pangenome, as bubbles and as a graph.',
-    band: [0.62, 0.85],
+    band: [0.58, 0.9],
     xband: [0.3, 0.82],
     position: 'center',
   },
