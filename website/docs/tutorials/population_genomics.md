@@ -272,7 +272,7 @@ called-variant count per window (column 4 of the table π comes from).
 To band the swept window, drag across `chr2R:12,130,000-12,200,000` on the
 scalebar and pick **Highlight region**.
 
-<Figure src="/img/popgen/tajimad_cyp6g1.png" caption="Tajima's D, π and called variants per window across 2R, Cyp6g1 highlighted."/>
+<Figure src="/img/popgen/tajimad_cyp6g1.png" caption="Across the band around Cyp6g1, an insecticide-resistance gene, Tajima's D turns negative and π and the variant count fall well below the flanking windows: the mark of a recent hard sweep."/>
 
 ## Compare In(2L)t genome-wide and within each arrangement {#the-inversion-genome-wide-and-within-each-arrangement}
 
@@ -393,7 +393,7 @@ scales included, as text and applies edits live.
 
 Open `chr2L` alone, with the π ratio track under Fst:
 
-<Figure src="/img/popgen/in2lt_pi_ratio.png" caption="Top: the six dm6 arms with the In(2L)t extent over Fst. Below: chr2L with the log2 π ratio of inverted over standard lines." links="Six arms=popgen/fst_in2lt_2L"/>
+<Figure src="/img/popgen/in2lt_pi_ratio.png" caption="Fst between In(2L)t and standard lines is high on 2L over the inversion and low on every other arm (top; the pale tops are each pixel's highest window). Inside the inversion the inverted lines carry less diversity: the π ratio falls below zero (orange)." links="Six arms=popgen/fst_in2lt_2L"/>
 
 ### Genotype the inversion in each line
 

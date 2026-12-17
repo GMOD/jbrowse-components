@@ -209,6 +209,34 @@ export const ldSpecs: ScreenshotSpec[] = [
         dx: -90,
         dy: 30,
       },
+      // Over LCT the pooled triangle is pale and the European one dark: the
+      // pooled populations' haplotypes break the block up.
+      {
+        type: 'text',
+        text: 'All populations: LD breaks up over LCT',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          trackId: 'kgp_lct_pooled',
+          loc: 'chr2:135,851,076',
+          fracY: 0.2,
+        },
+        dx: 330,
+        dy: 30,
+      },
+      {
+        type: 'text',
+        text: 'Europeans: one block across LCT',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          trackId: 'kgp_lct_ld',
+          loc: 'chr2:135,851,076',
+          fracY: 0.2,
+        },
+        dx: 330,
+        dy: 30,
+      },
     ],
   },
 
@@ -304,7 +332,8 @@ export const ldSpecs: ScreenshotSpec[] = [
         agLdTrack('CMgam', 'Cameroon, both arrangements segregating (r²)', 340),
         // The legend sets this floor: only this lane has all three karyotype
         // classes, and at 140 it cut 2La/2La off.
-        agKaryotypeTrack('CMgam', 'Cameroon, one row per mosquito', 200, true),
+        // 260: at 200 the 2La/2La band was too short for its facet label.
+        agKaryotypeTrack('CMgam', 'Cameroon, one row per mosquito', 260, true),
         // Both panels share one px-per-bp scale, so the shorter Gabon lane
         // loses only white. The Cameroon panel cannot shrink: its deep half
         // holds the block's apex.
@@ -347,12 +376,12 @@ export const ldSpecs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     // Undersized, the Gabon heterozygotes, the lane's last rows, crop away
     // silently from the picture; the shoot's clip report gives the shortfall.
-    viewportHeight: 1445,
+    viewportHeight: 1505,
     annotations: [
       ...(
         [
-          ['cmgam', 'Cameroon: 2La inversion common, LD spans it'],
-          ['gagam', 'Gabon: 2La inversion rare, no LD block'],
+          ['cmgam', 'Cameroon: LD spans 2La'],
+          ['gagam', 'Gabon: no block over 2La'],
         ] as const
       ).flatMap(([pop, text]) => [
         {
@@ -362,18 +391,35 @@ export const ldSpecs: ScreenshotSpec[] = [
           fromAnchor: { trackId: `ag1000g_2l_${pop}`, dy: -28 },
           anchor: { trackId: `ag1000g_2la_karyotype_${pop}` },
         },
+        // The pill hangs left of 2La over near-zero r²; its arrow points into
+        // the span.
         {
           type: 'text' as const,
           text,
           fontSize: 20,
-          maxWidth: 600,
+          leader: true,
           anchor: {
             trackId: `ag1000g_2l_${pop}`,
-            loc: 'chr2L:4,500,000',
-            fracY: 0.55,
+            loc: 'chr2L:31,000,000',
+            fracY: 0.3,
           },
+          dx: -620,
         },
       ]),
+      // The dark corner at the arm's left end, in both populations.
+      {
+        type: 'text' as const,
+        text: 'Vgsc: LD in both populations',
+        fontSize: 20,
+        leader: true,
+        anchor: {
+          trackId: 'ag1000g_2l_cmgam',
+          loc: 'chr2L:2,400,000',
+          fracY: 0.03,
+        },
+        dx: 330,
+        dy: 40,
+      },
     ],
   },
   // One row per haplotype under the r² triangle computed from them.
@@ -438,14 +484,19 @@ export const ldSpecs: ScreenshotSpec[] = [
     viewportHeight: 1224,
     // Matrix columns aren't genomic, so both cluster pills share one x.
     annotations: [
+      // At 2.5 Mb the five lactase-persistence records draw as one stack;
+      // the pill names the one the page is about, at its own position.
       {
         type: 'text',
-        text: 'LCT/MCM6',
+        text: 'rs4988235',
         fontSize: 20,
         leader: true,
-        // the middle record of the lactase-persistence stack
-        anchor: { trackId: 'hg38-clinvarMain', feature: 'T>C', alignX: 'left' },
-        dx: -60,
+        anchor: {
+          trackId: 'hg38-clinvarMain',
+          loc: 'chr2:135,851,076',
+          fracY: 0.4,
+        },
+        dx: -120,
       },
       {
         type: 'text',
@@ -473,8 +524,12 @@ export const ldSpecs: ScreenshotSpec[] = [
       },
     ],
   },
-  // scripts/build_lct_population_af.sh prints the rs4988235 row the highlighted
-  // bars should match.
+  // scripts/build_lct_population_af.sh prints the rs4988235 row the bars should
+  // match: CEU 0.74, FIN 0.59, PJL 0.26, TSI 0.09, YRI and CHB 0 (read off the
+  // hosted bigWigs). At 14 kb its 1 bp bar was a hairline among dozens of
+  // fixed sites; at 300 bp it is ~5 px and the only common variant in frame.
+  // No ClinVar lane: its five lactase records at 2 bp spacing read as other
+  // alleles of this one.
   {
     mode: 'url',
     name: 'ld/lct_population_af',
@@ -484,27 +539,12 @@ export const ldSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc: 'chr2:135,844,000-135,858,000',
-          highlight: [
-            {
-              refName: 'chr2',
-              start: 135_851_075,
-              end: 135_851_076,
-              assemblyName: 'hg38',
-            },
-          ],
+          loc: 'chr2:135,850,926-135,851,226',
           tracks: [
             {
               trackId: 'hg38-ncbiRefSeqCurated',
               height: 60,
               filter: ['geneLike'],
-            },
-            {
-              trackId: 'hg38-clinvarMain',
-              height: 56,
-              filter: [
-                { field: 'phenotypeList', equal: 'LACTASE PERSISTENCE' },
-              ],
             },
             {
               trackId: 'kgp_lct_population_af',
@@ -513,11 +553,11 @@ export const ldSpecs: ScreenshotSpec[] = [
         },
       ],
     }),
-    viewportHeight: 760,
+    viewportHeight: 700,
     annotations: [
       {
         type: 'text',
-        text: 'rs4988235',
+        text: 'rs4988235: common in Europe',
         fontSize: 18,
         leader: true,
         anchor: {
@@ -525,8 +565,21 @@ export const ldSpecs: ScreenshotSpec[] = [
           row: 'CEU',
           loc: 'chr2:135,851,076',
         },
-        dx: 150,
-        dy: -40,
+        dx: 300,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'Absent in YRI and CHB',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'kgp_lct_population_af',
+          row: 'CHB',
+          loc: 'chr2:135,851,076',
+        },
+        dx: 300,
+        dy: -30,
       },
     ],
   },

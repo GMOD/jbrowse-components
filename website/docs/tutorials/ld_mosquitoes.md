@@ -304,7 +304,7 @@ two features sit inline in the config:
 Open `chr2L` with that track on top and the r² track of each population over the
 karyotype track of the same population.
 
-<Figure src="/img/ld/anopheles_2la.png" caption="Ag1000G arm 2L with the extents of 2La and Vgsc above r² blocks for Cameroon and Gabon."/>
+<Figure src="/img/ld/anopheles_2la.png" caption="Arm 2L in two populations. In Cameroon, where both arrangements of the 2La inversion are common, LD spans the inversion; in Gabon, where almost every mosquito carries the standard arrangement, it does not. The corner at the left is LD near Vgsc, in both."/>
 
 ## Reproduce it end to end
 

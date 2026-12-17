@@ -197,20 +197,21 @@ export const popgenSpecs: ScreenshotSpec[] = [
     readyText: 'Tajima',
     readyTimeout: 90000,
     viewportHeight: 810,
-    // Tajima's D is autoscaled to +3/-2, so the flanks below its zero line at
-    // fracY 0.63 are the emptiest region in the frame and sit beside the dip.
+    // Tajima's D is autoscaled to +3/-2; below its zero line the right flank
+    // holds only short bars, so the pill sits there and points into the dip.
     annotations: [
       {
         type: 'text',
+        text: "Sweep: Tajima's D and π drop",
+        fontSize: 18,
+        leader: true,
         anchor: {
           trackId: 'tajd_all',
-          loc: 'chr2R:12,008,000',
-          fracY: 0.63,
-          alignX: 'left',
+          loc: 'chr2R:12,165,000',
+          fracY: 0.78,
         },
-        text: "Cyp6g1, insecticide resistance. Tajima's D and π both\nfall against the flanking windows: a recent hard sweep.",
-        fontSize: 15,
-        maxWidth: 440,
+        dx: 520,
+        dy: 15,
       },
     ],
   },

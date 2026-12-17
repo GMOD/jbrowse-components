@@ -334,7 +334,7 @@ The pooled triangle is a second `LDTrack` over the table PLINK wrote for
 Open the region the slice covers with the gene, Fst and deCODE tracks and both
 triangles:
 
-<Figure src="/img/ld/lct_sweep_two_scales.png" caption="Top: Fst per variant across chr2. Bottom: two LD triangles at one locus, differing only in which samples went in." links="Wide scan=ld/lct_fst_scan,The two triangles=ld/lct_pooled_vs_panel"/>
+<Figure src="/img/ld/lct_sweep_two_scales.png" caption="Fst between Europeans and everyone else peaks at LCT (top). There, the European haplotypes form one long LD block (bottom triangle), which pooling all the populations breaks up (the triangle above it). Both triangles hold the same variants." links="Wide scan=ld/lct_fst_scan,The two triangles=ld/lct_pooled_vs_panel"/>
 
 The [deCODE map](https://doi.org/10.1126/science.aau1043) is built from
 crossovers counted in sequenced families.
@@ -398,7 +398,7 @@ Cluster the rows by genotype two ways:
   [`runClustering`](/docs/models/treesidebarmixin/) and
   [`clusterRegion`](/docs/models/treesidebarmixin/) model properties
 
-<Figure src="/img/ld/lct_haploblock.png" caption="An LD triangle over the haplotypes it summarises, one row per chromosome, clustered by genotype."/>
+<Figure src="/img/ld/lct_haploblock.png" caption="Clustered by genotype, the lactase-persistence haplotype forms one uniform block of rows across LCT; every other haplotype is a mosaic. Grey lines tie each column to its position under the triangle."/>
 
 ## Draw each population's allele frequency at LCT {#allele-frequency-per-population}
 
@@ -434,7 +434,7 @@ done
 A [`MultiQuantitativeTrack`](/docs/config_guides/quantitative_track) shows the
 six bigWigs as a row each, on one axis from 0 to 1:
 
-```json addtrack loc=chr2:135,844,000-135,858,000
+```json addtrack loc=chr2:135,850,926-135,851,226
 {
   "type": "MultiQuantitativeTrack",
   "trackId": "kgp_lct_population_af",
@@ -488,10 +488,10 @@ six bigWigs as a row each, on one axis from 0 to 1:
 }
 ```
 
-Open it over `chr2:135,844,000-135,858,000`, the stretch of _MCM6_ that holds
-`rs4988235`:
+Open it over `chr2:135,850,926-135,851,226`, the 300 bp of an _MCM6_ intron
+around `rs4988235`:
 
-<Figure src="/img/ld/lct_population_af.png" caption="Alternate allele frequency in the 1000 Genomes populations, a row each on one axis. The highlight marks rs4988235."/>
+<Figure src="/img/ld/lct_population_af.png" caption="The frequency of rs4988235's lactase-persistence allele, one row per population on a 0 to 1 axis: 0.74 in CEU, 0.59 in FIN, 0.26 in PJL, 0.09 in TSI, and absent in YRI and CHB."/>
 
 ## Reproduce it end to end
 
