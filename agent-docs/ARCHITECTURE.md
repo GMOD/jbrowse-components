@@ -58,10 +58,7 @@ leaf utils, and the product-assembly libs) → `plugins/*` (+ `example-plugins/*
 same tier) → `products/*` (web, desktop, cli, the embedded React components,
 img, capture).
 
-Dependencies run **down** this list; `scripts/workspaceLayering.test.ts` records
-the upward exceptions and fails a new or stale one. **No plugin ships a
-dependency on a product.** Test-only edges are allowed onto `@jbrowse/web` alone,
-which is where `createTestSession` lives.
+Dependencies run **down** this list (`scripts/workspaceLayering.test.ts`).
 
 ## The state tree
 
@@ -146,17 +143,8 @@ in the root `CLAUDE.md`.
 Every display's appearance settings are the same few objects, spelt as
 Vega-Lite spells them
 ([ADR-238](architecture-decision-records/adr-238-every-display-speaks-vega-lite.md)):
-
-| Object | Says | Read through |
-| --- | --- | --- |
-| `encoding.color` | unset, a constant `value`, or a `field` through a `scale`, with its `legend` | `colorEncodingOf` (display-kit) |
-| `encoding.y` | the plotted value's `field`, its `scale`, `axis` and `rules` | `ScoreScaleMixin` (wiggle-core) |
-| `facet` | the `field` that splits features into sections, their `sort` and the `hidden` ones | `FacetWritesMixin`, `groupKeyComparator` |
-| `rows` | a row display's row set, order, labels, tree, row colors and row height | `TreeSidebarMixin`, `RowHeightMixin` |
-| `filter` | a list of field predicates, compiled to typed compares before the loop | `compilePredicates` (core) |
-| `transform`, `marks` | the mark display's steps and layers: what is derived, and which shape draws it | `runTransforms`, `encodeFeatures`, `createMarkBackend` |
-
-Every surface (menu, legend, axis, "Edit plot...", the agent API's `plot`,
+`encoding.color`, `encoding.y`, `facet`, `rows`, `filter`, `transform` and
+`marks`. Every surface (menu, legend, axis, "Edit plot...", the agent API's `plot`,
 `jbrowse validate`, a share link, SVG export) reads that one object, so a display
 that spells a concept its own way is the bug. A display's grammar settings
 together are its `plot`
@@ -186,3 +174,16 @@ export reuses it, so the GPU path is an accelerator over it.
 | Rebasing, landing, pushing, removing a worktree, or whose red it is | [WORKTREES.md](reference/WORKTREES.md) |
 | Seeing, probing or capturing a change in the running app | [DRIVING_THE_APP.md](reference/DRIVING_THE_APP.md) |
 | Measuring performance or bytes | [BENCHMARKING.md](reference/BENCHMARKING.md) |
+| What a host or plugin downloads before anything draws | [EAGER_BUNDLE.md](reference/EAGER_BUNDLE.md) |
+| A resource ceiling, or a symptom that looks like one | [ARCHITECTURAL_LIMITS.md](reference/ARCHITECTURAL_LIMITS.md) |
+| Widening the blocking canvas2d-vs-GPU gate, or judging a GPU picture | [CROSS_BACKEND_GATE.md](reference/CROSS_BACKEND_GATE.md) |
+| An SVG export that hangs, blanks or mislays its key | [SVG_EXPORT.md](reference/SVG_EXPORT.md) |
+| The "region too large" banner and the byte/density gate | [REGION_TOO_LARGE.md](reference/REGION_TOO_LARGE.md) |
+| Loading status and cancellation between worker and UI | [PROGRESS_REPORTING.md](reference/PROGRESS_REPORTING.md) |
+| A refName on either side of the RPC boundary | [REFNAME_NAMESPACES.md](reference/REFNAME_NAMESPACES.md) |
+| A synteny display's tiers and fetch | [SYNTENY_LOD.md](reference/SYNTENY_LOD.md) |
+| `MultiWaySyntenyDisplay`'s lanes | [MULTIWAY_SYNTENY_DISPLAY.md](reference/MULTIWAY_SYNTENY_DISPLAY.md) |
+| `@jbrowse/tables`, the R export and ggjbrowse | [TABLES.md](reference/TABLES.md) |
+| A TypeScript version, a lint rule, the React Compiler or `pnpm autogen` | [TOOLCHAIN.md](reference/TOOLCHAIN.md) |
+| Uploading to jbrowse.org, the figure store, or a hosted dataset | [HOSTING.md](reference/HOSTING.md) |
+| Website prose, captions or a tutorial | [WEBSITE_WRITING.md](reference/WEBSITE_WRITING.md) |
