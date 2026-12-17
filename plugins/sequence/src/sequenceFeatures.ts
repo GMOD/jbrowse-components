@@ -10,13 +10,14 @@ import type { NoAssemblyRegion } from '@jbrowse/core/util/types'
  * The residues behind a sequence adapter, the shape `@gmod/indexedfasta` and
  * `@gmod/twobit` already have: `end` is clamped to the contig, and `undefined`
  * means the file lacks the refName, which is not an error: the adapter answers
- * with no feature.
+ * with no feature. A source that takes no `signal` reads to completion.
  */
 export interface SequenceSource {
   getSequence: (
     refName: string,
     start: number,
     end: number,
+    opts?: { signal?: AbortSignal },
   ) => Promise<string | undefined>
 }
 
@@ -38,7 +39,7 @@ export function sequenceFeatures(
       'Downloading sequence',
       statusCallback,
       async () => {
-        const seq = await source.getSequence(refName, start, end)
+        const seq = await source.getSequence(refName, start, end, { signal })
         checkAbortSignal(signal)
         if (seq) {
           const regionEnd = start + seq.length

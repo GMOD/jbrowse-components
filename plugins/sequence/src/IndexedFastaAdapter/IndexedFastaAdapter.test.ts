@@ -1,8 +1,13 @@
+import { CachedFilehandle } from '@jbrowse/core/util/io'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
 import Adapter from './IndexedFastaAdapter.ts'
 import configSchema from './configSchema.ts'
+
+afterEach(() => {
+  jest.restoreAllMocks()
+})
 
 test('adapter can fetch sequence from volvox.fa', async () => {
   const adapter = new Adapter(
@@ -59,4 +64,40 @@ test('adapter can fetch sequence from volvox.fa', async () => {
     end: 70000,
   })
   expect(await firstValueFrom(features4.pipe(toArray()))).toEqual([])
+})
+
+test('aborting a sequence fetch aborts its FASTA read', async () => {
+  const adapter = new Adapter(
+    configSchema.create({
+      fastaLocation: {
+        localPath: require.resolve('../../test_data/volvox.fa'),
+        locationType: 'LocalPathLocation',
+      },
+      faiLocation: {
+        localPath: require.resolve('../../test_data/volvox.fa.fai'),
+        locationType: 'LocalPathLocation',
+      },
+    }),
+  )
+  const caller = new AbortController()
+  let readSignal: AbortSignal | undefined
+  jest
+    .spyOn(CachedFilehandle.prototype, 'read')
+    .mockImplementation((_length, _position, opts) => {
+      readSignal = opts?.signal
+      return new Promise((_resolve, reject) => {
+        readSignal?.addEventListener('abort', () => {
+          reject(new DOMException('aborted', 'AbortError'))
+        })
+        caller.abort()
+      })
+    })
+
+  await expect(
+    adapter.getSequence(
+      { refName: 'ctgA', start: 0, end: 20000 },
+      { signal: caller.signal },
+    ),
+  ).rejects.toMatchObject({ name: 'AbortError' })
+  expect(readSignal?.aborted).toBe(true)
 })

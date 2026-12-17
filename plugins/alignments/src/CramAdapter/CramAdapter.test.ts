@@ -8,12 +8,17 @@ import { toArray } from 'rxjs/operators'
 
 import Adapter from './CramAdapter.ts'
 import {
+  SequenceAdapter,
   getVolvoxSequenceSubAdapter,
   volvoxReference,
 } from './CramTestAdapters.fixture.ts'
 import configSchema from './configSchema.ts'
 
 const pluginManager = new PluginManager()
+
+afterEach(() => {
+  jest.restoreAllMocks()
+})
 
 function makeAdapter(arg: string) {
   return new Adapter(
@@ -193,6 +198,35 @@ test('getFeatures threads its signal into the cram read as a signal', async () =
   await expect(done).rejects.toMatchObject({ name: 'AbortError' })
 })
 
+test('aborting getFeatures aborts the reference sequence fetch', async () => {
+  const seen: (AbortSignal | undefined)[] = []
+  jest
+    .spyOn(SequenceAdapter.prototype, 'getSequence')
+    .mockImplementation((_region, opts) => {
+      seen.push(opts?.signal)
+      return new Promise((_resolve, reject) => {
+        opts?.signal?.addEventListener('abort', () => {
+          reject(new DOMException('aborted', 'AbortError'))
+        })
+      })
+    })
+  const caller = new AbortController()
+  const pending = firstValueFrom(
+    makeAdapter('../../test_data/volvox-sorted.cram')
+      .getFeatures(
+        { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 20000 },
+        { signal: caller.signal },
+      )
+      .pipe(toArray()),
+  )
+  await until(() => seen.length > 0)
+  expect(seen.every(signal => signal?.aborted === false)).toBe(true)
+
+  caller.abort()
+  await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+  await until(() => seen.every(signal => signal?.aborted))
+})
+
 // CRAM keeps RG in its own data series, resolved through the header, so the
 // tag filter has to read it the way the details panel does
 test('a read-group tag filter keeps only that group', async () => {
@@ -239,10 +273,6 @@ test('an RG tag filter on a CRAM with no read groups keeps no read', async () =>
 })
 
 describe('an abandoned setup', () => {
-  afterEach(() => {
-    jest.restoreAllMocks()
-  })
-
   it('aborts its index read', async () => {
     const reads = hangReadsOf('.crai')
     const adapter = makeAdapter('../../test_data/volvox-sorted.cram')

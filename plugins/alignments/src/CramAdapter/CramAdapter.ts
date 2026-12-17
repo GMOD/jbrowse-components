@@ -96,7 +96,12 @@ export default class CramAdapter extends BaseSamAdapter<CramAdapterConfig> {
     return originalName ?? cramName
   }
 
-  private async seqFetch(seqId: number, start: number, end: number) {
+  private async seqFetch(
+    seqId: number,
+    start: number,
+    end: number,
+    signal?: AbortSignal,
+  ) {
     const sequenceAdapter = await this.getSequenceAdapter()
     if (!sequenceAdapter) {
       throw new Error('no sequenceAdapter available')
@@ -108,11 +113,7 @@ export default class CramAdapter extends BaseSamAdapter<CramAdapterConfig> {
     this.seqIdDecodedAgainst[seqId] = refName
     // @gmod/cram is 0-based half-open since v10, which is what getSequence
     // already takes, so the coordinates pass straight through
-    return sequenceAdapter.getSequence({
-      refName,
-      start,
-      end,
-    })
+    return sequenceAdapter.getSequence({ refName, start, end }, { signal })
   }
 
   private configure() {
@@ -132,8 +133,8 @@ export default class CramAdapter extends BaseSamAdapter<CramAdapterConfig> {
           this.pluginManager,
         ),
         index,
-        fetchReferenceSequence: (seqId: number, start: number, end: number) =>
-          this.seqFetch(seqId, start, end),
+        fetchReferenceSequence: (seqId, start, end, _refName, opts) =>
+          this.seqFetch(seqId, start, end, opts?.signal),
         checkSequenceMD5: false,
         recordClass: CramSlightlyLazyFeature,
         // maxCacheBytes is per file, and one IndexedCramFile is held per open
