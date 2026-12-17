@@ -1201,7 +1201,7 @@ class GlyphBuilder {
  * Reads the lane geometry alone, so a pan, zoom or settle keeps this cell's
  * identity and its upload. On a page of the paper, the paper starts at the
  * first gutter so every gutter sits on the same ground, and the stripes cover
- * lane bodies, never a gutter.
+ * lane bodies, never a gutter. No `stripe` draws none.
  */
 export function buildBandCell({
   rows,
@@ -1215,11 +1215,11 @@ export function buildBandCell({
   glyphHeight: number
   width: number
   paper: string
-  stripe: string
+  stripe: string | undefined
   page: string
 }): LaneGlyphData {
   const paperColor = cssColorToABGR(paper)
-  const stripeColor = cssColorToABGR(stripe)
+  const stripeColor = stripe && cssColorToABGR(stripe)
   const glyphs = new GlyphBuilder()
   const first = rows[0]
   const last = rows.at(-1)
@@ -1229,7 +1229,7 @@ export function buildBandCell({
     glyphs.rect(0, width, top, last.bandEnd - top, paperColor)
   }
   rows.forEach((band, row) => {
-    if (row % 2 === 1) {
+    if (stripeColor && row % 2 === 1) {
       const bodyEnd = band.glyphTop + glyphHeight
       glyphs.rect(0, width, band.layerTop, bodyEnd - band.layerTop, stripeColor)
     }

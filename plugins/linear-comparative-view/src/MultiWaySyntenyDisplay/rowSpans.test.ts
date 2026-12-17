@@ -705,3 +705,13 @@ test('in a reversed view the sheet mirrors: rows line up at the anchor span star
     6,
   )
 })
+
+test('no stripe runs past a row with a span, where lanes without one alternate', async () => {
+  const rects = (display: MultiWaySyntenyDisplayModel) => {
+    const { bandCell } = display
+    return bandCell.kind === 'glyphs' ? bandCell.data.rectColors.length : 0
+  }
+  // the paper alone, then the paper and the second lane's stripe
+  expect(rects(await spannedDisplay())).toBe(1)
+  expect(rects(await spannedDisplay({ spans: {} }))).toBe(2)
+})

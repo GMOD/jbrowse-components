@@ -2646,7 +2646,9 @@ export function stateModelFactory(
             ...self.stackGeometry,
             width,
             paper: bandGroundColor(),
-            stripe: bandInk().stripe,
+            // a stripe spans the canvas, so it would run on past the end of a
+            // row whose span stops short; one spanned lane drops every stripe
+            stripe: self.spannedLanes.length ? undefined : bandInk().stripe,
             page,
           }),
         }
