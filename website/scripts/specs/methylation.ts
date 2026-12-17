@@ -448,6 +448,38 @@ export const methylationSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 90000,
     viewportHeight: 1085,
+    // over the CpG island (chr15:24,954,900-24,955,900) the modkit beds
+    // average 91% on HP1 and 7.5% on HP2
+    annotations: [
+      {
+        type: 'text',
+        text: 'HP1: methylated',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          trackId: 'HG002_snrpn_modkit_multi',
+          row: 'HP1',
+          loc: 'chr15:24,955,400',
+          fracY: 0.3,
+        },
+        dx: -330,
+        dy: 0,
+      },
+      {
+        type: 'text',
+        text: 'HP2: unmethylated',
+        fontSize: 16,
+        leader: true,
+        anchor: {
+          trackId: 'HG002_snrpn_modkit_multi',
+          row: 'HP2',
+          loc: 'chr15:24,955,400',
+          fracY: 0.85,
+        },
+        dx: 300,
+        dy: -45,
+      },
+    ],
   },
 
   {

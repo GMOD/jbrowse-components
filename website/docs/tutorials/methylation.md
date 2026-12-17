@@ -257,7 +257,7 @@ share one scale, so an unmethylated row stays flat:
 }
 ```
 
-<Figure caption="Over the SNRPN CpG island HP1 is methylated and HP2 is not, both in the modkit profile on top (HP1 near 100%, HP2 near 0) and in the reads grouped by HP below (red methylated, blue unmethylated)." src="/img/methylation/hg002_snrpn_combined.png" />
+<Figure caption="Over the SNRPN CpG island HP1 is methylated and HP2 is not, both in the modkit profile on top (HP1 near 100%, HP2 near 0) and in the reads grouped by HP below (red methylated, blue unmethylated). The bottom group, HP: none, is the reads with no haplotype tag." src="/img/methylation/hg002_snrpn_combined.png" />
 
 For reads without an `HP` tag, `whatshap haplotag` writes one from a phased VCF.
 The [alignments track guide](/docs/user_guides/alignments_track#grouping-reads)
