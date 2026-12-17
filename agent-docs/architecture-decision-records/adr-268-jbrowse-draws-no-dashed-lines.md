@@ -7,11 +7,8 @@ summary: "Every line JBrowse draws by default is solid. A read connector through
 
 ## Status
 
-Accepted (2026-11-13), by Colin's ruling: "I do not like dashed lines at all
-... jbrowse should not use them." Extends the arc band's rule
-("No mark in the band is dashed") to everything JBrowse draws. Amended the same
-day: the hidden-segment junction takes a grey of its own, Colin's pick from six
-prototyped treatments.
+Accepted (2026-11-13). Extends the arc band's rule ("No mark in the band is
+dashed") to everything JBrowse draws.
 
 ## Context
 
@@ -63,6 +60,8 @@ into noise at a hairline and in a downscaled figure.
   arc takes the disabled grey; a pending solo keeps its accent color and wash.
 - **`linkMark`'s `strokeDash` stays.** It is a grammar option that dashes
   only where a config writes it, and nothing in the tree does.
+
+The hidden-segment junction takes a grey of its own.
 
 ## Consequences
 

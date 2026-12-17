@@ -7,12 +7,9 @@ summary: "Over genotype rows, `heightMode: 'grow'` is the declarative form of `+
 
 ## Status
 
-Proposed (2026-11-21), unbuilt. Colin, on a trio figure whose labels were thinned
-away: "i dont like in static figure contexts not seeing all info", and against
-jb2export calling an action: "i dont really like 'non-declarative expressions'".
-Would amend
-[ADR-254](adr-254-the-multi-sample-variant-display-draws-a-stacking-records-band.md)
-and keeps [ADR-257](adr-257-the-row-axis-owns-its-settings.md)'s split of slots.
+Proposed (2026-11-21), unbuilt. Would amend
+[ADR-254](adr-254-the-multi-sample-variant-display-draws-a-stacking-records-band.md);
+keeps ADR-257's split of slots.
 
 ## Context
 
@@ -42,6 +39,9 @@ and keeps [ADR-257](adr-257-the-row-axis-owns-its-settings.md)'s split of slots.
   written beside it.
 - Still silent, for the separate reporting decision: the cap, pinned rows past
   the plot, density collapse, label density.
+
+A static figure shows all its information, and gets there declaratively rather
+than by an action jb2export calls.
 
 ## Consequences
 

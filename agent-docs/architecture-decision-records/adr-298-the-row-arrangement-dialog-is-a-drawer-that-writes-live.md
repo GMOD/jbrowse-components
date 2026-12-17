@@ -7,19 +7,9 @@ summary: "\"Edit colors/arrangement...\" opens a drawer on the wiggle, variant, 
 
 ## Status
 
-Accepted (2026-12-02). Amends
-[ADR-160](adr-160-a-rows-color-is-one-categorical-channel-on-the-row-axis.md)
-(the deal cursor),
-[ADR-164](adr-164-the-arrangement-dialog-shows-the-row-color-object.md) (the
-dialog, its Clear buttons and Other),
-[ADR-207](adr-207-a-rows-color-resolves-once-and-shows-beside-its-label.md)
-(the one dialog),
-[ADR-209](adr-209-each-row-is-a-choice-like-an-attribute.md) (the choices),
-[ADR-219](adr-219-a-multi-way-lane-order-and-choice-are-its-rows.md) (its
-rejected `rows.hidden`) and
-[ADR-251](adr-251-a-wiggle-color-over-source-paints-each-subtrack-whole.md)
-(the plot color line). [ADR-257](adr-257-the-row-axis-owns-its-settings.md)
-stands. Answers GMOD/jbrowse-components#3846.
+Accepted (2026-12-02). Amends ADR-160, ADR-164, ADR-207, ADR-209, ADR-219 and
+ADR-251; [ADR-257](adr-257-the-row-axis-owns-its-settings.md) stands. Answers
+GMOD/jbrowse-components#3846.
 
 ## Context
 

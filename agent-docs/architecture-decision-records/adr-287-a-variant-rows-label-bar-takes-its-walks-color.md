@@ -7,11 +7,8 @@ summary: "A variant row with no color of its own takes its haplotype walk's colo
 
 ## Status
 
-Accepted (2026-11-23). Feeds
-[ADR-207](adr-207-a-rows-color-resolves-once-and-shows-beside-its-label.md)'s
-resolution a row color it already reads; leaves
-[ADR-284](adr-284-a-phased-alt-cell-takes-the-hue-of-its-alleles-frequency-rank.md)'s
-allele hues as they are.
+Accepted (2026-11-23). Feeds ADR-207's resolution a row color it already reads;
+leaves ADR-284's allele hues as they are.
 
 ## Context
 

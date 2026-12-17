@@ -7,27 +7,9 @@ summary: "An alignments arc band's `placement` is a position against the coverag
 
 ## Status
 
-Accepted (2026-11-17), Colin's call on a prototype's captures: "i think the
-current defaults are good, but having option helps". He left the naming to the
-session ("rename could be allowed, your choice"), which respelled the values
-in the same change.
-
-Amends
-[ADR-231](adr-231-an-alignments-band-is-one-config-object.md), whose band table
-listed `up` and `down` and whose Rejected table declined `overlay` and `below`
-the same day, and step 5 of
-[ADR-232](adr-232-a-predicate-lives-where-what-it-selects-lives.md), which hid
-the sashimi placement row with coverage hidden.
-
-Amended 2026-11-18: the `sashimi` band is now `junctions`, so the slot below is
-`junctions.placement` and the modifiers are `junctions:`
-([ADR-231](adr-231-an-alignments-band-is-one-config-object.md), commit
-992e825a59).
-
-Amended 2026-11-29 by
-[ADR-295](adr-295-aggregate-arcs-stand-above-coverage-thinner-and-see-through.md):
-`junctions.placement` defaults to `above`, in a 60 px strip, on Colin's pick
-from captures at seven loci. Read connections stay `below`.
+Accepted (2026-11-17). Amends ADR-231's band table and step 5 of ADR-232.
+Amended by
+[ADR-295](adr-295-aggregate-arcs-stand-above-coverage-thinner-and-see-through.md).
 
 ## Context
 
@@ -97,6 +79,10 @@ from captures at seven loci. Read connections stay `below`.
 - **The mark sides keep their names.** `SASHIMI_SIDES` is still `up` and
   `down`, and an arc band still carries `down`: they say which way an arc
   bows, which a placement no longer does.
+
+The band is `junctions`, so the slot below is `junctions.placement` and the
+modifiers are `junctions:` (ADR-231). `junctions.placement` defaults to `above`,
+in a 60 px strip (ADR-295). Read connections stay `below`.
 
 ## Rejected
 

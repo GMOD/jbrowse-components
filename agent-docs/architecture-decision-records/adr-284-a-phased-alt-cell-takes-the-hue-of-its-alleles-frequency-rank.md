@@ -7,13 +7,8 @@ summary: "In phased mode an alt cell is blue for its site's most frequent alt an
 
 ## Status
 
-Accepted (2026-11-23). Refines the "per-haplotype allele identity" hue of
-`cellFill.ts`'s composition rule; leaves
-[ADR-161](adr-161-a-variant-color-preset-is-a-field-and-cells-take-any-record-field.md)'s
-`encoding.color` and
-[ADR-203](adr-203-the-variant-cells-hue-resolves-on-the-main-thread.md)'s
-split as they are: the allele hue is per cell, so it stays the worker's, as a
-phase-set hue does.
+Accepted (2026-11-23). Refines `cellFill.ts`'s per-haplotype allele hue; leaves
+ADR-161 and ADR-203 as they are.
 
 ## Context
 
@@ -86,6 +81,12 @@ phase-set hue does.
   set" in red unless one record names them.
 - **No setting.** A plain `encoding.color` value still paints every alt one
   color.
+
+The allele hue is per cell, so it stays the worker's, as a phase-set hue does;
+[ADR-161](adr-161-a-variant-color-preset-is-a-field-and-cells-take-any-record-field.md)'s
+`encoding.color` and
+[ADR-203](adr-203-the-variant-cells-hue-resolves-on-the-main-thread.md)'s split
+are untouched.
 
 ## Consequences
 

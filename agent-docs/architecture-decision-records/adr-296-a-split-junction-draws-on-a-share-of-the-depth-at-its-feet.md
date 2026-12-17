@@ -7,23 +7,9 @@ summary: "A split-read junction draws in the junctions band only when its reads 
 
 ## Status
 
-Accepted (2026-11-29). Colin asked whether the split arcs over deep RNA-seq
-mean anything ("the aggregate arcs blue/green arcs are confusing...are those
-even meaningful for rna-seq......it could be questionable") and whether splice
-and SV arcs belong in one band at all, saw captures of the floor off, at 1%
-and at 2% at five loci, and left the value to judgment. A probing review ruled
-ship. Amends
-[ADR-288](adr-288-the-junctions-band-counts-a-deletion-the-reads-carry-as-a-gap.md),
-whose Rejected row declined a default depth-relative floor.
-
-Amended 2026-12-02 by
-[ADR-297](adr-297-the-junctions-band-joins-split-reads-between-chromosomes.md):
-a split read joining two references is a split junction too and takes the
-floor over the deeper of its two feet, each region reading the foot it holds.
-
-Amended 2026-12-02: a split junction counted with neither foot loaded keeps its
-arc and count, and its tooltip says how the count was taken. Colin left the
-call to judgment after seeing the eight-locus panel under Consequences.
+Accepted (2026-11-29). Amends ADR-288's Rejected row on a depth-relative floor.
+Amended by
+[ADR-297](adr-297-the-junctions-band-joins-split-reads-between-chromosomes.md).
 
 ## Context
 
@@ -80,6 +66,11 @@ call to judgment after seeing the eight-locus panel under Consequences.
   deep RNA-seq gene draws splice arcs and its key lists strand alone, so the
   two color languages meet only where a real back-splice or rearrangement is.
 - The junction tooltip's read count gains the share.
+
+A split read joining two references is a split junction too and takes the floor
+over the deeper of its two feet, each region reading the foot it holds
+(ADR-297). A split junction counted with neither foot loaded keeps its arc and
+count, and its tooltip says how the count was taken.
 
 ## Consequences
 

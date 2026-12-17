@@ -7,10 +7,8 @@ summary: "A VCF adapter's `pedigreeLocation` gives samples family, parent, sex a
 
 ## Status
 
-Accepted (2026-11-20). Colin asked that the genetics hold across taxa, and then
-that JBrowse stay a visualizer: "i dont really want jbrowse to be an 'analysis
-program'". An in-app Mendelian check and an assembly `transmission` slot were
-built and removed before any release.
+Accepted (2026-11-20). An in-app Mendelian check and an assembly `transmission`
+slot were built and removed before any release.
 
 ## Context
 
@@ -40,6 +38,9 @@ The variant display had no pedigree, so a trio VCF showed three unrelated rows.
   which a `threshold` scale colors and a `filter` entry selects, through no
   MERR-specific code. On the KHV trio over chr1:190-200 Mb it flags the same 173
   sites the in-app check did.
+
+The genetics hold across taxa, and JBrowse stays a visualizer, not an analysis
+program.
 
 ## Rejected alternatives
 

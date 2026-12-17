@@ -9,8 +9,6 @@ summary: "The drawer's track table shows, beside the name, as many columns as fi
 
 Accepted (2026-11-16). The facet panel is filter chips the tree shares
 ([ADR-271](adr-271-the-track-filters-are-chips-the-tree-and-table-share.md)).
-Colin asked for "a subset of the total metadata columns" in the narrow drawer
-and facets that stay "very thin".
 
 ## Context
 
@@ -49,6 +47,9 @@ filter box matched its whole contents as one substring.
   (`@jbrowse/core/util/searchText`). A minus before a number is part of it.
 - **The UCSC hub connection lifts a composite's subgroups into metadata.**
   Grouping stays in metadata; a composite is no tree folder (Colin).
+
+The narrow drawer shows a subset of the metadata columns, and the facets stay
+very thin.
 
 ## Rejected alternatives
 

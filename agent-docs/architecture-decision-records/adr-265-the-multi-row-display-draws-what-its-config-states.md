@@ -7,12 +7,7 @@ summary: "The multi-row display states its plot: a `rect` per feature, rows on `
 
 ## Status
 
-Accepted (2026-11-11), Colin: "aim for the ideal end state, not stopgaps"; the
-default rows rule is his call. Amends
-[ADR-249](adr-249-the-multi-row-display-is-the-mark-display-with-a-paintings-default-plot.md),
-[ADR-243](adr-243-a-mark-paints-a-files-own-colors-through-an-identity-key.md),
-[ADR-245](adr-245-protein-domains-are-their-own-track.md) and
-[ADR-263](adr-263-a-row-field-is-a-lane-field-and-the-field-scans-share-one-census.md).
+Accepted (2026-11-11). Amends ADR-249, ADR-243, ADR-245 and ADR-263.
 
 ## Context
 

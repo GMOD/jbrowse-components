@@ -7,10 +7,9 @@ summary: "Intron chevrons sit at genome positions on a power-of-two bp grid 28â€
 
 ## Status
 
-Accepted (2026-11-11). Replaces the per-line chevron layout that
-[ADR-051](adr-051-shader-js-codegen-is-scalar-only.md)'s table lists as
-`showChevrons`, `chevronCount`, `chevronOffset`, `chevronFirstVisible` and
-`chevronLastVisible`.
+Accepted (2026-11-11). Replaces the per-line chevron layout
+[ADR-051](adr-051-shader-js-codegen-is-scalar-only.md)'s table lists
+(`showChevrons`, `chevronCount` and the rest).
 
 ## Context
 

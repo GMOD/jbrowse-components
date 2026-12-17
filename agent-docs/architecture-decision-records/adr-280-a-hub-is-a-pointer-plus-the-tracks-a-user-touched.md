@@ -7,11 +7,8 @@ summary: "A hub is a saved pointer plus a refetched track list; the session save
 
 ## Status
 
-Accepted (2026-11-20). Records the behaviour the connection code had settled
-on by `f3bf11e7e9`, so a redesign starts from stated answers rather than from
-the code. Builds on
-[ADR-158](adr-158-a-session-tracks-entry-is-the-base-its-edits-diff-against.md),
-whose base-and-delta model a hub track's edits use.
+Accepted (2026-11-20). Records how the connection code behaves. Builds on
+[ADR-158](adr-158-a-session-tracks-entry-is-the-base-its-edits-diff-against.md).
 
 ## Context
 

@@ -7,21 +7,9 @@ summary: "The junctions band counts a split read joining two references as one j
 
 ## Status
 
-Accepted (2026-12-02). Colin approved the direction, the first rank of the
-round-10 review of where the SV work goes next. Amends
-[ADR-286](adr-286-a-junction-arc-draws-its-breakend-feet.md), whose
-2026-12-02 amendment left a chain between chromosomes with no orientation cue
-on screen, and
-[ADR-296](adr-296-a-split-junction-draws-on-a-share-of-the-depth-at-its-feet.md),
-whose floor now also applies to these joins.
-
-Revised the same day after an independent review
-(`~/jb-sv-panel-2026-11-28/fable-review/`), with Colin's two calls: a join
-draws in one lane under a facet, and only once loaded regions hold both feet.
-Amended the same day after the round-15 triage
-(`~/jb-sv-panel-2026-11-28/round15-calls/`): a mark for a join whose partner
-is off screen was measured and declined, and a junction within one reference
-counted in two facet lanes is recorded under Consequences.
+Accepted (2026-12-02). Amends
+[ADR-286](adr-286-a-junction-arc-draws-its-breakend-feet.md) and ADR-296, whose
+floor applies to these joins.
 
 ## Context
 

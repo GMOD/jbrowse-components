@@ -7,15 +7,9 @@ summary: "A paired read split by an inversion paints a light tint of the LL gree
 
 ## Status
 
-Accepted (2026-11-29). Colin asked for it on seeing the linked view at an
-inversion ("should these be colored like a lighter green to correspond to the
-fact that we know this supports the LL style inversion evidence?"), approved
-the capture of the spike, and asked for the key's rows to be grouped. A probing
-review ruled ship. Amends
-[ADR-230](adr-230-reads-and-arcs-share-one-color-language.md), whose rule the
-purple stood outside, and
-[ADR-289](adr-289-an-unpaired-split-segment-paints-its-own-strand.md), which
-left a paired split mate's levels as they were.
+Accepted (2026-11-29). Amends
+[ADR-230](adr-230-reads-and-arcs-share-one-color-language.md) and
+[ADR-289](adr-289-an-unpaired-split-segment-paints-its-own-strand.md).
 
 ## Context
 
@@ -56,6 +50,8 @@ left a paired split mate's levels as they were.
   strands, which an inversion always puts one on each.
 - The same-strand level (`splitSameStrand`) and an unpaired split segment's
   own-strand levels (ADR-289) are unchanged.
+
+The key's rows are grouped.
 
 ## Consequences
 

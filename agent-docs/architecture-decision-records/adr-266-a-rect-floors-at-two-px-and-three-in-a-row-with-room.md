@@ -7,10 +7,8 @@ summary: "A mark display `rect` floors at 2px, and at 3px where its row's lower-
 
 ## Status
 
-Accepted (2026-11-11), on Colin's report that the multi-row display's rects
-are often too thin to see. Follows commit b0d52c784e ("Exons of sparse
-transcripts take a 3px floor") and keeps ADR-037's calibration, which is
-against the 2px floor.
+Accepted (2026-11-11). Keeps ADR-037's calibration, which is against the 2px
+floor.
 
 ## Context
 
@@ -61,6 +59,8 @@ exons read while TTN's 1px intron gaps stay open.
   The span math is otherwise not shared: the feature rect snaps both edges to
   a pixel column, and a mark rect sits at fractional x on four samples
   (ADR-256).
+
+Exons of sparse transcripts take a 3px floor.
 
 ## Consequences
 

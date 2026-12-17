@@ -7,56 +7,9 @@ summary: "A curved split junction in the junctions band draws its breakend feet:
 
 ## Status
 
-Accepted (2026-11-23), Colin's call on the COLO829 foldback at
-chr3:26,622,430. Amends
-[ADR-170](adr-170-the-read-connections-band-is-a-marks-list.md), whose
-"Breakend feet stay on interchromosomal arcs" this replaces.
-
-Amended 2026-11-27 by
-[ADR-288](adr-288-the-junctions-band-counts-a-deletion-the-reads-carry-as-a-gap.md):
-a deletion the reads carry as a gap draws as a junctions-band arc with no feet,
-as a splice draws none, since its orientation is never in doubt. The Context's
-"there is no fan to crowd" does not hold in a tandem repeat: at HG002 ONT
-chr17:43,250,000-43,266,000 (the RNU2 repeat) 139 reads spell one deletion
-of about 8 kb as 337 distinct gaps, 101 of them shared by two or more reads, so
-it draws as about a hundred arcs. ADR-170's Rejected row on giving every arc its
-feet rests on the same premise from the other side ("the fan over a
-well-supported junction is already dense"), and there it holds; no feet draw on
-that fan, since gap deletions take none. Split junctions keep their feet.
-
-Amended 2026-11-29: in the read-connections band only a split join drew
-feet, after Colin asked whether per-read arcs should have feet at all on seeing
-the long-insert pairs of a short-read deletion (HG008-T Illumina
-chr9:21,930,000-21,990,000) pile their feet into a red bar. The 2026-12-02
-amendment replaces it.
-
-Amended 2026-12-02: no arc in the read-connections (Per-read arcs) band draws
-feet, a split join or an arc between chromosomes alike. The junctions
-(Aggregate arcs) band keeps its feet, and the interchromosomal tick keeps its
-foot. Colin asked on 2026-11-29 whether per-read arcs should have feet at all,
-and on 2026-12-02 left the call to us; a reviewer reading captures at seven
-loci, blind first, picked no feet at about 75%. The previous amendment's
-premise, that a split join coalesces into one arc with one pair of feet, does
-not hold: the reads of one junction end a few bases apart, and their feet,
-stroked at each arc's read-count width, stacked. They drew stepped slabs at an
-ONT inversion (HG00151 chr1:197,785,500-197,791,000) and the COLO829 fold-back
-(chr3:26,621,800-26,623,600), bars about 3 CSS px tall at a short-read inverted duplication
-(HG02768 chr1:39,658,200-39,661,800), a near-continuous lid over the K562
-NUP214-XKR3 Iso-Seq fusion arcs (the interchromosomal ticks' feet, which stay,
-draw part of it), and bars about 4 CSS px tall at each breakend of the COLO829
-chain (chr3, chr10 and chr12). Where they did not stack, they repeated the
-junctions band's feet, which it draws once per junction. The cost: at an
-interchromosomal chain no aggregate arc draws, since junctions merge within
-one refName, so the per-read feet were the only orientation cue there; that
-gap belongs to
-[a-counted-arc-per-cluster-of-discordant-pairs](../ideas/waiting-on-a-number/a-counted-arc-per-cluster-of-discordant-pairs.md).
-
-Amended 2026-12-02 by
-[ADR-297](adr-297-the-junctions-band-joins-split-reads-between-chromosomes.md):
-the junctions band joins split reads between two references where displayed
-regions hold both breakends, each foot from its piece's strand, which closes
-the orientation gap the previous amendment left at a chain for split reads.
-Mate pairs between chromosomes still draw no feet.
+Accepted (2026-11-23). Amends ADR-170. Amended by
+[ADR-288](adr-288-the-junctions-band-counts-a-deletion-the-reads-carry-as-a-gap.md)
+and ADR-297.
 
 ## Context
 
@@ -83,6 +36,25 @@ until the 2026-12-02 amendment left it to the junctions band.
 - **An interchromosomal tick keeps its foot**, from its connection's
   `p1Dir`/`p2Dir` (`PendingArcEndpoints`); an arc between chromosomes draws
   none.
+
+A deletion the reads carry as a gap draws as a junctions-band arc with no feet,
+as a splice draws none, since its orientation is never in doubt (ADR-288). The
+Context's "there is no fan to crowd" does not hold in a tandem repeat: at HG002
+ONT chr17:43,250,000-43,266,000 (the RNU2 repeat) 139 reads spell one deletion
+of about 8 kb as 337 distinct gaps, so it draws as about a hundred arcs, none
+with feet. Split junctions keep their feet.
+
+No arc in the read-connections (Per-read arcs) band draws feet, a split join or
+an arc between chromosomes alike. The junctions (Aggregate arcs) band keeps its
+feet, and the interchromosomal tick keeps its foot. The reads of one junction
+end a few bases apart, so per-read feet stroked at each arc's read-count width
+stack into slabs and bars (at an ONT inversion, the COLO829 fold-back at
+chr3:26,622,430, a short-read inverted duplication, the K562 NUP214-XKR3 Iso-Seq
+fusion), and where they do not stack they repeat the junctions band's feet. The
+junctions band joins split reads between two references where displayed regions
+hold both breakends, each foot from its piece's strand (ADR-297). Mate pairs
+between chromosomes draw no feet; that gap belongs to
+[a-counted-arc-per-cluster-of-discordant-pairs](../ideas/waiting-on-a-number/a-counted-arc-per-cluster-of-discordant-pairs.md).
 
 ## Rejected
 

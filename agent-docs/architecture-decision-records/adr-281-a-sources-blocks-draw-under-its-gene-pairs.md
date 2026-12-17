@@ -7,10 +7,7 @@ summary: "An MCScan `.anchors` pair has its `###` block, and MultiWaySyntenyDisp
 
 ## Status
 
-Accepted (2026-11-21). Colin chose bands on for every `.anchors` track, over
-hiding a band whose block covers the window and over an opt-in slot, from
-before and after captures of peach chrG7 against grape at 3 Mb, 12 Mb and
-370 kb.
+Accepted (2026-11-21).
 
 ## Context
 
@@ -75,6 +72,10 @@ draw, measured on 2026-11-21 against the hosted grape and peach files
   them.
 - A band draws only in a gutter beside the anchor's record, where the pair it
   comes from draws directly.
+
+Bands are on for every `.anchors` track, over hiding a band whose block covers
+the window and over an opt-in slot, judged on captures of peach chrG7 against
+grape at 3 Mb, 12 Mb and 370 kb.
 
 ## Consequences
 

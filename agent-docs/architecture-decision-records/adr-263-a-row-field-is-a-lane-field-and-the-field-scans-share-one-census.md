@@ -7,14 +7,9 @@ summary: "The multi-row display's default rows field is the scan's `lane` field,
 
 ## Status
 
-Accepted (2026-11-09), on Colin's "aim for the ideal, not intermediate steps"
-after an analysis of `LinearMultiRowFeatureDisplay` and one adversarial review
-of the design. Amends
-[ADR-249](adr-249-the-multi-row-display-is-the-mark-display-with-a-paintings-default-plot.md):
-the scan still decides the plot once, by another rule. Partly superseded by
-[ADR-265](adr-265-the-multi-row-display-draws-what-its-config-states.md): the lane rule, the format recipes and the start-of-display
-scan behind One row per and Color by are gone; the one census and the Group by
-builder stand.
+Accepted (2026-11-09). Amends ADR-249. Partly superseded by
+[ADR-265](adr-265-the-multi-row-display-draws-what-its-config-states.md): only
+the one census and the Group by builder stand.
 
 ## Context
 
@@ -82,6 +77,9 @@ first two rows, such windows across a chromosome for the others.
 | Pfam domains on RefSeq transcripts, the tutorial's locus | `product` | `name` |
 | volvox inheritance painting, headerless | `name` | the sample column, every window |
 | SyRI regions, rows that overlap themselves | `query`, every window | `query` in 78 of 80 windows, one lane in 2 |
+
+The lane rule, the format recipes and the start-of-display scan behind One row
+per and Color by are gone (ADR-265).
 
 ## Consequences
 

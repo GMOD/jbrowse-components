@@ -7,10 +7,8 @@ summary: "The junctions band counts a CIGAR `D` of `SV_INDEL_MIN_BP` or more as 
 
 ## Status
 
-Accepted (2026-11-27), Colin's call after three reviews. Amends
-[ADR-231](adr-231-an-alignments-band-is-one-config-object.md),
-[ADR-258](adr-258-sv-channels-band-reads-by-the-sv-their-evidence-points-at.md)
-and [ADR-286](adr-286-a-junction-arc-draws-its-breakend-feet.md).
+Accepted (2026-11-27). Amends ADR-231, ADR-258 and
+[ADR-286](adr-286-a-junction-arc-draws-its-breakend-feet.md).
 
 ## Context
 

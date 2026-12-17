@@ -7,9 +7,8 @@ summary: "In the linked view a read fill no field paints, with no per-base layer
 
 ## Status
 
-Accepted (2026-11-29): Colin approved it from captures of a config-written
-linked view before and after at three loci, and a probing review ruled ship.
-Amends [ADR-290](adr-290-a-molecule-that-folds-back-over-itself-steps-down-a-row.md),
+Accepted (2026-11-29). Amends
+[ADR-290](adr-290-a-molecule-that-folds-back-over-itself-steps-down-a-row.md),
 whose fold reads as two unrelated reads while the reads are grey.
 
 ## Context

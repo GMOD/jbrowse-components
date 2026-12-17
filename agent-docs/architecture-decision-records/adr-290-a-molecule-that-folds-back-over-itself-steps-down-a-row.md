@@ -7,12 +7,9 @@ summary: "In the linked view, a read's pieces that fold back over each other (50
 
 ## Status
 
-Accepted (2026-11-28), Colin's pick of the two-row prototype. Amends
-[ADR-225](adr-225-read-connectors-are-a-connector-mark.md): a connector between
-two rows of one stacked molecule is an elbow. One-row chains are ordered by
-[ADR-293](adr-293-the-linked-view-places-a-molecule-by-its-sv-evidence-then-widest-first.md),
-and arms carry strand colors
-([ADR-292](adr-292-the-linked-view-paints-a-plain-fill-by-insert-size-and-orientation.md)).
+Accepted (2026-11-28). Amends ADR-225. Amended by
+[ADR-292](adr-292-the-linked-view-paints-a-plain-fill-by-insert-size-and-orientation.md)
+and ADR-293.
 
 ## Context
 
@@ -41,6 +38,11 @@ on the same strand, where one row under the bar shows the span at a glance.
 - **Every join between two rows of one is an elbow** (`joinsSubRows`,
   `stepElbow`): along the first end's row, or the second's where the first is
   occupied between the feet.
+
+A connector between two rows of one stacked molecule is an elbow. One-row chains
+are ordered by
+[ADR-293](adr-293-the-linked-view-places-a-molecule-by-its-sv-evidence-then-widest-first.md),
+and arms carry strand colors (ADR-292).
 
 ## Consequences
 

@@ -7,13 +7,9 @@ summary: "The linked view places one-row molecules by the SV evidence their read
 
 ## Status
 
-Accepted (2026-11-29). Colin picked split reads first then widest first from
-captures of three orders at thirteen loci, left the rest to judgment, and noted
-that the rows joined by a mate link and the rows joined by a split still
-interleaved; the evidence blocks answer that. Amends
+Accepted (2026-11-29). Amends
 [ADR-290](adr-290-a-molecule-that-folds-back-over-itself-steps-down-a-row.md):
-the stacked molecules keep their two blocks, and the one-row chains after them
-take this order.
+one-row chains after the stacked molecules take this order.
 
 ## Context
 
@@ -57,6 +53,9 @@ take this order.
   record's own (its SA tag, CIGAR, flags and MQ), so it does not change as
   other pieces load. A chain in several regions is placed ahead of this order
   and its evidence is not read.
+
+Split reads come first, then widest first. The evidence blocks keep the rows
+joined by a mate link apart from the rows joined by a split.
 
 ## Measurements
 

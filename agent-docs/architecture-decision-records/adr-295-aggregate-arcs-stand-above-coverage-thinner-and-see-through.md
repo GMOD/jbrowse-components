@@ -7,17 +7,9 @@ summary: "The aggregate arcs draw by default in a 60 px strip above coverage, st
 
 ## Status
 
-Accepted (2026-11-29), Colin's pick from captures of four options at seven
-loci: "we should probably go above for aggregate. we may also try to increase
-the angle of the arcs to be steeper going up, and make even super-well-supported
-arcs a little thinner because it drowns out thinner arcs...maybe even using a
-little alpha blending", then on the captures of the result: "all three seems
-good for arc style".
-
-Amends [ADR-272](adr-272-an-arc-band-sits-above-over-or-below-coverage.md),
-which added `above` and kept `overlay` as the junctions band's default, and
-reverses its Rejected row on making `above` the default.
-[ADR-222](adr-222-sashimi-arcs-are-link-marks.md)'s stroke scale is replaced.
+Accepted (2026-11-29). Amends
+[ADR-272](adr-272-an-arc-band-sits-above-over-or-below-coverage.md), reversing
+its Rejected row on `above` as the default. Replaces ADR-222's stroke scale.
 
 ## Context
 

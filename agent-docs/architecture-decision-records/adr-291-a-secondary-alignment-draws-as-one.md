@@ -7,11 +7,8 @@ summary: "A secondary alignment (flag 0x100) stays drawn and counted, and the pi
 
 ## Status
 
-Accepted (2026-11-29). Colin picked the tint and the row order from spike
-renders at three loci on 2026-11-27, and a cap and line in the coverage band
-with them. The coverage marks were cut at review for their size, and he
-declined a smaller cap from renders on 2026-11-29. Answers the
-call [ADR-288](adr-288-the-junctions-band-counts-a-deletion-the-reads-carry-as-a-gap.md)'s
+Accepted (2026-11-29). Answers the call
+[ADR-288](adr-288-the-junctions-band-counts-a-deletion-the-reads-carry-as-a-gap.md)'s
 Consequences left open.
 
 ## Context
