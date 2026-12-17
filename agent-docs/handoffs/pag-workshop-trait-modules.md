@@ -28,7 +28,7 @@ for `GW5` finds nothing (`LOC4338011` does).
   RDP1 accessions also in the 3K differ in seed width by it
 - JBrowse Desktop with local copies of every module, the wifi fallback
 - Old cattle markers (UMD3.1 chip markers beside ARS-UCD1.2 over UCSC's
-  chain): `scripts/build_cattle_old_markers.sh` is not on main; it sits on
+  chain): its build script, build_cattle_old_markers.sh, is not on main; it sits on
   the commit "The cattle marker config opens a second view on the whole of
   chr1…". Open: grey ribbons bury the moved chr6 block, the panels differ in
   scale, `chr1b` shows "No tracks active". Compare its counts with Hermisdorff
