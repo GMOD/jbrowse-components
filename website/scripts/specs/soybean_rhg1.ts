@@ -1,6 +1,6 @@
 import { displayPainted } from '@jbrowse/browser-test-utils'
 
-import { sessionSpec, trackMenuIcon } from '../screenshot-spec-helpers.ts'
+import { sessionSpec } from '../screenshot-spec-helpers.ts'
 import { pageTrack } from './pageTrack.ts'
 
 import type {
@@ -28,20 +28,21 @@ const SORT_COLUMN: ActionAnchor = {
 
 const SORT_ITEM = 'Sort rows by cn here'
 
-const depthSession = sessionSpec(CONFIG, {
-  sessionTracks: [DEPTH_TRACK],
-  views: [
-    {
-      type: 'LinearGenomeView',
-      assembly: WM82,
-      loc: 'chr18:1,628,000-1,665,000',
-      tracks: [
-        { trackId: 'soybean_rhg1_copies_Wm82', height: 70 },
-        { trackId: DEPTH_ID, height: 740 },
-      ],
-    },
-  ],
-})
+const depthSession = (depthHeight: number) =>
+  sessionSpec(CONFIG, {
+    sessionTracks: [DEPTH_TRACK],
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: WM82,
+        loc: 'chr18:1,628,000-1,665,000',
+        tracks: [
+          { trackId: 'soybean_rhg1_copies_Wm82', height: 70 },
+          { trackId: DEPTH_ID, height: depthHeight },
+        ],
+      },
+    ],
+  })
 
 const DEPTH_READY = displayPainted('mark-display')
 
@@ -93,11 +94,12 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'soybean/rhg1_depth_menu',
-    url: depthSession,
+    // Short rows: the menu is the point, not the 123 rows behind it.
+    url: depthSession(360),
     readySelector: DEPTH_READY,
     readyTimeout: 300000,
     viewportWidth: 1280,
-    viewportHeight: 1070,
+    viewportHeight: 690,
     actions: openSortMenu,
     annotations: [{ type: 'box', anchor: { text: SORT_ITEM } }],
   },
@@ -105,23 +107,14 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'soybean/rhg1_depth_sorted',
-    url: depthSession,
+    url: depthSession(740),
     readySelector: DEPTH_READY,
     readyTimeout: 300000,
-    viewportWidth: 1600,
+    viewportWidth: 1280,
     viewportHeight: 1000,
     actions: [
       ...openSortMenu,
       { type: 'click', text: SORT_ITEM },
-      { type: 'waitForAppSettled' },
-      trackMenuIcon(DEPTH_ID),
-      { type: 'click', text: 'Edit colors/arrangement...' },
-      { type: 'waitForText', text: 'Color by' },
-      {
-        type: 'click',
-        selector: '.MuiSelect-select[role="combobox"][aria-labelledby]',
-      },
-      { type: 'click', selector: 'li[data-value="type"]' },
       { type: 'waitForAppSettled' },
     ],
   },
@@ -135,17 +128,44 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: WM82,
           loc: 'chr18:630,829-2,662,049',
-          tracks: [
-            { trackId: 'soybean_rhg1_chip', height: 480 },
-            { trackId: 'soybean_rhg1_chip_fst_typed', height: 100 },
-            { trackId: 'soybean_rhg1_chip_ld', height: 300 },
+          // The repeat in Williams 82, the one copy the page's depth rows
+          // count against. A faint tint: the bars under it keep their blue.
+          highlight: [
+            {
+              refName: 'chr18',
+              assemblyName: WM82,
+              start: 1_628_829,
+              end: 1_664_049,
+              label: 'Rhg1 repeat',
+              color: 'rgba(0,0,0,0.07)',
+            },
           ],
+          // The genotype matrix and LD triangle stay out: 1,500 rows of
+          // sub-pixel SNP columns read as stripes, and neither states the
+          // claim the caption makes.
+          tracks: [{ trackId: 'soybean_rhg1_chip_fst_typed', height: 200 }],
         },
       ],
     }),
     readyTimeout: 300000,
     viewportWidth: 1280,
-    viewportHeight: 1180,
+    viewportHeight: 440,
+    // chr18's highest Fst SNP (0.74), 9.5 kb past the repeat's right end;
+    // 1,661,901 inside the repeat and 1,680,675 and 1,689,159 past it follow.
+    annotations: [
+      {
+        type: 'text',
+        text: "chr18's highest Fst",
+        leader: true,
+        anchor: {
+          trackId: 'soybean_rhg1_chip_fst_typed',
+          loc: 'chr18:1,673,575',
+          fracY: 0.15,
+        },
+        dx: 120,
+        dy: -10,
+      },
+    ],
   },
 
   {
@@ -180,5 +200,22 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
     readyTimeout: 300000,
     viewportWidth: 1280,
     viewportHeight: 1350,
+    // Peking-type lines with Rhg4-a read a median 2.0 copies over the unit
+    // (8,356,000-8,378,000); Rhg4-b and PI 88788-type lines read about 1.
+    // The config hides 59 single-copy lines; seven stay as the baseline.
+    annotations: [
+      {
+        type: 'text',
+        text: 'Rhg4-a lines: extra copies',
+        leader: true,
+        anchor: {
+          trackId: 'soybean_rhg4_depth',
+          row: 'PI 468915 (Valliyodan 2016)',
+          loc: 'chr8:8,372,000',
+        },
+        dx: 140,
+        dy: -70,
+      },
+    ],
   },
 ]

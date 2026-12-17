@@ -123,7 +123,7 @@ their primers:
 The top two rows show 128 kb and Williams 82's row 35 kb, so Williams 82's one
 copy spans the width of the three above it.
 
-<Figure src="/img/soybean/rhg1_assemblies.png" caption="Jack, Peking and Williams 82 at Rhg1, each copy of the repeat a box with its four genes, and the 4.8 kb insertion in GmSNAP18 on each of Peking's copies." />
+<Figure src="/img/soybean/rhg1_assemblies.png" caption="Jack, Peking and Williams 82 at Rhg1, each copy of the repeat a box with its four genes. Each of Peking's copies carries an insertion in GmSNAP18, and all three copies map onto Williams 82's one." />
 
 ## Load read depth as one row per line
 
@@ -133,7 +133,8 @@ reads one BED record per line per kilobase, with the ratio in a `cn` column, and
 a samples table naming each line's type (Peking or PI 88788, from the reads at
 alpha-SNAP's codons and the RAC insertion) and its race 3 rating from GRIN.
 `rows` gives each `sample` a row, `encoding.color` bins `cn` into copy classes,
-and `rows.annotations` draws the rating as a strip beside the labels:
+and `rows.annotations` draws the type and the rating as strips beside the
+labels:
 
 ```json addtrack config=https://jbrowse.org/demos/soybean/config.json loc=chr18:1,628,000-1,665,000
 {
@@ -155,6 +156,14 @@ and `rows.annotations` draws the rating as a strip beside the labels:
       "rows": {
         "field": "sample",
         "annotations": [
+          {
+            "field": "type",
+            "scale": {
+              "domain": ["Peking", "PI 88788", "unknown", "single copy"],
+              "range": ["#2166ac", "#762a83", "#bdbdbd", "#f0f0f0"]
+            },
+            "legend": { "title": "Type" }
+          },
           {
             "field": "grin_scn_race3",
             "scale": {
@@ -199,19 +208,17 @@ The rows open in name order. Right-click any row inside the repeat, over
 _GmSNAP18_ at `chr18:1,645,500`, and the menu offers a sort on the value at that
 base:
 
-<Figure src="/img/soybean/rhg1_depth_menu.png" caption="Rhg1 read depth, one row per line in name order, with the right-click menu open over GmSNAP18." />
+<Figure src="/img/soybean/rhg1_depth_menu.png" caption="Rhg1 read depth, one row per line in name order, with the right-click menu open over GmSNAP18 and its sort item outlined." />
 
-## Sort the rows by copy number and color them by type
+## Sort the rows by copy number
 
 Click **Sort rows by cn here**, which orders the rows by the copy number each
-line has at that base, highest first. Then open **Edit colors/arrangement...**
-from the track menu, a drawer whose **Color by** colors the rows by a column of
-the samples table, and pick **Type**:
+line has at that base, highest first:
 
-<Figure src="/img/soybean/rhg1_depth_sorted.png" caption="The same rows sorted by copy number at GmSNAP18 and colored by type, the drawer open beside them." />
+<Figure src="/img/soybean/rhg1_depth_sorted.png" caption="The same rows sorted by copy number at GmSNAP18. The Type strip shows PI 88788-type lines (purple) leading, Peking-type lines (blue) next at three copies, and single-copy lines last." />
 
-The PI 88788-type rows mostly lead, then the Peking-type rows at three copies,
-then the single-copy lines. Each row is one run.
+Each row is one run. **Edit colors/arrangement...** in the track menu colors the
+row labels by any column of the samples table under **Color by**.
 
 ## Read the chip panel around the repeat
 
@@ -245,7 +252,7 @@ between SoySNP50K SNPs** draws LD:
 }
 ```
 
-<Figure src="/img/soybean/rhg1_chip.png" caption="SoySNP50K genotypes over 2 Mb around Rhg1 with strips for species, haplotype, race 3 rating and the RAC SNP, then Fst between single- and multi-copy lines and r² between SNPs." />
+<Figure src="/img/soybean/rhg1_chip.png" caption="Fst between single- and multi-copy lines over 2 Mb around Rhg1, the repeat shaded. The tallest bars sit at the repeat and just past its right end." />
 
 ## Set Rhg4 beside the same rows
 
@@ -290,7 +297,7 @@ from reads at the two codons Liu et al. name:
 }
 ```
 
-<Figure src="/img/soybean/rhg4.png" caption="Peking's two Rhg4 copies over Williams 82's one, the RefSeq genes with SHMT, and Rhg4 read depth in the Rhg1 rows' order with strips for type, GmSHMT08 allele and race 3 rating." />
+<Figure src="/img/soybean/rhg4.png" caption="Peking's two Rhg4 copies over Williams 82's one, then Rhg4 read depth in the Rhg1 rows' order, with most single-copy lines hidden. Peking-type rows (blue strip) that carry Rhg4-a (green strip) read extra Rhg4 depth." />
 
 15 of the 23 called Peking-type rows carry Rhg4-a; no PI 88788-type row does.
 
