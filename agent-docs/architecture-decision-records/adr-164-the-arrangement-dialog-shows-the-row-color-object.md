@@ -66,17 +66,15 @@ way back on a reset.
   row between None and the attributes, and `setRowColorField` compares against
   the choice, so None from Each row now takes.
 
-**Amended 2026-09-26: on the quantitative display this dialog is the only color
-row there is, and Each row writes two settings.** The `Edit color...` row beside
-it is gone (ADR-144, amended), so the plot's own two colors ride on one line
+**On the quantitative display this dialog is the only color row there is, and
+Each row writes two settings.** There is no `Edit color...` row beside it, so
+the plot's own two colors ride on one line
 above the rows — tree-sidebar's `plotColor` prop, held in the dialog and written
 in `submit()` after `applyRowEdits`, because a plot color can move the
 `identityChannel` the row edits compare a swatch on — and `Edit as JSON...` in
 the actions is the escape for a ramp or several cut points. The dialog shows on a
 single-source track too, with `showRows` dropping the row choice, the grid and
-the bulk editor where there is nothing to arrange. `displayControls`, which this
-record's dialog declared for exactly this and which never had a consumer, is
-gone with it: a `ReactNode` cannot be held for a Submit.
+the bulk editor where there is nothing to arrange.
 
 **Each row is two settings on that display.** A color per subtrack needs
 `rowColor` naming each row AND `color: { field: 'source' }` making the palette
@@ -89,12 +87,10 @@ runs on, and over one subtrack, where it takes the negative color with it.
 reset offers a way back; the mixin's own rule is `rowColorIsCustom`, exported
 rather than restated.
 
-**Amended 2026-10-03: None is `unknown: ''`, and the swatches edit under it.**
-On multi-row a reader could not color one row and leave the rest unpainted:
-the swatches edited only under Each row, which deals every row a palette
-color. A first fix made `scale: 'none'` paint the pairs it listed, which gave
-`none` the opposite meaning on `rowColor` to the one ADR-135 gives it on every
-other color object. Instead `rowColor` takes `unknown`, d3's
+**None is `unknown: ''`, and the swatches edit under it**, so a reader can color
+one row and leave the rest unpainted. `scale: 'none'` painting the pairs it
+listed would give `none` the opposite meaning on `rowColor` to the one ADR-135
+gives it on every other color object, so `rowColor` takes `unknown`, d3's
 `ordinal.unknown`: unset, a value `domain` does not list takes the next palette
 color; a color, that color; `''`, none from this setting (Vega's
 `domainImplicit: false`). None writes `{ field: 'name', unknown: '' }` where
@@ -103,9 +99,8 @@ the display deals a palette under `name` (`rowPaletteDeals`), else
 offered only where it differs. The variant menu's pick writes what the
 dialog would for that choice (`rowColorForChoice`), so None is one object from
 either surface, and a reader's value colors leave with the attribute;
-`rowColor` has no `scale` since ADR-207's second 2026-10-04 amendment.
-`dialogSources`, which opened parked pairs on the swatches, is gone. Wiggle's
-None takes the per-source switch off as before.
+`rowColor` has no `scale` (ADR-207). Wiggle's None takes the per-source switch
+off.
 
 **An untouched color panel writes no color.** The dialog passes a `rowColor`
 object only where the choice, a value's color or a row's swatch differs from

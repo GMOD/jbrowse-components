@@ -50,10 +50,7 @@ contest, summed over whatever is competing.**
   alike, and color groups paint weakest-first so the composite ends on the
   contig the pointer would name.
 
-  *Amended 2026-09-20:* in a colored strip that held only where the lane's
-  strongest mark sits. A color ranks by its longest alignment anywhere in the
-  lane, so a weak mark of the strongest contig is painted over a longer mark of
-  another, and the pointer named the one underneath. The pointer now names the
+  In a colored strip the pointer names the
   color painted on top, and the longest alignment within it; an uncolored
   strip is one color, so nothing changed there.
 - **A name may overhang its stretch by up to half its own width**

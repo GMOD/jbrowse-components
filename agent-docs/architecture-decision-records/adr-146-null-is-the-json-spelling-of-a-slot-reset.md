@@ -132,9 +132,8 @@ member", rather than inventing a house convention.
   every depth, since each schema runs it over its own members. Before, a
   `null` in a `maybe*` slot — `{ scales: { y: { domainMin: null } } }` — failed
   MST validation and the session dropped the whole track. A frozen-family
-  slot resets the same way, as the Decision says. For `scales.y.title` a `null` is unset, which since
-  2026-09-21 draws no caption, as `""` does
-  ([ADR-142](adr-142-one-value-scale-object.md) §"Amended 2026-09-21").
+  slot resets the same way, as the Decision says. For `scales.y.title` a `null` is unset, which draws
+  no caption, as `""` does.
 - A frozen slot's *nested* nulls are untouched — the merge path reinterprets a
   slot's own value and a namespace's members, and recurses into nothing else. A
   caller that needs to store a bare `null` wraps it, or writes it as a snapshot.

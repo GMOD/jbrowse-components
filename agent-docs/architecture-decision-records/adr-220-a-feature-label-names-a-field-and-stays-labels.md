@@ -68,8 +68,8 @@ print the gene's name under every isoform. A cleavage product reads its
   text, reads as a field name. No in-tree config, doc or figure spec wrote
   one.
 - A label field needs no jexl instance, so a subfeature's label follows the
-  slot in the layout tests that pass none. Amended 2026-11-30: that slot is
-  `labels.subfeatures.field`, not `labels.name`.
+  slot in the layout tests that pass none. That slot is
+  `labels.subfeatures.field`.
 - `mouseover` stays a callback string, the one text slot on the display whose
   plain value is a constant, since a fixed tooltip is a real setting.
 

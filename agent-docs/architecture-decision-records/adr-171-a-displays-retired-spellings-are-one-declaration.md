@@ -42,9 +42,8 @@ out of `displayDefaults` onto an explicit entry where the refusal could see it.
 
 `ConfigurationSchemaOptions` gains `retired`: a map from the name an older
 release used to a function answering the members its value becomes, or to a
-string naming what replaced a setting that is gone, which the schema throws on.
-Amended 2026-09-26: the string form went with its last callers, the multi-row
-and MAF refusals of names only v5 betas wrote. It merges per key down the `baseConfiguration` chain, so a subclass adds a
+string naming what replaced a setting that is gone, which the schema throws on. There is no string
+form. It merges per key down the `baseConfiguration` chain, so a subclass adds a
 spelling without dropping the ones its base retired.
 
 `liftRetiredSpellings` applies it, and four readers share that one function:
@@ -98,9 +97,8 @@ Three places in the tree called it v4. Whether a beta-only name deserves a lift
 at all or a refusal naming `size` is a one-word change in the declaration now,
 which is the point of having one.
 
-**Amended 2026-09-25:** neither. Colin's call is that a spelling only a v5 beta
-wrote gets no migration and no refusal, so the `scatterPointSize` lift is
-deleted; the maps hold names a shipped release wrote.
+Neither: a spelling only a v5 beta wrote gets no migration and no refusal, so
+the maps hold only names a shipped release wrote.
 
 `displayDefaults` is itself a v5 addition — absent at `v4.3.0` — so a config
 mixing it with a retired name is one written against this release, not an old
@@ -110,9 +108,8 @@ declared display slot. The loose `{ trackId, uri }` track form leaves it open
 (`LooseTrack`'s `displayDefaults: { type: 'object' }`) and still admits a
 misspelling the loader drops.
 
-**Amended 2026-10-07 (ADR-217):** a member a lift produces that no slot takes
-is dropped rather than refused, since a display's schema is closed now and a v4
-`renderer` block carried props the display has no slot for, which were dropped
-then too. The canvas display's `renderer` lift moved from its
-`preProcessSnapshot` into `basicRetired`, where the manifest reads it as a
+A member a lift produces that no slot takes is dropped rather than refused
+(ADR-217), since a display's schema is closed and a v4 `renderer` block
+carried props the display has no slot for. The canvas display's `renderer`
+lift is in `basicRetired`, where the manifest reads it as a
 declared retired spelling instead of probing for it.

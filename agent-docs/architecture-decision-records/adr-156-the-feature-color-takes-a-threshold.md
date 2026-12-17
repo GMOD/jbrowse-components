@@ -52,10 +52,7 @@ categorical.** The canvas display's `paintedColorField` paints and keys, its
 painting, so the dialog neither starts ticked over a threshold nor rewrites one
 on the field it groups by. `colorField` stays the categorical field, which the
 facet reads to share its order and Group by clears when it was the grouping's
-own. (Amended 2026-10-03: "Pin distinct colors", which wrote its domain and so
-had to stay off a threshold's cuts, is gone with the multi-way display's
-`geneColorScale` gate;
-[ADR-205](adr-205-a-categorical-color-is-dealt-once-on-first-sight.md).)
+own.
 
 **The canvas feature display shows `colorNotices`** in its corner, as the mark,
 quantitative, alignments and Manhattan displays do, so unsorted cuts or a range

@@ -35,7 +35,7 @@ one consumer.
 - **One feature per run of one `state`, and one per mismatched base**, so a
   conserved stretch is one instance and each differing base its own, two
   neighbours with the same base included: merged, they took one letter from a
-  `text` over `base` (amended 2026-10-02). The
+  `text` over `base`. The
   run is a `DerivedFeature` over the row, so `species`, `chr`, `strand` and
   the rest read through, and `rows: "species"` keys the runs as it keyed the
   rows. The fields written are `state`, `base` on a mismatch, and `match` as

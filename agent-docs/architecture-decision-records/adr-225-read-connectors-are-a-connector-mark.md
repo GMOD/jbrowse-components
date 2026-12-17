@@ -89,7 +89,7 @@ from the GPU, so it is not pursued.
   the link mark's table limit.
 - `plotOnly` exports now carry the connectors, which are on the canvas.
 - A connector's right-click opens the menu of the read its left click selects,
-  the nearer end (`contextMenuTargetForHit`, amended 2026-10-23). The overlay
+  the nearer end (`contextMenuTargetForHit`). The overlay
   offered none.
 - `PileupBezierOverlay`, `PileupBezierArcsSvg`, `SectionBandClip`,
   `pileupBezierArcs.ts`, `computePileupBezierArcs` and `bezierArcKey` go. The

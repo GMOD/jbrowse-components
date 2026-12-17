@@ -29,8 +29,7 @@ colors at all.
 - **It needs no field.** A file's color column is `itemRgb`, `reserved` on a
   bigBed or `field8` on a BED9, and `featureBedColor` already resolves the
   three. A color held anywhere else is a written `field`, whose CSS colors
-  paint (amended 2026-11-11; this said a field waited unread, as under
-  `none`).
+  paint.
 - **The key lists the domain whole once anything is drawn**, like a
   threshold's closed bins, so a figure's key is the one the `legend` slot drew.
   A constant `value` paints no color of the feature's own and keys nothing,

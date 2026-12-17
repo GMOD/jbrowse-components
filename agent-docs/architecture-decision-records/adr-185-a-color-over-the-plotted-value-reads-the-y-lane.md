@@ -100,10 +100,9 @@ it plots.
   worker has to build the table itself anyway; once it does, the request is
   the same with or without the color.
 
-### Amended 2026-09-30: every color, not only one over `y`
+### Every color, not only one over `y`
 
-[ADR-202](adr-202-every-mark-color-resolves-on-the-main-thread.md) carries
-this ADR's main-thread resolution to every color but a `jexl:` callback.
-`valueColor.ts` became `markColor.ts`: `valueColorOf` is `markColorOf` and
-`withValueColors` is `withMarkColors`, and the text mark reads the display's
-scale as the others do.
+[ADR-202](adr-202-every-mark-color-resolves-on-the-main-thread.md) carries this
+ADR's main-thread resolution to every color but a `jexl:` callback. The helper
+is `markColor.ts` (`markColorOf`, `withMarkColors`), and the text mark reads the
+display's scale as the others do.

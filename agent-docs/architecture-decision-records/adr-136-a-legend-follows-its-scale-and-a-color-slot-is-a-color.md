@@ -45,18 +45,14 @@ ggplot2 accepted three findings.
   values by the field's comparator, labels the row with their `field.label`s
   joined by `, `, and carries them as `CategoricalEntry.values` beside `value`,
   the first, which stays the row's id. Rows stay keyed by color because the
-  hide toggle hides by color. (Amended 2026-10-03: `pinnedColorDomain`, which
-  appended every value of every row for Pin distinct colors, went with the pin
-  in [ADR-205](adr-205-a-categorical-color-is-dealt-once-on-first-sight.md).)
+  hide toggle hides by color.
   The multi-row
   feature display's key, which has no field, joins its values the same way.
-  Amended 2026-09-24: so do the synteny views' text-column keys
+  So do the synteny views' text-column keys
   (`getColorBySwatch`), where SyRI's palette paints INVDP in DUP's color as
   plotsr does; the unlabelled grey is keyed only once a row painted it.
-  Amended again 2026-09-24: the mark display's categorical key, the multi-row
-  display's and the multi-sample variant cells' field rows each spelt this
-  rule by hand, with one row per value, first-seen order or no readability
-  gate between them; all three now run `derivedColorScale`, which takes a
+  The mark display's categorical key, the multi-row
+  display's and the multi-sample variant cells' field rows all run `derivedColorScale`, which takes a
   `title` and a `swatches` hook for the mark's shapes and the variant's
   dosage pair. alu_age's FLAM and FRAM, one grey, are one row, and the
   multi-row key keeps the name field's order across a pan.
@@ -70,8 +66,7 @@ ggplot2 accepted three findings.
   a color key over the same field when the color keys every mark the glyph
   does. Visibility is handed to the build, so a hidden mark's values leave a
   shared key. **A ramp with an open end stays per mark**: its domain is the
-  uniform that mark's shapes read off its own loaded values. Amended
-  2026-09-23: pinned at both ends there is nothing left to follow, so the
+  uniform that mark's shapes read off its own loaded values. Pinned at both ends there is nothing left to follow, so the
   table carries the declared `range`, `scheme` and `reverse` and marks
   declaring one such ramp alike share its key, as they share a categorical one.
 - **A color slot refuses what is not a color.** `color` and `maybeColor`

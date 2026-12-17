@@ -79,8 +79,7 @@ an explicit id.
   a v4 `colorBy`; the v4.3.0 instance settings and the nested sub-nodes.
 - `LinearBasicDisplay`: `LinearFeatureDisplay`, and its legacy slot values;
   the v4.3.0 instance filters, display mode, gene glyph mode, and label and
-  chevron toggles (amended 2026-12-09: the glyph mode and toggles had
-  loaded at their defaults). `trackMaxHeight` drops, as `maxHeight` does.
+  chevron toggles. `trackMaxHeight` drops, as `maxHeight` does.
 - `LinearGCContentDisplay`: `LinearGCContentTrackDisplay`, a byte-identical
   schema registered against `GCContentTrack`, with nothing to migrate.
 - `LinearVariantDisplay` (`LinearMultiSampleVariantDisplay` until ADR-255):
@@ -89,13 +88,12 @@ an explicit id.
   layout's colors stay behind, since the colorBy palette wrote them.
 - `LinearWiggleDisplay`: `MultiLinearWiggleDisplay`, v4.3.0's rendering names
   and the `multixyplot` hosted jb2hubs configs carry folded into a plot and
-  `rows` (amended 2026-09-26: the betas' other names went, and jb2hubs writes
-  `xyplot` now); the v4 plot, scale,
+  `rows`; the v4 plot, scale,
   autoscale, domain, colors, summary mode, cross-hatches and resolution; the
   arrangement and the sidebar.
 - `LinearMafDisplay`: `treeAreaWidth` and `subtreeFilter`, which
-  jbrowse-plugin-mafviewer wrote. Amended 2026-09-26: the multi-row display's
-  lift and MAF's other keys went, since only v5 betas wrote them.
+  jbrowse-plugin-mafviewer wrote. MAF's other keys and the multi-row display have
+  no lift, since only v5 betas wrote them.
 
 `legacySessions.test.ts` loads v4 sessions through `setSession` and reads the
 live display.

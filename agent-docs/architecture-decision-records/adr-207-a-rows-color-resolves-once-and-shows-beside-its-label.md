@@ -50,10 +50,9 @@ grammar rather than from what shipped.
 - **A group is an attribute.** `rowGroups: [{ match, group }]` tags rows, and a
   group's color is `rowColor: { field: 'group', domain, range }`.
 - **One key**, shown for an attribute or a shared panel, at any row height,
-  listing at most 20 values in deal order and then "+N more", with "Other" for
-  an `unknown` color; a click focuses the rows. Amended 2026-10-22: it lists
-  every entry, which the legend's "Show N more" toggle collapses. By name on stacked rows there
-  is no key: the labels are the key.
+  listing every value in deal order, which the legend's "Show N more" toggle
+  collapses, with "Other" for an `unknown` color; a click focuses the rows. By
+  name on stacked rows there is no key: the labels are the key.
 - **One dialog.** `rowArrangementMenuItem` opens the shared `SetColorDialog`
   over the model; wiggle passes its own opener for its plot colors. A display
   overrides only the mixin members documented as hooks, which

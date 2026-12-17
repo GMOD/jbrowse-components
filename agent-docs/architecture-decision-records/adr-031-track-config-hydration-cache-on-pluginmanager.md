@@ -83,7 +83,7 @@ mutated: every edit, an admin's included, goes to a private session working
 copy rather than this node, and is stored as a delta whose merged config is a
 new object (ADR-032).
 
-Amended 2026-10-04: every product composes `SessionTracksManagerSessionMixin`,
+Every product composes `SessionTracksManagerSessionMixin`,
 so `track.configuration` resolves through the session's working copy
 (`getEditableTrackConfig`), which is what keeps it stable there. This cache
 serves `hydrateTrackConfig`'s callers and sessions without that mixin, such as

@@ -44,7 +44,7 @@ review's second color finding, is open below.
   heatmap writing nothing ramps the score. A written scale with no field maps
   `score`, the schema's `impliedField`.
 - **A heatmap over a written `source`** fades each subtrack from white at the
-  `origin` to its color (amended 2026-12-13, below).
+  `origin` to its color.
 - `wiggleColorsBySource` is the one rule, which the model and
   `wiggleTables` read; the plot color line reads the colors it hands each
   source (`markSources`). `perSource` leaves gpuProps, since a source's own
@@ -90,7 +90,7 @@ default heatmap's picture for that row.
   its own color, since a pair written over it would recolor every subtrack.
 - GRAMMAR_OF_GRAPHICS.md drops its "one channel carries two variables" gap,
   and ADR-227 its last color reason.
-- Amended 2026-10-27, the mark display: a categorical color over the field
+- On the mark display, a categorical color over the field
   the rows split on paints each row its resolved row color, as a mark naming
   no color already did (`withRowColors`). The scale deals as written and the
   row colors then replace its colors on the rows that have one, instances

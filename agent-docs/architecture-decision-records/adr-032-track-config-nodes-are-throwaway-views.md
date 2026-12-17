@@ -90,12 +90,11 @@ gymnastics. The mechanism:
   delta.
 - **Reset reverts the working copy in place** (`applySnapshot(node, base)`),
   keeping node identity so open views just re-render.
-- ~~**Admin is unchanged.**~~ **Amended 2026-09-23: admin takes the same
-  path.** An admin's edit is a delta in the session like anyone's, and Desktop,
+- **Admin takes the same path.** An admin's edit is a delta in the session like anyone's, and Desktop,
   which is always admin, composes the session-tracks mixin to hold them. The
   base changes only through `promoteTrackConfigDeltas` (Web's **Admin → Save
-  track settings to config**). The direct write put admin and Desktop edits
-  outside undo and reset, and on an admin server published every display tweak
+  track settings to config**). A direct write would put admin and Desktop edits
+  outside undo and reset, and on an admin server publish every display tweak
   to every visitor as it happened, which a row arrangement written to config
   would have made routine. The embedded single-view products are non-admin and
   took this path already.
@@ -104,8 +103,7 @@ Because the base is never dirtied, `PluginManager.invalidateTrackConfigHydration
 and the `writeDelta` re-pin were **deleted**, and the outer
 `trackConfigHydrationCache` reverted from a `Map` to a `WeakMap` (ADR-031).
 
-~~The debounced `BaseTrackModel` reaction stays.~~ **Amended 2026-12-04: the
-session saves the working copies it hands out.** `getEditableTrackConfig`
+**The session saves the working copies it hands out.** `getEditableTrackConfig`
 attaches an `onPatch` listener to each copy as it creates it, which writes the
 delta 400 ms after the last edit, and both per-consumer savers (the
 `BaseTrackModel` reaction and `ConfigurationEditorWidget`'s autorun) are

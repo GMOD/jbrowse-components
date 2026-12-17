@@ -96,8 +96,8 @@ around a compiler limitation the interface form removes outright — and it
 generalizes badly, since the same slice would be owed at every view↔display pair
 that ever grows one. Reverted in favor of the interface form.
 
-> **Amended 2026-08-31: the interface form does not reach a FOUR-node cycle, and
-> there the duck is the fix.** Linear synteny's loop is
+> **The interface form does not reach a FOUR-node cycle, and there the duck is
+> the fix.** Linear synteny's loop is
 > view → `levels` → level → `linearSyntenyDisplays` → display → `view`, one hop
 > longer than dotplot's mutual pair, and it has no non-inferred link of its own.
 > Measured: with all four instance types written as

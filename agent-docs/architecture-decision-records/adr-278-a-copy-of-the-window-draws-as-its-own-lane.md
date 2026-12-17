@@ -88,9 +88,7 @@ breaks "a gutter draws only what its source states"
   assembly. A repeat hit elsewhere in the anchor's genome clears the floor
   only where its contig holds a tenth of the heaviest copy's evidence.
 - **`auto`, the default, draws copy lanes where the track names at most one
-  genome besides the anchor** (`laneFieldOf`), amended 2026-11-20 from
-  opt-in after before/after captures on peach–grape, vertebrate HOXA and
-  wheat. With one mate genome every gutter already pairs with the anchor and
+  genome besides the anchor** (`laneFieldOf`). With one mate genome every gutter already pairs with the anchor and
   the copies are what the reader opened the track to see; a track naming only
   the anchor is a self-comparison, whose genome lanes draw nothing. Across
   many genomes copy lanes multiply lanes and give up neighbour-to-neighbour

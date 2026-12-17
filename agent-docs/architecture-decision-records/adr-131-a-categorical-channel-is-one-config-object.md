@@ -62,8 +62,7 @@ The rules a writer can rely on:
   shows it.
 - **An object replaces the channel; `null` clears it.** There is no merge. A
   writer that changes only the order (the Sections menu) knows the field and
-  writes the whole object back. Amended 2026-10-03: "Pin distinct colors" was
-  the other such writer and is gone; an unlisted value is dealt its own color
+  writes the whole object back. An unlisted value is dealt its own color
   instead ([ADR-205](adr-205-a-categorical-color-is-dealt-once-on-first-sight.md)).
 - **The shorthand is declared, not conventional.** `ConfigurationSchema`
   takes `shorthand: 'field'` (or `'value'`), lifts a bare string into that

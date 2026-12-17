@@ -65,64 +65,46 @@ menu offers **Clip outliers**, a checkbox that writes the display's declared
 quantile where that is below 1 and 0.99 otherwise, and 1 to turn it off;
 Hi-C's "Emphasize faint contacts" is the same checkbox under its own name.
 
-### Amended 2026-11-11: the comparative ramps take no quantile
+### The comparative ramps take no quantile
 
 SyntenyColor, on the synteny views and the multi-way display's `ribbons`,
-declares no `domainQuantile`. Its open end is the widest span the view has
-seen, each fetch's extremes unioned and only widening so a pan rescales
-nothing, which leaves no values to rank. `domainMin` and `domainMax` pin a
-ramp one outlier stretches, and picking the field again forgets the span.
+declares no `domainQuantile`. Its open end is the widest span the view has seen,
+each fetch's extremes unioned and only widening so a pan rescales nothing, which
+leaves no values to rank. `domainMin` and `domainMax` pin a ramp one outlier
+stretches, and picking the field again forgets the span.
 
-### Amended 2026-09-26: the coverage band starts at 0.99
+### The coverage band stays at 1
 
-The coverage band had kept 1 because its old modes lifted there, not for a
-reason of its own, and it has the wiggle plot's failure: one collapsed-repeat
-pile-up sets the top and every other bar reads as flat. Its quantile runs over
-the covered bins' peaks, so a sparse window does not clip to nothing. The mark
-display, and Manhattan with it, keeps 1: a plot built on purpose is often
-about its outliers, a genome-wide hit or a high-QUAL call, and a point clipped
-to the top edge reads as a value sitting there. Colin agreed on 2026-09-26.
+The coverage band's quantile is 1; the Coverage menu's Clip outliers writes 0.99
+for a reader who wants the cut. Depth is autocorrelated along the genome, so a
+quantile's 1% is one stretch, the tallest hump: at 0.99 the red strip
+([ADR-183](adr-183-a-bar-the-axis-cut-wears-a-red-strip.md)) stood on 24% of 300
+bp views and 52-65% of 1-10 kb views of volvox-sorted, which holds no pile-up.
+It also cuts a pile-up only while the pile-up covers under 1% of the covered
+bases in view. v4's SNPCoverage display followed the max, as IGV and
+pyGenomeTracks do. Where a quantile runs, it runs over the covered bins' peaks,
+so a sparse window does not clip to nothing.
 
-### Amended 2026-09-27: the coverage band returns to 1
+The mark display, and Manhattan with it, keeps 1: a plot built on purpose is
+often about its outliers, a genome-wide hit or a high-QUAL call, and a point
+clipped to the top edge reads as a value sitting there.
 
-The 0.99 start cut the top of plain coverage in every view. A quantile
-removes its share of whatever is in view whether or not anything there is
-unusual, and depth is autocorrelated along the genome, so the 1% it removes
-is one stretch: the tallest hump. The red strip
-([ADR-183](adr-183-a-bar-the-axis-cut-wears-a-red-strip.md)) made the cut
-visible, and on volvox-sorted, which holds no pile-up, it stood on 24% of
-300 bp views, 52-65% of 1-10 kb views and the whole contig.
+A Tukey fence, Q3 + 3·IQR, is declined: it cut nearly every peak of ChIP-like
+coverage, where the tall values are the signal. `min(max, 2 × the 0.99
+quantile)` is declined: it keeps the quantile's blind spot and adds a constant.
 
-The start also missed what it was for. It cuts a pile-up only while the
-pile-up covers under 1% of the covered bases in view: a 150 bp collapse at
-+775 reads went uncut in every view under 15 kb, and a 1 kb collapse went
-uncut even across the whole 50 kb contig. v4's SNPCoverage display followed
-the max (`autoscale: 'local'`), as IGV and pyGenomeTracks do, and the
-Coverage menu's Clip outliers still writes 0.99 for a reader who wants the
-cut.
-
-Two other rules were measured on the same data and declined. A Tukey fence,
-Q3 + 3·IQR, spared plain coverage and caught the pile-up at every width, but
-cut nearly every peak of ChIP-like coverage, where the tall values are the
-signal. `min(max, 2 × the 0.99 quantile)` drew no strip on either, but keeps
-the quantile's blind spot and adds a constant. The wiggle plot keeps 0.99
-until a ChIP BigWig is captured both ways. Colin agreed on 2026-09-27.
-
-### Amended 2026-09-27: 0 belongs to the axis, not the quantile
+### 0 belongs to the axis, not the quantile
 
 Below 1, each open end clips its own tail among the values on its side of 0:
-data with both signs clips each sign as before, and data with one sign clips
-both of its ends. Before, one-signed data took 0 as its near end, so a color
-ramp over MAPQ, GC or QUAL at 0.99 ran from 0, a log ramp over values below 1
-painted one color, and 1 to 0.999 jumped the bottom to 0. A linear or symlog
-axis still starts at 0, since `getNiceDomain` adds it (`scales.y.zero` since
+data with both signs clips each sign, and data with one sign clips both of its
+ends, so a color ramp over MAPQ, GC or QUAL at 0.99 does not run from 0. A
+linear or symlog axis starts at 0, since `getNiceDomain` adds it
+(`scales.y.zero` since
 [ADR-182](adr-182-an-axis-reaches-0-unless-its-scale-says-otherwise.md)), and
-the coverage band and Hi-C pin it themselves, so no default picture moves.
-Vega-Lite keeps 0 on its own `zero` property, on for x and y and off for
-color. seaborn's
-two-tailed quantile over all values was rejected: it erased a 0.5% deletion
-tail in the probe. A quantile under 0.5 reads as 0.5, where the ends meet.
-Colin delegated the call on 2026-09-27.
+the coverage band and Hi-C pin it themselves. Vega-Lite keeps 0 on its own
+`zero` property, on for x and y and off for color. seaborn's two-tailed quantile
+over all values is rejected: it erased a 0.5% deletion tail in the probe. A
+quantile under 0.5 reads as 0.5, where the ends meet.
 
 ## Consequences
 

@@ -7,8 +7,7 @@ summary: "A slot takes a `jexl:` callback only where it declares `contextVariabl
 
 ## Status
 
-Accepted (2026-09-21). Amended 2026-09-27: a list of expressions is its own
-slot type, below.
+Accepted (2026-09-21).
 
 ## Context
 
