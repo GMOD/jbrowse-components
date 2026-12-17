@@ -343,6 +343,12 @@ const NormalCategoryLabel = observer(function NormalCategoryLabel({
   // an active filter pins categories open, so a click here would rewrite the
   // stored mode with no visible effect
   const pinnedOpen = isFilterForcedOpen(item, model.filterActive)
+  // an empty group row, such as a dormant connection of the site's config or an
+  // empty Favorites list, has no menu item to offer
+  const hasMenu =
+    item.nestingLevel > 0 ||
+    item.children.length > 0 ||
+    model.removableConnection(id) !== undefined
 
   return (
     <div
@@ -365,23 +371,25 @@ const NormalCategoryLabel = observer(function NormalCategoryLabel({
         {item.loading ? (
           <CircularProgress size={12} className={classes.spinner} />
         ) : null}
-        <CascadingMenuButton
-          data-testid={`htsCategoryMenu-${name}`}
-          menuItems={() => [
-            ...folderModeMenuItems(model, item),
-            ...openAsTableMenuItems(model, item),
-            ...categoryTrackMenuItems(model, item),
-            ...subcategoryCollapseMenuItems(model, item),
-            ...removeConnectionMenuItems(model, item),
-          ]}
-          className={classes.contrastColor}
-          stopPropagation
-          setOpen={open => {
-            setMenuOpen(open)
-          }}
-        >
-          <MoreHorizGlyph />
-        </CascadingMenuButton>
+        {hasMenu ? (
+          <CascadingMenuButton
+            data-testid={`htsCategoryMenu-${name}`}
+            menuItems={() => [
+              ...folderModeMenuItems(model, item),
+              ...openAsTableMenuItems(model, item),
+              ...categoryTrackMenuItems(model, item),
+              ...subcategoryCollapseMenuItems(model, item),
+              ...removeConnectionMenuItems(model, item),
+            ]}
+            className={classes.contrastColor}
+            stopPropagation
+            setOpen={open => {
+              setMenuOpen(open)
+            }}
+          >
+            <MoreHorizGlyph />
+          </CascadingMenuButton>
+        ) : null}
       </Typography>
     </div>
   )

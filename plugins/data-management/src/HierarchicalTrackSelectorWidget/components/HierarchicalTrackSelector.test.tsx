@@ -3,11 +3,14 @@ import { getSession } from '@jbrowse/core/util'
 import { destroy, isAlive } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { autorun } from 'mobx'
 
 import conf from '../../../../../test_data/test_order/config.json' with { type: 'json' }
-import { getRowStr } from '../../TrackTable/components/util.ts'
+import {
+  getRowStr,
+  noMatchingTracksMessage,
+} from '../../TrackTable/components/util.ts'
 import { setTracksShown } from '../../TrackTable/tableSelection.ts'
 import { getRootKeys } from '../../TrackTable/tableUtil.ts'
 import { trackTableModelFactory } from '../../TrackTable/trackTableModel.ts'
@@ -2134,6 +2137,96 @@ test("a category's menu shows only the rows that apply", async () => {
   await pick('Add to selection')
   expect(model.selectionSet.size).toBe(2)
   expect(await menuRows()).toEqual(['Remove from selection', 'Hide all'])
+})
+
+// a typo on the way to a match empties the tree, which must not forget where
+// the user was or what they turned on
+test('a filter matching nothing keeps the offset and the anchor', async () => {
+  const session = addTestAssembly(createTestSession({ adminMode: true }))
+  for (let i = 0; i < 200; i++) {
+    session.publishTrackConf({
+      trackId: `track${i}`,
+      name: `track ${i}`,
+      assemblyNames: ['volMyt1'],
+      type: 'FeatureTrack',
+      adapter: { type: 'FromConfigAdapter', features: [] },
+    })
+  }
+  const view = session.addView('LinearGenomeView', {
+    displayedRegions: [
+      { assemblyName: 'volMyt1', refName: 'ctgA', start: 0, end: 1000 },
+    ],
+  })
+  const model = view.activateTrackSelector() as HierarchicalTrackSelectorModel
+  const { getByTestId, queryByText } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <HierarchicalTrackSelector model={model} toolbarHeight={20} />
+    </ThemeProvider>,
+  )
+  // the scroll container, found from a row since clearing may remount it
+  const scroller = () => {
+    let el = getByTestId('htsCategory-Tracks').parentElement
+    while (el && el.style.overflowY !== 'auto') {
+      el = el.parentElement
+    }
+    return el!
+  }
+  const filter = (text: string) => {
+    act(() => {
+      model.setFilterText(text)
+    })
+  }
+
+  scroller().scrollTop = 3000
+  fireEvent.scroll(scroller())
+  filter('nomatch')
+  expect(queryByText(noMatchingTracksMessage)).toBeTruthy()
+  filter('')
+  expect(queryByText(noMatchingTracksMessage)).toBeNull()
+  expect(scroller().scrollTop).toBe(3000)
+
+  filter('150')
+  await act(async () => {
+    await model.toggleTrack('track150')
+  })
+  filter('nomatch')
+  filter('')
+  const { top } = model.rows.find(r => r.item.name === 'track 150')!
+  // a third of the mocked useMeasure's height, which puts the offset below 0:
+  // jsdom keeps that where a browser caps it
+  expect(scroller().scrollTop).toBeCloseTo(top - 100000 / 3)
+})
+
+// a group row with no tracks, no subcategories and nothing to delete has no
+// item to put in a menu, so it draws no button that opens nothing
+test('a group row with an empty menu draws no menu button', () => {
+  const session = addTestData(
+    createTestSession({ jbrowseConfig: withConnection }),
+  )
+  const view = session.addView('LinearGenomeView', {
+    displayedRegions: [
+      { assemblyName: 'volMyt1', refName: 'ctgA', start: 0, end: 1000 },
+    ],
+  })
+  const model = view.activateTrackSelector() as HierarchicalTrackSelectorModel
+  const { getByTestId, queryByTestId } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <HierarchicalTrackSelector model={model} toolbarHeight={20} />
+    </ThemeProvider>,
+  )
+  getByTestId('htsCategory-Conn')
+  expect(queryByTestId('htsCategoryMenu-Conn')).toBeNull()
+  getByTestId('htsCategoryMenu-Tracks')
+
+  act(() => {
+    model.setTrackList('favorites')
+  })
+  getByTestId('htsCategory-Favorite tracks')
+  expect(queryByTestId('htsCategoryMenu-Favorite tracks')).toBeNull()
+  act(() => {
+    model.addToFavorites('fooC')
+  })
+  getByTestId('htsCategoryMenu-Favorite tracks')
 })
 
 // the exemption from the filter's forced-open is for groups that are shut

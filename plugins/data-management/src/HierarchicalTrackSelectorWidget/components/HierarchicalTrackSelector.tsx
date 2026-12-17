@@ -55,12 +55,12 @@ const TrackTree = observer(function TrackTree({
     : undefined
   return (
     <>
-      {rows.length > 0 ? (
-        <HierarchicalTree
-          height={message ? Math.min(treeHeight, height) : height}
-          model={model}
-        />
-      ) : null}
+      {/* mounted even with no rows, since it holds the scroll offset that
+      clearing the filter goes back to */}
+      <HierarchicalTree
+        height={message ? Math.min(treeHeight, height) : height}
+        model={model}
+      />
       {message ? (
         <Typography
           variant="body2"

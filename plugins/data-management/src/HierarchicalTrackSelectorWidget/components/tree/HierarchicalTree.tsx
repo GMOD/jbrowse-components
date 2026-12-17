@@ -6,9 +6,32 @@ import { getSession } from '@jbrowse/core/util'
 import { highlightPatterns } from '@jbrowse/core/util/searchText'
 import { observer } from 'mobx-react'
 
+import { getAllTrackNodes } from '../../util.ts'
 import TreeItem from './TreeItem.tsx'
 
 import type { HierarchicalTrackSelectorModel } from '../../model.ts'
+
+// the tree as it was when a filter or list narrowed it
+interface NarrowedFrom {
+  scrollTop: number
+  // compared by reference: turning a track on always makes a new array
+  recentlyUsed: string[]
+  trackContainer: HierarchicalTrackSelectorModel['trackContainer']
+}
+
+// a shown track's own row, or the deepest drawn category holding it when a
+// collapsed or folder category hides that row
+function findShownTrackRow(model: HierarchicalTrackSelectorModel, id: string) {
+  const { rows, shownTrackIds } = model
+  return shownTrackIds.has(id)
+    ? (rows.find(({ item }) => item.type === 'track' && item.trackId === id) ??
+        rows.findLast(
+          ({ item }) =>
+            item.type === 'category' &&
+            getAllTrackNodes(item).some(t => t.trackId === id),
+        ))
+    : undefined
+}
 
 const HierarchicalTree = observer(function HierarchicalTree({
   height,
@@ -37,43 +60,35 @@ const HierarchicalTree = observer(function HierarchicalTree({
   }
   const { startIndex, endIndex } = model.visibleRange(height, scrollTop)
 
-  // Clearing a filter brings the full tree back, which would otherwise keep
-  // the short list's offset. Scroll to the last track turned on while it was
-  // narrowed, or else back to where the user was before. The offset is kept
-  // from scroll events, since by this effect the shorter list has capped the
-  // container's own. Show all records nothing in recentlyUsed, so a bulk show
-  // does not anchor
+  // Un-narrowing scrolls to the track last turned on while narrowed, else back
+  // to the offset before it, which onScroll records since by this effect the
+  // short list has capped the container's own
   const lastScrollTop = useRef(0)
-  const narrowedFrom = useRef<{ scrollTop: number; lastUsed?: string }>(
-    undefined,
-  )
-  const { filterActive } = model
+  const narrowedFrom = useRef<NarrowedFrom>(undefined)
+  const { filterActive, trackContainer } = model
   useLayoutEffect(() => {
     const el = containerRef.current
     const from = narrowedFrom.current
     if (filterActive) {
-      narrowedFrom.current ??= {
-        scrollTop: lastScrollTop.current,
-        lastUsed: model.recentlyUsed.at(-1),
+      // switching views reloads recentlyUsed, which turned nothing on
+      if (!from || from.trackContainer !== trackContainer) {
+        narrowedFrom.current = {
+          scrollTop: from?.scrollTop ?? lastScrollTop.current,
+          recentlyUsed: model.recentlyUsed,
+          trackContainer,
+        }
       }
     } else if (from && el) {
       narrowedFrom.current = undefined
       const id = model.recentlyUsed.at(-1)
       const row =
-        id !== from.lastUsed && id && model.shownTrackIds.has(id)
-          ? model.rows.find(
-              r => r.item.type === 'track' && r.item.trackId === id,
-            )
+        id && model.recentlyUsed !== from.recentlyUsed
+          ? findShownTrackRow(model, id)
           : undefined
-      const target = Math.min(
-        Math.max(0, model.treeHeight - height),
-        Math.max(0, row ? row.top - height / 3 : from.scrollTop),
-      )
-      el.scrollTop = target
-      lastScrollTop.current = target
-      setScrollTop(target)
+      el.scrollTop = row ? row.top - height / 3 : from.scrollTop
+      setScrollTop(el.scrollTop)
     }
-  }, [filterActive, model, height])
+  }, [filterActive, trackContainer, model, height])
 
   return (
     <div
