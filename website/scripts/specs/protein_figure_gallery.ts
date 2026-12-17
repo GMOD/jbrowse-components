@@ -141,7 +141,12 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
           { label: 'p53 works', color: '#4f8fc6' },
         ],
         // in the band over the codon 265 to 269 dots, the scan's lowest
-        anchor: { trackId: 'tp53-sge', loc: 'chr17:7673825', fracY: 0 },
+        anchor: {
+          trackId: 'tp53-sge',
+          loc: 'chr17:7673825',
+          fracY: 0,
+          dy: -18,
+        },
       },
       callout(
         'Codon 273: most changes break p53',
