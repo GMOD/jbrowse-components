@@ -66,8 +66,10 @@ export const alphagenome2Specs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'ag2_ets2_expression_by_cell_type',
-          row: 'Monocyte',
+          // facet panels are not anchorable rows; 0.2 is the Monocyte panel,
+          // the second of seven 30 px panels
           loc: 'chr21:38,805,500-38,824,500',
+          fracY: 0.2,
           alignX: 'right',
         },
         dx: 60,
@@ -120,7 +122,9 @@ export const alphagenome2Specs: ScreenshotSpec[] = [
           row: 'Macrophage',
           loc: 'chr21:39,094,636',
         },
+        // up into the empty NK row above, off the change rows
         dx: 80,
+        dy: -45,
       },
     ],
   },

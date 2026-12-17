@@ -198,7 +198,7 @@ The L1 track and the simple-repeat control follow, with the file names swapped:
 
 Add the tracks above, then open chromosome 1 with all of them.
 
-<Figure src="/img/gene_density_chr1.png" caption="Chromosome 1 with RefSeq genes, Alu, L1 and simple repeats, each as features per kilobase on its own scale." />
+<Figure src="/img/gene_density_chr1.png" caption="Chromosome 1, each track as features per kilobase on its own scale: Alu density rises where genes cluster, as near 150 Mb (1q21), while L1 and the simple-repeat control show no such peaks. hg38 has no sequence across the centromere and 1q12 gap." />
 
 ## Zoom in to 1q21 with the genes as features
 
@@ -220,7 +220,7 @@ draws each gene:
 }
 ```
 
-<Figure src="/img/gene_density_1q21.png" caption="chr1 from 150 to 160 Mb, the RefSeq genes as features above Alu and L1 per kilobase." />
+<Figure src="/img/gene_density_1q21.png" caption="chr1 from 150 to 160 Mb: the Alu hump from 153.5 to 156.5 Mb sits under a dense run of genes, while L1 counts stay low and even across the window." />
 
 ## Reproduce it end to end
 

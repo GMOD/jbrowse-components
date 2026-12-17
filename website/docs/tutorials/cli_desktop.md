@@ -160,7 +160,7 @@ it off the `PATH`, so call the binary by its path
 open -a "JBrowse 2" myproject/config.json                 # macOS
 ```
 
-<Figure src="/img/desktop-cli-config.png" caption="A CLI-built folder opened in JBrowse Desktop by path. The session name and track labels come from the commands above."/>
+<Figure src="/img/desktop-cli-config.png" caption="The same commands run on JBrowse's volvox demo files, a FASTA, a BAM and a VCF, so the assembly is volvox rather than hg38, then opened in Desktop by path. The session name myproject and the track labels My reads and My variants come from the commands."/>
 
 Desktop autosaves your work to a separate session in **Recently opened
 sessions**, with a copy of the config. So after another `add-track`, reopen

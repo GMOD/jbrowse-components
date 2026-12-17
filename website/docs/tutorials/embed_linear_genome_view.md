@@ -176,7 +176,7 @@ const tracks = [
 ]
 
 const view = {
-  loc: '10:29,838,565..29,838,850',
+  loc: '17:7,674,170..7,674,300',
   tracks: ['ncbi_genes', 'NA12878_exome', 'phyloP100way', '1000g_vcf'],
 }
 ```
@@ -199,7 +199,7 @@ Serve the folder again and open the URL it prints:
 npx serve -S .
 ```
 
-<Figure caption="The more complete example embedded in a web page." src="/img/embed_linear_genome_view/final.png"/>
+<Figure caption="The more complete example over a TP53 exon: the reference bases, the RefSeq transcripts, NA12878's exome reads, phyloP and the 1000 Genomes variant sites, all from the config above." src="/img/embed_linear_genome_view/final.png"/>
 
 ## Use the component in a React app
 

@@ -140,7 +140,7 @@ RefSeq gene track:
 }
 ```
 
-```json addtrack loc=chr7:27,110,000-27,265,000
+```json addtrack loc=chr7:27,110,000-27,300,000
 {
   "type": "FeatureTrack",
   "trackId": "ncbi_gff_hg19",
@@ -238,9 +238,9 @@ field's values through its `scale.domain` to its `scale.range`. The adapter
 needs [`columnNames`](/docs/config/bedtabixadapter/#slot-columnnames) only for a
 file without a defline.
 
-Type `chr7:27,110,000-27,265,000` into the location box, the _HOXA_ cluster:
+Type `chr7:27,110,000-27,300,000` into the location box, the _HOXA_ cluster:
 
-<Figure src="/img/chromhmm_encode_hoxa.png" caption="The nine ENCODE cell types over HOXA, one row each, under the RefSeq genes." />
+<Figure src="/img/chromhmm_encode_hoxa.png" caption="The nine ENCODE cell types over HOXA, one row each: HOXA is active (red, orange) in five lines, repressed (grey) in GM12878 and K562, and largely poised (magenta) in H1-hESC." />
 
 H1-hESC's magenta is `3_Poised_Promoter`.
 
@@ -278,7 +278,7 @@ The hosted
 [demo config](https://jbrowse.org/code/jb2/main/test_data/config_demo.json) also
 sets `rows.sort`, `rows.groups` and `rows.color`; the next steps build them:
 
-```json addtrack loc=chr9:34,700,000-38,420,000
+```json addtrack loc=chr9:36,500,000-37,350,000
 {
   "type": "FeatureTrack",
   "trackId": "roadmap_chromhmm_multirow_hg19",
@@ -428,10 +428,10 @@ show which tissues a cluster spans. The PAX5 figure adds `facet` with this
 }
 ```
 
-Type `chr9:34,700,000-38,420,000` into the location box, the chr9 stretch from
-_FAM205A_ to _ALDH1B1_ that holds _PAX5_:
+Type `chr9:36,500,000-37,350,000` into the location box, _PAX5_ with about 300
+kb either side:
 
-<Figure src="/img/chromhmm.png" caption="All the Roadmap epigenomes over chr9, banded by tissue group with facet. PAX5 is boxed."/>
+<Figure src="/img/chromhmm.png" caption="All 127 Roadmap epigenomes over PAX5, banded by tissue group with facet. Only the B-cell rows carry transcription (green) and genic enhancers (yellow-green) across the boxed gene."/>
 
 ## Narrow the rows to fibroblasts and ES cells
 
@@ -484,7 +484,7 @@ fibroblasts from different parts of the body:
 **Advanced → Edit plot...** in the track menu shows `rows` with its `sort` and
 `kept` as text and applies the same subset to an open track live.
 
-<Figure src="/img/chromhmm_hoxa_fibroblasts.png" caption="Lung fibroblasts, foreskin fibroblasts and ES cells over HOXA, with HOXA1-A7 and HOXA9-A13 boxed."/>
+<Figure src="/img/chromhmm_hoxa_fibroblasts.png" caption="Lung fibroblasts mark HOXA1-A7 active (red and orange TSS states, green transcription) and foreskin fibroblasts HOXA9-A13, while the ES cells H1 and H9 keep the whole cluster repressed or bivalent (grey, pink)."/>
 
 **Clustering → Cluster rows by similarity...** in the track menu replaces the
 tissue order with one derived from the data at whatever locus is in view.

@@ -21,6 +21,34 @@ export const geneDensitySpecs: ScreenshotSpec[] = [
     }),
     readyText: 'RefSeq genes per kb',
     readyTimeout: 60000,
+    // hg38's chr1 has no sequence from about 123 to 143 Mb: the centromere and
+    // the 1q12 heterochromatin block
+    annotations: [
+      {
+        type: 'text',
+        text: 'Genes and Alu peak together',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: 'hg38_Alu_density',
+          loc: 'chr1:150,700,000',
+          fracY: 0.25,
+        },
+        dx: 60,
+        dy: -130,
+      },
+      {
+        type: 'text',
+        text: 'No sequence: centromere, 1q12',
+        fontSize: 16,
+        maxWidth: 110,
+        anchor: {
+          trackId: 'hg38_L1_density',
+          loc: 'chr1:133,000,000',
+          fracY: 0.5,
+        },
+      },
+    ],
   },
   // the gene track's fetch fits a 10 Mb window
   {
@@ -29,6 +57,17 @@ export const geneDensitySpecs: ScreenshotSpec[] = [
     url: lgvSession(CONFIG, {
       assembly: 'hg38',
       loc: 'chr1:150,000,000-160,000,000',
+      // a grey band, since a tinted one turns the blue bars another colour
+      highlight: [
+        {
+          assemblyName: 'hg38',
+          refName: 'chr1',
+          start: 153_500_000,
+          end: 156_500_000,
+          color: 'rgba(0,0,0,0.07)',
+          label: 'Gene- and Alu-dense',
+        },
+      ],
       tracks: ['hg38_genes', 'hg38_Alu_density', 'hg38_L1_density'],
     }),
     readyText: 'RefSeq curated genes',

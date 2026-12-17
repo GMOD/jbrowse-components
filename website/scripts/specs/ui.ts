@@ -455,10 +455,23 @@ export const uiSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'display_settings_url_snapshot',
-    url: settingsVideoFixtures.settledSession,
+    // The tour's last frame plus the colour key, which sits over the sparse
+    // reads at the right; the frame holds the track's whole 250 px.
+    url: lgvSession(VOLVOX, {
+      assembly: 'volvox',
+      loc: SV_CRAM_WINDOW,
+      tracks: [
+        {
+          trackId: SV_CRAM_TRACK_ID,
+          height: SV_CRAM_HEIGHT,
+          unit: 'chain',
+          encoding: { color: 'insertSizeAndOrientation' },
+          legend: { show: true },
+        },
+      ],
+    }),
     readyText: 'volvox-sv (cram)',
-    viewportHeight: 540,
-    crop: { x: 0, y: 0, width: 1500, height: 445 },
+    viewportHeight: 480,
   },
 
   {
@@ -1865,7 +1878,10 @@ export const uiSpecs: ScreenshotSpec[] = [
     name: 'chromhmm',
     url: lgvSession(DEMO_CONFIG, {
       assembly: 'hg19',
-      loc: 'chr9:34,700,000-38,420,000',
+      // PAX5 with about 300 kb either side, so the B-cell band is a block
+      // rather than a thin column. No key: it covered the right-hand rows, and
+      // the caption names the two colours the claim rests on.
+      loc: 'chr9:36,500,000-37,350,000',
       tracks: [
         {
           trackId: 'ncbi_gff_hg19',
@@ -1877,15 +1893,11 @@ export const uiSpecs: ScreenshotSpec[] = [
         {
           trackId: 'roadmap_chromhmm_multirow_hg19',
           facet: { field: 'group', sort: ROADMAP_FIGURE_GROUPS },
+          legend: { show: false },
           height: 900,
         },
       ],
     }),
-    clicksChange: 'expand the legend to its full list',
-    actions: [
-      { type: 'waitForText', text: 'Show 3 more…', timeout: 120000 },
-      { type: 'click', text: 'Show 3 more…' },
-    ],
     annotations: [
       {
         type: 'box',
@@ -1906,7 +1918,7 @@ export const uiSpecs: ScreenshotSpec[] = [
           loc: 'chr9:36,900,000',
           fracY: 0,
         },
-        dx: -260,
+        dx: -200,
         dy: -60,
       },
     ],
@@ -1922,12 +1934,14 @@ export const uiSpecs: ScreenshotSpec[] = [
       assembly: 'hg19',
       loc: 'chr7:27,110,000-27,265,000',
       tracks: [
+        // taller than its genes, so the two labels sit in an empty band
         {
           trackId: 'ncbi_gff_hg19',
           labels: { description: { show: false } },
           filter: ['geneLike', "jexl:feature.type!='pseudogene'"],
-          height: 110,
+          height: 160,
         },
+        // no key: the labels name the split and the caption the colours
         {
           trackId: 'roadmap_chromhmm_multirow_hg19',
           rows: {
@@ -1935,43 +1949,55 @@ export const uiSpecs: ScreenshotSpec[] = [
             sort: HOXA_FIBROBLAST_ROWS,
             kept: HOXA_FIBROBLAST_ROWS,
           },
+          legend: { show: false },
           height: 240,
         },
       ],
     }),
+    // HOXA1-A7 is 27,132,613-27,196,294 and HOXA9-A13 27,202,056-27,246,878
     annotations: [
       {
-        type: 'box',
+        type: 'text',
+        text: 'Lung fibroblasts: HOXA1–A7 active',
+        leader: true,
         anchor: {
           trackId: 'roadmap_chromhmm_multirow_hg19',
-          loc: 'chr7:27,132,613-27,196,294',
+          row: 'NHLF Lung Fibroblast Primary Cells',
+          loc: 'chr7:27,150,000',
+          fracY: 0,
         },
-        pad: 2,
+        dx: 0,
+        dy: 45,
       },
       {
-        type: 'box',
+        type: 'text',
+        text: 'Foreskin fibroblasts: HOXA9–A13 active',
+        leader: true,
         anchor: {
           trackId: 'roadmap_chromhmm_multirow_hg19',
-          loc: 'chr7:27,202,056-27,246,878',
+          row: 'Foreskin Fibroblast Primary Cells skin01',
+          loc: 'chr7:27,225,000',
+          fracY: 0,
         },
-        pad: 2,
-        color: '#1565c0',
+        dx: 0,
+        dy: 125,
       },
     ],
     readyText: 'ChromHMM',
     readyTimeout: 120000,
-    viewportHeight: 620,
+    viewportHeight: 670,
     hideSelectors: ['[data-testid="row_focus_hint"]'],
   },
 
   // Keeps its derived key: the page teaches the identity scale against that
-  // key's merged entries.
+  // key's merged entries. The window runs 35 kb past HOTTIP so the key, which
+  // draws in the top right corner, covers the flank rather than HOXA.
   {
     mode: 'url',
     name: 'chromhmm_encode_hoxa',
     url: lgvSession(DEMO_CONFIG, {
       assembly: 'hg19',
-      loc: 'chr7:27,110,000-27,265,000',
+      loc: 'chr7:27,110,000-27,300,000',
       tracks: [
         {
           trackId: 'ncbi_gff_hg19',

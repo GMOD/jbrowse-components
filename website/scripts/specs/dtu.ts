@@ -8,9 +8,15 @@ const DTU_CONFIG = 'https://jbrowse.org/demos/dtu/config.json'
 // The 37 bp exon ATP5F1C-202 keeps and ATP5F1C-201 skips (GENCODE v29).
 const CASSETTE_EXON = 'chr10:7,806,974-7,807,010'
 
+// Grey, so the coverage's own blue does not read as the key's liver bins. The
+// config's shared scale is written out beside the colour.
 const coverage = (trackId: string) => ({
   trackId,
   height: 90,
+  encoding: {
+    y: { scale: { share: 'coverage' } },
+    color: { value: '#8c8c8c' },
+  },
 })
 
 // The lane's packing depends on the window, so a pinned height leaves blank

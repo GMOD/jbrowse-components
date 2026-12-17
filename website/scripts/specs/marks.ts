@@ -201,9 +201,12 @@ export const marksSpecs: ScreenshotSpec[] = [
 // Over a whole chromosome the Alu copies exceed the fetch budget, so the
 // chromosome frame draws their density bigWig
 const ALU_AGE_CONFIG = 'test_data/alu_age/config.json'
+// No key: it sat on the last bins at both scales, and the captions say which
+// colour is which side of the genome-wide share.
 const ALU_YOUNG_SHARE = {
   trackId: 'alu_young_share',
   height: 90,
+  legend: { show: false },
 }
 const ALU_AGE_TRACKS = [{ trackId: 'alu_age', height: 110 }, ALU_YOUNG_SHARE]
 const ALU_CHROMOSOME_TRACKS = [
@@ -241,20 +244,24 @@ export const aluAgeSpecs: ScreenshotSpec[] = [
   aluAgeSpec(
     'alu_age/locus',
     'chr1:151,000,000-151,030,000',
-    [{ trackId: 'alu_age', height: 200 }],
+    // the caption names the lineage colours; the key sat on the last bar
+    [{ trackId: 'alu_age', height: 200, legend: { show: false } }],
     {
       viewportHeight: 410,
+      // the AluY copy at 151,020,6xx, its bar about 75 of 200 tall
       annotations: [
         {
           type: 'text',
-          text: 'Bar height: divergence from consensus. Older copies are taller',
+          text: 'Young AluY: least diverged',
           fontSize: 18,
-          maxWidth: 400,
+          leader: true,
           anchor: {
             trackId: 'alu_age',
-            loc: 'chr1:151,010,600',
-            fracY: 0.05,
+            loc: 'chr1:151,020,800',
+            fracY: 0.85,
           },
+          dx: -100,
+          dy: -170,
         },
       ],
     },

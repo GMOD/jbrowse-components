@@ -360,7 +360,7 @@ The other three tracks differ in their id, name and file:
 }
 ```
 
-<Figure caption="ATP5F1C with muscle and liver RNA-seq coverage on a shared scale, over GENCODE transcripts colored by satuRn's isoform-fraction change. The marked column is a cassette exon." src="/img/dtu/dtu_colored_gene_glyph.png" links="Open this view=dtu/dtu_colored_gene_glyph" />
+<Figure caption="ATP5F1C with muscle and liver RNA-seq coverage on a shared scale, over GENCODE transcripts colored by satuRn's isoform-fraction change. Muscle skips the boxed cassette exon and favours ATP5F1C-201 (red); liver keeps it and favours ATP5F1C-202 (blue)." src="/img/dtu/dtu_colored_gene_glyph.png" links="Open this view=dtu/dtu_colored_gene_glyph" />
 
 ## Reproduce it end to end
 

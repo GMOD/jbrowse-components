@@ -214,7 +214,7 @@ through `scale.domain` to `scale.range`. The track below lists three marks:
 Open `chr1:151,000,000-151,030,000`, 30 kb of 1q21, and click a bar to open its
 row of the BED.
 
-<Figure src="/img/alu_age/locus.png" caption="Alu copies over 1q21: bar height is divergence from consensus, color is lineage." />
+<Figure src="/img/alu_age/locus.png" caption="Alu copies over 1q21, one bar per copy: its height is divergence from the lineage consensus in parts per thousand (milliDiv), so older copies stand taller. Blue is AluJ, the oldest lineage, orange AluS and red AluY, the youngest." />
 
 ## Plot the AluY share under the copy density
 
@@ -308,7 +308,7 @@ track:
 }
 ```
 
-<Figure src="/img/alu_age/young_share.png" caption="Top: chromosome 1, Alu copies per kilobase above the AluY share per megabase. Below: the copies track over the same AluY share, copies per bin in grey and AluY in red." links="Chromosome 1=alu_age/chromosome,The binned view=alu_age/binned" />
+<Figure src="/img/alu_age/young_share.png" caption="Top: chromosome 1, Alu copies per kilobase above the AluY share per megabase, red where the share is above the genome-wide share and blue where it is below. Below: 28 Mb of 1q, where AluY's red count is a sliver under the grey total but the share track shows its rise where copies are sparse and fall where they are dense." links="Chromosome 1=alu_age/chromosome,The binned view=alu_age/binned" />
 
 ## Reproduce it end to end
 
