@@ -325,8 +325,9 @@ session, not pixel coordinates from an earlier capture:
   a variant track draws columns, and `fracY` is then a fraction of the row's
   height.
 - `lane`, with a `trackId`, names a lane of a multi-way synteny track by its
-  genome's assembly name or the label beside it. With a `loc` the callout points
-  at that lane under that position of the view.
+  lane name (an assembly, or a copy lane's `{grape}chr9`) or the label beside
+  it. With a `loc` the callout points at that lane under that position of the
+  view.
 - `graphNode` names a GFA segment in a graph view or graph track.
 - `hLoc` and `vLoc` name a dotplot's cell, as a whole chromosome (`chr4`) or a
   span (`chr4:1-5,000,000`).

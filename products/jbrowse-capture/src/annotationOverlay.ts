@@ -71,8 +71,9 @@ export interface AnnotationAnchor {
   // geometry.
   row?: string
   // a lane of the `trackId` multi-way synteny track (the LGV synteny lanes
-  // track), by its genome's assembly name or the label its header shows
-  // (`Gorilla`). The resolved rect is the strip the lane's genes and baseline
+  // track), by its lane name (an assembly name, or a copy or piece lane's
+  // `{grape}chr9`), an alias the display resolves to it, or the label its
+  // header shows (`Gorilla`). The resolved rect is the strip the lane's genes and baseline
   // take, across the `loc` where one is given: the view's coordinates, as for
   // every anchor, so the anchor column the lane's record sits under. A name
   // matching more than one lane is a miss, as is a lane scrolled out of

@@ -19,6 +19,9 @@ interface LaneDisplay {
   laneStack: { lanes: Lane[]; glyphHeight: number }
   scrollTop: number
   height: number
+  // the lane name the display keys a lane by: an alias resolved to its
+  // assembly, a copy lane's (`{grape}chr9`) contig to its canonical refName
+  laneKey?: (lane: string) => string
 }
 
 interface LaneTrack extends AnchorTrack {
@@ -29,8 +32,10 @@ interface LaneTrack extends AnchorTrack {
 // the strip its genes and baseline take, across the track, or across `region`
 // in the view's coordinates, as every `loc` is: the anchor column the lane's
 // record sits under. The stack scrolls up by `scrollTop`. A name matches a
-// lane's assembly name or the label its header shows; it is a miss unless
-// exactly one lane matches and some of it is in the display's height.
+// lane's name, any spelling the display's `laneKey` resolves to it (an
+// assembly alias, a copy lane's `{grape}chr9` contig alias) or the label its
+// header shows; it is a miss unless exactly one lane matches and some of it is
+// in the display's height.
 // Serialized into the page, so it closes over nothing.
 export function laneRectInPage(
   { view, track, container }: LocatedView<LaneTrack>,
@@ -45,7 +50,14 @@ export function laneRectInPage(
 
   function stripIn(display: LaneDisplay, view: AnchorView, container: Element) {
     const { lanes, glyphHeight } = display.laneStack
-    const named = lanes.filter(l => l.assemblyName === name || l.label === name)
+    const keyOf = display.laneKey ?? ((lane: string) => lane)
+    const key = keyOf(name)
+    const named = lanes.filter(
+      l =>
+        l.assemblyName === name ||
+        l.label === name ||
+        keyOf(l.assemblyName) === key,
+    )
     const lane = named.length === 1 ? named[0] : undefined
     if (!lane) {
       return undefined

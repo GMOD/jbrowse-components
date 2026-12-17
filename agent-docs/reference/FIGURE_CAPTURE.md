@@ -33,10 +33,11 @@ Each of these produces a plausible figure rather than an error:
   names a faceted LinearMarkDisplay's panel by its chip, and its `loc` on a
   variant track in columns layout lands on the variant's column, not its
   genomic x.
-- **A multi-way synteny lane is `{ trackId, lane: '<assembly or label>' }`**,
-  not a `fracY`, which lands on another lane once the lane order or count
-  changes. Its `loc` is the view's column, as every `loc` is, not a position in
-  the lane's own genome.
+- **A multi-way synteny lane is `{ trackId, lane: '<lane name or label>' }`**,
+  a lane name being an assembly or a copy lane's `{grape}chr9`, not a `fracY`,
+  which lands on another lane once the lane order or count changes. Its `loc`
+  is the view's column, as every `loc` is, not a position in the lane's own
+  genome.
 - **A `graphNode` anchor names a node id of the file the track reads.** A walk
   file's ids drop the rGFA's `s` and name merged nodes `ins:<from>:<len>:<to>`
   or `<a>~<b>`, so moving a track off the segment index re-anchors every

@@ -31,6 +31,8 @@ function setSession(overrides: Record<string, unknown> = {}) {
     },
     scrollTop: 0,
     height: 400,
+    // `gorilla` is an alias of gorGor
+    laneKey: (lane: string) => (lane === 'gorilla' ? 'gorGor' : lane),
     ...overrides,
   }
   const el = document.createElement('div')
@@ -94,6 +96,13 @@ test("a loc is the view's column, on the lane's strip", () => {
     height: 20,
   })
   expect(rect('Gorilla', { start: 1000, end: 1000 })?.width).toBe(0)
+})
+
+test("a lane answers to an alias through the display's own lane key", () => {
+  setSession()
+  expect(rect('gorilla')).toEqual(rect('gorGor'))
+  setSession({ laneKey: undefined })
+  expect(rect('gorilla')).toBeUndefined()
 })
 
 test('the stack scrolls under the track, and a lane scrolled away misses', () => {
