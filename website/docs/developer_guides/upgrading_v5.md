@@ -1019,6 +1019,90 @@ them keeps loading and stops doing part of its job, so run your bundle against a
 v5 build rather than trusting that it still loads, and click the menus you
 contribute to rather than only the ones your own tests build.
 
+These changes reach a plugin with no import to update and no compile error. Each
+names what to use instead.
+
+- **A config slot override merges over the base configuration**, so it inherits
+  each field it leaves out (`advanced`, `validate`, `model`). State a field to
+  replace it. Sub-schemas and constants still replace wholesale.
+- **`RpcMethodType.deserializeArguments` runs in the base `invoke`.** An
+  `execute` that still calls it runs it twice, so drop the call, or make an
+  override idempotent.
+- **`@jbrowse/core/data_adapters/dataAdapterCache` is served by the host**, so a
+  plugin built against v5 that imports it error-pages on an older host.
+- **The variant display's `renderingMode` is `unit`**, and `setPhasedMode` is
+  gone: use `display.unit` (`'sample' | 'haplotype'`) and `setUnit`.
+- **The wiggle display's `setColor` throws.** Use `setColorValue(value)` or
+  `applyPlot({ color })`.
+- **LD's `ldMetric` / `setLDMetric` are `colorField` / `colorByField`**, and a
+  linear genome view's `colorByCDS` / `setColorByCDS` are `translation.frame` /
+  `setTranslationFrame`. The old getters read `undefined` and the old setters
+  throw.
+- **A feature id is unique within its track, not across tracks**: adapters no
+  longer prefix ids with `BaseAdapter.id`. A display matching
+  `session.selection.id()` highlights another track's feature, and
+  `setSelection(feature)` with no trackId highlights nowhere. Use
+  `display.selectedFeatureId` or `selectedFeatureIdFor(session, trackId)`, and
+  pass the trackId (`openFeatureWidget`'s `sourceTrackId`). Saved hidden, solo,
+  pinned and expanded ids match nothing.
+- **An RPC call cannot be pinned to a driver.** `rpcDriverName`,
+  `effectiveRpcDriverName`, `setRpcDriverName`, `parentDisplay`, the track slot
+  and the driver-factory API are gone, with no replacement.
+- **An RPC method's `args.sessionId` is the driver's claim, `rpc<N>:<id>`.** A
+  plugin comparing it with a literal, or calling `getAdapter` outside an RPC
+  under `rpcSessionId`, misses the track's claim. Claim through
+  `rpcManager.call`.
+- **Hi-C's `setResolution` takes steps** finer than the zoom's pick, not a
+  multiplier. Use `setBinSize(binSize)`.
+- **`LinearVariantDisplay` is the multi-sample display**, so the feature
+  display's members are gone from it, and a `Core-extendPluggableElement`
+  callback matching `MultiLinearVariantDisplay` or `LinearVariantMatrixDisplay`
+  by `element.name` extends nothing. Match `LinearVariantDisplay`, or use
+  `extendDisplayType`; read `drawsGenotypeRows`.
+- **The alignments and synteny `height` slot is unset by default.** Read
+  `display.configuredHeight`, or `display.height` as drawn.
+- **A display opens the feature widget its track type declares**
+  (`VariantTrack`, `AlignmentsTrack`, `SyntenyTrack`), where it opened the
+  generic one. On a variant-row or `LinearSyntenyDisplay` subclass the override
+  also redirects the breakpoint overlay and ribbon clicks. Override
+  `featureWidgetType` to choose.
+- **A display on `linearBasicDisplayConfigSchemaFactory` admits 10 features/px**
+  (was 0.3), so it fetches windows it refused, and `labels.description.field`
+  ends in `getUnbranched(feature,'product')`. State `maxFeatureScreenDensity`
+  and that field to keep the old values.
+- **A connection's `tracks` are plain configs**, so `readConfObject` or
+  `getSnapshot` on one is refused, and `addTrackConf` returns the plain config
+  or `undefined`. Read `trackId` and `type` off the element, and
+  `hydrateTrackConfig` for a slot at its default.
+- **A job card offers Cancel only with a `cancelCallback`.**
+- **A stored credential is tied to its account's config**
+  (`{ token, binding }`), so a value written straight to storage, or before this
+  release, reads as absent. Store through `storeToken`. `getToken` takes
+  `internetAccountPreAuthorization.authInfo.token` only in a worker.
+- **An assembly's cytobands hold canonical refNames.** Compare a band against
+  `assembly.getCanonicalRefName`, not the file's spelling.
+- **`Plugin.configurationSchemaUnnamespaced` and
+  `PluginManager.pluginConfigurationUnnamespacedSchemas` are gone.** Use
+  `configurationSchema` or `rootConfigurationSchema`.
+- **A plugin loaded by url fails alone**, recorded in
+  `pluginManager.installFailures`: a throw in `install()` removes what it
+  registered, and one in an element callback stops its later callbacks and
+  `configure()`. A second runtime plugin with an installed plugin's class `name`
+  is reported the same way, so give each class its own `name`.
+- **The alignments plugin no longer exports `MismatchParser`.** Use
+  `@jbrowse/cigar-utils`.
+- **A spreadsheet row holds its cells under `cellData`**: `row.cellData[name]`.
+- **`@jbrowse/sv-core` lost `BreakpointSplitViewChoiceDialog`.** Use
+  `launchBreakpointSplitView`.
+- **Saved ids on a version-1 PIF or a BLAST track stop matching.**
+  `jbrowse make-pif` rebuilds a version-2 PIF.
+- **A linear genome view's `visibleRegions` is the on-screen regions in whole
+  bases** (`{ assemblyName, refName, start, end }`), where v4.3.0 returned the
+  content blocks. Reading `offsetPx`, `widthPx` or `displayedRegionIndex` off an
+  entry gives `undefined` and draws at NaN. Use `view.visibleBlocks`
+  (screen-positioned, fractional bp), or `view.dynamicBlocks.contentBlocks` for
+  v4.3.0's exact blocks.
+
 A few things built during development were removed before release, so you may
 have seen them in branch history: an in-tree pangenome/GFA graph-genome viewer
 and tube-map view (the graph view is now the external
