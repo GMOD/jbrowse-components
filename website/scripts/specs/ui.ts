@@ -645,7 +645,7 @@ export const uiSpecs: ScreenshotSpec[] = [
         text: 'deleted on both copies',
         fontSize: 18,
         leader: true,
-        anchor: { trackId: 'kgp_sv_matrix', loc: '1:25,325,000', fracY: 0.42 },
+        anchor: { trackId: 'kgp_sv_matrix', loc: '1:25,325,000', fracY: 0.38 },
         dx: 90,
         dy: -10,
       },
@@ -654,7 +654,7 @@ export const uiSpecs: ScreenshotSpec[] = [
         text: 'deleted on one copy',
         fontSize: 18,
         leader: true,
-        anchor: { trackId: 'kgp_sv_matrix', loc: '1:25,325,000', fracY: 0.52 },
+        anchor: { trackId: 'kgp_sv_matrix', loc: '1:25,325,000', fracY: 0.48 },
         dx: 90,
         dy: 25,
       },
@@ -739,13 +739,14 @@ export const uiSpecs: ScreenshotSpec[] = [
         ['HG00097', 'no deletion'],
       ] as const
     ).map(([sample, text]) => ({
+      // Beside each track's name, which gives no genotype: a pill over the
+      // RHD span would cover the reads it names.
       type: 'text' as const,
-      text: `${sample}: ${text}`,
-      fontSize: 18,
-      leader: true,
-      anchor: { trackId: `${sample}.final`, loc: '1:25,301,000', fracY: 0.75 },
-      dx: 0,
-      dy: -70,
+      text,
+      fontSize: 17,
+      anchor: { text: `${sample}.final`, alignX: 'right' as const },
+      dx: 40,
+      dy: 6,
     })),
   },
 

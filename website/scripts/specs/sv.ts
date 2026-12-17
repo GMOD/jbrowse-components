@@ -305,13 +305,17 @@ const HG008_T_READS_CDKN2A_TRACK = {
   },
 }
 
-// Split reads in a section of their own, each read's two pieces joined across
-// the deletion, above the reads that end at it.
-const splitReadsLane = (trackId: string, height: number, rowHeight = 2) => ({
+// Split reads in a section of their own, each read's two pieces joined by a
+// connector across the deletion, above the reads that end at it. No coverage
+// or arcs: each section would draw its own, and the figure's depth lane
+// already shows the gap.
+const splitReadsLane = (trackId: string, height: number, rowHeight = 4) => ({
   trackId,
   unit: 'chain',
   facet: 'split',
-  readConnections: { show: true, height: 50 },
+  coverage: { show: false },
+  junctions: { show: false },
+  readConnections: { show: false },
   heightMode: 'fixed',
   pileup: { mark: { height: rowHeight } },
   height,
@@ -724,7 +728,7 @@ export const svSpecs: ScreenshotSpec[] = [
     readyText: 'HG02768',
     readyTimeout: 60000,
     // A shorter frame drops the "No SV evidence" band at the bottom.
-    viewportHeight: 1040,
+    viewportHeight: 950,
     annotations: [
       {
         type: 'text',
@@ -964,7 +968,7 @@ export const svSpecs: ScreenshotSpec[] = [
     readyTimeout: 60000,
     // Holds the whole 1000px view; a shorter frame lets the hover scroll the
     // page.
-    viewportHeight: 1065,
+    viewportHeight: 1095,
     clicksChange: 'scroll the table to SV_20',
     // The hover scrolls SV_20 into the grid's viewport before the box is
     // measured. The anchor is the grid row: SV_190 draws the same junction's
@@ -1009,8 +1013,9 @@ export const svSpecs: ScreenshotSpec[] = [
           loc: 'chr3:139,976,350',
           fracY: 0.35,
         },
-        dx: -120,
-        dy: 0,
+        // up into the empty calls band, clear of the reads it names
+        dx: -60,
+        dy: -120,
       },
     ],
   },
@@ -1142,7 +1147,7 @@ export const svSpecs: ScreenshotSpec[] = [
           fracY: 0.62,
         },
         dx: 0,
-        dy: -25,
+        dy: -65,
       },
     ],
   },
@@ -1150,7 +1155,7 @@ export const svSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'sv_cgiab/deletion_sv_inspector_search',
-    viewportHeight: 990,
+    viewportHeight: 895,
     url: sessionSpec(CGIAB_CONFIG, {
       views: [
         {
@@ -1187,24 +1192,17 @@ export const svSpecs: ScreenshotSpec[] = [
         text: 'search SV_85',
         fontSize: 18,
         leader: true,
-        anchor: { selector: '[data-testid="spreadsheet-search"]' },
+        // dx 45 runs the leader down the gap between the Mate and CHROM
+        // columns, clear of the row's text, to the empty sheet below
+        anchor: { selector: '[data-testid="spreadsheet-search"]', dx: 45 },
         dx: 0,
-        dy: 90,
+        dy: 120,
       },
       { type: 'box', anchor: { text: SV_85_DEL } },
       {
         type: 'arrow',
         fromAnchor: { text: SV_85_DEL, dy: 30 },
         anchor: { ...SV_85_RECORD, alignY: 'top' },
-      },
-      {
-        type: 'text',
-        text: 'the link opens it here',
-        fontSize: 18,
-        leader: true,
-        anchor: SV_85_RECORD,
-        dx: 60,
-        dy: 0,
       },
     ],
   },
@@ -1272,7 +1270,7 @@ export const svSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'hg008t_pacbio_chr10_deletion_slice',
-          loc: 'chr10:122,837,100',
+          loc: 'chr10:122,836,950',
           fracY: 0.5,
         },
         dx: 120,
@@ -1285,7 +1283,7 @@ export const svSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'hg008t_pacbio_chr10_deletion_slice',
-          loc: 'chr10:122,837,100',
+          loc: 'chr10:122,836,950',
           fracY: 0.86,
         },
         dx: 120,
@@ -1439,8 +1437,8 @@ export const svSpecs: ScreenshotSpec[] = [
           loc: 'chr5:100,000,000',
           fracY: 0.55,
         },
-        dx: 0,
-        dy: 28,
+        dx: 80,
+        dy: -35,
       },
       {
         type: 'text',
@@ -1453,7 +1451,7 @@ export const svSpecs: ScreenshotSpec[] = [
           fracY: 0.62,
         },
         dx: 0,
-        dy: -45,
+        dy: -70,
       },
       {
         type: 'text',
@@ -1466,7 +1464,7 @@ export const svSpecs: ScreenshotSpec[] = [
           fracY: 0.8,
         },
         dx: 0,
-        dy: -95,
+        dy: -120,
       },
     ],
   },
@@ -1538,7 +1536,7 @@ export const svSpecs: ScreenshotSpec[] = [
     readyText: 'chr9',
     readyTimeout: 180000,
     viewportWidth: 1500,
-    viewportHeight: 1000,
+    viewportHeight: 1090,
     annotations: [
       {
         type: 'text',
@@ -1638,7 +1636,7 @@ export const svSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         dx: 0,
-        dy: -40,
+        dy: -70,
         anchor: { trackId: 'hg008_depth', loc: 'chr3:40,000,000', fracY: 0.62 },
       },
       {
@@ -1647,7 +1645,7 @@ export const svSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         dx: 0,
-        dy: 30,
+        dy: 70,
         anchor: { trackId: 'hg008_baf', loc: 'chr3:25,000,000', fracY: 0.06 },
       },
       {
@@ -1656,7 +1654,7 @@ export const svSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         dx: 0,
-        dy: 50,
+        dy: 70,
         anchor: {
           trackId: 'hg008_depth',
           loc: 'chr3:140,000,000',
@@ -1832,8 +1830,8 @@ export const svSpecs: ScreenshotSpec[] = [
         text: 'one copy left',
         fontSize: 18,
         leader: true,
-        dx: 0,
-        dy: -30,
+        dx: 60,
+        dy: -35,
         anchor: {
           trackId: 'hg008_depth',
           loc: 'chr17:15,000,000',
@@ -1846,7 +1844,7 @@ export const svSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         dx: 0,
-        dy: 40,
+        dy: 65,
         anchor: {
           trackId: 'hg008_depth',
           loc: 'chr17:62,000,000',
@@ -1918,7 +1916,7 @@ export const svSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         dx: 0,
-        dy: -45,
+        dy: -70,
         anchor: {
           trackId: 'hg008_cnv_indexcov',
           loc: 'chr18:62,000,000',
@@ -1931,7 +1929,7 @@ export const svSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         dx: 0,
-        dy: -95,
+        dy: -120,
         anchor: {
           trackId: 'hg008_cnv_indexcov',
           loc: 'chr18:72,000,000',

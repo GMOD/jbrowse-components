@@ -2634,7 +2634,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'one hap1 scaffold: chr13 joined to chr3',
+        text: 'chr13 and chr3 on one scaffold',
         leader: true,
         anchor: { view: 0, hLoc: 'chr13', vLoc: 'chr3_chr13_hap1' },
         dx: 40,

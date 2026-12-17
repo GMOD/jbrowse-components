@@ -431,7 +431,7 @@ Compact** and **Sort by → Base** in the reads' track menu and center the
 deletion. **Show → Show center line** in the view menu helps line up the
 breakpoint.
 
-<Figure caption="Sorted at the deletion, about half the tumor's reads carry it as a dark gap over two CUZD1 exons, and the rest run straight through: a heterozygous deletion." src="/img/sv_cgiab/deletion_linear_view.png" />
+<Figure caption="Sorted at the deletion, the tumor reads that carry it, a dark gap over two CUZD1 exons, stack above reads that run straight through: a heterozygous deletion." src="/img/sv_cgiab/deletion_linear_view.png" />
 
 ### Open the translocation in dotplot and synteny views
 
