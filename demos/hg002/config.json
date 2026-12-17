@@ -3,7 +3,7 @@
     {
       "name": "hg002v1.2",
       "displayName": "T2T-HG002 v1.2 (diploid)",
-      "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/hg002v1.2.fasta.gz"
+      "uri": "https://jbrowse.org/demos/hg002/t2t/hg002v1.2.fasta.gz"
     }
   ],
   "tracks": [
@@ -14,7 +14,7 @@
       "assemblyNames": ["hg002v1.2", "hg002v1.2"],
       "adapter": {
         "type": "ChainAdapter",
-        "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/changes/hg002v1.2_to_other_haplotype.chain.gz",
+        "uri": "https://jbrowse.org/demos/hg002/t2t/hg002v1.2_to_other_haplotype.chain.gz",
         "queryAssembly": "hg002v1.2",
         "targetAssembly": "hg002v1.2"
       }
@@ -26,7 +26,7 @@
       "assemblyNames": ["hg002v1.2"],
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/haplotypes/v1.2.hetsites.bb"
+        "uri": "https://jbrowse.org/demos/hg002/t2t/v1.2.hetsites.bb"
       }
     },
     {
@@ -36,7 +36,7 @@
       "assemblyNames": ["hg002v1.2"],
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/browserchains/hg002v1.2.mat2pat.bigChain.bb"
+        "uri": "https://jbrowse.org/demos/hg002/t2t/hg002v1.2.mat2pat.bigChain.bb"
       },
       "displays": [
         {
@@ -57,7 +57,7 @@
       "assemblyNames": ["hg002v1.2"],
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/browserchains/hg002v1.2.pat2mat.bigChain.bb"
+        "uri": "https://jbrowse.org/demos/hg002/t2t/hg002v1.2.pat2mat.bigChain.bb"
       },
       "displays": [
         {
@@ -78,7 +78,7 @@
       "assemblyNames": ["hg002v1.2"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/JHULiftoff/v0.6/hg002v1.1.MAT.loff.v0.6.gff.gz"
+        "uri": "https://jbrowse.org/demos/hg002/t2t/hg002v1.1.MAT.loff.v0.6.gff.gz"
       },
       "displayDefaults": {
         "transcripts": { "mode": "representative" },
@@ -95,7 +95,7 @@
       "assemblyNames": ["hg002v1.2"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/JHULiftoff/v0.6/hg002v1.1.PAT.loff.v0.6.gff.gz"
+        "uri": "https://jbrowse.org/demos/hg002/t2t/hg002v1.1.PAT.loff.v0.6.gff.gz"
       },
       "displayDefaults": {
         "transcripts": { "mode": "representative" },

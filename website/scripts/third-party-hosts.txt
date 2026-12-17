@@ -17,5 +17,3 @@ ftp.1000genomes.ebi.ac.uk
 github.com
 hgdownload.soe.ucsc.edu
 s3-us-west-2.amazonaws.com
-s3.amazonaws.com
-zenodo.org

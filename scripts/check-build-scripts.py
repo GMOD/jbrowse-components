@@ -239,8 +239,10 @@ for f in scripts:
     # index, so -f is meaningless on them and requiring it reads as cargo cult:
     # build_hprc_kiv2_copynumber.sh pulls the sample list out of a remote VCF
     # header with `tabix -H`, which creates nothing and is safe to re-run. -D
-    # (don't download a remote index) only applies to a query.
-    readonly_mode = re.compile(r"\s-(?:H|l|D)\b|\s--(?:only-header|list-chroms)\b")
+    # (don't download a remote index) and -h (print the header with the
+    # records) only apply to a query.
+    readonly_mode = re.compile(
+        r"\s-(?:H|h|l|D)\b|\s--(?:only-header|print-header|list-chroms)\b")
     for i, ln in enumerate(lines):
         code = ln.split("#", 1)[0]
         if (

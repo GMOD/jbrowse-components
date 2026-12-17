@@ -96,9 +96,24 @@ needs per-sample genotype columns and an index beside it:
 }
 ```
 
-One alignments track per sample comes next, here HG00113, the homozygous alt.
+One alignments track per sample comes next, here HG00113, the homozygous alt,
+read from its CRAM cut around _RHD_ by
+[`build_1000g_tutorial_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_1000g_tutorial_slices.sh).
 Swap `uri` for your own CRAM, with its `.crai` beside it. The other two samples
-differ only in the file:
+differ only in the file, `HG00096.chr1_RHD.cram` and `HG00097.chr1_RHD.cram`
+beside it. Each slice is one `samtools` call over the sample's CRAM:
+
+<!-- from: scripts/build_1000g_tutorial_slices.sh -->
+
+```bash
+# -C writes CRAM; -T is the GRCh38 reference the 1000 Genomes CRAMs use
+samtools view -C -T GRCh38.fa -o HG00113.chr1_RHD.cram \
+  https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240129/HG00113.final.cram \
+  chr1:25160000-25510000
+samtools index HG00113.chr1_RHD.cram
+```
+
+The track over HG00113's slice:
 
 ```json addtrack loc=chr1:25,200,000-25,400,000
 {
@@ -106,7 +121,7 @@ differ only in the file:
   "trackId": "hg00113_cram",
   "name": "HG00113 high coverage",
   "assemblyNames": ["hg38"],
-  "uri": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240129/HG00113.final.cram"
+  "uri": "https://jbrowse.org/demos/1000g_slices/HG00113.chr1_RHD.cram"
 }
 ```
 
@@ -196,7 +211,8 @@ has a complex call, an inversion with a duplicated copy, with coverage like the
 rest of its arm.
 
 Put `chr1:39,658,200-39,661,800` in the location box and add HG02768's CRAM as a
-track the same way as HG00113's.
+track the same way as HG00113's, from
+`https://jbrowse.org/demos/1000g_slices/HG02768.chr1_cpx.cram`.
 
 **Presets → SV channels** in the track menu splits the reads into one band per
 kind of SV evidence, each with a separate coverage curve, its evidence reads and

@@ -58,7 +58,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "CramAdapter",
-        "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram"
+        "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram"
       },
       "displays": [
         {
@@ -88,7 +88,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "CramAdapter",
-        "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram"
+        "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram"
       },
       "displays": [
         {

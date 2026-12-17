@@ -142,7 +142,7 @@ The domain BEDPE needs one extra slot, `"type": "FeatureTrack"`:
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "BedpeAdapter",
-    "uri": "https://encode-public.s3.amazonaws.com/2021/10/28/467750ae-7aab-47b0-a304-dc5f8dff89f7/ENCFF301CUL.bedpe.gz"
+    "uri": "https://jbrowse.org/demos/hic/ENCFF301CUL.bedpe.gz"
   }
 }
 ```

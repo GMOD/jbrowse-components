@@ -100,14 +100,17 @@ The figures also show NCBI's RefSeq genes as a track:
 
 ## Plot read depth over the EFCAB8 deletion
 
-The window covers 11 kb of an _EFCAB8_ intron on chromosome 20.
+The window covers 11 kb of an _EFCAB8_ intron on chromosome 20. The tracks read
+NA12878's reads around this page's two deletions, cut from its 1000 Genomes CRAM
+by
+[`build_1000g_tutorial_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_1000g_tutorial_slices.sh).
 
 ```json addtrack loc=chr20:32,934,000-32,945,000
 {
   "type": "AlignmentsTrack",
   "trackId": "na12878_read_depth",
   "name": "NA12878 depth (1000 Genomes, 30x)",
-  "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram",
+  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
   "assemblyNames": ["hg38"],
   "displays": [
     {
@@ -134,7 +137,7 @@ one row across it:
   "type": "AlignmentsTrack",
   "trackId": "na12878_reads",
   "name": "NA12878 reads (1000 Genomes, 30x)",
-  "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram",
+  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "unit": "chain",
@@ -160,7 +163,7 @@ is the mapping quality, and the track colors the points by it.
   "type": "AlignmentsTrack",
   "trackId": "na12878_read_marks",
   "name": "NA12878 insert size (1000 Genomes, 30x)",
-  "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram",
+  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
   "assemblyNames": ["hg38"],
   "displays": [
     {

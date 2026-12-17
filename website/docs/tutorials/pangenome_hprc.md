@@ -244,8 +244,10 @@ GRCh38, and each sample's genotype holds a 1 for each of its haplotypes with
 that allele. The variant matrix the launch opened reads the same callset
 realigned with vcfwave, which splits each allele into the deletions and
 insertions it makes against GRCh38. The phased VCF has each graph allele whole
-as one record, so a record matches an allele of the graph track. We'll add it to
-the graph launch's session:
+as one record, so a record matches an allele of the graph track. The track reads
+the MHC, cut from HPRC's file by
+[`build_hprc_pgbi_mhc_slice.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hprc_pgbi_mhc_slice.sh).
+We'll add it to the graph launch's session:
 
 ```json addtrack loc=chr6:32,500,000-32,560,000
 {
@@ -255,7 +257,7 @@ the graph launch's session:
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.pgbi.vcf.gz",
+    "uri": "https://jbrowse.org/demos/hprc/pgbi/hprc-v2.1-mc-grch38.pgbi.chr6_MHC.vcf.gz",
     "fetchSizeLimit": 20000000
   },
   "displays": [

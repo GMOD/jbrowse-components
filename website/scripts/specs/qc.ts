@@ -110,7 +110,7 @@ const HIDE_ISOFORM_CHIP = ['.MuiChip-root']
 
 // The app fills the sequenceAdapter from the hub's assembly.
 const NA12878_CRAM =
-  'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram'
+  'https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram'
 
 const na12878Track = {
   type: 'AlignmentsTrack',

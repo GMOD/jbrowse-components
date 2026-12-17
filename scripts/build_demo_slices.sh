@@ -1,11 +1,12 @@
 #!/bin/bash
 #
-# Rebuilds the three region-sliced BAMs hosted under jbrowse.org/demos/, which
+# Rebuilds the four region-sliced BAMs hosted under jbrowse.org/demos/, which
 # back the alignments figures in the user guides and the HG008 somatic demo:
 #
 #   demos/hg002/HG002.ONTrel2.HP.hs37d5.demo_slices.bam
 #   demos/hg002/HG002.hs37d5.2x250.demo_slices.bam
 #   demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.demo_slices.bam
+#   demos/cgiab/HG008-N-P_PacBio-HiFi-Revio_35x.demo_slices.bam
 #
 # A slice is `samtools view` over a handful of regions of a public GIAB
 # alignment. The point is weight: the sources are whole-genome BAMs in the tens
@@ -51,6 +52,7 @@ HG002_REGIONS=(1:55690000-55722000 1:62990000-63022000 1:161155000-161200000)
 ONT_SRC="$GIAB/giab/ftp/data/AshkenazimTrio/HG002_NA24385_son/Ultralong_OxfordNanopore/combined_2018-08-10/HG002_ONTrel2_16x_RG_HP10xtrioRTG.cram.bam"
 ILL_SRC="$GIAB/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/NIST_Illumina_2x250bps/novoalign_bams/HG002.hs37d5.2x250.bam"
 HG008_SRC="$GIAB/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/PacBio_Revio_20240125/HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3.bam"
+HG008_N_SRC="$GIAB/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/PacBio_Revio_20240125/HG008-N-P_PacBio-HiFi-Revio_20240125_35x_GRCh38-GIABv3.bam"
 
 slice() { # slice <out> <src> <region>...
   local out=$1 src=$2
@@ -86,6 +88,14 @@ slice HG002.hs37d5.2x250.demo_slices.bam "$ILL_SRC" "${HG002_REGIONS[@]}"
 # arm; chr9 is the CDKN2A neighbourhood.
 slice HG008-T_PacBio-HiFi-Revio_116x.demo_slices.bam "$HG008_SRC" \
   chr3:139930000-140010000 chr13:114310000-114365000 chr9:21920000-22000000
+
+# HG008 matched normal, the hosted cgiab config's normal reads track: the
+# tumour's three regions, where sv_visualization_cgiab.md compares the two,
+# plus the chr5 VNTR its sv_cgiab/vntr_tumor_normal figure sorts
+# (165,755,030-165,755,270), 40 kb each side.
+slice HG008-N-P_PacBio-HiFi-Revio_35x.demo_slices.bam "$HG008_N_SRC" \
+  chr3:139930000-140010000 chr13:114310000-114365000 chr9:21920000-22000000 \
+  chr5:165715000-165795000
 
 echo
 echo "Built in $PWD. Upload alongside the configs in demos/ -- see"

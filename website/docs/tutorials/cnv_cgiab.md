@@ -78,8 +78,9 @@ curl -L https://github.com/PacificBiosciences/HiFiCNV/releases/download/v1.0.1/h
 ## The data
 
 The copy-number call sets are on the C-GIAB FTP, and the tracks over them read
-the files by URL. The depth, B-allele frequency and coverage tracks read local
-files that the commands below write from the CRAMs of part 1, so run
+copies of the files on jbrowse.org by URL. The depth, B-allele frequency and
+coverage tracks read local files that the commands below write from the CRAMs of
+part 1, so run
 [the build script](/docs/tutorials/sv_visualization_cgiab#reproduce-it-end-to-end)
 first, or follow the same commands on your own reads.
 
@@ -122,7 +123,7 @@ heterozygosity), so the label shows the class from the second field:
   "assemblyNames": ["GRCh38_GIABv3"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/DRAGEN-v4.2.4_ILMN-WGS_20240312/standard/dragen_4.2.4_HG008-mosaic_tumor.cnv.vcf.gz"
+    "uri": "https://jbrowse.org/demos/cgiab/giab/dragen_4.2.4_HG008-mosaic_tumor.cnv.vcf.gz"
   },
   "displayDefaults": {
     "records": { "labels": { "name": "jexl:split(feature.name,':')[1]" } }
@@ -144,7 +145,7 @@ reads column names from its `#` header line.
   "assemblyNames": ["GRCh38_GIABv3"],
   "adapter": {
     "type": "BedAdapter",
-    "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NYGC-somatic-pipeline_20240412/GRCh38-GIABv3/HG008-T--HG008-N.cnv.annotated.v7.final.bed"
+    "uri": "https://jbrowse.org/demos/cgiab/giab/HG008-T--HG008-N.cnv.annotated.v7.final.bed"
   },
   "displayDefaults": {
     "compactness": "compact",
@@ -227,7 +228,7 @@ set [`rows`](/docs/config/linearmultirowfeaturedisplay/#slot-rows) to
   "assemblyNames": ["GRCh38_GIABv3"],
   "adapter": {
     "type": "BedAdapter",
-    "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH_HiFi-HiC_Wakhan-CNA_20240424/bed_output/HG008_HiFi_HiC_copynumbers_segments.bed",
+    "uri": "https://jbrowse.org/demos/cgiab/giab/HG008_HiFi_HiC_copynumbers_segments.bed",
     "columnNames": [
       "chrom",
       "start",

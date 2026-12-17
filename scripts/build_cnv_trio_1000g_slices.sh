@@ -8,7 +8,8 @@
 #   demos/cnv1000g/HG00554.cnv_windows.cram (+ .crai)  two-allele deletion
 #   demos/cnv1000g/integrated_sv_map_v2.UGT2B17.vcf.gz (+ .csi)  the SV map
 #   demos/kgp-trio/HG02024.chr1_CFHR.cram   (+ .crai)  the trio's CFHR3-CFHR1
-#   demos/kgp-trio/HG02026.chr1_CFHR.cram   (+ .crai)  deletion, child and father
+#   demos/kgp-trio/HG02026.chr1_CFHR.cram   (+ .crai)  deletion, child, father
+#   demos/kgp-trio/HG02025.chr1_CFHR.cram   (+ .crai)  and mother
 #
 # Each window is the page's view with 40 kb on both sides:
 #
@@ -81,6 +82,7 @@ slice "$HC/data/ERR3241696/HG00554.final.cram" HG00554.cnv_windows.cram \
 slice "$HC/additional_698_related/data/ERR3988976/HG02024.final.cram" \
   HG02024.chr1_CFHR.cram "$CFHR"
 slice "$HC/data/ERR3242041/HG02026.final.cram" HG02026.chr1_CFHR.cram "$CFHR"
+slice "$HC/data/ERR3242042/HG02025.final.cram" HG02025.chr1_CFHR.cram "$CFHR"
 
 # The SV map names its contigs bare (`4`); the header comes along whole
 SV_OUT=$OUTDIR/integrated_sv_map_v2.UGT2B17.vcf.gz

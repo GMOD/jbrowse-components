@@ -227,9 +227,8 @@ slice of it around _CFHR3_ and _CFHR1_, cut by
 At chr1:196,762,950-196,763,030 the callset has the child `0|1` and both parents
 `0|0` at 196,762,987, a de novo candidate. The child's reads show the G allele
 there, so the child's call stands. The mother's CRAM,
-`https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242042/HG02025.final.cram`,
-loaded the same way, also has reads with G, so the low-coverage calls missed the
-mother's het.
+`https://jbrowse.org/demos/kgp-trio/HG02025.chr1_CFHR.cram`, loaded the same
+way, also has reads with G, so the low-coverage calls missed the mother's het.
 
 Load the father's slice the same way too, as **HG02026 high coverage**, from
 `https://jbrowse.org/demos/kgp-trio/HG02026.chr1_CFHR.cram`. Over _CFHR3_ and

@@ -89,8 +89,10 @@ The genes at the junctions are _RARB_ (a tumor suppressor) on chr3, _BICC1_ on
 chr10, and _TRHDE_ on chr12.
 
 The ONT reads are aligned to GRCh38, so we load that assembly and the two read
-tracks. Each read file needs its index beside it, a `.crai` for the CRAM and a
-`.bai` for the BAM; for your own sample, swap the `uri`:
+tracks. The tracks read the run's reads around the three junctions, cut from its
+tumor CRAM and normal BAM by
+[`build_colo829_ont_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_colo829_ont_slices.sh).
+Each read file needs its index beside it; for your own sample, swap the `uri`:
 
 ```json addassembly genome=hg38
 {
@@ -107,7 +109,7 @@ tracks. Each read file needs its index beside it, a `.crai` for the CRAM and a
 {
   "trackId": "COLO829_tumor_ont",
   "name": "COLO829 tumor (ONT R10)",
-  "uri": "https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829_tumor.ht.cram",
+  "uri": "https://jbrowse.org/demos/cancer_sv/COLO829_tumor.ht.multihop.bam",
   "assemblyNames": ["hg38"]
 }
 ```
@@ -116,7 +118,7 @@ tracks. Each read file needs its index beside it, a `.crai` for the CRAM and a
 {
   "trackId": "COLO829BL_normal_ont",
   "name": "COLO829BL matched normal (ONT R10)",
-  "uri": "https://ont-open-data.s3.amazonaws.com/colo829_2024.03/basecalls/colo829bl/sup/PAU59807.d052sup4305mCG_5hmCGvHg38.bam",
+  "uri": "https://jbrowse.org/demos/cancer_sv/COLO829BL_normal.multihop.bam",
   "assemblyNames": ["hg38"]
 }
 ```
@@ -128,7 +130,7 @@ beside them:
 {
   "trackId": "COLO829_somatic_sv",
   "name": "COLO829 somatic SVs (nanomonsv)",
-  "uri": "https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829.wf-somatic-sv.vcf.gz",
+  "uri": "https://jbrowse.org/demos/cancer_sv/COLO829.somatic-sv.vcf.gz",
   "assemblyNames": ["hg38"]
 }
 ```
@@ -257,7 +259,7 @@ Add the multi-platform truth set:
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "VcfAdapter",
-    "uri": "https://zenodo.org/api/records/4716169/files/truthset_somaticSVs_COLO829_hg38lifted.vcf/content"
+    "uri": "https://jbrowse.org/demos/cancer_sv/truthset_somaticSVs_COLO829_hg38lifted.vcf"
   }
 }
 ```

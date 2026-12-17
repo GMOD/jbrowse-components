@@ -87,13 +87,13 @@ HG008's.
 ## Load the GRCh38 reference and the tumor assembly
 
 Every track below names one of two assemblies. The calls and reads sit on the
-C-GIAB GRCh38 build, `GRCh38_GIABv3`, which GIAB hosts BGZF-compressed with its
-`.fai` and `.gzi`, so JBrowse reads it in place:
+C-GIAB GRCh38 build, `GRCh38_GIABv3`, read from a BGZF-compressed copy on
+jbrowse.org with its `.fai` and `.gzi` beside it:
 
 ```json addassembly
 {
   "name": "GRCh38_GIABv3",
-  "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz"
+  "uri": "https://jbrowse.org/demos/cgiab/GRCh38_GIABv3.fa.gz"
 }
 ```
 
@@ -116,13 +116,15 @@ samtools faidx HG008T_v3.2.fasta.gz
 ## Load the benchmark SV and CNV calls {#the-benchmark-sv-and-cnv-calls}
 
 The V0.5 HG008-T draft benchmark is an indexed VCF of SV calls and a BED of CNV
-calls, both loaded straight from their FTP URL.
+calls. The tracks here and in the next section read copies of the C-GIAB files
+on jbrowse.org, made by
+[`mirror_tutorial_third_party_files.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/mirror_tutorial_third_party_files.sh).
 
 ```json addtrack
 {
   "trackId": "hg008t_benchmark_sv",
   "name": "HG008-T V0.5 draft benchmark somatic SVs",
-  "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIST_HG008-T_somatic-stvar-CNV_DraftBenchmark_V0.5-20260318/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmark.vcf.gz",
+  "uri": "https://jbrowse.org/demos/cgiab/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmark.vcf.gz",
   "assemblyNames": ["GRCh38_GIABv3"]
 }
 ```
@@ -141,7 +143,7 @@ through the cuts in `scale.domain` to the colors in `scale.range`.
   "assemblyNames": ["GRCh38_GIABv3"],
   "adapter": {
     "type": "BedAdapter",
-    "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIST_HG008-T_somatic-stvar-CNV_DraftBenchmark_V0.5-20260318/GRCh38_HG008-T-V0.5_somatic-CNV_PASS.draftbenchmark.calls.bed",
+    "uri": "https://jbrowse.org/demos/cgiab/giab/GRCh38_HG008-T-V0.5_somatic-CNV_PASS.draftbenchmark.calls.bed",
     "columnNames": [
       "chrom",
       "start",
@@ -198,7 +200,7 @@ with no display settings:
   "assemblyNames": ["GRCh38_GIABv3"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH_HiFi_Severus-SV_20240308/somatic_SVs/severus_somatic.vcf.gz"
+    "uri": "https://jbrowse.org/demos/cgiab/giab/severus_somatic.vcf.gz"
   }
 }
 ```
@@ -211,7 +213,7 @@ with no display settings:
   "assemblyNames": ["GRCh38_GIABv3"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/DRAGEN-v4.2.4_ILMN-WGS_20240312/standard/dragen_4.2.4_HG008-mosaic_tumor.sv.vcf.gz"
+    "uri": "https://jbrowse.org/demos/cgiab/giab/dragen_4.2.4_HG008-mosaic_tumor.sv.vcf.gz"
   }
 }
 ```
@@ -229,7 +231,7 @@ The minda ensemble callset is a plain VCF, so
   "assemblyNames": ["GRCh38_GIABv3"],
   "adapter": {
     "type": "VcfAdapter",
-    "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH-NCI_minda-ensemble_20240710/HG008_minda_ensemble.vcf"
+    "uri": "https://jbrowse.org/demos/cgiab/giab/HG008_minda_ensemble.vcf"
   }
 }
 ```
@@ -247,7 +249,7 @@ no index, and serves it to a variant track:
   "assemblyNames": ["GRCh38_GIABv3"],
   "adapter": {
     "type": "BedpeAdapter",
-    "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NYGC-somatic-pipeline_20240412/GRCh38-GIABv3/HG008-T--HG008-N.sv.annotated.v7.somatic.high_confidence.final.bedpe"
+    "uri": "https://jbrowse.org/demos/cgiab/giab/HG008-T--HG008-N.sv.annotated.v7.somatic.high_confidence.final.bedpe"
   },
   "displays": [
     {

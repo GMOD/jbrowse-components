@@ -77,7 +77,7 @@ by gene symbol:
 {
   "trackId": "MANE.GRCh38.v1.4.refseq",
   "name": "MANE 1.4 (w/ RefSeq IDs)",
-  "uri": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/trackhub/data/release_1.4/MANE.GRCh38.v1.4.refseq.bb",
+  "uri": "https://jbrowse.org/genomes/GRCh38/mane/MANE.GRCh38.v1.4.refseq.bb",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "labels": { "description": "geneSymbol" }

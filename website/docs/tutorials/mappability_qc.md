@@ -189,8 +189,10 @@ bin's minimum and maximum do not fill the low-coverage block at this zoom:
 }
 ```
 
-Then add the NA12878 reads. The CRAM needs its `.crai` beside it, and JBrowse
-decodes it against hg38; for your own sample, swap the `uri`. In
+Then add the NA12878 reads, cut around _SMN1_ from its 1000 Genomes CRAM by
+[`build_1000g_tutorial_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_1000g_tutorial_slices.sh).
+The CRAM needs its `.crai` beside it, and JBrowse decodes it against hg38; for
+your own sample, swap the `uri`. In
 [grammar-of-graphics](/docs/config_guides/mark_display) terms, the track's
 `encoding.color` is a color scale on the `mapq` field:
 
@@ -198,7 +200,7 @@ decodes it against hg38; for your own sample, swap the `uri`. In
 {
   "trackId": "na12878_qc_reads",
   "name": "NA12878, 30x Illumina (1000 Genomes)",
-  "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram",
+  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "encoding": { "color": "mapq" },
@@ -226,7 +228,7 @@ config that is a `facet` on the `mapq` field:
 {
   "trackId": "na12878_qc_reads",
   "name": "NA12878, 30x Illumina (1000 Genomes)",
-  "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram",
+  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "facet": "mapq",

@@ -366,7 +366,7 @@ Then we add the HGSVC3 calls as a variant track:
   "trackId": "hgsvc3_sv_insdel",
   "name": "HGSVC3 structural variants, 5 kb and longer",
   "assemblyNames": ["hg38"],
-  "uri": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz"
+  "uri": "https://jbrowse.org/demos/cnv1000g/hgsvc3/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz"
 }
 ```
 

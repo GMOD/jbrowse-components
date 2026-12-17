@@ -66,14 +66,15 @@ describes.
 
 ## Load the assembly and the chain
 
-JBrowse reads the assembly and the chain from their published URLs, picking the
-adapter from the extension and finding the `.fai` and `.gzi` beside the FASTA.
+JBrowse reads the assembly and the chain from copies of the published files on
+jbrowse.org, picking the adapter from the extension and finding the `.fai` and
+`.gzi` beside the FASTA.
 
 ```json addassembly
 {
   "name": "hg002v1.2",
   "displayName": "T2T-HG002 v1.2 (diploid)",
-  "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/hg002v1.2.fasta.gz"
+  "uri": "https://jbrowse.org/demos/hg002/t2t/hg002v1.2.fasta.gz"
 }
 ```
 
@@ -88,7 +89,7 @@ assemblies are both `hg002v1.2`, since the two haplotypes are contigs of one:
   "assemblyNames": ["hg002v1.2", "hg002v1.2"],
   "adapter": {
     "type": "ChainAdapter",
-    "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/changes/hg002v1.2_to_other_haplotype.chain.gz",
+    "uri": "https://jbrowse.org/demos/hg002/t2t/hg002v1.2_to_other_haplotype.chain.gz",
     "queryAssembly": "hg002v1.2",
     "targetAssembly": "hg002v1.2"
   }
@@ -175,7 +176,7 @@ per haplotype, on matching contig names:
   "assemblyNames": ["hg002v1.2"],
   "adapter": {
     "type": "Gff3TabixAdapter",
-    "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/JHULiftoff/v0.6/hg002v1.1.MAT.loff.v0.6.gff.gz"
+    "uri": "https://jbrowse.org/demos/hg002/t2t/hg002v1.1.MAT.loff.v0.6.gff.gz"
   },
   "displayDefaults": {
     "transcripts": { "mode": "representative" },
@@ -203,7 +204,7 @@ separate `trackId`, whose `filter` keeps a few genes:
   "assemblyNames": ["hg002v1.2"],
   "adapter": {
     "type": "Gff3TabixAdapter",
-    "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/JHULiftoff/v0.6/hg002v1.1.MAT.loff.v0.6.gff.gz"
+    "uri": "https://jbrowse.org/demos/hg002/t2t/hg002v1.1.MAT.loff.v0.6.gff.gz"
   },
   "displayDefaults": {
     "transcripts": { "mode": "representative" },
