@@ -1,78 +1,15 @@
 ---
 name: svg-export
-description: What shape must a display's renderSvg take, and what must be terminal for the export to finish? Covers the svgReady gate, paintLayer dispatch, clip ids and serialization.
+description: What must be terminal for an SVG export to finish, and what the public renderSvg guide leaves out? Covers the svgReady gate, awaitViewInitialized, resting states that never fetch, PaintLayer's scale rounding, and the export's own layout.
 kind: spec
 ---
 
-# SVG export pipeline
+# SVG export
 
-SVG export and on-screen rendering share the same pure Canvas2D draw functions.
-**The GPU shader path is an accelerator; the Canvas2D draw function is the
-source of truth, and SVG export runs it.** See
-[GPU.md](GPU.md#keeping-the-two-backends-in-parity).
-
-## The renderSvg.tsx shape (every LGV display)
-
-`renderSvg` is optional. A display without one drops from the export like a
-minimized track, and `notifySkippedSvgTracks` names it. It is one call,
-`renderDisplaySvg(model, opts, XxxSvgBody)`.
-
-- The body is a **component**, not a callback returning JSX: `SvgChrome` renders
-  its terminal box instead of its children, so the body never runs in a terminal
-  state and never re-detects one from empty data.
-- `overlays` is false under `plotOnly` (the circular view's ring export), so a
-  body drops labels, trees, arcs and other overlays the screen draws over it.
-- Never re-inline `when(() => ...)` or mount `SvgChrome` by hand. Duck-typed model
-  interfaces `extends SvgExportable`, so a missing field fails the build.
-- Render empty naturally. Never gate a body on data size: it wrongly drops a
-  legitimate empty render.
-- A body draws no key. The exporting view sets each display's `SvgLegend` in a
-  gutter right of the plot, a view's own key beside the first row, and
-  `settledPageLayout` solves the page again once the tracks have reloaded at the
-  plot width: the root scales whatever document results to the page width, so a
-  wrong chrome rescales every text size.
-
-**A track exports at its box height**, empty band included: the figure is what
-the screen shows, and a reader who wants it tight sets the height.
-
-**The export canvas width is `view.width`**, not `renderState.canvasWidth`
-(`view.trackWidthPx`, 2px narrower); reusing the on-screen width clips the last
-column. A model that lays its cells out at its own width takes the width as a
-parameter, and the export asks for its cells at `view.width` (the multi-way
-display's `figureAt`). A body paints a mark list through `MarkSvgLayer`
-(display-kit), which replaces the state's canvas box with the layer's own
-`width` and `height`; its `paint` callback draws the overlays the screen stacks
-over its canvas, with the same framed state.
-
-**Colors come from `usePalette()`**, never `getPaletteHost` or the session: the
-export dialog picks a theme the session need not be showing. A model input built
-from the theme gets a twin taking the palette (`colorPaletteIn`,
-`rowsEncodePropsIn`), and the body calls that; patching a palette into the
-getter's output re-copies model logic into the export. Several inputs off one
-palette share one twin (the alignments display's `themedIn`). The exported key
-draws `legendSpecIn(palette)`, so a display whose key takes colors from the theme
-overrides `LegendMixin`'s `colorScalesIn`; the default is `colorScales`.
-
-**Text inherits the export's font.** The dialog puts `font-family` on the root,
-so a `<text>` that writes the theme's family overrides it; measure in
-`opts.fontFamily` and leave the attribute off. Text stays vector under
-`rasterizeLayers`: a body paints its labels and letters in a `PaintLayer` of
-their own without `opts`, over the layer that gets them. A view whose layout is
-sized off its text lays out in that family for the export's length (the
-dotplot's `axisFontFamily`). A label that would cross its axis's far edge is
-dropped, not clipped.
-
-**A live figure (`useViewSvgFigure`) freezes against one snapshot.** An export
-draws plain components that read the model once, never an on-screen observer:
-an observer follows the view, so a pan slides its labels across layers drawn
-before it. The `observer` lint rule names its exemptions.
-
-**A figure carries the pinned highlight only, never a hover or a selection**:
-both say where the reader's pointer was. The one pick that does export is the
-SV inspector's row: `ShapePaths` dims every chord outside `dimmedFeatureIds`,
-since choosing a row is how a reader asks for a figure of one variant. A body that hands live render params to
-a painter zeroes them (`hoveredFeatureId`, `clickedFeatureId` in the synteny and
-multi-way exports), and the chord export draws every shape resting.
+The renderSvg shape, `PaintLayer`, the export width, palette twins, fonts, live
+figures and clip ids are in the public
+[SVG export guide](https://jbrowse.org/jb2/docs/developer_guides/svg_export/).
+This page holds what that guide leaves out.
 
 ## The `svgReady` gate
 
@@ -117,22 +54,42 @@ just the throw), and ask what leaves it declining forever:
   `reloadCounter`. Cover an empty binsize list too.
 - **The containing view is empty** (chord display's `extraTerminal`).
 
-## PaintLayer: raster-vs-vector dispatch
+## PaintLayer
 
 - **A scale that rounds to zero must not go in the ctx matrix.** `serializeSvg`
   rounds every `transform` to 2 decimals, so a `ctx.scale` below 0.005 exports
   blank (Hi-C's `1 / bpPerPx` at megabase windows). Multiply a uniform scale onto
   the coordinates. Suspect this first for an export blank only in wide views.
-- **No hand-rolled JSX-SVG for anything draw-shaped** in `renderSvg.tsx`; it
-  cannot rasterize and drifts from on-screen output. Exceptions: trivial chrome
-  (`SvgClipRect`); Bezier-arc overlays sharing a `computeXxxArcs` with the screen
-  ("interactive" is not a reason; ADR-163 ended the arc plugin's). A control
-  and a caption cannot share a component (`LaneHeaders` / `SvgLaneHeaders`).
+- **Text stays vector under `rasterizeLayers`**: a body paints its labels and
+  letters in a `PaintLayer` of their own without `opts`, over the layer that
+  gets them.
+- **Hand-rolled JSX-SVG is for trivial chrome only**, plus Bezier-arc overlays
+  sharing a `computeXxxArcs` with the screen ("interactive" is not a reason;
+  ADR-163 ended the arc plugin's). A control and a caption cannot share a
+  component (`LaneHeaders` / `SvgLaneHeaders`).
 
-## Clip-path ids must be model-scoped
+## The export's own layout
 
-Every `id` on a `<clipPath>`/`<use>` is scoped by the owning view or display
-model's `.id`. SVG ids are document-global and `url(#x)` resolves to the first
-match, so the second clipped group renders unclipped, which surfaces only when
-two panels share a document. `exportAndVerifySvg` asserts no duplicate ids.
-Prefer `SvgClipRect`.
+- `overlays` is false under `plotOnly` (the circular view's ring export), so a
+  body drops labels, trees, arcs and other overlays the screen draws over it.
+- Never gate a body on data size: it wrongly drops a legitimate empty render.
+- **A body draws no key.** The exporting view sets each display's `SvgLegend` in
+  a gutter right of the plot, a view's own key beside the first row, and
+  `settledPageLayout` solves the page again once the tracks have reloaded at the
+  plot width: the root scales whatever document results to the page width, so a
+  wrong chrome rescales every text size.
+- **A track exports at its box height**, empty band included: the figure is what
+  the screen shows, and a reader who wants it tight sets the height.
+- A model that lays its cells out at its own width takes the width as a
+  parameter, and the export asks for its cells at `view.width` (the multi-way
+  display's `figureAt`).
+- Several palette inputs off one theme share one twin (the alignments display's
+  `themedIn`). A view whose layout is sized off its text lays out in the export's
+  font family (the dotplot's `axisFontFamily`). A label that would cross its
+  axis's far edge is dropped, not clipped.
+- The one pick that exports is the SV inspector's row: `ShapePaths` dims every
+  chord outside `dimmedFeatureIds`, since choosing a row is how a reader asks
+  for a figure of one variant. The synteny and multi-way exports zero
+  `hoveredFeatureId` and `clickedFeatureId`; the chord export draws every shape
+  resting.
+- `exportAndVerifySvg` asserts no duplicate ids.

@@ -337,7 +337,7 @@ export function SvgYAxis({
  * `SvgChrome` renders `SVGMessageBox` *instead of* its children in a terminal
  * state, so a body expressed as a component never runs there and no `renderSvg`
  * has to re-detect a terminal from empty or absent data. The contract is
- * documented in `agent-docs/reference/SVG_EXPORT.md`; this function is where it
+ * documented in `website/docs/developer_guides/svg_export.md`; this function is where it
  * is enforced rather than restated per display.
  *
  * ```tsx

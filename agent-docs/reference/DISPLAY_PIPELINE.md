@@ -98,7 +98,8 @@ entry that links nothing, and a section this index never points at unless
 
 - Don't leave a resting state that never fetches non-terminal: it must reach
   `error`, `regionTooLarge`, `fetchCanceled` or `fetchInert`, the same set the
-  loading overlay reads, or the export hangs. See [SVG export](#svg-export).
+  loading overlay reads, or the export hangs. See
+  [SVG_EXPORT.md](SVG_EXPORT.md#every-resting-state-that-never-fetches-must-be-terminal).
 - Don't ask readiness from a view's raw `bodyMounted`; ask
   `effectiveBodyMounted`. See [VIEW_INIT.md § a nested view's
   `bodyMounted`](VIEW_INIT.md#a-nested-views-bodymounted-reads-true-while-it-is-out-of-the-dom).
@@ -267,12 +268,6 @@ and needed config sync autoruns. The variant `records` band (ADR-254) is the mod
 
 ## SVG export
 
-Every LGV display's `renderSvg.tsx` is one call — `renderDisplaySvg(model, opts,
-XxxSvgBody)` — and paints via `paintLayer` at the `canvasWidth` the shell hands
-it, **not** the on-screen width, which is `MultiRegionDisplayMixin`'s
-`canvasWidthPx`.
-
-**`awaitSvgReady`'s only bound is a half-hour backstop, so every resting state
-that never fetches must be terminal**: it reaches `svgReady` through `error`,
-`regionTooLarge`, `fetchCanceled` or `fetchInert`. The full contract is
-[SVG_EXPORT.md](SVG_EXPORT.md).
+The public
+[SVG export guide](https://jbrowse.org/jb2/docs/developer_guides/svg_export/),
+then [SVG_EXPORT.md](SVG_EXPORT.md).

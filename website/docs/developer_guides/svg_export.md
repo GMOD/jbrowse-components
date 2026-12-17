@@ -334,5 +334,5 @@ Simplest to most complex:
 - [](/docs/developer_guides/creating_display)
 - [](/docs/developer_guides/creating_gpu_display)
 - [SVG_EXPORT.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/SVG_EXPORT.md)
-  — the pipeline behind this page: the `svgReady`/`settled` readiness gates an
-  export waits on, and how clip ids are kept unique across displays
+  — what this page leaves out: the `svgReady` gate an export waits on, the
+  resting states that must be terminal, and the export's own layout
