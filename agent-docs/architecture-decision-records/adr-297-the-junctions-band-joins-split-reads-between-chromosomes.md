@@ -34,7 +34,7 @@ counted in two facet lanes is recorded under Consequences.
 - A split read states both breakends to the base, so the band's exact
   coordinate merge (ADR-288) holds between references unchanged. Mate pairs
   never share a coordinate, and they keep waiting on a position rule
-  ([one-mark-per-interchromosomal-cluster](../ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md)).
+  ([a-counted-arc-per-cluster-of-discordant-pairs](../ideas/waiting-on-a-number/a-counted-arc-per-cluster-of-discordant-pairs.md)).
 
 ## Decision
 

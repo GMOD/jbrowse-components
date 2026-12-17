@@ -49,7 +49,7 @@ junctions band's feet, which it draws once per junction. The cost: at an
 interchromosomal chain no aggregate arc draws, since junctions merge within
 one refName, so the per-read feet were the only orientation cue there; that
 gap belongs to
-[one-mark-per-interchromosomal-cluster](../ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md).
+[a-counted-arc-per-cluster-of-discordant-pairs](../ideas/waiting-on-a-number/a-counted-arc-per-cluster-of-discordant-pairs.md).
 
 Amended 2026-12-02 by
 [ADR-297](adr-297-the-junctions-band-joins-split-reads-between-chromosomes.md):

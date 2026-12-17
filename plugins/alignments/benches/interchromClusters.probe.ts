@@ -1,5 +1,6 @@
-// Two numbers behind ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md, off the
-// HG002 300x BAM over HTTP range requests:
+// Two numbers behind "Between chromosomes" in
+// ideas/waiting-on-a-number/a-counted-arc-per-cluster-of-discordant-pairs.md,
+// off the HG002 300x BAM over HTTP range requests:
 //
 //   node plugins/alignments/benches/interchromClusters.probe.ts [ref] [start] [end]
 //   node plugins/alignments/benches/interchromClusters.probe.ts 1 2000000 2200000

@@ -1,13 +1,14 @@
 ---
 name: a-counted-arc-per-cluster-of-discordant-pairs
-description: The Aggregate arcs band never counts pairs, so a short-read deletion hides most of its support. A spike draws an "N pairs" arc per cluster, but a fixed three-pair floor is noise on one deep sample; it waits on a depth-relative floor.
+description: Discordant pairs draw no counted mark per cluster. On one chromosome the Aggregate arcs hide a short-read deletion's pairs, and a spike's fixed three-pair floor is noise on deep samples, so it waits on a depth-relative floor; between chromosomes a mate-pair cluster draws N marks and waits on a position rule.
 ---
 
 # A counted arc per cluster of discordant pairs
 
-Colin asked 2026-11-29 at a short-read deletion whose paired evidence the
-Aggregate arcs hide. Ruled: not as built, since a fixed pair floor is noise on
-some deep libraries.
+## On one chromosome
+
+The Aggregate arcs hide a short-read deletion's paired evidence. Ruled: not as
+built, since a fixed pair floor is noise on some deep libraries.
 
 **The spike** (branch `worktree-agent-aea8b8b06621f22b2`: `3e4dc37b14` clusters,
 `2138a185f5` draws; ~390 lines, no shader change) joins `svSignal` pairs of one
@@ -27,3 +28,38 @@ for ordinary clusters and 0.31 for known events; at 0.1 the 294x sample keeps 9 
 floor on the depth at the feet, as `junction.splitFraction` (ADR-296). Also: one
 key row per color, split counts kept, and whether it is a default at all (IGV draws
 none; Per-read arcs show the pairs twice).
+
+## Between chromosomes
+
+An N-pair translocation draws N marks per side, each stroked and hovered as
+though it carried all N reads: mate pairs never share a coordinate (862 of 865
+alone on theirs), so `arcKey` and `pushLine` coalesce nothing and `resolveArcs`
+hands each the cluster's size (`compute.test.ts` pins `[5 × 10]` for five pairs).
+Merging has to choose a position:
+
+- **The junction-facing extreme** member, the tightest point estimate (`p1Dir`
+  says which side).
+- **The median member**, robust and directionless.
+- **An interval**, which chooses none and needs a mark that takes a span.
+
+Either way the hover says `±window` and the arc arm matches the tick arm.
+
+- `arcKey`'s refusal to merge distinct junctions is no argument: the pass already
+  decided on both sides that this is one event.
+- Not zoom-dependent: `arcsResult` must not read `view.bpPerPx` (it is
+  invalidation tier 4), or grouping and the SA walk rerun per zoom step.
+- It crosses: an extent on the mark, hover records per instance,
+  `formatArcTooltip`'s two exact bp, and members disagreeing on arm direction.
+
+Take it with `cancer_sv/k562_bcr_abl_split` and HG002 300x at 1:2,000,000 open; it changes every published
+translocation figure. What waits here is the mate pairs: the default track
+draws no interchromosomal mark for them, and between two displayed
+chromosomes the per-read arcs give a mate link no orientation since ADR-286;
+only the tick for an off-screen mate keeps a foot.
+
+Split reads are decided in
+[ADR-297](../../architecture-decision-records/adr-297-the-junctions-band-joins-split-reads-between-chromosomes.md).
+The junctions band draws a join between two loaded regions once, counted,
+with the feet its pieces keep; a counted mark for one whose partner is off
+screen was measured and declined there (a Rejected row): it would draw in
+ordinary windows far more often than the bar allowed.

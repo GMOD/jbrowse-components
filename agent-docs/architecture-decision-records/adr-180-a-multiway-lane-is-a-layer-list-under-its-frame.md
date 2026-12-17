@@ -126,7 +126,8 @@ before, control 60.5). Three marks of different kinds cost what three bars do.
   an alignment record no gene covers names no gene to stand in for. Stage 2 is
   also when `laneGeneTracks` can become the first entry of `laneTracks`; before
   it, a gene layer would be a second spelling of the slot, since a layer has no
-  annotation fallback, gene adapter or label row.
+  annotation fallback, gene adapter or label row. Whether the folded slot keeps
+  the name `laneTracks`, nests or renames is stage 2's call.
 - Extra layers cost one fetch per lane each; the synced per-lane LGV (route 4)
   stays the drill-down for anything a mark list cannot say.
 - The name row makes every lane taller by 12 px with names on, so a stack that
