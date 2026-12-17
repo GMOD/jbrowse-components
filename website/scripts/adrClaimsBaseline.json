@@ -16,17 +16,14 @@
     "dispatchHoverPick": 1,
     "GpuSyntenyRenderer": 3,
     "hoverGeneration": 2,
-    "isEdgeCulled": 3,
+    "isEdgeCulled": 1,
     "nextPick": 2,
     "pickingFbo": 1,
     "pickingStagingBuffer": 1,
     "pickingTex": 1,
     "pickingTexture": 1,
     "readPickingPixel": 1,
-    "readPickingPixelAsync": 1,
-    "viewBp0": 2,
-    "viewBp1": 2,
-    "widenCorners": 2
+    "readPickingPixelAsync": 1
   },
   "adr-020-wiggle-line-plot-encoding.md": {
     "clipNextY": 1,
@@ -56,7 +53,7 @@
     "ArcTooltip": 2,
     "EmptyLinesOverlay": 1,
     "SummaryBarsOverlay": 1,
-    "useFollowPointer": 2
+    "useFollowPointer": 1
   },
   "adr-030-render-core-package-static-import-only.md": {
     "GlobalDataDisplayMixin": 1,
@@ -134,7 +131,6 @@
     "getCachedRange": 1,
     "lastTouched": 1,
     "MAX_CACHE_ENTRIES": 1,
-    "SharedReadCache": 1,
     "sizeCache": 1,
     "ttlAutopurge": 1
   },
@@ -274,7 +270,6 @@
     "valueMarkIndex": 1
   },
   "adr-116-a-synteny-alignment-is-a-ribbon-on-the-circle.md": {
-    "displayedRegionNames": 1,
     "minRibbonEndPx": 1,
     "ribbonPath": 1
   },
@@ -300,7 +295,7 @@
   },
   "adr-124-the-score-axis-autoscales-over-what-is-loaded.md": {
     "getMultiRegionQuantitativeStats": 3,
-    "getRegionQuantitativeStats": 2,
+    "getRegionQuantitativeStats": 1,
     "makeScoreSubMenu": 1,
     "maxScoreBound": 1,
     "minScoreBound": 1,
@@ -338,21 +333,15 @@
     "hRegionSignature": 1,
     "rpcPropsCacheKey": 1
   },
-  "adr-133-a-channel-objects-slots-are-each-valid-alone.md": {
-    "normalizeScaledColor": 1
-  },
   "adr-135-the-color-objects-share-one-shape-and-a-preset-is-a-field.md": {
     "channelSpec": 1,
     "colorChannelSchema": 1,
-    "colorPaletteSlot": 2,
-    "colorRampSlot": 2,
+    "colorPaletteSlot": 1,
+    "colorRampSlot": 1,
     "continuousRampConfig": 1,
     "featureColorScale": 1,
     "ManhattanColorScale": 1,
     "parseChannelSpec": 1
-  },
-  "adr-136-a-legend-follows-its-scale-and-a-color-slot-is-a-color.md": {
-    "pinnedColorDomain": 1
   },
   "adr-137-jbrowse-shows-sv-evidence-and-does-not-infer-alleles.md": {
     "computeDerivativePaths": 1,
@@ -434,15 +423,11 @@
     "ManhattanColor": 1
   },
   "adr-153-every-display-resolves-its-color-through-one-function.md": {
-    "ArcColor": 1,
-    "arcColorPainter": 1,
-    "arcStyles": 1,
     "buildSources": 1,
     "colorByOf": 1,
     "declaredCut": 1,
     "featureColorScale": 1,
     "geneColorScale": 1,
-    "PairedArcColor": 1,
     "sourceColorDeal": 1,
     "sourcePalette": 1
   },
@@ -455,9 +440,6 @@
     "filterSetting": 1,
     "liftRetiredFilterSetting": 1,
     "partitionField": 2
-  },
-  "adr-156-the-feature-color-takes-a-threshold.md": {
-    "geneColorScale": 1
   },
   "adr-159-a-mark-is-spelt-as-vega-lite-spells-one.md": {
     "SPELLED_HERE": 1
@@ -483,7 +465,6 @@
   "adr-164-the-arrangement-dialog-shows-the-row-color-object.md": {
     "applyRowEdits": 3,
     "dialogSources": 1,
-    "displayControls": 1,
     "identityChannel": 1,
     "resetRowStyling": 1,
     "rowColorDeal": 2,
@@ -525,7 +506,7 @@
   },
   "adr-171-a-displays-retired-spellings-are-one-declaration.md": {
     "retiredConfig": 3,
-    "scatterPointSize": 3
+    "scatterPointSize": 2
   },
   "adr-173-a-step-names-the-channel-its-output-feeds.md": {
     "survivingPileupField": 1
@@ -536,7 +517,7 @@
     "useColorPercentile": 1
   },
   "adr-176-gc-content-is-a-track-the-wiggle-display-draws.md": {
-    "gcMode": 3
+    "gcMode": 2
   },
   "adr-178-manhattan-is-the-mark-display-with-a-default-plot.md": {
     "colorByLd": 1,
@@ -548,9 +529,7 @@
     "numQuantile": 4
   },
   "adr-180-a-multiway-lane-is-a-layer-list-under-its-frame.md": {
-    "BarLayer": 1,
     "laneLayers": 1,
-    "laneTrackOrigin": 1,
     "MultiLGVSyntenyDisplay": 1
   },
   "adr-181-a-point-stands-at-its-intervals-middle-and-a-rule-draws-the-interval.md": {
@@ -561,8 +540,8 @@
   },
   "adr-185-a-color-over-the-plotted-value-reads-the-y-lane.md": {
     "markInstanceColor": 1,
-    "valueColorOf": 2,
-    "withValueColors": 2
+    "valueColorOf": 1,
+    "withValueColors": 1
   },
   "adr-187-a-cells-step-reads-a-row-against-the-block-it-came-from.md": {
     "DerivedFeature": 2,
@@ -599,7 +578,6 @@
     "FilterSetting": 1,
     "liftRetiredFilterSetting": 1,
     "MARK_PLOT_KEYS": 1,
-    "parseChannelSpec": 1,
     "PLOT_VOCABULARY": 2
   },
   "adr-205-a-categorical-color-is-dealt-once-on-first-sight.md": {
@@ -612,7 +590,6 @@
   },
   "adr-207-a-rows-color-resolves-once-and-shows-beside-its-label.md": {
     "colorRowLabels": 2,
-    "resetRowStyling": 1,
     "rowColorAttribute": 1
   },
   "adr-208-clip-outliers-fences-a-spike-and-one-y-axis-drawer-holds-the-scale.md": {
@@ -697,7 +674,6 @@
     "setFeatureColor": 1
   },
   "adr-224-the-alignments-row-order-is-one-sort-slot.md": {
-    "PLOT_VOCABULARY": 1,
     "refuseUnknownSortField": 1,
     "setLayoutOrder": 1
   },
@@ -740,7 +716,7 @@
     "openSetColorDialog": 1,
     "pickDefaultGeneColor": 1,
     "pickGeneSolidColor": 1,
-    "setFacetDomain": 3,
+    "setFacetDomain": 2,
     "setFacetField": 2
   },
   "adr-238-every-display-speaks-vega-lite.md": {
@@ -775,9 +751,6 @@
   "adr-251-a-wiggle-color-over-source-paints-each-subtrack-whole.md": {
     "altColor": 1
   },
-  "adr-256-variant-rows-draw-at-fractional-y-on-four-samples.md": {
-    "rowRectClipPosOnDeviceRows": 2
-  },
   "adr-258-sv-channels-band-reads-by-the-sv-their-evidence-points-at.md": {
     "svChannel": 1
   },
@@ -803,9 +776,6 @@
   },
   "adr-264-chevrons-sit-on-a-genome-grid-and-fit-their-box.md": {
     "chevronCount": 1,
-    "chevronFirstVisible": 1,
-    "chevronLastVisible": 1,
-    "chevronOffset": 1,
     "dragOffsetPx": 1
   },
   "adr-266-a-rect-floors-at-two-px-and-three-in-a-row-with-room.md": {
