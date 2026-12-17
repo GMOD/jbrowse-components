@@ -130,7 +130,6 @@ samtools view -C -T GRCh38.fa -o HG01960.chr1_CFH.cram \
 samtools index HG01960.chr1_CFH.cram
 ```
 
-
 ```json addtrack loc=chr1:196,740,001-196,850,000
 {
   "trackId": "HG01960_1kg_cram",
