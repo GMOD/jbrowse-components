@@ -189,6 +189,7 @@ the PDB id and the record for your own:
       "gene": "SOD1",
       "pdbId": "7WX0",
       "variant": "chr31:27123057 G>A",
+      "sideBySide": false,
       "connectedView": { "loc": "chr31:27123013-27123103" }
     }
   ]

@@ -27,6 +27,7 @@ function tp53Session({
         structures,
         transcriptId: 'NM_000546.6',
         height,
+        sideBySide: false,
         zoomToBaseLevel: false,
         showProteinTracks: false,
         showAlignment,
@@ -84,14 +85,15 @@ export const proteinStructuresSpecs: ScreenshotSpec[] = [
       },
       // chain B sits on the DNA's binding site: its Arg248 guanidinium is
       // 3.7-3.9 Å from the sugars of both strands, across the minor groove
+      // (~/src/protein-figure-builders/tutorials/check_contacts.py)
       {
         type: 'text',
         text: "Arg248 in the DNA's minor groove",
         fontSize: 20,
         leader: true,
         anchor: { residue: 'B:248' },
-        dx: -260,
-        dy: -120,
+        dx: -320,
+        dy: 90,
       },
     ],
   },

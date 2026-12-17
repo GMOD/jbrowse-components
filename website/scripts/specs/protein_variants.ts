@@ -273,15 +273,18 @@ function hbbSession({
   msaEnd = 31,
   assembly,
   pdbId,
+  e6vBand = true,
   ...options
 }: Partial<SessionOptions> &
   Pick<SessionOptions, 'tracks'> & {
     msaEnd?: number
     assembly?: string
     pdbId?: string
+    // the E6V band; its tint over the genotype matrix turns blue cells teal
+    e6vBand?: boolean
   }) {
   const session = structuredClone(HBB_SESSION)
-  session.highlights = [E6V]
+  session.highlights = e6vBand ? [E6V] : []
   session.views[1]!.relativeTo = 'human_query'
   const protein = session.views[2]!
   protein.encoding = MAPPED_CHAIN
@@ -566,7 +569,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     }),
     ...READY_GENOME,
     readyText: 'Glycated hemoglobin levels',
-    viewportHeight: 620,
+    viewportHeight: 670,
     annotations: [
       {
         type: 'text',
@@ -600,10 +603,11 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
       ],
       sessionTracks: [KG_TRACK],
       genomeOnly: true,
+      e6vBand: false,
     }),
     ...READY_GENOME,
     readyText: '1000 Genomes',
-    viewportHeight: 800,
+    viewportHeight: 860,
     annotations: kgCallouts(260),
   },
   {
@@ -649,8 +653,8 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         maxWidth: 300,
         leader: true,
         anchor: { residue: 'H:6' },
-        dx: 200,
-        dy: 160,
+        dx: -380,
+        dy: 170,
       },
     ],
   },
@@ -688,14 +692,14 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
       loc: `chr31:27122805-27122834 ${SOD1_CODON}`,
       tracks: [
         SOD1_GENE_TRACK,
-        { trackId: DOG10K, type: 'LinearVariantDisplay', height: 900 },
+        { trackId: DOG10K, type: 'LinearVariantDisplay', height: 860 },
       ],
       sessionTracks: [DOG10K_TRACK],
       genomeOnly: true,
     }),
     ...READY_GENOME,
     readyText: 'Dog10K SNVs at SOD1',
-    viewportHeight: 1150,
+    viewportHeight: 1180,
     annotations: [
       {
         type: 'text',
@@ -704,7 +708,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: { trackId: DOG10K, row: 'Wolf', loc: SOD1_E40K },
         dx: 260,
-        dy: 40,
+        dy: -110,
       },
       {
         type: 'text',
@@ -713,7 +717,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: { trackId: DOG10K, row: 'Wolf', loc: SOD1_CONTROL },
         dx: 260,
-        dy: 120,
+        dy: -230,
       },
     ],
   },
@@ -728,6 +732,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
           gene: 'SOD1',
           pdbId: '7WX0',
           variant: 'chr31:27123057 G>A',
+          sideBySide: false,
           connectedView: { loc: SOD1_CODON },
         },
       ],
@@ -823,7 +828,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     ),
     ...READY,
     viewportWidth: 1900,
-    viewportHeight: 1000,
+    viewportHeight: 1040,
     actions: hoverCodon(KRAS_G12),
     annotations: [residueCallout('Cys12 beside sotorasib', 'A:12', 160, 260)],
   },
@@ -855,7 +860,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         dx: 120,
         dy: 90,
       },
-      residueCallout('Switch II on 6OIM', 'A:65', -260, 200),
+      residueCallout('Switch II on 6OIM', 'A:65', 150, 330),
     ],
   },
 ]
