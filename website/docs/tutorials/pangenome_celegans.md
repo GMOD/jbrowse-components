@@ -412,16 +412,6 @@ Threads drawn side by side pass through the same segments, and a thread that
 leaves the others passes through segments they skip. DL238's thread skips every
 gene of the loop, _pha-1_ among them, as its 6.5 kb allele does in the callset.
 
-The same tracks at _peel-1_ show what the strains without the element carry in
-its place:
-
-- Type `chrI:2,336,001-2,366,000` into the location box.
-- In the copy's track menu, open **Drawing: Haplotype threads** and pick
-  **Bandage graph**, which draws every segment. Threads fold the short ones into
-  one line.
-
-<Figure caption="peel-1 and zeel-1 on the Bandage graph of ce11, CB4856, DL238 and QX1211. ce11's line alone runs through both genes, and the three strains shown share one path beneath it. Lengths are compressed: the 19 kb element draws short, the strains' path long." src="/img/pangenome/worm_peel1_threads.png" />
-
 ### Lift ce11's genes onto each strain {#lane-genes}
 
 NCBI holds no annotation for these assemblies, so the lanes' genes are ce11's,

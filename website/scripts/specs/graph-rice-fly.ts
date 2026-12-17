@@ -745,46 +745,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // the build writes off each assembly's GAF. ce11 and CB4856 run the loop
   // holding sup-35 and pha-1; DL238 passes under it; QX1211 takes its own
   // sequence at sup-35's stretch and at pha-1's.
-  // Alleles 4, 7 and 3 of the element's record, whose walks share the nodes
-  // 95596 to 95605: DL238 adds 188617 to 188619, 175055 and 144507, 188620,
-  // 144506; QX1211 adds 197285; CB4856 takes 95599 to 95601 where the other
-  // two take 125179. The fold to threads draws the three as one line, so the
-  // graph is Bandage's. Liftoff places neither zeel-1 nor peel-1 on any of
-  // the three, and ugt-31 at 92% identity on all three.
-  threadsSpec({
-    name: 'pangenome/worm_peel1_threads',
-    loc: 'chrI:2,336,001-2,366,000',
-    geneHeight: 110,
-    graphHeight: 360,
-    graphSpan: 30_000,
-    transform: [],
-    strains: {
-      CB4856: 'chrI',
-      DL238: 'CAWUDZ010000001.1',
-      QX1211: 'CAWUEN010000001.1',
-    },
-    annotations: [
-      {
-        type: 'text',
-        text: "N2's 19 kb element",
-        fontSize: 18,
-        leader: true,
-        anchor: { trackId: WALK_COPY_TRACK.trackId, graphNode: '3558+' },
-        // from the upper left, clear of the peel-1 label right of centre
-        dx: -150,
-        dy: -80,
-      },
-      {
-        type: 'text',
-        text: 'one shared path in its place',
-        fontSize: 18,
-        leader: true,
-        anchor: { trackId: WALK_COPY_TRACK.trackId, graphNode: '95598+' },
-        dx: 220,
-        dy: 55,
-      },
-    ],
-  }),
   // DL238's 5,578 bp of its own run from 38366, before the loop, to 38391,
   // after it (probe-graph-nodes.ts)
   threadsSpec({
