@@ -327,6 +327,8 @@ const SD1_RECORD = 'chr1:39,013,200'
 // the other "also at"
 const PUP1_LOC = 'chr12:15,760,001-15,980,000'
 const RICE_LANES = 'rice_lanes'
+// dm6's Doc at CHKov1, chr3R:25,324,411-25,328,923
+const DOC_NODE = '63071~250442+'
 const QSW5_RECORD = 'chr5:5,380,100'
 // just inside the record's two ends, chr2L:5,210,250-5,212,230
 const CYP28D1_LEFT = 'chr2L:5,210,350'
@@ -451,7 +453,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         fly,
         'ins:13610:15668:13612+',
         "A2's and CantonS_Yunnan's 15.7 kb",
-        200,
+        155,
         0,
       ),
       graphCallout(
@@ -472,10 +474,10 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       graphCallout(
         fly,
-        '63071+',
+        DOC_NODE,
         'the Doc, 4.5 kb, which some strains skip',
-        -100,
-        -30,
+        0,
+        60,
       ),
     ],
   }),
@@ -498,7 +500,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       rowCallout(worm, PEEL1_RECORD, 'CB4856', 'strains without it', 300),
       rowCallout(worm, PEEL1_RECORD, 'AB1', "strains with N2's element", 300),
-      graphCallout(worm, '3558+', "N2's 19 kb element", -140, -75),
+      graphCallout(worm, '3558~221733+', "N2's 19 kb element", -140, -75),
       graphCallout(
         worm,
         'ins:3557:1242:3559+',
@@ -522,10 +524,10 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     graphHeight: 380,
     annotations: [
       geneCallout(worm, 'plg-1', 'plg-1'),
-      graphCallout(worm, '37378+', 'Cer1, 8.9 kb, in N2', 200, -60),
+      graphCallout(worm, '37378~323537+', 'Cer1, 8.9 kb, in N2', 60, 62),
       // the lower 8.9 kb edge, 37377 to 37380, has no node of its own, so
       // the callout names 37380, the 248 bp segment where it rejoins ce11
-      graphCallout(worm, '37380+', 'plugging strains rejoin here', -40, 80),
+      graphCallout(worm, '37380+', 'plugging strains rejoin here', 200, -120),
       rowCallout(worm, PLG1_RECORD, 'CB4856', 'strains without it', 200),
       rowCallout(worm, PLG1_RECORD, 'AB1', "strains with N2's Cer1", 200),
     ],
@@ -645,8 +647,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         worm,
         'ins:74867:1073:74890+',
         'the 1.1 kb path that skips them',
-        200,
-        -80,
+        235,
+        45,
       ),
     ],
   }),
@@ -761,7 +763,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'DL238 skips the loop, pha-1 with it',
+        text: "DL238's shorter path, without pha-1",
         fontSize: 18,
         leader: true,
         anchor: {
@@ -874,7 +876,6 @@ function flyThreadsSpec({
 // 13611. The graph track folds each run of unbranched segments into one node,
 // named first~last for a reference run and ins:<segment before>:<bp>[:<segment
 // after>] for a walk's own.
-const DOC_NODE = '63071+'
 
 export const flyThreadsSpecs: ScreenshotSpec[] = [
   flyThreadsSpec({
@@ -887,8 +888,8 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     callset: false,
     graphHeight: 440,
     annotations: [
-      loopCallout('ins:13611:10770+', "A1's 10.8 kb and B4's 6.1 kb", 0, -120),
-      loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", 120, -40),
+      loopCallout('ins:13611:10770+', "A1's 10.8 kb and B4's 6.1 kb", 290, -20),
+      loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", -330, -20),
     ],
   }),
   // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb and returns to the
@@ -900,15 +901,14 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     assemblies: ['BDSC_156', 'BDSC_1282'],
     annotations: [
       loopCallout(
-        'ins:32782:7511+',
+        'ins:192514:7511+',
         "BDSC_156's 7.5 kb DM412 insertion",
         180,
         40,
       ),
     ],
   }),
-  // dm6's Doc is node 63071 at chr3R:25,324,411-25,328,923; the seven
-  // assemblies without it step from 63070 to 63072.
+  // The seven assemblies without dm6's Doc step over it.
   flyThreadsSpec({
     name: 'pangenome/fly_chkov1_threads',
     loc: 'chr3R:25,320,001-25,335,000',
@@ -925,16 +925,24 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     ],
     contigs: { GUM_HiFi: 'chr3', SAM_HiFi: 'chr3' },
     annotations: [
-      loopCallout(DOC_NODE, "dm6's Doc, which Canton-S_A1 shares", -40, -100),
       {
         type: 'text',
-        text: 'the threads that walk straight past it',
+        text: "dm6's Doc, which Canton-S_A1 shares",
         fontSize: 18,
         leader: true,
-        // the threads past the Doc run just under its node
-        anchor: { trackId: WALKS_TRACK, graphNode: DOC_NODE, dy: 35 },
-        dx: -130,
-        dy: 150,
+        // dm6's and Canton-S_A1's are the band's top two threads
+        anchor: { trackId: WALKS_TRACK, graphNode: DOC_NODE, dy: -12 },
+        dx: 60,
+        dy: 140,
+      },
+      {
+        type: 'text',
+        text: 'the threads that pass over it',
+        fontSize: 18,
+        leader: true,
+        anchor: { trackId: WALKS_TRACK, graphNode: DOC_NODE, dy: -60 },
+        dx: 330,
+        dy: -20,
       },
     ],
   }),

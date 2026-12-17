@@ -406,11 +406,11 @@ the track draws the threads:
   **Compress lengths**.
 - Turn off the walk file track itself, whose lanes the figure above shows.
 
-<Figure caption="The four routes through sup-35 and pha-1 as threads. ce11's and CB4856's run together around the loop holding both genes, and DL238's passes under it." src="/img/pangenome/worm_sup35_threads.png" />
+<Figure caption="The four routes through sup-35 and pha-1 as threads. ce11's and CB4856's run together through both genes, and DL238's takes a shorter path under them." src="/img/pangenome/worm_sup35_threads.png" />
 
 Threads drawn side by side pass through the same segments, and a thread that
 leaves the others passes through segments they skip. DL238's thread skips every
-gene of the loop, _pha-1_ among them, as its 6.5 kb allele does in the callset.
+gene there, _pha-1_ among them, as its 6.5 kb allele does in the callset.
 
 ### Lift ce11's genes onto each strain {#lane-genes}
 
@@ -483,7 +483,7 @@ in the callset.
 - Right-click the record over _plg-1_ and pick **Sort rows by genotype here**.
 - Choose **Rows → Per sample**.
 
-<Figure caption="plg-1 with the callset sorted at the record over the Cer1, one row per strain: grey rows share N2's Cer1, blue rows lack it. On the graph, the Cer1 is the short arc; the plugging strains take one or the other of the two edges labelled 8.9 kb, the length they skip." src="/img/pangenome/worm_plg1.png" />
+<Figure caption="plg-1 with the callset sorted at the record over the Cer1, one row per strain: grey rows share N2's Cer1, blue rows lack it. On the graph, the Cer1 is the thin stretch under two arcs; the plugging strains take one or the other arc, each labelled 8.9 kb, the length it skips." src="/img/pangenome/worm_plg1.png" />
 
 To check one plugging strain against its own sequencing data, load MY2693's
 Illumina and PacBio HiFi reads aligned to all of ce11, so that reads from Cer1
