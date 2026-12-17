@@ -110,9 +110,6 @@ no em-dashes.
 - A closing check against the raw data stays only as a JBrowse step a reader
   would repeat on their own data, such as opening the reads under a call. Cut a
   script that re-derives the figure's claim from the file.
-- `pangenome_ecoli` and `pangenome_cactus` take the same strains through the same
-  sections on purpose. `ld_human` and `ld_mosquitoes` stay two pages: the
-  mosquito inversion is past what live LD computation reaches.
 
 ### Voice
 
@@ -134,10 +131,9 @@ no em-dashes.
   the page looks at and why, in the reader's terms, before any JBrowse noun or
   display class name. It names the task and lists the loci.
   `pangenome_hprc_haplotypes` is the page to copy.
-- The opening's lead-in ends "We:"; each bullet is one stage of the page, in
-  page order, opening with a verb that says what JBrowse does (load a file as a
-  track type, color, group, facet, open a view). The biology goes in the
-  lead-in; a bullet names a step or a locus, not a finding.
+- Opening bullets (`check-tutorial-openings`) open with a verb saying what
+  JBrowse does; the biology goes in the lead-in, and a bullet names a step or a
+  locus, not a finding.
 - Cut content rather than compress it, but keep every route a reader can run on
   their own data.
 - Say each thing once: prose adds what the caption or fence lacks, and a flag's
@@ -149,9 +145,8 @@ no em-dashes.
 - A gene symbol is `_italic_` in prose and bare in captions, headings, titles
   and link labels; a protein product is roman. `mappability_qc` is the page to
   copy.
-- A menu path in prose spells the app's label, with the ellipsis the app shows
-  on a row that opens a dialog: `**Color by → Tag...**`. Write the path bare in
-  a caption.
+- A menu path is bold in prose and bare in a caption (`check-menu-paths`,
+  `check-menu-labels`, `check-menu-ellipsis`).
 
 ### Commands
 
@@ -164,12 +159,8 @@ no em-dashes.
 - **Above the `curl … | bash` fence, a bulleted list** of three or four steps
   says what the script does and why, in the reader's terms, with no commands.
 - Put `<!-- from: scripts/build_<topic>.sh -->` over a fence showing a real
-  command the script runs (`python` and `r` fences too; `dtu` is the example).
-  Leave it off the `curl … | bash` fence and off a fence the script only
-  approximates. A bash fence must also show every flag the script passes to
-  the same command, threads, overwrite and output-place flags aside; name one
-  it leaves off on purpose in the marker:
-  `<!-- from: scripts/build_<topic>.sh omits: -u -->`.
+  command the script runs, never over the `curl … | bash` fence
+  (`check-script-commands`).
 - Explain flags in comments inside the fence, including why each is there
   (`seed=42`: FLARE samples randomly, so runs differ unless the seed is pinned).
 - Where a command's speed depends on GNU or BSD tools, say so.
@@ -178,32 +169,25 @@ no em-dashes.
 
 ### Page structure
 
-- `## Prerequisites` comes under the opening paragraph: a bulleted list, then
-  the install fence from a `<!-- BEGIN GENERATED TUTORIAL_INSTALL tool,tool -->`
-  marker pair (`website/scripts/api-docs/tutorialInstall.json`). A tool with no
-  packaged install stays a bullet with a link. The intro gets its own heading.
-- **The data section gives the reader instructions.** Head it
-  `## Download the data` when the reader fetches files by hand (a `bash` fence
-  of `wget -c` lines, one comment per file giving its size), otherwise
-  `## The data`, whose second sentence says whether the reader needs the files:
-  "Nothing to download" when the track configs read by URL, "You don't need
-  these files to follow the page" when every track reads a hosted result, "run
-  [the build script] first, or follow the same commands on your own files" when
-  the tracks read local files it writes, and the mixed form when both occur. A
-  page that hosts its results also names the step that takes the reader's own
-  files. State the cost (size, time, memory) past about 1 GB or ten minutes, and
-  mark a file the script streams "streamed and never downloaded".
+- `## Prerequisites` comes under the opening paragraph, its install fence from a
+  `<!-- BEGIN GENERATED TUTORIAL_INSTALL tool,tool -->` marker pair
+  (`website/scripts/api-docs/tutorialInstall.json`); `check-prereq-tools`
+  holds each tool to a fence that runs it.
+- **The data section** is `## Download the data` (a `bash` fence of `wget -c`
+  lines, one size comment per file) or `## The data`
+  (`check-data-sources`). A page that hosts its results also names the step
+  that takes the reader's own files. State the cost past about 1 GB or ten
+  minutes, and mark a file the script streams "streamed and never downloaded".
 - The data table lists only what the page's commands or script download, in two
-  columns: **What it is** (what reads it, in the reader's terms) and **File** (a
-  link whose text is the file name). A source read by URL goes in a `<details>`
-  summarised "Read by URL (no download needed)"; cut our own hub configs and
-  rehosted results.
+  columns: **What it is** and **File** (a link whose text is the file name). A
+  source read by URL goes in a `<details>` summarised "Read by URL (no download
+  needed)".
 - Our buckets serve no directory listing, so write a rehosted copy as file URLs.
 - Read how the script gets each file before writing that the data is fetched: a
   Reproduce section does not mean the script fetches it.
 - A `sidebar_label` leads with the word its kin lead with:
   `Synteny (MCScan anchors)`.
-- **A See also entry is a bare link** with no qualifier.
+- **A See also entry is a bare link** (`check-page-endings`).
 - Describe setup by its steps, and cut a convenience pitch such as "nothing to
   install".
 - **Link a genomes.jbrowse.org page where the page loads data from it**, saying
@@ -230,5 +214,4 @@ no em-dashes.
 Read [HOSTING.md](HOSTING.md#demo-data),
 `ideas/ready/tutorial-ideas-audit.md` and
 `ideas/waiting-on-someone-else/figures-blocked-on-data.md`, which also lists the
-removed pages that should not come back as written. `methylation.md`'s SNRPN
-figure is the pattern: the methylated haplotype above its unmethylated partner.
+removed pages that should not come back as written.

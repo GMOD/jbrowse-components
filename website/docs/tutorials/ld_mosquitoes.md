@@ -8,6 +8,9 @@ guide_category: Tutorials
 tutorial_category: Population genomics
 ---
 
+<!-- ld_human and ld_mosquitoes stay two pages: the mosquito inversion is past
+what live LD computation reaches. -->
+
 The 2La chromosomal inversion of the malaria mosquito _Anopheles gambiae_
 suppresses crossing over between the inverted and standard arrangements, so
 linkage disequilibrium (LD, the correlation between variants) runs across it as

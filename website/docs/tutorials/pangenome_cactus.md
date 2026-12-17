@@ -8,6 +8,9 @@ tutorial_category: Pangenomes
 tutorial_subcategory: Building a graph
 ---
 
+<!-- pangenome_ecoli and pangenome_cactus take the same strains through the
+same sections on purpose: keep them parallel. -->
+
 We build a pangenome graph of five _E. coli_ strains with Minigraph-Cactus,
 which lays the other strains onto a backbone from one reference, and turn its
 outputs into tracks on the K12 genome. The same strains built with pggb go

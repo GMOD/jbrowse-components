@@ -8,6 +8,9 @@ guide_category: Tutorials
 tutorial_category: Population genomics
 ---
 
+<!-- ld_human and ld_mosquitoes stay two pages: the mosquito inversion is past
+what live LD computation reaches. -->
+
 Selection for lactase persistence in Europe swept one haplotype around the
 lactase gene _LCT_ to high frequency, and the variants on it are still inherited
 together as one long block of linkage disequilibrium (LD). PLINK correlates the

@@ -113,6 +113,9 @@ The figures also show UCSC's CpG islands and the NCBI RefSeq genes:
 
 ## Color each read by its methylation calls
 
+<!-- The SNRPN figure is the pattern for an imprinting locus: the methylated
+haplotype above its unmethylated partner. -->
+
 Every view below is at `chr15:24,948,000-24,962,000`, the _SNRPN_ imprinting
 center, until the last section widens it. Load the modBAM as an alignments
 track. For your own reads, swap `uri` for a sorted modBAM or CRAM with the
