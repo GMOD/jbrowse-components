@@ -397,7 +397,7 @@ copy:
 }
 ```
 
-<Figure caption="Haplotypes from the fewest AMY1 copies at the top to the most at the bottom: 1, 3 in GRCh38, 3, 5 and 6. Each row is aligned to the row below by minimap2, and a blue ribbon joins a stretch to a reverse-strand match." src="/img/multiway_synteny/hprc_amylase_stack.png" />
+<Figure caption="Haplotypes from the fewest AMY1 copies at the top to the most at the bottom: 1, 3 in GRCh38, 3, 5 and 6. Each row is aligned to the row below by minimap2; a pink ribbon joins a stretch to a forward-strand match and a blue one to a reverse-strand match." src="/img/multiway_synteny/hprc_amylase_stack.png" />
 
 ## Reproduce it end to end
 

@@ -1718,6 +1718,27 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 240000,
     viewportWidth: 1400,
     viewportHeight: 1400,
+    // The caption decodes blue; the key sat on the top ribbon.
+    hideSelectors: ['[data-testid="floating-legend"]'],
+    // Each row's AMY1 count, at a copy whose name is unique in its row:
+    // HG00232.1 has four AMY1C, so its callout takes AMY1A.
+    annotations: (
+      [
+        ['hprc_genes_HG01361_1', 'AMY1C', '1 AMY1 copy', 150],
+        ['hg38_ncbiRefSeq_ucsc', 'AMY1C', '3 AMY1 copies', 100],
+        ['hprc_genes_HG00133_1', 'AMY1C', '3 AMY1 copies', 0],
+        ['hprc_genes_NA18608_2', 'AMY1C', '5 AMY1 copies', 0],
+        ['hprc_genes_HG00232_1', 'AMY1A', '6 AMY1 copies', 0],
+      ] as const
+    ).map(([trackId, feature, text, dx], i) => ({
+      type: 'text' as const,
+      text,
+      fontSize: 16,
+      leader: true,
+      anchor: { view: [0, i], trackId, feature },
+      dx,
+      dy: 55,
+    })),
   },
 
   {
