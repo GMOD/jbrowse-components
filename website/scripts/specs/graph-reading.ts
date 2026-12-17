@@ -205,18 +205,26 @@ const c4WalkThreadsSpec = c4ThreadsSpec(
         dx: 120,
         dy: 0,
       },
+      // the two long arcs, 31,985-32,024k and 31,991-32,017k, both join a read
+      // in C4A to its mate in C4B
+      {
+        type: 'text',
+        text: 'Mates in C4A and C4B',
+        leader: true,
+        fontSize: 18,
+        anchor: {
+          trackId: C4_READS_TRACK.trackId,
+          loc: 'chr6:32,004,000',
+          fracY: 0.17,
+          dy: -36,
+        },
+        dx: -150,
+        dy: 0,
+      },
     ],
     reads: true,
   },
 )
-
-// one row, so no quadrant stands empty. A title over two lines clips its
-// third, the walk's length, at any panel width: the plugin's FacetPanels
-// gives a title a fixed height.
-const c4WalkPanelsSpec = c4ThreadsSpec('pangenome/hprc_c4_panels', 600, {
-  facet: { field: 'walk', columns: 3 },
-  height: 260,
-})
 
 const NNT_WINDOW = 'chr13:119,440,000-119,600,000'
 // The page's lanes track keeps these, T2T first.
@@ -329,7 +337,6 @@ const nntLanesSpec: ScreenshotSpec = {
 export const graphReadingSpecs: ScreenshotSpec[] = [
   kiv2WalksSpec,
   c4WalkThreadsSpec,
-  c4WalkPanelsSpec,
   nntHalosSpec,
   nntLanesSpec,
 ]

@@ -69,6 +69,8 @@ builds the same files for a graph of your own.
 | The structural-variant graph (`sv.gfa`) the coarse tier and bubbles are cut from | [hprc-v2.1-mc-grch38.sv.gfa.gz](https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.sv.gfa.gz)     |
 | The phased VCF, one record per allele                                            | [hprc-v2.1-mc-grch38.pgbi.vcf.gz](https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.pgbi.vcf.gz) |
 | The multiple alignment of every haplotype against GRCh38                         | [hprc-v2.1-mc-grch38.full.maf.gz](https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.full.maf.gz) |
+| HG01960's 1000 Genomes high-coverage Illumina reads                              | [HG01960.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988961/HG01960.final.cram)                                                |
+| HG00133's 1000 Genomes high-coverage Illumina reads                              | [HG00133.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240141/HG00133.final.cram)                                                                       |
 
 </details>
 
@@ -360,7 +362,7 @@ under the graph:
 }
 ```
 
-<Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the graph track, from the boxed button in the key, and HG00133's reads below. GRCh38's grey thread runs through the HERV-K in C4B, HG00133's orange thread skips it, and HG00128's blue thread alone runs the large loop. The short arc over HG00133's reads is pairs spanning the HERV-K, which its first haplotype lacks." src="/img/pangenome/hprc_c4_threads.png" />
+<Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the graph track, from the boxed button in the key, and HG00133's reads below. GRCh38's grey thread runs through the HERV-K in C4B, HG00133's orange thread skips it, and HG00128's blue thread alone runs the large loop. Over HG00133's reads, the short arc is pairs spanning the HERV-K, which its first haplotype lacks; the two long arcs join reads in C4A to mates in C4B, near-identical copies." src="/img/pangenome/hprc_c4_threads.png" />
 
 Each highlighted walk takes its color in the key. Read the threads this way:
 
@@ -373,14 +375,6 @@ Each highlighted walk takes its color in the key. Read the threads this way:
   place HG00128 alone runs the large loop.
 - **Hover a node**, and the key gives its position on the contig of each
   highlighted haplotype.
-
-**A panel per haplotype**, further down the same list, draws the same layout
-once for each highlighted haplotype, shaded light to dark from the start of its
-walk to the end. A panel's title gives the stretch of the haplotype's contig the
-walk covers and its length, and clicking a title highlights that haplotype
-alone.
-
-<Figure caption="The same three haplotypes with a panel each, every walk shaded light to dark from its start to its end. A panel's title gives the stretch of its contig the walk covers. HG00133's walk skips the loops the other two run." src="/img/pangenome/hprc_c4_panels.png" />
 
 ## Check where the graph leaves out variation {#limits}
 

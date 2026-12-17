@@ -48,9 +48,6 @@ const RECORD_BAR = {
   dy: 4,
 }
 
-// The block between FLNA and EMD's inverted repeats, which
-// `hprc-v2.1-mc-grch38.bubbles.bed.gz` flags as an inversion.
-const INV_BLOCK = { refName: 'chrX', start: 154347246, end: 154384867 }
 // three lanes of each orientation, so a lane's text reads at page width
 const INV_LAUNCH = fewLanesSession('flna', 3)
 
@@ -494,13 +491,6 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
       ...INV_LAUNCH,
       views: INV_LAUNCH.views.map(view => ({
         ...view,
-        highlight: [
-          {
-            ...INV_BLOCK,
-            color: 'rgba(60,65,72,0.10)',
-            label: 'FLNA–EMD block',
-          },
-        ],
         tracks: [
           ...view.tracks.slice(0, -1),
           {
@@ -748,7 +738,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: "NA20809 HP2's row: the allele",
+        text: 'Haplotypes with the allele',
         leader: true,
         fontSize: 18,
         anchor: {
