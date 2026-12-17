@@ -7,7 +7,7 @@ description: Making `collapsed: true` keep its feature names, which is what woul
 
 `collapsed: true` packs one row and hides every name
 (`showLabelsMode.ts`), so a lane whose content is its labels cannot take it
-(`cancer_sv/derivative_synteny`'s provenance lane takes `compact`).
+(the der(3) segment-label lane, `der3_segments`, took `compact` in the since-cut `cancer_sv/derivative_synteny`).
 
 - **Placement needs a solver, not a row.** Every name competes for one strip:
   offsets, leader lines or a gutter, over the visible set.

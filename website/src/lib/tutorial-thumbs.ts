@@ -246,7 +246,7 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     src: 'cancer_sv/k562_fusion_inspector_reads.png',
     caption:
       "K562 PacBio Iso-Seq reads across the NUP214-XKR3 fusion, with STAR-Fusion's calls.",
-    band: [0.33, 0.63],
+    band: [0.4, 0.7],
     xband: [0.28, 0.72],
     position: 'center',
   },

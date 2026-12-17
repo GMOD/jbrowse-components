@@ -226,23 +226,25 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
                   // the two.
                   heightMode: 'grow',
                   height: 175,
-                  pileup: { mark: { height: 5 } },
                   coverage: {
                     // The flat realigned depth that the tutorial's prose cites.
                     height: 40,
                   },
                   unit: 'chain',
                   filter: [{ field: 'flags.SECONDARY', equal: false }],
-                  // Its arcs are the realigned chains' own splits, which the
-                  // figure's claim does not use.
+                  // The realigned chains' own splits, which the figure's claim
+                  // does not use: no arc band and no connectors over the rows.
                   junctions: { show: false },
                   readConnections: { show: false },
+                  pileup: { mark: { height: 5 }, connectors: { show: false } },
                 },
               ],
             },
           ],
           tracks: [['der3_vs_hg38']],
           mark: { interpolate: 'bump' },
+          // One color per source chromosome, as the page's list says.
+          encoding: { color: 'reference' },
           // Below 140 the two insert ribbons meet inside the crossings.
           levelHeights: [140],
         },
@@ -252,7 +254,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
       // Each pill sits in the empty gene lane above its pileup.
       {
         type: 'text',
-        text: 'Reads stop at each junction',
+        text: 'Reads stop at the junctions',
         fontSize: 18,
         leader: true,
         anchor: {
@@ -461,10 +463,12 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
         text: 'chr22 drawn reversed',
         fontSize: 17,
         leader: true,
+        // The ruler sits just above the gene track's top edge.
         anchor: {
           trackId: GENES,
           loc: 'chr22:16,806,000',
-          fracY: 0.35,
+          fracY: 0,
+          dy: -12,
         },
         dx: 130,
         dy: 10,
@@ -482,7 +486,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'cancer_sv/k562_bcr_abl_split',
-    viewportHeight: 820,
+    viewportHeight: 860,
     url: lgvSession(CONFIG, {
       assembly: 'hg38',
       loc: 'chr22:23,286,000-23,293,000 chr9:130,778,000-130,785,000 chr9:130,851,000-130,858,000',
@@ -492,7 +496,9 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
         { refName: 'chr9', start: 130_853_964, end: 130_854_164 },
       ],
       tracks: [
-        { ...GENE_TRACK, height: 90 },
+        // Every isoform, so ABL1's exon-1b transcript (NM_007313) draws its
+        // intron 1 line under the middle panel.
+        { ...GENE_TRACK, transcripts: { mode: 'all' }, height: 130 },
         {
           trackId: 'K562_isoseq',
           // The pileup is the evidence but not the claim: a short lane keeps
@@ -509,18 +515,24 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
             height: 120,
           },
           ...SPLIT_READS_ONLY,
+          // Only the connections between chromosomes, BCR to ABL1: the
+          // same-chromosome split arcs are not the fusion.
+          filter: [
+            ...SPLIT_READS_ONLY.filter,
+            { field: 'connection.interchrom', equal: true },
+          ],
         },
       ],
     }),
-    // No RefSeq transcript has an exon under the middle panel's coverage
-    // (ncbiRefSeq checked), so `representative` hides nothing. Whether it is an
-    // acceptor or an artefact is not established; the pill stops at the
-    // annotation.
+    // No ABL1 transcript has an exon under the middle panel's coverage
+    // (ncbiRefSeq checked); the lncRNA XR_007061823.1 (LOC124902288) has one at
+    // 130,782,668-130,782,794 inside it. Whether the coverage is an acceptor or
+    // an artefact is not established; the pill stops at the annotation.
     // Each pill sits in the empty gene lane above the mark it points at.
     annotations: [
       {
         type: 'text',
-        text: 'Coverage in ABL1 intron 1, no annotated exon',
+        text: 'Coverage in ABL1 intron 1, no ABL1 exon',
         fontSize: 18,
         maxWidth: 300,
         leader: true,

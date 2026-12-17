@@ -269,7 +269,11 @@ alignment (the second piece of the split read) on chr9. In the track menu:
 A vertical line at the _BCR_ donor marks molecules whose _ABL1_ alignment falls
 in neither window.
 
-<Figure caption="BCR's split reads join ABL1 in two places: exon 2, and a stretch of intron 1 with no annotated exon. Each arc and the coverage count split reads only." src="/img/cancer_sv/k562_bcr_abl_split.png" />
+The figure also keeps only the connections between chromosomes, with
+`{ "field": "connection.interchrom", "equal": true }` added to the track's
+`filter`, so the arcs are the _BCR_ to _ABL1_ joins alone.
+
+<Figure caption="BCR's split reads join ABL1 in two places: exon 2, and a stretch of intron 1 with no ABL1 exon. Each arc and the coverage count split reads only." src="/img/cancer_sv/k562_bcr_abl_split.png" />
 
 ## Load the DNA breakpoints and copy number
 
