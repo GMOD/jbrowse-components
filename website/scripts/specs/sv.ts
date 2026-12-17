@@ -1556,19 +1556,19 @@ export const svSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'DRAGEN: no call here',
+        text: 'DRAGEN: no focal call',
         fontSize: 18,
         leader: true,
         dx: -60,
         anchor: {
           trackId: 'hg008t_dragen_cnv',
           loc: 'chr9:21,953,500',
-          fracY: 0.3,
+          fracY: 0.17,
         },
       },
       {
         type: 'text',
-        text: 'Wakhan: no call here',
+        text: 'Wakhan: no focal call',
         fontSize: 18,
         leader: true,
         dx: -60,
