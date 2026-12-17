@@ -17,5 +17,3 @@ blue with no error:
   ABGR**, what GPU instance buffers and `unpackRGBA()` read (`abgrRed`,
   `abgrBlue`).
 - `normalizedRgbToABGR` writes opaque alpha only.
-- A branded type was declined: an ABGR value read off a `Uint32Array` is a bare
-  `number`, so every read would cast.

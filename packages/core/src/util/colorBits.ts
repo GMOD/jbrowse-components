@@ -13,6 +13,10 @@ import type { Feature } from './simpleFeature.ts'
 
 export { abgrToCssRgba }
 
+// ABGR and `color-bits/`'s RGBA are both a bare `number`. A branded type was
+// declined: an ABGR value read off a `Uint32Array` is a bare `number`, so every
+// read would cast.
+
 export { isCssColor, parseCssColorOr } from './cssColorParse.ts'
 
 export {

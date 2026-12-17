@@ -20,8 +20,6 @@
   becomes a console line.
 - **Type a config snapshot as `ConfigurationSnapshot<SCHEMA>`**, which checks an
   object literal; `SnapshotIn` of a config schema checks nothing.
-- An arg-less read of a `jexl:` slot still evaluates, against all-`undefined`
-  names; a skip on empty `args` was measured and backed out.
 - **Read off the live node, never a snapshot.** A snapshot omits every slot at
   its default; snapshots are for re-creating and diffing.
 - **Forward a callback slot raw** (`self.conf.rows.field`), so the worker binds

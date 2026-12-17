@@ -5,7 +5,9 @@
 // draws, and at the squeeze floor with none, so rows squash before any is cut.
 // `bare` sits below `bodies` because subfeature labels are a config choice,
 // given up only where the alternative squeezes bodies under rows the squeeze
-// would hide anyway.
+// would hide anyway. Declined for gene names: the squeeze floor only when no
+// name survives, or the larger of two solves; each lost names as the track
+// grew.
 export const FIT_LADDER = [
   'full',
   'labels',

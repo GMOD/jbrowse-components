@@ -4,13 +4,11 @@
   plain object hoists integer-like keys, so the returned indices name the wrong
   rows; `Object.keys` on a `Map` compiles and returns nothing.
 - hclust rejects non-finite input, so the app imputes and the R script imputes
-  the same way. Change both. A wiggle column with no coverage is NaN, not 0,
-  which put a bedMethyl sample with no coverage beside the unmethylated ones.
+  the same way. Change both. A wiggle column with no coverage is NaN, not 0.
 - A truncated WebGPU dispatch raises no error and leaves zeros, so
   `distanceSpotCheck.ts` stays. Check the kernel on fractional input
   (`probe-gpu-distance-matrix.ts --fractional`): integer dosages match f64
-  whatever it does, without the Kahan sum imputed means drift 3.6e-5 at 20,000
-  columns.
+  whatever it does.
 - Leaf _i_ draws on row _i_. Every action that moves rows goes through
   `setRowOrder`, and `computeClusterHierarchy` takes `drawnRows` and
   `rowsContentHeight`, never the viewport, or a plausible dendrogram labels the

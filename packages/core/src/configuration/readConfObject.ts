@@ -57,6 +57,8 @@ function isFeatureField(confObject: ReadableConfig, slotName: string) {
   )
 }
 
+// With no `args` a `jexl:` slot still evaluates, its names all `undefined`;
+// skipping evaluation on empty `args` was measured and backed out.
 function readSlot(
   confObject: ReadableConfig,
   slotName: string,
