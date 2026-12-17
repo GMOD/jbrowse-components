@@ -86,6 +86,12 @@ const VALIDATORS: Validator[] = [
     argv: web('check-doc-imports.ts'),
   },
   {
+    // ADR numbers and ideas/ paths, from any tracked file: a removed ADR
+    // number fails naming the ADR it was folded into.
+    name: 'every ADR and ideas/ citation resolves',
+    argv: web('check-doc-citations.ts'),
+  },
+  {
     name: 'no handoff points at a branch or a worktree',
     argv: web('check-handoff-pointers.ts'),
   },

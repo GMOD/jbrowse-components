@@ -37,7 +37,7 @@ const STATUSES = [
 
 // Numbers whose ADRs were deleted. They keep a row so the gap is explained and
 // nobody reuses the number.
-const REMOVED: { range: string; sortKey: number; note: string }[] = [
+export const REMOVED: { range: string; sortKey: number; note: string }[] = [
   ...Object.entries({
     '001': 'Folded into ADR-060',
     '002': 'Folded into ADR-004',

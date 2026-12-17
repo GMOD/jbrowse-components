@@ -33,8 +33,6 @@ filed:
   under it from that file.** A block between `<!-- BEGIN GENERATED NAME -->` and its
   `END` is not hand-editable; `website/scripts/api-docs/README.md` has the markers
   and the measurement records.
-- Docs cite `ideas/` by `<folder>/<filename>` and nothing checks those, so grep
-  before renaming or moving a proposal between folders.
 - No hand-drawn diagrams or flowcharts here: generate one from the code or leave
   it out.
 

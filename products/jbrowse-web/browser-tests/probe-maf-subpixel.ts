@@ -7,8 +7,7 @@
 // SAME renderer at deviceScaleFactor 4, where a 1-bp cell is over a device
 // pixel and nothing is lost to the rasteriser, and box-downsample by 4. That is
 // the base-weighted mix a dpr-1 pixel should hold, computed by the renderer
-// under test instead of assumed from the Canvas2D fallback — which turns out to
-// over-paint (`agent-docs/ideas/maf-canvas2d-overpaints-the-match-tone.md`).
+// under test instead of assumed from the Canvas2D fallback.
 //
 // A min-width floor shows up here as ink the truth does not have: cells widened
 // to a whole pixel overwrite their neighbours instead of blending with them.
