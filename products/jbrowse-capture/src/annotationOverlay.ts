@@ -90,7 +90,8 @@ export interface AnnotationAnchor {
   trackId?: string
   // '8:127,735,434' or '8:127,700,000-127,800,000' — 1-based, commas optional,
   // aliases resolved through the assembly (so 'chr8' works on a bare-named
-  // assembly). Without `trackId` the view's whole tracks area is used.
+  // assembly). Without `trackId` the view's whole tracks area is used, or its
+  // ruler on a synteny row collapsed to one.
   loc?: string
   // collapses the resolved rect to a line at this fraction of its height: 0 =
   // top, 1 = bottom. Omit to anchor to the whole rect (what a `box` wants).
@@ -502,6 +503,17 @@ export function drawAnnotationOverlay(
       .map(t => `[data-testid="${t}-${CSS.escape(view.id)}"]`)
       .join(', ')
 
+  // A view's own area without a `trackId`: its tracks, or the ruler alone on a
+  // synteny row collapsed to it (`scalebarOnly`), which draws no tracks area.
+  // Both start at the view's left edge, so getHighlightCoords lands on either.
+  function viewArea(view: AnchorView) {
+    const container = document.querySelector(viewContainerSelector(view))
+    return (
+      container?.querySelector('[data-testid="tracksContainer"]') ??
+      container?.querySelector('[data-testid="rubberband_controls"]')
+    )
+  }
+
   function modelRect(anchor: NonNullable<Anchor>): AnnotationRect | undefined {
     const view = viewAt(anchor.view)
     const el = !view
@@ -510,9 +522,7 @@ export function drawAnnotationOverlay(
         ? document.querySelector(
             `[data-testid="trackRenderingContainer-${CSS.escape(view.id)}-${CSS.escape(anchor.trackId)}"]`,
           )
-        : document
-            .querySelector(viewContainerSelector(view))
-            ?.querySelector('[data-testid="tracksContainer"]')
+        : viewArea(view)
     const r = el?.getBoundingClientRect()
     const { region } = anchor
     // the view's own assembly, so getHighlightCoords resolves the locus's
