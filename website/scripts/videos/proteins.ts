@@ -370,7 +370,7 @@ export const proteinVideos: VideoSpec[] = [
         timeout: 120000,
         cut: true,
       },
-      { type: 'waitForText', text: 'ClinVar', timeout: 120000 },
+      proteinLaunchFixtures.waitForClinVar,
       { type: 'waitForAppSettled' },
       {
         type: 'delay',

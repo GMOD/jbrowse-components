@@ -83,7 +83,16 @@ const OPEN_PROTEIN_LAUNCH_MENU: ScreenshotAction[] = [
   { type: 'click', selector: 'button[aria-label="More launch options"]' },
 ]
 
+// protein3d opens ClinVar last. The track's own label, since the text 'ClinVar'
+// also matches the notification that it could not be opened.
+const WAIT_FOR_CLINVAR_TRACK = {
+  type: 'waitForSelector',
+  selector: '[data-testid^="trackLabel-"][data-testid$="-ClinVar"]',
+  timeout: 120000,
+} satisfies ScreenshotAction
+
 export const proteinLaunchFixtures = {
+  waitForClinVar: WAIT_FOR_CLINVAR_TRACK,
   session: PROTEIN_LAUNCH_SESSION,
   geneAnchor: PROTEIN_LAUNCH_ANCHOR,
 }
@@ -573,13 +582,7 @@ export const featuresSpecs: ScreenshotSpec[] = [
       ...OPEN_PROTEIN_LAUNCH_MENU,
       { type: 'click', text: 'Launch 1D protein annotation view' },
       { type: 'waitForText', text: 'type: Natural variant', timeout: 120000 },
-      // protein3d opens ClinVar last. The track's own label, since the text
-      // 'ClinVar' also matches the notification that it could not be opened.
-      {
-        type: 'waitForSelector',
-        selector: '[data-testid^="trackLabel-"][data-testid$="-ClinVar"]',
-        timeout: 120000,
-      },
+      WAIT_FOR_CLINVAR_TRACK,
       { type: 'waitForAppSettled' },
       // the four keys: UniProt, pLDDT, AlphaMissense, ClinVar. Each click
       // closes the first one left. Not hideSelectors, which also hid the
@@ -588,9 +591,11 @@ export const featuresSpecs: ScreenshotSpec[] = [
         type: 'click' as const,
         selector: 'button[aria-label="Hide legend"]',
       })),
+      // the last click leaves the cursor on a residue, which marks its codon
+      // on the gene above
+      PARK_CURSOR,
+      { type: 'waitForAppSettled' },
     ],
-    // the launch leaves the cursor over the new view's tracks
-    tooltip: 'hide',
     viewportHeight: 1545,
     annotations: [
       {
