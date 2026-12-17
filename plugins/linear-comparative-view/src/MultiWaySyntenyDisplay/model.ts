@@ -1,7 +1,6 @@
 import {
   ConfigurationReference,
   getConf,
-  readConfObject,
   setConf,
 } from '@jbrowse/core/configuration'
 import { COMPUTES_FROM_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
@@ -285,6 +284,7 @@ import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
 import { RIBBON_OPACITY } from './ribbonPaint.ts'
 import {
   decideWithRowSpans,
+  readRowSpans,
   rowSpanProblems,
   rowSpanViews,
 } from './rowSpans.ts'
@@ -1311,7 +1311,7 @@ export function stateModelFactory(
           const anchor = self.laneKey(self.anchorAssemblyName)
           return [
             ...superConfigProblemsOf(conf),
-            ...rowSpanProblems(readConfObject(conf, ['rows', 'spans']), {
+            ...rowSpanProblems(readRowSpans(conf), {
               isAnchor: lane => self.laneKey(lane) === anchor,
               laneKnown: lane => {
                 const key = genomeKey(lane)

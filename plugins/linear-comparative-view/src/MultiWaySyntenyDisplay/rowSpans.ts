@@ -1,4 +1,4 @@
-import { getConf } from '@jbrowse/core/configuration'
+import { getConf, readConfObject } from '@jbrowse/core/configuration'
 import { parseLocString } from '@jbrowse/core/util'
 
 import { laneGenome } from './copyLane.ts'
@@ -6,6 +6,9 @@ import { laneGenome } from './copyLane.ts'
 import type { ConfigSlotSelf } from './configSlotViews.ts'
 import type { LaneAssemblies } from './copyLane.ts'
 import type { AnchorCoord, LaneDecision } from './laneDecision.ts'
+import type { laneRowsConfigSchema } from './laneRowsConfigSchema.ts'
+import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
+import type { Instance } from '@jbrowse/mobx-state-tree'
 
 /**
  * The stretch of its contig a row draws, `rows.spans`: 0-based half-open,
@@ -36,6 +39,14 @@ export function parseRowSpan(locString: string): RowSpan | string {
   } catch (e) {
     return `"${locString}": ${e instanceof Error ? e.message : String(e)}`
   }
+}
+
+/** `rows.spans` off a display config, its slot name checked by the schema */
+export function readRowSpans(conf: AnyConfigurationModel) {
+  const { rows } = conf as unknown as {
+    rows: Instance<typeof laneRowsConfigSchema>
+  }
+  return readConfObject(rows, 'spans')
 }
 
 /**
@@ -271,7 +282,11 @@ export function rowSpanViews(self: RowSpanHost) {
       }
       return out
     },
-    /** #method */
+    /**
+     * #method
+     * whether `rows.spans` holds a readable span for the lane, under any name
+     * the lane answers to
+     */
     isSpannedLane(lane: string) {
       return this.rowSpans.has(self.laneKey(lane))
     },
