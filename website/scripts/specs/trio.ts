@@ -181,9 +181,9 @@ export const trioVideoFixtures = {
 }
 
 // The child's 30x CRAM from the page, and the father's loaded the same way.
-// samtools counts (MAPQ>=20, per 10 kb) put the father and child at about half
-// the flanks' depth from 196.76 to 196.84 Mb, the CFHR3-CFHR1 deletion, and the
-// mother at full depth: a hemizygous call reads as homozygous, so the trio's
+// samtools counts per 10 kb, every primary read: the father reads ~950 over
+// 196.80-196.84 Mb against ~1,950 in both flanks, the child about half too, and
+// the mother ~2,050 throughout. That is the CFHR3-CFHR1 deletion on one copy: a hemizygous call reads as homozygous, so the trio's
 // genotypes there break Mendel's rules without a de novo event.
 const CHILD_READS = pageTrack('tutorials/analyze_trio.md', 'hg02024_cram')
 const FATHER_READS = {
@@ -212,7 +212,7 @@ export const trioSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'trio-merr',
-    viewportHeight: 900,
+    viewportHeight: 960,
     // The cells colored by bcftools +mendelian2's INFO/MERR, one cut at 1:
     // de novo candidates near 196.76 Mb, where the 30x CRAMs show the child's
     // alt allele in a parent the low-coverage calls made hom-ref, and a run of
@@ -249,9 +249,13 @@ export const trioSpecs: ScreenshotSpec[] = [
             },
             ...[CHILD_READS, FATHER_READS].map(t => ({
               trackId: t.trackId,
-              height: 150,
+              height: 170,
               // 170 kb of 30x is past the byte budget
               forceLoad: true,
+              // a tall depth band, so the step down to half depth over the
+              // deletion reads; no pair spans it to arc
+              coverage: { height: 80 },
+              readConnections: { show: false },
             })),
           ],
         },

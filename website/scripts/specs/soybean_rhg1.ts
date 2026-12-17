@@ -208,6 +208,7 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
       {
         type: 'text',
         text: 'Rhg4-a lines: extra copies',
+        maxWidth: 400,
         leader: true,
         anchor: {
           trackId: 'soybean_rhg4_depth',
@@ -216,7 +217,7 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
           // the Williams 82 panel of the synteny view
           view: [0, 1],
         },
-        dx: 140,
+        dx: -140,
         dy: -70,
       },
     ],

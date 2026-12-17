@@ -62,11 +62,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.06, 0.56],
   },
   analyze_trio: {
-    // the haplotype rows and their labels, starting at the connector zone,
-    // past the gene track the figure gained for genomic scale
+    // the haplotype rows and their framed pairs, starting at the connector
+    // zone, past the gene track the figure carries for genomic scale
     src: 'trio-matrix-phased-clean.png',
     caption: "A 1000 Genomes trio's phased genotypes on chr1.",
-    band: [0.51, 0.94],
+    band: [0.47, 0.98],
     position: 'left',
   },
   // All three Dog10K cards come off the DENSE figure on their page rather than
@@ -650,13 +650,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.33, 1],
     position: 'left',
   },
-  // The genome-wide TCGA-BRCA CNV cohort matrix. The lower half carries
-  // hand-added gene callouts, so frame the clean heatmap band above them.
+  // The genome-wide TCGA-BRCA CNV cohort matrix with the recurrence track
+  // and its peak callouts above it.
   tcga_cohort_cnv: {
     src: 'tcga/cohort_cnv_genome.png',
     caption:
       'Copy-number segments for TCGA breast tumors across the genome, with gain and loss frequency.',
-    band: [0.14, 0.56],
+    band: [0.12, 0.6],
     position: 'center',
   },
   tcga_cohort_mutations: {

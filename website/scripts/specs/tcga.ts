@@ -538,8 +538,8 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         row: 'HR+/HER2-',
         // 41.1% on the 0..100 axis
         fracY: 0.6,
-        labelRows: -0.42,
-        labelDx: 20,
+        labelRows: -0.5,
+        labelDx: 30,
       }),
     ],
   },

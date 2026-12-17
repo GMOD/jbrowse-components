@@ -261,7 +261,8 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
           loc: 'chr3:162,880,000',
           fracY: 0.45,
         },
-        dx: 40,
+        // left of the anchor, over the white two-copy rows at the top
+        dx: -60,
         dy: -95,
       },
       {
