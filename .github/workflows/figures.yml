@@ -130,7 +130,7 @@ jobs:
           aws-region: us-east-1
       - name: Publish what the sweep rendered
         if: always()
-        run: pnpm figures:push
+        run: pnpm figures:push --all
       # BEFORE is the manifest at HEAD, AFTER is the one `push` just wrote, and
       # both sides resolve to immutable public URLs — so the summary is a
       # side-by-side of every figure that moved, rendered inline, with the

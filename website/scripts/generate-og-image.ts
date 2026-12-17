@@ -89,7 +89,7 @@ if (prev?.equals(next)) {
   console.log(`${rel} is up to date`)
 } else if (check) {
   console.error(
-    `${rel} is ${prev ? 'stale' : 'missing'} — run \`pnpm autogen\`, then \`pnpm figures:push\` and commit figures.lock`,
+    `${rel} is ${prev ? 'stale' : 'missing'} — run \`pnpm autogen\`, then \`pnpm figures:push --filter <name>\` and commit figures.lock`,
   )
   process.exit(1)
 } else {

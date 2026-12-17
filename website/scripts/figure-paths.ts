@@ -169,7 +169,7 @@ export async function fetchBlob(entry: FigureEntry): Promise<Buffer> {
     throw new Error(
       `${figureName(entry.path)}: ${res.status} fetching ${url}\n` +
         '    Its bytes were never pushed to the store. Whoever committed this ' +
-        'figures.lock line must run `pnpm figures:push`.',
+        'figures.lock line must run `pnpm figures:push --filter <name>`.',
     )
   }
   const buf = Buffer.from(await res.arrayBuffer())

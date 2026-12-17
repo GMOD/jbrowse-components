@@ -2,7 +2,7 @@
 //
 //   pnpm figures status              what the worktree and figures.lock disagree about
 //   pnpm figures:pull                fetch every figure the manifest names (no credentials)
-//   pnpm figures:push                upload new bytes, rewrite figures.lock (needs AWS)
+//   pnpm figures:push --all          upload new bytes, rewrite figures.lock (needs AWS)
 //   pnpm figures:push --filter x     ...only the figures matching x
 //   pnpm figures:check               CI gate: manifest and worktree agree
 //   pnpm figures:report              what moved, with before/after images
@@ -77,12 +77,13 @@ const usage = `figures — the S3-backed figure and media stores
 
   status              compare the worktree against figures.lock
   pull [--force]      install every figure figures.lock names
-  push [--dry-run] [--filter a,b] [--exact] [--allow-deletions]
+  push (--filter a,b | --all) [--dry-run] [--exact] [--allow-deletions]
                       upload new bytes, then rewrite figures.lock. --filter
                       scopes it to the figures named (substring, repeatable,
                       --exact for whole-name) and leaves every other manifest
                       line untouched, which is what a worktree with someone
-                      else's regen in it needs. Refuses to drop a manifest line
+                      else's regen in it needs. --all rewrites both locks from
+                      every file on disk. Refuses to drop a manifest line
                       whose figure is missing from disk unless --allow-deletions
   check [--remote]    fail if the manifest and the worktree disagree
   report [--base ref] [--markdown] [--out file]
@@ -108,6 +109,7 @@ const { values, positionals } = (() => {
         'dry-run': { type: 'boolean', default: false },
         exact: { type: 'boolean', default: false },
         'allow-deletions': { type: 'boolean', default: false },
+        all: { type: 'boolean', default: false },
         force: { type: 'boolean', default: false },
         remote: { type: 'boolean', default: false },
         markdown: { type: 'boolean', default: false },
@@ -162,8 +164,16 @@ function reportWorktree(state: WorktreeState) {
     }
   }
   console.log(`${figureNames(state.ok).length} figure(s) match figures.lock`)
-  list('modified', state.modified, 'regenerated locally — `pnpm figures:push`')
-  list('new', state.untracked, 'not in the manifest — `pnpm figures:push`')
+  list(
+    'modified',
+    state.modified,
+    'regenerated locally — `pnpm figures:push --filter <name>`',
+  )
+  list(
+    'new',
+    state.untracked,
+    'not in the manifest — `pnpm figures:push --filter <name>`',
+  )
   list('missing', state.missing, 'not on disk — `pnpm figures:pull`')
 }
 
@@ -224,7 +234,7 @@ async function pull() {
   if (precious.length && !force) {
     console.log(
       `keeping ${precious.length} figure(s) that exist only here — ` +
-        '`pnpm figures:push` to publish them, or --force to discard:',
+        '`pnpm figures:push --filter <name>` to publish them, or --force to discard:',
     )
     for (const p of precious) {
       console.log(`  ${figureName(p)}`)
@@ -540,19 +550,19 @@ function check(): boolean {
   const canonical = formatManifest([...manifest.values()])
   if (readFileSync(manifestPath, 'utf8') !== canonical) {
     problems.push(
-      'figures.lock is not in canonical form (sorted, one line per figure) — run `pnpm figures:push`',
+      'figures.lock is not in canonical form (sorted, one line per figure) — run `pnpm figures:push --filter <name>`',
     )
   }
 
   const state = inspectWorktree(manifest)
   for (const p of state.untracked) {
     problems.push(
-      `${figureName(p)}: on disk but not in figures.lock — run \`pnpm figures:push\``,
+      `${figureName(p)}: on disk but not in figures.lock — run \`pnpm figures:push --filter ${figureName(p)}\``,
     )
   }
   for (const p of state.modified) {
     problems.push(
-      `${figureName(p)}: differs from figures.lock — run \`pnpm figures:push\``,
+      `${figureName(p)}: differs from figures.lock — run \`pnpm figures:push --filter ${figureName(p)}\``,
     )
   }
   for (const p of state.missing) {
@@ -569,7 +579,7 @@ function check(): boolean {
       for (const entry of manifest.values()) {
         if (!existing.has(storeKey(entry))) {
           problems.push(
-            `${figureName(entry.path)}: bytes are not in the store — run \`pnpm figures:push\``,
+            `${figureName(entry.path)}: bytes are not in the store — run \`pnpm figures:push --filter ${figureName(entry.path)}\``,
           )
         }
       }
@@ -674,6 +684,15 @@ switch (command) {
     break
   }
   case 'push': {
+    // A bare push rewrites both locks from whatever is on disk, another
+    // agent's regen in a shared static/img included, so the whole-tree push
+    // has to be asked for by name.
+    if (!values.filter?.length && !values.all) {
+      console.error(
+        "push needs --filter <name> (what you regenerated) or --all (every file on disk, someone else's included)",
+      )
+      process.exit(1)
+    }
     const figures = push()
     mediaSection()
     const media = mediaPush(mediaOptions)

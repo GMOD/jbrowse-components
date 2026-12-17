@@ -102,7 +102,7 @@ export async function mediaPull({ force }: MediaOptions = {}) {
   if (state.modified.length && !force) {
     console.log(
       `keeping ${state.modified.length} media file(s) that differ from media.lock — ` +
-        '`pnpm figures:push` to publish them, or --force to discard',
+        '`pnpm figures:push --filter <name>` to publish them, or --force to discard',
     )
   }
   if (!wanted.length) {

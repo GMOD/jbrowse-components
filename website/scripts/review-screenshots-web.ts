@@ -51,7 +51,7 @@ const { values } = parseArgs({
     'app-port': { type: 'string' },
     // Directories scanned for clips the Videos tab offers. The media corpus by
     // default; a shoot writing somewhere else names it here rather than copying
-    // takes into a store directory a bare `figures:push` would then publish.
+    // takes into a store directory a `figures:push --all` would then publish.
     clips: { type: 'string', multiple: true },
   },
 })
@@ -89,7 +89,7 @@ Usage: pnpm review-screenshots-web [--port=3335] [--app-port=3000]
 Two tabs. Figures is below; Videos plays every clip found under --clips (the
 media corpus by default) with the questions its shoot asked, and takes the same
 approve/deny/note verdicts. Name the directory a shoot wrote to rather than
-copying takes into the media corpus, which a bare figures:push would publish.
+copying takes into the media corpus, which a figures:push --all would publish.
 
 Each figure is shown against the same figure on origin/main, with where the
 docs use it, and approve/deny/note controls. Four ways to look at the pair,

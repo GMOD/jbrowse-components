@@ -41,10 +41,11 @@ snapshots — the S3-backed browser-test golden store
 
   status              compare the worktree against snapshots.lock
   pull [--force]      install every golden snapshots.lock names
-  push [--dry-run] [--filter a,b] [--exact]
+  push (--filter a,b | --all) [--dry-run] [--exact]
                       upload new bytes, then rewrite snapshots.lock. --filter
                       scopes it to the goldens named and leaves every other
-                      manifest line untouched
+                      manifest line untouched; --all rewrites it from every
+                      golden on disk
 
 Golden names carry their backend: canvas2d/targeted_arcs-cloud.
 `
@@ -57,6 +58,7 @@ const { values, positionals } = parseArgs({
     'dry-run': { type: 'boolean', default: false },
     filter: { type: 'string', multiple: true, default: [] },
     exact: { type: 'boolean', default: false },
+    all: { type: 'boolean', default: false },
     help: { type: 'boolean', short: 'h', default: false },
   },
 })
@@ -200,7 +202,7 @@ async function pull() {
   if (precious.length && !values.force) {
     console.log(
       `keeping ${precious.length} golden(s) that exist only here — ` +
-        '`pnpm snapshots push` to publish them, or --force to discard:',
+        '`pnpm snapshots push --filter <name>` to publish them, or --force to discard:',
     )
     for (const p of precious) {
       console.log(`  ${snapshotName(p)}`)
@@ -239,6 +241,14 @@ async function pull() {
 function push() {
   const dryRun = values['dry-run']
   const toks = tokens()
+  // A bare push rewrites the lock from every golden on disk, another agent's
+  // regen included, so the whole-tree push has to be asked for by name.
+  if (!toks.length && !values.all) {
+    console.error(
+      "push needs --filter <suite> (what you regenerated) or --all (every golden on disk, someone else's included)",
+    )
+    process.exit(1)
+  }
   const before = readManifest()
   const onDisk = scanSnapshots()
   if (!onDisk.length) {

@@ -434,7 +434,7 @@ export function formatTextReport(
   const mark = { added: '+', changed: '~', removed: '-' }
   const after = (e: FigureEntry) =>
     unpublished?.has(e.path)
-      ? '      after   not pushed yet — `pnpm figures:push` to give it a URL'
+      ? '      after   not pushed yet — `pnpm figures:push --filter <name>` to give it a URL'
       : `      after  ${storeUrl(e)}`
   return [
     `${changes.length} figure(s) moved against ${base}:`,

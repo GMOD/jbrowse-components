@@ -101,7 +101,7 @@ for (const file of docFiles(docsDir)) {
         const kind = want === src ? 'clip' : 'poster'
         problems.push(
           `${docRelative(file)}: <Video src="${src}"> names no ${kind} in media.lock (${path})` +
-            '\n    Film it, then `pnpm figures:push` and commit media.lock.',
+            '\n    Film it, then `pnpm figures:push --filter <name>` and commit media.lock.',
         )
       }
     }
@@ -127,7 +127,7 @@ for (const file of docFiles(docsDir)) {
       `${docRelative(file)}: <Figure src="${src}"> names no figure in figures.lock${
         sameName
           ? `\n    (the manifest has ${sameName}, so check the extension)`
-          : '\n    Render it, then `pnpm figures:push` and commit figures.lock.'
+          : '\n    Render it, then `pnpm figures:push --filter <name>` and commit figures.lock.'
       }`,
     )
   }

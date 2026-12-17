@@ -185,7 +185,7 @@ function render() {
   console.log(
     rendered
       ? `rendered ${rendered} of ${pairs.length} website diagram(s)\n` +
-          'Now `pnpm figures:push`, then commit diagrams.lock and figures.lock.'
+          'Now `pnpm figures:push --filter <name>`, then commit diagrams.lock and figures.lock.'
       : `every website diagram was already current (${pairs.length})`,
   )
 }
@@ -195,7 +195,7 @@ function check(): string[] {
   const lock = readLock()
   const figures = readManifest()
   const problems: string[] = []
-  const rerender = '`pnpm diagrams`, then `pnpm figures:push`'
+  const rerender = '`pnpm diagrams`, then `pnpm figures:push --filter <name>`'
 
   for (const source of sources) {
     const recorded = lock.get(source)
@@ -216,7 +216,7 @@ function check(): string[] {
       // Rendered, recorded, and then the figure never reached the store — or
       // somebody deleted its line. Either way `pull` cannot install it.
       problems.push(
-        `${source}: ${figureName(figureFor(source))} is not in figures.lock — run \`pnpm figures:push\``,
+        `${source}: ${figureName(figureFor(source))} is not in figures.lock — run \`pnpm figures:push --filter ${figureName(figureFor(source))}\``,
       )
     } else if (figure.sha256 !== recorded.figureSha) {
       // The figure moved without the source moving: a hand-edited PNG, or a

@@ -304,7 +304,7 @@ function sync(source: string) {
       if (!want) {
         problems.push({
           line: found.line + 1,
-          message: `"${name}" is not in figures.lock — run \`pnpm figures:push\` so its image has a URL`,
+          message: `"${name}" is not in figures.lock — run \`pnpm figures:push --filter ${name}\` so its image has a URL`,
         })
       } else if (found.src !== want) {
         found.buf[found.line] = found.buf[found.line]!.replace(found.src, want)

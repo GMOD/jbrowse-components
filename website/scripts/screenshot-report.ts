@@ -295,7 +295,7 @@ function printUnpublished(writtenThisRun: string[]) {
   console.log(
     ours.length === 0
       ? 'None of them is from this run. Publish with `pnpm figures:push --filter <name>`,\n' +
-          'or a bare `pnpm figures:push` if you mean to publish every figure above.'
+          'or `pnpm figures:push --all` if you mean to publish every figure above.'
       : `To publish what this run wrote and leave the rest alone:\n\n` +
           `  pnpm figures:push --exact --filter ${ours.join(',')}\n`,
   )

@@ -153,7 +153,7 @@ export function StoreBanner({
           <strong>
             {state.unpublished.length} figure(s) exist only on this machine.
           </strong>{' '}
-          Run <code>pnpm figures:push</code> and commit{' '}
+          Run <code>pnpm figures:push --filter &lt;name&gt;</code> and commit{' '}
           <code>figures.lock</code>, or they are silently dropped — a verdict
           recorded now is against pixels nobody else will see.
           <Names names={state.unpublished} />
