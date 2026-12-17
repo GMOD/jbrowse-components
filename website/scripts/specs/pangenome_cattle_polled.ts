@@ -154,7 +154,7 @@ function trioFigure(name: string, loc: string) {
     }),
     readyTimeout: 240000,
     viewportWidth: 1500,
-    viewportHeight: 920,
+    viewportHeight: 990,
   }
 }
 
@@ -248,8 +248,8 @@ export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
       {
         ...callout(
           'Dam and calf: reads run straight through',
-          { trackId: DAM, loc: 'chr1:2,690,000', fracY: 0.6 },
-          -250,
+          { trackId: DAM, loc: 'chr1:2,709,243', fracY: 0.6 },
+          -420,
           30,
         ),
         maxWidth: 380,
