@@ -668,7 +668,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           loc: 'chr9:131,199,015',
           fracY: 0.3,
         },
-        dx: 40,
+        dx: 80,
         dy: 12,
       },
       // K562_cn.bw steps 6.8 -> 4.6 at 131,152,326 with no 10X breakend

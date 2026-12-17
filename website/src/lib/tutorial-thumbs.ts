@@ -229,25 +229,20 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'left',
   },
   cancer_sv: {
-    // The reconstruction zoomed to the junctions: four ribbons of comparable
-    // width, no callout paint, and the one frame that says "derivative allele"
-    // rather than "another read pileup".
+    // The reconstruction zoomed to the junctions: the hg38 split reads over
+    // four ribbons of comparable width and the segment labels, the one frame
+    // that says "derivative allele" rather than "another read pileup".
     //
-    // The band is the same CONTENT it has always framed — ribbons down through
-    // the top of the realigned pileup — re-derived every time that figure's
-    // layout moved, which is four times now (0.24, 0.41, 0.52, 0.427: an hg38
-    // read lane arrived above the ribbons, came off a 1px pitch, then gave its
-    // coverage band back while the lane BELOW the ribbons took one). A
-    // fraction only survives a re-render of the SAME layout, and both
-    // directions move it.
+    // A fraction only survives a re-render of the SAME layout. Since the
+    // derivative's gene lane left, a callout sits between the segment labels
+    // and the realigned pileup, so the band stops above it.
     src: 'cancer_sv/derivative_inserts.png',
-    band: [0.427, 0.781],
+    band: [0.33, 0.71],
   },
   k562_fusions: {
     // The two loci with the molecules crossing between them, framed off the
     // divider: the arc fan above and the pileup converging on it below. The
-    // xband drops the read-colors legend on the right, and the band clears
-    // both callouts, which sit above the coverage and over the pileup.
+    // xband drops the right-hand callouts and the band the one below.
     src: 'cancer_sv/k562_fusion_inspector_reads.png',
     caption:
       "K562 PacBio Iso-Seq reads across the NUP214-XKR3 fusion, with STAR-Fusion's calls.",
