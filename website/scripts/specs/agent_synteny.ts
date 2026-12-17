@@ -93,7 +93,10 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 900,
-    // the two regions the page opens next, at the start of 2R and on X
+    // The reversed runs themselves (sim_vs_mau.pif, MAPQ 30, blocks of 5 kb
+    // or more): simulans 2R 0-1.71 Mb on mauritiana 1.75-3.65 Mb, and
+    // simulans X 8.30-8.75 Mb on mauritiana 8.53-8.98 Mb. Each arrow lands on
+    // its cell's centre, on the blue.
     annotations: [
       {
         type: 'text',
@@ -101,9 +104,8 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: {
-          hLoc: 'chr2R:1-2,400,000',
-          vLoc: 'chr2R:500,000-3,800,000',
-          alignX: 'right',
+          hLoc: 'chr2R:1-1,710,000',
+          vLoc: 'chr2R:1,750,000-3,650,000',
         },
         dx: 80,
         dy: -60,
@@ -114,9 +116,8 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: {
-          hLoc: 'chrX:8,100,000-8,950,000',
-          vLoc: 'chrX:8,330,000-9,180,000',
-          alignX: 'left',
+          hLoc: 'chrX:8,303,553-8,752,357',
+          vLoc: 'chrX:8,530,265-8,980,862',
         },
         dx: -80,
         dy: 20,

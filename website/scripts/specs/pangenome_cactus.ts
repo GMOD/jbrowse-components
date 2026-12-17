@@ -269,7 +269,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
 
   // KTa004's surjected reads across K12's prophage near intD, which KTa004
   // lacks: samtools depth on the hosted BAM is ~0 over 568,000-586,000 in
-  // 500 bp bins, but for 4-10x at 577,500-578,500.
+  // 500 bp bins, but for short patches near 572.5, 578 and 581.5 kb.
   {
     mode: 'url',
     name: 'pangenome_cactus/reads',
@@ -286,7 +286,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
               start: 568000,
               end: 586000,
               assemblyName: 'K12',
-              label: 'No KTa004 reads',
+              label: 'KTa004 lacks this',
               color: 'rgba(120,120,120,0.10)',
             },
           ],

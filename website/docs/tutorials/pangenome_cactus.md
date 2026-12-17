@@ -574,7 +574,7 @@ Turn on **K12 genes** and type `chr:555,000-595,000`. KTa004's reads cover K12
 on either side of the prophage that begins at _intD_ and nearly vanish across
 it.
 
-<Figure caption="KTa004's short reads, mapped through the graph and surjected onto K12. They cover K12 on either side of the prophage and vanish across it (shaded), bar one short patch near 578 kb: KTa004 lacks the prophage." src="/img/pangenome_cactus/reads.png" />
+<Figure caption="KTa004's short reads, mapped through the graph and surjected onto K12. They cover K12 on either side of the prophage and vanish across it (shaded), bar a few short patches: KTa004 lacks the prophage." src="/img/pangenome_cactus/reads.png" />
 
 `vg giraffe` rewrites `ecoli.d2.dist` as it runs, leaving it newer than the
 `.min` and `.zipcodes` built from it, so a second run refuses to start. `touch`

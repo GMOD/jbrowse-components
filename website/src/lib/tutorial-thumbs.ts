@@ -366,12 +366,12 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   },
   mcscan_synteny_grape_peach: {
     // The two adapters together, gene pairs over their blocks, which is what
-    // the tutorial is about. Starts below the app header so the card isn't a
-    // third menu bar.
+    // the tutorial is about. Starts at the ruler: higher, the band cut through
+    // the location boxes and the callout chip.
     src: 'mcscan_synteny/anchors_simple.png',
     caption:
       'Grape chromosome 9 against peach chromosome G3 from an MCScan run: gene pairs over the blocks they chain into.',
-    band: [0.12, 1],
+    band: [0.31, 1],
   },
   multiway_synteny_grape_peach_cacao: {
     // The ribbons and the cacao genome labels between them, below the view's

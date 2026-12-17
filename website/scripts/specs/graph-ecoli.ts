@@ -716,7 +716,9 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'graph_haplotypes_per_segment',
           loc: 'chr:1,300,100',
-          fracY: 0.12,
+          // the bar's top edge: a leader stops 14 px short of its target, and
+          // it comes in from below
+          fracY: 0.035,
         },
         dx: 60,
         dy: 50,

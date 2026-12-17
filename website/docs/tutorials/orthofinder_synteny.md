@@ -386,7 +386,7 @@ unnecessary:
 }
 ```
 
-<Figure caption="A rice window over four grass lanes, each in its own coordinates. The ribbons run nearly parallel down the stack: gene order holds in every grass. Blue joins a lane drawn opposite to the one above it." src="/img/multiway_synteny/grasses_rice_lanes.png" />
+<Figure caption="A rice window over four grass lanes, each in its own coordinates. Most ribbons run in step down the stack: gene order largely holds in every grass. Blue joins a lane drawn opposite to the one above it." src="/img/multiway_synteny/grasses_rice_lanes.png" />
 
 A stacked view shows both maize copies at once. **Advanced → Launch → Linear
 synteny view (visible region)** in the lane track menu offers a full row per

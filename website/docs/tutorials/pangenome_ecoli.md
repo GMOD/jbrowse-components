@@ -215,7 +215,7 @@ Stack the strains with **Add → Linear synteny view**, whose Quick start fills 
 a row per assembly the track lists, then pick **Strand** from the palette
 button.
 
-<Figure caption="The wfmash alignment pggb built the graph from, colored by strand. The strains run forward (red) end to end, except the stretches inverted in IAI39, whose blue ribbons cross the bottom band." src="/img/pangenome/pggb_synteny.png" />
+<Figure caption="The wfmash alignment pggb built the graph from, colored by strand. The strains run forward (red) almost end to end; the stretches inverted in IAI39 are the blue ribbons crossing the bottom band, beside a few faint reversed ribbons higher up." src="/img/pangenome/pggb_synteny.png" />
 
 Select a span on K12's ruler and pick **Launch → Linear synteny view...** to
 stack the strains over that span alone. The same selection on another strain's
@@ -578,7 +578,7 @@ To set the graph beside the strains:
 - Add a second copy of the K12 genes and keep the insertion sequences with
   **Filter by → Edit filters...** and `startsWith(feature.name || '','ins')`.
 
-<Figure caption="K12 around two insertion sequences, the MAF's strain rows over the graph's coarse tier. CFT073, IAI39 and Sakai break across insH21 (shaded), and the graph draws the same span as a bubble, with a 1.2 kb arc for the paths that skip it." src="/img/pangenome/pggb_bubble_tier.png" />
+<Figure caption="K12 around two insertion sequences, the MAF's strain rows over the graph's coarse tier. All four other strains break across insH21 (shaded), which the graph draws as a bubble with a 1.2 kb arc for the paths that skip it; CFT073, IAI39 and Sakai also break near 1,296–1,297 kb, just right of insZ." src="/img/pangenome/pggb_bubble_tier.png" />
 
 A segment K12 lacks has coordinates on the strain that has it, and its
 right-click menu opens that strain's genome there. Type
