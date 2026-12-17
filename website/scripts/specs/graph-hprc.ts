@@ -505,9 +505,9 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
         leader: true,
         fontSize: 16,
         anchor: { trackId: SEGMENTS_TRACK, graphNode: '163284855~163286213+' },
-        // under the node, left of the key's column
-        dx: -30,
-        dy: 130,
+        // up and left of the node, in the pane's empty top middle
+        dx: -150,
+        dy: -75,
       },
       {
         type: 'text',

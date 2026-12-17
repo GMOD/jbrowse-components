@@ -663,14 +663,14 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'three strains lack insZ',
         leader: true,
-        fontSize: 16,
+        fontSize: 14,
         anchor: {
           trackId: PGGB_MAF_TRACK,
           loc: 'chr:1,294,900',
           fracY: 0.45,
         },
-        // in the insertion lane, between insZ's label and insH21
-        dx: 150,
+        // in the insertion lane, under insZ's label and clear of insH21's
+        dx: 60,
         dy: -100,
       },
     ],

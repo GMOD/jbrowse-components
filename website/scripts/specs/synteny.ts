@@ -1711,7 +1711,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
       {
         type: 'text',
         text: "chimp's lane starts at the fusion site",
-        fontSize: 16,
+        fontSize: 14,
         leader: true,
         anchor: {
           trackId: 'hg38_liftover_multiway',
@@ -1721,7 +1721,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
         },
         // in the empty band above the lane, clear of its header
         dx: -380,
-        dy: -42,
+        dy: -36,
       },
     ],
   },
