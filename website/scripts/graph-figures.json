@@ -1,23 +1,23 @@
 {
   "media/pangenome_cactus/subgraph_launch": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "media/pangenome/hprc_cluster_callset": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "media/pangenome/pggb_out_to_strain": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "media/pangenome/pggb_subgraph_launch": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome_cactus/graph_bubble": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/bovine_bola": {
     "loaded": "latest",
@@ -57,55 +57,55 @@
   },
   "pangenome/graph_context_hop1": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/graph_context_none": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/graph_mouse_nnt_halos": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/graph_mouse_nnt_lanes": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/hprc_whole_chromosome": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/pggb_bubble_tier": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/pggb_locus_sample_rows": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/rgfa_hover_sync": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/rgfa_launch_out_menu": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/rgfa_paa_bubble": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/rgfa_segment_neighbourhood": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/rgfa_strain_launch": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/rgfa_subgraph_launch": {
     "loaded": "latest",
-    "version": "12.1.1"
+    "version": "13.1.0"
   },
   "pangenome/rice_qsw5": {
     "loaded": "latest",
@@ -161,6 +161,6 @@
   },
   "paper/hprc_rows_graph_vs_minimap2": {
     "loaded": "store",
-    "version": "12.1.1"
+    "version": "13.1.0"
   }
 }
