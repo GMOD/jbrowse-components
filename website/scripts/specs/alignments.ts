@@ -142,10 +142,10 @@ function strandSpecificSpec(): ScreenshotSpec {
     // that gene's reads
     annotations: (
       [
-        ['RPL7A (+): pink reads', 'chr9:136,217,300', 40],
-        ['SURF1 (−): purple reads', 'chr9:136,220,600', 40],
+        ['RPL7A (+): pink reads', 'chr9:136,217,300'],
+        ['SURF1 (−): purple reads', 'chr9:136,220,600'],
       ] as const
-    ).map(([text, loc, dx]) => ({
+    ).map(([text, loc]) => ({
       type: 'text' as const,
       text,
       fontSize: 18,
@@ -155,7 +155,7 @@ function strandSpecificSpec(): ScreenshotSpec {
         loc,
         fracY: 0.75,
       },
-      dx,
+      dx: 40,
       dy: -335,
     })),
   })
