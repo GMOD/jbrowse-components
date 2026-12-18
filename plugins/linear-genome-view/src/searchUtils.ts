@@ -433,10 +433,7 @@ export async function handleSelectedRegion({
       // the phrase found nothing, so the list is what was meant: show what it
       // named and say what it did not
       await landTokens({ listed, model, assemblyName, grow, showHitTrack })
-      getNotificationSink(model).notify(
-        listMisses(listed, assemblyName),
-        'warning',
-      )
+      getNotificationSink(model).notify(listMisses(listed), 'warning')
       return true
     } else {
       // no search hits and no locstring either. An input naming no sequence
@@ -459,17 +456,21 @@ export async function handleSelectedRegion({
 // regions is already past reading, and each name is its own index search.
 const MAX_LIST_TOKENS = 50
 
+// A miss carries its reason as the sentence the warning shows for it, worded
+// as a single name's miss is (`nameNotFound`), so an index that failed is not
+// reported as a name that is not there.
+type Miss = { token: string; kind: 'miss'; reason: string }
+
 type ListToken =
   | { token: string; kind: 'loc'; loc: ParsedLocString }
   | { token: string; kind: 'name' }
-  | { token: string; kind: 'foreign' }
+  | Miss
 
 type ListedToken =
   | { token: string; kind: 'loc'; loc: ParsedLocString }
   | { token: string; kind: 'place'; hit: BaseResult; locs: ParsedLocString[] }
   | { token: string; kind: 'ambiguous'; places: BaseResult[] }
-  | { token: string; kind: 'miss' }
-  | { token: string; kind: 'foreign' }
+  | Miss
 
 // Whether the input reads as a list of names and locstrings, such as
 // "BRCA1 TP53 chr17:7,668,402-7,687,550" or "BRCA1, TP53". Every token must
@@ -513,7 +514,11 @@ function listTokens(
         ASSEMBLY_PREFIX.test(token) &&
         nameLike(token.replace(ASSEMBLY_PREFIX, ''))
       ) {
-        tokens.push({ token, kind: 'foreign' })
+        tokens.push({
+          token,
+          kind: 'miss',
+          reason: `"${token}": a prefixed assembly takes a sequence name or locstring, not a gene name`,
+        })
       } else {
         return undefined
       }
@@ -556,6 +561,11 @@ async function resolveTokens({
         session,
         assembly,
       })
+      const miss = (): ListedToken => ({
+        token: t.token,
+        kind: 'miss',
+        reason: nameNotFound(t.token, assemblyName, found).message,
+      })
       if (places.length === 1) {
         const hit = places[0]!
         const locs = parseOrError(() =>
@@ -565,11 +575,11 @@ async function resolveTokens({
         ).locations
         return locs?.length
           ? { token: t.token, kind: 'place', hit, locs }
-          : { token: t.token, kind: 'miss' }
+          : miss()
       } else if (places.length > 1) {
         return { token: t.token, kind: 'ambiguous', places }
       } else {
-        return { token: t.token, kind: 'miss' }
+        return miss()
       }
     }),
   )
@@ -630,11 +640,11 @@ async function landTokens({
 }
 
 // The warning a partly-resolved list shows over the regions it did open.
-function listMisses(listed: ListedToken[], assemblyName: string) {
+function listMisses(listed: ListedToken[]) {
   const shown = listed.filter(t => t.kind === 'place' || t.kind === 'loc')
   const problems = listed.flatMap(t =>
     t.kind === 'miss'
-      ? [`"${t.token}" found nothing in ${assemblyName}`]
+      ? [t.reason]
       : t.kind === 'ambiguous'
         ? [
             `"${t.token}" names ${t.places.length} places (${t.places
@@ -642,11 +652,7 @@ function listMisses(listed: ListedToken[], assemblyName: string) {
               .map(p => p.getLocation())
               .join(', ')}${t.places.length > 3 ? ', ...' : ''})`,
           ]
-        : t.kind === 'foreign'
-          ? [
-              `"${t.token}": a prefixed assembly takes a sequence name or locstring, not a gene name`,
-            ]
-          : [],
+        : [],
   )
   return `Showing ${shown.length} of ${listed.length}: ${problems.join('; ')}`
 }

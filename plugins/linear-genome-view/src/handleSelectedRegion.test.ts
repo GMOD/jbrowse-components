@@ -153,9 +153,29 @@ describe('a list of names', () => {
     expect(await go('EDEN EDNE')).toBe(true)
     expect(view.visibleLocStrings).toBe('ctgA:801..2,200')
     expect(session.snackbarMessages.at(-1)).toMatchObject({
-      message: 'Showing 1 of 2: "EDNE" found nothing in volMyt1',
+      message: 'Showing 1 of 2: No results found for "EDNE"',
       level: 'warning',
     })
+  })
+
+  test('a failed index is reported as a failure, not as a miss', async () => {
+    const { session, view, searchIndexes, go } = await setup()
+    const failure = new Error('HTTP 503')
+    searchIndexes.mockImplementation(
+      async ({ queryString }: { queryString: string }) =>
+        queryString === 'EDEN'
+          ? {
+              results: [gene('EDEN', 'ctgA:1001..2000')],
+              indexCount: 1,
+              failures: [],
+            }
+          : { results: [], indexCount: 1, failures: [failure] },
+    )
+    expect(await go('EDEN TWIN')).toBe(true)
+    expect(view.visibleLocStrings).toBe('ctgA:801..2,200')
+    expect(session.snackbarMessages.at(-1)?.message).toBe(
+      'Showing 1 of 2: Searching for "TWIN" failed: Error: HTTP 503',
+    )
   })
 
   test('an ambiguous name opens the rest and lists its places, with no picker', async () => {
