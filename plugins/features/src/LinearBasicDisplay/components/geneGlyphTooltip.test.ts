@@ -107,7 +107,7 @@ describe('gene-glyph control tooltip', () => {
       expect(
         geneGlyphTooltip({ mode: 'auto', collapsed: true, maxIsoforms: 7 }),
       ).toBe(
-        'Up to 7 transcripts per gene fit this height. A taller track or All transcripts shows more.',
+        'Up to 7 transcripts per gene fit this height.',
       )
     })
 

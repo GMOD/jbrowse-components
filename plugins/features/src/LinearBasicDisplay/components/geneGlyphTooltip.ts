@@ -49,7 +49,7 @@ export function geneGlyphTooltip({
   }
   if (maxIsoforms !== undefined) {
     const tag = dominantIsoformTag(picks)
-    return `Up to ${maxIsoforms} transcript${maxIsoforms === 1 ? '' : 's'} per gene fit this height${tag ? ` (${tag} first)` : ''}. A taller track or All transcripts shows more.`
+    return `Up to ${maxIsoforms} transcript${maxIsoforms === 1 ? '' : 's'} per gene fit this height${tag ? ` (${tag} first)` : ''}.`
   }
   const picked = pickPhrase(picks)
   const zoom = mode === 'auto' ? ', chosen by zoom. Zoom in for all' : ''

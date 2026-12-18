@@ -41,7 +41,6 @@ const WiggleOverlay = observer(function WiggleOverlay({
         </g>
       </svg>
       <TreeSidebar model={model} />
-      {/* inline hint when the plot would otherwise be a silent blank */}
     </>
   )
 })

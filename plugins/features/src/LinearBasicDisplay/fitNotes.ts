@@ -82,9 +82,7 @@ export function fitLadderNote(drops: FitDrops) {
       ? undefined
       : `squeezed to ${drops.squeezePct}%`,
   ].filter(Boolean)
-  return parts.length
-    ? `${parts.join(', ')} (taller track shows more)`
-    : undefined
+  return parts.length ? parts.join(', ') : undefined
 }
 
 // The note on each label checkbox the ladder is not honouring. Subfeature

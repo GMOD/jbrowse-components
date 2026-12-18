@@ -2059,7 +2059,7 @@ describe('fitReport', () => {
               height: 100,
               scrollableHeight: 0,
               truncatedFeatureCount: 3,
-              fitNote: 'names hidden (taller track shows more)',
+              fitNote: 'names hidden',
             },
           ]),
         ],

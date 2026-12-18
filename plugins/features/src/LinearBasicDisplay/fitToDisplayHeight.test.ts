@@ -604,7 +604,7 @@ describe('feature display fit escalation ladder', () => {
     display.setHeight(Math.round((labelsH + fullH) / 2))
     expect(display.fitStage.level).toBe('labels')
     expect(display.fitNote).toBe(
-      'descriptions hidden (taller track shows more)',
+      'descriptions hidden',
     )
     expect(labelRows()).toEqual(
       expect.arrayContaining([
@@ -616,7 +616,7 @@ describe('feature display fit escalation ladder', () => {
     display.setHeight(Math.round(bodiesH / 3))
     expect(display.fitStage.level).toBe('bodies')
     expect(display.fitNote).toBe(
-      `names + descriptions hidden, squeezed to ${Math.round(display.fitScale * 100)}% (taller track shows more)`,
+      `names + descriptions hidden, squeezed to ${Math.round(display.fitScale * 100)}%`,
     )
     expect(labelRows()).toEqual(
       expect.arrayContaining([
