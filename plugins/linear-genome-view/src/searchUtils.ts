@@ -472,44 +472,54 @@ type ListedToken =
   | { token: string; kind: 'foreign' }
 
 // Whether the input reads as a list of names and locstrings, such as
-// "BRCA1 TP53 chr17:7,668,402-7,687,550". Every token must either parse alone
-// as a locstring (a refName wins over a gene of the same name, the literal-first
-// rule parseLocStrings follows) or look like a name: a letter, and no `:`, `{`
-// or `..`. A bare number or a stray `-`, as in "chr1:100 - 200", is not a list,
-// and the input goes to the phrase search as it always did. `{asm}NAME` is let
-// in only to be reported: a prefix names an assembly's sequence, and a gene
-// search runs against the view's assembly.
+// "BRCA1 TP53 chr17:7,668,402-7,687,550" or "BRCA1, TP53". Every token must
+// either parse alone as a locstring (a refName wins over a gene of the same
+// name, the literal-first rule parseLocStrings follows) or look like a name: a
+// letter, and no `:`, `{` or `..`. Names may also be separated by `,` or `;`,
+// split only off a word that is not itself a locstring, so a coordinate keeps
+// its digit commas. A bare number or a stray `-`, as in "chr1:100 - 200", is
+// not a list, and the input goes to the phrase search as it always did.
+// `{asm}NAME` is let in only to be reported: a prefix names an assembly's
+// sequence, and a gene search runs against the view's assembly.
 const nameLike = (s: string) =>
   /\p{L}/u.test(s) && !s.includes(':') && !s.includes('{') && !s.includes('..')
+
+const ASSEMBLY_PREFIX = /^\{[^}]+\}/
 
 function listTokens(
   input: string,
   assemblyName: string,
   isValidRefName: (ref: string, asm: string) => boolean,
 ) {
-  const words = input.split(/\s+/).filter(Boolean)
-  if (words.length < 2) {
-    return undefined
-  }
+  const parse = (token: string) =>
+    parseOrError(() => parseLocStrings(token, assemblyName, isValidRefName))
+      .locations?.[0]
   const tokens: ListToken[] = []
-  for (const token of words) {
-    const loc = parseOrError(() =>
-      parseLocStrings(token, assemblyName, isValidRefName),
-    ).locations?.[0]
+  for (const word of input.split(/\s+/).filter(Boolean)) {
+    const loc = parse(word)
     if (loc) {
-      tokens.push({ token, kind: 'loc', loc })
-    } else if (nameLike(token)) {
-      tokens.push({ token, kind: 'name' })
-    } else if (
-      /^\{[^}]+\}/.test(token) &&
-      nameLike(token.replace(/^\{[^}]+\}/, ''))
-    ) {
-      tokens.push({ token, kind: 'foreign' })
-    } else {
+      tokens.push({ token: word, kind: 'loc', loc })
+      continue
+    } else if (word.includes(':')) {
       return undefined
     }
+    for (const token of word.split(/[,;]/).filter(Boolean)) {
+      const loc = parse(token)
+      if (loc) {
+        tokens.push({ token, kind: 'loc', loc })
+      } else if (nameLike(token)) {
+        tokens.push({ token, kind: 'name' })
+      } else if (
+        ASSEMBLY_PREFIX.test(token) &&
+        nameLike(token.replace(ASSEMBLY_PREFIX, ''))
+      ) {
+        tokens.push({ token, kind: 'foreign' })
+      } else {
+        return undefined
+      }
+    }
   }
-  return tokens
+  return tokens.length >= 2 ? tokens : undefined
 }
 
 // Each name searched on its own, in parallel, keeping exact hits only: a list

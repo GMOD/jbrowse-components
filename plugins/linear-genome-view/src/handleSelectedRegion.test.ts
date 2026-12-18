@@ -213,6 +213,29 @@ describe('a list of names', () => {
     )
   })
 
+  test.each([['EDEN, TWIN'], ['EDEN,TWIN'], ['EDEN;TWIN']])(
+    'names separated by punctuation, %s, are a list',
+    async input => {
+      const { view, searchIndexes, go } = await setup()
+      answer(searchIndexes, {
+        EDEN: [gene('EDEN', 'ctgA:1001..2000')],
+        TWIN: [gene('TWIN', 'ctgB:101..200')],
+      })
+      expect(await go(input)).toBe(true)
+      expect(shown(view)).toEqual(['ctgA:800-2200', 'ctgB:80-220'])
+      const queries = searchIndexes.mock.calls.map(c => c[0].queryString)
+      expect(queries).toEqual(expect.arrayContaining(['EDEN', 'TWIN']))
+      expect(queries).not.toContain('EDEN,')
+    },
+  )
+
+  test("a locstring's digit commas are not separators", async () => {
+    const { view, searchIndexes, go } = await setup()
+    answer(searchIndexes, { EDEN: [gene('EDEN', 'ctgA:1001..2000')] })
+    expect(await go('ctgB:1,001-2,000 EDEN')).toBe(true)
+    expect(shown(view)).toEqual(['ctgB:1000-2000', 'ctgA:800-2200'])
+  })
+
   test('a list past the cap is refused', async () => {
     const { searchIndexes, go } = await setup()
     const input = Array.from({ length: 51 }, (_, i) => `G${i}`).join(' ')
