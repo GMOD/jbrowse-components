@@ -46,7 +46,7 @@ import {
   loadSessionSpec,
   viewTypeProblem,
 } from '../SessionSpec/index.ts'
-import { fitReport } from './fitReport.ts'
+import { drawnViews, fitReport } from './fitReport.ts'
 import { JB_HELP, jbDocs } from './jbDocs.ts'
 
 import type { ViewSpec } from '../SessionSpec/index.ts'
@@ -751,8 +751,9 @@ interface HeightSelf {
 // rather than the sum of its tracks (a dotplot). A linear view's `height` is a
 // getter over its tracks, so shrinking it is shrinking them.
 function shrinkables(views: AbstractViewModel[]): Shrinkable[] {
+  // a minimized view draws its header bar only, so nothing in it frees room
   return views
-    .flatMap(top => viewAndNested(top).map(view => ({ view, viewId: top.id })))
+    .flatMap(top => drawnViews(top).map(view => ({ view, viewId: top.id })))
     .flatMap(({ view, viewId }) => {
       const v = view as unknown as HeightSelf
       const declared =

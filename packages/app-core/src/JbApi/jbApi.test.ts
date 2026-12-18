@@ -1848,6 +1848,45 @@ describe('fitToWindow', () => {
     })
   })
 
+  // A minimized view draws its header bar only: its tracks' share of the cut
+  // freed nothing, and 172 px over came out fits: false, 86 px still over
+  it('charges nothing to the tracks of a minimized view', async () => {
+    document.body.innerHTML = '<div data-app-phase="ready"></div>'
+    const inMinimized = sized(800)
+    const shown = sized(800)
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      get: () => 140 + shown.height,
+    })
+    const view = (
+      id: string,
+      display: ReturnType<typeof sized>,
+      minimized: boolean,
+    ) => ({
+      id,
+      type: 'LinearGenomeView',
+      minimized,
+      ownViews: [],
+      ownTracks: [{ configuration: { trackId: id }, activeDisplay: display }],
+    })
+    const jb = createJbApi({
+      rootModel: {
+        session: {
+          views: [view('m', inMinimized, true), view('v', shown, false)],
+          snackbarMessages: [],
+        },
+      },
+    } as unknown as PluginManager)
+    expect(await drained(jb.fitToWindow(5000))).toEqual({
+      fits: true,
+      overflowBefore: 172,
+      overflowAfter: 0,
+      shrunk: [{ what: 'v', from: 800, to: 628 }],
+      settled: true,
+    })
+    expect(inMinimized.height).toBe(800)
+  })
+
   it('says when the floors are what is left', async () => {
     document.body.innerHTML = '<div data-app-phase="ready"></div>'
     const nearFloor = sized(50)
@@ -2154,6 +2193,21 @@ describe('fitReport', () => {
         },
       ],
     })
+  })
+
+  it('reads nothing in a minimized view', () => {
+    const hidden = lgv([
+      {
+        trackId: 'fixed',
+        type: 'LinearBasicDisplay',
+        heightMode: 'fixed',
+        height: 100,
+        scrollableHeight: 80,
+        truncatedFeatureCount: 0,
+      },
+    ])
+    Object.assign(hidden, { minimized: true })
+    expect(fitReport([hidden], nothing)).toBeUndefined()
   })
 
   it('offers collapsing the tallest track once shrinking is spent', () => {

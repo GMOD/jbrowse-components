@@ -1,4 +1,3 @@
-import { viewAndNested } from '@jbrowse/core/util/openViews'
 import { getSnapshot, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 import type { AbstractViewModel } from '@jbrowse/core/util/types'
@@ -79,12 +78,24 @@ interface TrackLike {
 
 interface ViewLike {
   id: string
+  minimized?: boolean
   type?: string
   height?: unknown
   setHeight?: unknown
   views?: unknown[]
   getTrack?: unknown
   ownTracks?: TrackLike[]
+}
+
+/**
+ * A view and the views nested in it, less any minimized one and what it
+ * holds: a minimized view draws its header bar only, so nothing in it is
+ * on screen to hide or to give up room.
+ */
+export function drawnViews(view: AbstractViewModel): AbstractViewModel[] {
+  // optional because a view plugin built against an older core lacks it
+  const v = view as { minimized?: boolean; ownViews?: AbstractViewModel[] }
+  return v.minimized ? [] : [view, ...(v.ownViews ?? []).flatMap(drawnViews)]
 }
 
 const num = (v: unknown) => (typeof v === 'number' && v > 0 ? v : 0)
@@ -291,7 +302,7 @@ function tracksHidden(views: AbstractViewModel[], shown?: ReadonlySet<string>) {
     if (shown && !shown.has(top.id)) {
       continue
     }
-    for (const view of viewAndNested(top) as unknown as ViewLike[]) {
+    for (const view of drawnViews(top) as unknown as ViewLike[]) {
       const path =
         typeof view.getTrack === 'function' ? paths.get(view.id) : undefined
       for (const t of view.ownTracks ?? []) {
@@ -338,7 +349,7 @@ function tracksHidden(views: AbstractViewModel[], shown?: ReadonlySet<string>) {
 // The tallest shown track, the one collapsing frees the most
 function collapseCall(views: AbstractViewModel[], paths: Map<string, string>) {
   let best: { call: string; height: number } | undefined
-  for (const view of views.flatMap(viewAndNested) as unknown as ViewLike[]) {
+  for (const view of views.flatMap(drawnViews) as unknown as ViewLike[]) {
     const path = paths.get(view.id)
     if (!path || typeof view.getTrack !== 'function') {
       continue
