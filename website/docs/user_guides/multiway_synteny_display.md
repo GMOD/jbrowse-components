@@ -16,6 +16,11 @@ A synteny track over several genomes draws this way from its track menu:
 has a config for each kind of input, from an ortholog table or alignment files
 of your own.
 
+Each lane follows the anchor through a pan or zoom, and fits to the new window
+once the view comes to rest.
+
+<Video src="/media/synteny/t2t_apes_multiway_pan.mp4" caption="Six T2T ape genomes under human chr17: the human window dragged sideways, and each ape lane following it in its own coordinates." />
+
 ## Ribbon endpoints by source
 
 Which two lanes a ribbon connects depends on the track's source:
