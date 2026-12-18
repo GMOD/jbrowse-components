@@ -548,9 +548,9 @@ export const syntenyVideos: VideoSpec[] = [
       "One genome's two haplotypes nearly lined up and then held there: the header's follow toggle putting the gene lanes into register, and the top panel dragged sideways with the bottom one keeping pace",
     goal: "Hold one haplotype's panel on whatever the other panel shows",
     url: followScrollPanels,
-    // Two lanes a panel rather than the follow figure's one, plus the caption
-    // chip's strip under the app.
-    viewportHeight: 700,
+    // video-report measured the app at 483 px; the rest is the caption chip's
+    // strip under it.
+    viewportHeight: 584,
     readySelector: displayPainted('synteny_canvas'),
     // A whole-genome chain read in one go, which is the figures' own budget for
     // this session.
@@ -566,7 +566,7 @@ export const syntenyVideos: VideoSpec[] = [
       // check.
       {
         type: 'delay',
-        ms: 3000,
+        ms: 2500,
         say: 'Same coordinates in both panels: the ribbons slant, the genes sit apart',
       },
       {
@@ -582,7 +582,7 @@ export const syntenyVideos: VideoSpec[] = [
       { type: 'delay', ms: 1500 },
       // Off the button, so its tooltip does not sit over the maternal title.
       { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
-      { type: 'waitForAppSettled', timeout: 120000 },
+      { type: 'waitForAppSettled', timeout: 120000, cut: true },
       {
         type: 'delay',
         ms: 2000,
@@ -592,14 +592,14 @@ export const syntenyVideos: VideoSpec[] = [
       // same collinear chain. Both ends are LOCI in the panel being dragged, so
       // the sweep is 1.4 Mb whatever the frame is.
       panMaternal('14,700,000', '13,300,000', 'Drag the top panel'),
-      { type: 'waitForAppSettled', timeout: 120000 },
+      { type: 'waitForAppSettled', timeout: 120000, cut: true },
       {
         type: 'delay',
         ms: 2000,
         say: 'The lower panel followed without being touched',
       },
     ],
-    tailMs: 3000,
+    tailMs: 2500,
   },
 
   // A RE-LAYOUT WITH NO BEFORE ON THE PAGE. mcscan_synteny_grape_peach.md says
