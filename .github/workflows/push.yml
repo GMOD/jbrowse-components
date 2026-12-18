@@ -30,9 +30,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  CLOUDFRONT_DISTRIBUTION_ID: E13LGELJOT4GQO
-
 # A commit with '[update docs only]' in its message skips CI. Each job gates on
 # this inline via its `if:` rather than depending on a separate gate job, which
 # would serialize the whole pipeline behind one cold runner. (Job-level `if:`
@@ -581,7 +578,6 @@ jobs:
         with:
           prefix: code/jb2/${{ env.REF_NAME }}
           delete: 'true'
-          distribution-id: ${{ env.CLOUDFRONT_DISTRIBUTION_ID }}
 
   # Builds each Astro examples-site with Vite/Rollup (whose strict ESM surfaces
   # circular-dependency init-order errors that webpack tolerates), then loads
@@ -650,6 +646,9 @@ jobs:
       # the next deletes only a recorded key its build no longer ships.
       # Prerelease tags (carrying a '-') do not deploy, since a beta would
       # replace the live demos the embedded-component docs link to.
+      # The pages go up no-cache and _astro/ is content-hashed, so CloudFront
+      # never holds a stale copy and the deploy needs no invalidation; the four
+      # legs invalidating on every main push were ~1,400 paid paths a month.
       - name: Configure AWS credentials
         if:
           github.ref == 'refs/heads/main' || (startsWith(github.ref,
@@ -669,7 +668,7 @@ jobs:
           aws s3 sync --size-only --exclude "*.map" \
             --cache-control "public, max-age=31536000, immutable" \
             "$DIST/_astro" "$DEST/_astro"
-          aws s3 cp --recursive --exclude="_astro/*" "$DIST" "$DEST"
+          aws s3 cp --recursive --cache-control no-cache --exclude="_astro/*" "$DIST" "$DEST"
           export LC_ALL=C
           work=$(mktemp -d)
           (cd "$DIST" && find . -type f ! -path './_astro/*' | sed 's|^\./||' |
@@ -689,9 +688,6 @@ jobs:
               done
           fi
           aws s3 cp --quiet "$work/shipped.txt" "$DEST/.deployed-pages.txt"
-          aws cloudfront create-invalidation \
-            --distribution-id ${{ env.CLOUDFRONT_DISTRIBUTION_ID }} \
-            --paths "/storybook/${{ matrix.prefix }}/*"
       - name: Prune examples-site chunks no recent deploy shipped
         if:
           github.ref == 'refs/heads/main' || (startsWith(github.ref,

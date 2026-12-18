@@ -1,7 +1,7 @@
 name: Deploy jbrowse-web
 description:
-  Sync products/jbrowse-web/build to an S3 prefix of jbrowse.org and invalidate
-  it in CloudFront
+  Sync products/jbrowse-web/build to an S3 prefix of jbrowse.org, with cache
+  headers that leave CloudFront nothing to invalidate
 
 inputs:
   prefix:
@@ -13,8 +13,11 @@ inputs:
       has its own prune
     default: 'false'
   distribution-id:
-    description: CloudFront distribution serving jbrowse.org
-    required: true
+    description:
+      CloudFront distribution to invalidate /<prefix>/* in, for a prefix whose
+      cached copies predate the no-cache headers (release.yml's latest/). Leave
+      empty to skip the invalidation
+    default: ''
 
 # One copy of the upload order and cache headers for the per-ref deploy in
 # push.yml and the latest/ deploy in release.yml.
@@ -32,6 +35,14 @@ inputs:
 # the sync skips any key already there at the same size.
 # index.html goes up after the chunks it names, and prune-s3-chunks then drops
 # what no deploy of the last 30 days shipped.
+#
+# Everything outside static/ and test_data/ (index.html, config.json,
+# version.txt, the zip) goes up no-cache, so CloudFront revalidates it against
+# S3 on each request and a deploy is live without an invalidation. The per-ref deploy
+# used to invalidate /<prefix>/* on every push to every branch, about 380 paid
+# invalidation paths a month on its own; a revalidation is a 304 from S3.
+# test_data/ gets ten minutes instead: its BAM and CRAM range requests stay
+# edge hits, and a changed file is live within ten minutes.
 runs:
   using: composite
   steps:
@@ -46,7 +57,8 @@ runs:
         delete=()
         if [ "$DELETE" = true ]; then delete=(--delete); fi
         aws s3 sync --size-only --cache-control "public, max-age=31536000, immutable" static "$DEST/static"
-        aws s3 sync "${delete[@]}" --exclude="static/*" --exclude=index.html --exclude=config.json . "$DEST"
+        aws s3 sync "${delete[@]}" --cache-control no-cache --exclude="static/*" --exclude="test_data/*" --exclude=index.html --exclude=config.json . "$DEST"
+        aws s3 sync "${delete[@]}" --cache-control "public, max-age=600" test_data "$DEST/test_data"
         aws s3 cp --cache-control no-cache config.json "$DEST/config.json"
         aws s3 cp --cache-control no-cache index.html "$DEST/index.html"
     - uses: ./.github/actions/prune-s3-chunks
@@ -54,6 +66,7 @@ runs:
         dir: products/jbrowse-web/build/static
         prefix: ${{ inputs.prefix }}/static/
     - shell: bash
+      if: inputs.distribution-id != ''
       env:
         PREFIX: ${{ inputs.prefix }}
         DISTRIBUTION_ID: ${{ inputs.distribution-id }}
