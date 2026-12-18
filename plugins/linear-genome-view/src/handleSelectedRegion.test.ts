@@ -290,6 +290,41 @@ describe('a list of names', () => {
     expect(view.visibleLocStrings).toBe('ctgB:1..50')
   })
 
+  test("a list clears the last search's highlight", async () => {
+    const { session, view, searchIndexes, go } = await setup()
+    session.addTrackConf({
+      type: 'FeatureTrack',
+      trackId: 'genes',
+      name: 'genes',
+      assemblyNames: ['volMyt1'],
+      adapter: { type: 'FromConfigAdapter', features: [] },
+    })
+    const track = await view.launchTrack('genes')
+    // the features plugin's display, typed here by what this test touches
+    const display = track!.displays[0] as {
+      setSearchHighlight: (h: {
+        refName: string
+        start: number
+        end: number
+        name: string
+      }) => void
+      featureHighlights: unknown[]
+    }
+    display.setSearchHighlight({
+      refName: 'ctgA',
+      start: 100,
+      end: 200,
+      name: 'OLD',
+    })
+    expect(display.featureHighlights).toHaveLength(1)
+    answer(searchIndexes, {
+      EDEN: [gene('EDEN', 'ctgA:1001..2000')],
+      TWIN: [gene('TWIN', 'ctgB:101..200')],
+    })
+    expect(await go('EDEN TWIN')).toBe(true)
+    expect(display.featureHighlights).toHaveLength(0)
+  })
+
   test('a list past the cap is refused', async () => {
     const { searchIndexes, go } = await setup()
     const input = Array.from({ length: 51 }, (_, i) => `G${i}`).join(' ')

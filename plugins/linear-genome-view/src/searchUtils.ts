@@ -641,6 +641,9 @@ async function landTokens({
     return seen.has(key) ? false : !!seen.add(key)
   })
   await model.navToLocations(distinct, assemblyName)
+  if (isAlive(model)) {
+    clearSearchHighlights(model)
+  }
   const trackIds = new Set(
     showHitTrack
       ? listed.flatMap(t => {
@@ -652,6 +655,26 @@ async function landTokens({
   for (const trackId of trackIds) {
     if (isAlive(model)) {
       await model.launchTrack(trackId)
+    }
+  }
+}
+
+// The last search's highlight box would otherwise stay on screen over a list
+// that does not name it. A list highlights nothing of its own: the
+// searchResultSelected point is not fired per hit, since its one listener
+// keeps a single highlight. Duck-typed, as the features plugin's displays are
+// beyond this plugin's reach.
+function clearSearchHighlights(model: LinearGenomeViewModel) {
+  for (const track of model.tracks) {
+    for (const display of track.displays as unknown[]) {
+      if (
+        typeof display === 'object' &&
+        display !== null &&
+        'clearSearchHighlight' in display &&
+        typeof display.clearSearchHighlight === 'function'
+      ) {
+        display.clearSearchHighlight()
+      }
     }
   }
 }
