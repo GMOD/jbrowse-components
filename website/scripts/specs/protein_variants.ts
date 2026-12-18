@@ -92,6 +92,11 @@ interface SessionOptions {
   msaReference?: string
   // keep the genome view alone, for a step that changes only its tracks
   genomeOnly?: boolean
+  // a figure's views without what does not carry its point: the genome
+  // view's toolbar, the protein view's track panel and sequence strip, and
+  // the alignment's computed tracks
+  compact?: boolean
+  proteinHeight?: number
 }
 
 function linkedSession(
@@ -113,6 +118,8 @@ function linkedSession(
     highlights,
     msaReference,
     genomeOnly = false,
+    compact = false,
+    proteinHeight = 780,
   }: SessionOptions,
 ) {
   const session = structuredClone(base)
@@ -130,7 +137,16 @@ function linkedSession(
   if (turnedOff.length > 0) {
     msa.turnedOffFeatures = Object.fromEntries(turnedOff.map(a => [a, true]))
   }
-  protein.height = 780
+  protein.height = proteinHeight
+  if (compact) {
+    lgv.hideHeader = true
+    protein.showProteinTracks = false
+    protein.showAlignment = false
+    msa.turnedOffTracks = {
+      conservation: true,
+      'property-conservation': true,
+    }
+  }
   if (proteinColor) {
     protein.encoding = { color: proteinColor }
   }
@@ -140,7 +156,10 @@ function linkedSession(
     protein.encoding = { color: { field: 'alignmentDomain' } }
   }
   if (hideTracks.length > 0) {
-    msa.turnedOffTracks = Object.fromEntries(hideTracks.map(t => [t, true]))
+    msa.turnedOffTracks = {
+      ...(msa.turnedOffTracks as object | undefined),
+      ...Object.fromEntries(hideTracks.map(t => [t, true])),
+    }
   }
   if (pairStructure) {
     const pair = structuredClone(protein)
@@ -189,6 +208,17 @@ const READY = {
 } satisfies Partial<SessionUrlSpec>
 
 // A figure of the genome view alone, for a step that only adds its tracks
+// READY, with Mol*'s viewport controls and the alignment-quality chip off too
+const READY_FIGURE = {
+  ...READY,
+  hideSelectors: [
+    ...READY.hideSelectors,
+    '.msp-viewport-controls',
+    '.msp-viewport-top-left-controls',
+    '[data-testid="header-alignment-quality"]',
+  ],
+} satisfies Partial<SessionUrlSpec>
+
 const READY_GENOME = {
   readyTimeout: 300000,
   tooltip: 'hide',
@@ -344,18 +374,21 @@ function hbbParalogSession() {
   msa.data = { msa: HBB_PARALOGS }
   msa.querySeqName = 'HBB_beta'
   msa.relativeTo = 'HBB_beta'
+  msa.rowHeight = 26
+  msa.colWidth = 40
   session.views[2]!.encoding = MAPPED_CHAIN
   return linkedSession(
     session,
     decodeURIComponent(UCSC_HG38_CONFIG),
     'HBB and its paralogs',
-    // columns 70 to 100, narrow enough for the letters to draw
-    { row: 'HBB_beta', start: 70, end: 100 },
+    // the pocket's neighborhood, at cells wide enough to read
+    { row: 'HBB_beta', start: 78, end: 96 },
     {
       loc: `${HBB_CODON_7} ${HBB_CODON_88}`,
       tracks: [HBB_GENE_TRACK],
-      msaHeight: 225,
-      hideTracks: ['property-conservation'],
+      msaHeight: 280,
+      compact: true,
+      proteinHeight: 520,
     },
   )
 }
@@ -598,13 +631,15 @@ const KRAS_G12 = 'chr12:25,245,350'
 // anthropoid primates carry R80 and V141 and 70 rows, tarsier, galago and
 // flying lemur among them, carry K80 and M141. AlphaFold pLDDT at 141 is 50.
 const BTG2: HotspotGene = {
-  // 30 species, as the page's Rows to align step asks, at the default 14px
-  // row fit the pane with no scrolling inside it, and a residue scheme keeps K and M legible against the dots
+  // 30 species, as the page's Rows to align step asks, fit the pane with no
+  // scrolling inside it
   session: (() => {
     const session = readSession('protein_browser_btg2.session.json')
     const msa = session.views[1]!
-    msa.rowHeight = 14
-    msa.colorSchemeName = 'clustalx_protein_dynamic'
+    msa.rowHeight = 18
+    // letters only: the dots and the two highlighted columns carry the
+    // figure, and a residue color scheme painted every other difference
+    msa.colorSchemeName = 'none'
     ;(msa.orthologParams as { maxSpecies: number }).maxSpecies = 30
     return session
   })(),
@@ -751,20 +786,20 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'protein/hbb_paralogs',
     url: hbbParalogSession(),
-    ...READY,
+    ...READY_FIGURE,
     viewportWidth: 1600,
-    viewportHeight: 900,
+    viewportHeight: 640,
     actions: hoverCodonSettled(HBB_T87),
     annotations: [
       {
         type: 'text',
-        text: 'Thr87, beside the pocket Val6 docks into',
+        text: 'Thr87, at the Val6 pocket',
         fontSize: HBB_FONT_SIZE,
-        maxWidth: 300,
+        maxWidth: 220,
         leader: true,
         anchor: { residue: 'B:87' },
-        dx: -380,
-        dy: 200,
+        dx: -40,
+        dy: 250,
       },
     ],
   },
@@ -1005,30 +1040,26 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     name: 'protein/btg2_v141m',
     url: hotspotSession(
       BTG2,
-      { start: 72, end: 150 },
+      { start: 76, end: 145 },
       {
         loc: BTG2_WINDOW,
         tracks: [
           HG38_GENE_TRACK,
           { ...CLINVAR_TRACK, height: 60, legend: { show: false } },
         ],
-        msaHeight: 720,
+        msaHeight: 700,
         proteinColor: { field: 'plddt' },
+        compact: true,
       },
     ),
-    ...READY,
+    ...READY_FIGURE,
     viewportWidth: 1600,
-    viewportHeight: 1100,
+    viewportHeight: 1080,
     actions: hoverCodonSettled(BTG2_V141),
     annotations: [
       {
-        ...residueCallout(
-          'Val141, in the low-confidence tail',
-          'A:141',
-          -60,
-          200,
-        ),
-        maxWidth: 240,
+        ...residueCallout('Val141: low confidence', 'A:141', -60, 200),
+        maxWidth: 220,
       },
     ],
   },
