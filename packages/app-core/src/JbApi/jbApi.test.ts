@@ -1746,6 +1746,49 @@ describe('fitToWindow', () => {
     expect(inHiddenTab.height).toBe(900)
   })
 
+  // A minimized track draws its 20px label bar whatever its display's height,
+  // so a share of the cut charged to it freed nothing: a minimized 400px track
+  // beside an 800px one came out fits: false, 49px still over.
+  it('charges nothing to a minimized track', async () => {
+    document.body.innerHTML = '<div data-app-phase="ready"></div>'
+    const minimized = sized(400)
+    const shown = sized(800)
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      get: () => 100 + 20 + shown.height,
+    })
+    const jb = createJbApi({
+      rootModel: {
+        session: {
+          views: [
+            {
+              id: 'v',
+              type: 'LinearGenomeView',
+              ownViews: [],
+              ownTracks: [
+                {
+                  configuration: { trackId: 'min' },
+                  minimized: true,
+                  activeDisplay: minimized,
+                },
+                { configuration: { trackId: 'big' }, activeDisplay: shown },
+              ],
+            },
+          ],
+          snackbarMessages: [],
+        },
+      },
+    } as unknown as PluginManager)
+    expect(await drained(jb.fitToWindow(5000))).toEqual({
+      fits: true,
+      overflowBefore: 152,
+      overflowAfter: 0,
+      shrunk: [{ what: 'big', from: 800, to: 648 }],
+      settled: true,
+    })
+    expect(minimized.height).toBe(400)
+  })
+
   it('says when the floors are what is left', async () => {
     document.body.innerHTML = '<div data-app-phase="ready"></div>'
     const nearFloor = sized(50)

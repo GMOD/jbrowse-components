@@ -109,6 +109,8 @@ interface TrackSelf extends IStateTreeNode {
   type: string
   configuration: AnyConfigurationModel & { trackId: string }
   activeDisplay?: Record<string, unknown> & DisplaySelf
+  // a minimized track draws as its label bar whatever its display's height
+  minimized?: boolean
 }
 
 interface ViewSelf {
@@ -729,7 +731,14 @@ function shrinkables(views: AbstractViewModel[]): Shrinkable[] {
           ]
         : [],
     )
+    // A minimized track draws its label bar at whatever its display's height
+    // is, so cutting that height frees nothing on screen, and charging it a
+    // share left the tracks that do draw short of the window (LGV's own
+    // resizeTracks skips them for the same reason)
     const displays = viewTracks(view).flatMap(track => {
+      if (track.minimized) {
+        return []
+      }
       // resizeHeight where the display has it: in grow mode it is the call
       // that leaves grow, where setHeight writes a slot nothing reads
       const d = track.activeDisplay as
