@@ -16,16 +16,16 @@ The date in the path is the UTC arrival time. Each line holds the ping's
 parameters plus the client address, user agent and referring page. The referer
 keeps only its path: its query string and fragment are dropped, since a query
 can carry a config URL or a share link's password (events before 2026-12-18
-still hold them). Records
-Firehose cannot deliver go under `errors/`, and delivery errors are logged to
-the `/aws/kinesisfirehose/jbrowse-analytics` log group.
+still hold them). Records Firehose cannot deliver go under `errors/`, and
+delivery errors are logged to the `/aws/kinesisfirehose/jbrowse-analytics` log
+group.
 
 `template.yaml` creates the bucket, the two streams and the policy that lets the
 Lambda write to them. The Lambda and the HTTP API in front of it
 (`jbrowse-analytics-http`, routes `GET /api/v1` and `GET /jbrowse-analytics`,
 payload format 1.0) stay outside the stack, so the endpoint released JBrowse
-versions call does not change. The custom domain moved to that HTTP API from
-the older REST API on 2026-12-18.
+versions call does not change. The custom domain moved to that HTTP API from the
+older REST API on 2026-12-18.
 
 ## Deploy
 
