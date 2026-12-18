@@ -1809,6 +1809,40 @@ describe('fitToWindow', () => {
     })
   })
 
+  // ProteinView's height is only its canvas, under a header that sizes
+  // itself: a cut the box does not follow freed nothing on screen, and the
+  // fit is not to call that fitting
+  it("does not call it a fit when a view's box shrank by less than its cut", async () => {
+    document.body.innerHTML =
+      '<div data-app-phase="ready"></div><div id="column" style="overflow-y: auto"><div data-testid="view-container-v"></div></div>'
+    const canvas = sized(500)
+    const column = document.getElementById('column')!
+    let boxHeight = 900
+    let scrollHeight = 1000
+    Object.defineProperties(column, {
+      scrollHeight: { configurable: true, get: () => scrollHeight },
+      clientHeight: { configurable: true, value: 700 },
+    })
+    document.querySelector<HTMLElement>(
+      '[data-testid="view-container-v"]',
+    )!.getBoundingClientRect = () => ({ height: boxHeight }) as DOMRect
+    const original = canvas.setHeight
+    canvas.setHeight = (px: number) => {
+      original(px)
+      // the page fits, but the box gave back only 100 of the 300 cut
+      boxHeight = 800
+      scrollHeight = 700
+    }
+    page(0, [])
+    expect(await drained(jbOver([canvas]).fitToWindow(5000))).toMatchObject({
+      fits: false,
+      overflowAfter: 0,
+      shrunk: [{ what: 't0', from: 500, to: 200 }],
+      unshrunk: [{ viewId: 'v', cutPx: 300, shrankPx: 100 }],
+      note: expect.stringContaining('box shrank by less'),
+    })
+  })
+
   it('says when the floors are what is left', async () => {
     document.body.innerHTML = '<div data-app-phase="ready"></div>'
     const nearFloor = sized(50)

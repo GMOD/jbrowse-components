@@ -700,6 +700,8 @@ interface Shrinkable {
   // view clamps to its own floor (SvInspector 400, Dotplot 120, ProteinView
   // 100), and a variant track to its chips plus a band
   read: () => number
+  // the top-level view whose container the cut should shrink
+  viewId: string
 }
 
 interface HeightSelf {
@@ -714,70 +716,118 @@ interface HeightSelf {
 // rather than the sum of its tracks (a dotplot). A linear view's `height` is a
 // getter over its tracks, so shrinking it is shrinking them.
 function shrinkables(views: AbstractViewModel[]): Shrinkable[] {
-  return views.flatMap(viewAndNested).flatMap(view => {
-    const v = view as unknown as HeightSelf
-    const declared =
-      isStateTreeNode(view) &&
-      (getType(view) as { properties?: Record<string, unknown> }).properties
-        ?.height !== undefined
-    const own: Shrinkable[] =
-      declared && typeof v.height === 'number' && v.setHeight
-        ? [
-            {
-              what: `view ${v.id}`,
-              height: v.height,
-              setHeight: v.setHeight,
-              read: () => v.height as number,
-            },
-          ]
-        : []
-    const bands = (v.levels ?? []).flatMap((level, i) =>
-      typeof level.height === 'number' && level.setHeight
-        ? [
-            {
-              what: `view ${v.id} band ${i}`,
-              height: level.height,
-              setHeight: level.setHeight,
-              read: () => level.height as number,
-            },
-          ]
-        : [],
-    )
-    // A minimized track draws its label bar at whatever its display's height
-    // is, so cutting that height frees nothing on screen, and charging it a
-    // share left the tracks that do draw short of the window (LGV's own
-    // resizeTracks skips them for the same reason)
-    const displays = viewTracks(view).flatMap(track => {
-      if (track.minimized) {
-        return []
-      }
-      // resizeHeight where the display has it: in grow mode it is the call
-      // that leaves grow, where setHeight writes a slot nothing reads
-      const d = track.activeDisplay as
-        | (Record<string, unknown> & {
-            setHeight?: (px: number) => void
-            resizeHeight?: (distance: number) => void
-          })
-        | undefined
-      const { setHeight, resizeHeight } = d ?? {}
-      return d && typeof d.height === 'number' && (resizeHeight || setHeight)
-        ? [
-            {
-              what: track.configuration.trackId,
-              height: d.height,
-              setHeight: (px: number) => {
-                if (resizeHeight) {
-                  resizeHeight(px - (d.height as number))
-                } else {
-                  setHeight?.(px)
-                }
+  return views
+    .flatMap(top => viewAndNested(top).map(view => ({ view, viewId: top.id })))
+    .flatMap(({ view, viewId }) => {
+      const v = view as unknown as HeightSelf
+      const declared =
+        isStateTreeNode(view) &&
+        (getType(view) as { properties?: Record<string, unknown> }).properties
+          ?.height !== undefined
+      const own: Shrinkable[] =
+        declared && typeof v.height === 'number' && v.setHeight
+          ? [
+              {
+                what: `view ${v.id}`,
+                height: v.height,
+                setHeight: v.setHeight,
+                read: () => v.height as number,
+                viewId,
               },
-              read: () => d.height as number,
-            },
-          ]
-        : []
+            ]
+          : []
+      const bands = (v.levels ?? []).flatMap((level, i) =>
+        typeof level.height === 'number' && level.setHeight
+          ? [
+              {
+                what: `view ${v.id} band ${i}`,
+                height: level.height,
+                setHeight: level.setHeight,
+                read: () => level.height as number,
+                viewId,
+              },
+            ]
+          : [],
+      )
+      // A minimized track draws its label bar at whatever its display's height
+      // is, so cutting that height frees nothing on screen, and charging it a
+      // share left the tracks that do draw short of the window (LGV's own
+      // resizeTracks skips them for the same reason)
+      const displays = viewTracks(view).flatMap(track => {
+        if (track.minimized) {
+          return []
+        }
+        // resizeHeight where the display has it: in grow mode it is the call
+        // that leaves grow, where setHeight writes a slot nothing reads
+        const d = track.activeDisplay as
+          | (Record<string, unknown> & {
+              setHeight?: (px: number) => void
+              resizeHeight?: (distance: number) => void
+            })
+          | undefined
+        const { setHeight, resizeHeight } = d ?? {}
+        return d && typeof d.height === 'number' && (resizeHeight || setHeight)
+          ? [
+              {
+                what: track.configuration.trackId,
+                height: d.height,
+                setHeight: (px: number) => {
+                  if (resizeHeight) {
+                    resizeHeight(px - (d.height as number))
+                  } else {
+                    setHeight?.(px)
+                  }
+                },
+                read: () => d.height as number,
+                viewId,
+              },
+            ]
+          : []
+      })
+      return [...own, ...bands, ...displays]
     })
-    return [...own, ...bands, ...displays]
+}
+
+// Each laid-out view container's height, by view id. One that measures 0 is not
+// laid out (a hidden tab, or jsdom), and says nothing about a cut.
+function containerHeights(root: ParentNode) {
+  return new Map(
+    [
+      ...root.querySelectorAll<HTMLElement>('[data-testid^="view-container-"]'),
+    ].map(el => [
+      el.dataset.testid!.slice('view-container-'.length),
+      el.getBoundingClientRect().height,
+    ]),
+  )
+}
+
+/**
+ * The views whose container shrank by less than the px cut from them.
+ *
+ * A view's own height is not always its box's: ProteinView's `height` is only
+ * its Mol* canvas, under a header that sizes itself, and a plugin view can hold
+ * its box at a size of its own while what it draws scrolls inside. Either way a
+ * cut can be reported that freed nothing on screen. The box is measured on
+ * both sides of the cut, so any view whose model height and drawn height part
+ * ways is caught, not ProteinView alone.
+ */
+function unshrunkViews(
+  shrunk: { viewId: string; cut: { from: number; to: number } }[],
+  before: Map<string, number>,
+  after: Map<string, number>,
+) {
+  const cutBy = new Map<string, number>()
+  for (const { viewId, cut } of shrunk) {
+    cutBy.set(viewId, (cutBy.get(viewId) ?? 0) + cut.from - cut.to)
+  }
+  return [...cutBy].flatMap(([viewId, cutPx]) => {
+    const from = before.get(viewId) ?? 0
+    const to = after.get(viewId)
+    if (!from || to === undefined) {
+      return []
+    }
+    const shrankPx = Math.round(from - to)
+    return cutPx - shrankPx > 2 ? [{ viewId, cutPx, shrankPx }] : []
   })
 }
 
@@ -810,6 +860,7 @@ async function fitToWindow(
         views: session.views.filter(v => ids.has(v.id)),
       }))
     : [{ scroller: undefined, views: session.views }]
+  const boxesBefore = containerHeights(root)
   const cuts = groups.map(({ scroller, views }) => {
     const portExcess = excessOf(overflowOf(root, scroller))
     if (portExcess <= 0) {
@@ -830,14 +881,17 @@ async function fitToWindow(
       const to = Math.round(item.read())
       return [
         {
-          what: item.what,
-          from: item.height,
-          to,
-          ...(to === asked ? {} : { asked }),
+          viewId: item.viewId,
+          cut: {
+            what: item.what,
+            from: item.height,
+            to,
+            ...(to === asked ? {} : { asked }),
+          },
         },
       ]
     })
-    const freed = sum(shrunk.map(c => c.from - c.to))
+    const freed = sum(shrunk.map(c => c.cut.from - c.cut.to))
     return { scroller, atFloor: freed < portExcess, shrunk }
   })
   const settle = await waitReady(settleMs, session, { root, signal })
@@ -851,11 +905,22 @@ async function fitToWindow(
     excessOf(overflowOf(root, undefined)),
     ...remaining.map(r => r.left),
   )
+  const unshrunk = unshrunkViews(
+    cuts.flatMap(c => c.shrunk),
+    boxesBefore,
+    containerHeights(root),
+  )
   return {
-    fits: left <= 0,
+    fits: left <= 0 && unshrunk.length === 0,
     overflowBefore: excess,
     overflowAfter: Math.max(0, left),
-    shrunk: cuts.flatMap(c => c.shrunk),
+    shrunk: cuts.flatMap(c => c.shrunk.map(s => s.cut)),
+    ...(unshrunk.length ? { unshrunk } : {}),
+    ...(left <= 0 && unshrunk.length
+      ? {
+          note: "a view's box shrank by less than what was cut from it, so something in it fitToWindow cannot size (a header, a panel) keeps the room, and what it draws may now be cut off inside the box",
+        }
+      : {}),
     ...(left > 0
       ? {
           note: remaining.some(r => r.left > 0 && r.atFloor)
