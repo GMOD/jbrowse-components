@@ -122,7 +122,7 @@ the same genome.
 
 Turn following off to move one panel alone.
 
-<Video src="/media/synteny/hg002_follow_panels.mp4" caption="Following on the two haplotypes of T2T-HG002: the header's toggle, and a window typed into the anchor panel alone." />
+<Video src="/media/synteny/hg002_follow_panels.mp4" caption="Follow on the two haplotypes of T2T-HG002: the header's toggle lines the lower panel up with the upper one, and dragging the upper panel carries the lower one along." />
 
 ## Interacting with the ribbons
 

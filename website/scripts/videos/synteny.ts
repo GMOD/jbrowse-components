@@ -82,8 +82,8 @@ const panMaternal = (from: string, to: string, say?: string): VideoStep => ({
     trackId: 'hg002_genes_mat',
     view: [0, 0],
   },
-  dragMs: 2200,
-  hold: 400,
+  dragMs: 1800,
+  hold: 200,
   ...(say === undefined ? {} : { say }),
 })
 
@@ -555,63 +555,51 @@ export const syntenyVideos: VideoSpec[] = [
     // A whole-genome chain read in one go, which is the figures' own budget for
     // this session.
     readyTimeout: 120000,
+    // Paced to the three beats and no more: the first cut sat still for ~10 s
+    // before the toggle, ~9 s after it and ~10 s at the end, of a 42 s clip.
     steps: [
       // The camera opens with the pointer at the top middle, which in a synteny
       // view is the maternal panel's own ruler -- and the view writes what is
       // under the pointer into its title bar.
       { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
-      // The state the toggle exists for, held long enough to find the same gene
-      // names in both lanes and see that they are not under each other.
+      // The slanted ribbons are what reads at a glance; the gene names are the
+      // check.
       {
         type: 'delay',
-        ms: 5000,
-        say: 'Both panels on the same coordinates, but the genes do not line up',
+        ms: 3000,
+        say: 'Same coordinates in both panels: the ribbons slant, the genes sit apart',
       },
       {
         type: 'click',
         selector: '[data-testid="follow-synteny-toggle"]',
-        say: 'Turn on Follow: the lower panel is placed through the alignment',
-        hold: 600,
+        say: 'Turn on Follow in the header',
+        hold: 400,
       },
       // ON CAMERA: the follow's exact pass is an RPC per level off the anchor's
       // SETTLED window, so the move arrives a beat after the click rather than
       // with it, and a `waitForAppSettled` on its own can return before the
       // settle throttle has even asked.
-      { type: 'delay', ms: 3000 },
-      // The toggle's own tooltip names the mode and the anchor row, which is
-      // worth a beat and not worth the whole of the next state -- the pointer
-      // stays on the button otherwise, and the tooltip sits over the maternal
-      // panel's title.
+      { type: 'delay', ms: 1500 },
+      // Off the button, so its tooltip does not sit over the maternal title.
       { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
       { type: 'waitForAppSettled', timeout: 120000 },
       {
         type: 'delay',
-        ms: 3000,
-        say: 'The same genes now sit under each other',
+        ms: 2000,
+        say: 'The lower panel moved to the matching sequence: ribbons straight, genes aligned',
       },
-      // THE SCROLL. Three drags on the maternal panel's gene lane, each 800 kb
-      // of the same collinear chain, each slow enough to watch the row below
-      // move with it rather than after it -- `dragMs` over the 700ms default,
-      // which at this width is a flick.
-      //
-      // Both ends of every drag are LOCI in the panel being dragged, so each
-      // sweep is 800 kb whatever the frame is; a measured x would be a distance
-      // only at the width it was written at. They step forward with the window,
-      // since a locus the pan has already carried off the frame resolves to a
-      // point outside the viewport and fails the drag.
-      panMaternal('14,400,000', '13,600,000', 'Drag the top panel sideways'),
-      panMaternal('15,200,000', '14,400,000'),
+      // THE SCROLL. One drag on the maternal panel's gene lane, 1.4 Mb of the
+      // same collinear chain. Both ends are LOCI in the panel being dragged, so
+      // the sweep is 1.4 Mb whatever the frame is.
+      panMaternal('14,700,000', '13,300,000', 'Drag the top panel'),
       { type: 'waitForAppSettled', timeout: 120000 },
-      // Ends on the followed pair 2.4 Mb along, which is the tallest state --
-      // nothing in this tour grows the app -- so the poster is the state the
-      // section describes.
       {
         type: 'delay',
-        ms: 3500,
-        say: 'The lower panel kept pace without being touched',
+        ms: 2000,
+        say: 'The lower panel followed without being touched',
       },
     ],
-    tailMs: 4500,
+    tailMs: 3000,
   },
 
   // A RE-LAYOUT WITH NO BEFORE ON THE PAGE. mcscan_synteny_grape_peach.md says

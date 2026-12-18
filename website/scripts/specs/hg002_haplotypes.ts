@@ -146,13 +146,15 @@ const DRIFTED_PANELS = haplotypeSession(
 
 // The tour's own session. A whole-genome chain fills the ribbon at any zoom, so
 // the 70 kb figure frame shows nothing moving; here, 5 Mb clear of the 8p23.1
-// array, Liftoff names the same genes in both panels ~241 kb apart.
+// array, Liftoff names the same genes in both panels ~241 kb apart. Gene lanes
+// only: at 2 Mb the chain lane is one unbroken bar, which says nothing the
+// ribbons do not and costs each panel 40 px.
 const FOLLOW_SCROLL_RANGE = '13,000,000-15,000,000'
 const FOLLOW_SCROLL_PANELS = haplotypeSession(
   `chr8_MATERNAL:${FOLLOW_SCROLL_RANGE}`,
   `chr8_PATERNAL:${FOLLOW_SCROLL_RANGE}`,
-  [CHAIN_BLOCKS, geneLane('MAT', { height: 60 })],
-  [CHAIN_BLOCKS, geneLane('PAT', { height: 60 })],
+  [geneLane('MAT', { height: 60 })],
+  [geneLane('PAT', { height: 60 })],
   { axis: { grid: true } },
 )
 
