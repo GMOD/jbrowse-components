@@ -1789,6 +1789,26 @@ describe('fitToWindow', () => {
     expect(minimized.height).toBe(400)
   })
 
+  // A view clamps a setHeight to its own floor (Dotplot 120, SvInspector 400),
+  // and the fit reported the height it asked for, one the view never drew at
+  it('reports the height each item took, and the one asked when they differ', async () => {
+    document.body.innerHTML = '<div data-app-phase="ready"></div>'
+    const clamped = {
+      height: 300,
+      setHeight(px: number) {
+        clamped.height = Math.max(px, 250)
+      },
+    }
+    page(668, [clamped])
+    expect(await drained(jbOver([clamped]).fitToWindow(5000))).toMatchObject({
+      fits: false,
+      overflowBefore: 200,
+      overflowAfter: 150,
+      shrunk: [{ what: 't0', from: 300, to: 250, asked: 100 }],
+      note: expect.stringContaining('floor'),
+    })
+  })
+
   it('says when the floors are what is left', async () => {
     document.body.innerHTML = '<div data-app-phase="ready"></div>'
     const nearFloor = sized(50)

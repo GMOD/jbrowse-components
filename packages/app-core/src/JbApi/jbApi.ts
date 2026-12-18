@@ -696,6 +696,10 @@ interface Shrinkable {
   what: string
   height: number
   setHeight: (px: number) => void
+  // the height after a setHeight, which is not always the one asked for: a
+  // view clamps to its own floor (SvInspector 400, Dotplot 120, ProteinView
+  // 100), and a variant track to its chips plus a band
+  read: () => number
 }
 
 interface HeightSelf {
@@ -718,7 +722,14 @@ function shrinkables(views: AbstractViewModel[]): Shrinkable[] {
         ?.height !== undefined
     const own: Shrinkable[] =
       declared && typeof v.height === 'number' && v.setHeight
-        ? [{ what: `view ${v.id}`, height: v.height, setHeight: v.setHeight }]
+        ? [
+            {
+              what: `view ${v.id}`,
+              height: v.height,
+              setHeight: v.setHeight,
+              read: () => v.height as number,
+            },
+          ]
         : []
     const bands = (v.levels ?? []).flatMap((level, i) =>
       typeof level.height === 'number' && level.setHeight
@@ -727,6 +738,7 @@ function shrinkables(views: AbstractViewModel[]): Shrinkable[] {
               what: `view ${v.id} band ${i}`,
               height: level.height,
               setHeight: level.setHeight,
+              read: () => level.height as number,
             },
           ]
         : [],
@@ -760,6 +772,7 @@ function shrinkables(views: AbstractViewModel[]): Shrinkable[] {
                   setHeight?.(px)
                 }
               },
+              read: () => d.height as number,
             },
           ]
         : []
@@ -805,19 +818,27 @@ async function fitToWindow(
     const items = shrinkables(views)
     const heights = items.map(i => i.height)
     const next = scaleBandHeights(heights, -portExcess, MIN_HEIGHT_PX)
-    const available = sum(heights) - sum(next)
-    return {
-      scroller,
-      atFloor: available < portExcess,
-      shrunk: items.flatMap((item, i) => {
-        const to = next[i]!
-        if (to >= item.height) {
-          return []
-        }
-        item.setHeight(to)
-        return [{ what: item.what, from: item.height, to }]
-      }),
-    }
+    const shrunk = items.flatMap((item, i) => {
+      const asked = next[i]!
+      if (asked >= item.height) {
+        return []
+      }
+      item.setHeight(asked)
+      // Reported as taken, not as asked: a view that clamped to its own floor
+      // was reported cut to a height it never drew at, and the fit then read
+      // the shortfall as the settle's to wait out
+      const to = Math.round(item.read())
+      return [
+        {
+          what: item.what,
+          from: item.height,
+          to,
+          ...(to === asked ? {} : { asked }),
+        },
+      ]
+    })
+    const freed = sum(shrunk.map(c => c.from - c.to))
+    return { scroller, atFloor: freed < portExcess, shrunk }
   })
   const settle = await waitReady(settleMs, session, { root, signal })
   // each panel measured again on its own box, since one that now fits is no
@@ -838,7 +859,7 @@ async function fitToWindow(
     ...(left > 0
       ? {
           note: remaining.some(r => r.left > 0 && r.atFloor)
-            ? `everything shrinkable is at its ${MIN_HEIGHT_PX} px floor — hide a track or a view, or screenshot with fullPage: true`
+            ? `everything shrinkable is at its floor (${MIN_HEIGHT_PX} px, or a view's own where it keeps more) — hide a track or a view, or screenshot with fullPage: true`
             : 'still taller than the window after the settle — call jb.fitToWindow() again',
         }
       : {}),
