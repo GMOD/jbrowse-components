@@ -538,10 +538,9 @@ describe('a real synteny view', () => {
   })
 })
 
-// The fit report reads a pinned height off the display config's snapshot,
-// which leaves a slot at its default out, and runs every family's getters on
-// a live display without throwing
-test('the fit report reads a real display, and a set height as a pin', async () => {
+// The fit report runs every family's getters on a live display without
+// throwing, and tells a feature display by its own getter
+test('the fit report reads a real display', async () => {
   const jb = await jbOverVolvox([
     {
       type: 'LinearGenomeView',
@@ -573,9 +572,4 @@ test('the fit report reads a real display, and a set height as a pin', async () 
   )
   // the getter the features rule tells a feature display by
   expect('truncatedFeatureCount' in display).toBe(true)
-  expect(jb.mst.getSnapshot(display.configuration)).not.toHaveProperty('height')
-  display.setHeight(123)
-  expect(jb.mst.getSnapshot(display.configuration)).toMatchObject({
-    height: 123,
-  })
 })

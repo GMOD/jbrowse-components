@@ -1,5 +1,3 @@
-import { getSnapshot, isStateTreeNode } from '@jbrowse/mobx-state-tree'
-
 import type { AbstractViewModel } from '@jbrowse/core/util/types'
 
 /**
@@ -26,7 +24,6 @@ export interface HiddenItem {
   count?: number
   unit?: string
   why: 'clipped' | 'deep' | 'cut'
-  pinned?: true
   do?: string
 }
 
@@ -118,16 +115,10 @@ function viewPaths(views: AbstractViewModel[]) {
   return paths
 }
 
-// A height someone chose: the display config's own slot (a snapshot leaves a
-// slot at its default out), which a drag, a spec or a config writes, or a px
-// row step. jb.fitToWindow writes the slot too, so a fitted track reads
-// pinned until the batch that sizes views takes the fit over.
-function isPinned(d: Display) {
-  const conf = d.configuration as Record<string, unknown> | undefined
-  const snap: Record<string, unknown> | undefined =
-    conf && isStateTreeNode(conf) ? getSnapshot(conf) : conf
-  return snap?.height !== undefined || typeof d.rowStep === 'number'
-}
+// No item is marked pinned: TrackHeightMixin.setHeight writes the config
+// height, so a drag, a fit cut, a spec and a config.json height all read
+// alike, and every height would read as someone's choice for good. Pins come
+// with the batch that sizes views.
 
 type Family =
   | 'features'
@@ -318,26 +309,15 @@ function tracksHidden(views: AbstractViewModel[], shown?: ReadonlySet<string>) {
     const { trackId } = t.configuration
     const track = path ? `${path}.getTrack('${trackId}')` : undefined
     let found: Probe
-    let pinned: boolean
     try {
       found = probe(d, track)
-      pinned = isPinned(d)
     } catch {
       // a getter that throws before the display has a width hides nothing
       // a settle can name
       continue
     }
-    for (const { do: call, ...item } of found.hidden) {
-      // a pinned height is someone's choice: its `do` may summarize, never
-      // resize on its own
-      const resizes = call !== undefined && /setHeight|showAll/.test(call)
-      hidden.push({
-        viewId,
-        trackId,
-        ...item,
-        ...(pinned ? { pinned: true as const } : {}),
-        ...(call && !(pinned && resizes) ? { do: call } : {}),
-      })
+    for (const item of found.hidden) {
+      hidden.push({ viewId, trackId, ...item })
     }
     if (found.rowsPerPx !== undefined) {
       overplotted.push({ trackId, rowsPerPx: found.rowsPerPx })

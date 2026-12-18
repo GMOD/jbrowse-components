@@ -2049,7 +2049,7 @@ describe('fitReport', () => {
     ).toBeUndefined()
   })
 
-  it('counts hidden records and keeps a pinned track from resizing on its own', () => {
+  it('counts hidden records, each track with its own call to show them', () => {
     const report = fitReport(
       [
         lgv([
@@ -2061,8 +2061,9 @@ describe('fitReport', () => {
             nrow: 1,
           },
           {
-            trackId: 'pinned',
+            trackId: 'sized',
             type: 'LinearVariantDisplay',
+            // a set height is no pin until real pins land
             configuration: { height: 300 },
             recordsHiddenCount: 4,
             scrollableHeight: 0,
@@ -2086,16 +2087,16 @@ describe('fitReport', () => {
       },
       {
         viewId: 'v',
-        trackId: 'pinned',
+        trackId: 'sized',
         why: 'cut',
         count: 4,
         unit: 'records',
-        pinned: true,
+        do: "jb.session.views[0].getTrack('sized').activeDisplay.showAllRecordRows()",
       },
     ])
   })
 
-  it('reports px-step rows past the threshold as deep and pinned, and passes a few px', () => {
+  it('reports px-step rows past the threshold as deep, and passes a few px', () => {
     const report = fitReport(
       [
         lgv([
@@ -2129,7 +2130,6 @@ describe('fitReport', () => {
         why: 'deep',
         shownPx: 100,
         contentPx: 500,
-        pinned: true,
       },
     ])
   })
