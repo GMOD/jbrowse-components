@@ -444,8 +444,8 @@ export function fitReport(
     verdict === 'overflows'
       ? 'await jb.fitToWindow()'
       : verdict === 'cannotFit'
-        ? (hidden.find(h => h.why === 'deep' && h.do)?.do ??
-          collapseCall(views, paths))
+        ? // a summarizing setting frees no height; collapsing does
+          collapseCall(views, paths)
         : hidden.find(h => h.do)?.do
   const report: FitReport = {
     ...(verdict ? { verdict } : {}),

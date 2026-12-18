@@ -2215,7 +2215,14 @@ describe('fitReport', () => {
       fitReport(
         [
           lgv([
-            { trackId: 'short', height: 60 },
+            {
+              trackId: 'deep',
+              type: 'LinearBasicDisplay',
+              heightMode: 'fixed',
+              height: 60,
+              scrollableHeight: 40,
+              truncatedFeatureCount: 0,
+            },
             { trackId: 'tall', height: 90 },
           ]),
         ],
@@ -2228,7 +2235,18 @@ describe('fitReport', () => {
     ).toEqual({
       verdict: 'cannotFit',
       port: { windowPx: 700, contentPx: 900 },
+      // the deep track's heightMode: 'fit' frees no height, so it stays its own
       do: "jb.session.views[0].getTrack('tall').setMinimized(true)",
+      hidden: [
+        {
+          viewId: 'v',
+          trackId: 'deep',
+          why: 'deep',
+          shownPx: 60,
+          contentPx: 100,
+          do: "jb.session.views[0].getTrack('deep').applyDisplaySettings({ heightMode: 'fit' })",
+        },
+      ],
     })
   })
 
