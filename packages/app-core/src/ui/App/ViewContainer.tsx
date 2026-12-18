@@ -206,6 +206,10 @@ const ViewContainer = observer(function ViewContainer({
         stable node to watch */}
         <div
           ref={bodyRef}
+          // marks the spacer an unmounted body leaves, whose height is a
+          // remembered or estimated one: jb's fit measures the view by its
+          // model there, not by this box
+          data-view-placeholder={reserveSpace ? 'true' : undefined}
           style={
             reserveSpace
               ? { height: measuredHeight ?? viewHeight(view) }

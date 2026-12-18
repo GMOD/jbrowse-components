@@ -1920,6 +1920,75 @@ describe('fitToWindow', () => {
     expect(inMinimized.height).toBe(800)
   })
 
+  // A view that has not been on screen mounts a spacer at a remembered or
+  // estimated height, and the port's scrollHeight counts the spacer: three
+  // linear views of twelve tracks read 734 px over where their models needed
+  // about 2,976, and nine tracks stayed below the window
+  it('counts a view off screen by its model height, not its spacer', async () => {
+    document.body.innerHTML = `<div data-app-phase="ready"></div>
+      <div id="column" style="overflow-y: auto">
+        <div data-testid="view-container-v"></div>
+        <div data-testid="view-container-off"><div data-view-placeholder="true"></div></div>
+      </div>`
+    const shown = sized(300)
+    const offScreen = sized(800)
+    const spacer = document.querySelector<HTMLElement>(
+      '[data-view-placeholder="true"]',
+    )!
+    spacer.getBoundingClientRect = () => ({ height: 100 }) as DOMRect
+    const column = document.getElementById('column')!
+    Object.defineProperties(column, {
+      // the shown view's display, the spacer, and 100 px of chrome
+      scrollHeight: { configurable: true, get: () => shown.height + 200 },
+      clientHeight: { configurable: true, value: 700 },
+    })
+    page(0, [])
+    const track = (id: string, display: ReturnType<typeof sized>) => ({
+      configuration: { trackId: id },
+      activeDisplay: display,
+    })
+    const session = {
+      views: [
+        {
+          id: 'v',
+          type: 'LinearGenomeView',
+          ownViews: [],
+          ownTracks: [track('v', shown)],
+        },
+        {
+          id: 'off',
+          type: 'LinearGenomeView',
+          get height() {
+            return offScreen.height + 100
+          },
+          ownViews: [],
+          ownTracks: [track('off', offScreen)],
+        },
+      ],
+      snackbarMessages: [],
+    }
+    const jb = createJbApi({
+      rootModel: { session },
+    } as unknown as PluginManager)
+    // the spacer alone reads as fitting; the model says 600 px over
+    expect(
+      (
+        await drained(
+          waitReady(5000, session as unknown as AbstractSessionModel),
+        )
+      ).fit,
+    ).toMatchObject({
+      verdict: 'overflows',
+      port: { windowPx: 700, contentPx: 1300 },
+    })
+    expect(await drained(jb.fitToWindow(5000))).toMatchObject({
+      fits: true,
+      overflowBefore: 600,
+      overflowAfter: 0,
+    })
+    expect(shown.height + offScreen.height + 200).toBeLessThanOrEqual(700)
+  })
+
   it('says when the floors are what is left', async () => {
     document.body.innerHTML = '<div data-app-phase="ready"></div>'
     const nearFloor = sized(50)

@@ -589,7 +589,7 @@ function fitOf(
 ) {
   const win = root.ownerDocument?.defaultView ?? window
   const windowHeight = win.innerHeight
-  const measured = overflow(root)
+  const measured = overflow(root, modelHeights(session))
   const containers = new Map(
     [
       ...root.querySelectorAll<HTMLElement>('[data-testid^="view-container-"]'),
@@ -665,9 +665,13 @@ function scrollerOf(container: Element) {
   const win = container.ownerDocument.defaultView ?? window
   for (let el = container.parentElement; el; el = el.parentElement) {
     const { overflowY } = win.getComputedStyle(el)
+    // a column holding an off-screen view's spacer is the port even while
+    // the spacer's short height lets it read as fitting: the model heights
+    // placeholderDeficit adds are what overflow it
     if (
       (overflowY === 'auto' || overflowY === 'scroll') &&
-      el.scrollHeight > el.clientHeight
+      (el.scrollHeight > el.clientHeight ||
+        el.querySelector('[data-view-placeholder="true"]'))
     ) {
       return el
     }
@@ -707,16 +711,67 @@ interface Measured {
   windowHeight: number
 }
 
-function overflowOf(root: ParentNode, scroller: Element | undefined): Measured {
+// Each open top-level view's model height, which a view off screen does not
+// draw at: see placeholderDeficit
+type ModelHeights = ReadonlyMap<string, number>
+
+function modelHeights(session: AbstractSessionModel): ModelHeights {
+  return new Map(
+    session.views.flatMap(view => {
+      const { height } = viewSelf(view)
+      return !view.minimized && typeof height === 'number'
+        ? [[view.id, height] as const]
+        : []
+    }),
+  )
+}
+
+/**
+ * The px the views off screen in a port are short of their model heights.
+ *
+ * A view that has not been on screen mounts no body, only a spacer
+ * (ViewContainer, useViewVisibility) at a height it remembered or estimated,
+ * and that spacer is what the port's scrollHeight counts. A long session read
+ * a fraction of its real overflow: three linear views of twelve tracks
+ * measured 734 px over where their models needed about 2,976, so the fit cut
+ * a quarter of what it had to and nine tracks stayed below the window.
+ */
+function placeholderDeficit(
+  root: ParentNode,
+  scroller: Element | undefined,
+  heights: ModelHeights,
+) {
+  let deficit = 0
+  for (const spacer of root.querySelectorAll<HTMLElement>(
+    '[data-view-placeholder="true"]',
+  )) {
+    const container = spacer.closest<HTMLElement>(
+      '[data-testid^="view-container-"]',
+    )
+    const id = container?.dataset.testid?.slice('view-container-'.length)
+    const height = id === undefined ? undefined : heights.get(id)
+    if (height !== undefined && scrollerOf(container!) === scroller) {
+      deficit += Math.max(0, height - spacer.getBoundingClientRect().height)
+    }
+  }
+  return Math.round(deficit)
+}
+
+function overflowOf(
+  root: ParentNode,
+  scroller: Element | undefined,
+  heights: ModelHeights = new Map(),
+): Measured {
+  const deficit = heights.size ? placeholderDeficit(root, scroller, heights) : 0
   if (scroller) {
     return {
-      pageHeight: scroller.scrollHeight - overscrollHeight(scroller),
+      pageHeight: scroller.scrollHeight - overscrollHeight(scroller) + deficit,
       windowHeight: scroller.clientHeight,
     }
   }
   const win = root.ownerDocument?.defaultView ?? window
   return {
-    pageHeight: win.document.documentElement.scrollHeight,
+    pageHeight: win.document.documentElement.scrollHeight + deficit,
     windowHeight: win.innerHeight,
   }
 }
@@ -726,12 +781,12 @@ function excessOf(measured: Measured) {
 }
 
 // The port that overflows most, which is what a single answer reports
-function overflow(root: ParentNode) {
+function overflow(root: ParentNode, heights?: ModelHeights) {
   return [...scrollPorts(root).keys()]
-    .map(scroller => overflowOf(root, scroller))
+    .map(scroller => overflowOf(root, scroller, heights))
     .reduce(
       (worst, m) => (excessOf(m) > excessOf(worst) ? m : worst),
-      overflowOf(root, undefined),
+      overflowOf(root, undefined, heights),
     )
 }
 
@@ -837,15 +892,16 @@ function shrinkables(views: AbstractViewModel[]): Shrinkable[] {
 }
 
 // Each laid-out view container's height, by view id. One that measures 0 is not
-// laid out (a hidden tab, or jsdom), and says nothing about a cut.
+// laid out (a hidden tab, or jsdom), and one holding a spacer for a body off
+// screen is not drawing the view: neither says anything about a cut.
 function containerHeights(root: ParentNode) {
   return new Map(
-    [
-      ...root.querySelectorAll<HTMLElement>('[data-testid^="view-container-"]'),
-    ].map(el => [
-      el.dataset.testid!.slice('view-container-'.length),
-      el.getBoundingClientRect().height,
-    ]),
+    [...root.querySelectorAll<HTMLElement>('[data-testid^="view-container-"]')]
+      .filter(el => !el.querySelector('[data-view-placeholder="true"]'))
+      .map(el => [
+        el.dataset.testid!.slice('view-container-'.length),
+        el.getBoundingClientRect().height,
+      ]),
   )
 }
 
@@ -894,7 +950,8 @@ async function fitToWindow(
   settleMs: number,
   { root = document, signal }: SettleScope = {},
 ) {
-  const before = overflow(root)
+  const viewHeights = () => modelHeights(session)
+  const before = overflow(root, viewHeights())
   const excess = excessOf(before)
   if (excess <= 0) {
     return { fits: true, ...before }
@@ -910,7 +967,7 @@ async function fitToWindow(
     : [{ scroller: undefined, views: session.views }]
   const boxesBefore = containerHeights(root)
   const cuts = groups.map(({ scroller, views }) => {
-    const portExcess = excessOf(overflowOf(root, scroller))
+    const portExcess = excessOf(overflowOf(root, scroller, viewHeights()))
     if (portExcess <= 0) {
       return { scroller, atFloor: false, shrunk: [] }
     }
@@ -947,10 +1004,10 @@ async function fitToWindow(
   // longer a scroller for `overflow` to find
   const remaining = cuts.map(c => ({
     atFloor: c.atFloor,
-    left: excessOf(overflowOf(root, c.scroller)),
+    left: excessOf(overflowOf(root, c.scroller, viewHeights())),
   }))
   const left = Math.max(
-    excessOf(overflowOf(root, undefined)),
+    excessOf(overflowOf(root, undefined, viewHeights())),
     ...remaining.map(r => r.left),
   )
   const atFloor = left > 0 && remaining.some(r => r.left > 0 && r.atFloor)
