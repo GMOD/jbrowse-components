@@ -119,6 +119,7 @@ On any gene the protein browser opens:
 - [](/docs/tutorials/genomes_proteins)
 - [](/docs/user_guides/highlights)
 - [](/docs/tutorials/protein_variants_met_exon14)
+- [](/docs/tutorials/protein_variants_btg2)
 
 ## External links
 

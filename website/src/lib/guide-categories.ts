@@ -172,6 +172,7 @@ export const TUTORIAL_ORDER = [
   'protein_variants_dog_myelopathy',
   'protein_variants_kras',
   'protein_variants_met_exon14',
+  'protein_variants_btg2',
   'gene_prediction_review',
   'protein_domains',
   'gene_density',

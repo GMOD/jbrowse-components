@@ -13,8 +13,9 @@ tutorial_subcategory: Variants on protein structures
 Some variants break a splice site without changing an amino acid; the cell then
 splices the exon out of the RNA, and the protein comes out shorter. In lung
 cancer, many different DNA changes around exon 14 of _MET_ all make the RNA join
-exon 13 straight to exon 15. Exon 14 encodes tyrosine 1003, which the enzyme CBL
-binds to mark the MET receptor for degradation
+exon 13 straight to exon 15. Exon 14 encodes tyrosine 1003 (numbered on
+NM_000245, the transcript this page opens; 1021 on the longer NM_001127500),
+which the enzyme CBL binds to mark the MET receptor for degradation
 ([Kong-Beltran et al. 2006](https://doi.org/10.1158/0008-5472.CAN-05-2749)). We
 look at reads from two lung cancer cell lines in the Cancer Cell Line
 Encyclopedia: NCI-H596, which skips the exon, and EBC-1, which keeps it. We:

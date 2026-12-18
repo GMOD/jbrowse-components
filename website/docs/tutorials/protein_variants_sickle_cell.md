@@ -27,6 +27,8 @@ changes, in a crystal structure of sickle hemoglobin. We:
   rows by genotype at rs334
 - color the genome, the alignment and the structure by the alignment's protein
   domains
+- paste in an alignment of _HBB_ with its four paralogs from the same locus, and
+  read the pocket residue where fetal hemoglobin differs
 
 ## Prerequisites
 
@@ -212,13 +214,61 @@ The figure's callouts add two details:
 - Glu6 sits on the protein's surface, outside the heme-binding and
   tetramer-interface sites that the alignment and the domain track mark[^domain]
 - on the structure, valine 6 of the second tetramer's chain H fills a pocket of
-  Phe85 and Leu88 on the first tetramer's chain B
+  Phe85 and Leu88 on the first tetramer's chain B, numbered like Glu6 on the
+  mature chain (transcript residues 86 and 89)
 
 [^domain]:
     The Hb-beta-like domain, NCBI's cd08925, starts at the transcript's residue
     8, one past the sickle residue. In 2HBS, helix A runs from Thr4, so Glu6
     sits inside the globin fold; the bar's start marks where cd08925's model
     begins.
+
+## Compare HBB with its paralogs at the pocket
+
+The genes around _HBB_ on chr11 are its paralogs, switched on in turn through
+development: _HBE1_ in the embryo, _HBG2_ and _HBG1_ in the fetus, and _HBD_
+beside _HBB_ in the adult. Their chains are all 147 residues and align without
+gaps, so this alignment needs no aligner. It lists them in the locus's order:
+
+```text
+>HBE1_epsilon
+MVHFTAEEKAAVTSLWSKMNVEEAGGEALGRLLVVYPWTQRFFDSFGNLSSPSAILGNPKVKAHGKKVLTSFGD
+AIKNMDNLKPAFAKLSELHCDKLHVDPENFKLLGNVMVIILATHFGKEFTPEVQAAWQKLVSAVAIALAHKYH
+>HBG2_gamma
+MGHFTEEDKATITSLWGKVNVEDAGGETLGRLLVVYPWTQRFFDSFGNLSSASAIMGNPKVKAHGKKVLTSLGD
+AIKHLDDLKGTFAQLSELHCDKLHVDPENFKLLGNVLVTVLAIHFGKEFTPEVQASWQKMVTGVASALSSRYH
+>HBG1_gamma
+MGHFTEEDKATITSLWGKVNVEDAGGETLGRLLVVYPWTQRFFDSFGNLSSASAIMGNPKVKAHGKKVLTSLGD
+ATKHLDDLKGTFAQLSELHCDKLHVDPENFKLLGNVLVTVLAIHFGKEFTPEVQASWQKMVTAVASALSSRYH
+>HBD_delta
+MVHLTPEEKTAVNALWGKVNVDAVGGEALGRLLVVYPWTQRFFESFGDLSSPDAVMGNPKVKAHGKKVLGAFSD
+GLAHLDNLKGTFSQLSELHCDKLHVDPENFRLLGNVLVCVLARNFGKEFTPQMQAAYQKVVAGVANALAHKYH
+>HBB_beta
+MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSD
+GLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH
+```
+
+Open it beside the genome view, linked to _HBB_ like the ortholog alignment:
+
+- right-click the _HBB_ transcript, choose **Launch → MSA view...** and open the
+  **Manual upload** tab
+- pick **Paste text**, paste the alignment above into **Alignment**, check that
+  **MSA row matching the selected transcript** is `HBB_beta`, and press
+  **Submit**
+- pick **Use as reference row** on the `HBB_beta` tip
+- type `chr11:5226956-5227046[rev] chr11:5226600-5226660[rev]` into the location
+  box, which puts codon 88, mature Thr87 between the pocket's Phe85 and Leu88,
+  beside codon 7
+- highlight codon 88 as you did codon 7 and label it `T87`, then hover it
+
+<Figure src="/img/protein/hbb_paralogs.png" caption="HBB codons 7 and 88 above HBB and its four paralogs, and 2HBS. At column 88 both γ chains and δ carry Gln where β has Thr87, beside the pocket that Val6 of the next tetramer docks into." />
+
+Fetal hemoglobin, two γ chains with two α, joins sickle fibers poorly, and Gln87
+is one of the residues responsible
+([Nagel et al. 1979](https://doi.org/10.1073/pnas.76.2.670)). The gene therapies
+for sickle cell disease and β-thalassemia built on the LentiGlobin vector add a
+β-globin carrying T87Q, the γ residue at this position
+([Pawliuk et al. 2001](https://doi.org/10.1126/science.1065373)).
 
 ## Run the same steps on your own gene
 
@@ -260,5 +310,9 @@ Each step on this page works on any gene the protein browser opens:
   [The high resolution crystal structure of deoxyhemoglobin S](https://doi.org/10.1006/jmbi.1997.1279)
 - Byrska-Bishop et al. (2022).
   [High-coverage whole-genome sequencing of the expanded 1000 Genomes Project cohort including 602 trios](https://doi.org/10.1016/j.cell.2022.08.004)
+- Nagel et al. (1979).
+  [Structural bases of the inhibitory effects of hemoglobin F and hemoglobin A2 on the polymerization of hemoglobin S](https://doi.org/10.1073/pnas.76.2.670)
+- Pawliuk et al. (2001).
+  [Correction of sickle cell disease in transgenic mouse models by gene therapy](https://doi.org/10.1126/science.1065373)
 - Sollis et al. (2023).
   [The NHGRI-EBI GWAS Catalog: knowledgebase and deposition resource](https://doi.org/10.1093/nar/gkac1010)

@@ -304,6 +304,62 @@ function hbbSession({
   )
 }
 
+// The five beta-like globins of the chr11 locus in their genome order, as the
+// page's paste-in fence gives them. All are 147 residues and align without
+// gaps. Column 88 (mature residue 87): Thr in beta, Gln in both gammas and
+// delta, Lys in epsilon. Column 7 (mature Glu6): Glu in all five.
+const HBB_PARALOGS = [
+  '>HBE1_epsilon',
+  'MVHFTAEEKAAVTSLWSKMNVEEAGGEALGRLLVVYPWTQRFFDSFGNLSSPSAILGNPKVKAHGKKVLTSFGD',
+  'AIKNMDNLKPAFAKLSELHCDKLHVDPENFKLLGNVMVIILATHFGKEFTPEVQAAWQKLVSAVAIALAHKYH',
+  '>HBG2_gamma',
+  'MGHFTEEDKATITSLWGKVNVEDAGGETLGRLLVVYPWTQRFFDSFGNLSSASAIMGNPKVKAHGKKVLTSLGD',
+  'AIKHLDDLKGTFAQLSELHCDKLHVDPENFKLLGNVLVTVLAIHFGKEFTPEVQASWQKMVTGVASALSSRYH',
+  '>HBG1_gamma',
+  'MGHFTEEDKATITSLWGKVNVEDAGGETLGRLLVVYPWTQRFFDSFGNLSSASAIMGNPKVKAHGKKVLTSLGD',
+  'ATKHLDDLKGTFAQLSELHCDKLHVDPENFKLLGNVLVTVLAIHFGKEFTPEVQASWQKMVTAVASALSSRYH',
+  '>HBD_delta',
+  'MVHLTPEEKTAVNALWGKVNVDAVGGEALGRLLVVYPWTQRFFESFGDLSSPDAVMGNPKVKAHGKKVLGAFSD',
+  'GLAHLDNLKGTFSQLSELHCDKLHVDPENFRLLGNVLVCVLARNFGKEFTPQMQAAYQKVVAGVANALAHKYH',
+  '>HBB_beta',
+  'MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSD',
+  'GLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH',
+].join('\n')
+// codon 88 on the genome, mature Thr87 on the structure
+const T87 = {
+  assemblyName: 'hg38',
+  refName: 'chr11',
+  start: 5226627,
+  end: 5226630,
+  label: 'T87',
+}
+const HBB_CODON_88 = 'chr11:5226600-5226660[rev]'
+const HBB_T87 = 'chr11:5,226,629'
+
+function hbbParalogSession() {
+  const session = structuredClone(HBB_SESSION)
+  session.highlights = [E6V, T87]
+  const msa = session.views[1]!
+  delete msa.orthologParams
+  msa.data = { msa: HBB_PARALOGS }
+  msa.querySeqName = 'HBB_beta'
+  msa.relativeTo = 'HBB_beta'
+  session.views[2]!.encoding = MAPPED_CHAIN
+  return linkedSession(
+    session,
+    decodeURIComponent(UCSC_HG38_CONFIG),
+    'HBB and its paralogs',
+    // columns 70 to 100, narrow enough for the letters to draw
+    { row: 'HBB_beta', start: 70, end: 100 },
+    {
+      loc: `${HBB_CODON_7} ${HBB_CODON_88}`,
+      tracks: [HBB_GENE_TRACK],
+      msaHeight: 225,
+      hideTracks: ['property-conservation'],
+    },
+  )
+}
+
 const HBB_FONT_SIZE = 23
 const SICKLE_CODON = 'The sickle-cell change: GAG to GTG'
 const SICKLE_CARRIERS = 'Sickle allele: carriers nearly all have one copy'
@@ -436,6 +492,17 @@ function hoverCodon(loc: string) {
   ]
 }
 
+// hoverCodon, waiting on the app rather than a fixed delay
+function hoverCodonSettled(loc: string) {
+  return [
+    { type: 'click' as const, selector: 'button[title="Reset Zoom"]' },
+    PARK_CURSOR,
+    { type: 'waitForAppSettled' as const },
+    { type: 'hover' as const, anchor: { trackId: HG38_GENES, loc } },
+    { type: 'waitForAppSettled' as const },
+  ]
+}
+
 // `grow` adds px to the domain track so every site's row shows.
 const domainTrackTestid = (gene: string) =>
   `trackRenderingContainer-lgv-${gene}-msaview-domains-msa-${gene}`
@@ -525,6 +592,30 @@ const KRAS_G12_WINDOW = 'chr12:25245320-25245380[rev]'
 const KRAS_DOMAIN_WINDOWS =
   'chr12:25245328-25245372[rev] chr12:25227320-25227364[rev]'
 const KRAS_G12 = 'chr12:25,245,350'
+
+// BTG2 NM_006763.3, plus strand: codons 80 (AGG) and 141 (GTG) both sit in
+// exon 2. In the protein browser's 101-row ortholog alignment, the 11
+// anthropoid primates carry R80 and V141 and 70 rows, tarsier, galago and
+// flying lemur among them, carry K80 and M141. AlphaFold pLDDT at 141 is 50.
+const BTG2: HotspotGene = {
+  // 30 species, as the page's Rows to align step asks, at the default 14px
+  // row fit the pane with no scrolling inside it, and a residue scheme keeps K and M legible against the dots
+  session: (() => {
+    const session = readSession('protein_browser_btg2.session.json')
+    const msa = session.views[1]!
+    msa.rowHeight = 14
+    msa.colorSchemeName = 'clustalx_protein_dynamic'
+    ;(msa.orthologParams as { maxSpecies: number }).maxSpecies = 30
+    return session
+  })(),
+  gene: 'BTG2',
+  hotspots: [
+    { label: 'R80', refName: 'chr1', start: 203307198, end: 203307201 },
+    { label: 'V141', refName: 'chr1', start: 203307381, end: 203307384 },
+  ],
+}
+const BTG2_WINDOW = 'chr1:203307180-203307400'
+const BTG2_V141 = 'chr1:203,307,383'
 
 // The grant renewal's figure (grant_callout_sizes.ts) starts from the
 // three-view 1000 Genomes capture the tutorial used to show.
@@ -651,6 +742,29 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         anchor: { residue: 'H:6' },
         dx: 120,
         dy: 230,
+      },
+    ],
+  },
+  {
+    // five rows, so the alignment pane stays short and the structure keeps
+    // its room
+    mode: 'url',
+    name: 'protein/hbb_paralogs',
+    url: hbbParalogSession(),
+    ...READY,
+    viewportWidth: 1600,
+    viewportHeight: 900,
+    actions: hoverCodonSettled(HBB_T87),
+    annotations: [
+      {
+        type: 'text',
+        text: 'Thr87, beside the pocket Val6 docks into',
+        fontSize: HBB_FONT_SIZE,
+        maxWidth: 300,
+        leader: true,
+        anchor: { residue: 'B:87' },
+        dx: -380,
+        dy: 200,
       },
     ],
   },
@@ -881,6 +995,41 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         dy: 90,
       },
       residueCallout('Switch II on 6OIM', 'A:65', 150, 330),
+    ],
+  },
+  {
+    // One figure, kept to the gene, ClinVar, the alignment and the model:
+    // the reference row turns every residue matching human into a dot, so
+    // the primate rows read as dots at both columns and the rest as K and M.
+    mode: 'url',
+    name: 'protein/btg2_v141m',
+    url: hotspotSession(
+      BTG2,
+      { start: 72, end: 150 },
+      {
+        loc: BTG2_WINDOW,
+        tracks: [
+          HG38_GENE_TRACK,
+          { ...CLINVAR_TRACK, height: 60, legend: { show: false } },
+        ],
+        msaHeight: 720,
+        proteinColor: { field: 'plddt' },
+      },
+    ),
+    ...READY,
+    viewportWidth: 1600,
+    viewportHeight: 1100,
+    actions: hoverCodonSettled(BTG2_V141),
+    annotations: [
+      {
+        ...residueCallout(
+          'Val141, in the low-confidence tail',
+          'A:141',
+          -60,
+          200,
+        ),
+        maxWidth: 240,
+      },
     ],
   },
 ]

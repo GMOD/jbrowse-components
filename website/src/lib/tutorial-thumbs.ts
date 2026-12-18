@@ -348,6 +348,14 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0.62, 0.98],
     position: 'center',
   },
+  protein_variants_btg2: {
+    src: 'protein/btg2_v141m.png',
+    caption:
+      'BTG2 codons 80 and 141 in the gene, an ortholog alignment and the AlphaFold model.',
+    band: [0.4, 0.85],
+    xband: [0.62, 0.98],
+    position: 'center',
+  },
   protein_variants_met_exon14: {
     // panel A's DNA reads and junction arcs, where the skip shows
     src: 'protein/met_ex14.png',
