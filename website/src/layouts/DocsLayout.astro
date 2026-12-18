@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content'
 
-import SidebarLayout from './SidebarLayout.astro'
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import CopyMarkdown from '../components/CopyMarkdown.astro'
 import DocsSidebarNav from '../components/DocsSidebarNav.astro'
@@ -11,6 +10,7 @@ import { entrySlug } from '../lib/docs-sidebar.ts'
 import { renderMarkdown } from '../lib/markdown.ts'
 import { tutorialBetaNotice } from '../lib/tutorial-beta-notice.ts'
 import prose from '../styles/prose.module.css'
+import SidebarLayout from './SidebarLayout.astro'
 
 import type { TocItem } from '../lib/rehype-collect-toc.ts'
 import type { VideoRef } from '../lib/remark-video.ts'

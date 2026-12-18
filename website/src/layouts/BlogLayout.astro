@@ -1,10 +1,11 @@
 ---
 import { getCollection } from 'astro:content'
 
-import SidebarLayout from './SidebarLayout.astro'
 import TableOfContents from '../components/TableOfContents.astro'
 import { baseUrl } from '../lib/base-url.ts'
 import { blogPath } from '../lib/blog-path.ts'
+import SidebarLayout from './SidebarLayout.astro'
+
 import type { TocItem } from '../lib/rehype-collect-toc.ts'
 
 interface Props {

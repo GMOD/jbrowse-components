@@ -1,12 +1,12 @@
 ---
 import { getCollection } from 'astro:content'
 
-import SidebarItem from './SidebarItem.astro'
 import { baseUrl } from '../lib/base-url.ts'
 import {
   buildSearchCategoryMap,
   buildSiteSidebar,
 } from '../lib/docs-sidebar.ts'
+import SidebarItem from './SidebarItem.astro'
 
 interface Props {
   currentSlug: string

@@ -29,10 +29,10 @@ import SearchBox from '../components/SearchBox.astro'
 import SpecDialog from '../components/SpecDialog.astro'
 import TabMemory from '../components/TabMemory.astro'
 import VideoOverlay from '../components/VideoOverlay.astro'
-import styles from './BaseLayout.module.css'
 import { baseUrl } from '../lib/base-url.ts'
 import { navLinks } from '../lib/nav.ts'
 import { newsletterApiUrl } from '../lib/newsletter.ts'
+import styles from './BaseLayout.module.css'
 
 interface Props {
   title?: string
@@ -248,7 +248,7 @@ const analytics = import.meta.env.PROD && baseUrl === '/jb2'
       </button>
     </nav>
 
-    <main id="main-content" style="flex:1">
+    <main id="main-content" style="flex: 1">
       <slot />
     </main>
 
