@@ -681,8 +681,11 @@ return jb.waitReady()
 
 ## Fit everything in the window
 
-The settle reports `offscreen` when the session is taller than the window.
-`jb.fitToWindow` spends that overflow across every display, synteny band and
+The settle's `fit` names what a viewport screenshot does not show: views past
+the window (`clipped`), rows scrolled inside a track (`deep`) and features,
+records or lanes left out (`cut`), each with a `do` to paste. Sub-pixel rows are
+listed as `overplotted`, for information. Work down three steps. First fit:
+`jb.fitToWindow` spends the overflow across every display, synteny band and
 dotplot in proportion to the headroom each has above its floor:
 
 ```js
@@ -692,9 +695,12 @@ for (const t of jb.session.views[0].tracks) {
 return jb.fitToWindow()
 ```
 
-`jb.fitToWindow()` returns `fits`, the overflow before and after, each cut as
-`{ what, from, to }`, and a note when every shrinkable thing is at its floor,
-which is when hiding a track or a `fullPage` screenshot is the answer.
+`jb.fitToWindow()` returns `fits`, the overflow before and after, and each cut
+as `{ what, from, to }`, with `asked` when a view kept more than was asked.
+Second, summarize: when everything is at its floor, `fit.verdict` is
+`cannotFit`, and its `do` collapses the tallest track; `heightMode: 'fit'`
+summarizes a deep feature track. A `fullPage` screenshot comes last, since it
+cannot see rows scrolled inside a track.
 
 ## Side by side
 

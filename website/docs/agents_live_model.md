@@ -100,8 +100,9 @@ Reading:
   Beside `settled` it returns `notifications` (error toasts), `notReady` (views
   failed or `initializing`, tracks settled without drawing (`phase`) or drawn
   around config (`notices`), views working around a failed step (`notices`)),
-  `offscreen` (views taller than the window), `drawer` and `dialog`. Check this
-  report, since these fields raise no toast.
+  `fit` (what a viewport screenshot does not show: views past the window, rows
+  scrolled inside a track, content left out, each with a `do` to paste),
+  `drawer` and `dialog`. Check this report, since these fields raise no toast.
 
 The foundations:
 
@@ -168,11 +169,12 @@ return 'started'
 - Long synchronous loops block the UI thread; chunk big work with
   `await new Promise(r => setTimeout(r))`.
 - Screenshot when the change is visual and whenever the settle reports
-  `notReady` or `offscreen`; for show, hide, reorder, navigate and fit, the
-  settle plus `jb.sessionSummary()` verifies. Read any image you take.
-- Whether it all fits is arithmetic: `jb.sessionSummary()` reports each view's
-  and display's `height`. A window capture cuts off a taller session;
-  `screenshot` takes `fullPage: true`, `selector`
+  `notReady`; for show, hide, reorder, navigate and fit, the settle plus
+  `jb.sessionSummary()` verifies. Read any image you take.
+- When the settle reports `fit`, fit first (`jb.fitToWindow()`), then summarize
+  (`heightMode: 'fit'`, collapse a track). `screenshot` takes `fullPage: true`
+  as the last resort: it shows a view below the window, never rows scrolled
+  inside a track. It also takes a `selector`
   (`[data-testid="view-container-<view.id>"]`) or a measured `rect`.
 
 ## Deep dives
