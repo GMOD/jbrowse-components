@@ -5,7 +5,7 @@ const pixelGif = 'R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='
 
 export function errorResponse(message) {
   return {
-    statusCode: '400',
+    statusCode: 400,
     body: message,
     headers: { 'Content-Type': 'application/json', ...cors },
   }
@@ -14,12 +14,12 @@ export function errorResponse(message) {
 export function pingResponse(product) {
   return product === 'jb1'
     ? {
-        statusCode: '200',
+        statusCode: 200,
         body: pixelGif,
         isBase64Encoded: true,
         headers: { 'Content-Type': 'image/gif', ...cors },
       }
-    : { statusCode: '204', headers: cors }
+    : { statusCode: 204, headers: cors }
 }
 
 function lowerCased(headers) {
@@ -42,6 +42,17 @@ function takeCounts(stats, prefix) {
   return counts
 }
 
+// The page address up to its query string or fragment. A query can carry a
+// config URL or a share link's password, and JBrowse keeps its own state in
+// the hash, so the path is all analytics keeps.
+function withoutQuery(referer) {
+  if (!referer) {
+    return null
+  }
+  const end = referer.search(/[?#]/)
+  return end === -1 ? referer : referer.slice(0, end)
+}
+
 function refererHost(referer) {
   if (!referer || !URL.canParse(referer)) {
     return null
@@ -57,9 +68,12 @@ export function buildStats(event, now = Date.now()) {
   delete stats.jb2
 
   stats.timestamp = now
-  stats.remoteAddress = headers['x-forwarded-for'] || null
+  stats.remoteAddress =
+    headers['x-forwarded-for'] ||
+    event.requestContext?.identity?.sourceIp ||
+    null
   stats.userAgent = headers['user-agent'] || null
-  stats.referer = headers.referer || null
+  stats.referer = withoutQuery(headers.referer)
   stats.acceptLanguage = headers['accept-language'] || null
   stats.acceptCharset = headers['accept-charset'] || null
   stats.host = refererHost(stats.referer)
