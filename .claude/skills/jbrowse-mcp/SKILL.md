@@ -45,10 +45,14 @@ with model actions (`jb.session.setName`, `jb.session.closeView(view.id)`,
 one view and `jb.addTrack({ location })` adds a file. Read `notReady` in the
 settle result after every change — a wrong trackId, an empty region or a dropped
 settings key all render as a plausible browser with something quietly missing.
-`screenshot` when the change is visual or the settle reports `notReady` or
-`offscreen`, and actually read the image; for show/hide/reorder/navigate/fit the
-settle plus `jb.sessionSummary()` verifies it far cheaper. Verify data claims
-with `jb.getFeatures`, never from the picture.
+`screenshot` when the change is visual or the settle reports `notReady`, and
+actually read the image; for show/hide/reorder/navigate/fit the settle plus
+`jb.sessionSummary()` verifies it far cheaper. The settle's `fit` names what a
+viewport screenshot misses (views past the window, rows scrolled inside a track,
+features left out), each with a `do` to paste. Fit first (`jb.fitToWindow()`),
+then summarize (`heightMode: 'fit'`, collapse a track); a `fullPage` screenshot
+is the last resort, since it cannot see rows scrolled inside a track. Verify
+data claims with `jb.getFeatures`, never from the picture.
 
 ## JBrowse Web
 
