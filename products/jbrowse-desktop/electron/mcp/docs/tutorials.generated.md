@@ -877,6 +877,15 @@ Page: https://jbrowse.org/jb2/docs/tutorials/protein_domains/
 - https://jbrowse.org/demos/protein_domains/pfam.gff3.gz
 - https://jbrowse.org/hubs/genark/GCF/003/254/395/GCF_003254395.2/config.json
 
+## Variants on protein structures part 5: a human disease allele that most mammals carry
+
+Open BTG2 on codon 141, where a human missense change reported in disease is the normal residue of most other mammals, and find the second residue that changed with it on the branch leading to monkeys and apes
+
+Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_btg2/
+
+- https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb
+- https://jbrowse.org/ucsc/hg38/config.json
+
 ## Variants on protein structures part 2: degenerative myelopathy in dogs
 
 Open dog SOD1 on codon 40 beside a crystal structure of the E40K protein that causes degenerative myelopathy, then draw the Dog10K callset's genotypes under the gene, one row per animal

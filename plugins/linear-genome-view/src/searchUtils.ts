@@ -673,7 +673,9 @@ function clearSearchHighlights(model: LinearGenomeViewModel) {
         'clearSearchHighlight' in display &&
         typeof display.clearSearchHighlight === 'function'
       ) {
-        display.clearSearchHighlight()
+        ;(
+          display as { clearSearchHighlight: () => void }
+        ).clearSearchHighlight()
       }
     }
   }

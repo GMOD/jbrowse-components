@@ -185,6 +185,7 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/protein_variants_dog_myelopathy)
 - [](/docs/tutorials/protein_variants_kras)
 - [](/docs/tutorials/protein_variants_met_exon14)
+- [](/docs/tutorials/protein_variants_btg2)
 
 ### Genes & annotation
 
