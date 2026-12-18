@@ -595,6 +595,19 @@ function fitOf(
       ...root.querySelectorAll<HTMLElement>('[data-testid^="view-container-"]'),
     ].map(el => [el.dataset.testid!.slice('view-container-'.length), el]),
   )
+  // Only a view with no tracks of its own, a plugin view, is scanned: a
+  // linear view's tracks scroll virtually and its model says so, while its
+  // native boxes (the pinned-tracks block, a floating legend) are chrome.
+  // It also keeps the scan off the largest DOM trees in the app.
+  const pluginViewIds = new Set(
+    session.views
+      .filter(
+        v =>
+          !v.minimized &&
+          typeof (v as { getTrack?: unknown }).getTrack !== 'function',
+      )
+      .map(v => v.id),
+  )
   const clipped = openViews(session).flatMap(view => {
     const rect = containers.get(view.id)?.getBoundingClientRect()
     return rect && (rect.top < 0 || rect.bottom > windowHeight)
@@ -618,7 +631,7 @@ function fitOf(
         : undefined,
     clipped,
     scrollBoxes: [...containers].flatMap(([viewId, el]) => {
-      const box = innerScrollBox(el)
+      const box = pluginViewIds.has(viewId) ? innerScrollBox(el) : undefined
       return box ? [{ viewId, ...box }] : []
     }),
     shownViewIds: containers.size ? new Set(containers.keys()) : undefined,
@@ -626,8 +639,7 @@ function fitOf(
   })
 }
 
-// A plugin view's own native scroll box, the deepest-hidden one. A track's
-// scroll is virtual and shows in no box, so a linear view finds none.
+// A plugin view's own native scroll box, the deepest-hidden one
 function innerScrollBox(container: HTMLElement) {
   const win = container.ownerDocument.defaultView ?? window
   let best: { shownPx: number; contentPx: number } | undefined

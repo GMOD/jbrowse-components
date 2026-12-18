@@ -243,6 +243,39 @@ describe('waitReady', () => {
     })
   })
 
+  // A linear view's native boxes (the pinned-tracks block, a floating legend)
+  // are chrome, and its tracks' scroll is in the model; only a plugin view's
+  // own scroll box is read off the DOM
+  it("names a plugin view's own scroll box, and not a linear view's", async () => {
+    document.body.innerHTML = `<div data-app-phase="ready"></div>
+      <div data-testid="view-container-lgv"><div class="box" style="overflow-y: auto"></div></div>
+      <div data-testid="view-container-p"><div class="box" style="overflow-y: auto"></div></div>`
+    for (const box of document.querySelectorAll('.box')) {
+      Object.defineProperties(box, {
+        scrollHeight: { configurable: true, value: 500 },
+        clientHeight: { configurable: true, value: 200 },
+      })
+    }
+    const views = {
+      views: [
+        { id: 'lgv', getTrack: () => undefined, ownViews: [], ownTracks: [] },
+        {
+          id: 'p',
+          height: 200,
+          setHeight: () => {},
+          ownViews: [],
+          ownTracks: [],
+        },
+      ],
+      snackbarMessages: [],
+    } as unknown as AbstractSessionModel
+    expect((await drained(waitReady(5000, views))).fit).toEqual({
+      verdict: 'hides',
+      do: 'jb.session.views[1].setHeight(500)',
+      hidden: [{ viewId: 'p', why: 'deep', shownPx: 200, contentPx: 500 }],
+    })
+  })
+
   // A view whose assembly was never found paints its error in place of a
   // genome and raises no toast; it used to hold the app "loading" for good, so
   // every settle answered false with nothing said.
