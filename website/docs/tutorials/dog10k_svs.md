@@ -271,7 +271,10 @@ A 14.9 kb duplication (`DUP`) at chr6:47,375,677 in the Michigan Manta callset
 spans the pancreatic amylase gene _AMY2B_ end to end. Extra copies help dogs
 digest starch, a change
 [Axelsson et al. (2013)](https://doi.org/10.1038/nature11837) tied to
-domestication.
+domestication. The
+[dog pangenome page](https://genomes.jbrowse.org/pangenomes/dog/) opens the same
+locus in whole dog and wolf assemblies, where each extra copy lengthens a
+haplotype by about 15 kb.
 
 A 223 bp SINE (short interspersed nuclear element) insertion in pancreatic
 ribonuclease (_RNASE1_) sits at chr15:18,164,072 in the Zenodo Paragraph set.
@@ -581,6 +584,12 @@ Open `chr18:48,869,000-48,871,300` with the genes and both read tracks, and
 group the carrier's reads with **Group by → Split reads**:
 
 <Figure caption="Reads at FGF4 from a retrogene carrier (top) and a non-carrier (bottom). The carrier's reads split at the exon ends and jump the introns, as reads from an intronless copy must; the non-carrier's run straight through the gene." src="/img/dog10k-fgf4-reads.png" />
+
+The reads show the retrogene only at its parent gene. The
+[dog pangenome page](https://genomes.jbrowse.org/pangenomes/dog/) shows each
+insertion at its own site, chr18:20.72 Mb and chr12:33.93 Mb, in the long-read
+assemblies that carry it: a Cairn terrier and a mixed-breed dog on chromosome
+18, and a beagle on chromosome 12.
 
 ## Reproduce it end to end
 
