@@ -883,11 +883,11 @@ function unshrunkViews(
  * Shrink what is open until the session fits the window, and say what moved.
  *
  * Every filmed take spent two to five screenshot rounds on this by hand: the
- * settle reported the session past the window, the agent guessed which heights to cut and by
- * how much, and looked again. The overflow is arithmetic the settle already
- * does; this spends it across every display, band and dotplot in proportion to
- * the headroom each has above the floor, so tall tracks give up the most and
- * nothing goes below readable.
+ * settle reported the session past the window, the agent guessed which
+ * heights to cut and by how much, and looked again. The overflow is arithmetic
+ * the settle already does; this spends it across every display, band and
+ * dotplot in proportion to the headroom each has above the floor, so tall
+ * tracks give up the most and nothing goes below readable.
  */
 async function fitToWindow(
   session: AbstractSessionModel,

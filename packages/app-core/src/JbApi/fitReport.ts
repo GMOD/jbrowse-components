@@ -136,7 +136,8 @@ function familyOf(d: Display): Family {
   // 100 reads at ctgA:1000-5000 seen from ctgA:7001-10000 read 695 px
   // scrollable with no read on screen. In once depth counts on-screen reads.
   // Hi-C and LD clip on purpose (a triangle cut at the track's foot), and a
-  // synteny or dotplot display has no rows to hide.
+  // synteny or dotplot display has no rows to hide. LGVSyntenyDisplay is
+  // built on the alignments display, its scroll extent with it.
   if (/Alignments|Hic|^LD|Synteny|Dotplot/.test(type)) {
     return type === 'MultiWaySyntenyDisplay' ? 'multiway' : undefined
   }
@@ -260,13 +261,27 @@ function probe(d: Display, track: string | undefined): Probe {
       return { hidden: [], rowsPerPx: rowsPerPx(d.effectiveRowHeight, d.nrow) }
     case 'multiway': {
       const lanes = num(d.lanesPastCapacity)
+      const shown = Array.isArray(d.rowAssemblies) ? d.rowAssemblies.length : 0
       const height = num(d.height)
       const grow = `setHeight(${Math.round(height + num(d.scrollableHeight))})`
       return {
         hidden: [
           ...deepRows(d, display, grow),
           ...(lanes
-            ? [{ why: 'cut' as const, count: lanes, unit: 'lanes' }]
+            ? [
+                {
+                  why: 'cut' as const,
+                  count: lanes,
+                  unit: 'lanes',
+                  // the lanes it draws scale with its height, so the height
+                  // that holds them all is about the same share larger
+                  ...(display && shown
+                    ? {
+                        do: `${display}.setHeight(${Math.ceil((height * (shown + lanes)) / shown)})`,
+                      }
+                    : {}),
+                },
+              ]
             : []),
         ],
       }

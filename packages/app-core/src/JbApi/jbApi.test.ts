@@ -2185,6 +2185,7 @@ describe('fitReport', () => {
               height: 200,
               scrollableHeight: 300,
               lanesPastCapacity: 5,
+              rowAssemblies: ['a', 'b', 'c', 'd'],
             },
           ]),
         ],
@@ -2201,7 +2202,14 @@ describe('fitReport', () => {
           shownPx: 200,
           contentPx: 500,
         },
-        { viewId: 'v', trackId: 'mw', why: 'cut', count: 5, unit: 'lanes' },
+        {
+          viewId: 'v',
+          trackId: 'mw',
+          why: 'cut',
+          count: 5,
+          unit: 'lanes',
+          do: "jb.session.views[0].getTrack('mw').activeDisplay.setHeight(450)",
+        },
       ],
     })
   })
