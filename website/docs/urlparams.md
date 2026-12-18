@@ -81,10 +81,9 @@ One linear genome view, from a handful of parameters:
   beside the sequences it derives from. The location box displays the same form
   once a view holds more than one region, so what you copy out of it pastes back
   into a URL.
-- Several gene names, or names mixed with locstrings, open the same way. Each
-  name must match exactly. If one does not, or names several places, the whole
-  text is searched as one phrase; if that finds nothing too, the rest open and a
-  warning names what was skipped.
+- Several gene names, or names mixed with locstrings, open the same way; see
+  [the search box](/docs/user_guides/basic_usage#using-the-location-search-box)
+  for how a list resolves.
 - `&loc=` and `&assembly=` start a fresh session, ignoring the config's
   `defaultSession`;
   [`&extendSession=true`](#navigating-within-the-default-session) navigates that
