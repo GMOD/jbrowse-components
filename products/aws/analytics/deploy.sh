@@ -21,8 +21,6 @@ output() {
 BUNDLE="$(mktemp -d)/function.zip"
 zip -q -j "$BUNDLE" index.mjs stats.mjs
 
-# The old code needs the nodejs12.x runtime and the new code needs nodejs24.x,
-# so pings fail for the few seconds between these two updates.
 aws lambda update-function-configuration \
   --function-name "$FUNCTION" \
   --region "$REGION" \
