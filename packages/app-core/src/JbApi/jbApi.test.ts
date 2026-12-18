@@ -1898,7 +1898,7 @@ describe('fitReport', () => {
     ).toBeUndefined()
   })
 
-  it('names a scrolled feature row at any px, and what fit mode dropped', () => {
+  it('names a scrolled feature row at any px, and features the layout left out, but not what fit mode summarized', () => {
     expect(
       fitReport(
         [
@@ -1942,12 +1942,6 @@ describe('fitReport', () => {
           why: 'cut',
           count: 3,
           unit: 'features',
-        },
-        {
-          viewId: 'v',
-          trackId: 'fitted',
-          why: 'cut',
-          what: 'names hidden (taller track shows more)',
         },
       ],
     })

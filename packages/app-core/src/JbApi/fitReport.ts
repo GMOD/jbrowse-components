@@ -23,10 +23,9 @@ export interface HiddenItem {
   // clipped and deep: the px on screen and the px there are
   shownPx?: number
   contentPx?: number
-  // cut: how many of `unit` were left out, or `what` names what was dropped
+  // cut: how many of `unit` were left out
   count?: number
   unit?: string
-  what?: string
   why: 'clipped' | 'deep' | 'cut'
   pinned?: true
   do?: string
@@ -192,13 +191,10 @@ function probe(d: Display, track: string | undefined): Probe {
       const shownPx = num(d.height)
       const hiddenPx = num(d.scrollableHeight)
       const truncated = num(d.truncatedFeatureCount)
-      // Fit, the default, gives up labels and squeezes before it scrolls, so
-      // its loss is what it dropped; fixed and grow scroll, and any px of a
-      // feature stack is a real row of features
-      const fitNote =
-        d.heightMode === 'fit' && typeof d.fitNote === 'string'
-          ? d.fitNote
-          : undefined
+      // Fixed and grow scroll, and any px of a feature stack is a real row of
+      // features. Fit, the default, gives up labels and squeezes first, which
+      // is the summary the guidance asks for, not content hidden: reported, it
+      // called every ordinary gene track "hides", and its own `do` led back
       return {
         hidden: [
           ...(d.heightMode !== 'fit' && hiddenPx > 0
@@ -218,7 +214,6 @@ function probe(d: Display, track: string | undefined): Probe {
           ...(truncated
             ? [{ why: 'cut' as const, count: truncated, unit: 'features' }]
             : []),
-          ...(fitNote ? [{ why: 'cut' as const, what: fitNote }] : []),
         ],
       }
     }
