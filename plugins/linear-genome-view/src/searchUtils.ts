@@ -279,10 +279,15 @@ export function notifySearchFailure(session: NotificationSink, e: unknown) {
 // the miss
 //
 // Returns whether the view actually moved. Three branches deliberately do not
-// navigate — a glob too wide to open, a multi-hit search whose hits disagree
-// about where to go and so raise the picker, and a view detached while the
-// search RPC ran — and each of them resolves, so a caller awaiting this cannot
+// navigate — a glob or list too wide to open, a multi-hit search whose hits
+// disagree about where to go and so raise the picker, and a view detached or
+// sent elsewhere while the search RPC ran — and each of them resolves, so a caller awaiting this cannot
 // otherwise tell "showing it" from "asked you which one".
+// The latest navigation each view was asked for. A name search can take
+// seconds, and one that lands after the view was sent somewhere else must not
+// move it back.
+const latestRequest = new WeakMap<object, number>()
+
 export async function handleSelectedRegion({
   input,
   model,
@@ -298,6 +303,12 @@ export async function handleSelectedRegion({
 }) {
   const { assemblyManager, textSearchManager } = getSession(model)
   model.closeSearchPicker()
+  const request = (latestRequest.get(model) ?? 0) + 1
+  latestRequest.set(model, request)
+  // the view was closed or detached, or asked to go elsewhere, while this one
+  // waited
+  const superseded = () =>
+    !isAlive(model) || latestRequest.get(model) !== request
   // resolves only once regions/aliases are loaded, which isValidRefName needs
   // (it throws otherwise). A load failure is not this function's to report:
   // swallow it and let the input fall through to the text-search path below
@@ -308,6 +319,9 @@ export async function handleSelectedRegion({
   await Promise.all(
     assembliesNamedIn(input).map(name => assemblyManager.requireAssembly(name)),
   )
+  if (superseded()) {
+    return false
+  }
   const isRef = (ref: string) =>
     !!assembly && assemblyManager.isValidRefName(ref, assemblyName)
   const parsed = parseOrError(() =>
@@ -372,7 +386,7 @@ export async function handleSelectedRegion({
     const listed = tokens
       ? await resolveTokens({ tokens, model, assemblyName, assembly })
       : undefined
-    if (!isAlive(model)) {
+    if (superseded()) {
       return false
     }
     if (listed?.every(t => t.kind === 'place' || t.kind === 'loc')) {
@@ -403,8 +417,9 @@ export async function handleSelectedRegion({
     const exactResults = found.results.filter(r => r.isExact())
     const results = exactResults.length ? exactResults : found.results
 
-    // the view may have been closed/detached while the text-search RPC ran
-    if (!isAlive(model)) {
+    // the view may have been closed/detached, or sent elsewhere, while the
+    // text-search RPC ran
+    if (superseded()) {
       return false
     }
     if (results.length > 1) {

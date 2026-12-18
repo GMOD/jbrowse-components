@@ -256,6 +256,34 @@ describe('a list of names', () => {
     expect(shown(view)).toEqual(['ctgB:1000-2000', 'ctgA:800-2200'])
   })
 
+  test('a list whose search lands after the view moved on stays put', async () => {
+    const { view, searchIndexes, go } = await setup()
+    let release = () => {}
+    const held = new Promise<void>(resolve => {
+      release = resolve
+    })
+    searchIndexes.mockImplementation(
+      async ({ queryString }: { queryString: string }) => {
+        await held
+        return {
+          results:
+            queryString === 'EDEN'
+              ? [gene('EDEN', 'ctgA:1001..2000')]
+              : queryString === 'TWIN'
+                ? [gene('TWIN', 'ctgB:101..200')]
+                : [],
+          indexCount: 1,
+          failures: [],
+        }
+      },
+    )
+    const list = go('EDEN TWIN')
+    expect(await go('ctgB:1-50')).toBe(true)
+    release()
+    expect(await list).toBe(false)
+    expect(view.visibleLocStrings).toBe('ctgB:1..50')
+  })
+
   test('a list past the cap is refused', async () => {
     const { searchIndexes, go } = await setup()
     const input = Array.from({ length: 51 }, (_, i) => `G${i}`).join(' ')
