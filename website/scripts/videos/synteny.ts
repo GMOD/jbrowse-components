@@ -628,9 +628,9 @@ export const syntenyVideos: VideoSpec[] = [
   //
   // The window is 17q21 short of the MAPT inversion's flanks and of the
   // BRCA1-NBR1 duplication, so the pan stays on one collinear block in every
-  // ape and the re-fit is a slide, not a jump to another stretch. 250 kb: a
-  // second 400 kb drag reached NBR1, where the chimpanzee and bonobo ribbons
-  // cross.
+  // ape and the re-fit is a slide, not a jump to another stretch. The pan goes
+  // left, 250 kb: the window's right edge already sits at NBR2, and a pan
+  // right brings in NBR1, where the chimpanzee and bonobo ribbons cross.
   //
   // 870: the app measured 772 without the gene track, and the caption strip
   // goes under the siamang lane rather than over it.
@@ -651,7 +651,7 @@ export const syntenyVideos: VideoSpec[] = [
         ms: 5000,
         say: 'Human chr17 on top, then six T2T apes, each in its own coordinates',
       },
-      panHuman('42,850,000', '42,600,000', 'Drag the human window sideways'),
+      panHuman('42,350,000', '42,600,000', 'Drag the human window sideways'),
       { type: 'waitForAppSettled', timeout: 180000 },
       { type: 'waitForText', text: 'Too many features', hidden: true },
       {
