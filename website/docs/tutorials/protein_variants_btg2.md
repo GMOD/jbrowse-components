@@ -66,17 +66,19 @@ so the session opens on its AlphaFold model:
   rows than fit on screen
 - type `chr1:203307180-203307400` into the location box, which holds both codons
   in the second exon
-- right-click the _BTG2_ transcript, choose **Launch → MSA view...**, set **Rows
-  to align** to `30` on the **Orthologs** tab and press **Submit**. The
-  alignment is built in your browser from NCBI's orthologs, one row per species,
-  the closest species first
+- right-click the _BTG2_ transcript and choose **Launch → MSA view...**. On the
+  **Orthologs** tab, set **MSA Algorithm** to **In browser, query-anchored**,
+  set **Rows to align** to `30`, untick **Open beside the genome view** so the
+  alignment opens under it, and press **Submit**. The alignment is built in your
+  browser from NCBI's orthologs, one row per species, the closest species first
 - pick **Use as reference row** on the `human_query` tip of the alignment's
   tree, so a residue matching human draws as a dot
 
 Label the two codons, which marks them in all three views:
 
-- drag across the scale bar over codon 80, the `R` of the gene's translation,
-  and pick **Highlight region**, then do the same for codon 141, the `V`
+- drag across the scale bar over `chr1:203,307,199-203,307,201`, codon 80, and
+  pick **Highlight region**, then do the same over
+  `chr1:203,307,382-203,307,384`, codon 141
 - click the link chip at the top of each band, pick **Edit label...** and type
   `R80` or `V141`
 - hover codon 141 on the gene

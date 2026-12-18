@@ -253,8 +253,8 @@ Open it beside the genome view, linked to _HBB_ like the ortholog alignment:
 - right-click the _HBB_ transcript, choose **Launch → MSA view...** and open the
   **Manual upload** tab
 - pick **Paste text**, paste the alignment above into **Alignment**, check that
-  **MSA row matching the selected transcript** is `HBB_beta`, and press
-  **Submit**
+  **MSA row matching the selected transcript** is `HBB_beta`, untick **Open
+  beside the genome view** so the alignment opens under it, and press **Submit**
 - pick **Use as reference row** on the `HBB_beta` tip
 - type `chr11:5226956-5227046[rev] chr11:5226600-5226660[rev]` into the location
   box, which puts codon 88, mature Thr87 between the pocket's Phe85 and Leu88,
