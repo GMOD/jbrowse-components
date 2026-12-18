@@ -32,16 +32,15 @@ Needs the AWS CLI and `zip`.
 Pings fail for a few seconds while the Lambda moves from `nodejs12.x` to
 `nodejs24.x`.
 
-## Moving off DynamoDB
+## History before Firehose
 
-The events used to live only in the `JB1_Analytics_Events` and
-`JB2_Analytics_Events` tables.
+The events used to live in the `JB1_Analytics_Events` and `JB2_Analytics_Events`
+DynamoDB tables. Their full exports (2026-12-18) are under
+`s3://jbrowse-analytics-<account>/dynamodb/`, and `parquet/<product>/history/`
+holds every event older than the first Firehose record (2026-11-04T01:19:35Z),
+one directory per export, disjoint by timestamp. Firehose holds everything
+after. The tables were deleted once the history was checked.
 
-1. `./deploy.sh` starts dual-writing to Firehose and DynamoDB. A ping fails only
-   if both writes fail.
-2. After a week or two, compare a day's event count in S3 with the same day in
-   DynamoDB.
-3. `WRITE_DYNAMO=false ./deploy.sh` stops the DynamoDB writes.
-4. Export both tables in full to `s3://jbrowse-analytics-<account>/dynamodb/`
-   and check each manifest's item count against the table's.
-5. Delete the tables. Deleting is irreversible.
+`timestamp` was the tables' only key, so DynamoDB kept one event per millisecond
+and lost about 0.1% of them. Firehose keeps all of them: do not deduplicate its
+events on `timestamp`.

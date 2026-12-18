@@ -2,13 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# ./deploy.sh                      dual-write: Firehose and DynamoDB
-# WRITE_DYNAMO=false ./deploy.sh   cutover: Firehose only
-
 REGION="${AWS_REGION:-us-east-1}"
 STACK="${STACK_NAME:-jbrowse-analytics}"
 FUNCTION="${FUNCTION_NAME:-jbrowse-analytics}"
-WRITE_DYNAMO="${WRITE_DYNAMO:-true}"
 
 aws cloudformation deploy \
   --stack-name "$STACK" \
@@ -32,7 +28,7 @@ aws lambda update-function-configuration \
   --region "$REGION" \
   --runtime nodejs24.x \
   --handler index.handler \
-  --environment "Variables={JB1_STREAM=$(output Jb1Stream),JB2_STREAM=$(output Jb2Stream),WRITE_DYNAMO=$WRITE_DYNAMO}" \
+  --environment "Variables={JB1_STREAM=$(output Jb1Stream),JB2_STREAM=$(output Jb2Stream)}" \
   >/dev/null
 aws lambda wait function-updated --function-name "$FUNCTION" --region "$REGION"
 aws lambda update-function-code \
@@ -42,4 +38,4 @@ aws lambda update-function-code \
   >/dev/null
 aws lambda wait function-updated --function-name "$FUNCTION" --region "$REGION"
 
-echo "Deployed. Events land in s3://$(output ArchiveBucket)/events/ (WRITE_DYNAMO=$WRITE_DYNAMO)"
+echo "Deployed. Events land in s3://$(output ArchiveBucket)/events/"
