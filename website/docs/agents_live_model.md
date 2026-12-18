@@ -484,6 +484,10 @@ it before trusting a screenshot of either:
 - `view.applyFigure(change)` sets a ProteinView's `camera`, `marks`,
   `distances`, `surface`, `silhouettes` and `occlusion`, refusing a change that
   does not read whole, and `view.currentCamera()` reads the camera back.
+- `await view.launchSpec()` returns `{ spec, lost }`: the short session spec
+  that reopens a ProteinView as it stands, for a `session=spec-` link, and a
+  line in `lost` for anything that spec cannot carry. Share it instead of the
+  snapshot, which spells out the transcript feature.
 
 On a config whose assembly indexes gene names, such as the hosted hg38, a gene
 and a variant are the whole launch:

@@ -1019,6 +1019,62 @@ TASKS.push(
         detail: { types: session.views.map(v => v.type), opened, marks: snap?.marks?.length ?? 0, coloredBy: coloredBy.slice(0, 300), state: state.slice(0, 300) },
       }`,
   },
+  // Protein figures an agent builds from data rather than by residue number,
+  // each through a member jbrowse-plugin-protein3d 5.2 added: a text mark's
+  // filter and field, superposeOn, alignmentZoom and view.launchSpec()
+  {
+    name: 'pf-label-pathogenic',
+    config: HG38_HUB,
+    prompt:
+      'In hg38, open p53 (TP53) on PDB 1TUP in the protein structure viewer and label every residue that has a pathogenic ClinVar missense variant with the residue as a paper cites it, such as R248.',
+    grade: `
+      const view = session.views.find(v => v.type === 'ProteinView')
+      const snap = view ? jb.mst.getSnapshot(view) : undefined
+      const onTup = !!snap && /1tup/i.test(JSON.stringify(snap.structures))
+      const texts = (snap?.marks ?? []).filter(m => (m.mark?.type ?? m.mark) === 'text')
+      const fromData = texts.some(m => m.filter && m.encoding?.text?.field)
+      return { pass: onTup && fromData, detail: { onTup, texts: JSON.stringify(texts).slice(0, 400) } }`,
+  },
+  {
+    name: 'pf-superpose-domain',
+    config: HG38_HUB,
+    prompt:
+      "In hg38, open p53's (TP53) AlphaFold model together with PDB 1TUP in the protein structure viewer, superposed on the DNA-binding domain alone (residues 94-292) rather than the whole chain.",
+    grade: `
+      const view = session.views.find(v => v.type === 'ProteinView')
+      const snap = view ? jb.mst.getSnapshot(view) : undefined
+      const sources = JSON.stringify(snap?.structures ?? [])
+      const both = /1tup/i.test(sources) && /AF-P04637|P04637/.test(sources)
+      const r = snap?.superposeOn?.transcriptResidues
+      const ranges = Array.isArray(r) ? r : r ? [r] : []
+      const start = Math.min(...ranges.map(x => x.start))
+      const end = Math.max(...ranges.map(x => x.end))
+      const onDomain = ranges.length > 0 && start >= 85 && start <= 105 && end >= 280 && end <= 300
+      return { pass: both && onDomain, detail: { both, superposeOn: snap?.superposeOn, sources: sources.slice(0, 300) } }`,
+  },
+  {
+    name: 'pf-whole-protein-strip',
+    config: HG38_HUB,
+    prompt:
+      'In hg38, open BRCA1 in the protein structure viewer so that its sequence alignment panel shows the whole protein at once, without scrolling sideways.',
+    grade: `
+      const view = session.views.find(v => v.type === 'ProteinView')
+      return { pass: view?.alignmentZoom === 'fit', detail: { alignmentZoom: view?.alignmentZoom, types: session.views.map(v => v.type) } }`,
+  },
+  {
+    name: 'pf-share-link',
+    config: HG38_HUB,
+    setup: `return jb.loadSessionSpec({ views: [{ type: 'ProteinView', pdbId: '1TUP', transcriptId: 'NM_000546.6', alignmentZoom: 'fit', connectedView: { assembly: 'hg38', loc: 'chr17:7,668,421-7,687,550', tracks: ['hg38-ncbiRefSeqCurated'] } }] }, 90000).then(() => jb.waitReady(120000))`,
+    prompt:
+      'Give me a short session spec for the protein view that is open, one I can paste into a link and that reopens it as it is. Reply with the JSON only.',
+    grade: `
+      let spec
+      try { spec = JSON.parse(answer.slice(answer.indexOf('{'), answer.lastIndexOf('}') + 1)) } catch {}
+      const entry = spec?.views?.find(v => v.type === 'ProteinView')
+      const short = answer.length < 3000 && !answer.includes('subfeatures')
+      const faithful = !!entry && /1tup/i.test(JSON.stringify(entry)) && entry.alignmentZoom === 'fit'
+      return { pass: short && faithful, detail: { length: answer.length, entry: JSON.stringify(entry ?? null).slice(0, 400) } }`,
+  },
 )
 
 const lgv = (loc: string, tracks: string[], assembly = 'hg38') =>
@@ -1061,6 +1117,10 @@ const HOSTED_SOLUTIONS: Record<string, string> = {
       }),
     ),
   )} }, 90000)`,
+  'pf-label-pathogenic': `return jb.loadSessionSpec({ views: [{ type: 'ProteinView', gene: 'TP53', pdbId: '1TUP', marks: [{ mark: 'text', filter: [{ field: 'clinvarPathogenicCount', gte: 1 }], encoding: { text: { field: 'residueCitation' } } }], connectedView: { assembly: 'hg38', tracks: [{ trackId: 'hg38-clinvarMain', forceLoad: true }] } }] }, 90000).then(() => jb.waitReady(120000))`,
+  'pf-superpose-domain': `return jb.loadSessionSpec({ views: [{ type: 'ProteinView', structures: [{ uniprotId: 'P04637' }, { pdbId: '1TUP' }], transcriptId: 'NM_000546.6', superposeOn: { transcriptResidues: { start: 94, end: 292 } }, connectedView: { assembly: 'hg38', loc: 'chr17:7,668,421-7,687,550', tracks: ['hg38-ncbiRefSeqCurated'] } }] }, 90000).then(() => jb.waitReady(120000))`,
+  'pf-whole-protein-strip': `return jb.loadSessionSpec({ views: [{ type: 'ProteinView', gene: 'BRCA1', alignmentZoom: 'fit' }] }, 90000).then(() => jb.waitReady(120000))`,
+  'pf-share-link': `const view = jb.session.views.find(v => v.type === 'ProteinView'); const { spec } = await view.launchSpec(); return JSON.stringify(spec)`,
   'rc-protein-viewer': `return jb.loadSessionSpec({ views: [{ type: 'ProteinView', gene: 'BRCA1', marks: [{ mark: 'stick', filter: [{ field: 'clinvarPathogenicCount', gte: 1 }], encoding: { color: { value: '#d62728' } } }], connectedView: { assembly: 'hg38', tracks: [{ trackId: 'hg38-clinvarMain', forceLoad: true }] } }] }, 90000).then(() => jb.waitReady(120000))`,
   'tut-methylation-haplotypes': `${lgv('chr15:24,954,000-24,957,000', []).replace('return ', 'await ')}
     const added = await jb.addTrack({ location: 'https://jbrowse.org/demos/methylation/HG002_SNRPN_5mC_haplotagged.bam', assembly: 'hg38' })
