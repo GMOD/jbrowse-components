@@ -72,6 +72,11 @@ The search box at the top of the LGV accepts:
   `chr1:1..100 chr2:1..100`
 - `[rev]` appended to flip the region, e.g. `chr1:1-100[rev]`
 - a gene name or feature keyword, e.g. `BRCA1`, when a text index is configured
+- several gene names, space-delimited and opened side by side, e.g.
+  `BRCA1 TP53 EGFR`; they mix with regions, as in `BRCA1 chr1:1..100`. Each name
+  must match exactly. If some do not, the whole text is searched as one phrase,
+  and if that finds nothing too, the names that matched open and a warning lists
+  the rest
 
 Name searching needs a text index; see
 [text searching](/docs/config_guides/text_searching).

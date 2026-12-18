@@ -198,6 +198,9 @@ view.navToLocString('BRCA1') // async; a gene name goes through text search and
 // SHOWS the track whose index answered — 4th arg { showHitTrack: false } stops that;
 // a name hitting several places resolves false without moving, and the settle's
 // dialog.searchPicker lists the places
+view.navToLocString('BRCA1 TP53 chr13:1-1000') // names and locstrings, side by
+// side; a name that misses or hits several places is skipped and named in a
+// warning, unless the whole text, searched as one phrase, finds something
 await view.launchTrack('mytrack', {
   settings: { height: 300, compactness: 'compact' },
 })

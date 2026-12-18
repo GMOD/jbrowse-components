@@ -68,6 +68,7 @@ One linear genome view, from a handful of parameters:
 &loc=chr1%206000%207000 // refName, start and end, whitespace separated
 &loc=chr1:34M-35M // coordinates abbreviated with a unit suffix
 &loc=GENEID // if you have used `jbrowse text-index`
+&loc=GENE1%20GENE2 // several gene names, side by side
 ```
 
 - A coordinate takes a `k`, `M` or `G` suffix, optionally followed by `b` or
@@ -80,6 +81,10 @@ One linear genome view, from a handful of parameters:
   beside the sequences it derives from. The location box displays the same form
   once a view holds more than one region, so what you copy out of it pastes back
   into a URL.
+- Several gene names, or names mixed with locstrings, open the same way. Each
+  name must match exactly. If one does not, or names several places, the whole
+  text is searched as one phrase; if that finds nothing too, the rest open and a
+  warning names what was skipped.
 - `&loc=` and `&assembly=` start a fresh session, ignoring the config's
   `defaultSession`;
   [`&extendSession=true`](#navigating-within-the-default-session) navigates that
