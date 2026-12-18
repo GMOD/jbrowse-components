@@ -603,9 +603,7 @@ describe('feature display fit escalation ladder', () => {
 
     display.setHeight(Math.round((labelsH + fullH) / 2))
     expect(display.fitStage.level).toBe('labels')
-    expect(display.fitNote).toBe(
-      'descriptions hidden',
-    )
+    expect(display.fitNote).toBe('descriptions hidden')
     expect(labelRows()).toEqual(
       expect.arrayContaining([
         'Show names',

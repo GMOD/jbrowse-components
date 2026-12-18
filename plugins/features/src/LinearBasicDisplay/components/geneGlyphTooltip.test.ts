@@ -106,9 +106,7 @@ describe('gene-glyph control tooltip', () => {
     it('names the number kept and both levers', () => {
       expect(
         geneGlyphTooltip({ mode: 'auto', collapsed: true, maxIsoforms: 7 }),
-      ).toBe(
-        'Up to 7 transcripts per gene fit this height.',
-      )
+      ).toBe('Up to 7 transcripts per gene fit this height.')
     })
 
     it('names the tag the kept transcripts lead with', () => {
