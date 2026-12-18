@@ -4037,17 +4037,18 @@ export const syntenyVideoFixtures = {
   // the assembly the drag is made on, so row 0 of the dialog's list
   restackAnchor: 'GCF_030704535.1',
   // The tutorial's MAPT session moved to a collinear stretch of 17q21 short of
-  // the inversion's flanks, so a pan keeps every ape on one block.
+  // the inversion's flanks and of the BRCA1-NBR1 duplication, so a pan keeps
+  // every ape on one block.
   apesPan: sessionSpec(T2T_APES_CACTUS_CONFIG, {
     views: [
       {
         type: 'LinearGenomeView',
         assembly: 'hg38',
-        loc: 'chr17:41,900,000-43,100,000',
-        tracks: [
-          'hg38-ncbiRefSeq',
-          { trackId: 't2t_apes_cactus', height: 560 },
-        ],
+        loc: 'chr17:41,600,000-42,800,000',
+        // no separate hg38 gene track: the anchor lane draws the same genes,
+        // and under the capture's software WebGL every extra track slows each
+        // frame of the drag
+        tracks: [{ trackId: 't2t_apes_cactus', height: 560 }],
       },
     ],
   }),

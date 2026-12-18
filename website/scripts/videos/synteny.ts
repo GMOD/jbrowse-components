@@ -88,14 +88,18 @@ const panMaternal = (from: string, to: string, say?: string): VideoStep => ({
   ...(say === undefined ? {} : { say }),
 })
 
-// A pan of the human window, made on the hg38 gene track above the lanes so
-// the drag acts on the view and not on a lane. Both ends are loci in the
-// window as it stands when the drag starts.
+// A pan of the human window, made on the multi-way track's anchor lane. While
+// the lanes are not frozen no lane slides, so the press pans the view. Both ends
+// are loci in the window as it stands when the drag starts.
+//
+// 1500ms is 50 pointer moves. Each costs about 0.6s of software WebGL on the
+// capture machine, so the filmed pan runs far slower than `dragMs` says, and a
+// longer drag films as most of a minute of crawl.
 const panHuman = (from: string, to: string, say?: string): VideoStep => ({
   type: 'drag',
-  fromAnchor: { loc: `chr17:${from}`, trackId: 'hg38-ncbiRefSeq' },
-  toAnchor: { loc: `chr17:${to}`, trackId: 'hg38-ncbiRefSeq' },
-  dragMs: 2600,
+  fromAnchor: { loc: `chr17:${from}`, trackId: 't2t_apes_cactus', fracY: 0.06 },
+  toAnchor: { loc: `chr17:${to}`, trackId: 't2t_apes_cactus', fracY: 0.06 },
+  dragMs: 1500,
   hold: 400,
   ...(say === undefined ? {} : { say }),
 })
@@ -628,10 +632,10 @@ export const syntenyVideos: VideoSpec[] = [
   {
     name: 'synteny/t2t_apes_multiway_pan',
     description:
-      'Six T2T ape genomes stacked under human chr17, each lane on its own coordinates: the human window dragged sideways twice, and every lane re-fitting to the stretch it aligns to without being touched',
+      'Six T2T ape genomes stacked under human chr17, each lane on its own coordinates: the human window dragged sideways, and every lane re-fitting to the stretch it aligns to without being touched',
     goal: 'Keep every ape lane on whatever stretch the human window aligns to',
     url: apesPan,
-    viewportHeight: 960,
+    viewportHeight: 900,
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     steps: [
@@ -642,14 +646,13 @@ export const syntenyVideos: VideoSpec[] = [
         ms: 5000,
         say: 'Human chr17 on top, then six T2T apes, each in its own coordinates',
       },
-      panHuman('42,900,000', '42,500,000', 'Drag the human window sideways'),
-      panHuman('43,300,000', '42,900,000'),
+      panHuman('42,600,000', '42,200,000', 'Drag the human window sideways'),
       { type: 'waitForAppSettled', timeout: 180000 },
       { type: 'waitForText', text: 'Too many features', hidden: true },
       {
         type: 'delay',
         ms: 4000,
-        say: "Each ape's lane re-fit to the stretch the new window aligns to",
+        say: "Each ape's lane now shows the stretch aligned to the new human window",
       },
     ],
     tailMs: 4500,
