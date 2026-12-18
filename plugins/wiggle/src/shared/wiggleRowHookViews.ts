@@ -68,7 +68,7 @@ export function wiggleRowHookViews(self: WiggleRowHookHost) {
      * a tree spreading its leaves over the full height would align to
      * nothing. A subtree filter
      * set in a row mode still applies and is still clearable from the track
-     * menu and WiggleHint.
+     * menu.
      */
     get drawsTree(): boolean {
       return self.rowsField === 'source'
