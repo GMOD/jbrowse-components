@@ -325,6 +325,33 @@ describe('a list of names', () => {
     expect(display.featureHighlights).toHaveLength(0)
   })
 
+  // Known and kept for now: places are grouped by label (groupByPlace), so an
+  // index labelling each transcript (a GTF's EDEN.1, EDEN.2) answers a gene
+  // name with one exact hit per transcript, and overlapping transcripts at one
+  // locus still read as several places.
+  test('transcripts labelled apart at one locus are ambiguous', async () => {
+    const { session, searchIndexes, go } = await setup()
+    answer(searchIndexes, {
+      EDEN: [
+        new BaseResult({
+          label: 'EDEN.1',
+          locString: 'ctgA:1001..2000',
+          exact: true,
+        }),
+        new BaseResult({
+          label: 'EDEN.2',
+          locString: 'ctgA:1101..2000',
+          exact: true,
+        }),
+      ],
+      TWIN: [gene('TWIN', 'ctgB:101..200')],
+    })
+    expect(await go('EDEN TWIN')).toBe(true)
+    expect(session.snackbarMessages.at(-1)?.message).toContain(
+      '"EDEN" names 2 places',
+    )
+  })
+
   test('a list past the cap is refused', async () => {
     const { searchIndexes, go } = await setup()
     const input = Array.from({ length: 51 }, (_, i) => `G${i}`).join(' ')
