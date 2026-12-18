@@ -567,12 +567,12 @@ export const syntenyVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 2500,
-        say: 'Same coordinates in both panels: the ribbons slant, the genes sit apart',
+        say: 'Same coordinates, but the ribbons slant',
       },
       {
         type: 'click',
         selector: '[data-testid="follow-synteny-toggle"]',
-        say: 'Turn on Follow in the header',
+        say: 'Turn on Follow',
         hold: 400,
       },
       // ON CAMERA: the follow's exact pass is an RPC per level off the anchor's
@@ -586,7 +586,7 @@ export const syntenyVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 2000,
-        say: 'The lower panel moved to the matching sequence: ribbons straight, genes aligned',
+        say: 'The lower panel moves to match: ribbons straight',
       },
       // THE SCROLL. One drag on the maternal panel's gene lane, 1.4 Mb of the
       // same collinear chain. Both ends are LOCI in the panel being dragged, so
@@ -596,7 +596,7 @@ export const syntenyVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 2000,
-        say: 'The lower panel followed without being touched',
+        say: 'The lower panel follows on its own',
       },
     ],
     tailMs: 2500,
