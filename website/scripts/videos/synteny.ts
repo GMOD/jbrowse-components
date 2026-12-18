@@ -92,14 +92,14 @@ const panMaternal = (from: string, to: string, say?: string): VideoStep => ({
 // the lanes are not frozen no lane slides, so the press pans the view. Both ends
 // are loci in the window as it stands when the drag starts.
 //
-// 1500ms is 50 pointer moves. Each costs about 0.6s of software WebGL on the
-// capture machine, so the filmed pan runs far slower than `dragMs` says, and a
-// longer drag films as most of a minute of crawl.
+// 900ms is 30 pointer moves. Each costs about 0.7s of software WebGL on the
+// capture machine, so the filmed pan runs some twenty times slower than
+// `dragMs` says, and 50 moves filmed as 36s of crawl.
 const panHuman = (from: string, to: string, say?: string): VideoStep => ({
   type: 'drag',
   fromAnchor: { loc: `chr17:${from}`, trackId: 't2t_apes_cactus', fracY: 0.06 },
   toAnchor: { loc: `chr17:${to}`, trackId: 't2t_apes_cactus', fracY: 0.06 },
-  dragMs: 1500,
+  dragMs: 900,
   hold: 400,
   ...(say === undefined ? {} : { say }),
 })
@@ -626,16 +626,21 @@ export const syntenyVideos: VideoSpec[] = [
   // the view settles each one re-fits to the stretch of its own genome the new
   // window aligns to. Only a moving picture can show that nothing was touched.
   //
-  // The window is 17q21 short of the MAPT inversion's flanks, so the pan
-  // stays on one collinear block in every ape and the re-fit is a slide, not a
-  // jump to another stretch.
+  // The window is 17q21 short of the MAPT inversion's flanks and of the
+  // BRCA1-NBR1 duplication, so the pan stays on one collinear block in every
+  // ape and the re-fit is a slide, not a jump to another stretch. 250 kb: a
+  // second 400 kb drag reached NBR1, where the chimpanzee and bonobo ribbons
+  // cross.
+  //
+  // 870: the app measured 772 without the gene track, and the caption strip
+  // goes under the siamang lane rather than over it.
   {
     name: 'synteny/t2t_apes_multiway_pan',
     description:
       'Six T2T ape genomes stacked under human chr17, each lane on its own coordinates: the human window dragged sideways, and every lane re-fitting to the stretch it aligns to without being touched',
     goal: 'Keep every ape lane on whatever stretch the human window aligns to',
     url: apesPan,
-    viewportHeight: 900,
+    viewportHeight: 870,
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     steps: [
@@ -646,13 +651,13 @@ export const syntenyVideos: VideoSpec[] = [
         ms: 5000,
         say: 'Human chr17 on top, then six T2T apes, each in its own coordinates',
       },
-      panHuman('42,600,000', '42,200,000', 'Drag the human window sideways'),
+      panHuman('42,850,000', '42,600,000', 'Drag the human window sideways'),
       { type: 'waitForAppSettled', timeout: 180000 },
       { type: 'waitForText', text: 'Too many features', hidden: true },
       {
         type: 'delay',
         ms: 4000,
-        say: "Each ape's lane now shows the stretch aligned to the new human window",
+        say: "Every ape's genes still sit under the matching human genes",
       },
     ],
     tailMs: 4500,

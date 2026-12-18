@@ -4038,13 +4038,15 @@ export const syntenyVideoFixtures = {
   restackAnchor: 'GCF_030704535.1',
   // The tutorial's MAPT session moved to a collinear stretch of 17q21 short of
   // the inversion's flanks and of the BRCA1-NBR1 duplication, so a pan keeps
-  // every ape on one block.
+  // every ape on one block. Opened 300 kb further left, the Bornean orangutan
+  // and siamang lanes are drawn opposite to human though their sequence runs
+  // the same way, and the pan keeps that decision.
   apesPan: sessionSpec(T2T_APES_CACTUS_CONFIG, {
     views: [
       {
         type: 'LinearGenomeView',
         assembly: 'hg38',
-        loc: 'chr17:41,600,000-42,800,000',
+        loc: 'chr17:41,900,000-43,100,000',
         // no separate hg38 gene track: the anchor lane draws the same genes,
         // and under the capture's software WebGL every extra track slows each
         // frame of the drag
