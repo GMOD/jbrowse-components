@@ -633,12 +633,13 @@ export const syntenyVideos: VideoSpec[] = [
   // right brings in NBR1, where the chimpanzee and bonobo ribbons cross.
   //
   // 870: the app measured 772 without the gene track, and the caption strip
-  // goes under the siamang lane rather than over it.
+  // goes under the siamang lane rather than over it, so every line is kept to
+  // one row; a two-row line covered the siamang's gene names.
   {
     name: 'synteny/t2t_apes_multiway_pan',
     description:
       'Six T2T ape genomes stacked under human chr17, each lane on its own coordinates: the human window dragged sideways, and every lane re-fitting to the stretch it aligns to without being touched',
-    goal: 'Keep every ape lane on whatever stretch the human window aligns to',
+    goal: 'Pan human and every ape lane follows',
     url: apesPan,
     viewportHeight: 870,
     readySelector: displaySettled('multiway-synteny-display'),
@@ -649,7 +650,7 @@ export const syntenyVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 5000,
-        say: 'Human chr17 on top, then six T2T apes, each in its own coordinates',
+        say: 'Each ape drawn in its own coordinates',
       },
       panHuman('42,350,000', '42,600,000', 'Drag the human window sideways'),
       { type: 'waitForAppSettled', timeout: 180000 },
@@ -657,7 +658,7 @@ export const syntenyVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 4000,
-        say: "Every ape's genes still sit under the matching human genes",
+        say: "Each ape's genes still sit under human's",
       },
     ],
     tailMs: 4500,
