@@ -248,7 +248,7 @@ function probe(d: Display, track: string | undefined): Probe {
             : undefined,
       }
     case 'wiggle':
-      // WiggleHint's rule: sub-pixel rows outside an overlay and density,
+      // sub-pixel rows outside an overlay and density are reported, never warned on;
       // where a thousand-sample stack is the intended cohort view
       return {
         hidden: [],

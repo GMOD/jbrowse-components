@@ -7,7 +7,6 @@ import WiggleTooltip from '../../shared/WiggleTooltip.tsx'
 import { WIGGLE_MARKS } from '../../shared/wiggleMarks.ts'
 import WiggleRowLabels from '../WiggleRowLabels.tsx'
 import WiggleRowSeparators from '../WiggleRowSeparators.tsx'
-import WiggleHint from './WiggleHint.tsx'
 import { findWiggleContextHit, findWiggleHit } from './findHit.ts'
 
 import type { WiggleDisplayModel } from './wiggleDisplayTypes.ts'
@@ -43,7 +42,6 @@ const WiggleOverlay = observer(function WiggleOverlay({
       </svg>
       <TreeSidebar model={model} />
       {/* inline hint when the plot would otherwise be a silent blank */}
-      <WiggleHint model={model} />
     </>
   )
 })
