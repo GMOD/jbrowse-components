@@ -1973,7 +1973,6 @@ describe('fitReport', () => {
           why: 'deep',
           shownPx: 100,
           contentPx: 108,
-          do: "jb.session.views[0].getTrack('fixed').applyDisplaySettings({ heightMode: 'fit' })",
         },
         {
           viewId: 'v',
@@ -2040,6 +2039,10 @@ describe('fitReport', () => {
       ],
       nothing,
     )
+    // the first item's call is the report's, so the item leaves it off
+    expect(report?.do).toBe(
+      "jb.session.views[0].getTrack('vcf').activeDisplay.showAllRecordRows()",
+    )
     expect(report?.hidden).toEqual([
       {
         viewId: 'v',
@@ -2047,7 +2050,6 @@ describe('fitReport', () => {
         why: 'cut',
         count: 12,
         unit: 'records',
-        do: "jb.session.views[0].getTrack('vcf').activeDisplay.showAllRecordRows()",
       },
       {
         viewId: 'v',
@@ -2084,6 +2086,9 @@ describe('fitReport', () => {
       ],
       nothing,
     )
+    expect(report?.do).toBe(
+      "jb.session.views[0].getTrack('deep').applyDisplaySettings({ rows: { step: 'fit' } })",
+    )
     expect(report?.hidden).toEqual([
       {
         viewId: 'v',
@@ -2092,7 +2097,6 @@ describe('fitReport', () => {
         shownPx: 100,
         contentPx: 500,
         pinned: true,
-        do: "jb.session.views[0].getTrack('deep').applyDisplaySettings({ rows: { step: 'fit' } })",
       },
     ])
   })
@@ -2152,18 +2156,21 @@ describe('fitReport', () => {
           ]),
         ],
         nothing,
-      )?.hidden,
-    ).toEqual([
-      {
-        viewId: 'v',
-        trackId: 'mw',
-        why: 'deep',
-        shownPx: 200,
-        contentPx: 500,
-        do: "jb.session.views[0].getTrack('mw').activeDisplay.setHeight(500)",
-      },
-      { viewId: 'v', trackId: 'mw', why: 'cut', count: 5, unit: 'lanes' },
-    ])
+      )!,
+    ).toEqual({
+      verdict: 'hides',
+      do: "jb.session.views[0].getTrack('mw').activeDisplay.setHeight(500)",
+      hidden: [
+        {
+          viewId: 'v',
+          trackId: 'mw',
+          why: 'deep',
+          shownPx: 200,
+          contentPx: 500,
+        },
+        { viewId: 'v', trackId: 'mw', why: 'cut', count: 5, unit: 'lanes' },
+      ],
+    })
   })
 
   it('reports a plugin view scrolling its own box, with the height that shows it', () => {
@@ -2189,7 +2196,6 @@ describe('fitReport', () => {
           why: 'deep',
           shownPx: 300,
           contentPx: 420,
-          do: 'jb.session.views[0].setHeight(420)',
         },
       ],
     })
@@ -2248,6 +2254,26 @@ describe('fitReport', () => {
         },
       ],
     })
+  })
+
+  // half a call pastes as a syntax error, so one too long is left off whole
+  it('drops a next call too long for the budget rather than cutting it', () => {
+    const report = fitReport(
+      [
+        lgv([
+          {
+            trackId: 'x'.repeat(700),
+            type: 'LinearBasicDisplay',
+            heightMode: 'fixed',
+            height: 100,
+            scrollableHeight: 50,
+            truncatedFeatureCount: 0,
+          },
+        ]),
+      ],
+      nothing,
+    )!
+    expect(report).toEqual({ verdict: 'hides', more: 1 })
   })
 
   it('stays inside what a browser tool returns whole, counting the rest', () => {

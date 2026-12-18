@@ -447,17 +447,23 @@ export function fitReport(
         ? // a summarizing setting frees no height; collapsing does
           collapseCall(views, paths)
         : hidden.find(h => h.do)?.do
-  const report: FitReport = {
-    ...(verdict ? { verdict } : {}),
-    ...(measure.port ? { port: measure.port } : {}),
-    ...(next ? { do: next } : {}),
-  }
-  // Entries go in by rank while the whole stays inside the budget; `more`
-  // counts the rest, so a long list is never cut mid-entry
-  const kept: HiddenItem[] = []
   const fits = (draft: FitReport) =>
     JSON.stringify(draft).length <= REPORT_BUDGET
-  for (const item of hidden) {
+  const base: FitReport = {
+    ...(verdict ? { verdict } : {}),
+    ...(measure.port ? { port: measure.port } : {}),
+  }
+  // a call too long for the budget on its own is dropped, not cut: half a
+  // call pastes as a syntax error
+  const report: FitReport =
+    next && fits({ ...base, do: next }) ? { ...base, do: next } : base
+  // Entries go in by rank while the whole stays inside the budget; `more`
+  // counts the rest, so a long list is never cut mid-entry. An entry's own
+  // `do` is left off where it repeats the report's.
+  const kept: HiddenItem[] = []
+  for (const { do: call, ...rest } of hidden) {
+    const item: HiddenItem =
+      call && call !== report.do ? { ...rest, do: call } : rest
     if (
       kept.length >= MAX_HIDDEN ||
       !fits({ ...report, hidden: [...kept, item], more: 0 })
