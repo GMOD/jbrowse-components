@@ -36,9 +36,11 @@ appears in the callset as a deletion in the assemblies without it. We:
 - build the graph and the callset from the NCBI assemblies
 
 The fly graph page on
-[genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/fly) loads the same
-graph, bubbles and assemblies' alleles in the JBrowse 5 development build, until
-JBrowse 5 ships.
+[genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/fly) opens the same
+29 assemblies in the JBrowse 5 development build, until JBrowse 5 ships. It
+launches the Minigraph-Cactus graph of that panel
+([`build_fly_pangenome_cactus.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_fly_pangenome_cactus.sh)),
+not the minigraph graph this tutorial builds.
 
 :::caution Experimental
 
