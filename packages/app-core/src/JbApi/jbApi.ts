@@ -46,6 +46,7 @@ import {
   loadSessionSpec,
   viewTypeProblem,
 } from '../SessionSpec/index.ts'
+import { fitReport } from './fitReport.ts'
 import { JB_HELP, jbDocs } from './jbDocs.ts'
 
 import type { ViewSpec } from '../SessionSpec/index.ts'
@@ -227,7 +228,7 @@ function searchPickers(views: PickerView[] = []): {
 }
 
 /**
- * The drawer and any modal, for the same reason `offscreen` is reported: both
+ * The drawer and any modal, for the same reason `fit` is reported: both
  * are on top of the views in a screenshot that otherwise looks right.
  *
  * The drawer takes a column off every view rather than covering them, so a
@@ -552,13 +553,13 @@ export async function waitReady(
           .filter(t => 'phase' in t || 'error' in t || 'notices' in t),
       ]
     : []
-  const offscreen = session ? offscreenViews(session, root) : undefined
+  const fit = session ? fitOf(session, root) : undefined
   return {
     ...outcome,
     ...(outcome.settled ? {} : { note: unsettledNote(session) }),
     ...(messages.length ? { notifications: messages } : {}),
     ...(notReady.length ? { notReady } : {}),
-    ...(offscreen ? { offscreen } : {}),
+    ...(fit ? { fit } : {}),
     ...(session ? sessionChrome(session) : {}),
   }
 }
@@ -578,8 +579,14 @@ function unsettledNote(session: AbstractSessionModel | undefined) {
 // then shows a plausible browser with the bottom view cut off or the top one
 // scrolled away: every filmed take spent turns shrinking tracks after a
 // picture, and one found its genome view at y = -267. Reported from the DOM
-// the views are laid out in, so the agent knows before it looks.
-function offscreenViews(session: AbstractSessionModel, root: ParentNode) {
+// the views are laid out in, so the agent knows before it looks — and, beside
+// it, what scrolls inside a track or was left out, which no screenshot shows.
+// `fitReport.ts` assembles it; this measures.
+function fitOf(
+  session: AbstractSessionModel,
+  root: ParentNode,
+  { cannotFit = false } = {},
+) {
   const win = root.ownerDocument?.defaultView ?? window
   const windowHeight = win.innerHeight
   const measured = overflow(root)
@@ -588,27 +595,55 @@ function offscreenViews(session: AbstractSessionModel, root: ParentNode) {
       ...root.querySelectorAll<HTMLElement>('[data-testid^="view-container-"]'),
     ].map(el => [el.dataset.testid!.slice('view-container-'.length), el]),
   )
-  const views = openViews(session).flatMap(view => {
+  const clipped = openViews(session).flatMap(view => {
     const rect = containers.get(view.id)?.getBoundingClientRect()
     return rect && (rect.top < 0 || rect.bottom > windowHeight)
       ? [
           {
             viewId: view.id,
-            top: Math.round(rect.top),
-            bottom: Math.round(rect.bottom),
+            top: rect.top,
+            bottom: rect.bottom,
+            windowPx: windowHeight,
           },
         ]
       : []
   })
-  return measured.pageHeight > measured.windowHeight || views.length
-    ? {
-        pageHeight: measured.pageHeight,
-        windowHeight: measured.windowHeight,
-        scrollY: Math.round(win.scrollY),
-        views,
-        note: 'the session is taller than the window; a viewport screenshot cuts these views off — await jb.fitToWindow() to shrink what is open until it fits, or screenshot with fullPage: true. A view with a negative top is scrolled out above the viewport (scrollY says by how much), not missing',
-      }
-    : undefined
+  return fitReport(session.views, {
+    port:
+      measured.pageHeight > measured.windowHeight
+        ? {
+            windowPx: Math.round(measured.windowHeight),
+            contentPx: Math.ceil(measured.pageHeight),
+          }
+        : undefined,
+    clipped,
+    scrollBoxes: [...containers].flatMap(([viewId, el]) => {
+      const box = innerScrollBox(el)
+      return box ? [{ viewId, ...box }] : []
+    }),
+    shownViewIds: containers.size ? new Set(containers.keys()) : undefined,
+    cannotFit,
+  })
+}
+
+// A plugin view's own native scroll box, the deepest-hidden one. A track's
+// scroll is virtual and shows in no box, so a linear view finds none.
+function innerScrollBox(container: HTMLElement) {
+  const win = container.ownerDocument.defaultView ?? window
+  let best: { shownPx: number; contentPx: number } | undefined
+  for (const el of container.querySelectorAll<HTMLElement>('*')) {
+    // the size test first: a computed style per node of a large view is the
+    // cost, and few nodes overflow at all
+    const hiddenPx = el.scrollHeight - el.clientHeight
+    if (
+      hiddenPx > 1 &&
+      hiddenPx > (best ? best.contentPx - best.shownPx : 0) &&
+      /auto|scroll/.test(win.getComputedStyle(el).overflowY)
+    ) {
+      best = { shownPx: el.clientHeight, contentPx: el.scrollHeight }
+    }
+  }
+  return best
 }
 
 // Neither app scrolls the document: a column inside the app scrolls, so the
@@ -835,7 +870,7 @@ function unshrunkViews(
  * Shrink what is open until the session fits the window, and say what moved.
  *
  * Every filmed take spent two to five screenshot rounds on this by hand: the
- * settle reported `offscreen`, the agent guessed which heights to cut and by
+ * settle reported the session past the window, the agent guessed which heights to cut and by
  * how much, and looked again. The overflow is arithmetic the settle already
  * does; this spends it across every display, band and dotplot in proportion to
  * the headroom each has above the floor, so tall tracks give up the most and
@@ -905,6 +940,7 @@ async function fitToWindow(
     excessOf(overflowOf(root, undefined)),
     ...remaining.map(r => r.left),
   )
+  const atFloor = left > 0 && remaining.some(r => r.left > 0 && r.atFloor)
   const unshrunk = unshrunkViews(
     cuts.flatMap(c => c.shrunk),
     boxesBefore,
@@ -923,12 +959,14 @@ async function fitToWindow(
       : {}),
     ...(left > 0
       ? {
-          note: remaining.some(r => r.left > 0 && r.atFloor)
+          note: atFloor
             ? `everything shrinkable is at its floor (${MIN_HEIGHT_PX} px, or a view's own where it keeps more) — hide a track or a view, or screenshot with fullPage: true`
             : 'still taller than the window after the settle — call jb.fitToWindow() again',
         }
       : {}),
     ...settle,
+    // the settle's report, told that shrinking further is not the way
+    ...(atFloor ? { fit: fitOf(session, root, { cannotFit: true }) } : {}),
   }
 }
 

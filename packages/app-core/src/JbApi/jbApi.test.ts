@@ -12,6 +12,7 @@ import * as aborting from '@jbrowse/core/util/aborting'
 import * as mst from '@jbrowse/mobx-state-tree'
 import * as mobx from 'mobx'
 
+import { fitReport } from './fitReport.ts'
 import {
   agentByteLimit,
   createJbApi,
@@ -23,7 +24,10 @@ import {
 } from './jbApi.ts'
 import { drainPageErrors, watchPageErrors } from './pageErrors.ts'
 
-import type { AbstractSessionModel } from '@jbrowse/core/util/types'
+import type {
+  AbstractSessionModel,
+  AbstractViewModel,
+} from '@jbrowse/core/util/types'
 
 // The settle polls and holds on the clock (a 1s hold, up to its deadline), so
 // the suites that settle run on a fake one, drained to the answer.
@@ -211,7 +215,7 @@ describe('waitReady', () => {
     document.body.innerHTML = '<div data-app-phase="ready"></div>'
     const settle = await drained(waitReady(5000, session))
     expect(settle).toMatchObject({ settled: true })
-    expect(settle).not.toHaveProperty('offscreen')
+    expect(settle).not.toHaveProperty('fit')
   })
 
   it('names the views a viewport screenshot would cut off', async () => {
@@ -231,9 +235,10 @@ describe('waitReady', () => {
     } as unknown as AbstractSessionModel
     expect(await drained(waitReady(5000, tall))).toMatchObject({
       settled: true,
-      offscreen: {
-        windowHeight: 768,
-        views: [{ viewId: 'v2', top: 700, bottom: 1100 }],
+      fit: {
+        verdict: 'overflows',
+        do: 'await jb.fitToWindow()',
+        hidden: [{ viewId: 'v2', why: 'clipped', shownPx: 68, contentPx: 400 }],
       },
     })
   })
@@ -1854,6 +1859,350 @@ describe('fitToWindow', () => {
       shrunk: [{ what: 't0', from: 50, to: 40 }],
       note: expect.stringContaining('floor'),
     })
+  })
+})
+
+// What a viewport screenshot does not show, family by family. Each display is
+// a stub carrying only the getters its family's rule reads.
+describe('fitReport', () => {
+  const nothing = { clipped: [], scrollBoxes: [] }
+  const lgv = (tracks: Record<string, unknown>[], id = 'v') =>
+    ({
+      id,
+      type: 'LinearGenomeView',
+      getTrack: () => undefined,
+      ownViews: [],
+      ownTracks: tracks.map(({ trackId, minimized, ...display }) => ({
+        configuration: { trackId },
+        minimized,
+        activeDisplay: { configuration: {}, ...display },
+      })),
+    }) as unknown as AbstractViewModel
+
+  it('is undefined when nothing is hidden', () => {
+    expect(
+      fitReport(
+        [
+          lgv([
+            {
+              trackId: 'g',
+              type: 'LinearBasicDisplay',
+              heightMode: 'fit',
+              truncatedFeatureCount: 0,
+              scrollableHeight: 0,
+            },
+          ]),
+        ],
+        nothing,
+      ),
+    ).toBeUndefined()
+  })
+
+  it('names a scrolled feature row at any px, and what fit mode dropped', () => {
+    expect(
+      fitReport(
+        [
+          lgv([
+            {
+              trackId: 'fixed',
+              type: 'LinearBasicDisplay',
+              heightMode: 'fixed',
+              height: 100,
+              scrollableHeight: 8,
+              truncatedFeatureCount: 0,
+            },
+            {
+              trackId: 'fitted',
+              type: 'LinearBasicDisplay',
+              heightMode: 'fit',
+              height: 100,
+              scrollableHeight: 0,
+              truncatedFeatureCount: 3,
+              fitNote: 'names hidden (taller track shows more)',
+            },
+          ]),
+        ],
+        nothing,
+      ),
+    ).toEqual({
+      verdict: 'hides',
+      do: "jb.session.views[0].getTrack('fixed').applyDisplaySettings({ heightMode: 'fit' })",
+      hidden: [
+        {
+          viewId: 'v',
+          trackId: 'fixed',
+          why: 'deep',
+          shownPx: 100,
+          contentPx: 108,
+          do: "jb.session.views[0].getTrack('fixed').applyDisplaySettings({ heightMode: 'fit' })",
+        },
+        {
+          viewId: 'v',
+          trackId: 'fitted',
+          why: 'cut',
+          count: 3,
+          unit: 'features',
+        },
+        {
+          viewId: 'v',
+          trackId: 'fitted',
+          why: 'cut',
+          what: 'names hidden (taller track shows more)',
+        },
+      ],
+    })
+  })
+
+  // its scrollableHeight counts reads off screen: 695 px with none on screen
+  it('leaves alignments out, and Hi-C and LD', () => {
+    expect(
+      fitReport(
+        [
+          lgv([
+            {
+              trackId: 'reads',
+              type: 'LinearAlignmentsDisplay',
+              height: 250,
+              scrollableHeight: 695,
+            },
+            {
+              trackId: 'hic',
+              type: 'LinearHicDisplay',
+              height: 250,
+              scrollableHeight: 695,
+            },
+            {
+              trackId: 'ld',
+              type: 'LDTrackDisplay',
+              height: 250,
+              scrollableHeight: 695,
+            },
+          ]),
+        ],
+        nothing,
+      ),
+    ).toBeUndefined()
+  })
+
+  it('counts hidden records and keeps a pinned track from resizing on its own', () => {
+    const report = fitReport(
+      [
+        lgv([
+          {
+            trackId: 'vcf',
+            type: 'LinearVariantDisplay',
+            recordsHiddenCount: 12,
+            scrollableHeight: 0,
+            nrow: 1,
+          },
+          {
+            trackId: 'pinned',
+            type: 'LinearVariantDisplay',
+            configuration: { height: 300 },
+            recordsHiddenCount: 4,
+            scrollableHeight: 0,
+            nrow: 1,
+          },
+        ]),
+      ],
+      nothing,
+    )
+    expect(report?.hidden).toEqual([
+      {
+        viewId: 'v',
+        trackId: 'vcf',
+        why: 'cut',
+        count: 12,
+        unit: 'records',
+        do: "jb.session.views[0].getTrack('vcf').activeDisplay.showAllRecordRows()",
+      },
+      {
+        viewId: 'v',
+        trackId: 'pinned',
+        why: 'cut',
+        count: 4,
+        unit: 'records',
+        pinned: true,
+      },
+    ])
+  })
+
+  it('reports px-step rows past the threshold as deep and pinned, and passes a few px', () => {
+    const report = fitReport(
+      [
+        lgv([
+          {
+            trackId: 'deep',
+            type: 'LinearMarkDisplay',
+            rowStep: 10,
+            drawnRowStep: 10,
+            height: 100,
+            scrollableHeight: 400,
+          },
+          {
+            trackId: 'edge',
+            type: 'LinearMarkDisplay',
+            rowStep: 10,
+            drawnRowStep: 10,
+            height: 100,
+            scrollableHeight: 20,
+          },
+        ]),
+      ],
+      nothing,
+    )
+    expect(report?.hidden).toEqual([
+      {
+        viewId: 'v',
+        trackId: 'deep',
+        why: 'deep',
+        shownPx: 100,
+        contentPx: 500,
+        pinned: true,
+        do: "jb.session.views[0].getTrack('deep').applyDisplaySettings({ rows: { step: 'fit' } })",
+      },
+    ])
+  })
+
+  // sub-pixel rows drew, as a smear: information with no verdict and no `do`
+  it('lists sub-pixel rows as overplotted, outside density and overlays', () => {
+    expect(
+      fitReport(
+        [
+          lgv([
+            {
+              trackId: 'cohort',
+              type: 'MultiLinearWiggleDisplay',
+              isDensityMode: false,
+              isOverlay: false,
+              numRows: 1000,
+              effectiveRowHeight: 0.25,
+            },
+            {
+              trackId: 'density',
+              type: 'MultiLinearWiggleDisplay',
+              isDensityMode: true,
+              isOverlay: false,
+              numRows: 1000,
+              effectiveRowHeight: 0.25,
+            },
+            {
+              trackId: 'maf',
+              type: 'LinearMafDisplay',
+              nrow: 400,
+              effectiveRowHeight: 0.5,
+            },
+          ]),
+        ],
+        nothing,
+      ),
+    ).toEqual({
+      overplotted: [
+        { trackId: 'cohort', rowsPerPx: 4 },
+        { trackId: 'maf', rowsPerPx: 2 },
+      ],
+    })
+  })
+
+  it('names multi-way lanes scrolled away and lanes left out', () => {
+    expect(
+      fitReport(
+        [
+          lgv([
+            {
+              trackId: 'mw',
+              type: 'MultiWaySyntenyDisplay',
+              height: 200,
+              scrollableHeight: 300,
+              lanesPastCapacity: 5,
+            },
+          ]),
+        ],
+        nothing,
+      )?.hidden,
+    ).toEqual([
+      {
+        viewId: 'v',
+        trackId: 'mw',
+        why: 'deep',
+        shownPx: 200,
+        contentPx: 500,
+        do: "jb.session.views[0].getTrack('mw').activeDisplay.setHeight(500)",
+      },
+      { viewId: 'v', trackId: 'mw', why: 'cut', count: 5, unit: 'lanes' },
+    ])
+  })
+
+  it('reports a plugin view scrolling its own box, with the height that shows it', () => {
+    const plugin = {
+      id: 'p',
+      type: 'ProteinView',
+      height: 300,
+      setHeight: () => {},
+      ownViews: [],
+      ownTracks: [],
+    } as unknown as AbstractViewModel
+    expect(
+      fitReport([plugin], {
+        clipped: [],
+        scrollBoxes: [{ viewId: 'p', shownPx: 300, contentPx: 420 }],
+      }),
+    ).toEqual({
+      verdict: 'hides',
+      do: 'jb.session.views[0].setHeight(420)',
+      hidden: [
+        {
+          viewId: 'p',
+          why: 'deep',
+          shownPx: 300,
+          contentPx: 420,
+          do: 'jb.session.views[0].setHeight(420)',
+        },
+      ],
+    })
+  })
+
+  it('offers collapsing the tallest track once shrinking is spent', () => {
+    expect(
+      fitReport(
+        [
+          lgv([
+            { trackId: 'short', height: 60 },
+            { trackId: 'tall', height: 90 },
+          ]),
+        ],
+        {
+          ...nothing,
+          port: { windowPx: 700, contentPx: 900 },
+          cannotFit: true,
+        },
+      ),
+    ).toEqual({
+      verdict: 'cannotFit',
+      port: { windowPx: 700, contentPx: 900 },
+      do: "jb.session.views[0].getTrack('tall').setMinimized(true)",
+    })
+  })
+
+  it('stays inside what a browser tool returns whole, counting the rest', () => {
+    const report = fitReport(
+      [
+        lgv(
+          Array.from({ length: 12 }, (_, i) => ({
+            trackId: `a_rather_long_track_identifier_${i}`,
+            type: 'LinearBasicDisplay',
+            heightMode: 'fixed',
+            height: 100,
+            scrollableHeight: 50 + i,
+            truncatedFeatureCount: 0,
+          })),
+        ),
+      ],
+      { ...nothing, port: { windowPx: 700, contentPx: 1900 } },
+    )!
+    expect(JSON.stringify(report).length).toBeLessThanOrEqual(600)
+    expect(report.hidden!.length + report.more!).toBe(12)
+    expect(report.hidden![0]!.trackId).toBe('a_rather_long_track_identifier_11')
   })
 })
 

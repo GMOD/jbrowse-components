@@ -110,7 +110,7 @@ describe('overflowOf', () => {
   it('is how far the settle measured the session past the window', () => {
     expect(
       overflowOf({
-        result: { offscreen: { pageHeight: 1186.4, windowHeight: 1000 } },
+        result: { fit: { port: { contentPx: 1186.4, windowPx: 1000 } } },
       }),
     ).toBe(187)
   })
@@ -122,12 +122,12 @@ describe('overflowOf', () => {
 
 // A full-page capture settles twice, the second time after growing the
 // viewport; dropping that one lost what it drained and kept the pre-grow
-// offscreen report, which invited another attempt.
+// fit report, which invited another attempt.
 describe('mergeSettles', () => {
   const first = {
     result: {
       settled: true,
-      offscreen: { pageHeight: 1800, windowHeight: 800 },
+      fit: { port: { contentPx: 1800, windowPx: 800 } },
       notifications: ['one'],
       pageErrors: ['early'],
     },

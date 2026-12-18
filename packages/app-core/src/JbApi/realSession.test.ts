@@ -7,6 +7,7 @@ import {
 import { createTestSessionAsync } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
+import { fitReport } from './fitReport.ts'
 import { createJbApi } from './jbApi.ts'
 import { drainPageErrors, watchPageErrors } from './pageErrors.ts'
 
@@ -534,5 +535,47 @@ describe('a real synteny view', () => {
     ).toEqual([
       expect.stringMatching(/level the index of one of its 2 bands, not 2/),
     ])
+  })
+})
+
+// The fit report reads a pinned height off the display config's snapshot,
+// which leaves a slot at its default out, and runs every family's getters on
+// a live display without throwing
+test('the fit report reads a real display, and a set height as a pin', async () => {
+  const jb = await jbOverVolvox([
+    {
+      type: 'LinearGenomeView',
+      displayedRegions: [
+        { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
+      ],
+      tracks: [
+        {
+          type: 'FeatureTrack',
+          configuration: 'a',
+          displays: [
+            {
+              type: 'LinearBasicDisplay',
+              configuration: 'a-LinearBasicDisplay',
+            },
+          ],
+        },
+      ],
+    },
+  ])
+  const view = jb.session.views[0] as unknown as {
+    getTrack: (id: string) => {
+      activeDisplay: { configuration: object; setHeight: (px: number) => void }
+    }
+  }
+  const display = view.getTrack('a').activeDisplay
+  expect(fitReport(jb.session.views, { clipped: [], scrollBoxes: [] })).toBe(
+    undefined,
+  )
+  // the getter the features rule tells a feature display by
+  expect('truncatedFeatureCount' in display).toBe(true)
+  expect(jb.mst.getSnapshot(display.configuration)).not.toHaveProperty('height')
+  display.setHeight(123)
+  expect(jb.mst.getSnapshot(display.configuration)).toMatchObject({
+    height: 123,
   })
 })

@@ -151,7 +151,7 @@ const DELIVERED_ONCE = ['notifications', 'pageErrors']
 /**
  * The settle a full-page capture reports: the one taken after the viewport grew
  * describes the page as captured, so its state replaces the first's (an
- * `offscreen` the grown page no longer has included), and the lists each
+ * `fit` report the grown page no longer has included), and the lists each
  * settle delivers only once are joined from both, page errors folded.
  */
 export function mergeSettles(
@@ -380,16 +380,16 @@ async function captureViewport(
 }
 
 /**
- * How far the session runs below the window, in CSS pixels, from the
- * `offscreen` report the settle carries. Zero when the settle reported none.
+ * How far the session runs below the window, in CSS pixels, from the port of
+ * the `fit` report the settle carries. Zero when the settle reported none.
  */
 export function overflowOf(settled: BridgeToolResult) {
-  const { offscreen } = resultFields(settled.result) as {
-    offscreen?: { pageHeight?: number; windowHeight?: number }
+  const { fit } = resultFields(settled.result) as {
+    fit?: { port?: { contentPx?: number; windowPx?: number } }
   }
   return Math.max(
     0,
-    Math.ceil((offscreen?.pageHeight ?? 0) - (offscreen?.windowHeight ?? 0)),
+    Math.ceil((fit?.port?.contentPx ?? 0) - (fit?.port?.windowPx ?? 0)),
   )
 }
 
