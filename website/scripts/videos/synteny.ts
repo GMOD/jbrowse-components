@@ -17,6 +17,7 @@ const {
   allVsAllLanes,
   allVsAllMoved,
   allVsAllSpan,
+  apesPan,
   emptySyntenyForm,
   grassesLanes,
   liftoverBlock,
@@ -84,6 +85,18 @@ const panMaternal = (from: string, to: string, say?: string): VideoStep => ({
   },
   dragMs: 1800,
   hold: 200,
+  ...(say === undefined ? {} : { say }),
+})
+
+// A pan of the human window, made on the hg38 gene track above the lanes so
+// the drag acts on the view and not on a lane. Both ends are loci in the
+// window as it stands when the drag starts.
+const panHuman = (from: string, to: string, say?: string): VideoStep => ({
+  type: 'drag',
+  fromAnchor: { loc: `chr17:${from}`, trackId: 'hg38-ncbiRefSeq' },
+  toAnchor: { loc: `chr17:${to}`, trackId: 'hg38-ncbiRefSeq' },
+  dragMs: 2600,
+  hold: 400,
   ...(say === undefined ? {} : { say }),
 })
 
@@ -600,6 +613,46 @@ export const syntenyVideos: VideoSpec[] = [
       },
     ],
     tailMs: 2500,
+  },
+
+  // THE LANES HOLD REGISTER WITHOUT A FOLLOW TOGGLE. The pairwise view needs
+  // its header's Follow to keep a second panel on the first; a multi-way track
+  // has no such switch, since every lane is placed through the alignment from
+  // the anchor's window. During a drag each lane rides the live view, and once
+  // the view settles each one re-fits to the stretch of its own genome the new
+  // window aligns to. Only a moving picture can show that nothing was touched.
+  //
+  // The window is 17q21 short of the MAPT inversion's flanks, so the pan
+  // stays on one collinear block in every ape and the re-fit is a slide, not a
+  // jump to another stretch.
+  {
+    name: 'synteny/t2t_apes_multiway_pan',
+    description:
+      'Six T2T ape genomes stacked under human chr17, each lane on its own coordinates: the human window dragged sideways twice, and every lane re-fitting to the stretch it aligns to without being touched',
+    goal: 'Keep every ape lane on whatever stretch the human window aligns to',
+    url: apesPan,
+    viewportHeight: 960,
+    readySelector: displaySettled('multiway-synteny-display'),
+    readyTimeout: 240000,
+    steps: [
+      { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
+      { type: 'waitForText', text: 'Too many features', hidden: true },
+      {
+        type: 'delay',
+        ms: 5000,
+        say: 'Human chr17 on top, then six T2T apes, each in its own coordinates',
+      },
+      panHuman('42,900,000', '42,500,000', 'Drag the human window sideways'),
+      panHuman('43,300,000', '42,900,000'),
+      { type: 'waitForAppSettled', timeout: 180000 },
+      { type: 'waitForText', text: 'Too many features', hidden: true },
+      {
+        type: 'delay',
+        ms: 4000,
+        say: "Each ape's lane re-fit to the stretch the new window aligns to",
+      },
+    ],
+    tailMs: 4500,
   },
 
   // A RE-LAYOUT WITH NO BEFORE ON THE PAGE. mcscan_synteny_grape_peach.md says

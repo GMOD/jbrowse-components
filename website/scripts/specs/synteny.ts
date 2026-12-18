@@ -4036,6 +4036,21 @@ export const syntenyVideoFixtures = {
   restackSpan: { start: 'chr11:800,000', end: 'chr11:850,000' },
   // the assembly the drag is made on, so row 0 of the dialog's list
   restackAnchor: 'GCF_030704535.1',
+  // The tutorial's MAPT session moved to a collinear stretch of 17q21 short of
+  // the inversion's flanks, so a pan keeps every ape on one block.
+  apesPan: sessionSpec(T2T_APES_CACTUS_CONFIG, {
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'hg38',
+        loc: 'chr17:41,900,000-43,100,000',
+        tracks: [
+          'hg38-ncbiRefSeq',
+          { trackId: 't2t_apes_cactus', height: 560 },
+        ],
+      },
+    ],
+  }),
   allVsAllLanes: ECOLI_ONE_VS_ALL_LANES,
   roundTripStart: ECOLI_ROUND_TRIP_START,
   mafRows: ECOLI_MAF_ROWS,
