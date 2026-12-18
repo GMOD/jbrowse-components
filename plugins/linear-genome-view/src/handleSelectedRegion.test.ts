@@ -125,8 +125,12 @@ describe('a list of names', () => {
     })
     expect(await go('TWIN EDEN')).toBe(true)
     expect(shown(view)).toEqual(['ctgB:80-220', 'ctgA:800-2200'])
-    // one search per name, and no phrase search behind them
-    expect(searchIndexes).toHaveBeenCalledTimes(2)
+    // one search per name, and the phrase searched alongside them
+    expect(searchIndexes.mock.calls.map(c => c[0].queryString).sort()).toEqual([
+      'EDEN',
+      'TWIN',
+      'TWIN EDEN',
+    ])
   })
 
   test('a name repeated, or naming the region a locstring gave, opens once', async () => {
@@ -144,7 +148,9 @@ describe('a list of names', () => {
     })
     expect(await go('ctgB EDEN')).toBe(true)
     expect(shown(view)).toEqual(['ctgB:0-6000', 'ctgA:800-2200'])
-    expect(searchIndexes).toHaveBeenCalledTimes(1)
+    expect(searchIndexes.mock.calls.map(c => c[0].queryString)).not.toContain(
+      'ctgB',
+    )
   })
 
   test('a typo opens the rest and names the miss', async () => {

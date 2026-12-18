@@ -383,9 +383,37 @@ export async function handleSelectedRegion({
       )
       return false
     }
-    const listed = tokens
-      ? await resolveTokens({ tokens, model, assemblyName, assembly })
-      : undefined
+    // The phrase is searched alongside the names rather than after them, so a
+    // multi-word description ("breast cancer") costs no extra round trip; a
+    // list whose every name resolved simply ignores it.
+    //
+    // The phrase search asks once, unrestricted, and reads exactness off the
+    // hits. Prefer the exact ones so a precise name navigates straight to its
+    // feature instead of opening a picker of everything it prefixes ("EDEN"
+    // must not pop a dialog for EDEN.1/.2/.3) — but an exact miss is not a
+    // no-result, since the autocomplete dropdown searched unrestricted and
+    // anything it just listed has to be reachable here too (typing "apple" and
+    // pressing enter once reported `No results found for "apple"` for a query
+    // the dropdown had two hits for).
+    //
+    // This used to be two searches, an exact one and then a broad one on the
+    // miss, which is two reads of the same index for the same query — the
+    // adapters answer 'exact' by filtering exactly this list. An adapter that
+    // tags nothing simply never wins the exact pass, which is the behaviour it
+    // had when it returned nothing for searchType: 'exact'.
+    const [listed, found] = await Promise.all([
+      tokens
+        ? resolveTokens({ tokens, model, assemblyName, assembly })
+        : undefined,
+      searchNames({
+        queryString: input,
+        assemblyName,
+        textSearchManager,
+        assembly,
+      }),
+    ])
+    // the view may have been closed/detached, or sent elsewhere, while the
+    // text-search RPCs ran
     if (superseded()) {
       return false
     }
@@ -394,34 +422,8 @@ export async function handleSelectedRegion({
       return true
     }
 
-    // Ask once, unrestricted, and read exactness off the hits. Prefer the
-    // exact ones so a precise name navigates straight to its feature instead
-    // of opening a picker of everything it prefixes ("EDEN" must not pop a
-    // dialog for EDEN.1/.2/.3) — but an exact miss is not a no-result, since
-    // the autocomplete dropdown searched unrestricted and anything it just
-    // listed has to be reachable here too (typing "apple" and pressing enter
-    // once reported `No results found for "apple"` for a query the dropdown
-    // had two hits for).
-    //
-    // This used to be two searches, an exact one and then a broad one on the
-    // miss, which is two reads of the same index for the same query — the
-    // adapters answer 'exact' by filtering exactly this list. An adapter that
-    // tags nothing simply never wins the exact pass, which is the behaviour it
-    // had when it returned nothing for searchType: 'exact'.
-    const found = await searchNames({
-      queryString: input,
-      assemblyName,
-      textSearchManager,
-      assembly,
-    })
     const exactResults = found.results.filter(r => r.isExact())
     const results = exactResults.length ? exactResults : found.results
-
-    // the view may have been closed/detached, or sent elsewhere, while the
-    // text-search RPC ran
-    if (superseded()) {
-      return false
-    }
     if (results.length > 1) {
       return await showSearchResults({
         results,
