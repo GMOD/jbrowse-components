@@ -44,7 +44,7 @@ export class DraftStore {
 
   // One write per event-loop turn. A microtask still drains before the page
   // could go anywhere, so nothing typed is at risk in the gap.
-  private flush: Promise<void> | undefined
+  flush: Promise<void> | undefined
 
   private save() {
     this.flush ??= Promise.resolve().then(() => {

@@ -89,7 +89,7 @@ describe('fetchInputs', () => {
 
   it('separates two states of a class that serializes to the same thing', () => {
     class FilterChain {
-      constructor(private readonly exprs: string[]) {}
+      constructor(readonly exprs: string[]) {}
       toJSON() {
         return {}
       }
