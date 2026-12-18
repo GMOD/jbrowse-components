@@ -1032,7 +1032,7 @@ TASKS.push(
       const snap = view ? jb.mst.getSnapshot(view) : undefined
       const onTup = !!snap && /1tup/i.test(JSON.stringify(snap.structures))
       const texts = (snap?.marks ?? []).filter(m => (m.mark?.type ?? m.mark) === 'text')
-      const fromData = texts.some(m => m.filter && m.encoding?.text?.field)
+      const fromData = texts.some(m => /clinvarPathogenicCount/.test(JSON.stringify(m.filter ?? null)) && m.encoding?.text?.field === 'residueCitation')
       return { pass: onTup && fromData, detail: { onTup, texts: JSON.stringify(texts).slice(0, 400) } }`,
   },
   {
