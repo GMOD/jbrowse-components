@@ -3,9 +3,8 @@ import { PROTEIN3D_CONFIG } from './features.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
-// protein3d releases older than the mapped-chain scheme fall back to the
-// default chain coloring. The views stack, as the page's links open them: side
-// by side, the short genome view left half its column empty.
+// The views stack, as the page's links open them: side by side, the short
+// genome view left half its column empty.
 const R248_CODON = 'chr17:7,674,219-7,674,221'
 const GENES = 'hg38-ncbiRefSeq'
 

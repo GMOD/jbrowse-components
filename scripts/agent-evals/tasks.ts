@@ -1004,12 +1004,19 @@ TASKS.push(
     config: HG38_HUB,
     prompt:
       'In hg38 at BRCA1, open the protein structure viewer and mark the missense variants on it.',
+    // Marked is a mark of any kind, or a color read from the variants (a
+    // ClinVar or AlphaMissense field, or a genome track's lookup): opening
+    // the viewer alone is half the task
     grade: `
       const view = session.views.find(v => v.type === 'ProteinView')
-      const state = view ? JSON.stringify(jb.mst.getSnapshot(view)) : ''
+      const snap = view ? jb.mst.getSnapshot(view) : undefined
+      const state = snap ? JSON.stringify(snap) : ''
+      const opened = !!view && /BRCA1|P38398|alphafold|pdb|\\\\.cif|\\\\.pdb/i.test(state)
+      const coloredBy = snap ? JSON.stringify({ encoding: snap.encoding, transform: snap.transform }) : ''
+      const marked = (snap?.marks?.length ?? 0) > 0 || /clinvar|alphaMissense|trackId/i.test(coloredBy)
       return {
-        pass: !!view && /BRCA1|P38398|alphafold|pdb|\\\\.cif|\\\\.pdb/i.test(state),
-        detail: { types: session.views.map(v => v.type), state: state.slice(0, 400) },
+        pass: opened && marked,
+        detail: { types: session.views.map(v => v.type), opened, marks: snap?.marks?.length ?? 0, coloredBy: coloredBy.slice(0, 300), state: state.slice(0, 300) },
       }`,
   },
 )
@@ -1054,7 +1061,7 @@ const HOSTED_SOLUTIONS: Record<string, string> = {
       }),
     ),
   )} }, 90000)`,
-  'rc-protein-viewer': `return jb.loadSessionSpec({ views: [{ type: 'ProteinView', gene: 'BRCA1', connectedView: { assembly: 'hg38', tracks: [{ trackId: 'hg38-clinvarMain', forceLoad: true }] } }] }, 90000).then(() => jb.waitReady(120000))`,
+  'rc-protein-viewer': `return jb.loadSessionSpec({ views: [{ type: 'ProteinView', gene: 'BRCA1', marks: [{ mark: 'stick', filter: [{ field: 'clinvarPathogenicCount', gte: 1 }], encoding: { color: { value: '#d62728' } } }], connectedView: { assembly: 'hg38', tracks: [{ trackId: 'hg38-clinvarMain', forceLoad: true }] } }] }, 90000).then(() => jb.waitReady(120000))`,
   'tut-methylation-haplotypes': `${lgv('chr15:24,954,000-24,957,000', []).replace('return ', 'await ')}
     const added = await jb.addTrack({ location: 'https://jbrowse.org/demos/methylation/HG002_SNRPN_5mC_haplotagged.bam', assembly: 'hg38' })
     await jb.session.views[0].launchTrack(added.trackId)

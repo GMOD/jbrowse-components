@@ -141,8 +141,8 @@ With the BAM loaded:
   another marks the skip, whatever its cause
 - then open the DNA reads at the exon's two ends; a skip can come from a base
   change at the splice site, as here, or a deletion that removes it
-- the same steps work on any gene the protein browser opens, and **Launch
-  protein view** in a gene's right-click menu picks another structure
+- the same steps work on any gene the protein browser opens, and **Launch →
+  Protein view...** in a gene's right-click menu picks another structure
 
 ## Reproduce it end to end
 

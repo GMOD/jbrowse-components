@@ -111,7 +111,7 @@ export const noOneSidedViewWait = {
 }
 
 // `session.addTrackConf` survives only so that prebuilt plugin bundles keep
-// working (protein3d calls it), and it now means `addSessionTrackConf`. Nothing
+// working, and it now means `addSessionTrackConf`. Nothing
 // in tree may reach for it: the name reads like the general capability and used
 // to publish an admin's track into the config.json every visitor is served,
 // which is how the blat hits, the consensus VCF, the motif scans and the
