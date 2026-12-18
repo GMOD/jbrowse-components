@@ -37,7 +37,7 @@ async function setup() {
   const searchIndexes = jest.spyOn(session.textSearchManager, 'searchIndexes')
   const go = (input: string) =>
     handleSelectedRegion({ input, model: view, assemblyName: 'volMyt1' })
-  return { view, searchIndexes, go }
+  return { session, view, searchIndexes, go }
 }
 
 test.each([
@@ -94,4 +94,129 @@ test('a picked option reports whether the view moved', async () => {
     ),
   ).toBe(false)
   expect(view.searchPicker).toBeDefined()
+})
+
+// A stub index: each query answers the hits listed for it, and nothing else
+function answer(
+  searchIndexes: jest.SpyInstance,
+  hits: Record<string, BaseResult[]>,
+) {
+  searchIndexes.mockImplementation(
+    async ({ queryString }: { queryString: string }) => ({
+      results: hits[queryString] ?? [],
+      indexCount: 1,
+      failures: [],
+    }),
+  )
+}
+
+const gene = (label: string, locString: string) =>
+  new BaseResult({ label, locString, exact: true })
+
+const shown = (view: LinearGenomeViewModel) =>
+  view.displayedRegions.map(r => `${r.refName}:${r.start}-${r.end}`)
+
+describe('a list of names', () => {
+  test('opens every name, in the order typed, with search padding', async () => {
+    const { view, searchIndexes, go } = await setup()
+    answer(searchIndexes, {
+      EDEN: [gene('EDEN', 'ctgA:1001..2000')],
+      TWIN: [gene('TWIN', 'ctgB:101..200')],
+    })
+    expect(await go('TWIN EDEN')).toBe(true)
+    expect(shown(view)).toEqual(['ctgB:80-220', 'ctgA:800-2200'])
+    // one search per name, and no phrase search behind them
+    expect(searchIndexes).toHaveBeenCalledTimes(2)
+  })
+
+  test('a name repeated, or naming the region a locstring gave, opens once', async () => {
+    const { view, searchIndexes, go } = await setup()
+    answer(searchIndexes, { EDEN: [gene('EDEN', 'ctgA:1001..2000')] })
+    expect(await go('EDEN ctgB:1-100 EDEN')).toBe(true)
+    expect(shown(view)).toEqual(['ctgA:800-2200', 'ctgB:0-100'])
+  })
+
+  test('a refName that is also a gene name opens the sequence', async () => {
+    const { view, searchIndexes, go } = await setup()
+    answer(searchIndexes, {
+      ctgB: [gene('ctgB', 'ctgA:5001..6000')],
+      EDEN: [gene('EDEN', 'ctgA:1001..2000')],
+    })
+    expect(await go('ctgB EDEN')).toBe(true)
+    expect(shown(view)).toEqual(['ctgB:0-6000', 'ctgA:800-2200'])
+    expect(searchIndexes).toHaveBeenCalledTimes(1)
+  })
+
+  test('a typo opens the rest and names the miss', async () => {
+    const { session, view, searchIndexes, go } = await setup()
+    answer(searchIndexes, { EDEN: [gene('EDEN', 'ctgA:1001..2000')] })
+    expect(await go('EDEN EDNE')).toBe(true)
+    expect(view.visibleLocStrings).toBe('ctgA:801..2,200')
+    expect(session.snackbarMessages.at(-1)).toMatchObject({
+      message: 'Showing 1 of 2: "EDNE" found nothing in volMyt1',
+      level: 'warning',
+    })
+  })
+
+  test('an ambiguous name opens the rest and lists its places, with no picker', async () => {
+    const { session, view, searchIndexes, go } = await setup()
+    answer(searchIndexes, {
+      EDEN: [gene('EDEN', 'ctgA:1001..2000')],
+      TWIN: [gene('TWIN', 'ctgA:20001..21000'), gene('TWIN', 'ctgB:101..200')],
+    })
+    expect(await go('EDEN TWIN')).toBe(true)
+    expect(view.visibleLocStrings).toBe('ctgA:801..2,200')
+    expect(view.searchPicker).toBeUndefined()
+    expect(session.snackbarMessages.at(-1)?.message).toBe(
+      'Showing 1 of 2: "TWIN" names 2 places (ctgA:20001..21000, ctgB:101..200)',
+    )
+  })
+
+  test('the whole phrase hitting wins over a list that did not fully resolve', async () => {
+    const { view, searchIndexes, go } = await setup()
+    answer(searchIndexes, {
+      breast: [gene('breast', 'ctgA:1001..2000')],
+      'breast cancer': [
+        new BaseResult({ label: 'BRCA1', locString: 'ctgB:101..200' }),
+      ],
+    })
+    expect(await go('breast cancer')).toBe(true)
+    expect(shown(view)).toEqual(['ctgB:0-6000'])
+  })
+
+  test('nothing resolving is the old name miss', async () => {
+    const { searchIndexes, go } = await setup()
+    answer(searchIndexes, {})
+    await expect(go('EDNE TWNI')).rejects.toThrow(
+      /No results found for "EDNE TWNI"/,
+    )
+  })
+
+  test.each([
+    ['bare numbers', 'EDEN 100'],
+    ['a stray dash', 'ctgA:100 - 200'],
+  ])('%s are not a list', async (_, input) => {
+    const { searchIndexes, go } = await setup()
+    answer(searchIndexes, { EDEN: [gene('EDEN', 'ctgA:1001..2000')] })
+    await go(input).catch(() => {})
+    expect(searchIndexes).toHaveBeenCalledTimes(1)
+    expect(searchIndexes.mock.calls[0]![0].queryString).toBe(input)
+  })
+
+  test('an {assembly}-prefixed name is a miss with its own reason', async () => {
+    const { session, view, searchIndexes, go } = await setup()
+    answer(searchIndexes, { EDEN: [gene('EDEN', 'ctgA:1001..2000')] })
+    expect(await go('EDEN {volMyt1}TWIN')).toBe(true)
+    expect(view.visibleLocStrings).toBe('ctgA:801..2,200')
+    expect(session.snackbarMessages.at(-1)?.message).toContain(
+      '"{volMyt1}TWIN": a prefixed assembly takes a sequence name',
+    )
+  })
+
+  test('a list past the cap is refused', async () => {
+    const { searchIndexes, go } = await setup()
+    const input = Array.from({ length: 51 }, (_, i) => `G${i}`).join(' ')
+    expect(await go(input)).toBe(false)
+    expect(searchIndexes).not.toHaveBeenCalled()
+  })
 })

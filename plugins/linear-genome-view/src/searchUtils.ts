@@ -13,7 +13,7 @@ import {
 } from '@jbrowse/core/util'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 
-import { parseLocStrings } from './LinearGenomeView/util.ts'
+import { expandRegion, parseLocStrings } from './LinearGenomeView/util.ts'
 
 import type { LinearGenomeViewModel } from './LinearGenomeView/index.ts'
 import type BaseResult from '@jbrowse/core/TextSearch/BaseResults'
@@ -356,6 +356,30 @@ export async function handleSelectedRegion({
       throw new SearchResultsNotFoundError(`No results found for "${input}"`)
     }
   } else {
+    // A list of names, read token by token before the whole string is searched
+    // as one phrase. See `listTokens` for which inputs count as a list.
+    const tokens = listTokens(input, assemblyName, (ref, asm) =>
+      assemblyManager.isValidRefName(ref, asm),
+    )
+    if (tokens && tokens.length > MAX_LIST_TOKENS) {
+      // refused rather than truncated, as a glob too wide to open is
+      getNotificationSink(model).notify(
+        `"${input}" lists ${tokens.length} names; at most ${MAX_LIST_TOKENS} open at once`,
+        'warning',
+      )
+      return false
+    }
+    const listed = tokens
+      ? await resolveTokens({ tokens, model, assemblyName, assembly })
+      : undefined
+    if (!isAlive(model)) {
+      return false
+    }
+    if (listed?.every(t => t.kind === 'place' || t.kind === 'loc')) {
+      await landTokens({ listed, model, assemblyName, grow, showHitTrack })
+      return true
+    }
+
     // Ask once, unrestricted, and read exactness off the hits. Prefer the
     // exact ones so a precise name navigates straight to its feature instead
     // of opening a picker of everything it prefixes ("EDEN" must not pop a
@@ -405,6 +429,15 @@ export async function handleSelectedRegion({
         showHitTrack,
       })
       return true
+    } else if (listed?.some(t => t.kind === 'place' || t.kind === 'loc')) {
+      // the phrase found nothing, so the list is what was meant: show what it
+      // named and say what it did not
+      await landTokens({ listed, model, assemblyName, grow, showHitTrack })
+      getNotificationSink(model).notify(
+        listMisses(listed, assemblyName),
+        'warning',
+      )
+      return true
     } else {
       // no search hits and no locstring either. An input naming no sequence
       // and no coordinate — a gene name, or a phrase like "breast cancer" — is
@@ -420,6 +453,192 @@ export async function handleSelectedRegion({
         : parsed.error
     }
   }
+}
+
+// Past this many names a list is refused rather than opened: a view of fifty
+// regions is already past reading, and each name is its own index search.
+const MAX_LIST_TOKENS = 50
+
+type ListToken =
+  | { token: string; kind: 'loc'; loc: ParsedLocString }
+  | { token: string; kind: 'name' }
+  | { token: string; kind: 'foreign' }
+
+type ListedToken =
+  | { token: string; kind: 'loc'; loc: ParsedLocString }
+  | { token: string; kind: 'place'; hit: BaseResult; locs: ParsedLocString[] }
+  | { token: string; kind: 'ambiguous'; places: BaseResult[] }
+  | { token: string; kind: 'miss' }
+  | { token: string; kind: 'foreign' }
+
+// Whether the input reads as a list of names and locstrings, such as
+// "BRCA1 TP53 chr17:7,668,402-7,687,550". Every token must either parse alone
+// as a locstring (a refName wins over a gene of the same name, the literal-first
+// rule parseLocStrings follows) or look like a name: a letter, and no `:`, `{`
+// or `..`. A bare number or a stray `-`, as in "chr1:100 - 200", is not a list,
+// and the input goes to the phrase search as it always did. `{asm}NAME` is let
+// in only to be reported: a prefix names an assembly's sequence, and a gene
+// search runs against the view's assembly.
+const nameLike = (s: string) =>
+  /\p{L}/u.test(s) && !s.includes(':') && !s.includes('{') && !s.includes('..')
+
+function listTokens(
+  input: string,
+  assemblyName: string,
+  isValidRefName: (ref: string, asm: string) => boolean,
+) {
+  const words = input.split(/\s+/).filter(Boolean)
+  if (words.length < 2) {
+    return undefined
+  }
+  const tokens: ListToken[] = []
+  for (const token of words) {
+    const loc = parseOrError(() =>
+      parseLocStrings(token, assemblyName, isValidRefName),
+    ).locations?.[0]
+    if (loc) {
+      tokens.push({ token, kind: 'loc', loc })
+    } else if (nameLike(token)) {
+      tokens.push({ token, kind: 'name' })
+    } else if (
+      /^\{[^}]+\}/.test(token) &&
+      nameLike(token.replace(/^\{[^}]+\}/, ''))
+    ) {
+      tokens.push({ token, kind: 'foreign' })
+    } else {
+      return undefined
+    }
+  }
+  return tokens
+}
+
+// Each name searched on its own, in parallel, keeping exact hits only: a list
+// is typed by someone who knows the names, and a prefix hit standing in for a
+// typo would land somewhere nobody asked for.
+async function resolveTokens({
+  tokens,
+  model,
+  assemblyName,
+  assembly,
+}: {
+  tokens: ListToken[]
+  model: LinearGenomeViewModel
+  assemblyName: string
+  assembly?: Assembly
+}): Promise<ListedToken[]> {
+  const session = getSession(model)
+  const { assemblyManager, textSearchManager } = session
+  return Promise.all(
+    tokens.map(async (t): Promise<ListedToken> => {
+      if (t.kind !== 'name') {
+        return t
+      }
+      const found = await searchNames({
+        queryString: t.token,
+        searchType: 'exact',
+        assemblyName,
+        textSearchManager,
+        assembly,
+      })
+      const places = distinctDestinations({
+        results: found.results.filter(r => r.isExact() && r.getLocation()),
+        model,
+        session,
+        assembly,
+      })
+      if (places.length === 1) {
+        const hit = places[0]!
+        const locs = parseOrError(() =>
+          parseLocStrings(hit.getLocation()!, assemblyName, (ref, asm) =>
+            assemblyManager.isValidRefName(ref, asm),
+          ),
+        ).locations
+        return locs?.length
+          ? { token: t.token, kind: 'place', hit, locs }
+          : { token: t.token, kind: 'miss' }
+      } else if (places.length > 1) {
+        return { token: t.token, kind: 'ambiguous', places }
+      } else {
+        return { token: t.token, kind: 'miss' }
+      }
+    }),
+  )
+}
+
+// Shows what a list resolved to, in the order it was typed. A name hit takes
+// the search padding a single hit gets; a locstring takes the caller's `grow`
+// alone, as it would typed by itself. Identical regions open once; overlapping
+// ones stay apart, since each was asked for.
+async function landTokens({
+  listed,
+  model,
+  assemblyName,
+  grow,
+  showHitTrack = true,
+}: {
+  listed: ListedToken[]
+  model: LinearGenomeViewModel
+  assemblyName: string
+  grow?: number
+  showHitTrack?: boolean
+}) {
+  const session = getSession(model)
+  const { assemblyManager } = session
+  const pad = (loc: ParsedLocString, by: number | undefined) =>
+    by && loc.start !== undefined && loc.end !== undefined
+      ? { ...loc, ...expandRegion(loc.start, loc.end, by) }
+      : loc
+  const regions = listed.flatMap(t =>
+    t.kind === 'loc'
+      ? [pad(t.loc, grow)]
+      : t.kind === 'place'
+        ? t.locs.map(loc => pad(loc, grow ?? SEARCH_HIT_GROW))
+        : [],
+  )
+  const seen = new Set<string>()
+  const distinct = regions.filter(r => {
+    const asm = r.assemblyName || assemblyName
+    const refName =
+      assemblyManager.get(asm)?.getCanonicalRefName2(r.refName) ?? r.refName
+    const key = JSON.stringify([asm, refName, r.start, r.end, !!r.reversed])
+    return seen.has(key) ? false : !!seen.add(key)
+  })
+  await model.navToLocations(distinct, assemblyName)
+  const trackIds = new Set(
+    showHitTrack
+      ? listed.flatMap(t => {
+          const id = t.kind === 'place' && hitTrackToShow(t.hit, session)
+          return id ? [id] : []
+        })
+      : [],
+  )
+  for (const trackId of trackIds) {
+    if (isAlive(model)) {
+      await model.launchTrack(trackId)
+    }
+  }
+}
+
+// The warning a partly-resolved list shows over the regions it did open.
+function listMisses(listed: ListedToken[], assemblyName: string) {
+  const shown = listed.filter(t => t.kind === 'place' || t.kind === 'loc')
+  const problems = listed.flatMap(t =>
+    t.kind === 'miss'
+      ? [`"${t.token}" found nothing in ${assemblyName}`]
+      : t.kind === 'ambiguous'
+        ? [
+            `"${t.token}" names ${t.places.length} places (${t.places
+              .slice(0, 3)
+              .map(p => p.getLocation())
+              .join(', ')}${t.places.length > 3 ? ', ...' : ''})`,
+          ]
+        : t.kind === 'foreign'
+          ? [
+              `"${t.token}": a prefixed assembly takes a sequence name or locstring, not a gene name`,
+            ]
+          : [],
+  )
+  return `Showing ${shown.length} of ${listed.length}: ${problems.join('; ')}`
 }
 
 function parseOrError(parse: () => ParsedLocString[]) {
