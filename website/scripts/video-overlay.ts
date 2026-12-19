@@ -10,8 +10,9 @@ import { delay } from '@jbrowse/browser-test-utils'
 import type { Page } from 'puppeteer'
 
 // How long a cursor takes to cross the frame. Long enough to follow, short
-// enough that a six-step tour is not a minute of travel.
-export const GLIDE_MS = 550
+// enough that a tour reads as quick: at 550 ms the glides before each click
+// were most of a tour's motion.
+export const GLIDE_MS = 300
 
 const CURSOR_ID = '__tour_cursor'
 const CAPTION_ID = '__tour_caption'
