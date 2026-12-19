@@ -5,7 +5,7 @@ import { getEnv } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import ChromeLegend from '@jbrowse/display-kit/ChromeLegend'
 import AnchorIcon from '@mui/icons-material/Anchor'
-import { Chip, Tooltip } from '@mui/material'
+import { Button, Chip, Tooltip, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 import { Fragment } from 'react/jsx-runtime'
 
@@ -15,12 +15,24 @@ import { RowTouchArea } from './RowTouchArea.tsx'
 import type { LinearSyntenyViewModel } from '../model.ts'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
-const useStyles = makeStyles()({
+const useStyles = makeStyles()(theme => ({
   container: {
     display: 'grid',
   },
   wrapper: {
     position: 'relative',
+  },
+  emptyBand: {
+    position: 'absolute',
+    inset: 0,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: theme.spacing(1),
+    pointerEvents: 'none',
+  },
+  openTracks: {
+    pointerEvents: 'auto',
   },
   // beside the row's floating zoom controls (LGV `MiniControls`, three small
   // icon buttons at the row's top right), not over them
@@ -30,7 +42,7 @@ const useStyles = makeStyles()({
     right: 100,
     zIndex: 100,
   },
-})
+}))
 
 const View = observer(function View({ view }: { view: LinearGenomeViewModel }) {
   const { pluginManager } = getEnv(view)
@@ -123,6 +135,7 @@ const LevelSection = observer(function LevelSection({
   model: LinearSyntenyViewModel
   levelIdx: number
 }) {
+  const { classes } = useStyles()
   const drag = useRef({ alone: false, from: [] as number[] })
   const level = model.levels[levelIdx]!
 
@@ -131,6 +144,18 @@ const LevelSection = observer(function LevelSection({
       <SyntenyLevel level={level}>
         {/* one legend for the whole view, in the topmost band */}
         {levelIdx === 0 ? <ChromeLegend model={model} /> : null}
+        {!model.initPending && level.connectedRows && !level.tracks.length ? (
+          <div className={classes.emptyBand}>
+            <Typography variant="body2">No synteny tracks active</Typography>
+            <Button
+              className={classes.openTracks}
+              size="small"
+              onClick={() => model.activateTrackSelector(levelIdx)}
+            >
+              Open synteny tracks
+            </Button>
+          </div>
+        ) : null}
       </SyntenyLevel>
       {/* Sizes every band, not this one gap (see `resizeAllLevelHeights`),
         and Alt sizes this one alone, which is the only way back to a stack
