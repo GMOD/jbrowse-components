@@ -52,11 +52,13 @@ jobs:
           working-directory: ggjbrowse
           # BH 1.93.0-1 (CRAN, 2026-12-19) breaks BiocParallel 1.46.0's
           # boost_patch_1_87, the source build Bioconductor 3.23 hands R 4.6.
-          # Drop the pin once a BiocParallel past 1.46.0 builds against it.
+          # Drop the pin once a BiocParallel past 1.46.0 builds against it. A
+          # `url::` ref, since pak reads `BH@1.90.0-1` as a second BH and
+          # refuses the plan.
           extra-packages: |
             any::testthat
             any::yaml
-            BH@1.90.0-1
+            url::https://cran.r-project.org/src/contrib/Archive/BH/BH_1.90.0-1.tar.gz
       - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
         with:
           package_json_file: jbrowse-components/package.json
