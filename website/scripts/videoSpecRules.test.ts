@@ -59,6 +59,13 @@ test('a spec with no description', () => {
   expect(problems([spec({ description: '  ' })])).toMatch('no description')
 })
 
+test('a frame taller than a 16:9 screen', () => {
+  expect(problems([spec({ viewportHeight: 1400 })])).toMatch(
+    'viewportHeight 1400 is past the 1080px frame cap',
+  )
+  expect(problems([spec({ viewportHeight: 1080 })])).toBe('')
+})
+
 test('an odd viewport side, which the encode rounds up', () => {
   expect(problems([spec({ viewportHeight: 1045 })])).toMatch(
     'viewportHeight 1045 is odd, and the encode rounds it up to 1046',

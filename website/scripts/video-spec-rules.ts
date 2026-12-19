@@ -30,6 +30,12 @@ export const VIDEO_FRAME_DEFAULTS = { width: 1920, height: 960 }
 // for, and the default frame sits ON the ceiling rather than under it.
 export const VIDEO_OUTPUT_WIDTH = 1920
 
+// A frame is never taller than a 16:9 screen, because a tour films one view at
+// a time. A launch tour ends on the launched view alone: it closes the view it
+// launched from, or replaces it. It never scrolls down a stack of views and is
+// never given a taller window to hold one.
+export const VIDEO_MAX_HEIGHT = 1080
+
 // The finished clip's pixel size, which is the capture viewport: the encode
 // preserves the ratio and `validateVideoSpecs` refuses the two cases where it
 // would not (a width past the ceiling, an odd side the encoder has to round).
@@ -93,6 +99,11 @@ export function validateVideoSpecs(
           `${spec.name}: ${side} ${px} is odd, and the encode rounds it up to ${px + 1}`,
         )
       }
+    }
+    if (height > VIDEO_MAX_HEIGHT) {
+      problems.push(
+        `${spec.name}: viewportHeight ${height} is past the ${VIDEO_MAX_HEIGHT}px frame cap; film one view at a time, closing or replacing the view a launch came from, rather than a taller window`,
+      )
     }
     if (width > VIDEO_OUTPUT_WIDTH) {
       problems.push(
