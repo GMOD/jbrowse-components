@@ -10,14 +10,14 @@ tutorial_subcategory: Other species
 ---
 
 Dogs differ from wolves in how many copies they have of _AMY2B_, the pancreatic
-amylase gene that digests starch, and some breeds owe their short legs to a copy
-of the spliced _FGF4_ mRNA inserted elsewhere in the genome, on chromosome 18 or
-chromosome 12. We find each one in 25 haplotypes of dog, wolf and dingo
-assemblies from NCBI, aligned with Minigraph-Cactus into a graph on canFam4
-(`UU_Cfam_GSD_1.0`), the assembly of a German Shepherd. The walk file lists each
-haplotype's route through the graph, filed by its place on canFam4, and JBrowse
-draws those routes as lanes, one per haplotype, or as colored threads through
-the graph. We:
+amylase gene whose enzyme digests starch, and some breeds owe their short legs
+to a copy of the spliced _FGF4_ mRNA inserted elsewhere in the genome, on
+chromosome 18 or chromosome 12. We find each one in 25 haplotypes of dog, wolf
+and dingo assemblies from NCBI, aligned with Minigraph-Cactus into a graph on
+canFam4 (`UU_Cfam_GSD_1.0`), the assembly of a German Shepherd. The walk file
+lists each haplotype's route through the graph, filed by its place on canFam4,
+and JBrowse draws those routes as lanes, one per haplotype, or as colored
+threads through the graph. We:
 
 - load canFam4, its RefSeq genes, the graph, its bubbles and the walk file's
   lanes as tracks in JBrowse
@@ -249,8 +249,8 @@ it passes through.
 <Figure caption="AMY2B with canFam4 and three haplotypes as threads. Husky_Sorin#1's thread runs beside canFam4's; Basenji_China#1's and Alfie#1's leave it upstream of the gene for loops of one and five copies." src="/img/pangenome/dog_amy2b_threads.png" />
 
 Threads side by side pass through the same nodes, and a thread that leaves the
-others takes a route they skip. Each copy is sequence the graph holds once per
-haplotype that has it, so a haplotype with more copies runs a longer loop.
+others takes a route they skip. The graph holds each haplotype's copies as a
+loop of its own, and a haplotype with more copies runs a longer loop.
 
 ## Find the FGF4 retrogene on chromosome 18
 
@@ -266,7 +266,7 @@ mRNA, inserted on chromosome 18. The parent gene sits at
 <Figure caption="The chromosome 18 FGF4 retrogene site with canFam4 and three haplotypes as threads. Cairn_CA611#1's and MixedBreed_N25-0066#1's threads run the 2.7 kb loop; Bernese_BD#1's stays on canFam4's." src="/img/pangenome/dog_fgf4_chr18_threads.png" />
 
 Cairn_CA611 and MixedBreed_N25-0066 are the two haplotypes whose walks take the
-2,664 bp insertion at `chr18:20,723,876`; the other 23 take canFam4's route.
+2,664 bp insertion after `chr18:20,723,876`; the other 23 take canFam4's route.
 
 ## Find the FGF4 retrogene on chromosome 12
 
@@ -281,7 +281,7 @@ beagle, dachshund and French bulldog.
 <Figure caption="The chromosome 12 FGF4 retrogene site with canFam4 and two haplotypes as threads. Beagle_D2023-6-2#1's thread runs the 3.2 kb loop; Cairn_CA611#1's, which has the chromosome 18 copy, stays on canFam4's." src="/img/pangenome/dog_fgf4_chr12_threads.png" />
 
 Beagle_D2023-6-2 is the only haplotype whose walk takes the 3,206 bp insertion
-at `chr12:33,934,714`.
+after `chr12:33,934,714`.
 
 ## Build the graph with cactus-pangenome
 
