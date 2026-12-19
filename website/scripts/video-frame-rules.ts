@@ -11,8 +11,11 @@ import { VIDEO_MAX_HEIGHT } from './video-spec-rules.ts'
 const CAPTION_STRIP_PX = 100
 
 // Blank past the caption strip and this much slack is a frame sized for a state
-// the tour never reaches: a clip that is mostly page background.
-export const BLANK_MAX_PX = CAPTION_STRIP_PX + 30
+// the tour never reaches: a clip that is mostly page background. The slack is
+// 40 because a dialog is kept out of the strip (injectOverlay), so a paper as
+// tall as the frame allows stops 132px off the foot: the strip and its 32px
+// margin.
+export const BLANK_MAX_PX = CAPTION_STRIP_PX + 40
 
 export interface ContentHeights {
   // the views' bottom edge at the first frame, the last, and its lowest between

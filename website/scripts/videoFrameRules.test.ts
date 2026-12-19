@@ -39,9 +39,20 @@ test('a frame the tallest state plus the caption strip fills passes', () => {
 })
 
 test('more blank than the caption strip and its slack fails', () => {
-  const [problem] = frameProblems(frame, content({ tallest: 469 }))
-  expect(problem).toMatch('131px of page background')
-  expect(problem).toMatch('set viewportHeight to 570')
+  const [problem] = frameProblems(frame, content({ tallest: 459 }))
+  expect(problem).toMatch('141px of page background')
+  expect(problem).toMatch('past the 140px allowed')
+  expect(problem).toMatch('set viewportHeight to 560')
+})
+
+test('a dialog as tall as the frame allows, kept off the caption strip, passes', () => {
+  // the paper stops at the strip and its 32px margin
+  expect(
+    frameProblems(
+      frame,
+      content({ tallest: 222, overlay: 600 - 132, overlayIsDialog: true }),
+    ),
+  ).toEqual([])
 })
 
 test('an open dialog or menu counts as filled', () => {

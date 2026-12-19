@@ -4,7 +4,7 @@ What a clip is for: `agent-docs/reference/WEBSITE_WRITING.md` §"Videos".
 
 - Set only a spec's height: the tallest state in the run's FRAMES report plus
   the 100 px caption strip, at most 1080. The run fails a frame that cuts the
-  views off, or that has more than 130 px under its tallest view, drawer, dialog
+  views off, or that has more than 140 px under its tallest view, drawer, dialog
   or menu (`video-frame-rules.ts`).
 - **One view on screen at the payoff**, or side-by-side panes; the run fails two
   views stacked in one column. A launch tour closes or replaces the view it

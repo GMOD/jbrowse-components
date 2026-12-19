@@ -90,6 +90,17 @@ export async function injectOverlay(page: Page) {
         transition: 'opacity 220ms ease',
       })
       document.body.append(caption)
+
+      // THE STRIP UNDER THE CHIP BELONGS TO THE CAPTION, so a dialog is laid
+      // out above it. MUI centres a dialog's paper in its container and caps it
+      // at the container less 64px, so a tall dialog's footer (a Launch split
+      // button, a Cancel/Launch row) sat in the bottom 100px under the chip.
+      // Padding the container keeps both rules and moves them up: the paper
+      // centres in what is left and stops 132px off the foot.
+      const strip = document.createElement('style')
+      strip.textContent =
+        '.MuiDialog-container { box-sizing: border-box; padding-bottom: 100px; }'
+      document.head.append(strip)
     },
     CURSOR_ID,
     CAPTION_ID,
