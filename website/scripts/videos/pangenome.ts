@@ -358,9 +358,9 @@ export const pangenomeVideos: VideoSpec[] = [
       "HPRC's 462 haplotypes clustered by genotype from the track menu, so haplotypes with the same alleles gather into blocks",
     goal: 'Cluster 462 haplotypes so the ones with the same alleles sit together',
     url: hprcClusterFixtures.session,
-    // the dendrogram draws beside the rows, so the app holds at 765px, with the
-    // caption chip's strip under it
-    viewportHeight: 880,
+    // the dendrogram draws beside the rows, so the app holds at 765px, and the
+    // track menu runs to 875: the frame holds it above the caption strip
+    viewportHeight: 976,
     readySelector: hprcClusterFixtures.ready,
     readyTimeout: 360000,
     steps: [
