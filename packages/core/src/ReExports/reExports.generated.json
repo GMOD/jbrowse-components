@@ -2789,6 +2789,7 @@
         "shorten",
         "shorten2",
         "showTrackGeneric",
+        "splitLocStrings",
         "springAnimate",
         "statusFraction",
         "statusMessageText",
@@ -3792,6 +3793,7 @@
         "compareLocs",
         "parseLocString",
         "parseLocStringOneBased",
+        "splitLocStrings",
         "stringify"
       ],
       "worker": "real"
