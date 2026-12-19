@@ -51,7 +51,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   (gawk), bgzip and tabix from htslib, git, and GNU time, which the script runs
   as /usr/bin/time
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL apptainer,datasets,samtools,minimap2,gfa-to-tabix -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL apptainer,datasets,samtools,minimap2,gfa-to-tabix@5.3.0 -->
 
 ```bash
 # Debian/Ubuntu
@@ -69,7 +69,7 @@ chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL apptainer,datasets,samtools,minimap2,gfa-to-tabix -->
+<!-- END GENERATED TUTORIAL_INSTALL apptainer,datasets,samtools,minimap2,gfa-to-tabix@5.3.0 -->
 
 ## The data
 
@@ -215,8 +215,8 @@ accessions and `rows.sort` orders them; leave both out for all 26:
 
 ## Follow the accessions without RPM1 as threads
 
-_RPM1_ recognizes the AvrRpm1 and AvrB proteins of _P. syringae_ pv.
-_maculicola_. Grant et al. (1998) found that susceptible accessions lack the
+_RPM1_ recognizes AvrRpm1, from _P. syringae_ pv. _maculicola_, and AvrB, from
+pv. _glycinea_. Grant et al. (1998) found that susceptible accessions lack the
 whole gene, with a short segment of other sequence in its place. TAIR10 has
 _RPM1_ (AT3G07040) on the minus strand of chromosome 3.
 
@@ -234,15 +234,17 @@ whose walks skip `Chr3:2,225,729-2,229,594`, 3,866 bp of TAIR10, and both run
 through the same nodes, 186 bp, in its place. The skipped stretch holds all of
 _RPM1_, from 126 bp past its 3′ end to 39 bp upstream of its start, and the last
 240 bp of the 3′ UTR of _NSN1_, the next gene upstream, none of its coding
-sequence. The other 24 accessions keep _RPM1_.
+sequence. The other 24 accessions keep the gene's sequence, though Nyl-7's
+carries 224 bp in place of 129 bp inside its coding sequence.
 
 ## Find the accessions without RPS5 from their lanes
 
 _RPS5_ (AT1G12220) recognizes the AvrPphB protein of _P. syringae_. Tian et al.
 (2002) found that accessions either have it or lack it, and that the two alleles
-are old, held in the species by balancing selection.
-[](/docs/tutorials/pangenome_arabidopsis_genes) reads the same presence or
-absence from the accessions' gene annotations.
+are old, held in the species by balancing selection. Henk et al. (1999) found a
+192 bp insertion at the deletion's breakpoint, with the marks of repair by
+nonhomologous end joining. [](/docs/tutorials/pangenome_arabidopsis_genes) reads
+the same presence or absence from the accessions' gene annotations.
 
 - Type `Chr1:4,131,001-4,157,000` into the location box.
 - Turn on the gene track and **Arabidopsis accessions vs TAIR10, read from the
@@ -251,10 +253,12 @@ absence from the accessions' gene annotations.
 <Figure caption="RPS5 on TAIR10 over five accessions as lanes. A white wedge wide on TAIR10's side is TAIR10 sequence the accession lacks: RPS5 in KBS-Mac-74, Nyl-7 and IP-Cum-1. A wedge wide on the accession's side is sequence TAIR10 lacks, as in TueWa1-2's three." src="/img/pangenome/arabidopsis_rps5_lanes.png" />
 
 Thirteen accessions skip `Chr1:4,143,736-4,147,725`, 3,990 bp of TAIR10, and run
-through the same nodes, 192 or 193 bp, in its place: 35-1, 85-3, Angit-1, Elh-2,
-IP-Cum-1, IP-Gra-0, IP-Pva-1, KBS-Mac-74, Lerik1-4, Nyl-7, Stiav-1, TRA-01 and
-Taz-0. The skipped stretch starts 0.5 kb upstream of _RPS5_ and runs through the
-end of its coding sequence, leaving the last 214 bp of its 3′ UTR.
+through 192 or 193 bp in its place: 35-1, 85-3, Angit-1, Elh-2, IP-Cum-1,
+IP-Gra-0, IP-Pva-1, KBS-Mac-74, Lerik1-4, Nyl-7, Stiav-1, TRA-01 and Taz-0.
+Leave out `rows.kept` to see all 26 lanes; 13 show the wedge. The skipped
+stretch starts 0.5 kb upstream of _RPS5_ and runs through the end of its coding
+sequence, leaving the last 214 bp of its 3′ UTR. It also takes all 249 bp of the
+coding sequence of AT1G12211, the small gene beside _RPS5_.
 
 A lane's net length does not tell which accessions lack _RPS5_ here:
 
@@ -328,6 +332,11 @@ python3 -I split_mixed_molecule.py split 85-3.Chr3.paf 85-3.Chr3.fa \
   85-3.Chr3.split.tsv >85-3.Chr3.pieces.fa
 ```
 
+These snippets show single steps, and the
+[build script](#reproduce-it-end-to-end) chains them: it writes
+`TAIR10.pansn.fa` and `85-3.Chr3.fa`, and puts every genome's FASTA in `mc/`,
+where the seqfile below reads them as `/data/mc/`.
+
 [Minigraph-Cactus](https://github.com/ComparativeGenomicsToolkit/cactus/blob/master/doc/pangenome.md)
 (`cactus-pangenome`) takes a seqfile, one `name<TAB>path` line per genome, the
 reference first and unsuffixed. A name `<sample>.<haplotype>` becomes
@@ -363,6 +372,7 @@ in_cactus() {
 # --gfa clip full: the clipped graph, which drops long stretches that align
 #   to nothing, and the full one
 # --vcf: write the VCF too; --validate: run cactus's checks on its outputs
+mkdir -p tmp   # Toil's --workDir must exist
 in_cactus cactus-pangenome /data/js /data/seqfile.txt \
   --outDir /data/out --outName arabidopsis-tair10-mc \
   --reference TAIR10 --refContigs Chr1 Chr2 Chr3 Chr4 Chr5 \
@@ -424,11 +434,10 @@ cactus on 20 cores. The script:
   writes a WARNING file, or if a reference path's length differs from its TAIR10
   chromosome's
 
-The script refuses any `gfa-to-tabix` but 5.3.0, the version the hosted build
-used, so install that one:
+The script refuses any `gfa-to-tabix` but the release the hosted build used,
+which the [install block](#prerequisites) pins:
 
 ```bash
-cargo install gfa-to-tabix --version 5.3.0
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_arabidopsis_pangenome_cactus.sh
 bash build_arabidopsis_pangenome_cactus.sh arabidopsis_pangenome   # writes ./arabidopsis_pangenome/
 ```

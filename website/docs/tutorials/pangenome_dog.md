@@ -50,7 +50,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - for the [whole build](#reproduce-it-end-to-end): `unzip`, `python3`, GNU awk
   (gawk) and GNU time, which the script runs as /usr/bin/time
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL apptainer,datasets,samtools,gfa-to-tabix -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL apptainer,datasets,samtools,gfa-to-tabix@5.3.0 -->
 
 ```bash
 # Debian/Ubuntu
@@ -68,7 +68,7 @@ chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL apptainer,datasets,samtools,gfa-to-tabix -->
+<!-- END GENERATED TUTORIAL_INSTALL apptainer,datasets,samtools,gfa-to-tabix@5.3.0 -->
 
 ## The data
 
@@ -340,6 +340,7 @@ in_cactus() {
 # --gfa clip full: the clipped graph, which drops long stretches that align
 #   to nothing, and the full one
 # --vcf: write the VCF too; --validate: run cactus's checks on its outputs
+mkdir -p tmp   # Toil's --workDir must exist
 in_cactus cactus-pangenome /data/js /data/seqfile.txt \
   --outDir /data/out --outName dog-canfam4-mc \
   --reference canFam4 --refContigs $(printf 'chr%s ' {1..38} X) \

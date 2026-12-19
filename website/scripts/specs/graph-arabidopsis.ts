@@ -37,8 +37,9 @@ const rps5LanesSpec: ScreenshotSpec = {
         type: 'LinearGenomeView',
         assembly: 'TAIR10',
         loc: 'Chr1:4,131,001-4,157,000',
+        // The lanes' reference row draws TAIR10's genes, so the gene track
+        // stays off.
         tracks: [
-          { trackId: GENES, height: 110 },
           {
             trackId: LANES,
             height: 460,
@@ -51,7 +52,7 @@ const rps5LanesSpec: ScreenshotSpec = {
   readySelector: displaySettled('multiway-synteny-display'),
   readyTimeout: 240000,
   viewportWidth: 1300,
-  viewportHeight: 840,
+  viewportHeight: 700,
   tooltip: 'hide',
 }
 
@@ -110,13 +111,13 @@ export const arabidopsisGraphSpecs: ScreenshotSpec[] = [
     name: 'pangenome/arabidopsis_rpm1_threads',
     loc: 'Chr3:2,223,001-2,232,000',
     haplotypes: ['Col-0.6909#1', 'KBS-Mac-74#1', 'Elh-2#1'],
-    graphHeight: 340,
+    graphHeight: 270,
   }),
   rps5LanesSpec,
   arabidopsisThreadsSpec({
     name: 'pangenome/arabidopsis_rps5_threads',
     loc: 'Chr1:4,139,001-4,150,000',
     haplotypes: ['Col-0.6909#1', 'KBS-Mac-74#1', 'TueWa1-2#1'],
-    graphHeight: 420,
+    graphHeight: 350,
   }),
 ]

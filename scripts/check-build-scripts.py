@@ -1142,7 +1142,7 @@ for doc in sorted(glob.glob("website/docs/tutorials/*.md")):
     run = sorted({f"scripts/{os.path.basename(s)}" for fence in fences
                   for s in RUN_LINE.findall(fence)})
     installed = {b for group in INSTALL_MARKER.findall(page)
-                 for tool in group.split(",") for b in BINS_OF.get(tool, [])}
+                 for tool in group.split(",") for b in BINS_OF.get(tool.split("@")[0], [])}
     for f in filter(os.path.exists, run):
         install_checked += 1
         missing = sorted({t for loop in tool_loops(f) for t in loop

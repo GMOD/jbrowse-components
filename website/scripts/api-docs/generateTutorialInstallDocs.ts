@@ -17,7 +17,10 @@ import { rewriteGroupedMarkerBlocks } from '../markerDocs.ts'
 // out of the shared conda line and gets a `conda create` of its own, stacked on
 // the reader's current environment, for a package conda cannot solve well
 // beside the others. A tool whose `minVersion` names a release gets that floor
-// as a comment over its install line, the one place a page states it.
+// as a comment over its install line, the one place a page states it. A page
+// whose build script runs one release only names it `tool@version` in the
+// marker (`gfa-to-tabix@5.3.0`), and the fence installs that release on a line
+// of its own instead of stating the floor.
 const MANAGERS = ['apt', 'conda', 'cargo', 'pip', 'npm'] as const
 
 type Manager = (typeof MANAGERS)[number]
@@ -62,6 +65,18 @@ const COMMANDS: Record<Manager, string> = {
 
 const WIDTH = 78
 
+// `version` pins a package to one release under each manager that can
+const PINNED: Record<
+  Manager,
+  ((name: string, version: string) => string[]) | undefined
+> = {
+  apt: undefined,
+  conda: (name, version) => [`${name}=${version}`],
+  cargo: (name, version) => [name, '--version', version],
+  pip: (name, version) => [`${name}==${version}`],
+  npm: (name, version) => [`${name}@${version}`],
+}
+
 // One command line, continued with a backslash at the fence's width; a width of
 // 0 puts each argument on its own line, for URLs
 function wrap(command: string, args: string[], width = WIDTH) {
@@ -83,19 +98,31 @@ function wrap(command: string, args: string[], width = WIDTH) {
 }
 
 function renderInstall(tools: string[], where: string) {
-  const entries = tools.map(tool => {
+  const entries = tools.map(token => {
+    const [tool = token, version] = token.split('@')
     const entry = REGISTRY[tool]
     if (!entry) {
       throw new Error(
         `${where}: TUTORIAL_INSTALL names "${tool}", which is not in tutorialInstall.json`,
       )
     }
-    return { tool, entry }
+    if (version && entry.apt) {
+      throw new Error(
+        `${where}: TUTORIAL_INSTALL pins "${tool}", which apt installs and cannot pin`,
+      )
+    }
+    return { tool, entry, version }
   })
   const packages = (m: Manager) =>
-    entries.flatMap(({ entry }) => {
+    entries.flatMap(({ entry, version }) => {
       const name = packageOf(entry, m)
-      return name && !(m === 'conda' && entry.condaEnv) ? [name] : []
+      if (!name || (m === 'conda' && entry.condaEnv)) {
+        return []
+      }
+      if (m === 'conda' && version) {
+        return PINNED.conda!(name, version)
+      }
+      return version ? [] : [name]
     })
   const ownEnvs = entries.flatMap(({ tool, entry }) =>
     entry.conda && entry.condaEnv
@@ -137,8 +164,24 @@ function renderInstall(tools: string[], where: string) {
     const p = packages(m)
     return p.length ? wrap(COMMANDS[m], p) : []
   })
-  const floors = entries.flatMap(({ tool, entry }) =>
-    entry.minVersion ? [`# ${tool} ${entry.minVersion} or later`] : [],
+  const pins = entries.flatMap(({ tool, entry, version }) =>
+    version
+      ? (['cargo', 'pip', 'npm'] as const).flatMap(m => {
+          const name = packageOf(entry, m)
+          return name
+            ? [
+                `# ${tool} ${version}, the one release the build script runs`,
+                ...wrap(COMMANDS[m], PINNED[m]!(name, version)),
+              ]
+            : []
+        })
+      : [],
+  )
+  native.push(...pins)
+  const floors = entries.flatMap(({ tool, entry, version }) =>
+    entry.minVersion && !version
+      ? [`# ${tool} ${entry.minVersion} or later`]
+      : [],
   )
   if (native.length) {
     lines.push(
