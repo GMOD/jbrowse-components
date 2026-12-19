@@ -424,7 +424,7 @@ A stacked synteny view opens from the lanes by two routes:
   and cacao for the
   [grape-in-the-middle](#zoom-to-one-block-conserved-in-every-genome) stack
 
-<Video src="/media/synteny/restack_around_locus.mp4" caption="Restacking around one grape locus: a selection on the scale bar opens a menu with Launch, and the dialog lists a panel per genome, and with the lane-only genomes unticked and grape moved down it sits between peach and cacao." />
+<Video src="/media/synteny/restack_around_locus.mp4" caption="Restacking around one grape locus: a selection on the scale bar opens a menu with Launch, the dialog lists a panel per genome, and with the lane-only genomes unticked and grape moved down one place it sits between peach and cacao." />
 
 ## Reproduce it end to end
 
