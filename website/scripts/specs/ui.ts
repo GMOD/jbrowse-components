@@ -261,14 +261,40 @@ export const chromhmmVideoFixtures = {
 const KGP_ENSEMBLE_SV_VCF =
   'https://jbrowse.org/demos/1000g/1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf.gz'
 
+// The store covers only the windows scripts/build_1000g_cnv_zarr.sh builds; a
+// new locus needs a rebuild.
+const rhdCopyNumberLane = (noKeys: boolean) => ({
+  trackId: 'cnv_1000g_zarr',
+  type: 'LinearWiggleDisplay',
+  mark: 'rect',
+  // Symmetric about the diploid origin; see cnv1000g's CN_HEATMAP_SETTINGS.
+  origin: 2,
+  encoding: {
+    y: { scale: { domainMin: 0, domainMax: 4 } },
+    color: {
+      scale: { range: ['#2166ac', '#b2182b'] },
+      legend: { title: 'Copy number' },
+    },
+  },
+  height: 330,
+  ...(noKeys ? { legend: { show: false } } : {}),
+  runClustering: true,
+  rows: { axis: { tree: false } },
+})
+
 // Shared by `multisv_rhd` and the `sv/multisample_sort` tour in videos/sv.ts.
 // Loads unsorted: the figure sorts by clicking, so the film opens on the
 // figure's pre-click state. Uses the CNV tutorial's config because only a
 // config can declare the Zarr plugin. The variant display's records band
 // labels the calls above the genotype rows.
 // `noKeys` drops both lanes' keys for the still, whose callouts and caption
-// decode the colours; the film keeps them.
-const rhdPanel = (sortRowsBy?: RowSortSpec, noKeys = false) =>
+// decode the colours; the film keeps them. The film drops the copy-number lane
+// too: the sort reorders only the genotype rows.
+const rhdPanel = ({
+  sortRowsBy,
+  noKeys = false,
+  copyNumber = true,
+}: { sortRowsBy?: RowSortSpec; noKeys?: boolean; copyNumber?: boolean } = {}) =>
   sessionSpec('test_data/1000g_cnv/config.json', {
     sessionTracks: [
       {
@@ -292,27 +318,7 @@ const rhdPanel = (sortRowsBy?: RowSortSpec, noKeys = false) =>
             ...(noKeys ? { legend: { show: false } } : {}),
             height: 460,
           },
-          // The store covers only the windows scripts/build_1000g_cnv_zarr.sh
-          // builds; a new locus needs a rebuild.
-          {
-            trackId: 'cnv_1000g_zarr',
-            type: 'LinearWiggleDisplay',
-            mark: 'rect',
-            // Symmetric about the diploid origin; see cnv1000g's
-            // CN_HEATMAP_SETTINGS.
-            origin: 2,
-            encoding: {
-              y: { scale: { domainMin: 0, domainMax: 4 } },
-              color: {
-                scale: { range: ['#2166ac', '#b2182b'] },
-                legend: { title: 'Copy number' },
-              },
-            },
-            height: 330,
-            ...(noKeys ? { legend: { show: false } } : {}),
-            runClustering: true,
-            rows: { axis: { tree: false } },
-          },
+          ...(copyNumber ? [rhdCopyNumberLane(noKeys)] : []),
           {
             trackId: 'ncbi_refseq_hg38',
             height: 120,
@@ -332,17 +338,19 @@ export const SORT_BY_GENOTYPE = 'Sort rows by genotype here'
 const INVERSION_SORT: RowSortSpec = { refName: '19', pos: 46_554_999 }
 const HGSV_1821_SORT: RowSortSpec = { refName: '1', pos: 25_300_121 }
 
+// Waits out the copy-number lane's clustering overlay; the lane draws no tree
+// to wait on.
+const CNV_CLUSTERED = `${displayPainted('wiggle-display')}[data-clustered="true"]`
+
 // Shared by `multisv_rhd` and videos/sv.ts so both sort on one variant.
 export const multisvVideoFixtures = {
-  unsorted: rhdPanel(),
+  unsorted: rhdPanel({ copyNumber: false }),
   matrixTrackId: 'kgp_sv_matrix',
   // HGSV_1821's span; a click lands at its centre, clear of the smaller calls.
   deletionSpan: '1:25,265,081-25,335,163',
   // A right-click before the genotypes load opens a sort item that does
   // nothing.
   matrixReady: displaySettled('variant-display'),
-  // Waits out the clustering overlay; the lane draws no tree to wait on.
-  cnvClustered: `${displayPainted('wiggle-display')}[data-clustered="true"]`,
 }
 
 export const uiSpecs: ScreenshotSpec[] = [
@@ -627,7 +635,7 @@ export const uiSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'multisv_rhd',
-    url: rhdPanel(HGSV_1821_SORT, true),
+    url: rhdPanel({ sortRowsBy: HGSV_1821_SORT, noKeys: true }),
     readyText: '1KGP',
     readyTimeout: 300000,
     viewportHeight: 1240,
@@ -635,7 +643,7 @@ export const uiSpecs: ScreenshotSpec[] = [
     actions: [
       {
         type: 'waitForSelector',
-        selector: multisvVideoFixtures.cnvClustered,
+        selector: CNV_CLUSTERED,
         timeout: 240000,
       },
     ],

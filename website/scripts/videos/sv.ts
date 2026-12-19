@@ -10,7 +10,6 @@ import type { VideoSpec } from '../video-spec-types.ts'
 
 const { assembly, callsetUrl, emptySession } = svVideoFixtures
 const {
-  cnvClustered,
   deletionSpan,
   matrixReady,
   matrixTrackId,
@@ -136,28 +135,17 @@ export const svVideos: VideoSpec[] = [
       'The 1000 Genomes cohort at the RHD deletion: right-click the block for Sort rows by genotype here and the callset order resolves into three dosage bands',
     goal: 'Order 3202 genomes by their genotype at the RHD deletion',
     url: unsortedRhdPanel,
-    // SIZED TO THE FIGURE, which is the same four lanes: `multisv_rhd` measures
-    // them at 1230 and every one carries an explicit height (460 for the matrix
-    // and its records band, 330 depth, 120 genes), so the app stands as tall at 1920 wide as
-    // at that figure's 1500 — and nothing in the tour grows it.
-    //
-    // 1244 rather than that figure's 1230: the run measured the app at 1240,
-    // since the figure is captured at its content height and this is a fixed
-    // frame that has to hold it.
-    viewportHeight: 1244,
-    // BOTH heavy lanes, in one gate. The matrix has to be carrying genotypes
-    // before the camera starts, because `sortByGenotype` computes the order from
-    // `cellData` on the main thread — a right-click before the callset lands
-    // opens a menu whose item does nothing. And the copy-number lane clusters
-    // itself as the session opens, painting a "Clustering samples 62%" overlay
-    // across the lane under the subject; `multisv_rhd` waits that out in its
-    // `actions`, and a tour has nothing before its first frame.
-    readySelector: `body:has(${cnvClustered}) ${matrixReady}`,
-    // The figure's own budget: a remote EBI tabix read of a 3202-sample callset,
-    // a 2504-row Zarr store, and a clustering RPC over that store. Its 35s
-    // settle covers what `readyText: '1KGP'` leaves open, which is most of the
-    // loading; the gate above covers that instead, so what is left to settle for
-    // is the record and gene lanes painting.
+    // `multisv_rhd`'s lanes without its copy-number one, since the sort
+    // reorders only the genotype rows: the matrix and its records band at 460
+    // and the genes at 120. Every lane is a fixed height, so the app stands at
+    // 831px throughout, with the caption's strip under it.
+    viewportHeight: 932,
+    // The matrix has to be carrying genotypes before the camera starts, because
+    // `sortByGenotype` computes the order from `cellData` on the main thread —
+    // a right-click before the callset lands opens a menu whose item does
+    // nothing.
+    readySelector: matrixReady,
+    // The figure's own budget for a remote tabix read of a 3202-sample callset.
     readyTimeout: 300000,
     steps: [
       { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
