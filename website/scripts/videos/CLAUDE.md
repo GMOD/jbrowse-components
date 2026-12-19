@@ -5,10 +5,15 @@ What a clip is for: `agent-docs/reference/WEBSITE_WRITING.md` §"Videos".
 - Set only a spec's height: the tallest state in the run's FRAMES report plus
   the 100 px caption strip, at most 1080. The run fails a frame that cuts the
   views off, or that has more than 140 px under its tallest view, drawer, dialog
-  or menu (`video-frame-rules.ts`).
+  or menu (`video-frame-rules.ts`). A dialog is laid out above the strip, so its
+  paper gets the frame less 164 px.
 - **One view on screen at the payoff**, or side-by-side panes; the run fails two
-  views stacked in one column. A launch tour closes or replaces the view it
-  launched from before its last `say`, never `scrollTo`s down a stack.
+  views stacked in one column there, and a session that opens stacked. A
+  launched view may stand under or beside the one it came from, stacked or past
+  the frame, for 8 s of film; by then the tour has closed the old view or
+  shortened the new one.
+- A `say` or `goal` fits one caption line: about 105 characters at 1920, 80 at
+  1500 (`captionMaxChars`).
 - **The last repaints of a clip do not reach the file.** Make anything the last
   frame needs true well before it. A backgrounded tab films one frozen frame
   (`probe-clip-motion.ts`).
