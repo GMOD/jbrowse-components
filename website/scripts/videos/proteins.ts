@@ -33,6 +33,9 @@ const R248_LOCUS = 'chr17:7,674,220'
 // the fold but not the alignment's column.
 const CORE_RESIDUE_LOCUS = 'chr17:7,676,010'
 
+// A linear view's bottom edge, which resizes all of its tracks.
+const RESIZE_ALL_TRACKS = '[data-testid="resize-all-tracks"]'
+
 // The Protein Browser's TP53 session without its alignment: the genome view
 // and the DNA-bound structure, coloured by AlphaMissense, half the width each.
 const hero = readSession('protein_browser_tp53.session.json')
@@ -334,9 +337,11 @@ export const proteinVideos: VideoSpec[] = [
       "The gene menu to a linear genome view whose genome is a protein: the launch dialog's split button, then the 1D view arriving with its tracks in residue coordinates",
     goal: "Open TP53's protein as a genome of its own, with tracks on it",
     url: proteinLaunchFixtures.session,
-    // the genome view and the 1D view down to ClinVar, its last track, with the
-    // caption's 100px under it
-    viewportHeight: 1640,
+    // The 1D view alone, its tracks dragged 280px shorter: 979px of app, with
+    // the caption's strip under it. The plugin's own track heights would stand
+    // it at 1259px, so it arrives overflowing the frame under the genome view,
+    // and that stack (1483px) is the run's tallest reading.
+    viewportHeight: 1080,
     // the UCSC hub config is ~570 tracks and pulls four remote plugins
     readySelector: '::-p-text(NCBI RefSeq)',
     readyTimeout: 120000,
@@ -371,7 +376,33 @@ export const proteinVideos: VideoSpec[] = [
         timeout: 120000,
         cut: true,
       },
-      proteinLaunchFixtures.waitForClinVar,
+      { ...proteinLaunchFixtures.waitForClinVar, cut: true },
+      { type: 'waitForAppSettled', cut: true },
+      // The launch ignores the dialog's "Open beside" box, so the 1D view
+      // arrives under the genome view; a beat on that, then the genome view
+      // closes. The first close button is the first view's.
+      { type: 'delay', ms: 1500 },
+      {
+        type: 'hover',
+        selector: 'button[aria-label="Close view"]',
+        say: 'Close the genome view',
+        hold: 2200,
+      },
+      // no hold: the 1D view moves up under the pointer, onto its own close
+      // button's tooltip
+      { type: 'click', selector: 'button[aria-label="Close view"]', hold: 0 },
+      { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
+      // The view's bottom edge resizes every track at once, each by its share
+      // of the height; it sticks to the window's bottom while the view
+      // overflows it.
+      {
+        type: 'drag',
+        fromAnchor: { selector: RESIZE_ALL_TRACKS },
+        toAnchor: { selector: RESIZE_ALL_TRACKS, dy: -280 },
+        dragMs: 900,
+        say: '',
+      },
+      { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
       { type: 'waitForAppSettled' },
       {
         type: 'delay',
