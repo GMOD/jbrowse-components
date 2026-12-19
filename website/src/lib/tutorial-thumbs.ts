@@ -624,6 +624,14 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0.15, 0.6],
     position: 'center',
   },
+  pangenome_arabidopsis: {
+    // RPS5's threads: KBS-Mac-74's bypass of the gene beside TueWa1-2's
+    // 6.2 kb loop at its 3' end.
+    src: 'pangenome/arabidopsis_rps5_threads.png',
+    band: [0.55, 0.9],
+    xband: [0.3, 0.75],
+    position: 'center',
+  },
   pangenome_celegans: {
     // peel-1 and zeel-1 over the callset's alleles without the element, row
     // labels cut.

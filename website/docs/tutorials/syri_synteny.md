@@ -392,6 +392,7 @@ bash build_syri_synteny.sh my_syri rows.txt
 - [](/docs/tutorials/hg002_haplotypes)
 - [](/docs/tutorials/alu_age)
 - [](/docs/tutorials/pangenome_arabidopsis_genes)
+- [](/docs/tutorials/pangenome_arabidopsis)
 
 ## Citations
 

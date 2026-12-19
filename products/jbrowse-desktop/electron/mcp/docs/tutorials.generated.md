@@ -573,6 +573,19 @@ Page: https://jbrowse.org/jb2/docs/tutorials/orthofinder_synteny/
 - https://jbrowse.org/demos/orthofinder_wheat/config.json
 - https://jbrowse.org/demos/orthofinder_wheat/wheat.blocks.paf.gz
 
+## Pangenome (Arabidopsis)
+
+Load a Minigraph-Cactus graph of 26 Arabidopsis thaliana accessions on TAIR10, then find the accessions that lack the RPM1 and RPS5 disease resistance genes and follow them through the graph
+
+Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis/
+
+- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_arabidopsis.json
+- https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.fa.gz
+- https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.genes.gff.gz
+- https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.bubbles.bed.gz
+- https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.fold10000.graph.bed.gz
+- https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.gfa.gz
+
 ## Pan-genes (Arabidopsis)
 
 Join the gene annotations of 27 Arabidopsis accessions on their shared gene ids, color each gene core, dispensable or private, and read the RPS5 presence/absence polymorphism as lanes and as a matrix

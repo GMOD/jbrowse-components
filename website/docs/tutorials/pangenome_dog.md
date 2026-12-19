@@ -410,6 +410,7 @@ differently. Point each track's URL at the files it writes to open your own run.
 ## See also
 
 - [](/docs/tutorials/dog10k_svs)
+- [](/docs/tutorials/pangenome_arabidopsis)
 - [](/docs/tutorials/pangenome_cactus)
 - [](/docs/tutorials/pangenome_hprc)
 - [](/docs/tutorials/pangenome_mouse)

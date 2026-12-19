@@ -134,6 +134,7 @@ export const TUTORIAL_ORDER = [
   'pangenome_rice',
   'pangenome_tomato',
   'pangenome_dog',
+  'pangenome_arabidopsis',
   'pangenome_celegans',
   'pangenome_arabidopsis_genes',
   'pangenome_prepare_graph',
