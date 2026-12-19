@@ -157,24 +157,15 @@ function shareColumn(a: ViewBox, b: ViewBox) {
   return narrower > 0 && overlap >= narrower * COLUMN_OVERLAP
 }
 
-// The most views stacked in one column. Two or more is a stack, which a reader
-// has to scroll or squint through; one view per column is a single view or
-// side-by-side panes. A view the layout gave no box (a tab nobody is showing)
-// is not on screen.
 const shownViews = (boxes: ViewBox[]) =>
   boxes.filter(
     box => !box.nested && box.right > box.left && box.bottom > box.top,
   )
 
-export function viewsInOneColumn(boxes: ViewBox[]) {
-  const shown = shownViews(boxes)
-  return Math.max(
-    0,
-    ...shown.map(a => shown.filter(b => shareColumn(a, b)).length),
-  )
-}
-
-// The ids of the views that share a column with another view.
+// The ids of the views that share a column with another view: a stack, which a
+// reader has to scroll or squint through, where one view to a column is a single
+// view or side-by-side panes. A view the layout gave no box (a tab nobody is
+// showing) is not on screen.
 export function stackedViews(boxes: ViewBox[]) {
   const shown = shownViews(boxes)
   return shown

@@ -78,8 +78,8 @@ import { pinRenderer, waitForReady } from './screenshot-ready.ts'
 import { captionTrack, writeVtt } from './video-captions.ts'
 import {
   frameProblems,
+  stackedViews,
   viewSamples,
-  viewsInOneColumn,
 } from './video-frame-rules.ts'
 import {
   injectOverlay,
@@ -767,12 +767,8 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
         // One view at rest; side-by-side panes are one view to a column. The
         // payoff is the poster's frame, so a launch tour closes the view it
         // came from before its last line.
-        const stacked = viewsInOneColumn(await viewBoxes(stage))
-        if (stacked > 1) {
-          confusing.push([
-            describeStep(step),
-            `${stacked} views stacked in one column`,
-          ])
+        if (stackedViews(await viewBoxes(stage)).length > 0) {
+          confusing.push([describeStep(step), 'views stacked in one column'])
         }
       }
       await sampleViews(step)

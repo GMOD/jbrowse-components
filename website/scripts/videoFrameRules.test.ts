@@ -14,7 +14,6 @@ import {
   stackedViews,
   suggestedHeight,
   viewSamples,
-  viewsInOneColumn,
 } from './video-frame-rules.ts'
 
 import type { ContentHeights, ViewBox } from './video-frame-rules.ts'
@@ -129,53 +128,33 @@ const box = (
 ) => ({ id, left, right, top, bottom, nested: false }) satisfies ViewBox
 
 test('one view is not a stack', () => {
-  expect(viewsInOneColumn([])).toBe(0)
-  expect(viewsInOneColumn([box(0, 1920, 50, 500)])).toBe(1)
+  expect(stackedViews([])).toEqual([])
+  expect(stackedViews([box(0, 1920, 50, 500)])).toEqual([])
 })
 
 test('two views one above the other are a stack', () => {
   expect(
-    viewsInOneColumn([box(0, 1920, 50, 500), box(0, 1920, 510, 900)]),
-  ).toBe(2)
+    stackedViews([box(0, 1920, 50, 500, 'a'), box(0, 1920, 510, 900, 'b')]),
+  ).toEqual(['a', 'b'])
 })
 
 test('a view scrolled out of the frame is still in the stack', () => {
   expect(
-    viewsInOneColumn([box(0, 1920, -600, -10), box(0, 1920, 0, 500)]),
-  ).toBe(2)
+    stackedViews([box(0, 1920, -600, -10, 'a'), box(0, 1920, 0, 500, 'b')]),
+  ).toEqual(['a', 'b'])
 })
 
 test('side-by-side panes are not a stack', () => {
-  expect(
-    viewsInOneColumn([box(0, 960, 50, 900), box(962, 1920, 50, 900)]),
-  ).toBe(1)
+  expect(stackedViews([box(0, 960, 50, 900), box(962, 1920, 50, 900)])).toEqual(
+    [],
+  )
   // a shared border is not a shared column
-  expect(
-    viewsInOneColumn([box(0, 962, 50, 900), box(958, 1920, 50, 900)]),
-  ).toBe(1)
+  expect(stackedViews([box(0, 962, 50, 900), box(958, 1920, 50, 900)])).toEqual(
+    [],
+  )
 })
 
-test('a pane split under one of two side-by-side panes is a stack', () => {
-  expect(
-    viewsInOneColumn([
-      box(0, 960, 50, 900),
-      box(962, 1920, 50, 470),
-      box(962, 1920, 480, 900),
-    ]),
-  ).toBe(2)
-})
-
-test('a view nested in another, or with no box, does not count', () => {
-  expect(
-    viewsInOneColumn([
-      box(0, 1920, 50, 900),
-      { ...box(0, 1920, 120, 400), nested: true },
-      box(0, 0, 0, 0),
-    ]),
-  ).toBe(1)
-})
-
-test('the stacked views are the ones sharing a column', () => {
+test('a pane split under one of two side-by-side panes is a stack of the two', () => {
   expect(
     stackedViews([
       box(0, 960, 50, 900, 'left'),
@@ -183,6 +162,16 @@ test('the stacked views are the ones sharing a column', () => {
       box(962, 1920, 480, 900, 'lower'),
     ]),
   ).toEqual(['upper', 'lower'])
+})
+
+test('a view nested in another, or with no box, does not count', () => {
+  expect(
+    stackedViews([
+      box(0, 1920, 50, 900),
+      { ...box(0, 1920, 120, 400), nested: true },
+      box(0, 0, 0, 0),
+    ]),
+  ).toEqual([])
 })
 
 // sampled in a 960px frame
