@@ -1,4 +1,8 @@
-import { assembleLocString, getBpDisplayStr } from '@jbrowse/core/util'
+import {
+  assembleLocString,
+  getBpDisplayStr,
+  getBpRangeDisplayStr,
+} from '@jbrowse/core/util'
 
 import { laneOf } from './copyLane.ts'
 import {
@@ -51,6 +55,11 @@ function inlineBaseline(glyphTop: number, glyphHeight: number) {
 export interface LaneHeaderRow {
   assemblyName: string
   label: string
+  /**
+   * the exact stretch of its contig a mate lane shows, `chr9:28,942,282..29,061,086`,
+   * a hover on its name where the label writes it short, `chr9:28.94-29.06 Mbp`
+   */
+  where?: string
   /** the contigs holding more of the window than the lane shows, `· also on chr9` */
   alsoOn?: string
   /** a length beside the label: a spanned row's span, else on the anchor the window's */
@@ -344,7 +353,21 @@ export function laneHeaderRows(
       lane.span ??
       (lane.frame &&
         matched && { refName: lane.canon(lane.frame.refName), ...matched })
-    const loc = region && assembleLocString(region)
+    const exact = region && assembleLocString(region)
+    // The stretch a mate lane happens to match is written short where that
+    // is shorter, its exact coordinates a hover on the name: HPRC's lanes
+    // read `HG00128#2 · 1 of 104 alike JBHIKT010000001.1:16,525,835..16,655,641`,
+    // a third of every header digits nobody reads across lanes. A spanned
+    // row's span is what the row was asked for, and the anchor's is the
+    // view's own, so both stay exact
+    const range =
+      region && !lane.span && !lane.isAnchor
+        ? getBpRangeDisplayStr(region.start, region.end)
+        : undefined
+    // short only where the range reads in Mbp: its exact form is the
+    // locstring's own, with `..`
+    const loc =
+      region && range?.endsWith('Mbp') ? `${region.refName}:${range}` : exact
     // a copy lane's label names its contig already
     const shownRegion =
       region && laneOf(lane.assemblyName).refName !== undefined
@@ -382,6 +405,7 @@ export function laneHeaderRows(
         ? lane.label
         : [lane.label, where, alsoAt].filter(part => !!part).join('  '),
       ...(strand ? { strand } : {}),
+      ...(loc !== exact && where ? { where: exact } : {}),
       alsoOn: inline ? undefined : alsoOn,
       scale: scale.text,
       scaleTitle: scale.title,

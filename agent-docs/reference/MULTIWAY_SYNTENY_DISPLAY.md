@@ -38,7 +38,10 @@ alignment empties one lane.
   `frameReach` and `frameSegments` cut what it draws to that span. It opens no
   hole and states no change (`laneIndelViews`). It draws a row whether or not
   a record places it. Its header states its span's locstring and length, the
-  anchor's included (`Lane.span`). A ribbon piece crossing a span's edge is
+  anchor's included (`Lane.span`). A mate lane with no span
+  writes the stretch it matched short where it reads in Mbp,
+  `Pp1:16.53-16.66 Mbp` (`getBpRangeDisplayStr`), with the exact coordinates
+  a hover on its name (`LaneHeaderRow.where`). A ribbon piece crossing a span's edge is
   cut on both rows together (`cutToRowSpans` in `addAcrossHoles`). A CIGAR
   piece is one match run, so that cut follows the alignment.
   Its fetch windows are its snapped screen cut to the span, and none where

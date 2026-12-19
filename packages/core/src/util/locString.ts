@@ -29,8 +29,9 @@ export class SearchResultsNotFoundError extends Error {
 // matches coordinate strings: "100", "100-200", "100..200", "100.." (open-ended).
 // Each coordinate may carry a metric unit suffix, so "34M-35M" and "1.5kb..2kb"
 // parse too; the numbers are converted eagerly here and nothing downstream ever
-// sees the shorthand. Assembled locStrings are always plain digits, so this is
-// a spelling the parser accepts and the formatter never emits.
+// sees the shorthand. Assembled locStrings are always plain digits; of the
+// shorthand only getBpRangeDisplayStr's "28.94-29.06 Mbp" is ever written,
+// for a hover or a header to read, never as a locString to key on.
 // groups: [1]=start [2]=end (if range) [3]=trailing separator (if open-ended)
 const COORD_REGEX = new RegExp(
   String.raw`^(${BP_QUANTITY_SOURCE})(?:(?:\.\.|[-–])(${BP_QUANTITY_SOURCE}))?(\.\.|[-–])?$`,

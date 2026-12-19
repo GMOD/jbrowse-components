@@ -64,15 +64,16 @@ function mbp(bp: number, decimals: number) {
 }
 
 /**
- * An interbase range as a hover reads it: in Mbp, to two significant digits
- * of its own length ("66Mbp-98Mbp", "28.94Mbp-29.06Mbp"), wherever that is
- * shorter than the exact 1-based coordinates it otherwise prints. Either form
- * parses back as a locString's range.
+ * An interbase range as a hover or a lane's header reads it: in Mbp, to two
+ * significant digits of its own length and with the unit written once after
+ * it, as a paper writes a range ("66-98 Mbp", "28.94-29.06 Mbp"), wherever
+ * that is shorter than the exact 1-based coordinates it otherwise prints.
+ * Either form parses back as a locString's range.
  */
 export function getBpRangeDisplayStr(start: number, end: number) {
   const decimals = mbpDecimals((end - start) / 10)
   return end >= 1_000_000 && decimals <= 2
-    ? `${mbp(start, decimals)}-${mbp(end, decimals)}`
+    ? `${(start / 1_000_000).toFixed(decimals)}-${(end / 1_000_000).toFixed(decimals)} Mbp`
     : end - start === 1
       ? toLocale(end)
       : `${toLocale(start + 1)}-${toLocale(end)}`

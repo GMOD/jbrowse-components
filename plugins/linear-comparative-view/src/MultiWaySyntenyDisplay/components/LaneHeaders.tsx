@@ -319,7 +319,12 @@ const HeaderRowView = observer(function HeaderRowView({
       ) : null}
       <span
         data-testid={`multiway-lane-label-${row.assemblyName}`}
-        title={row.isAnchor ? undefined : row.scaleTitle}
+        title={
+          row.isAnchor
+            ? undefined
+            : [row.where, row.scaleTitle].filter(Boolean).join('\n') ||
+              undefined
+        }
         style={{
           color: bandInk().text,
           pointerEvents: 'all',

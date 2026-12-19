@@ -107,8 +107,8 @@ test("a numeric 0 is the read's value, not an empty one", () => {
 
 test('an ortholog pair names the other gene, both spans and its depth', () => {
   expect(buildReadBlockLines([anchor])?.[0]?.split('\n')).toEqual([
-    'hg38 chr10:121.48Mbp-121.60Mbp (120Kbp)',
-    'mm39 Fgfr2 chr7:129.76Mbp-129.87Mbp (104Kbp)',
+    'hg38 chr10:121.48-121.60 Mbp (120Kbp)',
+    'mm39 Fgfr2 chr7:129.76-129.87 Mbp (104Kbp)',
     'Inverted',
     'Shared by 2 genes',
   ])

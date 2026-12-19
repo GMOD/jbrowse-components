@@ -1,4 +1,4 @@
-import { SimpleFeature } from '@jbrowse/core/util'
+import { SimpleFeature, parseLocString } from '@jbrowse/core/util'
 
 import {
   LABEL_FONT_SIZE,
@@ -157,6 +157,26 @@ test('the interval is the stretch matched to the window, not the frame drawn aro
 
 test('a lane with a frame and nothing matched to the window names no interval', () => {
   expect(rowOf(mateLane({}), 2000, () => undefined).label).toBe('peach')
+})
+
+// HPRC's lanes read `HG00128#2 · 1 of 104 alike
+// JBHIKT010000001.1:16,525,835..16,655,641`, a third of every header digits
+// nobody reads across lanes
+test("a mate lane's stretch reads in Mbp where that is shorter, the unit once, with its exact coordinates a hover on the name; a shorter stretch stays exact with no hover", () => {
+  const wide = rowOf(mateLane({}), 2000, () => ({
+    start: 16_525_834,
+    end: 16_655_641,
+  }))
+  expect(wide.label).toBe('peach  Pp1:16.53-16.66 Mbp')
+  expect(wide.where).toBe('Pp1:16,525,835..16,655,641')
+  expect(headerText(wide)).toBe('peach  Pp1:16.53-16.66 Mbp')
+  expect(
+    parseLocString(wide.label.split('  ')[1]!, name => name === 'Pp1'),
+  ).toMatchObject({ refName: 'Pp1', start: 16_529_999, end: 16_660_000 })
+
+  const narrow = rowOf(mateLane({}), 2000, () => ({ start: 300, end: 900 }))
+  expect(narrow.label).toBe('peach  Pp1:301..900')
+  expect(narrow.where).toBeUndefined()
 })
 
 describe('the label', () => {

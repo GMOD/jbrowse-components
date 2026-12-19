@@ -35,7 +35,7 @@ test('a chromosome-scale block reads in Mbp', () => {
       inverted: false,
       attributes: {},
     }),
-  ).toEqual(['chr2:66Mbp-98Mbp (32.1Mbp)', 'chr7:1Mbp-32Mbp (30.6Mbp)'])
+  ).toEqual(['chr2:66-98 Mbp (32.1Mbp)', 'chr7:1-32 Mbp (30.6Mbp)'])
 })
 
 test('a gene with more than one partner says how many', () => {
