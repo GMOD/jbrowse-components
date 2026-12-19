@@ -35,6 +35,22 @@
     "loaded": "latest",
     "version": "13.2.1"
   },
+  "pangenome/dog_amy2b_lanes": {
+    "loaded": "latest",
+    "version": "13.4.0"
+  },
+  "pangenome/dog_amy2b_threads": {
+    "loaded": "latest",
+    "version": "13.4.0"
+  },
+  "pangenome/dog_fgf4_chr12_threads": {
+    "loaded": "latest",
+    "version": "13.4.0"
+  },
+  "pangenome/dog_fgf4_chr18_threads": {
+    "loaded": "latest",
+    "version": "13.4.0"
+  },
   "pangenome/fly_chkov1": {
     "loaded": "latest",
     "version": "13.2.1"
