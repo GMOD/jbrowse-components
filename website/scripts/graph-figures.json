@@ -19,6 +19,18 @@
     "loaded": "latest",
     "version": "13.2.1"
   },
+  "pangenome/arabidopsis_rpm1_threads": {
+    "loaded": "latest",
+    "version": "13.4.0"
+  },
+  "pangenome/arabidopsis_rps5_lanes": {
+    "loaded": "latest",
+    "version": "13.4.0"
+  },
+  "pangenome/arabidopsis_rps5_threads": {
+    "loaded": "latest",
+    "version": "13.4.0"
+  },
   "pangenome/bovine_bola": {
     "loaded": "latest",
     "version": "13.2.1"
