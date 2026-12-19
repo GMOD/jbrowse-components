@@ -74,7 +74,8 @@ test('a JBrowse 1 ping, sent from an <img>, is answered with a 1x1 GIF', () => {
   assert.equal(gif.at(-1), 0x3b)
 })
 
-test('an error is answered with a 400 carrying the message', () => {
+test('an error carries its status, a 400 unless given', () => {
+  assert.equal(errorResponse('down', 502).statusCode, 502)
   const { statusCode, body } = errorResponse('bad')
   assert.equal(statusCode, 400)
   assert.equal(body, 'bad')

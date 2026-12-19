@@ -30,8 +30,10 @@ export async function handler(event) {
       }),
     )
   } catch (error) {
+    // A 502, not the 400 of a bad request, so a Firehose outage shows on the
+    // API's 5xx metric and its alarm: the event is lost
     console.error(error)
-    return errorResponse(error.message)
+    return errorResponse(error.message, 502)
   }
   return pingResponse(product)
 }

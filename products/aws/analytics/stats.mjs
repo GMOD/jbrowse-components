@@ -3,9 +3,9 @@ const cors = { 'Access-Control-Allow-Origin': '*' }
 // JBrowse 1 pings from an <img>, which wants an image back
 const pixelGif = 'R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='
 
-export function errorResponse(message) {
+export function errorResponse(message, statusCode = 400) {
   return {
-    statusCode: 400,
+    statusCode,
     body: message,
     headers: { 'Content-Type': 'application/json', ...cors },
   }
