@@ -110,11 +110,13 @@ export const arabidopsisGraphSpecs: ScreenshotSpec[] = [
     name: 'pangenome/arabidopsis_rpm1_threads',
     loc: 'Chr3:2,223,001-2,232,000',
     haplotypes: ['Col-0.6909#1', 'KBS-Mac-74#1', 'Elh-2#1'],
+    graphHeight: 340,
   }),
   rps5LanesSpec,
   arabidopsisThreadsSpec({
     name: 'pangenome/arabidopsis_rps5_threads',
     loc: 'Chr1:4,139,001-4,150,000',
     haplotypes: ['Col-0.6909#1', 'KBS-Mac-74#1', 'TueWa1-2#1'],
+    graphHeight: 420,
   }),
 ]
