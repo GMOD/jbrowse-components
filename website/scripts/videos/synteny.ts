@@ -193,13 +193,9 @@ export const syntenyVideos: VideoSpec[] = [
       "From the grasses lane track to the stacked view: the track menu's Advanced → Launch → Linear synteny view (visible region)... entry, the dialog offering a row per grass with each panel's span printed beside it, and Replace current view putting the stack in the lane view's place",
     goal: 'Turn the grasses ortholog lanes into a stack, one panel per grass',
     url: grassesLanes,
-    // Sized to the LAUNCHED STACK, the tallest of the three states and the
-    // frame the poster comes from: the run measured the app at 671 on the
-    // opening lanes and 711 once the five rows and four bands were standing,
-    // so 830 holds the payoff with the caption chip's strip under it — and
-    // leaves the dialog's paper far over what the allvsall tour measured five
-    // rows needing. The blank under the lanes early on is the stack's room.
-    viewportHeight: 830,
+    // the opening lanes at 692px, the tallest state, with the caption strip
+    // under them; the stack they launch stands 574px
+    viewportHeight: 792,
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     steps: [
@@ -1064,15 +1060,9 @@ export const syntenyVideos: VideoSpec[] = [
       "From one UCSC chain block to a two-panel view: right-click the hg38 to hs1 liftOver track at TNNT3, read the launch dialog's framing options, and Replace current view putting the synteny view in the linear view's place",
     goal: 'Open one hg38-to-hs1 chain block as a two-panel synteny view',
     url: liftoverLgv,
-    // Sized to the LAUNCHED VIEW plus the caption chip's own strip. The run
-    // reports the app at 405 on the linear view and 468 once the two panels are
-    // standing, and neither overlay is the constraint: the dialog is two
-    // checkboxes and a number field (the region launch's panel list is what puts
-    // that tour's frame up at 640), and the context menu is three rows opening
-    // below a click near the top of the frame. The last 126px are the caption
-    // chip's strip: the chip is fixed off the BOTTOM of the frame rather than
-    // under the app, and at 540 it sat over the hs1 panel.
-    viewportHeight: 600,
+    // the launched two-panel view at 470px, the tallest state, with the caption
+    // strip under it
+    viewportHeight: 570,
     // LGVSyntenyDisplay is the alignments display underneath, so its canvas
     // carries the pileup testid.
     readySelector: displayPainted('pileup-display'),
@@ -1190,8 +1180,9 @@ export const syntenyVideos: VideoSpec[] = [
       "One selection on K-12 and the stacks it launches: the stack anchored on K-12, where Sakai's row carries a prophage K-12 lacks, then a drag across it on the Sakai row re-anchoring the stack on Sakai",
     goal: 'Find a prophage Sakai carries and K-12 lacks, then view it from Sakai',
     url: roundTripStart,
-    // the launch dialog's five rows are the tallest state
-    viewportHeight: 780,
+    // the launched stack at 574px, the tallest state, with the caption strip
+    // under it; the launch dialog is centered over the lanes
+    viewportHeight: 674,
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 180000,
     steps: [
