@@ -23,6 +23,7 @@ const content = (over: Partial<ContentHeights> = {}): ContentHeights => ({
   tallest: 500,
   drawer: 0,
   overlay: 0,
+  arriving: 0,
   ...over,
 })
 
@@ -51,6 +52,12 @@ test('a drawer counts as filled, up to the frame', () => {
   expect(frameProblems(frame, content({ tallest: 200, drawer: 520 }))).toEqual(
     [],
   )
+})
+
+test('a launched view arriving under its source is held to nothing', () => {
+  expect(
+    frameProblems(frame, content({ tallest: 480, arriving: 1400 })),
+  ).toEqual([])
 })
 
 test('views taller than the frame fail, as cut off', () => {

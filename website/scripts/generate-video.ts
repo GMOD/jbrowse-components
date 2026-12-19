@@ -580,7 +580,22 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
   // and switches back is at its tallest in the middle, and a first/last reading
   // reports the frame as roomy while the state the tour was filmed for is cut
   // off the bottom.
-  let tallest = openedAt
+  //
+  // A sample with views stacked in one column is a launched view arriving
+  // under the one it came from, the beat a launch tour films before it closes
+  // the old view. It runs past the frame by design, so it is kept apart as
+  // `arriving` and held to nothing; a stack at the payoff fails on its own.
+  let tallest = 0
+  let arriving = 0
+  const sampleViews = async () => {
+    const views = await contentHeight()
+    if (viewsInOneColumn(await viewBoxes(stage)) > 1) {
+      arriving = Math.max(arriving, views)
+    } else {
+      tallest = Math.max(tallest, views)
+    }
+  }
+  await sampleViews()
   let drawer = await drawerHeight()
   let overlay = await overlayHeight()
   // Steps the camera stayed on for while the app was busy, which is what a
@@ -699,7 +714,7 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
           ])
         }
       }
-      tallest = Math.max(tallest, await contentHeight())
+      await sampleViews()
       drawer = Math.max(drawer, await drawerHeight())
       overlay = Math.max(overlay, await overlayHeight())
     }
@@ -719,8 +734,8 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
       `  content ${openedAt}px at the first frame, ${endedAt}px at the last, ` +
         `${tallest}px at its tallest${
           drawer > 0 ? `, drawer content ${drawer}px` : ''
-        }${
-          overlay > 0 ? `, a dialog or menu to ${overlay}px` : ''
+        }${overlay > 0 ? `, a dialog or menu to ${overlay}px` : ''}${
+          arriving > 0 ? `, ${arriving}px while a launched view arrived` : ''
         }, in a ${height}px frame`,
     )
     return {
@@ -730,7 +745,14 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
       // the cues are scaled onto the clip with.
       cues: captions.end(filmedMs()),
       filmedMs: cam.filmed,
-      content: { first: openedAt, last: endedAt, tallest, drawer, overlay },
+      content: {
+        first: openedAt,
+        last: endedAt,
+        tallest,
+        drawer,
+        overlay,
+        arriving,
+      },
       // Read here rather than after the encode: the tail is the last thing on
       // camera and the frame the poster comes from, and by the time ffmpeg has
       // run the page is closed.

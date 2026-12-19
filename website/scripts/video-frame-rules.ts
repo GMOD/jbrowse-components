@@ -28,6 +28,10 @@ export interface ContentHeights {
   // tour sized to its dialog fills the frame with it while the app under it is
   // short (synteny/allvsall_launch_from_selection).
   overlay: number
+  // The views' height while a launched view stood under the one it came from,
+  // before the tour closed the old one: past the frame by design, so reported
+  // and held to nothing. Not part of `tallest`.
+  arriving: number
 }
 
 export interface Frame {

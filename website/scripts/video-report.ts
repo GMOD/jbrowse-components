@@ -96,6 +96,10 @@ function printFrames() {
           content.drawer > 0 ? `, drawer ${content.drawer}px` : ''
         }${
           content.overlay > 0 ? `, dialog or menu to ${content.overlay}px` : ''
+        }${
+          content.arriving > 0
+            ? `, ${content.arriving}px while a launched view arrived`
+            : ''
         }, in ${frame.width}×${frame.height} — ${seconds.toFixed(1)}s, ${mb(mp4Bytes)}`,
     ),
   )
