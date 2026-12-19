@@ -95,27 +95,27 @@ const panMaternal = (from: string, to: string, say?: string): VideoStep => ({
 // 900ms is 30 pointer moves. Each costs about 0.7s of software WebGL on the
 // capture machine, so the filmed pan runs some twenty times slower than
 // `dragMs` says, and 50 moves filmed as 36s of crawl.
-const panHuman = (from: string, to: string, say?: string): VideoStep => ({
+const panHuman = (from: string, to: string, dragMs = 1000): VideoStep => ({
   type: 'drag',
   fromAnchor: { loc: `chr17:${from}`, trackId: 't2t_apes_cactus', fracY: 0.06 },
   toAnchor: { loc: `chr17:${to}`, trackId: 't2t_apes_cactus', fracY: 0.06 },
-  dragMs: 1000,
-  hold: 300,
-  ...(say === undefined ? {} : { say }),
+  dragMs,
+  glideMs: 150,
+  hold: 150,
 })
 
-// Ctrl+wheel over the anchor lane at a human locus, which the view zooms
-// about: 36 one-pixel ticks over ~1.1 s read as one glide rather than notches,
-// and come to about 4x (each adds log1p(1/25) to the zoom, wheelZoom.ts). Twelve
-// px ticks went ~50x in and left the zoom back out drawing blank gaps.
-const zoomHuman = (loc: string, deltaY: number, say: string): VideoStep => ({
+// A trackpad pinch over the anchor lane at a human locus, which the view zooms
+// about: 24 ticks of 1.5 px at one a frame, the pace a pinch sends them, come to
+// about 4x (each adds log1p(1.5/25) to the zoom, wheelZoom.ts). Twelve px ticks
+// went ~50x in and left the zoom back out drawing blank gaps.
+const zoomHuman = (loc: string, direction: 'in' | 'out'): VideoStep => ({
   type: 'zoom',
   anchor: { loc: `chr17:${loc}`, trackId: 't2t_apes_cactus', fracY: 0.06 },
-  deltaY,
-  ticks: 36,
-  ms: 1100,
-  hold: 300,
-  say,
+  deltaY: direction === 'in' ? -1.5 : 1.5,
+  ticks: 24,
+  ms: 400,
+  glideMs: 150,
+  hold: 150,
 })
 
 // The rubberband menu's Launch submenu, and the entry under it that opens the
@@ -658,17 +658,20 @@ export const syntenyVideos: VideoSpec[] = [
     viewportHeight: 870,
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
-    // Paced to show the track keeping up: each move is quick and the lanes are
-    // seen re-fitting on camera, with no settle wait cut out.
+    // Paced the way a trackpad zips around, to show the track keeping up: each
+    // gesture takes under half a second, and no caption sits between them,
+    // since every caption holds the clip for its reading time. The lanes
+    // re-fit on camera, with no settle wait cut out.
     steps: [
       { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
       { type: 'waitForText', text: 'Too many features', hidden: true },
-      { type: 'delay', ms: 1500 },
-      panHuman('42,350,000', '42,600,000', 'Drag: every lane follows'),
-      { type: 'delay', ms: 600 },
-      zoomHuman('42,400,000', -1, 'Zoom in'),
-      { type: 'delay', ms: 600 },
-      zoomHuman('42,400,000', 1, 'Zoom out'),
+      { type: 'delay', ms: 800 },
+      panHuman('42,350,000', '42,600,000', 400),
+      zoomHuman('42,400,000', 'in'),
+      panHuman('42,380,000', '42,440,000', 300),
+      panHuman('42,440,000', '42,380,000', 300),
+      zoomHuman('42,400,000', 'out'),
+      panHuman('42,600,000', '42,350,000', 400),
       {
         type: 'delay',
         ms: 2000,

@@ -435,12 +435,15 @@ async function filmStep(
     // supposed to be drawing. Both ends come from the same resolver the drag
     // itself uses, so an anchored rubberband is drawn where it is dragged.
     const { from, to } = await dragPoints(page, step)
-    await dragCursor(page, from, to, { ms: step.dragMs })
+    await dragCursor(page, from, to, {
+      ms: step.dragMs,
+      glideMs: step.glideMs,
+    })
   } else {
     if (POINTED.has(step.type)) {
       const point = await actionTargetPoint(page, step)
       if (point) {
-        await moveCursor(page, point.x, point.y)
+        await moveCursor(page, point.x, point.y, step.glideMs)
         if (step.type === 'click' || step.type === 'rightclick') {
           await clickPulse(page, point.x, point.y)
         }

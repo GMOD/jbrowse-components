@@ -29,6 +29,11 @@ interface VideoStepFields {
   // subject: a pan the reader is meant to watch a second row keep pace with
   // has to move slowly enough that both rows are seen moving together.
   dragMs?: number
+  // How long the drawn cursor takes to glide to this step's target, overriding
+  // the overlay's GLIDE_MS. Short for a run of gestures meant to read as a
+  // trackpad zipping around, where a slow glide before each one is most of the
+  // clip.
+  glideMs?: number
   // Take the camera off while this step's wait runs, and put it back when the
   // wait is over.
   //

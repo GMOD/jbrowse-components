@@ -94,11 +94,17 @@ export async function injectOverlay(page: Page) {
 
 // Glide the drawn cursor to (x, y) and move the real mouse there in lockstep,
 // then wait out the CSS transition so the screencast records the travel.
-export async function moveCursor(page: Page, x: number, y: number) {
+export async function moveCursor(
+  page: Page,
+  x: number,
+  y: number,
+  glideMs = GLIDE_MS,
+) {
   await page.evaluate(
-    (id, cx, cy) => {
+    (id, cx, cy, ms) => {
       const c = document.getElementById(id)
       if (c) {
+        c.style.transition = `transform ${ms}ms cubic-bezier(0.4, 0, 0.2, 1)`
         c.style.transform = `translate(${cx}px, ${cy}px)`
         c.dataset.x = String(cx)
         c.dataset.y = String(cy)
@@ -107,9 +113,10 @@ export async function moveCursor(page: Page, x: number, y: number) {
     CURSOR_ID,
     x,
     y,
+    glideMs,
   )
   await page.mouse.move(x, y)
-  await delay(GLIDE_MS + 80)
+  await delay(glideMs + 80)
 }
 
 // Move both cursors together over `steps` frames, for the one action whose
@@ -120,35 +127,47 @@ export async function dragCursor(
   page: Page,
   from: { x: number; y: number },
   to: { x: number; y: number },
-  { steps, ms = 700 }: { steps?: number; ms?: number } = {},
+  {
+    steps,
+    ms = 700,
+    glideMs,
+  }: { steps?: number; ms?: number; glideMs?: number } = {},
 ) {
   // ~30ms a frame, so a drag stretched out to be watched moves as smoothly as
   // the default one rather than in 24 jumps however long it is given
   const frames = steps ?? Math.max(24, Math.round(ms / 30))
-  await moveCursor(page, from.x, from.y)
+  await moveCursor(page, from.x, from.y, glideMs)
   await page.mouse.down()
+  // Sent on the clock and not awaited one by one, as a hand moves: awaiting
+  // each move held the next until the app had drawn the last, so a 400 ms drag
+  // filmed as seconds whenever a frame cost more than the step.
+  const sent: Promise<unknown>[] = []
+  const t0 = Date.now()
   for (let i = 1; i <= frames; i++) {
     const x = from.x + ((to.x - from.x) * i) / frames
     const y = from.y + ((to.y - from.y) * i) / frames
-    await page.evaluate(
-      (id, cx, cy) => {
-        const c = document.getElementById(id)
-        if (c) {
-          // no transition during a drag: the cursor is being placed every frame
-          // rather than sent somewhere
-          c.style.transition = 'none'
-          c.style.transform = `translate(${cx}px, ${cy}px)`
-          c.dataset.x = String(cx)
-          c.dataset.y = String(cy)
-        }
-      },
-      CURSOR_ID,
-      x,
-      y,
+    sent.push(
+      page.evaluate(
+        (id, cx, cy) => {
+          const c = document.getElementById(id)
+          if (c) {
+            // no transition during a drag: the cursor is being placed every
+            // frame rather than sent somewhere
+            c.style.transition = 'none'
+            c.style.transform = `translate(${cx}px, ${cy}px)`
+            c.dataset.x = String(cx)
+            c.dataset.y = String(cy)
+          }
+        },
+        CURSOR_ID,
+        x,
+        y,
+      ),
+      page.mouse.move(x, y),
     )
-    await page.mouse.move(x, y)
-    await delay(ms / frames)
+    await delay(Math.max(0, t0 + (ms * i) / frames - Date.now()))
   }
+  await Promise.all(sent)
   await page.mouse.up()
   await page.evaluate(
     (id, glideMs) => {

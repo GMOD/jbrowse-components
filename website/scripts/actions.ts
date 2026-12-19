@@ -595,10 +595,15 @@ export async function runAction(page: Page, action: ScreenshotAction) {
     await page.mouse.move(point.x, point.y)
     await page.keyboard.down('Control')
     try {
-      for (let i = 0; i < action.ticks; i++) {
-        await page.mouse.wheel({ deltaY: action.deltaY })
-        await delay((action.ms ?? 600) / action.ticks)
+      // on the clock, not each awaited, for the reason dragCursor gives
+      const sent: Promise<void>[] = []
+      const t0 = Date.now()
+      const ms = action.ms ?? 600
+      for (let i = 1; i <= action.ticks; i++) {
+        sent.push(page.mouse.wheel({ deltaY: action.deltaY }))
+        await delay(Math.max(0, t0 + (ms * i) / action.ticks - Date.now()))
       }
+      await Promise.all(sent)
     } finally {
       await page.keyboard.up('Control')
     }
