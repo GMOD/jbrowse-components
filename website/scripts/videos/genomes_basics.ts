@@ -184,10 +184,13 @@ export const genomesBasicsVideos: VideoSpec[] = [
         text: phylopTrackName,
         say: 'Tick the 100-way vertebrate one',
       },
+      // Off camera: the remote bigWig took 10.7 s to draw on one take, all of
+      // it spinner. The click and the drawn lane are both filmed.
       {
         type: 'waitForSelector',
         selector: displayReady(`${phylopTrackId}-LinearWiggleDisplay`),
         timeout: 180000,
+        cut: true,
       },
       { type: 'delay', ms: 3000 },
       { type: 'click', selector: CLOSE_SELECTOR },
