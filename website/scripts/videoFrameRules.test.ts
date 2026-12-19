@@ -8,6 +8,7 @@ import {
   ARRIVAL_MAX_MS,
   BLANK_MAX_PX,
   blankUnder,
+  captionOverViews,
   filledHeight,
   frameProblems,
   stackedViews,
@@ -102,6 +103,16 @@ test('a frame a centred dialog filled is lowered by twice the excess blank', () 
       content({ tallest: 620, overlay: 650, overlayIsDialog: true }),
     )[0],
   ).toMatch('set viewportHeight to 720')
+})
+
+test('views ending under 70px above the frame foot leave the caption on their last rows', () => {
+  expect(captionOverViews(frame, content({ tallest: 540 }))).toBe(60)
+  expect(captionOverViews(frame, content({ tallest: 530 }))).toBeUndefined()
+  // cut off fails on its own, and no settled view has no rows
+  expect(captionOverViews(frame, content({ tallest: 640 }))).toBeUndefined()
+  expect(captionOverViews(frame, content({ tallest: 0 }))).toBeUndefined()
+  // and it is not a failure
+  expect(frameProblems(frame, content({ tallest: 540 }))).toEqual([])
 })
 
 test('a suggested height is even', () => {

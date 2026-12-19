@@ -112,6 +112,21 @@ export function blankProblem(frame: Frame, content: ContentHeights) {
     : undefined
 }
 
+// Less room than this between the views' foot at their tallest and the frame's,
+// and the one-line chip (32px off the foot, about 66px tall) sits on the app's
+// last rows. Reported rather than failed, since those rows may be empty lane.
+export const CAPTION_CLEAR_PX = 70
+
+// The room the views leave the caption at their tallest, where it is too
+// little; nothing where it is enough, or where the views were cut off, which
+// fails on its own.
+export function captionOverViews(frame: Frame, content: ContentHeights) {
+  const room = frame.height - content.tallest
+  return content.tallest > 0 && room >= 0 && room < CAPTION_CLEAR_PX
+    ? room
+    : undefined
+}
+
 // Why a filmed frame fails the run, or nothing.
 export function frameProblems(frame: Frame, content: ContentHeights) {
   return [cutOffProblem(frame, content), blankProblem(frame, content)].filter(

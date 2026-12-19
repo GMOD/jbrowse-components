@@ -14,11 +14,16 @@
 import { PENDING_DISPLAYS } from '@jbrowse/browser-test-utils'
 
 import {
+  BLANK_MAX_PX,
+  CAPTION_CLEAR_PX,
   blankProblem,
   blankUnder,
+  captionOverViews,
   cutOff,
   cutOffProblem,
+  suggestedHeight,
 } from './video-frame-rules.ts'
+import { VIDEO_MAX_HEIGHT } from './video-spec-rules.ts'
 
 import type { ContentHeights } from './video-frame-rules.ts'
 import type { Page } from 'puppeteer'
@@ -131,11 +136,27 @@ export function printVideoSummary(failures: string[]) {
     )
   if (slack.length > 0) {
     printReport(
-      `PAGE BACKGROUND UNDER THE APP (${slack.length}) — these FAIL the run: the frame is more than the caption strip taller than any view, drawer, dialog or menu the tour reached`,
+      `PAGE BACKGROUND UNDER THE APP (${slack.length}) — these FAIL the run: the frame leaves more than ${BLANK_MAX_PX}px under the tallest view, drawer, dialog or menu the tour reached`,
       slack.map(
         ({ name, content, frame }) =>
           `• ${name}: ${blankProblem(frame, content)}`,
       ),
+    )
+  }
+  const captioned = filmed
+    .map(tour => ({ tour, room: captionOverViews(tour.frame, tour.content) }))
+    .filter(({ room }) => room !== undefined)
+  if (captioned.length > 0) {
+    printReport(
+      `CAPTION OVER THE APP'S LAST ROWS (${captioned.length}) — not a failure: under ${CAPTION_CLEAR_PX}px between the views at their tallest and the frame's foot, so the caption chip covers their last rows`,
+      captioned.map(({ tour: { name, content }, room }) => {
+        const height = suggestedHeight(content.tallest)
+        return `• ${name}: ${room}px under the views; ${
+          height > VIDEO_MAX_HEIGHT
+            ? `the views need ${height}px, past the ${VIDEO_MAX_HEIGHT}px cap, so shorten them`
+            : `set viewportHeight to ${height}`
+        }`
+      }),
     )
   }
   const unpainted = filmed.filter(tour => tour.unpainted.length > 0)
@@ -161,7 +182,7 @@ export function printVideoSummary(failures: string[]) {
   const confusing = filmed.filter(tour => tour.confusing.length > 0)
   if (confusing.length > 0) {
     printReport(
-      `CONFUSING STATES ON CAMERA (${confusing.length}) — these FAIL the run: open the tour narrower, hide the lane, fix the launch, close what the tour opened, or close the view a launch came from`,
+      `CONFUSING STATES ON CAMERA (${confusing.length}) — these FAIL the run: open the tour narrower, hide the lane, fix the launch, close what the tour opened, or close the view a launch came from or shorten the launched view sooner`,
       confusing.flatMap(({ name, confusing: seen }) =>
         seen.map(
           ([label, what]) =>
