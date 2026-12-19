@@ -31,38 +31,24 @@ export const hicVideos: VideoSpec[] = [
       "One chr9 window becomes two: the chr22 window typed into the location box beside it, and the wedge between each track's two triangles filling in K562 while it stays empty in GM12878",
     goal: "Open two chromosomes side by side and find K562's BCR-ABL1 fusion",
     url: chr9Only,
-    // The figure's own frame. Its tracks are the figure's tracks at the figure's
-    // heights — a 68px gene lane over two 380px matrices — and the figure is
-    // captured at 1100, so the app's height here is the same 1100 whatever the
-    // window holds: a matrix lane is a fixed height and clips its own triangle
-    // rather than growing.
+    // The figure's 1500 width, not the corpus's 1920, because a matrix's depth
+    // and its binsize both turn on screen width. Each pair draws at depth
+    // proportional to its on-screen distance, and the display takes the
+    // coarsest binsize at most twice bpPerPx: past a 1600px track area the
+    // two-region state drops from the figure's 5 kb to 2 kb, the red speckle
+    // the page warns about.
     //
-    // WHAT THE WIDTH DOES TO THE PICTURE, since a tour is filmed at 1920 where a
-    // figure is captured at 1500 and the matrix is the one display whose CONTENT
-    // depth is a function of screen width. Two things scale with it, and only one
-    // is settled:
+    // At this width each region's triangle is ~296px deep, inside the 310px
+    // lanes. The chr9×chr22 block reaches ~380px, so its lowest corner (the
+    // breakpoint contacts) is cut; the block still fills K562's wedge and
+    // leaves GM12878's white. The figure's 380px lanes would hold it in a
+    // 1218px frame.
     //
-    //  - Triangle depth. A pair drawn at screen positions x1, x2 sits at depth
-    //    |x2-x1|/2, so every apex is 1.28x deeper here than the numbers in the
-    //    figure's own comment (its deepest is ~296 css px, i.e. ~379 at this
-    //    width). That is inside a 380px lane, by a pixel. If a mid-clip frame
-    //    shows an apex cut off, both lanes want ~430 and the frame ~1200 — and
-    //    nothing in the run reports it, since a clipped triangle is a display
-    //    overflowing its own fixed height rather than content past the frame.
-    //  - Binsize. The display takes the largest binsize no coarser than twice
-    //    bpPerPx, and these files carry 100 bp up to 2.5 Mb, so which level the
-    //    two-region state lands on turns on whether the track area is wider or
-    //    narrower than 1600 css px: at 1600 exactly, 2*bpPerPx is 5000 and it
-    //    takes 5 kb, which is what the figure gets at 1500; any wider and it
-    //    takes 2 kb, and 2 kb over this window is the red speckle the page warns
-    //    about two sections up. Should the first take come back as speckle,
-    //    `data: { resolution: -1 }` on both matrices steps it back to the
-    //    figure's 5 kb — the slot the page already sends a reader to for
-    //    exactly this.
-    //
-    // The app stands at 1118px, and the caption chip's strip goes under it:
-    // the payoff is the K562 matrix's lower middle, where chr9 meets chr22.
-    viewportHeight: 1238,
+    // The app is 68px of genes, two 310px matrices and the view's chrome:
+    // 978px throughout, with the caption's strip under it. The payoff line is
+    // kept to one line, since two would rise into the K562 lane.
+    viewportWidth: 1500,
+    viewportHeight: 1078,
     // `displaySettled`, not the figures' `displayPainted`: `drawn` flips on
     // first paint, which an empty canvas mid-fetch satisfies, and the opening
     // beat is ABOUT what is on the diagonal and what is not beside it.
@@ -110,7 +96,7 @@ export const hicVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 5000,
-        say: 'Between the triangles, chr9 meets chr22 in K562 only: the fusion',
+        say: 'chr9 meets chr22 in K562 only: the fusion',
       },
     ],
     tailMs: 5000,

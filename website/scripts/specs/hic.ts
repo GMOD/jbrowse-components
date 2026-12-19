@@ -53,11 +53,18 @@ const junctionView = {
   ],
 }
 
+// The tour's matrices are 310px rather than the figure's 380, which keeps its
+// frame under 1080; videos/hic.ts says what that cuts.
 export const hicVideoFixtures = {
   junctionLoc: JUNCTION_LOC,
   chr9Only: lgvSession(DEMO_CONFIG, {
     ...junctionView,
     loc: JUNCTION_LOC.split(' ')[0]!,
+    tracks: [
+      junctionView.tracks[0]!,
+      matrix('hic_gm12878_insitu', 310),
+      matrix('hic_k562_insitu', 310),
+    ],
   }),
 }
 
