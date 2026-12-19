@@ -315,6 +315,7 @@ build.
 
 - [](/docs/tutorials/pangenome_cattle)
 - [](/docs/tutorials/pangenome_fly)
+- [](/docs/tutorials/pangenome_dog)
 - [](/docs/tutorials/pangenome_prepare_graph)
 
 ## Citations

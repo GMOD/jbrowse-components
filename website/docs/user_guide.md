@@ -122,6 +122,7 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/pangenome_cattle)
 - [](/docs/tutorials/pangenome_rice)
 - [](/docs/tutorials/pangenome_tomato)
+- [](/docs/tutorials/pangenome_dog)
 - [](/docs/tutorials/pangenome_celegans)
 - [](/docs/tutorials/pangenome_arabidopsis_genes)
 

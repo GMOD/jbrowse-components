@@ -636,6 +636,7 @@ the _FGF4_ check does.
 
 ## See also
 
+- [](/docs/tutorials/pangenome_dog)
 - [](/docs/tutorials/dog10k_lof)
 - [](/docs/tutorials/dog10k_selection)
 - [](/docs/tutorials/local_ancestry)

@@ -551,7 +551,17 @@ export const hostedConfigs: Record<string, HostedConfig> = {
     ]
   },
   "https://jbrowse.org/ucsc/canFam4/config.json": {
-    "assemblies": [],
+    "assemblies": [
+      {
+        "name": "canFam4",
+        "sequence": {
+          "trackId": "canFam4-refseq",
+          "adapter": {
+            "type": "TwoBitAdapter"
+          }
+        }
+      }
+    ],
     "tracks": [],
     "absent": []
   },

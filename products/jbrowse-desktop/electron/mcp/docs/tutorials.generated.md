@@ -645,6 +645,19 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 - https://jbrowse.org/ucsc/ce11/ce11.chrom.sizes
 - https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz
 
+## Pangenome (dog)
+
+Load a Minigraph-Cactus graph of dog, wolf and dingo assemblies on canFam4, then count the amylase gene's copies in each haplotype and find the two FGF4 retrogene insertions behind short legs in the assemblies that have them
+
+Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_dog/
+
+- https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
+- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_dog.json
+- https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.bubbles.bed.gz
+- https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.fold10000.graph.bed.gz
+- https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.gfa.gz
+- https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
+
 ## Pangenome (pggb)
 
 Build a pggb pangenome graph of several strains and load its linear projections plus the graph itself in JBrowse

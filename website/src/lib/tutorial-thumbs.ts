@@ -616,6 +616,14 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.35, 0.95],
     position: 'center',
   },
+  pangenome_dog: {
+    // AMY2B's threads: Basenji_China#1's one-copy loop inside Alfie#1's
+    // five-copy loop, under the gene's exons.
+    src: 'pangenome/dog_amy2b_threads.png',
+    band: [0.42, 0.9],
+    xband: [0.15, 0.6],
+    position: 'center',
+  },
   pangenome_celegans: {
     // peel-1 and zeel-1 over the callset's alleles without the element, row
     // labels cut.
