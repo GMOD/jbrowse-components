@@ -641,10 +641,11 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
   // reports the frame as roomy while the state the tour was filmed for is cut
   // off the bottom.
   //
-  // A launched view arriving under the one it came from is kept apart as
-  // `arriving`, the beat a launch tour films before it closes the old view
-  // (viewSamples); a stack at the payoff fails on its own.
-  const views = viewSamples()
+  // A launched view arriving under or beside the one it came from is kept
+  // apart as `arriving`, the beat a launch tour films before it closes the old
+  // view or shortens the new one (viewSamples); a stack at the payoff fails on
+  // its own.
+  const views = viewSamples(height)
   // What the viewer should not have seen, as [step, what], with no step for
   // the opening frame. Collected rather than thrown at once, so the clip is
   // still encoded to look at.
@@ -800,7 +801,7 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
             : ''
         }${
           views.arriving > 0
-            ? `, ${views.arriving}px while a launched view arrived`
+            ? `, ${views.arriving}px before a launched view settled`
             : ''
         }, in a ${height}px frame`,
     )

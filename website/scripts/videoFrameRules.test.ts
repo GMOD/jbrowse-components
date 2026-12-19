@@ -64,7 +64,7 @@ test('a launched view arriving under its source is held to nothing', () => {
   ).toEqual([])
 })
 
-test('a tour whose every sample was a stack is not judged blank', () => {
+test('a tour with no settled view is not judged blank', () => {
   expect(frameProblems(frame, content({ tallest: 0, arriving: 1400 }))).toEqual(
     [],
   )
@@ -174,11 +174,14 @@ test('the stacked views are the ones sharing a column', () => {
   ).toEqual(['upper', 'lower'])
 })
 
+// sampled in a 960px frame
 const alone = [box(0, 1920, 50, 500, 'genome')]
 const launched = [...alone, box(0, 1920, 510, 1400, 'launched')]
+const LAUNCHED_VIEW_PAST_BOUND =
+  'a launched view stood stacked or past the frame for more than 8s'
 
 test('a launched view arriving under its source is kept out of tallest', () => {
-  const views = viewSamples()
+  const views = viewSamples(960)
   expect(views.add(alone, 500, 0)).toEqual([])
   expect(views.add(launched, 1400, 3000)).toEqual([])
   expect(views.add([box(0, 1920, 50, 900, 'launched')], 900, 6000)).toEqual([])
@@ -186,8 +189,42 @@ test('a launched view arriving under its source is kept out of tallest', () => {
   expect(views.arriving).toBe(1400)
 })
 
+test('a launched view arriving beside its source past the frame is kept out of tallest until shortened', () => {
+  const views = viewSamples(960)
+  const beside = (bottom: number) => [
+    box(0, 960, 50, 500, 'genome'),
+    box(962, 1920, 50, bottom, 'protein'),
+  ]
+  expect(views.add(alone, 500, 0)).toEqual([])
+  expect(views.add(beside(1259), 1259, 2000)).toEqual([])
+  expect(views.add(beside(880), 880, 5000)).toEqual([])
+  expect(views.tallest).toBe(880)
+  expect(views.arriving).toBe(1259)
+})
+
+test('a launched view that arrives inside the frame and beside its source settles at once', () => {
+  const views = viewSamples(960)
+  views.add(alone, 500, 0)
+  views.add(
+    [box(0, 960, 50, 500, 'genome'), box(962, 1920, 50, 700, 'protein')],
+    700,
+    2000,
+  )
+  expect(views.tallest).toBe(700)
+  expect(views.arriving).toBe(0)
+})
+
+test('once a launched view settles, a later state past the frame counts toward tallest', () => {
+  const views = viewSamples(960)
+  views.add(alone, 500, 0)
+  views.add(launched, 1400, 1000)
+  views.add([box(0, 1920, 50, 900, 'launched')], 900, 2000)
+  views.add([box(0, 1920, 50, 1100, 'launched')], 1100, 3000)
+  expect(views.tallest).toBe(1100)
+})
+
 test('a stack of views that were all already there counts toward tallest', () => {
-  const views = viewSamples()
+  const views = viewSamples(960)
   const sideBySide = [box(0, 960, 50, 500, 'a'), box(962, 1920, 50, 500, 'b')]
   const restacked = [box(0, 1920, 50, 500, 'a'), box(0, 1920, 510, 960, 'b')]
   expect(views.add(sideBySide, 500, 0)).toEqual([])
@@ -196,33 +233,35 @@ test('a stack of views that were all already there counts toward tallest', () =>
   expect(views.arriving).toBe(0)
 })
 
-test('a session that opens stacked is confusing, and leaves tallest at 0', () => {
-  const views = viewSamples()
+test('a session that opens stacked is confusing, and settles', () => {
+  const views = viewSamples(960)
   expect(views.add(launched, 1400, 0)).toEqual([
     'opens with views stacked in one column',
   ])
   expect(views.add(launched, 1400, 2000)).toEqual([])
-  expect(views.tallest).toBe(0)
-  expect(views.arriving).toBe(1400)
+  expect(views.tallest).toBe(1400)
+  expect(views.arriving).toBe(0)
 })
 
-test('an arrival that stays on camera past its bound is confusing, once', () => {
-  const views = viewSamples()
+test('an arrival that stays on camera past its bound is confusing, once, and settles', () => {
+  const views = viewSamples(960)
   views.add(alone, 500, 0)
   expect(views.add(launched, 1400, 1000)).toEqual([])
   expect(views.add(launched, 1400, 1000 + ARRIVAL_MAX_MS)).toEqual([])
+  expect(views.tallest).toBe(500)
   expect(views.add(launched, 1400, 2000 + ARRIVAL_MAX_MS)).toEqual([
-    'a launched view stacked under the one it came from for more than 8s',
+    LAUNCHED_VIEW_PAST_BOUND,
   ])
+  expect(views.tallest).toBe(1400)
   expect(views.add(launched, 1400, 9000 + ARRIVAL_MAX_MS)).toEqual([])
 })
 
-test('an arrival timed past its bound at the sample that closes it is confusing', () => {
-  const views = viewSamples()
+test('an arrival timed past its bound at the sample that settles it is confusing', () => {
+  const views = viewSamples(960)
   views.add(alone, 500, 0)
   views.add(launched, 1400, 1000)
   expect(views.add(alone, 500, 2000 + ARRIVAL_MAX_MS)).toEqual([
-    'a launched view stacked under the one it came from for more than 8s',
+    LAUNCHED_VIEW_PAST_BOUND,
   ])
   // and the next launch is timed afresh
   expect(views.add(launched, 1400, 3000 + ARRIVAL_MAX_MS)).toEqual([])

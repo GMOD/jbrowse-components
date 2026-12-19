@@ -100,7 +100,7 @@ function printFrames() {
             : ''
         }${
           content.arriving > 0
-            ? `, ${content.arriving}px while a launched view arrived`
+            ? `, ${content.arriving}px before a launched view settled`
             : ''
         }, in ${frame.width}×${frame.height} — ${seconds.toFixed(1)}s, ${mb(mp4Bytes)}`,
     ),

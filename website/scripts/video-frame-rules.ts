@@ -32,9 +32,10 @@ export interface ContentHeights {
   // window, so a cut to the frame raises its bottom by half the cut, where a
   // menu's stays by its anchor.
   overlayIsDialog: boolean
-  // The views' height while a launched view stood under the one it came from,
-  // before the tour closed the old one: past the frame by design, so reported
-  // and held only to ARRIVAL_MAX_MS (viewSamples). Not part of `tallest`.
+  // The views' height while a launched view stood under or beside the one it
+  // came from, stacked or past the frame, before the tour closed the old view
+  // or shortened the new one: held only to ARRIVAL_MAX_MS (viewSamples). Not
+  // part of `tallest`.
   arriving: number
 }
 
@@ -102,9 +103,8 @@ function lowered(frame: Frame, content: ContentHeights) {
     : `set viewportHeight to ${suggestedHeight(filledHeight(frame, content))}`
 }
 
-// Not judged when every sample of the views was a stack (`tallest` is 0): a
-// session that opens stacked fails on its own, and the frame has no single-view
-// state to be measured against.
+// Not judged when no settled sample held a view (`tallest` is 0): the frame has
+// no state of the views to be measured against.
 export function blankProblem(frame: Frame, content: ContentHeights) {
   const blank = blankUnder(frame, content)
   return content.tallest > 0 && blank > BLANK_MAX_PX
@@ -167,42 +167,31 @@ export function stackedViews(boxes: ViewBox[]) {
     .map(box => box.id)
 }
 
-// How long a launched view may stand under the one it came from, in ms of film,
-// before the stack is the shot rather than a beat on the way to the payoff.
+// How long a launched view may stand stacked or past the frame, in ms of film,
+// before that is the shot rather than a beat on the way to the payoff.
 export const ARRIVAL_MAX_MS = 8000
 
 // The run's samples of the views, one after every step, folded into `tallest`
 // and `arriving`, with what a sample saw that confuses.
 //
-// A stack is a launched view `arriving` under the one it came from only when it
-// holds a view the last sample with no stack lacked: the beat a launch tour
-// films before it closes the old view, past the frame by design and held to
-// nothing but ARRIVAL_MAX_MS. A stack of views that were all already there is a
-// state like any other and counts toward `tallest`. Nothing came before the
-// first sample, so a session that opens stacked is arriving too, and confusing.
+// A sample is a launched view `arriving` while it holds a view the last settled
+// sample lacked, under the view it came from or beside it, and the views stand
+// stacked or past the frame: the beat a launch tour films before it closes the
+// old view or shortens the new one. That beat is kept out of `tallest` for
+// ARRIVAL_MAX_MS of film; past it the stretch is confusing and the sample
+// settles. Every other sample is settled: it counts toward `tallest`, and its
+// views are the ones a later launch is new against. The tour launched nothing
+// it opens with, so the first sample settles whatever it holds, and a session
+// that opens stacked is confusing.
 //
 // A stretch is timed from the sample after the step that launched to the
-// sample after the step that closed, each a step's hold late, which evens out.
-export function viewSamples() {
+// sample after the step that settled it, each a step's hold late, which evens
+// out.
+export function viewSamples(frameHeight: number) {
   let tallest = 0
   let arriving = 0
-  let lastSingle = new Set<string>()
-  let opened = false
+  let settled: Set<string> | undefined
   let arrivedAt: number | undefined
-  let overlong = false
-  const overstayed = (filmedMs: number) => {
-    if (
-      arrivedAt === undefined ||
-      overlong ||
-      filmedMs - arrivedAt <= ARRIVAL_MAX_MS
-    ) {
-      return []
-    }
-    overlong = true
-    return [
-      `a launched view stacked under the one it came from for more than ${ARRIVAL_MAX_MS / 1000}s`,
-    ]
-  }
   return {
     get tallest() {
       return tallest
@@ -213,24 +202,29 @@ export function viewSamples() {
     // One sample: the views' boxes, their bottom edge and the on-camera clock.
     // Returns what it saw that confuses.
     add(boxes: ViewBox[], height: number, filmedMs: number) {
-      const stack = stackedViews(boxes)
+      const stacked = stackedViews(boxes).length > 0
       const problems: string[] = []
-      if (!opened && stack.length > 0) {
+      if (settled === undefined && stacked) {
         problems.push('opens with views stacked in one column')
       }
-      opened = true
-      if (stack.some(id => !lastSingle.has(id))) {
-        arriving = Math.max(arriving, height)
+      const known = settled
+      const launched =
+        known !== undefined && boxes.some(box => !known.has(box.id))
+      if (launched && (stacked || height > frameHeight)) {
         arrivedAt ??= filmedMs
-        return [...problems, ...overstayed(filmedMs)]
+        if (filmedMs - arrivedAt <= ARRIVAL_MAX_MS) {
+          arriving = Math.max(arriving, height)
+          return problems
+        }
       }
-      problems.push(...overstayed(filmedMs))
+      if (arrivedAt !== undefined && filmedMs - arrivedAt > ARRIVAL_MAX_MS) {
+        problems.push(
+          `a launched view stood stacked or past the frame for more than ${ARRIVAL_MAX_MS / 1000}s`,
+        )
+      }
       arrivedAt = undefined
-      overlong = false
+      settled = new Set(boxes.map(box => box.id))
       tallest = Math.max(tallest, height)
-      if (stack.length === 0) {
-        lastSingle = new Set(boxes.map(box => box.id))
-      }
       return problems
     },
   }
