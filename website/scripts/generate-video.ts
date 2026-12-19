@@ -692,10 +692,41 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
 // encoding
 // ---------------------------------------------------------------------------
 
+// VIDEO_FFMPEG_HOST=ada runs the stitch and encode on that machine over ssh,
+// at the same absolute paths (its home must match), and leaves only the live
+// screencast to this one: a laptop on battery should not run x264's slow
+// preset, and a 32-bit ffmpeg runs out of address space stitching a frame
+// 1640 px tall ("x264 [error]: malloc ... failed").
+const FFMPEG_HOST = process.env.VIDEO_FFMPEG_HOST
+
+const shellQuote = (arg: string) => `'${arg.replaceAll("'", `'\\''`)}'`
+
 function ffmpeg(args: string[]) {
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], {
-    stdio: ['ignore', 'inherit', 'inherit'],
-  })
+  const argv = ['-y', '-loglevel', 'error', ...args]
+  if (!FFMPEG_HOST) {
+    execFileSync('ffmpeg', argv, { stdio: ['ignore', 'inherit', 'inherit'] })
+    return
+  }
+  const inputs = args.filter((_, i) => args[i - 1] === '-i')
+  const output = args.at(-1)!
+  const dirs = [...new Set([...inputs, output].map(f => path.dirname(f)))]
+  const run = (cmd: string, cmdArgs: string[]) => {
+    execFileSync(cmd, cmdArgs, { stdio: ['ignore', 'inherit', 'inherit'] })
+  }
+  run('ssh', [FFMPEG_HOST, `mkdir -p ${dirs.map(shellQuote).join(' ')}`])
+  for (const input of inputs) {
+    run('rsync', ['-q', input, `${FFMPEG_HOST}:${input}`])
+  }
+  run('ssh', [
+    FFMPEG_HOST,
+    `ffmpeg ${argv.map(shellQuote).join(' ')} && rm -f ${inputs.map(shellQuote).join(' ')}`,
+  ])
+  run('rsync', [
+    '-q',
+    '--remove-source-files',
+    `${FFMPEG_HOST}:${output}`,
+    output,
+  ])
 }
 
 function probeDuration(file: string) {

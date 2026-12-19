@@ -83,12 +83,12 @@ const PGGB_VARIANTS_SESSION_TRACK = ecoliPageTrack(
   ECOLI_DOC,
   PGGB_VARIANTS_TRACK,
 )
-// Four haploid rows; the caption, not the key, decodes the colors.
+// Four haploid rows, with the key shown so a reader can see which color is
+// the deletion.
 const PGGB_GENOTYPE_BAND = {
   trackId: PGGB_VARIANTS_TRACK,
   type: 'LinearVariantDisplay',
   rows: 'haplotype',
-  legend: { show: false },
   height: 100,
 }
 
