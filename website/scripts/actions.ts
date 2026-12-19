@@ -462,6 +462,11 @@ export async function actionTargetPoint(page: Page, action: TargetedAction) {
     return point
   }
   const el = await resolveTarget(page, action)
+  // The click scrolls a target clipped by a scroller into view (clickElement),
+  // as a dialog's footer is when its list grows, so scroll before reading the
+  // box or the cursor lands where the target stood before. If-needed on CDP:
+  // a target already in view does not move.
+  await el?.scrollIntoView()
   const box = await el?.boundingBox()
   return box
     ? { x: box.x + box.width / 2, y: box.y + box.height / 2 }
