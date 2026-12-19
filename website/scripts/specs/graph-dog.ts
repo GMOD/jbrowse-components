@@ -26,6 +26,10 @@ const AMY2B_LANES = [
   'Alfie#1',
 ]
 
+// Wider than the window, so each lane's ribbons on both sides of the copies
+// stay in view.
+const AMY2B_LANES_WINDOW = 'chr6:47,340,001-47,440,000'
+
 const amy2bLanesSpec: ScreenshotSpec = {
   mode: 'url',
   name: 'pangenome/dog_amy2b_lanes',
@@ -34,7 +38,7 @@ const amy2bLanesSpec: ScreenshotSpec = {
       {
         type: 'LinearGenomeView',
         assembly: 'canFam4',
-        loc: AMY2B_WINDOW,
+        loc: AMY2B_LANES_WINDOW,
         tracks: [
           { trackId: GENES, height: 70 },
           {
@@ -97,7 +101,7 @@ function dogThreadsSpec({
     readySelector: GRAPH_DRAWN,
     readyTimeout: 300000,
     viewportWidth: 1400,
-    viewportHeight: 400 + graphHeight,
+    viewportHeight: 350 + graphHeight,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
     annotations,
