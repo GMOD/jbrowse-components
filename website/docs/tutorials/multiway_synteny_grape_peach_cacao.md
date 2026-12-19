@@ -419,12 +419,12 @@ A stacked synteny view opens from the lanes by two routes:
 - from the lane track, **Advanced → Launch → Linear synteny view (visible
   region)...** in its track menu offers a row to every aligning genome
 - from the scale bar, drag-select a locus and pick **Launch → Linear synteny
-  view**. The dialog opens a row per genome, grape already placed between peach
+  view**. The dialog opens a row per genome with grape on top; untick the
+  genomes that stay lanes and move grape down one place to put it between peach
   and cacao for the
-  [grape-in-the-middle](#zoom-to-one-block-conserved-in-every-genome) stack,
-  with arrows to reorder them
+  [grape-in-the-middle](#zoom-to-one-block-conserved-in-every-genome) stack
 
-<Video src="/media/synteny/restack_around_locus.mp4" caption="Restacking around one grape locus: a selection on the scale bar opens a menu with Launch, and the dialog lists a panel per genome with grape between its two mates." />
+<Video src="/media/synteny/restack_around_locus.mp4" caption="Restacking around one grape locus: a selection on the scale bar opens a menu with Launch, and the dialog lists a panel per genome, and with the lane-only genomes unticked and grape moved down it sits between peach and cacao." />
 
 ## Reproduce it end to end
 

@@ -126,6 +126,9 @@ const zoomHuman = (loc: string, direction: 'in' | 'out'): VideoStep => ({
 // buildRubberBandMenuItems, 'Linear synteny view...' from linearViewMenuItems'
 // SELECTION_LABEL.
 const LAUNCH_SUBMENU = '[data-testid="cascading-submenu-launch"]'
+const ADVANCED_SUBMENU = '[data-testid="cascading-submenu-advanced"]'
+const LAUNCH_VISIBLE_REGION =
+  '[data-testid="cascading-menuitem-linear_synteny_view_(visible_region)..."]'
 const LAUNCH_SYNTENY_VIEW =
   '[data-testid="cascading-menuitem-linear_synteny_view..."]'
 
@@ -213,20 +216,16 @@ export const syntenyVideos: VideoSpec[] = [
         say: 'From the track menu, launch a synteny view of this region',
         hold: 1400,
       },
-      { type: 'waitForText', text: 'Advanced' },
-      { type: 'hover', text: 'Advanced', hold: 700 },
-      { type: 'waitForText', text: 'Launch' },
-      { type: 'hover', text: 'Launch', hold: 900 },
-      { type: 'waitForText', text: 'Linear synteny view (visible region)...' },
-      {
-        type: 'hover',
-        text: 'Linear synteny view (visible region)...',
-        hold: 1600,
-      },
-      {
-        type: 'click',
-        text: 'Linear synteny view (visible region)...',
-      },
+      // Menu rows go by testid: a text match resolves to the first element
+      // CONTAINING the string, and the label's "(...)" and "..." are not safe
+      // in a text selector.
+      { type: 'waitForSelector', selector: ADVANCED_SUBMENU },
+      { type: 'hover', selector: ADVANCED_SUBMENU, hold: 700 },
+      { type: 'waitForSelector', selector: LAUNCH_SUBMENU },
+      { type: 'hover', selector: LAUNCH_SUBMENU, hold: 900 },
+      { type: 'waitForSelector', selector: LAUNCH_VISIBLE_REGION },
+      { type: 'hover', selector: LAUNCH_VISIBLE_REGION, hold: 1600 },
+      { type: 'click', selector: LAUNCH_VISIBLE_REGION },
       { type: 'waitForText', text: 'Panels, top to bottom' },
       // The rows arrive from the worker's mate discovery, which re-reads the
       // table the lanes already pulled — a cache hit in the same worker.
@@ -798,15 +797,13 @@ export const syntenyVideos: VideoSpec[] = [
   // Linear synteny view, the dialog's rows -- is a shape on screen the reader
   // has not seen.
   //
-  // With two mates `launchOrder` seats the anchor between them, so the dialog
-  // opens peach / grape / cacao: the reference-in-the-middle arrangement
-  // "Direct vs transitive pairs" asks for, with no arrow to click.
-  //
-  // Four more genomes align at this locus and get no panel. The track declares
-  // assemblies for grape, peach and cacao only, so arabidopsis, poplar, tomato
-  // and citrus land in the dialog's `unconfigured` line -- the difference
-  // between a lane and a panel that the section's second paragraph makes, said
-  // by the dialog itself.
+  // The dialog opens on SIX mates and the anchor first. The demo config gives
+  // arabidopsis, poplar, tomato and citrus hub assemblies of their own
+  // (836f10ceb8), and a lane spelt by an alias of one now launches as a panel
+  // (add04eec44), so the four lane-only genomes arrive as ticked rows beside
+  // peach and cacao. The tour unticks those four, which are lanes rather than
+  // stack rows in the section's story, and moves grape down one place so it
+  // sits between its two mates.
   //
   // It ends on "Replace current view": the stack takes the lane view's slot, so
   // the last frame is the result rather than mostly the source.
@@ -853,17 +850,37 @@ export const syntenyVideos: VideoSpec[] = [
       },
       { type: 'waitForText', text: 'Panels, top to bottom' },
       // The arrows exist only once the worker has resolved a row per aligning
-      // assembly, so waiting on one is the gate over that fetch.
+      // assembly, so waiting on one is the gate over that fetch. The anchor
+      // opens first, so its own down arrow is the one that is enabled.
       {
         type: 'waitForSelector',
-        selector: panelArrow(restackAnchor, 2, 'down'),
+        selector: panelArrow(restackAnchor, 1, 'down'),
         timeout: 180000,
       },
       {
         type: 'delay',
-        ms: 3000,
-        say: 'The dialog seats grape, the reference, between its two mates',
+        ms: 2800,
       },
+      // Matched inside the panel list: the lane headers behind the dialog
+      // carry the same four names.
+      ...['arabidopsis', 'poplar', 'tomato', 'citrus'].map(
+        (assembly, i): VideoStep => ({
+          type: 'click',
+          selector: `[role="group"] ::-p-text(${assembly})`,
+          say:
+            i === 0
+              ? 'Untick the four genomes that stay lanes, then seat grape between peach and cacao'
+              : undefined,
+          hold: 700,
+        }),
+      ),
+      {
+        type: 'click',
+        selector: panelArrow(restackAnchor, 1, 'down'),
+        hold: 1600,
+      },
+      { type: 'waitForSelector', selector: panelArrow(restackAnchor, 2, 'up') },
+      { type: 'delay', ms: 1800 },
       {
         type: 'click',
         text: 'Replace current view',

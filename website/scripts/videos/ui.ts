@@ -412,6 +412,10 @@ export const uiVideos: VideoSpec[] = [
     viewportHeight: 640,
     readySelector: '::-p-text(Tools)',
     readyTimeout: 60000,
+    // The app with no genome draws its own "No configured assemblies" error
+    // box, which the capture gate reads as a failed load. It is the tour's
+    // opening state, not a fault.
+    allowUnsettled: true,
     steps: [
       { type: 'delay', ms: 1800 },
       {
@@ -562,7 +566,7 @@ export const uiVideos: VideoSpec[] = [
         clear: true,
         cut: true,
       },
-      { type: 'waitForText', text: 'Sets facet, color' },
+      { type: 'waitForText', text: 'Sets encoding' },
       {
         type: 'delay',
         ms: 3000,

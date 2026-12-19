@@ -972,6 +972,7 @@ async function main() {
             readyText: spec.readyText,
             readySelector: spec.readySelector,
             readyTimeout: spec.readyTimeout,
+            allowUnsettled: spec.allowUnsettled,
           })
           log(`${spec.name}: filming`)
           const filmed = await film(page, spec, stem)

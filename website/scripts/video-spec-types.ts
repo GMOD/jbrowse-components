@@ -76,6 +76,11 @@ export interface VideoSpec {
   readySelector?: string
   readyText?: string
   readyTimeout?: number
+  // Open on a frame the capture gate would refuse, because that frame is where
+  // the tour starts: an app with no genome shows its own "No configured
+  // assemblies" error box, which the gate reads as a failed load. Takes the
+  // opening frame as it stands, as a screenshot spec's `allowUnsettled` does.
+  allowUnsettled?: boolean
   // The page publishes no session census: a released app older than it, as a
   // tour of genomes.jbrowse.org's own build is. readyText or readySelector is
   // then the whole positive signal, as for a screenshot spec's noSession.
