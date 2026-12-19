@@ -574,9 +574,8 @@ const ECOLI_ROUND_TRIP_START = sessionSpec(
 
 // The MAF menu lists only strains with a row under the drag, so the window must
 // hold blocks carrying all five; inside an accessory island it lists one.
-const ECOLI_MAF_ROWS = sessionSpec(
-  'https://jbrowse.org/demos/ecoli_pangenome/config.json',
-  {
+function ecoliMafRows(genesHeight?: number) {
+  return sessionSpec('https://jbrowse.org/demos/ecoli_pangenome/config.json', {
     views: [
       {
         type: 'LinearGenomeView',
@@ -587,6 +586,7 @@ const ECOLI_MAF_ROWS = sessionSpec(
             trackId: 'K12_genes',
             filter: ['geneLike'],
             compactness: 'compact',
+            ...(genesHeight === undefined ? {} : { height: genesHeight }),
           },
           // at the default height each strain row is too thin to aim a drag at
           {
@@ -597,8 +597,13 @@ const ECOLI_MAF_ROWS = sessionSpec(
         ],
       },
     ],
-  },
-)
+  })
+}
+const ECOLI_MAF_ROWS = ecoliMafRows()
+// The tour's: the synteny view its launch opens arrives under this one, so the
+// gene lane is trimmed to its one row to bring that view's ribbons into the
+// frame before the alignment view is closed.
+const ECOLI_MAF_ROWS_TOUR = ecoliMafRows(60)
 
 // Shared by the `multiway_synteny/grasses_rice_lanes` still and the launch tour.
 const GRASSES_RICE_LANES = sessionSpec(
@@ -4070,7 +4075,7 @@ export const syntenyVideoFixtures = {
   }),
   allVsAllLanes: ECOLI_ONE_VS_ALL_LANES,
   roundTripStart: ECOLI_ROUND_TRIP_START,
-  mafRows: ECOLI_MAF_ROWS,
+  mafRows: ECOLI_MAF_ROWS_TOUR,
   mafTrackId: 'ecoli_pggb_maf',
   mafRowSpan: { start: 'chr:800,300', end: 'chr:804,100' },
   // Sakai's alignments on both sides of its prophage must fall within the

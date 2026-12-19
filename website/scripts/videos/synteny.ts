@@ -142,6 +142,11 @@ const MAF_IAI39_ENTRY = '[data-testid^="cascading-menuitem-iai39_chr"]'
 // would have to encode where the bands end, which is a setting.
 const MAF_ROWS = '[data-testid="maf-rows"]'
 
+// The first view's close button, and the inert wordmark the pointer parks on
+// so no tooltip sits on the view that stays.
+const CLOSE_VIEW = 'button[aria-label="Close view"]'
+const WORDMARK = '[aria-label="JBrowse"]'
+
 // One of the launch dialog's reorder arrows. Labelled with the assembly AND its
 // position, because a self-alignment track lists the anchor's assembly twice and
 // "Move grape up" would then name two buttons a screen reader cannot tell apart
@@ -1298,14 +1303,13 @@ export const syntenyVideos: VideoSpec[] = [
   {
     name: 'synteny/maf_row_synteny',
     description:
-      "From the pggb alignment's rows to a two-strain synteny view: a drag across the rows, the menu listing the strains it covers, and the synteny view the IAI39 entry opens, with no ribbon under the two K12 genes IAI39 lacks",
+      "From the pggb alignment's rows to a two-strain synteny view: a drag across the rows, the menu listing the strains it covers, the synteny view the IAI39 entry opens below, and the alignment view closed, leaving the synteny view with no ribbon under the two K12 genes IAI39 lacks",
     goal: 'From a multiple alignment to a two-strain synteny view',
     url: mafRows,
-    // The linear view plus the two-row view the launch adds below it. The frame
-    // is sized to the end state and the run reports the app's own height there;
-    // the slack over it is the caption chip's strip, which is fixed off the
-    // frame's bottom rather than the app's.
-    viewportHeight: 1340,
+    // The alignment view stands at 461px and the synteny view alone at 712.
+    // Arrived under the alignment view it makes 1126, past the 1080 cap, so
+    // its IAI39 row sits under the caption's strip until the close.
+    viewportHeight: 1080,
     readySelector: displayPainted('maf-display'),
     readyTimeout: 180000,
     steps: [
@@ -1345,27 +1349,25 @@ export const syntenyVideos: VideoSpec[] = [
         type: 'waitForSelector',
         selector: displayPainted('synteny_canvas'),
         timeout: 180000,
+        cut: true,
       },
-      { type: 'waitForAppSettled', timeout: 180000 },
-      // Park in two moves. The first used to be load-bearing: the drag left the
-      // pointer inside the MAF display, the menu that opened over it is portaled
-      // to the body, and closing it detached the hover chain -- so the display
-      // was never sent a `mouseleave` and drew a tooltip on the drag's last base
-      // for the rest of the clip, through the poster. `ContextMenu` now drops
-      // the display's tracked pointer on close (see `useClearTrackedPointer`),
-      // so this is just a park; it stays because the shipped clip is filmed with
-      // it, and the next re-film can drop it.
+      { type: 'waitForAppSettled', timeout: 180000, cut: true },
+      // `ContextMenu` drops the display's tracked pointer on close
+      // (`useClearTrackedPointer`), so the drag leaves no tooltip and one move
+      // parks the pointer.
+      { type: 'hover', selector: WORDMARK, hold: 0 },
+      { type: 'delay', ms: 1800 },
+      // The menu offers no Replace current view, so the alignment view is
+      // closed on camera; the first close button is its.
       {
         type: 'hover',
-        anchor: {
-          loc: mafRowSpan.start,
-          trackId: mafTrackId,
-          band: MAF_ROWS,
-          fracY: 0.5,
-        },
-        hold: 0,
+        selector: CLOSE_VIEW,
+        say: 'Close the alignment view',
+        hold: 1600,
       },
-      { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
+      { type: 'click', selector: CLOSE_VIEW },
+      { type: 'hover', selector: WORDMARK, hold: 0 },
+      { type: 'waitForAppSettled', timeout: 180000 },
       {
         type: 'delay',
         ms: 4000,
