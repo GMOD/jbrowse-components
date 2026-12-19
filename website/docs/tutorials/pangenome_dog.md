@@ -64,8 +64,8 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 5.3.0 or later
-cargo install gfa-to-tabix
+# gfa-to-tabix 5.3.0, the one release the build script runs
+cargo install gfa-to-tabix --version 5.3.0
 ```
 
 <!-- END GENERATED TUTORIAL_INSTALL apptainer,datasets,samtools,gfa-to-tabix@5.3.0 -->
