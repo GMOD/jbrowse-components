@@ -814,10 +814,10 @@ export const syntenyVideos: VideoSpec[] = [
       'Restacking the grape / peach / cacao view around one locus: drag the scale bar, Launch, Linear synteny view, a dialog that seats grape between its two mates, and the lane view replaced with the three-row stack',
     goal: 'Stack grape between peach and cacao around one locus',
     url: restackLanes,
-    // The launched synteny view, 547px, plus the caption's strip. The dialog,
-    // laid out above the strip, reached 508px at 640, and the blank under the
-    // opening lanes is its room.
-    viewportHeight: 648,
+    // Sized to the launch dialog, about 567px whole, which a centred paper holds
+    // from 732. The stack it launches, 547px, then stands over ~190px of page,
+    // the dialog's room.
+    viewportHeight: 736,
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,
     steps: [

@@ -256,10 +256,9 @@ export const pangenomeVideos: VideoSpec[] = [
     goal: 'Open a graph allele on its own strain',
     url: PGGB_STRAIN_LAUNCH,
     // K12's view stands at 710px and CFT073's with its lanes at 591, but the
-    // node's menu runs to 795 under the arc and the Display types submenu's
-    // Multi-way row to 798: the frame holds them above the caption strip.
-    // Arriving under K12's, CFT073's view runs off the frame's foot until the
-    // close lifts it.
+    // menus run lower: the Show submenu to 884, the node's menu to 795 and the
+    // Display types submenu's Multi-way row to 798. Arriving under K12's,
+    // CFT073's view runs off the frame's foot until the close lifts it.
     viewportHeight: 900,
     readySelector: GRAPH_DRAWN,
     readyTimeout: 120000,
