@@ -784,7 +784,7 @@ const OAT_HOMOEOLOG_GROUPS = [
 
 // Most peach chr1 anchors have their grape mate off grape chr1 (the gamma
 // paleohexaploidy), which is what the off-screen mate marks draw.
-function peachGrapeChr1({
+function peachGrapeSynteny({
   marks,
   peachLoc = 'chrG1',
   grapeLoc = 'chr1',
@@ -876,26 +876,40 @@ export const syntenySpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'synteny_offscreen_mates',
-    url: peachGrapeChr1({ marks: true }),
+    // A collinear block, peach chrG7 against grape chr4, with both rows framed
+    // so its ribbons run straight down. The genes past it on peach align to
+    // grape chr7, which the lower row does not show, so they are a run of
+    // marks. A click frame is left out: the mate window it opens is ~140 kb
+    // against this row's 1 Mb, which fans the ribbons. So is the tooltip,
+    // which opens over the run it describes.
+    url: peachGrapeSynteny({
+      marks: true,
+      peachLoc: 'chrG7:17,000,000..18,020,000',
+      grapeLoc: 'chr4:21,110,000..23,400,000',
+    }),
     viewportWidth: 1400,
     viewportHeight: 424,
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
+    // below the app bar
+    crop: { x: 0, y: 46, width: 1400, height: 378 },
+    // the pill sits in the peach row's empty track strip, clear of the marks
     annotations: [
       {
         type: 'text',
-        text: 'peach alignments whose grape end is on another chromosome',
-        fontSize: 18,
-        maxWidth: 300,
+        text: 'peach genes whose grape mate is on chr7, not shown',
+        fontSize: 16,
+        maxWidth: 600,
         leader: true,
+        // the arrow stops above the strip rather than on its marks
         anchor: {
           view: [0, 0],
-          loc: 'chrG1:6,000,000',
+          loc: 'chrG7:17,880,000',
           alignY: 'bottom',
-          dy: 8,
+          dy: -4,
         },
-        dx: 60,
-        dy: -45,
+        dx: -230,
+        dy: -26,
       },
     ],
   },

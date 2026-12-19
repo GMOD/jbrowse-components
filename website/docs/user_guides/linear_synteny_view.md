@@ -296,7 +296,7 @@ alignments:
 
 Scroll the facing panel onto the mate and the mark becomes the ribbon.
 
-<Figure caption="Peach chr1 over grape chr1 from MCScan blocks. Grey marks along the band's top edge are alignments whose grape end is on a chromosome not shown." src="/img/synteny_offscreen_mates.png" />
+<Figure caption="Peach chrG7 over grape chr4, from MCScan blocks. The collinear block draws as ribbons; past it, peach genes whose grape mate is on chr7 are grey marks along the band's top edge, and grape genes whose peach mate is on chrG6 are marks along its bottom edge." src="/img/synteny_offscreen_mates.png" />
 
 ## See also
 
