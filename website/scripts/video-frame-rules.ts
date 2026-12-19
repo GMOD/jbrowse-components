@@ -5,8 +5,9 @@
 import { VIDEO_MAX_HEIGHT } from './video-spec-rules.ts'
 
 // The caption chip is fixed 32px off the frame's bottom, over whatever is drawn
-// there, so a frame is the tallest state plus this strip.
-export const CAPTION_STRIP_PX = 100
+// there, so a frame is the tallest state plus this strip. One line of caption
+// fits it; a line that wraps stands 140px and covers the app's last 40.
+const CAPTION_STRIP_PX = 100
 
 // Blank past the caption strip and this much slack is a frame sized for a state
 // the tour never reaches: a clip that is mostly page background.
