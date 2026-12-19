@@ -938,22 +938,11 @@ export const syntenyVideos: VideoSpec[] = [
       "From one strain's lanes to the five-strain stack for one locus: drag the scale bar, Launch, Linear synteny view, move IAI39 up to sit under K-12 with the dialog's arrows, and replace the lane view with the stack",
     goal: 'Stack five E. coli strains at one locus, in the order you choose',
     url: allVsAllLanes,
-    // Sized to the DIALOG, which is the tallest of the three states and the
-    // subject. MUI caps a dialog's paper at the viewport minus 64px, and
-    // `multiway_synteny/ecoli_launch_dialog` -- the same five rows, the same
-    // Select all/none row, the same one-line dataset field -- fits in 622 of
-    // viewport with almost nothing spare. The dialog's paper is capped at MUI's
-    // `sm` (600px) whichever way the frame widens, so that measurement carries
-    // from the stills' 1500 to the corpus width unchanged. 640 leaves it 576.
-    //
-    // The launched stack is the other tall state and comes in under that:
-    // `multiway_synteny/ecoli_launch_result` measures five collapsed rows and
-    // four bands at 620, and the bands are a budget rather than a constant
-    // (levelHeightForCount splits 320px over four levels), so a wider frame does
-    // not grow it. So the last frame leaves ~20px of page background under the
-    // app, deliberately: the run reports that direction and the other one
-    // truncates the dialog. The blank under the lanes early on is the dialog's
-    // room.
+    // Sized to the DIALOG, the subject: MUI caps a dialog's paper at the
+    // viewport minus 64px, and these five rows with their Select all/none row
+    // need about 576 of it (`multiway_synteny/ecoli_launch_dialog` fits them in
+    // 622). The run measured the paper to 551 and the launched stack at 574, so
+    // 640 holds both with the caption's strip under the stack.
     viewportHeight: 640,
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,
@@ -1306,10 +1295,10 @@ export const syntenyVideos: VideoSpec[] = [
       "From the pggb alignment's rows to a two-strain synteny view: a drag across the rows, the menu listing the strains it covers, the synteny view the IAI39 entry opens below, and the alignment view closed, leaving the synteny view with no ribbon under the two K12 genes IAI39 lacks",
     goal: 'From a multiple alignment to a two-strain synteny view',
     url: mafRows,
-    // The alignment view stands at 461px and the synteny view alone at 712.
-    // Arrived under the alignment view it makes 1126, past the 1080 cap, so
-    // its IAI39 row sits under the caption's strip until the close.
-    viewportHeight: 1080,
+    // The synteny view alone stands at 712px, the alignment view at 461; the
+    // rest is the caption's strip. Arriving under the alignment view, the
+    // synteny view runs off the frame's foot until the close lifts it.
+    viewportHeight: 812,
     readySelector: displayPainted('maf-display'),
     readyTimeout: 180000,
     steps: [

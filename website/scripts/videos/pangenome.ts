@@ -244,9 +244,10 @@ export const pangenomeVideos: VideoSpec[] = [
       "A CFT073 allele opened on CFT073's own coordinates: right-click its node on the graph's arc past K12's elfA to ycbF, take Open in CFT073, close the K12 view, and turn on the all-vs-all synteny as lanes, where every other strain's row holds the seven genes CFT073 lacks",
     goal: 'Open a graph allele on its own strain',
     url: PGGB_STRAIN_LAUNCH,
-    // K12's view stood at 710px, and 975 with CFT073's arrived under it, the
-    // tallest state; the rest is the caption's strip
-    viewportHeight: 1076,
+    // CFT073's view with its lanes stands at 771px, K12's at 710; the rest is
+    // the caption's strip. Arriving under K12's, CFT073's view runs off the
+    // frame's foot until the close lifts it.
+    viewportHeight: 872,
     readySelector: GRAPH_DRAWN,
     readyTimeout: 120000,
     steps: [
