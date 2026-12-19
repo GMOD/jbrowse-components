@@ -529,6 +529,7 @@ export {
   compareLocs,
   parseLocString,
   parseLocStringOneBased,
+  splitLocStrings,
   stringify,
 } from './locString.ts'
 export {

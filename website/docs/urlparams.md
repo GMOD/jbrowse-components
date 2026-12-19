@@ -72,7 +72,8 @@ One linear genome view, from a handful of parameters:
 ```
 
 - A coordinate takes a `k`, `M` or `G` suffix, optionally followed by `b` or
-  `bp`, and is expanded to whole base pairs on load.
+  `bp`, and is expanded to whole base pairs on load. A unit written once after
+  the end applies to both ends (`chr1:162.10-162.32Mb`).
 - A gene name needs a text index: one built with `jbrowse text-index`, or a hub
   track's own `searchIndex`
   ([track hubs](/docs/config_guides/text_searching#track-hubs)).

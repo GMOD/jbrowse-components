@@ -1,4 +1,4 @@
-import { parseLocString } from './locString.ts'
+import { parseLocString, splitLocStrings } from './locString.ts'
 
 import type { Region } from './types/data.ts'
 
@@ -26,27 +26,24 @@ export function locStringsToRegions(
   assembly: RefNameSource,
   assemblyName: string,
 ): Region[] {
-  return locStrings
-    .trim()
-    .split(/\s+/)
-    .map(locString => {
-      const parsed = parseLocString(locString, refName =>
-        assembly.isValidRefName(refName),
-      )
-      const refName = assembly.getCanonicalRefName2(parsed.refName)
-      // scans rather than calling the assembly's getRegionForRefName, because
-      // `RefNameSource` is a narrow duck type several fakes satisfy — growing it
-      // a method to save a scan over a list this reads once per typed locstring
-      // is the wrong trade
-      const refLength = assembly.regions?.find(r => r.refName === refName)?.end
-      if (refLength === undefined) {
-        throw new Error(`no length on record for "${refName}"`)
-      }
-      const start = Math.max(parsed.start ?? 0, 0)
-      const end = Math.min(parsed.end ?? refLength, refLength)
-      if (end <= start) {
-        throw new Error(`empty region: "${locString}"`)
-      }
-      return { assemblyName, refName, start, end }
-    })
+  return splitLocStrings(locStrings).map(locString => {
+    const parsed = parseLocString(locString, refName =>
+      assembly.isValidRefName(refName),
+    )
+    const refName = assembly.getCanonicalRefName2(parsed.refName)
+    // scans rather than calling the assembly's getRegionForRefName, because
+    // `RefNameSource` is a narrow duck type several fakes satisfy — growing it
+    // a method to save a scan over a list this reads once per typed locstring
+    // is the wrong trade
+    const refLength = assembly.regions?.find(r => r.refName === refName)?.end
+    if (refLength === undefined) {
+      throw new Error(`no length on record for "${refName}"`)
+    }
+    const start = Math.max(parsed.start ?? 0, 0)
+    const end = Math.min(parsed.end ?? refLength, refLength)
+    if (end <= start) {
+      throw new Error(`empty region: "${locString}"`)
+    }
+    return { assemblyName, refName, start, end }
+  })
 }

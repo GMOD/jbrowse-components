@@ -41,9 +41,36 @@ const COORD_REGEX = new RegExp(
 // groups: [1]=assemblyName (without braces) [2]=remainder
 const ASSEMBLY_REGEX = /^(?:\{([^}]+)\})?(.+)/
 
+// matches a range whose unit is written once, after the end, as in
+// "162.10-162.32Mb": the way a paper or a slide writes a range. Both numbers are
+// read in that unit. groups: [1]=start [2]=end [3]=unit
+const SHARED_UNIT_REGEX =
+  /^(-?\d+(?:\.\d+)?)(?:\.\.|[-–])(-?\d+(?:\.\d+)?)([kmg](?:bp?)?)$/i
+
+// "162.10-162.32Mb" reads both ends in Mb. A bare start takes the end's unit
+// only when that reading is a range, so "1000-2kb" keeps meaning 1000bp to
+// 2kb, as it did before this form was accepted; "1-2kb" means 1kb to 2kb.
+function parseSharedUnit(suffix: string) {
+  const match = SHARED_UNIT_REGEX.exec(suffix)
+  if (match) {
+    const [, startStr, endStr, unit] = match
+    const start = parseBpString(`${startStr}${unit}`)!
+    const end = parseBpString(`${endStr}${unit}`)!
+    if (start <= end) {
+      return { start, end }
+    }
+  }
+  return undefined
+}
+
 function parseCoords(suffix: string, locString: string) {
   // strip commas before matching so regex only needs to handle plain digits
-  const match = COORD_REGEX.exec(suffix.replaceAll(',', ''))
+  suffix = suffix.replaceAll(',', '')
+  const shared = parseSharedUnit(suffix)
+  if (shared) {
+    return shared
+  }
+  const match = COORD_REGEX.exec(suffix)
   const [, startStr, endStr, trailing] = match ?? []
   const start = startStr === undefined ? undefined : parseBpString(startStr)
   if (start === undefined) {
@@ -56,6 +83,36 @@ function parseCoords(suffix: string, locString: string) {
     throw new Error(`found start greater than end in "${locString}"`)
   }
   return { start, end }
+}
+
+// A unit typed on its own after a locstring, as in "chr1:162.10-162.32 Mb",
+// belongs to that locstring: one ending in a coordinate, so "chr1 Mb" stays two
+// tokens. Only units carrying a "b" ("Mb", "kbp", "bp") are
+// joined, so a sequence named "M" or "G" is never swallowed as a unit.
+const LONE_UNIT_REGEX = /^(?:[kmg]bp?|bp)$/i
+
+/**
+ * Split whitespace-separated locstrings into one string per locstring, joining
+ * a lone unit token onto the locstring before it.
+ */
+export function splitLocStrings(input: string) {
+  const out: string[] = []
+  for (const token of input.split(/\s+/)) {
+    if (!token) {
+      continue
+    }
+    const prev = out.at(-1)
+    if (
+      prev !== undefined &&
+      /:[^:]*\d$/.test(prev) &&
+      LONE_UNIT_REGEX.test(token)
+    ) {
+      out[out.length - 1] = prev + token
+    } else {
+      out.push(token)
+    }
+  }
+  return out
 }
 
 export function parseLocStringOneBased(

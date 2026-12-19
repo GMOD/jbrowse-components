@@ -6,6 +6,7 @@ import {
   measureText,
   parseBpString,
   parseLocString,
+  splitLocStrings,
 } from '@jbrowse/core/util'
 import { bpOffsetInRegion } from '@jbrowse/core/util/Base1DUtils'
 import { chooseGridPitch } from '@jbrowse/core/util/chooseGridPitch'
@@ -911,6 +912,7 @@ export async function generateLocations({
  * "chr1:1-100 chr2:1-100"
  * "chr1 100 200" equivalent to "chr1:100-200"
  * "chr1:34M-35M" equivalent to "chr1:34000000-35000000"
+ * "chr1:162.10-162.32 Mb" equivalent to "chr1:162100000-162320000"
  *
  * Used by navToLocString
  */
@@ -919,7 +921,7 @@ export function parseLocStrings(
   assemblyName: string,
   isValidRefName: (str: string, assemblyName: string) => boolean,
 ) {
-  const inputs = input.split(/\s+/).filter(Boolean)
+  const inputs = splitLocStrings(input)
   const isRef = (ref: string, asm?: string) =>
     isValidRefName(ref, asm ?? assemblyName)
   // first try interpreting as a whitespace-separated sequence of

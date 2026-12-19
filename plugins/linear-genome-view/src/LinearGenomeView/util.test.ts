@@ -1534,6 +1534,24 @@ describe('parseLocStrings', () => {
     ])
   })
 
+  test('a unit typed after a space applies to the range before it', () => {
+    expect(
+      parseLocStrings(
+        'chr1:162.10-162.32 Mb chr2:1-2 kb',
+        'hg38',
+        isValidRefName,
+      ),
+    ).toEqual([
+      {
+        refName: 'chr1',
+        start: 162_099_999,
+        end: 162_320_000,
+        reversed: false,
+      },
+      { refName: 'chr2', start: 999, end: 2000, reversed: false },
+    ])
+  })
+
   // the refName/start/end triplet is a separate fallback path, reached only
   // once the whole-string parse has thrown UnknownRefNameError, so it needs its
   // own coverage of the spellings the colon form accepts

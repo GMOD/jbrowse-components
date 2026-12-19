@@ -66,7 +66,8 @@ The search box at the top of the LGV accepts:
 
 - a region, e.g. `chr1:1..100` or `chr1:1-100` or `chr1 1 100`
 - unit suffixes, e.g. `chr1:34M-35M` or `chr1:1.5Mb-2Mb` or `chr1 500kb 600kb`,
-  expanded to whole base pairs on navigation
+  expanded to whole base pairs on navigation. A unit written once after the
+  range applies to both ends, as a paper writes it: `chr1:162.10-162.32 Mb`
 - an assembly prefix, e.g. `{hg19}chr1:1-100`
 - several regions, space-delimited and opened side by side, e.g.
   `chr1:1..100 chr2:1..100`

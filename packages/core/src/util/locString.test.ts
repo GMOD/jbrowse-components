@@ -2,6 +2,7 @@ import {
   assembleLocStringRaw,
   parseLocString,
   parseLocStringOneBased,
+  splitLocStrings,
 } from './locString.ts'
 
 import type { ParsedLocString } from './locString.ts'
@@ -63,6 +64,17 @@ describe('parseLocString', () => {
     // mixed spellings across the two ends of the range
     ['chr1:1000-2kb', { start: 999, end: 2000, refName: 'chr1' }],
     ['chr1:1,000-2Kb', { start: 999, end: 2000, refName: 'chr1' }],
+    // one unit written after the end applies to both ends
+    [
+      'chr1:162.10-162.32Mb',
+      { start: 162_099_999, end: 162_320_000, refName: 'chr1' },
+    ],
+    [
+      'chr1:162.10-162.32 Mb',
+      { start: 162_099_999, end: 162_320_000, refName: 'chr1' },
+    ],
+    ['chr1:1-2kb', { start: 999, end: 2000, refName: 'chr1' }],
+    ['chr1:1.5..2M', { start: 1_499_999, end: 2_000_000, refName: 'chr1' }],
     // a single suffixed position, and an open-ended suffixed start
     ['chr1:5k', { start: 4999, end: 5000, refName: 'chr1' }],
     ['chr2:1M-', { refName: 'chr2', start: 999_999 }],
@@ -111,6 +123,23 @@ describe('parseLocString', () => {
     expect(() => {
       parseLocString('chr1:1.5-2.5', refName => refName === 'chr1')
     }).toThrow('could not parse range "1.5-2.5" on location "chr1:1.5-2.5"')
+  })
+
+  test('a refName with dots takes a shared unit', () => {
+    expect(
+      parseLocString('CM090065.1:162.10-162.32 Mb', r => r === 'CM090065.1'),
+    ).toEqual({
+      refName: 'CM090065.1',
+      start: 162_099_999,
+      end: 162_320_000,
+      reversed: false,
+    })
+  })
+
+  test('a bare decimal start is still an error when its unit reading is no range', () => {
+    expect(() => {
+      parseLocString('chr1:5.5-2kb', refName => refName === 'chr1')
+    }).toThrow('could not parse range')
   })
 
   test('an unrecognized unit suffix is an error', () => {
@@ -406,5 +435,20 @@ describe('parseLocString - edge cases and functional behavior changes', () => {
     // Both should work the same since we're using .exec() on the full string
     const result = parseLocString('chr1:1..100', validRefName)
     expect(result.refName).toBe('chr1')
+  })
+})
+
+describe('splitLocStrings', () => {
+  test.each([
+    ['chr1:1-100 chr2:1-100', ['chr1:1-100', 'chr2:1-100']],
+    ['CM090065.1:162.10-162.32 Mb', ['CM090065.1:162.10-162.32Mb']],
+    ['chr1:1-2 kbp chr2:5 Mb', ['chr1:1-2kbp', 'chr2:5Mb']],
+    // a lone "M" is a sequence name, not a unit
+    ['chr1:1-100 M', ['chr1:1-100', 'M']],
+    // a unit after a non-coordinate is left alone
+    ['chr1 Mb', ['chr1', 'Mb']],
+    ['  chr1  ', ['chr1']],
+  ])('%s', (input, output) => {
+    expect(splitLocStrings(input)).toEqual(output)
   })
 })
