@@ -536,25 +536,70 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
       ),
     )
   // How far an open drawer's content runs, which is a DIFFERENT number and is
-  // reported as one. A widget panel is laid out to the window's full height
-  // whatever is in it, so its rect says nothing and its scrollHeight is what it
-  // holds — and unlike a view, it is meant to scroll, so a panel taller than the
-  // frame is the panel working. What it must not do is read as slack: a tour
-  // whose whole subject is a drawer (a bookmark table, a feature-details
-  // sequence panel) has views a third the height of its frame, and measuring
-  // only those advised cutting the frame down onto the panel.
+  // reported as one. Unlike a view, a drawer is meant to scroll, so a panel
+  // taller than the frame is the panel working. What it must not do is read as
+  // slack: a tour whose whole subject is a drawer (a bookmark table, a
+  // feature-details sequence panel) has views a third the height of its frame,
+  // and measuring only those advised cutting the frame down onto the panel.
+  //
+  // Not the paper's box or its scrollHeight: the paper is pinned top 0 /
+  // bottom 0 in a full-height column (Drawer.tsx), so both read the window
+  // whatever it holds. What it holds ends at its lowest leaf, cut at the edge
+  // of any scroll box inside it (a track list scrolls in its own), or at the
+  // widget's own root where that stops short of the paper's edge, which keeps
+  // the root's bottom padding.
   const drawerHeight = () =>
-    stage.evaluate(() =>
-      Math.round(
-        Math.max(
-          0,
-          ...Array.from(
-            document.querySelectorAll('[data-testid="drawer-widget"]'),
-            el => el.getBoundingClientRect().top + el.scrollHeight,
-          ),
-        ),
-      ),
-    )
+    stage.evaluate(() => {
+      let lowest = 0
+      for (const paper of document.querySelectorAll(
+        '[data-testid="drawer-widget"]',
+      )) {
+        const edge = paper.getBoundingClientRect().bottom - 1
+        const clips = new Map<Element, number>()
+        const clipOf = (el: Element | null): number => {
+          if (!el || el === paper) {
+            return Infinity
+          }
+          let clip = clips.get(el)
+          if (clip === undefined) {
+            clip = Math.min(
+              getComputedStyle(el).overflowY === 'visible'
+                ? Infinity
+                : el.getBoundingClientRect().bottom,
+              clipOf(el.parentElement),
+            )
+            clips.set(el, clip)
+          }
+          return clip
+        }
+        const reach = (bottom: number) => {
+          lowest = Math.max(lowest, bottom + paper.scrollTop)
+        }
+        for (const root of paper.children) {
+          const { bottom } = root.getBoundingClientRect()
+          if (bottom < edge) {
+            reach(bottom)
+          }
+        }
+        for (const el of paper.querySelectorAll('*')) {
+          // a leaf, or an element with words of its own between its children
+          if (
+            el.childElementCount > 0 &&
+            !Array.from(el.childNodes).some(
+              node =>
+                node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+            )
+          ) {
+            continue
+          }
+          const rect = el.getBoundingClientRect()
+          if (rect.width > 0 && rect.height > 0) {
+            reach(Math.min(rect.bottom, clipOf(el.parentElement)))
+          }
+        }
+      }
+      return Math.round(lowest)
+    })
   // How low an open dialog's, menu's or popover's paper reaches. MUI keeps a
   // paper inside the window, so this is room the frame is using: a tour sized
   // to its dialog is not blank under a short app.
