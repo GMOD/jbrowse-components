@@ -19,7 +19,7 @@ of your own.
 Each lane follows the anchor through a pan or zoom, and fits to the new window
 once the view comes to rest.
 
-<Video src="/media/synteny/t2t_apes_multiway_pan.mp4" caption="Six T2T ape genomes under human chr17: the human window dragged sideways, and each ape lane following it in its own coordinates." />
+<Video src="/media/synteny/t2t_apes_multiway_pan.mp4" caption="Six T2T ape genomes under human chr17: the human window dragged and zoomed at trackpad speed, and each ape lane following it in its own coordinates." />
 
 ## Ribbon endpoints by source
 
