@@ -38,6 +38,7 @@ import { genomesPangenomeSpecs } from './specs/genomes_pangenome.ts'
 import { grantSpecs } from './specs/grant.ts'
 import { grantCalloutSizeSpecs } from './specs/grant_callout_sizes.ts'
 // the pangenome graph figures, split by organism — see specs/graph-fixtures.ts
+import { arabidopsisGraphSpecs } from './specs/graph-arabidopsis.ts'
 import { dogGraphSpecs } from './specs/graph-dog.ts'
 import { ecoliGraphSpecs } from './specs/graph-ecoli.ts'
 import { hprcGraphSpecs } from './specs/graph-hprc.ts'
@@ -189,6 +190,7 @@ export const specs: ScreenshotSpec[] = [
   ...flyThreadsSpecs,
   ...graphReadingSpecs,
   ...dogGraphSpecs,
+  ...arabidopsisGraphSpecs,
   ...cookbookSpecs,
   ...embeddedSpecs,
   ...jbrowseImgSpecs,
