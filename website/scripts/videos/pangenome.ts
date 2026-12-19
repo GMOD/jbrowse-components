@@ -8,7 +8,13 @@ import {
 import { GRAPH_DRAWN } from '../specs/graph-fixtures.ts'
 import { hprcClusterFixtures } from '../specs/graph-hprc.ts'
 import { cactusVideoFixtures } from '../specs/pangenome_cactus.ts'
-import { displayReady, trackMenu, zoomToSteps } from './shared.ts'
+import {
+  cascade,
+  displayReady,
+  leaveMenu,
+  trackMenu,
+  zoomToSteps,
+} from './shared.ts'
 
 import type { VideoSpec, VideoStep } from '../video-spec-types.ts'
 
@@ -21,7 +27,7 @@ const {
   tourWindow: PGGB_TOUR_WINDOW,
   strainLaunchNode: PGGB_STRAIN_NODE,
   strainLaunchSession: PGGB_STRAIN_LAUNCH,
-  strainLanesTrack: PGGB_STRAIN_LANES,
+  graphTrackId: PGGB_GRAPH_TRACK,
 } = pggbVideoFixtures
 
 // K12 with its genes and the graph's genotype band, nothing of the graph
@@ -135,10 +141,13 @@ const CLOSE_VIEW = 'button[aria-label="Close view"]'
 // The view header's drawer toggle, whose title says which way it goes.
 const OPEN_SELECTOR = 'button[title="Open track selector"]'
 const CLOSE_SELECTOR = 'button[title="Close track selector"]'
-const STRAIN_LANES_ENTRY = `[data-testid="htsTrackLabel-Tracks,${PGGB_STRAIN_LANES}"]`
-const STRAIN_LANES_DRAWN = displayReady(
-  `${PGGB_STRAIN_LANES}-MultiWaySyntenyDisplay`,
-)
+// The config's own all-vs-all, as the reader's track list names it.
+const AVA_TRACK = 'ecoli_pggb_ava'
+const AVA_ENTRY = `[data-testid="htsTrackLabel-Tracks,${AVA_TRACK}"]`
+const AVA_PAIRWISE_DRAWN = displayReady(`${AVA_TRACK}-LGVSyntenyDisplay`)
+const AVA_LANES_DRAWN = displayReady(`${AVA_TRACK}-MultiWaySyntenyDisplay`)
+const SMALL_SITES = cascade('menuitem', 'Show small sites')
+const LANES_DISPLAY = cascade('menuitem', 'Multi-way synteny display')
 
 export const pangenomeVideos: VideoSpec[] = [
   {
@@ -232,39 +241,55 @@ export const pangenomeVideos: VideoSpec[] = [
     ],
     tailMs: 2500,
   },
-  // The node menu is flat — `Node details`, then one `Open in <assembly>` row
-  // per assembly the session carries — which is what a reader hunting for a
-  // Launch submenu misses. The menu offers no Replace current view, so the K12
-  // view is closed on camera once CFT073's has arrived under it. CFT073's genes
-  // alone are ssuE beside pyrD, so the lanes are turned on to show what sits
-  // between them in every other strain.
+  // The route the page gives, step for step. The fold draws the 93 bp node
+  // into its arc, so small sites go on from the track menu before the
+  // right-click can find it. The node's menu (Node details, Highlight in K12,
+  // Open in CFT073, Open in K12 around this node) offers no Replace current
+  // view, so the K12 view is closed on camera once CFT073's has arrived under
+  // it. CFT073's genes alone are ssuE beside pyrD, so the config's all-vs-all
+  // goes on as lanes, at their defaults, to show what sits between them in
+  // every other strain.
   {
     name: 'pangenome/pggb_out_to_strain',
     description:
-      "A CFT073 allele opened on CFT073's own coordinates: right-click its node on the graph's arc past K12's elfA to ycbF, take Open in CFT073, close the K12 view, and turn on the all-vs-all synteny as lanes, where every other strain's row holds the seven genes CFT073 lacks",
+      "A CFT073 allele opened on CFT073's own coordinates: show small sites on the graph's arc past K12's elfA to ycbF, right-click its node and take Open in CFT073, close the K12 view, and turn on the all-vs-all synteny as multi-way lanes, where every other strain's lane holds the seven genes CFT073 lacks",
     goal: 'Open a graph allele on its own strain',
     url: PGGB_STRAIN_LAUNCH,
-    // CFT073's view with its lanes stands at 771px, K12's at 710; the rest is
-    // the caption's strip. Arriving under K12's, CFT073's view runs off the
-    // frame's foot until the close lifts it.
-    viewportHeight: 872,
+    // K12's view stands at 710px and CFT073's with its lanes at 591, but the
+    // node's menu runs to 795 under the arc and the Display types submenu's
+    // Multi-way row to 798: the frame holds them above the caption strip.
+    // Arriving under K12's, CFT073's view runs off the frame's foot until the
+    // close lifts it.
+    viewportHeight: 900,
     readySelector: GRAPH_DRAWN,
     readyTimeout: 120000,
     steps: [
       { type: 'hover', selector: WORDMARK, hold: 0 },
       {
         type: 'delay',
-        ms: 2600,
+        ms: 2400,
         say: "CFT073's path takes the arc under K12's elfA to ycbF",
       },
       {
+        type: 'click',
+        selector: trackMenu(PGGB_GRAPH_TRACK),
+        say: "Draw the arc's node and open it on CFT073",
+        hold: 700,
+      },
+      ...menuCascade(['Show', 'Show small sites']),
+      { type: 'click', selector: SMALL_SITES },
+      ...leaveMenu(SMALL_SITES),
+      // the redraw is quick enough to film
+      { type: 'waitForSelector', selector: GRAPH_DRAWN, timeout: 120000 },
+      { type: 'delay', ms: 900 },
+      {
         type: 'rightclick',
         anchor: { view: 0, graphNode: PGGB_STRAIN_NODE },
-        say: 'Right-click its node and open it on CFT073',
         hold: 900,
       },
       { type: 'waitForText', text: 'Open in CFT073' },
-      { type: 'click', text: 'Open in CFT073' },
+      // each click before a cut holds 0: the cut's own beat shows it start work
+      { type: 'click', text: 'Open in CFT073', hold: 0 },
       {
         type: 'waitForSelector',
         selector: CFT073_GENES_READY,
@@ -272,7 +297,7 @@ export const pangenomeVideos: VideoSpec[] = [
         cut: true,
       },
       { type: 'hover', selector: WORDMARK, hold: 0 },
-      { type: 'delay', ms: 1800 },
+      { type: 'delay', ms: 1200 },
       // the first match is the first view's, K12's
       {
         type: 'hover',
@@ -280,34 +305,50 @@ export const pangenomeVideos: VideoSpec[] = [
         say: 'Close the K12 view',
         hold: 1600,
       },
-      { type: 'click', selector: CLOSE_VIEW },
+      { type: 'click', selector: CLOSE_VIEW, hold: 0 },
       { type: 'hover', selector: WORDMARK, hold: 0 },
-      { type: 'waitForAppSettled', timeout: 120000 },
+      { type: 'waitForAppSettled', timeout: 120000, cut: true },
       {
         type: 'click',
         selector: OPEN_SELECTOR,
         say: 'Turn on the all-vs-all synteny as lanes',
         hold: 700,
       },
-      { type: 'waitForSelector', selector: STRAIN_LANES_ENTRY },
-      { type: 'delay', ms: 1200 },
-      { type: 'click', selector: STRAIN_LANES_ENTRY, hold: 700 },
+      { type: 'waitForSelector', selector: AVA_ENTRY },
+      { type: 'delay', ms: 700 },
+      { type: 'click', selector: AVA_ENTRY, hold: 0 },
       {
         type: 'waitForSelector',
-        selector: STRAIN_LANES_DRAWN,
+        selector: AVA_PAIRWISE_DRAWN,
         timeout: 180000,
         cut: true,
       },
-      { type: 'click', selector: CLOSE_SELECTOR },
-      { type: 'waitForAppSettled', timeout: 120000 },
-      { type: 'hover', selector: WORDMARK, hold: 0 },
+      { type: 'click', selector: CLOSE_SELECTOR, hold: 0 },
+      { type: 'waitForAppSettled', timeout: 120000, cut: true },
+      {
+        type: 'click',
+        selector: trackMenu(AVA_TRACK),
+        hold: 700,
+      },
+      ...menuCascade(['Display types', 'Multi-way synteny display']),
+      { type: 'click', selector: LANES_DISPLAY, hold: 0 },
+      {
+        type: 'waitForSelector',
+        selector: AVA_LANES_DRAWN,
+        timeout: 180000,
+        cut: true,
+      },
+      { type: 'waitForAppSettled', timeout: 120000, cut: true },
+      // the menu icon keeps focus, and its tooltip, once the cascade closes
+      { type: 'click', selector: WORDMARK, hold: 0 },
+      { type: 'waitForText', text: 'Track menu', hidden: true },
       {
         type: 'delay',
-        ms: 4000,
+        ms: 3500,
         say: 'CFT073 alone lacks elfA to ycbF',
       },
     ],
-    tailMs: 4000,
+    tailMs: 3000,
   },
   // The heaviest thing filmed here: 464 rows through an RPC, hence the long
   // timeouts and the cut. The filter is already on the lane.

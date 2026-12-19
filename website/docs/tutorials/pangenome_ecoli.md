@@ -584,12 +584,13 @@ To set the graph beside the strains:
 <Figure caption="K12 around two insertion sequences, the MAF's strain rows over the graph's coarse tier. All four other strains break across insH21 (shaded), which the graph draws with an arc over it for the paths that skip its 1.2 kb; CFT073, IAI39 and Sakai also break across insZ, which only K12 and NCTC86 carry." src="/img/pangenome/pggb_bubble_tier.png" />
 
 A segment K12 lacks has coordinates on the strain that has it, and its
-right-click menu opens that strain's genome there. Type `chr:996,000-1,006,500`,
-where CFT073's path takes an arc under K12's elfA to ycbF. **Show small sites**
-in the graph track's menu draws the arc's 93 bp CFT073 node; right-click it and
-pick **Open in CFT073**. In the CFT073 view, the all-vs-all synteny's **Display
-types → Multi-way synteny display** shows every other strain carrying elfA to
-ycbF, where CFT073 runs ssuE into pyrD.
+right-click menu opens that strain's genome there. Type `chr:995,000-1,008,000`,
+where CFT073's path takes an arc under K12's _elfA_ to _ycbF_. **Show → Show
+small sites** in the graph track's menu draws the arc's 93 bp CFT073 node;
+right-click it and pick **Open in CFT073**. In the CFT073 view, turn on **pggb
+graph: all-vs-all synteny (wfmash)** and pick **Display types → Multi-way
+synteny display** from its menu: every other strain carries _elfA_ to _ycbF_,
+where CFT073 runs _ssuE_ into _pyrD_.
 
 <Video src="/media/pangenome/pggb_out_to_strain.mp4" caption="The CFT073 node under K12's elfA to ycbF opened on CFT073, where the all-vs-all lanes show the genes every other strain carries." />
 

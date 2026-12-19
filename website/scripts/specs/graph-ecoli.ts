@@ -140,44 +140,18 @@ const PGGB_SAMPLE_ROWS_WINDOW = 'chr:1,004,651-1,004,740'
 // Both ends of CFT073's 7.1 kb deletion (997,575-1,004,686). Past 5 bp per px
 // the track cuts its coarse tier, 13 nodes, where CFT073's path is one arc
 // under elfA to ycbF; zoomed in further, the fine tier's 618 small variants
-// fill the lane.
-const PGGB_STRAIN_WINDOW = 'chr:996,000-1,006,500'
+// fill the lane. 13 kb holds the coarse tier on screens up to 2560 px wide.
+const PGGB_STRAIN_WINDOW = 'chr:995,000-1,008,000'
 
-// The fold draws the 93 bp node into its arc, where no right-click finds it;
-// `sites.small` draws it. At 250 px the view the launch opens fits below.
-const PGGB_STRAIN_GRAPH = graphTrack(PGGB_GRAPH_TRACK, {
-  sites: { small: { show: true } },
-  height: 250,
-})
-
-// The all-vs-all as multi-way lanes, so ticking it in the strain's view opens
-// the stretch the strain lacks between the other strains' rows. A copy, since
-// the config's track opens as pairwise alignments. K12 first, under the
-// anchor; IAI39, drawn reversed, last. The height opens the band under the
-// anchor wide enough to read the wedge between them.
-const ECOLI_AVA_LANES_TRACK = 'ecoli_pggb_ava_lanes'
-const ECOLI_AVA_LANES_SESSION_TRACK = {
-  ...ecoliPageTrack(ECOLI_DOC, 'ecoli_pggb_ava'),
-  trackId: ECOLI_AVA_LANES_TRACK,
-  name: 'pggb graph: all-vs-all synteny (lanes)',
-  displays: [
-    {
-      type: 'MultiWaySyntenyDisplay',
-      displayId: `${ECOLI_AVA_LANES_TRACK}-MultiWaySyntenyDisplay`,
-      rows: { sort: ['K12', 'Sakai', 'NCTC86', 'IAI39'] },
-      height: 420,
-    },
-  ],
-}
+// No `sites`: the tour turns small sites on from the track menu, as the page
+// does, since the fold draws the 93 bp node into its arc where no right-click
+// finds it. 250 px holds the arc's dip and the node drawn at its foot.
+const PGGB_STRAIN_GRAPH = graphTrack(PGGB_GRAPH_TRACK, { height: 250 })
 
 // The five-assembly config: the node menu offers only assemblies the session
-// has.
+// has, and its all-vs-all synteny is the track the CFT073 view turns on.
 const PGGB_STRAIN_LAUNCH = sessionSpec(ECOLI_PANGENOME_CONFIG, {
-  sessionTracks: [
-    PGGB_GRAPH_SESSION_TRACK,
-    PGGB_VARIANTS_SESSION_TRACK,
-    ECOLI_AVA_LANES_SESSION_TRACK,
-  ],
+  sessionTracks: [PGGB_GRAPH_SESSION_TRACK, PGGB_VARIANTS_SESSION_TRACK],
   views: [
     {
       type: 'LinearGenomeView',
@@ -606,7 +580,7 @@ export const pggbVideoFixtures = {
   // rebuilt graph renumbers it; `probe-graph-nodes.ts` prints a cut's ids.
   strainLaunchNode: '416848+',
   strainLaunchSession: PGGB_STRAIN_LAUNCH,
-  strainLanesTrack: ECOLI_AVA_LANES_TRACK,
+  graphTrackId: PGGB_GRAPH_TRACK,
 }
 
 export const ecoliGraphSpecs: ScreenshotSpec[] = [
