@@ -12,6 +12,7 @@
 import {
   MAX_GOAL_WORDS,
   MAX_LINES,
+  captionMaxChars,
   validatePastePages,
   validateVideoEmbeds,
   validateVideoSpecs,
@@ -160,6 +161,28 @@ test('a goal too long to read before anything moves', () => {
     ' ',
   )
   expect(problems([spec({ goal })])).toMatch(`keep it to ${MAX_GOAL_WORDS}`)
+})
+
+test('a caption line holds about 105 characters at 1920 and 80 at 1500', () => {
+  expect(captionMaxChars(1920)).toBe(105)
+  expect(captionMaxChars(1500)).toBe(80)
+})
+
+test('a say or goal that would wrap to a second caption line', () => {
+  const line = (length: number) => 'x'.repeat(length)
+  const say = (text: string): VideoStep => ({
+    type: 'hover',
+    selector: '#x',
+    say: text,
+  })
+  expect(problems([spec({ steps: [say(line(105))] })])).toBe('')
+  expect(problems([spec({ steps: [say(line(106))] })])).toMatch(
+    'is 106 characters, past the 105 one caption line holds at width 1920',
+  )
+  expect(problems([spec({ goal: line(106) })])).toMatch('is 106 characters')
+  expect(
+    problems([spec({ viewportWidth: 1500, steps: [say(line(81))] })]),
+  ).toMatch('past the 80 one caption line holds at width 1500')
 })
 
 test('more lines than one route takes', () => {

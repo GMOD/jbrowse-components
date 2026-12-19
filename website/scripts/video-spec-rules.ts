@@ -154,6 +154,19 @@ export function validateVideoSpecs(
 export const MAX_GOAL_WORDS = 14
 export const MAX_LINES = 5
 
+// The caption chip (injectOverlay, video-overlay.ts) sets a line in `600 32px
+// system-ui`, about 16.5px a character on average (a 92-character line measured
+// 1522px), with 26px of padding each side, inside the frame less 120px. A frame
+// is sized for one line of it under the views (video-frame-rules.ts), so a line
+// that wraps stands over the app's last rows.
+const CAPTION_CHAR_PX = 16.5
+const CAPTION_INSET_PX = 120 + 2 * 26
+
+// The longest `say` or goal that holds one caption line at a frame width.
+export function captionMaxChars(width: number) {
+  return Math.floor((width - CAPTION_INSET_PX) / CAPTION_CHAR_PX)
+}
+
 const ACTIONS = new Set([
   'click',
   'rightclick',
@@ -183,6 +196,15 @@ function storyProblems(spec: VideoSpec) {
     problems.push(
       `${at}: the goal is ${goalWords} words, and it has to be read before anything moves; keep it to ${MAX_GOAL_WORDS}`,
     )
+  }
+  const { width } = videoFrame(spec)
+  const fits = captionMaxChars(width)
+  for (const line of [spec.goal, ...spec.steps.map(step => step.say)]) {
+    if (line && line.length > fits) {
+      problems.push(
+        `${at}: "${line}" is ${line.length} characters, past the ${fits} one caption line holds at width ${width}, so it wraps over the app's last rows`,
+      )
+    }
   }
   const said = spec.steps.flatMap((step, i) => (step.say ? [i] : []))
   if (said.length > MAX_LINES) {
