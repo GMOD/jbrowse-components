@@ -76,6 +76,22 @@ const PGGB_CARRIAGE_SESSION_TRACK = ecoliPageTrack(
 const PGGB_DEPTH_TRACK = 'ecoli_pggb_depth'
 const PGGB_DEPTH_SESSION_TRACK = ecoliPageTrack(ECOLI_DOC, PGGB_DEPTH_TRACK)
 
+// The graph's own variants (`pggb -V`), one row per strain: what says which
+// strains take which path through a bubble the graph lane draws.
+const PGGB_VARIANTS_TRACK = 'ecoli_pggb_variants'
+const PGGB_VARIANTS_SESSION_TRACK = ecoliPageTrack(
+  ECOLI_DOC,
+  PGGB_VARIANTS_TRACK,
+)
+// Four haploid rows; the caption, not the key, decodes the colors.
+const PGGB_GENOTYPE_BAND = {
+  trackId: PGGB_VARIANTS_TRACK,
+  type: 'LinearVariantDisplay',
+  rows: 'haplotype',
+  legend: { show: false },
+  height: 100,
+}
+
 // An IS5 element at K12 chr:1,299,498-1,300,697 that the other four strains
 // lack.
 const PGGB_LOCUS = {
@@ -143,7 +159,7 @@ const PGGB_STRAIN_GRAPH = graphTrack(PGGB_GRAPH_TRACK, {
 // The five-assembly config: the node menu offers only assemblies the session
 // has.
 const PGGB_STRAIN_LAUNCH = sessionSpec(ECOLI_PANGENOME_CONFIG, {
-  sessionTracks: [PGGB_GRAPH_SESSION_TRACK],
+  sessionTracks: [PGGB_GRAPH_SESSION_TRACK, PGGB_VARIANTS_SESSION_TRACK],
   views: [
     // K12 across the span the CFT073 segment bypasses
     {
@@ -153,12 +169,13 @@ const PGGB_STRAIN_LAUNCH = sessionSpec(ECOLI_PANGENOME_CONFIG, {
       tracks: [{ trackId: 'K12_genes' }],
     },
     // The 7.1 kb window above is thousands of nodes; the cap holds the cut to
-    // the 460 bp one.
+    // the 460 bp one. The genotype band's CFT073 row carries the 7.1 kb
+    // deletion (997,575-1,004,686) the allele node stands for.
     {
       type: 'LinearGenomeView',
       assembly: 'K12',
       loc: PGGB_ROWS_WINDOW,
-      tracks: [PGGB_STRAIN_GRAPH],
+      tracks: [PGGB_GENOTYPE_BAND, PGGB_STRAIN_GRAPH],
     },
   ],
 })
@@ -355,12 +372,6 @@ const PGGB_STRAIN_ROWS = ['K12', 'CFT073', 'IAI39', 'NCTC86', 'Sakai']
 
 const PGGB_MAF_TRACK = 'ecoli_pggb_maf'
 const PGGB_MAF_SESSION_TRACK = ecoliPageTrack(ECOLI_DOC, PGGB_MAF_TRACK)
-
-const PGGB_VARIANTS_TRACK = 'ecoli_pggb_variants'
-const PGGB_VARIANTS_SESSION_TRACK = ecoliPageTrack(
-  ECOLI_DOC,
-  PGGB_VARIANTS_TRACK,
-)
 
 // A session spec naming one track twice keeps only the last display, so a
 // second variant lane needs its own trackId.
@@ -574,6 +585,8 @@ const PGGB_TOUR_WINDOW = 'chr:1,290,000-1,310,000'
 export const pggbVideoFixtures = {
   config: CONFIG,
   genesTrack: K12_GENES_SESSION_TRACK,
+  variantsTrack: PGGB_VARIANTS_SESSION_TRACK,
+  genotypeBand: PGGB_GENOTYPE_BAND,
   locusWindow: PGGB_LOCUS_WINDOW,
   tourWindow: PGGB_TOUR_WINDOW,
   // The CFT073 allele pangenome/pggb_out_to_strain opens on its own strain: the

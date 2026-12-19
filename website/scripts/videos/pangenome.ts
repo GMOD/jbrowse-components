@@ -15,17 +15,22 @@ import type { VideoSpec, VideoStep } from '../video-spec-types.ts'
 const {
   config: PGGB_CONFIG,
   genesTrack,
+  variantsTrack,
+  genotypeBand,
   locusWindow,
   tourWindow: PGGB_TOUR_WINDOW,
   strainLaunchNode: PGGB_STRAIN_NODE,
   strainLaunchSession: PGGB_STRAIN_LAUNCH,
 } = pggbVideoFixtures
 
-// K12 with its genes and nothing of the graph, 20 kb out from the IS5 element.
-// The segments track is absent rather than hidden, because
-// `doPasteConfigSubmit` rejects a `trackId` the session already holds.
+// K12 with its genes and the graph's genotype band, nothing of the graph
+// itself, 20 kb out from the IS5 element. The band is what says which strains
+// take which path through a bubble once the graph lane draws under it: a graph
+// lane beside only genes cannot be read. The segments track is absent rather
+// than hidden, because `doPasteConfigSubmit` rejects a `trackId` the session
+// already holds.
 const pggbTourStart = sessionSpec(PGGB_CONFIG, {
-  sessionTracks: [genesTrack],
+  sessionTracks: [genesTrack, variantsTrack],
   views: [
     {
       type: 'LinearGenomeView',
@@ -33,13 +38,17 @@ const pggbTourStart = sessionSpec(PGGB_CONFIG, {
       loc: PGGB_TOUR_WINDOW,
       tracks: [
         { trackId: 'K12_genes', type: 'LinearBasicDisplay', height: 70 },
+        genotypeBand,
       ],
     },
   ],
 })
 
 const cactusTourStart = sessionSpec(cactusVideoFixtures.config, {
-  sessionTracks: [cactusVideoFixtures.genesTrack],
+  sessionTracks: [
+    cactusVideoFixtures.genesTrack,
+    cactusVideoFixtures.variantsTrack,
+  ],
   views: [
     {
       type: 'LinearGenomeView',
@@ -47,6 +56,7 @@ const cactusTourStart = sessionSpec(cactusVideoFixtures.config, {
       loc: cactusVideoFixtures.tourWindow,
       tracks: [
         { trackId: 'K12_genes', type: 'LinearBasicDisplay', height: 70 },
+        cactusVideoFixtures.genotypeBand,
       ],
     },
   ],
@@ -126,8 +136,9 @@ export const pangenomeVideos: VideoSpec[] = [
       "A pggb graph from a K12 session that has none of it: add the page's track through the graph form, which opens as the graph of the window, then select the IS5 element on the scale bar and zoom to it, where the graph cuts again",
     goal: 'Load a pggb graph into a K12 session and read it at IS5',
     url: pggbTourStart,
-    // the graph form ends ~745px down the drawer, and the app stands at 621
-    viewportHeight: 780,
+    // the app stood at 621 before the genotype band's ~110px; the graph form
+    // ends ~745px down the drawer
+    viewportHeight: 890,
     readySelector: K12_GENES_READY,
     readyTimeout: 120000,
     steps: [
@@ -172,8 +183,9 @@ export const pangenomeVideos: VideoSpec[] = [
       "The Minigraph-Cactus graph into an empty K12 session: add the page's track through the graph form, which opens as the graph of the window, then select the IS1 element past flhD on the scale bar and zoom to it, where the graph cuts again",
     goal: 'Load a Minigraph-Cactus graph into K12 and read it at IS1',
     url: cactusTourStart,
-    // the graph form ends ~745px down the drawer, and the app stands at 621
-    viewportHeight: 780,
+    // the app stood at 621 before the genotype band's ~110px; the graph form
+    // ends ~745px down the drawer
+    viewportHeight: 890,
     readySelector: K12_GENES_READY,
     readyTimeout: 120000,
     steps: [
@@ -218,8 +230,9 @@ export const pangenomeVideos: VideoSpec[] = [
       "A CFT073 allele opened on CFT073's own coordinates, under the K12 genes it bypasses: right-click the node in the graph track, take its Open in entry, and read the deletion from the donor's side",
     goal: 'Open a graph allele on its own strain',
     url: PGGB_STRAIN_LAUNCH,
-    // the run measured the three views at 1160; the rest is the caption's strip
-    viewportHeight: 1290,
+    // the run measured the three views at 1160 before the genotype band's
+    // ~110px; the rest is the caption's strip. Re-measure at the next filming.
+    viewportHeight: 1400,
     readySelector: GRAPH_DRAWN,
     readyTimeout: 120000,
     steps: [

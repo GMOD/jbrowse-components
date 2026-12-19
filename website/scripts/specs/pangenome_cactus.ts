@@ -42,6 +42,31 @@ const MC_CARRIAGE_SESSION_TRACK = ecoliPageTrack(CACTUS_DOC, MC_CARRIAGE_TRACK)
 const MC_MAF_TRACK = 'ecoli_cactus_maf'
 const MC_MAF_SESSION_TRACK = ecoliPageTrack(CACTUS_DOC, MC_MAF_TRACK)
 
+// The graph's own variants (`vg deconstruct`), one row per strain: what says
+// which strains take which path through a bubble the graph lane draws. Written
+// out rather than read off the page: its fence names the build's
+// `mc/ecoli.vcf.gz`, which the hosted demo serves as `ecoli_cactus.vcf.gz`.
+const MC_VARIANTS_TRACK = 'ecoli_cactus_variants'
+const MC_VARIANTS_SESSION_TRACK = {
+  type: 'VariantTrack',
+  trackId: MC_VARIANTS_TRACK,
+  name: 'MC graph: pangenome variants (vs K12)',
+  assemblyNames: ['K12'],
+  adapter: {
+    type: 'VcfTabixAdapter',
+    uri: `${ECOLI_DEMO_BASE}/ecoli_cactus.vcf.gz`,
+    csi: true,
+  },
+}
+// Four haploid rows; the caption, not the key, decodes the colors.
+const MC_GENOTYPE_BAND = {
+  trackId: MC_VARIANTS_TRACK,
+  type: 'LinearVariantDisplay',
+  rows: 'haplotype',
+  legend: { show: false },
+  height: 100,
+}
+
 const K12_GENES_SESSION_TRACK = {
   type: 'FeatureTrack',
   trackId: 'K12_genes',
@@ -393,6 +418,8 @@ const CACTUS_TOUR_WINDOW = 'chr:1,972,900-1,984,900'
 export const cactusVideoFixtures = {
   config: GRAPH_CONFIG,
   genesTrack: K12_GENES_SESSION_TRACK,
+  variantsTrack: MC_VARIANTS_SESSION_TRACK,
+  genotypeBand: MC_GENOTYPE_BAND,
   segmentsTrackId: MC_SEGMENTS_TRACK,
   segmentsTrackJson: CACTUS_SEGMENTS_TRACK_JSON,
   tourWindow: CACTUS_TOUR_WINDOW,
