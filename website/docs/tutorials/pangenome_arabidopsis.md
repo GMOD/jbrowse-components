@@ -247,8 +247,8 @@ nonhomologous end joining. [](/docs/tutorials/pangenome_arabidopsis_genes) reads
 the same presence or absence from the accessions' gene annotations.
 
 - Type `Chr1:4,131,001-4,157,000` into the location box.
-- Turn on the gene track and **Arabidopsis accessions vs TAIR10, read from the
-  walk file**.
+- Turn on **Arabidopsis accessions vs TAIR10, read from the walk file**, whose
+  top row draws TAIR10's genes.
 
 <Figure caption="RPS5 on TAIR10 over five accessions as lanes. A white wedge wide on TAIR10's side is TAIR10 sequence the accession lacks: RPS5 in KBS-Mac-74, Nyl-7 and IP-Cum-1. A wedge wide on the accession's side is sequence TAIR10 lacks, as in TueWa1-2's three." src="/img/pangenome/arabidopsis_rps5_lanes.png" />
 
