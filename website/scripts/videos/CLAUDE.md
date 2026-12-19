@@ -19,7 +19,7 @@ What a clip is for: `agent-docs/reference/WEBSITE_WRITING.md` §"Videos".
   (`probe-clip-motion.ts`).
 - A `say` goes up when its step starts, so the meaning goes on a `delay` after
   the result has drawn. Write it from frames pulled either side of the beat.
-- Anchor a `drag` by locus.
+- Anchor a rubberband `drag` by locus, and a drag on a UI handle by selector.
 - **A display over its density gate still reports `ready`**: wait on
   `{ type: 'waitForText', text: 'Too many features', hidden: true }`. Opening
   the track selector zooms every row out about 25%.
