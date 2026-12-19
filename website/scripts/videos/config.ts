@@ -121,7 +121,7 @@ export const configVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 4000,
-        say: 'The whole session as JSON; the settings sit under trackConfigDeltas',
+        say: 'The whole session as JSON',
       },
     ],
     tailMs: 3000,
