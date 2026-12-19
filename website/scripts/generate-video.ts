@@ -76,7 +76,11 @@ import {
 } from './screenshot-page.ts'
 import { pinRenderer, waitForReady } from './screenshot-ready.ts'
 import { captionTrack, writeVtt } from './video-captions.ts'
-import { frameProblems, viewsInOneColumn } from './video-frame-rules.ts'
+import {
+  frameProblems,
+  viewSamples,
+  viewsInOneColumn,
+} from './video-frame-rules.ts'
 import {
   injectOverlay,
   clickPulse,
@@ -336,10 +340,13 @@ async function confusingOnCamera(
 function viewBoxes(page: Page) {
   return page.evaluate(() =>
     Array.from(
-      document.querySelectorAll('[data-testid^="view-container-"]'),
+      document.querySelectorAll<HTMLElement>(
+        '[data-testid^="view-container-"]',
+      ),
       el => {
         const { left, right, top, bottom } = el.getBoundingClientRect()
         return {
+          id: el.dataset.testid!.slice('view-container-'.length),
           left,
           right,
           top,
@@ -626,18 +633,21 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
   // reports the frame as roomy while the state the tour was filmed for is cut
   // off the bottom.
   //
-  // A sample with views stacked in one column is a launched view arriving
-  // under the one it came from, the beat a launch tour films before it closes
-  // the old view. It runs past the frame by design, so it is kept apart as
-  // `arriving` and held to nothing; a stack at the payoff fails on its own.
-  let tallest = 0
-  let arriving = 0
-  const sampleViews = async () => {
-    const views = await contentHeight()
-    if (viewsInOneColumn(await viewBoxes(stage)) > 1) {
-      arriving = Math.max(arriving, views)
-    } else {
-      tallest = Math.max(tallest, views)
+  // A launched view arriving under the one it came from is kept apart as
+  // `arriving`, the beat a launch tour films before it closes the old view
+  // (viewSamples); a stack at the payoff fails on its own.
+  const views = viewSamples()
+  // What the viewer should not have seen, as [step, what], with no step for
+  // the opening frame. Collected rather than thrown at once, so the clip is
+  // still encoded to look at.
+  const confusing: [string | undefined, string][] = []
+  const sampleViews = async (step?: VideoStep) => {
+    for (const what of views.add(
+      await viewBoxes(stage),
+      await contentHeight(),
+      cam.filmed,
+    )) {
+      confusing.push([step ? describeStep(step) : undefined, what])
     }
   }
   await sampleViews()
@@ -647,9 +657,6 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
   // reader watches as a spinner. Named by what the step says or looks for, so
   // the report points at a line of the spec rather than at an index.
   const slowSteps: [string, number][] = []
-  // What the viewer should not have seen, as [step, what]. Collected rather
-  // than thrown at once, so the clip is still encoded to look at.
-  const confusing: [string, string][] = []
   const captions = captionTrack()
   const filmedMs = () => cam.filmed
   // The line on screen, when it went up on the on-camera clock and how long it
@@ -759,7 +766,7 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
           ])
         }
       }
-      await sampleViews()
+      await sampleViews(step)
       drawer = Math.max(drawer, await drawerHeight())
       overlay = Math.max(overlay, await overlayHeight())
     }
@@ -777,10 +784,12 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
     const endedAt = await contentHeight()
     log(
       `  content ${openedAt}px at the first frame, ${endedAt}px at the last, ` +
-        `${tallest}px at its tallest${
+        `${views.tallest}px at its tallest${
           drawer > 0 ? `, drawer content ${drawer}px` : ''
         }${overlay > 0 ? `, a dialog or menu to ${overlay}px` : ''}${
-          arriving > 0 ? `, ${arriving}px while a launched view arrived` : ''
+          views.arriving > 0
+            ? `, ${views.arriving}px while a launched view arrived`
+            : ''
         }, in a ${height}px frame`,
     )
     return {
@@ -793,10 +802,10 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
       content: {
         first: openedAt,
         last: endedAt,
-        tallest,
+        tallest: views.tallest,
         drawer,
         overlay,
-        arriving,
+        arriving: views.arriving,
       },
       // Read here rather than after the encode: the tail is the last thing on
       // camera and the frame the poster comes from, and by the time ffmpeg has
@@ -1134,8 +1143,8 @@ async function main() {
           })
           const why = [
             ...(fatal === undefined ? [] : [fatal.slice(0, 300)]),
-            ...filmed.confusing.map(
-              ([step, what]) => `filmed ${what} after "${step}"`,
+            ...filmed.confusing.map(([step, what]) =>
+              step === undefined ? what : `filmed ${what} after "${step}"`,
             ),
             ...frameProblems(videoFrame(spec), filmed.content),
           ]

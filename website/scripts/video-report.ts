@@ -35,8 +35,8 @@ export interface FilmedTour {
   // steps that took long enough to be worth a `cut`, as [say-or-selector, ms]
   slowSteps: [string, number][]
   // what was on camera that a viewer should not have to puzzle over, as
-  // [say-or-selector, what]
-  confusing: [string, string][]
+  // [say-or-selector, what], with no step for the opening frame
+  confusing: [string | undefined, string][]
 }
 
 // Past this a tour is several routes, and a viewer loses the one they came for.
@@ -161,7 +161,10 @@ export function printVideoSummary(failures: string[]) {
     printReport(
       `CONFUSING STATES ON CAMERA (${confusing.length}) — these FAIL the run: open the tour narrower, hide the lane, fix the launch, close what the tour opened, or close the view a launch came from`,
       confusing.flatMap(({ name, confusing: seen }) =>
-        seen.map(([label, what]) => `• ${name}: ${what} after ${label}`),
+        seen.map(
+          ([label, what]) =>
+            `• ${name}: ${label === undefined ? what : `${what} after ${label}`}`,
+        ),
       ),
     )
   }

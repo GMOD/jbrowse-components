@@ -5,11 +5,14 @@
  * browser and decides here, so every case is a synthetic measurement.
  */
 import {
+  ARRIVAL_MAX_MS,
   BLANK_MAX_PX,
   blankUnder,
   filledHeight,
   frameProblems,
+  stackedViews,
   suggestedHeight,
+  viewSamples,
   viewsInOneColumn,
 } from './video-frame-rules.ts'
 
@@ -60,6 +63,12 @@ test('a launched view arriving under its source is held to nothing', () => {
   ).toEqual([])
 })
 
+test('a tour whose every sample was a stack is not judged blank', () => {
+  expect(frameProblems(frame, content({ tallest: 0, arriving: 1400 }))).toEqual(
+    [],
+  )
+})
+
 test('views taller than the frame fail, as cut off', () => {
   const [problem] = frameProblems(frame, content({ tallest: 640 }))
   expect(problem).toMatch('40px of app below the 600px frame')
@@ -77,8 +86,13 @@ test('a suggested height is even', () => {
   expect(suggestedHeight(484)).toBe(584)
 })
 
-const box = (left: number, right: number, top: number, bottom: number) =>
-  ({ left, right, top, bottom, nested: false }) satisfies ViewBox
+const box = (
+  left: number,
+  right: number,
+  top: number,
+  bottom: number,
+  id = `${left},${top}`,
+) => ({ id, left, right, top, bottom, nested: false }) satisfies ViewBox
 
 test('one view is not a stack', () => {
   expect(viewsInOneColumn([])).toBe(0)
@@ -125,4 +139,69 @@ test('a view nested in another, or with no box, does not count', () => {
       box(0, 0, 0, 0),
     ]),
   ).toBe(1)
+})
+
+test('the stacked views are the ones sharing a column', () => {
+  expect(
+    stackedViews([
+      box(0, 960, 50, 900, 'left'),
+      box(962, 1920, 50, 470, 'upper'),
+      box(962, 1920, 480, 900, 'lower'),
+    ]),
+  ).toEqual(['upper', 'lower'])
+})
+
+const alone = [box(0, 1920, 50, 500, 'genome')]
+const launched = [...alone, box(0, 1920, 510, 1400, 'launched')]
+
+test('a launched view arriving under its source is kept out of tallest', () => {
+  const views = viewSamples()
+  expect(views.add(alone, 500, 0)).toEqual([])
+  expect(views.add(launched, 1400, 3000)).toEqual([])
+  expect(views.add([box(0, 1920, 50, 900, 'launched')], 900, 6000)).toEqual([])
+  expect(views.tallest).toBe(900)
+  expect(views.arriving).toBe(1400)
+})
+
+test('a stack of views that were all already there counts toward tallest', () => {
+  const views = viewSamples()
+  const sideBySide = [box(0, 960, 50, 500, 'a'), box(962, 1920, 50, 500, 'b')]
+  const restacked = [box(0, 1920, 50, 500, 'a'), box(0, 1920, 510, 960, 'b')]
+  expect(views.add(sideBySide, 500, 0)).toEqual([])
+  expect(views.add(restacked, 960, 2000)).toEqual([])
+  expect(views.tallest).toBe(960)
+  expect(views.arriving).toBe(0)
+})
+
+test('a session that opens stacked is confusing, and leaves tallest at 0', () => {
+  const views = viewSamples()
+  expect(views.add(launched, 1400, 0)).toEqual([
+    'opens with views stacked in one column',
+  ])
+  expect(views.add(launched, 1400, 2000)).toEqual([])
+  expect(views.tallest).toBe(0)
+  expect(views.arriving).toBe(1400)
+})
+
+test('an arrival that stays on camera past its bound is confusing, once', () => {
+  const views = viewSamples()
+  views.add(alone, 500, 0)
+  expect(views.add(launched, 1400, 1000)).toEqual([])
+  expect(views.add(launched, 1400, 1000 + ARRIVAL_MAX_MS)).toEqual([])
+  expect(views.add(launched, 1400, 2000 + ARRIVAL_MAX_MS)).toEqual([
+    'a launched view stacked under the one it came from for more than 8s',
+  ])
+  expect(views.add(launched, 1400, 9000 + ARRIVAL_MAX_MS)).toEqual([])
+})
+
+test('an arrival timed past its bound at the sample that closes it is confusing', () => {
+  const views = viewSamples()
+  views.add(alone, 500, 0)
+  views.add(launched, 1400, 1000)
+  expect(views.add(alone, 500, 2000 + ARRIVAL_MAX_MS)).toEqual([
+    'a launched view stacked under the one it came from for more than 8s',
+  ])
+  // and the next launch is timed afresh
+  expect(views.add(launched, 1400, 3000 + ARRIVAL_MAX_MS)).toEqual([])
+  expect(views.add(alone, 500, 4000 + ARRIVAL_MAX_MS)).toEqual([])
 })
