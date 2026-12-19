@@ -16,6 +16,7 @@ import { PENDING_DISPLAYS } from '@jbrowse/browser-test-utils'
 import {
   BLANK_MAX_PX,
   CAPTION_CLEAR_PX,
+  DIALOG_BLANK_MAX_PX,
   blankProblem,
   blankUnder,
   captionOverViews,
@@ -136,7 +137,7 @@ export function printVideoSummary(failures: string[]) {
     )
   if (slack.length > 0) {
     printReport(
-      `PAGE BACKGROUND UNDER THE APP (${slack.length}) — these FAIL the run: the frame leaves more than ${BLANK_MAX_PX}px under the tallest view, drawer, dialog or menu the tour reached`,
+      `PAGE BACKGROUND UNDER THE APP (${slack.length}) — these FAIL the run: the frame leaves more than ${BLANK_MAX_PX}px under the tallest view, drawer or menu the tour reached, or ${DIALOG_BLANK_MAX_PX}px under a centred dialog that filled it`,
       slack.map(
         ({ name, content, frame }) =>
           `• ${name}: ${blankProblem(frame, content)}`,

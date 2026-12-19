@@ -7,6 +7,7 @@
 import {
   ARRIVAL_MAX_MS,
   BLANK_MAX_PX,
+  DIALOG_BLANK_MAX_PX,
   blankUnder,
   captionOverViews,
   filledHeight,
@@ -93,15 +94,36 @@ test('a fix past the 1080px cap says to shorten the views', () => {
   )
 })
 
-test('a frame a centred dialog filled is lowered by twice the excess blank', () => {
+// Where a centred dialog's paper ends in a frame: the overlay pads the
+// container by the 100px strip, and MUI keeps the paper 32px off its edges and
+// no taller than what is left.
+const dialogBottom = (height: number, paper: number) =>
+  Math.round((height - 100 + Math.min(paper, height - 164)) / 2)
+
+test('a frame a centred dialog filled is lowered by twice the excess blank, to 132px under it', () => {
+  // ui/add_genome's 458px dialog over 224px of app: 181px under it at 720
+  const atHeight = (height: number) =>
+    content({
+      tallest: 224,
+      overlay: dialogBottom(height, 458),
+      overlayIsDialog: true,
+    })
+  const [problem] = frameProblems({ width: 1920, height: 720 }, atHeight(720))
+  expect(problem).toMatch('181px of page background')
+  expect(problem).toMatch('past the 172px allowed under a centred dialog')
+  // 49 past the 132 a whole paper can reach: a 98px cut raises it by 49, and
+  // the paper is then exactly as tall as the frame less 164 allows
+  expect(problem).toMatch('set viewportHeight to 622, since the dialog')
+  expect(622 - 164).toBe(458)
+  expect(blankUnder({ width: 1920, height: 622 }, atHeight(622))).toBe(132)
+  expect(frameProblems({ width: 1920, height: 622 }, atHeight(622))).toEqual([])
   const frame860 = { width: 1920, height: 860 }
-  // 160px under the dialog, 60 past the strip: a 120px cut raises it by 60
-  const [problem] = frameProblems(
-    frame860,
-    content({ tallest: 300, overlay: 700, overlayIsDialog: true }),
-  )
-  expect(problem).toMatch('160px of page background')
-  expect(problem).toMatch('set viewportHeight to 740, since the dialog')
+  expect(
+    frameProblems(
+      frame860,
+      content({ tallest: 300, overlay: 680, overlayIsDialog: true }),
+    )[0],
+  ).toMatch('set viewportHeight to 764, since the dialog')
   // a menu stays by its anchor, so it takes the plain cut
   expect(
     frameProblems(frame860, content({ tallest: 300, overlay: 700 }))[0],
@@ -113,6 +135,39 @@ test('a frame a centred dialog filled is lowered by twice the excess blank', () 
       content({ tallest: 620, overlay: 650, overlayIsDialog: true }),
     )[0],
   ).toMatch('set viewportHeight to 720')
+})
+
+test('a centred dialog filling the frame may leave 172px under it, a view, drawer or menu 140', () => {
+  const frame640 = { width: 1920, height: 640 }
+  // ui/add_genome at 640: the paper whole and 141px off the foot
+  const dialog = content({
+    tallest: 224,
+    overlay: dialogBottom(640, 458),
+    overlayIsDialog: true,
+  })
+  expect(blankUnder(frame640, dialog)).toBe(141)
+  expect(frameProblems(frame640, dialog)).toEqual([])
+  expect(
+    frameProblems(frame640, { ...dialog, overlay: 640 - DIALOG_BLANK_MAX_PX }),
+  ).toEqual([])
+  expect(
+    frameProblems(frame640, {
+      ...dialog,
+      overlay: 640 - DIALOG_BLANK_MAX_PX - 1,
+    })[0],
+  ).toMatch('173px of page background under the tallest state, past the 172px')
+  // the same paper as a menu's
+  expect(
+    frameProblems(frame640, { ...dialog, overlayIsDialog: false })[0],
+  ).toMatch(
+    '141px of page background under the tallest state, past the 140px allowed;',
+  )
+  // and a dialog that stops above the views leaves the views' allowance
+  const [views] = frameProblems(
+    frame640,
+    content({ tallest: 499, overlay: 400, overlayIsDialog: true }),
+  )
+  expect(views).toMatch('past the 140px allowed; set viewportHeight to 600')
 })
 
 test('views ending under 70px above the frame foot leave the caption on their last rows', () => {

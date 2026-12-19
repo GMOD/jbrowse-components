@@ -10,12 +10,20 @@ import { VIDEO_MAX_HEIGHT } from './video-spec-rules.ts'
 // (captionMaxChars): two lines stand 140px and cover the app's last 40.
 const CAPTION_STRIP_PX = 100
 
-// Blank past the caption strip and this much slack is a frame sized for a state
-// the tour never reaches: a clip that is mostly page background. The slack is
-// 40 because a dialog is kept out of the strip (injectOverlay), so a paper as
-// tall as the frame allows stops 132px off the foot: the strip and its 32px
-// margin.
-export const BLANK_MAX_PX = CAPTION_STRIP_PX + 40
+// The overlay pads MUI's dialog container by the strip (injectOverlay), and MUI
+// keeps a paper 32px off the container's edges, so a centred paper is capped at
+// the frame less 164px and stops at least this far off the frame's foot.
+export const DIALOG_FOOT_PX = CAPTION_STRIP_PX + 32
+
+// Blank past the least a frame can leave and this much slack is a frame sized
+// for a state the tour never reaches: a clip that is mostly page background.
+const BLANK_SLACK_PX = 40
+
+// What a frame may leave under its views, a drawer or a menu,
+export const BLANK_MAX_PX = CAPTION_STRIP_PX + BLANK_SLACK_PX
+// and under a centred dialog that fills it, which cannot get closer to the foot
+// than DIALOG_FOOT_PX.
+export const DIALOG_BLANK_MAX_PX = DIALOG_FOOT_PX + BLANK_SLACK_PX
 
 export interface ContentHeights {
   // the views' bottom edge at the first frame, the last, and its lowest between
@@ -87,21 +95,28 @@ export function cutOffProblem(frame: Frame, content: ContentHeights) {
   }`
 }
 
-// The frame that leaves just the caption strip under what the tour filled. A
-// centred dialog's bottom rises by half of any cut, so where one filled the
-// frame the cut is twice the excess, down to no lower than the views and the
-// drawer need.
+// What the frame holds beside a dialog: the views and a drawer.
+const besideDialog = (frame: Frame, content: ContentHeights) =>
+  Math.max(content.tallest, Math.min(content.drawer, frame.height))
+
+// Whether the lowest thing in the frame was a centred dialog's paper.
+const dialogFills = (frame: Frame, content: ContentHeights) =>
+  content.overlayIsDialog &&
+  Math.min(content.overlay, frame.height) > besideDialog(frame, content)
+
+// The blank a frame may leave under what it filled.
+export const blankAllowed = (frame: Frame, content: ContentHeights) =>
+  dialogFills(frame, content) ? DIALOG_BLANK_MAX_PX : BLANK_MAX_PX
+
+// The frame that leaves the least blank under what the tour filled: the caption
+// strip, or DIALOG_FOOT_PX under a centred dialog. A centred dialog's bottom
+// rises by half of any cut, so there the cut is twice the excess, down to no
+// lower than the views and the drawer need.
 function lowered(frame: Frame, content: ContentHeights) {
-  const besideDialog = Math.max(
-    content.tallest,
-    Math.min(content.drawer, frame.height),
-  )
-  const blank = blankUnder(frame, content)
-  return content.overlayIsDialog &&
-    Math.min(content.overlay, frame.height) > besideDialog
+  return dialogFills(frame, content)
     ? `set viewportHeight to ${Math.max(
-        frame.height - 2 * (blank - CAPTION_STRIP_PX),
-        suggestedHeight(besideDialog),
+        frame.height - 2 * (blankUnder(frame, content) - DIALOG_FOOT_PX),
+        suggestedHeight(besideDialog(frame, content)),
       )}, since the dialog that fills it rises by half of any cut`
     : `set viewportHeight to ${suggestedHeight(filledHeight(frame, content))}`
 }
@@ -110,8 +125,11 @@ function lowered(frame: Frame, content: ContentHeights) {
 // no state of the views to be measured against.
 export function blankProblem(frame: Frame, content: ContentHeights) {
   const blank = blankUnder(frame, content)
-  return content.tallest > 0 && blank > BLANK_MAX_PX
-    ? `${blank}px of page background under the tallest state, past the ${BLANK_MAX_PX}px allowed; ${lowered(frame, content)}`
+  const allowed = blankAllowed(frame, content)
+  return content.tallest > 0 && blank > allowed
+    ? `${blank}px of page background under the tallest state, past the ${allowed}px allowed${
+        allowed === DIALOG_BLANK_MAX_PX ? ' under a centred dialog' : ''
+      }; ${lowered(frame, content)}`
     : undefined
 }
 
