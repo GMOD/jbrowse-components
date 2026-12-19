@@ -71,6 +71,10 @@ export async function injectOverlay(page: Page) {
         left: '50%',
         bottom: '32px',
         transform: 'translateX(-50%)',
+        // `left: 50%` leaves an auto-width box only the right half of the
+        // frame to fit in, so a line past ~50 characters wrapped to a second
+        // row over the data; max-content hands the width to maxWidth
+        width: 'max-content',
         maxWidth: 'calc(100% - 120px)',
         textAlign: 'center',
         zIndex: '2147483646',
