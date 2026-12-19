@@ -814,18 +814,10 @@ export const syntenyVideos: VideoSpec[] = [
       'Restacking the grape / peach / cacao view around one locus: drag the scale bar, Launch, Linear synteny view, a dialog that seats grape between its two mates, and the lane view replaced with the three-row stack',
     goal: 'Stack grape between peach and cacao around one locus',
     url: restackLanes,
-    // Sized to the DIALOG, which is the subject and the tallest of the three
-    // states. `multiway_synteny/blocks_one_vs_all` measures the opening lane
-    // view at 478, and the launched stack is one gene lane on the grape row plus
-    // two collapsed rows around two 100px bands (levelHeightForCount, at two
-    // levels), which lands under that. The dialog is what neither of them
-    // bounds: MUI caps its paper at the viewport minus 64px, and
-    // `multiway_synteny/ecoli_launch_dialog` needed 560 of paper for five panel
-    // rows and a Select all/none row. Three rows and no bulk row is less than
-    // that, and the unconfigured line adds a line or two back, so 640 leaves the
-    // paper 576 and keeps the action row inside the frame. The blank under the
-    // lanes early on is the dialog's room.
-    viewportHeight: 640,
+    // The launched synteny view, 547px, plus the caption's strip. The dialog,
+    // laid out above the strip, reached 508px at 640, and the blank under the
+    // opening lanes is its room.
+    viewportHeight: 648,
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,
     steps: [
@@ -937,12 +929,9 @@ export const syntenyVideos: VideoSpec[] = [
       "From one strain's lanes to the five-strain stack for one locus: drag the scale bar, Launch, Linear synteny view, move IAI39 up to sit under K-12 with the dialog's arrows, and replace the lane view with the stack",
     goal: 'Stack five E. coli strains at one locus, in the order you choose',
     url: allVsAllLanes,
-    // Sized to the DIALOG, the subject: MUI caps a dialog's paper at the
-    // viewport minus 64px, and these five rows with their Select all/none row
-    // need about 576 of it (`multiway_synteny/ecoli_launch_dialog` fits them in
-    // 622). The run measured the paper to 551 and the launched stack at 574, so
-    // 640 holds both with the caption's strip under the stack.
-    viewportHeight: 640,
+    // The launched synteny view, 574px, plus the caption's strip. The dialog,
+    // laid out above the strip, reached 501px at 640.
+    viewportHeight: 674,
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,
     steps: [

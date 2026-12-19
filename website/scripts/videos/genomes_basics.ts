@@ -57,11 +57,9 @@ export const genomesBasicsVideos: VideoSpec[] = [
       'gnomAD v4.1.1 Exomes over TP53 cut down to its predicted loss-of-function records: Track menu, Filter by, an annot is pLoF row filled in on the filter dialog, and the lane redrawing under it',
     goal: 'Filter gnomAD over TP53 down to its loss-of-function variants',
     url: unfilteredGnomad,
-    // Sized to the DIALOG, which the run's content report cannot see: it
-    // measures the app, and the filter dialog is ~430px of centred dialog on
-    // top of one. The fixture's taller lane is what keeps the rest of the frame
-    // from being page background once the dialog goes. Even, per the encode.
-    viewportHeight: 640,
+    // The lane, 552px, plus the caption's strip, which at 640 sat on its last
+    // rows. The track menu that opens the filter reaches 624px.
+    viewportHeight: 652,
     // The lane has to be carrying records before the camera starts — a tour of
     // an empty track being filtered is a tour of nothing — and hgdownload is
     // the slowest host anything on this page touches.

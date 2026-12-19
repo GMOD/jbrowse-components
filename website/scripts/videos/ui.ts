@@ -260,12 +260,9 @@ export const uiVideos: VideoSpec[] = [
       "Three restriction enzymes scanned out of the reference: the view menu's Sequence search, the Motif list mode and the enzymes it comes prefilled with, then Launch one track per motif and a lane each",
     goal: 'Scan the reference for restriction sites, one track per enzyme',
     url: motifSearchSession,
-    // The dialog is the tallest state and the app never reaches it: the run
-    // reports 223px of app at the first frame and 584px at the last, where the
-    // dialog wants about 690. Sized to the dialog, the same trade
-    // `ui/open_track_url` takes for its drawer, so the blank under the three
-    // lanes at the end is the dialog's headroom rather than slack.
-    viewportHeight: 700,
+    // The three lanes at the end, 590px, plus the caption's strip. The dialog,
+    // laid out above the strip, reached 559px at 700, its motif list scrolling.
+    viewportHeight: 690,
     readySelector: '::-p-text(ctgA)',
     readyTimeout: 60000,
     steps: [
@@ -406,9 +403,10 @@ export const uiVideos: VideoSpec[] = [
       'A JBrowse with no genome gets one: Tools, Assembly manager, Add new assembly, three URLs into one box, and the adapter and the name the form works out for itself',
     goal: 'Give a JBrowse with no genome one, from three URLs',
     url: emptyConfig,
-    // Sized to the dialog, centered over an app that is almost nothing: the run
-    // measures 224px of app and the dialog down to 549px.
-    viewportHeight: 640,
+    // Sized to the dialog, centred over 224px of app: at 640 its paper reached
+    // 499px, and a centred paper rises by half of any cut, so 558 leaves the
+    // caption's strip under it.
+    viewportHeight: 558,
     readySelector: '::-p-text(Tools)',
     readyTimeout: 60000,
     // The app with no genome draws its own "No configured assemblies" error
