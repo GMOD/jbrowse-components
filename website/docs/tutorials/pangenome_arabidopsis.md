@@ -11,8 +11,8 @@ tutorial_subcategory: Other species
 
 Some _Arabidopsis thaliana_ accessions carry the disease resistance genes _RPM1_
 and _RPS5_, which recognize proteins that the bacterium _Pseudomonas syringae_
-injects into plant cells, and others have lost the gene outright. We find both
-deletions in 26 accessions of the 1001 Genomes Plus project, aligned with
+injects into plant cells, and others have lost one or both outright. We find
+both deletions in 26 accessions of the 1001 Genomes Plus project, aligned with
 Minigraph-Cactus into a graph on TAIR10, the assembly of the Columbia (Col-0)
 accession. The walk file lists each accession's route through the graph, filed
 by its place on TAIR10, and JBrowse draws those routes as lanes, one per
