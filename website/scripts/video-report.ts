@@ -24,6 +24,7 @@ import {
   cutOffProblem,
   dialogScrollProblem,
   suggestedHeight,
+  viewsHeight,
 } from './video-frame-rules.ts'
 import { VIDEO_MAX_HEIGHT } from './video-spec-rules.ts'
 
@@ -168,7 +169,7 @@ export function printVideoSummary(failures: string[]) {
     printReport(
       `CAPTION OVER THE APP'S LAST ROWS (${captioned.length}) — not a failure: under ${CAPTION_CLEAR_PX}px between the views at their tallest and the frame's foot, so the caption chip covers their last rows`,
       captioned.map(({ tour: { name, content }, room }) => {
-        const height = suggestedHeight(content.tallest)
+        const height = suggestedHeight(viewsHeight(content))
         return `• ${name}: ${room}px under the views; ${
           height > VIDEO_MAX_HEIGHT
             ? `the views need ${height}px, past the ${VIDEO_MAX_HEIGHT}px cap, so shorten them`

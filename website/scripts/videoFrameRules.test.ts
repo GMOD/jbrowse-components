@@ -21,17 +21,21 @@ import type { ContentHeights, ViewBox } from './video-frame-rules.ts'
 
 const frame = { width: 1920, height: 600 }
 
-const content = (over: Partial<ContentHeights> = {}): ContentHeights => ({
-  first: 400,
-  last: 400,
-  tallest: 500,
-  drawer: 0,
-  overlay: 0,
-  overlayIsDialog: false,
-  arriving: 0,
-  dialogScroll: 0,
-  ...over,
-})
+// a tour that opens and ends on its tallest state unless told otherwise
+const content = (over: Partial<ContentHeights> = {}): ContentHeights => {
+  const tallest = over.tallest ?? 500
+  return {
+    first: tallest,
+    last: tallest,
+    tallest,
+    drawer: 0,
+    overlay: 0,
+    overlayIsDialog: false,
+    arriving: 0,
+    dialogScroll: 0,
+    ...over,
+  }
+}
 
 test('a frame the tallest state plus the caption strip fills passes', () => {
   expect(frameProblems(frame, content({ tallest: 500 }))).toEqual([])
@@ -358,4 +362,35 @@ test('an arrival timed past its bound at the sample that settles it is confusing
   // and the next launch is timed afresh
   expect(views.add(launched, 1400, 3000 + ARRIVAL_MAX_MS)).toEqual([])
   expect(views.add(alone, 500, 4000 + ARRIVAL_MAX_MS)).toEqual([])
+})
+
+test('a launched view still arriving when the tour ends is held to the frame', () => {
+  // the reviewer's P1b: a 712px source view, the launched view under it, then
+  // alone at 1000px in an 812px frame, and the tour ends inside the 8s
+  const views = viewSamples(812)
+  views.add([box(0, 1920, 50, 712, 'maf')], 712, 0)
+  views.add(
+    [box(0, 1920, 50, 712, 'maf'), box(0, 1920, 720, 1400, 'syn')],
+    1400,
+    1000,
+  )
+  views.add([box(0, 1920, 50, 1000, 'syn')], 1000, 4000)
+  expect(views.add([box(0, 1920, 50, 1000, 'syn')], 1000, 7500)).toEqual([])
+  expect(views.tallest).toBe(712)
+  const ended = content({
+    first: 712,
+    last: 1000,
+    tallest: views.tallest,
+    arriving: views.arriving,
+  })
+  expect(frameProblems({ width: 1920, height: 812 }, ended)).toEqual([
+    '188px of app below the 812px frame at its tallest; the views need 1100px, taller than the 1080px cap allows, so shorten them',
+  ])
+  // the same payoff inside the frame passes, and its height is what is filled
+  const fits = { ...ended, last: 700 }
+  expect(frameProblems({ width: 1920, height: 812 }, fits)).toEqual([])
+  expect(filledHeight({ width: 1920, height: 812 }, fits)).toBe(712)
+  expect(
+    filledHeight({ width: 1920, height: 812 }, { ...ended, last: 760 }),
+  ).toBe(760)
 })

@@ -26,7 +26,8 @@ export const BLANK_MAX_PX = CAPTION_STRIP_PX + BLANK_SLACK_PX
 export const DIALOG_BLANK_MAX_PX = DIALOG_FOOT_PX + BLANK_SLACK_PX
 
 export interface ContentHeights {
-  // the views' bottom edge at the first frame, the last, and its lowest between
+  // the views' bottom edge at the first frame, the last, and its lowest over
+  // the settled samples between (viewSamples)
   first: number
   last: number
   tallest: number
@@ -60,12 +61,19 @@ export interface Frame {
   height: number
 }
 
+// The views' height the frame is held to: their tallest settled state, and the
+// last frame in whatever state. A tour that ends within ARRIVAL_MAX_MS of a
+// launch never settles the launched view, and that last frame is the payoff
+// and the poster.
+export const viewsHeight = (content: ContentHeights) =>
+  Math.max(content.tallest, content.last)
+
 // What the frame is asked to hold at the tour's fullest: the views, or a drawer
 // or an overlay beside them. Neither of those two can push past the frame (a
 // drawer scrolls, MUI keeps a paper inside the window), so they are capped at it.
 export function filledHeight(frame: Frame, content: ContentHeights) {
   return Math.max(
-    content.tallest,
+    viewsHeight(content),
     Math.min(content.drawer, frame.height),
     Math.min(content.overlay, frame.height),
   )
@@ -76,7 +84,7 @@ export const blankUnder = (frame: Frame, content: ContentHeights) =>
 
 // How far the views ran below the frame at their tallest: the camera cut them.
 export const cutOff = (frame: Frame, content: ContentHeights) =>
-  content.tallest - frame.height
+  viewsHeight(content) - frame.height
 
 // The frame a spec should ask for: what it filled, plus the caption strip, on
 // an even number, since the encode rounds an odd side.
@@ -92,7 +100,7 @@ export function cutOffProblem(frame: Frame, content: ContentHeights) {
   if (below <= 0) {
     return undefined
   }
-  const height = suggestedHeight(content.tallest)
+  const height = suggestedHeight(viewsHeight(content))
   return `${below}px of app below the ${frame.height}px frame at its tallest; ${
     height > VIDEO_MAX_HEIGHT
       ? `the views need ${height}px, taller than the ${VIDEO_MAX_HEIGHT}px cap allows, so shorten them`
@@ -118,7 +126,7 @@ export function dialogScrollProblem(frame: Frame, content: ContentHeights) {
 
 // What the frame holds beside a dialog: the views and a drawer.
 const besideDialog = (frame: Frame, content: ContentHeights) =>
-  Math.max(content.tallest, Math.min(content.drawer, frame.height))
+  Math.max(viewsHeight(content), Math.min(content.drawer, frame.height))
 
 // Whether the lowest thing in the frame was a centred dialog's paper.
 const dialogFills = (frame: Frame, content: ContentHeights) =>
@@ -163,7 +171,7 @@ export const CAPTION_CLEAR_PX = 70
 // little; nothing where it is enough, or where the views were cut off, which
 // fails on its own.
 export function captionOverViews(frame: Frame, content: ContentHeights) {
-  const room = frame.height - content.tallest
+  const room = frame.height - viewsHeight(content)
   return content.tallest > 0 && room >= 0 && room < CAPTION_CLEAR_PX
     ? room
     : undefined
