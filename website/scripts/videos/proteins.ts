@@ -28,6 +28,11 @@ const hoverAt = (locus: string, hold: number, say?: string): VideoStep => ({
 
 const R248_LOCUS = 'chr17:7,674,220'
 
+// Measured: residue 119, in the DNA-binding core. Beside the genome view the
+// protein view's alignment shows residues 1-136, so a hover past that lights
+// the fold but not the alignment's column.
+const CORE_RESIDUE_LOCUS = 'chr17:7,676,010'
+
 // The Protein Browser's TP53 session without its alignment: the genome view
 // and the DNA-bound structure, coloured by AlphaMissense, half the width each.
 const hero = readSession('protein_browser_tp53.session.json')
@@ -152,17 +157,16 @@ export const proteinVideos: VideoSpec[] = [
     ],
     tailMs: 1200,
   },
-  // The dialog's side-by-side box is unticked, so the views stack full width:
-  // in half-width panes the residue a hover lands on is off the right edge of
-  // the alignment panel.
   {
     name: 'proteins/genomes_protein_launch',
     description:
       'From a gene to its AlphaFold structure on genomes.jbrowse.org: the right-click launcher, the dialog resolving a UniProt entry, and the connected view answering a hover with a residue',
     goal: 'From a gene to its AlphaFold structure, linked base by residue',
     url: proteinTourFixtures.session,
-    // 383px of app before the launch and 1397px after
-    viewportHeight: 1400,
+    // The dialog's default opens the structure beside the genome view: 401px of
+    // app before the launch and 918px after, with the caption's strip under
+    // it.
+    viewportHeight: 1018,
     readyTimeout: 120000,
     readySelector: '::-p-text(NCBI RefSeq)',
     steps: [
@@ -186,12 +190,6 @@ export const proteinVideos: VideoSpec[] = [
       { type: 'delay', ms: 3000 },
       {
         type: 'click',
-        text: 'Open beside the genome view',
-        say: 'Untick this box to stack the views',
-        hold: 1000,
-      },
-      {
-        type: 'click',
         selector: '[data-testid="protein-launch-button"]',
       },
       {
@@ -213,7 +211,7 @@ export const proteinVideos: VideoSpec[] = [
         3000,
         'An intron maps to no residue',
       ),
-      hoverAt(proteinTourFixtures.secondCodingLocus, 0),
+      hoverAt(CORE_RESIDUE_LOCUS, 0),
       {
         type: 'delay',
         ms: 3500,
