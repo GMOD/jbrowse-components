@@ -76,6 +76,15 @@ export type ScreenshotAction =
       toAnchor?: ActionAnchor
       timeout?: number
     }
+  // Ctrl+wheel at the target, which a linear view reads as zoom about the
+  // cursor: `ticks` wheel events of `deltaY` px each (negative zooms in),
+  // spread over `ms`, so a filmed zoom glides rather than jumps.
+  | ({
+      type: 'zoom'
+      deltaY: number
+      ticks: number
+      ms?: number
+    } & ActionTarget)
   // a puppeteer key name, for keyboard-only widgets such as the search
   // autocomplete, which ignores synthetic option clicks
   | { type: 'press'; key: KeyInput }

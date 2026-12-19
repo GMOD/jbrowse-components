@@ -587,6 +587,21 @@ export async function runAction(page: Page, action: ScreenshotAction) {
         } — nothing to scroll, so the target is already in view or the layout changed`,
       )
     }
+  } else if (action.type === 'zoom') {
+    const point = await actionTargetPoint(page, action)
+    if (!point) {
+      throw new Error(`zoom target not found: ${targetName(action)}`)
+    }
+    await page.mouse.move(point.x, point.y)
+    await page.keyboard.down('Control')
+    try {
+      for (let i = 0; i < action.ticks; i++) {
+        await page.mouse.wheel({ deltaY: action.deltaY })
+        await delay((action.ms ?? 600) / action.ticks)
+      }
+    } finally {
+      await page.keyboard.up('Control')
+    }
   } else if (action.type === 'press') {
     await page.keyboard.press(action.key)
   } else if (action.type === 'waitForSelector') {

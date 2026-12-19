@@ -99,9 +99,23 @@ const panHuman = (from: string, to: string, say?: string): VideoStep => ({
   type: 'drag',
   fromAnchor: { loc: `chr17:${from}`, trackId: 't2t_apes_cactus', fracY: 0.06 },
   toAnchor: { loc: `chr17:${to}`, trackId: 't2t_apes_cactus', fracY: 0.06 },
-  dragMs: 900,
-  hold: 400,
+  dragMs: 1000,
+  hold: 300,
   ...(say === undefined ? {} : { say }),
+})
+
+// Ctrl+wheel over the anchor lane at a human locus, which the view zooms
+// about: 36 one-pixel ticks over ~1.1 s read as one glide rather than notches,
+// and come to about 4x (each adds log1p(1/25) to the zoom, wheelZoom.ts). Twelve
+// px ticks went ~50x in and left the zoom back out drawing blank gaps.
+const zoomHuman = (loc: string, deltaY: number, say: string): VideoStep => ({
+  type: 'zoom',
+  anchor: { loc: `chr17:${loc}`, trackId: 't2t_apes_cactus', fracY: 0.06 },
+  deltaY,
+  ticks: 36,
+  ms: 1100,
+  hold: 300,
+  say,
 })
 
 // The rubberband menu's Launch submenu, and the entry under it that opens the
@@ -639,29 +653,29 @@ export const syntenyVideos: VideoSpec[] = [
     name: 'synteny/t2t_apes_multiway_pan',
     description:
       'Six T2T ape genomes stacked under human chr17, each lane on its own coordinates: the human window dragged sideways, and every lane re-fitting to the stretch it aligns to without being touched',
-    goal: 'Pan human and every ape lane follows',
+    goal: 'Pan and zoom human; all six apes follow',
     url: apesPan,
     viewportHeight: 870,
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
+    // Paced to show the track keeping up: each move is quick and the lanes are
+    // seen re-fitting on camera, with no settle wait cut out.
     steps: [
       { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
       { type: 'waitForText', text: 'Too many features', hidden: true },
+      { type: 'delay', ms: 1500 },
+      panHuman('42,350,000', '42,600,000', 'Drag: every lane follows'),
+      { type: 'delay', ms: 600 },
+      zoomHuman('42,400,000', -1, 'Zoom in'),
+      { type: 'delay', ms: 600 },
+      zoomHuman('42,400,000', 1, 'Zoom out'),
       {
         type: 'delay',
-        ms: 5000,
-        say: 'Each ape drawn in its own coordinates',
-      },
-      panHuman('42,350,000', '42,600,000', 'Drag the human window sideways'),
-      { type: 'waitForAppSettled', timeout: 180000 },
-      { type: 'waitForText', text: 'Too many features', hidden: true },
-      {
-        type: 'delay',
-        ms: 4000,
+        ms: 2000,
         say: "Each ape's genes still sit under human's",
       },
     ],
-    tailMs: 4500,
+    tailMs: 1500,
   },
 
   // A RE-LAYOUT WITH NO BEFORE ON THE PAGE. mcscan_synteny_grape_peach.md says

@@ -143,7 +143,14 @@ export function validateVideoSpecs(
 export const MAX_GOAL_WORDS = 14
 export const MAX_LINES = 5
 
-const ACTIONS = new Set(['click', 'rightclick', 'type', 'drag', 'press'])
+const ACTIONS = new Set([
+  'click',
+  'rightclick',
+  'type',
+  'drag',
+  'press',
+  'zoom',
+])
 
 // A view's own zoom buttons, by the testid every header gives them.
 const ZOOM_BUTTON = /zoom_(in|out)/

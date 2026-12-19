@@ -64,6 +64,7 @@ import {
   tourKey,
   watchGraphPluginRelease,
 } from './graph-figure-versions.ts'
+import { startJpegScreencast } from './jpeg-screencast.ts'
 import { debugDump } from './screenshot-asserts.ts'
 import {
   describeNetwork,
@@ -109,7 +110,7 @@ const { values } = (() => {
         filter: { type: 'string', multiple: true },
         headed: { type: 'boolean', default: false },
         list: { type: 'boolean', default: false },
-        // keep the per-segment webm captures next to the output, for working out
+        // keep the per-segment mkv captures next to the output, for working out
         // why a stitched clip looks wrong
         'keep-segments': { type: 'boolean', default: false },
         // the capture server's port, for a machine already running one
@@ -155,10 +156,9 @@ const outDir = path.resolve(import.meta.dirname, '..', 'static', 'media')
 // anything.
 const PORT = Number(values.port ?? process.env.VIDEO_PORT ?? 3335)
 const FPS = 30
-// ONE, and it is not a choice. `page.screencast` sets deviceScaleFactor to 0 for
-// the duration of the recording (it wants "native pixel dimensions"), so frames
-// come back at the viewport's CSS size whatever the page was laid out at — and
-// asking for 2 only buys a viewport change at the moment the camera starts. The
+// ONE, and it is not a choice. A screencast hands frames back at the viewport's
+// CSS size (puppeteer's `page.screencast`, the first camera, even forced
+// deviceScaleFactor to 0 to get there), so asking for 2 buys nothing. The
 // frame is the delivery resolution, so a tour is framed for legibility by
 // choosing a viewport, not by supersampling one.
 const DEVICE_SCALE = 1
@@ -345,7 +345,14 @@ function describeStep(step: VideoStep) {
 // The actions with somewhere on screen to be, which are the ones the drawn
 // cursor travels to. A wait or a keypress has no target and must not move it:
 // the pointer belongs where the last click left it.
-const POINTED = new Set(['click', 'rightclick', 'hover', 'type', 'scroll'])
+const POINTED = new Set([
+  'click',
+  'rightclick',
+  'hover',
+  'type',
+  'scroll',
+  'zoom',
+])
 // ...and the ones that are already a wait, so a hold after them would be dead
 // footage rather than a beat.
 const UNHELD = new Set(['delay', 'waitForText', 'waitForSelector'])
@@ -354,16 +361,16 @@ const UNHELD = new Set(['delay', 'waitForText', 'waitForSelector'])
 // the camera
 // ---------------------------------------------------------------------------
 
-// A clip is filmed as one webm per on-camera stretch, stitched at encode time.
-// `page.screencast` writes through ffmpeg's stdin, so the file is only complete
+// A clip is filmed as one mkv per on-camera stretch, stitched at encode time.
+// The screencast (jpeg-screencast.ts) writes through ffmpeg's stdin, so the file is only complete
 // once stop() has closed that pipe — which is why every stop is awaited and
 // bounded rather than left to the process exiting.
 // The page is read per segment rather than captured once: a tour that follows a
-// launcher into a new tab films two pages, and `page.screencast` is bound to the
+// launcher into a new tab films two pages, and a screencast is bound to the
 // one it was started on.
 function camera(currentPage: () => Page, stem: string) {
   const segments: string[] = []
-  let recorder: Awaited<ReturnType<Page['screencast']>> | undefined
+  let recorder: Awaited<ReturnType<typeof startJpegScreencast>> | undefined
   // ms the camera has been on, across every segment so far. The clip's own
   // clock: a cut costs the run wall time and the clip nothing, so this is what
   // a caption cue has to be timed against (video-captions.ts).
@@ -378,9 +385,9 @@ function camera(currentPage: () => Page, stem: string) {
     },
     segments,
     async start() {
-      const file: `${string}.webm` = `${stem}.seg${segments.length}.webm`
+      const file = `${stem}.seg${segments.length}.mkv`
       segments.push(file)
-      recorder = await currentPage().screencast({ path: file, fps: FPS })
+      recorder = await startJpegScreencast(currentPage(), file, FPS)
       openedAt = Date.now()
     },
     async stop() {
@@ -754,7 +761,7 @@ function encode(segments: string[], stem: string) {
     '+faststart',
     mp4,
   ])
-  // The mp4 is what carries a real duration (a webm piped out of the screencast
+  // The mp4 is what carries a real duration (a segment piped out of the screencast
   // reports `duration=N/A` at the container level, which is normal and not a
   // truncation), so it is what proves the capture finished.
   const duration = probeDuration(mp4)
