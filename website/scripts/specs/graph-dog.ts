@@ -63,6 +63,8 @@ interface DogThreadsLocus {
   // haplotypes with a thread beside canFam4's, as <sample>#<haplotype>
   haplotypes: string[]
   graphHeight?: number
+  // the gene track, off where the window holds no gene
+  genes?: boolean
   annotations?: Annotation[]
 }
 
@@ -71,6 +73,7 @@ function dogThreadsSpec({
   loc,
   haplotypes,
   graphHeight = 480,
+  genes = true,
   annotations,
 }: DogThreadsLocus): ScreenshotSpec {
   const refName = loc.split(':')[0]!
@@ -84,7 +87,7 @@ function dogThreadsSpec({
           assembly: 'canFam4',
           loc,
           tracks: [
-            { trackId: GENES, height: 70 },
+            ...(genes ? [{ trackId: GENES, height: 70 }] : []),
             graphTrack(WALKS, {
               layout: { mode: 'force' },
               walks: [
@@ -101,7 +104,7 @@ function dogThreadsSpec({
     readySelector: GRAPH_DRAWN,
     readyTimeout: 300000,
     viewportWidth: 1400,
-    viewportHeight: 350 + graphHeight,
+    viewportHeight: (genes ? 350 : 270) + graphHeight,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
     annotations,
@@ -115,12 +118,14 @@ export const dogGraphSpecs: ScreenshotSpec[] = [
     loc: AMY2B_WINDOW,
     haplotypes: ['Husky_Sorin#1', 'Basenji_China#1', 'Alfie#1'],
   }),
-  // Cairn_CA611#1 and MixedBreed_N25-0066#1 take a 2,664 bp insertion at
-  // chr18:20,723,876; the other walks take canFam4's route.
+  // Cairn_CA611#1 (2,664 bp) and MixedBreed_N25-0066#1 (2,659 bp) take an
+  // insertion after chr18:20,723,876; the other walks take canFam4's route.
+  // No RefSeq gene lies in the window.
   dogThreadsSpec({
     name: 'pangenome/dog_fgf4_chr18_threads',
     loc: 'chr18:20,722,001-20,725,500',
     haplotypes: ['Cairn_CA611#1', 'MixedBreed_N25-0066#1', 'Bernese_BD#1'],
+    genes: false,
   }),
   // Beagle_D2023-6-2#1 alone takes a 3,206 bp insertion at chr12:33,934,714;
   // Cairn_CA611#1, with the chr18 copy, takes canFam4's route here.
