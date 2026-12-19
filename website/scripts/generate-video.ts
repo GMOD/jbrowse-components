@@ -604,29 +604,42 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
   // the lowest is a dialog's. MUI keeps a paper inside the window, so this is
   // room the frame is using: a tour sized to its dialog is not blank under a
   // short app.
+  //
+  // And how far a dialog runs past its own paper, which MUI caps at the window
+  // less its margins: a frame too short for the dialog. Off the paper alone,
+  // since a list or a DialogContent that scrolls inside a paper that fits is
+  // the dialog as designed.
   const overlayHeight = () =>
     stage.evaluate(() => {
       let lowest = { bottom: 0, isDialog: false }
+      let scrolls = 0
       for (const el of document.querySelectorAll(
         '.MuiDialog-paper, .MuiPopover-paper, .MuiMenu-paper',
       )) {
         const rect = el.getBoundingClientRect()
         const bottom = Math.round(rect.bottom)
+        const isDialog = el.classList.contains('MuiDialog-paper')
         if (rect.height > 0 && bottom > lowest.bottom) {
-          lowest = {
-            bottom,
-            isDialog: el.classList.contains('MuiDialog-paper'),
+          lowest = { bottom, isDialog }
+        }
+        if (isDialog && rect.height > 0) {
+          const past = el.scrollHeight - el.clientHeight
+          if (past > 1) {
+            scrolls = Math.max(scrolls, past)
           }
         }
       }
-      return lowest
+      return { ...lowest, scrolls }
     })
   let overlay = { bottom: 0, isDialog: false }
+  // the most a dialog scrolled inside its paper, reported once at the end
+  let dialogScroll = 0
   const sampleOverlay = async () => {
-    const lowest = await overlayHeight()
+    const { scrolls, ...lowest } = await overlayHeight()
     if (lowest.bottom > overlay.bottom) {
       overlay = lowest
     }
+    dialogScroll = Math.max(dialogScroll, scrolls)
   }
   const openedAt = await contentHeight()
   // Sampled after every step, not only at the ends: a tour that switches layouts
@@ -789,6 +802,10 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
             ? `, ${overlay.isDialog ? 'a dialog' : 'a menu or popover'} to ${overlay.bottom}px`
             : ''
         }${
+          dialogScroll > 0
+            ? `, the dialog scrolling ${dialogScroll}px inside its paper`
+            : ''
+        }${
           views.arriving > 0
             ? `, ${views.arriving}px before a launched view settled`
             : ''
@@ -809,6 +826,7 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
         overlay: overlay.bottom,
         overlayIsDialog: overlay.isDialog,
         arriving: views.arriving,
+        dialogScroll,
       },
       // Read here rather than after the encode: the tail is the last thing on
       // camera and the frame the poster comes from, and by the time ffmpeg has

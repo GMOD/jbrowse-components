@@ -22,6 +22,7 @@ import {
   captionOverViews,
   cutOff,
   cutOffProblem,
+  dialogScrollProblem,
   suggestedHeight,
 } from './video-frame-rules.ts'
 import { VIDEO_MAX_HEIGHT } from './video-spec-rules.ts'
@@ -105,6 +106,10 @@ function printFrames() {
             ? `, ${content.overlayIsDialog ? 'dialog' : 'menu or popover'} to ${content.overlay}px`
             : ''
         }${
+          content.dialogScroll > 0
+            ? `, dialog scrolled ${content.dialogScroll}px in its paper`
+            : ''
+        }${
           content.arriving > 0
             ? `, ${content.arriving}px before a launched view settled`
             : ''
@@ -127,6 +132,18 @@ export function printVideoSummary(failures: string[]) {
       clipped.map(
         ({ name, content, frame }) =>
           `• ${name}: ${cutOffProblem(frame, content)}`,
+      ),
+    )
+  }
+  const squeezed = filmed
+    .filter(({ content }) => content.dialogScroll > 0)
+    .sort((a, b) => b.content.dialogScroll - a.content.dialogScroll)
+  if (squeezed.length > 0) {
+    printReport(
+      `DIALOG TALLER THAN ITS PAPER (${squeezed.length}) — these FAIL the run: the frame squeezed a dialog until it scrolled, its footer out of sight`,
+      squeezed.map(
+        ({ name, content, frame }) =>
+          `• ${name}: ${dialogScrollProblem(frame, content)}`,
       ),
     )
   }

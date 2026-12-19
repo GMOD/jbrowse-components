@@ -48,6 +48,11 @@ export interface ContentHeights {
   // or shortened the new one: held only to ARRIVAL_MAX_MS (viewSamples). Not
   // part of `tallest`.
   arriving: number
+  // The most an open dialog ran past its paper. A JBrowse dialog's body is a
+  // block (Dialog.tsx), so one too tall for its capped paper scrolls in the
+  // paper, its footer out of sight. A list or a DialogContent scrolling inside
+  // a paper that fits is not counted.
+  dialogScroll: number
 }
 
 export interface Frame {
@@ -92,6 +97,22 @@ export function cutOffProblem(frame: Frame, content: ContentHeights) {
     height > VIDEO_MAX_HEIGHT
       ? `the views need ${height}px, taller than the ${VIDEO_MAX_HEIGHT}px cap allows, so shorten them`
       : `set viewportHeight to ${height}`
+  }`
+}
+
+// A dialog squeezed by the frame, which hides its own footer as a cut-off view
+// hides its rows: the paper is capped at the frame less 164px, so a frame the
+// overflow taller holds it whole.
+export function dialogScrollProblem(frame: Frame, content: ContentHeights) {
+  const over = content.dialogScroll
+  if (over <= 0) {
+    return undefined
+  }
+  const height = frame.height + over + ((frame.height + over) % 2)
+  return `the dialog scrolls ${over}px inside its paper; ${
+    height > VIDEO_MAX_HEIGHT
+      ? `it needs a ${height}px frame, taller than the ${VIDEO_MAX_HEIGHT}px cap allows, so shorten it`
+      : `raise viewportHeight by ${height - frame.height} (to ${height})`
   }`
 }
 
@@ -150,9 +171,11 @@ export function captionOverViews(frame: Frame, content: ContentHeights) {
 
 // Why a filmed frame fails the run, or nothing.
 export function frameProblems(frame: Frame, content: ContentHeights) {
-  return [cutOffProblem(frame, content), blankProblem(frame, content)].filter(
-    problem => problem !== undefined,
-  )
+  return [
+    cutOffProblem(frame, content),
+    dialogScrollProblem(frame, content),
+    blankProblem(frame, content),
+  ].filter(problem => problem !== undefined)
 }
 
 // A session view's box on the page. The app stamps `view-container-<id>` on the

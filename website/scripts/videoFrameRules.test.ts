@@ -29,6 +29,7 @@ const content = (over: Partial<ContentHeights> = {}): ContentHeights => ({
   overlay: 0,
   overlayIsDialog: false,
   arriving: 0,
+  dialogScroll: 0,
   ...over,
 })
 
@@ -168,6 +169,37 @@ test('a centred dialog filling the frame may leave 172px under it, a view, drawe
     content({ tallest: 499, overlay: 400, overlayIsDialog: true }),
   )
   expect(views).toMatch('past the 140px allowed; set viewportHeight to 600')
+})
+
+test('a dialog that scrolls inside its paper fails, with the frame that holds it whole', () => {
+  // ui/add_genome's 458px dialog at 558: its paper capped at 394
+  const squeezed = content({
+    tallest: 224,
+    overlay: dialogBottom(558, 458),
+    overlayIsDialog: true,
+    dialogScroll: 458 - (558 - 164),
+  })
+  // filled to the paper's cap, so nothing reads as blank
+  expect(blankUnder({ width: 1920, height: 558 }, squeezed)).toBe(132)
+  expect(frameProblems({ width: 1920, height: 558 }, squeezed)).toEqual([
+    'the dialog scrolls 64px inside its paper; raise viewportHeight by 64 (to 622)',
+  ])
+  // an odd overflow is raised to an even frame
+  expect(
+    frameProblems(
+      { width: 1920, height: 558 },
+      { ...squeezed, dialogScroll: 63 },
+    )[0],
+  ).toMatch('raise viewportHeight by 64 (to 622)')
+  // and one past the cap says so
+  expect(
+    frameProblems(
+      { width: 1920, height: 1000 },
+      content({ tallest: 300, overlay: 868, dialogScroll: 120 }),
+    )[0],
+  ).toMatch(
+    'it needs a 1120px frame, taller than the 1080px cap allows, so shorten it',
+  )
 })
 
 test('views ending under 70px above the frame foot leave the caption on their last rows', () => {
