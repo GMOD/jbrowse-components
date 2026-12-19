@@ -134,9 +134,8 @@ export function frameProblems(frame: Frame, content: ContentHeights) {
   )
 }
 
-// A session view's box on the page, and whether it sits inside another view's.
-// The app stamps `view-container-<id>` on the session's own views only, but a
-// nested one would be a row of the view around it, not a second view.
+// A session view's box on the page. The app stamps `view-container-<id>` on the
+// session's own views only (ViewContainer.tsx), so no box sits inside another.
 export interface ViewBox {
   // the view's id, off its `view-container-<id>` testid
   id: string
@@ -144,7 +143,6 @@ export interface ViewBox {
   right: number
   top: number
   bottom: number
-  nested: boolean
 }
 
 // Two views share a column when they overlap across at least this much of the
@@ -158,9 +156,7 @@ function shareColumn(a: ViewBox, b: ViewBox) {
 }
 
 const shownViews = (boxes: ViewBox[]) =>
-  boxes.filter(
-    box => !box.nested && box.right > box.left && box.bottom > box.top,
-  )
+  boxes.filter(box => box.right > box.left && box.bottom > box.top)
 
 // The ids of the views that share a column with another view: a stack, which a
 // reader has to scroll or squint through, where one view to a column is a single

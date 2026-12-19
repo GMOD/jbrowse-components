@@ -930,8 +930,7 @@ export const syntenyVideos: VideoSpec[] = [
   //
   // It ends on "Replace current view", as the composite's own third frame does:
   // five genome rows and four bands do not share a window with the lane view
-  // they were launched from, and the alternative is a `scrollTo` down to a
-  // result that would then be the only thing in frame anyway.
+  // they were launched from, and a tour films one view at a time.
   {
     name: 'synteny/allvsall_launch_from_selection',
     description:

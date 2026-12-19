@@ -88,7 +88,6 @@ import {
   keyPress,
   moveCursor,
   parkCursor,
-  scrollPage,
   clearCaptionForTail,
   setCaption,
 } from './video-overlay.ts'
@@ -351,9 +350,6 @@ function viewBoxes(page: Page) {
           right,
           top,
           bottom,
-          nested: !!el.parentElement?.closest(
-            '[data-testid^="view-container-"]',
-          ),
         } satisfies ViewBox
       },
     ),
@@ -459,9 +455,6 @@ async function filmStep(
 ) {
   if (step.say !== undefined) {
     await show(step.say)
-  }
-  if (step.scrollTo !== undefined) {
-    await scrollPage(page, step.scrollTo)
   }
   if (step.type === 'drag') {
     // filmed rather than delegated: runAction's stepped move finishes instantly,
@@ -618,7 +611,7 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
         '.MuiDialog-paper, .MuiPopover-paper, .MuiMenu-paper',
       )) {
         const rect = el.getBoundingClientRect()
-        const bottom = Math.round(rect.bottom + window.scrollY)
+        const bottom = Math.round(rect.bottom)
         if (rect.height > 0 && bottom > lowest.bottom) {
           lowest = {
             bottom,

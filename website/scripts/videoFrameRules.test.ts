@@ -125,7 +125,7 @@ const box = (
   top: number,
   bottom: number,
   id = `${left},${top}`,
-) => ({ id, left, right, top, bottom, nested: false }) satisfies ViewBox
+) => ({ id, left, right, top, bottom }) satisfies ViewBox
 
 test('one view is not a stack', () => {
   expect(stackedViews([])).toEqual([])
@@ -164,14 +164,8 @@ test('a pane split under one of two side-by-side panes is a stack of the two', (
   ).toEqual(['upper', 'lower'])
 })
 
-test('a view nested in another, or with no box, does not count', () => {
-  expect(
-    stackedViews([
-      box(0, 1920, 50, 900),
-      { ...box(0, 1920, 120, 400), nested: true },
-      box(0, 0, 0, 0),
-    ]),
-  ).toEqual([])
+test('a view with no box does not count', () => {
+  expect(stackedViews([box(0, 1920, 50, 900), box(0, 0, 0, 0)])).toEqual([])
 })
 
 // sampled in a 960px frame

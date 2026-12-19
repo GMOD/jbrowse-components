@@ -525,12 +525,8 @@ export const uiVideos: VideoSpec[] = [
   },
 
   // The same grouping as `ui/gene_track_sections`, written instead of picked:
-  // the spec names a section order the Group by dialog has no field for.
-  //
-  // Wants a taller frame so the dialog, with the spec pasted in, fits whole —
-  // but the clip in the store is still the 740 take, so the height stays
-  // 740 until a refilm lands; bumping it here without one just leaves the
-  // page reserving a box the store's clip doesn't fill.
+  // the spec names a section order the Group by dialog has no field for. Framed
+  // taller than that tour's 740 for the faceted lane the spec draws.
   {
     name: 'ui/gene_track_channel_spec',
     description:

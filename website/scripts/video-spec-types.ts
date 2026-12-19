@@ -14,13 +14,6 @@ interface VideoStepFields {
   // The camera holds each line for as long as it takes to read before the next
   // one replaces it, however quickly the steps under it run.
   say?: string
-  // Scroll the page to this offset, filmed, before the step's own action runs.
-  // 'bottom' goes as far as the document does.
-  //
-  // The one motion in a tour that belongs to the reader: a launch adds a whole
-  // view below the one it was launched from, and a window that held the first
-  // does not hold both.
-  scrollTo?: number | 'bottom'
   // ms to hold the finished frame before the next step runs. The default reads
   // a menu opening; raise it where the result needs looking at.
   hold?: number
