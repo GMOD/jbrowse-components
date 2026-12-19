@@ -21,6 +21,7 @@ const {
   tourWindow: PGGB_TOUR_WINDOW,
   strainLaunchNode: PGGB_STRAIN_NODE,
   strainLaunchSession: PGGB_STRAIN_LAUNCH,
+  strainLanesTrack: PGGB_STRAIN_LANES,
 } = pggbVideoFixtures
 
 // K12 with its genes and the graph's genotype band, nothing of the graph
@@ -128,6 +129,16 @@ function addGraphTrackSteps(json: string): VideoStep[] {
 
 // A pasted config with no `displayId` gets `<trackId>-<displayType>`.
 const K12_GENES_READY = displayReady('K12_genes-LinearBasicDisplay')
+const CFT073_GENES_READY = displayReady('CFT073_genes-LinearBasicDisplay')
+
+const CLOSE_VIEW = 'button[aria-label="Close view"]'
+// The view header's drawer toggle, whose title says which way it goes.
+const OPEN_SELECTOR = 'button[title="Open track selector"]'
+const CLOSE_SELECTOR = 'button[title="Close track selector"]'
+const STRAIN_LANES_ENTRY = `[data-testid="htsTrackLabel-Tracks,${PGGB_STRAIN_LANES}"]`
+const STRAIN_LANES_DRAWN = displayReady(
+  `${PGGB_STRAIN_LANES}-MultiWaySyntenyDisplay`,
+)
 
 export const pangenomeVideos: VideoSpec[] = [
   {
@@ -223,40 +234,79 @@ export const pangenomeVideos: VideoSpec[] = [
   },
   // The node menu is flat — `Node details`, then one `Open in <assembly>` row
   // per assembly the session carries — which is what a reader hunting for a
-  // Launch submenu misses.
+  // Launch submenu misses. The menu offers no Replace current view, so the K12
+  // view is closed on camera once CFT073's has arrived under it. CFT073's genes
+  // alone are ssuE beside pyrD, so the lanes are turned on to show what sits
+  // between them in every other strain.
   {
     name: 'pangenome/pggb_out_to_strain',
     description:
-      "A CFT073 allele opened on CFT073's own coordinates, under the K12 genes it bypasses: right-click the node in the graph track, take its Open in entry, and read the deletion from the donor's side",
+      "A CFT073 allele opened on CFT073's own coordinates: right-click its node on the graph's arc past K12's elfA to ycbF, take Open in CFT073, close the K12 view, and turn on the all-vs-all synteny as lanes, where every other strain's row holds the seven genes CFT073 lacks",
     goal: 'Open a graph allele on its own strain',
     url: PGGB_STRAIN_LAUNCH,
-    // the run measured the three views at 1160 before the genotype band's
-    // ~110px; the rest is the caption's strip. Re-measure at the next filming.
-    viewportHeight: 1400,
+    // K12's view stood at 710px, and 975 with CFT073's arrived under it, the
+    // tallest state; the rest is the caption's strip
+    viewportHeight: 1076,
     readySelector: GRAPH_DRAWN,
     readyTimeout: 120000,
     steps: [
+      { type: 'hover', selector: WORDMARK, hold: 0 },
+      {
+        type: 'delay',
+        ms: 2600,
+        say: "CFT073's path takes the arc under K12's elfA to ycbF",
+      },
       {
         type: 'rightclick',
-        anchor: { view: 1, graphNode: PGGB_STRAIN_NODE },
-        say: 'Right-click the CFT073 allele and open it on CFT073',
+        anchor: { view: 0, graphNode: PGGB_STRAIN_NODE },
+        say: 'Right-click its node and open it on CFT073',
         hold: 900,
       },
       { type: 'waitForText', text: 'Open in CFT073' },
       { type: 'click', text: 'Open in CFT073' },
       {
-        type: 'waitForText',
-        text: 'CFT073 genes',
+        type: 'waitForSelector',
+        selector: CFT073_GENES_READY,
         timeout: 120000,
         cut: true,
       },
+      { type: 'hover', selector: WORDMARK, hold: 0 },
+      { type: 'delay', ms: 1800 },
+      // the first match is the first view's, K12's
+      {
+        type: 'hover',
+        selector: CLOSE_VIEW,
+        say: 'Close the K12 view',
+        hold: 1600,
+      },
+      { type: 'click', selector: CLOSE_VIEW },
+      { type: 'hover', selector: WORDMARK, hold: 0 },
+      { type: 'waitForAppSettled', timeout: 120000 },
+      {
+        type: 'click',
+        selector: OPEN_SELECTOR,
+        say: 'Turn on the all-vs-all synteny as lanes',
+        hold: 700,
+      },
+      { type: 'waitForSelector', selector: STRAIN_LANES_ENTRY },
+      { type: 'delay', ms: 1200 },
+      { type: 'click', selector: STRAIN_LANES_ENTRY, hold: 700 },
+      {
+        type: 'waitForSelector',
+        selector: STRAIN_LANES_DRAWN,
+        timeout: 180000,
+        cut: true,
+      },
+      { type: 'click', selector: CLOSE_SELECTOR },
+      { type: 'waitForAppSettled', timeout: 120000 },
+      { type: 'hover', selector: WORDMARK, hold: 0 },
       {
         type: 'delay',
-        ms: 3000,
-        say: 'On CFT073, ssuE runs into pyrD: the genes K-12 has between them are gone',
+        ms: 4000,
+        say: 'CFT073 alone lacks elfA to ycbF',
       },
     ],
-    tailMs: 3500,
+    tailMs: 4000,
   },
   // The heaviest thing filmed here: 464 rows through an RPC, hence the long
   // timeouts and the cut. The filter is already on the lane.

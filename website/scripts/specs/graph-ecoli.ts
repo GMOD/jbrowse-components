@@ -127,16 +127,6 @@ const pggbTierCut = graphTrack(PGGB_GRAPH_TRACK, {
   },
 })
 
-// pggb cuts a segment per variant, so a wider window is 6 px nodes. Here
-// CFT073's contig reaches only the last 275 bp.
-const PGGB_ROWS_LOCUS = {
-  refName: 'chr',
-  assemblyName: 'K12',
-  start: 1004500,
-  end: 1004961,
-}
-const PGGB_ROWS_WINDOW = 'chr:1,004,500-1,004,961'
-
 // The graph folds variants narrower than 10 px, so the 1 bp alleles draw only
 // below about 0.1 bp per px.
 const PGGB_SAMPLE_ROWS_LOCUS = {
@@ -147,35 +137,57 @@ const PGGB_SAMPLE_ROWS_LOCUS = {
 }
 const PGGB_SAMPLE_ROWS_WINDOW = 'chr:1,004,651-1,004,740'
 
+// Both ends of CFT073's 7.1 kb deletion (997,575-1,004,686). Past 5 bp per px
+// the track cuts its coarse tier, 13 nodes, where CFT073's path is one arc
+// under elfA to ycbF; zoomed in further, the fine tier's 618 small variants
+// fill the lane.
+const PGGB_STRAIN_WINDOW = 'chr:996,000-1,006,500'
+
+// The fold draws the 93 bp node into its arc, where no right-click finds it;
+// `sites.small` draws it. At 250 px the view the launch opens fits below.
 const PGGB_STRAIN_GRAPH = graphTrack(PGGB_GRAPH_TRACK, {
-  layout: { mode: 'force' },
-  nodes: { encoding: { color: { field: 'rank' } } },
-  data: { limits: { bp: cutNear(PGGB_ROWS_LOCUS) } },
-  height: 420,
-  // bubble halos ran off the pane's edges
-  bubbles: { show: false },
+  sites: { small: { show: true } },
+  height: 250,
 })
+
+// The all-vs-all as multi-way lanes, so ticking it in the strain's view opens
+// the stretch the strain lacks between the other strains' rows. A copy, since
+// the config's track opens as pairwise alignments. K12 first, under the
+// anchor; IAI39, drawn reversed, last. The height opens the band under the
+// anchor wide enough to read the wedge between them.
+const ECOLI_AVA_LANES_TRACK = 'ecoli_pggb_ava_lanes'
+const ECOLI_AVA_LANES_SESSION_TRACK = {
+  ...ecoliPageTrack(ECOLI_DOC, 'ecoli_pggb_ava'),
+  trackId: ECOLI_AVA_LANES_TRACK,
+  name: 'pggb graph: all-vs-all synteny (lanes)',
+  displays: [
+    {
+      type: 'MultiWaySyntenyDisplay',
+      displayId: `${ECOLI_AVA_LANES_TRACK}-MultiWaySyntenyDisplay`,
+      rows: { sort: ['K12', 'Sakai', 'NCTC86', 'IAI39'] },
+      height: 420,
+    },
+  ],
+}
 
 // The five-assembly config: the node menu offers only assemblies the session
 // has.
 const PGGB_STRAIN_LAUNCH = sessionSpec(ECOLI_PANGENOME_CONFIG, {
-  sessionTracks: [PGGB_GRAPH_SESSION_TRACK, PGGB_VARIANTS_SESSION_TRACK],
+  sessionTracks: [
+    PGGB_GRAPH_SESSION_TRACK,
+    PGGB_VARIANTS_SESSION_TRACK,
+    ECOLI_AVA_LANES_SESSION_TRACK,
+  ],
   views: [
-    // K12 across the span the CFT073 segment bypasses
     {
       type: 'LinearGenomeView',
       assembly: 'K12',
-      loc: 'chr:996,800-1,005,900',
-      tracks: [{ trackId: 'K12_genes' }],
-    },
-    // The 7.1 kb window above is thousands of nodes; the cap holds the cut to
-    // the 460 bp one. The genotype band's CFT073 row carries the 7.1 kb
-    // deletion (997,575-1,004,686) the allele node stands for.
-    {
-      type: 'LinearGenomeView',
-      assembly: 'K12',
-      loc: PGGB_ROWS_WINDOW,
-      tracks: [PGGB_GENOTYPE_BAND, PGGB_STRAIN_GRAPH],
+      loc: PGGB_STRAIN_WINDOW,
+      tracks: [
+        { trackId: 'K12_genes', type: 'LinearBasicDisplay', height: 70 },
+        PGGB_GENOTYPE_BAND,
+        PGGB_STRAIN_GRAPH,
+      ],
     },
   ],
 })
@@ -590,10 +602,11 @@ export const pggbVideoFixtures = {
   locusWindow: PGGB_LOCUS_WINDOW,
   tourWindow: PGGB_TOUR_WINDOW,
   // The CFT073 allele pangenome/pggb_out_to_strain opens on its own strain: the
-  // node joining K12 997,574 to 1,004,686. A rebuilt graph renumbers it;
-  // `probe-graph-nodes.ts` prints the cut's ids.
+  // 93 bp node joining K12 997,574 to 1,004,686, one id in both tiers. A
+  // rebuilt graph renumbers it; `probe-graph-nodes.ts` prints a cut's ids.
   strainLaunchNode: '416848+',
   strainLaunchSession: PGGB_STRAIN_LAUNCH,
+  strainLanesTrack: ECOLI_AVA_LANES_TRACK,
 }
 
 export const ecoliGraphSpecs: ScreenshotSpec[] = [
