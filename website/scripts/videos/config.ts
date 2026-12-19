@@ -19,9 +19,8 @@ export const configVideos: VideoSpec[] = [
       'Two settings clicked onto a volvox CRAM and the session they are named in: Color by and Read connections, then Share and the readable session panel under its link',
     goal: 'Set two read options, then open the session that records them',
     url: defaultsSession,
-    // Sized to what overhangs the app, which the run's content report cannot
-    // see and so asks for 404px back: the Read connections cascade's shadow
-    // reaches 846px, and the share dialog with the session panel is 717px.
+    // Sized to the session JSON dialog, which the run measures down to 784px
+    // over a 462px app.
     viewportHeight: 860,
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,

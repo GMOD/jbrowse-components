@@ -406,9 +406,8 @@ export const uiVideos: VideoSpec[] = [
       'A JBrowse with no genome gets one: Tools, Assembly manager, Add new assembly, three URLs into one box, and the adapter and the name the form works out for itself',
     goal: 'Give a JBrowse with no genome one, from three URLs',
     url: emptyConfig,
-    // The dialog is the tallest state and is centered over an app that is almost
-    // nothing: the run reports 222px of app at its tallest, where the dialog
-    // reaches about 600. Sized to the dialog.
+    // Sized to the dialog, centered over an app that is almost nothing: the run
+    // measures 224px of app and the dialog down to 549px.
     viewportHeight: 640,
     readySelector: '::-p-text(Tools)',
     readyTimeout: 60000,
