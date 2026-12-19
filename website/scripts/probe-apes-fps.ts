@@ -10,7 +10,10 @@ import { pinRenderer, waitForReady } from './screenshot-ready.ts'
 import { syntenyVideoFixtures } from './specs/synteny.ts'
 
 const headless = process.argv.includes('--headless')
-const url = specUrl({ url: syntenyVideoFixtures.apesPan }, 3555)
+const url = specUrl(
+  { mode: 'url', name: 'apes', url: syntenyVideoFixtures.apesPan },
+  3555,
+)
 
 await withHarness(
   {
