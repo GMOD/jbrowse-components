@@ -47,6 +47,8 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - to build the graph: `apptainer`, for the cactus image, NCBI's `datasets`,
   `samtools`, and [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) for the
   walk file
+- for the [whole build](#reproduce-it-end-to-end): `unzip`, `python3`, GNU awk
+  (gawk) and GNU time, which the script runs as /usr/bin/time
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL apptainer,datasets,samtools,gfa-to-tabix -->
 
@@ -230,11 +232,18 @@ Each wedge's width is the haplotype's net gain over canFam4 in the walk file:
 | `Alfie#1`            | 74.3 kb  | 5            |
 
 Alfie has three extra copies on one haplotype and five on the other. Of the
-haplotypes not drawn, Melody's two, Sonar#2, ShibaInu_2026, Whippet_Lino,
-Labrador_UMich and Cairn_CA611 insert two copies and Labrador_ROS1 three, while
-the dingoes, both Bernese, Boxer_Tasha_canFam6 and the Mexican wolf's two
-haplotypes insert none. Wolf_GW's two haplotypes insert 6.4 kb further upstream,
-shorter than a copy.
+haplotypes not drawn, Melody's two, Sonar#2, ShibaInu_2026 and Whippet_Lino
+insert two copies and Labrador_ROS1 three, while Labrador_UMich and Cairn_CA611
+insert about two extra copies, with a few kb more beside them. The dingoes, both
+Bernese and Boxer_Tasha_canFam6 insert none. Wolf_GW's two haplotypes insert 6.4
+kb just past the gene's 3′ end, shorter than a copy.
+
+Lane length counts copies only where the extra sequence is _AMY2B_.
+GreatDane_Zoey's haplotype swaps the gene's 22 kb for 20 kb with no _AMY2B_ in
+it, the Mexican wolf's two haplotypes hold no exact copy though their walks
+follow canFam4, MixedBreed_N25-0066's 70 kb holds five or six copies, depending
+on which part of the coding sequence is matched, and Sonar#1's walk is
+rearranged around the locus.
 
 ## Follow haplotypes through the AMY2B copies as threads
 
@@ -265,8 +274,8 @@ mRNA, inserted on chromosome 18. The parent gene sits at
 
 <Figure caption="The chromosome 18 FGF4 retrogene site with canFam4 and three haplotypes as threads. Cairn_CA611#1's and MixedBreed_N25-0066#1's threads run the 2.7 kb loop; Bernese_BD#1's stays on canFam4's." src="/img/pangenome/dog_fgf4_chr18_threads.png" />
 
-Cairn_CA611 and MixedBreed_N25-0066 are the two haplotypes whose walks take the
-2,664 bp insertion after `chr18:20,723,876`; the other 23 take canFam4's route.
+Cairn_CA611 and MixedBreed_N25-0066 are the two haplotypes whose walks take a
+2.66 kb insertion after `chr18:20,723,876`; the other 23 take canFam4's route.
 
 ## Find the FGF4 retrogene on chromosome 12
 
@@ -308,22 +317,34 @@ Alfie.2	/data/inputs/Alfie.2.fa
 Basenji_China.1	/data/inputs/Basenji_China.1.fa
 ```
 
-`cactus-pangenome` runs inside the cactus image, here through `apptainer exec`:
+`cactus-pangenome` runs inside the cactus v4.0.0 image, pinned by digest. Pull
+it once and wrap `apptainer exec`, binding the working directory to `/data`, the
+seqfile's paths:
+
+```bash
+apptainer pull cactus_v4.0.0.sif \
+  docker://quay.io/comparative-genomics-toolkit/cactus@sha256:fb66c681fa7809c201c98c2fa1379c95620e9badf0423c8738c4fc90cc43696e
+in_cactus() {
+  apptainer exec --bind "$PWD":/data --pwd /data cactus_v4.0.0.sif "$@"
+}
+```
 
 <!-- from: scripts/build_minigraph_cactus.sh -->
 
 ```bash
-# js: the Toil job store, which must not exist on a fresh run
+# /data/js: the Toil job store, which must not exist on a fresh run
 # --reference: canFam4 is the minigraph backbone and the path every output is
 #   decomposed against
-# --refContigs: the reference's chromosomes; --otherContig: the name for the rest
+# --refContigs: the reference's chromosomes, chr1 to chr38 and chrX;
+#   --otherContig: the name for the rest
 # --gfa clip full: the clipped graph, which drops long stretches that align
 #   to nothing, and the full one
 # --vcf: write the VCF too; --validate: run cactus's checks on its outputs
-cactus-pangenome js seqfile.txt --outDir out --outName dog-canfam4-mc \
-  --reference canFam4 --refContigs chr1 chr2 chr3 chrX --otherContig chrOther \
-  --gfa clip full --vcf --validate \
-  --maxMemory 100G --maxCores 20 --workDir tmp
+in_cactus cactus-pangenome /data/js /data/seqfile.txt \
+  --outDir /data/out --outName dog-canfam4-mc \
+  --reference canFam4 --refContigs $(printf 'chr%s ' {1..38} X) \
+  --otherContig chrOther --gfa clip full --vcf --validate \
+  --maxMemory 100G --maxCores 20 --workDir /data/tmp
 ```
 
 The clipped graph, `out/dog-canfam4-mc.gfa.gz`, holds each haplotype's walk
