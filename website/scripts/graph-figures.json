@@ -1,19 +1,19 @@
 {
   "media/pangenome_cactus/subgraph_launch": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.5.0"
   },
   "media/pangenome/hprc_cluster_callset": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.4.0"
   },
   "media/pangenome/pggb_out_to_strain": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.5.0"
   },
   "media/pangenome/pggb_subgraph_launch": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.5.0"
   },
   "pangenome_cactus/graph_bubble": {
     "loaded": "latest",

@@ -136,9 +136,9 @@ export const pangenomeVideos: VideoSpec[] = [
       "A pggb graph from a K12 session that has none of it: add the page's track through the graph form, which opens as the graph of the window, then select the IS5 element on the scale bar and zoom to it, where the graph cuts again",
     goal: 'Load a pggb graph into a K12 session and read it at IS5',
     url: pggbTourStart,
-    // the app stood at 621 before the genotype band's ~110px; the graph form
-    // ends ~745px down the drawer
-    viewportHeight: 890,
+    // the app stood at 621 before the genotype band's ~110px, and 890 left
+    // 90 px of it below the frame at its tallest
+    viewportHeight: 980,
     readySelector: K12_GENES_READY,
     readyTimeout: 120000,
     steps: [
@@ -183,9 +183,9 @@ export const pangenomeVideos: VideoSpec[] = [
       "The Minigraph-Cactus graph into an empty K12 session: add the page's track through the graph form, which opens as the graph of the window, then select the IS1 element past flhD on the scale bar and zoom to it, where the graph cuts again",
     goal: 'Load a Minigraph-Cactus graph into K12 and read it at IS1',
     url: cactusTourStart,
-    // the app stood at 621 before the genotype band's ~110px; the graph form
-    // ends ~745px down the drawer
-    viewportHeight: 890,
+    // the app stood at 621 before the genotype band's ~110px, and 890 left
+    // 90 px of it below the frame at its tallest
+    viewportHeight: 980,
     readySelector: K12_GENES_READY,
     readyTimeout: 120000,
     steps: [
