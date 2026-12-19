@@ -33,6 +33,10 @@ These configs live here:
   is one, and the page's lane assemblies with their genes. Each searches gene
   names through trix indexes in a `trix/` folder beside its graph's data on
   jbrowse.org, built by `jbrowse text-index` over the config's gene tracks.
+- `pangenome_dog.json` — canFam4, its genes, and the dog Minigraph-Cactus
+  graph's walk file as a graph track and as lanes, with its bubbles, for
+  `tutorials/pangenome_dog.md`. It searches genes through the canFam4 hub's trix
+  index.
 
 Every `GfaTabixAdapter` track here lists `LinearGraphDisplay` first, so turning
 it on opens the graph, and `LinearBasicDisplay` second, the segments lane the
