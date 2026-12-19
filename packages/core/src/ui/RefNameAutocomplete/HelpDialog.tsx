@@ -29,6 +29,12 @@ const HelpDialog = observer(function HelpDialog({
           of locstrings can be used to open up multiple chromosomes at a time
         </li>
         <li>
+          Coordinates can be abbreviated with a <code>k</code>, <code>M</code>{' '}
+          or <code>G</code> unit, optionally followed by <code>b</code> or{' '}
+          <code>bp</code>. A unit written once after the range applies to both
+          ends, as a paper writes it.
+        </li>
+        <li>
           Find a group of reference sequences by typing a pattern containing{' '}
           <code>*</code>, which stands for any run of characters. The matches
           appear in the dropdown, with a row at the top that opens all of them
@@ -47,6 +53,13 @@ const HelpDialog = observer(function HelpDialog({
         <li>
           <code>chr4:79,500,000..80,000,000</code> - jumps the region on
           chromosome 4 between 79.5Mb and 80Mb.
+        </li>
+        <li>
+          <code>chr4:79.5M-80M</code> - the same region, with unit suffixes
+        </li>
+        <li>
+          <code>chr4:79.5-80 Mb</code> - the same region, with one unit for both
+          ends
         </li>
         <li>
           <code>chr1:1-100 chr2:1-100</code> - create a split view of chr1:1-100
