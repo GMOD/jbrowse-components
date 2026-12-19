@@ -607,26 +607,34 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
       }
       return Math.round(lowest)
     })
-  // How low an open dialog's, menu's or popover's paper reaches. MUI keeps a
-  // paper inside the window, so this is room the frame is using: a tour sized
-  // to its dialog is not blank under a short app.
+  // How low an open dialog's, menu's or popover's paper reaches, and whether
+  // the lowest is a dialog's. MUI keeps a paper inside the window, so this is
+  // room the frame is using: a tour sized to its dialog is not blank under a
+  // short app.
   const overlayHeight = () =>
-    stage.evaluate(() =>
-      Math.round(
-        Math.max(
-          0,
-          ...Array.from(
-            document.querySelectorAll(
-              '.MuiDialog-paper, .MuiPopover-paper, .MuiMenu-paper',
-            ),
-            el => {
-              const rect = el.getBoundingClientRect()
-              return rect.height > 0 ? rect.bottom + window.scrollY : 0
-            },
-          ),
-        ),
-      ),
-    )
+    stage.evaluate(() => {
+      let lowest = { bottom: 0, isDialog: false }
+      for (const el of document.querySelectorAll(
+        '.MuiDialog-paper, .MuiPopover-paper, .MuiMenu-paper',
+      )) {
+        const rect = el.getBoundingClientRect()
+        const bottom = Math.round(rect.bottom + window.scrollY)
+        if (rect.height > 0 && bottom > lowest.bottom) {
+          lowest = {
+            bottom,
+            isDialog: el.classList.contains('MuiDialog-paper'),
+          }
+        }
+      }
+      return lowest
+    })
+  let overlay = { bottom: 0, isDialog: false }
+  const sampleOverlay = async () => {
+    const lowest = await overlayHeight()
+    if (lowest.bottom > overlay.bottom) {
+      overlay = lowest
+    }
+  }
   const openedAt = await contentHeight()
   // Sampled after every step, not only at the ends: a tour that switches layouts
   // and switches back is at its tallest in the middle, and a first/last reading
@@ -652,7 +660,7 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
   }
   await sampleViews()
   let drawer = await drawerHeight()
-  let overlay = await overlayHeight()
+  await sampleOverlay()
   // Steps the camera stayed on for while the app was busy, which is what a
   // reader watches as a spinner. Named by what the step says or looks for, so
   // the report points at a line of the spec rather than at an index.
@@ -768,7 +776,7 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
       }
       await sampleViews(step)
       drawer = Math.max(drawer, await drawerHeight())
-      overlay = Math.max(overlay, await overlayHeight())
+      await sampleOverlay()
     }
     if (!cam.recording) {
       await cam.start()
@@ -786,7 +794,11 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
       `  content ${openedAt}px at the first frame, ${endedAt}px at the last, ` +
         `${views.tallest}px at its tallest${
           drawer > 0 ? `, drawer content ${drawer}px` : ''
-        }${overlay > 0 ? `, a dialog or menu to ${overlay}px` : ''}${
+        }${
+          overlay.bottom > 0
+            ? `, ${overlay.isDialog ? 'a dialog' : 'a menu or popover'} to ${overlay.bottom}px`
+            : ''
+        }${
           views.arriving > 0
             ? `, ${views.arriving}px while a launched view arrived`
             : ''
@@ -804,7 +816,8 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
         last: endedAt,
         tallest: views.tallest,
         drawer,
-        overlay,
+        overlay: overlay.bottom,
+        overlayIsDialog: overlay.isDialog,
         arriving: views.arriving,
       },
       // Read here rather than after the encode: the tail is the last thing on

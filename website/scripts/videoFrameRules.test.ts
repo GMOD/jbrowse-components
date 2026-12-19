@@ -26,6 +26,7 @@ const content = (over: Partial<ContentHeights> = {}): ContentHeights => ({
   tallest: 500,
   drawer: 0,
   overlay: 0,
+  overlayIsDialog: false,
   arriving: 0,
   ...over,
 })
@@ -75,10 +76,32 @@ test('views taller than the frame fail, as cut off', () => {
   expect(problem).toMatch('set viewportHeight to 740')
 })
 
-test('a fix past the 1080px cap says to film one view at a time', () => {
+test('a fix past the 1080px cap says to shorten the views', () => {
   expect(frameProblems(frame, content({ tallest: 1100 }))[0]).toMatch(
-    '1200px is past the 1080px cap',
+    'the views need 1200px, taller than the 1080px cap allows, so shorten them',
   )
+})
+
+test('a frame a centred dialog filled is lowered by twice the excess blank', () => {
+  const frame860 = { width: 1920, height: 860 }
+  // 160px under the dialog, 60 past the strip: a 120px cut raises it by 60
+  const [problem] = frameProblems(
+    frame860,
+    content({ tallest: 300, overlay: 700, overlayIsDialog: true }),
+  )
+  expect(problem).toMatch('160px of page background')
+  expect(problem).toMatch('set viewportHeight to 740, since the dialog')
+  // a menu stays by its anchor, so it takes the plain cut
+  expect(
+    frameProblems(frame860, content({ tallest: 300, overlay: 700 }))[0],
+  ).toMatch('set viewportHeight to 800')
+  // and the cut stops where the views need the frame
+  expect(
+    frameProblems(
+      frame860,
+      content({ tallest: 620, overlay: 650, overlayIsDialog: true }),
+    )[0],
+  ).toMatch('set viewportHeight to 720')
 })
 
 test('a suggested height is even', () => {

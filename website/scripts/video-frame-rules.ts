@@ -28,6 +28,10 @@ export interface ContentHeights {
   // tour sized to its dialog fills the frame with it while the app under it is
   // short (synteny/allvsall_launch_from_selection).
   overlay: number
+  // Whether that lowest paper was a dialog's. MUI centres a dialog in the
+  // window, so a cut to the frame raises its bottom by half the cut, where a
+  // menu's stays by its anchor.
+  overlayIsDialog: boolean
   // The views' height while a launched view stood under the one it came from,
   // before the tour closed the old one: past the frame by design, so reported
   // and held only to ARRIVAL_MAX_MS (viewSamples). Not part of `tallest`.
@@ -64,20 +68,38 @@ export function suggestedHeight(filled: number) {
   return height + (height % 2)
 }
 
-function resize(filled: number) {
-  const height = suggestedHeight(filled)
-  return height > VIDEO_MAX_HEIGHT
-    ? `${height}px is past the ${VIDEO_MAX_HEIGHT}px cap, so film one view at a time`
-    : `set viewportHeight to ${height}`
-}
-
 // A view the camera cut off, which is worse than blank: the reader never sees
 // what the tour was filmed for.
 export function cutOffProblem(frame: Frame, content: ContentHeights) {
   const below = cutOff(frame, content)
-  return below > 0
-    ? `${below}px of app below the ${frame.height}px frame at its tallest; ${resize(content.tallest)}`
-    : undefined
+  if (below <= 0) {
+    return undefined
+  }
+  const height = suggestedHeight(content.tallest)
+  return `${below}px of app below the ${frame.height}px frame at its tallest; ${
+    height > VIDEO_MAX_HEIGHT
+      ? `the views need ${height}px, taller than the ${VIDEO_MAX_HEIGHT}px cap allows, so shorten them`
+      : `set viewportHeight to ${height}`
+  }`
+}
+
+// The frame that leaves just the caption strip under what the tour filled. A
+// centred dialog's bottom rises by half of any cut, so where one filled the
+// frame the cut is twice the excess, down to no lower than the views and the
+// drawer need.
+function lowered(frame: Frame, content: ContentHeights) {
+  const besideDialog = Math.max(
+    content.tallest,
+    Math.min(content.drawer, frame.height),
+  )
+  const blank = blankUnder(frame, content)
+  return content.overlayIsDialog &&
+    Math.min(content.overlay, frame.height) > besideDialog
+    ? `set viewportHeight to ${Math.max(
+        frame.height - 2 * (blank - CAPTION_STRIP_PX),
+        suggestedHeight(besideDialog),
+      )}, since the dialog that fills it rises by half of any cut`
+    : `set viewportHeight to ${suggestedHeight(filledHeight(frame, content))}`
 }
 
 // Not judged when every sample of the views was a stack (`tallest` is 0): a
@@ -86,7 +108,7 @@ export function cutOffProblem(frame: Frame, content: ContentHeights) {
 export function blankProblem(frame: Frame, content: ContentHeights) {
   const blank = blankUnder(frame, content)
   return content.tallest > 0 && blank > BLANK_MAX_PX
-    ? `${blank}px of page background under the tallest state, past the ${BLANK_MAX_PX}px allowed; ${resize(filledHeight(frame, content))}`
+    ? `${blank}px of page background under the tallest state, past the ${BLANK_MAX_PX}px allowed; ${lowered(frame, content)}`
     : undefined
 }
 
