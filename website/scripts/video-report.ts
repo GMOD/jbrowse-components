@@ -8,27 +8,20 @@
 // the frame that cut the graph in half, the display that never painted and the
 // step that took twenty seconds all leave a file that plays. The run is the only
 // place any of it is visible, and until this module the run said one line per
-// tour and left the reader to notice.
+// tour and left the reader to notice. Now it fails a tour on the frame
+// (video-frame-rules.ts) and on what it filmed that confuses, and reports the
+// rest.
 import { PENDING_DISPLAYS } from '@jbrowse/browser-test-utils'
 
+import {
+  blankProblem,
+  blankUnder,
+  cutOff,
+  cutOffProblem,
+} from './video-frame-rules.ts'
+
+import type { ContentHeights } from './video-frame-rules.ts'
 import type { Page } from 'puppeteer'
-
-// How much taller than the app the frame may be before the clip is mostly page
-// background. Generous, because a tour that ends on a menu closing wants room
-// the end state does not use.
-const SLACK_WARN_PX = 120
-
-export interface ContentHeights {
-  // the app's own height at the first frame, the last, and its tallest between
-  first: number
-  last: number
-  tallest: number
-  // how far an open drawer's content runs, at its longest. Kept apart from
-  // `tallest` because a drawer scrolls by design where a view does not: it can
-  // exceed the frame without anything being wrong, but it also means the blank
-  // under a short view is not slack the frame can give back.
-  drawer: number
-}
 
 export interface FilmedTour {
   name: string
@@ -96,11 +89,13 @@ const mb = (bytes: number) => `${(bytes / 1e6).toFixed(2)} MB`
 // rather than scattered through the log a tour at a time.
 function printFrames() {
   printReport(
-    `FRAMES (${filmed.length}) — the app's height at the first frame, its tallest, and the frame it was filmed in`,
+    `FRAMES (${filmed.length}) — the views' height at the first frame, the last and their tallest, what a drawer or an open dialog or menu reached, and the frame it was filmed in`,
     filmed.map(
       ({ name, frame, content, seconds, mp4Bytes }) =>
         `• ${name}: ${content.first}px → ${content.last}px, ${content.tallest}px tallest${
           content.drawer > 0 ? `, drawer ${content.drawer}px` : ''
+        }${
+          content.overlay > 0 ? `, dialog or menu to ${content.overlay}px` : ''
         }, in ${frame.width}×${frame.height} — ${seconds.toFixed(1)}s, ${mb(mp4Bytes)}`,
     ),
   )
@@ -112,36 +107,28 @@ export function printVideoSummary(failures: string[]) {
   }
   printFrames()
   const clipped = filmed
-    .filter(({ content, frame }) => content.tallest > frame.height)
-    .sort(
-      (a, b) =>
-        b.content.tallest -
-        b.frame.height -
-        (a.content.tallest - a.frame.height),
-    )
+    .filter(({ content, frame }) => cutOffProblem(frame, content))
+    .sort((a, b) => cutOff(b.frame, b.content) - cutOff(a.frame, a.content))
   if (clipped.length > 0) {
     printReport(
-      `CONTENT TALLER THAN THE FRAME (${clipped.length}) — the camera cut these off at some point in the tour; raise the spec's viewportHeight by about this much`,
+      `CONTENT TALLER THAN THE FRAME (${clipped.length}) — these FAIL the run: the camera cut the app off at some point in the tour`,
       clipped.map(
         ({ name, content, frame }) =>
-          `• ${name}: ${content.tallest - frame.height}px of app below the frame at its tallest`,
+          `• ${name}: ${cutOffProblem(frame, content)}`,
       ),
     )
   }
-  // What the frame is actually being asked for: the views, or a drawer beside
-  // them that has more to show than the frame holds. A drawer that overflows
-  // means there is no slack to give back, however short the views are.
-  const filled = ({ content, frame }: FilmedTour) =>
-    Math.max(content.tallest, Math.min(content.drawer, frame.height))
   const slack = filmed
-    .filter(tour => tour.frame.height - filled(tour) > SLACK_WARN_PX)
-    .sort((a, b) => b.frame.height - filled(b) - (a.frame.height - filled(a)))
+    .filter(({ content, frame }) => blankProblem(frame, content))
+    .sort(
+      (a, b) => blankUnder(b.frame, b.content) - blankUnder(a.frame, a.content),
+    )
   if (slack.length > 0) {
     printReport(
-      `PAGE BACKGROUND UNDER THE APP (${slack.length}) — the frame is taller than anything the tour reached; lower the spec's viewportHeight by about this much`,
+      `PAGE BACKGROUND UNDER THE APP (${slack.length}) — these FAIL the run: the frame is more than the caption strip taller than any view, drawer, dialog or menu the tour reached`,
       slack.map(
-        tour =>
-          `• ${tour.name}: ${tour.frame.height - filled(tour)}px of blank under the tallest state`,
+        ({ name, content, frame }) =>
+          `• ${name}: ${blankProblem(frame, content)}`,
       ),
     )
   }
@@ -168,7 +155,7 @@ export function printVideoSummary(failures: string[]) {
   const confusing = filmed.filter(tour => tour.confusing.length > 0)
   if (confusing.length > 0) {
     printReport(
-      `CONFUSING STATES ON CAMERA (${confusing.length}) — these FAIL the run: open the tour narrower, hide the lane, fix the launch, or close what the tour opened`,
+      `CONFUSING STATES ON CAMERA (${confusing.length}) — these FAIL the run: open the tour narrower, hide the lane, fix the launch, close what the tour opened, or close the view a launch came from`,
       confusing.flatMap(({ name, confusing: seen }) =>
         seen.map(([label, what]) => `• ${name}: ${what} after ${label}`),
       ),

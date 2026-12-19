@@ -29,7 +29,9 @@
 // filmed in against the height the app actually reached, the displays that had
 // not painted by the last frame, and the steps the camera sat through while
 // nothing moved. Nothing diffs a clip, so a run is the only place any of that is
-// visible.
+// visible. A frame that cuts the app off, a frame with more page background than
+// the caption strip needs, and a payoff with views stacked in one column fail
+// the tour (video-frame-rules.ts).
 //
 // TWO THINGS THIS DOES THAT A SCREENSHOT RUN DOES NOT, both because a film is
 // watched rather than glanced at:
@@ -74,6 +76,7 @@ import {
 } from './screenshot-page.ts'
 import { pinRenderer, waitForReady } from './screenshot-ready.ts'
 import { captionTrack, writeVtt } from './video-captions.ts'
+import { frameProblems, viewsInOneColumn } from './video-frame-rules.ts'
 import {
   injectOverlay,
   clickPulse,
@@ -98,6 +101,7 @@ import {
 import { externalClips, pastedTrackConfigs, videoSpecs } from './video-specs.ts'
 
 import type { Cue } from './video-captions.ts'
+import type { ViewBox } from './video-frame-rules.ts'
 import type { VideoSpec, VideoStep } from './video-specs.ts'
 import type { Page } from 'puppeteer'
 
@@ -326,6 +330,29 @@ async function confusingOnCamera(
   }, checks)
 }
 
+// The session's views as boxes, for the one-view-at-a-time check. Every
+// rendered container counts, on screen or scrolled past the edge, since a stack
+// scrolled to its lower view is still a stack.
+function viewBoxes(page: Page) {
+  return page.evaluate(() =>
+    Array.from(
+      document.querySelectorAll('[data-testid^="view-container-"]'),
+      el => {
+        const { left, right, top, bottom } = el.getBoundingClientRect()
+        return {
+          left,
+          right,
+          top,
+          bottom,
+          nested: !!el.parentElement?.closest(
+            '[data-testid^="view-container-"]',
+          ),
+        } satisfies ViewBox
+      },
+    ),
+  )
+}
+
 // A step, in whatever it gave the report to point at. `say` first because it is
 // the line the reader saw while the step was on screen.
 function describeStep(step: VideoStep) {
@@ -487,8 +514,8 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
   // What the app actually fills, at the start and at the end. A tour grows the
   // app (a launch adds a whole view), so one viewport has to serve both states
   // and neither number is guessable from the spec: too short clips the graph the
-  // tour was filmed for, too tall is a frame of page background. Reported rather
-  // than asserted (video-report.ts), because which way to trade is the author's.
+  // tour was filmed for, too tall is a frame of page background. Both fail the
+  // tour once it is filmed (video-frame-rules.ts).
   //
   // Off the view containers, never `documentElement.scrollHeight`: the app fills
   // the window and absorbs its own overflow in inner scroll containers, so the
@@ -528,6 +555,26 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
         ),
       ),
     )
+  // How low an open dialog's, menu's or popover's paper reaches. MUI keeps a
+  // paper inside the window, so this is room the frame is using: a tour sized
+  // to its dialog is not blank under a short app.
+  const overlayHeight = () =>
+    stage.evaluate(() =>
+      Math.round(
+        Math.max(
+          0,
+          ...Array.from(
+            document.querySelectorAll(
+              '.MuiDialog-paper, .MuiPopover-paper, .MuiMenu-paper',
+            ),
+            el => {
+              const rect = el.getBoundingClientRect()
+              return rect.height > 0 ? rect.bottom + window.scrollY : 0
+            },
+          ),
+        ),
+      ),
+    )
   const openedAt = await contentHeight()
   // Sampled after every step, not only at the ends: a tour that switches layouts
   // and switches back is at its tallest in the middle, and a first/last reading
@@ -535,6 +582,7 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
   // off the bottom.
   let tallest = openedAt
   let drawer = await drawerHeight()
+  let overlay = await overlayHeight()
   // Steps the camera stayed on for while the app was busy, which is what a
   // reader watches as a spinner. Named by what the step says or looks for, so
   // the report points at a line of the spec rather than at an index.
@@ -640,9 +688,20 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
         )) {
           confusing.push([describeStep(step), what])
         }
+        // One view at rest; side-by-side panes are one view to a column. The
+        // payoff is the poster's frame, so a launch tour closes the view it
+        // came from before its last line.
+        const stacked = viewsInOneColumn(await viewBoxes(stage))
+        if (stacked > 1) {
+          confusing.push([
+            describeStep(step),
+            `${stacked} views stacked in one column`,
+          ])
+        }
       }
       tallest = Math.max(tallest, await contentHeight())
       drawer = Math.max(drawer, await drawerHeight())
+      overlay = Math.max(overlay, await overlayHeight())
     }
     if (!cam.recording) {
       await cam.start()
@@ -660,6 +719,8 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
       `  content ${openedAt}px at the first frame, ${endedAt}px at the last, ` +
         `${tallest}px at its tallest${
           drawer > 0 ? `, drawer content ${drawer}px` : ''
+        }${
+          overlay > 0 ? `, a dialog or menu to ${overlay}px` : ''
         }, in a ${height}px frame`,
     )
     return {
@@ -669,7 +730,7 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
       // the cues are scaled onto the clip with.
       cues: captions.end(filmedMs()),
       filmedMs: cam.filmed,
-      content: { first: openedAt, last: endedAt, tallest, drawer },
+      content: { first: openedAt, last: endedAt, tallest, drawer, overlay },
       // Read here rather than after the encode: the tail is the last thing on
       // camera and the frame the poster comes from, and by the time ffmpeg has
       // run the page is closed.
@@ -1004,16 +1065,16 @@ async function main() {
             mp4Bytes: fs.statSync(mp4).size,
             posterBytes: fs.statSync(jpg).size,
           })
-          if (fatal !== undefined) {
+          const why = [
+            ...(fatal === undefined ? [] : [fatal.slice(0, 300)]),
+            ...filmed.confusing.map(
+              ([step, what]) => `filmed ${what} after "${step}"`,
+            ),
+            ...frameProblems(videoFrame(spec), filmed.content),
+          ]
+          if (why.length > 0) {
             failures.push(spec.name)
-            log(`${spec.name}: FAILED, ${fatal.slice(0, 300)}`)
-          } else if (filmed.confusing.length > 0) {
-            failures.push(spec.name)
-            log(
-              `${spec.name}: FAILED, filmed ${filmed.confusing
-                .map(([step, what]) => `${what} after "${step}"`)
-                .join('; ')}`,
-            )
+            log(`${spec.name}: FAILED, ${why.join('; ')}`)
           } else {
             await recordTourGraphRelease(page, spec.name, pluginRelease)
           }
