@@ -1342,7 +1342,9 @@ export const syntenyVideos: VideoSpec[] = [
         say: 'Close the alignment view',
         hold: 1600,
       },
-      { type: 'click', selector: CLOSE_VIEW },
+      // held 0: the synteny view's own close button moves up under the
+      // pointer, and the hover off it follows at once
+      { type: 'click', selector: CLOSE_VIEW, hold: 0 },
       { type: 'hover', selector: WORDMARK, hold: 0 },
       { type: 'waitForAppSettled', timeout: 180000 },
       {
