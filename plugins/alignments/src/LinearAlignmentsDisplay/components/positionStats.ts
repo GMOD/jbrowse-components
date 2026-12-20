@@ -12,13 +12,14 @@ import { countedEventsOf } from '../../shared/drawnReads.ts'
 import { modTooltipEntriesAt } from '../../shared/modTooltipIndex.ts'
 import { interbaseTypeName } from '../../shared/types.ts'
 import { interbaseRangeEnds } from '../../shared/uploadTypes.ts'
-import { getOrCreate } from '../../shared/util.ts'
+import { derivedFrom, getOrCreate } from '../../shared/util.ts'
 import { accumulateLength, toLengthStats } from './lengthStats.ts'
 
 import type {
   SampleEvents,
   WorkerPileupData,
 } from '../../RenderAlignmentDataRPC/types'
+import type { DerivedCache } from '../../shared/util.ts'
 import type { LengthAccumulator } from './lengthStats.ts'
 import type {
   CoverageRowsBin,
@@ -116,19 +117,14 @@ function collectInterbaseStats(position: number, data: SampleEvents) {
  * is about deletions only and because an intron is exactly the long span that
  * would keep the bound loose for every deletion beside it.
  *
- * Built per call, with no cache. It used to be memoized in a `WeakMap` keyed on
- * `gapPositions`, which was the wrong shape twice over: the array it actually
- * indexes is `positions` below — allocated HERE, so the WeakMap entry was keyed
- * on one array and holding an index over another, and it could never be hit again
- * once that temporary was collected. What made it look like it worked is that
- * `gapPositions` outlives the call, so the entry stayed reachable while being
- * dead weight.
- *
- * The cost of dropping it is one pass over the gaps per hover, which is bounded
- * by DELETIONS in the block rather than by mismatches — orders of magnitude
- * smaller than the arrays the mismatch path cared about. If this ever shows up in
- * a trace, the fix is to have the worker ship the three arrays beside the sorted
- * gaps, not to reintroduce a side table keyed on an array it does not describe.
+ * Memoized on the worker's `gapPositions`, the array it is built from (with
+ * `gapTypes`, shipped beside it and checked on the hit), so a coverage hover
+ * sorts the block's deletions once per fetch rather than once per pointer move
+ * (6.6 ms a hover at 200k deletions). An earlier memo was keyed on
+ * `gapPositions` while indexing a temporary it allocated, so it could never be
+ * hit; this one holds what it describes, three arrays of the block's DELETIONS
+ * (12 bytes each), freed with the fetch. Shipping them from the worker beside
+ * the sorted gaps would drop even that.
  */
 interface DeletionSpanIndex {
   starts: Uint32Array
@@ -136,7 +132,19 @@ interface DeletionSpanIndex {
   maxEndSoFar: Uint32Array
 }
 
+const deletionSpanIndexes: DerivedCache<Uint32Array, DeletionSpanIndex> =
+  new WeakMap()
+
 function deletionSpanIndex(gapPositions: Uint32Array, gapTypes: Uint8Array) {
+  return derivedFrom(deletionSpanIndexes, gapPositions, gapTypes, () =>
+    buildDeletionSpanIndex(gapPositions, gapTypes),
+  )
+}
+
+function buildDeletionSpanIndex(
+  gapPositions: Uint32Array,
+  gapTypes: Uint8Array,
+): DeletionSpanIndex {
   const n = Math.floor(gapPositions.length / 2)
   let deletions = 0
   for (let i = 0; i < n; i++) {
@@ -154,8 +162,6 @@ function deletionSpanIndex(gapPositions: Uint32Array, gapTypes: Uint8Array) {
       w++
     }
   }
-  // `positionOrder`, not `positionIndexFor`: this owns `positions`, so there is
-  // nothing for a memo to be keyed on that would outlive the call.
   const { order, sorted } = positionOrder(positions)
   const ends = new Uint32Array(deletions)
   const maxEndSoFar = new Uint32Array(deletions)
@@ -168,7 +174,7 @@ function deletionSpanIndex(gapPositions: Uint32Array, gapTypes: Uint8Array) {
     }
     maxEndSoFar[k] = running
   }
-  return { starts: sorted, ends, maxEndSoFar } satisfies DeletionSpanIndex
+  return { starts: sorted, ends, maxEndSoFar }
 }
 
 // Length stats for the deletions (gapTypes 0, as opposed to skips) spanning

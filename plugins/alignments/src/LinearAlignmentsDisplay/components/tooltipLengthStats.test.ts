@@ -1,3 +1,5 @@
+import { positionOrder } from '@jbrowse/alignments-core'
+
 import {
   INTERBASE_HARDCLIP,
   INTERBASE_INSERTION,
@@ -6,6 +8,12 @@ import {
 import { getInterbaseBin, getCoverageBin } from './positionStats.ts'
 
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types.ts'
+
+// Counted, to show the deletion index sorts once per fetch.
+jest.mock('@jbrowse/alignments-core', () => {
+  const actual = jest.requireActual('@jbrowse/alignments-core')
+  return { ...actual, positionOrder: jest.fn(actual.positionOrder) }
+})
 
 // Coverage-only baseline; each test layers on the interbase/gap arrays it needs.
 //
@@ -178,4 +186,19 @@ describe('tooltip bin length stats', () => {
   test('a position with no interbase events has no interbase bin', () => {
     expect(getInterbaseBin(100, makeRpcData())).toBeUndefined()
   })
+})
+
+// The deletion index is built once per fetched gap array, not per hover.
+test('a second coverage hover over the same fetch reuses the deletion index', () => {
+  const spy = jest.mocked(positionOrder)
+  spy.mockClear()
+  const data = makeRpcData({
+    gapPositions: new Uint32Array([95, 105, 98, 102]),
+    gapTypes: new Uint8Array([0, 0]),
+  })
+  expect(getCoverageBin(100, data)?.deletions?.count).toBe(2)
+  expect(getCoverageBin(103, data)?.deletions?.count).toBe(1)
+  expect(spy).toHaveBeenCalledTimes(1)
+  getCoverageBin(100, { ...data, gapPositions: new Uint32Array([95, 105]) })
+  expect(spy).toHaveBeenCalledTimes(2)
 })

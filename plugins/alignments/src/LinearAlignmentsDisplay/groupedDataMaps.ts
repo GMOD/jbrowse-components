@@ -7,7 +7,7 @@ import {
   mergeJunctions,
   stripJunctionKeys,
 } from '../features/junctions/junctions.ts'
-import { getOrCreate } from '../shared/util.ts'
+import { derivedFrom, getOrCreate } from '../shared/util.ts'
 
 import type {
   GroupedAlignmentsResult,
@@ -21,6 +21,7 @@ import type {
 import type { InsertSizeBand } from '../shared/insertSizeStats.ts'
 import type { ReadSlot } from '../shared/readSlot.ts'
 import type { JunctionFilter } from '../shared/types.ts'
+import type { DerivedCache } from '../shared/util.ts'
 import type { JunctionsPlacement } from './constants.ts'
 import type { GroupId } from '@jbrowse/core/util/groupKeys'
 
@@ -241,7 +242,7 @@ export function buildRawDataByGroup(
   return out
 }
 
-const bandedCache = new WeakMap<object, { band: InsertSizeBand; out: object }>()
+const banded: DerivedCache<object, object> = new WeakMap()
 
 /**
  * `byGroup` with `band`, `normalInsertSize`'s pinned cut points, in place of
@@ -264,25 +265,18 @@ export function withInsertSizeBand<
   if (!band) {
     return byGroup
   }
-  const memo = <V extends object>(input: object, make: () => V): V => {
-    const hit = bandedCache.get(input)
-    if (hit?.band === band) {
-      return hit.out as V
-    }
-    const out = make()
-    bandedCache.set(input, { band, out })
-    return out
-  }
+  const stamp = <V extends object>(input: object, make: () => V) =>
+    derivedFrom(banded, input, band, make) as V
   return new Map(
     [...byGroup].map(([key, map]) => [
       key,
-      memo(
+      stamp(
         map,
         () =>
           new Map(
             [...map].map(([idx, data]) => [
               idx,
-              memo(data, () => ({ ...data, insertSizeStats: band })),
+              stamp(data, () => ({ ...data, insertSizeStats: band })),
             ]),
           ),
       ),
@@ -308,19 +302,14 @@ export interface ReadIdIndex {
 
 // Each region's read ids, built once per fetched `readKeys`: a rebuild of the
 // index for another region landing or a lane hidden spells no id again.
-const readIdsCache = new WeakMap<
+const readIds: DerivedCache<
   WorkerPileupData['readKeys'],
   (string | undefined)[]
->()
+> = new WeakMap()
 function readIdsOf(data: WorkerPileupData) {
-  let ids = readIdsCache.get(data.readKeys)
-  if (!ids) {
-    ids = Array.from({ length: data.readKeys.length }, (_, i) =>
-      readIdAt(data, i),
-    )
-    readIdsCache.set(data.readKeys, ids)
-  }
-  return ids
+  return derivedFrom(readIds, data.readKeys, undefined, () =>
+    Array.from({ length: data.readKeys.length }, (_, i) => readIdAt(data, i)),
+  )
 }
 
 // Hidden lanes drop here for `buildRawDataByGroup`'s reason plus one of its own:

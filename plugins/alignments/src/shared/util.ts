@@ -150,6 +150,35 @@ export function getOrCreate<K, V>(
   return value
 }
 
+/**
+ * A cache of values derived from an object, each kept while the object lives
+ * and rebuilt when the one other input it was made with changes identity.
+ */
+export type DerivedCache<K extends object, V> = WeakMap<
+  K,
+  { dep: unknown; value: V }
+>
+
+/**
+ * `make()`, memoized on `key` and `dep` by identity: the fetched arrays and
+ * laid-out maps the main thread derives from are never mutated, so a value
+ * made from them stays right for as long as they live. Freed with `key`.
+ */
+export function derivedFrom<K extends object, V>(
+  cache: DerivedCache<K, V>,
+  key: K,
+  dep: unknown,
+  make: () => V,
+): V {
+  const hit = cache.get(key)
+  if (hit && hit.dep === dep) {
+    return hit.value
+  }
+  const value = make()
+  cache.set(key, { dep, value })
+  return value
+}
+
 export interface SamHeaderLine {
   tag: string
   data: { tag: string; value: string }[]

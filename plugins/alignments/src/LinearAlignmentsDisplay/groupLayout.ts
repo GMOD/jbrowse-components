@@ -3,6 +3,7 @@ import {
   pileupLayoutMaxY,
   withoutLayout,
 } from '../RenderAlignmentDataRPC/sortLayout.ts'
+import { derivedFrom } from '../shared/util.ts'
 import {
   buildCollapsedPileupMap,
   collapsedLayoutMaxY,
@@ -26,6 +27,7 @@ import type {
   LayoutOrder,
   SortColumn,
 } from '../shared/types.ts'
+import type { DerivedCache } from '../shared/util.ts'
 import type { BakedColorScale } from './bakedColorScale.ts'
 import type { ReadColorOpts } from './colorUtils.ts'
 import type { AlignmentsUnit } from './constants.ts'
@@ -309,26 +311,24 @@ export function applyReadColorsByGroup(
 ): ColoredByGroup {
   const out: ColoredByGroup = new Map()
   for (const [key, map] of byGroup) {
-    const hit = bakedLanes.get(map)
-    if (hit?.ctx === ctx) {
-      out.set(key, hit.out)
-    } else {
-      const baked = overlayReadColorCategories(
-        overlayReadFillColors(map, ctx.colorField, ctx.bakedScale),
-        ctx.bodyColorKind,
-        ctx.readColorOpts,
-      )
-      bakedLanes.set(map, { ctx, out: baked })
-      out.set(key, baked)
-    }
+    out.set(
+      key,
+      derivedFrom(bakedLanes, map, ctx, () =>
+        overlayReadColorCategories(
+          overlayReadFillColors(map, ctx.colorField, ctx.bakedScale),
+          ctx.bodyColorKind,
+          ctx.readColorOpts,
+        ),
+      ),
+    )
   }
   return out
 }
 
-const bakedLanes = new WeakMap<
+const bakedLanes: DerivedCache<
   Map<number, LaidOutPileupData>,
-  { ctx: ReadColorContext; out: Map<number, PileupDataResult> }
->()
+  Map<number, PileupDataResult>
+> = new WeakMap()
 
 // Lay out each group independently so one dense group can't starve the rest:
 // every group runs the existing single/multi-region layout over just its own
