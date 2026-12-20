@@ -26,6 +26,7 @@
     "package:win": "pnpm build && node scripts/package.ts --win",
     "package:linux:no-installer": "pnpm build && node scripts/package.ts --linux --phase app",
     "package:win:no-installer": "pnpm build && node scripts/package.ts --win --phase app",
+    "package:mac:no-installer": "pnpm build && node scripts/package.ts --mac --phase app",
     "release-electron:linux": "pnpm package:linux && node scripts/publish.ts --linux --publish",
     "release-electron:mac": "pnpm package:mac && node scripts/publish.ts --mac --publish",
     "package:win:installer": "node scripts/package.ts --win --phase installer",
@@ -46,6 +47,7 @@
     "test:e2e:ci": "pnpm package:linux:no-installer && pnpm test:e2e:headless",
     "test:e2e:build:win": "pnpm package:win:no-installer && pnpm test:e2e",
     "test:e2e:ci:win": "pnpm package:win:no-installer && pnpm test:e2e:headless:win",
+    "test:e2e:ci:mac": "pnpm package:mac:no-installer && node test/e2e.ts --headless",
     "screenshots": "node test/screenshots.ts",
     "screenshots:headless": "xvfb-run --auto-servernum -s \"-screen 0 1920x1200x24\" node test/screenshots.ts --headless",
     "screenshots:build": "pnpm package:linux:no-installer && pnpm screenshots:headless"

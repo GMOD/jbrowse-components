@@ -907,6 +907,41 @@ jobs:
           NO_MINIMIZE: true
           GENERATE_SOURCEMAP: 'false'
 
+  macos_electron_e2e:
+    name: macOS Electron E2E Tests
+    # The universal (x64 + arm64) app is otherwise only packaged by release.yml
+    # on a tag, so a break in the mac packaging or the merge surfaced as a
+    # failed release. Unsigned: with APPLE_ID unset packager ad-hoc signs and
+    # mac.ts stops at `--phase app`, before notarization and the DMG. Main only
+    # and Typecheck only, for the reasons on the Windows job. No xvfb: a macOS
+    # runner has a window server.
+    needs: [typecheck]
+    if:
+      ${{ !contains(github.event.head_commit.message, '[update docs only]') &&
+      github.ref == 'refs/heads/main' }}
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      # Same order as release.yml's buildmac: pnpm install runs after the brew
+      # native build deps so native modules rebuild against them.
+      - uses: ./.github/actions/setup
+        with:
+          install: 'false'
+      - name: Install build dependencies
+        run: |
+          brew install pkg-config cairo pango libpng jpeg giflib librsvg
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build and test Electron on macOS
+        run: pnpm test:e2e:ci:mac
+        working-directory: products/jbrowse-desktop
+        env:
+          NO_MINIMIZE: true
+          GENERATE_SOURCEMAP: 'false'
+
   linux_electron_e2e:
     name: Linux Electron E2E Tests
     # Unlike the Windows job above, this one runs on every branch, so a desktop
