@@ -12,7 +12,7 @@ import type { ColorSchemeName } from './colorSchemes.ts'
 import type { FieldPredicate } from './fieldPredicateType.ts'
 import type { ShapeName } from './shapeNameList.ts'
 import type { AggregateOpName } from './stepOutputs.ts'
-import type { JunctionRecord } from './svAlt.ts'
+import type { JunctionRecord } from './junctionTypes.ts'
 
 /**
  * #api

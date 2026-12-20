@@ -3,6 +3,7 @@ import { firstNumericInfo, spanningInfoEnd } from '@jbrowse/add-track-core'
 
 import type { Feature } from './simpleFeature.ts'
 import type { Breakend } from '@gmod/vcf'
+import type { JunctionEnd, JunctionRecord } from './junctionTypes.ts'
 
 export const SV_SYMBOLIC_ALLELES = [
   '<TRA',
@@ -347,17 +348,6 @@ export function readTranslocationMate(info: {
   }
 }
 
-/**
- * One end of a junction: the base beside the join on the side this end keeps,
- * 0-based.
- */
-export interface JunctionEnd {
-  refName: string
-  pos: number
-  /** which way the sequence this end keeps runs from it: 1 right, -1 left, 0 unknown */
-  keeps: number
-}
-
 // A BEDPE strand names the side of the block the junction is on: `+` its end,
 // so the block keeps the sequence to its left.
 function keepsOf(mateDirection: unknown, strand: unknown) {
@@ -482,35 +472,6 @@ export function junctionEnds(
 
 /**
  * #api
- * A record a display shows that names a junction: its id and span, which a
- * click resolves the full record by, and its two ends as `junctionEnds` reads
- * them, refNames as the file spells them. One shape from the worker that reads
- * it to whatever draws the junction across views.
- */
-export interface JunctionRecord {
-  id: string
-  refName: string
-  start: number
-  end: number
-  name?: string
-  own: JunctionEnd
-  mate: JunctionEnd
-}
-
-/**
- * #api
- * The capability a display offers views that draw its junctions across
- * panels, such as the breakpoint split view: the junction-bearing records it
- * shows now, after its own filters, hidden sections and keys. A display
- * implementing it declares `satisfies JunctionSource` on its getter's host;
- * a reader declares it `Partial` on the displays it reads.
- */
-export interface JunctionSource {
-  readonly junctionRecords: readonly JunctionRecord[]
-}
-
-/**
- * #api
  * Whether a record with this `mate` and `ALT` can name another end, read
  * without parsing either: a paired adapter's `mate`, or a symbolic or
  * breakend first ALT. False means `junctionEnds` answers undefined.
@@ -544,3 +505,9 @@ export function junctionRecordOf(feature: Feature): JunctionRecord | undefined {
     ...ends,
   }
 }
+
+export type {
+  JunctionEnd,
+  JunctionRecord,
+  JunctionSource,
+} from './junctionTypes.ts'
