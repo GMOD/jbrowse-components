@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 
-import { LoadingEllipses } from '@jbrowse/core/ui'
+import { EmptySourceTypeProvider, LoadingEllipses } from '@jbrowse/core/ui'
 import { ConfigurationEditor } from '@jbrowse/plugin-config'
 import { observer } from 'mobx-react'
 
@@ -20,9 +20,13 @@ const ConfigureConnection = observer(function ConfigureConnection({
     connectionType.configEditorComponent ?? ConfigurationEditor
 
   return (
-    <Suspense fallback={<LoadingEllipses />}>
-      <ConfigEditorComponent model={{ target: model }} />
-    </Suspense>
+    // a connection's location is almost always a url (a hub.txt, a data
+    // directory), and the add widget starts it empty
+    <EmptySourceTypeProvider value="url">
+      <Suspense fallback={<LoadingEllipses />}>
+        <ConfigEditorComponent model={{ target: model }} />
+      </Suspense>
+    </EmptySourceTypeProvider>
   )
 })
 

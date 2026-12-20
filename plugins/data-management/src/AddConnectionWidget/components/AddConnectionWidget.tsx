@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 
+import { fileLocationSlots, readConfObject } from '@jbrowse/core/configuration'
 import {
   getEnv,
   getSession,
@@ -15,6 +16,7 @@ import { observer } from 'mobx-react'
 import ConfigureConnection from './ConfigureConnection.tsx'
 import ConnectionTypeSelect from './ConnectionTypeSelect.tsx'
 
+import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { BaseConnectionConfigModel } from '@jbrowse/core/pluggableElementTypes/models/baseConnectionConfig'
 import type { SessionWithConnectionEditing, Widget } from '@jbrowse/core/util'
 
@@ -51,6 +53,35 @@ async function deleteIfFirstConnectFails(
   }
 }
 
+// The schema defaults are placeholders ('nameOfConnection', a mysite.com
+// url) that a config.json may rely on, so they stay; the form starts blank
+// instead, and Connect waits for a name and every required location
+function requiredLocations(conf: AnyConfigurationModel) {
+  return fileLocationSlots(conf).filter(
+    ({ slot }) => slot.type === 'fileLocation',
+  )
+}
+
+function isFilled(location: unknown, placeholder: unknown) {
+  const loc = location as { uri?: string; localPath?: string }
+  const uri = loc.uri ?? loc.localPath
+  return (
+    uri === undefined ||
+    (uri.trim() !== '' && uri !== (placeholder as { uri?: string }).uri)
+  )
+}
+
+function isReadyToConnect(conf: AnyConfigurationModel) {
+  const name = `${readConfObject(conf, 'name') ?? ''}`.trim()
+  return (
+    name !== '' &&
+    name !== 'nameOfConnection' &&
+    requiredLocations(conf).every(({ slot }) =>
+      isFilled(slot.value, slot.defaultValue),
+    )
+  )
+}
+
 const AddConnectionWidget = observer(function AddConnectionWidget({
   model,
 }: {
@@ -68,10 +99,16 @@ const AddConnectionWidget = observer(function AddConnectionWidget({
   )
 
   // useMemo is needed for react@18+mobx-react@9, previous code called configSchema.create directly in a setConfigModel useState hook setter but this caused infinite loop
-  const configModel = useMemo(
-    () => connectionType.configSchema.create({ connectionId }, getEnv(model)),
-    [connectionId, connectionType, model],
-  )
+  const configModel = useMemo(() => {
+    const conf = connectionType.configSchema.create(
+      { connectionId, name: '' },
+      getEnv(model),
+    )
+    for (const { slot } of requiredLocations(conf)) {
+      slot.set({ uri: '', locationType: 'UriLocation' })
+    }
+    return conf
+  }, [connectionId, connectionType, model])
 
   const isLastStep = activeStep === steps.length - 1
 
@@ -132,6 +169,7 @@ const AddConnectionWidget = observer(function AddConnectionWidget({
                 <Button
                   variant="contained"
                   color="primary"
+                  disabled={isLastStep && !isReadyToConnect(configModel)}
                   onClick={() => {
                     handleNext()
                   }}

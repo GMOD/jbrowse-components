@@ -1,3 +1,5 @@
+import '@testing-library/jest-dom'
+
 import { ThemeProvider } from '@emotion/react'
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { createTestSession } from '@jbrowse/web/testUtils'
@@ -89,34 +91,63 @@ type bigWig
     findByText,
     getAllByRole,
     findAllByText,
-    findByDisplayValue,
+    findByLabelText,
   } = renderWidget()
   expect(session.connections.length).toBe(0)
   await user.click(getAllByRole('combobox')[0]!)
   const ucscTrackHubSelection = await findAllByText('UCSC Track Hub')
   await user.click(ucscTrackHubSelection.at(-1)!)
   await user.click(await findByText('Next'))
+  await user.type(await findByLabelText('name'), 'Test UCSC connection name')
   await user.type(
-    await findByDisplayValue('nameOfConnection'),
-    'Test UCSC connection name',
-  )
-  await user.type(
-    await findByDisplayValue('https://mysite.com/path/to/hub.txt'),
+    await findByLabelText('Enter URL'),
     'https://test.com/hub.txt',
   )
   await user.click(await findByText('Connect'))
   expect(session.sessionConnections.length).toBe(1)
 }, 20000)
 
-test('a hub that cannot be read is not kept', async () => {
-  jest.spyOn(console, 'error').mockImplementation(() => {})
-  jest.spyOn(global, 'fetch').mockRejectedValue(new Error('hub is down'))
-
-  const { session, user, findByText, getAllByRole, findAllByText } =
+// the schema defaults are placeholders, so the form starts blank and Connect
+// waits for a name and a hub url rather than submitting 'nameOfConnection'
+test('Connect waits for a name and a location', async () => {
+  const { user, findByText, getAllByRole, findAllByText, findByLabelText } =
     renderWidget()
   await user.click(getAllByRole('combobox')[0]!)
   await user.click((await findAllByText('UCSC Track Hub')).at(-1)!)
   await user.click(await findByText('Next'))
+  const connect = (await findByText('Connect')).closest('button')!
+  expect(await findByLabelText('name')).toHaveValue('')
+  expect(await findByLabelText('Enter URL')).toHaveValue('')
+  expect(connect).toBeDisabled()
+  await user.type(await findByLabelText('name'), 'My hub')
+  expect(connect).toBeDisabled()
+  await user.type(
+    await findByLabelText('Enter URL'),
+    'https://test.com/hub.txt',
+  )
+  expect(connect).toBeEnabled()
+}, 20000)
+
+test('a hub that cannot be read is not kept', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {})
+  jest.spyOn(global, 'fetch').mockRejectedValue(new Error('hub is down'))
+
+  const {
+    session,
+    user,
+    findByText,
+    getAllByRole,
+    findAllByText,
+    findByLabelText,
+  } = renderWidget()
+  await user.click(getAllByRole('combobox')[0]!)
+  await user.click((await findAllByText('UCSC Track Hub')).at(-1)!)
+  await user.click(await findByText('Next'))
+  await user.type(await findByLabelText('name'), 'Down hub')
+  await user.type(
+    await findByLabelText('Enter URL'),
+    'https://test.com/hub.txt',
+  )
   await user.click(await findByText('Connect'))
 
   await waitFor(() => {
@@ -163,19 +194,16 @@ type bigWig
     findByText,
     getAllByRole,
     findAllByText,
-    findByDisplayValue,
+    findByLabelText,
   } = renderWidget()
   expect(session.assemblyManager.get('newAssembly')).toBeUndefined()
   await user.click(getAllByRole('combobox')[0]!)
   const ucscTrackHubSelection = await findAllByText('UCSC Track Hub')
   await user.click(ucscTrackHubSelection.at(-1)!)
   await user.click(await findByText('Next'))
+  await user.type(await findByLabelText('name'), 'Multi-genome connection')
   await user.type(
-    await findByDisplayValue('nameOfConnection'),
-    'Multi-genome connection',
-  )
-  await user.type(
-    await findByDisplayValue('https://mysite.com/path/to/hub.txt'),
+    await findByLabelText('Enter URL'),
     'https://test.com/hub.txt',
   )
   await user.click(await findByText('Connect'))
@@ -209,7 +237,7 @@ test('can handle a custom JBrowse 1 data directory URL', async () => {
     getAllByRole,
     findByText,
     findByPlaceholderText,
-    findByDisplayValue,
+    findByLabelText,
     user,
     session,
   } = renderWidget()
@@ -217,9 +245,9 @@ test('can handle a custom JBrowse 1 data directory URL', async () => {
   await user.click(getAllByRole('combobox')[0]!)
   await user.click(await findByText('JBrowse 1 Data'))
   await user.click(await findByText('Next'))
-  await user.type(await findByDisplayValue('nameOfConnection'), 'testing')
+  await user.type(await findByLabelText('name'), 'testing')
   await user.type(
-    await findByDisplayValue('https://mysite.com/jbrowse/data/'),
+    await findByLabelText('Enter URL'),
     'https://test.com/jbrowse/data/',
   )
   await user.type(await findByPlaceholderText('add new'), 'volMyt1')
