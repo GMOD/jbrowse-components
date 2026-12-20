@@ -43,7 +43,7 @@ const HGSVC3_SV_TRACK = {
   assemblyNames: ['hg38'],
   adapter: {
     type: 'VcfTabixAdapter',
-    uri: 'https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz',
+    uri: 'https://jbrowse.org/demos/cnv1000g/hgsvc3/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz',
   },
 }
 

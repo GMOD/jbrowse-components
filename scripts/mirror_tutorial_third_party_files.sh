@@ -33,6 +33,24 @@ files=(
   # population_cnv.md: HGSVC3's insertion and deletion calls
   "$hgsvc3 cnv1000g/hgsvc3/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz"
   "$hgsvc3.tbi cnv1000g/hgsvc3/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz.tbi"
+  # test_data/config_demo.json: the HGSVC3, vamos and 1000G phase 3 callsets
+  # its 1000 Genomes tracks stream (the GRCh38 SV calls are the entry above)
+  "$ebi/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz hgsvc3/variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz"
+  "$ebi/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi hgsvc3/variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi"
+  "$ebi/HGSVC3/release/Variant_Calls/1.0/T2T-CHM13/variants_T2T-CHM13_indel_insdel_alt_HGSVC2024v1.0.vcf.gz hgsvc3/variants_T2T-CHM13_indel_insdel_alt_HGSVC2024v1.0.vcf.gz"
+  "$ebi/HGSVC3/release/Variant_Calls/1.0/T2T-CHM13/variants_T2T-CHM13_indel_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi hgsvc3/variants_T2T-CHM13_indel_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi"
+  "$ebi/HGSVC3/release/Variant_Calls/1.0/T2T-CHM13/variants_T2T-CHM13_snv_snv_alt_HGSVC2024v1.0.vcf.gz hgsvc3/variants_T2T-CHM13_snv_snv_alt_HGSVC2024v1.0.vcf.gz"
+  "$ebi/HGSVC3/release/Variant_Calls/1.0/T2T-CHM13/variants_T2T-CHM13_snv_snv_alt_HGSVC2024v1.0.vcf.gz.tbi hgsvc3/variants_T2T-CHM13_snv_snv_alt_HGSVC2024v1.0.vcf.gz.tbi"
+  "$ebi/HGSVC3/release/Variant_Calls/1.0/T2T-CHM13/variants_T2T-CHM13_sv_insdel_sym_HGSVC2024v1.0.vcf.gz hgsvc3/variants_T2T-CHM13_sv_insdel_sym_HGSVC2024v1.0.vcf.gz"
+  "$ebi/HGSVC3/release/Variant_Calls/1.0/T2T-CHM13/variants_T2T-CHM13_sv_insdel_sym_HGSVC2024v1.0.vcf.gz.tbi hgsvc3/variants_T2T-CHM13_sv_insdel_sym_HGSVC2024v1.0.vcf.gz.tbi"
+  "$ebi/HGSVC3/release/Variant_Calls/1.0/T2T-CHM13/variants_T2T-CHM13_sv_inv_sym_HGSVC2024v1.0.vcf.gz hgsvc3/variants_T2T-CHM13_sv_inv_sym_HGSVC2024v1.0.vcf.gz"
+  "$ebi/HGSVC3/release/Variant_Calls/1.0/T2T-CHM13/variants_T2T-CHM13_sv_inv_sym_HGSVC2024v1.0.vcf.gz.tbi hgsvc3/variants_T2T-CHM13_sv_inv_sym_HGSVC2024v1.0.vcf.gz.tbi"
+  "$ebi/HGSVC3/working/20240829_vamos_vntr/vamos.VNTR.q-0.1.CHM13_anotations.vcf.gz hgsvc3/vamos.VNTR.q-0.1.CHM13_anotations.vcf.gz"
+  "$ebi/HGSVC3/working/20240829_vamos_vntr/vamos.VNTR.q-0.1.CHM13_anotations.vcf.gz.tbi hgsvc3/vamos.VNTR.q-0.1.CHM13_anotations.vcf.gz.tbi"
+  "$ebi/1000G_2504_high_coverage/working/20201028_3202_phased/CCDG_14151_B01_GRM_WGS_2020-08-05_chr1.filtered.shapeit2-duohmm-phased.vcf.gz 1000g/CCDG_14151_B01_GRM_WGS_2020-08-05_chr1.filtered.shapeit2-duohmm-phased.vcf.gz"
+  "$ebi/1000G_2504_high_coverage/working/20201028_3202_phased/CCDG_14151_B01_GRM_WGS_2020-08-05_chr1.filtered.shapeit2-duohmm-phased.vcf.gz.tbi 1000g/CCDG_14151_B01_GRM_WGS_2020-08-05_chr1.filtered.shapeit2-duohmm-phased.vcf.gz.tbi"
+  "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase3/integrated_sv_map/supporting/GRCh38_positions/ALL.wgs.mergedSV.v8.20130502.svs.genotypes.GRCh38.vcf.gz 1000g/ALL.wgs.mergedSV.v8.20130502.svs.genotypes.GRCh38.vcf.gz"
+  "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase3/integrated_sv_map/supporting/GRCh38_positions/ALL.wgs.mergedSV.v8.20130502.svs.genotypes.GRCh38.vcf.gz.tbi 1000g/ALL.wgs.mergedSV.v8.20130502.svs.genotypes.GRCh38.vcf.gz.tbi"
   # hic_structural_variants.md: ENCODE's GM12878 Arrowhead domains
   "https://encode-public.s3.amazonaws.com/2021/10/28/467750ae-7aab-47b0-a304-dc5f8dff89f7/ENCFF301CUL.bedpe.gz hic/ENCFF301CUL.bedpe.gz"
   # cancer_sv.md: the COLO829 multi-platform truth set (Valle-Inclán 2022)
