@@ -138,7 +138,9 @@ export async function navToMultiLevelBreak({
   // with no panel still passes its turn on.
   let turned = false
   const panels = chain.flatMap(stop => {
-    turned = turned !== (stop.flip === true)
+    if (stop.flip === true) {
+      turned = !turned
+    }
     const refName = canonical(stop.refName)
     const region = assembly.getRegionForRefName(refName)
     return region
