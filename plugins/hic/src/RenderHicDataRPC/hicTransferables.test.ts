@@ -5,7 +5,6 @@ import { executeRenderHicData } from './executeRenderHicData.ts'
 
 import type { MultiRegionContacts } from '../HicAdapter/HicAdapter.ts'
 import type { HicColorField } from '../LinearHicDisplay/hicColorConfigSchema.ts'
-import type { HicDataResult } from './types.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { RpcResult } from '@jbrowse/core/util/librpc'
 
