@@ -1,3 +1,5 @@
+import { lowerBound, upperBound } from '@jbrowse/core/util/binarySearch'
+
 import {
   LABEL_PADDING_PX,
   renderedTextWidth,
@@ -120,34 +122,6 @@ export function keptOverhangWidthPx(
     keepName ? widths.name : 0,
     keepDescription ? widths.description : 0,
   )
-}
-
-function lowerBound(sorted: number[], x: number) {
-  let lo = 0
-  let hi = sorted.length
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (sorted[mid]! < x) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return lo
-}
-
-function upperBound(sorted: number[], x: number) {
-  let lo = 0
-  let hi = sorted.length
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (sorted[mid]! > x) {
-      hi = mid
-    } else {
-      lo = mid + 1
-    }
-  }
-  return lo
 }
 
 interface RoomSpan {

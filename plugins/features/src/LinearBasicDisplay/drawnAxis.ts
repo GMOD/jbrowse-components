@@ -1,3 +1,5 @@
+import { lowerBound, partitionPoint } from '@jbrowse/core/util/binarySearch'
+
 import { mergeSpans } from '../shared/mergeSpans.ts'
 
 interface RegionBounds {
@@ -41,17 +43,8 @@ export function drawnAxis(regions: Iterable<RegionBounds>): DrawnAxis {
     return genomic
   }
   const toDrawnBp = (bp: number) => {
-    let lo = 0
-    let hi = gaps.length
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1
-      if (gaps[mid]!.start < bp) {
-        lo = mid + 1
-      } else {
-        hi = mid
-      }
-    }
-    const gap = gaps[lo - 1]
+    const gap =
+      gaps[partitionPoint(0, gaps.length, i => gaps[i]!.start < bp) - 1]
     return gap
       ? bp - gap.hiddenBefore - (Math.min(bp, gap.end) - gap.start)
       : bp
@@ -63,17 +56,7 @@ export function drawnAxis(regions: Iterable<RegionBounds>): DrawnAxis {
 
 // How many seams lie strictly before `drawnBp`.
 function seamsBefore(seams: readonly number[], drawnBp: number) {
-  let lo = 0
-  let hi = seams.length
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (seams[mid]! < drawnBp) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return lo
+  return lowerBound(seams, drawnBp)
 }
 
 // The last seam at or before `drawnBp`, -Infinity when none is.
