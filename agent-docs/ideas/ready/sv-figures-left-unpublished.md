@@ -9,7 +9,6 @@ Reasons as of the 2026-12-02 reshoots. Re-shoot each before trusting its reason.
 
 ## The reshoot showed a defect
 
-- `rnaseq/junction_track`: a feature-track count "21" prints under the 1161 arc.
 - `gene_track_collapse_introns`: three isoforms draw under a "One isoform" chip,
   and the axis's "800" sits under the chip.
 - `cancer_sv/k562_fusion_inspector_all` and `_pair`: 12 css px clipped below the
@@ -19,9 +18,6 @@ Reasons as of the 2026-12-02 reshoots. Re-shoot each before trusting its reason.
 ## The reshoot carried an earlier unpublished change
 
 - `alignments_soft_clipped`
-- `display_settings_url_snapshot`
-- `pangenome_cactus/reads`
-- `protein/ccr5_delta32` and its combo
 
 ## Other
 
