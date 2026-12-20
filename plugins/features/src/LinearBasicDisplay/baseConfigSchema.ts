@@ -48,7 +48,7 @@ export default function baseConfigSchemaFactory(
        * `geneLike`, true for every gene, transcript and RNA type, the
        * `transcripts.types` and `containers.types`, and a top-level CDS.
        */
-      filter: fieldPredicateList(),
+      filter: fieldPredicateList({ expressions: true }),
       /**
        * #slot
        * The box hovering a feature opens, a [](/docs/config/featuretooltip)

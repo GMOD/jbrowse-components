@@ -1,5 +1,8 @@
 import PluginManager from '@jbrowse/core/PluginManager'
-import { getConfigurationSchemaDefinition } from '@jbrowse/core/configuration'
+import {
+  filterTakesExpressions,
+  getConfigurationSchemaDefinition,
+} from '@jbrowse/core/configuration'
 
 import corePlugins from '../corePlugins.ts'
 
@@ -19,6 +22,7 @@ const pluginManager = new PluginManager(
 
 test('only the displays that read filter publish it', () => {
   const publishing: string[] = []
+  const takingExpressions: string[] = []
   for (const element of pluginManager.getElementTypesInGroup('display')) {
     const { name, configSchema } = element as {
       name: string
@@ -33,6 +37,14 @@ test('only the displays that read filter publish it', () => {
       : undefined
     if (definition?.filter !== undefined) {
       publishing.push(name)
+      // the displays whose worker computes a `jexl:` entry; the rest refuse one
+      if (
+        filterTakesExpressions(
+          configSchema as Parameters<typeof filterTakesExpressions>[0],
+        )
+      ) {
+        takingExpressions.push(name)
+      }
     }
   }
   expect(publishing.sort()).toEqual([
@@ -40,6 +52,13 @@ test('only the displays that read filter publish it', () => {
     'LinearAlignmentsDisplay',
     'LinearBasicDisplay',
     'LinearHicDisplay',
+    'LinearManhattanDisplay',
+    'LinearMarkDisplay',
+    'LinearMultiRowFeatureDisplay',
+    'LinearVariantDisplay',
+  ])
+  expect(takingExpressions.sort()).toEqual([
+    'LinearBasicDisplay',
     'LinearManhattanDisplay',
     'LinearMarkDisplay',
     'LinearMultiRowFeatureDisplay',

@@ -2,6 +2,7 @@ import { ConfigurationSchema, refuseOnWrite } from '@jbrowse/core/configuration'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 
 import {
+  fieldOf,
   fieldPredicateArray,
   fieldPredicateConfigSchema,
 } from './fieldPredicateConfigSchema.ts'
@@ -80,18 +81,6 @@ export const rowPredicateConfigSchema = ConfigurationSchema(
     },
   },
 )
-
-// The field an entry names, a bare string being the expression it lifts to
-function fieldOf(entry: unknown) {
-  return typeof entry === 'string'
-    ? entry
-    : typeof entry === 'object' &&
-        entry !== null &&
-        'field' in entry &&
-        typeof entry.field === 'string'
-      ? entry.field
-      : ''
-}
 
 // Whether an entry is one `RowPredicate` refuses: named once and dropped on a
 // load, thrown on a write

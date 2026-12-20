@@ -1,4 +1,9 @@
-import { ConfigurationSchema, setConf } from '@jbrowse/core/configuration'
+import {
+  ConfigurationSchema,
+  filterTakesExpressions,
+  setConf,
+} from '@jbrowse/core/configuration'
+import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import {
@@ -58,9 +63,9 @@ describe('an entry whose tests all drop loads as no entry', () => {
   })
 
   test('a bare { field } stays, since it removes defaults on purpose', () => {
-    expect(filterOf([{ field: 'flags.DUP' }, 'jexl:feature.x > 1'])).toEqual([
+    expect(filterOf([{ field: 'flags.DUP' }, 'flags.PAIRED'])).toEqual([
       { field: 'flags.DUP' },
-      { field: 'jexl:feature.x > 1', equal: true },
+      { field: 'flags.PAIRED', equal: true },
     ])
     expect(warn).not.toHaveBeenCalled()
   })
@@ -85,8 +90,8 @@ test('the lists declaring defaults are found at any depth, by path', () => {
 })
 
 // A malformed entry no schema declares a refusal for is named and kept on a
-// load, and refused on a write (ADR-221), on every filter list: only
-// `rows.filter`'s declared refusals drop an entry.
+// load, and refused on a write (ADR-221), on every filter list: only a
+// declared refusal, `rows.filter`'s or a `jexl:` entry's, drops an entry.
 describe('a range that is no [min, max]', () => {
   test('a config loading it names it and keeps the entry', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
@@ -104,5 +109,48 @@ describe('a range that is no [min, max]', () => {
     expect(() => {
       setConf(conf, 'filter', [{ field: 'score', range: 'abc' }])
     }).toThrow(/range is \[min, max\], not "abc"/)
+  })
+})
+
+// Only a display that computes `jexl:` entries declares a list that takes
+// them; elsewhere one would hide every record, so the list refuses it
+describe('a jexl: entry', () => {
+  const ExpressionHost = ConfigurationSchema('ExpressionFilterHost', {
+    filter: fieldPredicateList({ expressions: true }),
+  })
+  const EXPRESSION = 'jexl:feature.score > 5'
+
+  test('loads and writes on a list declaring expressions', () => {
+    const conf = ExpressionHost.create({ filter: [EXPRESSION] })
+    expect(filterTakesExpressions(conf)).toBe(true)
+    setConf(conf, 'filter', [{ field: EXPRESSION, equal: true }, 'geneLike'])
+    expect(predicatesOf(conf.filter)).toEqual([
+      { field: EXPRESSION, equal: true },
+      { field: 'geneLike', equal: true },
+    ])
+  })
+
+  test('a config loading one where the list takes none names it and drops it', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    expect(
+      filterOf([EXPRESSION, { field: 'jexl:x', equal: true }, 'mapq']),
+    ).toEqual([{ field: 'mapq', equal: true }])
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "'jexl:feature.score > 5' is a jexl: expression, and this filter computes none: test a field",
+      ),
+    )
+    expect(filterTakesExpressions(Display.create({}))).toBe(false)
+    warn.mockRestore()
+  })
+
+  // MST's type check reports a throw in a list's preprocessor as one it
+  // failed to preprocess, so only the value names what was refused
+  test('a write refuses one where the list takes none', () => {
+    const conf = Display.create({ filter: ['mapq'] })
+    expect(() => {
+      setConf(conf, 'filter', [EXPRESSION])
+    }).toThrow(EXPRESSION)
+    expect(predicatesOf(conf.filter)).toEqual([{ field: 'mapq', equal: true }])
   })
 })

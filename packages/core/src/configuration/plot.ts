@@ -52,6 +52,31 @@ export function plotList<T extends IAnyType>(type: T): T {
   return type
 }
 
+const expressionLists = new WeakSet<IAnyType>()
+
+/**
+ * #api core/configuration
+ * Marks a list of field predicates as one whose display evaluates `jexl:`
+ * entries; a list left unmarked refuses them, since nothing computes them.
+ */
+export function expressionList<T extends IAnyType>(type: T): T {
+  expressionLists.add(unwrapType(type))
+  return type
+}
+
+/**
+ * #api core/configuration
+ * Whether a display config's `filter` slot, by the node or its schema, takes
+ * `jexl:` expressions, which the "Filter by..." dialog and a feature's Filter
+ * actions edit.
+ */
+export function filterTakesExpressions(
+  confOrSchema: AnyConfigurationModel | IAnyType,
+) {
+  const entry = getConfigurationSchemaMetadata(confOrSchema)?.definition.filter
+  return isType(entry) && expressionLists.has(unwrapType(entry))
+}
+
 function isPlotEntry(entry: unknown) {
   return isSlotDefinitionEntry(entry)
     ? !!entry.plot

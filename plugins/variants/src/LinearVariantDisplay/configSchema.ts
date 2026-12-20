@@ -175,7 +175,7 @@ export default function configSchemaFactory() {
        * or `missingness` entry drops it from a VCF with samples, and the
        * columns layout always does.
        */
-      filter: fieldPredicateList(),
+      filter: fieldPredicateList({ expressions: true }),
       /**
        * #slot rows
        * What one row is, `rows.field`: a sample, or with `'haplotype'` one

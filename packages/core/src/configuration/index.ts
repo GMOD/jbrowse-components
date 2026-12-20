@@ -135,6 +135,8 @@ export type { SlotFacade } from './slotFacade.ts'
 export { fileLocationSlots } from './fileLocationSlots.ts'
 export { fullConfSnapshot } from './fullConfSnapshot.ts'
 export {
+  expressionList,
+  filterTakesExpressions,
   keyedValueInForce,
   liftPlot,
   parsePlot,

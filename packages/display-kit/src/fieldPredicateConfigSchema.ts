@@ -1,10 +1,12 @@
 import {
   ConfigurationSchema,
+  expressionList,
   getConfigurationSchemaMetadata,
   isConfigurationSchemaType,
   plotList,
   refuseOnWrite,
 } from '@jbrowse/core/configuration'
+import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import { PredicateField } from '@jbrowse/core/util/types/mst'
 import { getType, isType, types } from '@jbrowse/mobx-state-tree'
 
@@ -110,10 +112,10 @@ function emptied(entry: unknown) {
  * know loads as no entry at all, with a warning: R's `NA` and Python's `None`
  * write `null`, and a bare `{ field }` would remove that field's defaults.
  *
- * A `field` written `jexl:` is computed per feature, where the display reads
- * jexl, and a bare string entry is one that must hold:
+ * A `field` written `jexl:` is computed per feature, on the feature, variant
+ * and mark displays' lists, and a bare string entry is one that must hold:
  * `"jexl:feature.score > 100"` is `{ field: "jexl:feature.score > 100",
- * equal: true }`.
+ * equal: true }`. Every other list refuses one, since nothing computes it.
  *
  * #example
  * ```js
@@ -220,18 +222,47 @@ export interface FieldPredicateConfig extends Instance<
   typeof fieldPredicateConfigSchema
 > {}
 
+// The field an entry names, a bare string being the expression it lifts to
+export function fieldOf(entry: unknown) {
+  return typeof entry === 'string'
+    ? entry
+    : typeof entry === 'object' &&
+        entry !== null &&
+        'field' in entry &&
+        typeof entry.field === 'string'
+      ? entry.field
+      : ''
+}
+
+// A `jexl:` entry on a list whose display computes none, which would hide
+// every record
+function refusedExpression(entry: unknown) {
+  const field = fieldOf(entry)
+  if (isJexl(field)) {
+    refuseOnWrite(
+      `filter: '${field}' is a jexl: expression, and this filter computes none: test a field, as { field: 'identity', gte: 0.9 }`,
+    )
+  }
+  return isJexl(field)
+}
+
 /**
  * A list of predicates without the entries whose tests all dropped, the
  * `filter` slot's type wherever a list of predicates is stored. `refused`
  * names the entries a declared refusal drops, as `rows.filter` drops one on
  * a row's name: it names one once on a load and throws on a write, where a
  * throw keeps the entry for its own creation to report with its own words.
+ * Without one, the list refuses a `jexl:` entry the same way, the throw its
+ * own.
  */
 export function fieldPredicateArray(
   entry: typeof fieldPredicateConfigSchema = fieldPredicateConfigSchema,
-  refused: (item: unknown) => boolean = () => false,
+  refused?: (item: unknown) => boolean,
 ) {
   const dropped = (item: unknown) => {
+    if (!refused) {
+      return refusedExpression(item)
+    }
     try {
       return refused(item)
     } catch {
@@ -253,11 +284,18 @@ const listDefaults = new WeakMap<IAnyType, readonly FieldPredicate[]>()
  * `defaults` are the entries a written list merges with by field (ADR-240):
  * an entry replaces its field's defaults, and `{ field }` alone removes
  * them. Declared here, Edit plot lists them beside the written list.
+ * `expressions` declares that the display computes `jexl:` entries, which
+ * the "Filter by..." dialog edits; without it the list refuses them.
  */
 export function fieldPredicateList({
   defaults,
-}: { defaults?: readonly FieldPredicate[] } = {}) {
-  const type = fieldPredicateArray()
+  expressions = false,
+}: { defaults?: readonly FieldPredicate[]; expressions?: boolean } = {}) {
+  const type = expressions
+    ? expressionList(
+        fieldPredicateArray(fieldPredicateConfigSchema, () => false),
+      )
+    : fieldPredicateArray()
   if (defaults) {
     listDefaults.set(type, defaults)
   }

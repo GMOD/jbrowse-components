@@ -2,6 +2,7 @@ import { ConfigurationSchema, refuseOnWrite } from '@jbrowse/core/configuration'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { colorLegendOptions } from './colorConfigSchema.ts'
+import { fieldOf } from './fieldPredicateConfigSchema.ts'
 import { rowColorScaleConfigSchema } from './rowColorConfigSchema.ts'
 
 /** What a `rows.annotations` entry naming no field is refused with. */
@@ -138,18 +139,6 @@ export const rowAnnotationConfigSchema = ConfigurationSchema(
     ],
   },
 )
-
-// The field an entry names, a bare string being the field
-function fieldOf(entry: unknown) {
-  return typeof entry === 'string'
-    ? entry
-    : typeof entry === 'object' &&
-        entry !== null &&
-        'field' in entry &&
-        typeof entry.field === 'string'
-      ? entry.field
-      : ''
-}
 
 // Whether an entry is one `RowAnnotation` refuses: named once and dropped on
 // a load, thrown on a write

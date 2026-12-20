@@ -431,6 +431,22 @@ describe('the color channel', () => {
     expect(v.hideUnlabelled).toBe(false)
   })
 
+  it('drops a jexl: filter entry, which no alignment computes, naming it', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const v = view({})
+    v.setFilter([
+      { field: 'jexl:feature.identity > 0.9', equal: true },
+      { field: 'length', gte: 1000 },
+    ])
+    expect(v.predicates).toEqual([{ field: 'length', gte: 1000 }])
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'is a jexl: expression, and this filter computes none',
+      ),
+    )
+    warn.mockRestore()
+  })
+
   it('takes the old field’s Hide unlabelled rows entry out when the field changes', () => {
     const v = view({ field: 'gene_group' })
     v.setFilter([{ field: 'length', gte: 1000 }])

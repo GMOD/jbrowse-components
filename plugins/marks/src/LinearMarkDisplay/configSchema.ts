@@ -349,7 +349,7 @@ const markSchema = ConfigurationSchema(
      * records is its filter, where a jexl `filter` step stays the tool for a
      * cut partway through the steps.
      */
-    filter: fieldPredicateList(),
+    filter: fieldPredicateList({ expressions: true }),
     /**
      * #slot marks.minBpPerPx
      * The mark draws when the view's bp per px is at least this value.
@@ -534,7 +534,7 @@ export function configSchemaFactory() {
        * field of the feature's own (`{ field: "score", gte: 5 }`) or a
        * `jexl:` expression that must hold.
        */
-      filter: fieldPredicateList(),
+      filter: fieldPredicateList({ expressions: true }),
     },
     {
       explicitlyTyped: true,
