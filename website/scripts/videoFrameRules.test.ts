@@ -118,7 +118,7 @@ test('a frame a centred dialog filled is lowered by twice the excess blank, to 1
   expect(problem).toMatch('past the 172px allowed under a centred dialog')
   // 45 past the 136 the advice aims for: a 90px cut raises the paper by 45,
   // and leaves it 8px to grow by before it scrolls
-  expect(problem).toMatch('set viewportHeight to 630, since the dialog')
+  expect(problem).toMatch('set viewportHeight to 630, since the open dialog')
   expect(blankUnder({ width: 1920, height: 630 }, atHeight(630))).toBe(136)
   expect(frameProblems({ width: 1920, height: 630 }, atHeight(630))).toEqual([])
   // and the same dialog 8px taller on the next run still fits it
@@ -135,7 +135,7 @@ test('a frame a centred dialog filled is lowered by twice the excess blank, to 1
       frame860,
       content({ tallest: 300, overlay: 680, overlayIsDialog: true }),
     )[0],
-  ).toMatch('set viewportHeight to 772, since the dialog')
+  ).toMatch('set viewportHeight to 772, since the open dialog')
   // a menu stays by its anchor, so it takes the plain cut
   expect(
     frameProblems(frame860, content({ tallest: 300, overlay: 700 }))[0],
@@ -283,7 +283,7 @@ test('a dialog level with the views is held to the views allowance, and its advi
   )
   expect(problem).toMatch('160px of page background')
   expect(problem).toMatch(
-    'past the 140px allowed; set viewportHeight to 712, since the dialog',
+    'past the 140px allowed; set viewportHeight to 712, since the open dialog',
   )
   // and a dialog well above the views takes the views' advice
   expect(
@@ -384,7 +384,7 @@ test('a view with no box does not count', () => {
 const alone = [box(0, 1920, 50, 500, 'genome')]
 const launched = [...alone, box(0, 1920, 510, 1400, 'launched')]
 const LAUNCHED_VIEW_PAST_BOUND =
-  'a launched view stood stacked or past the frame for more than 8s'
+  'a launched view had not settled 8s after its launch'
 
 test('a launched view arriving under its source is kept out of tallest', () => {
   const views = viewSamples(960)
@@ -424,31 +424,60 @@ test('a launched view that loads short beside its source, then grows past the fr
   // proteins/annotation_1d: the 1D view opens beside the genome view before
   // its tracks load, grows past the frame, and the tour drags it shorter
   const views = viewSamples(1080)
-  const beside = (bottom: number) => [
+  const beside = (bottom: number, loading = false) => [
     box(0, 960, 50, 272, 'genome'),
-    box(962, 1920, 50, bottom, 'protein'),
+    { ...box(962, 1920, 50, bottom, 'protein'), loading },
   ]
   expect(views.add([box(0, 1920, 50, 272, 'genome')], 272, 0)).toEqual([])
-  expect(views.add(beside(600), 600, 1000)).toEqual([])
+  expect(views.add(beside(600, true), 600, 1000)).toEqual([])
   expect(views.add(beside(1215), 1215, 3000)).toEqual([])
   expect(views.add(beside(935), 935, 6000)).toEqual([])
   expect(views.tallest).toBe(935)
   expect(views.arriving).toBe(1215)
 })
 
-test('a launched view that stays inside the frame settles once its arrival is over', () => {
+test('a launched view that arrives painted inside the frame settles, so a later step growing it past the frame is cut off', () => {
   const views = viewSamples(1080)
   const beside = (bottom: number) => [
-    box(0, 960, 50, 272, 'genome'),
-    box(962, 1920, 50, bottom, 'protein'),
+    box(0, 960, 50, 400, 'a'),
+    box(962, 1920, 50, bottom, 'b'),
   ]
-  views.add([box(0, 1920, 50, 272, 'genome')], 272, 0)
-  views.add(beside(600), 600, 1000)
-  expect(views.add(beside(700), 700, 2000 + ARRIVAL_MAX_MS)).toEqual([])
-  // settled, so a later growth past the frame is a state of its own
-  views.add(beside(1215), 1215, 3000 + ARRIVAL_MAX_MS)
-  expect(views.tallest).toBe(1215)
+  views.add([box(0, 1920, 50, 400, 'a')], 400, 0)
+  views.add(beside(700), 700, 1000)
+  // an added track, then collapsed
+  views.add(beside(1300), 1300, 3000)
+  views.add(beside(900), 900, 8000)
+  expect(views.tallest).toBe(1300)
   expect(views.arriving).toBe(0)
+})
+
+test('a launched view still loading past its bound settles', () => {
+  const views = viewSamples(1080)
+  const beside = (bottom: number) => [
+    box(0, 960, 50, 400, 'a'),
+    { ...box(962, 1920, 50, bottom, 'b'), loading: true },
+  ]
+  views.add([box(0, 1920, 50, 400, 'a')], 400, 0)
+  views.add(beside(700), 700, 1000)
+  expect(views.add(beside(1400), 1400, 2000 + ARRIVAL_MAX_MS)).toEqual([])
+  expect(views.tallest).toBe(1400)
+  expect(views.arriving).toBe(0)
+})
+
+test('the arrival is timed from the launch, not from when the view first stood past the frame', () => {
+  const views = viewSamples(1080)
+  const beside = (bottom: number) => [
+    box(0, 960, 50, 400, 'a'),
+    { ...box(962, 1920, 50, bottom, 'b'), loading: true },
+  ]
+  views.add([box(0, 1920, 50, 400, 'a')], 400, 0)
+  views.add(beside(700), 700, 1000)
+  views.add(beside(1400), 1400, 8900)
+  expect(views.arriving).toBe(1400)
+  expect(views.add(beside(1400), 1400, 9500)).toEqual([
+    LAUNCHED_VIEW_PAST_BOUND,
+  ])
+  expect(views.tallest).toBe(1400)
 })
 
 test('once a launched view settles, a later state past the frame counts toward tallest', () => {

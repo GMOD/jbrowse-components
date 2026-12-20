@@ -109,13 +109,11 @@ export function cutOffProblem(frame: Frame, content: ContentHeights) {
   }
   // and no shorter than a dialog that also scrolled needs, or the next run
   // fails on that
-  const height = Math.max(
-    suggestedHeight(viewsHeight(content)),
-    dialogWholeHeight(frame, content),
-  )
+  const views = suggestedHeight(viewsHeight(content))
+  const height = Math.max(views, dialogWholeHeight(frame, content))
   return `${below}px of app below the ${frame.height}px frame at its tallest; ${
     height > VIDEO_MAX_HEIGHT
-      ? `the views need ${height}px, taller than the ${VIDEO_MAX_HEIGHT}px cap allows, so shorten them`
+      ? `the ${height > views ? 'dialog needs' : 'views need'} ${height}px, taller than the ${VIDEO_MAX_HEIGHT}px cap allows, so shorten ${height > views ? 'it' : 'them'}`
       : `set viewportHeight to ${height}`
   }`
 }
@@ -191,11 +189,10 @@ function lowered(frame: Frame, content: ContentHeights) {
       ? frame.height -
         2 * (underDialog - (DIALOG_FOOT_PX + DIALOG_GROWTH_PX / 2))
       : 0
-  const height = Math.max(others, dialogAim + (dialogAim % 2))
+  // even: frames are, and the paper's bottom is a whole pixel
+  const height = Math.max(others, dialogAim)
   return `set viewportHeight to ${height}${
-    height > others
-      ? ', since the dialog that fills it rises by half of any cut'
-      : ''
+    height > others ? ', since the open dialog rises by half of any cut' : ''
   }`
 }
 
@@ -244,6 +241,8 @@ export interface ViewBox {
   right: number
   top: number
   bottom: number
+  // whether a display in it had not painted yet, or a progress indicator showed
+  loading?: boolean
 }
 
 // Two views share a column when they overlap across at least this much of the
@@ -277,30 +276,29 @@ export const ARRIVAL_MAX_MS = 8000
 // The run's samples of the views, one after every step, folded into `tallest`
 // and `arriving`, with what a sample saw that confuses.
 //
-// A sample is a launched view `arriving` while it holds a view the last settled
-// sample lacked, under the view it came from or beside it, and the views stand
-// stacked or past the frame: the beat a launch tour films before it closes the
-// old view or shortens the new one. That beat is kept out of `tallest` for
-// ARRIVAL_MAX_MS of film; past it the stretch is confusing and the sample
-// settles. A launched view that first stands inside the frame, beside its
-// source, may still be loading: those samples count toward `tallest` but settle
-// nothing, so its growth past the frame is still the arrival, until
-// ARRIVAL_MAX_MS after the launch. Every other sample is settled: it counts
-// toward `tallest`, and its views are the ones a later launch is new against. The tour launched nothing
-// it opens with, so the first sample settles whatever it holds, and a session
-// that opens stacked is confusing.
+// A launch is a sample holding a view the last settled sample lacked. From it,
+// for ARRIVAL_MAX_MS of film, a sample whose views stand stacked or past the
+// frame is `arriving`: the beat a launch tour films before it closes the old
+// view or shortens the new one, kept out of `tallest`. A sample inside the
+// frame and unstacked while a launched view is still loading (a display not yet
+// painted, a progress indicator) counts toward `tallest` but settles nothing,
+// so the view's growth past the frame once its tracks arrive is still the
+// arrival. Any other sample settles: it counts toward `tallest`, and its views
+// are the ones a later launch is new against; one that settles a launch still
+// stacked or past the frame after ARRIVAL_MAX_MS is confusing. The tour
+// launched nothing it opens with, so the first sample settles whatever it
+// holds, and a session that opens stacked is confusing.
 //
-// A stretch is timed from the sample after the step that launched to the
-// sample after the step that settled it, each a step's hold late, which evens
-// out.
+// A launch is timed from the sample after the step that launched to the sample
+// after the step that settled it, each a step's hold late, which evens out.
 export function viewSamples(frameHeight: number) {
   let tallest = 0
   let arriving = 0
   let settled: Set<string> | undefined
-  // when the views first held one the settled sample lacked, and when they
-  // first stood stacked or past the frame after it
+  // when the views first held one the settled sample lacked, and whether
+  // they have stood stacked or past the frame since
   let launchedAt: number | undefined
-  let arrivedAt: number | undefined
+  let stoodOut = false
   return {
     get tallest() {
       return tallest
@@ -319,29 +317,33 @@ export function viewSamples(frameHeight: number) {
       const known = settled
       const launched =
         known !== undefined && boxes.some(box => !known.has(box.id))
+      const out = stacked || height > frameHeight
       if (launched) {
         launchedAt ??= filmedMs
-        if (stacked || height > frameHeight) {
-          arrivedAt ??= filmedMs
-          if (filmedMs - arrivedAt <= ARRIVAL_MAX_MS) {
+        if (filmedMs - launchedAt <= ARRIVAL_MAX_MS) {
+          if (out) {
+            stoodOut = true
             arriving = Math.max(arriving, height)
             return problems
           }
-        } else if (
-          arrivedAt === undefined &&
-          filmedMs - launchedAt <= ARRIVAL_MAX_MS
-        ) {
-          tallest = Math.max(tallest, height)
-          return problems
+          const loading = boxes.some(box => !known.has(box.id) && box.loading)
+          if (loading) {
+            tallest = Math.max(tallest, height)
+            return problems
+          }
         }
       }
-      if (arrivedAt !== undefined && filmedMs - arrivedAt > ARRIVAL_MAX_MS) {
+      if (
+        stoodOut &&
+        launchedAt !== undefined &&
+        filmedMs - launchedAt > ARRIVAL_MAX_MS
+      ) {
         problems.push(
-          `a launched view stood stacked or past the frame for more than ${ARRIVAL_MAX_MS / 1000}s`,
+          `a launched view had not settled ${ARRIVAL_MAX_MS / 1000}s after its launch`,
         )
       }
-      arrivedAt = undefined
       launchedAt = undefined
+      stoodOut = false
       settled = new Set(boxes.map(box => box.id))
       tallest = Math.max(tallest, height)
       return problems

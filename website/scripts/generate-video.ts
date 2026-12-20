@@ -55,7 +55,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { delay } from '@jbrowse/browser-test-utils'
+import { PENDING_DISPLAYS, delay } from '@jbrowse/browser-test-utils'
 
 import { actionTargetPoint, dragPoints, runAction } from './actions.ts'
 import { withHarness } from './dev-harness.ts'
@@ -337,23 +337,31 @@ async function confusingOnCamera(
 // The session's views as boxes, for the one-view-at-a-time check. Every
 // rendered container counts, on screen or scrolled past the edge, since a stack
 // scrolled to its lower view is still a stack.
+// A view is loading while a display in it has not painted (PENDING_DISPLAYS)
+// or a MUI progress indicator shows in it.
 function viewBoxes(page: Page) {
-  return page.evaluate(() =>
-    Array.from(
-      document.querySelectorAll<HTMLElement>(
-        '[data-testid^="view-container-"]',
+  return page.evaluate(
+    pending =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '[data-testid^="view-container-"]',
+        ),
+        el => {
+          const { left, right, top, bottom } = el.getBoundingClientRect()
+          return {
+            id: el.dataset.testid!.slice('view-container-'.length),
+            left,
+            right,
+            top,
+            bottom,
+            loading:
+              el.querySelector(
+                `${pending}, .MuiCircularProgress-root, .MuiLinearProgress-root`,
+              ) !== null,
+          } satisfies ViewBox
+        },
       ),
-      el => {
-        const { left, right, top, bottom } = el.getBoundingClientRect()
-        return {
-          id: el.dataset.testid!.slice('view-container-'.length),
-          left,
-          right,
-          top,
-          bottom,
-        } satisfies ViewBox
-      },
-    ),
+    PENDING_DISPLAYS,
   )
 }
 
