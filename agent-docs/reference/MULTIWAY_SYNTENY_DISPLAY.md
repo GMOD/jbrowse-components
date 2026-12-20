@@ -93,7 +93,10 @@ alignment empties one lane.
   percent left and width, as the gene labels do: a label that reads either map
   renders every frame, and one that reads a CSS variable is restyled every
   frame (`BENCHMARKING.md`). A frame draws only the layers of the lanes on
-  screen (`renderLayers`).
+  screen (`renderLayers`). Building only those lanes' cells was measured and
+  left: a restamp of 300 lanes of 30 genes costs about 21 ms warm (9 ms the
+  stack, 9 the lane cells, 7 the ribbons), and it runs once per restamp, not
+  per frame.
 - Weigh the alignment median as the contig vote does (`voteEvidence`). By bp,
   one long gene slid the HOX lanes off their cluster.
 - A nameless record's group key is its id, so a source must mint the same id on
