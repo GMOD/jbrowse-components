@@ -147,15 +147,10 @@ export class GpuAlignmentsRenderer
   release() {}
 
   upload(_key: 'sources', sources: AlignmentsSources) {
-    // Stale-buffer hygiene is two deleteRegion calls, not a HAL transaction: a
-    // key absent this sync is swept in the loop below, and a key that lost its
-    // pileup, or gained one, is wiped whole at the head of syncRegion's
-    // rebuild branch. The renderer-side metadata map is rebuilt
-    // unconditionally: cleared up front and repopulated only for regions
-    // present this sync, so it can never hold a stale entry. Each (lane,
-    // region) pair is namespaced via sectionRegionKey on the lane's slot
-    // (`assignLaneSlots`); the first lane's keys equal the raw region index,
-    // so the ungrouped path is byte-identical to pre-grouping.
+    // Stale buffers go by two deleteRegion calls, not a HAL transaction: a key
+    // absent this sync is swept below, and `syncRegion` wipes a key that lost
+    // or gained its pileup. `regions` is rebuilt from scratch each sync, so it
+    // holds no stale entry. Keys are per (lane slot, region) (`assignLaneSlots`).
     this.regions.clear()
     this.sections = sources.sections
     this.assignLaneSlots(sources.sections)
@@ -227,40 +222,24 @@ export class GpuAlignmentsRenderer
   }
 
   /**
-   * Upload one (section, region) key, skipping the pack when the GPU already
-   * holds these bytes.
+   * Upload one (section, region) key, repacking only the passes whose inputs
+   * changed: the upload autorun re-fires on every band-resize drag frame,
+   * arc-mode flip and group collapse with the same laid-out payloads, and
+   * repacking ~9 passes per region for those cost more than the draw.
    *
-   * The upload autorun re-fires on far more than new data: `sourceSections` is
-   * derived through `sections`, so every band-resize drag frame, arc-mode flip
-   * and group-collapse rebuilds the array and lands here with the same laid-out
-   * payloads. Repacking ~9 passes per region for those cost more than the draw
-   * they were preparing for.
+   * By what the key held before:
+   * - the same layout run (`UploadedRegion.layout`): only what spreads over it
+   *   is rewritten, the read pass for a recolor, the line pass for a
+   *   connector toggle.
+   * - another layout run over a held payload: every pileup pass repacks in
+   *   place (an upload replaces its buffer, an empty one included), the
+   *   coverage passes only for a new fetch.
+   * - otherwise, a key that gained or lost its pileup: wiped whole first, as a
+   *   pileup that vanished uploads nothing and only the wipe releases its
+   *   buffers.
    *
-   * The wipe that opens the rebuild branch, for a key that gained or lost its
-   * pileup, is what preserves "a pass whose data went empty leaves no stale
-   * buffer": a pileup that vanished uploads nothing, so only the wipe releases
-   * its buffers.
-   *
-   * An unchanged `readYs` is what lets the two narrow paths skip that wipe: it
-   * means the payload is the *same layout run*, so every array feeding every
-   * pileup and coverage pass is the object the GPU already holds, and only what
-   * spreads over it can differ. Two things do, and each rewrites its own passes:
-   *
-   * - the two per-read color arrays the color tier rebakes
-   *   (`overlayReadFillColors` / `overlayReadColorCategories`) → the read pass.
-   *   Same shape as `syntenyInstanceCache`'s geometry/color split.
-   * - the band's feed → `ARC_BAND_MARKS`' passes. The feeds are rebuilt for every
-   *   arc-tier setting (`minInterchromSupport` is a live slider), so without
-   *   this each tick repacked all eighteen pileup and coverage passes for a
-   *   change confined to the band.
-   *
-   * They can land together, and then both narrow uploads run.
-   *
-   * A new layout run over a payload the key already held repacks every pileup
-   * pass in place, with no wipe: each upload replaces its pass's buffer, an
-   * empty one included, so nothing stale survives. The coverage passes repack
-   * only when their buffers changed (a new fetch), and the band feeds only
-   * when they did, as on the narrow path.
+   * On the first two the band feeds repack only when they changed: the arc
+   * feeds are rebuilt on every tick of the `minInterchromSupport` slider.
    */
   private syncRegion(
     idx: number,

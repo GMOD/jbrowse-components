@@ -120,11 +120,9 @@ function collectInterbaseStats(position: number, data: SampleEvents) {
  * Memoized on the worker's `gapPositions`, the array it is built from (with
  * `gapTypes`, shipped beside it and checked on the hit), so a coverage hover
  * sorts the block's deletions once per fetch rather than once per pointer move
- * (6.6 ms a hover at 200k deletions). An earlier memo was keyed on
- * `gapPositions` while indexing a temporary it allocated, so it could never be
- * hit; this one holds what it describes, three arrays of the block's DELETIONS
- * (12 bytes each), freed with the fetch. Shipping them from the worker beside
- * the sorted gaps would drop even that.
+ * (6.6 ms a hover at 200k deletions). It holds three arrays of the block's
+ * DELETIONS (12 bytes each), freed with the fetch; shipping them from the
+ * worker beside the sorted gaps would drop even that.
  */
 interface DeletionSpanIndex {
   starts: Uint32Array

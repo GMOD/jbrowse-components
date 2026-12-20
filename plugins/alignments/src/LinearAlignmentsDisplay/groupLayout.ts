@@ -318,10 +318,10 @@ export function attachLinkedReadLinesByGroup(
  * Tag colors first: the `noTagValue` category is decided from the baked
  * `readFillColors`, so classifying before that buckets every tag-colored read
  * wrong. One place so the two passes can't be reordered by accident.
+ *
+ * Memoized per lane on its laid-out map and `ctx`, so a relayout of one lane
+ * re-bakes that lane alone.
  */
-//
-// Memoized per lane on its laid-out map and `ctx`, so a relayout of one lane
-// re-bakes that lane alone.
 export function applyReadColorsByGroup(
   byGroup: LaidOutByGroup,
   ctx: ReadColorContext,
@@ -350,7 +350,7 @@ const bakedLanes: DerivedCache<
 // Lay out each group independently so one dense group can't starve the rest:
 // every group runs the existing single/multi-region layout over just its own
 // reads, capped at `capOverrides.get(key) ?? cap`. Ungrouped fetches are
-// the one-group case, so this reduces exactly to the previous `laidOutPileupMap`.
+// the one-group case.
 // Stacking order is `ctx.order` (see `orderedGroups`), so this stays purely a
 // layout pass — it doesn't re-derive group identity.
 export function buildLaidOutByGroup(

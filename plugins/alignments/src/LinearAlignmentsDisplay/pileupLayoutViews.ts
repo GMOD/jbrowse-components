@@ -178,8 +178,8 @@ export function groupLayoutViews(self: GroupLayoutHost) {
 
     /**
      * #getter
-     * `rawDataByGroup` before the pinned insert-size band is stamped on:
-     * the layout's input, so moving the band recolors without relaying.
+     * `rawDataByGroup` before the pinned insert-size band is stamped on
+     * (`withInsertSizeBand`): the layout's input.
      */
     get fetchedDataByGroup() {
       return buildRawDataByGroup(self.rpcDataMap, self.hiddenGroups)
@@ -218,8 +218,8 @@ export function groupLayoutViews(self: GroupLayoutHost) {
 
     /**
      * #getter
-     * The layout's input: `chainAttachment` in chain mode, else the
-     * fetched data, without the pinned insert-size band. `rawDataByGroup`
+     * The layout's input: `chainAttachment` in chain mode, else
+     * `fetchedDataByGroup`. `rawDataByGroup`
      * stays chain-free, so the arcs, junctions, coverage and a split view
      * overlaying this display do not recompute on the toggle.
      */
@@ -289,7 +289,7 @@ export function pileupLayoutViews(self: PileupLayoutHost) {
     /**
      * #getter
      * `laidOutByGroupUncolored` before the pinned insert-size band is
-     * stamped on: the layout itself, which the band does not move.
+     * stamped on (`withInsertSizeBand`).
      */
     get laidOutRows(): LaidOutByGroup {
       return layoutGroupsToViewport(self.groupLayoutContext, {
