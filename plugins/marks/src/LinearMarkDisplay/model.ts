@@ -5,7 +5,6 @@ import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes/models'
 import { isRegionRefused } from '@jbrowse/core/rpc/byteBudget'
 import {
   assembleLocString,
-  getContainingTrack,
   getDialogHost,
   getEnv,
   getSession,
@@ -22,6 +21,8 @@ import {
 } from '@jbrowse/core/util/installPrerequisiteFetch'
 import { writeJexlFilters } from '@jbrowse/core/util/jexlFilters'
 import { selectEncodedFeature } from '@jbrowse/core/util/selectEncodedFeature'
+import SimpleFeature from '@jbrowse/core/util/simpleFeature'
+import { junctionRecordOf } from '@jbrowse/core/util/svAlt'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
 import FacetWritesMixin from '@jbrowse/display-kit/FacetWritesMixin'
@@ -37,12 +38,7 @@ import { openPlotDialog as queuePlotDialog } from '@jbrowse/display-kit/plotMenu
 import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
-import {
-  addDisposer,
-  hasParent,
-  isAlive,
-  types,
-} from '@jbrowse/mobx-state-tree'
+import { addDisposer, isAlive, types } from '@jbrowse/mobx-state-tree'
 import { installUpload } from '@jbrowse/render-core/installUpload'
 import { inkOfInstances, shiftInk, keySlot } from '@jbrowse/render-core/marks'
 import {
@@ -411,38 +407,6 @@ export function stateModelFactory(
       .views(self => markRegionViews(self))
       .views(self => markRowTableViews(self))
       .views(self => markDrawnKeyViews(self))
-      .views(
-        self =>
-          ({
-            /**
-             * #getter
-             * The features a mark drawing at this zoom draws that name
-             * another end, in a shown section or row and outside a hidden
-             * key: what the breakpoint split view draws its junctions from
-             * (`JunctionSource`). A mark over aggregated rows draws no
-             * feature of its own, so it keeps none.
-             */
-            get junctionRecords(): readonly JunctionRecord[] {
-              const drawing = self.drawingMarkIndices
-              return [...self.scaleDataMap.values()].flatMap(
-                ({ junctions, layers }) => {
-                  if (!junctions) {
-                    return []
-                  }
-                  const drawn = new Set<number>()
-                  for (const mark of drawing) {
-                    for (const root of layers[mark]?.root ?? []) {
-                      drawn.add(root)
-                    }
-                  }
-                  return junctions
-                    .filter(j => drawn.has(j.root))
-                    .map(j => j.record)
-                },
-              )
-            },
-          }) satisfies JunctionSource,
-      )
       .views(self => markStatsViews(self))
       .views(self => markAutoscaleViews(self))
       .views(self => markDomainViews(self))
@@ -460,19 +424,6 @@ export function stateModelFactory(
           )
         },
         /**
-         * #getter
-         * Whether the worker sends the fetched features naming another end,
-         * the `junctionRecords` a view drawing them across panels reads: on a
-         * VariantTrack, the one whose junctions the breakpoint split view
-         * draws, so no other track's fetch pays the scan.
-         */
-        get readsJunctions(): boolean {
-          return (
-            hasParent(self) &&
-            getContainingTrack(self).configuration.type === 'VariantTrack'
-          )
-        },
-        /**
          * #method
          * the fetch inputs SettingsInvalidate watches: `plotRequest`, all of
          * it evaluated in the worker, and the `adapterOptions` each region
@@ -483,14 +434,9 @@ export function stateModelFactory(
           transform: TransformStep[]
           facet?: FacetSpec
           opts?: object
-          junctions?: true
         } {
           const opts = self.adapterOptions
-          return {
-            ...(opts ? { opts } : {}),
-            ...(this.readsJunctions ? { junctions: true as const } : {}),
-            ...self.plotRequest(),
-          }
+          return { ...(opts ? { opts } : {}), ...self.plotRequest() }
         },
         /**
          * #getter
@@ -853,6 +799,33 @@ export function stateModelFactory(
           })
         },
       }))
+      .views(
+        self =>
+          ({
+            /**
+             * #getter
+             * The fetched features naming another end that this display
+             * draws, by the test "Save track data" applies
+             * (`exportedFeatures`): what the breakpoint split view draws its
+             * junctions from (`JunctionSource`). A mark over aggregated
+             * rows draws no feature of its own, so it keeps none.
+             */
+            get junctionRecords(): readonly JunctionRecord[] {
+              const features = [...self.featurePayloads.values()].flatMap(
+                region =>
+                  (region.junctionFeatures ?? []).map(
+                    f => new SimpleFeature(f),
+                  ),
+              )
+              return features.length > 0
+                ? self.exportedFeatures(features).flatMap(f => {
+                    const record = junctionRecordOf(f)
+                    return record ? [record] : []
+                  })
+                : []
+            },
+          }) satisfies JunctionSource,
+      )
       .views(self => ({
         /**
          * #getter

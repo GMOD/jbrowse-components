@@ -83,7 +83,6 @@ export type {
   IdentityRef,
   LocusRef,
   MarkColorEncoding,
-  MarkJunction,
   MateStep,
   PathSpec,
   PileupStep,

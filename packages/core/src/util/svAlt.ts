@@ -511,18 +511,26 @@ export interface JunctionSource {
 
 /**
  * #api
+ * Whether a record with this `mate` and `ALT` can name another end, read
+ * without parsing either: a paired adapter's `mate`, or a symbolic or
+ * breakend first ALT. False means `junctionEnds` answers undefined.
+ */
+export function mayNameOtherEnd(mate: unknown, alts: unknown) {
+  const alt = Array.isArray(alts) ? (alts[0] as unknown) : undefined
+  return mate !== undefined || (typeof alt === 'string' && /[<[\]]/.test(alt))
+}
+
+/**
+ * #api
  * The record's `JunctionRecord`, or undefined where it names no other end.
  * Tests the fields `junctionEnds` reads a junction from before parsing any:
  * a paired adapter's `mate`, or a symbolic or breakend first ALT, so a worker
  * can ask it of every record.
  */
 export function junctionRecordOf(feature: Feature): JunctionRecord | undefined {
-  const alt = (feature.get('ALT') as string[] | undefined)?.[0]
-  const ends =
-    feature.get('mate') !== undefined ||
-    (alt !== undefined && /[<[\]]/.test(alt))
-      ? junctionEnds(feature, alt)
-      : undefined
+  const ends = mayNameOtherEnd(feature.get('mate'), feature.get('ALT'))
+    ? junctionEnds(feature)
+    : undefined
   if (!ends) {
     return undefined
   }

@@ -81,7 +81,11 @@ function callsConf(display: Record<string, unknown>, lines = RECORDS) {
 }
 
 // each drawn junction as the names (VCF IDs) of the records behind it
-async function junctionsOf(trackConf: Record<string, unknown>) {
+async function junctionsOf(
+  trackConf: Record<string, unknown>,
+  // what the user does to each row's display once it opens
+  act?: (display: unknown) => void,
+) {
   const session = createTestSession()
   session.addAssemblyConf(assembly)
   session.addTrackConf(trackConf)
@@ -95,6 +99,7 @@ async function junctionsOf(trackConf: Record<string, unknown>) {
   await when(() => view.initialized, { timeout: 20000 })
   for (const row of view.views) {
     await row.launchTrack('calls')
+    act?.(row.tracks[0]!.displays[0])
   }
   await when(
     () =>
@@ -180,26 +185,48 @@ test('a breakend pair draws once, from either record shown', async () => {
   ).toEqual([['back']])
 }, 60000)
 
-// A variant track may lead with a mark display, whose worker evaluates its own
-// filter, dotted paths included.
+// A variant track may lead with a mark display. It draws a curve for a record
+// one of its marks draws, by the test its "Save track data" applies: its
+// filter, dotted paths included, its hidden sections and its hidden keys.
+function markConf(display: Record<string, unknown>) {
+  return {
+    ...callsConf({}),
+    displays: [
+      {
+        type: 'LinearMarkDisplay',
+        displayId: 'calls-LinearMarkDisplay',
+        ...display,
+      },
+    ],
+  }
+}
+
 test.each([
-  [{ field: 'FILTER', equal: 'PASS' }, [['pass']]],
-  [{ field: 'INFO.SVTYPE', equal: 'BND' }, [['pass'], ['low']]],
+  [{ filter: [{ field: 'FILTER', equal: 'PASS' }] }, [['pass']]],
+  [{ filter: [{ field: 'INFO.SVTYPE', equal: 'BND' }] }, [['pass'], ['low']]],
+  [{ facet: { field: 'FILTER', hidden: ['LowQual'] } }, [['pass']]],
 ])(
-  'a mark display filter %j hides the curves of the records it hides',
-  async (predicate, expected) => {
-    expect(
-      await junctionsOf({
-        ...callsConf({}),
-        displays: [
-          {
-            type: 'LinearMarkDisplay',
-            displayId: 'calls-LinearMarkDisplay',
-            filter: [predicate],
-          },
-        ],
-      }),
-    ).toEqual(expected)
+  'a mark display set to %j draws the curves of the records it draws',
+  async (display, expected) => {
+    expect(await junctionsOf(markConf(display))).toEqual(expected)
   },
   60000,
 )
+
+test('a mark display draws no curve for a record its key hides', async () => {
+  const conf = markConf({
+    marks: [
+      {
+        mark: 'rect',
+        encoding: { color: { field: 'FILTER', scale: { type: 'ordinal' } } },
+      },
+    ],
+  })
+  expect(
+    await junctionsOf(conf, display => {
+      ;(
+        display as { toggleCategory: (f: string, v: string[]) => void }
+      ).toggleCategory('FILTER', ['LowQual'])
+    }),
+  ).toEqual([['pass']])
+}, 60000)
