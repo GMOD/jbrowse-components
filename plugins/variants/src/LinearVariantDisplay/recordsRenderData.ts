@@ -93,8 +93,8 @@ export function labelsReadByWorker(
  *
  * Each record carries its `recordColor`; `labels` is `RECORD_LABEL_LINE` over
  * rows, and with no rows the display's own label fields, laid out as a
- * feature track lays them. `filter` is empty because the worker's
- * `configuredFilters()` already admitted these records. `tooltip` is the
+ * feature track lays them. `filter` is empty because the worker already
+ * admitted these records by the display's own `filter`. `tooltip` is the
  * field the worker read for the tooltip line, `''` for the default, which
  * reads the record's name as a feature track's does; a faceted band stamps
  * each record's section off the value the worker read for it.

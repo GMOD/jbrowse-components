@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom'
 
+import { configuredJexlFilters } from '@jbrowse/core/util/jexlFilters'
 import PlotDialog from '@jbrowse/display-kit/PlotDialog'
 import { fireEvent, render, screen } from '@testing-library/react'
 
@@ -35,7 +36,7 @@ it('a seed writes the filter list whole', () => {
   })
   apply()
   expect(display.genesFilter).toBeUndefined()
-  expect(display.configuredFilters()).toEqual(['jexl:feature.score > 100'])
+  expect(configuredJexlFilters(display)).toEqual(['jexl:feature.score > 100'])
 })
 
 it('a member deleted from the text resets', () => {
@@ -44,7 +45,7 @@ it('a member deleted from the text resets', () => {
   expect(screen.getByText('Sets filter')).toBeInTheDocument()
   apply()
   expect(display.genesFilter).toBeUndefined()
-  expect(display.configuredFilters()).toEqual(['jexl:feature.score > 100'])
+  expect(configuredJexlFilters(display)).toEqual(['jexl:feature.score > 100'])
 })
 
 it('a setting deleted from the text resets', () => {

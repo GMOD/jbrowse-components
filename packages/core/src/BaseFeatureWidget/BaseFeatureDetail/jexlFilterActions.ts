@@ -1,32 +1,23 @@
 import { pathSubject, printCondition } from '@jbrowse/jexl'
 
+import {
+  configuredJexlFilters,
+  isExpressionFilterDisplay,
+  writeJexlFilters,
+} from '../../util/jexlFilters.ts'
 import { ensureJexlPrefix } from '../../util/jexlStrings.ts'
 import { getNotificationSink } from '../../util/sessionServices.ts'
 import { valueAt } from './util.ts'
 
 import type { MenuItem } from '../../ui/MenuTypes.ts'
-import type { JexlFilterModel } from '../../util/jexlFilters.ts'
+import type { ExpressionFilterDisplay } from '../../util/jexlFilters.ts'
 import type { FieldActions } from '../types.tsx'
-import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
-
-export interface JexlFilterDisplay extends JexlFilterModel, IStateTreeNode {}
 
 const MAX_LABEL_VALUE = 30
 
-export function isJexlFilterDisplay(
-  thing: unknown,
-): thing is JexlFilterDisplay {
-  return (
-    typeof thing === 'object' &&
-    thing !== null &&
-    'setFilter' in thing &&
-    'configuredFilters' in thing
-  )
-}
-
-/** The first of a track's displays that takes jexl filters. */
+/** The first of a track's displays whose `filter` takes jexl expressions. */
 export function jexlFilterDisplay(track?: { displays: readonly unknown[] }) {
-  return track?.displays.find(isJexlFilterDisplay)
+  return track?.displays.find(isExpressionFilterDisplay)
 }
 
 /**
@@ -35,7 +26,7 @@ export function jexlFilterDisplay(track?: { displays: readonly unknown[] }) {
  * an undo.
  */
 export function filterByValueItems(
-  display: JexlFilterDisplay,
+  display: ExpressionFilterDisplay,
   path: string[],
   value: unknown,
 ): MenuItem[] {
@@ -47,17 +38,17 @@ export function filterByValueItems(
   const shown =
     text.length > MAX_LABEL_VALUE ? `${text.slice(0, MAX_LABEL_VALUE)}…` : text
   const add = (op: '==' | '!=' | '>=') => () => {
-    const previous = display.configuredFilters()
+    const previous = configuredJexlFilters(display)
     const line = printCondition({
       subject: pathSubject('feature', path),
       op,
       value,
     })
-    display.setFilter([...previous, ensureJexlPrefix(line)])
+    writeJexlFilters(display, [...previous, ensureJexlPrefix(line)])
     getNotificationSink(display).notify('Filter added', 'info', {
       name: 'Undo',
       onClick: () => {
-        display.setFilter(previous)
+        writeJexlFilters(display, previous)
       },
     })
   }
@@ -77,7 +68,7 @@ export function filterByValueItems(
  * to filter on.
  */
 export function rawValueFilterActions(
-  display: JexlFilterDisplay,
+  display: ExpressionFilterDisplay,
   raw: Record<string, unknown>,
 ): FieldActions {
   return path => filterByValueItems(display, path, valueAt(path, raw))

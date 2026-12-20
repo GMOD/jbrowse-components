@@ -24,11 +24,7 @@ import {
 } from '@jbrowse/core/util/fieldPredicate'
 import { readFor } from '@jbrowse/core/util/installPrerequisiteFetch'
 import { DEFAULT_CANONICAL_TRANSCRIPTS } from '@jbrowse/core/util/isoformRank'
-import {
-  baseJexlFilters,
-  configuredJexlFilters,
-  writeJexlFilters,
-} from '@jbrowse/core/util/jexlFilters'
+import { writeJexlFilters } from '@jbrowse/core/util/jexlFilters'
 import { runLazyAfterAttach } from '@jbrowse/core/util/lazyAfterAttach'
 import ColorWritesMixin from '@jbrowse/display-kit/ColorWritesMixin'
 import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
@@ -596,21 +592,6 @@ export function stateModelFactory(
           )
         },
         /**
-         * #method
-         * The `jexl:` expressions the `filter` list holds.
-         */
-        configuredFilters(): string[] {
-          return configuredJexlFilters(self)
-        },
-        /**
-         * #method
-         * The expressions the track's config declares, which "Clear all
-         * filters" returns to.
-         */
-        baseFilters(): string[] {
-          return baseJexlFilters(self)
-        },
-        /**
          * #getter
          * Whether any called genotype is phased or haploid (no `/`), which
          * gates the per-haplotype rows; a pangenome callset writes bare `0`/`1`
@@ -806,9 +787,11 @@ export function stateModelFactory(
         return {
           /**
            * #action
+           * Write the `filter` list's expressions, its other entries kept;
+           * undefined returns them to what the track's config declares.
            */
-          setFilter(f?: string[]) {
-            writeJexlFilters(self, f ?? self.baseFilters())
+          setFilter(filters?: string[]) {
+            writeJexlFilters(self, filters)
           },
           /**
            * #action

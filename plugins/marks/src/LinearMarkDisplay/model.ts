@@ -22,11 +22,7 @@ import {
   isCurrentRead,
   readFor,
 } from '@jbrowse/core/util/installPrerequisiteFetch'
-import {
-  baseJexlFilters,
-  configuredJexlFilters,
-  writeJexlFilters,
-} from '@jbrowse/core/util/jexlFilters'
+import { writeJexlFilters } from '@jbrowse/core/util/jexlFilters'
 import { selectEncodedFeature } from '@jbrowse/core/util/selectEncodedFeature'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
@@ -277,21 +273,6 @@ export function stateModelFactory(
          */
         get jexlFunctions() {
           return getEnv(self).pluginManager.jexl.signatures()
-        },
-        /**
-         * #getter
-         * The `jexl:` expressions the `filter` list holds.
-         */
-        get configuredFilters() {
-          return () => configuredJexlFilters(self)
-        },
-        /**
-         * #getter
-         * The expressions the track's config declares, which "Clear all
-         * filters" returns to.
-         */
-        get baseFilters() {
-          return () => baseJexlFilters(self)
         },
       }))
       .views(self => markConfigViews(self))
@@ -1043,11 +1024,11 @@ export function stateModelFactory(
         },
         /**
          * #action
-         * Write the `filter` list's expressions; undefined returns them to
-         * what the track's config declares.
+         * Write the `filter` list's expressions, its other entries kept;
+         * undefined returns them to what the track's config declares.
          */
         setFilter(filters?: string[]) {
-          writeJexlFilters(self, filters ?? self.baseFilters())
+          writeJexlFilters(self, filters)
         },
         /**
          * #action

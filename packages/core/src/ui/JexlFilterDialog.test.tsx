@@ -2,11 +2,13 @@ import '@testing-library/jest-dom'
 
 import { Suspense } from 'react'
 
-import { cast, types } from '@jbrowse/mobx-state-tree'
+import { types } from '@jbrowse/mobx-state-tree'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 
-import { ConfigurationSchema } from '../configuration/index.ts'
+import { ConfigurationSchema, expressionList } from '../configuration/index.ts'
+import { predicatesOf } from '../util/fieldPredicate.ts'
 import createJexlInstance from '../util/jexl.ts'
+import { configuredJexlFilters } from '../util/jexlFilters.ts'
 import JexlFilterDialog from './JexlFilterDialog.tsx'
 
 import type { JexlFilterField } from './JexlFilterDialog.tsx'
@@ -28,11 +30,17 @@ const FIELDS: JexlFilterField[] = [
   { label: 'maf', call: 'maf', type: 'number', group: 'Computed' },
 ]
 
+// a display whose config `filter` list takes expressions, beside a field test
+// the dialog has to leave alone
+const PredicateSchema = ConfigurationSchema('TestPredicate', {
+  field: { type: 'featureField', defaultValue: '' },
+  equal: { type: 'maybeBoolean' },
+})
+
 function setup(
   fields: JexlFilterField[] | Promise<JexlFilterField[]> = FIELDS,
   metadata?: Promise<unknown>,
 ) {
-  const written = jest.fn<undefined, [string[] | undefined]>()
   const track = types
     .model('Track', {
       configuration: ConfigurationSchema(
@@ -40,25 +48,27 @@ function setup(
         { name: { type: 'string', defaultValue: '' } },
         { explicitIdentifier: 'trackId' },
       ),
-      display: types
-        .model('Display', {
-          filter: types.optional(types.array(types.string), STORED),
-        })
-        .views(self => ({
-          configuredFilters: () => [...self.filter],
-          baseFilters: () => STORED,
-        }))
-        .actions(self => ({
-          setFilter(filters?: string[]) {
-            written(filters)
-            self.filter = cast(filters ?? STORED)
-          },
-        })),
+      display: types.model('Display', {
+        configuration: ConfigurationSchema('TestDisplay', {
+          filter: expressionList(types.array(PredicateSchema)),
+        }),
+      }),
     })
     .create(
-      { configuration: { trackId: 't1', name: 'Variants' }, display: {} },
+      {
+        configuration: { trackId: 't1', name: 'Variants' },
+        display: {
+          configuration: {
+            filter: [
+              { field: 'geneLike', equal: true },
+              ...STORED.map(field => ({ field, equal: true })),
+            ],
+          },
+        },
+      },
       { pluginManager: { jexl: createJexlInstance() } },
     )
+  const written = () => configuredJexlFilters(track.display)
   const handleClose = jest.fn()
   render(
     <Suspense fallback={null}>
@@ -70,7 +80,7 @@ function setup(
       />
     </Suspense>,
   )
-  return { written, handleClose }
+  return { written, handleClose, track }
 }
 
 const apply = () => {
@@ -93,8 +103,18 @@ test('shows every line without the prefix and writes it back unchanged', () => {
     STORED.map(line => line.slice('jexl:'.length)).join('\n'),
   )
   apply()
-  expect(written).toHaveBeenLastCalledWith(STORED)
+  expect(written()).toEqual(STORED)
   expect(handleClose).toHaveBeenCalled()
+})
+
+test("apply rewrites the expressions and keeps the list's field tests", () => {
+  const { track } = setup()
+  fireEvent.change(textBox(), { target: { value: 'feature.QUAL > 5' } })
+  apply()
+  expect(predicatesOf(track.display.configuration.filter)).toEqual([
+    { field: 'geneLike', equal: true },
+    { field: 'jexl:feature.QUAL > 5', equal: true },
+  ])
 })
 
 test('a line that does not compile names its line and blocks Apply', () => {
@@ -106,7 +126,7 @@ test('a line that does not compile names its line and blocks Apply', () => {
   expect(screen.getByText(/^Line 2: .*\(column 15\)$/)).toBeInTheDocument()
   fireEvent.change(textBox(), { target: { value: 'feature.QUAL > 5\n\n' } })
   apply()
-  expect(written).toHaveBeenLastCalledWith(['jexl:feature.QUAL > 5'])
+  expect(written()).toEqual(['jexl:feature.QUAL > 5'])
 })
 
 test('a misspelt function blocks Apply and names the one meant', () => {
@@ -131,7 +151,7 @@ test('a value the field never takes warns without blocking Apply', () => {
     screen.getByText(/^Line 2: 'PAS' is not one of the values/),
   ).toBeInTheDocument()
   apply()
-  expect(written).toHaveBeenLastCalledWith([
+  expect(written()).toEqual([
     'jexl:feature.QUAL > 5',
     "jexl:feature.FILTER == 'PAS'",
   ])

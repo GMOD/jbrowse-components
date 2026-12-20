@@ -8,6 +8,10 @@ import {
 } from '@jbrowse/core/pluggableElementTypes/models'
 import { activeCount } from '@jbrowse/core/ui/filterMenuItems'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
+import {
+  configuredJexlFilters,
+  isExpressionFilterDisplay,
+} from '@jbrowse/core/util/jexlFilters'
 import { clickMenuItem, hasMenuItem } from '@jbrowse/display-test-utils'
 import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { linearGenomeViewStateModelFactory as LinearGenomeViewModelFactory } from '@jbrowse/plugin-linear-genome-view'
@@ -128,9 +132,10 @@ function createDisplay(
 }
 
 describe('feature display filters', () => {
-  it('configuredFilters() is the config filter slot', () => {
+  it("the dialog's expressions are the config filter slot's", () => {
     const display = createDisplay([`jexl:get(feature,'type')=='gene'`])
-    expect(display.configuredFilters()).toEqual([
+    expect(isExpressionFilterDisplay(display)).toBe(true)
+    expect(configuredJexlFilters(display)).toEqual([
       `jexl:get(feature,'type')=='gene'`,
     ])
   })
@@ -139,7 +144,7 @@ describe('feature display filters', () => {
     const display = createDisplay(undefined, {
       jexlFilters: [`get(feature,'type')=='gene'`],
     })
-    expect(display.configuredFilters()).toEqual([
+    expect(configuredJexlFilters(display)).toEqual([
       `jexl:get(feature,'type')=='gene'`,
     ])
   })
@@ -153,7 +158,9 @@ describe('feature display filters', () => {
       undefined,
       retiredState!.lift({ jexlFiltersSetting: [`get(feature,'score')>5`] }),
     )
-    expect(display.configuredFilters()).toEqual([`jexl:get(feature,'score')>5`])
+    expect(configuredJexlFilters(display)).toEqual([
+      `jexl:get(feature,'score')>5`,
+    ])
   })
 
   it("a v4.3 session's trackDisplayMode lands in compactness or collapsed", () => {
@@ -174,12 +181,12 @@ describe('feature display filters', () => {
   it('reads a bare field name as that field being true', () => {
     const display = createDisplay(['geneLike'])
     expect(display.genesFilter).toBe('only')
-    expect(display.configuredFilters()).toEqual([])
+    expect(configuredJexlFilters(display)).toEqual([])
   })
 
   it('a track that declares no filters opens the dialog empty', () => {
     const display = createDisplay()
-    expect(display.configuredFilters()).toEqual([])
+    expect(configuredJexlFilters(display)).toEqual([])
   })
 
   it('setFilter writes the expressions and leaves the gene category', () => {
@@ -190,21 +197,23 @@ describe('feature display filters', () => {
       { field: 'geneLike', equal: true },
       { field: `jexl:get(feature,'score')>5`, equal: true },
     ])
-    expect(display.configuredFilters()).toEqual([`jexl:get(feature,'score')>5`])
+    expect(configuredJexlFilters(display)).toEqual([
+      `jexl:get(feature,'score')>5`,
+    ])
     expect(display.genesFilter).toBe('only')
   })
 
   it('an empty list clears the filters the track config declares', () => {
     const display = createDisplay([`jexl:get(feature,'type')=='gene'`])
     display.setFilter([])
-    expect(display.configuredFilters()).toEqual([])
+    expect(configuredJexlFilters(display)).toEqual([])
   })
 
   it('setFilter(undefined) returns to what the track config declares', () => {
     const display = createDisplay([`jexl:get(feature,'type')=='gene'`])
     display.setFilter([`jexl:get(feature,'score')>5`])
     display.setFilter(undefined)
-    expect(display.configuredFilters()).toEqual([
+    expect(configuredJexlFilters(display)).toEqual([
       `jexl:get(feature,'type')=='gene'`,
     ])
   })
@@ -213,11 +222,11 @@ describe('feature display filters', () => {
     const display = createDisplay([`jexl:get(feature,'type')=='gene'`])
     expect(activeCount(display.featureNarrowings())).toBe(0)
 
-    display.setFilter(display.configuredFilters())
+    display.setFilter(configuredJexlFilters(display))
     expect(activeCount(display.featureNarrowings())).toBe(0)
 
     const defaulted = createDisplay()
-    defaulted.setFilter(defaulted.configuredFilters())
+    defaulted.setFilter(configuredJexlFilters(defaulted))
     expect(activeCount(defaulted.featureNarrowings())).toBe(0)
   })
 

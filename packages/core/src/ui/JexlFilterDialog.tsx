@@ -12,6 +12,7 @@ import {
   filterFieldSchema,
   stripJexlPrefix,
 } from '../util/jexlFilterFields.ts'
+import { configuredJexlFilters, writeJexlFilters } from '../util/jexlFilters.ts'
 import { ensureJexlPrefix } from '../util/jexlStrings.ts'
 import { getContainingTrack } from '../util/mstUtils.ts'
 import { makeStyles } from '../util/tss-react/index.ts'
@@ -20,7 +21,7 @@ import MonospaceTextField from './MonospaceTextField.tsx'
 import SubmitDialog from './SubmitDialog.tsx'
 
 import type { JexlFilterField } from '../util/jexlFilterFields.ts'
-import type { JexlFilterModel } from '../util/jexlFilters.ts'
+import type { ExpressionFilterDisplay } from '../util/jexlFilters.ts'
 import type { FieldSchema, Jexl } from '@jbrowse/jexl'
 
 export type { JexlFilterField } from '../util/jexlFilterFields.ts'
@@ -124,7 +125,7 @@ function textProblems(
   )
 }
 
-function trackName(model: JexlFilterModel) {
+function trackName(model: ExpressionFilterDisplay) {
   try {
     return readConfObject(getContainingTrack(model).configuration, 'name') as
       | string
@@ -143,8 +144,8 @@ function fieldHint({ description, values }: JexlFilterField) {
 }
 
 /**
- * Editor for a display's jexl feature filters, one expression per line, for
- * any display implementing the {@link JexlFilterModel} contract.
+ * Editor for the `jexl:` expressions of a display's `filter` list, one per
+ * line, for any display whose list takes them.
  *
  * `fields` lists what the field picker inserts, then the columns `metadata`
  * describes, if it is an adapter's `{column: description}` map. Either one
@@ -158,7 +159,7 @@ const JexlFilterDialog = observer(function JexlFilterDialog({
   fields = FEATURE_FIELDS,
   metadata,
 }: {
-  model: JexlFilterModel
+  model: ExpressionFilterDisplay
   handleClose: () => void
   examples?: JexlFilterExample[]
   fields?: JexlFilterField[] | Promise<JexlFilterField[]>
@@ -174,7 +175,7 @@ const JexlFilterDialog = observer(function JexlFilterDialog({
     ...describedColumns(described, fieldList),
   ])
   const [text, setText] = useState(() =>
-    model.configuredFilters().map(stripJexlPrefix).join('\n'),
+    configuredJexlFilters(model).map(stripJexlPrefix).join('\n'),
   )
   const box = useRef<HTMLTextAreaElement>(null)
   const problems = textProblems(text, jexl, filterFieldSchema(choices))
@@ -201,7 +202,7 @@ const JexlFilterDialog = observer(function JexlFilterDialog({
       onSubmit={() => {
         // an emptied list means "show everything", not "follow the config",
         // so it is set as an override too
-        model.setFilter(textLines(text))
+        writeJexlFilters(model, textLines(text))
         handleClose()
       }}
     >

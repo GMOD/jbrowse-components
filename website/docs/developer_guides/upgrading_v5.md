@@ -1036,6 +1036,12 @@ names what to use instead.
 - **The variant RPCs take `filters` as plain predicates** (`FieldPredicate[]`),
   compiled in the worker; a `SerializableFilterChain` passed there filters
   nothing.
+- **The feature, variant and mark displays' `configuredFilters()` and
+  `baseFilters()` are gone**; `setFilter` stays. Read the `jexl:` expressions
+  with `configuredJexlFilters(display)` from `@jbrowse/core/util/jexlFilters`. A
+  display offers "Filter by..." when its `filter` slot is declared with
+  `fieldPredicateList({ expressions: true })`; any other `filter` list refuses a
+  `jexl:` entry, which nothing there computes.
 - **The variant display's `renderingMode` is `unit`**, and `setPhasedMode` is
   gone: use `display.unit` (`'sample' | 'haplotype'`) and `setUnit`.
 - **LD's `ldMetric` / `setLDMetric` are `colorField` / `colorByField`**, and a

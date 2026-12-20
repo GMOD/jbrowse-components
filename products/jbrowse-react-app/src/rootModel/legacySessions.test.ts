@@ -1,5 +1,6 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { getConf, setConf } from '@jbrowse/core/configuration'
+import { configuredJexlFilters } from '@jbrowse/core/util/jexlFilters'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import corePlugins from '../corePlugins.ts'
@@ -522,7 +523,9 @@ test('a v4 clustered multi-sample variant display loads with its order, tree and
     )
   ).display as LinearVariantDisplayModel
   expect(display.type).toBe('LinearVariantDisplay')
-  expect(display.configuredFilters()).toEqual(["jexl:get(feature,'QUAL')>30"])
+  expect(configuredJexlFilters(display)).toEqual([
+    "jexl:get(feature,'QUAL')>30",
+  ])
   expect(display.rowSort).toEqual(['HG00097', 'HG00096'])
   expect(getConf(display, ['rows', 'tree', 'newick'])).toBe(
     '(HG00097:1,HG00096:1);',

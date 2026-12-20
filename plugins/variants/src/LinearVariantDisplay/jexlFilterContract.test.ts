@@ -3,7 +3,10 @@ import { setConf } from '@jbrowse/core/configuration'
 import { isRegionRefused } from '@jbrowse/core/rpc/byteBudget'
 import { activeCount } from '@jbrowse/core/ui/filterMenuItems'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
-import { filterFieldNarrowing } from '@jbrowse/core/util/jexlFilters'
+import {
+  configuredJexlFilters,
+  filterFieldNarrowing,
+} from '@jbrowse/core/util/jexlFilters'
 import FeaturesPlugin from '@jbrowse/plugin-features'
 import LinearGenomeViewPlugin from '@jbrowse/plugin-linear-genome-view'
 
@@ -16,8 +19,8 @@ import variantStateModelFactory from './model.ts'
 import type { GetCellDataArgs } from '../VariantRPC/types.ts'
 import type { LinearVariantDisplayModel } from './model.ts'
 
-// The jexl-filter contract (`JexlFilterModel`), asserted on the
-// variant display. It used to implement one half of it, and the
+// The jexl-filter contract (a `filter` list that takes expressions), asserted
+// on the variant display. It used to implement one half of it, and the
 // failures were silent:
 //
 // - the display declared an MST property literally named
@@ -31,8 +34,7 @@ import type { LinearVariantDisplayModel } from './model.ts'
 // The LD display was the third participant until it stopped reading genotypes:
 // it draws a file of already-computed pairs and has no features to filter.
 //
-// `LinearBasicDisplay` has always had the whole contract; it is asserted in
-// plugins/features's own suite.
+// `LinearBasicDisplay`'s is asserted in plugins/features's own suite.
 
 const variantConfigSchema = variantConfigSchemaFactory()
 const variant = createDisplayTestEnvironment<LinearVariantDisplayModel>({
@@ -53,12 +55,12 @@ const CASES = [['LinearVariantDisplay', variant.createDisplay]] as const
 describe.each(CASES)('%s jexl filters', (_name, createDisplay) => {
   it('applies the config slot', () => {
     const { display } = createDisplay()
-    expect(display.configuredFilters()).toEqual([])
+    expect(configuredJexlFilters(display)).toEqual([])
 
     setConf(display.configuration, 'filter', [
       "jexl:get(feature,'name')=='BRCA1'",
     ])
-    expect(display.configuredFilters()).toEqual([
+    expect(configuredJexlFilters(display)).toEqual([
       "jexl:get(feature,'name')=='BRCA1'",
     ])
   })
@@ -66,7 +68,7 @@ describe.each(CASES)('%s jexl filters', (_name, createDisplay) => {
   it('reads a bare string as a field, not an expression', () => {
     const { display } = createDisplay()
     setConf(display.configuration, 'filter', ['name'])
-    expect(display.configuredFilters()).toEqual([])
+    expect(configuredJexlFilters(display)).toEqual([])
     expect(predicatesOf(display.configuration.filter)).toEqual([
       { field: 'name', equal: true },
     ])
@@ -91,7 +93,7 @@ describe.each(CASES)('%s jexl filters', (_name, createDisplay) => {
 
   it('writes the slot, and a clear goes back to what the track config declares', () => {
     const { display } = declared.createDisplay()
-    expect(display.configuredFilters()).toEqual([
+    expect(configuredJexlFilters(display)).toEqual([
       "jexl:get(feature,'score')>10",
     ])
     expect(
@@ -99,7 +101,7 @@ describe.each(CASES)('%s jexl filters', (_name, createDisplay) => {
     ).toBe(0)
 
     display.setFilter(["jexl:get(feature,'score')>99"])
-    expect(display.configuredFilters()).toEqual([
+    expect(configuredJexlFilters(display)).toEqual([
       "jexl:get(feature,'score')>99",
     ])
     expect(
@@ -107,13 +109,13 @@ describe.each(CASES)('%s jexl filters', (_name, createDisplay) => {
     ).toBe(1)
 
     display.setFilter([])
-    expect(display.configuredFilters()).toEqual([])
+    expect(configuredJexlFilters(display)).toEqual([])
     expect(
       activeCount({ filter: filterFieldNarrowing(display, () => true) }),
     ).toBe(1)
 
     display.setFilter(undefined)
-    expect(display.configuredFilters()).toEqual([
+    expect(configuredJexlFilters(display)).toEqual([
       "jexl:get(feature,'score')>10",
     ])
     expect(

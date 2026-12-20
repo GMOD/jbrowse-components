@@ -22,8 +22,6 @@ import {
   unreadInEveryRegion,
 } from '@jbrowse/core/util/fieldPredicate'
 import {
-  baseJexlFilters,
-  configuredJexlFilters,
   filterFieldNarrowing,
   writeJexlFilters,
 } from '@jbrowse/core/util/jexlFilters'
@@ -338,22 +336,6 @@ export default function baseStateModelFactory(
        */
       get conf(): Instance<LinearFeatureBaseDisplayConfigModel> {
         return self.configuration
-      },
-
-      /**
-       * #method
-       * The `jexl:` expressions the `filter` list holds.
-       */
-      configuredFilters(): string[] {
-        return configuredJexlFilters(self)
-      },
-      /**
-       * #method
-       * The expressions the track's config declares, which "Clear all
-       * filters" returns to.
-       */
-      baseFilters(): string[] {
-        return baseJexlFilters(self)
       },
     }))
     .views(featureColorViews)
@@ -960,7 +942,7 @@ export default function baseStateModelFactory(
          * undefined returns them to what the track's config declares.
          */
         setFilter(filters?: string[]) {
-          writeJexlFilters(self, filters ?? self.baseFilters())
+          writeJexlFilters(self, filters)
         },
 
         /**
