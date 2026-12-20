@@ -153,6 +153,39 @@ describe('contact lookup table', () => {
     expect(new Set([0, 1, 2].map(i => hoverCenter(d, i)!.value)).size).toBe(3)
   })
 
+  // the run search is an upper bound minus one: a contact on either edge of a
+  // run must name that run's pair, not its neighbour's
+  test('the first and last contact of every run name their own pair', () => {
+    const span = 50
+    const binBase = [1000, 2000]
+    const pairs = [
+      [0, 0],
+      [0, 1],
+      [1, 1],
+    ] as const
+    const contacts = pairs.flatMap(([r1, r2]) =>
+      [0, 1, 2].map(k => ({
+        r1,
+        r2,
+        bin1: binBase[r1]! + k,
+        bin2: binBase[r2]! + 10 + k,
+      })),
+    )
+    const d = makeData(contacts, { binBase, span })
+    expect(d.pairRuns.map(r => [r.start, r.end])).toEqual([
+      [0, 3],
+      [3, 6],
+      [6, 9],
+    ])
+    contacts.forEach(({ r1, r2 }, i) => {
+      expect(hoverCenter(d, i)).toMatchObject({
+        index: i,
+        region1Idx: r1,
+        region2Idx: r2,
+      })
+    })
+  })
+
   test('a reversed region hovers back to the bins it was packed from', () => {
     const base = 120_000
     const span = 40

@@ -1,3 +1,5 @@
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
+
 import { mirrorCellBase, mirrorU } from '../regionOffsets.ts'
 import {
   getInstanceCount,
@@ -111,17 +113,8 @@ function getContactIndex(data: HicDataResult) {
 
 /** The run contact `i` belongs to; the runs tile `[0, numContacts)`. */
 function runAt(pairRuns: RegionPairRun[], i: number) {
-  let lo = 0
-  let hi = pairRuns.length - 1
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1
-    if (pairRuns[mid]!.start <= i) {
-      lo = mid
-    } else {
-      hi = mid - 1
-    }
-  }
-  return pairRuns[lo]!
+  const after = partitionPoint(0, pairRuns.length, r => pairRuns[r]!.start <= i)
+  return pairRuns[after - 1]!
 }
 
 /**
