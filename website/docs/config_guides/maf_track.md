@@ -44,6 +44,8 @@ and its `.tbi`, plus a `tree` for the tree:
 }
 ```
 
+<Figure src="/img/maf_track.png" caption="The 26-way under the ce11 genes: a coverage band, then one row per species ordered by the tree."/>
+
 `BigMafAdapter` has no `uri` shorthand and takes a `bigBedLocation`, as in the
 [470-way example](#a-larger-example-the-human-470-way).
 
@@ -181,6 +183,8 @@ Its `#` header names the columns, so the sub-adapter needs no `columnNames`:
 }
 ```
 
+<Figure src="/img/maf_summary_tier.png" caption="A multiple alignment past its force-load size (top) reads the summary file and draws per-species presence bars, and zoomed in (bottom) it draws the alignment."/>
+
 `BgzipMafAdapter` and `BgzipTaffyAdapter` take the same slot and the same
 summary BED. Their `.tai` index bounds a read to the span on screen, which lets
 a deep alignment draw further zoomed out before the force-load prompt; the
@@ -219,6 +223,8 @@ row as a bar chart of its identity to the reference in place of a band of cells:
   }
 }
 ```
+
+<Figure src="/img/config_guides/maf_identity_rows.png" caption="The ce11 26-way with `encoding.y` set to identity: each row is a bar chart of its identity to the reference, with caePb3 sorted first and its label bar colored."/>
 
 ## CDS frames
 
@@ -260,6 +266,8 @@ and frames (codon) files from the same download directory:
   }
 }
 ```
+
+<Figure src="/img/maf_470way.png" caption="The hg38 470-way over GAPDH, every species at once."/>
 
 ## See also
 

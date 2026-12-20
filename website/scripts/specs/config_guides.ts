@@ -6,6 +6,7 @@
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { DEMO_CONFIG, sessionSpec } from '../screenshot-spec-helpers.ts'
+import { CE11_GENE_TRACK } from './maf.ts'
 import { DOTPLOT_CONFIG } from './synteny.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
@@ -186,5 +187,38 @@ export const configGuideSpecs: ScreenshotSpec[] = [
     viewportHeight: 360,
     readyText: 'K562 subcompartments',
     readyTimeout: 120000,
+  },
+
+  // config_guides/maf_track.md, "Species rows": `rows.sort`, `rows.colors` and
+  // `encoding.y: identity` on the ce11 26-way, in place of the guide's volvox
+  // sample.
+  {
+    mode: 'url',
+    name: 'config_guides/maf_identity_rows',
+    url: sessionSpec('test_data/ce_maf.json', {
+      sessionTracks: [CE11_GENE_TRACK],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'ce11',
+          loc: 'chrI:2,999,000-3,002,000',
+          trackLabels: 'offset',
+          tracks: [
+            { trackId: 'ce11_ncbi_refseq', heightMode: 'grow' },
+            {
+              trackId: 'ce11.26way',
+              rows: {
+                sort: ['caePb3'],
+                colors: { caePb3: '#f28e2b' },
+              },
+              encoding: { y: 'identity' },
+            },
+          ],
+        },
+      ],
+    }),
+    readyText: 'chrI',
+    readyTimeout: 90000,
+    viewportHeight: 640,
   },
 ]

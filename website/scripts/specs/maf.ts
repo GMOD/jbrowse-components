@@ -90,7 +90,7 @@ const HG38_MANE_TRACK = {
   },
 }
 
-const CE11_GENE_TRACK = {
+export const CE11_GENE_TRACK = {
   type: 'FeatureTrack',
   trackId: 'ce11_ncbi_refseq',
   name: 'NCBI RefSeq genes (ce11)',
