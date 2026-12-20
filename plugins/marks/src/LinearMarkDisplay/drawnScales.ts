@@ -61,7 +61,7 @@ function scanChunk(
   let lastColor = -1
   let lastGlyph = -1
   for (let i = from; i < to; i++) {
-    if (drawnKeys && drawnKeys[row ? row[i]! : 0] !== 1) {
+    if (!instanceDrawn(drawnKeys, row, i)) {
       continue
     }
     if (color && colors.size < askedColors.size && color[i] !== lastColor) {
@@ -123,11 +123,24 @@ function drawnExtent(
   const kept = new Float32Array(count)
   let n = 0
   for (let i = 0; i < count; i++) {
-    if (!drawnKeys || drawnKeys[row ? row[i]! : 0] === 1) {
+    if (instanceDrawn(drawnKeys, row, i)) {
       kept[n++] = values[i]!
     }
   }
   return scaleExtent(kept, n, scale, quantile)
+}
+
+/**
+ * Whether instance `i` of a layer is in a row the row table draws: every
+ * instance while `drawnKeys` is undefined, else the ones whose `row` key it
+ * marks. The one test the scales, the legend and the junctions read.
+ */
+export function instanceDrawn(
+  drawnKeys: Uint8Array | undefined,
+  row: ArrayLike<number> | undefined,
+  i: number,
+) {
+  return !drawnKeys || drawnKeys[row ? row[i]! : 0] === 1
 }
 
 /**

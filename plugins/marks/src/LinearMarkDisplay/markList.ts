@@ -29,8 +29,8 @@ import type {
   FacetSection,
   HitIndexed,
   LaneName,
+  RootedJunction,
 } from '@jbrowse/core/util/markEncoding'
-import type { SimpleFeatureSerialized } from '@jbrowse/core/util/simpleFeature'
 import type {
   LinkParams,
   LinkRegion,
@@ -119,8 +119,8 @@ export interface MarkRegionData {
   facts?: Record<string, unknown>
   /** The `filter` fields no fetched feature carries. */
   unreadFilterFields?: string[]
-  /** The fetched features naming another end, whole. */
-  junctionFeatures?: SimpleFeatureSerialized[]
+  /** The fetched features naming another end, by the row an instance's `root` names. */
+  rootedJunctions?: RootedJunction[]
 }
 
 export interface MarkRenderState extends MarkFrame {
@@ -572,6 +572,6 @@ export function storedRegionData(result: EncodedLayersResult): MarkRegionData {
     notices: result.notices,
     facts: result.facts,
     unreadFilterFields: result.unreadFilterFields,
-    junctionFeatures: result.junctionFeatures,
+    rootedJunctions: result.rootedJunctions,
   }
 }

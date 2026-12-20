@@ -21,8 +21,6 @@ import {
 } from '@jbrowse/core/util/installPrerequisiteFetch'
 import { writeJexlFilters } from '@jbrowse/core/util/jexlFilters'
 import { selectEncodedFeature } from '@jbrowse/core/util/selectEncodedFeature'
-import SimpleFeature from '@jbrowse/core/util/simpleFeature'
-import { junctionRecordOf } from '@jbrowse/core/util/svAlt'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
 import FacetWritesMixin from '@jbrowse/display-kit/FacetWritesMixin'
@@ -56,6 +54,7 @@ import {
 import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
 import { autorun } from 'mobx'
 
+import { instanceDrawn } from './drawnScales.ts'
 import { exportedMarkFeatures } from './exportedFeatures.ts'
 import { instancesOfFeature } from './featureInstances.ts'
 import { fetchPlotFields, plotScanRegions } from './fetchPlotFields.ts'
@@ -828,30 +827,38 @@ export function stateModelFactory(
           ({
             /**
              * #getter
-             * The fetched features naming another end that this display
-             * draws, by the test "Save track data" applies
-             * (`exportedFeatures`): what the breakpoint split view draws its
-             * junctions from (`JunctionSource`). A mark over aggregated
-             * rows draws no feature of its own, so it keeps none. Empty
-             * outside a view declaring `readsJunctionRecords`, where the
-             * worker sends none. Known limitation: the steps run over the
-             * junction features alone, so a step comparing features with
-             * each other (a `window` rank) can keep a different set than
-             * it does over the whole fetch.
+             * The fetched features naming another end that an instance of a
+             * mark drawing at this zoom stands for, in a row the row table
+             * draws (`instanceDrawn`) and outside a hidden key, whose
+             * instances the coloring drops: what the breakpoint split view
+             * draws its junctions from (`JunctionSource`). The panel's own
+             * layers decide, so a step over the whole fetch (a `window`
+             * rank) keeps the same set for both. A mark over aggregated rows
+             * stands for no fetched feature, so it keeps none. Empty outside
+             * a view declaring `readsJunctionRecords`, where the worker
+             * sends none.
              */
             get junctionRecords(): readonly JunctionRecord[] {
-              const features = [...self.featurePayloads.values()].flatMap(
-                region =>
-                  (region.junctionFeatures ?? []).map(
-                    f => new SimpleFeature(f),
-                  ),
+              const { drawingMarkIndices, drawnKeys } = self
+              return [...self.rpcDataMap.values()].flatMap(
+                ({ rootedJunctions, layers }) => {
+                  if (!rootedJunctions) {
+                    return []
+                  }
+                  const drawn = new Set<number>()
+                  for (const mark of drawingMarkIndices) {
+                    const { root, row } = layers[mark] ?? {}
+                    for (let i = 0; i < (root?.length ?? 0); i++) {
+                      if (instanceDrawn(drawnKeys, row, i)) {
+                        drawn.add(root![i]!)
+                      }
+                    }
+                  }
+                  return rootedJunctions
+                    .filter(j => drawn.has(j.root))
+                    .map(j => j.record)
+                },
               )
-              return features.length > 0
-                ? self.exportedFeatures(features).flatMap(f => {
-                    const record = junctionRecordOf(f)
-                    return record ? [record] : []
-                  })
-                : []
             },
           }) satisfies JunctionSource,
       )

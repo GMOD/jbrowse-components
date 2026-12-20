@@ -101,7 +101,4 @@ multi-row `rowHeight: 0` as `heightMode: 'fit'`, a MultiWay `ribbons` object.
   display applies reaches it. The junction walk's hop to a window off screen
   (`makeFindJunctionsNear`) sends the variant display's record predicates
   but reads no genotype, so the site fields (`minorAlleleFrequency`,
-  `missingness`) cannot apply there. A mark display runs its steps over its
-  junction features alone, so a step comparing features with each other (a
-  `window` rank) can keep a different set for the curves than for the
-  panel.
+  `missingness`) cannot apply there.

@@ -213,6 +213,28 @@ test.each([
   60000,
 )
 
+// A step over the whole fetch (here a running count that a plain SNV ahead of
+// the breakends takes a place in) keeps the same set for the curves as for
+// the panel: counted over the breakends alone, 'low' would be second and keep
+// its curve.
+test('a mark display draws the curves of the records its window step keeps', async () => {
+  const conf = markConf({
+    marks: [
+      {
+        mark: 'rect',
+        transform: [
+          { type: 'window', frame: [null, 0], ops: [{ op: 'count', as: 'n' }] },
+          { type: 'filter', expr: "jexl:get(feature,'n') <= 2" },
+        ],
+      },
+    ],
+  })
+  const features = [breakend('snv', 50, 'PASS', 'G'), ...RECORDS]
+  expect(
+    await junctionsOf({ ...conf, adapter: callsConf({}, features).adapter }),
+  ).toEqual([['pass']])
+}, 60000)
+
 test('a mark display draws no curve for a record its key hides', async () => {
   const conf = markConf({
     marks: [

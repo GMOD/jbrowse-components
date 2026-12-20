@@ -2,6 +2,7 @@ import { getAdapter } from '../../data_adapters/dataAdapterCache.ts'
 import { asTable } from '../../util/featureTable.ts'
 import createJexlInstance from '../../util/jexl.ts'
 import SimpleFeature from '../../util/simpleFeature.ts'
+import { junctionRecordOf } from '../../util/svAlt.ts'
 import CoreGetEncodedLayers from './CoreGetEncodedLayers.ts'
 
 import type PluginManager from '../../PluginManager.ts'
@@ -431,7 +432,7 @@ test('a feature far longer than the region bins only where the region was fetche
   expect(layer!.x[0]).toBe(500)
 })
 
-describe('the fetched features naming another end come back whole', () => {
+describe('the fetched features naming another end come back with their rows', () => {
   const paired = [
     new SimpleFeature({
       uniqueId: 'p0',
@@ -443,21 +444,28 @@ describe('the fetched features naming another end come back whole', () => {
     }),
     new SimpleFeature({ uniqueId: 'n', refName: 'ctgA', start: 400, end: 450 }),
   ]
-  // the display decides which it draws, so a step that drops one does not
-  test('whatever the steps keep', async () => {
+  test('each beside the instances that name its row', async () => {
     const result = await answer(
       {
         junctions: true,
         transform: [
-          { type: 'filter', predicates: [{ field: 'score', gt: 50 }] },
+          { type: 'filter', predicates: [{ field: 'score', gt: 5 }] },
         ],
       },
       paired,
     )
-    expect(result.junctionFeatures).toEqual([paired[0]!.toJSON()])
+    expect(result.rootedJunctions).toEqual([
+      { root: 0, record: junctionRecordOf(paired[0]!) },
+    ])
+    expect([...result.layers[0]!.root!]).toEqual([0])
   })
   test('none where no feature names another end, or none are asked for', async () => {
-    expect((await answer({ junctions: true })).junctionFeatures).toBeUndefined()
-    expect((await answer({}, paired)).junctionFeatures).toBeUndefined()
+    for (const result of [
+      await answer({ junctions: true }),
+      await answer({}, paired),
+    ]) {
+      expect(result.rootedJunctions).toBeUndefined()
+      expect(result.layers[0]!.root).toBeUndefined()
+    }
   })
 })

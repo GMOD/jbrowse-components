@@ -7,23 +7,26 @@ import {
 } from '../../util/markEncoding.ts'
 import { createProgressReporter } from '../../util/progress.ts'
 import { wholeFeatureRow } from '../../util/stepTables.ts'
-import { junctionEnds, mayNameOtherEnd } from '../../util/svAlt.ts'
+import { junctionRecordOf, mayNameOtherEnd } from '../../util/svAlt.ts'
 import { measureRegionBytes } from '../byteBudget.ts'
 import { layerFeatures } from './layerFeatures.ts'
 import { recordAcrossOrigin } from './recordAcrossOrigin.ts'
 
 import type PluginManager from '../../PluginManager.ts'
 import type { FeatureTable } from '../../util/featureTable.ts'
-import type { EncodedLayersResult } from '../../util/markEncoding.ts'
-import type { SimpleFeatureSerialized } from '../../util/simpleFeature.ts'
+import type {
+  EncodedLayersResult,
+  LaneName,
+  RootedJunction,
+} from '../../util/markEncoding.ts'
 import type { RpcExecuteArgs } from '../RpcRegistry.ts'
 
-// The fetched features that name another end, whole, so the display can ask
-// of them what it asks of an exported feature: whether a mark it draws
-// reaches it. Read off the two columns the ends come from, so a table with
-// neither answers at once and a row is made only for a hit.
-function junctionFeaturesOf(fetched: FeatureTable) {
-  const out: SimpleFeatureSerialized[] = []
+// The fetched rows that name another end, each with its row of the fetch,
+// which an instance's `root` lane names. Read off the two columns the ends
+// come from, so a table with neither answers at once and a row is made only
+// for a hit.
+function rootedJunctionsOf(fetched: FeatureTable) {
+  const out: RootedJunction[] = []
   const mateColumn = fetched.column('mate')
   const altColumn = fetched.column('ALT')
   if (mateColumn.kind === 'none' && altColumn.kind === 'none') {
@@ -31,11 +34,11 @@ function junctionFeaturesOf(fetched: FeatureTable) {
   }
   const mate = readerOf(mateColumn)
   const alt = readerOf(altColumn)
-  for (let i = 0; i < fetched.length; i++) {
-    if (mayNameOtherEnd(mate(i), alt(i))) {
-      const feature = fetched.row(i)
-      if (junctionEnds(feature)) {
-        out.push(feature.toJSON())
+  for (let root = 0; root < fetched.length; root++) {
+    if (mayNameOtherEnd(mate(root), alt(root))) {
+      const record = junctionRecordOf(fetched.row(root))
+      if (record) {
+        out.push({ root, record })
       }
     }
   }
@@ -76,13 +79,19 @@ export async function executeGetEncodedLayers({
     facts,
     unreadFilterFields,
   } = await layerFeatures(dataAdapter, args, jexl)
-  const junctionFeatures = args.junctions ? junctionFeaturesOf(fetched) : []
+  const rootedJunctions = args.junctions ? rootedJunctionsOf(fetched) : []
+  // each instance's fetched row, so the display keeps the junctions of the
+  // instances it draws
+  const lanesOf = (lanes: readonly LaneName[]) =>
+    rootedJunctions.length > 0 && !lanes.includes('root')
+      ? [...lanes, 'root' as const]
+      : lanes
   const layers = requested.map((request, i) => {
     const { table, row, series, gapBp } = layered[i]!
     const encoded = encodeFeatures(
       table,
       { ...request.encoding, row, series },
-      request.lanes,
+      lanesOf(request.lanes),
       {
         jexl,
         root: fetched,
@@ -102,7 +111,7 @@ export async function executeGetEncodedLayers({
     bytes,
     zoomRange,
     unreadFilterFields,
-    ...(junctionFeatures.length > 0 ? { junctionFeatures } : {}),
+    ...(rootedJunctions.length > 0 ? { rootedJunctions } : {}),
     ...(notices.length > 0 ? { notices } : {}),
     ...(Object.keys(facts).length > 0 ? { facts } : {}),
   }

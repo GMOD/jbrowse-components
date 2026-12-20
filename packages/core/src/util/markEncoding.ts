@@ -84,6 +84,7 @@ export type {
   LocusRef,
   MarkColorEncoding,
   MateStep,
+  RootedJunction,
   PathSpec,
   PileupStep,
   ShapeEncoding,

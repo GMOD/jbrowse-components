@@ -11,8 +11,8 @@ import type { CategoricalSchemeName } from './colorScale.ts'
 import type { ColorSchemeName } from './colorSchemes.ts'
 import type { FieldPredicate } from './fieldPredicateType.ts'
 import type { ShapeName } from './shapeNameList.ts'
-import type { SimpleFeatureSerialized } from './simpleFeature.ts'
 import type { AggregateOpName } from './stepOutputs.ts'
+import type { JunctionRecord } from './svAlt.ts'
 
 /**
  * #api
@@ -551,10 +551,21 @@ export interface EncodedLayersResult {
    */
   unreadFilterFields?: string[]
   /**
-   * The fetched features naming another end, whole: absent where none does.
-   * The display keeps those a mark it draws reaches (`junctionRecords`).
+   * The fetched features naming another end, each with its row of the fetch,
+   * which an instance's `root` lane names: absent where none does or none
+   * was asked for. The display keeps those an instance it draws names
+   * (`junctionRecords`).
    */
-  junctionFeatures?: SimpleFeatureSerialized[]
+  rootedJunctions?: RootedJunction[]
+}
+
+/**
+ * #api
+ * A fetched feature's junction, and the row of the fetch it is.
+ */
+export interface RootedJunction {
+  root: number
+  record: JunctionRecord
 }
 
 /**
@@ -775,7 +786,7 @@ export type CoreGetEncodedLayersArgs = {
   opts?: object
   byteLimit?: number
   /**
-   * Send the fetched features that name another end, `junctionFeatures`:
+   * Send the fetched features that name another end, `rootedJunctions`:
    * asked only under a view that reads them, so no other fetch pays the scan.
    */
   junctions?: true
