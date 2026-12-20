@@ -211,7 +211,10 @@ function drawnInterbase(a: InstanceArrays, remap: Int32Array) {
     ),
     interbaseTypes: gather(a.interbaseTypes, at, new Uint8Array(at.length)),
     interbaseReadIndices: remapped(a.interbaseReadIndices, at, remap),
-    interbaseSequences: Array.from(at, i => a.interbaseSequences[i]!),
+    interbaseSequences: Array.from(
+      at.subarray(0, insertions),
+      i => a.interbaseSequences[i]!,
+    ),
     numInsertions: insertions,
     numSoftclips: softclips - insertions,
     numHardclips: at.length - softclips,

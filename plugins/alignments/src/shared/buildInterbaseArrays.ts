@@ -63,6 +63,8 @@ export function buildInterbaseArrays(
   function addItems(items: InterbaseInput[], type: number) {
     // Only insertions ship their bases: a clip's string would cost a long read
     // kilobases per entry, and its letters come from the softclip-base arrays.
+    // Insertions lead the layout, so the list stops at `numInsertions` and a
+    // clip has no entry at all rather than a cloned ''.
     const shipsSequence = type === INTERBASE_INSERTION
     const raw = new Uint32Array(items.length)
     for (let i = 0; i < items.length; i++) {
@@ -75,7 +77,9 @@ export function buildInterbaseArrays(
       interbaseLengths[idx] = item.length
       interbaseTypes[idx] = type
       interbaseReadIndices[idx] = item.readIndex
-      interbaseSequences.push(shipsSequence ? (item.sequence ?? '') : '')
+      if (shipsSequence) {
+        interbaseSequences.push(item.sequence ?? '')
+      }
       idx++
     }
   }

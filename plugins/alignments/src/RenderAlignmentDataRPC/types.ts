@@ -189,7 +189,9 @@ export interface WorkerPileupData {
   interbaseLengths: Uint32Array
   interbaseTypes: Uint8Array // 1=insertion, 2=softclip, 3=hardclip
   interbaseReadIndices: Uint32Array // maps each interbase to its parent read index
-  interbaseSequences: string[] // insertion sequences (empty string for clips or if unavailable)
+  // One per insertion, which lead the layout ('' where the reader kept no
+  // bases); a clip has no entry
+  interbaseSequences: string[]
   numInsertions: number
   numSoftclips: number
   numHardclips: number

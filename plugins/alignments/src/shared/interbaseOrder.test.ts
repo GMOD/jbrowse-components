@@ -72,8 +72,9 @@ describe('buildInterbaseArrays ordering', () => {
     expect([...r.interbaseLengths]).toEqual([11, 33, 99])
     expect([...r.interbaseReadIndices]).toEqual([3, 7, 5])
     // The sequence array is a string[] and must be permuted with the rest — a
-    // tooltip naming the wrong inserted bases is the failure this catches.
-    expect(r.interbaseSequences).toEqual(['ins100', 'ins300', ''])
+    // tooltip naming the wrong inserted bases is the failure this catches. A
+    // clip has no entry.
+    expect(r.interbaseSequences).toEqual(['ins100', 'ins300'])
   })
 
   it('handles empty blocks, including an empty middle one', () => {
@@ -94,12 +95,12 @@ describe('buildInterbaseArrays ordering', () => {
     expect([...r.interbaseLengths]).toEqual([1, 2, 3])
   })
 
-  it('ships no string for a soft clip that carries its bases', () => {
+  it('ships no entry for a soft clip that carries its bases', () => {
     const r = buildInterbaseArrays(
       [ins(100, 2)],
       [{ ...clip(50, 4), sequence: 'ACGT' }],
       [],
     )
-    expect(r.interbaseSequences).toEqual(['ins100', ''])
+    expect(r.interbaseSequences).toEqual(['ins100'])
   })
 })
