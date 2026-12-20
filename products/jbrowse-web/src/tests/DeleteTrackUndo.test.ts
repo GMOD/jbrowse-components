@@ -213,3 +213,53 @@ test("the snackbar's Undo after Ctrl+Z already restored the track leaves it as i
   expect(configIds(session)).toEqual(configsBefore)
   expect(shownIds(view)).toEqual([TRACK_ID])
 })
+
+const snapshotIds = (view: LinearGenomeViewModel) =>
+  getSnapshot(view.tracks).map(t => t.configuration)
+
+test('Ctrl+Z after the snackbar put back the first track in a view nothing has read deletes it again', async () => {
+  const { rootModel, session, view } = await getTestSession(undefined, true)
+  const { history } = rootModel
+  await view.launchTrack('volvox_filtered_vcf')
+  await view.launchTrack(TRACK_ID)
+  history.flushPendingRecord()
+  const configsBefore = configIds(session)
+  const name = readConfObject(view.tracks[0]!.configuration, 'name')
+
+  deleteFromMenu(session, view, 'volvox_filtered_vcf')
+  clickUndo(session, `Deleted ${name}`)
+  history.undo()
+
+  expect(configIds(session)).not.toContain('volvox_filtered_vcf')
+  expect(snapshotIds(view)).toEqual([TRACK_ID])
+
+  history.undo()
+  expect(configIds(session)).toEqual(configsBefore)
+  expect(snapshotIds(view)).toEqual(['volvox_filtered_vcf', TRACK_ID])
+})
+
+test('Ctrl+Z after the snackbar put back a bulk delete that took the first track deletes them again', async () => {
+  const { rootModel, session, view } = await getTestSession(undefined, true)
+  const { history } = rootModel
+  await view.launchTrack('volvox_filtered_vcf')
+  await view.launchTrack(TRACK_ID)
+  await view.launchTrack('volvox_cram')
+  history.flushPendingRecord()
+  const configsBefore = configIds(session)
+
+  session.deleteTrackConfsWithUndo(
+    ['volvox_cram', 'volvox_filtered_vcf'].map(id => session.getTrackById(id)!),
+  )
+  clickUndo(session, 'Deleted 2 tracks')
+  history.undo()
+
+  expect(snapshotIds(view)).toEqual([TRACK_ID])
+
+  history.undo()
+  expect(configIds(session)).toEqual(configsBefore)
+  expect(snapshotIds(view)).toEqual([
+    'volvox_filtered_vcf',
+    TRACK_ID,
+    'volvox_cram',
+  ])
+})

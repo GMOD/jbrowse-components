@@ -9,6 +9,8 @@ import {
   getType,
   isModelType,
   isReferenceType,
+  joinJsonPath,
+  tryResolve,
   types,
   walk,
 } from '@jbrowse/mobx-state-tree'
@@ -16,6 +18,23 @@ import {
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { TrackViewModel } from '@jbrowse/core/util'
 import type { IAnyStateTreeNode, Instance } from '@jbrowse/mobx-state-tree'
+
+function pathsHolding(
+  snapshot: unknown,
+  ids: Set<string>,
+  path: string[],
+  out: string[],
+) {
+  if (snapshot && typeof snapshot === 'object') {
+    for (const [key, value] of Object.entries(snapshot)) {
+      if (typeof value === 'string' && ids.has(value)) {
+        out.push(joinJsonPath(path))
+      } else {
+        pathsHolding(value, ids, [...path, key], out)
+      }
+    }
+  }
+}
 
 export interface ReferringNode {
   node: IAnyStateTreeNode
@@ -36,13 +55,20 @@ export function ReferenceManagementSessionMixin(_pluginManager: PluginManager) {
        * Walk the tree once and map each requested trackId to the nodes holding a
        * `types.reference` that resolves to it (a view's track entry, a config
        * editor widget). The method matches track configs by trackId, not identity, so a
-       * frozen base and its hydrated MST node compare equal.
+       * frozen base and its hydrated MST node compare equal. `walk` skips a
+       * child nothing has read yet, so every node whose snapshot holds one of
+       * the trackIds is resolved first.
        */
       getReferringMultiple(trackIds: string[]): Map<string, ReferringNode[]> {
         const ids = new Set(trackIds)
         const result = new Map<string, ReferringNode[]>()
         if (ids.size === 0) {
           return result
+        }
+        const paths: string[] = []
+        pathsHolding(getSnapshot(self), ids, [], paths)
+        for (const path of paths) {
+          tryResolve(self, path)
         }
         walk(getParent(self), node => {
           if (isModelType(getType(node))) {
