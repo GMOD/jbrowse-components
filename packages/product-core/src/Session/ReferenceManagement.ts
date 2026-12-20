@@ -10,6 +10,7 @@ import {
   isModelType,
   isReferenceType,
   joinJsonPath,
+  tryReference,
   tryResolve,
   types,
   walk,
@@ -76,7 +77,7 @@ export function ReferenceManagementSessionMixin(_pluginManager: PluginManager) {
               getMembers(node).properties,
             )) {
               if (isReferenceType(value)) {
-                const id = node[key]?.trackId
+                const id = tryReference(() => node[key])?.trackId
                 if (id !== undefined && ids.has(id)) {
                   const existing = result.get(id) ?? []
                   existing.push({ node, key })

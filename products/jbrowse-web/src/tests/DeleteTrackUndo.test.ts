@@ -263,3 +263,17 @@ test('Ctrl+Z after the snackbar put back a bulk delete that took the first track
     'volvox_cram',
   ])
 })
+
+test('a bulk delete given the same track twice counts it once', async () => {
+  const { session, view } = await getTestSession(undefined, true)
+  await view.launchTrack('volvox_filtered_vcf')
+  await view.launchTrack(TRACK_ID)
+  const vcf = session.getTrackById('volvox_filtered_vcf')!
+  const gc = session.getTrackById(TRACK_ID)!
+
+  session.deleteTrackConfsWithUndo([vcf, vcf, gc])
+
+  expect(
+    session.snackbarMessages.some(m => m.message === 'Deleted 2 tracks'),
+  ).toBe(true)
+})
