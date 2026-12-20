@@ -268,6 +268,7 @@ export default {
         '<rootDir>/website/scripts/**/*.test.ts',
         '<rootDir>/website/src/lib/**/*.test.ts',
       ],
+      testPathIgnorePatterns: local ? [CI_ONLY.source] : [],
       testEnvironment: 'node',
       ...baseConfig,
       id: 'jbrowse-docs',
@@ -286,7 +287,7 @@ export default {
       // jbrowse-img uses the node environment and the real fetch, unmocked
       displayName: 'jbrowse-img',
       testMatch: ['<rootDir>/products/jbrowse-img/**/*.test.ts'],
-      testPathIgnorePatterns: ['/dist/'],
+      testPathIgnorePatterns: ['/dist/', ...(local ? [CI_ONLY.source] : [])],
       testEnvironment: 'node',
       ...baseConfig,
       id: 'jbrowse-img',

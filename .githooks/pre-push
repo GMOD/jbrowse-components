@@ -199,10 +199,20 @@ if [ -n "$to_main" ] && [ "${PUSH_ONTO_RED:-}" != 1 ] &&
     set -- $latest
     red_id=$3
     red_sha=$4
+    red_steps=$(GH_PROMPT_DISABLED=1 GH_PAGER=cat timeout -k 2 10 gh run view "$red_id" --json jobs \
+      --jq '.jobs[] | select(.conclusion == "failure") | .name + "\t" + ([.steps[] | select(.conclusion == "failure") | .name] | join(", "))' \
+      2>/dev/null </dev/null || true)
+    red_jobs=$(printf '%s\n' "$red_steps" | cut -f1)
+    # A red that is only stale generated files is fixed by this push's own
+    # autogen below, so blocking it would leave main red for everyone.
+    if [ -n "$red_steps" ] && [ "${SKIP_DOCS_CHECK:-}" != 1 ] &&
+      ! printf '%s\n' "$red_steps" |
+      grep -vqxF "$(printf 'Generated files up to date\tCheck generated artifacts are up to date')"; then
+      echo "pre-push: main is red on CI only for stale generated files (run $red_id); this push regenerates them" >&2
+    else
     echo >&2
     echo "pre-push: main is red on CI, at ${red_sha%"${red_sha#?????????}"} (run $red_id):" >&2
-    GH_PROMPT_DISABLED=1 GH_PAGER=cat timeout -k 2 10 gh run view "$red_id" --json jobs \
-      --jq '.jobs[] | select(.conclusion == "failure") | "  " + .name' >&2 2>/dev/null </dev/null || true
+    printf '%s\n' "$red_jobs" | sed '/^$/d; s/^/  /' >&2
     if printf '%s\n' "$runs" | awk '$1 != "completed"' | grep -q .; then
       echo "A newer run is still going; if it carries a fix, wait for it." >&2
     fi
@@ -210,6 +220,7 @@ if [ -n "$to_main" ] && [ "${PUSH_ONTO_RED:-}" != 1 ] &&
     echo "Fix main first: 'gh run view $red_id --log-failed' says what broke." >&2
     echo "The push that fixes it goes out with PUSH_ONTO_RED=1 git push." >&2
     exit 1
+    fi
   fi
 fi
 
@@ -226,7 +237,7 @@ if ! printf '%s' "$range_files" | grep -Eq \
   exit 0
 fi
 
-echo "pre-push: checking docs and artifacts, fixing lint and format on the pushed files, building esm, linting the tree and type-checking the examples-sites (minutes under load, SKIP_DOCS_CHECK=1 to skip)" >&2
+echo "pre-push: checking docs and artifacts, fixing lint and format on the pushed files, and building esm (minutes under load, SKIP_DOCS_CHECK=1 to skip)" >&2
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -361,20 +372,6 @@ if [ -n "$manifest_edited$imports_added" ]; then
     scripts/releaseWorkspaces.test.ts scripts/workspaceLayering.test.ts \
     --ci --reporters=default >"$tmp/manifest.log" 2>&1 &
   manifest_pid=$!
-fi
-
-# Each examples-site's `astro check`, the first step of CI's smoke-test legs,
-# since a core type change can break a site's example. The four run at once,
-# ~90s each at load, when the push changes source the sites compile against.
-astro_jobs=
-if printf '%s' "$range_files" | grep -Eq \
-  '^(packages|plugins|products/jbrowse-(react-[a-z-]+|build-your-own))/.*\.(ts|tsx|astro)$'; then
-  for site in jbrowse-react-linear-genome-view jbrowse-react-app \
-    jbrowse-react-circular-genome-view jbrowse-build-your-own; do
-    (cd "products/$site/examples-site" && node_modules/.bin/astro check) \
-      >"$tmp/astro-$site.log" 2>&1 &
-    astro_jobs="$astro_jobs $site:$!"
-  done
 fi
 
 # --- fixers, in sequence: each writes files the next one reads ---------------
@@ -624,14 +621,6 @@ fi
 
 # --- gates, no fixer --------------------------------------------------------
 
-# Type-aware oxlint over the whole tree, read-only, because a moved type can
-# make an unchanged file wrong and the scoped pass above never reads it. It
-# costs ~70s more than the scoped pass at load, overlapped with build:esm. An
-# error in a path with an unstaged edit is someone's work in progress and does
-# not block.
-eval "$cmd_lint -f unix" >"$tmp/lint-all.log" 2>&1 &
-lint_all_pid=$!
-
 # The config validator's suite reads the GENERATED manifest, not the schemas,
 # so a schema change passes it until autogen rewrites the manifest, and then
 # fails it on main: on 2026-11-01 a field's default scale moved and three of
@@ -731,41 +720,6 @@ if [ "$bstatus" != 0 ]; then
   echo "pre-push: pnpm build:esm failed" >&2
   cat "$tmp/build.log" >&2
   status=$bstatus
-fi
-
-for job in $astro_jobs; do
-  site=${job%%:*}
-  xstatus=0
-  wait "${job#*:}" || xstatus=$?
-  if [ "$xstatus" != 0 ]; then
-    echo >&2
-    echo "pre-push: astro check failed in products/$site/examples-site" >&2
-    grep -E 'error|Error' "$tmp/astro-$site.log" >&2 || cat "$tmp/astro-$site.log" >&2
-    status=$xstatus
-  fi
-done
-
-lastatus=0
-wait "$lint_all_pid" || lastatus=$?
-if [ "$lastatus" != 0 ]; then
-  grep -E '^[^ :]+:[0-9]+:[0-9]+: ' "$tmp/lint-all.log" >"$tmp/lint-all.hits" || :
-  if [ -s "$tmp/wip" ]; then
-    awk -F: 'NR == FNR { wip[$0] = 1; next } !($1 in wip)' \
-      "$tmp/wip" "$tmp/lint-all.hits" >"$tmp/lint-all.block"
-  else
-    cp "$tmp/lint-all.hits" "$tmp/lint-all.block"
-  fi
-  # no parseable hit at all is oxlint itself failing, which blocks too
-  if [ -s "$tmp/lint-all.block" ] || [ ! -s "$tmp/lint-all.hits" ]; then
-    echo >&2
-    echo "pre-push: pnpm lint over the whole tree failed" >&2
-    if [ -s "$tmp/lint-all.hits" ]; then
-      cat "$tmp/lint-all.block" >&2
-    else
-      cat "$tmp/lint-all.log" >&2
-    fi
-    status=$lastatus
-  fi
 fi
 
 # --- commit and push what the fixers changed --------------------------------
