@@ -107,3 +107,40 @@ test('a jexl: entry on a feature or variant filter is clean', () => {
     }),
   ).toEqual([])
 })
+
+test('a jexl: entry on a nested refusing list is reported, on a mark is clean', () => {
+  expect(
+    problems({
+      tracks: [
+        {
+          type: 'AlignmentsTrack',
+          trackId: 'reads',
+          displays: [
+            {
+              type: 'LinearAlignmentsDisplay',
+              coverage: {
+                interbase: { filter: ['jexl:feature.score > 5'] },
+              },
+            },
+          ],
+        },
+        {
+          type: 'FeatureTrack',
+          trackId: 'scores',
+          displays: [
+            {
+              type: 'LinearMarkDisplay',
+              marks: [
+                {
+                  mark: 'bar',
+                  encoding: { y: 'score' },
+                  filter: ['jexl:feature.score > 5'],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }),
+  ).toEqual(['tracks[0].displays[0].coverage.interbase.filter[0]'])
+})

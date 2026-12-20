@@ -1,7 +1,9 @@
 import {
   ConfigurationSchema,
   filterTakesExpressions,
+  refusingUndeclaredKeys,
   setConf,
+  slotValueRefusal,
 } from '@jbrowse/core/configuration'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
@@ -152,5 +154,37 @@ describe('a jexl: entry', () => {
       "filter: 'jexl:feature.score > 5' is a jexl: expression, and this filter computes none: test a field, as { field: 'identity', gte: 0.9 }",
     )
     expect(predicatesOf(conf.filter)).toEqual([{ field: 'mapq', equal: true }])
+  })
+})
+
+// A refusal a nested write threw and its caller caught is that write's alone:
+// a later failure in the outer write reports its own error
+describe('a caught refusal inside a write', () => {
+  const Probe = ConfigurationSchema('RefusalScopeHost', {
+    filter: fieldPredicateList(),
+    n: { type: 'number', defaultValue: 1 },
+  })
+
+  test('a slot check that caught one leaves an unrelated error its own', () => {
+    expect(() =>
+      refusingUndeclaredKeys(() => {
+        expect(slotValueRefusal(Probe, 'filter', ['jexl:x'])).toMatch(
+          /computes none/,
+        )
+        throw new Error('unrelated')
+      }),
+    ).toThrow('unrelated')
+  })
+
+  test('a caught setConf refusal leaves the next write its own error', () => {
+    const conf = Probe.create({})
+    expect(() => {
+      refusingUndeclaredKeys(() => {
+        try {
+          setConf(conf, 'filter', ['jexl:q'])
+        } catch {}
+        setConf(conf, 'n', 'notanumber')
+      })
+    }).toThrow(/number/)
   })
 })

@@ -58,6 +58,11 @@ let writes = 0
 // list's preprocessor throws it, reporting only that it failed to convert
 let refused: Error | undefined
 
+// read through a call: `write` sets it, which flow analysis cannot see
+function refusedInWrite() {
+  return refused
+}
+
 /**
  * #api core/configuration
  * Runs `write` as a write: a `closed` schema created inside it refuses a key
@@ -67,16 +72,18 @@ let refused: Error | undefined
  * version still draws.
  */
 export function refusingUndeclaredKeys<T>(write: () => T) {
+  // scoped to this write, so a refusal a nested write threw and its caller
+  // caught never names a later failure out here
+  const outer = refused
+  refused = undefined
   writes++
   try {
     return write()
   } catch (e) {
-    throw refused ?? e
+    throw refusedInWrite() ?? e
   } finally {
     writes--
-    if (writes === 0) {
-      refused = undefined
-    }
+    refused = outer
   }
 }
 
