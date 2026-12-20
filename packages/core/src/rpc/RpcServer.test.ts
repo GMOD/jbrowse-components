@@ -437,19 +437,25 @@ describe('rpcResultWithArrayBuffers', () => {
     expect(transferables).toEqual([backing])
   })
 
-  // postMessage's own report is "ArrayBuffer at index N is already detached",
-  // and N is a position in a list the reader never sees. Naming the field is the
-  // difference between a diagnosis and a bisect.
-  test('names the field holding an already-detached buffer', () => {
-    const stale = new Uint32Array(2)
-    // ArrayBuffer.prototype.transfer rather than a postMessage: it detaches the
-    // same way and needs no worker or MessageChannel, so this asserts the check
-    // rather than the test environment's structured-clone support.
-    stale.buffer.transfer()
+  // the synteny result nests its instance groups two deep
+  test('reaches as deep as `depth` asks, and no deeper', () => {
+    const bp1 = new Float32Array(2)
+    const value = { geometry: { instanceData: { bp1 } } }
+    expect(
+      rpcResultWithArrayBuffers(value, { depth: 2 }).transferables,
+    ).toEqual([bp1.buffer])
+    // one level short, the test-only check names the buffer left to clone
+    expect(() => rpcResultWithArrayBuffers(value)).toThrow(
+      /geometry\.instanceData\.bp1/,
+    )
+  })
 
+  // an array is plain data, and walking a featureIds-sized one costs a reply
+  // tens of milliseconds; the test-only check is what reports the miss
+  test('does not descend into an array', () => {
     expect(() =>
-      rpcResultWithArrayBuffers({ instanceData: { alignmentLengths: stale } }),
-    ).toThrow(/instanceData\.alignmentLengths/)
+      rpcResultWithArrayBuffers({ groups: [{ starts: new Uint32Array(2) }] }),
+    ).toThrow(/groups\.0\.starts/)
   })
 })
 

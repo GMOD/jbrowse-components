@@ -31,25 +31,48 @@ export function unwrapRpcResult<T>(value: T) {
 }
 
 /**
- * The buffer under every `ArrayBuffer` and typed-array field of `holders`, once
- * each, for an RPC reply's transfer list. Derived by walking the fields, so a
- * newly added typed array is never left behind to clone; a `SharedArrayBuffer`
- * view is skipped, since it cannot be transferred.
+ * The transfer list for an RPC reply: the buffer under each holder's
+ * typed-array and `ArrayBuffer` fields (a Map's or Set's values count as its
+ * fields), once each. The caller names the holders it allocated for this call;
+ * an `undefined` holder is skipped.
  *
- * Transferring moves: every buffer handed over must be allocated by the call
- * that replies, or a later call finds it detached.
+ * One level into each holder, never into an array. A reply also carries plain
+ * data — a `featureIds` array of half a million strings — and walking that
+ * costs 20-230 ms a reply, so a producer whose buffers sit deeper names those
+ * holders too (`...pairRuns.map(r => r.expected)`). Path strings are built
+ * only on the error path (explainTransferError), not here.
+ *
+ * Deduped because several fields can view one allocation, and postMessage
+ * rejects a list that repeats a buffer: wiggle's `processFeaturesFromArrays`
+ * aliases min and max onto the scores where no feature is a summary, and a
+ * variant spanning two regions ships one `genotypeCodes` in both. A
+ * `SharedArrayBuffer` is left out, since it can only be cloned.
+ *
+ * Transferring MOVES the buffer. Every one a holder reaches must be allocated
+ * by the call that replies: a module-level empty result that a broader walk
+ * swept in was detached by the first call, and every later call failed (the
+ * `hg002_haplotypes_*` figures, 2026-08-15). A buffer that arrives detached
+ * anyway is named by field when postMessage rejects it.
  */
-export function transferableBuffers(...holders: object[]) {
+export function transferableBuffers(...holders: (object | undefined)[]) {
   const buffers = new Set<ArrayBuffer>()
+  const add = (value: unknown) => {
+    const buffer = ArrayBuffer.isView(value) ? value.buffer : value
+    if (buffer instanceof ArrayBuffer) {
+      buffers.add(buffer)
+    }
+  }
   for (const holder of holders) {
-    for (const value of Object.values(holder)) {
-      if (value instanceof ArrayBuffer) {
-        buffers.add(value)
-      } else if (
-        ArrayBuffer.isView(value) &&
-        value.buffer instanceof ArrayBuffer
-      ) {
-        buffers.add(value.buffer)
+    // `for...in` rather than containerEntries or Object.values: one holder per
+    // feature (a variant's `featureInfo`) is common, and allocating an entry
+    // per field measured two to four times slower
+    if (holder instanceof Map || holder instanceof Set) {
+      for (const value of holder.values()) {
+        add(value)
+      }
+    } else if (holder) {
+      for (const key in holder) {
+        add((holder as Record<string, unknown>)[key])
       }
     }
   }

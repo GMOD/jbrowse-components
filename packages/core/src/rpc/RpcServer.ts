@@ -1,4 +1,4 @@
-import { isRpcResult } from '../util/rpc.ts'
+import { isRpcResult, transferableBuffers } from '../util/rpc.ts'
 import {
   bufferPaths,
   containerEntries,
@@ -55,10 +55,10 @@ export interface RpcResult<T = unknown> {
  *
  * Test-only because it walks the payload, which also carries plain data — a
  * `featureIds` array of half a million strings — and `bufferPaths` was written
- * for the error path for exactly that reason. `rpcResultWithArrayBuffers`
- * derives its own list and so cannot disagree with itself; it is checked anyway,
- * since its walk stops one level down and the deeper one here is what would
- * catch a producer that nests further.
+ * for the error path for exactly that reason. A list from `transferableBuffers`
+ * or `rpcResultWithArrayBuffers` is checked too: each stops one level into the
+ * holders it is given, and the deeper walk here is what catches a buffer nested
+ * under a holder nobody named.
  */
 function checkTransferList(value: unknown, transferables: Transferable[]) {
   const listed = new Set(transferables.filter(t => t instanceof ArrayBuffer))
@@ -97,81 +97,47 @@ export function rpcResult<T>(
   return { __rpcResult: true, value, transferables }
 }
 
-// A buffer postMessage will refuse, and which field it arrived on. `detached` is
-// ES2024 and is what a moved buffer reports; the byteLength fallback is for a
-// runtime without it, where a detached buffer measures 0 under a view that does
-// not.
+// rpcResult with the transfer list derived from the result's typed-array and
+// ArrayBuffer fields, so a newly added one is transferred (moved, zero-copy)
+// rather than silently structure-cloned because a hand-kept list wasn't
+// extended. For a worker RPC whose result is typed arrays all allocated by the
+// call (canvas / synteny / dotplot / wiggle packers); one that also returns a
+// cached or module-level buffer names its holders to transferableBuffers
+// instead, leaving that one out.
 //
-// Worth naming rather than letting postMessage throw: its own message is
-// "ArrayBuffer at index N is already detached", and N is a position in a list
-// the reader cannot see. One of those cost a figure a release cycle.
-function detachedFieldName(view: ArrayBufferView, path: string) {
-  const { buffer } = view
-  const detached =
-    'detached' in buffer
-      ? (buffer as { detached: boolean }).detached
-      : buffer.byteLength === 0 && view.byteLength > 0
-  return detached ? path : undefined
-}
-
-// rpcResult with transferables auto-derived from the result's TypedArray fields,
-// so a newly-added one is transferred (moved, zero-copy) rather than silently
-// structurally cloned just because a hand-maintained buffer list wasn't
-// extended. Use for any worker RPC whose result is typed arrays (canvas /
-// synteny / dotplot / wiggle packers).
+// Walks one level into plain-object, Map and Set fields, because a packer that
+// groups its arrays (`{ ...featureData, instanceData }`) is otherwise back to
+// maintaining the nested half by hand, which is where the bug this guards
+// against lived. A Map counts because a matrix keyed by sample name, what the
+// wiggle score matrix and the variant genotype matrix return, is blank to
+// `Object.entries`. Never into an array, which is plain data (featureIds).
 //
-// Walks one level into plain-object fields, because a packer that groups its
-// arrays (`{ ...featureData, instanceData }`) is otherwise back to maintaining
-// the nested half by hand — which is where the bug this guards against lived.
-//
-// A Map or Set counts as a container, so a matrix keyed by sample name — what
-// the wiggle score matrix and the variant genotype matrix return — derives its
-// list here rather than looping at the call site. Both had to, because
-// `Object.entries` is blank on either.
-//
-// `depth` walks further for a producer that nests a group inside a group,
-// and is that producer's promise that every buffer down there is its own
-// per-call allocation, since a transfer moves it.
+// `depth` walks further for a producer that nests a group inside a group, and
+// is that producer's promise that every buffer down there is its own per-call
+// allocation, since a transfer moves it.
 export function rpcResultWithArrayBuffers<T extends object>(
   value: T,
   { depth = 1 }: { depth?: number } = {},
 ) {
-  // A Set because several fields can be views onto one allocation (subarrays of
-  // a shared buffer), and postMessage rejects a transfer list with a duplicate
-  // entry outright. SharedArrayBuffer-backed views are skipped for the same
-  // reason: a SAB can't be transferred, only cloned.
-  const transferables = new Set<ArrayBuffer>()
-  const detached: string[] = []
-
-  function collect(obj: object, prefix: string, depth: number) {
-    for (const [path, field] of containerEntries(obj, prefix)) {
-      if (ArrayBuffer.isView(field)) {
-        if (field.buffer instanceof ArrayBuffer) {
-          const bad = detachedFieldName(field, path)
-          if (bad) {
-            detached.push(bad)
-          }
-          transferables.add(field.buffer)
+  const holders: object[] = []
+  const gather = (holder: object, depth: number) => {
+    holders.push(holder)
+    if (depth > 0) {
+      for (const [, field] of containerEntries(holder, '')) {
+        if (
+          field !== null &&
+          typeof field === 'object' &&
+          !Array.isArray(field) &&
+          !ArrayBuffer.isView(field) &&
+          !(field instanceof ArrayBuffer)
+        ) {
+          gather(field, depth - 1)
         }
-      } else if (
-        depth > 0 &&
-        field !== null &&
-        typeof field === 'object' &&
-        !Array.isArray(field)
-      ) {
-        collect(field, path, depth - 1)
       }
     }
   }
-  collect(value, '', depth)
-
-  if (detached.length > 0) {
-    throw new Error(
-      `RPC result carries already-detached buffer(s): ${detached.join(', ')}. ` +
-        'A typed array is being held across calls and re-posted; allocate it per call.',
-    )
-  }
-  return rpcResult(value, [...transferables])
+  gather(value, depth)
+  return rpcResult(value, transferableBuffers(...holders))
 }
 
 type Procedure = (data: unknown) => Promise<unknown>

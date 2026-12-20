@@ -30,6 +30,23 @@ test('names the field at the index the browser blamed', () => {
   expect(message).toContain('index 2 is instanceData.instanceFeatureIdx')
 })
 
+// The case a module-level buffer produces: the first reply moved it, and the
+// next one re-sends it. A detached buffer is still the same object under its
+// view, so the walk names the field, which is why rpcResultWithArrayBuffers no
+// longer checks for one itself. `transfer()` detaches as postMessage does and
+// needs no worker.
+test('names the field of a buffer that really is detached', () => {
+  const alignmentLengths = new Uint32Array(4)
+  alignmentLengths.buffer.transfer()
+  const value = { instanceData: { alignmentLengths } }
+
+  const { message } = explainTransferError(detached(0), value, [
+    alignmentLengths.buffer,
+  ]) as Error
+
+  expect(message).toContain('index 0 is instanceData.alignmentLengths')
+})
+
 // A duplicate is the one thing Chrome half-answers: it says an entry duplicates
 // "an earlier ArrayBuffer" without saying which, and neither end is named. Both
 // fields share one allocation, so both are worth printing.
