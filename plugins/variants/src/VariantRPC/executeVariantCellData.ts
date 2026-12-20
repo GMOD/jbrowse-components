@@ -11,7 +11,7 @@ import {
 import { computeVariantCells } from '../LinearVariantDisplay/components/computeVariantCells.ts'
 import { cellHueReaderOf } from '../shared/cellHue.ts'
 import { buildCanonicalRows } from '../shared/getSources.ts'
-import { compileRecordFilter } from '../shared/minorAlleleFrequencyUtils.ts'
+import { recordFilterChain } from '../shared/minorAlleleFrequencyUtils.ts'
 import {
   NO_RECORD_FIELD_READS,
   recordFieldReaders,
@@ -166,7 +166,7 @@ export async function variantCellData({
     maxFeatureDensity,
   } = args
 
-  const filterChain = compileRecordFilter(filters, pluginManager)
+  const filterChain = recordFilterChain(filters, pluginManager)
   const adapter = await getFeatureAdapterOrThrow({ ...args, pluginManager })
 
   // The gate, and the first thing this fetch awaits on the adapter: the index

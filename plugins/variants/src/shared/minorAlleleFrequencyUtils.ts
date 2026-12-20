@@ -225,7 +225,7 @@ export function compileSiteFilter(
  * in the worker. A malformed `jexl:` entry throws here, so the fetch rejects
  * and the track shows its error rather than an empty view.
  */
-export function compileRecordFilter(
+export function recordFilterChain(
   filters: FieldPredicate[] | undefined,
   pluginManager: { jexl: JexlInstance },
 ) {

@@ -15,7 +15,8 @@ chip, retry and hand-threaded filters (`overlayFilters`). The canvas variant
 display's worker has the feature and `junctionEnds` answers every record kind, so
 emit each junction-bearing record's two ends as `{ refName, pos, keeps }` and let
 `getVariantJunctions` pair them. The RPC, its fetch skeleton,
-`matchedTrackFeatures` and `fetchStatus` go, and a curve can no longer disagree
+`matchedTrackFeatures`, `fetchStatus`, `overlayFilters` and the mark display's
+overlay-only `filters` getter go, and a curve can no longer disagree
 with the glyph under it. Check whether core's `mate` transform (`matedBy`) can
 run there before writing a second derivation.
 

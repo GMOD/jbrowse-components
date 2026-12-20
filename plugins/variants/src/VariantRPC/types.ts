@@ -16,7 +16,7 @@ interface BaseVariantRpcArgs {
   siteFilter: FieldPredicate[]
   // the display filter's other entries, a feature's own fields and `jexl:`
   // tests, as plain predicates; the worker compiles them once per fetch
-  // (`compileRecordFilter`)
+  // (`recordFilterChain`)
   filters?: FieldPredicate[]
 }
 
