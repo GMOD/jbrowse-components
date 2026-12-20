@@ -38,7 +38,7 @@ const useStyles = makeStyles()({
   },
 })
 
-const ConfirmDialog = observer(function ConfirmDialog({
+const CreateMultiRowTrackDialog = observer(function CreateMultiRowTrackDialog({
   tracks: initialTracks,
   leftOut,
   assemblyManager,
@@ -125,4 +125,4 @@ const ConfirmDialog = observer(function ConfirmDialog({
   )
 })
 
-export default ConfirmDialog
+export default CreateMultiRowTrackDialog

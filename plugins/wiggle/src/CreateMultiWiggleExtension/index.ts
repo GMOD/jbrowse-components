@@ -19,7 +19,9 @@ import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AnyTrackConfig } from '@jbrowse/core/configuration'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
-const ConfirmDialog = lazy(() => import('./ConfirmDialog.tsx'))
+const CreateMultiRowTrackDialog = lazy(
+  () => import('./CreateMultiRowTrackDialog.tsx'),
+)
 
 interface MakeTrackArg {
   name: string
@@ -73,7 +75,7 @@ export default function CreateMultiWiggleExtensionF(pm: PluginManager) {
           label: 'Create multi-row track...',
           onClick: () => {
             getDialogHost(model).queueDialog(handleClose => [
-              ConfirmDialog,
+              CreateMultiRowTrackDialog,
               {
                 tracks,
                 leftOut,
