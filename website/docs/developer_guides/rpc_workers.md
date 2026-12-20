@@ -141,7 +141,11 @@ the plural base.
 ### Returning ArrayBuffers zero-copy
 
 Wrap the result with `rpcResult` to transfer `ArrayBuffer`s instead of copying
-them. The MAF alignment method returns several typed arrays this way:
+them. Its second argument is the transfer list, and `transferableBuffers` builds
+one from the objects you name: it takes the buffer under each typed-array and
+`ArrayBuffer` field (and each value of a `Map` or `Set`), once each. It looks
+one level into each object and never into an array, so name a nested object
+yourself. The MAF alignment method returns several typed arrays this way:
 
 <!-- include: plugins/maf/src/LinearMafGetAlignmentDataRpc/executeMafAlignmentData.ts#zeroCopy -->
 
@@ -164,7 +168,13 @@ return rpcResult(result, transferableBuffers(regionData, regionData.coverage))
 
 A transferred buffer is **neutered** in the worker — it has zero length there
 afterwards. That is fine for a value you are returning and never touch again,
-and a bug if the worker keeps it in a cache.
+and a bug if the worker keeps it in a cache or a module-level constant (a shared
+empty array, say): the first reply moves it and the next one fails. Leave any
+object holding such a buffer out of the list.
+
+When every typed array in the result is allocated by the call,
+`rpcResultWithArrayBuffers(result)` does both steps, looking one level into the
+result's plain-object, `Map` and `Set` fields (`{ depth: 2 }` for two).
 
 ## Registering the method
 
