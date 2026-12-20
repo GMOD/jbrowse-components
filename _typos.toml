@@ -48,6 +48,7 @@ VILL = "VILL"         # villin gene prefix
 STIL = "STIL"         # STIL, the gene next to TAL1 on chr1
 Bre = "Bre"           # Bre1, the Drosophila ubiquitin ligase on 3L
 STRUC = "STRUC"       # TRGT's repeat-structure INFO field
+nin = "nin"           # MongoDB's $nin, cited as the noneOf precedent (ADR-238)
 syringae = "syringae" # Pseudomonas syringae, the plant pathogen
 MEK = "MEK"           # the MAP kinase kinase BRAF phosphorylates
 Ghandi = "Ghandi"     # Mahmoud Ghandi, first author of the 2019 CCLE paper
