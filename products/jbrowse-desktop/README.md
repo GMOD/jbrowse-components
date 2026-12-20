@@ -214,6 +214,9 @@ publishing it.
 - `pnpm test:e2e` drives a packaged app through the selenium flows in
   `test/e2e.ts`: open a genome, add a track, search. `test:e2e:ci` packages the
   unpacked Linux app first and runs them under xvfb, as CI does.
+  `test:e2e:ci:win` and `test:e2e:ci:mac` do the same on Windows and macOS,
+  which CI runs on main only. CI also builds the finished AppImage and the
+  unsigned DMG and checks each one starts with `--version`.
 - `pnpm test:mcp` runs `test/mcpConformance.ts` against Electron on the
   `pnpm build` output, including every offline snippet on the agent recipes
   page.
