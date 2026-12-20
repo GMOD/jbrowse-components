@@ -1,3 +1,5 @@
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
+
 import { LANE_SWITCH_MARGIN, preferIncumbent } from './syntenyHysteresis.ts'
 
 // One rule for which stretch of a mate contig a window shows, shared by the
@@ -182,17 +184,7 @@ function joinedBlocks<W extends Weighed>(
 // placement can meet first; a scan per placement was quadratic on a launch
 // whose hits scatter along the mate
 function firstEndingAfter(blocks: Block[], bp: number) {
-  let lo = 0
-  let hi = blocks.length
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (blocks[mid]!.hi > bp) {
-      hi = mid
-    } else {
-      lo = mid + 1
-    }
-  }
-  return lo
+  return partitionPoint(0, blocks.length, i => blocks[i]!.hi <= bp)
 }
 
 const distanceTo = (block: { lo: number; hi: number }, bp: number) =>

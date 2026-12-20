@@ -1,4 +1,5 @@
 import { clamp, doesIntersect2 } from '@jbrowse/core/util'
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
 
 import { cutAlignment } from '../mateBpAt.ts'
 import { voteEvidence } from '../syntenyHysteresis.ts'
@@ -551,16 +552,7 @@ function placedAnchorOf(groups: MultiWayGroup[]) {
     if (!entry) {
       return false
     }
-    let below = 0
-    let above = entry.starts.length
-    while (below < above) {
-      const mid = (below + above) >> 1
-      if (entry.starts[mid]! < hi) {
-        below = mid + 1
-      } else {
-        above = mid
-      }
-    }
+    const below = lowerBound(entry.starts, hi)
     return below > 0 && entry.reach[below - 1]! > lo
   }
 }

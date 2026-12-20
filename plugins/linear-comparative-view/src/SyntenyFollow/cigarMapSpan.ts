@@ -1,3 +1,5 @@
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
+
 import type { FeatPos } from '../LinearSyntenyDisplay/model.ts'
 import type { SyntenyCigarMapResult } from '../LinearSyntenyRPC/SyntenyGetCigarMap.ts'
 import type { ResolvedSpan } from '../LinearSyntenyRPC/resolveAlignmentSpan.ts'
@@ -10,16 +12,7 @@ import type { FollowWindow } from './followAnchorWindow.ts'
  */
 function readAt(from: Uint32Array, into: Uint32Array, x: number) {
   const n = from.length
-  let lo = 0
-  let hi = n
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (from[mid]! < x) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
+  const lo = lowerBound(from, x)
   if (lo === 0) {
     return into[0]!
   }
