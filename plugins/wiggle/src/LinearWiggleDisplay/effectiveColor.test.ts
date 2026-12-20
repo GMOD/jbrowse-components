@@ -196,6 +196,7 @@ test('a threshold cut moves the color, and the bars still grow from the origin',
     width: 100,
     height: 50,
     numRows: 1,
+    minBarHeightPx: 0,
   })
   expect([state.origin, state.cuts[0]]).toEqual([0, 2])
 })

@@ -94,7 +94,27 @@ VsOut clipStripVertex(WiggleFillInstance inst, uint vid, float rowTop) {
 VsOut barVertex(WiggleFillInstance inst, uint vid, float rowTop) {
   float scoreY  = rowScoreToYPx(inst.score, rowTop, u.rowHeight, u);
   float originY = rowScoreToYPx(u.origin,   rowTop, u.rowHeight, u);
-  VsOut o = slabVertex(inst, vid, min(scoreY, originY), max(scoreY, originY));
+  float topPx   = min(scoreY, originY);
+  float botPx   = max(scoreY, originY);
+  // The height floor, grown away from the origin — the vertical twin of
+  // extendToMinWidthX growing a floored bar away from its bin start. The origin
+  // edge is the one the reader measures from, so it stays put and the score
+  // edge moves; a bar on the origin has no side yet and takes the positive
+  // one. Growing away also keeps the floored bar inside the row, since the
+  // origin is itself within the domain the row spans.
+  //
+  // Geometry, not ink: the fragment's ramp reads the cuts this sets, so the
+  // floored bar antialiases like any other and "a bar sitting exactly on the
+  // origin owes no ink" (barCutCoverage.test.ts) still describes the unfloored
+  // one.
+  if (botPx - topPx < u.minBarHeightPx) {
+    if (scoreY <= originY) {
+      topPx = botPx - u.minBarHeightPx;
+    } else {
+      botPx = topPx + u.minBarHeightPx;
+    }
+  }
+  VsOut o = slabVertex(inst, vid, topPx, botPx);
   o.color = float4(unpackRGBA(inst.color).rgb, 1.0);
   o.strip = 0.0;
   o.rampT = u.rampLut == 1

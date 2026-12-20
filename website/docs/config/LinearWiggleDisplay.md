@@ -106,6 +106,7 @@ Display slots go on a display entry: `"displays": [{ "type": "LinearWiggleDispla
 | <span id="slot-height">**height**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>100</code> | default height for the track |
 | <span id="slot-forceload">**forceLoad**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | Declarative equivalent of the "Force load" button on the "too much data" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.<br>_advanced_ |
 | <span id="slot-origin">**origin**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>0</code> | The value bars grow from and a line drops to across a gap; a threshold color scale with no `domain` cut splits its two colors there |
+| <span id="slot-minbarheight">**minBarHeight**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>1</code> | Shortest a bar in an xyplot may draw, in px, grown away from the origin so a bin scoring 0 still paints instead of reading as a hole. 0 restores zero-height bars; ignored while sources share one row<br>_advanced_ |
 
 ## Retired keys
 

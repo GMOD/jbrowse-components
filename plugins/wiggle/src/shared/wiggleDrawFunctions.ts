@@ -163,7 +163,9 @@ function rowFadeAt(
   return (i: number) => fade(featureScores[i]!, colorsAbgr?.[i] ?? own)
 }
 
-export function drawXYPlot(row: RowDraw & { rgb: string }) {
+export function drawXYPlot(
+  row: RowDraw & { rgb: string; minBarHeightPx: number },
+) {
   const {
     ctx,
     source,
@@ -173,6 +175,7 @@ export function drawXYPlot(row: RowDraw & { rgb: string }) {
     domainY,
     scaleType,
     origin,
+    minBarHeightPx,
     rgb,
   } = row
   const scoreToY = makeScoreToY(row)
@@ -204,13 +207,12 @@ export function drawXYPlot(row: RowDraw & { rgb: string }) {
     const score = scores[i]!
     const scoreY = scoreToY(score) + rowTop
     const w = Math.max(WIGGLE_MIN_PX, Math.abs(x2 - x1) + CANVAS_SEAM_PX)
-    // bar grows from the score baseline (originY) up or down to the score
-    ctx.fillRect(
-      spanLeft(x1, x2, w),
-      Math.min(scoreY, originY),
-      w,
-      Math.abs(originY - scoreY),
-    )
+    // bar grows from the score baseline (originY) up or down to the score, and
+    // is floored away from that baseline so a score sitting on it still paints
+    // — the twin of the same floor in wiggle.slang, off the same number
+    const h = Math.max(minBarHeightPx, Math.abs(originY - scoreY))
+    const top = scoreY <= originY ? originY - h : originY
+    ctx.fillRect(spanLeft(x1, x2, w), top, w, h)
     clipped ||= clipSide(score, domainY[0], domainY[1], scaleType) !== 0
   }
   if (!clipped) {

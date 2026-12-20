@@ -15411,6 +15411,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "number"
           }
         },
+        "minBarHeight": {
+          "description": "Shortest a bar in an xyplot may draw, in px, grown away from the origin so a bin scoring 0 still paints instead of reading as a hole. 0 restores zero-height bars; ignored while sources share one row.",
+          "default": 1,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
         "legend": {
           "if": {
             "type": "null"
@@ -18917,6 +18927,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 }
               ]
             },
+            "minBarHeight": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/minBarHeight"
+            },
             "displayCrossHatches": {
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/displayCrossHatches",
               "deprecated": true
@@ -20708,6 +20721,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 }
               ]
             },
+            "minBarHeight": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/minBarHeight"
+            },
             "legend": {
               "anyOf": [
                 {
@@ -21092,6 +21108,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 }
               ]
             },
+            "minBarHeight": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/minBarHeight"
+            },
             "legend": {
               "anyOf": [
                 {
@@ -21432,6 +21451,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "origin": {
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/origin"
+            },
+            "minBarHeight": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/minBarHeight"
             },
             "legend": {
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/legend"

@@ -131,6 +131,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-rpcdatamap">**rpcDataMap**</span><br><code>ReadonlyMap&lt;number, WiggleDataResult&gt;</code> | The fetched scores, keyed by displayedRegionIndex — the foundation's per-region store, narrowed. |
 | <span id="getter-resolution">**resolution**</span><br><code>number</code> | Points per pixel the fetch asks for, clamped to what the Resolution menu offers: the slot is reachable from a track config, which runs no setter, and `0` there divides by zero inside the adapter. |
 | <span id="getter-origin">**origin**</span><br><code>number</code> | The value bars grow from, which a color scale also reads where its domain is unset. |
+| <span id="getter-minbarheight">**minBarHeight**</span><br><code>number</code> | Shortest an xyplot bar may draw, in px. A bin whose score sits exactly on the origin otherwise has a zero-height bar, which paints nothing and so reads as a hole (issue #4279). |
 | <span id="getter-linewidth">**lineWidth**</span><br><code>number</code> | A line's width, `encoding.strokeWidth` or 1 px while unset. |
 | <span id="getter-size">**size**</span><br><code>number</code> | A point's diameter, `encoding.size` or 2 px while unset. |
 | <span id="getter-extent">**extent**</span><br><code>"min-max" &#124; "none"</code> |  |

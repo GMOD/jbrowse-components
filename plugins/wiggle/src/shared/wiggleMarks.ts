@@ -70,6 +70,7 @@ interface WiggleParams {
   diameterPx: number
   lineWidth: number
   origin: number
+  minBarHeightPx: number
   cuts: number[]
   innerColors: [number, number, number][]
   rampMid: number | undefined
@@ -100,6 +101,7 @@ function wiggleParams(
     diameterPx: state.diameterPx,
     lineWidth: state.lineWidth,
     origin: state.origin,
+    minBarHeightPx: state.minBarHeightPx,
     cuts: state.cuts,
     innerColors: state.innerColors,
     rampMid: state.rampMid,
@@ -138,6 +140,9 @@ function writeWiggleUniforms(
     diameterPx: p.diameterPx,
     lineWidth: p.lineWidth,
     origin: p.origin,
+    // CSS px, like every other geometry number in this block, so the floor is
+    // the same height at every dpr.
+    minBarHeightPx: p.minBarHeightPx,
     rampMidNorm: rampMidNorm(
       p.domainY[0],
       p.domainY[1],

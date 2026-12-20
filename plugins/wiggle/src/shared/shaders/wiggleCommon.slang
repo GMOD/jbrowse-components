@@ -93,6 +93,11 @@ public struct Uniforms {
   public float  lineWidth;
   // The score xyplot bars grow from.
   public float  origin;
+  // Shortest an xyplot bar may draw, in the CSS px the bar geometry is measured
+  // in. Floors the bar away from the origin so a score sitting exactly on it
+  // still paints (issue #4279); 0 is the unfloored bar. The Canvas2D twin
+  // floors the same span from the same number.
+  public float  minBarHeightPx;
   // Where a gradient's middle stop sits, as a normalized score:
   // `domainMid`'s, else 0.5, which runs the ramp straight across the domain.
   //

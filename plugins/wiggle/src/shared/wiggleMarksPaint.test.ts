@@ -151,6 +151,7 @@ describe('the wiggle painters', () => {
     innerColors: [],
     rampLut: null,
     rowFade: false,
+    minBarHeightPx: 0,
   }
 
   // A bar the domain cut wears the clip strip on the row edge that cut it
@@ -212,6 +213,7 @@ describe('the wiggle painters', () => {
       innerColors: [],
       rampLut: null,
       rowFade: false,
+      minBarHeightPx: 0,
     })
 
     expect(fillRectCalls.length).toBe(2)
@@ -219,6 +221,62 @@ describe('the wiggle painters', () => {
     expect(fillRectCalls[0]![3]).toBeCloseTo(60)
     expect(fillRectCalls[1]![1]).toBeCloseTo(100)
     expect(fillRectCalls[1]![3]).toBeCloseTo(60)
+  })
+
+  // Issue #4279: a score sitting on the origin has a zero-height bar, which
+  // paints nothing and so reads like a hole in the track. The floor grows the
+  // bar away from the origin - the twin of the shader's `barVertex` - and
+  // leaves a bar already taller than the floor alone.
+  test('a bar on the origin floors its height away from the origin', () => {
+    const { ctx, fillRectCalls } = createMockCanvas()
+    Object.defineProperty(window, 'devicePixelRatio', {
+      value: 1,
+      writable: true,
+    })
+
+    // domain [0,10], height 200 -> score 5 sits at y=100, the origin; 5.1 is
+    // just above it (y=98), 4.9 just below (y=102), 8 well clear (y=40).
+    const source = makeSource(
+      [4.9, 5, 5.1, 8],
+      [0, 250, 500, 750],
+      [250, 500, 750, 1000],
+    )
+    const floored = {
+      ...defaultState,
+      origin: 5,
+      cuts: [5],
+      innerColors: [],
+      rampLut: null,
+      rowFade: false,
+      minBarHeightPx: 4,
+    }
+
+    paintWiggle(ctx, new Map([[0, [source]]]), [defaultBlock], floored)
+
+    expect(fillRectCalls.length).toBe(4)
+    // below the origin: grows down from it
+    expect(fillRectCalls[0]![1]).toBeCloseTo(100)
+    expect(fillRectCalls[0]![3]).toBeCloseTo(4)
+    // on the origin: no side yet, takes the positive (upward) one
+    expect(fillRectCalls[1]![1]).toBeCloseTo(96)
+    expect(fillRectCalls[1]![3]).toBeCloseTo(4)
+    // above the origin: grows up from it
+    expect(fillRectCalls[2]![1]).toBeCloseTo(96)
+    expect(fillRectCalls[2]![3]).toBeCloseTo(4)
+    // taller than the floor: untouched
+    expect(fillRectCalls[3]![1]).toBeCloseTo(40)
+    expect(fillRectCalls[3]![3]).toBeCloseTo(60)
+
+    // 0 is the unfloored bar: the same score on the origin paints nothing
+    const unfloored = createMockCanvas()
+    paintWiggle(
+      unfloored.ctx,
+      new Map([[0, [makeSource([5], [0], [1000])]]]),
+      [defaultBlock],
+      { ...floored, minBarHeightPx: 0 },
+    )
+    expect(unfloored.fillRectCalls[0]![1]).toBeCloseTo(100)
+    expect(unfloored.fillRectCalls[0]![3]).toBe(0)
   })
 
   test('skips regions with no data', () => {
@@ -541,6 +599,7 @@ const lineState = {
   innerColors: [] as [number, number, number][],
   rampLut: null,
   rowFade: false,
+  minBarHeightPx: 0,
 }
 const zeroY = 200
 const score5Y = 100
@@ -733,6 +792,7 @@ test.each([
       renderingType,
       rampLut: rampLutOf({ scheme: 'viridis' }),
       rowFade: false,
+      minBarHeightPx: 0,
     })
     expect(sets).toBe(2)
   },
@@ -816,6 +876,7 @@ describe('a log domain entirely under 1', () => {
     innerColors: [],
     rampLut: null,
     rowFade: false,
+    minBarHeightPx: 0,
   }
 
   function barHeights(scores: number[]) {
@@ -927,6 +988,7 @@ describe('the whiskers band', () => {
     innerColors: [] as [number, number, number][],
     rampLut: null,
     rowFade: false,
+    minBarHeightPx: 0,
   }
   const posColor: [number, number, number] = [0, 0, 1]
   const negColor: [number, number, number] = [1, 0, 0]
@@ -1047,6 +1109,7 @@ describe('the whiskers band', () => {
         innerColors: [[0, 1, 0]],
         rampLut: null,
         rowFade: false,
+        minBarHeightPx: 0,
       },
     )
     expect(fillStyles).toEqual([
@@ -1080,6 +1143,7 @@ describe('the whiskers band', () => {
         innerColors: [[0, 1, 0]],
         rampLut: null,
         rowFade: false,
+        minBarHeightPx: 0,
       },
     )
     expect(fillStyles).toEqual([
@@ -1252,6 +1316,7 @@ describe('line plots color by pivot side', () => {
       innerColors: [[0, 1, 0]],
       rampLut: null,
       rowFade: false,
+      minBarHeightPx: 0,
     })
     const pts = (calls: number[][]) =>
       calls.map(c => [

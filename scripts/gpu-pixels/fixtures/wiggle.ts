@@ -65,6 +65,7 @@ export function uniforms(
     diameterPx: DIAMETER,
     lineWidth,
     origin: 0,
+    minBarHeightPx: 0,
     rampMidNorm: 0.5,
     symlogConstant: 1,
     devicePixelRatio: dpr,

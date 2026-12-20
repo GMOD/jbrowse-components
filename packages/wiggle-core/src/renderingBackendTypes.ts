@@ -80,6 +80,11 @@ export interface WiggleGPURenderState {
   lineWidth: number
   // The score xyplot bars grow from, the `origin` config slot.
   origin: number
+  // Shortest an xyplot bar may draw, in CSS px. Floors the bar's height away
+  // from the origin so a bin whose score sits exactly there still marks its
+  // span instead of collapsing to nothing (issue #4279). 0 is the unfloored
+  // bar. Read by both backends; the other renderings ignore it.
+  minBarHeightPx: number
   // Where the color changes, ascending, the lowest first, and the color of each
   // band between two of them; the lowest and highest bands take each layer's
   // own `negColor` and `color`.
