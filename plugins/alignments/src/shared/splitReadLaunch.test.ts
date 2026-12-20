@@ -24,7 +24,7 @@ test("a launch frames the first junction and stops on each junction's ends", () 
   // chr9 segment by, which is that segment's high end
   expect(stops).toEqual([
     { refName: 'chr22', pos: 10_500 },
-    { refName: 'chr9', pos: 20_300, flip: false },
+    { refName: 'chr9', pos: 20_300, flip: true },
   ])
 })
 

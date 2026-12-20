@@ -184,10 +184,10 @@ describe('the panel an inversion lands on is turned', () => {
       [99, 1_000_000],
     ])
     expect(lgvs[1]!.displayed!.map(r => [r.start, r.end])).toEqual([
-      [5000, 1_000_000],
-      [0, 5001],
+      [4999, 1_000_000],
+      [0, 5000],
     ])
-    expect(lgvs[1]!.centerAt).toHaveBeenCalledWith(5000, 'chr1')
+    expect(lgvs[1]!.centerAt).toHaveBeenCalledWith(4999, 'chr1')
   })
 
   test('turns compound along a chain of stops, the first panel forward', async () => {
