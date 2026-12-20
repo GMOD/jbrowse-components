@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "Past one base per pixel a pileup mark draws opaque when at least 2 reads that are at least 25% of the depth carry it, and otherwise at the sub-pixel floor, so a diploid het shows from about 8x. The depth ramp, its alpha lerp and `pileup.fadeLowFrequency` are gone; a synteny display takes 1 alignment as its minimum. Amends ADR-238 and ADR-240"
+summary: "Past one base per pixel a pileup mark draws opaque when at least 2 reads that are at least 25% of the depth carry it, else at the sub-pixel floor. The depth ramp, its lerp and `pileup.fadeLowFrequency` are gone; a synteny display takes 1 alignment"
 ---
 
 # ADR-300: A read-count floor decides a sub-pixel mark

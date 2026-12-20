@@ -74,10 +74,11 @@ shaders' generated twins, for a host that draws the marks at its figure's
 scale. `fade` is a mark's `fade` column, `length` its length in bp (a
 deletion's `end - start`) and `quality` a mismatch's, 255 where the read
 has none. A column may be a number, for one mark. `featureHeight` is
-`readPitch.featureHeight`, `fadeLowFrequency` the display's
-`pileup.fadeLowFrequency`, and `mismatchOpacity` its
-`pileup.mismatches.encoding.opacity` as a config writes it; each of the
-three takes the pileup config's default when left out.
+`readPitch.featureHeight` and `mismatchOpacity` the display's
+`pileup.mismatches.encoding.opacity` as a config writes it; each takes the
+pileup config's default when left out. A `fade` of 0 is a mark the worker
+zeroed under the read-count floor, which draws at the sub-pixel floor; any
+other is drawn as signal, opaque once the gate applies.
 
 - An insertion's `widthPx` is `insertionBarWidthPx`, and its `alpha`
   `insertionSizeAlpha` times, under `LONG_INSERTION_MIN_LENGTH`,
@@ -99,7 +100,6 @@ import { alignmentMarkAlpha } from '@jbrowse/plugin-alignments/tables'
 function alignmentMarkAlpha(opts: {
   pxPerBp: number
   featureHeight?: number
-  fadeLowFrequency?: boolean
   mismatchOpacity?: PileupMismatchesOpacitySnapshot
   insertions?: { length: MarkColumn; fade: MarkColumn }
   deletions?: {

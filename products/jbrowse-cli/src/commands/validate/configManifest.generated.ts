@@ -4482,10 +4482,6 @@ export const configManifest: ConfigManifest = {
               "writes": "members"
             },
             {
-              "name": "fadeLowFrequency",
-              "type": "boolean"
-            },
-            {
               "name": "bases",
               "type": "PileupBasesConfigurationSchema",
               "subSlots": [
@@ -5715,10 +5711,6 @@ export const configManifest: ConfigManifest = {
               ],
               "schema": "PileupConnectors",
               "writes": "members"
-            },
-            {
-              "name": "fadeLowFrequency",
-              "type": "boolean"
             }
           ],
           "schema": "LGVSyntenyPileup",
