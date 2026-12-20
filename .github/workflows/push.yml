@@ -989,6 +989,27 @@ jobs:
       - name: MCP conformance against the built app
         run: pnpm test:mcp:headless
         working-directory: products/jbrowse-desktop
+      # The steps above use `--phase app`, so the finished AppImage (AppRun,
+      # .desktop file, mime package, appimagetool) was otherwise only ever built
+      # by release.yml on a tag. Reuses the build above; package.ts empties
+      # dist/, which only the e2e step read. appimagetool is downloaded and its
+      # sha256 checked on each run. Extracted rather than mounted, since the
+      # runner has no FUSE 2.
+      - name: Build the AppImage and smoke-test it
+        working-directory: products/jbrowse-desktop
+        run: |
+          node scripts/package.ts --linux
+          appimage=$(realpath dist/*.AppImage)
+          cd "$RUNNER_TEMP"
+          "$appimage" --appimage-extract >/dev/null
+          for f in AppRun jbrowse-desktop.desktop \
+            usr/share/mime/packages/jbrowse-desktop.xml; do
+            test -s "squashfs-root/$f" || { echo "::error::AppImage lacks $f"; exit 1; }
+          done
+          want=$(node -p "require('$GITHUB_WORKSPACE/products/jbrowse-desktop/package.json').version")
+          got=$(xvfb-run --auto-servernum squashfs-root/AppRun --version)
+          echo "AppRun --version: $got"
+          echo "$got" | grep -qxF "$want" || { echo "::error::AppRun --version printed '$got', expected $want"; exit 1; }
 
   nsis_installer_script:
     name: Windows installer script compiles
