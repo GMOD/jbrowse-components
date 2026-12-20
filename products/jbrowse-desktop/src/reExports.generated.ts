@@ -257,7 +257,7 @@ const libs: Record<string, unknown> = {
   '@jbrowse/display-kit/sectionsHeading': m92,
   '@jbrowse/display-kit/sectionsMenu': m93,
   '@jbrowse/display-kit/SkippedFeaturesIndicator': { ...m94, __esModule: true },
-  '@jbrowse/display-kit/SolidColorDialog': m95.default,
+  '@jbrowse/display-kit/SolidColorDialog': { ...m95, __esModule: true },
   '@jbrowse/display-kit/stableIdentityComputed': m96,
   '@jbrowse/display-kit/StoredHoverMixin': m97.default,
   '@jbrowse/display-kit/subPixelBinBp': m98,

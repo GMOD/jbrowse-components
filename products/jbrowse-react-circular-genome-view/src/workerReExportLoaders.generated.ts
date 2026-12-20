@@ -102,7 +102,7 @@ const loaders: ReExportLoaders = {
   '@jbrowse/display-kit/sectionsHeading': () => import('@jbrowse/display-kit/sectionsHeading'),
   '@jbrowse/display-kit/sectionsMenu': () => import('@jbrowse/display-kit/sectionsMenu'),
   '@jbrowse/display-kit/SkippedFeaturesIndicator': () => Promise.resolve(uiNamespace(['default', 'skippedFeatures'], true)),
-  '@jbrowse/display-kit/SolidColorDialog': () => Promise.resolve(uiStub),
+  '@jbrowse/display-kit/SolidColorDialog': () => Promise.resolve(uiNamespace(['default', 'queueSolidColorDialog'], true)),
   '@jbrowse/display-kit/stableIdentityComputed': () => import('@jbrowse/display-kit/stableIdentityComputed'),
   '@jbrowse/display-kit/StoredHoverMixin': () => import('@jbrowse/display-kit/StoredHoverMixin').then(ns => ns.default),
   '@jbrowse/display-kit/subPixelBinBp': () => import('@jbrowse/display-kit/subPixelBinBp'),

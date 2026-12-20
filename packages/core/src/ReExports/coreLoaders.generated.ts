@@ -253,7 +253,7 @@ const loaders: ReExportLoaders = {
   '@jbrowse/core/ui/PaletteContext': () => import('../ui/PaletteContext.tsx'),
   '@jbrowse/core/ui/persistentScrollbarStyle': () => import('../ui/persistentScrollbarStyle.ts'),
   '@jbrowse/core/ui/PluggableComponents': () => import('../ui/PluggableComponents.tsx').then(ns => ns.default),
-  '@jbrowse/core/ui/PluginStoreCard': () => import('../ui/PluginStoreCard.tsx').then(ns => ns.default),
+  '@jbrowse/core/ui/PluginStoreCard': () => import('../ui/PluginStoreCard.tsx').then(ns => ({ ...ns, __esModule: true })),
   '@jbrowse/core/ui/PopoverPicker': () => import('../ui/PopoverPicker.tsx').then(ns => ns.default),
   '@jbrowse/core/ui/preferencesPanels': () => import('../ui/preferencesPanels.ts'),
   '@jbrowse/core/ui/ProgressChip': () => import('../ui/ProgressChip.tsx').then(ns => ns.default),

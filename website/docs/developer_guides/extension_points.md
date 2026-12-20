@@ -1119,7 +1119,7 @@ export default function CreateMultiWiggleExtensionF(pm: PluginManager) {
           label: 'Create multi-row track...',
           onClick: () => {
             getDialogHost(model).queueDialog(handleClose => [
-              ConfirmDialog,
+              CreateMultiRowTrackDialog,
               {
                 tracks,
                 leftOut,

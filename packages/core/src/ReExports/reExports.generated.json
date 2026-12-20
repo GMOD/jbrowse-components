@@ -1532,6 +1532,7 @@
         "Crosshairs",
         "Dialog",
         "EditableTypography",
+        "EmptySourceTypeProvider",
         "ErrorBanner",
         "ErrorBar",
         "ErrorMessage",
@@ -1542,6 +1543,7 @@
         "FileDropZone",
         "FileSelector",
         "GpuFallbackButton",
+        "HelpLinks",
         "INLINE_MENU_ROW_WIDTH",
         "InfoDialog",
         "JexlFilterDialog",
@@ -1608,6 +1610,7 @@
         "defaultThemes",
         "getInputWidth",
         "hoverBoxStyle",
+        "jbrowseCopyright",
         "launchTargetsMenuItem",
         "legendDistinguishesColors",
         "legendEntries",
@@ -2206,6 +2209,7 @@
     "@jbrowse/core/ui/PluginStoreCard": {
       "package": "@jbrowse/core",
       "names": [
+        "AvailableStorePlugins",
         "default"
       ],
       "worker": "stub",
@@ -5603,7 +5607,8 @@
     "@jbrowse/display-kit/SolidColorDialog": {
       "package": "@jbrowse/display-kit",
       "names": [
-        "default"
+        "default",
+        "queueSolidColorDialog"
       ],
       "worker": "stub",
       "uiVia": [

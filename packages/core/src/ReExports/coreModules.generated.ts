@@ -437,7 +437,7 @@ const libs: Record<string, unknown> = {
   '@jbrowse/core/ui/PaletteContext': m120,
   '@jbrowse/core/ui/persistentScrollbarStyle': m121,
   '@jbrowse/core/ui/PluggableComponents': m122.default,
-  '@jbrowse/core/ui/PluginStoreCard': m123.default,
+  '@jbrowse/core/ui/PluginStoreCard': { ...m123, __esModule: true },
   '@jbrowse/core/ui/PopoverPicker': m124.default,
   '@jbrowse/core/ui/preferencesPanels': m125,
   '@jbrowse/core/ui/ProgressChip': m126.default,
