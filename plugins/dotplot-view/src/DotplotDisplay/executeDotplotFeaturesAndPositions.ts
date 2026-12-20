@@ -2,7 +2,7 @@ import { parseCigar2Typed, parseCoarseCigar } from '@jbrowse/cigar-utils'
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import { createProgressReporter, dedupe } from '@jbrowse/core/util'
 import { createAbortBreakpoint } from '@jbrowse/core/util/aborting'
-import { rpcResult } from '@jbrowse/core/util/librpc'
+import { rpcResultWithArrayBuffers } from '@jbrowse/core/util/librpc'
 import {
   PRESET_ATTRIBUTES,
   buildBpRegionIndex,
@@ -317,21 +317,5 @@ export async function executeDotplotFeaturesAndPositions({
     skippedVRefNames: [...skippedVRefNames],
   }
 
-  return rpcResult(result, [
-    result.p11.buffer,
-    result.p12.buffer,
-    result.p21.buffer,
-    result.p22.buffer,
-    result.strands.buffer,
-    result.alignmentLengths.buffer,
-    result.refNameIds.buffer,
-    result.mateRefNameIds.buffer,
-    result.nameIds.buffer,
-    result.mateNameIds.buffer,
-    result.starts.buffer,
-    result.mateStarts.buffer,
-    ...Object.values(result.attributes).map(a => a.buffer),
-    result.cigarData.buffer,
-    result.cigarOffsets.buffer,
-  ])
+  return rpcResultWithArrayBuffers(result)
 }
