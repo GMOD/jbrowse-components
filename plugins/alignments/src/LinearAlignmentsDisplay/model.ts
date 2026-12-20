@@ -172,6 +172,7 @@ import type {
   GroupedAlignmentsResult,
   WorkerPileupData,
 } from '../RenderAlignmentDataRPC/types'
+import type { ConsensusRequest } from '../consensus/fetchConsensus.ts'
 import type { JunctionLabel } from '../features/junctions/labelLayout.ts'
 import type { ArcCategory } from '../shaders/palettes.ts'
 import type {
@@ -1422,6 +1423,21 @@ function stateModelFactory(
          */
         fetchExportedFeatures(request: ExportedFeaturesRequest) {
           return fetchExportedReads(self, request)
+        },
+        /**
+         * #method
+         * The consensus sequence and its variants against the reference, as
+         * the Consensus sequence dialog computes them, over `regions` (the
+         * view's visible regions by default), up to 500,000bp. `hetFract`
+         * turns on IUPAC ambiguity codes.
+         */
+        async fetchConsensus({
+          regions = self.view.visibleRegions,
+          ...rest
+        }: Partial<ConsensusRequest> = {}) {
+          const { fetchConsensus } =
+            await import('../consensus/fetchConsensus.ts')
+          return fetchConsensus(self, { regions, ...rest })
         },
       }))
       .views(self => ({
