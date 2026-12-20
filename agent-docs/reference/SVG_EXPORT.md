@@ -31,8 +31,9 @@ mid-launch while tracks still attach. Every view's `error` must therefore be
 **resolved** (assembly and sub-view errors folded in), not the raw
 `volatileError`. A view whose `hasSomethingToShow` is false, its import form,
 fails there at once: the synteny and dotplot views are never `initialized` on
-theirs. A fetch the view owns rather than a display gets its own readiness getter
-(`overlaySvgReady`), awaited through `awaitSvgReady` after the rows render.
+theirs. A fetch the view owns rather than a display would need its own readiness
+gate, awaited through `awaitGateReady` after the rows render; the breakpoint
+split view's overlay owns none, since it draws from its panels' records.
 
 ### Every resting state that never fetches must be terminal
 

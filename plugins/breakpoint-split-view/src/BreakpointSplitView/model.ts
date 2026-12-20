@@ -575,7 +575,9 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        * row's display shows (`junctionRecords`), once each, paired. A row
        * whose display failed or is over its limit adds none, its records
        * being stale. Reads no layout, so a track resize re-runs only
-       * `overlayMatches`.
+       * `overlayMatches`. `jb2export batch --vcf` reads a callset's
+       * junctions apart from this, out of the file
+       * (`products/jbrowse-img/src/vcfJunctions.ts`).
        */
       get variantJunctionsByTrack(): Map<string, JunctionRecord[][]> {
         const result = new Map<string, JunctionRecord[][]>()

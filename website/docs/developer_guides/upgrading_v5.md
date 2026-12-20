@@ -112,6 +112,9 @@ plugin naming one of these fails the lookup. These went in v5, alongside
 - `CoreGetFeatureDensityStats` went with the density tier.
 - `RenderLinearReadArcsDisplay` and `RenderLinearReadCloudDisplay` went with
   their displays, which are `LinearAlignmentsDisplay` now.
+- `BreakpointGetFeatures`. The breakpoint split view draws its variant curves
+  from the records each panel's display shows, so it no longer fetches them
+  itself.
 
 Removed RPC methods are the one removal on this page that fails loudly:
 `getRpcMethodType` ends in a registry lookup that throws
@@ -979,6 +982,17 @@ Set the width with `setWidth`.
 and multi-wiggle displays exposed the rows they drew as `sources`; every row
 display now names them `drawnRows`, and a plugin reading `display.sources` gets
 `undefined`.
+
+**The breakpoint split view's overlay fetch was removed.** Its curves come off
+each panel display's `junctionRecords` (`JunctionSource` in
+`@jbrowse/core/util/svAlt`), so the view's `matchedTrackFeatures`,
+`fetchStatus`, `overlayError`, `overlaySvgReady`, `fetchedTracks`, `fetchInert`,
+`overlayFetchTracks`, `overlayFetchInputs`, `overlayFetchKey`,
+`overlayLoadedKey`, `reloadCounter`, `setMatchedTrackFeatures`,
+`commitOverlayFeatures`, `setOverlayError` and `reload` are gone, and so is
+`LinearMarkDisplay`'s `filters` getter, which only the fetch read. A plugin
+display on a `VariantTrack` draws curves in the split view only if it offers
+`junctionRecords`.
 
 **The LD display's `showRecombination` option was removed.** It plotted `1 - r2`
 between adjacent SNPs and called it a recombination rate, which restated the
