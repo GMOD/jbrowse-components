@@ -56,9 +56,9 @@ export function isAbortException(exception: unknown): boolean {
 }
 
 /**
- * Throw an AbortError if `signal` has aborted. A `signal.aborted` read, so it
- * is cheap enough for the body of a loop; place it after any await and in any
- * per-item callback a reader hands you.
+ * Throw an AbortError if `signal` has aborted. Place it after each await and
+ * at chunk, slice or region boundaries, not per item: inside a synchronous
+ * loop it only sees an abort that landed before the loop began (ADR-122).
  */
 export function checkAbortSignal(signal?: AbortSignal) {
   if (signal?.aborted) {

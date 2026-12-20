@@ -9,7 +9,8 @@ summary: "Cancellation is a plain `AbortSignal` from caller to reader. The stop 
 
 Accepted (2026-09-15). Closes the revisit condition
 [ADR-056](adr-056-jbrowse-org-is-not-cross-origin-isolated.md) left open and
-retires both mechanisms it weighed.
+retires both mechanisms it weighed. Amended 2026-12-20: a worker checks at its
+awaits and boundaries, not per item.
 
 ## Context
 
@@ -62,10 +63,15 @@ was:
   by uid and aborts it on the frame. `MainThreadRpcDriver` passes the caller's
   own signal through. No registry, no TTL, no broadcast: the uid routes the
   abort to the one worker running the call.
-- **Workers** check with `checkAbortSignal(signal)` after an await and in a
-  reader's per-item callback — a `signal.aborted` read, which the second table
-  shows costs what the set lookup did. `updateStatus`, `withProgress` and
-  `createProgressReporter` take the signal and check for their callers.
+- **Workers** check with `checkAbortSignal(signal)` after each await and at a
+  chunk, slice or region boundary — a `signal.aborted` read, which the second
+  table shows costs what the set lookup did. Not per item: a check inside a
+  synchronous loop or a reader's per-item callback can only see an abort that
+  landed before the loop began, which the check after the loop's await already
+  saw, and it slows the callback it sits in. `updateStatus`, `downloadStatus`, `withProgress` and
+  `createProgressReporter` take the signal and check on both sides of their
+  await, so a caller passes its signal to them rather than following them with
+  a check.
 - **A loop that can run for seconds without awaiting** takes
   `createAbortBreakpoint(signal)` and writes
   `if (breakpoint.due()) await breakpoint.yield()`, which gives the event loop a
@@ -82,8 +88,11 @@ was:
   loop interruptible; the old probe did, and every report()-driven loop lost
   mid-loop cancel with it. What stops short of a breakpoint is a loop bounded
   by the byte gate or by one region's features — alignments processing, canvas
-  layout, variant cells, `encodeFeatures`, the Hi-C pack — which finishes in
-  well under a second and only checks.
+  layout, variant cells, `encodeFeatures`, the Hi-C pack, a MAF or TAF slice
+  parse — which finishes in well under a second and is checked once, after the
+  await before it. The breakpoint is the coarse stride: `due()` is a counter
+  bump per item and the signal is heard at the 50 ms yield, where a per-item
+  `checkAbortSignal` would read it every item and hear nothing new.
 - **`@gmod/hclust` takes the signal** (6.0). Its `checkCancellation` callback
   ran inside one synchronous WASM call, where only the probe could interrupt
   it, and a throw from there unwound past the C cleanup and leaked the n²

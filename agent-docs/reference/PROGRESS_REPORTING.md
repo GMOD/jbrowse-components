@@ -78,7 +78,12 @@ It does not structured-clone, so `BaseRpcDriver.call` strips it and `RpcClient`
 posts `{ abort: uid }`. Don't send one across `postMessage`, and don't make
 cross-origin isolation a requirement of anything (ADR-056).
 
-- After any await and in any per-item callback: `checkAbortSignal(signal)`.
+- `checkAbortSignal(signal)` after each await and at a chunk, slice or region
+  boundary, never per item: in a synchronous loop or a reader's line callback
+  it only sees an abort that landed before the loop began, and it slows the
+  callback.
+- Pass the signal to `updateStatus` and `downloadStatus` (4th argument) rather
+  than following them with a check: they check on both sides of their await.
 - **A loop that never awaits never receives the abort**: the frame is a task, and
   a settled promise only drains microtasks. A loop that can run for seconds takes
   `createAbortBreakpoint(signal)`
