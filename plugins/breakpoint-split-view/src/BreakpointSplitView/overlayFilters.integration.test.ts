@@ -205,6 +205,14 @@ test.each([
   [{ filter: [{ field: 'FILTER', equal: 'PASS' }] }, [['pass']]],
   [{ filter: [{ field: 'INFO.SVTYPE', equal: 'BND' }] }, [['pass'], ['low']]],
   [{ facet: { field: 'FILTER', hidden: ['LowQual'] } }, [['pass']]],
+  // one instance per sample, each standing for its record
+  [
+    {
+      transform: [{ type: 'flatten', field: 'samples', key: 'sample' }],
+      rows: { field: 'sample' },
+    },
+    [['pass'], ['low']],
+  ],
 ])(
   'a mark display set to %j draws the curves of the records it draws',
   async (display, expected) => {

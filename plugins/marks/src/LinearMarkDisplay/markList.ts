@@ -119,7 +119,7 @@ export interface MarkRegionData {
   facts?: Record<string, unknown>
   /** The `filter` fields no fetched feature carries. */
   unreadFilterFields?: string[]
-  /** The fetched features naming another end, by the row an instance's `root` names. */
+  /** The fetched features naming another end, by the row an instance's `source` names. */
   rootedJunctions?: RootedJunction[]
 }
 

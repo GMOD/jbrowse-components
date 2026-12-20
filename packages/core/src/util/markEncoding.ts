@@ -27,7 +27,7 @@ import { numericValue } from './numericValue.ts'
 import { scaleExtent } from './quantileExtent.ts'
 import { DEFAULT_SHAPE_RANGE, SHAPE_CODES } from './shapeNames.ts'
 import { buildJexlContext } from './simpleFeature.ts'
-import { rootRowOf, wholeFeatureRow } from './stepTables.ts'
+import { rootRowOf, sourceRowOf, wholeFeatureRow } from './stepTables.ts'
 import {
   isMissing,
   thresholdCuts,
@@ -719,6 +719,17 @@ export function withHitIndex<T extends EncodedChannels>(
   }
 }
 
+// The fetched row each instance came out of, by the walk `layerRootRows`
+// names an input row with, so a keyed entry or a cell answers its record.
+function sourceLane(walk: LaneContext, root: FeatureTable) {
+  const { table, count, rowAt } = walk
+  const rows = new Uint32Array(count)
+  for (let k = 0; k < count; k++) {
+    rows[k] = sourceRowOf(table, rowAt(k), root) ?? NO_ROOT
+  }
+  return { source: rows }
+}
+
 function rootLane(walk: LaneContext, root: FeatureTable) {
   const { table, count, rowAt } = walk
   const rows = new Uint32Array(count)
@@ -1282,6 +1293,9 @@ export function encodeFeatures<L extends LaneName>(
   const walk: LaneContext = { table, jexl, report, kept, count, rowAt }
   const y = ys?.subarray(0, count)
   const rootChannels = has('root') ? rootLane(walk, root ?? table) : undefined
+  const sourceChannels = has('source')
+    ? sourceLane(walk, root ?? table)
+    : undefined
   const { yMin, yMax } = yExtentOf(ySource ? y : undefined)
   const x2RefChannels = has('x2Ref') ? x2RefLane(walk, x2Locus) : undefined
   const feet =
@@ -1327,6 +1341,7 @@ export function encodeFeatures<L extends LaneName>(
     yMax,
     ...(kept ? { featureIndex: kept } : undefined),
     ...rootChannels,
+    ...sourceChannels,
     ...(y ? { y } : undefined),
     ...rowChannels,
     ...colorChannels,
@@ -1563,6 +1578,7 @@ export function encodedChannelTransferables(c: EncodedChannels) {
   for (const lane of [
     c.featureIndex,
     c.root,
+    c.source,
     c.y,
     c.row,
     c.series,

@@ -847,10 +847,10 @@ export function stateModelFactory(
                   }
                   const drawn = new Set<number>()
                   for (const mark of drawingMarkIndices) {
-                    const { root, row } = layers[mark] ?? {}
-                    for (let i = 0; i < (root?.length ?? 0); i++) {
+                    const { source, row } = layers[mark] ?? {}
+                    for (let i = 0; i < (source?.length ?? 0); i++) {
                       if (instanceDrawn(drawnKeys, row, i)) {
-                        drawn.add(root![i]!)
+                        drawn.add(source![i]!)
                       }
                     }
                   }

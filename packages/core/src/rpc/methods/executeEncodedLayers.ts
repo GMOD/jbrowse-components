@@ -22,7 +22,7 @@ import type {
 import type { RpcExecuteArgs } from '../RpcRegistry.ts'
 
 // The fetched rows that name another end, each with its row of the fetch,
-// which an instance's `root` lane names. Read off the two columns the ends
+// which an instance's `source` lane names. Read off the two columns the ends
 // come from, so a table with neither answers at once and a row is made only
 // for a hit.
 function rootedJunctionsOf(fetched: FeatureTable) {
@@ -83,9 +83,7 @@ export async function executeGetEncodedLayers({
   // each instance's fetched row, so the display keeps the junctions of the
   // instances it draws
   const lanesOf = (lanes: readonly LaneName[]) =>
-    rootedJunctions.length > 0 && !lanes.includes('root')
-      ? [...lanes, 'root' as const]
-      : lanes
+    rootedJunctions.length > 0 ? [...lanes, 'source' as const] : lanes
   const layers = requested.map((request, i) => {
     const { table, row, series, gapBp } = layered[i]!
     const encoded = encodeFeatures(

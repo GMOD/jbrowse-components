@@ -101,4 +101,7 @@ multi-row `rowHeight: 0` as `heightMode: 'fit'`, a MultiWay `ribbons` object.
   display applies reaches it. The junction walk's hop to a window off screen
   (`makeFindJunctionsNear`) sends the variant display's record predicates
   but reads no genotype, so the site fields (`minorAlleleFrequency`,
-  `missingness`) cannot apply there.
+  `missingness`) cannot apply there. The variant worker finds its junction
+  records on every cell fetch, cheaply, since `junctionRecordOf` tests
+  `mate` and `ALT` before parsing; the mark worker scans only when a view
+  declaring `readsJunctionRecords` asks.

@@ -65,6 +65,7 @@ export function keptInstances<
     x2,
     featureIndex: compact(featureIndex, keep, count, kept),
     root: lane(layer.root),
+    source: lane(layer.source),
     y,
     ...(y ? { yMin, yMax } : {}),
     color: typeof color === 'object' ? lane(color) : color,

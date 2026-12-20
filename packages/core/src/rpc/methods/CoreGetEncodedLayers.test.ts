@@ -457,7 +457,7 @@ describe('the fetched features naming another end come back with their rows', ()
     expect(result.rootedJunctions).toEqual([
       { root: 0, record: junctionRecordOf(paired[0]!) },
     ])
-    expect([...result.layers[0]!.root!]).toEqual([0])
+    expect([...result.layers[0]!.source!]).toEqual([0])
   })
   test('none where no feature names another end, or none are asked for', async () => {
     for (const result of [
@@ -465,7 +465,7 @@ describe('the fetched features naming another end come back with their rows', ()
       await answer({}, paired),
     ]) {
       expect(result.rootedJunctions).toBeUndefined()
-      expect(result.layers[0]!.root).toBeUndefined()
+      expect(result.layers[0]!.source).toBeUndefined()
     }
   })
 })

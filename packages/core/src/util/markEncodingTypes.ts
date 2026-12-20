@@ -216,7 +216,8 @@ export interface MarkEncoding {
  * The lanes a caller asks the encoder to fill, beyond `x` and `x2`, which
  * every payload has, and `featureIndex`, which a payload has where a feature
  * was skipped: a mark's channels, `index` for the Flatbush a
- * hover reads, and `root` for a plot that fans features out. A lane not asked for is neither
+ * hover reads, `root` for a plot that fans features out, and `source` for
+ * the fetched record each instance came from. A lane not asked for is neither
  * allocated nor transferred, and a caller that never hovers declines the
  * index, which is most of the encoder's cost after the walk.
  */
@@ -234,6 +235,7 @@ export type LaneName =
   | 'series'
   | 'index'
   | 'root'
+  | 'source'
 
 /**
  * #api
@@ -417,6 +419,13 @@ export interface EncodedChannels {
    * a bin or a keyed record.
    */
   root?: Uint32Array
+  /**
+   * The row of the region's fetched features each instance came out of,
+   * whole, as a child feature, a fanned-out entry or a cell of it, as
+   * `layerRootRows`' `inputRow` names it; {@link NO_ROOT} for one a step made
+   * out of several (a bin, a coverage).
+   */
+  source?: Uint32Array
   y?: Float32Array
   /**
    * Each instance's packed ABGR, or one number every instance paints where
@@ -552,7 +561,7 @@ export interface EncodedLayersResult {
   unreadFilterFields?: string[]
   /**
    * The fetched features naming another end, each with its row of the fetch,
-   * which an instance's `root` lane names: absent where none does or none
+   * which an instance's `source` lane names: absent where none does or none
    * was asked for. The display keeps those an instance it draws names
    * (`junctionRecords`).
    */
@@ -786,8 +795,11 @@ export type CoreGetEncodedLayersArgs = {
   opts?: object
   byteLimit?: number
   /**
-   * Send the fetched features that name another end, `rootedJunctions`:
-   * asked only under a view that reads them, so no other fetch pays the scan.
+   * Send the fetched features that name another end, `rootedJunctions`,
+   * and each instance's `source` row: asked only under a view declaring
+   * `readsJunctionRecords`, so no other mark fetch pays the scan. (The
+   * variant worker, whose records are already parsed, scans every cell
+   * fetch.)
    */
   junctions?: true
 }
