@@ -15,6 +15,7 @@ import {
   UNLABELLED_COLOR,
   categoricalColor as labelColor,
   createComparativeColorFunction,
+  makeContinuousColorFunction,
   makeNameColorFunction,
   makeThresholdColorFunction,
   paletteColorAt,
@@ -24,7 +25,11 @@ import { colorKeyOptions, getColorBySwatch } from './colorLegend.ts'
 import { resolveCategoricalMode } from './colorRamps.ts'
 
 import type { ColorFunctionInputs, RefNamePosition } from './colorFunctions.ts'
-import type { AttributeRange, SyntenyColorPaint } from './colorRamps.ts'
+import type {
+  AttributeRange,
+  ContinuousMode,
+  SyntenyColorPaint,
+} from './colorRamps.ts'
 
 // what `Assembly.getRefNamePosition` answers, for a fixed chromosome order
 function positionIn(order: readonly string[]) {
@@ -605,4 +610,23 @@ describe('a column read off the loaded data', () => {
     expect(fn(1)).toBe(cssColorToABGR(labelColor(mode, '3')))
     expect(fn(1)).not.toBe(cssColorToABGR(labelColor(mode, 'd')))
   })
+})
+
+test('a translucent declared range still paints its ribbons opaque', () => {
+  const mode: ContinuousMode = {
+    scale: 'linear',
+    attribute: 'identity',
+    stops: [
+      [255, 0, 0, 128],
+      [0, 0, 255, 128],
+    ],
+    maxValue: 1,
+    minLabel: '0',
+    maxLabel: '1',
+  }
+  const fn = makeContinuousColorFunction(mode, {
+    identity: new Float32Array([0, 1]),
+  })
+  expect(fn(0)).toBe(cssColorToABGR('rgb(255,0,0)'))
+  expect(fn(1)).toBe(cssColorToABGR('rgb(0,0,255)'))
 })

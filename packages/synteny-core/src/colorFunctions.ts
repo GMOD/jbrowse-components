@@ -10,6 +10,7 @@ import {
   withAbgrAlpha,
 } from '@jbrowse/core/util/colorBits'
 import { sampleColorRamp } from '@jbrowse/core/util/colorRamp'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import { thresholdIndex } from '@jbrowse/core/util/thresholdScale'
 import { rampMidT } from '@jbrowse/render-core/shaders/colorRampLut'
 
@@ -173,6 +174,8 @@ export function nameColorCss(
   return refNameColor(refName, namePosition?.(refName))
 }
 
+// Not core's `buildColorRampLut`, which keeps each stop's alpha: a ribbon's
+// opacity is its own channel, so a translucent declared range must not fade it.
 function buildLut(stops: readonly ColorRampStop[]) {
   const lut = new Uint32Array(256)
   for (let i = 0; i < 256; i++) {
@@ -188,15 +191,6 @@ function buildLut(stops: readonly ColorRampStop[]) {
 // to rebuild one per recolor pass.
 const lutCache = new WeakMap<readonly ColorRampStop[], Uint32Array>()
 
-function lutFor(stops: readonly ColorRampStop[]) {
-  let lut = lutCache.get(stops)
-  if (!lut) {
-    lut = buildLut(stops)
-    lutCache.set(stops, lut)
-  }
-  return lut
-}
-
 /**
  * The whole continuous family in one function. A mode supplies its attribute,
  * its colormap and its domain, so a new measurement needs no arm in the switch
@@ -208,7 +202,7 @@ export function makeContinuousColorFunction(
   missing = MISSING_VALUE_COLOR,
 ) {
   const values = attributes[mode.attribute]
-  const lut = lutFor(mode.stops)
+  const lut = getOrCreate(lutCache, mode.stops, () => buildLut(mode.stops))
   return (index: number) => {
     const value = values?.[index]
     if (value === undefined || !Number.isFinite(value)) {
