@@ -47,6 +47,10 @@ test('Open up a UCSC trackhub connection', async () => {
   // one change event replaces the whole value, so the clear this replaced is
   // redundant rather than dropped
   fireEvent.change(input, { target: { value: `${root}hub.txt` } })
+  // the widget starts the name blank, and Connect waits for one
+  fireEvent.change(await findByLabelText('name'), {
+    target: { value: 'Volvox hub' },
+  })
 
   const elt2 = await screen.findByText('Connect', ...opts)
   await waitFor(() => {
