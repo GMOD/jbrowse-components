@@ -82,7 +82,7 @@ export async function executeRenderMultiWiggleData({
     // once
     return rpcResult(
       results,
-      transferableBuffers(...results.flatMap(result => result.sources)),
+      transferableBuffers(results.flatMap(result => result.sources)),
     )
   }
 }

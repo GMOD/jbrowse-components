@@ -339,18 +339,19 @@ export async function executeVariantCellData(args: {
   }
   const { value } = result
   const regionData = Object.values(value.perRegionCellData)
-  // A variant's `genotypeCodes` is read by name rather than by handing each
-  // featureInfo to transferableBuffers: there is one per variant, unbounded
-  // under a forced load, and spread as call arguments that many holders throw
-  // a RangeError past about 150k. A Set because a variant spanning two regions
-  // ships one array in both, and postMessage rejects a repeated buffer.
+  // A variant's `genotypeCodes` is named rather than handing each featureInfo
+  // to transferableBuffers: featureInfo also carries values read straight off
+  // the feature (`tooltip`, `groupKey`, the labels), so a typed array an
+  // adapter-cached feature holds would be swept in and detached, and the next
+  // call reading that feature would fail. A Set because a variant spanning two
+  // regions ships one array in both, and postMessage rejects a repeated buffer.
   const genotypeCodes = new Set(
     regionData.flatMap(data =>
       data.featureInfo.map(i => i.genotypeCodes.buffer),
     ),
   )
   return rpcResult(value, [
-    ...transferableBuffers(...regionData),
+    ...transferableBuffers(regionData),
     ...genotypeCodes,
   ])
 }

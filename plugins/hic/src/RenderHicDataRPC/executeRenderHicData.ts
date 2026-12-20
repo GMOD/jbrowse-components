@@ -256,6 +256,10 @@ export async function executeRenderHicData({
   // it), so moving it is safe; one shared by several runs is listed once.
   return rpcResult(
     value,
-    transferableBuffers(value, operands, ...pairRuns.map(run => run.expected)),
+    transferableBuffers([
+      value,
+      operands,
+      ...pairRuns.map(run => run.expected),
+    ]),
   )
 }

@@ -31,10 +31,15 @@ export function unwrapRpcResult<T>(value: T) {
 }
 
 /**
- * The transfer list for an RPC reply: the buffer under each holder's
+ * The transfer list for an RPC reply: the buffer under each holder's own
  * typed-array and `ArrayBuffer` fields (a Map's or Set's values count as its
  * fields), once each. The caller names the holders it allocated for this call;
- * an `undefined` holder is skipped.
+ * an `undefined` holder is skipped. A typed array passed as a holder yields
+ * nothing: pass the object that owns it.
+ *
+ * The holders come as one array rather than as arguments, since a spread of
+ * every region's sources can pass the engine's argument limit (a RangeError
+ * near 150k in V8).
  *
  * One level into each holder, never into an array. A reply also carries plain
  * data — a `featureIds` array of half a million strings — and walking that
@@ -51,10 +56,10 @@ export function unwrapRpcResult<T>(value: T) {
  * Transferring MOVES the buffer. Every one a holder reaches must be allocated
  * by the call that replies: a module-level empty result that a broader walk
  * swept in was detached by the first call, and every later call failed (the
- * `hg002_haplotypes_*` figures, 2026-08-15). A buffer that arrives detached
- * anyway is named by field when postMessage rejects it.
+ * `hg002_haplotypes_*` figures, 2026-08-15). When a detached buffer reaches
+ * postMessage anyway, the server's reply names its field (explainTransferError).
  */
-export function transferableBuffers(...holders: (object | undefined)[]) {
+export function transferableBuffers(holders: readonly (object | undefined)[]) {
   const buffers = new Set<ArrayBuffer>()
   const add = (value: unknown) => {
     const buffer = ArrayBuffer.isView(value) ? value.buffer : value
@@ -63,16 +68,18 @@ export function transferableBuffers(...holders: (object | undefined)[]) {
     }
   }
   for (const holder of holders) {
-    // `for...in` rather than containerEntries or Object.values: one holder per
-    // feature (a variant's `featureInfo`) is common, and allocating an entry
-    // per field measured two to four times slower
+    // `for...in` rather than containerEntries or Object.values, since one
+    // holder per feature is common and allocating an entry per field measured
+    // two to four times slower. Own keys only, as containerEntries reads.
     if (holder instanceof Map || holder instanceof Set) {
       for (const value of holder.values()) {
         add(value)
       }
     } else if (holder) {
       for (const key in holder) {
-        add((holder as Record<string, unknown>)[key])
+        if (Object.hasOwn(holder, key)) {
+          add((holder as Record<string, unknown>)[key])
+        }
       }
     }
   }

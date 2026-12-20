@@ -142,10 +142,11 @@ the plural base.
 
 Wrap the result with `rpcResult` to transfer `ArrayBuffer`s instead of copying
 them. Its second argument is the transfer list, and `transferableBuffers` builds
-one from the objects you name: it takes the buffer under each typed-array and
-`ArrayBuffer` field (and each value of a `Map` or `Set`), once each. It looks
-one level into each object and never into an array, so name a nested object
-yourself. The MAF alignment method returns several typed arrays this way:
+one from an array of the objects you name: it takes the buffer under each
+typed-array and `ArrayBuffer` field (and each value of a `Map` or `Set`), once
+each. It looks one level into each object and never into an array, so name a
+nested object yourself. The MAF alignment method returns several typed arrays
+this way:
 
 <!-- include: plugins/maf/src/LinearMafGetAlignmentDataRpc/executeMafAlignmentData.ts#zeroCopy -->
 
@@ -159,11 +160,12 @@ const result: LinearMafGetAlignmentDataResult = {
   regionData,
   bytes,
 }
-// second arg is the transfer list: these buffers are moved to the main
-// thread, not structured-cloned. Every one is freshly allocated inside this
+// the transfer list, rpcResult's second arg: these buffers are moved to the
+// main thread, not structured-cloned. Every one is freshly allocated in this
 // RPC (the packer's arena and columns, the coverage packers), and the
 // dictionaries (`sampleIds`, `refNames`) and `refSampleId` clone.
-return rpcResult(result, transferableBuffers(regionData, regionData.coverage))
+const transfer = transferableBuffers([regionData, regionData.coverage])
+return rpcResult(result, transfer)
 ```
 
 A transferred buffer is **neutered** in the worker — it has zero length there

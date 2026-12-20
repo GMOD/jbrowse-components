@@ -137,7 +137,7 @@ export function rpcResultWithArrayBuffers<T extends object>(
     }
   }
   gather(value, depth)
-  return rpcResult(value, transferableBuffers(...holders))
+  return rpcResult(value, transferableBuffers(holders))
 }
 
 type Procedure = (data: unknown) => Promise<unknown>

@@ -436,7 +436,7 @@ export async function executeRenderAlignmentData({
   return rpcResult(
     { groups, bytes, lodTier },
     transferableBuffers(
-      ...groups.flatMap(({ data }) =>
+      groups.flatMap(({ data }) =>
         data.sampleEvents ? [data, data.sampleEvents] : [data],
       ),
     ),

@@ -158,10 +158,11 @@ export async function executeMafAlignmentData({
     regionData,
     bytes,
   }
-  // second arg is the transfer list: these buffers are moved to the main
-  // thread, not structured-cloned. Every one is freshly allocated inside this
+  // the transfer list, rpcResult's second arg: these buffers are moved to the
+  // main thread, not structured-cloned. Every one is freshly allocated in this
   // RPC (the packer's arena and columns, the coverage packers), and the
   // dictionaries (`sampleIds`, `refNames`) and `refSampleId` clone.
-  return rpcResult(result, transferableBuffers(regionData, regionData.coverage))
+  const transfer = transferableBuffers([regionData, regionData.coverage])
+  return rpcResult(result, transfer)
   // #endregion
 }
