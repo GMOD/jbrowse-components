@@ -11,6 +11,7 @@ import {
 import { computeVariantCells } from '../LinearVariantDisplay/components/computeVariantCells.ts'
 import { cellHueReaderOf } from '../shared/cellHue.ts'
 import { buildCanonicalRows } from '../shared/getSources.ts'
+import { compileRecordFilter } from '../shared/minorAlleleFrequencyUtils.ts'
 import {
   NO_RECORD_FIELD_READS,
   recordFieldReaders,
@@ -165,6 +166,7 @@ export async function variantCellData({
     maxFeatureDensity,
   } = args
 
+  const filterChain = compileRecordFilter(filters, pluginManager)
   const adapter = await getFeatureAdapterOrThrow({ ...args, pluginManager })
 
   // The gate, and the first thing this fetch awaits on the adapter: the index
@@ -206,20 +208,14 @@ export async function variantCellData({
       analyzeVariants({
         features,
         siteFilter,
-        filterChain: filters,
+        filterChain,
         keepUncalledSites: layout === 'genomic',
         readGenotypes: sampleFilter?.length !== 0,
         report,
       }),
   )
   const unreadFilterFields =
-    (filters &&
-      unreadRecordFields(
-        filters.entries.filter(e => typeof e !== 'string'),
-        features,
-        passing.length,
-      )) ??
-    []
+    unreadRecordFields(filters ?? [], features, passing.length) ?? []
   // Screen order: the matrix's column order, and the order the anchored sort
   // walks for a variant's neighbours in either layout.
   const filteredVariants = orderByScreenPosition(

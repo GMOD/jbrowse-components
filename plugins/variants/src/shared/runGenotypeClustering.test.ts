@@ -39,6 +39,7 @@ const THREE = [
 function makeModel(overrides: Partial<ReducedModel> = {}): ReducedModel {
   return {
     siteFilter: [],
+    filters: [],
     sourcesBase: THREE,
     shownRows: THREE,
     arrangedRows: THREE,

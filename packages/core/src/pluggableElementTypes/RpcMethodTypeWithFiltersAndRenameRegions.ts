@@ -14,6 +14,15 @@ interface FilterRenameArgs {
   filters?: SerializableFilterChain
 }
 
+/**
+ * An RPC base that rebuilds a `filters` arg into a `SerializableFilterChain`
+ * on the worker side.
+ *
+ * @deprecated Nothing in JBrowse uses it, and it stays published for plugins
+ * that extend it. Send the filter as a plain `FieldPredicate[]` from a
+ * `RpcMethodTypeWithRenameRegions` method and compile it once in `execute`
+ * with `new SerializableFilterChain({ filters, jexl })`.
+ */
 export default abstract class RpcMethodTypeWithFiltersAndRenameRegions<
   MethodName extends string = string,
 > extends RpcMethodTypeWithRenameRegions<MethodName> {

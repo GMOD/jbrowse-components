@@ -1,4 +1,4 @@
-import RpcMethodTypeWithFiltersAndRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithFiltersAndRenameRegions'
+import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 
 import type { CellDataResult } from './executeVariantCellData.ts'
 import type { GetCellDataArgs } from './types.ts'
@@ -17,7 +17,7 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
   }
 }
 
-export class MultiSampleVariantGetCellData extends RpcMethodTypeWithFiltersAndRenameRegions<'MultiSampleVariantGetCellData'> {
+export class MultiSampleVariantGetCellData extends RpcMethodTypeWithRenameRegions<'MultiSampleVariantGetCellData'> {
   name = 'MultiSampleVariantGetCellData' as const
 
   override preload() {

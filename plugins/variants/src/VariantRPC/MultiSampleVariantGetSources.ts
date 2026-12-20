@@ -1,5 +1,5 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
-import RpcMethodTypeWithFiltersAndRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithFiltersAndRenameRegions'
+import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 
 import type { Source } from '../shared/types.ts'
 import type { MultiSampleVariantGetSourcesArgs } from './types.ts'
@@ -53,7 +53,7 @@ export async function sourcesAndWarnings(
     : { sources: await adapter.getSources(regions, opts), warnings: [] }
 }
 
-export class MultiSampleVariantGetSources extends RpcMethodTypeWithFiltersAndRenameRegions<'MultiSampleVariantGetSources'> {
+export class MultiSampleVariantGetSources extends RpcMethodTypeWithRenameRegions<'MultiSampleVariantGetSources'> {
   name = 'MultiSampleVariantGetSources' as const
 
   async execute(args: RpcExecuteArgs<'MultiSampleVariantGetSources'>) {

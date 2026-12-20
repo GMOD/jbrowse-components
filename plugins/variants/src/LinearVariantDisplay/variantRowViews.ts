@@ -1,6 +1,4 @@
 import { getConf } from '@jbrowse/core/configuration'
-import SerializableFilterChain from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
-import { getEnv } from '@jbrowse/core/util'
 import { identityFieldOf } from '@jbrowse/core/util/colorScale'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import { colorSnapshotOf } from '@jbrowse/display-kit/colorConfigSchema'
@@ -423,18 +421,15 @@ export function variantFetchViews(self: VariantFetchHost) {
     },
     /**
      * #getter
-     * The `filter` list's other entries as the RPC's `filters` arg.
+     * The `filter` list's other entries, a record's own fields and `jexl:`
+     * expressions, as the RPC's `filters` arg: plain predicates, which the
+     * worker compiles, so a malformed expression fails the fetch rather than
+     * this getter.
      */
-    get filters() {
-      const filters = predicatesOf(self.configuration.filter).filter(
+    get filters(): FieldPredicate[] {
+      return predicatesOf(self.configuration.filter).filter(
         p => !isSiteField(p.field),
       )
-      return filters.length
-        ? new SerializableFilterChain({
-            filters,
-            jexl: getEnv(self).pluginManager.jexl,
-          })
-        : undefined
     },
     /**
      * #getter

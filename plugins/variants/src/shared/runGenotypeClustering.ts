@@ -58,7 +58,7 @@ export async function runGenotypeClustering({
         name: field,
         value: JSON.stringify(tests),
       })),
-      ...(filters ? [{ name: 'track filters', value: 'active' }] : []),
+      ...(filters.length ? [{ name: 'track filters', value: 'active' }] : []),
     ]),
   })
 }

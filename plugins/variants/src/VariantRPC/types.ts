@@ -2,7 +2,6 @@ import type { CellHueRead } from '../shared/cellHue.ts'
 import type { VariantRowsField } from '../shared/constants.ts'
 import type { RecordFieldReads } from '../shared/recordFields.ts'
 import type { Source } from '../shared/types.ts'
-import type SerializableFilterChain from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
 import type { GatedFetchArgs } from '@jbrowse/core/rpc/byteBudget'
 import type { Region } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
@@ -16,9 +15,9 @@ interface BaseVariantRpcArgs {
   // `missingness`, compiled over each site's allele summary
   siteFilter: FieldPredicate[]
   // the display filter's other entries, a feature's own fields and `jexl:`
-  // tests. RpcMethodTypeWithFiltersAndRenameRegions rebuilds the list into a
-  // chain in the worker (and serializes the chain to the list on the way out).
-  filters?: SerializableFilterChain
+  // tests, as plain predicates; the worker compiles them once per fetch
+  // (`compileRecordFilter`)
+  filters?: FieldPredicate[]
 }
 
 export interface GetGenotypeMatrixArgs extends BaseVariantRpcArgs {

@@ -57,6 +57,9 @@ const preservedExports = [
   // The menu component and `MenuItem` type plugins build menus with; the track
   // selector's favorites/recent popovers were its last in-repo subpath import.
   '@jbrowse/core/ui/Menu',
+  // A plugin's RPC base since 4.x; the MAF and variant RPCs, its last in-repo
+  // importers, now send plain predicates and compile them in the worker.
+  '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithFiltersAndRenameRegions',
   // jest.mock target for stable adapter ids in tests
   '@jbrowse/core/data_adapters/BaseAdapter/getAdapterId',
   // util/index.ts <-> offscreenCanvasPonyfill.ts re-export each other; only

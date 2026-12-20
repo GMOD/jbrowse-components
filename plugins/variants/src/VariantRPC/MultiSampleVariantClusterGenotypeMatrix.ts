@@ -1,4 +1,4 @@
-import RpcMethodTypeWithFiltersAndRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithFiltersAndRenameRegions'
+import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 
 import type { ClusterGenotypeMatrixArgs } from './types.ts'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
@@ -12,7 +12,7 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
   }
 }
 
-export class MultiSampleVariantClusterGenotypeMatrix extends RpcMethodTypeWithFiltersAndRenameRegions<'MultiSampleVariantClusterGenotypeMatrix'> {
+export class MultiSampleVariantClusterGenotypeMatrix extends RpcMethodTypeWithRenameRegions<'MultiSampleVariantClusterGenotypeMatrix'> {
   name = 'MultiSampleVariantClusterGenotypeMatrix' as const
 
   async execute(

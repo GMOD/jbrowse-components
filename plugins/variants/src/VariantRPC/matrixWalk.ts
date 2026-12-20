@@ -4,6 +4,7 @@ import { createAbortBreakpoint } from '@jbrowse/core/util/aborting'
 
 import { buildSampleIndex } from '../shared/genotypeCodec.ts'
 import {
+  compileRecordFilter,
   compileSiteFilter,
   filterVariant,
 } from '../shared/minorAlleleFrequencyUtils.ts'
@@ -45,9 +46,10 @@ export async function prepareMatrixWalk({
     signal,
   })
   const passesSite = compileSiteFilter(siteFilter)
+  const filterChain = compileRecordFilter(filters, pluginManager)
   const filteredVariants: FilteredVariant[] = []
   for (const feature of rawFeatures) {
-    const kept = filterVariant(feature, passesSite, filters)
+    const kept = filterVariant(feature, passesSite, filterChain)
     if (kept) {
       filteredVariants.push(kept)
     }

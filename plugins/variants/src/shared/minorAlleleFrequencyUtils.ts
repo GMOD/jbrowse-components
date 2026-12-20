@@ -1,3 +1,4 @@
+import SerializableFilterChain from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
 import { compilePredicates } from '@jbrowse/core/util/fieldPredicate'
 import { unwrapFeature } from '@jbrowse/core/util/simpleFeature'
 
@@ -7,9 +8,9 @@ import {
 } from './alleleCounts.ts'
 import { hasProcessGenotypes } from './hasProcessGenotypes.ts'
 
-import type SerializableFilterChain from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
 import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
+import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
 
 export interface AlleleSummary {
   // Frequency of the second-most-common allele among *called* alleles (the VCF
@@ -217,6 +218,20 @@ export function compileSiteFilter(
   )
   return (summary: AlleleSummary) =>
     summary.calledAlleleCount > 0 && (keeps === undefined || keeps(summary))
+}
+
+/**
+ * The `filter` list's record predicates (`filters`), compiled once per fetch
+ * in the worker. A malformed `jexl:` entry throws here, so the fetch rejects
+ * and the track shows its error rather than an empty view.
+ */
+export function compileRecordFilter(
+  filters: FieldPredicate[] | undefined,
+  pluginManager: { jexl: JexlInstance },
+) {
+  return filters?.length
+    ? new SerializableFilterChain({ filters, jexl: pluginManager.jexl })
+    : undefined
 }
 
 /**

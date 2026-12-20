@@ -1,6 +1,5 @@
 import type { VariantRowsField } from './constants.ts'
 import type { ProcessedSource } from './types.ts'
-import type SerializableFilterChain from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 import type { ClusterRunModel } from '@jbrowse/tree-sidebar'
@@ -17,7 +16,7 @@ export interface ReducedModel
   // The display filter's site fields, so both clustering entry points forward
   // the display's own rather than restating "off" defaults of their own.
   siteFilter: FieldPredicate[]
-  filters?: SerializableFilterChain
+  filters: FieldPredicate[]
   adapterConfig: Record<string, unknown>
   rowsField: VariantRowsField
   samplePloidy?: Readonly<Record<string, number>>

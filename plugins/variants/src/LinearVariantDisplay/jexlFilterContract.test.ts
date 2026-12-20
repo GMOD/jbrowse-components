@@ -1,16 +1,19 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { setConf } from '@jbrowse/core/configuration'
+import { isRegionRefused } from '@jbrowse/core/rpc/byteBudget'
 import { activeCount } from '@jbrowse/core/ui/filterMenuItems'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import { filterFieldNarrowing } from '@jbrowse/core/util/jexlFilters'
 import FeaturesPlugin from '@jbrowse/plugin-features'
 import LinearGenomeViewPlugin from '@jbrowse/plugin-linear-genome-view'
 
+import { variantCellData } from '../VariantRPC/executeVariantCellData.ts'
 import VariantsPlugin from '../index.ts'
 import { createDisplayTestEnvironment } from '../shared/testEnv.ts'
 import variantConfigSchemaFactory from './configSchema.ts'
 import variantStateModelFactory from './model.ts'
 
+import type { GetCellDataArgs } from '../VariantRPC/types.ts'
 import type { LinearVariantDisplayModel } from './model.ts'
 
 // The jexl-filter contract (`JexlFilterModel`), asserted on the
@@ -154,4 +157,94 @@ test("a v4.3 session's jexlFiltersSetting on a variant display lands in its filt
   expect(predicatesOf(conf.filter)).toEqual([
     { field: "jexl:get(feature,'score')>99", equal: true },
   ])
+})
+
+// The record filter crosses to the worker as plain predicates and is compiled
+// there once per fetch, so the display never compiles a `jexl:` entry: a
+// malformed one fails the fetch, which the track shows as its error, rather
+// than throwing in the getter an autorun reads.
+describe('the record filter over the wire', () => {
+  const MALFORMED = "jexl:get(feature,'score'"
+
+  it('sends plain entries, less the site fields, and a malformed one does not throw', () => {
+    const { display } = variant.createDisplay()
+    setConf(display.configuration, 'filter', [
+      { field: 'minorAlleleFrequency', gte: 0.1 },
+      MALFORMED,
+      { field: 'FILTER', equal: 'PASS' },
+    ])
+    const expected = [
+      { field: MALFORMED, equal: true },
+      { field: 'FILTER', equal: 'PASS' },
+    ]
+    expect(display.filters).toEqual(expected)
+    expect(display.rpcProps().filters).toEqual(expected)
+  })
+
+  const vcf = [
+    '##fileformat=VCFv4.3',
+    '##contig=<ID=ctgA>',
+    '##FILTER=<ID=LowQual,Description="Low quality">',
+    '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO',
+    'ctgA\t100\tkept\tA\tG\t50\tPASS\tDP=10',
+    'ctgA\t200\tdropped\tC\tT\t5\tLowQual\tDP=2',
+  ].join('\n')
+
+  function cellData(
+    filters: GetCellDataArgs['filters'],
+    region = { start: 0, end: 1000 },
+  ) {
+    const pluginManager = new PluginManager([new VariantsPlugin()])
+    pluginManager.createPluggableElements()
+    pluginManager.configure()
+    return variantCellData({
+      pluginManager,
+      args: {
+        sessionId: 'recordFilterWire',
+        adapterConfig: {
+          type: 'VcfAdapter',
+          vcfLocation: {
+            locationType: 'UriLocation',
+            uri: `data:text/plain;base64,${Buffer.from(vcf).toString('base64')}`,
+          },
+        },
+        regions: [{ assemblyName: 'volvox', refName: 'ctgA', ...region }],
+        displayedRegionIndices: [0],
+        sampleFilter: [],
+        siteFilter: [],
+        rowsField: 'sample',
+        layout: 'genomic',
+        filters,
+      },
+    })
+  }
+
+  async function recordCounts(
+    filters: GetCellDataArgs['filters'],
+    region?: { start: number; end: number },
+  ) {
+    const result = await cellData(filters, region)
+    return isRegionRefused(result) ? 'refused' : result.value.recordCounts
+  }
+
+  it('FILTER=PASS drops a LowQual record in the worker', async () => {
+    expect(await recordCounts(undefined)).toEqual([2])
+    expect(await recordCounts([{ field: 'FILTER', equal: 'PASS' }])).toEqual([
+      1,
+    ])
+  })
+
+  it('a region with no records fetches, filtered or not', async () => {
+    const empty = { start: 5000, end: 6000 }
+    expect(await recordCounts(undefined, empty)).toEqual([0])
+    expect(
+      await recordCounts([{ field: 'FILTER', equal: 'PASS' }], empty),
+    ).toEqual([0])
+  })
+
+  it('a malformed jexl entry rejects the fetch', async () => {
+    await expect(
+      cellData([{ field: MALFORMED, equal: true }]),
+    ).rejects.toThrow()
+  })
 })

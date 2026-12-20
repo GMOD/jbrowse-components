@@ -20,7 +20,6 @@ export function genotypeMatrixKey(model: ReducedModel) {
         model.shownRows.map(s => s.name).join('\t'),
         model.siteFilter,
         model.rowsField,
-        // a SerializableFilterChain, whose toJSON is its expression list
         model.filters,
       ] as const)
     : null

@@ -129,8 +129,11 @@ Two siblings cover the shapes that differ:
 
 - **`RpcMethodTypeWithRenameRegion`** for a method taking a single `region`
   rather than a `regions` array.
-- **`RpcMethodTypeWithFiltersAndRenameRegions`**, which additionally
-  deserializes a serialized filter chain; the MAF methods use it.
+- **`RpcMethodTypeWithFiltersAndRenameRegions`**, deprecated, which additionally
+  deserializes a serialized filter chain. Nothing in JBrowse uses it; it stays
+  for plugins that extend it. Send a filter as a plain `FieldPredicate[]`
+  instead and compile it once in `execute` with
+  `new SerializableFilterChain({ filters, jexl })`.
 
 `CoreGetFeatures`, `CoreGetRegionByteEstimate` and `CoreGetExportData` all use
 the plural base.

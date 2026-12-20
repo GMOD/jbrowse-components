@@ -18,7 +18,7 @@ decisions.
 | --- | --- |
 | Plot, the display's grammar settings together | `packages/core/src/configuration/plot.ts`, `PlotDialog` (display-kit) |
 | Data | `getFeaturesArray` / `getFeatureTable` |
-| Filter | `fieldPredicateConfigSchema.ts` (display-kit), `compilePredicates` (core) |
+| Filter | `fieldPredicateConfigSchema.ts` (display-kit), `compilePredicates` (core). Predicates cross to the worker plain, as `FieldPredicate[]`, and the worker compiles them once per fetch |
 | Transform | `TransformStep` (`markEncodingTypes.ts`), `runTransforms` (core) |
 | Color | `colorConfigSchema.ts`, `colorEncodingOf`, `ColorWritesMixin`, `ParkedColorMixin`, `colorByMenu.ts` (display-kit) |
 | Value scale | `yChannelConfigSchema.ts`, `ScoreScaleMixin`, `scoreMenuItems.ts` (wiggle-core) |

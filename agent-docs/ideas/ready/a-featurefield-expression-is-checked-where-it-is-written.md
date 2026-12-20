@@ -20,3 +20,7 @@ it wrote, and a syntax error it passes reaches the user only from a worker, or
 never for the multi-way `text`. Syntax is all `validate` can vouch for, since
 the CLI loads no plugins and so knows no plugin's registered functions; a worker
 already puts an unknown function's error on the track.
+
+The walk covers `filter` lists too. The variant display sends its `jexl:`
+filter entries to the worker uncompiled, so a malformed one fails only there,
+as the track's error.
