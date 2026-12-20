@@ -1,3 +1,4 @@
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
 import {
   fenceOutliers,
   quantileExtent,
@@ -16,7 +17,7 @@ import {
 } from '@jbrowse/wiggle-core/normalize'
 
 import { coverageLayout } from './coverageBandBox.ts'
-import { forEachAtPosition, lowerBound } from './positionIndex.ts'
+import { forEachAtPosition } from './positionIndex.ts'
 import { snpLaneOf } from './snpCoverage.ts'
 
 import type { CoverageBandState } from './coverageBandMarks.ts'

@@ -1,9 +1,9 @@
 import {
   coverageBinAt,
   hitCoverageBand,
-  lowerBound,
   readIdAt,
 } from '@jbrowse/alignments-core'
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
 import { bpAtPx, bpAtPxExact } from '@jbrowse/render-core/canvas2dUtils'
 import { backToFront } from '@jbrowse/render-core/marks'
 

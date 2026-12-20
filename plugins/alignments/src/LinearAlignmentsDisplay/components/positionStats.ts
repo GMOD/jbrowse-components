@@ -2,10 +2,10 @@ import {
   countSnpsAtPosition,
   forEachAtPosition,
   interbaseDepthAt,
-  lowerBound,
   positionOrder,
   secondaryDepthAt,
 } from '@jbrowse/alignments-core'
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
 import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import { GAP_DELETION } from '../../shaders/slang/gap.consts.generated.ts'

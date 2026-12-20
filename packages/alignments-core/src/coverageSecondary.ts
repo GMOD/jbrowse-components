@@ -1,4 +1,4 @@
-import { lowerBound } from './positionIndex.ts'
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
 
 /**
  * Per-bp secondary depth as runs: each start is where the depth changes to its

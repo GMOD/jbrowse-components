@@ -1,8 +1,4 @@
-import {
-  forEachAtPosition,
-  lowerBound,
-  positionOrder,
-} from './positionIndex.ts'
+import { forEachAtPosition, positionOrder } from './positionIndex.ts'
 
 // The two sorts are chosen by span-per-entry, so a test that only ever builds
 // dense fixtures exercises one of them. `sparse` is wide enough to cross
@@ -141,28 +137,5 @@ describe('forEachAtPosition', () => {
     const positions = new Uint32Array([10, 20, 20])
     expect(visitAll(positions, [1, 1, 3], 20)).toEqual([1, 2])
     expect(visitAll(new Uint32Array(0), [0, 0, 0], 20)).toEqual([])
-  })
-})
-
-describe('lowerBound', () => {
-  const sorted = new Uint32Array([1, 3, 3, 3, 7])
-
-  it('finds the first slot at or after the target', () => {
-    expect(lowerBound(sorted, 0)).toBe(0)
-    expect(lowerBound(sorted, 1)).toBe(0)
-    expect(lowerBound(sorted, 2)).toBe(1)
-    expect(lowerBound(sorted, 3)).toBe(1)
-    expect(lowerBound(sorted, 4)).toBe(4)
-    expect(lowerBound(sorted, 7)).toBe(4)
-    expect(lowerBound(sorted, 8)).toBe(5)
-  })
-
-  it('brackets a run, which is how callers read one position', () => {
-    expect(lowerBound(sorted, 4) - lowerBound(sorted, 3)).toBe(3)
-    expect(lowerBound(sorted, 6) - lowerBound(sorted, 5)).toBe(0)
-  })
-
-  it('is 0 on an empty array', () => {
-    expect(lowerBound(new Uint32Array(0), 5)).toBe(0)
   })
 })

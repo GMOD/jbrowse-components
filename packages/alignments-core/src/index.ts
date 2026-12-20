@@ -235,11 +235,7 @@ export type {
   CoverageTooltipBin,
   InterbaseArrays,
 } from './coverageDownsampling.ts'
-export {
-  forEachAtPosition,
-  lowerBound,
-  positionOrder,
-} from './positionIndex.ts'
+export { forEachAtPosition, positionOrder } from './positionIndex.ts'
 export type { PositionIndex } from './positionIndex.ts'
 export {
   buildConsensusTally,

@@ -156,11 +156,13 @@
 // suggests because a hover fires BOTH readers, and the baseline's
 // `findSignificantInBin` also allocated a Map while it scanned.
 
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
+
 import {
   countSnpsAtPosition,
   findSignificantInBin,
 } from '../src/coverageDownsampling.ts'
-import { lowerBound, positionOrder } from '../src/positionIndex.ts'
+import { positionOrder } from '../src/positionIndex.ts'
 
 // The memo the `index-hover` arm needs, transcribed HERE because it no longer
 // exists in `src/` — sorting at the producer replaced it. Keeping the arm is the

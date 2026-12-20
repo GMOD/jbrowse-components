@@ -1,3 +1,5 @@
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
+
 /**
  * "Which entries sit at this genomic position?", answered in log time instead
  * of by scanning the array.
@@ -171,36 +173,6 @@ function buildPositionIndex(
     sorted[i] = positions[order[i]! * stride]!
   }
   return { order, sorted }
-}
-
-/**
- * The first slot in `sorted` holding a position at or after `target` — the
- * standard lower bound, so `[lowerBound(P), lowerBound(P + 1))` is the run of
- * entries at exactly P and `[lowerBound(a), lowerBound(b))` is the run in
- * `[a, b)`.
- *
- * `from`/`to` bound the search to one RUN of a multi-run array. That is what
- * `interbasePositions` is: sorted within each of its (insertions, softclips,
- * hardclips) blocks but not across them, because those block boundaries are a
- * contract three GPU passes slice on. See `forEachAtPosition`.
- */
-export function lowerBound(
-  sorted: Uint32Array,
-  target: number,
-  from = 0,
-  to = sorted.length,
-) {
-  let lo = from
-  let hi = to
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (sorted[mid]! < target) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return lo
 }
 
 /**

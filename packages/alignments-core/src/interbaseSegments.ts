@@ -6,6 +6,8 @@
 // generated getter, which binds the field to its view; nothing here restates
 // a stride or an offset.
 
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
+
 import {
   INSTANCE_STRIDE_BYTES as SEGMENT_STRIDE_BYTES,
   getInstanceColorType as getSegmentColorType,
@@ -49,11 +51,9 @@ interface PositionedRecords {
  * `toleranceBp` of `genomicPos` — the candidate set a band shape's `hitNearest`
  * measures. A binary search, which is what `computeInterbaseCoverage` emitting
  * in ascending position order buys: this ran as a linear scan of every segment
- * in the region, per track, on every mousemove.
- *
- * Same lower-bound idea as `positionIndex.ts`'s `lowerBound`, and deliberately
- * not shared with it: that one probes a plain sorted `Uint32Array`, and these
- * positions are INTERLEAVED in the instance buffer at the shader's stride.
+ * in the region, per track, on every mousemove. The positions are interleaved
+ * in the instance buffer at the shader's stride, so the search reads them
+ * through the reader rather than as a sorted array.
  */
 export function recordsWithin(
   reader: PositionedRecords,
@@ -67,15 +67,5 @@ export function recordsWithin(
 }
 
 function lowerBoundRecord({ count, position }: PositionedRecords, bp: number) {
-  let lo = 0
-  let hi = count
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (position(mid) < bp) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return lo
+  return partitionPoint(0, count, i => position(i) < bp)
 }
