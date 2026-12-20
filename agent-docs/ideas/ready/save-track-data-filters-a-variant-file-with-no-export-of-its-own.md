@@ -14,4 +14,5 @@ say the filter is not applied (`exportUnfiltered`).
 The fix is the mark display's: answer `fetchExportedFeatures` from a worker
 method that runs the display's own record and site filters over the region and
 returns the admitted records whole. Site fields need genotypes, so the method
-reads them as the cell fetch does.
+reads them as the cell fetch does. LinearVariantDisplay's `exportUnfiltered`,
+and the dialog's read of it, then go.

@@ -709,10 +709,10 @@ export function stateModelFactory(
          * "Save track data" off a file with no export of its own (BEDPE,
          * STAR-Fusion) writes every fetched record: the filter runs in the
          * worker beside the genotype analysis, which the export does not
-         * fetch, so the dialog says it is not applied.
+         * fetch, so the dialog says it is not applied where one is set.
          */
         get exportUnfiltered() {
-          return true
+          return predicatesOf(self.configuration.filter).length > 0
         },
         /**
          * #getter
