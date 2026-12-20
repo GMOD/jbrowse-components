@@ -1,3 +1,5 @@
+import { diffByReference } from './diffByReference.ts'
+
 /**
  * What every backend that takes keyed uploads implements. One cell is one
  * immutable payload under one key, and the key is whatever the display's own
@@ -48,21 +50,15 @@ export function createMapUploadSync<
       uploaded.clear()
       lastRenderingBackend = new WeakRef(backend)
     }
-    let changed = false
-    for (const [key, data] of entries) {
-      if (!uploaded.has(key) || uploaded.get(key) !== data) {
+    return diffByReference(
+      uploaded,
+      entries,
+      (key, data) => {
         backend.upload(key, data)
-        uploaded.set(key, data)
-        changed = true
-      }
-    }
-    for (const key of uploaded.keys()) {
-      if (!entries.has(key)) {
+      },
+      key => {
         backend.release(key)
-        uploaded.delete(key)
-        changed = true
-      }
-    }
-    return changed
+      },
+    )
   }
 }

@@ -131,3 +131,74 @@ test('the map identity holds while nothing moved', () => {
   expect(memo()).toBe(first)
   dispose()
 })
+
+test('a cell holding undefined encodes once, not never', () => {
+  const cells = observable.map<number, Cell | undefined>(undefined, {
+    deep: false,
+  })
+  let encodes = 0
+  const memo = createEncodeMemo(
+    () => cells,
+    undefined,
+    (data: Cell | undefined) => {
+      encodes++
+      return data?.value ?? -1
+    },
+  )
+  const dispose = autorun(() => {
+    memo()
+  })
+  runInAction(() => {
+    cells.set(0, undefined)
+  })
+  expect(memo().get(0)).toBe(-1)
+  runInAction(() => {
+    cells.set(1, { value: 1 })
+  })
+  expect(encodes).toBe(2)
+  dispose()
+})
+
+test('a key that departs in the run its inputs change is dropped', () => {
+  const { cells, marker, memo } = setup()
+  runInAction(() => {
+    cells.set(0, { value: 1 })
+    cells.set(1, { value: 2 })
+  })
+  const dispose = autorun(() => {
+    memo()
+  })
+  runInAction(() => {
+    marker.set(1)
+    cells.delete(1)
+  })
+  expect([...memo().keys()]).toEqual([0])
+  dispose()
+})
+
+test('an encode that throws on an inputs change leaves no cell on the old inputs', () => {
+  const cells = observable.map<number, Cell>(undefined, { deep: false })
+  const marker = observable.box(0)
+  // one object per marker, so an unobserved read keeps the inputs' identity
+  const inputs = [{ marker: 0 }, { marker: 1 }]
+  const memo = createEncodeMemo(
+    () => cells,
+    () => inputs[marker.get()]!,
+    ({ value }, { marker }) => {
+      if (marker === 1 && value === 2) {
+        throw new Error('boom')
+      }
+      return { value, marker }
+    },
+  )
+  runInAction(() => {
+    cells.set(0, { value: 1 })
+    cells.set(1, { value: 2 })
+    cells.set(2, { value: 3 })
+  })
+  memo()
+  marker.set(1)
+  expect(() => memo()).toThrow('boom')
+  cells.set(1, { value: 4 })
+  expect([...memo().values()].map(e => e.marker)).toEqual([1, 1, 1])
+})
