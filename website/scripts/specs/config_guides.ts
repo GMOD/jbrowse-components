@@ -12,6 +12,10 @@ import { DOTPLOT_CONFIG } from './synteny.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
+const DOG_CONFIG = 'test_data/dog10k/config.json'
+// Where the IGF1 haplotype matrix (167 canids) separates by body size
+const IGF1_WINDOW = 'chr15:41,478,000-41,572,000'
+
 const GRAPE_PEACH_CACAO =
   'https://jbrowse.org/demos/grape_peach_cacao/config.json'
 
@@ -324,5 +328,82 @@ export const configGuideSpecs: ScreenshotSpec[] = [
     readyText: 'ctgA',
     readyTimeout: 60000,
     viewportHeight: 760,
+  },
+
+  // config_guides/variant_track.md, "Coloring variants": the guide's `jexl:maf(feature)`
+  // threshold scale on the Dog10K IGF1 callset. The track's own display carries
+  // the same settings in `displayDefaults`; this spec sets them on the view's
+  // track entry, which lands in the same place.
+  {
+    mode: 'url',
+    name: 'config_guides/variant_maf_color',
+    url: sessionSpec(DOG_CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'UU_Cfam_GSD_1.0',
+          loc: IGF1_WINDOW,
+          trackLabels: 'offset',
+          tracks: [
+            {
+              trackId: 'canFam4_ncbi_refseq',
+              transcripts: { mode: 'representative' },
+              height: 80,
+            },
+            {
+              trackId: 'dog10k_igf1_haplotype',
+              height: 300,
+              encoding: {
+                color: {
+                  field: 'jexl:maf(feature)',
+                  scale: {
+                    type: 'threshold',
+                    domain: [0.01, 0.05],
+                    range: ['#ccc', '#74a9cf', '#045a8d'],
+                  },
+                  legend: { title: 'Minor allele frequency' },
+                },
+              },
+            },
+          ],
+        },
+      ],
+    }),
+    readySelector: displayPainted('variant-display'),
+    readyTimeout: 120000,
+    viewportHeight: 635,
+  },
+
+  // config_guides/variant_track.md, "Auto-coloring samples by metadata": `rows.color` naming
+  // a column of the samples TSV, which the Dog10K config attaches to the IGF1
+  // callset.
+  {
+    mode: 'url',
+    name: 'config_guides/variant_rows_color',
+    url: sessionSpec(DOG_CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'UU_Cfam_GSD_1.0',
+          loc: IGF1_WINDOW,
+          trackLabels: 'offset',
+          tracks: [
+            {
+              trackId: 'canFam4_ncbi_refseq',
+              transcripts: { mode: 'representative' },
+              height: 80,
+            },
+            {
+              trackId: 'dog10k_igf1_haplotype',
+              height: 560,
+              rows: { color: 'size' },
+            },
+          ],
+        },
+      ],
+    }),
+    readySelector: displayPainted('variant-display'),
+    readyTimeout: 120000,
+    viewportHeight: 890,
   },
 ]

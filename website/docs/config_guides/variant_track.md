@@ -79,6 +79,8 @@ computes the value, and a `threshold` scale bins it, with a key naming each bin:
 }
 ```
 
+<Figure src="/img/config_guides/variant_maf_color.png" caption="SNVs over IGF1 in a canid cohort, the records and the genotype cells shaded by minor allele frequency through a threshold scale, with its key."/>
+
 ## Variant display configuration
 
 `LinearVariantDisplay` draws the records as a feature track does and, under
@@ -208,6 +210,8 @@ gets a different palette color:
   ]
 }
 ```
+
+<Figure src="/img/config_guides/variant_rows_color.png" caption="The same callset with `rows.color` naming a column of the samples table. The strip beside the genotype rows colors each sample by body size."/>
 
 - **A column `rows.color` names that the TSV lacks** logs a console warning and
   skips the coloring
