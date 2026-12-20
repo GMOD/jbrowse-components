@@ -1,3 +1,4 @@
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
 import {
   fenceOutliers,
   quantileExtent,
@@ -128,17 +129,7 @@ function boundArrays(field: SummaryField, extent: Extent) {
 // start — the same property `findFeatureAtBp` binary-searches on.
 function lowerBoundByStart(span: ScoreSpan, bp: number) {
   const { starts, stride } = span
-  let lo = 0
-  let hi = span.count
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (starts[mid * stride]! >= bp) {
-      hi = mid
-    } else {
-      lo = mid + 1
-    }
-  }
-  return lo
+  return partitionPoint(0, span.count, i => starts[i * stride]! < bp)
 }
 
 /**
