@@ -2,6 +2,7 @@ import { lazy } from 'react'
 
 import { getDialogHost } from '@jbrowse/core/util'
 import { FIT_ROWS } from '@jbrowse/core/util/resolveRowHeight'
+import { heightModeLabel } from '@jbrowse/display-kit/heightMode'
 import HeightIcon from '@mui/icons-material/Height'
 
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -93,7 +94,7 @@ export function rowHeightMenuItem(
         },
       },
       {
-        label: 'Fit to track height',
+        label: heightModeLabel('fit'),
         type: 'radio',
         checked: isFit,
         onClick: () => {

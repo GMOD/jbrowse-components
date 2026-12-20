@@ -4,6 +4,7 @@ import { types } from '@jbrowse/mobx-state-tree'
 import { oneCell } from '@jbrowse/render-core/installUpload'
 import { canvasWideBlocks } from '@jbrowse/render-core/renderBlock'
 
+import { heightModeLabel } from './heightMode.ts'
 import {
   computeTriangleYScalar,
   triangleDataToScreen,
@@ -223,7 +224,7 @@ export function fitToHeightCheckboxItem(self: {
   heightMode: TriangleHeightMode
   setHeightMode: (mode: TriangleHeightMode) => void
 }): MenuItem {
-  return toggleItem('Fit to track height', self.heightMode === 'fit', fit => {
+  return toggleItem(heightModeLabel('fit'), self.heightMode === 'fit', fit => {
     self.setHeightMode(fit ? 'fit' : 'fixed')
   })
 }
