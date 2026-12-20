@@ -69,6 +69,7 @@ export function connectAgentSetup(
 ): ConnectAgentSetup {
   const command = mcpCommand({
     execPath: process.execPath,
+    appImage: process.env.APPIMAGE,
     packaged: app.isPackaged,
     mcpServerScript: path.join(app.getAppPath(), 'build/mcpServer.js'),
   })

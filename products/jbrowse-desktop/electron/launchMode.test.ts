@@ -77,6 +77,16 @@ test('--mcp works while the app instance holds the lock', () => {
   ).toEqual({ type: 'mcp' })
 })
 
+test('--mcp is still read after the --no-sandbox the AppImage AppRun adds', () => {
+  expect(
+    resolveLaunchMode(
+      ['jbrowse-desktop.bin', '--no-sandbox', '--mcp'],
+      VERSION,
+      acquire(false),
+    ),
+  ).toEqual({ type: 'mcp' })
+})
+
 test('argv[0] is the executable, not a flag', () => {
   // a launch from a path that happens to contain the flag text is still a launch
   const lock = acquire(true)
