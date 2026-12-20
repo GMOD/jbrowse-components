@@ -34,7 +34,7 @@ test('a sub-pixel indel fades, and snaps to zero once invisible', () => {
   // The case this gate was written for: a whole-genome chain's few-bp indels
   // over a 5.2 Mb frame. Every one of these used to paint at full opacity --
   // insertions because they clear LONG_INSERTION_MIN_LENGTH and skipped the
-  // fade outright, deletions because the frequency lerp returns 1 for a site
+  // fade outright, deletions because the frequency gate returns 1 for a site
   // every read carries.
   const wholeChromosome = pxPerBp(3700)
   expect(insertionSizeAlpha(10, wholeChromosome)).toBe(0)

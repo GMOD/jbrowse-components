@@ -1004,7 +1004,7 @@ describe('soft-clipped bases resolve to their read', () => {
 // small-insertion tests read through passesFrequencyGate.
 describe('clip hit gates on frequency like every other mark', () => {
   // bpPerPx=10 (bpRange [0,2000] over 200px) — past base level, so the gate is
-  // live; frequency 0 = zeroed by the depth-dependent draw threshold.
+  // live; frequency 0 = zeroed by the read-count floor.
   function lowFreqClip() {
     return {
       ...makeResolved({

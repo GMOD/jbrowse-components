@@ -45,6 +45,10 @@ function presetChecked(
   return row && 'checked' in row ? row.checked : undefined
 }
 
+test('a reads display sends the two-read floor to the worker (ADR-300)', () => {
+  expect(createDisplay().display.rpcProps().minSupportingReads).toBe(2)
+})
+
 describe('alignments showSoftClips', () => {
   it('is off unless the track config says otherwise', () => {
     expect(createDisplay().display.showSoftClips).toBe(false)

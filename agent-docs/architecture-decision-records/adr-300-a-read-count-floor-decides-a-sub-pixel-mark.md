@@ -42,14 +42,14 @@ Accepted (2026-12-20). Amends the Rejected rows on `fadeLowFrequency` in
   there is a genome alignment and depth 1 is the whole answer. Reads keep 2: a
   position one read covers is a stack edge, a quiet exon or a capture tail,
   where that read's errors are noise.
-- **Why these numbers.** Every count/depth pair the ramp kept, the floor keeps,
-  except 1 of 1 (enumerated to 300x); everything it newly keeps has 2 reads and
-  25%. The indicator triangles use the same shape at stricter numbers (4 reads,
+- **Why these numbers.** On a reads display every count/depth pair the ramp
+  kept, the floor keeps, except 1 of 1 (enumerated to 300x); everything it
+  newly keeps has 2 reads and 25%. The indicator triangles use the same shape at stricter numbers (4 reads,
   above 30%), since a triangle flags a position rather than inking a read.
 
 | Reads at depth | Floor | Old ramp |
 | --- | --- | --- |
-| 1 at 4x | dropped | dropped |
+| 1 at 4x | dropped (kept on synteny) | dropped |
 | 2 at 8x | kept | dropped |
 | 5 at 10x (het) | kept | dropped |
 | 1 at 500x | dropped | dropped |
@@ -63,12 +63,14 @@ Accepted (2026-12-20). Amends the Rejected rows on `fadeLowFrequency` in
   at 2x to 4x, and at 1x on a reads display, drop to the floor.
 - **It is a diploid-germline rule.** By binomial sampling a diploid het draws
   96% of the time at 8x; a tetraploid simplex allele (25%) sits on the share
-  and draws 54–63% of the time at any depth (the ramp: 0% under 30x); a 10%
+  and draws 54–63% of the time at any depth (the ramp: under 1% below 30x); a 10%
   tumor or pooled allele seldom draws. Those read off the coverage band, which
   colors every mismatch, or at 1 bp/px. A per-display floor written as a
   `filter` on `count` and `fraction`, in `coverage.interbase.filter`'s
   vocabulary, is the spelling if one is ever asked for; it would set emphasis,
   not remove marks.
+- A synteny display draws a mark one of up to four overlapping alignments
+  carries, which the ramp dropped below 80%.
 - A mark under the floor takes no clicks past one base per pixel.
 - `alignmentMarkAlpha` (@jbrowse/tables) lost its `fadeLowFrequency` option; a
   mark's `fade` of 0 draws at the floor, any other opaque.

@@ -152,7 +152,7 @@ export const Fade = {
   opaque: 0,
   // A deletion HAS a reference span, so its own on-screen width is the measure —
   // the quantity the frequency fade squares. `sizeAlpha` is needed on top: the
-  // frequency lerp returns 1 for a site every read carries however sub-pixel it
+  // frequency gate returns 1 for a site every read carries however sub-pixel it
   // is, so without it a chain's every D op painted a 1px bar across a megabase.
   spanFrequencySize: 1,
   // Phred 50+ opaque, lower fades out, QUAL_UNAVAILABLE stays opaque.

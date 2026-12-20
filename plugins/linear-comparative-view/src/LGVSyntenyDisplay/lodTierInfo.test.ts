@@ -87,6 +87,15 @@ test('a tier flip is a zoom-key move, not a settings change', async () => {
   expect(display.settingsFetchInputs).toEqual(settings)
 })
 
+// A row here is a genome alignment, depth 1, so one alignment carrying a
+// mark is the whole answer: the reads pileup's two-read floor (ADR-300)
+// would drop every mark it draws.
+test('the worker takes 1 alignment as the read-count floor here', () => {
+  const { display } = openTiered({ hasCoarseTier: true })
+  expect(display.minSupportingReads).toBe(1)
+  expect(display.rpcProps().minSupportingReads).toBe(1)
+})
+
 test('a file with no coarse tier resolves fine once its info lands, whatever the mode', async () => {
   const { display, view } = openTiered({ hasCoarseTier: false })
   zoomOut(view)
