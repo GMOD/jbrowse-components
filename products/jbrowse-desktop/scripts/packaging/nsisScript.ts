@@ -16,6 +16,9 @@
 // Wine way or the native way depends on which compiler is about to read it, and
 // that decision needs to run a subprocess.
 
+import fs from 'fs'
+import path from 'path'
+
 export interface NsisScriptOptions {
   /** the packaged Electron tree to archive, already escaped for the compiler */
   appDir: string
@@ -56,6 +59,24 @@ function progIdFor(productName: string) {
 const NOTIFY_SHELL =
   "System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'"
 
+// Every file and directory under `dir`, relative and '/'-separated: what the
+// installer copies, and so the only things its uninstaller may remove.
+export function packagedTree(dir: string) {
+  const files: string[] = []
+  const dirs: string[] = []
+  for (const entry of fs.readdirSync(dir, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    const rel = path
+      .relative(dir, path.join(entry.parentPath, entry.name))
+      .split(path.sep)
+      .join('/')
+    ;(entry.isDirectory() ? dirs : files).push(rel)
+  }
+  return { files, dirs }
+}
+
 // A relative path from appTree, as an $INSTDIR path in an NSIS string. `$` is
 // NSIS's escape character; a quote cannot occur in a Windows file name.
 function instPath(rel: string) {
@@ -76,14 +97,23 @@ function instPath(rel: string) {
 // the PowerShell source, where a quote in it (C:\Users\O'Brien) would break
 // the string.
 function stopMcpHelpers(appName: string) {
+  const exe = `$_.Name -eq '${appName}.exe'`
   const ps = [
-    `$ids = (Get-CimInstance Win32_Process | Where-Object { $_.Name -eq '${appName}.exe' -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($env:JBROWSE_INSTDIR + '\\', 'OrdinalIgnoreCase') -and $_.CommandLine -match '\\s--mcp(\\s|$)' }).ProcessId`,
-    'if ($ids) { Stop-Process -Id $ids -Force -ErrorAction SilentlyContinue; Wait-Process -Id $ids -Timeout 10 -ErrorAction SilentlyContinue }',
+    '$all = @(Get-CimInstance Win32_Process -OperationTimeoutSec 15)',
+    // argument-shaped, quoted or not; \x22 is a double quote, which would
+    // otherwise end the -Command argument it sits in
+    `$tree = @($all | Where-Object { ${exe} -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($env:JBROWSE_INSTDIR + '\\', 'OrdinalIgnoreCase') -and $_.CommandLine -match '(^|\\s)\\x22?--mcp\\x22?(\\s|$)' } | ForEach-Object { $_.ProcessId })`,
+    // and its Chromium children (GPU, network, crashpad): the same exe, without
+    // --mcp on their command line, and each holding the same lock
+    `do { $kids = @($all | Where-Object { ${exe} -and $tree -contains $_.ParentProcessId -and $tree -notcontains $_.ProcessId } | ForEach-Object { $_.ProcessId }); $tree += $kids } while ($kids)`,
+    'if ($tree) { Stop-Process -Id $tree -Force -ErrorAction SilentlyContinue; Wait-Process -Id $tree -Timeout 10 -ErrorAction SilentlyContinue }',
   ]
     .join('; ')
     .replaceAll('$', '$$$$')
+  // -InputFormat None: nsExec never closes the child's stdin, and PowerShell
+  // otherwise waits on it after the script
   return `System::Call 'Kernel32::SetEnvironmentVariable(t "JBROWSE_INSTDIR", t "$INSTDIR")'
-  nsExec::Exec \`"$SYSDIR\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "${ps}"\`
+  nsExec::Exec \`"$SYSDIR\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -NonInteractive -InputFormat None -ExecutionPolicy Bypass -Command "${ps}"\`
   Pop $0`
 }
 
@@ -149,6 +179,25 @@ RequestExecutionLevel user
 
 !insertmacro MUI_LANGUAGE "English"
 
+; Waits, up to TRIES quarter-seconds, until nothing is running the exe: a
+; running exe is locked against writing, so opening it for append is the test.
+; Append mode would create the file, hence the existence test.
+!macro WaitForExeUnlocked TRIES
+  \${If} \${FileExists} "$INSTDIR\\${appName}.exe"
+    StrCpy $R2 0
+    \${Do}
+      ClearErrors
+      FileOpen $R3 "$INSTDIR\\${appName}.exe" a
+      \${IfNot} \${Errors}
+        FileClose $R3
+        \${Break}
+      \${EndIf}
+      Sleep 250
+      IntOp $R2 $R2 + 1
+    \${LoopUntil} $R2 >= \${TRIES}
+  \${EndIf}
+!macroend
+
 Section "${productName}" SecApp
   SectionIn RO
   ; An MCP client's --mcp helper never lets go of the exe on its own; on any
@@ -159,25 +208,12 @@ Section "${productName}" SecApp
   ; replacing, and Windows holds an unshareable write lock on a running exe, so
   ; \`File\` loses the race and aborts a silent install with no window to report
   ; it in. Wait for the lock instead — only on the update path, since an
-  ; interactive install can ask the user to close the app. FileOpen in append
-  ; mode would create the file, hence the existence test.
+  ; interactive install can ask the user to close the app.
   \${GetParameters} $R0
   ClearErrors
   \${GetOptions} $R0 "--updated" $R1
   \${IfNot} \${Errors}
-    \${If} \${FileExists} "$INSTDIR\\${appName}.exe"
-      StrCpy $R2 0
-      \${Do}
-        ClearErrors
-        FileOpen $R3 "$INSTDIR\\${appName}.exe" a
-        \${IfNot} \${Errors}
-          FileClose $R3
-          \${Break}
-        \${EndIf}
-        Sleep 250
-        IntOp $R2 $R2 + 1
-      \${LoopUntil} $R2 >= 240
-    \${EndIf}
+    !insertmacro WaitForExeUnlocked 240
   \${EndIf}
 
   SetOutPath $INSTDIR
@@ -283,6 +319,11 @@ SectionEnd
 
 Section "Uninstall"
   ${stopMcpHelpers(appName)}
+
+  ; Briefly, for the helpers just ended (and their Chromium children) to let go
+  ; of the exe: deleting it while locked fails silently, and the folder
+  ; would stay with it.
+  !insertmacro WaitForExeUnlocked 40
 
   ; Step out of $INSTDIR before removing it. RMDir cannot remove the current
   ; working directory, and the uninstaller runs from $INSTDIR.

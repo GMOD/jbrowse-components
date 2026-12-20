@@ -2,11 +2,15 @@
  * @jest-environment node
  */
 
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
+
 import { JBROWSE_PROTOCOL } from '@jbrowse/core/util/jbrowseProtocol'
 
 import { ANALYTICS_OPT_OUT_FILE } from '../../electron/analyticsOptOut.ts'
 import { SESSION_EXTENSION } from '../../electron/launchTarget.ts'
-import { createNsisScript } from './nsisScript.ts'
+import { createNsisScript, packagedTree } from './nsisScript.ts'
 
 // The Windows installer, as source. `pnpm check:nsis` asks the NSIS compiler
 // whether this parses; these pin the handful of behaviours that compile fine
@@ -26,6 +30,7 @@ const script = () =>
         'resources/app.asar',
         'resources/app.asar.unpacked/native/addon.node',
         'locales/en-US.pak',
+        'locales/odd$name.pak',
       ],
       dirs: [
         'resources',
@@ -142,9 +147,71 @@ describe('--mcp helpers are ended before any file is touched', () => {
     expect(text).toContain(
       "$$_.ExecutablePath.StartsWith($$env:JBROWSE_INSTDIR + '\\', 'OrdinalIgnoreCase')",
     )
-    expect(text).toContain("$$_.CommandLine -match '\\s--mcp(\\s|$$)'")
+    // the argument, quoted or bare — not any command line containing the
+    // letters (\x22 is `"`, which would end the -Command argument)
+    expect(text).toContain(
+      "$$_.CommandLine -match '(^|\\s)\\x22?--mcp\\x22?(\\s|$$)'",
+    )
     expect(text).toContain("$$_.Name -eq 'jbrowse-desktop.exe'")
   })
+
+  // A helper's Chromium children (GPU, network, crashpad) run the same exe
+  // with no --mcp on their command line, and keep it locked after the parent
+  // is gone — so the whole tree goes, and the wait covers all of it.
+  test('ends the helper with its child processes and waits on them all', () => {
+    const text = script()
+    expect(text).toContain('$$tree -contains $$_.ParentProcessId')
+    expect(text).toContain('Stop-Process -Id $$tree -Force')
+    expect(text).toContain('Wait-Process -Id $$tree -Timeout 10')
+  })
+
+  // nsExec never closes the child's stdin, and PowerShell waits on it; a WMI
+  // query has no deadline of its own. Either would hang the installer.
+  test('PowerShell cannot hang the installer', () => {
+    const text = script()
+    expect(text).toContain('-InputFormat None')
+    expect(text).toContain(
+      'Get-CimInstance Win32_Process -OperationTimeoutSec 15',
+    )
+  })
+
+  // a Delete that finds the exe still locked fails silently, and leaves the
+  // folder with it
+  test('the uninstaller waits, bounded, for the exe before deleting', () => {
+    const uninstall = uninstallSection()
+    const wait = uninstall.indexOf('!insertmacro WaitForExeUnlocked 40')
+    expect(wait).toBeGreaterThan(uninstall.indexOf('nsExec::Exec'))
+    expect(wait).toBeLessThan(uninstall.indexOf('Delete '))
+  })
+})
+
+// `$` is NSIS's escape character, so a file name holding one has to be doubled
+// or the uninstaller deletes some other name
+test('a $ in a packaged file name is escaped for NSIS', () => {
+  expect(uninstallSection()).toContain(
+    'Delete "$INSTDIR\\locales\\odd$$name.pak"',
+  )
+})
+
+// What the uninstaller is allowed to remove is exactly what this lists, so it
+// has to see nested directories, dotfiles and files with no extension.
+test('packagedTree lists every file and directory, relative and /-separated', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'packaged-tree-'))
+  try {
+    fs.mkdirSync(path.join(dir, 'resources', 'nested'), { recursive: true })
+    fs.writeFileSync(path.join(dir, 'version'), '')
+    fs.writeFileSync(path.join(dir, 'resources', '.hidden'), '')
+    fs.writeFileSync(path.join(dir, 'resources', 'nested', 'a.pak'), '')
+    const tree = packagedTree(dir)
+    expect(tree.files.toSorted()).toEqual([
+      'resources/.hidden',
+      'resources/nested/a.pak',
+      'version',
+    ])
+    expect(tree.dirs.toSorted()).toEqual(['resources', 'resources/nested'])
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 // Windows is the one platform where the jbrowse:// scheme is registry-only —
@@ -301,7 +368,10 @@ test('an --updated install waits for the running app to release its exe', () => 
   )
   // bounded, so a lock that never clears is a failed install rather than an
   // installer sitting on the machine forever
-  expect(install).toContain('${LoopUntil} $R2 >= 240')
+  expect(install).toContain('${LoopUntil} $R2 >= ${TRIES}')
+  expect(
+    install.indexOf('!insertmacro WaitForExeUnlocked 240'),
+  ).toBeGreaterThan(wait)
 })
 
 test('the paths it was handed reach the script', () => {

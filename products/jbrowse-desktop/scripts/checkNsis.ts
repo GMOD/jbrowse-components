@@ -51,6 +51,11 @@ fs.writeFileSync(path.join(appDir, `${APP_NAME}.exe`), 'not a real executable')
 // a subdirectory too, so `File /r` is exercised as a recursive copy
 fs.mkdirSync(path.join(appDir, 'resources'))
 fs.writeFileSync(path.join(appDir, 'resources', 'app.asar'), 'not a real asar')
+// and the shapes the uninstaller's file list has to cope with: a nested
+// directory, a dotfile, a file with no extension
+fs.mkdirSync(path.join(appDir, 'resources', 'nested'))
+fs.writeFileSync(path.join(appDir, 'resources', 'nested', '.dotfile'), '')
+fs.writeFileSync(path.join(appDir, 'version'), '')
 
 const outputExe = path.join(work, 'installer.exe')
 const scriptPath = path.join(work, 'installer.nsi')

@@ -17,7 +17,7 @@ import {
   VERSION,
   packagedApp,
 } from './config.ts'
-import { createNsisScript } from './nsisScript.ts'
+import { createNsisScript, packagedTree } from './nsisScript.ts'
 import { packageApp } from './packager.ts'
 import { privacyNoticeText } from './privacyNotice.ts'
 import { generateLatestYml, log, run, runQuiet } from './utils.ts'
@@ -56,24 +56,6 @@ export function writePrivacyNotice(dir: string) {
     }),
   )
   return file
-}
-
-// Every file and directory under `dir`, relative and '/'-separated: what the
-// installer copies, and so the only things its uninstaller may remove.
-function packagedTree(dir: string) {
-  const files: string[] = []
-  const dirs: string[] = []
-  for (const entry of fs.readdirSync(dir, {
-    recursive: true,
-    withFileTypes: true,
-  })) {
-    const rel = path
-      .relative(dir, path.join(entry.parentPath, entry.name))
-      .split(path.sep)
-      .join('/')
-    ;(entry.isDirectory() ? dirs : files).push(rel)
-  }
-  return { files, dirs }
 }
 
 // The installer script for a packaged tree, ready to hand to makensis.
