@@ -48,10 +48,12 @@ test('creates every directory and seeds both list files', async () => {
     paths.faiDir,
     paths.thumbnailDir,
     paths.autosaveDir,
-    paths.jbrowseDocDir,
   ]) {
     expect(fs.statSync(d).isDirectory()).toBe(true)
   }
+  // only the file dialogs use Documents/JBrowse, and they make it themselves:
+  // a refused mkdir there must not stop the app starting
+  expect(fs.existsSync(paths.jbrowseDocDir)).toBe(false)
   // both are read elsewhere without an existence check
   expect(JSON.parse(fs.readFileSync(paths.recentSessionsPath, 'utf8'))).toEqual(
     [],

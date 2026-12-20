@@ -34,6 +34,21 @@ const OPEN_FILTERS = [
 // would otherwise share a name and have the second overwrite the first
 let faiNameCounter = 0
 
+// Documents/JBrowse is only where the open and save dialogs start, so it is made
+// when one opens rather than at startup, where a refused mkdir (macOS Documents
+// permission, Windows Controlled Folder Access, a Documents folder redirected to
+// an offline share) would stop the app launching. When it cannot be made the
+// dialog starts wherever the OS chooses.
+async function ensureDocDir(dir: string) {
+  try {
+    await fs.promises.mkdir(dir, { recursive: true })
+    return true
+  } catch (e) {
+    console.error(`Could not create ${dir}:`, e)
+    return false
+  }
+}
+
 export function registerFileHandlers(paths: AppPaths) {
   ipcHandle('quit', () => {
     app.quit()
@@ -90,7 +105,9 @@ export function registerFileHandlers(paths: AppPaths) {
 
   ipcHandle('promptOpenFile', async () => {
     const choice = await dialog.showOpenDialog({
-      defaultPath: paths.jbrowseDocDir,
+      defaultPath: (await ensureDocDir(paths.jbrowseDocDir))
+        ? paths.jbrowseDocDir
+        : undefined,
       filters: OPEN_FILTERS,
     })
     return choice.filePaths[0]
@@ -107,7 +124,9 @@ export function registerFileHandlers(paths: AppPaths) {
 
   ipcHandle('promptSessionSaveAs', async () => {
     const choice = await dialog.showSaveDialog({
-      defaultPath: paths.defaultSavePath,
+      defaultPath: (await ensureDocDir(paths.jbrowseDocDir))
+        ? paths.defaultSavePath
+        : path.basename(paths.defaultSavePath),
       filters: FILE_FILTERS,
     })
 

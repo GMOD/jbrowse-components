@@ -279,6 +279,42 @@ describe('save as', () => {
   })
 })
 
+// Documents/JBrowse used to be made at startup, where a refused mkdir stopped
+// the app launching; now only the dialogs want it, and they cope without it
+test('the dialogs start in Documents/JBrowse, or wherever the OS likes when it cannot be made', async () => {
+  jest
+    .mocked(dialog.showOpenDialog)
+    .mockResolvedValue({ canceled: true, filePaths: [] })
+  jest
+    .mocked(dialog.showSaveDialog)
+    .mockResolvedValue({ canceled: true, filePath: '' })
+
+  await invoke('promptOpenFile')
+  await invoke('promptSessionSaveAs')
+  expect(fs.statSync(paths.jbrowseDocDir).isDirectory()).toBe(true)
+  expect(dialog.showOpenDialog).toHaveBeenLastCalledWith(
+    expect.objectContaining({ defaultPath: paths.jbrowseDocDir }),
+  )
+  expect(dialog.showSaveDialog).toHaveBeenLastCalledWith(
+    expect.objectContaining({ defaultPath: paths.defaultSavePath }),
+  )
+
+  // a file where the directory should be makes mkdir fail, as a refused
+  // Documents folder would
+  fs.rmSync(paths.jbrowseDocDir, { recursive: true })
+  fs.writeFileSync(paths.jbrowseDocDir, '')
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+  await invoke('promptOpenFile')
+  await invoke('promptSessionSaveAs')
+  error.mockRestore()
+  expect(dialog.showOpenDialog).toHaveBeenLastCalledWith(
+    expect.objectContaining({ defaultPath: undefined }),
+  )
+  expect(dialog.showSaveDialog).toHaveBeenLastCalledWith(
+    expect.objectContaining({ defaultPath: 'untitled.jbrowse' }),
+  )
+})
+
 test('the usage-reporting opt-out is read from the resources directory', () => {
   expect(invoke('analyticsOptedOut')).toBe(false)
   fs.mkdirSync(paths.resources, { recursive: true })

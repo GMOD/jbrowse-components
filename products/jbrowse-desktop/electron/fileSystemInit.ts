@@ -11,8 +11,9 @@ import type { AppPaths } from './paths.ts'
 
 export const LEGACY_QUICKSTARTS = ['hg19', 'hg38', 'mm10']
 
-// Every directory the app writes into. Created before anything else so no
-// handler has to guard for a missing parent.
+// Every directory under userData the app writes into. Created before anything
+// else so no handler has to guard for a missing parent. Documents/JBrowse is
+// deliberately not here: see ensureDocDir in ipc/fileHandlers.ts.
 async function ensureDirectoriesExist(paths: AppPaths) {
   const directories = [
     paths.quickstartDir,
@@ -20,7 +21,6 @@ async function ensureDirectoriesExist(paths: AppPaths) {
     paths.thumbnailDir,
     paths.autosaveDir,
     paths.nameIndicesDir,
-    paths.jbrowseDocDir,
   ]
   await Promise.all(
     directories.map(dir => fs.promises.mkdir(dir, { recursive: true })),
