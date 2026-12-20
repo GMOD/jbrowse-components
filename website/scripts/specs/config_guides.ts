@@ -6,6 +6,7 @@
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { DEMO_CONFIG, sessionSpec } from '../screenshot-spec-helpers.ts'
+import { VOLVOX_SV_CRAM } from './alignments.ts'
 import { CE11_GENE_TRACK } from './maf.ts'
 import { DOTPLOT_CONFIG } from './synteny.ts'
 
@@ -220,5 +221,63 @@ export const configGuideSpecs: ScreenshotSpec[] = [
     readyText: 'chrI',
     readyTimeout: 90000,
     viewportHeight: 640,
+  },
+
+  // config_guides/customizing_feature_colors.md: the no-build plugin's `customColor`
+  // callback. The default track sits above so the callback's three colors
+  // stand against the unset palette.
+  {
+    mode: 'url',
+    name: 'config_guides/jexl_custom_color',
+    url: sessionSpec('test_data/no_build_plugin/config.json', {
+      sessionTracks: ['volvox_genes_default', 'volvox_genes_custom'].map(
+        (trackId, i) => ({
+          type: 'FeatureTrack',
+          trackId,
+          name: i === 0 ? 'genes, default colors' : 'genes, customColor',
+          assemblyNames: ['volvox'],
+          adapter: {
+            type: 'Gff3TabixAdapter',
+            gffGzLocation: {
+              uri: `${VOLVOX_SV_CRAM}/volvox.sort.gff3.gz`,
+              locationType: 'UriLocation',
+            },
+            index: {
+              location: {
+                uri: `${VOLVOX_SV_CRAM}/volvox.sort.gff3.gz.tbi`,
+                locationType: 'UriLocation',
+              },
+            },
+          },
+          ...(i === 1
+            ? {
+                displayDefaults: {
+                  encoding: {
+                    color: { value: 'jexl:customColor(feature)' },
+                  },
+                },
+              }
+            : {}),
+        }),
+      ),
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'volvox',
+          loc: 'ctgA:1,000-9,000',
+          trackLabels: 'offset',
+          tracks: ['volvox_genes_default', 'volvox_genes_custom'].map(
+            trackId => ({
+              trackId,
+              height: 140,
+              filter: ['geneLike'],
+            }),
+          ),
+        },
+      ],
+    }),
+    readyText: 'ctgA',
+    readyTimeout: 60000,
+    viewportHeight: 535,
   },
 ]

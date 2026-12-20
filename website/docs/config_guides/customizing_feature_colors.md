@@ -47,6 +47,8 @@ properties (`feature.type`); in the plugin's JavaScript the same feature is a
 `SimpleFeature`, read with `feature.get('type')`
 ([property access vs `get()`](/docs/config_guides/jexl#property-access-vs-get)).
 
+<Figure src="/img/config_guides/jexl_custom_color.png" caption="The same volvox genes under the default colors (top) and under `customColor` (bottom). The callback paints CDS green and every other feature goldenrod."/>
+
 <!-- BEGIN GENERATED GOTCHA BedAdapter -->
 
 :::caution Gotcha
