@@ -77,7 +77,9 @@ export function ReferenceManagementSessionMixin(_pluginManager: PluginManager) {
               getMembers(node).properties,
             )) {
               if (isReferenceType(value)) {
-                const id = tryReference(() => node[key])?.trackId
+                const id = tryReference(
+                  () => node[key] as { trackId: string } | undefined,
+                )?.trackId
                 if (id !== undefined && ids.has(id)) {
                   const existing = result.get(id) ?? []
                   existing.push({ node, key })
