@@ -164,8 +164,8 @@ function countBelow(at: Uint32Array, end: number) {
 
 function drawnModifications(a: InstanceArrays, remap: Int32Array) {
   const at = drawnInstances(a.modificationReadIndices, remap)
-  const { modificationProbabilities, modificationTypeIndices } = a
-  const { modificationNoMod, modificationContexts } = a
+  const bytes = (values: Uint8Array) =>
+    gather(values, at, new Uint8Array(at.length))
   return {
     modificationPositions: gather(
       a.modificationPositions,
@@ -177,19 +177,11 @@ function drawnModifications(a: InstanceArrays, remap: Int32Array) {
       at,
       new Uint32Array(at.length),
     ),
-    modificationProbabilities:
-      modificationProbabilities &&
-      gather(modificationProbabilities, at, new Uint8Array(at.length)),
+    modificationProbabilities: bytes(a.modificationProbabilities),
     modificationReadIndices: remapped(a.modificationReadIndices, at, remap),
-    modificationTypeIndices:
-      modificationTypeIndices &&
-      gather(modificationTypeIndices, at, new Uint8Array(at.length)),
-    modificationNoMod:
-      modificationNoMod &&
-      gather(modificationNoMod, at, new Uint8Array(at.length)),
-    modificationContexts:
-      modificationContexts &&
-      gather(modificationContexts, at, new Uint8Array(at.length)),
+    modificationTypeIndices: bytes(a.modificationTypeIndices),
+    modificationNoMod: bytes(a.modificationNoMod),
+    modificationContexts: bytes(a.modificationContexts),
     modificationTypes: a.modificationTypes,
   }
 }

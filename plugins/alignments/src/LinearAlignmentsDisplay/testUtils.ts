@@ -633,8 +633,7 @@ export function oneReadWithMate(
     readInsertSizes: new Float32Array([500]),
     readPairOrientations: new Uint8Array([1]),
     ...nextRefsToTable(mateBp === undefined ? [''] : ['ctgA']),
-    readNextPositions:
-      mateBp === undefined ? undefined : new Uint32Array([mateBp]),
+    readNextPositions: new Uint32Array([mateBp ?? 0]),
   }
 }
 

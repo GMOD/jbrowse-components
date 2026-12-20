@@ -74,13 +74,12 @@ export function hitTestModification(
     }
   }
   const colorPacked = modificationColors[idx]!
-  const typeIdx = modificationTypeIndices?.[idx]
   return {
     position: modificationPositions[idx]!,
-    modType: typeIdx !== undefined ? modificationTypes?.[typeIdx] : undefined,
-    noMod: modificationNoMod?.[idx] === 1,
-    context: modificationContexts?.[idx] ?? 0,
-    probability: (modificationProbabilities?.[idx] ?? 255) / 255,
+    modType: modificationTypes[modificationTypeIndices[idx]!],
+    noMod: modificationNoMod[idx] === 1,
+    context: modificationContexts[idx]!,
+    probability: modificationProbabilities[idx]! / 255,
     color: `rgb(${abgrRed(colorPacked)},${abgrGreen(colorPacked)},${abgrBlue(colorPacked)})`,
   }
 }

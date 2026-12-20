@@ -271,26 +271,26 @@ export interface WorkerPileupData {
   modTooltipLabelIds: Uint16Array
   modTooltipLabels: string[]
 
-  // Raw per-read tag value strings (parallel to readKeys), populated by the
-  // worker only in tag color mode. The main thread bakes these into
-  // readFillColors via colorTagMap.
-  readTagValues?: string[]
+  // Raw per-read tag value strings (parallel to readKeys) in tag color mode,
+  // empty otherwise. The main thread bakes these into readFillColors via
+  // colorTagMap.
+  readTagValues: string[]
 
   // Modification data (MM tag) - absolute genomic uint32
   modificationPositions: Uint32Array
   // Packed ABGR u32 per modification; alpha byte encodes visual opacity (quadratic).
   modificationColors: Uint32Array
   // Raw probability 0-255; separate from alpha to avoid lossy quadratic roundtrip in tooltip.
-  modificationProbabilities?: Uint8Array
+  modificationProbabilities: Uint8Array
   modificationReadIndices: Uint32Array // maps each modification to its parent read index
-  modificationTypeIndices?: Uint8Array // index into modificationTypes
-  modificationTypes?: string[]
+  modificationTypeIndices: Uint8Array // index into modificationTypes
+  modificationTypes: string[]
   // 1 = the no-mod bucket (this call says the base is UNmodified, and its
   // probability is the confidence of that). modType stays the canonical mod code
   // in both buckets, so this is the only thing that tells them apart.
-  modificationNoMod?: Uint8Array
+  modificationNoMod: Uint8Array
   // `cytosineContextLevelOf` names each methylation call's context; 0 for none.
-  modificationContexts?: Uint8Array
+  modificationContexts: Uint8Array
 
   // Per-base quality overlay data — only populated under the perBaseQuality base layer.
   // One entry per ref-aligned base inside the region; main thread paints
@@ -351,7 +351,7 @@ export interface WorkerPileupData {
   sortTagValues?: string[]
 
   // Per-read mate position (PNEXT) for main-thread arc computation
-  readNextPositions?: Uint32Array
+  readNextPositions: Uint32Array
 
   // Per-read SA tag strings, for the main thread's chain readers — the arc
   // computation and `readGroupConnections`. Absent when no read in the
@@ -377,7 +377,7 @@ export interface WorkerPileupData {
   // Per-read soft/hard-clip length at the 5' start of the read, in read
   // coordinates (getClip, strand-aware). Read-order sort key so split segments
   // chain in true read order rather than genomic order (see readGroupConnections).
-  readClipAtStart?: Uint32Array
+  readClipAtStart: Uint32Array
 
   // Per-read bases the record aligns (M, I, =, X), 0 for a read with no SA
   // tag: with `readClipAtStart`, where a split piece ends along the read.

@@ -403,7 +403,7 @@ function readLevelOf(colorField: string | undefined) {
   return kind === 'mapq'
     ? (data: WorkerPileupData, i: number) => `${data.readMapqs[i]}`
     : isBakedField(colorField)
-      ? (data: WorkerPileupData, i: number) => data.readTagValues?.[i] ?? ''
+      ? (data: WorkerPileupData, i: number) => data.readTagValues[i] ?? ''
       : (_data: WorkerPileupData, _i: number, category: ReadColorCategory) =>
           levels.get(category) ?? ''
 }
@@ -483,16 +483,11 @@ export function modificationColumns(
   d: WorkerPileupData,
   layer: BaseLayer | undefined,
 ) {
-  const types = d.modificationTypes ?? []
-  const n = d.modificationPositions.length
   const type = Array.from(
-    { length: n },
-    (_, i) => types[d.modificationTypeIndices?.[i] ?? 0] ?? '',
+    d.modificationTypeIndices,
+    t => d.modificationTypes[t] ?? '',
   )
-  const unmodified = Array.from(
-    { length: n },
-    (_, i) => d.modificationNoMod?.[i] === 1,
-  )
+  const unmodified = Array.from(d.modificationNoMod, m => m === 1)
   const contextOf = cytosineContextOf(layer)
   return {
     position: d.modificationPositions,
@@ -503,12 +498,9 @@ export function modificationColumns(
         ? `Unmodified ${getModificationName(t)}`
         : getModificationName(t),
     ),
-    probability: Array.from(
-      { length: n },
-      (_, i) => (d.modificationProbabilities?.[i] ?? 0) / 255,
-    ),
+    probability: Array.from(d.modificationProbabilities, p => p / 255),
     unmodified,
-    context: type.map((t, i) => contextOf(t, d.modificationContexts?.[i] ?? 0)),
+    context: type.map((t, i) => contextOf(t, d.modificationContexts[i]!)),
     color: Array.from(d.modificationColors, c => abgrToHex(c)),
     opacity: Array.from(d.modificationColors, c => abgrAlpha(c) / 255),
   }

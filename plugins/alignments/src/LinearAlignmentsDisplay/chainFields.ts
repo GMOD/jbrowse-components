@@ -226,12 +226,7 @@ function addJunctions(
   isHere: IsHere,
 ) {
   const flags = data.readFlags[i]!
-  const clip = data.readClipAtStart?.[i]
-  if (
-    flags & SAM_FLAG_PAIRED &&
-    !(flags & SAM_FLAG_SECONDARY) &&
-    clip !== undefined
-  ) {
+  if (flags & SAM_FLAG_PAIRED && !(flags & SAM_FLAG_SECONDARY)) {
     const junctions =
       flags & SAM_FLAG_FIRST_IN_PAIR ? s.mate0Junctions : s.mate1Junctions
     forEachSplitJunction(
@@ -239,7 +234,7 @@ function addJunctions(
         start: data.readPositions[i * 2]!,
         end: data.readPositions[i * 2 + 1]!,
         strand: data.readStrands[i]!,
-        clip,
+        clip: data.readClipAtStart[i]!,
         alignedBases: data.readAlignedBases?.[i] ?? 0,
         placed: data.readMapqs[i] !== 0,
       },

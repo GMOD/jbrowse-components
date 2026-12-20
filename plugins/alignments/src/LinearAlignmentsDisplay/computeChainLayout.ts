@@ -601,7 +601,7 @@ function chainSubRows(
         refName,
         start: readPositions[i * 2]!,
         end: readPositions[i * 2 + 1]!,
-        clip: data.readClipAtStart?.[i] ?? 0,
+        clip: data.readClipAtStart[i]!,
         flags: data.readFlags[i]!,
         strand: data.readStrands[i]!,
       })

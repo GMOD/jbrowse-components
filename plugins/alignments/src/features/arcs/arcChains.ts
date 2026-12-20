@@ -322,7 +322,7 @@ export function offScreenMateArcs(
 ): PairedPendingArc[] {
   const { data, readIdx, refName } = entry
   const mateRef = nextRefAt(data, readIdx)
-  const mateBp = data.readNextPositions?.[readIdx]
+  const mateBp = data.readNextPositions[readIdx]
   const mateUnmapped = (flagsOf(entry) & SAM_FLAG_MATE_UNMAPPED) !== 0
   if (mateUnmapped || !mateRef || !mateBp) {
     return []
