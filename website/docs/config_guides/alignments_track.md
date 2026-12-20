@@ -22,6 +22,8 @@ index resolves automatically. Coloring, height, and filtering are slots on the
 }
 ```
 
+<Figure src="/img/config_guides/alignments_insert_size_color.png" caption="One CRAM twice over the same window, with the slots unset above and `insertSizeAndOrientation` below. The lower track colors each mate by its orientation and insert size, and shows its legend."/>
+
 - **The `uri` shorthand resolves the index** (`.bai` for a BAM, `.crai` for a
   CRAM); add `"csi": true` for a CSI-indexed BAM
   ([the `uri` shorthand](/docs/config_guides/file_types#the-uri-shorthand))

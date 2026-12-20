@@ -5,8 +5,8 @@
 // own data is not hosted, the comment on the spec says what stands in.
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
-import { DEMO_CONFIG, sessionSpec } from '../screenshot-spec-helpers.ts'
-import { VOLVOX_SV_CRAM } from './alignments.ts'
+import { DEMO_CONFIG, VOLVOX, sessionSpec } from '../screenshot-spec-helpers.ts'
+import { VOLVOX_SV_CRAM, VOLVOX_SV_CRAM_ADAPTER } from './alignments.ts'
 import { CE11_GENE_TRACK } from './maf.ts'
 import { DOTPLOT_CONFIG } from './synteny.ts'
 
@@ -279,5 +279,50 @@ export const configGuideSpecs: ScreenshotSpec[] = [
     readyText: 'ctgA',
     readyTimeout: 60000,
     viewportHeight: 535,
+  },
+
+  // config_guides/alignments_track.md: `insertSizeAndOrientation` and `height: 250` on the
+  // volvox SV CRAM, under the same reads with the slots unset.
+  {
+    mode: 'url',
+    name: 'config_guides/alignments_insert_size_color',
+    url: sessionSpec(VOLVOX, {
+      sessionTracks: [
+        {
+          type: 'AlignmentsTrack',
+          trackId: 'sv_reads_plain',
+          name: 'volvox-sv reads, defaults',
+          assemblyNames: ['volvox'],
+          adapter: VOLVOX_SV_CRAM_ADAPTER,
+        },
+        {
+          type: 'AlignmentsTrack',
+          trackId: 'sv_reads_colored',
+          name: 'volvox-sv reads, insertSizeAndOrientation',
+          assemblyNames: ['volvox'],
+          adapter: VOLVOX_SV_CRAM_ADAPTER,
+          displayDefaults: {
+            encoding: { color: 'insertSizeAndOrientation' },
+            legend: { show: true },
+            height: 250,
+          },
+        },
+      ],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'volvox',
+          loc: 'ctgA:1-4,500',
+          trackLabels: 'offset',
+          tracks: [
+            { trackId: 'sv_reads_plain', height: 250 },
+            { trackId: 'sv_reads_colored' },
+          ],
+        },
+      ],
+    }),
+    readyText: 'ctgA',
+    readyTimeout: 60000,
+    viewportHeight: 760,
   },
 ]
