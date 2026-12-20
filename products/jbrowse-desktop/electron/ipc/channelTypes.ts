@@ -158,7 +158,8 @@ export interface ConnectAgentSetup {
   version: string
   // the JBROWSE_DISABLE_MCP value that turned the server off
   disabledBy?: string
-  // why the bridge did not start
+  // why the MCP setup will not work: the bridge did not start, or (macOS) the
+  // command names a path that goes away when the app quits
   notServing?: string
   clientConfigJson: string
   claudeCodeCommand: string

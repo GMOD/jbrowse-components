@@ -6,9 +6,8 @@ import type { MessageBoxOptions } from 'electron'
  * unpackaged build. So the main window offers one.
  *
  * Reload goes to the start screen, not the page that crashed: reopening the
- * same session could crash the same way, and the start screen lists recent
- * sessions newest first, autosaves included, so the crashed session's last
- * autosave is the first card.
+ * same session could crash the same way, and the start screen lists the
+ * recent sessions and autosaves to pick it up from.
  *
  * The close guard and the MCP bridge listen for the same event; this changes
  * nothing they rely on. If something else loads a page first (the MCP open
@@ -20,7 +19,6 @@ export function offerReloadOnCrash(
     showMessageBox,
     reload,
     quit,
-    crashDumps,
   }: {
     showMessageBox: (
       win: Electron.BrowserWindow,
@@ -28,8 +26,6 @@ export function offerReloadOnCrash(
     ) => Promise<{ response: number }>
     reload: () => void
     quit: () => void
-    // where crashReporter keeps the minidump, for a bug report
-    crashDumps: string
   },
 ) {
   let asking: AbortController | undefined
@@ -50,7 +46,7 @@ export function offerReloadOnCrash(
     showMessageBox(win, {
       type: 'error',
       message: 'JBrowse stopped unexpectedly',
-      detail: `The page crashed (${reason}, exit code ${exitCode}). Reload returns to the start screen, where your session's last autosave is listed first.\n\nA crash report was saved in ${crashDumps}`,
+      detail: `The page crashed (${reason}, exit code ${exitCode}). Reload returns to the start screen, where your recent sessions and autosaves are.`,
       buttons: ['Reload', 'Quit'],
       defaultId: 0,
       cancelId: 0,

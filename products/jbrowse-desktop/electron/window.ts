@@ -5,6 +5,7 @@ import { BrowserWindow, Menu, app, dialog, shell } from 'electron'
 
 import { checkForUpdatesManually } from './autoUpdater.ts'
 import { offerReloadOnCrash } from './crashRecovery.ts'
+import { macAppLocation } from './macAppLocation.ts'
 import {
   claudeCodeAddCommand,
   mcpClientConfigJson,
@@ -64,20 +65,32 @@ function openExternal(url: string) {
 }
 
 // The setup for this install, with the exact path the docs can only guess at
-// per platform; the renderer's Connect an AI agent dialog shows it.
+// per platform; the renderer's Connect an AI agent dialog shows it. A mac app
+// run from the disk image or a translocated copy has an execPath that is gone
+// once it quits, so the command would be too: that rides in notServing, which
+// the dialog shows as a warning followed by "Relaunch JBrowse Desktop once that
+// is fixed." A bridge that did not start is the bigger problem, so it wins.
 export function connectAgentSetup(
   notServing: string | undefined,
 ): ConnectAgentSetup {
   const command = mcpCommand({
     execPath: process.execPath,
-    appImage: process.env.APPIMAGE,
+    env: process.env,
     packaged: app.isPackaged,
     mcpServerScript: path.join(app.getAppPath(), 'build/mcpServer.js'),
   })
+  const transient =
+    process.platform === 'darwin' &&
+    app.isPackaged &&
+    macAppLocation(process.execPath) === 'transient'
   return {
     version: app.getVersion(),
     disabledBy: mcpDisabled() ? process.env.JBROWSE_DISABLE_MCP : undefined,
-    notServing,
+    notServing:
+      notServing ??
+      (transient
+        ? 'JBrowse is running from the disk image or a copy macOS has set aside, so the path below stops working once it quits. Move JBrowse 2 to the Applications folder and open it from there.'
+        : undefined),
     clientConfigJson: mcpClientConfigJson(command),
     claudeCodeCommand: claudeCodeAddCommand(command),
   }
@@ -227,7 +240,6 @@ export function createMainWindow(
     quit: () => {
       app.quit()
     },
-    crashDumps: app.getPath('crashDumps'),
   })
 
   return { win: mainWindow, loaded: mainWindow.loadURL(appUrl.href) }

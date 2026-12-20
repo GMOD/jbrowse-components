@@ -1,23 +1,36 @@
+// The AppImage file this process runs from, or undefined. Its runtime mounts it
+// (/tmp/.mount_XXXX, $APPDIR), runs the binary inside, and puts the file's own
+// path in $APPIMAGE. Both are inherited by anything the app or a shell it
+// started launches, so $APPIMAGE is only this process's when execPath is under
+// this mount — an extracted AppImage run from such a shell is not in an AppImage
+// at all.
+export function appImagePath(
+  execPath: string,
+  env: { APPIMAGE?: string; APPDIR?: string },
+) {
+  const appDir = env.APPDIR?.replace(/\/+$/, '')
+  return appDir && execPath.startsWith(`${appDir}/`) ? env.APPIMAGE : undefined
+}
+
 // The text a person pastes to connect an MCP client to this install. The
 // website quotes three platform-specific binary paths and a fourth form for a
 // source checkout; the app knows which one it is. Inside an AppImage execPath is
-// the binary in the AppImage's temporary mount (/tmp/.mount_XXXX), which is gone
-// once the app quits, so the command is the AppImage file itself, whose path its
-// runtime puts in $APPIMAGE. Its AppRun adds --no-sandbox ahead of --mcp, which
-// launchMode still reads as an MCP launch.
+// in its temporary mount, gone once the app quits, so the command is the
+// AppImage file itself (appImagePath). Its AppRun adds --no-sandbox ahead of
+// --mcp, which launchMode still reads as an MCP launch.
 export function mcpCommand({
   execPath,
-  appImage,
+  env,
   packaged,
   mcpServerScript,
 }: {
   execPath: string
-  appImage: string | undefined
+  env: { APPIMAGE?: string; APPDIR?: string }
   packaged: boolean
   mcpServerScript: string
 }) {
   return packaged
-    ? { command: appImage || execPath, args: ['--mcp'] }
+    ? { command: appImagePath(execPath, env) ?? execPath, args: ['--mcp'] }
     : { command: 'node', args: [mcpServerScript] }
 }
 

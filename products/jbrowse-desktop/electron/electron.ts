@@ -1,12 +1,7 @@
 import path from 'node:path'
 
 import { JBROWSE_PROTOCOL } from '@jbrowse/core/util/jbrowseProtocol'
-import {
-  autoUpdater as nativeAutoUpdater,
-  app,
-  crashReporter,
-  dialog,
-} from 'electron'
+import { autoUpdater as nativeAutoUpdater, app, dialog } from 'electron'
 import pkg from 'electron-updater'
 
 import { checkForUpdatesInBackground, setupAutoUpdater } from './autoUpdater.ts'
@@ -32,6 +27,7 @@ import {
   targetGate,
 } from './launchTarget.ts'
 import { describeLaunchLink } from './linkPrompt.ts'
+import { macAppLocation } from './macAppLocation.ts'
 import { startMcpBridge } from './mcp/bridge.ts'
 import { mcpDisabled } from './mcp/disabled.ts'
 import { socketPaths } from './mcp/socketPath.ts'
@@ -55,11 +51,6 @@ const { autoUpdater } = pkg
 // terminal in a packaged app, so a menu item whose click handler rejected
 // simply did nothing. Logging it is what makes the next one findable.
 process.on('unhandledRejection', logError)
-
-// Minidumps are kept, never sent: they land in app.getPath('crashDumps'),
-// userData/Crashpad, where the crash dialog (crashRecovery.ts) points a user
-// filing a bug. Started first so a crash anywhere after this is caught.
-crashReporter.start({ uploadToServer: false })
 
 registerContextMenu()
 registerDevToolsShortcuts()
@@ -426,7 +417,13 @@ function runApp() {
         autoUpdater,
         logPath: paths.updateLogPath,
         getProgressBar: () => wm.current,
-        appLocation: process.platform === 'darwin' ? app : null,
+        appLocation:
+          process.platform === 'darwin'
+            ? {
+                location: () => macAppLocation(process.execPath),
+                moveToApplicationsFolder: () => app.moveToApplicationsFolder(),
+              }
+            : null,
       })
       installAppMenu(autoUpdater, connectAgent)
       // Register app-level event handlers before any await so a second-instance

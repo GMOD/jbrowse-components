@@ -12,6 +12,7 @@ import {
 } from './autoUpdater.ts'
 
 import type { AppLocation, Updater } from './autoUpdater.ts'
+import type { MacAppLocation } from './macAppLocation.ts'
 
 jest.mock('electron', () => ({
   dialog: { showMessageBox: jest.fn() },
@@ -114,9 +115,9 @@ function setup(autoUpdater: Updater, appLocation: AppLocation | null = null) {
   })
 }
 
-function macApp(inApplications: boolean) {
+function macApp(location: MacAppLocation) {
   return {
-    isInApplicationsFolder: () => inApplications,
+    location: () => location,
     moveToApplicationsFolder: jest.fn(() => true),
   }
 }
@@ -245,9 +246,9 @@ test('an available update is offered and downloaded on yes', async () => {
 
 // Squirrel cannot replace an app run from the disk image or a translocated
 // read-only copy, and it only finds out after the whole download, at Restart
-test('a mac app outside Applications is offered the move, not the download', async () => {
+test('a mac app on the disk image is offered the move, not the download', async () => {
   const updater = fakeUpdater()
-  const location = macApp(false)
+  const location = macApp('transient')
   setup(updater, location)
   click(0)
   updater.fire('update-available', '4.4.0')
@@ -263,7 +264,7 @@ test('a mac app outside Applications is offered the move, not the download', asy
 
 test('a move that fails says so', async () => {
   const updater = fakeUpdater()
-  const location = macApp(false)
+  const location = macApp('transient')
   location.moveToApplicationsFolder.mockImplementation(() => {
     throw new Error('Permission denied')
   })
@@ -278,9 +279,20 @@ test('a move that fails says so', async () => {
   )
 })
 
-test('a mac app in Applications is offered the update as usual', async () => {
+test('a mac app in a folder it cannot write says so and downloads nothing', async () => {
   const updater = fakeUpdater()
-  setup(updater, macApp(true))
+  setup(updater, macApp('read-only'))
+  clickThrough()
+  updater.fire('update-available', '4.4.0')
+  await flush()
+  expect(titles()).toEqual(['Cannot update'])
+  expect(updater.downloadUpdate).not.toHaveBeenCalled()
+})
+
+// ~/Desktop updates fine; only a bundle Squirrel cannot replace is stopped
+test('a mac app anywhere writable is offered the update as usual', async () => {
+  const updater = fakeUpdater()
+  setup(updater, macApp('ok'))
   click(0)
   updater.fire('update-available', '4.4.0')
   await flush()

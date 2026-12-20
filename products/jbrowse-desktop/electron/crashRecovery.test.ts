@@ -40,7 +40,6 @@ function setup(response = 0) {
     ),
     reload: jest.fn(),
     quit: jest.fn(),
-    crashDumps: '/user/Crashpad',
   }
   offerReloadOnCrash(win, deps)
   const crash = (reason: string) => {
@@ -64,7 +63,6 @@ test('a crash offers Reload, once, and Reload reloads', async () => {
   t.crash('crashed')
   expect(t.asked).toHaveLength(1)
   expect(t.asked[0]!.buttons).toEqual(['Reload', 'Quit'])
-  expect(t.asked[0]!.detail).toContain('/user/Crashpad')
   await t.answer()
   expect(t.reload).toHaveBeenCalledTimes(1)
   expect(t.quit).not.toHaveBeenCalled()

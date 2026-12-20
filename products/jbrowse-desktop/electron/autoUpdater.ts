@@ -4,6 +4,7 @@ import { ipcHandle } from './ipc/channels.ts'
 import { createUpdateLog } from './updateLog.ts'
 import { logError } from './util.ts'
 
+import type { MacAppLocation } from './macAppLocation.ts'
 import type { Logger } from 'electron-updater'
 
 /**
@@ -35,12 +36,14 @@ export interface Updater {
 /**
  * Where the app runs from, on macOS. electron-updater's MacUpdater downloads and
  * announces the update before Squirrel looks at the app, and Squirrel cannot
- * replace one run straight from the disk image or from the read-only copy
- * Gatekeeper translocates a downloaded app to — so there the update failed after
- * its download, at Restart. Electron's `app` is one; null off macOS.
+ * replace a bundle it cannot write — one run from the disk image, from the
+ * read-only copy Gatekeeper translocates a quarantined download to, or from a
+ * folder the user cannot write. There the update used to fail after its whole
+ * download, at Restart. Null off macOS.
  */
 export interface AppLocation {
-  isInApplicationsFolder(): boolean
+  // macAppLocation(process.execPath)
+  location(): MacAppLocation
   moveToApplicationsFolder(): boolean
 }
 
@@ -136,14 +139,14 @@ export async function askAboutVersion({
   return response
 }
 
-// Offered in place of the update when the app cannot update where it is: in
-// /Applications it can, and the move relaunches it from there, where the next
-// check offers the update as usual.
+// Offered in place of an update the app cannot install where it is. Moving it
+// out of the disk image or translocation is what the user needs; the move
+// relaunches it from /Applications, where the next check offers the update.
 async function offerMove(appLocation: AppLocation, version: string) {
   const response = await askAboutVersion({
     version,
     title: 'Found updates',
-    message: `Version ${version} is available, but JBrowse can only update itself from the Applications folder, and this copy is running from somewhere else (the disk image, perhaps). Move it to Applications? JBrowse restarts from there and offers the update again.`,
+    message: `Version ${version} is available, but JBrowse cannot update itself while it runs from the disk image or a copy macOS has set aside. Move it to Applications? JBrowse restarts from there and offers the update again.`,
     buttons: ['Move to Applications', 'Not now'],
   })
   if (response === 0) {
@@ -168,8 +171,16 @@ async function offerUpdate(
     console.log(`Update ${version} available (CI mode, skipping dialog)`)
     return
   }
-  if (appLocation && !appLocation.isInApplicationsFolder()) {
+  const location = appLocation?.location()
+  if (appLocation && location === 'transient') {
     await offerMove(appLocation, version)
+    return
+  }
+  if (location === 'read-only') {
+    await say(
+      'Cannot update',
+      `Version ${version} is available, but JBrowse cannot update itself because it cannot write to the folder it is in. Move it to a folder you can write, such as Applications, or download the new version from jbrowse.org.`,
+    )
     return
   }
   const response = await askAboutVersion({
@@ -257,7 +268,7 @@ export function setupAutoUpdater({
   logPath: string
   /** the main window, when there is one — a check can precede it, and outlive it */
   getProgressBar: () => ProgressBar | null
-  /** Electron's `app` on macOS, null elsewhere; see AppLocation */
+  /** null off macOS; see AppLocation */
   appLocation: AppLocation | null
 }) {
   autoUpdater.logger = createUpdateLog(logPath)
