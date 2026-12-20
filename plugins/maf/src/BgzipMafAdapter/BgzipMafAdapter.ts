@@ -47,8 +47,8 @@ export default class BgzipMafAdapter extends MafTaiAdapterBase<BgzipMafAdapterCo
     _setup: unknown,
     reader: MafStanzaReader,
     sink: MafBlockSink,
-    { keep, signal }: SliceRead,
+    { keep }: SliceRead,
   ) {
-    readMafBlocks(text, blockIdAt, reader, sink, keep, signal)
+    readMafBlocks(text, blockIdAt, reader, sink, keep)
   }
 }

@@ -1,3 +1,4 @@
+import { isAbortException } from '@jbrowse/core/util/aborting'
 import * as io from '@jbrowse/core/util/io'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
@@ -5,6 +6,7 @@ import { toArray } from 'rxjs/operators'
 import { MafFeatureSink } from '../util/mafFeatureSink.ts'
 import { makeSourceResolver } from '../util/parseAssemblyName.ts'
 import {
+  readUnderAbort,
   readerOf,
   tafBlockOf,
   tafSliceBlocksOf,
@@ -1164,26 +1166,47 @@ describe('a TAF block the query does not keep', () => {
   })
 })
 
-test('an aborted TAF read stops at its next block', () => {
-  const controller = new AbortController()
-  controller.abort()
-  const features: MafFeature[] = []
-  const sink = new MafFeatureSink('', f => {
-    features.push(f)
-  })
-  expect(() => {
-    readTafSlice(
-      { text: 'AC ; i 0 hg38.chr1 100 + 1000\nAC\n', blockIdAt: () => 'b' },
-      false,
-      readerOf(makeSourceResolver().resolve),
-      sink,
-      () => true,
-      () => false,
-      controller.signal,
+// The parse is synchronous, so a cancel is heard at the read's awaits and not
+// between blocks.
+describe('a cancelled TAF read', () => {
+  const adapter = () =>
+    new BgzipTaffyAdapter(
+      configSchema.create({
+        tafGzLocation: {
+          localPath: require.resolve('../../test_data/celegans/chrI.taf.gz'),
+          locationType: 'LocalPathLocation',
+        },
+        taiLocation: {
+          localPath:
+            require.resolve('../../test_data/celegans/chrI.taf.gz.tai'),
+          locationType: 'LocalPathLocation',
+        },
+      }),
     )
-  }).toThrow('aborted')
-  sink.finish()
-  expect(features).toEqual([])
+  const query = {
+    assemblyName: 'ce10',
+    refName: 'chrI',
+    start: 3700,
+    end: 50_000,
+  }
+
+  test('reads its blocks when nothing aborts', async () => {
+    const { ids, error } = await readUnderAbort(adapter(), query)
+    expect(error).toBeUndefined()
+    expect(ids.length).toBeGreaterThan(0)
+  })
+
+  test('rejects an already-aborted signal before parsing a block', async () => {
+    const { ids, error } = await readUnderAbort(adapter(), query, 'before')
+    expect(isAbortException(error)).toBe(true)
+    expect(ids).toEqual([])
+  })
+
+  test('rejects a signal aborted during the unzip with no blocks', async () => {
+    const { ids, error } = await readUnderAbort(adapter(), query, 'atUnzip')
+    expect(isAbortException(error)).toBe(true)
+    expect(ids).toEqual([])
+  })
 })
 
 describe('readTafSlice guards a cut tail', () => {

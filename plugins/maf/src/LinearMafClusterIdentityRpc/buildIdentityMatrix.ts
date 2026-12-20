@@ -181,10 +181,11 @@ export async function readIdentityMatrix(
   opts?: BaseOptions,
 ) {
   const { segments, columns } = buildSegments(regions)
-  const sink = new IdentityMatrixSink(sources, columns, opts?.signal)
+  const sink = new IdentityMatrixSink(sources, columns)
   for (const [regionIndex, region] of regions.entries()) {
     sink.segment = segments[regionIndex]!
     await adapter.readBlocks(region, sink, opts)
+    checkAbortSignal(opts?.signal)
   }
   return sink.finish()
 }
@@ -205,7 +206,6 @@ class IdentityMatrixSink implements MafBlockSink {
   // denominator, so counted once per block rather than per row.
   private covered: Float32Array
   private columns: number
-  private signal: AbortSignal | undefined
 
   // The block's bin per column (-1 for none) and its case-folded reference
   // byte, grown across blocks: real MAF is many small blocks (ce11 26-way's
@@ -214,13 +214,12 @@ class IdentityMatrixSink implements MafBlockSink {
   private refFolded = new Uint8Array(0)
   private refLength = 0
 
-  constructor(sources: string[], columns: number, signal?: AbortSignal) {
+  constructor(sources: string[], columns: number) {
     for (const name of sources) {
       this.matched.set(name, new Float32Array(columns))
     }
     this.covered = new Float32Array(columns)
     this.columns = columns
-    this.signal = signal
   }
 
   startBlock(
@@ -231,7 +230,6 @@ class IdentityMatrixSink implements MafBlockSink {
     refFrom: number,
     refTo: number,
   ) {
-    checkAbortSignal(this.signal)
     const { covered } = this
     const segment = this.segment!
     const n = refTo - refFrom

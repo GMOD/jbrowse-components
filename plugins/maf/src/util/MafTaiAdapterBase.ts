@@ -1,3 +1,5 @@
+import { checkAbortSignal } from '@jbrowse/core/util/aborting'
+
 import { MafAdapterBase } from './MafAdapterBase.ts'
 import { makeRefNameFilter } from './taiIndex.ts'
 import { readTaiSlice, taiRegionByteSize } from './taiSlice.ts'
@@ -13,11 +15,10 @@ import type { TaiIndex, TaiSlice } from './taiSlice.ts'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { FileLocation, Region } from '@jbrowse/core/util'
 
-/** The blocks a read of a slice wants, where it may stop, and its signal. */
+/** The blocks a read of a slice wants, and where it may stop. */
 export interface SliceRead {
   keep: KeepBlock
   pastQuery: PastQuery
-  signal?: AbortSignal
 }
 
 /**
@@ -77,6 +78,9 @@ export abstract class MafTaiAdapterBase<
       statusCallback,
       signal,
     })
+    // The unzip is the slice's last await, and the parse below is synchronous:
+    // this is the last point a cancel can be heard (ADR-122).
+    checkAbortSignal(signal)
     if (!slice) {
       return
     }
@@ -85,7 +89,6 @@ export abstract class MafTaiAdapterBase<
         blockOverlaps(start, end, query) && onQueriedRefName(refSrc),
       pastQuery: (refSrc, start) =>
         start >= query.end && onQueriedRefName(refSrc),
-      signal,
     })
     reader.reportUnmatched()
   }

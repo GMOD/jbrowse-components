@@ -8,7 +8,9 @@ import { MafStanzaReader } from './mafStanzaReader.ts'
 import type { AlignmentBlock } from '../BgzipTaffyAdapter/tafParsing.ts'
 import type MafFeature from '../MafFeature.ts'
 import type { AlignmentRecord, EmptyRecord } from '../types.ts'
+import type { MafAdapterBase } from './MafAdapterBase.ts'
 import type { SourceResolver } from './parseAssemblyName.ts'
+import type { Region } from '@jbrowse/core/util'
 
 export interface ParsedBlock {
   uniqueId: string
@@ -90,4 +92,43 @@ export function tafSliceBlocksOf(
       () => false,
     )
   })
+}
+
+/**
+ * The ids of the blocks `adapter.readBlocks` hands its sink, and what the read
+ * rejected with. `abort` says when its signal aborts: `before` the read, or
+ * `atUnzip`, as the slice's download phase closes — after the download's own
+ * check, with only the unzip's await left before the synchronous parse.
+ */
+export async function readUnderAbort(
+  adapter: MafAdapterBase,
+  query: Region,
+  abort?: 'before' | 'atUnzip',
+) {
+  const controller = new AbortController()
+  if (abort === 'before') {
+    controller.abort()
+  }
+  let downloading = false
+  const ids: string[] = []
+  const sink = new MafFeatureSink(query.refName, f => {
+    ids.push(f.id())
+  })
+  const error = await adapter
+    .readBlocks(query, sink, {
+      signal: controller.signal,
+      statusCallback: status => {
+        if (status === 'Downloading alignments') {
+          downloading = true
+        } else if (downloading && abort === 'atUnzip') {
+          controller.abort()
+        }
+      },
+    })
+    .then(
+      () => undefined,
+      (e: unknown) => e,
+    )
+  sink.finish()
+  return { ids, error }
 }

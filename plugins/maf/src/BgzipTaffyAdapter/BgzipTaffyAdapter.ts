@@ -43,17 +43,9 @@ export default class BgzipTaffyAdapter extends MafTaiAdapterBase<
     { runLengthEncodeBases }: SetupData,
     reader: MafStanzaReader,
     sink: MafBlockSink,
-    { keep, pastQuery, signal }: SliceRead,
+    { keep, pastQuery }: SliceRead,
   ) {
-    readTafSlice(
-      slice,
-      runLengthEncodeBases,
-      reader,
-      sink,
-      keep,
-      pastQuery,
-      signal,
-    )
+    readTafSlice(slice, runLengthEncodeBases, reader, sink, keep, pastQuery)
   }
 
   async doSetup(signal?: AbortSignal): Promise<SetupData> {

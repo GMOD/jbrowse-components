@@ -1,6 +1,14 @@
+import { isAbortException } from '@jbrowse/core/util/aborting'
+
 import { MafFeatureSink } from '../util/mafFeatureSink.ts'
-import { mafBlocksOf, readerOf } from '../util/parsedBlocks.fixture.ts'
+import {
+  mafBlocksOf,
+  readUnderAbort,
+  readerOf,
+} from '../util/parsedBlocks.fixture.ts'
 import { makeRefNameFilter } from '../util/taiIndex.ts'
+import BgzipMafAdapter from './BgzipMafAdapter.ts'
+import configSchema from './configSchema.ts'
 import { readMafBlocks } from './mafParsing.ts'
 
 import type { KeepBlock } from '../util/mafStanzaReader.ts'
@@ -347,25 +355,39 @@ describe('a block the query does not keep', () => {
   })
 })
 
-test('an aborted read stops at its next block', () => {
-  const controller = new AbortController()
-  controller.abort()
-  const blocks: string[] = []
-  const sink = new MafFeatureSink('', f => {
-    blocks.push(f.id())
+// The parse is synchronous, so a cancel is heard at the read's awaits and not
+// between blocks.
+describe('a cancelled MAF read', () => {
+  const local = (name: string) => ({
+    localPath: require.resolve(`../../test_data/${name}`),
+    locationType: 'LocalPathLocation',
   })
-  expect(() => {
-    readMafBlocks(
-      tabbed,
-      offset => `${offset}`,
-      readerOf(resolve),
-      sink,
-      () => true,
-      controller.signal,
+  const adapter = () =>
+    new BgzipMafAdapter(
+      configSchema.create({
+        mafGzLocation: local('stanzas.maf.gz'),
+        taiLocation: local('stanzas.maf.gz.tai'),
+      }),
     )
-  }).toThrow('aborted')
-  sink.finish()
-  expect(blocks).toEqual([])
+  const query = { assemblyName: 'test', refName: 'chr1', start: 0, end: 5000 }
+
+  test('reads its blocks when nothing aborts', async () => {
+    const { ids, error } = await readUnderAbort(adapter(), query)
+    expect(error).toBeUndefined()
+    expect(ids).toHaveLength(4)
+  })
+
+  test('rejects an already-aborted signal before parsing a block', async () => {
+    const { ids, error } = await readUnderAbort(adapter(), query, 'before')
+    expect(isAbortException(error)).toBe(true)
+    expect(ids).toEqual([])
+  })
+
+  test('rejects a signal aborted during the unzip with no blocks', async () => {
+    const { ids, error } = await readUnderAbort(adapter(), query, 'atUnzip')
+    expect(isAbortException(error)).toBe(true)
+    expect(ids).toEqual([])
+  })
 })
 
 test('two blocks at the same reference span get distinct ids', () => {
