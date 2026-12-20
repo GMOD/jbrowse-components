@@ -3,7 +3,6 @@ import {
   dropRowAt,
   laneOrderAfterDrop,
   pastDragSlop,
-  sameLaneOrder,
   sortAfterDrop,
 } from './laneDrag.ts'
 
@@ -66,13 +65,6 @@ test('the sort a drop writes names the anchor only where it moved down', () => {
   expect(
     sortAfterDrop(['b', 'anchor'], ['anchor', 'b'], 'anchor', keyOf),
   ).toEqual(['anchor', 'b'])
-})
-
-test('two orders are the same only elementwise', () => {
-  expect(sameLaneOrder(['a', 'b'], ['a', 'b'])).toBe(true)
-  expect(sameLaneOrder(['a', 'b'], ['b', 'a'])).toBe(false)
-  expect(sameLaneOrder(['a', 'b'], ['a', 'b', 'c'])).toBe(false)
-  expect(sameLaneOrder([], [])).toBe(true)
 })
 
 test('a press arms the drag only once it has travelled', () => {

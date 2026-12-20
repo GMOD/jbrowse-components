@@ -1,3 +1,4 @@
+import { sameItems } from '@jbrowse/core/util/sameStrings'
 import { LINK_ELSEWHERE, LINK_NO_REGION } from '@jbrowse/render-core/marks'
 
 import type { MarkRegionData, StoredLayer } from './markList.ts'
@@ -137,10 +138,6 @@ function linkKeys(
   return keys
 }
 
-function sameIndices(a: readonly number[], b: readonly number[] | undefined) {
-  return b?.length === a.length && a.every((v, i) => v === b[i])
-}
-
 /**
  * Each link drawn once over the loaded regions. The copies of one curve — a
  * pair whose two ends both have records, or one record fetched into two
@@ -221,10 +218,7 @@ export function createLinkOwners() {
         return list
       })
       const prior = cache.get(index)
-      if (
-        prior?.from === data &&
-        hidden.every((h, li) => sameIndices(h, prior.hidden[li]))
-      ) {
+      if (prior?.from === data && sameItems(hidden, prior.hidden, sameItems)) {
         out.set(index, prior.out)
         continue
       }

@@ -1,3 +1,4 @@
+import { sameStrings } from '@jbrowse/core/util/sameStrings'
 import { mergeDomain, moveSectionTo } from '@jbrowse/display-kit/groupByMenu'
 
 import type { Lane } from './laneStack.ts'
@@ -7,10 +8,6 @@ export const DRAG_SLOP_PX = 3
 export function dropRowAt(lanes: Lane[], y: number) {
   const row = lanes.findIndex(lane => y >= lane.bandStart && y < lane.bandEnd)
   return row < 0 ? undefined : row
-}
-
-export function sameLaneOrder(a: string[], b: string[]) {
-  return a.length === b.length && a.every((name, i) => name === b[i])
 }
 
 /**
@@ -44,7 +41,7 @@ export function laneOrderAfterDrop(
 ) {
   const to = dropTargetRow(order, name, row, anchor)
   const moved = to === undefined ? order : moveSectionTo(order, name, to)
-  return sameLaneOrder(moved, order) ? undefined : moved
+  return sameStrings(moved, order) ? undefined : moved
 }
 
 /**

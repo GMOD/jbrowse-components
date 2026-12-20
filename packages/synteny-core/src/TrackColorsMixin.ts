@@ -2,6 +2,7 @@ import { readConfObject, setConf } from '@jbrowse/core/configuration'
 import { coarseStripHTML, getSession } from '@jbrowse/core/util'
 import { withImpliedField } from '@jbrowse/core/util/colorScale'
 import { groupKeyComparator } from '@jbrowse/core/util/groupKeys'
+import { sameStrings } from '@jbrowse/core/util/sameStrings'
 import { writtenColorOf } from '@jbrowse/display-kit/ColorWritesMixin'
 import ParkedColorMixin from '@jbrowse/display-kit/ParkedColorMixin'
 import SolidColorDialog from '@jbrowse/display-kit/SolidColorDialog'
@@ -119,10 +120,6 @@ export function widenAttributeRanges(
   return grown.length === 0 ? into : { ...into, ...Object.fromEntries(grown) }
 }
 
-function sameList(a: readonly string[] = [], b: readonly string[]) {
-  return a.length === b.length && a.every((v, i) => v === b[i])
-}
-
 // The declared domain and range, applied at the read rather than to the
 // accumulation: `widenOne` above stays first-seen, so clearing the domain
 // gives back the order the fetches found. Each label range carries both, which
@@ -143,8 +140,8 @@ export function orderAttributeLabels(
     }
     const labels = compare ? [...range.labels].sort(compare) : range.labels
     return labels.every((label, i) => label === range.labels[i]) &&
-      sameList(range.domain, domain) &&
-      sameList(range.palette, palette)
+      sameStrings(range.domain ?? [], domain) &&
+      sameStrings(range.palette ?? [], palette)
       ? []
       : ([
           [

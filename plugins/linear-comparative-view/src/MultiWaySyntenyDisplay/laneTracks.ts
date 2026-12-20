@@ -1,4 +1,5 @@
 import { withHitIndex } from '@jbrowse/core/util/markEncoding'
+import { sameItems } from '@jbrowse/core/util/sameStrings'
 import { toTrackConfigEntry } from '@jbrowse/core/util/tracks'
 import {
   baselineReached,
@@ -342,14 +343,6 @@ const laneCells = new WeakMap<
     cell: MultiWayCell
   }
 >()
-
-function sameItems<T>(
-  a: readonly T[],
-  b: readonly T[],
-  same: (x: T, y: T) => boolean = (x, y) => x === y,
-) {
-  return a.length === b.length && a.every((item, i) => same(item, b[i]!))
-}
 
 // What a pass packs or a painter reads off a layer, beside the color scale's
 // table, which rides the render state: an edit to a threshold's cuts
