@@ -38,5 +38,5 @@ view's ribbons.
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="action-setfilter">**setFilter**</span><br><code>(predicates: FieldPredicate[]) =&gt; void</code> |  |
+| <span id="action-setfilter">**setFilter**</span><br><code>(predicates: FieldPredicate[]) =&gt; void</code> | Replace the list; an entry the list refuses, a `jexl:` one, throws. |
 | <span id="action-setlowerbound">**setLowerBound**</span><br><code>(field: string, value: number) =&gt; void</code> | The slider on one field: `field` at least `value`, or no lower bound at 0. |

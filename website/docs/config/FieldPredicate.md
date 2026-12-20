@@ -18,10 +18,10 @@ An entry whose every written test is `null` or one this release does not
 know loads as no entry at all, with a warning: R's `NA` and Python's `None`
 write `null`, and a bare `{ field }` would remove that field's defaults.
 
-A `field` written `jexl:` is computed per feature, where the display reads
-jexl, and a bare string entry is one that must hold:
+A `field` written `jexl:` is computed per feature, on the feature, variant
+and mark displays' lists, and a bare string entry is one that must hold:
 `"jexl:feature.score > 100"` is `{ field: "jexl:feature.score > 100",
-equal: true }`.
+equal: true }`. Every other list refuses one, since nothing computes it.
 
 ## Example usage
 

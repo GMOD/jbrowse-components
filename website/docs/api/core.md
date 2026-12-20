@@ -816,6 +816,7 @@ interface EncodedChannels {
   x2: Uint32Array
   featureIndex?: Uint32Array
   root?: Uint32Array
+  source?: Uint32Array
   y?: Float32Array
   color?: Uint32Array | number
   colorValue?: Float32Array
@@ -871,6 +872,7 @@ interface EncodedLayersResult {
   notices?: string[]
   facts?: Record<string, unknown>
   unreadFilterFields?: string[]
+  rootedJunctions?: RootedJunction[]
 }
 ```
 
@@ -1385,6 +1387,62 @@ function junctionEnds(
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/svAlt.ts)
 
+## JunctionRecord
+
+A record a display shows that names a junction: its id and span, which a
+click resolves the full record by, and its two ends as `junctionEnds` reads
+them, refNames as the file spells them. One shape from the worker that reads
+it to whatever draws the junction across views.
+
+```ts
+import type { JunctionRecord } from '@jbrowse/core/util/svAlt'
+
+interface JunctionRecord {
+  id: string
+  refName: string
+  start: number
+  end: number
+  name?: string
+  own: JunctionEnd
+  mate: JunctionEnd
+}
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/junctionTypes.ts)
+
+## junctionRecordOf
+
+The record's `JunctionRecord`, or undefined where it names no other end.
+Tests the fields `junctionEnds` reads a junction from before parsing any:
+a paired adapter's `mate`, or a symbolic or breakend first ALT, so a worker
+can ask it of every record.
+
+```ts
+import { junctionRecordOf } from '@jbrowse/core/util/svAlt'
+
+function junctionRecordOf(feature: Feature): JunctionRecord | undefined
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/svAlt.ts)
+
+## JunctionSource
+
+The capability a display offers views that draw its junctions across
+panels, such as the breakpoint split view: the junction-bearing records it
+shows now, after its own filters, hidden sections and keys. A display
+implementing it declares `satisfies JunctionSource` on its getter's host;
+a reader declares it `Partial` on the displays it reads.
+
+```ts
+import type { JunctionSource } from '@jbrowse/core/util/svAlt'
+
+interface JunctionSource {
+  readonly junctionRecords: readonly JunctionRecord[]
+}
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/junctionTypes.ts)
+
 ## keyNames
 
 The display name of each of `keys`, from a color object's `scale.names`: one
@@ -1408,7 +1466,8 @@ function keyNames(
 The lanes a caller asks the encoder to fill, beyond `x` and `x2`, which
 every payload has, and `featureIndex`, which a payload has where a feature
 was skipped: a mark's channels, `index` for the Flatbush a
-hover reads, and `root` for a plot that fans features out. A lane not asked for is neither
+hover reads, `root` for a plot that fans features out, and `source` for
+the fetched record each instance came from. A lane not asked for is neither
 allocated nor transferred, and a caller that never hovers declines the
 index, which is most of the encoder's cost after the walk.
 
@@ -1429,6 +1488,7 @@ type LaneName =
   | 'series'
   | 'index'
   | 'root'
+  | 'source'
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/markEncodingTypes.ts)
@@ -1736,6 +1796,20 @@ interface MateStep {
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/markEncodingTypes.ts)
+
+## mayNameOtherEnd
+
+Whether a record with this `mate` and `ALT` can name another end, read
+without parsing either: a paired adapter's `mate`, or a symbolic or
+breakend first ALT. False means `junctionEnds` answers undefined.
+
+```ts
+import { mayNameOtherEnd } from '@jbrowse/core/util/svAlt'
+
+function mayNameOtherEnd(mate: unknown, alts: unknown): boolean
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/svAlt.ts)
 
 ## MISCONFIGURED_ABGR
 
@@ -2193,6 +2267,21 @@ function relight(
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/color/index.ts)
+
+## RootedJunction
+
+A fetched feature's junction, and the row of the fetch it is.
+
+```ts
+import type { RootedJunction } from '@jbrowse/core/util/markEncoding'
+
+interface RootedJunction {
+  root: number
+  record: JunctionRecord
+}
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/markEncodingTypes.ts)
 
 ## RowSourceLister
 

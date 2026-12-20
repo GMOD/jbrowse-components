@@ -121,6 +121,35 @@ function evaluateForFeature(
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/configuration/readConfObject.ts)
 
+## expressionList
+
+Marks a list of field predicates as one whose display evaluates `jexl:`
+entries; a list left unmarked refuses them, since nothing computes them.
+
+```ts
+import { expressionList } from '@jbrowse/core/configuration'
+
+function expressionList<T extends IAnyType>(type: T): T
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/configuration/plot.ts)
+
+## filterTakesExpressions
+
+Whether a display config's `filter` slot, by the node or its schema, takes
+`jexl:` expressions, which the "Filter by..." dialog and a feature's Filter
+actions edit.
+
+```ts
+import { filterTakesExpressions } from '@jbrowse/core/configuration'
+
+function filterTakesExpressions(
+  confOrSchema: IAnyType | AnyConfigurationModel,
+): boolean
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/configuration/plot.ts)
+
 ## getConf
 
 Reads a configuration value from a track or display state model: exactly
@@ -158,6 +187,18 @@ function hydrateTrackConfig(
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/configuration/configurationSchema.ts)
+
+## isExpressionList
+
+Whether a schema's definition entry is a list `expressionList` marked.
+
+```ts
+import { isExpressionList } from '@jbrowse/core/configuration'
+
+function isExpressionList(entry: unknown): boolean
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/configuration/plot.ts)
 
 ## keyedValueInForce
 

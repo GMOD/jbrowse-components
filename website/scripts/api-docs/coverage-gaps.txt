@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1231)
+# model members with no description (1227)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -266,8 +266,6 @@ BreakpointSplitView.rubberBandMenuItems
 BreakpointSplitView.setInteractiveOverlay
 BreakpointSplitView.setLaunch
 BreakpointSplitView.setLinkViews
-BreakpointSplitView.setMatchedTrackFeatures
-BreakpointSplitView.setOverlayError
 BreakpointSplitView.setScrollZoom
 BreakpointSplitView.setShowHeader
 BreakpointSplitView.setViews
@@ -908,7 +906,6 @@ LinearVariantDisplay.scrollViewportHeight
 LinearVariantDisplay.selectFeature
 LinearVariantDisplay.setConnectorsHeight
 LinearVariantDisplay.setFeatureHighlights
-LinearVariantDisplay.setFilter
 LinearVariantDisplay.setHovered
 LinearVariantDisplay.setMaxMissingness
 LinearVariantDisplay.setMinMinorAlleleFrequency
@@ -1199,7 +1196,6 @@ SvInspectorView.subviewWidths
 SvInspectorView.variantTrackId
 SyntenyColorsMixin.colorableTrackConfigs
 SyntenyFadeMixin.setAntialias
-SyntenyFilterMixin.setFilter
 SyntenyViewMixin.setResolution
 ThemeManagerSessionMixin.allThemes
 ThemeManagerSessionMixin.darkReaderDark
