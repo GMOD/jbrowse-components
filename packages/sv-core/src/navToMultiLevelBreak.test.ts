@@ -1,10 +1,10 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 
-import * as openSplitView from './openSplitView.ts'
 import {
   mergeStopsWithin,
   navToMultiLevelBreak,
 } from './navToMultiLevelBreak.ts'
+import * as openSplitView from './openSplitView.ts'
 
 import type {
   AbstractViewContainer,
@@ -115,8 +115,9 @@ describe('the panel an inversion lands on is turned', () => {
     }[] = []
     let snapshot: { views: { tracks: unknown[] }[] } | undefined
     type Built = { views: { tracks: unknown[] }[] }
-    jest.spyOn(openSplitView, 'openOrReuseSplitView').mockImplementation(
-      async ({ snapshot: build }) => {
+    jest
+      .spyOn(openSplitView, 'openOrReuseSplitView')
+      .mockImplementation(async ({ snapshot: build }) => {
         const built = build([
           { trackId: 'a', displays: [] },
           { trackId: 'b', displays: [] },
@@ -135,9 +136,11 @@ describe('the panel an inversion lands on is turned', () => {
           lgvs.push(lgv)
           return lgv
         })
-        return { view: { views, setDisplayName: jest.fn() }, reused: false } as never
-      },
-    )
+        return {
+          view: { views, setDisplayName: jest.fn() },
+          reused: false,
+        } as never
+      })
     jest.spyOn(openSplitView, 'awaitSplitViewSettled').mockResolvedValue()
     await navToMultiLevelBreak({
       session,
@@ -179,7 +182,9 @@ describe('the panel an inversion lands on is turned', () => {
     [']chr2:5000]N', [false, false]],
     ['N]chr2:5000]', [false, true]],
   ])('a record %s opens panels turned %j', async (alt, reversed) => {
-    expect((await launch({ feature: breakend(alt) })).reversed).toEqual(reversed)
+    expect((await launch({ feature: breakend(alt) })).reversed).toEqual(
+      reversed,
+    )
   })
 
   test('a turned panel lists its high half first and keeps the breakend centred', async () => {

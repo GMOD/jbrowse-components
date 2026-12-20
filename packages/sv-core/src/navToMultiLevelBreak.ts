@@ -125,7 +125,8 @@ export async function navToMultiLevelBreak({
               {
                 refName: coverage.mateRefName,
                 pos: coverage.matePos,
-                flip: ends && junctionFlipsPanel(ends.own.keeps, ends.mate.keeps),
+                flip:
+                  ends && junctionFlipsPanel(ends.own.keeps, ends.mate.keeps),
               },
             ],
           }

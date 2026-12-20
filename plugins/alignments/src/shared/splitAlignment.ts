@@ -7,11 +7,7 @@ import {
   splitBit,
   withSvTier,
 } from '@jbrowse/alignments-core'
-import {
-  featurizeSAEntries,
-  getClip,
-  splitSA,
-} from '@jbrowse/cigar-utils'
+import { featurizeSAEntries, getClip, splitSA } from '@jbrowse/cigar-utils'
 
 import { cigarCategoryBitsOf } from './extractCigarFeatures.ts'
 import { extractFeatureTagValue } from './extractFeatureTagValue.ts'

@@ -4,14 +4,10 @@ import { junctionFlipsPanel } from '@jbrowse/sv-core'
 import { splitReadLaunch } from './splitReadLaunch.ts'
 
 test("a launch frames the first junction and stops on each junction's ends", () => {
-  const { feature, stops } = splitReadLaunch(
-    'read1',
-    'long',
-    [
-      { refName: 'chr22', start: 10_000, end: 10_500, strand: 1, clip: 0 },
-      { refName: 'chr9', start: 20_000, end: 20_300, strand: -1, clip: 500 },
-    ],
-  )
+  const { feature, stops } = splitReadLaunch('read1', 'long', [
+    { refName: 'chr22', start: 10_000, end: 10_500, strand: 1, clip: 0 },
+    { refName: 'chr9', start: 20_000, end: 20_300, strand: -1, clip: 500 },
+  ])
   expect(feature.toJSON()).toMatchObject({
     name: 'long',
     refName: 'chr22',

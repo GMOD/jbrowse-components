@@ -2,10 +2,7 @@ import { READ_MATE_UNPLACED } from '@jbrowse/alignments-core'
 import { SAM_FLAG_PAIRED } from '@jbrowse/cigar-utils'
 import { SimpleFeature } from '@jbrowse/core/util'
 
-import {
-  readCategoryBitsOf,
-  splitAlignmentSegments,
-} from './splitAlignment.ts'
+import { readCategoryBitsOf, splitAlignmentSegments } from './splitAlignment.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 
