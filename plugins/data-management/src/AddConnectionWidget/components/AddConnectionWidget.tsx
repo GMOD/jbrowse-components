@@ -53,32 +53,23 @@ async function deleteIfFirstConnectFails(
   }
 }
 
-// The schema defaults are placeholders ('nameOfConnection', a mysite.com
-// url) that a config.json may rely on, so they stay; the form starts blank
-// instead, and Connect waits for a name and every required location
 function requiredLocations(conf: AnyConfigurationModel) {
   return fileLocationSlots(conf).filter(
     ({ slot }) => slot.type === 'fileLocation',
   )
 }
 
-function isFilled(location: unknown, placeholder: unknown) {
+function isFilled(location: unknown) {
   const loc = location as { uri?: string; localPath?: string }
   const uri = loc.uri ?? loc.localPath
-  return (
-    uri === undefined ||
-    (uri.trim() !== '' && uri !== (placeholder as { uri?: string }).uri)
-  )
+  return uri === undefined || uri.trim() !== ''
 }
 
 function isReadyToConnect(conf: AnyConfigurationModel) {
   const name = `${readConfObject(conf, 'name') ?? ''}`.trim()
   return (
     name !== '' &&
-    name !== 'nameOfConnection' &&
-    requiredLocations(conf).every(({ slot }) =>
-      isFilled(slot.value, slot.defaultValue),
-    )
+    requiredLocations(conf).every(({ slot }) => isFilled(slot.value))
   )
 }
 

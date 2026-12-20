@@ -63,7 +63,6 @@ const LoaderWrapper = observer(function LoaderWrapper({
           gitCommit={gitCommit}
           resetButtonText="Reset Session"
           onFactoryReset={factoryReset}
-          // ahead of Reset Session, which throws away the session instead
           extraActions={<SafeModeButton />}
         />
       )}

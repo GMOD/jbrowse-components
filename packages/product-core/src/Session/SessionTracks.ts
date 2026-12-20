@@ -885,7 +885,7 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
          * one snackbar. The track selector's bulk Delete tracks calls this.
          */
         deleteTrackConfsWithUndo(trackConfs: AnyTrackConfig[]) {
-          const trackIds = trackConfs.map(c => c.trackId)
+          const trackIds = [...new Set(trackConfs.map(c => c.trackId))]
           // what each delete left behind, captured just before it, against
           // the lists as the deletes before it left them; restoring in reverse
           // puts each back into the list it was taken from, so the saved
