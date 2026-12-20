@@ -1,4 +1,4 @@
-import { ExternalLink } from '@jbrowse/core/ui'
+import { HelpLinks } from '@jbrowse/core/ui'
 import { getEnv, getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import {
@@ -53,28 +53,7 @@ const HelpWidget = observer(function Help({
         Here are some resources to get help. Please report the version number
         above when asking questions. Thanks!
       </Typography>
-      <ul>
-        <li>
-          <ExternalLink href="https://github.com/GMOD/jbrowse-components/discussions">
-            Question & answer forum
-          </ExternalLink>
-        </li>
-        <li>
-          <ExternalLink href="https://github.com/GMOD/jbrowse-components/issues/new/choose">
-            Report a bug
-          </ExternalLink>
-        </li>
-        <li>
-          <ExternalLink href="https://jbrowse.org/jb2/docs/user_guide">
-            User guide
-          </ExternalLink>
-        </li>
-        <li>
-          <ExternalLink href="https://jbrowse.org/jb2/docs/">
-            Documentation
-          </ExternalLink>
-        </li>
-      </ul>
+      <HelpLinks />
 
       {views.length > 0 ? (
         <div className={classes.section}>

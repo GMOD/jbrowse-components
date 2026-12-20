@@ -1,4 +1,4 @@
-import { ExternalLink } from '@jbrowse/core/ui'
+import { ExternalLink, jbrowseCopyright } from '@jbrowse/core/ui'
 import { getEnv, getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import { effectiveRenderer } from '@jbrowse/render-core/graphicsCapabilities'
@@ -26,8 +26,6 @@ const useStyles = makeStyles()(theme => ({
     marginTop: theme.spacing(3),
   },
 }))
-
-const currentYear = new Date().getFullYear()
 
 const AboutWidget = observer(function AboutWidget({
   model,
@@ -68,9 +66,7 @@ const AboutWidget = observer(function AboutWidget({
         project
       </Typography>
       <br />
-      <Typography align="center">
-        {`© 2019-${currentYear} The Evolutionary Software Foundation`}
-      </Typography>
+      <Typography align="center">{jbrowseCopyright()}</Typography>
 
       <div className={classes.accordions}>
         <Accordion defaultExpanded>

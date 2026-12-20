@@ -96,6 +96,7 @@ export { default as InfoDialog } from './InfoDialog.tsx'
 export { default as SettingsChangesTable } from './SettingsChangesTable.tsx'
 export { default as ActionLink } from './ActionLink.tsx'
 export { default as ExternalLink } from './ExternalLink.tsx'
+export { default as HelpLinks, jbrowseCopyright } from './HelpLinks.tsx'
 export { default as SanitizedHTML } from './SanitizedHTML.tsx'
 // The eager BaseTooltip reaches @floating-ui (~266KB), and this barrel is
 // imported by eager plugin entries, so the barrel serves the lazy wrapper:
