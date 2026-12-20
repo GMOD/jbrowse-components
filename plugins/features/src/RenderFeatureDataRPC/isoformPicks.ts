@@ -63,22 +63,17 @@ export function addTrimmedIsoformPicks(
   }
 }
 
-// The chip speaks for the whole view. A fixture predating the field
-// contributes nothing rather than throwing.
-export function mergeIsoformPicks(
-  picks: (IsoformPicks | undefined)[],
-): IsoformPicks {
+// The chip speaks for the whole view.
+export function mergeIsoformPicks(picks: IsoformPicks[]): IsoformPicks {
   const byTag: Record<string, number> = {}
   let byLength = 0
   let byCap = 0
   for (const pick of picks) {
-    if (pick) {
-      for (const [tag, n] of Object.entries(pick.byTag)) {
-        byTag[tag] = (byTag[tag] ?? 0) + n
-      }
-      byLength += pick.byLength
-      byCap += pick.byCap
+    for (const [tag, n] of Object.entries(pick.byTag)) {
+      byTag[tag] = (byTag[tag] ?? 0) + n
     }
+    byLength += pick.byLength
+    byCap += pick.byCap
   }
   return { byTag, byLength, byCap }
 }

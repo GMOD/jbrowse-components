@@ -551,6 +551,7 @@ function makeDataWithLabel(
         },
       ],
     ]),
+    labelKinds: { name: true, description: false, subfeature: false },
   }
 }
 

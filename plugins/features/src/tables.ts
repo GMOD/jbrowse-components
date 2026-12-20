@@ -552,13 +552,16 @@ export function featureBandTables(
   }
 }
 
-function emptyRegionData() {
+function emptyRegionData(): FeatureDataResult {
   return {
     ...packRenderArrays([], [], [], 0, 0),
     flatbushItems: [],
     subfeatureInfos: [],
     floatingLabelsData: new Map(),
+    labelKinds: { name: false, description: false, subfeature: false },
     featureCount: 0,
+    hasMultiIsoformGenes: false,
+    isoformPicks: { byTag: {}, byLength: 0, byCap: 0 },
   }
 }
 

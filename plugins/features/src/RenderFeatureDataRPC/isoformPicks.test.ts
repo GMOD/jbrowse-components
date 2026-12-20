@@ -102,15 +102,6 @@ describe('mergeIsoformPicks', () => {
       byCap: 3,
     })
   })
-
-  // fixtures, and any region fetched before this field existed
-  it('skips a region that reported nothing', () => {
-    expect(mergeIsoformPicks([undefined, undefined])).toEqual({
-      byTag: {},
-      byLength: 0,
-      byCap: 0,
-    })
-  })
 })
 
 describe('isoformPickEntries', () => {

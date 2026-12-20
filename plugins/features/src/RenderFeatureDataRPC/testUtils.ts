@@ -6,7 +6,7 @@ import {
 import { resolveRegionColors } from '../LinearBasicDisplay/components/resolveRegionColors.ts'
 import { derivedColorKey } from '../LinearBasicDisplay/derivedColorKey.ts'
 import { LITERAL, createFieldPalette } from './colorClasses.ts'
-import { createFeatureFloatingLabels } from './floatingLabels.ts'
+import { createFeatureFloatingLabels, labelKindsOf } from './floatingLabels.ts'
 import { TRANSCRIPT_PADDING_RATIO } from './glyphs/glyphUtils.ts'
 import { packRenderArrays } from './packRenderArrays.ts'
 
@@ -251,7 +251,6 @@ export function packStackedGenes(genes: StackedGeneSpec[]): FeatureDataResult {
     floatingLabelsData,
     featureCount: genes.length,
     hasMultiIsoformGenes: genes.some(g => g.isoforms > 1),
-    labelKinds: { name: true, description: false, subfeature: false },
   })
 }
 
@@ -260,12 +259,16 @@ export function packStackedGenes(genes: StackedGeneSpec[]): FeatureDataResult {
 export function makeFeatureData(
   overrides: Partial<FeatureDataResult> = {},
 ): FeatureDataResult {
+  const floatingLabelsData = overrides.floatingLabelsData ?? new Map()
   return {
     ...packFixtureRects([]),
     flatbushItems: [],
     subfeatureInfos: [],
-    floatingLabelsData: new Map(),
+    floatingLabelsData,
+    labelKinds: labelKindsOf(floatingLabelsData),
     featureCount: 0,
+    hasMultiIsoformGenes: false,
+    isoformPicks: { byTag: {}, byLength: 0, byCap: 0 },
     ...overrides,
   }
 }

@@ -137,9 +137,8 @@ export interface FeatureDataResult {
 
   floatingLabelsData: FloatingLabelsDataMap
 
-  // Only ever an over-estimate on the main thread, and undefined in fixtures
-  // that predate the field — a reader must treat that as "may have any kind".
-  labelKinds?: LabelKinds
+  // Only ever an over-estimate on the main thread.
+  labelKinds: LabelKinds
 
   aminoAcidOverlay?: AminoAcidOverlayItem[]
 
@@ -150,12 +149,11 @@ export interface FeatureDataResult {
   featureCount: number
 
   // True when at least one gene in this region has >1 isoform, independent of
-  // the current transcriptMode. Undefined in fixtures that predate it; treat the
-  // same as false.
-  hasMultiIsoformGenes?: boolean
+  // the current transcriptMode.
+  hasMultiIsoformGenes: boolean
 
-  // Empty when nothing was collapsed; undefined in fixtures that predate it.
-  isoformPicks?: IsoformPicks
+  // Empty when nothing was collapsed.
+  isoformPicks: IsoformPicks
 
   // Index-estimated compressed bytes, undefined for adapters with no estimate.
   bytes?: number

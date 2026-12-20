@@ -61,6 +61,7 @@ function makeLabelData(
 function makeData(labels: Record<string, FeatureLabelData>): FeatureDataResult {
   return {
     floatingLabelsData: new Map(Object.entries(labels)),
+    labelKinds: { name: true, description: true, subfeature: true },
   } as FeatureDataResult
 }
 
@@ -155,15 +156,6 @@ describe('the label walk is skipped outright when no kind can render', () => {
         showLabels: true,
         showDescriptions: false,
         showSubfeatureLabels: false,
-      }),
-    ).toThrow('walked the label map')
-  })
-
-  test('walks a fixture that predates labelKinds', () => {
-    expect(() =>
-      collect(trapData(undefined), FULL_REGION, {
-        showLabels: true,
-        showDescriptions: true,
       }),
     ).toThrow('walked the label map')
   })

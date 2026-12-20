@@ -99,14 +99,12 @@ function renderedLabelSet(
 
 // `renderedLabelSet`'s conjunction hoisted out of the loop, and it has to stay
 // that exact disjunction: a kind this says no to must be one that leaves
-// undefined. Absent `labelKinds` means a fixture predating the field, which has
-// to walk.
+// undefined.
 function anyLabelKindRenders(
-  labelKinds: LabelKinds | undefined,
+  labelKinds: LabelKinds,
   { showLabels, showDescriptions, showSubfeatureLabels }: LabelRenderContext,
 ) {
   return (
-    !labelKinds ||
     (showLabels && labelKinds.name) ||
     (showDescriptions && labelKinds.description) ||
     (showSubfeatureLabels && labelKinds.subfeature)
