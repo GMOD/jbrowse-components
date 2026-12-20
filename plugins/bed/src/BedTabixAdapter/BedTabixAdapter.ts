@@ -5,7 +5,6 @@ import {
   cachedSetup,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { SimpleFeature, downloadStatus } from '@jbrowse/core/util'
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { sharedBgzfWorkerPool } from '@jbrowse/core/util/bgzfWorkerPool'
 import { decompressedBytesBudget } from '@jbrowse/core/util/cacheBudgets'
 import { openLocation, openTabixIndexFilehandle } from '@jbrowse/core/util/io'
@@ -110,6 +109,7 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
       'Downloading index',
       opts.statusCallback,
       onProgress => this.bed.getReferenceSequenceNames({ ...opts, onProgress }),
+      opts.signal,
     )
   }
 
@@ -203,29 +203,31 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
           emit(ready, row)
         }
       })
-      checkAbortSignal(signal)
       await Promise.all([
         loaded,
-        downloadStatus('Downloading features', statusCallback, onProgress =>
-          // start/end come from @gmod/tabix rather than being re-derived from
-          // the line: it located the coordinate columns to find these lines at
-          // all, and already applied the index's coordinate offset (-1 for a
-          // 1-based-closed preset) and its no-end-column convention (a single
-          // position becomes start..start+1). refName is likewise the query's
-          // — getLines only calls back for lines whose ref column matches it.
-          this.bed.getLines(query.refName, query.start, query.end, {
-            lineCallback: (line, offset, start, end) => {
-              checkAbortSignal(signal)
-              const row = { splitLine: line.split('\t'), start, end, offset }
-              if (ready) {
-                emit(ready, row)
-              } else {
-                early.push(row)
-              }
-            },
-            onProgress,
-            signal,
-          }),
+        downloadStatus(
+          'Downloading features',
+          statusCallback,
+          onProgress =>
+            // start/end come from @gmod/tabix rather than being re-derived from
+            // the line: it located the coordinate columns to find these lines at
+            // all, and already applied the index's coordinate offset (-1 for a
+            // 1-based-closed preset) and its no-end-column convention (a single
+            // position becomes start..start+1). refName is likewise the query's
+            // — getLines only calls back for lines whose ref column matches it.
+            this.bed.getLines(query.refName, query.start, query.end, {
+              lineCallback: (line, offset, start, end) => {
+                const row = { splitLine: line.split('\t'), start, end, offset }
+                if (ready) {
+                  emit(ready, row)
+                } else {
+                  early.push(row)
+                }
+              },
+              onProgress,
+              signal,
+            }),
+          signal,
         ),
       ])
       observer.complete()

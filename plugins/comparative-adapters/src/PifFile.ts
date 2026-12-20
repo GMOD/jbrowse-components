@@ -2,7 +2,6 @@ import { TabixIndexedFile } from '@gmod/tabix'
 import { readConfObject } from '@jbrowse/core/configuration'
 import { cachedSetup } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { downloadStatus, updateStatus } from '@jbrowse/core/util'
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { sharedBgzfWorkerPool } from '@jbrowse/core/util/bgzfWorkerPool'
 import { decompressedBytesBudget } from '@jbrowse/core/util/cacheBudgets'
 import { openLocation, openTabixIndexFilehandle } from '@jbrowse/core/util/io'
@@ -67,6 +66,7 @@ export class PifFile {
         }
         return info
       },
+      opts?.signal,
     )
   }
 
@@ -148,15 +148,18 @@ export class PifFile {
     signal?: AbortSignal
     lineCallback: (line: PifLine, fileOffset: number) => void
   }) {
-    return downloadStatus('Downloading features', statusCallback, onProgress =>
-      this.tabix.getLines(seqid, start, end, {
-        onProgress,
-        lineCallback: (line, fileOffset) => {
-          checkAbortSignal(signal)
-          lineCallback(parsePifLine(line), fileOffset)
-        },
-        signal,
-      }),
+    return downloadStatus(
+      'Downloading features',
+      statusCallback,
+      onProgress =>
+        this.tabix.getLines(seqid, start, end, {
+          onProgress,
+          lineCallback: (line, fileOffset) => {
+            lineCallback(parsePifLine(line), fileOffset)
+          },
+          signal,
+        }),
+      signal,
     )
   }
 }

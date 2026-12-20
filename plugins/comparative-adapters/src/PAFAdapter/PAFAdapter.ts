@@ -58,17 +58,21 @@ export abstract class PafRecordsAdapter<
   setup = cachedSetup({
     setup: async (opts: BaseOptions) => {
       const records = await this.setupPre(opts)
-      return updateStatus('Indexing alignments', opts.statusCallback, () => {
-        return genomeMode(this.config, sequenceNames(records)) === 'name'
-          ? {
-              records,
-              multiGenome: indexMultiGenomeRecords(
+      return updateStatus(
+        'Indexing alignments',
+        opts.statusCallback,
+        () =>
+          genomeMode(this.config, sequenceNames(records)) === 'name'
+            ? {
                 records,
-                this.identitySeparatesRecords,
-              ),
-            }
-          : { records, byRefName: indexPafRecords(records) }
-      })
+                multiGenome: indexMultiGenomeRecords(
+                  records,
+                  this.identitySeparatesRecords,
+                ),
+              }
+            : { records, byRefName: indexPafRecords(records) },
+        opts.signal,
+      )
     },
   })
 

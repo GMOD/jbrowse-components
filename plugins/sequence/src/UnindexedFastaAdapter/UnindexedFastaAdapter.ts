@@ -47,6 +47,7 @@ export default class UnindexedFastaAdapter extends BaseSequenceAdapter<Unindexed
       'Processing sequence',
       opts?.statusCallback,
       () => parseSmallFasta(fastaPart(text)),
+      opts?.signal,
     )
 
     const fasta = new Map<string, { description: string; sequence: string }>()

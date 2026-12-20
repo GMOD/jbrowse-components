@@ -1,4 +1,3 @@
-import { checkAbortSignal } from '../util/aborting.ts'
 import { updateStatus } from '../util/progress.ts'
 
 import type { StatusCallback } from '../util/progress.ts'
@@ -176,11 +175,13 @@ export async function measureRegionBytes({
     return {}
   }
   const bytes = largestRegionBytes(
-    await updateStatus('Downloading index', statusCallback, () =>
-      perRegionBytes(dataAdapter, regions, { signal, statusCallback }),
+    await updateStatus(
+      'Downloading index',
+      statusCallback,
+      () => perRegionBytes(dataAdapter, regions, { signal, statusCallback }),
+      signal,
     ),
   )
-  checkAbortSignal(signal)
   return overByteBudget(bytes, byteLimit)
     ? { bytes, tooLarge: { regionTooLarge: true, bytes } }
     : { bytes }

@@ -149,8 +149,8 @@ export abstract class BamAdapterBase<
         statusCallback,
         onProgress =>
           bam.getRecordsForRange(refName, start, end, { onProgress, signal }),
+        signal,
       )
-      checkAbortSignal(signal)
 
       const drops = dropsRecord(filter)
       // Only reads lacking an MD tag need the reference, and whether ANY does is

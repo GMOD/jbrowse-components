@@ -77,6 +77,7 @@ export default class VcfTabixAdapter extends BaseFeatureDataAdapter<VcfTabixAdap
       'Downloading index',
       opts.statusCallback,
       onProgress => vcf.getReferenceSequenceNames({ ...opts, onProgress }),
+      opts.signal,
     )
   }
 

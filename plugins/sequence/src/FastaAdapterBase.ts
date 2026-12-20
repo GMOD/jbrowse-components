@@ -36,16 +36,22 @@ export abstract class FastaAdapterBase<
 
   public async getRefNames(opts?: BaseOptions) {
     const { fasta } = await this.setup()
-    return updateStatus(this.sizesPhase(), opts?.statusCallback, () =>
-      fasta.getSequenceNames(),
+    return updateStatus(
+      this.sizesPhase(),
+      opts?.statusCallback,
+      () => fasta.getSequenceNames(),
+      opts?.signal,
     )
   }
 
   public async getRegions(opts?: BaseOptions) {
     const { fasta } = await this.setup()
     return refSizesToRegions(
-      await updateStatus(this.sizesPhase(), opts?.statusCallback, () =>
-        fasta.getSequenceSizes(),
+      await updateStatus(
+        this.sizesPhase(),
+        opts?.statusCallback,
+        () => fasta.getSequenceSizes(),
+        opts?.signal,
       ),
     )
   }

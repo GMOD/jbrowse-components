@@ -126,58 +126,63 @@ export default class GCContentAdapter extends BaseFeatureDataAdapter<GCContentAd
         opts,
       )) ?? ''
 
-    return updateStatus('Calculating GC', statusCallback, async () => {
-      const capacity = Math.max(
-        0,
-        Math.floor((residues.length - width) / step) + 1,
-      )
-      const starts = new Int32Array(capacity)
-      const ends = new Int32Array(capacity)
-      const scores = new Float32Array(capacity)
-      let n = 0
+    return updateStatus(
+      'Calculating GC',
+      statusCallback,
+      async () => {
+        const capacity = Math.max(
+          0,
+          Math.floor((residues.length - width) / step) + 1,
+        )
+        const starts = new Int32Array(capacity)
+        const ends = new Int32Array(capacity)
+        const scores = new Float32Array(capacity)
+        let n = 0
 
-      // lo and hi only advance, so each base enters and leaves the window
-      // once: O(residues) however much the windows overlap
-      let ng = 0
-      let nc = 0
-      let valid = 0
-      let lo = 0
-      let hi = 0
-      const breakpoint = createAbortBreakpoint(signal)
-      for (let i = leftHalf; i + rightHalf <= residues.length; i += step) {
-        if (breakpoint.due()) {
-          await breakpoint.yield()
+        // lo and hi only advance, so each base enters and leaves the window
+        // once: O(residues) however much the windows overlap
+        let ng = 0
+        let nc = 0
+        let valid = 0
+        let lo = 0
+        let hi = 0
+        const breakpoint = createAbortBreakpoint(signal)
+        for (let i = leftHalf; i + rightHalf <= residues.length; i += step) {
+          if (breakpoint.due()) {
+            await breakpoint.yield()
+          }
+          while (hi < i + rightHalf) {
+            const k = BASE_CLASS[residues.charCodeAt(hi++) & 255]!
+            ng += k & G
+            nc += (k & C) >> 1
+            valid += k >> 2
+          }
+          while (lo < i - leftHalf) {
+            const k = BASE_CLASS[residues.charCodeAt(lo++) & 255]!
+            ng -= k & G
+            nc -= (k & C) >> 1
+            valid -= k >> 2
+          }
+          const denominator = skew ? ng + nc : valid
+          if (denominator > 0) {
+            // the middle step bases of the window, so bins tile
+            const binStart = qs + i - leftHalf + ((width - step) >> 1)
+            starts[n] = binStart
+            ends[n] = binStart + step
+            scores[n] = (skew ? ng - nc : ng + nc) / denominator
+            n++
+          }
         }
-        while (hi < i + rightHalf) {
-          const k = BASE_CLASS[residues.charCodeAt(hi++) & 255]!
-          ng += k & G
-          nc += (k & C) >> 1
-          valid += k >> 2
-        }
-        while (lo < i - leftHalf) {
-          const k = BASE_CLASS[residues.charCodeAt(lo++) & 255]!
-          ng -= k & G
-          nc -= (k & C) >> 1
-          valid -= k >> 2
-        }
-        const denominator = skew ? ng + nc : valid
-        if (denominator > 0) {
-          // the middle step bases of the window, so bins tile
-          const binStart = qs + i - leftHalf + ((width - step) >> 1)
-          starts[n] = binStart
-          ends[n] = binStart + step
-          scores[n] = (skew ? ng - nc : ng + nc) / denominator
-          n++
-        }
-      }
 
-      return {
-        starts: n < capacity ? starts.subarray(0, n) : starts,
-        ends: n < capacity ? ends.subarray(0, n) : ends,
-        scores: n < capacity ? scores.subarray(0, n) : scores,
-        count: n,
-      }
-    })
+        return {
+          starts: n < capacity ? starts.subarray(0, n) : starts,
+          ends: n < capacity ? ends.subarray(0, n) : ends,
+          scores: n < capacity ? scores.subarray(0, n) : scores,
+          count: n,
+        }
+      },
+      signal,
+    )
   }
 
   public getFeatures(query: Region, opts?: BaseOptions) {

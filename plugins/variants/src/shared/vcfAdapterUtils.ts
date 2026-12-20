@@ -80,18 +80,22 @@ export async function streamVcfFeatures(
   // back upgrades the in-between status to a determinate bar as blocks download
   await Promise.all([
     parsed,
-    downloadStatus('Downloading variants', opts.statusCallback, onProgress =>
-      vcf.getLines(refName, start, end, {
-        lineCallback: (line, fileOffset) => {
-          if (ready) {
-            emit(ready, { line, fileOffset })
-          } else {
-            early.push({ line, fileOffset })
-          }
-        },
-        onProgress,
-        signal: opts.signal,
-      }),
+    downloadStatus(
+      'Downloading variants',
+      opts.statusCallback,
+      onProgress =>
+        vcf.getLines(refName, start, end, {
+          lineCallback: (line, fileOffset) => {
+            if (ready) {
+              emit(ready, { line, fileOffset })
+            } else {
+              early.push({ line, fileOffset })
+            }
+          },
+          onProgress,
+          signal: opts.signal,
+        }),
+      opts.signal,
     ),
   ])
   observer.complete()
@@ -110,19 +114,23 @@ export async function appendVcfLines(
 ) {
   const seen = new Set<number>()
   for (const { refName, start, end } of regions) {
-    await updateStatus('Exporting variants', opts?.statusCallback, () =>
-      vcf.getLines(refName, start, end, {
-        lineCallback: (line, fileOffset) => {
-          if (!seen.has(fileOffset)) {
-            const span = vcfRecordSpan(parser.parseLine(line))
-            if (overlapsRegion(span, { start, end })) {
-              seen.add(fileOffset)
-              lines.push(line)
+    await updateStatus(
+      'Exporting variants',
+      opts?.statusCallback,
+      () =>
+        vcf.getLines(refName, start, end, {
+          lineCallback: (line, fileOffset) => {
+            if (!seen.has(fileOffset)) {
+              const span = vcfRecordSpan(parser.parseLine(line))
+              if (overlapsRegion(span, { start, end })) {
+                seen.add(fileOffset)
+                lines.push(line)
+              }
             }
-          }
-        },
-        ...opts,
-      }),
+          },
+          ...opts,
+        }),
+      opts?.signal,
     )
   }
 }

@@ -102,17 +102,21 @@ describe('readTabixLines', () => {
         return source.getLines(refName, start, end, opts)
       },
     }
-    await readTabixLines(stopMidRead, 'ctgA', 0, 100, undefined, signal)
+    await expect(
+      readTabixLines(stopMidRead, 'ctgA', 0, 100, undefined, signal),
+    ).rejects.toThrow(/aborted/)
     expect(abortedDuringRead).toBe(true)
   })
 
-  it('hands the reader an already-aborted signal', async () => {
+  it('rejects an already-aborted signal without reading', async () => {
     const source = fakeSource()
     const signalController = new AbortController()
     const signal = signalController.signal
     signalController.abort()
-    await readTabixLines(source, 'ctgA', 0, 100, undefined, signal)
-    expect(source.seen[0]!.signal?.aborted).toBe(true)
+    await expect(
+      readTabixLines(source, 'ctgA', 0, 100, undefined, signal),
+    ).rejects.toThrow(/aborted/)
+    expect(source.seen).toHaveLength(0)
   })
 
   it('passes no signal when the caller has none', async () => {

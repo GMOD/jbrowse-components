@@ -203,113 +203,124 @@ export default class BigBedAdapter extends BaseFeatureDataAdapter<BigBedAdapterC
           onProgress,
           signal: opts.signal,
         }),
+      opts.signal,
     )
 
-    await updateStatus('Processing features', statusCallback, async () => {
-      const parentAggregation: Record<string, FeatureData[]> = {}
-      const singletons: FeatureData[] = []
-      let minAggStart = Infinity
-      let maxAggEnd = -Infinity
+    await updateStatus(
+      'Processing features',
+      statusCallback,
+      async () => {
+        const parentAggregation: Record<string, FeatureData[]> = {}
+        const singletons: FeatureData[] = []
+        let minAggStart = Infinity
+        let maxAggEnd = -Infinity
 
-      for (const feat of feats) {
-        // empty chrom/start/end placeholders keep `rest` columns aligned to the
-        // autoSql schema (which begins at chrom); featureData reads back the
-        // numeric start/end/refName passed below, so positions 0-2 are unused
-        const splitLine = ['', '', '', ...(feat.rest?.split('\t') ?? [])]
-        const f = featureData({
-          scoreColumn,
-          splitLine,
-          parser,
-          uniqueId: feat.uniqueId!,
-          start: feat.start,
-          end: feat.end,
-          refName: query.refName,
-          disableGeneHeuristic,
-        })
-        if (positionalItemRgb) {
-          f.itemRgb ??= f[positionalItemRgb]
-        }
-        const aggr = f[aggregateField]
-        const aggrIsNotNone =
-          typeof aggr === 'string' && aggr && aggr !== 'none'
-        if (aggrIsNotNone) {
-          parentAggregation[aggr] ??= []
-          parentAggregation[aggr].push(f)
-          if (f.start < minAggStart) {
-            minAggStart = f.start
-          }
-          if (f.end > maxAggEnd) {
-            maxAggEnd = f.end
-          }
-        } else {
-          singletons.push(f)
-        }
-      }
-
-      if (allowRedispatch && maxAggEnd > -Infinity) {
-        if (maxAggEnd > query.end || minAggStart < query.start) {
-          // redispatch re-fetches a superset region, so emitting singletons
-          // here too would double-emit them; defer emission to the recursion
-          await this.getFeaturesHelper({
-            query: {
-              ...query,
-              // extend query to catch gene subfeatures outside the current view;
-              // 500 kbp heuristic covers most genes/transcripts. Clamped at 0 so
-              // a gene near the start of a contig doesn't produce a negative
-              // region start.
-              start: Math.max(0, minAggStart - 500_000),
-              end: maxAggEnd + 500_000,
-            },
-            opts,
-            observer,
-            allowRedispatch: false,
-            originalQuery: query,
+        for (const feat of feats) {
+          // empty chrom/start/end placeholders keep `rest` columns aligned to the
+          // autoSql schema (which begins at chrom); featureData reads back the
+          // numeric start/end/refName passed below, so positions 0-2 are unused
+          const splitLine = ['', '', '', ...(feat.rest?.split('\t') ?? [])]
+          const f = featureData({
+            scoreColumn,
+            splitLine,
+            parser,
+            uniqueId: feat.uniqueId!,
+            start: feat.start,
+            end: feat.end,
+            refName: query.refName,
+            disableGeneHeuristic,
           })
-          return
+          if (positionalItemRgb) {
+            f.itemRgb ??= f[positionalItemRgb]
+          }
+          const aggr = f[aggregateField]
+          const aggrIsNotNone =
+            typeof aggr === 'string' && aggr && aggr !== 'none'
+          if (aggrIsNotNone) {
+            parentAggregation[aggr] ??= []
+            parentAggregation[aggr].push(f)
+            if (f.start < minAggStart) {
+              minAggStart = f.start
+            }
+            if (f.end > maxAggEnd) {
+              maxAggEnd = f.end
+            }
+          } else {
+            singletons.push(f)
+          }
         }
-      }
 
-      for (const f of singletons) {
-        if (
-          doesIntersect2(f.start, f.end, originalQuery.start, originalQuery.end)
-        ) {
-          observer.next(
-            new SimpleFeature({
-              id: f.uniqueId,
-              data: f,
-            }),
-          )
+        if (allowRedispatch && maxAggEnd > -Infinity) {
+          if (maxAggEnd > query.end || minAggStart < query.start) {
+            // redispatch re-fetches a superset region, so emitting singletons
+            // here too would double-emit them; defer emission to the recursion
+            await this.getFeaturesHelper({
+              query: {
+                ...query,
+                // extend query to catch gene subfeatures outside the current view;
+                // 500 kbp heuristic covers most genes/transcripts. Clamped at 0 so
+                // a gene near the start of a contig doesn't produce a negative
+                // region start.
+                start: Math.max(0, minAggStart - 500_000),
+                end: maxAggEnd + 500_000,
+              },
+              opts,
+              observer,
+              allowRedispatch: false,
+              originalQuery: query,
+            })
+            return
+          }
         }
-      }
 
-      for (const [name, subfeatures] of Object.entries(parentAggregation)) {
-        for (const { start, end, items } of overlappingRuns(subfeatures)) {
-          const group = items.sort((a, b) =>
-            a.uniqueId.localeCompare(b.uniqueId),
-          )
-          // gate on each parent's own extent: a distant locus sharing this
-          // name must not ride in on a sibling that intersects
+        for (const f of singletons) {
           if (
-            doesIntersect2(start, end, originalQuery.start, originalQuery.end)
+            doesIntersect2(
+              f.start,
+              f.end,
+              originalQuery.start,
+              originalQuery.end,
+            )
           ) {
             observer.next(
               new SimpleFeature({
-                id: `${group[0]!.uniqueId}-parent`,
-                data: {
-                  type: 'gene',
-                  subfeatures: group,
-                  strand: group.find(f => f.strand !== 0)?.strand ?? 1,
-                  name,
-                  start,
-                  end,
-                  refName: query.refName,
-                },
+                id: f.uniqueId,
+                data: f,
               }),
             )
           }
         }
-      }
-    })
+
+        for (const [name, subfeatures] of Object.entries(parentAggregation)) {
+          for (const { start, end, items } of overlappingRuns(subfeatures)) {
+            const group = items.sort((a, b) =>
+              a.uniqueId.localeCompare(b.uniqueId),
+            )
+            // gate on each parent's own extent: a distant locus sharing this
+            // name must not ride in on a sibling that intersects
+            if (
+              doesIntersect2(start, end, originalQuery.start, originalQuery.end)
+            ) {
+              observer.next(
+                new SimpleFeature({
+                  id: `${group[0]!.uniqueId}-parent`,
+                  data: {
+                    type: 'gene',
+                    subfeatures: group,
+                    strand: group.find(f => f.strand !== 0)?.strand ?? 1,
+                    name,
+                    start,
+                    end,
+                    refName: query.refName,
+                  },
+                }),
+              )
+            }
+          }
+        }
+      },
+      opts.signal,
+    )
   }
   public getFeatures(query: Region, opts: BaseOptions = {}) {
     return ObservableCreate<Feature>(async observer => {

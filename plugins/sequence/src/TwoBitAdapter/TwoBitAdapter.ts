@@ -58,8 +58,11 @@ export default class TwoBitAdapter extends BaseSequenceAdapter<TwoBitAdapterConf
     const { chromSizesData, twobit } = await this.setup(opts)
     return chromSizesData
       ? Object.keys(chromSizesData)
-      : updateStatus(this.sizesPhase(), opts?.statusCallback, () =>
-          twobit.getSequenceNames(),
+      : updateStatus(
+          this.sizesPhase(),
+          opts?.statusCallback,
+          () => twobit.getSequenceNames(),
+          opts?.signal,
         )
   }
 
@@ -67,8 +70,11 @@ export default class TwoBitAdapter extends BaseSequenceAdapter<TwoBitAdapterConf
     const { chromSizesData, twobit } = await this.setup(opts)
     return refSizesToRegions(
       chromSizesData ??
-        (await updateStatus(this.sizesPhase(), opts?.statusCallback, () =>
-          twobit.getSequenceSizes(),
+        (await updateStatus(
+          this.sizesPhase(),
+          opts?.statusCallback,
+          () => twobit.getSequenceSizes(),
+          opts?.signal,
         )),
     )
   }

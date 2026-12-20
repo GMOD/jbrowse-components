@@ -60,6 +60,7 @@ export async function fetchVariantFeatures(
       heapLimit === undefined
         ? adapter.getFeaturesInMultipleRegionsArray(regions, opts)
         : featuresWithin(adapter, regions, opts, heapLimit),
+    opts.signal,
   )
   if (regions.length < 2) {
     return features

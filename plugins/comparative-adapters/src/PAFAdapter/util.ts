@@ -173,8 +173,11 @@ export async function loadPafRecords<T extends PAFRecord>({
 }) {
   const buffer = await fetchAndMaybeUnzip(file, opts, 'Downloading alignments')
   const records = parse(buffer, opts)
-  return updateStatus('Processing alignments', opts?.statusCallback, () =>
-    getWeightedMeans(records),
+  return updateStatus(
+    'Processing alignments',
+    opts?.statusCallback,
+    () => getWeightedMeans(records),
+    opts?.signal,
   )
 }
 

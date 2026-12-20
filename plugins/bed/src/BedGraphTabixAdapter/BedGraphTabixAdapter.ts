@@ -95,6 +95,7 @@ export default class BedGraphTabixAdapter extends BaseFeatureDataAdapter<BedGrap
       'Downloading index',
       opts.statusCallback,
       onProgress => bedGraph.getReferenceSequenceNames({ ...opts, onProgress }),
+      opts.signal,
     )
   }
 
@@ -130,6 +131,7 @@ export default class BedGraphTabixAdapter extends BaseFeatureDataAdapter<BedGrap
             ...opts,
             onProgress,
           }),
+        opts.signal,
       )
       observer.complete()
     }, opts.signal)

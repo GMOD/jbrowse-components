@@ -5,7 +5,6 @@ import {
   perRegionBytes,
 } from '@jbrowse/core/rpc/byteBudget'
 import { updateStatus } from '@jbrowse/core/util'
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { rpcResult } from '@jbrowse/core/util/librpc'
 import { collectWiggleTransferables } from '@jbrowse/wiggle-core'
 
@@ -58,10 +57,13 @@ export async function executeRenderMultiWiggleData({
   const bytes =
     byteLimit === undefined
       ? []
-      : await updateStatus('Measuring region', statusCallback, () =>
-          perRegionBytes(dataAdapter, regions, { signal, statusCallback }),
+      : await updateStatus(
+          'Measuring region',
+          statusCallback,
+          () =>
+            perRegionBytes(dataAdapter, regions, { signal, statusCallback }),
+          signal,
         )
-  checkAbortSignal(signal)
   if (overByteBudget(largestRegionBytes(bytes), byteLimit)) {
     return rpcResult(
       bytes.map((b): RegionTooLargeResult => ({
@@ -115,8 +117,8 @@ async function readWiggleData(
         dataAdapter.getZoomRange(opts),
         dataAdapter.getValueDomain(opts),
       ]),
+    signal,
   )
-  checkAbortSignal(signal)
 
   const rawsBySource = new Map(perSource.map(p => [p.source, p.raws]))
   // A multi-source adapter's listing is authoritative and static, so the

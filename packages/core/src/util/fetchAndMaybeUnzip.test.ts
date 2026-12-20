@@ -56,7 +56,9 @@ describe('fetchAndMaybeUnzip', () => {
         return new TextEncoder().encode('hello')
       },
     } as unknown as GenericFilehandle
-    await fetchAndMaybeUnzip(handle, { signal })
+    await expect(fetchAndMaybeUnzip(handle, { signal })).rejects.toThrow(
+      /aborted/,
+    )
     expect(abortedDuringRead).toBe(true)
   })
 

@@ -209,6 +209,7 @@ export default class BigWigAdapter extends BaseFeatureDataAdapter<BigWigAdapterC
             onProgress,
           },
         ),
+      opts.signal,
     )
 
     const { starts, ends, scores, regionOffsets } = res

@@ -149,7 +149,7 @@ export function cachedSetup<T>({
     const wait = (onProgress?: OnProgress) => join(opts, onProgress)
     return label === undefined
       ? wait()
-      : downloadStatus(label, opts.statusCallback, wait)
+      : downloadStatus(label, opts.statusCallback, wait, opts.signal)
   }
 }
 

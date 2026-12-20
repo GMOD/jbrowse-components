@@ -2,7 +2,6 @@ import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeature
 import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 import { measureRegionBytes } from '@jbrowse/core/rpc/byteBudget'
 import { updateStatus } from '@jbrowse/core/util'
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { summarizeGroupByCandidates } from '@jbrowse/core/util/groupByCandidates'
 
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
@@ -56,8 +55,8 @@ export default class MarkGetFieldCandidates extends RpcMethodTypeWithRenameRegio
           statusCallback,
           () =>
             dataAdapter.getFeaturesArray(region, { signal, statusCallback }),
+          signal,
         )
-        checkAbortSignal(signal)
         for (const feature of fetched) {
           byId.set(feature.id(), feature)
         }

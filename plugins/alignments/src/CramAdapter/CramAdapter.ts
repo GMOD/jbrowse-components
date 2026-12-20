@@ -233,8 +233,8 @@ export default class CramAdapter extends BaseSamAdapter<CramAdapterConfig> {
             onProgress,
             signal,
           }),
+        signal,
       )
-      checkAbortSignal(signal)
       const drops = dropsRecord(filter)
       await withProgress(
         {

@@ -1,7 +1,6 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import { measureRegionBytes } from '@jbrowse/core/rpc/byteBudget'
 import { updateStatus } from '@jbrowse/core/util'
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { summarizeGroupByCandidates } from '@jbrowse/core/util/groupByCandidates'
 
 import { dedupeFeaturesById } from './dedupeFeatures.ts'
@@ -58,8 +57,8 @@ export async function executeGetGroupByCandidates({
       'Downloading features',
       statusCallback,
       () => dataAdapter.getFeaturesArray(region, { signal, statusCallback }),
+      signal,
     )
-    checkAbortSignal(signal)
     for (const feature of dedupeFeaturesById(fetched, admit).values()) {
       features.push(feature)
     }

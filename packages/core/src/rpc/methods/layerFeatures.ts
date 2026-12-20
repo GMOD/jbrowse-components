@@ -1,4 +1,3 @@
-import { checkAbortSignal } from '../../util/aborting.ts'
 import { layerTables, unreadStepFields } from '../../util/featureTransforms.ts'
 import { pathSeries } from '../../util/pathSeries.ts'
 import { updateStatus } from '../../util/progress.ts'
@@ -70,8 +69,8 @@ export async function layerFeatures(
         dataAdapter.getFeatureTable(region, fetchOpts),
         dataAdapter.getZoomRange(fetchOpts),
       ]),
+    signal,
   )
-  checkAbortSignal(signal)
 
   const tables = layerTables(
     fetched,

@@ -77,20 +77,24 @@ export function readTabixLines(
   signal?: AbortSignal,
 ): Promise<TabixLine[]> {
   const lines: TabixLine[] = []
-  return downloadStatus('Downloading features', statusCallback, onProgress =>
-    gff.getLines(refName, start, end, {
-      lineCallback: (line, offset, s, e) => {
-        lines.push({
-          line,
-          offset,
-          start: s,
-          end: e,
-          type: extractType(line),
-        })
-      },
-      onProgress,
-      signal,
-    }),
+  return downloadStatus(
+    'Downloading features',
+    statusCallback,
+    onProgress =>
+      gff.getLines(refName, start, end, {
+        lineCallback: (line, offset, s, e) => {
+          lines.push({
+            line,
+            offset,
+            start: s,
+            end: e,
+            type: extractType(line),
+          })
+        },
+        onProgress,
+        signal,
+      }),
+    signal,
   ).then(() => lines)
 }
 

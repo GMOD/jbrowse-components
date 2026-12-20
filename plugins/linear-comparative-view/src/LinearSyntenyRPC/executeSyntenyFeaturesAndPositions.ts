@@ -732,6 +732,7 @@ export async function executeSyntenyFeaturesAndPositions({
           }),
         },
       }),
+    signal,
   )
 
   // Derived rather than hand-listed. The list this replaces named eighteen

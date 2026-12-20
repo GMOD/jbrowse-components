@@ -548,6 +548,7 @@ export async function groupsOfFetch({
           extractReport,
         ),
       ),
+    signal,
   )
   const seenModTypes = new Map(extractions.flatMap(e => [...e.seenModTypes]))
   const detectedSimplexModifications = detectSimplexModifications([

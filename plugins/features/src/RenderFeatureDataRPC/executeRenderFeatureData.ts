@@ -1,7 +1,6 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import { measureRegionBytes } from '@jbrowse/core/rpc/byteBudget'
 import { updateStatus, withProgress } from '@jbrowse/core/util'
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { unreadRecordFields } from '@jbrowse/core/util/fieldPredicate'
 import { rpcResultWithArrayBuffers } from '@jbrowse/core/util/librpc'
 
@@ -95,13 +94,13 @@ export async function executeRenderFeatureData({
   }
 
   // The adapter's own statusCallback + signal make a long fetch
-  // interruptible mid-flight, not just at the check below.
+  // interruptible mid-flight, not just once it settles.
   const featuresArray = await updateStatus(
     'Downloading features',
     statusCallback,
     () => dataAdapter.getFeaturesArray(region, { statusCallback, signal }),
+    signal,
   )
-  checkAbortSignal(signal)
 
   // Admission runs inside the dedup, ahead of density-gating, so filtered-out
   // features neither count toward density nor reach layout.
@@ -141,10 +140,9 @@ export async function executeRenderFeatureData({
           peptideCache,
           geneticCodeId,
         ),
+      signal,
     )
   }
-
-  checkAbortSignal(signal)
 
   // One `withProgress` over the whole layout+collect pass: the collect is the
   // same walk again, so a second bar would make the first lie about finishing.
@@ -168,8 +166,6 @@ export async function executeRenderFeatureData({
         report,
       }),
   )
-
-  checkAbortSignal(signal)
 
   const result: FeatureDataResult = {
     ...packed,

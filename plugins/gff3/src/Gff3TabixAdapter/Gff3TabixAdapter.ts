@@ -82,6 +82,7 @@ export default class Gff3TabixAdapter extends BaseFeatureDataAdapter<Gff3TabixAd
       'Downloading index',
       opts.statusCallback,
       onProgress => gff.getReferenceSequenceNames({ ...opts, onProgress }),
+      opts.signal,
     )
   }
 

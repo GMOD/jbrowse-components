@@ -6,7 +6,6 @@ import {
 } from '@jbrowse/alignments-core'
 import { SAM_FLAG_SECONDARY } from '@jbrowse/cigar-utils'
 import { updateStatus } from '@jbrowse/core/util'
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 
 import {
   computeJunctions,
@@ -108,9 +107,8 @@ export async function runCoveragePipeline({
     statusCallback,
     async () =>
       computeCoverage(features, gaps, region.start, region.end, showCoverage),
+    signal,
   )
-
-  checkAbortSignal(signal)
 
   // Frequencies read the full per-bp depth sweep at each event position and feed
   // the pileup's low-frequency mismatch/indel fade. They are computed BEFORE the

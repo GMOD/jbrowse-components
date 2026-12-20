@@ -56,6 +56,7 @@ export default class GtfTabixAdapter extends BaseFeatureDataAdapter<GtfTabixAdap
       'Downloading index',
       opts.statusCallback,
       onProgress => gtf.getReferenceSequenceNames({ ...opts, onProgress }),
+      opts.signal,
     )
   }
 

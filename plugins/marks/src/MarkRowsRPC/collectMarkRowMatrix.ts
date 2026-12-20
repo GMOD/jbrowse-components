@@ -1,6 +1,5 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import { createStatusFanOut, updateStatus } from '@jbrowse/core/util'
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { layerTables } from '@jbrowse/core/util/featureTransforms'
 import { encodeFeatures } from '@jbrowse/core/util/markEncoding'
 import {
@@ -177,9 +176,9 @@ export async function collectMarkRowMatrix({
           }),
         ),
       ),
+    signal,
   )
   const encodedRegions = fetched.map((table, i) => {
-    checkAbortSignal(signal)
     const { layers, sections } = layerTables(
       table,
       {

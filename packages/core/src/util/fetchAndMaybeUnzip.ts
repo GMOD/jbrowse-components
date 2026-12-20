@@ -68,6 +68,7 @@ export async function fetchAndMaybeUnzip(
     statusCallback,
     onProgress =>
       loc.readFile({ ...opts, onProgress, signal }) as Promise<Uint8Array>,
+    signal,
   )
   return isGzip(buf)
     ? await updateStatus(
