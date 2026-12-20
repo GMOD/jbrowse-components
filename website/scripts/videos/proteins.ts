@@ -337,10 +337,11 @@ export const proteinVideos: VideoSpec[] = [
       "The gene menu to a linear genome view whose genome is a protein: the launch dialog's split button, then the 1D view arriving with its tracks in residue coordinates",
     goal: "Open TP53's protein as a genome of its own, with tracks on it",
     url: proteinLaunchFixtures.session,
-    // The 1D view alone, its tracks dragged 280px shorter: 979px of app, with
-    // the caption's strip under it. The plugin's own track heights stand it at
-    // 1259px, so it is shortened while it is still arriving under the genome
-    // view, and never stands alone past the frame.
+    // The 1D view opens in a split cell beside the genome view (the dialog's
+    // Open beside box, ticked by default). The plugin's own track heights stand
+    // it at about 1259px, so it is shortened while it is still arriving, its
+    // tracks dragged 280px shorter to about 979px, with the caption's strip
+    // under it.
     viewportHeight: 1080,
     // the UCSC hub config is ~570 tracks and pulls four remote plugins
     readySelector: '::-p-text(NCBI RefSeq)',
@@ -378,31 +379,31 @@ export const proteinVideos: VideoSpec[] = [
       },
       { ...proteinLaunchFixtures.waitForClinVar, cut: true },
       { type: 'waitForAppSettled', cut: true },
-      // The launch ignores the dialog's "Open beside" box, so the 1D view
-      // arrives under the genome view; a beat on that.
+      // The 1D view arrives beside the genome view, past the frame's foot; a
+      // beat on that.
       { type: 'delay', ms: 1500 },
       // The 1D view's bottom edge resizes every track at once, each by its
       // share of the height, and sticks to the window's bottom while the view
-      // overflows it. `view: 1` is the 1D view's own edge.
+      // overflows it. `view: 1` is the 1D view's own edge, pressed at its left
+      // end.
       {
         type: 'drag',
-        fromAnchor: { view: 1, selector: RESIZE_ALL_TRACKS },
-        toAnchor: { view: 1, selector: RESIZE_ALL_TRACKS, dy: -280 },
+        fromAnchor: {
+          view: 1,
+          selector: RESIZE_ALL_TRACKS,
+          alignX: 'left',
+          dx: 40,
+        },
+        toAnchor: {
+          view: 1,
+          selector: RESIZE_ALL_TRACKS,
+          alignX: 'left',
+          dx: 40,
+          dy: -280,
+        },
         dragMs: 900,
-        say: 'Drag its bottom edge up to fit the window',
+        say: 'Shorten its tracks to fit the window',
       },
-      { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
-      { type: 'waitForAppSettled' },
-      // The first close button is the first view's.
-      {
-        type: 'hover',
-        selector: 'button[aria-label="Close view"]',
-        say: 'Close the genome view',
-        hold: 2200,
-      },
-      // no hold: the 1D view moves up under the pointer, onto its own close
-      // button's tooltip
-      { type: 'click', selector: 'button[aria-label="Close view"]', hold: 0 },
       { type: 'hover', selector: '[aria-label="JBrowse"]', hold: 0 },
       { type: 'waitForAppSettled' },
       {
