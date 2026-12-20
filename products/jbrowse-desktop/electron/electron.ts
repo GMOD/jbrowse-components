@@ -1,7 +1,12 @@
 import path from 'node:path'
 
 import { JBROWSE_PROTOCOL } from '@jbrowse/core/util/jbrowseProtocol'
-import { autoUpdater as nativeAutoUpdater, app, dialog } from 'electron'
+import {
+  autoUpdater as nativeAutoUpdater,
+  app,
+  crashReporter,
+  dialog,
+} from 'electron'
 import pkg from 'electron-updater'
 
 import { checkForUpdatesInBackground, setupAutoUpdater } from './autoUpdater.ts'
@@ -50,6 +55,11 @@ const { autoUpdater } = pkg
 // terminal in a packaged app, so a menu item whose click handler rejected
 // simply did nothing. Logging it is what makes the next one findable.
 process.on('unhandledRejection', logError)
+
+// Minidumps are kept, never sent: they land in app.getPath('crashDumps'),
+// userData/Crashpad, where the crash dialog (crashRecovery.ts) points a user
+// filing a bug. Started first so a crash anywhere after this is caught.
+crashReporter.start({ uploadToServer: false })
 
 registerContextMenu()
 registerDevToolsShortcuts()

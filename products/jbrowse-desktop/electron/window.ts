@@ -1,9 +1,10 @@
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { BrowserWindow, Menu, app, shell } from 'electron'
+import { BrowserWindow, Menu, app, dialog, shell } from 'electron'
 
 import { checkForUpdatesManually } from './autoUpdater.ts'
+import { offerReloadOnCrash } from './crashRecovery.ts'
 import {
   claudeCodeAddCommand,
   mcpClientConfigJson,
@@ -214,6 +215,19 @@ export function createMainWindow(
       event.preventDefault()
       openExternal(url)
     }
+  })
+
+  offerReloadOnCrash(mainWindow, {
+    showMessageBox: (win, options) => dialog.showMessageBox(win, options),
+    reload: () => {
+      mainWindow
+        .loadURL(buildAppUrl(devServerUrl, undefined, renderer).href)
+        .catch(logError)
+    },
+    quit: () => {
+      app.quit()
+    },
+    crashDumps: app.getPath('crashDumps'),
   })
 
   return { win: mainWindow, loaded: mainWindow.loadURL(appUrl.href) }
