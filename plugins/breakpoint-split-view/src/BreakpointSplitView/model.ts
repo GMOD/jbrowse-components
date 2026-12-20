@@ -478,7 +478,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
               end,
             })),
           ),
-          filters: filters.map(rows => rows.map(f => [...f])),
+          filters,
         }
       },
 
