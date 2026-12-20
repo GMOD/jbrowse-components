@@ -37,7 +37,7 @@ function oneSoftclip(frequency: number): InterbaseUploadData {
 }
 
 // bp 100..1100 across 100px => pxPerBp 0.1, so the sub-pixel frequency fade
-// branch fires. frequencyAlpha(0.1, freq) = 0.1 + freq * 0.9.
+// branch fires: a zeroed clip draws at 0.1, a kept one at 1.
 const ZOOMED_OUT: RenderBlock = {
   displayedRegionIndex: 0,
   start: 100,
@@ -59,41 +59,20 @@ function drawOne(
   return calls[0]?.fillStyle
 }
 
+// A clip the worker zeroed under the read-count floor keeps the sub-pixel
+// floor, and one it kept draws opaque whatever its share. clip.slang once gated
+// on nothing at all, so the clip pass is pinned on its own.
 describe('clip bar frequency fade', () => {
-  test('filtering on, zoomed out: a low-frequency clip fades to pxPerBp', () => {
-    expect(drawOne(baseState({ fadeLowFrequency: true }), 0)).toBe(
-      'rgba(255,0,0,0.1)',
-    )
+  test('zoomed out: a zeroed clip fades to pxPerBp', () => {
+    expect(drawOne(baseState(), 0)).toBe('rgba(255,0,0,0.1)')
   })
 
-  test('filtering on, zoomed out: a full-frequency clip stays opaque', () => {
-    expect(drawOne(baseState({ fadeLowFrequency: true }), 255)).toBe(
-      'rgb(255,0,0)',
-    )
-  })
-
-  // The read-count floor, the default, steps rather than lerps: a clip the
-  // worker zeroed keeps the sub-pixel floor, and one it kept draws opaque
-  // whatever its share. The setting must reach the clip pass too — clip.slang
-  // once gated on nothing at all.
-  test('the floor, zoomed out: a zeroed clip fades to pxPerBp', () => {
-    expect(drawOne(baseState({ fadeLowFrequency: false }), 0)).toBe(
-      'rgba(255,0,0,0.1)',
-    )
-  })
-
-  test('the floor, zoomed out: a kept clip is opaque at any share', () => {
-    expect(drawOne(baseState({ fadeLowFrequency: false }), 64)).toBe(
-      'rgb(255,0,0)',
-    )
-    expect(drawOne(baseState({ fadeLowFrequency: true }), 64)).not.toBe(
-      'rgb(255,0,0)',
-    )
+  test('zoomed out: a kept clip is opaque at any share', () => {
+    expect(drawOne(baseState(), 64)).toBe('rgb(255,0,0)')
+    expect(drawOne(baseState(), 255)).toBe('rgb(255,0,0)')
   })
 
   test('zoomed in past 1px/bp: no fade regardless of frequency', () => {
-    expect(drawOne(baseState({ fadeLowFrequency: true }), 0, ZOOMED_IN)).toBe(
-      'rgb(255,0,0)',
-    )
+    expect(drawOne(baseState(), 0, ZOOMED_IN)).toBe('rgb(255,0,0)')
   })
 })

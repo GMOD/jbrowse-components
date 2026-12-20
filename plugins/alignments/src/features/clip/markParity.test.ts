@@ -61,13 +61,12 @@ const DATA: InterbaseUploadData = {
   numHardclips: HC_END - SC_END,
 }
 
-function state(fadeLowFrequency = true): RenderState {
+function state(): RenderState {
   return {
     scrollTop: 0,
     featureHeight: FEATURE_HEIGHT,
     featureSpacing: 0,
     canvasHeight: 1000,
-    fadeLowFrequency,
     qualityOpacity: OPAQUE_MISMATCHES,
     pileupTopOffset: 0,
     colors: {
@@ -118,17 +117,12 @@ function drawnRect(index: number, reversed: boolean) {
 }
 
 // The hit chain's clip step: the softclips' candidate set, then the hardclips'.
-function hitTestClip(
-  canvasX: number,
-  row: number,
-  reversed: boolean,
-  fadeLowFrequency: boolean,
-) {
+function hitTestClip(canvasX: number, row: number, reversed: boolean) {
   const at = (kind: 'soft' | 'hard') =>
     CLIP_MARK.hitNearest!(
       DATA,
       block(reversed),
-      state(fadeLowFrequency),
+      state(),
       canvasX,
       row * FEATURE_HEIGHT + 1,
       clipsOfKind(DATA, kind),
@@ -167,7 +161,7 @@ describe.each([false, true])('reversed: %s', reversed => {
     let hits = 0
     for (let row = 0; row < DATA.interbaseYs.length; row++) {
       for (let x = 0; x <= BLOCK_WIDTH; x += 0.25) {
-        const hit = hitTestClip(x, row, reversed, true)
+        const hit = hitTestClip(x, row, reversed)
         if (hit) {
           hits++
           // The sub-range bound, swept: the insertion at index 0 shares this
@@ -201,7 +195,6 @@ describe.each([false, true])('reversed: %s', reversed => {
       rect.x + rect.w / 2,
       DATA.interbaseYs[index]!,
       reversed,
-      true,
     )
     expect(hit?.index).toBe(index)
   })
@@ -210,12 +203,7 @@ describe.each([false, true])('reversed: %s', reversed => {
   // softclip and one hardclip on the same row at the same bp.
   test('a softclip outranks a hardclip at the same row and position', () => {
     const rect = drawnRect(3, reversed)!
-    const hit = hitTestClip(
-      rect.x + rect.w / 2,
-      DATA.interbaseYs[3]!,
-      reversed,
-      true,
-    )
+    const hit = hitTestClip(rect.x + rect.w / 2, DATA.interbaseYs[3]!, reversed)
     expect(hit?.type).toBe('softclip')
     expect(hit?.index).toBe(3)
   })
@@ -246,10 +234,5 @@ describe.each([false, true])('reversed: %s', reversed => {
 test('a clip below the frequency threshold is drawn and not hittable', () => {
   const rect = drawnRect(2, false)!
   expect(rect).toBeDefined()
-  expect(hitTestClip(rect.x + rect.w / 2, 2, false, true)).toBeUndefined()
-})
-
-test('under the read-count floor it answers nothing either', () => {
-  const rect = drawnRect(2, false)!
-  expect(hitTestClip(rect.x + rect.w / 2, 2, false, false)).toBeUndefined()
+  expect(hitTestClip(rect.x + rect.w / 2, 2, false)).toBeUndefined()
 })

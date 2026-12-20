@@ -140,7 +140,6 @@ function state(): RenderState {
     coverage: { ...TEST_COVERAGE, height: 50, domainMax: 50 },
     coverageYOffset: 5,
     showMismatches: true,
-    fadeLowFrequency: false,
     qualityOpacity: OPAQUE_MISMATCHES,
     showSoftClips: false,
     basesField: undefined,

@@ -65,7 +65,7 @@ export async function runCoveragePipeline({
   interbaseArrays,
   gapArrays,
   showCoverage,
-  fadeLowFrequency = false,
+  minSupportingReads,
   interbaseIndicators,
   junctions = true,
   modCoverage,
@@ -88,8 +88,8 @@ export async function runCoveragePipeline({
   interbaseArrays: Parameters<typeof computeFrequenciesAndThresholds>[1]
   gapArrays: Parameters<typeof computeFrequenciesAndThresholds>[2]
   showCoverage: boolean
-  // `pileup.fadeLowFrequency`: the depth ramp in place of the read-count floor
-  fadeLowFrequency?: boolean
+  // The read-count floor's minimum (`RenderAlignmentDataArgs.minSupportingReads`)
+  minSupportingReads?: number
   interbaseIndicators?: InterbaseIndicatorRule
   // The junctions, which draw over the band or in a strip of their
   // own without it; see `RenderAlignmentDataArgs.junctions`
@@ -124,7 +124,7 @@ export async function runCoveragePipeline({
       gapArrays,
       coverage.depths,
       coverage.startPos,
-      fadeLowFrequency,
+      minSupportingReads,
     )
 
   // The coverage band — histogram, SNP/interbase/mod segments, and the per-bp

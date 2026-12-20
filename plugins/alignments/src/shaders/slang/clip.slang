@@ -29,7 +29,7 @@ ColorVsOut vs_main(Instance inst, uint vid : SV_VertexID) {
 
   // Sub-pixel alpha: at <1 px/bp, thinly-supported clip boundaries fade out.
   // Mirrors the Canvas2D clip mark.
-  float alpha = frequencyFade(u.pxPerBp, inst.frequency, u);
+  float alpha = frequencyFadeGate(u.pxPerBp, inst.frequency);
   if (alpha <= 0.0) { return discardVertex(); }
 
   float clipCx = bpToClipX(inst.position, u);

@@ -64,13 +64,12 @@ const DATA: InterbaseUploadData = {
   numHardclips: 1,
 }
 
-function state(fadeLowFrequency = true): RenderState {
+function state(): RenderState {
   return {
     scrollTop: 0,
     featureHeight: FEATURE_HEIGHT,
     featureSpacing: 0,
     canvasHeight: 1000,
-    fadeLowFrequency,
     qualityOpacity: OPAQUE_MISMATCHES,
     showMismatches: true,
     pileupTopOffset: 0,
@@ -118,17 +117,12 @@ function drawnRect(index: number, reversed: boolean) {
 // The pipeline's two slots, in `hitTestCigarItem`'s order: a large insertion's
 // box outranks a mismatch, a small one's bar loses to it, and between them they
 // answer for every insertion exactly once. The slot is the candidate set.
-function hitAt(
-  canvasX: number,
-  row: number,
-  reversed: boolean,
-  fadeLowFrequency = true,
-) {
+function hitAt(canvasX: number, row: number, reversed: boolean) {
   const at = (size: 'large' | 'small') =>
     INSERTION_MARK.hitNearest!(
       DATA,
       block(reversed),
-      state(fadeLowFrequency),
+      state(),
       canvasX,
       row * FEATURE_HEIGHT + 1,
       insertionsOfSize(DATA, size, 1 / BP_PER_PX),
@@ -216,9 +210,4 @@ test('an insertion below the frequency threshold is drawn and not hittable', () 
   const rect = drawnRect(2, false)!
   expect(rect).toBeDefined()
   expect(hitAt(rect.x + rect.w / 2, 2, false)).toBeUndefined()
-})
-
-test('under the read-count floor it answers nothing either', () => {
-  const rect = drawnRect(2, false)!
-  expect(hitAt(rect.x + rect.w / 2, 2, false, false)).toBeUndefined()
 })

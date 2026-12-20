@@ -1,4 +1,3 @@
-import { featureFrequencyThreshold } from '../LinearAlignmentsDisplay/constants.ts'
 import {
   GAP_DELETION,
   GAP_SKIP,
@@ -133,35 +132,6 @@ describe('computeFrequenciesAndThresholds (gap frequencies)', () => {
     expect(freqs[0]).toBe(0)
     expect(freqs[21]).toBe(0)
     expect(freqs[1]).toBe(Math.round((20 / 40) * 255))
-  })
-})
-
-describe('featureFrequencyThreshold', () => {
-  it('returns 0.8 for shallow coverage (depth < 10)', () => {
-    expect(featureFrequencyThreshold(0)).toBe(0.8)
-    expect(featureFrequencyThreshold(5)).toBe(0.8)
-    expect(featureFrequencyThreshold(9)).toBe(0.8)
-  })
-
-  it('returns 0.3 for deep coverage (depth >= 30)', () => {
-    expect(featureFrequencyThreshold(30)).toBe(0.3)
-    expect(featureFrequencyThreshold(100)).toBe(0.3)
-    expect(featureFrequencyThreshold(1000)).toBe(0.3)
-  })
-
-  it('interpolates between 0.8 and 0.3 for depth 10-30', () => {
-    expect(featureFrequencyThreshold(20)).toBeCloseTo(0.55, 5)
-    expect(featureFrequencyThreshold(10)).toBeCloseTo(0.8, 5)
-    expect(featureFrequencyThreshold(30)).toBeCloseTo(0.3, 5)
-  })
-
-  it('is monotonically decreasing', () => {
-    let prev = featureFrequencyThreshold(0)
-    for (let d = 1; d <= 50; d++) {
-      const curr = featureFrequencyThreshold(d)
-      expect(curr).toBeLessThanOrEqual(prev)
-      prev = curr
-    }
   })
 })
 
@@ -348,11 +318,11 @@ describe('a mismatch outside the coverage window', () => {
   })
 })
 
-// The read-count floor (the default) against the depth ramp that
-// `pileup.fadeLowFrequency` restores, at the edges the ruling named: `count`
-// reads carry a mismatch at one base of `depth`.
-describe('the read-count floor and the depth ramp', () => {
-  function byteAt(count: number, depth: number, fadeLowFrequency?: boolean) {
+// The read-count floor at the edges the ruling named: `count` reads carry a
+// mismatch at one base of `depth`. A display may lower the minimum count, as
+// the synteny display does to 1 for its depth-1 alignments.
+describe('the read-count floor', () => {
+  function byteAt(count: number, depth: number, minSupportingReads?: number) {
     return computeFrequenciesAndThresholds(
       {
         mismatchPositions: new Uint32Array(count).fill(1005),
@@ -365,25 +335,27 @@ describe('the read-count floor and the depth ramp', () => {
       { gapPositions: new Uint32Array(0), gapTypes: new Uint8Array(0) },
       new Float32Array(10).fill(depth),
       1000,
-      fadeLowFrequency,
+      minSupportingReads,
     ).mismatchFrequencies[0]!
   }
   const byte = (count: number, depth: number) =>
     Math.round((count / depth) * 255)
 
+  // The old depth ramp (80% under 10x, 30% from 30x) kept only the last of
+  // these and 1 of 1.
   it.each([
-    // count, depth, floor keeps it, ramp keeps it
-    ['1 read at 4x fails the count', 1, 4, false, false],
-    ['2 reads at 8x clear the floor, under the ramp’s 80%', 2, 8, true, false],
-    ['a het at 10x clears the floor, under the ramp’s 80%', 5, 10, true, false],
-    ['a singleton at 500x fails both', 1, 500, false, false],
-    ['a hom at 40x clears both', 40, 40, true, true],
-  ])('%s', (_, count, depth, floor, ramp) => {
-    expect(byteAt(count, depth)).toBe(floor ? byte(count, depth) : 0)
-    expect(byteAt(count, depth, true)).toBe(ramp ? byte(count, depth) : 0)
+    ['1 read at 4x fails the count', 1, 4, false],
+    ['2 reads at 8x clear it, exactly 25%', 2, 8, true],
+    ['3 reads at 13x fall under 25%', 3, 13, false],
+    ['a het at 10x clears it', 5, 10, true],
+    ['a singleton at 500x fails it', 1, 500, false],
+    ['a hom at 40x clears it', 40, 40, true],
+    ['1 read at 1x fails the count', 1, 1, false],
+  ])('%s', (_, count, depth, kept) => {
+    expect(byteAt(count, depth)).toBe(kept ? byte(count, depth) : 0)
   })
 
-  it('keeps a het at every depth from 4x under the floor', () => {
+  it('keeps a het at every depth from 4x', () => {
     for (let depth = 4; depth <= 200; depth += 2) {
       expect(byteAt(depth / 2, depth)).toBeGreaterThan(0)
     }
@@ -394,6 +366,12 @@ describe('the read-count floor and the depth ramp', () => {
     expect(byteAt(2, 500)).toBe(0)
     // 2 of 6 is 33%: clears both halves of the floor
     expect(byteAt(2, 6)).toBe(byte(2, 6))
+  })
+
+  it('takes a lower minimum count where a display sets one', () => {
+    expect(byteAt(1, 1, 1)).toBe(255)
+    // the share still applies: 1 of 5 is 20%
+    expect(byteAt(1, 5, 1)).toBe(0)
   })
 
   it('judges an insertion by the same floor', () => {

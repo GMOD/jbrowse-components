@@ -75,7 +75,7 @@ defaults are the generated config reference's.
 | A per-channel `legend.show` | The key merges sections across channels, so a channel's switch cannot say which rows it hides; the section ✕ hides one for the sitting |
 | `legend.labels` | `labels` is a boolean on `axis` and a text layer on `sashimi` |
 | `size` for a link's width, `legend.descending` as a `sort` | Above |
-| Cutting `fadeLowFrequency`, or `maxLayoutHeight` as an engine constant | The first fades by a fact about the data; deep-coverage users write the second |
+| `maxLayoutHeight` as an engine constant | Deep-coverage users write it. Cutting `fadeLowFrequency` was declined here too, and ADR-300 cut it: the read-count floor is how the pileup draws |
 | `mark: 'arc' \| 'rule'` | ADR-238 settled `link` with `interpolate`; `arc` is Vega-Lite's pie wedge |
 | `pileup.showOutline` | It repaints a fixed 1 px edge no width could set; the outline follows `unit` |
 | The mismatch fade's `scale.clamp` | A wider `domainMin`/`domainMax` draws the same line |

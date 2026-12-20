@@ -141,8 +141,8 @@ export const baseLinearAlignmentsDisplayConfigSchema = ConfigurationSchema(
      * The coverage histogram band: `show`, `height` (default 45),
      * `encoding.y`, its depth axis, and the `interbase` and `alleles` layers,
      * each with a `show` and a `filter`; `alleles.filter` floors each allele
-     * segment's share of its position's depth, distinct from
-     * `pileup.fadeLowFrequency`. The read cloud's insert-size axis is a fixed
+     * segment's share of its position's depth, distinct from the pileup's
+     * read-count floor. The read cloud's insert-size axis is a fixed
      * log scale no setting reaches.
      */
     coverage: coverageBandConfigSchema,

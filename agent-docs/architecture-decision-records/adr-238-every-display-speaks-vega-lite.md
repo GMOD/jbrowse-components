@@ -144,7 +144,7 @@ over a maze of booleans and flags, with speed the one extra constraint.
 | `tooltip` as `encoding.tooltip` | A channel cannot turn off, `null` resetting it |
 | Respelling `reverse`, `pos` or `unit` for appearing under two parents | Each parent's meaning is closed and distinct; `pos` is a 0-based locus as a region's `start` is |
 | `height: { mode, max }` for `heightMode` and `growMaxHeight` | `height` is a v4 number every writer sets, and a sibling `growMaxHeight` survives a mode switch |
-| `render.antialias` for `pileup.fadeLowFrequency` | It fades by the share of reads carrying a mark, a fact about the data |
+| `render.antialias` for `pileup.fadeLowFrequency` | It fades by the share of reads carrying a mark, a fact about the data. The slot itself went in ADR-300: the read-count floor is how the pileup draws |
 
 ## Consequences
 

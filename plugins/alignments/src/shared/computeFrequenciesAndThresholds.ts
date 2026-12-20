@@ -1,13 +1,16 @@
 import { interbaseDepthAt } from '@jbrowse/alignments-core'
 
-import { isSignificantFrequency } from '../LinearAlignmentsDisplay/constants.ts'
+import {
+  MIN_SUPPORTING_READS,
+  passesReadCountFloor,
+} from '../LinearAlignmentsDisplay/constants.ts'
 import { GAP_DELETION } from '../shaders/slang/gap.consts.generated.ts'
 
 // A mismatch's depth: the depth at its base, or, for one outside the window
 // (extraction widens the window a base left for skips, so a mismatch one base
 // left of it is shipped), at the window's nearest base, as an interbase event
 // or a deletion left of the window is measured at its first base. An empty
-// window has no depth to borrow; 1 keeps a stray mismatch there drawn.
+// window has no depth to borrow, so it measures one at depth 1.
 function mismatchDepthAt(coverageDepths: Float32Array, offset: number) {
   const last = coverageDepths.length - 1
   return last < 0
@@ -31,9 +34,8 @@ MISMATCH_LANE[84] = 3 // T
 MISMATCH_LANE[78] = 4 // N
 const MISMATCH_LANES = 5
 
-// Per-mismatch base count / total depth at that position, zeroed where the
-// mark is not significant (`isSignificantFrequency`: the read-count floor, or
-// with `fadeLowFrequency` the depth ramp). Drives the shader fade for
+// Per-mismatch base count / total depth at that position, zeroed under the
+// read-count floor (`passesReadCountFloor`). Drives the shader fade for
 // low-frequency SNPs at large bpPerPx. The test runs here, where the count is
 // in hand, rather than over the bytes afterwards: a byte is the count over the
 // depth rounded to 1/255, which at 500x cannot tell one read from two.
@@ -51,7 +53,7 @@ export function computeMismatchFrequencies(
   mismatchBases: Uint8Array,
   coverageDepths: Float32Array,
   coverageStartPos: number,
-  fadeLowFrequency = false,
+  minSupportingReads = MIN_SUPPORTING_READS,
 ) {
   const n = mismatchPositions.length
   const frequencies = new Uint8Array(n)
@@ -91,17 +93,8 @@ export function computeMismatchFrequencies(
         ? counts[(offset - base) * MISMATCH_LANES + lane]!
         : (rare?.get(pos * 256 + mismatchBases[i]!) ?? 1)
     const depth = mismatchDepthAt(coverageDepths, offset)
-    const byte = Math.min(
-      255,
-      Math.round((depth > 0 ? count / depth : 0) * 255),
-    )
-    frequencies[i] = isSignificantFrequency(
-      count,
-      depth,
-      byte,
-      fadeLowFrequency,
-    )
-      ? byte
+    frequencies[i] = passesReadCountFloor(count, depth, minSupportingReads)
+      ? Math.min(255, Math.round((depth > 0 ? count / depth : 0) * 255))
       : 0
   }
   return frequencies
@@ -171,11 +164,10 @@ function interbaseDepths(
 }
 
 // Per-position, per-type count / depth, against a depth per position
-// (`pointDepths`), zeroed where not significant, as the mismatches are. Serves insertions, softclips, hardclips (point features),
-// and gap start positions. Depth basis is
-// interbaseDepthAt (deeper of the two flanking bins); a zero-depth position
-// falls back to 1 so a stray event there reads as full frequency rather than
-// dividing by zero.
+// (`pointDepths`), zeroed under the read-count floor as the mismatches are.
+// Serves insertions, softclips, hardclips (point features), and gap start
+// positions. Depth basis is interbaseDepthAt (deeper of the two flanking bins);
+// a zero-depth position falls back to 1 rather than dividing by zero.
 //
 // `types` separates the kinds sharing a bp, the way MISMATCH_LANES separates
 // bases. An SV breakpoint puts insertions and clips on the same base, and one
@@ -193,7 +185,7 @@ function frequenciesOver(
   pointDepths: Float32Array,
   coverageStartPos: number,
   windowLength: number,
-  fadeLowFrequency: boolean,
+  minSupportingReads: number,
   types?: Uint8Array,
 ) {
   const n = positions.length
@@ -227,14 +219,8 @@ function frequenciesOver(
       offset >= 0 && offset < windowLength
         ? counts[(offset - base) * lanes + lane]!
         : (rare?.get(pos * 256 + lane) ?? 1)
-    const byte = Math.min(255, Math.round((count / depth) * 255))
-    frequencies[i] = isSignificantFrequency(
-      count,
-      depth,
-      byte,
-      fadeLowFrequency,
-    )
-      ? byte
+    frequencies[i] = passesReadCountFloor(count, depth, minSupportingReads)
+      ? Math.min(255, Math.round((count / depth) * 255))
       : 0
   }
   return frequencies
@@ -290,7 +276,7 @@ function deletionStartFrequencies(
   gapTypes: Uint8Array,
   depths: Float32Array,
   coverageStartPos: number,
-  fadeLowFrequency: boolean,
+  minSupportingReads: number,
 ) {
   const numGaps = gapPositions.length / 2
   let numDeletions = 0
@@ -318,7 +304,7 @@ function deletionStartFrequencies(
     deletionDepths(starts, ends, depths, coverageStartPos),
     coverageStartPos,
     depths.length,
-    fadeLowFrequency,
+    minSupportingReads,
   )
   const frequencies = new Uint8Array(numGaps)
   for (let k = 0; k < numDeletions; k++) {
@@ -336,7 +322,7 @@ export function computeFrequenciesAndThresholds(
   gapArrays: { gapPositions: Uint32Array; gapTypes: Uint8Array },
   depths: Float32Array,
   coverageStartPos: number,
-  fadeLowFrequency = false,
+  minSupportingReads = MIN_SUPPORTING_READS,
 ) {
   return {
     mismatchFrequencies: computeMismatchFrequencies(
@@ -344,7 +330,7 @@ export function computeFrequenciesAndThresholds(
       mismatchArrays.mismatchBases,
       depths,
       coverageStartPos,
-      fadeLowFrequency,
+      minSupportingReads,
     ),
     interbaseFrequencies: frequenciesOver(
       interbaseArrays.interbasePositions,
@@ -355,7 +341,7 @@ export function computeFrequenciesAndThresholds(
       ),
       coverageStartPos,
       depths.length,
-      fadeLowFrequency,
+      minSupportingReads,
       interbaseArrays.interbaseTypes,
     ),
     gapFrequencies: deletionStartFrequencies(
@@ -363,7 +349,7 @@ export function computeFrequenciesAndThresholds(
       gapArrays.gapTypes,
       depths,
       coverageStartPos,
-      fadeLowFrequency,
+      minSupportingReads,
     ),
   }
 }

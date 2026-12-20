@@ -108,6 +108,16 @@ function stateModelFactory(schema: LGVSyntenyDisplayConfigModel) {
       get featureNoun() {
         return 'feature'
       },
+
+      /**
+       * #getter
+       * A row is a genome alignment, so one of them carrying a mark is the
+       * whole answer at depth 1; the reads pileup's two-read floor would drop
+       * every mark a single alignment draws.
+       */
+      get minSupportingReads() {
+        return 1
+      },
     }))
     .views(self => ({
       /**

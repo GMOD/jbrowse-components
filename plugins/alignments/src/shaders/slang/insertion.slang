@@ -44,7 +44,7 @@ ColorVsOut vs_main(Instance inst, uint vid : SV_VertexID) {
   // Long insertions draw as a fixed marker and never frequency-fade. They do
   // still fade by size — see insertionSizeAlpha, which is the gate that answers
   // "is this resolvable at this zoom" rather than "is this site rare".
-  float alpha = (isLong ? 1.0 : frequencyFade(pxPerBp * pxPerBp, inst.frequency, u))
+  float alpha = (isLong ? 1.0 : frequencyFadeGate(pxPerBp * pxPerBp, inst.frequency))
     * insertionSizeAlpha(inst.length, pxPerBp);
   if (alpha <= 0.0) { return discardVertex(); }
 

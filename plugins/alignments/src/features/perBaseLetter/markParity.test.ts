@@ -70,17 +70,16 @@ const qualityOpacityOf = (fade: boolean) =>
 function shaderAlpha(
   instance: { frequency: number; qual: number },
   fadeByQuality: boolean,
-  fadeLowFrequency: boolean,
 ) {
   const { zero, slope, min, max } = qualityOpacityOf(fadeByQuality)
   return (
-    frequencyFadeGate(PX_PER_BP, instance.frequency, fadeLowFrequency) *
+    frequencyFadeGate(PX_PER_BP, instance.frequency) *
     qualityFade(instance.qual, zero, slope, min, max)
   )
 }
 
-// The fills the painter set, under the same two settings.
-function paintedFills(fadeByQuality: boolean, fadeLowFrequency: boolean) {
+// The fills the painter set, under the same setting.
+function paintedFills(fadeByQuality: boolean) {
   const { ctx, calls } = recordingContext()
   PER_BASE_LETTER_MARK.paintBlock(
     ctx,
@@ -89,33 +88,27 @@ function paintedFills(fadeByQuality: boolean, fadeLowFrequency: boolean) {
     makeTestRenderState({
       basesField: 'base',
       qualityOpacity: qualityOpacityOf(fadeByQuality),
-      fadeLowFrequency,
     }),
   )
   return calls.map(c => c.fillStyle)
 }
 
 // The mark paints every base opaque whatever the settings, so what the shader
-// has to reproduce is that — under both advanced fades, which is the
-// combination the packer's zero default failed.
+// has to reproduce is that — with the quality fade on too, which is the
+// setting the packer's zero default failed.
 test.each([
-  ['both fades off', false, false],
-  ['frequency filtering on', false, true],
-  ['fade by base quality on', true, false],
-  ['both on', true, true],
-])(
-  'the shader resolves the painted alpha with %s',
-  (_name, fadeByQuality, fadeLowFrequency) => {
-    const fills = paintedFills(fadeByQuality, fadeLowFrequency)
-    expect(fills).toHaveLength(DATA.perBaseLetterYs.length)
-    for (const fill of fills) {
-      expect(fill).toMatch(/^rgb\(/)
-    }
-    for (const instance of instances()) {
-      expect(shaderAlpha(instance, fadeByQuality, fadeLowFrequency)).toBe(1)
-    }
-  },
-)
+  ['the quality fade off', false],
+  ['fade by base quality on', true],
+])('the shader resolves the painted alpha with %s', (_name, fadeByQuality) => {
+  const fills = paintedFills(fadeByQuality)
+  expect(fills).toHaveLength(DATA.perBaseLetterYs.length)
+  for (const fill of fills) {
+    expect(fill).toMatch(/^rgb\(/)
+  }
+  for (const instance of instances()) {
+    expect(shaderAlpha(instance, fadeByQuality)).toBe(1)
+  }
+})
 
 test('every instance is the base the mark declares', () => {
   for (const [i, instance] of instances().entries()) {

@@ -103,6 +103,7 @@ import {
   requireReadsConf,
 } from './configSlotViews.ts'
 import { connectionKeyViews } from './connectionKeyViews.ts'
+import { MIN_SUPPORTING_READS } from './constants.ts'
 import { bandPlotViews, shownGroupCoverage } from './coverageScaleViews.ts'
 import { filterFieldInEffect, layersInEffect } from './dialogs/layerFilters.ts'
 import { exportPileupCut } from './exportPileupCut.ts'
@@ -856,6 +857,18 @@ function stateModelFactory(
 
         /**
          * #getter
+         * The fewest rows that must carry a sub-pixel mark for it to draw as
+         * signal (`passesReadCountFloor`). Overridable: a row here is a read,
+         * and one read's mark is an error until a second agrees, but
+         * LGVSyntenyDisplay's rows are genome alignments, depth 1, where one
+         * is the whole answer.
+         */
+        get minSupportingReads(): number {
+          return MIN_SUPPORTING_READS
+        },
+
+        /**
+         * #getter
          * Everything the right-click's hit test resolved — the block, the
          * clicked column and whichever mark answered. See `ContextMenuHit`.
          */
@@ -1139,7 +1152,6 @@ function stateModelFactory(
               ...self.coverageScaleState,
             },
             showMismatches: self.showMismatches,
-            fadeLowFrequency: self.fadeLowFrequency,
             qualityOpacity: self.mismatchQualityOpacity,
             showSoftClips: self.showSoftClips,
             basesField: self.baseLayer?.field,

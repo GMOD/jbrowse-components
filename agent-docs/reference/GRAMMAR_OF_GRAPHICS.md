@@ -146,11 +146,11 @@ Declined: track- or view-level facets, and a free y per section.
   shapes compile from hand-written Slang (ADR-095); `opacity` also breaks the
   Canvas2D painters' color batching. The alignments quality fade is
   `pileup.mismatches.encoding.opacity` over `baseQuality` (ADR-240), whose
-  linear scale folds into four uniforms of mismatch.slang;
-  `pileup.fadeLowFrequency` stays a boolean, since the worker's read counts
-  and the zoom decide a mark's ink, not a scale
-  ([ADR-299](../architecture-decision-records/adr-299-a-read-count-floor-decides-a-sub-pixel-mark.md)). `encoding.size` maps a width through the
-  `size` lane on the link alone
+  linear scale folds into four uniforms of mismatch.slang. A sub-pixel mark's
+  low-frequency fade has no setting: a read-count floor in the worker decides
+  it, not a scale
+  ([ADR-300](../architecture-decision-records/adr-300-a-read-count-floor-decides-a-sub-pixel-mark.md)).
+  `encoding.size` maps a width through the `size` lane on the link alone
   ([ADR-163](../architecture-decision-records/adr-163-a-link-is-a-mark-and-the-arc-plugin-is-gone.md)).
   An area mark waits on `y2`; the line is a mark
   ([ADR-184](../architecture-decision-records/adr-184-a-line-is-a-mark.md)).

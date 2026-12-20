@@ -475,7 +475,7 @@ function walk(
       }
     }
     if (frequencyFades) {
-      alpha *= frequencyFade(state, frequencyBase, freqs![i]!)
+      alpha *= frequencyFade(frequencyBase, freqs![i]!)
     }
     if (!(alpha > 0)) {
       continue

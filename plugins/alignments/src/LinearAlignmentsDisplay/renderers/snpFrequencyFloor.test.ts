@@ -19,8 +19,8 @@ import type { AlignmentsSources } from './rendererTypes.ts'
 /**
  * The coverage band's allele-fraction floor. At depth 500 every sequencing
  * error paints a sliver, so without one the bars carry a permanent rainbow —
- * the pileup fades sub-threshold marks through `featureFrequencyThreshold` and
- * the band applied nothing.
+ * the pileup drops sub-floor marks through its read-count floor and the band
+ * applied nothing.
  *
  * The rule is per SEGMENT and tests `segHeight`, which IS that allele's share
  * of the position's depth, so the setting needs no conversion. Both backends

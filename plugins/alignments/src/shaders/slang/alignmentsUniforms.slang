@@ -6,10 +6,10 @@
 // shaders read them with `unpackRGBA(u.colorX).xyz` (see colorPack.slang).
 // See hic/canvas/multi-synteny for the same pattern on the CPU side
 // (cssColorToABGR).
-// The sub-pixel frequency lerp is a pure scalar decision both backends must
+// The sub-pixel frequency gate is a pure scalar decision both backends must
 // make identically; rendererTypes.ts imports the generated twin rather than
 // re-deriving it (adr-051).
-//! js-export: frequencyAlpha, frequencyFadeGate, sizeAlpha, linkedReadColorSlot
+//! js-export: frequencyFadeGate, sizeAlpha, linkedReadColorSlot
 //! js-skip: expandMinWidthX — the clip-space half of this plugin's 1 CSS px floor; the px core it wraps is hpmath's expandToMinWidthLeftPx and RightPx, which coverageBar.slang exports into @jbrowse/alignments-core and fillSpanRect (this pass's Canvas2D twin) places its edges with
 module alignmentsUniforms;
 
@@ -58,9 +58,6 @@ public struct Uniforms {
   // Flags (ints / float-as-bool)
   public int chainMode;
   public int showStroke;
-  // `pileup.fadeLowFrequency`: 1 = the depth ramp's lerp; 0 = the step on the
-  // read-count floor (default). See frequencyFadeGate.
-  public int fadeLowFrequency;
   // `pileup.mismatches.encoding.opacity` as mismatch.slang's `qualityFade`
   // reads it (`QualityOpacity` in TS).
   public float qualityOpacityZero;
@@ -235,32 +232,21 @@ public float2 pileupCellX(uint bp, Uniforms u) {
 // an implementation detail of that snap, and every caller reads the 0 instead.
 static const float MIN_VISIBLE_ALPHA = 0.00392156862745098; // 1/255
 
-// Sub-pixel alpha blend: lerp between `base` and 1.0 using per-site frequency.
-// The depth ramp's alpha, which `pileup.fadeLowFrequency` restores; the
-// default is the step in `frequencyFadeGate`. The single definition of that
-// lerp for both backends; `alphaShaderParity.test.ts` holds its endpoints.
-// Nothing on the CPU side imports it directly — it arrives there inside the
-// generated `frequencyFadeGate`, which is the decision callers want.
-public float frequencyAlpha(float base, float freq) {
-  return base + freq * (1.0 - base);
-}
-
-// The whole low-frequency fade gate for one instance: skips instances already
-// covering a full pixel, and otherwise takes the worker's significance verdict.
-// `freq` arrives zeroed where the mark is not significant — under the read-count
-// floor by default, under the depth ramp with `fadeLowFrequency` — so:
-//
-// - Default: a step. A significant mark is opaque, the rest sit at `base`. The
-//   rows painting a mark are already its read count, so a lerp on frequency on
-//   top of them counted it twice: ink went as count²/depth, and a het at 40x
-//   drew a quarter of a hom's.
-// - `fadeLowFrequency`: today's lerp, `frequencyAlpha`, on the ramp-zeroed
-//   frequency.
+// The whole low-frequency fade gate for one instance: a step on the worker's
+// significance verdict. `freq` arrives zeroed where the mark has fewer than its
+// display's minimum supporting reads or under 25% of the depth
+// (`passesReadCountFloor`), so a mark with any frequency left is opaque and the
+// rest sit at `base`, the sub-pixel floor. An instance already covering a full
+// pixel is opaque either way. The step, not a lerp on frequency: the rows
+// painting a mark already are its read count, and a lerp on top counted it
+// twice, so ink went as count²/depth and a het at 40x drew a quarter of a
+// hom's (ADR-300).
 //
 // Passes supply `base` from their own geometry — a bare on-screen width for a
-// point event (mismatch and clip pass pxPerBp), its SQUARE for an indel, which
-// fades narrow features faster. Squaring can't change the sub-pixel test, since
-// base < 1.0 ⟺ sqrt(base) < 1.0 for non-negative values.
+// point event (mismatch and clip pass pxPerBp), its SQUARE for an indel, so a
+// narrow indel under the floor is fainter than a mismatch at the same zoom.
+// Squaring can't change the sub-pixel test, since base < 1.0 ⟺ sqrt(base) <
+// 1.0 for non-negative values.
 //
 // WHICH width an indel squares is the pass's own answer, and the two differ. An
 // insertion consumes no reference span, so it squares pxPerBp; a deletion HAS
@@ -268,26 +254,13 @@ public float frequencyAlpha(float base, float freq) {
 // twin squares the same quantity.
 //
 // Every fading pass must go through this rather than reassembling the gate
-// locally — a hand-rolled copy is how the clip pass once silently lost its
-// toggle. `frequencyFade()` in rendererTypes.ts calls the generated twin of
-// this, adding the two things that are the CPU side's alone: reading the
-// setting off the render state, and normalizing the worker's frequency byte.
-//
-// Split from the Uniforms wrapper below only so it can be `//! js-export`ed —
-// the wrapper takes the whole uniform block, which the scalar twin emitter
-// cannot carry across, and the GATE is the part both backends need.
-public float frequencyFadeGate(float base, float freq, bool fadeLowFrequency) {
+// locally. `frequencyFade()` in rendererTypes.ts calls the generated twin of
+// this, adding the CPU side's normalizing of the worker's frequency byte.
+public float frequencyFadeGate(float base, float freq) {
   if (base >= 1.0) {
     return 1.0;
   }
-  if (fadeLowFrequency) {
-    return frequencyAlpha(base, freq);
-  }
   return freq > 0.0 ? 1.0 : base;
-}
-
-public float frequencyFade(float base, float freq, Uniforms u) {
-  return frequencyFadeGate(base, freq, u.fadeLowFrequency != 0);
 }
 
 // How much of an indel marker this zoom has earned, from its own on-screen
@@ -295,15 +268,15 @@ public float frequencyFade(float base, float freq, Uniforms u) {
 //
 // The two gates answer different questions and neither substitutes. Frequency
 // asks "is this site rare", and it structurally cannot bound an indel drawn in
-// bulk: a site carried by every read at that depth is significant under
-// either test, so the gate returns 1 however sub-pixel `base` is. A synteny alignment
-// has depth 1, so every indel it carries has frequency 1 — which is how a
+// bulk: a site carried by every alignment there is significant, so the gate
+// returns 1 however sub-pixel `base` is. A synteny alignment has depth 1, so
+// every indel it carries has frequency 1 — which is how a
 // whole-genome chain drawn at megabase scale covered its own alignment in
 // full-opacity ticks.
 //
 // Indels only. A mismatch is a point event whose whole value is being visible
 // when a screen holds more bases than pixels — a SNP column carried by every
-// read must stay opaque there, which is exactly what the frequency lerp is for.
+// read must stay opaque there, which is exactly what the frequency gate is for.
 // An indel at that zoom is noise, and a big one still survives on its own span.
 //
 // Snaps to 0 below one 8-bit alpha step so each pass's existing `alpha <= 0`

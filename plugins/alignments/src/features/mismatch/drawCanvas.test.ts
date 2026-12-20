@@ -26,7 +26,6 @@ function baseState(overrides: Partial<RenderState> = {}): RenderState {
     featureSpacing: 0,
     coverage: TEST_COVERAGE,
     showMismatches: true,
-    fadeLowFrequency: false,
     qualityOpacity: OPAQUE_MISMATCHES,
     showSoftClips: false,
     basesField: undefined,

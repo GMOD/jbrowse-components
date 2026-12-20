@@ -34,7 +34,6 @@ export interface DisplayRenderState {
   // the band is off, so nothing re-derives the gate from a flag beside it.
   coverage: CoverageBandSettings
   showMismatches: boolean
-  fadeLowFrequency: boolean
   qualityOpacity: QualityOpacity
   showSoftClips: boolean
   // The field `pileup.bases` paints, undefined while no per-base layer draws.
@@ -207,34 +206,26 @@ export function shouldOutlineReads(state: RenderState) {
   )
 }
 
-// The whole low-frequency fade gate for one feature: skips features that
-// already cover a full pixel, steps (default) or lerps (`fadeLowFrequency`,
-// the depth ramp) on the worker's thresholded byte, and normalizes that byte. Callers pass `base` from their
+// The whole low-frequency fade gate for one feature: opaque when the feature
+// already covers a full pixel or the worker kept its frequency byte, the
+// sub-pixel floor `base` when it zeroed it. Callers pass `base` from their
 // geometry: `pxPerBp` for 1bp marks (mismatch, clip), `pxPerBp²` for the 1bp
-// insertion point-marker (squared so a narrow insertion fades faster than a
-// mismatch at the same zoom), and `widthPx²` for the multi-bp gap deletion — its
-// OWN on-screen span squared, NOT `pxPerBp²`, so a wide deletion stays opaque
-// when zoomed out instead of fading like a single base. Both the GPU
-// (gap.slang) and Canvas2D (the gap mark) pass `widthPx²`; keep them together.
-// Squaring only changes the ramp's fade *rate*: a feature is sub-pixel exactly when
-// base < 1, i.e. when the underlying width (`pxPerBp` for marks/insertions,
-// `widthPx` for deletions) is < 1, so the gate fires on the same features.
+// insertion point-marker (squared so a narrow insertion under the floor is
+// fainter than a mismatch at the same zoom), and `widthPx²` for the multi-bp
+// gap deletion — its OWN on-screen span squared, NOT `pxPerBp²`, so a wide
+// deletion stays opaque when zoomed out instead of fading like a single base.
+// Both the GPU (gap.slang) and Canvas2D (the gap mark) pass `widthPx²`; keep
+// them together. A feature is sub-pixel exactly when base < 1, squared or not.
 //
 // Every fading pass must go through this rather than reassembling the gate
-// locally: hand-rolled copies are how the clip pass once silently lost its
-// toggle check and how the softclip-base pass fed 0 into the lerp (0 fades to nothing,
-// it doesn't mean "opaque").
+// locally: a hand-rolled copy is how the softclip-base pass once fed 0 in
+// (0 drops to the floor, it doesn't mean "opaque").
 //
 // The gate itself is `frequencyFadeGate`, generated from
-// alignmentsUniforms.slang — so is the lerp inside it — leaving this function
-// with the two things that are genuinely the CPU side's: reading the toggle off
-// the render state, and normalizing the frequency byte the worker packs.
-export function frequencyFade(
-  state: RenderState,
-  base: number,
-  frequencyByte: number,
-) {
-  return frequencyFadeGate(base, frequencyByte / 255, state.fadeLowFrequency)
+// alignmentsUniforms.slang, leaving this function the CPU side's one job:
+// normalizing the frequency byte the worker packs.
+export function frequencyFade(base: number, frequencyByte: number) {
+  return frequencyFadeGate(base, frequencyByte / 255)
 }
 
 // Width (CSS px) of one 1bp pileup cell for the Canvas2D "colored rect per base"

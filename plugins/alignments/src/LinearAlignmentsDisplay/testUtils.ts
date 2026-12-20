@@ -141,7 +141,6 @@ export function makeTestRenderState(
     featureHeight: 10,
     featureSpacing: 1,
     showMismatches: false,
-    fadeLowFrequency: false,
     qualityOpacity: OPAQUE_MISMATCHES,
     showSoftClips: false,
     basesField: undefined,

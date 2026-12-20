@@ -1,5 +1,6 @@
 import { insertionSizeAlpha } from '@jbrowse/alignments-core'
 
+import { frequencyFadeGate } from '../shaders/slang/alignmentsUniforms.js.generated.ts'
 import { sizeAlpha } from './renderers/rendererTypes.ts'
 
 // The indel size gate (alignmentsUniforms.slang `sizeAlpha`, and its insertion
@@ -51,11 +52,10 @@ test('the gate is monotonic in both length and zoom', () => {
 })
 
 test('frequency cannot substitute for it, which is why they multiply', () => {
-  // frequencyAlpha is `base + freq*(1 - base)`, so a site carried by every read
-  // at that depth returns 1 however sub-pixel `base` is. A synteny alignment
-  // has depth 1, so every indel it carries has frequency 1 -- the exact case
-  // the frequency gate is blind to, and the reason this one is separate.
-  const freqAlpha = (base: number, freq: number) => base + freq * (1 - base)
-  expect(freqAlpha(1e-8, 1)).toBe(1)
+  // A site carried by every alignment there is significant, so the frequency
+  // gate returns 1 however sub-pixel `base` is. A synteny alignment has depth
+  // 1, so every indel it carries has frequency 1 -- the exact case the
+  // frequency gate is blind to, and the reason this one is separate.
+  expect(frequencyFadeGate(1e-8, 1)).toBe(1)
   expect(insertionSizeAlpha(10, pxPerBp(3700))).toBe(0)
 })

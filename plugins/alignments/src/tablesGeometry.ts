@@ -204,10 +204,11 @@ let pileupDefaults: Instance<typeof pileupConfigSchema> | undefined
  * scale. `fade` is a mark's `fade` column, `length` its length in bp (a
  * deletion's `end - start`) and `quality` a mismatch's, 255 where the read
  * has none. A column may be a number, for one mark. `featureHeight` is
- * `readPitch.featureHeight`, `fadeLowFrequency` the display's
- * `pileup.fadeLowFrequency`, and `mismatchOpacity` its
- * `pileup.mismatches.encoding.opacity` as a config writes it; each of the
- * three takes the pileup config's default when left out.
+ * `readPitch.featureHeight` and `mismatchOpacity` the display's
+ * `pileup.mismatches.encoding.opacity` as a config writes it; each takes the
+ * pileup config's default when left out. A `fade` of 0 is a mark the worker
+ * zeroed under the read-count floor, which draws at the sub-pixel floor; any
+ * other is drawn as signal, opaque once the gate applies.
  *
  * - An insertion's `widthPx` is `insertionBarWidthPx`, and its `alpha`
  *   `insertionSizeAlpha` times, under `LONG_INSERTION_MIN_LENGTH`,
@@ -226,7 +227,6 @@ let pileupDefaults: Instance<typeof pileupConfigSchema> | undefined
 export function alignmentMarkAlpha({
   pxPerBp,
   featureHeight,
-  fadeLowFrequency,
   mismatchOpacity = {},
   insertions,
   deletions,
@@ -235,7 +235,6 @@ export function alignmentMarkAlpha({
 }: {
   pxPerBp: number
   featureHeight?: number
-  fadeLowFrequency?: boolean
   mismatchOpacity?: PileupMismatchesOpacitySnapshot
   insertions?: { length: MarkColumn; fade: MarkColumn }
   deletions?: {
@@ -257,8 +256,6 @@ export function alignmentMarkAlpha({
       `featureHeight is ${featureHeight}; it takes a finite number >= 0`,
     )
   }
-  const byFrequency: boolean =
-    fadeLowFrequency ?? readConfObject(pileupDefaults, 'fadeLowFrequency')
   const opacity = refusingUndeclaredKeys(() =>
     pileupMismatchesOpacityConfigSchema.create(
       typeof mismatchOpacity === 'string'
@@ -295,8 +292,6 @@ export function alignmentMarkAlpha({
     byQuality ? {} : { quality: QUAL_UNAVAILABLE },
   )
   const clip = markColumns('clips', clips, ['fade'])
-  const gate = (base: number, fade: number) =>
-    frequencyFadeGate(base, fade, byFrequency)
   const font = labelFont(height)
   const qualityFades = mis.quality.map(quality =>
     qualityFade(quality, zero, slope, min, max),
@@ -310,14 +305,17 @@ export function alignmentMarkAlpha({
         (length, i) =>
           insertionSizeAlpha(length, pxPerBp) *
           (length < LONG_INSERTION_MIN_LENGTH
-            ? gate(pxPerBp * pxPerBp, ins.fade[i]!)
+            ? frequencyFadeGate(pxPerBp * pxPerBp, ins.fade[i]!)
             : 1),
       ),
     },
     deletions: {
       alpha: del.length.map((length, i) => {
         const widthPx = length * pxPerBp
-        return sizeAlpha(widthPx) * gate(widthPx * widthPx, del.fade[i]!)
+        return (
+          sizeAlpha(widthPx) *
+          frequencyFadeGate(widthPx * widthPx, del.fade[i]!)
+        )
       }),
       labelAlpha: del.length.map((length, i) =>
         height >= MIN_HEIGHT_FOR_TEXT
@@ -329,13 +327,15 @@ export function alignmentMarkAlpha({
       ),
     },
     mismatches: {
-      alpha: mis.fade.map((fade, i) => qualityFades[i]! * gate(pxPerBp, fade)),
+      alpha: mis.fade.map(
+        (fade, i) => qualityFades[i]! * frequencyFadeGate(pxPerBp, fade),
+      ),
       letterAlpha: qualityFades.map(q =>
         q >= MIN_QUALITY_LETTER_OPACITY ? q : 0,
       ),
     },
     clips: {
-      alpha: clip.fade.map(fade => gate(pxPerBp, fade)),
+      alpha: clip.fade.map(fade => frequencyFadeGate(pxPerBp, fade)),
     },
   }
 }

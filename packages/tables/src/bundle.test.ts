@@ -320,7 +320,6 @@ test('the bundle fades a region’s marks as the engine does, at a host’s px p
   const args = {
     pxPerBp: 0.05,
     featureHeight: t.readPitch.featureHeight,
-    fadeLowFrequency: true,
     insertions: { length: t.insertions.length, fade: t.insertions.fade },
     deletions: {
       length: t.gaps.start

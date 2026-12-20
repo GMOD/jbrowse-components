@@ -222,7 +222,6 @@ function state(overrides: Partial<RenderState> = {}): RenderState {
     coverage: { ...TEST_COVERAGE, height: COV_H, domainMax: 9 },
     coverageYOffset: 0,
     showMismatches: true,
-    fadeLowFrequency: false,
     qualityOpacity: OPAQUE_MISMATCHES,
     // ON so the soft-clip-base cell layer (gated on this) is reachable; the
     // insertion layer rides showMismatches, already on.

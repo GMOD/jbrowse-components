@@ -53,13 +53,12 @@ const GAPS: GapUploadData = {
   gapFrequencies: new Uint8Array([255, 0, 255, 0]),
 }
 
-function state(showMismatches = true, fadeLowFrequency = true): RenderState {
+function state(showMismatches = true): RenderState {
   return {
     scrollTop: 0,
     featureHeight: FEATURE_HEIGHT,
     featureSpacing: 0,
     canvasHeight: 1000,
-    fadeLowFrequency,
     qualityOpacity: OPAQUE_MISMATCHES,
     showMismatches,
     pileupTopOffset: 0,
@@ -107,9 +106,8 @@ function hitTestGap(
   row: number,
   reversed: boolean,
   includeDeletions: boolean,
-  fadeLowFrequency: boolean,
 ) {
-  const s = state(includeDeletions, fadeLowFrequency)
+  const s = state(includeDeletions)
   const at = (mark: typeof SKIP_MARK) =>
     mark.hitNearest!(
       GAPS,
@@ -136,7 +134,7 @@ describe.each([false, true])('reversed: %s', reversed => {
     let hits = 0
     for (let row = 0; row < GAPS.gapYs.length; row++) {
       for (let x = 0; x <= BLOCK_WIDTH; x += 0.25) {
-        const hit = hitTestGap(x, row, reversed, true, true)
+        const hit = hitTestGap(x, row, reversed, true)
         if (hit) {
           hits++
           const rect = drawnRect(hit.index, reversed)
@@ -169,7 +167,6 @@ describe.each([false, true])('reversed: %s', reversed => {
       GAPS.gapYs[index]!,
       reversed,
       true,
-      true,
     )
     expect(hit?.index).toBe(index)
   })
@@ -180,13 +177,7 @@ describe.each([false, true])('reversed: %s', reversed => {
 // answer nothing, or a read that draws solid across it is unselectable there.
 test('a deletion below the frequency threshold is drawn and not hittable', () => {
   expect(drawnRect(3, false)).toBeDefined()
-  expect(hitTestGap(75.1, 3, false, true, true)).toBeUndefined()
-})
-
-// The same deletion under the read-count floor, the default: the worker zeroed
-// it there too, so it stays inert whichever test zeroed it.
-test('under the read-count floor it answers nothing either', () => {
-  expect(hitTestGap(75.1, 3, false, true, false)).toBeUndefined()
+  expect(hitTestGap(75.1, 3, false, true)).toBeUndefined()
 })
 
 // `showMismatches` off takes the deletion mark with it, and the hit test has to
@@ -195,6 +186,6 @@ test('an undrawn deletion mark answers nothing while introns still do', () => {
   const { ctx, calls } = recordingContext()
   SKIP_MARK.paintBlock(ctx, GAPS, block(false), state())
   expect(calls).toHaveLength(1)
-  expect(hitTestGap(50, 2, false, false, true)).toBeUndefined()
-  expect(hitTestGap(30, 1, false, false, true)?.type).toBe('skip')
+  expect(hitTestGap(50, 2, false, false)).toBeUndefined()
+  expect(hitTestGap(30, 1, false, false)?.type).toBe('skip')
 })

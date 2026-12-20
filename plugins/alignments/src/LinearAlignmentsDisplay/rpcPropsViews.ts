@@ -39,7 +39,7 @@ export interface RpcPropsHost {
   pinnedInsertSizeBand: InsertSizeBand | undefined
   showSoftClips: boolean
   showCoverage: boolean
-  fadeLowFrequency: boolean
+  minSupportingReads: number
   interbaseIndicatorRule: InterbaseIndicatorRule
   hasJunctions: boolean
   showJunctions: boolean
@@ -85,10 +85,9 @@ export function rpcPropsViews(self: RpcPropsHost) {
         // per-bp GPU depth buffer that overflows the device limit at
         // chromosome scale, when the band is off.
         showCoverage: self.showCoverage,
-        // Which significance test zeroes a mark's frequency byte, the
-        // read-count floor or the depth ramp: the worker holds the counts
-        // the floor reads, so the setting refetches.
-        fadeLowFrequency: self.fadeLowFrequency,
+        // The read-count floor's minimum, which the worker applies where it
+        // holds the counts: 2 for reads, 1 for a synteny display's alignments.
+        minSupportingReads: self.minSupportingReads,
         interbaseIndicators: self.interbaseIndicatorRule,
         // The junctions ride with coverage, so a junctions toggle with the
         // band shown refetches nothing; without it they ride with the arcs.

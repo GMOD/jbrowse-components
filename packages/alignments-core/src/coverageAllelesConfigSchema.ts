@@ -48,9 +48,9 @@ export const coverageAllelesConfigSchema = ConfigurationSchema(
      * #slot filter
      * Entries on `fraction`, a floor from 0 to 1 written `gte`, the one
      * test the band's draw makes. Empty colors every mismatch,
-     * sequencing errors included. Distinct from `pileup.fadeLowFrequency`,
-     * which fades the pileup's marks by the same share through a
-     * depth-dependent threshold.
+     * sequencing errors included. Distinct from the pileup's read-count
+     * floor, which a sub-pixel mark needs to draw as signal: 2 reads and
+     * 25% of the depth.
      */
     filter: fieldPredicateList(),
   },

@@ -280,10 +280,6 @@ export function configSlotViews(
     get mismatchQualityOpacity(): QualityOpacity {
       return qualityOpacityOf(mismatchOpacity())
     },
-    /** #getter */
-    get fadeLowFrequency(): boolean {
-      return getConf(self, ['pileup', 'fadeLowFrequency'])
-    },
     /**
      * #getter
      * Whether the display declares the junctions band, which a synteny block,

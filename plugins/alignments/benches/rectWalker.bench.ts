@@ -262,13 +262,13 @@ function pileupHand(spec: PileupPaintSpec) {
               }
               case Fade.spanFrequencySize: {
                 alpha =
-                  frequencyFade(state, widthPx * widthPx, freqs![i]!) *
+                  frequencyFade(widthPx * widthPx, freqs![i]!) *
                   sizeAlpha(widthPx)
                 break
               }
               case Fade.cellFrequencyQuality: {
                 alpha =
-                  frequencyFade(state, widthPx, freqs![i]!) *
+                  frequencyFade(widthPx, freqs![i]!) *
                   qualityFade(quals![i]!, zero, slope, min, max)
                 break
               }
@@ -281,12 +281,12 @@ function pileupHand(spec: PileupPaintSpec) {
                 alpha =
                   (length >= LONG_INSERTION_MIN_LENGTH
                     ? 1
-                    : frequencyFade(state, pxPerBp * pxPerBp, freqs![i]!)) *
+                    : frequencyFade(pxPerBp * pxPerBp, freqs![i]!)) *
                   insertionSizeAlpha(length, pxPerBp)
                 break
               }
               case Fade.pointFrequency: {
-                alpha = frequencyFade(state, pxPerBp, freqs![i]!)
+                alpha = frequencyFade(pxPerBp, freqs![i]!)
                 break
               }
             }
@@ -391,13 +391,13 @@ function pileupControl(spec: PileupPaintSpec) {
               }
               case Fade.spanFrequencySize: {
                 alpha =
-                  frequencyFade(state, widthPx * widthPx, freqs![i]!) *
+                  frequencyFade(widthPx * widthPx, freqs![i]!) *
                   sizeAlpha(widthPx)
                 break
               }
               case Fade.cellFrequencyQuality: {
                 alpha =
-                  frequencyFade(state, widthPx, freqs![i]!) *
+                  frequencyFade(widthPx, freqs![i]!) *
                   qualityFade(quals![i]!, zero, slope, min, max)
                 break
               }
@@ -410,12 +410,12 @@ function pileupControl(spec: PileupPaintSpec) {
                 alpha =
                   (length >= LONG_INSERTION_MIN_LENGTH
                     ? 1
-                    : frequencyFade(state, pxPerBp * pxPerBp, freqs![i]!)) *
+                    : frequencyFade(pxPerBp * pxPerBp, freqs![i]!)) *
                   insertionSizeAlpha(length, pxPerBp)
                 break
               }
               case Fade.pointFrequency: {
-                alpha = frequencyFade(state, pxPerBp, freqs![i]!)
+                alpha = frequencyFade(pxPerBp, freqs![i]!)
                 break
               }
             }
@@ -519,7 +519,6 @@ function pileupState(): RenderState {
     canvasWidth: FRAME.canvasWidth,
     canvasHeight: FRAME.canvasHeight,
     qualityOpacity: OPAQUE_MISMATCHES,
-    fadeLowFrequency: true,
     unit: 'chain',
     showMismatches: true,
     basesField: undefined,

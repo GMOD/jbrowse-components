@@ -324,8 +324,8 @@ function pairs(a: ArrayLike<number>) {
 /**
  * Each mismatch's base as a share of the depth at its position: how many reads
  * there carry that base, over the coverage. The worker's own
- * `mismatchFrequencies` is a display fade, zeroed below a depth-dependent
- * threshold, so it is not this.
+ * `mismatchFrequencies` is a display fade, zeroed below the read-count floor,
+ * so it is not this.
  */
 function alleleFrequencies(d: WorkerPileupData) {
   const counted = countedEventsOf(d)
@@ -577,8 +577,8 @@ function interbaseStacks(d: WorkerPileupData, paint: MarkColors) {
 
 /**
  * The share of the depth a mark's site holds, as the display fades a
- * sub-pixel mark by it: the worker's byte, zeroed below its depth-dependent
- * threshold, so a sequencing error on a deep pileup fades to the floor.
+ * sub-pixel mark by it: the worker's byte, zeroed below the read-count floor
+ * (2 reads and 25% of the depth), so a sequencing error fades to the floor.
  */
 function fades(bytes: Uint8Array) {
   return Array.from(bytes, b => b / 255)

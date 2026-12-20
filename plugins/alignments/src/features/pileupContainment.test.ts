@@ -57,7 +57,6 @@ const scrolled: Partial<RenderState> = {
   featureSpacing: 2,
   pileupTopOffset: 3,
   scrollTop: 5,
-  fadeLowFrequency: true,
   unit: 'chain',
   collapseSections: false,
 }
@@ -67,7 +66,6 @@ const compact: Partial<RenderState> = {
   featureSpacing: 0,
   pileupTopOffset: 0,
   scrollTop: 0,
-  fadeLowFrequency: false,
   unit: 'read',
   collapseSections: true,
 }

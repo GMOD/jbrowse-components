@@ -136,7 +136,6 @@ function opts(
       featureSpacing: 2,
       scrollTop: 0,
       unit: 'read',
-      fadeLowFrequency: true,
       showMismatches: true,
       ...state,
       coverage: {
@@ -378,8 +377,8 @@ describe('detailed hit tests still fire when bpPerPx <= threshold', () => {
 
   // bpRange=[0,2000], blockWidth=200 → bpPerPx=10: mismatches are still
   // hit-tested (<= SNP_HIT_MAX_BP_PER_PX) but the frequency gate applies. A
-  // frequency of 0 = zeroed by the worker's significance test (drawn only at
-  // the faint noise floor), so it's not clickable under either test.
+  // frequency of 0 = zeroed by the worker's read-count floor (drawn only at
+  // the faint noise floor), so it's not clickable.
   function lowFreqMismatchZoomedOut() {
     return {
       ...makeResolved({
@@ -392,22 +391,12 @@ describe('detailed hit tests still fire when bpPerPx <= threshold', () => {
     }
   }
 
-  it('low-frequency mismatch is not clickable under the depth ramp', () => {
+  it('low-frequency mismatch is not clickable', () => {
     const result = performHitTest(
       100,
       60,
       lowFreqMismatchZoomedOut(),
       ZOOMED_OUT_OPTS,
-    )
-    expect(result.type).not.toBe('cigar')
-  })
-
-  it('a zeroed mismatch is not clickable under the read-count floor either', () => {
-    const result = performHitTest(
-      100,
-      60,
-      lowFreqMismatchZoomedOut(),
-      opts({ fadeLowFrequency: false }),
     )
     expect(result.type).not.toBe('cigar')
   })
@@ -432,8 +421,8 @@ describe('detailed hit tests still fire when bpPerPx <= threshold', () => {
     }
   })
 
-  // Small insertions gate on frequency identically to mismatches, under either
-  // significance test: the worker zeroed the byte by whichever is in effect. bpRange=[0,2000] → bpPerPx=10; pos=1000 sits
+  // Small insertions gate on frequency identically to mismatches: the worker
+  // zeroed the byte under the read-count floor. bpRange=[0,2000] → bpPerPx=10; pos=1000 sits
   // under canvasX=100.
   function lowFreqInsertionZoomedOut() {
     return {
@@ -449,22 +438,12 @@ describe('detailed hit tests still fire when bpPerPx <= threshold', () => {
     }
   }
 
-  it('low-frequency small insertion is not clickable under the depth ramp', () => {
+  it('low-frequency small insertion is not clickable', () => {
     const result = performHitTest(
       100,
       60,
       lowFreqInsertionZoomedOut(),
       ZOOMED_OUT_OPTS,
-    )
-    expect(result.type).not.toBe('cigar')
-  })
-
-  it('a zeroed small insertion is not clickable under the read-count floor either', () => {
-    const result = performHitTest(
-      100,
-      60,
-      lowFreqInsertionZoomedOut(),
-      opts({ fadeLowFrequency: false }),
     )
     expect(result.type).not.toBe('cigar')
   })
@@ -1044,16 +1023,6 @@ describe('clip hit gates on frequency like every other mark', () => {
       'none',
     )
   })
-
-  it('nor under the read-count floor', () => {
-    const result = performHitTest(
-      100,
-      60,
-      lowFreqClip(),
-      opts({ fadeLowFrequency: false }),
-    )
-    expect(result.type).not.toBe('cigar')
-  })
 })
 
 // Deletions were the mark the clip fix above left behind, and the length rule in
@@ -1093,16 +1062,6 @@ describe('deletion hit gates on frequency like every other mark', () => {
     if (result.type === 'cigar') {
       expect(result.hit.type).toBe('deletion')
     }
-  })
-
-  it('nor under the read-count floor', () => {
-    const result = performHitTest(
-      100,
-      60,
-      deletion(0),
-      opts({ fadeLowFrequency: false }),
-    )
-    expect(result.type).not.toBe('cigar')
   })
 
   // The gate reaches deletions alone: `deletionStartFrequencies` writes a

@@ -596,7 +596,6 @@ describe('renderBlocks canvasDrawn gating parity', () => {
       featureSpacing: 1,
       coverage: { ...TEST_COVERAGE, domainMax: 50 },
       showMismatches: false,
-      fadeLowFrequency: false,
       qualityOpacity: OPAQUE_MISMATCHES,
       showSoftClips: false,
       basesField: undefined,

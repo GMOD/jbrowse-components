@@ -34,7 +34,6 @@ const state = {
   scrollTop: 0,
   canvasHeight: 1000,
   qualityOpacity: OPAQUE_MISMATCHES,
-  fadeLowFrequency: false,
   showMismatches: true,
   unit: 'read',
   colors: makeTestPalette({

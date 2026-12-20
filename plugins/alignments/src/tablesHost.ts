@@ -29,6 +29,7 @@ import {
 import { linearAlignmentsDisplayConfigSchema } from './LinearAlignmentsDisplay/configSchema.ts'
 import { configSlotViews } from './LinearAlignmentsDisplay/configSlotViews.ts'
 import { connectionKeyViews } from './LinearAlignmentsDisplay/connectionKeyViews.ts'
+import { MIN_SUPPORTING_READS } from './LinearAlignmentsDisplay/constants.ts'
 import {
   bandPlotViews,
   shownGroupCoverage,
@@ -196,6 +197,9 @@ export const AlignmentsTablesHost = types
     },
     get canonicalRefName() {
       return adapterRefNameText
+    },
+    get minSupportingReads() {
+      return MIN_SUPPORTING_READS
     },
     get showLegend() {
       return true

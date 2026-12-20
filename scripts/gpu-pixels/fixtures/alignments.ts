@@ -82,7 +82,6 @@ export function pileupUniforms(
     featSpacing,
     chainMode: 0,
     showStroke: 1,
-    fadeLowFrequency: 0,
     qualityOpacityZero: 0,
     qualityOpacitySlope: 0,
     qualityOpacityMin: 1,

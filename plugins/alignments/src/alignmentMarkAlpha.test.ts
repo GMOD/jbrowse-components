@@ -25,14 +25,13 @@ test('an insertion takes the glyph’s width and fades by size, and by frequency
     const { insertions } = alignmentMarkAlpha({
       pxPerBp,
       featureHeight,
-      fadeLowFrequency: true,
       insertions: { length: [length], fade: [fade] },
     })
     expect(insertions.widthPx).toEqual([
       insertionBarWidthPx(length, pxPerBp, featureHeight),
     ])
     const frequency =
-      length < 10 ? frequencyFadeGate(pxPerBp * pxPerBp, fade, true) : 1
+      length < 10 ? frequencyFadeGate(pxPerBp * pxPerBp, fade) : 1
     expect(insertions.alpha).toEqual([
       insertionSizeAlpha(length, pxPerBp) * frequency,
     ])
@@ -42,12 +41,12 @@ test('an insertion takes the glyph’s width and fades by size, and by frequency
       alignmentMarkAlpha({
         pxPerBp,
         featureHeight,
-        fadeLowFrequency: true,
         insertions: { length: [length], fade: [fade] },
       }).insertions,
   )
   expect(small!.widthPx[0]).toBe(1)
-  expect(small!.alpha[0]).toBeCloseTo(0.4, 10)
+  // a 20% insertion the worker kept draws as signal
+  expect(small!.alpha[0]).toBe(1)
   expect(boxed).toEqual({ widthPx: [22], alpha: [1] })
   expect(compact!.widthPx[0]).toBe(5)
 })
@@ -56,7 +55,6 @@ test('a deletion fades by its width in px, a mismatch by quality and the zoom, a
   const t = alignmentMarkAlpha({
     pxPerBp: 0.1,
     featureHeight: 7,
-    fadeLowFrequency: true,
     mismatchOpacity: 'baseQuality',
     deletions: { length: [2, 30], fade: [0.5, 0] },
     mismatches: { fade: [0, 1], quality: [10, 255] },
@@ -68,27 +66,27 @@ test('a deletion fades by its width in px, a mismatch by quality and the zoom, a
       [30, 0],
     ].map(([length, fade]) => {
       const widthPx = length! * 0.1
-      return sizeAlpha(widthPx) * frequencyFadeGate(widthPx ** 2, fade!, true)
+      return sizeAlpha(widthPx) * frequencyFadeGate(widthPx ** 2, fade!)
     }),
   )
-  expect(t.deletions.alpha[0]).toBeCloseTo(0.2 * 0.52, 10)
+  // kept at any share: opaque past the size fade
+  expect(t.deletions.alpha[0]).toBeCloseTo(0.2, 10)
   expect(t.deletions.alpha[1]).toBe(1)
   const under = alignmentMarkAlpha({
     pxPerBp: 0.001,
     featureHeight: 7,
-    fadeLowFrequency: true,
     deletions: { length: [3], fade: [1] },
   })
   expect(under.deletions.alpha).toEqual([0])
   const { zero, slope, min, max } = DEFAULT_QUALITY_FADE
   expect(t.mismatches.alpha).toEqual([
-    qualityFade(10, zero, slope, min, max) * frequencyFadeGate(0.1, 0, true),
-    qualityFade(255, zero, slope, min, max) * frequencyFadeGate(0.1, 1, true),
+    qualityFade(10, zero, slope, min, max) * frequencyFadeGate(0.1, 0),
+    qualityFade(255, zero, slope, min, max) * frequencyFadeGate(0.1, 1),
   ])
   expect(t.mismatches.alpha[0]).toBeCloseTo(0.04, 10)
   expect(t.clips.alpha).toEqual([
-    frequencyFadeGate(0.1, 0, true),
-    frequencyFadeGate(0.1, 0.5, true),
+    frequencyFadeGate(0.1, 0),
+    frequencyFadeGate(0.1, 0.5),
   ])
 })
 
@@ -130,12 +128,11 @@ test('an undeclared opacity member is refused', () => {
   ).toThrow()
 })
 
-test('with fadeLowFrequency off a mark steps on its frequency', () => {
+test('a mark steps on its frequency', () => {
   const at = (fade: number) =>
     alignmentMarkAlpha({
       pxPerBp: 0.1,
       featureHeight: 7,
-      fadeLowFrequency: false,
       insertions: { length: [3], fade: [fade] },
       deletions: { length: [5], fade: [fade] },
       mismatches: { fade: [fade], quality: [10] },
@@ -164,7 +161,6 @@ test('a column may be one number, and a setting left out takes the pileup defaul
   const many = alignmentMarkAlpha({
     pxPerBp: 0.5,
     featureHeight: 7,
-    fadeLowFrequency: false,
     mismatchOpacity: { field: undefined },
     insertions: { length: [3], fade: [0.2] },
     deletions: { length: [2], fade: [0] },
@@ -236,7 +232,6 @@ test('a deletion’s length label fades by the px of it inside its region agains
 test('a mismatch’s letter takes its quality fade alone, and none under the letter floor', () => {
   const { mismatches } = alignmentMarkAlpha({
     pxPerBp: 0.1,
-    fadeLowFrequency: true,
     mismatchOpacity: {
       field: 'baseQuality',
       scale: { domainMin: 0, domainMax: 50, range: [0, 1] },

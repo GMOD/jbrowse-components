@@ -64,13 +64,13 @@ ColorVsOut vs_main(Instance inst, uint vid : SV_VertexID) {
   ColorVsOut o;
   float2 local = quadLocal(vid);
 
-  // Sub-pixel alpha: at <1 px/bp, blend toward full-row alpha based on the
-  // per-site frequency so thinly-covered mismatches fade out. The softclip-base
+  // Sub-pixel alpha: at <1 px/bp, a mark the worker kept as significant is
+  // opaque and one it zeroed drops to the sub-pixel floor. The softclip-base
   // pass shares this shader and packs full frequency, pinning its alpha at 1.
   uint row = inst.rowFrequencyQual & ROW_MASK;
   float frequency = float((inst.rowFrequencyQual >> FREQUENCY_SHIFT) & 0xFFu) / 255.0;
   float qual = float(inst.rowFrequencyQual >> QUAL_SHIFT);
-  float alpha = frequencyFade(u.pxPerBp, frequency, u)
+  float alpha = frequencyFadeGate(u.pxPerBp, frequency)
               * qualityFade(qual, u.qualityOpacityZero, u.qualityOpacitySlope,
                             u.qualityOpacityMin, u.qualityOpacityMax);
   if (alpha <= 0.0) { return discardVertex(); }

@@ -159,8 +159,8 @@ export const RULINGS: Record<string, Ruling> = {
   },
   pileup: {
     shapes: [
-      'collapsed connectors fadeLowFrequency mark maxLayoutHeight mismatches show softclips',
-      'bases collapsed connectors fadeLowFrequency mark maxLayoutHeight mismatches show softclips',
+      'collapsed connectors mark maxLayoutHeight mismatches show softclips',
+      'bases collapsed connectors mark maxLayoutHeight mismatches show softclips',
     ],
     why: 'a synteny block has no basecaller tags or qualities, so no `bases` layer (LGVSyntenyDisplay/readsOnlySlots.test.ts)',
   },
