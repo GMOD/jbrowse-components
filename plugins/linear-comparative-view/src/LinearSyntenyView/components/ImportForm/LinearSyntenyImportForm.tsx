@@ -5,6 +5,7 @@ import { getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import {
   ImportFormModes,
+  LaunchFooter,
   ImportFormSyntenyTrackPanel,
   allSessionTracks,
   QUICK_START_MIN_ROWS,
@@ -15,7 +16,6 @@ import {
   useQuickStartState,
 } from '@jbrowse/synteny-core'
 import {
-  Button,
   Checkbox,
   Container,
   FormControlLabel,
@@ -54,12 +54,6 @@ const useStyles = makeStyles()(theme => ({
   // Launch ends the right column: the last thing configured is the track for a
   // pair, and a primary action above its own last input reads as premature. On
   // a narrow panel the columns stack and it still comes last.
-  footer: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: theme.spacing(2),
-    marginTop: theme.spacing(1),
-  },
   // hugs its contents rather than spanning the form, which keeps it a
   // meaningful thing to point at
   rows: {
@@ -276,23 +270,12 @@ const LinearSyntenyViewImportForm = observer(
                 assembly2={rows[selectedPair + 1]!}
                 emptyRemedy='Choose "New track" above to add one, or launch anyway to stack these rows with no ribbons between them.'
               />
-              <div className={classes.footer}>
-                <Button
-                  disabled={launchBlocker !== undefined}
-                  onClick={() => {
-                    launch(rows)
-                  }}
-                  variant="contained"
-                  color="primary"
-                >
-                  Launch
-                </Button>
-                {launchBlocker ? (
-                  <Typography variant="body2" color="warning.main">
-                    {launchBlocker}
-                  </Typography>
-                ) : null}
-              </div>
+              <LaunchFooter
+                blocker={launchBlocker}
+                onLaunch={() => {
+                  launch(rows)
+                }}
+              />
             </div>
           </div>
         </ImportFormModes>

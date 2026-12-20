@@ -12,6 +12,7 @@ import { makeStyles } from '@jbrowse/core/util/tss-react'
 import {
   ChromosomeFilter,
   ImportFormModes,
+  LaunchFooter,
   ImportFormSyntenyTrackPanel,
   allSessionTracks,
   applyQuickStartSelections,
@@ -52,12 +53,6 @@ const useStyles = makeStyles()(theme => ({
     alignItems: 'flex-start',
     gap: theme.spacing(1),
     marginBottom: theme.spacing(2),
-  },
-  footer: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: theme.spacing(2),
-    marginTop: theme.spacing(2),
   },
   header: {
     marginBottom: theme.spacing(1),
@@ -171,7 +166,7 @@ const CircularImportForm = observer(function CircularImportForm({
           launch(quickRows, [], true)
         }}
         swapTitle="Swap which genome starts the circle"
-        swapLabel="Swap"
+        swapLabel="Swap assemblies"
         quickSummary={
           <div data-testid="quick-start-circle">
             <Typography variant="body2">
@@ -308,23 +303,12 @@ const CircularImportForm = observer(function CircularImportForm({
             )}
           </>
         ) : null}
-        <div className={classes.footer}>
-          <Button
-            disabled={launchBlocker !== undefined}
-            onClick={() => {
-              launch(rows, chromosomes.values, reorder)
-            }}
-            variant="contained"
-            color="primary"
-          >
-            Launch
-          </Button>
-          {launchBlocker ? (
-            <Typography variant="body2" color="warning.main">
-              {launchBlocker}
-            </Typography>
-          ) : null}
-        </div>
+        <LaunchFooter
+          blocker={launchBlocker}
+          onLaunch={() => {
+            launch(rows, chromosomes.values, reorder)
+          }}
+        />
       </ImportFormModes>
     </Container>
   )

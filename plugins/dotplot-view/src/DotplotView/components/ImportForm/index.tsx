@@ -5,6 +5,7 @@ import { makeStyles } from '@jbrowse/core/util/tss-react'
 import {
   ChromosomeFilter,
   ImportFormModes,
+  LaunchFooter,
   ImportFormSyntenyTrackPanel,
   allSessionTracks,
   applyQuickStartSelections,
@@ -56,12 +57,6 @@ const useStyles = makeStyles()(theme => ({
   // Launch below the track picker, not beside the axis selectors: picking a
   // track is the last thing configured, and a primary action above its own last
   // input reads as premature
-  footer: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: theme.spacing(2),
-    marginTop: theme.spacing(2),
-  },
   header: {
     marginBottom: theme.spacing(1),
   },
@@ -261,23 +256,12 @@ const DotplotImportForm = observer(function DotplotImportForm({
             selector <TrackSelectorIcon />; multiple can show at once.
           </Typography>
         </ImportFormSyntenyTrackPanel>
-        <div className={classes.footer}>
-          <Button
-            disabled={launchBlocker !== undefined}
-            onClick={() => {
-              launch(assemblyX, assemblyY)
-            }}
-            variant="contained"
-            color="primary"
-          >
-            Launch
-          </Button>
-          {launchBlocker ? (
-            <Typography variant="body2" color="warning.main">
-              {launchBlocker}
-            </Typography>
-          ) : null}
-        </div>
+        <LaunchFooter
+          blocker={launchBlocker}
+          onLaunch={() => {
+            launch(assemblyX, assemblyY)
+          }}
+        />
       </ImportFormModes>
     </Container>
   )

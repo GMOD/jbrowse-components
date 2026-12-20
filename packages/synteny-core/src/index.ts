@@ -393,6 +393,7 @@ export type { ChromosomeFilters } from './useChromosomeFilters.ts'
 export { default as ImportFormModeToggle } from './ImportFormModeToggle.tsx'
 export type { ImportFormMode } from './ImportFormModeToggle.tsx'
 export { default as ImportFormModes } from './ImportFormModes.tsx'
+export { default as LaunchFooter } from './LaunchFooter.tsx'
 export { default as QuickStartPanel } from './QuickStartPanel.tsx'
 export {
   QUICK_START_MIN_ROWS,
