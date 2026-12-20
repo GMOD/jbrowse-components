@@ -150,7 +150,9 @@ export class GpuAlignmentsRenderer
     // Stale buffers go by two deleteRegion calls, not a HAL transaction: a key
     // absent this sync is swept below, and `syncRegion` wipes a key that lost
     // or gained its pileup. `regions` is rebuilt from scratch each sync, so it
-    // holds no stale entry. Keys are per (lane slot, region) (`assignLaneSlots`).
+    // holds no stale entry. Keys are per (lane slot, region) (`assignLaneSlots`);
+    // the first lane's keys equal the raw region index, so an ungrouped
+    // display's keys are the region indexes.
     this.regions.clear()
     this.sections = sources.sections
     this.assignLaneSlots(sources.sections)

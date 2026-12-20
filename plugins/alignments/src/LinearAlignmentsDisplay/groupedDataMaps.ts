@@ -226,7 +226,8 @@ export function splitOverflowKeys(
 // `orderedGroups` re-sorts to fix. Every consumer looks a key up by `groupOrder`,
 // so nothing depends on this map's iteration order; don't start.
 //
-// No pinned insert-size band here: this feeds the layout (`withInsertSizeBand`).
+// No pinned insert-size band here: this feeds the layout, and the band moves
+// no row (`withInsertSizeBand`).
 export function buildRawDataByGroup(
   rpcDataMap: ReadonlyMap<number, GroupedAlignmentsResult>,
   hidden?: ReadonlySet<string>,
