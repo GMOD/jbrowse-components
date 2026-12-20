@@ -2635,6 +2635,25 @@ describe('upload tiers: what a settings change does to the laid-out payloads', (
     keep()
   })
 
+  test('the read-id index survives the pointer leaving the reads', () => {
+    const display = displayWithOneRead()
+    const keep = autorun(() => display.hoverInk)
+    const hover = (featureIdUnderMouse: string | undefined) => {
+      display.setHoverState({
+        overCigarItem: false,
+        featureIdUnderMouse,
+        mouseoverExtraInformation: undefined,
+      })
+    }
+    hover('r1')
+    const index = display.readIdIndex
+    expect(index.byId.get('r1')).toBeDefined()
+    hover(undefined)
+    hover('r1')
+    expect(display.readIdIndex).toBe(index)
+    keep()
+  })
+
   test('a declared range is a recolor and not a refetch', () => {
     const display = displayWithOneRead()
     const before = display.rpcProps()

@@ -306,6 +306,23 @@ export interface ReadIdIndex {
   copies: ReadonlyMap<string, readonly ReadSlot[]>
 }
 
+// Each region's read ids, built once per fetched `readKeys`: a rebuild of the
+// index for another region landing or a lane hidden spells no id again.
+const readIdsCache = new WeakMap<
+  WorkerPileupData['readKeys'],
+  (string | undefined)[]
+>()
+function readIdsOf(data: WorkerPileupData) {
+  let ids = readIdsCache.get(data.readKeys)
+  if (!ids) {
+    ids = Array.from({ length: data.readKeys.length }, (_, i) =>
+      readIdAt(data, i),
+    )
+    readIdsCache.set(data.readKeys, ids)
+  }
+  return ids
+}
+
 // Hidden lanes drop here for `buildRawDataByGroup`'s reason plus one of its own:
 // `findRead` resolves an entry through `laidOutByGroup`, built from the already
 // filtered `groupOrder`, so a hidden lane's entries were unreachable by
@@ -320,8 +337,9 @@ export function buildReadIdIndex(
     rpcDataMap,
     hidden,
   )) {
-    for (let i = 0; i < data.readKeys.length; i++) {
-      const id = readIdAt(data, i)
+    const ids = readIdsOf(data)
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i]
       if (id !== undefined) {
         const slot = { displayedRegionIndex, groupKey: key, idx: i }
         const prev = byId.get(id)
