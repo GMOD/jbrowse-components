@@ -7,15 +7,9 @@ import {
 } from '@jbrowse/core/pluginDefinitions'
 import { Dialog, ErrorMessage, LoadingEllipses } from '@jbrowse/core/ui'
 import AddCustomPluginDialog from '@jbrowse/core/ui/AddCustomPluginDialog'
-import PluginStoreCard from '@jbrowse/core/ui/PluginStoreCard'
-import {
-  installablePlugins,
-  isPluginInstalled,
-  resolvePlugin,
-} from '@jbrowse/core/util'
+import ClearableSearchField from '@jbrowse/core/ui/ClearableSearchField'
+import { AvailableStorePlugins } from '@jbrowse/core/ui/PluginStoreCard'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
-import { useFetchPlugins } from '@jbrowse/core/util/useFetchPlugins'
-import ClearIcon from '@mui/icons-material/Clear'
 import DeleteIcon from '@mui/icons-material/Delete'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
@@ -25,11 +19,9 @@ import {
   Button,
   DialogContent,
   IconButton,
-  InputAdornment,
   List,
   ListItem,
   Switch,
-  TextField,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -40,6 +32,7 @@ import { useGlobalPluginsState } from './useGlobalPluginsState.ts'
 
 import type { GlobalPluginEntry } from './globalPlugins.ts'
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
+import type { PluginStoreFilter } from '@jbrowse/core/ui/PluginStoreCard'
 
 const useStyles = makeStyles()({
   section: {
@@ -136,74 +129,26 @@ function isBundled(plugin: PluginDefinition) {
   return name !== undefined && vendoredPluginNames.has(name)
 }
 
-const AvailablePlugins = observer(function AvailablePlugins({
-  installed,
-  filter,
-  onInstall,
-}: {
-  installed: PluginDefinition[]
-  filter: string
-  onInstall: (definition: PluginDefinition) => void
-}) {
-  const { classes } = useStyles()
-  const { plugins, error } = useFetchPlugins()
-
-  return error ? (
-    <div className={classes.section}>
-      <ErrorMessage error={error} />
-    </div>
-  ) : plugins ? (
-    // installablePlugins, not a bare filter: this dialog is a second install
-    // surface for the same manifest, and it used to offer the plugins the core
-    // bundle already vendors. The loader drops those definitions, but the global
-    // list keeps them, so the card then read "Installed" for a plugin that never
-    // loaded.
-    installablePlugins(plugins)
-      .filter(p => p.name.toLowerCase().includes(filter.toLowerCase()))
-      .map(plugin => {
-        // resolved against the running JBrowse the same way the in-session
-        // plugin store does, so a global install is version-pinned, carries the
-        // store's integrity hash, and is refused when no published version
-        // supports this version of JBrowse
-        const resolved = resolvePlugin(plugin, packageJSON.version)
-        return (
-          <PluginStoreCard
-            key={plugin.name}
-            plugin={plugin}
-            resolved={resolved}
-            installed={isPluginInstalled(plugin, resolved, installed)}
-            onInstall={definition => {
-              // the store's name (the UMD global, e.g. "GWAS") is what the
-              // definition must be installed under, the same way the in-session
-              // plugin store does it. A nameless entry in the global list is
-              // one samePlugin() can only match by url, so the same plugin
-              // pinned to a different version in a config loads twice.
-              //
-              // The store ref beside the pinned url is what lets this entry
-              // outlive the Desktop it was installed on: it resolves against
-              // the store for whatever version is running at the next launch,
-              // and falls back to the url when the store cannot be reached.
-              onInstall({
-                ...definition,
-                name: plugin.name,
-                storePlugin: plugin.name,
-              })
-            }}
-          />
-        )
-      })
-  ) : (
-    <LoadingEllipses />
-  )
-})
-
 const GlobalPluginsDialog = observer(function GlobalPluginsDialog({
   onClose,
 }: {
   onClose: () => void
 }) {
   const { classes } = useStyles()
-  const [filter, setFilter] = useState('')
+  const [filterText, setFilterText] = useState('')
+  const [tagFilters, setTagFilters] = useState<string[]>([])
+  const filter: PluginStoreFilter = {
+    filterText,
+    selectedTags: new Set(tagFilters),
+    toggleTagFilter: tag => {
+      setTagFilters(tags =>
+        tags.includes(tag) ? tags.filter(t => t !== tag) : [...tags, tag],
+      )
+    },
+    clearTagFilters: () => {
+      setTagFilters([])
+    },
+  }
   const [showCustomDialog, setShowCustomDialog] = useState(false)
   const { plugins, loadError, saveError, add, remove, removeAll, setDisabled } =
     useGlobalPluginsState()
@@ -268,31 +213,14 @@ const GlobalPluginsDialog = observer(function GlobalPluginsDialog({
                   Remove all
                 </Button>
               </div>
-              <TextField
-                label="Filter plugins"
-                value={filter}
-                onChange={e => {
-                  setFilter(e.target.value)
-                }}
+              <ClearableSearchField
                 fullWidth
-                size="small"
-                className={classes.filter}
-                slotProps={{
-                  input: {
-                    endAdornment: filter ? (
-                      <InputAdornment position="end">
-                        <IconButton
-                          onClick={() => {
-                            setFilter('')
-                          }}
-                          size="small"
-                        >
-                          <ClearIcon />
-                        </IconButton>
-                      </InputAdornment>
-                    ) : null,
-                  },
+                label="Filter plugins"
+                value={filter.filterText}
+                onChange={text => {
+                  setFilterText(text)
                 }}
+                className={classes.filter}
               />
               <Accordion defaultExpanded>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -300,7 +228,7 @@ const GlobalPluginsDialog = observer(function GlobalPluginsDialog({
                 </AccordionSummary>
                 <InstalledGlobalPlugins
                   plugins={plugins}
-                  filter={filter}
+                  filter={filter.filterText}
                   onRemove={remove}
                   onSetDisabled={setDisabled}
                 />
@@ -309,10 +237,18 @@ const GlobalPluginsDialog = observer(function GlobalPluginsDialog({
                 <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                   <Typography variant="h6">Available plugins</Typography>
                 </AccordionSummary>
-                <AvailablePlugins
+                <AvailableStorePlugins
+                  version={packageJSON.version}
                   installed={plugins}
                   filter={filter}
-                  onInstall={add}
+                  onInstall={definition => {
+                    // The store ref beside the pinned url is what lets this
+                    // entry outlive the Desktop it was installed on: it
+                    // resolves against the store for whatever version is
+                    // running at the next launch, and falls back to the url
+                    // when the store cannot be reached.
+                    add({ ...definition, storePlugin: definition.name })
+                  }}
                 />
               </Accordion>
               <Alert severity="info">

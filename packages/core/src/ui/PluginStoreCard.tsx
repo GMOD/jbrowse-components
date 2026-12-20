@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
 import PersonIcon from '@mui/icons-material/Person'
@@ -11,8 +13,16 @@ import {
 } from '@mui/material'
 import { observer } from 'mobx-react'
 
+import {
+  installablePlugins,
+  isPluginInstalled,
+  resolvePlugin,
+} from '../util/pluginStore.ts'
 import { makeStyles } from '../util/tss-react/index.ts'
+import { useFetchPlugins } from '../util/useFetchPlugins.ts'
+import ErrorMessage from './ErrorBanner.tsx'
 import ExternalLink from './ExternalLink.tsx'
+import LoadingEllipses from './LoadingEllipses.tsx'
 
 import type { PluginDefinition } from '../pluginDefinitions.ts'
 import type { ResolvedPlugin } from '../util/pluginStore.ts'
@@ -37,6 +47,15 @@ const useStyles = makeStyles()({
     flexWrap: 'wrap',
     gap: '0.3em',
     marginTop: '0.5em',
+  },
+  tagFilters: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '0.3em',
+    margin: '0.5em 0',
+  },
+  noMatches: {
+    margin: '1em',
   },
 })
 
@@ -112,3 +131,144 @@ const PluginStoreCard = observer(function PluginStoreCard({
 })
 
 export default PluginStoreCard
+
+/**
+ * The text and tag filters over the store listing. The in-session store
+ * widget's model is one, so its filters persist with the widget.
+ */
+export interface PluginStoreFilter {
+  filterText: string
+  selectedTags: Set<string>
+  toggleTagFilter: (tag: string) => void
+  clearTagFilters: () => void
+}
+
+/**
+ * The store's installable plugins, narrowed by `filter`'s text and tags, as
+ * install cards. Every surface that installs from the store shows this list;
+ * what each keeps installed, and where, stays its own.
+ */
+export const AvailableStorePlugins = observer(function AvailableStorePlugins({
+  version,
+  installed,
+  filter,
+  onInstall,
+}: {
+  /** the running JBrowse, which picks each plugin's build */
+  version: string
+  installed: PluginDefinition[]
+  filter: PluginStoreFilter
+  /** gets the resolved definition, already named as the store names it */
+  onInstall: (definition: PluginDefinition & { name: string }) => void
+}) {
+  const { classes } = useStyles()
+  const { plugins, error } = useFetchPlugins()
+  const { filterText, selectedTags } = filter
+  if (error) {
+    return <ErrorMessage error={error} />
+  }
+  if (!plugins) {
+    return <LoadingEllipses />
+  }
+  // installablePlugins, not a bare filter: a plugin the core bundle already
+  // vendors is dropped by the loader, so its card would read "Installed" for a
+  // plugin that never loaded
+  const textMatched = installablePlugins(plugins).filter(plugin =>
+    plugin.name.toLowerCase().includes(filterText.toLowerCase()),
+  )
+  // Offer a tag if something surviving the text filter carries it, plus any tag
+  // already selected — otherwise the last chip in a narrow result set vanishes
+  // out from under the click that would have cleared it.
+  const availableTags = [
+    ...new Set([...textMatched.flatMap(p => p.tags ?? []), ...selectedTags]),
+  ].sort()
+  // AND, not OR: each tag added narrows the list, which is what makes combining
+  // a setup tag with a topic tag ("plug-and-play" + "alignment") useful.
+  const shown = textMatched.filter(plugin => {
+    const tags = new Set(plugin.tags ?? [])
+    return [...selectedTags].every(tag => tags.has(tag))
+  })
+  return (
+    <>
+      {availableTags.length > 0 && (
+        <div className={classes.tagFilters}>
+          {availableTags.map(tag => (
+            <Chip
+              key={tag}
+              data-testid={`tagFilter-${tag}`}
+              label={tag}
+              size="small"
+              color={selectedTags.has(tag) ? 'primary' : 'default'}
+              variant={selectedTags.has(tag) ? 'filled' : 'outlined'}
+              onClick={() => {
+                filter.toggleTagFilter(tag)
+              }}
+            />
+          ))}
+          {selectedTags.size > 0 && (
+            <Button
+              size="small"
+              onClick={() => {
+                filter.clearTagFilters()
+              }}
+            >
+              Clear tags
+            </Button>
+          )}
+        </div>
+      )}
+      {shown.length > 0 ? (
+        shown.map(plugin => (
+          <AvailableStorePlugin
+            key={plugin.name}
+            plugin={plugin}
+            version={version}
+            installed={installed}
+            onInstall={onInstall}
+          />
+        ))
+      ) : (
+        <Typography className={classes.noMatches}>
+          {selectedTags.size > 0 || filterText
+            ? 'No plugins match these filters.'
+            : 'No plugins available.'}
+        </Typography>
+      )}
+    </>
+  )
+})
+
+const AvailableStorePlugin = observer(function AvailableStorePlugin({
+  plugin,
+  version,
+  installed,
+  onInstall,
+}: {
+  plugin: JBrowsePlugin
+  version: string
+  installed: PluginDefinition[]
+  onInstall: (definition: PluginDefinition & { name: string }) => void
+}) {
+  // off once clicked: an install can take a moment to show in `installed`,
+  // and a second click in that gap would add the plugin twice
+  const [clicked, setClicked] = useState(false)
+  // the build that matches this JBrowse, installed as that concrete
+  // (version-pinned, integrity-carrying) definition rather than the raw store
+  // entry; with no matching build the card shows, its Install button off
+  const resolved = resolvePlugin(plugin, version)
+  return (
+    <PluginStoreCard
+      plugin={plugin}
+      resolved={resolved}
+      installed={isPluginInstalled(plugin, resolved, installed)}
+      disabled={clicked}
+      onInstall={definition => {
+        // the store's name (the UMD global, e.g. "GWAS") is what the
+        // definition must be installed under, not the runtime Plugin class
+        // name: a nameless entry is one samePlugin() can only match by url
+        onInstall({ ...definition, name: plugin.name })
+        setClicked(true)
+      }}
+    />
+  )
+})

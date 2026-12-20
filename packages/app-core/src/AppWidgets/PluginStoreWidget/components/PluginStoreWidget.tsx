@@ -5,13 +5,12 @@ import {
   pluginLabel,
   samePlugin,
 } from '@jbrowse/core/pluginDefinitions'
-import { ErrorMessage, LoadingEllipses } from '@jbrowse/core/ui'
 import ClearableSearchField from '@jbrowse/core/ui/ClearableSearchField'
+import { AvailableStorePlugins } from '@jbrowse/core/ui/PluginStoreCard'
 import {
   editableConfig,
   getEnv,
   getSession,
-  installablePlugins,
   isElectron,
 } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
@@ -19,18 +18,12 @@ import { isSessionWithPermanentPlugins } from '@jbrowse/core/util/types'
 import { useFetchPlugins } from '@jbrowse/core/util/useFetchPlugins'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
-import {
-  Accordion,
-  AccordionSummary,
-  Button,
-  Chip,
-  Typography,
-} from '@mui/material'
+import { Accordion, AccordionSummary, Button, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import InstalledPluginsList from './InstalledPluginsList.tsx'
 import PermanentPluginSafeModeAlert from './PermanentPluginSafeModeAlert.tsx'
-import PluginCard from './PluginCard.tsx'
+import { addPluginTo, newPluginHome } from './util.ts'
 
 import type { PluginStoreModel } from '../model.ts'
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
@@ -58,15 +51,6 @@ const useStyles = makeStyles()(theme => ({
   m: {
     margin: '1em',
   },
-  tagRow: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '0.3em',
-    margin: '0.5em 0',
-  },
-  noMatches: {
-    margin: '1em',
-  },
 }))
 
 const PluginStoreWidget = observer(function PluginStoreWidget({
@@ -75,27 +59,10 @@ const PluginStoreWidget = observer(function PluginStoreWidget({
   model: PluginStoreModel
 }) {
   const { classes } = useStyles()
-  const { plugins, error } = useFetchPlugins()
-  const { filterText, selectedTags } = model
+  const { plugins } = useFetchPlugins()
   const session = getSession(model)
   const { adminMode } = session
   const { pluginManager } = getEnv(model)
-
-  const textMatched = installablePlugins(plugins ?? []).filter(plugin =>
-    plugin.name.toLowerCase().includes(filterText.toLowerCase()),
-  )
-  // Offer a tag if something surviving the text filter carries it, plus any tag
-  // already selected — otherwise the last chip in a narrow result set vanishes
-  // out from under the click that would have cleared it.
-  const availableTags = [
-    ...new Set([...textMatched.flatMap(p => p.tags ?? []), ...selectedTags]),
-  ].sort()
-  // AND, not OR: each tag added narrows the list, which is what makes combining
-  // a setup tag with a topic tag ("plug-and-play" + "alignment") useful.
-  const shown = textMatched.filter(plugin => {
-    const tags = new Set(plugin.tags ?? [])
-    return [...selectedTags].every(tag => tags.has(tag))
-  })
 
   return (
     <div>
@@ -151,7 +118,7 @@ const PluginStoreWidget = observer(function PluginStoreWidget({
       <ClearableSearchField
         fullWidth
         label="Filter plugins"
-        value={filterText}
+        value={model.filterText}
         onChange={text => {
           model.setFilterText(text)
         }}
@@ -172,52 +139,14 @@ const PluginStoreWidget = observer(function PluginStoreWidget({
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography variant="h5">Available plugins</Typography>
         </AccordionSummary>
-        {error ? (
-          <ErrorMessage error={error} />
-        ) : plugins ? (
-          <>
-            {availableTags.length > 0 && (
-              <div className={classes.tagRow}>
-                {availableTags.map(tag => (
-                  <Chip
-                    key={tag}
-                    data-testid={`tagFilter-${tag}`}
-                    label={tag}
-                    size="small"
-                    color={selectedTags.has(tag) ? 'primary' : 'default'}
-                    variant={selectedTags.has(tag) ? 'filled' : 'outlined'}
-                    onClick={() => {
-                      model.toggleTagFilter(tag)
-                    }}
-                  />
-                ))}
-                {selectedTags.size > 0 && (
-                  <Button
-                    size="small"
-                    onClick={() => {
-                      model.clearTagFilters()
-                    }}
-                  >
-                    Clear tags
-                  </Button>
-                )}
-              </div>
-            )}
-            {shown.length > 0 ? (
-              shown.map(plugin => (
-                <PluginCard key={plugin.name} plugin={plugin} model={model} />
-              ))
-            ) : (
-              <Typography className={classes.noMatches}>
-                {selectedTags.size > 0 || filterText
-                  ? 'No plugins match these filters.'
-                  : 'No plugins available.'}
-              </Typography>
-            )}
-          </>
-        ) : (
-          <LoadingEllipses />
-        )}
+        <AvailableStorePlugins
+          version={session.version}
+          installed={pluginManager.runtimePluginDefinitions}
+          filter={model}
+          onInstall={definition => {
+            addPluginTo(session, newPluginHome(session), definition)
+          }}
+        />
       </Accordion>
     </div>
   )
