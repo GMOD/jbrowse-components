@@ -66,12 +66,13 @@ was:
 - **Workers** check with `checkAbortSignal(signal)` after each await and at a
   chunk, slice or region boundary — a `signal.aborted` read, which the second
   table shows costs what the set lookup did. Not per item: a check inside a
-  synchronous loop or a reader's per-item callback can only see an abort that
-  landed before the loop began, which the check after the loop's await already
-  saw, and it slows the callback it sits in. `updateStatus`, `downloadStatus`, `withProgress` and
-  `createProgressReporter` take the signal and check on both sides of their
-  await, so a caller passes its signal to them rather than following them with
-  a check.
+  synchronous loop can only see an abort that landed before the loop began,
+  which the check after the loop's await already saw, and it slows the body it
+  sits in. A streaming reader's per-item callback is the same case, because
+  the reader's own chunk awaits watch the signal. `updateStatus`,
+  `downloadStatus` and `withProgress` take the signal and check on both sides
+  of their await, so a caller passes its signal to them rather than following
+  them with a check; `createProgressReporter` checks on each `report()`.
 - **A loop that can run for seconds without awaiting** takes
   `createAbortBreakpoint(signal)` and writes
   `if (breakpoint.due()) await breakpoint.yield()`, which gives the event loop a
