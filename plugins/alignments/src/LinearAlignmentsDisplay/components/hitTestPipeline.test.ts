@@ -351,6 +351,26 @@ describe('detailed hit tests still fire when bpPerPx <= threshold', () => {
     }
   })
 
+  // The mismatches at the cursor's base sit in a run of the ascending array:
+  // the hover answers the topmost (last) of that run on the cursor's row, not
+  // one at a neighbouring base or on another row.
+  it('answers the topmost mismatch at the base among many', () => {
+    const resolved = {
+      ...makeResolved({
+        mismatchPositions: new Uint32Array([98, 99, 100, 100, 100, 101, 102]),
+        mismatchYs: new Uint16Array([0, 0, 0, 1, 0, 0, 0]),
+        mismatchBases: new Uint8Array(7).fill(65),
+      }),
+      bpRange: [0, 200] as [number, number],
+    }
+    const result = performHitTest(100, 60, resolved, ZOOMED_OUT_OPTS)
+    expect(result.type === 'cigar' && result.hit).toMatchObject({
+      type: 'mismatch',
+      index: 4,
+      position: 100,
+    })
+  })
+
   // bpRange=[0,2000], blockWidth=200 → bpPerPx=10: mismatches are still
   // hit-tested (<= SNP_HIT_MAX_BP_PER_PX) but the frequency gate applies. A
   // frequency of 0 = zeroed by the depth-dependent draw threshold (drawn only at

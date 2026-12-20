@@ -1,6 +1,7 @@
 import {
   coverageBinAt,
   hitCoverageBand,
+  lowerBound,
   readIdAt,
 } from '@jbrowse/alignments-core'
 import { bpAtPx, bpAtPxExact } from '@jbrowse/render-core/canvas2dUtils'
@@ -286,6 +287,16 @@ function hitTestSignificantGap(
   return gap && gap.length >= minLength ? gap : undefined
 }
 
+// The mismatches at the base under the cursor, back to front: a mismatch cell
+// answers only at its own base, and `mismatchPositions` ascends (a tested
+// contract), so a binary search bounds the run instead of a scan of them all.
+function mismatchesAt(resolved: ResolvedBlock, xPx: number) {
+  const positions = resolved.rpcData.mismatchPositions
+  const basePos = bpAtPx(xPx, markBlock(resolved))
+  const start = lowerBound(positions, basePos)
+  return backToFront(start, lowerBound(positions, basePos + 1, start))
+}
+
 // Priority chain across CIGAR features, top-down:
 //  1. large insertions (wide boxes that overlap SNPs)
 //  2. mismatches (1bp features under the cursor base)
@@ -326,7 +337,7 @@ function hitTestCigarItem(
     return insertionHit(data, large)
   }
   if (perBase) {
-    const mismatch = at(MISMATCH_MARK, backToFront(0, data.mismatchYs.length))
+    const mismatch = at(MISMATCH_MARK, mismatchesAt(resolved, xPx))
     if (mismatch !== undefined) {
       return mismatchHit(data, mismatch)
     }
