@@ -36,6 +36,11 @@ export interface ExportableTrack extends IStateTreeNode {
   activeDisplay: {
     featureNoun: string
     exportedFeatures: (features: Feature[]) => Feature[]
+    /**
+     * Whether `exportedFeatures` keeps every fetched feature whatever the
+     * display's filter, which the dialog then says
+     */
+    exportUnfiltered?: boolean
     fetchExportedFeatures?: (
       request: ExportedFeaturesRequest,
     ) => Promise<ExportedFeatures>

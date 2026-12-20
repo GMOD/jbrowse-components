@@ -334,7 +334,8 @@ const SaveTrackDataDialog = observer(function SaveTrackDataDialog({
           />
         </div>
         {hidden && str ? <DialogContentText>{hidden}</DialogContentText> : null}
-        {result?.usedAdapterExport && str ? (
+        {(result?.usedAdapterExport || model.activeDisplay.exportUnfiltered) &&
+        str ? (
           <DialogContentText>
             Written from the file&apos;s own records: a filter set on this track
             is not applied.

@@ -706,6 +706,16 @@ export function stateModelFactory(
         },
         /**
          * #getter
+         * "Save track data" off a file with no export of its own (BEDPE,
+         * STAR-Fusion) writes every fetched record: the filter runs in the
+         * worker beside the genotype analysis, which the export does not
+         * fetch, so the dialog says it is not applied.
+         */
+        get exportUnfiltered() {
+          return true
+        },
+        /**
+         * #getter
          * The sequence dialog's isoform tags; a record has no isoforms, so
          * the defaults.
          */
