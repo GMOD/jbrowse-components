@@ -511,8 +511,9 @@ function bindsAParameter(decl: ts.Declaration) {
 
 // How many calls, arguments and returns deep the walk below follows a slot's
 // value. A display's `filter` reaches its predicate schema at 5:
-// `fieldPredicateList()` returns `listMergedBy(plotList(type))`, whose `type`
-// is a local holding `fieldPredicateArray()`'s `types.array`.
+// `fieldPredicateList()` returns `plotList(type)`, whose `type` is a local
+// holding `fieldPredicateArray()`'s `types.array`, under `expressionList()`
+// when the list takes expressions.
 const SLOT_VALUE_DEPTH = 6
 
 // Every declaration a sub-schema slot's value expression names, nearest first.
@@ -541,6 +542,10 @@ function slotValueReferences(checker: ts.TypeChecker, node: ts.Node) {
     }
     if (ts.isNonNullExpression(expr) || ts.isParenthesizedExpression(expr)) {
       queue.push({ expr: expr.expression, depth, list })
+    } else if (ts.isConditionalExpression(expr)) {
+      // either branch may be the value (`expressions ? expressionList(a) : a`)
+      queue.push({ expr: expr.whenTrue, depth, list })
+      queue.push({ expr: expr.whenFalse, depth, list })
     } else if (ts.isCallExpression(expr)) {
       queue.push({ expr: expr.expression, depth, list })
       const inArray = list || isTypesCall(expr, 'array')
