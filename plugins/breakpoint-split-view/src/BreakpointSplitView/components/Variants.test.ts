@@ -283,3 +283,61 @@ test.each([
     ])
   },
 )
+
+// A panel keeps its whole contig as displayed regions, so another call on the
+// contig is placed in both rows, far to either side of the window, and a line
+// between those ends would cross the view.
+describe('a connector with an end on screen', () => {
+  const call = (id: string, start: number, alt: string) =>
+    junctionRecordOf(
+      new SimpleFeature({
+        uniqueId: id,
+        name: id,
+        refName: 'chr1',
+        start,
+        end: start + 1,
+        ALT: [alt],
+      }),
+    )
+  const near = call('b', 1000, 'N]chr1:51001]')
+  const far = call('m', 51_000, 'N]chr1:1001]')
+  function ctxAt(nearX: number, farX: number) {
+    return {
+      ...context(),
+      match: {
+        kind: 'variant',
+        layoutMatches: [
+          [
+            { record: near, level: 0, layout: [0, 10, 1, 40] },
+            { record: far, level: 1, layout: [0, 10, 1, 40] },
+          ],
+        ],
+      },
+      views: [0, 1].map(() => ({ bpToPx: () => true })),
+      tracks: [
+        { minimized: false, displays: [{}] },
+        { minimized: false, displays: [{}] },
+      ],
+      layouts: [{ width: 1000 }, { width: 1000 }],
+      getX: (level: number) => ({
+        x: level === 0 ? nearX : farX,
+        reversed: false,
+      }),
+      getY: (level: number) => level * 100,
+      assemblies: [undefined, undefined],
+    } as unknown as OverlayContext
+  }
+
+  test('is drawn when both ends are in view', () => {
+    expect(variantPaths(ctxAt(300, 600))).toHaveLength(1)
+  })
+
+  test('is drawn when one end is off screen', () => {
+    expect(variantPaths(ctxAt(300, 5000))).toHaveLength(1)
+    expect(variantPaths(ctxAt(-4000, 600))).toHaveLength(1)
+  })
+
+  test('is not drawn when both ends are off screen, even across the view', () => {
+    expect(variantPaths(ctxAt(-4000, 5000))).toEqual([])
+  })
+})
