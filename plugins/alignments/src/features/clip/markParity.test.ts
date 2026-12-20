@@ -249,7 +249,7 @@ test('a clip below the frequency threshold is drawn and not hittable', () => {
   expect(hitTestClip(rect.x + rect.w / 2, 2, false, true)).toBeUndefined()
 })
 
-test('with frequency filtering off it answers again', () => {
+test('under the read-count floor it answers nothing either', () => {
   const rect = drawnRect(2, false)!
-  expect(hitTestClip(rect.x + rect.w / 2, 2, false, false)?.index).toBe(2)
+  expect(hitTestClip(rect.x + rect.w / 2, 2, false, false)).toBeUndefined()
 })

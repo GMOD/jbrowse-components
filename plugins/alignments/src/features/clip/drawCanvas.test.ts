@@ -72,10 +72,21 @@ describe('clip bar frequency fade', () => {
     )
   })
 
-  // The "show low frequency mismatches" toggle must reach the clip pass too —
-  // clip.slang gated on nothing at all, so clips faded regardless of it.
-  test('filtering off: a low-frequency clip stays opaque even zoomed out', () => {
+  // The read-count floor, the default, steps rather than lerps: a clip the
+  // worker zeroed keeps the sub-pixel floor, and one it kept draws opaque
+  // whatever its share. The setting must reach the clip pass too — clip.slang
+  // once gated on nothing at all.
+  test('the floor, zoomed out: a zeroed clip fades to pxPerBp', () => {
     expect(drawOne(baseState({ fadeLowFrequency: false }), 0)).toBe(
+      'rgba(255,0,0,0.1)',
+    )
+  })
+
+  test('the floor, zoomed out: a kept clip is opaque at any share', () => {
+    expect(drawOne(baseState({ fadeLowFrequency: false }), 64)).toBe(
+      'rgb(255,0,0)',
+    )
+    expect(drawOne(baseState({ fadeLowFrequency: true }), 64)).not.toBe(
       'rgb(255,0,0)',
     )
   })

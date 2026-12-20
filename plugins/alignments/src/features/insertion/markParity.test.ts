@@ -218,7 +218,7 @@ test('an insertion below the frequency threshold is drawn and not hittable', () 
   expect(hitAt(rect.x + rect.w / 2, 2, false)).toBeUndefined()
 })
 
-test('with frequency filtering off it answers again', () => {
+test('under the read-count floor it answers nothing either', () => {
   const rect = drawnRect(2, false)!
-  expect(hitAt(rect.x + rect.w / 2, 2, false, false)?.index).toBe(2)
+  expect(hitAt(rect.x + rect.w / 2, 2, false, false)).toBeUndefined()
 })

@@ -130,20 +130,27 @@ test('an undeclared opacity member is refused', () => {
   ).toThrow()
 })
 
-test('with fadeLowFrequency off only size and quality fade a mark', () => {
-  const t = alignmentMarkAlpha({
-    pxPerBp: 0.1,
-    featureHeight: 7,
-    fadeLowFrequency: false,
-    insertions: { length: [3], fade: [0] },
-    deletions: { length: [5], fade: [0] },
-    mismatches: { fade: [0], quality: [10] },
-    clips: { fade: [0] },
-  })
-  expect(t.insertions.alpha).toEqual([insertionSizeAlpha(3, 0.1)])
-  expect(t.deletions.alpha).toEqual([sizeAlpha(0.5)])
-  expect(t.mismatches.alpha[0]).toBeCloseTo(0.4, 10)
-  expect(t.clips.alpha).toEqual([1])
+test('with fadeLowFrequency off a mark steps on its frequency', () => {
+  const at = (fade: number) =>
+    alignmentMarkAlpha({
+      pxPerBp: 0.1,
+      featureHeight: 7,
+      fadeLowFrequency: false,
+      insertions: { length: [3], fade: [fade] },
+      deletions: { length: [5], fade: [fade] },
+      mismatches: { fade: [fade], quality: [10] },
+      clips: { fade: [fade] },
+    })
+  // Under the read-count floor the worker zeroed it: the sub-pixel floor
+  const zeroed = at(0)
+  expect(zeroed.deletions.alpha).toEqual([sizeAlpha(0.5) * 0.25])
+  expect(zeroed.clips.alpha[0]).toBeCloseTo(0.1, 10)
+  // Any share it kept draws as signal: only size and quality fade it
+  const kept = at(0.3)
+  expect(kept.insertions.alpha).toEqual([insertionSizeAlpha(3, 0.1)])
+  expect(kept.deletions.alpha).toEqual([sizeAlpha(0.5)])
+  expect(kept.mismatches.alpha[0]).toBeCloseTo(0.4, 10)
+  expect(kept.clips.alpha).toEqual([1])
 })
 
 test('a column may be one number, and a setting left out takes the pileup default', () => {
@@ -157,7 +164,7 @@ test('a column may be one number, and a setting left out takes the pileup defaul
   const many = alignmentMarkAlpha({
     pxPerBp: 0.5,
     featureHeight: 7,
-    fadeLowFrequency: true,
+    fadeLowFrequency: false,
     mismatchOpacity: { field: undefined },
     insertions: { length: [3], fade: [0.2] },
     deletions: { length: [2], fade: [0] },

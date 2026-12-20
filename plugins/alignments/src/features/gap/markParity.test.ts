@@ -183,9 +183,10 @@ test('a deletion below the frequency threshold is drawn and not hittable', () =>
   expect(hitTestGap(75.1, 3, false, true, true)).toBeUndefined()
 })
 
-// The same deletion with the toggle off: nothing is thresholded, so it is back.
-test('with frequency filtering off it answers again', () => {
-  expect(hitTestGap(75.1, 3, false, true, false)?.index).toBe(3)
+// The same deletion under the read-count floor, the default: the worker zeroed
+// it there too, so it stays inert whichever test zeroed it.
+test('under the read-count floor it answers nothing either', () => {
+  expect(hitTestGap(75.1, 3, false, true, false)).toBeUndefined()
 })
 
 // `showMismatches` off takes the deletion mark with it, and the hit test has to
