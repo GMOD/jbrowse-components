@@ -2,6 +2,7 @@
 // steps themselves. Imported by relative path only, so none of it is a
 // package subpath or part of the plugin ABI.
 import { aggregateFieldName } from './aggregateFieldName.ts'
+import { lowerBound } from './binarySearch.ts'
 import {
   DerivedTable,
   NO_COLUMN,
@@ -45,16 +46,7 @@ export function boundsThrough(bounds: Bounds, parentRow: Uint32Array): Bounds {
   const out = new Uint32Array(bounds.length)
   let lo = 0
   for (let s = 0; s < bounds.length; s++) {
-    const edge = bounds[s]!
-    let hi = parentRow.length
-    while (lo < hi) {
-      const mid = (lo + hi) >>> 1
-      if (parentRow[mid]! < edge) {
-        lo = mid + 1
-      } else {
-        hi = mid
-      }
-    }
+    lo = lowerBound(parentRow, bounds[s]!, lo)
     out[s] = lo
   }
   return out

@@ -1,3 +1,4 @@
+import { partitionPoint } from '../binarySearch.ts'
 import { findInsertionPoint, insertInterval } from './intervalUtils.ts'
 
 /**
@@ -228,20 +229,9 @@ export default class GranularRectLayout {
               }
             }
           } else {
-            let low = 0
-            let high = len >> 1
-
-            while (low < high) {
-              const mid = (low + high) >>> 1
-              const midIdx = mid << 1
-              if (intervals[midIdx + 1]! <= l) {
-                low = mid + 1
-              } else {
-                high = mid
-              }
-            }
-
-            const idx = low << 1
+            // the first span ending past `l`, the only one that can collide
+            const endsBy = (i: number) => intervals[(i << 1) + 1]! <= l
+            const idx = partitionPoint(0, len >> 1, endsBy) << 1
             if (idx < len) {
               const start = intervals[idx]!
               if (start < r) {

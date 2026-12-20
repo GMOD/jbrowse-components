@@ -1,3 +1,5 @@
+import { partitionPoint } from '../binarySearch.ts'
+
 /**
  * Minimal row-packing primitive for integer-indexed 1D layouts.
  *
@@ -70,17 +72,7 @@ export function placeRect(rows: number[][], start: number, end: number) {
         j += 2
       }
     } else {
-      let lo = 0
-      let hi = len >>> 1
-      while (lo < hi) {
-        const mid = (lo + hi) >>> 1
-        if (row[(mid << 1) + 1]! <= start) {
-          lo = mid + 1
-        } else {
-          hi = mid
-        }
-      }
-      j = lo << 1
+      j = partitionPoint(0, len >>> 1, i => row[(i << 1) + 1]! <= start) << 1
     }
 
     // Only interval j can collide — if its start is past paddedEnd there

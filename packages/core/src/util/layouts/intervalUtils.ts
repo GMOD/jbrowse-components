@@ -1,3 +1,5 @@
+import { partitionPoint } from '../binarySearch.ts'
+
 /**
  * Shared utilities for interval-based layout algorithms, used by
  * GranularRectLayout.
@@ -19,19 +21,7 @@ export function findInsertionPoint(intervals: number[], left: number): number {
     return len
   }
 
-  // Binary search
-  let low = 0
-  let high = len >> 1
-
-  while (low < high) {
-    const mid = (low + high) >>> 1
-    if (intervals[mid << 1]! < left) {
-      low = mid + 1
-    } else {
-      high = mid
-    }
-  }
-  return low << 1
+  return partitionPoint(0, len >> 1, i => intervals[i << 1]! < left) << 1
 }
 
 /**
