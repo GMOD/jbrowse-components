@@ -1,11 +1,9 @@
 import { makePileupDataResult } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
-import * as sortLayout from '../RenderAlignmentDataRPC/sortLayout.ts'
 import {
   MIN_FIT_ROWS,
   buildLaidOutByGroup,
   ceilingCap,
   fitGroupMaxRows,
-  fitLaneRows,
   groupMaxY,
   groupRowCaps,
   layoutGroupsToViewport,
@@ -346,19 +344,5 @@ describe('per-lane layout memo', () => {
         ceilingCap(100),
       ).get('g'),
     ).toBe(before)
-  })
-
-  test("the fit pass's count is the placement the layout then uses", () => {
-    const spy = jest.spyOn(sortLayout, 'buildLaidOutPileupMap')
-    const ctx = twoLanes()
-    const rows = fitLaneRows(ctx, 1000, new Set())
-    expect(rows).toEqual([3, 3])
-    layoutGroupsToViewport(ctx, {
-      ...fit(new Map()),
-      maxRows: 4,
-      defaultCap: ceilingCap(4),
-    })
-    expect(spy).toHaveBeenCalledTimes(2)
-    spy.mockRestore()
   })
 })

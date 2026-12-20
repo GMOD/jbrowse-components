@@ -517,7 +517,7 @@ export type ChainedByGroup = ReadonlyMap<
 
 /**
  * Every lane's regions with chain identity attached — see the module header.
- * The input is `rawDataByGroup`, already reduced to the visible lanes.
+ * The input is `fetchedDataByGroup`, already reduced to the visible lanes.
  */
 export function attachChainFields(
   rawByGroup: ReadonlyMap<string, ReadonlyMap<number, WorkerPileupData>>,
