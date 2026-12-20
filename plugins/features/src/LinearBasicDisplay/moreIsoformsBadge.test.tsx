@@ -14,6 +14,7 @@ import {
 } from '../RenderFeatureDataRPC/constants.ts'
 import { layoutSubfeatures } from '../RenderFeatureDataRPC/glyphs/subfeatures.ts'
 import {
+  makeFeatureData,
   mockDisplayConfig,
   packStackedGenes,
 } from '../RenderFeatureDataRPC/testUtils.ts'
@@ -132,6 +133,7 @@ function regionFor(layout: ReturnType<typeof layoutSubfeatures>) {
   return {
     regionKey: 'v:ctgA',
     ...WHOLE_REF,
+    ...makeFeatureData(),
     ...collectRenderData({
       layouts: [layout],
       regionStart: 0,
