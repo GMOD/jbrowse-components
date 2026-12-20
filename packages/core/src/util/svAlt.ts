@@ -1,9 +1,9 @@
 import { parseBreakend } from '@gmod/vcf'
 import { firstNumericInfo, spanningInfoEnd } from '@jbrowse/add-track-core'
 
+import type { JunctionEnd, JunctionRecord } from './junctionTypes.ts'
 import type { Feature } from './simpleFeature.ts'
 import type { Breakend } from '@gmod/vcf'
-import type { JunctionEnd, JunctionRecord } from './junctionTypes.ts'
 
 export const SV_SYMBOLIC_ALLELES = [
   '<TRA',

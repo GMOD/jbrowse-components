@@ -10,9 +10,9 @@ import type { ZoomRange } from '../data_adapters/BaseAdapter/zoomRange.ts'
 import type { CategoricalSchemeName } from './colorScale.ts'
 import type { ColorSchemeName } from './colorSchemes.ts'
 import type { FieldPredicate } from './fieldPredicateType.ts'
+import type { JunctionRecord } from './junctionTypes.ts'
 import type { ShapeName } from './shapeNameList.ts'
 import type { AggregateOpName } from './stepOutputs.ts'
-import type { JunctionRecord } from './junctionTypes.ts'
 
 /**
  * #api
