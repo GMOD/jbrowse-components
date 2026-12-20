@@ -1,4 +1,4 @@
-import { indicatorLighten } from '@jbrowse/alignments-core'
+import { indicatorColor } from '@jbrowse/alignments-core'
 import {
   colorFwdStrand,
   colorInterchrom,
@@ -49,11 +49,6 @@ export function makeBpToScreenX(view: LinearGenomeViewModel) {
   }
 }
 
-// Mix a normalized RGB color toward white by `amt` (0 = unchanged, 1 = white).
-function lighten([r, g, b]: RGBColor, amt: number): RGBColor {
-  return [r + (1 - r) * amt, g + (1 - g) * amt, b + (1 - b) * amt]
-}
-
 export function buildColorPaletteFromPalette(
   palette: JBrowsePalette,
   {
@@ -62,9 +57,6 @@ export function buildColorPaletteFromPalette(
     declared?: Partial<Record<ReadColorCategory, RGBColor>>
   } = {},
 ): ColorPalette {
-  // The coverage band's marks only; the on-read box, bar and text keep the
-  // saturated base color.
-  const lightenBy = indicatorLighten(palette.mode)
   const colorInsertion = toRgb(palette.insertion)
   const colorSoftclip = toRgb(palette.softclip)
   const colorHardclip = toRgb(palette.hardclip)
@@ -87,9 +79,11 @@ export function buildColorPaletteFromPalette(
     colorSkip: toRgb(palette.skip),
     colorSoftclip,
     colorHardclip,
-    colorInsertionIndicator: lighten(colorInsertion, lightenBy),
-    colorSoftclipIndicator: lighten(colorSoftclip, lightenBy),
-    colorHardclipIndicator: lighten(colorHardclip, lightenBy),
+    // The coverage band's marks only; the on-read box, bar and text keep the
+    // saturated base color.
+    colorInsertionIndicator: indicatorColor(colorInsertion, palette.mode),
+    colorSoftclipIndicator: indicatorColor(colorSoftclip, palette.mode),
+    colorHardclipIndicator: indicatorColor(colorHardclip, palette.mode),
     colorCoverage: toRgb(palette.coverage),
     colorModificationFwd: toRgb(palette.modificationFwd),
     colorModificationRev: toRgb(palette.modificationRev),

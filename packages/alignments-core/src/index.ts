@@ -156,7 +156,7 @@ export { secondaryDepthAt, secondaryDepthRuns } from './coverageSecondary.ts'
 export type { SecondaryDepthRuns } from './coverageSecondary.ts'
 export {
   coverageBandMarks,
-  indicatorLighten,
+  indicatorColor,
   coverageBarShape,
   coverageInterbaseShape,
   coverageModShape,

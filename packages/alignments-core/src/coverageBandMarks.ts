@@ -93,12 +93,17 @@ export interface CoverageBandRegion extends CoverageBandBuffers {
  * palettes.
  */
 /**
- * How far toward white the band's indicator marks go on a dark track
- * background, where the saturated insertion and clip colors wash out. 0 in
- * light mode leaves them the base colors.
+ * The band's indicator mark color for a normalized RGB base color: on a dark
+ * track background, where the saturated insertion and clip colors wash out,
+ * mixed 45% toward white; in light mode the base color itself. One helper so
+ * the MAF and alignments bands cannot drift apart.
  */
-export function indicatorLighten(mode: 'light' | 'dark') {
-  return mode === 'dark' ? 0.45 : 0
+export function indicatorColor(
+  [r, g, b]: readonly [number, number, number],
+  mode: 'light' | 'dark',
+): [number, number, number] {
+  const amt = mode === 'dark' ? 0.45 : 0
+  return [r + (1 - r) * amt, g + (1 - g) * amt, b + (1 - b) * amt]
 }
 
 export interface CoverageBandState {

@@ -1,4 +1,4 @@
-import { indicatorLighten } from '@jbrowse/alignments-core'
+import { indicatorColor } from '@jbrowse/alignments-core'
 import {
   cssColorToABGR,
   cssColorToNormalizedRgb,
@@ -22,12 +22,8 @@ export function mafCoverageBandColors(
   palette: JBrowsePalette,
 ): CoverageBandColors {
   const { bases } = palette
-  const [r, g, b] = cssColorToNormalizedRgb(palette.insertion)
-  const amt = indicatorLighten(palette.mode)
   const insertion = normalizedRgbToABGR(
-    r + (1 - r) * amt,
-    g + (1 - g) * amt,
-    b + (1 - b) * amt,
+    ...indicatorColor(cssColorToNormalizedRgb(palette.insertion), palette.mode),
   )
   return {
     coverage: cssColorToABGR(palette.coverage),
