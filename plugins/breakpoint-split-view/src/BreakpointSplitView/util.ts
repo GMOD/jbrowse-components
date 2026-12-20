@@ -64,10 +64,11 @@ interface OverlayDisplayBase extends Partial<ReadSource>, IStateTreeNode {
   /** the "Filter by" contract, `JexlFilterSource`, on displays that have one */
   configuredFilters?: () => string[]
   /**
-   * LinearVariantDisplay's record filter: the `filter` list less its site
-   * fields, `jexl:` expressions included. The site fields are tested off
-   * each site's genotypes, which this fetch never reads, so they would read
-   * as missing and hide every breakend.
+   * The record filter of a display that tests field predicates as well as
+   * `jexl:` expressions, less any field this fetch cannot read and would
+   * find missing, hiding every breakend: LinearVariantDisplay drops its site
+   * fields (tested off genotypes), LinearMarkDisplay the fields its
+   * `adapterOptions` join.
    */
   filters?: FieldPredicate[]
   withFeatureById?: (
@@ -77,8 +78,8 @@ interface OverlayDisplayBase extends Partial<ReadSource>, IStateTreeNode {
 }
 
 // The filters the display applies, so the overlay draws no connector for a
-// feature the track has filtered out: a variant display's record predicates,
-// else the `jexl:` expressions of the "Filter by" contract.
+// feature the track has filtered out: a display's record predicates, else the
+// `jexl:` expressions of the "Filter by" contract.
 export function overlayFilters(
   d: OverlayDisplayBase | undefined,
 ): SerializedFilterChain {

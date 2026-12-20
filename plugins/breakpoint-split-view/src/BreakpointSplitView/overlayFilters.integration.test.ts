@@ -48,10 +48,10 @@ const callsConf = {
   ],
 }
 
-test('the overlay fetches only the breakends the track keeps', async () => {
+async function overlayOf(trackConf: Record<string, unknown>) {
   const session = createTestSession()
   session.addAssemblyConf(assembly)
-  session.addTrackConf(callsConf)
+  session.addTrackConf(trackConf)
   const view = (await session.launchView('BreakpointSplitView', {
     views: [
       { assembly: 'volvox', loc: 'ctgA:1-1000' },
@@ -67,12 +67,35 @@ test('the overlay fetches only the breakends the track keeps', async () => {
     () => view.overlaySvgReady && 'calls' in view.matchedTrackFeatures,
     { timeout: 20000 },
   )
-  expect(view.overlayFetchKey.filters).toEqual([
-    [
-      [{ field: 'FILTER', equal: 'PASS' }],
-      [{ field: 'FILTER', equal: 'PASS' }],
+  return {
+    filters: view.overlayFetchKey.filters,
+    ids: view.matchedTrackFeatures.calls!.flat().map(f => f.id()),
+  }
+}
+
+const passOnly = [
+  [[{ field: 'FILTER', equal: 'PASS' }], [{ field: 'FILTER', equal: 'PASS' }]],
+]
+
+test('the overlay fetches only the breakends the track keeps', async () => {
+  const { filters, ids } = await overlayOf(callsConf)
+  expect(filters).toEqual(passOnly)
+  expect(ids).toEqual(['pass'])
+}, 60000)
+
+// A variant track may lead with a mark display, whose field predicates the
+// overlay used to drop, sending only its `jexl:` expressions.
+test('the overlay keeps to the field predicates of a mark display', async () => {
+  const { filters, ids } = await overlayOf({
+    ...callsConf,
+    displays: [
+      {
+        type: 'LinearMarkDisplay',
+        displayId: 'calls-LinearMarkDisplay',
+        filter: [{ field: 'FILTER', equal: 'PASS' }],
+      },
     ],
-  ])
-  const ids = view.matchedTrackFeatures.calls!.flat().map(f => f.id())
+  })
+  expect(filters).toEqual(passOnly)
   expect(ids).toEqual(['pass'])
 }, 60000)
