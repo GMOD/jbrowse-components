@@ -1,10 +1,19 @@
+import { useState } from 'react'
+
 import { readConfObject } from '@jbrowse/core/configuration'
+import ConfirmDialog from '@jbrowse/core/ui/ConfirmDialog'
 import DetailTable from '@jbrowse/core/ui/DetailTable'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import AddIcon from '@mui/icons-material/Add'
 import CreateIcon from '@mui/icons-material/Create'
 import DeleteIcon from '@mui/icons-material/Delete'
-import { Button, DialogActions, DialogContent, IconButton } from '@mui/material'
+import {
+  Button,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  IconButton,
+} from '@mui/material'
 import { observer } from 'mobx-react'
 
 import type { AssemblyManagerSession } from './types.ts'
@@ -37,6 +46,7 @@ const AssemblyTable = observer(function AssemblyTable({
   session: AssemblyManagerSession
 }) {
   const { classes } = useStyles()
+  const [toDelete, setToDelete] = useState<string>()
   const rows = session.assemblies.map((assembly): AssemblyRow => ({
     id: readConfObject(assembly, 'name'),
     name: readConfObject(assembly, 'name'),
@@ -72,7 +82,7 @@ const AssemblyTable = observer(function AssemblyTable({
               data-testid={`${name}-delete`}
               aria-label={`Delete ${name}`}
               onClick={() => {
-                session.removeAssembly(name)
+                setToDelete(name)
               }}
             >
               <DeleteIcon fontSize="small" />
@@ -109,6 +119,25 @@ const AssemblyTable = observer(function AssemblyTable({
           Add new assembly
         </Button>
       </DialogActions>
+      {toDelete ? (
+        <ConfirmDialog
+          open
+          title={`Delete ${toDelete}?`}
+          submitText="Delete"
+          submitColor="error"
+          onCancel={() => {
+            setToDelete(undefined)
+          }}
+          onSubmit={() => {
+            session.removeAssembly(toDelete)
+            setToDelete(undefined)
+          }}
+        >
+          <DialogContentText>
+            Tracks on this assembly will no longer load.
+          </DialogContentText>
+        </ConfirmDialog>
+      ) : null}
     </>
   )
 })

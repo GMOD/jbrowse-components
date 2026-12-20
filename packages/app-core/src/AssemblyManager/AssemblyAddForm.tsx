@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { SubmitForm } from '@jbrowse/core/ui'
 import AddGenomePane from '@jbrowse/core/ui/AddGenomePane'
 import { getEnv } from '@jbrowse/core/util'
 import {
@@ -8,7 +9,6 @@ import {
   initialFormState,
   isFormReady,
 } from '@jbrowse/core/util/assemblyConfigUtils'
-import { Button, DialogActions, DialogContent } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import type { AssemblyManagerSession } from './types.ts'
@@ -50,39 +50,22 @@ const AssemblyAddForm = observer(function AssemblyAddForm({
   }
 
   return (
-    <>
-      <DialogContent>
-        <AddGenomePane
-          form={form}
-          setForm={setForm}
-          initialFiles={initialFiles}
-          rootModel={getEnv(session).pluginManager.rootModel}
-        />
-      </DialogContent>
-      <DialogActions>
-        <Button
-          variant="contained"
-          color="primary"
-          disabled={!ready}
-          onClick={() => {
-            onSubmit().catch((e: unknown) => {
-              console.error(e)
-            })
-          }}
-        >
-          Submit
-        </Button>
-        <Button
-          variant="contained"
-          color="secondary"
-          onClick={() => {
-            onClose()
-          }}
-        >
-          Cancel
-        </Button>
-      </DialogActions>
-    </>
+    <SubmitForm
+      submitDisabled={!ready}
+      onCancel={onClose}
+      onSubmit={() => {
+        onSubmit().catch((e: unknown) => {
+          console.error(e)
+        })
+      }}
+    >
+      <AddGenomePane
+        form={form}
+        setForm={setForm}
+        initialFiles={initialFiles}
+        rootModel={getEnv(session).pluginManager.rootModel}
+      />
+    </SubmitForm>
   )
 })
 

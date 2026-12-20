@@ -115,8 +115,8 @@ test('Submit is disabled until a sequence is provided', () => {
   expect(getByRole('button', { name: 'Submit' })).toBeDisabled()
 })
 
-test('deletes an assembly when delete button clicked', () => {
-  const { getByTestId } = render(
+test('deletes an assembly once the delete is confirmed', () => {
+  const { getByTestId, getByRole } = render(
     <AssemblyManager
       // @ts-expect-error
       session={mockRootModel.session}
@@ -125,6 +125,8 @@ test('deletes an assembly when delete button clicked', () => {
     />,
   )
   fireEvent.click(getByTestId('testAssembly-delete'))
+  expect(mockRootModel.session.removeAssembly).not.toHaveBeenCalled()
+  fireEvent.click(getByRole('button', { name: 'Delete' }))
   expect(mockRootModel.session.removeAssembly).toHaveBeenCalledWith(
     'testAssembly',
   )
