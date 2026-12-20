@@ -2,6 +2,9 @@ import { computed } from 'mobx'
 
 import { diffByReference } from './diffByReference.ts'
 
+// never equal to real props, so a run that throws re-encodes every key next time
+const STALE = Symbol('stale props')
+
 /**
  * A per-key encode memo over a display's cell map: `encode` runs for a key
  * when its data reference moves, every key re-encodes when `inputs` yields a
@@ -23,18 +26,22 @@ export function createEncodeMemo<K, Data, Props, Encoded>(
   const encoded = new Map<K, Encoded>()
   const encodedFrom = new Map<K, Data>()
   const props = inputs && computed(inputs)
-  let lastProps: Props | undefined
+  let lastProps: Props | typeof STALE | undefined
   let snapshot: ReadonlyMap<K, Encoded> = encoded
   return () => {
     const p = props ? props.get() : (undefined as Props)
-    // lastProps moves only once every key is encoded against p, so an encode
-    // that throws midway leaves the rest to re-encode on the next run
+    // an encode that throws midway leaves some keys on p and some on the
+    // last props, so the next run re-encodes every key whatever its props
+    const all = p !== lastProps
+    if (all) {
+      lastProps = STALE
+    }
     const changed = diffByReference(
       encodedFrom,
       cells(),
       (key, data) => encoded.set(key, encode(data, p, key)),
       key => encoded.delete(key),
-      p !== lastProps,
+      all,
     )
     lastProps = p
     if (changed) {

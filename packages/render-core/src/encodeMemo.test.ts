@@ -176,7 +176,7 @@ test('a key that departs in the run its inputs change is dropped', () => {
   dispose()
 })
 
-test('an encode that throws on an inputs change leaves no cell on the old inputs', () => {
+test('an encode that throws on an inputs change re-encodes every cell when the inputs change back', () => {
   const cells = observable.map<number, Cell>(undefined, { deep: false })
   const marker = observable.box(0)
   // one object per marker, so an unobserved read keeps the inputs' identity
@@ -194,11 +194,11 @@ test('an encode that throws on an inputs change leaves no cell on the old inputs
   runInAction(() => {
     cells.set(0, { value: 1 })
     cells.set(1, { value: 2 })
-    cells.set(2, { value: 3 })
   })
   memo()
   marker.set(1)
   expect(() => memo()).toThrow('boom')
-  cells.set(1, { value: 4 })
-  expect([...memo().values()].map(e => e.marker)).toEqual([1, 1, 1])
+  marker.set(0)
+  cells.set(1, { value: 5 })
+  expect([...memo().values()].map(e => e.marker)).toEqual([0, 0])
 })
