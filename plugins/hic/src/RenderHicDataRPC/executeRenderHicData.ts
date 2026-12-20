@@ -1,7 +1,7 @@
 import { getAdapter } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { withProgress } from '@jbrowse/core/util'
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
-import { rpcResult } from '@jbrowse/core/util/librpc'
+import { rpcResult, transferableBuffers } from '@jbrowse/core/util/librpc'
 
 import {
   INSTANCE_STRIDE_WORDS,
@@ -236,29 +236,26 @@ export async function executeRenderHicData({
         }
       : undefined
 
+  const value: HicDataResult = {
+    instances,
+    numContacts: at,
+    minScore,
+    maxScore,
+    quantileScore,
+    quantile,
+    binWidth: w,
+    originBp,
+    binSize,
+    appliedNormalizations: drawn.length > 0 ? drawn : appliedNormalizations,
+    appliedField,
+    operands,
+    regions: resultRegions,
+    pairRuns,
+  }
+  // An expected vector is read fresh per call (`getExpectedValues` allocates
+  // it), so moving it is safe; one shared by several runs is listed once.
   return rpcResult(
-    {
-      instances,
-      numContacts: at,
-      minScore,
-      maxScore,
-      quantileScore,
-      quantile,
-      binWidth: w,
-      originBp,
-      binSize,
-      appliedNormalizations: drawn.length > 0 ? drawn : appliedNormalizations,
-      appliedField,
-      operands,
-      regions: resultRegions,
-      pairRuns,
-    },
-    [
-      instances.buffer,
-      ...(operands ? [operands.observed.buffer, operands.control.buffer] : []),
-      ...pairRuns.flatMap(run =>
-        run.expected?.kind === 'intra' ? [run.expected.values.buffer] : [],
-      ),
-    ],
+    value,
+    transferableBuffers(value, operands, ...pairRuns.map(run => run.expected)),
   )
 }
