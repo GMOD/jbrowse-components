@@ -1,6 +1,9 @@
+import { runTransforms } from '../../../util/featureTransforms.ts'
 import createJexlInstance from '../../../util/jexl.ts'
 import SimpleFeature from '../../../util/simpleFeature.ts'
 import SerializableFilterChain from './serializableFilterChain.ts'
+
+import type { FieldPredicate } from '../../../util/fieldPredicate.ts'
 
 test('one', () => {
   const c = new SerializableFilterChain({
@@ -60,4 +63,48 @@ test('a jexl: field is computed, then tested like a record field', () => {
   expect(c.passes(feature({ score: 1 }))).toBe(true)
   expect(c.passes(feature({ score: 4 }))).toBe(false)
   expect(c.passes(feature({ score: 1, end: 3 }))).toBe(false)
+})
+
+test('a dotted field walks into a structured field, unless one has the whole name', () => {
+  const c = new SerializableFilterChain({
+    filters: [{ field: 'INFO.SVTYPE', equal: 'BND' }],
+    jexl: createJexlInstance(),
+  })
+  expect(c.passes(feature({ INFO: { SVTYPE: 'BND' } }))).toBe(true)
+  expect(c.passes(feature({ INFO: { SVTYPE: 'DEL' } }))).toBe(false)
+  expect(c.passes(feature({ 'INFO.SVTYPE': 'BND' }))).toBe(true)
+  expect(
+    c.passes(feature({ 'INFO.SVTYPE': 'BND', INFO: { SVTYPE: 'DEL' } })),
+  ).toBe(true)
+})
+
+// A track drawn by marks filters in the worker's `filter` step; the
+// breakpoint overlay fetches through this chain. Both must keep the same
+// records: a dotted path walks into the record in both, and a list field
+// (a VCF's FILTER may be one) reads as its joined text in both.
+test.each<[string, FieldPredicate]>([
+  ['dotted path', { field: 'INFO.SVTYPE', equal: 'BND' }],
+  ['literal dotted name', { field: 'a.b', equal: 1 }],
+  ['list member', { field: 'FILTER', equal: 'q10' }],
+  ['list text', { field: 'FILTER', equal: 'LowQual,q10' }],
+  ['list one of', { field: 'FILTER', oneOf: ['PASS', 'q10'] }],
+  ['missing', { field: 'FILTER', valid: false }],
+])('the chain keeps what the worker filter step keeps: %s', (_, p) => {
+  const jexl = createJexlInstance()
+  const features = [
+    feature({ uniqueId: 'a', INFO: { SVTYPE: 'BND' }, FILTER: 'PASS' }),
+    feature({ uniqueId: 'b', INFO: { SVTYPE: 'DEL' }, FILTER: 'q10' }),
+    feature({ uniqueId: 'c', FILTER: ['LowQual', 'q10'], 'a.b': 1 }),
+    feature({ uniqueId: 'd', a: { b: 1 } }),
+  ]
+  const chain = new SerializableFilterChain({ filters: [p], jexl })
+  const table = runTransforms(
+    features,
+    [{ type: 'filter', predicates: [p] }],
+    jexl,
+  )
+  const worker = Array.from({ length: table.length }, (_, i) =>
+    table.row(i).id(),
+  )
+  expect(features.filter(f => chain.passes(f)).map(f => f.id())).toEqual(worker)
 })

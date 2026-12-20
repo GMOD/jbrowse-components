@@ -24,6 +24,7 @@ function breakend(uniqueId: string, start: number, FILTER: string) {
     REF: 'A',
     ALT: ['A[ctgA:5000['],
     FILTER,
+    INFO: { SVTYPE: 'BND' },
   }
 }
 
@@ -98,4 +99,20 @@ test('the overlay keeps to the field predicates of a mark display', async () => 
   })
   expect(filters).toEqual(passOnly)
   expect(ids).toEqual(['pass'])
+}, 60000)
+
+// The mark worker reads a dotted field as a path into the record, and so must
+// the overlay, or a filter the track passes on every breakend hides them all.
+test('the overlay reads a dotted field as the mark display does', async () => {
+  const { ids } = await overlayOf({
+    ...callsConf,
+    displays: [
+      {
+        type: 'LinearMarkDisplay',
+        displayId: 'calls-LinearMarkDisplay',
+        filter: [{ field: 'INFO.SVTYPE', equal: 'BND' }],
+      },
+    ],
+  })
+  expect(ids.toSorted()).toEqual(['low', 'pass'])
 }, 60000)

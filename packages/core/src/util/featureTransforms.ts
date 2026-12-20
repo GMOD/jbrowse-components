@@ -20,7 +20,7 @@ import {
   withColumns,
 } from './featureTable.ts'
 import { compilePredicates, unreadFields } from './fieldPredicate.ts'
-import { fieldReader, plainFieldName } from './fieldReader.ts'
+import { fieldReader, isPlainFieldRef, plainFieldName } from './fieldReader.ts'
 import { isMissing } from './groupKeys.ts'
 import { isJexl, stringToJexlExpression } from './jexlStrings.ts'
 import SimpleFeature, { buildJexlContext } from './simpleFeature.ts'
@@ -145,8 +145,9 @@ function typedLaneOf(table: FeatureTable, field: string) {
       : undefined
 }
 
-// a typed column tests as a lane; anything else, a `jexl:` field included,
-// reads off the row
+// a typed column tests as a lane; anything else, a `jexl:` field and a dotted
+// path into a feature's field included, reads off the row through
+// `fieldReader`, the resolver the overlay's filter chain and the channels use
 function predicateLane(
   table: FeatureTable,
   field: string,
@@ -159,7 +160,10 @@ function predicateLane(
   if (column.kind === 'category' && !column.at) {
     return { kind: 'labels', ids: column.codes, labels: column.labels }
   }
-  if (column.kind !== 'none') {
+  if (
+    column.kind !== 'none' &&
+    (column.kind !== 'feature' || isPlainFieldRef(field))
+  ) {
     return { kind: 'get', get: i => valueAt(column, i) }
   }
   const read = fieldReader(field, jexl)
