@@ -131,6 +131,41 @@ describe('multi-source adapter (batched)', () => {
   })
 })
 
+// The shape of the hg002_haplotypes incident: a buffer shared across calls,
+// such as EMPTY_RAW's should a source ever alias it, is moved by the first
+// reply and breaks the next. 'ghost' is absent everywhere and chr2 is empty
+// for 'a', which are the two ways a source comes out empty.
+it('consecutive replies, empty sources included, each transfer only their own buffers', async () => {
+  jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+    getZoomRange: async () => undefined,
+    getValueDomain: async () => undefined,
+    getMultiSourceFeatureArraysMulti: async () => [
+      { source: 'a', raws: [raw([1, 2]), raw([])] },
+    ],
+    getSourcesAndWarnings: async () => ({ sources: [{ name: 'a' }] }),
+  } as never)
+  // what postMessage does to the list: a buffer an earlier reply already moved
+  // throws here as it does there
+  const post = ({ transferables }: { transferables: Transferable[] }) => {
+    for (const buffer of transferables) {
+      ;(buffer as ArrayBuffer).transfer()
+    }
+  }
+  const fetch = () =>
+    executeRenderMultiWiggleData({
+      pluginManager: pm,
+      args: {
+        sessionId: 'sid',
+        adapterConfig: {},
+        regions,
+        sources: [{ name: 'a' }, { name: 'ghost' }],
+      },
+    })
+
+  post(await fetch())
+  post(await fetch())
+})
+
 it("carries the source listing's warnings on every region", async () => {
   jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
     getZoomRange: async () => undefined,

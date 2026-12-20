@@ -32,5 +32,6 @@ plugins.
 - The dialog leaves an undeclared cut undeclared; writing `scale.domain` pins
   every config that followed `origin`.
 - The shipped arrays are aliased: `processFeaturesFromArrays` puts min and max
-  on `featureScores` when they do not vary. Read, never write.
-  `collectWiggleTransferables` takes every region's result at once.
+  on `featureScores` when they do not vary. Read, never write. The reply lists
+  every region's sources in one `transferableBuffers` call, which names a shared
+  buffer once.

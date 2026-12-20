@@ -134,9 +134,15 @@ function withoutNaNScores(raw: RawFeatureArrays): RawFeatureArrays {
 
 // Adapter arrays -> the render-side layout: absolute positions, scores and the
 // min/max summary bands. Min/max are aliased onto the scores where no feature
-// is a summary, which is safe because every consumer only reads and structured
-// clone preserves the sharing across the worker boundary
-// (collectWiggleTransferables dedupes the buffers).
+// is a summary, which is safe because every consumer only reads and the
+// transfer keeps the sharing across the worker boundary (transferableBuffers
+// lists the one buffer once).
+//
+// The output is always a copy, never the adapter's own arrays. Aliasing those
+// is costed and declined in agent-docs/architecture-decision-records/: it
+// retains 20 bytes a feature on the main thread where copying retains 12. It
+// would also let a reply carry a buffer the adapter or EMPTY_RAW still holds,
+// which the transfer then detaches.
 //
 // A NaN score is dropped, as `featuresToRaw` drops one: it has no y, and the
 // two backends draw it differently (a GPU clamp of NaN is driver-defined).

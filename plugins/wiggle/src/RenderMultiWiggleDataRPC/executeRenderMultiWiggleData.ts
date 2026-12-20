@@ -5,8 +5,7 @@ import {
   perRegionBytes,
 } from '@jbrowse/core/rpc/byteBudget'
 import { updateStatus } from '@jbrowse/core/util'
-import { rpcResult } from '@jbrowse/core/util/librpc'
-import { collectWiggleTransferables } from '@jbrowse/wiggle-core'
+import { rpcResult, transferableBuffers } from '@jbrowse/core/util/librpc'
 
 import { fetchSourceRaws } from '../fetchRegionRaws.ts'
 import { isMultiSource, listsSampleRows } from '../multiSourceAdapter.ts'
@@ -35,12 +34,12 @@ interface ExecuteParams {
 }
 
 // A shared constant only because processFeaturesFromArrays never returns its
-// input arrays — with count 0 it hands back arrays it allocated itself, so
-// nothing here reaches collectWiggleTransferables. That is the property the
-// aliasing refactor `transferables.ts` describes would remove, and these
-// buffers would then be transferred (and so detached) on the first region that
-// lacks a source and be dead on the second; make this a function at the same
-// time.
+// input arrays: with count 0 it hands back arrays it allocated itself, so no
+// field of a reply aliases these. transferableBuffers moves every buffer a
+// source holds, so the day a source field aliases EMPTY_RAW, the first region
+// that lacks a source detaches it and the next one fails. Aliasing the
+// adapter's arrays (declined at processFeaturesFromArrays) would do exactly
+// that; make this a function at the same time.
 const EMPTY_RAW: RawFeatureArrays = {
   starts: new Int32Array(0),
   ends: new Int32Array(0),
@@ -79,7 +78,12 @@ export async function executeRenderMultiWiggleData({
       dataAdapter,
       bytes,
     )
-    return rpcResult(results, collectWiggleTransferables(results))
+    // all regions in one call, so a buffer two regions shared would be listed
+    // once
+    return rpcResult(
+      results,
+      transferableBuffers(...results.flatMap(result => result.sources)),
+    )
   }
 }
 
