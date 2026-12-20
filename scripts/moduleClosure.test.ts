@@ -28,14 +28,16 @@ import { closure } from './moduleClosure.ts'
 // own header promises this check: it exists so `RpcRegistry.ts` can name
 // CoreGetEncodedLayers' wire shape without pulling render-core's graph through
 // it, and every leaf that reaches the registry pays for an edge added here.
-// Its seven are itself, `BaseAdapter/zoomRange.ts`, which is a module for one
+// Its eight are itself, `BaseAdapter/zoomRange.ts`, which is a module for one
 // interface for this reason — `types.ts` beside it carries the status and
 // abort graph through `BaseOptions` — `colorSchemes.ts` and `shapeNameList.ts`,
 // modules for one list each for the same reason, the import-free
 // `stepOutputs.ts`, which holds the aggregate op list, the import-free
 // `fieldPredicateType.ts`, whose `FieldPredicate` a filter step's `predicates`
 // takes, and the import-free `colorScale.ts`, whose `CategoricalSchemeName` an
-// ordinal color's `scheme` takes. That list cannot move to `colorSchemes.ts`:
+// ordinal color's `scheme` takes, and the import-free `junctionTypes.ts`,
+// whose `JunctionRecord` a junction-requesting fetch's payload carries. That
+// list cannot move to `colorSchemes.ts`:
 // `colorScale.ts` reads it, and `jbrowse validate` carries its copy only
 // while it imports nothing.
 
@@ -85,13 +87,13 @@ const CEILINGS = [
   { entry: 'packages/core/src/ui/MenuTypes.ts', runtime: 5, types: 10 },
   // 7 runtime / 8 type
   { entry: 'packages/core/src/ui/menuItems.ts', runtime: 12, types: 15 },
-  // 1 runtime / 12 type
-  { entry: 'packages/core/src/ui/legendSpec.ts', runtime: 5, types: 12 },
-  // 1 runtime / 7 type
+  // 1 runtime / 13 type
+  { entry: 'packages/core/src/ui/legendSpec.ts', runtime: 5, types: 13 },
+  // 1 runtime / 8 type
   {
     entry: 'packages/core/src/util/markEncodingTypes.ts',
     runtime: 5,
-    types: 7,
+    types: 8,
   },
   // No headroom: `jbrowse validate` carries a copy of every file here
   // (scripts/generateMarkRules.ts), so an edge added to the rule list is a
