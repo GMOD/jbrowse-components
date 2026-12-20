@@ -4,6 +4,7 @@ import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import {
   assembleLocString,
   bezierConnectorPath,
+  canonicalizeViewRefName,
   fetchAdapterRecord,
   getContainingTrack,
   getContainingView,
@@ -15,6 +16,7 @@ import {
 } from '@jbrowse/core/util'
 import { createAdapterMetadataFetch } from '@jbrowse/core/util/adapterMetadata'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
+import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 import { observer } from 'mobx-react'
 
 import { readIdOf } from '../readChains.ts'
@@ -35,6 +37,35 @@ export interface OverlayProps {
   trackId: string
   /** SVG export: each row's track top, none where the row minimizes it */
   yOffsetsOverride?: (number | undefined)[]
+}
+
+// The record over its whole span, for when the adapter answers no record with
+// its id over its first base: the curve holds only the record's id, span and
+// ends, and a widget on those alone shows no ALT or INFO.
+async function recordOverSpan(
+  display: OverlayDisplay,
+  { id, refName, start, end }: JunctionRecord,
+) {
+  const assemblyName = getContainingView(display).assemblyNames?.[0]
+  const features = assemblyName
+    ? await getSession(display).rpcManager.call(
+        getRpcSessionId(display),
+        'CoreGetFeatures',
+        // eslint-disable-next-line no-restricted-syntax
+        {
+          adapterConfig: display.adapterConfig,
+          regions: [
+            {
+              assemblyName,
+              refName: canonicalizeViewRefName(display, refName),
+              start,
+              end: Math.max(end, start + 1),
+            },
+          ],
+        },
+      )
+    : []
+  return features.find(f => f.id() === id)
 }
 
 // Opened from the row's display, whichever display draws the row, on the
@@ -59,7 +90,9 @@ export function variantWidgetOpener(
       void withFeatureDetails(
         display,
         async () => {
-          const record = await fetchAdapterRecord(display, feature)
+          const record =
+            (await fetchAdapterRecord(display, feature)) ??
+            (await recordOverSpan(display, junction))
           descriptions = await fetchMetadata()
           return record ?? feature
         },

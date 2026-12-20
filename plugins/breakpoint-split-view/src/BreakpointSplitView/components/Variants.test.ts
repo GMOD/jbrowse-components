@@ -196,6 +196,8 @@ const LinearMarkDisplay = types
 
 function sessionWith(
   Display: typeof LinearVariantDisplay | typeof LinearMarkDisplay,
+  // the adapter finds no record with the id over its first base
+  idMiss = false,
 ) {
   const opened: unknown[][] = []
   const Session = types
@@ -225,9 +227,13 @@ function sessionWith(
           method === 'GetBasicFeatureDetails'
             ? {
                 feature:
-                  args.featureId === record.uniqueId ? record : undefined,
+                  !idMiss && args.featureId === record.uniqueId
+                    ? record
+                    : undefined,
               }
-            : descriptions,
+            : method === 'CoreGetFeatures'
+              ? [new SimpleFeature(record)]
+              : descriptions,
       },
       assemblyManager: { get: () => undefined },
       widgets: new Map(),
@@ -245,12 +251,13 @@ function sessionWith(
 }
 
 test.each([
-  ['LinearVariantDisplay', LinearVariantDisplay],
-  ['LinearMarkDisplay', LinearMarkDisplay],
+  ['LinearVariantDisplay', false, LinearVariantDisplay],
+  ['LinearMarkDisplay', false, LinearMarkDisplay],
+  ['LinearVariantDisplay', true, LinearVariantDisplay],
 ])(
-  'clicking a call drawn by a %s opens the variant widget on the full record, with its view, track and descriptions',
-  async (_name, Display) => {
-    const { session, opened } = sessionWith(Display)
+  'clicking a call drawn by a %s opens the variant widget on the full record, with its view, track and descriptions (id lookup missing: %s)',
+  async (_name, idMiss, Display) => {
+    const { session, opened } = sessionWith(Display, idMiss)
     const { track } = session.view
     const [spec] = variantPaths({
       ...context(),
