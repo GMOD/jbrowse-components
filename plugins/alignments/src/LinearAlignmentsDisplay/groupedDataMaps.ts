@@ -241,10 +241,7 @@ export function buildRawDataByGroup(
   return out
 }
 
-const bandedCache = new WeakMap<
-  object,
-  { band: InsertSizeBand; out: { insertSizeStats?: InsertSizeBand } }
->()
+const bandedCache = new WeakMap<object, { band: InsertSizeBand; out: object }>()
 
 /**
  * `byGroup` with `band`, `normalInsertSize`'s pinned cut points, in place of
@@ -256,7 +253,7 @@ const bandedCache = new WeakMap<
  * Applied after layout, never to its input: the band moves no read's row, so
  * pinning or moving it recolors without relaying the pileup. Each region's
  * stamped copy is memoized on the region's data and the band, so an unchanged
- * lane keeps its stamped objects across another lane's relayout.
+ * lane keeps its stamped map and objects across another lane's relayout.
  */
 export function withInsertSizeBand<
   T extends { insertSizeStats?: InsertSizeBand },
@@ -267,19 +264,28 @@ export function withInsertSizeBand<
   if (!band) {
     return byGroup
   }
-  const stamp = (data: T): T => {
-    const hit = bandedCache.get(data)
+  const memo = <V extends object>(input: object, make: () => V): V => {
+    const hit = bandedCache.get(input)
     if (hit?.band === band) {
-      return hit.out as T
+      return hit.out as V
     }
-    const out = { ...data, insertSizeStats: band }
-    bandedCache.set(data, { band, out })
+    const out = make()
+    bandedCache.set(input, { band, out })
     return out
   }
   return new Map(
     [...byGroup].map(([key, map]) => [
       key,
-      new Map([...map].map(([idx, data]) => [idx, stamp(data)])),
+      memo(
+        map,
+        () =>
+          new Map(
+            [...map].map(([idx, data]) => [
+              idx,
+              memo(data, () => ({ ...data, insertSizeStats: band })),
+            ]),
+          ),
+      ),
     ]),
   )
 }

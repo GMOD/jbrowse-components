@@ -121,6 +121,10 @@ function regionsOf(ctx: GroupLayoutContext, key: string) {
 // cost, `cloneWithLayout`'s per-feature `remapYs` gather and modification
 // Flatbush; every other consumer of a group's map reads fields layout doesn't
 // touch (`readPositions`, the color arrays) or asks for `maxY`.
+//
+// Memoized per lane (`laneMemoHit`), so a change to one lane — its cap, its
+// collapse, hiding or reordering another — leaves every other lane's laid-out
+// map, and so its color bake and its GPU upload, as it was.
 function layoutOneGroup(
   ctx: GroupLayoutContext,
   key: string,
@@ -128,6 +132,30 @@ function layoutOneGroup(
   layout: LaneLayout,
 ): Map<number, LaidOutPileupData> {
   const dataMap = regionsOf(ctx, key)
+  const first = dataMap.values().next().value
+  if (first === undefined) {
+    return new Map()
+  }
+  const inputs = { dataMap, settings: layoutSettingsKey(ctx), layout }
+  const memos = laneMemos.get(first) ?? []
+  const hit = memos.find(m => laneMemoHit(m, inputs, cap))
+  if (hit) {
+    return hit.out
+  }
+  const out = placeOneGroup(ctx, dataMap, cap, layout)
+  laneMemos.set(first, [
+    { ...inputs, regions: [...dataMap], cap, out },
+    ...memos.slice(0, LANE_MEMO_DEPTH - 1),
+  ])
+  return out
+}
+
+function placeOneGroup(
+  ctx: GroupLayoutContext,
+  dataMap: ReadonlyMap<number, ChainedPileupData>,
+  cap: RowCap,
+  layout: LaneLayout,
+): Map<number, LaidOutPileupData> {
   return layout === 'coverageOnly'
     ? new Map([...dataMap].map(([idx, d]) => [idx, withoutLayout(d)]))
     : layout === 'oneRow'
@@ -142,6 +170,75 @@ function layoutOneGroup(
             rowCap: cap,
             layoutOrder: ctx.layoutOrder,
           })
+}
+
+// One lane's last layouts, keyed on its first region's data object: the
+// fetched (or chained) data is a new object whenever it changes, and stays the
+// same object across a regroup that leaves it in place (`buildRawDataByGroup`
+// re-wraps the maps, not the data). Two deep, enough for the fit pass's count
+// and the cap it then lays out under, or a drag stepping back a row.
+interface LaneMemo {
+  regions: (readonly [number, ChainedPileupData])[]
+  settings: string
+  layout: LaneLayout
+  cap: RowCap
+  out: Map<number, LaidOutPileupData>
+}
+const LANE_MEMO_DEPTH = 2
+const laneMemos = new WeakMap<ChainedPileupData, LaneMemo[]>()
+
+// Every `ctx` field a lane's placement reads besides its own data, by value:
+// the model rebuilds `regions` and `sortColumn` as new objects on changes that
+// leave them equal.
+function layoutSettingsKey(ctx: GroupLayoutContext) {
+  const regions = [...ctx.regions].map(
+    ([idx, r]) => `${idx}:${r.refName}:${r.start}:${r.end}:${!!r.reversed}`,
+  )
+  return JSON.stringify([
+    ctx.unit,
+    ctx.sortColumn ?? null,
+    ctx.showSoftClips,
+    ctx.layoutOrder,
+    regions,
+  ])
+}
+
+// Whether a memoized layout is the one these inputs and cap would place. An
+// untruncated placement never reached its cap, so it is also the placement
+// under any cap at or above the rows it used: the fit pass's count serves the
+// layout that follows it, and a cap step past a lane's depth relays nothing.
+function laneMemoHit(
+  memo: LaneMemo,
+  {
+    dataMap,
+    settings,
+    layout,
+  }: {
+    dataMap: ReadonlyMap<number, ChainedPileupData>
+    settings: string
+    layout: LaneLayout
+  },
+  cap: RowCap,
+) {
+  if (
+    memo.layout !== layout ||
+    memo.settings !== settings ||
+    memo.regions.length !== dataMap.size
+  ) {
+    return false
+  }
+  let i = 0
+  for (const [idx, data] of dataMap) {
+    const [memoIdx, memoData] = memo.regions[i++]!
+    if (memoIdx !== idx || memoData !== data) {
+      return false
+    }
+  }
+  return (
+    layout !== 'stacked' ||
+    (memo.cap.rows === cap.rows && memo.cap.source === cap.source) ||
+    (groupClipSource(memo.out) === undefined && groupMaxY(memo.out) <= cap.rows)
+  )
 }
 
 // Per-read color inputs. A separate bundle from `GroupLayoutContext` because
@@ -203,23 +300,35 @@ export function attachLinkedReadLinesByGroup(
  * `readFillColors`, so classifying before that buckets every tag-colored read
  * wrong. One place so the two passes can't be reordered by accident.
  */
+//
+// Memoized per lane on its laid-out map and `ctx`, so a relayout of one lane
+// re-bakes that lane alone.
 export function applyReadColorsByGroup(
   byGroup: LaidOutByGroup,
   ctx: ReadColorContext,
 ): ColoredByGroup {
   const out: ColoredByGroup = new Map()
   for (const [key, map] of byGroup) {
-    out.set(
-      key,
-      overlayReadColorCategories(
+    const hit = bakedLanes.get(map)
+    if (hit?.ctx === ctx) {
+      out.set(key, hit.out)
+    } else {
+      const baked = overlayReadColorCategories(
         overlayReadFillColors(map, ctx.colorField, ctx.bakedScale),
         ctx.bodyColorKind,
         ctx.readColorOpts,
-      ),
-    )
+      )
+      bakedLanes.set(map, { ctx, out: baked })
+      out.set(key, baked)
+    }
   }
   return out
 }
+
+const bakedLanes = new WeakMap<
+  Map<number, LaidOutPileupData>,
+  { ctx: ReadColorContext; out: Map<number, PileupDataResult> }
+>()
 
 // Lay out each group independently so one dense group can't starve the rest:
 // every group runs the existing single/multi-region layout over just its own
@@ -275,11 +384,11 @@ export function laneLayoutOf(
       : 'stacked'
 }
 
-// One lane's row count (maxY) only — no laid-out clone. The fit pass needs
-// just each lane's stack depth to size reads, so it skips the dominant
-// `cloneWithLayout` cost (per-base *Ys arrays) that `buildLaidOutByGroup` pays.
-// It matches `groupMaxY(buildLaidOutByGroup(...).get(key))` exactly. No
-// per-lane sizes here: it counts the lane as it lays out unsized.
+// One lane's row count (maxY) only — no laid-out clone, so it skips the
+// dominant `cloneWithLayout` cost (per-base *Ys arrays) that
+// `buildLaidOutByGroup` pays. It matches
+// `groupMaxY(buildLaidOutByGroup(...).get(key))` exactly. No per-lane sizes
+// here: it counts the lane as it lays out unsized.
 function laneRowCount(ctx: GroupLayoutContext, key: string, maxRows: number) {
   const dataMap = regionsOf(ctx, key)
   return laneLayoutOf(ctx, key, NO_OVERRIDES, NO_KEYS) === 'oneRow'
@@ -300,14 +409,28 @@ function laneRowCount(ctx: GroupLayoutContext, key: string, maxRows: number) {
 // coverage-only lane. `pileup.maxLayoutHeight` bounds the counting pass only —
 // NOT the current read height, so the fit autorun that writes `featureHeight`
 // can't feed back into the count it is derived from.
+//
+// Lays each lane out in full, through the per-lane memo, rather than counting
+// (`laneRowCount`): the layout that follows normally runs under a cap at or
+// above this count, so it takes the same placement from the memo instead of
+// placing every read a second time.
 export function fitLaneRows(
   ctx: GroupLayoutContext,
   maxHeight: number,
   coverageOnlyKeys: ReadonlySet<string>,
 ) {
-  const maxRows = maxRowsFor(maxHeight, 1)
+  const cap = ceilingCap(maxRowsFor(maxHeight, 1))
   return ctx.order.map(({ key }) =>
-    coverageOnlyKeys.has(key) ? 0 : laneRowCount(ctx, key, maxRows),
+    coverageOnlyKeys.has(key)
+      ? 0
+      : groupMaxY(
+          layoutOneGroup(
+            ctx,
+            key,
+            cap,
+            laneLayoutOf(ctx, key, NO_OVERRIDES, NO_KEYS),
+          ),
+        ),
   )
 }
 

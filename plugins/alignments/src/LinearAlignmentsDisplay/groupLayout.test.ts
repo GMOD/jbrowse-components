@@ -1,14 +1,18 @@
 import { makePileupDataResult } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
+import * as sortLayout from '../RenderAlignmentDataRPC/sortLayout.ts'
 import {
   MIN_FIT_ROWS,
   buildLaidOutByGroup,
   ceilingCap,
   fitGroupMaxRows,
+  fitLaneRows,
   groupMaxY,
   groupRowCaps,
+  layoutGroupsToViewport,
   reclaimFitRows,
 } from './groupLayout.ts'
 
+import type { RowCap } from '../RenderAlignmentDataRPC/types.ts'
 import type {
   GroupLayoutContext,
   LaidOutByGroup,
@@ -258,4 +262,103 @@ test('groupRowCaps: a "show all" lane takes the ceiling cap, a px lane its own',
   })
   expect(caps.get('HP: 1')).toEqual({ rows: 300, source: 'ceiling' })
   expect(caps.get('HP: 2')).toEqual({ rows: 5, source: 'override' })
+})
+
+describe('per-lane layout memo', () => {
+  function twoLanes(): GroupLayoutContext {
+    const lane = () =>
+      new Map([
+        [
+          0,
+          makePileupDataResult({
+            readPositions: new Uint32Array([100, 200, 100, 200, 150, 300]),
+          }),
+        ],
+      ])
+    return {
+      ...overlappingReadsContext(),
+      order: [
+        { key: 'a', label: 'a' },
+        { key: 'b', label: 'b' },
+      ],
+      rawByGroup: new Map([
+        ['a', lane()],
+        ['b', lane()],
+      ]),
+    }
+  }
+  const fit = (overrideCaps: ReadonlyMap<string, RowCap>) => ({
+    maxRows: 100,
+    defaultCap: ceilingCap(100),
+    collapsedKeys: new Set<string>(),
+    overrideCaps,
+  })
+
+  test("a cap change on one lane keeps the other lane's layout", () => {
+    const ctx = twoLanes()
+    const before = layoutGroupsToViewport(
+      ctx,
+      fit(new Map([['b', { rows: 1, source: 'override' }]])),
+    )
+    const after = layoutGroupsToViewport(
+      ctx,
+      fit(new Map([['b', { rows: 2, source: 'override' }]])),
+    )
+    expect(after.get('a')).toBe(before.get('a'))
+    expect(after.get('b')).not.toBe(before.get('b'))
+  })
+
+  test('a regroup that keeps the data keeps the layout', () => {
+    const ctx = twoLanes()
+    const before = buildLaidOutByGroup(ctx, ceilingCap(100))
+    // `hiddenGroups` rebuilds the maps around the same data objects.
+    const regrouped = {
+      ...ctx,
+      order: [{ key: 'b', label: 'b' }],
+      rawByGroup: new Map([['b', new Map(ctx.rawByGroup.get('b'))]]),
+    }
+    expect(buildLaidOutByGroup(regrouped, ceilingCap(100)).get('b')).toBe(
+      before.get('b'),
+    )
+  })
+
+  test('an untruncated lane reuses its placement under any cap it fits', () => {
+    const ctx = overlappingReadsContext()
+    const at100 = buildLaidOutByGroup(ctx, ceilingCap(100)).get('g')!
+    expect(buildLaidOutByGroup(ctx, ceilingCap(2)).get('g')).toBe(at100)
+    const at1 = buildLaidOutByGroup(ctx, ceilingCap(1)).get('g')!
+    expect(at1).not.toBe(at100)
+    expect(at1.get(0)!.clippedBy).toBe('ceiling')
+  })
+
+  test('a changed setting relays', () => {
+    const ctx = overlappingReadsContext()
+    const before = buildLaidOutByGroup(ctx, ceilingCap(100)).get('g')
+    expect(
+      buildLaidOutByGroup({ ...ctx, showSoftClips: true }, ceilingCap(100)).get(
+        'g',
+      ),
+    ).not.toBe(before)
+    // Equal regions in a new map are the same layout.
+    expect(
+      buildLaidOutByGroup(
+        { ...ctx, regions: new Map(ctx.regions) },
+        ceilingCap(100),
+      ).get('g'),
+    ).toBe(before)
+  })
+
+  test("the fit pass's count is the placement the layout then uses", () => {
+    const spy = jest.spyOn(sortLayout, 'buildLaidOutPileupMap')
+    const ctx = twoLanes()
+    const rows = fitLaneRows(ctx, 1000, new Set())
+    expect(rows).toEqual([3, 3])
+    layoutGroupsToViewport(ctx, {
+      ...fit(new Map()),
+      maxRows: 4,
+      defaultCap: ceilingCap(4),
+    })
+    expect(spy).toHaveBeenCalledTimes(2)
+    spy.mockRestore()
+  })
 })

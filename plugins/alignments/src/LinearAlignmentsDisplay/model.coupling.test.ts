@@ -2608,6 +2608,33 @@ describe('upload tiers: what a settings change does to the laid-out payloads', (
     keep()
   })
 
+  test("collapsing or hiding one lane keeps every other lane's payload", () => {
+    const display = displayWithOneRead()
+    display.facetByField('tags.HP')
+    const lane = display.rpcDataMap.get(0)!.groups[0]!.data
+    display.setRpcData(
+      0,
+      {
+        groups: ['1', '2', '3'].map(key => ({
+          key,
+          label: key,
+          data: { ...lane, readTagValues: [key] },
+        })),
+      },
+      region(0),
+    )
+    const keep = autorun(() => display.themed.sourceSections)
+    const payload = (key: string) => display.laidOutByGroup.get(key)!.get(0)!
+    const before = payload('2')
+
+    display.toggleGroupCollapsed('1')
+    expect(payload('2')).toBe(before)
+    display.toggleGroupExpanded('1')
+    display.hideGroup('3')
+    expect(payload('2')).toBe(before)
+    keep()
+  })
+
   test('a declared range is a recolor and not a refetch', () => {
     const display = displayWithOneRead()
     const before = display.rpcProps()
@@ -2636,10 +2663,22 @@ describe('upload tiers: what a settings change does to the laid-out payloads', (
     const display = displayWithOneRead()
     const before = region0(display)
 
-    // Read height is a genuine layout input — it sets how many rows fit.
-    display.setMarkHeight(display.markHeight + 3)
+    // The layout order is a genuine layout input.
+    display.setSort('length')
 
     expect(region0(display).readYs).not.toBe(before.readYs)
+  })
+
+  test('a read-height change that clips no read keeps the layout arrays', () => {
+    const display = displayWithOneRead()
+    const before = region0(display)
+
+    // Read height sets how many rows fit, but one read fits under either
+    // cap, so the placement it had is the placement it gets (the per-lane
+    // memo in `groupLayout.ts`).
+    display.setMarkHeight(display.markHeight + 3)
+
+    expect(region0(display).readYs).toBe(before.readYs)
   })
 })
 
