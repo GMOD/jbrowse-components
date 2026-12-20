@@ -257,3 +257,30 @@ test('reads with no mate ship no mate lines', async () => {
   }
   expect(result.value.groups[0]?.data.readBlockLines).toBeUndefined()
 })
+
+// An abort reaches the worker as a posted message, so it lands only when the
+// fetch yields a task; after the download, the extraction and each group's
+// build give it one, so a fetch a pan superseded stops there.
+test('an abort posted after the download stops the fetch', async () => {
+  const controller = new AbortController()
+  jest.mocked(fetchFeaturesFromAdapter).mockImplementation(async () => {
+    setTimeout(() => {
+      controller.abort()
+    }, 0)
+    return { featuresArray: spliced }
+  })
+  await expect(
+    executeRenderAlignmentData({
+      pluginManager: new PluginManager(),
+      args: {
+        sessionId: 'sess',
+        adapterConfig: { type: 'BamAdapter' },
+        regions: [region],
+        statusCallback: undefined,
+        showCoverage: true,
+        junctions: false,
+        signal: controller.signal,
+      },
+    }),
+  ).rejects.toThrow(/abort/i)
+})

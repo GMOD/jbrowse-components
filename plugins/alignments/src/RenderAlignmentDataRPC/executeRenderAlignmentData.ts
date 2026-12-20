@@ -11,7 +11,10 @@ import {
   createProgressReporter,
   updateStatus,
 } from '@jbrowse/core/util'
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
+import {
+  checkAbortSignal,
+  createAbortBreakpoint,
+} from '@jbrowse/core/util/aborting'
 import { rpcResult, transferableBuffers } from '@jbrowse/core/util/librpc'
 import { detectSimplexModifications } from '@jbrowse/modifications-utils'
 
@@ -551,7 +554,12 @@ export async function groupsOfFetch({
     ...seenModTypes.values(),
   ])
 
-  checkAbortSignal(signal)
+  // Nothing since the download awaits a task, and an abort is a posted
+  // message, so a fetch a pan superseded would otherwise run every group's
+  // arrays and coverage before the worker could hear it. A task turn here,
+  // after the extraction, and one per group below.
+  const breakpoint = createAbortBreakpoint(signal)
+  await breakpoint.yield()
 
   const modCoverage: ModCoverageKind | undefined =
     !baseLayer || !isModificationField(baseLayer.field)
@@ -629,6 +637,9 @@ export async function groupsOfFetch({
 
   const groups: AlignmentGroup[] = []
   for (let i = 0; i < featureGroups.length; i++) {
+    if (i > 0) {
+      await breakpoint.yield()
+    }
     const fg = featureGroups[i]!
     const data = await buildGroupResult(
       extractions[i]!,
