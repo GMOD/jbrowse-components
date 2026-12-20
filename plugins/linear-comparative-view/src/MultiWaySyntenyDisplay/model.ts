@@ -53,7 +53,7 @@ import ColorWritesMixin, {
 import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
 import GlobalFetchMixin from '@jbrowse/display-kit/GlobalFetchMixin'
 import LegendMixin from '@jbrowse/display-kit/LegendMixin'
-import SolidColorDialog from '@jbrowse/display-kit/SolidColorDialog'
+import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
 import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
 import {
   colorFieldOf,
@@ -3026,42 +3026,26 @@ export function stateModelFactory(
        */
       openRibbonSolidColorDialog() {
         const written = getConf(self, ['ribbons', 'encoding', 'color', 'value'])
-        getSession(self).queueDialog(handleClose => [
-          SolidColorDialog,
-          {
-            label: 'Ribbon color',
-            color: written ?? RIBBON_GREY,
-            written,
-            onChange: (color: string) => {
-              this.setRibbonColorValue(color)
-            },
-            onReset: () => {
-              this.setRibbonColorValue(undefined)
-            },
-            handleClose,
+        queueSolidColorDialog(self, {
+          label: 'Ribbon color',
+          color: written ?? RIBBON_GREY,
+          written,
+          setColor: color => {
+            this.setRibbonColorValue(color)
           },
-        ])
+        })
       },
       /**
        * #action
        * the picker the gene Color by's Solid color... opens
        */
       openSolidColorDialog() {
-        getSession(self).queueDialog(handleClose => [
-          SolidColorDialog,
-          {
-            label: 'Gene color',
-            color: self.geneSolidColor ?? featureDefaultColor,
-            written: self.geneColorSettings.color.value,
-            onChange: (color: string) => {
-              self.setColorValue(color)
-            },
-            onReset: () => {
-              self.setColorValue(undefined)
-            },
-            handleClose,
-          },
-        ])
+        queueSolidColorDialog(self, {
+          label: 'Gene color',
+          color: self.geneSolidColor ?? featureDefaultColor,
+          written: self.geneColorSettings.color.value,
+          setColor: self.setColorValue,
+        })
       },
     }))
     .views(self => {

@@ -25,7 +25,7 @@ import { getTrackName } from '@jbrowse/core/util/tracks'
 import ColorWritesMixin, {
   solidColorOf,
 } from '@jbrowse/display-kit/ColorWritesMixin'
-import SolidColorDialog from '@jbrowse/display-kit/SolidColorDialog'
+import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
 import {
   colorByMenuItem,
   solidColorItem,
@@ -562,21 +562,12 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
        * the picker Color by's Solid color... opens
        */
       openSolidColorDialog() {
-        getSession(self).queueDialog(handleClose => [
-          SolidColorDialog,
-          {
-            label: 'Chord color',
-            color: self.solidColor ?? CHORD_DEFAULT_COLOR,
-            written: self.writtenColor.value,
-            onChange: (color: string) => {
-              self.setColorValue(color)
-            },
-            onReset: () => {
-              self.setColorValue(undefined)
-            },
-            handleClose,
-          },
-        ])
+        queueSolidColorDialog(self, {
+          label: 'Chord color',
+          color: self.solidColor ?? CHORD_DEFAULT_COLOR,
+          written: self.writtenColor.value,
+          setColor: self.setColorValue,
+        })
       },
     }))
     .views(self => ({

@@ -1,11 +1,11 @@
 import { readConfObject, setConf } from '@jbrowse/core/configuration'
-import { coarseStripHTML, getSession } from '@jbrowse/core/util'
+import { coarseStripHTML } from '@jbrowse/core/util'
 import { withImpliedField } from '@jbrowse/core/util/colorScale'
 import { groupKeyComparator } from '@jbrowse/core/util/groupKeys'
 import { sameStrings } from '@jbrowse/core/util/sameStrings'
 import { writtenColorOf } from '@jbrowse/display-kit/ColorWritesMixin'
 import ParkedColorMixin from '@jbrowse/display-kit/ParkedColorMixin'
-import SolidColorDialog from '@jbrowse/display-kit/SolidColorDialog'
+import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
 import {
   colorForField,
   colorForValue,
@@ -600,21 +600,14 @@ export function TrackColorsMixin({
          * The picker Color by's Solid color... opens.
          */
         openSolidColorDialog() {
-          getSession(self).queueDialog(handleClose => [
-            SolidColorDialog,
-            {
-              label: 'Alignment color',
-              color: self.colorSetting.value ?? DEFAULT_RIBBON_CSS,
-              written: self.colorSetting.value,
-              onChange: (color: string) => {
-                this.setColorValue(color)
-              },
-              onReset: () => {
-                this.setColorValue(undefined)
-              },
-              handleClose,
+          queueSolidColorDialog(self, {
+            label: 'Alignment color',
+            color: self.colorSetting.value ?? DEFAULT_RIBBON_CSS,
+            written: self.colorSetting.value,
+            setColor: color => {
+              this.setColorValue(color)
             },
-          ])
+          })
         },
         /**
          * #action

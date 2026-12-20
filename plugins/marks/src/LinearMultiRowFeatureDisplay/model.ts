@@ -10,7 +10,7 @@ import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 import ColorWritesMixin, {
   solidColorOf,
 } from '@jbrowse/display-kit/ColorWritesMixin'
-import SolidColorDialog from '@jbrowse/display-kit/SolidColorDialog'
+import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
 import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
@@ -252,21 +252,12 @@ export function stateModelFactory(
        * The picker Color by's Solid color... opens.
        */
       openSolidColorDialog() {
-        getSession(self).queueDialog(handleClose => [
-          SolidColorDialog,
-          {
-            label: 'Feature color',
-            color: self.solidColor ?? featureDefaultColor,
-            written: self.writtenColor.value,
-            onChange: (color: string) => {
-              self.setColorValue(color)
-            },
-            onReset: () => {
-              self.setColorValue(undefined)
-            },
-            handleClose,
-          },
-        ])
+        queueSolidColorDialog(self, {
+          label: 'Feature color',
+          color: self.solidColor ?? featureDefaultColor,
+          written: self.writtenColor.value,
+          setColor: self.setColorValue,
+        })
       },
     }))
     .actions(self => ({

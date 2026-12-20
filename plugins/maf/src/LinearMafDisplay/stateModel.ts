@@ -15,7 +15,6 @@ import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes/models'
 import { withHint } from '@jbrowse/core/ui/menuItems'
 import {
   assembleLocString,
-  getDialogHost,
   getEnv,
   getPaletteHost,
   getSession,
@@ -27,7 +26,7 @@ import ColorWritesMixin from '@jbrowse/display-kit/ColorWritesMixin'
 import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
 import LegendMixin from '@jbrowse/display-kit/LegendMixin'
 import MultiRegionDisplayMixin from '@jbrowse/display-kit/MultiRegionDisplayMixin'
-import SolidColorDialog from '@jbrowse/display-kit/SolidColorDialog'
+import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
 import StoredHoverMixin from '@jbrowse/display-kit/StoredHoverMixin'
 import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
@@ -652,21 +651,12 @@ export default function stateModelFactory(
          */
         openSolidColorDialog() {
           const written = self.colorValue
-          getDialogHost(self).queueDialog(handleClose => [
-            SolidColorDialog,
-            {
-              label: 'Alignment color',
-              color: written ?? self.colorPalette.matchColor,
-              written,
-              onChange: (color: string) => {
-                self.setColorValue(color)
-              },
-              onReset: () => {
-                self.setColorValue(undefined)
-              },
-              handleClose,
-            },
-          ])
+          queueSolidColorDialog(self, {
+            label: 'Alignment color',
+            color: written ?? self.colorPalette.matchColor,
+            written,
+            setColor: self.setColorValue,
+          })
         },
         /**
          * #action

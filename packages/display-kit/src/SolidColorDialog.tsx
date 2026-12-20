@@ -1,9 +1,11 @@
 import ColorPicker from '@jbrowse/core/ui/ColorPicker'
 import SubmitDialog from '@jbrowse/core/ui/SubmitDialog'
+import { getDialogHost } from '@jbrowse/core/util'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
+import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 import type React from 'react'
 
 /**
@@ -51,3 +53,38 @@ const SolidColorDialog = observer(function SolidColorDialog({
 })
 
 export default SolidColorDialog
+
+/**
+ * The body of a display's `openSolidColorDialog`: the picker on `color`,
+ * writing each pick through `setColor` and Reset as `setColor(undefined)`.
+ */
+export function queueSolidColorDialog(
+  self: IAnyStateTreeNode,
+  {
+    label,
+    color,
+    written,
+    setColor,
+  }: {
+    label: string
+    color: string
+    written: string | undefined
+    setColor: (color: string | undefined) => void
+  },
+) {
+  getDialogHost(self).queueDialog(handleClose => [
+    SolidColorDialog,
+    {
+      label,
+      color,
+      written,
+      onChange: (c: string) => {
+        setColor(c)
+      },
+      onReset: () => {
+        setColor(undefined)
+      },
+      handleClose,
+    },
+  ])
+}

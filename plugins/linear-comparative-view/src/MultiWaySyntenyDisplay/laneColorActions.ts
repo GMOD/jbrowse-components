@@ -1,6 +1,6 @@
 import { getConf, setConf } from '@jbrowse/core/configuration'
-import { getSession, persistTrackConfigNow } from '@jbrowse/core/util'
-import SolidColorDialog from '@jbrowse/display-kit/SolidColorDialog'
+import { persistTrackConfigNow } from '@jbrowse/core/util'
+import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
 import { bandInk } from '@jbrowse/synteny-core'
 
 import type { ConfigSlotSelf } from './configSlotViews.ts'
@@ -41,21 +41,14 @@ export function laneColorDialogActions(self: LaneColorDialogHost) {
   return {
     /** #action */
     openLaneColorDialog(assemblyName: string) {
-      getSession(self).queueDialog(handleClose => [
-        SolidColorDialog,
-        {
-          label: `${self.laneLabel(assemblyName)} lane color`,
-          color: self.laneColor(assemblyName) ?? bandInk().text,
-          written: self.rowColors.get(self.laneKey(assemblyName)),
-          onChange: (color: string) => {
-            self.setLaneColor(assemblyName, color)
-          },
-          onReset: () => {
-            self.setLaneColor(assemblyName, undefined)
-          },
-          handleClose,
+      queueSolidColorDialog(self, {
+        label: `${self.laneLabel(assemblyName)} lane color`,
+        color: self.laneColor(assemblyName) ?? bandInk().text,
+        written: self.rowColors.get(self.laneKey(assemblyName)),
+        setColor: color => {
+          self.setLaneColor(assemblyName, color)
         },
-      ])
+      })
     },
   }
 }

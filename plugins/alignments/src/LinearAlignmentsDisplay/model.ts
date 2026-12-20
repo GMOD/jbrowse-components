@@ -21,7 +21,6 @@ import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes/models'
 import {
   canonicalAdapterRefName,
   canonicalizeViewRefName,
-  getDialogHost,
   getNotificationSink,
   getSession,
   isFeature,
@@ -42,7 +41,7 @@ import HeightModeMixin from '@jbrowse/display-kit/HeightModeMixin'
 import HiddenGroupsMixin from '@jbrowse/display-kit/HiddenGroupsMixin'
 import LegendMixin from '@jbrowse/display-kit/LegendMixin'
 import MultiRegionDisplayMixin from '@jbrowse/display-kit/MultiRegionDisplayMixin'
-import SolidColorDialog from '@jbrowse/display-kit/SolidColorDialog'
+import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
 import { colorForField } from '@jbrowse/display-kit/colorConfigSchema'
 import { onDisplayedRegionsChange } from '@jbrowse/display-kit/displayAutoruns'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
@@ -1609,21 +1608,12 @@ function stateModelFactory(
            */
           openSolidColorDialog() {
             const written = self.colorSetting.value
-            getDialogHost(self).queueDialog(handleClose => [
-              SolidColorDialog,
-              {
-                label: 'Read color',
-                color: written ?? rgb255(self.themed.colors.colorPairLR),
-                written,
-                onChange: (color: string) => {
-                  self.setColorValue(color)
-                },
-                onReset: () => {
-                  self.setColorValue(undefined)
-                },
-                handleClose,
-              },
-            ])
+            queueSolidColorDialog(self, {
+              label: 'Read color',
+              color: written ?? rgb255(self.themed.colors.colorPairLR),
+              written,
+              setColor: self.setColorValue,
+            })
           },
 
           /**
