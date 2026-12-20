@@ -1,6 +1,7 @@
 import SimpleFeature from './simpleFeature.ts'
 import {
   junctionEnds,
+  junctionRecordOf,
   svClassOf,
   svClassOfAlt,
   svClassOfToken,
@@ -352,5 +353,29 @@ describe('svClassOf', () => {
   test('an allele standing for any other leaves the record its others', () => {
     expect(svClassOf(record(['<NON_REF>']))).toBe('')
     expect(svClassOf(record(['<DEL>', '<*>']))).toBe('DEL')
+  })
+})
+
+describe('junctionRecordOf', () => {
+  test('carries junctionEnds for every record that names another end', () => {
+    for (const record of [
+      vcf(['N[chr2:2000[']),
+      vcf(['<TRA>'], { CHR2: ['chr5'], END: [300] }),
+      vcf(['<DEL>'], { END: [1500] }),
+      paired({ mate: { refName: 'chr2', start: 50, end: 60 } }),
+    ]) {
+      expect(junctionRecordOf(record)).toEqual({
+        id: record.id(),
+        refName: 'chr1',
+        start: record.get('start'),
+        end: record.get('end'),
+        ...junctionEnds(record),
+      })
+    }
+  })
+  test('is undefined for a record with one end', () => {
+    expect(junctionRecordOf(vcf(['T']))).toBeUndefined()
+    expect(junctionRecordOf(vcf(['<INS>'], { SVLEN: [500] }))).toBeUndefined()
+    expect(junctionRecordOf(vcf(['G.']))).toBeUndefined()
   })
 })

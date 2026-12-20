@@ -479,3 +479,60 @@ export function junctionEnds(
     },
   }
 }
+
+/**
+ * #api
+ * A record a display shows that names a junction: its id and span, which a
+ * click resolves the full record by, and its two ends as `junctionEnds` reads
+ * them, refNames as the file spells them. One shape from the worker that reads
+ * it to whatever draws the junction across views.
+ */
+export interface JunctionRecord {
+  id: string
+  refName: string
+  start: number
+  end: number
+  name?: string
+  own: JunctionEnd
+  mate: JunctionEnd
+}
+
+/**
+ * #api
+ * The capability a display offers views that draw its junctions across
+ * panels, such as the breakpoint split view: the junction-bearing records it
+ * shows now, after its own filters, hidden sections and keys. A display
+ * implementing it declares `satisfies JunctionSource` on its getter's host;
+ * a reader declares it `Partial` on the displays it reads.
+ */
+export interface JunctionSource {
+  readonly junctionRecords: readonly JunctionRecord[]
+}
+
+/**
+ * #api
+ * The record's `JunctionRecord`, or undefined where it names no other end.
+ * Tests the fields `junctionEnds` reads a junction from before parsing any:
+ * a paired adapter's `mate`, or a symbolic or breakend first ALT, so a worker
+ * can ask it of every record.
+ */
+export function junctionRecordOf(feature: Feature): JunctionRecord | undefined {
+  const alt = (feature.get('ALT') as string[] | undefined)?.[0]
+  const ends =
+    feature.get('mate') !== undefined ||
+    (alt !== undefined && /[<[\]]/.test(alt))
+      ? junctionEnds(feature, alt)
+      : undefined
+  if (!ends) {
+    return undefined
+  }
+  const name = feature.get('name')
+  return {
+    id: feature.id(),
+    refName: feature.get('refName'),
+    start: feature.get('start'),
+    end: feature.get('end'),
+    ...(name === undefined ? {} : { name }),
+    ...ends,
+  }
+}
