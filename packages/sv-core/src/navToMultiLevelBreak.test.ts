@@ -109,15 +109,20 @@ describe('the panel an inversion lands on is turned', () => {
   async function launch(
     args: Partial<Parameters<typeof navToMultiLevelBreak>[0]>,
   ) {
-    const lgvs: { displayed?: Region[] }[] = []
+    const lgvs: {
+      displayed?: Region[]
+      centerAt: jest.Mock
+    }[] = []
     let snapshot: { views: { tracks: unknown[] }[] } | undefined
+    type Built = { views: { tracks: unknown[] }[] }
     jest.spyOn(openSplitView, 'openOrReuseSplitView').mockImplementation(
       async ({ snapshot: build }) => {
-        snapshot = build([
+        const built = build([
           { trackId: 'a', displays: [] },
           { trackId: 'b', displays: [] },
-        ] as never) as never
-        const views = snapshot!.views.map(() => {
+        ] as never) as unknown as Built
+        snapshot = built
+        const views = built.views.map(() => {
           const lgv = {
             width: 800,
             displayed: undefined as Region[] | undefined,
