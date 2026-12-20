@@ -9,7 +9,7 @@ const HEAD = '/data/ref.fa /data/qry.fa\nNUCMER\n\n'
 
 /** Alignment columns, M+I+D — the length PAF's blockLen column counts. */
 const alignmentColumns = (cigar: string) =>
-  parseCigar2(cigar).reduce((a, op) => a + (op >> 4), 0)
+  parseCigar2(cigar).reduce((a, op) => a + (op >>> 4), 0)
 
 // Three sections of real nucmer output from the R64-vs-YJM1447 alignment the
 // yeast_synteny demo serves.
@@ -58,6 +58,22 @@ describe('paf_delta2paf', () => {
 `),
     )
     expect(r!.extra.cg).toBe('10M1D')
+  })
+
+  test('a run of 2^28 bp or more keeps its length', () => {
+    // 2^28 + 5 overflows a 4-bit-shifted int32 op
+    const len = 2 ** 28 + 5
+    const [r] = paf_delta2paf(
+      enc(`${HEAD}>refA qryA ${len} ${len}
+1 ${len} 1 ${len} 0 0 0
+0
+`),
+    )
+    expect(r!.extra).toMatchObject({
+      blockLen: len,
+      numMatches: len,
+      cg: `${len}M`,
+    })
   })
 
   test('a reversed query is reported forward with strand -1', () => {

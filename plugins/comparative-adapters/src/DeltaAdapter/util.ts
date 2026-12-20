@@ -77,12 +77,12 @@ export function paf_delta2paf(buffer: Uint8Array, opts?: BaseOptions) {
     let blen = 0
     const cigar_str = []
     if (rrem > 0) {
-      cigar.push(rrem << 4)
+      cigar.push(rrem * 16)
     }
     for (const entry of cigar) {
-      const rlen = entry >> 4
+      const rlen = Math.floor(entry / 16)
       blen += rlen
-      cigar_str.push(rlen + 'MID'.charAt(entry & 0xf))
+      cigar_str.push(rlen + 'MID'.charAt(entry % 16))
     }
 
     records.push({
@@ -160,26 +160,26 @@ export function paf_delta2paf(buffer: Uint8Array, opts?: BaseOptions) {
           x += l + 1
           y += l
           if (l > 0) {
-            cigar.push(l << 4)
+            cigar.push(l * 16)
           }
 
-          if (cigar.length > 0 && (cigar[cigar.length - 1]! & 0xf) === 2) {
-            cigar[cigar.length - 1]! += 1 << 4
+          if (cigar.length > 0 && (cigar[cigar.length - 1]! % 16) === 2) {
+            cigar[cigar.length - 1]! += 16
           } else {
-            cigar.push((1 << 4) | 2)
+            cigar.push(16 + 2)
           } // deletion
         } else {
           const l = -d - 1
           x += l
           y += l + 1
           if (l > 0) {
-            cigar.push(l << 4)
+            cigar.push(l * 16)
           }
 
-          if (cigar.length > 0 && (cigar[cigar.length - 1]! & 0xf) === 1) {
-            cigar[cigar.length - 1]! += 1 << 4
+          if (cigar.length > 0 && (cigar[cigar.length - 1]! % 16) === 1) {
+            cigar[cigar.length - 1]! += 16
           } else {
-            cigar.push((1 << 4) | 1)
+            cigar.push(16 + 1)
           } // insertion
         }
       }
