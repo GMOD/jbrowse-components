@@ -11,7 +11,7 @@ import {
   setupAutoUpdater,
 } from './autoUpdater.ts'
 
-import type { Updater } from './autoUpdater.ts'
+import type { AppLocation, Updater } from './autoUpdater.ts'
 
 jest.mock('electron', () => ({
   dialog: { showMessageBox: jest.fn() },
@@ -103,14 +103,22 @@ let logDir: string
 let logPath: string
 let progress: number[]
 
-function setup(autoUpdater: Updater) {
+function setup(autoUpdater: Updater, appLocation: AppLocation | null = null) {
   setupAutoUpdater({
     autoUpdater,
     logPath,
     getProgressBar: () => ({
       setProgressBar: (fraction: number) => progress.push(fraction),
     }),
+    appLocation,
   })
+}
+
+function macApp(inApplications: boolean) {
+  return {
+    isInApplicationsFolder: () => inApplications,
+    moveToApplicationsFolder: jest.fn(() => true),
+  }
 }
 
 beforeEach(() => {
@@ -232,6 +240,50 @@ test('an available update is offered and downloaded on yes', async () => {
   updater.fire('update-available', '4.4.0')
   await flush()
   expect(titles()).toEqual(['Found updates'])
+  expect(updater.downloadUpdate).toHaveBeenCalled()
+})
+
+// Squirrel cannot replace an app run from the disk image or a translocated
+// read-only copy, and it only finds out after the whole download, at Restart
+test('a mac app outside Applications is offered the move, not the download', async () => {
+  const updater = fakeUpdater()
+  const location = macApp(false)
+  setup(updater, location)
+  click(0)
+  updater.fire('update-available', '4.4.0')
+  await flush()
+  expect(showMessageBox.mock.calls[0]![0].buttons).toEqual([
+    'Move to Applications',
+    'Not now',
+    'Release notes',
+  ])
+  expect(location.moveToApplicationsFolder).toHaveBeenCalled()
+  expect(updater.downloadUpdate).not.toHaveBeenCalled()
+})
+
+test('a move that fails says so', async () => {
+  const updater = fakeUpdater()
+  const location = macApp(false)
+  location.moveToApplicationsFolder.mockImplementation(() => {
+    throw new Error('Permission denied')
+  })
+  setup(updater, location)
+  click(0)
+  clickThrough()
+  updater.fire('update-available', '4.4.0')
+  await flush()
+  expect(titles()).toEqual(['Found updates', 'Could not move JBrowse'])
+  expect(showMessageBox.mock.calls[1]![0].message).toContain(
+    'Permission denied',
+  )
+})
+
+test('a mac app in Applications is offered the update as usual', async () => {
+  const updater = fakeUpdater()
+  setup(updater, macApp(true))
+  click(0)
+  updater.fire('update-available', '4.4.0')
+  await flush()
   expect(updater.downloadUpdate).toHaveBeenCalled()
 })
 

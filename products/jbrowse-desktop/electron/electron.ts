@@ -426,6 +426,7 @@ function runApp() {
         autoUpdater,
         logPath: paths.updateLogPath,
         getProgressBar: () => wm.current,
+        appLocation: process.platform === 'darwin' ? app : null,
       })
       installAppMenu(autoUpdater, connectAgent)
       // Register app-level event handlers before any await so a second-instance

@@ -33,6 +33,18 @@ export interface Updater {
 }
 
 /**
+ * Where the app runs from, on macOS. electron-updater's MacUpdater downloads and
+ * announces the update before Squirrel looks at the app, and Squirrel cannot
+ * replace one run straight from the disk image or from the read-only copy
+ * Gatekeeper translocates a downloaded app to — so there the update failed after
+ * its download, at Restart. Electron's `app` is one; null off macOS.
+ */
+export interface AppLocation {
+  isInApplicationsFolder(): boolean
+  moveToApplicationsFolder(): boolean
+}
+
+/**
  * Where a download's progress is drawn: the dock on macOS, the taskbar button
  * on Windows, the launcher on Unity. A fraction, or -1 to clear it.
  *
@@ -124,13 +136,40 @@ export async function askAboutVersion({
   return response
 }
 
+// Offered in place of the update when the app cannot update where it is: in
+// /Applications it can, and the move relaunches it from there, where the next
+// check offers the update as usual.
+async function offerMove(appLocation: AppLocation, version: string) {
+  const response = await askAboutVersion({
+    version,
+    title: 'Found updates',
+    message: `Version ${version} is available, but JBrowse can only update itself from the Applications folder, and this copy is running from somewhere else (the disk image, perhaps). Move it to Applications? JBrowse restarts from there and offers the update again.`,
+    buttons: ['Move to Applications', 'Not now'],
+  })
+  if (response === 0) {
+    try {
+      appLocation.moveToApplicationsFolder()
+    } catch (error) {
+      await say(
+        'Could not move JBrowse',
+        `JBrowse could not be moved to the Applications folder. ${describeFailure(error)} Drag it there in the Finder, then open it from there to update.`,
+      )
+    }
+  }
+}
+
 async function offerUpdate(
   autoUpdater: Updater,
   getProgressBar: () => ProgressBar | null,
+  appLocation: AppLocation | null,
   version: string,
 ) {
   if (!interactive()) {
     console.log(`Update ${version} available (CI mode, skipping dialog)`)
+    return
+  }
+  if (appLocation && !appLocation.isInApplicationsFolder()) {
+    await offerMove(appLocation, version)
     return
   }
   const response = await askAboutVersion({
@@ -212,11 +251,14 @@ export function setupAutoUpdater({
   autoUpdater,
   logPath,
   getProgressBar,
+  appLocation,
 }: {
   autoUpdater: Updater
   logPath: string
   /** the main window, when there is one — a check can precede it, and outlive it */
   getProgressBar: () => ProgressBar | null
+  /** Electron's `app` on macOS, null elsewhere; see AppLocation */
+  appLocation: AppLocation | null
 }) {
   autoUpdater.logger = createUpdateLog(logPath)
 
@@ -244,7 +286,7 @@ export function setupAutoUpdater({
       return
     }
     offering = true
-    offerUpdate(autoUpdater, getProgressBar, info.version)
+    offerUpdate(autoUpdater, getProgressBar, appLocation, info.version)
       .catch(logError)
       .finally(() => {
         offering = false
