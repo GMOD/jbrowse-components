@@ -295,3 +295,55 @@ describe("a deletion's fade wherever the window starts", () => {
     })
   }
 })
+
+// Extraction widens the window a base left for skips, so a mismatch one base
+// left of the window is shipped. It was divided by depth 1 and thresholded at
+// depth 0, so one read's mismatch there drew fully opaque and took clicks.
+describe('a mismatch outside the coverage window', () => {
+  function mismatchFrequencies(
+    positions: number[],
+    coverageDepths: Float32Array,
+    coverageStartPos: number,
+  ) {
+    return computeFrequenciesAndThresholds(
+      {
+        mismatchPositions: new Uint32Array(positions),
+        mismatchBases: new Uint8Array(positions.length).fill(65),
+      },
+      {
+        interbasePositions: new Uint32Array(0),
+        interbaseTypes: new Uint8Array(0),
+      },
+      { gapPositions: new Uint32Array(0), gapTypes: new Uint8Array(0) },
+      coverageDepths,
+      coverageStartPos,
+    ).mismatchFrequencies
+  }
+
+  it('measures one read left of the window at its first base', () => {
+    const freqs = mismatchFrequencies(
+      [999],
+      new Float32Array(10).fill(40),
+      1000,
+    )
+    expect(freqs[0]).toBe(0)
+  })
+
+  it('keeps a frequent one left of the window at its true frequency', () => {
+    const freqs = mismatchFrequencies(
+      new Array(30).fill(999),
+      new Float32Array(10).fill(40),
+      1000,
+    )
+    expect(freqs[0]).toBe(Math.round((30 / 40) * 255))
+  })
+
+  it('measures one right of the window at its last base', () => {
+    const freqs = mismatchFrequencies(
+      [1010],
+      new Float32Array(10).fill(40),
+      1000,
+    )
+    expect(freqs[0]).toBe(0)
+  })
+})

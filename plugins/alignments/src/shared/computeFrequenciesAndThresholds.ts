@@ -3,14 +3,16 @@ import { interbaseDepthAt } from '@jbrowse/alignments-core'
 import { featureFrequencyThreshold } from '../LinearAlignmentsDisplay/constants.ts'
 import { GAP_DELETION } from '../shaders/slang/gap.consts.generated.ts'
 
-function getDepthAt(
-  coverageDepths: Float32Array,
-  depthIdx: number,
-  fallback: number,
-) {
-  return depthIdx >= 0 && depthIdx < coverageDepths.length
-    ? coverageDepths[depthIdx]!
-    : fallback
+// A mismatch's depth: the depth at its base, or, for one outside the window
+// (extraction widens the window a base left for skips, so a mismatch one base
+// left of it is shipped), at the window's nearest base, as an interbase event
+// or a deletion left of the window is measured at its first base. An empty
+// window has no depth to borrow; 1 keeps a stray mismatch there drawn.
+function mismatchDepthAt(coverageDepths: Float32Array, offset: number) {
+  const last = coverageDepths.length - 1
+  return last < 0
+    ? 1
+    : coverageDepths[offset < 0 ? 0 : offset > last ? last : offset]!
 }
 
 // A, C, G, T and N take a fixed lane of the flat count array below; -1 is
@@ -83,7 +85,7 @@ export function computeMismatchFrequencies(
       lane >= 0 && inWindow
         ? counts[(offset - base) * MISMATCH_LANES + lane]!
         : (rare?.get(pos * 256 + mismatchBases[i]!) ?? 1)
-    const depth = inWindow ? coverageDepths[offset]! : 1
+    const depth = mismatchDepthAt(coverageDepths, offset)
     const freq = depth > 0 ? count / depth : 0
     frequencies[i] = Math.min(255, Math.round(freq * 255))
   }
@@ -214,7 +216,8 @@ function frequenciesOver(
   return frequencies
 }
 
-// Zeroes out frequencies below a depth-dependent threshold. In-place.
+// Zeroes out mismatch frequencies below a depth-dependent threshold, at the
+// depth `mismatchDepthAt` measures. In-place.
 export function applyDepthDependentThreshold(
   frequencies: Uint8Array,
   positions: Uint32Array,
@@ -223,10 +226,9 @@ export function applyDepthDependentThreshold(
   thresholdFn: (depth: number) => number,
 ) {
   for (let i = 0; i < frequencies.length; i++) {
-    const depth = getDepthAt(
+    const depth = mismatchDepthAt(
       coverageDepths,
       positions[i]! - coverageStartPos,
-      0,
     )
     const freq = frequencies[i]! / 255
     const threshold = thresholdFn(depth)
