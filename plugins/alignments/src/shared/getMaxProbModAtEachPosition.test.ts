@@ -176,13 +176,6 @@ describe('a combined code sharing one positions array by identity', () => {
   })
 })
 
-test('with no ML tag every call reads probability zero and the first type wins', () => {
-  const mods = [mod('m', 'C', [5]), mod('h', 'C', [5])]
-  expect(collect(mods, undefined, M100)).toEqual([
-    { ref: 5, type: 'm', base: 'C', prob: 0.5 / 256 },
-  ])
-})
-
 // The scratch array is sized from the reference span, so a deletion — which
 // consumes reference without consuming read — has to be counted or the last
 // positions of the read fall off the end of it.

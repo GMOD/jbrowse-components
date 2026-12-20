@@ -101,3 +101,8 @@ collision the facet rename removed.
   reads of `unit`. The multi-sample variant display took the same slot for
   `'sample' | 'haplotype'`, replacing `renderingMode`. The renderer's
   `chainMode` boolean stays, since a shader uniform is an int.
+- Since chain mode sends no sort tag and no soft clipping, "Show soft
+  clipping" stays free in chain mode, and the cost falls on the toggle this
+  ADR freed: with soft clips shown or a tag sort active, switching "View as
+  pairs" changes `rpcProps` and refetches every region. Colin kept that trade
+  (2026-12-19).

@@ -105,6 +105,10 @@ export function forEachMaxProbMod(
         (ref, idx) => {
           const at = ref - refStart
           const mmOrder = isReverse ? posLen - 1 - idx : idx
+          // A missing ML byte reads as 0, probability 0.5/256, here and in the
+          // grouped walk below, on purpose: a file with MM and no ML paints
+          // nothing in the by-type view, whose probability floor drops every
+          // call.
           const byte = mlBytes?.[probStart + mmOrder * probStride] ?? 0
           const prev = best[at]!
           if (prev === 0 || (prev & 0xff) < byte) {
