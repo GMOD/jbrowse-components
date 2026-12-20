@@ -107,7 +107,12 @@ export function cutOffProblem(frame: Frame, content: ContentHeights) {
   if (below <= 0) {
     return undefined
   }
-  const height = suggestedHeight(viewsHeight(content))
+  // and no shorter than a dialog that also scrolled needs, or the next run
+  // fails on that
+  const height = Math.max(
+    suggestedHeight(viewsHeight(content)),
+    dialogWholeHeight(frame, content),
+  )
   return `${below}px of app below the ${frame.height}px frame at its tallest; ${
     height > VIDEO_MAX_HEIGHT
       ? `the views need ${height}px, taller than the ${VIDEO_MAX_HEIGHT}px cap allows, so shorten them`
@@ -115,8 +120,23 @@ export function cutOffProblem(frame: Frame, content: ContentHeights) {
   }`
 }
 
-// Whether an open dialog ran past its paper by more than the rounding of its box.
-export const dialogScrolls = (content: ContentHeights) =>
+// The frame that holds a dialog that scrolled whole, with DIALOG_GROWTH_PX to
+// spare, or nothing when none scrolled. Near the cap, the cap itself holds the
+// paper whole with less room to grow.
+function dialogWholeHeight(frame: Frame, content: ContentHeights) {
+  if (!dialogScrolls(content)) {
+    return 0
+  }
+  const whole = frame.height + content.dialogScroll
+  const raised = whole + DIALOG_GROWTH_PX
+  return raised > VIDEO_MAX_HEIGHT && whole <= VIDEO_MAX_HEIGHT
+    ? VIDEO_MAX_HEIGHT
+    : raised + (raised % 2)
+}
+
+// Whether an open dialog ran past its paper by more than the rounding of its
+// box.
+export const dialogScrolls = (content: Pick<ContentHeights, 'dialogScroll'>) =>
   content.dialogScroll > 1
 
 // A dialog squeezed by the frame, which hides its own footer as a cut-off view
@@ -129,8 +149,7 @@ export function dialogScrollProblem(frame: Frame, content: ContentHeights) {
     return undefined
   }
   const over = content.dialogScroll
-  const raised = frame.height + over + DIALOG_GROWTH_PX
-  const height = raised + (raised % 2)
+  const height = dialogWholeHeight(frame, content)
   return `the dialog scrolls ${over}px inside its paper; ${
     height > VIDEO_MAX_HEIGHT
       ? `it needs a ${height}px frame, taller than the ${VIDEO_MAX_HEIGHT}px cap allows, so shorten it`
@@ -154,20 +173,30 @@ const blankAllowed = (frame: Frame, content: ContentHeights) =>
   dialogFills(frame, content) ? DIALOG_BLANK_MAX_PX : BLANK_MAX_PX
 
 // The frame that leaves the least blank under what the tour filled: the caption
-// strip, or under a centred dialog DIALOG_FOOT_PX and half of DIALOG_GROWTH_PX,
-// so the paper has that growth to spare. A centred dialog's bottom rises by
-// half of any cut, so there the cut is twice the excess, down to no lower than
-// the views and the drawer need.
+// strip under the views, a drawer or a menu, and no less than leaves an open
+// dialog DIALOG_FOOT_PX and half of DIALOG_GROWTH_PX under it, so its paper has
+// that growth to spare. A centred dialog's bottom rises by half of any cut, so
+// for it the cut is twice the excess. The dialog bound holds where the dialog
+// stops just above the views too: a cut to the views' height can still squeeze
+// its paper.
 function lowered(frame: Frame, content: ContentHeights) {
-  return dialogFills(frame, content)
-    ? `set viewportHeight to ${Math.max(
-        frame.height -
-          2 *
-            (blankUnder(frame, content) -
-              (DIALOG_FOOT_PX + DIALOG_GROWTH_PX / 2)),
-        suggestedHeight(besideDialog(frame, content)),
-      )}, since the dialog that fills it rises by half of any cut`
-    : `set viewportHeight to ${suggestedHeight(filledHeight(frame, content))}`
+  const others = suggestedHeight(
+    dialogFills(frame, content)
+      ? besideDialog(frame, content)
+      : filledHeight(frame, content),
+  )
+  const underDialog = frame.height - Math.min(content.overlay, frame.height)
+  const dialogAim =
+    content.overlayIsDialog && content.overlay > 0
+      ? frame.height -
+        2 * (underDialog - (DIALOG_FOOT_PX + DIALOG_GROWTH_PX / 2))
+      : 0
+  const height = Math.max(others, dialogAim + (dialogAim % 2))
+  return `set viewportHeight to ${height}${
+    height > others
+      ? ', since the dialog that fills it rises by half of any cut'
+      : ''
+  }`
 }
 
 // Not judged when no sample the frame is held to held a view: it has no state

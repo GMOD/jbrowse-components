@@ -81,10 +81,10 @@ test('a launched view arriving under its source is held to nothing', () => {
   ).toEqual([])
 })
 
-test('a tour with no settled view is not judged blank', () => {
-  expect(frameProblems(frame, content({ tallest: 0, arriving: 1400 }))).toEqual(
-    [],
-  )
+test('a tour that ends with no view, settled or not, is not judged blank', () => {
+  expect(
+    frameProblems(frame, content({ tallest: 0, last: 0, arriving: 1400 })),
+  ).toEqual([])
 })
 
 test('views taller than the frame fail, as cut off', () => {
@@ -274,13 +274,56 @@ test('a drawer that runs past a dialog beside it takes the views allowance', () 
   )
 })
 
-test('a dialog level with the views is held to the views allowance', () => {
+test('a dialog level with the views is held to the views allowance, and its advice keeps the paper whole', () => {
+  // the paper is 2 * 600 - 760 + 100 = 540px: at 700 its 536px cap would
+  // squeeze it, so the advice stops where it has 8px to grow
   const [problem] = frameProblems(
     { width: 1920, height: 760 },
     content({ tallest: 600, overlay: 600, overlayIsDialog: true }),
   )
   expect(problem).toMatch('160px of page background')
-  expect(problem).toMatch('past the 140px allowed; set viewportHeight to 700')
+  expect(problem).toMatch(
+    'past the 140px allowed; set viewportHeight to 712, since the dialog',
+  )
+  // and a dialog well above the views takes the views' advice
+  expect(
+    frameProblems(
+      { width: 1920, height: 760 },
+      content({ tallest: 600, overlay: 400, overlayIsDialog: true }),
+    )[0],
+  ).toMatch('past the 140px allowed; set viewportHeight to 700')
+})
+
+test('views cut off with a dialog squeezed too are advised a frame that holds both', () => {
+  // views of 600 in a 500 frame, and a 538px dialog scrolling 202px in its
+  // 336px paper: 700 would fix the views and still squeeze the dialog
+  expect(
+    frameProblems(
+      { width: 1920, height: 500 },
+      content({
+        tallest: 600,
+        overlay: 500 - 132,
+        overlayIsDialog: true,
+        dialogScroll: 202,
+      }),
+    )[0],
+  ).toMatch(
+    '100px of app below the 500px frame at its tallest; set viewportHeight to 710',
+  )
+})
+
+test('a dialog squeezed near the cap is advised the cap when that holds it', () => {
+  expect(
+    frameProblems(
+      { width: 1920, height: 1076 },
+      content({
+        tallest: 300,
+        overlay: 1076 - 132,
+        overlayIsDialog: true,
+        dialogScroll: 2,
+      }),
+    )[0],
+  ).toMatch('raise viewportHeight by at least 4 (to 1080)')
 })
 
 test('a suggested height is even', () => {

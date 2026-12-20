@@ -80,6 +80,7 @@ import {
   frameProblems,
   stackedViews,
   viewSamples,
+  dialogScrolls,
 } from './video-frame-rules.ts'
 import {
   injectOverlay,
@@ -800,7 +801,7 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
             ? `, ${overlay.isDialog ? 'a dialog' : 'a menu or popover'} to ${overlay.bottom}px`
             : ''
         }${
-          dialogScroll > 1
+          dialogScrolls({ dialogScroll })
             ? `, the dialog scrolling ${dialogScroll}px inside its paper`
             : ''
         }${
