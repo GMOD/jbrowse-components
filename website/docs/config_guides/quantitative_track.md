@@ -153,6 +153,8 @@ per-subtrack `color`, `group`, and `source`.
 }
 ```
 
+<Figure src="/img/config_guides/quantitative_multiwig_clustered.png" caption="A track over a list of bigWigs draws one row per file, here every PUR individual's copy number across UGT2B17, clustered so the individuals sharing the UGT2B17 deletion sit together."/>
+
 The track type defaults its display to `rows: "source"`, `mark.extent: "none"`
 and a 200px height, so it opens as one row per source with no config. `rows: ""`
 puts every source back in one shared plot box, and
@@ -280,6 +282,8 @@ for Hap1 and orange for Hap2:
   ]
 }
 ```
+
+<Figure src="/img/config_guides/quantitative_rows_group.png" caption="Pseudobulk chromatin accessibility at MS4A1 with `rows.field` set to group: one row per cell-type group, its subtracks overlaid, each in its own color."/>
 
 Each row is labelled by its value; `rows.labels` relabels one by value
 (`{ "K562": "K-562 (CML)" }`) and `rows.sort` lists values to order the rows.

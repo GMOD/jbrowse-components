@@ -7,6 +7,7 @@ import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { DEMO_CONFIG, VOLVOX, sessionSpec } from '../screenshot-spec-helpers.ts'
 import { VOLVOX_SV_CRAM, VOLVOX_SV_CRAM_ADAPTER } from './alignments.ts'
+import { CLUSTERED_READY, CN_HEATMAP_SETTINGS } from './cnv1000g.ts'
 import { CE11_GENE_TRACK } from './maf.ts'
 import { DOTPLOT_CONFIG } from './synteny.ts'
 
@@ -405,5 +406,69 @@ export const configGuideSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('variant-display'),
     readyTimeout: 120000,
     viewportHeight: 890,
+  },
+
+  // config_guides/quantitative_track.md, "Many signals in one track": a
+  // `MultiWiggleAdapter` over a `bigWigs` list, one row per file. The demo
+  // config's PUR copy-number track is that form with 104 files, which only reads
+  // once clustered, so the individuals sharing a deletion sit together.
+  {
+    mode: 'url',
+    name: 'config_guides/quantitative_multiwig_clustered',
+    url: sessionSpec(DEMO_CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr4:68,480,000-68,660,000',
+          trackLabels: 'offset',
+          tracks: [
+            {
+              trackId: 'ncbi_refseq_109_hg38_latest',
+              compactness: 'compact',
+              filter: [{ field: 'type', equal: 'gene' }],
+              height: 80,
+            },
+            {
+              ...CN_HEATMAP_SETTINGS,
+              trackId: 'pur_copynumber_1000g',
+              height: 300,
+              runClustering: true,
+              rows: { axis: { tree: false } },
+            },
+          ],
+        },
+      ],
+    }),
+    readySelector: CLUSTERED_READY,
+    readyTimeout: 300000,
+    viewportHeight: 635,
+  },
+
+  // config_guides/quantitative_track.md, "A row per group, its subtracks overlaid":
+  // `rows.field: group` on the PBMC pseudobulk accessibility track at MS4A1.
+  {
+    mode: 'url',
+    name: 'config_guides/quantitative_rows_group',
+    url: sessionSpec(DEMO_CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr11:60,450,000-60,490,000',
+          trackLabels: 'offset',
+          tracks: [
+            {
+              trackId: 'pbmc5k_scatac_pseudobulk_hg38',
+              height: 400,
+              rows: { field: 'group' },
+            },
+          ],
+        },
+      ],
+    }),
+    readySelector: displayPainted('wiggle-display'),
+    readyTimeout: 120000,
+    viewportHeight: 625,
   },
 ]
