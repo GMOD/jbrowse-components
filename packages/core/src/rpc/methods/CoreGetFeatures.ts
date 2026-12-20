@@ -3,6 +3,7 @@ import { toArray } from 'rxjs/operators'
 
 import { getFeatureAdapterOrThrow } from '../../data_adapters/getFeatureAdapter.ts'
 import RpcMethodTypeWithRenameRegions from '../../pluggableElementTypes/RpcMethodTypeWithRenameRegions.ts'
+import SerializableFilterChain from '../../pluggableElementTypes/renderers/util/serializableFilterChain.ts'
 import { unwrapRpcResult } from '../../util/rpc.ts'
 import SimpleFeature from '../../util/simpleFeature.ts'
 
@@ -17,7 +18,7 @@ export default class CoreGetFeatures extends RpcMethodTypeWithRenameRegions<'Cor
   }
 
   async execute(args: RpcExecuteArgs<'CoreGetFeatures'>) {
-    const { signal, statusCallback, regions, opts } = args
+    const { signal, statusCallback, regions, opts, filters } = args
 
     const dataAdapter = await getFeatureAdapterOrThrow({
       ...args,
@@ -33,6 +34,13 @@ export default class CoreGetFeatures extends RpcMethodTypeWithRenameRegions<'Cor
         })
         .pipe(toArray()),
     )
-    return r.map(f => f.toJSON())
+    const chain =
+      filters && filters.length > 0
+        ? new SerializableFilterChain({
+            filters,
+            jexl: this.pluginManager.jexl,
+          })
+        : undefined
+    return (chain ? r.filter(f => chain.passes(f)) : r).map(f => f.toJSON())
   }
 }

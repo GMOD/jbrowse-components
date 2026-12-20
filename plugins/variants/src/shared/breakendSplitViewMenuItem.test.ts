@@ -38,7 +38,7 @@ test('the split view launches from the full record, INFO included', async () => 
   const fetchFullRecord = jest.fn(() => Promise.resolve(full))
   const self = types
     .model({})
-    .volatile(() => ({ adapterConfig: {} }))
+    .volatile(() => ({ adapterConfig: {}, filters: [] }))
     .actions(() => ({ fetchFullRecord }))
     .create()
   const [item] = breakendSplitViewMenuItem(self, clicked)
@@ -58,7 +58,7 @@ test('the split view launches from the full record, INFO included', async () => 
 test('repeated launches from one view name the same split view to reuse', async () => {
   const self = types
     .model({})
-    .volatile(() => ({ adapterConfig: {} }))
+    .volatile(() => ({ adapterConfig: {}, filters: [] }))
     .actions(() => ({ fetchFullRecord: () => Promise.resolve(full) }))
     .create()
   const [item] = breakendSplitViewMenuItem(self, clicked)
@@ -79,7 +79,7 @@ test.each(['G.', '.A', 'G<DEL>'])(
   alt => {
     const self = types
       .model({})
-      .volatile(() => ({ adapterConfig: {} }))
+      .volatile(() => ({ adapterConfig: {}, filters: [] }))
       .actions(() => ({ fetchFullRecord: () => Promise.resolve(full) }))
       .create()
     const record = new SimpleFeature({ ...clicked.toJSON(), ALT: [alt] })
@@ -92,7 +92,7 @@ test.each(['G.', '.A', 'G<DEL>'])(
 test('a multiallelic record whose first ALT is a mated breakend offers the split view', () => {
   const self = types
     .model({})
-    .volatile(() => ({ adapterConfig: {} }))
+    .volatile(() => ({ adapterConfig: {}, filters: [] }))
     .actions(() => ({ fetchFullRecord: () => Promise.resolve(full) }))
     .create()
   const record = new SimpleFeature({

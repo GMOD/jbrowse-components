@@ -15,14 +15,17 @@ import { SPLIT_VIEW_MENU_LABEL } from '../LinearVariantDisplay/labels.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { Feature } from '@jbrowse/core/util'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 // What launching the dialog needs from the display it was invoked on.
 // `IStateTreeNode`, never `IAnyStateTreeNode` — the latter resolves to `any` and
 // silently stops checking `adapterConfig`.
 interface BreakendLaunchSelf extends IStateTreeNode {
-  // what `makeFindJunctionsNear` queries to continue a chain past this record
+  // what `makeFindJunctionsNear` queries to continue a chain past this record,
+  // through the record predicates the display's own fetch sends
   adapterConfig: Record<string, unknown>
+  filters: FieldPredicate[]
   // the record as the adapter holds it: the click's own carries no INFO, and
   // the junction walk reads its MATEID, EVENT and FILTER
   fetchFullRecord(feature: Feature): Promise<Feature>
@@ -80,7 +83,11 @@ function launchFromFeature(self: BreakendLaunchSelf, feature: Feature) {
       feature,
       // these displays read the callset, so the dialog can offer to open the
       // whole chain of junctions rather than this one record's ends
-      findJunctionsNear: makeFindJunctionsNear(self, assemblyName),
+      findJunctionsNear: makeFindJunctionsNear(
+        self,
+        assemblyName,
+        self.filters,
+      ),
       stableViewId: breakpointSplitViewId(view.id, assemblyName),
     })
   }

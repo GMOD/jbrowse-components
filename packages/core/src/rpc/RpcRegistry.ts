@@ -1,4 +1,5 @@
 import type { ContigColumns } from '../data_adapters/BaseAdapter/contig.ts'
+import type { FieldPredicate } from '../util/fieldPredicateType.ts'
 import type {
   CoreGetEncodedLayersArgs,
   EncodedLayersResult,
@@ -54,6 +55,11 @@ export interface RpcRegistry {
       regions: RegionLike[]
       adapterConfig: Record<string, unknown>
       opts?: Record<string, unknown>
+      /**
+       * Keep the features these admit: field predicates over a record's own
+       * fields and `jexl:` expressions, compiled once in the worker
+       */
+      filters?: FieldPredicate[]
     }
     return: Feature[]
     // deserializeReturn rebuilds each of these into a SimpleFeature

@@ -4,6 +4,7 @@ import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 import { junctionFromFeature } from './walkBreakendChain.ts'
 
 import type { FindJunctionsNear, Junction } from './walkBreakendChain.ts'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 /**
@@ -20,10 +21,16 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
  * filtered VCF missing one mate, a one-record `<TRA>`) ends the chain early:
  * finding it by its mate coordinate would scan the whole callset, which may be
  * a germline VCF of millions of records.
+ *
+ * `filters` are the display's record predicates, so a hop skips a record the
+ * track hides. A window off screen is no display's, so this cannot read a
+ * display's `junctionRecords`, and it reads no genotype: a site field
+ * (`minorAlleleFrequency`, `missingness`) cannot be among them.
  */
 export function makeFindJunctionsNear(
   self: IStateTreeNode & { adapterConfig: Record<string, unknown> },
   assemblyName: string,
+  filters?: FieldPredicate[],
 ): FindJunctionsNear {
   return async region => {
     const { rpcManager, assemblyManager } = getSession(self)
@@ -39,6 +46,7 @@ export function makeFindJunctionsNear(
       {
         adapterConfig: self.adapterConfig,
         regions: [{ ...region, assemblyName }],
+        filters,
       },
     )
     return features
