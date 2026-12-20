@@ -546,6 +546,8 @@ export function isSessionWithAddAssembly(
 /** abstract interface for a session that allows deleting track configs */
 export interface SessionWithDeleteTrackConf extends AbstractSessionModel {
   deleteTrackConf(configuration: AnyTrackConfig): void
+  // optional so a plugin's session with only deleteTrackConf still qualifies
+  deleteTrackConfsWithUndo?(configurations: AnyTrackConfig[]): void
 }
 export function isSessionWithDeleteTrackConf(
   t: unknown,

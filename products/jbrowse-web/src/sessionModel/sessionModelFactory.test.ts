@@ -534,6 +534,35 @@ describe('JBrowseWebSessionModel', () => {
     })
   })
 
+  // the track selector's bulk Delete tracks: the saved places are indexes, so
+  // the Undo has to put the tracks back in the reverse of the delete order
+  it('deleteTrackConfsWithUndo deletes several tracks as one step and its Undo restores their order', () => {
+    const ids = ['a', 'b', 'c', 'd', 'e']
+    const session = createTestSession({
+      sessionSnapshot: {
+        sessionTracks: ids.map(trackId => ({
+          trackId,
+          type: 'FeatureTrack',
+          name: `track ${trackId}`,
+          assemblyNames: ['volMyt1'],
+          adapter: { type: 'FromConfigAdapter', features: [] },
+        })),
+      },
+    })
+    session.deleteTrackConfsWithUndo([
+      session.getTrackById('b')!,
+      session.getTrackById('d')!,
+    ])
+    expect(session.sessionTracks.map(t => t.trackId)).toEqual(['a', 'c', 'e'])
+    expect(session.snackbarMessages.map(m => m.message)).toEqual([
+      'Deleted 2 tracks',
+    ])
+    session.snackbarMessages[0]!.actions!.find(
+      a => a.name === 'Undo',
+    )!.onClick()
+    expect(session.sessionTracks.map(t => t.trackId)).toEqual(ids)
+  })
+
   describe('themeName persistence', () => {
     beforeEach(() => {
       localStorage.clear()

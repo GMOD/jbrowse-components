@@ -876,30 +876,52 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
          * this.
          */
         deleteTrackConfWithUndo(trackConf: AnyTrackConfig) {
-          const { trackId } = trackConf
-          const deleted: DeletedTrack = {
-            configEntry: self.adminMode
-              ? indexedEntry(self.jbrowse.tracks, trackId)
-              : undefined,
-            sessionEntry: indexedEntry(sessionEntries(self), trackId),
-            connectionEntry: isSessionWithConnections(self)
-              ? self.connectionTrackConfigs[trackId]
-              : undefined,
-            delta: self.trackConfigDeltas[trackId],
-            shownIn: viewEntries(self.getReferring(trackId)),
-          }
-          const name = getTrackName(trackConf, self)
+          this.deleteTrackConfsWithUndo([trackConf])
+        },
+
+        /**
+         * #action
+         * `deleteTrackConfWithUndo` for several tracks: one undoable step and
+         * one snackbar. The track selector's bulk Delete tracks calls this.
+         */
+        deleteTrackConfsWithUndo(trackConfs: AnyTrackConfig[]) {
+          const trackIds = trackConfs.map(c => c.trackId)
+          // what each delete left behind, captured just before it, against
+          // the lists as the deletes before it left them; restoring in reverse
+          // puts each back into the list it was taken from, so the saved
+          // indexes stay right
+          let deleted: DeletedTrack[] = []
           const remove = () => {
-            this.deleteTrackConf({ trackId })
+            deleted = trackIds.map(trackId => {
+              const entry: DeletedTrack = {
+                configEntry: self.adminMode
+                  ? indexedEntry(self.jbrowse.tracks, trackId)
+                  : undefined,
+                sessionEntry: indexedEntry(sessionEntries(self), trackId),
+                connectionEntry: isSessionWithConnections(self)
+                  ? self.connectionTrackConfigs[trackId]
+                  : undefined,
+                delta: self.trackConfigDeltas[trackId],
+                shownIn: viewEntries(self.getReferring(trackId)),
+              }
+              this.deleteTrackConf({ trackId })
+              return entry
+            })
           }
           const restore = () => {
-            this.restoreTrackConf(deleted)
+            for (const entry of deleted.toReversed()) {
+              this.restoreTrackConf(entry)
+            }
           }
+          const message =
+            trackConfs.length === 1
+              ? `Deleted ${getTrackName(trackConfs[0]!, self)}`
+              : `Deleted ${trackConfs.length} tracks`
           recordStep(self.root, { redo: remove, undo: restore })
-          self.notify(`Deleted ${name}`, 'info', {
+          self.notify(message, 'info', {
             name: 'Undo',
             onClick: () => {
-              if (!self.trackBasesById.has(trackId)) {
+              if (!trackIds.some(id => self.trackBasesById.has(id))) {
                 recordStep(self.root, { redo: restore, undo: remove })
               }
             },

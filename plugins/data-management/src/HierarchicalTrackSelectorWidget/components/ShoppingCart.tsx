@@ -45,13 +45,18 @@ const ShoppingCart = observer(function ShoppingCart({
               {
                 label: 'Delete tracks',
                 onClick: () => {
-                  // one pass, not one re-render per track; the selection prunes
-                  // the deleted configs itself (see the model's `selection`)
-                  transaction(() => {
-                    for (const track of selection) {
-                      session.deleteTrackConf(track)
-                    }
-                  })
+                  // the selection prunes the deleted configs itself (see the
+                  // model's `selection`)
+                  if (session.deleteTrackConfsWithUndo) {
+                    session.deleteTrackConfsWithUndo(selection)
+                  } else {
+                    // one pass, not one re-render per track
+                    transaction(() => {
+                      for (const track of selection) {
+                        session.deleteTrackConf(track)
+                      }
+                    })
+                  }
                 },
               },
             ]

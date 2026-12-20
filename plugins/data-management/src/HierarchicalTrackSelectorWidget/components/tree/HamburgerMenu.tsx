@@ -40,7 +40,14 @@ function clearListMenuItems(model: HierarchicalTrackSelectorModel) {
           {
             label: 'Clear recently used',
             onClick: () => {
+              const previous = model.recentlyUsed
               model.clearRecentlyUsed()
+              session.notify('Cleared recently used', 'info', {
+                name: 'Undo',
+                onClick: () => {
+                  model.setRecentlyUsed(previous)
+                },
+              })
             },
           },
         ]
