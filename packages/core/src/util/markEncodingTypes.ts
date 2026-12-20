@@ -774,6 +774,11 @@ export type CoreGetEncodedLayersArgs = {
    */
   opts?: object
   byteLimit?: number
+  /**
+   * Send the fetched features that name another end, `junctionFeatures`:
+   * asked only under a view that reads them, so no other fetch pays the scan.
+   */
+  junctions?: true
 }
 
 /**

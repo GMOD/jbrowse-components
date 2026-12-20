@@ -76,7 +76,7 @@ export async function executeGetEncodedLayers({
     facts,
     unreadFilterFields,
   } = await layerFeatures(dataAdapter, args, jexl)
-  const junctionFeatures = junctionFeaturesOf(fetched)
+  const junctionFeatures = args.junctions ? junctionFeaturesOf(fetched) : []
   const layers = requested.map((request, i) => {
     const { table, row, series, gapBp } = layered[i]!
     const encoded = encodeFeatures(

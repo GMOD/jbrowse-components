@@ -38,7 +38,12 @@ import { openPlotDialog as queuePlotDialog } from '@jbrowse/display-kit/plotMenu
 import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
-import { addDisposer, isAlive, types } from '@jbrowse/mobx-state-tree'
+import {
+  addDisposer,
+  findParent,
+  isAlive,
+  types,
+} from '@jbrowse/mobx-state-tree'
 import { installUpload } from '@jbrowse/render-core/installUpload'
 import { inkOfInstances, shiftInk, keySlot } from '@jbrowse/render-core/marks'
 import {
@@ -424,19 +429,38 @@ export function stateModelFactory(
           )
         },
         /**
+         * #getter
+         * Whether a view this display sits in declares
+         * `readsJunctionRecords`, as the breakpoint split view does: only
+         * then does the worker send the features `junctionRecords` reads.
+         */
+        get junctionsRead(): boolean {
+          return !!findParent(
+            self,
+            node =>
+              (node as { readsJunctionRecords?: unknown })
+                .readsJunctionRecords === true,
+          )
+        },
+        /**
          * #method
          * the fetch inputs SettingsInvalidate watches: `plotRequest`, all of
-         * it evaluated in the worker, and the `adapterOptions` each region
-         * resolves
+         * it evaluated in the worker, the `adapterOptions` each region
+         * resolves, and whether a view reads its junctions
          */
         rpcProps(): {
           layers: LayerRequest[]
           transform: TransformStep[]
           facet?: FacetSpec
           opts?: object
+          junctions?: true
         } {
           const opts = self.adapterOptions
-          return { ...(opts ? { opts } : {}), ...self.plotRequest() }
+          return {
+            ...(opts ? { opts } : {}),
+            ...(this.junctionsRead ? { junctions: true as const } : {}),
+            ...self.plotRequest(),
+          }
         },
         /**
          * #getter
@@ -808,7 +832,12 @@ export function stateModelFactory(
              * draws, by the test "Save track data" applies
              * (`exportedFeatures`): what the breakpoint split view draws its
              * junctions from (`JunctionSource`). A mark over aggregated
-             * rows draws no feature of its own, so it keeps none.
+             * rows draws no feature of its own, so it keeps none. Empty
+             * outside a view declaring `readsJunctionRecords`, where the
+             * worker sends none. Known limitation: the steps run over the
+             * junction features alone, so a step comparing features with
+             * each other (a `window` rank) can keep a different set than
+             * it does over the whole fetch.
              */
             get junctionRecords(): readonly JunctionRecord[] {
               const features = [...self.featurePayloads.values()].flatMap(

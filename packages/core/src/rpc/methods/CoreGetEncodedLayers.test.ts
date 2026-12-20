@@ -447,6 +447,7 @@ describe('the fetched features naming another end come back whole', () => {
   test('whatever the steps keep', async () => {
     const result = await answer(
       {
+        junctions: true,
         transform: [
           { type: 'filter', predicates: [{ field: 'score', gt: 50 }] },
         ],
@@ -455,7 +456,8 @@ describe('the fetched features naming another end come back whole', () => {
     )
     expect(result.junctionFeatures).toEqual([paired[0]!.toJSON()])
   })
-  test('none where no feature names another end', async () => {
-    expect((await answer({})).junctionFeatures).toBeUndefined()
+  test('none where no feature names another end, or none are asked for', async () => {
+    expect((await answer({ junctions: true })).junctionFeatures).toBeUndefined()
+    expect((await answer({}, paired)).junctionFeatures).toBeUndefined()
   })
 })

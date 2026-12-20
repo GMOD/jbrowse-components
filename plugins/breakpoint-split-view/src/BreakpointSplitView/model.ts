@@ -175,6 +175,16 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #getter
+       * Declares that this view draws the junctions its panels' displays
+       * offer (`JunctionSource`), so a display that finds its junction
+       * records only on request asks its worker for them here and nowhere
+       * else.
+       */
+      get readsJunctionRecords() {
+        return true
+      },
+      /**
+       * #getter
        * scroll-to-zoom is a global, personal preference resolved from the
        * session; toggling it in any view applies everywhere
        */
