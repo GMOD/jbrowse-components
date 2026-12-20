@@ -1321,17 +1321,20 @@ function rowOf(value: unknown) {
 class SectionTable extends DerivedTable {
   private readonly field: string
   private readonly labels: readonly string[]
+  private readonly values: readonly unknown[] | undefined
   private readonly bounds: Bounds
 
   constructor(
     parent: FeatureTable,
     field: string,
     labels: readonly string[],
+    values: readonly unknown[] | undefined,
     bounds: Bounds,
   ) {
     super(parent, undefined)
     this.field = field
     this.labels = labels
+    this.values = values
     this.bounds = bounds
   }
 
@@ -1343,6 +1346,12 @@ class SectionTable extends DerivedTable {
     const codes = new Uint32Array(this.length)
     for (let s = 0; s < labels.length; s++) {
       codes.fill(s, this.bounds[s], this.bounds[s + 1])
+    }
+    const { values } = this
+    // a list-valued field answers its section's list, not the key joined from
+    // it, so a filter after the step tests members as it did before the split
+    if (values?.some(v => Array.isArray(v))) {
+      return { kind: 'value', read: i => values[codes[i]!] }
     }
     // the section of the rows with nothing in the field answers nothing
     return labels.includes('')
@@ -1369,11 +1378,18 @@ function keepingSection(
   steps: readonly TransformStep[] | undefined,
   field: FieldRef,
   labels: readonly string[],
+  values: readonly unknown[] | undefined,
 ): Staged {
   return !isJexl(field) && makesRows(steps)
     ? {
         ...staged,
-        table: new SectionTable(staged.table, field, labels, staged.bounds),
+        table: new SectionTable(
+          staged.table,
+          field,
+          labels,
+          values,
+          staged.bounds,
+        ),
       }
     : staged
 }
@@ -1447,6 +1463,8 @@ export function facetLayers(
   // key's rows arrive together, as a multi-source adapter's do.
   let runs = 0
   let keyOfRow: () => Uint32Array
+  // set only off a field that is not a category column
+  const firstValue: unknown[] = []
   const name = plainFieldName(field)
   const column = name === undefined ? undefined : table.column(name)
   if (column?.kind === 'category') {
@@ -1489,7 +1507,10 @@ export function facetLayers(
         })()
     const keyOf = new Uint32Array(n)
     for (let i = 0; i < n; i++) {
-      const k = keyIndex(categories.key(read(i)))
+      const value = read(i)
+      const k = keyIndex(categories.key(value))
+      // a key's first value, which a section's made rows answer
+      firstValue[k] ??= value
       keyOf[i] = k
       countOfKey[k]!++
       if (i === 0 || k !== keyOf[i - 1]) {
@@ -1514,6 +1535,8 @@ export function facetLayers(
   const inSectionOrder =
     runs === keys.length && ordered.every((k, s) => k === s)
   const labels = ordered.map(k => keys[k]!)
+  const values =
+    firstValue.length > 0 ? ordered.map(k => firstValue[k]) : undefined
   const layered = runLayers(
     {
       table: inSectionOrder
@@ -1525,7 +1548,7 @@ export function facetLayers(
     layers.map(({ transform }) => transform),
     jexl,
     clip,
-    (staged, steps) => keepingSection(staged, steps, field, labels),
+    (staged, steps) => keepingSection(staged, steps, field, labels, values),
   )
   const placed = layers.map(({ row }, l) => {
     const out = layered[l]!

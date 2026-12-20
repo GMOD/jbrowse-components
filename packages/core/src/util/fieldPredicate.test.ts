@@ -280,6 +280,36 @@ describe('a list value is a set of members', () => {
   })
 })
 
+describe('a typed or nested list is a set of members too', () => {
+  const values: unknown[] = [
+    Float32Array.from([0.5, 1]),
+    Float32Array.from([0.05, 0.5]),
+    new Float64Array(0),
+    [['PASS'], ['q10', 's50']],
+    [[], [undefined]],
+  ]
+  const lane: PredicateLane = { kind: 'get', get: i => values[i] }
+  const admits = (...predicates: FieldPredicate[]) =>
+    admitted(predicates, { v: lane }, values.length)
+
+  test('a typed array is never its joined text', () => {
+    expect(admits({ field: 'v', equal: '0.5,1' })).toEqual([])
+    expect(admits({ field: 'v', equal: 1 })).toEqual([0])
+    expect(admits({ field: 'v', noneOf: [1] })).toEqual([1, 2, 3, 4])
+  })
+
+  test('a typed array passes a bound on one member, through the fast path', () => {
+    expect(admits({ field: 'v', gte: 0.1 })).toEqual([0, 1])
+    expect(admits({ field: 'v', gt: 0.6, lte: 1 })).toEqual([0])
+  })
+
+  test('a nested list contributes its members', () => {
+    expect(admits({ field: 'v', equal: 's50' })).toEqual([3])
+    expect(admits({ field: 'v', noneOf: ['s50'] })).toEqual([0, 1, 2, 4])
+    expect(admits({ field: 'v', valid: false })).toEqual([2, 4])
+  })
+})
+
 test('an object lane compares in the type of the constant', () => {
   const records = [{ score: '12' }, { score: '3' }, {}, { score: 40 }]
   const score: PredicateLane = {

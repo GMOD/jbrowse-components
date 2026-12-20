@@ -184,12 +184,22 @@ function scalarTest(
   }
 }
 
+// A typed array (a numeric INFO field some adapters decode to Float32Array)
+// is a list as a plain array is; a DataView is bytes, not values
+function isList(raw: unknown): raw is ArrayLike<unknown> {
+  return (
+    Array.isArray(raw) ||
+    (ArrayBuffer.isView(raw) && !(raw instanceof DataView))
+  )
+}
+
 /**
- * The whole test on a value read off a record. A list is a set of members,
- * a scalar being a set of one, with its missing members dropped and an empty
- * set the missing value. The positive tests of one entry hold when a single
- * member passes them all; `noneOf` holds when no member is listed, the
- * complement of `oneOf`, as jexl's `!=` is of `==` over a list.
+ * The whole test on a value read off a record. A list, plain or typed, is a
+ * set of members, a scalar being a set of one, with its missing members
+ * dropped and an empty set the missing value; a list nested in a list
+ * contributes its own members to the set. The positive tests of one entry
+ * hold when a single member passes them all; `noneOf` holds when no member is
+ * listed, the complement of `oneOf`, as jexl's `!=` is of `==` over a list.
  */
 function valueTest(p: FieldPredicate): (raw: unknown) => boolean {
   const positive = positiveTest(p)
@@ -197,21 +207,31 @@ function valueTest(p: FieldPredicate): (raw: unknown) => boolean {
   const scalar = scalarTest(p, positive, excluded)
   const absent = scalar(undefined)
   const { valid } = p
-  const listTest = (list: readonly unknown[]) => {
-    let present = false
-    let passed = !positive
-    for (const member of list) {
-      if (!missingOf(member)) {
-        if (excluded?.(member)) {
-          return false
+  const listTest = (list: ArrayLike<unknown>) => {
+    const seen = { present: false, passed: !positive }
+    // false once a member is excluded, which fails the record outright
+    const visit = (members: ArrayLike<unknown>): boolean => {
+      for (let i = 0; i < members.length; i++) {
+        const member = members[i]
+        if (isList(member)) {
+          if (!visit(member)) {
+            return false
+          }
+        } else if (!missingOf(member)) {
+          if (excluded?.(member)) {
+            return false
+          }
+          seen.present = true
+          seen.passed ||= positive!(member)
         }
-        present = true
-        passed ||= positive!(member)
       }
+      return true
     }
-    return present ? valid !== false && passed : absent
+    return (
+      visit(list) && (seen.present ? valid !== false && seen.passed : absent)
+    )
   }
-  return raw => (Array.isArray(raw) ? listTest(raw) : scalar(raw))
+  return raw => (isList(raw) ? listTest(raw) : scalar(raw))
 }
 
 function numberSet(
@@ -291,7 +311,7 @@ function getTest<T>(p: FieldPredicate, get: (item: T) => unknown): Test<T> {
   const inBounds = boundsOf(p, n => n)
   const test = valueTest(p)
   // the common case, a bound on a number field, reads a number straight
-  // into the bounds, and a list goes to the member test
+  // into the bounds, and anything else (text, a list) takes the full test
   if (
     inBounds &&
     p.equal === undefined &&
@@ -308,20 +328,12 @@ function getTest<T>(p: FieldPredicate, get: (item: T) => unknown): Test<T> {
     ) {
       return index => {
         const raw = get(index)
-        return typeof raw === 'number'
-          ? raw >= gte
-          : Array.isArray(raw)
-            ? test(raw)
-            : numberOf(raw) >= gte
+        return typeof raw === 'number' ? raw >= gte : test(raw)
       }
     }
     return index => {
       const raw = get(index)
-      return typeof raw === 'number'
-        ? inBounds(raw)
-        : Array.isArray(raw)
-          ? test(raw)
-          : inBounds(numberOf(raw))
+      return typeof raw === 'number' ? inBounds(raw) : test(raw)
     }
   }
   return index => test(get(index))

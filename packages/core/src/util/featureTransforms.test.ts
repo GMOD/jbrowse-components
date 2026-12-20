@@ -677,6 +677,28 @@ test("a facet on a dotted path names it on the section's made rows", () => {
   ])
 })
 
+// A list-valued facet field files ['q10', 's50'] under its joined key, but
+// a filter after a step that made the rows still tests its members.
+test("a list-valued facet field answers its list on the section's made rows", () => {
+  const { layers } = facetLayers(
+    [
+      feature(0, 20, { FILTER: ['q10', 's50'] }),
+      feature(0, 20, { FILTER: 'PASS' }),
+    ],
+    { field: 'FILTER', transform: [{ type: 'coverage' }] },
+    [
+      {
+        transform: [
+          { type: 'filter', predicates: [{ field: 'FILTER', oneOf: ['s50'] }] },
+        ],
+      },
+    ],
+  )
+  expect(rows(layers[0]!.features, 'FILTER', 'coverage')).toEqual([
+    [['q10', 's50'], 1],
+  ])
+})
+
 // The encoder reads each feature's own fields, and the row beside it.
 test('a faceted layer hands on its features as its steps left them', () => {
   const features = [
