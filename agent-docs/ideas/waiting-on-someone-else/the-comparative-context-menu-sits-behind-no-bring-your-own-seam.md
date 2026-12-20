@@ -10,7 +10,7 @@ description: "`SyntenyContextMenu` and the dotplot and synteny error banners rea
 mounted `DisplayUIProvider` still gets Material from a synteny or dotplot
 right-click. The error banners are the same: dotplot draws core's
 `ErrorBanner` per display (`DisplayStatusOverlays.tsx`) and synteny one
-combined banner (`LevelSyntenyCanvas.tsx`), so a host's `ErrorBar` is never
+combined banner (`LevelErrorBanner.tsx`), so a host's `ErrorBar` is never
 used there. Waits on an embedder asking.
 
 - The banner shape a design reviewer ruled (2026-12-06): one status component in

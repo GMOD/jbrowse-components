@@ -25,9 +25,5 @@ Each waits on ggjbrowse's owner; re-check on its main.
 - `jbrowse_features()`'s roxygen should say a VCF's `display` is
   `LinearVariantDisplay`: record settings under `records`, with `encoding`,
   `filter`, `heightMode`, `height`, `growMaxHeight` top-level; a top-level
-  `labels` or `mark` does nothing. The size preset is `compactness` and
-  `collapsed` now; a `displayMode` still lifts.
-  `tests/testthat/test-alignments.R:620`, which expects `displayMode = "huge"`
-  refused, must expect the error under `compactness`, the key the lift writes
-  it to. Records color by SV class, and
-  rows follow the band's layout.
+  `labels` or `mark` does nothing. Records color by SV class, and rows follow
+  the band's layout.
