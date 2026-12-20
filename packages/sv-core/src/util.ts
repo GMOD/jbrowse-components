@@ -114,7 +114,12 @@ export function panelIsTurned(keeps: number, side: 'left' | 'right') {
  * along the route from the first panel, which stays forward.
  */
 export function junctionFlipsPanel(leftKeeps: number, rightKeeps: number) {
-  return panelIsTurned(leftKeeps, 'left') !== panelIsTurned(rightKeeps, 'right')
+  // an end whose kept side is unknown says nothing about the join
+  return (
+    leftKeeps !== 0 &&
+    rightKeeps !== 0 &&
+    panelIsTurned(leftKeeps, 'left') !== panelIsTurned(rightKeeps, 'right')
+  )
 }
 
 /**

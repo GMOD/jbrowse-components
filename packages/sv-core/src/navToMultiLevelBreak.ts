@@ -45,9 +45,20 @@ export function mergeStopsWithin(
   stops: PanelStop[],
   withinBp: number,
 ): PanelStop[] {
-  const kept: { refName: string; min: number; max: number; flip?: boolean }[] =
-    []
+  // `turned` is the orientation the route has when it first reaches the panel,
+  // the parity of every flip up to there, so a flip folded into an earlier panel
+  // still counts for the panels after it.
+  const kept: {
+    refName: string
+    min: number
+    max: number
+    turned: boolean
+  }[] = []
+  let turned = false
   for (const { refName, pos, flip } of stops) {
+    if (flip === true) {
+      turned = !turned
+    }
     const near = kept.find(
       k =>
         k.refName === refName &&
@@ -59,14 +70,15 @@ export function mergeStopsWithin(
       near.min = Math.min(near.min, pos)
       near.max = Math.max(near.max, pos)
     } else {
-      kept.push({ refName, min: pos, max: pos, flip })
+      kept.push({ refName, min: pos, max: pos, turned })
     }
   }
-  // a folded panel keeps the turn of the first end that reached it
-  return kept.map(k => ({
+  const oriented = stops.some(s => s.flip !== undefined)
+  return kept.map((k, i) => ({
     refName: k.refName,
     pos: Math.round((k.min + k.max) / 2),
-    ...(k.flip !== undefined && { flip: k.flip }),
+    // each panel is judged against the one before it in the merged list
+    ...(oriented && i > 0 && { flip: k.turned !== kept[i - 1]!.turned }),
   }))
 }
 

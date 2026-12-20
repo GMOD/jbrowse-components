@@ -31,6 +31,31 @@ test('ends a window apart on one contig share a panel, in route order', () => {
   ])
 })
 
+test('a flip folded into an earlier panel still turns the panels after it', () => {
+  // + - + + split read on chr1 then chr2: the two inversions cancel, so chr2
+  // faces the way chr1 does
+  const stops = mergeStopsWithin(
+    [
+      { refName: 'chr1', pos: 2000 },
+      { refName: 'chr1', pos: 21_000, flip: true },
+      { refName: 'chr1', pos: 20_000 },
+      { refName: 'chr1', pos: 2100, flip: true },
+      { refName: 'chr1', pos: 3000 },
+      { refName: 'chr2', pos: 10_000, flip: false },
+    ],
+    5000,
+  )
+  expect(stops.map(s => s.refName)).toEqual(['chr1', 'chr1', 'chr2'])
+  // chr1 forward, the far chr1 panel turned, chr2 turned back against it
+  expect(stops.map(s => s.flip)).toEqual([undefined, true, true])
+})
+
+test('stops that carry no flip merge without one', () => {
+  expect(mergeStopsWithin([{ refName: 'chr1', pos: 1 }], 10)).toEqual([
+    { refName: 'chr1', pos: 1 },
+  ])
+})
+
 test('ends further apart than the window keep their own panels', () => {
   expect(mergeStopsWithin(ends, 190)).toHaveLength(5)
   expect(mergeStopsWithin(ends, 0).map(s => s.refName)).toEqual([

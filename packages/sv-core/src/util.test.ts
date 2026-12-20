@@ -8,6 +8,7 @@ import {
   getBreakendCoveringRegions,
   getBreakendMateLocString,
   hasBreakpointSplitView,
+  junctionFlipsPanel,
   navToLoc,
   pairedEndsLocString,
   parseSvAlt,
@@ -682,4 +683,19 @@ test('svMateLocus puts a stranded BEDPE mate at its junction edge', () => {
     mate: { refName: 'chr5', start: 50_000, end: 53_000, strand: 1 },
   })
   expect(svMateLocus(f)).toEqual({ refName: 'chr5', pos: 52_999 })
+})
+
+describe('junctionFlipsPanel', () => {
+  test.each([
+    [-1, 1, false],
+    [1, -1, false],
+    [-1, -1, true],
+    [1, 1, true],
+    [0, -1, false],
+    [0, 1, false],
+    [-1, 0, false],
+    [1, 0, false],
+  ])('ends keeping %i and %i flip the panel: %s', (l, r, flipped) => {
+    expect(junctionFlipsPanel(l, r)).toBe(flipped)
+  })
 })
