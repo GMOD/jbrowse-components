@@ -925,22 +925,36 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
-      # Same order as release.yml's buildmac: pnpm install runs after the brew
-      # native build deps so native modules rebuild against them.
+      # No brew step, unlike release.yml's buildmac: its cairo/pango libs are
+      # for node-canvas, whose build pnpm-workspace.yaml turns off.
       - uses: ./.github/actions/setup
-        with:
-          install: 'false'
-      - name: Install build dependencies
-        run: |
-          brew install pkg-config cairo pango libpng jpeg giflib librsvg
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
       - name: Build and test Electron on macOS
         run: pnpm test:e2e:ci:mac
         working-directory: products/jbrowse-desktop
         env:
           NO_MINIMIZE: true
           GENERATE_SOURCEMAP: 'false'
+      # The DMG is otherwise only made on a tag. Unsigned, from the same build:
+      # check hdiutil wrote the ULMO format mac.ts asks for, then mount it and
+      # run the app inside with --version. perl's alarm stands in for timeout,
+      # which macOS does not ship.
+      - name: Build the DMG and smoke-test it
+        working-directory: products/jbrowse-desktop
+        run: |
+          want=$(node -p "require('./package.json').version")
+          node scripts/package.ts --mac
+          dmg=$(ls dist/*.dmg)
+          hdiutil imageinfo "$dmg" | grep -q 'Format: ULMO' ||
+            { echo "::error::$dmg is not ULMO"; hdiutil imageinfo "$dmg" | grep Format; exit 1; }
+          mnt="$RUNNER_TEMP/jbrowse-dmg"
+          mkdir -p "$mnt"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg"
+          trap 'hdiutil detach "$mnt"' EXIT
+          test -L "$mnt/Applications" || { echo "::error::DMG lacks the Applications link"; exit 1; }
+          got=$(perl -e 'alarm 60; exec @ARGV' "$mnt/JBrowse 2.app/Contents/MacOS/JBrowse 2" --version)
+          echo "JBrowse 2 --version: $got"
+          echo "$got" | grep -qxF "$want" ||
+            { echo "::error::--version printed '$got', expected $want"; exit 1; }
 
   linux_electron_e2e:
     name: Linux Electron E2E Tests
@@ -998,6 +1012,7 @@ jobs:
       - name: Build the AppImage and smoke-test it
         working-directory: products/jbrowse-desktop
         run: |
+          want=$(node -p "require('./package.json').version")
           node scripts/package.ts --linux
           appimage=$(realpath dist/*.AppImage)
           cd "$RUNNER_TEMP"
@@ -1006,8 +1021,7 @@ jobs:
             usr/share/mime/packages/jbrowse-desktop.xml; do
             test -s "squashfs-root/$f" || { echo "::error::AppImage lacks $f"; exit 1; }
           done
-          want=$(node -p "require('$GITHUB_WORKSPACE/products/jbrowse-desktop/package.json').version")
-          got=$(xvfb-run --auto-servernum squashfs-root/AppRun --version)
+          got=$(timeout 60 xvfb-run --auto-servernum squashfs-root/AppRun --version)
           echo "AppRun --version: $got"
           echo "$got" | grep -qxF "$want" || { echo "::error::AppRun --version printed '$got', expected $want"; exit 1; }
 
