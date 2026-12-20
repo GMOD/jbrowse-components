@@ -33,9 +33,11 @@ the hosted hg38ToMm39 and hs1ToMm39 liftOver PIFs (tabix index bytes,
 | fine   |                   5.9 MB |             4.4 MB |              3.0 MB |
 | coarse |                  0.32 MB |            0.27 MB |             0.25 MB |
 
-- Liftover chains are chromosome-length rows filed in the index's root bin, so
-  every fine query has a floor of about 3 MB. A whole chromosome costs about 2x
-  a gene-sized window, and no budget separates them cleanly.
+- Liftover chains are chromosome-length rows filed in high index bins, which
+  every query on that chromosome reads. On the large chromosomes a 100 kb fine
+  window costs 1.5–3 MB against 4–5.9 MB for the whole chromosome, and on the
+  small ones (chr19, chr21, chr22) the whole chromosome is under 1 MB. No budget
+  separates whole-chromosome reads from gene-sized ones by bytes.
 - The only budget that does split them, 5 MB, banners chr1 and chr2 and draws
   the rest, which is a worse picture than either answer.
 - The worst case, a whole-genome pass on a file without a coarse tier, is about
