@@ -41,7 +41,14 @@ list being the AND of its entries.
 - A written list merges with a display's declared defaults by field: an entry
   replaces its field's defaults, and a bare `{ field }` removes them.
 - A comparison on a missing value (`isMissing`) is false; `valid: false` selects
-  the missing. A predicate on a set-valued field holds when any member passes.
+  the missing.
+- A list value is a set of members, a scalar a set of one, its missing members
+  dropped; an empty set is the missing value. An entry's `equal`, `oneOf` and
+  bounds hold when one member passes them all, so `gte` and `lte` in one entry
+  bound one value, while two entries may each hold on a different member.
+  `noneOf` holds when no member is listed, the complement of `oneOf`, as jexl's
+  `!=` is of `==`. No operator tests the whole list (MongoDB's implicit any,
+  `$nin` and `$elemMatch` within one entry).
 - `range` is a load-time lift to `gte` and `lte`. An entry whose every test is
   `null` or unknown (R's `NA`, a later release's operator) loads as no entry.
 - A derived table's rows are named by namespace (`junction.reads`,

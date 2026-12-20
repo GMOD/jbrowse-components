@@ -20,8 +20,8 @@ export type { FieldPredicate } from './fieldPredicateType.ts'
  * - `get`: a reader over record objects, `undefined` or `null` for a missing
  *   value
  * - `sets`: one index per record into `sets`, for a field holding several
- *   values: a predicate holds when any member passes it, and an empty or out
- *   of range set is a missing value
+ *   values, tested as any list value is (`valueTest`); an out of range id is
+ *   a missing value
  * - `bits`: a boolean that is one bit of a word, such as a SAM flag. Every
  *   `equal` test on bits of one `word` reader fuses into one mask compare,
  *   so a flag filter costs one read and two ANDs however many flags it names
@@ -135,24 +135,41 @@ function membersTest(
     : raw => kinds.some(admits => admits(raw))
 }
 
-// The whole test on one value read off a record, the reference every lane
-// kind agrees with. A missing value fails a bound and a member list, and
-// passes `noneOf`.
-function valueTest(p: FieldPredicate): (raw: unknown) => boolean {
-  const listed = equalsOf(p)
+// The tests of one entry that a single value must pass together: its bounds
+// and member lists, all on the same value, so on a list `gte: 0.1, lte: 0.5`
+// needs one member in the range rather than one member above 0.1 and another
+// below 0.5. Undefined where the entry names none.
+function positiveTest(p: FieldPredicate) {
   const inBounds = boundsOf(p, n => n)
-  const [first, second] = listed.map(membersTest)
-  const members =
-    second === undefined ? first : (raw: unknown) => first!(raw) && second(raw)
-  const excluded = p.noneOf && membersTest(p.noneOf)
+  const tests = [
+    ...(inBounds ? [(v: unknown) => inBounds(numberOf(v))] : []),
+    ...equalsOf(p).map(membersTest),
+  ]
+  const [first, second] = tests
+  return tests.length <= 1
+    ? first
+    : tests.length === 2
+      ? (v: unknown) => first!(v) && second!(v)
+      : (v: unknown) => tests.every(test => test(v))
+}
+
+// The whole test on one scalar value, the reference every lane kind agrees
+// with. A missing value fails a bound and a member list, and passes `noneOf`.
+function scalarTest(
+  p: FieldPredicate,
+  positive: ((v: unknown) => boolean) | undefined,
+  excluded: ((v: unknown) => boolean) | undefined,
+): (raw: unknown) => boolean {
   const { valid } = p
-  if (!inBounds && members && !excluded && valid === undefined) {
-    // a missing value reads as NaN, which no number member holds
-    return listed.flat().every(v => typeof v === 'number')
-      ? members
-      : raw => !missingOf(raw) && members(raw)
+  if (positive && !excluded && valid === undefined) {
+    // a missing value reads as NaN, which no bound and no number member holds
+    return equalsOf(p)
+      .flat()
+      .every(v => typeof v === 'number')
+      ? positive
+      : raw => !missingOf(raw) && positive(raw)
   }
-  if (!inBounds && !members && !excluded && valid !== undefined) {
+  if (!positive && !excluded && valid !== undefined) {
     return raw => missingOf(raw) !== valid
   }
   return raw => {
@@ -161,14 +178,40 @@ function valueTest(p: FieldPredicate): (raw: unknown) => boolean {
       return false
     }
     if (missing) {
-      return !inBounds && !members
+      return !positive
     }
-    return (
-      (!inBounds || inBounds(numberOf(raw))) &&
-      (!members || members(raw)) &&
-      (!excluded || !excluded(raw))
-    )
+    return (!positive || positive(raw)) && (!excluded || !excluded(raw))
   }
+}
+
+/**
+ * The whole test on a value read off a record. A list is a set of members,
+ * a scalar being a set of one, with its missing members dropped and an empty
+ * set the missing value. The positive tests of one entry hold when a single
+ * member passes them all; `noneOf` holds when no member is listed, the
+ * complement of `oneOf`, as jexl's `!=` is of `==` over a list.
+ */
+function valueTest(p: FieldPredicate): (raw: unknown) => boolean {
+  const positive = positiveTest(p)
+  const excluded = p.noneOf && membersTest(p.noneOf)
+  const scalar = scalarTest(p, positive, excluded)
+  const absent = scalar(undefined)
+  const { valid } = p
+  const listTest = (list: readonly unknown[]) => {
+    let present = false
+    let passed = !positive
+    for (const member of list) {
+      if (!missingOf(member)) {
+        if (excluded?.(member)) {
+          return false
+        }
+        present = true
+        passed ||= positive!(member)
+      }
+    }
+    return present ? valid !== false && passed : absent
+  }
+  return raw => (Array.isArray(raw) ? listTest(raw) : scalar(raw))
 }
 
 function numberSet(
@@ -241,17 +284,14 @@ function setsTest(
   sets: readonly (readonly string[])[],
 ): Test {
   const test = valueTest(p)
-  const absent = test(undefined)
-  const passes = sets.map(set =>
-    set.length === 0 ? absent : set.some(member => test(member)),
-  )
-  return lookupTest(ids, passes, absent)
+  return lookupTest(ids, sets.map(test), test(undefined))
 }
 
 function getTest<T>(p: FieldPredicate, get: (item: T) => unknown): Test<T> {
   const inBounds = boundsOf(p, n => n)
+  const test = valueTest(p)
   // the common case, a bound on a number field, reads a number straight
-  // into the bounds
+  // into the bounds, and a list goes to the member test
   if (
     inBounds &&
     p.equal === undefined &&
@@ -268,15 +308,22 @@ function getTest<T>(p: FieldPredicate, get: (item: T) => unknown): Test<T> {
     ) {
       return index => {
         const raw = get(index)
-        return numberOf(raw) >= gte
+        return typeof raw === 'number'
+          ? raw >= gte
+          : Array.isArray(raw)
+            ? test(raw)
+            : numberOf(raw) >= gte
       }
     }
     return index => {
       const raw = get(index)
-      return inBounds(numberOf(raw))
+      return typeof raw === 'number'
+        ? inBounds(raw)
+        : Array.isArray(raw)
+          ? test(raw)
+          : inBounds(numberOf(raw))
     }
   }
-  const test = valueTest(p)
   return index => test(get(index))
 }
 

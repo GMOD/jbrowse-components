@@ -81,32 +81,66 @@ test('a dotted field walks into a structured field, unless one has the whole nam
 // A track drawn by marks filters in the worker's `filter` step; the
 // breakpoint overlay fetches through this chain. Both must keep the same
 // records: a dotted path walks into the record in both, and a list field
-// (a VCF's FILTER may be one) reads as its joined text in both.
-test.each<[string, FieldPredicate]>([
-  ['dotted path', { field: 'INFO.SVTYPE', equal: 'BND' }],
-  ['literal dotted name', { field: 'a.b', equal: 1 }],
-  ['list member', { field: 'FILTER', equal: 'q10' }],
-  ['list text', { field: 'FILTER', equal: 'LowQual,q10' }],
-  ['list one of', { field: 'FILTER', oneOf: ['PASS', 'q10'] }],
-  ['missing', { field: 'FILTER', valid: false }],
-])('the chain keeps what the worker filter step keeps: %s', (_, p) => {
+// (a VCF's FILTER, or AF with one value per ALT) is a set of members in both.
+const listFeatures = () => [
+  feature({
+    uniqueId: 'a',
+    INFO: { SVTYPE: 'BND' },
+    FILTER: 'PASS',
+    AF: [0.01, 0.9],
+  }),
+  feature({ uniqueId: 'b', INFO: { SVTYPE: 'DEL' }, FILTER: 'q10', AF: 0.2 }),
+  feature({
+    uniqueId: 'c',
+    FILTER: ['LowQual', 'q10'],
+    'a.b': 1,
+    AF: [0.3, 0.6],
+  }),
+  feature({ uniqueId: 'd', a: { b: 1 }, FILTER: [], AF: [undefined] }),
+]
+
+function chainKeeps(predicates: FieldPredicate[]) {
   const jexl = createJexlInstance()
-  const features = [
-    feature({ uniqueId: 'a', INFO: { SVTYPE: 'BND' }, FILTER: 'PASS' }),
-    feature({ uniqueId: 'b', INFO: { SVTYPE: 'DEL' }, FILTER: 'q10' }),
-    feature({ uniqueId: 'c', FILTER: ['LowQual', 'q10'], 'a.b': 1 }),
-    feature({ uniqueId: 'd', a: { b: 1 } }),
-  ]
-  const chain = new SerializableFilterChain({ filters: [p], jexl })
+  const chain = new SerializableFilterChain({ filters: predicates, jexl })
+  return listFeatures()
+    .filter(f => chain.passes(f))
+    .map(f => f.id())
+}
+
+function workerKeeps(predicates: FieldPredicate[]) {
   const table = runTransforms(
-    features,
-    [{ type: 'filter', predicates: [p] }],
-    jexl,
+    listFeatures(),
+    [{ type: 'filter', predicates }],
+    createJexlInstance(),
   )
-  const worker = Array.from({ length: table.length }, (_, i) =>
-    table.row(i).id(),
-  )
-  expect(features.filter(f => chain.passes(f)).map(f => f.id())).toEqual(worker)
+  return Array.from({ length: table.length }, (_, i) => table.row(i).id())
+}
+
+test.each<[string, FieldPredicate[], string[]]>([
+  ['dotted path', [{ field: 'INFO.SVTYPE', equal: 'BND' }], ['a']],
+  ['literal dotted name', [{ field: 'a.b', equal: 1 }], ['c', 'd']],
+  ['list member', [{ field: 'FILTER', equal: 'q10' }], ['b', 'c']],
+  ['list never joined', [{ field: 'FILTER', equal: 'LowQual,q10' }], []],
+  [
+    'list one of',
+    [{ field: 'FILTER', oneOf: ['PASS', 'LowQual'] }],
+    ['a', 'c'],
+  ],
+  ['list none of', [{ field: 'FILTER', noneOf: ['q10'] }], ['a', 'd']],
+  ['missing', [{ field: 'FILTER', valid: false }], ['d']],
+  ['present', [{ field: 'AF', valid: true }], ['a', 'b', 'c']],
+  ['bounds in one entry', [{ field: 'AF', gte: 0.1, lte: 0.5 }], ['b', 'c']],
+  [
+    'bounds in two entries',
+    [
+      { field: 'AF', gte: 0.1 },
+      { field: 'AF', lte: 0.5 },
+    ],
+    ['a', 'b', 'c'],
+  ],
+])('the chain keeps what the worker filter step keeps: %s', (_, p, kept) => {
+  expect(chainKeeps(p)).toEqual(kept)
+  expect(workerKeeps(p)).toEqual(kept)
 })
 
 // After a step the worker's rows are a derived table; a dotted predicate still

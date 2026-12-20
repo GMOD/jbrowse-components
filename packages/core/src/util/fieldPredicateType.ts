@@ -11,6 +11,13 @@
  * number (`numericValue`), so a missing value and text that is no number
  * both fail it.
  *
+ * A list value (VCF `FILTER`, an `AF` per ALT) is a set of members, its
+ * missing members dropped and an empty set the missing value. An entry's
+ * `equal`, `oneOf` and bounds hold when one member passes them all, so
+ * `{ field: 'AF', gte: 0.1, lte: 0.5 }` needs one allele in the range, while
+ * the same bounds as two entries may each hold on a different allele.
+ * `noneOf` holds when no member is listed, the complement of `oneOf`.
+ *
  * `compilePredicates` resolves each field once, before the loop, to a lane the
  * caller hands it, so the test it returns is a typed read and a compare per
  * record.

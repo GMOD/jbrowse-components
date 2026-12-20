@@ -216,10 +216,66 @@ describe('a set lane', () => {
     expect(admittedBy([{ field: 'refNames', equal: 'chr7' }])).toEqual([])
   })
 
+  test('noneOf holds when no member is listed', () => {
+    expect(admittedBy([{ field: 'refNames', noneOf: ['chr22'] }])).toEqual([
+      1, 2, 4,
+    ])
+  })
+
   test('an empty set is the missing value', () => {
     expect(admittedBy([{ field: 'refNames', valid: false }])).toEqual([4])
     expect(admittedBy([{ field: 'refNames', valid: true }])).toEqual([
       0, 1, 2, 3,
+    ])
+  })
+})
+
+describe('a list value is a set of members', () => {
+  // VCF FILTER, AF (Number=A) and CSQ arrive as lists; [undefined] is AF=.
+  const values: unknown[] = [
+    ['PASS'],
+    ['LowQual', 'q10'],
+    'q10',
+    [],
+    [undefined, null],
+    [0.01, 0.9],
+    [0.2],
+    [undefined, 0.3],
+  ]
+  const lane: PredicateLane = { kind: 'get', get: i => values[i] }
+  const admits = (...predicates: FieldPredicate[]) =>
+    admitted(predicates, { v: lane }, values.length)
+
+  test('equal and oneOf hold when a member is listed, not on the joined text', () => {
+    expect(admits({ field: 'v', equal: 'q10' })).toEqual([1, 2])
+    expect(admits({ field: 'v', oneOf: ['PASS', 'LowQual'] })).toEqual([0, 1])
+    expect(admits({ field: 'v', equal: 'LowQual,q10' })).toEqual([])
+    expect(admits({ field: 'v', equal: 0.9 })).toEqual([5])
+  })
+
+  test('noneOf holds when no member is listed, the complement of oneOf', () => {
+    expect(admits({ field: 'v', noneOf: ['q10'] })).toEqual([0, 3, 4, 5, 6, 7])
+    const oneOf = admits({ field: 'v', oneOf: ['PASS', 0.3] })
+    const noneOf = admits({ field: 'v', noneOf: ['PASS', 0.3] })
+    expect([...oneOf, ...noneOf].sort()).toEqual(values.map((_, i) => i))
+  })
+
+  test('the bounds of one entry hold on one member', () => {
+    expect(admits({ field: 'v', gte: 0.1, lte: 0.5 })).toEqual([6, 7])
+  })
+
+  test('the bounds of two entries may each hold on a different member', () => {
+    expect(admits({ field: 'v', gte: 0.1 }, { field: 'v', lte: 0.5 })).toEqual([
+      5, 6, 7,
+    ])
+  })
+
+  test('a list with no present member is the missing value', () => {
+    expect(admits({ field: 'v', valid: false })).toEqual([3, 4])
+    expect(admits({ field: 'v', valid: true })).toEqual([0, 1, 2, 5, 6, 7])
+    expect(admits({ field: 'v', gte: 0 })).toEqual([5, 6, 7])
+    expect(admits({ field: 'v', noneOf: ['x'], valid: true })).toEqual([
+      0, 1, 2, 5, 6, 7,
     ])
   })
 })
