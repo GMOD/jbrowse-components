@@ -2654,6 +2654,22 @@ describe('upload tiers: what a settings change does to the laid-out payloads', (
     keep()
   })
 
+  test('a read-color field switch keeps the palette and the band feeds', () => {
+    const display = displayWithOneRead()
+    // As the render autorun does: `renderState` reads the palette too.
+    const keep = autorun(() => [
+      display.themed.sourceSections,
+      display.themed.colors,
+      display.themed.arcFeedsByGroup,
+    ])
+    const colors = display.themed.colors
+    const arcFeeds = display.themed.arcFeedsByGroup
+    display.applyPlot({ encoding: { color: { field: 'strand' } } })
+    expect(display.themed.colors).toBe(colors)
+    expect(display.themed.arcFeedsByGroup).toBe(arcFeeds)
+    keep()
+  })
+
   test('a declared range is a recolor and not a refetch', () => {
     const display = displayWithOneRead()
     const before = display.rpcProps()

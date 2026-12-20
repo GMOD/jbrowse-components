@@ -1,4 +1,5 @@
 import { getPaletteHost } from '@jbrowse/core/util'
+import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { computed } from 'mobx'
 
 import { buildArcBandFeeds } from '../features/arcs/bandFeed.ts'
@@ -105,7 +106,9 @@ export interface ThemedHost extends IStateTreeNode {
  */
 export function themedViews(self: ThemedHost) {
   function themedIn(theme: JBrowsePalette): ThemedSources {
-    const colors = computed(() => self.colorsIn(theme))
+    // By value: a read-color field switch rebuilds an equal palette, which
+    // must not rebuild and re-upload the junction, arc and connector bands.
+    const colors = stableIdentityComputed(() => self.colorsIn(theme))
     const arcFeedsByGroup = computed(() => {
       const { byGroup, crossRegionByGroup } = self.arcsResult
       const displayed = self.displayedRegionInfos
