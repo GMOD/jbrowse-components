@@ -54,9 +54,6 @@ const useStyles = makeStyles()(theme => ({
     gap: theme.spacing(1),
     marginBottom: theme.spacing(2),
   },
-  // Launch below the track picker, not beside the axis selectors: picking a
-  // track is the last thing configured, and a primary action above its own last
-  // input reads as premature
   header: {
     marginBottom: theme.spacing(1),
   },

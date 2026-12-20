@@ -256,11 +256,15 @@ const AvailableStorePlugin = observer(function AvailableStorePlugin({
   // (version-pinned, integrity-carrying) definition rather than the raw store
   // entry; with no matching build the card shows, its Install button off
   const resolved = resolvePlugin(plugin, version)
+  const isInstalled = isPluginInstalled(plugin, resolved, installed)
+  if (clicked && isInstalled) {
+    setClicked(false)
+  }
   return (
     <PluginStoreCard
       plugin={plugin}
       resolved={resolved}
-      installed={isPluginInstalled(plugin, resolved, installed)}
+      installed={isInstalled}
       disabled={clicked}
       onInstall={definition => {
         // the store's name (the UMD global, e.g. "GWAS") is what the

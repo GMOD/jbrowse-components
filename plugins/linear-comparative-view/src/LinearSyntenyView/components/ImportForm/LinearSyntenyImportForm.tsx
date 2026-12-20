@@ -51,9 +51,6 @@ const useStyles = makeStyles()(theme => ({
     flexGrow: 4,
     flexShrink: 0,
   },
-  // Launch ends the right column: the last thing configured is the track for a
-  // pair, and a primary action above its own last input reads as premature. On
-  // a narrow panel the columns stack and it still comes last.
   // hugs its contents rather than spanning the form, which keeps it a
   // meaningful thing to point at
   rows: {
