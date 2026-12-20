@@ -22,7 +22,7 @@ import {
   hasMenuItem,
   menuSubItems,
 } from '@jbrowse/display-test-utils'
-import { autorun } from 'mobx'
+import { autorun, getObserverTree } from 'mobx'
 
 import {
   baseWorkerPileupData,
@@ -2652,6 +2652,31 @@ describe('upload tiers: what a settings change does to the laid-out payloads', (
     hover('r1')
     expect(display.readIdIndex).toBe(index)
     keep()
+  })
+
+  test('a hovered display, once closed, leaves nothing observing its config', () => {
+    const { baseSession, mount } = bootAlignmentsDisplay({ config: {} })
+    const Session = baseSession.volatile(() => ({
+      rpcManager: { call: jest.fn() },
+      theme: createJBrowseTheme(),
+      palette: resolvePalette(),
+      assemblyManager: { get: () => undefined },
+      notify: jest.fn(),
+      notifyError: jest.fn(),
+    }))
+    const { view, display } = mount(Session)
+    view.setWidth(800)
+    // The track config, which outlives the display, owns this facet.
+    const facet = display.configuration.facet
+    const keep = autorun(() => display.hoverInk)
+    display.setHoverState({
+      overCigarItem: false,
+      featureIdUnderMouse: 'r1',
+      mouseoverExtraInformation: undefined,
+    })
+    keep()
+    view.hideTrack('test_track')
+    expect(getObserverTree(facet, 'field').observers ?? []).toEqual([])
   })
 
   test('a read-color field switch keeps the palette and the band feeds', () => {

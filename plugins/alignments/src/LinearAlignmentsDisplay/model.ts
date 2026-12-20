@@ -64,7 +64,7 @@ import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import { installUpload, oneCell } from '@jbrowse/render-core/installUpload'
 import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
-import { autorun, computed, observable } from 'mobx'
+import { autorun, observable } from 'mobx'
 
 import { canonicalRegions } from '../features/junctions/bandFeed.ts'
 import { withBasesFields } from '../shared/basesFilter.ts'
@@ -207,7 +207,6 @@ import type { ExportSvgDisplayOptions } from '@jbrowse/display-kit/types'
 import type { IModelType, Instance } from '@jbrowse/mobx-state-tree'
 import type { LinkRegion } from '@jbrowse/render-core/marks'
 import type { ValueScale } from '@jbrowse/wiggle-core'
-import type { IComputedValue } from 'mobx'
 
 // Lazy so the eager state model keeps @floating-ui off the startup path.
 const AlignmentsTooltip = lazy(
@@ -733,22 +732,41 @@ function stateModelFactory(
       .views(self => connectionKeyViews(self))
       .views(self => linkedReadLinesViews(self))
       .views(self => {
-        let readIdIndex: IComputedValue<ReadIdIndex> | undefined
+        // The last index and what it was built from. Only a hover or a
+        // selection reads the index, so between two hovers nothing observes
+        // it and MobX drops its cache; this keeps the build across that, and
+        // unlike a `keepAlive` computed holds no subscription that would keep
+        // a closed display reachable from its config.
+        let last:
+          | {
+              regions: GroupedAlignmentsResult[]
+              hidden: ReadonlySet<string>
+              index: ReadIdIndex
+            }
+          | undefined
         return {
           /**
            * #getter
            * Every read's slot by id, and every slot of a read fetched in more
-           * than one displayed region (`buildReadIdIndex`). Kept alive once
-           * built: only a hover or selection reads it, so between two hovers
-           * nothing observes it, and a plain getter rebuilt it over every
-           * fetched read each time the pointer came back onto one.
+           * than one displayed region (`buildReadIdIndex`).
            */
           get readIdIndex(): ReadIdIndex {
-            readIdIndex ??= computed(
-              () => buildReadIdIndex(self.rpcDataMap, self.hiddenGroups),
-              { keepAlive: true },
-            )
-            return readIdIndex.get()
+            const regions = [...self.rpcDataMap.values()]
+            const hidden = self.hiddenGroups
+            if (
+              !last ||
+              last.hidden.size !== hidden.size ||
+              [...hidden].some(k => !last!.hidden.has(k)) ||
+              last.regions.length !== regions.length ||
+              last.regions.some((r, i) => r !== regions[i])
+            ) {
+              last = {
+                regions,
+                hidden,
+                index: buildReadIdIndex(self.rpcDataMap, hidden),
+              }
+            }
+            return last.index
           },
         }
       })
