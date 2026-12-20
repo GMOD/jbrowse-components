@@ -5,7 +5,15 @@
 //   ArrayBuffer at index 2 is a duplicate of an earlier ArrayBuffer.
 //   Value at index 0 does not have a transferable type.
 //
-// So it names the CAUSE, in its own words, and separates the three. What it
+// Node (and so the jest suites) words it without an index at all, measured:
+//
+//   Cannot transfer object of unsupported type.      (a detached list entry)
+//   An ArrayBuffer is detached and could not be cloned.   (a detached field)
+//
+// So with no index, a detached buffer is looked for directly (see
+// explainDetached), the one cause worth naming without the browser's help.
+//
+// Chrome names the CAUSE, in its own words, and separates the three. What it
 // never names is the FIELD — and the list is assembled by hand at each call
 // site, so acting on "index 19" means re-deriving that list's layout from
 // source. The synteny list's layout moves with the track's attribute-channel
@@ -138,7 +146,7 @@ export function explainTransferError(
   const index = Number(/ at index (\d+)/.exec(error.message)?.[1])
   const entry = transferables[index]
   if (entry === undefined) {
-    return error
+    return explainDetached(error, value, transferables, method)
   }
 
   const paths = bufferPaths(value)
@@ -163,6 +171,49 @@ export function explainTransferError(
       ? `index ${index} repeats index ${first} — one allocation, reached by ${at}`
       : `index ${index} is ${at}`
 
+  return annotate(error, detail, method)
+}
+
+// `detached` is ES2024, in every browser JBrowse supports; without it a zero
+// length is the best guess, and on this path a wrong guess costs one sentence.
+function isDetached(buffer: ArrayBufferLike) {
+  return 'detached' in buffer
+    ? (buffer as { detached: boolean }).detached
+    : buffer.byteLength === 0
+}
+
+// For a message with no index: name every field carrying a detached buffer,
+// whether the list names it or only the payload does. A detached buffer in a
+// reply is one the worker kept across calls (a cache, a module-level empty),
+// which an earlier reply moved. Anything else, such as an unserializable
+// payload ("() => {} could not be cloned"), has nothing to do with the
+// transfer list, and gets the original error back untouched.
+function explainDetached(
+  error: Error,
+  value: unknown,
+  transferables: readonly Transferable[],
+  method?: string,
+) {
+  const listsOne = transferables.some(
+    t => t instanceof ArrayBuffer && isDetached(t),
+  )
+  if (!listsOne && !/detached/i.test(error.message)) {
+    return error
+  }
+  const fields = [...bufferPaths(value)]
+    .filter(([buffer]) => isDetached(buffer))
+    .flatMap(([, paths]) => paths)
+  if (fields.length === 0) {
+    return error
+  }
+  return annotate(
+    error,
+    `${fields.join(', ')} carr${fields.length === 1 ? 'ies' : 'y'} an already-detached buffer: one held across calls and moved by an earlier reply; allocate it per call`,
+    method,
+  )
+}
+
+function annotate(error: Error, detail: string, method?: string) {
   // Which method built the list is the other half of "which field", and it is
   // not on the stack: the post happens in a `.then` off the method's promise,
   // so the trace is `post` / `reply` and nothing above.

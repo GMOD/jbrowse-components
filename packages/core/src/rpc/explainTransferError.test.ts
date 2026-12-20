@@ -190,3 +190,60 @@ test('names the method that built the list', () => {
 
   expect(message).toContain('SyntenyGetFeaturesAndPositions: index 0 is starts')
 })
+
+// Node words both detached cases with no index, so these post through a real
+// MessageChannel, which shares a worker's serializer, rather than a message
+// written to match: the fallback has to find the buffer itself.
+describe('a detached buffer under a message with no index', () => {
+  function postError(value: object, transfer: Transferable[]) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { MessageChannel } = require('node:worker_threads') as {
+      MessageChannel: typeof globalThis.MessageChannel
+    }
+    const { port1, port2 } = new MessageChannel()
+    try {
+      port1.postMessage(value, transfer)
+    } catch (e) {
+      // node's DOMException comes from node's realm, where `instanceof Error`
+      // against the test's realm fails; a worker has one realm, so carry the
+      // real wording over into this one
+      const { message, name } = e as Error
+      return Object.assign(new Error(message), { name })
+    } finally {
+      port1.close()
+      port2.close()
+    }
+    throw new Error('expected the post to fail')
+  }
+
+  test('names the field of a detached entry in the transfer list', () => {
+    const starts = new Uint32Array(4)
+    const alignmentLengths = new Uint32Array(4)
+    alignmentLengths.buffer.transfer()
+    const value = { starts, instanceData: { alignmentLengths } }
+    const list = [starts.buffer, alignmentLengths.buffer]
+
+    const error = postError(value, list)
+    const { message } = explainTransferError(error, value, list) as Error
+
+    expect(message).toContain('instanceData.alignmentLengths')
+    expect(message).toContain('allocate it per call')
+  })
+
+  test('names a detached field the list left out', () => {
+    const stale = new Float32Array(2)
+    stale.buffer.transfer()
+    const value = { scores: stale }
+
+    const error = postError(value, [])
+    const { message } = explainTransferError(error, value, []) as Error
+
+    expect(message).toContain('scores')
+  })
+
+  test('leaves an unrelated clone failure alone', () => {
+    const value = { f: () => {} }
+    const error = postError(value, [])
+    expect(explainTransferError(error, value, [])).toBe(error)
+  })
+})
