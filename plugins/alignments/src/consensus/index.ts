@@ -16,7 +16,7 @@ import NotesIcon from '@mui/icons-material/Notes'
 
 import { isLinearAlignmentsDisplay } from '../LinearAlignmentsDisplay/isLinearAlignmentsDisplay.ts'
 
-import type { ConsensusDisplay } from './ConsensusSequenceDialog.tsx'
+import type { ConsensusDisplay } from './fetchConsensus.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { TrackConfigModel } from '@jbrowse/core/pluggableElementTypes/models'
 

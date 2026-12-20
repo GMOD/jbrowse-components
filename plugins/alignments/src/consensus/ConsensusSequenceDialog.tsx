@@ -1,6 +1,5 @@
 import { useState } from 'react'
 
-import { variantsToVcf } from '@jbrowse/alignments-core'
 import {
   CopyToClipboardButton,
   ErrorBanner,
@@ -13,16 +12,12 @@ import {
 import {
   addAndShowTrack,
   assembleLocString,
-  createStatusFanOut,
-  getRpcSessionId,
   getSession,
   isSessionWithAddSessionTrack,
   locStringsToRegions,
   saveAs,
   statusProgressLabel,
-  toLocale,
 } from '@jbrowse/core/util'
-import { formatSeqFasta } from '@jbrowse/core/util/formatFastaStrings'
 import { useDebounce } from '@jbrowse/core/util/hooks'
 import { useFetch } from '@jbrowse/core/util/useFetch'
 import AddIcon from '@mui/icons-material/Add'
@@ -33,36 +28,21 @@ import { observer } from 'mobx-react'
 
 import { workerInsertSizeBand } from '../shared/groupFeatures.ts'
 import ConsensusSettingsPanel from './ConsensusSettingsPanel.tsx'
+import {
+  MAX_CONSENSUS_BP,
+  consensusTooLargeMessage,
+  fetchConsensus,
+} from './fetchConsensus.ts'
 import { useConsensusSettings } from './useConsensusSettings.ts'
 
-import type { InsertSizeBand } from '../shared/insertSizeStats.ts'
-import type { ConsensusVcfEntry } from '@jbrowse/alignments-core'
+import type { ConsensusDisplay } from './fetchConsensus.ts'
 import type { Region } from '@jbrowse/core/util'
-import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
-import type {
-  IAnyStateTreeNode,
-  IStateTreeNode,
-} from '@jbrowse/mobx-state-tree'
+import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 
-// Reads are far heavier than a plain reference fetch, so refuse a whole-
-// chromosome consensus outright rather than round-tripping megabases of
-// alignments into the worker.
-const MAX_CONSENSUS_BP = 500_000
 const MAX_DISPLAY_BP = 1_000_000
 
 function download(content: string, filename: string, type: string) {
   saveAs(new Blob([content], { type }), filename)
-}
-
-export interface ConsensusDisplay extends IStateTreeNode {
-  adapterConfig: Record<string, unknown>
-  readPredicates: FieldPredicate[]
-  pinnedInsertSizeBand: InsertSizeBand | undefined
-}
-
-interface ConsensusData {
-  records: { header: string; seq: string }[]
-  vcfEntries: ConsensusVcfEntry[]
 }
 
 const ConsensusSequenceDialog = observer(function ConsensusSequenceDialog({
@@ -113,15 +93,6 @@ const ConsensusSequenceDialog = observer(function ConsensusSequenceDialog({
     excludeSecondary,
   } = settings
 
-  // The track's active read filter flows through, but its default keeps
-  // secondary alignments, unlike samtools. The SECONDARY field is set or
-  // dropped rather than left alone, so unchecking includes secondary even when
-  // the track itself excluded them.
-  const filter: FieldPredicate[] = [
-    ...display.readPredicates.filter(p => p.field !== 'flags.SECONDARY'),
-    ...(excludeSecondary ? [{ field: 'flags.SECONDARY', equal: false }] : []),
-  ]
-
   const totalBp = regions.reduce((a, r) => a + (r.end - r.start), 0)
   const tooLargeToFetch = totalBp > MAX_CONSENSUS_BP
   const canFetch = assemblyReady && !locError && !tooLargeToFetch
@@ -145,66 +116,37 @@ const ConsensusSequenceDialog = observer(function ConsensusSequenceDialog({
           {
             regions,
             adapterConfig: display.adapterConfig,
-            filter,
+            readPredicates: display.readPredicates,
             pinnedInsertSizeBand: workerInsertSizeBand(
               undefined,
-              filter,
+              display.readPredicates,
               display.pinnedInsertSizeBand,
             ),
             minDepth,
             callFract,
             hetFract: effectiveHetFract,
             includeInsertions,
+            excludeSecondary,
           },
         ] as const)
       : false,
-    async (_name, params, signal, statusCallback): Promise<ConsensusData> => {
-      const sessionId = getRpcSessionId(display)
-      // one status slot per region, so N concurrent consensus calls aggregate
-      // into one bar instead of the last writer winning
-      const slot = createStatusFanOut(statusCallback)
-      const results = await Promise.all(
-        params.regions.map(async region => {
-          const { consensus, variants } = await session.rpcManager.call(
-            sessionId,
-            'GetConsensusSequence',
-            {
-              adapterConfig: params.adapterConfig,
-              regions: [region],
-              filter: params.filter,
-              pinnedInsertSizeBand: params.pinnedInsertSizeBand,
-              minDepth: params.minDepth,
-              callFract: params.callFract,
-              hetFract: params.hetFract,
-              includeInsertions: params.includeInsertions,
-              signal,
-              statusCallback: slot(),
-            },
-          )
-          return {
-            header: `${region.refName}:${region.start + 1}-${region.end} consensus`,
-            seq: consensus,
-            refName: region.refName,
-            variants,
-          }
-        }),
-      )
-      return {
-        records: results.map(r => ({ header: r.header, seq: r.seq })),
-        vcfEntries: results.map(r => ({
-          refName: r.refName,
-          variants: r.variants,
-        })),
-      }
-    },
+    (_name, params, signal, statusCallback) =>
+      fetchConsensus(display, {
+        regions: params.regions,
+        minDepth: params.minDepth,
+        callFract: params.callFract,
+        hetFract: params.hetFract,
+        includeInsertions: params.includeInsertions,
+        excludeSecondary: params.excludeSecondary,
+        signal,
+        statusCallback,
+      }),
   )
 
   const loading = canFetch && !data && !error
-  const sequence = data ? formatSeqFasta(data.records) : ''
-  const vcf = data ? variantsToVcf(data.vcfEntries) : ''
-  const variantCount = data
-    ? data.vcfEntries.reduce((a, e) => a + e.variants.length, 0)
-    : 0
+  const sequence = data?.fasta ?? ''
+  const vcf = data?.vcf ?? ''
+  const variantCount = data?.variantCount ?? 0
   const sequenceTooLarge = sequence.length > MAX_DISPLAY_BP
   const noSequence = !canFetch || loading || !!error
   const noVariants = noSequence || !variantCount
@@ -315,13 +257,7 @@ const ConsensusSequenceDialog = observer(function ConsensusSequenceDialog({
           />
         </div>
         {tooLargeToFetch ? (
-          <ErrorBanner
-            error={
-              new Error(
-                `Region (${toLocale(totalBp)}bp) is too large for a consensus; use up to ${toLocale(MAX_CONSENSUS_BP)}bp.`,
-              )
-            }
-          />
+          <ErrorBanner error={new Error(consensusTooLargeMessage(totalBp))} />
         ) : error ? (
           <ErrorBanner error={error} />
         ) : loading ? (
