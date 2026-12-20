@@ -347,3 +347,61 @@ describe('a mismatch outside the coverage window', () => {
     expect(freqs[0]).toBe(0)
   })
 })
+
+// The read-count floor (the default) against the depth ramp that
+// `pileup.fadeLowFrequency` restores, at the edges the ruling named: `count`
+// reads carry a mismatch at one base of `depth`.
+describe('the read-count floor and the depth ramp', () => {
+  function byteAt(count: number, depth: number, fadeLowFrequency?: boolean) {
+    return computeFrequenciesAndThresholds(
+      {
+        mismatchPositions: new Uint32Array(count).fill(1005),
+        mismatchBases: new Uint8Array(count).fill(65),
+      },
+      {
+        interbasePositions: new Uint32Array(0),
+        interbaseTypes: new Uint8Array(0),
+      },
+      { gapPositions: new Uint32Array(0), gapTypes: new Uint8Array(0) },
+      new Float32Array(10).fill(depth),
+      1000,
+      fadeLowFrequency,
+    ).mismatchFrequencies[0]!
+  }
+  const byte = (count: number, depth: number) =>
+    Math.round((count / depth) * 255)
+
+  it.each([
+    // count, depth, floor keeps it, ramp keeps it
+    ['1 read at 4x fails the count', 1, 4, false, false],
+    ['2 reads at 8x clear the floor, under the ramp’s 80%', 2, 8, true, false],
+    ['a het at 10x clears the floor, under the ramp’s 80%', 5, 10, true, false],
+    ['a singleton at 500x fails both', 1, 500, false, false],
+    ['a hom at 40x clears both', 40, 40, true, true],
+  ])('%s', (_, count, depth, floor, ramp) => {
+    expect(byteAt(count, depth)).toBe(floor ? byte(count, depth) : 0)
+    expect(byteAt(count, depth, true)).toBe(ramp ? byte(count, depth) : 0)
+  })
+
+  it('keeps a het at every depth from 4x under the floor', () => {
+    for (let depth = 4; depth <= 200; depth += 2) {
+      expect(byteAt(depth / 2, depth)).toBeGreaterThan(0)
+    }
+  })
+
+  it('counts reads at depth, where a byte rounds 1 and 2 together', () => {
+    // 2 of 500 is 0.4%: under the 25% share, so dropped all the same
+    expect(byteAt(2, 500)).toBe(0)
+    // 2 of 6 is 33%: clears both halves of the floor
+    expect(byteAt(2, 6)).toBe(byte(2, 6))
+  })
+
+  it('judges an insertion by the same floor', () => {
+    expect(
+      insertionFrequencies(2, 1005, new Float32Array(10).fill(8), 1000)[0],
+    ).toBe(byte(2, 8))
+    expect(
+      insertionFrequencies(1, 1005, new Float32Array(10).fill(4), 1000)[0],
+    ).toBe(0)
+  })
+})

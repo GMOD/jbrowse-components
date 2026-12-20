@@ -60,39 +60,48 @@ test('is monotonic in both arguments', () => {
   }
 })
 
-// The retired gate, verbatim. The lerp above was generated; the three-fact
-// decision around it — read the toggle, test for sub-pixel, short-circuit to
-// fully opaque — stayed hand-written on both sides.
-function retiredFrequencyFade(
-  base: number,
-  freq: number,
-  fadeLowFrequency: boolean,
-) {
-  return fadeLowFrequency && base < 1 ? frequencyAlpha(base, freq) : 1
+// The gate the ramp had before the read-count floor, verbatim: with the
+// setting on, `pileup.fadeLowFrequency` must still draw exactly this.
+function retiredFrequencyFade(base: number, freq: number) {
+  return base < 1 ? frequencyAlpha(base, freq) : 1
 }
 
-test('the fade gate matches the hand-written twin it replaced', () => {
-  for (const filter of [true, false]) {
-    for (let b = 0; b <= 20; b++) {
-      for (let f = 0; f <= 20; f++) {
-        const base = b / 20
-        const freq = f / 20
-        expect(frequencyFadeGate(base, freq, filter)).toBe(
-          retiredFrequencyFade(base, freq, filter),
-        )
-      }
+test('with fadeLowFrequency the gate is the ramp it was', () => {
+  for (let b = 0; b <= 20; b++) {
+    for (let f = 0; f <= 20; f++) {
+      const base = b / 20
+      const freq = f / 20
+      expect(frequencyFadeGate(base, freq, true)).toBe(
+        retiredFrequencyFade(base, freq),
+      )
     }
   }
 })
 
-test('the fade gate is off unless the toggle is on', () => {
-  // Losing this branch is the clip-pass bug: every low-frequency mark faded
-  // whether or not the user asked for it.
-  expect(frequencyFadeGate(0.1, 0, false)).toBe(1)
-  expect(frequencyFadeGate(0.1, 0, true)).toBe(0.1)
-  // A feature already covering a full pixel is opaque either way — the boundary
-  // is exclusive, so base exactly 1 takes the ungated path.
+test('by default the gate is a step on the thresholded frequency', () => {
+  // The worker zeroes a mark under the read-count floor, so any byte left is
+  // significant: opaque whatever its share, since the rows painting it already
+  // carry its count. A het (0.5) draws as a hom (1) does.
+  expect(frequencyFadeGate(0.1, 0.5, false)).toBe(1)
+  expect(frequencyFadeGate(0.1, 1, false)).toBe(1)
+  expect(frequencyFadeGate(0.1, 1 / 255, false)).toBe(1)
+  // Zeroed, it keeps the sub-pixel floor: faint, not gone.
+  expect(frequencyFadeGate(0.1, 0, false)).toBe(0.1)
+  expect(frequencyFadeGate(0, 0, false)).toBe(0)
+  // A feature already covering a full pixel is opaque either way.
+  expect(frequencyFadeGate(1, 0, false)).toBe(1)
   expect(frequencyFadeGate(1, 0, true)).toBe(1)
+})
+
+// Ink at one column at 40x: the rows painting a mark times its alpha. The lerp
+// counted the reads twice, so a het drew a quarter of a hom's ink; the step
+// draws it half, as its reads are.
+test('ink goes as the count, not count squared over depth', () => {
+  const base = 0.01
+  const ink = (count: number, depth: number, ramp: boolean) =>
+    count * frequencyFadeGate(base, count / depth, ramp)
+  expect(ink(20, 40, false) / ink(40, 40, false)).toBe(0.5)
+  expect(ink(20, 40, true) / ink(40, 40, true)).toBeCloseTo(0.2525, 3)
 })
 
 test('introns draw at half strength, fading further only at the compact end', () => {
