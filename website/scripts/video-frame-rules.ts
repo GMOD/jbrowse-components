@@ -282,8 +282,11 @@ export const ARRIVAL_MAX_MS = 8000
 // stacked or past the frame: the beat a launch tour films before it closes the
 // old view or shortens the new one. That beat is kept out of `tallest` for
 // ARRIVAL_MAX_MS of film; past it the stretch is confusing and the sample
-// settles. Every other sample is settled: it counts toward `tallest`, and its
-// views are the ones a later launch is new against. The tour launched nothing
+// settles. A launched view that first stands inside the frame, beside its
+// source, may still be loading: those samples count toward `tallest` but settle
+// nothing, so its growth past the frame is still the arrival, until
+// ARRIVAL_MAX_MS after the launch. Every other sample is settled: it counts
+// toward `tallest`, and its views are the ones a later launch is new against. The tour launched nothing
 // it opens with, so the first sample settles whatever it holds, and a session
 // that opens stacked is confusing.
 //
@@ -294,6 +297,9 @@ export function viewSamples(frameHeight: number) {
   let tallest = 0
   let arriving = 0
   let settled: Set<string> | undefined
+  // when the views first held one the settled sample lacked, and when they
+  // first stood stacked or past the frame after it
+  let launchedAt: number | undefined
   let arrivedAt: number | undefined
   return {
     get tallest() {
@@ -313,10 +319,19 @@ export function viewSamples(frameHeight: number) {
       const known = settled
       const launched =
         known !== undefined && boxes.some(box => !known.has(box.id))
-      if (launched && (stacked || height > frameHeight)) {
-        arrivedAt ??= filmedMs
-        if (filmedMs - arrivedAt <= ARRIVAL_MAX_MS) {
-          arriving = Math.max(arriving, height)
+      if (launched) {
+        launchedAt ??= filmedMs
+        if (stacked || height > frameHeight) {
+          arrivedAt ??= filmedMs
+          if (filmedMs - arrivedAt <= ARRIVAL_MAX_MS) {
+            arriving = Math.max(arriving, height)
+            return problems
+          }
+        } else if (
+          arrivedAt === undefined &&
+          filmedMs - launchedAt <= ARRIVAL_MAX_MS
+        ) {
+          tallest = Math.max(tallest, height)
           return problems
         }
       }
@@ -326,6 +341,7 @@ export function viewSamples(frameHeight: number) {
         )
       }
       arrivedAt = undefined
+      launchedAt = undefined
       settled = new Set(boxes.map(box => box.id))
       tallest = Math.max(tallest, height)
       return problems

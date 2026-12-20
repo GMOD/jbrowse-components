@@ -408,7 +408,7 @@ test('a launched view arriving beside its source past the frame is kept out of t
   expect(views.arriving).toBe(1259)
 })
 
-test('a launched view that arrives inside the frame and beside its source settles at once', () => {
+test('a launched view that arrives inside the frame and beside its source counts at once', () => {
   const views = viewSamples(960)
   views.add(alone, 500, 0)
   views.add(
@@ -417,6 +417,37 @@ test('a launched view that arrives inside the frame and beside its source settle
     2000,
   )
   expect(views.tallest).toBe(700)
+  expect(views.arriving).toBe(0)
+})
+
+test('a launched view that loads short beside its source, then grows past the frame, is still arriving', () => {
+  // proteins/annotation_1d: the 1D view opens beside the genome view before
+  // its tracks load, grows past the frame, and the tour drags it shorter
+  const views = viewSamples(1080)
+  const beside = (bottom: number) => [
+    box(0, 960, 50, 272, 'genome'),
+    box(962, 1920, 50, bottom, 'protein'),
+  ]
+  expect(views.add([box(0, 1920, 50, 272, 'genome')], 272, 0)).toEqual([])
+  expect(views.add(beside(600), 600, 1000)).toEqual([])
+  expect(views.add(beside(1215), 1215, 3000)).toEqual([])
+  expect(views.add(beside(935), 935, 6000)).toEqual([])
+  expect(views.tallest).toBe(935)
+  expect(views.arriving).toBe(1215)
+})
+
+test('a launched view that stays inside the frame settles once its arrival is over', () => {
+  const views = viewSamples(1080)
+  const beside = (bottom: number) => [
+    box(0, 960, 50, 272, 'genome'),
+    box(962, 1920, 50, bottom, 'protein'),
+  ]
+  views.add([box(0, 1920, 50, 272, 'genome')], 272, 0)
+  views.add(beside(600), 600, 1000)
+  expect(views.add(beside(700), 700, 2000 + ARRIVAL_MAX_MS)).toEqual([])
+  // settled, so a later growth past the frame is a state of its own
+  views.add(beside(1215), 1215, 3000 + ARRIVAL_MAX_MS)
+  expect(views.tallest).toBe(1215)
   expect(views.arriving).toBe(0)
 })
 
