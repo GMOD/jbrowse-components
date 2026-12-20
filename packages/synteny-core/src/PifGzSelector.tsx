@@ -20,8 +20,8 @@ const PifGzSelector = observer(function PifGzSelector({
   return (
     <div>
       <div style={{ margin: 20 }}>
-        Open the {radioOption} and .pif.gz and index file (.pif.gz.tbi or
-        .pif.gz.csi) files created by `jbrowse make-pif`
+        Open the {radioOption} file and its index (.pif.gz.tbi or .pif.gz.csi)
+        created by `jbrowse make-pif`
       </div>
       <div style={{ maxWidth: 400, margin: '0 auto' }}>
         <FileSelector

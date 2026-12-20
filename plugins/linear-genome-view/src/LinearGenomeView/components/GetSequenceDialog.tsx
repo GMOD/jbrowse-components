@@ -4,7 +4,6 @@ import {
   CopyToClipboardButton,
   Dialog,
   ErrorBanner,
-  LabeledCheckbox,
   LoadingEllipses,
   MonospaceTextField,
 } from '@jbrowse/core/ui'
@@ -22,8 +21,8 @@ import {
   Button,
   DialogActions,
   DialogContent,
-  FormGroup,
-  Typography,
+  MenuItem,
+  TextField,
 } from '@mui/material'
 import { observer } from 'mobx-react'
 
@@ -42,6 +41,14 @@ import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 const MAX_DISPLAY_CHARS = 1_000_000
 const MAX_FETCH_BP = 10_000_000
 
+const strands = {
+  forward: { label: 'Forward', rev: false, comp: false },
+  revcomp: { label: 'Reverse complement', rev: true, comp: true },
+  reverse: { label: 'Reverse', rev: true, comp: false },
+  complement: { label: 'Complement', rev: false, comp: true },
+}
+type Strand = keyof typeof strands
+
 const GetSequenceDialog = observer(function GetSequenceDialog({
   model,
   regions,
@@ -51,8 +58,8 @@ const GetSequenceDialog = observer(function GetSequenceDialog({
   regions: Region[]
   handleClose: () => void
 }) {
-  const [rev, setRev] = useState(false)
-  const [comp, setComp] = useState(false)
+  const [strand, setStrand] = useState<Strand>('forward')
+  const { rev, comp } = strands[strand]
 
   const totalBp = regions.reduce((a, r) => a + (r.end - r.start), 0)
   const tooLargeToFetch = totalBp > MAX_FETCH_BP
@@ -176,25 +183,21 @@ const GetSequenceDialog = observer(function GetSequenceDialog({
           disabled={notice !== undefined}
           value={notice ?? sequence}
         />
-        <FormGroup>
-          <LabeledCheckbox
-            checked={rev}
-            onChange={val => {
-              setRev(val)
-            }}
-            label="Reverse sequence"
-          />
-          <LabeledCheckbox
-            checked={comp}
-            onChange={val => {
-              setComp(val)
-            }}
-            label="Complement sequence"
-          />
-        </FormGroup>
-        <Typography style={{ margin: 10 }}>
-          Note: Check both boxes for the &quot;reverse complement&quot;
-        </Typography>
+        <TextField
+          select
+          label="Sequence"
+          value={strand}
+          style={{ marginTop: 16, minWidth: 220 }}
+          onChange={event => {
+            setStrand(event.target.value as Strand)
+          }}
+        >
+          {Object.entries(strands).map(([value, { label }]) => (
+            <MenuItem key={value} value={value}>
+              {label}
+            </MenuItem>
+          ))}
+        </TextField>
       </DialogContent>
       <DialogActions>
         <Button

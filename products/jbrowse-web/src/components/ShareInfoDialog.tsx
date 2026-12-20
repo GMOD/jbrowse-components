@@ -18,14 +18,14 @@ const ShareInfoDialog = observer(function ShareInfoDialog({
         what it contains.
       </DialogContentText>
       <DialogContentText>
-        <strong>Short URL</strong> (recommended): the session is encrypted in
+        <strong>Short link</strong> (recommended): the session is encrypted in
         your browser with a random key, then uploaded to a central database. The
-        key lives only in the URL, never on the server, so short URLs are
+        key lives only in the URL, never on the server, so short links are
         effectively end-to-end encrypted — only someone with the link can read
         the session.
       </DialogContentText>
       <DialogContentText>
-        <strong>Long URL</strong>: the full session is compressed into the URL
+        <strong>Long link</strong>: the full session is compressed into the URL
         itself. Nothing is uploaded, but the URL can get long enough to break
         some programs.
       </DialogContentText>

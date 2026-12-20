@@ -109,8 +109,8 @@ test('the link is built from the page URL captured on open', async () => {
 // coming back to short would otherwise upload the same snapshot again
 test('switching back to a mode reuses its link', async () => {
   const utils = await renderDialog('short')
-  await pickMode(utils, 'Long URL')
-  await pickMode(utils, 'Short URL')
+  await pickMode(utils, 'Long link')
+  await pickMode(utils, 'Short link')
 
   expect(mockBuild.mock.calls.map(c => c[0])).toEqual(['short', 'long'])
   expect(utils.getByDisplayValue(/short-link/)).toBeTruthy()

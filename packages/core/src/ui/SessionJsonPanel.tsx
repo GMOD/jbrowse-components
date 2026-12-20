@@ -7,8 +7,8 @@ import MonospaceTextField from './MonospaceTextField.tsx'
 
 // The session a share or export dialog is about to hand over, as indented JSON
 // behind a checkbox, so the sender can read what they are sending whichever
-// link carries it. Shared by jbrowse-web's ShareDialog and jbrowse-desktop's
-// ExportToWebDialog.
+// link carries it. Used by jbrowse-desktop's ExportToWebDialog; jbrowse-web's
+// ShareDialog opens its own SessionJsonDialog instead.
 const SessionJsonPanel = observer(function SessionJsonPanel({
   session,
 }: {

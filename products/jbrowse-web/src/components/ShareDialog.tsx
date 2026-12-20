@@ -34,8 +34,8 @@ import type { SessionShareMode, SessionWithShareURL } from '@jbrowse/core/util'
 export const SHARE_MODE_LOCALSTORAGE_KEY = 'jbrowse-shareMode'
 
 const SHARE_MODES = [
-  { value: 'short', label: 'Short URL' },
-  { value: 'long', label: 'Long URL' },
+  { value: 'short', label: 'Short link' },
+  { value: 'long', label: 'Long link' },
 ] as const
 
 function storedMode(): SessionShareMode {

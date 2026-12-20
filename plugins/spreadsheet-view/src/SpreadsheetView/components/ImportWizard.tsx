@@ -104,6 +104,19 @@ const ImportWizard = observer(function ImportWizard({
       {err ? <ErrorBanner error={err} /> : null}
       <Paper className={classes.container}>
         {loading ? <LoadingEllipses variant="h6" /> : null}
+        {/* first: it decides which tracks the track selector below lists */}
+        <div>
+          <AssemblySelector
+            session={session}
+            selected={selectedAssembly}
+            onChange={val => {
+              importWizard.setSelectedAssemblyName(val)
+              if (selectorType === 'existing') {
+                importWizard.selectDefaultTrack(val)
+              }
+            }}
+          />
+        </div>
         <div>
           <RadioSelector
             ariaLabel="import source"
@@ -151,18 +164,6 @@ const ImportWizard = observer(function ImportWizard({
           />
         </div>
 
-        <div>
-          <AssemblySelector
-            session={session}
-            selected={selectedAssembly}
-            onChange={val => {
-              importWizard.setSelectedAssemblyName(val)
-              if (selectorType === 'existing') {
-                importWizard.selectDefaultTrack(val)
-              }
-            }}
-          />
-        </div>
         <div>
           <Button
             disabled={

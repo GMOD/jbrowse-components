@@ -1230,7 +1230,7 @@ button's "Plaintext JSON" option: the longest format, and the one to read.
 
 ### &session=encoded-
 
-The JSON snapshot as base64 plus gzip is the Share button's "Long URL" option.
+The JSON snapshot as base64 plus gzip is the Share button's "Long link" option.
 It works without the session-sharing server, and because it is long the Share
 button puts it [in the fragment](#query-string-or-hash-fragment).
 
@@ -1257,14 +1257,14 @@ IndexedDB.
 - A share service that names its own ids puts the id in the link before the key.
 - A link from before JBrowse 5 has its key in `&password=`, and still opens.
 - Behind a firewall that cannot reach the shortener, the Share dialog's gear
-  icon switches to "Long URL". `shareURL` in the config points at a shortener of
-  your own.
+  icon switches to "Long link". `shareURL` in the config points at a shortener
+  of your own.
 
 #### Are share links reproducible
 
 - The short link is not reproducible: each click mints a new key and uploads a
   new blob, so the same view gives a new key every time.
-- "Long URL" is reproducible: it contains the whole session in the link, so the
+- "Long link" is reproducible: it contains the whole session in the link, so the
   same view and config produce the same link, and it still opens after the
   instance moves.
 - The config can still break either link: a restored session names tracks by
