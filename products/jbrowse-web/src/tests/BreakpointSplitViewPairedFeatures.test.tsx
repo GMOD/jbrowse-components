@@ -17,9 +17,9 @@ jest.mock('../makeWorkerInstance', () => () => {})
 utilizeFetchMockForTest(volvoxGetFile)
 
 // The two halves of a paired record arrive as separate features, one per row,
-// so these drive the real flow (adapter -> worker RPC -> overlayMatches) to
-// assert the view rejoins them into a drawable connection, rather than only
-// checking the helper in isolation.
+// so these drive the real flow (adapter -> each row's display -> its
+// junctionRecords -> overlayMatches) to assert the view rejoins them into a
+// drawable connection, rather than only checking the helper in isolation.
 async function createBreakpointView(trackId: string, locs: [string, string]) {
   const { rootModel } = await getPluginManager()
   rootModel.setDefaultSession()
@@ -31,20 +31,31 @@ async function createBreakpointView(trackId: string, locs: [string, string]) {
   return view
 }
 
-async function waitForMatches(view: BreakpointViewModel, trackId: string) {
+type LayoutMatch = Extract<
+  ReturnType<BreakpointViewModel['overlayMatches']['get']>,
+  { kind: 'variant' }
+>['layoutMatches'][number][number]
+
+// the junction holding the record `which` names, once both rows' displays
+// hold both of its halves
+async function waitForPair(
+  view: BreakpointViewModel,
+  trackId: string,
+  which: (m: LayoutMatch) => boolean,
+) {
+  let pair: LayoutMatch[] | undefined
   await waitFor(
     () => {
-      expect(view.initialized).toBe(true)
+      const match = view.overlayMatches.get(trackId)
+      pair =
+        match?.kind === 'variant'
+          ? match.layoutMatches.find(chunk => chunk.some(which))
+          : undefined
+      expect(pair).toHaveLength(2)
     },
     { timeout: 30000 },
   )
-  await waitFor(
-    () => {
-      expect(view.matchedTrackFeatures[trackId]).toBeDefined()
-    },
-    { timeout: 30000 },
-  )
-  return view.overlayMatches.get(trackId)!
+  return pair!
 }
 
 test('pairs the two halves of an interchromosomal bedpe record', async () => {
@@ -53,21 +64,17 @@ test('pairs the two halves of an interchromosomal bedpe record', async () => {
     'ctgA:21,000..24,000',
     'ctgB:1,500..2,500',
   ])
-  const match = await waitForMatches(view, 'volvox_bedpe')
-  if (match.kind !== 'variant') {
-    throw new Error(`expected a variant match, got ${match.kind}`)
-  }
-
-  const pair = match.layoutMatches.find(chunk =>
-    chunk.some(m => m.feature.get('start') === 21681),
+  const pair = await waitForPair(
+    view,
+    'volvox_bedpe',
+    m => m.record.start === 21681,
   )
-  expect(pair).toHaveLength(2)
 
   // the halves must land on different rows, and be the two ends of one record.
   // refNames stay as the adapter emitted them ('A'/'B'); canonicalization to
   // ctgA/ctgB happens where they're resolved against a view, not on the feature
-  expect(pair!.map(m => m.level).sort()).toEqual([0, 1])
-  expect(pair!.map(m => m.feature.get('refName')).sort()).toEqual(['A', 'B'])
+  expect(pair.map(m => m.level).sort()).toEqual([0, 1])
+  expect(pair.map(m => m.record.refName).sort()).toEqual(['A', 'B'])
 }, 40000)
 
 test('pairs the two halves of an interchromosomal STAR-Fusion record', async () => {
@@ -77,14 +84,10 @@ test('pairs the two halves of an interchromosomal STAR-Fusion record', async () 
     'ctgA:2,000..3,500',
     'ctgB:1,500..2,500',
   ])
-  const match = await waitForMatches(view, 'volvox_star_fusion')
-  if (match.kind !== 'variant') {
-    throw new Error(`expected a variant match, got ${match.kind}`)
-  }
-
-  const pair = match.layoutMatches.find(chunk =>
-    chunk.some(m => m.feature.get('name') === 'EDEN--IPKMT2'),
+  const pair = await waitForPair(
+    view,
+    'volvox_star_fusion',
+    m => m.record.name === 'EDEN--IPKMT2',
   )
-  expect(pair).toHaveLength(2)
-  expect(pair!.map(m => m.level).sort()).toEqual([0, 1])
+  expect(pair.map(m => m.level).sort()).toEqual([0, 1])
 }, 40000)

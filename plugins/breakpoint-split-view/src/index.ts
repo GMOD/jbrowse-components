@@ -2,7 +2,6 @@ import Plugin from '@jbrowse/core/Plugin'
 import { isAbstractMenuManager } from '@jbrowse/core/util/types'
 import CallSplitIcon from '@mui/icons-material/CallSplit'
 
-import BreakpointGetFeaturesF from './BreakpointGetFeatures/index.ts'
 import BreakpointSplitViewF from './BreakpointSplitView/index.ts'
 import LaunchBreakpointSplitViewF from './LaunchBreakpointSplitView/index.ts'
 
@@ -28,7 +27,6 @@ export default class BreakpointSplitViewPlugin extends Plugin {
   install(pluginManager: PluginManager) {
     BreakpointSplitViewF(pluginManager)
     LaunchBreakpointSplitViewF(pluginManager)
-    BreakpointGetFeaturesF(pluginManager)
   }
 
   configure(pluginManager: PluginManager) {

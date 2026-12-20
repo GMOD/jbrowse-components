@@ -1,40 +1,32 @@
-import { breakendLocKey, junctionEnds } from '@jbrowse/sv-core'
+import { breakendLocKey } from '@jbrowse/sv-core'
 
-import type { Feature } from '@jbrowse/core/util'
-import type { JunctionEnd } from '@jbrowse/sv-core'
+import type { JunctionEnd, JunctionRecord } from '@jbrowse/core/util/svAlt'
 
 function endKey(end: JunctionEnd) {
   return breakendLocKey(`${end.refName}:${end.pos}`)
 }
 
 /**
- * Variant records, one junction per chunk: a record, then the record at its
- * mate end when the fetch holds one — the other half of a reciprocal BND pair,
+ * Junction records, one junction per chunk: a record, then the record at its
+ * mate end when a panel shows one — the other half of a reciprocal BND pair,
  * or of a row a paired adapter (BEDPE, STAR-Fusion) files under both contigs.
- * A record written once, or whose mate record fell to a filter, is a chunk of
- * one, and the overlay draws it to its mate position all the same. Records
- * naming no other end are dropped.
+ * A record written once, or whose mate record its display hides, is a chunk
+ * of one, and the overlay draws it to its mate position all the same.
  */
-export function getVariantJunctions(feats: Map<string, Feature>) {
-  const byJunction = new Map<
-    string,
-    { feature: Feature; ends: NonNullable<ReturnType<typeof junctionEnds>> }[]
-  >()
-  for (const feature of feats.values()) {
-    const ends = junctionEnds(feature)
-    if (ends) {
-      const key = [endKey(ends.own), endKey(ends.mate)].sort().join('\t')
-      const bucket = byJunction.get(key)
-      if (bucket) {
-        bucket.push({ feature, ends })
-      } else {
-        byJunction.set(key, [{ feature, ends }])
-      }
+export function getVariantJunctions(records: Iterable<JunctionRecord>) {
+  const byJunction = new Map<string, JunctionRecord[]>()
+  for (const record of records) {
+    const key = [endKey(record.own), endKey(record.mate)].sort().join('\t')
+    const bucket = byJunction.get(key)
+    if (bucket) {
+      bucket.push(record)
+    } else {
+      byJunction.set(key, [record])
     }
   }
   return [...byJunction.values()].map(([first, ...rest]) => {
-    const mateKey = endKey(first!.ends.mate)
-    const atMate = rest.find(r => endKey(r.ends.own) === mateKey)
-    return atMate ? [first!.feature, atMate.feature] : [first!.feature]
+    const mateKey = endKey(first!.mate)
+    const atMate = rest.find(r => endKey(r.own) === mateKey)
+    return atMate ? [first!, atMate] : [first!]
   })
 }

@@ -1,3 +1,5 @@
+import { junctionRecordOf } from '@jbrowse/core/util/svAlt'
+
 import { getVariantJunctions } from './variantJunctions.ts'
 
 import type { Feature } from '@jbrowse/core/util'
@@ -30,8 +32,13 @@ function fakeBnd(
   } as unknown as Feature
 }
 
+// the records a display's worker would send for these features: those
+// naming another end, as `junctionRecordOf` reads them
 function mapOf(...feats: Feature[]) {
-  return new Map(feats.map(f => [f.id(), f] as const))
+  return feats.flatMap(f => {
+    const record = junctionRecordOf(f)
+    return record ? [record] : []
+  })
 }
 
 describe('getVariantJunctions', () => {

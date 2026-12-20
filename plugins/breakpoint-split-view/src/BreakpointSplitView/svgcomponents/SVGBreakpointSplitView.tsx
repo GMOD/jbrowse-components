@@ -2,7 +2,6 @@ import { SvgClipRect } from '@jbrowse/core/svg/SvgExport'
 import { parsePhysicalWidth } from '@jbrowse/core/svg/figureSize'
 import { svgNodeId } from '@jbrowse/core/svg/svgId'
 import {
-  awaitGateReady,
   awaitSvgRenders,
   awaitViewInitialized,
 } from '@jbrowse/core/svg/svgReady'
@@ -66,7 +65,8 @@ export async function renderToSvg(model: BSV, opts: ExportSvgOptions) {
   // so a collapsed track doesn't export as a full-height panel) and measures
   // each row only once its displays have settled — which is what keeps the
   // reserved height, the rendered bodies and the ribbon anchors below in sync.
-  // See the orderings it documents.
+  // See the orderings it documents. The overlay draws from those displays'
+  // records, so it waits on nothing of its own.
   const rowTracks = await awaitSvgRenders(
     views.map(view =>
       renderViewTracks({
@@ -78,10 +78,6 @@ export async function renderToSvg(model: BSV, opts: ExportSvgOptions) {
       }),
     ),
   )
-  await awaitGateReady({
-    ready: () => model.overlaySvgReady,
-    error: () => model.overlayError,
-  })
   // one message for the whole stack, not one per row
   if (opts.announceSkipped !== false) {
     notifySkippedSvgTracks(
@@ -90,7 +86,7 @@ export async function renderToSvg(model: BSV, opts: ExportSvgOptions) {
     )
   }
   const heights = rowTracks.map(r => r.tracksHeight + offset)
-  // after the waits: a resize during the fetch would otherwise size the canvas
+  // after the waits: a resize during them would otherwise size the canvas
   // and the overlay clip for the old width while SVGView re-reads the new one.
   // The panels' width, which every initialized panel has been handed.
   const width = max(

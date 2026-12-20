@@ -1,4 +1,3 @@
-import { getConf } from '@jbrowse/core/configuration'
 import {
   bpToPx,
   getLayoutHighlightCoords,
@@ -7,11 +6,9 @@ import {
 import type { ReadSource } from './readChains.ts'
 import type { LayoutRecord, OverlayKind, OverlayLevel } from './types.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
-import type { SerializedFilterChain } from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
-import type { Feature, Region, FeatureWidgetTypeRef } from '@jbrowse/core/util'
+import type { Feature, FeatureWidgetTypeRef } from '@jbrowse/core/util'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
-import type { FetchContext } from '@jbrowse/core/util/fetchContext'
-import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
+import type { JunctionSource } from '@jbrowse/core/util/svAlt'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 export function overlayKind(trackType: string): OverlayKind | undefined {
@@ -35,7 +32,8 @@ export interface RefNameCanonicalizer {
 // array is an MST pluggable union, which TS widens to `any`, so naming the
 // shape here is what makes these field reads checked at all — see the
 // OverlayTrack annotation on getMatchedTracks.
-interface OverlayDisplayBase extends Partial<ReadSource>, IStateTreeNode {
+interface OverlayDisplayBase
+  extends Partial<ReadSource>, Partial<JunctionSource>, IStateTreeNode {
   adapterConfig: Record<string, unknown>
   featureWidgetType: FeatureWidgetTypeRef
   height: number
@@ -61,29 +59,12 @@ interface OverlayDisplayBase extends Partial<ReadSource>, IStateTreeNode {
    * a type error.
    */
   drawsConnectors?: boolean
-  /** the "Filter by" contract, `JexlFilterSource`, on displays that have one */
-  configuredFilters?: () => string[]
-  /**
-   * The record filter of a display that tests field predicates as well as
-   * `jexl:` expressions, less any field this fetch cannot read and would
-   * find missing, hiding every breakend: LinearVariantDisplay drops its site
-   * fields (tested off genotypes), LinearMarkDisplay the fields its
-   * `adapterOptions` join.
-   */
-  filters?: FieldPredicate[]
+  /** a failed fetch, which leaves the display's records stale */
+  error?: unknown
   withFeatureById?: (
     featureId: string,
     onFeat: (feat: Feature) => void,
   ) => Promise<void>
-}
-
-// The filters the display applies, so the overlay draws no connector for a
-// feature the track has filtered out: a display's record predicates, else the
-// `jexl:` expressions of the "Filter by" contract.
-export function overlayFilters(
-  d: OverlayDisplayBase | undefined,
-): SerializedFilterChain {
-  return d?.filters ?? d?.configuredFilters?.() ?? []
 }
 
 /** A display that indexes its features, so an overlay can ask where one landed. */
@@ -106,9 +87,7 @@ export type OverlayDisplay = SearchableOverlayDisplay | OpaqueOverlayDisplay
 
 // `IStateTreeNode`, never `IAnyStateTreeNode` — the latter resolves to `any` and
 // would turn off checking for every member below. Duck-typed like the rest of
-// this file, but a node: `getConf` reads its config, and the overlay fetch roots
-// its `FetchContext` here because `rpcSessionId` is a track's and nothing above
-// it declares one.
+// this file, but a node.
 export interface OverlayTrack extends IStateTreeNode {
   /** the track-type name, e.g. 'AlignmentsTrack' — how matches are classified */
   type: string
@@ -366,8 +345,8 @@ export function inEveryRow<T>(rows: T[][], key: (t: T) => string) {
   return first.filter(t => others.every(keys => keys.has(key(t))))
 }
 
-export function featureLayoutIn(track: OverlayTrack, f: Feature) {
-  return track.displays[0]!.searchFeatureByID?.(f.id())
+export function featureLayoutIn(track: OverlayTrack, id: string) {
+  return track.displays[0]!.searchFeatureByID?.(id)
 }
 
 // Everything that stays inside one row is already connected by a display that
@@ -385,43 +364,6 @@ export function layoutUnknown(track: OverlayTrack) {
   const d = track.displays[0]!
   // narrows to SearchableOverlayDisplay, where layoutReady is a required boolean
   return d.searchFeatureByID !== undefined && !d.layoutReady
-}
-
-/**
- * One track's features across both rows.
- *
- * `regionsPerView` is passed rather than read off the views here, because the
- * caller is an autorun, and that read makes a pan refetch. It used to happen on this line, which tracked only by luck of the
- * call ordering — the caller's `tracks.map` runs its async bodies synchronously
- * as far as their first await, so the read landed inside the autorun's tracked
- * window with three frames and two files between it and the `autorun(` that
- * depended on it. Hoisting a single read past an await anywhere along that
- * chain would have stopped every refetch on pan, and no test would have
- * failed.
- */
-export async function getBlockFeatures(
-  track: OverlayTrack,
-  regionsPerView: Region[][],
-  filtersPerView: SerializedFilterChain[],
-  // This track's own status slot, from the caller's `fanOutStatus`, and a
-  // context rebuilt on the TRACK — see the caller. Both views run concurrently
-  // on the one slot deliberately: a second fan-out here would aggregate a pair
-  // that is already one operation from the chip's point of view.
-  //
-  // `ctx.callRpc` rather than a hand-threaded `rpcManager.call`, so the stop
-  // token and the status callback cannot be dropped from one of the two calls
-  // — the failure that envelope exists to make inexpressible.
-  ctx: FetchContext,
-) {
-  return Promise.all(
-    regionsPerView.map((regions, level) =>
-      ctx.callRpc('BreakpointGetFeatures', {
-        adapterConfig: getConf(track, ['adapter']),
-        regions,
-        filters: filtersPerView[level],
-      }),
-    ),
-  )
 }
 
 // Only `minimized` is needed, so that's all this asks for — a caller with any

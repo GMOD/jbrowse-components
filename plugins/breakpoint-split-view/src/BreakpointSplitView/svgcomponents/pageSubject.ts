@@ -1,4 +1,3 @@
-import { awaitGateReady } from '@jbrowse/core/svg/svgReady'
 import { svgColorLegendWidth } from '@jbrowse/core/ui/SvgColorLegend'
 import { legendEntries } from '@jbrowse/core/ui/legendSpec'
 import { resolvePalette } from '@jbrowse/core/ui/palette'
@@ -69,8 +68,9 @@ export function exportedConnectionKey(
 
 /**
  * A breakpoint split view export on a page: its rows share the plot width,
- * and the connection key sits in the legend gutter beside the first row,
- * listing calls once the overlay fetch has committed.
+ * and the connection key sits in the legend gutter beside the first row.
+ * The overlay draws from the panels' own records, so the rows settling is
+ * the overlay settling.
  */
 export function breakpointPageSubject(
   model: BreakpointViewModel,
@@ -81,10 +81,5 @@ export function breakpointPageSubject(
     views: model.views,
     legendWidth: (theme, fontFamily) =>
       exportedConnectionKey(model, theme, { ...opts, fontFamily }).gutterWidth,
-    settled: () =>
-      awaitGateReady({
-        ready: () => model.overlaySvgReady,
-        error: () => model.overlayError,
-      }),
   }
 }

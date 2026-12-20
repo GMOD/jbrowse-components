@@ -14,6 +14,7 @@ import {
   withFeatureDetails,
 } from '@jbrowse/core/util'
 import { createAdapterMetadataFetch } from '@jbrowse/core/util/adapterMetadata'
+import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import { observer } from 'mobx-react'
 
 import { readIdOf } from '../readChains.ts'
@@ -27,6 +28,7 @@ import type { OverlayDisplay, OverlayTrack } from '../util.ts'
 import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
 import type { Feature } from '@jbrowse/core/util'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
+import type { JunctionRecord } from '@jbrowse/core/util/svAlt'
 
 export interface OverlayProps {
   model: BreakpointViewModel
@@ -40,10 +42,18 @@ export interface OverlayProps {
 // descriptions and the record's samples, and the session its selection.
 export function variantWidgetOpener(
   display: OverlayDisplay | undefined,
-  feature: Feature,
+  junction: JunctionRecord,
 ) {
   return () => {
     if (display) {
+      const { id, refName, start, end, name } = junction
+      const feature = new SimpleFeature({
+        uniqueId: id,
+        refName,
+        start,
+        end,
+        name,
+      })
       const fetchMetadata = createAdapterMetadataFetch(display)
       let descriptions: unknown
       void withFeatureDetails(
@@ -144,18 +154,15 @@ export function buildJunctionPath(a: JunctionPoint, b: JunctionPoint) {
   return `M ${a.tick} ${a.y} ${join} L ${b.tick} ${b.y}`
 }
 
-function featureTooltipLabel(feature: Feature) {
-  const name = feature.get('name')
-  const loc = assembleLocString({
-    refName: feature.get('refName'),
-    start: feature.get('start'),
-    end: feature.get('end'),
-  })
-  return readTooltipLabel(name ?? '', loc)
-}
+/** One end of a hovered curve: a record's name and span, or a label. */
+type TooltipEnd =
+  | Pick<JunctionRecord, 'name' | 'refName' | 'start' | 'end'>
+  | string
 
-function endpointLabel(end: Feature | string) {
-  return typeof end === 'string' ? end : featureTooltipLabel(end)
+function endpointLabel(end: TooltipEnd) {
+  return typeof end === 'string'
+    ? end
+    : readTooltipLabel(end.name ?? '', assembleLocString(end))
 }
 
 export function readTooltipLabel(name: string, loc: string) {
@@ -165,8 +172,8 @@ export function readTooltipLabel(name: string, loc: string) {
 // shared by every overlay type's hover tooltip: two endpoint labels plus any
 // reasons (e.g. why the connecting curve is colored a certain way)
 export function buildPairTooltip(
-  from: Feature | string,
-  to: Feature | string,
+  from: TooltipEnd,
+  to: TooltipEnd,
   reasons: string[] = [],
 ) {
   return [`${endpointLabel(from)} → ${endpointLabel(to)}`, ...reasons]

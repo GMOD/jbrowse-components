@@ -1,3 +1,7 @@
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
+
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
@@ -6,50 +10,78 @@ import type { BreakpointViewModel } from './model.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
-// The overlay draws a connector only for a breakend the track itself keeps,
-// so it fetches through the variant display's own record predicates. It used
-// to send only the `jexl:` expressions, and a FILTER=PASS predicate that hid
-// a LowQual breakend in the track still drew its connector. The site field
-// must stay behind: this fetch reads no genotype, so it would hide every
-// breakend.
+// The overlay draws a junction for a record a panel's display shows, read off
+// the display's `junctionRecords`, so whatever hides a record in the track
+// hides its curve: a field predicate, a site field tested off genotypes, a
+// hidden section, the columns layout's dropping of uncalled sites. It used to
+// refetch the records through a filter rebuilt from the display, which drifted
+// from it each time the display gained a way to hide one.
 const assembly = sequenceAssembly('volvox', { ctgA: 10_000 })
 
-function breakend(uniqueId: string, start: number, FILTER: string) {
-  return {
-    uniqueId,
-    refName: 'ctgA',
-    start,
-    end: start + 1,
-    type: 'breakend',
-    REF: 'A',
-    ALT: ['A[ctgA:5000['],
+// One VCF line per record, with two samples, so the display reads genotypes
+// and tests its site fields off them.
+function breakend(
+  id: string,
+  pos: number,
+  FILTER: string,
+  ALT = 'A[ctgA:5000[',
+  genotypes = ['0/1', '0/0'],
+) {
+  return [
+    'ctgA',
+    pos,
+    id,
+    'A',
+    ALT,
+    60,
     FILTER,
-    INFO: { SVTYPE: 'BND' },
+    'SVTYPE=BND',
+    'GT',
+    ...genotypes,
+  ].join('\t')
+}
+
+const RECORDS = [breakend('pass', 100, 'PASS'), breakend('low', 300, 'LowQual')]
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'overlayFilters-'))
+let files = 0
+afterAll(() => {
+  fs.rmSync(dir, { recursive: true })
+})
+
+function callsConf(display: Record<string, unknown>, lines = RECORDS) {
+  // a file per call: the adapter cache keys on the path
+  const vcf = path.join(dir, `${files++}.vcf`)
+  fs.writeFileSync(
+    vcf,
+    [
+      '##fileformat=VCFv4.3',
+      '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\tS2',
+      ...lines,
+      '',
+    ].join('\n'),
+  )
+  return {
+    trackId: 'calls',
+    type: 'VariantTrack',
+    name: 'calls',
+    assemblyNames: ['volvox'],
+    adapter: {
+      type: 'VcfAdapter',
+      vcfLocation: { localPath: vcf, locationType: 'LocalPathLocation' },
+    },
+    displays: [
+      {
+        type: 'LinearVariantDisplay',
+        displayId: 'calls-LinearVariantDisplay',
+        ...display,
+      },
+    ],
   }
 }
 
-const callsConf = {
-  trackId: 'calls',
-  type: 'VariantTrack',
-  name: 'calls',
-  assemblyNames: ['volvox'],
-  adapter: {
-    type: 'FromConfigAdapter',
-    features: [breakend('pass', 99, 'PASS'), breakend('low', 299, 'LowQual')],
-  },
-  displays: [
-    {
-      type: 'LinearVariantDisplay',
-      displayId: 'calls-LinearVariantDisplay',
-      filter: [
-        { field: 'FILTER', equal: 'PASS' },
-        { field: 'minorAlleleFrequency', gte: 0.1 },
-      ],
-    },
-  ],
-}
-
-async function overlayOf(trackConf: Record<string, unknown>) {
+// each drawn junction as the names (VCF IDs) of the records behind it
+async function junctionsOf(trackConf: Record<string, unknown>) {
   const session = createTestSession()
   session.addAssemblyConf(assembly)
   session.addTrackConf(trackConf)
@@ -65,54 +97,109 @@ async function overlayOf(trackConf: Record<string, unknown>) {
     await row.launchTrack('calls')
   }
   await when(
-    () => view.overlaySvgReady && 'calls' in view.matchedTrackFeatures,
+    () =>
+      view.views.every(row => {
+        const d = row.tracks[0]?.displays[0] as {
+          svgReady?: boolean
+          viewportEmpty?: boolean
+        }
+        return !!d.svgReady && !d.viewportEmpty
+      }),
     { timeout: 20000 },
   )
-  return {
-    filters: view.overlayFetchKey.filters,
-    ids: view.matchedTrackFeatures.calls!.flat().map(f => f.id()),
-  }
+  return view.variantJunctionsByTrack.get('calls')!.map(c => c.map(r => r.name))
 }
 
-const passOnly = [
-  [[{ field: 'FILTER', equal: 'PASS' }], [{ field: 'FILTER', equal: 'PASS' }]],
-]
-
-test('the overlay fetches only the breakends the track keeps', async () => {
-  const { filters, ids } = await overlayOf(callsConf)
-  expect(filters).toEqual(passOnly)
-  expect(ids).toEqual(['pass'])
+test('a record predicate hides the curve of the record it hides', async () => {
+  expect(
+    await junctionsOf(
+      callsConf({ filter: [{ field: 'FILTER', equal: 'PASS' }] }),
+    ),
+  ).toEqual([['pass']])
 }, 60000)
 
-// A variant track may lead with a mark display, whose field predicates the
-// overlay used to drop, sending only its `jexl:` expressions.
-test('the overlay keeps to the field predicates of a mark display', async () => {
-  const { filters, ids } = await overlayOf({
-    ...callsConf,
-    displays: [
-      {
-        type: 'LinearMarkDisplay',
-        displayId: 'calls-LinearMarkDisplay',
-        filter: [{ field: 'FILTER', equal: 'PASS' }],
-      },
-    ],
-  })
-  expect(filters).toEqual(passOnly)
-  expect(ids).toEqual(['pass'])
+// The refetch read no genotype, so it had to leave the site fields out or
+// find them missing and hide every breakend; the display tests them.
+test('a site field hides the curves of the sites it hides', async () => {
+  expect(
+    await junctionsOf(
+      callsConf({
+        filter: [
+          { field: 'FILTER', equal: 'PASS' },
+          { field: 'minorAlleleFrequency', gte: 0.1 },
+        ],
+      }),
+    ),
+  ).toEqual([['pass']])
+  expect(
+    await junctionsOf(
+      callsConf({ filter: [{ field: 'minorAlleleFrequency', gte: 0.4 }] }),
+    ),
+  ).toEqual([])
 }, 60000)
 
-// The mark worker reads a dotted field as a path into the record, and so must
-// the overlay, or a filter the track passes on every breakend hides them all.
-test('the overlay reads a dotted field as the mark display does', async () => {
-  const { ids } = await overlayOf({
-    ...callsConf,
-    displays: [
-      {
-        type: 'LinearMarkDisplay',
-        displayId: 'calls-LinearMarkDisplay',
-        filter: [{ field: 'INFO.SVTYPE', equal: 'BND' }],
-      },
-    ],
-  })
-  expect(ids.toSorted()).toEqual(['low', 'pass'])
+test('a hidden records section draws no curve', async () => {
+  expect(
+    await junctionsOf(
+      callsConf({
+        records: { facet: { field: 'FILTER', hidden: ['LowQual'] } },
+      }),
+    ),
+  ).toEqual([['pass']])
 }, 60000)
+
+// Columns keep only the sites some sample calls, as the matrix does.
+test('the columns layout draws no curve for a site no sample calls', async () => {
+  const features = [
+    RECORDS[0]!,
+    breakend('uncalled', 300, 'PASS', undefined, ['./.', './.']),
+  ]
+  expect(
+    await junctionsOf(callsConf({ variantLayout: 'columns' }, features)),
+  ).toEqual([['pass']])
+  expect(await junctionsOf(callsConf({}, features))).toEqual([
+    ['pass'],
+    ['uncalled'],
+  ])
+}, 60000)
+
+// A reciprocal pair is one junction, drawn once from both its records, and
+// still drawn when the track hides one of them.
+test('a breakend pair draws once, from either record shown', async () => {
+  const features = [
+    breakend('there', 100, 'PASS', 'A[ctgA:5000['),
+    breakend('back', 5000, 'LowQual', ']ctgA:100]A'),
+  ]
+  expect(await junctionsOf(callsConf({}, features))).toEqual([
+    ['there', 'back'],
+  ])
+  expect(
+    await junctionsOf(
+      callsConf({ filter: [{ field: 'FILTER', equal: 'LowQual' }] }, features),
+    ),
+  ).toEqual([['back']])
+}, 60000)
+
+// A variant track may lead with a mark display, whose worker evaluates its own
+// filter, dotted paths included.
+test.each([
+  [{ field: 'FILTER', equal: 'PASS' }, [['pass']]],
+  [{ field: 'INFO.SVTYPE', equal: 'BND' }, [['pass'], ['low']]],
+])(
+  'a mark display filter %j hides the curves of the records it hides',
+  async (predicate, expected) => {
+    expect(
+      await junctionsOf({
+        ...callsConf({}),
+        displays: [
+          {
+            type: 'LinearMarkDisplay',
+            displayId: 'calls-LinearMarkDisplay',
+            filter: [predicate],
+          },
+        ],
+      }),
+    ).toEqual(expected)
+  },
+  60000,
+)

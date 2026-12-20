@@ -1,18 +1,15 @@
-import { junctionEnds } from '@jbrowse/sv-core'
-
 import { findFeatureViewLevel, isLevelPairMinimized } from '../util.ts'
 
 import type { OverlayContext } from './overlayUtils.tsx'
-import type { Feature } from '@jbrowse/core/util'
-import type { JunctionEnd } from '@jbrowse/sv-core'
+import type { JunctionEnd, JunctionRecord } from '@jbrowse/core/util/svAlt'
 
 // A record whose own glyph reaches its mate end, a symbolic DEL, DUP or INV,
 // already draws the junction in its row.
-function spansMate(feature: Feature, mate: JunctionEnd) {
+function spansMate(record: JunctionRecord, mate: JunctionEnd) {
   return (
-    feature.get('refName') === mate.refName &&
-    feature.get('start') <= mate.pos &&
-    mate.pos <= feature.get('end')
+    record.refName === mate.refName &&
+    record.start <= mate.pos &&
+    mate.pos <= record.end
   )
 }
 
@@ -27,12 +24,10 @@ export function connectedVariantJunctions({
 }: Pick<OverlayContext, 'match' | 'views' | 'tracks' | 'assemblies'>) {
   return match.kind === 'variant'
     ? match.layoutMatches.flatMap(([near, far]) => {
-        const ends = near && junctionEnds(near.feature)
-        // the far record's own end where the fetch returned it, so the
-        // position and the kept side are both in the spelling that record's
-        // row resolves
-        const mateEnd =
-          ends && ((far && junctionEnds(far.feature)?.own) ?? ends.mate)
+        // the far record's own end where a panel shows it, so the position
+        // and the kept side are both in the spelling that record's row
+        // resolves
+        const mateEnd = near && (far?.record.own ?? near.record.mate)
         const farLevel =
           mateEnd &&
           (far?.level ??
@@ -43,12 +38,11 @@ export function connectedVariantJunctions({
               mateEnd.pos,
             ))
         return near &&
-          ends &&
           mateEnd &&
           farLevel !== undefined &&
-          !(farLevel === near.level && spansMate(near.feature, mateEnd)) &&
+          !(farLevel === near.level && spansMate(near.record, mateEnd)) &&
           !isLevelPairMinimized(tracks, near.level, farLevel)
-          ? [{ near, far, ends, mateEnd, farLevel }]
+          ? [{ near, far, mateEnd, farLevel }]
           : []
       })
     : []

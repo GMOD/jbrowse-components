@@ -2,20 +2,9 @@ import { lazy } from 'react'
 
 import { BaseViewModel } from '@jbrowse/core/pluggableElementTypes/models'
 import { exportViewSvg } from '@jbrowse/core/svg/exportViewSvg'
-import { computeSvgReady } from '@jbrowse/core/svg/svgReady'
 import { makeShowSubMenu } from '@jbrowse/core/ui/showSubMenu'
-import {
-  avg,
-  createStatusChannel,
-  getDialogHost,
-  getNotificationSink,
-  getSession,
-  notEmpty,
-} from '@jbrowse/core/util'
-import { fanOutStatus, makeFetchContext } from '@jbrowse/core/util/fetchContext'
+import { avg, getDialogHost, getSession, notEmpty } from '@jbrowse/core/util'
 import { installClearHoverOnSurfaceMove } from '@jbrowse/core/util/installClearHoverOnSurfaceMove'
-import { installFetch } from '@jbrowse/core/util/installFetch'
-import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { viewLoading } from '@jbrowse/core/util/viewStatus'
 import {
   pendingLaunch,
@@ -50,12 +39,10 @@ import {
   VIEW_DIVIDER_HEIGHT,
   computeOverlayY,
   findFeatureViewLevel,
-  getBlockFeatures,
   layoutUnknown,
   linksOwnReads,
   featureLayoutIn,
   makeOffscreenLayout,
-  overlayFilters,
   overlayKind,
   overlayLevel,
   placeOnRow,
@@ -72,7 +59,6 @@ import type {
   ConnectorRow,
   ExportSvgOptions,
   LayoutRecord,
-  OverlayFetchKey,
   OverlayLevel,
   OverlayHover,
   OverlayMatch,
@@ -81,8 +67,8 @@ import type { OverlayTrack } from './util.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
-import type { Feature, StatusChannel } from '@jbrowse/core/util'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
+import type { JunctionRecord } from '@jbrowse/core/util/svAlt'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
@@ -161,11 +147,6 @@ export default function stateModelFactory(pluginManager: PluginManager) {
     )
     .volatile<{
       width: number | undefined
-      matchedTrackFeatures: Record<string, Feature[][]>
-      overlayLoadedKey: OverlayFetchKey | undefined
-      overlayError: unknown
-      reloadCounter: number
-      fetchStatus: StatusChannel
       hoveredOverlay: OverlayHover | undefined
     }>(() => ({
       /**
@@ -174,40 +155,6 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        * to every panel, including panels opened after the measure
        */
       width: undefined,
-      /**
-       * #volatile
-       * each variant track's overlay records, keyed by trackId, one array
-       * per panel
-       */
-      matchedTrackFeatures: {},
-      /**
-       * #volatile
-       * `overlayFetchKey` as it stood when `matchedTrackFeatures` was
-       * committed; dropped by `reload`
-       */
-      overlayLoadedKey: undefined,
-      /**
-       * #volatile
-       * the overlay fetch's failure, cleared when the next run starts
-       */
-      overlayError: undefined,
-      /**
-       * #volatile
-       * The pure "go again" signal the shared fetch skeleton reads above every
-       * gate, bumped by `reload()`: after a failure every other input of the
-       * overlay fetch is unchanged, so nothing else can rewake it. The Retry on
-       * the failure notification is what spends it.
-       */
-      reloadCounter: 0,
-      /**
-       * #volatile
-       * What the overlay-feature fetch is doing, for the corner chip. A
-       * `StatusChannel` rather than the `statusMessage`/`statusProgress`/
-       * `setStatusMessage` trio a display declares: this is a view with one
-       * operation to narrate, and the trio is a status vocabulary it has no
-       * other use for.
-       */
-      fetchStatus: createStatusChannel(),
       /**
        * #volatile
        * Which overlay curve the pointer is on, and the reason it lives here
@@ -406,97 +353,13 @@ export default function stateModelFactory(pluginManager: PluginManager) {
 
       /**
        * #getter
-       * The overlay tracks the overlay fetch asks for: the variant tracks. An
-       * alignments track's reads come from the track's display instead.
+       * The overlay tracks whose junctions come off their displays'
+       * `junctionRecords`: the variant tracks. An alignments track's reads
+       * come off its display's read arrays instead.
        */
-      get fetchedTracks(): OverlayTrack[] {
+      get variantTracks(): OverlayTrack[] {
         return this.overlayTracks.filter(
           track => overlayKind(track.type) === 'variant',
-        )
-      },
-
-      /**
-       * #getter
-       * Same name and same meaning as `FetchMixin.fetchInert`, on a view rather
-       * than a display: with no variant track matched across the rows there is
-       * nothing for the overlay fetch to ask for, so `prepare` declines instead
-       * of running an empty fetch and commit on every pan.
-       */
-      get fetchInert(): boolean {
-        return this.fetchedTracks.length === 0
-      },
-
-      /**
-       * #getter
-       * The variant tracks the overlay fetch asks for now: a track whose
-       * banner has replaced its features is left out, which also drops any
-       * features left from before it went over its limit.
-       */
-      get overlayFetchTracks(): OverlayTrack[] {
-        return this.fetchedTracks.filter(
-          track => !track.displays[0]!.regionTooLarge,
-        )
-      },
-
-      /**
-       * #getter
-       * What the overlay fetch asks for now. The blocks are read only when a
-       * track remains, so with every track over its limit a pan does not spin
-       * the fetch.
-       */
-      get overlayFetchInputs() {
-        const tracks = this.overlayFetchTracks
-        return {
-          tracks,
-          regionsPerView: tracks.length
-            ? self.views.map(view => view.staticBlocks.contentBlocks)
-            : [],
-          filters: tracks.map(track =>
-            self.views.map(view =>
-              overlayFilters(
-                view.getTrack(track.configuration.trackId)?.displays[0],
-              ),
-            ),
-          ),
-        }
-      },
-
-      /**
-       * #getter
-       * `overlayFetchInputs` as plain data, compared structurally against
-       * `overlayLoadedKey`
-       */
-      get overlayFetchKey(): OverlayFetchKey {
-        const { tracks, regionsPerView, filters } = this.overlayFetchInputs
-        return {
-          trackIds: tracks.map(trackIdOf),
-          regionsPerView: regionsPerView.map(blocks =>
-            blocks.map(({ assemblyName, refName, start, end }) => ({
-              assemblyName,
-              refName,
-              start,
-              end,
-            })),
-          ),
-          filters,
-        }
-      },
-
-      /**
-       * #getter
-       * The overlay has nothing more to load: no track to fetch for, the
-       * fetch failed, or `matchedTrackFeatures` was committed for the current
-       * inputs. What an export awaits before drawing the overlay.
-       */
-      get overlaySvgReady() {
-        return computeSvgReady(
-          {
-            error: self.overlayError,
-            regionTooLarge: false,
-            extraTerminal: this.overlayFetchTracks.length === 0,
-            fetchCanceled: false,
-          },
-          () => isDataCurrent(self.overlayLoadedKey, this.overlayFetchKey),
         )
       },
 
@@ -670,16 +533,19 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         return { tracks, levels, layouts, getX, getY }
       },
 
-      getMatchedFeaturesInLayout(trackConfigId: string, features: Feature[][]) {
+      getMatchedFeaturesInLayout(
+        trackConfigId: string,
+        junctions: JunctionRecord[][],
+      ) {
         const tracks = this.getMatchedTracks(trackConfigId)
         const { views } = self
-        return features.map(c =>
+        return junctions.map(c =>
           c
-            .map(feature => {
+            .map(record => {
               for (const [level, track] of tracks.entries()) {
-                const layout = featureLayoutIn(track, feature)
+                const layout = featureLayoutIn(track, record.id)
                 if (layout) {
-                  return { feature, layout, level }
+                  return { record, layout, level }
                 }
               }
               // No row in any track's layout: the display keeps none, so an
@@ -688,20 +554,16 @@ export default function stateModelFactory(pluginManager: PluginManager) {
               // adapter's refName is canonicalized against each row's own
               // assembly, or an aliased one (bedpe 'A' vs the view's 'ctgA')
               // resolves to no level.
-              const start = feature.get('start')
+              const { refName, start, end } = record
               const level = findFeatureViewLevel(
                 views,
                 self.assemblies,
-                feature.get('refName'),
+                refName,
                 start,
               )
               return level === undefined || tracks.some(layoutUnknown)
                 ? undefined
-                : {
-                    feature,
-                    layout: makeOffscreenLayout(start, feature.get('end')),
-                    level,
-                  }
+                : { record, layout: makeOffscreenLayout(start, end), level }
             })
             .filter(notEmpty),
         )
@@ -709,24 +571,26 @@ export default function stateModelFactory(pluginManager: PluginManager) {
 
       /**
        * #getter
-       * Each fetched variant track's records paired into junctions, keyed by
-       * trackId. A function of the fetched features alone, kept apart from
-       * `overlayMatches` so a track resize re-runs only the layout half.
+       * Each variant track's junctions, keyed by trackId: the records each
+       * row's display shows (`junctionRecords`), once each, paired. A row
+       * whose display failed or is over its limit adds none, its records
+       * being stale. Reads no layout, so a track resize re-runs only
+       * `overlayMatches`.
        */
-      get variantJunctionsByTrack(): Map<string, Feature[][]> {
-        const result = new Map<string, Feature[][]>()
-        for (const track of this.fetchedTracks) {
+      get variantJunctionsByTrack(): Map<string, JunctionRecord[][]> {
+        const result = new Map<string, JunctionRecord[][]>()
+        for (const track of this.variantTracks) {
           const trackId = trackIdOf(track)
-          const featureArrays = self.matchedTrackFeatures[trackId]
-          if (!featureArrays) {
-            continue
+          const records = new Map<string, JunctionRecord>()
+          for (const t of this.getMatchedTracks(trackId)) {
+            const d = t.displays[0]
+            if (d && !d.error && !d.regionTooLarge) {
+              for (const record of d.junctionRecords ?? []) {
+                records.set(record.id, record)
+              }
+            }
           }
-          result.set(
-            trackId,
-            getVariantJunctions(
-              new Map(featureArrays.flat().map(f => [f.id(), f] as const)),
-            ),
-          )
+          result.set(trackId, getVariantJunctions(records.values()))
         }
         return result
       },
@@ -848,40 +712,6 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #action
        */
-      setMatchedTrackFeatures(obj: Record<string, Feature[][]>) {
-        self.matchedTrackFeatures = obj
-      },
-      /**
-       * #action
-       * the overlay fetch's commit: the features and the key they were
-       * fetched for, in one transaction
-       */
-      commitOverlayFeatures(
-        obj: Record<string, Feature[][]>,
-        key: OverlayFetchKey,
-      ) {
-        self.matchedTrackFeatures = obj
-        self.overlayLoadedKey = key
-      },
-      /**
-       * #action
-       */
-      setOverlayError(error: unknown) {
-        self.overlayError = error
-      },
-      /**
-       * #action
-       * Re-run the overlay-feature fetch with no input change — what the Retry
-       * on its failure notification calls. Drops the loaded key, so an export
-       * started after it waits for the refetch.
-       */
-      reload() {
-        self.reloadCounter += 1
-        self.overlayLoadedKey = undefined
-      },
-      /**
-       * #action
-       */
       reverseViewOrder() {
         self.views.reverse()
       },
@@ -964,89 +794,6 @@ export default function stateModelFactory(pluginManager: PluginManager) {
             { name: 'BreakpointSplitViewInit' },
           ),
         )
-        // The shared fetch skeleton, which this fetch reached last: it was a
-        // hand-rolled `fetchGeneration` counter and nothing else, which ordered
-        // the commits and left the losers running — panning away kept both
-        // views' `BreakpointGetFeatures` calls, and their downloads, going to
-        // completion for a viewport nobody was looking at. What the skeleton
-        // brings beyond the rotation is the leading edge (the first overlay
-        // fetch no longer waits out a full second), the currency-guarded error
-        // rule, the retired status slot, and the two display-contract checks.
-        installFetch(self, {
-          name: 'BreakpointFeatureFetcher',
-          delay: 1000,
-          report: self.fetchStatus,
-          contract: "BreakpointSplitView's overlay fetch",
-          // A foundation-level skip rather than a `prepare` decline: the views
-          // being measured is not this fetch's own gate, and `initialized` is
-          // observable, so the body re-runs the moment it flips.
-          gate: () => self.views.every(view => view.initialized),
-          // THE READS THAT MAKE A PAN OR A FILTER CHANGE REFETCH, and they
-          // belong in `prepare` rather than in `getBlockFeatures`, where the
-          // blocks read used to sit tracked only by the accident of `run`'s
-          // synchronous prefix. `prepare` is where the skeleton promises the
-          // reads are tracked.
-          prepare: () =>
-            self.fetchInert
-              ? undefined
-              : { ...self.overlayFetchInputs, key: self.overlayFetchKey },
-          fetchKey: ({ key }) => key,
-          loadedKey: () => self.overlayLoadedKey,
-          // One fan-out slot per track, so the N of them aggregate into one bar
-          // rather than the first to finish blanking the label.
-          //
-          // **Each slot is then rebuilt as a context on its own TRACK**, and
-          // that is not decoration: `rpcSessionId` is declared by
-          // `BaseTrackModel` and by nothing above it, so `callRpc` on the
-          // context the skeleton hands a VIEW has no session id to resolve and
-          // throws. A view-level fetch reaching an RPC has to root its context
-          // on the track it is fetching for.
-          run: async (
-            { tracks, regionsPerView, filters },
-            ctx,
-          ): Promise<Record<string, Feature[][]>> => {
-            const perTrack = fanOutStatus(ctx, tracks.length)
-            return Object.fromEntries(
-              await Promise.all(
-                tracks.map(
-                  async (track, i) =>
-                    [
-                      trackIdOf(track),
-                      await getBlockFeatures(
-                        track,
-                        regionsPerView,
-                        filters[i]!,
-                        makeFetchContext(track, perTrack[i]!),
-                      ),
-                    ] as const,
-                ),
-              ),
-            )
-          },
-          commit: (fetched, { key }) => {
-            self.commitOverlayFeatures(fetched, key)
-          },
-          // The notification carries the Retry that makes `reload()` the real
-          // thing the skeleton's `reloadCounter` read exists for. `getSession`
-          // also throws on a dead node, which is why only a current run's real
-          // failure reaches here at all.
-          setError: error => {
-            self.setOverlayError(error)
-            if (error !== undefined) {
-              getNotificationSink(self).notifyError(
-                `${error}`,
-                error,
-                undefined,
-                {
-                  name: 'Retry',
-                  onClick: () => {
-                    self.reload()
-                  },
-                },
-              )
-            }
-          },
-        })
       },
 
       /**

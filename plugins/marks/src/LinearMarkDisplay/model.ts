@@ -14,10 +14,7 @@ import {
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { createAbortRotation } from '@jbrowse/core/util/createAbortRotation'
 import { deepEqual } from '@jbrowse/core/util/deepEqual'
-import {
-  predicatesOf,
-  unreadInEveryRegion,
-} from '@jbrowse/core/util/fieldPredicate'
+import { unreadInEveryRegion } from '@jbrowse/core/util/fieldPredicate'
 import {
   installPrerequisiteFetch,
   isCurrentRead,
@@ -125,7 +122,6 @@ import type { RowSourceListing } from '@jbrowse/core/data_adapters/BaseAdapter/r
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 import type { Feature } from '@jbrowse/core/util'
-import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { AdapterRead } from '@jbrowse/core/util/installPrerequisiteFetch'
 import type {
   EncodedLayersResult,
@@ -299,22 +295,6 @@ export function stateModelFactory(
             self.drawsRows ||
             self.facet !== undefined ||
             (self.showAxis && self.markEntries.some(entry => entry.valued))
-          )
-        },
-        /**
-         * #getter
-         * The `filter` list as the record test the worker runs before any
-         * step, `jexl:` expressions included, less the fields
-         * `joinedPlotFields` names: a reader that fetches without
-         * `adapterOptions` (the breakpoint overlay) finds them missing, and
-         * would drop every record. A `jexl:` entry that reads a joined field
-         * still goes through, and drops every breakend the same way.
-         */
-        get filters(): FieldPredicate[] {
-          const { numeric, categorical } = self.joinedPlotFields
-          const joined = new Set([...numeric, ...categorical])
-          return predicatesOf(self.configuration.filter).filter(
-            p => !joined.has(p.field),
           )
         },
       }))

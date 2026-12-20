@@ -1,6 +1,5 @@
 import type { ReadChain, ReadEntry } from './readChains.ts'
-import type { SerializedFilterChain } from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
-import type { Feature } from '@jbrowse/core/util'
+import type { JunctionRecord } from '@jbrowse/core/util/svAlt'
 import type { LinearGenomeViewPanelInit } from '@jbrowse/plugin-linear-genome-view'
 
 // The LGV export's options: everything is forwarded verbatim to each sub-view's
@@ -30,21 +29,6 @@ export interface BreakpointSplitViewCommands {
   // one entry per stacked panel, each naming its own assembly, an optional loc,
   // the tracks to open there, and any other LGV launch key or setting
   views?: BreakpointSplitViewInitView[]
-}
-
-/**
- * What the overlay fetch was issued for, as plain data: the variant tracks it
- * fetched, each row's content-block regions, and each track's filters per row.
- */
-export interface OverlayFetchKey {
-  trackIds: string[]
-  regionsPerView: {
-    assemblyName: string
-    refName: string
-    start: number
-    end: number
-  }[][]
-  filters: SerializedFilterChain[][]
 }
 
 export type LayoutRecord = [number, number, number, number]
@@ -80,7 +64,7 @@ export interface ConnectorRow {
 }
 
 export interface LayoutMatch {
-  feature: Feature
+  record: JunctionRecord
   layout: LayoutRecord
   level: number
 }

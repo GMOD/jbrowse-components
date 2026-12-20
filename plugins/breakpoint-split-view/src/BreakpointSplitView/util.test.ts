@@ -6,7 +6,6 @@ import {
   isOffscreenLayout,
   layoutUnknown,
   linksOwnReads,
-  overlayFilters,
   overlayLevel,
   makeOffscreenLayout,
   placeOnRow,
@@ -236,34 +235,6 @@ describe('computeOverlayX', () => {
     // one already in the panel is untouched, so the terminus keeps the side it
     // was on rather than snapping to an edge
     expect(computeOverlayX(400, WIDTH, off)).toBe(400)
-  })
-})
-
-describe('overlayFilters', () => {
-  const display = {
-    height: 100,
-    ...ANY_DISPLAY,
-    configuredFilters: () => ['jexl:a'],
-  }
-
-  test('follows the filter slot', () => {
-    expect(overlayFilters(display)).toEqual(['jexl:a'])
-    expect(overlayFilters({ ...display, configuredFilters: () => [] })).toEqual(
-      [],
-    )
-  })
-
-  test("reads a variant display's record predicates, which hold its expressions", () => {
-    const filters = [
-      { field: 'FILTER', equal: 'PASS' },
-      { field: 'jexl:a', equal: true },
-    ]
-    expect(overlayFilters({ ...display, filters })).toEqual(filters)
-  })
-
-  test('a display with no filter contract filters nothing', () => {
-    expect(overlayFilters({ height: 100, ...ANY_DISPLAY })).toEqual([])
-    expect(overlayFilters(undefined)).toEqual([])
   })
 })
 

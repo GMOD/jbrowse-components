@@ -19,9 +19,9 @@ import type {
   OverlayProps,
   PathSpec,
 } from './overlayUtils.tsx'
-import type { JunctionEnd } from '@jbrowse/sv-core'
+import type { JunctionEnd } from '@jbrowse/core/util/svAlt'
 
-// The far end of a junction whose own record the fetch didn't return has no row
+// The far end of a junction whose own record no panel shows has no row
 // in the pileup, so its y snaps to the track top (getY reads slots 1 and 3).
 const NO_LAYOUT: LayoutRecord = [0, 0, 0, 0]
 
@@ -84,7 +84,7 @@ export function variantPaths({
     views,
     tracks,
     assemblies,
-  }).flatMap<PathSpec>(({ near, far, ends, mateEnd, farLevel }) => {
+  }).flatMap<PathSpec>(({ near, far, mateEnd, farLevel }) => {
     const farLayout = far?.layout ?? NO_LAYOUT
     // Each end meets its feature on the side facing the other end, so the
     // connector stays clear of the labels a feature draws under its glyph; a
@@ -92,7 +92,7 @@ export function variantPaths({
     const mid1 = getY(near.level, near.layout)
     const mid2 = getY(farLevel, farLayout)
     const p1 = place(
-      ends.own,
+      near.record.own,
       near.level,
       near.layout,
       getY(near.level, near.layout, mid1 < mid2 ? 1 : 0),
@@ -108,12 +108,12 @@ export function variantPaths({
     }
     return [
       {
-        id: near.feature.id(),
+        id: near.record.id,
         path: buildJunctionPath(p1, p2),
         tooltip: () =>
           buildPairTooltip(
-            near.feature,
-            far?.feature ??
+            near.record,
+            far?.record ??
               assembleLocString({
                 refName: mateEnd.refName,
                 start: mateEnd.pos,
@@ -122,7 +122,7 @@ export function variantPaths({
           ),
         openWidget: variantWidgetOpener(
           tracks[near.level]?.displays[0],
-          near.feature,
+          near.record,
         ),
       },
     ]

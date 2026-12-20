@@ -5,6 +5,7 @@ import { when } from 'mobx'
 import { variantWidgetOpener } from './components/overlayUtils.tsx'
 
 import type { BreakpointViewModel } from './model.ts'
+import type { JunctionSource } from '@jbrowse/core/util/svAlt'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
@@ -51,17 +52,10 @@ test.each(['LinearVariantDisplay', 'LinearMarkDisplay'])(
     await row.launchTrack('calls', { settings: { type: displayType } })
     const display = row.tracks[0]!.displays[0]!
     expect(display.type).toBe(displayType)
-    const [slim] = await session.rpcManager.call(
-      'test',
-      'BreakpointGetFeatures',
-      {
-        adapterConfig: callsConf.adapter,
-        regions: [
-          { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 1000 },
-        ],
-      },
-    )
-    expect(slim!.get('REF')).toBeUndefined()
+    const source = display as Partial<JunctionSource>
+    await when(() => !!source.junctionRecords?.length, { timeout: 20000 })
+    const [slim] = source.junctionRecords!
+    expect(slim).not.toHaveProperty('REF')
 
     variantWidgetOpener(display, slim!)()
     await when(() => session.widgets.has('variantFeature'), { timeout: 20000 })

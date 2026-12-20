@@ -1,4 +1,5 @@
 import { SimpleFeature } from '@jbrowse/core/util'
+import { junctionRecordOf } from '@jbrowse/core/util/svAlt'
 import { types } from '@jbrowse/mobx-state-tree'
 import { waitFor } from '@testing-library/react'
 
@@ -24,7 +25,7 @@ function context(reversed = false) {
       layoutMatches: [
         [
           {
-            feature: deletion,
+            record: junctionRecordOf(deletion),
             level: 0,
             layout: [99, 10, 100, 20],
             clipLengthAtStartOfRead: 0,
@@ -49,7 +50,9 @@ function oneRowContext(feature: SimpleFeature, layout: number[]) {
     ...context(),
     match: {
       kind: 'variant',
-      layoutMatches: [[{ feature, level: 0, layout }]],
+      layoutMatches: [
+        [{ record: junctionRecordOf(feature), level: 0, layout }],
+      ],
     },
   } as unknown as OverlayContext
 }
@@ -100,7 +103,13 @@ function twoRowContext(nearLevel: number) {
     match: {
       kind: 'variant',
       layoutMatches: [
-        [{ feature: deletion, level: nearLevel, layout: [99, 10, 100, 40] }],
+        [
+          {
+            record: junctionRecordOf(deletion),
+            level: nearLevel,
+            layout: [99, 10, 100, 40],
+          },
+        ],
       ],
     },
     views: [0, 1].map(level => ({
