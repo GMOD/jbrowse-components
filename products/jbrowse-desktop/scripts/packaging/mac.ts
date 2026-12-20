@@ -41,13 +41,16 @@ export async function buildMac({ phase }: { phase: Phase }) {
   const dmgPath = path.join(DIST, dmgName)
   const zipPath = path.join(DIST, zipName)
 
-  // Create DMG with Applications symlink for drag-to-install
+  // Create DMG with Applications symlink for drag-to-install. ULMO (LZMA) packs
+  // tighter than UDZO (zlib) and opens on macOS 10.15+; Electron 38+ already
+  // needs macOS 12. Only the human download is a DMG — updates come from the
+  // ZIP below — so the format reaches nothing else.
   log('Creating DMG...')
   const applicationsLink = path.join(electronAppDir, 'Applications')
   fs.symlinkSync('/Applications', applicationsLink)
   try {
     run(
-      `hdiutil create -volname "${PRODUCT_NAME}" -srcfolder "${electronAppDir}" -ov -format UDZO "${dmgPath}"`,
+      `hdiutil create -volname "${PRODUCT_NAME}" -srcfolder "${electronAppDir}" -ov -format ULMO "${dmgPath}"`,
     )
   } finally {
     try {
