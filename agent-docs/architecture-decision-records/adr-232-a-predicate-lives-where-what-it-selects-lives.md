@@ -8,7 +8,8 @@ summary: "A display's `filter` holds every test on its fetched records: the alig
 ## Status
 
 Accepted (2026-10-17). Shapes are spelled as ADR-238, ADR-240, ADR-254 and
-ADR-272 have them; what stands here is the rules and the declines.
+ADR-272 have them; what stands here is the rules and the declines. Amended
+2026-12-20: the split view overlay reads its panels' records (Consequences).
 
 ## Context
 
@@ -95,5 +96,9 @@ multi-row `rowHeight: 0` as `heightMode: 'fit'`, a MultiWay `ribbons` object.
   grep sweep beside its `retired` lift.
 - The tables engine exports no connectors, and chain layout's cross-region links
   read no filter.
-- The breakpoint split view's overlay reads the expression filter alone, so it
-  can draw a connector to a hidden feature.
+- The breakpoint split view's overlay draws a curve only for a record a panel's
+  display shows (`junctionRecords`, `JunctionSource`), so every test that
+  display applies reaches it. The junction walk's hop to a window off screen
+  (`makeFindJunctionsNear`) sends the variant display's record predicates
+  but reads no genotype, so the site fields (`minorAlleleFrequency`,
+  `missingness`) cannot apply there.
