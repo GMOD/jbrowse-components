@@ -5,6 +5,8 @@ import { awaitSplitViewSettled, openOrReuseSplitView } from './openSplitView.ts'
 import {
   breakpointBpPerPx,
   getBreakendAssemblyRegions,
+  junctionEnds,
+  junctionFlipsPanel,
   lastBaseAtMost,
   loadAssemblyRegions,
   makeTitle,
@@ -23,6 +25,14 @@ import type { TrackSnapshot } from '@jbrowse/core/util/tracks'
 export interface PanelStop {
   refName: string
   pos: number
+  /**
+   * The junction crossed to arrive at this stop joins ends that read against
+   * each other (an inversion's), so this panel is turned relative to the one
+   * before; see `junctionFlipsPanel`. Unset where the route has no orientation
+   * to give (an event's loci, which are not a path), and then the panel stays
+   * as the one before it.
+   */
+  flip?: boolean
 }
 
 /**
@@ -35,8 +45,9 @@ export function mergeStopsWithin(
   stops: PanelStop[],
   withinBp: number,
 ): PanelStop[] {
-  const kept: { refName: string; min: number; max: number }[] = []
-  for (const { refName, pos } of stops) {
+  const kept: { refName: string; min: number; max: number; flip?: boolean }[] =
+    []
+  for (const { refName, pos, flip } of stops) {
     const near = kept.find(
       k =>
         k.refName === refName &&
@@ -48,12 +59,14 @@ export function mergeStopsWithin(
       near.min = Math.min(near.min, pos)
       near.max = Math.max(near.max, pos)
     } else {
-      kept.push({ refName, min: pos, max: pos })
+      kept.push({ refName, min: pos, max: pos, flip })
     }
   }
+  // a folded panel keeps the turn of the first end that reached it
   return kept.map(k => ({
     refName: k.refName,
     pos: Math.round((k.min + k.max) / 2),
+    ...(k.flip !== undefined && { flip: k.flip }),
   }))
 }
 
@@ -103,21 +116,33 @@ export async function navToMultiLevelBreak({
           feature,
           session,
           assemblyName,
-        }).then(({ assembly, coverage }) => ({
-          assembly,
-          chain: [
-            { refName: coverage.refName, pos: coverage.pos },
-            { refName: coverage.mateRefName, pos: coverage.matePos },
-          ],
-        }))
+        }).then(({ assembly, coverage }) => {
+          const ends = junctionEnds(feature)
+          return {
+            assembly,
+            chain: [
+              { refName: coverage.refName, pos: coverage.pos },
+              {
+                refName: coverage.mateRefName,
+                pos: coverage.matePos,
+                flip: ends && junctionFlipsPanel(ends.own.keeps, ends.mate.keeps),
+              },
+            ],
+          }
+        })
   // Stops arrive in their file's spelling; one on a contig the assembly lacks
   // gets no panel.
   const canonical = toCanonicalRefName(assembly)
+  // Each stop's turn composes with the one before it, so a third panel is
+  // judged against the second, not the first; the first stays forward. A stop
+  // with no panel still passes its turn on.
+  let turned = false
   const panels = chain.flatMap(stop => {
+    turned = turned !== (stop.flip === true)
     const refName = canonical(stop.refName)
     const region = assembly.getRegionForRefName(refName)
     return region
-      ? [{ refName, region, pos: lastBaseAtMost(stop.pos, region) }]
+      ? [{ refName, region, pos: lastBaseAtMost(stop.pos, region), turned }]
       : []
   })
   if (panels.length === 0) {
@@ -156,9 +181,13 @@ export async function navToMultiLevelBreak({
   for (const [idx, panel] of panels.entries()) {
     const lgv = view.views[idx]!
     transaction(() => {
-      lgv.setDisplayedRegions(
-        splitRegionAtPosition(panel.region, panel.pos, assemblyName),
+      // A turned region lists its high half first, the left of a reversed row.
+      const halves = splitRegionAtPosition(
+        panel.turned ? { ...panel.region, reversed: true } : panel.region,
+        panel.pos,
+        assemblyName,
       )
+      lgv.setDisplayedRegions(panel.turned ? halves.reverse() : halves)
       lgv.zoomTo(bpPerPx)
       lgv.centerAt(panel.pos, panel.refName)
     })

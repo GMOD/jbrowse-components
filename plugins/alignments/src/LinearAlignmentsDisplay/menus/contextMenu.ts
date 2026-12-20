@@ -34,10 +34,8 @@ import {
   buildPairedEndMateFeature,
   getMateFields,
 } from '../../shared/mateFeature.ts'
-import {
-  splitAlignmentSegments,
-  splitReadLaunch,
-} from '../../shared/splitAlignment.ts'
+import { splitAlignmentSegments } from '../../shared/splitAlignment.ts'
+import { splitReadLaunch } from '../../shared/splitReadLaunch.ts'
 import {
   getCigarTypeLabel,
   getCigarTypeNoun,

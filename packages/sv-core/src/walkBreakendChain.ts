@@ -1,6 +1,6 @@
 import { unwrapFeature } from '@jbrowse/core/util/simpleFeature'
 
-import { junctionEnds, toCanonicalRefName } from './util.ts'
+import { junctionEnds, junctionFlipsPanel, toCanonicalRefName } from './util.ts'
 
 import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
 import type { Feature } from '@jbrowse/core/util'
@@ -36,6 +36,8 @@ export interface Junction {
 export interface ChainStop {
   refName: string
   pos: number
+  /** see `PanelStop`; set on every stop but the first */
+  flip?: boolean
   /** id of the junction crossed to arrive here; undefined for the first stop */
   viaId?: string
 }
@@ -194,7 +196,15 @@ export function nextJunctionFrom({
   /** stops already on the chain, `stop` included */
   visited: { refName: string; pos: number }[]
   tolerance?: number
-}): { junction: Junction; next: { refName: string; pos: number } } | undefined {
+}):
+  | {
+      junction: Junction
+      next: { refName: string; pos: number }
+      /** the end the junction leaves `stop` by, and the end it enters `next` by */
+      leaves: { keeps: number }
+      enters: { keeps: number }
+    }
+  | undefined {
   const onward = candidates.flatMap(j => {
     const fromThisEnd = sameLocus(j, stop, tolerance)
     const fromMateEnd = sameLocus(
@@ -210,7 +220,10 @@ export function nextJunctionFrom({
     const leaves = fromThisEnd
       ? { pos: j.pos, keeps: j.keeps ?? 0 }
       : { pos: j.matePos, keeps: j.mateKeeps ?? 0 }
-    return next === undefined ? [] : [{ junction: j, next, leaves }]
+    const enters = fromThisEnd ? (j.mateKeeps ?? 0) : (j.keeps ?? 0)
+    return next === undefined
+      ? []
+      : [{ junction: j, next, leaves, enters: { keeps: enters } }]
   })
   const arrival = arrivedBy === undefined ? undefined : endAt(arrivedBy, stop)
 
@@ -290,7 +303,12 @@ export async function walkBreakendChain({
 }): Promise<ChainStop[]> {
   const stops: ChainStop[] = [
     { refName: start.refName, pos: start.pos },
-    { refName: start.mateRefName, pos: start.matePos, viaId: start.id },
+    {
+      refName: start.mateRefName,
+      pos: start.matePos,
+      viaId: start.id,
+      flip: junctionFlipsPanel(start.keeps ?? 0, start.mateKeeps ?? 0),
+    },
   ]
   // `viaId` is the junction crossed to arrive reading top to bottom, so a stop
   // unshifted to the front hands its junction to the old head.
@@ -314,10 +332,16 @@ export async function walkBreakendChain({
         break
       }
       if (backwards) {
+        // the new head is left of `stop`, so it leaves and `stop` is entered
         stop.viaId = hop.junction.id
+        stop.flip = junctionFlipsPanel(hop.enters.keeps, hop.leaves.keeps)
         stops.unshift({ ...hop.next })
       } else {
-        stops.push({ ...hop.next, viaId: hop.junction.id })
+        stops.push({
+          ...hop.next,
+          viaId: hop.junction.id,
+          flip: junctionFlipsPanel(hop.leaves.keeps, hop.enters.keeps),
+        })
       }
       arrivedBy = hop.junction
     }

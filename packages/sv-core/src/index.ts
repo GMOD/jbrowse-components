@@ -23,6 +23,7 @@ export {
   makeTitle,
   navToLoc,
   pairedEndsLocString,
+  junctionFlipsPanel,
   panelIsTurned,
   parseSvAlt,
   readTranslocationMate,

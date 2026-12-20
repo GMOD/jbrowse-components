@@ -6,7 +6,6 @@ import { junctionEnds } from '@jbrowse/core/util/svAlt'
 import {
   readCategoryBitsOf,
   splitAlignmentSegments,
-  splitReadLaunch,
 } from './splitAlignment.ts'
 
 import type { Feature } from '@jbrowse/core/util'

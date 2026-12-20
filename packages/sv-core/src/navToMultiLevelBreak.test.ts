@@ -1,11 +1,16 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 
+import * as openSplitView from './openSplitView.ts'
 import {
   mergeStopsWithin,
   navToMultiLevelBreak,
 } from './navToMultiLevelBreak.ts'
 
-import type { AbstractViewContainer, AssemblyHost } from '@jbrowse/core/util'
+import type {
+  AbstractViewContainer,
+  AssemblyHost,
+  Region,
+} from '@jbrowse/core/util'
 
 // der(3)'s route: out of chr3, 199 bp on chr10, 183 bp on chr12, back into
 // chr3 457 bp from where it left. Each junction's two ends, in read order.
@@ -81,4 +86,144 @@ test('a launch with no stop the assembly has names each missing contig once', as
       ],
     }),
   ).rejects.toThrow('regions decoy, chrEBV not found in assembly hg38')
+})
+
+describe('the panel an inversion lands on is turned', () => {
+  const regions = Object.fromEntries(
+    ['chr1', 'chr2'].map(refName => [
+      refName,
+      { refName, start: 0, end: 1_000_000, assemblyName: 'hg38' },
+    ]),
+  )
+  const assembly = {
+    regions: Object.values(regions),
+    getCanonicalRefName2: (refName: string) => refName,
+    getRegionForRefName: (refName: string) => regions[refName],
+  }
+  const session = {
+    assemblyManager: { waitForAssembly: async () => assembly },
+  } as unknown as AbstractViewContainer & AssemblyHost
+
+  // What each launched panel was given: the region list it displays, and the
+  // track order `mirror` chose.
+  async function launch(
+    args: Partial<Parameters<typeof navToMultiLevelBreak>[0]>,
+  ) {
+    const lgvs: { displayed?: Region[] }[] = []
+    let snapshot: { views: { tracks: unknown[] }[] } | undefined
+    jest.spyOn(openSplitView, 'openOrReuseSplitView').mockImplementation(
+      async ({ snapshot: build }) => {
+        snapshot = build([
+          { trackId: 'a' },
+          { trackId: 'b' },
+        ] as never) as never
+        const views = snapshot!.views.map(() => {
+          const lgv = {
+            width: 800,
+            displayed: undefined as Region[] | undefined,
+            setDisplayedRegions(r: Region[]) {
+              lgv.displayed = r
+            },
+            zoomTo: jest.fn(),
+            centerAt: jest.fn(),
+          }
+          lgvs.push(lgv)
+          return lgv
+        })
+        return { view: { views, setDisplayName: jest.fn() }, reused: false } as never
+      },
+    )
+    jest.spyOn(openSplitView, 'awaitSplitViewSettled').mockResolvedValue()
+    await navToMultiLevelBreak({
+      session,
+      assemblyName: 'hg38',
+      feature: new SimpleFeature({
+        uniqueId: 'f',
+        refName: 'chr1',
+        start: 99,
+        end: 100,
+      }),
+      ...args,
+    })
+    return {
+      reversed: lgvs.map(l => l.displayed!.every(r => r.reversed === true)),
+      lgvs,
+      snapshot: snapshot!,
+    }
+  }
+  const breakend = (alt: string) =>
+    new SimpleFeature({
+      uniqueId: 'bnd',
+      refName: 'chr1',
+      start: 99,
+      end: 100,
+      ALT: [alt],
+    })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  // `t]p]` and `[p[t` join the two ends head to head and tail to tail: an
+  // inversion's junctions, on one contig. `t[p[` is a deletion's.
+  test.each([
+    ['N]chr1:5000]', [false, true]],
+    ['[chr1:5000[N', [false, true]],
+    ['N[chr1:5000[', [false, false]],
+    ['N[chr2:5000[', [false, false]],
+    [']chr2:5000]N', [false, false]],
+    ['N]chr2:5000]', [false, true]],
+  ])('a record %s opens panels turned %j', async (alt, reversed) => {
+    expect((await launch({ feature: breakend(alt) })).reversed).toEqual(reversed)
+  })
+
+  test('a turned panel lists its high half first and keeps the breakend centred', async () => {
+    const { lgvs } = await launch({ feature: breakend('N]chr1:5000]') })
+    expect(lgvs[0]!.displayed!.map(r => [r.start, r.end])).toEqual([
+      [0, 100],
+      [99, 1_000_000],
+    ])
+    expect(lgvs[1]!.displayed!.map(r => [r.start, r.end])).toEqual([
+      [5000, 1_000_000],
+      [0, 5001],
+    ])
+    expect(lgvs[1]!.centerAt).toHaveBeenCalledWith(5000, 'chr1')
+  })
+
+  test('turns compound along a chain of stops, the first panel forward', async () => {
+    const stop = (refName: string, pos: number, flip?: boolean) => ({
+      refName,
+      pos,
+      ...(flip !== undefined && { flip }),
+    })
+    const { reversed } = await launch({
+      stops: [
+        stop('chr1', 1000),
+        stop('chr1', 20_000, true),
+        stop('chr2', 3000, true),
+        stop('chr2', 90_000, false),
+      ],
+    })
+    // two turns put the third panel back the way the first faces
+    expect(reversed).toEqual([false, true, false, false])
+  })
+
+  test('stops that carry no turn leave every panel forward, as before', async () => {
+    const { reversed } = await launch({
+      stops: [
+        { refName: 'chr1', pos: 1000 },
+        { refName: 'chr2', pos: 3000 },
+      ],
+    })
+    expect(reversed).toEqual([false, false])
+  })
+
+  test('mirror reorders the tracks of the odd panels and leaves the turn alone', async () => {
+    const { reversed, snapshot } = await launch({
+      feature: breakend('N]chr1:5000]'),
+      mirror: true,
+    })
+    expect(reversed).toEqual([false, true])
+    expect(snapshot.views.map(v => v.tracks.length)).toEqual([2, 2])
+  })
 })

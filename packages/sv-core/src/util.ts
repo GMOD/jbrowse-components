@@ -106,6 +106,19 @@ export function panelIsTurned(keeps: number, side: 'left' | 'right') {
 
 /**
  * #api
+ * Whether the panel on the right of a junction reads against the panel on its
+ * left: the two ends, each judged by `panelIsTurned` on its own side, want
+ * different turns. Deletions, duplications and translocations join ends that
+ * face the same way and are not flipped; an inversion's two ends (both keeping
+ * left, or both right) are. A panel's orientation is the parity of these flips
+ * along the route from the first panel, which stays forward.
+ */
+export function junctionFlipsPanel(leftKeeps: number, rightKeeps: number) {
+  return panelIsTurned(leftKeeps, 'left') !== panelIsTurned(rightKeeps, 'right')
+}
+
+/**
+ * #api
  * A breakend locstring reduced to the form two spellings of one locus compare
  * equal in: case-folded, since a record's CHROM and ALT can differ in case
  * (nanomonsv writes `chr3` and `CHR3`).

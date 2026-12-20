@@ -3,10 +3,8 @@ import { getAssemblyName } from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import {
-  splitAlignmentSegments,
-  splitReadLaunch,
-} from '../shared/splitAlignment.ts'
+import { splitAlignmentSegments } from '../shared/splitAlignment.ts'
+import { splitReadLaunch } from '../shared/splitReadLaunch.ts'
 import BreakpointPair, { junctionLocations } from './BreakpointPair.tsx'
 import { LaunchBreakpointSplitViewLink } from './links.tsx'
 
