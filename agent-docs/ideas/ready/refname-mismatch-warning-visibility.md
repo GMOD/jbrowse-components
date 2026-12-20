@@ -18,5 +18,9 @@ covered. The getter is fine; do not re-derive it.
   track.
 - **Drawn in the output**: the only one that reaches SVG.
 
+Ruled: the overlay badge, floating top right where a track's legend does (a
+key may float over data; a label may not), and drawn in the output for SVG
+export. The view header is too far from the track.
+
 Rejected: the display chrome. Its phases are exclusive and replace the subtree,
 and a dead Retry over a track that may be drawing is wrong.

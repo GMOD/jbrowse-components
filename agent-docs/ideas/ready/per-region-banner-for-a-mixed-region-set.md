@@ -18,4 +18,5 @@ large chromosome and many contigs, or a chromosome beside a gene.
   per-region fetch. Cheapest.
 - **Keep both**, paying the wasted payloads.
 
-The call: should a partially refused display draw at all?
+Ruled: it draws. Narrow the banner to the refused regions; the region that fit
+was fetched, and blanking it hides data the reader asked for.

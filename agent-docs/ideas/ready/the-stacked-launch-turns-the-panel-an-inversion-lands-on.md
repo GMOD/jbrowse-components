@@ -15,8 +15,8 @@ other (worst at a foldback). Turning each by `panelIsTurned`, the first forward:
 - Decide how `mirror` composes with a turned panel.
 - The overlay needs nothing (`placeOnRow`, `Variants.test.ts`).
 
-The first piece of [route-as-a-launch-input](../ready/route-as-a-launch-input.md);
+The first piece of [route-as-a-launch-input](route-as-a-launch-input.md);
 not
-[straighten-an-inversion-by-reversing-its-span](straighten-an-inversion-by-reversing-its-span.md).
-The call is the default; flipping is recommended. Undo is not one click: panels
+[straighten-an-inversion-by-reversing-its-span](../waiting-on-a-call/straighten-an-inversion-by-reversing-its-span.md).
+Ruled: flipping is the default. Undo is not one click: panels
 open with `hideHeader: true`.

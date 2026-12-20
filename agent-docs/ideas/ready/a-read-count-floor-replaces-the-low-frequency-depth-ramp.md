@@ -15,6 +15,7 @@ allele clears it at 22x and a het below that fades.
   `frequencyAlpha` multiplies again, so ink goes as count²/depth (40x: hom 40.0,
   het 10.1). Make the alpha a step on the thresholded byte.
 
-The call is default or setting (`pileup.fadeLowFrequency` keeps the old). It moves
-every alignments track at zoom-out: measure on real reads
-and refresh goldens.
+Ruled: the floor is the default, since a het fading below 22x is a wrong
+answer, not a look; `pileup.fadeLowFrequency` keeps the old ramp. It moves
+every alignments track at zoom-out: show before/after captures on real reads,
+then refresh goldens.

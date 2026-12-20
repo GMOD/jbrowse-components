@@ -12,7 +12,7 @@ flips color between overlapping windows; read connections and hover follow.
 
 - 49 of 185 carry an N, so a per-read skip filter misses most.
 - Dropping the band on a spliced sample is per-region detection, which
-  [a-mate-pair-library-flips-which-orientation-is-normal](../waiting-on-a-call/a-mate-pair-library-flips-which-orientation-is-normal.md)
+  [a-mate-pair-library-flips-which-orientation-is-normal](../ready/a-mate-pair-library-flips-which-orientation-is-normal.md)
   rejects.
 - **Candidate**: a proper pair spanning a junction seen in the fetch leaves the
   sample and paints normal. It depends on which junctions the fetch saw, so measure
