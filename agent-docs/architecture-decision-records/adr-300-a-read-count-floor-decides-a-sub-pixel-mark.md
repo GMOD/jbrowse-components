@@ -7,7 +7,8 @@ summary: "Past one base per pixel a pileup mark draws opaque when at least 2 rea
 
 ## Status
 
-Accepted (2026-12-20). Amends the Rejected rows on `fadeLowFrequency` in
+Accepted (2026-12-20). Amends the Rejected rows on the removed
+`pileup.fadeLowFrequency` in
 [ADR-238](adr-238-every-display-speaks-vega-lite.md) and
 [ADR-240](adr-240-the-alignments-display-speaks-vega-lite.md).
 
@@ -72,14 +73,14 @@ Accepted (2026-12-20). Amends the Rejected rows on `fadeLowFrequency` in
 - A synteny display draws a mark one of up to four overlapping alignments
   carries, which the ramp dropped below 80%.
 - A mark under the floor takes no clicks past one base per pixel.
-- `alignmentMarkAlpha` (@jbrowse/tables) lost its `fadeLowFrequency` option; a
-  mark's `fade` of 0 draws at the floor, any other opaque.
+- `alignmentMarkAlpha` (@jbrowse/tables) no longer takes the removed slot's
+  option; a mark's `fade` of 0 draws at the floor, any other opaque.
 
 ## Rejected
 
 | Idea | Why |
 | --- | --- |
-| Keep `fadeLowFrequency` to restore the ramp | A het fading below 22x is a wrong answer, not a look, and a camelCase mode switch is no grammar part |
+| Keep the removed `pileup.fadeLowFrequency` to restore the ramp | A het fading below 22x is a wrong answer, not a look, and a camelCase mode switch is no grammar part |
 | `count ≥ min(2, depth)` in place of the synteny minimum | Brings back every error on a lone read at a stack edge; depth 1 is a fact about a synteny track, not a position |
 | Decide on the main thread from the byte | The byte rounds to 1/255; at 500x it cannot separate 1 read from 2 |
 | Keep the lerp on top of the floor | Counts the reads twice, ink as count²/depth |
