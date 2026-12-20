@@ -19,6 +19,12 @@
 export interface NsisScriptOptions {
   /** the packaged Electron tree to archive, already escaped for the compiler */
   appDir: string
+  /**
+   * What is inside appDir, relative to it and '/'-separated: every file, and
+   * every directory. The uninstaller removes exactly these and nothing else,
+   * because $INSTDIR may be a folder the user already had (see Uninstall).
+   */
+  appTree: { files: readonly string[]; dirs: readonly string[] }
   /** where the installer is written, already escaped */
   outputExe: string
   /** installer/uninstaller icon, already escaped */
@@ -50,8 +56,40 @@ function progIdFor(productName: string) {
 const NOTIFY_SHELL =
   "System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'"
 
+// A relative path from appTree, as an $INSTDIR path in an NSIS string. `$` is
+// NSIS's escape character; a quote cannot occur in a Windows file name.
+function instPath(rel: string) {
+  return `$INSTDIR\\${rel.replaceAll('/', '\\').replaceAll('$', '$$$$')}`
+}
+
+// Ends every `jbrowse-desktop.exe --mcp` running from this install. An MCP
+// client (Claude Desktop, Claude Code) starts one as its stdio server and keeps
+// it for as long as the client runs — it outlives the app, deliberately, and
+// reconnects to whichever app comes up next (stdioServer.ts) — so it holds a
+// lock on the exe and its DLLs that no amount of waiting releases, and File
+// then fails mid-copy. It holds no state, so ending it loses nothing; the
+// client reports the server gone and the user reconnects it.
+//
+// Only --mcp processes, and only this install's: the app itself may be busy
+// saving the session as it quits, and an exe of the same name elsewhere is
+// another install. The path travels in an environment variable rather than
+// the PowerShell source, where a quote in it (C:\Users\O'Brien) would break
+// the string.
+function stopMcpHelpers(appName: string) {
+  const ps = [
+    `$ids = (Get-CimInstance Win32_Process | Where-Object { $_.Name -eq '${appName}.exe' -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($env:JBROWSE_INSTDIR + '\\', 'OrdinalIgnoreCase') -and $_.CommandLine -match '\\s--mcp(\\s|$)' }).ProcessId`,
+    'if ($ids) { Stop-Process -Id $ids -Force -ErrorAction SilentlyContinue; Wait-Process -Id $ids -Timeout 10 -ErrorAction SilentlyContinue }',
+  ]
+    .join('; ')
+    .replaceAll('$', '$$$$')
+  return `System::Call 'Kernel32::SetEnvironmentVariable(t "JBROWSE_INSTDIR", t "$INSTDIR")'
+  nsExec::Exec \`"$SYSDIR\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "${ps}"\`
+  Pop $0`
+}
+
 export function createNsisScript({
   appDir,
+  appTree,
   outputExe,
   iconPath,
   privacyNoticeFile,
@@ -63,6 +101,10 @@ export function createNsisScript({
   sessionExtension,
 }: NsisScriptOptions) {
   const progId = progIdFor(productName)
+  // deepest first, so each is empty by the time it is reached
+  const dirs = [...appTree.dirs].sort(
+    (a, b) => b.split('/').length - a.split('/').length,
+  )
   return `
 Unicode true
 SetCompressor /SOLID lzma
@@ -109,6 +151,10 @@ RequestExecutionLevel user
 
 Section "${productName}" SecApp
   SectionIn RO
+  ; An MCP client's --mcp helper never lets go of the exe on its own; on any
+  ; install, interactive or not, it has to be ended first (see stopMcpHelpers).
+  ${stopMcpHelpers(appName)}
+
   ; electron-updater spawns this with --updated and *then* quits the app it is
   ; replacing, and Windows holds an unshareable write lock on a running exe, so
   ; \`File\` loses the race and aborts a silent install with no window to report
@@ -236,24 +282,35 @@ Section -Relaunch
 SectionEnd
 
 Section "Uninstall"
-  ; Step out of $INSTDIR before deleting it. RMDir cannot remove the current
-  ; working directory — the NSIS manual's own example for this is literally
-  ; "SetOutPath $TEMP" followed by "RMDir /r $INSTDIR" — and the uninstaller
-  ; runs from $INSTDIR, so without this the install directory survived an
-  ; uninstall with its contents half-removed.
+  ${stopMcpHelpers(appName)}
+
+  ; Step out of $INSTDIR before removing it. RMDir cannot remove the current
+  ; working directory, and the uninstaller runs from $INSTDIR.
   SetOutPath $TEMP
 
-  ; Remove files
-  RMDir /r "$INSTDIR"
+  ; Exactly what the installer put here, by name, and never recursively: the
+  ; directory page accepts any folder, so $INSTDIR may be one the user already
+  ; had (D:\\Tools), and a recursive removal took everything in it. Every update
+  ; rewrites this uninstaller, so an install from an older version that was
+  ; put in such a folder is made safe by its next update too. A directory goes
+  ; only once it is empty — so anything else in it stays, and so does it.
+  ;
+  ; The cost: a file an older version shipped and this one does not survives
+  ; the uninstall, and keeps the folder with it.
+${appTree.files.map(f => `  Delete "${instPath(f)}"`).join('\n')}
+  Delete "$INSTDIR\\resources\\${analyticsOptOutFile}"
+${dirs.map(d => `  RMDir "${instPath(d)}"`).join('\n')}
 
-  ; Windows holds a lock on the running Uninstall.exe, so the RMDir above cannot
-  ; take it, and cannot take $INSTDIR while it is still in there. Both go at the
-  ; next reboot. Nothing prompts for one: there is no finish page to raise it.
+  ; Windows holds a lock on the running Uninstall.exe, so it cannot be deleted
+  ; now, nor $INSTDIR while it is in there. Both go at the next reboot. Nothing
+  ; prompts for one: there is no finish page to raise it.
   Delete /REBOOTOK "$INSTDIR\\Uninstall.exe"
   RMDir /REBOOTOK "$INSTDIR"
 
   ; Remove Start Menu items
-  RMDir /r "$SMPROGRAMS\\${productName}"
+  Delete "$SMPROGRAMS\\${productName}\\${productName}.lnk"
+  Delete "$SMPROGRAMS\\${productName}\\Uninstall.lnk"
+  RMDir "$SMPROGRAMS\\${productName}"
 
   ; Remove Desktop shortcut
   Delete "$DESKTOP\\${productName}.lnk"

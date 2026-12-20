@@ -58,6 +58,24 @@ export function writePrivacyNotice(dir: string) {
   return file
 }
 
+// Every file and directory under `dir`, relative and '/'-separated: what the
+// installer copies, and so the only things its uninstaller may remove.
+function packagedTree(dir: string) {
+  const files: string[] = []
+  const dirs: string[] = []
+  for (const entry of fs.readdirSync(dir, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    const rel = path
+      .relative(dir, path.join(entry.parentPath, entry.name))
+      .split(path.sep)
+      .join('/')
+    ;(entry.isDirectory() ? dirs : files).push(rel)
+  }
+  return { files, dirs }
+}
+
 // The installer script for a packaged tree, ready to hand to makensis.
 //
 // Exported for `pnpm check:nsis`, which compiles the result — so that check
@@ -77,6 +95,7 @@ export function nsisScriptFor({
 }) {
   return createNsisScript({
     appDir: escapePath(appDir, useWine),
+    appTree: packagedTree(appDir),
     outputExe: escapePath(outputExe, useWine),
     iconPath: escapePath(path.join(ASSETS, 'installerIcon.ico'), useWine),
     privacyNoticeFile: escapePath(privacyNoticeFile, useWine),

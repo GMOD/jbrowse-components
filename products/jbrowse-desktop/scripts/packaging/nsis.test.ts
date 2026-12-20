@@ -20,6 +20,20 @@ import { createNsisScript } from './nsisScript.ts'
 const script = () =>
   createNsisScript({
     appDir: '/tmp/app',
+    appTree: {
+      files: [
+        'jbrowse-desktop.exe',
+        'resources/app.asar',
+        'resources/app.asar.unpacked/native/addon.node',
+        'locales/en-US.pak',
+      ],
+      dirs: [
+        'resources',
+        'resources/app.asar.unpacked',
+        'resources/app.asar.unpacked/native',
+        'locales',
+      ],
+    },
     outputExe: '/tmp/out.exe',
     iconPath: '/tmp/icon.ico',
     privacyNoticeFile: '/tmp/privacy-notice.txt',
@@ -31,26 +45,106 @@ const script = () =>
     sessionExtension: SESSION_EXTENSION,
   })
 
+const uninstallSection = () => script().split('Section "Uninstall"')[1]!
+
 // RMDir cannot remove the current working directory, and the uninstaller runs
-// from $INSTDIR — so without the SetOutPath this deleted the contents and left
-// the directory, with Uninstall.exe still in it, under %LOCALAPPDATA%\Programs
-// forever. The NSIS manual's own example for RMDir is this exact pair.
+// from $INSTDIR — so without the SetOutPath the directory survived, with
+// Uninstall.exe still in it, under %LOCALAPPDATA%\Programs forever.
 test('the uninstaller steps out of $INSTDIR before removing it', () => {
-  const uninstall = script().split('Section "Uninstall"')[1]!
+  const uninstall = uninstallSection()
 
   expect(uninstall.indexOf('SetOutPath $TEMP')).toBeGreaterThan(-1)
   expect(uninstall.indexOf('SetOutPath $TEMP')).toBeLessThan(
-    uninstall.indexOf('RMDir /r "$INSTDIR"'),
+    uninstall.indexOf('RMDir /REBOOTOK "$INSTDIR"'),
   )
 })
 
-// Windows holds a lock on the running Uninstall.exe, so the RMDir above cannot
-// take it or the directory containing it; both have to be scheduled instead.
-test('the uninstaller schedules what it cannot delete while running', () => {
-  const uninstall = script().split('Section "Uninstall"')[1]!
+// The directory page accepts any folder, and InstallDirRegKey remembers it, so
+// $INSTDIR can be one the user already had: install into D:\Tools and an
+// uninstall that ran `RMDir /r "$INSTDIR"` took everything in D:\Tools with it.
+// It removes what the installer copied, by name, and a directory only once
+// that leaves it empty.
+describe('the uninstaller removes only what the installer put there', () => {
+  test('never recursively', () => {
+    expect(uninstallSection()).not.toContain('RMDir /r')
+  })
 
-  expect(uninstall).toContain('Delete /REBOOTOK "$INSTDIR\\Uninstall.exe"')
-  expect(uninstall).toContain('RMDir /REBOOTOK "$INSTDIR"')
+  test('every packaged file by name, plus the two the installer writes', () => {
+    const uninstall = uninstallSection()
+    expect(uninstall).toContain('Delete "$INSTDIR\\jbrowse-desktop.exe"')
+    expect(uninstall).toContain(
+      'Delete "$INSTDIR\\resources\\app.asar.unpacked\\native\\addon.node"',
+    )
+    expect(uninstall).toContain('Delete "$INSTDIR\\locales\\en-US.pak"')
+    expect(uninstall).toContain(
+      `Delete "$INSTDIR\\resources\\${ANALYTICS_OPT_OUT_FILE}"`,
+    )
+    expect(uninstall).toContain('Delete /REBOOTOK "$INSTDIR\\Uninstall.exe"')
+  })
+
+  // a plain RMDir fails on a non-empty directory, so a parent removed before
+  // its child would stay
+  test('directories after their files, deepest first', () => {
+    const uninstall = uninstallSection()
+    const at = (line: string) => {
+      const i = uninstall.indexOf(line)
+      expect(i).toBeGreaterThan(-1)
+      return i
+    }
+    const lastDelete = at('Delete "$INSTDIR\\locales\\en-US.pak"')
+    const native = at('RMDir "$INSTDIR\\resources\\app.asar.unpacked\\native"')
+    const unpacked = at('RMDir "$INSTDIR\\resources\\app.asar.unpacked"\n')
+    const resources = at('RMDir "$INSTDIR\\resources"\n')
+    expect(lastDelete).toBeLessThan(native)
+    expect(native).toBeLessThan(unpacked)
+    expect(unpacked).toBeLessThan(resources)
+    expect(resources).toBeLessThan(at('RMDir /REBOOTOK "$INSTDIR"'))
+  })
+
+  test('the Start Menu folder by its two shortcuts, not recursively', () => {
+    const uninstall = uninstallSection()
+    expect(uninstall).toContain(
+      'Delete "$SMPROGRAMS\\JBrowse 2\\JBrowse 2.lnk"',
+    )
+    expect(uninstall).toContain('RMDir "$SMPROGRAMS\\JBrowse 2"')
+  })
+})
+
+// An MCP client keeps `jbrowse-desktop.exe --mcp` alive for as long as the
+// client runs, across app restarts, so it holds the exe locked indefinitely:
+// the --updated wait timed out and File /r failed under it, leaving a
+// half-applied update and no relaunch. It holds no state, so both the
+// installer and the uninstaller end it before touching a file — and only it,
+// only from this install, since the app proper may still be saving a session.
+describe('--mcp helpers are ended before any file is touched', () => {
+  test('the installer, before the --updated wait and the copy', () => {
+    const install = script().split('Section "Uninstall"')[0]!
+    const stop = install.indexOf('nsExec::Exec')
+    expect(stop).toBeGreaterThan(-1)
+    expect(stop).toBeLessThan(install.indexOf('"--updated"'))
+    expect(stop).toBeLessThan(install.indexOf('File /r'))
+  })
+
+  test('the uninstaller, before its first Delete', () => {
+    const uninstall = uninstallSection()
+    expect(uninstall.indexOf('nsExec::Exec')).toBeGreaterThan(-1)
+    expect(uninstall.indexOf('nsExec::Exec')).toBeLessThan(
+      uninstall.indexOf('Delete '),
+    )
+  })
+
+  test('selects only --mcp processes running from $INSTDIR', () => {
+    const text = script()
+    expect(text).toContain(
+      'SetEnvironmentVariable(t "JBROWSE_INSTDIR", t "$INSTDIR")',
+    )
+    // `$$` is NSIS for a literal `$`
+    expect(text).toContain(
+      "$$_.ExecutablePath.StartsWith($$env:JBROWSE_INSTDIR + '\\', 'OrdinalIgnoreCase')",
+    )
+    expect(text).toContain("$$_.CommandLine -match '\\s--mcp(\\s|$$)'")
+    expect(text).toContain("$$_.Name -eq 'jbrowse-desktop.exe'")
+  })
 })
 
 // Windows is the one platform where the jbrowse:// scheme is registry-only —
