@@ -61,9 +61,6 @@ function strandResolver(
 function applyResolver(data: WorkerPileupData, resolve: ColorResolver) {
   const tagValues = data.readTagValues
   const strands = data.readStrands
-  if (tagValues === undefined) {
-    return NO_FILL_COLORS
-  }
   const n = tagValues.length
   const out = new Uint32Array(n)
   for (let i = 0; i < n; i++) {
@@ -92,9 +89,6 @@ function valueBaker(scale: BakedColorScale) {
   const settled = scale.kind === 'categorical' ? scale.settled : () => true
   return (data: WorkerPileupData) => {
     const tagValues = data.readTagValues
-    if (tagValues === undefined) {
-      return NO_FILL_COLORS
-    }
     const n = tagValues.length
     const out = new Uint32Array(n)
     const unseen = new Set<string>()

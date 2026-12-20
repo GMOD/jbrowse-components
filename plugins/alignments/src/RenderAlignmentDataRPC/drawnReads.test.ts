@@ -131,7 +131,7 @@ function drawnInstances(d: WorkerPileupData) {
     segments: [...d.segmentPositions],
     segmentReads: [...d.segmentReadIndices],
     categories: [...d.readCategoryBits],
-    clips: [...(d.readClipAtStart ?? [])],
+    clips: [...d.readClipAtStart],
   }
 }
 

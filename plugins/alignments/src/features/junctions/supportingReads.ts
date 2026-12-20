@@ -149,7 +149,7 @@ function readsWithSegment(
     readStrands,
   } = data
   const reads: number[] = []
-  if (readSuppAlignments && readClipAtStart) {
+  if (readSuppAlignments) {
     const { join, cross } = matches
     let read = -1
     const note = (hit: boolean | undefined) => {

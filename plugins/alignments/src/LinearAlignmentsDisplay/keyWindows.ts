@@ -188,7 +188,7 @@ export function readTagValuesInWindows(
     for (const [regionIndex, d] of map) {
       const ranges = regions.get(regionIndex)
       const values = d.readTagValues
-      if (ranges && values) {
+      if (ranges) {
         const pos = d.readPositions
         for (let i = 0; i < values.length; i++) {
           if (touchesAny(ranges, pos[i * 2]!, pos[i * 2 + 1]!)) {
@@ -221,13 +221,13 @@ export function modificationTypesInWindows(
     for (const [regionIndex, d] of map) {
       const ranges = regions.get(regionIndex)
       const types = d.modificationTypes
-      if (ranges && types) {
+      if (ranges) {
         const pos = d.modificationPositions
         const typeIdx = d.modificationTypeIndices
         const found = new Set<string>()
         for (let i = 0; i < pos.length && found.size < types.length; i++) {
           if (touchesAny(ranges, pos[i]!, pos[i]! + 1)) {
-            found.add(types[typeIdx?.[i] ?? 0]!)
+            found.add(types[typeIdx[i]!]!)
           }
         }
         for (const type of found) {
