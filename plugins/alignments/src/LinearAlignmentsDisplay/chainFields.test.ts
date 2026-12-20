@@ -522,7 +522,7 @@ test('the union reaches a primary filed in another lane', () => {
 })
 
 test('the per-region pass is reused for a re-spread region', () => {
-  // `buildRawDataByGroup` re-spreads a region when a band is pinned, so the
+  // `withInsertSizeBand` re-spreads a region when a band is pinned, so the
   // memo keys on the fetched `readKeys` rather than the wrapping object.
   const raw = region([
     { id: 'p', name: 'r1', ...PRIMARY_FWD },

@@ -57,7 +57,7 @@ import type { AdapterRefName } from '@jbrowse/core/util'
  * The per-region pass — keying reads, numbering chains, their bounds and packing
  * distance, and the answer the region gives alone — is memoized on `readKeys`
  * identity, which is the region's fetched data whatever object wraps it
- * (`buildRawDataByGroup` re-spreads a region when a band is pinned). A landing
+ * (`withInsertSizeBand` re-spreads a region when a band is pinned). A landing
  * then costs the new region's reads, one name lookup per chain on screen to
  * find the chains two regions share, and the reads of those chains alone.
  *

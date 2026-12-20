@@ -225,25 +225,63 @@ export function splitOverflowKeys(
 // `orderedGroups` re-sorts to fix. Every consumer looks a key up by `groupOrder`,
 // so nothing depends on this map's iteration order; don't start.
 //
-// `insertSizeBand` is `encoding.color`'s pinned cut points. Every insert-size
-// reader — the read fills, the arcs, the hover — takes the band off the region's
-// data, so replacing it here is what keeps the three on one threshold.
+// No pinned insert-size band here: this feeds the layout, and the band is a
+// color input (`withInsertSizeBand`).
 export function buildRawDataByGroup(
   rpcDataMap: ReadonlyMap<number, GroupedAlignmentsResult>,
   hidden?: ReadonlySet<string>,
-  insertSizeBand?: InsertSizeBand,
 ): Map<string, Map<number, WorkerPileupData>> {
   const out = new Map<string, Map<number, WorkerPileupData>>()
   for (const { displayedRegionIndex, key, data } of eachGroup(
     rpcDataMap,
     hidden,
   )) {
-    getOrCreate(out, key, () => new Map()).set(
-      displayedRegionIndex,
-      insertSizeBand ? { ...data, insertSizeStats: insertSizeBand } : data,
-    )
+    getOrCreate(out, key, () => new Map()).set(displayedRegionIndex, data)
   }
   return out
+}
+
+const bandedCache = new WeakMap<
+  object,
+  { band: InsertSizeBand; out: { insertSizeStats?: InsertSizeBand } }
+>()
+
+/**
+ * `byGroup` with `band`, `normalInsertSize`'s pinned cut points, in place of
+ * each region's sampled `insertSizeStats`; `byGroup` itself when none is
+ * pinned. Every insert-size reader (the read fills, the arcs, the connectors,
+ * the hover, the key) takes the band off the region's data, so stamping it
+ * through this one function is what keeps them on one threshold.
+ *
+ * Applied after layout, never to its input: the band moves no read's row, so
+ * pinning or moving it recolors without relaying the pileup. Each region's
+ * stamped copy is memoized on the region's data and the band, so an unchanged
+ * lane keeps its stamped objects across another lane's relayout.
+ */
+export function withInsertSizeBand<
+  T extends { insertSizeStats?: InsertSizeBand },
+>(
+  byGroup: Map<string, Map<number, T>>,
+  band: InsertSizeBand | undefined,
+): Map<string, Map<number, T>> {
+  if (!band) {
+    return byGroup
+  }
+  const stamp = (data: T): T => {
+    const hit = bandedCache.get(data)
+    if (hit?.band === band) {
+      return hit.out as T
+    }
+    const out = { ...data, insertSizeStats: band }
+    bandedCache.set(data, { band, out })
+    return out
+  }
+  return new Map(
+    [...byGroup].map(([key, map]) => [
+      key,
+      new Map([...map].map(([idx, data]) => [idx, stamp(data)])),
+    ]),
+  )
 }
 
 // Read id → which lane, which region, and which slot in that region's per-read

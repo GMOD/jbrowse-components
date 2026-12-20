@@ -10,7 +10,11 @@ import {
 import { facetForUnit, sectionOrder } from '../shared/groupFeatures.ts'
 import { attachChainFields } from './chainFields.ts'
 import { laneLayoutOf, layoutGroupsToViewport } from './groupLayout.ts'
-import { buildRawDataByGroup, orderedGroups } from './groupedDataMaps.ts'
+import {
+  buildRawDataByGroup,
+  orderedGroups,
+  withInsertSizeBand,
+} from './groupedDataMaps.ts'
 import { knownSections, sectionsHeadingOf } from './knownSections.ts'
 
 import type { RegionBounds } from '../RenderAlignmentDataRPC/sortLayout.ts'
@@ -162,14 +166,23 @@ export function groupLayoutViews(self: GroupLayoutHost) {
      * data), insertion-ordered so the first key is the primary group;
      * ungrouped is the single key `''`. Hidden lanes are already gone,
      * like `groupOrder`, so a walk of every entry is a walk of every
-     * DRAWN lane. See `buildRawDataByGroup`.
+     * DRAWN lane. See `buildRawDataByGroup`. Carries the pinned
+     * insert-size band (`withInsertSizeBand`), for the arcs.
      */
     get rawDataByGroup() {
-      return buildRawDataByGroup(
-        self.rpcDataMap,
-        self.hiddenGroups,
+      return withInsertSizeBand(
+        this.fetchedDataByGroup,
         self.pinnedInsertSizeBand,
       )
+    },
+
+    /**
+     * #getter
+     * `rawDataByGroup` before the pinned insert-size band is stamped on:
+     * the layout's input, so moving the band recolors without relaying.
+     */
+    get fetchedDataByGroup() {
+      return buildRawDataByGroup(self.rpcDataMap, self.hiddenGroups)
     },
 
     /**
@@ -195,7 +208,7 @@ export function groupLayoutViews(self: GroupLayoutHost) {
      */
     get chainAttachment() {
       return self.unit === 'chain'
-        ? attachChainFields(this.rawDataByGroup, idx => {
+        ? attachChainFields(this.fetchedDataByGroup, idx => {
             const refName = this.canonicalLoadedRegions.get(idx)?.refName
             const canonical = self.canonicalRefName ?? adapterRefNameText
             return name => canonical(name) === refName
@@ -206,15 +219,15 @@ export function groupLayoutViews(self: GroupLayoutHost) {
     /**
      * #getter
      * The layout's input: `chainAttachment` in chain mode, else the
-     * fetched data. `rawDataByGroup` stays chain-free, so the arcs,
-     * junctions, coverage and a split view overlaying this display do not
-     * recompute on the toggle.
+     * fetched data, without the pinned insert-size band. `rawDataByGroup`
+     * stays chain-free, so the arcs, junctions, coverage and a split view
+     * overlaying this display do not recompute on the toggle.
      */
     get chainedByGroup(): ReadonlyMap<
       string,
       ReadonlyMap<number, ChainedPileupData>
     > {
-      return this.chainAttachment ?? this.rawDataByGroup
+      return this.chainAttachment ?? this.fetchedDataByGroup
     },
 
     /**
@@ -248,6 +261,7 @@ export function groupLayoutViews(self: GroupLayoutHost) {
  */
 export interface PileupLayoutHost {
   groupLayoutContext: GroupLayoutContext
+  pinnedInsertSizeBand: InsertSizeBand | undefined
   collapsedGroups: ReadonlySet<string>
   fitCeilingRows: number
   fitDefaultCap: RowCap
@@ -268,7 +282,16 @@ export function pileupLayoutViews(self: PileupLayoutHost) {
      * cannot starve the rest. Rows only; the per-read color arrays bake
      * one computed later, in `laidOutByGroup`.
      */
-    get laidOutByGroupUncolored() {
+    get laidOutByGroupUncolored(): LaidOutByGroup {
+      return withInsertSizeBand(this.laidOutRows, self.pinnedInsertSizeBand)
+    },
+
+    /**
+     * #getter
+     * `laidOutByGroupUncolored` before the pinned insert-size band is
+     * stamped on: the layout itself, which the band does not move.
+     */
+    get laidOutRows(): LaidOutByGroup {
       return layoutGroupsToViewport(self.groupLayoutContext, {
         collapsedKeys: self.collapsedGroups,
         // Reads only the resolved caps, not the track height, row pitch

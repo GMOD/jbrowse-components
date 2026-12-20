@@ -2576,6 +2576,38 @@ describe('upload tiers: what a settings change does to the laid-out payloads', (
     expect(region0(display).readYs).toBe(before.readYs)
   })
 
+  test('moving the pinned insert-size band recolors without relaying', () => {
+    const display = displayWithOneRead({ field: 'insertSizeAndOrientation' })
+    const raw = display.rpcDataMap.get(0)!.groups[0]!.data
+    raw.readInsertSizes[0] = 700
+    raw.readPairOrientations[0] = 1
+    setConf(display, ['normalInsertSize'], { min: 150, max: 600 })
+    const keep = autorun(() => display.laidOutByGroupUncolored)
+    const rows = display.laidOutRows
+    const before = region0(display)
+    const category = () =>
+      READ_COLOR_CATEGORY_BY_INDEX[region0(display).readColorCategories[0]!]
+    expect(category()).toBe('longInsert')
+
+    setConf(display, ['normalInsertSize'], { min: 100, max: 800 })
+
+    // The layout ran once; only the stamp and the bake re-ran.
+    expect(display.laidOutRows).toBe(rows)
+    expect(region0(display).readYs).toBe(before.readYs)
+    expect(category()).not.toBe('longInsert')
+    // The read fills, the arcs' input and the connectors' input classify
+    // against the one band.
+    const band = { lower: 100, upper: 800 }
+    expect(region0(display).insertSizeStats).toEqual(band)
+    expect(display.rawDataByGroup.get('')!.get(0)!.insertSizeStats).toEqual(
+      band,
+    )
+    expect(
+      display.laidOutByGroupUncolored.get('')!.get(0)!.insertSizeStats,
+    ).toEqual(band)
+    keep()
+  })
+
   test('a declared range is a recolor and not a refetch', () => {
     const display = displayWithOneRead()
     const before = display.rpcProps()
