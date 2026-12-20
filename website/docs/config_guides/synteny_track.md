@@ -93,6 +93,8 @@ of records where `asm20` gives a few hundred.
 The query draws on the dotplot's horizontal axis and the top row in linear
 synteny; the target on the vertical axis and the bottom row.
 
+<Figure src="/img/config_guides/synteny_paf.png" caption="A peach-to-grape PAF in a linear synteny view, peach as the query on the top row and grape as the target below, each over its gene track. Ribbons are colored by strand."/>
+
 <!-- BEGIN GENERATED GOTCHA PAFAdapter -->
 
 :::caution Gotcha
@@ -305,6 +307,8 @@ genome:
   and its BED
 - [Gene id matching](#gene-ids-are-the-join-in-the-mcscan-adapters) covers the
   ids a BED has to share with the table
+
+<Figure src="/img/config_guides/synteny_blocks_lanes.png" caption="The grape, peach and cacao ortholog table opened as lanes under grape's gene track. A ribbon joins an ortholog pair in adjacent lanes."/>
 
 ### From pairwise alignments against one genome
 

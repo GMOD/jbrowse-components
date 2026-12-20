@@ -27,6 +27,7 @@ import { cancerSvSpecs } from './specs/cancer_sv.ts'
 import { circrnaSpecs } from './specs/circrna.ts'
 import { circularSpecs } from './specs/circular.ts'
 import { cnv1000gSpecs } from './specs/cnv1000g.ts'
+import { configGuideSpecs } from './specs/config_guides.ts'
 import { cookbookSpecs } from './specs/cookbook.ts'
 import { dog10kSpecs } from './specs/dog10k.ts'
 import { dtuSpecs } from './specs/dtu.ts'
@@ -161,6 +162,7 @@ export const specs: ScreenshotSpec[] = [
   ...hg002HaplotypeSpecs,
   ...pangenomeCattlePolledSpecs,
   ...hicSpecs,
+  ...configGuideSpecs,
   ...qtlSpecs,
   ...riceGrainWidthSpecs,
   ...trioSpecs,
