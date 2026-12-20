@@ -103,7 +103,16 @@ export function variantPaths({
       farLayout,
       getY(farLevel, farLayout, mid2 < mid1 ? 1 : 0),
     )
-    if (!p1 || !p2) {
+    // A panel keeps its whole contig as displayed regions, so another call on
+    // the contig is placed in both rows, kilobases to either side of the
+    // window. A line between two such ends crosses the view and marks nothing
+    // the reader is looking at.
+    if (
+      !p1 ||
+      !p2 ||
+      (!onRow(p1.x, layouts[near.level]!.width) &&
+        !onRow(p2.x, layouts[farLevel]!.width))
+    ) {
       return []
     }
     return [
@@ -127,4 +136,8 @@ export function variantPaths({
       },
     ]
   })
+}
+
+function onRow(x: number, width: number) {
+  return x >= 0 && x <= width
 }
