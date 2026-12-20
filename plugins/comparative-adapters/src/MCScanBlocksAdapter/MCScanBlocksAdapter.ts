@@ -1,6 +1,7 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 import { cachedSetup } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { doesIntersect2, isFileLocation } from '@jbrowse/core/util'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import { openLocation } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { parseAttributeValue } from '@jbrowse/synteny-core'
@@ -16,7 +17,7 @@ import {
   partnerCounts,
   syntenicDepthOf,
 } from '../mcscanUtil.ts'
-import { getOrCreate, parseBed, readFiles } from '../util.ts'
+import { parseBed, readFiles } from '../util.ts'
 
 import type {
   BareFeature,

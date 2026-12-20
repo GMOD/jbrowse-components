@@ -8,6 +8,7 @@ import {
   SV_INDEL_MIN_BP,
 } from '@jbrowse/cigar-utils'
 import Flatbush from '@jbrowse/core/util/flatbush'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import {
   cloneWithLayout,
@@ -22,7 +23,6 @@ import {
   OVERLAP_MATES,
   OVERLAP_SEGMENTS,
 } from '../shaders/slang/overlap.consts.generated.ts'
-import { getOrCreate } from '../shared/util.ts'
 import { mergeSortedSpans, subtractSortedSpans } from './spanOverlaps.ts'
 
 import type { RegionBounds } from '../RenderAlignmentDataRPC/sortLayout.ts'

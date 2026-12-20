@@ -16,6 +16,7 @@ import {
 } from '@jbrowse/core/util/categoricalField'
 import { MAPQ_BINS } from '@jbrowse/core/util/colorScale'
 import { fieldReader } from '@jbrowse/core/util/fieldReader'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import {
   MAX_GROUPS,
   OVERFLOW_GROUP_KEY,
@@ -56,7 +57,6 @@ import {
   getFlags,
   getMappingQuality,
   getMateRefName,
-  getOrCreate,
   getStrand,
 } from './util.ts'
 

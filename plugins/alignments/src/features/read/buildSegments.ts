@@ -1,4 +1,4 @@
-import { getOrCreate } from '../../shared/util.ts'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import type { FeatureData, GapData } from '../../shared/webglRpcTypes.ts'
 

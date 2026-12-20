@@ -1,4 +1,5 @@
-import { getOrCreate } from '../../shared/util.ts'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
+
 import { fragmentEndsKey } from './arcTypes.ts'
 
 import type { PendingArc } from './arcTypes.ts'

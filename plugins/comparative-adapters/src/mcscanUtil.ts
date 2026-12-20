@@ -1,6 +1,7 @@
 import { SimpleFeature, doesIntersect2 } from '@jbrowse/core/util'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
-import { getOrCreate, parseBed, readFiles } from './util.ts'
+import { parseBed, readFiles } from './util.ts'
 
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { Feature, Region } from '@jbrowse/core/util'

@@ -6,13 +6,14 @@ import {
   positionOrder,
   secondaryDepthAt,
 } from '@jbrowse/alignments-core'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import { GAP_DELETION } from '../../shaders/slang/gap.consts.generated.ts'
 import { countedEventsOf } from '../../shared/drawnReads.ts'
 import { modTooltipEntriesAt } from '../../shared/modTooltipIndex.ts'
 import { interbaseTypeName } from '../../shared/types.ts'
 import { interbaseRangeEnds } from '../../shared/uploadTypes.ts'
-import { derivedFrom, getOrCreate } from '../../shared/util.ts'
+import { derivedFrom } from '../../shared/util.ts'
 import { accumulateLength, toLengthStats } from './lengthStats.ts'
 
 import type {

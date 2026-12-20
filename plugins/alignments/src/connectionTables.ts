@@ -1,5 +1,6 @@
 import { joinTables } from '@jbrowse/core/data_adapters/tables'
 import { cssColorToHex, normalizedRgbToHex } from '@jbrowse/core/util/colorBits'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import {
   SCALE_TYPE_LINEAR,
   SCALE_TYPE_LOG,
@@ -49,7 +50,6 @@ import {
 import { arcSlotCategory } from './shaders/palettes.ts'
 import { paintedLevelOf } from './shared/alignmentsColor.ts'
 import { oneRowPerSplitTwin } from './shared/legendUtils.ts'
-import { getOrCreate } from './shared/util.ts'
 import { rowsWhere, rowsAt, spanTouches } from './tableRows.ts'
 
 import type { WorkerPileupData } from './RenderAlignmentDataRPC/types.ts'

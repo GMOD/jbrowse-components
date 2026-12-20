@@ -1,4 +1,5 @@
 import { readIdAt } from '@jbrowse/alignments-core'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import { OVERFLOW_GROUP_KEY, overflowLabel } from '@jbrowse/core/util/groupKeys'
 import { NO_HIDDEN_GROUPS } from '@jbrowse/display-kit/HiddenGroupsMixin'
 
@@ -7,7 +8,7 @@ import {
   mergeJunctions,
   stripJunctionKeys,
 } from '../features/junctions/junctions.ts'
-import { derivedFrom, getOrCreate } from '../shared/util.ts'
+import { derivedFrom } from '../shared/util.ts'
 
 import type {
   GroupedAlignmentsResult,

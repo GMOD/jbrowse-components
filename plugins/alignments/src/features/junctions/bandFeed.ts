@@ -2,10 +2,10 @@ import {
   normalizedRgbToABGR,
   withAbgrAlpha,
 } from '@jbrowse/core/util/colorBits'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import { linkFeet } from '@jbrowse/render-core/marks'
 
 import { arcCategoryColor } from '../../shaders/palettes.ts'
-import { getOrCreate } from '../../shared/util.ts'
 import { junctionColorClass } from './junctionClass.ts'
 
 import type { ColorPalette } from '../../shaders/colors.ts'

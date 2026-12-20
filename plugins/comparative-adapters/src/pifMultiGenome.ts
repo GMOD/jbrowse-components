@@ -1,10 +1,10 @@
 import { createStatusFanOut } from '@jbrowse/core/util'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import { panSNContig, panSNPrefixes } from './pansn.ts'
 import {
   assemblyByPanSNPrefix,
   assemblyForPanSNName,
-  getOrCreate,
   makeIndexedSyntenyFeature,
   markReciprocalDuplicates,
   panSNInventory,

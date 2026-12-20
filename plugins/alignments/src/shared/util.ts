@@ -125,31 +125,6 @@ export function getMappingQuality(feature: Feature) {
   return typeof mappingQual === 'number' ? mappingQual : MAPQ_UNAVAILABLE
 }
 
-// Get `key`'s entry, lazily creating + inserting it on first miss. The shared
-// shape of every "accumulate into a Map of arrays / nested Maps" pass. (The TC39
-// `Map.prototype.getOrInsertComputed` upsert proposal would fold this into one
-// lookup, but it isn't in shipping runtimes yet and the second lookup is noise
-// next to the per-read work — swap it in here once it lands, if ever.)
-//
-// `make`'s return is `NoInfer` so the VALUE TYPE comes from the map alone. It
-// used to be inferred from both, and a bare `() => new Map()` / `() => []`
-// contributes `Map<any, any>` / `any[]` — which wins, so every `.set`/`.push` on
-// the result was unchecked whatever the map's own annotation said, at all ten
-// call sites. `buildRawDataByGroup` was writing the wrong tier of pileup data
-// through exactly that hole, invisibly.
-export function getOrCreate<K, V>(
-  map: Map<K, V>,
-  key: K,
-  make: () => NoInfer<V>,
-): V {
-  let value = map.get(key)
-  if (value === undefined) {
-    value = make()
-    map.set(key, value)
-  }
-  return value
-}
-
 /**
  * A cache of values derived from an object, each kept while the object lives
  * and rebuilt when the one other input it was made with changes identity.

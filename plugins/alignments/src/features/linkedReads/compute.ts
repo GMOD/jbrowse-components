@@ -6,9 +6,9 @@ import {
   readGroupConnections,
   readNameAt,
 } from '@jbrowse/alignments-core'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import { isChainData } from '../../RenderAlignmentDataRPC/types.ts'
-import { getOrCreate } from '../../shared/util.ts'
 import {
   ARC_COLOR_INTERCHROM,
   ARC_COLOR_DEFAULT,

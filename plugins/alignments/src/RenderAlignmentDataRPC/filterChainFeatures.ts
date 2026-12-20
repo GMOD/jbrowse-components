@@ -6,6 +6,7 @@ import {
 } from '@jbrowse/alignments-core'
 import { SAM_FLAG_SECONDARY } from '@jbrowse/cigar-utils'
 import { compilePredicates } from '@jbrowse/core/util/fieldPredicate'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import {
   compileMapqFilter,
@@ -16,7 +17,7 @@ import { computePairedInsertSizeStats } from '../shared/computePairedInsertSizeS
 import { CHAIN_FIELDS, DIMENSION_FIELDS } from '../shared/filterFields.ts'
 import { FACET_DIMENSIONS, isReadDimension } from '../shared/groupFeatures.ts'
 import { readCategoryBitsOf } from '../shared/splitAlignment.ts'
-import { getFlags, getMappingQuality, getOrCreate } from '../shared/util.ts'
+import { getFlags, getMappingQuality } from '../shared/util.ts'
 
 import type { FacetDimension } from '../shared/groupFeatures.ts'
 import type { InsertSizeBand } from '../shared/insertSizeStats.ts'

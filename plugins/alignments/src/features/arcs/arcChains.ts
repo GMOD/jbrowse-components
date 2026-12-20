@@ -20,10 +20,10 @@ import {
   SAM_FLAG_MATE_UNMAPPED,
 } from '@jbrowse/cigar-utils'
 import { adapterRefName } from '@jbrowse/core/util'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import { isMatePlacedRead, isPlacedRead } from '../../shared/placedReads.ts'
 import { nextRefAt } from '../../shared/readNextRefs.ts'
-import { getOrCreate } from '../../shared/util.ts'
 import { breakendBase } from '../junctions/junctionClass.ts'
 import { MATE_CLIP_UNKNOWN } from './arcTypes.ts'
 

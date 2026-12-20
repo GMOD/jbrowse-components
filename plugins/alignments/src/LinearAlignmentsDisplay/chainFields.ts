@@ -9,6 +9,7 @@ import {
   SAM_FLAG_SECONDARY,
   SAM_FLAG_SUPPLEMENTARY,
 } from '@jbrowse/cigar-utils'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import { forEachSplitJunction } from '../features/junctions/splitJunctions.ts'
 import { chainGroupingKey } from '../shared/chainGroupingKey.ts'
@@ -20,7 +21,6 @@ import {
   CHAIN_SUPP_NONE,
   CHAIN_SUPP_PRESENT,
 } from '../shared/types.ts'
-import { getOrCreate } from '../shared/util.ts'
 
 import type {
   ChainPileupData,

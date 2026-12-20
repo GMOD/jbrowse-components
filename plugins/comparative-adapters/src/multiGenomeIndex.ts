@@ -1,3 +1,4 @@
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import { doesIntersect2 } from '@jbrowse/core/util/range'
 
 import {
@@ -9,7 +10,6 @@ import { panSNContig, panSNPrefixes } from './pansn.ts'
 import {
   assemblyByPanSNPrefix,
   assemblyForPanSNName,
-  getOrCreate,
   isSelfDiagonal,
   markReciprocalDuplicates,
   noSuchPairError,

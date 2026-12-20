@@ -1,4 +1,5 @@
 import { abgrToCssRgba } from '@jbrowse/core/util/colorBits'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import {
   makeBpMapper,
   pxPerBpOf,
@@ -38,7 +39,6 @@ import {
 } from '../../shaders/slang/read.js.generated.ts'
 import { CHEVRON_PX } from '../../shaders/slang/readChevron.generated.ts'
 import { chevronCapsEdge } from '../../shaders/slang/readChevron.js.generated.ts'
-import { getOrCreate } from '../../shared/util.ts'
 
 import type { AlignmentsUnit } from '../../LinearAlignmentsDisplay/constants.ts'
 import type { RenderState } from '../../LinearAlignmentsDisplay/renderers/rendererTypes.ts'

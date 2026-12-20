@@ -2,6 +2,7 @@ import { csToCigar, pafIdentity } from '@jbrowse/cigar-utils'
 import { readConfObject } from '@jbrowse/core/configuration'
 import { createStatusFanOut, fetchAndMaybeUnzipText } from '@jbrowse/core/util'
 import { isRecord } from '@jbrowse/core/util/fieldCensus'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import { parseLineByLine } from '@jbrowse/core/util/parseLineByLine'
 import { adapterAssemblyNames } from '@jbrowse/core/util/tracks'
 
@@ -301,22 +302,6 @@ export function noSuchPairError({
   return new Error(
     `This file contains no alignments between "${assemblyName}" and "${targetAssemblyName}", though both are in it. It is almost certainly reference-anchored rather than a complete all-vs-all, so only pairs involving the reference are present. Either order the synteny rows so that reference sits between these two, use a complete all-vs-all alignment if the project publishes one, or view more than three genomes as a multiple alignment (MAF) rather than a stack of pairwise bands.`,
   )
-}
-
-/**
- * The value at `key`, inserting `make()` first if there is none. Nested
- * `Map<string, Map<string, T[]>>` indexes are how every adapter here files a
- * record under (prefix, contig) or (refName, mateRefName), and a Map rather
- * than a joined string key because a contig name can contain any character one
- * would reach for as a separator.
- */
-export function getOrCreate<K, V>(map: Map<K, V>, key: K, make: () => V) {
-  let value = map.get(key)
-  if (value === undefined) {
-    value = make()
-    map.set(key, value)
-  }
-  return value
 }
 
 /**

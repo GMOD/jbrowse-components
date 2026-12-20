@@ -1,4 +1,5 @@
-import { getOrCreate } from '../../shared/util.ts'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
+
 import { plotsOnInsertSizeAxis } from './shapes.ts'
 
 import type {

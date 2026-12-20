@@ -7,9 +7,9 @@ import {
   readTrailingBp,
 } from '@jbrowse/cigar-utils'
 import { adapterRefName, adapterRefNameText } from '@jbrowse/core/util'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import { arcSlotCategory } from '../../shaders/palettes.ts'
-import { getOrCreate } from '../../shared/util.ts'
 import { splitJunctionSlot } from '../arcs/arcColors.ts'
 import { isArcSplitCategory } from '../arcs/arcSplitCategory.ts'
 import { SPLIT_INTERCHROM_CODE, splitClassCode } from './junctionClass.ts'

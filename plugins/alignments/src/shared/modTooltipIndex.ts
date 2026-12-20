@@ -1,7 +1,7 @@
 import { abgrBlue, abgrGreen, abgrRed } from '@jbrowse/core/util/colorBits'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import { getModificationName } from './modificationData.ts'
-import { getOrCreate } from './util.ts'
 
 import type { ModTooltipEntry } from '../RenderAlignmentDataRPC/types.ts'
 import type { ModificationEntry } from './webglRpcTypes.ts'

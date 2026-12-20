@@ -1,7 +1,7 @@
 import { withAbgrAlpha } from '@jbrowse/core/util/colorBits'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import { calculateModificationCounts } from '../../shared/calculateModificationCounts.ts'
-import { getOrCreate } from '../../shared/util.ts'
 
 import type { StrandBaseCounts } from '../../shared/calculateModificationCounts.ts'
 import type { ModificationEntry } from '../../shared/webglRpcTypes.ts'

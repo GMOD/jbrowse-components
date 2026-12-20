@@ -7,9 +7,9 @@
 
 import { adapterRefName, adapterRefNameText } from '@jbrowse/core/util'
 import { passesFloor } from '@jbrowse/core/util/fieldPredicate'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import { passesCategory } from '../../shared/readCategoryFilters.ts'
-import { getOrCreate } from '../../shared/util.ts'
 import {
   junctionClass,
   junctionKindOf,
