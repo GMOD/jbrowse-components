@@ -239,7 +239,7 @@ export async function fetchEachRegion<R>(
  * caller, wiggle, sidesteps the choice: its worker refuses the whole set when
  * the largest region is over budget, before reading any. Which granularity a
  * display wanting more should take is
- * agent-docs/ideas/waiting-on-a-call/per-region-banner-for-a-mixed-region-set.md.
+ * agent-docs/ideas/ready/per-region-banner-for-a-mixed-region-set.md.
  */
 export async function fetchAllRegions<R>(
   self: FetchEachRegionModel,
