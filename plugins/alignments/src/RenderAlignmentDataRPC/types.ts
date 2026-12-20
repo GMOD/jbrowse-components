@@ -44,6 +44,10 @@ export interface RenderAlignmentDataArgs extends GatedFetchArgs {
   // The pileup's low-frequency mismatch/indel fade is unaffected (frequencies
   // are computed from the full depth sweep regardless). Defaults true.
   showCoverage?: boolean
+  // `pileup.fadeLowFrequency`: zero a mark's frequency byte under the depth
+  // ramp rather than the read-count floor (`isSignificantFrequency`). In
+  // rpcProps, since only the worker holds the counts. Defaults false.
+  fadeLowFrequency?: boolean
   interbaseIndicators?: InterbaseIndicatorRule
   // Whether the reply carries the splice junctions and fetches their motifs:
   // `hasJunctions && (coverage.show || junctions.show)`, so with coverage shown a

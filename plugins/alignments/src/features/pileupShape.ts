@@ -305,14 +305,13 @@ function hitPasses(
   c: PileupChannels,
   index: number,
   bpPerPx: number,
-  fadeLowFrequency: boolean,
 ): boolean {
   switch (hit) {
     case Hit.always: {
       return true
     }
     case Hit.frequency: {
-      return passesFrequencyGate(bpPerPx, c.freqs![index]!, fadeLowFrequency)
+      return passesFrequencyGate(bpPerPx, c.freqs![index]!)
     }
     case Hit.spanFrequency: {
       const offset = index * c.stride
@@ -320,7 +319,6 @@ function hitPasses(
       return passesFrequencyGate(
         length > 0 ? bpPerPx / length : bpPerPx,
         c.freqs![index]!,
-        fadeLowFrequency,
       )
     }
     case Hit.insertion: {
@@ -337,7 +335,7 @@ function hitPasses(
       // insertion is never frequency-gated, matching its fade.
       return (
         getInsertionType(length, pxPerBp) !== 'small' ||
-        passesFrequencyGate(bpPerPx, c.freqs![index]!, fadeLowFrequency)
+        passesFrequencyGate(bpPerPx, c.freqs![index]!)
       )
     }
   }
@@ -670,7 +668,6 @@ export function pileupShape(
       const { bpPerPx } = f
       const genomicPos = bpAtPxExact(xPx, block)
       const basePos = bpAtPx(xPx, block)
-      const fadeLowFrequency = state.fadeLowFrequency
       const cellBased = pivot === 'cell'
       let best: MarkHit | undefined
       let bestDistSq = maxDistSq
@@ -692,7 +689,7 @@ export function pileupShape(
             : cellBased
               ? basePos === startBp
               : genomicPos >= startBp && genomicPos < positions[offset + 1]!
-        if (!contains || !hitPasses(hit, c, i, bpPerPx, fadeLowFrequency)) {
+        if (!contains || !hitPasses(hit, c, i, bpPerPx)) {
           continue
         }
         const r = inkOf(c, f, i)

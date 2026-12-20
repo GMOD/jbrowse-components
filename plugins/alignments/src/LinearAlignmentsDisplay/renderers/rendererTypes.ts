@@ -207,22 +207,22 @@ export function shouldOutlineReads(state: RenderState) {
   )
 }
 
-// The whole low-frequency fade gate for one feature: honors the
-// "show low frequency mismatches" toggle, skips features that already cover a
-// full pixel, and normalizes the frequency byte. Callers pass `base` from their
+// The whole low-frequency fade gate for one feature: skips features that
+// already cover a full pixel, steps (default) or lerps (`fadeLowFrequency`,
+// the depth ramp) on the worker's thresholded byte, and normalizes that byte. Callers pass `base` from their
 // geometry: `pxPerBp` for 1bp marks (mismatch, clip), `pxPerBp²` for the 1bp
 // insertion point-marker (squared so a narrow insertion fades faster than a
 // mismatch at the same zoom), and `widthPx²` for the multi-bp gap deletion — its
 // OWN on-screen span squared, NOT `pxPerBp²`, so a wide deletion stays opaque
 // when zoomed out instead of fading like a single base. Both the GPU
 // (gap.slang) and Canvas2D (the gap mark) pass `widthPx²`; keep them together.
-// Squaring only changes the fade *rate*: a feature is sub-pixel exactly when
+// Squaring only changes the ramp's fade *rate*: a feature is sub-pixel exactly when
 // base < 1, i.e. when the underlying width (`pxPerBp` for marks/insertions,
 // `widthPx` for deletions) is < 1, so the gate fires on the same features.
 //
 // Every fading pass must go through this rather than reassembling the gate
-// locally: hand-rolled copies are how the clip pass silently lost its toggle
-// check and how the softclip-base pass fed 0 into the lerp (0 fades to nothing,
+// locally: hand-rolled copies are how the clip pass once silently lost its
+// toggle check and how the softclip-base pass fed 0 into the lerp (0 fades to nothing,
 // it doesn't mean "opaque").
 //
 // The gate itself is `frequencyFadeGate`, generated from

@@ -81,12 +81,21 @@ export const pileupConfigSchema = ConfigurationSchema(
     connectors: pileupConnectorsConfigSchema,
     /**
      * #slot
+     * Which sub-pixel mismatch, insertion, deletion and clip marks draw as
+     * signal once a base is narrower than a pixel. Off, the default, a mark
+     * carried by at least 2 reads that are at least 25% of the depth draws
+     * opaque, so a heterozygote shows at any depth, and the rest drop to the
+     * sub-pixel floor. On restores the earlier depth ramp: a mark must be 80%
+     * of the reads under 10x, falling to 30% at 30x, so a heterozygote under
+     * about 22x fades, and a mark that clears it fades by the share of reads
+     * that have it. Either way a mark under the test takes no clicks past one
+     * base per pixel. Changing it refetches.
      */
     fadeLowFrequency: {
       type: 'boolean',
-      defaultValue: true,
+      defaultValue: false,
       description:
-        'fade each sub-pixel mismatch, insertion, deletion and clip mark by the share of reads at its position that have it: a mark every read has stays opaque, and one under the depth-dependent noise threshold drops to the sub-pixel floor and, past one base per pixel, takes no clicks. Off draws them all at full opacity. The coverage band is not faded',
+        'restore the depth ramp for sub-pixel mismatch, insertion, deletion and clip marks: under 10x a mark needs 80% of the reads, falling to 30% at 30x, and fades by its share of them. Off, the default, a mark with at least 2 reads that are at least 25% of the depth draws opaque and the rest drop to the sub-pixel floor. Either way a mark under the test takes no clicks past one base per pixel. The coverage band is not faded',
       advanced: true,
     },
   },

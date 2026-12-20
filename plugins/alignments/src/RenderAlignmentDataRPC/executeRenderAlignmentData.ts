@@ -80,6 +80,7 @@ interface GroupContext {
   region: Region
   showSoftClips: boolean
   showCoverage: boolean
+  fadeLowFrequency: boolean
   interbaseIndicators: InterbaseIndicatorRule | undefined
   junctions: boolean
   // Which modification coverage the band stacks: modBAM calls over a read-base
@@ -207,6 +208,7 @@ async function buildGroupResult(
     region,
     showSoftClips,
     showCoverage,
+    fadeLowFrequency,
     interbaseIndicators,
     junctions,
     modCoverage,
@@ -271,6 +273,7 @@ async function buildGroupResult(
     interbaseArrays,
     gapArrays,
     showCoverage,
+    fadeLowFrequency,
     interbaseIndicators,
     junctions,
     modCoverage,
@@ -469,6 +472,7 @@ export async function groupsOfFetch({
     pinnedInsertSizeBand,
     showSoftClips = false,
     showCoverage = true,
+    fadeLowFrequency = false,
     interbaseIndicators,
     junctions = true,
     perBaseBinBp = 1,
@@ -623,6 +627,7 @@ export async function groupsOfFetch({
     region,
     showSoftClips,
     showCoverage,
+    fadeLowFrequency,
     interbaseIndicators,
     junctions,
     modCoverage,

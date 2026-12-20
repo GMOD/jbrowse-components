@@ -86,35 +86,44 @@ export const JUNCTIONS_PLACEMENTS = [
 export type JunctionsPlacement = (typeof JUNCTIONS_PLACEMENTS)[number]
 
 // Whether a point feature (mismatch / small insertion) may intercept a
-// click/hover. Clickable when zoomed to base level (bpPerPx <= 1), when
-// frequency filtering is off (the feature then draws fully opaque), or when its
-// frequency survived the depth-dependent draw threshold. The
-// `mismatchFrequencies`/`interbaseFrequencies` bytes are pre-zeroed below
-// `featureFrequencyThreshold` (see computeFrequenciesAndThresholds), and the
-// draw fade reads that same array, so `> 0` == "drawn as signal, not the noise
-// floor". Single source of truth so the mismatch and insertion gates can't
-// drift apart.
+// click/hover. Clickable when zoomed to base level (bpPerPx <= 1), or when its
+// frequency survived the worker's significance test — the read-count floor, or
+// under `pileup.fadeLowFrequency` the depth ramp. The
+// `mismatchFrequencies`/`interbaseFrequencies` bytes are pre-zeroed below that
+// test (see computeFrequenciesAndThresholds), and the draw fade reads that same
+// array, so `> 0` == "drawn as signal, not the noise floor". Single source of
+// truth so the mismatch and insertion gates can't drift apart.
 //
 // This gates on *significance*, not visibility: below-threshold features must
-// not steal clicks from the read body underneath. Visibility is a separate,
-// gradual thing — a zeroed feature still paints at `frequencyFade`'s floor
+// not steal clicks from the read body underneath. Visibility is a separate
+// thing — a zeroed feature still paints at `frequencyFade`'s floor
 // (alpha == pxPerBp), which is genuinely faint only once well past 1 bp/px. So
 // between ~1 and ~3 bp/px a thresholded feature is plainly visible yet
 // deliberately inert. Don't "fix" that by keying this off drawn alpha; that
 // would hand clicks back to the noise this is meant to suppress.
-export function passesFrequencyGate(
-  bpPerPx: number,
-  frequencyByte: number,
-  fadeLowFrequency: boolean,
-) {
-  return bpPerPx <= 1 || !fadeLowFrequency || frequencyByte > 0
+export function passesFrequencyGate(bpPerPx: number, frequencyByte: number) {
+  return bpPerPx <= 1 || frequencyByte > 0
 }
 
-// Returns the minimum frequency at which a feature (mismatch, insertion, etc.)
-// is shown at a given coverage depth. Features below this threshold are zeroed
-// out. At low depth we require high frequency (80%) since a single read's noise
-// is more visible; at high depth we relax to 30% since the signal is more
-// statistically meaningful.
+// The read-count floor, the default significance test for a sub-pixel mark: at
+// least this many reads carry it...
+export const MIN_SUPPORTING_READS = 2
+// ...and they are at least this share of the depth. A heterozygote (50%) clears
+// it at any depth from 4x; a sequencing error does not — a singleton fails the
+// count however shallow the position, and at depth it is a fraction of a
+// percent. The same shape as the indicator triangles' rule
+// (`DEFAULT_INTERBASE_INDICATOR_RULE`: a count AND a share), at a looser count.
+export const MIN_DEPTH_SHARE = 0.25
+
+export function passesReadCountFloor(count: number, depth: number) {
+  return count >= MIN_SUPPORTING_READS && count >= MIN_DEPTH_SHARE * depth
+}
+
+// The depth ramp `pileup.fadeLowFrequency` restores: the minimum frequency at
+// which a feature (mismatch, insertion, etc.) is shown at a given coverage
+// depth, 80% under 10x falling to 30% at 30x. A 50% allele clears it only from
+// 22x, so a heterozygote below that is zeroed — why the floor above replaced it
+// as the default.
 export function featureFrequencyThreshold(depth: number) {
   if (depth < 10) {
     return 0.8
@@ -123,4 +132,18 @@ export function featureFrequencyThreshold(depth: number) {
     return 0.3
   }
   return 0.8 + ((depth - 10) / 20) * (0.3 - 0.8)
+}
+
+// Whether a mark with `count` of `depth` reads, whose packed byte is
+// `frequencyByte`, is significant: the read-count floor, or with
+// `fadeLowFrequency` the depth ramp, which compares the byte as it always did.
+export function isSignificantFrequency(
+  count: number,
+  depth: number,
+  frequencyByte: number,
+  fadeLowFrequency: boolean,
+) {
+  return fadeLowFrequency
+    ? frequencyByte / 255 >= featureFrequencyThreshold(depth)
+    : passesReadCountFloor(count, depth)
 }

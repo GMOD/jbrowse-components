@@ -206,7 +206,6 @@ function gapCase(
           passesFrequencyGate(
             length > 0 ? bpPerPx / length : bpPerPx,
             r.gapFrequencies[i]!,
-            state.fadeLowFrequency,
           ))
       )
     },
@@ -246,11 +245,7 @@ function mismatchCase(
     withRows: (r, mismatchYs) => ({ ...r, mismatchYs }),
     contains: (r, block, state, i, xPx) =>
       inCell(r.mismatchPositions, block, i, xPx) &&
-      passesFrequencyGate(
-        bpPerPxOf(block),
-        r.mismatchFrequencies[i]!,
-        state.fadeLowFrequency,
-      ),
+      passesFrequencyGate(bpPerPxOf(block), r.mismatchFrequencies[i]!),
   }
 }
 
@@ -439,11 +434,7 @@ function insertions(scale: number): Case<InterbaseUploadData> {
         ) &&
         insertionSizeAlpha(length, pxPerBp) !== 0 &&
         (getInsertionType(length, pxPerBp) !== 'small' ||
-          passesFrequencyGate(
-            bpPerPx,
-            r.interbaseFrequencies[i]!,
-            state.fadeLowFrequency,
-          ))
+          passesFrequencyGate(bpPerPx, r.interbaseFrequencies[i]!))
       )
     },
   }
@@ -468,11 +459,7 @@ function clips(scale: number): Case<InterbaseUploadData> {
           xPx,
           Math.max(CLIP_HIT_MIN_TOLERANCE_BP, bpPerPx * CLIP_HIT_TOLERANCE_PX),
         ) &&
-        passesFrequencyGate(
-          bpPerPx,
-          r.interbaseFrequencies[i]!,
-          state.fadeLowFrequency,
-        )
+        passesFrequencyGate(bpPerPx, r.interbaseFrequencies[i]!)
       )
     },
   }
