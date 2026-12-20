@@ -39,8 +39,8 @@ export interface RenderAlignmentDataArgs extends GatedFetchArgs {
   showSoftClips?: boolean
   // Tier-1 refetch (in rpcProps): when the coverage band is off — the
   // LGVSyntenyDisplay default — the worker skips every band computation and
-  // returns an empty coverage depth array, avoiding the ~regionWidth×8-byte
-  // per-bp GPU buffer that overflows the device limit at whole-chromosome scale.
+  // ships an empty coverage depth array, sparing the band's CPU time and the
+  // region-width depth arrays a whole-chromosome synteny view would hold.
   // The pileup's low-frequency mismatch/indel fade is unaffected (frequencies
   // are computed from the full depth sweep regardless). Defaults true.
   showCoverage?: boolean
@@ -559,7 +559,8 @@ export interface AlignmentGroup {
   mergedKeys?: string[]
 }
 
-// The RenderAlignmentData RPC return. Always at least one group.
+// The RenderAlignmentData RPC return: one group for an ungrouped fetch, and
+// none for a faceted fetch of a region with no reads.
 export interface GroupedAlignmentsResult {
   groups: AlignmentGroup[]
   /**

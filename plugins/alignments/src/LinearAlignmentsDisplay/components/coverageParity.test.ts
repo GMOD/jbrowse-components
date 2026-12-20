@@ -27,10 +27,7 @@ import { makeTestPalette, TEST_COVERAGE } from '../testUtils.ts'
 
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types.ts'
 import type { ColorPalette } from '../../shaders/colors.ts'
-import type {
-  CoverageUploadData,
-  ReadUploadData,
-} from '../../shared/uploadTypes.ts'
+import type { CoverageUploadData } from '../../shared/uploadTypes.ts'
 import type {
   AlignmentsRenderingBackend,
   AlignmentsSources,
@@ -119,7 +116,7 @@ function makeMinimalReadData() {
     segmentReadIndices: new Uint32Array([]),
     segmentEdgeFlags: new Uint8Array([]),
     numSegments: 0,
-  } as ReadUploadData
+  }
 }
 
 // Stubs for the CIGAR / modification / mod-coverage fields of

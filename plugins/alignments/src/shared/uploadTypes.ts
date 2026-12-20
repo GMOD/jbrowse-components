@@ -8,29 +8,6 @@
 // (`features/clip/packGpu.ts`, `runCoveragePipeline.ts`) don't have to import upward
 // into `LinearAlignmentsDisplay/components/`.
 
-import type { InsertSizeBand } from './insertSizeStats.ts'
-import type { ReadKeys } from '@jbrowse/alignments-core'
-
-export interface ReadUploadData {
-  readPositions: Uint32Array
-  readYs: Uint16Array
-  readFlags: Uint16Array
-  readMapqs: Uint8Array
-  readInsertSizes: Float32Array
-  readPairOrientations: Uint8Array
-  readStrands: Int8Array
-  readFillColors: Uint32Array
-  readColorCategories: Uint8Array
-  readInterchrom: Uint8Array // 1 = mate on a different chromosome
-  readKeys: ReadKeys
-  maxY: number
-  insertSizeStats?: InsertSizeBand
-  segmentPositions: Uint32Array
-  segmentReadIndices: Uint32Array
-  segmentEdgeFlags: Uint8Array
-  numSegments: number
-}
-
 // The merged interbase array plus the three counts that partition it. Its own
 // interface because it is what the insertion and clip marks read, through one
 // `channels` lens each for the packer, the painter and the hit test. Each mark
