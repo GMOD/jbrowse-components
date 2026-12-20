@@ -29,6 +29,12 @@ export async function packageApp(target: Platform) {
   const appPkg = {
     name: APP_NAME,
     productName: PRODUCT_NAME,
+    // Linux only: Electron puts this in CHROME_DESKTOP and takes the window's
+    // WM_CLASS and Wayland app_id from it minus ".desktop". Without it Electron
+    // slugs productName to jbrowse-2, which matches no .desktop file the
+    // AppImage ships (linux.ts writes jbrowse-desktop.desktop), so docks show a
+    // generic icon and do not group the window with its launcher.
+    desktopName: `${APP_NAME}.desktop`,
     version: VERSION,
     main: 'electron.js',
     type: 'module',

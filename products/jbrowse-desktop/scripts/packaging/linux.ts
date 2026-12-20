@@ -64,7 +64,9 @@ exec "\${HERE}/${APP_NAME}.bin" --no-sandbox "$@"
   )
   fs.chmodSync(path.join(appDir, 'AppRun'), 0o755)
 
-  // Create .desktop file
+  // Create .desktop file. StartupWMClass matches the WM_CLASS the desktopName
+  // in packager.ts gives the window, which is what lets a dock tie the window
+  // to this entry even when an integrator renames the file
   fs.writeFileSync(
     path.join(appDir, `${APP_NAME}.desktop`),
     `[Desktop Entry]
@@ -73,6 +75,7 @@ Exec=AppRun %U
 Terminal=false
 Type=Application
 Icon=${APP_NAME}
+StartupWMClass=${APP_NAME}
 Categories=Science;Biology;
 MimeType=${SESSION_MIME_TYPE};x-scheme-handler/${JBROWSE_PROTOCOL};
 `,
