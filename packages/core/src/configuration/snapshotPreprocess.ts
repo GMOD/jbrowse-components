@@ -54,6 +54,9 @@ function declaredKeys({ definition, options }: ConfigurationSchemaMetadata) {
 const warned = new Set<string>()
 
 let writes = 0
+// The last refusal a write threw, which MST's type check swallows when a
+// list's preprocessor throws it, reporting only that it failed to convert
+let refused: Error | undefined
 
 /**
  * #api core/configuration
@@ -67,8 +70,13 @@ export function refusingUndeclaredKeys<T>(write: () => T) {
   writes++
   try {
     return write()
+  } catch (e) {
+    throw refused ?? e
   } finally {
     writes--
+    if (writes === 0) {
+      refused = undefined
+    }
   }
 }
 
@@ -84,7 +92,8 @@ export function refuseOnWrite(notice: string) {
 
 function refuseElseWarnOnce(refusal: string, notice: string) {
   if (writes > 0) {
-    throw new Error(refusal)
+    refused = new Error(refusal)
+    throw refused
   }
   if (!warned.has(notice)) {
     warned.add(notice)

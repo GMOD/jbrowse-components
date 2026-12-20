@@ -595,43 +595,67 @@ function checkViewReferences(
   }
 }
 
-// The views whose own `filter` tests synteny alignments
+// The views whose own `filter` tests synteny alignments, which computes no
+// `jexl:` entry. A view's state is no config schema, so the manifest has no
+// slot of theirs to say so.
 const COMPARATIVE_VIEWS = new Set([
   'CircularView',
   'DotplotView',
   'LinearSyntenyView',
 ])
 
-// A synteny filter reads each alignment's columns and evaluates no `jexl:`, so
-// such an entry matches nothing and hides every alignment
-function checkComparativeFilter(
-  filter: unknown,
-  where: string,
-  report: Report,
-) {
-  filterEntriesOf(filter).forEach((entry, i) => {
-    if (entry.field.startsWith('jexl:')) {
+// What a predicate list whose display computes no `jexl:` entry refuses one
+// with, which hides every record. Copied from display-kit's
+// `refusedExpression`.
+function expressionProblem(field: string) {
+  return `filter: '${field}' is a jexl: expression, and this filter computes none: test a field, as { field: 'identity', gte: 0.9 }`
+}
+
+function checkExpressionEntries(list: unknown, where: string, report: Report) {
+  listOf(list).forEach((entry, i) => {
+    const field =
+      typeof entry === 'string'
+        ? entry
+        : isRecord(entry) && typeof entry.field === 'string'
+          ? entry.field
+          : ''
+    if (field.startsWith('jexl:')) {
       report.add({
         level: 'error',
         where: `${where}[${i}]`,
-        message: `a synteny filter evaluates no jexl: expression, so '${entry.field}' hides every alignment: test a field, as { field: 'identity', gte: 0.9 }`,
-        rule: 'comparative-filter',
+        message: expressionProblem(field),
+        rule: 'filter-expression',
       })
     }
   })
 }
 
-function checkRibbonFilter(
+// Every field predicate list under a display whose manifest entry does not
+// say it takes expressions: the alignments, coverage, Hi-C and ribbon
+// filters. `rows.filter` refuses one in its own words (`checkRowFilters`).
+function checkFilterExpressions(
   { lifted, slots, where }: DisplayNode,
   report: Report,
 ) {
-  if (declaresSlot(slots, ['ribbons', 'filter']) && isRecord(lifted.ribbons)) {
-    checkComparativeFilter(
-      lifted.ribbons.filter,
-      `${where}.ribbons.filter`,
-      report,
-    )
+  const walk = (node: unknown, level: readonly SlotEntry[], at: string) => {
+    if (Array.isArray(node)) {
+      node.forEach((item, i) => {
+        walk(item, level, `${at}[${i}]`)
+      })
+    } else if (isRecord(node)) {
+      for (const slot of level) {
+        const member = node[slot.name]
+        if (slot.schema === 'FieldPredicate') {
+          if (!slot.expressions) {
+            checkExpressionEntries(member, `${at}.${slot.name}`, report)
+          }
+        } else if (slot.subSlots) {
+          walk(member, slot.subSlots, `${at}.${slot.name}`)
+        }
+      }
+    }
   }
+  walk(lifted, slots, where)
 }
 
 function checkSessionView(
@@ -653,7 +677,7 @@ function checkSessionView(
   }
   checkViewReferences(view, where, report, ctx)
   if (typeof view.type === 'string' && COMPARATIVE_VIEWS.has(view.type)) {
-    checkComparativeFilter(view.filter, `${where}.filter`, report)
+    checkExpressionEntries(view.filter, `${where}.filter`, report)
   }
 
   if (
@@ -1303,7 +1327,7 @@ const DISPLAY_CHECKS = [
   checkAlignmentsFilters,
   checkRowFilters,
   checkRowAnnotations,
-  checkRibbonFilter,
+  checkFilterExpressions,
 ]
 
 function checkMarkDisplays(

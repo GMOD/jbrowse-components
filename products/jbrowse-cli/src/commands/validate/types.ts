@@ -82,6 +82,11 @@ export interface SlotEntry {
    * slot the schema declares rather than adding one.
    */
   liftsUri?: true
+  /**
+   * A list of field predicates whose display computes a `jexl:` entry; a
+   * predicate list without it refuses one.
+   */
+  expressions?: true
 }
 
 export interface TypeEntry {

@@ -2,7 +2,7 @@ import { ConfigurationSchema, refuseOnWrite } from '@jbrowse/core/configuration'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { colorLegendOptions } from './colorConfigSchema.ts'
-import { fieldOf } from './fieldPredicateConfigSchema.ts'
+import { fieldOf } from './predicateEntryField.ts'
 import { rowColorScaleConfigSchema } from './rowColorConfigSchema.ts'
 
 /** What a `rows.annotations` entry naming no field is refused with. */

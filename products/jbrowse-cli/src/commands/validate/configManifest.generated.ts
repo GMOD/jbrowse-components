@@ -3396,7 +3396,8 @@ export const configManifest: ConfigManifest = {
           "schema": "FieldPredicate",
           "shorthand": {
             "string": "field"
-          }
+          },
+          "expressions": true
         },
         {
           "name": "tooltip",
@@ -6981,7 +6982,8 @@ export const configManifest: ConfigManifest = {
                   "schema": "FieldPredicate",
                   "shorthand": {
                     "string": "field"
-                  }
+                  },
+                  "expressions": true
                 },
                 {
                   "name": "minBpPerPx",
@@ -7195,7 +7197,8 @@ export const configManifest: ConfigManifest = {
           "schema": "FieldPredicate",
           "shorthand": {
             "string": "field"
-          }
+          },
+          "expressions": true
         },
         {
           "name": "rows",
@@ -10018,7 +10021,8 @@ export const configManifest: ConfigManifest = {
               "schema": "FieldPredicate",
               "shorthand": {
                 "string": "field"
-              }
+              },
+              "expressions": true
             },
             {
               "name": "minBpPerPx",
@@ -10641,7 +10645,8 @@ export const configManifest: ConfigManifest = {
           "schema": "FieldPredicate",
           "shorthand": {
             "string": "field"
-          }
+          },
+          "expressions": true
         }
       ],
       "legacyKeys": [
@@ -11121,7 +11126,8 @@ export const configManifest: ConfigManifest = {
               "schema": "FieldPredicate",
               "shorthand": {
                 "string": "field"
-              }
+              },
+              "expressions": true
             },
             {
               "name": "minBpPerPx",
@@ -11736,7 +11742,8 @@ export const configManifest: ConfigManifest = {
           "schema": "FieldPredicate",
           "shorthand": {
             "string": "field"
-          }
+          },
+          "expressions": true
         }
       ],
       "legacyKeys": [
@@ -12223,7 +12230,8 @@ export const configManifest: ConfigManifest = {
               "schema": "FieldPredicate",
               "shorthand": {
                 "string": "field"
-              }
+              },
+              "expressions": true
             },
             {
               "name": "minBpPerPx",
@@ -12844,7 +12852,8 @@ export const configManifest: ConfigManifest = {
           "schema": "FieldPredicate",
           "shorthand": {
             "string": "field"
-          }
+          },
+          "expressions": true
         }
       ],
       "legacyKeys": [

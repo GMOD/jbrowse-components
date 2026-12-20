@@ -10,6 +10,8 @@ import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import { PredicateField } from '@jbrowse/core/util/types/mst'
 import { getType, isType, types } from '@jbrowse/mobx-state-tree'
 
+import { fieldOf } from './predicateEntryField.ts'
+
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { IAnyType, Instance } from '@jbrowse/mobx-state-tree'
@@ -222,18 +224,6 @@ export interface FieldPredicateConfig extends Instance<
   typeof fieldPredicateConfigSchema
 > {}
 
-// The field an entry names, a bare string being the expression it lifts to
-export function fieldOf(entry: unknown) {
-  return typeof entry === 'string'
-    ? entry
-    : typeof entry === 'object' &&
-        entry !== null &&
-        'field' in entry &&
-        typeof entry.field === 'string'
-      ? entry.field
-      : ''
-}
-
 // A `jexl:` entry on a list whose display computes none, which would hide
 // every record
 function refusedExpression(entry: unknown) {
@@ -249,18 +239,19 @@ function refusedExpression(entry: unknown) {
 /**
  * A list of predicates without the entries whose tests all dropped, the
  * `filter` slot's type wherever a list of predicates is stored. `refused`
- * names the entries a declared refusal drops, as `rows.filter` drops one on
- * a row's name: it names one once on a load and throws on a write, where a
- * throw keeps the entry for its own creation to report with its own words.
- * Without one, the list refuses a `jexl:` entry the same way, the throw its
- * own.
+ * names the entries a declared refusal drops, by default a `jexl:` entry:
+ * it names one once on a load and throws on a write. A refusal of the
+ * list's own, as `rows.filter`'s on a row's name, has its throw kept from
+ * the write, so the entry's own creation reports it in its own words.
  */
 export function fieldPredicateArray(
   entry: typeof fieldPredicateConfigSchema = fieldPredicateConfigSchema,
-  refused?: (item: unknown) => boolean,
+  refused: (item: unknown) => boolean = refusedExpression,
 ) {
+  // the expression refusal's throw is the write's own error; another's keeps
+  // the entry for its own creation to report
   const dropped = (item: unknown) => {
-    if (!refused) {
+    if (refused === refusedExpression) {
       return refusedExpression(item)
     }
     try {

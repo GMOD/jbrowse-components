@@ -168,6 +168,7 @@ import { JBrowseConfigF } from '@jbrowse/app-core'
 import {
   getConfigurationSchemaMetadata,
   getConfigurationSchemaUnion,
+  isExpressionList,
   liftRetiredSpellings,
   plotKeysOf,
   shorthandTargets,
@@ -345,6 +346,9 @@ function slotsOf(type) {
       liftsString: lifts.string || undefined,
       liftsNumbers: lifts.numbers || undefined,
       liftsUri: lifts.uri || undefined,
+      // a predicate list whose display computes jexl: entries; every other
+      // one refuses them
+      expressions: isExpressionList(def) || undefined,
     }
   })
 }

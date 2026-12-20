@@ -2,10 +2,10 @@ import { ConfigurationSchema, refuseOnWrite } from '@jbrowse/core/configuration'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 
 import {
-  fieldOf,
   fieldPredicateArray,
   fieldPredicateConfigSchema,
 } from './fieldPredicateConfigSchema.ts'
+import { fieldOf } from './predicateEntryField.ts'
 
 /**
  * The fields that name a row or are drawn off it rather than describe it,

@@ -137,6 +137,7 @@ export { fullConfSnapshot } from './fullConfSnapshot.ts'
 export {
   expressionList,
   filterTakesExpressions,
+  isExpressionList,
   keyedValueInForce,
   liftPlot,
   parsePlot,

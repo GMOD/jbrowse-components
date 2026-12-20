@@ -1,3 +1,4 @@
+import { refusingUndeclaredKeys } from '@jbrowse/core/configuration'
 import { lowerBoundOf, withLowerBound } from '@jbrowse/core/util/fieldPredicate'
 import { fieldPredicateArray } from '@jbrowse/display-kit/fieldPredicateConfigSchema'
 import { cast, getSnapshot, types } from '@jbrowse/mobx-state-tree'
@@ -50,9 +51,12 @@ export function SyntenyFilterMixin() {
     .actions(self => ({
       /**
        * #action
+       * Replace the list; an entry the list refuses, a `jexl:` one, throws.
        */
       setFilter(predicates: FieldPredicate[]) {
-        self.filter = cast(predicates)
+        refusingUndeclaredKeys(() => {
+          self.filter = cast(predicates)
+        })
       },
       /**
        * #action

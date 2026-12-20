@@ -66,6 +66,14 @@ export function expressionList<T extends IAnyType>(type: T): T {
 
 /**
  * #api core/configuration
+ * Whether a schema's definition entry is a list `expressionList` marked.
+ */
+export function isExpressionList(entry: unknown) {
+  return isType(entry) && expressionLists.has(unwrapType(entry))
+}
+
+/**
+ * #api core/configuration
  * Whether a display config's `filter` slot, by the node or its schema, takes
  * `jexl:` expressions, which the "Filter by..." dialog and a feature's Filter
  * actions edit.
@@ -73,8 +81,9 @@ export function expressionList<T extends IAnyType>(type: T): T {
 export function filterTakesExpressions(
   confOrSchema: AnyConfigurationModel | IAnyType,
 ) {
-  const entry = getConfigurationSchemaMetadata(confOrSchema)?.definition.filter
-  return isType(entry) && expressionLists.has(unwrapType(entry))
+  return isExpressionList(
+    getConfigurationSchemaMetadata(confOrSchema)?.definition.filter,
+  )
 }
 
 function isPlotEntry(entry: unknown) {

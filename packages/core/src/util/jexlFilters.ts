@@ -13,7 +13,7 @@ import type { AnyConfigurationModel } from '../configuration/types.ts'
 import type { RetiredDisplayState } from '../pluggableElementTypes/DisplayType.ts'
 import type { Reversible } from '../ui/filterMenuItems.ts'
 import type { FieldPredicate } from './fieldPredicate.ts'
-import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
+import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 /**
  * A display whose `filter` list takes `jexl:` expressions (the feature,
@@ -23,7 +23,7 @@ import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
  * settings" returns it with the rest, and a write of the expressions keeps
  * the list's other entries.
  */
-export interface ExpressionFilterDisplay extends IAnyStateTreeNode {
+export interface ExpressionFilterDisplay extends IStateTreeNode {
   configuration: AnyConfigurationModel
 }
 

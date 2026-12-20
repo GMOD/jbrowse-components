@@ -62,3 +62,25 @@ test('a field write keeps the other fields', () => {
     { field: 'svSignal', equal: true },
   ])
 })
+
+// No alignments worker computes a `jexl:` entry, so an agent writing one is
+// told what to write instead, and the list is left as it was
+const REFUSAL =
+  "filter: 'jexl:feature.mapq > 20' is a jexl: expression, and this filter computes none: test a field, as { field: 'identity', gte: 0.9 }"
+
+test('applyPlot refuses a jexl: entry in words an agent can act on', () => {
+  const display = createDisplay()
+  expect(() => {
+    display.applyPlot({ filter: ['jexl:feature.mapq > 20'] })
+  }).toThrow(REFUSAL)
+  expect(filterOf(display)).toEqual(WRITTEN)
+})
+
+test('applyConfSettings reports the refusal as the failed key', () => {
+  const display = createDisplay()
+  const report = applyConfSettings(display, {
+    filter: ['jexl:feature.mapq > 20'],
+  })
+  expect(report.failed).toEqual([{ key: 'filter', error: `Error: ${REFUSAL}` }])
+  expect(filterOf(display)).toEqual(WRITTEN)
+})

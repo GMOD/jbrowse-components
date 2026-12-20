@@ -144,13 +144,13 @@ describe('a jexl: entry', () => {
     warn.mockRestore()
   })
 
-  // MST's type check reports a throw in a list's preprocessor as one it
-  // failed to preprocess, so only the value names what was refused
   test('a write refuses one where the list takes none', () => {
     const conf = Display.create({ filter: ['mapq'] })
     expect(() => {
       setConf(conf, 'filter', [EXPRESSION])
-    }).toThrow(EXPRESSION)
+    }).toThrow(
+      "filter: 'jexl:feature.score > 5' is a jexl: expression, and this filter computes none: test a field, as { field: 'identity', gte: 0.9 }",
+    )
     expect(predicatesOf(conf.filter)).toEqual([{ field: 'mapq', equal: true }])
   })
 })
