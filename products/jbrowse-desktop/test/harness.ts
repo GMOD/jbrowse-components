@@ -248,18 +248,16 @@ export async function clickButton(
   await driver.executeScript('arguments[0].click();', button)
 }
 
-// Clear input field using keyboard shortcuts
+// Clears an <input> (every caller passes the input itself). Selects with
+// input.select() rather than Ctrl+A, which is not select-all on macOS, so a
+// retry there appended to the old text. DELETE is still a real keypress, so
+// React's onChange sees the field empty.
 export async function clearInput(
   driver: WebDriver,
   element: any,
 ): Promise<void> {
   await element.click()
-  await driver
-    .actions()
-    .keyDown(Key.CONTROL)
-    .sendKeys('a')
-    .keyUp(Key.CONTROL)
-    .perform()
+  await driver.executeScript('arguments[0].select()', element)
   await driver.actions().sendKeys(Key.DELETE).perform()
 }
 
