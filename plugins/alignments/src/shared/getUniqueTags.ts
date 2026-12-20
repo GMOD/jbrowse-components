@@ -37,14 +37,34 @@ export async function getUniqueTags({
   const { adapterConfig, readPredicates: filter } = self
   const sessionId = getRpcSessionId(self)
   const onTrack = onTrackAssembly(self)
-  return rpcManager.call(sessionId, 'PileupGetGlobalValueForTag', {
-    adapterConfig,
-    tag,
-    filter,
-    byteLimit: self.resolvedByteLimit(),
-    regions: containingLgv(self).staticBlocks.contentBlocks.filter(b =>
+  // One call per genome, since a call renames its regions on one assembly and
+  // refuses a second; a view showing the track on two genomes unions them.
+  const byAssembly = Map.groupBy(
+    containingLgv(self).staticBlocks.contentBlocks.filter(b =>
       onTrack(b.assemblyName),
     ),
-    ...opts,
-  })
+    b => b.assemblyName,
+  )
+  const results = await Promise.all(
+    [...byAssembly.values()].map(regions =>
+      rpcManager.call(sessionId, 'PileupGetGlobalValueForTag', {
+        adapterConfig,
+        tag,
+        filter,
+        byteLimit: self.resolvedByteLimit(),
+        regions,
+        ...opts,
+      }),
+    ),
+  )
+  const values = new Set<string>()
+  for (const result of results) {
+    if (!Array.isArray(result)) {
+      return result
+    }
+    for (const value of result) {
+      values.add(value)
+    }
+  }
+  return [...values]
 }
