@@ -1,5 +1,5 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
-import RpcMethodTypeWithFiltersAndRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithFiltersAndRenameRegions'
+import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 import { measureRegionBytes } from '@jbrowse/core/rpc/byteBudget'
 
 import { processFeaturesToFasta } from '../util/processFeaturesToFasta.ts'
@@ -32,7 +32,7 @@ export interface MafGetSequencesArgs extends BaseMafRpcArgs {
  * before it looked at a feature — 2.3 GB in the worker for a 5 Mb window over
  * HPRC's 464 haplotypes, from a menu item that was offered at every zoom.
  */
-export default class MafGetSequences extends RpcMethodTypeWithFiltersAndRenameRegions<'MafGetSequences'> {
+export default class MafGetSequences extends RpcMethodTypeWithRenameRegions<'MafGetSequences'> {
   name = 'MafGetSequences' as const
 
   async execute(

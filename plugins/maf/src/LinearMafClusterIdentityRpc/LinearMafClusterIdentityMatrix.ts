@@ -1,4 +1,4 @@
-import RpcMethodTypeWithFiltersAndRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithFiltersAndRenameRegions'
+import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 
 import type { BaseMafRpcArgs } from '../types.ts'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
@@ -22,7 +22,7 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
   }
 }
 
-export default class LinearMafClusterIdentityMatrix extends RpcMethodTypeWithFiltersAndRenameRegions<'LinearMafClusterIdentityMatrix'> {
+export default class LinearMafClusterIdentityMatrix extends RpcMethodTypeWithRenameRegions<'LinearMafClusterIdentityMatrix'> {
   name = 'LinearMafClusterIdentityMatrix' as const
 
   async execute(args: RpcExecuteArgs<'LinearMafClusterIdentityMatrix'>) {

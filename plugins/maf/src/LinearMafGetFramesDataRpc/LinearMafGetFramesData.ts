@@ -1,4 +1,4 @@
-import RpcMethodTypeWithFiltersAndRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithFiltersAndRenameRegions'
+import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 
 import type {
   LinearMafGetFramesDataArgs,
@@ -16,7 +16,7 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
   }
 }
 
-export default class LinearMafGetFramesData extends RpcMethodTypeWithFiltersAndRenameRegions<'LinearMafGetFramesData'> {
+export default class LinearMafGetFramesData extends RpcMethodTypeWithRenameRegions<'LinearMafGetFramesData'> {
   name = 'LinearMafGetFramesData' as const
 
   async execute(args: RpcExecuteArgs<'LinearMafGetFramesData'>) {

@@ -1,4 +1,4 @@
-import RpcMethodTypeWithFiltersAndRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithFiltersAndRenameRegions'
+import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 
 import type { LinearMafClusterIdentityMatrixArgs } from './LinearMafClusterIdentityMatrix.ts'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
@@ -19,7 +19,7 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
  * builder behind both, so the tree pasted back describes the rows the auto tab
  * would have produced rather than a second matrix built to different rules.
  */
-export default class LinearMafGetIdentityMatrix extends RpcMethodTypeWithFiltersAndRenameRegions<'LinearMafGetIdentityMatrix'> {
+export default class LinearMafGetIdentityMatrix extends RpcMethodTypeWithRenameRegions<'LinearMafGetIdentityMatrix'> {
   name = 'LinearMafGetIdentityMatrix' as const
 
   async execute(args: RpcExecuteArgs<'LinearMafGetIdentityMatrix'>) {

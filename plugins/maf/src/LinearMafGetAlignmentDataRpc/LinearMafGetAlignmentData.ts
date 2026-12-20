@@ -1,4 +1,4 @@
-import RpcMethodTypeWithFiltersAndRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithFiltersAndRenameRegions'
+import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 
 import type {
   LinearMafGetAlignmentDataArgs,
@@ -19,7 +19,7 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
   }
 }
 
-export default class LinearMafGetAlignmentData extends RpcMethodTypeWithFiltersAndRenameRegions<'LinearMafGetAlignmentData'> {
+export default class LinearMafGetAlignmentData extends RpcMethodTypeWithRenameRegions<'LinearMafGetAlignmentData'> {
   name = 'LinearMafGetAlignmentData' as const
 
   override preload() {

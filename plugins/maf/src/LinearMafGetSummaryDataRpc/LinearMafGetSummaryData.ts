@@ -1,4 +1,4 @@
-import RpcMethodTypeWithFiltersAndRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithFiltersAndRenameRegions'
+import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 
 import type {
   LinearMafGetSummaryDataArgs,
@@ -16,7 +16,7 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
   }
 }
 
-export default class LinearMafGetSummaryData extends RpcMethodTypeWithFiltersAndRenameRegions<'LinearMafGetSummaryData'> {
+export default class LinearMafGetSummaryData extends RpcMethodTypeWithRenameRegions<'LinearMafGetSummaryData'> {
   name = 'LinearMafGetSummaryData' as const
 
   override preload() {
