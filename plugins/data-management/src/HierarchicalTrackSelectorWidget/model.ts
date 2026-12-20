@@ -10,6 +10,7 @@ import {
   localStorageSetJSON,
   notEmpty,
 } from '@jbrowse/core/util'
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
 import { parseSearchQuery, searchMatcher } from '@jbrowse/core/util/searchText'
 import { filterTracks, offeredTracks } from '@jbrowse/core/util/tracks'
 import { ElementId } from '@jbrowse/core/util/types/mst'
@@ -171,20 +172,10 @@ function buildRows(
   return rows
 }
 
-// Binary search: returns the index of the last row that starts at or before
-// `offset`.
+// The index of the last row that starts at or before `offset`, else 0.
 function findRowAtOffset(rows: TreeRow[], offset: number) {
-  let lo = 0
-  let hi = rows.length
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (rows[mid]!.top <= offset) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return Math.max(0, lo - 1)
+  const after = partitionPoint(0, rows.length, i => rows[i]!.top <= offset)
+  return Math.max(0, after - 1)
 }
 
 export type TrackList = 'all' | 'favorites' | 'recent'
