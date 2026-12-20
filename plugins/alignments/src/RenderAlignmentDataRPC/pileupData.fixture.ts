@@ -24,8 +24,8 @@ import type { PileupDataResult, WorkerPileupData } from './types.ts'
  * never carried it failed with `Cannot read properties of undefined`, in a
  * module whose own tests were otherwise green.
  *
- * OPTIONAL fields are deliberately absent. `readChainHasSupp`, `chainNames`,
- * `readClipAtStart` and the rest are what `isChainData` narrows on and what the
+ * OPTIONAL fields are deliberately absent. `readChainHasSupp`, `chainNames`
+ * and the rest are what `isChainData` narrows on and what the
  * `?.  ?? default` readers fall back from, so filling them would quietly switch
  * tests onto the other branch. A fixture that wants chain mode says so.
  *

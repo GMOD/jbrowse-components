@@ -191,6 +191,21 @@ export function makeEmptyAlignmentsResult(
   }
 }
 
+// `makeEmptyPileupData` under a region fixture's fields, its clip array
+// zero-padded to the read count: a fixture that spreads a smaller one
+// (`makeEmptyPileupData`'s is empty) and overrides the reads states no clip for
+// the reads it added, and the clip readers (`clipAt`) index it by read.
+function regionFixtureData(data: Partial<WorkerPileupData>): WorkerPileupData {
+  const full = { ...makeEmptyPileupData(), ...data }
+  const n = full.readPositions.length / 2
+  if (full.readClipAtStart.length >= n) {
+    return full
+  }
+  const readClipAtStart = new Uint32Array(n)
+  readClipAtStart.set(full.readClipAtStart)
+  return { ...full, readClipAtStart }
+}
+
 const TEST_DISPLAY_ID = 'test_track-LinearAlignmentsDisplay'
 
 /**
@@ -565,7 +580,7 @@ export function createTestAlignmentsDisplay({
               key: '',
               label: '',
               ...g,
-              data: { ...makeEmptyPileupData(), ...data },
+              data: regionFixtureData(data),
             })),
           },
           view.displayedRegions[i],
@@ -634,6 +649,7 @@ export function oneReadWithMate(
     readPairOrientations: new Uint8Array([1]),
     ...nextRefsToTable(mateBp === undefined ? [''] : ['ctgA']),
     readNextPositions: new Uint32Array([mateBp ?? 0]),
+    readClipAtStart: new Uint32Array(1),
   }
 }
 
