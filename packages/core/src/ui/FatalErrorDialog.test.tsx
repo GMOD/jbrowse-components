@@ -40,3 +40,16 @@ test('open fatal error dialog in desktop', async () => {
     ),
   ).toBeTruthy()
 })
+
+test('reset confirm shows a caller-supplied description', async () => {
+  const { findByTestId, getByText, queryByText } = render(
+    <FatalErrorDialog
+      error="Hello3"
+      resetDescription={<p>This deletes your autosaved sessions</p>}
+      onFactoryReset={() => {}}
+    />,
+  )
+  fireEvent.click(await findByTestId('fatal-error'))
+  expect(getByText('This deletes your autosaved sessions')).toBeTruthy()
+  expect(queryByText(/restore the default configuration/)).toBeNull()
+})

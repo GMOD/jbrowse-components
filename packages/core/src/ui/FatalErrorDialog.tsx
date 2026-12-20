@@ -18,9 +18,11 @@ const ErrorReport = lazy(() => import('./ErrorReport.tsx'))
 const ResetComponent = observer(function ResetComponent({
   onFactoryReset,
   resetButtonText,
+  resetDescription,
 }: {
   onFactoryReset: () => void
   resetButtonText: string
+  resetDescription?: React.ReactNode
 }) {
   const [dialogOpen, setDialogOpen] = useState(false)
 
@@ -28,7 +30,7 @@ const ResetComponent = observer(function ResetComponent({
     <>
       <Button
         data-testid="fatal-error"
-        color="primary"
+        color="secondary"
         variant="contained"
         onClick={() => {
           setDialogOpen(true)
@@ -42,6 +44,7 @@ const ResetComponent = observer(function ResetComponent({
         }}
         open={dialogOpen}
         onFactoryReset={onFactoryReset}
+        description={resetDescription}
       />
     </>
   )
@@ -52,6 +55,7 @@ const FatalErrorDialog = observer(function FatalErrorDialog({
   error = 'No error message provided',
   onFactoryReset,
   resetButtonText = 'Factory Reset',
+  resetDescription,
   extraActions,
   gitCommit,
 }: {
@@ -59,6 +63,9 @@ const FatalErrorDialog = observer(function FatalErrorDialog({
   error?: unknown
   onFactoryReset: () => void
   resetButtonText?: string
+  // the reset confirmation's body, for a product whose reset discards more
+  // than the default text says
+  resetDescription?: React.ReactNode
   gitCommit?: string
   // recovery offers narrower than a factory reset, which only some products
   // have: Desktop puts "Disable global plugins and reload" here, so a plugin
@@ -83,9 +90,15 @@ const FatalErrorDialog = observer(function FatalErrorDialog({
         </ErrorBoundary>
       </DialogContent>
       <DialogActions>
+        {/* least safe first, so Refresh, the primary action, sits rightmost */}
+        <ResetComponent
+          onFactoryReset={onFactoryReset}
+          resetButtonText={resetButtonText}
+          resetDescription={resetDescription}
+        />
         {extraActions}
         <Button
-          color="secondary"
+          color="primary"
           variant="contained"
           onClick={() => {
             window.location.reload()
@@ -93,10 +106,6 @@ const FatalErrorDialog = observer(function FatalErrorDialog({
         >
           Refresh
         </Button>
-        <ResetComponent
-          onFactoryReset={onFactoryReset}
-          resetButtonText={resetButtonText}
-        />
       </DialogActions>
     </Dialog>
   )
