@@ -189,8 +189,7 @@ function lowered(frame: Frame, content: ContentHeights) {
       ? frame.height -
         2 * (underDialog - (DIALOG_FOOT_PX + DIALOG_GROWTH_PX / 2))
       : 0
-  // even: frames are, and the paper's bottom is a whole pixel
-  const height = Math.max(others, dialogAim)
+  const height = Math.max(others, dialogAim + (dialogAim % 2))
   return `set viewportHeight to ${height}${
     height > others ? ', since the open dialog rises by half of any cut' : ''
   }`
@@ -241,7 +240,7 @@ export interface ViewBox {
   right: number
   top: number
   bottom: number
-  // whether a display in it had not painted yet, or a progress indicator showed
+  // whether a display in it had not painted yet, or a loading indicator showed
   loading?: boolean
 }
 
@@ -281,11 +280,11 @@ export const ARRIVAL_MAX_MS = 8000
 // frame is `arriving`: the beat a launch tour films before it closes the old
 // view or shortens the new one, kept out of `tallest`. A sample inside the
 // frame and unstacked while a launched view is still loading (a display not yet
-// painted, a progress indicator) counts toward `tallest` but settles nothing,
+// painted, a loading indicator) counts toward `tallest` but settles nothing,
 // so the view's growth past the frame once its tracks arrive is still the
 // arrival. Any other sample settles: it counts toward `tallest`, and its views
-// are the ones a later launch is new against; one that settles a launch still
-// stacked or past the frame after ARRIVAL_MAX_MS is confusing. The tour
+// are the ones a later launch is new against; one that settles a launch that
+// still stood stacked or past the frame ARRIVAL_MAX_MS after it is confusing. The tour
 // launched nothing it opens with, so the first sample settles whatever it
 // holds, and a session that opens stacked is confusing.
 //
@@ -295,10 +294,10 @@ export function viewSamples(frameHeight: number) {
   let tallest = 0
   let arriving = 0
   let settled: Set<string> | undefined
-  // when the views first held one the settled sample lacked, and whether
-  // they have stood stacked or past the frame since
+  // when the views first held one the settled sample lacked, and whether the
+  // last sample stood stacked or past the frame
   let launchedAt: number | undefined
-  let stoodOut = false
+  let lastOut = false
   return {
     get tallest() {
       return tallest
@@ -322,28 +321,29 @@ export function viewSamples(frameHeight: number) {
         launchedAt ??= filmedMs
         if (filmedMs - launchedAt <= ARRIVAL_MAX_MS) {
           if (out) {
-            stoodOut = true
+            lastOut = true
             arriving = Math.max(arriving, height)
             return problems
           }
           const loading = boxes.some(box => !known.has(box.id) && box.loading)
           if (loading) {
+            lastOut = false
             tallest = Math.max(tallest, height)
             return problems
           }
         }
       }
       if (
-        stoodOut &&
+        lastOut &&
         launchedAt !== undefined &&
         filmedMs - launchedAt > ARRIVAL_MAX_MS
       ) {
         problems.push(
-          `a launched view had not settled ${ARRIVAL_MAX_MS / 1000}s after its launch`,
+          `a launched view still stood stacked or past the frame ${ARRIVAL_MAX_MS / 1000}s after its launch`,
         )
       }
       launchedAt = undefined
-      stoodOut = false
+      lastOut = false
       settled = new Set(boxes.map(box => box.id))
       tallest = Math.max(tallest, height)
       return problems

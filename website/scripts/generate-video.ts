@@ -337,8 +337,11 @@ async function confusingOnCamera(
 // The session's views as boxes, for the one-view-at-a-time check. Every
 // rendered container counts, on screen or scrolled past the edge, since a stack
 // scrolled to its lower view is still a stack.
-// A view is loading while a display in it has not painted (PENDING_DISPLAYS)
-// or a MUI progress indicator shows in it.
+// What marks a view still loading: a display not yet painted or loading, or a
+// LoadingEllipses (the view's own loading screen included), as
+// @jbrowse/capture's settle wait reads them.
+const VIEW_LOADING = `${PENDING_DISPLAYS}, [data-display-phase="loading"], [data-busy="true"]`
+
 function viewBoxes(page: Page) {
   return page.evaluate(
     pending =>
@@ -354,14 +357,11 @@ function viewBoxes(page: Page) {
             right,
             top,
             bottom,
-            loading:
-              el.querySelector(
-                `${pending}, .MuiCircularProgress-root, .MuiLinearProgress-root`,
-              ) !== null,
+            loading: el.querySelector(pending) !== null,
           } satisfies ViewBox
         },
       ),
-    PENDING_DISPLAYS,
+    VIEW_LOADING,
   )
 }
 

@@ -384,7 +384,7 @@ test('a view with no box does not count', () => {
 const alone = [box(0, 1920, 50, 500, 'genome')]
 const launched = [...alone, box(0, 1920, 510, 1400, 'launched')]
 const LAUNCHED_VIEW_PAST_BOUND =
-  'a launched view had not settled 8s after its launch'
+  'a launched view still stood stacked or past the frame 8s after its launch'
 
 test('a launched view arriving under its source is kept out of tallest', () => {
   const views = viewSamples(960)
@@ -449,6 +449,33 @@ test('a launched view that arrives painted inside the frame settles, so a later 
   views.add(beside(900), 900, 8000)
   expect(views.tallest).toBe(1300)
   expect(views.arriving).toBe(0)
+})
+
+test('a launched view that stood out for a beat, then loaded inside the frame past its bound, settles unflagged', () => {
+  const views = viewSamples(1080)
+  const a = box(0, 1920, 50, 400, 'a')
+  const b = (loading: boolean) => ({
+    ...box(0, 1920, 410, 1000, 'b'),
+    loading,
+  })
+  views.add([a], 400, 0)
+  views.add([a, b(true)], 1000, 1000)
+  views.add(
+    [
+      { ...box(0, 960, 50, 400, 'a') },
+      { ...box(962, 1920, 50, 700, 'b'), loading: true },
+    ],
+    700,
+    2000,
+  )
+  expect(
+    views.add(
+      [box(0, 960, 50, 400, 'a'), box(962, 1920, 50, 700, 'b')],
+      700,
+      2000 + ARRIVAL_MAX_MS,
+    ),
+  ).toEqual([])
+  expect(views.tallest).toBe(700)
 })
 
 test('a launched view still loading past its bound settles', () => {
