@@ -2,7 +2,7 @@ import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeature
 import { measureRegionBytes } from '@jbrowse/core/rpc/byteBudget'
 import { withProgress } from '@jbrowse/core/util'
 import { unreadRecordFields } from '@jbrowse/core/util/fieldPredicate'
-import { rpcResult } from '@jbrowse/core/util/librpc'
+import { rpcResult, transferableBuffers } from '@jbrowse/core/util/librpc'
 import {
   featuresPerPx,
   overDensityBudget,
@@ -338,22 +338,19 @@ export async function executeVariantCellData(args: {
     return result
   }
   const { value } = result
-  // A Set, not a list: a variant spanning two regions ships in both, sharing
-  // one `genotypeCodes` array, and handing the same buffer to postMessage
-  // twice is a structured-clone error.
-  const transferables = new Set<ArrayBufferLike>()
-  for (const data of Object.values(value.perRegionCellData)) {
-    for (const info of data.featureInfo) {
-      transferables.add(info.genotypeCodes.buffer)
-    }
-    transferables.add(data.cellRowIndices.buffer)
-    transferables.add(data.cellColors.buffer)
-    transferables.add(data.cellAltDosage.buffer)
-    transferables.add(data.cellFeatureIndices.buffer)
-    transferables.add(data.featureIndexData)
-    transferables.add(data.featurePositions.buffer)
-    transferables.add(data.featureColorValues.buffer)
-    transferables.add(data.featureCategories.buffer)
-  }
-  return rpcResult(value, [...transferables])
+  const regionData = Object.values(value.perRegionCellData)
+  // A variant's `genotypeCodes` is read by name rather than by handing each
+  // featureInfo to transferableBuffers: there is one per variant, unbounded
+  // under a forced load, and spread as call arguments that many holders throw
+  // a RangeError past about 150k. A Set because a variant spanning two regions
+  // ships one array in both, and postMessage rejects a repeated buffer.
+  const genotypeCodes = new Set(
+    regionData.flatMap(data =>
+      data.featureInfo.map(i => i.genotypeCodes.buffer),
+    ),
+  )
+  return rpcResult(value, [
+    ...transferableBuffers(...regionData),
+    ...genotypeCodes,
+  ])
 }
