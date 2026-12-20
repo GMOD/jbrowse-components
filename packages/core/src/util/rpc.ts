@@ -49,8 +49,7 @@ export function unwrapRpcResult<T>(value: T) {
  *
  * Deduped because several fields can view one allocation, and postMessage
  * rejects a list that repeats a buffer: wiggle's `processFeaturesFromArrays`
- * aliases min and max onto the scores where no feature is a summary, and a
- * variant spanning two regions ships one `genotypeCodes` in both. A
+ * aliases min and max onto the scores where no feature is a summary. A
  * `SharedArrayBuffer` is left out, since it can only be cloned.
  *
  * Transferring MOVES the buffer. Every one a holder reaches must be allocated

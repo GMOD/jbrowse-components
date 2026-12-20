@@ -62,7 +62,7 @@ render state rather than a new mechanism.
   carries only what it wrote.
 - **A layer has its own steps.** `LayerRequest.transform` runs after the
   request's shared `transform`, so one fetch serves a binned layer and a raw
-  one. The mark display sends its `jexlFilters` as the shared steps and each
+  one. The mark display sends its `filter` list as the shared steps and each
   mark's `transform` slot as the layer's.
 - **A mark declares the zoom range it draws in**: `minBpPerPx` and
   `maxBpPerPx` on the `marks` entry, 0 for no bound, checked by

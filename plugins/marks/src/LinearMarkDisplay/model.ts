@@ -319,7 +319,8 @@ export function stateModelFactory(
          * step, `jexl:` expressions included, less the fields
          * `joinedPlotFields` names: a reader that fetches without
          * `adapterOptions` (the breakpoint overlay) finds them missing, and
-         * would drop every record.
+         * would drop every record. A `jexl:` entry that reads a joined field
+         * still goes through, and drops every breakend the same way.
          */
         get filters(): FieldPredicate[] {
           const { numeric, categorical } = self.joinedPlotFields

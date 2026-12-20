@@ -182,8 +182,8 @@ Publish the hit as `hoveredFeature`, `BaseDisplay`'s hook.
 The comparative displays (linear synteny, MultiWay, dotplot) keep their own hover
 and click state: their view picks one hit across many displays, and each resolves
 a different stored key (an instance index, an adapter id, a `RibbonRef`), so a
-shared interaction-state mixin would hold only the shader's 1-based `+1`. It was
-declined on 2026-12-20, after 2539d19e0e fixed the two bugs that motivated it.
+shared interaction-state mixin would hold only the shader's 1-based `+1`, so one
+was declined.
 
 ## Data fetching pipeline
 

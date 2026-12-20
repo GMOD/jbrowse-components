@@ -1030,6 +1030,9 @@ names what to use instead.
   override idempotent.
 - **`@jbrowse/core/data_adapters/dataAdapterCache` is served by the host**, so a
   plugin built against v5 that imports it error-pages on an older host.
+- **`transferableBuffers` takes its holders as one array**
+  (`transferableBuffers([a, b])`), so a call written against a release
+  candidate as `transferableBuffers(a, b)` throws "not iterable".
 - **The variant display's `renderingMode` is `unit`**, and `setPhasedMode` is
   gone: use `display.unit` (`'sample' | 'haplotype'`) and `setUnit`.
 - **LD's `ldMetric` / `setLDMetric` are `colorField` / `colorByField`**, and a
