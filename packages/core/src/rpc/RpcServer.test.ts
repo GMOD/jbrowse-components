@@ -111,8 +111,7 @@ describe('RpcServer.handler()', () => {
   // The report is only useful if it survives the trip: it is built in `reply`'s
   // catch, has to go through serializeError, and is what a display's error
   // banner ends up showing. jsdom's postMessage does not police transfer lists,
-  // so the throw is staged — the browser's own check, and the wording this keys
-  // on, are pinned by the transfer-list-diagnostics browser suite instead.
+  // so the throw is staged; explainTransferError's own suite posts for real.
   test('a failed post names the offending transferable in the error it sends', async () => {
     const original = (globalThis as any).postMessage
     const sent: unknown[] = []
@@ -144,7 +143,7 @@ describe('RpcServer.handler()', () => {
     const { name, message } = (sent[0] as any).error
     expect(name).toBe('DataCloneError')
     expect(message).toContain('already detached')
-    expect(message).toContain('index 1 is instanceData.dead')
+    expect(message).toContain('index 1 is detached, at instanceData.dead')
     ;(globalThis as any).postMessage = original
   })
 

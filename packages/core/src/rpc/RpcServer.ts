@@ -233,9 +233,8 @@ export default class RpcServer {
     try {
       this.post({ uid, data: value }, transferables)
     } catch (e) {
-      // postMessage blames a transfer-list entry by index alone, into a list
-      // assembled by hand here in the worker — so name the method and the field
-      // before the error leaves. The method is not otherwise recoverable: the
+      // postMessage names a bad transfer-list entry by index at best, never by
+      // field — so name the method and the field before the error leaves. The method is not otherwise recoverable: the
       // throw happens in a `.then`, so the stack is `post`/`reply` and nothing
       // above them. See explainTransferError; it only runs here.
       this.throw(

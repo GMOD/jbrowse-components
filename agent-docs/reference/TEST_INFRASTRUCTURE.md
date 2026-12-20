@@ -20,9 +20,8 @@ cross-backend gate.
 ### WebGPU
 
 - **A webgpu run is the Firefox run, so some tests fail in it that have nothing
-  to do with rendering**: SVG Export (the download behavior only CDP sets),
-  FetchCancellation (`page.createCDPSession()` is Chrome-only) and
-  TransferListDiagnostics (reads Chrome's `DataCloneError` wording). Read the
+  to do with rendering**: SVG Export (the download behavior only CDP sets)
+  and FetchCancellation (`page.createCDPSession()` is Chrome-only). Read the
   names before chasing any. None are goldens, so `--update-snapshots` leaves
   them alone.
 - **WebGPU is verifiable here**: `runner.ts --backend=webgpu` runs on Firefox

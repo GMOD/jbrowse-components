@@ -1,25 +1,16 @@
-// `postMessage` addresses a bad transfer-list entry by index and nothing else.
-// Measured in a real worker (Chrome 152), which is where these are read:
+// `postMessage` names a bad transfer-list entry by index at best, and in no
+// two runtimes the same way. Measured:
 //
-//   ArrayBuffer at index 19 is already detached.
-//   ArrayBuffer at index 2 is a duplicate of an earlier ArrayBuffer.
-//   Value at index 0 does not have a transferable type.
+//   Chrome 152  ArrayBuffer at index 19 is already detached.
+//               ArrayBuffer at index 2 is a duplicate of an earlier ArrayBuffer.
+//   Node 24     Cannot transfer object of unsupported type.  (detached entry)
+//               An ArrayBuffer is detached and could not be cloned.  (field)
 //
-// Node (and so the jest suites) words it without an index at all, measured:
-//
-//   Cannot transfer object of unsupported type.      (a detached list entry)
-//   An ArrayBuffer is detached and could not be cloned.   (a detached field)
-//
-// So with no index, a detached buffer is looked for directly (see
-// explainDetached), the one cause worth naming without the browser's help.
-//
-// Chrome names the CAUSE, in its own words, and separates the three. What it
-// never names is the FIELD — and the list is assembled by hand at each call
-// site, so acting on "index 19" means re-deriving that list's layout from
-// source. The synteny list's layout moves with the track's attribute-channel
-// count, so that answer is not even stable across tracks. Supplying the field
-// is the whole job here; do not re-derive the cause, which is already in the
-// sentence this appends to.
+// and Firefox says "could not be cloned" for a duplicate. None names the FIELD,
+// and acting on "index 19" means re-deriving the list's layout from source,
+// which for synteny moves with the track's attribute-channel count. So the
+// message is not parsed at all: the defect is read off the transfer list and
+// the payload themselves, and each is named by field.
 //
 // Only runs on the error path.
 
@@ -126,13 +117,15 @@ export function bufferPaths(value: unknown) {
 }
 
 /**
- * The error to send when `postMessage` rejects a reply, with the transfer-list
- * entry it blamed named by field.
+ * The error to send when `postMessage` rejects a reply, with what is wrong in
+ * its transfer list named by field: an entry that repeats an earlier one, a
+ * view or SharedArrayBuffer where a buffer belongs, a detached buffer whether
+ * the list or only the payload carries it.
  *
- * Returns the original error untouched when the message addresses no index: an
- * unserializable payload ("() => {} could not be cloned") reports that way and
- * has nothing to do with the transfer list, so a report about transfers would
- * point at the wrong thing entirely.
+ * Returns the original error untouched when neither shows a defect: an
+ * unserializable payload ("() => {} could not be cloned") has nothing to do
+ * with the transfer list, so a report about transfers would point at the
+ * wrong thing entirely.
  */
 export function explainTransferError(
   error: unknown,
@@ -143,74 +136,53 @@ export function explainTransferError(
   if (!(error instanceof Error)) {
     return error
   }
-  const index = Number(/ at index (\d+)/.exec(error.message)?.[1])
-  const entry = transferables[index]
-  if (entry === undefined) {
-    return explainDetached(error, value, transferables, method)
-  }
-
   const paths = bufferPaths(value)
-  const fields = (
-    entry instanceof ArrayBuffer ? paths.get(entry) : undefined
-  )?.join(', ')
-  // A buffer the walk cannot reach is reported with the two counts, because
-  // together they say which of the two things went wrong: "n-1 of n" means the
-  // list names a buffer the result does not carry — the transfer is giving away
-  // something the worker still owns, which is a bug in the list and not in the
-  // walk. A low count means the payload is a shape this walk does not cover, and
-  // the layout has to come from source after all.
-  const reachable = transferables.filter(
-    t => t instanceof ArrayBuffer && paths.has(t),
-  ).length
-  const at =
-    fields ??
-    `not in the payload (${reachable} of ${transferables.length} entries are)`
-  const first = transferables.indexOf(entry)
-  const detail =
-    first < index
-      ? `index ${index} repeats index ${first} — one allocation, reached by ${at}`
-      : `index ${index} is ${at}`
+  // a list entry the payload does not carry gives away something the worker
+  // still owns, which is a bug in the list rather than the payload
+  const fieldsOf = (entry: unknown) => {
+    const fields = paths.get(entry as ArrayBufferLike)
+    return fields ? `at ${fields.join(', ')}` : 'not in the payload'
+  }
 
-  return annotate(error, detail, method)
+  const defects: string[] = []
+  // a Map rather than indexOf per entry: a variant reply lists a buffer per
+  // variant, and the quadratic scan would stall the error itself
+  const firstIndex = new Map<Transferable, number>()
+  for (const [i, entry] of transferables.entries()) {
+    const first = firstIndex.get(entry)
+    if (first !== undefined) {
+      defects.push(
+        `index ${i} repeats index ${first}, one allocation ${fieldsOf(entry)}`,
+      )
+      continue
+    }
+    firstIndex.set(entry, i)
+    if (ArrayBuffer.isView(entry)) {
+      defects.push(`index ${i} is a view, where its .buffer belongs`)
+    } else if (entry instanceof SharedArrayBuffer) {
+      defects.push(`index ${i} is a SharedArrayBuffer, which only clones`)
+    } else if (entry instanceof ArrayBuffer && isDetached(entry)) {
+      defects.push(`index ${i} is detached, ${fieldsOf(entry)}`)
+    }
+  }
+  for (const [buffer, fields] of paths) {
+    if (!firstIndex.has(buffer as ArrayBuffer) && isDetached(buffer)) {
+      defects.push(`${fields.join(', ')} carries a detached buffer`)
+    }
+  }
+  if (defects.length === 0) {
+    return error
+  }
+  const advice = defects.some(d => d.includes('detached'))
+    ? '; a detached buffer was held across calls and moved by an earlier reply, so allocate it per call'
+    : ''
+  return annotate(error, `${defects.join('; ')}${advice}`, method)
 }
 
-// `detached` is ES2024, in every browser JBrowse supports; without it a zero
-// length is the best guess, and on this path a wrong guess costs one sentence.
+// `detached` is ES2024, which every supported runtime has (Node 24, Electron,
+// current browsers); a SharedArrayBuffer has none and is never detached
 function isDetached(buffer: ArrayBufferLike) {
-  return 'detached' in buffer
-    ? (buffer as { detached: boolean }).detached
-    : buffer.byteLength === 0
-}
-
-// For a message with no index: name every field carrying a detached buffer,
-// whether the list names it or only the payload does. A detached buffer in a
-// reply is one the worker kept across calls (a cache, a module-level empty),
-// which an earlier reply moved. Anything else, such as an unserializable
-// payload ("() => {} could not be cloned"), has nothing to do with the
-// transfer list, and gets the original error back untouched.
-function explainDetached(
-  error: Error,
-  value: unknown,
-  transferables: readonly Transferable[],
-  method?: string,
-) {
-  const listsOne = transferables.some(
-    t => t instanceof ArrayBuffer && isDetached(t),
-  )
-  if (!listsOne && !/detached/i.test(error.message)) {
-    return error
-  }
-  const fields = [...bufferPaths(value)]
-    .filter(([buffer]) => isDetached(buffer))
-    .flatMap(([, paths]) => paths)
-  if (fields.length === 0) {
-    return error
-  }
-  return annotate(
-    error,
-    `${fields.join(', ')} carr${fields.length === 1 ? 'ies' : 'y'} an already-detached buffer: one held across calls and moved by an earlier reply; allocate it per call`,
-    method,
-  )
+  return (buffer as { detached?: boolean }).detached === true
 }
 
 function annotate(error: Error, detail: string, method?: string) {
