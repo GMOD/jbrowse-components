@@ -623,10 +623,8 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
           lowest = { bottom, isDialog }
         }
         if (isDialog && rect.height > 0) {
-          const past = el.scrollHeight - el.clientHeight
-          if (past > 1) {
-            scrolls = Math.max(scrolls, past)
-          }
+          // raw: video-frame-rules.ts decides what counts (dialogScrolls)
+          scrolls = Math.max(scrolls, el.scrollHeight - el.clientHeight)
         }
       }
       return { ...lowest, scrolls }
@@ -802,7 +800,7 @@ async function film(page: Page, spec: VideoSpec, stem: string) {
             ? `, ${overlay.isDialog ? 'a dialog' : 'a menu or popover'} to ${overlay.bottom}px`
             : ''
         }${
-          dialogScroll > 0
+          dialogScroll > 1
             ? `, the dialog scrolling ${dialogScroll}px inside its paper`
             : ''
         }${

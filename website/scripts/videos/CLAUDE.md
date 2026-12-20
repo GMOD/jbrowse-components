@@ -5,9 +5,9 @@ What a clip is for: `agent-docs/reference/WEBSITE_WRITING.md` §"Videos".
 - Set only a spec's height: the tallest state in the run's FRAMES report plus
   the 100 px caption strip, at most 1080. The run fails a frame that cuts the
   views off, or that has more than 140 px under its tallest view, drawer or menu
-  (`video-frame-rules.ts`). A dialog is centred above the strip: its paper gets
-  the frame less 164 px, so at least 132 px stays under it and 172 is allowed,
-  and a dialog that scrolls inside its paper fails the run.
+  (`video-frame-rules.ts`). A dialog is centred above the strip and its paper
+  gets the frame less 164 px, so a frame holds a P px dialog from P + 164 to P +
+  244 px; a dialog that scrolls inside its paper fails the run.
 - **One view on screen at the payoff**, or side-by-side panes; the run fails two
   views stacked in one column there, and a session that opens stacked. A
   launched view may stand under or beside the one it came from, stacked or past

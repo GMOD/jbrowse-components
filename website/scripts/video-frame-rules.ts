@@ -13,7 +13,13 @@ const CAPTION_STRIP_PX = 100
 // The overlay pads MUI's dialog container by the strip (injectOverlay), and MUI
 // keeps a paper 32px off the container's edges, so a centred paper is capped at
 // the frame less 164px and stops at least this far off the frame's foot.
-export const DIALOG_FOOT_PX = CAPTION_STRIP_PX + 32
+const DIALOG_FOOT_PX = CAPTION_STRIP_PX + 32
+
+// What the advice leaves a dialog to grow by on the next run, where wrapped
+// text or a row of data can add a few pixels: a frame that held the paper with
+// none to spare fails the next take. A centred paper this much taller rises
+// half as much toward the foot.
+const DIALOG_GROWTH_PX = 8
 
 // Blank past the least a frame can leave and this much slack is a frame sized
 // for a state the tour never reaches: a clip that is mostly page background.
@@ -49,7 +55,8 @@ export interface ContentHeights {
   // or shortened the new one: held only to ARRIVAL_MAX_MS (viewSamples). Not
   // part of `tallest`.
   arriving: number
-  // The most an open dialog ran past its paper. A JBrowse dialog's body is a
+  // The most an open dialog ran past its paper, as measured: a pixel of it is
+  // the rounding of the paper's box, and only more fails (dialogScrolls). A JBrowse dialog's body is a
   // block (Dialog.tsx), so one too tall for its capped paper scrolls in the
   // paper, its footer out of sight. A list or a DialogContent scrolling inside
   // a paper that fits is not counted.
@@ -108,19 +115,26 @@ export function cutOffProblem(frame: Frame, content: ContentHeights) {
   }`
 }
 
+// Whether an open dialog ran past its paper by more than the rounding of its box.
+export const dialogScrolls = (content: ContentHeights) =>
+  content.dialogScroll > 1
+
 // A dialog squeezed by the frame, which hides its own footer as a cut-off view
 // hides its rows: the paper is capped at the frame less 164px, so a frame the
-// overflow taller holds it whole.
+// overflow taller holds it whole, if the dialog's body has a height of its own.
+// A body sized to the window grows with the frame and keeps its overflow, which
+// no frame fixes: the advice says "at least" and names that case.
 export function dialogScrollProblem(frame: Frame, content: ContentHeights) {
-  const over = content.dialogScroll
-  if (over <= 0) {
+  if (!dialogScrolls(content)) {
     return undefined
   }
-  const height = frame.height + over + ((frame.height + over) % 2)
+  const over = content.dialogScroll
+  const raised = frame.height + over + DIALOG_GROWTH_PX
+  const height = raised + (raised % 2)
   return `the dialog scrolls ${over}px inside its paper; ${
     height > VIDEO_MAX_HEIGHT
       ? `it needs a ${height}px frame, taller than the ${VIDEO_MAX_HEIGHT}px cap allows, so shorten it`
-      : `raise viewportHeight by ${height - frame.height} (to ${height})`
+      : `raise viewportHeight by at least ${height - frame.height} (to ${height}); if a taller frame leaves the same overflow, the dialog is sized to the window: fix the dialog`
   }`
 }
 
@@ -128,34 +142,40 @@ export function dialogScrollProblem(frame: Frame, content: ContentHeights) {
 const besideDialog = (frame: Frame, content: ContentHeights) =>
   Math.max(viewsHeight(content), Math.min(content.drawer, frame.height))
 
-// Whether the lowest thing in the frame was a centred dialog's paper.
+// Whether the lowest thing in the frame was a dialog's paper. The allowance and
+// the advice that follow assume MUI's centred paper, the only kind JBrowse
+// opens; a paper anchored to the top would rise by the whole cut.
 const dialogFills = (frame: Frame, content: ContentHeights) =>
   content.overlayIsDialog &&
   Math.min(content.overlay, frame.height) > besideDialog(frame, content)
 
 // The blank a frame may leave under what it filled.
-export const blankAllowed = (frame: Frame, content: ContentHeights) =>
+const blankAllowed = (frame: Frame, content: ContentHeights) =>
   dialogFills(frame, content) ? DIALOG_BLANK_MAX_PX : BLANK_MAX_PX
 
 // The frame that leaves the least blank under what the tour filled: the caption
-// strip, or DIALOG_FOOT_PX under a centred dialog. A centred dialog's bottom
-// rises by half of any cut, so there the cut is twice the excess, down to no
-// lower than the views and the drawer need.
+// strip, or under a centred dialog DIALOG_FOOT_PX and half of DIALOG_GROWTH_PX,
+// so the paper has that growth to spare. A centred dialog's bottom rises by
+// half of any cut, so there the cut is twice the excess, down to no lower than
+// the views and the drawer need.
 function lowered(frame: Frame, content: ContentHeights) {
   return dialogFills(frame, content)
     ? `set viewportHeight to ${Math.max(
-        frame.height - 2 * (blankUnder(frame, content) - DIALOG_FOOT_PX),
+        frame.height -
+          2 *
+            (blankUnder(frame, content) -
+              (DIALOG_FOOT_PX + DIALOG_GROWTH_PX / 2)),
         suggestedHeight(besideDialog(frame, content)),
       )}, since the dialog that fills it rises by half of any cut`
     : `set viewportHeight to ${suggestedHeight(filledHeight(frame, content))}`
 }
 
-// Not judged when no settled sample held a view (`tallest` is 0): the frame has
-// no state of the views to be measured against.
+// Not judged when no sample the frame is held to held a view: it has no state
+// of the views to be measured against.
 export function blankProblem(frame: Frame, content: ContentHeights) {
   const blank = blankUnder(frame, content)
   const allowed = blankAllowed(frame, content)
-  return content.tallest > 0 && blank > allowed
+  return viewsHeight(content) > 0 && blank > allowed
     ? `${blank}px of page background under the tallest state, past the ${allowed}px allowed${
         allowed === DIALOG_BLANK_MAX_PX ? ' under a centred dialog' : ''
       }; ${lowered(frame, content)}`
@@ -172,7 +192,7 @@ export const CAPTION_CLEAR_PX = 70
 // fails on its own.
 export function captionOverViews(frame: Frame, content: ContentHeights) {
   const room = frame.height - viewsHeight(content)
-  return content.tallest > 0 && room >= 0 && room < CAPTION_CLEAR_PX
+  return viewsHeight(content) > 0 && room >= 0 && room < CAPTION_CLEAR_PX
     ? room
     : undefined
 }

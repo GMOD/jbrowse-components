@@ -23,6 +23,7 @@ import {
   cutOff,
   cutOffProblem,
   dialogScrollProblem,
+  dialogScrolls,
   suggestedHeight,
   viewsHeight,
 } from './video-frame-rules.ts'
@@ -107,7 +108,7 @@ function printFrames() {
             ? `, ${content.overlayIsDialog ? 'dialog' : 'menu or popover'} to ${content.overlay}px`
             : ''
         }${
-          content.dialogScroll > 0
+          dialogScrolls(content)
             ? `, dialog scrolled ${content.dialogScroll}px in its paper`
             : ''
         }${
@@ -137,7 +138,7 @@ export function printVideoSummary(failures: string[]) {
     )
   }
   const squeezed = filmed
-    .filter(({ content }) => content.dialogScroll > 0)
+    .filter(({ content }) => dialogScrolls(content))
     .sort((a, b) => b.content.dialogScroll - a.content.dialogScroll)
   if (squeezed.length > 0) {
     printReport(
