@@ -1,3 +1,5 @@
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
+
 import type { GenomicColumns } from './binning.ts'
 
 /**
@@ -32,17 +34,7 @@ export function firstBlockEndingAfter(
   blocks: readonly { endBp: number }[],
   bp: number,
 ) {
-  let lo = 0
-  let hi = blocks.length
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (blocks[mid]!.endBp <= bp) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return lo
+  return partitionPoint(0, blocks.length, i => blocks[i]!.endBp <= bp)
 }
 
 /**

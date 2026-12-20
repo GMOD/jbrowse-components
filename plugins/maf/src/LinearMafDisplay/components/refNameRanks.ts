@@ -1,3 +1,4 @@
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
 import { keyNames } from '@jbrowse/core/util/categoricalField'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 
@@ -172,16 +173,7 @@ export function encodeRefNameRankSpans(
 }
 
 function rowAt(rows: readonly MafAlignedRow[], rowIndex: number) {
-  let lo = 0
-  let hi = rows.length
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (rows[mid]!.rowIndex < rowIndex) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
+  const lo = partitionPoint(0, rows.length, i => rows[i]!.rowIndex < rowIndex)
   let found: MafAlignedRow | undefined
   for (let i = lo; rows[i]?.rowIndex === rowIndex; i++) {
     found = rows[i]

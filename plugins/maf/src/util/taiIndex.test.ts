@@ -1,5 +1,4 @@
 import {
-  lowerBound,
   makeRefNameFilter,
   nextRefNameFirstEntry,
   parseTaiIndex,
@@ -191,26 +190,6 @@ describe('makeRefNameFilter', () => {
     const source = 'hg38.CM000663.2'
     const [key] = parseTaiIndex(`${source}\t0\t0\n`).keys()
     expect(makeRefNameFilter(key!)(source)).toBe(true)
-  })
-})
-
-describe('lowerBound', () => {
-  const arr = records(0, 100, 200, 300)
-  const key = (r: ByteRange) => r.start
-
-  test('returns first index with key >= target', () => {
-    expect(lowerBound(arr, 0, key)).toBe(0)
-    expect(lowerBound(arr, 1, key)).toBe(1)
-    expect(lowerBound(arr, 100, key)).toBe(1)
-    expect(lowerBound(arr, 250, key)).toBe(3)
-  })
-
-  test('returns length when target is past the end', () => {
-    expect(lowerBound(arr, 9999, key)).toBe(4)
-  })
-
-  test('returns 0 on empty array', () => {
-    expect(lowerBound([], 5, key)).toBe(0)
   })
 })
 

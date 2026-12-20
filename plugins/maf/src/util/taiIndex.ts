@@ -1,3 +1,5 @@
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
+
 import { parseAssemblyAndRefName } from './parseAssemblyName.ts'
 
 export interface VirtualOffset {
@@ -124,27 +126,6 @@ export function parseTaiIndex(text: string): IndexData {
 }
 
 /**
- * Binary search to find the index of the first element >= target
- */
-export function lowerBound<T>(
-  arr: T[],
-  target: number,
-  getKey: (item: T) => number,
-) {
-  let lo = 0
-  let hi = arr.length
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (getKey(arr[mid]!) < target) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return lo
-}
-
-/**
  * The index entries bracketing a query `[queryStart, queryEnd)`. The `.tai` is
  * sparse, so `firstEntry` is the one before the first entry at or past
  * `queryStart` (clamped to 0), and `nextEntry` is the first entry at or past
@@ -158,9 +139,10 @@ export function selectIndexEntries(
   queryStart: number,
   queryEnd: number,
 ) {
-  const getKey = (r: ByteRange) => r.start
-  const startIdx = lowerBound(records, queryStart, getKey)
-  const endIdx = lowerBound(records, queryEnd, getKey)
+  const firstAtOrPast = (bp: number) =>
+    partitionPoint(0, records.length, i => records[i]!.start < bp)
+  const startIdx = firstAtOrPast(queryStart)
+  const endIdx = firstAtOrPast(queryEnd)
   return {
     firstEntry: records[Math.max(startIdx - 1, 0)],
     nextEntry: records[endIdx],

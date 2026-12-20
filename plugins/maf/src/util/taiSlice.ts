@@ -1,9 +1,10 @@
 import { scanBgzfBlocks, unzip } from '@gmod/bgzf-filehandle'
 import { getFileName, updateStatus } from '@jbrowse/core/util'
+import { upperBound } from '@jbrowse/core/util/binarySearch'
 import { openLocation } from '@jbrowse/core/util/io'
 
 import { NEWLINE, byteOffsetsOf } from './taiBlocks.ts'
-import { lowerBound, parseTaiIndex, queryBlockSpan } from './taiIndex.ts'
+import { parseTaiIndex, queryBlockSpan } from './taiIndex.ts'
 
 import type { ByteRange, IndexData } from './taiIndex.ts'
 import type { BgzfBlockInfo } from '@gmod/bgzf-filehandle'
@@ -194,7 +195,7 @@ function virtualOffsetIds(
 ) {
   return (offset: number) => {
     const at = sliceStart + offset
-    const i = lowerBound(starts, at + 1, start => start) - 1
+    const i = upperBound(starts, at) - 1
     const block = blocks[i]
     return block
       ? `${block.filePosition}-${at - starts[i]!}`
