@@ -44,6 +44,74 @@ export interface ConsensusRecord {
   variants: ConsensusVariant[]
 }
 
+export interface AgentConsensusRequest extends Partial<
+  Omit<ConsensusRequest, 'regions'>
+> {
+  regions?: {
+    assemblyName?: string
+    refName: string
+    start: number
+    end: number
+  }[]
+}
+
+const REQUEST_KEYS = [
+  'regions',
+  'minDepth',
+  'callFract',
+  'hetFract',
+  'includeInsertions',
+  'excludeSecondary',
+  'signal',
+  'statusCallback',
+]
+
+export async function resolveConsensusRequest(
+  display: IStateTreeNode,
+  view: {
+    initialized: boolean
+    visibleRegions: Region[]
+    assemblyNames: string[]
+  },
+  request: AgentConsensusRequest,
+): Promise<ConsensusRequest> {
+  const unknown = Object.keys(request).filter(k => !REQUEST_KEYS.includes(k))
+  if (unknown.length) {
+    throw new Error(
+      `fetchConsensus takes no ${unknown.join(', ')}; it takes ${REQUEST_KEYS.join(', ')}`,
+    )
+  }
+  const asked = request.regions ?? (view.initialized ? view.visibleRegions : [])
+  if (!asked.length) {
+    throw new Error('No region on screen — pass regions')
+  }
+  const { assemblyManager } = getSession(display)
+  const regions = await Promise.all(
+    asked.map(async r => {
+      const name = r.assemblyName ?? view.assemblyNames[0]
+      const assembly = name
+        ? await assemblyManager.waitForAssembly(name)
+        : undefined
+      if (!assembly) {
+        throw new Error(`Assembly "${name}" could not be loaded`)
+      }
+      const refName = assembly.getCanonicalRefName2(r.refName)
+      if (!assembly.isValidRefName(refName)) {
+        throw new Error(`"${r.refName}" is not a sequence in ${assembly.name}`)
+      }
+      const start = Math.floor(r.start)
+      const end = Math.ceil(r.end)
+      if (!(start < end)) {
+        throw new Error(
+          `Region ${r.refName}:${r.start}-${r.end} is empty or reversed; start must be below end`,
+        )
+      }
+      return { assemblyName: assembly.name, refName, start, end }
+    }),
+  )
+  return { ...request, regions }
+}
+
 export function consensusTooLargeMessage(totalBp: number) {
   return `Region (${toLocale(totalBp)}bp) is too large for a consensus; use up to ${toLocale(MAX_CONSENSUS_BP)}bp.`
 }

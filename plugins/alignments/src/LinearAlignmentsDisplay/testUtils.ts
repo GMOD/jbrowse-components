@@ -412,12 +412,14 @@ export function createRpcTestEnvironment({
     Promise.resolve(makeEmptyAlignmentsResult()),
   )
   const asm = {
+    name: 'volvox',
     initialized: true,
     regions: [
       { refName: 'ctgA', start: 0, end: 10_000_000, assemblyName: 'volvox' },
     ],
     getCanonicalRefName: (refName: string) => refName,
     getCanonicalRefName2: (refName: string) => refName,
+    isValidRefName: (refName: string) => refName === 'ctgA',
     getGeneticCodeId: () => undefined,
     configuration: { sequence: undefined },
   }

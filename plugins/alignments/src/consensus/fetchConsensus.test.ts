@@ -113,3 +113,54 @@ test('answers FASTA, VCF and records', async () => {
     },
   ])
 })
+
+test('a region without assemblyName gets the view assembly, whole bases', async () => {
+  const { display, consensusCalls } = setup()
+  await display.fetchConsensus({
+    regions: [{ refName: 'ctgA', start: 0.4, end: 99.2 }],
+  })
+  expect(consensusCalls()[0]!.regions).toEqual([
+    { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 100 },
+  ])
+})
+
+test('an alias refName is made canonical', async () => {
+  const { display, session, consensusCalls } = setup()
+  const asm = session.assemblyManager.get('volvox') as unknown as {
+    getCanonicalRefName2: (refName: string) => string
+  }
+  asm.getCanonicalRefName2 = refName => (refName === 'A' ? 'ctgA' : refName)
+  await display.fetchConsensus({
+    regions: [{ refName: 'A', start: 0, end: 100 }],
+  })
+  expect(consensusCalls()[0]!.regions).toEqual([
+    { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 100 },
+  ])
+})
+
+test.each([
+  ['an unknown refName', { refName: 'ctgZ', start: 0, end: 100 }, /ctgZ/],
+  ['a reversed region', { refName: 'ctgA', start: 100, end: 0 }, /reversed/],
+  ['a zero-length region', { refName: 'ctgA', start: 5, end: 5 }, /reversed/],
+])('%s throws before any RPC', async (_, region, message) => {
+  const { display, consensusCalls } = setup()
+  await expect(display.fetchConsensus({ regions: [region] })).rejects.toThrow(
+    message,
+  )
+  expect(consensusCalls()).toEqual([])
+})
+
+test('an unknown option key throws', async () => {
+  const { display, consensusCalls } = setup()
+  await expect(
+    display.fetchConsensus({ regions: [r1], mindepth: 3 } as never),
+  ).rejects.toThrow(/takes no mindepth/)
+  expect(consensusCalls()).toEqual([])
+})
+
+test('a view not yet measured asks for regions', async () => {
+  const { display, view, consensusCalls } = setup()
+  view.setWidth(undefined)
+  await expect(display.fetchConsensus()).rejects.toThrow(/pass regions/)
+  expect(consensusCalls()).toEqual([])
+})
