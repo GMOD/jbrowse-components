@@ -114,8 +114,8 @@ describe('the panel an inversion lands on is turned', () => {
     jest.spyOn(openSplitView, 'openOrReuseSplitView').mockImplementation(
       async ({ snapshot: build }) => {
         snapshot = build([
-          { trackId: 'a' },
-          { trackId: 'b' },
+          { trackId: 'a', displays: [] },
+          { trackId: 'b', displays: [] },
         ] as never) as never
         const views = snapshot!.views.map(() => {
           const lgv = {
