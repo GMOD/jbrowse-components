@@ -1,4 +1,5 @@
 import type { ReadChain, ReadEntry } from './readChains.ts'
+import type { SerializedFilterChain } from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
 import type { Feature } from '@jbrowse/core/util'
 import type { LinearGenomeViewPanelInit } from '@jbrowse/plugin-linear-genome-view'
 
@@ -43,7 +44,7 @@ export interface OverlayFetchKey {
     start: number
     end: number
   }[][]
-  jexlFilters: string[][][]
+  filters: SerializedFilterChain[][]
 }
 
 export type LayoutRecord = [number, number, number, number]

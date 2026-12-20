@@ -7,9 +7,11 @@ import {
 import type { ReadSource } from './readChains.ts'
 import type { LayoutRecord, OverlayKind, OverlayLevel } from './types.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
+import type { SerializedFilterChain } from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
 import type { Feature, Region, FeatureWidgetTypeRef } from '@jbrowse/core/util'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 import type { FetchContext } from '@jbrowse/core/util/fetchContext'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 export function overlayKind(trackType: string): OverlayKind | undefined {
@@ -61,6 +63,13 @@ interface OverlayDisplayBase extends Partial<ReadSource>, IStateTreeNode {
   drawsConnectors?: boolean
   /** the "Filter by" contract, `JexlFilterSource`, on displays that have one */
   configuredFilters?: () => string[]
+  /**
+   * LinearVariantDisplay's record filter: the `filter` list less its site
+   * fields, `jexl:` expressions included. The site fields are tested off
+   * each site's genotypes, which this fetch never reads, so they would read
+   * as missing and hide every breakend.
+   */
+  filters?: FieldPredicate[]
   withFeatureById?: (
     featureId: string,
     onFeat: (feat: Feature) => void,
@@ -68,9 +77,12 @@ interface OverlayDisplayBase extends Partial<ReadSource>, IStateTreeNode {
 }
 
 // The filters the display applies, so the overlay draws no connector for a
-// feature the track has filtered out.
-export function overlayJexlFilters(d: OverlayDisplayBase | undefined) {
-  return d?.configuredFilters?.() ?? []
+// feature the track has filtered out: a variant display's record predicates,
+// else the `jexl:` expressions of the "Filter by" contract.
+export function overlayFilters(
+  d: OverlayDisplayBase | undefined,
+): SerializedFilterChain {
+  return d?.filters ?? d?.configuredFilters?.() ?? []
 }
 
 /** A display that indexes its features, so an overlay can ask where one landed. */
@@ -389,7 +401,7 @@ export function layoutUnknown(track: OverlayTrack) {
 export async function getBlockFeatures(
   track: OverlayTrack,
   regionsPerView: Region[][],
-  jexlFiltersPerView: string[][],
+  filtersPerView: SerializedFilterChain[],
   // This track's own status slot, from the caller's `fanOutStatus`, and a
   // context rebuilt on the TRACK — see the caller. Both views run concurrently
   // on the one slot deliberately: a second fan-out here would aggregate a pair
@@ -405,7 +417,7 @@ export async function getBlockFeatures(
       ctx.callRpc('BreakpointGetFeatures', {
         adapterConfig: getConf(track, ['adapter']),
         regions,
-        jexlFilters: jexlFiltersPerView[level],
+        filters: filtersPerView[level],
       }),
     ),
   )

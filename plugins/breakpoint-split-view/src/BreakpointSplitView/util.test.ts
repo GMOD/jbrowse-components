@@ -6,7 +6,7 @@ import {
   isOffscreenLayout,
   layoutUnknown,
   linksOwnReads,
-  overlayJexlFilters,
+  overlayFilters,
   overlayLevel,
   makeOffscreenLayout,
   placeOnRow,
@@ -239,7 +239,7 @@ describe('computeOverlayX', () => {
   })
 })
 
-describe('overlayJexlFilters', () => {
+describe('overlayFilters', () => {
   const display = {
     height: 100,
     ...ANY_DISPLAY,
@@ -247,15 +247,23 @@ describe('overlayJexlFilters', () => {
   }
 
   test('follows the filter slot', () => {
-    expect(overlayJexlFilters(display)).toEqual(['jexl:a'])
-    expect(
-      overlayJexlFilters({ ...display, configuredFilters: () => [] }),
-    ).toEqual([])
+    expect(overlayFilters(display)).toEqual(['jexl:a'])
+    expect(overlayFilters({ ...display, configuredFilters: () => [] })).toEqual(
+      [],
+    )
+  })
+
+  test("reads a variant display's record predicates, which hold its expressions", () => {
+    const filters = [
+      { field: 'FILTER', equal: 'PASS' },
+      { field: 'jexl:a', equal: true },
+    ]
+    expect(overlayFilters({ ...display, filters })).toEqual(filters)
   })
 
   test('a display with no filter contract filters nothing', () => {
-    expect(overlayJexlFilters({ height: 100, ...ANY_DISPLAY })).toEqual([])
-    expect(overlayJexlFilters(undefined)).toEqual([])
+    expect(overlayFilters({ height: 100, ...ANY_DISPLAY })).toEqual([])
+    expect(overlayFilters(undefined)).toEqual([])
   })
 })
 

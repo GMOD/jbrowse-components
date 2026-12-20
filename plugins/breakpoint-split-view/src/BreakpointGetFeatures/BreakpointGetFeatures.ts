@@ -4,6 +4,7 @@ import SerializableFilterChain from '@jbrowse/core/pluggableElementTypes/rendere
 import { unwrapRpcResult } from '@jbrowse/core/util/librpc'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 
+import type { SerializedFilterChain } from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { Feature, Region } from '@jbrowse/core/util'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util/simpleFeature'
@@ -11,8 +12,11 @@ import type { SimpleFeatureSerialized } from '@jbrowse/core/util/simpleFeature'
 export interface BreakpointGetFeaturesArgs {
   regions: Region[]
   adapterConfig: Record<string, unknown>
-  /** the display's active filters, `jexl:`-prefixed */
-  jexlFilters?: string[]
+  /**
+   * the display's record filters (`overlayFilters`): `jexl:` expressions and
+   * field predicates over a record's own fields, compiled once here
+   */
+  filters?: SerializedFilterChain
 }
 
 declare module '@jbrowse/core/rpc/RpcRegistry' {
@@ -84,9 +88,9 @@ export default class BreakpointGetFeatures extends RpcMethodTypeWithRenameRegion
   }
 
   async execute(args: RpcExecuteArgs<'BreakpointGetFeatures'>) {
-    const { signal, statusCallback, regions, jexlFilters = [] } = args
+    const { signal, statusCallback, regions, filters = [] } = args
     const filterChain = new SerializableFilterChain({
-      filters: jexlFilters,
+      filters,
       jexl: this.pluginManager.jexl,
     })
 

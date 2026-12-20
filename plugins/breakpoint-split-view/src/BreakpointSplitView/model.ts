@@ -55,7 +55,7 @@ import {
   linksOwnReads,
   featureLayoutIn,
   makeOffscreenLayout,
-  overlayJexlFilters,
+  overlayFilters,
   overlayKind,
   overlayLevel,
   placeOnRow,
@@ -451,9 +451,9 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           regionsPerView: tracks.length
             ? self.views.map(view => view.staticBlocks.contentBlocks)
             : [],
-          jexlFilters: tracks.map(track =>
+          filters: tracks.map(track =>
             self.views.map(view =>
-              overlayJexlFilters(
+              overlayFilters(
                 view.getTrack(track.configuration.trackId)?.displays[0],
               ),
             ),
@@ -467,7 +467,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        * `overlayLoadedKey`
        */
       get overlayFetchKey(): OverlayFetchKey {
-        const { tracks, regionsPerView, jexlFilters } = this.overlayFetchInputs
+        const { tracks, regionsPerView, filters } = this.overlayFetchInputs
         return {
           trackIds: tracks.map(trackIdOf),
           regionsPerView: regionsPerView.map(blocks =>
@@ -478,7 +478,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
               end,
             })),
           ),
-          jexlFilters: jexlFilters.map(rows => rows.map(f => [...f])),
+          filters: filters.map(rows => rows.map(f => [...f])),
         }
       },
 
@@ -1002,7 +1002,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           // throws. A view-level fetch reaching an RPC has to root its context
           // on the track it is fetching for.
           run: async (
-            { tracks, regionsPerView, jexlFilters },
+            { tracks, regionsPerView, filters },
             ctx,
           ): Promise<Record<string, Feature[][]>> => {
             const perTrack = fanOutStatus(ctx, tracks.length)
@@ -1015,7 +1015,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
                       await getBlockFeatures(
                         track,
                         regionsPerView,
-                        jexlFilters[i]!,
+                        filters[i]!,
                         makeFetchContext(track, perTrack[i]!),
                       ),
                     ] as const,
