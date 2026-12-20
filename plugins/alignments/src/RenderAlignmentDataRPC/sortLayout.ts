@@ -1089,18 +1089,6 @@ export function cloneWithLayout(
   clippedBy?: RowCapSource,
 ): LaidOutPileupData {
   const modificationYs = remapYs(data.modificationReadIndices, readYs)
-  const numModifications = modificationYs.length
-  let modFlatbush: Flatbush | undefined
-  if (numModifications > 0) {
-    modFlatbush = new Flatbush(numModifications)
-    for (let i = 0; i < numModifications; i++) {
-      const pos = data.modificationPositions[i]!
-      const row = modificationYs[i]!
-      modFlatbush.add(pos, row, pos, row)
-    }
-    modFlatbush.finish()
-  }
-
   return {
     ...data,
     // The two row-derived line/tint passes a plain row placement produces
@@ -1119,8 +1107,28 @@ export function cloneWithLayout(
     perBaseLetterYs: remapYs(data.perBaseLetterReadIndices, readYs),
     maxY,
     clippedBy,
-    modFlatbush,
+    modFlatbush: modFlatbushOf(data, modificationYs),
   }
+}
+
+// The modifications' hit index over their placed rows, undefined when there
+// are none.
+export function modFlatbushOf(
+  data: WorkerPileupData,
+  modificationYs: Uint16Array,
+) {
+  const n = modificationYs.length
+  if (n === 0) {
+    return undefined
+  }
+  const index = new Flatbush(n)
+  for (let i = 0; i < n; i++) {
+    const pos = data.modificationPositions[i]!
+    const row = modificationYs[i]!
+    index.add(pos, row, pos, row)
+  }
+  index.finish()
+  return index
 }
 
 /**

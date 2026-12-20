@@ -985,8 +985,8 @@ describe('curved connectors', () => {
     const display = connectorDisplay()
     display.setShowLegend(true)
     display.toggleGroupCollapsed('')
-    expect(display.connectorsByGroup.get('')?.lines.size).toBe(0)
-    expect(display.connectorsByGroup.get('')?.overlayPairs).toEqual([])
+    // A lane laying out no rows resolves no connector at all.
+    expect(display.connectorsByGroup.has('')).toBe(false)
     expect(connectionCategories(display)).toEqual([])
   })
 

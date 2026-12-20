@@ -155,7 +155,8 @@ export function resolveConnectors(
 
 // `resolveConnectors` over every group when the connectors draw, and nothing
 // at all when they do not. A group whose reads share one row draws no straight
-// lines, which would lie along that row.
+// lines, which would lie along that row; one laying out no rows (coverage
+// only) draws no connector, so it skips the name grouping too.
 export function resolveConnectorsByGroup(
   byGroup: ReadonlyMap<string, ReadonlyMap<number, LaidOutPileupData>>,
   {
@@ -169,7 +170,12 @@ export function resolveConnectorsByGroup(
   const out = new Map<string, GroupConnectors>()
   if (draws) {
     for (const [key, map] of byGroup) {
-      out.set(key, resolveConnectors(map, { ...opts, lines: stacksRows(key) }))
+      if ([...map.values()].some(data => data.maxY > 0)) {
+        out.set(
+          key,
+          resolveConnectors(map, { ...opts, lines: stacksRows(key) }),
+        )
+      }
     }
   }
   return out

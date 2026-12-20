@@ -1,5 +1,5 @@
 import {
-  cloneWithLayout,
+  modFlatbushOf,
   withoutLayout,
 } from '../RenderAlignmentDataRPC/sortLayout.ts'
 import { OVERLAP_SEGMENTS } from '../shaders/slang/overlap.consts.generated.ts'
@@ -72,21 +72,20 @@ export function buildCollapsedPileupMap(
       out.set(idx, withoutLayout(data))
     } else {
       const overlaps = collapsedOverlaps(data)
+      // Row 0 for every feature, by construction: `withoutLayout`'s all-zero
+      // rows are the layout, allocated rather than gathered, so there is no
+      // placement step that could disagree with maxY.
+      const zeroRows = withoutLayout(data)
       out.set(idx, {
-        // Row 0 for every feature, by construction: an all-zero readYs is the
-        // layout, so there is no placement step that could disagree with maxY.
-        //
+        ...zeroRows,
+        maxY,
         // `'collapse'` is the "there is more here than one row shows" signal the
         // group label reads to offer its expand affordance — recorded exactly
         // when features actually overlap, since a sparse lane loses nothing to
         // the collapse and needs no affordance. It is a cap like the other three:
         // one row, and the chip expands out of it.
-        ...cloneWithLayout(
-          data,
-          new Uint16Array(data.readKeys.length),
-          maxY,
-          overlaps.overlapYs.length > 0 ? 'collapse' : undefined,
-        ),
+        clippedBy: overlaps.overlapYs.length > 0 ? 'collapse' : undefined,
+        modFlatbush: modFlatbushOf(data, zeroRows.modificationYs),
         ...overlaps,
       })
     }
