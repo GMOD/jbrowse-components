@@ -26,6 +26,7 @@ function entry({
     readStrands: Int8Array.from([strand]),
     readInterchrom: Uint8Array.from([interchrom]),
     readPairOrientations: Uint8Array.from([orientation]),
+    readClipAtStart: Uint32Array.from([0]),
   }
   return { data, readIdx: 0 }
 }

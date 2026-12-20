@@ -30,7 +30,7 @@ export interface ConnectionReadArrays {
   readInterchrom: Uint8Array
   readPairOrientations: Uint8Array
   readSuppAlignments?: string[]
-  readClipAtStart?: Uint32Array
+  readClipAtStart: Uint32Array
   readAlignedBases?: Uint32Array
 }
 
@@ -92,7 +92,7 @@ export interface ConnectionEndpoints {
 // the `* 2` / `* 2 + 1` stride — the arcs copy carrying a comment about keeping
 // that arithmetic in one place while being the second place it was written.
 export function clipAt(e: MinEntry) {
-  return e.data.readClipAtStart?.[e.readIdx] ?? 0
+  return e.data.readClipAtStart[e.readIdx]!
 }
 
 /** The read bases a record aligns, 0 for one with no SA tag. */

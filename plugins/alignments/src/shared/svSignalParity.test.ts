@@ -138,6 +138,7 @@ const overlay = {
   ...namesToBlock(CASES.map(c => c.name)),
   readInterchrom: new Uint8Array(CASES.length),
   readSuppAlignments: extraction.suppAlignments,
+  readClipAtStart: new Uint32Array(extraction.clipAtStart),
   readCategoryBits: extraction.categoryBits,
 }
 
