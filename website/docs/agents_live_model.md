@@ -414,6 +414,11 @@ return {
 - The reference sequence is a track too: `jb.session.trackCatalog` lists each
   assembly's as a `ReferenceSequenceTrack`, and `jb.getFeatures` on its trackId
   returns one feature per region whose `seq` holds the bases.
+- An alignments track's consensus is
+  `await activeDisplay.fetchConsensus({ regions, minDepth, callFract, hetFract })`,
+  all optional: `{ fasta, vcf, records, variantCount }` as the Consensus
+  sequence dialog computes them, over the visible regions by default and up to
+  500 kb. `hetFract` turns on IUPAC ambiguity codes.
 - Never `return` thousands of raw features: aggregate, slice, or put them on
   screen as a track.
 
