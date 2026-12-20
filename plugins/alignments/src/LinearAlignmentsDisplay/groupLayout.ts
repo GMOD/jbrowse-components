@@ -147,7 +147,9 @@ function layoutOneGroup(
   const out = placeOneGroup(ctx, dataMap, cap, layout)
   laneMemos.set(first, [
     { ...inputs, regions: [...dataMap], cap, out },
-    ...memos.slice(0, LANE_MEMO_DEPTH - 1),
+    ...memos
+      .filter(m => sameRegions(m.regions, dataMap))
+      .slice(0, LANE_MEMO_DEPTH - 1),
   ])
   return out
 }
@@ -178,7 +180,10 @@ function placeOneGroup(
 // fetched (or chained) data is a new object whenever it changes, and stays the
 // same object across a regroup that leaves it in place (`buildRawDataByGroup`
 // re-wraps the maps, not the data). Two deep, enough for a shared-budget
-// lane's first pass and its raised cap, or a drag stepping back a row.
+// lane's first pass and its raised cap, or a drag stepping back a row. Every
+// entry is over the lane's current regions: a refetch of a later region drops
+// the entries holding its old data, which the first-region key alone would
+// keep alive.
 interface LaneMemo {
   regions: (readonly [number, ChainedPileupData])[]
   settings: string
@@ -227,22 +232,32 @@ function laneMemoHit(
   if (
     memo.layout !== layout ||
     memo.settings !== settings ||
-    memo.regions.length !== dataMap.size
+    !sameRegions(memo.regions, dataMap)
   ) {
     return false
-  }
-  let i = 0
-  for (const [idx, data] of dataMap) {
-    const [memoIdx, memoData] = memo.regions[i++]!
-    if (memoIdx !== idx || memoData !== data) {
-      return false
-    }
   }
   return (
     layout !== 'stacked' ||
     (memo.cap.rows === cap.rows && memo.cap.source === cap.source) ||
     (groupClipSource(memo.out) === undefined && groupMaxY(memo.out) <= cap.rows)
   )
+}
+
+function sameRegions(
+  regions: LaneMemo['regions'],
+  dataMap: ReadonlyMap<number, ChainedPileupData>,
+) {
+  if (regions.length !== dataMap.size) {
+    return false
+  }
+  let i = 0
+  for (const [idx, data] of dataMap) {
+    const [memoIdx, memoData] = regions[i++]!
+    if (memoIdx !== idx || memoData !== data) {
+      return false
+    }
+  }
+  return true
 }
 
 // Per-read color inputs. A separate bundle from `GroupLayoutContext` because

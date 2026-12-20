@@ -1,3 +1,6 @@
+import v8 from 'node:v8'
+import vm from 'node:vm'
+
 import { makePileupDataResult } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import {
   MIN_FIT_ROWS,
@@ -10,12 +13,23 @@ import {
   reclaimFitRows,
 } from './groupLayout.ts'
 
-import type { RowCap } from '../RenderAlignmentDataRPC/types.ts'
+import type {
+  ChainedPileupData,
+  RowCap,
+} from '../RenderAlignmentDataRPC/types.ts'
 import type {
   GroupLayoutContext,
   LaidOutByGroup,
   GroupSize,
 } from './groupLayout.ts'
+
+v8.setFlagsFromString('--expose-gc')
+const runGc: () => void = vm.runInNewContext('gc')
+
+const collectGarbage = async () => {
+  await new Promise(resolve => setTimeout(resolve, 0))
+  runGc()
+}
 
 // Two reads at the same position, so any real layout pass stacks them on rows 0
 // and 1. One region, one group.
@@ -344,5 +358,36 @@ describe('per-lane layout memo', () => {
         ceilingCap(100),
       ).get('g'),
     ).toBe(before)
+  })
+
+  test("a refetch of one region frees that region's superseded data", async () => {
+    const reads = () =>
+      makePileupDataResult({
+        readPositions: new Uint32Array([100, 200, 100, 200]),
+      })
+    const kept = reads()
+    const ctxOver = (second: ChainedPileupData): GroupLayoutContext => ({
+      ...overlappingReadsContext(),
+      rawByGroup: new Map([
+        [
+          'g',
+          new Map([
+            [0, kept],
+            [1, second],
+          ]),
+        ],
+      ]),
+      regions: new Map([
+        [0, { refName: 'ctgA', start: 0, end: 1000 }],
+        [1, { refName: 'ctgB', start: 0, end: 1000 }],
+      ]),
+    })
+    let superseded: ChainedPileupData | undefined = reads()
+    const ref = new WeakRef(superseded)
+    buildLaidOutByGroup(ctxOver(superseded), ceilingCap(100))
+    superseded = undefined
+    buildLaidOutByGroup(ctxOver(reads()), ceilingCap(100))
+    await collectGarbage()
+    expect(ref.deref()).toBeUndefined()
   })
 })
