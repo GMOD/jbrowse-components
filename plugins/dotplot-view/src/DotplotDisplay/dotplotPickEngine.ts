@@ -1,3 +1,4 @@
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
 import Flatbush from '@jbrowse/core/util/flatbush'
 import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
 import { isInstanceInvisible } from '@jbrowse/synteny-core'
@@ -55,24 +56,9 @@ export function featureSegmentRange(
   featureIdx: number,
 ) {
   return [
-    lowerBound(instanceFeatureIdx, instanceCount, featureIdx),
-    lowerBound(instanceFeatureIdx, instanceCount, featureIdx + 1),
+    lowerBound(instanceFeatureIdx, featureIdx, 0, instanceCount),
+    lowerBound(instanceFeatureIdx, featureIdx + 1, 0, instanceCount),
   ] as const
-}
-
-// First index in [0, n) whose value is >= target.
-function lowerBound(arr: Uint32Array, n: number, target: number) {
-  let lo = 0
-  let hi = n
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (arr[mid]! < target) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return lo
 }
 
 // Distinct features in `instanceFeatureIdx`, i.e. the number of boxes the index
