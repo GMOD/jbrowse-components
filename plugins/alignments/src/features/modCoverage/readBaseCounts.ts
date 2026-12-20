@@ -7,6 +7,7 @@ import {
   CIGAR_S,
   CIGAR_X,
 } from '@jbrowse/cigar-utils'
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
 
 import { getStrand } from '../../shared/util.ts'
 import { packedCigarOps } from '../alignedBaseWalk.ts'
@@ -105,17 +106,7 @@ export function computeReadBaseCounts(
     const strandBit = getStrand(f) === -1 ? 1 : 0
 
     // rank of the first column at or after this read's alignment start
-    let lo = 0
-    let hi = n
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1
-      if (columns[mid]! < start) {
-        lo = mid + 1
-      } else {
-        hi = mid
-      }
-    }
-    let k = lo
+    let k = lowerBound(columns, start)
 
     let readPos = 0
     let refPos = 0

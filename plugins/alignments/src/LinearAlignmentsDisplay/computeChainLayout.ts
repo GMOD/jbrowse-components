@@ -7,6 +7,7 @@ import {
   SAM_FLAG_SUPPLEMENTARY,
   SV_INDEL_MIN_BP,
 } from '@jbrowse/cigar-utils'
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
 import Flatbush from '@jbrowse/core/util/flatbush'
 import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
@@ -110,17 +111,7 @@ function compareChainsCanonically(a: PackedChain, b: PackedChain) {
 // The index of a row's first span ending after `start`, by binary search: a
 // row's spans are disjoint and sorted, so their ends are too (`placeRect`).
 function firstSpanEndingAfter(row: number[], start: number) {
-  let lo = 0
-  let hi = row.length >>> 1
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (row[mid * 2 + 1]! <= start) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return lo * 2
+  return partitionPoint(0, row.length >>> 1, i => row[i * 2 + 1]! <= start) * 2
 }
 
 function blockIsFree(

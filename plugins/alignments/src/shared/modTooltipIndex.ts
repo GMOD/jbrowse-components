@@ -1,3 +1,4 @@
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
 import { abgrBlue, abgrGreen, abgrRed } from '@jbrowse/core/util/colorBits'
 import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
@@ -229,20 +230,8 @@ export function modTooltipEntriesAt(
   ) {
     return undefined
   }
-  let lo = 0
-  let hi = modTooltipPositions.length
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (modTooltipPositions[mid]! < position) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  if (
-    lo >= modTooltipPositions.length ||
-    modTooltipPositions[lo] !== position
-  ) {
+  const lo = lowerBound(modTooltipPositions, position)
+  if (modTooltipPositions[lo] !== position) {
     return undefined
   }
   const from = modTooltipOffsets[lo]!

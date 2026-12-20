@@ -1,4 +1,5 @@
 import { readIdAt } from '@jbrowse/alignments-core'
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
 
 import { RC_PLAIN } from '../../shaders/slang/read.consts.generated.ts'
 import {
@@ -16,17 +17,7 @@ import type { CigarCoords, ResolvedBlock } from '../../shared/hitTestTypes.ts'
 import type { ChevronFrame } from './mark.ts'
 
 function firstSegmentOf(segmentReadIndices: Uint32Array, read: number) {
-  let lo = 0
-  let hi = segmentReadIndices.length
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (segmentReadIndices[mid]! < read) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return lo
+  return lowerBound(segmentReadIndices, read)
 }
 
 /**
