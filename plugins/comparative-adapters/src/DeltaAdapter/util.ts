@@ -163,7 +163,7 @@ export function paf_delta2paf(buffer: Uint8Array, opts?: BaseOptions) {
             cigar.push(l * 16)
           }
 
-          if (cigar.length > 0 && (cigar[cigar.length - 1]! % 16) === 2) {
+          if (cigar.length > 0 && cigar[cigar.length - 1]! % 16 === 2) {
             cigar[cigar.length - 1]! += 16
           } else {
             cigar.push(16 + 2)
@@ -176,7 +176,7 @@ export function paf_delta2paf(buffer: Uint8Array, opts?: BaseOptions) {
             cigar.push(l * 16)
           }
 
-          if (cigar.length > 0 && (cigar[cigar.length - 1]! % 16) === 1) {
+          if (cigar.length > 0 && cigar[cigar.length - 1]! % 16 === 1) {
             cigar[cigar.length - 1]! += 16
           } else {
             cigar.push(16 + 1)

@@ -1031,8 +1031,8 @@ names what to use instead.
 - **`@jbrowse/core/data_adapters/dataAdapterCache` is served by the host**, so a
   plugin built against v5 that imports it error-pages on an older host.
 - **`transferableBuffers` takes its holders as one array**
-  (`transferableBuffers([a, b])`), so a call written against a release
-  candidate as `transferableBuffers(a, b)` throws "not iterable".
+  (`transferableBuffers([a, b])`), so a call written against a release candidate
+  as `transferableBuffers(a, b)` throws "not iterable".
 - **The variant RPCs take `filters` as plain predicates** (`FieldPredicate[]`),
   compiled in the worker; a `SerializableFilterChain` passed there filters
   nothing.

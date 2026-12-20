@@ -1751,6 +1751,29 @@ function getNotificationSink(node: IAnyStateTreeNode): NotificationSink
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/sessionServices.ts)
 
+### getOrCreate
+
+The value at `key`, inserting `make()` first if there is none. Takes a Map or a
+WeakMap, and a stored `undefined` counts as none.
+
+`make`'s return is `NoInfer`, so the value type comes from the map alone.
+Inferred from both, a bare `() => new Map()` or `() => []` contributes
+`Map<any, any>` or `any[]`, which wins, and every `.set` or `.push` on the
+result goes unchecked whatever the map's own annotation says; the alignments
+pileup once wrote the wrong tier of data through exactly that hole.
+
+```ts
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
+
+function getOrCreate<K, V>(
+  map: { get(key: K): V | undefined; set(key: K, value: V): unknown },
+  key: K,
+  make: () => V,
+): V
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/getOrCreate.ts)
+
 ### getPaletteHost
 
 The colors to draw with, and the args that rebuild them in a worker.
@@ -2282,6 +2305,24 @@ interface LocusRef {
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/markEncodingTypes.ts)
 
+### lowerBound
+
+The first index in `[from, to)` of ascending `sorted` whose value is
+`>= target`, so `[lowerBound(a), lowerBound(b))` is the run in `[a, b)`.
+
+```ts
+import { lowerBound } from '@jbrowse/core/util/binarySearch'
+
+function lowerBound(
+  sorted: ArrayLike<number>,
+  target: number,
+  from?: number,
+  to?: number,
+): number
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/binarySearch.ts)
+
 ### MadeRows
 
 A table whose rows a step made, which answers each row's identity, its hover
@@ -2599,6 +2640,27 @@ function parseSvAlt(
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/svAlt.ts)
+
+### partitionPoint
+
+The first index in `[lo, hi)` for which `isBefore` is false, given that it is
+true for a prefix of the range and false after: a binary search with the
+comparison left to the caller, so strided, projected and two-key searches read
+the same as a plain sorted array. Returns `hi` when every index is before.
+`>>> 1` keeps the midpoint right for any `hi` up to 2^31, past the 2^30 where
+`>> 1` turns negative.
+
+```ts
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
+
+function partitionPoint(
+  lo: number,
+  hi: number,
+  isBefore: (i: number) => boolean,
+): number
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/binarySearch.ts)
 
 ### pathSeries
 
@@ -3871,6 +3933,24 @@ type TransformStep =
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/markEncodingTypes.ts)
+
+### upperBound
+
+The first index in `[from, to)` of ascending `sorted` whose value is `> target`;
+one less is the last value `<= target`.
+
+```ts
+import { upperBound } from '@jbrowse/core/util/binarySearch'
+
+function upperBound(
+  sorted: ArrayLike<number>,
+  target: number,
+  from?: number,
+  to?: number,
+): number
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/binarySearch.ts)
 
 ### valueAt
 

@@ -3012,6 +3012,15 @@
       ],
       "worker": "real"
     },
+    "@jbrowse/core/util/binarySearch": {
+      "package": "@jbrowse/core",
+      "names": [
+        "lowerBound",
+        "partitionPoint",
+        "upperBound"
+      ],
+      "worker": "real"
+    },
     "@jbrowse/core/util/blockTypes": {
       "package": "@jbrowse/core",
       "names": [
@@ -3461,6 +3470,13 @@
         "parseTranslExceptSites",
         "parseTranslTable",
         "relativizeTranslExcept"
+      ],
+      "worker": "real"
+    },
+    "@jbrowse/core/util/getOrCreate": {
+      "package": "@jbrowse/core",
+      "names": [
+        "getOrCreate"
       ],
       "worker": "real"
     },
@@ -4055,6 +4071,7 @@
     "@jbrowse/core/util/sameStrings": {
       "package": "@jbrowse/core",
       "names": [
+        "sameItems",
         "sameOptionalStrings",
         "sameStrings"
       ],
