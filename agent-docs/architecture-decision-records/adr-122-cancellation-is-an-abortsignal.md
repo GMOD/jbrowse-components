@@ -7,10 +7,9 @@ summary: "Cancellation is a plain `AbortSignal` from caller to reader. The stop 
 
 ## Status
 
-Accepted (2026-09-15). Closes the revisit condition
-[ADR-056](adr-056-jbrowse-org-is-not-cross-origin-isolated.md) left open and
-retires both mechanisms it weighed. Amended 2026-12-20: a worker checks at its
-awaits and boundaries, not per item.
+Accepted (2026-09-15), amended 2026-12-20 (checks at awaits and boundaries, not
+per item). Closes the revisit condition [ADR-056](adr-056-jbrowse-org-is-not-cross-origin-isolated.md)
+left open and retires both mechanisms it weighed.
 
 ## Context
 
