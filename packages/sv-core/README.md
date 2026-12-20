@@ -117,6 +117,23 @@ function getBreakendCoveringRegions(opts: {
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/sv-core/src/util.ts)
 
+### junctionFlipsPanel
+
+Whether the panel on the right of a junction reads against the panel on its
+left: the two ends, each judged by `panelIsTurned` on its own side, want
+different turns. Deletions, duplications and translocations join ends that face
+the same way and are not flipped; an inversion's two ends (both keeping left, or
+both right) are. A panel's orientation is the parity of these flips along the
+route from the first panel, which stays forward.
+
+```ts
+import { junctionFlipsPanel } from '@jbrowse/sv-core'
+
+function junctionFlipsPanel(leftKeeps: number, rightKeeps: number): boolean
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/sv-core/src/util.ts)
+
 ### linearGenomeViewOf
 
 A feature widget's view when a launch can copy its tracks: a linear genome view,
