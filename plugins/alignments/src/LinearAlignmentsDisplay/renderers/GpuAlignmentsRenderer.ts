@@ -73,6 +73,9 @@ interface UploadedRegion {
   // after the color bake (`attachLinkedReadLinesByGroup`), so a
   // curved-connector toggle changes them within one layout run.
   lines: Uint32Array | undefined
+  // The coverage band's buffers, which the worker packs and layout never
+  // touches, so a relayout over the same fetch leaves them uploaded.
+  coverage: AlignmentsCoverageRegion | undefined
   arcs: ArcBandFeed | undefined
   junctions: JunctionsBandFeed | undefined
   connectors: ConnectorFeed | undefined
@@ -88,6 +91,20 @@ export const ALIGNMENTS_PASSES: PipelineDescriptor[] = [
   ...JUNCTION_MARKS.map(m => m.pass),
   CONNECTOR_MARK.pass,
 ]
+
+// Whether two payloads carry the same coverage band: every field the band's
+// marks read, by identity, so whatever derives them keeps them or not.
+function sameCoverage(
+  a: AlignmentsCoverageRegion,
+  b: AlignmentsCoverageRegion,
+) {
+  for (const k of Object.keys(a) as (keyof AlignmentsCoverageRegion)[]) {
+    if (a[k] !== b[k]) {
+      return false
+    }
+  }
+  return true
+}
 
 export class GpuAlignmentsRenderer
   extends GpuRenderingBackendBase
@@ -108,6 +125,12 @@ export class GpuAlignmentsRenderer
   // GPU buffers do, which is the part a hand-rolled model-side memo forgets.
   private uploaded = new Map<number, UploadedRegion>()
   private sections: readonly SectionSource[] = []
+  // Each lane's slot in the region keys, by group key, and each uploaded
+  // section's slot in order. Keyed by lane rather than by stacking position,
+  // so a lane hidden, collapsed or moved leaves every other lane's keys, and
+  // so its upload memo, where they were.
+  private laneSlots = new Map<string, number>()
+  private sectionSlots: number[] = []
   private textures: MarkTextureBinder
 
   constructor(hal: GpuHal) {
@@ -125,16 +148,17 @@ export class GpuAlignmentsRenderer
 
   upload(_key: 'sources', sources: AlignmentsSources) {
     // Stale-buffer hygiene is two deleteRegion calls, not a HAL transaction: a
-    // key absent this sync is swept in the loop below, and a key whose payload
-    // changed is wiped whole at the head of syncRegion's rebuild branch — cost-
-    // neutral, since uploadBuffer destroys-and-recreates each pass's buffer
-    // anyway. The renderer-side metadata map is rebuilt unconditionally:
-    // cleared up front and repopulated only for regions present this sync, so
-    // it can never hold a stale entry. Each (section, region) pair is
-    // namespaced via sectionRegionKey; section 0 keys equal the raw region
-    // index, so the ungrouped path is byte-identical to pre-grouping.
+    // key absent this sync is swept in the loop below, and a key that lost its
+    // pileup, or gained one, is wiped whole at the head of syncRegion's
+    // rebuild branch. The renderer-side metadata map is rebuilt
+    // unconditionally: cleared up front and repopulated only for regions
+    // present this sync, so it can never hold a stale entry. Each (lane,
+    // region) pair is namespaced via sectionRegionKey on the lane's slot
+    // (`assignLaneSlots`); the first lane's keys equal the raw region index,
+    // so the ungrouped path is byte-identical to pre-grouping.
     this.regions.clear()
     this.sections = sources.sections
+    this.assignLaneSlots(sources.sections)
     const seen = new Set<number>()
     sources.sections.forEach((section, s) => {
       const { laidOutPileupMap, arcFeeds, junctionFeeds, connectorFeeds } =
@@ -147,7 +171,7 @@ export class GpuAlignmentsRenderer
         ...junctionFeeds.keys(),
         ...connectorFeeds.keys(),
       ])) {
-        const idx = sectionRegionKey(s, regionIdx)
+        const idx = sectionRegionKey(this.sectionSlots[s]!, regionIdx)
         seen.add(idx)
         this.syncRegion(
           idx,
@@ -169,6 +193,39 @@ export class GpuAlignmentsRenderer
     }
   }
 
+  // A lane keeps its slot while it is uploaded; a new lane takes the lowest
+  // free one, so the first (and an ungrouped display's only) lane is slot 0
+  // and its keys equal the raw region index.
+  private assignLaneSlots(sections: readonly SectionSource[]) {
+    const keys = new Set(sections.map(s => s.groupKey))
+    for (const key of this.laneSlots.keys()) {
+      if (!keys.has(key)) {
+        this.laneSlots.delete(key)
+      }
+    }
+    const used = new Set(this.laneSlots.values())
+    let next = 0
+    this.sectionSlots = sections.map(({ groupKey }) => {
+      let slot = this.laneSlots.get(groupKey)
+      if (slot === undefined) {
+        while (used.has(next)) {
+          next++
+        }
+        slot = next
+        used.add(slot)
+        this.laneSlots.set(groupKey, slot)
+      }
+      return slot
+    })
+  }
+
+  // The region key a drawn section reads, undefined for a section the last
+  // upload did not carry.
+  private regionKeyOf(sectionIdx: number, regionIdx: number) {
+    const slot = this.sectionSlots[sectionIdx]
+    return slot === undefined ? undefined : sectionRegionKey(slot, regionIdx)
+  }
+
   /**
    * Upload one (section, region) key, skipping the pack when the GPU already
    * holds these bytes.
@@ -179,11 +236,10 @@ export class GpuAlignmentsRenderer
    * payloads. Repacking ~9 passes per region for those cost more than the draw
    * they were preparing for.
    *
-   * The gate is whole-region on purpose, and so is the wipe that opens the
-   * rebuild branch: a new layout run deletes and rebuilds all of it, which is
-   * what preserves "a pass whose data went empty leaves no stale buffer" — a
-   * pileup that vanished uploads nothing, so only the wipe releases its
-   * buffers.
+   * The wipe that opens the rebuild branch, for a key that gained or lost its
+   * pileup, is what preserves "a pass whose data went empty leaves no stale
+   * buffer": a pileup that vanished uploads nothing, so only the wipe releases
+   * its buffers.
    *
    * An unchanged `readYs` is what lets the two narrow paths skip that wipe: it
    * means the payload is the *same layout run*, so every array feeding every
@@ -199,6 +255,12 @@ export class GpuAlignmentsRenderer
    *   change confined to the band.
    *
    * They can land together, and then both narrow uploads run.
+   *
+   * A new layout run over a payload the key already held repacks every pileup
+   * pass in place, with no wipe: each upload replaces its pass's buffer, an
+   * empty one included, so nothing stale survives. The coverage passes repack
+   * only when their buffers changed (a new fetch), and the band feeds only
+   * when they did, as on the narrow path.
    */
   private syncRegion(
     idx: number,
@@ -207,30 +269,40 @@ export class GpuAlignmentsRenderer
     junctions: JunctionsBandFeed | undefined,
     connectors: ConnectorFeed | undefined,
   ) {
-    this.regions.set(idx, data ? coverageRegionOf(data) : emptyCoverageRegion())
+    const coverage = data ? coverageRegionOf(data) : undefined
+    this.regions.set(idx, coverage ?? emptyCoverageRegion())
     const prev = this.uploaded.get(idx)
     this.uploaded.set(idx, {
       layout: data?.readYs,
       fillColors: data?.readFillColors,
       colorCategories: data?.readColorCategories,
       lines: data?.linkedReadLinePositions,
+      coverage,
       arcs,
       junctions,
       connectors,
     })
 
     const sameLayoutRun = prev !== undefined && prev.layout === data?.readYs
+    const relayout =
+      prev?.coverage !== undefined && data !== undefined && !sameLayoutRun
 
-    if (sameLayoutRun) {
-      if (
-        data &&
-        (prev.fillColors !== data.readFillColors ||
-          prev.colorCategories !== data.readColorCategories)
-      ) {
-        uploadPass(this.hal, idx, READ_MARK.pass, data)
-      }
-      if (data && prev.lines !== data.linkedReadLinePositions) {
-        uploadPass(this.hal, idx, LINKED_READ_LINE_MARK.pass, data)
+    if (sameLayoutRun || relayout) {
+      if (relayout) {
+        uploadMarks(this.hal, idx, PILEUP_MARKS, data)
+        if (!sameCoverage(prev.coverage!, coverage!)) {
+          uploadMarks(this.hal, idx, ALIGNMENTS_COVERAGE_MARKS, data)
+        }
+      } else if (data) {
+        if (
+          prev.fillColors !== data.readFillColors ||
+          prev.colorCategories !== data.readColorCategories
+        ) {
+          uploadPass(this.hal, idx, READ_MARK.pass, data)
+        }
+        if (prev.lines !== data.linkedReadLinePositions) {
+          uploadPass(this.hal, idx, LINKED_READ_LINE_MARK.pass, data)
+        }
       }
       if (prev.arcs !== arcs) {
         // An empty feed rather than a skip: a zero-instance upload IS the
@@ -369,9 +441,10 @@ export class GpuAlignmentsRenderer
     scaleY: number,
     bufH: number,
   ) {
-    const regionKey = sectionRegionKey(sectionIdx, block.displayedRegionIndex)
-    const region = this.regions.get(regionKey)
-    if (!region) {
+    const regionKey = this.regionKeyOf(sectionIdx, block.displayedRegionIndex)
+    const region =
+      regionKey === undefined ? undefined : this.regions.get(regionKey)
+    if (regionKey === undefined || !region) {
       return false
     }
 
@@ -433,6 +506,8 @@ export class GpuAlignmentsRenderer
   ) {
     const { hal, uBand, textures } = this
     const { canvasWidth, canvasHeight } = state
+    const keyOf = (section: number, regionIdx: number) =>
+      this.regionKeyOf(section, regionIdx)
     forEachBandPass(this.sections, state, {
       visit(pass) {
         const strip = devicePxBand(pass.top, pass.height, scale.y, bufH)
@@ -443,7 +518,8 @@ export class GpuAlignmentsRenderer
           for (const [regionIdx, feed] of pass.feeds) {
             const block = canvasWideBlock(regionIdx, canvasWidth)
             const clip = clipBlock(block, canvasWidth, canvasHeight, scale)
-            if (clip) {
+            const key = keyOf(pass.section, regionIdx)
+            if (clip && key !== undefined) {
               hal.setScissor(clip.pxX, strip.top, clip.pxW, strip.height)
               drawMarks(
                 hal,
@@ -453,7 +529,7 @@ export class GpuAlignmentsRenderer
                 clip,
                 feed,
                 pass.state,
-                sectionRegionKey(pass.section, regionIdx),
+                key,
                 textures,
               )
             }
@@ -464,11 +540,8 @@ export class GpuAlignmentsRenderer
           for (const block of blocks) {
             const feed = pass.feeds.get(block.displayedRegionIndex)
             const clip = clipBlock(block, canvasWidth, canvasHeight, scale)
-            if (feed && clip) {
-              const key = sectionRegionKey(
-                pass.section,
-                block.displayedRegionIndex,
-              )
+            const key = keyOf(pass.section, block.displayedRegionIndex)
+            if (feed && clip && key !== undefined) {
               hal.setScissor(clip.pxX, strip.top, clip.pxW, strip.height)
               const wide = canvasWideBlock(
                 block.displayedRegionIndex,

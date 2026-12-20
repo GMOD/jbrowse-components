@@ -535,17 +535,21 @@ describe('GPU sync skips regions whose data is unchanged', () => {
     expect(hal.getBufferCount(0, 'coverage')).toBeGreaterThan(0)
   })
 
-  it('a relayout re-uploads everything', () => {
+  it('a relayout re-uploads the pileup and keeps the coverage it shares', () => {
     const hal = new MockHal(ALIGNMENTS_PASSES)
     const gpu = new GpuAlignmentsRenderer(hal)
     const cov = makeCoverageData()
 
     gpu.upload('sources', oneRegion(makeMinimalPileupResult(cov)))
-    const first = uploadsFor(hal)
+    const first = hal.callsOf('uploadBuffer').length
 
-    // A fresh layout run allocates a fresh `readYs`, which is the token.
+    // A fresh layout run allocates a fresh `readYs`, which is the token; the
+    // coverage buffers are the fetch's, which layout does not touch.
     gpu.upload('sources', oneRegion(makeMinimalPileupResult(cov)))
-    expect(uploadsFor(hal)).toBe(first * 2)
+    const added = hal.callsOf('uploadBuffer').slice(first)
+    expect(added.length).toBeGreaterThan(0)
+    expect(added.map(c => c.args[1])).not.toContain('coverage')
+    expect(hal.getBufferCount(0, 'coverage')).toBeGreaterThan(0)
   })
 
   it('a region that leaves and returns with the same payload re-uploads', () => {

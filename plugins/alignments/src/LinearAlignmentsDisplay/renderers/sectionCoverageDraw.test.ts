@@ -95,3 +95,27 @@ test('each stacked section draws its coverage off its own region key', () => {
   expect(coverageKeys).toContain(sectionRegionKey(1, 0))
   expect(new Set(coverageKeys).size).toBe(2)
 })
+
+// Keys follow the lane, so once the first lane is hidden the remaining lane,
+// now drawn first, still reads the key it uploaded under.
+test('a lane drawn in a new position reads the key it uploaded under', () => {
+  const hal = new MockHal(ALIGNMENTS_PASSES)
+  const renderer = new GpuAlignmentsRenderer(hal)
+  const both = twoSections()
+  renderer.upload('sources', both)
+  renderer.upload('sources', { sections: [both.sections[1]!] })
+  hal.calls = []
+  renderer.renderBlocks(
+    [BLOCK],
+    makeTestRenderState({
+      canvasHeight: 200,
+      coverage: { height: 50, domainMin: 0, domainMax: 24 },
+      sections: [section(0)],
+    }),
+  )
+  const coverageKeys = hal
+    .callsOf('drawPass')
+    .filter(c => COVERAGE_PASS_IDS.has(String(c.args[0])))
+    .map(c => c.args[1])
+  expect(new Set(coverageKeys)).toEqual(new Set([sectionRegionKey(1, 0)]))
+})

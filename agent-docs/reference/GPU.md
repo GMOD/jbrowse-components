@@ -76,7 +76,9 @@ remains per display is what its map is keyed by:
   together, or a returning region with an identical payload skips an upload onto
   destroyed buffers. An unchanged `readYs` identity means "same layout run", so
   color must be baked in the model's own computed downstream of layout
-  (`laidOutByGroupUncolored` → `laidOutByGroup`).
+  (`laidOutByGroupUncolored` → `laidOutByGroup`). Its keys follow the lane's
+  group key, not its stacking position, so hiding or moving a lane leaves the
+  others' memo whole.
 
 ## Renderers stay stateless
 

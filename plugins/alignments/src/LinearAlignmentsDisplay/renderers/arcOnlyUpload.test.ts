@@ -188,21 +188,75 @@ describe('a connector-only change uploads only the line pass', () => {
   })
 })
 
-describe('a new layout run still rebuilds the whole region', () => {
-  it('wipes and re-uploads every pass', () => {
+const PILEUP_PASS_IDS = PILEUP_MARKS.map(m => m.pass.id)
+// the clip strip draws off the depth bars' buffer and uploads none
+const COVERAGE_PASS_IDS = ALIGNMENTS_COVERAGE_MARKS.filter(
+  m => !m.bufferOf,
+).map(m => m.pass.id)
+
+describe('a new layout run repacks only what it changed', () => {
+  it('repacks the pileup passes and keeps the coverage of the same fetch', () => {
+    const data = onePileup()
+    const arcs = oneArc(START + 60)
+    const { hal, renderer } = primed(data, arcs)
+    renderer.upload(
+      'sources',
+      sources({ ...data, readYs: new Uint16Array([1]) }, arcs),
+    )
+    expect(hal.callsOf('deleteRegion')).toHaveLength(0)
+    expect(new Set(uploadedPasses(hal))).toEqual(new Set(PILEUP_PASS_IDS))
+  })
+
+  it('repacks the coverage passes too for a new fetch', () => {
     const arcs = oneArc(START + 60)
     const { hal, renderer } = primed(onePileup(), arcs)
     renderer.upload('sources', sources(onePileup(), arcs))
-    expect(hal.callsOf('deleteRegion')).toHaveLength(1)
+    expect(hal.callsOf('deleteRegion')).toHaveLength(0)
     expect(new Set(uploadedPasses(hal))).toEqual(
-      new Set([
-        ...PILEUP_MARKS.map(m => m.pass.id),
-        // the clip strip draws off the depth bars' buffer and uploads none
-        ...ALIGNMENTS_COVERAGE_MARKS.filter(m => !m.bufferOf).map(
-          m => m.pass.id,
-        ),
-        ...ARC_PASS_IDS,
-      ]),
+      new Set([...PILEUP_PASS_IDS, ...COVERAGE_PASS_IDS]),
     )
+  })
+
+  it('wipes a region whose pileup went away', () => {
+    const arcs = oneArc(START + 60)
+    const { hal, renderer } = primed(onePileup(), arcs)
+    renderer.upload('sources', sources(undefined, arcs))
+    expect(hal.callsOf('deleteRegion')).toHaveLength(1)
+    expect(hal.getBufferCount(0, READ_MARK.pass.id)).toBe(0)
+  })
+})
+
+// Region keys follow the lane, not its stacking position, so a lane hidden
+// or moved leaves every other lane's buffers and memo where they were.
+describe('a lane hidden or moved re-uploads nothing else', () => {
+  function lanes(...entries: [string, PileupDataResult][]): AlignmentsSources {
+    return {
+      sections: entries.map(([groupKey, data]) => ({
+        groupKey,
+        laidOutPileupMap: new Map([[0, data]]),
+        arcFeeds: new Map(),
+        junctionFeeds: new Map(),
+        connectorFeeds: new Map(),
+      })),
+    }
+  }
+
+  it('keeps the other lanes when one is hidden, then when they reorder', () => {
+    const a = onePileup()
+    const b = onePileup()
+    const c = onePileup()
+    const hal = new MockHal(ALIGNMENTS_PASSES)
+    const renderer = new GpuAlignmentsRenderer(hal)
+    renderer.upload('sources', lanes(['a', a], ['b', b], ['c', c]))
+    hal.calls = []
+
+    renderer.upload('sources', lanes(['b', b], ['c', c]))
+    expect(uploadedPasses(hal)).toEqual([])
+    // only lane a's key is released
+    expect(hal.callsOf('deleteRegion')).toHaveLength(1)
+
+    renderer.upload('sources', lanes(['c', c], ['b', b]))
+    expect(uploadedPasses(hal)).toEqual([])
+    expect(hal.callsOf('deleteRegion')).toHaveLength(1)
   })
 })
