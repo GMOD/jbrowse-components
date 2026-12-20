@@ -1,7 +1,9 @@
 import { getAdapter } from '../../data_adapters/dataAdapterCache.ts'
 import { asTable } from '../../util/featureTable.ts'
 import createJexlInstance from '../../util/jexl.ts'
+import { NO_ROOT } from '../../util/markEncoding.ts'
 import SimpleFeature from '../../util/simpleFeature.ts'
+import { junctionRecordOf } from '../../util/svAlt.ts'
 import CoreGetEncodedLayers from './CoreGetEncodedLayers.ts'
 
 import type PluginManager from '../../PluginManager.ts'
@@ -28,11 +30,14 @@ const features = [10, 40, 25, 3].map(
     }),
 )
 
-async function answer(args: Partial<CoreGetEncodedLayersArgs>) {
+async function answer(
+  args: Partial<CoreGetEncodedLayersArgs>,
+  fetched: SimpleFeature[] = features,
+) {
   jest.mocked(getAdapter).mockResolvedValue({
     dataAdapter: {
       getFeatures: () => {},
-      getFeatureTable: async () => asTable(features),
+      getFeatureTable: async () => asTable(fetched),
       getZoomRange: async () => undefined,
     },
   } as unknown as Awaited<ReturnType<typeof getAdapter>>)
@@ -426,4 +431,71 @@ test('a feature far longer than the region bins only where the region was fetche
   const [layer] = (result as RpcResult<EncodedLayersResult>).value.layers
   expect(layer!.count).toBe(50)
   expect(layer!.x[0]).toBe(500)
+})
+
+describe('the fetched features naming another end come back as junctions', () => {
+  const paired = [
+    new SimpleFeature({
+      uniqueId: 'p0',
+      refName: 'ctgA',
+      start: 100,
+      end: 150,
+      score: 10,
+      mate: { refName: 'ctgB', start: 500, end: 550 },
+    }),
+    new SimpleFeature({
+      uniqueId: 'p1',
+      refName: 'ctgA',
+      start: 300,
+      end: 350,
+      score: 1,
+      mate: { refName: 'ctgB', start: 900, end: 950 },
+    }),
+    new SimpleFeature({ uniqueId: 'n', refName: 'ctgA', start: 400, end: 450 }),
+  ]
+  test('each with the fetched row every instance names', async () => {
+    const result = await answer(
+      {
+        junctions: true,
+        transform: [
+          { type: 'filter', predicates: [{ field: 'score', gt: 5 }] },
+        ],
+      },
+      paired,
+    )
+    expect(result.junctions?.map(j => [j.root, j.record.id])).toEqual([
+      [0, 'p0'],
+      [1, 'p1'],
+    ])
+    expect(result.junctions?.[0]!.record).toEqual(junctionRecordOf(paired[0]!))
+    // the filter dropped p1, so no instance names its row
+    expect([...result.layers[0]!.root!]).toEqual([0])
+  })
+  test('an aggregate draws no fetched feature', async () => {
+    const result = await answer(
+      {
+        junctions: true,
+        transform: [
+          { type: 'bin', step: 1000 },
+          {
+            type: 'aggregate',
+            groupby: ['start', 'end'],
+            ops: [{ op: 'count' }],
+          },
+        ],
+      },
+      paired,
+    )
+    expect(result.junctions).toHaveLength(2)
+    expect([...result.layers[0]!.root!].every(r => r === NO_ROOT)).toBe(true)
+  })
+  test('none where no feature names another end, or none are asked for', async () => {
+    for (const result of [
+      await answer({ junctions: true }),
+      await answer({}, paired),
+    ]) {
+      expect(result.junctions).toBeUndefined()
+      expect(result.layers[0]!.root).toBeUndefined()
+    }
+  })
 })

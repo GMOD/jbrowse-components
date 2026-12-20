@@ -29,6 +29,7 @@ import type {
   FacetSection,
   HitIndexed,
   LaneName,
+  MarkJunction,
 } from '@jbrowse/core/util/markEncoding'
 import type {
   LinkParams,
@@ -118,6 +119,8 @@ export interface MarkRegionData {
   facts?: Record<string, unknown>
   /** The `filter` fields no fetched feature carries. */
   unreadFilterFields?: string[]
+  /** The fetched features naming another end, by the row an instance's `root` names. */
+  junctions?: MarkJunction[]
 }
 
 export interface MarkRenderState extends MarkFrame {
@@ -569,5 +572,6 @@ export function storedRegionData(result: EncodedLayersResult): MarkRegionData {
     notices: result.notices,
     facts: result.facts,
     unreadFilterFields: result.unreadFilterFields,
+    junctions: result.junctions,
   }
 }

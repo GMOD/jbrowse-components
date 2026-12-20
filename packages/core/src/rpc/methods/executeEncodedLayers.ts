@@ -6,13 +6,31 @@ import {
 } from '../../util/markEncoding.ts'
 import { createProgressReporter } from '../../util/progress.ts'
 import { wholeFeatureRow } from '../../util/stepTables.ts'
+import { junctionRecordOf } from '../../util/svAlt.ts'
 import { measureRegionBytes } from '../byteBudget.ts'
 import { layerFeatures } from './layerFeatures.ts'
 import { recordAcrossOrigin } from './recordAcrossOrigin.ts'
 
 import type PluginManager from '../../PluginManager.ts'
-import type { EncodedLayersResult } from '../../util/markEncoding.ts'
+import type { FeatureTable } from '../../util/featureTable.ts'
+import type {
+  EncodedLayersResult,
+  LaneName,
+  MarkJunction,
+} from '../../util/markEncoding.ts'
 import type { RpcExecuteArgs } from '../RpcRegistry.ts'
+
+// The fetched rows naming another end.
+function junctionsOf(fetched: FeatureTable) {
+  const junctions: MarkJunction[] = []
+  for (let root = 0; root < fetched.length; root++) {
+    const record = junctionRecordOf(fetched.row(root))
+    if (record) {
+      junctions.push({ root, record })
+    }
+  }
+  return junctions
+}
 
 export async function executeGetEncodedLayers({
   pluginManager,
@@ -48,12 +66,19 @@ export async function executeGetEncodedLayers({
     facts,
     unreadFilterFields,
   } = await layerFeatures(dataAdapter, args, jexl)
+  const junctions = args.junctions ? junctionsOf(fetched) : []
+  // each instance's fetched row, so the display keeps the junctions of the
+  // features it draws
+  const withRoot = (lanes: readonly LaneName[]) =>
+    junctions.length > 0 && !lanes.includes('root')
+      ? [...lanes, 'root' as const]
+      : lanes
   const layers = requested.map((request, i) => {
     const { table, row, series, gapBp } = layered[i]!
     const encoded = encodeFeatures(
       table,
       { ...request.encoding, row, series },
-      request.lanes,
+      withRoot(request.lanes),
       {
         jexl,
         root: fetched,
@@ -73,6 +98,7 @@ export async function executeGetEncodedLayers({
     bytes,
     zoomRange,
     unreadFilterFields,
+    ...(junctions.length > 0 ? { junctions } : {}),
     ...(notices.length > 0 ? { notices } : {}),
     ...(Object.keys(facts).length > 0 ? { facts } : {}),
   }

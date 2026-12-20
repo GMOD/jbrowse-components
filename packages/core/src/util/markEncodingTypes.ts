@@ -12,6 +12,7 @@ import type { ColorSchemeName } from './colorSchemes.ts'
 import type { FieldPredicate } from './fieldPredicateType.ts'
 import type { ShapeName } from './shapeNameList.ts'
 import type { AggregateOpName } from './stepOutputs.ts'
+import type { JunctionRecord } from './svAlt.ts'
 
 /**
  * #api
@@ -549,6 +550,20 @@ export interface EncodedLayersResult {
    * passed, undefined where none was fetched (`unreadInEveryRegion`).
    */
   unreadFilterFields?: string[]
+  /**
+   * The fetched features naming another end, each with its row of the fetch,
+   * which an instance's `root` lane names: absent where none does.
+   */
+  junctions?: MarkJunction[]
+}
+
+/**
+ * #api
+ * A fetched feature's junction, and the row of the fetch it is.
+ */
+export interface MarkJunction {
+  root: number
+  record: JunctionRecord
 }
 
 /**
@@ -768,6 +783,11 @@ export type CoreGetEncodedLayersArgs = {
    */
   opts?: object
   byteLimit?: number
+  /**
+   * Send the fetched features that name another end, `junctions`; a request
+   * for a track that draws none leaves it off and pays no scan.
+   */
+  junctions?: true
 }
 
 /**
