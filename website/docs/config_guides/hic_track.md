@@ -24,6 +24,8 @@ interaction calls (BEDPE) are a separate `VariantTrack` drawn as link marks on a
 `HicAdapter` takes the `.hic` file through the `uri` shorthand; the longhand
 slot is `hicLocation` ([](/docs/config/hicadapter)).
 
+<Figure src="/img/hic_track.png" caption="The track above, a triangle of contacts under the gene track, each cell a bin pair."/>
+
 ## Display settings
 
 The coloring and its controls are [](/docs/config/linearhicdisplay) slots, and
@@ -45,6 +47,8 @@ shows what each does to the picture:
   }
 }
 ```
+
+<Figure src="/img/config_guides/hic_display_settings.png" caption="One hg19 file over one window, the default track above and this track below. The configured track is KR-balanced on a log scale in viridis, with its legend."/>
 
 - **[`data.normalization`](/docs/config/hicdata/#slot-normalization)** names the
   matrix-balancing scheme (`KR`, `SCALE`, `VC`, `VC_SQRT`, `NONE`). JBrowse
@@ -91,6 +95,8 @@ GM12878:
 }
 ```
 
+<Figure src="/img/hic/observed_control.png" caption="K562 over GM12878 at the BCR and ABL1 loci. The block between the two regions is the translocation K562 carries."/>
+
 The [`filter`](/docs/config/linearhicdisplay/#slot-filter) leaves out a cell
 whose control count is below 5, so a ratio over a near-empty bin does not
 speckle the triangle. A floor on `control` keeps the contacts the map lost,
@@ -133,6 +139,8 @@ step keeps the high-scoring calls, drawn here in dark red as thin arcs:
 }
 ```
 
+<Figure src="/img/config_guides/hic_loops_arcs.png" caption="GM12878 loop calls over EBF1 as link marks. The top track draws every call, and the one below keeps the calls with the most contacts."/>
+
 A `strokeWidth` bound to a field strokes each loop by its score instead, through
 a linear or log scale into a range of pixels:
 [](/docs/config_guides/mark_display) §"Links".
@@ -159,6 +167,8 @@ covers the sign check that goes with it:
   }
 }
 ```
+
+<Figure src="/img/hic/compartment_switch.png" caption="GM12878 and K562 eigenvector tracks on one pinned scale. At the EBF1 band they take opposite signs."/>
 
 Subcompartments are a BED whose color column holds the class color. ENCODE's
 copies are not tabix-indexed, so the plain
@@ -201,6 +211,8 @@ and neither failure it prevents raises an error:
   file's header spells it `itemRGB`, which JBrowse does not look for, and a
   second comment line follows the column line, so the parser takes that last
   line as the definition and finds no tab-separated fields in it
+
+<Figure src="/img/config_guides/hic_subcompartments.png" caption="GM12878 and K562 subcompartment calls along one chromosome arm. Each feature is painted from its BED row's itemRgb and labeled with its class."/>
 
 ## See also
 

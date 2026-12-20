@@ -5,7 +5,7 @@
 // own data is not hosted, the comment on the spec says what stands in.
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
-import { sessionSpec } from '../screenshot-spec-helpers.ts'
+import { DEMO_CONFIG, sessionSpec } from '../screenshot-spec-helpers.ts'
 import { DOTPLOT_CONFIG } from './synteny.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
@@ -76,5 +76,115 @@ export const configGuideSpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportHeight: 600,
+  },
+
+  // config_guides/hic_track.md, "Display settings". The default track sits above the
+  // configured one over the same window, so the frame shows what KR, a log
+  // scale, viridis and the legend change.
+  {
+    mode: 'url',
+    name: 'config_guides/hic_display_settings',
+    url: sessionSpec(DEMO_CONFIG, {
+      sessionTracks: [
+        {
+          type: 'HicTrack',
+          trackId: 'hic_kr',
+          name: 'Hi-C (KR, log scale)',
+          assemblyNames: ['hg19'],
+          adapter: {
+            type: 'HicAdapter',
+            uri: 'https://jbrowse.org/genomes/hg19/intra_nofrag_30.hic',
+          },
+          displayDefaults: {
+            data: { normalization: 'KR' },
+            encoding: {
+              color: { scale: { type: 'log', scheme: 'viridis' } },
+            },
+            legend: { show: true },
+          },
+        },
+      ],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg19',
+          loc: 'chr8:50,366,343-61,321,733',
+          trackLabels: 'offset',
+          tracks: [
+            { trackId: 'hic', height: 260 },
+            { trackId: 'hic_kr', height: 260 },
+          ],
+        },
+      ],
+    }),
+    viewportHeight: 775,
+    readySelector: displayPainted('hic-display'),
+    readyTimeout: 120000,
+    slowLiveSession: false,
+  },
+
+  // config_guides/hic_track.md, "Loops and interactions as arcs". The demo
+  // config's `hic_gm12878_loops_strong` is the guide's recipe: link marks with a
+  // `filter` step. ENCODE's HiCCUPS file has no score column (every score is
+  // "."), so the step reads `observed`, the contact count behind each call, in
+  // place of the recipe's `score`.
+  {
+    mode: 'url',
+    name: 'config_guides/hic_loops_arcs',
+    url: sessionSpec(DEMO_CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr5:157,150,000-159,950,000',
+          trackLabels: 'offset',
+          tracks: [
+            {
+              trackId: 'mane_hg38',
+              labels: { description: { show: false } },
+              height: 62,
+            },
+            { trackId: 'hic_gm12878_loops', height: 170 },
+            { trackId: 'hic_gm12878_loops_strong', height: 170 },
+          ],
+        },
+      ],
+    }),
+    viewportHeight: 760,
+    readyText: 'observed 170 or more',
+    readyTimeout: 120000,
+  },
+
+  // config_guides/hic_track.md, "Compartments and subcompartments": the BED's itemRgb column
+  // paints each class, GM12878 over K562 across the window where the two
+  // eigenvectors change sign.
+  {
+    mode: 'url',
+    name: 'config_guides/hic_subcompartments',
+    url: sessionSpec(DEMO_CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr5:140,000,000-165,000,000',
+          trackLabels: 'offset',
+          tracks: [
+            {
+              trackId: 'hic_gm12878_subcompartments',
+              compactness: 'compact',
+              height: 50,
+            },
+            {
+              trackId: 'hic_k562_subcompartments',
+              compactness: 'compact',
+              height: 50,
+            },
+          ],
+        },
+      ],
+    }),
+    viewportHeight: 360,
+    readyText: 'K562 subcompartments',
+    readyTimeout: 120000,
   },
 ]
