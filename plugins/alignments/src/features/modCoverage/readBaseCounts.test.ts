@@ -138,3 +138,13 @@ test('a base outside BAM’s alphabet is still tallied under its own letter', ()
   })
   expect(counts.get(102)).toEqual({ Z: { fwd: 1, rev: 1 } })
 })
+
+// BAM allows an op up to 2^28 - 1 bp. A signed `>> 4` decoded one of 2^27 or
+// more as negative, so every column after it was misplaced.
+test('places columns after an op of 2^27 bp or more', () => {
+  const del = 2 ** 27
+  const reads = [read({ start: 100, seq: 'CA', CIGAR: `1M${del}D1M` })]
+  const counts = computeReadBaseCounts(reads, new Set([100, 101 + del]))
+  expect(counts.get(100)).toEqual({ C: { fwd: 1, rev: 0 } })
+  expect(counts.get(101 + del)).toEqual({ A: { fwd: 1, rev: 0 } })
+})

@@ -57,7 +57,7 @@ export function forEachAlignedBaseInRegion(
   let roffset = 0
   for (let i = 0, l = cigarOps.length; i < l; i++) {
     const packed = cigarOps[i]!
-    const len = packed >> 4
+    const len = packed >>> 4
     const opIdx = packed & 0xf
     if (opIdx === CIGAR_S || opIdx === CIGAR_I) {
       soffset += len
