@@ -80,6 +80,7 @@ export function cellDataOf(
     hasSvType: false,
     hasPhaseSet: false,
     simplifiedFeatures: [],
+    junctions: [],
     genotypeDict: [],
     sampleNames: [],
     perRegionCellData: {},

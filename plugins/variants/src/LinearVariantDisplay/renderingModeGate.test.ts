@@ -29,6 +29,7 @@ function cellData({
     hasSvType: false,
     hasPhaseSet: false,
     simplifiedFeatures: [],
+    junctions: [],
     genotypeDict: [],
     sampleNames: ['S0'],
     recordCounts: [],

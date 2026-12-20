@@ -36,6 +36,7 @@ function regularCellData(rowNames: string[]): CellDataResult {
     simplifiedFeatures: [
       { id: 'v0', data: { start: 100, end: 200, refName: 'ctgA', name: 'v0' } },
     ],
+    junctions: [],
     genotypeDict: ['0|1'],
     sampleNames: SAMPLES,
     recordCounts: [],

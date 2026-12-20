@@ -167,6 +167,7 @@ import type { ColorScale } from '@jbrowse/core/ui/colorScale'
 import type { Feature } from '@jbrowse/core/util'
 import type { AdapterRead } from '@jbrowse/core/util/installPrerequisiteFetch'
 import type { CanonicalTranscripts } from '@jbrowse/core/util/isoformRank'
+import type { JunctionRecord, JunctionSource } from '@jbrowse/core/util/svAlt'
 import type {
   HighlightRect,
   HighlightStyle,
@@ -1130,6 +1131,24 @@ export function stateModelFactory(
       .views(self => otherAltHueViews(self))
       .views(self => recordColorViews(self))
       .views(recordsRenderViews)
+      .views(
+        self =>
+          ({
+            /**
+             * #getter
+             * The records shown that name another end, less those in a
+             * hidden section: what the breakpoint split view draws its
+             * junctions from (`JunctionSource`).
+             */
+            get junctionRecords(): readonly JunctionRecord[] {
+              const hidden = self.recordsHiddenGroupIds
+              const junctions = self.cellData?.junctions ?? []
+              return hidden
+                ? junctions.filter(j => !hidden.has(j.id))
+                : junctions
+            },
+          }) satisfies JunctionSource,
+      )
       .views(self => {
         // the last placement handed out, so a change that moves no row (a
         // relabel, a tint) returns the same array and re-places nothing

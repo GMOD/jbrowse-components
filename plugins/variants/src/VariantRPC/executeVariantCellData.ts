@@ -3,6 +3,7 @@ import { measureRegionBytes } from '@jbrowse/core/rpc/byteBudget'
 import { withProgress } from '@jbrowse/core/util'
 import { unreadRecordFields } from '@jbrowse/core/util/fieldPredicate'
 import { rpcResult, transferableBuffers } from '@jbrowse/core/util/librpc'
+import { junctionRecordOf } from '@jbrowse/core/util/svAlt'
 import {
   featuresPerPx,
   overDensityBudget,
@@ -30,6 +31,7 @@ import type { GetCellDataArgs } from './types.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { RegionTooLargeResult } from '@jbrowse/core/rpc/byteBudget'
+import type { JunctionRecord } from '@jbrowse/core/util/svAlt'
 
 function spanOf({ feature }: FilteredVariant) {
   return feature.get('end') - feature.get('start')
@@ -105,6 +107,11 @@ interface CellDataBase {
   // "Color by→Phase set" menu option.
   hasPhaseSet: boolean
   simplifiedFeatures: SimplifiedVariantFeature[]
+  /**
+   * The admitted records naming another end, in screen order: what a view
+   * drawing junctions across panels reads (`junctionRecords`).
+   */
+  junctions: JunctionRecord[]
   // Interned genotype payload (see shared/genotypeCodec.ts): the distinct
   // genotype strings, and the canonical sample order that each feature's
   // `genotypeCodes` Uint32Array is aligned to.
@@ -224,6 +231,10 @@ export async function variantCellData({
     v => v.feature,
   )
   const simplifiedFeatures = simplifyFeatures(filteredVariants)
+  const junctions = filteredVariants.flatMap(({ feature }) => {
+    const record = junctionRecordOf(feature)
+    return record ? [record] : []
+  })
   // Phase-set hues are gated on phased mode here rather than in the cell loop:
   // a phase set is a per-haplotype fact and only the phased loop paints one.
   // `getVariantColorScales` resolves the same combination the same way, so the
@@ -319,6 +330,7 @@ export async function variantCellData({
     hasSvType,
     hasPhaseSet,
     simplifiedFeatures,
+    junctions,
     genotypeDict,
     sampleNames,
     bytes,
