@@ -914,9 +914,9 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
             }
           }
           const message =
-            trackConfs.length === 1
+            trackIds.length === 1
               ? `Deleted ${getTrackName(trackConfs[0]!, self)}`
-              : `Deleted ${trackConfs.length} tracks`
+              : `Deleted ${trackIds.length} tracks`
           recordStep(self.root, { redo: remove, undo: restore })
           self.notify(message, 'info', {
             name: 'Undo',
