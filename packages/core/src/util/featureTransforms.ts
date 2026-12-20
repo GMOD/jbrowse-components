@@ -1611,7 +1611,7 @@ export function runTransforms(
  * `field`, or pairs rows up must run before it, and so must everything ahead
  * of it.
  */
-function partitionPoint(steps: readonly TransformStep[], field: FieldRef) {
+function stepsBeforeSplit(steps: readonly TransformStep[], field: FieldRef) {
   const name = plainFieldName(field)
   if (name === undefined) {
     return steps.length
@@ -1676,7 +1676,7 @@ export function layerTables(
       sections: undefined,
     }
   }
-  const at = partitionPoint(transform, facet.field)
+  const at = stepsBeforeSplit(transform, facet.field)
   const split = facetLayers(
     runTransforms(input, transform.slice(0, at), jexl),
     {
