@@ -133,6 +133,13 @@ describe('walkBreakendChain over the COLO829 der(3)', () => {
     expect(stops.map(s => s.viaId)).toEqual([undefined, 'r_12_1', 'r_13_0'])
   })
 
+  it('says which stops read against the one before them', async () => {
+    const stops = await walkBreakendChain({ start: R12, findJunctionsNear })
+    // chr10 joins chr3 head to tail; the chr12 piece enters inverted, so a
+    // third panel turned against the second
+    expect(stops.map(s => s.flip)).toEqual([undefined, false, true])
+  })
+
   it('stops at three rather than going round the triangle', async () => {
     // The third junction (r_24) leaves chr12 for chr3, where the chain started.
     // A fourth panel would be a second view of the first locus.
