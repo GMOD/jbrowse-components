@@ -7,8 +7,7 @@ summary: "Past one base per pixel a pileup mark draws opaque when at least 2 rea
 
 ## Status
 
-Accepted (2026-12-20). Amends the Rejected rows on the removed
-`pileup.fadeLowFrequency` in
+Accepted (2026-12-20). Amends a Rejected row each of
 [ADR-238](adr-238-every-display-speaks-vega-lite.md) and
 [ADR-240](adr-240-the-alignments-display-speaks-vega-lite.md).
 
