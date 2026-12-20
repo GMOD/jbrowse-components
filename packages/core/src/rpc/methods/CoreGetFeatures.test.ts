@@ -7,7 +7,6 @@ import CoreGetFeatures from './CoreGetFeatures.ts'
 
 import type PluginManager from '../../PluginManager.ts'
 import type { FieldPredicate } from '../../util/fieldPredicateType.ts'
-import type { SimpleFeatureSerialized } from '../../util/simpleFeature.ts'
 
 jest.mock('../../data_adapters/dataAdapterCache.ts', () => ({
   getAdapter: jest.fn(),
