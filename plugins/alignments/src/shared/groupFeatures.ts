@@ -2,6 +2,7 @@ import {
   PAIR_DIRECTION_LABELS,
   pairDirection,
   pairOrientationToNum,
+  svSignalTier,
 } from '@jbrowse/alignments-core'
 import {
   CIGAR_HAS_SKIP,
@@ -45,7 +46,7 @@ import {
   chainIsSplit,
   forEachAlignedRefName,
   isSplitAlignment,
-  isSvEvidence,
+  readCategoryBitsOf,
 } from './splitAlignment.ts'
 import { SV_KIND_PRECEDENCE } from './splitReadJunctions.ts'
 import { svKindOf } from './svKind.ts'
@@ -268,11 +269,12 @@ function svKindKeys(
   const best = new Map<string, SvKind>()
   for (let i = 0; i < features.length; i++) {
     const feature = features[i]!
-    if (isSvEvidence(feature)) {
+    const bits = readCategoryBitsOf(feature)
+    if (svSignalTier(bits) > 0) {
       const key = chainKeys[i]!
       best.set(
         key,
-        higherRanked(best.get(key), svKindOf(feature, insertSizeBand)),
+        higherRanked(best.get(key), svKindOf(feature, insertSizeBand, bits)),
       )
     }
   }

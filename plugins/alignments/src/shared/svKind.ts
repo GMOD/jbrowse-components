@@ -3,14 +3,12 @@ import {
   READ_SV_DELETION,
   READ_SV_INSERTION,
   pairDirection,
-  pairOrientationToNum,
   svSignalTier,
 } from '@jbrowse/alignments-core'
 
 import { classifyInsertSize } from './insertSizeStats.ts'
-import { categoryBitsOf, saTagOf } from './splitAlignment.ts'
+import { readCategoryBitsOf, saTagOf } from './splitAlignment.ts'
 import { piecesOf, splitReadKind } from './splitReadJunctions.ts'
-import { getFlags } from './util.ts'
 
 import type { InsertSizeBand } from './insertSizeStats.ts'
 import type { SvKind } from './readFieldLevels.ts'
@@ -56,16 +54,9 @@ function discordantPairKind(
 // read `svSignal` does not count, concordant pairs included, files as `none`.
 function evidenceKind(
   feature: Feature,
-  sa: string,
-  orientation: string | undefined,
+  bits: number,
   band: InsertSizeBand | undefined,
 ) {
-  const bits = categoryBitsOf(
-    feature,
-    getFlags(feature),
-    sa,
-    pairOrientationToNum(orientation),
-  )
   return svSignalTier(bits) === 0
     ? 'none'
     : bits & READ_SV_DELETION
@@ -73,7 +64,11 @@ function evidenceKind(
       : bits & READ_SV_INSERTION
         ? 'insertion'
         : bits & READ_DISCORDANT
-          ? discordantPairKind(feature, orientation, band)
+          ? discordantPairKind(
+              feature,
+              feature.get('pair_orientation') as string | undefined,
+              band,
+            )
           : 'none'
 }
 
@@ -84,20 +79,17 @@ function evidenceKind(
  * from its own strand and would file an inverted piece apart from its primary.
  * Any other evidence files by its indel or its pair, an LR pair by `band`, the
  * insert sizes its colors read, and every read without evidence, concordant
- * pairs included, files as `none`, the depth baseline.
+ * pairs included, files as `none`, the depth baseline. `bits` are the
+ * record's `readCategoryBits`, for a caller that already judged it by them.
  */
 export function svKindOf(
   feature: Feature,
   band: InsertSizeBand | undefined,
+  bits = readCategoryBitsOf(feature),
 ): SvKind {
   const sa = saTagOf(feature)
   return (
     (sa === '' ? undefined : splitReadKind(piecesOf(feature, sa))) ??
-    evidenceKind(
-      feature,
-      sa,
-      feature.get('pair_orientation') as string | undefined,
-      band,
-    )
+    evidenceKind(feature, bits, band)
   )
 }

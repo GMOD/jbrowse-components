@@ -224,6 +224,25 @@ function pair(id: string, flags: number, orientation: string | undefined) {
   })
 }
 
+// The facet judges a record by its category bits once (ADR-226): the CIGAR
+// walk behind them runs per record, not again to name the kind it found.
+test('the SV kind facet walks each CIGAR once', () => {
+  const insertion = svFeat('insertion', { CIGAR: '40M60I60M' })
+  let walks = 0
+  const counted = {
+    id: () => insertion.id(),
+    get: (field: string) => {
+      if (field === 'CIGAR') {
+        walks++
+      }
+      return insertion.get(field)
+    },
+  } as Feature
+  const groups = partitionFeatures([counted], { field: 'svKind' })
+  expect(groups.map(g => g.key)).toEqual(['insertion'])
+  expect(walks).toBe(1)
+})
+
 test('the SV kind facet files a discordant pair by its orientation and every read without evidence as none', () => {
   const split = {
     strand: 1,

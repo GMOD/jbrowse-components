@@ -5,7 +5,6 @@ import {
   pairOrientationToNum,
   readCategoryBits,
   splitBit,
-  svSignalTier,
   withSvTier,
 } from '@jbrowse/alignments-core'
 import {
@@ -137,11 +136,6 @@ export function readCategoryBitsOf(feature: Feature) {
     saTagOf(feature),
     pairOrientationToNum(feature.get('pair_orientation') as string | undefined),
   )
-}
-
-/** Whether a record is SV evidence (ADR-229), as the filter and sort read it. */
-export function isSvEvidence(feature: Feature) {
-  return svSignalTier(readCategoryBitsOf(feature)) > 0
 }
 
 /**
