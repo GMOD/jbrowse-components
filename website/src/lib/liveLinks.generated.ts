@@ -392,6 +392,18 @@ export const figureLiveRefs: Record<string, string> = {
   "hic/bcr_abl1_translocation": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr9%3A129%2C730%2C000-131%2C730%2C000%20chr22%3A22%2C285%2C000-24%2C285%2C000%22%2C%22trackLabels%22%3A%22offset%22%2C%22highlight%22%3A%5B%7B%22refName%22%3A%22chr9%22%2C%22start%22%3A130713881%2C%22end%22%3A130887675%2C%22label%22%3A%22ABL1%22%2C%22color%22%3A%22rgba(30%2C110%2C190%2C0.16)%22%7D%2C%7B%22refName%22%3A%22chr22%22%2C%22start%22%3A23180509%2C%22end%22%3A23318037%2C%22label%22%3A%22BCR%22%2C%22color%22%3A%22rgba(30%2C110%2C190%2C0.16)%22%7D%5D%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22mane_hg38%22%2C%22labels%22%3A%7B%22description%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22height%22%3A68%7D%2C%7B%22trackId%22%3A%22hic_gm12878_insitu%22%2C%22height%22%3A380%2C%22encoding%22%3A%7B%22color%22%3A%7B%22scale%22%3A%7B%22type%22%3A%22linear%22%2C%22domainQuantile%22%3A0.95%7D%7D%7D%2C%22data%22%3A%7B%22normalization%22%3A%22NONE%22%7D%2C%22heightMode%22%3A%22fixed%22%7D%2C%7B%22trackId%22%3A%22hic_k562_insitu%22%2C%22height%22%3A380%2C%22encoding%22%3A%7B%22color%22%3A%7B%22scale%22%3A%7B%22type%22%3A%22linear%22%2C%22domainQuantile%22%3A0.95%7D%7D%7D%2C%22data%22%3A%7B%22normalization%22%3A%22NONE%22%7D%2C%22heightMode%22%3A%22fixed%22%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "hic/observed_control": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr9%3A129%2C730%2C000-131%2C730%2C000%20chr22%3A22%2C285%2C000-24%2C285%2C000%22%2C%22trackLabels%22%3A%22offset%22%2C%22highlight%22%3A%5B%7B%22refName%22%3A%22chr9%22%2C%22start%22%3A130713881%2C%22end%22%3A130887675%2C%22label%22%3A%22ABL1%22%2C%22color%22%3A%22rgba(30%2C110%2C190%2C0.16)%22%7D%2C%7B%22refName%22%3A%22chr22%22%2C%22start%22%3A23180509%2C%22end%22%3A23318037%2C%22label%22%3A%22BCR%22%2C%22color%22%3A%22rgba(30%2C110%2C190%2C0.16)%22%7D%5D%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22mane_hg38%22%2C%22labels%22%3A%7B%22description%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22height%22%3A68%7D%2C%7B%22trackId%22%3A%22hic_k562_over_gm12878%22%2C%22height%22%3A380%2C%22heightMode%22%3A%22fixed%22%2C%22legend%22%3A%7B%22show%22%3Atrue%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "hic/compartment_switch": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr5%3A157%2C150%2C000-159%2C950%2C000%22%2C%22trackLabels%22%3A%22offset%22%2C%22highlight%22%3A%5B%7B%22refName%22%3A%22chr5%22%2C%22start%22%3A158100000%2C%22end%22%3A159000000%2C%22label%22%3A%22EBF1%2C%20a%20B-cell%20identity%20gene%22%2C%22color%22%3A%22rgba(30%2C110%2C190%2C0.14)%22%7D%5D%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22mane_hg38%22%2C%22labels%22%3A%7B%22description%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22height%22%3A62%7D%2C%7B%22trackId%22%3A%22hic_gm12878_compartments%22%2C%22height%22%3A84%2C%22encoding%22%3A%7B%22y%22%3A%7B%22scale%22%3A%7B%22domainMin%22%3A-0.012%2C%22domainMax%22%3A0.012%7D%7D%7D%7D%2C%7B%22trackId%22%3A%22hic_k562_compartments%22%2C%22height%22%3A84%2C%22encoding%22%3A%7B%22y%22%3A%7B%22scale%22%3A%7B%22domainMin%22%3A-0.012%2C%22domainMax%22%3A0.012%7D%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/synteny_paf": "?config=test_data%2Fconfig_dotplot.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22tracks%22%3A%5B%22grape_peach_paf%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%22strand%22%2C%22opacity%22%3A0.7%7D%2C%22levelHeights%22%3A%5B300%5D%2C%22views%22%3A%5B%7B%22assembly%22%3A%22peach%22%2C%22loc%22%3A%22Pp06%3A1-4%2C500%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22peach_genes%22%2C%22compactness%22%3A%22compact%22%7D%5D%7D%2C%7B%22assembly%22%3A%22grape%22%2C%22loc%22%3A%22chr6%3A1-10%2C000%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22grape_genes%22%2C%22compactness%22%3A%22compact%22%7D%5D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/synteny_blocks_lanes": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgrape_peach_cacao%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22GCF_030704535.1%22%2C%22loc%22%3A%22chr11%3A778%2C000-866%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22GCF_030704535.1-ncbiRefSeq%22%2C%22filter%22%3A%5B%22geneLike%22%5D%2C%22compactness%22%3A%22compact%22%7D%2C%7B%22trackId%22%3A%22grape_peach_cacao_blocks%22%2C%22type%22%3A%22MultiWaySyntenyDisplay%22%2C%22rows%22%3A%7B%22kept%22%3A%5B%22GCF_000346465.2%22%2C%22GCF_000208745.1%22%5D%7D%2C%22height%22%3A230%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/hic_display_settings": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22HicTrack%22%2C%22trackId%22%3A%22hic_kr%22%2C%22name%22%3A%22Hi-C%20(KR%2C%20log%20scale)%22%2C%22assemblyNames%22%3A%5B%22hg19%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22HicAdapter%22%2C%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fgenomes%2Fhg19%2Fintra_nofrag_30.hic%22%7D%2C%22displayDefaults%22%3A%7B%22data%22%3A%7B%22normalization%22%3A%22KR%22%7D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22scale%22%3A%7B%22type%22%3A%22log%22%2C%22scheme%22%3A%22viridis%22%7D%7D%7D%2C%22legend%22%3A%7B%22show%22%3Atrue%7D%7D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%22chr8%3A50%2C366%2C343-61%2C321%2C733%22%2C%22trackLabels%22%3A%22offset%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22hic%22%2C%22height%22%3A260%7D%2C%7B%22trackId%22%3A%22hic_kr%22%2C%22height%22%3A260%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/hic_loops_arcs": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr5%3A157%2C150%2C000-159%2C950%2C000%22%2C%22trackLabels%22%3A%22offset%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22mane_hg38%22%2C%22labels%22%3A%7B%22description%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22height%22%3A62%7D%2C%7B%22trackId%22%3A%22hic_gm12878_loops%22%2C%22height%22%3A170%7D%2C%7B%22trackId%22%3A%22hic_gm12878_loops_strong%22%2C%22height%22%3A170%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/hic_subcompartments": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr5%3A140%2C000%2C000-165%2C000%2C000%22%2C%22trackLabels%22%3A%22offset%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22hic_gm12878_subcompartments%22%2C%22compactness%22%3A%22compact%22%2C%22height%22%3A50%7D%2C%7B%22trackId%22%3A%22hic_k562_subcompartments%22%2C%22compactness%22%3A%22compact%22%2C%22height%22%3A50%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/maf_identity_rows": "?config=test_data%2Fce_maf.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22FeatureTrack%22%2C%22trackId%22%3A%22ce11_ncbi_refseq%22%2C%22name%22%3A%22NCBI%20RefSeq%20genes%20(ce11)%22%2C%22assemblyNames%22%3A%5B%22ce11%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22Gff3TabixAdapter%22%2C%22gffGzLocation%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fucsc%2Fce11%2FncbiRefSeqCurated.gff.gz%22%2C%22locationType%22%3A%22UriLocation%22%7D%2C%22index%22%3A%7B%22indexType%22%3A%22CSI%22%2C%22location%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fucsc%2Fce11%2FncbiRefSeqCurated.gff.gz.csi%22%2C%22locationType%22%3A%22UriLocation%22%7D%7D%7D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22ce11%22%2C%22loc%22%3A%22chrI%3A2%2C999%2C000-3%2C002%2C000%22%2C%22trackLabels%22%3A%22offset%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ce11_ncbi_refseq%22%2C%22heightMode%22%3A%22grow%22%7D%2C%7B%22trackId%22%3A%22ce11.26way%22%2C%22rows%22%3A%7B%22sort%22%3A%5B%22caePb3%22%5D%2C%22colors%22%3A%7B%22caePb3%22%3A%22%23f28e2b%22%7D%7D%2C%22encoding%22%3A%7B%22y%22%3A%22identity%22%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/jexl_custom_color": "?config=test_data%2Fno_build_plugin%2Fconfig.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22FeatureTrack%22%2C%22trackId%22%3A%22volvox_genes_default%22%2C%22name%22%3A%22genes%2C%20default%20colors%22%2C%22assemblyNames%22%3A%5B%22volvox%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22Gff3TabixAdapter%22%2C%22gffGzLocation%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fcode%2Fjb2%2Flatest%2Ftest_data%2Fvolvox%2Fvolvox.sort.gff3.gz%22%2C%22locationType%22%3A%22UriLocation%22%7D%2C%22index%22%3A%7B%22location%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fcode%2Fjb2%2Flatest%2Ftest_data%2Fvolvox%2Fvolvox.sort.gff3.gz.tbi%22%2C%22locationType%22%3A%22UriLocation%22%7D%7D%7D%7D%2C%7B%22type%22%3A%22FeatureTrack%22%2C%22trackId%22%3A%22volvox_genes_custom%22%2C%22name%22%3A%22genes%2C%20customColor%22%2C%22assemblyNames%22%3A%5B%22volvox%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22Gff3TabixAdapter%22%2C%22gffGzLocation%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fcode%2Fjb2%2Flatest%2Ftest_data%2Fvolvox%2Fvolvox.sort.gff3.gz%22%2C%22locationType%22%3A%22UriLocation%22%7D%2C%22index%22%3A%7B%22location%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fcode%2Fjb2%2Flatest%2Ftest_data%2Fvolvox%2Fvolvox.sort.gff3.gz.tbi%22%2C%22locationType%22%3A%22UriLocation%22%7D%7D%7D%2C%22displayDefaults%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22value%22%3A%22jexl%3AcustomColor(feature)%22%7D%7D%7D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1%2C000-9%2C000%22%2C%22trackLabels%22%3A%22offset%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22volvox_genes_default%22%2C%22height%22%3A140%2C%22filter%22%3A%5B%22geneLike%22%5D%7D%2C%7B%22trackId%22%3A%22volvox_genes_custom%22%2C%22height%22%3A140%2C%22filter%22%3A%5B%22geneLike%22%5D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/alignments_insert_size_color": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22AlignmentsTrack%22%2C%22trackId%22%3A%22sv_reads_plain%22%2C%22name%22%3A%22volvox-sv%20reads%2C%20defaults%22%2C%22assemblyNames%22%3A%5B%22volvox%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22CramAdapter%22%2C%22cramLocation%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fcode%2Fjb2%2Flatest%2Ftest_data%2Fvolvox%2Fvolvox-sv.cram%22%2C%22locationType%22%3A%22UriLocation%22%7D%2C%22craiLocation%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fcode%2Fjb2%2Flatest%2Ftest_data%2Fvolvox%2Fvolvox-sv.cram.crai%22%2C%22locationType%22%3A%22UriLocation%22%7D%7D%7D%2C%7B%22type%22%3A%22AlignmentsTrack%22%2C%22trackId%22%3A%22sv_reads_colored%22%2C%22name%22%3A%22volvox-sv%20reads%2C%20insertSizeAndOrientation%22%2C%22assemblyNames%22%3A%5B%22volvox%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22CramAdapter%22%2C%22cramLocation%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fcode%2Fjb2%2Flatest%2Ftest_data%2Fvolvox%2Fvolvox-sv.cram%22%2C%22locationType%22%3A%22UriLocation%22%7D%2C%22craiLocation%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fcode%2Fjb2%2Flatest%2Ftest_data%2Fvolvox%2Fvolvox-sv.cram.crai%22%2C%22locationType%22%3A%22UriLocation%22%7D%7D%2C%22displayDefaults%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%22insertSizeAndOrientation%22%7D%2C%22legend%22%3A%7B%22show%22%3Atrue%7D%2C%22height%22%3A250%7D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-4%2C500%22%2C%22trackLabels%22%3A%22offset%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22sv_reads_plain%22%2C%22height%22%3A250%7D%2C%7B%22trackId%22%3A%22sv_reads_colored%22%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/variant_maf_color": "?config=test_data%2Fdog10k%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22UU_Cfam_GSD_1.0%22%2C%22loc%22%3A%22chr15%3A41%2C478%2C000-41%2C572%2C000%22%2C%22trackLabels%22%3A%22offset%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22canFam4_ncbi_refseq%22%2C%22transcripts%22%3A%7B%22mode%22%3A%22representative%22%7D%2C%22height%22%3A80%7D%2C%7B%22trackId%22%3A%22dog10k_igf1_haplotype%22%2C%22height%22%3A300%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22jexl%3Amaf(feature)%22%2C%22scale%22%3A%7B%22type%22%3A%22threshold%22%2C%22domain%22%3A%5B0.01%2C0.05%5D%2C%22range%22%3A%5B%22%23ccc%22%2C%22%2374a9cf%22%2C%22%23045a8d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22Minor%20allele%20frequency%22%7D%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/variant_rows_color": "?config=test_data%2Fdog10k%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22UU_Cfam_GSD_1.0%22%2C%22loc%22%3A%22chr15%3A41%2C478%2C000-41%2C572%2C000%22%2C%22trackLabels%22%3A%22offset%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22canFam4_ncbi_refseq%22%2C%22transcripts%22%3A%7B%22mode%22%3A%22representative%22%7D%2C%22height%22%3A80%7D%2C%7B%22trackId%22%3A%22dog10k_igf1_haplotype%22%2C%22height%22%3A560%2C%22rows%22%3A%7B%22color%22%3A%22size%22%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/quantitative_multiwig_clustered": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr4%3A68%2C480%2C000-68%2C660%2C000%22%2C%22trackLabels%22%3A%22offset%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ncbi_refseq_109_hg38_latest%22%2C%22compactness%22%3A%22compact%22%2C%22filter%22%3A%5B%7B%22field%22%3A%22type%22%2C%22equal%22%3A%22gene%22%7D%5D%2C%22height%22%3A80%7D%2C%7B%22mark%22%3A%22rect%22%2C%22origin%22%3A2%2C%22encoding%22%3A%7B%22y%22%3A%7B%22scale%22%3A%7B%22domainMin%22%3A0%2C%22domainMax%22%3A4%7D%7D%2C%22color%22%3A%7B%22scale%22%3A%7B%22range%22%3A%5B%22%232166ac%22%2C%22%23b2182b%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22Copy%20number%22%7D%7D%7D%2C%22trackId%22%3A%22pur_copynumber_1000g%22%2C%22height%22%3A300%2C%22runClustering%22%3Atrue%2C%22rows%22%3A%7B%22axis%22%3A%7B%22tree%22%3Afalse%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "config_guides/quantitative_rows_group": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr11%3A60%2C450%2C000-60%2C490%2C000%22%2C%22trackLabels%22%3A%22offset%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22pbmc5k_scatac_pseudobulk_hg38%22%2C%22height%22%3A400%2C%22rows%22%3A%7B%22field%22%3A%22group%22%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "qtl/bxd_tyrp1_locus": "?config=test_data%2Fconfig_bxd.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22mm10%22%2C%22loc%22%3A%22chr4%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22mm10_ncbi_refseq%22%2C%22filter%22%3A%5B%7B%22field%22%3A%22name%22%2C%22equal%22%3A%22Tyrp1%22%7D%2C%22geneLike%22%5D%2C%22forceLoad%22%3Atrue%2C%22height%22%3A50%7D%2C%7B%22trackId%22%3A%22bxd_gwas_coatcolor_mm10%22%2C%22height%22%3A160%7D%2C%7B%22trackId%22%3A%22bxd_chromosome_painting_mm10%22%2C%22height%22%3A520%2C%22forceLoad%22%3Atrue%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "qtl/bxd_myo5a_locus": "?config=test_data%2Fconfig_bxd.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22mm10%22%2C%22loc%22%3A%22chr9%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22mm10_ncbi_refseq%22%2C%22filter%22%3A%5B%7B%22field%22%3A%22name%22%2C%22equal%22%3A%22Myo5a%22%7D%2C%22geneLike%22%5D%2C%22forceLoad%22%3Atrue%2C%22height%22%3A50%7D%2C%7B%22trackId%22%3A%22bxd_gwas_coatcolor_mm10%22%2C%22height%22%3A160%7D%2C%7B%22trackId%22%3A%22bxd_chromosome_painting_mm10%22%2C%22height%22%3A520%2C%22forceLoad%22%3Atrue%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/rice_seedwidth_scan": "?config=test_data%2Fgraphgenomeview%2Fpangenome_rice.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22GWASTrack%22%2C%22trackId%22%3A%22rice_gwas_seedwidth%22%2C%22name%22%3A%22Seed%20width%20scan%2C%2044K%20panel%20(Zhao%20et%20al.%202011)%22%2C%22assemblyNames%22%3A%5B%22GCF_034140825.1%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22GWASAdapter%22%2C%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fdemos%2Frice%2Frice_gwas.seedwidth.bed.gz%22%2C%22csi%22%3Atrue%7D%7D%2C%7B%22type%22%3A%22GWASTrack%22%2C%22trackId%22%3A%22rice_gwas_seedwidth_indica%22%2C%22name%22%3A%22Seed%20width%20scan%2C%20indica%20only%20(Zhao%20et%20al.%202011)%22%2C%22assemblyNames%22%3A%5B%22GCF_034140825.1%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22GWASAdapter%22%2C%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fdemos%2Frice%2Frice_gwas.seedwidth.bed.gz%22%2C%22csi%22%3Atrue%2C%22scoreColumn%22%3A%22indica%22%7D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22GCF_034140825.1%22%2C%22loc%22%3A%22chr1%20chr2%20chr3%20chr4%20chr5%20chr6%20chr7%20chr8%20chr9%20chr10%20chr11%20chr12%22%2C%22highlight%22%3A%5B%7B%22refName%22%3A%22chr5%22%2C%22start%22%3A4900000%2C%22end%22%3A5900000%2C%22assemblyName%22%3A%22GCF_034140825.1%22%2C%22label%22%3A%22qSW5%22%7D%5D%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22rice_gwas_seedwidth%22%2C%22height%22%3A160%7D%2C%7B%22trackId%22%3A%22rice_gwas_seedwidth_indica%22%2C%22height%22%3A160%7D%5D%7D%5D%7D&sessionName=Screenshot",
@@ -611,6 +623,14 @@ export const figureSlowSpecs: string[] = [
   "cnv1000g/two_allele_reads",
   "cnv1000g/ugt2b17_biallelic",
   "cnv1000g/zarr_cohort",
+  "config_guides/hic_loops_arcs",
+  "config_guides/hic_subcompartments",
+  "config_guides/quantitative_multiwig_clustered",
+  "config_guides/quantitative_rows_group",
+  "config_guides/synteny_blocks_lanes",
+  "config_guides/synteny_paf",
+  "config_guides/variant_maf_color",
+  "config_guides/variant_rows_color",
   "dog10k-amy2b-reads",
   "dog10k-cyp1a2-cohort-copy-number",
   "dog10k-cyp1a2-reads",
@@ -2646,6 +2666,64 @@ export const figureFrames: Record<
     "width": 1500,
     "height": 573,
     "timeout": 240000
+  },
+  "config_guides/synteny_paf": {
+    "width": 1500,
+    "height": 800,
+    "timeout": 120000
+  },
+  "config_guides/synteny_blocks_lanes": {
+    "width": 1500,
+    "height": 600,
+    "timeout": 120000
+  },
+  "config_guides/hic_display_settings": {
+    "width": 1500,
+    "height": 775,
+    "timeout": 120000
+  },
+  "config_guides/hic_loops_arcs": {
+    "width": 1500,
+    "height": 760,
+    "timeout": 120000
+  },
+  "config_guides/hic_subcompartments": {
+    "width": 1500,
+    "height": 360,
+    "timeout": 120000
+  },
+  "config_guides/maf_identity_rows": {
+    "width": 1500,
+    "height": 640,
+    "timeout": 90000
+  },
+  "config_guides/jexl_custom_color": {
+    "width": 1500,
+    "height": 535
+  },
+  "config_guides/alignments_insert_size_color": {
+    "width": 1500,
+    "height": 760
+  },
+  "config_guides/variant_maf_color": {
+    "width": 1500,
+    "height": 635,
+    "timeout": 120000
+  },
+  "config_guides/variant_rows_color": {
+    "width": 1500,
+    "height": 890,
+    "timeout": 120000
+  },
+  "config_guides/quantitative_multiwig_clustered": {
+    "width": 1500,
+    "height": 635,
+    "timeout": 300000
+  },
+  "config_guides/quantitative_rows_group": {
+    "width": 1500,
+    "height": 625,
+    "timeout": 120000
   },
   "qtl/bxd_tyrp1_locus": {
     "width": 1500,
