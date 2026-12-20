@@ -443,4 +443,17 @@ describe('unreadRecordFields', () => {
     expect(unreadRecordFields(filter, fetched, 1, computed)).toEqual([])
     expect(unreadRecordFields(filter, [], 0, computed)).toBeUndefined()
   })
+
+  test('a dotted field reads as a path into the record, or by its whole name', () => {
+    const svType = [{ field: 'INFO.SVTYPE', equal: 'XYZ' }]
+    expect(
+      unreadRecordFields(svType, [record({ INFO: { SVTYPE: 'BND' } })], 0),
+    ).toEqual([])
+    expect(
+      unreadRecordFields(svType, [record({ 'INFO.SVTYPE': 'BND' })], 0),
+    ).toEqual([])
+    expect(unreadRecordFields(svType, [record({ INFO: {} })], 0)).toEqual([
+      'INFO.SVTYPE',
+    ])
+  })
 })

@@ -160,10 +160,14 @@ function predicateLane(
   if (column.kind === 'category' && !column.at) {
     return { kind: 'labels', ids: column.codes, labels: column.labels }
   }
-  if (
-    column.kind !== 'none' &&
-    (column.kind !== 'feature' || isPlainFieldRef(field))
-  ) {
+  if (column.kind === 'feature' && !isPlainFieldRef(field)) {
+    // the source record itself, as the filter chain reads it, so a field a
+    // step wrote on the row never shadows the record's own
+    const { features, at } = column
+    const read = fieldReader(field, jexl)
+    return { kind: 'get', get: i => read(features[at ? at[i]! : i]!) }
+  }
+  if (column.kind !== 'none') {
     return { kind: 'get', get: i => valueAt(column, i) }
   }
   const read = fieldReader(field, jexl)

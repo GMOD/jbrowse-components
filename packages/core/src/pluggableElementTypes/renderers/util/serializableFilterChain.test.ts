@@ -108,3 +108,32 @@ test.each<[string, FieldPredicate]>([
   )
   expect(features.filter(f => chain.passes(f)).map(f => f.id())).toEqual(worker)
 })
+
+// After a step the worker's rows are a derived table; a dotted predicate still
+// reads the source record, as the chain does, while a filter on the field the
+// step wrote reads that field.
+test('the worker reads a dotted field off the source record behind a formula step', () => {
+  const jexl = createJexlInstance()
+  const features = [
+    feature({ uniqueId: 'a', INFO: { SVTYPE: 'BND' } }),
+    feature({ uniqueId: 'b', INFO: { SVTYPE: 'DEL' } }),
+  ]
+  const p = { field: 'INFO.SVTYPE', equal: 'BND' }
+  const ids = (steps: Parameters<typeof runTransforms>[1]) => {
+    const table = runTransforms(features, steps, jexl)
+    return Array.from({ length: table.length }, (_, i) => table.row(i).id())
+  }
+  const chain = new SerializableFilterChain({ filters: [p], jexl })
+  expect(
+    ids([
+      { type: 'formula', expr: "jexl:'DEL'", as: 'INFO' },
+      { type: 'filter', predicates: [p] },
+    ]),
+  ).toEqual(features.filter(f => chain.passes(f)).map(f => f.id()))
+  expect(
+    ids([
+      { type: 'formula', expr: 'jexl:feature.end - feature.start', as: 'len' },
+      { type: 'filter', predicates: [{ field: 'len', gte: 10 }] },
+    ]),
+  ).toEqual(['a', 'b'])
+})

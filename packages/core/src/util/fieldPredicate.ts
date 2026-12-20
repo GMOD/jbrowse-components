@@ -1,11 +1,13 @@
 import { getSnapshot, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 import { testsSomething } from './fieldPredicateType.ts'
+import { fieldReader } from './fieldReader.ts'
 import { isMissing, valueText } from './groupKeys.ts'
 import { isJexl } from './jexlStrings.ts'
 import { numericValue } from './numericValue.ts'
 
 import type { FieldPredicate } from './fieldPredicateType.ts'
+import type { Feature } from './simpleFeature.ts'
 
 export { testsSomething } from './fieldPredicateType.ts'
 export type { FieldPredicate } from './fieldPredicateType.ts'
@@ -416,7 +418,8 @@ export function unreadFields(
 }
 
 /**
- * `unreadFields` over records read as a filter reads them, `get(field)`, where
+ * `unreadFields` over records read as a filter reads them, through
+ * `fieldReader` (a dotted path walks into the record), where
  * a `jexl:` field and one `computed` names (a field the display derives) always
  * hold a value. Undefined with nothing fetched, and empty without a scan where
  * the filter kept a record.
@@ -431,13 +434,14 @@ export function unreadRecordFields(
     ? undefined
     : kept > 0
       ? []
-      : unreadFields(
-          predicates,
-          field =>
-            isJexl(field) ||
-            computed(field) ||
-            fetched.some(record => !isMissing(record.get(field))),
-        )
+      : unreadFields(predicates, field => {
+          if (isJexl(field) || computed(field)) {
+            return true
+          }
+          const read = fieldReader(field, undefined)
+          // a path reader calls only `get`
+          return fetched.some(record => !isMissing(read(record as Feature)))
+        })
 }
 
 /**
