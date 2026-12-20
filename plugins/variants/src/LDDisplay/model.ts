@@ -6,6 +6,7 @@ import {
 } from '@jbrowse/core/configuration'
 import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes'
 import { canonicalizeViewRefName } from '@jbrowse/core/util'
+import { upperBound } from '@jbrowse/core/util/binarySearch'
 import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
 import GlobalFetchMixin from '@jbrowse/display-kit/GlobalFetchMixin'
 import LegendMixin from '@jbrowse/display-kit/LegendMixin'
@@ -63,20 +64,6 @@ export type LDRpcProps = Omit<
   | 'spanBp'
   | 'byteLimit'
 >
-
-function upperBoundFloat32(arr: Float32Array, val: number) {
-  let lo = 0
-  let hi = arr.length
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (arr[mid]! <= val) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return lo
-}
 
 /**
  * What a right-click resolved to: the pair under the pointer, whose two SNPs
@@ -410,8 +397,8 @@ export default function stateModelFactory(configSchema: LDDisplayConfigSchema) {
         const { x, y } = self.screenToCell(mouseX, mouseY)
         const { boundaries, ldValues, otherValues, band } = data
         const n = boundaries.length - 1
-        const j = upperBoundFloat32(boundaries, x) - 1
-        const i = upperBoundFloat32(boundaries, y) - 1
+        const j = upperBound(boundaries, x) - 1
+        const i = upperBound(boundaries, y) - 1
         const idx = i > j && j >= 0 && i < n ? bandPairIndex(i, j, band) : -1
         const otherValue = idx < 0 ? undefined : otherValues?.[idx]
         return idx < 0 || !ldValueComputed(ldValues[idx]!)

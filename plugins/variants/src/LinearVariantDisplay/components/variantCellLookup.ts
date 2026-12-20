@@ -1,3 +1,5 @@
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
+
 // The cell arrays a (feature, row) -> cell lookup needs: a structural subset of
 // the placed payload.
 //
@@ -13,32 +15,9 @@ export interface CellLookupData {
   refCellCount: number
 }
 
-// Lower bound of the (featureIndex, workerRow) key in [lo, hi): the first index
-// whose key is >= the target. Valid because each bucket is sorted by that pair
-// (the cell builder emits cells feature-major/row-minor and partitions them
-// stably).
-function lowerBound(
-  data: CellLookupData,
-  lo: number,
-  hi: number,
-  featureIdx: number,
-  rowIndex: number,
-) {
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    const f = data.cellFeatureIndices[mid]!
-    if (
-      f < featureIdx ||
-      (f === featureIdx && data.cellWorkerRowIndices[mid]! < rowIndex)
-    ) {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
-  return lo
-}
-
+// A binary search on the (featureIndex, workerRow) key in [lo, hi): valid
+// because each bucket is sorted by that pair (the cell builder emits cells
+// feature-major/row-minor and partitions them stably).
 function searchBucket(
   data: CellLookupData,
   lo: number,
@@ -46,7 +25,13 @@ function searchBucket(
   featureIdx: number,
   rowIndex: number,
 ) {
-  const i = lowerBound(data, lo, hi, featureIdx, rowIndex)
+  const i = partitionPoint(lo, hi, k => {
+    const f = data.cellFeatureIndices[k]!
+    return (
+      f < featureIdx ||
+      (f === featureIdx && data.cellWorkerRowIndices[k]! < rowIndex)
+    )
+  })
   return i < hi &&
     data.cellFeatureIndices[i] === featureIdx &&
     data.cellWorkerRowIndices[i] === rowIndex
