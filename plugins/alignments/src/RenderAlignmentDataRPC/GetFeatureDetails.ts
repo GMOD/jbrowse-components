@@ -1,5 +1,5 @@
 import { getFeatureAdapter } from '@jbrowse/core/data_adapters/getFeatureAdapter'
-import RpcMethodTypeWithFiltersAndRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithFiltersAndRenameRegions'
+import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 
 import type { LodTier } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
@@ -25,7 +25,7 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
   }
 }
 
-export default class GetFeatureDetails extends RpcMethodTypeWithFiltersAndRenameRegions<'GetPileupFeatureDetails'> {
+export default class GetFeatureDetails extends RpcMethodTypeWithRenameRegions<'GetPileupFeatureDetails'> {
   name = 'GetPileupFeatureDetails' as const
 
   async execute(args: RpcExecuteArgs<'GetPileupFeatureDetails'>) {

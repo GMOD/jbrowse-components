@@ -1,11 +1,9 @@
-import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 import { unwrapRpcResult } from '@jbrowse/core/util/librpc'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 
-import { adapterSpelledFilter } from './adapterSpelledFilter.ts'
+import AlignmentsReadsRpcMethod from './AlignmentsReadsRpcMethod.ts'
 
 import type { RenderAlignmentDataArgs } from './types.ts'
-import type { RenameRegionsArgs } from '@jbrowse/core/pluggableElementTypes/RpcMethodType'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { Feature } from '@jbrowse/core/util'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util/simpleFeature'
@@ -43,18 +41,8 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
  * samples, lanes and filters them, for Save track data to pick from by
  * format and by the lanes the user hid.
  */
-export default class PileupGetExportReads extends RpcMethodTypeWithRenameRegions<'PileupGetExportReads'> {
+export default class PileupGetExportReads extends AlignmentsReadsRpcMethod<'PileupGetExportReads'> {
   name = 'PileupGetExportReads' as const
-
-  // the filter's mate references in the file's spelling, beside the regions
-  protected override async renameRegions<T extends RenameRegionsArgs>(args: T) {
-    return super.renameRegions(
-      await adapterSpelledFilter(
-        this.pluginManager.rootModel?.session?.assemblyManager,
-        args,
-      ),
-    )
-  }
 
   async deserializeReturn(
     reads: ExportRead<SimpleFeatureSerialized>[],
