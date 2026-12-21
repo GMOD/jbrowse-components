@@ -11,9 +11,12 @@ import { NO_OPS } from './alignmentOps.ts'
 import { SvgLaneHeaders } from './components/SvgLaneHeaders.tsx'
 import { laneTrackSpecLane } from './laneTracks.ts'
 import { laneHeaderMenuItems } from './menus.ts'
+import { ANCHOR_RULE_KEY, buildAnchorRule } from './multiwayGeometry.ts'
+import { PX_ORIGIN } from './multiwayRenderTypes.ts'
 import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
 
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
+import type { MultiWayCell } from './multiwayRenderTypes.ts'
 
 const A = 'volvox'
 const B = 'volvox_random'
@@ -312,6 +315,20 @@ test("the anchor's lane track strip stops at its span", async () => {
   expect(display.laneTrackPlacements.map(p => p.segments)).toEqual([
     [{ start: 1000, end: 3000, px: [100, 300] }],
   ])
+})
+
+test("the anchor's rule ticks its span alone", async () => {
+  const display = await spannedDisplay({ region: { start: 0, end: 10_000 } })
+  const rule = buildAnchorRule({
+    stack: display.laneStack,
+    ticks: display.anchorTickXsAt(display.canvasWidthPx),
+    stroke: 'black',
+  }).cells.get(ANCHOR_RULE_KEY)
+  const { rectPositions } = (rule as Extract<MultiWayCell, { kind: 'glyphs' }>)
+    .data
+  expect(
+    [...rectPositions].filter((_, i) => i % 2 === 0).map(x => x - PX_ORIGIN),
+  ).toEqual([200])
 })
 
 test('a row no anchor record places still draws, and its neighbour ribbons do', async () => {

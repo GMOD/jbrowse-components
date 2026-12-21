@@ -15,6 +15,7 @@ import {
 } from '@jbrowse/core/util'
 import { cssColorToABGR, withAbgrAlpha } from '@jbrowse/core/util/colorBits'
 import { RECT_FLAG_INSET, getFeatureName } from '@jbrowse/plugin-features'
+import { MIN_RECT_WIDTH_PX } from '@jbrowse/render-core/shaders/rowRectConsts'
 import {
   attributeTooltipLines,
   colorSchemes,
@@ -1056,6 +1057,11 @@ export function buildRibbonGeometry({
   }
 }
 
+/** the ticks of `xs` a lane's line runs under, so none stands past its end */
+function onBaseline({ baseline }: Lane, xs: readonly number[]) {
+  return xs.filter(x => baseline.some(([x1, x2]) => x >= x1 && x <= x2))
+}
+
 export interface TickGeometry {
   cells: Map<string, MultiWayCell>
   layers: RibbonLayer[]
@@ -1080,10 +1086,11 @@ export function buildTickGeometry({
       return
     }
     const ticks = new RibbonBuilder()
-    for (const x of frameTickXs(lane.frame, tickIntervalBp, width)) {
-      if (lane.baseline.some(([x1, x2]) => x >= x1 && x <= x2)) {
-        ticks.add([x, x], [x, x], KIND_MARKER, 0, packed)
-      }
+    for (const x of onBaseline(
+      lane,
+      frameTickXs(lane.frame, tickIntervalBp, width),
+    )) {
+      ticks.add([x, x], [x, x], KIND_MARKER, 0, packed)
     }
     const key = ticksKey(row)
     cells.set(key, ticks.build())
@@ -1287,6 +1294,21 @@ function laneReachPx(lane: Lane, width: number): Span {
   return lane.frame ? frameReachPx(lane.frame, width) : stackReach(width)
 }
 
+/**
+ * the px the rect pass draws an ascending span over: it packs the ends to
+ * whole px and draws two that meet, or stand closer than its minimum, that wide
+ */
+function drawnRectSpan([x1, x2]: Span): Span {
+  if (x2 - x1 >= MIN_RECT_WIDTH_PX) {
+    return [x1, x2]
+  }
+  const left = Math.round(x1)
+  const right = Math.round(x2)
+  return left === right
+    ? [left - MIN_RECT_WIDTH_PX / 2, left + MIN_RECT_WIDTH_PX / 2]
+    : [left, Math.max(left + MIN_RECT_WIDTH_PX, right)]
+}
+
 export interface LaneCells {
   glyphs: LaneGlyphData
   boxes: LaneGlyphData
@@ -1483,7 +1505,9 @@ export function buildAnchorRule({
 }) {
   const { lanes, bandHeight } = stack
   const anchorRow = anchorRowIn(lanes)
-  const spans = lanes[anchorRow]?.baseline ?? []
+  const anchor = lanes[anchorRow]
+  const spans = anchor?.baseline ?? []
+  const xs = anchor ? onBaseline(anchor, ticks) : []
   const color = cssColorToABGR(stroke)
   const glyphs = new GlyphBuilder()
   const rules = [
@@ -1500,7 +1524,7 @@ export function buildAnchorRule({
     for (const [x1, x2] of spans) {
       glyphs.line(x1, x2, y, 0, 0, color)
     }
-    for (const x of ticks) {
+    for (const x of xs) {
       glyphs.rect(x, x + 1, tickTop, ANCHOR_RULE_TICK_PX, color)
     }
   }
@@ -1634,7 +1658,8 @@ export function buildLaneCells({
       end: feature.get('end'),
       name: name ?? transcriptName ?? refName,
     }
-    for (const [x1, x2] of pieces) {
+    for (const piece of pieces) {
+      const [x1, x2] = drawnRectSpan(piece)
       glyphs.hits.push({
         x1,
         x2,
@@ -1665,16 +1690,17 @@ export function buildLaneCells({
         right: boxRight,
       })
     }
+    const box: Span = [boxLeft, Math.max(boxLeft + 1, boxRight)]
+    const [x1, x2] = drawnRectSpan(box)
     boxes.rect(
-      boxLeft,
-      Math.max(boxLeft + 1, boxRight),
+      ...box,
       y + 1,
       Math.max(1, glyphHeight - 2),
       withAbgrAlpha(fill.packed, BOX_ALPHA),
     )
     boxes.hits.push({
-      x1: boxLeft,
-      x2: Math.max(boxLeft + 1, boxRight),
+      x1,
+      x2,
       y1: y,
       y2: y + glyphHeight,
       feature,

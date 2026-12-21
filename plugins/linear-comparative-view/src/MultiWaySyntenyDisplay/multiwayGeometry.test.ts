@@ -1589,6 +1589,50 @@ describe('a lane cell', () => {
     })
   })
 
+  // rect.slang's `rectSpanPx`: ends packed to one px centre the 2 px it draws,
+  // and any others run it on from the start
+  test.each([
+    { name: 'on one px', start: 102, end: 103, drawn: [81, 83] },
+    { name: 'a px apart', start: 101, end: 102, drawn: [81, 83] },
+    { name: 'wide', start: 100, end: 105, drawn: [80, 84] },
+  ])(
+    'a gene whose ends fall $name hovers over the px it draws',
+    ({ start, end, drawn }) => {
+      const s = stack({ features: [] })
+      const lane = s.lanes[0]!
+      const { hits } = buildLaneCells({
+        lane,
+        genes: [
+          new LaneGene(
+            new SimpleFeature({
+              uniqueId: 'g',
+              refName: 'chr1',
+              start,
+              end,
+              type: 'gene',
+            }),
+          ),
+        ],
+        glyphHeight: s.glyphHeight,
+        width: WIDTH,
+        colors,
+      }).glyphs
+      expect(hits.map(({ x1, x2 }) => [x1, x2])).toEqual([drawn])
+    },
+  )
+
+  test('a placement box under 2 px hovers over the px it draws', () => {
+    const s = stack({ features: [pairFeature('g1', 100, 101)] })
+    const { hits } = buildLaneCells({
+      lane: s.lanes[0]!,
+      genes: [],
+      glyphHeight: s.glyphHeight,
+      width: WIDTH,
+      colors,
+    }).boxes
+    expect(hits.map(({ x1, x2 }) => [x1, x2])).toEqual([[80, 82]])
+  })
+
   test('formats a hover label only when the hover reads it', () => {
     const s = stack({
       features: [pairFeature('g1', 100, 200), pairFeature('g2', 500, 600)],
