@@ -1,5 +1,6 @@
 import {
   assembleLocStringRaw,
+  assembleLocStringShort,
   parseLocString,
   parseLocStringOneBased,
   splitLocStrings,
@@ -450,5 +451,21 @@ describe('splitLocStrings', () => {
     ['  chr1  ', ['chr1']],
   ])('%s', (input, output) => {
     expect(splitLocStrings(input)).toEqual(output)
+  })
+})
+
+describe('assembleLocStringShort', () => {
+  it('shortens a wide range to Mbp and keeps a narrow one exact', () => {
+    expect(
+      assembleLocStringShort({
+        refName: 'chr13',
+        start: 110100480,
+        end: 114364328,
+      }),
+    ).toBe('chr13:110.1-114.4 Mbp')
+    expect(
+      assembleLocStringShort({ refName: 'chr1', start: 99, end: 200 }),
+    ).toBe('chr1:100-200')
+    expect(assembleLocStringShort({ refName: 'chr1' })).toBe('chr1')
   })
 })

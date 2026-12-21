@@ -524,6 +524,7 @@ export {
   UnknownRefNameError,
   assembleLocString,
   assembleLocStringRaw,
+  assembleLocStringShort,
   assembleLocStrings,
   compareLocStrings,
   compareLocs,

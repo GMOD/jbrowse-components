@@ -1,4 +1,8 @@
-import { BP_QUANTITY_SOURCE, parseBpString } from './bpUtils.ts'
+import {
+  BP_QUANTITY_SOURCE,
+  getBpRangeDisplayStr,
+  parseBpString,
+} from './bpUtils.ts'
 import { toLocale } from './numericUtils.ts'
 import { shorten } from './stringUtils.ts'
 
@@ -229,6 +233,21 @@ export function parseLocString(
  */
 export function assembleLocString(region: ParsedLocString) {
   return assembleLocStringWith(region, toLocale)
+}
+
+/**
+ * A locString for a label or tooltip, where width matters more than the last
+ * base: "chr13:110.1-114.4 Mbp" rather than "chr13:110,100,481..114,364,328".
+ * Falls back to the exact coordinates wherever they are no longer than the
+ * shortened ones, and parses back as a locString's range. Shows where
+ * something is, so pair it with {@link assembleLocString} wherever the exact
+ * coordinates are the point (feature details, copied text).
+ */
+export function assembleLocStringShort(region: ParsedLocString) {
+  const { refName, start, end } = region
+  return start === undefined || end === undefined
+    ? assembleLocString(region)
+    : `${refName}:${getBpRangeDisplayStr(start, end)}`
 }
 
 /**

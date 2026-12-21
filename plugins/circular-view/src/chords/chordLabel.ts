@@ -1,10 +1,10 @@
-import { assembleLocString } from '@jbrowse/core/util'
+import { assembleLocStringShort } from '@jbrowse/core/util'
 import { junctionEnds } from '@jbrowse/sv-core'
 
 import type { Feature } from '@jbrowse/core/util'
 
 function locus(refName: string, pos: number) {
-  return assembleLocString({ refName, start: pos, end: pos + 1 })
+  return assembleLocStringShort({ refName, start: pos, end: pos + 1 })
 }
 
 /**
@@ -16,7 +16,7 @@ export function chordLabel(feature: Feature) {
   const name = feature.get('name') ?? feature.get('id')
   const where = ends
     ? `${locus(refName, ends.own.pos)} → ${locus(ends.mate.refName, ends.mate.pos)}`
-    : assembleLocString({
+    : assembleLocStringShort({
         refName,
         start: feature.get('start'),
         end: feature.get('end'),

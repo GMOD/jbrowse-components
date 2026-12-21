@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import {
-  assembleLocString,
+  assembleLocStringShort,
   bezierConnectorPath,
   canonicalizeViewRefName,
   fetchAdapterRecord,
@@ -195,7 +195,7 @@ type TooltipEnd =
 function endpointLabel(end: TooltipEnd) {
   return typeof end === 'string'
     ? end
-    : readTooltipLabel(end.name ?? '', assembleLocString(end))
+    : readTooltipLabel(end.name ?? '', assembleLocStringShort(end))
 }
 
 export function readTooltipLabel(name: string, loc: string) {
