@@ -151,6 +151,7 @@ function makeModel(
       diameterPx: 2,
       lineWidth: 1,
       origin: 0,
+      minBarHeightPx: 0,
       cuts: [0],
       innerColors: [],
       rampLut: null,

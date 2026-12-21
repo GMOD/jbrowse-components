@@ -11,6 +11,13 @@ export const wiggleConfigSchemaFields = {
       'The value bars grow from and a line drops to across a gap; a threshold color scale with no `domain` cut splits its two colors there',
     plot: true,
   },
+  minBarHeight: {
+    type: 'number',
+    defaultValue: 1,
+    description:
+      'Shortest a bar in an xyplot may draw, in px, grown away from the origin so a bin scoring 0 still paints instead of reading as a hole. 0 restores zero-height bars; ignored while sources share one row',
+    advanced: true,
+  },
 } as const
 
 /** A wiggle display's configuration, whose slot names `getConf` checks. */

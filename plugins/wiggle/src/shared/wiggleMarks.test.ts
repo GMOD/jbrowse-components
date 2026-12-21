@@ -76,6 +76,7 @@ const DEFAULT_STATE = {
   innerColors: [],
   rampLut: null,
   rowFade: false,
+  minBarHeightPx: 0,
 }
 
 describe('the wiggle mark list', () => {
@@ -459,6 +460,7 @@ describe('the wiggle mark list', () => {
         renderingType,
         rampLut: rampLutOf({ scheme: 'viridis' }),
         rowFade: false,
+        minBarHeightPx: 0,
       }
 
       backend.upload(0, [source])
@@ -511,6 +513,7 @@ describe('the wiggle mark list', () => {
         ...state,
         rampLut: rampLutOf({ scheme: 'viridis' }),
         rowFade: false,
+        minBarHeightPx: 0,
       })
       expect(texUploads(hal, pass)).toBe(2)
       expect(hal.getLastUniformsI32()![UI.rampLut]).toBe(1)
@@ -671,6 +674,29 @@ describe('the wiggle mark list', () => {
     }
   })
 
+  it('writes minBarHeightPx into the uniforms in CSS px', () => {
+    // The bar height floor the xyplot vertex stage applies, in the same CSS px
+    // the bar geometry is measured in, so it stays a stable 1 CSS px across
+    // DPRs and matches the Canvas2D twin in drawXYPlot.
+    const originalDpr = globalThis.devicePixelRatio
+    try {
+      globalThis.devicePixelRatio = 2
+      const hal = new MockHal(WIGGLE_MARKS.map(m => m.pass))
+      const backend = new GpuMarkBackend(hal, WIGGLE_MARKS)
+      const source = makeSource()
+
+      backend.upload(0, [source])
+      backend.renderBlocks([makeBlock()], new Map([[0, [source]]]), {
+        ...DEFAULT_STATE,
+        minBarHeightPx: 1,
+      })
+
+      expect(hal.getLastUniformsF32()![U.minBarHeightPx]).toBe(1)
+    } finally {
+      globalThis.devicePixelRatio = originalDpr
+    }
+  })
+
   it('writes the bicolor pivot into the origin uniform', () => {
     const hal = new MockHal(WIGGLE_MARKS.map(m => m.pass))
     const backend = new GpuMarkBackend(hal, WIGGLE_MARKS)
@@ -684,6 +710,7 @@ describe('the wiggle mark list', () => {
       innerColors: [],
       rampLut: null,
       rowFade: false,
+      minBarHeightPx: 0,
     })
 
     const f32 = hal.getLastUniformsF32()!

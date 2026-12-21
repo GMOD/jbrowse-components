@@ -48,6 +48,15 @@ export function wiggleConfigViews(self: WiggleConfigHost) {
     },
     /**
      * #getter
+     * Shortest an xyplot bar may draw, in px. A bin whose score sits exactly
+     * on the origin otherwise has a zero-height bar, which paints nothing and
+     * so reads as a hole (issue #4279).
+     */
+    get minBarHeight(): number {
+      return getConf(self, 'minBarHeight')
+    },
+    /**
+     * #getter
      * A line's width, `encoding.strokeWidth` or 1 px while unset.
      */
     get lineWidth(): number {

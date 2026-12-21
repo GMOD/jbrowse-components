@@ -46,7 +46,12 @@ function makeModel(symlogConstant: number, scheme?: 'viridis') {
 }
 
 function renderState(model: ReturnType<typeof makeModel>) {
-  return makeWiggleRenderState(model, { width: 800, height: 100, numRows: 1 })
+  return makeWiggleRenderState(model, {
+    width: 800,
+    height: 100,
+    numRows: 1,
+    minBarHeightPx: 0,
+  })
 }
 
 function stops(model: ReturnType<typeof makeModel>) {

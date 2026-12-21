@@ -25,6 +25,8 @@ export interface WigglePlotGeometry {
 export interface WiggleDisplayViewsHost extends WiggleRenderStateModel {
   canvasWidthPx: number
   plotGeometry: WigglePlotGeometry
+  wiggleRows: readonly { sources: readonly unknown[] }[]
+  minBarHeight: number
 }
 
 /**
@@ -47,6 +49,15 @@ export function wiggleDisplayViews(self: WiggleDisplayViewsHost) {
         width: self.canvasWidthPx,
         height: plotHeight,
         numRows,
+        // A row several sources share (an overlay plot, or a grouped row) gets
+        // no floor: the floored bar would mark whichever source drew last
+        // rather than the one it belongs to (issue #4279). A source on its own
+        // — a plain bigWig, or each source in its own row — keeps the floor.
+        minBarHeightPx:
+          self.minBarHeight === 0 ||
+          self.wiggleRows.some(row => row.sources.length > 1)
+            ? 0
+            : self.minBarHeight,
       })
     },
   }

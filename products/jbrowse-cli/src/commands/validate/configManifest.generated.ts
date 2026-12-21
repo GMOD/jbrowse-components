@@ -8593,6 +8593,10 @@ export const configManifest: ConfigManifest = {
           "type": "number"
         },
         {
+          "name": "minBarHeight",
+          "type": "number"
+        },
+        {
           "name": "legend",
           "type": "LegendConfigurationSchema",
           "subSlots": [
