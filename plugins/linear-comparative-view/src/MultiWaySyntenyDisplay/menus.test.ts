@@ -74,9 +74,9 @@ function headerModel({
   changes = [],
   colorPins = {},
   laneField = 'assembly',
-  placeless = [],
+  sortableLanes = ['peach', 'cacao'],
 }: {
-  placeless?: string[]
+  sortableLanes?: string[]
   held?: boolean
   pinned?: string
   flipPinned?: string
@@ -89,7 +89,7 @@ function headerModel({
   const calls: string[] = []
   const model = {
     rowAssemblies: ['peach', 'cacao'],
-    laneOrder: ['grape', 'peach', 'cacao'],
+    sortableLanes,
     laneField,
     anchorAssemblyName: 'grape',
     domain: [] as string[],
@@ -138,8 +138,6 @@ function headerModel({
       ['cacao', {}],
     ]),
     laneTakesFallbackGenes: () => true,
-    placelessOf: (name: string) =>
-      placeless.includes(name) ? { kind: 'unaligned' as const } : undefined,
     rowColors: new Map(Object.entries(colorPins)),
     laneKey: (name: string) => name,
     openLaneColorDialog: (name: string) => {
@@ -463,10 +461,10 @@ test('the last lane drawn cannot be hidden', () => {
   const { model } = headerModel()
   expect(
     disabledOf(
-      laneHeaderMenuItems({ ...model, rowAssemblies: ['peach'] }, peach).slice(
-        0,
-        3,
-      ),
+      laneHeaderMenuItems(
+        { ...model, rowAssemblies: ['peach'], sortableLanes: ['peach'] },
+        peach,
+      ).slice(0, 3),
     ),
   ).toEqual([true, true, true])
 })
@@ -636,7 +634,10 @@ test('the anchor lane header opens the view region elsewhere and picks its color
 })
 
 test('among copy lanes the anchor moves between them, and the sort then names it', () => {
-  const { model, calls } = headerModel({ laneField: 'refName' })
+  const { model, calls } = headerModel({
+    laneField: 'refName',
+    sortableLanes: ['grape', 'peach', 'cacao'],
+  })
   const items = laneHeaderMenuItems(model, grape)
   expect(labelsOf(items).slice(0, 2)).toEqual(['Move up', 'Move down'])
   expect(disabledOf(items.slice(0, 2))).toEqual([true, false])
@@ -656,7 +657,7 @@ test('a copy lane moved down past an anchor in the middle swaps with it', () => 
   const { model, calls } = headerModel({ laneField: 'refName' })
   const middle = {
     ...model,
-    laneOrder: ['peach', 'grape', 'cacao'],
+    sortableLanes: ['peach', 'grape', 'cacao'],
     domain: ['peach', 'grape'],
   }
   click(laneHeaderMenuItems(middle, peach)[1])
@@ -779,7 +780,7 @@ test("a lane menu, the anchor's included, picks the lane's color, and clears a p
 })
 
 test('a lane the window places nothing of has no move, and the lane above it none past it', () => {
-  const { model } = headerModel({ placeless: ['cacao'] })
+  const { model } = headerModel({ sortableLanes: ['peach'] })
   const disabled = (lane: HeaderLane) =>
     laneHeaderMenuItems(model, lane).flatMap(item =>
       'label' in item && `${item.label}`.startsWith('Move ')
@@ -802,7 +803,9 @@ test('a mate lane whose gene track a crowded stack skipped is not said to have n
 })
 
 test('Order lanes by structure keeps the pin of a lane it does not draw', () => {
-  const { model, calls } = trackModel({ domain: ['d', 'c', 'grape', 'a'] })
+  const { model, calls } = trackModel({
+    domain: ['{grape}chr4', 'd', 'c', 'grape', 'a'],
+  })
   const { subMenu } = lanesMenuItem({
     ...model,
     laneStructureOrder: ['a', 'b', 'c'],
@@ -813,7 +816,7 @@ test('Order lanes by structure keeps the pin of a lane it does not draw', () => 
   if (item && 'onClick' in item) {
     item.onClick()
   }
-  expect(calls).toEqual(['order a,b,c,d'])
+  expect(calls).toEqual(['order a,b,c,{grape}chr4,d'])
 })
 
 test("a spanned lane's region is the part of its span the frame shows", () => {

@@ -537,13 +537,14 @@ describe('the changes chip', () => {
 })
 
 test('a copy lane labelled in place of its contig names the contig beside it', () => {
-  const headerOf = (label: string) =>
+  const headerOf = (label: string, written: boolean) =>
     laneHeaderRows({
       lanes: [mateLane({ assemblyName: '{peach}Pp1', label })],
+      labelWrittenOf: () => written,
       shown: VIEW,
       anchorWhere: '',
       matchedOf: () => ({ start: 100, end: 300 }),
     })[0]!.label
-  expect(headerOf('peach Pp1')).toBe('peach Pp1  101..300')
-  expect(headerOf('Subgenome A')).toBe('Subgenome A  Pp1:101..300')
+  expect(headerOf('peach Pp1', false)).toBe('peach Pp1  101..300')
+  expect(headerOf('Subgenome A', true)).toBe('Subgenome A  Pp1:101..300')
 })

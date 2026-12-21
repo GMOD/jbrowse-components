@@ -69,8 +69,8 @@ alignment empties one lane.
 - An empty `rows.kept` draws every lane where they number eight or fewer or fit
   the height at the floor pitch. Past that it draws `laneCapacity` of them, as
   many as fit unscrolled above the notice up to eight, or more where more fit
-  at twice the floor pitch, picked from `rows.sort`, then the declared lanes,
-  then the track's (`cappedGenomes`), so a pan never swaps them. The notice
+  at twice the floor pitch, picked from `rows.spans`, then `rows.sort`, then
+  the declared lanes, then the track's (`cappedGenomes`), so a pan never swaps them. The notice
   counts the rest and opens the picker. While it leaves lanes out
   (`lanesCrowded`) a mate lane fetches no fallback gene track and prints no
   gene names. A 561-pair SyRI track drew 33 lanes at the floor, each fetching

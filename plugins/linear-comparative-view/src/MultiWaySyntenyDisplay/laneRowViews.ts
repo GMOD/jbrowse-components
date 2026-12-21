@@ -13,6 +13,7 @@ import {
   groupsOfField,
   laneFieldOf,
   laneKeyIn,
+  lanesPlacedIn,
   touchesWindow,
 } from './copyLane.ts'
 import { pinsInForceOf } from './lanePins.ts'
@@ -575,7 +576,7 @@ export type LaneShownHost = Pick<
 > &
   Pick<LaneDomain, 'domain'> &
   LaneSelection &
-  Pick<RowSpans, 'spannedLanes'> &
+  Pick<RowSpans, 'spannedLanes' | 'isSpannedLane'> &
   Pick<OrderedLanes, 'orderedLanes'> & {
     laneCapacity: number
     declaredLanes: readonly { name: string }[]
@@ -587,7 +588,7 @@ export function laneShownViews(self: LaneShownHost) {
     /**
      * #getter
      * the genomes a capped stack draws: the first `laneCapacity` of
-     * `rows.sort`, then of `rows.spans`, then the lanes the source declares,
+     * `rows.spans`, then of `rows.sort`, then the lanes the source declares,
      * then the track's, then any other, none hidden, so a pan never swaps the
      * lanes drawn
      */
@@ -597,8 +598,8 @@ export function laneShownViews(self: LaneShownHost) {
       const hidden = new Set(self.hiddenLanes.map(self.laneKey))
       const order = new Set(
         [
-          ...self.domain,
           ...self.spannedLanes,
+          ...self.domain,
           ...self.declaredLanes.map(lane => lane.name),
           ...self.trackAssemblyNames,
           ...self.orderedLanes,
@@ -611,18 +612,21 @@ export function laneShownViews(self: LaneShownHost) {
     /**
      * #getter
      * the mate lanes the stack draws: `orderedLanes`, cut to the
-     * `cappedGenomes` where `laneCapacity` leaves some out
+     * `cappedGenomes` where `laneCapacity` leaves some out, a spanned lane
+     * the last to go
      */
     get rowAssemblies() {
       const lanes = self.orderedLanes
+      if (self.laneCapacity >= lanes.length) {
+        return sameRows(lanes)
+      }
       const capped = this.cappedGenomes
-      return sameRows(
-        self.laneCapacity < lanes.length
-          ? lanes
-              .filter(lane => capped.has(self.laneKey(laneGenome(lane))))
-              .slice(0, self.laneCapacity)
-          : lanes,
+      const { yes: spanned = [], no: rest = [] } = Object.groupBy(
+        lanes.filter(lane => capped.has(self.laneKey(laneGenome(lane)))),
+        lane => (self.isSpannedLane(lane) ? 'yes' : 'no'),
       )
+      const drawn = new Set([...spanned, ...rest].slice(0, self.laneCapacity))
+      return sameRows(lanes.filter(lane => drawn.has(lane)))
     },
     /**
      * #getter
@@ -680,6 +684,8 @@ export type LaneOrderHost = Pick<
   | 'featureOps'
   | 'anchorRecordsLoaded'
 > &
+  Pick<LaneGroups, 'groups' | 'laneField'> &
+  Pick<RowSpans, 'isSpannedLane'> &
   LaneRowAssemblies &
   ReturnType<typeof anchorRowViews>
 
@@ -695,6 +701,22 @@ export function laneOrderViews(self: LaneOrderHost) {
         self.anchorAssemblyName,
         self.anchorRow,
       )
+    },
+    /**
+     * #getter
+     * the lanes `rows.sort` places, in stack order, the anchor's among copy
+     * lanes. A lane the window places nothing of stacks at the foot whatever
+     * the sort says
+     */
+    get sortableLanes(): string[] {
+      const placed = new Set([...lanesPlacedIn(self.groups)].map(self.laneKey))
+      const sorted = (lane: string) =>
+        placed.has(self.laneKey(lane)) || self.isSpannedLane(lane)
+      return self.laneField === 'refName'
+        ? this.laneOrder.filter(
+            lane => lane === self.anchorAssemblyName || sorted(lane),
+          )
+        : self.rowAssemblies.filter(sorted)
     },
     /**
      * #getter

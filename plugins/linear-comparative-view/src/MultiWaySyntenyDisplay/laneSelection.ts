@@ -340,6 +340,8 @@ export function laneOrderOf(
 export interface LaneUniverseInputs {
   anchor: string
   mateNames: readonly string[]
+  /** the kept lanes the window places nothing of, each a row */
+  unaligned?: readonly string[]
   declared: readonly DeclaredLane[]
   trackAssemblies: readonly string[]
   keyOf: KeyOf
@@ -355,11 +357,12 @@ export interface LaneUniverseInputs {
 /**
  * Every lane on offer, the anchor excluded: declared, then the track's, then
  * mates. A genome with copy lanes is offered as those, in its place, the ones
- * under the floor unticked.
+ * under the floor unticked, and beside them where every one is under it.
  */
 export function laneUniverseOf({
   anchor,
   mateNames,
+  unaligned = [],
   declared,
   trackAssemblies,
   keyOf,
@@ -371,16 +374,17 @@ export function laneUniverseOf({
   underFloor = [],
 }: LaneUniverseInputs): LaneChoice[] {
   const anchorKey = keyOf(anchor)
-  const placed = new Set([...mateNames, ...underFloor].map(keyOf))
+  const placed = new Set([...new Set([...mateNames, ...underFloor])].map(keyOf))
   const floor = new Set(underFloor.map(keyOf))
+  const rows = [...new Set([...mateNames, ...unaligned])]
   const copiesOf = Map.groupBy(
-    [...mateNames, ...underFloor].filter(isCopyLane),
+    [...rows, ...underFloor].filter(isCopyLane),
     name => keyOf(laneGenome(name)),
   )
-  const drawn = drawnLaneTest(selection, hidden, mateNames, keyOf)
+  const drawn = drawnLaneTest(selection, hidden, rows, keyOf)
   const answered = answeredLaneTest(featuresLoaded, landedLanes, keyOf)
   const out = new Map<string, LaneChoice>()
-  const offerOne = (lane: DeclaredLane) => {
+  const offer = (lane: DeclaredLane) => {
     const key = keyOf(lane.name)
     if (key !== anchorKey && !out.has(key)) {
       const shown = labelOf(lane.name)
@@ -394,23 +398,19 @@ export function laneUniverseOf({
       })
     }
   }
-  const offer = (lane: DeclaredLane) => {
-    const copies = copiesOf.get(keyOf(laneGenome(lane.name)))
-    if (copies) {
-      for (const name of copies) {
-        offerOne({ name, group: lane.group })
-      }
-    } else {
-      offerOne(lane)
+  for (const lane of [
+    ...declared,
+    ...trackAssemblies.map((name): DeclaredLane => ({ name })),
+  ]) {
+    const copies = copiesOf.get(keyOf(lane.name)) ?? []
+    if (copies.every(name => floor.has(keyOf(name)))) {
+      offer(lane)
+    }
+    for (const name of copies) {
+      offer({ name, group: lane.group })
     }
   }
-  for (const lane of declared) {
-    offer(lane)
-  }
-  for (const name of trackAssemblies) {
-    offer({ name })
-  }
-  for (const name of [...mateNames, ...underFloor]) {
+  for (const name of [...rows, ...underFloor]) {
     offer({ name })
   }
   return [...out.values()]
@@ -469,37 +469,40 @@ export function withLaneShown(
 
 /**
  * `names` with a genome in place of its copy lanes where they are every one
- * `offered`, so the pick holds in a window that files the genome otherwise;
- * a genome `apart` stays as its copies
+ * `offered`, so the pick holds in a window that files the genome otherwise
  */
 function foldedCopies(
   names: readonly string[],
   offered: readonly string[],
-  apart: ReadonlySet<string>,
   keyOf: KeyOf,
 ) {
-  const copiesByGenome = (lanes: readonly string[]) =>
-    Map.groupBy(lanes.filter(isCopyLane), lane => keyOf(laneGenome(lane)))
-  const inNames = copiesByGenome(names)
-  const inOffer = copiesByGenome(offered)
+  const genomeKey = (name: string) => keyOf(laneGenome(name))
+  const keys = new Set(names.map(keyOf))
+  const partial = new Set(
+    offered.filter(lane => !keys.has(keyOf(lane))).map(genomeKey),
+  )
+  const offeredKeys = new Set(offered.map(keyOf))
+  for (const name of names) {
+    if (!offeredKeys.has(keyOf(name))) {
+      partial.add(genomeKey(name))
+    }
+  }
   return [
     ...new Set(
-      names.map(name => {
-        const genome = keyOf(laneGenome(name))
-        const copies = new Set(inNames.get(genome)?.map(keyOf))
-        const all = inOffer.get(genome) ?? []
-        return isCopyLane(name) &&
-          !apart.has(genome) &&
-          all.length === copies.size &&
-          all.every(lane => copies.has(keyOf(lane)))
+      names.map(name =>
+        isCopyLane(name) && !partial.has(genomeKey(name))
           ? laneGenome(name)
-          : name
-      }),
+          : name,
+      ),
     ),
   ]
 }
 
-/** undefined where the pick is the default the lanes come back to anyway */
+/**
+ * The `rows.kept` a pick writes, with the names in force that no lane offered
+ * here stands for; undefined where the pick is the default the lanes come back
+ * to anyway
+ */
 export function pickedLanes(
   {
     picked,
@@ -516,17 +519,11 @@ export function pickedLanes(
   },
   keyOf: KeyOf,
 ): string[] | undefined {
-  const offeredKeys = new Set(
-    offered.flatMap(name => [keyOf(name), keyOf(laneGenome(name))]),
-  )
+  const held = heldLaneNamesIn(offered, keyOf)
   const offWindow = (inForce ?? []).filter(
-    name => !offeredKeys.has(keyOf(name)),
+    name => !offered.some(chosenLaneTest(held.kept(name), keyOf)),
   )
-  const apart = new Set(
-    offWindow.filter(isCopyLane).map(name => keyOf(laneGenome(name))),
-  )
-  const fold = (names: readonly string[]) =>
-    foldedCopies(names, offered, apart, keyOf)
+  const fold = (names: readonly string[]) => foldedCopies(names, offered, keyOf)
   const names = fold(picked)
   const pickedKeys = new Set(names.map(keyOf))
   const byDefault = new Set(

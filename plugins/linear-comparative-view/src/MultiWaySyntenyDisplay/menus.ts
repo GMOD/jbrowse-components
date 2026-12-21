@@ -30,7 +30,6 @@ import { flipPinOf, placePinOf } from './lanePins.ts'
 import { laneResetLabel } from './laneSelection.ts'
 
 import type { LaneRowsField } from './copyLane.ts'
-import type { Placeless } from './laneHeader.ts'
 import type { LanePin, LanePlacePin } from './lanePins.ts'
 import type { LaneSelectionModel } from './laneSelection.ts'
 import type { Lane } from './laneStack.ts'
@@ -51,13 +50,12 @@ export type HeaderLane = Pick<
 
 export interface LaneHeaderModel {
   rowAssemblies: string[]
-  laneOrder: string[]
+  sortableLanes: string[]
   laneField: LaneRowsField
   anchorAssemblyName: string
   domain: readonly string[]
   setDomain: (domain: string[]) => void
   hideLane: (assemblyName: string) => void
-  placelessOf: (assemblyName: string) => Placeless | undefined
   anchorLocString: string
   holdsAssembly: (assemblyName: string) => boolean
   canReanchor: boolean
@@ -187,9 +185,7 @@ export function laneHeaderMenuItems(
  * window places nothing of stacks at the foot whatever `rows.sort` says
  */
 function laneMoveItems(model: LaneHeaderModel, name: string): MenuItem[] {
-  const order = (
-    model.laneField === 'refName' ? model.laneOrder : model.rowAssemblies
-  ).filter(lane => model.placelessOf(lane) === undefined)
+  const order = model.sortableLanes
   const i = order.indexOf(name)
   const write = (to: number) => {
     model.setDomain(
@@ -503,13 +499,14 @@ function laneSelectionMenuItems(model: MultiWayMenuModel): MenuItem[] {
  */
 function structureSort(model: MultiWayMenuModel) {
   const order = model.laneStructureOrder
-  const placed = new Set(
-    [...order, model.anchorAssemblyName].map(model.laneKey),
-  )
+  const placed = new Set(order.map(model.laneKey))
+  const anchor = model.laneKey(model.anchorAssemblyName)
   return [
     ...order,
     ...model.domain.filter(
-      name => !placed.has(model.laneKey(laneGenome(name))),
+      name =>
+        model.laneKey(name) !== anchor &&
+        !placed.has(model.laneKey(laneGenome(name))),
     ),
   ]
 }

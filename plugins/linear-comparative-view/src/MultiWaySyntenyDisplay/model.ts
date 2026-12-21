@@ -1266,13 +1266,20 @@ export function stateModelFactory(
        * offered unticked
        */
       get laneUniverse(): LaneChoice[] {
+        const placed = [...lanesPlacedIn(self.groups)]
+        const genomes = new Set(
+          placed.map(lane => self.laneKey(laneGenome(lane))),
+        )
         const universe = laneUniverseOf({
           anchor: self.anchorAssemblyName,
           mateNames: [
-            ...self.groups.flatMap(group => [...group.mates.keys()]),
-            ...self.windowDeletions.map(d => d.assemblyName),
+            ...placed,
+            ...self.windowDeletions
+              .map(d => d.assemblyName)
+              .filter(name => !genomes.has(self.laneKey(name))),
             ...self.spannedLanes,
           ],
+          unaligned: self.unalignedChosenLanes,
           declared: self.declaredLanes,
           trackAssemblies: self.trackAssemblyNames,
           keyOf: self.laneKey,
@@ -2240,84 +2247,95 @@ export function stateModelFactory(
         return this.laneTrackFromSequence.map(source => source.template)
       },
     }))
-    .views(self => ({
-      /** #getter */
-      get laneTrackSources(): Map<string, LaneTrackSource>[] {
-        return laneTrackSourcesOf({
-          lanes: self.laneOrder,
-          trackFor: (layer, lane) =>
-            self.namedLaneTracks(
-              self.configuration.laneTracks[layer]!.tracks,
-              self.laneKey(laneGenome(lane)),
-            )[0],
-          templates: self.laneTrackTemplates,
-        })
-      },
-      /**
-       * #getter
-       * `pastCap` flags an entry that skipped a lane past `LANE_TEMPLATE_MAX_BP`
-       */
-      get laneTrackReads() {
-        return laneTrackReadsOf({
-          layers: self.configuration.laneTracks,
-          sources: this.laneTrackSources,
-          windows: self.laneWindows,
-        })
-      },
-      /** #getter */
-      get laneTracksFetchSpecs(): LaneTrackFetchSpec[] {
-        return this.laneTrackReads.specs
-      },
-      /**
-       * #method
-       * the lanes laid across `width` px; has no lane genes, so a gene commit
-       * re-uploads no ribbon or tick
-       */
-      laneStackAt(width: number): LaneStack {
-        const { assemblyManager } = getSession(self)
-        const { anchorSpan } = self
-        const heldAssembly = (assemblyName: string) =>
-          self.holdsAssembly(assemblyName)
-            ? assemblyManager.get(laneGenome(assemblyName))
-            : undefined
-        return laneStackOn(
-          { ...self.anchorStage, width },
-          {
-            assemblyNames: self.laneOrder,
-            anchorRow: self.anchorRow,
-            groups: [...self.visibleGroups, ...self.anchorlessGroups],
-            rowFrames: self.rowFrames,
-            contigOf: (assemblyName, refName) => {
-              const assembly = heldAssembly(assemblyName)
-              const index = assembly?.refNameToIndex?.get(refName)
-              return index === undefined
-                ? undefined
-                : assembly?.regions?.[index]
+    .views(self => {
+      const samePastCap = sameAsLast<boolean[]>()
+      return {
+        /** #getter */
+        get laneTrackSources(): Map<string, LaneTrackSource>[] {
+          return laneTrackSourcesOf({
+            lanes: self.laneOrder,
+            trackFor: (layer, lane) =>
+              self.namedLaneTracks(
+                self.configuration.laneTracks[layer]!.tracks,
+                self.laneKey(laneGenome(lane)),
+              )[0],
+            templates: self.laneTrackTemplates,
+          })
+        },
+        /**
+         * #getter
+         * `pastCap` flags an entry that skipped a lane past `LANE_TEMPLATE_MAX_BP`
+         */
+        get laneTrackReads() {
+          return laneTrackReadsOf({
+            layers: self.configuration.laneTracks,
+            sources: this.laneTrackSources,
+            windows: self.laneWindows,
+          })
+        },
+        /**
+         * #getter
+         * the lane tracks that skipped a lane past `LANE_TEMPLATE_MAX_BP`
+         */
+        get laneTracksPastCap(): boolean[] {
+          return samePastCap(this.laneTrackReads.pastCap)
+        },
+        /** #getter */
+        get laneTracksFetchSpecs(): LaneTrackFetchSpec[] {
+          return this.laneTrackReads.specs
+        },
+        /**
+         * #method
+         * the lanes laid across `width` px; has no lane genes, so a gene commit
+         * re-uploads no ribbon or tick
+         */
+        laneStackAt(width: number): LaneStack {
+          const { assemblyManager } = getSession(self)
+          const { anchorSpan } = self
+          const heldAssembly = (assemblyName: string) =>
+            self.holdsAssembly(assemblyName)
+              ? assemblyManager.get(laneGenome(assemblyName))
+              : undefined
+          return laneStackOn(
+            { ...self.anchorStage, width },
+            {
+              assemblyNames: self.laneOrder,
+              anchorRow: self.anchorRow,
+              groups: [...self.visibleGroups, ...self.anchorlessGroups],
+              rowFrames: self.rowFrames,
+              contigOf: (assemblyName, refName) => {
+                const assembly = heldAssembly(assemblyName)
+                const index = assembly?.refNameToIndex?.get(refName)
+                return index === undefined
+                  ? undefined
+                  : assembly?.regions?.[index]
+              },
+              contigsKnown: assemblyName =>
+                heldAssembly(assemblyName)?.regions !== undefined,
+              refNameAliasOf: assemblyName => {
+                const assembly = heldAssembly(assemblyName)
+                return (
+                  assembly &&
+                  (refName => assembly.getCanonicalRefName2(refName))
+                )
+              },
+              geometry: self.stackGeometry,
+              pastHalfway: self.laneMotionHalfway,
+              labelOf: assemblyName => self.laneLabel(assemblyName),
+              anchorSpan: anchorSpan && {
+                refName: anchorSpan.refName,
+                start: anchorSpan.start,
+                end: anchorSpan.end,
+              },
             },
-            contigsKnown: assemblyName =>
-              heldAssembly(assemblyName)?.regions !== undefined,
-            refNameAliasOf: assemblyName => {
-              const assembly = heldAssembly(assemblyName)
-              return (
-                assembly && (refName => assembly.getCanonicalRefName2(refName))
-              )
-            },
-            geometry: self.stackGeometry,
-            pastHalfway: self.laneMotionHalfway,
-            labelOf: assemblyName => self.laneLabel(assemblyName),
-            anchorSpan: anchorSpan && {
-              refName: anchorSpan.refName,
-              start: anchorSpan.start,
-              end: anchorSpan.end,
-            },
-          },
-        )
-      },
-      /** #getter */
-      get laneStack(): LaneStack {
-        return this.laneStackAt(self.canvasWidthPx)
-      },
-    }))
+          )
+        },
+        /** #getter */
+        get laneStack(): LaneStack {
+          return this.laneStackAt(self.canvasWidthPx)
+        },
+      }
+    })
     .views(self => ({
       /**
        * #getter
@@ -2403,6 +2421,8 @@ export function stateModelFactory(
           placelessOf: self.placelessOf,
           colorOf: self.laneColor,
           matchedOf: lane => this.laneMatchedOf(lane),
+          labelWrittenOf: assemblyName =>
+            self.rowLabels.has(self.laneKey(assemblyName)),
           drawnFlippedOf: lane =>
             lane.frame !== undefined &&
             lane.frame.flipped !== self.anchorReversed,
@@ -3438,7 +3458,7 @@ export function stateModelFactory(
         const heights = self.laneTrackHeights
         const tops = anchor ? layerBandTops(anchor.layerTop, heights) : []
         const scales = this.laneTrackScales
-        const { pastCap } = self.laneTrackReads
+        const pastCap = self.laneTracksPastCap
         return laneTracks.length === 0
           ? NO_TITLES
           : laneTracks.map((layer, i) => {

@@ -2893,12 +2893,16 @@ describe('the picker submit', () => {
     expect(display.laneChoice).toEqual([])
   })
 
-  test('a chosen lane this window does not place survives', () => {
+  test('a chosen lane this window does not place is offered ticked, and unticking it drops it', () => {
     const display = createDisplay()
     display.setFeatures(lanes())
     display.setSelectedLanes(['volvox_random', 'far#1#away'])
-    display.chooseLanes(['sample#1#a'])
+    const offered = display.laneUniverse.find(l => l.name === 'far#1#away')
+    expect(offered).toMatchObject({ placed: false, drawn: true })
+    display.chooseLanes(['sample#1#a', 'far#1#away'])
     expect(display.laneChoice).toEqual(['sample#1#a', 'far#1#away'])
+    display.chooseLanes(['sample#1#a'])
+    expect(display.laneChoice).toEqual(['sample#1#a'])
   })
 })
 
@@ -4218,3 +4222,53 @@ test.each(['assembly', 'refName', 'piece'] as const)(
     expect(display.rowAssemblies.map(laneGenome)).toEqual(['h1', 'h3', 'h2'])
   },
 )
+
+describe('copy lanes of many genomes', () => {
+  const copies = (genomes: string[], contigs: string[], perContig = 1) =>
+    genomes.flatMap(genome =>
+      contigs.flatMap(refName =>
+        Array.from(
+          { length: perContig },
+          (_, i) =>
+            new SimpleFeature({
+              uniqueId: `${genome}-${refName}-${i}`,
+              refName: 'ctgA',
+              start: 100 + (i % 200),
+              end: 400 + (i % 200),
+              strand: 1,
+              mate: { assemblyName: genome, refName, start: 100, end: 400 + i },
+            }),
+        ),
+      ),
+    )
+  const stage = (genomes: string[]) =>
+    createDisplayWithSession({
+      trackAssemblyNames: ['volvox', ...genomes],
+      geneTracks: [],
+      laneField: 'refName',
+    }).display
+
+  test('a spanned copy lane draws in a stack too short for every lane', () => {
+    const genomes = Array.from({ length: 12 }, (_, i) => `h${i}`)
+    const display = stage(genomes)
+    display.setFeatures(copies(genomes, ['c1', 'c2']))
+    expect(display.lanesPastCapacity).toBeGreaterThan(0)
+    for (const spanned of ['{h11}c1', '{h3}c2']) {
+      setConf(display, ['rows', 'spans'], { [spanned]: 'c1:1-500' })
+      expect(display.rowAssemblies).toContain(spanned)
+      expect(display.rowAssemblies).toHaveLength(display.laneCapacity)
+    }
+  })
+
+  test('a lane with a deletion record beside a placed one still moves', () => {
+    const display = stage(['h1', 'h2'])
+    display.setFeatures(
+      copies(['h1', 'h2'], ['c1']),
+      'volvox',
+      undefined,
+      NO_OPS,
+      [{ assemblyName: 'h2', refName: 'ctgA', at: 100, bp: 500 }],
+    )
+    expect(display.sortableLanes).toEqual(['volvox', '{h1}c1', '{h2}c1'])
+  })
+})

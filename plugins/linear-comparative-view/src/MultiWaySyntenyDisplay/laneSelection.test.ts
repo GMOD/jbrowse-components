@@ -487,6 +487,60 @@ describe('switching rows.field', () => {
   })
 })
 
+test('unticking a lane drops the kept name that stands for it, however it is spelled', () => {
+  const pick = (picked: string[], offered: string[], inForce: string[]) =>
+    pickedLanes({ picked, offered, inForce, configured: [] }, keyOf)
+  expect(pick(['g2'], ['g1', 'g2'], ['{g1}c1', 'g2'])).toEqual(['g2'])
+  expect(
+    pick(['{g2}c1[7]'], ['{g1}c1[100]', '{g2}c1[7]'], ['{g1}c1[50]', 'g2']),
+  ).toEqual(['g2'])
+  expect(pick(['g2'], ['g1', 'g2'], ['g1', 'g2', 'g9'])).toEqual(['g2', 'g9'])
+})
+
+test('a lane many records name is keyed a few times, not once a record', () => {
+  let keyed = 0
+  const lanes = laneUniverseOf({
+    anchor: 'peach',
+    mateNames: Array.from({ length: 3000 }, (_, i) => `{g1}c${i % 3}`),
+    declared: [],
+    trackAssemblies: ['g1'],
+    keyOf: name => {
+      keyed++
+      return name
+    },
+    labelOf: name => name,
+    selection: undefined,
+    hidden: [],
+    featuresLoaded: true,
+    landedLanes: undefined,
+  })
+  expect(lanes).toHaveLength(3)
+  expect(keyed).toBeLessThan(100)
+})
+
+test('a genome whose copies are all under the floor is offered beside them', () => {
+  const names = laneUniverseOf({
+    anchor: 'peach',
+    mateNames: ['{g1}c1'],
+    unaligned: ['{g1}c9'],
+    declared: [],
+    trackAssemblies: ['g1', 'g3'],
+    keyOf,
+    labelOf: name => name,
+    selection: undefined,
+    hidden: [],
+    featuresLoaded: true,
+    landedLanes: undefined,
+    underFloor: ['{g3}c1'],
+  }).map(lane => [lane.name, lane.placed, lane.drawn])
+  expect(names).toEqual([
+    ['{g1}c1', true, true],
+    ['{g1}c9', false, true],
+    ['g3', false, true],
+    ['{g3}c1', true, false],
+  ])
+})
+
 describe('the lane dialog with copy lanes', () => {
   const universe = laneUniverseOf({
     anchor: 'peach',
@@ -526,12 +580,6 @@ describe('the lane dialog with copy lanes', () => {
       'cacao',
     ])
     expect(pick(['{cacao}tc1'], ['grape', 'cacao'])).toEqual(['cacao'])
-    expect(
-      pick(
-        ['{grape}chr9', '{grape}chr11'],
-        ['{grape}chr9', '{grape}chr11', '{grape}chr4'],
-      ),
-    ).toEqual(['{grape}chr9', '{grape}chr11', '{grape}chr4'])
     expect(
       pick(['{grape}chr9', '{grape}chr11', '{cacao}tc1', 'citrus']),
     ).toBeUndefined()

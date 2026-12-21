@@ -45,7 +45,7 @@ display's lanes, whose hides stay in `hiddenLaneNames`.
 An empty `rows.kept` draws every lane where they number eight or fewer or fit
 the height at the floor pitch. Past that it draws as many as fit unscrolled, up
 to eight or more where more fit at twice the floor pitch, picked from
-`rows.sort`, then the declared lanes, then the track's, so a pan never swaps
+`rows.spans`, then `rows.sort`, then the declared lanes, then the track's, so a pan never swaps
 them. A notice counts the rest and opens the picker, and the picker offers them
 unticked, so ticking every lane writes `kept`. Nothing writes `kept` for the
 reader. Structure order applies to any source that is not a star and whose

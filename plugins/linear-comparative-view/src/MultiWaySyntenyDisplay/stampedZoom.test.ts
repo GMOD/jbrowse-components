@@ -358,9 +358,42 @@ test('zoom steps inside the bound hand every overlay the same empty answer', asy
 test('zoom steps inside the bound keep the lane track state, whose identity a strip draws under', async () => {
   const { display, view, stop } = await stampedDisplay()
   setConf(display, 'laneTracks', [{ height: 12 }])
+  display.setLaneTrackData(
+    new Map([
+      [
+        'gc',
+        {
+          key: 'k0',
+          assemblyName: 'volvox',
+          layer: 0,
+          region: {
+            assemblyName: 'volvox',
+            refName: 'ctgA',
+            start: 0,
+            end: 1000,
+          },
+          channels: [
+            {
+              count: 1,
+              skipped: 0,
+              x: Uint32Array.of(100),
+              x2: Uint32Array.of(200),
+              y: Float32Array.of(3),
+              color: 0xff000000,
+              yMin: 3,
+              yMax: 3,
+            },
+          ],
+        },
+      ],
+    ]),
+    [{ lane: 'gc', key: 'k0', assemblyName: 'volvox' }],
+    'volvox',
+  )
+  expect(display.laneTrackCells.cells.size).toBe(1)
   const states: unknown[] = []
   const dispose = autorun(() => {
-    states.push(display.laneTracksState)
+    states.push([display.laneTracksState, display.laneTrackTitles])
   })
   zoomSteps(view, 0.98, 10)
   expect(display.viewScale).toBeGreaterThan(1.2)

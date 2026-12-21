@@ -323,6 +323,8 @@ export interface LaneHeaderInputs {
   colorOf?: (assemblyName: string) => string | undefined
   /** the stretch of a lane's contig matched to the window, which the label names */
   matchedOf?: (lane: Lane) => { start: number; end: number } | undefined
+  /** whether `rows.labels` writes a copy lane's own label, which need not name its contig */
+  labelWrittenOf?: (assemblyName: string) => boolean
   /** whether a lane is drawn against the anchor's order */
   drawnFlippedOf?: (lane: Lane) => boolean
 }
@@ -338,6 +340,7 @@ export function laneHeaderRows({
   placelessOf = () => undefined,
   colorOf = () => undefined,
   matchedOf = () => undefined,
+  labelWrittenOf = () => false,
   drawnFlippedOf = () => false,
 }: LaneHeaderInputs): LaneHeaderRow[] {
   const inline = inlineGlyphHeight !== undefined
@@ -386,7 +389,7 @@ export function laneHeaderRows({
     const shownRegion =
       region &&
       laneOf(lane.assemblyName).refName !== undefined &&
-      lane.label.endsWith(region.refName)
+      !labelWrittenOf(lane.assemblyName)
         ? loc?.slice(region.refName.length + 1)
         : loc
     const where = lane.span
