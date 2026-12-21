@@ -821,10 +821,19 @@ describe('mateShape: grouped', () => {
   ) =>
     `${anchor}\t${m.assemblyName}\t${m.refName}:${m.start}-${m.end}\t${m.name}\t${m.strand}\t${orientation}`
 
-  async function bothShapes(adapter: Adapter, region: Record<string, unknown>) {
+  async function bothShapes(
+    adapter: Adapter,
+    region: Record<string, unknown>,
+    ownCopies = false,
+  ) {
     const fetch = (opts: Record<string, unknown>) =>
       firstValueFrom(adapter.getFeatures(region as never, opts).pipe(toArray()))
-    const pairwise = await fetch({})
+    const pairwise = [
+      ...(await fetch({})),
+      ...(ownCopies
+        ? await fetch({ targetAssemblyName: region.assemblyName })
+        : []),
+    ]
     const grouped = await fetch({ mateShape: 'grouped' })
     const pairwiseLinks = pairwise
       .map(f =>
@@ -1005,7 +1014,7 @@ describe('mateShape: grouped', () => {
     ])
   })
 
-  test('copy columns contribute a mate entry per column', async () => {
+  test("copy columns contribute a mate entry per column, the queried genome's own included", async () => {
     const adapter = new Adapter(
       configSchema.create({
         mcscanBlocksLocation: bed('grape_peach_iter2.blocks'),
@@ -1018,6 +1027,36 @@ describe('mateShape: grouped', () => {
       }),
     )
     expectEquivalent(await bothShapes(adapter, grapeRegion))
+    const shapes = await bothShapes(
+      adapter,
+      { refName: 'Pp1', start: 0, end: 2000, assemblyName: 'peach' },
+      true,
+    )
+    expectEquivalent(shapes)
+    expect(
+      shapes.grouped.map(f => [
+        f.get('name'),
+        (f.get('mates') as MateRecord[]).map(m => m.name),
+      ]),
+    ).toEqual([
+      ['p1', ['g1', 'p2']],
+      ['p2', ['g2', 'g1', 'p4', 'p1']],
+      ['p4', ['g4', 'g2', 'p2']],
+    ])
+  })
+
+  test('assemblyNames leaving the queried genome out keep its copies out', async () => {
+    const adapter = new Adapter(
+      configSchema.create({
+        mcscanBlocksLocation: bed('grape_peach_iter2.blocks'),
+        genomeColumns: [
+          { assemblyName: 'grape', bedLocation: bed('grape.bed') },
+          { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+          { assemblyName: 'peach', bedLocation: bed('peach.bed') },
+        ],
+        assemblyNames: ['grape'],
+      }),
+    )
     expectEquivalent(
       await bothShapes(adapter, {
         refName: 'Pp1',

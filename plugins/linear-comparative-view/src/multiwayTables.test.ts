@@ -83,6 +83,54 @@ test('copy lanes export as the display draws them, rows.kept lifting the floor b
   expect(kept.lanes.assembly).toEqual(['Col-0', '{Ler}Chr1', '{Ler}Chr3'])
 })
 
+test('wheat beside barley draws its homoeologs as copy lanes and none of them as genome lanes', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'wheat-blocks-'))
+  const file = (name: string, rows: (string | number)[][]) => {
+    const p = path.join(dir, name)
+    writeFileSync(p, `${rows.map(r => r.join('\t')).join('\n')}\n`)
+    return { uri: pathToFileURL(p).href, locationType: 'UriLocation' }
+  }
+  const wheat = file(
+    'wheat.bed',
+    ['1A', '1B', '1D'].flatMap(chrom =>
+      [1, 2].map(i => [chrom, i * 100, i * 100 + 50, `${chrom}g${i}`, 0, '+']),
+    ),
+  )
+  const barley = file('barley.bed', [['1H', 100, 150, '1Hg1', 0, '+']])
+  const tables = (field: 'auto' | 'assembly') =>
+    multiwayTables(engine([]), {
+      adapterConfig: {
+        type: 'MCScanBlocksAdapter',
+        mcscanBlocksLocation: file('wheat.blocks', [
+          ['1Ag1', '1Bg1', '1Dg1', '1Hg1'],
+          ['1Ag2', '1Bg2', '1Dg2', '.'],
+        ]),
+        genomeColumns: [
+          { assemblyName: 'wheat', bedLocation: wheat },
+          { assemblyName: 'wheat', bedLocation: wheat },
+          { assemblyName: 'wheat', bedLocation: wheat },
+          { assemblyName: 'barley', bedLocation: barley },
+        ],
+      },
+      anchor: {
+        assemblyName: 'wheat',
+        regions: [{ refName: '1A', start: 0, end: 1000 }],
+        width: 800,
+      },
+      display: { rows: { field } },
+    })
+  const copies = await tables('auto')
+  expect(copies.lanes.assembly).toEqual([
+    'wheat',
+    '{wheat}1B',
+    '{wheat}1D',
+    '{barley}1H',
+  ])
+  const genomes = await tables('assembly')
+  expect(genomes.lanes.assembly).toEqual(['wheat', 'barley'])
+  expect(genomes.blocks.name).toEqual(['1Ag1', '1Hg1'])
+})
+
 test('a piece lane rows.kept names exports though the export names its pieces afresh', async () => {
   const pieces = await multiwayTables(engine([]), {
     ...SYRI,

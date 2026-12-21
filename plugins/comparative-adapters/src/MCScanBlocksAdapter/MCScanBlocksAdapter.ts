@@ -357,7 +357,7 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
         })
       }
     }
-    return indexBlockRows(joined)
+    return joined
   }
 
   // `partnerCounts` across every column pair of two genomes, built once per
@@ -469,7 +469,13 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
   // no sign that the rest of the table existed. A track pinned to a pair (two
   // entries in assemblyNames, the legacy shape) is unaffected — that list is
   // what bounds this.
-  private mateAssemblies(queryAssembly: string, targetAssemblyName?: string) {
+  //
+  // A grouped query also draws the query genome against its own other columns,
+  // the homoeologs or old duplicates a copy lane shows.
+  private mateAssemblies(
+    queryAssembly: string,
+    { targetAssemblyName, mateShape }: ComparativeOptions,
+  ) {
     if (targetAssemblyName !== undefined) {
       return [targetAssemblyName]
     }
@@ -484,7 +490,14 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
     const others = [...new Set(names.filter(n => n !== queryAssembly))]
     // A self-comparison names one assembly twice, so "every other assembly" is
     // empty and the track would answer nothing at all. Its mate is itself.
-    return others.length ? others : names.slice(0, 1)
+    if (!others.length) {
+      return names.slice(0, 1)
+    }
+    const ownCopies =
+      mateShape === 'grouped' &&
+      names.includes(queryAssembly) &&
+      columnsFor(this.columnAssemblies(), queryAssembly).length > 1
+    return ownCopies ? [...others, queryAssembly] : others
   }
 
   async getRefNames(opts: ComparativeOptions = {}) {
@@ -540,10 +553,7 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
       const setup = await this.setup(opts)
       const { columnAssemblies } = setup
       const queryAssembly = region.assemblyName
-      const mateAssemblies = this.mateAssemblies(
-        queryAssembly,
-        opts.targetAssemblyName,
-      )
+      const mateAssemblies = this.mateAssemblies(queryAssembly, opts)
       if (
         !columnsFor(columnAssemblies, queryAssembly).length ||
         !mateAssemblies.length
@@ -564,36 +574,32 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
             `genomeColumns ${JSON.stringify(columnAssemblies)} must contain both ${queryAssembly} and ${mateAssembly}`,
           )
         }
-        for (const [qcol, mcol] of pairs) {
-          if (grouped) {
-            // a self-comparison reads both sides of its pair, so it keeps the
-            // whole join
-            collectGroupedRows(
-              [queryAssembly, mateAssembly],
-              [qcol, mcol],
-              queryAssembly === mateAssembly
-                ? this.pairRows(qcol, mcol, setup)
-                : this.regionPairRows(
-                    getOrCreate(regionRows, qcol, () =>
-                      (
-                        this.columnRows(qcol, setup).get(region.refName) ?? []
-                      ).filter(({ gene }) =>
-                        doesIntersect2(
-                          region.start,
-                          region.end,
-                          gene.start,
-                          gene.end,
-                        ),
-                      ),
-                    ),
-                    qcol,
-                    mcol,
-                    setup,
+        if (grouped) {
+          for (const qcol of columnsFor(columnAssemblies, queryAssembly)) {
+            const rows = getOrCreate(regionRows, qcol, () =>
+              (this.columnRows(qcol, setup).get(region.refName) ?? []).filter(
+                ({ gene }) =>
+                  doesIntersect2(
+                    region.start,
+                    region.end,
+                    gene.start,
+                    gene.end,
                   ),
-              region,
-              grouped,
+              ),
             )
-          } else {
+            for (const mcol of columnsFor(columnAssemblies, mateAssembly)) {
+              if (qcol !== mcol) {
+                collectGroupedRows(
+                  mateAssembly,
+                  qcol,
+                  this.regionPairRows(rows, qcol, mcol, setup),
+                  grouped,
+                )
+              }
+            }
+          }
+        } else {
+          for (const [qcol, mcol] of pairs) {
             const rows = this.pairRows(qcol, mcol, setup)
             // the columns key the ids apart, so the same source row joined to
             // two different genomes — or to two copy columns of one genome —

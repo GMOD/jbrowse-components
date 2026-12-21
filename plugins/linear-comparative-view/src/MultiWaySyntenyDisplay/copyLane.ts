@@ -1,6 +1,7 @@
 import { doesIntersect2 } from '@jbrowse/core/util'
 
 import { blocksOf, extentOf } from '../alignmentBlocks.ts'
+import { isNamedRecord } from '../syntenyMate.ts'
 
 import type { MatePlacement, MultiWayGroup } from './layoutMultiWay.ts'
 
@@ -444,6 +445,20 @@ export function fileUnderPieces(
     }),
     pieces,
   }
+}
+
+/**
+ * `groups` less each gene row placing on the anchor's genome alone, a
+ * homoeolog's or an old duplicate's, which no genome lane draws
+ */
+export function groupsOffAnchor(
+  groups: readonly MultiWayGroup[],
+  isAnchor: (assemblyName: string) => boolean,
+) {
+  return groups.filter(
+    ({ feature, mates }) =>
+      !isNamedRecord(feature) || ![...mates.keys()].every(isAnchor),
+  )
 }
 
 /**

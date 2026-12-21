@@ -896,7 +896,8 @@ export function groupFeatures(features: readonly Feature[]) {
  * table folds a lane's rows by that lane's gene, so a paralog pair reads as
  * two rows from one lane and one from the other. A group is keyed by its
  * lowest placement, and each placement's orientation is its gene's own
- * strand, since the rows of one group were read against different lanes.
+ * strand, since the rows of one group were read against different lanes. A
+ * mate on the lane's own genome, a homoeolog, joins no group.
  */
 export function anchorlessGroupsOf(
   byLane: Iterable<readonly [string, readonly Feature[]]>,
@@ -918,8 +919,11 @@ export function anchorlessGroupsOf(
   >()
   for (const [lane, features] of byLane) {
     for (const feature of features) {
-      const mates = matesOf(feature)
-      if (!mates.some(mate => onAnchor(mate.assemblyName))) {
+      const mates = matesOf(feature).filter(mate => mate.assemblyName !== lane)
+      if (
+        mates.length > 0 &&
+        !mates.some(mate => onAnchor(mate.assemblyName))
+      ) {
         const ids = [
           {
             assemblyName: lane,

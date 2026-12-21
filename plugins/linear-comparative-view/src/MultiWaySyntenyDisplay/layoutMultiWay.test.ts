@@ -288,6 +288,31 @@ test('a row the anchor lacks is one group however many lanes read it, and a row 
   ])
 })
 
+test("a lane's own homoeologs join no group, and a row of them alone is none", () => {
+  const groups = anchorlessGroupsOf(
+    [
+      [
+        'peach',
+        [
+          laneRow('peach', [peachGene('p1'), peachGene('p2'), cacaoGene('c1')]),
+          laneRow('peach', [peachGene('p3'), peachGene('p4')]),
+        ],
+      ],
+    ],
+    () => false,
+  )
+  expect(
+    groups.map(g =>
+      [...g.mates].map(([lane, on]) => [lane, on.map(p => p.name)]),
+    ),
+  ).toEqual([
+    [
+      ['peach', ['p1']],
+      ['cacao', ['c1']],
+    ],
+  ])
+})
+
 test('paralog rows joined through one gene are one group, whichever lane reads them', () => {
   // rows p1-c3 and p2-c3: peach reads two rows, cacao folds them into one
   const fromPeach = [

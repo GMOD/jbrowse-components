@@ -11,6 +11,7 @@ import {
   copyLaneFiling,
   copyLaneName,
   groupsOfField,
+  groupsOffAnchor,
   laneFieldOf,
   laneKeyIn,
   lanesPlacedIn,
@@ -136,9 +137,20 @@ export function laneGroupViews(self: LaneGroupHost) {
         headerDeclaresHaplotypeLanes(self.adapterHeader),
       )
     },
-    /** #getter */
+    /**
+     * #getter
+     * the fetched groups, with genome lanes less those placing on the
+     * anchor's genome alone
+     */
     get groupedFeatures() {
-      return groupFeatures(self.features)
+      const grouped = groupFeatures(self.features)
+      const assemblies = self.laneAssemblies
+      const anchor = self.anchorAssemblyName
+      return this.laneField === 'assembly'
+        ? groupsOffAnchor(grouped, name =>
+            isSameAssemblyName(name, anchor, assemblies),
+          )
+        : grouped
     },
     /**
      * #method

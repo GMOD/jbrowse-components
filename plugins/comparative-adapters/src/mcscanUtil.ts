@@ -436,53 +436,34 @@ export interface GroupedRow {
   mates: GroupedMate[]
 }
 
-// The links `makeBlockFeatures` would emit for this pair over `region`, folded
-// into `groups` by anchor gene name rather than emitted one per link. Walks
-// the same indexed rows, so the join and the per-pair dedupe are the pairwise
-// path's; what differs is the object count on the way out. A caller runs it
-// once per column pair into one map, then `makeGroupedFeatures` emits.
+// The links `makeBlockFeatures` would emit for this pair over a region, folded
+// into `groups` by anchor gene name rather than emitted one per link. `rows`
+// are the pair's joined rows whose anchor gene, in `anchorCol`, meets the
+// region. A caller runs it once per column pair into one map, then
+// `makeGroupedFeatures` emits.
 export function collectGroupedRows(
-  assemblyNames: string[],
-  columns: [number, number],
-  index: BlockRowIndex,
-  region: Region,
+  mateAssemblyName: string,
+  anchorCol: number,
+  rows: BlockRow[],
   groups: Map<string, GroupedRow>,
 ) {
-  for (const side of facingSides(assemblyNames, region.assemblyName)) {
-    const rows = index.bySide(side).get(region.refName)
-    if (rows !== undefined) {
-      const first = side === 0
-      const mateAssemblyName = assemblyNames[first ? 1 : 0]!
-      for (const { a, b, rowNum, strand, attrs } of rows) {
-        const anchor = first ? a : b
-        if (
-          doesIntersect2(region.start, region.end, anchor.start, anchor.end)
-        ) {
-          let group = groups.get(anchor.name)
-          if (group === undefined) {
-            group = {
-              anchor,
-              anchorCol: columns[first ? 0 : 1],
-              rowNum,
-              attrs,
-              mates: [],
-            }
-            groups.set(anchor.name, group)
-          }
-          const mate = first ? b : a
-          group.mates.push({
-            assemblyName: mateAssemblyName,
-            refName: mate.refName,
-            start: mate.start,
-            end: mate.end,
-            strand: mate.strand,
-            orientation: strand,
-            name: mate.name,
-            row: rowNum,
-          })
-        }
-      }
-    }
+  for (const { a: anchor, b: mate, rowNum, strand, attrs } of rows) {
+    getOrCreate(groups, anchor.name, (): GroupedRow => ({
+      anchor,
+      anchorCol,
+      rowNum,
+      attrs,
+      mates: [],
+    })).mates.push({
+      assemblyName: mateAssemblyName,
+      refName: mate.refName,
+      start: mate.start,
+      end: mate.end,
+      strand: mate.strand,
+      orientation: strand,
+      name: mate.name,
+      row: rowNum,
+    })
   }
 }
 
