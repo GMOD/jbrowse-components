@@ -40,6 +40,7 @@ import { MAX_LEGEND_ENTRIES } from '@jbrowse/core/util/legendCandidates'
 import { measureText } from '@jbrowse/core/util/measureText'
 import { selectEncodedFeature } from '@jbrowse/core/util/selectEncodedFeature'
 import {
+  adapterNamespaceNames,
   allSessionTracks,
   getConfAssemblyNamesOrNone,
   toTrackConfigEntry,
@@ -842,6 +843,19 @@ export function stateModelFactory(
       /** #getter */
       get trackAssemblyNames() {
         return getTrackAssemblyNames(self.parentTrack)
+      },
+      /**
+       * #getter
+       * the genomes the adapter answers for, as it spells them: its config's,
+       * else the lanes its file declares, else the track's
+       */
+      get adapterGenomes(): string[] {
+        return adapterNamespaceNames(
+          self.adapterConfig,
+          this.declaredLanes.length > 0
+            ? this.declaredLanes.map(lane => lane.name)
+            : this.trackAssemblyNames,
+        )
       },
       /**
        * #getter

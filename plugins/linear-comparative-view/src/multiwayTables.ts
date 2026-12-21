@@ -381,6 +381,9 @@ const MultiWayTablesHost = types
     get trackAssemblyNames() {
       return self.frame.trackAssemblyNames
     },
+    get adapterGenomes() {
+      return self.frame.trackAssemblyNames
+    },
     get adapterCapabilities() {
       return self.frame.adapterCapabilities
     },

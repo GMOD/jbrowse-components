@@ -1,8 +1,9 @@
 import { getConf, readConfObject } from '@jbrowse/core/configuration'
 import { parseLocString } from '@jbrowse/core/util'
+import { isSameAssemblyName, spellingAmong } from '@jbrowse/core/util/tracks'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 
-import { laneGenome } from './copyLane.ts'
+import { laneGenome, laneKeyWith } from './copyLane.ts'
 import { groupsByLane } from './layoutMultiWay.ts'
 
 import type { ConfigSlotSelf } from './configSlotViews.ts'
@@ -210,11 +211,13 @@ export interface RowSpanHost extends ConfigSlotSelf {
   anchorAssemblyName: string
   anchorCanon: (refName: string) => string
   laneAssemblies: LaneAssemblies
+  /** the genomes the adapter answers for, as it spells them */
+  adapterGenomes: readonly string[]
   lgv: { displayedRegions: readonly DisplayedRegion[] }
   groups: readonly MultiWayGroup[]
 }
 
-/** a spanned lane's span, `lane` as `rows.spans` spells it */
+/** a spanned lane's span, `lane` naming its genome as the adapter does */
 export interface NamedRowSpan extends RowSpan {
   lane: string
 }
@@ -227,6 +230,10 @@ export function rowSpanViews(self: RowSpanHost) {
     (self.laneAssemblies.has(genome) &&
       self.laneAssemblies.get(genome)?.getCanonicalRefName2(refName)) ||
     refName
+  const adapterGenome = (genome: string) =>
+    spellingAmong(self.adapterGenomes, genome, name =>
+      isSameAssemblyName(name, genome, self.laneAssemblies),
+    )
   return {
     /**
      * #getter
@@ -245,15 +252,20 @@ export function rowSpanViews(self: RowSpanHost) {
             key === anchor
               ? self.anchorCanon(span.refName)
               : canonOn(laneGenome(key), span.refName)
-          out.set(key, { ...span, refName, lane })
+          out.set(key, {
+            ...span,
+            refName,
+            lane: laneKeyWith(lane, adapterGenome, (_genome, name) => name),
+          })
         }
       }
       return out
     },
     /**
      * #getter
-     * the mate lanes `rows.spans` names, as it spells them: each draws a row
-     * whether or not a record places it
+     * the mate lanes `rows.spans` names, each genome as the adapter spells
+     * it, as a lane its records place is named: each draws a row whether or
+     * not a record places it
      */
     get spannedLanes(): readonly string[] {
       const anchor = self.laneKey(self.anchorAssemblyName)

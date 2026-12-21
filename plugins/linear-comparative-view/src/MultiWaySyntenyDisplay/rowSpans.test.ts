@@ -78,6 +78,8 @@ async function spannedDisplay({
   bpPerPx = 10,
   offsetPx = 0,
   trackAssemblyNames = [A, B, C],
+  sort = [B, C],
+  ...sessionOpts
 }: {
   spans?: Record<string, string>
   features?: SimpleFeature[]
@@ -85,19 +87,24 @@ async function spannedDisplay({
   bpPerPx?: number
   offsetPx?: number
   trackAssemblyNames?: string[]
-} = {}) {
+  sort?: string[]
+} & Pick<
+  NonNullable<Parameters<typeof createDisplayWithSession>[0]>,
+  'syntenyAdapter' | 'assemblyAliases'
+> = {}) {
   const { display } = createDisplayWithSession({
     trackAssemblyNames,
     geneTracks: [],
     rpc: () => new Promise(() => {}),
     assemblyOf,
+    ...sessionOpts,
   })
   const view = display.lgv
   view.setDisplayedRegions([{ refName: 'ctgA', ...region, assemblyName: A }])
   view.zoomTo(bpPerPx)
   view.scrollTo(offsetPx)
   setConf(display, ['rows', 'spans'], spans)
-  setConf(display, ['rows', 'sort'], [B, C])
+  setConf(display, ['rows', 'sort'], sort)
   display.setFeatures(features)
   // every record here is in view once the view's settled blocks catch up
   await when(() => display.visibleGroups.length === features.length, {
@@ -663,6 +670,27 @@ test("a mate span draws records whose file spells its contig by an alias, and pr
   const held = display.laneDecisions.get(B)
   display.setFeatures([placing('a3', 1200, 5200), placing('a4', 2000, 7000)])
   expect(display.rowSpanDecisions.get(display.laneKey(B))).toBe(held)
+})
+
+test("a span naming its genome by an alias makes a lane under the adapter's name for it, which its pair fetches ask for", async () => {
+  const display = await spannedDisplay({
+    // the track spells it as the span does, and only the adapter otherwise
+    trackAssemblyNames: [A, B, 'insAlias'],
+    syntenyAdapter: { type: 'PAFAdapter', assemblyNames: [A, B, C] },
+    assemblyAliases: { insAlias: C },
+    spans: { [A]: SPANS[A], [B]: SPANS[B], insAlias: SPANS[C] },
+    sort: [B, 'insAlias'],
+  })
+  expect(display.rowAssemblies).toEqual([B, C])
+  expect(
+    display.laneLinksFetchSpecs.map(s => [
+      s.lane,
+      s.assemblyName,
+      s.lowerAssembly,
+    ]),
+  ).toEqual([[`${B}|${C}`, B, C]])
+  setConf(display, ['rows', 'spans'], { '{insAlias}ctgC': SPANS[C] })
+  expect(display.spannedLanes).toEqual([`{${C}}ctgC`])
 })
 
 test("a spanned lane's fetch windows hold to its span and what the screen can show of it", async () => {
