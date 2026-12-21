@@ -1271,13 +1271,14 @@ function stateModelFactory(
 
         /**
          * #getter
-         * The scales the chrome places the axes from. Coverage rules one band
-         * per section, on the right wherever the group label chips take the
-         * left edge; a left-side axis stands past its band's chips. The read cloud's insert-size scale rules each section's arc band,
-         * captioned TLEN, with a line at each end of the insert-size band the
-         * pairs are classed by (pinned, else the one the arcs pool). Each band
-         * projects through its section's own scroll;
-         * the chrome drops the off-screen ones.
+         * The scales the chrome places the axes from, on the right wherever
+         * the group label chips take the left edge; a left-side axis stands
+         * past its band's chips. Coverage rules one band per section. The read
+         * cloud's insert-size scale rules each section's arc band, captioned
+         * TLEN, with a line at each end of the insert-size band the pairs are
+         * classed by (pinned, else the one the arcs pool). Each band projects
+         * through its section's own scroll; the chrome drops the off-screen
+         * ones.
          */
         get valueScales(): ValueScale[] {
           const { scrollModel: scroll, renderSections } = self
@@ -1330,6 +1331,7 @@ function stateModelFactory(
                 height: band.height,
                 ticks,
                 side:
+                  self.showsGroupLabels ||
                   self.readConnectionsPlacement === 'overlay'
                     ? 'right'
                     : 'left',

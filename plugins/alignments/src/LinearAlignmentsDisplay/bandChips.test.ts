@@ -168,8 +168,8 @@ test('under section chips, whichever row heads the first lane leads them', () =>
     underGroupChips = true,
   ) => {
     const { sections } = lanesOf(specs, settings)
-    const { leading, rows } = bandChips(sections, true, underGroupChips)
-    return [leading?.band, rows.map(row => row.band)]
+    const { heading, rows } = bandChips(sections, true, underGroupChips)
+    return [heading.get(0)?.band, rows.map(row => row.band)]
   }
   const bothArcs = [{ hasArcs: true }, { hasArcs: true }]
   expect(leadingOf(bothArcs, {})).toEqual([
@@ -200,9 +200,9 @@ test('a strip first drawn at a later lane’s top is that lane’s, not laid ove
   const { sections } = lanesOf([{}, { hasJunctionsStripArcs: true }], {
     junctionsPlacement: 'above',
   })
-  const { leading, heading, rows } = bandChips(sections, true, true)
-  expect(leading?.band).toBe('coverage')
+  const { heading, rows } = bandChips(sections, true, true)
   expect([...heading].map(([lane, row]) => [lane, row.band])).toEqual([
+    [0, 'coverage'],
     [1, 'junctions'],
   ])
   expect(rows.map(row => row.band)).toEqual(['pileup'])

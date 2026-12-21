@@ -73,9 +73,8 @@ function stripRow(
  * band is
  * not named, so a chip never hides the last thing the track draws. Under
  * section chips, a row heading a lane shares that lane's chip row, where its
- * chip and the lane's name would cover each other: the first lane's is
- * `leading`, which rides the topmost section chip, and a later lane's is
- * `heading`, by the lane's index.
+ * chip and the lane's name would cover each other: `heading`, by the lane's
+ * index.
  */
 export function bandChips(
   lanes: readonly BandChipLane[],
@@ -95,9 +94,7 @@ export function bandChips(
       heading.set(lane, row)
     }
   }
-  const leading = heading.get(0)
-  heading.delete(0)
-  return { leading, heading, rows: apart }
+  return { heading, rows: apart }
 }
 
 function bandChipRows(lanes: readonly BandChipLane[], showPileup: boolean) {

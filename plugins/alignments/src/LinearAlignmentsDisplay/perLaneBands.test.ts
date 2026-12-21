@@ -70,7 +70,7 @@ type Lane = { key: string; label: string; data: WorkerPileupData }
 // (sectionLayout.test.ts covers the pure function).
 function connectionsConfig(
   mark: 'link' | 'rule',
-  placement: 'below' | 'overlay',
+  placement: 'above' | 'below' | 'overlay',
   rest: Record<string, unknown> = {},
 ) {
   return {
@@ -241,6 +241,18 @@ describe('the read cloud rules every lane that reserves an arc band', () => {
     )
     const bands = display.renderSections
     expect(tlen(display)?.bandTops).toEqual([bands[0]!.arcBand?.top])
+  })
+
+  test('a cloud heading a later lane keeps its axis clear of the lane chips', () => {
+    const display = laneDisplay(
+      [
+        { key: 'a', label: 'Lane A', data: oneRead() },
+        { key: 'b', label: 'Lane B', data: oneRead(2000, LANE_B) },
+      ],
+      connectionsConfig('rule', 'above'),
+    )
+    expect(display.bandChips.heading.get(1)?.band).toBe('readConnections')
+    expect(tlen(display)?.side).toBe('right')
   })
 
   test('arc mode has no |TLEN| axis to rule', () => {

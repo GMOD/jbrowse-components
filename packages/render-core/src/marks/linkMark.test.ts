@@ -294,26 +294,26 @@ test('zooming a pair past the width it becomes an arch at moves no ink', () => {
   }
 })
 
-test('a label on an arch stands on the middle of the stretch in view', () => {
+test('a label on an arch keeps to its middle, held inside the stretch in view', () => {
   // the same 8000 px pair on the 2000 px view, which shows its left quarter
   const c = channels([{ x: 100, x2: 5000 + 7100, region: 1, y: 6 }], {
     y: true,
   })
   const valued: LinkParams = { ...params, valued: true }
   const anchor = linkLabelAnchor(c, block, frame, valued, 0)!
-  // midway from the foot at px 100 to the view's right edge
-  expect(anchor.x).toBe(1050)
+  // a quarter of the view in from the edge its middle is past
+  expect(anchor.x).toBe(1500)
   expect(anchor.halfWidth).toBe(4000)
-  // 950 px up a half 1600 px wide
-  expect(anchor.rise).toBeCloseTo(60 * Math.sqrt(1 - (650 / 1600) ** 2))
+  // 1400 px up a half 1600 px wide
+  expect(anchor.rise).toBeCloseTo(60 * Math.sqrt(1 - (200 / 1600) ** 2))
   expect(
     linkMark.hitNearest!(c, block, frame, valued, anchor.x, anchor.y, [0], 9),
   ).toMatchObject({ index: 0, distSq: 0 })
-  // a middle in the view's middle is where the label stands
+  // arches over the whole view keep their labels apart, each at its middle
   const centred = channels([{ x: 0, x2: 7000, y: 6 }], { y: true })
   const scrolled = {
     ...valued,
-    regions: [{ anchorPx: -2500, anchorBp: 0, signedPxPerBp: 1 }],
+    regions: [{ anchorPx: -2900, anchorBp: 0, signedPxPerBp: 1 }],
   }
   expect(linkLabelAnchor(centred, block, frame, scrolled, 0)).toEqual(
     linkApex(centred, block, frame, scrolled, 0),

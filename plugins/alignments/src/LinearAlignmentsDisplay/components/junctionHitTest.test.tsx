@@ -339,7 +339,7 @@ describe('junctionLabels', () => {
       linkRegions: [{ anchorPx: -1000, anchorBp: 0, signedPxPerBp: 1 }],
     }
     const [inside] = labelsOf([junction(100, 8900, 9)], [], scrolled)
-    expect(inside).toMatchObject({ x: 500, count: 9 })
+    expect(inside).toMatchObject({ x: 750, count: 9 })
     expect(inside!.y).toBeCloseTo(upApexY(8800))
   })
 

@@ -92,8 +92,7 @@ export function junctionViews(self: JunctionViewsHost) {
     /**
      * #getter
      * The chips naming each band that draws, in content space, once
-     * for the stack, and the row the topmost section chip carries
-     * (`bandChips`).
+     * for the stack, and the rows the section chips carry (`bandChips`).
      */
     get bandChips() {
       const junctionSections = this.junctionSections

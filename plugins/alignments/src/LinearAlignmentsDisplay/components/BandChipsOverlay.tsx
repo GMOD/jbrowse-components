@@ -39,7 +39,7 @@ export const BandRowChips = observer(function BandRowChips({
 
 /**
  * Each band's chip at its top-left, ahead of a left-side axis, which stands
- * past it (`valueScales`), but for the row the topmost section chip carries
+ * past it (`valueScales`), but for the rows the section chips carry
  * (`GroupLabelsOverlay`).
  */
 const BandChipsOverlay = observer(function BandChipsOverlay({

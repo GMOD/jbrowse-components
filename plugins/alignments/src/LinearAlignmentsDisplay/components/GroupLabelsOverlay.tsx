@@ -71,7 +71,7 @@ const GroupLabelsOverlay = observer(function GroupLabelsOverlay({
     canSizeGroupHeights,
     renderSections,
   } = model
-  const { leading, heading } = model.bandChips
+  const { heading } = model.bandChips
   const chipsOf = (row: BandChipRow | undefined) =>
     row && bandChipsShown(model) ? (
       <BandRowChips model={model} row={row} />
@@ -80,7 +80,8 @@ const GroupLabelsOverlay = observer(function GroupLabelsOverlay({
     <GroupLabelChips
       host={model}
       canvasHeight={scroll.canvasHeight}
-      leading={chipsOf(leading)}
+      // the first lane's rides the topmost chip, whichever lane that is
+      leading={chipsOf(heading.get(0))}
       sections={(model.showsGroupLabels ? renderSections : []).map(
         (section, i) => {
           // Off the section, not looked back up by its key: a `renderSections`
@@ -93,7 +94,7 @@ const GroupLabelsOverlay = observer(function GroupLabelsOverlay({
             label: model.groupChipLabel(label),
             top: bandScreenTop(section.sectionTop, scroll),
             height: section.height,
-            leading: chipsOf(heading.get(i)),
+            leading: i > 0 ? chipsOf(heading.get(i)) : null,
             toggle:
               showPileup && (collapsed || laneDrawsReads(section))
                 ? {

@@ -187,8 +187,8 @@ export const JUNCTION_SIDE_MARKS: Record<
 
 /**
  * The count labels of every section, each where its mark says a label stands
- * (`linkLabelAnchor`): the apex, or over the middle of the stretch in view for
- * a junction the view sits inside. An arc too narrow on screen for its count
+ * (`linkLabelAnchor`): the apex, or inside the stretch in view for a junction
+ * the view sits inside. An arc too narrow on screen for its count
  * gets none, nor does one with nothing on the canvas. Counts that would
  * overprint are set apart, and kept off `keepouts` (`layOutJunctionCounts`).
  */

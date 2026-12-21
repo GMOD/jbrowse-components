@@ -486,10 +486,10 @@ export function linkApex(
 }
 
 /**
- * Where a label of instance `i` stands: its apex, drawn toward the middle of
- * the stretch the canvas shows by up to an arch's half level stretch, so a view
- * inside the pair still carries the label and a pan or a zoom slides it.
- * `rise` is the curve's height there.
+ * Where a label of instance `i` stands: its apex, held for an arch up to a
+ * quarter of the canvas inside the stretch the canvas shows, so a view inside
+ * the pair still carries the label. The hold grows from 0 with the arch's level
+ * stretch, so a pan or a zoom slides it. `rise` is the curve's height there.
  */
 export function linkLabelAnchor(
   c: LinkChannels,
@@ -509,8 +509,8 @@ export function linkLabelAnchor(
   if (to <= from) {
     return apex
   }
-  const pull = Math.min(g.half - g.rx, (to - from) / 2)
-  const x = Math.min(Math.max(apex.x, from + pull), to - pull)
+  const inset = Math.min(g.half - g.rx, (to - from) / 2, g.screenW / 4)
+  const x = Math.min(Math.max(apex.x, from + inset), to - inset)
   const inward = linkArchInwardPx(x - (apex.x - g.half), g.half, g.rx)
   const rise = g.ry * Math.sqrt(Math.max(1 - (inward / g.rx - 1) ** 2, 0))
   return { ...apex, x, y: yAt(g, rise), rise }

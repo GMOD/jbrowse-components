@@ -16,10 +16,10 @@
 // of the view the half-ellipse stops widening and a level stretch at the apex
 // joins its two halves, so the curve climbs out of a foot in view however far
 // off the other is, and a view inside the pair still shows it passing over.
-// A foot the table cannot place draws a stem at the placed one, so an off-view mate still says it exists. A
-// foot may carry a breakend tick along the baseline, pointing along the arm
-// its junction keeps. Under `line` the pair is a straight segment at the apex
-// height instead, GenomeSpy's fourth link shape.
+// A foot the table cannot place draws a stem at the placed one, so an off-view
+// mate still says it exists. A foot may carry a breakend tick along the
+// baseline, pointing along the arm its junction keeps. Under `line` the pair is
+// a straight segment at the apex height instead, GenomeSpy's fourth link shape.
 //
 // The apex is a value on the display's y scale where the mark names one, else
 // the pair's own half-width, clamped to the band under `dome` and left to
