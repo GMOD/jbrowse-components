@@ -77,6 +77,16 @@ export interface MergedJunction {
    * held.
    */
   splitFraction: number | undefined
+  /**
+   * The heaviest copy's reads whose piece at `start`, then at `end`, is at
+   * MAPQ 0, uncounted for a splice.
+   */
+  mapq0: readonly [number, number]
+  /**
+   * The read bases between a split junction's two pieces, negative where both
+   * align them, that most of the heaviest copy's reads carry, and how many do.
+   */
+  readGap: { bp: number; reads: number } | undefined
 }
 
 // The same junction mid-merge, before the two motif halves are a motif and the
@@ -95,6 +105,8 @@ interface JunctionAccumulator {
   donor: number
   acceptor: number
   depth: number
+  mapq0: readonly [number, number]
+  readGap: { bp: number; reads: number } | undefined
   kind: JunctionKind
 }
 
@@ -132,6 +144,9 @@ export type JunctionFields = Pick<
   | 'junctionAcceptors'
   | 'junctionSplitClass'
   | 'junctionDepths'
+  | 'junctionMapq0'
+  | 'junctionReadGaps'
+  | 'junctionReadGapReads'
   | 'junctionPartnerIndices'
   | 'junctionPartnerRefNames'
   | 'junctionPartnerFeet'
@@ -193,6 +208,9 @@ function accumulateJunctions(
       junctionAcceptors,
       junctionSplitClass,
       junctionDepths,
+      junctionMapq0,
+      junctionReadGaps,
+      junctionReadGapReads,
       junctionPartnerIndices,
     } = data
     const partnerOf = new Map(
@@ -217,14 +235,23 @@ function accumulateJunctions(
           junctionDepths[i]!,
           joins.endDepths.get(key) ?? 0,
         )
+        const gapReads = junctionReadGapReads[i]!
+        const evidence = {
+          count,
+          fwd: junctionFwd[i]!,
+          rev: junctionRev[i]!,
+          mapq0: [junctionMapq0[2 * i]!, junctionMapq0[2 * i + 1]!] as const,
+          readGap:
+            gapReads > 0
+              ? { bp: junctionReadGaps[i]!, reads: gapReads }
+              : undefined,
+        }
         const prev = out.get(key)
         if (prev === undefined) {
           out.set(key, {
             key,
             ...ends,
-            count,
-            fwd: junctionFwd[i]!,
-            rev: junctionRev[i]!,
+            ...evidence,
             donor,
             acceptor,
             depth,
@@ -242,9 +269,7 @@ function accumulateJunctions(
           }
           prev.depth = Math.max(prev.depth, depth)
           if (count > prev.count) {
-            prev.count = count
-            prev.fwd = junctionFwd[i]!
-            prev.rev = junctionRev[i]!
+            Object.assign(prev, evidence)
           }
         }
       }
@@ -401,6 +426,8 @@ export function mergeJunctions(
     donor,
     acceptor,
     depth,
+    mapq0,
+    readGap,
     kind,
   } of accumulateJunctions(regions, canonicalRefName, joins).values()) {
     const motif = classifyEncodedSpliceMotif(donor, acceptor)
@@ -423,6 +450,8 @@ export function mergeJunctions(
         kind,
         split,
         splitFraction,
+        mapq0,
+        readGap,
       })
     }
   }

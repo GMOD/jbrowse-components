@@ -219,8 +219,11 @@ stack.
 Each section's coverage band counts only the reads grouped into that section,
 which makes grouping a check on the reads:
 
-- **Haplotype:** grouping by `HP` shows whether a heterozygous variant's
-  supporting reads sit on one haplotype; see
+- **Haplotype:** a phasing tool numbers haplotypes within a phase set, the `PS`
+  tag, so `HP:1` on either side of a phase break can be different haplotypes. A
+  lane whose loaded reads span several says so, as **HP: 1 (2 phase sets)**.
+  Grouping by `HP` shows whether a heterozygous variant's supporting reads sit
+  on one haplotype; see
   [phasing heterozygous SVs](/docs/user_guides/sv_visualization#phasing-heterozygous-svs).
 - **Strand:** group by **Strand** and turn off **Show → Show pileup** for a
   forward and a reverse histogram on a shared scale, each colored by the
@@ -411,6 +414,17 @@ While the arcs draw:
   [`filter`](/docs/config/linearalignmentsdisplay/#slot-filter) sets the share
   with a `junction.splitFraction` entry, and an entry naming the field alone
   removes the floor. Hovering an arc shows its share.
+- Hovering an arc also states how its reads support it. **MAPQ 0** followed by a
+  position counts the reads whose piece at that end the aligner could have
+  placed as well somewhere else, so the other end can be sound while the one
+  named is a guess. **Read bases aligned in both pieces** is the overlap of a
+  split read's two pieces, the microhomology at the join, and **Read bases
+  between the two pieces** the bases that align to neither, as an insertion at
+  the join leaves. Each is what most of the reads say, with their count, and is
+  left out where no two reads agree.
+- Right-clicking an arc opens its details or, for any arc but a splice, the
+  [breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
+  at its two breakends.
 - **Advanced → Aggregate arc placement** sets where the arcs sit
   ([`junctions.placement`](/docs/config/junctions/#slot-placement)):
   - **Above coverage** (`above`, the default) and **Below coverage** (`below`)

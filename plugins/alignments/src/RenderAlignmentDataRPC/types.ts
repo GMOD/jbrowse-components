@@ -333,6 +333,9 @@ export interface WorkerPileupData {
   junctionAcceptors: Uint8Array // encoded acceptor dinucleotide
   junctionSplitClass: Uint8Array // a JUNCTION_KINDS index (features/junctions/junctionClass.ts)
   junctionDepths: Uint32Array // a split junction's coverage depth at its feet in this region, 0 when neither is in it or no split read made it
+  junctionMapq0: Uint32Array // two per junction, the reads whose piece at its start, then at its end, is at MAPQ 0; 0 for a splice
+  junctionReadGaps: Int32Array // the read gap most of a split junction's reads carry (`JoinEvidence`)
+  junctionReadGapReads: Uint32Array // how many carry it, 0 for a gap inside one record
   junctionPartnerIndices: Uint32Array // the junctions joining another reference, by index
   junctionPartnerRefNames: string[] // each one's partner refName, as the SA tag spells it
   junctionPartnerFeet: Int8Array // two per join, the way its start's and end's feet run (1 forward, -1 back)
@@ -561,6 +564,9 @@ export interface AlignmentGroup {
   // drawn lane holds the union across every fetched one. `orderedGroups` unions
   // these and relabels; nothing else reads them.
   mergedKeys?: string[]
+  // A haplotype lane's, as `lanePhaseSets` names them: this call's region alone,
+  // unioned over the drawn lane as `mergedKeys` is.
+  phaseSets?: string[]
 }
 
 // The RenderAlignmentData RPC return: one group for an ungrouped fetch, and

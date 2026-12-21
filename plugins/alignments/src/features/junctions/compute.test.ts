@@ -11,7 +11,12 @@ import {
 import type { CoverageGap } from '@jbrowse/alignments-core'
 
 // a junction within one reference, which ships no partner and no feet
-const WITHIN = { partnerRefName: '', startFoot: 0, endFoot: 0 }
+const WITHIN = {
+  partnerRefName: '',
+  startFoot: 0,
+  endFoot: 0,
+  mapq0: [0, 0] as [number, number],
+}
 
 // The strand and the motif are `mergeJunctions`' calls, not compute's — compute
 // ships the raw votes and the two dinucleotides because a region holding one end
@@ -124,8 +129,8 @@ test('a deletion gap is no splice junction', () => {
   expect([...computeJunctions(gaps).junctionCounts]).toEqual([1])
 })
 
-const PRIMARY = { flags: 0 }
-const SECONDARY = { flags: 256 }
+const PRIMARY = { flags: 0, mapq: 60 }
+const SECONDARY = { flags: 256, mapq: 60 }
 
 function deletion(readIndex: number, start: number, end: number) {
   return { readIndex, start, end, type: 'deletion' as const }
@@ -141,6 +146,47 @@ test('reads carrying one deletion to the base share a junction', () => {
     { start: 100, end: 400, splitClass: GAP_DELETION_CODE, n: 2, ...WITHIN },
     { start: 101, end: 400, splitClass: GAP_DELETION_CODE, n: 1, ...WITHIN },
   ])
+})
+
+test('a deletion counts its reads at MAPQ 0, at both ends alike', () => {
+  expect(
+    gapDeletionJunctions(
+      [deletion(0, 100, 400), deletion(1, 100, 400)],
+      [PRIMARY, { flags: 0, mapq: 0 }],
+    )[0],
+  ).toMatchObject({ n: 2, mapq0: [1, 1] })
+})
+
+test('a split junction ships the read gap most of its reads carry', () => {
+  const split = (readGaps: Map<number, number>) => ({
+    start: 100,
+    end: 400,
+    splitClass: splitClassCode('splitInvLL'),
+    n: 5,
+    ...WITHIN,
+    mapq0: [2, 0] as [number, number],
+    readGaps,
+  })
+  const { junctionReadGaps, junctionReadGapReads, junctionMapq0 } =
+    computeJunctions(skips(rep(1, 100, 1100, 1)), undefined, [
+      split(
+        new Map([
+          [7, 1],
+          [-3, 4],
+        ]),
+      ),
+      // a tie goes to the gap nearest none
+      split(
+        new Map([
+          [7, 2],
+          [-3, 2],
+          [9, 1],
+        ]),
+      ),
+    ])
+  expect([...junctionReadGaps]).toEqual([0, -3, -3])
+  expect([...junctionReadGapReads]).toEqual([0, 4, 2])
+  expect([...junctionMapq0]).toEqual([0, 0, 2, 0, 2, 0])
 })
 
 test('a deletion under 50 bp, a skip and a secondary read count nothing', () => {

@@ -445,6 +445,8 @@ function junction(
     kind,
     split: splitClassOf(kind),
     splitFraction: undefined,
+    mapq0: [0, 0] as const,
+    readGap: undefined,
   }
 }
 

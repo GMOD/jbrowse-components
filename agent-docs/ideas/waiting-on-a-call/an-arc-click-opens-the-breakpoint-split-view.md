@@ -5,6 +5,10 @@ description: The read-connection band is the first SV evidence a reader sees and
 
 # An arc click opens the breakpoint split view
 
+An aggregate arc has this: a right-click offers its details and the split view at
+its breakends (`junctionLaunch`), whose orientation its feet carry. What follows
+is the per-read band.
+
 `useAlignmentsBase.ts` drops a click on an arc and `contextMenuTargetForHit`
 returns no target, so a reader who spots a junction must find a read under it.
 The call is whether an arc is clickable at all.

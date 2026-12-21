@@ -23,6 +23,8 @@ import {
   breakendBase,
   junctionCountLabel,
   junctionName,
+  mapq0Rows,
+  readGapRow,
   splitClassOf,
 } from '../../features/junctions/junctionClass.ts'
 import {
@@ -93,6 +95,8 @@ export interface JunctionTooltipPayload {
   // How a split junction's count was taken where no loaded region holds a
   // foot: from the reads whose pieces reach the window, which can be short
   countNote?: string
+  // the reads at MAPQ 0 at each end, and the read bases at a split's join
+  evidence: { label: string; value: string }[]
   // a splice's alone, the one kind a transcript strand votes on
   strand?: string
   refName: string
@@ -527,6 +531,9 @@ export function formatJunctionTooltip(
       : splitFraction === undefined
         ? {}
         : { depthShare: `${Number((splitFraction * 100).toPrecision(2))}%` }),
+    evidence: [...mapq0Rows(junction), readGapRow(junction)].filter(
+      row => row !== undefined,
+    ),
     refName,
     ...(joinsReferences ? { endRefName } : {}),
     ...(kind === 'splice'

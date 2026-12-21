@@ -185,6 +185,7 @@ test.each([true, false])(
           partnerRefName: '',
           startFoot: 0,
           endFoot: 0,
+          mapq0: [0, 0],
         },
       ],
     })

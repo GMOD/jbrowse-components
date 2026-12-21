@@ -97,6 +97,8 @@ test('a split junction counted with neither breakpoint loaded prints how', () =>
         kind: 'splitInvLL',
         split: 'splitInvLL',
         splitFraction: undefined,
+        mapq0: [0, 0] as const,
+        readGap: undefined,
       },
       [],
     ),

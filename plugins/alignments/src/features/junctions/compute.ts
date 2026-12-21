@@ -1,4 +1,5 @@
 import { SAM_FLAG_SECONDARY, SV_INDEL_MIN_BP } from '@jbrowse/cigar-utils'
+import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 
 import { GAP_DELETION_CODE } from './junctionClass.ts'
 import { DINUCLEOTIDE_UNKNOWN, spliceMotifDinucleotides } from './motif.ts'
@@ -42,7 +43,7 @@ export function gapDeletionJunctions(
   gaps: readonly (Pick<CoverageGap, 'start' | 'end' | 'type'> & {
     readIndex: number
   })[],
-  features: readonly { flags: number }[],
+  features: readonly { flags: number; mapq: number }[],
 ) {
   const byKey = new Map<string, SplitJunction>()
   for (const { type, start, end, readIndex } of gaps) {
@@ -51,24 +52,41 @@ export function gapDeletionJunctions(
       end - start >= SV_INDEL_MIN_BP &&
       !(features[readIndex]!.flags & SAM_FLAG_SECONDARY)
     ) {
-      const key = `${start}:${end}`
-      const junction = byKey.get(key)
-      if (junction) {
-        junction.n++
-      } else {
-        byKey.set(key, {
+      const junction = getOrCreate(
+        byKey,
+        `${start}:${end}`,
+        (): SplitJunction => ({
           start,
           end,
           splitClass: GAP_DELETION_CODE,
-          n: 1,
+          n: 0,
           partnerRefName: '',
           startFoot: 0,
           endFoot: 0,
-        })
-      }
+          mapq0: [0, 0],
+        }),
+      )
+      const mapq0 = Number(features[readIndex]!.mapq === 0)
+      junction.n++
+      junction.mapq0[0] += mapq0
+      junction.mapq0[1] += mapq0
     }
   }
   return [...byKey.values()]
+}
+
+// The read gap most of a junction's reads carry and how many do, the one
+// nearest 0 on a tie.
+function commonestReadGap(readGaps: ReadonlyMap<number, number> = new Map()) {
+  let gap = 0
+  let reads = 0
+  for (const [g, n] of readGaps) {
+    if (n > reads || (n === reads && Math.abs(g) < Math.abs(gap))) {
+      gap = g
+      reads = n
+    }
+  }
+  return { gap, reads }
 }
 
 // Bucket skip-gaps by (start,end) and emit one arc per junction, counting every
@@ -138,6 +156,9 @@ export function computeJunctions(
   const junctionAcceptors = new Uint8Array(n)
   const junctionSplitClass = new Uint8Array(n)
   const junctionDepths = new Uint32Array(n)
+  const junctionMapq0 = new Uint32Array(2 * n)
+  const junctionReadGaps = new Int32Array(n)
+  const junctionReadGapReads = new Uint32Array(n)
   const partners = (splitJunctions ?? []).filter(j => j.partnerRefName)
   const junctionPartnerIndices = new Uint32Array(partners.length)
   const junctionPartnerRefNames = partners.map(j => j.partnerRefName)
@@ -170,6 +191,10 @@ export function computeJunctions(
     junctionDonors[i] = DINUCLEOTIDE_UNKNOWN
     junctionAcceptors[i] = DINUCLEOTIDE_UNKNOWN
     junctionSplitClass[i] = j.splitClass
+    junctionMapq0.set(j.mapq0, 2 * i)
+    const { gap, reads } = commonestReadGap(j.readGaps)
+    junctionReadGaps[i] = gap
+    junctionReadGapReads[i] = reads
     junctionDepths[i] =
       depths && j.splitClass !== GAP_DELETION_CODE
         ? footDepth(depths, j.partnerRefName ? [j.start] : [j.start, j.end])
@@ -193,6 +218,9 @@ export function computeJunctions(
     junctionAcceptors,
     junctionSplitClass,
     junctionDepths,
+    junctionMapq0,
+    junctionReadGaps,
+    junctionReadGapReads,
     junctionPartnerIndices,
     junctionPartnerRefNames,
     junctionPartnerFeet,

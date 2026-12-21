@@ -40,6 +40,7 @@ function grouped(
     data: PileupDataResult
     label?: string
     mergedKeys?: string[]
+    phaseSets?: string[]
   }[],
 ): GroupedAlignmentsResult {
   return { groups: groups.map(g => ({ label: g.key, ...g })) }
@@ -71,6 +72,28 @@ test('orderedGroups dedupes group identities across regions, untagged last', () 
     { key: '1', label: '1' },
     { key: '-1', label: '-1' },
     { key: '', label: '' },
+  ])
+})
+
+test('a haplotype lane counts the phase sets of every region it draws', () => {
+  const lanes = (phaseSets: string[][]) =>
+    orderedGroups(
+      new Map(
+        phaseSets.map((sets, i) => [
+          i,
+          grouped([
+            { key: '1', label: 'HP: 1', data: data([]), phaseSets: sets },
+            { key: '', label: 'HP: none', data: data([]), phaseSets: [] },
+          ]),
+        ]),
+      ),
+      undefined,
+      sectionOrder('tags.HP'),
+    ).map(g => g.label)
+  expect(lanes([['chr3:1'], ['chr3:1']])).toEqual(['HP: 1', 'HP: none'])
+  expect(lanes([['chr3:1'], ['chr3:1', 'chr3:2']])).toEqual([
+    'HP: 1 (2 phase sets)',
+    'HP: none',
   ])
 })
 

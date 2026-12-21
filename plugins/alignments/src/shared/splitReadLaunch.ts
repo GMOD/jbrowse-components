@@ -6,6 +6,13 @@ import {
 import { SimpleFeature } from '@jbrowse/core/util'
 import { junctionFlipsPanel } from '@jbrowse/sv-core'
 
+import {
+  breakendBase,
+  junctionName,
+  kindFootDirections,
+} from '../features/junctions/junctionClass.ts'
+
+import type { MergedJunction } from '../features/junctions/junctions.ts'
 import type { AlignedSegment } from './splitAlignment.ts'
 import type { PanelStop } from '@jbrowse/sv-core'
 
@@ -62,5 +69,43 @@ export function splitReadLaunch(
         },
       ]
     }),
+  }
+}
+
+/**
+ * A junction arc as a breakpoint split view launch: the base each breakend
+ * keeps as the feature and its mate, `mateDirection` the way its foot runs,
+ * and the two breakends as stops, the second turned where they read against
+ * each other. A deletion carried as a gap draws no feet and keeps the arms a
+ * deletion-type split does.
+ */
+export function junctionLaunch(junction: Omit<MergedJunction, 'key'>) {
+  const { kind, refName, start, endRefName, end } = junction
+  const [startFoot, endFoot] =
+    kind === 'gapDeletion' ? kindFootDirections('splitForward') : junction.feet
+  const breakend = (ref: string, bp: number, foot: number) => {
+    const base = breakendBase(bp, foot)
+    return {
+      uniqueId: `junction-${ref}-${bp}-${foot}`,
+      refName: ref,
+      start: base,
+      end: base + 1,
+      mateDirection: foot,
+    }
+  }
+  return {
+    feature: new SimpleFeature({
+      ...breakend(refName, start, startFoot),
+      name: kind === 'splice' ? undefined : junctionName(kind),
+      mate: breakend(endRefName, end, endFoot),
+    }),
+    stops: [
+      { refName, pos: start },
+      {
+        refName: endRefName,
+        pos: end,
+        flip: junctionFlipsPanel(startFoot, endFoot),
+      },
+    ] satisfies PanelStop[],
   }
 }

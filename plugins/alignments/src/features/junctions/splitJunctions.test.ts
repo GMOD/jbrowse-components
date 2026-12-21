@@ -53,8 +53,23 @@ function records(recs: Rec[]) {
   }
 }
 
-// One group's junctions in a region whose whole fetch is `fetch`.
+// One group's junctions in a region whose whole fetch is `fetch`, less what
+// their reads say of them, which `evidence` reads.
 function count(refName: string, recs: Rec[], fetch = recs) {
+  return counted(refName, recs, fetch).map(
+    ({ mapq0: _mapq0, readGaps: _readGaps, ...rest }) => rest,
+  )
+}
+
+function evidence(refName: string, recs: Rec[]) {
+  return counted(refName, recs).map(({ n, mapq0, readGaps }) => ({
+    n,
+    mapq0,
+    readGaps: [...(readGaps ?? [])],
+  }))
+}
+
+function counted(refName: string, recs: Rec[], fetch = recs) {
   return computeSplitJunctions({
     refName,
     ...records(recs),
@@ -278,6 +293,64 @@ test('a join between chromosomes draws only between pieces placed above MAPQ 0',
   expect(count('chr1', [placedPartner])).toEqual([
     join(1100, 'chr2', 5000, [-1, 1]),
   ])
+})
+
+describe('what the reads of a junction say of it', () => {
+  // 100 bases on 1000-1100, then 100 on 5000-5100: a deletion-type join.
+  const first = (name: string, sa: string, mapq = 60): Rec => ({
+    name,
+    start: 1000,
+    end: 1100,
+    strand: 1,
+    clip: 0,
+    sa,
+    mapq,
+  })
+
+  test('a piece at MAPQ 0 is counted at its own end, the read still counting', () => {
+    expect(
+      evidence('chr1', [
+        first('a', 'chr1,5001,+,100S100M,0,0;'),
+        first('b', 'chr1,5001,+,100S100M,60,0;', 0),
+        first('c', 'chr1,5001,+,100S100M,60,0;'),
+      ]),
+    ).toEqual([{ n: 3, mapq0: [1, 1], readGaps: [[0, 3]] }])
+  })
+
+  // The same read off the other strand meets the high piece first.
+  test('the ends are the genome’s, not the read’s', () => {
+    expect(
+      evidence('chr1', [
+        {
+          name: 'r',
+          start: 5000,
+          end: 5100,
+          strand: -1,
+          clip: 0,
+          sa: 'chr1,1001,-,100M100S,0,0;',
+        },
+      ]),
+    ).toEqual([{ n: 1, mapq0: [1, 0], readGaps: [[0, 1]] }])
+  })
+
+  test('bases between the pieces are a gap, bases both align a negative one', () => {
+    expect(
+      evidence('chr1', [
+        first('inserted', 'chr1,5001,+,104S96M,60,0;'),
+        first('shared', 'chr1,5001,+,97S103M,60,0;'),
+        first('sharedToo', 'chr1,5001,+,97S103M,60,0;'),
+      ]),
+    ).toEqual([
+      {
+        n: 3,
+        mapq0: [0, 0],
+        readGaps: [
+          [4, 1],
+          [-3, 2],
+        ],
+      },
+    ])
+  })
 })
 
 test('a primary and its supplementary count the read once, together or apart', () => {

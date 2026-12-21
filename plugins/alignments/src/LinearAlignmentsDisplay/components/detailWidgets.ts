@@ -11,6 +11,8 @@ import {
   junctionClass,
   junctionCountLabel,
   junctionName,
+  mapq0Rows,
+  readGapRow,
 } from '../../features/junctions/junctionClass.ts'
 import {
   junctionMotifLabel,
@@ -144,7 +146,16 @@ export function junctionWidgetFeature(
           ...baseAt(breakendBase(start, feet[0])),
           mate: { refName: endRefName, ...baseAt(breakendBase(end, feet[1])) },
         }
-  const scored = { ...location, score: junction.count }
+  const gap = readGapRow(junction)
+  const scored = {
+    ...location,
+    score: junction.count,
+    ...Object.fromEntries(
+      [...mapq0Rows(junction), ...(gap ? [gap] : [])].map(
+        ({ label, value }) => [label, value],
+      ),
+    ),
+  }
   const motif = junctionMotifLabel(junction.motif, junction.strand)
   const votes = strandVotes(
     junction.fwd,

@@ -1,6 +1,10 @@
 import Flatbush from '@jbrowse/core/util/flatbush'
 
-import { indicatorFields } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
+import {
+  indicatorFields,
+  junctionData,
+} from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
+import { mergeJunctions } from '../../features/junctions/junctions.ts'
 import {
   DEFAULT_QUALITY_FADE,
   qualityOpacityOf,
@@ -549,8 +553,38 @@ describe('contextMenuTargetForHit', () => {
     expect(contextMenuTargetForHit({ type: 'none' }, CANVAS_X)).toBeUndefined()
   })
 
+  it('a junction arc carries its junction and lane, over no read or block', () => {
+    const [junction] = mergeJunctions(
+      [
+        {
+          refName: 'ctgA',
+          data: junctionData([
+            { start: 100, end: 900, count: 5, kind: 'splitInvLL' },
+          ]),
+        },
+      ],
+      { minReads: 1 },
+    ).values()
+    expect(
+      contextMenuTargetForHit(
+        {
+          type: 'junctions',
+          tooltip: { type: 'text', lines: [] },
+          highlight: {
+            d: '',
+            clip: { x: 0, y: 0, width: 0, height: 0 },
+            lineWidth: 1,
+          },
+          junction: junction!,
+          groupKey: 'g',
+        },
+        CANVAS_X,
+      ),
+    ).toStrictEqual({ junction: { junction, groupKey: 'g' } })
+  })
+
   // The depth histogram has a widget behind it, so it gets a menu like every
-  // other mark that does. Only an arc and a splice junction still fall through.
+  // other mark that does. Only a per-read arc still falls through.
   it('a connector opens the menu of the read a left click selects', () => {
     const target = contextMenuTargetForHit(
       {

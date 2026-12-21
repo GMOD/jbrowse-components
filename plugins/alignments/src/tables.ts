@@ -638,7 +638,11 @@ function interbase(d: WorkerPileupData, paint: MarkColors) {
  * `insertSizeAndOrientation` level its color paints, '' for any other), the
  * strand its reads' tags or its splice motif give a splice junction (0 where
  * neither says, and for any other), `forward` and `reverse` the reads tagged
- * on each strand that strand was voted from, the motif where the reference
+ * on each strand that strand was voted from, `mapq0Start` and `mapq0End` the
+ * reads whose piece at each end is at MAPQ 0 (0 for a splice), `readGap` the
+ * read bases between a split junction's two pieces, negative where both align
+ * them, that most of its reads carry, and `readGapReads` how many do (0 for a
+ * junction inside one record), the motif where the reference
  * was read (`spliceMotifLabel`), and `motifStrand` the strand it implies,
  * 1, -1 or 0. Every junction, down to a single
  * read, with `shown` false where the display's `junction` filter fields hide it; a
@@ -696,6 +700,10 @@ export function junctionColumns(
     strand: merged.map(j => j.strand),
     forward: merged.map(j => j.fwd),
     reverse: merged.map(j => j.rev),
+    mapq0Start: merged.map(j => j.mapq0[0]),
+    mapq0End: merged.map(j => j.mapq0[1]),
+    readGap: merged.map(j => j.readGap?.bp ?? 0),
+    readGapReads: merged.map(j => j.readGap?.reads ?? 0),
     motif: merged.map(j => spliceMotifLabel(j.motif) ?? ''),
     motifStrand: merged.map(j => spliceMotifStrand(j.motif)),
     color: merged.map(j => paint.junction(j)),

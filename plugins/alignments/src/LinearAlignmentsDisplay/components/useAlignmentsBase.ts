@@ -4,7 +4,10 @@ import { useCoalescedPointer } from '@jbrowse/core/ui/useCoalescedPointer'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { regionAtPixel } from '@jbrowse/render-core/canvas2dUtils'
 
-import { arcSplitJunction } from '../../features/junctions/supportingReads.ts'
+import {
+  arcSplitJunction,
+  hoveredJunctionOf,
+} from '../../features/junctions/supportingReads.ts'
 import { arcSlotCategory } from '../../shaders/palettes.ts'
 import { snpBaseFromCigar } from '../../shared/hitTestTypes.ts'
 import { arcBandState } from '../renderers/arcMarks.ts'
@@ -386,26 +389,14 @@ export function useAlignmentsBase(model: LinearAlignmentsDisplayModel) {
 
   function hoverStateForResult(result: MarkHitResult): HoverState {
     switch (result.type) {
-      case 'junctions': {
-        const { refName, start, end, split, kind, endRefName, feet } =
-          result.junction
+      case 'junctions':
         return {
           overCigarItem: true,
           featureIdUnderMouse: undefined,
           mouseoverExtraInformation: result.tooltip,
           hoveredArcHighlight: result.highlight,
-          hoveredJunction: {
-            groupKey: result.groupKey,
-            refName,
-            start,
-            end,
-            split,
-            kind,
-            endRefName,
-            feet,
-          },
+          hoveredJunction: hoveredJunctionOf(result),
         }
-      }
       // Hover lights both ends; a right-click's pin lights the one read its
       // menu acts on, as chain mode lights the chain (declined 2026-11-08).
       case 'connector': {

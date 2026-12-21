@@ -225,6 +225,7 @@ describe('mergeJunctions', () => {
         endRefName: 'chr1',
         end: 1100,
         feet: [0, 0],
+        mapq0: [0, 0],
         count: 8,
         fwd: 8,
         rev: 0,
@@ -307,6 +308,7 @@ describe('mergeJunctions', () => {
           endRefName: 'chr1',
           end: 1100,
           feet: [0, 0],
+          mapq0: [0, 0],
           count: 40,
           fwd: 0,
           rev: 0,
@@ -388,6 +390,28 @@ describe('mergeJunctions', () => {
       [clipping, spanning],
     ]) {
       expect([...mergeJunctions(regions, keep()).values()][0]!.count).toBe(30)
+    }
+  })
+
+  test('the MAPQ 0 counts and the read gap are the heaviest copy’s, as its count is', () => {
+    const full = {
+      mapq0: [0, 19],
+      readGap: { bp: -4, reads: 17 },
+    } as const
+    const clipped = { mapq0: [0, 2], readGap: { bp: 1, reads: 2 } } as const
+    const spanning = region('chr1', [
+      [100, 1100, 19, { kind: 'splitInvLL', ...full }],
+    ])
+    const clipping = region('chr1', [
+      [100, 1100, 2, { kind: 'splitInvLL', ...clipped }],
+    ])
+    for (const regions of [
+      [spanning, clipping],
+      [clipping, spanning],
+    ]) {
+      expect([...mergeJunctions(regions, keep()).values()]).toMatchObject([
+        { count: 19, ...full },
+      ])
     }
   })
 })

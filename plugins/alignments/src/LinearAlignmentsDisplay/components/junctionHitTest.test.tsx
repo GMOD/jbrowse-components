@@ -32,6 +32,8 @@ function junction(start: number, end: number, count = 5): MergedJunction {
     kind: 'splice',
     split: undefined,
     splitFraction: undefined,
+    mapq0: [0, 0] as const,
+    readGap: undefined,
   }
 }
 

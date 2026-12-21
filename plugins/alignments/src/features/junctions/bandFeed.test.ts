@@ -48,6 +48,8 @@ function junction(
     kind,
     split: splitClassOf(kind),
     splitFraction: undefined,
+    mapq0: [0, 0] as const,
+    readGap: undefined,
   }
 }
 
@@ -167,6 +169,8 @@ function join(
     motif: 0,
     split: undefined,
     splitFraction: 0.2,
+    mapq0: [0, 0],
+    readGap: undefined,
   }
 }
 

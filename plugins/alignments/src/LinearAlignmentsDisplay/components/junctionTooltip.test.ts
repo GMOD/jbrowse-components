@@ -16,6 +16,7 @@ import { junctionWidgetFeature } from './detailWidgets.ts'
 import { formatJunctionTooltip } from './tooltipUtils.ts'
 
 import type { JunctionKind } from '../../features/junctions/junctionClass.ts'
+import type { MergedJunction } from '../../features/junctions/junctions.ts'
 
 describe('formatLocationRange', () => {
   // The junction start is stored 0-based half-open; the tooltip must render it
@@ -30,7 +31,7 @@ describe('formatLocationRange', () => {
   })
 })
 
-function junction(kind: JunctionKind) {
+function junction(kind: JunctionKind): Omit<MergedJunction, 'key'> {
   return {
     refName: 'chr3',
     start: 100,
@@ -45,6 +46,8 @@ function junction(kind: JunctionKind) {
     kind,
     split: splitClassOf(kind),
     splitFraction: undefined,
+    mapq0: [0, 0],
+    readGap: undefined,
   }
 }
 
@@ -289,5 +292,65 @@ describe('a strand vote', () => {
         stated,
       )
     }
+  })
+})
+
+describe('what a junction rests on', () => {
+  const evidence = (over: Partial<ReturnType<typeof junction>>) =>
+    formatJunctionTooltip({ ...junction('splitInvLL'), ...over }, []).evidence
+
+  // splitInvLL keeps the arm to the left of both its ends, whose last bases
+  // are 100 and 185, 1-based.
+  it('names the end whose pieces are at MAPQ 0, and neither where none is', () => {
+    expect(evidence({ mapq0: [0, 5] })).toEqual([
+      { label: 'MAPQ 0 at chr3:185', value: '5 of 5 reads' },
+    ])
+    expect(evidence({ mapq0: [1, 2] }).map(r => r.label)).toEqual([
+      'MAPQ 0 at chr3:100',
+      'MAPQ 0 at chr3:185',
+    ])
+    expect(evidence({})).toEqual([])
+  })
+
+  it('states a gap inside one record once', () => {
+    expect(
+      formatJunctionTooltip({ ...junction('gapDeletion'), mapq0: [3, 3] }, [])
+        .evidence,
+    ).toEqual([{ label: 'MAPQ 0', value: '3 of 5 reads' }])
+  })
+
+  it('says how many read bases the pieces share or leave between them', () => {
+    expect(evidence({ readGap: { bp: -3, reads: 5 } })).toEqual([
+      { label: 'Read bases aligned in both pieces', value: '3 bp' },
+    ])
+    expect(evidence({ readGap: { bp: 12, reads: 4 } })).toEqual([
+      {
+        label: 'Read bases between the two pieces',
+        value: '12 bp (4 of 5 reads)',
+      },
+    ])
+  })
+
+  it('says nothing of the read bases where no two reads agree', () => {
+    expect(evidence({ readGap: { bp: 12, reads: 1 } })).toEqual([])
+    expect(evidence({ count: 1, readGap: { bp: 12, reads: 1 } })).toHaveLength(
+      1,
+    )
+  })
+
+  it('carries the same rows to the details panel', () => {
+    expect(
+      junctionWidgetFeature(
+        {
+          ...junction('splitInvLL'),
+          mapq0: [0, 5],
+          readGap: { bp: -3, reads: 5 },
+        },
+        'g',
+      ),
+    ).toMatchObject({
+      'MAPQ 0 at chr3:185': '5 of 5 reads',
+      'Read bases aligned in both pieces': '3 bp',
+    })
   })
 })

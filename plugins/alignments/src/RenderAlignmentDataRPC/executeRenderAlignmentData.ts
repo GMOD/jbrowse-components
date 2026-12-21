@@ -38,6 +38,7 @@ import {
 import { extractFeatureArrays } from '../shared/extractFeatureArrays.ts'
 import { fetchFeaturesFromAdapter } from '../shared/fetchFeaturesFromAdapter.ts'
 import { fetchReferenceSequence } from '../shared/fetchReferenceSequence.ts'
+import { lanePhaseSets } from '../shared/phaseSets.ts'
 import {
   buildReadBlockLines,
   buildReadTooltipValues,
@@ -438,7 +439,11 @@ export async function executeRenderAlignmentData({
   const groups = await groupsOfFetch({ pluginManager, args, featuresArray })
   // A group's buffers live one level down, and its `sampleEvents` one further.
   return rpcResult(
-    { groups, bytes, lodTier },
+    {
+      groups,
+      bytes,
+      lodTier,
+    },
     transferableBuffers(
       groups.flatMap(({ data }) =>
         data.sampleEvents ? [data, data.sampleEvents] : [data],
@@ -660,6 +665,7 @@ export async function groupsOfFetch({
       label: fg.label,
       data,
       mergedKeys: fg.mergedKeys,
+      phaseSets: lanePhaseSets(facet?.field, fg.features, region.refName),
     })
   }
 

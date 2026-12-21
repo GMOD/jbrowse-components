@@ -66,6 +66,7 @@ import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
 import { autorun, observable } from 'mobx'
 
 import { canonicalRegions } from '../features/junctions/bandFeed.ts'
+import { hoveredJunctionOf } from '../features/junctions/supportingReads.ts'
 import { withBasesFields } from '../shared/basesFilter.ts'
 import { paintsEveryBase } from '../shared/colorFieldDefs.ts'
 import {
@@ -188,7 +189,10 @@ import type {
   BaseLinearAlignmentsDisplayConfigSchema,
 } from './baseConfigSchema.ts'
 import type { ReadColorCategory } from './colorUtils.ts'
-import type { ContextMenuHit } from './components/hitTestPipeline.ts'
+import type {
+  ContextMenuHit,
+  LaneMergedJunction,
+} from './components/hitTestPipeline.ts'
 import type { ScrollModel } from './components/sectionScreen.ts'
 import type { AlignmentsUnit } from './constants.ts'
 import type { GroupSize } from './groupLayout.ts'
@@ -228,6 +232,7 @@ const NO_LINK_REGIONS: readonly LinkRegion[] = []
 export interface AlignmentsContextMenuInfo extends ContextMenuAnchor {
   hit?: ContextMenuHit
   featureId?: string
+  junction?: LaneMergedJunction
 }
 
 /**
@@ -874,6 +879,14 @@ function stateModelFactory(
          */
         get contextMenuHit() {
           return self.contextMenuInfo?.hit
+        },
+
+        /**
+         * #getter
+         * The junction arc under a right-click, with its lane.
+         */
+        get contextMenuJunction() {
+          return self.contextMenuInfo?.junction
         },
 
         /**
@@ -2018,13 +2031,15 @@ function stateModelFactory(
             self.clearMouseoverState()
             superOpenContextMenu(info)
             self.contextMenuFeature = undefined
-            // Pin the hover to the menu's target read so its highlight box
-            // (`hoverInk`) stays on while the menu is open; undefined for
-            // coverage/indicator hits.
+            // Pin the hover to the menu's target read, or the reads of its
+            // junction, so their highlight (`hoverInk`) stays on while the
+            // menu is open; neither for coverage/indicator hits.
             self.hoverState = {
               overCigarItem: false,
               featureIdUnderMouse: info.featureId,
               mouseoverExtraInformation: undefined,
+              hoveredJunction:
+                info.junction && hoveredJunctionOf(info.junction),
             }
             const { featureId } = info
             if (featureId !== undefined) {

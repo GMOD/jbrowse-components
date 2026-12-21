@@ -169,6 +169,7 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
         countLabel,
         depthShare,
         countNote,
+        evidence,
         strand,
         refName,
         endRefName,
@@ -196,6 +197,11 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
               {depthShare ? `, ${depthShare} of the depth at its feet` : null}
             </div>
             {countNote ? <div>{countNote}</div> : null}
+            {evidence.map(({ label, value }) => (
+              <div key={label}>
+                {label}: {value}
+              </div>
+            ))}
             {strand ? <div>Strand: {strand}</div> : null}
             {motif ? <div>Splice motif: {motif}</div> : null}
           </div>

@@ -1,3 +1,6 @@
+import { formatBandLocation } from '@jbrowse/alignments-core'
+import { toLocale } from '@jbrowse/core/util'
+
 import type { ArcSplitCategory } from '../arcs/arcSplitCategory.ts'
 import type { JunctionClass, JunctionSource } from './junctionVocabulary.ts'
 
@@ -140,6 +143,64 @@ export function junctionName(kind: Exclude<JunctionKind, 'splice'>) {
     : kind === 'splitInterchrom'
       ? INTERCHROM_JUNCTION_NAME
       : SPLIT_JUNCTION_NAMES[kind]
+}
+
+interface JunctionEvidence {
+  kind: JunctionKind
+  refName: string
+  start: number
+  endRefName: string
+  end: number
+  feet: readonly [number, number]
+  count: number
+  mapq0: readonly [number, number]
+  readGap: { bp: number; reads: number } | undefined
+}
+
+/**
+ * The reads whose piece at each end of a junction is at MAPQ 0, so that end
+ * may lie elsewhere, named by its breakend. A gap inside one record has one
+ * placement, stated once.
+ */
+export function mapq0Rows(j: JunctionEvidence) {
+  const of = (n: number) => `${toLocale(n)} of ${toLocale(j.count)} reads`
+  const [atStart, atEnd] = j.mapq0
+  return j.kind === 'gapDeletion'
+    ? atStart > 0
+      ? [{ label: 'MAPQ 0', value: of(atStart) }]
+      : []
+    : [
+        { refName: j.refName, bp: j.start, foot: j.feet[0], n: atStart },
+        { refName: j.endRefName, bp: j.end, foot: j.feet[1], n: atEnd },
+      ]
+        .filter(end => end.n > 0)
+        .map(({ refName, bp, foot, n }) => ({
+          label: `MAPQ 0 at ${formatBandLocation(refName, breakendBase(bp, foot))}`,
+          value: of(n),
+        }))
+}
+
+/**
+ * The read bases a split junction's reads hold between their two pieces, or
+ * align in both, where the reads agree: one read's gap among several that
+ * each say another is no measure of the junction.
+ */
+export function readGapRow({ count, readGap }: JunctionEvidence) {
+  if (!readGap || (readGap.reads === 1 && count > 1)) {
+    return undefined
+  }
+  const { bp, reads } = readGap
+  const bases = `${toLocale(Math.abs(bp))} bp`
+  return {
+    label:
+      bp < 0
+        ? 'Read bases aligned in both pieces'
+        : 'Read bases between the two pieces',
+    value:
+      reads < count
+        ? `${bases} (${toLocale(reads)} of ${toLocale(count)} reads)`
+        : bases,
+  }
 }
 
 export function junctionCountLabel(kind: JunctionKind) {

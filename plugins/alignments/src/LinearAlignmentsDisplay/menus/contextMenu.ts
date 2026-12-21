@@ -35,7 +35,10 @@ import {
   getMateFields,
 } from '../../shared/mateFeature.ts'
 import { splitAlignmentSegments } from '../../shared/splitAlignment.ts'
-import { splitReadLaunch } from '../../shared/splitReadLaunch.ts'
+import {
+  junctionLaunch,
+  splitReadLaunch,
+} from '../../shared/splitReadLaunch.ts'
 import {
   getCigarTypeLabel,
   getCigarTypeNoun,
@@ -46,6 +49,7 @@ import {
   openCigarWidget,
   openCoverageWidget,
   openIndicatorWidget,
+  openJunctionWidget,
   openModificationWidget,
 } from '../components/detailWidgets.ts'
 import { viewMateRegionInCurrentView } from '../viewMateRegion.ts'
@@ -59,7 +63,10 @@ import { COLUMN_SORTS, queueSortByTagDialog } from './sortGroup.ts'
 import type { ResolvedBlock } from '../../shared/hitTestTypes.ts'
 import type { MateFields } from '../../shared/mateFeature.ts'
 import type { ColumnSortField, SortColumn } from '../../shared/types.ts'
-import type { ContextMenuHit } from '../components/hitTestPipeline.ts'
+import type {
+  ContextMenuHit,
+  LaneMergedJunction,
+} from '../components/hitTestPipeline.ts'
 import type { AlignmentsUnit } from '../constants.ts'
 import type { FeatureLookupModel } from './contextMenuFeature.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -98,6 +105,8 @@ interface ContextMenuModel
   contextMenuFeature: Feature | undefined
   // The same read's id, carried by the hit test and so known synchronously.
   contextMenuFeatureId: string | undefined
+  // The junction arc the right-click landed on, which is over no read.
+  contextMenuJunction: LaneMergedJunction | undefined
   // The active ordering, read only to pre-fill the tag dialog so this entry
   // point and the track menu's "Tag..." open with the same field filled.
   sortColumn?: SortColumn
@@ -459,6 +468,26 @@ function mateIsElsewhere(feat: Feature, mate: MateFields) {
   )
 }
 
+// A junction arc's items: its details, as a left click opens, and for a
+// rearrangement the split view framed on its two breakends.
+function getJunctionMenuItems(
+  self: ContextMenuModel,
+  { junction, groupKey }: LaneMergedJunction,
+): MenuItem[] {
+  return [
+    {
+      label: 'Open junction details',
+      icon: MenuOpenIcon,
+      onClick: () => {
+        openJunctionWidget(self, junction, groupKey)
+      },
+    },
+    ...(junction.kind === 'splice'
+      ? []
+      : openSplitViewItems(self, () => junctionLaunch(junction))),
+  ]
+}
+
 // Right-click menu over the pileup: the hit items above, plus mate-view,
 // filter, copy and feature-detail actions for the read itself. Split out of the
 // model to mirror trackMenuItems (menus/index.ts).
@@ -475,6 +504,9 @@ export function getContextMenuItems(
   const featureId = self.contextMenuFeatureId
   const menuHit = self.contextMenuHit
   const items = getHitMenuItems(self, { sort })
+  if (self.contextMenuJunction) {
+    items.push(...getJunctionMenuItems(self, self.contextMenuJunction))
+  }
 
   // Split on what each item actually needs. The id says "the cursor is over a
   // read" the moment the menu opens; the feature says which read, an RPC later.

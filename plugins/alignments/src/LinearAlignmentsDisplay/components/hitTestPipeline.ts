@@ -27,6 +27,7 @@ import { canvasToGenomicCoords } from './alignmentComponentUtils.ts'
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types.ts'
 import type { CoverageHitResult } from '../../features/coverage/types.ts'
 import type { IndicatorHitResult } from '../../features/indicator/types.ts'
+import type { MergedJunction } from '../../features/junctions/junctions.ts'
 import type { ModificationHitResult } from '../../features/modification/hitTest.ts'
 import type { ChevronFrame } from '../../features/read/mark.ts'
 import type {
@@ -117,12 +118,19 @@ export interface ContextMenuTarget {
   hit?: ContextMenuHit
   // The read under the cursor, when the hit resolved one.
   featureId?: string
+  // The junction arc under the cursor and its lane.
+  junction?: LaneMergedJunction
+}
+
+export interface LaneMergedJunction {
+  junction: MergedJunction
+  groupKey: string
 }
 
 // What a right-click resolves to, or undefined for a mark with nothing to
 // offer — which falls through to the BROWSER's menu rather than opening an
-// empty one. Two marks do: an arc and a splice junction. A connector opens the
-// menu of the read a left click on it selects.
+// empty one, as an arc does. A connector opens the menu of the read a left
+// click on it selects.
 //
 // A cigar/modification hit carries the read's featureId so the read's own items
 // (view mate, feature details) stay reachable over a mismatched or modified
@@ -133,12 +141,12 @@ export function contextMenuTargetForHit(
   result: MarkHitResult,
   canvasX: number,
 ): ContextMenuTarget | undefined {
-  if (
-    result.type === 'none' ||
-    result.type === 'arc' ||
-    result.type === 'junctions'
-  ) {
+  if (result.type === 'none' || result.type === 'arc') {
     return undefined
+  }
+  if (result.type === 'junctions') {
+    const { junction, groupKey } = result
+    return { junction: { junction, groupKey } }
   }
   if (result.type === 'connector') {
     return { featureId: result.nearerId }

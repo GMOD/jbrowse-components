@@ -163,3 +163,40 @@ test('the motif column names the motif alone, motifStrand the strand it implies,
     [1, 0],
   ])
 })
+
+test('each end states its reads at MAPQ 0, and the join the read gap its reads agree on', () => {
+  const { mapq0Start, mapq0End, readGap, readGapReads } = junctionColumns(
+    [
+      ...mergeJunctions(
+        [
+          {
+            refName: 'chr1',
+            data: junctionData([
+              { start: 100, end: 1100, count: 5 },
+              {
+                start: 2000,
+                end: 3000,
+                count: 19,
+                kind: 'splitInvRR',
+                mapq0: [0, 19],
+                readGap: { bp: -4, reads: 17 },
+              },
+            ]),
+          },
+        ],
+        { minReads: 0 },
+      ).values(),
+    ],
+    [],
+    { junction: () => '#000000' },
+    { junctions: { minReads: 0 } },
+    () => 'coverage',
+    () => true,
+  )
+  expect([mapq0Start, mapq0End, readGap, readGapReads]).toEqual([
+    [0, 0],
+    [0, 19],
+    [0, -4],
+    [0, 17],
+  ])
+})

@@ -8,6 +8,7 @@ import {
   mergeJunctions,
   stripJunctionKeys,
 } from '../features/junctions/junctions.ts'
+import { phaseSetLabel } from '../shared/phaseSets.ts'
 import { derivedFrom } from '../shared/util.ts'
 
 import type {
@@ -41,9 +42,9 @@ export function* eachGroup(
   hidden: ReadonlySet<string> = NO_HIDDEN_GROUPS,
 ) {
   for (const [displayedRegionIndex, grouped] of rpcDataMap) {
-    for (const { key, label, data, mergedKeys } of grouped.groups) {
+    for (const { key, label, data, mergedKeys, phaseSets } of grouped.groups) {
       if (!hidden.has(key)) {
-        yield { displayedRegionIndex, key, label, data, mergedKeys }
+        yield { displayedRegionIndex, key, label, data, mergedKeys, phaseSets }
       }
     }
   }
@@ -172,7 +173,15 @@ export function orderedGroups(
   // holding 15. Unioned here, where every other cross-region answer about group
   // identity is already resolved.
   const merged = new Set<string>()
-  for (const { key, label, mergedKeys } of eachGroup(rpcDataMap, hidden)) {
+  const phaseSets = new Map<string, Set<string>>()
+  for (const group of eachGroup(rpcDataMap, hidden)) {
+    const { key, label, mergedKeys } = group
+    if (group.phaseSets) {
+      const sets = getOrCreate(phaseSets, key, () => new Set<string>())
+      for (const ps of group.phaseSets) {
+        sets.add(ps)
+      }
+    }
     if (mergedKeys) {
       for (const k of mergedKeys) {
         merged.add(k)
@@ -181,6 +190,10 @@ export function orderedGroups(
     if (!order.has(key)) {
       order.set(key, { key, label })
     }
+  }
+  for (const [key, sets] of phaseSets) {
+    const group = order.get(key)!
+    group.label = phaseSetLabel(group.label, sets)
   }
   const overflow = order.get(OVERFLOW_GROUP_KEY)
   if (overflow) {

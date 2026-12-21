@@ -14,7 +14,10 @@ import type {
   CigarHitResult,
   ResolvedBlock,
 } from '../../shared/hitTestTypes.ts'
-import type { ContextMenuHit } from '../components/hitTestPipeline.ts'
+import type {
+  ContextMenuHit,
+  LaneMergedJunction,
+} from '../components/hitTestPipeline.ts'
 import type { AlignmentsUnit } from '../constants.ts'
 import type { Feature } from '@jbrowse/core/util'
 import type {
@@ -70,6 +73,7 @@ function makeModel(
     noHit?: boolean
     contextMenuFeature?: Feature
     contextMenuFeatureId?: string
+    contextMenuJunction?: LaneMergedJunction
     written?: FieldPredicate[]
   } = {},
 ) {
@@ -101,6 +105,7 @@ function makeModel(
     contextMenuFeatureId: (over.contextMenuFeature ? 'read1' : undefined) as
       | string
       | undefined,
+    contextMenuJunction: undefined as LaneMergedJunction | undefined,
     contextMenuHit: noHit
       ? undefined
       : ({

@@ -56,7 +56,19 @@ type Visit = (
   end: number,
   split: ArcSplitCategory,
   predecessor: SplitPiece | undefined,
+  evidence: JoinEvidence,
 ) => void
+
+/**
+ * What one read says of its join beside where it is. `readGap` is the read
+ * bases between its two pieces that align to neither, negative for bases both
+ * align. `mapq0` is whether the piece at the join's start, then its end, is
+ * at MAPQ 0, the aligner having placed it as well somewhere else.
+ */
+interface JoinEvidence {
+  readGap: number
+  mapq0: readonly [boolean, boolean]
+}
 
 /** One piece of a split read: its span, strand and place along the read. */
 export interface SplitPiece {
@@ -65,6 +77,15 @@ export interface SplitPiece {
   strand: number
   clip: number
   alignedBases: number
+}
+
+/** A piece and whether it is above MAPQ 0. */
+interface PlacedPiece extends SplitPiece {
+  placed: boolean
+}
+
+function readGapBetween(a: SplitPiece, b: SplitPiece) {
+  return b.clip - (a.clip + a.alignedBases)
 }
 
 /**
@@ -77,13 +98,7 @@ export function splitJoin(a: SplitPiece, b: SplitPiece) {
   const bp1 = readTrailingBp(a.strand, a.start, a.end)
   const bp2 = readLeadingBp(b.strand, b.start, b.end)
   const category = arcSlotCategory(
-    splitJunctionSlot(
-      a.strand,
-      bp1,
-      b.strand,
-      bp2,
-      b.clip - (a.clip + a.alignedBases),
-    ),
+    splitJunctionSlot(a.strand, bp1, b.strand, bp2, readGapBetween(a, b)),
   )
   return splitJunctionKind(a.strand, b.strand) === undefined ||
     !isArcSplitCategory(category)
@@ -91,20 +106,25 @@ export function splitJoin(a: SplitPiece, b: SplitPiece) {
     : { bp1, bp2, category }
 }
 
+// A piece at MAPQ 0 joins here, where a join to another reference refuses it,
+// and `mapq0` names its end. Requiring one read with both pieces placed was
+// declined: of 152 junctions drawn over 18 hosted read slices it hid six, three
+// of them one event in two members of a 1000 Genomes trio, whose 17 to 24
+// reads anchor at MAPQ 60 and place only a short second piece at 0.
 function visitJoin(
-  a: SplitPiece,
-  b: SplitPiece,
+  a: PlacedPiece,
+  b: PlacedPiece,
   predecessor: SplitPiece | undefined,
   visit: Visit,
 ) {
   const join = splitJoin(a, b)
   if (join) {
-    visit(
-      Math.min(join.bp1, join.bp2),
-      Math.max(join.bp1, join.bp2),
-      join.category,
-      predecessor,
-    )
+    const { bp1, bp2, category } = join
+    const [first, last] = bp1 <= bp2 ? [a, b] : [b, a]
+    visit(Math.min(bp1, bp2), Math.max(bp1, bp2), category, predecessor, {
+      readGap: readGapBetween(a, b),
+      mapq0: [!first.placed, !last.placed],
+    })
   }
 }
 
@@ -121,6 +141,7 @@ type CrossVisit = (
   partnerBp: number,
   partnerFoot: number,
   predecessor: SplitPiece | undefined,
+  readGap: number,
 ) => void
 
 /**
@@ -227,7 +248,7 @@ export function forEachSAEntry(sa: string, visit: SAEntryVisit) {
  * read arcs drop joins nothing.
  */
 export function forEachSplitJunction(
-  segment: SplitPiece & { placed: boolean },
+  segment: PlacedPiece,
   sa: string,
   isHere: (refName: AdapterRefName) => boolean,
   visit: Visit,
@@ -269,6 +290,7 @@ export function forEachSplitJunction(
         join.bp1,
         join.foot1,
         before,
+        readGapBetween(before, segment),
       )
     }
   }
@@ -284,15 +306,15 @@ export function forEachSplitJunction(
         join.bp2,
         join.foot2,
         undefined,
+        readGapBetween(segment, after),
       )
     }
   }
 }
 
-interface Neighbour extends SplitPiece {
+interface Neighbour extends PlacedPiece {
   refName: AdapterRefName
   here: boolean
-  placed: boolean
 }
 
 /**
@@ -300,7 +322,9 @@ interface Neighbour extends SplitPiece {
  * this region's breakend and ends at the partner's, on `partnerRefName` as the
  * SA tag spells it ('' within one reference), each foot running the way
  * `startFoot` and `endFoot` say (0 within one reference, whose class names
- * them).
+ * them). `mapq0` counts the reads whose piece at its start, then at its end, is
+ * at MAPQ 0, and `readGaps` the reads by {@link JoinEvidence}'s `readGap`,
+ * absent for a gap inside one record.
  */
 export interface SplitJunction {
   start: number
@@ -310,6 +334,8 @@ export interface SplitJunction {
   partnerRefName: string
   startFoot: number
   endFoot: number
+  mapq0: [number, number]
+  readGaps?: Map<number, number>
 }
 
 interface SplitRecords {
@@ -425,9 +451,12 @@ export function computeSplitJunctions({
           (s.clipAtStart === predecessor.clip || nestsAlongRead(piece, s)),
       )
   }
-  const add = (junction: Omit<SplitJunction, 'n'>) => {
+  const add = (
+    junction: Omit<SplitJunction, 'n' | 'mapq0' | 'readGaps'>,
+    { readGap, mapq0 }: JoinEvidence,
+  ) => {
     const list = getOrCreate(byStart, junction.start, () => [])
-    const j = list.find(
+    let j = list.find(
       j =>
         j.end === junction.end &&
         j.splitClass === junction.splitClass &&
@@ -435,28 +464,33 @@ export function computeSplitJunctions({
         j.startFoot === junction.startFoot &&
         j.endFoot === junction.endFoot,
     )
-    if (j) {
-      j.n++
-    } else {
-      const counted = { ...junction, n: 1 }
-      list.push(counted)
-      out.push(counted)
+    if (!j) {
+      j = { ...junction, n: 0, mapq0: [0, 0], readGaps: new Map() }
+      list.push(j)
+      out.push(j)
     }
+    j.n++
+    j.mapq0[0] += Number(mapq0[0])
+    j.mapq0[1] += Number(mapq0[1])
+    j.readGaps?.set(readGap, (j.readGaps.get(readGap) ?? 0) + 1)
   }
-  const visit: Visit = (start, end, split, predecessor) => {
+  const visit: Visit = (start, end, split, predecessor, evidence) => {
     if (
       split !== 'splitInsertion' &&
       split !== 'splitThroughHidden' &&
       countsHere(predecessor)
     ) {
-      add({
-        start,
-        end,
-        splitClass: splitClassCode(split),
-        partnerRefName: '',
-        startFoot: 0,
-        endFoot: 0,
-      })
+      add(
+        {
+          start,
+          end,
+          splitClass: splitClassCode(split),
+          partnerRefName: '',
+          startFoot: 0,
+          endFoot: 0,
+        },
+        evidence,
+      )
     }
   }
   const visitCross: CrossVisit = (
@@ -466,16 +500,20 @@ export function computeSplitJunctions({
     partnerBp,
     partnerFoot,
     predecessor,
+    readGap,
   ) => {
     if (countsHere(predecessor)) {
-      add({
-        start: bp,
-        end: partnerBp,
-        splitClass: SPLIT_INTERCHROM_CODE,
-        partnerRefName: adapterRefNameText(partnerRefName),
-        startFoot: foot,
-        endFoot: partnerFoot,
-      })
+      add(
+        {
+          start: bp,
+          end: partnerBp,
+          splitClass: SPLIT_INTERCHROM_CODE,
+          partnerRefName: adapterRefNameText(partnerRefName),
+          startFoot: foot,
+          endFoot: partnerFoot,
+        },
+        { readGap, mapq0: [false, false] },
+      )
     }
   }
   for (let i = 0; i < features.length; i++) {

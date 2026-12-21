@@ -16,6 +16,7 @@ import type { ArcSplitCategory } from '../arcs/arcSplitCategory.ts'
 import type { CanonicalRefName } from '../arcs/arcTypes.ts'
 import type { ArcBandHit } from '../arcs/bandFeed.ts'
 import type { JunctionKind, JunctionSplitClass } from './junctionClass.ts'
+import type { MergedJunction } from './junctions.ts'
 import type { ReadNames } from '@jbrowse/alignments-core'
 import type { AdapterRefName } from '@jbrowse/core/util'
 
@@ -45,6 +46,18 @@ export interface HoveredJunction extends Omit<
 > {
   groupKey?: string
   split?: ArcSplitCategory
+}
+
+/** What a hover on a merged junction lights in its lane. */
+export function hoveredJunctionOf({
+  junction,
+  groupKey,
+}: {
+  junction: MergedJunction
+  groupKey: string
+}): HoveredJunction {
+  const { refName, start, end, split, kind, endRefName, feet } = junction
+  return { groupKey, refName, start, end, split, kind, endRefName, feet }
 }
 
 /**

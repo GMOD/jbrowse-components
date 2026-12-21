@@ -170,6 +170,9 @@ export function baseWorkerPileupData(numReads: number): WorkerPileupData {
     junctionAcceptors: new Uint8Array(0),
     junctionSplitClass: new Uint8Array(0),
     junctionDepths: new Uint32Array(0),
+    junctionMapq0: new Uint32Array(0),
+    junctionReadGaps: new Int32Array(0),
+    junctionReadGapReads: new Uint32Array(0),
     junctionPartnerIndices: new Uint32Array(0),
     junctionPartnerRefNames: [],
     junctionPartnerFeet: new Int8Array(0),
@@ -191,6 +194,8 @@ export interface JunctionRecord {
   acceptor?: string
   kind?: JunctionKind
   depth?: number
+  mapq0?: readonly [number, number]
+  readGap?: { bp: number; reads: number }
   /** A join to another reference's partner, as the SA tag spells it. */
   endRefName?: string
   feet?: readonly [number, number]
@@ -216,6 +221,11 @@ export function junctionData(junctions: readonly JunctionRecord[]) {
       junctions.map(j => JUNCTION_KINDS.indexOf(j.kind ?? 'splice')),
     ),
     junctionDepths: new Uint32Array(junctions.map(j => j.depth ?? 0)),
+    junctionMapq0: new Uint32Array(junctions.flatMap(j => j.mapq0 ?? [0, 0])),
+    junctionReadGaps: new Int32Array(junctions.map(j => j.readGap?.bp ?? 0)),
+    junctionReadGapReads: new Uint32Array(
+      junctions.map(j => j.readGap?.reads ?? 0),
+    ),
     junctionPartnerIndices: new Uint32Array(
       junctions.flatMap((j, i) => (j.endRefName ? [i] : [])),
     ),

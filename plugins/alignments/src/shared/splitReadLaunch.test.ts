@@ -1,7 +1,14 @@
 import { junctionEnds } from '@jbrowse/core/util/svAlt'
 import { junctionFlipsPanel } from '@jbrowse/sv-core'
 
-import { splitReadLaunch } from './splitReadLaunch.ts'
+import {
+  JUNCTION_KINDS,
+  kindFootDirections,
+  splitClassOf,
+} from '../features/junctions/junctionClass.ts'
+import { junctionLaunch, splitReadLaunch } from './splitReadLaunch.ts'
+
+import type { JunctionKind } from '../features/junctions/junctionClass.ts'
 
 test("a launch frames the first junction and stops on each junction's ends", () => {
   const { feature, stops } = splitReadLaunch('read1', 'long', [
@@ -60,3 +67,68 @@ test.each([
     expect(junctionFlipsPanel(ends.own.keeps, ends.mate.keeps)).toBe(flipped)
   },
 )
+
+describe('a junction arc as a launch', () => {
+  const junction = (kind: JunctionKind, feet = kindFootDirections(kind)) => ({
+    refName: 'chr1',
+    start: 2000,
+    endRefName: kind === 'splitInterchrom' ? 'chr9' : 'chr1',
+    end: 50_000,
+    feet,
+    count: 5,
+    fwd: 0,
+    rev: 0,
+    strand: 0,
+    motif: 0,
+    kind,
+    split: splitClassOf(kind),
+    splitFraction: undefined,
+    mapq0: [0, 0] as const,
+    readGap: undefined,
+  })
+
+  // The launch frames the ends the arc's own feet draw: the base each arm
+  // keeps, and the side it lies on.
+  test.each([
+    ['splitForward', -1, 1, false],
+    ['gapDeletion', -1, 1, false],
+    ['splitBack', 1, -1, false],
+    ['splitInvLL', -1, -1, true],
+    ['splitInvRR', 1, 1, true],
+  ] as const)('%s', (kind, startKeeps, endKeeps, flip) => {
+    const { feature, stops } = junctionLaunch(junction(kind))
+    expect(junctionEnds(feature)).toEqual({
+      own: {
+        refName: 'chr1',
+        pos: startKeeps === -1 ? 1999 : 2000,
+        keeps: startKeeps,
+      },
+      mate: {
+        refName: 'chr1',
+        pos: endKeeps === -1 ? 49_999 : 50_000,
+        keeps: endKeeps,
+      },
+    })
+    expect(stops).toEqual([
+      { refName: 'chr1', pos: 2000 },
+      { refName: 'chr1', pos: 50_000, flip },
+    ])
+  })
+
+  test('a join between references takes its reads’ feet', () => {
+    const { feature, stops } = junctionLaunch(
+      junction('splitInterchrom', [1, 1]),
+    )
+    expect(junctionEnds(feature)).toEqual({
+      own: { refName: 'chr1', pos: 2000, keeps: 1 },
+      mate: { refName: 'chr9', pos: 50_000, keeps: 1 },
+    })
+    expect(stops[1]).toEqual({ refName: 'chr9', pos: 50_000, flip: true })
+  })
+
+  test('every kind but a splice launches a named feature', () => {
+    for (const kind of JUNCTION_KINDS.filter(k => k !== 'splice')) {
+      expect(junctionLaunch(junction(kind)).feature.get('name')).toBeTruthy()
+    }
+  })
+})
