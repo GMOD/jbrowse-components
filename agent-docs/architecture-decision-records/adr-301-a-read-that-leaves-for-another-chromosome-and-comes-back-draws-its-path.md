@@ -30,7 +30,7 @@ the per-read arcs, and renames the key row it fixed.
 
 - **`unpairedChainArcs` joins two fetched pieces on one reference whose
   read-order neighbours between them are all off screen and all on other
-  references**, as a `SplitPendingArc` with `throughHidden`, its ends the first
+  references**, as a `SplitPendingArc` with `skippedPieces`, its ends the first
   piece's read-trailing edge and the second's read-leading edge, as any split
   junction's are. None where a hidden piece between them is on the same
   reference, and none where `filter.interchrom` is `exclude`, which hides the
@@ -55,9 +55,10 @@ the per-read arcs, and renames the key row it fixed.
 - A chr3-only view of the der(3) chain draws one neutral arc from 25,359,111
   to 25,359,568 between the two brown ticks; a view holding chr12 and chr10
   as well draws none, since every piece is in view.
-- Its hover gives its class's label and relation ("a path through pieces out
-  of view"); the loci it skips are the pileup connector's hover's
-  (`throughHiddenLines`).
+- Its hover names the pieces it skips, as the pileup connector's does: those
+  of every read folded into it, a later read's overlapping piece on one
+  reference widening the first's (`mergeSkippedPieces`), three named and the
+  rest counted (`skippedPartsText`).
 - Image snapshots that key a connector through a hidden piece change with the
   row's wording.
 

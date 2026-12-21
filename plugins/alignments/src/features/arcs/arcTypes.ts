@@ -72,6 +72,13 @@ export interface ArcEndpoint {
   bp: number
 }
 
+/** A piece of a read out of view that a path arc joins through. */
+export interface SkippedPiece {
+  refName: string
+  start: number
+  end: number
+}
+
 export interface ComputedArc {
   p1: ArcEndpoint
   p2: ArcEndpoint
@@ -98,6 +105,10 @@ export interface ComputedArc {
   // The base the read holds at each end (`PendingArcEndpoints.p1Base`), which
   // the hover prints.
   bases: readonly [number, number]
+  // A path arc's skipped pieces (`SplitPendingArc.skippedPieces`), over every
+  // read folded into it: one read's pieces in read order, and a later read's
+  // overlapping piece on one reference widening it (`mergeSkippedPieces`).
+  skippedPieces?: SkippedPiece[]
 }
 
 /**
@@ -191,8 +202,9 @@ export interface SplitPendingArc extends PendingArcEndpoints {
   // (`splitJunctionSlot`).
   readGap: number
   // Two pieces in view joined through pieces of the read out of view: the
-  // read's path, not a junction (`unpairedChainArcs`).
-  throughHidden?: boolean
+  // read's path, not a junction (`unpairedChainArcs`). The pieces it skips, in
+  // read order, which the hover names.
+  skippedPieces?: SkippedPiece[]
 }
 
 // A mate link between the two reads of a pair, with the primary's orientation

@@ -1,4 +1,4 @@
-import type { PartnerLocus } from './arcTypes.ts'
+import type { PartnerLocus, SkippedPiece } from './arcTypes.ts'
 
 // One region's paired-end / split-read arcs and interchromosomal connector
 // ticks, as the model's arc pass files them (`arcsToRegionResult`) for the
@@ -24,6 +24,9 @@ export interface ArcsUploadData {
   // prints.
   arcBase1: Uint32Array
   arcBase2: Uint32Array
+  // Each path arc's skipped pieces (`ComputedArc.skippedPieces`), undefined
+  // for any other arc: main-thread only, as `arcLinePartnerLoci` is.
+  arcSkippedPieces: (SkippedPiece[] | undefined)[]
   numArcs: number
   // The largest insert size among the flat (read-cloud) shapes, precomputed so
   // the `arcsYDomainBp` view reduces over regions rather than over every arc.
@@ -86,6 +89,7 @@ export function emptyArcsUploadData(): ArcsUploadData {
     arcSupport: new Uint32Array(0),
     arcBase1: new Uint32Array(0),
     arcBase2: new Uint32Array(0),
+    arcSkippedPieces: [],
     numArcs: 0,
     maxFlatArcSpanBp: 0,
     arcLinePositions: new Uint32Array(0),

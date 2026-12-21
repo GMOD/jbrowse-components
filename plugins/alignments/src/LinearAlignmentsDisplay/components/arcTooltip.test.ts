@@ -37,6 +37,7 @@ import {
   formatArcLineTooltip,
   formatArcTooltip,
   formatJunctionTooltip,
+  skippedPartsText,
   supportLabel,
 } from './tooltipUtils.ts'
 
@@ -185,6 +186,41 @@ describe('formatArcTooltip', () => {
     )
     expect(payload.endRefName).toBeUndefined()
     expect([payload.start, payload.end]).toEqual([1000, 2000])
+  })
+
+  test("a path arc names the pieces it skips, as the pileup connector's hover does", () => {
+    const skippedPieces = [
+      { refName: 'chr12', start: 5000, end: 5100 },
+      { refName: 'chr10', start: 7000, end: 7100 },
+    ]
+    expect(
+      formatArcTooltip({ ...hit(2), skippedPieces }, 'chr3', undefined)
+        .skippedParts,
+    ).toBe(
+      skippedPieces
+        .map(p => formatLocationRange(p.refName, p.start, p.end))
+        .join(', '),
+    )
+    expect(
+      formatArcTooltip(hit(2), 'chr3', undefined).skippedParts,
+    ).toBeUndefined()
+  })
+})
+
+describe('skippedPartsText', () => {
+  test('names the first three pieces and counts the rest', () => {
+    const pieces = [1, 2, 3, 4, 5].map(i => ({
+      refName: `chr${i}`,
+      start: 0,
+      end: 100,
+    }))
+    const loci = pieces.map(p => formatLocationRange(p.refName, 0, 100))
+    expect(skippedPartsText(pieces)).toBe(
+      `${loci.slice(0, 3).join(', ')} and 2 more`,
+    )
+    expect(skippedPartsText(pieces.slice(0, 3))).toBe(
+      loci.slice(0, 3).join(', '),
+    )
   })
 })
 

@@ -258,16 +258,22 @@ function unpairedChainArcs(entries: ReadEntry[], ctx: ArcChainContext) {
       const seg = chain[j]!
       if (seg.onScreen) {
         const prev = chain[lastOnScreen]
+        const hidden = chain.slice(lastOnScreen + 1, j)
         if (
           prev &&
-          j > lastOnScreen + 1 &&
+          hidden.length > 0 &&
           prev.refName === seg.refName &&
-          chain
-            .slice(lastOnScreen + 1, j)
-            .every(hidden => hidden.refName !== seg.refName)
+          hidden.every(h => h.refName !== seg.refName)
         ) {
           arcs.push({
-            arc: { ...splitJunctionArc(prev, seg, false), throughHidden: true },
+            arc: {
+              ...splitJunctionArc(prev, seg, false),
+              skippedPieces: hidden.map(({ refName, start, end }) => ({
+                refName,
+                start,
+                end,
+              })),
+            },
             groupKey: prev.groupKey ?? seg.groupKey,
           })
         }

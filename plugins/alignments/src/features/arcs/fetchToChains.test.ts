@@ -11,6 +11,7 @@ import { buildBaseFeatureData } from '../../shared/buildBaseFeatureData.ts'
 import { buildBaseReadArrays } from '../../shared/buildBaseReadArrays.ts'
 import { extractFeatureArrays } from '../../shared/extractFeatureArrays.ts'
 import { collectPendingArcs, groupLaneReadsByName } from './arcChains.ts'
+import { computeArcsByGroup } from './arcs.fixture.ts'
 
 import type { WorkerPileupData } from '../../RenderAlignmentDataRPC/types.ts'
 import type { RegionInfo } from './arcTypes.ts'
@@ -167,10 +168,10 @@ test('a record trimmed after alignment chains as the piece its SA twin names', (
 // and chr10, then reverse on chr1 from 1250. Neither join is on chr1, so each
 // draws a tick there, and the read's path between them draws one arc of its
 // own, which no junction count includes.
-function detourRead(name: string, insert: string) {
+function detourRead(name: string, insert: string, insertAt = 5001) {
   const pieces = [
     `chr1,1001,+,100M300S,60,0`,
-    `${insert},5001,+,100S100M200S,60,0`,
+    `${insert},${insertAt},+,100S100M200S,60,0`,
     `chr10,7001,-,200S100M100S,60,0`,
     `chr1,1151,-,100M300S,60,0`,
   ]
@@ -210,13 +211,60 @@ test('a read leaving for other chromosomes and coming back draws one arc for its
       ),
       { filter: { interchrom }, canonicalRefName: adapterRefNameText },
     )
-      .filter(a => a.isSplit && a.throughHidden)
+      .filter(a => a.isSplit && a.skippedPieces)
       .map(a => [a.p1Bp, a.p2Bp])
   expect(pathArcs('chr12')).toEqual([[1100, 1250]])
+  // naming the pieces it skips, in read order
+  expect(
+    collectPendingArcs(
+      groupLaneReadsByName(
+        [['', new Map([[0, fetchResult(detourRead('r1', 'chr12'))]])] as const],
+        regions,
+      ),
+      { filter: {}, canonicalRefName: adapterRefNameText },
+    ).flatMap(a => (a.isSplit && a.skippedPieces) || []),
+  ).toEqual([
+    { refName: 'chr12', start: 5000, end: 5100 },
+    { refName: 'chr10', start: 7000, end: 7100 },
+  ])
   // with the joins to other chromosomes filtered out, so is the path
   expect(pathArcs('chr12', 'exclude')).toEqual([])
   // a hidden piece on chr1 itself draws its own arcs out and back
   expect(pathArcs('chr1')).toEqual([])
+})
+
+test('reads taking one path fold into one arc naming the pieces they all skip', () => {
+  const { byGroup } = computeArcsByGroup(
+    new Map([
+      [
+        '',
+        new Map([
+          [
+            0,
+            fetchResult([
+              ...detourRead('r1', 'chr12'),
+              ...detourRead('r2', 'chr12', 5031),
+            ]),
+          ],
+        ]),
+      ],
+    ]),
+    { displayed: regions, loaded: regions },
+    {},
+  )
+  const data = byGroup.get('')!.get(0)!
+  const paths = data.arcSkippedPieces.flatMap((pieces, i) =>
+    pieces ? [{ support: data.arcSupport[i], pieces }] : [],
+  )
+  expect(paths).toEqual([
+    {
+      support: 2,
+      pieces: [
+        { refName: 'chr12', start: 5000, end: 5130 },
+        { refName: 'chr10', start: 7000, end: 7100 },
+      ],
+    },
+  ])
 })
 
 // Both mates share a QNAME, so they land in one bucket; chained together, read2

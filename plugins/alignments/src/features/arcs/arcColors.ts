@@ -203,7 +203,7 @@ export function getArcColorType(arc: PendingArc) {
   // inversion junctions. Only a paired read group links mates, so every arc
   // past this is a pair's.
   if (arc.isSplit) {
-    return arc.throughHidden
+    return arc.skippedPieces
       ? ARC_COLOR_THROUGH_HIDDEN
       : splitJunctionColor(arc)
   }

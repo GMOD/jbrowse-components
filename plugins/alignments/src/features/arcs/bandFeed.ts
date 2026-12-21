@@ -10,7 +10,12 @@ import { ARC_COLOR_INTERCHROM, arcColorSlot } from './arcColors.ts'
 import { isFlatArcShape } from './shapes.ts'
 
 import type { ColorPalette } from '../../shaders/colors.ts'
-import type { CrossRegionArc, PartnerLocus, RegionInfo } from './arcTypes.ts'
+import type {
+  CrossRegionArc,
+  PartnerLocus,
+  RegionInfo,
+  SkippedPiece,
+} from './arcTypes.ts'
 import type { ArcsUploadData } from './types.ts'
 import type { LinkChannels, PointChannels } from '@jbrowse/render-core/marks'
 
@@ -28,6 +33,8 @@ export interface ArcHit {
   bases: readonly [number, number]
   /** The far foot's chromosome, where it differs from the region's. */
   endRefName?: string
+  /** A path arc's pieces out of view (`ComputedArc.skippedPieces`). */
+  skippedPieces?: readonly SkippedPiece[]
 }
 
 /** An interchromosomal breakpoint whose partner the view does not show. */
@@ -307,6 +314,7 @@ export function buildArcBandFeeds({
           shapeType: data.arcShapeTypes[i]!,
           spanBp: data.arcSpanBp[i]!,
           bases: [data.arcBase1[i]!, data.arcBase2[i]!],
+          skippedPieces: data.arcSkippedPieces[i],
         },
       )
     }
@@ -333,6 +341,7 @@ export function buildArcBandFeeds({
         shapeType: arc.shapeType,
         spanBp: arc.spanBp,
         bases: arc.bases,
+        skippedPieces: arc.skippedPieces,
         ...(crossesChromosomes ? { endRefName: arc.p2.refName } : {}),
       },
     )

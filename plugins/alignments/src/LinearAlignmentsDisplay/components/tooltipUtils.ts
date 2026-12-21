@@ -40,7 +40,11 @@ import { READ_COLOR_CATEGORY_BY_INDEX } from '../colorUtils.ts'
 import { getCoverageBin, getInterbaseBin } from './positionStats.ts'
 
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types'
-import type { PartnerLocus, RegionInfo } from '../../features/arcs/arcTypes.ts'
+import type {
+  PartnerLocus,
+  RegionInfo,
+  SkippedPiece,
+} from '../../features/arcs/arcTypes.ts'
 import type { ArcHit, TickHit } from '../../features/arcs/bandFeed.ts'
 import type { MergedJunction } from '../../features/junctions/junctions.ts'
 import type { ConnectorHit } from '../../features/linkedReads/connectorFeed.ts'
@@ -141,6 +145,8 @@ export interface ArcTooltipPayload {
   // miss on the reference, and a "Distance" beside "Split read (insertion)"
   // reads as the insertion's size.
   omitDistance?: true
+  // A path arc's pieces out of view, as loci (`skippedPartsText`).
+  skippedParts?: string
 }
 
 // An interchromosomal connector tick. Its own payload rather than an
@@ -559,6 +565,7 @@ export function formatArcTooltip(
     | 'colorType'
     | 'bases'
     | 'endRefName'
+    | 'skippedPieces'
   >,
   refName: string,
   category: string | undefined,
@@ -623,7 +630,23 @@ export function formatArcTooltip(
     // hit no longer carries the drawn position at all.
     ...(hit.shapeType === ARC_SHAPE_FLAT ? { insertSize: hit.spanBp } : {}),
     ...(slot === 'splitInsertion' ? { omitDistance: true } : {}),
+    ...(hit.skippedPieces?.length
+      ? { skippedParts: skippedPartsText(hit.skippedPieces) }
+      : {}),
   }
+}
+
+const SKIPPED_PART_ROWS = 3
+
+/**
+ * A path arc's skipped pieces as the loci the pileup connector's hover names,
+ * the first few and a count of the rest: reads in repeats can reach many.
+ */
+export function skippedPartsText(pieces: readonly SkippedPiece[]) {
+  const loci = pieces.map(p => formatLocationRange(p.refName, p.start, p.end))
+  const shown = loci.slice(0, SKIPPED_PART_ROWS).join(', ')
+  const rest = loci.length - SKIPPED_PART_ROWS
+  return rest > 0 ? `${shown} and ${rest} more` : shown
 }
 
 function familyOf(split: boolean) {

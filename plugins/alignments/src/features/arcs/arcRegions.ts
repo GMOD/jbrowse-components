@@ -111,6 +111,7 @@ export function arcsToRegionResult(
   const arcSupport = new Uint32Array(regionArcs.length)
   const arcBase1 = new Uint32Array(regionArcs.length)
   const arcBase2 = new Uint32Array(regionArcs.length)
+  const arcSkippedPieces = regionArcs.map(arc => arc.skippedPieces)
 
   // The reported span, not the jittered `yBp`: the cloud's Y axis autoscales to
   // and labels its top tick with this.
@@ -157,6 +158,7 @@ export function arcsToRegionResult(
     arcSupport,
     arcBase1,
     arcBase2,
+    arcSkippedPieces,
     numArcs: regionArcs.length,
     maxFlatArcSpanBp,
     arcLinePositions,

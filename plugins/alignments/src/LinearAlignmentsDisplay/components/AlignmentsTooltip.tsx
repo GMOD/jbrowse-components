@@ -213,6 +213,7 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
         insertSize,
         unplacedPartnerBp,
         omitDistance,
+        skippedParts,
       } = tooltipData
       return (
         <BaseTooltip clientPoint={{ x, y }}>
@@ -264,6 +265,9 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
               <div>Insert size: {toLocale(insertSize)} bp</div>
             )}
             {category === undefined ? null : <div>Type: {category}</div>}
+            {skippedParts === undefined ? null : (
+              <div>Skipped parts: {skippedParts}</div>
+            )}
           </div>
         </BaseTooltip>
       )

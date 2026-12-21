@@ -55,6 +55,7 @@ import type {
   PartnerLocus,
   PendingArc,
   RegionInfo,
+  SkippedPiece,
 } from './arcTypes.ts'
 import type { ArcsUploadData } from './types.ts'
 
@@ -194,6 +195,31 @@ function poolArcScale(inputs: ArcScale[]): ArcScale {
 // connection. Partitioning in a second pass would repeat the lookup, and "an
 // interchromosomal arc is always cross-region" would hold only while the two
 // agreed; `groupArcsByRef` and `arcTouchesRegion` rely on it.
+/**
+ * Folds one read's skipped pieces into a path arc's: a piece overlapping one
+ * already there on its reference widens it, and any other is appended, so
+ * reads taking one path give one list in that path's read order.
+ */
+export function mergeSkippedPieces(
+  into: SkippedPiece[],
+  pieces: readonly SkippedPiece[],
+) {
+  for (const piece of pieces) {
+    const same = into.find(
+      p =>
+        p.refName === piece.refName &&
+        piece.start <= p.end &&
+        p.start <= piece.end,
+    )
+    if (same) {
+      same.start = Math.min(same.start, piece.start)
+      same.end = Math.max(same.end, piece.end)
+    } else {
+      into.push({ ...piece })
+    }
+  }
+}
+
 function resolveArcs(
   pendingArcs: PendingArc[],
   settings: ArcSettings,
@@ -311,6 +337,9 @@ function resolveArcs(
     })
     const seen = byKey.get(key)
     if (seen) {
+      if (arc.skippedPieces) {
+        mergeSkippedPieces((seen.skippedPieces ??= []), arc.skippedPieces)
+      }
       // Nothing to add on the clustered arm: connections sharing both
       // coordinates share a cluster and its size.
       if (clusterSupport === undefined && addsFragment(key, pendingIndex)) {
@@ -321,6 +350,10 @@ function resolveArcs(
     firstAt.set(key, pendingIndex)
     const computed: ComputedArc = {
       ...arc,
+      // A copy: later reads widen it in place.
+      ...(arc.skippedPieces
+        ? { skippedPieces: arc.skippedPieces.map(p => ({ ...p })) }
+        : {}),
       support: clusterSupport ?? 1,
       key,
     }
@@ -501,6 +534,9 @@ function resolveArcs(
         colorType,
         ...shape,
         bases: unplaced ? [footBase, footBase] : [arc.p1Base, arc.p2Base],
+        ...(arc.isSplit && arc.skippedPieces
+          ? { skippedPieces: arc.skippedPieces }
+          : {}),
       },
       unplaced ? footRegionIndex : p1RegionIndex,
       unplaced ? footRegionIndex : p2RegionIndex,
