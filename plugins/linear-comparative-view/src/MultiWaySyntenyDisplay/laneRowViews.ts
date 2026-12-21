@@ -1,5 +1,6 @@
 import { getConf, setConf } from '@jbrowse/core/configuration'
 import { persistTrackConfigNow } from '@jbrowse/core/util'
+import { sameStrings } from '@jbrowse/core/util/sameStrings'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 
@@ -574,6 +575,7 @@ export type LaneShownHost = Pick<
 > &
   Pick<LaneDomain, 'domain'> &
   LaneSelection &
+  Pick<RowSpans, 'spannedLanes'> &
   Pick<OrderedLanes, 'orderedLanes'> & {
     laneCapacity: number
     declaredLanes: readonly { name: string }[]
@@ -585,8 +587,9 @@ export function laneShownViews(self: LaneShownHost) {
     /**
      * #getter
      * the genomes a capped stack draws: the first `laneCapacity` of
-     * `rows.sort`, then the lanes the source declares, then the track's, then
-     * any other, none hidden, so a pan never swaps the lanes drawn
+     * `rows.sort`, then of `rows.spans`, then the lanes the source declares,
+     * then the track's, then any other, none hidden, so a pan never swaps the
+     * lanes drawn
      */
     get cappedGenomes(): ReadonlySet<string> {
       const genomeKey = (name: string) => self.laneKey(laneGenome(name))
@@ -595,6 +598,7 @@ export function laneShownViews(self: LaneShownHost) {
       const order = new Set(
         [
           ...self.domain,
+          ...self.spannedLanes,
           ...self.declaredLanes.map(lane => lane.name),
           ...self.trackAssemblyNames,
           ...self.orderedLanes,
@@ -717,11 +721,17 @@ export function laneOrderViews(self: LaneOrderHost) {
     },
     /**
      * #getter
-     * each drawn lane's row name by its canonical name, for data keyed by
-     * the records' spelling of a lane
+     * each drawn genome but the anchor's, as its lanes spell it, by its
+     * canonical name
      */
-    get rowOfLane(): ReadonlyMap<string, string> {
-      return new Map(self.rowAssemblies.map(r => [self.laneKey(r), r]))
+    get drawnGenomes(): ReadonlyMap<string, string> {
+      const anchor = self.laneKey(self.anchorAssemblyName)
+      return new Map(
+        self.rowAssemblies
+          .map(laneGenome)
+          .map(genome => [self.laneKey(genome), genome] as const)
+          .filter(([key]) => key !== anchor),
+      )
     },
   }
 }
@@ -733,13 +743,14 @@ export function laneStructureOrderViews(
   return {
     /**
      * #getter
-     * the drawn lanes in `structureLaneKeys` order, for "Order lanes by
-     * structure"; empty for a gene table
+     * the drawn genomes in `structureLaneKeys` order, for "Order lanes by
+     * structure", each standing for its copy or piece lanes; empty for a gene
+     * table
      */
     get laneStructureOrder(): string[] {
-      const row = self.rowOfLane
+      const genomes = self.drawnGenomes
       return self.anchorRecordsLoaded && !self.features.some(isNamedRecord)
-        ? self.structureLaneKeys.flatMap(lane => row.get(lane) ?? [])
+        ? self.structureLaneKeys.flatMap(key => genomes.get(key) ?? [])
         : []
     },
   }
@@ -783,7 +794,7 @@ export function laneOrderHoldActions(self: LaneOrderHoldHost) {
         held !== undefined && regions.some(r => touchesWindow(held.window, r))
       if (
         held?.anchor === anchor &&
-        held.drawn.join('\t') === drawn.join('\t') &&
+        sameStrings(held.drawn, drawn) &&
         onWindow
       ) {
         return

@@ -1,3 +1,5 @@
+import { compareStructural } from 'mobx'
+
 import {
   blocksOf,
   extentOf,
@@ -611,30 +613,6 @@ export interface DecideLaneFramesOpts {
   vsAnchor?: boolean
 }
 
-function sameDecision(a: LaneDecision, b: LaneDecision) {
-  return (
-    a.refName === b.refName &&
-    a.pinned === b.pinned &&
-    a.orientationPinned === b.orientationPinned &&
-    a.flipped === b.flipped &&
-    a.rung === b.rung &&
-    a.pivotLaneBp === b.pivotLaneBp &&
-    a.pivotInHoleBp === b.pivotInHoleBp &&
-    a.pivotAnchor.refName === b.pivotAnchor.refName &&
-    a.pivotAnchor.coord === b.pivotAnchor.coord &&
-    a.fitMin === b.fitMin &&
-    a.fitMax === b.fitMax &&
-    a.alsoOnMore === b.alsoOnMore &&
-    a.alsoAt.length === b.alsoAt.length &&
-    a.alsoAt.every(
-      (block, i) =>
-        block.start === b.alsoAt[i]!.start && block.end === b.alsoAt[i]!.end,
-    ) &&
-    a.alsoOn.length === b.alsoOn.length &&
-    a.alsoOn.every((name, i) => name === b.alsoOn[i])
-  )
-}
-
 /**
  * A lane that held returns its previous object, so a caller compares by
  * identity.
@@ -781,7 +759,7 @@ export function decideLaneFrames({
           HOLD_DRIFT * width &&
         (!isPieceLane(assemblyName) || holdsFit(heldFrame, rung))
       ) {
-        decision = sameDecision(held, carried) ? held : carried
+        decision = compareStructural(held, carried) ? held : carried
         decisionPx = heldPx
       }
     }
@@ -819,7 +797,7 @@ export function decideLaneFrames({
           pinned: onPin,
           orientationPinned,
         }
-        if (prev && sameDecision(prev, decision)) {
+        if (prev && compareStructural(prev, decision)) {
           decision = prev
         }
         decisionPx = pivot.px

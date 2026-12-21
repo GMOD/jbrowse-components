@@ -191,6 +191,20 @@ export function multiwayBlock(
   }
 }
 
+/** The lane strip under canvas px `x`, `y`, and the block it draws in. */
+export function laneStripAt(state: MultiWayRenderState, x: number, y: number) {
+  for (const [key, layer] of state.layers) {
+    const top = layer.kind === 'laneTrack' ? layer.top - state.scrollTopPx : 0
+    if (layer.kind === 'laneTrack' && y >= top && y < top + layer.height) {
+      const block = multiwayBlock(key, layer, state)
+      if (x >= block.screenStartPx && x < block.screenEndPx) {
+        return { block, layer }
+      }
+    }
+  }
+  return undefined
+}
+
 // A lane strip scrolled wholly out of the canvas has no block to clip.
 function onCanvas(layer: MultiWayLayer, state: MultiWayRenderState) {
   const top = layer.kind === 'laneTrack' ? layer.top - state.scrollTopPx : 0

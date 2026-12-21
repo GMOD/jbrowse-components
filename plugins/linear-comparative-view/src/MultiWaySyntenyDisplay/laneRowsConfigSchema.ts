@@ -153,8 +153,8 @@ export const laneRowsConfigSchema = ConfigurationSchema(
      * configure. Empty draws the track's lanes, or every lane where it
      * configures none; past eight lanes that do not fit the height at the
      * floor pitch, it draws as many as fit unscrolled, more where more fit at
-     * twice that pitch, taken from `sort`, then the lanes the source
-     * declares, then the track's, and a notice under the stack counts the
+     * twice that pitch, taken from `sort`, then `spans`, then the lanes the
+     * source declares, then the track's, and a notice under the stack counts the
      * rest and opens the lane picker.
      */
     kept: {

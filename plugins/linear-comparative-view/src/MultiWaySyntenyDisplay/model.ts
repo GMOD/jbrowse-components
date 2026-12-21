@@ -267,8 +267,8 @@ import {
   ribbonTooltip,
 } from './multiwayGeometry.ts'
 import {
+  laneStripAt,
   laneStripState,
-  multiwayBlock,
   multiwayBlocks,
   multiwayMarkList,
 } from './multiwayMarks.ts'
@@ -344,7 +344,6 @@ import type { LaneGlyphColors, TickGeometry } from './multiwayGeometry.ts'
 import type {
   GlyphHit,
   LaneMap,
-  LaneTrackLayer,
   LaneTracksState,
   MultiWayCell,
   MultiWayLayer,
@@ -382,7 +381,6 @@ import type {
   StoredLayer,
 } from '@jbrowse/plugin-marks'
 import type { MarkColorScale } from '@jbrowse/render-core/marks'
-import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 import type { AttributeRange, DeclaredLane } from '@jbrowse/synteny-core'
 import type React from 'react'
 
@@ -1276,7 +1274,7 @@ export function stateModelFactory(
             ...self.spannedLanes,
           ],
           declared: self.declaredLanes,
-          trackAssemblies: getTrackAssemblyNames(self.parentTrack),
+          trackAssemblies: self.trackAssemblyNames,
           keyOf: self.laneKey,
           labelOf: name => self.laneLabel(name),
           selection: self.laneSelection,
@@ -2010,6 +2008,23 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
+       * the zoom each lane is laid out at, which a gesture draws through
+       * `viewScale` until a restamp
+       */
+      get laneBpPerPx(): ReadonlyMap<string, number> {
+        return new Map([
+          [self.anchorAssemblyName, self.stackBpPerPx],
+          ...[...self.rowFrames].flatMap(([lane, frame]) =>
+            frame
+              ? [[lane, frameBpPerPx(frame, self.canvasWidthPx)] as const]
+              : [],
+          ),
+        ])
+      },
+    }))
+    .views(self => ({
+      /**
+       * #getter
        * what each lane's dependent fetches ask for: the anchor's merged blocks,
        * and each held, framed lane's window
        */
@@ -2026,7 +2041,7 @@ export function stateModelFactory(
               laneFetchRegionMaxBp(self.visibleBpSpan) > LANE_TEMPLATE_MAX_BP
                 ? undefined
                 : regions,
-            bpPerPx: self.lgv.bpPerPx,
+            bpPerPx: self.laneBpPerPx.get(self.anchorAssemblyName)!,
           })
         }
         for (const [assemblyName, frame] of self.rowFrames) {
@@ -2042,7 +2057,7 @@ export function stateModelFactory(
               templateRegions: template && [
                 { assemblyName: genome, ...template },
               ],
-              bpPerPx: frameBpPerPx(frame, self.canvasWidthPx),
+              bpPerPx: self.laneBpPerPx.get(assemblyName)!,
             })
           }
         }
@@ -3046,6 +3061,28 @@ export function stateModelFactory(
       },
     }))
     .views(self => {
+      // an equal list keeps its identity, so a color edit, which reaches no
+      // mark entry, rebuilds no backend
+      const sameEntries = sameAsLast<LaneMarkEntries>()
+      return {
+        /**
+         * #getter
+         * every lane track's marks end to end, as the mark list is built
+         */
+        get laneMarkEntries(): LaneMarkEntries {
+          return sameEntries(laneMarkEntriesOf(self.configuration.laneTracks))
+        },
+        /**
+         * #getter
+         * the stack's marks and every lane track's, which the backend and
+         * the export draw
+         */
+        get markList() {
+          return multiwayMarkList(this.laneMarkEntries.entries)
+        },
+      }
+    })
+    .views(self => {
       // a fresh array per read would recolor every held payload on each read
       // nothing observes, so an equal one keeps the last one's identity
       const sameColors = sameAsLast<ColorSource[][]>()
@@ -3082,9 +3119,7 @@ export function stateModelFactory(
         get laneTrackLegendSections(): MarkLegendSection[] {
           const { laneTracks } = self.configuration
           const marks = laneTracks.flatMap(layer => [...layer.marks])
-          const offsets = laneTracks.map((_, i) =>
-            laneTracks.slice(0, i).reduce((n, l) => n + l.marks.length, 0),
-          )
+          const { offsets } = self.laneMarkEntries
           const regions = [...self.laneTrackData.held.values()].map(held => {
             const layers: StoredLayer[] = []
             this.coloredLayersOf(held).forEach((layer, i) => {
@@ -3270,7 +3305,7 @@ export function stateModelFactory(
        * the zoom a lane's window draws at, which its marks' zoom ranges gate on
        */
       laneTrackBpPerPxOf(assemblyName: string) {
-        return self.laneWindows.get(assemblyName)?.bpPerPx ?? 0
+        return self.laneBpPerPx.get(assemblyName) ?? 0
       },
       /**
        * #getter
@@ -3288,28 +3323,6 @@ export function stateModelFactory(
         return [-offset / scale, (self.canvasWidthPx - offset) / scale]
       },
     }))
-    .views(self => {
-      // an equal list keeps its identity, so a color edit, which reaches no
-      // mark entry, rebuilds no backend
-      const sameEntries = sameAsLast<LaneMarkEntries>()
-      return {
-        /**
-         * #getter
-         * every lane track's marks end to end, as the mark list is built
-         */
-        get laneMarkEntries(): LaneMarkEntries {
-          return sameEntries(laneMarkEntriesOf(self.configuration.laneTracks))
-        },
-        /**
-         * #getter
-         * the stack's marks and every lane track's, which the backend and
-         * the export draw
-         */
-        get markList() {
-          return multiwayMarkList(this.laneMarkEntries.entries)
-        },
-      }
-    })
     .views(self => ({
       /**
        * #getter
@@ -3745,23 +3758,20 @@ export function stateModelFactory(
       unelectedHitAt(x: number, y: number): HoverTarget | undefined {
         const oy = y + self.scrollTop
         const anchor = self.laneStack.lanes.find(lane => lane.isAnchor)
-        let found: HoverTarget | undefined
         for (const lane of self.unelectedLanes) {
-          const hit = found
-            ? undefined
-            : unelectedMatchAt(
-                lane,
-                unelectedStrip(lane, self.canvasWidthPx, self.viewMap),
-                x,
-                oy - lane.top,
-              )
+          const hit = unelectedMatchAt(
+            lane,
+            unelectedStrip(lane, self.canvasWidthPx, self.viewMap),
+            x,
+            oy - lane.top,
+          )
           const group = hit && anchor?.placements.get(hit.groupKey)?.group
-          if (hit && group) {
+          if (group) {
             const locus = assembleLocString({
               ...hit,
               refName: lane.canon(hit.refName),
             })
-            found = {
+            return {
               label: [
                 hit.count > 1
                   ? `${lane.label} also matches ${locus}, the nearest of ${hit.count} matches here`
@@ -3779,7 +3789,7 @@ export function stateModelFactory(
             }
           }
         }
-        return found
+        return undefined
       },
       /**
        * #method
@@ -3807,54 +3817,38 @@ export function stateModelFactory(
        */
       laneTrackHitAt(x: number, y: number): LaneTrackHover | undefined {
         const state = self.renderState
-        let strip: { block: RenderBlock; layer: LaneTrackLayer } | undefined
-        for (const [key, layer] of state.layers) {
-          const top =
-            layer.kind === 'laneTrack' ? layer.top - self.scrollTop : 0
-          if (
-            !strip &&
-            layer.kind === 'laneTrack' &&
-            y >= top &&
-            y < top + layer.height
-          ) {
-            const block = multiwayBlock(key, layer, state)
-            strip =
-              x >= block.screenStartPx && x < block.screenEndPx
-                ? { block, layer }
-                : undefined
-          }
-        }
+        const strip = laneStripAt(state, x, y)
         const cell =
           strip && self.renderCells.get(strip.block.displayedRegionIndex)
         const data = cell?.kind === 'laneTrack' ? cell.data : undefined
         const region = data?.request?.region
+        if (!strip || !data || !region) {
+          return undefined
+        }
+        const { block, layer } = strip
         const { offsets, entries } = self.laneMarkEntries
-        const hit =
-          strip &&
-          data &&
-          region &&
-          findMarkHit(
-            x,
-            y,
-            [{ ...strip.block, displayedRegionIndex: 0 }],
-            new Map([[0, hitIndexedRegion(data)]]),
-            laneHitMarksOf(entries),
-            {
-              ...laneStripState(state, strip.block),
-              bpPerPx:
-                Math.abs(strip.block.end - strip.block.start) /
-                (strip.block.screenEndPx - strip.block.screenStartPx),
-            },
-            [region],
-            (a, b) => a === b,
-          )
-        return hit && strip
-          ? {
-              hit,
-              layer: hit.markIndex - (offsets[strip.layer.entry] ?? 0),
-              request: data.request,
-            }
-          : undefined
+        const hit = findMarkHit(
+          x,
+          y,
+          [{ ...block, displayedRegionIndex: 0 }],
+          new Map([[0, hitIndexedRegion(data)]]),
+          laneHitMarksOf(entries),
+          {
+            ...laneStripState(state, block),
+            bpPerPx:
+              Math.abs(block.end - block.start) /
+              (block.screenEndPx - block.screenStartPx),
+          },
+          [region],
+          (a, b) => a === b,
+        )
+        return (
+          hit && {
+            hit,
+            layer: hit.markIndex - (offsets[layer.entry] ?? 0),
+            request: data.request,
+          }
+        )
       },
       /**
        * #method
@@ -4135,7 +4129,7 @@ export function stateModelFactory(
                 laneDecisions: self.laneDecisions,
                 region,
                 anchorCanon: self.anchorCanon,
-                trackAssemblyNames: getTrackAssemblyNames(self.parentTrack),
+                trackAssemblyNames: self.trackAssemblyNames,
                 laneKey: self.laneKey,
               }),
             starAnchor: self.starAnchor,

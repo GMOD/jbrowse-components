@@ -1,3 +1,4 @@
+import { setConf } from '@jbrowse/core/configuration'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { autorun, when } from 'mobx'
 
@@ -351,6 +352,20 @@ test('zoom steps inside the bound hand every overlay the same empty answer', asy
   answers().forEach((answer, i) => {
     expect(answer).toBe(before[i])
   })
+  stop()
+})
+
+test('zoom steps inside the bound keep the lane track state, whose identity a strip draws under', async () => {
+  const { display, view, stop } = await stampedDisplay()
+  setConf(display, 'laneTracks', [{ height: 12 }])
+  const states: unknown[] = []
+  const dispose = autorun(() => {
+    states.push(display.laneTracksState)
+  })
+  zoomSteps(view, 0.98, 10)
+  expect(display.viewScale).toBeGreaterThan(1.2)
+  expect(states).toHaveLength(1)
+  dispose()
   stop()
 })
 

@@ -25,6 +25,7 @@ import { autorun, observable, runInAction, when } from 'mobx'
 
 import { KIND_BASE } from '../LinearSyntenyRPC/syntenyKinds.ts'
 import { NO_OPS } from './alignmentOps.ts'
+import { laneGenome } from './copyLane.ts'
 import { featureWidgetOf } from './featureWidget.ts'
 import { LaneGene } from './geneGlyph.ts'
 import { decideLaneFrames, frameFromDecision } from './laneDecision.ts'
@@ -4120,6 +4121,16 @@ describe('a track of more lanes than fit, with no lanes kept', () => {
     expect(display.rowAssemblies).toEqual(mates.slice(1, capacity + 1))
   })
 
+  test('a lane rows.spans names draws, though the track names it past the cap', () => {
+    const { display } = stage()
+    const spanned = mates.at(-1)!
+    const capacity = display.laneCapacity
+    expect(display.rowAssemblies).not.toContain(spanned)
+    setConf(display, ['rows', 'spans'], { [spanned]: 'ctgB:1-500' })
+    expect(display.rowAssemblies).toContain(spanned)
+    expect(display.rowAssemblies).toHaveLength(capacity)
+  })
+
   test('rows.kept draws every lane it names, each taking its gene track', () => {
     const { display } = stage()
     setConf(display, ['rows', 'kept'], mates)
@@ -4179,3 +4190,31 @@ describe('a capped track of piece lanes', () => {
     ])
   })
 })
+
+test.each(['assembly', 'refName', 'piece'] as const)(
+  'Order lanes by structure names the drawn genomes of %s lanes, nearest the anchor first',
+  laneField => {
+    const { display } = createDisplayWithSession({
+      trackAssemblyNames: ['volvox', 'h1', 'h2', 'h3'],
+      geneTracks: [],
+      laneField,
+    })
+    const record = (mate: string, start: number, end: number) =>
+      new SimpleFeature({
+        uniqueId: `${mate}-${start}`,
+        refName: 'ctgA',
+        start,
+        end,
+        strand: 1,
+        mate: { assemblyName: mate, refName: 'ctgB', start, end },
+      })
+    display.setFeatures([
+      record('h1', 0, 300),
+      record('h2', 0, 900),
+      record('h3', 0, 600),
+    ])
+    expect(display.laneStructureOrder).toEqual(['h2', 'h3', 'h1'])
+    display.setDomain([...display.laneStructureOrder].reverse())
+    expect(display.rowAssemblies.map(laneGenome)).toEqual(['h1', 'h3', 'h2'])
+  },
+)
