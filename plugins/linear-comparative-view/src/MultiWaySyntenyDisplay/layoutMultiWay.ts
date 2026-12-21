@@ -1500,17 +1500,36 @@ export function groupRunSpansOnRow(
   })
 }
 
-export function laneFetchWindow(frame: RowFrame) {
-  const span = frame.max - frame.min
+/** the lane bp the screen shows */
+function laneScreenWindow(frame: RowFrame) {
   const openings = frameOpenings(frame)
   return {
-    min: Math.min(laneBpOfOpened(openings, frame.min), frame.fitMax - span),
-    max: Math.max(laneBpOfOpened(openings, frame.max), frame.fitMin + span),
+    min: laneBpOfOpened(openings, frame.min),
+    max: laneBpOfOpened(openings, frame.max),
   }
 }
 
-function snappedFetchRegion(frame: RowFrame, grid: number) {
-  const { min, max } = laneFetchWindow(frame)
+/**
+ * every lane bp the screen can show as the frame slides over its fit; a
+ * spanned frame's fit is its whole span, so it is read off the screen alone
+ */
+export function laneFetchWindow(frame: RowFrame) {
+  const screen = laneScreenWindow(frame)
+  const span = frame.max - frame.min
+  return frame.span
+    ? screen
+    : {
+        min: Math.min(screen.min, frame.fitMax - span),
+        max: Math.max(screen.max, frame.fitMin + span),
+      }
+}
+
+/** `window` with half a screen either side, snapped out to `grid` */
+function snappedFetchRegion(
+  frame: RowFrame,
+  { min, max }: { min: number; max: number },
+  grid: number,
+) {
   const span = frame.max - frame.min
   return {
     refName: frame.refName,
@@ -1522,58 +1541,52 @@ function snappedFetchRegion(frame: RowFrame, grid: number) {
 // The grid comes off the rung span alone, so a fitted-extent change cannot
 // double it and refetch every lane.
 export function laneFetchRegion(frame: RowFrame) {
-  return snappedFetchRegion(frame, laneFetchGrid(frame.max - frame.min))
+  return snappedFetchRegion(
+    frame,
+    laneFetchWindow(frame),
+    laneFetchGrid(frame.max - frame.min),
+  )
 }
 
-/**
- * `region` cut to a spanned frame's span, undefined where nothing is left.
- * A spanned frame's fit is its whole span, so it is read off the screen
- * alone: the fetch covers what the screen can show of the span, and nothing
- * where the screen is far from it.
- */
-function spannedRegion(
-  frame: RowFrame,
-  regionOf: (
-    frame: RowFrame,
-  ) => { refName: string; start: number; end: number } | undefined,
+/** `region` cut to a spanned frame's span, undefined where nothing is left */
+function cutToSpan(
+  { span }: RowFrame,
+  region: { refName: string; start: number; end: number } | undefined,
 ) {
-  const { span } = frame
-  if (!span) {
-    return regionOf(frame)
+  if (!span || !region) {
+    return region
   }
-  const region = regionOf({ ...frame, fitMin: frame.min, fitMax: frame.max })
-  const start = region && Math.max(region.start, span.start)
-  const end = region && Math.min(region.end, span.end)
-  return region && start !== undefined && end !== undefined && end > start
-    ? { ...region, start, end }
-    : undefined
+  const start = Math.max(region.start, span.start)
+  const end = Math.min(region.end, span.end)
+  return end > start ? { ...region, start, end } : undefined
 }
 
 /**
- * What a lane's dependent fetches read: `laneFetchRegion`, or a spanned
- * frame's snapped screen cut to its span, undefined where that leaves nothing
+ * What a lane's dependent fetches read: `laneFetchRegion`, cut to a spanned
+ * frame's span and undefined where the screen is far from it
  */
 export function laneWindowRegion(frame: RowFrame) {
-  return spannedRegion(frame, laneFetchRegion)
+  return cutToSpan(frame, laneFetchRegion(frame))
 }
 
 /** `laneTemplateRegion`, cut as `laneWindowRegion` cuts the lane's fetch */
 export function laneWindowTemplateRegion(frame: RowFrame, maxBp: number) {
-  return spannedRegion(frame, f => laneTemplateRegion(f, maxBp))
+  return cutToSpan(frame, laneTemplateRegion(frame, maxBp))
 }
 
 /**
- * The region a lane reads a template layer over: the lane fetch's own, or
- * where that could pass `maxBp`, one on a finer grid down to a quarter of the
- * span, which refetches more often along a pan but keeps a 1-2 Mb lane's
- * layers; undefined past that. The bound reads the span, since the snapped
- * region doubles across a grid line and the layer would blink along a pan.
+ * The region a lane reads a template layer over: the screen and half of it
+ * either side, on the lane fetch's grid, or where that could pass `maxBp`, on
+ * a finer one down to a quarter of the span, which refetches more often along
+ * a pan but keeps a 1-2 Mb lane's layers; undefined past that. The bound
+ * reads the span, since the snapped region doubles across a grid line and the
+ * layer would blink along a pan.
  */
 export function laneTemplateRegion(frame: RowFrame, maxBp: number) {
   const span = frame.max - frame.min
   for (let grid = laneFetchGrid(span); grid >= span / 4; grid /= 2) {
     if (grid * (Math.floor((2 * span) / grid) + 2) <= maxBp) {
-      return snappedFetchRegion(frame, grid)
+      return snappedFetchRegion(frame, laneScreenWindow(frame), grid)
     }
   }
   return undefined
