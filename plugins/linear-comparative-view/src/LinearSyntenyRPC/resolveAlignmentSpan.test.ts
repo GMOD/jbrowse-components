@@ -91,6 +91,34 @@ test('a window wider than the block is clamped to the block', () => {
   ).toEqual({ refName: 'ctgA', start: 5000, end: 6000 })
 })
 
+test('a window past the block takes in no insertion its alignment ends on', () => {
+  for (const [strand, start, end] of [
+    [1, 5000, 6000],
+    [-1, 5050, 6050],
+  ] as const) {
+    expect(
+      resolveAlignmentSpan({
+        alignment: new SimpleFeature({
+          uniqueId: 'x',
+          refName: 'chr1',
+          start: 1000,
+          end: 2000,
+          strand,
+          CIGAR: '1000=50I',
+          mate: {
+            refName: 'ctgA',
+            start: 5000,
+            end: 6050,
+            assemblyName: 'other',
+          },
+        }),
+        window: { start: 0, end: 999999 },
+        toMate: true,
+      }),
+    ).toEqual({ refName: 'ctgA', start, end })
+  }
+})
+
 // The gate, and the reason this returns undefined rather than interpolating:
 // a coarse PIF tier / a minimap2 PAF without -c carries no CIGAR, and there is
 // no error bound on a straight-line guess across such a block.

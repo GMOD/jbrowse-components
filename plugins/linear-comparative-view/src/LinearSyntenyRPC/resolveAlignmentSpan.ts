@@ -1,9 +1,7 @@
 import { adapterRefName } from '@jbrowse/core/util'
 
-import {
-  findPosInCigar,
-  findPosInCigarByMate,
-} from '../LaunchSyntenyView/findPosInCigar.ts'
+import { findPosInCigarByMate } from '../LaunchSyntenyView/findPosInCigar.ts'
+import { cutAlignment } from '../mateBpAt.ts'
 import { getAlignmentOps, getMate } from '../syntenyMate.ts'
 
 import type { AdapterRefName, Feature } from '@jbrowse/core/util'
@@ -71,16 +69,18 @@ export function resolveAlignmentSpan({
   if (toMate) {
     const lo = clamp(window.start, featStart, featEnd)
     const hi = clamp(window.end, featStart, featEnd)
-    const [, mLo] = findPosInCigar(cigar, lo - featStart)
-    const [, mHi] = findPosInCigar(cigar, hi - featStart)
-    // a reverse-strand walk counts down from the mate's far end, so the two
-    // ends arrive swapped
-    const a = strand === -1 ? mate.end - mLo : mate.start + mLo
-    const b = strand === -1 ? mate.end - mHi : mate.start + mHi
+    const { start, end } = cutAlignment(
+      { start: featStart, end: featEnd },
+      mate,
+      strand,
+      cigar,
+      lo,
+      hi,
+    ).mate
     return {
       refName: adapterRefName(mate.refName),
-      start: Math.floor(Math.min(a, b)),
-      end: Math.ceil(Math.max(a, b)),
+      start: Math.floor(start),
+      end: Math.ceil(end),
     }
   }
 
