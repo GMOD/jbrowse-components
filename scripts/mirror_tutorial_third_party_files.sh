@@ -51,8 +51,6 @@ files=(
   "$ebi/1000G_2504_high_coverage/working/20201028_3202_phased/CCDG_14151_B01_GRM_WGS_2020-08-05_chr1.filtered.shapeit2-duohmm-phased.vcf.gz.tbi 1000g/CCDG_14151_B01_GRM_WGS_2020-08-05_chr1.filtered.shapeit2-duohmm-phased.vcf.gz.tbi"
   "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase3/integrated_sv_map/supporting/GRCh38_positions/ALL.wgs.mergedSV.v8.20130502.svs.genotypes.GRCh38.vcf.gz 1000g/ALL.wgs.mergedSV.v8.20130502.svs.genotypes.GRCh38.vcf.gz"
   "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase3/integrated_sv_map/supporting/GRCh38_positions/ALL.wgs.mergedSV.v8.20130502.svs.genotypes.GRCh38.vcf.gz.tbi 1000g/ALL.wgs.mergedSV.v8.20130502.svs.genotypes.GRCh38.vcf.gz.tbi"
-  # hic_structural_variants.md: ENCODE's GM12878 Arrowhead domains
-  "https://encode-public.s3.amazonaws.com/2021/10/28/467750ae-7aab-47b0-a304-dc5f8dff89f7/ENCFF301CUL.bedpe.gz hic/ENCFF301CUL.bedpe.gz"
   # cancer_sv.md: the COLO829 multi-platform truth set (Valle-Inclán 2022)
   "https://zenodo.org/api/records/4716169/files/truthset_somaticSVs_COLO829_hg38lifted.vcf/content cancer_sv/truthset_somaticSVs_COLO829_hg38lifted.vcf"
   # hg002_haplotypes.md and demos/hg002/config.json: T2T-HG002 v1.2

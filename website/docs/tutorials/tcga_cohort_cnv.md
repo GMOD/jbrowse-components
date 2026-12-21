@@ -350,7 +350,7 @@ One script builds every file above for any project id,
 - Joins every tumor's segments into one BED with the barcode as `sample`, adding
   `chr` to the contig names and moving the 1-based `.seg` starts to BED's
   0-based ones. `Segment_Mean` passes through unchanged, so each row's color is
-  the caller's log2 ratio.
+  that log2 value.
 - [`cnv_recurrence.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/cnv_recurrence.py)
   tallies the gained and lost share of the cohort per 100 kb bin, pooled and per
   clinical group. A tumor counts in a bin when its segment covers the bin's
@@ -359,7 +359,7 @@ One script builds every file above for any project id,
 
 The script needs `curl`, `python3`, `node`, and `bgzip` + `tabix` from
 [htslib](http://www.htslib.org/), which on Debian/Ubuntu is
-`apt install curl python3 tabix`.
+`apt install curl python3 nodejs tabix`.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_tcga_cohort_cnv.sh

@@ -36,7 +36,8 @@ minimap2 takes its inputs.
 | Two assemblies, or a pairwise PAF, delta or chain     | [](/docs/tutorials/synteny_visualization)              |
 | One PAF of many genomes, each against every other     | [](/docs/tutorials/allvsall_synteny)                   |
 | Chains from many genomes to one reference             | [](/docs/tutorials/hg38_vertebrates_synteny)           |
-| A Cactus HAL                                          | [](/docs/tutorials/t2t_apes_cactus_synteny)            |
+| Cactus chains between pairs of genomes                | [](/docs/tutorials/t2t_apes_cactus_synteny)            |
+| A Cactus HAL                                          | [](/docs/tutorials/pangenome_cactus)                   |
 | SyRI output                                           | [](/docs/tutorials/syri_synteny)                       |
 | MCScan `.anchors` for two genomes                     | [](/docs/tutorials/mcscan_synteny_grape_peach)         |
 | An MCScan `.blocks` table                             | [](/docs/tutorials/multiway_synteny_grape_peach_cacao) |

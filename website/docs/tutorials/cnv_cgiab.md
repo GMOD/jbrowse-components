@@ -85,8 +85,7 @@ part 1, so run
 first, or follow the same commands on your own reads. The script keeps C-GIAB's
 long file names, such as
 `HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3.cram.all.bw`, and adds
-tracks over them; to use the shorter names in the configs below, rename its
-files to match.
+tracks over them, where the configs below use shorter names.
 
 | What it is                                                                       | File                                                                                                                                                                                                                                          |
 | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -275,14 +274,14 @@ track from the tumor reads:
 <!-- from: scripts/build_sv_visualization_cgiab.sh -->
 
 ```bash
+# C-GIAB publishes no index for the VCF, so make one first
+tabix -f -C -p vcf merge_output_tumor.vcf.gz
 # the depth output is <prefix>.<sample>.depth.bw, named for the --bam sample,
 #   so this run writes hificnv.<sample>.depth.bw
 # the hosted demo renames it HG008-T.hificnv.depth.bw, the uri below
 # --maf: the Clair3 tumor small-variant VCF from the C-GIAB Wakhan run;
 #   HiFiCNV reads AD from it for the allele-frequency output
 # --bam: the reads, for depth
-# C-GIAB publishes no index for that VCF, so make one first
-tabix -f -C -p vcf merge_output_tumor.vcf.gz
 hificnv --bam HG008-T.cram --ref GRCh38.fa --maf merge_output_tumor.vcf.gz \
   --output-prefix hificnv
 ```
@@ -320,7 +319,8 @@ taking the alt fraction:
 
 ```bash
 # het sites come from the normal, because LOH sites are homozygous in the tumor
-bcftools view -g het -Oz -o hets.vcf.gz normal.deepvariant.vcf.gz
+# -v snps: an indel site would read as 0, which looks like LOH
+bcftools view -g het -v snps -Oz -o hets.vcf.gz normal.deepvariant.vcf.gz
 tabix -f -C -p vcf hets.vcf.gz
 cut -f1,2 GRCh38.fa.fai > GRCh38.chrom.sizes
 

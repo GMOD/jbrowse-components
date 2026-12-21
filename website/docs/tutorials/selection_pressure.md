@@ -106,6 +106,7 @@ the same IDs:
 
 ```bash
 # -x: the CDS of each transcript; -y: its translation; -S: stops written as *
+# gffread reads both inputs uncompressed
 gffread -S human.gff3 -g human.fa -x human.cds.fa -y human.pep
 ```
 

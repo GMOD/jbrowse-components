@@ -87,7 +87,9 @@ BED uses. For a genome of your own, gffread writes both:
 ```bash
 # -x: the CDS of each transcript; -y: its translation; both named by the
 # transcript's GFF3 ID, as the BED is; -S: stops written as *
+# gffread reads both inputs uncompressed
 gffread -S oat.gff3 -g oat.fa -x oat.cds.fa -y oat.pep
+gzip oat.cds.fa
 ```
 
 The assembly needs no sequence, so we'll load it from the chromosome lengths the

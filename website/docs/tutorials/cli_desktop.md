@@ -193,8 +193,8 @@ instance alongside it, set up either way:
   `--out jbrowse2` on the commands above, so the app and your config sit in one
   served folder. The [web quickstart](/docs/quickstart_web) takes this route.
 - Point an existing deployment at your config. Host `myproject/` anywhere (e.g.
-  `npx serve myproject`), then open your JBrowse Web instance with the config's
-  URL appended:
+  `npx serve --cors myproject`), then open your JBrowse Web instance with the
+  config's URL appended:
   `https://your-jbrowse/?config=http://localhost:3000/config.json`.
 
 ## See also

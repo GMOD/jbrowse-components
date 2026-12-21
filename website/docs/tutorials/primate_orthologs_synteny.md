@@ -102,10 +102,10 @@ Each GFF3 unpacks to `ncbi_dataset/data/<accession>/genomic.gff`. Compress one
 per genome under the name its column will take:
 
 ```bash
-gzip -c ncbi_dataset/data/GCF_049350105.2/genomic.gff > macaque.gff.gz
+# NC_ keeps the assembled chromosomes; human's alternate loci repeat genes such
+# as HLA-A, which would turn one gene into several rows or drop it
+awk '/^#/ || /^NC_/' ncbi_dataset/data/GCF_000001405.40/genomic.gff | gzip > human.gff.gz
 ```
-
-The build script also drops every sequence but the assembled chromosomes.
 
 `orthologs2jbrowse symbols` reads each GFF3 once, writes a BED of its
 protein-coding genes and the table, and prints the column order it used:
