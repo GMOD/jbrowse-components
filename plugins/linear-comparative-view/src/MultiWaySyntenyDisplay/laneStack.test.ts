@@ -673,32 +673,29 @@ describe('lane geometry', () => {
     rows[1]!.glyphTop - rows[0]!.glyphTop - glyphHeight - 12 - 12
 
   test('split strands, normal gene rows once the gutter is as tall as the glyph', () => {
-    const roomy = laneGeometry(9 * 68, 9, true, 12)
+    const roomy = laneGeometry(9 * 68, 9, { geneLabelPx: 12 })
     expect(roomy.strandRows).toBe(true)
     expect(roomy.glyphHeight).toBe(22)
     expect(gutter(roomy)).toBeGreaterThanOrEqual(roomy.glyphHeight)
   })
 
   test('split strands, compact gene rows short of that', () => {
-    const tight = laneGeometry(9 * 68 - 1, 9, true, 12)
+    const tight = laneGeometry(9 * 68 - 1, 9, { geneLabelPx: 12 })
     expect(tight.strandRows).toBe(true)
     expect(tight.glyphHeight).toBe(14)
-    expect(laneGeometry(600, 9, true, 12).glyphHeight).toBe(14)
+    expect(laneGeometry(600, 9, { geneLabelPx: 12 }).glyphHeight).toBe(14)
   })
 
   test('split strands, the compact rows squeeze toward the pitch floor', () => {
-    const squeezed = laneGeometry(9 * 43, 9, true, 12)
+    const squeezed = laneGeometry(9 * 43, 9, { geneLabelPx: 12 })
     expect(squeezed.strandRows).toBe(true)
     expect(squeezed.glyphHeight).toBe(13)
   })
 
   test('split strands, a lane at the pitch floor draws one row', () => {
-    const floor = laneGeometry(10 * MIN_LANE_PITCH, 10, true)
+    const floor = laneGeometry(10 * MIN_LANE_PITCH, 10)
     expect(floor.strandRows).toBe(false)
-    expect(floor.glyphHeight).toBe(
-      laneGeometry(10 * MIN_LANE_PITCH, 10).glyphHeight,
-    )
-    expect(laneGeometry(240, 4).strandRows).toBe(false)
+    expect(floor.glyphHeight).toBe(5)
   })
 
   test('the bands below the anchor tile without gaps', () => {
@@ -747,13 +744,10 @@ describe('lane geometry', () => {
 
   test('layer bands sit between the header and the glyphs, inside the tiled band', () => {
     const layerPx = 26
-    const { rows, bandHeight, glyphHeight } = laneGeometry(
-      600,
-      4,
-      false,
-      12,
+    const { rows, bandHeight, glyphHeight } = laneGeometry(600, 4, {
+      geneLabelPx: 12,
       layerPx,
-    )
+    })
     for (const [row, band] of rows.entries()) {
       expect(band.layerTop).toBe(band.glyphTop - layerPx)
       expect(band.bandTop).toBe(band.layerTop - 12)
@@ -769,19 +763,20 @@ describe('lane geometry', () => {
   })
 
   test('the pitch floor makes room for the layer bands', () => {
-    expect(laneContentHeight(240, 20, 12, 26)).toBe(
+    expect(laneContentHeight(240, 20, { geneLabelPx: 12, layerPx: 26 })).toBe(
       20 * (MIN_LANE_PITCH + 12 + 26),
     )
-    expect(laneGeometry(240, 20, false, 12, 26).glyphHeight).toBe(
-      laneGeometry(240, 20, false, 12).glyphHeight,
-    )
+    expect(
+      laneGeometry(240, 20, { geneLabelPx: 12, layerPx: 26 }).glyphHeight,
+    ).toBe(laneGeometry(240, 20, { geneLabelPx: 12 }).glyphHeight)
   })
 })
 
 test('names on the gene row take the header line off every lane', () => {
-  expect(laneContentHeight(0, 44, 12)).toBe(44 * 34)
-  expect(laneContentHeight(0, 44, 12, 0, true)).toBe(44 * 22)
-  const { rows, glyphHeight } = laneGeometry(0, 44, false, 12, 0, true)
+  const chrome = { geneLabelPx: 12, inlineLaneNames: true }
+  expect(laneContentHeight(0, 44, { geneLabelPx: 12 })).toBe(44 * 34)
+  expect(laneContentHeight(0, 44, chrome)).toBe(44 * 22)
+  const { rows, glyphHeight } = laneGeometry(0, 44, chrome)
   expect(rows[3]!.bandTop).toBe(rows[3]!.glyphTop)
   // the top lane's name is taller than its 5 px genes and still starts at 0
   expect(glyphHeight).toBe(5)
@@ -815,11 +810,9 @@ test('every checked-in multiway demo sizes its track to the whole stack', () => 
       for (const display of track.displays ?? []) {
         if (display.type === 'MultiWaySyntenyDisplay' && display.height) {
           expect(
-            laneContentHeight(
-              display.height,
-              track.assemblyNames.length,
-              geneLabelRowPx(display.showGeneLabels ?? true),
-            ),
+            laneContentHeight(display.height, track.assemblyNames.length, {
+              geneLabelPx: geneLabelRowPx(display.showGeneLabels ?? true),
+            }),
           ).toBe(display.height)
         }
       }
@@ -828,7 +821,7 @@ test('every checked-in multiway demo sizes its track to the whole stack', () => 
 })
 
 describe('the lanes a stack with no lanes kept draws', () => {
-  const labels = geneLabelRowPx(true)
+  const labels = { geneLabelPx: geneLabelRowPx(true) }
   const floor = lanePitchFloor(labels)
 
   test('every lane where they all fit at the floor pitch, or number no more than the default', () => {

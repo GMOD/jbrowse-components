@@ -36,10 +36,9 @@ import { lanePairKey } from './alignmentOps.ts'
 import { laneGenome } from './copyLane.ts'
 import { annotatedSpans, geneGlyphGeometry, genePxDir } from './geneGlyph.ts'
 import { readSpansOf, withinRead } from './laneRead.ts'
-import { STRAND_GAP_PX, stackReach } from './laneStack.ts'
+import { STRAND_GAP_PX, laneClip } from './laneStack.ts'
 import {
   frameOpenings,
-  frameReachPx,
   frameTickXs,
   groupSpansLanes,
 } from './layoutMultiWay.ts'
@@ -1256,10 +1255,6 @@ function onCanvas(span: Span, [left, right]: Span) {
   )
 }
 
-function laneReachPx(lane: Lane, width: number): Span {
-  return lane.frame ? frameReachPx(lane.frame, width) : stackReach(width)
-}
-
 /**
  * the px the rect pass draws an ascending span over: it packs the ends to
  * whole px and draws two that meet, or stand closer than its minimum, that wide
@@ -1528,7 +1523,7 @@ export function buildLaneCells({
   // rect takes the box top, line and arrow its centre, as in the feature track
   const centerY = y + glyphHeight / 2
   const stroke = cssColorToABGR(colors.stroke)
-  const reach = laneReachPx(lane, width)
+  const reach = laneClip(lane.frame, width)
   boxes.outlineColor = stroke
   const divider = cssColorToABGR(colors.divider)
   if (genes.length === 0 && drawsSequenceBar(lane)) {

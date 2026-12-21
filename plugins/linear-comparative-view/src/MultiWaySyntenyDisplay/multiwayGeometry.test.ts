@@ -138,7 +138,6 @@ function stack({
   peach = peachFrame,
   cacao = cacaoFrame,
   contigOf = () => undefined,
-  splitStrands = false,
   geneLabelPx = 0,
   layerPx = 0,
   anchorRow = 0,
@@ -149,7 +148,6 @@ function stack({
   peach?: RowFrame
   cacao?: RowFrame
   contigOf?: BuildLanesOpts['contigOf']
-  splitStrands?: boolean
   geneLabelPx?: number
   layerPx?: number
 }) {
@@ -179,13 +177,10 @@ function stack({
     contigOf,
     refNameAliasOf: () => undefined,
     width: WIDTH,
-    geometry: laneGeometry(
-      HEIGHT,
-      assemblyNames.length,
-      splitStrands,
+    geometry: laneGeometry(HEIGHT, assemblyNames.length, {
       geneLabelPx,
       layerPx,
-    ),
+    }),
   })
 }
 
@@ -1450,7 +1445,6 @@ describe('the band cell', () => {
       pairFeature('g1', 100, 200, { mate: 'cacao', mateRef: 'Tc1' }),
     ],
     assemblyNames: ['grape', 'peach', 'cacao'],
-    splitStrands: true,
     geneLabelPx: 12,
     layerPx: 10,
   })
@@ -1541,7 +1535,7 @@ describe('a lane cell', () => {
 
   test('packs a gene as its baseline, UTR and CDS boxes and an arrowhead the way it reads', () => {
     const s = stack({ features: [pairFeature('g1', 100, 200)] })
-    const lane = s.lanes[0]!
+    const lane = { ...s.lanes[0]!, strandRows: undefined }
     const { glyphs: cell } = buildLaneCells({
       lane,
       genes: [new LaneGene(gene)],
@@ -1601,7 +1595,7 @@ describe('a lane cell', () => {
         }),
       )
     const s = stack({ features: [pairFeature('g1', 100, 200)] })
-    const lane = s.lanes[0]!
+    const lane = { ...s.lanes[0]!, strandRows: undefined }
     const rowsOf = (genes: LaneGene[], glyphHeight: number) =>
       Object.fromEntries(
         buildLaneCells({
@@ -1834,9 +1828,9 @@ describe('a lane cell', () => {
     expect(
       glyphHitAt(boxes.hits, 440, s.lanes[0]!.glyphTop + 1)?.groupKey,
     ).toBe('g2')
-    expect(
-      glyphHitAt(glyphs.hits, 100, s.lanes[0]!.glyphTop + 1)?.groupKey,
-    ).toBe('g1')
+    expect(glyphHitAt(glyphs.hits, 100, glyphs.hits[0]!.y1 + 1)?.groupKey).toBe(
+      'g1',
+    )
   })
 
   // in the reach `a` overlaps more (1500 to 1001 bp); in bp, `b` does (2001 to 1600)
@@ -1943,7 +1937,6 @@ describe('a lane cell', () => {
       const s = stack({
         features: [pairFeature('g1', 100, 200)],
         peach,
-        splitStrands: true,
       })
       const lane = s.lanes[1]!
       const { glyphs } = buildLaneCells({

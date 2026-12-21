@@ -2043,9 +2043,11 @@ describe('a gene on a lane with a hole', () => {
 
   function drawn(genes: LaneGene[]) {
     const groups = groupFeatures(cfhFeatures())
-    const lane = stackOf(groups, framesOf(groups, decide(groups))).lanes.find(
-      l => l.assemblyName === 'HG01123.1',
-    )!
+    const { lanes } = stackOf(groups, framesOf(groups, decide(groups)))
+    const lane = {
+      ...lanes.find(l => l.assemblyName === 'HG01123.1')!,
+      strandRows: undefined,
+    }
     const { glyphs } = buildLaneCells({
       lane,
       genes,

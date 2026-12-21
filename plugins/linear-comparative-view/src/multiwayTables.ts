@@ -995,14 +995,7 @@ export async function multiwayTables(
       )
     : []
 
-  const laneGeom = laneGeometry(
-    settings.height,
-    1 + rows.length,
-    true,
-    ribbon.geneLabelPx,
-    0,
-    ribbon.inlineLaneNames,
-  )
+  const laneGeom = laneGeometry(settings.height, 1 + rows.length, ribbon)
   const stack = runInAction(() =>
     laneStackOn(stage, {
       assemblyNames: laneOrder,

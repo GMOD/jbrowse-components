@@ -1,4 +1,4 @@
-import { clamp } from '@jbrowse/core/util'
+import { clamp, mergeIntervals } from '@jbrowse/core/util'
 
 import { isNamedRecord } from '../syntenyMate.ts'
 import { inlineNameRise } from './laneHeader.ts'
@@ -44,27 +44,34 @@ export function geneLabelRowPx(showGeneLabels: boolean) {
 
 export const DEFAULT_LANE_COUNT = 8
 
-export function lanePitchFloor(
-  geneLabelPx = 0,
-  layerPx = 0,
-  inlineNames = false,
-) {
+/** the px each lane's row keeps for its names and lane tracks */
+export interface LaneRowChrome {
+  geneLabelPx?: number
+  layerPx?: number
+  /** the lane's name stands on its gene row, not on a line above it */
+  inlineLaneNames?: boolean
+}
+
+/** how far a lane's row reaches above its genes */
+function aboveGlyphPx({ layerPx = 0, inlineLaneNames }: LaneRowChrome) {
+  return (inlineLaneNames ? 0 : LABEL_HEIGHT) + layerPx
+}
+
+export function lanePitchFloor(chrome: LaneRowChrome = {}) {
   return (
-    MIN_LANE_PITCH - (inlineNames ? LABEL_HEIGHT : 0) + geneLabelPx + layerPx
+    MIN_LANE_PITCH -
+    LABEL_HEIGHT +
+    aboveGlyphPx(chrome) +
+    (chrome.geneLabelPx ?? 0)
   )
 }
 
 export function laneContentHeight(
   height: number,
   rowCount: number,
-  geneLabelPx = 0,
-  layerPx = 0,
-  inlineNames = false,
+  chrome?: LaneRowChrome,
 ) {
-  return Math.max(
-    height,
-    rowCount * lanePitchFloor(geneLabelPx, layerPx, inlineNames),
-  )
+  return Math.max(height, rowCount * lanePitchFloor(chrome))
 }
 
 export const MORE_LANES_NOTICE_PX = 16
@@ -72,26 +79,22 @@ export const MORE_LANES_NOTICE_PX = 16
 export function lanesAtFloor(
   height: number,
   rowCount: number,
-  geneLabelPx = 0,
-  layerPx = 0,
-  inlineNames = false,
+  chrome?: LaneRowChrome,
 ) {
-  return rowCount * lanePitchFloor(geneLabelPx, layerPx, inlineNames) > height
+  return rowCount * lanePitchFloor(chrome) > height
 }
 
 export function defaultLaneCount(
   height: number,
   laneCount: number,
-  geneLabelPx = 0,
-  layerPx = 0,
-  inlineNames = false,
+  chrome?: LaneRowChrome,
 ) {
-  const floor = lanePitchFloor(geneLabelPx, layerPx, inlineNames)
+  const floor = lanePitchFloor(chrome)
   const room = height - MORE_LANES_NOTICE_PX
   const unscrolled = Math.max(1, Math.floor(room / floor) - 1)
   const readable = Math.floor(room / (2 * floor)) - 1
   return laneCount > DEFAULT_LANE_COUNT &&
-    lanesAtFloor(height, laneCount + 1, geneLabelPx, layerPx, inlineNames)
+    lanesAtFloor(height, laneCount + 1, chrome)
     ? Math.min(
         laneCount,
         Math.max(Math.min(DEFAULT_LANE_COUNT, unscrolled), readable),
@@ -119,25 +122,15 @@ export interface LaneGeometry {
 export function laneGeometry(
   height: number,
   rowCount: number,
-  splitStrands = false,
-  geneLabelPx = 0,
-  layerPx = 0,
-  inlineNames = false,
-  keyBandPx = 0,
+  chrome: LaneRowChrome & { keyBandPx?: number } = {},
 ): LaneGeometry {
+  const { geneLabelPx = 0, layerPx = 0, keyBandPx = 0 } = chrome
   const contentHeight =
-    keyBandPx +
-    laneContentHeight(
-      height - keyBandPx,
-      rowCount,
-      geneLabelPx,
-      layerPx,
-      inlineNames,
-    )
-  const above = (inlineNames ? 0 : LABEL_HEIGHT) + layerPx
+    keyBandPx + laneContentHeight(height - keyBandPx, rowCount, chrome)
+  const above = aboveGlyphPx(chrome)
   const share = (contentHeight - keyBandPx) / rowCount - above - geneLabelPx
   const room = share - 6
-  const strandRows = splitStrands && room >= MIN_SPLIT_GLYPH_PX
+  const strandRows = room >= MIN_SPLIT_GLYPH_PX
   const glyphHeight = strandRows
     ? share >= 2 * FULL_SPLIT_GLYPH_PX
       ? FULL_SPLIT_GLYPH_PX
@@ -145,7 +138,9 @@ export function laneGeometry(
     : clamp(room, MIN_GLYPH_PX, MAX_GLYPH_PX)
   // room for the top lane's name where it stands taller than its genes
   const top =
-    keyBandPx + above + (inlineNames ? inlineNameRise(glyphHeight) : 0)
+    keyBandPx +
+    above +
+    (chrome.inlineLaneNames ? inlineNameRise(glyphHeight) : 0)
   const usable = contentHeight - top - glyphHeight - geneLabelPx - 4
   const glyphTop = (row: number) =>
     top + (rowCount === 1 ? 0 : (row * usable) / (rowCount - 1))
@@ -309,21 +304,6 @@ interface Stretch {
   end: number
 }
 
-function mergedStretches(stretches: Stretch[]) {
-  const merged: Stretch[] = []
-  for (const { start, end } of stretches.toSorted(
-    (a, b) => a.start - b.start,
-  )) {
-    const last = merged.at(-1)
-    if (last !== undefined && start <= last.end) {
-      last.end = Math.max(last.end, end)
-    } else {
-      merged.push({ start, end })
-    }
-  }
-  return merged
-}
-
 /** the stretches of a lane's contig its records say the source read */
 function readStretches(
   groups: readonly PlacedGroup[],
@@ -342,7 +322,7 @@ function readStretches(
       read.push({ start, end })
     }
   }
-  return read.length > 0 ? mergedStretches(read) : undefined
+  return read.length > 0 ? mergeIntervals(read, 0) : undefined
 }
 
 /** an alignment lane's records state its sequence over what they place */
@@ -388,13 +368,9 @@ function spannedSequence(
   return end > start ? { start, end } : undefined
 }
 
-/** the px a lane's glyphs are clipped to: its frame's reach, or the stack's */
+/** the px a lane draws in: its frame's reach, or the stack's */
 export function laneClip(frame: RowFrame | undefined, width: number): Span {
-  const reach = stackReach(width)
-  const framed = frame && frameReachPx(frame, width)
-  return framed
-    ? [Math.min(reach[0], framed[0]), Math.max(reach[1], framed[1])]
-    : reach
+  return frame ? frameReachPx(frame, width) : stackReach(width)
 }
 
 /**

@@ -551,13 +551,7 @@ export function laneCapacityViews(
      * where more fit at twice the floor pitch (`defaultLaneCount`)
      */
     defaultLaneCount(count: number) {
-      return defaultLaneCount(
-        self.height - self.keyBandPx,
-        count,
-        self.geneLabelPx,
-        self.layerPx,
-        self.inlineLaneNames,
-      )
+      return defaultLaneCount(self.height - self.keyBandPx, count, self)
     },
     /**
      * #getter

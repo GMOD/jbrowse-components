@@ -1509,11 +1509,7 @@ export function stateModelFactory(
             ? self.height - MORE_LANES_NOTICE_PX
             : self.height,
           1 + self.rowAssemblies.length,
-          true,
-          self.geneLabelPx,
-          self.layerPx,
-          self.inlineLaneNames,
-          self.keyBandPx,
+          self,
         )
       },
       /** #getter */

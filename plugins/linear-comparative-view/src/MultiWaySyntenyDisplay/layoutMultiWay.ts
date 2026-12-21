@@ -1,4 +1,4 @@
-import { clamp, doesIntersect2 } from '@jbrowse/core/util'
+import { clamp, doesIntersect2, mergeIntervals } from '@jbrowse/core/util'
 import { lowerBound } from '@jbrowse/core/util/binarySearch'
 
 import { cutAlignment } from '../mateBpAt.ts'
@@ -234,26 +234,13 @@ function laneRunsOf(sorted: readonly PlacedPiece[]) {
   return stretches
 }
 
-function mergedSpans(pieces: readonly { start: number; end: number }[]) {
-  const merged: { start: number; end: number }[] = []
-  for (const { start, end } of pieces.toSorted((a, b) => a.start - b.start)) {
-    const last = merged.at(-1)
-    if (last && start <= last.end) {
-      last.end = Math.max(last.end, end)
-    } else {
-      merged.push({ start, end })
-    }
-  }
-  return merged
-}
-
 /** bp of `spans` inside `within`, each base counted once */
 function coveredBp(
-  spans: readonly { start: number; end: number }[],
-  within: readonly { start: number; end: number }[],
+  spans: { start: number; end: number }[],
+  within: { start: number; end: number }[],
 ) {
-  const a = mergedSpans(spans)
-  const b = mergedSpans(within)
+  const a = mergeIntervals(spans, 0)
+  const b = mergeIntervals(within, 0)
   let bp = 0
   let i = 0
   let j = 0
@@ -561,13 +548,13 @@ type PlacedPiece = { lane: MatePlacement; anchor: MultiWayPlacement }
 
 /** the stretches of `start`..`end` that `spans` leave uncovered */
 function uncoveredSpans(
-  spans: readonly { start: number; end: number }[],
+  spans: { start: number; end: number }[],
   start: number,
   end: number,
 ) {
   const out: { start: number; end: number }[] = []
   let from = start
-  for (const span of mergedSpans(spans)) {
+  for (const span of mergeIntervals(spans, 0)) {
     if (span.start > from && from < end) {
       out.push({ start: from, end: Math.min(span.start, end) })
     }

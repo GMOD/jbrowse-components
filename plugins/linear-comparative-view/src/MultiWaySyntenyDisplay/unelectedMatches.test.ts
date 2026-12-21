@@ -80,7 +80,7 @@ function stackOf(
     contigOf: () => undefined,
     refNameAliasOf: () => undefined,
     width: WIDTH,
-    geometry: laneGeometry(240, 2, false, geneLabelPx),
+    geometry: laneGeometry(240, 2, { geneLabelPx }),
   })
 }
 
