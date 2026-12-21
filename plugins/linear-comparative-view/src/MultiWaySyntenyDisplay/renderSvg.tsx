@@ -7,8 +7,13 @@ import { bandGroundColor, bandInk, bandPalette } from '@jbrowse/synteny-core'
 
 import { offscreenMateColors } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
 import { SvgLaneHeaders } from './components/SvgLaneHeaders.tsx'
+import { LABEL_FONT_SIZE } from './laneHeader.ts'
 import { GENE_LABEL_FONT_PX, GENE_LABEL_HALO_PX } from './laneLabels.ts'
-import { moreLanesCount } from './laneSelection.ts'
+import {
+  failedLoadText,
+  moreLanesCount,
+  unheldGutterText,
+} from './laneSelection.ts'
 import { MORE_LANES_NOTICE_PX } from './laneStack.ts'
 import { KEY_FONT_PX, KEY_LINE_PX } from './legend.ts'
 import { multiwayBlockBand, multiwayBlocks } from './multiwayMarks.ts'
@@ -110,6 +115,31 @@ function MultiWaySvgBody({
             d={d}
           />
         ))}
+        {[
+          ...(model.noLanesNote ? [model.noLanesNote] : []),
+          ...model.unheldGutters.map(({ y, labels }) => ({
+            y,
+            text: unheldGutterText(labels),
+          })),
+          ...model.failedGutters.map(({ y }) => ({
+            y,
+            text: failedLoadText('alignments'),
+          })),
+        ].map(({ y, text }) => (
+          <SvgHaloText
+            key={`note-${y}`}
+            x={canvasWidth / 2}
+            y={y - LABEL_FONT_SIZE / 2 + LABEL_FONT_SIZE * TEXT_BASELINE_RATIO}
+            anchor="middle"
+            fontSize={LABEL_FONT_SIZE}
+            fontFamily={fontFamily}
+            fill={bandPalette.text.secondary}
+            halo={halo}
+            haloWidth={GENE_LABEL_HALO_PX * 2}
+          >
+            {text}
+          </SvgHaloText>
+        ))}
         <SvgLaneHeaders
           rows={model.laneHeaderRows}
           width={canvasWidth}
@@ -149,7 +179,6 @@ function MultiWaySvgBody({
           <SvgHaloText
             x={canvasWidth - 4}
             y={
-              model.svgControlsStrip.height +
               model.height -
               (MORE_LANES_NOTICE_PX - GENE_LABEL_FONT_PX) / 2 -
               GENE_LABEL_FONT_PX * (1 - TEXT_BASELINE_RATIO)

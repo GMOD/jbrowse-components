@@ -1283,12 +1283,11 @@ export function stateModelFactory(
           landedLanes: self.currentFetch.lanes,
           underFloor: self.copyLanesUnderFloor,
         })
-        const genomeKey = (name: string) => self.laneKey(laneGenome(name))
-        const shown = new Set(self.rowAssemblies.map(genomeKey))
+        const shown = new Set(self.rowAssemblies.map(self.laneKey))
         return self.lanesPastCapacity > 0
           ? universe.map(lane => ({
               ...lane,
-              drawn: lane.drawn && shown.has(genomeKey(lane.name)),
+              drawn: lane.drawn && shown.has(self.laneKey(lane.name)),
             }))
           : universe
       },
@@ -4041,6 +4040,7 @@ export function stateModelFactory(
         const assemblyName = laneGenome(lane)
         const view = self.lgv
         const outgoing = self.anchorAssemblyName
+        const label = self.laneLabel(assemblyName)
         const restore = captureStackViewports([view])
         view
           .navToLocString(loc, assemblyName)
@@ -4049,7 +4049,7 @@ export function stateModelFactory(
               if (isAlive(self)) {
                 self.showLane(outgoing)
               }
-              session.notify(`Re-anchored on ${assemblyName}`, 'info', {
+              session.notify(`Re-anchored on ${label}`, 'info', {
                 name: 'Undo',
                 onClick: () => {
                   restore()

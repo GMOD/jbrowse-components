@@ -29,7 +29,11 @@ import {
   changesTitle,
   labelBoxTop,
 } from '../laneHeader.ts'
-import { moreLanesText } from '../laneSelection.ts'
+import {
+  failedLoadText,
+  moreLanesText,
+  unheldGutterText,
+} from '../laneSelection.ts'
 import { MORE_LANES_NOTICE_PX } from '../laneStack.ts'
 import { laneHeaderMenuItems } from '../menus.ts'
 import StackScroll from './StackScroll.tsx'
@@ -176,7 +180,7 @@ const LoadFailure = observer(function LoadFailure({
         event.stopPropagation()
       }}
     >
-      {what ? `Failed to load ${what}` : 'Failed to load'}{' '}
+      {failedLoadText(what)}{' '}
       <button
         type="button"
         data-testid={`${testId}-retry`}
@@ -617,7 +621,7 @@ const LaneHeaders = observer(function LaneHeaders({
             top={y}
             width={width}
           >
-            Add {labels.join(' and ')} as an assembly to draw these ribbons
+            {unheldGutterText(labels)}
           </GutterNote>
         ))}
         {model.failedGutters.map(({ y, error }) => (

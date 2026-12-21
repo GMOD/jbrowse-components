@@ -17,6 +17,7 @@ import { FEATURE_NAME_FIELD } from '@jbrowse/plugin-features'
 import { colorByMenuItems, opacityMenuItem } from '@jbrowse/synteny-core'
 import SwapVertIcon from '@mui/icons-material/SwapVert'
 
+import { laneGenome } from './copyLane.ts'
 import { CLUSTER_FIELD } from './geneColor.ts'
 import { sortAfterDrop } from './laneDrag.ts'
 import {
@@ -29,6 +30,7 @@ import { flipPinOf, placePinOf } from './lanePins.ts'
 import { laneResetLabel } from './laneSelection.ts'
 
 import type { LaneRowsField } from './copyLane.ts'
+import type { Placeless } from './laneHeader.ts'
 import type { LanePin, LanePlacePin } from './lanePins.ts'
 import type { LaneSelectionModel } from './laneSelection.ts'
 import type { Lane } from './laneStack.ts'
@@ -55,6 +57,7 @@ export interface LaneHeaderModel {
   domain: readonly string[]
   setDomain: (domain: string[]) => void
   hideLane: (assemblyName: string) => void
+  placelessOf: (assemblyName: string) => Placeless | undefined
   anchorLocString: string
   holdsAssembly: (assemblyName: string) => boolean
   canReanchor: boolean
@@ -72,6 +75,7 @@ export interface LaneHeaderModel {
   lanesFrozen: boolean
   realignLane: (assemblyName: string) => void
   laneGeneAdapters: ReadonlyMap<string, unknown>
+  laneTakesFallbackGenes: (assemblyName: string) => boolean
   rowColors: ReadonlyMap<string, string>
   laneKey: (assemblyName: string) => string
   openLaneColorDialog: (assemblyName: string) => void
@@ -165,7 +169,7 @@ export function laneHeaderMenuItems(
           },
         ]
       : []),
-    ...(model.laneGeneAdapters.has(name)
+    ...(model.laneGeneAdapters.has(name) || !model.laneTakesFallbackGenes(name)
       ? []
       : [
           {
@@ -179,11 +183,13 @@ export function laneHeaderMenuItems(
 
 /**
  * Move up and Move down, writing `rows.sort`: past the anchor where copy lanes
- * stack it among them, and among the mate lanes below it otherwise
+ * stack it among them, and among the mate lanes below it otherwise. A lane the
+ * window places nothing of stacks at the foot whatever `rows.sort` says
  */
 function laneMoveItems(model: LaneHeaderModel, name: string): MenuItem[] {
-  const order =
+  const order = (
     model.laneField === 'refName' ? model.laneOrder : model.rowAssemblies
+  ).filter(lane => model.placelessOf(lane) === undefined)
   const i = order.indexOf(name)
   const write = (to: number) => {
     model.setDomain(
@@ -491,6 +497,23 @@ function laneSelectionMenuItems(model: MultiWayMenuModel): MenuItem[] {
   ]
 }
 
+/**
+ * The `rows.sort` "Order lanes by structure" writes: the drawn genomes in
+ * structure order, then the entries naming a genome not drawn
+ */
+function structureSort(model: MultiWayMenuModel) {
+  const order = model.laneStructureOrder
+  const placed = new Set(
+    [...order, model.anchorAssemblyName].map(model.laneKey),
+  )
+  return [
+    ...order,
+    ...model.domain.filter(
+      name => !placed.has(model.laneKey(laneGenome(name))),
+    ),
+  ]
+}
+
 export function lanesMenuItem(model: MultiWayMenuModel) {
   const subMenu: MenuItem[] = [
     ...laneSelectionMenuItems(model),
@@ -499,7 +522,7 @@ export function lanesMenuItem(model: MultiWayMenuModel) {
           {
             label: 'Order lanes by structure',
             onClick: () => {
-              model.setDomain([...model.laneStructureOrder])
+              model.setDomain(structureSort(model))
             },
           },
         ]

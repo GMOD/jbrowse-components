@@ -453,8 +453,23 @@ test('the export of a capped stack counts the lanes it leaves out', async () => 
   expect(past).toBeGreaterThan(0)
   const capped = await exported()
   expect(capped).toContain(`${past} more lanes`)
+  const { container } = render(<svg>{await display.renderSvg()}</svg>)
+  const notice = container.querySelector(
+    '[data-testid="multiway-more-lanes"] text',
+  )!
+  expect(display.svgControlsStrip.height).toBeGreaterThan(0)
+  expect(drawnY(notice)).toBeLessThan(exportedHeight(display))
   expect(capped).not.toContain('Choose lanes')
 
   setConf(display, ['rows', 'kept'], mates)
   expect(await exported()).not.toContain('more lanes')
+})
+
+test('the export says that no lane has sequence placed in the window', async () => {
+  const display = createDisplay()
+  await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
+  await when(() => display.svgReady, { timeout: 5000 })
+  const { container } = render(<svg>{await display.renderSvg()}</svg>)
+  expect(display.noLanesNote).toBeDefined()
+  expect(container.textContent).toContain(display.noLanesNote!.text)
 })

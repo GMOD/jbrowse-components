@@ -502,11 +502,39 @@ describe('the lane dialog with copy lanes', () => {
     underFloor: ['{grape}chr4'],
   })
 
-  test('lists a genome as placed where its copies draw', () => {
-    expect(universe.find(l => l.name === 'grape')).toMatchObject({
-      placed: true,
-      drawn: true,
-    })
+  test('offers a genome as its copies, in its place', () => {
+    expect(universe.map(l => l.name)).toEqual(['{grape}chr11', '{grape}chr4'])
+  })
+
+  test('a pick of every copy drawn is its genome, so it holds in another window', () => {
+    const pick = (picked: string[], inForce?: string[]) =>
+      pickedLanes(
+        {
+          picked,
+          offered: ['{grape}chr9', '{grape}chr11', '{cacao}tc1', 'citrus'],
+          inForce,
+          configured: [],
+        },
+        keyOf,
+      )
+    expect(pick(['{grape}chr9', '{grape}chr11', 'citrus'])).toEqual([
+      'grape',
+      'citrus',
+    ])
+    expect(pick(['{grape}chr9', '{cacao}tc1'])).toEqual([
+      '{grape}chr9',
+      'cacao',
+    ])
+    expect(pick(['{cacao}tc1'], ['grape', 'cacao'])).toEqual(['cacao'])
+    expect(
+      pick(
+        ['{grape}chr9', '{grape}chr11'],
+        ['{grape}chr9', '{grape}chr11', '{grape}chr4'],
+      ),
+    ).toEqual(['{grape}chr9', '{grape}chr11', '{grape}chr4'])
+    expect(
+      pick(['{grape}chr9', '{grape}chr11', '{cacao}tc1', 'citrus']),
+    ).toBeUndefined()
   })
 
   test('offers a copy under the floor unticked, and ticking every lane keeps it', () => {
@@ -526,7 +554,7 @@ describe('the lane dialog with copy lanes', () => {
         },
         keyOf,
       ),
-    ).toEqual(['grape', '{grape}chr11', '{grape}chr4'])
+    ).toEqual(['{grape}chr11', '{grape}chr4'])
   })
 })
 
@@ -642,9 +670,7 @@ test('Show every lane counts the lanes an empty choice draws, an unasked lane am
     laneResetLabel({
       configuredLanes: [],
       defaultLaneCount: (count: number) => Math.min(count, 8),
-      laneKey: name => name,
       laneUniverse: [
-        lane('grape', true),
         lane('{grape}chr9', true),
         lane('{grape}chr11', true, true),
         lane('peach', true),
@@ -663,7 +689,6 @@ test('the reset names the capped default where every lane would not fit', () => 
   }))
   const model = {
     configuredLanes: [],
-    laneKey: (name: string) => name,
     laneUniverse: universe,
   }
   expect(

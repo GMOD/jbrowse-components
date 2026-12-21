@@ -210,19 +210,27 @@ export function changesTitle(anchor: string) {
   return `Changes against ${anchor} of ${bpText(SPLIT_AT_GAP_BP)} or more. Not listed: smaller ones, any gap reaching past the window, any gap holding a piece of the other strand, such as an inversion's breakpoints, and any step back to anchor an earlier piece holds, as a copy's.`
 }
 
-/** Clamps, since a live pan can put the frame's `min` below zero. */
+/**
+ * The stretch of its contig a lane shows, a spanned row's inside its span;
+ * undefined where it shows none. Clamps, since a live pan can put the frame's
+ * `min` below zero.
+ */
 export function laneRegion(lane: Pick<Lane, 'frame' | 'canon'>) {
   const { frame } = lane
   if (!frame) {
     return undefined
   }
   const openings = frameOpenings(frame)
-  const start = Math.max(0, Math.round(laneBpOfOpened(openings, frame.min)))
-  return {
-    refName: lane.canon(frame.refName),
-    start,
-    end: Math.max(start + 1, Math.round(laneBpOfOpened(openings, frame.max))),
-  }
+  const { start: lo, end: hi } = frame.span ?? { start: 0, end: Infinity }
+  const start = Math.max(lo, Math.round(laneBpOfOpened(openings, frame.min)))
+  const end = Math.min(hi, Math.round(laneBpOfOpened(openings, frame.max)))
+  return frame.span && start >= end
+    ? undefined
+    : {
+        refName: lane.canon(frame.refName),
+        start,
+        end: Math.max(start + 1, end),
+      }
 }
 
 export function blockLocString(
@@ -368,9 +376,10 @@ export function laneHeaderRows(
     // locstring's own, with `..`
     const loc =
       region && range?.endsWith('Mbp') ? `${region.refName}:${range}` : exact
-    // a copy lane's label names its contig already
     const shownRegion =
-      region && laneOf(lane.assemblyName).refName !== undefined
+      region &&
+      laneOf(lane.assemblyName).refName !== undefined &&
+      lane.label.endsWith(region.refName)
         ? loc?.slice(region.refName.length + 1)
         : loc
     const where = lane.span

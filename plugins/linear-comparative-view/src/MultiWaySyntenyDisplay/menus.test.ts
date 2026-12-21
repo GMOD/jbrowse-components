@@ -74,7 +74,9 @@ function headerModel({
   changes = [],
   colorPins = {},
   laneField = 'assembly',
+  placeless = [],
 }: {
+  placeless?: string[]
   held?: boolean
   pinned?: string
   flipPinned?: string
@@ -135,6 +137,9 @@ function headerModel({
       ['peach', {}],
       ['cacao', {}],
     ]),
+    laneTakesFallbackGenes: () => true,
+    placelessOf: (name: string) =>
+      placeless.includes(name) ? { kind: 'unaligned' as const } : undefined,
     rowColors: new Map(Object.entries(colorPins)),
     laneKey: (name: string) => name,
     openLaneColorDialog: (name: string) => {
@@ -771,4 +776,53 @@ test("a lane menu, the anchor's included, picks the lane's color, and clears a p
     'color peach',
     'set color peach undefined',
   ])
+})
+
+test('a lane the window places nothing of has no move, and the lane above it none past it', () => {
+  const { model } = headerModel({ placeless: ['cacao'] })
+  const disabled = (lane: HeaderLane) =>
+    laneHeaderMenuItems(model, lane).flatMap(item =>
+      'label' in item && `${item.label}`.startsWith('Move ')
+        ? ['disabled' in item && item.disabled]
+        : [],
+    )
+  expect(disabled({ ...peach, assemblyName: 'cacao' })).toEqual([true, true])
+  expect(disabled(peach)).toEqual([true, true])
+})
+
+test('a mate lane whose gene track a crowded stack skipped is not said to have none', () => {
+  const { model } = headerModel()
+  const labels = (laneTakesFallbackGenes: () => boolean) =>
+    laneHeaderMenuItems(
+      { ...model, laneGeneAdapters: new Map(), laneTakesFallbackGenes },
+      peach,
+    ).map(item => ('label' in item ? item.label : undefined))
+  expect(labels(() => true)).toContain('No gene track for this genome')
+  expect(labels(() => false)).not.toContain('No gene track for this genome')
+})
+
+test('Order lanes by structure keeps the pin of a lane it does not draw', () => {
+  const { model, calls } = trackModel({ domain: ['d', 'c', 'grape', 'a'] })
+  const { subMenu } = lanesMenuItem({
+    ...model,
+    laneStructureOrder: ['a', 'b', 'c'],
+  })
+  const item = subMenu.find(
+    entry => 'label' in entry && entry.label === 'Order lanes by structure',
+  )
+  if (item && 'onClick' in item) {
+    item.onClick()
+  }
+  expect(calls).toEqual(['order a,b,c,d'])
+})
+
+test("a spanned lane's region is the part of its span the frame shows", () => {
+  const frame = { ...peach.frame, min: 200, max: 998 }
+  const region = (span: { start: number; end: number }) =>
+    laneRegion({ ...peach, frame: { ...frame, span } })
+  expect(region({ start: 100, end: 300 })).toMatchObject({
+    start: 200,
+    end: 300,
+  })
+  expect(region({ start: 2000, end: 3000 })).toBeUndefined()
 })

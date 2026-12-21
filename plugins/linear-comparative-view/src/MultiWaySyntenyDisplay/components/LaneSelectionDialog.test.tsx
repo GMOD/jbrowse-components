@@ -33,7 +33,6 @@ function renderDialog(drawn?: string[], configuredLanes: string[] = []) {
           laneChoice: drawn ?? [],
           configuredLanes,
           defaultLaneCount: (count: number) => Math.min(count, 8),
-          laneKey: name => name,
           chooseLanes: names => {
             chosen.push(names)
           },
@@ -105,7 +104,6 @@ test('a lane the fetch never asked for is not greyed as placing nothing', () => 
           laneChoice: ['asked'],
           configuredLanes: [],
           defaultLaneCount: (count: number) => Math.min(count, 8),
-          laneKey: name => name,
           chooseLanes: () => {},
           setSelectedLanes: () => {},
         }}

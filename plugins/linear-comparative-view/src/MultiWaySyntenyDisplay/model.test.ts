@@ -3189,7 +3189,6 @@ describe('one lane per copy', () => {
     display.setLaneField('refName')
     expect(display.rowAssemblies).toEqual(['{volvox_random}ctgB'])
     expect(display.laneUniverse.map(l => [l.name, l.placed, l.drawn])).toEqual([
-      ['volvox_random', true, true],
       ['{volvox_random}ctgB', true, true],
       ['{volvox_random}ctgC', true, false],
     ])
@@ -4168,7 +4167,7 @@ describe('a track of more lanes than fit, with no lanes kept', () => {
 })
 
 describe('a capped track of piece lanes', () => {
-  test('the picker ticks the genomes whose pieces draw', () => {
+  test('the picker ticks the pieces drawn, and unticking one leaves it out', () => {
     const haplotypes = Array.from({ length: 20 }, (_, i) => `hap${i}`)
     const { display } = createDisplayWithSession({
       trackAssemblyNames: ['volvox', ...haplotypes],
@@ -4183,11 +4182,12 @@ describe('a capped track of piece lanes', () => {
     const ticked = display.laneUniverse
       .filter(lane => lane.drawn)
       .map(lane => lane.name)
-    const drawn = display.rowAssemblies.length
-    expect(ticked).toEqual([
-      ...haplotypes.slice(0, drawn),
-      ...display.rowAssemblies,
-    ])
+    expect(ticked).toEqual(display.rowAssemblies)
+    const [first, ...rest] = ticked
+    display.chooseLanes(rest)
+    expect(display.laneChoice).toEqual(rest.map(laneGenome))
+    expect(display.rowAssemblies).toEqual(rest)
+    expect(display.rowAssemblies).not.toContain(first)
   })
 })
 
