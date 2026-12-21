@@ -22,7 +22,10 @@ import {
   withLowerBound,
   withUpperBound,
 } from '@jbrowse/core/util/fieldPredicate'
-import { readFor } from '@jbrowse/core/util/installPrerequisiteFetch'
+import {
+  isCurrentRead,
+  readFor,
+} from '@jbrowse/core/util/installPrerequisiteFetch'
 import { DEFAULT_CANONICAL_TRANSCRIPTS } from '@jbrowse/core/util/isoformRank'
 import { writeJexlFilters } from '@jbrowse/core/util/jexlFilters'
 import { runLazyAfterAttach } from '@jbrowse/core/util/lazyAfterAttach'
@@ -54,6 +57,7 @@ import {
   RowHeightMixin,
   TreeSidebarMixin,
   regionCoversColumn,
+  rowFieldValue,
 } from '@jbrowse/tree-sidebar'
 
 import {
@@ -75,6 +79,10 @@ import {
   resolveSampleName,
 } from '../shared/getSources.ts'
 import { CellSolidColorDialog } from '../shared/lazyDialogs.ts'
+import {
+  sortGenotypeClasses,
+  withSiteGenotypes,
+} from '../shared/siteGenotypes.ts'
 import {
   sitesBySpan,
   sortSourcesAroundVariant,
@@ -148,6 +156,11 @@ import type { SimplifiedVariantFeature } from '../VariantRPC/analyzeVariants.ts'
 import type { CellDataResult } from '../VariantRPC/executeVariantCellData.ts'
 import type { VariantRowsField } from '../shared/constants.ts'
 import type {
+  RowSite,
+  SiteGenotypes,
+  SiteGenotypesRead,
+} from '../shared/siteGenotypes.ts'
+import type {
   ProcessedSource,
   Source,
   VariantContextMenuInfo,
@@ -204,10 +217,12 @@ function payloadFactsOf(self: {
   return self.cellData ?? readFor(self, self.payloadFacts)
 }
 
+const NO_SITES: SiteGenotypes = {}
+
 // Warned as the sample list lands rather than from a computed, which would
 // warn per menu render.
 function warnUnknownSampleFields(
-  fields: [setting: string, field: string | undefined][],
+  fields: (readonly [setting: string, field: string | undefined])[],
   sources: Source[],
 ) {
   for (const [setting, field] of fields) {
@@ -392,6 +407,14 @@ export function stateModelFactory(
         sampleWarnings: [] as string[],
         /**
          * #volatile
+         * The genotypes read at `rows.sites`, stamped with the sites and the
+         * adapter config they answer.
+         */
+        siteRead: undefined as
+          | (AdapterRead<SiteGenotypesRead> & { sites: RowSite[] })
+          | undefined,
+        /**
+         * #volatile
          * The fetched per-display data, replaced whole by each fetch.
          */
         cellData: undefined as CellDataResult | undefined,
@@ -461,6 +484,7 @@ export function stateModelFactory(
           },
         }
       })
+      .views(self => variantRowConfigViews(self))
       .views(self => ({
         /**
          * #getter
@@ -504,11 +528,29 @@ export function stateModelFactory(
         },
         /**
          * #getter
-         * The samples the adapter lists, undefined until the current adapter
-         * config's list lands.
+         * The genotypes at each of `rows.sites`, by its `field` and sample,
+         * undefined until every site is read.
+         */
+        get siteGenotypes(): SiteGenotypes | undefined {
+          const { rowSites, siteRead } = self
+          return rowSites.length === 0
+            ? NO_SITES
+            : isCurrentRead(self, siteRead) &&
+                deepEqual(siteRead.sites, rowSites)
+              ? siteRead.value.genotypes
+              : undefined
+        },
+        /**
+         * #getter
+         * The samples the adapter lists, each with its genotype at every one
+         * of `rows.sites`, undefined until the current adapter config's list
+         * and those genotypes land, so no `rows.filter` tests an attribute
+         * still loading.
          */
         get adapterSamples(): Source[] | undefined {
-          return readFor(self, self.sampleListing)
+          const samples = readFor(self, self.sampleListing)
+          const sites = this.siteGenotypes
+          return samples && sites && withSiteGenotypes(samples, sites)
         },
       }))
       .views(self => {
@@ -643,7 +685,6 @@ export function stateModelFactory(
           },
         }
       })
-      .views(self => variantRowConfigViews(self))
       .views(self => variantGenotypesShowViews(self))
       .views(self => variantColorSettingViews(self))
       .views(self => ({
@@ -690,6 +731,9 @@ export function stateModelFactory(
         get liveNotices(): string[] {
           return [
             ...(self.adapterSamples ? self.sampleWarnings : []),
+            ...(self.rowSites.length > 0 && self.siteGenotypes
+              ? (self.siteRead?.value.warnings ?? [])
+              : []),
             ...self.rowNotices,
             ...(self.cellData?.unreadFilterFields ?? []).map(field =>
               self.unreadFilterFieldNotice(field, 'variant'),
@@ -887,11 +931,23 @@ export function stateModelFactory(
             warnHaplotypeNameCollisions([...names])
             warnUnknownSampleFields(
               [
-                ['rows.color', self.rowColorField],
-                ['facet', self.facet?.field],
-              ],
+                ['rows.color', self.rowColorField] as const,
+                ['facet', self.facet?.field] as const,
+              ].filter(([, f]) => !self.rowSites.some(s => s.field === f)),
               sources,
             )
+          },
+          /**
+           * #action
+           * The genotypes read at `sites`, with the notices about the ones no
+           * record answers.
+           */
+          setSiteGenotypes(
+            value: SiteGenotypesRead,
+            sites: RowSite[],
+            adapterConfig: Record<string, unknown>,
+          ) {
+            self.siteRead = { adapterConfig, value, sites }
           },
           /**
            * #action
@@ -1319,6 +1375,67 @@ export function stateModelFactory(
             }
           }
           return sorted !== undefined
+        },
+        /**
+         * #action
+         * Band the rows by their genotype at one record: adds the record to
+         * `rows.sites` and facets by it, the most alt alleles first. The
+         * genotypes come off the payload on screen, so nothing is fetched.
+         * Returns whether the record is loaded.
+         */
+        groupRowsByGenotype(featureId: string) {
+          const { cellData, rowSites, sampleListing } = self
+          const info = self.featureInfoById(featureId)
+          const feature = self.featureById(featureId)
+          if (!cellData || !sampleListing || !info || !feature) {
+            return false
+          }
+          const refName = canonicalizeViewRefName(self, feature.get('refName'))
+          const locus = `${refName}:${feature.get('start') + 1}`
+          const alt = info.alt.join(',')
+          const taken = rowSites.find(s => s.field === info.name)
+          const named =
+            info.name !== '' &&
+            !INTERNAL_SOURCE_KEYS.has(info.name) &&
+            (taken === undefined || taken.locus === locus)
+          const site: RowSite = named
+            ? { field: info.name, locus, alt: '' }
+            : { field: `${locus} ${info.ref}>${alt}`, locus, alt }
+          const sites = [...rowSites.filter(s => s.field !== site.field), site]
+          const genotypes = Object.fromEntries(
+            cellData.sampleNames.flatMap((name, i) => {
+              const code = info.genotypeCodes[i]!
+              return code === 0
+                ? []
+                : [[name, cellData.genotypeDict[code - 1]!]]
+            }),
+          )
+          const held = self.siteGenotypes
+          if (held) {
+            self.setSiteGenotypes(
+              {
+                genotypes: { ...held, [site.field]: genotypes },
+                warnings: self.siteRead?.value.warnings ?? [],
+              },
+              sites,
+              sampleListing.adapterConfig,
+            )
+          }
+          setConf(
+            self,
+            ['rows', 'sites'],
+            sites.map(({ alt, ...rest }) => (alt ? { ...rest, alt } : rest)),
+          )
+          self.facetByField(site.field)
+          self.setFacetSort(
+            sortGenotypeClasses(
+              self.expandedRows.flatMap(row => {
+                const value = rowFieldValue(row, site.field)
+                return value ? [value] : []
+              }),
+            ),
+          )
+          return true
         },
       }))
       .actions(self => ({

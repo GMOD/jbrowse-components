@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`what each row step recomputes, phased 1`] = `
-"initial load              arrange 2 (11 rows)  alias 0  shown 2  stacked 2  drawn 2  dealtValueColors 0  resolvedRowColors 2  FetchVisibleRegions 2, GetVariantSources 1, SettingsInvalidate 1
+"initial load              arrange 2 (11 rows)  alias 0  shown 2  stacked 2  drawn 2  dealtValueColors 0  resolvedRowColors 2  FetchVisibleRegions 2, GetSiteGenotypes 1, GetVariantSources 1, SettingsInvalidate 1
 second region arrival     arrange 0  alias 0  shown 0  stacked 0  drawn 0  dealtValueColors 0  resolvedRowColors 0  -
 pan, no arrival           arrange 0  alias 0  shown 0  stacked 0  drawn 0  dealtValueColors 0  resolvedRowColors 0  ClearBlockingStateOnViewportChange 1
 drag reorder              arrange 1 (7 rows)  alias 7  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 1  -
@@ -14,14 +14,14 @@ reset                     arrange 1 (7 rows)  alias 0  shown 1  stacked 1  drawn
 `;
 
 exports[`what each row step recomputes, phased and banded by population 1`] = `
-"initial load           arrange 2 (11 rows)  alias 0  shown 2  stacked 2  drawn 2  dealtValueColors 0  resolvedRowColors 2  FetchVisibleRegions 2, GetVariantSources 1, SettingsInvalidate 1
+"initial load           arrange 2 (11 rows)  alias 0  shown 2  stacked 2  drawn 2  dealtValueColors 0  resolvedRowColors 2  FetchVisibleRegions 2, GetSiteGenotypes 1, GetVariantSources 1, SettingsInvalidate 1
 second region arrival  arrange 0  alias 0  shown 0  stacked 0  drawn 0  dealtValueColors 0  resolvedRowColors 0  -
 drag reorder           arrange 1 (7 rows)  alias 7  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 1  -
 focus                  arrange 0  alias 13  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 0  FetchVisibleRegions 2, SettingsInvalidate 1"
 `;
 
 exports[`what each row step recomputes, phased and colored by population 1`] = `
-"initial load           arrange 2 (11 rows)  alias 0  shown 2  stacked 2  drawn 2  dealtValueColors 2  resolvedRowColors 2  FetchVisibleRegions 2, GetVariantSources 1, SettingsInvalidate 1
+"initial load           arrange 2 (11 rows)  alias 0  shown 2  stacked 2  drawn 2  dealtValueColors 2  resolvedRowColors 2  FetchVisibleRegions 2, GetSiteGenotypes 1, GetVariantSources 1, SettingsInvalidate 1
 second region arrival  arrange 0  alias 0  shown 0  stacked 0  drawn 0  dealtValueColors 0  resolvedRowColors 0  -
 drag reorder           arrange 1 (7 rows)  alias 7  shown 1  stacked 1  drawn 1  dealtValueColors 1  resolvedRowColors 1  -
 focus                  arrange 0  alias 13  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 0  FetchVisibleRegions 2, SettingsInvalidate 1"

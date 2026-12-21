@@ -1,5 +1,6 @@
 import { setupTreeSidebarAutoruns } from '@jbrowse/tree-sidebar'
 
+import { getSiteGenotypesAutorun } from './getSiteGenotypesAutorun.ts'
 import { getVariantSourcesAutorun } from './getVariantSourcesAutorun.ts'
 
 import type { ReducedModel } from '../shared/clusterModelTypes.ts'
@@ -9,10 +10,12 @@ type Self = IStateTreeNode &
   ReducedModel & {
     sortRowsByGenotypeAt: (refName: string, pos: number) => boolean
   } & Parameters<typeof getVariantSourcesAutorun>[0] &
+  Parameters<typeof getSiteGenotypesAutorun>[0] &
   Parameters<typeof setupTreeSidebarAutoruns>[0]
 
 export function setupVariantDisplayAutoruns(self: Self) {
   getVariantSourcesAutorun(self)
+  getSiteGenotypesAutorun(self)
 
   setupTreeSidebarAutoruns(self, {
     name: 'VariantDisplay',

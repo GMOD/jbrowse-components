@@ -4,13 +4,15 @@ import { rowsWithStepConfigSchema } from '@jbrowse/display-kit/rowsWithStepConfi
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { VARIANT_ROWS_FIELDS } from '../shared/constants.ts'
+import { rowSiteConfigSchema } from './rowSiteConfigSchema.ts'
 
 /**
  * #config VariantRows
  * #category display
  * The variant display's `rows`: one per sample, or with `field:
  * 'haplotype'` one per phased haplotype, with the
- * [RowsWithStep](../rowswithstep) arrangement, axis and row height.
+ * [RowsWithStep](../rowswithstep) arrangement, axis and row height, and
+ * `sites`, the records whose genotypes the rows take as attributes.
  *
  * #example
  * ```js
@@ -59,6 +61,18 @@ export const variantRowsConfigSchema = ConfigurationSchema(
       description:
         "the row attribute drawn after each row's label as quieter text in parentheses: relationship by default, which a pedigreeLocation gives each related sample, as HG02024 (daughter); a row lacking it draws none, and '' turns it off",
     },
+    /**
+     * #slot sites
+     * A list of [RowSite](../rowsite) `{ field, locus }` entries, each a
+     * record whose genotype every row takes as an attribute named `field`,
+     * beside the samples table's columns: `facet` bands the rows by it,
+     * `rows.color` and `rows.annotations` color them by it and `rows.filter`
+     * keeps rows by it. The record is read wherever it sits, so the
+     * grouping holds as the view moves. "Group rows by genotype here" on a
+     * record writes an entry. It names no row, so "Reset row order" and a
+     * write changing `field` keep it.
+     */
+    sites: types.array(rowSiteConfigSchema),
   },
   {
     /**

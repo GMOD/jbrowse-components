@@ -1,3 +1,4 @@
+import { featureInfoOf } from '../../shared/cellData.fixture.ts'
 import { buildRecordHit, buildVariantHit, cellHit } from './buildVariantHit.ts'
 import { getTooltipRows } from './getTooltipRows.ts'
 
@@ -19,6 +20,7 @@ test('a site with no ALT alleles builds a tooltip instead of throwing', () => {
     length: 1,
     insertedBp: 0,
     type: 'remark',
+    failedFilter: '',
     svType: '',
     svAlleles: [],
     altOrder: ['1'],
@@ -50,6 +52,7 @@ describe('a genotype hit', () => {
     length: 1,
     insertedBp: 0,
     type: 'SNV',
+    failedFilter: '',
     svType: '',
     svAlleles: [],
     altOrder: ['1'],
@@ -98,6 +101,7 @@ describe('a cell hit', () => {
     length: 1,
     insertedBp: 42,
     type: 'indel',
+    failedFilter: '',
     svType: '',
     svAlleles: [],
     altOrder: ['1'],
@@ -146,6 +150,7 @@ describe('a records-band hit', () => {
     length: 1,
     insertedBp: 42,
     type: 'SNV',
+    failedFilter: '',
     svType: '',
     svAlleles: [],
     altOrder: ['1'],
@@ -187,4 +192,24 @@ describe('a records-band hit', () => {
       'description',
     ])
   })
+})
+
+test('a failed filter shows on the record and its cells, a pass on neither', () => {
+  const failed = featureInfoOf('v1', { failedFilter: 'ManualLQ' })
+  const cell = { genotype: '0/1', sampleName: 'S0', name: 'S0', insertedBp: 0 }
+  const row = expect.objectContaining({
+    label: 'Failed filter',
+    value: 'ManualLQ',
+  })
+  expect(
+    getTooltipRows(buildVariantHit({ info: failed, ...cell })),
+  ).toContainEqual(row)
+  expect(
+    getTooltipRows(buildRecordHit({ info: failed, featureId: 'v1' })),
+  ).toContainEqual(row)
+  expect(
+    getTooltipRows(buildVariantHit({ info: featureInfoOf('v1'), ...cell })).map(
+      r => r.label,
+    ),
+  ).not.toContain('Failed filter')
 })

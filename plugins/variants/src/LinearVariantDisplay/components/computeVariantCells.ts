@@ -52,6 +52,11 @@ export interface VariantCellData extends CellHueValues {
   featureCategories: Uint16Array
 }
 
+function failedFilterOf(feature: Feature) {
+  const text = [feature.get('FILTER') ?? ''].flat().join(';')
+  return text === 'PASS' || text === '.' ? '' : text
+}
+
 // the per-allele half of `svClassOf`, which named the record's class
 function svAlleles(alts: string[], ref: string, feature: Feature) {
   const info = feature.get('INFO') as Record<string, unknown> | undefined
@@ -193,6 +198,7 @@ export function computeVariantCells({
       length: end - start,
       insertedBp: getInsertedBp(feature),
       type: feature.get('type') ?? '',
+      failedFilter: failedFilterOf(feature),
       svType: typeof svType === 'string' ? svType : '',
       svAlleles: svType ? svAlleles(alt, ref, feature) : [],
       altOrder,

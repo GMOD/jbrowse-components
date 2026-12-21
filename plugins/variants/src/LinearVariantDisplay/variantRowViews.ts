@@ -4,6 +4,7 @@ import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import { colorSnapshotOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { facetSettingOf } from '@jbrowse/display-kit/facetConfigSchema'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { narrowRows } from '@jbrowse/tree-sidebar/narrowRows'
 
 import { cellColorEncodingOf, cellHueField } from '../shared/cellHue.ts'
@@ -16,11 +17,13 @@ import {
   resolveSampleName,
 } from '../shared/getSources.ts'
 import { isSiteField } from '../shared/minorAlleleFrequencyUtils.ts'
+import { withSiteAlleles } from '../shared/siteGenotypes.ts'
 import { DEFAULT_VARIANT_DISPLAY_HEIGHT } from './configSchema.ts'
 import { DEFAULT_ROWS_TRACK_HEIGHT } from './variantTopBands.ts'
 import { withWalkColors } from './walkColors.ts'
 
 import type { VariantRowsField } from '../shared/constants.ts'
+import type { RowSite, SiteGenotypes } from '../shared/siteGenotypes.ts'
 import type { ProcessedSource, Source } from '../shared/types.ts'
 import type { LinearVariantDisplayConfigModel } from './configSchema.ts'
 import type { WalkColors } from './walkColors.ts'
@@ -47,6 +50,23 @@ export function variantRowConfigViews(self: VariantRowConfigHost) {
      */
     get rowsField(): VariantRowsField {
       return getConf(self, ['rows', 'field'])
+    },
+    /**
+     * #getter
+     * The `rows.sites` entries, each slot filled in, one per `field` and
+     * none on a field left empty.
+     */
+    get rowSites(): RowSite[] {
+      const sites = new Map(
+        getSnapshot<Partial<RowSite>[]>(self.configuration.rows.sites).map(
+          ({ field = '', locus = '', alt = '' }) => [
+            field,
+            { field, locus, alt },
+          ],
+        ),
+      )
+      sites.delete('')
+      return [...sites.values()]
     },
     /**
      * #getter
@@ -273,6 +293,7 @@ export interface VariantRowHookHost {
   rowFocus: readonly string[] | undefined
   discoveredRows: ProcessedSource[]
   walkColors: readonly WalkColors[]
+  siteGenotypes: SiteGenotypes | undefined
 }
 
 /**
@@ -328,16 +349,20 @@ export function variantRowHookViews(self: VariantRowHookHost) {
      * #method
      * `TreeSidebarMixin`'s hook: phased mode draws a row per haplotype,
      * once `samplePloidy` lands or the order names them. A row with no
-     * color of its own takes its haplotype walk's in `walkColors`.
+     * color of its own takes its haplotype walk's in `walkColors`, and a
+     * haplotype row its own allele at each of `rows.sites`.
      */
     expandRows(rows: ProcessedSource[]): ProcessedSource[] {
       return withWalkColors(
         self.rowsField === 'haplotype'
-          ? expandPhasedRows({
-              rows,
-              ploidy: self.samplePloidy,
-              domain: self.rowSort,
-            })
+          ? withSiteAlleles(
+              expandPhasedRows({
+                rows,
+                ploidy: self.samplePloidy,
+                domain: self.rowSort,
+              }),
+              self.siteGenotypes ?? {},
+            )
           : rows,
         self.walkColors,
       )

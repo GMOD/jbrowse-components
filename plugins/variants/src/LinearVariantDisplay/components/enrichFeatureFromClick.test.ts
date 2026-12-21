@@ -22,6 +22,7 @@ const featureInfo: VariantFeatureInfo = {
   length: 1,
   insertedBp: 0,
   type: 'breakend',
+  failedFilter: '',
   svType: '',
   svAlleles: [],
   altOrder: ['1'],

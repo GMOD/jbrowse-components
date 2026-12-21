@@ -43,6 +43,7 @@ import {
 import MenuOpenIcon from '@mui/icons-material/MenuOpen'
 import SplitscreenIcon from '@mui/icons-material/Splitscreen'
 import ViewQuiltIcon from '@mui/icons-material/ViewQuilt'
+import WorkspacesIcon from '@mui/icons-material/Workspaces'
 
 import { breakendSplitViewMenuItem } from '../shared/breakendSplitViewMenuItem.ts'
 import { PHASE_SET_FIELD } from '../shared/getPhasedColor.ts'
@@ -568,7 +569,16 @@ export function variantContextMenuItems(
                   self.sortByGenotype(feat.id())
                 },
               }),
-              // the undo for the item above, in the menu it was invoked from —
+              {
+                label: 'Group rows by genotype here',
+                icon: WorkspacesIcon,
+                disabled: self.arrangedRows.length < 2,
+                disabledHelpText: 'Needs at least two rows to group',
+                onClick: () => {
+                  self.groupRowsByGenotype(feat.id())
+                },
+              },
+              // the undo for the sort above, in the menu it was invoked from —
               // the same item the track menu spreads, so it must not read as
               // two actions
               ...resetRowOrderMenuItems(self),

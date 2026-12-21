@@ -54,6 +54,8 @@ interface VariantFeatureBase {
   // Carried through so a feature clicked from the variant display opens the
   // widget with its SV / breakend navigation panels, which key off `type`.
   type: string
+  // The filters the record failed, '' for one that passed or was not filtered
+  failedFilter: string
   // The record's structural-variant class (`svClassOf`, read as the
   // `svType` field), '' for an SNV or small indel: what the records band
   // draws and colors by.

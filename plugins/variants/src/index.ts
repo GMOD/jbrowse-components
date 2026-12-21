@@ -12,6 +12,7 @@ import VariantFeatureWidgetF from './VariantFeatureWidget/index.ts'
 import { MultiSampleVariantClusterGenotypeMatrix } from './VariantRPC/MultiSampleVariantClusterGenotypeMatrix.ts'
 import { MultiSampleVariantGetCellData } from './VariantRPC/MultiSampleVariantGetCellData.ts'
 import { MultiSampleVariantGetGenotypeMatrix } from './VariantRPC/MultiSampleVariantGetGenotypeMatrix.ts'
+import { MultiSampleVariantGetSiteGenotypes } from './VariantRPC/MultiSampleVariantGetSiteGenotypes.ts'
 import { MultiSampleVariantGetSources } from './VariantRPC/MultiSampleVariantGetSources.ts'
 import VariantTrackF from './VariantTrack/index.ts'
 import VcfAdapterF from './VcfAdapter/index.ts'
@@ -58,6 +59,9 @@ export default class VariantsPlugin extends Plugin {
 
     pluginManager.addRpcMethod(
       () => new MultiSampleVariantGetSources(pluginManager),
+    )
+    pluginManager.addRpcMethod(
+      () => new MultiSampleVariantGetSiteGenotypes(pluginManager),
     )
     pluginManager.addRpcMethod(
       () => new MultiSampleVariantGetGenotypeMatrix(pluginManager),

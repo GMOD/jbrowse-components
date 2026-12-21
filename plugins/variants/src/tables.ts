@@ -94,10 +94,16 @@ import VcfAdapterF from './VcfAdapter/index.ts'
 import VcfTabixAdapterF from './VcfTabixAdapter/index.ts'
 import { buildSampleIndex, decodeGenotype } from './shared/genotypeCodec.ts'
 import { hasSampleCount } from './shared/hasProcessGenotypes.ts'
+import {
+  placeSites,
+  readSiteGenotypes,
+  withSiteGenotypes,
+} from './shared/siteGenotypes.ts'
 
 import type { RecordsView } from './LinearVariantDisplay/recordsBandViews.ts'
 import type { WalkColors } from './LinearVariantDisplay/walkColors.ts'
 import type { CellDataResult } from './VariantRPC/executeVariantCellData.ts'
+import type { SiteGenotypes } from './shared/siteGenotypes.ts'
 import type { ProcessedSource, Source } from './shared/types.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
@@ -118,17 +124,20 @@ const base = types
   .volatile(
     (): {
       adapterSamples: Source[] | undefined
+      siteGenotypes: SiteGenotypes
       keyWindows: readonly KeyWindow[]
       cellData: CellDataResult | undefined
     } => ({
       adapterSamples: undefined,
+      siteGenotypes: {},
       keyWindows: [],
       cellData: undefined,
     }),
   )
   .actions(self => ({
-    setAdapterSamples(samples: Source[]) {
-      self.adapterSamples = samples
+    setAdapterSamples(samples: Source[], sites: SiteGenotypes) {
+      self.adapterSamples = withSiteGenotypes(samples, sites)
+      self.siteGenotypes = sites
     },
     setKeyWindows(windows: readonly KeyWindow[]) {
       self.keyWindows = windows
@@ -392,7 +401,17 @@ async function fetchCellPayload(
     what,
   })
   const listing = await listSamples(adapter, fetchRegions)
-  host.setAdapterSamples(listing.sources)
+  const placed = placeSites(
+    runInAction(() => host.rowSites),
+    fetchRegions[0]?.assemblyName ?? '',
+  )
+  const { genotypes, warnings } = await readSiteGenotypes(
+    adapter,
+    placed.sites,
+    placed.regions,
+    {},
+  )
+  host.setAdapterSamples(listing.sources, genotypes)
   host.setKeyWindows(keyWindowsOf(regionBlocks(regions)))
   const result = ungatedResult(
     await variantCellData({
@@ -409,7 +428,15 @@ async function fetchCellPayload(
     'MultiSampleVariantGetCellData',
   )
   host.setCellData(result.value)
-  return { adapter, fetchRegions, listing, result }
+  return {
+    adapter,
+    fetchRegions,
+    listing: {
+      ...listing,
+      warnings: [...listing.warnings, ...placed.warnings, ...warnings],
+    },
+    result,
+  }
 }
 
 /**

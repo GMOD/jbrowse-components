@@ -217,6 +217,38 @@ facets a cohort's rows by clinical annotation.
 **Group by** and the **Samples** entries under **Color by** in the track menu
 change the grouping and colors after the track is open.
 
+## Grouping samples by their genotype at one variant
+
+Right-click a variant and pick **Group rows by genotype here** to band the rows
+by the genotype each sample has at it, the most alt alleles first. The bands
+hold as you pan away, so you can compare the samples carrying a deletion with
+the rest at any other locus. With per-haplotype rows, each haplotype is banded
+by its own allele. **Group by → None** in the track menu removes the bands.
+
+The variant becomes a sample attribute, listed by its ID under **Group by** and
+**Color by** next to the columns of a samples TSV. In a config,
+[`rows.sites`](/docs/config/variantrows/#slot-sites) names the variant by its
+position, and any setting that takes an attribute can use it:
+
+```json addtrack loc=chr1:25,200,000-25,400,000
+{
+  "type": "VariantTrack",
+  "trackId": "kgp_sv_by_rhd",
+  "name": "1KGP SV calls, grouped by the RHD deletion",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "VcfTabixAdapter",
+    "uri": "https://jbrowse.org/demos/1000g/1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf.gz"
+  },
+  "displayDefaults": {
+    "rows": {
+      "sites": [{ "field": "HGSV_1821", "locus": "chr1:25,265,081" }]
+    },
+    "facet": { "field": "HGSV_1821", "sort": ["1/1", "0/1", "0/0"] }
+  }
+}
+```
+
 ## Families and pedigrees
 
 A VCF adapter's

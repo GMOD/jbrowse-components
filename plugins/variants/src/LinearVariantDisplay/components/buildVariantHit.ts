@@ -21,6 +21,7 @@ export interface VariantTooltipFields {
   description: string
   length: string
   insertion: string
+  failedFilter: string
   sampleName: string
   name: string
   featureId: string
@@ -80,6 +81,7 @@ export function buildVariantHit({
     // insertion) cannot say. Empty for everything else, which getTooltipRows
     // drops.
     insertion: insertedBp > 0 ? `${insertedBp}bp` : '',
+    failedFilter: info.failedFilter,
     sampleName,
     name,
     featureId: info.featureId,
@@ -167,6 +169,7 @@ export function buildRecordHit({
     description: info.description,
     length: spanText(info.length),
     insertion: info.insertedBp > 0 ? `${info.insertedBp}bp` : '',
+    failedFilter: info.failedFilter,
     carriers: carriers ? carrierSummary(carriers) : '',
     pile: pileSize === undefined ? '' : `one of ${pileSize}`,
     featureId,
