@@ -3,6 +3,7 @@ import {
   clipAt,
   flagsOf,
   interchromOf,
+  namesTrimmedPiece,
   pairFieldEntry,
   primaryOf,
   resolveReadGroup,
@@ -163,7 +164,8 @@ function saSegments(
 }
 
 // The read's complete segment chain: every fetched segment plus any segment
-// named only in a sibling's SA tag, deduplicated by `segLocusKey` and sorted
+// named only in a sibling's SA tag, deduplicated by `segLocusKey`, or by
+// `namesTrimmedPiece` for a fetched record cut down after alignment, and sorted
 // into read order by clip at start of read. What every consumer of a chain owes
 // is in `plugins/alignments/src/CLAUDE.md`. `entries` arrives deduped and
 // without secondaries (`resolveReadGroup`). Takes only the normalizer: the SA
@@ -175,13 +177,30 @@ export function unpairedReadChain(
   const byPos = new Map<string, SegAln>()
   // On-screen segments first, so a segment also named by an SA tag keeps its
   // fetched record.
-  for (const seg of [
-    ...entries.map(entrySeg),
-    ...entries.flatMap(e => saSegments(e, canonicalRefName)),
-  ]) {
+  for (const seg of entries.map(entrySeg)) {
     const key = segLocusKey(seg)
     if (!byPos.has(key)) {
       byPos.set(key, seg)
+    }
+  }
+  for (const seg of entries.flatMap(e => saSegments(e, canonicalRefName))) {
+    const key = segLocusKey(seg)
+    if (!byPos.has(key)) {
+      // A fetched record trimmed after alignment is the piece its siblings'
+      // SA entries still describe whole: it keeps its place on screen and
+      // takes the entry's extent, so its junctions land where the read's do.
+      const trimmed = [...byPos.values()].find(
+        f =>
+          f.onScreen && f.refName === seg.refName && namesTrimmedPiece(seg, f),
+      )
+      if (trimmed) {
+        trimmed.start = seg.start
+        trimmed.end = seg.end
+        trimmed.clipAtStart = seg.clipAtStart
+        trimmed.alignedBases = seg.alignedBases
+      } else {
+        byPos.set(key, seg)
+      }
     }
   }
   return [...byPos.values()].sort((a, b) => a.clipAtStart - b.clipAtStart)

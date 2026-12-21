@@ -1,4 +1,8 @@
-import { readNameAt, splitJunctionKind } from '@jbrowse/alignments-core'
+import {
+  nestsAlongRead,
+  readNameAt,
+  splitJunctionKind,
+} from '@jbrowse/alignments-core'
 import {
   SAM_FLAG_FIRST_IN_PAIR,
   SAM_FLAG_SECOND_IN_PAIR,
@@ -43,15 +47,15 @@ function digitsAt(s: string, from: number, to: number) {
 }
 
 /**
- * Called once per join; `predecessorClip` is the read-order predecessor's
- * clip at the start of the read for the join into this segment, -1 for the
- * join out of it.
+ * Called once per join; `predecessor` is the read-order predecessor as this
+ * segment's SA tag names it, for the join into this segment, and undefined
+ * for the join out of it.
  */
 type Visit = (
   start: number,
   end: number,
   split: ArcSplitCategory,
-  predecessorClip: number,
+  predecessor: SplitPiece | undefined,
 ) => void
 
 /** One piece of a split read: its span, strand and place along the read. */
@@ -90,7 +94,7 @@ export function splitJoin(a: SplitPiece, b: SplitPiece) {
 function visitJoin(
   a: SplitPiece,
   b: SplitPiece,
-  predecessorClip: number,
+  predecessor: SplitPiece | undefined,
   visit: Visit,
 ) {
   const join = splitJoin(a, b)
@@ -99,7 +103,7 @@ function visitJoin(
       Math.min(join.bp1, join.bp2),
       Math.max(join.bp1, join.bp2),
       join.category,
-      predecessorClip,
+      predecessor,
     )
   }
 }
@@ -108,8 +112,7 @@ function visitJoin(
  * Called once per join with a piece on another reference: this segment's
  * breakend and the way its foot runs along the genome, the partner piece's
  * refName as the SA tag spells it, its breakend and its foot's way, and the
- * predecessor's clip as for {@link Visit}. A foot lies over the arm the join
- * keeps.
+ * predecessor as for {@link Visit}. A foot lies over the arm the join keeps.
  */
 type CrossVisit = (
   bp: number,
@@ -117,7 +120,7 @@ type CrossVisit = (
   partnerRefName: AdapterRefName,
   partnerBp: number,
   partnerFoot: number,
-  predecessorClip: number,
+  predecessor: SplitPiece | undefined,
 ) => void
 
 /**
@@ -255,7 +258,7 @@ export function forEachSplitJunction(
   )
   const { before, after } = near
   if (before?.here) {
-    visitJoin(before, segment, before.clip, visit)
+    visitJoin(before, segment, before, visit)
   } else if (before && visitCross && before.placed && segment.placed) {
     const join = crossJoin(before, segment)
     if (join) {
@@ -265,16 +268,23 @@ export function forEachSplitJunction(
         before.refName,
         join.bp1,
         join.foot1,
-        before.clip,
+        before,
       )
     }
   }
   if (after?.here) {
-    visitJoin(segment, after, -1, visit)
+    visitJoin(segment, after, undefined, visit)
   } else if (after && visitCross && after.placed && segment.placed) {
     const join = crossJoin(segment, after)
     if (join) {
-      visitCross(join.bp1, join.foot1, after.refName, join.bp2, join.foot2, -1)
+      visitCross(
+        join.bp1,
+        join.foot1,
+        after.refName,
+        join.bp2,
+        join.foot2,
+        undefined,
+      )
     }
   }
 }
@@ -319,8 +329,18 @@ export function mateOf(flags: number) {
   )
 }
 
-/** The split segments one fetch holds, by QNAME: `clip * 4 + mate` each. */
-export type FetchedSegments = ReadonlyMap<string, readonly number[]>
+/**
+ * A split segment one fetch holds: its clip at the start of the read, the read
+ * bases it aligns, and its mate (`mateOf`).
+ */
+export interface FetchedSegment {
+  clipAtStart: number
+  alignedBases: number
+  mate: number
+}
+
+/** The split segments one fetch holds, by QNAME. */
+export type FetchedSegments = ReadonlyMap<string, readonly FetchedSegment[]>
 
 /**
  * Every split segment in one region's fetch, across all its groups, so each
@@ -328,15 +348,24 @@ export type FetchedSegments = ReadonlyMap<string, readonly number[]>
  * region never fetched.
  */
 export function fetchedSplitSegments(groups: Iterable<SplitRecords>) {
-  const out = new Map<string, number[]>()
-  for (const { features, suppAlignments, clipAtStart, readNames } of groups) {
+  const out = new Map<string, FetchedSegment[]>()
+  for (const {
+    features,
+    suppAlignments,
+    clipAtStart,
+    alignedBases,
+    readNames,
+  } of groups) {
     if (suppAlignments) {
       for (let i = 0; i < features.length; i++) {
         const { flags } = features[i]!
         const name = suppAlignments[i] ? readNameAt(readNames, i) : ''
         if (name && !(flags & SAM_FLAG_SECONDARY)) {
-          const segment = clipAtStart[i]! * 4 + mateOf(flags)
-          getOrCreate(out, name, () => []).push(segment)
+          getOrCreate(out, name, () => []).push({
+            clipAtStart: clipAtStart[i]!,
+            alignedBases: alignedBases[i]!,
+            mate: mateOf(flags),
+          })
         }
       }
     }
@@ -377,11 +406,25 @@ export function computeSplitJunctions({
   let mate = 0
   const here = adapterRefName(refName)
   const isHere = (name: AdapterRefName) => name === here
-  const countsHere = (predecessorClip: number) =>
-    predecessorClip === -1 ||
-    !fetched
+  // The predecessor is fetched when a segment of this mate sits at its clip,
+  // or within its read bases: a record trimmed after alignment keeps a clip of
+  // its own while the SA tag still names it whole.
+  const countsHere = (predecessor: SplitPiece | undefined) => {
+    if (!predecessor) {
+      return true
+    }
+    const piece = {
+      clipAtStart: predecessor.clip,
+      alignedBases: predecessor.alignedBases,
+    }
+    return !fetched
       .get(readNameAt(readNames, record))
-      ?.includes(predecessorClip * 4 + mate)
+      ?.some(
+        s =>
+          s.mate === mate &&
+          (s.clipAtStart === predecessor.clip || nestsAlongRead(piece, s)),
+      )
+  }
   const add = (junction: Omit<SplitJunction, 'n'>) => {
     const list = getOrCreate(byStart, junction.start, () => [])
     const j = list.find(
@@ -400,8 +443,8 @@ export function computeSplitJunctions({
       out.push(counted)
     }
   }
-  const visit: Visit = (start, end, split, predecessorClip) => {
-    if (split !== 'splitInsertion' && countsHere(predecessorClip)) {
+  const visit: Visit = (start, end, split, predecessor) => {
+    if (split !== 'splitInsertion' && countsHere(predecessor)) {
       add({
         start,
         end,
@@ -418,9 +461,9 @@ export function computeSplitJunctions({
     partnerRefName,
     partnerBp,
     partnerFoot,
-    predecessorClip,
+    predecessor,
   ) => {
-    if (countsHere(predecessorClip)) {
+    if (countsHere(predecessor)) {
       add({
         start: bp,
         end: partnerBp,

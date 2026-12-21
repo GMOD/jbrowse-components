@@ -108,6 +108,63 @@ export function readGapBetween(e1: MinEntry, e2: MinEntry) {
   return clipAt(e2) - (clipAt(e1) + alignedBasesAt(e1))
 }
 
+/**
+ * One piece of a read: its reference span, strand, and the read bases it
+ * aligns, placed along the read by its clip at the start of the read.
+ */
+export interface ReadPiece {
+  start: number
+  end: number
+  strand: number
+  clipAtStart: number
+  alignedBases: number
+}
+
+/**
+ * Whether an SA entry names this fetched record although the two disagree: on
+ * one strand, the record's reference span and read bases lying inside the
+ * entry's. A record cut down after alignment (a clip trimmed to a window, its
+ * cut ends hard-clipped) keeps siblings whose SA tags still describe it whole,
+ * so its locus key matches nothing. Two pieces of one read never nest along
+ * the read, the passes of a circle included, so nesting is the same piece.
+ * A record with no aligned-base count has no read end to test and never nests.
+ */
+export function namesTrimmedPiece(entry: ReadPiece, record: ReadPiece) {
+  return (
+    entry.strand === record.strand &&
+    entry.start <= record.start &&
+    record.end <= entry.end &&
+    nestsAlongRead(entry, record)
+  )
+}
+
+/**
+ * Whether a record's read bases lie inside a piece's, the test
+ * {@link namesTrimmedPiece} makes along the read, for a caller that holds no
+ * reference span.
+ */
+export function nestsAlongRead(
+  piece: Pick<ReadPiece, 'clipAtStart' | 'alignedBases'>,
+  record: Pick<ReadPiece, 'clipAtStart' | 'alignedBases'>,
+) {
+  return (
+    record.alignedBases > 0 &&
+    piece.clipAtStart <= record.clipAtStart &&
+    record.clipAtStart + record.alignedBases <=
+      piece.clipAtStart + piece.alignedBases
+  )
+}
+
+/** The `ReadPiece` a fetched entry is. */
+export function pieceOf(e: MinEntry): ReadPiece {
+  return {
+    ...spanOf(e),
+    strand: strandOf(e),
+    clipAtStart: clipAt(e),
+    alignedBases: alignedBasesAt(e),
+  }
+}
+
 // Not exported: only `dedupeByReadId` below wants it. The KEY, not the id
 // string — this is identity within one fetch, which is exactly what a key is.
 function readKeyOfEntry(e: MinEntry) {
@@ -249,9 +306,22 @@ function hiddenSegments<E extends MinEntry>(
       }
     }
   }
+  const fetched = ordered.map(pieceOf)
   return (
     featurizeSAEntries([...candidates.values()], '', undefined, undefined)
       .filter(sa => Number.isFinite(sa.start) && sa.end > sa.start)
+      // An entry naming a fetched record that was trimmed after alignment
+      // carries a clip of its own, but is no hidden piece.
+      .filter(sa => {
+        const entry = {
+          start: sa.start,
+          end: sa.end,
+          strand: sa.strand,
+          clipAtStart: sa.mate.start,
+          alignedBases: sa.mate.end - sa.mate.start,
+        }
+        return !fetched.some(record => namesTrimmedPiece(entry, record))
+      })
       .map(sa => {
         const refName = canonicalRefName(adapterRefName(sa.refName))
         return {

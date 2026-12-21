@@ -90,6 +90,8 @@ export {
   flagsOf,
   interchromOf,
   isAbnormalConnection,
+  namesTrimmedPiece,
+  nestsAlongRead,
   pairFieldEntry,
   primaryOf,
   readGapBetween,
@@ -104,6 +106,7 @@ export type {
   ConnectionReadArrays,
   HiddenSegment,
   ReadConnection,
+  ReadPiece,
 } from './readGroupConnections.ts'
 export type {
   PairDirection,

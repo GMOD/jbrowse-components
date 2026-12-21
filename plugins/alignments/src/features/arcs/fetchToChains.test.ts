@@ -70,6 +70,7 @@ function fetchResult(features: Feature[]) {
     ...buildReadNameBlock(features),
     readSuppAlignments: extracted.suppAlignments,
     readClipAtStart: new Uint32Array(extracted.clipAtStart),
+    readAlignedBases: new Uint32Array(extracted.alignedBases),
   })
 }
 
@@ -118,6 +119,48 @@ test('a read circling one locus keeps the junction between its passes', () => {
     ['chr1', 'chr1'],
     ['chr1', 'chr1'],
   ])
+})
+
+// A read that folds back on chr1: forward over 1000-1100, then reverse over
+// 1150-1250. Its forward record is fetched cut to its last 50 bases, as a clip
+// trimmed to a window leaves it, while the reverse record's SA tag still names
+// it whole. Unmatched, the two descriptions became two pieces, and the read
+// joined itself in a duplication-type junction to the cut edge.
+function foldBackRead(name: string, trimmed: boolean) {
+  return [
+    new SimpleFeature({
+      uniqueId: `${name}/fwd`,
+      name,
+      refName: 'chr1',
+      start: trimmed ? 1050 : 1000,
+      end: 1100,
+      strand: 1,
+      CIGAR: trimmed ? '50H50M100H' : '100M100S',
+      flags: 0,
+      tags: { SA: 'chr1,1151,-,100M100S,60,0;' },
+    }),
+    new SimpleFeature({
+      uniqueId: `${name}/rev`,
+      name,
+      refName: 'chr1',
+      start: 1150,
+      end: 1250,
+      strand: -1,
+      CIGAR: '100M100S',
+      flags: 2048 | 16,
+      tags: { SA: 'chr1,1001,+,100M100S,60,0;' },
+    }),
+  ]
+}
+
+test('a record trimmed after alignment chains as the piece its SA twin names', () => {
+  const arcsOf = (trimmed: boolean) =>
+    splitArcs(
+      [new Map([[0, fetchResult(foldBackRead('r1', trimmed))]])],
+      regions,
+    ).map(a => [a.p1Bp, a.p2Bp])
+  expect(arcsOf(true)).toEqual([[1100, 1250]])
+  expect(arcsOf(true)).toEqual(arcsOf(false))
 })
 
 // Both mates share a QNAME, so they land in one bucket; chained together, read2

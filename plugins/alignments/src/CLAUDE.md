@@ -34,6 +34,11 @@ Every join of records into a read (`unpairedReadChain`, `splitJunctions`,
   `normalize`).
 - **Key a segment on locus and read position** (`segLocusKey`), on the true
   unclipped start; locus alone folds the passes of a circle or tandem repeat.
+- **A record trimmed after alignment is still the piece its siblings' SA entries
+  name whole**: an entry whose read bases (and span, where known) nest the
+  record's is that record (`namesTrimmedPiece`, `nestsAlongRead`). Keyed
+  exactly, a clip cut to a window chained each read to itself and counted its
+  junctions twice.
 - **A segment no region fetched still exists.** A connector draws the junction
   and names what it skipped (`hiddenSegmentsBetween`); an aggregate emits
   nothing. Joining the fetched pieces drew a false inversion.

@@ -24,6 +24,8 @@ interface ReadSpec {
   end: number
   strand: 1 | -1
   clipAtStart?: number
+  // The read bases it aligns; 0, as for a record with no SA tag, when left out
+  alignedBases?: number
   // This segment's own SA tag records — what the read says about the segments
   // that are not this one, whether or not any region fetched them.
   sa?: string[]
@@ -49,6 +51,7 @@ function entries(specs: ReadSpec[], region = 0): Entry[] {
     // optional, so the base leaves it out — this suite is about read-order
     // sorting, which is the one thing it decides
     readClipAtStart: new Uint32Array(specs.map(s => s.clipAtStart ?? 0)),
+    readAlignedBases: new Uint32Array(specs.map(s => s.alignedBases ?? 0)),
     readSuppAlignments: specs.map(s => s.sa?.join(';') ?? ''),
     readKeys: specs.map(s => s.id),
     ...namesToBlock(specs.map(() => 'readA')),
@@ -281,6 +284,39 @@ describe('a junction over segments no region fetched', () => {
     ).toEqual([
       [{ refName: 'ctgA', start: 500, end: 700, loc: 'ctgA:501-700' }],
     ])
+  })
+
+  // The middle segment fetched, but cut to its last 100 bases after alignment
+  // (a clip trimmed to a window), so the first segment's tag still names it
+  // whole, at a clip of its own between the two fetched ones.
+  test('a fetched segment trimmed after alignment is not hidden behind itself', () => {
+    const trimmed = entries([
+      {
+        id: 'a',
+        flags: 0,
+        start: 100,
+        end: 200,
+        strand: 1,
+        clipAtStart: 0,
+        alignedBases: 100,
+        sa: ['ctgA,501,+,100S200M100S,60,0', 'ctgA,1001,+,300S100M,60,0'],
+      },
+      {
+        id: 'b',
+        flags: SAM_FLAG_SUPPLEMENTARY,
+        start: 600,
+        end: 700,
+        strand: 1,
+        clipAtStart: 200,
+        alignedBases: 100,
+        sa: ['ctgA,101,+,100M300S,60,0', 'ctgA,1001,+,300S100M,60,0'],
+      },
+    ])
+    expect(
+      readGroupConnections(trimmed, canonical).map(
+        c => c.hiddenSegmentsBetween,
+      ),
+    ).toEqual([undefined])
   })
 
   test('says nothing without the normalizer that turns the walk on', () => {

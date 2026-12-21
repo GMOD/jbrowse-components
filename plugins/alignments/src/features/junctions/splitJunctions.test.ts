@@ -287,6 +287,35 @@ test('a primary and its supplementary count the read once, together or apart', (
   expect(count('chr11', [HIPK3_PRIMARY])).toEqual(expected)
 })
 
+// A read folding back on chr1, its forward record fetched cut to its last 50
+// bases as a clip trimmed to a window leaves it, while the reverse record's SA
+// tag still names it whole. Matched by clip alone, the reverse record found no
+// fetched predecessor and counted the junction a second time.
+test('a record trimmed after alignment still counts its read once', () => {
+  const foldBack = (trimmed: boolean): Rec[] => [
+    {
+      name: 'r',
+      start: trimmed ? 1050 : 1000,
+      end: 1100,
+      strand: 1,
+      clip: trimmed ? 50 : 0,
+      sa: 'chr1,1151,-,100M100S,60,0;',
+    },
+    {
+      name: 'r',
+      start: 1150,
+      end: 1250,
+      strand: -1,
+      clip: 100,
+      flags: SAM_FLAG_SUPPLEMENTARY,
+      sa: 'chr1,1001,+,100M100S,60,0;',
+    },
+  ]
+  const expected = [junction(1100, 1250, 'splitInvLL')]
+  expect(count('chr1', foldBack(false))).toEqual(expected)
+  expect(count('chr1', foldBack(true))).toEqual(expected)
+})
+
 test('a junction lands in the group holding its earlier segment', () => {
   const fetch = [HIPK3_PRIMARY, HIPK3_SUPPLEMENTARY]
   expect(count('chr11', [HIPK3_SUPPLEMENTARY], fetch)).toEqual([
