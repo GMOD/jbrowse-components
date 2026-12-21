@@ -15,11 +15,10 @@ import {
 import { getNiceDomain, resolveSymlogConstant } from '@jbrowse/wiggle-core'
 
 import { regionKey } from './laneFetch.ts'
-import { frameSegments } from './layoutMultiWay.ts'
 
 import type { HeldLane, LaneFetchSpec, LaneWindow } from './laneFetch.ts'
 import type { Lane } from './laneStack.ts'
-import type { FetchRegion, Span } from './layoutMultiWay.ts'
+import type { FetchRegion, LaneSegment } from './layoutMultiWay.ts'
 import type { LaneTrackLayer, MultiWayCell } from './multiwayRenderTypes.ts'
 import type { AnyTrackConfig } from '@jbrowse/core/configuration'
 import type {
@@ -228,27 +227,23 @@ export interface LaneTrackPlacement {
   row: number
   top: number
   height: number
-  segments: { start: number; end: number; px: Span }[]
+  segments: LaneSegment[]
 }
 
 export interface LaneTrackPlacementInputs {
   lanes: readonly Lane[]
   heights: readonly number[]
   held: ReadonlyMap<string, HeldLaneTrack>
-  axisSpanOf: (refName: string, start: number, end: number) => Span | undefined
-  canvasWidth: number
 }
 
 /**
- * Each payload's region placed in its lane's own frame; a payload whose lane
- * or contig no longer draws is left out.
+ * Each payload's region placed on its lane; a payload whose lane or contig no
+ * longer draws is left out.
  */
 export function laneTrackPlacementsOf({
   lanes,
   heights,
   held: heldByLane,
-  axisSpanOf,
-  canvasWidth,
 }: LaneTrackPlacementInputs) {
   const rowOf = new Map(lanes.map((lane, row) => [lane.assemblyName, row]))
   const out: LaneTrackPlacement[] = []
@@ -260,15 +255,7 @@ export function laneTrackPlacementsOf({
       continue
     }
     const { refName, start, end } = held.region
-    const anchorPx =
-      lane.isAnchor && axisSpanOf(lane.canon(refName), start, end)
-    const segments = anchorPx
-      ? [{ start, end, px: anchorPx }]
-      : !lane.isAnchor &&
-          lane.frame &&
-          lane.canon(lane.frame.refName) === lane.canon(refName)
-        ? frameSegments(lane.frame, start, end, canvasWidth)
-        : []
+    const segments = lane.segmentsOf(refName, start, end)
     if (segments.length) {
       out.push({
         specLane,
@@ -452,7 +439,7 @@ export function laneTrackCellsOf(inputs: LaneTrackDrawInputs) {
 
 /** The bp of a piece that lies inside `[lo, hi]` stack px, if any does. */
 export function visibleBpOf(
-  { start, end, px }: LaneTrackPlacement['segments'][number],
+  { start, end, px }: LaneSegment,
   [lo, hi]: readonly [number, number],
 ) {
   const [a, b] = px

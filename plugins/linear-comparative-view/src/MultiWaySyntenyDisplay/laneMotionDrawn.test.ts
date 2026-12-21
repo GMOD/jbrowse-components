@@ -448,7 +448,7 @@ test('a ribbon too thin to read is kept, for the frame and for a move that start
           ['cacao', cacao],
         ]),
         axisSpanOf: () => undefined,
-        axisSpansOf: () => [],
+        axisSegmentsOf: () => [],
         anchorRegionSpans: [],
         anchorBpPerPx: 1,
         contigOf: () => undefined,

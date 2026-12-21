@@ -9,6 +9,7 @@ import { renderToString } from 'react-dom/server'
 
 import { NO_OPS } from './alignmentOps.ts'
 import { SvgLaneHeaders } from './components/SvgLaneHeaders.tsx'
+import { laneTrackSpecLane } from './laneTracks.ts'
 import { laneHeaderMenuItems } from './menus.ts'
 import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
 
@@ -279,6 +280,38 @@ test('nothing draws outside a span, the anchor row included', async () => {
   within(laneOf(display, B).spanOf('ctgB', 0, 20_000)!, b)
   expect(laneOf(display, B).spanOf('ctgB', 9500, 9900)).toBeUndefined()
   expect(laneOf(display, A).spanOf('ctgA', 3500, 3900)).toBeUndefined()
+})
+
+test("the anchor's lane track strip stops at its span", async () => {
+  const display = await spannedDisplay({ region: { start: 0, end: 10_000 } })
+  setConf(display, 'laneTracks', [
+    { name: 'gc', marks: [{ mark: 'bar', encoding: { y: 'score' } }] },
+  ])
+  const lane = laneTrackSpecLane(A, 0, 0)
+  const spec = { lane, key: 'k', assemblyName: A }
+  display.setLaneTrackData(
+    new Map([
+      [
+        lane,
+        {
+          ...spec,
+          layer: 0,
+          region: {
+            assemblyName: A,
+            refName: 'ctgA',
+            start: 0,
+            end: 10_000,
+          },
+          channels: [],
+        },
+      ],
+    ]),
+    [spec],
+    A,
+  )
+  expect(display.laneTrackPlacements.map(p => p.segments)).toEqual([
+    [{ start: 1000, end: 3000, px: [100, 300] }],
+  ])
 })
 
 test('a row no anchor record places still draws, and its neighbour ribbons do', async () => {

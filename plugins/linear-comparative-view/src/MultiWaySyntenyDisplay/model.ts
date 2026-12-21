@@ -112,7 +112,7 @@ import { createSyntenyPicker } from '../LinearSyntenyDisplay/syntenyPickEngine.t
 import { captureStackViewports } from '../SyntenyFollow/stackMove.ts'
 import { isArrayRecord, isNamedRecord } from '../syntenyMate.ts'
 import { NO_OPS } from './alignmentOps.ts'
-import { axisSpan, axisTickXs } from './anchorAxis.ts'
+import { axisTickXs } from './anchorAxis.ts'
 import LaneSelectionDialog from './components/LaneSelectionDialog.tsx'
 import {
   configSlotActions,
@@ -1459,14 +1459,22 @@ export function stateModelFactory(
        */
       get windowGroups() {
         const view = self.lgv
+        const { displayedRegions, coarseBpPerPx, coarseOffsetPx } = view
         return view.initialized && self.anchorAssembly
           ? windowGroupsOn(
-              { layout: view, canon: self.anchorCanon },
+              {
+                layout: {
+                  displayedRegions,
+                  bpPerPx: coarseBpPerPx,
+                  offsetPx: coarseOffsetPx,
+                },
+                canon: self.anchorCanon,
+              },
               self.groups,
               canvasBlocks(
                 view.settledDynamicBlocks,
-                view.coarseOffsetPx + self.canvasWidthPx,
-                view.coarseBpPerPx,
+                coarseOffsetPx + self.canvasWidthPx,
+                coarseBpPerPx,
               ),
               self.featureOps,
             )
@@ -3305,20 +3313,16 @@ export function stateModelFactory(
        * each payload's region placed in its lane's own frame across `width`
        * px; a payload whose lane or contig no longer draws is left out
        */
-      laneTrackPlacementsAt(stack: LaneStack, width: number) {
-        const view = self.anchorStage.layout
+      laneTrackPlacementsAt(stack: LaneStack) {
         return laneTrackPlacementsOf({
           lanes: stack.lanes,
           heights: self.laneTrackHeights,
           held: self.laneTrackData.held,
-          axisSpanOf: (refName, start, end) =>
-            axisSpan(view, refName, start, end, self.renderOriginPx),
-          canvasWidth: width,
         })
       },
       /** #getter */
       get laneTrackPlacements() {
-        return this.laneTrackPlacementsAt(self.laneStack, self.canvasWidthPx)
+        return this.laneTrackPlacementsAt(self.laneStack)
       },
       /**
        * #method
@@ -3521,8 +3525,7 @@ export function stateModelFactory(
           ...self.ribbonGeometryOf(stack).cells,
           ...self.tickGeometryAt(stack, width).cells,
           ...(anchorRule ? anchorRule.cells : []),
-          ...this.laneTrackCellsOn(self.laneTrackPlacementsAt(stack, width))
-            .cells,
+          ...this.laneTrackCellsOn(self.laneTrackPlacementsAt(stack)).cells,
           ...lanes.cells,
         ])
         const labels: LaneLabelFigure = {

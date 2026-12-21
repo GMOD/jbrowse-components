@@ -1,12 +1,20 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 
 import {
+  axisSegments,
   axisSpan,
-  axisSpans,
   axisTickXs,
+  axisPlacement,
   displayedRegionSpans,
 } from './anchorAxis.ts'
-import { anchorCentresOn, anchorSpansOn, decideLanesOn } from './laneStage.ts'
+import { laneGeometry } from './laneStack.ts'
+import {
+  anchorCentresOn,
+  anchorSpansOn,
+  decideLanesOn,
+  laneStackOn,
+  windowGroupsOn,
+} from './laneStage.ts'
 import { groupFeatures, laneIndelsOf } from './layoutMultiWay.ts'
 import { createDisplay } from './testEnv.ts'
 
@@ -93,7 +101,7 @@ test('an interval across two displayed regions of one refName opens a gap at the
       reversed: true,
     },
   ])
-  const spans = axisSpans(view, 'ctgA', 300, 700)
+  const spans = axisSegments(view, 'ctgA', 300, 700).map(({ px }) => px)
   const seam = axisSpan(view, 'ctgA', 399, 400)![1]
   expect(spans).toHaveLength(2)
   expect(spans[0]![1]).toBe(seam)
@@ -102,13 +110,68 @@ test('an interval across two displayed regions of one refName opens a gap at the
   expect(Math.max(...spans[1]!)).toBeLessThanOrEqual(seam + 400 / view.bpPerPx)
 })
 
+const region = (
+  start: number,
+  end: number,
+  { refName = 'chr1', reversed = false } = {},
+) => ({ assemblyName: 'volvox', refName, start, end, reversed })
+const layoutOf = (...displayedRegions: ReturnType<typeof region>[]) => ({
+  displayedRegions,
+  bpPerPx: 1,
+  offsetPx: 0,
+})
+const inverted = layoutOf(
+  region(0, 100),
+  region(100, 200, { reversed: true }),
+  region(200, 300),
+)
+const swapped = layoutOf(region(100, 200), region(0, 100))
+
+test('an interval ending on an edge two regions share ends in the region it runs through', () => {
+  expect(axisSpan(inverted, 'chr1', 0, 100)).toEqual([0, 100])
+  expect(axisSpan(inverted, 'chr1', 100, 200)).toEqual([200, 100])
+  expect(axisSpan(inverted, 'chr1', 200, 300)).toEqual([200, 300])
+  expect(axisSpan(swapped, 'chr1', 50, 100)).toEqual([150, 200])
+  expect(axisSpan(swapped, 'chr1', 100, 150)).toEqual([0, 50])
+  expect(axisPlacement(swapped, 'chr1', 100, 400)).toMatchObject({
+    start: 100,
+    end: 200,
+    centre: { coord: 150 },
+  })
+})
+
+test('an interval touching a region’s edge draws nothing in it, and one with no length draws there', () => {
+  const split = layoutOf(
+    region(0, 100),
+    region(0, 50, { refName: 'chr2' }),
+    region(100, 200),
+  )
+  expect(axisSegments(split, 'chr1', 90, 100)).toEqual([
+    { start: 90, end: 100, px: [90, 100] },
+  ])
+  expect(axisSpan(split, 'chr1', 200, 210)).toBeUndefined()
+  expect(axisSpan(split, 'chr1', 200, 200)).toEqual([250, 250])
+})
+
+test('a group starting on an edge two regions share, past the view’s end, keeps what is displayed', () => {
+  const [group] = groupFeatures([pairFeature(100, 400)])
+  const { shown } = windowGroupsOn(
+    {
+      layout: layoutOf(
+        region(0, 100, { refName: 'ctgA' }),
+        region(100, 200, { refName: 'ctgA' }),
+      ),
+      canon: refName => refName,
+    },
+    [group!],
+    [{ refName: 'ctgA', start: 0, end: 200 }],
+    new Map(),
+  )
+  expect(shown[0]!.anchor).toMatchObject({ start: 100, end: 200 })
+})
+
 test('a region shown twice ticks each copy where it draws', () => {
-  const region = { assemblyName: 'volvox', refName: 'chr1', start: 0, end: 100 }
-  const view = {
-    displayedRegions: [region, region],
-    bpPerPx: 1,
-    offsetPx: 0,
-  }
+  const view = layoutOf(region(0, 100), region(0, 100))
   expect(axisTickXs(view, 25, [0, 200])).toEqual([
     0, 25, 50, 75, 100, 125, 150, 175,
   ])
@@ -144,4 +207,27 @@ test('a record across the seam of two regions of one refName pivots its lane on 
     refName: 'ctgA',
     coord: 2150,
   })
+})
+
+test('the anchor lane spans an interval in the order its ends are given, its rows.spans stretch included', () => {
+  const [anchor] = laneStackOn(
+    {
+      layout: layoutOf(region(0, 1000)),
+      originPx: 0,
+      width: 1000,
+      anchorReversed: false,
+      canon: refName => refName,
+    },
+    {
+      assemblyNames: ['volvox'],
+      groups: [],
+      rowFrames: new Map(),
+      contigOf: () => undefined,
+      refNameAliasOf: () => undefined,
+      geometry: laneGeometry(100, 1),
+      anchorSpan: { refName: 'chr1', start: 200, end: 800 },
+    },
+  ).lanes
+  expect(anchor!.spanOf('chr1', 100, 500)).toEqual([200, 500])
+  expect(anchor!.spanOf('chr1', 500, 100)).toEqual([500, 200])
 })

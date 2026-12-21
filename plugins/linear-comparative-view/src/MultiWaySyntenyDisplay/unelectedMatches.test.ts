@@ -71,9 +71,9 @@ function stackOf(
     ),
     rowFrames: new Map([['peach', frame]]),
     axisSpanOf,
-    axisSpansOf: (refName, start, end) => {
+    axisSegmentsOf: (refName, start, end) => {
       const span = axisSpanOf(refName, start, end)
-      return span ? [span] : []
+      return span ? [{ start, end, px: span }] : []
     },
     anchorBpPerPx: 1000 / WIDTH,
     anchorRegionSpans: [[0, WIDTH]],

@@ -1,11 +1,10 @@
 import { doesIntersect2 } from '@jbrowse/core/util'
-import { clipToDisplayedRegions } from '@jbrowse/core/util/Base1DUtils'
 
 import {
   anchorPx,
   axisPlacement,
+  axisSegments,
   axisSpan,
-  axisSpans,
   displayedRegionSpans,
 } from './anchorAxis.ts'
 import { decideLaneFrames, frameFromDecision } from './laneDecision.ts'
@@ -97,7 +96,7 @@ export function windowGroupsOn(
       r => r.refName === refName && doesIntersect2(r.start, r.end, start, end),
     )
     if (met.length) {
-      const displayed = clipToDisplayedRegions(layout, { refName, start, end })
+      const displayed = axisPlacement(layout, refName, start, end)
       shown.push(
         displayed
           ? clipGroupToAnchor(group, displayed.start, displayed.end, ops)
@@ -254,33 +253,41 @@ export function laneStackOn(
     BuildLanesOpts,
     | 'anchorSpans'
     | 'axisSpanOf'
-    | 'axisSpansOf'
+    | 'axisSegmentsOf'
     | 'anchorRegionSpans'
     | 'anchorBpPerPx'
     | 'width'
   > & { anchorSpan?: AnchorSpan },
 ) {
   const { layout, originPx, width } = stage
+  const axisSegmentsOf = (refName: string, start: number, end: number) => {
+    const cut = cutTo(anchorSpan, refName, start, end)
+    return cut
+      ? axisSegments(layout, refName, cut.start, cut.end, originPx)
+      : []
+  }
   return buildLanes({
     ...opts,
     ...(anchorSpan ? { anchorSpan } : {}),
     anchorSpans: anchorSpansOn(stage, opts.groups, anchorSpan),
     axisSpanOf: (refName, start, end) => {
-      const cut = cutTo(anchorSpan, refName, start, end)
-      return cut && axisSpan(layout, refName, cut.start, cut.end, originPx)
+      const cut = cutTo(
+        anchorSpan,
+        refName,
+        Math.min(start, end),
+        Math.max(start, end),
+      )
+      const span =
+        cut && axisSpan(layout, refName, cut.start, cut.end, originPx)
+      return span && start > end ? [span[1], span[0]] : span
     },
-    axisSpansOf: (refName, start, end) => {
-      const cut = cutTo(anchorSpan, refName, start, end)
-      return cut ? axisSpans(layout, refName, cut.start, cut.end, originPx) : []
-    },
+    axisSegmentsOf,
     anchorRegionSpans: anchorSpan
-      ? axisSpans(
-          layout,
+      ? axisSegmentsOf(
           anchorSpan.refName,
           anchorSpan.start,
           anchorSpan.end,
-          originPx,
-        )
+        ).map(({ px }) => px)
       : displayedRegionSpans(layout, originPx),
     anchorBpPerPx: layout.bpPerPx,
     width,

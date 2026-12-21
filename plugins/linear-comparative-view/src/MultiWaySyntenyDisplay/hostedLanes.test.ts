@@ -727,7 +727,9 @@ function sequenceMarks(laid: ReturnType<typeof layHosted>, laneName: string) {
     ),
     rowFrames: laid.frames,
     axisSpanOf: (_ref, start, end) => [laid.px(start), laid.px(end)],
-    axisSpansOf: (_ref, start, end) => [[laid.px(start), laid.px(end)]],
+    axisSegmentsOf: (_ref, start, end) => [
+      { start, end, px: [laid.px(start), laid.px(end)] },
+    ],
     anchorRegionSpans: [],
     anchorBpPerPx: 1,
     contigOf: hostedContigOf,

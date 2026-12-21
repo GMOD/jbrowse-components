@@ -1,10 +1,7 @@
-import {
-  bpToLinearBp,
-  clipToDisplayedRegions,
-} from '@jbrowse/core/util/Base1DUtils'
+import { bpOffsetInRegion, bpToLinearBp } from '@jbrowse/core/util/Base1DUtils'
 
 import type { AnchorCoord } from './laneDecision.ts'
-import type { Span } from './layoutMultiWay.ts'
+import type { LaneSegment, Span } from './layoutMultiWay.ts'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 
 /**
@@ -41,6 +38,9 @@ export function anchorPx(
 }
 
 interface AxisPlacement {
+  /** the clipped interval */
+  start: number
+  end: number
   /**
    * view px of the clipped ends before the scroll offset, in the interval's
    * own order
@@ -50,46 +50,62 @@ interface AxisPlacement {
   centre: AnchorCoord
 }
 
-function longestPieceCentre(
+/**
+ * One piece per displayed region the interval meets, so it opens a gap at the
+ * seam between two regions of one refName rather than bridging it, each in px
+ * relative to `originPx` in the interval's own order. A region the interval
+ * only touches takes none, unless the interval has no length itself.
+ */
+export function axisSegments(
   view: AnchorLayout,
   refName: string,
   start: number,
   end: number,
-) {
-  let longest = { length: -1, coord: (start + end) / 2 }
+  originPx = view.offsetPx,
+): LaneSegment[] {
+  const out: LaneSegment[] = []
+  let before = 0
   for (const region of view.displayedRegions) {
     const s = Math.max(start, region.start)
     const e = Math.min(end, region.end)
-    if (region.refName === refName && e - s > longest.length) {
-      longest = { length: e - s, coord: (s + e) / 2 }
+    if (region.refName === refName && (s < e || (start === end && s === e))) {
+      const px = (bp: number) =>
+        layoutPx(view, before + bpOffsetInRegion(region, bp)) - originPx
+      out.push({ start: s, end: e, px: [px(s), px(e)] })
     }
+    before += region.end - region.start
   }
-  return longest.coord
+  return out
 }
 
-/** Clips to the displayed regions, since `bpToPx` answers only inside one. */
+/**
+ * An ascending interval cut to the displayed regions: end to end where both
+ * its ends are on them, else the piece in the first region it meets
+ */
 export function axisPlacement(
   view: AnchorLayout,
   refName: string,
   start: number,
   end: number,
 ): AxisPlacement | undefined {
-  const clipped = clipToDisplayedRegions(view, { refName, start, end })
-  if (!clipped) {
+  const met = axisSegments(view, refName, start, end, 0)
+  const first = met.find(piece => piece.start === start)
+  const last = met.find(piece => piece.end === end)
+  const [from, to, pieces] =
+    first && last ? [first, last, met] : [met[0], met[0], met.slice(0, 1)]
+  if (!from || !to) {
     return undefined
   }
-  const x1 = anchorPx(view, refName, clipped.start)
-  const x2 = anchorPx(view, refName, clipped.end)
-  return x1 === undefined || x2 === undefined
-    ? undefined
-    : {
-        x1,
-        x2,
-        centre: {
-          refName,
-          coord: longestPieceCentre(view, refName, clipped.start, clipped.end),
-        },
-      }
+  const longest = pieces.reduce((a, b) =>
+    b.end - b.start > a.end - a.start ? b : a,
+  )
+  return {
+    start: from.start,
+    end: to.end,
+    x1: from.px[0],
+    x2: to.px[1],
+    centre: { refName, coord: (longest.start + longest.end) / 2 },
+  }
 }
 
 /** px relative to `originPx`, as a lane's `spanOf` answers */
@@ -102,30 +118,6 @@ export function axisSpan(
 ): Span | undefined {
   const placement = axisPlacement(view, refName, start, end)
   return placement && [placement.x1 - originPx, placement.x2 - originPx]
-}
-
-/**
- * One span per displayed region the interval meets, so it opens a gap at the
- * seam between two regions of one refName rather than bridging it
- */
-export function axisSpans(
-  view: AnchorLayout,
-  refName: string,
-  start: number,
-  end: number,
-  originPx = view.offsetPx,
-): Span[] {
-  const out: Span[] = []
-  view.displayedRegions.forEach((region, displayedRegionIndex) => {
-    const s = Math.max(start, region.start)
-    const e = Math.min(end, region.end)
-    if (region.refName === refName && s <= e) {
-      const px = (coord: number) =>
-        anchorPx(view, refName, coord, displayedRegionIndex)! - originPx
-      out.push([px(s), px(e)])
-    }
-  })
-  return out
 }
 
 export function displayedRegionSpans(

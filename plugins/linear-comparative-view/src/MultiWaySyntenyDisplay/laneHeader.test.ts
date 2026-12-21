@@ -34,6 +34,7 @@ const laneDefaults = {
   placements: new Map(),
   spanOf: () => undefined,
   spansOf: () => [],
+  segmentsOf: () => [],
   bpPerPx: 1,
   baseline: [],
   holes: [],

@@ -18,6 +18,7 @@ import {
 } from './layoutMultiWay.ts'
 
 import type {
+  LaneSegment,
   PlacedGroup,
   MultiWayPlacement,
   RowFrame,
@@ -195,10 +196,18 @@ export interface Lane {
   frame: RowFrame | undefined
   /** keyed by group key, in the groups' anchor-sorted order */
   placements: Map<string, LaneGroup>
-  /** a bp interval of this lane in px, clipped, or undefined where it misses */
+  /**
+   * a bp interval of this lane in px, in the order its ends are given,
+   * clipped, or undefined where it misses
+   */
   spanOf: (refName: string, start: number, end: number) => Span | undefined
   /** `spanOf` of each piece of an ascending interval, cut at every hole */
   spansOf: (refName: string, start: number, end: number) => Span[]
+  /**
+   * each piece of an ascending interval with its px, cut at every hole and
+   * displayed region's end and to the row's span; not clipped to the screen
+   */
+  segmentsOf: (refName: string, start: number, end: number) => LaneSegment[]
   /**
    * the stretches of the frame's contig the source read for this lane, where
    * its records state them; nothing of the lane draws past them
@@ -256,7 +265,7 @@ export interface BuildLanesOpts {
   anchorSpans: Map<string, Span>
   rowFrames: Map<string, RowFrame | undefined>
   axisSpanOf: (refName: string, start: number, end: number) => Span | undefined
-  axisSpansOf: (refName: string, start: number, end: number) => Span[]
+  axisSegmentsOf: (refName: string, start: number, end: number) => LaneSegment[]
   anchorRegionSpans: Span[]
   anchorBpPerPx: number
   /** takes a canonical refName */
@@ -419,7 +428,7 @@ export function buildLanes({
   anchorSpans,
   rowFrames,
   axisSpanOf,
-  axisSpansOf,
+  axisSegmentsOf,
   anchorRegionSpans,
   anchorBpPerPx,
   contigOf,
@@ -498,9 +507,16 @@ export function buildLanes({
         frame && !isAnchor && !frame.span
           ? readStretches(own, assemblyName, frame.refName)
           : undefined
+      const segmentsOf = isAnchor
+        ? (refName: string, start: number, end: number) =>
+            axisSegmentsOf(canon(refName), start, end)
+        : (refName: string, start: number, end: number) =>
+            frame && canon(refName) === frameRefName
+              ? frameSegments(frame, start, end, width)
+              : []
       const spansOf = isAnchor
         ? (refName: string, start: number, end: number) =>
-            axisSpansOf(canon(refName), start, end)
+            segmentsOf(refName, start, end).map(({ px }) => px)
         : (refName: string, start: number, end: number) =>
             frame && canon(refName) === frameRefName
               ? frameSpans(frame, start, end, width)
@@ -526,6 +542,7 @@ export function buildLanes({
                 ? frameSpan(frame, start, end, width)
                 : undefined,
         spansOf,
+        segmentsOf,
         ...(read ? { read } : {}),
         bpPerPx: isAnchor
           ? anchorBpPerPx

@@ -23,7 +23,7 @@ import { groupFeatures, rowFrameX } from './layoutMultiWay.ts'
 import { createDisplay, createDisplayWithSession } from './testEnv.ts'
 
 import type { BuildLanesOpts } from './laneStack.ts'
-import type { RowFrame, Span } from './layoutMultiWay.ts'
+import type { LaneSegment, RowFrame, Span } from './layoutMultiWay.ts'
 import type { AssemblyDescription } from '@jbrowse/core/PluginManager'
 import type { TestAssembly } from '@jbrowse/display-test-utils'
 
@@ -88,9 +88,9 @@ function stack(overrides: Partial<BuildLanesOpts> = {}) {
     ),
     rowFrames: new Map([['peach', peachFrame]]),
     axisSpanOf,
-    axisSpansOf: (refName: string, start: number, end: number) => {
+    axisSegmentsOf: (refName: string, start: number, end: number) => {
       const span = axisSpanOf(refName, start, end)
-      return span ? [span] : []
+      return span ? [{ start, end, px: span }] : []
     },
     anchorBpPerPx: 1,
     anchorRegionSpans: [axisSpanOf('chr1', 0, 1000)!],
@@ -112,12 +112,16 @@ test('the anchor lane is the top one, on the view axis rather than a frame', () 
 })
 
 test('the anchor lane cuts an interval where the view shows it in pieces', () => {
-  const pieces: Span[] = [
+  const pieces: LaneSegment[] = [
+    { start: 0, end: 200, px: [0, 100] },
+    { start: 400, end: 500, px: [100, 150] },
+  ]
+  const [anchor] = stack({ axisSegmentsOf: () => pieces }).lanes
+  expect(anchor!.segmentsOf('chr1', 0, 500)).toEqual(pieces)
+  expect(anchor!.spansOf('chr1', 0, 500)).toEqual([
     [0, 100],
     [100, 150],
-  ]
-  const [anchor] = stack({ axisSpansOf: () => pieces }).lanes
-  expect(anchor!.spansOf('chr1', 0, 500)).toEqual(pieces)
+  ])
 })
 
 test('each lane places the groups in its own coordinates', () => {

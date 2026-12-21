@@ -12,6 +12,8 @@ import { autorun, when } from 'mobx'
 
 import LaneTrackTitles from './components/LaneTrackTitles.tsx'
 import LaneTrackTooltip from './components/LaneTrackTooltip.tsx'
+import { laneGeometry } from './laneStack.ts'
+import { laneStackOn } from './laneStage.ts'
 import {
   LANE_TEMPLATE_MAX_BP,
   hitIndexedRegion,
@@ -26,7 +28,11 @@ import {
   layerBandTops,
   visibleBpOf,
 } from './laneTracks.ts'
-import { rowFrameX } from './layoutMultiWay.ts'
+import {
+  frameSegments,
+  mergeContiguousRegions,
+  rowFrameX,
+} from './layoutMultiWay.ts'
 import { multiwayBlock } from './multiwayMarks.ts'
 import { drawnPx, screenMapOf } from './multiwayRenderTypes.ts'
 import { createDisplay, createDisplayWithSession } from './testEnv.ts'
@@ -139,6 +145,7 @@ function laneAt(assemblyName: string, overrides: Partial<Lane> = {}): Lane {
     placements: new Map(),
     spanOf: () => undefined,
     spansOf: () => [],
+    segmentsOf: () => [],
     bpPerPx: 1,
     canon: refName => refName,
     baseline: [],
@@ -156,7 +163,11 @@ describe('laneTrackPlacementsOf', () => {
   const onAxis: Span = [10, 20]
   const inputs = {
     lanes: [
-      laneAt('a', { isAnchor: true, layerTop: 100 }),
+      laneAt('a', {
+        isAnchor: true,
+        layerTop: 100,
+        segmentsOf: (_refName, start, end) => [{ start, end, px: onAxis }],
+      }),
       laneAt('b', { layerTop: 200 }),
     ],
     heights: [10, 6],
@@ -164,8 +175,6 @@ describe('laneTrackPlacementsOf', () => {
       ['s0', held(0, [1])],
       ['s1', held(1, [1])],
     ]),
-    axisSpanOf: () => onAxis,
-    canvasWidth: WIDTH,
   }
 
   test('an anchor payload takes the axis span, in its layer’s band', () => {
@@ -188,13 +197,7 @@ describe('laneTrackPlacementsOf', () => {
     expect(laneTrackPlacementsOf({ ...inputs, held: stray })).toEqual([])
   })
 
-  test('an anchor payload off the axis is left out', () => {
-    expect(
-      laneTrackPlacementsOf({ ...inputs, axisSpanOf: () => undefined }),
-    ).toEqual([])
-  })
-
-  test('a mate lane places a payload through its frame, and nothing without one', () => {
+  test('a payload its lane places none of is left out', () => {
     const mate = { ...held(0, [1]), assemblyName: 'b' }
     const region = { ...mate.region, refName: 'chr11', start: 69_100_000 }
     const payload = new Map([
@@ -204,7 +207,13 @@ describe('laneTrackPlacementsOf', () => {
     const framed = {
       ...inputs,
       held: payload,
-      lanes: [inputs.lanes[0]!, laneAt('b', { frame: frameOf(false) })],
+      lanes: [
+        inputs.lanes[0]!,
+        laneAt('b', {
+          segmentsOf: (_refName, start, end) =>
+            frameSegments(frameOf(false), start, end, WIDTH),
+        }),
+      ],
     }
     const [placed] = laneTrackPlacementsOf(framed)
     expect(placed!.row).toBe(1)
@@ -213,6 +222,70 @@ describe('laneTrackPlacementsOf', () => {
       end: 69_200_000,
     })
   })
+
+  // one payload spans abutting displayed regions, which the fetch merges
+  test.each([
+    {
+      name: 'reversed',
+      regions: [
+        [0, 100, false],
+        [100, 200, true],
+        [200, 300, false],
+      ],
+      drawn: [
+        { start: 0, end: 100, px: [0, 100] },
+        { start: 100, end: 200, px: [200, 100] },
+        { start: 200, end: 300, px: [200, 300] },
+      ],
+    },
+    {
+      name: 'swapped',
+      regions: [
+        [100, 200, false],
+        [0, 100, false],
+      ],
+      drawn: [
+        { start: 100, end: 200, px: [0, 100] },
+        { start: 0, end: 100, px: [100, 200] },
+      ],
+    },
+  ] as const)(
+    'an anchor payload over $name abutting regions draws a piece in each',
+    ({ regions, drawn }) => {
+      const displayedRegions = regions.map(([start, end, reversed]) => ({
+        assemblyName: 'a',
+        refName: 'chr1',
+        start,
+        end,
+        reversed,
+      }))
+      const { lanes } = laneStackOn(
+        {
+          layout: { displayedRegions, bpPerPx: 1, offsetPx: 0 },
+          originPx: 0,
+          width: WIDTH,
+          anchorReversed: false,
+          canon: refName => refName,
+        },
+        {
+          assemblyNames: ['a'],
+          groups: [],
+          rowFrames: new Map(),
+          contigOf: () => undefined,
+          refNameAliasOf: () => undefined,
+          geometry: laneGeometry(100, 1),
+        },
+      )
+      const [region, ...rest] = mergeContiguousRegions(displayedRegions)
+      expect(rest).toEqual([])
+      const placed = laneTrackPlacementsOf({
+        lanes,
+        heights: [10],
+        held: new Map([['s0', { ...held(0, [1]), region: region! }]]),
+      })
+      expect(placed.map(p => p.segments)).toEqual([drawn])
+    },
+  )
 })
 
 // a lane's whole payload placed across 0..1000 stack px

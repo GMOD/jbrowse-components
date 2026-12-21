@@ -1360,6 +1360,13 @@ export function frameSpans(
   )
 }
 
+/** a piece of a stretch of a lane's sequence and the px it draws over */
+export interface LaneSegment {
+  start: number
+  end: number
+  px: Span
+}
+
 /**
  * each hole-free piece of a stretch of the lane, with its px span, cut to a
  * spanned row's span
@@ -1369,7 +1376,7 @@ export function frameSegments(
   start: number,
   end: number,
   width: number,
-) {
+): LaneSegment[] {
   const openings = frameOpenings(frame)
   const { span } = frame
   const lo = span ? Math.max(start, span.start) : start
@@ -1383,7 +1390,7 @@ export function frameSegments(
     px: [
       openedX(frame, openedBp(openings, from, true), width),
       openedX(frame, openedBp(openings, to), width),
-    ] as Span,
+    ],
   }))
 }
 

@@ -210,7 +210,9 @@ for (const span of [88_000, 1_000_000, 19_500_000]) {
       }),
     ),
     axisSpanOf: (_r, s, e) => [pxOf(s), pxOf(e)],
-    axisSpansOf: (_r, s, e) => [[pxOf(s), pxOf(e)]],
+    axisSegmentsOf: (_r, s, e) => [
+      { start: s, end: e, px: [pxOf(s), pxOf(e)] },
+    ],
     anchorRegionSpans: [[0, WIDTH]],
     anchorBpPerPx: 1,
     contigOf: () => undefined,
