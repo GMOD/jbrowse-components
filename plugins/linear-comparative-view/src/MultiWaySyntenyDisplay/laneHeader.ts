@@ -309,30 +309,37 @@ export function headerText({ label, alsoOn }: LaneHeaderRow) {
   return alsoOn ? `${label}  ${alsoOn}` : label
 }
 
-export function laneHeaderRows(
-  lanes: Lane[],
-  shown: HeaderWindow,
-  anchorWhere: string,
-  inlineGlyphHeight?: number,
+export interface LaneHeaderInputs {
+  lanes: Lane[]
+  shown: HeaderWindow
+  anchorWhere: string
+  /** the gene row's height where names print on it */
+  inlineGlyphHeight?: number
   /** names the anchor on each mate lane that is read against it */
-  against?: string,
-  changesOf: (
-    assemblyName: string,
-    refName: string,
-  ) => readonly LaneChange[] = () => [],
-  placelessOf: (assemblyName: string) => Placeless | undefined = () =>
-    undefined,
-  colorOf: (assemblyName: string) => string | undefined = () => undefined,
-  repeatsOf: (
-    assemblyName: string,
-    refName: string,
-  ) => readonly LaneRepeat[] = () => [],
+  against?: string
+  changesOf?: (assemblyName: string, refName: string) => readonly LaneChange[]
+  repeatsOf?: (assemblyName: string, refName: string) => readonly LaneRepeat[]
+  placelessOf?: (assemblyName: string) => Placeless | undefined
+  colorOf?: (assemblyName: string) => string | undefined
   /** the stretch of a lane's contig matched to the window, which the label names */
-  matchedOf: (lane: Lane) => { start: number; end: number } | undefined = () =>
-    undefined,
+  matchedOf?: (lane: Lane) => { start: number; end: number } | undefined
   /** whether a lane is drawn against the anchor's order */
-  drawnFlippedOf: (lane: Lane) => boolean = () => false,
-): LaneHeaderRow[] {
+  drawnFlippedOf?: (lane: Lane) => boolean
+}
+
+export function laneHeaderRows({
+  lanes,
+  shown,
+  anchorWhere,
+  inlineGlyphHeight,
+  against,
+  changesOf = () => [],
+  repeatsOf = () => [],
+  placelessOf = () => undefined,
+  colorOf = () => undefined,
+  matchedOf = () => undefined,
+  drawnFlippedOf = () => false,
+}: LaneHeaderInputs): LaneHeaderRow[] {
   const inline = inlineGlyphHeight !== undefined
   const anchor = lanes.find(lane => lane.isAnchor)?.label
   const anchorName = anchor ?? 'the anchor'

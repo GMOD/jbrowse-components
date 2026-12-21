@@ -130,19 +130,13 @@ const rowOf = (
   ) => { start: number; end: number } | undefined = laneRegion,
   drawnFlipped = false,
 ) =>
-  laneHeaderRows(
-    [anchorLane, lane],
-    { bp: visibleBpSpan, px: VIEW.px },
-    'chr1:1..2,000',
-    undefined,
-    undefined,
-    undefined,
-    undefined,
-    undefined,
-    undefined,
+  laneHeaderRows({
+    lanes: [anchorLane, lane],
+    shown: { bp: visibleBpSpan, px: VIEW.px },
+    anchorWhere: 'chr1:1..2,000',
     matchedOf,
-    () => drawnFlipped,
-  ).at(-1)!
+    drawnFlippedOf: () => drawnFlipped,
+  }).at(-1)!
 
 test('the header never prints a negative coordinate', () => {
   const row = rowOf(mateLane({}))
@@ -181,7 +175,11 @@ test("a mate lane's stretch reads in Mbp where that is shorter, the unit once, w
 
 describe('the label', () => {
   test('names the anchor lane by where the view is', () => {
-    const row = laneHeaderRows([anchorLane], VIEW, 'chr1:1..2,000')[0]!
+    const row = laneHeaderRows({
+      lanes: [anchorLane],
+      shown: VIEW,
+      anchorWhere: 'chr1:1..2,000',
+    })[0]!
     expect(row.label).toBe('grape  chr1:1..2,000')
     expect(row.isAnchor).toBe(true)
   })
@@ -280,7 +278,11 @@ describe('the label', () => {
 describe('the scale', () => {
   test('is the visible span on the anchor lane, with the ruler in bp per pixel', () => {
     const anchorRow = (bp: number) =>
-      laneHeaderRows([anchorLane], { bp, px: 1000 }, '')[0]!
+      laneHeaderRows({
+        lanes: [anchorLane],
+        shown: { bp, px: 1000 },
+        anchorWhere: '',
+      })[0]!
     expect(anchorRow(2000).scale).toBe('2Kbp')
     expect(anchorRow(0).scale).toBe('')
     expect(anchorRow(2000).scaleTitle).toBe(
@@ -325,7 +327,7 @@ describe('the scale', () => {
 
 test('each baseline sits just above its own layer bands, or its glyph row with none', () => {
   const lanes = [anchorLane, mateLane({})]
-  const rows = laneHeaderRows(lanes, VIEW, '')
+  const rows = laneHeaderRows({ lanes, shown: VIEW, anchorWhere: '' })
   for (const [i, row] of rows.entries()) {
     expect(row.y).toBeLessThan(lanes[i]!.layerTop)
     expect(row.y).toBeGreaterThan(lanes[i]!.layerTop - 12)
@@ -334,7 +336,12 @@ test('each baseline sits just above its own layer bands, or its glyph row with n
 
 describe('a name on the gene row', () => {
   const inlineRow = (lane: Lane, glyphHeight: number) =>
-    laneHeaderRows([lane], VIEW, 'chr1:1..2,000', glyphHeight)[0]!
+    laneHeaderRows({
+      lanes: [lane],
+      shown: VIEW,
+      anchorWhere: 'chr1:1..2,000',
+      inlineGlyphHeight: glyphHeight,
+    })[0]!
 
   test('prints the genome and its strand, without coordinates', () => {
     expect(inlineRow(mateLane({}), 10).label).toBe('peach')
@@ -400,15 +407,13 @@ describe('the changes chip', () => {
     },
   ]
   const changesOf = (changes: LaneChange[]) =>
-    laneHeaderRows(
-      [anchorLane, lane],
-      VIEW,
-      '',
-      undefined,
-      undefined,
-      (assemblyName, refName) =>
+    laneHeaderRows({
+      lanes: [anchorLane, lane],
+      shown: VIEW,
+      anchorWhere: '',
+      changesOf: (assemblyName, refName) =>
         assemblyName === 'peach' && refName === 'Pp1' ? changes : [],
-    ).map(row => row.changes)
+    }).map(row => row.changes)
 
   test('lists what the shown frame meets, largest first, two then a count', () => {
     expect(
@@ -455,16 +460,21 @@ describe('the changes chip', () => {
       },
     })
     expect(
-      laneHeaderRows([anchorLane, wide], VIEW, '', undefined, undefined, () => [
-        {
-          at: 1000,
-          laneEnd: 1000,
-          laneBp: 0,
-          anchorBp: 1_234_567,
-          kind: 'deletion',
-          anchor: ON,
-        },
-      ])[1]!.changes,
+      laneHeaderRows({
+        lanes: [anchorLane, wide],
+        shown: VIEW,
+        anchorWhere: '',
+        changesOf: () => [
+          {
+            at: 1000,
+            laneEnd: 1000,
+            laneBp: 0,
+            anchorBp: 1_234_567,
+            kind: 'deletion',
+            anchor: ON,
+          },
+        ],
+      })[1]!.changes,
     ).toEqual({
       text: '1.23 Mb deletion',
       anchor: 'grape',
@@ -517,27 +527,23 @@ describe('the changes chip', () => {
 
   test('is absent from the anchor and from a lane whose frame meets no change', () => {
     expect(
-      laneHeaderRows([anchorLane, mateLane({})], VIEW, '').map(
-        row => row.changes,
-      ),
+      laneHeaderRows({
+        lanes: [anchorLane, mateLane({})],
+        shown: VIEW,
+        anchorWhere: '',
+      }).map(row => row.changes),
     ).toEqual([undefined, undefined])
   })
 })
 
 test('a copy lane labelled in place of its contig names the contig beside it', () => {
   const headerOf = (label: string) =>
-    laneHeaderRows(
-      [mateLane({ assemblyName: '{peach}Pp1', label })],
-      VIEW,
-      '',
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      () => ({ start: 100, end: 300 }),
-    )[0]!.label
+    laneHeaderRows({
+      lanes: [mateLane({ assemblyName: '{peach}Pp1', label })],
+      shown: VIEW,
+      anchorWhere: '',
+      matchedOf: () => ({ start: 100, end: 300 }),
+    })[0]!.label
   expect(headerOf('peach Pp1')).toBe('peach Pp1  101..300')
   expect(headerOf('Subgenome A')).toBe('Subgenome A  Pp1:101..300')
 })

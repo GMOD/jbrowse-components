@@ -2389,23 +2389,24 @@ export function stateModelFactory(
               }
             : lane
         })
-        return laneHeaderRows(
+        return laneHeaderRows({
           lanes,
-          { bp: self.stackBpSpan, px: self.canvasWidthPx },
-          self.anchorLocString,
-          self.inlineLaneNames ? self.laneStack.glyphHeight : undefined,
-          self.againstAnchor,
-          (assemblyName, refName) =>
-            self.statedLaneChanges(assemblyName, refName),
-          assemblyName => self.placelessOf(assemblyName),
-          assemblyName => self.laneColor(assemblyName),
-          (assemblyName, refName) =>
+          shown: { bp: self.stackBpSpan, px: self.canvasWidthPx },
+          anchorWhere: self.anchorLocString,
+          inlineGlyphHeight: self.inlineLaneNames
+            ? self.laneStack.glyphHeight
+            : undefined,
+          against: self.againstAnchor,
+          changesOf: self.statedLaneChanges,
+          repeatsOf: (assemblyName, refName) =>
             self.namesLaneEvents ? self.laneRepeats(assemblyName, refName) : [],
-          lane => this.laneMatchedOf(lane),
-          lane =>
+          placelessOf: self.placelessOf,
+          colorOf: self.laneColor,
+          matchedOf: lane => this.laneMatchedOf(lane),
+          drawnFlippedOf: lane =>
             lane.frame !== undefined &&
             lane.frame.flipped !== self.anchorReversed,
-        )
+        })
       },
       /**
        * #method
