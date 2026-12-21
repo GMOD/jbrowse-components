@@ -131,6 +131,35 @@ test('wheat beside barley draws its homoeologs as copy lanes and none of them as
   expect(genomes.blocks.name).toEqual(['1Ag1', '1Hg1'])
 })
 
+test('a lane whose window sits inside its deletion exports, the deletion large or small', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'deletion-paf-'))
+  for (const bp of [5000, 12_000]) {
+    const paf = path.join(dir, `${bp}.paf`)
+    const end = 20_000 + bp
+    writeFileSync(
+      paf,
+      `m1\t100000\t0\t20000\t+\tchr1\t1000000\t0\t${end}\t20000\t${end}\t60\tcg:Z:10000M${bp}D10000M\n`,
+    )
+    const { lanes } = await multiwayTables(engine([]), {
+      adapterConfig: {
+        type: 'PAFAdapter',
+        assemblyNames: ['mate', 'anchor'],
+        pafLocation: {
+          uri: pathToFileURL(paf).href,
+          locationType: 'UriLocation',
+        },
+      },
+      anchor: {
+        assemblyName: 'anchor',
+        regions: [{ refName: 'chr1', start: 11_000, end: 12_000 }],
+        width: 800,
+      },
+      display: { rows: { field: 'assembly' } },
+    })
+    expect(lanes.assembly).toEqual(['anchor', 'mate'])
+  }
+})
+
 test('a piece lane rows.kept names exports though the export names its pieces afresh', async () => {
   const pieces = await multiwayTables(engine([]), {
     ...SYRI,

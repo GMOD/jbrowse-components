@@ -256,6 +256,27 @@ test('splitAtGapBp: a window inside a deletion yields the deletion alone, on bot
   expect(extents(reversed!)).toEqual([101_000, 126_000, 6500, 6500])
 })
 
+test('splitAtGapBp: a window inside a deletion under the bound yields the whole deletion too', () => {
+  const small = (extra: Partial<SimpleFeatureSerialized> = {}) =>
+    record({ end: 6700, CIGAR: '100M5000D3I100M200D300M', ...extra })
+  const cut = (feature: Feature, start: number, end: number) =>
+    clipFeatureToRegion(feature, { start, end }, 10_000, true)
+  const [gap, ...rest] = cut(small(), 2000, 3000)
+  expect(rest).toEqual([])
+  expect(gap!.get('spansWindow')).toBe(true)
+  expect(gap!.get('alignmentOps')).toBeUndefined()
+  expect(extents(gap!)).toEqual([1100, 6100, 5100, 5103])
+  expect(gap!.id()).toBe('r1:2000-3000/spanned')
+  expect(extents(cut(small({ strand: -1 }), 1100, 6100)[0]!)).toEqual([
+    1100, 6100, 5297, 5300,
+  ])
+  // one paired base in the window is a placement, not a deletion across it
+  const [piece] = cut(small(), 1099, 3000)
+  expect(piece!.get('spansWindow')).toBeUndefined()
+  // past the record's last base there is no deletion to state
+  expect(cut(small(), 6800, 6900)).toEqual([])
+})
+
 test('splitAtGapBp: a record with no alignment string is one run', () => {
   expect(
     clipFeatureToRegion(record(), { start: 0, end: 5000 }, 10_000).map(extents),
