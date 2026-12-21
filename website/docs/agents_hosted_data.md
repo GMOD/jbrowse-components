@@ -7,11 +7,10 @@ description:
   anything
 ---
 
-An agent asked to "show me BRCA1 in human" can point at an assembly someone has
-already published. [genomes.jbrowse.org](https://genomes.jbrowse.org) hosts a
-self-contained JBrowse `config.json` per assembly, covering the UCSC genome
-browser databases and the UCSC GenArk assemblies. Each one is CORS-enabled and
-needs no setup.
+An agent asked to "show me BRCA1 in human" needs no genome of its own.
+[genomes.jbrowse.org](https://genomes.jbrowse.org) hosts a self-contained
+JBrowse `config.json` per assembly, covering the UCSC genome browser databases
+and the UCSC GenArk assemblies. Each one is CORS-enabled and needs no setup.
 
 ## What a hosted config contains
 
@@ -47,12 +46,11 @@ GenArk accession https://jbrowse.org/hubs/genark/<GCA|GCF>/<3>/<3>/<3>/<accessio
   directories.
 - The `--genome` flag on `@jbrowse/img` and `@jbrowse/capture` wraps the scheme,
   so there you name the assembly and never see the URL.
-- `https://jbrowse.org/ucsc/all.json` is the union of the per-database configs,
-  with **both** directions of every pairwise liftOver (`hg38_to_mm39_liftOver`
-  and `mm39_to_hg38_liftOver`, each naming both assemblies). Use it for a
-  session that spans two genomes, where a per-assembly config would have to
-  resolve the second assembly at run time, and the per-assembly config
-  otherwise, because `all.json` is every assembly's whole track list.
+- `https://jbrowse.org/ucsc/all.json` merges every per-database config, with
+  both directions of each pairwise liftOver (`hg38_to_mm39_liftOver`,
+  `mm39_to_hg38_liftOver`). Use it for a session that spans two genomes. For one
+  genome, use the per-assembly config: `all.json` carries every assembly's whole
+  track list.
 
 ## Finding the assembly
 

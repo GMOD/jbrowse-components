@@ -24,9 +24,10 @@ Beside `jb`, a Desktop call also gets `signal`, an `AbortSignal` that fires when
 
 ## The helper library
 
-`jb` holds handles on the live tree plus the helpers the tree cannot stand in
-for: a worker read, a settle, a DOM measurement, a launcher. Everything else is
-the model's own getters and actions, named below.
+`jb` holds handles on the live tree plus the helpers the tree lacks: building
+views from a spec, reading features on the data worker, waiting for drawing, and
+measuring the DOM. Everything else is the model's own getters and actions, named
+below.
 
 Orientation and building:
 

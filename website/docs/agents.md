@@ -30,12 +30,12 @@ and session spec, and leaves the first line for your goal.
 
 ## What it looks like
 
-The video below shows a real Claude Code session driving JBrowse Desktop over
-the four MCP tools and nothing else — no shell, no files. The terminal is in
-frame, so what was asked and what the agent ran are both on screen. The bigWigs
-stream from GEO by range request, and the ratio is computed against the live
-session the way deepTools `bigwigCompare` would: depth-normalized, finely
-binned, smoothed over a window several bins wide.
+The first video is a real Claude Code session driving JBrowse Desktop through
+its four MCP tools alone, with no shell and no files. The terminal is in frame,
+so the questions and the code the agent ran are both on screen. The bigWigs
+stream from GEO by range request, and the agent computes the ratio in the live
+session the way deepTools `bigwigCompare` does: depth-normalized, finely binned
+and smoothed.
 
 <Video src="/media/mcp/agent_geo_ratio_take2.mp4" caption="An agent opening hg38 at CDKN1A, adding four GEO ATAC-seq bigWigs, deriving a log2 ratio track and checking it against control loci." />
 
@@ -81,9 +81,7 @@ opens the app's window and then waits on a server that never answers.
    sessions, the client, the app and the bridge are all connected.
 
 The relay reaches the running app over a local socket that only your user
-account can open.
-
-Then ask in plain words:
+account can open. Then ask in plain words:
 
 - open hg38 at BRCA1 with ClinVar
 - how many pathogenic variants are on screen
@@ -100,19 +98,21 @@ The agent gets four tools:
 
 ## A browser agent, with JBrowse Web
 
-- Open any JBrowse Web instance, for example a
-  [hosted genome](/docs/agents_hosted_data), where an agent can run JavaScript
-  in the page: the Claude in Chrome side panel, or a coding agent connected to
-  the browser through
-  [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)
-  or [Playwright MCP](https://github.com/microsoft/playwright-mcp). Both MCP
-  servers also run headless, for an agent with no display.
-- JBrowse needs nothing installed. The page publishes `window.jb`, and the
-  agent's JavaScript tool runs in the page.
-- **Help → Connect an AI agent...** copies a starter prompt for this route, and
-  one for the command-line route that points the agent at the skills.
-- A browser cannot read local files or run tools, so a file the agent adds has
-  to be a URL its host lets a web page fetch.
+JBrowse Web needs nothing installed: the page publishes `window.jb`, and any
+agent that can run JavaScript in the page can use it.
+
+1. Open a JBrowse Web instance, for example a
+   [hosted genome](/docs/agents_hosted_data).
+2. Give the agent the page: the Claude in Chrome side panel, or a coding agent
+   connected to the browser through
+   [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)
+   or [Playwright MCP](https://github.com/microsoft/playwright-mcp). Both MCP
+   servers also run headless.
+3. Copy the prompt from the **This page** tab of **Help → Connect an AI
+   agent...**, add your goal at the end, and give it to the agent.
+
+A browser cannot read local files or run tools, so a file the agent adds has to
+be a URL that a web page on that host may fetch.
 
 ## A coding agent, with the JBrowse skills {#skills}
 
