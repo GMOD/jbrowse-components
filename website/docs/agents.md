@@ -19,7 +19,7 @@ An AI agent works with JBrowse in two ways:
   tracks, read the data and screenshot the result in the app you already have
   open. The sections below set that up.
 
-<Figure src="/img/agent_routes.png" caption="The top row makes a figure: a coding agent writes a session spec and @jbrowse/capture renders it to an image. The two rows below drive the JBrowse you have open."/>
+<Figure src="/img/agent_routes.png" caption="The agent either writes a session spec that @jbrowse/capture renders to an image, or runs JavaScript in the JBrowse you have open."/>
 
 Install the [JBrowse skills](#skills) in a coding agent: they brief it on
 configs, hosted data, rendering, and driving a running JBrowse.
@@ -39,8 +39,8 @@ binned, smoothed over a window several bins wide.
 
 <Video src="/media/mcp/agent_geo_ratio_take2.mp4" caption="An agent opening hg38 at CDKN1A, adding four GEO ATAC-seq bigWigs, deriving a log2 ratio track and checking it against control loci." />
 
-Two more with a shell beside the app; only the questions were written in
-advance.
+In the next two the agent also has a shell beside the app. Only the questions
+were written in advance.
 
 <Video src="/media/mcp/agent_ecoli_take2.mp4" caption="An agent aligning E. coli K-12 against O157:H7 Sakai with minimap2, opening both genomes with the alignment and a dotplot, and zooming to a Sakai-only island at the Shiga toxin 2 genes." />
 
@@ -48,11 +48,9 @@ advance.
 
 ## Claude Desktop or Claude Code, with JBrowse Desktop
 
-The MCP server ships in **JBrowse Desktop 5.0.0 and later**. On an earlier build
-the `--mcp` argument below is unhandled, so the client launches the app's window
-and waits forever on a server that never responds — the app is on screen and the
-agent cannot reach it. **Help → Connect an AI agent...** exists only in a build
-that serves the bridge, which is the quickest way to tell.
+The MCP server needs **JBrowse Desktop 5.0.0 or later**. If **Help → Connect an
+AI agent...** is missing, the build is older: it ignores `--mcp`, and the client
+opens the app's window and then waits on a server that never answers.
 
 1. Install JBrowse Desktop, launch it, and leave it running.
 2. Point the client at the app binary with `--mcp`. Claude Desktop, under
@@ -196,10 +194,9 @@ view.getTrack(trackId).applyDisplaySettings(s) // restyle, and report what lande
 jb.waitReady(ms) // wait for drawing, and report what did not draw
 ```
 
-`jb` holds handles on the live model and the helpers the model cannot stand in
-for: a read on the data worker with refNames renamed, a settle that reports a
-track that drew nothing, a launcher. Everything else is done directly on the
-model, through its getters and actions.
+`jb` adds only what the session model lacks: building views from a spec, reading
+features on the data worker, and waiting for drawing while reporting any track
+that drew nothing. Everything else is a getter or action on the model itself.
 
 - [](/docs/agents_live_model) is the reference the agent reads.
 - [](/docs/agents_recipes) is a verified snippet per ask.

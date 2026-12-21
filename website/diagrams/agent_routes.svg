@@ -1,0 +1,53 @@
+<!--
+  The two ways an AI agent works with JBrowse: it writes a session spec that
+  @jbrowse/capture renders to an image, or it runs JavaScript in the JBrowse
+  you have open (Desktop over MCP, Web through window.jb). One agent forks into
+  two rows of the same shape, so the reader compares the routes column by
+  column: what the agent hands over, then what comes out.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="184" viewBox="0 0 760 184" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#8a94a6"/>
+    </marker>
+  </defs>
+  <rect width="760" height="184" fill="#ffffff"/>
+
+  <g fill="none" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arrow)">
+    <path d="M150 100 C 200 100, 200 55, 256 55"/>
+    <path d="M150 100 C 200 100, 200 145, 256 145"/>
+    <path d="M412 55 L 576 55"/>
+    <path d="M412 145 L 576 145"/>
+  </g>
+
+  <g font-size="12" fill="#5b6475" text-anchor="middle">
+    <text x="494" y="46">@jbrowse/capture</text>
+    <text x="494" y="136">MCP or window.jb</text>
+  </g>
+
+  <g font-size="11" font-weight="bold" fill="#8a94a6" letter-spacing="1.2">
+    <text x="258" y="24">MAKE A FIGURE</text>
+    <text x="258" y="114">DRIVE THE OPEN APP</text>
+  </g>
+
+  <rect x="20" y="75" width="130" height="50" rx="12" fill="#33488a"/>
+  <text x="85" y="105" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">AI agent</text>
+
+  <g fill="#ffffff" stroke="#c3c9d4" stroke-width="1.4">
+    <rect x="258" y="33" width="154" height="44" rx="10"/>
+    <rect x="258" y="123" width="154" height="44" rx="10"/>
+  </g>
+  <g font-size="15" fill="#1f2633" text-anchor="middle">
+    <text x="335" y="60">session spec</text>
+    <text x="335" y="150">JavaScript</text>
+  </g>
+
+  <g fill="#eaeef7" stroke="#33488a" stroke-width="1.4">
+    <rect x="580" y="33" width="160" height="44" rx="10"/>
+    <rect x="580" y="123" width="160" height="44" rx="10"/>
+  </g>
+  <g font-size="15" fill="#1f2633" text-anchor="middle">
+    <text x="660" y="60">image</text>
+    <text x="660" y="150">your open JBrowse</text>
+  </g>
+</svg>
