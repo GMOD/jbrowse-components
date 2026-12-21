@@ -39,6 +39,17 @@ function underEntry(bands: DisplayEntry, entry: DisplayEntry): DisplayEntry {
   return out
 }
 
+// What v4's two read displays drew where a pileup would be. The cloud display
+// stacked each template's reads on a row; its insert-size axis was a menu
+// toggle, `drawCloud`.
+const READ_PANELS: Record<string, DisplayEntry> = {
+  LinearReadArcsDisplay: {
+    pileup: { show: false },
+    readConnections: { show: true },
+  },
+  LinearReadCloudDisplay: { unit: 'chain' },
+}
+
 // A bare rename would draw every band: a coverage-only track as coverage +
 // pileup, a pileup or arcs track with coverage and a junctions strip. Only v4's
 // SNP coverage display drew junction arcs.
@@ -59,32 +70,14 @@ export const retiredTypes: RetiredDisplayType[] = [
     migrate: ({ mouseover: _mouseover, ...entry }) =>
       underEntry({ pileup: { show: false } }, entry),
   },
-  {
-    type: 'LinearReadArcsDisplay',
-    migrate: entry =>
+  ...Object.entries(READ_PANELS).map(([type, panel]) => ({
+    type,
+    migrate: (entry: DisplayEntry) =>
       underEntry(
-        {
-          pileup: { show: false },
-          coverage: { show: false },
-          junctions: { show: false },
-          readConnections: { show: true },
-        },
+        { ...panel, coverage: { show: false }, junctions: { show: false } },
         entry,
       ),
-  },
-  {
-    type: 'LinearReadCloudDisplay',
-    migrate: entry =>
-      underEntry(
-        {
-          pileup: { show: false },
-          coverage: { show: false },
-          junctions: { show: false },
-          readConnections: { show: true, mark: 'rule' },
-        },
-        entry,
-      ),
-  },
+  })),
 ]
 
 const V4_COLOR_FIELDS: Record<string, string> = {
@@ -351,7 +344,6 @@ function wholeFilterOf(value: unknown): DisplayEntry {
 // `hideSmallIndelsSetting` and `hideLargeIndelsSetting` have no slot to go to:
 // the feature went rather than moved.
 const INSTANCE_SLOTS: Record<string, (value: unknown) => DisplayEntry> = {
-  lowerPanelType: value => LOWER_PANELS[String(value)] ?? {},
   // v4.3.0's pileup and arcs displays held their key's toggle as state
   showLegend: value =>
     typeof value === 'boolean' ? { legend: { show: value } } : {},
@@ -370,6 +362,24 @@ const INSTANCE_SLOTS: Record<string, (value: unknown) => DisplayEntry> = {
     typeof value === 'boolean'
       ? { pileup: { softclips: { show: value } } }
       : {},
+  lineWidth: retiredConfigSpellings.lineWidth!,
+  featureHeight: retiredConfigSpellings.featureHeight!,
+  drawInter: value =>
+    value === false
+      ? { filter: { connections: { interchrom: 'exclude' } } }
+      : {},
+  drawLongRange: value =>
+    value === false
+      ? { filter: { connections: { offscreenMates: 'exclude' } } }
+      : {},
+  drawCloud: value =>
+    value === true
+      ? {
+          unit: 'read',
+          pileup: { show: false },
+          readConnections: { show: true, mark: 'rule' },
+        }
+      : {},
   // the read cloud's "Show singletons" and "Show proper pairs"
   drawSingletons: value =>
     value === false ? { filter: { alone: 'exclude' } } : {},
@@ -377,18 +387,6 @@ const INSTANCE_SLOTS: Record<string, (value: unknown) => DisplayEntry> = {
     value === false
       ? { readConnections: { ordinaryPairs: { show: false } } }
       : {},
-}
-
-// What v4's lower panel drew in the pileup's place, under the coverage
-const LOWER_PANELS: Record<string, DisplayEntry> = {
-  LinearReadArcsDisplay: {
-    pileup: { show: false },
-    readConnections: { show: true },
-  },
-  LinearReadCloudDisplay: {
-    pileup: { show: false },
-    readConnections: { show: true, mark: 'rule' },
-  },
 }
 
 // The pre-4.x display was a container whose track-menu settings sat on these
@@ -454,10 +452,37 @@ function instanceSlotsOf(source: DisplayEntry) {
   let slots: DisplayEntry = {}
   for (const [key, toSlots] of Object.entries(INSTANCE_SLOTS)) {
     if (source[key] !== undefined) {
-      slots = underEntry(slots, toSlots(source[key]))
+      slots = mergedTrees(slots, toSlots(source[key]))
     }
   }
   return slots
+}
+
+// v4 stored the container's height as `height`, only off its default, and always
+// the lower panel's own, which the arcs band takes with the pileup hidden
+function heightsOf(
+  { height, SNPCoverageDisplay }: DisplayEntry,
+  lowerPanel: DisplayEntry | undefined,
+  { pileup, readConnections }: DisplayEntry,
+): DisplayEntry {
+  const own = typeof height === 'number' ? { height } : {}
+  const panel = lowerPanel?.heightPreConfig
+  if (
+    typeof panel !== 'number' ||
+    !isObject(pileup) ||
+    pileup.show !== false ||
+    !isObject(readConnections)
+  ) {
+    return own
+  }
+  const coverage = isObject(SNPCoverageDisplay)
+    ? SNPCoverageDisplay.heightPreConfig
+    : undefined
+  return {
+    ...(typeof coverage === 'number' ? { height: panel + coverage } : {}),
+    ...own,
+    readConnections: { ...readConnections, height: panel },
+  }
 }
 
 // The instance lifts build v4's filter object, which merges member by member,
@@ -467,24 +492,29 @@ export const retiredState: RetiredDisplayState = {
     ...Object.keys(INSTANCE_SLOTS),
     ...COVERAGE_STATE_KEYS,
     ...NESTED_SUBNODES,
+    'lowerPanelType',
+    'height',
   ],
   lift: instance => {
     const subNode = NESTED_SUBNODES.map(k => instance[k]).find(isObject)
     const { SNPCoverageDisplay } = instance
     const { filter, ...slots } = underEntry(
       underEntry(
-        mergedTrees(
+        [
+          READ_PANELS[String(instance.lowerPanelType)] ?? {},
           coverageStateOf(
             isObject(SNPCoverageDisplay) ? SNPCoverageDisplay : {},
           ),
           coverageStateOf(instance),
-        ),
+        ].reduce(mergedTrees),
         subNode ? instanceSlotsOf(subNode) : {},
       ),
       instanceSlotsOf(instance),
     )
-    return isObject(filter)
-      ? { ...slots, filter: predicatesOfFilterObject(filter) }
-      : slots
+    return {
+      ...slots,
+      ...heightsOf(instance, subNode, slots),
+      ...(isObject(filter) ? { filter: predicatesOfFilterObject(filter) } : {}),
+    }
   },
 }

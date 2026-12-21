@@ -107,6 +107,11 @@ test('a v4.3.0 lower panel of read arcs draws arcs under the coverage', async ()
                     type: 'LinearReadArcsDisplay',
                     heightPreConfig: 205,
                   },
+                  SNPCoverageDisplay: {
+                    id: 's',
+                    type: 'LinearSNPCoverageDisplay',
+                    heightPreConfig: 45,
+                  },
                   configuration: 'reads-LinearAlignmentsDisplay',
                   lowerPanelType: 'LinearReadArcsDisplay',
                 },
@@ -118,7 +123,8 @@ test('a v4.3.0 lower panel of read arcs draws arcs under the coverage', async ()
     },
   })
   const view = session.views[0] as LinearGenomeViewModel
-  const { configuration } = view.tracks[0]!.displays[0]!
+  const { configuration, height } = view.tracks[0]!.displays[0]!
+  expect(height).toBe(250)
   const shows = (part: string) => readConfObject(configuration, [part, 'show'])
   expect(shows('readConnections')).toBe(true)
   expect(shows('pileup')).toBe(false)

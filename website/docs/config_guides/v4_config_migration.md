@@ -103,10 +103,14 @@ a file, and fails on a key it does not know.
 |  | `autoscale` (session) | `coverage.encoding.y.scale.fenceQuantile` |
 |  | `constraints` (session) | `coverage.encoding.y.scale.domainMax`, `coverage.encoding.y.scale.domainMin` |
 |  | `displayCrossHatches` (session) | `coverage.encoding.y.axis.grid` |
+|  | `drawCloud` (session) | `pileup.show`, `readConnections.mark`, `readConnections.show`, `unit` |
 |  | `drawProperPairs` (session) | `readConnections.ordinaryPairs.show` |
-|  | `drawSingletons` (session), `filterBy` (session), `filterBySetting` (session), `minArcScore` (session) | `filter` |
+|  | `featureHeight` (session) | `pileup.mark.height` |
+|  | `drawInter` (session), `drawLongRange` (session), `drawSingletons` (session), `filterBy` (session), `filterBySetting` (session), `minArcScore` (session) | `filter` |
+|  | `height` (session) | `height` |
 |  | `hideMismatchesSetting` (session) | `pileup.mismatches.show` |
-|  | `lowerPanelType` (session) | `pileup.show`, `readConnections.mark`, `readConnections.show` |
+|  | `lineWidth` (session) | `readConnections.encoding.strokeWidth.value` |
+|  | `lowerPanelType` (session) | `pileup.show`, `readConnections.show`, `unit` |
 |  | `PileupDisplay` (session) | `encoding.color.field`, `pileup.maxLayoutHeight` |
 |  | `scale` (session) | `coverage.encoding.y.scale.type` |
 |  | `showInterbaseCounts` (session), `showInterbaseIndicators` (session) | `coverage.interbase.show` |
@@ -120,8 +124,8 @@ a file, and fails on a key it does not know.
 | `LGVSyntenyDisplay`, `LinearAlignmentsDisplay`, `LinearVariantDisplay`, `LinearWiggleDisplay` | `inverted`, `numStdDev` | dropped |
 | `LinearAlignmentsDisplay` | `colorBy` | `encoding.color.field`, `pileup.bases.encoding.color.field`, `pileup.bases.show` |
 |  | type `LinearPileupDisplay` | `LinearAlignmentsDisplay` with `coverage.show: false`, `junctions.show: false` |
-|  | type `LinearReadArcsDisplay` | `LinearAlignmentsDisplay` with `pileup.show: false`, `coverage.show: false`, `junctions.show: false`, `readConnections.show: true` |
-|  | type `LinearReadCloudDisplay` | `LinearAlignmentsDisplay` with `pileup.show: false`, `coverage.show: false`, `junctions.show: false`, `readConnections.show: true`, `readConnections.mark: "rule"` |
+|  | type `LinearReadArcsDisplay` | `LinearAlignmentsDisplay` with `pileup.show: false`, `readConnections.show: true`, `coverage.show: false`, `junctions.show: false` |
+|  | type `LinearReadCloudDisplay` | `LinearAlignmentsDisplay` with `unit: "chain"`, `coverage.show: false`, `junctions.show: false` |
 |  | type `LinearSNPCoverageDisplay` | `LinearAlignmentsDisplay` with `pileup.show: false` |
 |  | `colorBy` (session), `colorBySetting` (session) | `encoding.color.field`, `pileup.bases.encoding.color.field`, `pileup.bases.show` |
 |  | `showArcs` (session) | `junctions.show` |

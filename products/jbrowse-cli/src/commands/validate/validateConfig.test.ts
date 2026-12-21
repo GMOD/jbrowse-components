@@ -1233,6 +1233,30 @@ describe('validateConfig', () => {
       expect(track('FeatureTrack', bed, cuts)).not.toEqual([])
     })
 
+    it('leads with the display a track declares, as the app opens on it', () => {
+      const jexl = { filter: ["jexl:get(feature,'score')>20"] }
+      expect(found({ displayDefaults: jexl })).not.toEqual([])
+      expect(
+        found({
+          displays: [{ type: 'LinearMarkDisplay' }],
+          displayDefaults: jexl,
+        }),
+      ).toEqual([])
+    })
+
+    it('reads a filter on a row attribute beside rows another display takes', () => {
+      expect(
+        found({
+          type: 'MultiQuantitativeTrack',
+          adapter: { type: 'MultiWiggleAdapter', bigWigs: ['a.bw'] },
+          displayDefaults: {
+            rows: { color: { field: 'population' } },
+            filter: [{ field: 'population', equal: 'EUR' }],
+          },
+        }),
+      ).toHaveLength(1)
+    })
+
     it('checks displayDefaults only against the displays its value reaches', () => {
       expect(
         found({

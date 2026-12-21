@@ -52,7 +52,6 @@ import type {
   ConfigManifest,
   Problem,
   SlotEntry,
-  TypeEntry,
   TypeGroup,
   ValidationResult,
 } from './types.ts'
@@ -1289,67 +1288,47 @@ function displayDefaultsReaching(
   )
 }
 
-// Whether a display holds `key` as a slot, or as a key it retired and lifts, or
-// retired and drops: the lower, the better its word on the key
-function keyStanding(display: TypeEntry | undefined, key: string) {
-  return display?.slots.some(slot => slot.name === key)
-    ? 0
-    : display?.droppedKeys?.includes(key)
-      ? 2
-      : 1
-}
-
-// Each key is judged once per view type, by the first display there that holds
-// it, the one the track opens on: a sibling that retired the key, or reads
-// less of it, says nothing about a setting that draws.
-function judgedDefaults(
+// Each display with the `displayDefaults` keys it takes, in the order a view
+// picks from: those the track's `displays` declares lead.
+function reachedDefaults(
   track: Record<string, unknown>,
   manifest: ConfigManifest,
   ctx: Ctx,
 ) {
   const trackType = trackTypeOf(track)
   const { displayDefaults } = track
-  return trackType && isRecord(displayDefaults)
-    ? firstToHold(
-        displaysTaking(trackType, displayDefaults, manifest).map(display => ({
-          display,
-          defaults: displayDefaultsReaching(
-            display,
-            displayDefaults,
-            ctx.schema,
-          ),
-        })),
-        manifest,
-      )
-    : []
-}
-
-interface ReachedDefaults {
-  display: string
-  defaults: Record<string, unknown>
-}
-
-function firstToHold(reached: ReachedDefaults[], manifest: ConfigManifest) {
-  const judges = (key: string) => {
-    const holders = reached
-      .filter(r => key in r.defaults)
-      .map(r => ({ ...r, entry: manifest.displays[r.display] }))
-    const best = Math.min(...holders.map(h => keyStanding(h.entry, key)))
-    const standing = holders.filter(h => keyStanding(h.entry, key) === best)
-    return standing
-      .filter(
-        (h, i) =>
-          standing.findIndex(o => o.entry?.viewType === h.entry?.viewType) ===
-          i,
-      )
-      .map(h => h.display)
+  if (!trackType || !isRecord(displayDefaults)) {
+    return []
   }
-  return reached.map(({ display, defaults }) => ({
+  const offered = displaysTaking(trackType, displayDefaults, manifest)
+  const declared = listOf(track.displays).flatMap(d =>
+    isRecord(d) && typeof d.type === 'string'
+      ? (typeEntry(manifest.displays, d.type)?.[0] ?? [])
+      : [],
+  )
+  return [
+    ...new Set([...declared.filter(d => offered.includes(d)), ...offered]),
+  ].map(display => ({
     display,
-    defaults: Object.fromEntries(
-      Object.entries(defaults).filter(([key]) => judges(key).includes(display)),
-    ),
+    defaults: displayDefaultsReaching(display, displayDefaults, ctx.schema),
   }))
+}
+
+// The first display a key reaches, the one the track opens on, judges it: a
+// sibling behind it says nothing about a setting that draws.
+function judgedDefaults(
+  track: Record<string, unknown>,
+  manifest: ConfigManifest,
+  ctx: Ctx,
+) {
+  const judged = new Set<string>()
+  return reachedDefaults(track, manifest, ctx).map(({ display, defaults }) => {
+    const own = Object.entries(defaults).filter(([key]) => !judged.has(key))
+    for (const [key] of own) {
+      judged.add(key)
+    }
+    return { display, defaults: Object.fromEntries(own) }
+  })
 }
 
 // A display's settings, as written and as its schema holds them once loaded
@@ -1423,6 +1402,17 @@ function checkMarkDisplays(
         for (const check of DISPLAY_CHECKS) {
           check(display, report, adapterType)
         }
+      }
+    }
+    // reads `filter` beside `rows`, which two displays may judge
+    for (const { display, defaults } of reachedDefaults(node, manifest, ctx)) {
+      const whole = displayNodeOf(
+        defaults,
+        manifest.displays[display]?.slots,
+        `${where}.displayDefaults`,
+      )
+      if (whole) {
+        checkRowFilters(whole, report)
       }
     }
     if (

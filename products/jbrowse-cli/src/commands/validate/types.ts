@@ -117,8 +117,6 @@ export interface TypeEntry {
    * entry it means (`rowHeight` to `rows.step`), the schema's `misnamed`.
    */
   misnamed?: Misnamed
-  /** Displays only: the view type this display draws in. */
-  viewType?: string
   /** Tracks only: the display types this track offers. */
   displayTypes?: string[]
   /**

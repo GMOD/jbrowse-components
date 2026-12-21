@@ -11,6 +11,10 @@ Accepted (2026-09-18). Makes the core fix
 [ADR-120](adr-120-one-json-schema-for-config-and-session-spec.md) named. Amended
 by ADR-257.
 
+A value the display a track opens on refuses, and one behind it takes, is named
+on the console: the setting would otherwise change nothing in silence. A display
+without the setting still goes unmentioned.
+
 ## Context
 
 `collectDisplayOverrides` sent a `displayDefaults` key to every display of the

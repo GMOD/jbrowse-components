@@ -988,10 +988,7 @@ function collect(group, getType) {
       ...(droppedDisplays.length ? { droppedDisplays } : {}),
       // What a display node in a saved session may carry.
       ...(group === 'display'
-        ? {
-            viewType: entry.viewType,
-            stateModelProps: stateModelPropsOf(entry.stateModel),
-          }
+        ? { stateModelProps: stateModelPropsOf(entry.stateModel) }
         : {}),
     }
   }

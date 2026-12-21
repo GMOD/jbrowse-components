@@ -42,10 +42,9 @@ test.each([
   [
     'LinearReadCloudDisplay',
     {
-      pileup: { show: false },
+      unit: 'chain',
       coverage: { show: false },
       junctions: { show: false },
-      readConnections: { show: true, mark: 'rule' },
     },
   ],
 ])('a %s entry draws the band it drew', (type, bands) => {
@@ -451,19 +450,66 @@ test('a v4.3.0 coverage at its default arc score lifts nothing', () => {
   ).toEqual({})
 })
 
-// v4.3.0's "Replace lower panel with..." kept the coverage above
-test.each([
-  ['LinearReadArcsDisplay', { show: true }],
-  ['LinearReadCloudDisplay', { show: true, mark: 'rule' }],
-])('a lower panel of %s draws in place of the pileup', (type, connections) => {
-  expect(retiredState.lift({ lowerPanelType: type })).toEqual({
+// v4.3.0's "Replace lower panel with..." kept the coverage above. The nested
+// shapes are the hosted v4.3.0's
+const lowerPanel = (type: string, state: Record<string, unknown> = {}) => ({
+  type: 'LinearAlignmentsDisplay',
+  lowerPanelType: type,
+  PileupDisplay: { type, heightPreConfig: 205, ...state },
+  SNPCoverageDisplay: { type: 'LinearSNPCoverageDisplay', heightPreConfig: 45 },
+})
+
+test('a lower panel of read arcs draws them at its height under the coverage', () => {
+  expect(retiredState.lift(lowerPanel('LinearReadArcsDisplay'))).toEqual({
+    height: 250,
     pileup: { show: false },
-    readConnections: connections,
+    readConnections: { show: true, height: 205 },
   })
 })
 
-test('a pileup lower panel lifts nothing', () => {
-  expect(retiredState.lift({ lowerPanelType: 'LinearPileupDisplay' })).toEqual(
-    {},
+test('a lower panel of linked reads stacks templates, and draws a cloud where v4 did', () => {
+  expect(retiredState.lift(lowerPanel('LinearReadCloudDisplay'))).toEqual({
+    unit: 'chain',
+  })
+  expect(
+    retiredState.lift(
+      lowerPanel('LinearReadCloudDisplay', { drawCloud: true }),
+    ),
+  ).toEqual({
+    unit: 'read',
+    height: 250,
+    pileup: { show: false },
+    readConnections: { show: true, mark: 'rule', height: 205 },
+  })
+})
+
+test('a pileup lower panel lifts nothing but a dragged height', () => {
+  const pileup = lowerPanel('LinearPileupDisplay')
+  expect(retiredState.lift(pileup)).toEqual({})
+  expect(retiredState.lift({ ...pileup, height: 400 })).toEqual({ height: 400 })
+})
+
+test("a lower panel's own settings lift with it", () => {
+  const conf = v4Conf(
+    lowerPanel('LinearReadArcsDisplay', {
+      lineWidth: 5,
+      drawInter: false,
+      drawLongRange: false,
+    }),
   )
+  expect(
+    readConfObject(conf, [
+      'readConnections',
+      'encoding',
+      'strokeWidth',
+      'value',
+    ]),
+  ).toBe(5)
+  expect(readConfObject(conf, 'filter')).toHaveLength(2)
+  expect(
+    readConfObject(
+      v4Conf(lowerPanel('LinearPileupDisplay', { featureHeight: 3 })),
+      ['pileup', 'mark', 'height'],
+    ),
+  ).toBe(3)
 })
