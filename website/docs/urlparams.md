@@ -1235,7 +1235,7 @@ It works without the session-sharing server, and because it is long the Share
 button puts it [in the fragment](#query-string-or-hash-fragment).
 
 ```text
-https://jbrowse.org/code/jb2/latest/#session=encoded-eJyNU2FzmkAQ_SvOfaaNIKDyLbFN0xlrTWRqnU4mc8ACm8BB7k6Ndfj...
+https://jbrowse.org/code/jb2/main/#session=encoded-eJyNU2FzmkAQ_SvOfaaNIKDyLbFN0xlrTWRqnU4mc8ACm8BB7k6Ndfj...
 ```
 
 ### &session=local-

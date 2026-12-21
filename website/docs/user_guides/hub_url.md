@@ -14,7 +14,7 @@ whoever opens it.
 ## Basic usage
 
 ```text
-https://jbrowse.org/code/jb2/latest/?config=none&hubURL=https://example.com/hub.txt
+https://jbrowse.org/code/jb2/main/?config=none&hubURL=https://example.com/hub.txt
 ```
 
 - `hubURL=` points directly at the hub's `hub.txt` file (the same URL you would

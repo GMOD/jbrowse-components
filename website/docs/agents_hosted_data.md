@@ -132,7 +132,7 @@ curl -s https://jbrowse.org/ucsc/hg38/config.json |
   builds that link, correctly encoded, without launching anything.
 
 ```text
-https://jbrowse.org/code/jb2/latest/?config=https://jbrowse.org/ucsc/hg38/config.json&assembly=hg38&loc=BRCA1&tracks=hg38-ncbiRefSeqCurated,hg38-clinvarMain
+https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/ucsc/hg38/config.json&assembly=hg38&loc=BRCA1&tracks=hg38-ncbiRefSeqCurated,hg38-clinvarMain
 ```
 
 As an image, with no browser at all:
