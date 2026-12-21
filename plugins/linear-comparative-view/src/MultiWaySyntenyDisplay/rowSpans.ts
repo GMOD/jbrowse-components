@@ -1,12 +1,15 @@
 import { getConf, readConfObject } from '@jbrowse/core/configuration'
 import { parseLocString } from '@jbrowse/core/util'
+import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 
 import { laneGenome } from './copyLane.ts'
+import { groupsByLane } from './layoutMultiWay.ts'
 
 import type { ConfigSlotSelf } from './configSlotViews.ts'
 import type { LaneAssemblies } from './copyLane.ts'
 import type { AnchorCoord, LaneDecision } from './laneDecision.ts'
 import type { laneRowsConfigSchema } from './laneRowsConfigSchema.ts'
+import type { MultiWayGroup } from './layoutMultiWay.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
@@ -208,6 +211,7 @@ export interface RowSpanHost extends ConfigSlotSelf {
   anchorCanon: (refName: string) => string
   laneAssemblies: LaneAssemblies
   lgv: { displayedRegions: readonly DisplayedRegion[] }
+  groups: readonly MultiWayGroup[]
 }
 
 /** a spanned lane's span, `lane` as `rows.spans` spells it */
@@ -216,6 +220,13 @@ export interface NamedRowSpan extends RowSpan {
 }
 
 export function rowSpanViews(self: RowSpanHost) {
+  const sameRefNames = sameAsLast<Map<string, string>>()
+  // as `laneKey` reads a contig: its canonical name once the lane's assembly
+  // loads, and as written until then
+  const canonOn = (genome: string, refName: string) =>
+    (self.laneAssemblies.has(genome) &&
+      self.laneAssemblies.get(genome)?.getCanonicalRefName2(refName)) ||
+    refName
   return {
     /**
      * #getter
@@ -225,21 +236,15 @@ export function rowSpanViews(self: RowSpanHost) {
     get rowSpans(): ReadonlyMap<string, NamedRowSpan> {
       const spans: Record<string, string> = getConf(self, ['rows', 'spans'])
       const anchor = self.laneKey(self.anchorAssemblyName)
-      const assemblies = self.laneAssemblies
       const out = new Map<string, NamedRowSpan>()
       for (const [lane, locString] of Object.entries(spans)) {
         const span = parseRowSpan(locString)
         if (typeof span !== 'string') {
           const key = self.laneKey(lane)
-          const genome = laneGenome(key)
-          // a contig alias reads as its canonical name once the lane's
-          // assembly loads, and as written until then, as laneKey's do
           const refName =
             key === anchor
               ? self.anchorCanon(span.refName)
-              : (assemblies.has(genome) &&
-                  assemblies.get(genome)?.getCanonicalRefName2(span.refName)) ||
-                span.refName
+              : canonOn(laneGenome(key), span.refName)
           out.set(key, { ...span, refName, lane })
         }
       }
@@ -266,18 +271,44 @@ export function rowSpanViews(self: RowSpanHost) {
     },
     /**
      * #getter
-     * each spanned mate lane's decision by `laneKey`, one object per
-     * lane while the config and displayed regions hold, so a caller
-     * comparing decisions by identity sees no change; undefined where no
-     * displayed region holds any of the anchor's span
+     * each spanned mate lane's contig as the records placing the lane there
+     * spell it, by `laneKey`, one object while no spelling changes
+     */
+    get recordRefNames(): ReadonlyMap<string, string> {
+      const out = new Map<string, string>()
+      if (this.rowSpans.size > 0) {
+        for (const [lane, groups] of groupsByLane(self.groups)) {
+          const key = self.laneKey(lane)
+          const span = this.rowSpans.get(key)
+          const placement =
+            span &&
+            groups
+              .flatMap(group => group.mates.get(lane)!)
+              .find(p => canonOn(laneGenome(key), p.refName) === span.refName)
+          if (placement) {
+            out.set(key, placement.refName)
+          }
+        }
+      }
+      return sameRefNames(out)
+    },
+    /**
+     * #getter
+     * each spanned mate lane's decision by `laneKey`, on its contig as the
+     * lane's records spell it, one object per lane while the config,
+     * displayed regions and that spelling hold, so a caller comparing
+     * decisions by identity sees no change; undefined where no displayed
+     * region holds any of the anchor's span
      */
     get rowSpanDecisions(): ReadonlyMap<string, LaneDecision | undefined> {
       const pivot = rowSpanPivot(self.lgv.displayedRegions, this.anchorSpan)
       const anchorKey = self.laneKey(self.anchorAssemblyName)
+      const refNames = this.recordRefNames
       const out = new Map<string, LaneDecision | undefined>()
       for (const [key, span] of this.rowSpans) {
         if (key !== anchorKey) {
-          out.set(key, pivot && rowSpanDecision(span, pivot))
+          const refName = refNames.get(key) ?? span.refName
+          out.set(key, pivot && rowSpanDecision({ ...span, refName }, pivot))
         }
       }
       return out

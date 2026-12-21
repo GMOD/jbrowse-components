@@ -2031,7 +2031,8 @@ export function stateModelFactory(
       /**
        * #getter
        * what each lane's dependent fetches ask for: the anchor's merged blocks,
-       * and each held, framed lane's window
+       * and each held, framed lane's window, a spanned lane's under its
+       * contig's canonical name, so records landing refetch nothing
        */
       get laneWindows(): ReadonlyMap<string, LaneWindow> {
         const out = new Map<string, LaneWindow>()
@@ -2056,12 +2057,15 @@ export function stateModelFactory(
               frame,
               LANE_TEMPLATE_MAX_BP,
             )
-            const genome = laneGenome(assemblyName)
+            const named = {
+              assemblyName: laneGenome(assemblyName),
+              refName:
+                self.rowSpans.get(self.laneKey(assemblyName))?.refName ??
+                region.refName,
+            }
             out.set(assemblyName, {
-              regions: [{ assemblyName: genome, ...region }],
-              templateRegions: template && [
-                { assemblyName: genome, ...template },
-              ],
+              regions: [{ ...region, ...named }],
+              templateRegions: template && [{ ...template, ...named }],
               bpPerPx: self.laneBpPerPx.get(assemblyName)!,
             })
           }

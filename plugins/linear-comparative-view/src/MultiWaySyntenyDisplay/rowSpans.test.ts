@@ -9,6 +9,7 @@ import { renderToString } from 'react-dom/server'
 
 import { NO_OPS } from './alignmentOps.ts'
 import { SvgLaneHeaders } from './components/SvgLaneHeaders.tsx'
+import { lanePanelsForRegion } from './lanePanels.ts'
 import { laneTrackSpecLane } from './laneTracks.ts'
 import { laneHeaderMenuItems } from './menus.ts'
 import { ANCHOR_RULE_KEY, buildAnchorRule } from './multiwayGeometry.ts'
@@ -628,6 +629,40 @@ test('a mate span written under a contig alias draws its records and ribbons, an
   expect(lane.placements.size).toBe(2)
   expect(display.ribbonGeometry.groupTarget.size).toBe(2)
   expect(display.laneWindows.get(B)!.regions[0]!.refName).toBe('ctgB')
+})
+
+test("a mate span draws records whose file spells its contig by an alias, and prints and fetches the contig's own name", async () => {
+  const placing = (id: string, start: number, mateStart: number) =>
+    record(
+      id,
+      ['ctgA', start, start + 600],
+      [B, 'contigB', mateStart, mateStart + 600],
+    )
+  const display = await spannedDisplay({
+    features: [placing('a1', 1200, 5200), placing('a2', 2000, 7000)],
+  })
+  expect(laneOf(display, B).placements.size).toBe(2)
+  expect(display.ribbonGeometry.groupTarget.size).toBe(2)
+  expect(display.laneWindows.get(B)!.regions[0]!.refName).toBe('ctgB')
+  expect(
+    display.laneHeaderRows.find(row => row.assemblyName === B)!.label,
+  ).toContain('ctgB:5,001..9,000')
+  const { mates } = lanePanelsForRegion({
+    groups: display.groups,
+    ops: display.featureOps,
+    rowAssemblies: display.rowAssemblies,
+    laneDecisions: display.laneDecisions,
+    region: ANCHOR,
+    anchorCanon: display.anchorCanon,
+    trackAssemblyNames: [A, B],
+    laneKey: display.laneKey,
+  })
+  expect(mates.map(m => m.assemblyName)).toEqual([B])
+
+  // a refetch spelling it the same leaves every lane's decision as it is
+  const held = display.laneDecisions.get(B)
+  display.setFeatures([placing('a3', 1200, 5200), placing('a4', 2000, 7000)])
+  expect(display.rowSpanDecisions.get(display.laneKey(B))).toBe(held)
 })
 
 test("a spanned lane's fetch windows hold to its span and what the screen can show of it", async () => {
