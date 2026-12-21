@@ -724,7 +724,7 @@ test('the clipped pieces of one record are one group each, weighed by the clippe
   ])
 })
 
-test('contiguous blocks on one refName merge into one whole-base region', () => {
+test('contiguous or overlapping blocks on one refName merge into one whole-base region', () => {
   const block = (
     refName: string,
     start: number,
@@ -753,6 +753,15 @@ test('contiguous blocks on one refName merge into one whole-base region', () => 
       block('chr1', 1000, 2000),
     ]),
   ).toEqual([block('chr1', 1000, 3000)])
+  // two displayed regions over one stretch, another contig between them
+  expect(
+    mergeContiguousRegions([
+      block('chr1', 0, 1000),
+      block('chr2', 0, 1000),
+      block('chr1', 500, 1500),
+      block('chr1', 600, 700),
+    ]),
+  ).toEqual([block('chr1', 0, 1500), block('chr2', 0, 1000)])
   expect(mergeContiguousRegions([])).toEqual([])
 })
 

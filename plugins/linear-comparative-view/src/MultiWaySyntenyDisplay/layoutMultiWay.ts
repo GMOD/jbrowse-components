@@ -1,4 +1,9 @@
-import { clamp, doesIntersect2, mergeIntervals } from '@jbrowse/core/util'
+import {
+  clamp,
+  doesIntersect2,
+  gatherOverlaps,
+  mergeIntervals,
+} from '@jbrowse/core/util'
 import { lowerBound } from '@jbrowse/core/util/binarySearch'
 
 import { cutAlignment } from '../mateBpAt.ts'
@@ -27,32 +32,22 @@ export interface FetchRegion {
   end: number
 }
 
-export function mergeContiguousRegions(blocks: FetchRegion[]) {
-  const merged: FetchRegion[] = []
-  for (const block of blocks) {
-    const last = merged.at(-1)
-    const abuts =
-      last !== undefined &&
-      last.assemblyName === block.assemblyName &&
-      last.refName === block.refName &&
-      (last.end === block.start || block.end === last.start)
-    if (last !== undefined && abuts) {
-      last.start = Math.min(last.start, block.start)
-      last.end = Math.max(last.end, block.end)
-    } else {
-      merged.push({
-        assemblyName: block.assemblyName,
-        refName: block.refName,
-        start: block.start,
-        end: block.end,
-      })
-    }
-  }
-  return merged.map(region => ({
-    ...region,
-    start: Math.floor(region.start),
-    end: Math.ceil(region.end),
-  }))
+/**
+ * The blocks as whole-base regions, one for each run of a refName's that
+ * touch or overlap, so a record is fetched once however many blocks show it
+ */
+export function mergeContiguousRegions(blocks: readonly FetchRegion[]) {
+  const regions = blocks.map(
+    ({ assemblyName, refName, start, end }): FetchRegion => ({
+      assemblyName,
+      refName,
+      start: Math.floor(start),
+      end: Math.ceil(end),
+    }),
+  )
+  return [...Map.groupBy(regions, r => r.assemblyName).values()].flatMap(own =>
+    gatherOverlaps(own, 0),
+  )
 }
 
 export interface MultiWayPlacement {
