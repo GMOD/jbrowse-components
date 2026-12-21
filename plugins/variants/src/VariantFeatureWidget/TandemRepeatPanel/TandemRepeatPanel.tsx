@@ -3,6 +3,7 @@ import { useState } from 'react'
 import BaseCard from '@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/BaseCard'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { grey } from '@jbrowse/core/ui/palette'
+import { assembleLocString, assembleLocStringShort } from '@jbrowse/core/util'
 import useMeasure from '@jbrowse/core/util/useMeasure'
 import { ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -365,8 +366,10 @@ const TandemRepeatView = observer(function TandemRepeatView({
                 <b>{repeat.name}</b> ·{' '}
               </>
             ) : null}
-            {refName}:{(start + 1).toLocaleString()}-{end.toLocaleString()} ·{' '}
-            {alleles.length.toLocaleString()} {noun}
+            <span title={assembleLocString({ refName, start, end })}>
+              {assembleLocStringShort({ refName, start, end })}
+            </span>{' '}
+            · {alleles.length.toLocaleString()} {noun}
             {alleles.length === 1 ? '' : 's'}
             {mode === 'allele'
               ? ` across ${repeat.calledAlleles.toLocaleString()} called`
