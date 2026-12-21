@@ -339,7 +339,11 @@ import type {
   RowFrame,
   Span,
 } from './layoutMultiWay.ts'
-import type { LaneGlyphColors, TickGeometry } from './multiwayGeometry.ts'
+import type {
+  LaneGlyphColors,
+  RibbonPair,
+  TickGeometry,
+} from './multiwayGeometry.ts'
 import type {
   GlyphHit,
   LaneMap,
@@ -3620,14 +3624,17 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * `ribbonGeometry.records` keyed by `sharedBackendKey`
+       * `ribbonGeometry.pairs` keyed by `sharedBackendKey`
        */
-      get ribbonRecords(): ReadonlyMap<number, ReadonlyMap<number, Feature>> {
-        const out = new Map<number, ReadonlyMap<number, Feature>>()
-        for (const [key, records] of self.ribbonGeometry.records) {
-          out.set(sharedBackendKey(key), records)
-        }
-        return out
+      get ribbonPairs(): ReadonlyMap<
+        number,
+        readonly (RibbonPair | undefined)[]
+      > {
+        return new Map(
+          [...self.ribbonGeometry.pairs].map(
+            ([key, pairs]) => [sharedBackendKey(key), pairs] as const,
+          ),
+        )
       },
     }))
     .views(self => ({
@@ -3843,15 +3850,14 @@ export function stateModelFactory(
           targetIdx === undefined
             ? undefined
             : self.ribbonGeometry.targets[targetIdx]
-        const record =
-          (hit && self.ribbonRecords.get(hit.key)?.get(hit.instanceIndex)) ??
-          target?.feature
+        const pair = hit && self.ribbonPairs.get(hit.key)?.[hit.instanceIndex]
+        const record = pair?.record ?? target?.feature
         const rows = hit && self.ribbonLayerRows.get(hit.key)
         const upper = rows && lanes[rows[0]]
         const lower = rows && lanes[rows[1]]
         const sides =
-          target && record && upper && lower
-            ? ribbonSides(upper, lower, target, record)
+          target && upper && lower
+            ? ribbonSides(upper, lower, target, pair)
             : []
         return target && record
           ? {

@@ -114,34 +114,58 @@ function holesOn(lane: Lane, refName: string) {
 }
 
 /**
- * A ribbon piece, `[start1, end1)` on `upper` aligned linearly to the
- * stretch running `from2` to `to2` on `lower` (`to2` below `from2` on the
- * reverse strand), cut on both rows together to the part each row's
- * `rows.spans` stretch holds, so its edges still join the bases the piece
- * aligns. Undefined where nothing is left; the piece as given where neither
- * row has a span on its contig.
+ * A ribbon piece: `start1` to `end1` on `lane1`, ascending, aligned linearly
+ * to the stretch running `from2` to `to2` on `lane2`, `to2` below `from2` on
+ * the reverse strand
  */
-export function cutToRowSpans(
-  upper: Pick<Lane, 'span' | 'canon'>,
-  refName1: string,
-  start1: number,
-  end1: number,
-  lower: Pick<Lane, 'span' | 'canon'>,
-  refName2: string,
-  from2: number,
-  to2: number,
-) {
+interface AlignedPiece {
+  lane1: Lane
+  refName1: string
+  start1: number
+  end1: number
+  lane2: Lane
+  refName2: string
+  from2: number
+  to2: number
+}
+
+/** how a ribbon instance draws, and what a hover on it names */
+interface RibbonInk {
+  kind: number
+  target: number
+  color: number
+  /** the runs it joins; undefined for a lane pair's own link and a block */
+  pair?: RibbonPair
+}
+
+/**
+ * The runs of a group's placements a ribbon joins, indexing each lane's
+ * `placements`, and the record that states them
+ */
+export interface RibbonPair {
+  record: Feature
+  upperRun: number
+  lowerRun: number
+}
+
+/**
+ * `piece` cut on both rows together to the part each row's `rows.spans`
+ * stretch holds, so its edges still join the bases it aligns. Undefined where
+ * nothing is left; the piece as given where neither row has a span on its
+ * contig.
+ */
+function cutToRowSpans(piece: AlignedPiece): AlignedPiece | undefined {
+  const { lane1, refName1, start1, end1, lane2, refName2, from2, to2 } = piece
   let t0 = 0
   let t1 = 1
   // narrows [t0, t1] to the share of a -> b inside the lane's span
   const within = (
-    lane: Pick<Lane, 'span' | 'canon'>,
+    { span, canon }: Lane,
     refName: string,
     a: number,
     b: number,
   ) => {
-    const { span } = lane
-    if (!span || lane.canon(refName) !== span.refName) {
+    if (!span || canon(refName) !== span.refName) {
       return true
     }
     if (a === b) {
@@ -154,15 +178,16 @@ export function cutToRowSpans(
     return true
   }
   if (
-    !within(upper, refName1, start1, end1) ||
-    !within(lower, refName2, from2, to2) ||
+    !within(lane1, refName1, start1, end1) ||
+    !within(lane2, refName2, from2, to2) ||
     t1 <= t0
   ) {
     return undefined
   }
   return t0 === 0 && t1 === 1
-    ? { start1, end1, from2, to2 }
+    ? piece
     : {
+        ...piece,
         start1: start1 + t0 * (end1 - start1),
         end1: start1 + t1 * (end1 - start1),
         from2: from2 + t0 * (to2 - from2),
@@ -171,88 +196,39 @@ export function cutToRowSpans(
 }
 
 /**
- * Adds the ribbon between `upper`'s `start1`..`end1` and `lower`'s
- * `from2`..`to2`, which runs the other way when `from2 > to2`, cut wherever
- * either lane opens a hole inside its stretch, so the hole stays open. The
- * cut lands on the other lane in proportion. Proportion misses the true
- * position by up to the stretches' length difference, so two holes that close
- * in it are one breakpoint, each kept at its own lane's `at`. `upperBelow`
- * draws `upper`'s side at the gutter's foot, as the anchor's record does
- * under a copy lane stacked above it.
+ * Adds `piece`'s ribbon, cut wherever either lane opens a hole inside its
+ * stretch, so the hole stays open. The cut lands on the other lane in
+ * proportion. Proportion misses the true position by up to the stretches'
+ * length difference, so two holes that close in it are one breakpoint, each
+ * kept at its own lane's `at`. `lane1Below` draws `lane1`'s side at the
+ * gutter's foot, as the anchor's record does under a copy lane stacked above
+ * it.
  */
 function addAcrossHoles(
   builder: RibbonBuilder,
-  upper: Lane,
-  refName1: string,
-  start1: number,
-  end1: number,
-  lower: Lane,
-  refName2: string,
-  from2: number,
-  to2: number,
-  kind: number,
-  featureIdx: number,
-  color: number,
-  upperBelow = false,
+  piece: AlignedPiece,
+  ink: RibbonInk,
+  lane1Below = false,
 ) {
-  const cut = cutToRowSpans(
-    upper,
-    refName1,
-    start1,
-    end1,
-    lower,
-    refName2,
-    from2,
-    to2,
-  )
-  if (cut) {
-    addPiecesAcrossHoles(
-      builder,
-      upper,
-      refName1,
-      cut.start1,
-      cut.end1,
-      lower,
-      refName2,
-      cut.from2,
-      cut.to2,
-      kind,
-      featureIdx,
-      color,
-      upperBelow,
-    )
+  const cut = cutToRowSpans(piece)
+  if (!cut) {
+    return
   }
-}
-
-function addPiecesAcrossHoles(
-  builder: RibbonBuilder,
-  upper: Lane,
-  refName1: string,
-  start1: number,
-  end1: number,
-  lower: Lane,
-  refName2: string,
-  from2: number,
-  to2: number,
-  kind: number,
-  featureIdx: number,
-  color: number,
-  upperBelow = false,
-) {
+  const { lane1, refName1, start1, end1, lane2, refName2, from2, to2 } = cut
   const length1 = end1 - start1
-  const toLower = (bp1: number) =>
+  const toLane2 = (bp1: number) =>
     from2 + ((bp1 - start1) / length1) * (to2 - from2)
-  const toUpper = (bp2: number) =>
+  const toLane1 = (bp2: number) =>
     start1 + ((bp2 - from2) / (to2 - from2)) * length1
   const lo2 = Math.min(from2, to2)
   const hi2 = Math.max(from2, to2)
   const slack = Math.abs(hi2 - lo2 - length1) + 1
-  const cuts = holesOn(upper, refName1)
+  const cuts = holesOn(lane1, refName1)
     .filter(at => at > start1 && at < end1)
-    .map(at => ({ bp1: at, bp2: toLower(at), paired: false }))
-  for (const at of holesOn(lower, refName2)) {
+    .map(at => ({ bp1: at, bp2: toLane2(at), paired: false }))
+  for (const at of holesOn(lane2, refName2)) {
     if (at > lo2 && at < hi2) {
-      const bp1 = toUpper(at)
+      const bp1 = toLane1(at)
       const same = cuts
         .filter(c => !c.paired && Math.abs(c.bp1 - bp1) < slack)
         .sort((a, b) => Math.abs(a.bp1 - bp1) - Math.abs(b.bp1 - bp1))[0]
@@ -269,13 +245,13 @@ function addPiecesAcrossHoles(
   for (let i = 1; i < bounds.length; i++) {
     const a = bounds[i - 1]!
     const b = bounds[i]!
-    const s1 = upper.spanOf(refName1, a.bp1, b.bp1)
-    const s2 = lower.spanOf(refName2, a.bp2, b.bp2)
+    const s1 = lane1.spanOf(refName1, a.bp1, b.bp1)
+    const s2 = lane2.spanOf(refName2, a.bp2, b.bp2)
     if (s1 && s2) {
-      if (upperBelow) {
-        builder.add(s2, s1, kind, featureIdx, color)
+      if (lane1Below) {
+        builder.add(s2, s1, ink)
       } else {
-        builder.add(s1, s2, kind, featureIdx, color)
+        builder.add(s1, s2, ink)
       }
     }
   }
@@ -347,21 +323,22 @@ class RibbonBuilder {
   kinds: number[] = []
   featureIdx: number[] = []
   colors: number[] = []
-  records = new Map<number, Feature>()
+  pairs: (RibbonPair | undefined)[] = []
   mismatchTiles = 0
 
   get count() {
     return this.bp1.length
   }
 
-  add(s1: Span, s2: Span, kind: number, featureIdx: number, color: number) {
+  add(s1: Span, s2: Span, { kind, target, color, pair }: RibbonInk) {
     this.bp1.push(s1[0])
     this.bp2.push(s1[1])
     this.bp4.push(s2[0])
     this.bp3.push(s2[1])
     this.kinds.push(kind)
-    this.featureIdx.push(featureIdx)
+    this.featureIdx.push(target)
     this.colors.push(color)
+    this.pairs.push(pair)
   }
 
   build(): MultiWayCell {
@@ -433,8 +410,11 @@ export interface RibbonGeometry {
   targets: RibbonTarget[]
   groupTarget: Map<string, number>
   linkTarget: Map<string, number>
-  /** by gutter key and instance, the record a click opens over the target's */
-  records: Map<string, ReadonlyMap<number, Feature>>
+  /**
+   * by gutter key and instance, the runs a group's ribbon joins and the
+   * record a click opens over the target's
+   */
+  pairs: Map<string, readonly (RibbonPair | undefined)[]>
   /** whether a ribbon draws a stretch differing from its mate over equal length */
   mismatches: boolean
   /** each drawn ribbon's color, its alpha left out */
@@ -525,60 +505,59 @@ export function mismatchColor(field: string | undefined) {
 
 /**
  * False where the record carries no alignment, so the caller draws the
- * ribbon. `upper` holds the record and `lower` its mate, each drawn on its
- * own side of the gutter (`upperBelow`).
+ * ribbon. `lane1` holds the record and `lane2` its mate (`addAcrossHoles`);
+ * `ink` draws its matches and `mismatch` its mismatch tiles.
  */
 function addAlignmentDetail(
   builder: RibbonBuilder,
   feature: Feature,
   ops: Uint32Array | undefined,
-  upper: Lane,
-  lower: Lane,
-  featureIdx: number,
-  fill: number,
+  lane1: Lane,
+  lane2: Lane,
+  ink: RibbonInk,
   mismatch: number,
-  upperBelow = false,
+  lane1Below = false,
 ) {
   const mate = feature.get('mate') as LinkMate | undefined
   if (
     ops &&
     mate &&
     (mate.assemblyName === undefined ||
-      mate.assemblyName === laneGenome(lower.assemblyName))
+      mate.assemblyName === laneGenome(lane2.assemblyName))
   ) {
-    const refName: string = feature.get('refName')
+    const refName1: string = feature.get('refName')
     const start: number = feature.get('start')
     const dir2 = feature.get('strand') === -1 ? -1 : 1
     const start2 = dir2 === -1 ? mate.end : mate.start
+    const tile = { ...ink, kind: KIND_BASE_TILE, color: mismatch }
     const add = (
-      bp1Start: number,
-      bp1End: number,
-      bp2Start: number,
-      bp2End: number,
-      kind: number,
-      color: number,
+      start1: number,
+      end1: number,
+      from2: number,
+      to2: number,
+      pieceInk: RibbonInk,
     ) => {
       addAcrossHoles(
         builder,
-        upper,
-        refName,
-        bp1Start,
-        bp1End,
-        lower,
-        mate.refName,
-        bp2Start,
-        bp2End,
-        kind,
-        featureIdx,
-        color,
-        upperBelow,
+        {
+          lane1,
+          refName1,
+          start1,
+          end1,
+          lane2,
+          refName2: mate.refName,
+          from2,
+          to2,
+        },
+        pieceInk,
+        lane1Below,
       )
     }
     let match: [number, number, number, number] | undefined
     const flushMatch = () => {
       if (match) {
         const [s1, e1, s2, e2] = match
-        add(s1, e1, s2, e2, KIND_BASE, fill)
+        add(s1, e1, s2, e2, ink)
         match = undefined
       }
     }
@@ -586,8 +565,8 @@ function addAlignmentDetail(
       ops,
       start,
       start2,
-      upper.bpPerPx,
-      lower.bpPerPx,
+      lane1.bpPerPx,
+      lane2.bpPerPx,
       1,
       dir2,
       (op, bp1Start, bp1End, bp2Start, bp2End) => {
@@ -601,14 +580,14 @@ function addAlignmentDetail(
       },
     )
     flushMatch()
-    const onePx = Math.min(upper.bpPerPx, lower.bpPerPx)
+    const onePx = Math.min(lane1.bpPerPx, lane2.bpPerPx)
     let bp1 = start
     let bp2 = start2
     for (let k = 0; k < ops.length; k++) {
       const len = ops[k]! >>> 4
       const op = ops[k]! & 0xf
       if (op === CIGAR_X && len >= onePx) {
-        add(bp1, bp1 + len, bp2, bp2 + len * dir2, KIND_BASE_TILE, mismatch)
+        add(bp1, bp1 + len, bp2, bp2 + len * dir2, tile)
         builder.mismatchTiles++
       }
       if (op === CIGAR_RUN) {
@@ -675,27 +654,19 @@ function spannedRibbon(
   orientation: number,
 ) {
   const reversed = orientation < 0
-  const cut = cutToRowSpans(
-    upper,
-    own.refName,
-    own.start,
-    own.end,
-    lower,
-    far.refName,
-    reversed ? far.end : far.start,
-    reversed ? far.start : far.end,
-  )
+  const cut = cutToRowSpans({
+    lane1: upper,
+    refName1: own.refName,
+    start1: own.start,
+    end1: own.end,
+    lane2: lower,
+    refName2: far.refName,
+    from2: reversed ? far.end : far.start,
+    to2: reversed ? far.start : far.end,
+  })
   const s1 = cut && upper.spanOf(own.refName, cut.start1, cut.end1)
-  const s2 =
-    cut &&
-    lower.spanOf(
-      far.refName,
-      Math.min(cut.from2, cut.to2),
-      Math.max(cut.from2, cut.to2),
-    )
-  return s1 && s2
-    ? ([s1, reversed ? ([s2[1], s2[0]] as Span) : s2] as const)
-    : undefined
+  const s2 = cut && lower.spanOf(far.refName, cut.from2, cut.to2)
+  return s1 && s2 ? ([s1, s2] as const) : undefined
 }
 
 export function buildRibbonGeometry({
@@ -750,7 +721,7 @@ export function buildRibbonGeometry({
   const targets: RibbonTarget[] = []
   const groupTarget = new Map<string, number>()
   const linkTarget = new Map<string, number>()
-  const records = new Map<string, ReadonlyMap<number, Feature>>()
+  const pairs = new Map<string, readonly (RibbonPair | undefined)[]>()
   const anchorRow = anchorRowIn(lanes)
   const anchor = lanes[anchorRow]
   const nextRows = nextPlacedRows(lanes)
@@ -867,30 +838,41 @@ export function buildRibbonGeometry({
               })
               addAcrossHoles(
                 underlay,
-                upper,
-                top.refName,
-                top.start,
-                top.end,
-                farLane,
-                bottom.refName,
-                reversed ? bottom.end : bottom.start,
-                reversed ? bottom.start : bottom.end,
-                KIND_BASE,
-                idx,
-                withAbgrAlpha(fill, Math.round((fill >>> 24) * UNDERLAY_ALPHA)),
+                {
+                  lane1: upper,
+                  refName1: top.refName,
+                  start1: top.start,
+                  end1: top.end,
+                  lane2: farLane,
+                  refName2: bottom.refName,
+                  from2: reversed ? bottom.end : bottom.start,
+                  to2: reversed ? bottom.start : bottom.end,
+                },
+                {
+                  kind: KIND_BASE,
+                  target: idx,
+                  color: withAbgrAlpha(
+                    fill,
+                    Math.round((fill >>> 24) * UNDERLAY_ALPHA),
+                  ),
+                },
               )
             }
           }
           if (painted !== undefined) {
             colors.add(painted & 0xffffff)
-            const target = targetOfGroup(key, group)
             const fill = bridged
               ? withAbgrAlpha(
                   painted,
                   Math.round((painted >>> 24) * BRIDGE_ALPHA),
                 )
               : painted
-            const first = builder.count
+            const ink = {
+              kind: KIND_BASE,
+              target: targetOfGroup(key, group),
+              color: fill,
+              pair: { record, upperRun: i, lowerRun: j },
+            }
             const tiled =
               direct &&
               fill >>> 24 !== 0 &&
@@ -900,8 +882,7 @@ export function buildRibbonGeometry({
                 anchorOps.get(record.id()),
                 farLane.isAnchor ? farLane : upper,
                 farLane.isAnchor ? upper : farLane,
-                target,
-                fill,
+                ink,
                 mismatch,
                 farLane.isAnchor,
               )
@@ -917,20 +898,9 @@ export function buildRibbonGeometry({
                   )
                 : ([s1, s2] as const)
             if (cut && isArrayRecord(record)) {
-              builder.add(
-                ascending(cut[0]),
-                ascending(cut[1]),
-                KIND_BASE,
-                target,
-                fill,
-              )
+              builder.add(ascending(cut[0]), ascending(cut[1]), ink)
             } else if (cut) {
-              builder.add(cut[0], cut[1], KIND_BASE, target, fill)
-            }
-            if (record !== group.feature) {
-              for (let k = first; k < builder.count; k++) {
-                builder.records.set(k, record)
-              }
+              builder.add(cut[0], cut[1], ink)
             }
           }
         })
@@ -972,6 +942,7 @@ export function buildRibbonGeometry({
             ].join('\n')
           },
         })
+        const ink = { kind: KIND_BASE, target: idx, color: fill }
         const tiled =
           fill >>> 24 !== 0 &&
           addAlignmentDetail(
@@ -980,25 +951,24 @@ export function buildRibbonGeometry({
             pairLinks?.ops.get(link.id()),
             upper,
             lower,
-            idx,
-            fill,
+            ink,
             mismatch,
           )
         if (!tiled) {
           const reversed = link.get('strand') === -1
           addAcrossHoles(
             ribbons,
-            upper,
-            link.get('refName'),
-            link.get('start'),
-            link.get('end'),
-            lower,
-            mate.refName,
-            reversed ? mate.end : mate.start,
-            reversed ? mate.start : mate.end,
-            KIND_BASE,
-            idx,
-            fill,
+            {
+              lane1: upper,
+              refName1: link.get('refName'),
+              start1: link.get('start'),
+              end1: link.get('end'),
+              lane2: lower,
+              refName2: mate.refName,
+              from2: reversed ? mate.end : mate.start,
+              to2: reversed ? mate.start : mate.end,
+            },
+            ink,
           )
         }
       }
@@ -1017,9 +987,7 @@ export function buildRibbonGeometry({
     const key = ribbonsKey(row)
     mismatches ||= ribbons.mismatchTiles > 0
     cells.set(key, ribbons.build())
-    if (ribbons.records.size > 0) {
-      records.set(key, ribbons.records)
-    }
+    pairs.set(key, ribbons.pairs)
     layers.push({
       kind: 'ribbons',
       key,
@@ -1032,9 +1000,7 @@ export function buildRibbonGeometry({
       const bridgeKey = ribbonsKey(row, toRow)
       mismatches ||= builder.mismatchTiles > 0
       cells.set(bridgeKey, builder.build())
-      if (builder.records.size > 0) {
-        records.set(bridgeKey, builder.records)
-      }
+      pairs.set(bridgeKey, builder.pairs)
       layers.push({
         kind: 'ribbons',
         key: bridgeKey,
@@ -1051,7 +1017,7 @@ export function buildRibbonGeometry({
     targets,
     groupTarget,
     linkTarget,
-    records,
+    pairs,
     mismatches,
     colors,
   }
@@ -1078,7 +1044,7 @@ export function buildTickGeometry({
   width: number
   color: string
 }): TickGeometry {
-  const packed = cssColorToABGR(color)
+  const ink = { kind: KIND_MARKER, target: 0, color: cssColorToABGR(color) }
   const cells = new Map<string, MultiWayCell>()
   const layers: RibbonLayer[] = []
   stack.lanes.forEach((lane, row) => {
@@ -1090,7 +1056,7 @@ export function buildTickGeometry({
       lane,
       frameTickXs(lane.frame, tickIntervalBp, width),
     )) {
-      ticks.add([x, x], [x, x], KIND_MARKER, 0, packed)
+      ticks.add([x, x], [x, x], ink)
     }
     const key = ticksKey(row)
     cells.set(key, ticks.build())
@@ -1761,50 +1727,51 @@ export interface RibbonSide {
 }
 
 /**
- * Where a ribbon between `upper` and `lower` sits on each lane's genome: a
- * lane-pair record and its mate, the record's own side on the anchor where
- * the gutter has it, or the group's placement on each lane. A
- * lane placing the group more than once names the placement only where the
- * ribbon's own record picks it.
+ * Where a ribbon between `upper` and `lower` sits on each lane's genome: the
+ * runs of its group it joins, or its target's own record and mate, the
+ * record's side on the anchor where the gutter has it
  */
 export function ribbonSides(
   upper: Lane,
   lower: Lane,
-  target: RibbonRef,
-  record: Feature,
+  { feature, groupKey }: RibbonTarget,
+  pair: RibbonPair | undefined,
 ): RibbonSide[] {
-  if (target.linkId !== undefined) {
-    const mate = getMate(record)
-    const own = {
-      refName: record.get('refName'),
-      start: record.get('start'),
-      end: record.get('end'),
-    }
-    const orientation = record.get('strand') === -1 ? -1 : 1
-    return mate
-      ? lower.isAnchor
+  if (groupKey !== undefined) {
+    const sideOn = (lane: Lane, run: number) => {
+      const placed = lane.placements.get(groupKey)
+      return placed
         ? [
-            { lane: upper, placement: mate, orientation },
-            { lane: lower, placement: own, orientation: 1 },
+            {
+              lane,
+              placement: placed.intervals[run]!,
+              orientation: placed.orientations[run]!,
+            },
           ]
-        : [
-            { lane: upper, placement: own, orientation: 1 },
-            { lane: lower, placement: mate, orientation },
-          ]
+        : []
+    }
+    return pair
+      ? [...sideOn(upper, pair.upperRun), ...sideOn(lower, pair.lowerRun)]
       : []
   }
-  const key = target.groupKey
-  const placedOn = (lane: Lane) => {
-    const placed = key === undefined ? undefined : lane.placements.get(key)
-    const picked = placed?.features.indexOf(record) ?? -1
-    const index = picked >= 0 ? picked : placed?.intervals.length === 1 ? 0 : -1
-    const placement = placed?.intervals[index]
-    const orientation = placed?.orientations[index]
-    return placement && orientation !== undefined
-      ? [{ lane, placement, orientation }]
-      : []
+  const mate = getMate(feature)
+  const own = {
+    refName: feature.get('refName'),
+    start: feature.get('start'),
+    end: feature.get('end'),
   }
-  return [...placedOn(upper), ...placedOn(lower)]
+  const orientation = feature.get('strand') === -1 ? -1 : 1
+  return mate
+    ? lower.isAnchor
+      ? [
+          { lane: upper, placement: mate, orientation },
+          { lane: lower, placement: own, orientation: 1 },
+        ]
+      : [
+          { lane: upper, placement: own, orientation: 1 },
+          { lane: lower, placement: mate, orientation },
+        ]
+    : []
 }
 
 export function ribbonEnds(sides: readonly RibbonSide[]): LaneEnd[] {

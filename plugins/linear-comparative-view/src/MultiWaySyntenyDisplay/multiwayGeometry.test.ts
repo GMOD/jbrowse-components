@@ -267,7 +267,7 @@ describe('the ribbons', () => {
     const s = stack({
       features: [array('g1', 100, 200, 1), array('g2', 300, 400, -1)],
     })
-    const { cells } = buildRibbonGeometry({
+    const { cells, targets, pairs } = buildRibbonGeometry({
       stack: s,
       laneLinks: undefined,
       ribbonColor: 'rgb(130,130,130)',
@@ -283,20 +283,12 @@ describe('the ribbons', () => {
       Math.round(0.3 * 255),
     )
     expect([...data.colors]).toEqual([none, none])
-    const placement = s.lanes[1]!.placements.get('g2')!
-    expect(
-      ribbonTooltip(
-        'g2',
-        ribbonSides(
-          s.lanes[0]!,
-          s.lanes[1]!,
-          { groupKey: 'g2' },
-          placement.features[0]!,
-        ),
-        placement.features[0]!,
-        {},
-      ),
-    ).not.toContain('Inverted')
+    const pair = pairs.get('ribbons:0')![1]!
+    const sides = ribbonSides(s.lanes[0]!, s.lanes[1]!, targets[1]!, pair)
+    expect(sides).toHaveLength(2)
+    expect(ribbonTooltip('g2', sides, pair.record, {})).not.toContain(
+      'Inverted',
+    )
   })
 
   test('share one target per group across every gutter, so a hover lights the group in all of them', () => {
@@ -904,6 +896,74 @@ describe('the ribbons', () => {
     ])
   })
 
+  // a table folds a gene's tandem copies into one record, which every one of
+  // its ribbons draws from
+  test('each tandem copy of a gene names itself, on whichever lane places several', () => {
+    const copies = new SimpleFeature({
+      uniqueId: 'g1',
+      name: 'g1',
+      refName: 'chr1',
+      start: 100,
+      end: 200,
+      strand: 1,
+      mates: [
+        ['peach', 'Pp1', 1100, 1, 'peachA'],
+        ['peach', 'Pp1', 1400, -1, 'peachB'],
+        ['cacao', 'Tc1', 1200, 1, 'cacao'],
+      ].map(([assemblyName, refName, start, orientation, name]) => ({
+        assemblyName,
+        refName,
+        start,
+        end: Number(start) + 100,
+        orientation,
+        name,
+      })),
+    })
+    const { lanes, ...rest } = stack({
+      features: [copies],
+      assemblyNames: ['grape', 'peach', 'cacao'],
+    })
+    const { cells, targets, pairs } = buildRibbonGeometry({
+      stack: { lanes, ...rest },
+      laneLinks: undefined,
+      ribbonColor: 'grey',
+      drawCurves: false,
+    })
+    const named = [0, 1].map(row => {
+      const key = `ribbons:${row}`
+      return Array.from(ribbonData(cells, key).instanceFeatureIdx, (t, i) =>
+        ribbonSides(
+          lanes[row]!,
+          lanes[row + 1]!,
+          targets[t]!,
+          pairs.get(key)![i],
+        ).map(({ placement, orientation }) => [placement.name, orientation]),
+      )
+    })
+    expect(named).toEqual([
+      [
+        [
+          ['g1', 1],
+          ['peachA', 1],
+        ],
+        [
+          ['g1', 1],
+          ['peachB', -1],
+        ],
+      ],
+      [
+        [
+          ['peachA', 1],
+          ['cacao', 1],
+        ],
+        [
+          ['peachB', -1],
+          ['cacao', 1],
+        ],
+      ],
+    ])
+  })
+
   test('a hovered ribbon names the two lanes it joins, then its record’s channels', () => {
     const record = new SimpleFeature({
       ...pairFeature('g1', 100, 200, { strand: -1 }).toJSON(),
@@ -913,7 +973,12 @@ describe('the ribbons', () => {
     })
     const [grape, peach] = stack({ features: [record] }).lanes
     const [groupKey] = grape!.placements.keys()
-    const sides = ribbonSides(grape!, peach!, { groupKey }, record)
+    const sides = ribbonSides(
+      grape!,
+      peach!,
+      { groupKey, feature: record, label: '' },
+      { record, upperRun: 0, lowerRun: 0 },
+    )
     const ranges = {
       identity: { min: 0.9, max: 1 },
       mappingQual: { min: 0, max: 60 },
@@ -1032,7 +1097,7 @@ describe('the ribbons', () => {
         features: peachFirst ? [peachRow, cacaoRow] : [cacaoRow, peachRow],
         assemblyNames: ['grape', 'peach', 'cacao'],
       })
-      const { cells, targets, records } = buildRibbonGeometry({
+      const { cells, targets, pairs } = buildRibbonGeometry({
         stack: s,
         laneLinks: undefined,
         ribbonColor: 'rgb(130,130,130)',
@@ -1049,9 +1114,7 @@ describe('the ribbons', () => {
         expect(data.instanceCount).toBe(1)
         return {
           color: data.colors[0],
-          opens:
-            records.get(key)?.get(0) ??
-            targets[data.instanceFeatureIdx[0]!]!.feature,
+          opens: pairs.get(key)![0]!.record,
         }
       }
       expect(drawn('ribbons:0')).toEqual({
@@ -2249,7 +2312,7 @@ describe("a source's block under the pairs it chains", () => {
     expect(
       ribbonTooltip(
         target.label,
-        ribbonSides(grape!, peach!, target, target.feature),
+        ribbonSides(grape!, peach!, target, undefined),
         target.feature,
         ranges,
       ).split('\n'),
@@ -2318,7 +2381,7 @@ describe("a source's block under the pairs it chains", () => {
     const target = geometry.targets[under.instanceFeatureIdx[0]!]!
     expect(target.feature.get('assemblyName')).toBe('grape')
     expect(
-      ribbonEnds(ribbonSides(peach!, grape!, target, target.feature)),
+      ribbonEnds(ribbonSides(peach!, grape!, target, undefined)),
     ).toMatchObject([
       { assemblyName: 'peach', refName: 'Pp1', start: 1500, end: 1700 },
       { assemblyName: 'grape', refName: 'chr1', start: 500, end: 700 },
