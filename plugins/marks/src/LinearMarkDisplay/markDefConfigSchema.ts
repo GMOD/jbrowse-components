@@ -78,7 +78,8 @@ export const markDefSchema = ConfigurationSchema(
      * semicircle that may leave it, or `linear`, a straight segment between
      * the feet, on the baseline or at the `y` value; unset is `dome`. A dome
      * or arc wider than three view widths becomes a circle whose legs rise
-     * from each foot.
+     * from each foot, unless its `y` lies inside the axis: then, past about
+     * 1.6 view widths, it climbs from each foot and runs level between them.
      */
     interpolate: {
       type: 'maybeStringEnum',

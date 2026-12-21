@@ -264,7 +264,8 @@ test('the count of an arc whose apex stands under the aggregate arcs chip is set
         ],
       },
     ],
-    view: { bpPerPx: 10, offsetPx: 22_500 / 10 - 90 },
+    // 1.5 views wide, so its count stands at its apex
+    view: { bpPerPx: 37.5, offsetPx: 22_500 / 37.5 - 90 },
   })
   renderOverlays(display)
   const chipTop = Number.parseFloat(

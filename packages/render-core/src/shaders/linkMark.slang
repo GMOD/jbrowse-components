@@ -75,9 +75,10 @@ public static const float LINK_FAR_SCREEN_WIDTHS = 3.0;
 // centred on the pair it reaches (pair + view) / 2 from the near foot, and that
 // is inside the 1.68 radii `farDomeParam` covers from a share of 0.74.
 public static const float LINK_ARCH_VIEW_SHARE = 0.8;
-// The steepest an arch's halves get, its apex as a share of their radius: past
-// it a tall band's pair keeps widening until it is this flat. An arc whose apex
-// IS its half-width, give or take a float, is never an arch.
+// The steepest an arch's halves get, its apex as a share of their radius. An
+// apex over 0.375 of the view is not this flat until past
+// LINK_FAR_SCREEN_WIDTHS, so its pair is a circle's legs in between. An arc
+// whose apex IS its half-width, give or take a float, is never an arch.
 public static const float LINK_ARCH_FLAT_RATIO = 0.25;
 public static const int LINK_SIZE_CONSTANT = 0;
 public static const int LINK_SIZE_SCALED = 1;
