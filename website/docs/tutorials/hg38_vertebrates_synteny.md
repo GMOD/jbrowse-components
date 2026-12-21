@@ -197,9 +197,9 @@ great apes keep them apart, as chromosomes 2A and 2B in the chimpanzee, gorilla
 and orangutan assemblies. We'll open the track on hg38 across the fusion site.
 JBrowse draws a lane per genome under the human axis, each fitted to wherever
 its chain places the window, and each lane header names the chromosome and the
-span the lane shows, with `[rev]` where that chromosome runs the other way
-relative to hg38. In the session, `rows.sort` sets the lane order down the tree
-from human, the apes first and the cow last.
+span the lane shows, with **reversed vs hg38** where that chromosome runs the
+other way. In the session, `rows.sort` sets the lane order down the tree from
+human, the apes first and the cow last.
 
 ```json session config=https://jbrowse.org/demos/hg38_vertebrates/config.json
 {
@@ -215,7 +215,6 @@ from human, the apes first and the cow last.
           {
             "trackId": "hg38_liftover_multiway",
             "type": "MultiWaySyntenyDisplay",
-            "ribbons": { "encoding": { "color": "strand" } },
             "rows": {
               "sort": [
                 "panTro6",

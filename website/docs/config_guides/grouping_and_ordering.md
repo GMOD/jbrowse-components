@@ -134,9 +134,12 @@ a drag back into `sort`.
 
 `MultiWaySyntenyDisplay` draws one lane per assembly rather than one section per
 field value, so there is no `facet` — its `rows` is the lane arrangement, and
-`rows.sort` lists assembly names. It composes with `ribbons.encoding.color`,
-which paints each ribbon by a field — here, the relative strand between the two
-lanes a ribbon joins:
+`rows.sort` lists assembly names. `rows.field: 'refName'` draws a lane per copy
+of the window instead, each contig that holds one, and a track naming one genome
+besides the anchor does so by default
+([lane rows](/docs/config/lanerows#slot-field)). It composes with
+`ribbons.encoding.color`, which paints each ribbon by a field, by default the
+relative strand between the two lanes a ribbon joins:
 
 ```json addtrack
 {
@@ -171,8 +174,7 @@ lanes a ribbon joins:
       "displayId": "grape_peach_cacao_blocks-MultiWaySyntenyDisplay",
       "rows": {
         "sort": ["peach", "cacao", "poplar", "citrus", "arabidopsis", "tomato"]
-      },
-      "ribbons": { "encoding": { "color": "strand" } }
+      }
     }
   ]
 }

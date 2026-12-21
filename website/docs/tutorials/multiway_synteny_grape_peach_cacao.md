@@ -396,9 +396,9 @@ config, so name your own `trackId` instead):
 <Figure caption="The same locus redrawn as multi-way lanes, each genome in its own coordinates. Ribbons join each gene to its ortholog in the next lane, red where the two lanes run the same way and blue where they run opposite ways, as the citrus and tomato lanes, reversed against grape, do against their neighbours. Grey bars are gene spans from the table where a lane has no gene model." src="/img/multiway_synteny/lgv_track_lanes.png" />
 
 Each lane header gives the lane's range, with **reversed vs grape, drawn
-opposite** where its gene order runs against grape's, and, on a lane zoomed out
-past grape, its span as a multiple of the grape window. `rows.sort` in the
-session above sets the lane order, peach and cacao first. The
+opposite** where its gene order runs against grape's. Hover a lane's name for
+the scale it is drawn at. `rows.sort` in the session above sets the lane order,
+peach and cacao first. The
 [multi-way synteny display guide](/docs/user_guides/multiway_synteny_display)
 covers the headers, lane order and lane menus.
 

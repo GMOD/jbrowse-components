@@ -150,7 +150,7 @@ export function configSchemaFactory() {
             type: 'boolean',
             defaultValue: true,
             description:
-              "draw each lane's coordinate ticks; with this off, the span and multiple a zoomed-out lane's header prints are the only scale shown",
+              "draw each lane's coordinate ticks; with this off, a hover on a lane's name is what gives the scale it is drawn at",
           },
         },
         { closed: true },
@@ -187,7 +187,7 @@ export function configSchemaFactory() {
                 ]),
                 defaultValue: 'above',
                 description:
-                  "`above` prints each genome's header on a line over its genes: its name, loci, badges and span; `overlay` prints it over the gene row instead and leaves out the loci, keeping a lane's strand, `reversed vs` the anchor, and `drawn opposite to` the anchor, which fits 12 px more per lane",
+                  "`above` prints each genome's header on a line over its genes: its name, loci and badges, and the window's span on the anchor's; `overlay` prints it over the gene row instead and leaves out the loci, keeping a lane's strand, `reversed vs` the anchor, and `drawn opposite to` the anchor, which fits 12 px more per lane",
               },
             },
             { closed: true, plot: true },

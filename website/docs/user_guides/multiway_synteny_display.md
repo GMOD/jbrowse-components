@@ -72,16 +72,16 @@ the ruler's:
 - **`also at`** names a second stretch the window aligns to, a window or more
   away from the one the lane draws
 
-A haplotype lane from a walk file draws every piece of the haplotype the window
-places, each a row of its own under the haplotype's name and contig: one on
-another contig, or a window or more along the same one. A lane placing
-alignments draws its own sequence as a grey bar under its ribbons, and a darker
-box across anchor sequence the lane lacks, as a read draws a deletion; the
-lane's bases either side of it are adjacent in its genome. Where none of the
-lanes has sequence placed in the window, a line under the anchor says so. A
-track that names its haplotypes speaks for those alone, as in "None of this
-track's 8 haplotypes has sequence placed in this window", since others in the
-file may have sequence there.
+With `rows.field: 'piece'` a genome draws every piece of itself the window
+places, each a row of its own under the genome's name and contig: one on another
+contig, or a window or more along the same one. A lane placing alignments draws
+its own sequence as a grey bar under its ribbons, and a darker box across anchor
+sequence the lane lacks, as a read draws a deletion; the lane's bases either
+side of it are adjacent in its genome. Where none of the lanes has sequence
+placed in the window, a line under the anchor says so. A track that names its
+haplotypes speaks for those alone, as in "None of this track's 8 haplotypes has
+sequence placed in this window", since others in the file may have sequence
+there.
 
 The marks every lane draws alike, the ribbons' orientation, a mismatch, the grey
 sequence bar and its deletion box, are keyed in one row above the anchor lane,
@@ -96,8 +96,9 @@ A pin or a hidden lane made on a piece holds after a reload, on the piece of its
 contig whose start is nearest the one it was made on.
 
 A lane with no readable gene track (GFF3, GTF, BigBed or BED) on its assembly
-outlines gene spans from the table where it has them, labeled `no annotation`.
-The view's gridlines stop at the anchor, the one lane they fit.
+outlines gene spans from the table where it has them, and its lane menu says
+**No gene track for this genome**. The view's gridlines stop at the anchor, the
+one lane they fit.
 
 ## Ribbons
 
@@ -131,6 +132,10 @@ The **Lanes** submenu in the track menu holds the stack's controls:
   stacks each lane beside the one whose insertions and deletions against the
   anchor are most alike, so a structure several lanes share draws as one block.
   The order stays until you reset it.
+- **Reset lane order** drops the order you set, and **Show N hidden lanes**,
+  under **Show**, brings back the lanes you hid.
+- **One lane per copy** draws a lane for each contig holding a copy of the
+  window, such as a polyploid's homoeologs, each read against the anchor.
 - **Freeze lanes** keeps every lane where it is as you pan and zoom. While
   frozen, drag or side-scroll a lane to slide it. The lanes unfreeze once the
   view leaves the window they froze on.
