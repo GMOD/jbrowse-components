@@ -25,6 +25,8 @@ threads through the graph. We:
   lane, then follow three haplotypes through the copies as threads
 - highlight the haplotypes with the _FGF4_ retrogene on chromosome 18, then the
   one with the copy on chromosome 12
+- open four more loci, for body size, coat color and ancestry, then read one
+  mixed-breed dog across its loci
 - build the graph and the walk file from the NCBI assemblies
 
 The dog graph page on
@@ -293,6 +295,52 @@ beagle, dachshund and French bulldog.
 Beagle_D2023-6-2 is the only haplotype whose walk takes the 3,206 bp insertion
 after `chr12:33,934,714`.
 
+## Open four more loci
+
+The dog graph page lists these as examples beside _AMY2B_ and the _FGF4_
+retrogenes. To open one here, type its window into the location box and check
+the haplotypes named under **Haplotypes**:
+
+| Locus                             | Window                        | What the walks show                                                                                                                                       |
+| --------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deletion past _SMAD2_             | `chr7:43,775,001-43,802,000`  | `Whippet_Lino#1` and `MixedBreed_N25-0066#1` skip 9.9 kb and, 1.3 kb before it, 5.7 kb                                                                    |
+| Repeat upstream of _KITLG_        | `chr15:30,114,001-30,139,500` | one copy of a 5.7 kb element in `Husky_Sorin#1`, two in `Beagle_D2023-6-2#1`, three in canFam4, four in `Cairn_CA611#1`                                   |
+| Hair cycle first exon of _ASIP_   | `chr24:23,891,201-23,892,600` | canFam4 and `Beagle_D2023-6-2#1` lack a 1.5 kb piece with the exon; `Wolf_GW#1`, `Dingo_Sandy#1` and `Whippet_Lino#1` have it and skip 223 bp just before |
+| _EEF2_ retrocopy on chromosome 14 | `chr14:52,647,901-52,651,000` | only `Dingo_Sandy#1`, `Dingo_Cooinda#1`, `Melody#1` and `Melody#2` take a 3.2 kb insertion                                                                |
+
+- **_SMAD2_:** Rimbault et al. (2013) found the 9.9 kb deletion, inherited
+  together with the 5.7 kb one, in smaller breeds.
+- **_KITLG_:** more copies go with more intense black or brown pigment (Weich et
+  al. 2020). All 47 black Standard Poodles with squamous cell carcinoma of the
+  digit that Karyadi et al. (2013) tested had four copies or more on at least
+  one chromosome.
+- **_ASIP_:** Bannasch et al. (2021) found the exon deleted in dogs with a black
+  saddle, as in many German Shepherds and beagles. Yellow dogs and white Arctic
+  wolves share another form, which our Greenland wolf (`Wolf_GW`) and the
+  dingoes have, and which probably came from an extinct canid.
+- **_EEF2_:** the insertion is a copy of the gene's spliced mRNA, as the _FGF4_
+  retrogenes are. The dingoes and `Melody`, a New Guinea singing dog, share it.
+  We found it in this graph and know of no paper that reports it or of any
+  effect.
+
+## Read one dog across its loci
+
+`MixedBreed_N25-0066` is a mixed-breed dog, so its assembly names no breed to
+expect a look from. Open each window with `canFam4` and `MixedBreed_N25-0066#1`
+checked:
+
+| Window                        | Its walk                                | What the variant goes with               |
+| ----------------------------- | --------------------------------------- | ---------------------------------------- |
+| `chr18:20,722,001-20,725,500` | takes the _FGF4_ retrogene              | short legs                               |
+| `chr12:33,932,001-33,938,000` | stays on canFam4's route                | no second _FGF4_ retrogene               |
+| `chr13:8,821,001-8,825,500`   | takes the _RSPO2_ furnishings insertion | a moustache and eyebrows (Cadieu et al.) |
+| `chr7:43,775,001-43,802,000`  | skips the 9.9 kb past _SMAD2_           | smaller size                             |
+
+Together they suggest a small, short-legged dog with a moustache. The assembly
+holds one of the dog's two chromosome sets, so it cannot say whether the dog has
+one copy of each variant or two, and we have no photo to check the guess
+against.
+
 ## Build the graph with cactus-pangenome
 
 To build a graph like this one, we'll first fetch each assembly with the NCBI
@@ -439,3 +487,13 @@ differently. Point each track's URL at the files it writes to open your own run.
   [An expressed fgf4 retrogene is associated with breed-defining chondrodysplasia in domestic dogs](https://doi.org/10.1126/science.1173275)
 - Brown et al. (2017).
   [FGF4 retrogene on CFA12 is responsible for chondrodystrophy and intervertebral disc disease in dogs](https://doi.org/10.1073/pnas.1709082114)
+- Cadieu et al. (2009).
+  [Coat variation in the domestic dog is governed by variants in three genes](https://doi.org/10.1126/science.1177808)
+- Rimbault et al. (2013).
+  [Derived variants at six genes explain nearly half of size reduction in dog breeds](https://doi.org/10.1101/gr.157339.113)
+- Karyadi et al. (2013).
+  [A copy number variant at the KITLG locus likely confers risk for canine squamous cell carcinoma of the digit](https://doi.org/10.1371/journal.pgen.1003409)
+- Weich et al. (2020).
+  [Pigment intensity in dogs is associated with a copy number variant upstream of KITLG](https://doi.org/10.3390/genes11010075)
+- Bannasch et al. (2021).
+  [Dog colour patterns explained by modular promoters of ancient canid origin](https://doi.org/10.1038/s41559-021-01524-x)
