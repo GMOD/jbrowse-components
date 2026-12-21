@@ -22,6 +22,7 @@ const KIND_OF_SPLIT: Record<ArcSplitCategory, SvKind> = {
   splitInvLL: 'inversion',
   splitInvRR: 'inversion',
   splitInsertion: 'insertion',
+  splitThroughHidden: 'elsewhere',
 }
 
 /**

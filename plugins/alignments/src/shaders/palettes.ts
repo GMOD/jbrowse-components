@@ -33,6 +33,7 @@ export const ARC_SLOT_CATEGORY = [
   'splitInvLL',
   'splitInvRR',
   'splitInsertion',
+  'splitThroughHidden',
 ] as const satisfies readonly (SwatchCategory | ArcSplitCategory)[]
 
 /**
@@ -51,12 +52,14 @@ export function arcSlotCategory(
  * own.
  */
 export function arcCategoryColor(
-  c: Pick<ColorPalette, 'readCategoryColors'>,
+  c: Pick<ColorPalette, 'readCategoryColors' | 'colorThroughHidden'>,
   category: ArcCategory,
 ) {
-  return c.readCategoryColors[
-    isArcSplitCategory(category) ? ARC_SPLIT_SWATCH[category] : category
-  ]
+  return category === 'splitThroughHidden'
+    ? c.colorThroughHidden
+    : c.readCategoryColors[
+        isArcSplitCategory(category) ? ARC_SPLIT_SWATCH[category] : category
+      ]
 }
 
 export function buildArcColorPalette(c: ColorPalette) {

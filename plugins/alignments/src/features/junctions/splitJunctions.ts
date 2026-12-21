@@ -444,7 +444,11 @@ export function computeSplitJunctions({
     }
   }
   const visit: Visit = (start, end, split, predecessor) => {
-    if (split !== 'splitInsertion' && countsHere(predecessor)) {
+    if (
+      split !== 'splitInsertion' &&
+      split !== 'splitThroughHidden' &&
+      countsHere(predecessor)
+    ) {
       add({
         start,
         end,

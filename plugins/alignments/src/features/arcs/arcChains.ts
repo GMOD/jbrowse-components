@@ -247,6 +247,34 @@ function splitJunctionArc(
 function unpairedChainArcs(entries: ReadEntry[], ctx: ArcChainContext) {
   const chain = unpairedReadChain(entries, ctx.canonicalRefName)
   const arcs: { arc: PendingArc; groupKey?: string }[] = []
+  // The read's path between two pieces on one reference in view, through
+  // pieces out of view that all lie on other references: no junction, so the
+  // junction band never counts it, but the one mark saying the read leaves for
+  // another chromosome and comes back, where each join draws only a tick. A
+  // hidden piece on this reference already has its own arcs out and back.
+  if (ctx.filter.interchrom !== 'exclude') {
+    let lastOnScreen = -1
+    for (let j = 0; j < chain.length; j++) {
+      const seg = chain[j]!
+      if (seg.onScreen) {
+        const prev = chain[lastOnScreen]
+        if (
+          prev &&
+          j > lastOnScreen + 1 &&
+          prev.refName === seg.refName &&
+          chain
+            .slice(lastOnScreen + 1, j)
+            .every(hidden => hidden.refName !== seg.refName)
+        ) {
+          arcs.push({
+            arc: { ...splitJunctionArc(prev, seg, false), throughHidden: true },
+            groupKey: prev.groupKey ?? seg.groupKey,
+          })
+        }
+        lastOnScreen = j
+      }
+    }
+  }
   for (let j = 0; j < chain.length - 1; j++) {
     const a1 = chain[j]!
     const a2 = chain[j + 1]!

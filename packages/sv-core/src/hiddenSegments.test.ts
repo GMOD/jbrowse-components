@@ -29,7 +29,5 @@ test('the hover states the loci, then how the two ends relate where that says so
   expect(throughHiddenLines(colo829, undefined)).toEqual([
     'skipped parts: chr10:600,001-600,199, chr12:700,001-700,183',
   ])
-  expect(THROUGH_HIDDEN_LABEL).toBe(
-    'Split read (skips parts aligned outside this view)',
-  )
+  expect(THROUGH_HIDDEN_LABEL).toBe('Split read (skips parts out of view)')
 })

@@ -91,16 +91,23 @@ export function connectionKeyViews(self: ConnectionKeyHost) {
      * row for a junction through a region not shown.
      */
     connectionLegendItems(palette: ColorPalette) {
+      const arcCategories = this.arcLegendCategories
       return [
         ...getArcLegendItems(
           new Set([
-            ...this.arcLegendCategories,
+            ...arcCategories,
             ...connectorCategories(this.connectionColorTypes),
           ]),
           palette,
           self.keyReadLabels.categories,
         ),
-        ...throughHiddenLegendItems(this.connectorKey.throughHidden, palette),
+        // One row for a join through pieces out of view, whether an arc or a
+        // connector draws it: the two say the same thing in the same color.
+        ...throughHiddenLegendItems(
+          this.connectorKey.throughHidden &&
+            !arcCategories.has('splitThroughHidden'),
+          palette,
+        ),
       ]
     },
   }

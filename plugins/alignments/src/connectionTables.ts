@@ -94,6 +94,7 @@ const ARC_SPLIT_CLASS: Record<ArcSplitCategory, string> = {
   splitInvLL: junctionClass('splitInvLL'),
   splitInvRR: junctionClass('splitInvRR'),
   splitInsertion: 'insertion',
+  splitThroughHidden: 'throughHidden',
 }
 
 /** A split read's arc's class, '' for a pair's. */

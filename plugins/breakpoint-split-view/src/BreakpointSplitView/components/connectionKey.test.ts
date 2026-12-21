@@ -131,7 +131,7 @@ test('the connectors through regions not shown key one fixed row', () => {
   const through = (...refNames: string[]) => ({
     kind: 'splitInverted',
     color: grey,
-    label: 'Split read (skips parts aligned outside this view)',
+    label: 'Split read (skips parts out of view)',
     connection: {
       hiddenSegmentsBetween: refNames.map(refName => ({ refName })),
     },
@@ -152,5 +152,5 @@ test('the connectors through regions not shown key one fixed row', () => {
     drawnConnectionKeySections(model, theme, ['reads'])[0]!.items.map(
       r => r.label,
     ),
-  ).toEqual(['Read pair', 'Split read (skips parts aligned outside this view)'])
+  ).toEqual(['Read pair', 'Split read (skips parts out of view)'])
 })

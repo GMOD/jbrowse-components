@@ -163,6 +163,62 @@ test('a record trimmed after alignment chains as the piece its SA twin names', (
   expect(arcsOf(true)).toEqual(arcsOf(false))
 })
 
+// COLO829's der(3) fold-back: forward on chr1 to 1100, through pieces of chr12
+// and chr10, then reverse on chr1 from 1250. Neither join is on chr1, so each
+// draws a tick there, and the read's path between them draws one arc of its
+// own, which no junction count includes.
+function detourRead(name: string, insert: string) {
+  const pieces = [
+    `chr1,1001,+,100M300S,60,0`,
+    `${insert},5001,+,100S100M200S,60,0`,
+    `chr10,7001,-,200S100M100S,60,0`,
+    `chr1,1151,-,100M300S,60,0`,
+  ]
+  const sa = (own: number) => `${pieces.filter((_, i) => i !== own).join(';')};`
+  return [
+    new SimpleFeature({
+      uniqueId: `${name}/fwd`,
+      name,
+      refName: 'chr1',
+      start: 1000,
+      end: 1100,
+      strand: 1,
+      CIGAR: '100M300S',
+      flags: 0,
+      tags: { SA: sa(0) },
+    }),
+    new SimpleFeature({
+      uniqueId: `${name}/rev`,
+      name,
+      refName: 'chr1',
+      start: 1150,
+      end: 1250,
+      strand: -1,
+      CIGAR: '100M300S',
+      flags: 2048 | 16,
+      tags: { SA: sa(3) },
+    }),
+  ]
+}
+
+test('a read leaving for other chromosomes and coming back draws one arc for its path', () => {
+  const pathArcs = (insert: string, interchrom?: 'exclude') =>
+    collectPendingArcs(
+      groupLaneReadsByName(
+        [['', new Map([[0, fetchResult(detourRead('r1', insert))]])] as const],
+        regions,
+      ),
+      { filter: { interchrom }, canonicalRefName: adapterRefNameText },
+    )
+      .filter(a => a.isSplit && a.throughHidden)
+      .map(a => [a.p1Bp, a.p2Bp])
+  expect(pathArcs('chr12')).toEqual([[1100, 1250]])
+  // with the joins to other chromosomes filtered out, so is the path
+  expect(pathArcs('chr12', 'exclude')).toEqual([])
+  // a hidden piece on chr1 itself draws its own arcs out and back
+  expect(pathArcs('chr1')).toEqual([])
+})
+
 // Both mates share a QNAME, so they land in one bucket; chained together, read2
 // would join read1's chain through a split junction no molecule has.
 function pairedSplitFragment(name: string, start: number) {

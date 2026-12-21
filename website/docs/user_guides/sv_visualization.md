@@ -64,7 +64,7 @@ supported.
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#af4d19;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#af4d19"></span> | Inter-chromosomal | `#af4d19` | Mate on another chromosome |
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#000000;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#000000"></span> | Mate unmapped | `#000000` | Mate aligned nowhere |
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#9b30b0;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#9b30b0"></span> | Split read (inverted) | `#9b30b0` | Supplementary segment on the opposite strand to its primary |
-| <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#2e2e2e;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#2e2e2e"></span> | Split read (skips parts aligned outside this view) | `#2e2e2e` | A connector joining two parts of a split read whose other parts, between them, align outside the view, so it is no junction of the read; its hover names the skipped parts and states how its two ends relate |
+| <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#2e2e2e;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#2e2e2e"></span> | Split read (skips parts out of view) | `#2e2e2e` | A connector joining two parts of a split read whose other parts, between them, align outside the view, so it is no junction of the read; its hover names the skipped parts and states how its two ends relate |
 
 <!-- END GENERATED COLOR_TABLE alignments-pair-orientation -->
 
@@ -314,8 +314,8 @@ junction:
 - **Parts aligned outside the view:** a connector joining two segments across
   parts of the read that align outside the view is no junction of the read, so
   it draws grey, in the breakpoint split view too, keyed **Split read (skips
-  parts aligned outside this view)**. Its hover lists the skipped parts' loci
-  and how the two drawn ends relate, as in "ends relate as: inversion, LL-type".
+  parts out of view)**. Its hover lists the skipped parts' loci and how the two
+  drawn ends relate, as in "ends relate as: inversion, LL-type".
 
 **Group by → Split reads** splits the pileup into two sections: reads with a
 supplementary alignment, and the rest. Together the two sections give the

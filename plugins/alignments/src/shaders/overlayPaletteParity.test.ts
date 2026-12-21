@@ -64,6 +64,12 @@ describe('overlay palettes follow the theme', () => {
     const arc = buildArcColorPalette(OVERRIDDEN)
     for (const [slot, rgb] of arc.entries()) {
       const category = arcSlotCategory(slot)
+      // A join through pieces out of view keys no read swatch: it paints the
+      // neutral the pileup's connector through them does.
+      if (category === 'splitThroughHidden') {
+        expect(rgb).toEqual(OVERRIDDEN.colorThroughHidden)
+        continue
+      }
       const swatch = isArcSplitCategory(category)
         ? ARC_SPLIT_SWATCH[category]
         : category

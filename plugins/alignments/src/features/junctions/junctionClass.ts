@@ -5,7 +5,12 @@ export { JUNCTION_CLASSES, JUNCTION_SOURCES } from './junctionVocabulary.ts'
 export type { JunctionClass, JunctionSource } from './junctionVocabulary.ts'
 
 /** The split classes a junction arc draws: those spanning reference. */
-export type JunctionSplitClass = Exclude<ArcSplitCategory, 'splitInsertion'>
+// A join through pieces out of view is no junction, so the band has no class
+// for it.
+export type JunctionSplitClass = Exclude<
+  ArcSplitCategory,
+  'splitInsertion' | 'splitThroughHidden'
+>
 
 export const SPLIT_JUNCTION_CLASSES = [
   'splitForward',

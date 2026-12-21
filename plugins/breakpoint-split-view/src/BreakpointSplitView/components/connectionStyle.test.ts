@@ -30,19 +30,19 @@ test('the connections through regions not shown key one fixed row, last', () => 
     {
       kind: 'splitInverted',
       color: grey,
-      label: 'Split read (skips parts aligned outside this view)',
+      label: 'Split read (skips parts out of view)',
       throughHidden: true,
     },
     { kind: 'readPair', color: 'b', label: 'B' },
     {
       kind: 'splitSameStrand',
       color: grey,
-      label: 'Split read (skips parts aligned outside this view)',
+      label: 'Split read (skips parts out of view)',
       throughHidden: true,
     },
   ])
   expect(rows.map(r => r.label)).toEqual([
     'B',
-    'Split read (skips parts aligned outside this view)',
+    'Split read (skips parts out of view)',
   ])
 })

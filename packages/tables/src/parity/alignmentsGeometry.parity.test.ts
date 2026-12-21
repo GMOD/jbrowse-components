@@ -1152,9 +1152,7 @@ test('the display and the tables paint each connector the same color, a junction
   expect(new Set(keyed)).toEqual(new Set(t.arcLegend.color))
   expect(keyed).toContain(grey)
   const throughHiddenRow = legend[keyed.indexOf(grey)]!.label
-  expect(throughHiddenRow).toBe(
-    'Split read (skips parts aligned outside this view)',
-  )
+  expect(throughHiddenRow).toBe('Split read (skips parts out of view)')
   expect(t.arcLegend.label[t.arcLegend.color.indexOf(grey)]).toBe(
     throughHiddenRow,
   )

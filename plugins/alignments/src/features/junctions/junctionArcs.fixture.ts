@@ -47,6 +47,7 @@ const COLORS = {
   colorRevStrand: [0, 0, 1],
   colorPairLR: [0.5, 0.5, 0.5],
   readCategoryColors: makeTestPalette().readCategoryColors,
+  colorThroughHidden: makeTestPalette().colorThroughHidden,
 } satisfies Parameters<typeof buildJunctionsBandFeeds>[0]['colors']
 
 // The view's region table for regions laid out left to right, a reversed one

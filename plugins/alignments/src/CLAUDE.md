@@ -41,7 +41,9 @@ Every join of records into a read (`unpairedReadChain`, `splitJunctions`,
   junctions twice.
 - **A segment no region fetched still exists.** A connector draws the junction
   and names what it skipped (`hiddenSegmentsBetween`); an aggregate emits
-  nothing. Joining the fetched pieces drew a false inversion.
+  nothing. Joining the fetched pieces drew a false inversion; the per-read arcs
+  join them only through pieces all on other references, in their own neutral
+  class (`splitThroughHidden`, ADR-301).
 - **Answer about a chain from the union of regions and lanes** (ADR-188).
 - **Two features naming each other key on the sorted pair of ends**, never the
   adapter's uniqueId, whose halves share no field.

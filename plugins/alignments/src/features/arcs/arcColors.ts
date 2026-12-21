@@ -56,6 +56,9 @@ export const ARC_COLOR_SPLIT_INV_LL = ARC_SLOT_CATEGORY.indexOf('splitInvLL')
 export const ARC_COLOR_SPLIT_INV_RR = ARC_SLOT_CATEGORY.indexOf('splitInvRR')
 export const ARC_COLOR_SPLIT_INSERTION =
   ARC_SLOT_CATEGORY.indexOf('splitInsertion')
+// A read's path between two pieces in view through pieces out of view.
+export const ARC_COLOR_THROUGH_HIDDEN =
+  ARC_SLOT_CATEGORY.indexOf('splitThroughHidden')
 
 // Paint rank of an arc color slot: 0 for the baseline "nothing to see here"
 // slot, 1 for every slot that says something. Array order is paint order and
@@ -200,7 +203,9 @@ export function getArcColorType(arc: PendingArc) {
   // inversion junctions. Only a paired read group links mates, so every arc
   // past this is a pair's.
   if (arc.isSplit) {
-    return splitJunctionColor(arc)
+    return arc.throughHidden
+      ? ARC_COLOR_THROUGH_HIDDEN
+      : splitJunctionColor(arc)
   }
   // TLEN, and only TLEN, through the function `readColorCategory` classifies
   // with, so an arc and the reads under it cannot key the same pair two

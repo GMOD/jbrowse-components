@@ -579,7 +579,7 @@ const readOverlap = '#f2e66b'
  */
 const readMateOverlap = '#b4b4b4'
 /**
- * #color alignments-pair-orientation | Split read (skips parts aligned outside this view) | A connector joining two parts of a split read whose other parts, between them, align outside the view, so it is no junction of the read; its hover names the skipped parts and states how its two ends relate
+ * #color alignments-pair-orientation | Split read (skips parts out of view) | A connector joining two parts of a split read whose other parts, between them, align outside the view, so it is no junction of the read; its hover names the skipped parts and states how its two ends relate
  *
  * A neutral past the read greys: dark on white, light on dark
  */

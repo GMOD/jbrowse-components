@@ -18,6 +18,7 @@ test('the arcs table names each split arc class, an insertion included', () => {
     splitInvLL: 'inversion',
     splitInvRR: 'inversion',
     splitInsertion: 'insertion',
+    splitThroughHidden: 'throughHidden',
   })
 })
 

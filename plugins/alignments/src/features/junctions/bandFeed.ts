@@ -176,7 +176,11 @@ export function canonicalRegions<R extends { refName: string }>(
 
 export type JunctionColors = Pick<
   ColorPalette,
-  'colorFwdStrand' | 'colorRevStrand' | 'colorPairLR' | 'readCategoryColors'
+  | 'colorFwdStrand'
+  | 'colorRevStrand'
+  | 'colorPairLR'
+  | 'readCategoryColors'
+  | 'colorThroughHidden'
 >
 
 // A splice junction is tinted like the reads supporting it, and an unstranded

@@ -190,6 +190,9 @@ export interface SplitPendingArc extends PendingArcEndpoints {
   // The read bases between the two pieces, which with the feet class it
   // (`splitJunctionSlot`).
   readGap: number
+  // Two pieces in view joined through pieces of the read out of view: the
+  // read's path, not a junction (`unpairedChainArcs`).
+  throughHidden?: boolean
 }
 
 // A mate link between the two reads of a pair, with the primary's orientation

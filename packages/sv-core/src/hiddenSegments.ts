@@ -3,8 +3,7 @@
 // two ends is still measured. Shared wording for the alignments display and the
 // breakpoint split view.
 
-export const THROUGH_HIDDEN_LABEL =
-  'Split read (skips parts aligned outside this view)'
+export const THROUGH_HIDDEN_LABEL = 'Split read (skips parts out of view)'
 
 export function hiddenSegmentsNote(segments: readonly { loc: string }[]) {
   return `skipped parts: ${segments.map(s => s.loc).join(', ')}`

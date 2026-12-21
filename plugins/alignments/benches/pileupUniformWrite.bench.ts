@@ -432,6 +432,7 @@ function totalValues(block: Block, top: number): Uniforms {
       totalSlot(c.linked[9]!),
       totalSlot(c.linked[10]!),
       totalSlot(c.linked[11]!),
+      totalSlot(c.linked[12]!),
     ],
     readCategoryColor: [
       totalSlot(c.category[0]!),
@@ -534,6 +535,7 @@ function templateValues(): Uniforms {
       totalSlot(c.linked[9]!),
       totalSlot(c.linked[10]!),
       totalSlot(c.linked[11]!),
+      totalSlot(c.linked[12]!),
     ],
     readCategoryColor: [
       totalSlot(c.category[0]!),
@@ -687,6 +689,7 @@ function hoistColors(): HoistedColors {
       slot(COLORS.linked[9]!),
       slot(COLORS.linked[10]!),
       slot(COLORS.linked[11]!),
+      slot(COLORS.linked[12]!),
     ],
     category: [
       slot(COLORS.category[0]!),
