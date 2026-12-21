@@ -1,4 +1,5 @@
 import { ellipseNearest } from '../marks/ellipseDistance.ts'
+import { edgeCoverage } from './antialias.js.generated.ts'
 import {
   farDomeDistancePx,
   farDomeParam,
@@ -26,7 +27,10 @@ function probe(rx: number, ry: number, b: number, offPx: number) {
 }
 
 describe('farDomeDistancePx', () => {
+  // the first two as narrow and as steep as an arch's halves get
   const domes: [number, number][] = [
+    [320, 80],
+    [1000, 250],
     [3000, 40],
     [3000, 300],
     [100_000, 40],
@@ -46,6 +50,8 @@ describe('farDomeDistancePx', () => {
     Math.PI / 2,
     1.7,
     1.9,
+    // where the canvas can stop short of an arch's other foot
+    2.25,
   ]
   const offsets = [-8, -4, -1.5, -0.5, 0, 0.5, 1.5, 4, 8]
 
@@ -71,7 +77,8 @@ describe('farDomeDistancePx', () => {
   test.each(domes)(
     'rx %d, ry %d measures to the rising half from under the baseline',
     (rx, ry) => {
-      for (const d of [-3, 0, 0.5, 3, 40, 900]) {
+      // up to the reach `farDomeParam` covers
+      for (const d of [-3, 0, 0.5, 3, 40, 900].filter(d => d < 1.68 * rx)) {
         for (const h of [-0.5, -2, -5]) {
           let exact = Math.hypot(d, h)
           for (let k = 1; k <= 20_000; k++) {
@@ -98,6 +105,30 @@ describe('farDomeDistancePx', () => {
     expect(farDomeDistancePx(1_000_000, 37, 1_000_000, 40)).toBeCloseTo(3)
     expect(farDomeDistancePx(1_000_500, 44, 1_000_000, 40)).toBeCloseTo(4)
   })
+})
+
+// Inside a foot the solve can settle on the wrong part of the bend. What a
+// link's stroke paints wrong there has to stay under a px of area.
+test.each([
+  [1030, 40],
+  [1030, 57],
+  [1930, 57],
+  [3000, 40],
+] as const)('an arch %sx%s paints its foot to within a px of ink', (rx, ry) => {
+  for (const half of [1, 2, 3]) {
+    let wrong = 0
+    for (let d = -5; d <= 60; d += 0.25) {
+      for (let h = 0; h <= ry + 5; h += 0.25) {
+        const exact = ellipseNearest(d - rx, -h, rx, ry).dist
+        wrong +=
+          Math.abs(
+            edgeCoverage(half - exact, 1) -
+              edgeCoverage(half - farDomeDistancePx(d, h, rx, ry), 1),
+          ) / 16
+      }
+    }
+    expect(wrong).toBeLessThan(1)
+  }
 })
 
 describe('farDomeParam', () => {

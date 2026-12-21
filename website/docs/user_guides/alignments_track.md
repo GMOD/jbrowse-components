@@ -422,6 +422,10 @@ While the arcs draw:
   between the two pieces** the bases that align to neither, as an insertion at
   the join leaves. Each is what most of the reads say, with their count, and is
   left out where no two reads agree.
+- An arc whose other end is far outside the view climbs from its foot, levels
+  off and leaves by the edge that end is past. Its shape stops saying how far
+  that is once the arc is wider than about one and a half views; hovering it
+  states both ends.
 - Right-clicking an arc opens its details or, for any arc but a splice, the
   [breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
   at its two breakends.

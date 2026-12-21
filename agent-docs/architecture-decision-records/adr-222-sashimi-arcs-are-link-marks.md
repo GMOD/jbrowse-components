@@ -72,8 +72,9 @@ the input to this decision.
   case, draws as one arc across the seam through the view's region table.
 - The curve is the link's half-ellipse where the overlay drew a cubic. Both
   leave the feet vertically and peak at the same apex.
-- A junction wider than three canvas widths keeps its apex and draws as the
-  link's far dome: a near-level line across a view inside the intron, as the
+- A junction wider than 1.6 canvas widths keeps its apex and draws as the
+  link's arch: it climbs from a foot over 0.8 of a canvas width and is level
+  between its two halves, a line across a view inside the intron, as the
   overlay drew it, with the count on it.
 - The thinnest stroke is the link's floor, 1.5 device px, where the overlay
   floored at 1 CSS px.
@@ -95,16 +96,20 @@ the input to this decision.
 
 ## Known limits
 
-- **A far junction is a dome only because its scale holds its apex.** The
+- **A far junction is an arch only because its scale holds its apex.** The
   first cut drew any pair wider than three canvas widths as a circle through
   its feet, which the band clips to legs, so a view inside a long intron
   showed no junction. The link mark now keeps the apex of a far pair when the
-  value scale holds it (`linkApexHeld`) under a quarter of the half-width
-  (`LINK_FAR_FLAT_RATIO`). A read pair's `y` is its own half-span, off the top
+  value scale holds it (`linkApexHeld`), as an arch whose halves stop widening
+  at a share of the view (`LINK_ARCH_VIEW_SHARE`). As the pair's own
+  half-ellipse, until 2026-12-21, a partner megabases off lay flat: 24 reads
+  joining chr1:40,496,674 to a piece 17 Mb away in a 1000 Genomes child rose 2
+  px in 265 and sat under the strip's resize handle, out of the cursor's
+  reach. The arch drops how far the partner is, which the hover states. A read pair's `y` is its own half-span, off the top
   of its scale long before the pair is far, so the read-connections band still
   draws legs: keeping every far pair's apex streaked HG008-T's Illumina arcs
   at SUZ12 with level lines over the deletion's dome. Both backends step the
-  dome from a foot in px: the shader measures it in float32 there, and
+  arch from a foot in px: the shader measures it in float32 there, and
   Canvas2D hands the canvas chords, since Skia flattens an ellipse that wide
   into too few curves to hold its foot.
 - **A junction in a displayed region past index 255 draws a stem.** The link

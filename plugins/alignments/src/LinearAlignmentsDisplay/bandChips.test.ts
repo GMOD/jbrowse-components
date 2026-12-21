@@ -180,9 +180,10 @@ test('under section chips, whichever row heads the first lane leads them', () =>
     'readConnections',
     ['pileup'],
   ])
+  // the second lane's own top, so its chip row carries it (`heading`)
   expect(leadingOf([{}, { hasArcs: true }], { showCoverage: false })).toEqual([
     'pileup',
-    ['readConnections'],
+    [],
   ])
   expect(
     leadingOf([{ hasJunctionsStripArcs: true }, {}], {
@@ -192,6 +193,24 @@ test('under section chips, whichever row heads the first lane leads them', () =>
   expect(leadingOf(bothArcs, {}, false)).toEqual([
     undefined,
     ['coverage', 'readConnections', 'pileup'],
+  ])
+})
+
+test('a strip first drawn at a later lane’s top is that lane’s, not laid over its name', () => {
+  const { sections } = lanesOf([{}, { hasJunctionsStripArcs: true }], {
+    junctionsPlacement: 'above',
+  })
+  const { leading, heading, rows } = bandChips(sections, true, true)
+  expect(leading?.band).toBe('coverage')
+  expect([...heading].map(([lane, row]) => [lane, row.band])).toEqual([
+    [1, 'junctions'],
+  ])
+  expect(rows.map(row => row.band)).toEqual(['pileup'])
+  // with no lane names to share a row with, it stands on its own strip
+  expect(bandChips(sections, true, false).rows.map(row => row.band)).toEqual([
+    'coverage',
+    'junctions',
+    'pileup',
   ])
 })
 

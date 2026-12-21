@@ -167,15 +167,14 @@ public float distToWideCircle(float2 legLocal, float r) {
   return distToWideCirclePx(legLocal.x, legLocal.y, r);
 }
 
-// A far pair whose apex is low is not a circle: it is a dome thousands of px
-// wide and tens tall, which over one canvas is a nearly level line. The
-// functions below measure it from a foot, so nothing cancels at these radii.
+// A wide pair whose scale holds its apex is a dome far wider than it is tall.
+// The functions below measure it from a foot, so nothing cancels at any radius.
 //
 // u = sin(b / 2) for the angle b from a foot at which the dome is `d` px inward
 // of that foot, by the half-angle identity d = 2 rx sin^2(b / 2). Held short of
 // the far foot, where the height's slope in u has no bound: the foot is the
-// nearer one, and a far pair's canvas reaches under a third of the way past
-// the apex.
+// nearer one, and the canvas stops this short of the other
+// (LINK_ARCH_VIEW_SHARE).
 public float farDomeParam(float dPx, float rxPx) {
   return sqrt(clamp(dPx / (2.0 * max(rxPx, 1e-6)), 0.0, 0.84));
 }

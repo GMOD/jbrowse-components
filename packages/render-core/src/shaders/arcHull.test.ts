@@ -22,6 +22,7 @@ import {
   wideCircleLegStep,
 } from './curveDistance.js.generated.ts'
 import { LINK_CURVE_SEGMENTS } from './linkMark.consts.generated.ts'
+import { linkArchInwardPx, linkRadiiPx } from './linkMark.js.generated.ts'
 
 type Pt = readonly [number, number]
 type Tri = readonly [Pt, Pt, Pt]
@@ -332,6 +333,88 @@ test.each([
     }
   }
 })
+
+// An arch as `linkMark.slang` strips it: the hull is stepped along the
+// half-ellipse its halves make, and the screen takes back the level stretch.
+// Every screen point the fragment inks has to be covered, and no two segments
+// may overlap along the canvas, where a see-through stroke would show twice.
+function archStrip(
+  half: number,
+  ry: number,
+  footX: number,
+  canvasPx: number,
+  pad: number,
+) {
+  const [rx] = linkRadiiPx(half, ry, canvasPx, 1)
+  const segs = LINK_CURVE_SEGMENTS
+  const margin = pad + 2
+  const nearD = -margin - footX
+  const farD = canvasPx + margin - footX
+  const nearIn = linkArchInwardPx(nearD, half, rx)
+  const farIn = linkArchInwardPx(farD, half, rx)
+  const u0 = farDomeParam(nearIn, rx)
+  const step = (Math.max(farDomeParam(farIn, rx), u0) - u0) / segs
+  const pairs = Array.from({ length: segs + 1 }, (_, seg): [Pt, Pt] => {
+    const at = u0 + seg * step
+    const all = 2 * at * at > 1 ? 2 * (half - rx) : 0
+    const passed =
+      seg === 0
+        ? nearD - nearIn
+        : seg === segs
+          ? farD - farIn
+          : Math.min(farD - farIn, Math.max(nearD - nearIn, all))
+    const point = (p: number): Pt => {
+      const [x, y] = farDomeHullPoint(at, step, rx, ry, p)
+      return [x + passed, y]
+    }
+    return [point(-pad), point(pad)]
+  })
+  return { rx, pairs }
+}
+
+test.each([
+  [1200, 57],
+  [1500, 57],
+  [3000, 90],
+  [850_000, 57],
+] as const)(
+  'an arch %s px to its middle and %s px tall covers its ink wherever the view is',
+  (half, ry) => {
+    const canvasPx = 1286
+    const dpr = 1
+    const lineHalf = strokeHalfPx(dpr, 3)
+    const pad = lineHalf + aaHalfPx(dpr)
+    // a foot in view, one just off it, the climb's end, the level stretch
+    // alone, and the middle of the pair
+    for (const footX of [265, 1200, -40, -1000, canvasPx / 2 - half]) {
+      const { rx, pairs } = archStrip(half, ry, footX, canvasPx, pad)
+      const xs = pairs.map(([, outer]) => outer[0])
+      expect(xs.every((x, k) => k === 0 || x >= xs[k - 1]! - 1e-6)).toBe(true)
+      const covered = coverIndex(stripTriangles(pairs))
+      const samples: Pt[] = []
+      for (let k = 0; k <= 1200; k++) {
+        const x = Math.max(-footX, 2) + (k / 1200) * canvasPx
+        if (x <= Math.min(canvasPx - footX, 2 * half - rx * 0.4)) {
+          const t = linkArchInwardPx(x, half, rx) / rx - 1
+          const y = ry * Math.sqrt(Math.max(1 - t * t, 0))
+          for (const off of [-lineHalf, 0, lineHalf]) {
+            samples.push([x, y + off])
+          }
+        }
+      }
+      expect(samples.length).toBeGreaterThan(100)
+      expect(
+        worstUncovered(covered, samples, p =>
+          edgeCoverage(
+            lineHalf -
+              farDomeDistancePx(linkArchInwardPx(p[0], half, rx), p[1], rx, ry),
+            dpr,
+          ),
+        ),
+      ).toBeLessThan(EXACT)
+    }
+  },
+)
 
 // A collapsed band (`arcAvailH` floors at 0) hands the dome ry 0, where the
 // foot's two normals are exactly opposed.

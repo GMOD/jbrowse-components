@@ -11,11 +11,12 @@
 // true distance to the analytic curve, so the hull's facets never reach the
 // picture. A pair wider than LINK_FAR_SCREEN_WIDTHS view widths degenerates to
 // a circle whose legs rise from each real foot, built endpoint-relative so a
-// radius in the millions of px cancels nothing, or where its apex is low to
-// a dome that keeps the apex, whose canvas-wide stretch is a nearly level
-// line, so a view inside the pair still shows it passing over. A foot the
-// table cannot place
-// draws a stem at the placed one, so an off-view mate still says it exists. A
+// radius in the millions of px cancels nothing. A pair whose scale holds its
+// apex keeps it at any width and draws as an arch: past LINK_ARCH_VIEW_SHARE
+// of the view the half-ellipse stops widening and a level stretch at the apex
+// joins its two halves, so the curve climbs out of a foot in view however far
+// off the other is, and a view inside the pair still shows it passing over.
+// A foot the table cannot place draws a stem at the placed one, so an off-view mate still says it exists. A
 // foot may carry a breakend tick along the baseline, pointing along the arm
 // its junction keeps. Under `line` the pair is a straight segment at the apex
 // height instead, GenomeSpy's fourth link shape.
@@ -27,8 +28,8 @@
 //! targets: wgsl, glsl
 //! topology: triangle-strip
 //! coverage: analytic
-//! export-consts: LINK_SHAPE_DOME, LINK_SHAPE_ARC, LINK_SHAPE_LINE, LINK_LINE_MIN_PX, LINK_NO_REGION, LINK_ELSEWHERE, LINK_MAX_REGIONS, LINK_STEM_PX, LINK_FOOT_PX, LINK_FAR_SCREEN_WIDTHS, LINK_FAR_FLAT_RATIO, LINK_SIZE_CONSTANT, LINK_SIZE_SCALED, LINK_NO_SIZE, LINK_CURVE_SEGMENTS
-//! js-export: linkApexPx, linkApexHeld, linkRadiiPx, linkIsFar, linkStrokeWidthPx, linkValuePx, linkBaseYPx, linkFootLenPx, linkFootDir
+//! export-consts: LINK_SHAPE_DOME, LINK_SHAPE_ARC, LINK_SHAPE_LINE, LINK_LINE_MIN_PX, LINK_NO_REGION, LINK_ELSEWHERE, LINK_MAX_REGIONS, LINK_STEM_PX, LINK_FOOT_PX, LINK_FAR_SCREEN_WIDTHS, LINK_ARCH_FLAT_RATIO, LINK_ARCH_VIEW_SHARE, LINK_SIZE_CONSTANT, LINK_SIZE_SCALED, LINK_NO_SIZE, LINK_CURVE_SEGMENTS
+//! js-export: linkApexPx, linkApexHeld, linkRadiiPx, linkIsArch, linkIsFar, linkArchInwardPx, linkStrokeWidthPx, linkValuePx, linkBaseYPx, linkFootLenPx, linkFootDir
 
 import antialias;
 import curveDistance;
@@ -69,10 +70,15 @@ public static const float LINK_FOOT_PX = 20.0;
 // Not 1, because a circle throws the pair's direction away, and not
 // larger, because the limit is tessellation.
 public static const float LINK_FAR_SCREEN_WIDTHS = 3.0;
-// A far pair whose scale holds an apex under this share of its half-width
-// keeps it and draws as a flattened dome; above it the pair is a circle. A quarter
-// leaves an arc whose apex IS its half-width, give or take a float, a circle.
-public static const float LINK_FAR_FLAT_RATIO = 0.25;
+// The widest an arch's halves get, as a share of the view. The canvas has to
+// stay short of the arch's far foot, where `farDomeDistancePx`'s frame ends:
+// centred on the pair it reaches (pair + view) / 2 from the near foot, and that
+// is inside the 1.68 radii `farDomeParam` covers from a share of 0.74.
+public static const float LINK_ARCH_VIEW_SHARE = 0.8;
+// The steepest an arch's halves get, its apex as a share of their radius: past
+// it a tall band's pair keeps widening until it is this flat. An arc whose apex
+// IS its half-width, give or take a float, is never an arch.
+public static const float LINK_ARCH_FLAT_RATIO = 0.25;
 public static const int LINK_SIZE_CONSTANT = 0;
 public static const int LINK_SIZE_SCALED = 1;
 // The `size` lane's value for an instance holding no number, which takes the
@@ -216,18 +222,28 @@ public int linkApexHeld(int valued, float value, float domainMax) {
 }
 
 // The two radii of the half-ellipse a pair draws. A far pair's are a true
-// circle's, which its band clips to legs, unless the scale holds a low apex
-// for it: then it keeps the apex and is a dome level across the canvas. A read
-// pair's `y` is its own half-span, off the top of the scale long before the
-// pair is far, so it stays the circle. `//! js-export`ed as a pair because the
-// decision IS the pair, and it is what the painter, the ink and the hit test
-// read.
+// circle's, which its band clips to legs, unless the scale holds its apex: then
+// it keeps the apex and is an arch, whose halves are narrower than the pair and
+// stand a level stretch apart. A read pair's `y` is its own half-span, off the
+// top of the scale long before the pair is wide, so it stays the circle.
+// `//! js-export`ed as a pair because the decision IS the pair, and it is what
+// the painter, the ink and the hit test read.
 public float2 linkRadiiPx(float halfWidthPx, float apexPx, float screenWidthPx, int held) {
-  if (linkIsFar(halfWidthPx, screenWidthPx)
-      && (held == 0 || apexPx >= LINK_FAR_FLAT_RATIO * halfWidthPx)) {
-    return float2(halfWidthPx, halfWidthPx);
-  }
+  float arch = max(LINK_ARCH_VIEW_SHARE * screenWidthPx, apexPx / LINK_ARCH_FLAT_RATIO);
+  if (held != 0 && halfWidthPx > arch) { return float2(arch, apexPx); }
+  if (linkIsFar(halfWidthPx, screenWidthPx)) { return float2(halfWidthPx, halfWidthPx); }
   return float2(halfWidthPx, apexPx);
+}
+
+// Whether a pair of `linkRadiiPx`'s `rxPx` is an arch.
+public bool linkIsArch(float halfWidthPx, float rxPx) {
+  return rxPx < halfWidthPx;
+}
+
+// `dPx` inward of an arch's foot with its level stretch taken out: how far
+// inward of the same foot of the half-ellipse the two halves make.
+public float linkArchInwardPx(float dPx, float halfWidthPx, float rxPx) {
+  return dPx - clamp(dPx - rxPx, 0.0, 2.0 * (halfWidthPx - rxPx));
 }
 
 // An instance's stroke width: the constant, or its raw `size` value through
@@ -310,24 +326,36 @@ LinkVertex curveVertex(LinkInstance inst, LinkEnv e, uint seg, float side) {
       v.radii = float2(len, 0.0);
       v.local = float2(t * len, pad);
       origin = float2((e.xPx + e.x2Px) * 0.5 - len * 0.5, e.baseY - apex * e.ySign);
-    } else if (linkIsFar(pairHalf, u.canvasWidth) && v.radii.y < v.radii.x) {
-      // A far dome, in px from the foot nearer the canvas and stepped in
-      // u = sin(b / 2) for the angle b from that foot, as the fragment
-      // measures it: a square root places the canvas's edges where an arcsine
-      // is px off at these radii. Over the stretch the canvas shows and no
-      // more, so every segment is spent on screen.
+    } else if (linkIsArch(pairHalf, v.radii.x)) {
+      // An arch, in px from the foot nearer the canvas and stepped in
+      // u = sin(b / 2) for the angle b from that foot of the half-ellipse its
+      // halves make, as the fragment measures it: a square root places the
+      // canvas's edges where an arcsine is px off at these radii. Over the
+      // stretch the canvas shows and no more, so every segment is spent on
+      // screen. `local` is in the half-ellipse's frame and the screen position
+      // takes the level stretch back in, so the one segment that holds the
+      // stretch measures the apex all along it.
       v.kind = KIND_CIRCLE;
       float rx = v.radii.x;
-      bool fromRight = u.canvasWidth * 0.5 - ends.x > rx;
+      bool fromRight = u.canvasWidth * 0.5 - ends.x > pairHalf;
       float footX = fromRight ? ends.y : ends.x;
       float margin = e.hw + 2.0;
       float nearD = fromRight ? footX - u.canvasWidth - margin : -margin - footX;
       float farD = fromRight ? footX + margin : u.canvasWidth + margin - footX;
-      float u0 = farDomeParam(nearD, rx);
-      float step = (max(farDomeParam(farD, rx), u0) - u0) / float(u.curveSegments);
-      v.local = -farDomeHullPoint(u0 + float(seg) * step, step, rx, v.radii.y, pad);
-      origin = float2(footX, e.baseY);
+      float nearIn = linkArchInwardPx(nearD, pairHalf, rx);
+      float farIn = linkArchInwardPx(farD, pairHalf, rx);
+      float u0 = farDomeParam(nearIn, rx);
+      float step = (max(farDomeParam(farIn, rx), u0) - u0) / float(u.curveSegments);
+      float at = u0 + float(seg) * step;
+      v.local = -farDomeHullPoint(at, step, rx, v.radii.y, pad);
+      // The stretch passed before this vertex: all of it past the apex, held to
+      // what the canvas's two edges have passed, which are the strip's ends.
+      float passed = 2.0 * at * at > 1.0 ? 2.0 * (pairHalf - rx) : 0.0;
+      passed = seg == 0u ? nearD - nearIn
+        : (seg == u.curveSegments ? farD - farIn
+          : clamp(passed, nearD - nearIn, farD - farIn));
       legDir = fromRight ? 1.0 : -1.0;
+      origin = float2(footX - legDir * passed, e.baseY);
     } else if (linkIsFar(pairHalf, u.canvasWidth)) {
       v.kind = KIND_CIRCLE;
       float legSweep = legSweepAngle(v.radii.x, e.reach + e.hw);

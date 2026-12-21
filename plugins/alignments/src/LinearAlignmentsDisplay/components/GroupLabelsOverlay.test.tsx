@@ -59,7 +59,7 @@ function renderOverlay(overrides: Partial<LinearAlignmentsDisplayModel> = {}) {
     hiddenGroups: new Set(),
     writtenFacet: {},
     groupChipLabel: (label: string) => label,
-    bandChips: { leading: undefined, rows: [] },
+    bandChips: { leading: undefined, heading: new Map(), rows: [] },
     ...overrides,
   } as unknown as LinearAlignmentsDisplayModel
   render(

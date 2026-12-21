@@ -25,9 +25,11 @@ import * as shader from '../shaders/linkMark.generated.ts'
 import {
   linkApexHeld,
   linkApexPx,
+  linkArchInwardPx,
   linkBaseYPx,
   linkFootDir,
   linkFootLenPx,
+  linkIsArch,
   linkIsFar,
   linkRadiiPx,
   linkStrokeWidthPx,
@@ -146,7 +148,7 @@ const KIND_LINE = 4
 // The painter's leg polyline: enough segments that the chord sagitta on any
 // leg the band can show is under a pixel.
 const LEG_SEGMENTS = 32
-const FAR_DOME_COARSE = 16
+const ARCH_COARSE = 16
 
 interface LinkFrame {
   band: number
@@ -180,6 +182,8 @@ interface LinkFrame {
   xPx: number
   x2Px: number
   baseY: number
+  /** Half the px between the feet, which an arch's `rx` falls short of. */
+  half: number
   rx: number
   ry: number
   /** How far above the baseline a far circle's legs reach. */
@@ -241,6 +245,7 @@ function linkFrame(
     xPx: 0,
     x2Px: 0,
     baseY: 0,
+    half: 0,
     rx: 0,
     ry: 0,
     legHeight: 0,
@@ -385,12 +390,14 @@ function placeCurve(c: LinkChannels, g: LinkFrame, i: number) {
   if (!linkedRegion(regions, region)) {
     g.kind = KIND_STEM
     g.x2Px = g.xPx
+    g.half = 0
     g.rx = 0
     g.ry = g.stemPx
     return
   }
   g.x2Px = regionPx(regions, region, c.x2[i]!)
   const pairHalf = Math.abs(g.x2Px - g.xPx) / 2
+  g.half = pairHalf
   const valuePx = linkValuePx(
     c.y ? c.y[i]! : 0,
     g.domainMin,
@@ -422,9 +429,9 @@ function placeCurve(c: LinkChannels, g: LinkFrame, i: number) {
   )
   g.rx = rx
   g.ry = ry
-  // A far pair with a low apex keeps its apex (`linkRadiiPx`) and is an
-  // ellipse still, traced as chords (`farDomePoints`).
-  if (linkIsFar(pairHalf, g.screenW) && ry >= rx) {
+  // An arch keeps its apex at any width (`linkRadiiPx`) and is an ellipse
+  // still, its halves a level stretch apart (`archPoints`).
+  if (linkIsFar(pairHalf, g.screenW) && !linkIsArch(pairHalf, rx)) {
     g.kind = KIND_CIRCLE
     g.legSweep = legSweepAngle(rx, g.reach + g.strokePx / 2)
     g.legHeight = rx * Math.sin(g.legSweep)
@@ -456,7 +463,7 @@ function apexOf(g: LinkFrame): LinkApex | undefined {
     x: (g.xPx + g.x2Px) / 2,
     y: yAt(g, g.ry),
     rise: g.ry,
-    halfWidth: g.kind === KIND_ELLIPSE ? g.rx : 0,
+    halfWidth: g.kind === KIND_ELLIPSE ? g.half : 0,
     strokePx: g.strokePx,
     inward: g.reverse ? -1 : 1,
   }
@@ -479,8 +486,8 @@ export function linkApex(
 }
 
 /**
- * Where a label of instance `i` stands: its apex, or for a far dome whose
- * apex is off the canvas, the dome's point over the middle of the stretch the
+ * Where a label of instance `i` stands: its apex, or for an arch whose middle
+ * is off the canvas, the arch's point over the middle of the stretch the
  * canvas shows, so a view inside the pair still carries the label. `rise` is
  * the curve's height there.
  */
@@ -494,16 +501,17 @@ export function linkLabelAnchor(
   const g = linkFrame(block, frame, params)
   placeCurve(c, g, i)
   const apex = apexOf(g)
-  if (!apex || g.kind !== KIND_ELLIPSE || !linkIsFar(g.rx, g.screenW)) {
+  if (!apex || g.kind !== KIND_ELLIPSE || !linkIsArch(g.half, g.rx)) {
     return apex
   }
-  const from = Math.max(apex.x - g.rx, 0)
-  const to = Math.min(apex.x + g.rx, g.screenW)
+  const from = Math.max(apex.x - g.half, 0)
+  const to = Math.min(apex.x + g.half, g.screenW)
   if (to <= from || (apex.x >= 0 && apex.x <= g.screenW)) {
     return apex
   }
   const x = (from + to) / 2
-  const rise = g.ry * Math.sqrt(Math.max(1 - ((x - apex.x) / g.rx) ** 2, 0))
+  const inward = linkArchInwardPx(x - (apex.x - g.half), g.half, g.rx)
+  const rise = g.ry * Math.sqrt(Math.max(1 - (inward / g.rx - 1) ** 2, 0))
   return { ...apex, x, y: yAt(g, rise), rise }
 }
 
@@ -618,38 +626,44 @@ function legPoints(g: LinkFrame, footX: number, legDir: number): LegPoint[] {
   return points
 }
 
-// A far dome as chords from the foot nearer the canvas, stepped as the shader
-// steps it: fine over the stretch the canvas shows, coarse over the rest. A
-// canvas flattens an ellipse tens of thousands of px wide into too few curves
-// to hold its feet.
-function farDomePoints(g: LinkFrame, left: number, right: number): LegPoint[] {
-  const fromRight = g.screenW / 2 - left > g.rx
+// An arch as chords from the foot nearer the canvas, stepped as the shader
+// steps it: fine over the stretch the canvas shows, coarse over the rest, with
+// a point at each end of its level stretch.
+function archPoints(g: LinkFrame, left: number, right: number): LegPoint[] {
+  const fromRight = g.screenW / 2 - left > g.half
   const footX = fromRight ? right : left
   const dir = fromRight ? -1 : 1
   const margin = g.strokePx
-  const u0 = farDomeParam(
-    fromRight ? footX - g.screenW - margin : -margin - footX,
-    g.rx,
-  )
+  const paramAt = (d: number) =>
+    farDomeParam(linkArchInwardPx(d, g.half, g.rx), g.rx)
+  const u0 = paramAt(fromRight ? footX - g.screenW - margin : -margin - footX)
   const u1 = Math.max(
     u0,
-    farDomeParam(fromRight ? footX + margin : g.screenW + margin - footX, g.rx),
+    paramAt(fromRight ? footX + margin : g.screenW + margin - footX),
   )
-  const coarse = Array.from({ length: FAR_DOME_COARSE + 1 }, (_, k) =>
-    Math.sin(((k / FAR_DOME_COARSE) * Math.PI) / 2),
+  const coarse = Array.from({ length: ARCH_COARSE + 1 }, (_, k) =>
+    Math.sin(((k / ARCH_COARSE) * Math.PI) / 2),
   )
   const fine = Array.from(
     { length: LINK_CURVE_SEGMENTS + 1 },
     (_, k) => u0 + ((u1 - u0) * k) / LINK_CURVE_SEGMENTS,
   )
-  return [
+  const us = [
     ...coarse.filter(u => u < u0),
     ...fine,
     ...coarse.filter(u => u > u1),
-  ].map(u => ({
-    x: footX + dir * 2 * g.rx * u * u,
+  ]
+  const pointAt = (u: number, passed: number) => ({
+    x: footX + dir * (2 * g.rx * u * u + passed),
     y: yAt(g, 2 * g.ry * u * Math.sqrt(1 - u * u)),
-  }))
+  })
+  const level = 2 * (g.half - g.rx)
+  return [
+    ...us.filter(u => u < Math.SQRT1_2).map(u => pointAt(u, 0)),
+    pointAt(Math.SQRT1_2, 0),
+    pointAt(Math.SQRT1_2, level),
+    ...us.filter(u => u > Math.SQRT1_2).map(u => pointAt(u, level)),
+  ]
 }
 
 function traceChords(ctx: PathSink, points: LegPoint[]) {
@@ -698,8 +712,8 @@ function tracePath(ctx: PathSink, g: LinkFrame) {
     }
     return
   }
-  if (linkIsFar(g.rx, g.screenW)) {
-    traceChords(ctx, farDomePoints(g, left, right))
+  if (linkIsArch(g.half, g.rx)) {
+    traceChords(ctx, archPoints(g, left, right))
     return
   }
   const mid = (left + right) / 2
@@ -895,10 +909,17 @@ function nearestRising(g: LinkFrame, px: number, py: number): CurvePoint {
     const x = px < mid ? left : right
     return { x, y: baseY, dist: Math.hypot(px - x, py - baseY) }
   }
-  const near = ellipseNearest(px - mid, py - baseY, g.rx, g.ry)
+  // An arch's level stretch taken out is the ellipse its halves make. The point
+  // nearest a cursor is on the cursor's side of the middle, or level with it.
+  const inward = linkArchInwardPx(px - left, g.half, g.rx)
+  const near = ellipseNearest(inward - g.rx, py - baseY, g.rx, g.ry)
   // The drawn half rises from the baseline. A cursor on the baseline is as
   // near the mirrored half, and the solve may name that one.
-  return { x: mid + near.x, y: baseY - Math.abs(near.y), dist: near.dist }
+  return {
+    x: px - inward + g.rx + near.x,
+    y: baseY - Math.abs(near.y),
+    dist: near.dist,
+  }
 }
 
 export const linkMark: MarkShape<LinkChannels, LinkParams> = {

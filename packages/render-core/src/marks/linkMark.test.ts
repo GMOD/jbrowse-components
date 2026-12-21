@@ -221,10 +221,10 @@ test('the size lane strokes each link through the size scale, and no number take
   expect(widths).toEqual([2, 10, 2])
 })
 
-test('a far dome whose scale holds its apex keeps it, so a view inside the pair shows it passing over', () => {
+test('a wide pair whose scale holds its apex is an arch, so a view inside the pair shows it passing over', () => {
   // px 100 to px 8100: 8000 px apart on a 2000 px view, past three widths. Its
-  // value stands at 60 px of a 100 px band, far under its half-width, so it is
-  // an ellipse still and not the circle a far arc becomes.
+  // value stands at 60 px of a 100 px band, far under its half-width, so it
+  // keeps that apex and is not the circle a far arc becomes.
   const c = channels([{ x: 100, x2: 5000 + 7100, region: 1, y: 6 }], {
     y: true,
   })
@@ -237,7 +237,8 @@ test('a far dome whose scale holds its apex keeps it, so a view inside the pair 
   const d = ink.stroke!.d
   expect(d.startsWith('M100 100L')).toBe(true)
   expect(d.endsWith('L8100 100')).toBe(true)
-  expect(d).toContain('L4100 40L')
+  // its halves are 0.8 of the view wide, and a level stretch joins them
+  expect(d).toContain('L1700 40L6500 40L')
   const xs = d.split('L').map(p => Number.parseFloat(p.replace('M', '')))
   expect(xs.filter(x => x <= 2000).length).toBeGreaterThan(60)
   expect(xs.filter(x => x > 2100).length).toBeLessThan(16)
@@ -252,7 +253,48 @@ test('a far dome whose scale holds its apex keeps it, so a view inside the pair 
   })
 })
 
-test('a label on a far dome stands on the stretch in view when the apex is not', () => {
+test('an arch climbs out of its foot alike however far off the other foot is', () => {
+  const valued: LinkParams = { ...params, valued: true }
+  // the y the hit test finds the curve at, 200 px in from the foot at px 100
+  const riseAt200 = (x2: number) => {
+    const c = channels([{ x: 100, x2, y: 6 }], { y: true })
+    const y = Array.from({ length: 401 }, (_, k) => k / 4).find(
+      y =>
+        linkMark.hitNearest!(c, block, frame, valued, 300, y, [0], 9)
+          ?.distSq === 0,
+    )!
+    return 100 - y
+  }
+  const near = riseAt200(6000)
+  expect(near).toBeGreaterThan(28)
+  expect(riseAt200(60_000)).toBeCloseTo(near)
+  expect(riseAt200(17_000_000)).toBeCloseTo(near)
+})
+
+test('zooming a pair past the width it becomes an arch at moves no ink', () => {
+  const valued: LinkParams = { ...params, valued: true }
+  // half-widths either side of 0.8 of the 2000 px view
+  const [ellipse, arch] = [3199.9, 3200.1].map(px => {
+    const c = channels([{ x: 0, x2: px * 1000, y: 6 }], { y: true })
+    const regions = [{ anchorPx: 0, anchorBp: 0, signedPxPerBp: 0.001 }]
+    return linkLabelAnchor(c, block, frame, { ...valued, regions }, 0)!
+  })
+  const ink = (px: number, x: number) => {
+    const c = channels([{ x: 0, x2: px * 1000, y: 6 }], { y: true })
+    const regions = [{ anchorPx: 0, anchorBp: 0, signedPxPerBp: 0.001 }]
+    const at = { ...valued, regions }
+    return Array.from({ length: 1001 }, (_, k) => k / 10).find(
+      y =>
+        linkMark.hitNearest!(c, block, frame, at, x, y, [0], 9)?.distSq === 0,
+    )
+  }
+  expect(arch!.rise).toBeCloseTo(ellipse!.rise, 1)
+  for (const x of [5, 100, 900, 1900]) {
+    expect(ink(3200.1, x)).toBeCloseTo(ink(3199.9, x)!, 1)
+  }
+})
+
+test('a label on an arch stands on the stretch in view when its middle is not', () => {
   // the same 8000 px pair on the 2000 px view, which shows its left quarter
   const c = channels([{ x: 100, x2: 5000 + 7100, region: 1, y: 6 }], {
     y: true,
@@ -262,7 +304,8 @@ test('a label on a far dome stands on the stretch in view when the apex is not',
   // midway from the foot at px 100 to the view's right edge
   expect(anchor.x).toBe(1050)
   expect(anchor.halfWidth).toBe(4000)
-  expect(anchor.rise).toBeCloseTo(60 * Math.sqrt(1 - (3050 / 4000) ** 2))
+  // 950 px up a half 1600 px wide
+  expect(anchor.rise).toBeCloseTo(60 * Math.sqrt(1 - (650 / 1600) ** 2))
   expect(
     linkMark.hitNearest!(c, block, frame, valued, anchor.x, anchor.y, [0], 9),
   ).toMatchObject({ index: 0, distSq: 0 })

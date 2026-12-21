@@ -72,8 +72,10 @@ function stripRow(
  * over the coverage and in a strip are named once, over the coverage. A lone
  * band is
  * not named, so a chip never hides the last thing the track draws. Under
- * section chips, the row heading the first lane, whichever band that is, is
- * `leading`, drawn ahead of the topmost section chip that would cover it.
+ * section chips, a row heading a lane shares that lane's chip row, where its
+ * chip and the lane's name would cover each other: the first lane's is
+ * `leading`, which rides the topmost section chip, and a later lane's is
+ * `heading`, by the lane's index.
  */
 export function bandChips(
   lanes: readonly BandChipLane[],
@@ -81,10 +83,21 @@ export function bandChips(
   underGroupChips: boolean,
 ) {
   const rows = bandChipRows(lanes, showPileup)
-  const leading = underGroupChips
-    ? rows.find(row => row.top === lanes[0]?.sectionTop)
-    : undefined
-  return { leading, rows: rows.filter(row => row !== leading) }
+  const heading = new Map<number, BandChipRow>()
+  const apart: BandChipRow[] = []
+  for (const row of rows) {
+    const lane = underGroupChips
+      ? lanes.findIndex(l => l.sectionTop === row.top)
+      : -1
+    if (lane === -1) {
+      apart.push(row)
+    } else {
+      heading.set(lane, row)
+    }
+  }
+  const leading = heading.get(0)
+  heading.delete(0)
+  return { leading, heading, rows: apart }
 }
 
 function bandChipRows(lanes: readonly BandChipLane[], showPileup: boolean) {

@@ -8,6 +8,7 @@ import { laneDrawsReads, laneExpandable } from '../lanes.ts'
 import { BandRowChips } from './BandChipsOverlay.tsx'
 import { bandScreenTop } from './sectionScreen.ts'
 
+import type { BandChipRow } from '../bandChips.ts'
 import type { LinearAlignmentsDisplayModel } from '../model.ts'
 
 // The second chip: what the group's height button does, says and looks like.
@@ -70,60 +71,63 @@ const GroupLabelsOverlay = observer(function GroupLabelsOverlay({
     canSizeGroupHeights,
     renderSections,
   } = model
-  const { leading } = model.bandChips
+  const { leading, heading } = model.bandChips
+  const chipsOf = (row: BandChipRow | undefined) =>
+    row && bandChipsShown(model) ? (
+      <BandRowChips model={model} row={row} />
+    ) : null
   return (
     <GroupLabelChips
       host={model}
       canvasHeight={scroll.canvasHeight}
-      leading={
-        leading && bandChipsShown(model) ? (
-          <BandRowChips model={model} row={leading} />
-        ) : null
-      }
-      sections={(model.showsGroupLabels ? renderSections : []).map(section => {
-        // Off the section, not looked back up by its key: a `renderSections`
-        // entry IS its lane, chip state included.
-        const { groupKey, label, collapsed } = section
-        const hasOverride =
-          section.heightOverridePx !== undefined || section.expanded
-        return {
-          key: groupKey,
-          label: model.groupChipLabel(label),
-          top: bandScreenTop(section.sectionTop, scroll),
-          height: section.height,
-          toggle:
-            showPileup && (collapsed || laneDrawsReads(section))
-              ? {
-                  collapsed,
-                  title: collapsed
-                    ? 'Show this group’s pileup'
-                    : 'Collapse this group to coverage only',
-                  onClick: () => {
-                    model.toggleGroupCollapsed(groupKey)
-                  },
-                }
-              : undefined,
-          // Restore a manually-sized group to the fit budget; otherwise a
-          // "show all" affordance only when reads were actually clipped by a
-          // cap this button can raise, so its presence signals reachable
-          // hidden reads.
-          action:
-            canSizeGroupHeights &&
-            !collapsed &&
-            (hasOverride || laneExpandable(section))
-              ? {
-                  ...groupHeightAffordance({
-                    collapseSections,
-                    hasOverride,
-                    featureNoun: model.featureNoun,
-                  }),
-                  onClick: () => {
-                    model.toggleGroupExpanded(groupKey)
-                  },
-                }
-              : undefined,
-        }
-      })}
+      leading={chipsOf(leading)}
+      sections={(model.showsGroupLabels ? renderSections : []).map(
+        (section, i) => {
+          // Off the section, not looked back up by its key: a `renderSections`
+          // entry IS its lane, chip state included.
+          const { groupKey, label, collapsed } = section
+          const hasOverride =
+            section.heightOverridePx !== undefined || section.expanded
+          return {
+            key: groupKey,
+            label: model.groupChipLabel(label),
+            top: bandScreenTop(section.sectionTop, scroll),
+            height: section.height,
+            leading: chipsOf(heading.get(i)),
+            toggle:
+              showPileup && (collapsed || laneDrawsReads(section))
+                ? {
+                    collapsed,
+                    title: collapsed
+                      ? 'Show this group’s pileup'
+                      : 'Collapse this group to coverage only',
+                    onClick: () => {
+                      model.toggleGroupCollapsed(groupKey)
+                    },
+                  }
+                : undefined,
+            // Restore a manually-sized group to the fit budget; otherwise a
+            // "show all" affordance only when reads were actually clipped by a
+            // cap this button can raise, so its presence signals reachable
+            // hidden reads.
+            action:
+              canSizeGroupHeights &&
+              !collapsed &&
+              (hasOverride || laneExpandable(section))
+                ? {
+                    ...groupHeightAffordance({
+                      collapseSections,
+                      hasOverride,
+                      featureNoun: model.featureNoun,
+                    }),
+                    onClick: () => {
+                      model.toggleGroupExpanded(groupKey)
+                    },
+                  }
+                : undefined,
+          }
+        },
+      )}
     />
   )
 })

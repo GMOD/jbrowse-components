@@ -30,6 +30,8 @@ export interface GroupChipSection {
   // Screen px: the caller has already applied its own scroll model.
   top: number
   height: number
+  // Chips of the caller's drawn ahead of this section's own.
+  leading?: React.ReactNode
   // The chip itself becomes a button carrying a chevron for this state.
   toggle?: { collapsed: boolean; title: string; onClick: () => void }
   // A second button beside the name.
@@ -139,6 +141,7 @@ export const GroupLabelChips = observer(function GroupLabelChips({
               data-testid="group-label-chip"
             >
               {i === topmost ? leading : null}
+              {section.leading}
               <div
                 className={cx(
                   classes.pill,
