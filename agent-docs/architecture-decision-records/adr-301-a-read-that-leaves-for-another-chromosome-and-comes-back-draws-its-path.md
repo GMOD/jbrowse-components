@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "Per-read arcs join two pieces of a read on one reference in view whose read-order neighbours between them all lie on other references, in a neutral class of their own (`splitThroughHidden`, `colorThroughHidden`) that no junction count includes. The key row it shares with the pileup connector becomes \"Split read (skips parts out of view)\". Extends ADR-268"
+summary: "Per-read arcs join two pieces of a read on one reference in view whose read-order neighbours between them all lie on other references, in a neutral class (`splitThroughHidden`) that no junction count includes. The key row it shares with the connector reads \"Split read (skips parts out of view)\""
 ---
 
 # ADR-301: A read that leaves for another chromosome and comes back draws its path
