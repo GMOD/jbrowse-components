@@ -690,7 +690,7 @@ export type LaneOrderHost = Pick<
   | 'featureOps'
   | 'anchorRecordsLoaded'
 > &
-  Pick<LaneGroups, 'groups' | 'laneField'> &
+  Pick<LaneGroups, 'groups' | 'groupedFeatures' | 'laneField'> &
   Pick<RowSpans, 'isSpannedLane'> &
   LaneRowAssemblies &
   ReturnType<typeof anchorRowViews>
@@ -743,9 +743,9 @@ export function laneOrderViews(self: LaneOrderHost) {
      * against the anchor
      */
     get structureLaneKeys(): string[] {
-      return structureOrder(laneProfiles(self.features, self.featureOps)).map(
-        self.laneKey,
-      )
+      return structureOrder(
+        laneProfiles(self.features, self.groupedFeatures, self.featureOps),
+      ).map(self.laneKey)
     },
     /**
      * #getter

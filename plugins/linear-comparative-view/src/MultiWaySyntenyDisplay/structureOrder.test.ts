@@ -5,6 +5,12 @@ import { changeLabel } from './laneHeader.ts'
 import { groupFeatures, laneIndelsOf } from './layoutMultiWay.ts'
 import { laneProfiles, structureOrder } from './structureOrder.ts'
 
+import type { AlignmentOpsById } from './alignmentOps.ts'
+
+function profilesOf(features: SimpleFeature[], ops: AlignmentOpsById) {
+  return laneProfiles(features, groupFeatures(features), ops)
+}
+
 // three structures over chr1:0-12,000: the anchor's, a 4 kb deletion, and a
 // 20 kb insertion at 6 kb
 const shapes = {
@@ -31,7 +37,7 @@ function stack(lanes: [string, keyof typeof shapes][]) {
       Uint32Array.from(parseCigar2(shapes[shape])),
     ]),
   )
-  return laneProfiles(features, ops)
+  return profilesOf(features, ops)
 }
 
 test('lanes of one structure sit together, the anchor-like ones first', () => {
@@ -85,7 +91,7 @@ test('an insertion that split its record weighs what one inside a record does', 
         end: mate[1],
       },
     })
-  const split = laneProfiles(
+  const split = profilesOf(
     [
       piece('l', 0, 6000, [0, 6000]),
       piece('r', 6000, 12_000, [26_000, 32_000]),
@@ -118,7 +124,7 @@ test('a reversed piece inside an insertion leaves it stating nothing, so it weig
       },
     })
   const insertionOf = (features: SimpleFeature[]) => {
-    const profile = laneProfiles(features, new Map()).get('lane')!
+    const profile = profilesOf(features, new Map()).get('lane')!
     return [...profile.slice((2 * profile.length) / 3)]
   }
   const flanks = [
@@ -158,14 +164,14 @@ test('a lane gap the anchor spans alike carries the lane side its header states,
       .map(changeLabel),
   ).toEqual(['30 kb replaced by 30 kb'])
   expect(
-    insertedBp(laneProfiles(oneWindow, new Map()).get('apart')!, 50_000 / 120),
+    insertedBp(profilesOf(oneWindow, new Map()).get('apart')!, 50_000 / 120),
   ).toBeCloseTo(30_000)
   const twoWindows = [
     piece('l', 0, 10_000, '0-10000'),
     piece('r', 40_000, 50_000, '40000-50000'),
   ]
   expect(
-    insertedBp(laneProfiles(twoWindows, new Map()).get('apart')!, 50_000 / 120),
+    insertedBp(profilesOf(twoWindows, new Map()).get('apart')!, 50_000 / 120),
   ).toBe(0)
 })
 
@@ -177,7 +183,7 @@ test('a lane with pieces on both strands carries the sequence its header states'
     [37_944_212, 37_990_833, 12_922_903, 12_969_514, -1],
     [38_054_281, 38_141_006, 12_974_424, 13_061_695, 1],
   ]
-  const profile = laneProfiles(
+  const profile = profilesOf(
     rows.map(
       ([start, end, mateStart, mateEnd, strand], i) =>
         new SimpleFeature({
@@ -211,7 +217,7 @@ test('an array record aligns nothing and states no sequence the anchor lacks', (
     ['array', 1, 18_452_944, 18_847_408, 19_220_306, 19_233_868],
     ['match', -1, 18_450_877, 18_452_944, 19_234_557, 19_236_624],
   ]
-  const profile = laneProfiles(
+  const profile = profilesOf(
     rows.map(
       ([type, strand, start, end, mateStart, mateEnd], i) =>
         new SimpleFeature({
@@ -268,7 +274,7 @@ test('an inversion carrier sits at an end, and a lane reversed whole sits with t
     })
   const collinear = (lane: string) => [run(lane, 0, 12_000, 1)]
   const order = structureOrder(
-    laneProfiles(
+    profilesOf(
       [
         ...collinear('a'),
         ...collinear('b'),

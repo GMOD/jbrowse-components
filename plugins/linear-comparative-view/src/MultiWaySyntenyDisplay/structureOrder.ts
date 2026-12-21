@@ -9,9 +9,10 @@ import {
 } from '@jbrowse/cigar-utils'
 
 import { getMate, isArrayRecord } from '../syntenyMate.ts'
-import { groupFeatures, laneIndelsOf } from './layoutMultiWay.ts'
+import { laneIndelsOf } from './layoutMultiWay.ts'
 
 import type { AlignmentOpsById } from './alignmentOps.ts'
+import type { MultiWayGroup } from './layoutMultiWay.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 const BINS = 120
@@ -60,10 +61,11 @@ function anchorAxis(features: readonly Feature[]): AnchorAxis {
  * pieces is the lane header's gap reading (`laneIndelsOf`) on the strand
  * holding most bp of each contig, which need not be the strand the lane is
  * drawn on; an array record pairs no copy, so it aligns nothing and only
- * bounds gaps
+ * bounds gaps. `groups` are the features', as `groupFeatures` groups them
  */
 export function laneProfiles(
   features: readonly Feature[],
+  groups: MultiWayGroup[],
   opsById: AlignmentOpsById,
 ) {
   const axis = anchorAxis(features)
@@ -125,7 +127,7 @@ export function laneProfiles(
       }
     }
   }
-  const { changes } = laneIndelsOf(groupFeatures(features))
+  const { changes } = laneIndelsOf(groups)
   for (const { lane, refName, strandBp } of contigs.values()) {
     const profile = profiles.get(lane)!
     for (const change of changes(lane, refName, strandBp < 0)) {

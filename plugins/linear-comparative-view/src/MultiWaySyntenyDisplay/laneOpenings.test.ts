@@ -1254,7 +1254,8 @@ describe('an inversion the lane carries against the anchor', () => {
       ]
     for (const [exact, shifted] of pairs) {
       const features = [...exact(on('A', 'a')), ...shifted(on('B', 'b'))]
-      const { changes } = laneIndelsOf(groupFeatures(features))
+      const groups = groupFeatures(features)
+      const { changes } = laneIndelsOf(groups)
       const [first, second] = [changes('A', 'a'), changes('B', 'b')].map(list =>
         list
           .filter(c => c.kind !== 'inversion')
@@ -1269,7 +1270,7 @@ describe('an inversion the lane carries against the anchor', () => {
       )
       expect(first).toEqual([])
       expect(second).toEqual([])
-      const profiles = laneProfiles(features, NO_OPS)
+      const profiles = laneProfiles(features, groups, NO_OPS)
       const insertBand = (lane: string) => {
         const profile = profiles.get(lane)!
         return [...profile.slice((profile.length / 3) * 2)]
