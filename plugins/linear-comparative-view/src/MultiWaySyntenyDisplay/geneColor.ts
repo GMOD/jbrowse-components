@@ -52,12 +52,15 @@ export function geneColorEncodingOf(setting: ColorSetting) {
   return colorEncodingOf(setting, FEATURE_FIELD_PRESETS)
 }
 
-function readText(read: (feature: Feature) => unknown, feature: Feature) {
-  try {
-    return valueText(read(feature))
-  } catch {
-    // a jexl field that throws on a feature paints it no value
-    return ''
+/** `fieldReader`, with no value where a jexl field throws on a feature */
+function valueReader(field: string, jexl: JexlInstance) {
+  const read = fieldReader(field, jexl)
+  return (feature: Feature) => {
+    try {
+      return read(feature)
+    } catch {
+      return undefined
+    }
   }
 }
 
@@ -72,10 +75,10 @@ export function geneColorRampOf(
 ): ValueRamp | undefined {
   const ramp = rampEncodingOf(encoding)
   if (ramp) {
-    const read = fieldReader(ramp.field, jexl)
+    const read = valueReader(ramp.field, jexl)
     return valueRampOf(
       ramp,
-      Array.from(features(), feature => readText(read, feature)),
+      Array.from(features(), feature => valueText(read(feature))),
     )
   }
   return undefined
@@ -94,16 +97,11 @@ export function dealGeneColors(
 ) {
   const field = colorFieldOf(encoding, held)
   if (field && field.field !== CLUSTER_FIELD) {
-    const read = fieldReader(field.field, jexl)
-    const keys: string[] = []
-    for (const feature of features) {
-      try {
-        keys.push(field.key(read(feature)))
-      } catch {
-        // a jexl field that throws on a feature paints it no value
-      }
-    }
-    dealShownKeyColors(field, keys)
+    const read = valueReader(field.field, jexl)
+    dealShownKeyColors(
+      field,
+      Array.from(features, feature => field.key(read(feature))),
+    )
   }
 }
 
@@ -175,7 +173,7 @@ export function geneColors(
         return { css, packed: cssColorToABGR(css), key }
       })
     const read =
-      field.field === CLUSTER_FIELD ? undefined : fieldReader(field.field, jexl)
+      field.field === CLUSTER_FIELD ? undefined : valueReader(field.field, jexl)
     return {
       fill: (feature, cluster) =>
         read
@@ -185,11 +183,11 @@ export function geneColors(
     }
   }
   if (ramp && rampField !== undefined) {
-    const read = fieldReader(rampField, jexl)
+    const read = valueReader(rampField, jexl)
     return {
       fill: feature =>
         memo(byFeature, feature.id(), () =>
-          painted(ramp.colorOf(readText(read, feature))),
+          painted(ramp.colorOf(valueText(read(feature)))),
         ),
       utr,
     }

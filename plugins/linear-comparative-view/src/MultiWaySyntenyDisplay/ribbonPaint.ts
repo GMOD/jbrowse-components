@@ -24,10 +24,7 @@ import type {
 /** Every ribbon's opacity while `ribbons.encoding.opacity` is unset. */
 export const RIBBON_OPACITY = 0.3
 
-const LANE_FIELDS: ReadonlySet<string> = new Set([
-  ...SYNTENY_VIEW_FIELDS,
-  'length',
-])
+const LANE_FIELDS: ReadonlySet<string> = new Set(SYNTENY_VIEW_FIELDS)
 
 // a lane pair joins many sequences, so the sequence-name fields leave each
 // ribbon its own color
@@ -66,9 +63,12 @@ export function ribbonPaintOf({
   paint?: SyntenyColorPaint
 }): (record: Feature, strand: number) => number | undefined {
   const fade = opacityFadeOf(opacity)
-  const read = [field, fade?.field, ...filter.map(p => p.field)].filter(
-    (f): f is string => f !== undefined && !LANE_FIELDS.has(f),
-  )
+  // a filter's `length` is the ribbon's bp, whatever the source calls length
+  const read = [
+    field,
+    fade?.field,
+    ...filter.map(p => p.field).filter(f => f !== 'length'),
+  ].filter((f): f is string => f !== undefined && !LANE_FIELDS.has(f))
   const index = new Map<Feature, number>()
   const list: Feature[] = []
   if (read.length > 0) {

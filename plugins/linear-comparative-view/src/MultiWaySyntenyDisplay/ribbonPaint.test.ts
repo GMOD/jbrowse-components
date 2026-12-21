@@ -9,6 +9,7 @@ import {
 import { ribbonPaintOf } from './ribbonPaint.ts'
 
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
+import type { SyntenyOpacitySnapshot } from '@jbrowse/synteny-core'
 
 const record = new SimpleFeature({
   uniqueId: 'r1',
@@ -94,6 +95,43 @@ test("a text column's missing value paints in the color scale.invalid names", ()
     })
   expect(paintOf()(record, 1)).toBe(cssColorToABGR('grey'))
   expect(paintOf({ invalid: 'gold' })(record, 1)).toBe(cssColorToABGR('gold'))
+})
+
+test('a source attribute named length colors and fades a ribbon, and a length filter reads its bp', () => {
+  const [short, long] = [0, 10].map(
+    length =>
+      new SimpleFeature({ ...record.toJSON(), uniqueId: `${length}`, length }),
+  )
+  const paintOf = (channels: {
+    field?: string
+    opacity?: SyntenyOpacitySnapshot
+    filter?: FieldPredicate[]
+  }) => {
+    const paint = ribbonPaintOf({
+      records: [short!, long!],
+      field: undefined,
+      ribbonColor: 'grey',
+      attributeRanges: { length: { min: 0, max: 10 } },
+      opacity: { value: 1 },
+      filter: [],
+      ...channels,
+    })
+    return [paint(short!, 1), paint(long!, 1)]
+  }
+  const [low, high] = paintOf({ field: 'length' })
+  expect(low).not.toBe(high)
+  expect(
+    paintOf({
+      opacity: { field: 'length', scale: { range: ['0.2', '0.8'] } },
+    }),
+  ).toEqual(
+    [0.2, 0.8].map(a =>
+      withAbgrAlpha(cssColorToABGR('grey'), Math.round(255 * a)),
+    ),
+  )
+  expect(
+    paintOf({ field: 'length', filter: [{ field: 'length', gte: 100 }] }),
+  ).toEqual([low, high])
 })
 
 describe('an MCScan .anchors pair, as its adapter emits it', () => {

@@ -4,11 +4,13 @@ import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import createJexlInstance from '@jbrowse/core/util/jexl'
 import {
   colorEncodingOf,
+  colorFieldOf,
   colorSnapshotOf,
 } from '@jbrowse/display-kit/colorConfigSchema'
 
 import { configSchemaFactory } from './configSchema.ts'
 import {
+  dealGeneColors,
   geneColorEncodingOf,
   geneColorRampOf,
   geneColors,
@@ -93,4 +95,35 @@ test('score runs genes along a ramp over the features shown, and a UTR takes the
     kind: 'ramp',
     domain: [0, 10],
   })
+})
+
+test('a color field that throws on a gene paints it as having no value, in the lanes and the ramp', () => {
+  const encodingOf = (color: Record<string, unknown>) => {
+    const conf = schema.create({
+      type: 'MultiWaySyntenyDisplay',
+      displayId: 'throws',
+      encoding: { color: { field: 'jexl:nosuchfn(feature)', ...color } },
+    })
+    return {
+      conf,
+      encoding: geneColorEncodingOf(colorSnapshotOf(conf.encoding.color)),
+    }
+  }
+  const { conf, encoding } = encodingOf({})
+  dealGeneColors(encoding, undefined, jexl, [gene])
+  const field = colorFieldOf(encoding, undefined)!
+  const { fill } = geneColors(conf, encoding, undefined, jexl)
+  expect(fill(gene, undefined).css).toBe(field.color(field.key(undefined)))
+
+  const scaled = encodingOf({ scale: { type: 'linear' } })
+  const ramp = geneColorRampOf(scaled.encoding, jexl, () => [gene])!
+  const { fill: rampFill } = geneColors(
+    scaled.conf,
+    scaled.encoding,
+    undefined,
+    jexl,
+    undefined,
+    ramp,
+  )
+  expect(rampFill(gene, undefined).css).toBe(ramp.colorOf(''))
 })
