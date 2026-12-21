@@ -259,7 +259,7 @@ end to end. HG00097 haplotype 1's entries:
 Where an assembly has several annotation tracks, the lane takes a GFF3 before a
 BED, and
 [`laneGeneTracks`](/docs/config/multiwaysyntenydisplay/#slot-lanegenetracks) on
-the display names one. GRCh38 has both in the hosted config, so the lanes
+the display names one. GRCh38 has both in the hosted config, so its lanes
 track's `MultiWaySyntenyDisplay` sets
 `"laneGeneTracks": ["hg38_gencode_canonical"]` to draw the GENCODE BED in place
 of the RefSeq GFF3.

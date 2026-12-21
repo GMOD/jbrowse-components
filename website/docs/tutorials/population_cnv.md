@@ -396,7 +396,9 @@ is
 the decoy and EBV contigs are dropped:
 
 ```bash
-grep -v decoy sample.qm2.CN.1k.bed | grep -v chrEBV >sample.bedgraph
+# bedGraphToBigWig needs byte order, chr10 before chr2
+grep -v decoy sample.qm2.CN.1k.bed | grep -v chrEBV |
+  LC_ALL=C sort -k1,1 -k2,2n >sample.bedgraph
 # GRCh38_BSM.fa: the reference FASTA that the k-mer index was built on
 samtools faidx GRCh38_BSM.fa
 cut -f1,2 GRCh38_BSM.fa.fai >GRCh38_BSM.chrom.sizes

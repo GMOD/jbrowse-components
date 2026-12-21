@@ -62,7 +62,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   `datasets`, and minimap2, which finds where to split the molecules
   Minigraph-Cactus would drop
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,minimap2,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,minimap2,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.2.0+,datasets -->
 
 ```bash
 # Debian/Ubuntu
@@ -76,11 +76,11 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 5.3.0 or later
+# gfa-to-tabix 6.2.0 or later
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,minimap2,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,minimap2,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.2.0+,datasets -->
 
 ## The data
 
@@ -356,7 +356,8 @@ and `AN` tags `merge2vcf` writes without declaring them, which
 and its length:
 
 ```bash
-# from the reference's FASTA before the PanSN rename
+# from the reference's FASTA before the PanSN rename, its sequences named chr2L
+#   and so on as in the graph
 awk '/^>/ { if (n) print n "\t" len; n = substr($1, 2); len = 0; next }
   { len += length($0) } END { print n "\t" len }' dm6.fa > ref.chrom.sizes
 ```

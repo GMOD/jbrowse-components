@@ -304,7 +304,7 @@ lanes:
 - Drag **NCBI RefSeq genes (hg38)** down to sit over the lanes, so its genes
   line up with the lanes' own.
 
-<Figure caption="The HLA-DRB5 allele, shaded, in the graph, in the VCF clustered by genotype, and in four haplotypes as lanes. NA20809 haplotype 2 carries it and has no DRB gene, where the other three lanes carry HLA-DRB5, HLA-DRB3 or HLA-DRB4." src="/img/pangenome/hprc_graph_vs_callset.png" />
+<Figure caption="The HLA-DRB5 allele, shaded, in the graph, in the VCF clustered by genotype, and in four haplotypes as lanes. NA20809 haplotype 2 carries it and has no DRB gene in this window, where the other three lanes carry HLA-DRB5, HLA-DRB3 or HLA-DRB4." src="/img/pangenome/hprc_graph_vs_callset.png" />
 
 ## Read C4's alleles as aligned bases {#the-same-alleles-as-aligned-bases}
 

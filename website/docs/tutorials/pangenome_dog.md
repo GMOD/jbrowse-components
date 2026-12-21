@@ -47,8 +47,9 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - to build the graph: `apptainer`, for the cactus image, NCBI's `datasets`,
   `samtools`, and [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) for the
   walk file
-- for the [whole build](#reproduce-it-end-to-end): `unzip`, `python3`, GNU awk
-  (gawk) and GNU time, which the script runs as /usr/bin/time
+- for the [whole build](#reproduce-it-end-to-end): `git`, `curl`, `unzip`,
+  `python3`, GNU awk (gawk), GNU time, which the script runs as /usr/bin/time,
+  and an `apptainer` that can build with `--fakeroot`
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL apptainer,datasets,samtools,gfa-to-tabix@5.3.0 -->
 
@@ -340,6 +341,8 @@ in_cactus() {
 # --gfa clip full: the clipped graph, which drops long stretches that align
 #   to nothing, and the full one
 # --vcf: write the VCF too; --validate: run cactus's checks on its outputs
+# cactus v4.0.0 aborts on this panel's chr3 (cactus issue 2120); the build
+#   script patches it and resumes
 mkdir -p tmp   # Toil's --workDir must exist
 in_cactus cactus-pangenome /data/js /data/seqfile.txt \
   --outDir /data/out --outName dog-canfam4-mc \

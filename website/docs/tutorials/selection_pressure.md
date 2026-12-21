@@ -24,6 +24,7 @@ the selection pressure on a protein-coding gene between two species. We:
   local file by path, [Web](/docs/quickstart_web) through **Add track**
 - [jcvi](https://github.com/tanghaibao/jcvi)
 - [DIAMOND](https://github.com/bbuchfink/diamond)
+- `gffread`, for the CDS and proteins of your own genomes
 - [orthologs2jbrowse](https://github.com/cmdcolin/orthologs2jbrowse), and
   python3 with [biopython](https://biopython.org/)
 - htslib (`bgzip`, `tabix`)
@@ -35,14 +36,14 @@ jcvi compiles C extensions at install time, and the compile fails on some Python
 versions. If `pip install jcvi` fails, `uv venv --python 3.12` followed by
 `uv pip install jcvi biopython` gives an interpreter it builds on.
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,diamond,datasets,node,jbrowse-cli,jcvi,biopython,python,orthologs2jbrowse -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL gffread,htslib,diamond,datasets,node,jbrowse-cli,jcvi,biopython,python,orthologs2jbrowse -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install tabix diamond-aligner nodejs python-is-python3
+sudo apt install gffread tabix diamond-aligner nodejs python-is-python3
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge htslib diamond ncbi-datasets-cli \
-  nodejs python
+conda install -c bioconda -c conda-forge gffread htslib diamond \
+  ncbi-datasets-cli nodejs python
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
@@ -53,7 +54,7 @@ pip install jcvi biopython git+https://github.com/cmdcolin/orthologs2jbrowse
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,diamond,datasets,node,jbrowse-cli,jcvi,biopython,python,orthologs2jbrowse -->
+<!-- END GENERATED TUTORIAL_INSTALL gffread,htslib,diamond,datasets,node,jbrowse-cli,jcvi,biopython,python,orthologs2jbrowse -->
 
 ## The data
 
@@ -97,10 +98,20 @@ adapter reads the same file. jcvi writes one from any GFF3:
 # --primary_only keeps one mRNA per gene; --key=ID names it by its GFF3 ID,
 # which every GFF3 has
 python -m jcvi.formats.gff bed --type=mRNA --key=ID \
-  --primary_only genes.gff3 -o genes.bed
+  --primary_only human.gff3 -o human.bed
 ```
 
-The [end-to-end script](#reproduce-it-end-to-end) skips that command and does
+gffread cuts the CDS and the protein of every transcript out of the genome under
+the same IDs:
+
+```bash
+# -x: the CDS of each transcript; -y: its translation; -S: stops written as *
+gffread -S human.gff3 -g human.fa -x human.cds.fa -y human.pep
+```
+
+Run both for each genome, naming the files for it.
+
+The [end-to-end script](#reproduce-it-end-to-end) skips those commands and does
 the work for each NCBI download in Python, keeping each protein-coding gene's
 longest-CDS mRNA under its RefSeq accession, renaming each chromosome to the
 sequence report's name, and translating each CDS into `human.pep` and

@@ -71,7 +71,7 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
   the build scripts for the page's rows also need `liftOver`, sra-tools,
   `vcftools`, `bedtools` and `hisat2`, and the expression chart needs matplotlib
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.2.0+,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
 ```bash
 # Debian/Ubuntu
@@ -89,11 +89,11 @@ wget -P ~/.local/bin \
   https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/liftOver
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat ~/.local/bin/bedGraphToBigWig ~/.local/bin/liftOver
 # any platform
-# gfa-to-tabix 5.3.0 or later
+# gfa-to-tabix 6.2.0 or later
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.2.0+,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
 ## The data
 

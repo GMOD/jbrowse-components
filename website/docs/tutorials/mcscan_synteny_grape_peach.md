@@ -400,8 +400,11 @@ tracks, both MCScan tracks and a default session opening them together:
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_grape_peach_anchors.sh
 bash build_grape_peach_anchors.sh
-npx --yes serve grape_peach_anchors_build  # then open config.json there
 ```
+
+Open `grape_peach_anchors_build/config.json` in JBrowse Desktop with **File →
+Session → Open config.json or .jbrowse file...**, or serve the folder and
+[point a JBrowse Web at its config](/docs/tutorials/cli_desktop#serve-the-config-folder-on-the-web).
 
 ## See also
 

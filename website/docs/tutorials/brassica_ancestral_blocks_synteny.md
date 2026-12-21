@@ -153,6 +153,7 @@ awk -F'\t' -v OFS='\t' '
   { g = group[agi[$1]]; print $1, $2, (g == "" ? "." OFS "." : g) }
 ' arabidopsis.agi.tsv ack_blocks.tsv arabidopsis.brapa.anchors \
   > arabidopsis_brapa.blocks
+gzip -kf arabidopsis_brapa.blocks arabidopsis.bed brapa.bed
 ```
 
 ```text
@@ -418,8 +419,11 @@ Arabidopsis gene track and the gene-pair track:
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_brassica_ack_synteny.sh
 bash build_brassica_ack_synteny.sh
-npx --yes serve brassica_ack_build  # then open config.json there
 ```
+
+Open `brassica_ack_build/config.json` in JBrowse Desktop with **File → Session →
+Open config.json or .jbrowse file...**, or serve the folder and
+[point a JBrowse Web at its config](/docs/tutorials/cli_desktop#serve-the-config-folder-on-the-web).
 
 A genome of your own goes in place of B. rapa, by RefSeq accession or by FASTA
 and GFF3, under a short name the files take:

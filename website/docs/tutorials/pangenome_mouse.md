@@ -47,7 +47,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix), for the walk file and
   the coarse tier
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,minigraph,gfatools,gfa-to-tabix -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,minigraph,gfatools,gfa-to-tabix@6.1.0+ -->
 
 ```bash
 # Debian/Ubuntu
@@ -55,11 +55,11 @@ sudo apt install samtools tabix
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge samtools htslib minigraph gfatools
 # any platform
-# gfa-to-tabix 5.3.0 or later
+# gfa-to-tabix 6.1.0 or later
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,minigraph,gfatools,gfa-to-tabix -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,minigraph,gfatools,gfa-to-tabix@6.1.0+ -->
 
 ## The data
 

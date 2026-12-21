@@ -96,8 +96,8 @@ chr1    3301764   7589655    -0.98   TCGA-3C-AALI-01A   -0.9761
 ```
 
 `sample` is a TCGA barcode, and the display gives each barcode a row; `segmean`
-is the caller's log2 tumor/normal ratio, and the display colors the segments by
-it.
+is log2 of the tumor's copy number over 2, and the display colors the segments
+by it.
 
 The segments themselves are a `FeatureTrack` whose
 `LinearMultiRowFeatureDisplay` holds the row and color settings:
@@ -357,7 +357,7 @@ One script builds every file above for any project id,
   midpoint. Bins where fewer than half the tumors have any call are left out, so
   a gap in the track is missing data.
 
-The script needs `curl`, `python3`, and `bgzip` + `tabix` from
+The script needs `curl`, `python3`, `node`, and `bgzip` + `tabix` from
 [htslib](http://www.htslib.org/), which on Debian/Ubuntu is
 `apt install curl python3 tabix`.
 

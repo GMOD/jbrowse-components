@@ -30,12 +30,15 @@ We:
 Install Node.js from [NodeSource](https://github.com/nodesource) or
 [NVM](https://github.com/nvm-sh/nvm); the `apt` packages tend to be old.
 
+The session file and `jbrowse validate` below need JBrowse 5, so install the
+prerelease, and open the folder in a JBrowse 5 Desktop:
+
 ```bash
-npm install -g @jbrowse/cli
+npm install -g @jbrowse/cli@next
 jbrowse --version
 ```
 
-To avoid a global install, replace `jbrowse` with `npx @jbrowse/cli` in any
+To avoid a global install, replace `jbrowse` with `npx @jbrowse/cli@next` in any
 command below.
 
 ## Prepare indexed, compressed data files

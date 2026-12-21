@@ -270,7 +270,9 @@ if [ ! -f "$BAF_BW" ]; then
   [ -f "$REF.chrom.sizes" ] || cut -f1,2 "$REF.fai" > "$REF.chrom.sizes"
   # -q 1 drops multi-mapped reads; -Q 0 keeps HiFi base qualities as-is. The
   # >=10x floor keeps a thin-coverage site from painting a spurious 0 or 1.
-  bcftools mpileup -f "$REF" -T hets.vcf.gz -a AD -q 1 -Q 0 "$TUMOR" 2>/dev/null \
+  # -I skips indel records, which repeat a SNP's position and make overlapping
+  # rows that bedGraphToBigWig refuses.
+  bcftools mpileup -I -f "$REF" -T hets.vcf.gz -a AD -q 1 -Q 0 "$TUMOR" 2>/dev/null \
     | bcftools query -f '%CHROM\t%POS\t[%AD]\n' \
     | awk -F'[\t,]' '{d=$3+$4; if(d>=10) printf "%s\t%d\t%d\t%.4f\n",$1,$2-1,$2,$4/d}' \
     | LC_COLLATE=C sort -k1,1 -k2,2n > baf.bedgraph

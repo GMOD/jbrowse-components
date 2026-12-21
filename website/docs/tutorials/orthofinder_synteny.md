@@ -108,8 +108,8 @@ orthofinder -f proteomes -og -S diamond -t "$(getconf _NPROCESSORS_ONLN)"
 With `-og`, OrthoFinder 3 writes
 `proteomes/OrthoFinder/Results_<date>/Orthogroups/MCL_Orthogroups.tsv`. A run to
 the end writes `Orthogroups.tsv` instead, from the gene trees, which OrthoFinder
-calls more accurate; the hosted sets used it. The next command reduces either to
-one gene id per cell, with the columns in `--bed` order:
+calls more accurate; the hosted sets used it. The next command reduces either
+file to one gene id per cell, with the columns in `--bed` order:
 
 <!-- from: scripts/build_orthofinder_synteny.sh -->
 
@@ -118,6 +118,7 @@ orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
   --bed tauschii=tauschii.bed --bed wheat=wheat.bed --bed urartu=urartu.bed \
   --bed durum=durum.bed --bed emmer=emmer.bed \
   --max-copies 4
+gzip -kf tauschii.blocks ./*.bed
 ```
 
 A duplicated gene becomes a row per copy. Between two duplicated genomes, such
@@ -310,7 +311,10 @@ orthologs2jbrowse mcscanx --drop-overlapped-blocks \
 ```
 
 One track over the concatenated PAF files of every pair supplies the links for
-every band of a stack:
+every band of a stack. With only the pair above, set `uri` to `wheat.durum.paf`,
+list `wheat` and `durum` in both `assemblyNames`, and add
+`"assemblyNameToPanSN": { "wheat": "wheat#1", "durum": "durum#1" }` to the
+adapter, which otherwise reads a two-genome file by its columns:
 
 ```json addtrack
 {
@@ -329,7 +333,7 @@ every band of a stack:
 Pick `wheat_blocks` in the band instead. Each durum chromosome now pairs with
 the wheat chromosome of its own subgenome:
 
-<Figure caption="The same rows from the wheat_blocks track, one ribbon per collinear block. The cross-subgenome diagonals are gone: each durum chromosome is one block to its own wheat counterpart." src="/img/orthofinder_synteny/wheat_durum_blocks.png" />
+<Figure caption="The same rows from the wheat_blocks track, one ribbon per collinear block. The cross-subgenome diagonals are gone: each durum chromosome pairs only with its own wheat counterpart." src="/img/orthofinder_synteny/wheat_durum_blocks.png" />
 
 ## Open rice against two maize copies {#grasses}
 

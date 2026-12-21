@@ -60,7 +60,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - to lift ce11's genes onto a strain's assembly:
   [Liftoff](https://github.com/agshumate/Liftoff)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.2.0+,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -74,12 +74,12 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 5.3.0 or later
+# gfa-to-tabix 6.2.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.2.0+,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
 
 ## The data
 
@@ -594,6 +594,14 @@ also the alignment the `minimap2` lanes above draw:
 # -x asm20: assembly to a reference up to about 20% divergent
 # --secondary=no: each contig's best placement only
 minimap2 -t 8 -cx asm20 --secondary=no ce11.fa asm.fa > asm.vsref.paf
+```
+
+`jbrowse make-pif` indexes it into the `.pif.gz` a lane reads:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+jbrowse make-pif asm.vsref.paf --out asm_vs_ce11.pif.gz --csi
 ```
 
 From that alignment and an alignment of each assembly's contigs under 2 Mb to

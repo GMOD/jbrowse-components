@@ -82,7 +82,11 @@ copies of the files on jbrowse.org by URL. The depth, B-allele frequency and
 coverage tracks read local files that the commands below write from the CRAMs of
 part 1, so run
 [the build script](/docs/tutorials/sv_visualization_cgiab#reproduce-it-end-to-end)
-first, or follow the same commands on your own reads.
+first, or follow the same commands on your own reads. The script keeps C-GIAB's
+long file names, such as
+`HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3.cram.all.bw`, and adds
+tracks over them; to use the shorter names in the configs below, rename its
+files to match.
 
 | What it is                                                                       | File                                                                                                                                                                                                                                          |
 | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -277,7 +281,9 @@ track from the tumor reads:
 # --maf: the Clair3 tumor small-variant VCF from the C-GIAB Wakhan run;
 #   HiFiCNV reads AD from it for the allele-frequency output
 # --bam: the reads, for depth
-hificnv --bam HG008-T.cram --ref GRCh38.fa --maf tumor_smallvariants.vcf.gz \
+# C-GIAB publishes no index for that VCF, so make one first
+tabix -f -C -p vcf merge_output_tumor.vcf.gz
+hificnv --bam HG008-T.cram --ref GRCh38.fa --maf merge_output_tumor.vcf.gz \
   --output-prefix hificnv
 ```
 
@@ -319,7 +325,8 @@ tabix -f -C -p vcf hets.vcf.gz
 cut -f1,2 GRCh38.fa.fai > GRCh38.chrom.sizes
 
 # -q 1 drops multi-mapped reads, -Q 0 leaves HiFi base qualities alone
-bcftools mpileup -f GRCh38.fa -T hets.vcf.gz -a AD -q 1 -Q 0 tumor.bam |
+# -I skips indels, whose records repeat a position and stop bedGraphToBigWig
+bcftools mpileup -I -f GRCh38.fa -T hets.vcf.gz -a AD -q 1 -Q 0 tumor.bam |
   bcftools query -f '%CHROM\t%POS\t[%AD]\n' |
   # unfolded alt fraction at sites with depth 10 or more
   awk -F'[\t,]' '{d=$3+$4; if (d>=10) printf "%s\t%d\t%d\t%.4f\n",$1,$2-1,$2,$4/d}' |

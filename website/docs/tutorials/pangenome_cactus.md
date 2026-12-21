@@ -15,8 +15,10 @@ We build a pangenome graph of five _E. coli_ strains with Minigraph-Cactus,
 which lays the other strains onto a backbone from one reference, and turn its
 outputs into tracks on the K12 genome. The same strains built with pggb go
 through the same sections, so the two builders can be compared section by
-section. One `cactus-pangenome` run writes the graph, a VCF, an odgi file, a HAL
-alignment and short-read indexes. We:
+section.
+[Which builder to use](/docs/tutorials/pangenome_prepare_graph#which-graph-builder)
+says when each fits. One `cactus-pangenome` run writes the graph, a VCF, an odgi
+file, a HAL alignment and short-read indexes. We:
 
 - load the synteny, variants, whole-genome alignment (MAF), depth and per-strain
   presence as tracks on K12, and set both builders' depth in one track
@@ -42,18 +44,19 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [install it from the plugin store](/docs/user_guides/plugin_store)
 - [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix), for
   [indexing the graph](#index-the-graph)
+- `fasterq-dump` (sra-tools), for the short reads
 - for the [whole build](#reproduce-it-end-to-end): the NCBI
   [`datasets`](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/)
   CLI, `bedGraphToBigWig` (UCSC kentUtils), `samtools`, `unzip` and `wget`
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,sra-tools,gfa-to-tabix -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install samtools tabix nodejs
+sudo apt install samtools tabix nodejs sra-toolkit
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge samtools htslib nodejs \
-  ucsc-bedgraphtobigwig ncbi-datasets-cli
+  ucsc-bedgraphtobigwig ncbi-datasets-cli sra-tools
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig \
@@ -66,7 +69,7 @@ cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,sra-tools,gfa-to-tabix -->
 
 ## The data
 
@@ -75,15 +78,14 @@ build local files from them; run [the build script](#reproduce-it-end-to-end)
 first, or follow the same commands on your own assemblies. The script fetches
 the short reads too, and the graph track reads our hosted copy.
 
-| What it is                                                                | File                                                                                                                  |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| K12                                                                       | [GCF_000005845.2_ASM584v2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/)       |
-| Sakai                                                                     | [GCF_000008865.2_ASM886v2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/008/865/GCF_000008865.2_ASM886v2/)       |
-| CFT073                                                                    | [GCF_000007445.1_ASM744v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/007/445/GCF_000007445.1_ASM744v1/)       |
-| NCTC86                                                                    | [GCF_002007705.1_ASM200770v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/002/007/705/GCF_002007705.1_ASM200770v1/) |
-| IAI39                                                                     | [GCF_000026345.1_ASM2634v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/026/345/GCF_000026345.1_ASM2634v1/)     |
-| KTa004 short reads mapped through the finished graph, forward mate, 80 MB | [DRR063408_1.fastq.gz](https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR063/DRR063408/DRR063408_1.fastq.gz)                    |
-| KTa004 short reads, reverse mate, 95 MB                                   | [DRR063408_2.fastq.gz](https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR063/DRR063408/DRR063408_2.fastq.gz)                    |
+| What it is                                                                                     | File                                                                                                                  |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| K12                                                                                            | [GCF_000005845.2_ASM584v2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/)       |
+| Sakai                                                                                          | [GCF_000008865.2_ASM886v2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/008/865/GCF_000008865.2_ASM886v2/)       |
+| CFT073                                                                                         | [GCF_000007445.1_ASM744v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/007/445/GCF_000007445.1_ASM744v1/)       |
+| NCTC86                                                                                         | [GCF_002007705.1_ASM200770v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/002/007/705/GCF_002007705.1_ASM200770v1/) |
+| IAI39                                                                                          | [GCF_000026345.1_ASM2634v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/026/345/GCF_000026345.1_ASM2634v1/)     |
+| KTa004 short reads mapped through the finished graph, fetched by accession with `fasterq-dump` | [DRR063408](https://www.ncbi.nlm.nih.gov/sra/DRR063408)                                                               |
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -475,7 +477,8 @@ with a row per strain, where a white column is a stretch that strain lacks:
 Depth counts path **steps**, so a repeat that the graph builder folded onto one
 run of nodes has a depth above the strain count. seqwish, pggb's graph builder,
 folds the rrnC and rrnB operons onto each other, and Minigraph-Cactus keeps them
-apart.
+apart. Its depth over rrnC is 4 rather than 5, because the IAI39 path does not
+pass through K12's nodes there.
 
 To compare the two builders, load both depth curves as rows of one track on a
 fixed axis. `ecoli_pggb_depth.bw` is the depth bigWig the pggb tutorial writes,
@@ -509,7 +512,7 @@ operon (a ribosomal RNA gene copy):
 }
 ```
 
-<Figure caption="odgi depth over the rrnC operon (shaded), both builders on one axis. pggb's depth doubles to about 10, since seqwish folded rrnC and rrnB onto one run of nodes; Minigraph-Cactus keeps them apart, and its depth holds level." src="/img/pangenome_cactus/builders.png" />
+<Figure caption="odgi depth over the rrnC operon (shaded), both builders on one axis. pggb's depth doubles to about 10, since seqwish folded rrnC and rrnB onto one run of nodes; Minigraph-Cactus keeps them apart, and its depth stays level at 4 of the 5 strains." src="/img/pangenome_cactus/builders.png" />
 
 ## Map a new isolate through the graph
 
@@ -527,9 +530,11 @@ show the depth:
 
 ```bash
 mkdir -p reads
+# both mates from SRA, since ENA serves this run's reverse mate as a directory
+fasterq-dump --split-files DRR063408
 for r in 1 2; do
   # four lines per read
-  gzip -dc "DRR063408_$r.fastq.gz" | awk 'NR<=600000' | gzip > "reads/sub_$r.fastq.gz"
+  awk 'NR<=600000' "DRR063408_$r.fastq" | gzip > "reads/sub_$r.fastq.gz"
 done
 ```
 
@@ -633,8 +638,8 @@ reference's haplotype 0. The `uri`s below are our hosted copy.
 Turned on, the track draws the window as a graph on K12's coordinates, with a
 thread for each strain's route through it.
 
-**File → Open track... → Add pangenome graph track** adds the same track from an
-empty session:
+**File → Open track... → Add pangenome graph track** adds the track from an
+empty session, without the coarse tier:
 
 <Video src="/media/pangenome_cactus/subgraph_launch.mp4" caption="Adding the graph track to an empty K12 session with File → Open track... → Add pangenome graph track." />
 

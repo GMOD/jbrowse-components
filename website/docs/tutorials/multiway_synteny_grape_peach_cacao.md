@@ -111,6 +111,7 @@ done
 # column twice; cut -f1,2,4 keeps it once, in the order genomeColumns lists
 python -m jcvi.formats.base join grape.peach.i1.blocks grape.cacao.i1.blocks \
   --noheader | cut -f1,2,4 > grape.blocks
+gzip -kf grape.blocks grape.bed peach.bed cacao.bed
 ```
 
 The commands above build the per-pair tables the stack uses, peach and cacao
@@ -447,8 +448,11 @@ but no row in the synteny view.
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_grape_peach_cacao_synteny.sh
 bash build_grape_peach_cacao_synteny.sh
-npx --yes serve grape_peach_cacao_build  # then open config.json at the printed URL
 ```
+
+Open `grape_peach_cacao_build/config.json` in JBrowse Desktop with **File →
+Session → Open config.json or .jbrowse file...**, or serve the folder and
+[point a JBrowse Web at its config](/docs/tutorials/cli_desktop#serve-the-config-folder-on-the-web).
 
 ## See also
 

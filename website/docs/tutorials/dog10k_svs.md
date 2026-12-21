@@ -233,10 +233,10 @@ build script lifts it to canFam4 with the UCSC chain:
 <!-- from: scripts/build_omia_dog_variants.sh -->
 
 ```bash
-# liftOver is UCSC's binary, which the build script downloads; omia_canFam3.bed
+# liftOver is UCSC's binary, which the build script downloads; canFam3.bed
 # holds OMIA's CanFam3.1 records, which the script writes from omia.sql.gz
 curl -fO https://hgdownload.soe.ucsc.edu/goldenPath/canFam3/liftOver/canFam3ToCanFam4.over.chain.gz
-./liftOver omia_canFam3.bed canFam3ToCanFam4.over.chain.gz lifted.bed unmapped.bed
+./liftOver canFam3.bed canFam3ToCanFam4.over.chain.gz lifted.bed unmapped.bed
 wc -l < unmapped.bed   # records the chain could not place
 ```
 

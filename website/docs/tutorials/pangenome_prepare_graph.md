@@ -44,7 +44,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - for [the walks as PAF](#walks-as-paf): `python3` and the
   [JBrowse CLI](/docs/cli) for `make-pif`
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.2.0+,gfatools,minigraph,vg,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -53,12 +53,12 @@ sudo apt install tabix bcftools
 conda install -c bioconda -c conda-forge htslib bcftools gfatools minigraph \
   vg
 # any platform
-# gfa-to-tabix 5.3.0 or later
+# gfa-to-tabix 6.2.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.2.0+,gfatools,minigraph,vg,jbrowse-cli -->
 
 ## Download the data
 
@@ -85,6 +85,17 @@ wget -c $C.gfa.gz
 | The finished files, for comparison | [README.txt](https://jbrowse.org/demos/hprc/README.txt) |
 
 </details>
+
+## Which graph builder to use {#which-graph-builder}
+
+This page starts from a finished graph. To build one from your own assemblies,
+follow the page for the builder that fits:
+
+| You want                                                                                                          | Builder          | Page                                 |
+| ----------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------ |
+| Small and structural variants, on the coordinates of a chosen reference, with a VCF, a HAL and short-read indexes | Minigraph-Cactus | [](/docs/tutorials/pangenome_cactus) |
+| Small and structural variants, from every genome aligned to every other, with no genome as the backbone           | pggb             | [](/docs/tutorials/pangenome_ecoli)  |
+| Structural variants of 50 bp and up only, from a run light enough for many large genomes                          | minigraph        | [](/docs/tutorials/pangenome_fly)    |
 
 ## Install the GraphGenomeView plugin
 
@@ -411,8 +422,8 @@ input headers. If every per-strain file names its contig `chr`, every segment
 gets the same `chr` name, and no query can tell the strains apart.
 
 A **plain GFA**, from pggb, odgi, vg or base-level Minigraph-Cactus, also needs
-the backbone sample and its bubbles. The bubbles come from a snarl VCF (vg's
-word for a bubble is snarl):
+the backbone sample. Its bubbles are optional and come from a snarl VCF (vg's
+word for a bubble is snarl); without one, `build` writes no bubble file:
 
 - `vg deconstruct -a` writes one record per snarl against the reference path,
   tagged `LV` for its level in the snarl tree, and `pggb -V` writes the same
@@ -420,7 +431,7 @@ word for a bubble is snarl):
   there.
 - The VCF's CHROM must be the assembly's refName, so rename the PanSN path
   (`sample#haplotype#contig`) as the
-  [pggb tutorial](/docs/tutorials/pangenome_ecoli#opening-the-graph-in-the-graph-genome-view)
+  [pggb tutorial](/docs/tutorials/pangenome_ecoli#whole-genome-alignment-maf-projection)
   does:
 
 ```bash
@@ -644,7 +655,7 @@ separately.
   then places each remaining segment on the first other haplotype whose path
   passes through it
 - finds the bubbles, with `gfatools bubble` on an rGFA or from the snarl VCF on
-  a plain GFA, and builds the tier from them
+  a plain GFA, and folds the graph into the tier
 - writes the manifest and the config that list those files
 
 ```bash

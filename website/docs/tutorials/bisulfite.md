@@ -41,14 +41,14 @@ _Arabidopsis thaliana_ WGBS run we:
   aggregate track
 - UCSC's `bedGraphToBigWig`, for the optional aggregate track only
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,trim-galore,bwameth -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,trim-galore,bwameth,methyldackel -->
 
 ```bash
 # Debian/Ubuntu
 sudo apt install samtools tabix nodejs trim-galore
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge samtools htslib nodejs \
-  ucsc-bedgraphtobigwig ncbi-datasets-cli trim-galore bwameth
+  ucsc-bedgraphtobigwig ncbi-datasets-cli trim-galore bwameth methyldackel
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig \
@@ -59,7 +59,7 @@ chmod +x ~/.local/bin/bedGraphToBigWig ~/.local/bin/datasets ~/.local/bin/datafo
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,trim-galore,bwameth -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,trim-galore,bwameth,methyldackel -->
 
 ## The data
 
@@ -305,10 +305,9 @@ cytosines red. Two more rows refine it:
   cytosine, so a read with no red cannot be told from a read with no cytosine in
   that context. The figure and clip further down leave it off
 
-Plants run two unrelated methylation programs, which differ in the contexts they
-methylate:
+Plants methylate genes and transposons in different contexts:
 
-| Program                         | CpG | CHG | CHH |
+| Pattern                         | CpG | CHG | CHH |
 | ------------------------------- | --- | --- | --- |
 | Gene body methylation (gbM)     | yes | no  | no  |
 | Transposon and repeat silencing | yes | yes | yes |

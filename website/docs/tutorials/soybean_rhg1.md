@@ -340,13 +340,14 @@ samtools index -c line.bam
 A line's copy number in a bin is its reads there over the median reads of a 1 kb
 bin in the unit-sized windows beside the repeat. Count each line's reads per 1
 kb bin, for instance with `samtools bedcov bins.bed line.bam`, divide, and write
-one BED line per bin per line, with the columns
-`chrom start end name sample cn`. Then sort, compress and index it:
+one BED line per bin per line. Start the file with the tab-separated header
+`#chrom start end name sample cn`, since the track finds `sample` and `cn` by
+name. Then sort, compress and index it:
 
 <!-- from: scripts/build_soybean_cn_locus.sh -->
 
 ```bash
-sort -k1,1 -k2,2n depth.bed | bgzip >depth.bed.gz
+LC_ALL=C sort -k1,1 -k2,2n depth.bed | bgzip >depth.bed.gz
 tabix -C -p bed depth.bed.gz
 ```
 

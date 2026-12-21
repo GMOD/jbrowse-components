@@ -77,11 +77,11 @@ means the aligner puts no confidence in the chosen position.
 
 Turn these tracks on from the track selector of the hosted hg38 config at
 [genomes.jbrowse.org](https://genomes.jbrowse.org), or add them with the configs
-below to any JBrowse that has the hg38 assembly. UCSC publishes the mappability
-and problematic-region tracks for hg38 only. The hosted config holds Umap M100
-only as one row of **Multi-read mappability - Umap (multi)**, and the 1KG Vienna
-ONT SVs only as one row of **Long-read SVs - by cohort**, so add those two with
-the configs below. On another JBrowse, load the hg38 assembly first:
+below to any JBrowse that has the hg38 assembly. The Umap and GIAB files below
+are on hg38 coordinates. The hosted config holds Umap M100 only as one row of
+**Multi-read mappability - Umap (multi)**, and the 1KG Vienna ONT SVs only as
+one row of **Long-read SVs - by cohort**, so add those two with the configs
+below. On another JBrowse, load the hg38 assembly first:
 
 ```json addassembly genome=hg38
 {
@@ -289,7 +289,7 @@ The check runs on any hg38 locus and your own reads, against a control window.
 Depth alone can look the same at a duplicated locus and an ordinary one, while
 the share of reads at MAPQ 0 separates them.
 
-- Turn on the four tracks above, with the same Umap settings
+- Turn on the tracks above, with the same Umap settings
 - Add your reads with the `uri` in the read track config swapped for your BAM or
   CRAM, colored by mapping quality, then grouped by it with the pileup hidden
 - Open a second window of the same width, from the same sample and outside every

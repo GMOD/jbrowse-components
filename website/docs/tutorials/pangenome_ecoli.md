@@ -16,7 +16,9 @@ every genome follows, and branches where they differ. We build one of five _E.
 coli_ strains with pggb and turn its outputs into tracks on the K12 genome. Most
 are **linear projections** of the graph onto K12's coordinates, which load as
 ordinary tracks; together they show which sequence all five strains share and
-which only some have. We:
+which only some have.
+[Which builder to use](/docs/tutorials/pangenome_prepare_graph#which-graph-builder)
+says when pggb fits. We:
 
 - build the graph with pggb
 - load the alignment between the strains as a synteny track, and stack the

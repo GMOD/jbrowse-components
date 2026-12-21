@@ -14,8 +14,8 @@ can cross several, and the reads crossing all of them can be assembled into the
 rearranged chromosome itself. We follow one such chain across chr3, chr10 and
 chr12 in the COLO829 melanoma cell line. We:
 
-- load tumor and normal long reads with the somatic SV calls, and sort split
-  reads first at the chr3 breakpoints
+- load tumor and normal long reads with the somatic SV calls, and group the
+  split reads first at the chr3 breakpoints
 - open a breakpoint split view from a breakend's right-click menu, following the
   chain to all three loci
 - load the derivative allele assembled from the spanning reads as an assembly,
@@ -312,7 +312,9 @@ On the hg38 row, the figures show UCSC's RefSeq genes:
 
 Open **Add → Linear synteny view** with hg38 on the top row and
 `der3_RARB_BICC1_TRHDE` below, and pick **der3 contig vs hg38** as the synteny
-track. The view shows:
+track. Pick **Reference** under the palette button and, in the hg38 row's read
+track menu, turn on **Read connections → View as pairs/link supplementary
+alignments** and **Read connections → Per-read arcs**. The view shows:
 
 - ribbons colored by the reference chromosome each segment came from
 - a BED track on the derivative labelling each segment with its reference
@@ -344,8 +346,8 @@ inserts have separate ribbons:
 ## Reproduce it end to end
 
 [`scripts/build_cancer_sv_demo.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_cancer_sv_demo.sh)
-builds everything above from public sources into `./cancer_sv_build/jbrowse2`.
-For COLO829 the script:
+builds the views above, apart from the truth-set VCF, into
+`./cancer_sv_build/jbrowse2`. For COLO829 the script:
 
 - converts the run's tumor and normal coverage to bigWig
 - adds the tumor and normal reads as tracks streamed from ONT's bucket

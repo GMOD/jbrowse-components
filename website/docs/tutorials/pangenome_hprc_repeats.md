@@ -347,7 +347,48 @@ Align two haplotypes to draw them as synteny:
 ```bash
 # --secondary=no keeps the primary chain; the secondary ones are paralogous
 # copies aligning to each other
-minimap2 -c --eqx -x asm20 --secondary=no HG00232.1.fa NA18608.2.fa > adjacent.paf
+minimap2 -c --eqx -x asm20 --secondary=no HG00232.1.fa NA18608.2.fa > regions.paf
+```
+
+The PAF counts from the start of each fetched slice. Move it onto the whole
+contigs, reading the offset from each slice's name and the contig lengths from
+the assemblies' `.fai` files:
+
+```bash
+curl -s $HPRC/HG00232/assemblies/release2/HG00232_hap1_hprc_r2_v1.0.1.fa.gz.fai \
+  $HPRC/NA18608/assemblies/release2/NA18608_hap2_hprc_r2_v1.0.1.fa.gz.fai |
+  cut -f1,2 > contig_lengths.tsv
+# keeps alignments of 5 kb or more
+awk -F'\t' -v OFS='\t' '
+  NR == FNR { len[$1] = $2; next }
+  $11 >= 5000 {
+    split($1, q, ":"); split(q[2], qr, "-")
+    split($6, t, ":"); split(t[2], tr, "-")
+    $1 = q[1]; $2 = len[q[1]]; $3 += qr[1] - 1; $4 += qr[1] - 1
+    $6 = t[1]; $7 = len[t[1]]; $8 += tr[1] - 1; $9 += tr[1] - 1
+    print
+  }' contig_lengths.tsv regions.paf > adjacent.paf
+```
+
+A synteny track reads it, with `assemblyNameToPanSN` matching each assembly to
+the PanSN prefix in the PAF:
+
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "amylase_pair",
+  "name": "Amylase locus, two haplotypes (minimap2)",
+  "assemblyNames": ["NA18608.2", "HG00232.1"],
+  "adapter": {
+    "type": "PAFAdapter",
+    "uri": "adjacent.paf",
+    "assemblyNames": ["NA18608.2", "HG00232.1"],
+    "assemblyNameToPanSN": {
+      "NA18608.2": "NA18608#2",
+      "HG00232.1": "HG00232#1"
+    }
+  }
+}
 ```
 
 The session below opens the script's `config.json`; point `config=` at your

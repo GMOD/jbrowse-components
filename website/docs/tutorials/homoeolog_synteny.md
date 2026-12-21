@@ -25,24 +25,25 @@ of a gene across subgenomes are homoeologs. We:
   [desktop quickstart](/docs/quickstart_desktop))
 - [jcvi](https://github.com/tanghaibao/jcvi)
 - [DIAMOND](https://github.com/bbuchfink/diamond)
+- `gffread`, for the CDS and proteins of your own genomes
 - [orthologs2jbrowse](https://github.com/cmdcolin/orthologs2jbrowse), and
   python3 with [biopython](https://biopython.org/)
 - `wget`
 - `node`, for the [JBrowse CLI](/docs/cli)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL diamond,node,jbrowse-cli,jcvi,biopython,python,orthologs2jbrowse -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL gffread,diamond,node,jbrowse-cli,jcvi,biopython,python,orthologs2jbrowse -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install diamond-aligner nodejs python-is-python3
+sudo apt install gffread diamond-aligner nodejs python-is-python3
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge diamond nodejs python
+conda install -c bioconda -c conda-forge gffread diamond nodejs python
 # any platform
 pip install jcvi biopython git+https://github.com/cmdcolin/orthologs2jbrowse
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL diamond,node,jbrowse-cli,jcvi,biopython,python,orthologs2jbrowse -->
+<!-- END GENERATED TUTORIAL_INSTALL gffread,diamond,node,jbrowse-cli,jcvi,biopython,python,orthologs2jbrowse -->
 
 ## The data
 
@@ -81,7 +82,13 @@ awk -F'\t' '$1 ~ /^[1-7][ACD]$/' oat.all.bed > oat.bed
 The release has no CDS file, so the
 [end-to-end script](#reproduce-it-end-to-end) cuts each transcript's CDS out of
 the genome, then translates the proteome from it, keeping the transcript ids the
-BED uses.
+BED uses. For a genome of your own, gffread writes both:
+
+```bash
+# -x: the CDS of each transcript; -y: its translation; both named by the
+# transcript's GFF3 ID, as the BED is; -S: stops written as *
+gffread -S oat.gff3 -g oat.fa -x oat.cds.fa -y oat.pep
+```
 
 The assembly needs no sequence, so we'll load it from the chromosome lengths the
 script reads off the genome, written to `oat.chrom.sizes` (a name and a length

@@ -3,7 +3,7 @@ title: Structural variants from Hi-C
 sidebar_label: SVs from Hi-C
 description:
   Find a translocation in ENCODE Hi-C by opening two chromosomes in one view,
-  and read the domain and loop calls over the same matrices
+  then rank the contact bins between them
 guide_category: Tutorials
 tutorial_category: Structural variation
 ---
@@ -14,8 +14,7 @@ the _BCR_-_ABL1_ fusion in the K562 leukemia line, is the example, against
 GM12878's normal karyotype. JBrowse fetches a Hi-C matrix for every _pair_ of
 regions on screen. We:
 
-- load each line's `.hic` file as a Hi-C track, and the contact domains as a
-  BEDPE feature track
+- load each line's `.hic` file as a Hi-C track
 - open a chr9 window and a chr22 window in one linear genome view, so JBrowse
   draws the contacts between the two
 - rank the chr9-chr22 contact bins with juicer_tools to find the junction, and
@@ -33,22 +32,19 @@ regions on screen. We:
 
 ## The data
 
-Deep in situ Hi-C for GM12878 and K562 from ENCODE, plus ENCODE's domain and
-loop calls over the GM12878 matrix.
+Deep in situ Hi-C for GM12878 and K562 from ENCODE.
 
 Nothing to download: the track configs and the scan script below read these
 files by URL. Your own `.hic` file loads by swapping `uri` in the track config
-under _Add the Hi-C and contact-domain tracks_.
+under _Add the Hi-C tracks_.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                          | File                                                                                                                                |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| GM12878 in situ Hi-C (ENCSR410MDC)  | [ENCFF053VBX.hic](https://encode-public.s3.amazonaws.com/2021/10/28/6f0cc163-86c7-4a68-baac-65af90f5a90d/ENCFF053VBX.hic)           |
-| K562 in situ Hi-C (ENCSR545YBD)     | [ENCFF080DPJ.hic](https://encode-public.s3.amazonaws.com/2021/10/28/4d332729-3463-4782-b33c-76e4fa8ff72a/ENCFF080DPJ.hic)           |
-| GM12878 contact domains (Arrowhead) | [ENCFF301CUL.bedpe.gz](https://encode-public.s3.amazonaws.com/2021/10/28/467750ae-7aab-47b0-a304-dc5f8dff89f7/ENCFF301CUL.bedpe.gz) |
-| GM12878 loops (HiCCUPS)             | [ENCFF712NKX.bedpe.gz](https://encode-public.s3.amazonaws.com/2021/10/28/70e6944c-1212-45f9-855c-dbc74e9a21f5/ENCFF712NKX.bedpe.gz) |
+| What it is                         | File                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| GM12878 in situ Hi-C (ENCSR410MDC) | [ENCFF053VBX.hic](https://encode-public.s3.amazonaws.com/2021/10/28/6f0cc163-86c7-4a68-baac-65af90f5a90d/ENCFF053VBX.hic) |
+| K562 in situ Hi-C (ENCSR545YBD)    | [ENCFF080DPJ.hic](https://encode-public.s3.amazonaws.com/2021/10/28/4d332729-3463-4782-b33c-76e4fa8ff72a/ENCFF080DPJ.hic) |
 
 </details>
 
@@ -79,7 +75,7 @@ The figures also show NCBI's MANE transcripts as the gene track:
 }
 ```
 
-## Add the Hi-C and contact-domain tracks
+## Add the Hi-C tracks
 
 JBrowse reads only the bins on screen from the remote `.hic`.
 
@@ -114,38 +110,12 @@ comes back as a 403. The S3 URL for any ENCODE file is in its metadata under
 
 Hi-C counts how often two stretches of the genome touch in the nucleus. JBrowse
 draws the result as a triangle: the diagonal runs along the top edge, and depth
-below it is genomic separation. Two features of that picture have names, and
-ENCODE publishes both as annotation files derived from the matrix:
-
-- **Contact domains** (also called topologically associating domains, TADs) are
-  the square blocks sitting on the diagonal. Inside one, everything contacts
-  everything; across a boundary, contact drops sharply. ENCODE calls them with
-  [Arrowhead](https://github.com/aidenlab/juicer/wiki/Arrowhead) and ships a
-  BEDPE.
-- **Loops** are individual bright dots off the diagonal: two specific points
-  contacting each other far more than their separation predicts, usually a pair
-  of convergent CTCF sites. ENCODE calls them with
-  [HiCCUPS](https://github.com/aidenlab/juicer/wiki/HiCCUPS), also a BEDPE.
+below it is genomic separation.
 
 Over a wide window the triangle can render as red speckle. If a Hi-C track looks
 like noise, change [`data.resolution`](/docs/config/hicdata/#slot-resolution)
 first, where a negative value steps to coarser bins
 ([adjusting resolution](/docs/user_guides/hic_track#adjusting-resolution)).
-
-The domain BEDPE needs one extra slot, `"type": "FeatureTrack"`:
-
-```json addtrack
-{
-  "type": "FeatureTrack",
-  "trackId": "hic_gm12878_domains",
-  "name": "GM12878 contact domains (Arrowhead)",
-  "assemblyNames": ["hg38"],
-  "adapter": {
-    "type": "BedpeAdapter",
-    "uri": "https://jbrowse.org/demos/hic/ENCFF301CUL.bedpe.gz"
-  }
-}
-```
 
 ## Open chr9 and chr22 in one view
 
@@ -236,6 +206,9 @@ Wrote hic_translocation_scan/case.chr9-chr22.250000.NONE.txt and hic_translocati
 Override `CASE`, `CTRL`, `CHR1`, `CHR2`, `RES` and `NORM` to scan any two `.hic`
 files that hold inter-chromosomal blocks. Reading the output:
 
+- The top bin is the brightest contact, not the breakpoint. In K562 the fused
+  segment is amplified, so the hottest bins lie inside it and the junction sits
+  at the corner of the hot block.
 - `RES=10000` resolves the junction itself.
 - A second chr9-chr22 bin further down also sits well clear of the control, so
   treat the ranking as a list of candidates to open.

@@ -56,6 +56,10 @@
     "apt": "pigz",
     "conda": "pigz"
   },
+  "methyldackel": {
+    "conda": "methyldackel",
+    "bins": ["MethylDackel"]
+  },
   "samtools": {
     "apt": "samtools",
     "conda": "samtools"

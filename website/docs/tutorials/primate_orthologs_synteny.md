@@ -98,6 +98,15 @@ datasets download genome accession --inputfile accessions.txt \
 unzip genomes.zip
 ```
 
+Each GFF3 unpacks to `ncbi_dataset/data/<accession>/genomic.gff`. Compress one
+per genome under the name its column will take:
+
+```bash
+gzip -c ncbi_dataset/data/GCF_049350105.2/genomic.gff > macaque.gff.gz
+```
+
+The build script also drops every sequence but the assembled chromosomes.
+
 `orthologs2jbrowse symbols` reads each GFF3 once, writes a BED of its
 protein-coding genes and the table, and prints the column order it used:
 
@@ -109,6 +118,7 @@ protein-coding genes and the table, and prints the column order it used:
 orthologs2jbrowse symbols --anchor human -o primates.blocks \
   human=human.gff.gz chimp=chimp.gff.gz bonobo=bonobo.gff.gz gorilla=gorilla.gff.gz \
   sumatran=sumatran.gff.gz bornean=bornean.gff.gz siamang=siamang.gff.gz macaque=macaque.gff.gz
+gzip -kf primates.blocks ./*.bed
 ```
 
 `orthologs2jbrowse symbols` joins on the case-folded symbol and handles these
@@ -306,7 +316,7 @@ halves:
 - Pick **Target sequence** in the palette button menu, which colors each ribbon
   by the chimpanzee chromosome it maps to
 
-<Figure caption="Human chr2 over chimpanzee chr12 and chr13, ribbons colored by chimpanzee chromosome. Human chr2's left arm matches chimpanzee chr12 (red) and its right arm chr13 (blue); the two meet at the fusion site near 114 Mb." src="/img/multiway_synteny/primate_chr2_fusion.png" />
+<Figure caption="Human chr2 over chimpanzee chr12 and chr13, ribbons colored by chimpanzee chromosome. Left of the fusion site, near 114 Mb, human chr2 matches chimpanzee chr12 (red); right of it, chr13 (blue)." src="/img/multiway_synteny/primate_chr2_fusion.png" />
 
 ## Rebuild the join over E. coli annotations
 

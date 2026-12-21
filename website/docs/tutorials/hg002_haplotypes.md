@@ -128,8 +128,9 @@ Press **Launch**, then click the palette icon in the view's header and pick
 
 <Video src="/media/synteny/hg002_dotplot_import.mp4" caption="Building the whole-genome dotplot from the import form and coloring it by strand." />
 
-HG002 is male, so `chrX_MATERNAL` and `chrY_PATERNAL` have nothing to chain to
-on the other haplotype, and their column and row stay empty.
+HG002 is male, so chrX is maternal and chrY paternal. The published chain leaves
+both out, the pseudoautosomal regions they share included, so their column and
+row stay empty.
 
 Genome-wide, an inversion of a few megabases is a pixel or two of the line, so
 open a second dotplot the same way with `chr8_MATERNAL` and `chr8_PATERNAL` in

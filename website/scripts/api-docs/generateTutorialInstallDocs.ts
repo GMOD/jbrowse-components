@@ -20,7 +20,9 @@ import { rewriteGroupedMarkerBlocks } from '../markerDocs.ts'
 // as a comment over its install line, the one place a page states it. A page
 // whose build script runs one release only names it `tool@version` in the
 // marker (`gfa-to-tabix@5.3.0`), and the fence installs that release on a line
-// of its own instead of stating the floor.
+// of its own instead of stating the floor. A page that runs a subcommand newer
+// than `minVersion` raises its own floor with a trailing plus
+// (`gfa-to-tabix@6.2.0+`).
 const MANAGERS = ['apt', 'conda', 'cargo', 'pip', 'npm'] as const
 
 type Manager = (typeof MANAGERS)[number]
@@ -99,7 +101,9 @@ function wrap(command: string, args: string[], width = WIDTH) {
 
 function renderInstall(tools: string[], where: string) {
   const entries = tools.map(token => {
-    const [tool = token, version] = token.split('@')
+    const [tool = token, release] = token.split('@')
+    const floor = release?.endsWith('+') ? release.slice(0, -1) : undefined
+    const version = floor ? undefined : release
     const entry = REGISTRY[tool]
     if (!entry) {
       throw new Error(
@@ -111,7 +115,7 @@ function renderInstall(tools: string[], where: string) {
         `${where}: TUTORIAL_INSTALL pins "${tool}", which apt installs and cannot pin`,
       )
     }
-    return { tool, entry, version }
+    return { tool, entry, version, floor: floor ?? entry.minVersion }
   })
   const packages = (m: Manager) =>
     entries.flatMap(({ entry, version }) => {
@@ -178,10 +182,8 @@ function renderInstall(tools: string[], where: string) {
       : [],
   )
   native.push(...pins)
-  const floors = entries.flatMap(({ tool, entry, version }) =>
-    entry.minVersion && !version
-      ? [`# ${tool} ${entry.minVersion} or later`]
-      : [],
+  const floors = entries.flatMap(({ tool, version, floor }) =>
+    floor && !version ? [`# ${tool} ${floor} or later`] : [],
   )
   if (native.length) {
     lines.push(

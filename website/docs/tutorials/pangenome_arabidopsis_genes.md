@@ -31,19 +31,21 @@ al. found old and held by balancing selection. We:
   [desktop quickstart](/docs/quickstart_desktop))
 - [orthologs2jbrowse](https://github.com/cmdcolin/orthologs2jbrowse)
 - `bgzip` and `tabix`, from htslib
+- `node`, for the [JBrowse CLI](/docs/cli)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL orthologs2jbrowse,htslib -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL orthologs2jbrowse,htslib,node,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install tabix
+sudo apt install tabix nodejs
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge htslib
+conda install -c bioconda -c conda-forge htslib nodejs
 # any platform
 pip install git+https://github.com/cmdcolin/orthologs2jbrowse
+npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL orthologs2jbrowse,htslib -->
+<!-- END GENERATED TUTORIAL_INSTALL orthologs2jbrowse,htslib,node,jbrowse-cli -->
 
 ## The data
 
@@ -52,9 +54,11 @@ centre. You don't need these files to follow the page, whose sessions read a
 hosted copy of what the commands below write; run them on a GFF3 per genome of
 your own.
 
-| What it is                                              | File                                                                                                                      |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Col-0's consensus annotation (one per accession, by id) | [genes_v05_6909.gff.gz](https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6909.gff.gz) |
+| What it is                                              | File                                                                                                                        |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Col-0's consensus annotation (one per accession, by id) | [genes_v05_6909.gff.gz](https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6909.gff.gz)   |
+| Sq-1's, accession 6966                                  | [genes_v05_6966.gff.gz](https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6966.gff.gz)   |
+| Tnz-1's, accession 10024                                | [genes_v05_10024.gff.gz](https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_10024.gff.gz) |
 
 ## Join the annotations on their gene ids
 
@@ -79,7 +83,8 @@ annotation has, and leaves out a gene the annotated genome lacks.
 # --key is the gene attribute every genome shares;
 # stdout lists the table's genome columns in order
 orthologs2jbrowse pangenes --anchor Col-0.6909 --key ID -o pangenes.blocks \
-  Col-0.6909=col0.gff3.gz Sq-1=sq1.gff3.gz Tnz-1=tnz1.gff3.gz >columns.txt
+  Col-0.6909=genes_v05_6909.gff.gz Sq-1=genes_v05_6966.gff.gz \
+  Tnz-1=genes_v05_10024.gff.gz >columns.txt
 ```
 
 It writes:

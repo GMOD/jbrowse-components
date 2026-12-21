@@ -63,7 +63,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [`miniprot`](https://github.com/lh3/miniprot) and the `jbrowse` CLI
 - to load a scan or a panel of your own: htslib (`bgzip`, `tabix`)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.2.0+,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -77,12 +77,12 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 5.3.0 or later
+# gfa-to-tabix 6.2.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.2.0+,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
 
 ## The data
 
@@ -123,7 +123,10 @@ We'll start from the rice graph page, which opens AGIS-1.0 with its RefSeq genes
 over the graph track, and add the callset to that session. That page now
 launches the Minigraph-Cactus graph of the same panel
 ([`build_rice_pangenome_cactus.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rice_pangenome_cactus.sh)),
-not the minigraph graph this tutorial builds.
+not the minigraph graph this tutorial builds. To see the graph in the figures,
+open
+[this tutorial's config at SD1](https://jbrowse.org/code/jb2/main/?config=test_data/graphgenomeview/pangenome_rice.json&assembly=GCF_034140825.1&loc=chr1:39,002,696-39,025,818&tracks=GCF_034140825.1-ncbiRefSeq,rice_pangenome_vcf,rice_minigraph_walks),
+which already holds the callset, and skip the two steps below.
 
 - Open the [rice graph page](https://genomes.jbrowse.org/pangenomes/rice/), type
   `sd1` in its **Gene or region** box, press **Show**, then press **Open in
@@ -747,7 +750,8 @@ and `AN` tags `merge2vcf` writes without declaring them, which
 and its length:
 
 ```bash
-# from the reference's FASTA before the PanSN rename
+# from the reference's FASTA before the PanSN rename, its sequences named chr1
+#   to chr12 as in the graph
 awk '/^>/ { if (n) print n "\t" len; n = substr($1, 2); len = 0; next }
   { len += length($0) } END { print n "\t" len }' Nipponbare.fa > ref.chrom.sizes
 ```
@@ -837,7 +841,9 @@ for chrom in chr{1..12}; do
 done > IR64.Kasalath.paf
 ```
 
-`jbrowse make-pif` indexes the pairs, each one under both of its assemblies:
+Do the same for each other pair of lanes that can sit side by side, five in all
+here. `jbrowse make-pif` indexes the pairs, each one under both of its
+assemblies:
 
 ```bash
 cat Nipponbare.IR64.paf Nipponbare.Kasalath.paf IR64.Kasalath.paf \

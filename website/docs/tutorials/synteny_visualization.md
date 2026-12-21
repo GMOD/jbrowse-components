@@ -13,7 +13,9 @@ Two assemblies of one species share most of their sequence, and an alignment
 between them shows where the order breaks: an inversion, a moved block, a gene
 only one strain has. We align three _Helicobacter pylori_ strains (26695, CHC155
 and J99) with minimap2, one pair at a time, and the steps work the same on any
-pair of assemblies of your own. We:
+pair of assemblies of your own.
+[Which tutorial fits your file](/docs/config_guides/synteny_track#tutorial-by-file)
+lists the page for other inputs. We:
 
 - load the assemblies, and the minimap2 PAF as a synteny track, indexed as PIF
   when it is large

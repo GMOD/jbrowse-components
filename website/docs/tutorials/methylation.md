@@ -24,7 +24,8 @@ and the other's is not. In HG002 nanopore reads there we:
 - a JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
 - for your own data, long reads in a BAM or CRAM with `MM`/`ML` modification
-  tags, which current ONT and PacBio basecallers write by default
+  tags. Dorado writes them when the basecalling command names a modified-base
+  model, such as `sup,5mCG_5hmCG`
 - [modkit](https://github.com/nanoporetech/modkit/releases) 0.6 or later, Oxford
   Nanopore's single-binary tool for tallying per-read calls into per-CpG
   methylation fractions, for the aggregate section only

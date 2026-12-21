@@ -29,6 +29,23 @@ minimap2 takes its inputs.
 
 <!-- END GENERATED FILE_TYPES synteny -->
 
+### Which tutorial fits your file {#tutorial-by-file}
+
+| You have                                              | Tutorial                                               |
+| ----------------------------------------------------- | ------------------------------------------------------ |
+| Two assemblies, or a pairwise PAF, delta or chain     | [](/docs/tutorials/synteny_visualization)              |
+| One PAF of many genomes, each against every other     | [](/docs/tutorials/allvsall_synteny)                   |
+| Chains from many genomes to one reference             | [](/docs/tutorials/hg38_vertebrates_synteny)           |
+| A Cactus HAL                                          | [](/docs/tutorials/t2t_apes_cactus_synteny)            |
+| SyRI output                                           | [](/docs/tutorials/syri_synteny)                       |
+| MCScan `.anchors` for two genomes                     | [](/docs/tutorials/mcscan_synteny_grape_peach)         |
+| An MCScan `.blocks` table                             | [](/docs/tutorials/multiway_synteny_grape_peach_cacao) |
+| Protein sets, or OrthoFinder output                   | [](/docs/tutorials/orthofinder_synteny)                |
+| Annotations that share gene symbols, and no alignment | [](/docs/tutorials/primate_orthologs_synteny)          |
+| An odp `.rbh` table                                   | [](/docs/tutorials/odp_linkage_groups_synteny)         |
+| Gene pairs and a group to color each by               | [](/docs/tutorials/brassica_ancestral_blocks_synteny)  |
+| One polyploid genome                                  | [](/docs/tutorials/homoeolog_synteny)                  |
+
 ## Alignment format glossary
 
 Every format records which stretch of one genome matches which stretch of the
