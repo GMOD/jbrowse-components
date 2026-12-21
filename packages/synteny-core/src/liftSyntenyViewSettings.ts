@@ -77,6 +77,38 @@ function liftIndels(snap: Snap) {
     : { ...rest, indels: { show: false } }
 }
 
+// A read-vs-reference view's own track configs, which v4.3.0 listed on the view
+// and its tracks named by id; each rides on its track now (ADR-084)
+function liftViewTrackConfigs(snap: Snap) {
+  if (!('viewTrackConfigs' in snap)) {
+    return snap
+  }
+  const { viewTrackConfigs, ...rest } = snap
+  const byId = new Map(
+    (Array.isArray(viewTrackConfigs) ? viewTrackConfigs : [])
+      .filter(isSnap)
+      .map(conf => [conf.trackId, conf]),
+  )
+  const withConfigs = (tracks: unknown[]) =>
+    tracks.map(track => {
+      const conf = isSnap(track) ? byId.get(track.configuration) : undefined
+      return isSnap(track) && conf ? { ...track, configuration: conf } : track
+    })
+  return {
+    ...rest,
+    ...(Array.isArray(rest.tracks) ? { tracks: withConfigs(rest.tracks) } : {}),
+    ...(Array.isArray(rest.levels)
+      ? {
+          levels: rest.levels.map((level: unknown) =>
+            isSnap(level) && Array.isArray(level.tracks)
+              ? { ...level, tracks: withConfigs(level.tracks) }
+              : level,
+          ),
+        }
+      : {}),
+  }
+}
+
 // the displays a v4.3.0 session held these settings on: each level's tracks on
 // a linear synteny view, the view's own tracks on a dotplot
 function displaySnapshots(snap: Snap) {
@@ -107,6 +139,7 @@ export const LIFTED_VIEW_KEYS = [
   'alpha',
   'drawCigar',
   'trackSelectorType',
+  'viewTrackConfigs',
 ] as const
 
 /**
@@ -139,13 +172,18 @@ function liftDisplaySettings(snap: Snap) {
  * An older genomes-portal launch link puts the mode string on the view
  * itself, which lifts the same way. The dotplot's own `drawCigar` lands as
  * the `indels` part. `trackSelectorType`, which every v2.10–v4.3.0 view saved
- * and nothing read, drops.
+ * and nothing read, drops. A read-vs-reference view's `viewTrackConfigs` move
+ * onto the tracks that name them.
  */
 export function liftSyntenyViewSettings(snap: Snap | undefined) {
   return snap
     ? dropTrackSelectorType(
         liftIndels(
-          liftMinLength(liftAlpha(liftColorBy(liftDisplaySettings(snap)))),
+          liftMinLength(
+            liftAlpha(
+              liftColorBy(liftDisplaySettings(liftViewTrackConfigs(snap))),
+            ),
+          ),
         ),
       )
     : snap

@@ -106,6 +106,7 @@ a file, and fails on a key it does not know.
 |  | `drawProperPairs` (session) | `readConnections.ordinaryPairs.show` |
 |  | `drawSingletons` (session), `filterBy` (session), `filterBySetting` (session), `minArcScore` (session) | `filter` |
 |  | `hideMismatchesSetting` (session) | `pileup.mismatches.show` |
+|  | `lowerPanelType` (session) | `pileup.show`, `readConnections.mark`, `readConnections.show` |
 |  | `PileupDisplay` (session) | `encoding.color.field`, `pileup.maxLayoutHeight` |
 |  | `scale` (session) | `coverage.encoding.y.scale.type` |
 |  | `showInterbaseCounts` (session), `showInterbaseIndicators` (session) | `coverage.interbase.show` |
@@ -216,12 +217,14 @@ a file, and fails on a key it does not know.
 | `DotplotView` | `alpha` (session) | `encoding.opacity` |
 |  | `colorBy` (session) | `encoding.color.field` |
 |  | `drawCigar` (session) | `indels.show` |
+|  | `viewTrackConfigs` (session) | `tracks[].configuration` |
 |  | `trackSelectorType` (session) | dropped |
 | `LinearGenomeView` | `trackSelectorType` (session) | dropped |
 | `LinearSyntenyView` | `alpha` (session) | `encoding.opacity` |
 |  | `colorBy` (session) | `encoding.color.field` |
 |  | `drawCigar` (session) | `indels.show` |
 |  | `tracks` (session) | `levels[0].tracks` |
+|  | `viewTrackConfigs` (session) | `tracks[].configuration` |
 |  | `trackSelectorType` (session) | dropped |
 
 <!-- END GENERATED V4_CONFIG_MIGRATION -->

@@ -1400,7 +1400,7 @@ function stateModelFactory(pluginManager: PluginManager) {
        * `withDiagonalizeProgress` drives.
        */
       async autoDiagonalize() {
-        await withDiagonalizeProgress(self as CircularViewModel, async opts => {
+        await withDiagonalizeProgress(self, async opts => {
           const { runCircularDiagonalize } =
             await import('./util/runCircularDiagonalize.ts')
           await runCircularDiagonalize(self as CircularViewModel, opts)
@@ -1457,8 +1457,8 @@ function stateModelFactory(pluginManager: PluginManager) {
     }))
     .actions(self => ({
       afterCreate() {
-        self.ringHost.setView(self as CircularViewModel)
-        self.chordPass.setView(self as CircularViewModel)
+        self.ringHost.setView(self)
+        self.chordPass.setView(self)
       },
       beforeDestroy() {
         destroy(self.ringHost)

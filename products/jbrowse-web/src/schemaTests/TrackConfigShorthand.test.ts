@@ -70,7 +70,9 @@ function hydrate(type: string, displayDefaults: Record<string, unknown>) {
       adapter:
         type === 'VariantTrack'
           ? { type: 'VcfAdapter', uri: 'volvox.filtered.vcf' }
-          : { type: 'Gff3Adapter', uri: 'volvox.gff3' },
+          : type === 'AlignmentsTrack'
+            ? { type: 'BamAdapter', uri: 'volvox-sorted.bam' }
+            : { type: 'Gff3Adapter', uri: 'volvox.gff3' },
       displayDefaults,
     },
     { pluginManager },
@@ -107,4 +109,36 @@ test('the flat scale string inside the channel fails the load, naming the object
   expect(() =>
     hydrate('FeatureTrack', { encoding: { color: { scale: 'ordinal' } } }),
   ).toThrow('write encoding.color.scale: { "type": "ordinal" }')
+})
+
+describe('a value the display a track opens on refuses', () => {
+  const said = (type: string, displayDefaults: Record<string, unknown>) => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      hydrate(type, displayDefaults)
+      // the preprocessor runs again when the union picks the track's schema
+      return [...new Set(warn.mock.calls.map(args => String(args[0])))]
+    } finally {
+      warn.mockRestore()
+    }
+  }
+
+  test('is named where only a display behind it takes the value', () => {
+    expect(
+      said('AlignmentsTrack', { filter: ["jexl:get(feature,'score')>20"] }),
+    ).toEqual([
+      expect.stringMatching(
+        /displayDefaults\.filter reaches only LinearMarkDisplay, not LinearAlignmentsDisplay, which the track opens on \(.*this filter computes none/,
+      ),
+    ])
+  })
+
+  // the chord display draws in the circular view and paints no ramp
+  test('says nothing of a display in another view', () => {
+    expect(
+      said('VariantTrack', {
+        encoding: { color: { field: 'score', scale: { type: 'linear' } } },
+      }),
+    ).toEqual([])
+  })
 })

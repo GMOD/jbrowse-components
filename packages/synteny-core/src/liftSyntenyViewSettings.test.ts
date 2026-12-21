@@ -91,3 +91,23 @@ test('a v4.3.0 trackSelectorType drops', () => {
     }),
   ).toEqual({ type: 'DotplotView' })
 })
+
+// a v4.3.0 read-vs-reference view listed its synteny track's config on the view
+test('viewTrackConfigs ride on the tracks that name them', () => {
+  const conf = { type: 'SyntenyTrack', trackId: 'track-1', name: 'read_vs_ref' }
+  const own = { type: 'SyntenyTrack', configuration: 'track-1', displays: [] }
+  const other = { type: 'SyntenyTrack', configuration: 'a_paf', displays: [] }
+  const lifted = [{ ...own, configuration: conf }, other]
+  expect(
+    liftSyntenyViewSettings({
+      viewTrackConfigs: [conf],
+      tracks: [own, other],
+    }),
+  ).toEqual({ tracks: lifted })
+  expect(
+    liftSyntenyViewSettings({
+      viewTrackConfigs: [conf],
+      levels: [{ level: 0, tracks: [own, other] }],
+    }),
+  ).toEqual({ levels: [{ level: 0, tracks: lifted }] })
+})

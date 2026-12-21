@@ -202,8 +202,7 @@ clustering tree or row `color`.
 
 `filter` is a list of tests, each naming a `field` and one of `equal`, `oneOf`,
 `noneOf`, `range`, `lt`, `lte`, `gt`, `gte` or `valid`. A feature is drawn when
-it passes every test. A `jexl:` string is accepted for a test no field states,
-and runs slower:
+it passes every test:
 
 ```json addtrack
 {
@@ -218,11 +217,15 @@ and runs slower:
 }
 ```
 
-Some filters are narrower. `coverage.alleles.filter`,
-`coverage.interbase.filter` and `pileup.bases.filter` test only that part's own
-fields, and neither they, `ribbons.filter` nor a synteny view's `filter` run
-`jexl:`. A Hi-C `filter` takes `gte` or `gt` floors on a cell's `observed`
-count, and on its `control` count while the color field is `observed/control`.
+The `filter` of the feature, variant and mark displays also takes a `jexl:`
+string, for a test no field states, and runs it slower:
+`"filter": ["jexl:feature.end - feature.start > 1000"]`. Every other `filter`
+tests fields alone.
+
+`coverage.alleles.filter`, `coverage.interbase.filter` and `pileup.bases.filter`
+test only that part's own fields. A Hi-C `filter` takes `gte` or `gt` floors on
+a cell's `observed` count, and on its `control` count while the color field is
+`observed/control`.
 
 <!-- BEGIN GENERATED SHARED_SETTING filter -->
 

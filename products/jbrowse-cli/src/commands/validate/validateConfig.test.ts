@@ -1194,6 +1194,45 @@ describe('validateConfig', () => {
       ])
     })
 
+    it('takes the word of the display that holds a displayDefaults key', () => {
+      const track = (
+        type: string,
+        adapter: { type: string; uri: string },
+        displayDefaults: Record<string, unknown>,
+      ) => {
+        const config = baseConfig()
+        const tracks = [
+          { ...config.tracks[0]!, type, adapter, displayDefaults },
+        ]
+        return warningsOf({ ...config, tracks }).map(w => w.message)
+      }
+      const cuts = {
+        encoding: {
+          color: {
+            scale: {
+              type: 'threshold',
+              domain: [0],
+              range: ['red', 'blue'],
+              names: ['lower', 'higher'],
+            },
+          },
+        },
+      }
+      const bed = { type: 'BigBedAdapter', uri: 'genes.bb' }
+      const bigWig = { type: 'BigWigAdapter', uri: 'ratio.bw' }
+      const vcf = { type: 'VcfTabixAdapter', uri: 'calls.vcf.gz' }
+      const density = { maxFeatureScreenDensity: 50 }
+      expect(track('FeatureTrack', bed, density)).toEqual([])
+      expect(track('QuantitativeTrack', bigWig, cuts)).toEqual([])
+      expect(track('VariantTrack', vcf, density)).toEqual([
+        expect.stringContaining('a migration rewrites into current slots'),
+      ])
+      expect(track('QuantitativeTrack', bigWig, density)).toEqual([
+        expect.stringContaining('never read'),
+      ])
+      expect(track('FeatureTrack', bed, cuts)).not.toEqual([])
+    })
+
     it('checks displayDefaults only against the displays its value reaches', () => {
       expect(
         found({

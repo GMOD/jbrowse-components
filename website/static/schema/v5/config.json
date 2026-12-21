@@ -25285,6 +25285,10 @@
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
         },
+        "lowerPanelType": {
+          "deprecated": true,
+          "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
+        },
         "minArcScore": {
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
@@ -25616,6 +25620,10 @@
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
         },
         "hideMismatchesSetting": {
+          "deprecated": true,
+          "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
+        },
+        "lowerPanelType": {
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
         },
@@ -29500,6 +29508,10 @@
         "trackSelectorType": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "viewTrackConfigs": {
+          "deprecated": true,
+          "description": "Legacy spelling the view's own preProcessSnapshot converts."
         }
       }
     },
@@ -29889,6 +29901,10 @@
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },
         "trackSelectorType": {
+          "deprecated": true,
+          "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "viewTrackConfigs": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },

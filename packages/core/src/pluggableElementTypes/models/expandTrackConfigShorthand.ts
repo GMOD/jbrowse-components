@@ -153,7 +153,8 @@ function verdictOf(
  * gets the members its namespace declares. `reached` names the displays each
  * key went to. A key, or a namespace member, no display knows is an
  * `unknownKeys` entry, and one every display that knows it refuses a
- * `refused` entry carrying each reason.
+ * `refused` entry carrying each reason. `passedOver` lists each display that
+ * refused a value another display took.
  */
 export function collectDisplayOverrides(
   displaySettings: Record<string, unknown>,
@@ -163,6 +164,7 @@ export function collectDisplayOverrides(
   const reached = new Map<string, string[]>()
   const unknownKeys: string[] = []
   const refused: { key: string; reasons: string[] }[] = []
+  const passedOver: { key: string; name: string; reason: string }[] = []
   for (const [key, value] of Object.entries(displaySettings)) {
     const verdicts = [...displaySchemas].flatMap(([name, schema]) => {
       const verdict = verdictOf(schema, key, value)
@@ -178,6 +180,10 @@ export function collectDisplayOverrides(
         key,
         reasons: refusals.map(v => `${v.name}: ${v.refusal}`),
       })
+    } else {
+      passedOver.push(
+        ...refusals.map(v => ({ key, name: v.name, reason: v.refusal })),
+      )
     }
     if (
       isPlainObject(value) &&
@@ -211,7 +217,7 @@ export function collectDisplayOverrides(
       targets.map(t => t.name),
     )
   }
-  return { overrides, reached, unknownKeys, refused }
+  return { overrides, reached, unknownKeys, refused, passedOver }
 }
 
 // The paths the `misnamed` of the sub-schema holding a dotted key's last
@@ -341,10 +347,8 @@ export function expandTrackConfigShorthand(
       .filter(d => only === undefined || d.name === only)
       .map(d => [d.name, d.configSchema]),
   )
-  const { overrides, reached, unknownKeys, refused } = collectDisplayOverrides(
-    settings,
-    displaySchemas,
-  )
+  const { overrides, reached, unknownKeys, refused, passedOver } =
+    collectDisplayOverrides(settings, displaySchemas)
   for (const key of unknownKeys) {
     console.warn(
       `Track "${trackId}": display setting "${key}" is not a slot on any display of a ${type}${misnamedPointerOf(key, displaySchemas)}`,
@@ -369,6 +373,21 @@ export function expandTrackConfigShorthand(
     if (names.length > 0 && !names.some(name => listed.has(name))) {
       console.warn(
         `Track "${trackId}": displayDefaults.${key} reaches only ${names.join(', ')}, which its adapter cannot feed`,
+      )
+    }
+  }
+  // The display a view opens the track on is the first listed for its type, so
+  // a value only a later one takes changes nothing until a user switches to it
+  const viewTypeOf = new Map(
+    trackType.displayTypes.map(d => [d.name, d.viewType]),
+  )
+  for (const { key, name, reason } of passedOver) {
+    const viewType = viewTypeOf.get(name)
+    const inView = displays.filter(d => viewTypeOf.get(d.type) === viewType)
+    const takers = inView.filter(d => reached.get(key)?.includes(d.type))
+    if (inView[0]?.type === name && takers.length > 0) {
+      console.warn(
+        `Track "${trackId}": displayDefaults.${key} reaches only ${takers.map(d => d.type).join(', ')}, not ${name}, which the track opens on (${reason})`,
       )
     }
   }

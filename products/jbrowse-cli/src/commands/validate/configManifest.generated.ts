@@ -3790,6 +3790,7 @@ export const configManifest: ConfigManifest = {
       "aliases": [
         "LinearFeatureDisplay"
       ],
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -4787,6 +4788,7 @@ export const configManifest: ConfigManifest = {
         "LinearReadArcsDisplay",
         "LinearReadCloudDisplay"
       ],
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -4946,6 +4948,7 @@ export const configManifest: ConfigManifest = {
         "strokeColorSelected",
         "strokeColorHover"
       ],
+      "viewType": "CircularView",
       "stateModelProps": [
         "id",
         "type",
@@ -4976,6 +4979,7 @@ export const configManifest: ConfigManifest = {
           "writes": "members"
         }
       ],
+      "viewType": "CircularView",
       "stateModelProps": [
         "id",
         "type",
@@ -4999,6 +5003,7 @@ export const configManifest: ConfigManifest = {
       "droppedKeys": [
         "renderer"
       ],
+      "viewType": "DotplotView",
       "stateModelProps": [
         "id",
         "type",
@@ -5026,6 +5031,7 @@ export const configManifest: ConfigManifest = {
         "middle",
         "trackIds"
       ],
+      "viewType": "LinearSyntenyView",
       "stateModelProps": [
         "id",
         "type",
@@ -5879,6 +5885,7 @@ export const configManifest: ConfigManifest = {
         "hideLargeIndels",
         "minSubfeatureWidth"
       ],
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -7018,6 +7025,7 @@ export const configManifest: ConfigManifest = {
           "rows.kept"
         ]
       },
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -7093,6 +7101,7 @@ export const configManifest: ConfigManifest = {
       "droppedKeys": [
         "renderer"
       ],
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -7829,6 +7838,7 @@ export const configManifest: ConfigManifest = {
         "MultiLinearVariantDisplay",
         "LinearVariantMatrixDisplay"
       ],
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -8062,6 +8072,7 @@ export const configManifest: ConfigManifest = {
         "hweFilterThreshold",
         "callRateFilter"
       ],
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -8642,6 +8653,7 @@ export const configManifest: ConfigManifest = {
         "LinearGCContentDisplay",
         "LinearGCContentTrackDisplay"
       ],
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -9330,6 +9342,7 @@ export const configManifest: ConfigManifest = {
         ],
         "axis": "rows.axis"
       },
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -9561,6 +9574,7 @@ export const configManifest: ConfigManifest = {
         "mouseover",
         "renderer"
       ],
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -10662,6 +10676,7 @@ export const configManifest: ConfigManifest = {
         "axis": "rows.axis",
         "rowGroups": "rows.groups"
       },
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -11767,6 +11782,7 @@ export const configManifest: ConfigManifest = {
         "LinearArcDisplay",
         "LinearPairedArcDisplay"
       ],
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -12869,6 +12885,7 @@ export const configManifest: ConfigManifest = {
         "axis": "rows.axis",
         "rowGroups": "rows.groups"
       },
+      "viewType": "LinearGenomeView",
       "stateModelProps": [
         "id",
         "type",
@@ -13430,7 +13447,8 @@ export const configManifest: ConfigManifest = {
         "alpha",
         "colorBy",
         "drawCigar",
-        "trackSelectorType"
+        "trackSelectorType",
+        "viewTrackConfigs"
       ]
     },
     "LinearSyntenyView": {
@@ -13474,7 +13492,8 @@ export const configManifest: ConfigManifest = {
         "drawCigar",
         "drawCurves",
         "drawLocationMarkers",
-        "trackSelectorType"
+        "trackSelectorType",
+        "viewTrackConfigs"
       ],
       "builtTracksAt": "levels[0].tracks"
     },
@@ -13765,6 +13784,7 @@ export const configManifest: ConfigManifest = {
       "filterBy",
       "filterBySetting",
       "hideMismatchesSetting",
+      "lowerPanelType",
       "minArcScore",
       "scale",
       "showArcs",
@@ -13789,6 +13809,7 @@ export const configManifest: ConfigManifest = {
       "filterBy",
       "filterBySetting",
       "hideMismatchesSetting",
+      "lowerPanelType",
       "minArcScore",
       "scale",
       "showInterbaseCounts",

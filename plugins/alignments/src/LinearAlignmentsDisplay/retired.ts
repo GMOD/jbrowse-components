@@ -351,6 +351,7 @@ function wholeFilterOf(value: unknown): DisplayEntry {
 // `hideSmallIndelsSetting` and `hideLargeIndelsSetting` have no slot to go to:
 // the feature went rather than moved.
 const INSTANCE_SLOTS: Record<string, (value: unknown) => DisplayEntry> = {
+  lowerPanelType: value => LOWER_PANELS[String(value)] ?? {},
   // v4.3.0's pileup and arcs displays held their key's toggle as state
   showLegend: value =>
     typeof value === 'boolean' ? { legend: { show: value } } : {},
@@ -376,6 +377,18 @@ const INSTANCE_SLOTS: Record<string, (value: unknown) => DisplayEntry> = {
     value === false
       ? { readConnections: { ordinaryPairs: { show: false } } }
       : {},
+}
+
+// What v4's lower panel drew in the pileup's place, under the coverage
+const LOWER_PANELS: Record<string, DisplayEntry> = {
+  LinearReadArcsDisplay: {
+    pileup: { show: false },
+    readConnections: { show: true },
+  },
+  LinearReadCloudDisplay: {
+    pileup: { show: false },
+    readConnections: { show: true, mark: 'rule' },
+  },
 }
 
 // The pre-4.x display was a container whose track-menu settings sat on these

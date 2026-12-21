@@ -278,7 +278,7 @@ export default function MultiRegionDisplayMixin() {
             [...self.loadedRegions].flatMap(([idx, entry]) =>
               entry.payload === undefined ? [] : [[idx, entry.payload]],
             ),
-          ) as ReadonlyMap<number, unknown>
+          )
         },
 
         /**

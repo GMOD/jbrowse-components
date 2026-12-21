@@ -450,3 +450,20 @@ test('a v4.3.0 coverage at its default arc score lifts nothing', () => {
     }),
   ).toEqual({})
 })
+
+// v4.3.0's "Replace lower panel with..." kept the coverage above
+test.each([
+  ['LinearReadArcsDisplay', { show: true }],
+  ['LinearReadCloudDisplay', { show: true, mark: 'rule' }],
+])('a lower panel of %s draws in place of the pileup', (type, connections) => {
+  expect(retiredState.lift({ lowerPanelType: type })).toEqual({
+    pileup: { show: false },
+    readConnections: connections,
+  })
+})
+
+test('a pileup lower panel lifts nothing', () => {
+  expect(retiredState.lift({ lowerPanelType: 'LinearPileupDisplay' })).toEqual(
+    {},
+  )
+})

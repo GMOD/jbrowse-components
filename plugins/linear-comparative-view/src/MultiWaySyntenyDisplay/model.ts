@@ -1557,10 +1557,7 @@ export function stateModelFactory(
               lane,
               isStateTreeNode(track)
                 ? entry
-                : (preprocessTrackConfigSnapshot(
-                    pluginManager,
-                    entry,
-                  ) as TrackConfigEntry),
+                : preprocessTrackConfigSnapshot(pluginManager, entry),
             )
           } catch {
             out.set(lane, entry)

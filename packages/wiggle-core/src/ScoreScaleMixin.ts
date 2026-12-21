@@ -286,7 +286,7 @@ export function ScoreScaleMixin(paths: YScalePaths) {
        * base leaves unset take their defaults.
        */
       resetYScale() {
-        const base = baseDisplayConfig(self as never)
+        const base = baseDisplayConfig(self)
         const conf = confOf(self)
         for (const path of paths.reset) {
           setConf(

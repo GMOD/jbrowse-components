@@ -125,6 +125,7 @@ const SHAPED: Record<string, unknown[]> = {
   filterBySetting: [{ flagInclude: 1 }],
   PileupDisplay: [{ colorBySetting: { type: 'strand' }, trackMaxHeight: 7 }],
   SNPCoverageDisplay: [{ scale: 'log', displayCrossHatches: true }],
+  lowerPanelType: ['LinearReadArcsDisplay', 'LinearReadCloudDisplay'],
   constraints: [{ min: 1, max: 7 }],
   drivers: [{ WebWorkerRpcDriver: { workerCount: 4 } }],
   layout: [[{ name: 'probe', color: COLOR }]],
@@ -557,15 +558,19 @@ function viewRows(deps: MigrationDeps, rows: MigrationRow[]) {
           key,
           kind: 'key',
           session: true,
-          lands: viewLandings(
-            pre,
-            { type: view.name },
-            [...(SHAPED[key] ?? []), ...PROBES].map(v => ({
-              type: view.name,
-              [key]: v,
-            })),
-            key,
-          ),
+          // moves onto the tracks, which `viewLandings` leaves out
+          lands:
+            key === 'viewTrackConfigs'
+              ? ['tracks[].configuration']
+              : viewLandings(
+                  pre,
+                  { type: view.name },
+                  [...(SHAPED[key] ?? []), ...PROBES].map(v => ({
+                    type: view.name,
+                    [key]: v,
+                  })),
+                  key,
+                ),
         })
       }
     }
