@@ -18,6 +18,7 @@ const VARIANT_FIELD_LABELS: Record<string, string> = {
   length: 'Length',
   insertion: 'Insertion',
   description: 'Description',
+  parts: 'Parts',
   failedFilter: 'Failed filter',
   carriers: 'Carriers',
   pile: 'Drawn here',

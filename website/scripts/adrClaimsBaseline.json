@@ -334,8 +334,7 @@
     "parseChannelSpec": 1
   },
   "adr-137-jbrowse-shows-sv-evidence-and-does-not-infer-alleles.md": {
-    "computeDerivativePaths": 1,
-    "CPX_INTERVALS": 1
+    "computeDerivativePaths": 1
   },
   "adr-139-the-synteny-views-colorby-is-the-color-object-every-band-inherits.md": {
     "coerceColorBy": 4,

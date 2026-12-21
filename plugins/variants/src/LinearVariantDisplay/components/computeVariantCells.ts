@@ -7,6 +7,7 @@ import {
   getStatedAlleleLengths,
 } from '../../shared/alleleLength.ts'
 import { makeHueValueTable } from '../../shared/cellHue.ts'
+import { complexPartsOf } from '../../shared/complexParts.ts'
 import { NO_RECORD_FIELD_READERS } from '../../shared/recordFields.ts'
 import { makeSiteStyler } from '../../shared/variantCellStyles.ts'
 
@@ -200,6 +201,7 @@ export function computeVariantCells({
       type: feature.get('type') ?? '',
       failedFilter: failedFilterOf(feature),
       svType: typeof svType === 'string' ? svType : '',
+      parts: svType === 'CPX' ? complexPartsOf(feature) : [],
       svAlleles: svType ? svAlleles(alt, ref, feature) : [],
       altOrder,
       alleleBp: getStatedAlleleLengths(feature, alt.length),

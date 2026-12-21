@@ -20,6 +20,7 @@ export function featureInfoOf(
     type: 'SNV',
     failedFilter: '',
     svType: '',
+    parts: [],
     svAlleles: [],
     altOrder: ['1'],
     alleleBp: [],

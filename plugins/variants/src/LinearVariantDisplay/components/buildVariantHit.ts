@@ -1,6 +1,7 @@
 import { getBpDisplayStr } from '@jbrowse/core/util'
 
 import { makeSimpleAltString } from '../../VcfFeature/util.ts'
+import { complexPartsText } from '../../shared/complexParts.ts'
 import { decodeGenotype } from '../../shared/genotypeCodec.ts'
 import { carrierSummary } from '../recordCarriers.ts'
 
@@ -22,6 +23,7 @@ export interface VariantTooltipFields {
   length: string
   insertion: string
   failedFilter: string
+  parts: string
   sampleName: string
   name: string
   featureId: string
@@ -82,6 +84,7 @@ export function buildVariantHit({
     // drops.
     insertion: insertedBp > 0 ? `${insertedBp}bp` : '',
     failedFilter: info.failedFilter,
+    parts: complexPartsText(info.parts),
     sampleName,
     name,
     featureId: info.featureId,
@@ -170,6 +173,7 @@ export function buildRecordHit({
     length: spanText(info.length),
     insertion: info.insertedBp > 0 ? `${info.insertedBp}bp` : '',
     failedFilter: info.failedFilter,
+    parts: complexPartsText(info.parts),
     carriers: carriers ? carrierSummary(carriers) : '',
     pile: pileSize === undefined ? '' : `one of ${pileSize}`,
     featureId,

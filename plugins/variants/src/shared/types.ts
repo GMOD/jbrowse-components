@@ -1,3 +1,4 @@
+import type { ComplexPart } from './complexParts.ts'
 import type { ContextMenuAnchor } from '@jbrowse/core/ui'
 import type { Feature } from '@jbrowse/core/util'
 
@@ -60,6 +61,8 @@ interface VariantFeatureBase {
   // `svType` field), '' for an SNV or small indel: what the records band
   // draws and colors by.
   svType: string
+  // The intervals a complex record lists, empty for any other
+  parts: ComplexPart[]
   // Per ALT allele, whether it is structural (`svClassOfAlt`): a carrier of
   // an SV record carries one of these, not a small allele beside them at an
   // un-decomposed site. Empty for a record with no SV class.

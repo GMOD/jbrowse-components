@@ -6,7 +6,7 @@ import {
   makeRadioSubMenu,
 } from '@jbrowse/core/ui/menuItems'
 import { makeShowSubMenu } from '@jbrowse/core/ui/showSubMenu'
-import { getDialogHost, pluralize } from '@jbrowse/core/util'
+import { getDialogHost, getSession, pluralize } from '@jbrowse/core/util'
 import { SV_TYPE_FIELD } from '@jbrowse/core/util/categoricalField'
 import { filterFieldNarrowing } from '@jbrowse/core/util/jexlFilters'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
@@ -40,12 +40,14 @@ import {
   sortRowsHereMenuItem,
   treeSidebarShowMenuItems,
 } from '@jbrowse/tree-sidebar'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import MenuOpenIcon from '@mui/icons-material/MenuOpen'
 import SplitscreenIcon from '@mui/icons-material/Splitscreen'
 import ViewQuiltIcon from '@mui/icons-material/ViewQuilt'
 import WorkspacesIcon from '@mui/icons-material/Workspaces'
 
 import { breakendSplitViewMenuItem } from '../shared/breakendSplitViewMenuItem.ts'
+import { partsElsewhere } from '../shared/complexParts.ts'
 import { PHASE_SET_FIELD } from '../shared/getPhasedColor.ts'
 // lazy: this file is reached from a state model, so a dialog named here is in
 // every host's first paint — see ./lazyDialogs.ts
@@ -521,6 +523,27 @@ export function variantTrackMenuItems(
   ]
 }
 
+// A way to each interval a complex record lists outside its own span, such as
+// the source of a dispersed duplication, which its box cannot draw.
+function complexPartMenuItems(
+  self: LinearVariantDisplayModel,
+  featureId: string,
+): MenuItem[] {
+  return partsElsewhere(self.featureInfoById(featureId)?.parts ?? []).map(
+    ({ locString, types }) => ({
+      label: `Go to ${types} at ${locString}`,
+      icon: ArrowForwardIcon,
+      onClick: () => {
+        self.view
+          .navToLocString(locString, undefined, 0.2)
+          .catch((e: unknown) => {
+            getSession(self).notifyError(`${e}`, e)
+          })
+      },
+    }),
+  )
+}
+
 // Right-click context-menu items for the record under the pointer, a record
 // in the band or a genotype cell's: the feature track's rows on the record
 // (plugin-features's `featureRecordMenuItems`), then the rows.
@@ -548,6 +571,7 @@ export function variantContextMenuItems(
           },
         },
         ...(recordRows ? recordRows.navigate : []),
+        ...complexPartMenuItems(self, feat.id()),
         ...(hit ? featureHighlightMenuItems(self, hit) : []),
         // Placed above "Sort by genotype" because they are about the record,
         // as the rows above are, where that sort is about the rows.

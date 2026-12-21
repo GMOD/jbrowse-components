@@ -127,7 +127,11 @@ function svAlleleDescription(
   }
   if (isSymbolic(alt)) {
     const bp = symbolicBp[alleleIndex]
-    return bp === undefined ? alt : `${alt} ${getBpDisplayStr(bp)}`
+    // the parser gives [undefined] for `CPX_TYPE=.` and true for a bare key
+    const kind = alt === '<CPX>' ? [info?.CPX_TYPE].flat() : []
+    return [alt, ...kind, bp === undefined ? undefined : getBpDisplayStr(bp)]
+      .filter(text => typeof text === 'string')
+      .join(' ')
   }
   const svClass = svClassOfAlt(alt, { ref, info, alleleIndex })
   const changed = Math.abs(alt.length - ref.length)
