@@ -321,7 +321,7 @@ test("the anchor's rule ticks its span alone", async () => {
   const display = await spannedDisplay({ region: { start: 0, end: 10_000 } })
   const rule = buildAnchorRule({
     stack: display.laneStack,
-    ticks: display.anchorTickXsAt(display.canvasWidthPx),
+    ticks: display.anchorTickXs,
     stroke: 'black',
   }).cells.get(ANCHOR_RULE_KEY)
   const { rectPositions } = (rule as Extract<MultiWayCell, { kind: 'glyphs' }>)

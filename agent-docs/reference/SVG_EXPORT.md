@@ -81,9 +81,11 @@ just the throw), and ask what leaves it declining forever:
   wrong chrome rescales every text size.
 - **A track exports at its box height**, empty band included: the figure is what
   the screen shows, and a reader who wants it tight sets the height.
-- A model that lays its cells out at its own width takes the width as a
-  parameter, and the export asks for its cells at `view.width` (the multi-way
-  display's `figureAt`).
+- A model that lays its cells out past its own width exports them as the screen
+  draws them, with only what stops at the canvas edge built again at
+  `view.width` (the multi-way display's bands, `exportCells`). Laying the
+  stack out again at `view.width` moves every lane whose frame was decided at
+  the canvas's.
 - Several palette inputs off one theme share one twin (the alignments display's
   `themedIn`). A view whose layout is sized off its text lays out in the export's
   font family (the dotplot's `axisFontFamily`). A label that would cross its

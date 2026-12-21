@@ -3,6 +3,7 @@ import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import MarkSvgLayer from '@jbrowse/display-kit/MarkSvgLayer'
 import { renderDisplaySvg } from '@jbrowse/display-kit/renderDisplaySvg'
 import { SvgHaloText, TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
+import { sharedBackendKey } from '@jbrowse/render-core/sharedBackendKey'
 import { bandGroundColor, bandInk, bandPalette } from '@jbrowse/synteny-core'
 
 import { offscreenMateColors } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
@@ -16,6 +17,7 @@ import {
 } from './laneSelection.ts'
 import { MORE_LANES_NOTICE_PX } from './laneStack.ts'
 import { KEY_FONT_PX, KEY_LINE_PX } from './legend.ts'
+import { BANDS_KEY } from './multiwayGeometry.ts'
 import { multiwayBlockBand, multiwayBlocks } from './multiwayMarks.ts'
 import { unelectedMarkPaths } from './unelectedMatches.ts'
 
@@ -39,6 +41,23 @@ export async function renderMultiWaySvg(
   return renderDisplaySvg(model, opts, MultiWaySvgBody)
 }
 
+/**
+ * The screen's cells with the bands at the export's width, the view's rather
+ * than the track's, on the export theme's page, which need not be the
+ * session's. `namedCells` holds no outline, which marks a click.
+ */
+export function exportCells(
+  model: MultiWaySyntenyDisplayModel,
+  width: number,
+  page: string,
+) {
+  const cells = new Map(model.namedCells)
+  cells.set(BANDS_KEY, model.bandCellOn(page, width))
+  return new Map(
+    [...cells].map(([key, cell]) => [sharedBackendKey(key), cell] as const),
+  )
+}
+
 function MultiWaySvgBody({
   model,
   canvasWidth,
@@ -57,16 +76,12 @@ function MultiWaySvgBody({
   const { viewMap } = state
   const ink = bandInk().text
   const halo = bandGroundColor()
-  // laid out across the export's width, which is the view's rather than the
-  // track's, with the bands on the export theme's page, which need not be the
-  // session's
-  const figure = model.figureAt(canvasWidth, palette.background.paper)
   // drawn as the screen lays it out, less the key row's band above
   return (
     <g transform={`translate(0 ${-model.svgControlsStrip.height})`}>
       <MarkSvgLayer
         marks={model.markList}
-        regions={figure.cells}
+        regions={exportCells(model, canvasWidth, palette.background.paper)}
         blocks={multiwayBlocks(state)}
         state={state}
         width={canvasWidth}
@@ -98,23 +113,17 @@ function MultiWaySvgBody({
             </SvgHaloText>
           </>
         ) : null}
-        {(model.ticksUnelected
-          ? unelectedMarkPaths(
-              figure.labels.stack,
-              model.geneLabelPx,
-              canvasWidth,
-              viewMap,
-            )
-          : []
-        ).map(({ assemblyName, top, d }) => (
-          <path
-            key={`unelected-${assemblyName}`}
-            data-testid="multiway-unelected-marks"
-            transform={`translate(0 ${top})`}
-            fill={offscreenMateColors(halo).markColor}
-            d={d}
-          />
-        ))}
+        {unelectedMarkPaths(model.unelectedLanes, canvasWidth, viewMap).map(
+          ({ assemblyName, top, d }) => (
+            <path
+              key={`unelected-${assemblyName}`}
+              data-testid="multiway-unelected-marks"
+              transform={`translate(0 ${top})`}
+              fill={offscreenMateColors(halo).markColor}
+              d={d}
+            />
+          ),
+        )}
         {[
           ...(model.noLanesNote ? [model.noLanesNote] : []),
           ...model.unheldGutters.map(({ y, labels }) => ({
@@ -145,21 +154,19 @@ function MultiWaySvgBody({
           width={canvasWidth}
           fontFamily={fontFamily}
         />
-        {model
-          .laneGeneLabels(fontFamily, new Set(), figure.labels)
-          .map(label => (
-            <SvgHaloText
-              key={label.key}
-              x={label.left + viewMap.offset}
-              y={label.top + GENE_LABEL_FONT_PX * TEXT_BASELINE_RATIO}
-              fontSize={GENE_LABEL_FONT_PX}
-              fill={ink}
-              halo={halo}
-              haloWidth={GENE_LABEL_HALO_PX * 2}
-            >
-              {label.text}
-            </SvgHaloText>
-          ))}
+        {model.laneGeneLabels(fontFamily).map(label => (
+          <SvgHaloText
+            key={label.key}
+            x={label.left + viewMap.offset}
+            y={label.top + GENE_LABEL_FONT_PX * TEXT_BASELINE_RATIO}
+            fontSize={GENE_LABEL_FONT_PX}
+            fill={ink}
+            halo={halo}
+            haloWidth={GENE_LABEL_HALO_PX * 2}
+          >
+            {label.text}
+          </SvgHaloText>
+        ))}
         {model.laneTrackTitles.map(title => (
           <SvgHaloText
             key={`layer-${title.key}`}

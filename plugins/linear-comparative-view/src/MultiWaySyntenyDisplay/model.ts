@@ -331,7 +331,6 @@ import type {
   LaneMarkEntries,
   LaneTrackFetchSpec,
   LaneTrackScaleSetting,
-  LaneTrackPlacement,
   LaneTrackSource,
 } from './laneTracks.ts'
 import type {
@@ -453,14 +452,6 @@ interface MultiWayVolatiles {
 }
 
 const NO_GENES: LaneGene[] = []
-
-// the lanes gene labels are placed over, and the width they are culled to
-interface LaneLabelFigure {
-  stack: LaneStack
-  boxNames: ReadonlyMap<string, NamedSpan[]>
-  geneGroups: ReadonlyMap<string, Map<string, string>>
-  width: number
-}
 
 function drawnRect(
   map: LaneMap,
@@ -2255,92 +2246,84 @@ export function stateModelFactory(
         return this.laneTrackFromSequence.map(source => source.template)
       },
     }))
+    .views(self => ({
+      /** #getter */
+      get laneTrackSources(): Map<string, LaneTrackSource>[] {
+        return laneTrackSourcesOf({
+          lanes: self.laneOrder,
+          trackFor: (layer, lane) =>
+            self.namedLaneTracks(
+              self.configuration.laneTracks[layer]!.tracks,
+              self.laneKey(laneGenome(lane)),
+            )[0],
+          templates: self.laneTrackTemplates,
+        })
+      },
+      /**
+       * #getter
+       * `pastCap` flags an entry that skipped a lane past `LANE_TEMPLATE_MAX_BP`
+       */
+      get laneTrackReads() {
+        return laneTrackReadsOf({
+          layers: self.configuration.laneTracks,
+          sources: this.laneTrackSources,
+          windows: self.laneWindows,
+        })
+      },
+      /** #getter */
+      get laneTracksFetchSpecs(): LaneTrackFetchSpec[] {
+        return this.laneTrackReads.specs
+      },
+      /**
+       * #getter
+       * the lanes laid across the canvas and a screen either side; has no
+       * lane genes, so a gene commit re-uploads no ribbon or tick
+       */
+      get laneStack(): LaneStack {
+        const { assemblyManager } = getSession(self)
+        const { anchorSpan } = self
+        const heldAssembly = (assemblyName: string) =>
+          self.holdsAssembly(assemblyName)
+            ? assemblyManager.get(laneGenome(assemblyName))
+            : undefined
+        return laneStackOn(self.anchorStage, {
+          assemblyNames: self.laneOrder,
+          anchorRow: self.anchorRow,
+          groups: [...self.visibleGroups, ...self.anchorlessGroups],
+          rowFrames: self.rowFrames,
+          contigOf: (assemblyName, refName) => {
+            const assembly = heldAssembly(assemblyName)
+            const index = assembly?.refNameToIndex?.get(refName)
+            return index === undefined ? undefined : assembly?.regions?.[index]
+          },
+          contigsKnown: assemblyName =>
+            heldAssembly(assemblyName)?.regions !== undefined,
+          refNameAliasOf: assemblyName => {
+            const assembly = heldAssembly(assemblyName)
+            return (
+              assembly && (refName => assembly.getCanonicalRefName2(refName))
+            )
+          },
+          geometry: self.stackGeometry,
+          pastHalfway: self.laneMotionHalfway,
+          labelOf: assemblyName => self.laneLabel(assemblyName),
+          anchorSpan: anchorSpan && {
+            refName: anchorSpan.refName,
+            start: anchorSpan.start,
+            end: anchorSpan.end,
+          },
+        })
+      },
+    }))
     .views(self => {
       const samePastCap = sameAsLast<boolean[]>()
       return {
-        /** #getter */
-        get laneTrackSources(): Map<string, LaneTrackSource>[] {
-          return laneTrackSourcesOf({
-            lanes: self.laneOrder,
-            trackFor: (layer, lane) =>
-              self.namedLaneTracks(
-                self.configuration.laneTracks[layer]!.tracks,
-                self.laneKey(laneGenome(lane)),
-              )[0],
-            templates: self.laneTrackTemplates,
-          })
-        },
-        /**
-         * #getter
-         * `pastCap` flags an entry that skipped a lane past `LANE_TEMPLATE_MAX_BP`
-         */
-        get laneTrackReads() {
-          return laneTrackReadsOf({
-            layers: self.configuration.laneTracks,
-            sources: this.laneTrackSources,
-            windows: self.laneWindows,
-          })
-        },
         /**
          * #getter
          * the lane tracks that skipped a lane past `LANE_TEMPLATE_MAX_BP`
          */
         get laneTracksPastCap(): boolean[] {
-          return samePastCap(this.laneTrackReads.pastCap)
-        },
-        /** #getter */
-        get laneTracksFetchSpecs(): LaneTrackFetchSpec[] {
-          return this.laneTrackReads.specs
-        },
-        /**
-         * #method
-         * the lanes laid across `width` px; has no lane genes, so a gene commit
-         * re-uploads no ribbon or tick
-         */
-        laneStackAt(width: number): LaneStack {
-          const { assemblyManager } = getSession(self)
-          const { anchorSpan } = self
-          const heldAssembly = (assemblyName: string) =>
-            self.holdsAssembly(assemblyName)
-              ? assemblyManager.get(laneGenome(assemblyName))
-              : undefined
-          return laneStackOn(
-            { ...self.anchorStage, width },
-            {
-              assemblyNames: self.laneOrder,
-              anchorRow: self.anchorRow,
-              groups: [...self.visibleGroups, ...self.anchorlessGroups],
-              rowFrames: self.rowFrames,
-              contigOf: (assemblyName, refName) => {
-                const assembly = heldAssembly(assemblyName)
-                const index = assembly?.refNameToIndex?.get(refName)
-                return index === undefined
-                  ? undefined
-                  : assembly?.regions?.[index]
-              },
-              contigsKnown: assemblyName =>
-                heldAssembly(assemblyName)?.regions !== undefined,
-              refNameAliasOf: assemblyName => {
-                const assembly = heldAssembly(assemblyName)
-                return (
-                  assembly &&
-                  (refName => assembly.getCanonicalRefName2(refName))
-                )
-              },
-              geometry: self.stackGeometry,
-              pastHalfway: self.laneMotionHalfway,
-              labelOf: assemblyName => self.laneLabel(assemblyName),
-              anchorSpan: anchorSpan && {
-                refName: anchorSpan.refName,
-                start: anchorSpan.start,
-                end: anchorSpan.end,
-              },
-            },
-          )
-        },
-        /** #getter */
-        get laneStack(): LaneStack {
-          return this.laneStackAt(self.canvasWidthPx)
+          return samePastCap(self.laneTrackReads.pastCap)
         },
       }
     })
@@ -2639,12 +2622,12 @@ export function stateModelFactory(
     }))
     .views(self => ({
       /**
-       * #method
+       * #getter
        * in the stack's own px
        */
-      ribbonGeometryOf(stack: LaneStack) {
+      get ribbonGeometry() {
         return buildRibbonGeometry({
-          stack,
+          stack: self.laneStack,
           anchorOps: self.featureOps,
           laneLinks: self.pairLinks,
           ribbonColor: self.ribbonColor,
@@ -2657,28 +2640,24 @@ export function stateModelFactory(
           rowsVsAnchor: self.rowsVsAnchor,
         })
       },
-      /** #getter */
-      get ribbonGeometry() {
-        return this.ribbonGeometryOf(self.laneStack)
-      },
     }))
     .views(self => ({
-      /** #method */
-      tickGeometryAt(stack: LaneStack, width: number): TickGeometry {
+      /** #getter */
+      get tickGeometry(): TickGeometry {
         return self.showLaneTicks
           ? buildTickGeometry({
-              stack,
+              stack: self.laneStack,
               tickIntervalBp: self.tickIntervalBp,
-              width,
+              width: self.canvasWidthPx,
               color: bandInk().gridline,
             })
           : { cells: new Map(), layers: [] }
       },
-      /** #getter */
-      get tickGeometry(): TickGeometry {
-        return this.tickGeometryAt(self.laneStack, self.canvasWidthPx)
-      },
-      /** #method */
+      /**
+       * #method
+       * the lanes' bands across `width` px of `page`, which an SVG export
+       * draws at its own width, the view's, on its own theme's page
+       */
       bandCellOn(page: string, width: number): MultiWayCell {
         return {
           kind: 'glyphs',
@@ -2703,34 +2682,30 @@ export function stateModelFactory(
     }))
     .views(self => ({
       /**
-       * #method
+       * #getter
        * px of the anchor's ticks across the displayed regions, over the reach
-       * the anchor's rule draws across `width`
+       * the anchor's rule draws
        */
-      anchorTickXsAt(width: number): number[] {
+      get anchorTickXs(): number[] {
         const step = self.tickIntervalBp
         return self.lgv.initialized && step > 0
           ? axisTickXs(
               self.anchorStage.layout,
               step,
-              stackReach(width),
+              stackReach(self.canvasWidthPx),
               self.renderOriginPx,
             )
           : []
       },
-      /** #method */
-      anchorRuleAt(stack: LaneStack, width: number) {
+      /** #getter */
+      get anchorRule() {
         return self.rowsVsAnchor
           ? buildAnchorRule({
-              stack,
-              ticks: this.anchorTickXsAt(width),
+              stack: self.laneStack,
+              ticks: this.anchorTickXs,
               stroke: bandInk().text,
             })
           : undefined
-      },
-      /** #getter */
-      get anchorRule() {
-        return this.anchorRuleAt(self.laneStack, self.canvasWidthPx)
       },
     }))
     .views(self => {
@@ -2744,12 +2719,9 @@ export function stateModelFactory(
         geneGroups: Map<string, string>
       }
       // a row whose lane, genes and colors are unchanged keeps its cells
-      function laneCellRows(
-        { lanes, glyphHeight }: LaneStack,
-        width: number,
-        previous: LaneCellRow[],
-      ) {
+      function laneCellRows(previous: LaneCellRow[]) {
         const { laneGeneColors, boxColors } = self
+        const { lanes, glyphHeight } = self.laneStack
         const laneGenes = self.laneGenes.held
         const ink = bandInk()
         return lanes.map((lane, row): LaneCellRow => {
@@ -2779,7 +2751,7 @@ export function stateModelFactory(
             lane,
             genes,
             glyphHeight,
-            width,
+            width: self.canvasWidthPx,
             colors,
           })
           return {
@@ -2793,36 +2765,31 @@ export function stateModelFactory(
           }
         })
       }
-      function laneCellMaps(rows: LaneCellRow[]) {
-        const cells = new Map<string, MultiWayCell>()
-        rows.forEach(({ glyphs, boxes }, row) => {
-          cells.set(boxesKey(row), boxes)
-          cells.set(glyphsKey(row), glyphs)
-        })
-        return {
-          cells,
-          boxNames: new Map(
-            rows.map(({ lane, boxNames }) => [lane.assemblyName, boxNames]),
-          ),
-          geneGroups: new Map(
-            rows.map(({ lane, geneGroups }) => [lane.assemblyName, geneGroups]),
-          ),
-        }
-      }
       let held: LaneCellRow[] = []
       return {
         /**
-         * #method
-         * `stack`'s lane cells across `width` px; boxes before glyphs, so an
-         * in-order hit test finds a box over a gene
+         * #getter
+         * boxes before glyphs, so an in-order hit test finds a box over a gene
          */
-        laneCellsAt(stack: LaneStack, width: number) {
-          return laneCellMaps(laneCellRows(stack, width, []))
-        },
-        /** #getter */
         get laneCells() {
-          held = laneCellRows(self.laneStack, self.canvasWidthPx, held)
-          return laneCellMaps(held)
+          held = laneCellRows(held)
+          const cells = new Map<string, MultiWayCell>()
+          held.forEach(({ glyphs, boxes }, row) => {
+            cells.set(boxesKey(row), boxes)
+            cells.set(glyphsKey(row), glyphs)
+          })
+          return {
+            cells,
+            boxNames: new Map(
+              held.map(({ lane, boxNames }) => [lane.assemblyName, boxNames]),
+            ),
+            geneGroups: new Map(
+              held.map(({ lane, geneGroups }) => [
+                lane.assemblyName,
+                geneGroups,
+              ]),
+            ),
+          }
         },
       }
     })
@@ -2911,18 +2878,11 @@ export function stateModelFactory(
       return {
         /**
          * #method
-         * placed in the stack's px, over the lanes as the screen lays them
-         * out unless `figure` lays them out across another width
+         * placed in the stack's px
          */
         laneGeneLabels(
           fontFamily: string | undefined,
           pinnedGroups: ReadonlySet<string> = new Set(),
-          figure: LaneLabelFigure = {
-            stack: self.laneStack,
-            boxNames: self.laneBoxNames,
-            geneGroups: self.laneGeneGroups,
-            width: self.canvasWidthPx,
-          },
         ): PlacedLaneLabel[] {
           if (!self.showGeneLabels) {
             return []
@@ -2942,8 +2902,10 @@ export function stateModelFactory(
             }
           }
           const { labelOf } = memo
-          const { stack, boxNames, geneGroups: groups, width } = figure
-          const { lanes, glyphHeight } = stack
+          const boxNames = self.laneBoxNames
+          const groups = self.laneGeneGroups
+          const width = self.canvasWidthPx
+          const { lanes, glyphHeight } = self.laneStack
           const height = self.scrollContentHeight
           const crowded = self.lanesCrowded
           const anchorName = lanes.find(lane => lane.isAnchor)?.assemblyName
@@ -3309,20 +3271,16 @@ export function stateModelFactory(
     }))
     .views(self => ({
       /**
-       * #method
-       * each payload's region placed in its lane's own frame across `width`
-       * px; a payload whose lane or contig no longer draws is left out
+       * #getter
+       * each payload's region placed on its lane; a payload whose lane or
+       * contig no longer draws is left out
        */
-      laneTrackPlacementsAt(stack: LaneStack) {
+      get laneTrackPlacements() {
         return laneTrackPlacementsOf({
-          lanes: stack.lanes,
+          lanes: self.laneStack.lanes,
           heights: self.laneTrackHeights,
           held: self.laneTrackData.held,
         })
-      },
-      /** #getter */
-      get laneTrackPlacements() {
-        return this.laneTrackPlacementsAt(self.laneStack)
       },
       /**
        * #method
@@ -3484,18 +3442,14 @@ export function stateModelFactory(
               }
             })
       },
-      /** #method */
-      laneTrackCellsOn(placements: LaneTrackPlacement[]) {
+      /** #getter */
+      get laneTrackCells() {
         return laneTrackCellsOf({
-          placements,
+          placements: self.laneTrackPlacements,
           marks: self.laneMarkEntries,
           coloredLayersOf: held => self.coloredLayersOf(held),
           bpPerPxOf: assemblyName => self.laneTrackBpPerPxOf(assemblyName),
         })
-      },
-      /** #getter */
-      get laneTrackCells() {
-        return this.laneTrackCellsOn(self.laneTrackPlacements)
       },
       /** #getter */
       get namedCells(): ReadonlyMap<string, MultiWayCell> {
@@ -3507,39 +3461,6 @@ export function stateModelFactory(
           ...this.laneTrackCells.cells,
           ...self.laneGlyphCells,
         ])
-      },
-      /**
-       * #method
-       * the cells `namedCells` holds and the lanes gene labels are placed
-       * over, laid out across `width` px with the bands on `page`: an
-       * export's, whose canvas is the view's width rather than the track's.
-       * The cells are keyed by `sharedBackendKey` and carry no outline, which
-       * marks a click.
-       */
-      figureAt(width: number, page: string) {
-        const stack = self.laneStackAt(width)
-        const anchorRule = self.anchorRuleAt(stack, width)
-        const lanes = self.laneCellsAt(stack, width)
-        const named = new Map<string, MultiWayCell>([
-          [BANDS_KEY, self.bandCellOn(page, width)],
-          ...self.ribbonGeometryOf(stack).cells,
-          ...self.tickGeometryAt(stack, width).cells,
-          ...(anchorRule ? anchorRule.cells : []),
-          ...this.laneTrackCellsOn(self.laneTrackPlacementsAt(stack)).cells,
-          ...lanes.cells,
-        ])
-        const labels: LaneLabelFigure = {
-          stack,
-          boxNames: lanes.boxNames,
-          geneGroups: lanes.geneGroups,
-          width,
-        }
-        return {
-          cells: new Map(
-            [...named].map(([key, cell]) => [sharedBackendKey(key), cell]),
-          ),
-          labels,
-        }
       },
       /**
        * #getter

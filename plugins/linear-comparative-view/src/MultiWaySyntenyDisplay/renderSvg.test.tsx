@@ -7,11 +7,14 @@ import {
   exportedHeight,
 } from '@jbrowse/display-kit/renderDisplaySvg'
 import { renderViewTracks } from '@jbrowse/plugin-linear-genome-view'
+import { sharedBackendKey } from '@jbrowse/render-core/sharedBackendKey'
 import { bandGroundColor, bandInk, bandPalette } from '@jbrowse/synteny-core'
 import { render } from '@testing-library/react'
-import { when } from 'mobx'
+import { autorun, when } from 'mobx'
 import { renderToString } from 'react-dom/server'
 
+import { BANDS_KEY } from './multiwayGeometry.ts'
+import { exportCells } from './renderSvg.tsx'
 import { REPEAT_NOTICE } from './repeatNotice.ts'
 import {
   createDisplay,
@@ -404,6 +407,67 @@ test("the export's bands span the view's width, not the track's", async () => {
       svg,
     )
   expect(Number(band?.[1])).toBe(width)
+})
+
+// a mate lane's frame is decided at the track's width, so a stack laid out at
+// the view's put every mate lane 2px off the anchor it is read against
+test("the export draws the screen's own cells but for the bands, and neither a click's outline nor a lane in motion", async () => {
+  const display = createDisplay()
+  await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
+  display.setFeatures([
+    new SimpleFeature({
+      uniqueId: 'g1',
+      name: 'g1',
+      refName: 'ctgA',
+      start: 100,
+      end: 200,
+      strand: 1,
+      mate: {
+        assemblyName: 'volvox_random',
+        refName: 'ctgB',
+        start: 100,
+        end: 200,
+      },
+    }),
+  ])
+  await when(() => display.svgReady, { timeout: 5000 })
+  const exported = async () => {
+    const node = await display.renderSvg()
+    return withFreshSvgClipIds(() => renderToString(<svg>{node}</svg>))
+  }
+  display.setLanesFrozen(true)
+  const quiet = await exported()
+
+  const target = display.ribbonGeometry.targets[0]!
+  display.setHoverTarget({
+    label: target.label,
+    feature: target.feature,
+    groupKey: target.groupKey,
+    trackId: 'multiway_track',
+  })
+  display.selectHovered()
+  display.setHoverTarget(undefined)
+  getSession(display).clearSelection()
+  display.setLaneDragPx('volvox_random', 40)
+  expect(display.outlineCells.size).toBeGreaterThan(0)
+  expect(display.laneMaps.size).toBe(1)
+  expect(await exported()).toBe(quiet)
+
+  const dispose = autorun(() => display.renderCells)
+  const cells = exportCells(display, display.lgv.width, 'white')
+  const bands = sharedBackendKey(BANDS_KEY)
+  const outlines = new Set(
+    [...display.outlineCells.keys()].map(key => sharedBackendKey(key)),
+  )
+  expect([...cells.keys()]).toEqual(
+    [...display.renderCells.keys()].filter(key => !outlines.has(key)),
+  )
+  for (const [key, cell] of cells) {
+    if (key !== bands) {
+      expect(cell).toBe(display.renderCells.get(key))
+    }
+  }
+  dispose()
 })
 
 test('the SVG export draws the repeat notice in the band text color behind a warning-colored icon, in the key band it keeps for it', async () => {

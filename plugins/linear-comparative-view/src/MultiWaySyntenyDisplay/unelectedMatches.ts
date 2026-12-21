@@ -234,12 +234,11 @@ export function unelectedMatchAt(
 
 /** each lane's marks as one SVG path, so overlapping marks fill once */
 export function unelectedMarkPaths(
-  stack: LaneStack,
-  geneLabelPx: number,
+  lanes: readonly UnelectedLane[],
   width: number,
   view: LaneMap,
 ) {
-  return unelectedLanesOf(stack, geneLabelPx).flatMap(lane => {
+  return lanes.flatMap(lane => {
     const d = offscreenMateMarks([unelectedStrip(lane, width, view)])
       .flatMap(({ count, xs, widths, strip }) =>
         Array.from(
