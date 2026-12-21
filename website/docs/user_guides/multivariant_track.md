@@ -25,10 +25,9 @@ with the share of samples that have each one.
   track, and keeps that height as you pan. Drag its lower edge to trade height
   with the rows.
 - **Complex records:** a GATK-SV or gnomAD-SV `<CPX>` record lists the pieces it
-  is made of in `INFO/CPX_INTERVALS`. Its bar draws them along the top in their
-  own SV type colors, over the green of a complex event. Hovering lists the
-  pieces, and right-clicking goes to one elsewhere in the genome, such as the
-  source of a dispersed duplication.
+  is made of in `INFO/CPX_INTERVALS`. Hovering lists them, and right-clicking
+  goes to one elsewhere in the genome, such as the source of a dispersed
+  duplication.
 - **Hidden records:** records that do not fit are hidden and counted beside the
   band. Clicking the count grows the band and the track to show them.
 

@@ -27,11 +27,6 @@ import {
 import { autorunOnReadyView } from '@jbrowse/display-kit/displayAutoruns'
 import { facetSettingOf } from '@jbrowse/display-kit/facetConfigSchema'
 import { GROUP_LABEL_HEIGHT } from '@jbrowse/display-kit/groupLabelStyle'
-import {
-  keyWindowsOf,
-  touchesAny,
-  windowsByRegion,
-} from '@jbrowse/display-kit/keyWindows'
 import { fieldHeading } from '@jbrowse/display-kit/sectionsHeading'
 import {
   sameAsLast,
@@ -58,7 +53,6 @@ import { computed } from 'mobx'
 
 import { PHASE_SET_FIELD } from '../shared/getPhasedColor.ts'
 import { resolveSampleName } from '../shared/getSources.ts'
-import { placedParts, withComplexParts } from './complexPartRects.ts'
 import { DEFAULT_VARIANT_DISPLAY_HEIGHT } from './configSchema.ts'
 import { paintFeatureColors } from './paintCells.ts'
 import { mapPayloadRegions } from './payloadRegions.ts'
@@ -85,7 +79,7 @@ import {
 import type { CellDataResult } from '../VariantRPC/executeVariantCellData.ts'
 import type { CellHue, cellColorEncodingOf } from '../shared/cellHue.ts'
 import type { RecordFieldReads } from '../shared/recordFields.ts'
-import type { ProcessedSource, VariantFeatureInfo } from '../shared/types.ts'
+import type { ProcessedSource } from '../shared/types.ts'
 import type { LinearVariantDisplayConfigModel } from './configSchema.ts'
 import type { KeyedVariants } from './keyedVariants.ts'
 import type { RecordCarrierCounter } from './recordCarriers.ts'
@@ -514,7 +508,6 @@ export interface RecordsView {
     start: number
     end: number
     widthPx: number
-    displayedRegionIndex?: number
   }[]
 }
 
@@ -523,7 +516,6 @@ interface RecordsRenderHost
     RecordsSettings,
     Pick<RecordsSettingsHost, 'recordsOnly' | 'drawsGenotypeRows'> {
   cellData: CellDataResult | undefined
-  recordsColorBySvClass: boolean
   regionRecordColors: ReadonlyMap<number, Uint32Array>
   drawnRows: ProcessedSource[]
   view: RecordsView
@@ -760,26 +752,6 @@ export function recordsRenderViews(self: RecordsRenderHost) {
       }
       return out
     },
-    /**
-     * #getter
-     * The fetched records listing parts their boxes can draw, by ID: none
-     * while a picked `encoding.color` paints the records, nor on one packed
-     * row, where a part would cover the records drawn over its own.
-     */
-    get complexRecords(): ReadonlyMap<string, VariantFeatureInfo> {
-      return new Map(
-        self.recordsColorBySvClass && !this.recordsPackCollapsed
-          ? Object.values(self.cellData?.perRegionCellData ?? {}).flatMap(
-              data =>
-                data.featureInfo.flatMap(info =>
-                  info.parts.some(part => part.within)
-                    ? [[info.featureId, info] as const]
-                    : [],
-                ),
-            )
-          : [],
-      )
-    },
   }
 }
 
@@ -790,8 +762,6 @@ export interface RecordsColorScaleHost {
   showRecords: boolean
   recordsColorBySvClass: boolean
   keyedRecords: KeyedVariants
-  /** The classes of the complex records' parts, where the host lays them out. */
-  recordsPartSvTypes?: readonly string[]
 }
 
 /** The records band's key, which the display and a static export install alike. */
@@ -800,16 +770,13 @@ export function recordsColorScaleViews(self: RecordsColorScaleHost) {
     /**
      * #getter
      * The key to the records band's SV classes, the ones its records on
-     * screen hold and the parts of the complex ones, while it colors by them.
+     * screen hold, while it colors by them.
      */
     get recordsColorScales(): ColorScale[] {
       return self.showRecords && self.recordsColorBySvClass
-        ? [
-            svClassScale([
-              ...self.keyedRecords.svTypes,
-              ...(self.recordsPartSvTypes ?? []),
-            ]),
-          ].filter(scale => scale.entries.length > 0)
+        ? [svClassScale(self.keyedRecords.svTypes)].filter(
+            scale => scale.entries.length > 0,
+          )
         : []
     },
   }
@@ -875,18 +842,6 @@ export function recordsLayoutViews(self: RecordsLayoutHost) {
     },
   }
   const band = hostFeatureBand(host)
-  const partsOverBoxes = computed(() => {
-    const laid = band.laidOutDataMap
-    const infos = self.complexRecords
-    return infos.size === 0
-      ? laid
-      : new Map(
-          [...laid].map(([index, data]) => [
-            index,
-            withComplexParts(data, infos, self.view.coarseBpPerPx),
-          ]),
-        )
-  })
   const fullStackHeight = computed(() =>
     maxBottom(band.baseLaidOutDataMap, self.recordsMeasureIds),
   )
@@ -994,25 +949,7 @@ export function recordsLayoutViews(self: RecordsLayoutHost) {
      * last rung a record that does not fit the band hides.
      */
     get recordsLaidOutDataMap(): ReadonlyMap<number, FeatureDataResult> {
-      return partsOverBoxes.get()
-    },
-    /**
-     * #getter
-     * The SV classes of the complex records' parts drawn on screen.
-     */
-    get recordsPartSvTypes(): readonly string[] {
-      const { coarseBpPerPx, settledDynamicBlocks } = self.view
-      const infos = self.complexRecords
-      const windows = windowsByRegion(keyWindowsOf(settledDynamicBlocks))
-      return infos.size === 0
-        ? []
-        : [...band.laidOutDataMap].flatMap(([index, data]) =>
-            placedParts(data, infos, coarseBpPerPx)
-              .filter(({ part }) =>
-                touchesAny(windows.get(index) ?? [], part.start, part.end),
-              )
-              .map(({ part }) => part.svType),
-          )
+      return band.laidOutDataMap
     },
     /**
      * #getter

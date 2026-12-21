@@ -524,7 +524,7 @@ export function variantTrackMenuItems(
 }
 
 // A way to each interval a complex record lists outside its own span, such as
-// the source of a dispersed duplication, which its box cannot draw.
+// the source of a dispersed duplication.
 function complexPartMenuItems(
   self: LinearVariantDisplayModel,
   featureId: string,

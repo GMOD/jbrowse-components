@@ -51,7 +51,7 @@ VCF states no ordered, oriented segment list, so each producer is a table:
 | Producer | What a route is there |
 | --- | --- |
 | a `<DEL>`, `<DUP:TANDEM>` or `<INV>` record | `A C`, `A B B C`, `A B′ C` |
-| GATK-SV `<CPX>` | `CPX_INTERVALS` laid out by `CPX_TYPE`, which needs GATK-SV's published type table; nothing in the tree reads either field |
+| GATK-SV `<CPX>` | `CPX_INTERVALS` laid out by `CPX_TYPE`, which needs GATK-SV's published type table; the variant display reads both for a record's label, hover and menu alone |
 | LINX | derivative chromosome tables (`*.linx.vis_segments.tsv`) |
 | gGnome | a walk's ordered signed node list |
 | hifiasm / Shasta / sawfish | one contig's PAF rows sorted by query offset |

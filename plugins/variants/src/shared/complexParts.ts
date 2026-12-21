@@ -9,8 +9,8 @@ export interface ComplexPart {
   refName: string
   start: number
   end: number
-  // inside the record's own span, so its box can draw it; a dispersed
-  // duplication's source sits elsewhere, on another chromosome even
+  // inside the record's own span; a dispersed duplication's source sits
+  // elsewhere, on another chromosome even
   within: boolean
 }
 
@@ -19,7 +19,10 @@ const PART = /^([A-Za-z]+)_(.+):(\d+)-(\d+)$/
 /**
  * The intervals a GATK-SV or gnomAD-SV complex record lists in
  * `INFO/CPX_INTERVALS`, `DUP_chr19:874127-874388`, in file order. They are what
- * the caller states and say nothing of how the pieces join.
+ * the caller states and say nothing of how the pieces join. The records band
+ * drew them inside the record's box and stopped (2026-12-21): no spec defines
+ * the field, and a dispersed duplication, the commonest kind, has no piece
+ * inside it.
  */
 export function complexPartsOf(feature: Feature): ComplexPart[] {
   const info = feature.get('INFO') as Record<string, unknown> | undefined
