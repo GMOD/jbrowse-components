@@ -189,9 +189,6 @@
     "svgReadyExtraTerminal": 2,
     "waitForDisplaysDone": 1
   },
-  "adr-084-a-view-local-track-config-rides-on-its-track.md": {
-    "viewTrackConfigs": 4
-  },
   "adr-086-freeing-a-session-is-a-driver-operation.md": {
     "finalizeDeath": 1,
     "notifyStopToken": 2,

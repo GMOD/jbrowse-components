@@ -920,7 +920,8 @@ restores natively:
 `levels` is accepted because the view declares it; `tracks` fills it and
 `levelHeights` sizes them, so use `levels` only to author a band's full state.
 `trackSelectorType`, which v2.10–v4.3.0 saved on every view, is accepted and
-dropped.
+dropped. A v4.3.0 read-vs-reference view's `viewTrackConfigs`, here and on the
+dotplot, move onto the tracks that name them.
 
 #### Linear synteny view (multi-way)
 

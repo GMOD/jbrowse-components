@@ -461,12 +461,13 @@ function instanceSlotsOf(source: DisplayEntry) {
 // v4 stored the container's height as `height`, only off its default, and always
 // the lower panel's own, which the arcs band takes with the pileup hidden
 function heightsOf(
-  { height, SNPCoverageDisplay }: DisplayEntry,
-  lowerPanel: DisplayEntry | undefined,
+  { height, PileupDisplay, SNPCoverageDisplay }: DisplayEntry,
   { pileup, readConnections }: DisplayEntry,
 ): DisplayEntry {
   const own = typeof height === 'number' ? { height } : {}
-  const panel = lowerPanel?.heightPreConfig
+  const panel = isObject(PileupDisplay)
+    ? PileupDisplay.heightPreConfig
+    : undefined
   if (
     typeof panel !== 'number' ||
     !isObject(pileup) ||
@@ -513,7 +514,7 @@ export const retiredState: RetiredDisplayState = {
     )
     return {
       ...slots,
-      ...heightsOf(instance, subNode, slots),
+      ...heightsOf(instance, slots),
       ...(isObject(filter) ? { filter: predicatesOfFilterObject(filter) } : {}),
     }
   },

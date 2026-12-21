@@ -11,10 +11,6 @@ Accepted (2026-09-18). Makes the core fix
 [ADR-120](adr-120-one-json-schema-for-config-and-session-spec.md) named. Amended
 by ADR-257.
 
-A value the display a track opens on refuses, and one behind it takes, is named
-on the console: the setting would otherwise change nothing in silence. A display
-without the setting still goes unmentioned.
-
 ## Context
 
 `collectDisplayOverrides` sent a `displayDefaults` key to every display of the
@@ -89,4 +85,6 @@ display declares is reported by its whole path, and a channel (`writes:
 - **A warning when a key reaches some displays and not others.** A display
   skips a key because it has no such setting (`height` never reaches a
   chord), which is normal config; ggplot drops an inherited aesthetic a geom
-  does not use the same way.
+  does not use the same way. The router does warn where the display the track
+  opens on has the setting and refuses the value, and one behind it takes it,
+  since nothing on screen changes.

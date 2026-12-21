@@ -748,11 +748,11 @@ describe('the schema', () => {
       sessionDisplay({
         type: 'LinearAlignmentsDisplay',
         configuration: 'sample_bam-LinearAlignmentsDisplay',
-        height: 250,
+        facet: 'strand',
       }),
     )
     expect(error?.where).toBe(
-      'defaultSession.views[0].tracks[0].displays[0].height',
+      'defaultSession.views[0].tracks[0].displays[0].facet',
     )
     expect(error?.message).toContain('config slot, not a display property')
   })
@@ -837,7 +837,9 @@ describe('the schema', () => {
               {
                 type: 'AlignmentsTrack',
                 configuration: 'sample_bam',
-                displays: [{ type: 'LinearAlignmentsDisplay', height: 1 }],
+                displays: [
+                  { type: 'LinearAlignmentsDisplay', facet: 'strand' },
+                ],
               },
             ],
           },
@@ -845,7 +847,7 @@ describe('the schema', () => {
       },
     ]
     expect(whereOf(config)).toEqual([
-      'defaultSession.views[0].views[0].tracks[0].displays[0].height',
+      'defaultSession.views[0].views[0].tracks[0].displays[0].facet',
     ])
   })
 
