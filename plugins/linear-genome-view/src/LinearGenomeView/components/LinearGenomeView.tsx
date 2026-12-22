@@ -7,7 +7,6 @@ import LinearGenomeViewContainer from './LinearGenomeViewContainer.tsx'
 
 import type { LinearGenomeViewModel } from '../index.ts'
 
-// lazies
 const ImportForm = lazy(() => import('./ImportForm.tsx'))
 const SearchResultsDialog = lazy(() => import('./SearchResultsDialog.tsx'))
 

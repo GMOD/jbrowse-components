@@ -13,8 +13,6 @@ interface AnchorPosition {
   offsetX: number
   clientX: number
   clientY: number
-  // true = a click (show click menu), false = a drag-selection (show range
-  // menu). Always set at construction, so it's never optional.
   isClick: boolean
 }
 
@@ -27,8 +25,6 @@ export function useRangeSelect(
   const [currentX, setCurrentX] = useState<number>()
   const [startedOnRefLabel, setStartedOnRefLabel] = useState(false)
 
-  // clientX and clientY used for anchorPosition for menu
-  // offsetX used for calculations about width of selection
   const [anchorPosition, setAnchorPosition] = useState<AnchorPosition>()
   const [guideX, setGuideX] = useState<number>()
   const mouseDragging = startX !== undefined && anchorPosition === undefined
@@ -43,9 +39,7 @@ export function useRangeSelect(
   useWindowDrag(ref, mouseDragging ? startX : undefined, {
     onMove: setCurrentX,
     onEnd: ({ startX, endX, isClick, clientX, clientY }) => {
-      // A click on a scalebar refName label belongs to the label's own menu.
-      // Drop the hover guide too: that menu covers it, and nothing else clears
-      // it once the menu closes
+      // drop the hover guide too: nothing else clears it once the label menu closes
       if (isClick && startedOnRefLabel) {
         setStartX(undefined)
         setCurrentX(undefined)
@@ -78,8 +72,6 @@ export function useRangeSelect(
     ) {
       return
     }
-    // a press with the refName menu already open reopens it on the label under
-    // the pointer; same stranded-guide reasoning as the mouseup path above
     if (model.isScalebarRefNameMenuOpen) {
       setGuideX(undefined)
       return
@@ -87,8 +79,6 @@ export function useRangeSelect(
 
     event.preventDefault()
     event.stopPropagation()
-    // clear any leftover menu/selection so a fresh drag isn't blocked by a
-    // stale anchorPosition keeping mouseDragging false
     setAnchorPosition(undefined)
     setStartedOnRefLabel(isOnScalebarRefLabel(event.target))
     const relativeX = getRelativeX(event, ref.current)
@@ -97,7 +87,6 @@ export function useRangeSelect(
   }
 
   function mouseMove(event: React.MouseEvent<HTMLDivElement>) {
-    // Keep the rubberband visible while a drag-selection menu is open
     if (anchorPosition?.isClick === false || isFromPortal(event)) {
       return
     }
@@ -113,8 +102,6 @@ export function useRangeSelect(
 
   const isClick = anchorPosition?.isClick
 
-  // rubberband geometry only exists while a drag is in progress (startX set);
-  // grouped so a single truthiness check narrows all fields for RubberbandSpan
   let rubberband:
     | undefined
     | {

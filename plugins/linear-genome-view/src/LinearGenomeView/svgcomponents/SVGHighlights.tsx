@@ -7,17 +7,7 @@ import { getHighlightColor, highlightKey } from '../components/util.ts'
 import type { BandGap } from '../components/SVGHighlightBand.tsx'
 import type { LinearGenomeViewModel } from '../index.ts'
 
-// The view's highlights drawn as full-height bands over the tracks area, with
-// an optional label at the top.
-//
-// Deliberately NOT an observer, and that is the whole of what keeps a live
-// figure coherent. `useViewSvgFigure` freezes a figure by memoizing it against
-// its snapshot, which stops a parent render from advancing the drawing — but a
-// `memo` cannot stop an observer inside it from re-rendering itself, and an
-// observer here reads `getHighlightCoords`, i.e. `offsetPx`. A pan then slid the
-// bands across track bodies that were still drawn where the snapshot left them.
-// The file export renders the whole document in one synchronous pass, so it
-// never needed the subscription either.
+// Deliberately NOT an observer: one would slide the bands across a frozen live figure.
 export default function SVGHighlights({
   model,
   height,

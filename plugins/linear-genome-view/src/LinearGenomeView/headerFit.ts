@@ -1,32 +1,13 @@
-// Widths measured against a built jbrowse-web at the default theme and root
-// font size — `products/jbrowse-web/browser-tests/probe-lgv-header-fit.ts`
-// prints the row piece by piece. It spends 601px on everything that is not the
-// search box (48 track selector, 119 scroll-zoom checkbox, 156 pan buttons, 50 bp
-// readout, 196 zoom controls, 32 of flex gap). What the box itself asks for is
-// the caller's, because it follows the locstring rather than being a constant.
+// measured by products/jbrowse-web/browser-tests/probe-lgv-header-fit.ts
 const ROW_WITHOUT_SEARCH_PX = 601
 
-// The one piece of the row that comes and goes on its own. A text search that
-// lands on a feature raises it — the same flow that was just using the search
-// box this whole table exists to protect — so its width is taken off the top
-// rather than left for the search box to absorb.
 const CLEAR_HIGHLIGHT_PX = 35
 
-// A stacked row has no title bar, so its menu button sits in this row: a 32px
-// icon button and its flex gap.
 const ROW_MENU_PX = 36
 
-// A touch device drops the scroll-zoom toggle, which has no wheel to
-// govern, and the pan buttons, which a swipe replaces: 119 + 156, and the flex
-// gaps of the three items.
 const TOUCH_ABSENT_PX = 287
 const TOUCH_ABSENT = new Set(['panButtonSpacing', 'scrollZoomLabel'])
 
-// What the header gives up as its window narrows, cheapest first, with the
-// pixels each one frees. Whitespace goes before words, words before a redundant
-// control, and that before a readout. The search box is not on the list: it is
-// the one control in the row with no equivalent anywhere else in the view, so
-// everything else exists to keep it on screen.
 const SHEDDABLE = [
   ['trackSelectorIndent', 16],
   ['panButtonSpacing', 100],
@@ -38,23 +19,7 @@ const SHEDDABLE = [
 export type HeaderFit = Record<(typeof SHEDDABLE)[number][0], boolean>
 
 /**
- * Which of the header bar's optional pieces a header `width` px wide still has
- * room for, given what the search box is asking for — `searchBoxWidth`, margins
- * included — and whether the clear-highlights and row-menu buttons are in it.
- * An unmeasured width — the first render, before the ResizeObserver has
- * reported — keeps all of them, so the common wide case paints its final form
- * immediately rather than flashing the compact one.
- *
- * `searchBoxPx` is the box's ask and not its floor, because the two differ by
- * the locstring — 189px empty, 194 at `ctgA:1..20,000`, 284 at
- * `chr22:10,510,000..10,610,000`. Shedding against the floor is what left
- * flexbox squeezing the box this whole table exists to protect: against the
- * floor the probe read 184px of an asked 210 at an 800px window and 186 at 600.
- *
- * The fully shed row costs 243px, so under `243 + searchBoxPx` the row overflows
- * whatever it gives up and the box shrinks like any flex item. That is a floor,
- * not a cliff: it shrinks from what it asked for rather than from the 101px the
- * unshed row used to leave it.
+ * an unmeasured width keeps every piece
  */
 export function headerFit({
   width,

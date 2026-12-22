@@ -17,8 +17,6 @@ import type { LinearGenomeViewModel } from '../index.ts'
 import type { HeaderLayout, LgvSvgChromeView } from './util.ts'
 import type { ReactNode } from 'react'
 
-// "you are here" cytoband overview rendered above the ruler. Self-contained so
-// the overview-layout work only runs when cytobands are actually shown.
 export function CytobandOverview({
   model,
   y,
@@ -33,8 +31,6 @@ export function CytobandOverview({
     minimumBlockWidth,
   })
   const block = calculateDynamicBlocks(overview).contentBlocks[0]
-  // same span the polygon below draws its top edge from, so the rectangle and
-  // the trapezoid under it always cover the same regions
   const span = getOverviewRegionPxSpan({
     overview,
     bpPerPx,
@@ -66,8 +62,6 @@ export function CytobandOverview({
   ) : null
 }
 
-// `cytobands` draws the overview at the y it is given, and its presence is
-// what `layout` reserved the overview's rows for
 export default function SVGHeader({
   model,
   fontSize,
@@ -83,7 +77,6 @@ export default function SVGHeader({
 }) {
   const palette = usePalette()
   const fill = stripAlpha(palette.text.primary)
-  // nothing on screen to label: no assembly name, scalebar or ruler
   if (!model.hasVisibleContent) {
     return null
   }

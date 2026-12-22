@@ -13,9 +13,6 @@ const useStyles = makeStyles()({
   },
 })
 
-// The chrome shared by the sequence-search mode panels: the fixed-width column
-// their fields lay out in, plus SubmitForm's Cancel/Submit footer. Each panel
-// still owns its own fields and its own submit, so this is only the frame.
 const SearchPanelForm = observer(function SearchPanelForm({
   onSubmit,
   handleClose,

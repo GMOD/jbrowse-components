@@ -12,10 +12,6 @@ import { getTrackOrderSubMenu } from './trackLabelMenuItems.ts'
 import type { BaseTrackModel } from '@jbrowse/core/pluggableElementTypes/models'
 import type { MenuItem } from '@jbrowse/core/ui'
 
-// IconButton's default 5px padding made this the tallest thing in the label
-// (27px), so it, not the text or the other controls, set the label height and
-// hence the offset the track body gets. 3px trims the label to 23px while
-// keeping a hit area past the 17px icon; 2px reads as too compact.
 const useStyles = makeStyles()({
   menuButton: {
     padding: 3,

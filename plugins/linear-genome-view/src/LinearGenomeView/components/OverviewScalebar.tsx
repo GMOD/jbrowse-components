@@ -44,14 +44,10 @@ const useStyles = makeStyles()(theme => ({
     top: 0,
     left: 0,
     height: HEADER_OVERVIEW_HEIGHT,
-    // clip rather than hidden so this never becomes a scroll container (see
-    // Scalebar)
+    // clip, not hidden: never a scroll container
     overflow: 'clip',
   },
-  // cytoband strip keeps a fixed light backdrop in both light/dark mode: the
-  // Giemsa greyscale runs to pure black (gpos100/gvar), which would vanish on
-  // the dark theme's background.default. UCSC/IGV likewise draw the ideogram on
-  // a fixed white strip.
+  // fixed light backdrop in both themes: the Giemsa greys run to black
   scalebarContigCytoband: {
     backgroundColor: theme.palette.common.white,
   },
@@ -72,10 +68,7 @@ const useStyles = makeStyles()(theme => ({
     color: theme.palette.text.primary,
     pointerEvents: 'none',
     zIndex: 100,
-    // clip, not hidden: transform is patched per zoom frame, and clip keeps this
-    // out of the scroll-container path. ellipsis renders identically under clip
-    // (verified pixel-for-pixel), since text-overflow applies at any non-visible
-    // overflow
+    // clip, not hidden: never a scroll container
     overflow: 'clip',
     whiteSpace: 'nowrap',
     textOverflow: 'ellipsis',
@@ -90,9 +83,6 @@ const useStyles = makeStyles()(theme => ({
     left: 0,
   },
   overview: {
-    // the band the "you are here" trapezoid is drawn over, and the box the
-    // controls row sits in — a minimum so the row can outgrow it, since the
-    // svg above is absolutely positioned and does not hold it open
     minHeight: HEADER_BAR_HEIGHT,
     position: 'relative',
   },
@@ -144,8 +134,7 @@ const OverviewBox = observer(function OverviewBox({
         {showRefName ? (
           <Typography
             style={{
-              // fixed dark: this label overlays the always-white cytoband strip,
-              // so text.primary (white in dark mode) would be invisible
+              // fixed dark: the cytoband strip is always white
               color: theme.palette.common.black,
               transform: `translateX(${block.offsetPx + 3}px)`,
             }}
@@ -254,7 +243,6 @@ const OverviewScalebarContent = observer(function OverviewScalebarContent({
   const { overviewLayout: overview, overviewBlocks } = model
 
   const showRefName = showRefNameLabels(overviewBlocks, getBlockRefName)
-  // with one refName on show, its color tells nothing apart
   const showColorRule =
     new Set(overviewBlocks.map(getBlockRefName).filter(Boolean)).size > 1
 

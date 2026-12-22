@@ -16,8 +16,6 @@ import { observer } from 'mobx-react'
 
 import type { SearchPickerRow, SearchPickerState } from '../model.ts'
 
-// past this many rows a list is easier to narrow than to read; gene names
-// sort too irregularly (scn1ab, HOXA10-AS) for an order to stand in for it
 const FILTER_AT = 8
 
 export function filterRows(rows: SearchPickerRow[], text: string) {

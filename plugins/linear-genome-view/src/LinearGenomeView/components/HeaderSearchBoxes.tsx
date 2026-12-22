@@ -18,8 +18,6 @@ const useStyles = makeStyles()(theme => ({
     alignItems: 'center',
     gap: theme.spacing(0.5),
     flexGrow: 1,
-    // else the box's own width is the least the group takes, and it wraps
-    // before it shrinks
     minWidth: 0,
     maxWidth: 'max-content',
   },
@@ -30,11 +28,6 @@ const boxStyle = { margin: 0, minWidth: MIN_BOX_WIDTH }
 const TEXT_SIZE = 12
 const GAPS = 12
 
-// One row's locate control in a header that stacks several linear genome views:
-// the row's name, the compact search box, then the span on screen. The
-// comparative view and the breakpoint split view each draw one per row, and each
-// carried a character-identical copy of it — the same plugin-to-plugin import
-// (`SearchBox`) both were already making, one file further down.
 const HeaderSearchBoxes = observer(function HeaderSearchBoxes({
   view,
   label,
@@ -44,8 +37,6 @@ const HeaderSearchBoxes = observer(function HeaderSearchBoxes({
 }) {
   const { classes } = useStyles()
   const span = view.coarseTotalBpDisplayStr
-  // what the row needs with its box at its narrowest, so the boxes of a header
-  // short of room shrink that far before one moves to a second line
   const flexBasis =
     measureText(label, TEXT_SIZE) +
     MIN_BOX_WIDTH +

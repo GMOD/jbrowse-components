@@ -4,8 +4,6 @@ import { pxToBp } from '@jbrowse/core/util/Base1DUtils'
 import type { Assembly, Cytoband } from '@jbrowse/core/assemblyManager/assembly'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 
-// getHighlightColor/highlightKey live in core so the dotplot highlight bands can
-// share the exact same color and React-key semantics
 export { getHighlightColor, highlightKey } from '@jbrowse/core/util/highlights'
 
 export const scalebarRefLabelProps = { 'data-scalebar-ref-label': '' }
@@ -22,12 +20,6 @@ export const elidedBlockStyles = {
     'repeating-linear-gradient(90deg, transparent, transparent 1px, rgba(255,255,255,.5) 1px, rgba(255,255,255,.5) 3px)',
 } as const
 
-// The absolute-fill overlays (Gridlines, PaddingBlocks, ZoomTransform) are
-// deliberately NOT consolidated onto a shared `position:absolute; inset:0`:
-// they leave top/left unset so the box takes its static position, and pinning
-// those to 0 moves the layer. On the inline-level Gridlines <svg> that shifted
-// every tick off the canvas's grid (caught by the bsv-hg19-pileup snapshot).
-
 export function cytobandsFor(assembly: Assembly | undefined, refName: string) {
   return assembly?.cytobandsByRefName.get(refName) ?? []
 }
@@ -37,15 +29,7 @@ export function cytobandAt(bands: readonly Cytoband[], coord0: number) {
 }
 
 /**
- * The bp under a pixel of the overview strip. The strip spans the whole view,
- * but the overview *layout* is laid out in the pixels after the chromosome-name
- * gutter (cytobandOffset), so a press or hover on that gutter sits left of the
- * layout's own origin. `pxToBp` extrapolates there rather than refusing, and
- * every overview reader took it at face value: the hover and rubberband labels
- * read out an impossible "ctgA:-12,345,678", and a click did nothing at all,
- * silently, because `centerAt` cannot resolve a coordinate that is in no region.
- * Clamping into the layout's own span makes all three name the genome's start,
- * which is what the gutter is adjacent to.
+ * clamped: a press on the chromosome-name gutter would extrapolate before the genome
  */
 export function overviewPxToBp(
   overview: ViewLayout,

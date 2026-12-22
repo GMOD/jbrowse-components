@@ -16,15 +16,10 @@ export default function SVGGridlines({
 }) {
   const { width } = model
   const palette = usePalette()
-  // share the on-screen gridline colors; getStrokeProps splits the rgba alpha
-  // into strokeOpacity so the exported SVG stays renderer-safe
   const minorProps = getStrokeProps(palette.gridlineMinor)
   const majorProps = getStrokeProps(palette.gridlineMajor)
   const { major, minor } = gridlineTickXs(model)
 
-  // gridlineTicks spans the whole staticBlocks frame, which overhangs the
-  // viewport on both sides, so clip to the view width rather than letting ticks
-  // bleed into the export margin
   return (
     <SvgClipRect
       id={`gridline-clip-${svgNodeId(model)}`}

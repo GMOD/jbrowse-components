@@ -12,8 +12,6 @@ export interface BandGap {
   height: number
 }
 
-// The stretches of a band `height` tall left once the sorted, disjoint `gaps`
-// are cut out of it.
 export function spansAround(gaps: BandGap[], height: number) {
   const edges = [0, ...gaps.flatMap(g => [g.top, g.top + g.height]), height]
   return edges.flatMap((top, i) => {
@@ -24,11 +22,6 @@ export function spansAround(gaps: BandGap[], height: number) {
   })
 }
 
-// One full-height SVG highlight band with an optional label at the top,
-// mirroring the on-screen HighlightBand div: a label wider than its band runs
-// past the band's right edge, and the band leaves out `gaps`, the tracks that
-// do not draw in genomic coordinates. The label prints over the first track's
-// own label, so it carries the paper halo an overlapping track label does.
 export default function SVGHighlightBand({
   coords,
   height,

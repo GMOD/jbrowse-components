@@ -20,8 +20,6 @@ const MotifListPanel = observer(function MotifListPanel({
   const [searchReverse, setSearchReverse] = useState(true)
 
   const { motifs, errors } = parseMotifList(text)
-  // strand choice only means something for motifs that read differently on the
-  // two strands; most restriction sites are palindromes, which always match both
   const hasStrandedMotif = motifs.some(m => !isPalindromic(m.site))
   const strandValid = !hasStrandedMotif || searchForward || searchReverse
   const canSubmit = motifs.length > 0 && errors.length === 0 && strandValid

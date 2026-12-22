@@ -13,10 +13,7 @@ import { HEADER_BAR_HEIGHT } from '../consts.ts'
 import type { LinearGenomeViewModel } from '../index.ts'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 
-// Fill/stroke are theme-derived and zoom-invariant, so they live in a static
-// class computed once per theme (makeStyles memoizes) — an on-screen zoom frame
-// then does zero color parsing. SVG export can't carry a CSS class, so that path
-// serializes explicit fill/stroke attributes instead (see `exportSvg` below).
+// SVG export cannot carry a CSS class, so it serializes fill/stroke attributes
 const FILL_OPACITY = 0.3
 const STROKE_OPACITY = 0.8
 
@@ -28,10 +25,7 @@ const useStyles = makeStyles()(theme => ({
 }))
 
 /**
- * The "you are here" connector: a trapezoid joining the visible region's extent
- * in the overview (top edge) to that same extent in the main view (bottom
- * edge). Both edges come from one pixel extent, so they always describe the
- * same regions — including elided ones.
+ * The "you are here" connector between the overview and the main view.
  *
  * @param overviewOffsetPx - pixels the overview is shifted right of the main
  * view's origin. In the interactive view the overview clears the chromosome-
@@ -58,10 +52,6 @@ const OverviewScalebarPolygon = observer(function OverviewScalebarPolygon({
     return null
   }
 
-  // the main view and overview lay out the same regions from cumulative-bp 0,
-  // so a main-view pixel maps to the (more zoomed-out) overview by the bpPerPx
-  // ratio; the bottom edge is the same extent in main-view space, shifted by
-  // the scroll offset
   const top = transformPxSpan(
     extent,
     bpPerPx / overview.bpPerPx,

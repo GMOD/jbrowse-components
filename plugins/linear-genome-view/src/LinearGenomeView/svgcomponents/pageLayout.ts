@@ -33,12 +33,6 @@ interface PageLayoutView {
   unpinnedTracks: PageTrack[]
 }
 
-/**
- * What a page export is solved against: the exported view, for its session,
- * the linear genome views it stacks top to bottom, sharing one plot width,
- * the width of any key it draws beside the tracks' own, and a wait for data
- * that key reads which the tracks' own readiness does not cover.
- */
 export interface PageLayoutSubject {
   node: IAnyStateTreeNode
   views: PageLayoutView[]
@@ -61,13 +55,6 @@ function isSvgExportable<T extends object>(
   return 'svgReady' in display && 'error' in display
 }
 
-/**
- * The px an export keeps clear around its tracks. A figure sized for a page
- * keeps a thin edge, where one sized in px keeps `exportMargin` on every side.
- * The left margin also holds whatever part of a y axis the track-label gutter
- * `labelGutter` does not: an exported left axis stands its spine on the
- * plot's edge and grows its gutter out over the label gutter, then the margin.
- */
 export function exportMargins(
   displays: SvgExportTrack['displays'],
   forPage: boolean,
@@ -85,12 +72,6 @@ export function exportMargins(
   }
 }
 
-/**
- * The px a page export of `subject` spends beside its plot, as the tracks
- * stand now: its margins, track-label gutter and legend gutter, each key
- * measured at the height the export draws it. The legend lists what is
- * loaded, so a relayout can move it.
- */
 function exportChromeWidth(subject: PageLayoutSubject, opts: ExportSvgOptions) {
   const { fontSize, textHeight, trackLabels } = lgvSvgLayoutOptions(opts)
   const session = getSession(subject.node)
@@ -142,11 +123,6 @@ function sizedPage(
   }
 }
 
-/**
- * How an export with a `pageWidth` lays `subject` out: the plot's px, the
- * scale the page draws the document at, and the px its rasters need.
- * Undefined for an export with no page width.
- */
 export function pageLayout(subject: PageLayoutSubject, opts: ExportSvgOptions) {
   const pageWidth = parsePhysicalWidth(opts.pageWidth ?? '')
   return pageWidth ? sizedPage(subject, opts, pageWidth) : undefined
@@ -172,16 +148,6 @@ async function solvedPage(subject: PageLayoutSubject, opts: ExportSvgOptions) {
   return page
 }
 
-/**
- * Lays `subject` out at its page's plot width and returns the page, undefined
- * for an export with no page width, which it leaves as it is. The page is
- * solved once the tracks have loaded, since a y axis and a key exist only
- * then, and again once they have reloaded at that width and `afterLayout` has
- * resolved: the refetch can move a key, an axis or a track's height, and the
- * page scales whatever document results to its physical width, text and
- * all. Where the chrome moved, the views are laid out once more. Throws for a
- * page too narrow for its text, and for an abort before a layout.
- */
 export async function settledPageLayout(
   subject: PageLayoutSubject,
   opts: ExportSvgOptions,
@@ -218,10 +184,6 @@ interface ViewStack {
   }[]
 }
 
-/**
- * The layout of a view that stacks linear genome views on one shared width,
- * relaid as a window that wide would.
- */
 export function stackLayout(stack: ViewStack): ExportLayout {
   return {
     width: () =>
@@ -248,10 +210,8 @@ async function renderLaidOut(
   opts.signal?.throwIfAborted()
   const width = layout.width()
   let laidOutAt = width
-  // The on-screen tracks redraw at the export's width until it ends. A
-  // hidden copy of the view would keep them still, but it needs a session
-  // slot that autosave and undo skip, and new ids for the view, its tracks
-  // and displays, since widgets find them by id.
+  // on-screen tracks redraw at the export width until it ends; a hidden view copy
+  // would break autosave, undo and widgets
   const layOutAt = (next: number) => {
     if (next !== laidOutAt) {
       laidOutAt = next
@@ -276,11 +236,7 @@ async function renderLaidOut(
 }
 
 /**
- * Renders `subject` laid out for the export, at its page's plot width or at
- * `viewWidth` when either is given, and puts the screen width back after.
- * Exports run one at a time, the dotplot's included, so the width each one
- * restores is the screen's. An aborted export rejects at once and frees the
- * queue, leaving any render it started to finish detached, unsaved.
+ * exports run one at a time, so the width each restores is the screen's
  */
 export function exportLaidOut(
   subject: PageLayoutSubject,

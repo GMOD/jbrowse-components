@@ -90,9 +90,7 @@ const MultiLevelRubberband = observer(function MultiLevelRubberband({
         ref={ref}
         onMouseDown={mouseDown}
         onMouseMove={mouseMove}
-        // Leave, not out: mouseout bubbles up from every child, so moving across
-        // the ControlComponent's own children fired it and flickered the guide.
-        // Matches Rubberband/OverviewRubberband.
+        // mouseleave: mouseout bubbles from children and flickers the guide
         onMouseLeave={mouseOut}
       >
         {ControlComponent}
@@ -101,8 +99,6 @@ const MultiLevelRubberband = observer(function MultiLevelRubberband({
   )
 })
 
-// one row per rubberband level, in level order. values repeat across levels
-// whenever the assemblies line up, so the index is the only stable key
 const PerLevelRows = observer(function PerLevelRows({
   rows,
 }: {

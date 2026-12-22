@@ -16,13 +16,6 @@ import type { LgvSvgChromeView, SvgTrackRow } from './util.ts'
 import type { ThemeOptions } from '@mui/material'
 import type { ReactNode } from 'react'
 
-/**
- * One LGV's whole export document around its rendered rows: the header
- * (assembly name, scalebar, ruler), the label gutter, the track boxes, the
- * legend gutter and the highlight layer, laid out over `view`. `cytobands`
- * draws the overview at the y it is given, `highlights` inside the highlight
- * layer's clip.
- */
 export function lgvSvgDocument({
   view,
   rows,
@@ -82,10 +75,6 @@ export function lgvSvgDocument({
           view={view}
           rows={rows}
           highlights={highlights}
-          // the standalone export is the one with room above the tracks, so
-          // its header is the full one: cytoband overview and total-bp
-          // scalebar as well as the assembly name and ruler. `tracksTop` is
-          // the height getHeaderLayout gave it.
           header={
             <SVGHeader
               model={view}

@@ -31,13 +31,7 @@ import { fetchSequence } from './fetchSequence.ts'
 import type { Region } from '@jbrowse/core/util'
 import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 
-// Guard on the requested span, before fetching, so a whole-chromosome request
-// (easy to trigger now that features/regions can open this) never round-trips
-// megabases just to be display-blocked. Above the display limit the sequence is
-// still downloadable; above the fetch limit it is refused outright.
-//
-// The display limit is in FASTA characters, not bp — it caps what goes into the
-// textarea, which is the formatted output including headers and line breaks.
+// the display limit is in FASTA characters (the textarea output), not bp
 const MAX_DISPLAY_CHARS = 1_000_000
 const MAX_FETCH_BP = 10_000_000
 
@@ -76,9 +70,6 @@ const GetSequenceDialog = observer(function GetSequenceDialog({
           'fetchSequence',
           regions.map(r => `${r.refName}:${r.start}-${r.end}`),
         ] as const),
-    // a selection this dialog will happily take is a whole chromosome of
-    // sequence, so both handles are forwarded: closing the dialog stops the
-    // read rather than leaving the worker on it, and the wait is named
     async (_name, _locs, signal, statusCallback) => {
       if (regions.length === 0) {
         throw new Error('Selected region is out of bounds')
@@ -87,8 +78,7 @@ const GetSequenceDialog = observer(function GetSequenceDialog({
         signal,
         statusCallback,
       })
-      // validate here (in the async path) so a length mismatch surfaces via the
-      // dialog's own ErrorBanner rather than throwing during render
+      // validate in the async path so a mismatch reaches ErrorBanner, not a render throw
       return chunks.map(chunk => {
         const seq = chunk.get('seq') as string
         const start = chunk.get('start') + 1
@@ -116,9 +106,6 @@ const GetSequenceDialog = observer(function GetSequenceDialog({
   const sequence = formatSeqFasta(entries)
   const plainSequence = entries.map(e => e.seq).join('\n')
   const sequenceTooLarge = sequence.length > MAX_DISPLAY_CHARS
-  // What the textarea says instead of a sequence. `tooLargeToFetch` disables the
-  // fetch, so without this branch it left an empty box with no loading state, no
-  // error and no explanation — and a Download FASTA button that wrote 0 bytes.
   const notice = tooLargeToFetch
     ? `Selected region is ${toLocale(totalBp)}bp, over the ${toLocale(
         MAX_FETCH_BP,
@@ -211,8 +198,6 @@ const GetSequenceDialog = observer(function GetSequenceDialog({
               'jbrowse_ref_seq.fa',
             )
           }}
-          // `!sequence` covers every path with nothing to write: still loading,
-          // errored, and the over-fetch-limit refusal
           disabled={!sequence}
           color="primary"
           startIcon={<GetAppIcon />}

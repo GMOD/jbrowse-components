@@ -14,12 +14,6 @@ function moleculeKind(molecule: string) {
   return noun === 'mitochondrion' ? 'mitochondria' : `${noun}s`
 }
 
-/**
- * The kinds of molecule the whole genome comprises, in assembly order, where
- * it is all assembled molecules and they are more than chromosomes:
- * `chromosomes, plasmids` for a bacterium, `chromosomes, mitochondria` for a
- * mammal.
- */
 function wholeGenomeMolecules(assembly: WholeGenomeAssembly) {
   const sequences = assembly.wholeGenomeRegions.map(({ refName }) =>
     assembly.sequenceRoles?.get(refName),
@@ -35,10 +29,6 @@ function wholeGenomeMolecules(assembly: WholeGenomeAssembly) {
     : undefined
 }
 
-/**
- * What the action showing an assembly's whole genome says, naming what the
- * whole genome comprises where the assembly states more than chromosomes.
- */
 export function showWholeGenomeLabel(
   assembly: WholeGenomeAssembly | undefined,
 ) {
@@ -46,10 +36,6 @@ export function showWholeGenomeLabel(
   return molecules ? `Show whole genome (${molecules})` : 'Show whole genome'
 }
 
-/**
- * The rows that show every region of an assembly whose whole genome leaves
- * regions out; none otherwise.
- */
 export function everyRegionMenuItems(
   assembly: WholeGenomeAssembly | undefined,
   showEveryRegion: () => void,

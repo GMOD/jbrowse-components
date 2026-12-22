@@ -4,9 +4,6 @@ import { observer } from 'mobx-react'
 
 import type { LinearGenomeViewModel } from '../model.ts'
 
-// A genomic interval a connected widget is hovering, drawn as a crosshair over
-// the LGV. start/end are 0-based/BED; assemblyName lets the ref be canonicalized
-// when the source uses a non-canonical name.
 export interface HoverHighlightPosition {
   refName: string
   start: number
@@ -26,10 +23,6 @@ const useStyles = makeStyles()(theme => ({
   },
 }))
 
-// Renders one crosshair box on the LGV for a hovered genomic interval, or
-// nothing if the interval is off-screen. Shared by the widgets that publish a
-// hover position (e.g. the feature-detail sequence panel and the MAF sequence
-// widget).
 const HoverPositionHighlight = observer(function HoverPositionHighlight({
   model,
   position,

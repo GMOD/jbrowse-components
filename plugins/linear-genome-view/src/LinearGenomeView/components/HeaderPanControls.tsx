@@ -15,9 +15,6 @@ const useStyles = makeStyles()(theme => ({
     background: alpha(theme.palette.background.paper, 0.8),
     marginInline: SPACING,
   },
-  // the arrows are the whole button, so MUI's 64px text-button minimum and the
-  // gap either side of it are pure air — the pair gives up 80px of it when the
-  // header can't hold everything
   compact: {
     marginInline: 1,
     minWidth: 0,

@@ -32,15 +32,8 @@ export interface VolatileGuide {
   xPos: number
 }
 
-// The LGV launch keys: the settings that need on-attach resolution or
-// conversion and have no direct MST representation — `loc` (→ the viewport once
-// the assembly loads), `tracks` (→ showTrack), `highlight` (→ coercion). They
-// are written directly on the view like any other setting;
-// `preProcessSnapshot` moves them into `launch`, and the autorun discards them
-// once applied. A plain persisted prop needs nothing here: declaring it on the
-// model is what makes it settable. Adding a key here means an entry in
-// `lgvLaunchKeys` — the Record makes an unregistered one a compile error — and
-// a case in afterAttach's applyInit.
+// Adding a launch key means an entry in `lgvLaunchKeys` and a case in
+// afterAttach's applyInit.
 // #region initState
 export interface InitState {
   /**
@@ -96,10 +89,5 @@ export type LinearGenomeViewLaunchProps = Partial<
 >
 // #endregion
 
-/**
- * One LinearGenomeView panel inside another view (a breakpoint split view's
- * stack, a synteny view's rows): the LGV's launch keys and props, less `nav`
- * and `tracklist`, the header and the track selector a panel does not show.
- */
 export type LinearGenomeViewPanelInit = Omit<InitState, 'nav' | 'tracklist'> &
   LinearGenomeViewLaunchProps

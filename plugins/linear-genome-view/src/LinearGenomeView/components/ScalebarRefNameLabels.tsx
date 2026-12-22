@@ -29,30 +29,20 @@ interface MenuState {
 
 const useStyles = makeStyles()(theme => ({
   refLabel: {
-    // the width the fit test in getScalebarRefNameLabels measures against
     fontSize: REF_NAME_LABEL_FONT_SIZE,
-    // maxWidth is the label's whole box, paddingLeft included — stated here
-    // rather than inherited from whatever box-sizing the embedding page sets,
-    // since under content-box the padding comes off the text twice (once in the
-    // maxWidth the fit test was given, once in the layout) and every name wide
-    // enough to need the space is clipped mid-glyph
+    // maxWidth includes paddingLeft; content-box would clip names
     boxSizing: 'border-box',
     position: 'absolute',
-    // x-position is driven by transform:translateX (compositor-only) not left
     left: 0,
     top: -1,
     fontWeight: 'bold',
     lineHeight: 'normal',
     zIndex: 1,
     background: theme.palette.background.paper,
-    // clip, not hidden: transform/maxWidth are patched on every scroll-zoom
-    // frame, and `hidden` would make each label its own scroll container —
-    // scrollable-overflow bookkeeping and scroll anchoring per label per frame,
-    // for a box that never scrolls. clip is a paint-time rect instead
+    // clip, not hidden: never a scroll container per label
     overflow: 'clip',
     whiteSpace: 'nowrap',
   },
-  // refName labels only: the caption chip opens no menu
   clickable: {
     cursor: 'pointer',
     '&:hover': {
@@ -76,9 +66,7 @@ const ScalebarRefNameLabels = observer(function ScalebarRefNameLabels({
 
   return (
     <>
-      {/* Keyed by position, which makes this list a pool: a zoom changes every
-      run key at once, and keying by it rebuilt every label each frame of the
-      gesture. See ScalebarCoordinateLabels. */}
+      {/* keyed by position: keying by run rebuilds every label on zoom */}
       {labels.map((label, i) => (
         <RefLabel
           // eslint-disable-next-line @eslint-react/no-array-index-key -- position IS the identity here; keying by the run makes the list churn on zoom
@@ -110,8 +98,6 @@ const ScalebarRefNameLabels = observer(function ScalebarRefNameLabels({
   )
 })
 
-// The attribute tells the scalebar's rubberband to leave a click here to this
-// label's onClick.
 const RefLabel = observer(function RefLabel({
   model,
   label,
@@ -160,13 +146,7 @@ const RefNameMenu = observer(function RefNameMenu({
   )
   const numRegions = displayedRegions.length
   const run = displayedRegions.slice(idx, lastIdx + 1)
-  // A label naming several regions is the collapsed-intron case: adjacent
-  // regions sharing a refName get one label between them. Reverse/move/remove
-  // are per-region and this label names no particular one, so a run offers only
-  // the items that mean the whole run.
   const oneRegion = idx === lastIdx
-  // one region keeps its `{assembly}` qualifier; a run drops the qualifier the
-  // regions all share, as the view header does for the same list
   const locString = oneRegion
     ? assembleLocString(run[0]!)
     : assembleLocStrings(run)
@@ -184,9 +164,7 @@ const RefNameMenu = observer(function RefNameMenu({
       menuItems={[
         {
           label: `Focus on ${refName}`,
-          // moveTo by index, not navTo by refName: navTo resolves to the FIRST
-          // region carrying the name, so on a duplicated refName (a chromosome
-          // displayed twice) clicking the third chr1 label jumped to the first.
+          // moveTo by index: navTo by refName goes to the first region of that name
           onClick: () => {
             const last = displayedRegions[lastIdx]!
             model.moveTo(
@@ -212,13 +190,7 @@ const RefNameMenu = observer(function RefNameMenu({
         ...(!oneRegion
           ? [
               {
-                // Names its subject the way the two rows above it do; the span
-                // it lands on is not spelled into the label, which would move
-                // under the reader as they navigate.
                 label: `Show the whole span of ${refName}`,
-                // Focused rather than centre-kept: the rejoined region is one
-                // the old viewport never saw, so there is no centre to hold,
-                // and showing the span is the whole point of the row.
                 onClick: () => {
                   model.setDisplayedRegions([
                     ...displayedRegions.slice(0, idx),

@@ -43,10 +43,6 @@ const PAGE_UNITS = ['mm', 'in'] as const satisfies readonly FigureUnit[]
 
 type PageUnit = (typeof PAGE_UNITS)[number]
 
-/**
- * What the view answers about an export's layout before it runs. A view that
- * passes one gets the Size field.
- */
 export interface ExportFigureLayout {
   pageLayout: (opts: ExportSvgOptions) => ReturnType<typeof pageLayout>
 }
@@ -84,10 +80,7 @@ const ExportSvgDialog = observer(function ExportSvgDialog({
   figureLayout?: ExportFigureLayout
   exportR?: (filename: string) => Promise<unknown>
 }) {
-  // The view's own setting is already an export mode, so a user who has not
-  // picked one here gets the figure their screen shows. The key is `-mode`
-  // because the modes were once spelled `overlay`/`none`, and a stored one of
-  // those would select nothing in the dropdown.
+  // key is `-mode`: stored values under the old spelling would select nothing
   const [trackLabels, setTrackLabels] = useExportSvgPreference<TrackLabelMode>(
     'tracklabels-mode',
     model.effectiveTrackLabels ?? 'offset',

@@ -21,22 +21,14 @@ const useStyles = makeStyles()(theme => ({
   slider: {
     width: 100,
     color: theme.palette.text.secondary,
-    // The value here is live `bpPerPx`, so MUI's default 150ms ease on the thumb
-    // and the track restarts on every animation frame of a wheel zoom: the
-    // transition never completes, the thumb trails the zoom it is reporting, and
-    // the compositor gives up on the track's animated width every frame. A
-    // slider that reports a value rather than being dragged to one wants no
-    // transition at all.
+    // no transition: the value changes every frame, so MUI's ease never completes
     '& .MuiSlider-thumb, & .MuiSlider-track': {
       transition: 'none',
     },
   },
 }))
 
-// The slider tracks live `bpPerPx`, which changes on every animation frame of a
-// zoom. Isolated into its own observer so the surrounding zoom buttons/menu —
-// whose MUI Tooltip/IconButton machinery is comparatively expensive and only
-// depends on the throttled `coarseBpPerPx` — don't re-render every frame.
+// own observer: it tracks live bpPerPx, the surrounding buttons must not
 const ZoomSlider = observer(function ZoomSlider({
   model,
 }: {
@@ -65,8 +57,6 @@ const ZoomSlider = observer(function ZoomSlider({
       valueLabelFormat={newValue => windowSize(newValue)}
       getAriaValueText={newValue => windowSize(newValue)}
       onChange={val => {
-        // Take over from any in-flight animated zoom as soon as the user grabs
-        // the thumb, so the view stops lurching underneath the drag.
         if (dragValue === null) {
           model.cancelZoomAnimation()
         }
@@ -87,8 +77,6 @@ const HeaderZoomControls = observer(function HeaderZoomControls({
   return (
     <div className={classes.container}>
       <ZoomButton model={model} direction="out" />
-      {/* the first control here a narrow header drops: the buttons either side
-      halve and double, and the menu below reaches any factor the drag could */}
       {showSlider ? <ZoomSlider model={model} /> : null}
       <ZoomButton model={model} direction="in" />
       <CascadingMenuButton

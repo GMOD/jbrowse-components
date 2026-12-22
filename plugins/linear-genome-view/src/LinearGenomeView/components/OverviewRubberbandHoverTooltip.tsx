@@ -9,11 +9,6 @@ import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 
 type LGV = LinearGenomeViewModel
 
-// Label only, no guide line: the overview already marks position with the
-// visible-region box, and unlike the LGV/multi-level guides this one never had a
-// background, so the 1px div it used to render painted nothing while still
-// taking a transform patch per mousemove. Add a background here if a visible
-// line is ever wanted.
 const OverviewRubberbandHoverTooltip = observer(
   function OverviewRubberbandHoverTooltip({
     model,

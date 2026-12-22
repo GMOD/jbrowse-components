@@ -17,12 +17,6 @@ import type { ResettablePreference } from '@jbrowse/core/ui/preferencesPanels'
 import type { TrackConfigChange } from '@jbrowse/core/util'
 import type { ViewTrackLabelMode } from '@jbrowse/display-kit/types'
 
-/**
- * The view settings a new linear genome view starts from: this browser's last
- * choice, stored under `key`, else `defaultValue`. A view's menu records its
- * choice here, and the Preferences dialog's "Linear genome view" tab edits the
- * same keys.
- */
 export const LGV_TOGGLES = [
   {
     key: 'lgv-showCenterLine',
@@ -69,13 +63,12 @@ export function storedToggle(key: LgvToggleKey) {
   return localStorageGetBoolean(key, toggleFor(key).defaultValue)
 }
 
-// a stored mode this build does not know reads as unset, the plugin default
+// a stored mode this build does not know reads as unset
 export function storedTrackLabels() {
   const stored = localStorageGetItem(TRACK_LABELS_KEY)
   return VIEW_TRACK_LABEL_MODES.find(mode => mode === stored) ?? ''
 }
 
-/** The session's top-level linear genome views, which the tab's edits reach. */
 export function lgvViews(session: unknown) {
   return isSessionWithMultipleViews(session)
     ? session.views.filter(
@@ -97,11 +90,6 @@ export function setToggle(
   notifyLocalStorageKey(key)
 }
 
-/**
- * The root config's `LinearGenomeViewPlugin.trackLabels`, a namespace only
- * products that load this plugin declare, so the root config's own type does
- * not name it.
- */
 export function sessionTrackLabels(session: {
   configuration: AnyConfigurationModel
 }): ViewTrackLabelMode {
@@ -134,10 +122,6 @@ export function setTrackLabels(
 
 const PREFIX = 'Linear genome view: '
 
-/**
- * The rows "Reset to defaults" lists and reverts for this tab: each setting a
- * stored choice moves off its default.
- */
 export const LGV_RESETTABLE: ResettablePreference[] = [
   ...LGV_TOGGLES.map(t => ({
     head: t.key,

@@ -28,8 +28,6 @@ const useStyles = makeStyles()({
   tracksContainer: {
     position: 'relative',
     contain: 'layout style',
-    // horizontal drags and pinches are the view's; vertical scroll stays the
-    // page's
     touchAction: 'pan-y',
   },
   scalebarHighlights: {
@@ -37,8 +35,7 @@ const useStyles = makeStyles()({
     top: 0,
     height: SCALE_BAR_HEIGHT,
     width: '100%',
-    // above Rubberband div (825) so bands show over the scalebar,
-    // below RubberbandSpan (830) so the selection rect stays on top
+    // above Rubberband (825), below RubberbandSpan (830)
     zIndex: 826,
     pointerEvents: 'none',
   },
@@ -58,9 +55,7 @@ const TracksContainer = observer(function TracksContainer({
   const sideScroll = useSideScroll(model)
   const { axisGrid: showGridlines, showCenterLine } = model
   const ref = useRef<HTMLDivElement>(null)
-  // shift-drag range select over the whole tracks area. This is intentionally
-  // a separate range-select instance from the one inside <Rubberband> (the
-  // scalebar control); don't dedupe them — they cover different regions.
+  // separate from the range select inside <Rubberband>: different areas, do not dedupe
   const range = useRangeSelect(ref, model, true)
 
   return (

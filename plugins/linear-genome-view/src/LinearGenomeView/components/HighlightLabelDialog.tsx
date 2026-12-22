@@ -4,9 +4,6 @@ import { SubmitDialog } from '@jbrowse/core/ui'
 import { TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
-// Names a highlight. The label is written on the band and in every view that
-// draws the session's highlights, such as an alignment's column or a
-// structure's residue; an empty label leaves the highlight unnamed.
 const HighlightLabelDialog = observer(function HighlightLabelDialog({
   label,
   onSubmit,

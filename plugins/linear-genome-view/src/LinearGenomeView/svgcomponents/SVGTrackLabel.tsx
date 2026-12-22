@@ -10,17 +10,6 @@ import {
 
 import type { TrackLabelMode } from '../types.ts'
 
-// Where the label sits, per mode. 'left' right-aligns in the gutter
-// trackLabelLeftOffset reserved (hence the shared TRACK_LABEL_GAP), beside the
-// first row and clear of the y axis left of the body. The other modes hang off the leftmost visible content
-// at `x`, either just above the track body ('offset') or inset over it
-// ('overlapping').
-//
-// Every mode is placed on its alphabetic baseline (the SVG default, so no
-// dominantBaseline is emitted at all): 'offset' so its descenders land a known distance above the track body — the band is
-// `textHeight` tall, and offsetLabelBaselineY owns that arithmetic — and
-// 'left'/'overlapping' so their ascenders stay inside the track box they align
-// with.
 function labelPosition({
   trackLabels,
   trackLabelOffset,
@@ -43,13 +32,9 @@ function labelPosition({
       textAnchor: 'end',
     }
   }
-  // the other two are left-aligned, which is the SVG default, so neither emits
-  // a textAnchor at all
   if (trackLabels === 'offset') {
     return { x, y: offsetLabelBaselineY(textHeight, fontSize) }
   }
-  // inset over the track body, on a baseline far enough down that the ascenders
-  // stay inside it (at y=0 they rose into the track above)
   return { x: x + 5, y: insetLabelBaselineY(fontSize) }
 }
 
@@ -62,7 +47,6 @@ export default function SVGTrackLabel({
   leftAxisWidth,
   x,
 }: {
-  // already run through svgTrackName (HTML stripped)
   trackName: string
   trackLabels: TrackLabelMode
   fontSize: number
@@ -84,8 +68,6 @@ export default function SVGTrackLabel({
     x,
   })
   const fill = stripAlpha(palette.text.primary)
-  // 'overlapping' prints over the track's own data, which the on-screen label
-  // clears with a paper box, so it carries the halo text over a plot needs
   return trackLabels === 'overlapping' ? (
     <SvgHaloText
       x={pos.x}

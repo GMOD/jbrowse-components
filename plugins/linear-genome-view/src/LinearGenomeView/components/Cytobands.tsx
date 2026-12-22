@@ -9,7 +9,6 @@ import type { Cytoband } from '@jbrowse/core/assemblyManager/assembly'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 import type { ContentBlock } from '@jbrowse/core/util/blockTypes'
 
-// rounded rect from https://stackoverflow.com/a/45889603/2129219
 function rightRoundedRect(
   x: number,
   y: number,
@@ -51,9 +50,6 @@ const stainColors = new Map<string, string | undefined>(
   domain.map((stain, i) => [stain, range[i]]),
 )
 
-// assemblies without Giemsa stains (e.g. dm6's numbered polytene divisions)
-// arrive as 'n/a'; alternate two greys per numbered group so adjacent divisions
-// stay distinguishable without painting a distracting colored block
 function bandColors(cytobands: Cytoband[]) {
   let prevKey = ''
   let group = 0
@@ -71,10 +67,7 @@ function bandColors(cytobands: Cytoband[]) {
   })
 }
 
-// A block covers a single displayed region, which can be a slice of the
-// chromosome, so clip each band to it and drop the ones that fall outside.
-// Projecting an out-of-block coord returns undefined, and treating that as px 0
-// used to draw runaway triangles and duplicate the centromere in every block.
+// an out-of-block coord projects to undefined, which must not be treated as px 0
 function layoutBands(
   cytobands: Cytoband[],
   overview: ViewLayout,
@@ -94,15 +87,11 @@ function layoutBands(
       const e = toPx(end)
       return start < end && s !== undefined && e !== undefined
         ? {
-            // name can be missing or duplicated; start/end uniquely identify it
             key: `${band.start}-${band.end}`,
             color: colors[index]!,
             left: Math.min(s, e),
             width: Math.abs(e - s),
             isAcen: stain === 'acen',
-            // the two acen bands always point at each other, meeting at the
-            // centromere: the p arm points right and the q arm left, and both
-            // flip when reversed puts the p arm on the right
             // eslint-disable-next-line unicorn/no-chained-comparison -- parenthesised XOR, not `a === b !== c`
             pointsRight: (index === firstAcenIdx) !== reversed,
           }

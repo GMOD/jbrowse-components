@@ -13,41 +13,16 @@ import type { LinearGenomeViewModel, LinearGenomeViewTrack } from '../index.ts'
 import type { LinearDisplayModel } from '@jbrowse/display-kit/types'
 
 const useStyles = makeStyles()({
-  // aligns with block boundaries. check for example the breakpoint split view
-  // demo to see if features align if wanting to change things. the -1 left
-  // offset (cancels the Paper's 1px border) is applied inline since it's
-  // conditional on showTrackOutlines, the same condition the border is gated on
+  // the -1 left offset is applied inline, conditional like the border; check feature
+  // alignment in the breakpoint split view if changing
   renderingComponentContainer: {
     position: 'absolute',
     height: '100%',
     width: '100%',
   },
 
-  // Tracks never scroll natively on this outer container — every display owns
-  // its own vertical scroll: feature displays scroll an inner sticky-canvas
-  // container (FeatureComponent), while alignments and variants draw a custom
-  // VerticalScrollbar overlay and redraw the canvas at `scrollTop`. A native
-  // scroll port here only produced a *second*, spurious scrollbar whenever a
-  // display's absolutely-positioned overlays extended a pixel past `height`
-  // (the reported double/flickering/full-height scrollbars). So there is
-  // deliberately no `overflow` here: `contain: strict` includes paint
-  // containment, which clips to the padding box on its own, and adding an
-  // `overflow` would reintroduce the scroll container — one the browser can
-  // still scroll silently (focus, scrollIntoView, scroll anchoring) even with
-  // no scrollbar shown, desyncing track content from the scalebar.
-  //
-  // `contain: strict` is also what makes every piece of display chrome reach the
-  // track's overlay layer through `TrackOverlayPortal` — containment creates a
-  // stacking context, so nothing in here can paint above `PaddingBlocks`, which
-  // is a later sibling. That looks like a tax worth removing (swap for a bare
-  // `overflow: clip`, which clips without a scroll container AND without a
-  // stacking context, and the portals become plain z-indexes). It was measured:
-  // `browser-tests/probe-containment.ts`. Under DOM load that swap costs 2.6x
-  // paint time on a track height change and 4.0x on a pan, at identical paint
-  // counts. The stacking context IS the paint isolation — the two can't be
-  // separated, so the portal is the price of the isolation, not a workaround
-  // for it. Layout containment measured free; the paint half is the load-bearing
-  // one. ADR-058.
+  // no `overflow` here: it adds a scroll container that can scroll silently.
+  // `contain: strict` clips, and its paint isolation is load-bearing (ADR-058).
   trackRenderingContainer: {
     whiteSpace: 'nowrap',
     position: 'relative',
@@ -58,25 +33,8 @@ const useStyles = makeStyles()({
 
 type LGV = LinearGenomeViewModel
 
-// The box every LGV display is mounted in, and the ONLY place in the tree where
-// a track's pixels get a name and a role — one component rather than an
-// `aria-label` per display type, the same way `TrackOverlaySlot` is one paint
-// order rather than one per display.
-//
-// Its own observer for a measured reason. The "what is on screen" half of the
-// name is the settled locstring, which changes whenever navigation settles; read
-// from `TrackRenderingContainer` below, that would re-render every track's
-// container (and re-run its `useStyles`) on every settle. Here the re-render is
-// this one `<div>`: `children` is the same React element object the parent
-// already handed it, so React bails out of the display's whole subtree.
-//
-// **`role="figure"`, not `role="img"`.** `img` is the textbook role for a canvas
-// and would be right if the box held only pixels — but it makes every descendant
-// presentational, and a display's chrome does not all portal out of the sandbox:
-// alignments draws its group collapse/expand `<button>`s inline
-// (`GroupLabelsOverlay`), which under `img` would be focusable and announced as
-// nothing. `figure` names the box and keeps what is inside it reachable. Revisit
-// if inline interactive chrome ever goes away.
+// own observer so a settled locus does not re-render every track.
+// `figure`, not `img`, which would hide inline buttons from assistive tech.
 const TrackDisplayRegion = observer(function TrackDisplayRegion({
   model,
   track,

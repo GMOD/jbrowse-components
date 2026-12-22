@@ -16,7 +16,7 @@ const useStyles = makeStyles()(theme => ({
   centerLineContainer: {
     background: 'transparent',
     height: '100%',
-    zIndex: 4, // above the track but under menu
+    zIndex: 4,
     position: 'absolute',
     left: 0,
     border: `1px ${theme.palette.action.active} solid`,
@@ -35,7 +35,6 @@ const useStyles = makeStyles()(theme => ({
     fontWeight: 'bold',
   },
   dismiss: {
-    // re-enable clicks disabled on the pointer-events:none container
     pointerEvents: 'auto',
     padding: 2,
   },

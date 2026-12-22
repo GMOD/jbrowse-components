@@ -12,8 +12,6 @@ import { guessTrackConfForLocation } from '@jbrowse/core/util/tracks'
 
 import type { LinearGenomeViewModel } from './model.ts'
 
-// Every type is guessed before any track is added, so a selection holding one
-// file of no known type adds nothing rather than half of itself.
 export async function showFiles(
   view: LinearGenomeViewModel,
   files: readonly File[],

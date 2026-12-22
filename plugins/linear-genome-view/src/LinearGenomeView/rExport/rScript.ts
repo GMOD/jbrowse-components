@@ -17,12 +17,9 @@ export interface RExportTrack {
   trackName: string
   displayType: string
   adapter: Record<string, unknown>
-  /** The display's config as written, its defaults left out, which the engine fills from the same schema. */
   display: Record<string, unknown>
-  /** The display's resolved sizing, which a feature track exports so the figure drops what the view drops. */
   heightMode?: unknown
   height?: unknown
-  /** A variant display drawing its records alone, its genotype rows absent or hidden, which reads as a feature track. */
   recordsOnly?: boolean
 }
 
@@ -38,18 +35,12 @@ const VCF_ADAPTERS: Record<string, ReaderAdapter> = {
 }
 
 /**
- * Each display ggjbrowse reads, by the reader that reads it, and the adapters
- * it opens: the slot holding the file, the extension the reader knows it by,
- * and the suffix of the index the reader looks for beside it. The extensions
- * are ggjbrowse's own `guess_adapter` lists (R/features.R, R/alignments.R,
- * R/variants.R, R/assembly.R), not the format table's, since a path written
- * plain must be one the R package reads as this adapter.
+ * extensions are ggjbrowse's own `guess_adapter` lists (R/*.R), not the format table's
  */
 export const READERS: Record<
   string,
   {
     call: string
-    /** The reader for the display drawing no sample rows, its records alone. */
     recordsOnlyCall?: string
     adapters: Record<string, ReaderAdapter>
   }
@@ -100,8 +91,8 @@ export const READERS: Record<
 }
 
 /**
- * The ggjbrowse release the script is tested against: its floor, and the tag
- * its install line pins. The R export workflow installs this tag on a push.
+ * The ggjbrowse release the script is tested against: the floor, and the tag its
+ * install line pins and the R export workflow installs.
  */
 export const GGJBROWSE_VERSION = '0.12.0'
 
@@ -120,8 +111,7 @@ function isSet(value: unknown) {
 }
 
 /**
- * A resolved config writes an unset slot as `''`, `[]` or `{}`, which a reader
- * would take for a setting. Keeps `false` and `0`, which are values.
+ * a resolved config writes unset slots as `''`, `[]` or `{}`; keep `false` and `0`
  */
 export function withoutUnset(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -172,9 +162,7 @@ function isIdentifier(s: string) {
 }
 
 /**
- * A config value as the R literal ggjbrowse hands the engine: a `list` per
- * object, `c()` per vector of scalars, `list()` per vector of objects and per
- * empty vector, which jsonlite would otherwise write as `{}`.
+ * empty vectors become `list()`: jsonlite would write `c()` as `{}`
  */
 export function rValue(value: unknown): string {
   if (value === null || value === undefined) {
@@ -197,11 +185,6 @@ export function rValue(value: unknown): string {
     .join(', ')})`
 }
 
-/**
- * The path or URL a JBrowse file location points at, as R opens it: a `uri`
- * resolved against its `baseUri` as the browser's fetch resolved it, a
- * `file://` URL as its path, or a `localPath`.
- */
 export function locationPath(location: unknown) {
   const loc = location as
     | { uri?: string; baseUri?: string; localPath?: string }
@@ -225,7 +208,6 @@ function isLocation(v: unknown): v is Record<string, unknown> {
   )
 }
 
-/** An adapter config with each location a path or URL R opens, each path also pushed onto `uris`. */
 function openable(value: unknown, uris: string[]): unknown {
   if (isLocation(value)) {
     const uri = locationPath(value)
@@ -245,12 +227,6 @@ function openable(value: unknown, uris: string[]): unknown {
   return value
 }
 
-/**
- * The file argument of a track's reader: its path where ggjbrowse would choose
- * the track's adapter for it from the extension, and the adapter config itself
- * where the adapter carries a setting or the name hides its format, so every
- * setting reaches the engine as the browser has it.
- */
 function fileArgument(
   adapters: Record<string, ReaderAdapter>,
   adapter: Record<string, unknown>,
@@ -300,10 +276,6 @@ function fileArgument(
     : { file: rValue(located), uris }
 }
 
-/**
- * Each sequence adapter `jbrowse_assembly()` builds from a path, by the
- * extension ggjbrowse reads it off, and the index each takes beside it.
- */
 export const SEQUENCE_ADAPTERS: Record<
   string,
   { slot: string; ext: RegExp; beside: Record<string, string> }
@@ -321,7 +293,6 @@ export const SEQUENCE_ADAPTERS: Record<
   },
 }
 
-/** The path of a sequence adapter `jbrowse_assembly()` rebuilds from that path alone. */
 function plainSequence(adapter: Record<string, unknown>) {
   const { type, uri, baseUri, ...slots } = adapter
   if (type === undefined && typeof uri === 'string') {
@@ -343,7 +314,6 @@ function plainSequence(adapter: Record<string, unknown>) {
     : undefined
 }
 
-/** The path of an alias adapter ggjbrowse reads as that path alone. */
 function plainAliases(adapter: Record<string, unknown>) {
   const { type, uri, baseUri, location, ...rest } = adapter
   const file =
@@ -357,11 +327,6 @@ function plainAliases(adapter: Record<string, unknown>) {
     : undefined
 }
 
-/**
- * The view's assembly as the R value every reader takes: `jbrowse_assembly()`
- * of its sequence and alias files where ggjbrowse builds the same config from
- * their paths, and otherwise the config itself, its locations paths R opens.
- */
 export function assemblyArgument(
   snapshot: Record<string, unknown>,
 ): { value: string } | { skipped: string } {
@@ -408,7 +373,6 @@ export function assemblyArgument(
     : { value: rValue(located) }
 }
 
-/** A region as JBrowse's location box writes it, 1-based and inclusive. */
 export function locusOf(refName: string, start: number, end: number) {
   const n = (x: number) => Math.round(x).toLocaleString('en-US')
   return `${refName}:${n(start + 1)}-${n(end)}`
@@ -420,7 +384,6 @@ function lociLiteral(loci: readonly string[]) {
     : `c(${loci.map(l => rStr(l)).join(', ')})`
 }
 
-/** An R-safe name per track id, unique within the script. */
 function trackNames(tracks: readonly RExportTrack[]) {
   const taken = new Set<string>(['locus', 'width', 'assembly', 'fig'])
   return tracks.map(track => {
@@ -439,21 +402,12 @@ function trackNames(tracks: readonly RExportTrack[]) {
   })
 }
 
-/**
- * A track's `jbrowse_stack()` argument, named as the view labels it so its
- * band is titled. A name `width` would set the stack's own `width`, so that
- * one goes in a list, whose names title its tracks too.
- */
 function stackArgument(title: string, name: string) {
   return title === 'width'
     ? `list(width = ${name})`
     : `${isIdentifier(title) ? title : rStr(title)} = ${name}`
 }
 
-/** What the figure cannot show of a track whose settings ggjbrowse reads. */
-// The variant display's record settings, under `records`, as the feature
-// track's top-level spelling `jbrowse_features` reads; the genotype rows'
-// settings stay behind.
 const RECORD_SETTINGS = [
   'compactness',
   'collapsed',
@@ -514,13 +468,6 @@ function settingNotes(track: RExportTrack) {
   ]
 }
 
-/**
- * One R script for a view's tracks over its regions: a ggjbrowse reader per
- * track, reading each as its display does, then `jbrowse_stack()` drawing
- * them as the view stacks them. A track ggjbrowse cannot read lands in the
- * header instead of stopping the figure: a script that quietly differs from
- * its view says so.
- */
 export function exportTracksToR({
   tracks,
   regions,
@@ -533,16 +480,11 @@ export function exportTracksToR({
 }: {
   tracks: readonly RExportTrack[]
   regions: readonly Region[]
-  /** The view's assembly config as written, which names its sequence and its contigs' aliases. */
   assembly?: Record<string, unknown>
-  /** The view's zoom, which decides what a feature or quantitative display shows. */
   bpPerPx: number
-  /** The view's "Show CDS reading frame colors", which a feature track takes. */
   colorByFrame?: boolean
-  /** The view's "Show amino acids when zoomed in", which a feature track takes. */
   showAminoAcids?: boolean
   out?: string
-  /** What the caller knows of the view that the figure does not show. */
   notes?: readonly string[]
 }) {
   const notes = [...viewNotes]

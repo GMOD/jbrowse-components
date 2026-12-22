@@ -6,14 +6,6 @@ import {
 
 import { SCALE_BAR_HEIGHT } from './consts.ts'
 
-/**
- * Where the sticky boxes below the view's chrome pin, as CSS rather than as a
- * pixel sum. Both boxes above are minimum-height, since pinning them to their
- * constants clipped their content at a larger root font size, and one of them
- * is briefly absent during a slow load, so a sum of their constants is only
- * nominal. Anything positioning against them reads what they publish and keeps
- * the constant only as the fallback for the first frame.
- */
 export function stickyChromeTops({
   stickyViewHeaders,
   headerHeight,
@@ -21,10 +13,7 @@ export function stickyChromeTops({
   stickyViewHeaders: boolean
   headerHeight: number
 }) {
-  // `scalebar` is undefined rather than 0 when the chrome does not pin: its
-  // readers use that to stay in flow. A pinned *track* block pins either way —
-  // pinning tracks is its own feature — so it always has a top, and with no
-  // chrome above it that top is the container's own edge.
+  // undefined, not 0, when the chrome does not pin: readers use it to stay in flow
   const scalebar = stickyViewHeaders
     ? `calc(var(${VIEW_HEADER_HEIGHT_VAR}, ${VIEW_HEADER_HEIGHT}px) + var(${LGV_HEADER_HEIGHT_VAR}, ${headerHeight}px))`
     : undefined

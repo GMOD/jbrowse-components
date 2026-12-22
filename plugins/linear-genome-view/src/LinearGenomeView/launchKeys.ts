@@ -2,19 +2,7 @@ import { defineLaunchKeys } from '@jbrowse/core/util/withLaunchInput'
 
 import type { InitState } from './types.ts'
 
-// The argument is `Record<keyof InitState, LaunchKeySpec>`, so a command this
-// view interprets and nobody registered here is a compile error rather than a
-// key that partitions as a typo.
-//
-// `bpPerPx`/`offsetPx` are v4's viewport spelling from before it was stored
-// as a window, `showCytobandsSetting` its cytoband toggle, `colorByCDS` its
-// frame coloring (now `translation.frame`), `showGridlines` its ruler grid,
-// `highlightsVisible` and `labelsVisible` its per-view highlight toggles,
-// and `trackSelectorType` a slot every v2.10–v4.3.0 view saved and nothing
-// read. None is a declared property, so the partition would read them as
-// typos; the model's own preProcessSnapshot converts or drops them, so a URL
-// or saved spec naming them goes on working. Share links carry them, so they
-// stay.
+// `bpPerPx`, `offsetPx` and the other legacy keys stay: share links carry them
 //
 // #launchKeys LinearGenomeView — the URL parameters page renders this list
 // rather than restating it; each of these keys has its own `&param=` section

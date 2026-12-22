@@ -38,10 +38,7 @@ const Rubberband = observer(function Rubberband({ model }: { model: LGV }) {
         ref={ref}
         onMouseDown={range.mouseDown}
         onMouseMove={range.mouseMove}
-        // mouseleave, not mouseout, matching the other useRangeSelect instance
-        // (TracksContainer): mouseout bubbles from every child, so crossing a
-        // refName or coordinate label inside the scalebar cleared the guide and
-        // the next mousemove put it straight back
+        // mouseleave, not mouseout, which bubbles from every child label
         onMouseLeave={range.mouseOut}
       >
         <Scalebar model={model} />

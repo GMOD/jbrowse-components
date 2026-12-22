@@ -28,7 +28,6 @@ export function configTracks(file = 'config.json') {
   return new Map(config.tracks.map(t => [t.trackId, t]))
 }
 
-/** An adapter config with every location under it resolved against the volvox directory, as a loaded config's are. */
 function located(adapter: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...adapter }
   for (const [k, v] of Object.entries(adapter)) {
@@ -48,20 +47,10 @@ function located(adapter: Record<string, unknown>): Record<string, unknown> {
   return out
 }
 
-/**
- * An adapter config as the live view reads it off its track: through the
- * adapter's schema, which expands a `uri` shorthand into its file and index
- * slots and leaves out what matches a default.
- */
 function asLoaded(adapter: Record<string, unknown>) {
   return getSnapshot(adapterSchema.create(adapter)) as Record<string, unknown>
 }
 
-/**
- * A volvox track as the live view hands it over, `display` standing for both
- * the written and the resolved config. Throws on a display config the
- * committed schema refuses, which the browser could not have written.
- */
 export function track(
   trackId: string,
   displayType: string,
@@ -87,7 +76,6 @@ export function track(
   }
 }
 
-/** The volvox assembly as a loaded config holds it: a 2bit, and inline aliases naming ctgA `contigA` as some files do. */
 export function volvoxAssembly() {
   const config = JSON.parse(
     readFileSync(path.join(VOLVOX, 'config.json'), 'utf8'),
@@ -96,9 +84,7 @@ export function volvoxAssembly() {
 }
 
 /**
- * Whether R with ggjbrowse is present: false skips the R suites, except under
- * `REQUIRE_R=1`, where the R CI job sets it, so a broken install fails rather
- * than going green.
+ * skips R suites without ggjbrowse, except under `REQUIRE_R=1` as in the R CI job
  */
 export function hasR() {
   try {
@@ -120,11 +106,9 @@ export function hasR() {
 export interface RCase {
   name: string
   script: string
-  /** An R expression over the script's bindings, printed as the case's result. */
   probe: string
 }
 
-/** Runs every case's script in one R session and answers each probe, or the error its script died with. */
 export function runCases(cases: readonly RCase[]) {
   const dir = mkdtempSync(path.join(tmpdir(), 'rexport-cases-'))
   const lines = ['pdf(NULL)']

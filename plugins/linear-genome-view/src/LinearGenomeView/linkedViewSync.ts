@@ -27,10 +27,6 @@ interface LinkableViews {
   views: LinearGenomeViewModel[]
 }
 
-/**
- * While `linkViews` is on, replay each pan, zoom and track toggle made on one
- * sub-view onto every other, with the same arguments.
- */
 export function installLinkedViewSync(self: IStateTreeNode & LinkableViews) {
   addDisposer(
     self,

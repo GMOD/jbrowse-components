@@ -14,7 +14,6 @@ const useStyles = makeStyles()(theme => ({
   background: {
     position: 'absolute',
     right: 0,
-    // needed when sticky header is off in lgv, e.g. in breakpoint split view
     zIndex: 2,
   },
   focusedBackground: {
@@ -30,10 +29,6 @@ const MiniControls = observer(function MiniControls({
   const { classes } = useStyles()
   const { id, scalebarOnly, isTopLevelView } = model
   const { focusedViewId } = getSession(model)
-  // A ruler-only row is shorter than these controls, so they rise from the
-  // ruler's bottom edge rather than hang from its top: a nested row always has
-  // chrome above it, while the last row of a stack has only the view's frame
-  // below. A top-level view has its title bar above, which would cover them.
   return (
     <Paper
       data-testid="lgv-mini-controls"
@@ -53,9 +48,6 @@ const MiniControls = observer(function MiniControls({
         >
           <MoreVertIcon fontSize="small" />
         </CascadingMenuButton>
-        {/* the header's own zoom controls are gone whenever this renders (its
-        only mount is the `hideHeader` branch of LinearGenomeViewContainer), so
-        these are unconditional rather than re-testing hideHeader */}
         <ZoomButton model={model} direction="out" small />
         <ZoomButton model={model} direction="in" small />
       </Paper>

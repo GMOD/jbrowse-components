@@ -10,7 +10,6 @@ import type { LinearGenomeViewModel } from '../model.ts'
 import type { RExportTrack, Region } from './rScript.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 
-/** The regions on screen, each displayed region cut to what the view shows of it. */
 function viewRegions(view: LinearGenomeViewModel): Region[] {
   const blocks = view.dynamicBlocks.contentBlocks
   if (blocks.length === 0) {
@@ -38,7 +37,6 @@ function viewRegions(view: LinearGenomeViewModel): Region[] {
   return [...byRegion.values()]
 }
 
-/** The view's assembly config as written. */
 function assemblyOf(view: LinearGenomeViewModel) {
   const name = view.assemblyNames[0]
   const configuration: AnyConfigurationModel | undefined = name
@@ -49,10 +47,6 @@ function assemblyOf(view: LinearGenomeViewModel) {
     : undefined
 }
 
-// The variant display drawing no genotype rows (none in the file, or hidden)
-// states, as `recordsAlone`, its records as the feature track R reads them
-// as: the height they draw at, and whether they fit into it whatever the
-// track's `heightMode`.
 export function recordsDrawnAlone(display: object) {
   const alone = 'recordsAlone' in display ? display.recordsAlone : undefined
   return typeof alone === 'object' &&
@@ -65,8 +59,6 @@ export function recordsDrawnAlone(display: object) {
     : undefined
 }
 
-// The tracks the screen draws, in the order it draws them, named as the SVG
-// export names them: pinned first, minimized ones left out.
 function tracksOf(view: LinearGenomeViewModel) {
   const session = getSession(view)
   const tracks: RExportTrack[] = []
@@ -93,7 +85,6 @@ function tracksOf(view: LinearGenomeViewModel) {
   return tracks
 }
 
-/** The R script that redraws the tracks open in the view, over its visible regions. */
 export function exportLinearViewToR(view: LinearGenomeViewModel, out?: string) {
   return exportTracksToR({
     tracks: tracksOf(view),
@@ -109,11 +100,6 @@ export function exportLinearViewToR(view: LinearGenomeViewModel, out?: string) {
   })
 }
 
-/**
- * Saves the view's R script, telling the user how to run it and what it leaves
- * out. Throws when
- * no open track has an R export, so the export dialog shows why.
- */
 export function saveRScript(view: LinearGenomeViewModel, filename: string) {
   const { script, notes } = exportLinearViewToR(view)
   if (script) {

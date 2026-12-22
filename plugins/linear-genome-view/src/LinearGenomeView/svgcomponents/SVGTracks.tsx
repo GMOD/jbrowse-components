@@ -25,7 +25,6 @@ interface TrackRowsLayout {
   leftBuffer: number
 }
 
-/** Each track's box, body, separators, key and label, over named rows. */
 export function SVGTrackRows({
   rows,
   view,
@@ -52,11 +51,6 @@ export function SVGTrackRows({
         const textOffset = labelOffset(track, trackLabels, textHeight)
         return (
           <g key={trackId} transform={`translate(0 ${currentOffset})`}>
-            {/* the box is inset by `textOffset` (the label band above the
-            body) and bleeds `leftBuffer` into the export's left gutter, so
-            left-of-zero content like a wiggle Y-scalebar survives. The id
-            carries a trackId — arbitrary config text landing inside a
-            `url(#...)` — and SvgClipRect is what sanitizes it. */}
             <SvgClipRect
               id={`track-clip-${svgNodeId(view)}-${trackId}`}
               x={-leftBuffer}
@@ -66,8 +60,6 @@ export function SVGTrackRows({
             >
               <g transform={`translate(${trackLabelOffset} ${textOffset})`}>
                 {result}
-                {/* the note covers the whole box, so a separator would only
-                    strike through its text */}
                 {display.regionTooLarge ? null : (
                   <SVGRegionSeparators
                     model={view}

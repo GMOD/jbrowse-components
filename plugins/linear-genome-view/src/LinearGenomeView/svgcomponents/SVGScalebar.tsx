@@ -23,8 +23,6 @@ export default function SVGScalebar({
   const x0 = Math.max(-offsetPx, 0)
   const x1 = x0 + totalWidthPx
   const color = stripAlpha(palette.text.secondary)
-  // the bar is drawn on this component's own origin (y=0), with capped ends and
-  // the bp label hanging just below; callers translate it to the desired line y
   return (
     <>
       <line x1={x0} x2={x1} y1={0} y2={0} stroke={color} />

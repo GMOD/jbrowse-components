@@ -5,12 +5,6 @@ import type { LinearGenomeViewModel } from '../index.ts'
 import type { SvgDisplayResult } from './util.ts'
 import type { TrackLabelMode } from '@jbrowse/display-kit/types'
 
-/**
- * One view of a stacked export: its ruler, with the assembly name and scalebar
- * above it, over its track bodies. `top` is where the ruler starts; the caller
- * reserves `getRowHeaderLayout().bandHeight` above it for the header to draw
- * into, and the row is `rulerHeight + rendered.tracksHeight` tall below it.
- */
 export default function SVGStackedRow({
   view,
   rendered,

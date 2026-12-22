@@ -20,10 +20,6 @@ import type { ExportTextStyle } from '@jbrowse/display-kit/types'
 import type { YAxis } from '@jbrowse/display-ui'
 import type { ReactNode } from 'react'
 
-/**
- * What the LGV export's chrome (header, ruler, gridlines, region separators,
- * track boxes and labels) reads off the view it frames.
- */
 export interface LgvSvgChromeView {
   id: string
   width: number
@@ -40,8 +36,6 @@ export interface LgvSvgChromeView {
   displayedRegionsOrientation: RegionsOrientation
 }
 
-// Just the per-track heights that the vertical-layout math needs; every track
-// shape fed into these helpers (including SvgDisplayResult.track) satisfies it.
 type SidebarDisplay = Pick<
   LgvSvgExportable,
   'svgSidebarWidth' | 'svgControlsStrip' | 'svgTrackLabelNote'
@@ -51,11 +45,6 @@ interface TrackHeights {
   displays: ({ height: number; prefersOffset?: boolean } & SidebarDisplay)[]
 }
 
-/**
- * The display box a row of the export lays out and draws chrome around:
- * its height, its terminal state, the sidebar it reserves, and (for
- * `SvgLegend`) whatever legend members it carries.
- */
 type SvgRowDisplay = {
   height: number
   regionTooLarge?: boolean
@@ -67,11 +56,6 @@ export interface SvgRowTrack {
   displays: SvgRowDisplay[]
 }
 
-/**
- * One track's row of the export as the chrome draws it, with no session
- * behind it: its id (the clip ids carry it), its name as drawn, its display
- * box, the body its display rendered, and the room its key has.
- */
 export interface SvgTrackRow {
   trackId: string
   name: string
@@ -80,20 +64,12 @@ export interface SvgTrackRow {
   legendHeight?: number
 }
 
-/**
- * The label an export draws for a track: its name, and after it the note its
- * display adds, as "showing 3 of 12 rows".
- */
 export function svgTrackLabel(track: SidebarTrack, session: TrackCatalog) {
   const name = svgTrackName(track, session)
   const note = track.displays[0]?.svgTrackLabelNote
   return note ? `${name} · ${note}` : name
 }
 
-/**
- * A session's rendered tracks as rows, each labelled as {@link svgTrackLabel}
- * labels it.
- */
 export function sessionTrackRows(
   displayResults: SvgDisplayResult[],
   session: TrackCatalog,
@@ -107,9 +83,6 @@ export function sessionTrackRows(
   }))
 }
 
-// A rendered track body plus the track it came from, as produced by each
-// display's `renderSvg`. Shared by SVGTracks/SVGView and by the synteny and
-// breakpoint-split exports, which feed the same shape back in.
 export interface SvgDisplayResult {
   track: {
     configuration: AnyConfigurationModel
@@ -120,20 +93,11 @@ export interface SvgDisplayResult {
     } & SidebarDisplay)[]
   }
   result: ReactNode
-  /** the room its key has in the export's legend gutter, absent for no key */
   legendHeight?: number
 }
 
 export const trackSpacing = 2
 
-// Major and minor gridline tick x-positions, shifted from the staticBlocks
-// frame (which `gridlineTicks`/`scalebarLabels` are computed in, and which
-// overhangs the viewport on both sides) into the view frame. Shared by the SVG
-// gridlines and ruler so their tick pitch can't drift. `dx` is returned too
-// since the ruler reuses it to place its coordinate labels.
-//
-// The shift is the view's own `staticBlocksTranslateX`, so the export and
-// ZoomTransform cannot disagree about the frame.
 export function gridlineTickXs(model: {
   staticBlocksTranslateX: number
   gridlineTicks: { major: boolean; x: number }[]
@@ -147,10 +111,6 @@ export function gridlineTickXs(model: {
   return { dx, major, minor }
 }
 
-// The seams whose region ends inside the viewport, shifted into the view
-// frame, at the widths the screen draws: both read `paddingSpans`. That frame
-// overhangs the viewport and a track's clip leaves the left gutter open, so a
-// seam past either edge is dropped here.
 export function viewportSeams(model: {
   width: number
   staticBlocksTranslateX: number
@@ -162,22 +122,12 @@ export function viewportSeams(model: {
     .filter(span => span.x > -1 && span.x < model.width)
 }
 
-// `d` for a run of vertical tick lines, collapsed into one <path> rather than a
-// <line> each — as the on-screen Gridlines does. Ticks are anonymous positions
-// with no natural React key, and a few hundred of them per export is a lot of
-// nodes to spend on that.
 export function vlinePath(xs: number[], y1: number, y2: number) {
   return xs.map(x => `M${x} ${y1}V${y2}`).join('')
 }
 
-// Vertical gap between stacked header rows.
 const ROW_GAP = 4
 
-// Vertical ink extents of a text label, as a fraction of its font size: Chrome
-// reports a 13px Latin string as 15px tall with ~3px of that below the
-// baseline. `fontSize` alone undercounts the box (it ignores the descenders),
-// which is what used to let an 'offset' label's descenders land on the first
-// pixel row of the track body.
 const LABEL_INK_EM = 1.16
 const LABEL_DESCENT_EM = 0.22
 
@@ -190,69 +140,27 @@ function labelDescent(fontSize: number) {
 }
 
 /**
- * Baseline y for a label whose ink box should start at `topY` — roughly what
- * `dominantBaseline="hanging"` asks the renderer for, but resolved here.
- *
- * Not a renderer-compatibility workaround (`dominant-baseline` is well
- * supported, and SvgCanvas emits it on every feature label it writes). The
- * point is that this file already *models* the ink box, in LABEL_INK_EM /
- * LABEL_DESCENT_EM, and reserves vertical space from that model —
- * `getHeaderLayout` budgets `labelInkHeight(fontSize)` for the scalebar's bp
- * label, `defaultTextHeight` for an offset track label. A label placed with
- * `hanging` is instead positioned by the renderer's own notion of the font's
- * ascent, so the space reserved and the space used come from two different
- * models that merely happen to agree closely at the sizes we ship. Resolving
- * the baseline from the same constants makes them one model, which is what lets
- * util.test.ts check placement against reservation at all.
+ * resolved from the same ink constants that reserve the space, not `hanging`
  */
 export function labelBaselineFromTop(topY: number, fontSize: number) {
   return topY + labelInkHeight(fontSize) - labelDescent(fontSize)
 }
 
-// clearance an 'offset' label keeps above its ascenders and below its
-// descenders. The bottom gap is the wider of the two: it separates text from
-// the features, where the top gap only separates it from the track above.
 const LABEL_PAD_TOP = 1
 const LABEL_PAD_BOTTOM = 3
 
-// Default `textHeight`: the band an 'offset' label occupies above its track,
-// i.e. its full ink box plus that clearance. 20px at the default 13px font,
-// where the old fixed 18 left the descenders 0.4px shy of the features.
 export function defaultTextHeight(fontSize: number) {
   return labelInkHeight(fontSize) + LABEL_PAD_TOP + LABEL_PAD_BOTTOM
 }
 
-// Baseline for an 'offset' label sitting in a `textHeight`-tall band. Measured
-// up from the bottom of the band rather than down from the top, so a
-// caller-supplied textHeight still clears the features (it eats into the gap
-// above the label instead).
 export function offsetLabelBaselineY(textHeight: number, fontSize: number) {
   return textHeight - LABEL_PAD_BOTTOM - labelDescent(fontSize)
 }
 
-// Baseline for a label inset into the top of the box it draws over ('overlapping'
-// mode), measured down from that top edge so the ascenders stay inside it.
 export function insetLabelBaselineY(fontSize: number) {
   return labelBaselineFromTop(LABEL_PAD_TOP, fontSize)
 }
 
-// The same layout for a STACKED row's header (SVGRowHeader), which differs from
-// the standalone one in direction: its origin is the top of the ruler, and what
-// sits above the ruler is drawn at negative y, into a band the caller reserves
-// between this row and the one above. `bandHeight` is that reservation.
-//
-// Above the ruler, top to bottom: the assembly name, then (with a scalebar) the
-// bar and its bp label. Each is placed by ink box with ROW_GAP between it and
-// what is below it, so the name's descenders clear the ruler, or the bar's top
-// cap, which is a vertical line at the same x the name starts at.
-//
-// A stacked export is several loci a reader is asked to compare, and without a
-// scale in each row the only thing saying whether two rows are at the same zoom
-// is their ruler coordinates, which are unreadable at the size a figure is
-// published at. The standalone LGV export has drawn this bar all along.
-//
-// The name's band is reserved whether or not the row draws one: a breakpoint
-// split view names its first row only, and the rest stay the same height as it.
 export function getRowHeaderLayout({
   fontSize,
   showScalebar,
@@ -261,8 +169,6 @@ export function getRowHeaderLayout({
   showScalebar: boolean
 }) {
   const label = labelInkHeight(fontSize)
-  // the bp label hangs a cap below the bar's line and its own ink box ends a gap
-  // above the ruler at y=0
   const scalebarLineY = showScalebar
     ? -(ROW_GAP + label + SVG_SCALEBAR_CAP)
     : undefined
@@ -270,20 +176,12 @@ export function getRowHeaderLayout({
     scalebarLineY === undefined ? 0 : scalebarLineY - SVG_SCALEBAR_CAP
   const assemblyInkTop = belowAssemblyName - ROW_GAP - label
   return {
-    // undefined rather than an unused number: a row without a scalebar has no
-    // line to place, and the caller draws nothing
     scalebarLineY,
     assemblyLabelBaselineY: labelBaselineFromTop(assemblyInkTop, fontSize),
     bandHeight: -assemblyInkTop,
   }
 }
 
-// Compact vertical layout for the exported header: rows (assembly name,
-// cytoband overview, "you are here" polygon, total-bp scalebar, ruler) are
-// stacked with a small fixed gap rather than reserving loose fixed-height
-// bands, so nothing is separated by dead space. `tracksTop` is where the track
-// bodies begin. renderToSvg computes it once and hands it to SVGHeader, so the
-// header height and the track origin are one answer.
 export type HeaderLayout = ReturnType<typeof getHeaderLayout>
 
 export function getHeaderLayout({
@@ -295,20 +193,12 @@ export function getHeaderLayout({
   showCytobands: boolean
   rulerHeight: number
 }) {
-  // the assembly name is drawn on its ink box, not on `fontSize`: at y=0 with a
-  // hanging baseline its ascenders rose above the export's top edge and got
-  // clipped, so the label now hangs from its own baseline inside this band
   const assemblyLabelHeight = labelInkHeight(fontSize)
   const cytobandTop = assemblyLabelHeight + ROW_GAP
   const polygonTop = cytobandTop + HEADER_OVERVIEW_HEIGHT
-  // scalebar line sits at the bottom tip of the "you are here" polygon (with
-  // cytobands) or just below the assembly name (without); the cap clears the
-  // assembly label in the latter case
   const scalebarLineY = showCytobands
     ? polygonTop + HEADER_BAR_HEIGHT
     : cytobandTop + SVG_SCALEBAR_CAP
-  // the bp label hangs below the scalebar line (a cap's clearance, then the
-  // label's ink box), and the ruler starts a gap below that
   const rulerTop =
     scalebarLineY + SVG_SCALEBAR_CAP + labelInkHeight(fontSize) + ROW_GAP
   return {
@@ -320,15 +210,10 @@ export function getHeaderLayout({
   }
 }
 
-// Ruler tick geometry, shared by the tick marks and their number labels.
 export const RULER_MAJOR_TICK = 5
 export const RULER_MINOR_TICK = 3
-// clearance between the tick-number baseline and the marks below it
 const RULER_TICK_LABEL_GAP = 2
 
-// Vertical positions within a ruler of the given budget: tick marks hang just
-// above the tracks (bottom of the budget) and the numbers sit above the marks,
-// so the two never overprint.
 export function getRulerLayout(rulerHeight: number) {
   const tickTopY = rulerHeight - 2 - RULER_MAJOR_TICK
   return { tickTopY, numbersBaselineY: tickTopY - RULER_TICK_LABEL_GAP }
@@ -339,11 +224,6 @@ export const refNameLabelBaselineY = labelBaselineFromTop(
   REF_NAME_LABEL_FONT_SIZE,
 )
 
-// The mode one track's label is drawn in. 'overlapping' yields to 'offset' for a
-// display that `prefersOffset`, as TrackContainer does on screen: its left edge
-// carries content — an axis, a sample's genotypes — the label would print over.
-// 'left' yields to 'offset' for a track whose sidebar holds the gutter beside
-// its rows.
 export function trackLabelMode(
   track: { displays: ({ prefersOffset?: boolean } & SidebarDisplay)[] },
   trackLabels: TrackLabelMode,
@@ -354,7 +234,6 @@ export function trackLabelMode(
     : trackLabels
 }
 
-// space an 'offset' label pushes a track's body down by
 export function labelOffset(
   track: TrackHeights,
   trackLabels: TrackLabelMode,
@@ -368,34 +247,13 @@ interface SidebarTrack {
   displays: SidebarDisplay[]
 }
 
-// Gap between a 'left' track label's right edge and the track body, or the y
-// axis drawn left of it. SVGTrackLabel right-aligns its text at
-// `trackLabelOffset - trackLeftAxisWidth - TRACK_LABEL_GAP`, so it and
-// trackLabelLeftOffset must agree or the widest name overflows the gutter it
-// was measured for.
 export const TRACK_LABEL_GAP = 40
 
-// Px a track's y axes take left of its body.
 export function trackLeftAxisWidth(track: { displays: SidebarDisplay[] }) {
   return leftAxisGutterWidth(track.displays[0]?.axes ?? [])
 }
 
-// Horizontal gutter left of the track bodies: the widest of each track's
-// sidebar and of each name drawn 'left' plus TRACK_LABEL_GAP and the track's
-// left axis. Takes an
-// already-minimized-filtered track list, so the reserved width matches the
-// labels that actually get drawn.
-//
-// `fontFamily` is the export's own font option, and it has to reach the ruler
-// here: the labels are drawn in it (wrapSvgExport puts it on the root <svg>,
-// where every <text> inherits it), so measuring them in another font reserves
-// the wrong gutter — and this is the one measurement whose being wrong shows up
-// as ink outside its box rather than as a label dropped at an edge. Monospace
-// is the family that breaks it; see measureText.
-//
-// The ruler's own fit tests (tickLabelWidth for the coordinates,
-// refNameLabelWidth for the chromosome names) read the same family off
-// `useExportFontFamily` in SVGRuler.
+// `fontFamily` must be the export's own, or the gutter is mis-measured
 export function trackLabelLeftOffset({
   tracks,
   trackLabels,
@@ -417,7 +275,6 @@ export function trackLabelLeftOffset({
   })
 }
 
-/** {@link trackLabelLeftOffset} over tracks already named. */
 export function trackLabelGutterWidth({
   rows,
   trackLabels,
@@ -447,7 +304,6 @@ export function trackLabelGutterWidth({
   )
 }
 
-// Px of tree and row labels a track's display draws left of its body.
 export function trackSidebarWidth(
   track: Pick<SidebarTrack, 'displays'>,
   text?: ExportTextStyle,
@@ -455,10 +311,6 @@ export function trackSidebarWidth(
   return track.displays[0]?.svgSidebarWidth?.(text) ?? 0
 }
 
-// vertical box a single track occupies. Shared by totalHeight (sum) and
-// trackBoxOffsets (prefix-sum) so the two can't drift. A 'left' label hangs
-// from the box's top beside the body, so a body shorter than the label's band
-// still gets the band, or its descenders land on the next track's name.
 export function trackBoxHeight(
   track: TrackHeights,
   trackLabels: TrackLabelMode,
@@ -473,10 +325,6 @@ export function trackBoxHeight(
     : height
 }
 
-// Top y of each track's box within a stack of them. SVGTracks lays the bodies
-// out with it and the breakpoint-split export anchors its overlay ribbons with
-// it, so one implementation rather than two prefix-sums that must agree —
-// they drifted by trackSpacing per track when they didn't.
 export function trackBoxOffsets(
   tracks: TrackHeights[],
   trackLabels: TrackLabelMode,
@@ -499,16 +347,9 @@ export function totalHeight(
   return sum(tracks.map(t => trackBoxHeight(t, trackLabels, textHeight)))
 }
 
-/**
- * The text and layout settings of an LGV export with the view's defaults
- * filled in. The displays draw in the same `fontSize`, so a caller hands each
- * display's export these too.
- */
 export function lgvSvgLayoutOptions(opts: ExportSvgOptions) {
   const {
     fontSize = 13,
-    // the label band scales with the font it holds; destructured after
-    // fontSize so the default can read it
     textHeight = defaultTextHeight(fontSize),
     rulerHeight = 34,
     trackLabels = 'offset',

@@ -23,10 +23,7 @@ import type { LinearGenomeViewModel } from '../index.ts'
 
 const useStyles = makeStyles()({
   headerBar: {
-    // a floor, not a height. The constant was written onto this row by #4237 so
-    // the sticky offsets summing it would be true, and the row's 2rem controls
-    // reach it at a 24px root font, after which a fixed height would hold the
-    // row smaller than what is in it
+    // a floor, not a height: the controls outgrow it at large root fonts
     minHeight: HEADER_BAR_HEIGHT,
   },
   spacer: {
@@ -40,15 +37,10 @@ const Controls = observer(function Controls({
   model: LinearGenomeViewModel
 }) {
   const { classes } = useStyles()
-  // the row itself, not `model.width`: what the pieces below have to fit into
-  // is this box, and the offset between it and the view's measured width
-  // differs between the app's view container, an embedded host and a synteny
-  // row
   const [ref, { width }] = useMeasure('width')
   const highlighted = highlightedDisplays(model)
   const rowMenu = !model.isTopLevelView
-  // headless Chrome matches `(pointer: none)` and no `any-pointer`, so a test
-  // for the absence of a fine pointer read every figure capture as a phone
+  // `pointer: coarse`: headless Chrome matches `pointer: none`, reading figure captures as phones
   const touch = useMediaQuery('(pointer: coarse)', {
     noSsr: true,
   })
@@ -77,8 +69,6 @@ const Controls = observer(function Controls({
       {fit.regionWidth ? <HeaderRegionWidth model={model} /> : null}
       <HeaderZoomControls model={model} showSlider={fit.zoomSlider} />
       <div className={classes.spacer} />
-      {/* a row has no title bar to hold its menu; this is the corner
-      MiniControls holds it in while the header is hidden */}
       {rowMenu ? (
         <CascadingMenuButton
           tooltip="Row menu"

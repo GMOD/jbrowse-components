@@ -130,10 +130,6 @@ export function buildHighlightsSubMenuItems(
   ]
 }
 
-/**
- * Build the main view menu items. A row stacked in another view has no import
- * form of its own, so only a top-level view offers the way back to one.
- */
 export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
   if (!self.hasDisplayedRegions) {
     return []
@@ -238,9 +234,7 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
         label: 'Show header',
         type: 'checkbox',
         checked: !self.hideHeader,
-        // opts out of the checkbox "stay open" default: with the header
-        // hidden these same items are reachable from MiniControls, which this
-        // row unmounts — leaving the menu anchored to a removed node
+        // with the header hidden this row unmounts MiniControls, the menu's anchor
         keepMenuOpen: false,
         onClick: () => {
           self.setHideHeader(!self.hideHeader)
@@ -348,11 +342,6 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
   return menuItems
 }
 
-/**
- * Open a copy of the view, tracks and their settings included, framed on the
- * span between two offsets. The same copy as the view menu's "Copy view", and
- * nothing links it back to the original.
- */
 export function openSpanInNewView(
   view: LinearGenomeViewModel,
   start?: BpOffset,
@@ -369,29 +358,12 @@ export function openSpanInNewView(
   })
 }
 
-/**
- * Build rubberband selection menu items. What a selection can open collects
- * under one "Launch" submenu, which sorts last, below any row a plugin appends
- * to the menu itself: a new linear genome view of the span first, then
- * `launchItems`, the plugin-supplied ones (`rubberBandLaunchMenuItems()`).
- *
- * The new view is a copy of this one, so only a top-level view offers it: a row
- * of a comparative view carries that view's framing, such as a hidden header.
- */
 export function buildRubberBandMenuItems(
   self: LinearGenomeViewModel,
   launchItems: MenuItem[],
 ): MenuItem[] {
-  // captured once here and used by the items below rather than re-read inside
-  // their onClick: the menu's onClose runs first and may release the selection,
-  // which would leave the click reading undefined and silently doing nothing
+  // captured here: the menu's onClose may release the selection before onClick
   const { leftOffset, rightOffset } = self
-  // The same regions `Get sequence` fetches and `Zoom to region` navigates to,
-  // named the way the header names what it is showing. Arithmetic on the two
-  // offsets' `coord` cannot do this: `coord` is the POINT convention, so on a
-  // reversed region it names neither the base painted at the pixel nor the ends
-  // in ascending order, and a `leftRef === rightRef` test calls a selection
-  // crossing a collapsed intron one range when it is two.
   const regions = self.getSelectedRegions(leftOffset, rightOffset)
   const rangeString = assembleLocStrings(regions)
   const launch: MenuItem[] = [
@@ -460,9 +432,6 @@ export function buildRubberBandMenuItems(
   ]
 }
 
-/**
- * Build rubberband click menu items (single click on rubberband area)
- */
 export function buildRubberbandClickMenuItems(
   self: LinearGenomeViewModel,
   clickOffset: BpOffset,
@@ -471,13 +440,7 @@ export function buildRubberbandClickMenuItems(
   if (refName === undefined || start === undefined || end === undefined) {
     return []
   }
-  // `basePaintedAt`, not `coord`: `coord` is the point convention, which on a
-  // reversed region names the base one PAST the one under the pointer — and at
-  // the region's first column names a base off the end of the contig entirely.
-  // Forward the two agree, so this only ever moves the reversed answer.
-  //
-  // The result is 0-based, which is what `centerAt` takes (it goes through
-  // `bpToPx`); the label adds the 1 back.
+  // `basePaintedAt`, not `coord`, which is off by one on reversed regions
   const coord0 = basePaintedAt({ start, end, reversed }, offset)
   const locString = `${refName}:${toLocale(coord0 + 1)}`
   return [

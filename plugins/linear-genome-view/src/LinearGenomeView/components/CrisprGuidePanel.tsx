@@ -33,10 +33,6 @@ const useStyles = makeStyles()({
   },
 })
 
-// PAM 3' of the protospacer for Cas9-type enzymes, 5' for Cas12a. The two cut
-// offsets are bp from the PAM-proximal end of the protospacer to each strand's
-// cut: equal for a blunt cutter, staggered for Cas12a, which leaves a 5-nt 5'
-// overhang.
 const ENZYME_PRESETS: Record<
   string,
   {
@@ -70,9 +66,6 @@ const ENZYME_PRESETS: Record<
   },
 }
 
-// The one filter preset the panel offers. The adapter's slots are a free GC
-// range plus a poly-T flag; these are the conventional cutoffs, named in the
-// checkbox label so the numbers aren't hidden behind a word like "usable".
 const GC_FILTER = { minGcPercent: 40, maxGcPercent: 60 }
 const NO_FILTER = { minGcPercent: 0, maxGcPercent: 100 }
 
@@ -99,20 +92,14 @@ const CrisprGuidePanel = observer(function CrisprGuidePanel({
   const [searchReverse, setSearchReverse] = useState(true)
   const [filterQuality, setFilterQuality] = useState(false)
 
-  // `Number('')` is 0, so an emptied field would otherwise read as a valid zero
+  // `Number('')` is 0, so an emptied field would read as a valid zero
   const guideLength = toBpCount(guideLengthStr)
   const cutOffset = toBpCount(cutOffsetStr)
-  // Custom is a blunt cutter: config can express a staggered one directly
   const cutOffsetBottom = ENZYME_PRESETS[enzyme]?.cutOffsetBottom ?? cutOffset
-  // both are bp counts used for fixed-length string slicing, so a fractional
-  // value would silently truncate and skew the placement
+  // a fractional bp count would silently truncate in string slicing
   const guideLengthValid = Number.isInteger(guideLength) && guideLength > 0
-  // a cut beyond either end of the protospacer draws its tick outside the glyph
-  // that is supposed to carry it, and outside the box that can be clicked
   const cutOffsetValid =
     Number.isInteger(cutOffset) && cutOffset >= 0 && cutOffset <= guideLength
-  // each PAM position must be a single IUPAC code (one base); other characters
-  // would leak into the match regex and break the fixed-length placement
   const pamValid = IUPAC_MOTIF_REGEX.test(pam)
   const canSubmit =
     pamValid &&
@@ -120,7 +107,6 @@ const CrisprGuidePanel = observer(function CrisprGuidePanel({
     cutOffsetValid &&
     (searchForward || searchReverse)
 
-  // a staggered cutter shows both offsets, e.g. "cut 18/23 bp from PAM"
   const cutSummary =
     cutOffsetBottom === cutOffset
       ? cutOffset

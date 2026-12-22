@@ -18,18 +18,10 @@ const useStyles = makeStyles()({
     position: 'absolute',
     height: '100%',
     pointerEvents: 'none',
-    // its own compositor layer: a pan then moves the layer instead of
-    // re-rasterizing the root layer's tiles, which paid for the gridline paths
-    // on every frame
     willChange: 'transform',
   },
 })
 
-// Shared zoom/scroll-transform wrapper for the gridline ticks and padding-block
-// overlays. Lays the overlay out in the staticBlocks frame and shifts it into
-// the viewport by `staticBlocksTranslateX`, so it tracks scroll — but a
-// re-render only patches this div's transform plus the child's path `d`
-// strings, so it stays cheap per frame.
 const ZoomTransform = observer(function ZoomTransform({
   model,
   offset = 0,
@@ -46,8 +38,7 @@ const ZoomTransform = observer(function ZoomTransform({
       <div
         className={classes.innerContainer}
         style={{
-          // unrounded, unlike ScalebarCoordinateLabels: the children here are
-          // paths and boxes rather than text, so there is no glyph to blur
+          // unrounded: the children are paths and boxes, not text
           transform: `translateX(${staticBlocksTranslateX - offset}px)`,
           width: staticBlocks.totalWidthPx,
         }}

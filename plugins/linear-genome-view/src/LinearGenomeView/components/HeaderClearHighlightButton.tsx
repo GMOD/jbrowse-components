@@ -4,9 +4,7 @@ import { observer } from 'mobx-react'
 
 import type { LinearGenomeViewModel } from '../index.ts'
 
-// Duck-typed so the generic LGV header doesn't depend on plugin-features: any
-// display that exposes a featureHighlights list + clearFeatureHighlights action
-// (see canvas LinearFeatureBaseDisplay) participates.
+// duck-typed to avoid depending on plugin-features
 interface FeatureHighlightCapableDisplay {
   featureHighlights: { length: number }
   clearFeatureHighlights: () => void
@@ -24,15 +22,6 @@ function isFeatureHighlightCapable(
   )
 }
 
-/**
- * Every display in the view with an active feature highlight — from a text
- * search or the right-click "Highlight feature" menu, which land in the same
- * set.
- *
- * The header reads this rather than leaving it to the button below, because
- * whether the button is in the row changes how much of the row is left for
- * everything else (see `headerFit`).
- */
 export function highlightedDisplays(model: LinearGenomeViewModel) {
   return model.tracks
     .flatMap(t => t.displays)
@@ -40,7 +29,6 @@ export function highlightedDisplays(model: LinearGenomeViewModel) {
     .filter(d => d.featureHighlights.length > 0)
 }
 
-// Clears every feature highlight in the view. Shown only while there is one.
 const HeaderClearHighlightButton = observer(
   function HeaderClearHighlightButton({
     highlighted,

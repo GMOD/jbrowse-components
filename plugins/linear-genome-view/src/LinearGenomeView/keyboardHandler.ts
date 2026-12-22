@@ -11,7 +11,6 @@ interface LgvShortcut extends KeyboardShortcut {
   run: (self: LinearGenomeViewModel) => void
 }
 
-// every entry also needs Ctrl or Cmd; an arrow fires with or without Shift
 export const lgvKeyboardShortcuts: readonly LgvShortcut[] = [
   {
     keys: 'Ctrl/Cmd + ←',

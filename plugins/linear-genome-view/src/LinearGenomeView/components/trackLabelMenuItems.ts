@@ -8,9 +8,6 @@ import type { LinearGenomeViewModel } from '../model.ts'
 import type { BaseTrackModel } from '@jbrowse/core/pluggableElementTypes/models'
 import type { MenuItem } from '@jbrowse/core/ui'
 
-// Pin/unpin and reorder items for a single track. Pinning is only meaningful in
-// a top-level view; the to-top/to-bottom jumps are redundant with up/down when
-// there are only two tracks, so they need a third track to appear.
 export function getTrackOrderSubMenu({
   view,
   track,

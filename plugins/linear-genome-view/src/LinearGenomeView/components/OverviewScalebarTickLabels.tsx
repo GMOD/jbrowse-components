@@ -18,8 +18,7 @@ const useStyles = makeStyles()(theme => ({
     position: 'absolute',
     left: 0,
     display: 'flex',
-    // 11px, not body2: makeOverviewTickLabels drops labels too wide for their
-    // block using tickLabelWidth, which measures at 11px
+    // 11px: makeOverviewTickLabels measures at this size
     fontSize: TICK_LABEL_FONT_SIZE,
     pointerEvents: 'none',
     color: theme.palette.text.secondary,
@@ -41,7 +40,6 @@ const OverviewScalebarTickLabels = observer(
     return makeOverviewTickLabels({
       block,
       bpPerPx,
-      // the bold refName label pinned at the block's left edge takes precedence
       refNameLabelPx: refNameLabel
         ? overviewRefNameLabelWidth(refNameLabel)
         : 0,

@@ -17,7 +17,6 @@ import type { BaseTrackModel } from '@jbrowse/core/pluggableElementTypes/models'
 
 const useStyles = makeStyles()(theme => ({
   root: {
-    // above breakpoint split view
     zIndex: 200,
     ...(theme.palette.mode === 'dark' && {
       outline: `1px solid ${theme.palette.divider}`,
@@ -27,7 +26,6 @@ const useStyles = makeStyles()(theme => ({
     alignItems: 'center',
     maxWidth: 'calc(100% - 16px)',
   },
-  // one line: a long name wrapping over a narrow view covered the data below
   trackName: {
     margin: theme.spacing(0, 0.5),
     minWidth: 0,

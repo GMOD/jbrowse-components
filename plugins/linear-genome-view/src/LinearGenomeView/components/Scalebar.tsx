@@ -13,10 +13,7 @@ import type { LinearGenomeViewModel } from '../index.ts'
 type LGV = LinearGenomeViewModel
 
 const useStyles = makeStyles()({
-  // clip, not hidden: this holds a staticBlocks-width strip of labels, and a
-  // scroll container here can be scrolled by the browser (focus,
-  // scrollIntoView) with no scrollbar to show it, sliding the coordinates out
-  // of register with the tracks. clip cannot be scrolled at all
+  // clip, not hidden: a scroll container could be scrolled silently, misaligning labels
   container: {
     overflow: 'clip',
     position: 'relative',
@@ -30,15 +27,11 @@ const Scalebar = observer(function Scalebar({ model }: { model: LGV }) {
 
   return (
     <Paper
-      // The rubberband owns presses on the scalebar (it wraps this), so the
-      // view's click-drag pan must not also start one
-      // on the paths where the rubberband doesn't stopPropagation — a press with
-      // the refName menu already open. See ResizeHandle for the marker contract.
+      // keeps the view's click-drag pan from also starting here
       data-gesture-owner="true"
       className={classes.container}
       variant="outlined"
     >
-      {/* offset 1px for left track border */}
       <Gridlines model={model} offset={1} />
       <PaddingBlocks model={model} offset={1} />
       <ScalebarCoordinateLabels model={model} />
