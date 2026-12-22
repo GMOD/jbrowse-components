@@ -1,12 +1,3 @@
-tutorials/bisulfite.md
-tutorials/chromhmm.md
-tutorials/dtu.md
-tutorials/embed_linear_genome_view.md
-tutorials/gene_density.md
-tutorials/gene_prediction_review.md
-tutorials/genomes_basics.md
-tutorials/methylation.md
-tutorials/organelle_map.md
 tutorials/pangenome_arabidopsis.md
 tutorials/pangenome_arabidopsis_genes.md
 tutorials/pangenome_cactus.md
@@ -19,8 +10,6 @@ tutorials/pangenome_mouse.md
 tutorials/pangenome_prepare_graph.md
 tutorials/pangenome_rice.md
 tutorials/pangenome_tomato.md
-tutorials/prokka_genbank.md
-tutorials/protein_domains.md
 tutorials/rnaseq.md
 tutorials/scrna_pseudobulk.md
 tutorials/soybean_rhg1.md

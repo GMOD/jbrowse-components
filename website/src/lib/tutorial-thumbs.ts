@@ -135,11 +135,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'left',
   },
   chromhmm: {
-    // the 127-epigenome state heatmap, not the gene lane above it
-    src: 'chromhmm.png',
+    // the six rows, not the gene lane above them
+    src: 'chromhmm_hoxa_fibroblasts.png',
     caption:
-      'ChromHMM chromatin states for the Roadmap epigenomes around PAX5.',
-    band: [0.32, 1],
+      'ChromHMM chromatin states over HOXA in lung fibroblasts, foreskin fibroblasts and stem cells.',
+    band: [0.62, 0.99],
     position: 'left',
   },
   scrna_pseudobulk: {
@@ -429,12 +429,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.28, 0.95],
   },
   genomes_basics: {
-    // phyloP bars over the top of the 470-way alignment they were scored from
-    src: 'genomes_basics/multiz_alignment.png',
+    // the two histone tracks' rows over the promoter
+    src: 'genomes_basics/promoter_regulation.png',
     caption:
-      'TP53 at single-base zoom, with the protein translation, phyloP and the 470-way mammal alignment.',
-    band: [0.27, 0.72],
-    xband: [0.05, 0.95],
+      'TP53 on hg38 with regulation tracks from the genomes.jbrowse.org catalog.',
+    band: [0.49, 0.88],
+    xband: [0.3, 0.98],
+    position: 'center',
   },
   pangenome_hprc: {
     // GRCh38 and the two haplotypes under it, with the ribbons between them,
