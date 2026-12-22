@@ -55,7 +55,7 @@ export interface HistoryStep {
 }
 
 /** How a history entry differs from the one before it. */
-interface HistoryChange {
+export interface HistoryChange {
   step?: HistoryStep
   /** only a pan or zoom, so the first to go when the history is full */
   viewportOnly?: boolean
