@@ -48,6 +48,12 @@ export function createDisplay() {
   return createDisplayWithSession().display
 }
 
+function loaded(assemblyName: string) {
+  return testAssembly({
+    regions: [{ assemblyName, refName: 'ctgA', start: 0, end: 50_000 }],
+  })
+}
+
 const HELD_ASSEMBLIES = new Set(['volvox', 'volvox_random', 'volvox_ins'])
 
 export interface GeneTrackSpec {
@@ -297,8 +303,8 @@ export function createDisplayWithSession({
       assemblyManager: {
         get: assemblyOf,
         // without this a lane fetch fails on a TypeError its own error handling swallows
-        waitForAssembly: () => Promise.resolve(testAssembly()),
-        requireAssembly: () => Promise.resolve(testAssembly()),
+        waitForAssembly: (name: string) => Promise.resolve(loaded(name)),
+        requireAssembly: (name: string) => Promise.resolve(loaded(name)),
         getCanonicalAssemblyName: (name: string) => assemblyAliases[name],
         getDisplayName: (name: string) => {
           const temporary = temporaryAssemblies.find(a => a.name === name)

@@ -6,8 +6,6 @@ import { createDisplayWithSession } from './testEnv.ts'
 
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
 
-// testAssembly() answers every name as volvox, so these navigate directly.
-
 const A = 'volvox'
 const B = 'volvox_random'
 const C = 'volvox_ins'
