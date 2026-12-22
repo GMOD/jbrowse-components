@@ -185,7 +185,7 @@ test('Toggle highlight visibility across all views', async () => {
   }, delay)
 
   fireEvent.click(await findByTestId('grid_bookmark_menu', ...opts))
-  fireEvent.click(await findByText('Show highlights on views'))
+  fireEvent.click(await findByText('Show highlights in all views'))
 
   // one session-wide flag hides the bands in every view
   await waitFor(() => {

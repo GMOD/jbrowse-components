@@ -52,7 +52,7 @@ const GridBookmarkWidget = observer(function GridBookmarkWidget({
               },
             },
             {
-              label: 'Show highlights on views',
+              label: 'Show highlights in all views',
               type: 'checkbox',
               checked: session.highlightsVisible,
               onClick: () => {
@@ -60,7 +60,7 @@ const GridBookmarkWidget = observer(function GridBookmarkWidget({
               },
             },
             {
-              label: 'Show highlight labels',
+              label: 'Show highlight labels in all views',
               type: 'checkbox',
               checked: session.highlightLabelsVisible,
               onClick: () => {
