@@ -180,10 +180,11 @@ chromosome and the span the lane shows, with `drawn opposite to` human where
 JBrowse flips the lane so most of its ribbons run straight. The ribbons are
 colored by strand (**Color by → Strand**, under **Ribbons** in the track menu),
 blue where a lane runs against the one above it. Strand is read from the
-assemblies, so flipping a lane does not change its colors. Chimpanzee, bonobo
-and gorilla store this chromosome in the opposite direction to human, which
-makes human's ribbons to chimpanzee blue on both sides of _MAPT_ and red over
-it. In any band, a block colored unlike its flanks is the inverted one:
+assemblies, so flipping a lane does not change its colors. This window lies
+inside a larger inversion, about 41 Mb of chr17 that chimpanzee and bonobo carry
+reversed against human, which makes human's ribbons to chimpanzee blue on both
+sides of _MAPT_ and red over it. A wide block colored unlike its flanks is
+inverted against them, and the thin crossing ribbons join duplicated copies:
 
 ```json session config=https://jbrowse.org/demos/t2t_apes_cactus/config.json
 {

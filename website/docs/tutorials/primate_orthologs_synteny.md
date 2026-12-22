@@ -302,7 +302,7 @@ contig.
 Navigate to `chr17:34,000,000-38,000,000` on 17q, where a block reversed against
 its neighbors takes the other strand color.
 
-<Figure caption="17q over the other primates' lanes, ribbons colored by strand. A band blue end to end joins two lanes stored in opposite orientations, and a block colored unlike its flanks is inverted. The AATF–HNF1B block is, going into the orangutans, out of them, and again into rhesus: both orangutans and rhesus carry it reversed." src="/img/multiway_synteny/primate_chr17_inversions.png" />
+<Figure caption="17q over the other primates' lanes, ribbons colored by strand. In a band blue end to end, the two lanes run opposite ways across this window. The AATF–HNF1B block takes the other color going into the orangutans, out of them, and again into rhesus: both orangutans and rhesus carry it reversed. A paler ribbon skips a lane that lacks its gene." src="/img/multiway_synteny/primate_chr17_inversions.png" />
 
 ## Read human chromosome 2 against chimpanzee
 

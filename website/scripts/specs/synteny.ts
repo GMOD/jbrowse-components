@@ -1905,7 +1905,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 240000,
     viewportHeight: 1000,
     // the two crossings over MAPT: human to chimpanzee, red between blue
-    // flanks since chimp's chromosome is stored opposite to human, and Bornean
+    // flanks since the window sits in chimp's 41 Mb chr17 inversion, and Bornean
     // orangutan to siamang; fracY picks the band, seven lanes in 600 px
     annotations: [
       {
