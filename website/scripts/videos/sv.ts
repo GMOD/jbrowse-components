@@ -1,10 +1,7 @@
 // The structural-variant tours: getting a callset in, and putting a cohort's
 // genotypes in an order.
-import { displaySettled } from '@jbrowse/browser-test-utils'
-
-import { cgiabVideoFixtures, svVideoFixtures } from '../specs/sv.ts'
+import { svVideoFixtures } from '../specs/sv.ts'
 import { SORT_BY_GENOTYPE, multisvVideoFixtures } from '../specs/ui.ts'
-import { cascade, leaveMenu, trackMenu } from './shared.ts'
 
 import type { VideoSpec } from '../video-spec-types.ts'
 
@@ -15,14 +12,6 @@ const {
   matrixTrackId,
   unsorted: unsortedRhdPanel,
 } = multisvVideoFixtures
-
-// The inert `<g>` in the app bar, where the pointer parks between routes: off
-// the wiggle lane, which draws a score tooltip under whatever the pointer is
-// left on, and off the view's overview strip, which writes the position under
-// the pointer into the view title.
-const WORDMARK = '[aria-label="JBrowse"]'
-
-const cgiabCoverageMenu = trackMenu(cgiabVideoFixtures.coverageTrackId)
 
 // The import form's assembly select carries no test id, but it is labelled, so
 // the accessible name is the handle — the same word the page uses when it says
@@ -183,86 +172,6 @@ export const svVideos: VideoSpec[] = [
         type: 'delay',
         ms: 4500,
         say: 'Three bands, top to bottom: both copies deleted, one, then neither',
-      },
-    ],
-    tailMs: 4000,
-  },
-
-  // sv_visualization_cgiab.md's copy-number walkthrough lists its menu routes
-  // as bullets, and every cgiab figure of the matched pair's coverage is taken
-  // with them already applied. The row-per-source default gives each sample an
-  // axis of its own, while the claim is that the tumor steps where its own
-  // normal holds still, which is only a claim on one axis: Plot type →
-  // Overlapping → Scatter puts them there, a three-level cascade whose leaf
-  // word appears twice in the one menu. The clip ends on the lane the chr5
-  // figure below the embed prints.
-  //
-  // Set min/max score was filmed here too and cut: local autoscale already
-  // gives chr5 0..2, so pinning 0..3 barely moved the picture.
-  {
-    name: 'sv_cgiab/copy_number_layout',
-    description:
-      "HG008's tumor and normal coverage brought onto one axis: Plot type → Overlapping → Scatter redraws the two stacked rows as one band of points",
-    goal: "Put a tumor's coverage and its normal's on one axis to compare",
-    url: cgiabVideoFixtures.coverageAsLoaded,
-    // 406px of app at every frame, plus the strip the caption chip is fixed
-    // into, which is off the FRAME's bottom rather than the app's.
-    //
-    // Nesting the plots under a layout put the open submenu's last row under
-    // the caption chip, and 600 was tried to clear it: the chip moves down with
-    // the frame but the menu stays anchored to the app, so the row stayed
-    // covered and the poster — the last frame — gained 194px of page
-    // background. The caption names the plot being picked, so the covered row
-    // costs less than the dead space.
-    viewportHeight: 520,
-    // The rows have to be carrying the whole chromosome before the camera
-    // starts, or the overlay redraws an empty lane.
-    readySelector: displaySettled('wiggle-display'),
-    readyTimeout: 180000,
-    steps: [
-      { type: 'hover', selector: WORDMARK, hold: 0 },
-      {
-        type: 'delay',
-        ms: 3000,
-        say: 'Tumor and normal on stacked rows, each autoscaled on its own',
-      },
-      {
-        type: 'click',
-        selector: cgiabCoverageMenu,
-        say: 'Overlay the two rows as points on one axis',
-        hold: 1200,
-      },
-      { type: 'waitForSelector', selector: cascade('submenu', 'Plot type') },
-      {
-        type: 'click',
-        selector: cascade('submenu', 'Plot type'),
-        hold: 1400,
-      },
-      // The layout is the group a plot name sits under, so "as points, on one
-      // axis" is one leaf rather than a radio and then a checkbox. Only the
-      // open group's rows are on screen, which is what keeps `Scatter` — a
-      // label both groups carry — resolving to this one.
-      {
-        type: 'waitForSelector',
-        selector: cascade('submenu', 'Overlapping'),
-      },
-      {
-        type: 'click',
-        selector: cascade('submenu', 'Overlapping'),
-        hold: 1400,
-      },
-      { type: 'waitForSelector', selector: cascade('menuitem', 'Scatter') },
-      {
-        type: 'click',
-        selector: cascade('menuitem', 'Scatter'),
-        hold: 1400,
-      },
-      ...leaveMenu(cascade('submenu', 'Plot type')),
-      { type: 'waitForAppSettled', timeout: 120000 },
-      {
-        type: 'delay',
-        ms: 5000,
-        say: 'The tumor sits above its normal on 5p, below it on 5q',
       },
     ],
     tailMs: 4000,

@@ -154,29 +154,27 @@ Page: https://jbrowse.org/jb2/docs/tutorials/cli_desktop/
 
 - http://localhost:3000/config.json
 
-## Structural variants (Cancer GIAB) part 2: copy number
+## Copy number in one tumor (Cancer GIAB)
 
-Load published copy-number callsets and a depth and B-allele frequency track for a hypodiploid tumor, and check copy number at driver genes
+Read a tumor's losses, gains and copy-neutral loss of heterozygosity from read depth and allele frequency, and compare four published callsets
 
 Page: https://jbrowse.org/jb2/docs/tutorials/cnv_cgiab/
 
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH_HiFi_Wakhan-CNA_20240308/vcf_inputs/merge_output_tumor.vcf.gz
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/PacBio_Revio_20240125/pacbio-wgs-wdl_germline_20240206/HG008-N-P.GRCh38.deepvariant.phased.vcf.gz
-- https://jbrowse.org/demos/cgiab/HG008-N-P_PacBio-HiFi-Revio_20240125_35x_GRCh38-GIABv3.cram.all.bw
-- https://jbrowse.org/demos/cgiab/HG008-N_indexcov.bw
+- https://jbrowse.org/demos/cgiab/GRCh38_GIABv3.fa.gz
+- https://jbrowse.org/demos/cgiab/HG008-N-P_PacBio-HiFi-Revio_35x.demo_slices.bam
 - https://jbrowse.org/demos/cgiab/HG008-T.hificnv.depth.bw
 - https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.demo_slices.bam
 - https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.demo_slices.bam.bai
 - https://jbrowse.org/demos/cgiab/HG008-T_baf.bcftools.bw
 - https://jbrowse.org/demos/cgiab/HG008-T_bicseq2_log2ratio.bedgraph
-- https://jbrowse.org/demos/cgiab/HG008-T_coverage_perbase.bw
-- https://jbrowse.org/demos/cgiab/HG008-T_indexcov.bw
 - https://jbrowse.org/demos/cgiab/config.json
+- https://jbrowse.org/demos/cgiab/giab/GRCh38_HG008-T-V0.5_somatic-CNV_PASS.draftbenchmark.calls.bed
 - https://jbrowse.org/demos/cgiab/giab/HG008-T--HG008-N.cnv.annotated.v7.final.bed
 - https://jbrowse.org/demos/cgiab/giab/HG008_HiFi_HiC_copynumbers_segments.bed
 - https://jbrowse.org/demos/cgiab/giab/dragen_4.2.4_HG008-mosaic_tumor.cnv.vcf.gz
 - https://jbrowse.org/genomes/GRCh38/mane/MANE.GRCh38.v1.4.refseq.bb
-- https://jbrowse.org/ucsc/hg38/hg38.cytoBand.txt.gz
 
 ## Display settings
 

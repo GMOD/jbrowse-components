@@ -7,7 +7,6 @@ tutorials/bxd_qtl.md
 tutorials/cancer_sv.md
 tutorials/chromhmm.md
 tutorials/cli_desktop.md
-tutorials/cnv_cgiab.md
 tutorials/display_settings.md
 tutorials/dog10k_roh.md
 tutorials/dog10k_selection.md

@@ -91,37 +91,6 @@ export const HG008_BAF_TRACK = {
   displayDefaults: { data: { resolution: 1000 } },
 }
 
-// goleft indexcov normalizes each sample to its own median, so the normal sits
-// at 1.0 and tumour levels read as ratios against it. Shared so every figure
-// mounts the same two files.
-export const HG008_INDEXCOV_TRACK = {
-  type: 'MultiQuantitativeTrack',
-  trackId: 'hg008_cnv_indexcov',
-  name: 'HG008 normal vs tumor coverage (indexcov)',
-  assemblyNames: ['GRCh38_GIABv3'],
-  adapter: {
-    type: 'MultiWiggleAdapter',
-    subadapters: [
-      {
-        name: 'HG008-N (normal)',
-        type: 'BigWigAdapter',
-        bigWigLocation: {
-          uri: 'https://jbrowse.org/demos/cgiab/HG008-N_indexcov.bw',
-          locationType: 'UriLocation',
-        },
-      },
-      {
-        name: 'HG008-T (tumor)',
-        type: 'BigWigAdapter',
-        bigWigLocation: {
-          uri: 'https://jbrowse.org/demos/cgiab/HG008-T_indexcov.bw',
-          locationType: 'UriLocation',
-        },
-      },
-    ],
-  },
-}
-
 // A one-gene lane from MANE Select 1.4. The config's RefSeq track is too heavy
 // to fetch whole-chromosome inside a capture.
 //
@@ -267,10 +236,27 @@ const benchmarkCnvLane = (trackId = 'hg008t_somatic_cnv') => ({
 // clear the track's top and bottom edges. Points, since a line averages the
 // two LOH bands into 0.5.
 const BAF_DOMAIN = { domainMin: -0.05, domainMax: 1.05 }
+// Neutral ink: blue and red are kept for loss and gain across the page.
+const NEUTRAL = '#444444'
+const depthLane = (size = 1) => ({
+  trackId: 'hg008_depth',
+  mark: { type: 'point', extent: 'none' },
+  encoding: {
+    size,
+    y: { scale: { domainMin: 0, domainMax: 160 } },
+    color: { value: NEUTRAL },
+  },
+  height: 140,
+  data: { resolution: 10 },
+})
 const bafLane = (size = 1, height = 140) => ({
   trackId: 'hg008_baf',
   mark: 'point',
-  encoding: { size, y: { scale: BAF_DOMAIN } },
+  encoding: {
+    size,
+    y: { scale: BAF_DOMAIN },
+    color: { value: NEUTRAL },
+  },
   height,
 })
 
@@ -295,23 +281,6 @@ const HG008_T_READS_CDKN2A_TRACK = {
   },
 }
 
-// Split reads in a section of their own, each read's two pieces joined by a
-// connector across the deletion, above the reads that end at it. No coverage
-// or arcs: each section would draw its own, and the figure's depth lane
-// already shows the gap.
-const splitReadsLane = (trackId: string, height: number, rowHeight = 4) => ({
-  trackId,
-  unit: 'chain',
-  facet: 'split',
-  coverage: { show: false },
-  junctions: { show: false },
-  readConnections: { show: false },
-  heightMode: 'fixed',
-  pileup: { mark: { height: rowHeight } },
-  height,
-  forceLoad: true,
-})
-
 // The file user_guides/sv_inspector_view.md tells the reader to paste.
 export const SKBR3_SNIFFLES_VCF =
   'https://jbrowse.org/genomes/hg19/skbr3/reads_lr_skbr3.fa_ngmlr-0.2.3_mapped.bam.sniffles1kb_auto_l8_s5_noalt.new.vcf'
@@ -320,29 +289,6 @@ export const svVideoFixtures = {
   emptySession: sessionSpec(DEMO_CONFIG, { views: [] }),
   callsetUrl: SKBR3_SNIFFLES_VCF,
   assembly: 'hg19',
-}
-
-// videos/sv.ts films the indexcov lane with no display settings, as a reader
-// first loads it; the cgiab figures already apply the walkthrough's settings.
-// chr5 carries three allelic states, so the payoff frame has levels to read.
-export const cgiabVideoFixtures = {
-  coverageTrackId: 'hg008_cnv_indexcov',
-  coverageAsLoaded: sessionSpec(CGIAB_CONFIG, {
-    sessionTracks: [HG008_INDEXCOV_TRACK],
-    views: [
-      {
-        type: 'LinearGenomeView',
-        assembly: 'GRCh38_GIABv3',
-        loc: 'chr5',
-        tracks: [
-          {
-            trackId: 'hg008_cnv_indexcov',
-            height: 200,
-          },
-        ],
-      },
-    ],
-  }),
 }
 
 // The chord track arrives last; the 'CHROM' column header paints before the
@@ -1100,122 +1046,15 @@ export const svSpecs: ScreenshotSpec[] = [
     viewportHeight: 1020,
   },
 
+  // CDKN2A's homozygous deletion (SV_75, CN 0) inside a CN 1 arm, under the four
+  // callsets: DRAGEN and Wakhan segment straight over it.
   {
     mode: 'url',
-    name: 'sv_cgiab/cnv_with_bed_track',
-    // The indexcov lane reads as copy number (median 1). chr5 carries three
-    // allelic states, so the BAF lane shows one band, a gain's pair and LOH's
-    // two. Callouts name the two samples' colours in place of the key, which
-    // sat on the scatter.
+    name: 'sv_cgiab/driver_cdkn2a_deletion',
     url: sessionSpec(CGIAB_CONFIG, {
       sessionTracks: [
-        HG008_BICSEQ2_TRACK,
-        HG008_BAF_TRACK,
-        HG008_INDEXCOV_TRACK,
-      ],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'GRCh38_GIABv3',
-          loc: 'chr5',
-          trackLabels: 'offset',
-          tracks: [
-            HG008_BICSEQ2_LANE,
-            {
-              trackId: 'hg008_cnv_indexcov',
-              mark: 'point',
-              rows: '',
-              // indexcov's centromere and repeat spikes run to 497; an
-              // autoscaled axis merges the three tumour levels into one cloud.
-              encoding: {
-                y: {
-                  scale: { domainMin: 0, domainMax: 3 },
-                  axis: { grid: true },
-                },
-              },
-              legend: { show: false },
-              data: { resolution: 8 },
-              height: 200,
-            },
-            bafLane(),
-            benchmarkCnvLane(),
-          ],
-        },
-      ],
-    }),
-    readyText: 'chr5',
-    readyTimeout: 60000,
-    viewportWidth: 1500,
-    viewportHeight: 922,
-    annotations: [
-      {
-        type: 'text',
-        text: 'gain',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'hg008t_bicseq2',
-          loc: 'chr5:38,000,000',
-          fracY: 0.3,
-        },
-        dx: 60,
-        dy: -12,
-      },
-      {
-        type: 'text',
-        text: 'one copy lost',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'hg008t_bicseq2',
-          loc: 'chr5:100,000,000',
-          fracY: 0.55,
-        },
-        dx: 0,
-        dy: -60,
-      },
-      {
-        type: 'text',
-        text: 'normal',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'hg008_cnv_indexcov',
-          loc: 'chr5:130,000,000',
-          fracY: 0.62,
-        },
-        dx: 0,
-        dy: -70,
-      },
-      {
-        type: 'text',
-        text: 'tumor',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'hg008_cnv_indexcov',
-          loc: 'chr5:150,000,000',
-          fracY: 0.8,
-        },
-        dx: 0,
-        dy: -120,
-      },
-    ],
-  },
-
-  // chr9p21.3 is where the four CNV callsets differ: the benchmark and NYGC
-  // call the CDKN2A homozygous deletion, DRAGEN drops the 20 kb deletion (its
-  // run sets --cnv-filter-length=50000), and Wakhan's 50 kb segmentation holds
-  // the arm state. DRAGEN's label is split() off the record ID.
-  //
-  // No reads: driver_cdkn2a_deletion shows them over the same window, and this
-  // figure's claim is which callsets call the deletion.
-  {
-    mode: 'url',
-    name: 'sv_cgiab/cnv_callset_comparison',
-    url: sessionSpec(CGIAB_CONFIG, {
-      sessionTracks: [
-        HG008_DEPTH_TRACK,
+        HG008_T_READS_CDKN2A_TRACK,
+        cgiabPageTrack('hg008_n_reads_cdkn2a', 'cnv'),
         cgiabPageTrack('hg008t_nygc_cnv', 'cnv'),
         cgiabPageTrack('hg008t_dragen_cnv', 'cnv'),
         cgiabPageTrack('hg008t_wakhan_hifi_hic', 'cnv'),
@@ -1224,249 +1063,48 @@ export const svSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'GRCh38_GIABv3',
-          loc: 'chr9:21,925,000-21,995,000',
+          loc: 'chr9:21,930,000-21,990,000',
           trackLabels: 'offset',
           tracks: [
             {
               trackId: 'hg38_ncbiRefSeq_ucsc',
               transcripts: { mode: 'representative' },
-              compactness: 'compact',
               height: 70,
             },
-            {
-              trackId: 'hg008_depth',
-              mark: { type: 'bar', extent: 'none' },
-              encoding: {
-                y: { scale: { domainMin: 0, domainMax: 140 } },
-                color: { value: '#0068d1' },
-              },
-              height: 90,
-            },
-            { ...benchmarkCnvLane(), height: 70 },
+            { ...benchmarkCnvLane(), height: 50 },
             {
               trackId: 'hg008t_nygc_cnv',
               legend: { show: false },
-              height: 60,
+              height: 50,
             },
             {
               trackId: 'hg008t_dragen_cnv',
-              records: { labels: { description: { show: false } } },
               legend: { show: false },
-              height: 60,
+              genotypes: { show: false },
+              height: 50,
             },
             {
-              // Pinned so the two haplotype bands are equal; the fold report
-              // cannot see this display's own height.
               trackId: 'hg008t_wakhan_hifi_hic',
               legend: { show: false },
-              height: 80,
-            },
-          ],
-        },
-      ],
-    }),
-    readyText: 'chr9',
-    readyTimeout: 180000,
-    viewportWidth: 1500,
-    viewportHeight: 885,
-    annotations: [
-      {
-        type: 'text',
-        text: 'benchmark: CN 0',
-        fontSize: 18,
-        leader: true,
-        dx: -60,
-        anchor: {
-          trackId: 'hg008t_somatic_cnv',
-          feature: 'CN 0 (0|0)',
-          alignX: 'left',
-        },
-      },
-      {
-        type: 'text',
-        text: 'NYGC: deletion called',
-        fontSize: 18,
-        leader: true,
-        dx: -60,
-        anchor: {
-          trackId: 'hg008t_nygc_cnv',
-          loc: 'chr9:21,953,500',
-          fracY: 0.45,
-        },
-      },
-      {
-        type: 'text',
-        text: 'DRAGEN: no focal call',
-        fontSize: 18,
-        leader: true,
-        dx: -60,
-        anchor: {
-          trackId: 'hg008t_dragen_cnv',
-          loc: 'chr9:21,953,500',
-          fracY: 0.17,
-        },
-      },
-      {
-        type: 'text',
-        text: 'Wakhan: no focal call',
-        fontSize: 18,
-        leader: true,
-        dx: -60,
-        anchor: {
-          trackId: 'hg008t_wakhan_hifi_hic',
-          loc: 'chr9:21,953,500',
-          fracY: 0.5,
-        },
-      },
-    ],
-  },
-
-  // chr3: the p-arm is a one-copy loss with LOH, the q-arm balanced.
-  {
-    mode: 'url',
-    name: 'sv_cgiab/cnv_depth_baf',
-    url: sessionSpec(CGIAB_CONFIG, {
-      sessionTracks: [HG008_BICSEQ2_TRACK, HG008_DEPTH_TRACK, HG008_BAF_TRACK],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'GRCh38_GIABv3',
-          loc: 'chr3',
-          tracks: [
-            {
-              trackId: 'grch38_cytobands',
-              collapsed: true,
-              height: 30,
-            },
-            HG008_BICSEQ2_LANE,
-            {
-              trackId: 'hg008_depth',
-              // Pinned: the outlier fence's spike room flattens the arm step.
-              mark: { type: 'point', extent: 'none' },
-              encoding: {
-                size: 1,
-                y: {
-                  scale: { domainMin: 0, domainMax: 150 },
-                  axis: { grid: true },
-                },
-                color: { value: '#0068d1' },
-              },
-              data: { resolution: 10 },
-              height: 180,
-            },
-            bafLane(),
-            benchmarkCnvLane(),
-          ],
-        },
-      ],
-    }),
-    readyText: 'chr3',
-    readyTimeout: 90000,
-    viewportWidth: 1500,
-    viewportHeight: 972,
-    // The benchmark: CN 1 (0|1) to 90.7 Mb, CN 2 (1|1) from 93.7 Mb.
-    annotations: [
-      {
-        type: 'text',
-        text: 'p-arm: one copy left',
-        fontSize: 18,
-        leader: true,
-        dx: 0,
-        dy: -70,
-        anchor: { trackId: 'hg008_depth', loc: 'chr3:40,000,000', fracY: 0.62 },
-      },
-      {
-        type: 'text',
-        text: 'BAF at 0 and 1: heterozygosity lost',
-        fontSize: 18,
-        leader: true,
-        dx: 0,
-        dy: 70,
-        anchor: { trackId: 'hg008_baf', loc: 'chr3:25,000,000', fracY: 0.06 },
-      },
-      {
-        type: 'text',
-        text: 'q-arm: two copies, BAF at 0.5',
-        fontSize: 18,
-        leader: true,
-        dx: 0,
-        dy: 70,
-        anchor: {
-          trackId: 'hg008_depth',
-          loc: 'chr3:140,000,000',
-          fracY: 0.3,
-        },
-      },
-    ],
-  },
-
-  // CDKN2A's homozygous deletion (SV_75, CN 0) inside a CN 1 arm. The two
-  // per-base coverage rows share one fixed 0..80 axis; autoscaling each row
-  // would make them incomparable.
-  {
-    mode: 'url',
-    name: 'sv_cgiab/driver_cdkn2a_deletion',
-    url: sessionSpec(CGIAB_CONFIG, {
-      sessionTracks: [
-        {
-          type: 'MultiQuantitativeTrack',
-          trackId: 'hg008_tn_perbase',
-          name: 'HG008 tumor vs matched normal coverage (per-base)',
-          assemblyNames: ['GRCh38_GIABv3'],
-          adapter: {
-            type: 'MultiWiggleAdapter',
-            subadapters: [
-              {
-                type: 'BigWigAdapter',
-                name: 'HG008-T (tumor)',
-                color: '#e41a1c',
-                bigWigLocation: {
-                  uri: 'https://jbrowse.org/demos/cgiab/HG008-T_coverage_perbase.bw',
-                  locationType: 'UriLocation',
-                },
-              },
-              {
-                type: 'BigWigAdapter',
-                name: 'HG008-N (normal)',
-                color: '#377eb8',
-                bigWigLocation: {
-                  uri: 'https://jbrowse.org/demos/cgiab/HG008-N-P_PacBio-HiFi-Revio_20240125_35x_GRCh38-GIABv3.cram.all.bw',
-                  locationType: 'UriLocation',
-                },
-              },
-            ],
-          },
-        },
-        HG008_T_READS_CDKN2A_TRACK,
-      ],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'GRCh38_GIABv3',
-          // Narrow enough for the ~116x pileup to load.
-          loc: 'chr9:21,930,000-21,990,000',
-          // No highlight: a band over the p16INK4a transcript runs 3 kb past
-          // the deletion's right breakpoint and tints recovered coverage.
-          trackLabels: 'offset',
-          tracks: [
-            {
-              trackId: 'hg38_ncbiRefSeq_ucsc',
-              transcripts: { mode: 'representative' },
+              height: 50,
             },
             {
-              trackId: 'hg008_tn_perbase',
-              mark: { type: 'bar', extent: 'none' },
-              encoding: {
-                y: {
-                  scale: { domainMin: 0, domainMax: 80 },
-                  axis: { grid: false },
-                },
-              },
-              data: { resolution: 10 },
-              height: 220,
+              trackId: 'hg008_t_reads_cdkn2a',
+              unit: 'chain',
+              sort: 'svSignal',
+              junctions: { show: false },
+              readConnections: { show: false },
+              pileup: { mark: { height: 2 } },
+              height: 230,
+              forceLoad: true,
             },
-            splitReadsLane('hg008_t_reads_cdkn2a', 260),
-            { ...benchmarkCnvLane(), height: 75 },
+            {
+              trackId: 'hg008_n_reads_cdkn2a',
+              junctions: { show: false },
+              pileup: { mark: { height: 2 } },
+              height: 140,
+              forceLoad: true,
+            },
           ],
         },
       ],
@@ -1474,7 +1112,7 @@ export const svSpecs: ScreenshotSpec[] = [
     readyText: 'chr9',
     readyTimeout: 120000,
     viewportWidth: 1500,
-    viewportHeight: 1005,
+    viewportHeight: 1050,
   },
 
   // KRAS: a CN 3 (2+1) gain, where BAF splits into bands near 1/3 and 2/3.
@@ -1497,13 +1135,7 @@ export const svSpecs: ScreenshotSpec[] = [
             // Boxed: 45 kb of a 4.5 Mb frame is about 15 px.
             KRAS_MANE.lane,
             HG008_BICSEQ2_LANE,
-            {
-              trackId: 'hg008_depth',
-              mark: { type: 'point', extent: 'none' },
-              encoding: { size: 3, color: { value: '#0068d1' } },
-              height: 140,
-              data: { resolution: 10 },
-            },
+            depthLane(3),
             bafLane(2),
             benchmarkCnvLane(),
           ],
@@ -1539,17 +1171,7 @@ export const svSpecs: ScreenshotSpec[] = [
           tracks: [
             TP53_MANE.lane,
             HG008_BICSEQ2_LANE,
-            {
-              trackId: 'hg008_depth',
-              mark: { type: 'point', extent: 'none' },
-              encoding: {
-                size: 1,
-                y: { scale: { domainMin: 0, domainMax: 140 } },
-                color: { value: '#0068d1' },
-              },
-              height: 140,
-              data: { resolution: 10 },
-            },
+            depthLane(),
             bafLane(),
             benchmarkCnvLane(),
           ],
@@ -1597,7 +1219,7 @@ export const svSpecs: ScreenshotSpec[] = [
       sessionTracks: [
         SMAD4_MANE.track,
         HG008_BICSEQ2_TRACK,
-        HG008_INDEXCOV_TRACK,
+        HG008_DEPTH_TRACK,
         HG008_BAF_TRACK,
       ],
       views: [
@@ -1613,20 +1235,7 @@ export const svSpecs: ScreenshotSpec[] = [
           tracks: [
             SMAD4_MANE.lane,
             HG008_BICSEQ2_LANE,
-            {
-              trackId: 'hg008_cnv_indexcov',
-              mark: 'point',
-              rows: '',
-              encoding: {
-                y: {
-                  scale: { domainMin: 0, domainMax: 3 },
-                  axis: { grid: true },
-                },
-              },
-              legend: { show: false },
-              data: { resolution: 8 },
-              height: 200,
-            },
+            depthLane(),
             bafLane(),
             benchmarkCnvLane(),
           ],
@@ -1648,28 +1257,15 @@ export const svSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'normal',
+        text: 'one copy from the chrX junction on',
         fontSize: 18,
         leader: true,
-        dx: 0,
-        dy: -70,
+        dx: 140,
+        dy: -50,
         anchor: {
-          trackId: 'hg008_cnv_indexcov',
-          loc: 'chr18:62,000,000',
-          fracY: 0.62,
-        },
-      },
-      {
-        type: 'text',
-        text: 'tumor',
-        fontSize: 18,
-        leader: true,
-        dx: 0,
-        dy: -120,
-        anchor: {
-          trackId: 'hg008_cnv_indexcov',
-          loc: 'chr18:72,000,000',
-          fracY: 0.8,
+          trackId: 'hg008_depth',
+          loc: 'chr18:28,482,000',
+          fracY: 0.55,
         },
       },
     ],

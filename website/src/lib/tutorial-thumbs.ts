@@ -256,11 +256,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   cnv_cgiab: {
-    // depth over BAF genome-wide
-    src: 'sv_cgiab/cnv_depth_baf.png',
+    // depth over BAF over the benchmark's segments
+    src: 'sv_cgiab/cnv_chr17_loh.png',
     caption:
-      'Copy ratio, read depth and B-allele frequency along chr3 in the HG008 tumor.',
-    band: [0.25, 1],
+      'Copy ratio, read depth and B-allele frequency along chr17 in the HG008 tumor.',
+    band: [0.4, 1],
   },
   sv_callset_review: {
     // the split tumor reads over the normal's unbroken ones

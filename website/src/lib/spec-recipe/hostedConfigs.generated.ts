@@ -112,35 +112,6 @@ export const hostedConfigs: Record<string, HostedConfig> = {
     ],
     "absent": []
   },
-  "https://jbrowse.org/demos/jb2v5_paper/ecoli_orthologs/config.json": {
-    "assemblies": [
-      {
-        "name": "MG1655",
-        "sequence": {
-          "trackId": "MG1655-ReferenceSequenceTrack",
-          "adapter": {
-            "type": "ChromSizesAdapter"
-          }
-        }
-      }
-    ],
-    "tracks": [
-      {
-        "trackId": "ecoli_orthologs",
-        "name": "E. coli orthologs by gene symbol (44 genomes, RefSeq)",
-        "type": "SyntenyTrack",
-        "adapter": {
-          "type": "MCScanBlocksAdapter"
-        },
-        "displays": [
-          {
-            "type": "MultiWaySyntenyDisplay"
-          }
-        ]
-      }
-    ],
-    "absent": []
-  },
   "https://jbrowse.org/demos/jb2v5_paper/ecoli_pangenome/config.json": {
     "assemblies": [
       {
@@ -195,7 +166,7 @@ export const hostedConfigs: Record<string, HostedConfig> = {
         "name": "E. coli pangenome (all-vs-all PAF)",
         "type": "SyntenyTrack",
         "adapter": {
-          "type": "MultiGenomePAFAdapter"
+          "type": "PAFAdapter"
         }
       }
     ],
@@ -255,7 +226,7 @@ export const hostedConfigs: Record<string, HostedConfig> = {
         "name": "Drosophila collinear ortholog blocks",
         "type": "SyntenyTrack",
         "adapter": {
-          "type": "MultiGenomePAFAdapter"
+          "type": "PAFAdapter"
         }
       }
     ],
@@ -276,57 +247,12 @@ export const hostedConfigs: Record<string, HostedConfig> = {
     "tracks": [],
     "absent": []
   },
-  "https://jbrowse.org/hubs/genark/GCF/000/001/735/GCF_000001735.4/config.json": {
-    "assemblies": [
-      {
-        "name": "GCF_000001735.4",
-        "sequence": {
-          "trackId": "GCF_000001735.4-ReferenceSequenceTrack",
-          "adapter": {
-            "type": "TwoBitAdapter"
-          }
-        }
-      }
-    ],
-    "tracks": [],
-    "absent": []
-  },
-  "https://jbrowse.org/hubs/genark/GCF/000/309/985/GCF_000309985.3/config.json": {
-    "assemblies": [
-      {
-        "name": "GCF_000309985.3",
-        "sequence": {
-          "trackId": "GCF_000309985.3-ReferenceSequenceTrack",
-          "adapter": {
-            "type": "TwoBitAdapter"
-          }
-        }
-      }
-    ],
-    "tracks": [],
-    "absent": []
-  },
   "https://jbrowse.org/hubs/genark/GCF/003/254/395/GCF_003254395.2/config.json": {
     "assemblies": [
       {
         "name": "GCF_003254395.2",
         "sequence": {
           "trackId": "GCF_003254395.2-ReferenceSequenceTrack",
-          "adapter": {
-            "type": "TwoBitAdapter"
-          }
-        }
-      }
-    ],
-    "tracks": [],
-    "absent": []
-  },
-  "https://jbrowse.org/hubs/genark/GCF/034/140/825/GCF_034140825.1/config.json": {
-    "assemblies": [
-      {
-        "name": "GCF_034140825.1",
-        "sequence": {
-          "trackId": "GCF_034140825.1-ReferenceSequenceTrack",
           "adapter": {
             "type": "TwoBitAdapter"
           }
@@ -374,7 +300,7 @@ export const hostedConfigs: Record<string, HostedConfig> = {
       },
       {
         "trackId": "hprc_minigraph_segments",
-        "name": "HPRC v2.1 graph (rGFA segments)",
+        "name": "HPRC release 2 graph, read from the haplotype walk files",
         "type": "GraphTrack",
         "adapter": {
           "type": "GfaTabixAdapter"
@@ -400,32 +326,6 @@ export const hostedConfigs: Record<string, HostedConfig> = {
         "adapter": {
           "type": "MinigraphBubbleAdapter"
         }
-      },
-      {
-        "trackId": "hg38-1KGP_3202.Illumina_ensemble_callset.freeze_V1",
-        "name": "1000 Genomes SVs, Illumina high coverage (3,202 samples)",
-        "type": "VariantTrack",
-        "adapter": {
-          "type": "VcfTabixAdapter"
-        },
-        "displays": [
-          {
-            "type": "LinearVariantDisplay"
-          }
-        ]
-      },
-      {
-        "trackId": "hg38-HGSVC3-sv-insdel",
-        "name": "HGSVC3 SVs, 65 phased assemblies",
-        "type": "VariantTrack",
-        "adapter": {
-          "type": "VcfTabixAdapter"
-        },
-        "displays": [
-          {
-            "type": "LinearVariantDisplay"
-          }
-        ]
       },
       {
         "trackId": "hprc_v2_1_walk_lanes",
@@ -1364,6 +1264,19 @@ export const hostedConfigs: Record<string, HostedConfig> = {
         ]
       },
       {
+        "trackId": "hg38-unipInterest",
+        "name": "UniProt - Interest",
+        "type": "FeatureTrack",
+        "adapter": {
+          "type": "BigBedAdapter"
+        },
+        "displays": [
+          {
+            "type": "LinearBasicDisplay"
+          }
+        ]
+      },
+      {
         "trackId": "hg38-alllowmapandsegdupregions",
         "name": "GIAB Problematic Regions - LowMap+SegDup",
         "type": "FeatureTrack",
@@ -1492,27 +1405,6 @@ export const hostedConfigs: Record<string, HostedConfig> = {
         "type": "MafTrack",
         "adapter": {
           "type": "BigMafAdapter"
-        }
-      },
-      {
-        "trackId": "hg38-rmsk",
-        "name": "RepeatMasker",
-        "type": "FeatureTrack",
-        "adapter": {
-          "type": "BedTabixAdapter"
-        },
-        "displays": [
-          {
-            "type": "LinearBasicDisplay"
-          }
-        ]
-      },
-      {
-        "trackId": "hg38_to_panTro6_liftOver",
-        "name": "hg38 to Chimp (panTro6) liftOver",
-        "type": "SyntenyTrack",
-        "adapter": {
-          "type": "PairwiseIndexedPAFAdapter"
         }
       },
       {
