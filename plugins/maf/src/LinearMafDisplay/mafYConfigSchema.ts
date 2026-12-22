@@ -6,8 +6,9 @@ import { MAF_Y_FIELDS } from './rowPlan.ts'
 /**
  * #config MafY
  * #category display
- * The MAF display's `encoding.y`: the value a row's bar height shows. Its
- * only value scale is the coverage band's `coverage.encoding.y`.
+ * The MAF display's `encoding.y`: the value a row's bar height shows, always
+ * over 0 to 1. The value scales are the bands' own, `coverage.encoding.y` and
+ * `conservation.encoding.y`.
  *
  * #example
  * ```js

@@ -35,7 +35,7 @@ function overStatedBand() {
 // was scaled to. The end ticks are crispened inward by `YScaleBar` and so are a
 // pixel off the band edge; the middle one is not touched.
 function midAxisTick(height: number) {
-  const { yTop, yBottom } = conservationTicks(height)
+  const { yTop, yBottom } = conservationTicks(height, [0, 1])
   return `translate(0,${(yTop + yBottom) / 2 + 0.5})`
 }
 
@@ -53,6 +53,7 @@ describe('the conservation band paints the height it reserved', () => {
     expect(display.renderState.conservation).toEqual({
       top: display.topBands.top.conservation,
       height: display.topBands.rects.conservation.height,
+      domain: [0, 1],
     })
   })
 
@@ -102,7 +103,7 @@ describe('the conservation band paints the height it reserved', () => {
     expect(axis.height).toBe(display.topBands.rects.conservation.height)
     expect(axis.bandTops).toEqual([display.topBands.top.conservation])
     expect(axis.ticks).toEqual(
-      conservationTicks(display.topBands.rects.conservation.height),
+      conservationTicks(display.topBands.rects.conservation.height, [0, 1]),
     )
   })
 

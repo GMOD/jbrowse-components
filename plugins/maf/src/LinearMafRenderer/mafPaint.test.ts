@@ -107,7 +107,7 @@ function state(binBp: number) {
       showInterbase: true,
       colors: NO_COLORS,
     },
-    conservation: { top: 0, height: 0 },
+    conservation: { top: 0, height: 0, domain: [0, 1] as [number, number] },
     rowHeight: 10,
     rowProportion: 1,
     cellsFill: true,

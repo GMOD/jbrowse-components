@@ -19,6 +19,7 @@ function inputs(
     ),
     coverageDomain: [0, 30],
     coverageTicks: () => ({ items: [], yTop: 0, yBottom: 60 }),
+    conservationDomain: [0, 1],
     scaleType: 'linear',
     symlogConstant: 1,
     guide: { caption: 'Depth', grid: false, showAxis: true },
@@ -27,7 +28,7 @@ function inputs(
   }
 }
 
-test('coverage scales over its depth, conservation over a fixed 0-100', () => {
+test('coverage scales over its depth, conservation over its identities in percent', () => {
   const [coverage, conservation] = mafValueScales(
     inputs({ coverage: true, conservation: true }),
   )
@@ -45,6 +46,36 @@ test('coverage scales over its depth, conservation over a fixed 0-100', () => {
     bandTops: [60],
   })
 })
+
+test.each([
+  [
+    [0, 1],
+    [0, 100],
+    ['100%', '50%', '0%'],
+  ],
+  [
+    [0.95, 1],
+    [95, 100],
+    ['100%', '97.5%', '95%'],
+  ],
+  [
+    [0.57, 0.995],
+    [57, 99.5],
+    ['99.5%', '78.25%', '57%'],
+  ],
+  [[1, 1], [100, 100], ['100%']],
+] as [[number, number], [number, number], string[]][])(
+  'the conservation axis over %j reads %j, labelled %j',
+  (conservationDomain, domain, labels) => {
+    const [axis] = mafValueScales(
+      inputs({ coverage: false, conservation: true }, { conservationDomain }),
+    )
+    const { items, yBottom } = axis!.ticks!
+    expect(axis!.domain).toEqual(domain)
+    expect(items.map(t => t.label)).toEqual(labels)
+    expect(items.at(-1)!.y).toBe(yBottom)
+  },
+)
 
 test('a band the display is not drawing contributes no scale', () => {
   expect(

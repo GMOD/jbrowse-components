@@ -1,3 +1,4 @@
+import { setConf } from '@jbrowse/core/configuration'
 import { waitFor } from '@testing-library/react'
 
 import { testWireRegionData } from '../LinearMafGetAlignmentDataRpc/mafWire.fixture.ts'
@@ -478,6 +479,26 @@ describe('LinearMafDisplay row placement', () => {
     await settle(display)
     display.setBasesField(undefined)
     display.setShowFrames(false)
+    await settle(display)
+    expect(alignmentCalls(mockRpcCall)).toHaveLength(1)
+  })
+
+  it('keeps the alignment across a conservation domain edit', async () => {
+    const { createDisplay, mockRpcCall } = createMafTestEnvironment({
+      assemblyEnd: 50_000,
+      viewRegionEnd: 10_000,
+      displayConfig: { conservation: { show: true } },
+    })
+    mockRpcCall.mockImplementation(() =>
+      Promise.resolve(makeMafResult(HG38_MM10)),
+    )
+    const { display } = createDisplay()
+    await settle(display)
+    setConf(
+      display,
+      ['conservation', 'encoding', 'y', 'scale', 'domainMin'],
+      0.9,
+    )
     await settle(display)
     expect(alignmentCalls(mockRpcCall)).toHaveLength(1)
   })

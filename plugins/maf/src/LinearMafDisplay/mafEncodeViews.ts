@@ -5,7 +5,13 @@
  * reading the ones before it.
  */
 import { coverageLayerProblems } from '@jbrowse/alignments-core/coverageBandConfigSchema'
+import { readConfObject } from '@jbrowse/core/configuration'
 import { getPaletteHost } from '@jbrowse/core/util'
+import {
+  noticeLines,
+  scaleEndProblems,
+  scaleEndsOf,
+} from '@jbrowse/core/util/colorScale'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 import { createEncodeMemo } from '@jbrowse/render-core/encodeMemo'
 
@@ -49,7 +55,12 @@ export interface MafBandLabel {
 /** What {@link mafRowPlanViews} reads: the color and bases settings, the tier and the canvas. */
 export interface MafRowPlanHost extends Pick<
   ConfigSlots,
-  'colorField' | 'yField' | 'showMismatches' | 'basesField' | 'rowProportion'
+  | 'colorField'
+  | 'yField'
+  | 'showMismatches'
+  | 'basesField'
+  | 'rowProportion'
+  | 'conservationDomain'
 > {
   view: { initialized: boolean; coarseBpPerPx: number }
   configProblemsOf(conf: AnyConfigurationModel): string[]
@@ -87,14 +98,37 @@ export function mafRowPlanViews(self: MafRowPlanHost) {
     /**
      * #method
      * The schema's rules, then what the rows cannot paint as written: a
-     * coverage layer filter test its layer does not make, a codon color
-     * with no reading frames, and a range on a field that paints the
-     * theme's colors.
+     * coverage layer filter test its layer does not make, a conservation
+     * axis whose ends are the wrong way round or written as percents, a
+     * codon color with no reading frames, and a range on a field that
+     * paints the theme's colors.
      */
     configProblemsOf(conf: AnyConfigurationModel): string[] {
+      const conservationEnds = scaleEndsOf(member =>
+        readConfObject(conf, [
+          'conservation',
+          'encoding',
+          'y',
+          'scale',
+          member,
+        ]),
+      )
       return [
         ...superConfigProblemsOf(conf),
         ...coverageLayerProblems(conf.coverage),
+        ...noticeLines(
+          'conservation.encoding.y.scale',
+          scaleEndProblems(conservationEnds),
+        ),
+        ...(['domainMin', 'domainMax'] as const)
+          .filter(end => {
+            const value = conservationEnds[end] ?? 0
+            return value < 0 || value > 1
+          })
+          .map(
+            end =>
+              `conservation.encoding.y.scale.${end}: an identity is a fraction from 0 to 1, not a percent, so 90% is 0.9`,
+          ),
         ...(basesFieldOf(conf) === 'codon' && !self.framesAdapterConfig
           ? [
               'alignments.bases.encoding.color.field: codon needs a framesAdapter on the MAF adapter to define reading frames, so the layer draws nothing',
@@ -164,7 +198,10 @@ export function mafRowPlanViews(self: MafRowPlanHost) {
         rowsTop: self.rowsTopOffset,
         rowsHeight: self.rowsHeight,
         coverage: self.coverageBandState,
-        conservation: self.topBands.rects.conservation,
+        conservation: {
+          ...self.topBands.rects.conservation,
+          domain: self.conservationDomain,
+        },
         rowHeight: self.effectiveRowHeight,
         rowProportion: self.rowProportion,
         cellsFill: this.rowPlan.color === undefined,

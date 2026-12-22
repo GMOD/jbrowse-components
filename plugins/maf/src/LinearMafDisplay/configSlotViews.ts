@@ -1,4 +1,5 @@
 import { getConf, readConfObject, setConf } from '@jbrowse/core/configuration'
+import { rampDomain } from '@jbrowse/core/util/colorRamp'
 import { withPreset } from '@jbrowse/core/util/colorScale'
 import {
   colorEncodingOf,
@@ -73,6 +74,19 @@ export function configSlotViews(self: ConfigSlotSelf) {
      */
     get conservationUnit(): ConservationUnit {
       return getConf(self, ['conservation', 'unit'])
+    },
+    /**
+     * #getter
+     * The identities the conservation band's axis runs between, as
+     * fractions.
+     */
+    get conservationDomain(): [number, number] {
+      const path = ['conservation', 'encoding', 'y', 'scale'] as const
+      return rampDomain(
+        getConf(self, [...path, 'domainMin']),
+        getConf(self, [...path, 'domainMax']),
+        [0, 1],
+      )
     },
     /**
      * #getter

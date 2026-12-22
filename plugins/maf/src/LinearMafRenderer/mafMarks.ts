@@ -131,7 +131,7 @@ export const MAF_CONSERVATION_MARK = defineMark({
   params: (s: MafGPURenderState) => {
     const inset = conservationBarBand(s.conservation.height)
     return {
-      domain: [0, 1] as [number, number],
+      domain: s.conservation.domain,
       origin: 0,
       minWidthPx: 0,
       seamPx: GAP_STROKE_OFFSET,

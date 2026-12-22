@@ -688,7 +688,7 @@ export default function stateModelFactory(
         /**
          * #getter
          * The scales the chrome places the axes from: coverage over its
-         * autoscaled depth, and conservation over a fixed 0-100%, each
+         * autoscaled depth, and conservation over its own domain, each
          * standing past its band's chip.
          */
         get valueScales(): ValueScale[] {
@@ -696,6 +696,7 @@ export default function stateModelFactory(
             topBands: self.topBands,
             coverageDomain: self.coverageDepthDomain,
             coverageTicks: () => self.coverageTicks,
+            conservationDomain: self.conservationDomain,
             scaleType: self.scaleType,
             symlogConstant: self.symlogConstant,
             guide: self.axisGuide,

@@ -29,8 +29,11 @@ export interface MafGPURenderState {
    * is off, or the summary tier owns the view.
    */
   coverage: CoverageBandState
-  /** The conservation band's strip; height 0 draws none. */
-  conservation: { top: number; height: number }
+  /**
+   * The conservation band's strip and the identities its axis runs between;
+   * height 0 draws none.
+   */
+  conservation: { top: number; height: number; domain: [number, number] }
   rowHeight: number
   rowProportion: number
   /**

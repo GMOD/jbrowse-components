@@ -6,22 +6,38 @@ import type {
 } from '../../LinearMafRenderer/mafRenderingBackendTypes.ts'
 import type { YScaleTicks } from '@jbrowse/wiggle-core'
 
+/** A fraction of identity as the axis reads it, without the float noise of `* 100`. */
+export function identityPercent(fraction: number) {
+  return Number((fraction * 100).toPrecision(6))
+}
+
 /**
- * Fixed 0–100% identity Y-axis ticks for the conservation band, inset by the
- * same `coverageLayout` margin its bars stand in, so the end labels align with
- * the band edges instead of being clipped at the SVG boundary.
+ * The conservation band's Y-axis ticks: its domain's ends and middle, inset by
+ * the same `coverageLayout` margin its bars stand in, so the end labels align
+ * with the band edges instead of being clipped at the SVG boundary. A domain of
+ * no width has its one value on the baseline, where the bars put it.
  */
-export function conservationTicks(conservationHeight: number): YScaleTicks {
+export function conservationTicks(
+  conservationHeight: number,
+  [min, max]: [number, number],
+): YScaleTicks {
   const { effectiveH, bottom } = coverageLayout(conservationHeight)
   const yTop = bottom - effectiveH
   return {
     yTop,
     yBottom: bottom,
     items: [
-      { value: 100, y: yTop, label: '100%' },
-      { value: 50, y: (yTop + bottom) / 2, label: '50%' },
-      { value: 0, y: bottom, label: '0%' },
-    ],
+      ...(max > min
+        ? [
+            { fraction: max, y: yTop },
+            { fraction: (min + max) / 2, y: (yTop + bottom) / 2 },
+          ]
+        : []),
+      { fraction: min, y: bottom },
+    ].map(({ fraction, y }) => {
+      const value = identityPercent(fraction)
+      return { value, y, label: `${value}%` }
+    }),
   }
 }
 

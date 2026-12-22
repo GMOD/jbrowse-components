@@ -231,6 +231,41 @@ row as a bar chart of its identity to the reference in place of a band of cells:
 
 <Figure src="/img/config_guides/maf_identity_rows.png" caption="The ce11 26-way with `encoding.y` set to identity: each row is a bar chart of its identity to the reference, with caePb3 sorted first and its label bar colored."/>
 
+## The conservation band
+
+[`conservation`](/docs/config/mafconservation) with `show` on draws a band above
+the rows, each bar the fraction of species matching the reference at a base.
+Close relatives or haplotypes match almost everywhere, so on the default axis of
+0 to 100% the band is one flat full bar. `encoding.y.scale` takes a `domainMin`
+and a `domainMax`, as fractions, for the identities the axis runs between:
+
+```json addtrack
+{
+  "type": "MafTrack",
+  "trackId": "hprc_v2_1_mc_grch38_conservation",
+  "name": "HPRC release 2 pangenome alignment (conservation from 90%)",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "BgzipMafAdapter",
+    "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.full.maf.gz"
+  },
+  "displayDefaults": {
+    "conservation": {
+      "show": true,
+      "encoding": { "y": { "scale": { "domainMin": 0.9 } } }
+    }
+  }
+}
+```
+
+An identity below `domainMin` draws no bar and one above `domainMax` a full bar.
+Either wears a red strip at the edge of the axis that cut it, as a coverage bar
+past a pinned axis does, so a base under 90% here still reads apart from one
+with nothing aligned. The tooltip gives the identity itself. The rows' own
+identity bars (`encoding.y`) always run 0 to 100%; for those,
+[`encoding.color.scale.domainMin`](/docs/config/mafcolor) spreads the color ramp
+instead.
+
 ## CDS frames
 
 `framesAdapter` on the MAF adapter points at a UCSC `mafFrames` file (a

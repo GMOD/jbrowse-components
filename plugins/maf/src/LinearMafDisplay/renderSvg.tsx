@@ -130,7 +130,7 @@ function MafSvgBody({
             blocks={renderBlocks}
             state={{
               ...svgState,
-              conservation: { top: 0, height: conservation.height },
+              conservation: { ...model.renderState.conservation, top: 0 },
             }}
             width={width}
             height={conservation.height}

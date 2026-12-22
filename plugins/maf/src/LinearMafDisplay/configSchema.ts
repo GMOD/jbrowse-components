@@ -125,7 +125,8 @@ export default function configSchemaF() {
       /**
        * #slot conservation
        * The band of identity to the reference: `show` (default off),
-       * `height` and `unit`, `base` or `codon`.
+       * `height`, `unit`, `base` or `codon`, and `encoding.y`, the
+       * identities its axis runs between.
        */
       conservation: mafConservationConfigSchema,
     },

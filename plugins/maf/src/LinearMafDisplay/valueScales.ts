@@ -1,6 +1,9 @@
 import { bandChipRowWidth } from '@jbrowse/display-kit/groupLabelStyle'
 
-import { conservationTicks } from './components/conservationBand.ts'
+import {
+  conservationTicks,
+  identityPercent,
+} from './components/conservationBand.ts'
 
 import type { MafBandLabel } from './mafEncodeViews.ts'
 import type { MafTopBands } from './mafTopBands.ts'
@@ -10,6 +13,7 @@ export interface MafValueScaleInputs {
   topBands: Pick<MafTopBands, 'rects'>
   coverageDomain: [number, number] | undefined
   coverageTicks: () => YScaleTicks | undefined
+  conservationDomain: [number, number]
   scaleType: ScaleType
   symlogConstant: number
   guide: Pick<ValueScale, 'caption' | 'rules' | 'grid' | 'showAxis'>
@@ -28,6 +32,7 @@ export function mafValueScales({
   topBands,
   coverageDomain,
   coverageTicks,
+  conservationDomain,
   scaleType,
   symlogConstant,
   guide,
@@ -52,11 +57,12 @@ export function mafValueScales({
   }
   if (conservation.height > 0) {
     const { height } = conservation
+    const [min, max] = conservationDomain
     scales.push({
-      domain: [0, 100],
+      domain: [identityPercent(min), identityPercent(max)],
       scaleType: 'linear',
       height,
-      ticks: conservationTicks(height),
+      ticks: conservationTicks(height, conservationDomain),
       left: chipsLeft(chips, 'conservation'),
       bandTops: [conservation.top],
     })

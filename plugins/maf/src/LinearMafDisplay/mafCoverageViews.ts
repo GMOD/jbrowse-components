@@ -63,7 +63,7 @@ export function mafCoverageViews(self: MafCoverageHost) {
     /**
      * #getter
      * Overrides `ScoreScaleMixin`'s: `coverage.encoding.y.rules` are depths, so they
-     * draw on the coverage band while it reserves px, never on the fixed
+     * draw on the coverage band while it reserves px, never on the
      * conservation scale.
      */
     get scoreRulesDrawn(): boolean {

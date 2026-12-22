@@ -60,7 +60,7 @@ function state(coverage: CoverageBandState): MafGPURenderState {
     rowsTop: coverage.height,
     rowsHeight: ROWS_HEIGHT,
     coverage,
-    conservation: { top: 0, height: 0 },
+    conservation: { top: 0, height: 0, domain: [0, 1] },
     rowHeight: 10,
     rowProportion: 1,
     cellsFill: true,
