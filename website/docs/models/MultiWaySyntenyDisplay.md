@@ -25,6 +25,7 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-hiddenlanenames">**hiddenLaneNames**</span><br><code>readonly string[] &#124; undefined</code> | the lanes a reader hid from the lane menu, by assembly name; the lanes chosen are `rows.kept` |
 | <span id="property-frozenlanes">**frozenLanes**</span><br><code>FrozenLanes &#124; undefined</code> |  |
 | <span id="property-lanepins">**lanePins**</span><br><code>readonly LanePin[] &#124; undefined</code> | the reader's pins: a lane's contig, or a block on it, and its orientation on a contig against the anchor it was set under |
+| <span id="property-cladepick">**cladePick**</span><br><code>CladePick &#124; undefined</code> | a clade picked off the tree, with the lanes it replaced |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>2 inherited properties from 2 models</summary>
@@ -62,6 +63,9 @@ From [BaseDisplay](../basedisplay): <span id="property-id">[`id`](../basedisplay
 | <span id="volatile-filedpieces">**filedPieces**</span><br><code>readonly FiledPiece[]</code> | the piece lanes as last filed, whose names a refetch's pieces take |
 | <span id="volatile-lanemotionhalfway">**laneMotionHalfway**</span><br><code>ReadonlySet&lt;string&gt;</code> |  |
 | <span id="volatile-lanedragpx">**laneDragPx**</span><br><code>ReadonlyMap&lt;string, number&gt;</code> |  |
+| <span id="volatile-hoveredtreenode">**hoveredTreeNode**</span><br><code>HoveredTreeNode &#124; undefined</code> |  |
+| <span id="volatile-treecanvas">**treeCanvas**</span><br><code>HTMLCanvasElement &#124; null</code> |  |
+| <span id="volatile-mouseovercanvas">**mouseoverCanvas**</span><br><code>HTMLCanvasElement &#124; null</code> |  |
 | <span id="volatile-detailsrotation">**detailsRotation**</span><br><code>{ begin(): ActiveFetch; cancel: () =&gt; void; dispose(): void; }</code> | the feature fetch a click on a lane track mark starts, which a second click supersedes |
 
 <details class="inherited-members" data-pagefind-ignore>
@@ -165,6 +169,18 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-lanefetchkinds">**laneFetchKinds**</span><br><code>{ lanePairs: boolean; laneRows: boolean; }</code> | the fetches beyond the anchor's that its records call for; spanned lanes fetch their pairs' records even where the anchor's window holds none |
 | <span id="getter-domain">**domain**</span><br><code>string[]</code> | `rows.sort` in each placed lane's own spelling, so an order a config wrote with an alias merges with one a drag writes |
 | <span id="getter-configuredlanes">**configuredLanes**</span><br><code>string[]</code> | the track's assemblies beside the anchor for a source that declares the lanes itself, empty for every other source |
+| <span id="getter-anchorkey">**anchorKey**</span><br><code>string</code> |  |
+| <span id="getter-sortplacesanchor">**sortPlacesAnchor**</span><br><code>boolean</code> | whether `rows.sort` places the anchor, which only copy lanes let it; it draws first otherwise |
+| <span id="getter-sortedgenomes">**sortedGenomes**</span><br><code>string[]</code> | the genomes `rows.sort` orders, by canonical name: each once, or with copy lanes once per run of its neighbouring copies. The anchor is among them only where the sort places it |
+| <span id="getter-sortedlanetree">**sortedLaneTree**</span><br><code>LaneTreeNode &#124; undefined</code> | `rows.tree` over canonical genome names, turned towards `rows.sort`; undefined where it does not read |
+| <span id="getter-lanetree">**laneTree**</span><br><code>LaneTreeNode &#124; undefined</code> | `sortedLaneTree` turned to put the anchor first, where the sort does not place it |
+| <span id="getter-treenamesanchor">**treeNamesAnchor**</span><br><code>boolean</code> |  |
+| <span id="getter-lanetreeholds">**laneTreeHolds**</span><br><code>boolean</code> | whether some rotation of the tree lists the lanes as `rows.sort` does, the anchor aside. A sort none lists places the lanes itself, and the tree hides until the sort is reset |
+| <span id="getter-placedlanes">**placedLanes**</span><br><code>readonly string[]</code> | the lanes placed ahead of the rest: the tree's leaves, each genome's copies as `rows.sort` orders them, then the lanes it lacks as `rows.sort` lists them; `rows.sort` alone where no tree holds |
+| <span id="getter-showtree">**showTree**</span><br><code>boolean</code> |  |
+| <span id="getter-showbranchlength">**showBranchLength**</span><br><code>boolean</code> |  |
+| <span id="getter-treeareawidth">**treeAreaWidth**</span><br><code>number</code> |  |
+| <span id="getter-treereservepx">**treeReservePx**</span><br><code>number</code> | the px the key row leaves the tree when it wraps, read off the config alone: the tree drawn depends on the lanes, whose number depends on the key row's height |
 | <span id="getter-laneselection">**laneSelection**</span><br><code>readonly string[] &#124; undefined</code> | undefined means every lane, and a hidden lane stays in force |
 | <span id="getter-hiddenlanes">**hiddenLanes**</span><br><code>readonly string[]</code> |  |
 | <span id="getter-fetchlaneselection">**fetchLaneSelection**</span><br><code>string[] &#124; undefined</code> | undefined unless the adapter declares its lanes, and lists each held genome under every name the session knows it by |
@@ -178,7 +194,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-keyrows">**keyRows**</span><br><code>number</code> | the lines the key row takes: the marks every lane source draws alike, whose longest list is known before a draw (the ribbons' orientation, a mismatch, a lane's sequence and its deletion box), laid across the canvas. None where no lane is placed, so a pan that draws more or less moves no lane |
 | <span id="getter-keybandpx">**keyBandPx**</span><br><code>number</code> | the band above the anchor lane the key row stands in, which no lane enters |
 | <span id="getter-listedlanes">**listedLanes**</span><br><code>readonly string[]</code> | the track's genomes, then the lanes its source declares |
-| <span id="getter-followinglanes">**followingLanes**</span><br><code>readonly string[]</code> | the lanes in the order they follow `rows.sort`: `rows.order`'s, then the other for a lane it leaves out |
+| <span id="getter-followinglanes">**followingLanes**</span><br><code>readonly string[]</code> | the lanes in the order they follow `placedLanes`: `rows.order`'s, then the other for a lane it leaves out |
 | <span id="getter-orderedlanes">**orderedLanes**</span><br><code>string[]</code> | every lane the selection in force draws, in stack order, before an empty `rows.kept` cuts it to `laneCapacity`; a paralogy mate on the anchor assembly draws on its axis, not as a row |
 | <span id="getter-lanecapacity">**laneCapacity**</span><br><code>number</code> | how many lanes besides the anchor the stack draws |
 | <span id="getter-cappedgenomes">**cappedGenomes**</span><br><code>ReadonlySet&lt;string&gt;</code> | the genomes a capped stack draws: the first `laneCapacity` of `rows.spans`, then of `rows.sort`, then the track's, then the lanes the source declares, then any other, none hidden, so a pan never swaps the lanes drawn |
@@ -187,7 +203,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-lanescrowded">**lanesCrowded**</span><br><code>boolean</code> | whether an empty `rows.kept` leaves lanes out, where a mate lane fetches no gene track its config does not name and draws no gene names |
 | <span id="getter-laneuniverse">**laneUniverse**</span><br><code>LaneChoice[]</code> | the anchor is never a lane, and a lane past `laneCapacity` is offered unticked |
 | <span id="getter-livenotices">**liveNotices**</span><br><code>string[]</code> | where the anchor's `rows.spans` stretch is on no displayed region, which leaves every spanned row undrawn |
-| <span id="getter-anchorrow">**anchorRow**</span><br><code>number</code> | the anchor's row in the stack: first, or among copy lanes after the lanes `rows.sort` places before its assembly (`anchorRowOf`) |
+| <span id="getter-anchorrow">**anchorRow**</span><br><code>number</code> | the anchor's row in the stack: first, or among copy lanes after the lanes `placedLanes` lists before its assembly (`anchorRowOf`) |
 | <span id="getter-laneorder">**laneOrder**</span><br><code>string[]</code> | every lane in the order it stacks, the anchor's included |
 | <span id="getter-sortablelanes">**sortableLanes**</span><br><code>string[]</code> | the lanes `rows.sort` places, in stack order, the anchor's among copy lanes. A lane the window places nothing of stacks at the foot whatever the sort says |
 | <span id="getter-pinsinforce">**pinsInForce**</span><br><code>LanePin[]</code> | the pins that hold under the anchor, each naming its lane as `rowAssemblies` spells it |
@@ -207,6 +223,24 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-stackgeometry">**stackGeometry**</span><br><code>LaneGeometry</code> | every lane's band, the anchor's first |
 | <span id="getter-scrollcontentheight">**scrollContentHeight**</span><br><code>number</code> |  |
 | <span id="getter-lanegenetracks">**laneGeneTracks**</span><br><code>Map&lt;string, AnyTrackConfig&gt;</code> | keyed by each lane's own spelling, not by `laneKey` |
+| <span id="getter-drawnrows">**drawnRows**</span><br><code>{ name: string; }[]</code> | the lanes top to bottom, the anchor's included, as the tree's tips name them |
+| <span id="getter-effectiverowheight">**effectiveRowHeight**</span><br><code>number</code> | px from one lane's genes to the next lane's |
+| <span id="getter-firstrowtop">**firstRowTop**</span><br><code>number</code> | the stack px the first lane's row starts at, its tip level with its genes |
+| <span id="getter-treerows">**treeRows**</span><br><code>{ start: number; lanes: readonly string[]; }</code> | the lanes the tree draws beside: the first run that follows its leaves. A lane it does not name, or one the window places nothing of, stacks below them with no tip |
+| <span id="getter-root">**root**</span><br><code>LaneTreeNode &#124; undefined</code> | the tree cut to `treeRows`, its leaves the lanes' own names, a genome drawing several lanes forking into them |
+| <span id="getter-hierarchy">**hierarchy**</span><br><code>LaneTreeLayout &#124; undefined</code> | the tree placed beside its lanes, in stack px |
+| <span id="getter-spatialindex">**spatialIndex**</span><br><code>TreeSpatialIndex &#124; undefined</code> |  |
+| <span id="getter-treehasbranchlengths">**treeHasBranchLengths**</span><br><code>boolean</code> |  |
+| <span id="getter-rowtree">**rowTree**</span><br><code>string &#124; undefined</code> |  |
+| <span id="getter-treegutterpx">**treeGutterPx**</span><br><code>number</code> | px the tree takes off the left of the lanes, which their headers and the key start past; 0 with no tree drawn |
+| <span id="getter-treerightedge">**treeRightEdge**</span><br><code>number</code> | the tree's right edge, its resize handle included, left of which no lane answers the pointer |
+| <span id="getter-staletreehint">**staleTreeHint**</span><br><code>{ text: string; title: string; } &#124; undefined</code> | said where the tree hides: for a `rows.sort` it cannot list, or leaves that do not name the lanes one to one |
+| <span id="getter-rowstopoffset">**rowsTopOffset**</span><br><code>number</code> | the tree starts at the track's top, over the key row's band too, which scrolls away with the lanes |
+| <span id="getter-rowfocuslineheight">**rowFocusLineHeight**</span><br><code>number</code> |  |
+| <span id="getter-rowbands">**rowBands**</span><br><code>readonly RowBand[]</code> |  |
+| <span id="getter-treelessbandcount">**treelessBandCount**</span><br><code>number</code> |  |
+| <span id="getter-rownarrowingclears">**rowNarrowingClears**</span><br><code>boolean</code> | whether the lanes chosen are still a clade picked off the tree, which "Show all rows" undoes; any later choice ends the pick |
+| <span id="getter-svgsidebar">**svgSidebar**</span><br><code>SvgSidebarProps</code> | what the SVG export draws left of the lanes: the tree, whose lanes keep their own headers |
 | <span id="getter-lanegenetrackentries">**laneGeneTrackEntries**</span><br><code>Map&lt;string, TrackConfigEntry&gt;</code> | each lane's gene track config as a hydrated track reads it, so a frozen entry's `displayDefaults` and retired display types count |
 | <span id="getter-lanegeneadapters">**laneGeneAdapters**</span><br><code>Map&lt;string, Record&lt;string, unknown&gt;&gt;</code> |  |
 | <span id="getter-scrollviewportheight">**scrollViewportHeight**</span><br><code>number</code> |  |
@@ -355,6 +389,7 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 | <span id="method-configproblemsof">**configProblemsOf**</span><br><code>(conf: AnyConfigurationModel) =&gt; string[]</code> | the schema's rules, then each `rows.spans` value that cannot draw as written (`rowSpanProblems`): one that does not read, a `[rev]` on the anchor, a lane name no assembly or lane of the track answers to, and once the lane's assembly is loaded, a contig it lacks or a span past its contig's end |
 | <span id="method-loadedcontigof">**loadedContigOf**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(lane: string, refName: string) =&gt; {…} &#124; null &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(lane: string, refName: string) =&gt; { start: number; end: number; } &#124; null &#124; undefined</code></pre></dialog></span> | a lane's contig as its loaded assembly holds it, null where the loaded assembly has no such contig, undefined until it loads or where the session does not hold it |
 | <span id="method-lanetakesfallbackgenes">**laneTakesFallbackGenes**</span><br><code>(lane: string) =&gt; boolean</code> | whether a lane with no gene track named for it fetches its genome's best annotation track: the anchor always, a mate while the stack is not `lanesCrowded` |
+| <span id="method-svgsidebarwidth">**svgSidebarWidth**</span><br><code>() =&gt; number</code> | px the SVG export reserves left of the track |
 | <span id="method-laneselectiontrackid">**laneSelectionTrackId**</span><br><code>(assemblyName: string) =&gt; string</code> | the track a lane gene's selection names: the lane's gene track, or one per lane under this display where a described genome brings the genes |
 | <span id="method-anchorstageat">**anchorStageAt**</span><br><code>(originPx: number, bpPerPx: number) =&gt; AnchorStage</code> | the view at `bpPerPx`, laid out against `originPx`, as the lanes decide against it |
 | <span id="method-laneframeof">**laneFrameOf**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(decision: LaneDecision, assemblyName: string) =&gt; RowFrame &#124; …</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(decision: LaneDecision, assemblyName: string) =&gt; RowFrame &#124; undefined</code></pre></dialog></span> | undefined once the pivot is off the displayed regions |
@@ -364,7 +399,7 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 | <span id="method-shownchangesof">**shownChangesOf**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(lane: Pick&lt;…&gt;) =&gt; LaneChange[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(lane: Pick&lt;Lane, "assemblyName" &#124; "canon" &#124; "frame"&gt;) =&gt; LaneChange[]</code></pre></dialog></span> | the changes a lane's header chip names, largest first |
 | <span id="method-guttery">**gutterY**</span><br><code>(row: number) =&gt; number &#124; undefined</code> | the centre, in stack px, of the gutter under the lane at `row` |
 | <span id="method-bandcellon">**bandCellOn**</span><br><code>(page: string, width: number) =&gt; MultiWayCell</code> | the lanes' bands across `width` px of `page`, which an SVG export draws at its own width, the view's, on its own theme's page |
-| <span id="method-lanegenelabels">**laneGeneLabels**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(fontFamily, pinnedGroups?) =&gt; PlacedLaneLabel[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(fontFamily: string &#124; undefined, pinnedGroups?: ReadonlySet&lt;string&gt;) =&gt; PlacedLaneLabel[]</code></pre></dialog></span> | placed in the stack's px |
+| <span id="method-lanegenelabels">**laneGeneLabels**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(fontFamily, pinnedGroups?, screenStartPx?) =&gt; PlacedLaneLabel[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(fontFamily: string &#124; undefined, pinnedGroups?: ReadonlySet&lt;string&gt;, screenStartPx?: number) =&gt; PlacedLaneLabel[]</code></pre></dialog></span> | placed in the stack's px, each name whole right of `screenStartPx` |
 | <span id="method-coloredlayersof">**coloredLayersOf**</span><br><code>(held: HeldLaneTrack) =&gt; EncodedChannels[]</code> | a held payload's layers, each colored as its mark declares |
 | <span id="method-lanetrackbpperpxof">**laneTrackBpPerPxOf**</span><br><code>(assemblyName: string) =&gt; number</code> | the zoom a lane's window draws at, which its marks' zoom ranges gate on |
 | <span id="method-pickribbonat">**pickRibbonAt**</span><br><code>(x: number, y: number) =&gt; SyntenyPickResult &#124; undefined</code> | `x` and `y` are container-relative; the topmost ribbon wins |
@@ -424,6 +459,14 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setlanecolor">**setLaneColor**</span><br><code>(assemblyName: string, color: string &#124; undefined) =&gt; void</code> | pins `rows.colors` for the lane, replacing an entry under any other spelling of it; undefined drops the pin, so the source's color shows |
 | <span id="action-openlanecolordialog">**openLaneColorDialog**</span><br><code>(assemblyName: string) =&gt; void</code> |  |
 | <span id="action-openlaneselection">**openLaneSelection**</span><br><code>() =&gt; void</code> |  |
+| <span id="action-setshowtree">**setShowTree**</span><br><code>(flag: boolean) =&gt; void</code> |  |
+| <span id="action-setshowbranchlength">**setShowBranchLength**</span><br><code>(flag: boolean) =&gt; void</code> |  |
+| <span id="action-settreeareawidth">**setTreeAreaWidth**</span><br><code>(width: number) =&gt; void</code> |  |
+| <span id="action-sethoveredtreenode">**setHoveredTreeNode**</span><br><code>(node?: HoveredTreeNode) =&gt; void</code> |  |
+| <span id="action-settreecanvasref">**setTreeCanvasRef**</span><br><code>(ref: HTMLCanvasElement &#124; null) =&gt; void</code> |  |
+| <span id="action-setmouseovercanvasref">**setMouseoverCanvasRef**</span><br><code>(ref: HTMLCanvasElement &#124; null) =&gt; void</code> |  |
+| <span id="action-setrowfocus">**setRowFocus**</span><br><code>(names?: readonly string[]) =&gt; void</code> | draws the lanes of a clade picked off the tree, writing `rows.kept`; the anchor draws whatever the clade. With no names, `showAllRows` |
+| <span id="action-showallrows">**showAllRows**</span><br><code>() =&gt; void</code> | the lanes drawn before a clade was picked |
 | <span id="action-setlanesfrozen">**setLanesFrozen**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-realignlane">**realignLane**</span><br><code>(assemblyName: string) =&gt; void</code> |  |
 | <span id="action-nudgelane">**nudgeLane**</span><br><code>(assemblyName: string, dxPx: number) =&gt; void</code> | slides a mate lane `dxPx` screen px, only while the lanes are frozen |

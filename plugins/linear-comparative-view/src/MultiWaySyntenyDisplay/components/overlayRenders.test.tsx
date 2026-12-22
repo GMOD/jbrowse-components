@@ -272,6 +272,27 @@ test('a zoom step inside the stamp renders no header row, gene label or lane row
   }
 })
 
+test('a pan beside the tree renders no gene label', async () => {
+  const display = await stackWithGenes()
+  setConf(
+    display,
+    ['rows', 'tree', 'newick'],
+    `(${['volvox', ...laneNames].join(',')});`,
+  )
+  expect(display.treeGutterPx).toBeGreaterThan(0)
+  renderOverlays(display)
+  expect(screen.getAllByTestId('multiway-gene-label').length).toBeGreaterThan(0)
+
+  const { offsetPx } = display.lgv
+  const { offset } = display.viewMap
+  act(() => {
+    display.lgv.scrollTo(offsetPx + 10)
+    display.lgv.scrollTo(offsetPx + 20)
+  })
+  expect(display.viewMap.offset).toBe(offset - 20)
+  expect(mockRenders).toEqual({ rows: 0, labels: 0, laneRows: 0 })
+})
+
 test("a gene label starts at its box's left end on screen, on a mirrored lane too", async () => {
   const display = await stackWithGenes()
   renderOverlays(display)

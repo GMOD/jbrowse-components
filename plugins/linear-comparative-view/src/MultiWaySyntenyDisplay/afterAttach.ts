@@ -14,6 +14,7 @@ import {
   installLodTierInfoFetch,
   regionsInAdapterNamespace,
 } from '@jbrowse/synteny-core'
+import { setupTreeDrawingAutorun } from '@jbrowse/tree-sidebar'
 import { action, autorun, observable, reaction, untracked } from 'mobx'
 
 import { getMate } from '../syntenyMate.ts'
@@ -656,6 +657,8 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
     empty: spec => ({ key: spec.key, features: [] }),
     commit: self.setLaneGroups,
   })
+
+  setupTreeDrawingAutorun(self)
 
   installLaneFetch(self, viewStill, {
     name: 'MultiWayLaneTracks',

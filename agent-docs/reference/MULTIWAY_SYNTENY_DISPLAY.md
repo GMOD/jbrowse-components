@@ -60,7 +60,8 @@ alignment empties one lane.
 
 ## Order, decisions and assemblies
 
-- Lanes follow `rows.sort`, then `rows.order` (`laneOrderingOf`): as the track
+- Lanes follow `rows.tree`'s leaves where a rotation lists `rows.sort`
+  (`placedLanes`, ADR-219), else `rows.sort`, then `rows.order` (`laneOrderingOf`): as the track
   lists them, or by structure, which `auto` picks for a graph alone. A lane the
   first leaves out takes the other, then its heaviest contig's weight, not
   placement count. Weight changes with the window, so of the lanes the track

@@ -187,6 +187,29 @@ describe('placeLaneLabels', () => {
     expect(label?.left).toBe(760)
   })
 
+  it('labels a gene cut by a hole on its widest piece right of screenStartPx', () => {
+    const labels = placeLaneLabels({
+      lanes: [
+        {
+          assemblyName: 'a',
+          glyphTop: 20,
+          spansOf: () => [
+            [0, 100],
+            [200, 260],
+          ],
+        },
+      ],
+      genesOf: () => [gene('G', 0, 1)],
+      labelOf,
+      glyphHeight: 10,
+      screenStartPx: 80,
+      width: 1000,
+      height: 200,
+      fontFamily: 'sans-serif',
+    })
+    expect(labels.map(l => l.left)).toEqual([200])
+  })
+
   it('leaves out a nameless gene and one off the canvas', () => {
     expect(place({ a: [gene('', 100, 200), gene('OFF', 2000, 2100)] })).toEqual(
       [],

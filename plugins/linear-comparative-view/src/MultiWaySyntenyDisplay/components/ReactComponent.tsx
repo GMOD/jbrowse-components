@@ -7,6 +7,7 @@ import { usePanelVirtualScroll } from '@jbrowse/core/util/usePanelVirtualScroll'
 import DisplayChrome from '@jbrowse/display-kit/DisplayChrome'
 import { openContextMenuFromEvent } from '@jbrowse/display-kit/DisplayContextMenu'
 import { PointerLayer } from '@jbrowse/display-ui'
+import { TreeSidebar } from '@jbrowse/tree-sidebar'
 import { observer } from 'mobx-react'
 
 import { MultiWayRenderer } from '../MultiWayRenderer.ts'
@@ -73,6 +74,7 @@ const MultiWayBody = observer(function MultiWayBody({
         <StackScroll model={model}>
           <LaneKeyRow model={model} />
         </StackScroll>
+        {model.laneTree ? <TreeSidebar model={model} /> : null}
       </div>
       <VerticalScrollbar model={model} controlsId={canvasId} />
       <PointerLayer mouseTracker={mouseTracker}>

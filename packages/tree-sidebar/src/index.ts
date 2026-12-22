@@ -1,3 +1,4 @@
+export { buildSpatialIndex } from './tree/spatialIndex.ts'
 export type { TreeSpatialIndex } from './tree/spatialIndex.ts'
 export { default as TreeSidebar } from './sidebar/TreeSidebar.tsx'
 export {
@@ -52,7 +53,12 @@ export {
   clusteredCladeLayout,
   parseClusterOrder,
 } from './clustering/applyClusterRun.ts'
-export { getLeafNames, treeDescribesRows } from './tree/hierarchy.ts'
+export {
+  computeClusterHierarchy,
+  getLeafNames,
+  maxNodeHeight,
+  treeDescribesRows,
+} from './tree/hierarchy.ts'
 export { keptRows } from './rows/narrowRows.ts'
 export { narrowRows } from './rows/narrowRows.ts'
 export { rowFieldValue } from './rows/rowFields.ts'

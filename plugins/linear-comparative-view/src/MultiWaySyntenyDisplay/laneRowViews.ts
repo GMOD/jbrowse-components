@@ -46,6 +46,7 @@ import type { FiledPiece, LaneAssemblies, LaneRowsField } from './copyLane.ts'
 import type { Placeless } from './laneHeader.ts'
 import type { LanePin } from './lanePins.ts'
 import type { LaneChoice } from './laneSelection.ts'
+import type { laneTreeOrderViews } from './laneTree.ts'
 import type { FetchRegion } from './layoutMultiWay.ts'
 import type { rowSpanViews } from './rowSpans.ts'
 import type { Feature } from '@jbrowse/core/util'
@@ -501,7 +502,7 @@ export type LaneRowAssemblyHost = Pick<
     LaneGroups,
     'groups'
   > &
-  Pick<LaneDomain, 'domain'> &
+  Pick<ReturnType<typeof laneTreeOrderViews>, 'placedLanes'> &
   Pick<ReturnType<typeof laneFetchViews>, 'laneFetchKinds'> &
   LaneSelection &
   Pick<ReturnType<typeof unalignedLaneViews>, 'unalignedChosenLanes'> &
@@ -522,7 +523,7 @@ export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
     },
     /**
      * #getter
-     * the lanes in the order they follow `rows.sort`: `rows.order`'s, then
+     * the lanes in the order they follow `placedLanes`: `rows.order`'s, then
      * the other for a lane it leaves out
      */
     get followingLanes(): readonly string[] {
@@ -550,7 +551,7 @@ export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
             ...self.unalignedChosenLanes,
           ],
           anchor: self.anchorAssemblyName,
-          preferred: self.domain,
+          preferred: self.placedLanes,
           following: this.followingLanes,
           selection: self.laneSelection,
           hidden: self.hiddenLanes,
@@ -673,7 +674,7 @@ export type AnchorRowHost = Pick<
   'anchorAssemblyName' | 'laneKey'
 > &
   Pick<LaneGroups, 'laneField'> &
-  Pick<LaneDomain, 'domain'> &
+  Pick<ReturnType<typeof laneTreeOrderViews>, 'placedLanes'> &
   LaneRowAssemblies
 
 export function anchorRowViews(self: AnchorRowHost) {
@@ -681,12 +682,12 @@ export function anchorRowViews(self: AnchorRowHost) {
     /**
      * #getter
      * the anchor's row in the stack: first, or among copy lanes after the
-     * lanes `rows.sort` places before its assembly (`anchorRowOf`)
+     * lanes `placedLanes` lists before its assembly (`anchorRowOf`)
      */
     get anchorRow(): number {
       return anchorRowOf({
         field: self.laneField,
-        sort: self.domain,
+        sort: self.placedLanes,
         rows: self.rowAssemblies,
         anchor: self.anchorAssemblyName,
         keyOf: self.laneKey,

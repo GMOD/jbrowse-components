@@ -6403,6 +6403,51 @@ export const configManifest: ConfigManifest = {
               "liftsNumbers": true
             },
             {
+              "name": "tree",
+              "type": "RowTreeConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "newick",
+                  "type": "(string | undefined)"
+                },
+                {
+                  "name": "provenance",
+                  "type": "(frozen | undefined)"
+                }
+              ],
+              "schema": "RowTree",
+              "writes": {
+                "keyedBy": "newick",
+                "keyed": [
+                  "provenance"
+                ],
+                "emptyChanges": true
+              },
+              "shorthand": {
+                "string": "newick"
+              }
+            },
+            {
+              "name": "axis",
+              "type": "LaneRowAxisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "tree",
+                  "type": "boolean"
+                },
+                {
+                  "name": "branchLength",
+                  "type": "boolean"
+                },
+                {
+                  "name": "width",
+                  "type": "number"
+                }
+              ],
+              "schema": "LaneRowAxis",
+              "writes": "members"
+            },
+            {
               "name": "order",
               "type": "LaneOrder"
             },
@@ -7357,7 +7402,8 @@ export const configManifest: ConfigManifest = {
         "configuration",
         "hiddenLaneNames",
         "frozenLanes",
-        "lanePins"
+        "lanePins",
+        "cladePick"
       ]
     },
     "LinearReferenceSequenceDisplay": {

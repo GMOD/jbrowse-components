@@ -63,6 +63,30 @@ reordered its lanes as the view panned. A genome's copy lanes still stack
 densest-first at its place (ADR-278). All 14 non-graph configs in the tree that
 wrote `rows.sort` repeated `assemblyNames`.
 
+`rows.tree` (2026-12-21, #5655) is a species tree the lanes stack down, drawn by
+`tree-sidebar`'s `TreeSidebar`. `laneTree.ts` holds its rules:
+
+- **The tree's leaves place their lanes first, and `sort` turns it**, as on every
+  row display. The anchor draws first whatever the tree says, so the tree is
+  turned to put it on top. A `sort` that conflicts with that alone bends to it:
+  a drag writes every lane, and re-anchoring would otherwise hide the tree.
+- **A `sort` no rotation lists wins, and the tree hides with a note.** The slot is
+  not cleared, as `TreeSidebarMixin` clears a supplied tree: a lane drag is easy
+  to make by accident, and Reset lane order then returns the tree.
+- **It draws beside the first run of lanes that follows its leaves.** A lane it
+  does not name stacks below with no tip. So does one the window places nothing
+  of, unless its leaf comes last.
+- **A clade click writes `kept`**, which selects lanes here, and `cladePick`
+  holds the choice it replaced. Show all rows is offered while `kept` is still
+  that pick, and returns the choice rather than the config's, which would drop
+  the lanes a session or link had chosen.
+- **It chooses no lanes**, so a hub can give one tree over every genome it holds
+  and draw a few.
+
+The display does not compose `TreeSidebarMixin`, whose row stages, colors and
+clustering the lanes have their own of. It answers the members `TreeSidebarModel`
+names. Collapsing a clade to one lane is not built.
+
 ## Consequences
 
 - `rows` appears in Edit plot and the agent's `plot` for a multi-way track,
@@ -82,5 +106,8 @@ wrote `rows.sort` repeated `assemblyNames`.
 - **Structure as the default for an all-pairs alignment.** Nothing in a file
   says whether it holds every pair or neighbours alone, and only the second
   breaks, so the case that breaks sets the default.
+- **Ordering lanes by a tree computed from the window.** A ribbon joins
+  neighbours, so similarity orders by a chain, `rows.order: 'structure'`
+  ([ordering-synteny-lanes-by-similarity](../ideas/ready/ordering-synteny-lanes-by-similarity.md)).
 - **Leaving `domain` as the lane order.** One word for the row order
   everywhere is the audit's point, and the plot vocabulary already has it.

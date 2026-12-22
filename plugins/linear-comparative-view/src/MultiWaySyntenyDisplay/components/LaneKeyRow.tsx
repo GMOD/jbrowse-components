@@ -27,7 +27,7 @@ const LaneKeyRow = observer(function LaneKeyRow({
 }: {
   model: MultiWaySyntenyDisplayModel
 }) {
-  const { keyBandPx, canvasWidthPx, keyRowScales } = model
+  const { keyBandPx, canvasWidthPx, treeGutterPx, keyRowScales } = model
   const [helpOpen, setHelpOpen] = useState(false)
   const entries = keyRowScales.flatMap(scale =>
     scale.kind === 'categorical' ? scale.entries : [],
@@ -38,8 +38,8 @@ const LaneKeyRow = observer(function LaneKeyRow({
       style={{
         position: 'absolute',
         top: 0,
-        left: 0,
-        width: canvasWidthPx,
+        left: treeGutterPx,
+        width: canvasWidthPx - treeGutterPx,
         height: keyBandPx,
         display: 'flex',
         flexWrap: 'wrap',

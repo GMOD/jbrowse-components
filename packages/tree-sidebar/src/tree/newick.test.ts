@@ -349,3 +349,10 @@ describe('a caterpillar deeper than the call stack', () => {
     expect(getLeafNames(treeOfLeaves(root, ['nope']))).toHaveLength(DEPTH)
   })
 })
+
+test('a leaf forking into rows that include its own name forks once', () => {
+  const tree = buildTree('((a,b),c);', [], leaf =>
+    leaf === 'a' ? ['a', '{a}2'] : undefined,
+  )
+  expect(getLeafNames(tree)).toEqual(['a', '{a}2', 'b', 'c'])
+})

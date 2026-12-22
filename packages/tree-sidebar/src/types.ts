@@ -95,6 +95,11 @@ export interface TreeSidebarModel
   height: number
   scrollTop?: number
   setScrollTop: (scrollTop: number) => void
+  /**
+   * What `StaleTreeHint` says in place of its own words, for a display whose
+   * tree no clustering run computed.
+   */
+  staleTreeHint?: { text: string; title: string }
 }
 
 /**
@@ -120,5 +125,7 @@ export interface TreeDrawingModel
   height: number
   scrollTop?: number
   effectiveRowHeight: number
+  /** Px of the scrolled content above the first row, 0 by default. */
+  firstRowTop?: number
   isMinimized?: boolean
 }

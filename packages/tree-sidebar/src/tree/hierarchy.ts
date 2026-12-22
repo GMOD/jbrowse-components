@@ -146,6 +146,9 @@ export function clusterLayout<T extends { length?: number }>(
   sizeX: number,
   sizeY: number,
   showBranchLength = false,
+  // the row the first leaf stands on, fractional where the rows start part way
+  // down the box the tree draws in
+  firstRow = 0,
 ): PositionedHierarchyNode<T> {
   // Lay out a fresh copy rather than mutating `root` in place. Callers derive
   // `root` from a memoized tree (parsed once per newick), so mutating it both
@@ -155,7 +158,7 @@ export function clusterLayout<T extends { length?: number }>(
   // with, so hovering the tree misses after a shift+scroll row resize).
   const laid = cloneHierarchy(root)
   const n = leaves(laid).length
-  placeLeaves(laid, 0, n > 0 ? sizeX / n : 0)
+  placeLeaves(laid, firstRow, n > 0 ? sizeX / n : 0)
   placeDepths([laid], sizeY, showBranchLength)
   return laid as unknown as PositionedHierarchyNode<T>
 }
@@ -436,6 +439,7 @@ export function computeClusterHierarchy(
   treeAreaWidth: number,
   showBranchLength: boolean,
   bands: readonly RowBand[] = [],
+  firstRow = 0,
 ) {
   if (!root || !rows?.length) {
     return undefined
@@ -453,7 +457,13 @@ export function computeClusterHierarchy(
     )
   }
   return treeDescribesRows(root, rows)
-    ? clusterLayout(root, rowsContentHeight, treeAreaWidth, showBranchLength)
+    ? clusterLayout(
+        root,
+        rowsContentHeight,
+        treeAreaWidth,
+        showBranchLength,
+        firstRow,
+      )
     : undefined
 }
 

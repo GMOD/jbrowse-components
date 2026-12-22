@@ -179,16 +179,17 @@ export const RULINGS: Record<string, Ruling> = {
       'annotations axis color colors field filter groups hidden kept labels sort step subtitle tree',
       'annotations axis color colors field filter hidden kept labels sites sort step subtitle tree',
       'annotations axis color colors field filter hidden kept labels sort subtitle tree',
-      'colors field kept labels sort spans',
+      'axis colors field kept labels order sort spans tree',
     ],
-    why: "`step` where rows scroll and `groups` on the mark family (ADR-257); `field`, `filter`, `annotations` and `subtitle` are `Rows`', whose rows are a field's values carrying attributes, so not MAF's RowArrangement (ADR-257, ADR-260, ADR-279); `hidden` is `Rows`' too, the hide-list by row name the arrangement drawer's row checkbox writes, keyed like `kept`, and MAF's drawer draws no checkbox (ADR-298); `sites` is the variant display's, whose rows are samples with a genotype at a record (ADR-302); multi-way's rows are its lanes: a `field` picking genome or copy lanes (ADR-278), a `kept` that selects and can add a lane where a row display's narrows, no `hidden`, since a menu-hidden lane stays the session's `hiddenLaneNames` (ADR-219), a `spans` fixing a lane to a stretch of its own contig, which only a lane has, since a row display's rows all draw the view's region, and no tree, axis or row color (laneRowsConfigSchema.ts)",
+    why: "`step` where rows scroll and `groups` on the mark family (ADR-257); `field`, `filter`, `annotations` and `subtitle` are `Rows`', whose rows are a field's values carrying attributes, so not MAF's RowArrangement (ADR-257, ADR-260, ADR-279); `hidden` is `Rows`' too, the hide-list by row name the arrangement drawer's row checkbox writes, keyed like `kept`, and MAF's drawer draws no checkbox (ADR-298); `sites` is the variant display's, whose rows are samples with a genotype at a record (ADR-302); multi-way's rows are its lanes: a `field` picking genome or copy lanes (ADR-278), a `kept` that selects and can add a lane where a row display's narrows, no `hidden`, since a menu-hidden lane stays the session's `hiddenLaneNames` (ADR-219), a `spans` fixing a lane to a stretch of its own contig, which only a lane has, since a row display's rows all draw the view's region, an `order` for the lanes nothing names, since a ribbon joins neighbours and a row display's rows keep their source's order (ADR-219), and no row color (laneRowsConfigSchema.ts)",
   },
   'rows.axis': {
     shapes: [
+      'branchLength tree width',
       'branchLength labels tree width',
       'branchLength grid labels tree width',
     ],
-    why: 'MAF draws no row separators, so no `grid` (ADR-238)',
+    why: 'MAF draws no row separators, so no `grid` (ADR-238); a lane prints its name on itself, by `labels.lanes`, so its axis holds the tree alone (laneRowAxisConfigSchema.ts)',
   },
   tooltip: {
     shapes: ['field', 'field show', 'show'],

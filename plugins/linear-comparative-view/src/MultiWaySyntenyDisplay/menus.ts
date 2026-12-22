@@ -15,6 +15,7 @@ import {
 } from '@jbrowse/display-kit/groupByMenu'
 import { FEATURE_NAME_FIELD } from '@jbrowse/plugin-features'
 import { colorByMenuItems, opacityMenuItem } from '@jbrowse/synteny-core'
+import { treeSidebarShowMenuItems } from '@jbrowse/tree-sidebar'
 import SwapVertIcon from '@mui/icons-material/SwapVert'
 
 import { laneGenome } from './copyLane.ts'
@@ -84,6 +85,15 @@ export interface MultiWayMenuModel extends LaneHeaderModel, LaneSelectionModel {
   laneStack: { lanes: readonly HeaderLane[] }
   laneStructureOrder: readonly string[]
   setLaneField: (field: LaneRowsField) => void
+  rowTree?: string
+  showTree: boolean
+  setShowTree: (flag: boolean) => void
+  showBranchLength: boolean
+  setShowBranchLength: (flag: boolean) => void
+  treeHasBranchLengths: boolean
+  rowNarrowingClears: boolean
+  showAllRows: () => void
+  setScrollTop: (scrollTop: number) => void
   hiddenLanes: readonly string[]
   showHiddenLanes: () => void
   openLaneSelection: () => void
@@ -392,6 +402,7 @@ function laneFlipMenuItems(
 
 export function showSubMenuItems(model: MultiWayMenuModel): MenuItem[] {
   return [
+    ...treeSidebarShowMenuItems(model),
     toggleItem('Show lane ticks', model.showLaneTicks, model.setShowLaneTicks),
     toggleItem(
       'Show gene labels',

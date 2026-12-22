@@ -319,6 +319,39 @@ function tnnt3StarSession() {
   })
 }
 
+// NCBI's taxonomy over the genomes the conserved gene order page draws at TNNT3
+// that hg38's star holds a chain to, less three GenArk genomes whose contig
+// sizes come from hgdownload, which times out
+const TNNT3_SPECIES_TREE =
+  '((((((((((((((hg38,gorGor6,(panPan3,panTro6)),ponAbe3),nomLeu3),((chlSab2,(macFas5,rheMac10),papAnu4),rhiRox1)),calJac4),(micMur2,otoGar3)),(mm39,rn7)),((bosTau9,susScr11,vicPac2),canFam6)),triMan1,dasNov3),sarHar1),ornAna2),galGal6),xenTro10),danRer11);'
+
+function tnnt3SpeciesTreeSession() {
+  return sessionSpec('https://jbrowse.org/ucsc/hg38/config-staging.json', {
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'hg38',
+        loc: 'NC_000011.10:1822626-2024102',
+        tracks: [
+          {
+            trackId: 'hg38_liftOver_multiway',
+            rows: {
+              kept: (TNNT3_SPECIES_TREE.match(/[\w.]+/g) ?? []).filter(
+                name => name !== 'hg38',
+              ),
+              tree: TNNT3_SPECIES_TREE,
+              axis: { width: 130 },
+            },
+            // the hub's GC bars are the inverted-ribbon blue
+            laneTracks: [],
+            height: 1080,
+          },
+        ],
+      },
+    ],
+  })
+}
+
 function hostedStarSession(
   db: string,
   loc: string,
@@ -3266,6 +3299,16 @@ export const syntenySpecs: ScreenshotSpec[] = [
       'genomes_synteny/ribbons_default',
       'genomes_synteny/ribbons_curved',
     ],
+  },
+
+  {
+    mode: 'url',
+    name: 'multiway_synteny/species_tree_tnnt3',
+    url: tnnt3SpeciesTreeSession(),
+    readySelector: displaySettled('multiway-synteny-display'),
+    readyTimeout: 240000,
+    viewportWidth: 1400,
+    viewportHeight: 1310,
   },
 
   {

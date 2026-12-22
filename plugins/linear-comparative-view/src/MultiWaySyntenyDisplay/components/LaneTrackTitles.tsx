@@ -15,7 +15,7 @@ const LaneTrackTitles = observer(function LaneTrackTitles({
     <FloatingText
       key={title.key}
       data-testid="multiway-layer-title"
-      x={4}
+      x={model.treeGutterPx + 4}
       y={title.top}
       color={bandInk().text}
       fontSize={GENE_LABEL_FONT_PX}

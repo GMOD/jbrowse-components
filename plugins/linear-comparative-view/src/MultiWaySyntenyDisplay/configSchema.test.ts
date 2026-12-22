@@ -4,7 +4,6 @@ import {
   readConfObject,
 } from '@jbrowse/core/configuration'
 import { owningSlots } from '@jbrowse/core/util/unknownSnapshotKeys'
-import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { FEATURE_NAME_FIELD } from '@jbrowse/plugin-features'
 
 import { configSchemaFactory } from './configSchema.ts'
@@ -27,14 +26,11 @@ test('gene labels read the name, else the ID, and show by default', () => {
   expect(readConfObject(config, ['labels', 'name', 'show'])).toBe(true)
 })
 
-test('the lanes take no rows.tree: a config loads without it, naming it, and a write refuses it', () => {
-  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-  const loaded = make({ rows: { sort: ['b', 'a'], tree: '(b,a);' } })
-  expect(getSnapshot(loaded.rows)).toEqual({ sort: ['b', 'a'] })
-  expect(warn.mock.calls.flat().join(' ')).toMatch(/tree/)
-  warn.mockRestore()
+test('the lanes take rows.tree, a newick, and an axis with no labels slot', () => {
+  const loaded = make({ rows: { tree: '(b,a);' } })
+  expect(readConfObject(loaded, ['rows', 'tree', 'newick'])).toBe('(b,a);')
   expect(
-    applyConfSettings(make(), { rows: { tree: '(b,a);' } }).failed,
+    applyConfSettings(make(), { rows: { axis: { labels: false } } }).failed,
   ).toEqual([expect.objectContaining({ key: 'rows' })])
 })
 

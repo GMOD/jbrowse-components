@@ -66,11 +66,11 @@ export const StaleTreeHint = observer(function StaleTreeHint({
                     'Re-run clustering to draw a tree in each band, or reset the row order. Click to dismiss.',
                   text: `Tree hidden for ${treeless} of ${bands} bands — re-run clustering`,
                 }
-              : {
+              : (model.staleTreeHint ?? {
                   title:
                     'Re-run clustering, or reset the row order, to bring the tree back. Click to dismiss.',
                   text: 'Tree hidden — rows changed since clustering',
-                }
+                })
           : undefined
       }
     />

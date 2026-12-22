@@ -279,8 +279,9 @@ function forkLeaves(
   while (walk.length) {
     const node = walk.pop()!
     if (node.children) {
-      node.children = node.children.map(forked)
+      // walked before the forks go in: a fork may hold a row of its leaf's name
       walk.push(...node.children)
+      node.children = node.children.map(forked)
     }
   }
   return forked(root)

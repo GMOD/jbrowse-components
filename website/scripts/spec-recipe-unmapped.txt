@@ -38,6 +38,7 @@ render
 ribbons.encoding.opacity
 ribbons.filter
 rows
+rows.axis.width
 showAlignment
 showProteinTracks
 sideBySide

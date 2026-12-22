@@ -1029,6 +1029,9 @@ exports[`every registered schema slot default 1`] = `
     "ribbons.encoding.opacity.scale.type": "maybeStringEnum = undefined of ["threshold"]",
     "ribbons.encoding.opacity.value": "maybeNumber = undefined",
     "ribbons.mark.interpolate": "stringEnum = "linear" of ["linear","bump"]",
+    "rows.axis.branchLength": "boolean = true",
+    "rows.axis.tree": "boolean = true",
+    "rows.axis.width": "number = 80",
     "rows.colors": "stringMap = {}",
     "rows.field": "stringEnum = "auto" of ["auto","assembly","refName","piece"]",
     "rows.kept": "stringArray = []",
@@ -1036,6 +1039,8 @@ exports[`every registered schema slot default 1`] = `
     "rows.order": "stringEnum = "auto" of ["auto","listed","structure"]",
     "rows.sort": "stringArray = []",
     "rows.spans": "stringMap = {}",
+    "rows.tree.newick": "maybeString = undefined",
+    "rows.tree.provenance": "maybeFrozen = undefined",
     "utrs.encoding.color.value": "maybeColor = undefined",
   },
   "text search adapter: BigBedTextSearchAdapter": {

@@ -89,6 +89,7 @@ import {
   laneStackOn,
   windowGroupsOn,
 } from './MultiWaySyntenyDisplay/laneStage.ts'
+import { laneTreeOrderViews } from './MultiWaySyntenyDisplay/laneTree.ts'
 import {
   anchorlessGroupsOf,
   frameOpenings,
@@ -186,7 +187,7 @@ export interface MultiWayTablesArgs {
    * `ribbons.mark.interpolate`, `ribbons.filter`, `rows` (`field`, a lane
    * per genome, with `'refName'` per copy of the window, or `'auto'`, per
    * copy where the adapter names at most one genome besides the anchor, `sort`, the lanes
-   * that stack first, `order`, whether the rest follow as the adapter's
+   * that stack first, `tree`, a newick the lanes stack down, `order`, whether the rest follow as the adapter's
    * `assemblyNames` lists them, where it has any, or by structure, `kept`, the lanes drawn, and `labels`, a label for a
    * lane by name), `labels.name.show`,
    * `labels.lanes.placement` and `height`, the stack's px.
@@ -201,6 +202,7 @@ export interface MultiWayTablesArgs {
       field?: LaneRowsSetting
       sort?: string[]
       order?: LaneOrderSetting
+      tree?: string
       kept?: string[]
       labels?: Record<string, string>
     }
@@ -441,6 +443,7 @@ const MultiWayTablesHost = types
   .views(laneSourceViews)
   .views(laneFetchViews)
   .views(laneDomainViews)
+  .views(laneTreeOrderViews)
   .views(laneSelectionViews)
   .views(fetchLaneSelectionViews)
   .views(laneNameKeyViews)

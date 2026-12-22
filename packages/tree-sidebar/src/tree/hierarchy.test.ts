@@ -110,6 +110,20 @@ test('clusterLayout positions leaves uniformly and parents at child mean', () =>
   expect(laid.children![1]!.children![0]!.y).toBe(10)
 })
 
+test('clusterLayout starts its leaves at firstRow, a fraction of a row included', () => {
+  const at = (firstRow?: number) =>
+    leaves(
+      clusterLayout(
+        hierarchy(sample(), d => d.children),
+        30,
+        10,
+        false,
+        firstRow,
+      ),
+    ).map(leaf => leaf.x)
+  expect(at(1.5)).toEqual(at().map(x => x + 15))
+})
+
 test('clusterLayout handles a single leaf without dividing by zero', () => {
   const root = hierarchy<Node>({ name: 'only' }, childrenOf)
   const laid = clusterLayout(root, 20, 10)

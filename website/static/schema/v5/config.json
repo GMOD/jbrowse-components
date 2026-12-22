@@ -9232,6 +9232,89 @@
       },
       "additionalProperties": false
     },
+    "RowTree": {
+      "title": "RowTree",
+      "x-meaning": "the dendrogram as newick, or { newick, provenance }; whether it draws is rows.axis.tree",
+      "anyOf": [
+        {
+          "description": "Shorthand for `{ \"newick\": ... }`.",
+          "$ref": "#/$defs/PlainString",
+          "type": "string"
+        },
+        {
+          "title": "RowTree",
+          "type": "object",
+          "x-closed": true,
+          "properties": {
+            "newick": {
+              "description": "the tree as newick, its leaves the row names.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/PlainString"
+              }
+            },
+            "provenance": {
+              "description": "the locus and settings a clustering run computed the tree from; unset for a tree that arrived as data. Any JSON value: the slot is `frozen`, so its shape is not checked here.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "not": {
+                  "$ref": "#/$defs/JexlString"
+                }
+              }
+            }
+          },
+          "patternProperties": {
+            "^_+comment": {}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "LaneRowAxis": {
+      "title": "LaneRowAxis",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "tree": {
+          "description": "draw rows.tree left of the lanes, which stack down it either way.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        },
+        "branchLength": {
+          "description": "place the tree’s nodes by branch length, where the newick has lengths, rather than evenly by topology.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        },
+        "width": {
+          "description": "width in px of the tree, which a drag on its edge also writes.",
+          "default": 80,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "LaneRows": {
       "title": "LaneRows",
       "anyOf": [
@@ -9282,8 +9365,24 @@
                 ]
               }
             },
+            "tree": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/RowTree"
+              }
+            },
+            "axis": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/LaneRowAxis"
+              }
+            },
             "order": {
-              "description": "how the lanes `sort` does not name follow the ones it does: 'listed', in the order of the track's assemblyNames, or 'structure', each beside the lane most alike in its deletions and insertions against the anchor, or in a gene table in which of the anchor's genes it holds, worked out once per window; 'auto' is 'structure' for haplotypes read off a graph whose ribbons join neighbouring lanes, else 'listed'.",
+              "description": "how the lanes neither `tree` nor `sort` names follow the ones they do: 'listed', in the order of the track's assemblyNames, or 'structure', each beside the lane most alike in its deletions and insertions against the anchor, or in a gene table in which of the anchor's genes it holds, worked out once per window; 'auto' is 'structure' for haplotypes read off a graph whose ribbons join neighbouring lanes, else 'listed'.",
               "default": "auto",
               "if": {
                 "type": "null"
@@ -12005,48 +12104,6 @@
         "^_+comment": {}
       },
       "additionalProperties": false
-    },
-    "RowTree": {
-      "title": "RowTree",
-      "x-meaning": "the dendrogram as newick, or { newick, provenance }; whether it draws is rows.axis.tree",
-      "anyOf": [
-        {
-          "description": "Shorthand for `{ \"newick\": ... }`.",
-          "$ref": "#/$defs/PlainString",
-          "type": "string"
-        },
-        {
-          "title": "RowTree",
-          "type": "object",
-          "x-closed": true,
-          "properties": {
-            "newick": {
-              "description": "the tree as newick, its leaves the row names.",
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "$ref": "#/$defs/PlainString"
-              }
-            },
-            "provenance": {
-              "description": "the locus and settings a clustering run computed the tree from; unset for a tree that arrived as data. Any JSON value: the slot is `frozen`, so its shape is not checked here.",
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "not": {
-                  "$ref": "#/$defs/JexlString"
-                }
-              }
-            }
-          },
-          "patternProperties": {
-            "^_+comment": {}
-          },
-          "additionalProperties": false
-        }
-      ]
     },
     "RowColorScale": {
       "title": "RowColorScale",
@@ -25815,6 +25872,7 @@
         "hiddenLaneNames": {},
         "frozenLanes": {},
         "lanePins": {},
+        "cladePick": {},
         "heightPreConfig": {
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."

@@ -1649,6 +1649,9 @@ importers:
       '@jbrowse/synteny-core':
         specifier: workspace:^
         version: link:../../packages/synteny-core
+      '@jbrowse/tree-sidebar':
+        specifier: workspace:^
+        version: link:../../packages/tree-sidebar
       '@jbrowse/wiggle-core':
         specifier: workspace:^
         version: link:../../packages/wiggle-core

@@ -67,6 +67,7 @@ export function setupTreeDrawingAutorun(self: TreeDrawingModel) {
           mouseoverCanvas,
           hierarchy,
           effectiveRowHeight,
+          firstRowTop = 0,
           hoveredTreeNode,
           scrollTop = 0,
           drawnRows,
@@ -109,7 +110,7 @@ export function setupTreeDrawingAutorun(self: TreeDrawingModel) {
           for (const { start, end } of runs) {
             ctx.fillRect(
               0,
-              start * effectiveRowHeight,
+              firstRowTop + start * effectiveRowHeight,
               viewWidth,
               (end - start) * effectiveRowHeight,
             )

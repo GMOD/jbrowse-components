@@ -540,6 +540,12 @@ describe('volvox, an insertion and a deletion, all against all', () => {
       config: { display: { rows: { sort: ['volvox_del'] } } },
     },
     {
+      name: 'rows.tree',
+      config: {
+        display: { rows: { tree: '((volvox,volvox_del),volvox_ins);' } },
+      },
+    },
+    {
       name: 'rows.kept',
       config: { display: { rows: { kept: ['volvox_del'] } } },
     },

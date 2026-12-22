@@ -187,9 +187,8 @@ follow:
 
 - `"listed"` stacks them as the track's `assemblyNames` lists them, so the
   config above draws the same lanes without its `sort`. Use it where the order
-  means something, such as a phylogeny, or where the file aligns only
-  neighbouring genomes, as SyRI's does, since any other order leaves the bands
-  between lanes empty.
+  means something, or where the file aligns only neighbouring genomes, as SyRI's
+  does, since any other order leaves the bands between lanes empty.
 - `"structure"` puts each lane beside the one whose deletions and insertions
   against the anchor are most alike, worked out for the window in view. Use it
   for many genomes of one species, each aligned to every other, where lanes
@@ -203,6 +202,32 @@ assemblies aligned all against all:
 ```json
 "displays": [{ "type": "MultiWaySyntenyDisplay", "rows": { "order": "structure" } }]
 ```
+
+### Lanes down a tree {#lanes-down-a-tree}
+
+`rows.tree` takes a species tree as Newick, its leaves the lanes' assembly names
+or aliases. The lanes stack down its leaves and it draws on their left:
+
+```json
+"displays": [
+  {
+    "type": "MultiWaySyntenyDisplay",
+    "rows": { "tree": "((((hg38,panTro6),rheMac10),(mm39,rn7)),galGal6);" }
+  }
+]
+```
+
+- The tree turns at its nodes to keep the anchor first and to follow
+  `rows.sort`, so `"sort": ["rn7"]` puts rat above mouse. A `sort` that splits a
+  clade places the lanes itself, and the tree hides.
+- Lanes the tree does not name follow it, in the order `rows.order` gives.
+- It chooses no lanes: `rows.kept` or the track does, and a leaf whose lane is
+  not drawn is left out of the picture.
+- `rows.axis` holds whether it draws (`tree`), its `width`, and whether nodes
+  sit at their `branchLength`.
+
+A file that aligns only neighbouring genomes has bands only between the pairs it
+aligns, so give it a tree whose leaves run in that order.
 
 [The synteny track guide](/docs/config_guides/synteny_track#three-or-more-genomes)
 covers the adapter side, and

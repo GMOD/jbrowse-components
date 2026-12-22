@@ -1,8 +1,10 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { stringList } from '@jbrowse/display-kit/rowArrangementConfigSchema'
+import { rowTreeConfigSchema } from '@jbrowse/display-kit/rowTreeConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { LANE_ROWS_SETTINGS } from './copyLane.ts'
+import { laneRowAxisConfigSchema } from './laneRowAxisConfigSchema.ts'
 import { LANE_ORDER_SETTINGS } from './sourceShape.ts'
 
 /**
@@ -17,9 +19,9 @@ import { LANE_ORDER_SETTINGS } from './sourceShape.ts'
  * the anchor at that place, where otherwise it stacks first. `kept` names the
  * lanes drawn, empty drawing every lane, or past eight lanes that do not fit
  * the height, those that fit it unscrolled with a notice counting the rest.
- * Lanes take no tree and no groups: grouping
- * lanes by phenotype was declined, so write that order into `sort`. A string
- * is the field.
+ * `tree` is a species tree the lanes stack down, drawn left of them. Lanes
+ * take no groups: grouping lanes by phenotype was declined, so write that
+ * order into `sort`. A string is the field.
  *
  * #example
  * ```js
@@ -36,6 +38,12 @@ import { LANE_ORDER_SETTINGS } from './sourceShape.ts'
  * {
  *   type: 'MultiWaySyntenyDisplay',
  *   rows: { field: 'refName', sort: ['{grape}chr9', 'peach', '{grape}chr11'] },
+ * }
+ * ```
+ * ```js
+ * {
+ *   type: 'MultiWaySyntenyDisplay',
+ *   rows: { tree: '(((hg38,panTro6),rheMac10),(mm39,rn7));' },
  * }
  * ```
  * ```js
@@ -91,8 +99,26 @@ export const laneRowsConfigSchema = ConfigurationSchema(
         "the lanes that stack first, by name, in this order; the rest follow as `order` says; among copy lanes the anchor's assembly named here stacks the anchor there",
     },
     /**
+     * #slot tree
+     * A tree of the track's genomes, a [RowTree](../rowtree), its leaves the
+     * lanes' assembly names or aliases. The lanes stack down its leaves, ahead
+     * of any lane it does not name, turned at its nodes to keep the anchor
+     * first and to follow `sort`. A `sort` that splits a clade places the
+     * lanes itself, and the tree hides until `sort` is reset. It draws beside
+     * the lanes that follow it, a genome with several copy lanes forking into
+     * them, and a click on a node writes that clade to `kept`. A copy lane of
+     * the anchor's own genome stacks below unless `sort` names it. It chooses
+     * no lanes: a leaf with no lane drawn is left out.
+     */
+    tree: rowTreeConfigSchema,
+    /**
+     * #slot axis
+     * Whether the tree draws, and its width.
+     */
+    axis: laneRowAxisConfigSchema,
+    /**
      * #slot order
-     * How the lanes `sort` does not name follow the ones it does. `listed`
+     * How the lanes neither `tree` nor `sort` names follow the ones they do. `listed`
      * stacks them in the order of the track's `assemblyNames`, then of the
      * lanes the source declares. `structure` starts from the lane most like
      * the anchor and stacks each lane beside the one most alike: in an
@@ -109,7 +135,7 @@ export const laneRowsConfigSchema = ConfigurationSchema(
       model: types.enumeration('LaneOrder', [...LANE_ORDER_SETTINGS]),
       defaultValue: 'auto',
       description:
-        "how the lanes `sort` does not name follow the ones it does: 'listed', in the order of the track's assemblyNames, or 'structure', each beside the lane most alike in its deletions and insertions against the anchor, or in a gene table in which of the anchor's genes it holds, worked out once per window; 'auto' is 'structure' for haplotypes read off a graph whose ribbons join neighbouring lanes, else 'listed'",
+        "how the lanes neither `tree` nor `sort` names follow the ones they do: 'listed', in the order of the track's assemblyNames, or 'structure', each beside the lane most alike in its deletions and insertions against the anchor, or in a gene table in which of the anchor's genes it holds, worked out once per window; 'auto' is 'structure' for haplotypes read off a graph whose ribbons join neighbouring lanes, else 'listed'",
     },
     /**
      * #slot labels

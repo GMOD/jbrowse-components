@@ -149,6 +149,29 @@ display config's `rows.sort` pins lanes to the top, and `rows.order` picks
 either order for the rest
 ([grouping and ordering](/docs/config_guides/grouping_and_ordering#multiway-synteny)).
 
+## Stacking the lanes down a species tree
+
+A track whose config gives a `rows.tree` stacks its lanes down that tree and
+draws it on their left, each tip level with its genome's genes. The tree turns
+at its nodes to keep the anchor on top, which changes nothing it says about
+descent.
+
+<Figure caption="TNNT3 on hg38 over 26 vertebrate genomes, stacked down the NCBI taxonomy. Most ribbons run unbroken from gorilla down to manatee; from armadillo on, the lanes align only in pieces." src="/img/multiway_synteny/species_tree_tnnt3.png" />
+
+- **Click a node** and pick **Show only subtree** to keep that clade's lanes, of
+  the ones drawn, under the anchor. **Show all rows**, on any node, brings back
+  the lanes drawn before, until you choose others.
+- **Drag a lane label** within its clade and the tree turns with it. A drag that
+  splits a clade keeps your order and hides the tree, with a note saying so;
+  **Reset lane order**, in the **Lanes** submenu, brings it back.
+- **Drag the tree's right edge** to widen it.
+- **Show → Show tree** hides it, leaving the lanes in its order, and **Show tree
+  branch lengths** places the nodes by length where the tree has them.
+
+A lane the tree does not name stacks below the ones it does.
+[Grouping and ordering](/docs/config_guides/grouping_and_ordering#lanes-down-a-tree)
+has the config.
+
 ## Moving a lane to another stretch
 
 A lane draws one stretch of one chromosome at a time, the stretch holding most

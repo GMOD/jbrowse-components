@@ -2,6 +2,7 @@ import {
   ConfigurationReference,
   getConf,
   setConf,
+  readConfObject,
 } from '@jbrowse/core/configuration'
 import { COMPUTES_FROM_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import {
@@ -225,6 +226,14 @@ import {
   layerBandTops,
 } from './laneTracks.ts'
 import {
+  laneTreeActions,
+  laneTreeAxisViews,
+  laneTreeOrderViews,
+  laneTreeSidebarViews,
+  laneTreeState,
+  newickProblem,
+} from './laneTree.ts'
+import {
   anchorlessGroupsOf,
   frameBpPerPx,
   groupsByLane,
@@ -334,6 +343,7 @@ import type {
   LaneTrackScaleSetting,
   LaneTrackSource,
 } from './laneTracks.ts'
+import type { CladePick } from './laneTree.ts'
 import type {
   FetchRegion,
   PlacedGroup,
@@ -539,6 +549,11 @@ export function stateModelFactory(
          * orientation on a contig against the anchor it was set under
          */
         lanePins: types.frozen<readonly LanePin[] | undefined>(),
+        /**
+         * #property
+         * a clade picked off the tree, with the lanes it replaced
+         */
+        cladePick: types.frozen<CladePick | undefined>(),
       }),
     )
     .volatile((): MultiWayVolatiles => ({
@@ -610,6 +625,7 @@ export function stateModelFactory(
       /** #volatile */
       laneDragPx: new Map(),
     }))
+    .volatile(laneTreeState)
     .volatile(self => ({
       /**
        * #volatile
@@ -769,6 +785,7 @@ export function stateModelFactory(
          */
         setSelectedLanes(names: readonly string[] | undefined) {
           setConf(self, ['rows', 'kept'], names ?? [])
+          self.cladePick = undefined
           self.hiddenLaneNames = undefined
           persistTrackConfigNow(self)
         },
@@ -1182,6 +1199,8 @@ export function stateModelFactory(
     .views(laneSourceViews)
     .views(laneFetchViews)
     .views(laneDomainViews)
+    .views(laneTreeOrderViews)
+    .views(laneTreeAxisViews)
     .views(laneSelectionViews)
     .views(fetchLaneSelectionViews)
     .views(self => ({
@@ -1252,7 +1271,7 @@ export function stateModelFactory(
                   ? scale.entries.map(entry => entry.label)
                   : [],
               ),
-              self.canvasWidthPx - KEY_CLOSE_PX,
+              self.canvasWidthPx - self.treeReservePx - KEY_CLOSE_PX,
             )
           : 0
       },
@@ -1322,8 +1341,12 @@ export function stateModelFactory(
          */
         configProblemsOf(conf: AnyConfigurationModel): string[] {
           const anchor = self.laneKey(self.anchorAssemblyName)
+          const tree = newickProblem(
+            readConfObject(conf, ['rows', 'tree', 'newick']),
+          )
           return [
             ...superConfigProblemsOf(conf),
+            ...(tree ? [tree] : []),
             ...rowSpanProblems(readRowSpans(conf), {
               isAnchor: lane => self.laneKey(lane) === anchor,
               laneKnown: lane => {
@@ -1558,6 +1581,8 @@ export function stateModelFactory(
         )
       },
     }))
+    .views(laneTreeSidebarViews)
+    .actions(laneTreeActions)
     .views(self => ({
       /**
        * #getter
@@ -2896,11 +2921,12 @@ export function stateModelFactory(
       return {
         /**
          * #method
-         * placed in the stack's px
+         * placed in the stack's px, each name whole right of `screenStartPx`
          */
         laneGeneLabels(
           fontFamily: string | undefined,
           pinnedGroups: ReadonlySet<string> = new Set(),
+          screenStartPx = 0,
         ): PlacedLaneLabel[] {
           if (!self.showGeneLabels) {
             return []
@@ -2938,6 +2964,7 @@ export function stateModelFactory(
             glyphHeight,
             boxNames,
             groups,
+            screenStartPx,
             width,
             height,
           ]
@@ -2961,6 +2988,7 @@ export function stateModelFactory(
                 groupsOf: assemblyName => groups.get(assemblyName),
                 pinnedGroups,
                 glyphHeight,
+                screenStartPx,
                 width,
                 height,
                 fontFamily,
@@ -4108,7 +4136,10 @@ export function stateModelFactory(
     .actions(self => ({
       /** #action */
       setPointer(state?: MouseState) {
-        const live = state && !self.isLoadingOrCanceled ? state : undefined
+        const live =
+          state && !self.isLoadingOrCanceled && state.x >= self.treeRightEdge
+            ? state
+            : undefined
         const laneTrack = live && self.laneTrackHitAt(live.x, live.y)
         self.laneTrackHover = laneTrack
         self.setHoverTarget(

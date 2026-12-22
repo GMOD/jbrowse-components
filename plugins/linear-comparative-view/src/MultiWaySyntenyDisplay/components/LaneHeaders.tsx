@@ -468,11 +468,13 @@ const LaneHeaders = observer(function LaneHeaders({
   const palette = usePalette()
   const { lanes } = model.laneStack
   const {
-    canvasWidthPx: width,
+    canvasWidthPx,
+    treeGutterPx,
     laneHeaderRows: rows,
     frozenDecisions: frozen,
     laneFetchErrors: fetchErrors,
   } = model
+  const width = canvasWidthPx - treeGutterPx
   const [dragLane, setDragLane] = useState<string>()
   const [dragY, setDragY] = useState<number>()
   const [menu, setMenu] = useState<LaneMenu>()
@@ -569,7 +571,7 @@ const LaneHeaders = observer(function LaneHeaders({
       data-lane-headers
       style={{
         position: 'absolute',
-        left: 0,
+        left: treeGutterPx,
         top: 0,
         width,
         height: model.height,

@@ -194,7 +194,7 @@ clustering tree or row `color`.
 | [](/docs/config/linearmultirowfeaturedisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `groups`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` |
 | [](/docs/config/linearvariantdisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `hidden`, `kept`, `labels`, `sites`, `sort`, `step`, `subtitle`, `tree` |
 | [](/docs/config/linearwiggledisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `hidden`, `kept`, `labels`, `sort`, `subtitle`, `tree` |
-| [](/docs/config/multiwaysyntenydisplay) | `rows` | `colors`, `field`, `kept`, `labels`, `order`, `sort`, `spans` |
+| [](/docs/config/multiwaysyntenydisplay) | `rows` | `axis`, `colors`, `field`, `kept`, `labels`, `order`, `sort`, `spans`, `tree` |
 
 <!-- END GENERATED SHARED_SETTING rows -->
 

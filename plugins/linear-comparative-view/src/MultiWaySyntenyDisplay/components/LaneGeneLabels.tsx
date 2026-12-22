@@ -82,6 +82,7 @@ const PlacedLabels = observer(function PlacedLabels({
   for (const label of model.laneGeneLabels(
     fontFamily,
     model.pinnedLabelGroups,
+    model.treeGutterPx,
   )) {
     const labels = byRow.get(label.row)
     if (labels) {

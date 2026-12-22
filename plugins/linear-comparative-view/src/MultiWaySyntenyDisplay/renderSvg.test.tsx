@@ -537,3 +537,41 @@ test('the export says that no lane has sequence placed in the window', async () 
   expect(display.noLanesNote).toBeDefined()
   expect(container.textContent).toContain(display.noLanesNote!.text)
 })
+
+test('the export draws rows.tree left of the lanes, a tip per lane, and none without a tree', async () => {
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', 'volvox_random', 'volvox_ins'],
+    geneTracks: [],
+  })
+  await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
+  display.setFeatures(
+    ['volvox_random', 'volvox_ins'].map(
+      assemblyName =>
+        new SimpleFeature({
+          uniqueId: assemblyName,
+          refName: 'ctgA',
+          start: 100,
+          end: 900,
+          strand: 1,
+          mate: { assemblyName, refName: 'ctgB', start: 100, end: 900 },
+        }),
+    ),
+  )
+  await when(() => display.svgReady, { timeout: 5000 })
+  const treeClip = /tree-sidebar-/
+  const exported = async () => {
+    const node = await display.renderSvg()
+    return withFreshSvgClipIds(() => renderToString(<svg>{node}</svg>))
+  }
+  expect(await exported()).not.toMatch(treeClip)
+  expect(display.svgSidebarWidth()).toBe(0)
+
+  setConf(
+    display,
+    ['rows', 'tree', 'newick'],
+    '((volvox_ins,volvox),volvox_random);',
+  )
+  expect(display.laneOrder).toEqual(['volvox', 'volvox_ins', 'volvox_random'])
+  expect(display.svgSidebarWidth()).toBe(display.treeAreaWidth)
+  expect(await exported()).toMatch(treeClip)
+})

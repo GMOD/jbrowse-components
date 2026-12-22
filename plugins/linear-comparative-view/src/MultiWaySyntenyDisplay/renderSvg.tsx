@@ -1,10 +1,12 @@
 /* eslint-disable react-refresh/only-export-components */
+import { svgNodeId } from '@jbrowse/core/svg/svgId'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import MarkSvgLayer from '@jbrowse/display-kit/MarkSvgLayer'
 import { renderDisplaySvg } from '@jbrowse/display-kit/renderDisplaySvg'
 import { SvgHaloText, TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
 import { sharedBackendKey } from '@jbrowse/render-core/sharedBackendKey'
 import { bandGroundColor, bandInk, bandPalette } from '@jbrowse/synteny-core'
+import { SvgTreeSidebar } from '@jbrowse/tree-sidebar'
 
 import { offscreenMateColors } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
 import { SvgLaneHeaders } from './components/SvgLaneHeaders.tsx'
@@ -89,6 +91,15 @@ function MultiWaySvgBody({
         opts={opts}
         blockBand={multiwayBlockBand}
       />
+      {model.treeGutterPx > 0 ? (
+        <SvgTreeSidebar
+          sidebar={model.svgSidebar}
+          text={opts}
+          scrollTop={model.scrollTop}
+          availableHeight={model.height}
+          clipId={svgNodeId(model)}
+        />
+      ) : null}
       <g transform={`translate(0 ${-model.scrollTop})`}>
         {model.repeatNotice !== undefined && model.keyBandPx > 0 ? (
           <>

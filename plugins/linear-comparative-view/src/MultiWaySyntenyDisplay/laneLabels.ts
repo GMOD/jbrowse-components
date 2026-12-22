@@ -50,13 +50,17 @@ interface DrawnName extends NamedSpan {
   width: number
 }
 
-function widestOnScreen(spans: readonly Span[], width: number) {
+function widestOnScreen(
+  spans: readonly Span[],
+  screenStartPx: number,
+  width: number,
+) {
   let best: Span | undefined
   let bestPx = -1
   for (const span of spans) {
     const px =
       Math.min(Math.max(span[0], span[1]), width) -
-      Math.max(Math.min(span[0], span[1]), 0)
+      Math.max(Math.min(span[0], span[1]), screenStartPx)
     if (px > bestPx && px >= 0) {
       best = span
       bestPx = px
@@ -71,11 +75,12 @@ function drawnNames(
   boxes: readonly NamedSpan[],
   labelOf: (feature: Feature) => GeneLabel | undefined,
   groups: ReadonlyMap<string, string> | undefined,
+  screenStartPx: number,
   width: number,
   fontFamily: string | undefined,
 ) {
   const out: DrawnName[] = boxes
-    .filter(b => b.right >= 0 && b.left <= width)
+    .filter(b => b.right >= screenStartPx && b.left <= width)
     .map(b => ({
       ...b,
       width: measureText(b.name, GENE_LABEL_FONT_PX, fontFamily),
@@ -89,6 +94,7 @@ function drawnNames(
         drawn.get('start'),
         drawn.get('end'),
       ),
+      screenStartPx,
       width,
     )
     if (label && span) {
@@ -137,6 +143,7 @@ function slidPast(
 
 function slideToFreeSlots(
   candidates: Candidate[],
+  screenStartPx: number,
   width: number,
   height: number,
 ) {
@@ -150,7 +157,7 @@ function slideToFreeSlots(
   for (const { maxLeft, ...c } of candidates) {
     const taken = rows.get(c.row) ?? []
     const fits = (left: number) =>
-      left >= 0 && left <= maxLeft && left + c.width <= width
+      left >= screenStartPx && left <= maxLeft && left + c.width <= width
     const spaced = slidPast(taken, c.left, c.width, WORD_GAP_PX)
     const left = fits(spaced)
       ? spaced
@@ -177,10 +184,19 @@ function cachedDrawnNames(
   boxes: readonly NamedSpan[],
   labelOf: (feature: Feature) => GeneLabel | undefined,
   groups: ReadonlyMap<string, string> | undefined,
+  screenStartPx: number,
   width: number,
   fontFamily: string | undefined,
 ) {
-  const inputs = [genes, boxes, labelOf, groups, width, fontFamily]
+  const inputs = [
+    genes,
+    boxes,
+    labelOf,
+    groups,
+    screenStartPx,
+    width,
+    fontFamily,
+  ]
   const held = drawnCache.get(lane)
   if (held && held.inputs.every((input, i) => input === inputs[i])) {
     return held.names
@@ -191,6 +207,7 @@ function cachedDrawnNames(
     boxes,
     labelOf,
     groups,
+    screenStartPx,
     width,
     fontFamily,
   )
@@ -206,6 +223,7 @@ export function placeLaneLabels({
   groupsOf = () => undefined,
   pinnedGroups = new Set(),
   glyphHeight,
+  screenStartPx = 0,
   width,
   height,
   fontFamily,
@@ -217,6 +235,7 @@ export function placeLaneLabels({
   groupsOf?: (assemblyName: string) => ReadonlyMap<string, string> | undefined
   pinnedGroups?: ReadonlySet<string>
   glyphHeight: number
+  screenStartPx?: number
   width: number
   height: number
   fontFamily: string | undefined
@@ -229,6 +248,7 @@ export function placeLaneLabels({
       boxesOf(lane.assemblyName),
       labelOf,
       groupsOf(lane.assemblyName),
+      screenStartPx,
       width,
       fontFamily,
     )
@@ -239,7 +259,7 @@ export function placeLaneLabels({
       const left = computeLabelLeftPx(textWidth, {
         featureLeftPx: n.left,
         featureRightPx: n.right,
-        screenStartPx: 0,
+        screenStartPx,
       })
       if (
         keepFeatureLabel(
@@ -266,5 +286,5 @@ export function placeLaneLabels({
       }
     })
   }
-  return slideToFreeSlots(candidates, width, height)
+  return slideToFreeSlots(candidates, screenStartPx, width, height)
 }

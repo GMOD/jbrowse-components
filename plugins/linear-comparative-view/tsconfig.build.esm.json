@@ -8,6 +8,7 @@
     { "path": "../../packages/display-ui/tsconfig.build.esm.json" },
     { "path": "../../packages/render-core/tsconfig.build.esm.json" },
     { "path": "../../packages/synteny-core/tsconfig.build.esm.json" },
+    { "path": "../../packages/tree-sidebar/tsconfig.build.esm.json" },
     { "path": "../../packages/wiggle-core/tsconfig.build.esm.json" },
     { "path": "../alignments/tsconfig.build.esm.json" },
     { "path": "../features/tsconfig.build.esm.json" },

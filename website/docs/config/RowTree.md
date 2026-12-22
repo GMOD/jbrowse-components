@@ -29,6 +29,7 @@ Whether it draws is `rows.axis.tree`.
 - **Used by:** [LinearMultiRowFeatureDisplay](../linearmultirowfeaturedisplay), as `rows.tree`
 - **Used by:** [LinearVariantDisplay](../linearvariantdisplay), as `rows.tree`
 - **Used by:** [LinearWiggleDisplay](../linearwiggledisplay), as `rows.tree`
+- **Used by:** [MultiWaySyntenyDisplay](../multiwaysyntenydisplay), as `rows.tree`
 - **Used by:** [Rows](../rows), as `tree`
 - **Used by:** [RowsWithStep](../rowswithstep), as `tree`
 - **Used by:** [WiggleRows](../wigglerows), as `tree`
