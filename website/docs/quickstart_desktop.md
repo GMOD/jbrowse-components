@@ -33,7 +33,8 @@ chmod a+x jbrowse-desktop-*-linux.AppImage   # once
 - **Browse hosted genomes** launches from a searchable table of public reference
   genomes.
 - **Favorite genomes** and **Quickstart list** are one-click launchers for
-  genomes you have starred or saved.
+  genomes you have starred or saved. The Quickstart list appears once you
+  [save a session to it](#saving-a-genome-to-the-quickstart-list).
 - **Recently opened sessions**, on the right, holds saved sessions and
   autosaves. Click one to reopen it.
 - Drop a `.jbrowse` or `config.json` file anywhere on the start screen, or on an
