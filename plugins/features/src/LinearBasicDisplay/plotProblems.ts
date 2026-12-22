@@ -36,7 +36,7 @@ function channelExpressions(encoding: unknown): Expression[] {
 // A label is its field alone until `show` is written beside it.
 function labelExpressions(labels: unknown): Expression[] {
   const members = membersOf(labels)
-  return ['name', 'description'].map(key => {
+  return ['name', 'description', 'subfeatures'].map(key => {
     const label = members[key]
     return typeof label === 'string'
       ? { setting: `labels.${key}`, code: label }

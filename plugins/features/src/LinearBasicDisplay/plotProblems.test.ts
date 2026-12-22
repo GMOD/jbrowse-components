@@ -21,7 +21,11 @@ test('finds the jexl in every channel, facet, filter, transform and label', () =
         { type: 'formula', expr: 'jexl:g', as: 'h' },
         { type: 'coverage' },
       ],
-      labels: { name: 'gene_name', description: 'jexl:i' },
+      labels: {
+        name: 'gene_name',
+        description: 'jexl:i',
+        subfeatures: { placement: 'below', field: 'jexl:j' },
+      },
     }),
   ).toEqual([
     { setting: 'encoding.color.value', code: 'jexl:a' },
@@ -33,6 +37,7 @@ test('finds the jexl in every channel, facet, filter, transform and label', () =
     { setting: 'transform[0].expr', code: 'jexl:f' },
     { setting: 'transform[1].expr', code: 'jexl:g' },
     { setting: 'labels.description', code: 'jexl:i' },
+    { setting: 'labels.subfeatures.field', code: 'jexl:j' },
   ])
   expect(
     plotJexlExpressions({
