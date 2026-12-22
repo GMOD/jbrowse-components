@@ -436,10 +436,18 @@ function readsIndexedFile(args: object) {
   )
 }
 
+function regionCount(args: object) {
+  return 'regions' in args && Array.isArray(args.regions)
+    ? args.regions.length
+    : 0
+}
+
 // An indexed VCF track whose index puts the whole fetch at `bytes`; the
 // estimate is answered here, and every read of the file goes to the in-memory
 // track's rows instead
-async function launchUnmeasured(bytes: number | undefined) {
+async function launchUnmeasured(
+  bytes: number | undefined | ((regions: number) => number),
+) {
   const session = createTestSession()
   addConf(session)
   session.addSessionTrackConf({
@@ -457,7 +465,9 @@ async function launchUnmeasured(bytes: number | undefined) {
     .mockImplementation((sessionId, method, args) => {
       asked.push({ method, args })
       return method === 'CoreGetRegionByteEstimate'
-        ? Promise.resolve(bytes)
+        ? Promise.resolve(
+            typeof bytes === 'function' ? bytes(regionCount(args)) : bytes,
+          )
         : call(
             sessionId,
             method,
@@ -547,4 +557,64 @@ test('a display set to force load is never measured', async () => {
   expect(call.mock.calls.map(([, method]) => method)).not.toContain(
     'CoreGetRegionByteEstimate',
   )
+}, 20000)
+
+const DEBOUNCE_SETTLE_MS = 1000
+
+function settle() {
+  return new Promise(resolve => {
+    setTimeout(resolve, DEBOUNCE_SETTLE_MS)
+  })
+}
+
+test('going back to the drawn regions after a failed fetch draws them again', async () => {
+  const reported = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const { session, view, display } = await setup()
+  const both = [...view.displayedRegions]
+  const { rpcManager } = session
+  const call = rpcManager.call.bind(rpcManager)
+  let down = true
+  const fetches = jest
+    .spyOn(rpcManager, 'call')
+    .mockImplementation((sessionId, method, args) =>
+      down
+        ? Promise.reject(new Error('HTTP 503'))
+        : call(sessionId, method, args),
+    )
+
+  view.setDisplayedRegions([both[0]!])
+  await when(() => display.displayPhase === 'error')
+  await settle()
+  expect(fetches).toHaveBeenCalledTimes(1)
+
+  down = false
+  view.setDisplayedRegions(both)
+  await when(() => display.ready, { timeout: 5000 })
+  expect(display.displayPhase).toBe('ready')
+  expect(display.features).toHaveLength(1)
+  reported.mockRestore()
+}, 20000)
+
+test('going back to the drawn regions after a refused fetch draws them again', async () => {
+  const { view, display, methods } = await launchUnmeasured(regions =>
+    regions === 1 ? 1_000_000_000 : 4_000_000,
+  )
+  const estimates = () =>
+    methods().filter(m => m === 'CoreGetRegionByteEstimate').length
+  view.setWidth(800)
+  await when(() => display.ready)
+  const both = [...view.displayedRegions]
+  expect(estimates()).toBe(1)
+
+  view.setDisplayedRegions([both[0]!])
+  await when(() => display.regionTooLarge)
+  await settle()
+  expect(display.displayPhase).toBe('tooLarge')
+  expect(estimates()).toBe(2)
+
+  view.setDisplayedRegions(both)
+  await when(() => display.ready, { timeout: 5000 })
+  expect(display.displayPhase).toBe('ready')
+  expect(display.features).toHaveLength(1)
+  expect(estimates()).toBe(3)
 }, 20000)

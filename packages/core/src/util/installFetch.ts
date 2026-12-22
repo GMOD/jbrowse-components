@@ -95,8 +95,15 @@ export async function runFetchOnce<TArgs, TResult>(
     setError,
     onBegin,
     onEnd,
+    onUncommitted,
   }: Pick<FetchPhases<TArgs, TResult, FetchContext>, 'run' | 'commit'> &
-    FetchLifecycle,
+    FetchLifecycle & {
+      /**
+       * The run ended while current and landed nothing: it failed, or answered
+       * `undefined`. Never called for a superseded or aborted run.
+       */
+      onUncommitted?: () => void
+    },
 ) {
   const { signal, isCurrent, statusCallback, end } = active
   // synchronous, so it lands while this run is by construction the current one
@@ -111,13 +118,20 @@ export async function runFetchOnce<TArgs, TResult>(
         statusCallback,
       }),
     )
-    // `undefined` is "nothing to commit" — a pre-flight that stopped this
-    // fetch — so it is not a result to record
-    if (result !== undefined && isCurrent()) {
-      commit(result, args)
+    if (isCurrent()) {
+      // `undefined` is "nothing to commit" — a pre-flight that stopped this
+      // fetch — so it is not a result to record
+      if (result === undefined) {
+        onUncommitted?.()
+      } else {
+        commit(result, args)
+      }
     }
   } catch (e) {
-    handleFetchError(e, isCurrent, setError)
+    handleFetchError(e, isCurrent, error => {
+      onUncommitted?.()
+      setError(error)
+    })
   } finally {
     // Both `onEnd` implementations are MST actions on `self`, and a display
     // destroyed mid-fetch — a track closed, a display type switched out from
@@ -203,6 +217,11 @@ interface InstallFetchOptionsBase<TArgs, TResult>
    * spelling the comparison in `prepare` with no override to match, which is
    * what this exists to make unspellable.
    *
+   * A run for other args that ended with nothing committed overrides it once
+   * too. The key still matches on the way back to the committed args, but that
+   * run left its error up, or blanked the display in `onBegin`, and only
+   * another run undoes either.
+   *
    * Separate from `prepare` because they answer different questions and only one
    * of them can strand a display: `prepare` returning `undefined` is "nothing to
    * fetch" (an empty viewport, no gene track configured), which is a legitimate
@@ -234,12 +253,11 @@ interface InstallFetchOptionsBase<TArgs, TResult>
    * The predicate form of the freshness gate, for a fetch whose "I have exactly
    * this already" is not key equality: `CoarseTierMixin` holds payloads over a
    * buffered read and answers a viewport that read *contains*, which no key can
-   * spell. Same rules as `fetchKey` — declined runs report `declined`, and a
-   * `reloadCounter` advanced since the last issued fetch overrides it — so the
-   * comparison lives here and not in `prepare`, where a reload could not reach
-   * it. Runs inside the autorun, so what it reads is tracked: read the
-   * committed state off an observable, and the commit that changes the answer
-   * wakes the declined run.
+   * spell. Same rules as `fetchKey` — declined runs report `declined`, and the
+   * same two overrides reopen it — so the comparison lives here and not in
+   * `prepare`, where a reload could not reach it. Runs inside the autorun, so
+   * what it reads is tracked: read the committed state off an observable, and
+   * the commit that changes the answer wakes the declined run.
    *
    * Either this or `fetchKey`, not both.
    */
@@ -360,6 +378,12 @@ export function installFetch<TArgs, TResult>(
   // own — and a closure rather than model state, because nothing outside reads
   // it and a volatile would be one more thing a host has to declare.
   let issuedEpoch: number | undefined
+  // How many runs for args the held data did not answer ended with nothing
+  // committed, and how many had when a fetch was last issued. A count the body
+  // only reads, like the reload counter: a flag it cleared would wake it again,
+  // and a gate that waits for its own read then refetches without end.
+  const failuresElsewhere = observable.box(0, { name: 'failuresElsewhere' })
+  let spentFailures = 0
   // The skeleton's own stamp exists only where there is a key to stamp — a
   // fetch with no `fetchKey` never reads it, so allocating one would only feed
   // it `undefined` on every commit. Shallow, because the deep enhancer would
@@ -418,13 +442,20 @@ export function installFetch<TArgs, TResult>(
         noteFetchAutorunRun?.('declined')
         return false
       }
-      // The freshness gate, and the reload that overrides it. The epoch is
-      // stamped at ISSUE where the key is stamped at commit: a fetch that fails
-      // leaves nothing current, so this gate is open anyway on the next run and
-      // consuming the retry here is safe, and a reload landing
-      // mid-flight is handled by the re-run the counter read above already
-      // guarantees.
-      if (held !== undefined && held(args) && reloadEpoch === issuedEpoch) {
+      // The freshness gate, and the two things that override it. Both are
+      // spent at ISSUE where the key is stamped at commit, so a run that fails
+      // at the held args waits for Retry, and a reload landing mid-flight is
+      // handled by the re-run the counter read above already guarantees.
+      //
+      // `failuresElsewhere` is read last, so only a run about to decline tracks
+      // it: tracked where the args are not held, a failure would wake its own
+      // refetch.
+      const answered = held?.(args) === true
+      if (
+        answered &&
+        reloadEpoch === issuedEpoch &&
+        failuresElsewhere.get() === spentFailures
+      ) {
         noteFetchAutorunRun?.('declined')
         return false
       }
@@ -436,12 +467,20 @@ export function installFetch<TArgs, TResult>(
       // here makes it so. Whatever the run needs tracked belongs in `prepare`.
       // eslint-disable-next-line no-restricted-syntax -- effect input: run's prefix reads are the fetch's, prepare is the trigger list
       untracked(() => {
+        spentFailures = failuresElsewhere.get()
         void runFetchOnce(self, rotation.begin(), args, {
           run,
           commit: commitAndStamp,
           setError,
           onBegin,
           onEnd,
+          onUncommitted: () => {
+            if (!answered) {
+              runInAction(() => {
+                failuresElsewhere.set(failuresElsewhere.get() + 1)
+              })
+            }
+          },
         })
       })
       // arms the debounce; the runs that bail above return false and stay on

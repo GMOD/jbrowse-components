@@ -1,5 +1,6 @@
 import { isAlive, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
+import { makeAbortError } from './aborting.ts'
 import { installFetch } from './installFetch.ts'
 import { isDataCurrent } from './isDataCurrent.ts'
 
@@ -162,16 +163,20 @@ export function installPrerequisiteFetch<TResult>(
     prepare: () => ({ adapterConfig: self.adapterConfig }),
     fetchKey: ({ adapterConfig }) => adapterConfig,
     run: async ({ adapterConfig }, ctx) => {
-      const held = () =>
-        isAlive(self) && isDataCurrent(adapterConfig, self.adapterConfig)
-      try {
-        const value = await run(adapterConfig, ctx)
-        return held() ? value : undefined
-      } catch (e) {
-        if (held()) {
-          throw e
+      // an abort rather than `undefined`, which the skeleton counts as a run
+      // that failed and would read the held config again for
+      const checkHeld = () => {
+        if (
+          !isAlive(self) ||
+          !isDataCurrent(adapterConfig, self.adapterConfig)
+        ) {
+          throw makeAbortError()
         }
-        return undefined
+      }
+      try {
+        return await run(adapterConfig, ctx)
+      } finally {
+        checkHeld()
       }
     },
     commit: (value, { adapterConfig }) => {

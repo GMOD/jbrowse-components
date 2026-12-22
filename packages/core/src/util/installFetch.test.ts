@@ -89,7 +89,8 @@ function makeHost(opts?: {
        * action, so a bare `self.bodyRuns += 1` is the write MST protects
        * against, while mutating what a volatile holds is not.
        */
-      probe: { bodyRuns: 0 },
+      probe: { bodyRuns: 0, reading: false },
+      outgrown: false,
     }))
     .actions(self => ({
       setError(e?: unknown) {
@@ -106,6 +107,9 @@ function makeHost(opts?: {
       },
       setKey(v: string) {
         self.key = v
+      },
+      outgrow() {
+        self.outgrown = true
       },
       reload() {
         self.reloadCounter += 1
@@ -132,7 +136,9 @@ function makeHost(opts?: {
           // with no freshness gate at all, and here the key is always set
           fetchKey: opts?.keyed ? ({ key }) => key! : undefined,
           heldAnswers: opts?.held
-            ? ({ key }) => self.committed.includes(key!)
+            ? ({ key }) =>
+                (!self.outgrown || self.probe.reading) &&
+                self.committed.includes(key!)
             : undefined,
           run: (_args, ctx) => {
             const d = deferred()
@@ -145,6 +151,12 @@ function makeHost(opts?: {
           },
           setError: e => {
             self.setError(e)
+          },
+          onBegin: () => {
+            self.probe.reading = true
+          },
+          onEnd: () => {
+            self.probe.reading = false
           },
           delay: DELAY,
           name: 'TestSecondaryFetch',
@@ -494,4 +506,161 @@ test('a predicate freshness gate declines, and a reload overrides it', async () 
   host.setKey('b')
   await settleDebounce(() => host.runs.length > 2)
   expect(host.runs).toHaveLength(3)
+})
+
+// Leaving a committed answer for inputs whose fetch brings nothing back, then
+// returning to it. The gate still answers, so without the refetch the failed
+// run's banner, or the blank its `onBegin` left, stands with nothing in flight.
+describe.each([{ keyed: true }, { held: true }])(
+  'going back to the committed inputs (%o)',
+  mode => {
+    async function committedAThenAskedB() {
+      const host = makeHost(mode)
+      await flush()
+      host.runs[0]!.resolve('a')
+      await settleDebounce(() => host.committed.length > 0)
+      host.setKey('b')
+      await settleDebounce(() => host.runs.length > 1)
+      expect(host.runs).toHaveLength(2)
+      return host
+    }
+
+    async function rewake(host: ReturnType<typeof makeHost>) {
+      const before = host.probe.bodyRuns
+      host.setEnabled(false)
+      host.setEnabled(true)
+      await settleDebounce(() => host.probe.bodyRuns > before)
+    }
+
+    async function quiet() {
+      await new Promise(r => {
+        setTimeout(r, DELAY * 5)
+      })
+    }
+
+    let spy: jest.SpyInstance
+    beforeEach(() => {
+      spy = silenceErrorLog()
+    })
+    afterEach(() => {
+      spy.mockRestore()
+    })
+
+    test('after a failure refetches once and clears the error', async () => {
+      const host = await committedAThenAskedB()
+      host.runs[1]!.reject(new Error('503'))
+      await flush()
+      expect(host.error).toBeDefined()
+
+      host.setKey('a')
+      await settleDebounce(() => host.runs.length > 2)
+      expect(host.runs).toHaveLength(3)
+      expect(host.error).toBeUndefined()
+
+      await rewake(host)
+      expect(host.runs).toHaveLength(3)
+
+      host.runs[2]!.resolve('a')
+      await flush()
+      await rewake(host)
+      expect(host.runs).toHaveLength(3)
+      expect(host.committed).toEqual(['a', 'a'])
+    })
+
+    test('after a run that answered undefined refetches', async () => {
+      const host = await committedAThenAskedB()
+      host.runs[1]!.resolve(undefined)
+      await flush()
+
+      host.setKey('a')
+      await settleDebounce(() => host.runs.length > 2)
+      expect(host.runs).toHaveLength(3)
+    })
+
+    test('before the failure lands refetches when it does', async () => {
+      const host = await committedAThenAskedB()
+      const before = host.probe.bodyRuns
+      host.setKey('a')
+      await settleDebounce(() => host.probe.bodyRuns > before)
+      expect(host.runs).toHaveLength(2)
+
+      host.runs[1]!.reject(new Error('503'))
+      await settleDebounce(() => host.runs.length > 2)
+      expect(host.runs).toHaveLength(3)
+      expect(host.error).toBeUndefined()
+    })
+
+    test('failing wherever it is asked waits for Retry', async () => {
+      const host = await committedAThenAskedB()
+      host.runs[1]!.reject(new Error('503'))
+      await quiet()
+      expect(host.runs).toHaveLength(2)
+
+      host.setKey('a')
+      await settleDebounce(() => host.runs.length > 2)
+      host.runs[2]!.reject(new Error('503'))
+      await quiet()
+      expect(host.runs).toHaveLength(3)
+      expect(host.error).toBeDefined()
+
+      host.reload()
+      await settleDebounce(() => host.runs.length > 3)
+      host.runs[3]!.reject(new Error('503'))
+      await quiet()
+      expect(host.runs).toHaveLength(4)
+    })
+
+    test('after an aborted run fetches nothing', async () => {
+      const host = await committedAThenAskedB()
+      host.runs[1]!.reject(makeAbortError())
+      await flush()
+
+      const before = host.probe.bodyRuns
+      host.setKey('a')
+      await settleDebounce(() => host.probe.bodyRuns > before)
+      await quiet()
+      expect(host.runs).toHaveLength(2)
+    })
+
+    test("a superseded run's failure leaves the commit after it standing", async () => {
+      const host = await committedAThenAskedB()
+      host.setKey('c')
+      await settleDebounce(() => host.runs.length > 2)
+      host.runs[1]!.reject(new Error('superseded'))
+      host.runs[2]!.resolve('c')
+      await settleDebounce(() => host.committed.length > 1)
+      await rewake(host)
+      await quiet()
+      expect(host.runs).toHaveLength(3)
+    })
+  },
+)
+
+// A gate that waits for its own read declines while it is in flight, so the
+// failure wakes it. `CoarseTierMixin` with a pan during the read.
+test('a read that keeps failing slowly is not fetched for ever', async () => {
+  const spy = silenceErrorLog()
+  const host = makeHost({ held: true })
+  await flush()
+  host.runs[0]!.resolve('a')
+  await settleDebounce(() => host.committed.length > 0)
+  host.outgrow()
+  await settleDebounce(() => host.runs.length > 1)
+  expect(host.runs).toHaveLength(2)
+
+  const before = host.probe.bodyRuns
+  host.setEnabled(false)
+  host.setEnabled(true)
+  await settleDebounce(() => host.probe.bodyRuns > before)
+
+  const slowly = () =>
+    new Promise(r => {
+      setTimeout(r, DELAY * 5)
+    })
+  for (let i = 1; i < 6; i++) {
+    host.runs[i]?.reject(new Error('503'))
+    await slowly()
+  }
+  expect(host.runs).toHaveLength(3)
+  spy.mockRestore()
 })

@@ -38,6 +38,8 @@ const DEPENDENCIES = [
   'TestDisplay.viewKey',
   // the skeleton's `isAlive` check
   'alive',
+  // a failed run for another key, read by the run that declines
+  'failuresElsewhere',
 ]
 
 const PAINTED = {
@@ -660,4 +662,28 @@ describe('the user cancel', () => {
     // here to say which report is the one being ruled out
     expect(takeContractReports()).toEqual([])
   })
+})
+
+test('going back to the committed key after a failure refetches it', async () => {
+  const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+  let fail = false
+  const { display, prepared } = await setup({
+    run: () =>
+      fail ? Promise.reject(new Error('PAF 503')) : Promise.resolve('ok'),
+  })
+  await settle()
+
+  fail = true
+  display.setViewKey('k2')
+  await settle()
+  expect(`${display.error}`).toContain('PAF 503')
+  expect(prepared).toHaveLength(2)
+
+  fail = false
+  display.setViewKey('k1')
+  await settle()
+  expect(prepared).toHaveLength(3)
+  expect(display.error).toBeUndefined()
+  expect(display.dataCurrent).toBe(true)
+  spy.mockRestore()
 })
