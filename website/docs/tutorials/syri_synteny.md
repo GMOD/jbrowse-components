@@ -260,8 +260,8 @@ Open the first 6 Mb of chromosome 4 in both accessions and pick **syri** under
 
 The grey marks along the edges of the band are regions whose other end is out of
 view, labelled with the chromosome it is on where there is room. `INVTR` and
-`INVDP` take the `TRANS` and `DUP` colors, as in plotsr, so the legend lists
-each pair in one row.
+`INVDP` take the `TRANS` and `DUP` colors, as in plotsr, and types that share a
+color share a legend row.
 
 <Figure caption="Chromosome 4 in Col-0 above and Ler below, SyRI regions colored by type. The crossed ribbon is the inversion." src="/img/syri/col_ler_chr4.png" />
 

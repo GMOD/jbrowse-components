@@ -131,8 +131,7 @@ for sp in arabidopsis "$NAME"; do
 done
 
 # ── jcvi: Arabidopsis against the other genome ───────────────────────────────
-# --no_strip_names keeps the ids matching the BEDs. No --quota: jcvi writes the
-# blocks it keeps to <pair>.lifted.1x3.anchors, a file this script does not read
+# --no_strip_names keeps the ids matching the BEDs
 [ -f "arabidopsis.$NAME.anchors" ] || \
   python -m jcvi.compara.catalog ortholog --no_strip_names --no_dotplot \
   arabidopsis "$NAME"
