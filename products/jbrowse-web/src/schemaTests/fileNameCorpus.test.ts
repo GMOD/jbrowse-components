@@ -74,6 +74,7 @@ const witnesses = [
   'calls.vcf.bgz',
   'peaks.bed.bgz',
   'sample.bedmethyl.gz',
+  'sample.narrowPeak',
   'reads.sam.gz',
   'sv.bedpe.bgz',
   'aln.paf.bgz',
@@ -170,6 +171,10 @@ const predicates: Record<string, Predicate> = {
         when: name => /\.bedmethyl\.b?gz$/i.test(name),
       },
       {
+        reason: "a peak caller's file is the BED BedAdapter reads it as",
+        when: name => /\.(narrow|broad)peak(\.b?gz)?$/i.test(name),
+      },
+      {
         reason: 'a gzipped SAM is an alignment file the table knows',
         when: name => /\.sam\.gz$/i.test(name),
       },
@@ -203,6 +208,10 @@ const predicates: Record<string, Predicate> = {
       {
         reason: 'a `.bgz` is as gzipped as a `.gz`, which htslib names it',
         when: name => bgz.test(name),
+      },
+      {
+        reason: "a peak caller's file is a BED with extra columns",
+        when: name => /\.(narrow|broad)peak(\.b?gz)?$/i.test(name),
       },
       {
         reason:

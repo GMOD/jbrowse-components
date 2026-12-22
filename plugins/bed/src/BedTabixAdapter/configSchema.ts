@@ -15,7 +15,9 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
  * #config BedTabixAdapter
  * #trackType FeatureTrack
  * #fileFormat feature | BED (tabix)
- * Reads bgzip-compressed, tabix-indexed BED files.
+ * Reads bgzip-compressed, tabix-indexed BED files. A `.narrowPeak.gz` or
+ * `.broadPeak.gz` has its columns named `signalValue`, `pValue`, `qValue` and
+ * `peak`, the summit's offset from the start.
  *
  * #example
  * The `uri` shorthand auto-resolves the `.tbi` index; add `csi: true` for a

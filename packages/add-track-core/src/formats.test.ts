@@ -9,6 +9,15 @@ test('summary statistics in a .txt.gz or .txt.bgz open as GWASAdapter', () => {
 })
 
 test.each([
+  ['s_peaks.narrowPeak', 'BedAdapter'],
+  ['s_peaks.broadPeak', 'BedAdapter'],
+  ['s_peaks.narrowPeak.gz', 'BedTabixAdapter'],
+  ['s_peaks.broadPeak.bgz', 'BedTabixAdapter'],
+])("a peak caller's %s opens as %s", (name, adapterType) => {
+  expect(matchFormat(name)?.spec).toMatchObject({ adapterType })
+})
+
+test.each([
   'https://bucket.s3.amazonaws.com/sample.bw?X-Amz-Credential=AKIA/2026/us-east-1/s3/aws4_request&X-Amz-Signature=abc',
   'https://example.com/sample.bw?token=a/b',
   'https://example.com/sample.bw#frag/x',

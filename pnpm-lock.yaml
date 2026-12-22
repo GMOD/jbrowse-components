@@ -1034,6 +1034,9 @@ importers:
       '@gmod/trix':
         specifier: ^3.2.3
         version: 3.2.3
+      '@jbrowse/add-track-core':
+        specifier: workspace:^
+        version: link:../../packages/add-track-core
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core

@@ -223,3 +223,39 @@ test('a samples table gives each row it names its other columns', async () => {
     ],
   })
 })
+
+test("a narrowPeak file's columns are named and numeric", async () => {
+  const adapter = new BedAdapter(
+    MyConfigSchema.create({
+      bedLocation: {
+        localPath: require.resolve('./test_data/per1.narrowPeak'),
+        locationType: 'LocalPathLocation',
+      },
+    }),
+  )
+  const features = await firstValueFrom(
+    adapter
+      .getFeatures({
+        refName: 'chr17',
+        start: 8154000,
+        end: 8155000,
+        assemblyName: 'hg38',
+      })
+      .pipe(toArray()),
+  )
+  expect(features.map(f => f.toJSON())).toEqual([
+    {
+      uniqueId: 'chr17-2',
+      refName: 'chr17',
+      start: 8154191,
+      end: 8154877,
+      strand: 0,
+      name: 'dex_peak_5599',
+      score: 2565,
+      signalValue: 14.1803,
+      pValue: 261.679,
+      qValue: 256.598,
+      peak: 266,
+    },
+  ])
+})

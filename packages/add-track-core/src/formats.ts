@@ -233,7 +233,7 @@ export const formats: FormatEntry[] = [
     trackType: 'MultiQuantitativeTrack',
   },
   {
-    regex: /\.bed\.b?gz$/i,
+    regex: /\.(bed|narrowpeak|broadpeak)\.b?gz$/i,
     spec: {
       kind: 'indexed',
       adapterType: 'BedTabixAdapter',
@@ -294,7 +294,7 @@ export const formats: FormatEntry[] = [
     },
   },
   {
-    regex: /\.bed$/i,
+    regex: /\.(bed|narrowpeak|broadpeak)$/i,
     spec: {
       kind: 'single',
       adapterType: 'BedAdapter',
@@ -557,6 +557,16 @@ export function refNameAliasAdapterTypeOf(fileName: string) {
 /** The search index adapter that reads `fileName`, if any. */
 export function searchIndexAdapterTypeOf(fileName: string) {
   return searchIndexFormats.find(f => f.regex.test(fileName))?.adapterType
+}
+
+/**
+ * The schema of a BED whose extension says what its columns are, by its name in
+ * `@gmod/bed`. A broadPeak is a narrowPeak without the last column, the summit.
+ */
+export function bedSchemaOf(fileName: string) {
+  return /\.(narrow|broad)peak(\.b?gz)?$/i.test(fileName)
+    ? 'bigNarrowPeak'
+    : undefined
 }
 
 /** Whether `fileName` says it is gzipped: `.gz`, or `.bgz` as htslib names it. */

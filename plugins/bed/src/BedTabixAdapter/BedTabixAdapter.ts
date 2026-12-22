@@ -4,7 +4,7 @@ import {
   BaseFeatureDataAdapter,
   cachedSetup,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
-import { SimpleFeature, downloadStatus } from '@jbrowse/core/util'
+import { SimpleFeature, downloadStatus, getFileName } from '@jbrowse/core/util'
 import { sharedBgzfWorkerPool } from '@jbrowse/core/util/bgzfWorkerPool'
 import { decompressedBytesBudget } from '@jbrowse/core/util/cacheBudgets'
 import { openLocation, openTabixIndexFilehandle } from '@jbrowse/core/util/io'
@@ -33,6 +33,7 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
       return makeParser({
         autoSql: readConfObject(this.config, 'autoSql'),
         columnNames: names,
+        fileName: getFileName(this.bedGzLoc),
         coordinateColumns: [
           columnNumbers.ref - 1,
           columnNumbers.start - 1,

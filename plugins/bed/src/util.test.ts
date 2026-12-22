@@ -156,6 +156,44 @@ string other;      "Other"
     expect(parsed.other).toBeUndefined()
   })
 
+  it.each(['a.narrowPeak', 'a.narrowPeak.gz', 'a.NARROWPEAK.bgz'])(
+    'names and types the columns of a peak file: %s',
+    fileName => {
+      expect(
+        makeParser({ fileName }).parseLine(
+          'chr1\t1000\t1500\tpeak_1\t217\t.\t12.5\t24.1\t21.7\t230',
+        ),
+      ).toEqual({
+        chrom: 'chr1',
+        chromStart: 1000,
+        chromEnd: 1500,
+        name: 'peak_1',
+        score: 217,
+        strand: 0,
+        signalValue: 12.5,
+        pValue: 24.1,
+        qValue: 21.7,
+        peak: 230,
+      })
+    },
+  )
+
+  it('reads a broadPeak as the same columns with no summit', () => {
+    const parsed = makeParser({ fileName: 'a.broadPeak' }).parseLine(
+      'chr1\t1000\t9000\tpeak_1\t55\t.\t4.2\t7.6\t5.5',
+    )
+    expect(parsed).toMatchObject({ signalValue: 4.2, pValue: 7.6, qValue: 5.5 })
+    expect(parsed.peak).toBeUndefined()
+  })
+
+  it('leaves a peak file with configured columns to them', () => {
+    const parsed = makeParser({
+      fileName: 'a.narrowPeak',
+      columnNames: ['chrom', 'chromStart', 'chromEnd', 'mine'],
+    }).parseLine('chr1\t1000\t1500\tx')
+    expect(parsed.mine).toBe('x')
+  })
+
   it('falls back to the standard BED schema with no column names', () => {
     const parsed = makeParser({ columnNames: [] }).parseLine('chr1\t1000\t2000')
     expect(parsed).toEqual({

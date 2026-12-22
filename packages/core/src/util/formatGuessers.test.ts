@@ -73,6 +73,7 @@ test.each([
   ['genes.gff3.gz', 'Gff3Adapter', 'gffLocation'],
   ['genes.gtf.gz', 'GtfAdapter', 'gtfLocation'],
   ['peaks.bed.gz', 'BedAdapter', 'bedLocation'],
+  ['peaks.narrowPeak.gz', 'BedAdapter', 'bedLocation'],
   ['cov.bedgraph.gz', 'BedGraphAdapter', 'bedGraphLocation'],
   ['genome.fa', 'UnindexedFastaAdapter', 'fastaLocation'],
   ['genome.fa.gz', 'UnindexedFastaAdapter', 'fastaLocation'],

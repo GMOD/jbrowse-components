@@ -1,4 +1,5 @@
 import BED from '@gmod/bed'
+import { bedSchemaOf } from '@jbrowse/add-track-core'
 
 import { copyExcept } from './copyExcept.ts'
 import {
@@ -122,10 +123,12 @@ const COORDINATE_NAMES = ['chrom', 'chromStart', 'chromEnd']
 export function makeParser({
   autoSql,
   columnNames,
+  fileName = '',
   coordinateColumns = [0, 1, 2],
 }: {
   autoSql?: string
   columnNames?: string[]
+  fileName?: string
   coordinateColumns?: [ref: number, start: number, end: number]
 }) {
   return columnNames?.length
@@ -135,7 +138,7 @@ export function makeParser({
           return coordinate === -1 ? name : COORDINATE_NAMES[coordinate]!
         }),
       })
-    : new BED({ autoSql })
+    : new BED(autoSql ? { autoSql } : { type: bedSchemaOf(fileName) })
 }
 
 // A lone position column (colStart === colEnd) is read 1-based, as GWAS,

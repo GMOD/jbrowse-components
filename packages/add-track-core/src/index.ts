@@ -2,6 +2,7 @@ export {
   type AdapterSpec,
   type FormatEntry,
   type Sidecar,
+  bedSchemaOf,
   fileNameOf,
   formats,
   genbankExtension,

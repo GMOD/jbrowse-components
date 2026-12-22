@@ -7,6 +7,7 @@ import {
   IntervalTree,
   SimpleFeature,
   fetchAndMaybeUnzip,
+  getFileName,
 } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
 import { groupLinesByRef } from '@jbrowse/core/util/parseLineByLine'
@@ -44,6 +45,7 @@ export default class BedAdapter extends BaseFeatureDataAdapter<BedAdapterConfig>
       makeParser({
         autoSql: this.getConf('autoSql'),
         columnNames: await this.getNames(),
+        fileName: getFileName(this.getConf('bedLocation')),
         coordinateColumns: [
           this.getConf('refNameColumn'),
           this.getConf('startColumn'),
