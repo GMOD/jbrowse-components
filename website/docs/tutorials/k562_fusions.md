@@ -19,7 +19,7 @@ calls through long RNA reads to the DNA at _BCR_-_ABL1_ and _NUP214_-_XKR3_. We:
 - open the split RNA reads at _BCR_-_ABL1_ across three regions of one view,
   with read connections drawn between the pieces
 - load the DNA breakpoints, lifted to hg38, and the copy number, and draw them
-  with **Display types → Marks** beside the fusion calls
+  with **Display types → Custom marks display** beside the fusion calls
 
 ## Prerequisites
 
@@ -323,10 +323,10 @@ The build script lifts the breakends to hg38 and adds both as tracks:
 ```
 
 Open chr9 from _ABL1_ to past _NUP214_ with the copy-number track under both
-call tracks, and pick **Display types → Marks** from each call track's menu. In
-[grammar-of-graphics](/docs/config_guides/mark_display) terms, a `mark` is the
-shape drawn per record. A record that names its partner breakend is drawn as a
-`link` with nothing configured
+call tracks, and pick **Display types → Custom marks display** from each call
+track's menu. In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
+a `mark` is the shape drawn per record. A record that names its partner breakend
+is drawn as a `link` with nothing configured
 ([mark display](/docs/config_guides/mark_display#links)), and a call whose
 partner is on another chromosome is drawn as a stem at its breakpoint.
 

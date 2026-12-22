@@ -298,7 +298,7 @@ signal's column name:
 
 On a track already open:
 
-- **Display types → Marks** draws one row per column.
+- **Display types → Custom marks display** draws one row per column.
 - **Advanced → Edit plot...** adds the `formula` step and the rows.
 
 The bottom row is the tumors with no resolved subtype.

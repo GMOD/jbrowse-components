@@ -157,11 +157,11 @@ ship as [BEDPE](/docs/config_guides/file_types/) files with two endpoints per
 line. A [mark display](/docs/config_guides/mark_display#links) draws each call
 as a link from one end to its mate, stacked above the matrix they came from.
 
-Add the BEDPE file from **Add a track** and pick **Marks** from the track menu's
-display types; the arcs draw with nothing configured. Then add the `.hic` matrix
-as a separate track and reorder so the links sit above it. A link's
-`strokeWidth` sets its stroke width, and `encoding.strokeWidth` bound to a field
-scales it by the score.
+Add the BEDPE file from **Add a track** and pick **Custom marks display** from
+the track menu's display types; the arcs draw with nothing configured. Then add
+the `.hic` matrix as a separate track and reorder so the links sit above it. A
+link's `strokeWidth` sets its stroke width, and `encoding.strokeWidth` bound to
+a field scales it by the score.
 
 ## Compartments and subcompartments
 

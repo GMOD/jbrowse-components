@@ -292,9 +292,9 @@ coordinates of the strain it shows, one ribbon per PAF record
 
 ### Draw each strain's alignments as percent identity {#percent-identity-per-strain}
 
-With **Display types → Marks** in the track menu, JBrowse draws each `ecoli_ava`
-alignment as a line at its identity, one row per strain, with nothing to
-configure. The plot is the percent identity plot
+With **Display types → Custom marks display** in the track menu, JBrowse draws
+each `ecoli_ava` alignment as a line at its identity, one row per strain, with
+nothing to configure. The plot is the percent identity plot
 [PipMaker](https://doi.org/10.1101/gr.10.4.577) drew for a pair of genomes.
 
 In [grammar-of-graphics](/docs/config_guides/mark_display) terms, the config

@@ -22,8 +22,8 @@ In a linear genome view, the track menu's **Display types** switches between:
   matrix**, in equal-width columns so shared haplotypes and runs of homozygosity
   show whatever the spacing. See the
   [sample rows guide](/docs/user_guides/multivariant_track)
-- **Marks** draws the variants as the marks you configure, and over an SV VCF
-  joins each breakend to its mate with nothing configured. See
+- **Custom marks display** draws the variants as the marks you configure, and
+  over an SV VCF joins each breakend to its mate with nothing configured. See
   [links](/docs/config_guides/mark_display#links)
 
 For an LD heatmap, run PLINK over the genotypes and load its pairwise r² output

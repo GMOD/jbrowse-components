@@ -35,7 +35,7 @@ display:
 | LD heatmap display (`LDTrackDisplay`)                | `connectors`, `encoding`, `legend`, `labels`                                                                  |
 | MAF display (`LinearMafDisplay`)                     | `encoding`, `rows`, `legend`, `coverage`, `alignments`, `conservation`                                        |
 | Manhattan plot display (`LinearManhattanDisplay`)    | `marks`, `transform`, `facet`, `rows`, `encoding`, `origin`, `legend`, `filter`                               |
-| Marks (`LinearMarkDisplay`)                          | `marks`, `transform`, `facet`, `rows`, `encoding`, `origin`, `legend`, `filter`                               |
+| Custom marks display (`LinearMarkDisplay`)           | `marks`, `transform`, `facet`, `rows`, `encoding`, `origin`, `legend`, `filter`                               |
 | Multi-row display (`LinearMultiRowFeatureDisplay`)   | `marks`, `transform`, `facet`, `rows`, `encoding`, `origin`, `legend`, `filter`                               |
 | Multi-way synteny display (`MultiWaySyntenyDisplay`) | `encoding`, `rows`, `ribbons`, `legend`, `labels`, `laneTracks`                                               |
 | Synteny alignments display (`LGVSyntenyDisplay`)     | `unit`, `filter`, `facet`, `sort`, `encoding`, `legend`, `coverage`, `pileup`, `readConnections`              |

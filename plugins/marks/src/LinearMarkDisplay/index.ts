@@ -17,7 +17,7 @@ export default function LinearMarkDisplayF(pluginManager: PluginManager) {
     const configSchema = configSchemaFactory()
     return new DisplayType({
       name: 'LinearMarkDisplay',
-      displayName: 'Marks',
+      displayName: 'Custom marks display',
       configSchema,
       retiredTypes,
       stateModel: (): Promise<DisplayTypeRegistry['LinearMarkDisplay']> =>

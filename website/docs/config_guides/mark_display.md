@@ -552,9 +552,9 @@ pair, colored by whatever field the reads have:
 ```
 
 **A track whose records name a mate draws the links with no configuration**:
-pick **Marks** from the track menu's display types over a BEDPE, a STAR-Fusion
-file or an SV VCF and the display writes the mark and the step below. Write them
-out to add more: a color by type, a stroke by score, a shape:
+pick **Custom marks display** from the track menu's display types over a BEDPE,
+a STAR-Fusion file or an SV VCF and the display writes the mark and the step
+below. Write them out to add more: a color by type, a stroke by score, a shape:
 
 ```json addtrack
 {

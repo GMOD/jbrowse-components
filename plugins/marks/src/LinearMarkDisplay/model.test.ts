@@ -3600,3 +3600,12 @@ test('a mark s size and color default by its type, and a text mark knows whether
     true,
   ])
 })
+
+test('a display left with no marks says so in the corner once the features have decided', () => {
+  const { display } = createTestEnvironment([]).createDisplay()
+  expect(display.cornerNotices).toEqual([])
+  display.setPlotDefaultChecked()
+  expect(display.cornerNotices).toEqual([
+    'No marks, so this track draws nothing',
+  ])
+})
