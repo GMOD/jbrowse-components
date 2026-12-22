@@ -40,6 +40,7 @@ export interface StepSettings {
 
 const FIRST_SPAN_BP = 1000
 const SPAN_GROWTH = 8
+const MAX_SPAN_BP = FIRST_SPAN_BP * SPAN_GROWTH ** 7
 const MAX_READ_BYTES = 1_000_000
 // What one step may read before it gives up, so a filter that hides
 // everything ahead costs seconds rather than the rest of the file
@@ -70,6 +71,9 @@ export async function findFeaturePast({
   let reads = 0
   let bytesRead = 0
   let searchedBp = 0
+  // kept from one region to the next, or a run of small contigs would each
+  // start over
+  let span = FIRST_SPAN_BP
   for (
     let index = edge.index;
     index >= 0 && index < displayedRegions.length;
@@ -83,24 +87,14 @@ export async function findFeaturePast({
         : displayedRegions.slice(index + 1)
     let from =
       index === edge.index ? edge.bp : rising ? region.start : region.end
-    let span = FIRST_SPAN_BP
     while (rising ? from < region.end : from > region.start) {
       if (reads >= MAX_STEP_READS || bytesRead >= MAX_STEP_BYTES) {
         return { status: 'gaveUp' as const, searchedBp }
       }
-      let read = spanPast(region, from, span, rising)
-      let bytes = (await readBytes(read)) ?? 0
-      while (span > FIRST_SPAN_BP && bytes > MAX_READ_BYTES) {
-        const cut = spanPast(region, from, span / SPAN_GROWTH, rising)
-        const cutBytes = (await readBytes(cut)) ?? 0
-        if (cutBytes >= bytes) {
-          // the index resolves nothing finer, so less would cost the same
-          break
-        }
-        span /= SPAN_GROWTH
-        read = cut
-        bytes = cutBytes
-      }
+      const size = await affordableSpan(span, bp =>
+        readBytes(spanPast(region, from, bp, rising)),
+      )
+      const read = spanPast(region, from, size.span, rising)
       const features = isCurrent() ? await readFeatures(read) : []
       if (!isCurrent()) {
         return { status: 'stopped' as const }
@@ -116,13 +110,31 @@ export async function findFeaturePast({
         }
       }
       reads++
-      bytesRead += bytes
+      bytesRead += size.bytes
       searchedBp += read.end - read.start
       from = rising ? read.end : read.start
-      span *= SPAN_GROWTH
+      span = Math.min(size.span * SPAN_GROWTH, MAX_SPAN_BP)
     }
   }
   return { status: 'end' as const }
+}
+
+// The largest cut of `span` within `MAX_READ_BYTES`. Where even the smallest is
+// over, an index coarser than that, the largest costing no more than it does.
+async function affordableSpan(
+  span: number,
+  bytesOf: (span: number) => Promise<number | undefined>,
+) {
+  let cut = { span, bytes: (await bytesOf(span)) ?? 0 }
+  let cheapest = cut
+  while (cut.span > FIRST_SPAN_BP && cut.bytes > MAX_READ_BYTES) {
+    const smaller = cut.span / SPAN_GROWTH
+    cut = { span: smaller, bytes: (await bytesOf(smaller)) ?? 0 }
+    if (cut.bytes < cheapest.bytes) {
+      cheapest = cut
+    }
+  }
+  return cut.bytes > MAX_READ_BYTES ? cheapest : cut
 }
 
 function spanPast(region: Region, from: number, span: number, rising: boolean) {
@@ -206,17 +218,22 @@ async function step(
   const screenBp = view.width * view.bpPerPx
   const { index, offset } = view.pxToBp(direction === 1 ? view.width : 0)
   const edgeRegion = view.displayedRegions[index]!
+  const isCurrent = () => isAlive(self) && isAt(view, started)
   const outcome = await findFeaturePast({
     displayedRegions: started.displayedRegions,
     edge: {
       index,
-      // not `coord`, the 1-based base under the pixel
-      bp: edgeRegion.reversed
-        ? edgeRegion.end - offset
-        : edgeRegion.start + offset,
+      // not `coord`, the 1-based base under the pixel; rounded, since a whole
+      // base computed off pixels can land a hair to either side
+      bp:
+        Math.round(
+          (edgeRegion.reversed
+            ? edgeRegion.end - offset
+            : edgeRegion.start + offset) * 1e6,
+        ) / 1e6,
     },
     direction,
-    isCurrent: () => isAlive(self) && isAt(view, started),
+    isCurrent,
     readBytes: async region =>
       onTrack(region.assemblyName)
         ? // eslint-disable-next-line no-restricted-syntax -- reports nothing: an index read, with no surface up to show a phase
@@ -226,20 +243,24 @@ async function step(
             scope: 'wholeRequest',
           })
         : 0,
-    readFeatures: async region =>
-      onTrack(region.assemblyName)
-        ? (
-            await drawn(
-              // eslint-disable-next-line no-restricted-syntax -- reports nothing: each read is capped small, with no surface up to show a phase
-              await rpcManager.call(sessionId, 'CoreGetFeatures', {
-                adapterConfig,
-                regions: [region],
-                filters,
-                fields,
-              }),
-            )
-          ).map(f => ({ start: f.get('start'), end: f.get('end') }))
-        : [],
+    readFeatures: async region => {
+      if (!onTrack(region.assemblyName)) {
+        return []
+      }
+      // eslint-disable-next-line no-restricted-syntax -- reports nothing: each read is capped small, with no surface up to show a phase
+      const features = await rpcManager.call(sessionId, 'CoreGetFeatures', {
+        adapterConfig,
+        regions: [region],
+        filters,
+        fields,
+      })
+      return isCurrent()
+        ? (await drawn(features)).map(f => ({
+            start: f.get('start'),
+            end: f.get('end'),
+          }))
+        : []
+    },
   })
   const side = direction === 1 ? 'right' : 'left'
   if (outcome.status === 'found') {
@@ -248,7 +269,7 @@ async function step(
     const coord =
       end - start <= screenBp ? (start + end) / 2 : rising ? start : end
     view.centerAt(coord, refName, index)
-    return placeOf(view)
+    return { movedTo: placeOf(view) }
   }
   if (outcome.status === 'end') {
     session.notify(`No more features to the ${side}`, 'info')
@@ -258,16 +279,23 @@ async function step(
       'info',
     )
   }
-  return undefined
+  return outcome.status === 'stopped'
+    ? undefined
+    : { movedTo: started, nothingFor: { self, direction } }
 }
 
-const lastStep = new WeakMap<object, Promise<Place | undefined>>()
+interface StepResult {
+  movedTo?: Place
+  nothingFor?: { self: IStateTreeNode; direction: StepDirection }
+}
+
+const lastStep = new WeakMap<object, Promise<StepResult | undefined>>()
 
 /**
  * Center the view on the nearest feature this display draws off the side of
- * the screen `direction` names. A step waits for the one before it, so quick
- * clicks each count, and is dropped where that one found nothing or the view
- * has moved since.
+ * the screen `direction` names. A click made while a step runs waits for it, so
+ * quick clicks each count, and is dropped where something else has moved the
+ * view since, or that step already found nothing the same way.
  */
 export function stepToFeature(
   self: IStateTreeNode,
@@ -275,14 +303,19 @@ export function stepToFeature(
   settings: () => StepSettings,
 ) {
   const view = getContainingView(self) as LinearGenomeViewModel
-  const prior = lastStep.get(view) ?? Promise.resolve(placeOf(view))
-  const next = prior.then(async place => {
-    if (place && isAlive(self) && isAt(view, place)) {
+  const clickedAt = placeOf(view)
+  const prior = lastStep.get(view) ?? Promise.resolve(undefined)
+  const next = prior.then(async before => {
+    const { movedTo, nothingFor } = before ?? {}
+    if (nothingFor?.self === self && nothingFor.direction === direction) {
+      return before
+    }
+    if (isAlive(self) && isAt(view, movedTo ?? clickedAt)) {
       try {
         return await step(self, view, direction, settings())
       } catch (e) {
         console.error(e)
-        if (isAlive(view)) {
+        if (isAlive(self)) {
           getSession(view).notifyError(`${e}`, e)
         }
       }

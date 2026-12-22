@@ -13,7 +13,7 @@ interface Placed {
 
 function setup(
   features: Placed[],
-  bytes: (span: number) => number | undefined = () => undefined,
+  bytes: (span: number, start: number) => number | undefined = () => undefined,
 ) {
   const reads: Placed[] = []
   return {
@@ -29,7 +29,7 @@ function setup(
         edge,
         direction,
         isCurrent,
-        readBytes: async r => bytes(r.end - r.start),
+        readBytes: async r => bytes(r.end - r.start, r.start),
         readFeatures: async r => {
           reads.push({ refName: r.refName, start: r.start, end: r.end })
           return features.filter(
@@ -167,4 +167,31 @@ test('a search the view has moved on from stops between reads', async () => {
     status: 'stopped',
   })
   expect(reads).toHaveLength(2)
+})
+
+test('a dense cluster is cut to size though a smaller span costs the same', async () => {
+  const dense = [4_700_000, 8_700_000] as const
+  const { find, reads } = setup([at(8_000_000, 8_000_001)], (span, start) =>
+    Math.max(0, Math.min(start + span, dense[1]) - Math.max(start, dense[0])),
+  )
+  expect(await find({ index: 0, bp: 0 }, 1)).toMatchObject(
+    at(8_000_000, 8_000_001),
+  )
+  for (const { start, end } of reads) {
+    expect(
+      Math.min(end, dense[1]) - Math.max(start, dense[0]),
+    ).toBeLessThanOrEqual(1_000_000)
+  }
+})
+
+test('small contigs take about a read each, so one far along is reached', async () => {
+  const contigs = Array.from({ length: 150 }, (_, i) => ({
+    ...chr1,
+    refName: `c${i}`,
+    end: 50_000,
+  }))
+  const { find } = setup([at(40_000, 40_100, 'c120')])
+  expect(await find({ index: 0, bp: 0 }, 1, contigs)).toMatchObject({
+    index: 120,
+  })
 })

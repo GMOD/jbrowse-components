@@ -1524,7 +1524,7 @@ export function stateModelFactory(
                 const inHiddenSection = self.drawsGenotypeRows
                   ? undefined
                   : hiddenSectionTest(facet, self.recordsHiddenGroups, f =>
-                      f.get('groupKey'),
+                      String(f.get('groupKey')),
                     )
                 return {
                   filters: [
@@ -1535,7 +1535,7 @@ export function stateModelFactory(
                       ? [{ field: 'minorAlleleFrequency', valid: true }]
                       : []),
                   ],
-                  fields: facet ? { groupKey: facet.field } : {},
+                  fields: { groupKey: facet?.field ?? '' },
                   drawn: features =>
                     inHiddenSection
                       ? features.filter(f => !inHiddenSection(f))
