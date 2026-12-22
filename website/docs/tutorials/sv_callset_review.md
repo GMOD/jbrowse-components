@@ -1,34 +1,28 @@
 ---
-title: Reviewing a whole SV callset
+title: Review a somatic SV callset (COLO829)
 sidebar_label: SV callset review
 description:
-  Render every junction in a somatic SV callset as a breakpoint image, triage
-  the directory, and check the calls against the matched normal
+  Decide which calls in a somatic structural-variant VCF are real, from tumor
+  and normal reads, one call at a time and then as a queue of images
 guide_category: Tutorials
 tutorial_category: Cancer genomics
 ---
 
-A somatic structural-variant caller reports junctions, points where two distant
-loci are joined, and a callset can hold hundreds of them. Opening each in a
-browser is slow, so we render every junction in the COLO829 callset to an image
-of the tumor reads, with the matched normal beside it, and triage the images.
-We:
+A somatic structural-variant caller hands back a VCF with a hundred records or
+more, and some of them are not somatic or not real. A real somatic call has
+reads in the tumor that split at the breakpoint, and none that do so in the
+matched normal. We review the calls from the COLO829 melanoma cell line, first
+one by hand and then the whole file as a queue of images.
 
-- render every junction as a breakpoint image with `jb2export batch`, from the
-  tumor reads and from the matched normal's
-- review the calls as a queue of cards, grouped by split-read support, with a
-  verdict on each
-- render a three-chromosome rearrangement with `jb2export breakpoint`
-- open a call in JBrowse from its manifest row
-- render the calls of other SV callers
+<Figure caption="Two cards of the finished review page. Reads join chr7 to chr15 in the tumor alone (top). At the chr1 to chr19 call, the normal's reads split in the same place (bottom)." src="/img/sv_callset_review/two_cards.png" />
 
 ## Prerequisites
 
+- a JBrowse to open the calls in ([Web](/docs/quickstart_web) or
+  [Desktop](/docs/quickstart_desktop))
 - [`@jbrowse/img`](/docs/jbrowse-img), which puts `jb2export` on your PATH
 - [variant-review-portal](https://github.com/cmdcolin/variant-review-portal),
-  cloned and installed as below, for the review page
-- a JBrowse for [opening a call in the browser](#opening-a-call-in-the-browser)
-  ([Web](/docs/quickstart_web) or [Desktop](/docs/quickstart_desktop))
+  which builds the review page and needs Node.js 23.6 or later
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL jbrowse-img -->
 
@@ -45,180 +39,159 @@ git clone https://github.com/cmdcolin/variant-review-portal
 
 ## The data
 
-The COLO829 somatic SV callset comes from the ONT open-data release's
-`wf-somatic-variation` run
-([Valle-Inclán et al. 2022](https://doi.org/10.1016/j.xgen.2022.100139)),
-rehosted on jbrowse.org. The first command downloads the VCF, and every command
-streams the reads by URL.
+The calls and the reads come from Oxford Nanopore's open-data release of COLO829
+and COLO829BL, the normal cell line from the same person. The commands download
+the VCF and read the rest by URL.
 
-| What it is                                | File                                                                                       |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
-| The callset these commands fetch directly | [COLO829.somatic-sv.vcf.gz](https://jbrowse.org/demos/cancer_sv/COLO829.somatic-sv.vcf.gz) |
+| What it is                                  | File                                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| The somatic SV callset, made with nanomonsv | [COLO829.somatic-sv.vcf.gz](https://jbrowse.org/demos/cancer_sv/COLO829.somatic-sv.vcf.gz) |
 
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                                         | File                                                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The tumor reads the config's `COLO829_tumor_ont` track streams, Oxford Nanopore R10 from the ONT open-data release | [COLO829_tumor.ht.cram](https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829_tumor.ht.cram)                                  |
-| The matched normal the config's `COLO829BL_normal_ont` track streams                                               | [PAU59807.d052sup4305mCG_5hmCGvHg38.bam](https://ont-open-data.s3.amazonaws.com/colo829_2024.03/basecalls/colo829bl/sup/PAU59807.d052sup4305mCG_5hmCGvHg38.bam) |
+| What it is                                     | File                                                                                                                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The tumor reads, track `COLO829_tumor_ont`     | [COLO829_tumor.ht.cram](https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829_tumor.ht.cram)                                  |
+| The normal reads, track `COLO829BL_normal_ont` | [PAU59807.d052sup4305mCG_5hmCGvHg38.bam](https://ont-open-data.s3.amazonaws.com/colo829_2024.03/basecalls/colo829bl/sup/PAU59807.d052sup4305mCG_5hmCGvHg38.bam) |
 
 </details>
 
-## Render every tumor junction with jb2export batch
+## Sort the callset in the SV inspector
 
-We'll start with `jb2export batch`, which renders one image per record: a linear
-view with the record's windows side by side in one row, whether its ends are on
-one chromosome or two.
+The
+[COLO829 demo](https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/demos/cancer_sv/config.json)
+has the callset and both samples' reads. Open it, choose **Add → SV inspector**
+and paste the VCF's URL:
+
+```text
+https://jbrowse.org/demos/cancer_sv/COLO829.somatic-sv.vcf.gz
+```
+
+Each row is a record, and each curve on the circle joins the two ends of a call.
+Type `PASS` into **Search rows** to keep the calls that passed the caller's
+filters, and click a column heading to sort by it.
+
+<Figure caption="The SV inspector on the COLO829 callset, with the rows narrowed to PASS. The circle draws the same rows." src="/img/sv_callset_review/inspector.png" />
+
+## Check one call in the tumor and normal reads
+
+Take `r_56_1`, which joins chr7 to chr15. In a linear genome view, type both of
+its ends into the location box, separated by a space:
+
+```text
+chr7:151,049,070-151,050,070 chr15:84,141,473-84,142,473
+```
+
+Turn on the callset (**COLO829 somatic SVs (nanomonsv)**) and the tumor and the
+normal reads. In each reads track's menu, tick **View as
+pairs/link supplementary alignments**, which puts the pieces of one read on one
+row, and choose **Sort by → SV evidence first**.
+
+<Figure caption="The two ends of r_56_1 side by side. Tumor reads (top) stop at one breakpoint and continue at the other. Normal reads (bottom) run straight through both." src="/img/sv_callset_review/call_reads.png" />
+
+This call is somatic: about a third of the tumor's reads cross from chr7 to
+chr15, the depth steps at both ends, and no normal read does either.
+
+The rows of the SV inspector lead to the same kind of view: click the arrow at
+the start of a row for a
+[breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
+of that call.
+
+## Render every call as an image
+
+Opening a hundred calls by hand is slow. `jb2export batch` draws the same view
+for every record, tumor and normal in one image:
 
 ```bash
 curl -fO https://jbrowse.org/demos/cancer_sv/COLO829.somatic-sv.vcf.gz
-# --track: the track id, then display settings as key:value pairs
-# --flank: bases drawn either side of each breakend
-# --manifest: writes manifest.tsv beside the images
+# --track: a track id, then display settings; unit=chain links a read's pieces
+# --flank: bases drawn either side of each breakpoint
+# --manifest: writes manifest.tsv beside the images, which the review page reads
 jb2export batch --sites COLO829.somatic-sv.vcf.gz \
   --config https://jbrowse.org/demos/cancer_sv/config.json --assembly hg38 \
-  --track COLO829_tumor_ont height:240 \
-  --outDir tumor --flank 600 --width 1100 --manifest
+  --track COLO829_tumor_ont unit=chain height=240 \
+  --track COLO829BL_normal_ont unit=chain height=240 \
+  --outDir reads --flank 600 --width 1100 --manifest
 ```
 
-Each image is named `002_chr1_33053494-chr6_2919922_r_0_0.png`: the record's
-index in the callset, its coordinates, and the caller's ID where it has one.
+Add `--limit 10` to try the first ten records.
 
-For your own callset, point `--config` at a JBrowse config with the assembly and
-an alignments track whose reads have an index (`.bai` or `.crai`) beside them.
-The VCF's chromosome names must match the assembly's:
+## Work through the calls as a queue
 
-```bash
-# --dryRun: list each row's file and loci without rendering
-# --limit: render only the first rows; a later --resume run keeps them
-# --passOnly: drop records the caller filtered out
-# --jobs: render processes, about a gigabyte each
-jb2export batch --sites calls.vcf.gz \
-  --config your/config.json --assembly <assemblyName> --track <trackId> \
-  --outDir out --passOnly --limit 20
-```
-
-## Render the matched normal as the control
-
-Next we'll render the matched normal into a second directory. Each call keeps
-its file name across `tumor/` and `normal/`:
+The review page makes a card of each image, with the record's fields and the
+caller's read counts:
 
 ```bash
-jb2export batch --sites COLO829.somatic-sv.vcf.gz \
-  --config https://jbrowse.org/demos/cancer_sv/config.json --assembly hg38 \
-  --track COLO829BL_normal_ont height:240 \
-  --outDir normal --flank 600 --width 1100 --manifest
-```
-
-<Figure caption="Three of the calls, tumor on the left and normal on the right, here with each call's two windows stacked. Each call shows in the tumor's reads; at 009 the normal's reads split too." src="/img/jbrowse-img/sv_callset_sheet.png" />
-
-## Review the calls as a queue
-
-Next we'll build a review page from the two directories with
-variant-review-portal. Each call becomes a card with its tumor and normal
-images, the record's VCF columns, nanomonsv's read counts beside the manifest's,
-and a link that opens the same windows in JBrowse:
-
-```bash
-# --images: a name for the reads in a directory's images, then the directory;
-#   the first is the sample under review and the rest are its controls
-# --support: the FORMAT keys nanomonsv counts supporting reads under, the
-#   tumor's (AD) first and the normal's (NAD) after
-# --jbrowse, --config: the JBrowse and config each card's link opens
+# --images: the samples in each image, the one under review first
+# --support: the FORMAT keys that count supporting reads, in the same order
 node variant-review-portal/bin/make-portal.mjs \
   --vcf COLO829.somatic-sv.vcf.gz \
-  --images tumor=tumor --images normal=normal \
-  --support AD,NAD \
+  --images tumor,normal=reads --support AD,NAD \
   --jbrowse https://jbrowse.org/code/jb2/main/ \
   --config https://jbrowse.org/demos/cancer_sv/config.json \
   --out portal
 npx serve portal
 ```
 
-The [COLO829 review page](https://jbrowse.org/demos/colo829_review/) is this
-callset built the same way, from one `batch` run that draws the genes, the
-callset, both samples' reads and the repeats into each image.
+The [hosted COLO829 review page](https://jbrowse.org/demos/colo829_review/) was
+built this way, with the genes and repeats drawn as well. On either one:
 
-The support filter splits the queue on nanomonsv's counts into calls with no
-supporting read, calls whose normal has supporting reads too, and calls with
-supporting reads in the tumor alone. <kbd>j</kbd> and <kbd>k</kbd> move between
-cards, <kbd>1</kbd>, <kbd>2</kbd> and <kbd>3</kbd> mark one real, needing a look
-or an artifact, and **Export** writes the verdicts to a TSV with each record's
-position and ID. A callset that records no read counts takes
-`--support jb2export`, which groups the queue on the manifest's counts.
+- press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to mark a card real, needing
+  a look, or an artifact, and <kbd>j</kbd> and <kbd>k</kbd> to move between
+  cards
+- choose **Support in a control too** to go first to the calls most likely to be
+  germline or noise
+- click **Export** for a TSV of the verdicts
 
-Each `manifest.tsv` row holds the fields of one image:
+## Open a doubtful call in JBrowse
 
-- **`links`** counts the split reads with pieces in more than one window. Sort
-  `tumor/manifest.tsv` on it to put the unsupported calls first; re-render one
-  with a wider `--flank` before calling it false.
-- **`alt`** holds, for an SNV, indel, `<DEL>` or `<INS>`, the reads with the ALT
-  over the reads covering it (`17/41`). A deletion within a single alignment has
-  its reads counted here and a `links` of zero.
-- **`spec`** is the view as a [session spec](/docs/urlparams#session-spec) that
-  opens the same windows in JBrowse.
-- **`line`** is the record's line in the VCF, to join a row back to the callset.
+The chr1 to chr19 call, `r_2_0`, shows why the normal is there. Four tumor reads
+support it. Search the page for `r_2_0`, or open its two ends in JBrowse:
 
-## Render a three-chromosome rearrangement
-
-COLO829's der(3) contains pieces of chr3, chr10 and chr12, and its reads align
-to all three. We'll render it with `jb2export breakpoint`, one `--loc` per
-panel:
-
-```bash
-# featureHeight:super-compact draws each read 1 px tall
-jb2export breakpoint \
-  --config https://jbrowse.org/demos/cancer_sv/config.json --assembly hg38 \
-  --track COLO829_tumor_ont height:167 force:true featureHeight:super-compact \
-  --loc chr3:25,358,511-25,359,711 \
-  --loc chr10:58,716,962-58,718,162 \
-  --loc chr12:72,272,512-72,273,712 \
-  --width 1000 --out der3_tumor.png
+```text
+chr1:168,054,850-168,055,850 chr19:23,849,882-23,850,882
 ```
 
-Run it again with `COLO829BL_normal_ont` as the control:
+In both samples a few reads split at the same bases, and most of the others on
+chr19 have an insertion there, the purple triangle above the coverage. Click one
+of them: its insertion is about 1,100 bases long. The inserted sequence
+resembles a pseudogene on chr1, _GCSHP5_, so where the aligner split a read at
+the insertion, it placed that piece on chr1. The person inherited an insertion
+on chr19, and there is no translocation.
+
+**Open in JBrowse** on a card opens the same windows with every track of the
+demo at hand.
+
+These patterns cover most doubtful calls:
+
+| In the reads                                  | Verdict                                           |
+| --------------------------------------------- | ------------------------------------------------- |
+| Splits in the tumor, none in the normal       | Somatic                                           |
+| The same splits in both                       | Inherited, or an artifact of the reference        |
+| No splits in either                           | Not real, or a wider `--flank` is needed          |
+| Splits scattered over a repeat, at low `MAPQ` | [Misplaced reads](/docs/tutorials/mappability_qc) |
+
+## On your own files
+
+`jb2export batch` reads the VCF of any caller that writes breakends or symbolic
+SVs, such as Severus, Sniffles, cuteSV, Delly, Manta and GRIDSS. Point
+`--config` at a JBrowse config with your assembly and a track for each sample:
 
 ```bash
-jb2export breakpoint \
-  --config https://jbrowse.org/demos/cancer_sv/config.json --assembly hg38 \
-  --track COLO829BL_normal_ont height:167 force:true featureHeight:super-compact \
-  --loc chr3:25,358,511-25,359,711 \
-  --loc chr10:58,716,962-58,718,162 \
-  --loc chr12:72,272,512-72,273,712 \
-  --width 1000 --out der3_normal.png
+# --passOnly: drop the records the caller filtered out
+# --dryRun: list the images without rendering them
+jb2export batch --sites calls.vcf.gz \
+  --config your/config.json --assembly <assemblyName> \
+  --track <tumorTrackId> unit=chain --track <normalTrackId> unit=chain \
+  --outDir reads --manifest --passOnly --dryRun
 ```
 
-<Figure caption="The two images: in the tumor, curves join reads across chr3, chr10 and chr12; in the matched normal, reads run straight through all three loci." src="/img/jbrowse-img/sv_review_pair.png" />
-
-## Open a call in the browser {#opening-a-call-in-the-browser}
-
-To look closer at a call, open it in JBrowse from its manifest row. The row's
-`spec` column is a [session spec](/docs/urlparams#session-spec): add it,
-URL-encoded, to a JBrowse URL as `&session=spec-<spec>`, with `config=` naming
-the config you rendered from. Or open the
-[SV inspector](/docs/user_guides/sv_inspector_view) on the same VCF and click
-through to the breakpoint split view, where the gene track and each read's
-details are a click away.
-
-## Render calls from other SV callers
-
-`jb2export batch` and `jb2export breakpoint` read the VCF of any caller that
-writes breakends or symbolic SVs (such as `<DEL>`):
-
-- cuteSV, Sniffles, pbsv, Delly, Manta and GRIDSS write a VCF that `--sites`
-  reads directly.
-- LINX writes clusters and chained links as TSVs. Convert the junction columns
-  to the six BEDPE columns with `awk` and pass the `.bedpe` file as `--sites`.
-- To draw PURPLE's copy-number segments under the reads, convert them to a
-  bedGraph, run `bedGraphToBigWig`, and pass the result as `--bigwig`.
-
-For a caller that groups one rearrangement's junctions under VCF 4.4's `EVENT`
-key, as DRAGEN and the C-GIAB benchmark do, `batch` itself draws the der(3)
-image: it renders each event spanning more than two loci once more as
-`event_<n>_<label>`. Severus writes the grouping as `CLUSTERID`, which the
-[SV inspector guide](/docs/user_guides/sv_inspector_view#rearrangement-events)
-renames to `EVENT`.
+- `--support` takes the names your caller uses for its read counts. With none in
+  the VCF, `--support jb2export` groups the queue by the splits counted in each
+  image
+- several junctions from one rearrangement share a card when the caller writes
+  VCF 4.4's `EVENT` key. [](/docs/tutorials/cancer_sv) follows one such chain
 
 ## See also
 

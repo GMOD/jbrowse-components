@@ -50,11 +50,7 @@ import { hg002HaplotypeSpecs } from './specs/hg002_haplotypes.ts'
 import { hicSpecs } from './specs/hic.ts'
 import { hprcHaplotypeSpecs } from './specs/hprc_haplotypes.ts'
 // jbrowse-img CLI example figures (products/jbrowse-img/README.md)
-import {
-  jbrowseImgBatchRowSpecs,
-  jbrowseImgComposedSpecs,
-  jbrowseImgSpecs,
-} from './specs/jbrowse-img.ts'
+import { jbrowseImgSpecs } from './specs/jbrowse-img.ts'
 import { ldSpecs } from './specs/ld.ts'
 import { linkageGroupsSpecs } from './specs/linkage_groups.ts'
 import { mafSpecs } from './specs/maf.ts'
@@ -99,6 +95,7 @@ import { scatacSpecs } from './specs/scatac.ts'
 import { scrnaSpecs } from './specs/scrna.ts'
 import { soybeanRhg1Specs } from './specs/soybean_rhg1.ts'
 import { svSpecs } from './specs/sv.ts'
+import { svCallsetReviewSpecs } from './specs/sv_callset_review.ts'
 import { syntenySpecs } from './specs/synteny.ts'
 import { tcgaSpecs } from './specs/tcga.ts'
 import { tomatoFw32Specs } from './specs/tomato_fw32.ts'
@@ -147,6 +144,7 @@ export const specs: ScreenshotSpec[] = [
   ...scatacSpecs,
   ...scrnaSpecs,
   ...svSpecs,
+  ...svCallsetReviewSpecs,
   ...cancerSvSpecs,
   ...circularSpecs,
   ...linkageGroupsSpecs,
@@ -198,8 +196,6 @@ export const specs: ScreenshotSpec[] = [
   ...cookbookSpecs,
   ...embeddedSpecs,
   ...jbrowseImgSpecs,
-  ...jbrowseImgBatchRowSpecs,
-  ...jbrowseImgComposedSpecs,
 ]
 
 // jbrowse.org hosts the same test_data/ configs (and the cgiab/hpylori demos)

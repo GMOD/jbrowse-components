@@ -2,7 +2,7 @@
 /**
  * probe-chords.ts — what a circular view drew, and whether a chord is clickable.
  *
- *   node scripts/probe-chords.ts sv_cgiab/translocation_sv_inspector_view
+ *   node scripts/probe-chords.ts sv_callset_review/inspector
  *   node scripts/probe-chords.ts <spec> --click=SV_20
  *
  * The resting chords are canvas pixels, so "the anchor is wrong" and "the chord

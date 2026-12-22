@@ -7,11 +7,7 @@ import {
   HG00151_ONT_1000G_BAM,
 } from '../screenshot-spec-helpers.ts'
 
-import type {
-  Annotation,
-  CliSpec,
-  ScreenshotSpec,
-} from '../screenshot-spec-types.ts'
+import type { CliSpec } from '../screenshot-spec-types.ts'
 
 export const YEAST =
   'https://s3.amazonaws.com/jbrowse.org/genomes/yeast/r64_vs_yjm1447'
@@ -20,7 +16,7 @@ export function cliSpec(name: string, args: string[]): CliSpec {
   return { mode: 'cli', name: `jbrowse-img/${name}`, args }
 }
 
-// one panel of jbrowse-img/sv_review_pair
+// jbrowse-img.md's tumor and normal der(3) images
 function svReviewHalf(trackId: string) {
   return [
     'breakpoint',
@@ -42,53 +38,6 @@ function svReviewHalf(trackId: string) {
     '--width',
     '1000',
   ]
-}
-
-// Each row is the argv `jb2export batch` builds for one record of
-// COLO829.somatic-sv.vcf.gz (runBatch.ts), one per "Reading the sheet" case in
-// sv_callset_review.md.
-const SV_SHEET_ROWS = {
-  '056': {
-    file: '056_chr7_104844620-chr7_104971854_r_138.png',
-    locs: ['chr7:104844021-104845221', 'chr7:104971255-104972455'],
-  },
-  '009': {
-    file: '009_chr1_168055349-chr19_23850381_r_2_0.png',
-    locs: ['chr1:168054750-168055950', 'chr19:23849782-23850982'],
-  },
-  '013': {
-    file: '013_chr2_20405765-chr2_20408702_d_78.png',
-    locs: ['chr2:20405166-20406366', 'chr2:20408103-20409303'],
-  },
-}
-const SV_SHEET_SAMPLES = {
-  tumor: 'COLO829_tumor_ont',
-  normal: 'COLO829BL_normal_ont',
-}
-
-// Outside `jbrowseImgSpecs`, so sync-img-readme.ts prints no command for them:
-// a reader makes these with the tutorial's `batch` command.
-export const jbrowseImgBatchRowSpecs: CliSpec[] = svSheetSpecs()
-
-function svSheetSpecs() {
-  return Object.entries(SV_SHEET_ROWS).flatMap(([row, { locs }]) =>
-    Object.entries(SV_SHEET_SAMPLES).map(([sample, trackId]) =>
-      cliSpec(`sv_sheet_${row}_${sample}`, [
-        'breakpoint',
-        '--config',
-        'https://jbrowse.org/demos/cancer_sv/config.json',
-        '--assembly',
-        'hg38',
-        '--track',
-        trackId,
-        'force:true',
-        'height:240',
-        ...locs.flatMap(loc => ['--loc', loc]),
-        '--width',
-        '1100',
-      ]),
-    ),
-  )
 }
 
 export const jbrowseImgSpecs: CliSpec[] = [
@@ -560,90 +509,4 @@ export const jbrowseImgSpecs: CliSpec[] = [
     '--width',
     '1000',
   ]),
-]
-
-// A part's title, bare, in the strip `labelMargin` leaves above its row.
-function partTitle(part: number, text: string): Annotation {
-  return {
-    type: 'text',
-    text,
-    fontSize: 24,
-    maxWidth: 1000,
-    color: 'none',
-    background: 'none',
-    anchor: {
-      selector: `[data-part="${part}"]`,
-      alignX: 'left',
-      alignY: 'top',
-      dx: 0,
-      dy: -22,
-    },
-  }
-}
-
-export const jbrowseImgComposedSpecs: ScreenshotSpec[] = [
-  // Stacked, so each panel draws at nearly the page's width. The derivative
-  // panel the README shows beside them is not here: the tutorial says nothing
-  // about it. The pills sit in each part's bottom-left corner, which is white.
-  {
-    mode: 'compose',
-    name: 'jbrowse-img/sv_review_pair',
-    parts: ['jbrowse-img/sv_review_tumor', 'jbrowse-img/sv_review_normal'],
-    columns: 1,
-    gutter: 24,
-    annotations: [
-      ['Tumor', 0],
-      ['Matched normal', 1],
-    ].map(([text, part]) => ({
-      type: 'text' as const,
-      text: String(text),
-      fontSize: 22,
-      anchor: {
-        selector: `[data-part="${part}"]`,
-        alignX: 'left' as const,
-        alignY: 'bottom' as const,
-        dx: 20,
-        dy: -30,
-      },
-    })),
-  },
-
-  // A row per call, each image titled with its path in the two directories.
-  ...Object.entries(SV_SHEET_ROWS).map(([row, { file }]): ScreenshotSpec => ({
-    mode: 'compose',
-    name: `jbrowse-img/sv_sheet_${row}`,
-    parts: Object.keys(SV_SHEET_SAMPLES).map(
-      sample => `jbrowse-img/sv_sheet_${row}_${sample}`,
-    ),
-    columns: Object.keys(SV_SHEET_SAMPLES).length,
-    labelMargin: 44,
-    annotations: [
-      ...Object.keys(SV_SHEET_SAMPLES).map((sample, j) =>
-        partTitle(j, `${sample}/${file}`),
-      ),
-      // In the title strip over the normal image, right of its path.
-      ...(row === '009'
-        ? [
-            {
-              type: 'text' as const,
-              text: 'Split reads in the normal too',
-              fontSize: 22,
-              anchor: {
-                selector: '[data-part="1"]',
-                alignX: 'right' as const,
-                alignY: 'top' as const,
-                dx: -360,
-                dy: -22,
-              },
-            },
-          ]
-        : []),
-    ],
-  })),
-  {
-    mode: 'compose',
-    name: 'jbrowse-img/sv_callset_sheet',
-    parts: Object.keys(SV_SHEET_ROWS).map(row => `jbrowse-img/sv_sheet_${row}`),
-    gutter: 40,
-  },
 ]
