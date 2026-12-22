@@ -54,7 +54,7 @@ export function getDotplotTooltipLines({
   // The operator under the cursor, resolved from the hovered SEGMENT rather than
   // the feature — see `segmentCigarOp`. Undefined for most segments and every
   // zoomed-out one.
-  cigarOp?: { op: string; length: number }
+  cigarOp?: { op: string; length: number | undefined }
   segment?: {
     x1: number
     x2: number
@@ -118,7 +118,11 @@ export function getDotplotTooltipLines({
       sharedBy,
     }),
     ...(cigarOp
-      ? [`CIGAR operator: ${toLocale(cigarOp.length)}${cigarOp.op}`]
+      ? [
+          cigarOp.length === undefined
+            ? `CIGAR operator: ${cigarOp.op}, continuing out of view`
+            : `CIGAR operator: ${toLocale(cigarOp.length)}${cigarOp.op}`,
+        ]
       : []),
   ]
 }

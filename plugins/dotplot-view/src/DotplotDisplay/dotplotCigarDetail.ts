@@ -41,27 +41,26 @@ export const MIN_CIGAR_PX_WIDTH = 2
 // reference, I advances the query, and the other axis stays a point — so the max
 // of the two absolute spans is it, with no need to store a length per segment.
 // Same derivation as the synteny twin, off different fields.
-export function segmentCigarOp(
-  data: {
-    segmentOps: Uint8Array
-    x1: Float64Array
-    x2: Float64Array
-    y1: Float64Array
-    y2: Float64Array
-  },
-  segmentIdx: number,
-) {
+//
+// An alignment starts and ends on matches, so an indel with no more of the
+// alignment drawn past it was cut to the fetch window or a displayed region,
+// and its span is of the part left: no length is given for it.
+export function segmentCigarOp(data: SegmentData, segmentIdx: number) {
   const op = data.segmentOps[segmentIdx]
   if (op === undefined || !((1 << op) & CIGAR_INDEL_MASK)) {
     return undefined
   }
+  const placements = instancePlacements(data)
+  const cut =
+    placements[segmentIdx - 1] !== placements[segmentIdx] ||
+    placements[segmentIdx + 1] !== placements[segmentIdx]
   const length = Math.round(
     Math.max(
       Math.abs(data.x2[segmentIdx]! - data.x1[segmentIdx]!),
       Math.abs(data.y2[segmentIdx]! - data.y1[segmentIdx]!),
     ),
   )
-  return { op: CIGAR_OP_LETTER[op]!, length }
+  return { op: CIGAR_OP_LETTER[op]!, length: cut ? undefined : length }
 }
 
 // The stretch of matches a hovered SEGMENT belongs to, as its two endpoints and

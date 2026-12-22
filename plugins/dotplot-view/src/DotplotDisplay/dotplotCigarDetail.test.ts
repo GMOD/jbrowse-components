@@ -132,11 +132,12 @@ describe('a deletion meeting an insertion', () => {
 describe('segmentCigarOp', () => {
   // 20bp deletion: the h axis advanced, the v axis stayed put
   const data = {
-    segmentOps: new Uint8Array([0, 2, 1]),
-    x1: new Float64Array([0, 100, 200]),
-    x2: new Float64Array([100, 120, 200]),
-    y1: new Float64Array([0, 100, 200]),
-    y2: new Float64Array([100, 100, 235]),
+    instanceFeatureIdx: new Uint32Array(4),
+    segmentOps: new Uint8Array([0, 2, 1, 0]),
+    x1: new Float64Array([0, 100, 200, 200]),
+    x2: new Float64Array([100, 120, 200, 300]),
+    y1: new Float64Array([0, 100, 200, 235]),
+    y2: new Float64Array([100, 100, 235, 335]),
   }
 
   it('names a deletion and measures it on the axis that advanced', () => {
@@ -145,6 +146,12 @@ describe('segmentCigarOp', () => {
 
   it('measures an insertion on the other axis', () => {
     expect(segmentCigarOp(data, 2)).toEqual({ op: 'I', length: 35 })
+  })
+
+  it('gives no length for an indel cut at the end of what is drawn', () => {
+    const cut = { ...data, instanceFeatureIdx: new Uint32Array([0, 0, 1, 1]) }
+    expect(segmentCigarOp(cut, 1)).toEqual({ op: 'D', length: undefined })
+    expect(segmentCigarOp(cut, 2)).toEqual({ op: 'I', length: undefined })
   })
 
   // A match is the un-newsworthy default and would put a line saying nothing on
