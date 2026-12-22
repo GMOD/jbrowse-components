@@ -147,14 +147,15 @@ test('returning to the import form drops the cached location', () => {
     SpreadsheetView.create({ type: 'SpreadsheetView' }),
   )
 
-  model.importWizard.setCachedFileLocation({
-    uri: 'test.vcf',
-    locationType: 'UriLocation',
-  })
-  model.displaySpreadsheet({
-    columns: [{ name: 'CHROM' }],
-    rowSet: { rows: [] },
-  })
+  const file = { uri: 'test.vcf', locationType: 'UriLocation' } as const
+  model.importWizard.setCachedFileLocation(file)
+  model.displaySpreadsheet(
+    {
+      columns: [{ name: 'CHROM' }],
+      rowSet: { rows: [] },
+    },
+    file,
+  )
 
   expect(model.fileName).toBe('test.vcf')
 
@@ -164,6 +165,48 @@ test('returning to the import form drops the cached location', () => {
   expect(model.fileName).toBeUndefined()
   expect(model.spreadsheet).toBeUndefined()
   expect(model.importWizard.cachedFileLocation).toBeUndefined()
+})
+
+test('a failed second launch leaves the name of the file whose rows show', async () => {
+  const { Session, SpreadsheetView } = makeSession()
+  const session = Session.create({ rpcManager: {}, configuration: {} })
+  const model = session.setView(
+    SpreadsheetView.create({ type: 'SpreadsheetView' }),
+  )
+  model.displaySpreadsheet(
+    { columns: [{ name: 'CHROM' }], rowSet: { rows: [] } },
+    { uri: 'A.vcf', locationType: 'UriLocation' },
+  )
+
+  model.setLaunch({ assembly: 'volvox', uri: 'B.vcf' })
+  expect(model.importWizard.loading).toBe(true)
+  expect(model.fileName).toBe('A.vcf')
+
+  await settled()
+  expect(model.importWizard.error).toBeDefined()
+  expect(model.fileName).toBe('A.vcf')
+})
+
+test('a reloaded session whose file is gone is not titled by it', async () => {
+  const { Session } = makeSession()
+  const session = Session.create({
+    rpcManager: {},
+    configuration: {},
+    view: {
+      type: 'SpreadsheetView',
+      importWizard: {
+        selectedAssemblyName: 'volvox',
+        cachedFileLocation: { uri: 'gone.vcf', locationType: 'UriLocation' },
+      },
+      spreadsheet: { columns: [{ name: 'CHROM' }], assemblyName: 'volvox' },
+    },
+  })
+  const model = session.view!
+  expect(model.fileName).toBe('gone.vcf')
+
+  await settled()
+  expect(model.importWizard.error).toBeDefined()
+  expect(model.fileName).toBeUndefined()
 })
 
 // MST's default liveliness checking is "warn", so writing to a view the user

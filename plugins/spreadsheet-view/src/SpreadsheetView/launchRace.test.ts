@@ -93,4 +93,5 @@ test('a second launch supersedes the first rather than racing it', async () => {
   expect(JSON.stringify(model.spreadsheet?.rowSet)).toContain('NEW')
   expect(JSON.stringify(model.spreadsheet?.rowSet)).not.toContain('OLD')
   expect(model.importWizard.loading).toBe(false)
+  expect(model.fileName).toBe('new.bed')
 })

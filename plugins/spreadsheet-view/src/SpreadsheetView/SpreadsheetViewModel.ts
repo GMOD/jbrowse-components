@@ -24,6 +24,7 @@ import type { SpreadsheetSnapshot } from './SpreadsheetModel.tsx'
 import type { SpreadsheetViewCommands } from './types.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { MenuItem } from '@jbrowse/core/ui'
+import type { FileLocation } from '@jbrowse/core/util'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
@@ -108,6 +109,11 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
            * #volatile
            */
           width: 400,
+          /**
+           * #volatile
+           * the file the sheet's rows were read from
+           */
+          shownFile: undefined as FileLocation | undefined,
         }))
         .views(self => ({
           /**
@@ -140,9 +146,14 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
            * #action
            * show a parsed sheet. One with the same columns as the sheet it
            * replaces, as a reloaded session's re-fetch is, keeps that sheet's
-           * column visibility, filters, search and sort
+           * column visibility, filters, search and sort. `file` is where its
+           * rows came from
            */
-          displaySpreadsheet(spreadsheet?: SpreadsheetSnapshot) {
+          displaySpreadsheet(
+            spreadsheet?: SpreadsheetSnapshot,
+            file?: FileLocation,
+          ) {
+            self.shownFile = file
             const prev = self.spreadsheet
             const sameColumns =
               !!prev &&
@@ -216,11 +227,12 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
             superseded?: () => boolean,
           ) {
             const session = getSession(self)
+            const { fileSource } = self.importWizard
             try {
               const data = await self.importWizard.import(assemblyName)
               // a newer launch of this live view replaced the file
               if (data && isAlive(self) && !superseded?.()) {
-                self.displaySpreadsheet(data)
+                self.displaySpreadsheet(data, fileSource)
                 self.registerImportedTrack(assemblyName)
               }
             } catch (e) {
@@ -312,15 +324,15 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
           },
           /**
            * #getter
-           * the name of the file shown or loading, which titles the view
+           * the name of the file the rows came from, or of the one loading
+           * while there are none, which titles the view
            */
           get fileName() {
-            const { fileSource, cachedFileLocation, loading } =
-              self.importWizard
-            const location = fileSource ?? cachedFileLocation
-            return location && (self.spreadsheet || loading)
-              ? getFileName(location)
-              : undefined
+            const { fileSource, loading } = self.importWizard
+            const file =
+              self.shownFile ??
+              (loading && !self.spreadsheet?.rowSet ? fileSource : undefined)
+            return file ? getFileName(file) : undefined
           },
           /**
            * #getter
