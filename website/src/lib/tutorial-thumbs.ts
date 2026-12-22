@@ -389,17 +389,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0.2, 0.5],
     position: 'center',
   },
-  selection_pressure: {
-    // The orange LYZ ribbon among its blue neighbours with the gene row above,
-    // framed to hold the whole callout beside it: any crop through this wide
-    // capture's centre cut the callout's text mid-word.
-    src: 'selection_pressure/lysozyme.png',
-    caption:
-      'Human chromosome 12 against rhesus macaque around LYZ, with ortholog pairs colored by dN/dS.',
-    band: [0.3, 0.8],
-    xband: [0.46, 0.8],
-    position: 'center',
-  },
   hg002_haplotypes: {
     // The 8p23 inversion: the reverse chain bar on both haplotypes, landmark
     // genes in opposite order, and the ribbons crossing between them, with the

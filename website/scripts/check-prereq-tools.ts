@@ -126,10 +126,6 @@ const ALLOWED = new Map([
     'a python library jcvi imports, not a command',
   ],
   [
-    'selection_pressure.md#biopython',
-    'a python library jcvi imports, not a command',
-  ],
-  [
     'orthofinder_synteny.md#gffread',
     'build_orthofinder_synteny.sh runs it on a manifest whose column 2 is a genome; the page shows the manifest rather than the conversion, since a reader supplies files rather than calling it',
   ],

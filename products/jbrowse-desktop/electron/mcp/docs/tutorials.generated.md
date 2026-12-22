@@ -973,14 +973,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/scrna_pseudobulk/
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz
 - https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GRCh38_latest_genomic.sort.gff.gz
 
-## Selection pressure between two genomes (dN/dS)
-
-Color an ortholog track by the ratio of non-synonymous to synonymous substitution, and read selection pressure off a gene neighborhood
-
-Page: https://jbrowse.org/jb2/docs/tutorials/selection_pressure/
-
-- https://jbrowse.org/demos/primate_selection/config.json
-
 ## Copy number at a resistance locus (soybean Rhg1)
 
 Stack three soybean assemblies over the Rhg1 repeat, sort 123 resequenced runs by their read-depth copy number, and set chip genotypes and Rhg4 beside them

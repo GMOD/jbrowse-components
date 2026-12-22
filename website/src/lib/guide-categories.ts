@@ -115,7 +115,6 @@ export const TUTORIAL_ORDER = [
   'primate_orthologs_synteny',
   'odp_linkage_groups_synteny',
   'brassica_ancestral_blocks_synteny',
-  'selection_pressure',
   'homoeolog_synteny',
   'pangenome_hprc',
   'pangenome_fly',

@@ -26,7 +26,6 @@ tutorials/genomes_proteins.md
 tutorials/genomes_synteny.md
 tutorials/hg002_haplotypes.md
 tutorials/hic_structural_variants.md
-tutorials/homoeolog_synteny.md
 tutorials/k562_fusions.md
 tutorials/ld_human.md
 tutorials/ld_mosquitoes.md
@@ -62,7 +61,6 @@ tutorials/read_marks.md
 tutorials/repeatmasker_classes.md
 tutorials/rnaseq.md
 tutorials/scrna_pseudobulk.md
-tutorials/selection_pressure.md
 tutorials/soybean_rhg1.md
 tutorials/sv_callset_review.md
 tutorials/sv_multisamples.md

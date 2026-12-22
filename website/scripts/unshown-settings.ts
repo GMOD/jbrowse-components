@@ -9,6 +9,10 @@
 // because a page that sets up a display and then opens `## Reading the plot`
 // with the picture is following the house order rather than breaking it.
 //
+// A session fence counts as a figure, because its "Open in JBrowse" link opens
+// the result. The finished figure stands above Prerequisites, so the section
+// that builds it often has the fence alone.
+//
 // Some menu paths are excluded because none draws anything: `File → ...` opens a
 // session or a file, and `Global plugins...` (Desktop) or `Tools → Plugin
 // store` (Web) installs a plugin. What each produces is whatever the next
@@ -35,6 +39,7 @@ const MENU_PATH =
 const PLUMBING =
   /\*\*File\s*→|Global plugins|Add custom plugin|Plugin store|Open JBrowse Web link/
 const TAG = /<(Figure|Video)\b/
+const SESSION_FENCE = /^\s*```json\s+(?:session|live)\b/
 const HEADING = /^#{2,3}\s/
 const TAIL = /^##\s+(See also|External links|Citations)/
 
@@ -54,6 +59,10 @@ export function unshownSettings(text: string): UnshownSetting[] {
   for (const [k, { line: i, text: line }] of logical.entries()) {
     if (TAIL.test(line)) {
       break
+    }
+    if (SESSION_FENCE.test(line)) {
+      media.push(i)
+      continue
     }
     if (fenced[k]) {
       continue

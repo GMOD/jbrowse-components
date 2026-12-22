@@ -22,6 +22,13 @@ test('a figure in the section, or the one after it, shows the setting', () => {
   }
 })
 
+test('a session fence after the setting shows it', () => {
+  const text = page(
+    '## Color\n\nSet **Color by → Modifications**.\n\n```json session config=x\n{}\n```',
+  )
+  expect(unshownSettings(text)).toEqual([])
+})
+
 test('two sections on is too far', () => {
   const text = page(
     '## Color\n\nSet **Color by → Modifications**.\n\n## Then\n\ntext\n\n## Later\n\n<Figure src="/img/a.png" />',
