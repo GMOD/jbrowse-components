@@ -44,8 +44,11 @@ MARGIN = 30_000
 PADDING = 100_000
 # more unknown bases (N) than this in a drawn stretch is a gap in the assembly
 UNKNOWN = 1000
-# a copy matches its transcript this closely, counting each gap once. GSTTP2, a
-# pseudogene GRCh38's chromosomes lack, matches GSTT4 at 0.970
+# a copy matches its transcript at least this closely, counting each gap once
+ALLELE = 0.97
+# and this closely where the row has a copy that does, since the further one is then a
+# relative: GSTTP2, a pseudogene GRCh38's chromosomes lack, matches GSTT4 at 0.970,
+# as far as RHCE is from its own transcript in 8 haplotypes
 CLOSE = 0.975
 # how much longer than on GRCh38 an intron may be before the exons either side of
 # it are taken for two copies' own
@@ -218,11 +221,11 @@ def arrangement(row):
 
 
 def missed(gene, top, genes, length):
-    """Whether a form lacks `gene` and yet is too long to have lost it."""
+    """Whether a form lacks `gene` and yet is as long as GRCh38, which has it."""
     there = next((g for g in top['genes'] if g['name'] == gene), None)
     if there is None or gene in [g.removesuffix('(-)') for g in genes.split()]:
         return False
-    return top['end'] - top['start'] - length < (there['end'] - there['start']) / 2
+    return abs(top['end'] - top['start'] - length) < (there['end'] - there['start']) / 2
 
 
 def survey(args, names, reference, cache):
@@ -371,6 +374,7 @@ def spliced_hits(row, known, out):
     for low, limit in ((-1, 30_000), (30_000, 100_000), (100_000, 500_000)):
         group = {n: t for n, t in known.items() if low < t['intron'] + INSERTED <= limit}
         hits += [h for h in aligned(row, group, limit, known, out) if not h['stretched']]
+    hits = without_relatives(hits)
     # A gene found nowhere may hold more extra sequence than that in one intron, as
     # LPA does with 75 kb of extra kringle copies.
     found = {h['name'] for h in hits}
@@ -441,7 +445,7 @@ def read_hit(line, row, known):
     longest = max((b[0] - a[1] for a, b in zip(exons, exons[1:])), default=0)
     # Coding bases alone are held to the length, since an insertion can replace a
     # gene's last untranslated bases and leave the gene whole.
-    if (last - first) / length < 0.9 or matched_coding / needed < 0.8 or identity < CLOSE:
+    if (last - first) / length < 0.9 or matched_coding / needed < 0.8 or identity < ALLELE:
         return None
     contig, there = known[f[0]]['home']
     return {
@@ -458,6 +462,12 @@ def read_hit(line, row, known):
         'alike': known[f[0]]['alike'],
         'stretched': longest > known[f[0]]['intron'] + INSERTED,
     }
+
+
+def without_relatives(hits):
+    """The hits, less the further matches of a gene the row has a close copy of."""
+    close = {h['name'] for h in hits if h['identity'] >= CLOSE}
+    return [h for h in hits if h['identity'] >= CLOSE or h['name'] not in close]
 
 
 def is_coding(transcript):
@@ -699,7 +709,8 @@ def fetch(rows, urls, out, cache):
         )
         drawn = bases(row['fasta'])[row['start'] - row['offset']:row['end'] - row['offset']]
         unknown = gap_in(drawn)
-        if unknown:
+        row['unknown'] = unknown
+        if unknown and row['order']:
             sys.exit(
                 f"error: cannot draw {name}: {unknown:,} bases of its sequence here are unknown (N), "
                 'a gap in the assembly. Pick another haplotype'
@@ -739,6 +750,12 @@ def draw(args, urls, reference, cache):
         avoid |= unsure
     for name in unsure:
         print(f'warning: {name} was not found in every row, so the rows may end in different places', file=sys.stderr)
+    if rows[0]['unknown']:
+        print(
+            f"note: GRCh38 has a gap of {rows[0]['unknown']:,} unknown bases (N) here, "
+            'which no row aligns across',
+            file=sys.stderr,
+        )
     align(rows, out, args.shortest)
     for row in rows:
         size = (row['end'] - row['start']) / 1000

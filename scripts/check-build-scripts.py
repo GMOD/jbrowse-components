@@ -629,8 +629,19 @@ check("a gene made of two others' exons yields to them (AMY2A in HG02300.1)",
       ["AMYP1"])
 check("and stands where nothing else matches (LPA in HG00609.2, 75 kb of extra copies)",
       named(hit("LPA", 0.992, TEN, (50, 9050), stretched=True)), ["LPA"])
-check("a pseudogene GRCh38 lacks is not its relative (GSTTP2 as GSTT4, 0.970)",
-      read("500=1000N1000=", 0.0299), None)
+check("a pseudogene GRCh38 lacks is not a second copy of its relative (GSTTP2, 0.970)",
+      [h["identity"] for h in gene_rows.without_relatives(
+          [hit("GSTT4", 0.999, TEN), hit("GSTT4", 0.9705, TEN)])], [0.999])
+check("a gene's only copy may be as far from GRCh38 (RHCE in HG01884.1, 0.9707)",
+      [h["identity"] for h in gene_rows.without_relatives(
+          [hit("RHD", 0.999, TEN), hit("RHCE", 0.9707, TEN)])], [0.999, 0.9707])
+check("a sequence further off than that is no copy", read("500=1000N1000=", 0.0301), None)
+GRCH38 = {"start": 0, "end": 150_000, "genes": [{"name": "G", "start": 0, "end": 12_000}]}
+check("a form as long as GRCh38 has probably kept the gene (CYP2D6 in HG04160.1)",
+      gene_rows.missed("G", GRCH38, "A B(-)", 149_000), True)
+check("a form short by the gene has lost it", gene_rows.missed("G", GRCH38, "A B", 137_000), False)
+check("nor does a much longer one count as keeping it (HLA-DRB5 in HG01358.1)",
+      gene_rows.missed("G", GRCH38, "A B", 240_000), False)
 check("a gap in the assembly is counted (HG02818.1 at F8)",
       gene_rows.gap_in("ACGT" * 10 + "N" * 376_003), 376_003)
 check("a few unknown bases are not a gap", gene_rows.gap_in("ACGT" * 10 + "N" * 50), 0)
