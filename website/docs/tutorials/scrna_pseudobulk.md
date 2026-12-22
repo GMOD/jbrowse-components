@@ -369,8 +369,10 @@ fragment count and convert:
 ```bash
 # B.barcodes.txt lists the label's cell barcodes, one per line; the chromosome
 # sizes are https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
+# /^chr/ drops the unplaced contigs, which 10x and UCSC name differently
 gzip -dc fragments.tsv.gz |
-  awk -F'\t' 'NR == FNR { keep[$1]; next } $4 in keep' B.barcodes.txt - > B.bed
+  awk -F'\t' 'NR == FNR { keep[$1]; next } /^chr/ && $4 in keep' \
+    B.barcodes.txt - > B.bed
 # -scale gives CPM: 1e6 over the label's fragment count
 # bedGraphToBigWig needs LC_ALL=C order (chr1, chr10, ... chr2)
 bedtools genomecov -bg -i B.bed -g hg38.chrom.sizes \

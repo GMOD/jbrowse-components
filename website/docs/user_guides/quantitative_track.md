@@ -127,11 +127,11 @@ pinned Min and Max, keeps them readable.
 
 - **"Add a track" form:** paste a list of BigWig URLs, or open several BigWig
   files from your machine.
-- **Track selector:** multi-select existing tracks and combine them, as the
-  [single-cell pseudobulk tutorial](/docs/tutorials/scrna_pseudobulk) does with
-  per-cell-type BigWigs.
+- **Track selector:** multi-select existing tracks and combine them.
 - **Config:** see
-  [quantitative track configuration](/docs/config_guides/quantitative_track#many-signals-in-one-track).
+  [quantitative track configuration](/docs/config_guides/quantitative_track#many-signals-in-one-track),
+  and the [single-cell pseudobulk tutorial](/docs/tutorials/scrna_pseudobulk)
+  for a track of per-cell-type BigWigs.
 
 <Figure caption="The Add a track form's workflow selector, which reaches the multi-quantitative workflow." src="/img/multiwig/addtrack.png" />
 <Figure caption="The track selector's ... menu adds tracks to the selection, and the cart icon turns it into a multi-quantitative track." src="/img/multiwig/trackselector.png" />
