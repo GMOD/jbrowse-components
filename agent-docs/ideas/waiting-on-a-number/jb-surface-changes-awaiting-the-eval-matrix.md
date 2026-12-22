@@ -21,6 +21,10 @@ arms compare against the 2026-12-09 main runs; the Web arms (`jb.help` through
   only a first show or `view.launchTrack` settings do.
 - **Skipping the trailing settle on a call that changed nothing**
   (`SETTLE_AFTER_CODE_MS`).
+- **Track metadata an agent can filter on.** `trackCatalogEntry` leaves out
+  `metadata`, so "all H3K27ac" is a match on names. Adding it to every record
+  grows the bare catalog dump that already failed `empty-session` (below), so
+  the arm to try keeps it off the listing and teaches a route to it.
 
 **Sizing the run**: a variant that changes one helper (the
 `applyDisplaySettings` throw) can run
