@@ -15,13 +15,11 @@ jest.mock('@jbrowse/display-kit/foundationView', () => ({
 }))
 jest.mock('@jbrowse/plugin-linear-genome-view', () => ({
   containingLgv: () => ({
-    staticBlocks: {
-      contentBlocks: [
-        { assemblyName: 'hg19', refName: 'chr1', start: 0, end: 10 },
-        { assemblyName: 'hg38', refName: 'chr1', start: 0, end: 10 },
-        { assemblyName: 'hg19', refName: 'chr2', start: 0, end: 10 },
-      ],
-    },
+    bufferedVisibleRegions: [
+      { assemblyName: 'hg19', refName: 'chr1', start: 0, end: 10 },
+      { assemblyName: 'hg38', refName: 'chr1', start: 0, end: 10 },
+      { assemblyName: 'hg19', refName: 'chr2', start: 0, end: 10 },
+    ].map((region, displayedRegionIndex) => ({ region, displayedRegionIndex })),
   }),
 }))
 

@@ -15,7 +15,7 @@ interface GetGlobalValueForTagArgs {
   filter?: FieldPredicate[]
   // The display's own gate budget (`resolvedByteLimit()`), so this scan is
   // refused wherever the render fetch would be. It downloads every read of every
-  // visible block — the largest thing the group-by dialog does — so ungated it
+  // fetched region — the largest thing the group-by dialog does — so ungated it
   // was the one path that issued, over a wide view, exactly the fetch the track
   // beside it was already showing a "region too large" banner over.
   byteLimit?: number
