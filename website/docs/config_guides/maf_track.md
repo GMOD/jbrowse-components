@@ -141,6 +141,17 @@ its cells win over the `samples` entries. The display's
   attributes to draw as color columns beside the labels, each with a key
 - **[`subtitle`](/docs/config/rowarrangement/#slot-subtitle)** names one to
   write after each label in smaller text
+- **[`filter`](/docs/config/rowarrangement/#slot-filter)** keeps the species
+  whose attributes pass, as `[{ "field": "clade", "oneOf": ["IV", "V"] }]`, and
+  **[`hidden`](/docs/config/rowarrangement/#slot-hidden)** hides species by id
+
+`sample`, `sampleName`, `HP` and `source` are reserved: `filter` refuses them,
+so give a column to filter by another name.
+
+A species that `filter`, `hidden` or `kept` leaves out also leaves the coverage
+and conservation bands, so both count the rows shown. That includes the
+reference: `rows.hidden` naming it drops it from the coverage, where
+`alignments.reference.show: false` only stops drawing its row.
 
 ```json addtrack
 {

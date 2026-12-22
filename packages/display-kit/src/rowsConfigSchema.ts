@@ -3,16 +3,8 @@ import { ConfigurationSchema, keyedBase } from '@jbrowse/core/configuration'
 import {
   ROW_ARRANGEMENT_MEMBERS,
   rowArrangementConfigSchema,
-  stringList,
 } from './rowArrangementConfigSchema.ts'
 import { rowAxisWithGridConfigSchema } from './rowAxisWithGridConfigSchema.ts'
-import { rowFilterList } from './rowPredicateConfigSchema.ts'
-
-/**
- * The members of `Rows` naming a row by its name: the arrangement's, and
- * `hidden`, which only `Rows` declares.
- */
-export const ROWS_MEMBERS = [...ROW_ARRANGEMENT_MEMBERS, 'hidden'] as const
 
 /**
  * How `rows` is written: the members naming rows name the values of
@@ -20,7 +12,7 @@ export const ROWS_MEMBERS = [...ROW_ARRANGEMENT_MEMBERS, 'hidden'] as const
  */
 export const ROWS_WRITES = {
   keyedBy: 'field',
-  keyed: ROWS_MEMBERS,
+  keyed: ROW_ARRANGEMENT_MEMBERS,
 } as const
 
 /**
@@ -28,8 +20,7 @@ export const ROWS_WRITES = {
  * #category display
  * The `rows` setting of the displays that draw one row per value of a field,
  * with the dendrogram sidebar beside them: a [RowArrangement](../rowarrangement)
- * plus the `field`, `filter`, which narrows the rows by attribute, `hidden`,
- * the rows hidden by name, and an axis with `grid`. A string is the field; the
+ * plus the `field` and an axis with `grid`. A string is the field; the
  * arrangement members name rows by value of the field, so a write changing it
  * clears them.
  *
@@ -63,31 +54,6 @@ export const rowsConfigSchema = ConfigurationSchema(
       description: 'the field whose values each take a row',
     },
     /**
-     * #slot filter
-     * The rows shown by attribute: a list of [RowPredicate](../rowpredicate)
-     * entries over a row attribute, each one a row must pass: a samples
-     * table column on the variant display (`[{ field: 'population', oneOf: ['EUR',
-     * 'AFR'] }]`), a subtrack's field such as `group` on wiggle, and `group`,
-     * which `rows.groups` derives, on the mark displays. A row missing the
-     * attribute fails every test but `valid: false`. It narrows the rows
-     * before `kept`, and a write changing `field` keeps it, since it names no
-     * row by its value; a row's name goes in `kept`.
-     */
-    filter: rowFilterList(),
-    /**
-     * #slot hidden
-     * The rows hidden, by name, whatever `filter` and `kept` say: a row
-     * shows when `filter` admits it, `kept` is empty or names it, and
-     * `hidden` does not name it. A sample's name hides its haplotype rows.
-     * Keyed: a write changing `field` clears it.
-     */
-    hidden: {
-      type: 'stringArray',
-      defaultValue: [],
-      description:
-        'the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows',
-    },
-    /**
      * #slot axis
      * The guide down the left of the rows, a
      * [RowAxisWithGrid](../rowaxiswithgrid): whether the tree and the row
@@ -103,10 +69,6 @@ export const rowsConfigSchema = ConfigurationSchema(
     baseConfiguration: rowArrangementConfigSchema,
     shorthand: 'field',
     writes: ROWS_WRITES,
-    preProcessSnapshot: snap => ({
-      ...snap,
-      ...stringList(snap, 'hidden', 'rows'),
-    }),
   },
 )
 

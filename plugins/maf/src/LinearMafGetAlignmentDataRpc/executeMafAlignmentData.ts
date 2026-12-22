@@ -2,23 +2,25 @@ import { measureRegionBytes } from '@jbrowse/core/rpc/byteBudget'
 import { rpcResult, transferableBuffers } from '@jbrowse/core/util/librpc'
 
 import { loadMafSamplesAdapter } from '../util/loadMafSamplesAdapter.ts'
-import { isRowVisible, withCopyRows } from '../util/sampleCopies.ts'
-import { visibleSamples } from '../util/visibleSamples.ts'
+import { withCopyRows } from '../util/sampleCopies.ts'
+import { visibleRowTest } from '../util/visibleRowTest.ts'
 import { buildMafCoverageRegion } from './buildMafCoverageRegion.ts'
 import { MafRegionSink } from './mafRegionSink.ts'
 
 import type { MafWireRegionData } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 import type { BaseMafRpcArgs, MafRow } from '../types.ts'
+import type { MafRowNarrowing } from '../util/visibleRowTest.ts'
 import type { InterbaseIndicatorRule } from '@jbrowse/alignments-core'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 
 export interface LinearMafGetAlignmentDataArgs extends BaseMafRpcArgs {
-  // The display's focus, `rows.kept`, as a SET. Rows outside it are neither
-  // emitted nor counted in coverage/identity, so a focused clade ships (and
-  // scores) only the genomes it draws. No order travels with it: rows name
-  // their species and the client places them (see `placeMafRegionData`).
-  rowFocus?: string[]
+  // The display's `rows.kept`, `rows.hidden` and `rows.filter`, the names as
+  // SETS. Rows they drop are neither emitted nor counted in coverage/identity,
+  // so a narrowed track ships (and scores) only the genomes it draws. No order
+  // travels with it: rows name their species and the client places them (see
+  // `placeMafRegionData`).
+  rowNarrowing?: MafRowNarrowing
   interbaseIndicators?: InterbaseIndicatorRule
 }
 
@@ -74,7 +76,7 @@ export async function executeMafAlignmentData({
     regions,
     adapterConfig,
     sessionId,
-    rowFocus,
+    rowNarrowing,
     interbaseIndicators,
     byteLimit,
     signal,
@@ -107,11 +109,10 @@ export async function executeMafAlignmentData({
     return tooLarge
   }
 
-  // Rows outside the focus are dropped rather than shipped and hidden. The
-  // returned `samples` stays the full set so the sidebar tree + "clear filter"
-  // still see every genome.
-  const visible = visibleSamples(rowFocus)
-  const sink = new MafRegionSink(visible)
+  // Rows the narrowing drops are not shipped. The returned `samples` stays the
+  // full set so the sidebar tree and "Show all" still see every genome.
+  const isVisible = visibleRowTest(configSamples, rowNarrowing)
+  const sink = new MafRegionSink(isVisible)
   await adapter.readBlocks(region, sink, args)
   const { refSampleId } = sink
 
@@ -123,11 +124,9 @@ export async function executeMafAlignmentData({
   )
 
   const packed = sink.finishBlocks()
-  const isVisible = (sampleId: string) => isRowVisible(sampleId, visible)
 
-  // `packed` already contains exactly the visible rows (narrowed by the subtree
-  // filter above), so coverage over them is automatically scoped to the visible
-  // subtree — no separate row filtering needed.
+  // `packed` already contains exactly the visible rows, so coverage over them
+  // is automatically scoped to them — no separate row filtering needed.
   //
   // The reference is normally listed as a sample, so it self-matches at every
   // column; `MafRegionSink` names its row so the conservation metric can

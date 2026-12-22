@@ -16,6 +16,8 @@ import { TreeSidebarMixin } from '../TreeSidebarMixin.ts'
 import RowShowTable from './RowShowTable.tsx'
 import { widgetModelOver } from './stateModel.ts'
 
+import type { RowNarrowing } from '../rows/narrowRows.ts'
+
 const configSchema = ConfigurationSchema('ShowTableTestDisplay', {
   rows: rowsConfigSchema,
 })
@@ -84,13 +86,13 @@ function listed() {
     .map(box => box.getAttribute('aria-label'))
 }
 
-test("a display whose rows has no `hidden`, as MAF's, gets no checkboxes", () => {
+test("a display whose rows take no `field`, as MAF's, hides rows by checkbox and by value", () => {
   const SpeciesDisplay = Display.named('SpeciesDisplay').props({
     configuration: ConfigurationSchema('SpeciesDisplay', {
       rows: rowArrangementConfigSchema,
     }),
   })
-  const root = types
+  const { display, widget } = types
     .model({ display: SpeciesDisplay, widget: widgetModelOver(SpeciesDisplay) })
     .volatile(() => ({ rpcManager: {}, configuration: {} }))
     .create({
@@ -103,11 +105,16 @@ test("a display whose rows has no `hidden`, as MAF's, gets no checkboxes", () =>
     })
   render(
     <ThemeProvider theme={createJBrowseTheme()}>
-      <RowShowTable model={root.widget} display={root.display} />
+      <RowShowTable model={widget} display={display} />
     </ThemeProvider>,
   )
-  expect(screen.getByRole('button', { name: 'a menu' })).toBeTruthy()
-  expect(screen.queryAllByRole('checkbox')).toEqual([])
+  expect(listed()).toEqual(['Show a', 'Show b', 'Show c', 'Show d'])
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Show a' }))
+  widget.flushHidden()
+  expect(display.rowHidden).toEqual(['a'])
+  fireEvent.click(screen.getByRole('button', { name: 'Group menu' }))
+  fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'g2' }))
+  expect(display.shownRows.map(row => row.name)).toEqual(['c', 'd'])
 })
 
 describe('the filter box', () => {
@@ -251,4 +258,66 @@ test('the ▾ menu counts the pending checkbox hides as hidden', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Group menu' }))
   expect(valueItem('g1').getAttribute('aria-disabled')).toBe('true')
   expect(valueItem('g2').getAttribute('aria-disabled')).toBeNull()
+})
+
+describe('rows that copy another row, on a display with a narrowing of its own', () => {
+  const parentOf = (name: string) => name.split('~')[0]!
+  const Copies = Display.views(() => ({
+    get discoveredRows() {
+      return ['hg38', 'hg38~2', 'mm10'].map(name => ({ name }))
+    },
+    get rowAlias() {
+      return parentOf
+    },
+  })).views(self => ({
+    narrowRows<T extends { name: string }>(
+      rows: T[],
+      { kept, hidden }: RowNarrowing = self.rowNarrowing,
+    ) {
+      const names = (list: readonly string[], name: string) =>
+        list.includes(name) || list.includes(parentOf(name))
+      return rows.filter(
+        ({ name }) =>
+          (kept.length === 0 || names(kept, name)) && !names(hidden, name),
+      )
+    },
+  }))
+  const boxes = () =>
+    screen
+      .getAllByRole<HTMLInputElement>('checkbox', { name: /^Show (?!all)/ })
+      .map(box => [box.getAttribute('aria-label'), box.disabled])
+
+  test('the table lists the rows the display draws, and fixes the last one', () => {
+    const { display } = setup({ kept: ['hg38~2'] }, Copies)
+    expect(display.shownRows.map(row => row.name)).toEqual(['hg38~2'])
+    expect(boxes()).toEqual([['Show hg38~2', true]])
+  })
+
+  test('ticking a copy of a hidden row shows the row and its copies', () => {
+    const { display, widget } = setup({ hidden: ['hg38'] }, Copies)
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show hg38~2' }))
+    widget.flushHidden()
+    expect(display.rowHidden).toEqual([])
+    expect(display.shownRows.map(row => row.name)).toEqual([
+      'hg38',
+      'hg38~2',
+      'mm10',
+    ])
+  })
+})
+
+test('a column rows.filter refuses sorts, and lists no values to untick', () => {
+  const Sampled = Display.views(() => ({
+    get discoveredRows() {
+      return [
+        { name: 'a', sample: 's2', group: 'g1' },
+        { name: 'b', sample: 's1', group: 'g2' },
+      ]
+    },
+  }))
+  const { display } = setup({}, Sampled)
+  fireEvent.click(screen.getByRole('button', { name: 'Sample menu' }))
+  expect(screen.queryAllByRole('menuitemcheckbox')).toEqual([])
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Sort by sample' }))
+  expect(display.arrangedRows.map(row => row.name)).toEqual(['b', 'a'])
 })

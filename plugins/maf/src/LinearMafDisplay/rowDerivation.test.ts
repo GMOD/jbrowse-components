@@ -91,7 +91,7 @@ function derived(display: Display) {
     rowTree: display.rowTree,
     treeLeaves: display.root && getLeafNames(display.root),
     treeDrawn: display.hierarchy !== undefined,
-    rowFocusKey: display.rowFocusKey,
+    rowNarrowingKey: display.rowNarrowingKey,
     rpcProps: display.rpcProps(),
     rowArrangementIsCustom: display.rowArrangementIsCustom,
   }

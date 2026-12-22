@@ -81,6 +81,10 @@ function alignmentCalls(mockRpcCall: jest.Mock) {
   )
 }
 
+function keeping(kept: string[]) {
+  return { kept, hidden: [], filter: [] }
+}
+
 beforeEach(() => {
   jest.useFakeTimers()
 })
@@ -311,7 +315,7 @@ describe('LinearMafDisplay alignment fetch count', () => {
     // ...and the payload itself carries the sorted set, so the bytes sent and
     // the key they are cached under are the one expression
     const last = alignmentCalls(mockRpcCall).at(-1)
-    expect(last?.[2].rowFocus).toEqual(['hg38', 'mm10'])
+    expect(last?.[2].rowNarrowing).toEqual(keeping(['hg38', 'mm10']))
 
     // a genuine membership change still invalidates
     display.setRowFocus(['hg38'])
@@ -429,7 +433,7 @@ describe('LinearMafDisplay row placement', () => {
     await settle(display)
 
     const [first] = alignmentCalls(mockRpcCall)
-    expect(first![2].rowFocus).toEqual(['hg38'])
+    expect(first![2].rowNarrowing).toEqual(keeping(['hg38']))
     expect(display.drawnRows.map((s: { name: string }) => s.name)).toEqual([
       'hg38',
     ])
@@ -451,8 +455,53 @@ describe('LinearMafDisplay row placement', () => {
     await settle(display)
 
     expect(alignmentCalls(mockRpcCall)).toHaveLength(1)
-    expect(alignmentCalls(mockRpcCall)[0]![2].rowFocus).toEqual(['rn6'])
+    expect(alignmentCalls(mockRpcCall)[0]![2].rowNarrowing).toEqual(
+      keeping(['rn6']),
+    )
     expect(display.drawnRows).toEqual([])
+  })
+
+  // The worker resolves the filter against the species' attributes, which the
+  // display learns only from the reply, so a list resolved here would refetch.
+  it('sends rows.filter and rows.hidden as written, in one fetch', async () => {
+    const filter = [{ field: 'clade', equal: 'Primates' }]
+    const { createDisplay, mockRpcCall } = createMafTestEnvironment({
+      assemblyEnd: 50_000,
+      viewRegionEnd: 10_000,
+      displayConfig: { rows: { filter, hidden: ['panTro4', 'gorGor6'] } },
+    })
+    mockRpcCall.mockImplementation(() =>
+      Promise.resolve(
+        makeMafResult(
+          ['hg38', 'panTro4', 'gorGor6', 'mm10'].map(name => ({
+            name,
+            label: name,
+            clade: name === 'mm10' ? 'Glires' : 'Primates',
+          })),
+        ),
+      ),
+    )
+    const { display } = createDisplay()
+    await settle(display)
+
+    const calls = alignmentCalls(mockRpcCall)
+    expect(calls).toHaveLength(1)
+    expect(calls[0]![2].rowNarrowing).toEqual({
+      kept: [],
+      hidden: ['gorGor6', 'panTro4'],
+      filter,
+    })
+    expect(display.drawnRows.map((s: { name: string }) => s.name)).toEqual([
+      'hg38',
+    ])
+
+    display.setRowFilter([...filter, { field: 'diet' }])
+    await settle(display)
+    expect(alignmentCalls(mockRpcCall)).toHaveLength(1)
+
+    display.setRowHidden([])
+    await settle(display)
+    expect(alignmentCalls(mockRpcCall)).toHaveLength(2)
   })
 
   it('refetches nothing for a row color, an annotation column or a subtitle', async () => {

@@ -43,7 +43,7 @@ export interface GetCellDataArgs extends BaseVariantRpcArgs, GatedFetchArgs {
   // adapter's samples under its focus (`sourcesBase`), every one of them
   // while no focus is set, already resolved from haplotype rows to sample
   // names; `undefined` is the sample listing not landed yet. Not MAF's
-  // `rowFocus`, which is the raw focus the worker resolves.
+  // `rowNarrowing`, which the worker resolves as written.
   sampleFilter?: string[]
   rowsField: VariantRowsField
   showReference?: boolean

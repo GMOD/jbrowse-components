@@ -12,6 +12,7 @@ import {
   featureBlocks,
   mafFeatureTable,
 } from '../util/mafFeatureBlocks.fixture.ts'
+import { visibleRowTest } from '../util/visibleRowTest.ts'
 import MafTabixAdapter from './MafTabixAdapter.ts'
 import MafTabixConfigSchema from './configSchema.ts'
 
@@ -70,9 +71,13 @@ async function featuresBothWays(
 }
 
 async function packedBothWays(adapter: MafTabixAdapter, visible?: Set<string>) {
-  const direct = new MafRegionSink(visible)
+  const isVisible = visibleRowTest(
+    [],
+    visible && { kept: [...visible], hidden: [], filter: [] },
+  )
+  const direct = new MafRegionSink(isVisible)
   await adapter.readBlocks(region, direct)
-  const features = new MafRegionSink(visible)
+  const features = new MafRegionSink(isVisible)
   await featureBlocks(adapter.getFeatures(region), features)
   const view = (sink: MafRegionSink) => ({
     packed: sink.finishBlocks(),
@@ -329,7 +334,7 @@ async function firstBlock(
   const [feature] = await firstValueFrom(
     adapter.getFeatures(region).pipe(toArray()),
   )
-  const sink = new MafRegionSink(undefined)
+  const sink = new MafRegionSink()
   await adapter.readBlocks(region, sink)
   return {
     seq: feature!.get('seq') as string,

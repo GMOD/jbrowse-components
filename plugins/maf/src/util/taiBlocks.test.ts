@@ -9,6 +9,7 @@ import { MafRegionSink } from '../LinearMafGetAlignmentDataRpc/mafRegionSink.ts'
 import MafFeature from '../MafFeature.ts'
 import { featureBlocks, mafFeatureTable } from './mafFeatureBlocks.fixture.ts'
 import { byteOffsetsOf } from './taiBlocks.ts'
+import { visibleRowTest } from './visibleRowTest.ts'
 
 import type { MafAdapterBase } from './MafAdapterBase.ts'
 import type { FeatureTable } from '@jbrowse/core/util/featureTable'
@@ -62,9 +63,13 @@ async function bothWays(
     refSampleId: sink.refSampleId,
     discovered: [...sink.discovered],
   })
-  const direct = new MafRegionSink(visible)
+  const isVisible = visibleRowTest(
+    [],
+    visible && { kept: [...visible], hidden: [], filter: [] },
+  )
+  const direct = new MafRegionSink(isVisible)
   await adapter.readBlocks(query, direct)
-  const overFeatures = new MafRegionSink(visible)
+  const overFeatures = new MafRegionSink(isVisible)
   await featureBlocks(adapter.getFeatures(query), overFeatures)
   const features = await firstValueFrom(
     adapter.getFeatures(query).pipe(toArray()),

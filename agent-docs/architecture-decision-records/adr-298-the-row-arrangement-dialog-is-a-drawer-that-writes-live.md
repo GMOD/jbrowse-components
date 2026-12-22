@@ -8,8 +8,8 @@ summary: "\"Edit colors/arrangement...\" opens a drawer on the wiggle, variant, 
 ## Status
 
 Accepted (2026-12-02). Amends ADR-160, ADR-164, ADR-207, ADR-209, ADR-219 and
-ADR-251; [ADR-257](adr-257-the-row-axis-owns-its-settings.md) stands. Answers
-GMOD/jbrowse-components#3846.
+ADR-251; amended by [ADR-305](adr-305-a-maf-species-carries-attributes-and-a-hidden-one-leaves-the-numbers.md).
+Answers GMOD/jbrowse-components#3846.
 
 ## Context
 
@@ -118,15 +118,13 @@ hint text.
   (as `SessionTracks.ts` and `stackMove.ts` do), in place of the confirm. Its
   Undo writes back `rows.sort` and `rows.tree` only, and does nothing once the
   display is gone.
-- **`rows.hidden` is a hide-list beside `kept` and `filter`**, on `Rows`
-  (wiggle, variant, marks) and not on MAF's `RowArrangement`, which gets no
-  row checkbox. It is keyed like `kept`: a field change clears it and Reset
-  returns it. A sample's name hides its haplotype rows, a haplotype's name
-  that row. Hiding one row of 1,094 writes one name, and a row found later
-  shows. Amends
+- **`rows.hidden` is a hide-list beside `kept` and `filter`**, on every row
+  display. It is keyed like `kept`: a field change clears it and Reset returns
+  it. A sample's name hides its haplotype rows, a haplotype's name that row.
+  Hiding one row of 1,094 writes one name, and a row found later shows. Amends
   [ADR-219](adr-219-a-multi-way-lane-order-and-choice-are-its-rows.md)'s
-  rejected `rows.hidden`: that rejection was for menu hides with no editor,
-  and the drawer is the editor.
+  rejected `rows.hidden`: that rejection was for menu hides with no editor, and
+  the drawer is the editor.
 - **One order-free rule** ([`narrowRows.ts`](../../packages/tree-sidebar/src/rows/narrowRows.ts)):
   a row shows iff it passes every `filter` entry, `kept` is empty or keeps it,
   and `hidden` does not name it. Each test reads the row alone, so no write
@@ -142,26 +140,25 @@ hint text.
   ([ADR-271](adr-271-the-track-filters-are-chips-the-tree-and-table-share.md)'s
   shape for tracks): unticking a value writes one `{ field, noneOf, valid? }`
   entry, `noneOf` admitting a row with no value and `valid: true` added when
-  "(no value)" is unticked. A value the config's own filter drops shows
-  unticked and disabled. The filter lives on the column, apart from Color by,
-  so it is never stranded under None. Only displays whose `rows` has a
-  `filter` slot list values. This closes the parked question of whether anything
+  "(no value)" is unticked. A value the config's own filter drops shows unticked
+  and disabled. The filter lives on the column, apart from Color by, so it is
+  never stranded under None. This closes the parked question of whether anything
   but a config should write `rows.filter`.
 - **One Show all** (`showAllRows`): empties `kept` and returns `filter` and
   `hidden` to the config's, from the track chip, the track menu, the tree
   menu and the drawer heading alike.
 - **Hides are batched, reorders are not.** A hide is a fetch input on variant
-  (`sampleFilter` in `rpcProps`), so the drawer's widget holds the pending
-  hides as volatile state and writes them once the clicks pause. Each
-  checkbox reads them itself, so a click redraws the checkboxes and not the
-  table; a per-cell memo in `VirtualTableRow` measured nothing beside that and
-  went. Ctrl+Z writes the pending hides first (the widget listens on the
-  window's capture phase, ahead of the document's undo), so the undo takes
-  the hide and nothing lands after it. A Show all or Reset from anywhere drops
-  them: the display counts those (`rowNarrowingResets`, volatile), and pending
-  hides made under an older count are void. They name their display too, and
-  opening the drawer on another track writes them first, since the re-target
-  reuses the widget node and never destroys it.
+  (`sampleFilter` in `rpcProps`) and MAF (`rowNarrowing`), so the drawer's
+  widget holds the pending hides as volatile state and writes them once the
+  clicks pause. Each checkbox reads them itself, so a click redraws the
+  checkboxes and not the table; a per-cell memo in `VirtualTableRow` measured
+  nothing beside that and went. Ctrl+Z writes the pending hides first (the
+  widget listens on the window's capture phase, ahead of the document's undo),
+  so the undo takes the hide and nothing lands after it. A Show all or Reset
+  from anywhere drops them: the display counts those (`rowNarrowingResets`,
+  volatile), and pending hides made under an older count are void. They name
+  their display too, and opening the drawer on another track writes them first,
+  since the re-target reuses the widget node and never destroys it.
 - **The row table lifts `fitColumnWidths.ts`**, which is pure, into
   `@jbrowse/core/ui` beside `VirtualTable`, with a width budget for the
   checkbox, swatch and menu columns before the name takes its two thirds.
@@ -222,9 +219,8 @@ The section answers each confusion the reviews found:
 - `rowArrangementDialog/`, `applyRowEdits`, `rowOrderWillDropTree`, the label
   diffing and the bulk CSV editor are deleted. Relabeling thousands of samples
   belongs in the samples file's label column.
-- MAF's `rows` has no `hidden`, so its table draws no checkboxes; a one-row
-  track with no plot color lists its row; a Color by with nothing to offer is
-  left out.
+- A one-row track with no plot color lists its row; a Color by with nothing to
+  offer is left out.
 - Opening the drawer narrows the view and every display refetches, as ADR-208
   accepted.
 - On a wiggle whose written plot color keeps the row colors off the marks, a

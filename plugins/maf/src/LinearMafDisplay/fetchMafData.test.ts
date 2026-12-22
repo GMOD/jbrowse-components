@@ -7,6 +7,7 @@ import {
 } from './fetchMafData.ts'
 
 import type { MafRegionPayload, MafRow } from '../types.ts'
+import type { MafRowNarrowing } from '../util/visibleRowTest.ts'
 import type { RpcStatus } from '@jbrowse/core/util'
 import type { RegionFetchContext } from '@jbrowse/display-kit/regionCommit'
 
@@ -127,10 +128,12 @@ function makeSelf() {
       framesAdapterConfig: undefined as Record<string, unknown> | undefined,
       view: { bpPerPx: 4 },
       resolvedByteLimit: () => 1_000_000 as number | undefined,
-      rpcProps: () => ({ rowFocus: undefined as string[] | undefined }),
+      rpcProps: () => ({
+        rowNarrowing: undefined as MafRowNarrowing | undefined,
+      }),
       summaryReadArgs: {
         adapterConfig: {},
-        rowFocus: undefined as string[] | undefined,
+        rowNarrowing: undefined as MafRowNarrowing | undefined,
       },
       fetchRegions: (
         _needed: unknown,

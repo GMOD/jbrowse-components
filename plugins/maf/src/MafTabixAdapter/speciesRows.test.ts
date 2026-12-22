@@ -148,9 +148,9 @@ test('the direct parse packs the region and answers the table its MafFeatures do
     assemblyName: 'volvox',
   }
   for (const narrowed of [adapter, adapterOf(['volvox', 'nanovolvox'])]) {
-    const direct = new MafRegionSink(undefined)
+    const direct = new MafRegionSink()
     await narrowed.readBlocks(region, direct)
-    const features = new MafRegionSink(undefined)
+    const features = new MafRegionSink()
     await featureBlocks(narrowed.getFeatures(region), features)
     expect(direct.finishBlocks()).toEqual(features.finishBlocks())
     expect(direct.refSampleId).toBe(features.refSampleId)

@@ -4,6 +4,7 @@ import { of } from 'rxjs'
 import { executeMafSummaryData } from './executeMafSummaryData.ts'
 
 import type { MafSummaryRecord, MafRow } from '../types.ts'
+import type { MafRowNarrowing } from '../util/visibleRowTest.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { RegionTooLargeResult } from '@jbrowse/core/rpc/byteBudget'
 
@@ -39,13 +40,17 @@ function payload<T>(result: T | RegionTooLargeResult) {
   return result
 }
 
+function keeping(kept: string[]) {
+  return { kept, hidden: [], filter: [] }
+}
+
 async function run({
   samples,
-  rowFocus,
+  rowNarrowing,
   records = RECORDS,
 }: {
   samples: MafRow[]
-  rowFocus?: string[]
+  rowNarrowing?: MafRowNarrowing
   records?: MafSummaryRecord[]
 }) {
   mockLoadMafSamplesAdapter.mockResolvedValue({
@@ -62,7 +67,7 @@ async function run({
         regions: [
           { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
         ],
-        rowFocus,
+        rowNarrowing,
       },
     }),
   )
@@ -90,7 +95,7 @@ describe('the summary RPC names the species its own records carry', () => {
   })
 
   it('discovers over the whole file, not just the visible subtree', async () => {
-    const out = await run({ samples: [], rowFocus: ['simvolvox'] })
+    const out = await run({ samples: [], rowNarrowing: keeping(['simvolvox']) })
     // the sidebar tree and "clear filter" need every genome, so discovery runs
     // before the filter — exactly as the alignment path discovers from every
     // block row before narrowing `blocks`
@@ -114,7 +119,7 @@ describe('the summary RPC names the species its own records carry', () => {
   })
 })
 
-// The detail tier's `isRowVisible`: a row is kept by its own name or by the
+// The detail tier's `visibleRowTest`: a row is kept by its own name or by the
 // sample it copies.
 describe('the summary RPC filters rows as the detail tier does', () => {
   const records = [...RECORDS, record('simvolvox~2', 0)]
@@ -124,7 +129,11 @@ describe('the summary RPC filters rows as the detail tier does', () => {
   ]
 
   it('a focus on a sample keeps its copy rows', async () => {
-    const out = await run({ samples, records, rowFocus: ['simvolvox'] })
+    const out = await run({
+      samples,
+      records,
+      rowNarrowing: keeping(['simvolvox']),
+    })
     expect(out.records.map(r => r.src)).toEqual([
       'simvolvox',
       'simvolvox',
@@ -133,8 +142,31 @@ describe('the summary RPC filters rows as the detail tier does', () => {
   })
 
   it('a focus on a copy row keeps only that row', async () => {
-    const out = await run({ samples, records, rowFocus: ['simvolvox~2'] })
+    const out = await run({
+      samples,
+      records,
+      rowNarrowing: keeping(['simvolvox~2']),
+    })
     expect(out.records.map(r => r.src)).toEqual(['simvolvox~2'])
+  })
+
+  it('a filter ships the species whose attributes pass, less the hidden', async () => {
+    const attributed = [
+      { name: 'volvox', label: 'volvox', clade: 'A' },
+      { name: 'simvolvox', label: 'simvolvox', clade: 'B' },
+      { name: 'microvolvox', label: 'microvolvox', clade: 'B' },
+    ]
+    const out = await run({
+      samples: attributed,
+      records,
+      rowNarrowing: {
+        kept: [],
+        hidden: ['simvolvox'],
+        filter: [{ field: 'clade', equal: 'B' }],
+      },
+    })
+    expect(out.records.map(r => r.src)).toEqual(['microvolvox'])
+    expect(out.samples).toEqual(attributed)
   })
 })
 

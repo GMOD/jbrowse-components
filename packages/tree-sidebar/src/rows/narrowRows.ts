@@ -30,18 +30,25 @@ export function narrows({ kept, hidden, filter }: RowNarrowing) {
 }
 
 /**
- * The rows every `filter` predicate admits, each reading the row attribute
- * its field names; a row missing it (absent or '') fails every test but
- * `valid: false` and `noneOf`.
+ * Whether every `filter` predicate admits a row, each reading the row
+ * attribute its field names; a row missing it (absent or '') fails every test
+ * but `valid: false` and `noneOf`. Undefined where none tests anything.
  */
+export function rowFilterTest<T extends object>(
+  filter: readonly FieldPredicate[],
+) {
+  return compilePredicates<T>(filter, field => ({
+    kind: 'get',
+    get: row => rowFieldValue(row, field),
+  }))
+}
+
+/** The rows `filter` admits (`rowFilterTest`). */
 export function filteredRows<T extends { name: string }>(
   rows: T[],
   filter: readonly FieldPredicate[],
 ): T[] {
-  const test = compilePredicates<T>(filter, field => ({
-    kind: 'get',
-    get: row => rowFieldValue(row, field),
-  }))
+  const test = rowFilterTest<T>(filter)
   return test ? rows.filter(row => test(row)) : rows
 }
 

@@ -96,8 +96,11 @@ export default function configSchemaF() {
        * An attribute of the species, an extra key of its `samples` entry or a
        * column of the adapter's `samplesTsvLocation` table such as `clade`,
        * colors the label bar through `color`, draws as a color column beside
-       * the labels through `annotations`, and follows each label through
-       * `subtitle`.
+       * the labels through `annotations`, follows each label through
+       * `subtitle`, and chooses the species through `filter`. A species that
+       * `filter`, `kept` or `hidden` leaves out also leaves the coverage and
+       * conservation bands, the reference included, where
+       * `alignments.reference.show: false` only stops drawing the reference.
        *
        * #example
        * ```js
@@ -108,6 +111,9 @@ export default function configSchemaF() {
        * ```
        * ```js
        * { rows: { annotations: ['clade', 'lifestyle'], subtitle: 'clade' } }
+       * ```
+       * ```js
+       * { rows: { filter: [{ field: 'clade', noneOf: ['I'] }] } }
        * ```
        */
       rows: rowArrangementConfigSchema,

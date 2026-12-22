@@ -6,19 +6,19 @@
  */
 import { getSession } from '@jbrowse/core/util'
 import { deepEqual } from '@jbrowse/core/util/deepEqual'
+import { testsSomething } from '@jbrowse/core/util/fieldPredicate'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 import { treeOfLeaves } from '@jbrowse/tree-sidebar'
+import { narrows } from '@jbrowse/tree-sidebar/narrowRows'
 
-import {
-  copyParent,
-  isRowVisible,
-  placeCopyRows,
-} from '../util/sampleCopies.ts'
-import { visibleSamples } from '../util/visibleSamples.ts'
+import { copyParent, placeCopyRows } from '../util/sampleCopies.ts'
+import { visibleRowTest } from '../util/visibleRowTest.ts'
 import { unionSources } from './fetchMafData.ts'
 
 import type { MafRow } from '../types.ts'
+import type { MafRowNarrowing } from '../util/visibleRowTest.ts'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 import type {
   ClusterNodeData,
@@ -27,6 +27,7 @@ import type {
   RowParent,
   SvgSidebarProps,
 } from '@jbrowse/tree-sidebar'
+import type { RowNarrowing } from '@jbrowse/tree-sidebar/narrowRows'
 
 /**
  * A listed sample set plus the copy rows earlier regions found: a region
@@ -229,8 +230,11 @@ export function mafRowViews(self: MafRowHost) {
 /** What {@link mafDrawnRowViews} reads: the arranged rows and the reference row. */
 export interface MafDrawnRowHost {
   reportedRows: MafRow[]
-  arrangedRows: MafRow[]
+  shownRows: MafRow[]
   rowFocus: readonly string[] | undefined
+  rowHidden: readonly string[]
+  rowFilter: readonly FieldPredicate[]
+  rowNarrowing: RowNarrowing
   root: HierarchyNode<ClusterNodeData> | undefined
   rowSidebarProps: SvgSidebarProps
   showReferenceRow: boolean
@@ -242,25 +246,25 @@ export function mafDrawnRowViews(self: MafDrawnRowHost) {
   const keepRowIndex = sameAsLast<Map<string, number>>()
   return {
     /**
-     * #getter
-     * `arrangedRows` narrowed to the focus by the worker's own rule,
-     * `visibleSamples`, so the rows drawn are the rows shipped.
+     * #method
+     * `TreeSidebarMixin`'s hook: `rows` narrowed by the worker's own rule,
+     * `visibleRowTest`, so the rows drawn are the rows shipped.
      */
-    get shownRows(): MafRow[] {
-      const { arrangedRows, rowFocus } = self
-      const visible = visibleSamples(rowFocus)
-      return visible
-        ? arrangedRows.filter(r => isRowVisible(r.name, visible))
-        : arrangedRows
+    narrowRows<T extends { name: string }>(
+      rows: T[],
+      narrowing: RowNarrowing = self.rowNarrowing,
+    ): T[] {
+      const isVisible = visibleRowTest(self.reportedRows, narrowing)
+      return narrows(narrowing) ? rows.filter(row => isVisible(row.name)) : rows
     },
     /**
      * #getter
      * The display rows: `shownRows`, less the reference row when
      * `showReferenceRow` is off. An empty array means no fetch yet or a
-     * focus with no rows; `rowsReported` tells them apart.
+     * narrowing that leaves no row; `rowsReported` tells them apart.
      */
     get drawnRows(): MafRow[] {
-      const rows = this.shownRows
+      const rows = self.shownRows
       if (self.showReferenceRow) {
         return rows
       }
@@ -288,14 +292,21 @@ export function mafDrawnRowViews(self: MafDrawnRowHost) {
 
     /**
      * #getter
-     * The focus `rows.kept` as the worker sees it: a sorted plain array
-     * read off config alone. The sort keeps a re-cluster's new leaf order
-     * out of the fetch key (reference/FETCH_KEYS.md, "Row order is not a
-     * fetch input").
+     * `rows.kept`, `rows.hidden` and `rows.filter` as written, for the
+     * worker to resolve: read off config alone, since the species they leave
+     * is known only once a fetch lands. The names are sorted, which keeps a
+     * re-cluster's new leaf order out of the fetch key
+     * (reference/FETCH_KEYS.md, "Row order is not a fetch input"), and a
+     * predicate testing nothing stays out of it too.
      */
-    get rowFocusKey(): string[] | undefined {
-      const filter = self.rowFocus
-      return filter?.length ? [...filter].sort() : undefined
+    get rowNarrowingKey(): MafRowNarrowing | undefined {
+      const { rowFocus = [], rowHidden, rowFilter } = self
+      const narrowing = {
+        kept: [...rowFocus].sort(),
+        hidden: [...rowHidden].sort(),
+        filter: rowFilter.filter(testsSomething),
+      }
+      return narrows(narrowing) ? narrowing : undefined
     },
     /**
      * #getter
@@ -336,7 +347,7 @@ export function mafDrawnRowViews(self: MafDrawnRowHost) {
     /**
      * #getter
      * `TreeSidebarMixin`'s hook: `root` with a hidden reference row
-     * pruned, since `root` is already narrowed to the focus.
+     * pruned, since `root` is already narrowed as the rows are.
      */
     get treeRoot() {
       return self.root && !self.showReferenceRow

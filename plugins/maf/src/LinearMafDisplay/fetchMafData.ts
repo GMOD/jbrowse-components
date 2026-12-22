@@ -19,6 +19,7 @@ import type {
   MafSummaryRecord,
   MafRow,
 } from '../types.ts'
+import type { MafRowNarrowing } from '../util/visibleRowTest.ts'
 import type { RegionTooLargeResult } from '@jbrowse/core/rpc/byteBudget'
 import type { Region } from '@jbrowse/core/util'
 import type { FetchContext } from '@jbrowse/display-kit/FetchMixin'
@@ -28,10 +29,10 @@ import type { IndexedRegion } from '@jbrowse/display-kit/planRegionFetch'
 
 interface MafFetchSelf extends FetchEachRegionModel {
   adapterConfig: Record<string, unknown>
-  rpcProps: () => { rowFocus: string[] | undefined }
+  rpcProps: () => { rowNarrowing: MafRowNarrowing | undefined }
   summaryReadArgs: {
     adapterConfig: Record<string, unknown>
-    rowFocus: string[] | undefined
+    rowNarrowing: MafRowNarrowing | undefined
   }
   // what the summary tier reads the frames for; the detail tier always does
   framesActive: boolean

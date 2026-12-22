@@ -12,6 +12,7 @@ import {
   featureBlocks,
   mafFeatureTable,
 } from '../util/mafFeatureBlocks.fixture.ts'
+import { visibleRowTest } from '../util/visibleRowTest.ts'
 import BigMafAdapter from './BigMafAdapter.ts'
 import BigMafConfigSchema from './configSchema.ts'
 
@@ -115,9 +116,13 @@ async function featuresBothWays(stanzas: string[][], sampleIds?: string[]) {
 }
 
 async function packedBothWays(adapter: BigMafAdapter, visible?: Set<string>) {
-  const direct = new MafRegionSink(visible)
+  const isVisible = visibleRowTest(
+    [],
+    visible && { kept: [...visible], hidden: [], filter: [] },
+  )
+  const direct = new MafRegionSink(isVisible)
   await adapter.readBlocks(region, direct)
-  const features = new MafRegionSink(visible)
+  const features = new MafRegionSink(isVisible)
   await featureBlocks(adapter.getFeatures(region), features)
   const view = (sink: MafRegionSink) => ({
     packed: sink.finishBlocks(),

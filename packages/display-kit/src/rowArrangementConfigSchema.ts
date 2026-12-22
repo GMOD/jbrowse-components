@@ -3,12 +3,13 @@ import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { rowAnnotationList } from './rowAnnotationConfigSchema.ts'
 import { rowAxisConfigSchema } from './rowAxisConfigSchema.ts'
 import { rowColorConfigSchema } from './rowColorConfigSchema.ts'
+import { rowFilterList } from './rowPredicateConfigSchema.ts'
 import { rowTreeConfigSchema } from './rowTreeConfigSchema.ts'
 
 /**
  * The members naming a row by its name, which a reader's arrangement writes
- * and "Reset row order" returns: every slot but the axis and the color
- * channel, which name no row.
+ * and "Reset row order" returns, and which a write changing `Rows`' `field`
+ * clears.
  */
 export const ROW_ARRANGEMENT_MEMBERS = [
   'sort',
@@ -16,6 +17,7 @@ export const ROW_ARRANGEMENT_MEMBERS = [
   'colors',
   'tree',
   'kept',
+  'hidden',
 ] as const
 
 /**
@@ -59,8 +61,9 @@ function annotationList(snap: Record<string, unknown>) {
  * The `rows` setting of a display whose rows are not the values of a field:
  * the MAF display's species rows. It holds the arrangement a reader gives the
  * rows, which every product writes as a session edit to this object: the
- * order, the labels, the pinned colors, the tree and the focus, each by row
- * name; beside them `color`, the rows colored by an attribute, `annotations`,
+ * order, the labels, the pinned colors, the tree, the focus and the hidden
+ * rows, each by row name; beside them `filter`, the rows shown by attribute,
+ * `color`, the rows colored by an attribute, `annotations`,
  * the attributes drawn as color columns beside the labels, `subtitle`, an
  * attribute drawn as quieter text after each label, and `axis`, the guide that
  * draws the tree and the names. Writing it changes only the members stated.
@@ -182,18 +185,49 @@ export const rowArrangementConfigSchema = ConfigurationSchema(
      */
     axis: rowAxisConfigSchema,
     /**
+     * #slot filter
+     * The rows shown by attribute: a list of [RowPredicate](../rowpredicate)
+     * entries over a row attribute, each one a row must pass: a samples
+     * table column on the variant and MAF displays
+     * (`[{ field: 'population', oneOf: ['EUR', 'AFR'] }]`), a subtrack's field
+     * such as `group` on wiggle, and `group`, which `rows.groups` derives, on
+     * the mark displays. A row missing the attribute fails every test but
+     * `noneOf` and `valid: false`. It narrows the rows before `kept`, and a
+     * write changing `field` keeps it, since it names no row by its value; a
+     * row's name goes in `kept`. `sample`, `sampleName`, `HP` and `source` name
+     * a row and are refused, so a table column to filter by needs another
+     * name. On the MAF display a species it drops leaves the coverage and
+     * conservation bands too.
+     */
+    filter: rowFilterList(),
+    /**
      * #slot kept
      * The rows shown, by name: a clade picked off the tree, or the rows one
      * key row stands for. It narrows the rows to those it names, after
-     * `filter` where the display declares one; empty shows every row, and a
-     * list naming no current row shows none, with a notice. Keyed: a write
-     * changing `field` clears it.
+     * `filter`; empty shows every row, and a list naming no current row shows
+     * none, with a notice. Keyed: a write changing `field` clears it.
      */
     kept: {
       type: 'stringArray',
       defaultValue: [],
       description:
         'the rows shown, by name, narrowing the rows to those it names; empty shows every row, and a list naming no current row shows none',
+    },
+    /**
+     * #slot hidden
+     * The rows hidden, by name, whatever `filter` and `kept` say: a row
+     * shows when `filter` admits it, `kept` is empty or names it, and
+     * `hidden` does not name it. A sample's name hides its haplotype rows, and
+     * a species' its copy rows. On the MAF display a hidden species leaves the
+     * coverage and conservation bands too, the reference included, where
+     * `alignments.reference.show: false` only stops drawing the reference.
+     * Keyed: a write changing `field` clears it.
+     */
+    hidden: {
+      type: 'stringArray',
+      defaultValue: [],
+      description:
+        "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows. On the MAF display a hidden species, the reference included, leaves the coverage and conservation numbers too, where alignments.reference.show: false only stops drawing the reference's row",
     },
   },
   {
@@ -204,6 +238,7 @@ export const rowArrangementConfigSchema = ConfigurationSchema(
       ...snap,
       ...stringList(snap, 'sort', 'rows'),
       ...stringList(snap, 'kept', 'rows'),
+      ...stringList(snap, 'hidden', 'rows'),
       ...annotationList(snap),
     }),
   },

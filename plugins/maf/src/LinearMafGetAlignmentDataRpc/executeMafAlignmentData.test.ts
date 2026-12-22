@@ -5,8 +5,9 @@ import { of } from 'rxjs'
 import { featureBlocks } from '../util/mafFeatureBlocks.fixture.ts'
 import { executeMafAlignmentData } from './executeMafAlignmentData.ts'
 
-import type { AlignmentRecord, EmptyRecord } from '../types.ts'
+import type { AlignmentRecord, EmptyRecord, MafRow } from '../types.ts'
 import type { MafBlockSink } from '../util/mafBlockSink.ts'
+import type { MafRowNarrowing } from '../util/visibleRowTest.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { RegionTooLargeResult } from '@jbrowse/core/rpc/byteBudget'
 import type { Feature, Region } from '@jbrowse/core/util'
@@ -62,8 +63,8 @@ function payload<T>(result: T | RegionTooLargeResult) {
 
 async function run(
   features: Feature[],
-  rowFocus?: string[],
-  samples: { id: string; label: string }[] = [],
+  rowNarrowing?: MafRowNarrowing,
+  samples: MafRow[] = [],
 ) {
   mockLoadAdapter.mockResolvedValue({
     adapter: {
@@ -79,7 +80,7 @@ async function run(
       regions: [{ refName: 'chr1', start: 0, end: 100, assemblyName: 'hg38' }],
       adapterConfig: {},
       sessionId: 'session-1',
-      rowFocus,
+      rowNarrowing,
     },
   })
   return payload(unwrapRpcResult(result))
@@ -141,7 +142,7 @@ test('the subtree filter drops rows but the sample list keeps every genome', asy
         rn6: row('ACGA'),
       }),
     ],
-    ['hg38', 'rn6'],
+    { kept: ['hg38', 'rn6'], hidden: [], filter: [] },
   )
 
   expect(rowSeqs(regionData)).toEqual(['ACGT', 'ACGA'])
@@ -158,13 +159,71 @@ test('the subtree filter drops rows but the sample list keeps every genome', asy
 test('a focus naming no configured species packs no row', async () => {
   const { regionData } = await run(
     [feature(10, 'ACGT', { hg38: row('ACGT'), mm10: row('AC-T') })],
-    ['rn6'],
+    { kept: ['rn6'], hidden: [], filter: [] },
     [
-      { id: 'hg38', label: 'hg38' },
-      { id: 'mm10', label: 'mm10' },
+      { name: 'hg38', label: 'hg38' },
+      { name: 'mm10', label: 'mm10' },
     ],
   )
   expect(regionData.sampleIds).toEqual([])
+})
+
+describe('a hidden or filtered species leaves the coverage and conservation numbers', () => {
+  const SAMPLES = [
+    { name: 'hg38', label: 'hg38', clade: 'Primates' },
+    { name: 'panTro4', label: 'panTro4', clade: 'Primates' },
+    { name: 'mm10', label: 'mm10', clade: 'Glires' },
+  ]
+
+  async function numbers(narrowing: Partial<MafRowNarrowing> = {}) {
+    const { regionData, samples } = await run(
+      [
+        feature(0, 'ACGT', {
+          hg38: row('ACGT'),
+          panTro4: row('ACGT'),
+          mm10: row('ACGA'),
+        }),
+      ],
+      { kept: [], hidden: [], filter: [], ...narrowing },
+      SAMPLES,
+    )
+    expect(samples).toEqual(SAMPLES)
+    return {
+      rows: regionData.sampleIds,
+      depth: regionData.coverage.coverageDepths[3],
+      identity: regionData.coverage.identityScores[3],
+      refSampleId: regionData.refSampleId,
+    }
+  }
+
+  test('every species counts while nothing narrows', async () => {
+    expect(await numbers()).toEqual({
+      rows: ['hg38', 'panTro4', 'mm10'],
+      depth: 3,
+      identity: 0.5,
+      refSampleId: 'hg38',
+    })
+  })
+
+  test('under rows.filter', async () => {
+    expect(
+      await numbers({ filter: [{ field: 'clade', noneOf: ['Glires'] }] }),
+    ).toEqual({
+      rows: ['hg38', 'panTro4'],
+      depth: 2,
+      identity: 1,
+      refSampleId: 'hg38',
+    })
+  })
+
+  test('under rows.hidden, the reference included', async () => {
+    expect(await numbers({ hidden: ['hg38'] })).toEqual({
+      rows: ['panTro4', 'mm10'],
+      depth: 2,
+      identity: 0.5,
+      refSampleId: 'hg38',
+    })
+  })
 })
 
 test('a species seen only on an e line is discovered and packed as an empty', async () => {

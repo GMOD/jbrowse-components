@@ -669,6 +669,7 @@ exports[`every registered schema slot default 1`] = `
     "rows.color.scale.range": "colorArray = []",
     "rows.color.scale.unknown": "maybeColor = undefined",
     "rows.colors": "stringMap = {}",
+    "rows.hidden": "stringArray = []",
     "rows.kept": "stringArray = []",
     "rows.labels": "stringMap = {}",
     "rows.sort": "stringArray = []",

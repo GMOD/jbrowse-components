@@ -1,4 +1,4 @@
-import { filteredRows, narrowRows } from '../rows/narrowRows.ts'
+import { filteredRows } from '../rows/narrowRows.ts'
 import { rowFieldValue } from '../rows/rowFields.ts'
 
 import type { Row } from '../types.ts'
@@ -12,23 +12,24 @@ import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 export function listedRows(
   display: Pick<
     RowArrangementDisplay,
-    'arrangedRows' | 'rowFocus' | 'rowFilter' | 'rowAlias'
+    'arrangedRows' | 'rowNarrowing' | 'narrowRows'
   >,
 ) {
-  return narrowRows(display.arrangedRows, {
-    kept: display.rowFocus ?? [],
-    hidden: [],
-    filter: display.rowFilter,
-    rowAlias: display.rowAlias,
-  })
+  return shownUnder(display, [])
 }
 
-/** Whether the display's `rows` declares `member`; MAF's has no hides. */
-export function hasRowsMember(
-  display: Pick<RowArrangementDisplay, 'configuration'>,
-  member: 'hidden' | 'filter',
+/** The rows the display shows with `hidden` as its `rows.hidden`. */
+export function shownUnder(
+  display: Pick<
+    RowArrangementDisplay,
+    'arrangedRows' | 'rowNarrowing' | 'narrowRows'
+  >,
+  hidden: readonly string[],
 ) {
-  return Reflect.has(display.configuration.rows, member)
+  return display.narrowRows(display.arrangedRows, {
+    ...display.rowNarrowing,
+    hidden,
+  })
 }
 
 type SwatchDisplay = Pick<

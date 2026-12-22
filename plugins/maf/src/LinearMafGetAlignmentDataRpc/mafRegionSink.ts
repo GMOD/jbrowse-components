@@ -1,4 +1,3 @@
-import { isRowVisible } from '../util/sampleCopies.ts'
 import { MafWirePacker } from './mafWirePacker.ts'
 
 import type { AlignmentContext, EmptyRecord } from '../types.ts'
@@ -12,7 +11,7 @@ import type { AlignmentContext, EmptyRecord } from '../types.ts'
  * no row. `region.assemblyName` is the *view's* name for the reference and
  * only coincidentally the MAF's, so it is never read here.
  *
- * `discovered` is every species, the visible or not, since a filtered subtree
+ * `discovered` is every species, the visible or not, since a narrowed fetch
  * still returns every genome for the sidebar tree; the packer's own sample
  * dictionary sees only the visible rows.
  */
@@ -21,13 +20,13 @@ export class MafRegionSink extends MafWirePacker {
 
   refSampleId: string | undefined
 
-  private visible: Set<string> | undefined
+  private isVisible: (sampleId: string) => boolean
 
   private visibility = new Map<string, boolean>()
 
-  constructor(visible: Set<string> | undefined) {
+  constructor(isVisible: (sampleId: string) => boolean = () => true) {
     super()
-    this.visible = visible
+    this.isVisible = isVisible
   }
 
   override startBlock(
@@ -47,7 +46,7 @@ export class MafRegionSink extends MafWirePacker {
   private discover(sampleId: string) {
     let visible = this.visibility.get(sampleId)
     if (visible === undefined) {
-      visible = isRowVisible(sampleId, this.visible)
+      visible = this.isVisible(sampleId)
       this.visibility.set(sampleId, visible)
       this.discovered.add(sampleId)
     }

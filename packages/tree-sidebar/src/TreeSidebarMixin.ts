@@ -1,7 +1,7 @@
 import { setConf } from '@jbrowse/core/configuration'
 import { persistTrackConfigNow } from '@jbrowse/core/util'
 import { installClearHoverOnSurfaceMove } from '@jbrowse/core/util/installClearHoverOnSurfaceMove'
-import { ROWS_MEMBERS } from '@jbrowse/display-kit/rowsConfigSchema'
+import { ROW_ARRANGEMENT_MEMBERS } from '@jbrowse/display-kit/rowArrangementConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 import { compareStructural } from 'mobx'
 
@@ -14,7 +14,6 @@ import { ROW_COLOR_SCALE_ID, rowColorKeyValue } from './color/rowColorKey.ts'
 import { rowColorViews } from './color/rowColorViews.ts'
 import { baseRows, liveRows, present } from './rows/baseRows.ts'
 import { focusRows } from './rows/focusRows.ts'
-import { narrowRows } from './rows/narrowRows.ts'
 import { rowNoticeViews } from './rows/rowNoticeViews.ts'
 import {
   hierarchyViews,
@@ -70,7 +69,9 @@ const host = <T extends object>(self: T) => self as T & TreeSidebarHost
 
 // What "Reset row order" is offered on: the shown rows have a clear of their
 // own, the chip's "Show all", and a reset still takes them with the rest.
-const ORDER_MEMBERS = ROWS_MEMBERS.filter(m => m !== 'kept' && m !== 'hidden')
+const ORDER_MEMBERS = ROW_ARRANGEMENT_MEMBERS.filter(
+  m => m !== 'kept' && m !== 'hidden',
+)
 
 /**
  * The order a reorder writes: the rows it named lead, and the names the
@@ -437,11 +438,9 @@ export function TreeSidebarMixin<S extends Row = Row>() {
       },
     }))
     .actions(self => {
-      function write(member: ArrangementMember, value: unknown) {
+      function write(member: ArrangementMember | 'filter', value: unknown) {
         const rows: AnyConfigurationModel = host(self).configuration.rows
-        if (Reflect.has(rows, member)) {
-          setConf(rows, member, value)
-        }
+        setConf(rows, member, value)
       }
       function persist() {
         persistTrackConfigNow(self)
@@ -460,12 +459,6 @@ export function TreeSidebarMixin<S extends Row = Row>() {
           writeTree(run)
         } else if (dropTree) {
           writeTree()
-        }
-      }
-      function writeRowFilter(filter: unknown) {
-        const rows: AnyConfigurationModel = host(self).configuration.rows
-        if (Reflect.has(rows, 'filter')) {
-          setConf(rows, 'filter', filter ?? [])
         }
       }
       function writeRowColor(setting: RowColorSetting) {
@@ -511,10 +504,10 @@ export function TreeSidebarMixin<S extends Row = Row>() {
         },
         /**
          * #action
-         * `rows.filter`, whole, where the display declares one.
+         * `rows.filter`, whole.
          */
         setRowFilter(filter: readonly unknown[]) {
-          writeRowFilter(filter)
+          write('filter', filter)
           persist()
         },
         /**
@@ -528,7 +521,7 @@ export function TreeSidebarMixin<S extends Row = Row>() {
           const base = baseRows(host(self))
           write('kept', [])
           write('hidden', base.hidden ?? [])
-          writeRowFilter(base.filter)
+          write('filter', base.filter ?? [])
           persist()
         },
         /**
@@ -558,10 +551,10 @@ export function TreeSidebarMixin<S extends Row = Row>() {
         resetRowArrangement() {
           self.rowNarrowingResets++
           const base = baseRows(host(self))
-          for (const member of ROWS_MEMBERS) {
+          for (const member of ROW_ARRANGEMENT_MEMBERS) {
             write(member, base[member])
           }
-          writeRowFilter(base.filter)
+          write('filter', base.filter ?? [])
           const target = rowColorResetTarget(
             self.rowColorChannel,
             self.baseRowColorChannel,
@@ -656,11 +649,9 @@ export function TreeSidebarMixin<S extends Row = Row>() {
                 .map(row => row.name)
             : []
         const leavesSome =
-          narrowRows(self.arrangedRows, {
+          self.narrowRows(self.arrangedRows, {
+            ...self.rowNarrowing,
             kept: names,
-            hidden: self.rowHidden,
-            filter: self.rowFilter,
-            rowAlias: self.rowAlias,
           }).length > 0
         if (names.length > 0 && leavesSome) {
           focusRows(

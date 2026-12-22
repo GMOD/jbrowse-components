@@ -7,9 +7,9 @@ summary: "A row display's row axis lives under `rows`: `rowHeight` becomes `rows
 
 ## Status
 
-Accepted (2026-11-02). Colin asked for the best grammar-of-graphics spelling,
-with churn allowed, and ruled the unit switch, the haplotype numbering and the
-filter reset. The schemas are `rowsConfigSchema.ts` and `rowAxisConfigSchema.ts`.
+Accepted (2026-11-02), Colin ruling the unit switch, the haplotype numbering and
+the filter reset; amended by [ADR-305](adr-305-a-maf-species-carries-attributes-and-a-hidden-one-leaves-the-numbers.md).
+The schemas are `rowsConfigSchema.ts` and `rowAxisConfigSchema.ts`.
 
 ## Context
 
@@ -28,8 +28,8 @@ Everything about the rows is a member of `rows`: `field`, `sort`, `labels`,
   is a channel or setting, and `axis.*` holds drawing toggles. Same-word pairs
   name each other, and a refused shape points at its sibling.
 - **Members follow capability**: `step` where rows scroll, `groups` on the mark
-  family, no `field` or `filter` on MAF, whose rows carry no attributes. A
-  multi-way lane's `rows` keeps `sort`, `labels`, `colors` and `kept`.
+  family, no `field` on MAF, whose rows are always its species. A multi-way
+  lane's `rows` keeps `sort`, `labels`, `colors` and `kept`.
 - **`rows.kept`** lists row names and has no carve-out: a list matching no row
   draws none, with a notice. Empty shows every row.
 - **`rows.filter`** tests row attributes, ANDed, before `kept`, and refuses a
@@ -95,6 +95,6 @@ Everything about the rows is a member of `rows`: `field`, `sort`, `labels`,
 
 ## Parked
 
-A "Keep rows where…" menu writing `rows.filter`; `filter` on MAF; negation and a
-regex `match` in the predicate grammar; `groups` on the variant display;
-`rows.sort` by an attribute; a tree read from a file; labels from an attribute.
+A "Keep rows where…" menu writing `rows.filter`; negation and a regex `match` in
+the predicate grammar; `groups` on the variant display; `rows.sort` by an
+attribute; a tree read from a file; labels from an attribute.

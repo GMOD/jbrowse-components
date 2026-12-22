@@ -147,7 +147,7 @@ export function widgetModelOver<T extends IAnyComplexType>(displayType: T) {
       /**
        * #action
        * Hide `names`, written to `rows.hidden` once the clicks pause: a hide
-       * is a fetch input on the variant display.
+       * is a fetch input on the variant and MAF displays.
        */
       editHidden(names: readonly string[]) {
         self.hideDraft = {
@@ -204,27 +204,33 @@ export function widgetModelOver<T extends IAnyComplexType>(displayType: T) {
       /**
        * #action
        * Show or hide one row, by name. A row hidden through the row it
-       * answers to (a haplotype under its sample's name) shows by the
-       * sample's name giving way to its other rows' own.
+       * answers to shows by that name giving way: to its other rows' own
+       * where it names no row (a haplotype under its sample's name), and to
+       * nothing where it does (a MAF copy row under its species'), so the
+       * whole species shows.
        */
       toggleHidden(name: string) {
         const display = self.liveDisplay()
         const hidden = self.hidden
+        const rows = display?.arrangedRows ?? []
         const parent = display?.rowAlias?.(name)
         const viaParent =
           parent !== undefined && parent !== name && hidden.includes(parent)
+        const parentIsRow = rows.some(row => row.name === parent)
         self.editHidden(
           viaParent
-            ? [
-                ...hidden.filter(n => n !== parent),
-                ...(display?.arrangedRows ?? [])
-                  .filter(
-                    row =>
-                      row.name !== name &&
-                      display?.rowAlias?.(row.name) === parent,
-                  )
-                  .map(row => row.name),
-              ]
+            ? parentIsRow
+              ? hidden.filter(n => n !== parent && n !== name)
+              : [
+                  ...hidden.filter(n => n !== parent),
+                  ...rows
+                    .filter(
+                      row =>
+                        row.name !== name &&
+                        display?.rowAlias?.(row.name) === parent,
+                    )
+                    .map(row => row.name),
+                ]
             : hidden.includes(name)
               ? hidden.filter(n => n !== name)
               : [...hidden, name],

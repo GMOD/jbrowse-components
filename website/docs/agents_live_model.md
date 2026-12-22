@@ -304,21 +304,25 @@ written member by member, `null` resetting one:
 - `tree`: newick, or `{ newick, provenance }`
 - `kept`: the row names shown; `[]` shows every row, a list naming none shows
   none
-- `filter` (variant, wiggle, mark family): predicates over row attributes,
-  ANDed, `[{ field: 'population', oneOf: ['EUR', 'AFR'] }]`; the attribute is a
-  samplesTsv column on the variant display, a subtrack's field such as `group`
-  on wiggle, and `group` on the mark family; a row's name goes in `kept`
+- `filter`: predicates over row attributes, ANDed,
+  `[{ field: 'population', oneOf: ['EUR', 'AFR'] }]`; the attribute is a
+  samplesTsv column on the variant display and MAF, a subtrack's field such as
+  `group` on wiggle, and `group` on the mark family; a row's name goes in `kept`
+- `hidden`: the row names hidden, whatever `kept` and `filter` say; on MAF a
+  species that `hidden`, `filter` or `kept` drops leaves the coverage and
+  conservation numbers too
 - `groups` (mark family): `[{ match, group }]`, deriving the `group` attribute
 
-A sample's name in `sort`, `labels`, `colors`, `tree` or `kept` stands for its
-haplotype rows, a sample's label showing on them as `'Mother HP1'`. `sort`,
-`labels`, `colors`, `tree` and `kept` are keyed: a write changing `field` clears
-those it does not state, and the rest stay, but a switch between `'sample'` and
-`'haplotype'` clears nothing. Clustering runs once with no dialog when a
-display's `runClustering` is true (`activeDisplay.setRunClustering(true)`,
-`clusterRegion` naming the locus), and writes `rows.tree` and `rows.sort`. The
-multi-way lanes' `rows` takes `sort`, `labels` and `kept`, by assembly name,
-where `kept` selects the lanes drawn, and no `field` or `tree`.
+A sample's name in `sort`, `labels`, `colors`, `tree`, `kept` or `hidden` stands
+for its haplotype rows, a sample's label showing on them as `'Mother HP1'`.
+`sort`, `labels`, `colors`, `tree`, `kept` and `hidden` are keyed: a write
+changing `field` clears those it does not state, and the rest stay, but a switch
+between `'sample'` and `'haplotype'` clears nothing. Clustering runs once with
+no dialog when a display's `runClustering` is true
+(`activeDisplay.setRunClustering(true)`, `clusterRegion` naming the locus), and
+writes `rows.tree` and `rows.sort`. The multi-way lanes' `rows` takes `sort`,
+`labels` and `kept`, by assembly name, where `kept` selects the lanes drawn, and
+no `field` or `tree`.
 
 "Advanced → Edit plot..." in the track menu shows a display's plot as text.
 

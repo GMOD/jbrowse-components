@@ -36,8 +36,7 @@ two spellings of one idea.
 - **No lift**: `domain` and `laneFilter` were spellings only v5 betas wrote.
   The in-tree configs, figure specs and the tutorial move by hand.
 
-`Rows` (wiggle, variant, marks) has `rows.hidden`, written by a row checkbox in
-its drawer
+Every row display has `rows.hidden`, written by a row checkbox in its drawer
 ([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)).
 The rejection below was for menu hides with no editor, and holds for this
 display's lanes, whose hides stay in `hiddenLaneNames`.

@@ -188,8 +188,9 @@ this column" or "one row per sample".
   `feature` where no field holds the value.
 - **On the variant and multi-wiggle displays a row is a sample**, so
   `rows.color`, `rows.filter` and, on variants, `facet` read sample attributes:
-  the columns of the adapter's `samplesTsvLocation` TSV, keyed by sample name.
-  That needs the full `adapter` form:
+  the columns of the adapter's `samplesTsvLocation` TSV, keyed by sample name. A
+  MAF's rows are its species, and take the same table and `rows` settings. That
+  needs the full `adapter` form:
 
 ```json
 {

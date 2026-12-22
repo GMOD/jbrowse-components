@@ -237,6 +237,10 @@ track is configured with a Newick guide tree.
   such as a clade ([how](/docs/config_guides/maf_track#species-attributes)), the
   drawer lists each as a column to sort by, and its **Color by** colors the bar
   beside each label by one.
+- **Hiding species:** a checkbox in the drawer hides its row, and a column's ▾
+  menu hides every species with a value. The coverage and conservation bands
+  then leave those species out. To hide the reference row and keep it in the
+  bands, turn off **Show → Show reference row** instead.
 - **Order with a tree:** a guide tree rotates so the species listed first come
   as early as the topology allows, bringing their relatives (`["mm10"]` as
   `sort` on `((hg38,panTro4),mm10)` draws mouse's branch at the top). A reorder
@@ -279,7 +283,6 @@ has no guide tree.
 - [](/docs/tutorials/genomes_basics)
 
 [^kept]:
-    On a track whose species come from a `samples` array or a Newick tree, a
-    focus naming none of them shows every row; on a track that reads its species
-    from the alignment blocks, the focus shows the species it names, and no rows
-    where the alignment has none of them.
+    A focus naming no species the track has shows no rows, and a notice says so;
+    where the config lists the species, by a `samples` array, a samples table or
+    a Newick tree, the notice names the ones it missed.

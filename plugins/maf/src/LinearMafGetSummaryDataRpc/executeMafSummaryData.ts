@@ -2,18 +2,18 @@ import { measureRegionBytes } from '@jbrowse/core/rpc/byteBudget'
 import { subscribeToObservable } from '@jbrowse/core/util/rxjs'
 
 import { loadMafSamplesAdapter } from '../util/loadMafSamplesAdapter.ts'
-import { isRowVisible } from '../util/sampleCopies.ts'
-import { visibleSamples } from '../util/visibleSamples.ts'
+import { visibleRowTest } from '../util/visibleRowTest.ts'
 
 import type { BaseMafRpcArgs, MafSummaryRecord, MafRow } from '../types.ts'
+import type { MafRowNarrowing } from '../util/visibleRowTest.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 
 export interface LinearMafGetSummaryDataArgs extends BaseMafRpcArgs {
-  // The display's focus, as a SET — same contract as the detail path's
-  // arg of the same name. Records for species outside it are dropped here
-  // rather than shipped and discarded by the client's `rowIndexBySrc` lookup.
-  rowFocus?: string[]
+  // The same contract as the detail path's arg of the same name. Records for
+  // species it drops are dropped here rather than shipped and discarded by the
+  // client's `rowIndexBySrc` lookup.
+  rowNarrowing?: MafRowNarrowing
 }
 
 export interface LinearMafGetSummaryDataResult {
@@ -64,7 +64,7 @@ export async function executeMafSummaryData({
     sessionId,
     signal,
     statusCallback,
-    rowFocus,
+    rowNarrowing,
     byteLimit,
   } = args
   const region = regions[0]!
@@ -101,12 +101,12 @@ export async function executeMafSummaryData({
     return tooLarge
   }
 
-  // Rows outside the focus are dropped here rather than shipped and hidden,
-  // exactly as the detail path does. `samples` stays the full set so
-  // the sidebar tree and "clear filter" still see every genome — so discovery
-  // reads every record's `src`, before the filter, as the alignment path
-  // discovers from every block row before narrowing `blocks`.
-  const visible = visibleSamples(rowFocus)
+  // Rows the narrowing drops are not shipped, exactly as on the detail path.
+  // `samples` stays the full set so the sidebar tree and "Show all" still see
+  // every genome — so discovery reads every record's `src`, before the filter,
+  // as the alignment path discovers from every block row before narrowing
+  // `blocks`.
+  const isVisible = visibleRowTest(configSamples, rowNarrowing)
   const records: MafSummaryRecord[] = []
   // Insertion-ordered, so a discovered row set has a stable order.
   const discovered = new Set<string>()
@@ -120,7 +120,7 @@ export async function executeMafSummaryData({
       if (!hasConfiguredSamples) {
         discovered.add(record.src)
       }
-      if (isRowVisible(record.src, visible)) {
+      if (isVisible(record.src)) {
         records.push(record)
       }
     },

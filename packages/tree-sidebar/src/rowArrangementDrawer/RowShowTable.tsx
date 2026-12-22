@@ -23,6 +23,7 @@ import { buildSearchText, searchMatcher } from '@jbrowse/core/util/searchText'
 import { compareValues } from '@jbrowse/core/util/tableText'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import useMeasure from '@jbrowse/core/util/useMeasure'
+import { ROW_IDENTITY_FIELDS } from '@jbrowse/display-kit/rowPredicateConfigSchema'
 import { getSnapshot, isAlive } from '@jbrowse/mobx-state-tree'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import FilterAltIcon from '@mui/icons-material/FilterAlt'
@@ -32,7 +33,7 @@ import { computed } from 'mobx'
 import { observer } from 'mobx-react'
 
 import { orderOver } from '../TreeSidebarMixin.ts'
-import { isHiddenRow, narrowRows, rowFilterText } from '../rows/narrowRows.ts'
+import { isHiddenRow, rowFilterText } from '../rows/narrowRows.ts'
 import {
   IDENTITY_FIELDS,
   extraColumns,
@@ -41,9 +42,9 @@ import {
 import {
   firstSeenValues,
   hiddenValues,
-  hasRowsMember,
   listedRows,
   predicateSnapshot,
+  shownUnder,
   showsSwatches,
   swatchShape,
   uncoloredSwatch,
@@ -184,12 +185,7 @@ function valueMenuItems(
   const filter = display.rowFilter
   const hides = hiddenValues(filter, field)
   const configText = rowFilterText(filter.filter(p => p.field === field))
-  const shown = narrowRows(display.arrangedRows, {
-    kept: display.rowFocus ?? [],
-    hidden: model.hidden,
-    filter,
-    rowAlias: display.rowAlias,
-  })
+  const shown = shownUnder(display, model.hidden)
   const shownByValue = Map.groupBy(shown, row => rowFieldValue(row, field))
   return firstSeenValues(display.expandedRows, field).map((value): MenuItem => {
     const shows = valueShows(filter, field, value)
@@ -428,11 +424,12 @@ const NameCell = observer(function NameCell({
 
 /**
  * The rows `rows.kept` and `rows.filter` leave, each with a checkbox meaning
- * shown where the display has `rows.hidden`, the swatch of the color it draws in, which picks its
- * own, its name, attributes and a menu. Each header's ▾ menu sorts the rows
- * by its column once, and an attribute's lists the values to filter by. A
- * table taller than its room gets a filter box narrowing the rows it lists by
- * any text they show, which hides nothing in the track.
+ * shown, the swatch of the color it draws in, which picks its own, its name,
+ * attributes and a menu. Each header's ▾ menu sorts the rows by its column
+ * once, and an attribute's lists the values to filter by, but on a field
+ * `rows.filter` refuses. A table taller than its room gets a filter box
+ * narrowing the rows it lists by any text they show, which hides nothing in
+ * the track.
  */
 const RowShowTable = observer(function RowShowTable({
   model,
@@ -446,14 +443,7 @@ const RowShowTable = observer(function RowShowTable({
   const [shownCount] = useState(() =>
     computed(() => {
       const live = model.liveDisplay()
-      return live
-        ? narrowRows(live.arrangedRows, {
-            kept: live.rowFocus ?? [],
-            hidden: model.hidden,
-            filter: live.rowFilter,
-            rowAlias: live.rowAlias,
-          }).length
-        : 0
+      return live ? shownUnder(live, model.hidden).length : 0
     }),
   )
   const [query, setQuery] = useState('')
@@ -571,12 +561,12 @@ const RowShowTable = observer(function RowShowTable({
                 )
               },
             },
-            ...(hasRowsMember(display, 'filter')
-              ? [
+            ...(ROW_IDENTITY_FIELDS.includes(field)
+              ? []
+              : [
                   { type: 'divider' as const },
                   ...valueMenuItems(model, display, field),
-                ]
-              : []),
+                ]),
           ]}
         />
       ),
@@ -654,7 +644,7 @@ const RowShowTable = observer(function RowShowTable({
         <VirtualTable
           rows={tableRows}
           columns={columns}
-          leading={hasRowsMember(display, 'hidden') ? leading : undefined}
+          leading={leading}
           widths={available =>
             fitColumnWidths(measured, available, id =>
               id === 'swatch'

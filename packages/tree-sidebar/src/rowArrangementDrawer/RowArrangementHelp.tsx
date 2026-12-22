@@ -1,16 +1,11 @@
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import { hasRowsMember } from './rowShowing.ts'
 import { isRowArrangementWidget, showsRowTable } from './types.ts'
 
 const RowsHelp = observer(function RowsHelp({
-  hides,
-  filters,
   labelOnly,
 }: {
-  hides: boolean
-  filters: boolean
   labelOnly: boolean
 }) {
   return (
@@ -28,10 +23,9 @@ const RowsHelp = observer(function RowsHelp({
           : null}
       </Typography>
       <Typography gutterBottom>
-        {hides ? 'A checkbox shows or hides its row. ' : null}A column header's
-        ▾ sorts the rows by that column
-        {filters ? ', and unticking a value there hides its rows' : null}. The
-        row ⋮ shows it alone, moves it or renames it.
+        A checkbox shows or hides its row. A column header's ▾ sorts the rows by
+        that column, and unticking a value there hides its rows. The row ⋮ shows
+        it alone, moves it or renames it.
       </Typography>
     </>
   )
@@ -53,11 +47,7 @@ const RowArrangementHelp = observer(function RowArrangementHelp({
   return display && !showsRowTable(display) ? (
     PlotHelp
   ) : (
-    <RowsHelp
-      hides={!!display && hasRowsMember(display, 'hidden')}
-      filters={!!display && hasRowsMember(display, 'filter')}
-      labelOnly={!!display && !display.rowColorPaintsMarks}
-    />
+    <RowsHelp labelOnly={!!display && !display.rowColorPaintsMarks} />
   )
 })
 

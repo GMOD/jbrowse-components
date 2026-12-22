@@ -1135,7 +1135,7 @@ if (process.argv.includes('--column-stages')) {
 type LegacyRead = (region: Region) => Observable<Feature>
 
 async function parseMafFeatures(legacy: LegacyRead, region: Region) {
-  const sink = new MafRegionSink(undefined)
+  const sink = new MafRegionSink()
   await featureBlocks(legacy(region), sink)
   const packed = sink.finishBlocks()
   const coverage = buildMafCoverageRegion(
@@ -1147,7 +1147,7 @@ async function parseMafFeatures(legacy: LegacyRead, region: Region) {
   return { packed, coverage, sink }
 }
 async function parseMafControl(legacy: LegacyRead, region: Region) {
-  const sink = new MafRegionSink(undefined)
+  const sink = new MafRegionSink()
   await featureBlocks(legacy(region), sink)
   const packed = sink.finishBlocks()
   const coverage = buildMafCoverageRegion(
@@ -1159,7 +1159,7 @@ async function parseMafControl(legacy: LegacyRead, region: Region) {
   return { packed, coverage, sink }
 }
 async function parseMafDirect(adapter: MafAdapterBase, region: Region) {
-  const sink = new MafRegionSink(undefined)
+  const sink = new MafRegionSink()
   await adapter.readBlocks(region, sink)
   const packed = sink.finishBlocks()
   const coverage = buildMafCoverageRegion(

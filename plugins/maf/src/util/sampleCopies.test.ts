@@ -16,6 +16,7 @@ import {
   placeCopyRows,
   withCopyRows,
 } from './sampleCopies.ts'
+import { visibleRowTest } from './visibleRowTest.ts'
 
 import type { AlignmentRecord } from '../types.ts'
 import type { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
@@ -181,8 +182,10 @@ test('TAF keeps every copy', () => {
   expect(copyStarts(feature.alignments)).toEqual(copies.map(([at]) => at))
 })
 
-test('a focus on a sample ships its copy rows', async () => {
-  const sink = new MafRegionSink(new Set(['HG01175.1']))
+test('keeping a sample ships its copy rows', async () => {
+  const sink = new MafRegionSink(
+    visibleRowTest([], { kept: ['HG01175.1'], hidden: [], filter: [] }),
+  )
   const blocks = mafBlocksOf(`${MAF}\n`, makeSourceResolver().resolve)
   await featureBlocks(
     of(

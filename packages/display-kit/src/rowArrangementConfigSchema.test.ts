@@ -28,6 +28,7 @@ test('the arrangement members are every RowArrangement slot naming a row by its 
       'annotations',
       'axis',
       'color',
+      'filter',
       'subtitle',
     ].sort(),
   ).toEqual(slots.sort())

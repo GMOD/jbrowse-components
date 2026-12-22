@@ -30,14 +30,6 @@ export function freeRowId(sampleId: string, taken: (id: string) => boolean) {
   return copyRowId(sampleId, copy)
 }
 
-export function isRowVisible(rowId: string, visible: Set<string> | undefined) {
-  if (!visible || visible.has(rowId)) {
-    return true
-  }
-  const parent = copyParent(rowId)
-  return parent !== undefined && visible.has(parent)
-}
-
 /**
  * `rows` with each copy row moved after its sample and that sample's earlier
  * copies; a copy whose sample is not a row keeps its place.

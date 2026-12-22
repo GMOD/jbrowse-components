@@ -37,7 +37,7 @@ exports[`a cluster run lands its tree with provenance, and a reset restores the 
     },
   ],
   "rowArrangementIsCustom": true,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "(mm10,(hg38,panTro4));",
   "rpcProps": {
     "interbaseIndicators": {
@@ -54,7 +54,7 @@ exports[`a cluster run lands its tree with provenance, and a reset restores the 
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -115,7 +115,7 @@ exports[`a cluster run lands its tree with provenance, and a reset restores the 
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -132,7 +132,7 @@ exports[`a cluster run lands its tree with provenance, and a reset restores the 
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -180,7 +180,7 @@ exports[`a cluster run rotates towards the declared order 1`] = `
     },
   ],
   "rowArrangementIsCustom": true,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "((panTro4,hg38),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -197,7 +197,7 @@ exports[`a cluster run rotates towards the declared order 1`] = `
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -245,7 +245,7 @@ exports[`a declared order leads with no tree 1`] = `
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
@@ -262,7 +262,7 @@ exports[`a declared order leads with no tree 1`] = `
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": false,
   "treeLeaves": undefined,
@@ -306,7 +306,7 @@ exports[`a declared order rotates a supplied tree 1`] = `
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -323,7 +323,7 @@ exports[`a declared order rotates a supplied tree 1`] = `
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -371,7 +371,7 @@ exports[`a declared order rotates a supplied tree 2`] = `
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -388,7 +388,7 @@ exports[`a declared order rotates a supplied tree 2`] = `
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -446,7 +446,7 @@ exports[`a discovered row joins after a reorder 1`] = `
     },
   ],
   "rowArrangementIsCustom": true,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
@@ -463,7 +463,7 @@ exports[`a discovered row joins after a reorder 1`] = `
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": false,
   "treeLeaves": undefined,
@@ -502,10 +502,14 @@ exports[`a focus narrows the rows and the fetch key 1`] = `
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": [
-    "hg38",
-    "panTro4",
-  ],
+  "rowNarrowingKey": {
+    "filter": [],
+    "hidden": [],
+    "kept": [
+      "hg38",
+      "panTro4",
+    ],
+  },
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -522,10 +526,14 @@ exports[`a focus narrows the rows and the fetch key 1`] = `
         "strict": true,
       },
     },
-    "rowFocus": [
-      "hg38",
-      "panTro4",
-    ],
+    "rowNarrowing": {
+      "filter": [],
+      "hidden": [],
+      "kept": [
+        "hg38",
+        "panTro4",
+      ],
+    },
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -567,10 +575,14 @@ exports[`a focus narrows the rows and the fetch key 2`] = `
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": [
-    "hg38",
-    "mm10",
-  ],
+  "rowNarrowingKey": {
+    "filter": [],
+    "hidden": [],
+    "kept": [
+      "hg38",
+      "mm10",
+    ],
+  },
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -587,10 +599,14 @@ exports[`a focus narrows the rows and the fetch key 2`] = `
         "strict": true,
       },
     },
-    "rowFocus": [
-      "hg38",
-      "mm10",
-    ],
+    "rowNarrowing": {
+      "filter": [],
+      "hidden": [],
+      "kept": [
+        "hg38",
+        "mm10",
+      ],
+    },
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -637,7 +653,7 @@ exports[`a focus narrows the rows and the fetch key 3`] = `
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -654,7 +670,7 @@ exports[`a focus narrows the rows and the fetch key 3`] = `
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -697,10 +713,14 @@ exports[`a focused cluster run keeps the hidden row after the clade 1`] = `
     },
   ],
   "rowArrangementIsCustom": true,
-  "rowFocusKey": [
-    "hg38",
-    "panTro4",
-  ],
+  "rowNarrowingKey": {
+    "filter": [],
+    "hidden": [],
+    "kept": [
+      "hg38",
+      "panTro4",
+    ],
+  },
   "rowTree": "(panTro4,hg38);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -717,10 +737,14 @@ exports[`a focused cluster run keeps the hidden row after the clade 1`] = `
         "strict": true,
       },
     },
-    "rowFocus": [
-      "hg38",
-      "panTro4",
-    ],
+    "rowNarrowing": {
+      "filter": [],
+      "hidden": [],
+      "kept": [
+        "hg38",
+        "panTro4",
+      ],
+    },
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -767,7 +791,7 @@ exports[`a focused cluster run keeps the hidden row after the clade 2`] = `
     },
   ],
   "rowArrangementIsCustom": true,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "(panTro4,hg38);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -784,7 +808,7 @@ exports[`a focused cluster run keeps the hidden row after the clade 2`] = `
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": false,
   "treeLeaves": [
@@ -831,7 +855,7 @@ exports[`a recolor over an adapter color, in place 1`] = `
     },
   ],
   "rowArrangementIsCustom": true,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
@@ -848,7 +872,7 @@ exports[`a recolor over an adapter color, in place 1`] = `
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": false,
   "treeLeaves": undefined,
@@ -892,7 +916,7 @@ exports[`a reorder no rotation of the supplied tree produces drops it, and a res
     },
   ],
   "rowArrangementIsCustom": true,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
@@ -909,7 +933,7 @@ exports[`a reorder no rotation of the supplied tree produces drops it, and a res
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": false,
   "treeLeaves": undefined,
@@ -953,7 +977,7 @@ exports[`a reorder no rotation of the supplied tree produces drops it, and a res
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -970,7 +994,7 @@ exports[`a reorder no rotation of the supplied tree produces drops it, and a res
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -1018,7 +1042,7 @@ exports[`a reorder to a rotation keeps the supplied tree beside a relabel and a 
     },
   ],
   "rowArrangementIsCustom": true,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -1035,7 +1059,7 @@ exports[`a reorder to a rotation keeps the supplied tree beside a relabel and a 
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -1083,7 +1107,7 @@ exports[`a reorder to a rotation keeps the supplied tree beside a relabel and a 
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -1100,7 +1124,7 @@ exports[`a reorder to a rotation keeps the supplied tree beside a relabel and a 
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -1148,7 +1172,7 @@ exports[`a supplied guide tree leads the rows 1`] = `
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -1165,7 +1189,7 @@ exports[`a supplied guide tree leads the rows 1`] = `
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -1213,7 +1237,7 @@ exports[`adapter labels and colors are the rows own 1`] = `
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
@@ -1230,7 +1254,7 @@ exports[`adapter labels and colors are the rows own 1`] = `
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": false,
   "treeLeaves": undefined,
@@ -1269,7 +1293,7 @@ exports[`hiding the reference row prunes it from the rows and the tree 1`] = `
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -1286,7 +1310,7 @@ exports[`hiding the reference row prunes it from the rows and the tree 1`] = `
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -1324,10 +1348,14 @@ exports[`hiding the reference row prunes it from the rows and the tree 2`] = `
     },
   ],
   "rowArrangementIsCustom": false,
-  "rowFocusKey": [
-    "hg38",
-    "panTro4",
-  ],
+  "rowNarrowingKey": {
+    "filter": [],
+    "hidden": [],
+    "kept": [
+      "hg38",
+      "panTro4",
+    ],
+  },
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
@@ -1344,10 +1372,14 @@ exports[`hiding the reference row prunes it from the rows and the tree 2`] = `
         "strict": true,
       },
     },
-    "rowFocus": [
-      "hg38",
-      "panTro4",
-    ],
+    "rowNarrowing": {
+      "filter": [],
+      "hidden": [],
+      "kept": [
+        "hg38",
+        "panTro4",
+      ],
+    },
   },
   "treeDrawn": true,
   "treeLeaves": [
@@ -1394,7 +1426,7 @@ exports[`sort at a column orders the rows by base and drops the supplied tree 1`
     },
   ],
   "rowArrangementIsCustom": true,
-  "rowFocusKey": undefined,
+  "rowNarrowingKey": undefined,
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
@@ -1411,7 +1443,7 @@ exports[`sort at a column orders the rows by base and drops the supplied tree 1`
         "strict": true,
       },
     },
-    "rowFocus": undefined,
+    "rowNarrowing": undefined,
   },
   "treeDrawn": false,
   "treeLeaves": undefined,

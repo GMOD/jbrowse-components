@@ -1,13 +1,14 @@
 ---
 status: Accepted
-summary: "`rows.annotations` on `Rows` lists `RowAnnotation` entries, each a 12 px categorical color column beside the row labels keyed by `legend.title`; none on `name` or the `rows.color` field, and one decision over the rows drawn picks the columns, label lines and keys. Amends ADR-207"
+summary: "`rows.annotations` lists `RowAnnotation` entries, each a 12 px categorical color column beside the row labels keyed by `legend.title`; none on `name` or the `rows.color` field, and one decision over the rows drawn picks the columns, label lines and keys. Amends ADR-207"
 ---
 
 # ADR-260: Row annotations are color columns beside the row labels
 
 ## Status
 
-Accepted (2026-11-09). Amends ADR-207; builds on ADR-160 and ADR-257.
+Accepted (2026-11-09). Amends ADR-207; builds on ADR-160 and ADR-257; amended by
+[ADR-305](adr-305-a-maf-species-carries-attributes-and-a-hidden-one-leaves-the-numbers.md).
 
 ## Context
 
@@ -17,8 +18,8 @@ Each display also built its own sidebar props for the export.
 
 ## Decision
 
-- **`rows.annotations` sits on `Rows`, beside `filter`**, on displays whose rows
-  carry attributes. It names no row, so a reset and a field change keep it.
+- **`rows.annotations` sits on `RowArrangement`, beside `filter`**, so every row
+  display takes it. It names no row, so a reset and a field change keep it.
 - **Each entry** is `field`, `scale` and `legend.title`; a string is the field.
   An entry with none, or on `name`, is refused. One on the `rows.color` field
   draws nothing of its own.

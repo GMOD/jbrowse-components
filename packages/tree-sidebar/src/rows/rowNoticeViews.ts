@@ -8,9 +8,7 @@ import { rowAnnotationNotices } from '../color/rowAnnotationNotices.ts'
 import { baseRows, liveRows, present } from './baseRows.ts'
 import {
   filteredRows,
-  keptRows,
   listedNames,
-  narrowRows,
   rowFilterText,
   unmatchedKeptNames,
   unreadRowFields,
@@ -34,6 +32,7 @@ export interface RowNoticeHost<S extends Row> extends BaseRowsHost {
   rowBanding: RowBanding | undefined
   rowBand(row: S): string
   rowNarrowing: RowNarrowing
+  narrowRows(rows: S[], narrowing: RowNarrowing): S[]
   rowNarrowingShows: boolean
   rowFocus: readonly string[] | undefined
   rowsListedUpFront: boolean
@@ -115,9 +114,10 @@ export function rowNoticeViews<S extends Row>(self: RowNoticeHost<S>) {
         rows.length > 0 && self.shownRows.length === 0
           ? filteredRows(rows, narrowing.filter).length === 0
             ? 'filter'
-            : keptRows(rows, narrowing.kept, narrowing.rowAlias).length === 0
+            : self.narrowRows(rows, { ...narrowing, hidden: [], filter: [] })
+                  .length === 0
               ? 'kept'
-              : narrowRows(rows, { ...narrowing, hidden: [] }).length === 0
+              : self.narrowRows(rows, { ...narrowing, hidden: [] }).length === 0
                 ? 'keptFiltered'
                 : 'hidden'
           : undefined

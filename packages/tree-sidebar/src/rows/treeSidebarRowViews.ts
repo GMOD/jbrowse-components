@@ -1,4 +1,4 @@
-import { getConf, readConfObject } from '@jbrowse/core/configuration'
+import { getConf } from '@jbrowse/core/configuration'
 import { annotationPaletteColorAt } from '@jbrowse/core/ui/colors'
 import { capitalizeFirst } from '@jbrowse/core/util'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
@@ -58,27 +58,16 @@ import type { CategoricalScale } from '@jbrowse/core/ui/colorScale'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { SvgControlsStrip } from '@jbrowse/display-kit/renderDisplaySvg'
 import type { rowArrangementConfigSchema } from '@jbrowse/display-kit/rowArrangementConfigSchema'
-import type { rowsConfigSchema } from '@jbrowse/display-kit/rowsConfigSchema'
 import type { IModelType, ModelProperties } from '@jbrowse/mobx-state-tree'
 
 /**
  * The `rows` every display composing `TreeSidebarMixin` declares: MAF's
- * field-less `RowArrangement`, or a `Rows` adding `field`, `filter` and the
- * axis `grid` to it.
+ * field-less `RowArrangement`, or a `Rows` adding `field` and the axis `grid`
+ * to it.
  */
 export type TreeSidebarConfigModel = ConfigModelForFields<{
   rows: typeof rowArrangementConfigSchema
 }>
-
-type RowsConfigModel = ConfigModelForFields<{
-  rows: typeof rowsConfigSchema
-}>
-
-function hiddenRowsOf(
-  rows: TreeSidebarConfigModel['rows'] | RowsConfigModel['rows'],
-) {
-  return 'hidden' in rows ? readConfObject(rows, 'hidden') : []
-}
 
 /**
  * What the row config views read: a display, or a plain host carrying a
@@ -141,20 +130,19 @@ export function treeSidebarRowsConfigViews(self: TreeSidebarRowsConfigHost) {
     },
     /**
      * #getter
-     * Overridable hook: `rows.hidden`, the rows hidden by name, none where
-     * the display's `rows` declares none (MAF's).
+     * Overridable hook: `rows.hidden`, the rows hidden by name.
      */
     get rowHidden(): readonly string[] {
-      return hiddenRowsOf(self.configuration.rows)
+      return getConf(self, ['rows', 'hidden'])
     },
     /**
      * #getter
      * Overridable hook: `rows.filter`, the predicates over row attributes
-     * a row must pass to show, none where the display declares none. A
-     * display that can hide its rows answers none while they are hidden.
+     * a row must pass to show. A display that can hide its rows answers
+     * none while they are hidden.
      */
     get rowFilter(): readonly FieldPredicate[] {
-      return predicatesOf(Reflect.get(self.configuration.rows, 'filter'))
+      return predicatesOf(self.configuration.rows.filter)
     },
     /**
      * #getter
@@ -626,10 +614,15 @@ export function arrangedRowViews<S extends Row>(
     },
     /**
      * #method
-     * `rows` narrowed by `rowNarrowing`.
+     * Overridable hook: `rows` narrowed by `narrowing`, `rowNarrowing` by
+     * default. The one rule the rows shown, the tree, the notices and the
+     * arrangement drawer go through. MAF narrows by its worker's.
      */
-    narrowRows<T extends { name: string }>(rows: T[]): T[] {
-      return narrowRows(rows, this.rowNarrowing)
+    narrowRows<T extends { name: string }>(
+      rows: T[],
+      narrowing?: RowNarrowing,
+    ): T[] {
+      return narrowRows(rows, narrowing ?? this.rowNarrowing)
     },
     /**
      * #getter
@@ -669,7 +662,6 @@ export function arrangedRowViews<S extends Row>(
      * Overridable hook: `arrangedRows` narrowed to the focus, the rows a
      * clustering run clusters, and deliberately not the display's decorated
      * `drawnRows`, whose palette and band a run has no business writing back.
-     * MAF applies a focus as given on a track that discovers its species.
      */
     get shownRows(): S[] {
       return this.narrowRows(this.arrangedRows)
@@ -761,9 +753,8 @@ export function arrangedRowViews<S extends Row>(
       )
       const leaves =
         tree && narrows(narrowing)
-          ? narrowRows(
+          ? this.narrowRows(
               getLeafNames(tree).map(name => rows.get(name) ?? { name }),
-              narrowing,
             ).map(leaf => leaf.name)
           : undefined
       return tree && leaves

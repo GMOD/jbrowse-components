@@ -208,7 +208,7 @@ export default function stateModelFactory(
            * #volatile
            * The worker's authoritative row set, in tree (leaf) order.
            * `arrangedRows` arranges and colors it by `rows`, and `drawnRows`
-           * narrows that by the focus.
+           * narrows that by `rowNarrowing`.
            */
           reportedRows: [],
           /**
@@ -331,13 +331,13 @@ export default function stateModelFactory(
         /**
          * #getter
          * What the summary RPC reads beyond its regions and byte budget: the
-         * adapter and the focus it filters records by. The detail fetch's
+         * adapter and the narrowing it filters records by. The detail fetch's
          * other settings never reach it.
          */
         get summaryReadArgs() {
           return {
             adapterConfig: self.adapterConfig,
-            rowFocus: self.rowFocusKey,
+            rowNarrowing: self.rowNarrowingKey,
           }
         },
         /**
@@ -629,13 +629,13 @@ export default function stateModelFactory(
         /**
          * #method
          * The fetch inputs both tiers send through `rpcArgs` and cache under.
-         * The focus is a row set since the worker ships only those genomes; the
-         * row order is not, since the client places the rows. No
+         * The narrowing is one since the worker ships only the genomes it
+         * leaves; the row order is not, since the client places the rows. No
          * fetch-derived state belongs here (`singleFetchPerRegion.test.ts`).
          */
         rpcProps() {
           return {
-            rowFocus: self.rowFocusKey,
+            rowNarrowing: self.rowNarrowingKey,
             interbaseIndicators: self.interbaseIndicatorRule,
           }
         },

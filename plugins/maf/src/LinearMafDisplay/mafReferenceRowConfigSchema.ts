@@ -22,7 +22,8 @@ export const mafReferenceRowConfigSchema = ConfigurationSchema(
     show: {
       type: 'boolean',
       defaultValue: true,
-      description: 'draw the reference species as a separate row',
+      description:
+        'draw the reference species as a separate row; false only stops drawing it, where naming it in rows.hidden also drops it from the coverage and conservation numbers',
     },
   },
   { closed: true, plot: true },

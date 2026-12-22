@@ -403,7 +403,7 @@ describe('rows.colors tints a row over the adapter color', () => {
   })
 })
 
-// The rows agree with what the worker ships for the focus (`visibleSamples`),
+// The rows agree with what the worker ships for the focus (`visibleRowTest`),
 // which no longer falls back to every species.
 describe('a focus naming no current species', () => {
   function focused(samplesCanonical: boolean) {
@@ -424,7 +424,7 @@ describe('a focus naming no current species', () => {
   it('shows no row on a track that lists its species, and names the miss', () => {
     const display = focused(true)
     expect(rowNames(display)).toEqual([])
-    expect(display.rowFocusKey).toEqual(['rn6'])
+    expect(display.rowNarrowingKey?.kept).toEqual(['rn6'])
     expect(display.liveNotices).toEqual([
       'rows.kept names no row (rn6), so no row shows',
     ])
@@ -436,7 +436,7 @@ describe('a focus naming no current species', () => {
   it('shows no row on a track that discovers its species, naming none', () => {
     const display = focused(false)
     expect(rowNames(display)).toEqual([])
-    expect(display.rowFocusKey).toEqual(['rn6'])
+    expect(display.rowNarrowingKey?.kept).toEqual(['rn6'])
     expect(display.liveNotices).toEqual([
       'rows.kept names no row here, so no row shows',
     ])
@@ -458,7 +458,7 @@ describe('a focus naming no current species', () => {
 })
 
 // The worker ships a row when the focus names it or the sample it copies
-// (`isRowVisible`), so a focus on a copy alone leaves its sample's row out.
+// (`visibleRowTest`), so a focus on a copy alone leaves its sample's row out.
 describe('a focus naming a copy row', () => {
   it.each([true, false])('draws the rows the worker ships (listed: %s)', l => {
     const { display } = createMafTestEnvironment({
@@ -472,6 +472,41 @@ describe('a focus naming a copy row', () => {
     expect(rowNames(display)).toEqual(['hg38~2', 'mm10'])
   })
 
+  it('naming a copy no block here holds shows no row, and says so', () => {
+    const { display } = createMafTestEnvironment({
+      displayConfig: { rows: { kept: ['hg38~9'] } },
+    }).createDisplay()
+    display.setSamples({
+      samples: ['hg38', 'hg38~2', 'mm10'].map(sample),
+      treeNewick: undefined,
+      samplesCanonical: true,
+    })
+    expect(rowNames(display)).toEqual([])
+    expect(display.liveNotices).toEqual([
+      'rows.kept names no row here, so no row shows',
+    ])
+  })
+
+  it('narrows under another narrowing by the same rule, as the drawer asks', () => {
+    const { display } = createMafTestEnvironment({
+      displayConfig: { rows: { kept: ['hg38~2'], hidden: ['hg38~2'] } },
+    }).createDisplay()
+    display.setSamples({
+      samples: ['hg38', 'hg38~2', 'mm10'].map(sample),
+      treeNewick: undefined,
+      samplesCanonical: true,
+    })
+    expect(rowNames(display)).toEqual([])
+    expect(
+      display
+        .narrowRows(display.arrangedRows, {
+          ...display.rowNarrowing,
+          hidden: [],
+        })
+        .map(row => row.name),
+    ).toEqual(['hg38~2'])
+  })
+
   it('a focus on the sample keeps its copies', () => {
     const { display } = createMafTestEnvironment({
       displayConfig: { rows: { kept: ['hg38'] } },
@@ -482,6 +517,53 @@ describe('a focus naming a copy row', () => {
       samplesCanonical: true,
     })
     expect(rowNames(display)).toEqual(['hg38', 'hg38~2'])
+  })
+})
+
+describe('rows.filter and rows.hidden narrow the species by the worker rule', () => {
+  function cladeDisplay(rows: Record<string, unknown>) {
+    const { display } = createMafTestEnvironment({
+      displayConfig: { rows },
+    }).createDisplay()
+    display.setSamples({
+      samples: [
+        { ...sample('hg38'), clade: 'Primates' },
+        { ...sample('hg38~2'), clade: 'Primates' },
+        { ...sample('panTro4'), clade: 'Primates' },
+        { ...sample('mm10'), clade: 'Glires' },
+      ],
+      treeNewick: TREE,
+      samplesCanonical: true,
+    })
+    return display
+  }
+
+  it('a filter leaves the rows whose attribute passes, and says so', () => {
+    const display = cladeDisplay({
+      filter: [{ field: 'clade', noneOf: ['Glires'] }],
+    })
+    expect(rowNames(display)).toEqual(['hg38', 'hg38~2', 'panTro4'])
+    expect(display.rowNarrowingHint?.text).toBe('Showing 3 of 4 rows')
+    expect(display.liveNotices).toEqual([])
+  })
+
+  it('a filtered or hidden species is pruned from the tree, which still draws', () => {
+    const display = cladeDisplay({})
+    display.setRowHidden(['hg38'])
+    expect(rowNames(display)).toEqual(['panTro4', 'mm10'])
+    expect(display.hierarchy).toBeDefined()
+    display.setRowFilter([{ field: 'clade', equal: 'Primates' }])
+    expect(rowNames(display)).toEqual(['panTro4'])
+    display.showAllRows()
+    expect(rowNames(display)).toEqual(['hg38', 'hg38~2', 'panTro4', 'mm10'])
+  })
+
+  it('a filter on an attribute no species has names it', () => {
+    const display = cladeDisplay({ filter: [{ field: 'order', equal: 'x' }] })
+    expect(rowNames(display)).toEqual([])
+    expect(display.liveNotices).toEqual([
+      'rows.filter tests "order", which no row carries, so it filters out every row',
+    ])
   })
 })
 
