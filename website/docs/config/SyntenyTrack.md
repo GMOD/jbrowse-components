@@ -83,7 +83,7 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | Key | On load |
 | --- | --- |
 | `rpcDriverName` | ignored |
-| `textSearching` | moved into a current slot |
-| `textSearchAdapter` | moved into a current slot |
-| `textSearchIndexingAttributes` | moved into a current slot |
+| `textSearching` | moved to `textSearch` |
+| `textSearchAdapter` | moved to `textSearch.adapter` |
+| `textSearchIndexingAttributes` | moved to `textSearch.attributes` |
 | `trackIds` | ignored |

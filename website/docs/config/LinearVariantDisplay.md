@@ -146,22 +146,22 @@ An older config may still write these. Each loads without an error, and `jbrowse
 <!-- prettier-ignore -->
 | Key | On load |
 | --- | --- |
-| `maxFeatureScreenDensity` | moved into a current slot |
+| `maxFeatureScreenDensity` | moved to `records.maxFeatureScreenDensity` |
 | `maxDisplayedBpPerPx` | ignored |
-| `mouseover` | moved into a current slot |
-| `jexlFilters` | moved into a current slot |
-| `renderer` | moved into a current slot |
-| `displayMode` | moved into a current slot |
-| `featureHeight` | moved into a current slot |
-| `showLabels` | moved into a current slot |
-| `showDescriptions` | moved into a current slot |
-| `color1` | moved into a current slot |
+| `mouseover` | moved to `records.tooltip.field` |
+| `jexlFilters` | moved to `filter` |
+| `renderer` | moved to `encoding.color.value` |
+| `displayMode` | moved to `records.collapsed`, `records.compactness` |
+| `featureHeight` | moved to `records.mark.height` |
+| `showLabels` | moved to `records.labels.name.show` |
+| `showDescriptions` | moved to `records.labels.description.show` |
+| `color1` | moved to `encoding.color.value` |
 | `maxHeight` | ignored |
-| `renderingMode` | moved into a current slot |
-| `showSidebarLabels` | moved into a current slot |
-| `showTree` | moved into a current slot |
-| `showReferenceAlleles` | moved into a current slot |
-| `colorBy` | moved into a current slot |
+| `renderingMode` | moved to `rows.field` |
+| `showSidebarLabels` | moved to `rows.axis.labels` |
+| `showTree` | moved to `rows.axis.tree` |
+| `showReferenceAlleles` | moved to `genotypes.reference.show` |
+| `colorBy` | moved to `rows.color` |
 | `autoscale` | ignored |
 | `minScore` | ignored |
 | `maxScore` | ignored |
@@ -169,4 +169,4 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `inverted` | ignored |
 | `numStdDev` | ignored |
 | `minimalTicks` | ignored |
-| `minorAlleleFrequencyFilter` | moved into a current slot |
+| `minorAlleleFrequencyFilter` | moved to `filter` |

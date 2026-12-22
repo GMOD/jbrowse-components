@@ -12,9 +12,13 @@ the root config as `configuration.preferences`. Each user's runtime
 overrides, kept in localStorage, sit over these defaults at app scope, and
 the session's `getPreference` reads the result.
 
+## Related links
+
+- **Used by:** [JBrowseConfiguration](../jbrowseconfiguration), as `configuration.preferences`
+
 ## Config slots
 
-Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

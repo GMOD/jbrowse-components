@@ -22,6 +22,7 @@ qualities or basecaller tags, goes without.
 
 ## Related links
 
+- **Used by:** [LinearAlignmentsDisplay](../linearalignmentsdisplay), as `pileup`
 - **Base config:** [Pileup](../pileup)
 
 ## Config slots

@@ -26,9 +26,13 @@ pale strand tint.
 }
 ```
 
+## Related links
+
+- **Used by:** [LinearAlignmentsDisplay](../linearalignmentsdisplay), as `pileup.bases.encoding.color`
+
 ## Config slots
 
-A setting written to it replaces it whole: a member left out returns to its default. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A setting written to it replaces it whole: a member left out returns to its default. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

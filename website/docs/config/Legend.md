@@ -19,12 +19,20 @@ session forgets.
 
 ## Related links
 
+- **Used by:** [LinearBasicDisplay](../linearbasicdisplay), as `legend`
+- **Used by:** [LinearMafDisplay](../linearmafdisplay), as `legend`
+- **Used by:** [LinearManhattanDisplay](../linearmanhattandisplay), as `legend`
+- **Used by:** [LinearMarkDisplay](../linearmarkdisplay), as `legend`
+- **Used by:** [LinearMultiRowFeatureDisplay](../linearmultirowfeaturedisplay), as `legend`
+- **Used by:** [LinearVariantDisplay](../linearvariantdisplay), as `legend`
+- **Used by:** [LinearWiggleDisplay](../linearwiggledisplay), as `legend`
+- **Used by:** [MultiWaySyntenyDisplay](../multiwaysyntenydisplay), as `legend`
 - **Extended by:** [FigureLegend](../figurelegend)
 - **Extended by:** [HiddenLegend](../hiddenlegend)
 
 ## Config slots
 
-A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

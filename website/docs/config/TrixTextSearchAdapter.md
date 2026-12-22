@@ -30,7 +30,7 @@ config's one assembly.
 
 ## Config slots
 
-`TrixTextSearchAdapter` has no `uri` [shorthand](/docs/config_guides/file_types#the-uri-shorthand) — give it the location slots below. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |
@@ -46,8 +46,8 @@ An older config may still write these. Each loads without an error, and `jbrowse
 <!-- prettier-ignore -->
 | Key | On load |
 | --- | --- |
-| `ixFilePath` | moved into a current slot |
-| `ixxFilePath` | moved into a current slot |
+| `ixFilePath` | moved to `ixLocation` |
+| `ixxFilePath` | moved to `ixxLocation` |
 | `textSearchAdapterId` | ignored |
 | `metaFilePath` | ignored |
 | `tracks` | ignored |

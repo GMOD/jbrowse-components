@@ -411,6 +411,84 @@ export interface DisplayLinkContext {
   // reverse of each config's `baseConfiguration:` — the concrete configs that
   // inherit a base's slots (see relatedConfigsLines)
   extendedBy: Map<string, string[]>
+  usedBy: Map<string, SlotUse[]>
+}
+
+// A slot of `config` whose value is another page's schema, by its path there
+export interface SlotUse {
+  config: ConfigWithHeader
+  path: string
+}
+
+// Reverse the slot tables' schema links: a setting's page -> each config a
+// reader writes it in, by the path from that config (`rows.sites` on
+// LinearVariantDisplay), through any settings between the two. A base schema is
+// named only where no writable config holds the setting.
+export function usedByMap(
+  configs: ConfigWithHeader[],
+  index: ConfigIndex,
+  isBase: (config: ConfigWithHeader) => boolean,
+) {
+  const holders = new Map<string, SlotUse[]>()
+  for (const config of configs) {
+    const seen = new Set<string>()
+    for (const { slots } of [config, ...collectBaseConfigs(config, index)]) {
+      for (const { name, schemaPage } of filterUnseenByName(seen, slots)) {
+        if (schemaPage) {
+          // a union's rows are prefixed with the member type they belong to
+          const path = config.header.union
+            ? name.split('.').slice(1).join('.')
+            : name
+          holders.set(schemaPage.name, [
+            ...(holders.get(schemaPage.name) ?? []),
+            { config, path },
+          ])
+        }
+      }
+    }
+  }
+  const usesOf = (name: string, chain: string[]): SlotUse[] =>
+    (holders.get(name) ?? []).flatMap(use => {
+      const holder = use.config.header.name
+      return chain.includes(holder)
+        ? []
+        : holders.has(holder) && !configManifest()[holder]
+          ? usesOf(holder, [...chain, holder]).map(({ config, path }) => ({
+              config,
+              path: `${path}.${use.path}`,
+            }))
+          : [use]
+    })
+  return new Map(
+    [...holders.keys()].map(name => {
+      const uses = usesOf(name, [name])
+      const writable = uses.filter(({ config }) => !isBase(config))
+      return [name, writable.length ? writable : uses] as const
+    }),
+  )
+}
+
+// The uses as one entry per config, both sorted, since the scan's order is not
+// stable across installs
+export function usesByConfig(uses: SlotUse[] = []) {
+  const byName = new Map<
+    string,
+    { config: ConfigWithHeader; paths: Set<string> }
+  >()
+  for (const { config, path } of uses) {
+    const { name } = config.header
+    const at = byName.get(name) ?? { config, paths: new Set<string>() }
+    byName.set(name, at)
+    at.paths.add(path)
+  }
+  return [...byName.values()]
+    .map(({ config, paths }) => ({
+      config,
+      paths: [...paths].sort((a, b) => a.localeCompare(b, 'en')),
+    }))
+    .sort((a, b) =>
+      a.config.header.name.localeCompare(b.config.header.name, 'en'),
+    )
 }
 
 // Reverse the base-config graph: base name -> the configs deriving from it.
@@ -486,7 +564,8 @@ function relatedConfigLines(
 //   each display's Adapter line;
 // - the concrete configs inheriting a base schema's slots. A reader arriving
 //   at `BaseLinearDisplay#slot-fetchsizelimit` has the slot's meaning but no
-//   type to set it on; these are the pages whose own example shows the shape.
+//   type to set it on; these are the pages whose own example shows the shape;
+// - for a setting, the configs it is written in, by its path there.
 function relatedConfigsLines(
   { name, trackType }: ConfigHeader,
   links: DisplayLinkContext,
@@ -515,6 +594,12 @@ function relatedConfigsLines(
       usedIn ? links.displayTypesByTrack.get(usedIn) : undefined,
       links,
     ),
+    ...usesByConfig(links.usedBy.get(name)).map(({ config, paths }) =>
+      relatedLine(
+        'Used by',
+        `${configLink(config)}, as ${paths.map(p => `\`${p}\``).join(', ')}`,
+      ),
+    ),
     ...relatedConfigLines('Extended by', links.extendedBy.get(name), links),
   ]
 }
@@ -525,7 +610,10 @@ function relatedConfigsLines(
 // links), or an authored #example. Extended by others with neither is a base.
 // This is what keeps `"type": "BaseLinearDisplay"` — the one string a reader
 // arriving from a `#slot-` link would copy — out of the slot table.
-export function isBaseSchema(header: ConfigHeader, links: DisplayLinkContext) {
+export function isBaseSchema(
+  header: ConfigHeader,
+  links: Pick<DisplayLinkContext, 'extendedBy' | 'displayToTrackType'>,
+) {
   return (
     links.extendedBy.has(header.name) &&
     !links.displayToTrackType.has(header.name) &&
@@ -664,9 +752,12 @@ export function renderConfig(
           header.union
             ? unionNesting(header.name, slots)
             : slotNesting(header.name, category, isBase, links),
-          shorthandLine(header.name, category, isBase),
+          isNamedType(header.name, category, links) &&
+            shorthandLine(header.name, category, isBase),
           writesLine(writesSchemaByConfig.get(header.name) ?? header.name),
-          `Slot types (\`fileLocation\`, \`frozen\`, ...) are explained in the [config slot types reference](${SLOT_TYPES_GUIDE}). Slots a base configuration contributes are listed here too, so this table is the whole surface.`,
+          `Slot types (\`fileLocation\`, \`frozen\`, ...) are explained in the [config slot types reference](${SLOT_TYPES_GUIDE}).`,
+          pageSlotGroups(header.name, slots, bases).some(g => g.from) &&
+            'Slots a base configuration contributes are listed here too, so this table is the whole surface.',
         ]
           .filter(Boolean)
           .join(' '),
@@ -759,7 +850,11 @@ export function renderConfig(
 // `jbrowse validate` reads: each one either moves into a current slot on load
 // or is read by nothing.
 function retiredKeysSection(name: string) {
-  const { legacyKeys = [], droppedKeys = [] } = configManifest()[name] ?? {}
+  const {
+    legacyKeys = [],
+    droppedKeys = [],
+    movedKeys = {},
+  } = configManifest()[name] ?? {}
   const dropped = new Set(droppedKeys)
   return legacyKeys.length
     ? section(
@@ -769,7 +864,7 @@ function retiredKeysSection(name: string) {
           ['Key', 'On load'],
           legacyKeys.map(
             key =>
-              `| \`${key}\` | ${dropped.has(key) ? 'ignored' : 'moved into a current slot'} |`,
+              `| \`${key}\` | ${dropped.has(key) ? 'ignored' : `moved to ${movedKeys[key]?.map(p => `\`${p}\``).join(', ') ?? 'a current slot'}`} |`,
           ),
         ),
       )

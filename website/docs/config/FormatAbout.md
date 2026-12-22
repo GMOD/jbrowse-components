@@ -35,9 +35,25 @@ dialog shows the track's configuration and no feature:
 }
 ```
 
+## Related links
+
+- **Used by:** [AlignmentsTrack](../alignmentstrack), as `formatAbout`
+- **Used by:** [FeatureTrack](../featuretrack), as `formatAbout`
+- **Used by:** [GCContentTrack](../gccontenttrack), as `formatAbout`
+- **Used by:** [GWASTrack](../gwastrack), as `formatAbout`
+- **Used by:** [HicTrack](../hictrack), as `formatAbout`
+- **Used by:** [JBrowseConfiguration](../jbrowseconfiguration), as `configuration.formatAbout`
+- **Used by:** [LDTrack](../ldtrack), as `formatAbout`
+- **Used by:** [MafTrack](../maftrack), as `formatAbout`
+- **Used by:** [MultiQuantitativeTrack](../multiquantitativetrack), as `formatAbout`
+- **Used by:** [QuantitativeTrack](../quantitativetrack), as `formatAbout`
+- **Used by:** [ReferenceSequenceTrack](../referencesequencetrack), as `formatAbout`
+- **Used by:** [SyntenyTrack](../syntenytrack), as `formatAbout`
+- **Used by:** [VariantTrack](../varianttrack), as `formatAbout`
+
 ## Config slots
 
-A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

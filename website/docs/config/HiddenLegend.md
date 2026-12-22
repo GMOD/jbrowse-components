@@ -11,11 +11,13 @@ The `legend` of a display whose key is off until asked for, the reads' fill.
 
 ## Related links
 
+- **Used by:** [LGVSyntenyDisplay](../lgvsyntenydisplay), as `legend`
+- **Used by:** [LinearAlignmentsDisplay](../linearalignmentsdisplay), as `legend`
 - **Base config:** [Legend](../legend)
 
 ## Config slots
 
-A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

@@ -53,7 +53,7 @@ Named BED columns past `name`/`score`/`strand` (`itemRgb`, `thickStart`, ...) ar
 
 ## Config slots
 
-Adapter slots go inside the track's `adapter`: `"adapter": { "type": "BedAdapter", ... }`. It also accepts the [shorthand](/docs/config_guides/file_types#the-uri-shorthand) keys `uri`, `baseUri` in place of writing a location slot out. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+Adapter slots go inside the track's `adapter`: `"adapter": { "type": "BedAdapter", ... }`. It also accepts the [shorthand](/docs/config_guides/file_types#the-uri-shorthand) keys `uri`, `baseUri` in place of writing a location slot out. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |
@@ -75,6 +75,6 @@ An older config may still write these. Each loads without an error, and `jbrowse
 <!-- prettier-ignore -->
 | Key | On load |
 | --- | --- |
-| `colRef` | moved into a current slot |
-| `colStart` | moved into a current slot |
-| `colEnd` | moved into a current slot |
+| `colRef` | moved to `refNameColumn` |
+| `colStart` | moved to `startColumn` |
+| `colEnd` | moved to `endColumn` |

@@ -11,9 +11,13 @@ Sets the hierarchical track selector's starting sort order, and which
 categories show as folders or start collapsed. Found on the root config as
 `configuration.hierarchical`.
 
+## Related links
+
+- **Used by:** [JBrowseConfiguration](../jbrowseconfiguration), as `configuration.hierarchical`
+
 ## Config slots
 
-Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

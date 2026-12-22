@@ -15,6 +15,7 @@ import {
   relatedTrackType,
   slotTypeText,
   unionNesting,
+  usesByConfig,
 } from './generateConfigDocs.ts'
 
 import type { ConfigWithHeader } from './configTypes.ts'
@@ -66,6 +67,7 @@ export function renderAgentConfig(
   const trackType = relatedTrackType(header.name, links)
   const adapters = trackType ? (links.adaptersByTrack.get(trackType) ?? []) : []
   const displays = links.displayTypesByTrack.get(header.name) ?? []
+  const uses = usesByConfig(links.usedBy.get(header.name))
   const shorthand =
     category === 'Adapter' && !isBase
       ? (shorthandKeysByAdapter()[header.name]?.shorthandKeys ?? [])
@@ -89,6 +91,8 @@ export function renderAgentConfig(
           category !== 'Adapter' &&
           `Adapters: ${adapters.join(', ')}.`,
         displays.length > 0 && `Displays: ${displays.join(', ')}.`,
+        uses.length > 0 &&
+          `Used by: ${uses.map(u => `${u.config.header.name} (${u.paths.join(', ')})`).join('; ')}.`,
         links.modelNames.has(header.name) &&
           `Runtime API: docs topic "model:${header.name}".`,
         ...header.gotchas.map(g => `Note: ${firstParagraph(g, 600)}`),

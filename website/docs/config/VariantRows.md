@@ -24,6 +24,7 @@ The variant display's `rows`: one per sample, or with `field:
 
 ## Related links
 
+- **Used by:** [LinearVariantDisplay](../linearvariantdisplay), as `rows`
 - **Base config:** [RowsWithStep](../rowswithstep)
 
 ## Config slots

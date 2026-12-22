@@ -1050,6 +1050,71 @@ function elements(group, getType) {
   )
 }
 
+const viewTypes = elements('view', n => pm.getViewType(n))
+const migration = migrationRows({
+  groups: {
+    adapters: elements('adapter', n => pm.getAdapterType(n)),
+    tracks: elements('track', n => pm.getTrackType(n)),
+    displays: elements('display', n => pm.getDisplayType(n)),
+    textSearchAdapters: elements('text search adapter', n =>
+      pm.getTextSearchAdapterType(n),
+    ),
+    connections: elements('connection', n => pm.getConnectionType(n)),
+    internetAccounts: elements('internet account', n =>
+      pm.getInternetAccountType(n),
+    ),
+    configuration: [
+      {
+        name: 'configuration',
+        configSchema: configModel.properties.configuration,
+      },
+    ],
+  },
+  views: viewTypes,
+  manifest,
+  metadataOf: getConfigurationSchemaMetadata,
+  liftRetiredSpellings,
+  preProcessorOf: stateModel => {
+    const model = modelOf(stateModel)
+    return model && (snap => model.applySnapshotPreProcessor(snap))
+  },
+  syntenyDisplayKeys: LIFTED_DISPLAY_KEYS,
+  syntenyViewKeys: LIFTED_VIEW_KEYS,
+  migrateSession: session => migrateSessionSnapshot(session, pm),
+  everyDisplaySessionKeys: manifest.migratedDisplayKeys['*'],
+  candidates: LEGACY_CANDIDATES,
+})
+
+// Where each legacy key lands, for the config pages and \`jbrowse validate\`: a
+// lift onto a slot the schema does not declare lands nowhere. A key only a
+// retired display type wrote is its successor's, which \`on\` names.
+for (const [group, types] of Object.entries(manifest)) {
+  for (const [name, entry] of Object.entries(types)) {
+    const moved = {}
+    for (const key of entry.legacyKeys ?? []) {
+      const rows = migration.rows.filter(
+        r =>
+          r.group === group &&
+          r.key === key &&
+          r.kind === 'key' &&
+          !r.session &&
+          (r.on ? r.on === name : r.owners.includes(name)),
+      )
+      const lands = [...new Set(rows.flatMap(r => r.lands))].sort()
+      if (!entry.droppedKeys?.includes(key)) {
+        if (lands.length) {
+          moved[key] = lands
+        } else if (rows.length) {
+          entry.droppedKeys = [...(entry.droppedKeys ?? []), key]
+        }
+      }
+    }
+    if (Object.keys(moved).length) {
+      entry.movedKeys = moved
+    }
+  }
+}
+
 const schema = buildConfigJsonSchema({
   schemaId: __SCHEMA_ID__,
   version: __VERSION__,
@@ -1119,7 +1184,6 @@ const plotSettings = elements('display', n => pm.getDisplayType(n)).flatMap(
   },
 )
 
-const viewTypes = elements('view', n => pm.getViewType(n))
 const viewNameOfModel = new Map(viewTypes.map(v => [modelOf(v.stateModel), v.name]))
 const displayTable = {
   tracks: Object.fromEntries(
@@ -1227,40 +1291,6 @@ if (displayTableMismatches.length) {
     \`The display table disagrees with the app:\\n  \${displayTableMismatches.join('\\n  ')}\`,
   )
 }
-
-const migration = migrationRows({
-  groups: {
-    adapters: elements('adapter', n => pm.getAdapterType(n)),
-    tracks: elements('track', n => pm.getTrackType(n)),
-    displays: elements('display', n => pm.getDisplayType(n)),
-    textSearchAdapters: elements('text search adapter', n =>
-      pm.getTextSearchAdapterType(n),
-    ),
-    connections: elements('connection', n => pm.getConnectionType(n)),
-    internetAccounts: elements('internet account', n =>
-      pm.getInternetAccountType(n),
-    ),
-    configuration: [
-      {
-        name: 'configuration',
-        configSchema: configModel.properties.configuration,
-      },
-    ],
-  },
-  views: viewTypes,
-  manifest,
-  metadataOf: getConfigurationSchemaMetadata,
-  liftRetiredSpellings,
-  preProcessorOf: stateModel => {
-    const model = modelOf(stateModel)
-    return model && (snap => model.applySnapshotPreProcessor(snap))
-  },
-  syntenyDisplayKeys: LIFTED_DISPLAY_KEYS,
-  syntenyViewKeys: LIFTED_VIEW_KEYS,
-  migrateSession: session => migrateSessionSnapshot(session, pm),
-  everyDisplaySessionKeys: manifest.migratedDisplayKeys['*'],
-  candidates: LEGACY_CANDIDATES,
-})
 
 console.log(
   JSON.stringify({

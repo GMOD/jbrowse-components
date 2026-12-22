@@ -125,9 +125,13 @@ there is no separate "id" field on an assembly: the "name" is the id,
 usually a short machine-readable string like hg38. For a longer
 human-readable label, set the "displayName" config slot instead
 
+## Related links
+
+- **Used by:** [JBrowseRootConfig](../jbrowserootconfig), as `assemblies`
+
 ## Config slots
 
-Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

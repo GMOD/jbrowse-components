@@ -12158,7 +12158,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         },
         "jexlFilters": {
           "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },
@@ -14548,7 +14548,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         },
         "jexlFilters": {
           "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
         "ldMetric": {
           "deprecated": true,
@@ -15479,7 +15479,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         },
         "jexlFilters": {
           "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
         "displayCrossHatches": {
           "deprecated": true,
@@ -16405,7 +16405,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         },
         "jexlFilters": {
           "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },

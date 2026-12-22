@@ -29,6 +29,8 @@ a `facet` bands the rows by and `rows.color` colors them by.
 
 ## Related links
 
+- **Used by:** [LinearManhattanDisplay](../linearmanhattandisplay), as `rows`
+- **Used by:** [LinearMarkDisplay](../linearmarkdisplay), as `rows`
 - **Extended by:** [MultiRowRows](../multirowrows)
 - **Base config:** [RowsWithStep](../rowswithstep)
 

@@ -24,6 +24,14 @@ selects exactly those rows.
 
 ## Related links
 
+- **Used by:** [LinearManhattanDisplay](../linearmanhattandisplay), as `rows.filter`
+- **Used by:** [LinearMarkDisplay](../linearmarkdisplay), as `rows.filter`
+- **Used by:** [LinearMultiRowFeatureDisplay](../linearmultirowfeaturedisplay), as `rows.filter`
+- **Used by:** [LinearVariantDisplay](../linearvariantdisplay), as `rows.filter`
+- **Used by:** [LinearWiggleDisplay](../linearwiggledisplay), as `rows.filter`
+- **Used by:** [Rows](../rows), as `filter`
+- **Used by:** [RowsWithStep](../rowswithstep), as `filter`
+- **Used by:** [WiggleRows](../wigglerows), as `filter`
 - **Base config:** [FieldPredicate](../fieldpredicate)
 
 ## Config slots

@@ -23,7 +23,10 @@ export function tableCell(text: string | undefined) {
     .trim()
 }
 
-// Prose that keeps its paragraph breaks inside a cell. A cell is one line of
+// The line break before a list item
+const LIST_ITEM = /\n(?=[^\S\n]*(?:[-*]|\d+\.) )/
+
+// Prose that keeps its paragraph and list breaks inside a cell. A cell is one line of
 // markdown, so a blank line isn't available — `<br><br>` is what a multi-
 // paragraph slot description renders as, and a fence becomes a `<pre>`. A `<`
 // outside a code span is text: `multiz<N>way` would otherwise open an `<n>`
@@ -32,7 +35,13 @@ export function proseCell(text: string | undefined) {
   return cellBlocks(text ?? '', part =>
     part
       .split(/\n\s*\n/)
-      .map(p => escapeProseAngles(tableCell(p)))
+      .map(p =>
+        p
+          .split(LIST_ITEM)
+          .map(item => escapeProseAngles(tableCell(item)))
+          .filter(Boolean)
+          .join('<br>'),
+      )
       .filter(Boolean)
       .join('<br><br>'),
   )

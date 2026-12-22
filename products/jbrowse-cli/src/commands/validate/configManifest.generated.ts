@@ -21,7 +21,12 @@ export const configManifest: ConfigManifest = {
       "shorthandKeys": [
         "uri",
         "baseUri"
-      ]
+      ],
+      "movedKeys": {
+        "cytobandsLocation": [
+          "cytobandLocation"
+        ]
+      }
     },
     "CramAdapter": {
       "slots": [
@@ -237,7 +242,18 @@ export const configManifest: ConfigManifest = {
       "shorthandKeys": [
         "uri",
         "baseUri"
-      ]
+      ],
+      "movedKeys": {
+        "colRef": [
+          "refNameColumn"
+        ],
+        "colStart": [
+          "startColumn"
+        ],
+        "colEnd": [
+          "endColumn"
+        ]
+      }
     },
     "BedpeAdapter": {
       "slots": [
@@ -491,7 +507,12 @@ export const configManifest: ConfigManifest = {
       "shorthandKeys": [
         "uri",
         "baseUri"
-      ]
+      ],
+      "movedKeys": {
+        "useUcscNameOverride": [
+          "useNameOverride"
+        ]
+      }
     },
     "GtfAdapter": {
       "slots": [
@@ -1186,7 +1207,15 @@ export const configManifest: ConfigManifest = {
       "capabilities": [
         "readsReference",
         "computesFromReference"
-      ]
+      ],
+      "movedKeys": {
+        "windowSize": [
+          "window"
+        ],
+        "windowDelta": [
+          "step"
+        ]
+      }
     },
     "BgzipMafAdapter": {
       "slots": [
@@ -1275,7 +1304,12 @@ export const configManifest: ConfigManifest = {
         "uri",
         "baseUri",
         "tree"
-      ]
+      ],
+      "movedKeys": {
+        "nhLocation": [
+          "treeLocation"
+        ]
+      }
     },
     "BigMafAdapter": {
       "slots": [
@@ -1317,7 +1351,12 @@ export const configManifest: ConfigManifest = {
         "uri",
         "baseUri",
         "tree"
-      ]
+      ],
+      "movedKeys": {
+        "nhLocation": [
+          "treeLocation"
+        ]
+      }
     },
     "MafTabixAdapter": {
       "slots": [
@@ -1381,7 +1420,15 @@ export const configManifest: ConfigManifest = {
         "baseUri",
         "csi",
         "tree"
-      ]
+      ],
+      "movedKeys": {
+        "nhLocation": [
+          "treeLocation"
+        ],
+        "refAssemblyName": [
+          "refSample"
+        ]
+      }
     },
     "HicAdapter": {
       "slots": [
@@ -1962,7 +2009,18 @@ export const configManifest: ConfigManifest = {
         "LinearManhattanDisplay",
         "LinearMarkDisplay",
         "LinearMultiRowFeatureDisplay"
-      ]
+      ],
+      "movedKeys": {
+        "textSearching": [
+          "textSearch"
+        ],
+        "textSearchAdapter": [
+          "textSearch.adapter"
+        ],
+        "textSearchIndexingAttributes": [
+          "textSearch.attributes"
+        ]
+      }
     },
     "AlignmentsTrack": {
       "slots": [
@@ -2090,7 +2148,18 @@ export const configManifest: ConfigManifest = {
       "displayTypes": [
         "LinearAlignmentsDisplay",
         "LinearMarkDisplay"
-      ]
+      ],
+      "movedKeys": {
+        "textSearching": [
+          "textSearch"
+        ],
+        "textSearchAdapter": [
+          "textSearch.adapter"
+        ],
+        "textSearchIndexingAttributes": [
+          "textSearch.attributes"
+        ]
+      }
     },
     "ReferenceSequenceTrack": {
       "slots": [
@@ -2288,7 +2357,18 @@ export const configManifest: ConfigManifest = {
         "ChordVariantDisplay",
         "LinearVariantDisplay",
         "LinearMarkDisplay"
-      ]
+      ],
+      "movedKeys": {
+        "textSearching": [
+          "textSearch"
+        ],
+        "textSearchAdapter": [
+          "textSearch.adapter"
+        ],
+        "textSearchIndexingAttributes": [
+          "textSearch.attributes"
+        ]
+      }
     },
     "LDTrack": {
       "slots": [
@@ -2415,7 +2495,18 @@ export const configManifest: ConfigManifest = {
       ],
       "displayTypes": [
         "LDTrackDisplay"
-      ]
+      ],
+      "movedKeys": {
+        "textSearching": [
+          "textSearch"
+        ],
+        "textSearchAdapter": [
+          "textSearch.adapter"
+        ],
+        "textSearchIndexingAttributes": [
+          "textSearch.attributes"
+        ]
+      }
     },
     "QuantitativeTrack": {
       "slots": [
@@ -2543,7 +2634,18 @@ export const configManifest: ConfigManifest = {
       "displayTypes": [
         "LinearWiggleDisplay",
         "LinearMarkDisplay"
-      ]
+      ],
+      "movedKeys": {
+        "textSearching": [
+          "textSearch"
+        ],
+        "textSearchAdapter": [
+          "textSearch.adapter"
+        ],
+        "textSearchIndexingAttributes": [
+          "textSearch.attributes"
+        ]
+      }
     },
     "MultiQuantitativeTrack": {
       "slots": [
@@ -2671,7 +2773,18 @@ export const configManifest: ConfigManifest = {
       "displayTypes": [
         "LinearWiggleDisplay",
         "LinearMarkDisplay"
-      ]
+      ],
+      "movedKeys": {
+        "textSearching": [
+          "textSearch"
+        ],
+        "textSearchAdapter": [
+          "textSearch.adapter"
+        ],
+        "textSearchIndexingAttributes": [
+          "textSearch.attributes"
+        ]
+      }
     },
     "GCContentTrack": {
       "slots": [
@@ -2798,7 +2911,18 @@ export const configManifest: ConfigManifest = {
       ],
       "displayTypes": [
         "LinearWiggleDisplay"
-      ]
+      ],
+      "movedKeys": {
+        "textSearching": [
+          "textSearch"
+        ],
+        "textSearchAdapter": [
+          "textSearch.adapter"
+        ],
+        "textSearchIndexingAttributes": [
+          "textSearch.attributes"
+        ]
+      }
     },
     "MafTrack": {
       "slots": [
@@ -2926,7 +3050,18 @@ export const configManifest: ConfigManifest = {
       "displayTypes": [
         "LinearMafDisplay",
         "LinearMarkDisplay"
-      ]
+      ],
+      "movedKeys": {
+        "textSearching": [
+          "textSearch"
+        ],
+        "textSearchAdapter": [
+          "textSearch.adapter"
+        ],
+        "textSearchIndexingAttributes": [
+          "textSearch.attributes"
+        ]
+      }
     },
     "HicTrack": {
       "slots": [
@@ -3053,7 +3188,18 @@ export const configManifest: ConfigManifest = {
       ],
       "displayTypes": [
         "LinearHicDisplay"
-      ]
+      ],
+      "movedKeys": {
+        "textSearching": [
+          "textSearch"
+        ],
+        "textSearchAdapter": [
+          "textSearch.adapter"
+        ],
+        "textSearchIndexingAttributes": [
+          "textSearch.attributes"
+        ]
+      }
     },
     "SyntenyTrack": {
       "slots": [
@@ -3187,7 +3333,18 @@ export const configManifest: ConfigManifest = {
         "LGVSyntenyDisplay",
         "MultiWaySyntenyDisplay",
         "LinearMarkDisplay"
-      ]
+      ],
+      "movedKeys": {
+        "textSearching": [
+          "textSearch"
+        ],
+        "textSearchAdapter": [
+          "textSearch.adapter"
+        ],
+        "textSearchIndexingAttributes": [
+          "textSearch.attributes"
+        ]
+      }
     },
     "GWASTrack": {
       "slots": [
@@ -3314,7 +3471,18 @@ export const configManifest: ConfigManifest = {
       ],
       "displayTypes": [
         "LinearManhattanDisplay"
-      ]
+      ],
+      "movedKeys": {
+        "textSearching": [
+          "textSearch"
+        ],
+        "textSearchAdapter": [
+          "textSearch.adapter"
+        ],
+        "textSearchIndexingAttributes": [
+          "textSearch.attributes"
+        ]
+      }
     }
   },
   "displays": {
@@ -3801,7 +3969,54 @@ export const configManifest: ConfigManifest = {
         "hiddenFeatureIds",
         "expandedGeneIds",
         "featureHighlights"
-      ]
+      ],
+      "movedKeys": {
+        "mouseover": [
+          "tooltip.field"
+        ],
+        "jexlFilters": [
+          "filter"
+        ],
+        "color1": [
+          "encoding.color.value"
+        ],
+        "color3": [
+          "utrs.encoding.color.value"
+        ],
+        "featureHeight": [
+          "mark.height"
+        ],
+        "displayMode": [
+          "collapsed",
+          "compactness"
+        ],
+        "transcriptTypes": [
+          "transcripts.types"
+        ],
+        "geneGlyphMode": [
+          "transcripts.mode"
+        ],
+        "containerTypes": [
+          "containers.types"
+        ],
+        "showLabels": [
+          "labels.name.show"
+        ],
+        "showDescriptions": [
+          "labels.description.show"
+        ],
+        "displayDirectionalChevrons": [
+          "chevrons.show"
+        ],
+        "subfeatureLabels": [
+          "labels.subfeatures.placement",
+          "labels.subfeatures.show"
+        ],
+        "renderer": [
+          "encoding.color.value",
+          "utrs.encoding.color.value"
+        ]
+      }
     },
     "LinearAlignmentsDisplay": {
       "slots": [
@@ -4792,7 +5007,60 @@ export const configManifest: ConfigManifest = {
         "type",
         "parkedColors",
         "configuration"
-      ]
+      ],
+      "movedKeys": {
+        "mouseover": [
+          "tooltip.field"
+        ],
+        "colorBy": [
+          "encoding.color.field",
+          "pileup.bases.encoding.color.field",
+          "pileup.bases.show"
+        ],
+        "pileupDisplay": [
+          "pileup.mark.height",
+          "pileup.maxLayoutHeight"
+        ],
+        "snpCoverageDisplay": [
+          "coverage.encoding.y.scale.domainMin",
+          "coverage.height"
+        ],
+        "scaleType": [
+          "coverage.encoding.y.scale.type"
+        ],
+        "autoscale": [
+          "coverage.encoding.y.scale.fenceQuantile"
+        ],
+        "minScore": [
+          "coverage.encoding.y.scale.domainMin"
+        ],
+        "maxScore": [
+          "coverage.encoding.y.scale.domainMax"
+        ],
+        "lineWidth": [
+          "readConnections.encoding.strokeWidth.value"
+        ],
+        "featureHeight": [
+          "pileup.mark.height"
+        ],
+        "maxHeight": [
+          "pileup.maxLayoutHeight"
+        ],
+        "hideMismatches": [
+          "pileup.mismatches.show"
+        ],
+        "mismatchAlpha": [
+          "pileup.mismatches.encoding.opacity.field",
+          "pileup.mismatches.encoding.opacity.value"
+        ],
+        "renderers": [
+          "pileup.mark.height",
+          "pileup.maxLayoutHeight",
+          "pileup.mismatches.encoding.opacity.field",
+          "pileup.mismatches.encoding.opacity.value",
+          "pileup.mismatches.show"
+        ]
+      }
     },
     "ChordVariantDisplay": {
       "slots": [
@@ -4951,7 +5219,15 @@ export const configManifest: ConfigManifest = {
         "type",
         "parkedColors",
         "configuration"
-      ]
+      ],
+      "movedKeys": {
+        "strokeColor": [
+          "encoding.color.value"
+        ],
+        "renderer": [
+          "encoding.color.value"
+        ]
+      }
     },
     "ChordSyntenyDisplay": {
       "slots": [
@@ -5884,7 +6160,58 @@ export const configManifest: ConfigManifest = {
         "type",
         "parkedColors",
         "configuration"
-      ]
+      ],
+      "movedKeys": {
+        "mouseover": [
+          "tooltip.field"
+        ],
+        "colorBy": [
+          "encoding.color.field"
+        ],
+        "pileupDisplay": [
+          "pileup.mark.height",
+          "pileup.maxLayoutHeight"
+        ],
+        "snpCoverageDisplay": [
+          "coverage.encoding.y.scale.domainMin",
+          "coverage.height"
+        ],
+        "scaleType": [
+          "coverage.encoding.y.scale.type"
+        ],
+        "autoscale": [
+          "coverage.encoding.y.scale.fenceQuantile"
+        ],
+        "minScore": [
+          "coverage.encoding.y.scale.domainMin"
+        ],
+        "maxScore": [
+          "coverage.encoding.y.scale.domainMax"
+        ],
+        "lineWidth": [
+          "readConnections.encoding.strokeWidth.value"
+        ],
+        "featureHeight": [
+          "pileup.mark.height"
+        ],
+        "maxHeight": [
+          "pileup.maxLayoutHeight"
+        ],
+        "hideMismatches": [
+          "pileup.mismatches.show"
+        ],
+        "mismatchAlpha": [
+          "pileup.mismatches.encoding.opacity.field",
+          "pileup.mismatches.encoding.opacity.value"
+        ],
+        "renderers": [
+          "pileup.mark.height",
+          "pileup.maxLayoutHeight",
+          "pileup.mismatches.encoding.opacity.field",
+          "pileup.mismatches.encoding.opacity.value",
+          "pileup.mismatches.show"
+        ]
+      }
     },
     "MultiWaySyntenyDisplay": {
       "slots": [
@@ -7014,7 +7341,8 @@ export const configManifest: ConfigManifest = {
         "maxFeatureScreenDensity",
         "maxDisplayedBpPerPx",
         "fetchSizeLimit",
-        "mouseover"
+        "mouseover",
+        "jexlFilters"
       ],
       "misnamed": {
         "lanes": [
@@ -7861,7 +8189,55 @@ export const configManifest: ConfigManifest = {
         "sortRowsBy",
         "configuration",
         "featureHighlights"
-      ]
+      ],
+      "movedKeys": {
+        "maxFeatureScreenDensity": [
+          "records.maxFeatureScreenDensity"
+        ],
+        "mouseover": [
+          "records.tooltip.field"
+        ],
+        "jexlFilters": [
+          "filter"
+        ],
+        "renderer": [
+          "encoding.color.value"
+        ],
+        "displayMode": [
+          "records.collapsed",
+          "records.compactness"
+        ],
+        "featureHeight": [
+          "records.mark.height"
+        ],
+        "showLabels": [
+          "records.labels.name.show"
+        ],
+        "showDescriptions": [
+          "records.labels.description.show"
+        ],
+        "color1": [
+          "encoding.color.value"
+        ],
+        "renderingMode": [
+          "rows.field"
+        ],
+        "showSidebarLabels": [
+          "rows.axis.labels"
+        ],
+        "showTree": [
+          "rows.axis.tree"
+        ],
+        "showReferenceAlleles": [
+          "genotypes.reference.show"
+        ],
+        "colorBy": [
+          "rows.color"
+        ],
+        "minorAlleleFrequencyFilter": [
+          "filter"
+        ]
+      }
     },
     "LDTrackDisplay": {
       "slots": [
@@ -8083,7 +8459,8 @@ export const configManifest: ConfigManifest = {
         "minorAlleleFrequencyFilter",
         "lengthCutoffFilter",
         "hweFilterThreshold",
-        "callRateFilter"
+        "callRateFilter",
+        "jexlFilters"
       ],
       "stateModelProps": [
         "id",
@@ -8092,7 +8469,27 @@ export const configManifest: ConfigManifest = {
         "configuration",
         "indexSnp",
         "indexSnpId"
-      ]
+      ],
+      "movedKeys": {
+        "ldMetric": [
+          "encoding.color.field"
+        ],
+        "showLegend": [
+          "legend.show"
+        ],
+        "lineZoneHeight": [
+          "connectors.height"
+        ],
+        "fitToHeight": [
+          "heightMode"
+        ],
+        "useGenomicPositions": [
+          "variantLayout"
+        ],
+        "showLabels": [
+          "labels.name.show"
+        ]
+      }
     },
     "LinearWiggleDisplay": {
       "slots": [
@@ -8651,7 +9048,8 @@ export const configManifest: ConfigManifest = {
         "mouseover",
         "minimalTicks",
         "numStdDev",
-        "inverted"
+        "inverted",
+        "jexlFilters"
       ],
       "misnamed": {
         "rowColor": [
@@ -8673,7 +9071,34 @@ export const configManifest: ConfigManifest = {
         "clusterRegion",
         "sortRowsBy",
         "configuration"
-      ]
+      ],
+      "movedKeys": {
+        "displayCrossHatches": [
+          "encoding.y.axis.grid"
+        ],
+        "scaleType": [
+          "encoding.y.scale.type"
+        ],
+        "autoscale": [
+          "encoding.y.scale.fenceQuantile"
+        ],
+        "minScore": [
+          "encoding.y.scale.domainMin"
+        ],
+        "maxScore": [
+          "encoding.y.scale.domainMax"
+        ],
+        "renderers": [
+          "encoding.color.value",
+          "encoding.y.field",
+          "mark.extent"
+        ],
+        "defaultRendering": [
+          "mark.interpolate",
+          "mark.type",
+          "rows.field"
+        ]
+      }
     },
     "LinearMafDisplay": {
       "slots": [
@@ -9344,7 +9769,8 @@ export const configManifest: ConfigManifest = {
         "maxFeatureScreenDensity",
         "maxDisplayedBpPerPx",
         "fetchSizeLimit",
-        "mouseover"
+        "mouseover",
+        "jexlFilters"
       ],
       "misnamed": {
         "rowColor": [
@@ -9589,7 +10015,12 @@ export const configManifest: ConfigManifest = {
         "type",
         "parkedColors",
         "configuration"
-      ]
+      ],
+      "movedKeys": {
+        "jexlFilters": [
+          "filter"
+        ]
+      }
     },
     "LinearManhattanDisplay": {
       "slots": [
@@ -10694,7 +11125,12 @@ export const configManifest: ConfigManifest = {
         "configuration",
         "hiddenCategories",
         "indexSnp"
-      ]
+      ],
+      "movedKeys": {
+        "jexlFilters": [
+          "filter"
+        ]
+      }
     },
     "LinearMarkDisplay": {
       "slots": [
@@ -11798,7 +12234,12 @@ export const configManifest: ConfigManifest = {
         "sortRowsBy",
         "configuration",
         "hiddenCategories"
-      ]
+      ],
+      "movedKeys": {
+        "jexlFilters": [
+          "filter"
+        ]
+      }
     },
     "LinearMultiRowFeatureDisplay": {
       "slots": [
@@ -12901,7 +13342,12 @@ export const configManifest: ConfigManifest = {
         "configuration",
         "hiddenCategories",
         "parkedColors"
-      ]
+      ],
+      "movedKeys": {
+        "jexlFilters": [
+          "filter"
+        ]
+      }
     }
   },
   "textSearchAdapters": {
@@ -12987,7 +13433,15 @@ export const configManifest: ConfigManifest = {
       "shorthandKeys": [
         "uri",
         "baseUri"
-      ]
+      ],
+      "movedKeys": {
+        "ixFilePath": [
+          "ixLocation"
+        ],
+        "ixxFilePath": [
+          "ixxLocation"
+        ]
+      }
     }
   },
   "connections": {

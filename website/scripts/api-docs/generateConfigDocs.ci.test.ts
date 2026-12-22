@@ -23,11 +23,13 @@ import {
   slotRecord,
   slotRow,
   sourceTypedSlots,
+  usedByMap,
+  usesByConfig,
 } from './generateConfigDocs.ts'
 import { pageDescription } from './markdown.ts'
 
 import type { ManifestSlot, TypedManifestEntry } from './configManifest.ts'
-import type { Config } from './configTypes.ts'
+import type { Config, ConfigWithHeader } from './configTypes.ts'
 
 // The rule assertManifestSlotsAreDocumented applies to one runtime slot. Each
 // exemption here is a shape that is absent from a page by design; getting one
@@ -1136,4 +1138,85 @@ test("a #config block's own #example naming a schema does not make it sit on one
       buildEnumConstantIndex([]),
     )
   }).toThrow(/not a schema/)
+})
+
+describe('the configs a setting is written in', () => {
+  const config = (
+    name: string,
+    held: Record<string, string>,
+    header: Partial<ConfigWithHeader['header']> = {},
+  ): ConfigWithHeader => ({
+    header: {
+      name,
+      docs: '',
+      examples: [],
+      gotchas: [],
+      id: name.toLowerCase(),
+      ...header,
+    },
+    slots: Object.entries(held).map(([slotName, page]) => ({
+      name: slotName,
+      docs: '',
+      examples: [],
+      code: '',
+      schemaPage: { name: page, id: page.toLowerCase(), list: false },
+    })),
+    filename: `${name}.ts`,
+  })
+
+  function uses(configs: ConfigWithHeader[], name: string, bases = ['']) {
+    const index = {
+      byDeclId: new Map<string, ConfigWithHeader>(),
+      byName: new Map(configs.map(c => [c.header.name, c])),
+    }
+    const used = usedByMap(configs, index, c => bases.includes(c.header.name))
+    return usesByConfig(used.get(name)).map(
+      u => `${u.config.header.name} ${u.paths.join(' ')}`,
+    )
+  }
+
+  test('are reached through the settings between, sorted', () => {
+    expect(
+      uses(
+        [
+          config('Zed', { rows: 'Rows' }),
+          config('Alpha', { rows: 'Rows', 'labels.site': 'Site' }),
+          config('Rows', { sites: 'Site' }),
+          config('Site', {}),
+        ],
+        'Site',
+      ),
+    ).toEqual(['Alpha labels.site rows.sites', 'Zed rows.sites'])
+  })
+
+  test('a setting holding itself ends the walk', () => {
+    expect(
+      uses(
+        [config('Top', { facet: 'Facet' }), config('Facet', { sub: 'Facet' })],
+        'Facet',
+      ),
+    ).toEqual(['Top facet'])
+  })
+
+  test("a union's member type is no part of the path", () => {
+    expect(
+      uses(
+        [
+          config('Top', { transform: 'Step' }),
+          config('Step', { 'aggregate.ops': 'Op' }, { union: true }),
+          config('Op', {}),
+        ],
+        'Op',
+      ),
+    ).toEqual(['Top transform.ops'])
+  })
+
+  test('a base schema is named only where nothing else holds it', () => {
+    const configs = [
+      config('Base', { mark: 'Mark', pileup: 'Pileup' }),
+      config('Top', { mark: 'Mark' }),
+    ]
+    expect(uses(configs, 'Mark', ['Base'])).toEqual(['Top mark'])
+    expect(uses(configs, 'Pileup', ['Base'])).toEqual(['Base pileup'])
+  })
 })

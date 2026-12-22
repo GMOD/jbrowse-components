@@ -17,6 +17,7 @@ import {
   renderConfig,
   sourceTypedSlots,
   stripNameTautology,
+  usedByMap,
 } from './generateConfigDocs.ts'
 import { assertUniquePages, headerGaps } from './util.ts'
 
@@ -72,13 +73,17 @@ export function writeConfigDocs(
     })),
   )
   const extendedBy = extendedByMap(withHeader, index)
-  const links: DisplayLinkContext = {
+  const context = {
     displayTypesByTrack,
     displayToTrackType,
     adaptersByTrack: adaptersByTrackType(withHeader),
     byName,
     modelNames,
     extendedBy,
+  }
+  const links: DisplayLinkContext = {
+    ...context,
+    usedBy: usedByMap(withHeader, index, c => isBaseSchema(c.header, context)),
   }
   const agentPages: Record<string, { category: string; text: string }> = {}
   for (const cfg of withHeader) {

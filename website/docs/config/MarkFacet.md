@@ -27,6 +27,9 @@ is.
 
 ## Related links
 
+- **Used by:** [LinearManhattanDisplay](../linearmanhattandisplay), as `facet`
+- **Used by:** [LinearMarkDisplay](../linearmarkdisplay), as `facet`
+- **Used by:** [LinearMultiRowFeatureDisplay](../linearmultirowfeaturedisplay), as `facet`
 - **Base config:** [SectionFacet](../sectionfacet)
 
 ## Config slots

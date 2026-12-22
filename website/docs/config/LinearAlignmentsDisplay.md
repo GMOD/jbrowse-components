@@ -147,27 +147,27 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | --- | --- |
 | `maxFeatureScreenDensity` | ignored |
 | `maxDisplayedBpPerPx` | ignored |
-| `mouseover` | moved into a current slot |
+| `mouseover` | moved to `tooltip.field` |
 | `jexlFilters` | ignored |
-| `colorBy` | moved into a current slot |
-| `pileupDisplay` | moved into a current slot |
-| `snpCoverageDisplay` | moved into a current slot |
+| `colorBy` | moved to `encoding.color.field`, `pileup.bases.encoding.color.field`, `pileup.bases.show` |
+| `pileupDisplay` | moved to `pileup.mark.height`, `pileup.maxLayoutHeight` |
+| `snpCoverageDisplay` | moved to `coverage.encoding.y.scale.domainMin`, `coverage.height` |
 | `defaultRendering` | ignored |
 | `colorScheme` | ignored |
-| `scaleType` | moved into a current slot |
-| `autoscale` | moved into a current slot |
-| `minScore` | moved into a current slot |
-| `maxScore` | moved into a current slot |
+| `scaleType` | moved to `coverage.encoding.y.scale.type` |
+| `autoscale` | moved to `coverage.encoding.y.scale.fenceQuantile` |
+| `minScore` | moved to `coverage.encoding.y.scale.domainMin` |
+| `maxScore` | moved to `coverage.encoding.y.scale.domainMax` |
 | `numStdDev` | ignored |
 | `inverted` | ignored |
 | `multiTicks` | ignored |
 | `jitter` | ignored |
-| `lineWidth` | moved into a current slot |
-| `featureHeight` | moved into a current slot |
-| `maxHeight` | moved into a current slot |
+| `lineWidth` | moved to `readConnections.encoding.strokeWidth.value` |
+| `featureHeight` | moved to `pileup.mark.height` |
+| `maxHeight` | moved to `pileup.maxLayoutHeight` |
 | `hideSmallIndels` | ignored |
-| `hideMismatches` | moved into a current slot |
-| `mismatchAlpha` | moved into a current slot |
+| `hideMismatches` | moved to `pileup.mismatches.show` |
+| `mismatchAlpha` | moved to `pileup.mismatches.encoding.opacity.field`, `pileup.mismatches.encoding.opacity.value` |
 | `hideLargeIndels` | ignored |
 | `minSubfeatureWidth` | ignored |
-| `renderers` | moved into a current slot |
+| `renderers` | moved to `pileup.mark.height`, `pileup.maxLayoutHeight`, `pileup.mismatches.encoding.opacity.field`, `pileup.mismatches.encoding.opacity.value`, `pileup.mismatches.show` |

@@ -20,6 +20,7 @@ with small ones.
 
 ## Related links
 
+- **Used by:** [LGVSyntenyDisplay](../lgvsyntenydisplay), as `sort`
 - **Base config:** [AlignmentsSort](../alignmentssort)
 
 ## Config slots

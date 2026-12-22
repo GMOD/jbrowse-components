@@ -11800,7 +11800,7 @@
         },
         "jexlFilters": {
           "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },
@@ -14108,7 +14108,7 @@
         },
         "jexlFilters": {
           "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
         "ldMetric": {
           "deprecated": true,
@@ -15002,7 +15002,7 @@
         },
         "jexlFilters": {
           "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
         "displayCrossHatches": {
           "deprecated": true,
@@ -15905,7 +15905,7 @@
         },
         "jexlFilters": {
           "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },

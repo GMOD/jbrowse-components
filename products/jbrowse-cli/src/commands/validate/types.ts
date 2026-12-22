@@ -99,6 +99,8 @@ export interface TypeEntry {
   legacyKeys?: string[]
   /** The legacy keys whose value is read by nothing, and lands in no slot. */
   droppedKeys?: string[]
+  /** The slot paths each other legacy key's value lands in. */
+  movedKeys?: Record<string, string[]>
   /**
    * Per enum slot, values the current enum no longer spells but that this
    * schema's preProcessSnapshot still rewrites (`showLabels: false`). A config

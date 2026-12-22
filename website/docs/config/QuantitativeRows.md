@@ -33,6 +33,7 @@ object's, and they name subtracks under every field, so a write changing
 
 ## Related links
 
+- **Used by:** [LinearWiggleDisplay](../linearwiggledisplay), as `rows`
 - **Extended by:** [WiggleRows](../wigglerows)
 - **Base config:** [Rows](../rows)
 

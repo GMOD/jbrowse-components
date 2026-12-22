@@ -55,7 +55,7 @@ hovered chord darkens it and a selected one takes the theme's highlight:
 
 ## Config slots
 
-Display slots go on a display entry: `"displays": [{ "type": "ChordVariantDisplay", ... }]`, or in the track's [`displayDefaults`](/docs/config_guides/tracks#configuring-displays), which routes each setting to every display of the track whose slot takes it. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+Display slots go on a display entry: `"displays": [{ "type": "ChordVariantDisplay", ... }]`, or in the track's [`displayDefaults`](/docs/config_guides/tracks#configuring-displays), which routes each setting to every display of the track whose slot takes it. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |
@@ -73,7 +73,7 @@ An older config may still write these. Each loads without an error, and `jbrowse
 <!-- prettier-ignore -->
 | Key | On load |
 | --- | --- |
-| `strokeColor` | moved into a current slot |
+| `strokeColor` | moved to `encoding.color.value` |
 | `strokeColorSelected` | ignored |
 | `strokeColorHover` | ignored |
-| `renderer` | moved into a current slot |
+| `renderer` | moved to `encoding.color.value` |

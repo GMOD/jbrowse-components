@@ -55,7 +55,7 @@ GC skew in fixed 10 kb windows every 1 kb:
 
 ## Config slots
 
-Adapter slots go inside the track's `adapter`: `"adapter": { "type": "GCContentAdapter", ... }`. `GCContentAdapter` has no `uri` [shorthand](/docs/config_guides/file_types#the-uri-shorthand) — give it the location slots below. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+Adapter slots go inside the track's `adapter`: `"adapter": { "type": "GCContentAdapter", ... }`. `GCContentAdapter` has no `uri` [shorthand](/docs/config_guides/file_types#the-uri-shorthand) — give it the location slots below. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |
@@ -72,5 +72,5 @@ An older config may still write these. Each loads without an error, and `jbrowse
 <!-- prettier-ignore -->
 | Key | On load |
 | --- | --- |
-| `windowSize` | moved into a current slot |
-| `windowDelta` | moved into a current slot |
+| `windowSize` | moved to `window` |
+| `windowDelta` | moved to `step` |

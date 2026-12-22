@@ -109,21 +109,21 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | Key | On load |
 | --- | --- |
 | `maxDisplayedBpPerPx` | ignored |
-| `mouseover` | moved into a current slot |
-| `jexlFilters` | moved into a current slot |
-| `color1` | moved into a current slot |
+| `mouseover` | moved to `tooltip.field` |
+| `jexlFilters` | moved to `filter` |
+| `color1` | moved to `encoding.color.value` |
 | `color2` | ignored |
-| `color3` | moved into a current slot |
-| `featureHeight` | moved into a current slot |
-| `displayMode` | moved into a current slot |
-| `transcriptTypes` | moved into a current slot |
-| `geneGlyphMode` | moved into a current slot |
-| `containerTypes` | moved into a current slot |
-| `showLabels` | moved into a current slot |
-| `showDescriptions` | moved into a current slot |
-| `displayDirectionalChevrons` | moved into a current slot |
-| `subfeatureLabels` | moved into a current slot |
+| `color3` | moved to `utrs.encoding.color.value` |
+| `featureHeight` | moved to `mark.height` |
+| `displayMode` | moved to `collapsed`, `compactness` |
+| `transcriptTypes` | moved to `transcripts.types` |
+| `geneGlyphMode` | moved to `transcripts.mode` |
+| `containerTypes` | moved to `containers.types` |
+| `showLabels` | moved to `labels.name.show` |
+| `showDescriptions` | moved to `labels.description.show` |
+| `displayDirectionalChevrons` | moved to `chevrons.show` |
+| `subfeatureLabels` | moved to `labels.subfeatures.placement`, `labels.subfeatures.show` |
 | `outline` | ignored |
 | `maxHeight` | ignored |
 | `impliedUTRs` | ignored |
-| `renderer` | moved into a current slot |
+| `renderer` | moved to `encoding.color.value`, `utrs.encoding.color.value` |

@@ -122,6 +122,7 @@ function warnSlots(
     slots: SlotEntry[]
     legacyKeys?: string[]
     droppedKeys?: string[]
+    movedKeys?: Record<string, string[]>
     legacyValues?: Record<string, unknown[]>
   },
   where: string,
@@ -149,7 +150,7 @@ function warnSlots(
         `${where}.${key}`,
         entry.droppedKeys?.includes(key)
           ? `"${key}" is a legacy key that is never read. ${key === 'sequenceAdapter' ? `${SEQUENCE_FROM_ASSEMBLY}. ` : ''}The config loads, and the key can be deleted`
-          : `"${key}" is a legacy key that a migration rewrites into current slots — the config loads, but check the settings inside it landed`,
+          : `"${key}" is a legacy key that a migration rewrites into ${entry.movedKeys?.[key]?.map(p => `"${p}"`).join(', ') ?? 'current slots'} — the config loads, but check the settings inside it landed`,
       )
     }
   }

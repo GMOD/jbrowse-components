@@ -18,9 +18,13 @@ and reaches 0, since a strip draws no axis to show a cut-off bar.
 { encoding: { y: { scale: { domainMin: 0, domainMax: 1 } } } }
 ```
 
+## Related links
+
+- **Used by:** [MultiWaySyntenyDisplay](../multiwaysyntenydisplay), as `laneTracks.encoding`
+
 ## Config slots
 
-A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

@@ -18,6 +18,14 @@ carries across the plot: here a hairline between adjacent rows.
 
 ## Related links
 
+- **Used by:** [LinearManhattanDisplay](../linearmanhattandisplay), as `rows.axis`
+- **Used by:** [LinearMarkDisplay](../linearmarkdisplay), as `rows.axis`
+- **Used by:** [LinearMultiRowFeatureDisplay](../linearmultirowfeaturedisplay), as `rows.axis`
+- **Used by:** [LinearVariantDisplay](../linearvariantdisplay), as `rows.axis`
+- **Used by:** [LinearWiggleDisplay](../linearwiggledisplay), as `rows.axis`
+- **Used by:** [Rows](../rows), as `axis`
+- **Used by:** [RowsWithStep](../rowswithstep), as `axis`
+- **Used by:** [WiggleRows](../wigglerows), as `axis`
 - **Base config:** [RowAxis](../rowaxis)
 
 ## Config slots

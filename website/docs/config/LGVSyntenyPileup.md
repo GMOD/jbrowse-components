@@ -21,6 +21,7 @@ where a section is a read category and the stack is the information.
 
 ## Related links
 
+- **Used by:** [LGVSyntenyDisplay](../lgvsyntenydisplay), as `pileup`
 - **Base config:** [Pileup](../pileup)
 
 ## Config slots

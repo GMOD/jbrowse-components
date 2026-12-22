@@ -76,6 +76,10 @@ A copy-number heatmap, white at two copies, blue losses and red gains:
 }
 ```
 
+## Related links
+
+- **Used by:** [LinearWiggleDisplay](../linearwiggledisplay), as `encoding.color`
+
 ## Preset fields
 
 A `field` named here paints through its own scale while `scale.type` is unset, and `range` and `names` index its levels in order while `domain` is unwritten. `score` is threshold.
@@ -87,7 +91,7 @@ A `field` named here paints through its own scale while `scale.type` is unset, a
 
 ## Config slots
 
-A setting written to it replaces it whole: a member left out returns to its default. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A setting written to it replaces it whole: a member left out returns to its default. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

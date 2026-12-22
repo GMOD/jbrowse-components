@@ -24,9 +24,15 @@ A BEDPE-like file whose second end sits in separate columns:
 }
 ```
 
+## Related links
+
+- **Used by:** [LinearManhattanDisplay](../linearmanhattandisplay), as `marks.encoding.x2`
+- **Used by:** [LinearMarkDisplay](../linearmarkdisplay), as `marks.encoding.x2`
+- **Used by:** [LinearMultiRowFeatureDisplay](../linearmultirowfeaturedisplay), as `marks.encoding.x2`
+
 ## Config slots
 
-A setting written to it replaces it whole: a member left out returns to its default. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A setting written to it replaces it whole: a member left out returns to its default. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

@@ -18,6 +18,7 @@ The LGVSyntenyDisplay's `coverage` setting: the
 
 ## Related links
 
+- **Used by:** [LGVSyntenyDisplay](../lgvsyntenydisplay), as `coverage`
 - **Base config:** [CoverageBand](../coverageband)
 
 ## Config slots

@@ -78,9 +78,15 @@ transform: [
 ]
 ```
 
+## Related links
+
+- **Used by:** [LinearManhattanDisplay](../linearmanhattandisplay), as `facet.transform`, `marks.transform`, `transform`
+- **Used by:** [LinearMarkDisplay](../linearmarkdisplay), as `facet.transform`, `marks.transform`, `transform`
+- **Used by:** [LinearMultiRowFeatureDisplay](../linearmultirowfeaturedisplay), as `facet.transform`, `marks.transform`, `transform`
+
 ## Config slots
 
-A MarkTransform is one of the types its rows begin with, named by its `type`, and takes only that type's rows: `filter.expr` is written `{ "type": "filter", "expr": ... }`, and a key belonging to another type is refused where the config is read. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A MarkTransform is one of the types its rows begin with, named by its `type`, and takes only that type's rows: `filter.expr` is written `{ "type": "filter", "expr": ... }`, and a key belonging to another type is refused where the config is read. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

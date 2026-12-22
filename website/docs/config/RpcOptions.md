@@ -10,9 +10,13 @@ Auto-generated from the config schema in the source. See the [config guide](/doc
 Chooses whether data fetching runs on the main thread or in web workers, and
 how many workers to start. Found on the root config as `configuration.rpc`.
 
+## Related links
+
+- **Used by:** [JBrowseConfiguration](../jbrowseconfiguration), as `configuration.rpc`
+
 ## Config slots
 
-A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

@@ -33,6 +33,7 @@ display starts on:
 
 ## Related links
 
+- **Used by:** [LinearWiggleDisplay](../linearwiggledisplay), as `encoding.y`
 - **Base config:** [YChannel](../ychannel)
 
 ## Config slots

@@ -39,6 +39,8 @@ interface ManifestEntry {
   stateModelProps?: string[]
   legacyKeys?: string[]
   droppedKeys?: string[]
+  // the slot paths each other legacy key lands in
+  movedKeys?: Record<string, string[]>
 }
 type ManifestCategories = Record<string, Record<string, ManifestEntry>>
 export type TypedManifestEntry = ManifestEntry & { category: string }

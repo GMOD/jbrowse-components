@@ -18,9 +18,15 @@ while the genes alone have room.
 { type: 'LinearBasicDisplay', labels: { name: 'gene_name' } }
 ```
 
+## Related links
+
+- **Used by:** [LinearBasicDisplay](../linearbasicdisplay), as `labels.name`
+- **Used by:** [LinearVariantDisplay](../linearvariantdisplay), as `records.labels.name`
+- **Used by:** [MultiWaySyntenyDisplay](../multiwaysyntenydisplay), as `labels.name`
+
 ## Config slots
 
-A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

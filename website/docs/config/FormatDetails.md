@@ -36,9 +36,24 @@ is turned into a link for you, so no `<a>` markup is needed:
 }
 ```
 
+## Related links
+
+- **Used by:** [AlignmentsTrack](../alignmentstrack), as `formatDetails`
+- **Used by:** [FeatureTrack](../featuretrack), as `formatDetails`
+- **Used by:** [GCContentTrack](../gccontenttrack), as `formatDetails`
+- **Used by:** [GWASTrack](../gwastrack), as `formatDetails`
+- **Used by:** [HicTrack](../hictrack), as `formatDetails`
+- **Used by:** [JBrowseConfiguration](../jbrowseconfiguration), as `configuration.formatDetails`
+- **Used by:** [LDTrack](../ldtrack), as `formatDetails`
+- **Used by:** [MafTrack](../maftrack), as `formatDetails`
+- **Used by:** [MultiQuantitativeTrack](../multiquantitativetrack), as `formatDetails`
+- **Used by:** [QuantitativeTrack](../quantitativetrack), as `formatDetails`
+- **Used by:** [SyntenyTrack](../syntenytrack), as `formatDetails`
+- **Used by:** [VariantTrack](../varianttrack), as `formatDetails`
+
 ## Config slots
 
-A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

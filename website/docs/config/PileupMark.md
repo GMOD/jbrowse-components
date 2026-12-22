@@ -15,9 +15,14 @@ The pileup's `mark`, the bar each read draws as: its `height`.
 { type: 'LinearAlignmentsDisplay', pileup: { mark: { height: 3 } } }
 ```
 
+## Related links
+
+- **Used by:** [LGVSyntenyDisplay](../lgvsyntenydisplay), as `pileup.mark`
+- **Used by:** [LinearAlignmentsDisplay](../linearalignmentsdisplay), as `pileup.mark`
+
 ## Config slots
 
-A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+A setting written to it names members one by one: a member left out stays as it is, and `null` resets one. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

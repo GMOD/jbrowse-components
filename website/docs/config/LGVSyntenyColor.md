@@ -22,6 +22,7 @@ alignments channel's, for read pairs, which a synteny block is not.
 
 ## Related links
 
+- **Used by:** [LGVSyntenyDisplay](../lgvsyntenydisplay), as `encoding.color`
 - **Base config:** [AlignmentsColor](../alignmentscolor)
 
 ## Preset fields

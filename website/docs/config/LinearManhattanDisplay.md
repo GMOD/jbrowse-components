@@ -156,4 +156,4 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `maxFeatureScreenDensity` | ignored |
 | `maxDisplayedBpPerPx` | ignored |
 | `mouseover` | ignored |
-| `jexlFilters` | moved into a current slot |
+| `jexlFilters` | moved to `filter` |

@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { configManifest } from './configManifest.generated.ts'
 import { validateConfig } from './validateConfig.ts'
 
 // A config with nothing wrong with it, cloned and broken per-test. Uses the
@@ -206,6 +207,14 @@ describe('validateConfig', () => {
     ])
   })
 
+  it('says a key lifted onto a slot its display lacks is never read', () => {
+    const { displays } = configManifest
+    expect(displays.LinearWiggleDisplay?.droppedKeys).toContain('jexlFilters')
+    expect(displays.LinearBasicDisplay?.movedKeys?.jexlFilters).toEqual([
+      'filter',
+    ])
+  })
+
   it('says a legacy key nothing reads can be deleted, not that it was rewritten', () => {
     const config = baseConfig()
     // @ts-expect-error a slot every track declared in v4
@@ -248,11 +257,11 @@ describe('validateConfig', () => {
     expect(warningsOf(config).map(p => [p.where, p.message])).toEqual([
       [
         `${at}.windowSize`,
-        '"windowSize" is a legacy key that a migration rewrites into current slots — the config loads, but check the settings inside it landed',
+        '"windowSize" is a legacy key that a migration rewrites into "window" — the config loads, but check the settings inside it landed',
       ],
       [
         `${at}.windowDelta`,
-        '"windowDelta" is a legacy key that a migration rewrites into current slots — the config loads, but check the settings inside it landed',
+        '"windowDelta" is a legacy key that a migration rewrites into "step" — the config loads, but check the settings inside it landed',
       ],
     ])
   })
@@ -1225,7 +1234,9 @@ describe('validateConfig', () => {
       expect(track('FeatureTrack', bed, density)).toEqual([])
       expect(track('QuantitativeTrack', bigWig, cuts)).toEqual([])
       expect(track('VariantTrack', vcf, density)).toEqual([
-        expect.stringContaining('a migration rewrites into current slots'),
+        expect.stringContaining(
+          'a migration rewrites into "records.maxFeatureScreenDensity"',
+        ),
       ])
       expect(track('QuantitativeTrack', bigWig, density)).toEqual([
         expect.stringContaining('never read'),
@@ -1471,7 +1482,7 @@ describe('validateConfig', () => {
       config.defaultSession.views = []
       expect(errorsOf(config)).toEqual([])
       expect(at(warningsOf(config))).toEqual([
-        'tracks[0].displays[0].minorAlleleFrequencyFilter: "minorAlleleFrequencyFilter" is a legacy key that a migration rewrites into current slots — the config loads, but check the settings inside it landed',
+        'tracks[0].displays[0].minorAlleleFrequencyFilter: "minorAlleleFrequencyFilter" is a legacy key that a migration rewrites into "filter" — the config loads, but check the settings inside it landed',
       ])
     })
 

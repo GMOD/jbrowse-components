@@ -47,11 +47,21 @@ filter: ['jexl:feature.end - feature.start > 1000']
 
 ## Related links
 
+- **Used by:** [LGVSyntenyDisplay](../lgvsyntenydisplay), as `coverage.alleles.filter`, `coverage.interbase.filter`, `filter`
+- **Used by:** [LinearAlignmentsDisplay](../linearalignmentsdisplay), as `coverage.alleles.filter`, `coverage.interbase.filter`, `filter`, `pileup.bases.filter`
+- **Used by:** [LinearBasicDisplay](../linearbasicdisplay), as `filter`
+- **Used by:** [LinearHicDisplay](../linearhicdisplay), as `filter`
+- **Used by:** [LinearMafDisplay](../linearmafdisplay), as `coverage.alleles.filter`, `coverage.interbase.filter`
+- **Used by:** [LinearManhattanDisplay](../linearmanhattandisplay), as `filter`, `marks.filter`
+- **Used by:** [LinearMarkDisplay](../linearmarkdisplay), as `filter`, `marks.filter`
+- **Used by:** [LinearMultiRowFeatureDisplay](../linearmultirowfeaturedisplay), as `filter`, `marks.filter`
+- **Used by:** [LinearVariantDisplay](../linearvariantdisplay), as `filter`
+- **Used by:** [MultiWaySyntenyDisplay](../multiwaysyntenydisplay), as `ribbons.filter`
 - **Extended by:** [RowPredicate](../rowpredicate)
 
 ## Config slots
 
-Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |

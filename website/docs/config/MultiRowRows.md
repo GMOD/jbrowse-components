@@ -30,6 +30,7 @@ included, drops the arrangement members naming its rows (ADR-257).
 
 ## Related links
 
+- **Used by:** [LinearMultiRowFeatureDisplay](../linearmultirowfeaturedisplay), as `rows`
 - **Base config:** [MarkRows](../markrows)
 
 ## Config slots

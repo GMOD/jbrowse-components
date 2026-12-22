@@ -207,6 +207,12 @@ describe('proseCell', () => {
       proseCell('One.\n\nTwo:\n```typescript\ntype A = 1\n```\nThree.'),
     ).toBe('One.<br><br>Two:<pre><code>type A = 1</code></pre>Three.')
   })
+
+  test('a list keeps an item per line, its wrapped lines joined', () => {
+    expect(proseCell('Kinds:\n\n- `a`: one\n  more\n- `b`: two')).toBe(
+      'Kinds:<br><br>- `a`: one more<br>- `b`: two',
+    )
+  })
 })
 
 describe('categoryLabel', () => {
