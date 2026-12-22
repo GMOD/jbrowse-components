@@ -359,8 +359,9 @@ Three more settings configure the track:
 - **`fetchSizeLimit`**, raised, lets JBrowse read the whole slice when zoomed
   out
 
-Type `chr15:24,800,000-25,200,000` into the location box to see the _SNRPN_
-promoter and the stretch of _SNHG14_ downstream of it:
+Turn off the reads and the other methylation tracks, which cover only the
+island, then type `chr15:24,800,000-25,200,000` into the location box to see the
+_SNRPN_ promoter and the stretch of _SNHG14_ downstream of it:
 
 <Figure caption="HG002 5mC by haplotype, each CpG in grey under its moving average: at the SNRPN promoter HP2 drops to 0, then stays at about 90% or more for some 150 kb downstream, while HP1 sits near 50%." src="/img/methylation/hg002_imprinted_smoothed.png" />
 

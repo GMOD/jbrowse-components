@@ -215,7 +215,7 @@ export default defineConfig({
     '/docs/tutorials/protein_variants_btg2/': `${BASE}/docs/tutorials/protein_variants_dog_myelopathy/`,
     '/docs/tutorials/alphagenome2_singlecell/': `${BASE}/docs/tutorials/alphagenome/#load-predictions-from-the-api`,
     '/docs/tutorials/alu_age/': `${BASE}/docs/config_guides/mark_display_examples/`,
-    '/docs/tutorials/read_marks/': `${BASE}/docs/config_guides/mark_display_examples/#a-point-per-read-pair`,
+    '/docs/tutorials/read_marks/': `${BASE}/docs/config_guides/mark_display_examples/#plots-over-reads`,
     '/docs/tutorials/repeatmasker_classes/': `${BASE}/docs/user_guides/multirow_feature_track/#turning-a-feature-track-into-rows`,
     '/docs/tutorials/cli_desktop/': `${BASE}/docs/user_guides/desktop/#open-a-folder-the-jbrowse-cli-built`,
     '/docs/tutorials/display_settings/': `${BASE}/docs/config_guides/tracks/#keep-a-change-made-in-the-track-menu`,

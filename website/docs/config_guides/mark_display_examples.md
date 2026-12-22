@@ -452,11 +452,47 @@ pair, stroked by its mapping quality.
 
 <Figure src="/img/mark_display_examples/links.png" caption="Pairs across a deletion, each an arc stroked by its mapping quality." />
 
-## A point per read pair
+## Plots over reads
 
-An alignments track takes the mark display too, with a read's fields in place of
-a file's columns. The filter keeps the leftmost mate of each pair, where the
-template length is positive, so each pair draws once.
+A BAM or CRAM takes the mark display too, with a read's fields in place of a
+file's columns. Both plots below read NA12878's 30x reads from the 1000 Genomes
+Project over a deletion in an _EFCAB8_ intron, and work on any indexed BAM by
+swapping `uri`.
+
+### Read depth
+
+A `coverage` step replaces the reads with how many overlap each position, and
+the bar plots that count.
+
+```json addtrack config=https://jbrowse.org/demos/read_marks/config.json loc=chr20:32,934,000-32,945,000
+{
+  "type": "AlignmentsTrack",
+  "trackId": "na12878_coverage",
+  "name": "NA12878 depth (1000 Genomes, 30x)",
+  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
+  "assemblyNames": ["hg38"],
+  "displays": [
+    {
+      "type": "LinearMarkDisplay",
+      "encoding": { "y": { "axis": { "title": "Read depth" } } },
+      "marks": [
+        {
+          "mark": "bar",
+          "transform": [{ "type": "coverage" }],
+          "encoding": { "color": { "value": "#c8d8ee" } }
+        }
+      ]
+    }
+  ]
+}
+```
+
+<Figure src="/img/read_marks/depth.png" caption="Read depth over the deletion, above the reads. The depth halves where one of the two copies is lost." />
+
+### Insert size, one point per read pair
+
+`template_length` is how far apart a pair's two ends mapped. The filter keeps
+the leftmost mate, where it is positive, so each pair draws once.
 
 ```json addtrack config=https://jbrowse.org/demos/read_marks/config.json loc=chr20:32,934,000-32,945,000
 {
@@ -498,7 +534,7 @@ template length is positive, so each pair draws once.
 }
 ```
 
-<Figure src="/img/read_marks/insert_size.png" caption="Insert size per read pair over an EFCAB8 deletion in NA12878, above the reads. Pairs that straddle the deletion stand far above the rest." />
+<Figure src="/img/read_marks/insert_size.png" caption="The same window with insert size as height. Pairs that straddle the deletion stand far above the rest." />
 
 ## One row per file
 

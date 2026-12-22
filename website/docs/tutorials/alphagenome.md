@@ -206,7 +206,8 @@ chr21   38805182    38824955  ETS2   -0.0023  +       B cell      rs2836882
 ```
 
 This track keeps rs2836882's lines, makes a section per cell type and colors
-each gene by its score:
+each gene by its score. Turn off the _TAL1_ prediction tracks first, since they
+hold nothing on this chromosome:
 
 ```json addtrack loc=chr21:38,700,000..39,330,000
 {

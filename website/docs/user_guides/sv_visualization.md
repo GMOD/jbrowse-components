@@ -159,7 +159,7 @@ orientation's color whatever its insert, and a pair of normal orientation takes
 its insert's, red for the classic deletion and pink for an insertion.
 
 To plot insert size as a height, with one point per pair, use
-[a mark display over the BAM](/docs/config_guides/mark_display_examples#a-point-per-read-pair).
+[a mark display over the BAM](/docs/config_guides/mark_display_examples#plots-over-reads).
 
 ### Per-read arcs
 

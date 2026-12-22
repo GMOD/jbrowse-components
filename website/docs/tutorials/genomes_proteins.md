@@ -88,8 +88,9 @@ protein.
 Some mutants have been crystallized too. Residue 273 is another p53 hotspot that
 touches DNA. The PDB has p53 on DNA with arginine there (5MG7) and with the
 cancer change, histidine (7B49, crystallized with a compound that helps the
-mutant bind DNA). The figure's live link opens both from one camera angle, under
-the gene at `chr17:7,673,757-7,673,847`.
+mutant bind DNA). To see both from one camera angle, click **Open or rebuild
+this view** under the figure and pick **Open in JBrowse Web**. The gene above
+them is at `chr17:7,673,757-7,673,847`.
 
 <Figure src="/img/protein/tp53_r273h.png" caption="TP53 codon 273 in a CRISPR scan, above p53 on DNA in wild type and R273H. The shorter histidine stops farther from the DNA." />
 
