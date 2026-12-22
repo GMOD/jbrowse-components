@@ -309,10 +309,28 @@ All three copies have T running into U, as
 ## Reproduce it end to end
 
 [`build_brassica_ack_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_brassica_ack_synteny.sh)
-builds the hosted set. It needs jcvi, LAST, gffread, `samtools` and the NCBI
-`datasets` CLI, which the
-[MCScan tutorial](/docs/tutorials/mcscan_synteny_grape_peach#prerequisites)
-installs:
+builds the hosted set, and needs more tools than the steps above:
+
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,gffread,jcvi,datasets,last,python -->
+
+```bash
+# Debian/Ubuntu
+sudo apt install samtools gffread last-align python-is-python3
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge samtools gffread ncbi-datasets-cli \
+  last python
+# or Linux x86_64 binaries for the tools apt lacks
+wget -P ~/.local/bin \
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
+chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
+# any platform
+pip install jcvi
+```
+
+<!-- END GENERATED TUTORIAL_INSTALL samtools,gffread,jcvi,datasets,last,python -->
+
+It works in four steps:
 
 - Download both RefSeq genomes and annotations, dropping organelle genes, some
   of which gffread rejects.

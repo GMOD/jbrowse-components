@@ -445,12 +445,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.19, 0.85],
   },
   hg38_vertebrates_synteny: {
-    // The anchor lane and the ape lanes under it, past the app chrome and the
-    // gene track.
+    // The gorilla and orangutan lanes, below the callouts on the chimpanzee's.
     src: 'multiway_synteny/hg38_vertebrates_chr2_copies.png',
     caption:
       'The human chromosome 2 fusion site over the two chromosomes each great ape has there, from UCSC liftOver chains.',
-    band: [0.32, 0.9],
+    band: [0.57, 0.985],
     position: 'left',
   },
   syri_synteny: {

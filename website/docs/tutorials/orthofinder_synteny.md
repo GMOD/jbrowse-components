@@ -27,19 +27,29 @@ onto 4A.
 - [orthologs2jbrowse](https://github.com/cmdcolin/orthologs2jbrowse)
 - [MCScanX](https://github.com/wyp1125/MCScanX) (`MCScanX_h`), for the
   [collinear blocks](#collinear-blocks) only
+- for the [build script](#reproduce-it-end-to-end) only, the NCBI `datasets`
+  CLI, htslib and `node`
 - A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL mcscanx,orthofinder,orthologs2jbrowse -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL mcscanx,orthofinder,orthologs2jbrowse,datasets,htslib,node -->
 
 ```bash
-# conda
-conda install -c bioconda -c conda-forge mcscanx orthofinder
+# Debian/Ubuntu
+sudo apt install tabix nodejs
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge mcscanx orthofinder \
+  ncbi-datasets-cli htslib nodejs
+# or Linux x86_64 binaries for the tools apt lacks
+wget -P ~/.local/bin \
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
+chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
 pip install git+https://github.com/cmdcolin/orthologs2jbrowse
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL mcscanx,orthofinder,orthologs2jbrowse -->
+<!-- END GENERATED TUTORIAL_INSTALL mcscanx,orthofinder,orthologs2jbrowse,datasets,htslib,node -->
 
 ## The data
 
