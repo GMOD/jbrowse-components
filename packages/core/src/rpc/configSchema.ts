@@ -49,6 +49,7 @@ const rpcConfigSchema = ConfigurationSchema(
     },
   },
   {
+    closed: true,
     retired: {
       // v4's map of settings by driver name, of which a worker count survives
       drivers: (drivers: unknown) => {

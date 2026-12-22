@@ -104,7 +104,8 @@ export function refuseOnWrite(notice: string) {
   refuseElseWarnOnce(notice, `${notice}: loading without it`)
 }
 
-function refuseElseWarnOnce(refusal: string, notice: string) {
+/** A write throws `refusal`, and a config loading prints `notice` once. */
+export function refuseElseWarnOnce(refusal: string, notice: string) {
   if (writes > 0) {
     refused = new Error(refusal)
     throw refused

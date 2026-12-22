@@ -27,6 +27,20 @@ test('legacy drivers map is dropped and its workerCount hoisted', () => {
   })
 })
 
+test('a misspelt setting is named on the console, and a legacy drivers map is not', () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  rpcConfigSchema.create({
+    drivers: { WebWorkerRpcDriver: { workerCount: 4 } },
+  })
+  expect(warn).not.toHaveBeenCalled()
+  const misspelt: Record<string, unknown> = { workerCout: 3 }
+  rpcConfigSchema.create(misspelt)
+  expect(warn.mock.calls.flat()).toEqual([
+    expect.stringMatching(/^RpcOptions does not declare workerCout/),
+  ])
+  warn.mockRestore()
+})
+
 test('a workerCount written beside a legacy drivers map wins', () => {
   const config = rpcConfigSchema.create({
     workerCount: 2,

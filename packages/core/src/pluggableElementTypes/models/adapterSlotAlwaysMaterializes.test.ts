@@ -4,6 +4,7 @@ import PluginManager from '../../PluginManager.ts'
 import {
   ConfigurationSchema,
   readConfObject,
+  refusingUndeclaredKeys,
 } from '../../configuration/index.ts'
 import AdapterType from '../AdapterType.ts'
 import TrackType from '../TrackType.ts'
@@ -95,4 +96,57 @@ describe('the track `adapter` slot never reads as undefined', () => {
       uri: 'b.txt',
     })
   })
+})
+
+describe('an adapter that names no type', () => {
+  const track = (adapter: unknown) => ({
+    trackId: 'untyped',
+    type: 'FeatureTrack',
+    adapter,
+  })
+  let warn: jest.SpyInstance
+  beforeEach(() => {
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    warn.mockRestore()
+  })
+
+  it('is named once on a load, which takes the first adapter registered', () => {
+    const schema = trackConfigSchema()
+    schema.create(track({ uri: 'b.txt' }))
+    schema.create(track({ uri: 'b.txt' }))
+    expect(warn.mock.calls.flat()).toEqual([
+      'an adapter names its "type", such as "BedAdapter", and {"uri":"b.txt"} names none: loading it as CytobandAdapter',
+    ])
+  })
+
+  it('is refused on a write', () => {
+    const schema = trackConfigSchema()
+    expect(() =>
+      refusingUndeclaredKeys(() => schema.create(track({ uri: 'w.txt' }))),
+    ).toThrow(/names its "type".*names none$/)
+  })
+
+  it('loads without a word when it is omitted or empty', () => {
+    const schema = trackConfigSchema()
+    schema.create(track(undefined))
+    schema.create(track({}))
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  // the type check reports only that the value failed to preprocess, so the
+  // words reach a load on the console and a write in the error
+  it.each(['x.bed', 3, [{ type: 'BAdapter' }]])(
+    'is refused as %j, naming no particular adapter schema',
+    adapter => {
+      const words = /^an adapter is an object naming its "type"/
+      const schema = trackConfigSchema()
+      expect(() => schema.create(track(adapter))).toThrow()
+      expect(warn.mock.calls.flat()).toEqual([expect.stringMatching(words)])
+      expect(() =>
+        refusingUndeclaredKeys(() => schema.create(track(adapter))),
+      ).toThrow(words)
+    },
+  )
 })

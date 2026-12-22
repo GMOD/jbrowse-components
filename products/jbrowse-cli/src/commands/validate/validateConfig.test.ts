@@ -543,6 +543,19 @@ describe('validateConfig', () => {
     ])
   })
 
+  it('reports a track adapter naming no type', () => {
+    const config = {
+      ...baseConfig(),
+      tracks: [{ ...baseConfig().tracks[0]!, adapter: { uri: 'x.bed' } }],
+    }
+    expect(errorsOf(config)).toEqual([
+      expect.objectContaining({
+        where: 'tracks[0].adapter',
+        message: expect.stringContaining('missing "type"'),
+      }),
+    ])
+  })
+
   it('a loose track still has to name its assembly among several', () => {
     const config = baseConfig()
     config.assemblies.push({ ...config.assemblies[0]!, name: 'hg19' })

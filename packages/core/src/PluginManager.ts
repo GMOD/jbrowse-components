@@ -7,6 +7,8 @@ import {
   ConfigurationSchema,
   isBareConfigurationSchemaType,
 } from './configuration/index.ts'
+import { getConfigurationSchemaMetadata } from './configuration/schemaRegistry.ts'
+import { refuseElseWarnOnce } from './configuration/snapshotPreprocess.ts'
 import LazyStateModelElement from './pluggableElementTypes/LazyStateModelElement.ts'
 import {
   pluginDefinitionMetadata,
@@ -15,6 +17,7 @@ import {
   samePlugin,
 } from './pluginDefinitions.ts'
 import createJexlInstance from './util/jexl.ts'
+import { isPlainObject } from './util/objectUtils.ts'
 import { expandLooseTrackConfig } from './util/tracks.ts'
 
 import type Plugin from './Plugin.ts'
@@ -1270,7 +1273,10 @@ export default class PluginManager {
         : typeGroup === 'adapter'
           ? types.snapshotProcessor(union, {
               preProcessor: (snap: unknown) =>
-                this.canonicalizeAdapterSnapshot(snap),
+                this.canonicalizeAdapterSnapshot(
+                  snap,
+                  getConfigurationSchemaMetadata(pluggableTypes[0])?.name,
+                ),
             })
           : union
     ) as PluggableConfigSchemaType
@@ -1281,9 +1287,28 @@ export default class PluginManager {
    * adapter's old name has to be rewritten to the name it registers under
    * before the union sees it. Here rather than in each schema holding an
    * adapter slot, so a track, an assembly's sequence and a connection all take
-   * it.
+   * it. The union offers a snapshot naming no type to each member in turn, so
+   * one is named here, before `untyped`, the first member, takes it.
    */
-  private canonicalizeAdapterSnapshot(snap: unknown) {
+  private canonicalizeAdapterSnapshot(snap: unknown, untyped?: string) {
+    if (
+      snap !== undefined &&
+      (typeof snap !== 'object' || Array.isArray(snap))
+    ) {
+      const refusal = `an adapter is an object naming its "type", such as { "type": "BedAdapter", "uri": "x.bed" }, not ${JSON.stringify(snap)}`
+      // MST's type check swallows what a preprocessor throws, so a load says it
+      // on the console too
+      refuseElseWarnOnce(refusal, refusal)
+      throw new Error(refusal)
+    }
+    if (
+      isPlainObject(snap) &&
+      snap.type === undefined &&
+      Object.keys(snap).length > 0
+    ) {
+      const refusal = `an adapter names its "type", such as "BedAdapter", and ${JSON.stringify(snap)} names none`
+      refuseElseWarnOnce(refusal, `${refusal}: loading it as ${untyped}`)
+    }
     if (
       typeof snap === 'object' &&
       snap !== null &&

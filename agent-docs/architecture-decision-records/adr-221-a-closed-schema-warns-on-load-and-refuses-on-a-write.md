@@ -56,9 +56,13 @@ adapter dropped it in silence. Three reviews of that state found:
   adapter that is open or whose normalizer leaves a shorthand key behind.
 - **The sub-schemas a track, an adapter and the root config hold are closed
   too** (2026-12-22): `index`, `textSearch`, `formatDetails`, `formatAbout`,
-  `preferences` and `hierarchical`. Open, a misspelt `index.location` loaded the
+  `preferences`, `hierarchical` and `rpc`. Open, a misspelt `index.location` loaded the
   placeholder path in silence. `ClosedSubSchemas.test.ts` walks every registered
   display, track and adapter.
+- **An adapter naming no `type` is named on a load and refused on a write**
+  (2026-12-22), in `canonicalizeAdapterSnapshot`. The adapter union takes one as
+  its first member, so a track's `adapter: { uri: 'x.bed' }` read the file as a
+  `CytobandAdapter`. It still loads as one: an untyped cytobands adapter works.
 - **A `MultiWiggleAdapter` subadapter hands its adapter the keys that adapter
   declares** (`declaredSnapshot`), so a row's `name`, `group` and `color` stay
   metadata on the entry.

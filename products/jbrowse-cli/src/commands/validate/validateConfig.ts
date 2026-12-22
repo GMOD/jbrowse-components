@@ -374,6 +374,12 @@ function checkTrack(
 
   checkPluggable(track, manifest.tracks, 'track', where, report, manifest)
   if (!loose) {
+    if (isRecord(track.adapter) && track.adapter.type === undefined) {
+      report.error(
+        `${where}.adapter`,
+        'missing "type", such as "BedTabixAdapter": without one the track reads its file with the wrong adapter',
+      )
+    }
     checkPluggable(
       track.adapter,
       manifest.adapters,
