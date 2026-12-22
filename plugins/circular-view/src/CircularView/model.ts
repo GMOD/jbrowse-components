@@ -141,9 +141,7 @@ const controlsHeightPx = 32
 // inspector's pane). That middle moves with the figure's size, which
 // `zoomToPoint` undoes.
 function figureMiddleY(width: number, height: number, figureSize: number) {
-  return height > width
-    ? Math.min(0, (height - figureSize) / 2) + figureSize / 2
-    : height / 2
+  return height > width ? Math.min(figureSize, height) / 2 : height / 2
 }
 
 const ExportSvgDialog = lazy(() => import('./components/ExportSvgDialog.tsx'))

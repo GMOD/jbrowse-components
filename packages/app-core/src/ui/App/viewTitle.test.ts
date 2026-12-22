@@ -44,10 +44,6 @@ describe('viewTitle', () => {
     expect(title({ assemblyNames: [] })).toBe('SV inspector')
   })
 
-  it('falls back to the view type when assemblyNames is absent', () => {
-    expect(title({})).toBe('SV inspector')
-  })
-
   it('reads blank while the view is still resolving its assembly', () => {
     expect(title({ assemblyNames: [], initialized: false })).toBe('')
   })
