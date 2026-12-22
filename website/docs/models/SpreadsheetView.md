@@ -72,6 +72,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-pendinglaunch">**pendingLaunch**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>LaunchInput&lt;SpreadsheetViewCommands &amp; {…}&gt; &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>LaunchInput&lt;SpreadsheetViewCommands &amp; { unknown?: Record&lt;string, unknown&gt;; malformed?: Record&lt;string, unknown&gt;; legacyInit?: boolean; }&gt; &#124; undefined</code></pre></dialog></span> | the launch keys still waiting to be applied |
 | <span id="getter-showloading">**showLoading**</span><br><code>boolean</code> | true while the file loads, which `ViewContainer` publishes as `data-view-phase`; the import form stays on screen under a spinner |
 | <span id="getter-filename">**fileName**</span><br><code>string &#124; undefined</code> | the name of the file the rows came from, or of the one loading while there are none, which titles the view |
+| <span id="getter-callset">**callset**</span><br><code>{ trackId: string; filters: never[]; } &#124; undefined</code> | the track the sheet's rows were read from, where it is one, with no filter, since the sheet reads every record of the file |
 | <span id="getter-drilldowntrackids">**drilldownTrackIds**</span><br><code>string[]</code> | every track a row's drill-down opens with, the loaded file's own first |
 
 <details class="inherited-members" data-pagefind-ignore>

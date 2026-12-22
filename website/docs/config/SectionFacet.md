@@ -24,10 +24,9 @@ since the row displays' Facet reads no hidden band.
 
 ## Related links
 
-- **Used by:** [LGVSyntenyDisplay](../lgvsyntenydisplay), as `facet`
-- **Used by:** [LinearAlignmentsDisplay](../linearalignmentsdisplay), as `facet`
 - **Used by:** [LinearBasicDisplay](../linearbasicdisplay), as `facet`
 - **Used by:** [LinearVariantDisplay](../linearvariantdisplay), as `records.facet`
+- **Extended by:** [AlignmentsFacet](../alignmentsfacet)
 - **Extended by:** [MarkFacet](../markfacet)
 - **Base config:** [Facet](../facet)
 

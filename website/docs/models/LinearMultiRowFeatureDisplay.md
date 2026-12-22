@@ -128,7 +128,7 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="method-scangroupbycandidates">**scanGroupByCandidates**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(opts: AttributeScanOptions) =&gt; Promise&lt;…&gt;</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(opts: AttributeScanOptions) =&gt; Promise&lt;RegionTooLargeResult &#124; GroupByCandidate[]&gt;</code></pre></dialog></span> | The attributes the features in view carry and the values of each, for the One row per and Color by pickers: the render fetch's download over the visible blocks on the track's genomes, refused where the display's byte budget refuses it. |
+| <span id="method-scangroupbycandidates">**scanGroupByCandidates**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(opts: AttributeScanOptions) =&gt; Promise&lt;…&gt;</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(opts: AttributeScanOptions) =&gt; Promise&lt;RegionTooLargeResult &#124; GroupByCandidate[]&gt;</code></pre></dialog></span> | The attributes the fetched features carry and the values of each, for the One row per and Color by pickers: the render fetch's download, refused where the display's byte budget refuses it. |
 | <span id="method-trackmenuitems">**trackMenuItems**</span><br><code>() =&gt; MenuItem[]</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>

@@ -162,8 +162,8 @@ alignments, variant and synteny tracks.
 <!-- prettier-ignore -->
 | Display | Setting | Takes |
 | --- | --- | --- |
-| [](/docs/config/lgvsyntenydisplay) | `facet` | `field`, `hidden`, `sort` |
-| [](/docs/config/linearalignmentsdisplay) | `facet` | `field`, `hidden`, `sort` |
+| [](/docs/config/lgvsyntenydisplay) | `facet` | `coverageOnly`, `field`, `hidden`, `sort` |
+| [](/docs/config/linearalignmentsdisplay) | `facet` | `coverageOnly`, `field`, `hidden`, `sort` |
 | [](/docs/config/linearbasicdisplay) | `facet` | `field`, `hidden`, `sort` |
 | [](/docs/config/linearmanhattandisplay) | `facet` | `field`, `hidden`, `sort`, `transform` |
 | [](/docs/config/linearmarkdisplay) | `facet` | `field`, `hidden`, `sort`, `transform` |

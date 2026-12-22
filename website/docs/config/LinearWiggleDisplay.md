@@ -81,6 +81,7 @@ Taller track, log scale, custom color:
 - **Adapter:** [BedGraphAdapter](../bedgraphadapter)
 - **Adapter:** [BedGraphTabixAdapter](../bedgraphtabixadapter)
 - **Adapter:** [BigWigAdapter](../bigwigadapter)
+- **Adapter:** [HicViewpointAdapter](../hicviewpointadapter)
 - **State model:** [runtime API](../../models/linearwiggledisplay)
 
 ## Color channels

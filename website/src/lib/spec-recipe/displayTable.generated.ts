@@ -219,6 +219,7 @@ export const displayTable: DisplayTable = {
     "BigMafAdapter": [],
     "MafTabixAdapter": [],
     "HicAdapter": [],
+    "HicViewpointAdapter": [],
     "PAFAdapter": [],
     "PIFAdapter": [],
     "MultiPairwiseSyntenyAdapter": [

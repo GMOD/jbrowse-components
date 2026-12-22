@@ -22,4 +22,4 @@ translation. Each setting starts from this browser's last choice.
 | Member | Description |
 | --- | --- |
 | <span id="property-frame">**frame**</span><br><code>boolean</code> · default <code>storedToggle('lgv-colorByFrame')</code> | color CDS segments by reading frame; off by default |
-| <span id="property-aminoacids">**aminoAcids**</span><br><code>boolean</code> · default <code>storedToggle('lgv-showAminoAcids')</code> | draw translated codons on coding features once zoomed in far enough: an alternating per-codon shading, and the amino acid letters on top of it at base-level zoom; on by default. Independent of `frame`, which only recolors the segments by frame. |
+| <span id="property-aminoacids">**aminoAcids**</span><br><code>boolean</code> · default <code>storedToggle('lgv-showAminoAcids')</code> | draw translated codons on coding features once zoomed in far enough: per-codon shading, plus amino acid letters at base-level zoom; on by default. Independent of `frame`. |

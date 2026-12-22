@@ -399,7 +399,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/hg38_vertebrates_synteny/
 
 ## Structural variants from Hi-C
 
-Find a translocation in ENCODE Hi-C by opening two chromosomes in one view, then rank the contact bins between them
+Rank chromosome pairs by Hi-C contact to find a cell line's translocations, then draw the two chromosomes joined in one view
 
 Page: https://jbrowse.org/jb2/docs/tutorials/hic_structural_variants/
 
@@ -1158,6 +1158,7 @@ Read somatic point mutations across a cohort of tumors as a genotype matrix, fac
 
 Page: https://jbrowse.org/jb2/docs/tutorials/tcga_cohort_mutations/
 
+- https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipDomain.bb
 - https://jbrowse.org/demos/1000g/config.json
 - https://jbrowse.org/demos/tcga/tcga_brca_clinical.tsv
 - https://jbrowse.org/demos/tcga/tcga_brca_mutations.vcf.gz

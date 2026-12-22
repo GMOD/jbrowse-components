@@ -37,6 +37,7 @@ export const adapterTypesToTrackTypeMap: Record<string, string> = {
   GtfTabixAdapter: 'FeatureTrack',
   GWASAdapter: 'GWASTrack',
   HicAdapter: 'HicTrack',
+  HicViewpointAdapter: 'QuantitativeTrack',
   HtsgetBamAdapter: 'AlignmentsTrack',
   IndexedFastaAdapter: 'ReferenceSequenceTrack',
   MafTabixAdapter: 'MafTrack',

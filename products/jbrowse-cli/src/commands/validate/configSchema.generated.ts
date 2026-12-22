@@ -3720,6 +3720,91 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "unevaluatedProperties": false
     },
+    "HicViewpointAdapterSlots": {
+      "type": "object",
+      "properties": {
+        "hicLocation": {
+          "default": {
+            "uri": "/path/to/my.hic",
+            "locationType": "UriLocation"
+          },
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/FileLocation"
+          }
+        },
+        "viewpoint": {
+          "default": "",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        },
+        "normalization": {
+          "default": "KR",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        },
+        "binSize": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "unit": {
+          "default": "contacts",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "enum": [
+              "contacts",
+              "contactsPerBillion"
+            ]
+          }
+        },
+        "uri": {
+          "type": "string",
+          "description": "Shorthand: the data file, from which the location slots (and the index location) are derived."
+        },
+        "baseUri": {
+          "type": "string",
+          "description": "Shorthand: a base URL \`uri\` resolves against."
+        }
+      }
+    },
+    "HicViewpointAdapter": {
+      "title": "HicViewpointAdapter",
+      "type": "object",
+      "x-closed": true,
+      "allOf": [
+        {
+          "$ref": "#/$defs/HicViewpointAdapterSlots"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "HicViewpointAdapter"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "unevaluatedProperties": false
+    },
     "PAFAdapterSlots": {
       "type": "object",
       "properties": {
@@ -6105,6 +6190,116 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "unevaluatedProperties": false
     },
+    "AlignmentsFacet": {
+      "title": "AlignmentsFacet",
+      "anyOf": [
+        {
+          "description": "Shorthand for \`{ \\"field\\": ... }\`.",
+          "default": "",
+          "$ref": "#/$defs/FeatureField",
+          "type": "string"
+        },
+        {
+          "title": "AlignmentsFacet",
+          "type": "object",
+          "x-closed": true,
+          "properties": {
+            "field": {
+              "description": "feature field (or jexl expression), or on a row display a row attribute, to facet over, one labelled section per value; \`strand\` for one per strand, and empty for no sections.",
+              "default": "",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/FeatureField"
+              }
+            },
+            "sort": {
+              "description": "values whose sections stack first, in order.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "hidden": {
+              "description": "keys of the sections hidden from the stack.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "coverageOnly": {
+              "description": "keys of the sections that draw coverage and no reads.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            }
+          },
+          "patternProperties": {
+            "^_+comment": {}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
     "AlignmentsSort": {
       "title": "AlignmentsSort",
       "anyOf": [
@@ -7784,7 +7979,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/SectionFacet"
+            "$ref": "#/$defs/AlignmentsFacet"
           }
         },
         "sort": {
@@ -8973,7 +9168,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/SectionFacet"
+            "$ref": "#/$defs/AlignmentsFacet"
           }
         },
         "sort": {
@@ -24079,6 +24274,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "BigMafAdapter",
                 "MafTabixAdapter",
                 "HicAdapter",
+                "HicViewpointAdapter",
                 "PAFAdapter",
                 "PIFAdapter",
                 "MultiPairwiseSyntenyAdapter",
@@ -24834,6 +25030,22 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           },
           "then": {
             "$ref": "#/$defs/HicAdapter"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "HicViewpointAdapter"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/HicViewpointAdapter"
           }
         },
         {

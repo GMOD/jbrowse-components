@@ -3504,6 +3504,7 @@
     "@jbrowse/core/util/groupByCandidates": {
       "package": "@jbrowse/core",
       "names": [
+        "mergeGroupByCandidates",
         "summarizeGroupByCandidates"
       ],
       "worker": "real"
@@ -5035,6 +5036,7 @@
         "default",
         "facetByFieldOn",
         "facetForField",
+        "facetWritesOf",
         "setFacetSortOn",
         "writtenFacetOf"
       ],
@@ -5128,6 +5130,7 @@
         "containingHost",
         "foundationCanRender",
         "onTrackAssembly",
+        "scanFetchedRegions",
         "trackCanvasWidthPx"
       ],
       "worker": "real"

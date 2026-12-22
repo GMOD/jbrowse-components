@@ -66,6 +66,7 @@ the `LinearWiggleDisplay`), so you don't have to know display names:
 - **Adapter:** [BedGraphAdapter](../bedgraphadapter)
 - **Adapter:** [BedGraphTabixAdapter](../bedgraphtabixadapter)
 - **Adapter:** [BigWigAdapter](../bigwigadapter)
+- **Adapter:** [HicViewpointAdapter](../hicviewpointadapter)
 - **Base config:** [BaseTrack](../basetrack)
 
 ## Config slots

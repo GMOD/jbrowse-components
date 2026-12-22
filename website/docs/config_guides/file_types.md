@@ -281,9 +281,10 @@ zoom-out tier).
 <!-- BEGIN GENERATED FILE_TYPES hic -->
 
 <!-- prettier-ignore -->
-| Format | Adapter | Track type |
-| --- | --- | --- |
-| .hic contact matrix | [](/docs/config/hicadapter) | [](/docs/config/hictrack) |
+| Format | Adapter | Track type | Notes |
+| --- | --- | --- | --- |
+| .hic contact matrix | [](/docs/config/hicadapter) | [](/docs/config/hictrack) |  |
+| .hic contacts of one locus | [](/docs/config/hicviewpointadapter) | [](/docs/config/quantitativetrack) | A virtual 4C signal, read from the matrix |
 
 <!-- END GENERATED FILE_TYPES hic -->
 

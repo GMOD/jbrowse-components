@@ -76,15 +76,11 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/quickstart_web)
 - [](/docs/quickstart_desktop)
 - [](/docs/tutorials/cli_desktop)
-
-### genomes.jbrowse.org
-
 - [](/docs/tutorials/genomes_basics)
-- [](/docs/tutorials/genomes_synteny)
-- [](/docs/tutorials/genomes_proteins)
-- [](/docs/tutorials/repeatmasker_classes)
 
 ### Synteny & comparative genomics
+
+- [](/docs/tutorials/genomes_synteny)
 
 #### Whole-genome alignments
 
@@ -180,6 +176,7 @@ How to drive JBrowse once it is running. New here? Start with the
 
 - [](/docs/tutorials/rnaseq)
 - [](/docs/tutorials/dtu)
+- [](/docs/tutorials/genomes_proteins)
 - [](/docs/tutorials/tp53_structures)
 
 #### Variants on protein structures
@@ -195,16 +192,14 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/gene_prediction_review)
 - [](/docs/tutorials/protein_domains)
 - [](/docs/tutorials/gene_density)
+- [](/docs/tutorials/repeatmasker_classes)
 - [](/docs/tutorials/organelle_map)
 - [](/docs/tutorials/prokka_genbank)
-
-### Grammar of graphics
-
 - [](/docs/tutorials/alu_age)
-- [](/docs/tutorials/read_marks)
 
 ### Configuration & embedding
 
+- [](/docs/tutorials/read_marks)
 - [](/docs/cookbook)
 - [](/docs/tutorials/display_settings)
 - [](/docs/tutorials/embed_linear_genome_view)

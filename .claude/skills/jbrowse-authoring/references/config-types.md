@@ -148,6 +148,8 @@ explicit location slot, and derive the index location from it.
   shorthands: uri, baseUri, csi, tree
 - [HicAdapter](https://jbrowse.org/jb2/docs/config/hicadapter.md) — shorthands:
   uri, baseUri
+- [HicViewpointAdapter](https://jbrowse.org/jb2/docs/config/hicviewpointadapter.md)
+  — shorthands: uri, baseUri
 - [PAFAdapter](https://jbrowse.org/jb2/docs/config/pafadapter.md) — shorthands:
   uri, baseUri
 - [PIFAdapter](https://jbrowse.org/jb2/docs/config/pifadapter.md) — shorthands:

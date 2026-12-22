@@ -43,6 +43,26 @@ GC skew over a small, overlapping sliding window for a smoother signal
 }
 ```
 
+Cumulative GC skew as a line in one color, since where the count crosses 0
+marks nothing:
+
+```js
+{
+  type: 'GCContentTrack',
+  trackId: 'gc_cumulative_skew',
+  name: 'Cumulative GC skew',
+  assemblyNames: ['hpylori'],
+  adapter: { type: 'GCContentAdapter', op: 'cumulativeSkew' },
+  displays: [
+    {
+      type: 'LinearWiggleDisplay',
+      mark: { type: 'line', interpolate: 'linear' },
+      encoding: { color: { value: '#0068d1' } },
+    },
+  ],
+}
+```
+
 ## Related links
 
 - **Display:** [LinearWiggleDisplay](../linearwiggledisplay) ([state model](../../models/linearwiggledisplay))
