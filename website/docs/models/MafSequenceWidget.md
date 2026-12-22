@@ -20,7 +20,7 @@ connected view's regions, with per-row hover highlight state.
 | <span id="property-adapterconfig">**adapterConfig**</span><br><code>Record&lt;string, unknown&gt; &#124; undefined</code> · default <code>undefined</code> |  |
 | <span id="property-bytelimit">**byteLimit**</span><br><code>number &#124; undefined</code> · default <code>undefined</code> |  |
 | <span id="property-samples">**samples**</span><br><code>MafRow[] &#124; undefined</code> · default <code>undefined</code> |  |
-| <span id="property-regions">**regions**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ refName: string; start: number; end: number; … }[] &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ refName: string; start: number; end: number; assemblyName: string; }[] &#124; undefined</code></pre></dialog></span> · default <code>undefined</code> |  |
+| <span id="property-regions">**regions**</span><br><code>WidgetRegion[] &#124; undefined</code> · default <code>undefined</code> |  |
 | <span id="property-connectedviewid">**connectedViewId**</span><br><code>string &#124; undefined</code> |  |
 
 ## Volatiles
@@ -28,11 +28,11 @@ connected view's regions, with per-row hover highlight state.
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="volatile-hoverhighlight">**hoverHighlight**</span><br><code>HoverHighlight &#124; undefined</code> |  |
+| <span id="volatile-hoverhighlight">**hoverHighlight**</span><br><code>WidgetRegion &#124; undefined</code> |  |
 
 ## Actions
 
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="action-sethoverhighlight">**setHoverHighlight**</span><br><code>(highlight: HoverHighlight &#124; undefined) =&gt; void</code> |  |
+| <span id="action-sethoverhighlight">**setHoverHighlight**</span><br><code>(highlight: WidgetRegion &#124; undefined) =&gt; void</code> |  |

@@ -1540,6 +1540,23 @@ type FieldRef = string
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/markEncodingTypes.ts)
 
+### fieldTextReader
+
+What a field reads off each feature as text, `''` for no value, where a record
+is to draw whatever its field says: a field that is empty, that does not
+compile, or that throws on a feature reads as no value.
+
+```ts
+import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
+
+function fieldTextReader(
+  ref: string,
+  jexl: JexlInstance | undefined,
+): (feature: Feature) => string
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/fieldReader.ts)
+
 ### fillStackedBands
 
 A stack that fills `height` exactly, for a plot that draws nothing under its
@@ -3975,8 +3992,8 @@ interface ThresholdRef {
 ### tooltipTextReader
 
 A hover's first line off each feature, as a display's `tooltip.field` names it:
-the field through `fieldReader`, where one that does not compile, throws on a
-feature or reads nothing degrades to the feature's name, else its id, rather
+the field through `fieldTextReader`, where one that does not compile, throws on
+a feature or reads nothing degrades to the feature's name, else its id, rather
 than failing the render. An empty field reads nothing. Resolved once per walk;
 the feature displays and the mark display's `tooltip` lane both read through it,
 so one field reads alike in each.

@@ -3416,6 +3416,7 @@
       "package": "@jbrowse/core",
       "names": [
         "fieldReader",
+        "fieldTextReader",
         "isConstantJexl",
         "isPlainFieldRef",
         "plainFieldName"

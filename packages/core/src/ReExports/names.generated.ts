@@ -330,7 +330,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/core/util/fieldCensus': ['censusFields', 'isBlobText', 'isRecord'],
   '@jbrowse/core/util/fieldPredicate': ['compilePredicates', 'entriesOn', 'floorOf', 'isExpressionEntry', 'lowerBoundOf', 'passesFloor', 'predicatesOf', 'replaceField', 'testsSomething', 'unreadFieldNotice', 'unreadFields', 'unreadInEveryRegion', 'unreadRecordFields', 'upperBoundOf', 'withField', 'withFields', 'withLowerBound', 'withUpperBound'],
   '@jbrowse/core/util/fieldPredicateType': ['equalAndOneOfProblem', 'testsSomething'],
-  '@jbrowse/core/util/fieldReader': ['fieldReader', 'isConstantJexl', 'isPlainFieldRef', 'plainFieldName'],
+  '@jbrowse/core/util/fieldReader': ['fieldReader', 'fieldTextReader', 'isConstantJexl', 'isPlainFieldRef', 'plainFieldName'],
   '@jbrowse/core/util/fileHandleStore': ['getFileHandle', 'isFileSystemAccessSupported', 'staleHandleIds', 'storeFileHandle', 'verifyPermission'],
   '@jbrowse/core/util/FileSaver': ['saveAs'],
   '@jbrowse/core/util/flatbush': ['default'],

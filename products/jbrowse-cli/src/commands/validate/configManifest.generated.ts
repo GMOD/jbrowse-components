@@ -9280,13 +9280,6 @@ export const configManifest: ConfigManifest = {
                       "hsl(350, 70%, 57%)",
                       "hsl(275, 45%, 58%)",
                       "hsl(150, 45%, 42%)"
-                    ],
-                    "names": [
-                      "Main sequence",
-                      "2nd source",
-                      "3rd source",
-                      "4th source",
-                      "Other source"
                     ]
                   },
                   "legend": {

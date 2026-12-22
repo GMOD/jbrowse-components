@@ -404,7 +404,7 @@ const utr = (feature: Feature, fill: PaintedFill) =>
     ? fill.packed
     : memo(utrByFeature, feature.id(), () =>
         cssColorToABGR(
-          String(
+          callbackColor(() =>
             readConfObject(conf, ['utrs', 'encoding', 'color', 'value'], {
               feature,
             }),
