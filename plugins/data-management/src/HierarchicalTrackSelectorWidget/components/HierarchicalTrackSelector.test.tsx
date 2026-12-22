@@ -576,7 +576,7 @@ test('filter text filters tracks', async () => {
   expect(filteredLabels[0]!.textContent).toBe('fooC')
 
   // clear filter shows all tracks again
-  model.clearFilterText()
+  model.setFilterText('')
   await timeout(100)
   const clearedLabels = queryAllByTestId(/htsTrackLabel/)
   expect(clearedLabels.length).toBe(initialCount)
@@ -638,12 +638,12 @@ test('model tracks recently used', () => {
 
   // initially no recently used
   expect(model.recentlyUsed.length).toBe(0)
-  expect(model.isRecentlyUsed('fooC')).toBe(false)
+  expect(model.recentlyUsed.includes('fooC')).toBe(false)
 
   // add to recently used
   model.addToRecentlyUsed('fooC')
   expect(model.recentlyUsed.length).toBe(1)
-  expect(model.isRecentlyUsed('fooC')).toBe(true)
+  expect(model.recentlyUsed.includes('fooC')).toBe(true)
 
   // adding same track again doesn't duplicate
   model.addToRecentlyUsed('fooC')
@@ -1163,7 +1163,7 @@ test('table and hierarchical filter text are independent', () => {
   expect(table.filterText).toBe('bar')
 
   // clear hierarchical filter
-  model.clearFilterText()
+  model.setFilterText('')
   expect(model.filterText).toBe('')
   expect(table.filterText).toBe('bar')
 })
@@ -1543,7 +1543,7 @@ test('filtering reaches tracks inside a folder or a collapsed category', () => {
   expect(trackNames(model)).toEqual(['H3K4me3'])
 
   // clearing the box restores exactly the mode the user left behind
-  model.clearFilterText()
+  model.setFilterText('')
   expect(model.categoryMode.get(histone)).toBe('collapsed')
   expect(trackNames(model)).not.toContain('H3K4me3')
 })
@@ -1574,41 +1574,9 @@ test('the tree and the table share one filter box and one set of facet filters',
   expect(table.sortedRows.map(r => r.name)).toEqual(['H3K27ac'])
 
   table.setFilter('category', [])
-  model.clearFilterText()
+  model.setFilterText('')
   expect(model.trackTable.matchCounts).toBeUndefined()
   expect(trackNames(model)).toContain('Regular Track')
-})
-
-// Epigenomics is a top-level category that also holds a direct track (Regular
-// Track). collapseSubCategories must collapse only the nested Histone Marks
-// subcategory, not the top-level Epigenomics; collapseTopLevelCategories does
-// the reverse. Regression for findSubCategories sweeping in top-level
-// categories that happen to contain tracks.
-test('collapseSubCategories vs collapseTopLevelCategories scope', () => {
-  const session = addTestDataWithDeepCategories(
-    createTestSession({ adminMode: true }),
-  )
-  const firstView = session.addView('LinearGenomeView', {
-    displayedRegions: [
-      { assemblyName: 'volMyt1', refName: 'ctgA', start: 0, end: 1000 },
-    ],
-  })
-  const model =
-    firstView.activateTrackSelector() as HierarchicalTrackSelectorModel
-
-  model.clearCategoryModes()
-  model.collapseSubCategories()
-  expect(model.categoryMode.get('Tracks-Epigenomics,Histone Marks')).toBe(
-    'collapsed',
-  )
-  expect(model.categoryMode.get('Tracks-Epigenomics')).toBeUndefined()
-
-  model.clearCategoryModes()
-  model.collapseTopLevelCategories()
-  expect(model.categoryMode.get('Tracks-Epigenomics')).toBe('collapsed')
-  expect(
-    model.categoryMode.get('Tracks-Epigenomics,Histone Marks'),
-  ).toBeUndefined()
 })
 
 // one mode per category in memory, but still two localStorage keys, so a build
@@ -2316,7 +2284,7 @@ test('filtering reaches tracks inside a collapsed top-level group', () => {
   model.setFilterText('H3K4me3')
   expect(trackNames(model)).toEqual(['H3K4me3'])
 
-  model.clearFilterText()
+  model.setFilterText('')
   expect(model.categoryMode.get('Tracks')).toBe('collapsed')
   expect(trackNames(model)).toEqual([])
 })

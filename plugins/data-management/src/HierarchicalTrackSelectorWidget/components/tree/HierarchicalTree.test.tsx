@@ -95,7 +95,7 @@ test('clearing a filter after turning nothing on restores the earlier offset', (
   // clearing the filter scrolls the container back, and the rendered window
   // follows it
   act(() => {
-    model.clearFilterText()
+    model.setFilterText('')
   })
   expect(scroller.scrollTop).toBe(before)
   expect(container.textContent).toContain('track 199')
@@ -118,7 +118,7 @@ test('clearing a filter scrolls to the track turned on while it was set', async 
   expect(model.shownTrackIds.has('track150')).toBe(true)
 
   act(() => {
-    model.clearFilterText()
+    model.setFilterText('')
   })
   const row = model.rows.find(
     r => r.item.type === 'track' && r.item.trackId === 'track150',
@@ -168,7 +168,7 @@ test.each(['collapsed', 'folder'] as const)(
     narrow(model, scroller, '160')
     await toggle(model, 'track160')
     act(() => {
-      model.clearFilterText()
+      model.setFilterText('')
     })
     const row = model.rows.find(r => r.item.id === id)!
     expect(row.mode).toBe(mode)
@@ -187,7 +187,7 @@ test('turning on the track already newest in Recent anchors to it', async () => 
   narrow(model, scroller, '150')
   await toggle(model, 'track150')
   act(() => {
-    model.clearFilterText()
+    model.setFilterText('')
   })
   const row = model.rows.find(r => r.item.name === 'track 150')!
   expect(scroller.scrollTop).toBeCloseTo(row.top - VIEWPORT / 3)
@@ -204,7 +204,7 @@ test('a track turned on and off again while narrowed does not anchor', async () 
   await toggle(model, 'track150')
   expect(model.recentlyUsed).toEqual(['track150'])
   act(() => {
-    model.clearFilterText()
+    model.setFilterText('')
   })
   expect(scroller.scrollTop).toBe(700)
 })
@@ -235,7 +235,7 @@ test('switching views while narrowed does not anchor', async () => {
   expect(model.recentlyUsed).toEqual(['track150'])
   expect(model.shownTrackIds.has('track150')).toBe(true)
   act(() => {
-    model.clearFilterText()
+    model.setFilterText('')
   })
   expect(scroller.scrollTop).toBe(700)
 })

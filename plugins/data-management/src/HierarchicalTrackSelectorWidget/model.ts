@@ -346,12 +346,6 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
         /**
          * #getter
          */
-        get recentlyUsedSet() {
-          return new Set(self.recentlyUsed)
-        },
-        /**
-         * #getter
-         */
         get assemblyNames(): string[] {
           return assemblyNames.get()
         },
@@ -465,12 +459,6 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
       /**
        * #action
        */
-      clearFilterText() {
-        self.trackTable.setFilterText('')
-      },
-      /**
-       * #action
-       */
       setFilterText(newText: string) {
         self.trackTable.setFilterText(newText)
       },
@@ -533,12 +521,6 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
        */
       isFavorite(trackId: string) {
         return self.favoritesSet.has(trackId)
-      },
-      /**
-       * #method
-       */
-      isRecentlyUsed(trackId: string) {
-        return self.recentlyUsedSet.has(trackId)
       },
     }))
 
@@ -692,14 +674,6 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
       }
     })
     .views(self => ({
-      /**
-       * #getter
-       * the ids of every group's top-level categories, and of the categories
-       * below them that directly hold a track
-       */
-      get categoryLevels() {
-        return categoryLevelsOf(self.allTracks)
-      },
       /**
        * #getter
        * the mode the config gives each category it doesn't leave expanded,
@@ -1044,22 +1018,6 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
       }
     })
     .actions(self => ({
-      /**
-       * #action
-       */
-      collapseSubCategories() {
-        for (const id of self.categoryLevels.sub) {
-          self.setCategoryCollapsed(id, true)
-        }
-      },
-      /**
-       * #action
-       */
-      collapseTopLevelCategories() {
-        for (const id of self.categoryLevels.topLevel) {
-          self.setCategoryCollapsed(id, true)
-        }
-      },
       /**
        * #action
        * expanding a dormant connection's category loads the connection

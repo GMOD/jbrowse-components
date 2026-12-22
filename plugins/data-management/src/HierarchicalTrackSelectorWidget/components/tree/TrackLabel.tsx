@@ -18,9 +18,6 @@ import type { TreeTrackNode } from '../../types.ts'
 // once per virtualized row. marginLeft -11 is MUI's own offset, kept so track
 // rows keep aligning with their parent category
 const useStyles = makeStyles()(theme => ({
-  compactCheckbox: {
-    padding: 0,
-  },
   checkboxLabel: {
     // FormControlLabel wrapped the label text in a body1 <Typography>; restated
     // here rather than left to inherit, so dropping that wrapper can't change
@@ -74,16 +71,13 @@ const TrackCheckbox = observer(function TrackCheckbox({
   model,
   trackId,
   disabled,
-  className,
 }: {
   model: HierarchicalTrackSelectorModel
   trackId: string
   disabled: boolean
-  className: string
 }) {
   return (
     <CheckboxLite
-      className={className}
       checked={model.shownTrackIds.has(trackId)}
       onChange={() => {
         void model.toggleTrack(trackId)
@@ -154,7 +148,6 @@ const TrackLabel = observer(function TrackLabel({
           model={model}
           trackId={trackId}
           disabled={isUnsupported(name)}
-          className={classes.compactCheckbox}
         />
         <TrackLabelText
           model={model}

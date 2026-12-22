@@ -12,15 +12,11 @@ import type { AnyTrackConfig } from '@jbrowse/core/configuration'
 
 const TrackSelectorTrackMenu = observer(function TrackSelectorTrackMenu({
   id,
-  stopPropagation,
   model,
-  setOpen,
   conf,
 }: {
   id: string
-  stopPropagation?: boolean
   conf: AnyTrackConfig
-  setOpen?: (arg: boolean) => void
   model: HierarchicalTrackSelectorModel
 }) {
   const trackId = conf.trackId
@@ -29,8 +25,6 @@ const TrackSelectorTrackMenu = observer(function TrackSelectorTrackMenu({
     <CascadingMenuButton
       ButtonComponent={IconButtonLite}
       padding={0}
-      stopPropagation={stopPropagation}
-      setOpen={setOpen}
       data-testid={`htsTrackEntryMenu-${id}`}
       menuItems={() => {
         const session = getSession(model)
