@@ -83,8 +83,10 @@ export function displayModeSlots(mode: unknown) {
       : { compactness: mode }
 }
 
-// v4's menu toggles, each shadowing the renderer slot it names without `track`
+// v4's menu settings, each shadowing the renderer slot it names
 const V4_TRACK_SETTINGS = {
+  trackDisplayMode: 'displayMode',
+  trackGeneGlyphMode: 'geneGlyphMode',
   trackShowLabels: 'showLabels',
   trackShowDescriptions: 'showDescriptions',
   trackSubfeatureLabels: 'subfeatureLabels',
@@ -93,28 +95,18 @@ const V4_TRACK_SETTINGS = {
 
 /**
  * A v4 session's display-instance state: `jexlFiltersSetting`, the feature
- * height preset `trackDisplayMode`, which `compactness` and `collapsed` hold
- * now, the gene glyph mode as `transcripts.mode`, and the label and chevron toggles, lifted as the
- * renderer slot each shadowed. `trackMaxHeight` drops, as `maxHeight` does.
+ * height preset, the gene glyph mode, and the label and chevron toggles, each
+ * lifted as the renderer slot it shadowed. `trackMaxHeight` drops, as
+ * `maxHeight` does.
  */
 export const retiredBasicState: RetiredDisplayState = {
   keys: [
     ...retiredFilterState.keys,
-    'trackDisplayMode',
-    'trackGeneGlyphMode',
     'trackMaxHeight',
     ...Object.keys(V4_TRACK_SETTINGS),
   ],
   lift: instance => ({
     ...retiredFilterState.lift(instance),
-    ...displayModeSlots(instance.trackDisplayMode),
-    ...(typeof instance.trackGeneGlyphMode === 'string'
-      ? {
-          transcripts: {
-            mode: legacyTranscriptMode(instance.trackGeneGlyphMode),
-          },
-        }
-      : {}),
     ...applyRetiredSpellings(
       basicRetired,
       Object.fromEntries(

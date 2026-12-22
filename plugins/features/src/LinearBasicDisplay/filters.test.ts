@@ -177,6 +177,20 @@ describe('feature display filters', () => {
     expect(retiredState!.lift({ trackDisplayMode: 'collapse' })).toEqual({})
   })
 
+  it('a v4.3 session lifts only the settings it wrote', () => {
+    const pluginManager = new PluginManager()
+    registerLinearBasicDisplay(pluginManager)
+    pluginManager.createPluggableElements()
+    const { retiredState } = pluginManager.getDisplayType('LinearBasicDisplay')
+    expect(retiredState!.lift({ trackShowLabels: false })).toStrictEqual({
+      labels: { name: { show: false } },
+    })
+    expect(
+      retiredState!.lift({ trackGeneGlyphMode: 'longestCoding' }),
+    ).toStrictEqual({ transcripts: { mode: 'representative' } })
+    expect(retiredState!.lift({ heightPreConfig: 100 })).toStrictEqual({})
+  })
+
   // a bare string is a field that must hold, and a `jexl:` one is computed
   it('reads a bare field name as that field being true', () => {
     const display = createDisplay(['geneLike'])
