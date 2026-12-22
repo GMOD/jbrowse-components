@@ -22,12 +22,12 @@ const useStyles = makeStyles()({
   wrapper: {
     position: 'relative',
   },
-  // beside the row's floating zoom controls (LGV `MiniControls`, three small
-  // icon buttons at the row's top right), not over them
+  // on the ruler beside the row's zoom controls (LGV `MiniControls`), and like
+  // them no taller than it
   anchorBadge: {
     position: 'absolute',
-    top: 4,
-    right: 100,
+    top: 0,
+    right: 80,
     zIndex: 100,
   },
 })
@@ -57,6 +57,7 @@ const AnchorBadge = observer(function AnchorBadge({
     <Tooltip title="Anchor row: the other rows follow this one">
       <Chip
         className={classes.anchorBadge}
+        style={{ height: model.views[row]!.scalebarHeight }}
         size="small"
         color="primary"
         icon={<AnchorIcon />}

@@ -94,7 +94,6 @@ const LinearGenomeViewContainer = observer(function LinearGenomeViewContainer({
       <div
         data-testid={`linear-genome-view-${model.id}`}
         className={classes.rel}
-        style={{ minHeight: model.scalebarOnly ? model.height : undefined }}
         ref={ref}
         onMouseEnter={event => {
           rectLeftRef.current = event.currentTarget.getBoundingClientRect().left

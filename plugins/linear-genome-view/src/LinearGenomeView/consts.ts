@@ -6,7 +6,6 @@ export const SHOW_ALL_REGIONS_FILL = 0.9
 export const HEADER_BAR_HEIGHT = 48
 export const HEADER_OVERVIEW_HEIGHT = 20
 export const SCALE_BAR_HEIGHT = 17
-export const MINI_CONTROLS_HEIGHT = 28
 export const SVG_SCALEBAR_CAP = 5
 // TrackContainer and the model's offset arithmetic both read these; lay the
 // Paper out from them and nothing else

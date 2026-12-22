@@ -3,7 +3,7 @@ import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
 import { render, waitFor } from '@testing-library/react'
 
-import { MINI_CONTROLS_HEIGHT } from '../consts.ts'
+import { SCALE_BAR_HEIGHT } from '../consts.ts'
 import LinearGenomeViewContainer from './LinearGenomeViewContainer.tsx'
 
 import type { LinearGenomeViewModel } from '../model.ts'
@@ -104,20 +104,7 @@ test('the view carries its own id in the DOM', async () => {
   expect(box?.dataset.testid).toBe(`linear-genome-view-${model.id}`)
 })
 
-// Risen from the ruler's bottom edge, as a stacked row's are, these would sit
-// under the title bar; hung from the top of a ruler-high view, its frame would
-// cut them
-test("a top-level ruler-only view's controls hang from its top, and it is tall enough for them", async () => {
-  const { model, container } = await renderView(true, true)
-  const controls = container.querySelector<HTMLElement>(
-    '[data-testid="lgv-mini-controls"]',
-  )
-
-  expect(controls).not.toBeNull()
-  expect(controls?.style.top).toBe('')
-  expect(model.height).toBe(MINI_CONTROLS_HEIGHT)
-  expect(
-    container.querySelector<HTMLElement>('[data-testid^="linear-genome-view-"]')
-      ?.style.minHeight,
-  ).toBe(`${MINI_CONTROLS_HEIGHT}px`)
+test('a top-level ruler-only view with no header is as tall as its ruler', async () => {
+  const { model } = await renderView(true, true)
+  expect(model.height).toBe(SCALE_BAR_HEIGHT)
 })

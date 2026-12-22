@@ -84,7 +84,9 @@ const GeneGlyphIndicator = observer(function GeneGlyphIndicator({
       collapsed={notice.collapsed}
       maxIsoforms={notice.maxIsoforms}
       picks={notice.picks}
-      dismissed={notice.dismissed}
+      // a stacked row is short, and every row would repeat the notice over its
+      // genes, so there it starts as the icon
+      dismissed={notice.dismissed || !containingLgv(model).isTopLevelView}
       transcriptMode={notice.mode}
       onSetTranscriptMode={value => {
         notice.setMode(value)

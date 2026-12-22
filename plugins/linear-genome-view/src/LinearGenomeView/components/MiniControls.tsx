@@ -6,6 +6,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert'
 import { Paper } from '@mui/material'
 import { observer } from 'mobx-react'
 
+import { SCALE_BAR_HEIGHT } from '../consts.ts'
 import ZoomButton from './ZoomButton.tsx'
 
 import type { LinearGenomeViewModel } from '../index.ts'
@@ -15,6 +16,22 @@ const useStyles = makeStyles()(theme => ({
     position: 'absolute',
     right: 0,
     zIndex: 2,
+  },
+  // as tall as the ruler they sit on, so they never reach the first track's
+  // features below it or a synteny band above it
+  controls: {
+    display: 'flex',
+    height: SCALE_BAR_HEIGHT,
+    '& span': {
+      display: 'flex',
+    },
+    '& button': {
+      padding: '0 4px',
+      borderRadius: 3,
+    },
+    '& svg': {
+      fontSize: 16,
+    },
   },
   focusedBackground: {
     backgroundColor: alpha(theme.palette.secondary.light, 0.2),
@@ -26,27 +43,22 @@ const MiniControls = observer(function MiniControls({
 }: {
   model: LinearGenomeViewModel
 }) {
-  const { classes } = useStyles()
-  const { id, scalebarOnly, isTopLevelView } = model
+  const { classes, cx } = useStyles()
+  const { id, isTopLevelView } = model
   const { focusedViewId } = getSession(model)
   return (
-    <Paper
-      data-testid="lgv-mini-controls"
-      className={classes.background}
-      style={
-        scalebarOnly && !isTopLevelView
-          ? { top: model.scalebarHeight, transform: 'translateY(-100%)' }
-          : undefined
-      }
-    >
+    <Paper data-testid="lgv-mini-controls" className={classes.background}>
       <Paper
-        className={focusedViewId === id ? classes.focusedBackground : undefined}
+        className={cx(
+          classes.controls,
+          focusedViewId === id && classes.focusedBackground,
+        )}
       >
         <CascadingMenuButton
           tooltip={isTopLevelView ? 'View menu' : 'Row menu'}
           menuItems={() => model.menuItems()}
         >
-          <MoreVertIcon fontSize="small" />
+          <MoreVertIcon />
         </CascadingMenuButton>
         <ZoomButton model={model} direction="out" small />
         <ZoomButton model={model} direction="in" small />

@@ -28,29 +28,9 @@ import {
 } from './genomes_pangenome.ts'
 
 import type {
-  ScreenshotAction,
   ScreenshotSpec,
   SessionUrlSpec,
 } from '../screenshot-spec-types.ts'
-
-// Shrinks each gene track's isoform chip to its icon. A chip still showing
-// its label is a MUI Chip; the icon it shrinks to is a button, so each pass
-// opens the next unread one.
-const readEveryIsoformNotice = (count: number): ScreenshotAction[] =>
-  Array.from({ length: count }).flatMap(() => [
-    {
-      type: 'click' as const,
-      selector: '.MuiChip-root[data-testid="track-control-isoform"]',
-    },
-    { type: 'waitForText' as const, text: 'Representative transcript' },
-    { type: 'press' as const, key: 'Escape' },
-    {
-      type: 'waitForText' as const,
-      text: 'Representative transcript',
-      hidden: true,
-    },
-    { type: 'delay' as const, ms: 300 },
-  ])
 
 // K-12 and seven strains of other serotypes (O157, O6, O18, O1, O139, O7 and
 // a Shigella flexneri), few enough lanes that gene labels read
@@ -2519,7 +2499,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ),
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
-    actions: readEveryIsoformNotice(3),
     // each arrow lands on its maize copy's own stretch of the bottom row
     annotations: [
       {
