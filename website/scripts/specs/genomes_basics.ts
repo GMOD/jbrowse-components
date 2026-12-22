@@ -19,10 +19,6 @@ import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 // signal has a gene under it across the whole frame.
 const TP53_TRANSCRIPT_WINDOW = 'chr17:7,668,400-7,677,600'
 
-// Exon bounds from UCSC's ncbiRefSeqCurated. At 110 bp the sequence track
-// draws letters and translation rows.
-const TP53_EXON_WINDOW = 'chr17:7,674,180-7,674,290'
-
 // TP53 is on the minus strand, so its TSS sits at the right edge. The gene body
 // gives the promoter marks a flat stretch to compare against.
 const TP53_LOCUS_WINDOW = 'chr17:7,666,000-7,694,000'
@@ -113,32 +109,6 @@ export const genomesBasicsVideoFixtures = {
 }
 
 export const genomesBasicsSpecs: ScreenshotSpec[] = [
-  // 1100 wide: the site's fixed column leaves a wider capture blank on the
-  // right. The table sizes to its content, so the blank right of it holds the
-  // label; the headings run the column's full width, so nothing fits right of
-  // the GenArk one, and the caption names it.
-  {
-    mode: 'url',
-    name: 'genomes_basics/site_home',
-    noSession: true,
-    url: SITE,
-    readyText: 'GenArk',
-    viewportWidth: 1100,
-    viewportHeight: 720,
-    liveLabel: 'Open genomes.jbrowse.org',
-    diffThreshold: 0.02,
-    annotations: [
-      {
-        type: 'text',
-        text: 'Main UCSC genomes',
-        fontSize: 18,
-        leader: true,
-        anchor: { selector: 'table', alignX: 'right' },
-        dx: 50,
-      },
-    ],
-  },
-
   // The search index loads only once the box takes focus, so the wait is on an
   // option appearing.
   {
@@ -180,33 +150,6 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
         dx: 150,
       },
     ],
-  },
-
-  {
-    mode: 'url',
-    name: 'genomes_basics/site_ucsc_list',
-    noSession: true,
-    url: `${SITE}/ucsc`,
-    readyText: 'hg38',
-    viewportHeight: 640,
-    annotations: [
-      {
-        type: 'text',
-        text: 'Filter by name or species',
-        leader: true,
-        // from the input's top right corner, so the leader clears the
-        // genome count beside it
-        anchor: {
-          selector: 'input[aria-label="Filter genomes"]',
-          alignX: 'right',
-          alignY: 'top',
-        },
-        dx: 200,
-        dy: -40,
-      },
-    ],
-    liveLabel: 'Open the UCSC genome list',
-    diffThreshold: 0.02,
   },
 
   // Type, then Enter, then collapse: the walkthrough must not skip the collapse
@@ -266,99 +209,6 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
             dy: 60,
           },
         ],
-      },
-    ],
-  },
-
-  // The view search_tp53 ends on, so the chip is the same "Isoforms trimmed"
-  // one the reader just saw, and the popover opens over the same transcripts.
-  {
-    mode: 'url',
-    name: 'genomes_basics/isoform_control',
-    url: sessionSpec(UCSC_HG38_CONFIG, {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: TP53_TRANSCRIPT_WINDOW,
-          tracks: [GENE_TRACK],
-        },
-      ],
-    }),
-    readyText: 'TP53',
-    readyTimeout: 120000,
-    viewportHeight: 340,
-    diffThreshold: 0.02,
-    clicksOpen: "the gene track's isoform control",
-    actions: [
-      { type: 'click', selector: '[data-testid="track-control-isoform"]' },
-      { type: 'waitForText', text: 'Representative transcript' },
-      { type: 'delay', ms: 800 },
-    ],
-    annotations: [
-      {
-        type: 'text',
-        text: 'One transcript per gene',
-        leader: true,
-        anchor: { text: 'Representative transcript', alignX: 'left' },
-        dx: -60,
-      },
-    ],
-  },
-
-  // Both tracks are 470-way because UCSC publishes no bigMaf for multiz100way.
-  // LinearMafDisplay byte-gates on the bigMaf's R-tree estimate, so a gene-wide
-  // window shows a force-load prompt.
-  {
-    mode: 'url',
-    name: 'genomes_basics/multiz_alignment',
-    url: sessionSpec(UCSC_HG38_CONFIG, {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: TP53_EXON_WINDOW,
-          tracks: [
-            GENE_TRACK_COLLAPSED,
-            { trackId: 'hg38-phyloP470wayBW' },
-            { trackId: 'hg38-multiz470way' },
-          ],
-        },
-      ],
-    }),
-    readyText: 'TP53',
-    readyTimeout: 120000,
-    viewportHeight: 825,
-    diffThreshold: 0.02,
-    // phyloP470 (hgdownload, read 2026-12-16): 7,674,218 scores +0.6 under a
-    // column where the differing species all carry one base; 7,674,231 scores
-    // -15.2 under a column of mixed bases. The labels sit in the gene track's
-    // empty band and the leaders end at the alignment's top edge.
-    annotations: [
-      {
-        type: 'text',
-        text: 'One shared change: above the line',
-        leader: true,
-        // the alignment column's top, the solid orange one
-        anchor: {
-          trackId: 'hg38-multiz470way',
-          loc: 'chr17:7,674,218',
-          fracY: 0.12,
-        },
-        dx: -40,
-        dy: -255,
-      },
-      {
-        type: 'text',
-        text: 'Species disagree: red',
-        leader: true,
-        anchor: {
-          trackId: 'hg38-phyloP470wayBW',
-          loc: 'chr17:7,674,231',
-          fracY: 1,
-        },
-        dx: 40,
-        dy: -170,
       },
     ],
   },
@@ -473,49 +323,6 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
         ],
         // without this, the first frame's 560 carries over and clips the dialog
         viewportHeight: 590,
-      },
-    ],
-  },
-
-  // The dialog alone: the menu path is one phrase in the prose, and a menu
-  // panel beside the dialog halved both to illegible. Metadata is folded so the
-  // Configuration rows, the file URL among them, fill the frame.
-  {
-    mode: 'url',
-    name: 'genomes_basics/about_track',
-    url: sessionSpec(UCSC_HG38_CONFIG, {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: TP53_TRANSCRIPT_WINDOW,
-          tracks: [PHYLOP_TRACK],
-        },
-      ],
-    }),
-    readyText: 'phyloP',
-    readyTimeout: 120000,
-    viewportWidth: 1000,
-    viewportHeight: 520,
-    diffThreshold: 0.02,
-    actions: [
-      trackMenuIcon('hg38-phyloP100way'),
-      { type: 'click', text: 'About track' },
-      { type: 'waitForText', text: 'bigWigLocation' },
-      {
-        type: 'click',
-        selector: '[data-testid="BaseCard-Metadata"] .MuiAccordionSummary-root',
-      },
-      { type: 'delay', ms: 800 },
-    ],
-    annotations: [
-      {
-        type: 'text',
-        text: 'The file JBrowse reads',
-        leader: true,
-        anchor: { text: 'hg38.phyloP100way.bw' },
-        dx: 0,
-        dy: 90,
       },
     ],
   },
