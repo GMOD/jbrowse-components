@@ -12,8 +12,8 @@ Most variants fall outside protein-coding sequence, where it is hard to tell
 what they do. AlphaGenome is a model that reads a megabase of DNA and predicts
 the expression, open chromatin and splicing an experiment would measure there,
 so predicting twice, with and without a variant, shows what the variant changes.
-We ask it about a 12-base insertion found in a T-cell leukemia line, 7 kb
-upstream of the oncogene _TAL1_.
+We ask it about a 12-base insertion found in Jurkat, a T-cell leukemia line, 7
+kb upstream of the oncogene _TAL1_.
 
 <Figure caption="The insertion's predicted effect in blood progenitor cells, changed minus reference. Open chromatin (DNase), TAL1 RNA and the active mark H3K27ac all rise." src="/img/alphagenome/variant_difference.png" />
 
@@ -35,8 +35,8 @@ model's output. We welcome your [feedback](/contact).
 Nothing to download. We ran two predictions around _TAL1_ and stored them,
 following the AlphaGenome team's
 [worked example](https://www.alphagenomedocs.com/colabs/example_analysis_workflow.html),
-so the requests on this page return at once. To use your own variants, swap the
-variant track's `uri` for a VCF or BED.
+so the two requests below return at once when you enter them as written. To use
+your own variants, swap the variant track's `uri` for a VCF or BED.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -123,17 +123,21 @@ AlphaGenome**, which opens the query panel with the variant loaded.
 
 <Figure caption="Right-clicking a variant in the oncogenic TAL1 variants track. The last row opens the query panel." src="/img/alphagenome/predict_variant_menu.png" />
 
-The panel takes four inputs:
+The Jurkat insertion is stacked under others in the track, so type it in. With
+the view still at `chr1:47,189,833-47,259,832`, where the session opened, fill
+in the panel:
 
-- **what to predict**: any output type, or a preset group
-- **which cell types and tissues**: a search over the catalog
-- **how wide a window**: 16 kb, 100 kb, 500 kb or 1 Mb, centered on the view
-- **a variant**: left empty, the panel predicts the reference
+- Under **What to predict**, click **Everything**.
+- Remove the K562 chip from the cell types and add "common myeloid progenitor,
+  CD34-positive".
+- Leave the window at **1 Mb**. It is centered on the view.
+- Click **type one in**, enter `chr1:47239296 C>CCGTTTCCTAACC` and click
+  **Use**. With several variants listed, the highlighted one is predicted.
+- Click **Predict variant effect**.
 
-For the stored prediction, set the cell type to "common myeloid progenitor,
-CD34-positive" and type `chr1:47239296 C>CCGTTTCCTAACC`, the insertion in the
-Jurkat cell line, into the variant box. Any other request makes a live call,
-which takes minutes for a wide window.[^rounding]
+That is the request we stored, so the result comes back at once. Any other
+choice of outputs, cell types, window or variant makes a live call, which takes
+minutes.[^rounding]
 
 ## Read the effect as difference rows
 
@@ -156,10 +160,14 @@ same results with fresh URLs.
 ## Compare cell types without a variant
 
 A request with no variant shows how a gene differs between cell types. _TAL1_ is
-on in K562, a line from a red-cell leukemia, and off in GM12878, a B-cell line.
+on in K562, an erythroleukemia line, and off in GM12878, a B-cell line.
 
-- Go to `chr1:47,189,833-47,259,832`, choose **AlphaGenome predictions…** in the
-  view menu and request both cell types.
+- Close the tracks of the variant prediction, go back to
+  `chr1:47,189,833-47,259,832` and choose **AlphaGenome predictions…** in the
+  view menu.
+- Click **Everything**, add GM12878 beside K562, and keep the 1 Mb window. Click
+  **clear all** in the variant box, then **Predict this locus**. This is the
+  other request we stored.
 - Type `polyA plus` into the filter of the result list, tick K562 and GM12878,
   and click **Add 2 selected**. Tracks in the same units stack in one track on
   one axis.
@@ -173,12 +181,15 @@ types' polyA junction rows and zoom in to _TAL1_.
 
 ## Load predictions from the API
 
-AlphaGenome's Python API writes predictions to files, and AlphaGenome 2 predicts
-single cell types. Our example is a SNP linked to inflammatory bowel disease,
-rs2836882, 289 kb from the gene _ETS2_, following DeepMind's
+AlphaGenome's Python API returns predictions as arrays, which a script can write
+to files, and AlphaGenome 2 predicts single cell types. Our example is a SNP
+linked to inflammatory bowel disease, rs2836882, 289 kb from the gene _ETS2_,
+following DeepMind's
 [fine-mapping notebook](https://www.alphagenomedocs.com/colabs/v2/finemapping_ets2.html).
 `score_variants` returns one number per gene and cell type, the log fold change
-the SNP makes in expression:
+in expression with the alternate allele over the reference allele. At this SNP
+the alternate allele, A, is the one that protects against the disease, so a
+negative score means the protective allele lowers the gene:
 
 <!-- from: scripts/build_alphagenome2_singlecell.sh -->
 
@@ -205,9 +216,21 @@ chr21   38805182    38824955  ETS2   -0.2832  +       Monocyte    rs2836882
 chr21   38805182    38824955  ETS2   -0.0023  +       B cell      rs2836882
 ```
 
-This track keeps rs2836882's lines, makes a section per cell type and colors
-each gene by its score. Turn off the _TAL1_ prediction tracks first, since they
-hold nothing on this chromosome:
+Turn off the _TAL1_ tracks first, since they hold nothing on this chromosome.
+Then load the credible set, the SNPs that could be behind the association, as a
+variant track:
+
+```json addtrack loc=chr21:38,700,000..39,330,000
+{
+  "trackId": "ets2_ibd_credible_set",
+  "name": "IBD credible set at chr21q22",
+  "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/ets2/credible_set.vcf.gz",
+  "assemblyNames": ["hg38"]
+}
+```
+
+The expression track keeps rs2836882's lines, makes a section per cell type and
+colors each gene by its score:
 
 ```json addtrack loc=chr21:38,700,000..39,330,000
 {
@@ -258,7 +281,10 @@ hold nothing on this chromosome:
 }
 ```
 
-<Figure caption="The predicted effect of rs2836882 on each gene, one section per ileum immune cell type. It lowers ETS2 in macrophages and monocytes." src="/img/alphagenome2/ets2_expression_effects.png" />
+<Figure caption="The predicted effect of rs2836882 on each gene, one section per ileum immune cell type. The protective allele lowers ETS2 in macrophages and monocytes." src="/img/alphagenome2/ets2_expression_effects.png" />
+
+To compare the credible set's SNPs in one cell type instead, set `filter` to
+`cell_type` equal to `Macrophage` and `facet` to `snp`.
 
 The same API scores every possible base change in a window, which shows the
 bases the site depends on. The script writes one BigWig per base mutated to, and
@@ -308,6 +334,9 @@ a heatmap stacks them:
   }
 }
 ```
+
+Tick **Reference sequence** in the track selector to see which base each column
+stands on.
 
 <Figure caption="The predicted effect on ETS2 of each base change around rs2836882, one row per base mutated to. Changes in red lower ETS2." src="/img/alphagenome2/ets2_enhancer_ism.png" />
 
