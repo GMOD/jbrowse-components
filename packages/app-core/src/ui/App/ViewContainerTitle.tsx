@@ -9,12 +9,15 @@ import { viewName, viewTitle } from './viewTitle.ts'
 import type { IBaseViewModel } from '@jbrowse/core/pluggableElementTypes'
 
 const useStyles = makeStyles()(theme => ({
+  // long view titles (e.g. a read-vs-ref panel named after a long PacBio
+  // QNAME) shrink to the space between the header's buttons and truncate with
+  // an ellipsis
+  title: {
+    minWidth: 0,
+  },
   input: {
     paddingBottom: 0,
     paddingTop: 2,
-    // long view titles (e.g. a read-vs-ref panel named after a long PacBio
-    // QNAME) truncate with an ellipsis instead of overflowing the header
-    maxWidth: 300,
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
     overflow: 'hidden',
@@ -23,6 +26,7 @@ const useStyles = makeStyles()(theme => ({
     color: theme.palette.secondary.contrastText,
   },
   inputRoot: {
+    maxWidth: '100%',
     '&:hover': {
       backgroundColor: theme.palette.secondary.light,
     },
@@ -44,21 +48,23 @@ const ViewContainerTitle = observer(function ViewContainerTitle({
   const session = getSession(view)
   return (
     <>
-      <Tooltip title={`${viewTitle(view, session)} (click to rename)`} arrow>
-        <EditableTypography
-          value={viewName(view, session)}
-          setValue={val => {
-            view.setDisplayName(val)
-          }}
-          variant="body2"
-          classes={{
-            input: classes.input,
-            inputBase: classes.inputBase,
-            inputRoot: classes.inputRoot,
-            inputFocused: classes.inputFocused,
-          }}
-        />
-      </Tooltip>
+      <div className={classes.title}>
+        <Tooltip title={`${viewTitle(view, session)} (click to rename)`} arrow>
+          <EditableTypography
+            value={viewName(view, session)}
+            setValue={val => {
+              view.setDisplayName(val)
+            }}
+            variant="body2"
+            classes={{
+              input: classes.input,
+              inputBase: classes.inputBase,
+              inputRoot: classes.inputRoot,
+              inputFocused: classes.inputFocused,
+            }}
+          />
+        </Tooltip>
+      </div>
       {view.minimized ? (
         <Typography variant="body2" className={classes.minimized}>
           (minimized)

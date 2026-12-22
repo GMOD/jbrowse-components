@@ -37,6 +37,7 @@ const useStyles = makeStyles()(theme => ({
   viewTitle: {
     display: 'flex',
     alignItems: 'center',
+    minWidth: 0,
   },
 }))
 
