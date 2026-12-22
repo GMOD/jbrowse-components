@@ -63,9 +63,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/alu_age/
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/ucsc/hg38/rmsk.bed.gz
 
-## Phased trio analysis (1000 Genomes)
+## Check a trio's variant calls (1000 Genomes)
 
-Paint a child's inherited haplotype blocks from hap-ibd IBD segments, one row per parental copy, and find candidate crossovers on the track
+Mark the sites where a child's genotype cannot come from its parents, tell a missed call from a deletion in the reads, then paint which parental copy the child inherited
 
 Page: https://jbrowse.org/jb2/docs/tutorials/analyze_trio/
 
@@ -918,7 +918,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/soybean_rhg1/
 - https://jbrowse.org/demos/soybean/soybean_rhg1_depth.bed.gz
 - https://jbrowse.org/demos/soybean/soybean_rhg1_rows.tsv
 
-## Review a somatic SV callset (COLO829)
+## Reviewing a whole SV callset
 
 Decide which calls in a somatic structural-variant VCF are real, from tumor and normal reads, one call at a time and then as a queue of images
 
@@ -938,13 +938,11 @@ Page: https://jbrowse.org/jb2/docs/tutorials/sv_multisamples/
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240114/HG00096.final.cram
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240115/HG00097.final.cram
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240129/HG00113.final.cram
-- https://ftp-trace.ncbi.nlm.nih.gov/1000genomes/ftp/1000G_2504_high_coverage/data/ERR3242423/HG02768.final.cram
 - https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20210124.SV_Illumina_Integration/1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf.gz
 - https://jbrowse.org/code/jb2/main/test_data/1000g_cnv/config.json
 - https://jbrowse.org/demos/1000g/1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf.gz
 - https://jbrowse.org/demos/1000g/config.json
 - https://jbrowse.org/demos/1000g_slices/HG00113.chr1_RHD.cram
-- https://jbrowse.org/demos/1000g_slices/HG02768.chr1_cpx.cram
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
 

@@ -5,21 +5,16 @@ description:
   Triage a fusion caller's short-read calls against long RNA reads from the same
   cells, then find the DNA breaks in the introns beside the transcript junctions
 guide_category: Tutorials
-tutorial_category: Cancer genomics
+tutorial_category: Reviewing variant calls
 ---
 
-A fusion caller writes a table of gene pairs, each with the coordinate of the
-transcript junction where the RNA joins the two genes. The chromosome itself
-broke somewhere in the introns around that junction, so the RNA call and the DNA
-break sit at different coordinates. In the K562 leukemia cell line we take the
-calls through long RNA reads to the DNA at _BCR_-_ABL1_ and _NUP214_-_XKR3_. We:
+A fusion caller finds genes joined in the RNA. The chromosome broke somewhere
+else, in the introns around that joint, so the RNA call and the DNA break have
+different coordinates. In the K562 leukemia cell line we check the calls against
+long RNA reads, and then find the DNA breaks behind _BCR_-_ABL1_, the fusion
+that drives the disease.
 
-- load long RNA reads as an alignments track, and triage STAR-Fusion's calls in
-  the SV inspector
-- open the split RNA reads at _BCR_-_ABL1_ across three regions of one view,
-  with read connections drawn between the pieces
-- load the DNA breakpoints, lifted to hg38, and the copy number, and draw them
-  with **Display types → Custom marks display** beside the fusion calls
+<Figure caption="The fusion calls, the DNA breakpoints and the copy number from ABL1 to past NUP214. Shaded bands mark the two breaks, where the copy number steps up and back down." src="/img/cancer_sv/k562_amplicon_dna.png" />
 
 ## Prerequisites
 
@@ -331,7 +326,7 @@ is drawn as a `link` with nothing configured
 ([mark display](/docs/config_guides/mark_display#links)), and a call whose
 partner is on another chromosome is drawn as a stem at its breakpoint.
 
-<Figure caption="Copy number rises about sevenfold at the DNA break joining ABL1 intron 1 to BCR, and falls back at a break to chr13 past NUP214. The banded breaks are 10X calls; the demo hosts no K562 DNA reads to show under them." src="/img/cancer_sv/k562_amplicon_dna.png" />
+That is the figure at the top of the page.
 
 ## Reproduce it end to end
 

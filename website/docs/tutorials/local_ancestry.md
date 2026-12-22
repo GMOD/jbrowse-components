@@ -5,24 +5,17 @@ description:
   Paint wolf-derived haplotype blocks in wolfdog breeds, against other breeds
   and held-out wolves, from the Dog10K phased panel
 guide_category: Tutorials
-tutorial_category: Population genomics
+tutorial_category: Cohorts and populations
 tutorial_subcategory: Dog10K
 ---
 
-Two of the Dog10K breeds are wolf hybrids, so some stretches of their genome
-trace back to a gray wolf ancestor and the rest to domestic dogs.
-[FLARE](https://github.com/browning-lab/flare) calls which of the two sources
-each stretch of DNA came from, against a wolf panel and a panel of breed dogs,
-and a converter merges its per-marker calls into BED blocks. Along chr1 of the
-wolfdogs, held-out wolves and other breeds, we:
+Wolfdog breeds were founded by crossing dogs with wolves, so some stretches of a
+wolfdog's genome come from a wolf and the rest from dogs. Comparing each stretch
+with a panel of wolves and a panel of breed dogs tells which. We paint chr1 of
+two wolfdog breeds this way with [FLARE](https://github.com/browning-lab/flare),
+beside other breeds and wolves kept out of the panels.
 
-- load the blocks as a multi-row feature track, one colored row per haplotype
-  (one copy of a chromosome)
-- order the rows with `rows.sort` and key the BED's colors with an identity
-  color scale
-- open chr1 with the named animals
-- load every animal as a second track and cluster it with **Clustering → Cluster
-  rows by similarity...**
+<Figure caption="Ancestry along chr1, two rows per animal, one for each copy of the chromosome. Wolf is orange and dog is blue." src="/img/dog10k-wolfdog-ancestry.png" />
 
 ## Prerequisites
 
@@ -325,7 +318,9 @@ order of chr1 wolf fraction from FLARE's summary. For your own animals, omit
 
 Open the whole of chr1 with the named-animals track:
 
-<Figure caption="FLARE's local ancestry along chr1, two rows per animal: wolf in orange, dog in blue, from most wolf at the top to least. The Saarloos and three of the four Czechoslovakian Wolfdogs carry long wolf blocks; most other breeds carry only short ones." src="/img/dog10k-wolfdog-ancestry.png" />
+That is the figure at the top of the page. The Saarloos and three of the four
+Czechoslovakian Wolfdogs have long wolf blocks, and most other breeds have only
+short ones.
 
 Each pair of rows is the two chromosome copies of one animal. Orange marks a
 stretch resembling a present-day gray wolf more than a breed dog. Wolf on one

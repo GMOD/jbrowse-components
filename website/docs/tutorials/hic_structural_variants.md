@@ -5,22 +5,17 @@ description:
   Rank chromosome pairs by Hi-C contact to find a cell line's translocations,
   then draw the two chromosomes joined in one view
 guide_category: Tutorials
-tutorial_category: Structural variation
+tutorial_category: Reviewing variant calls
 ---
 
-Two chromosomes joined by a translocation touch along the join, so the count of
-Hi-C reads linking them is far above background. The examples are two
-translocations in the K562 leukemia line, against GM12878's normal karyotype:
-the Philadelphia chromosome, which fuses _BCR_ to _ABL1_, and a join of
-chromosomes 3 and 10. We:
+Hi-C counts how often two places in the genome touch in the nucleus. Two
+chromosomes rarely do, unless a translocation has joined them, and then the
+counts along the join are far above background. We find two translocations in
+the K562 leukemia line this way, beside a cell line that has neither: the
+Philadelphia chromosome, which fuses _BCR_ to _ABL1_, and a join of chromosomes
+3 and 10.
 
-- load each line's `.hic` file as a Hi-C track
-- rank every pair of chromosomes by its hottest contact bin, beside the same bin
-  in the control
-- open a chr9 window and a chr22 window in one linear genome view, so JBrowse
-  draws the contacts between the two
-- lay the two chromosomes end to end at the junction, and turn one round where
-  the join needs it
+<Figure caption="Hi-C over ABL1 (chr9) and BCR (chr22) in one view, for GM12878 (top) and K562 (bottom). The wedge between the two triangles holds the contacts between the chromosomes." src="/img/hic/bcr_abl1_translocation.png" links="Open this view=hic/bcr_abl1_translocation" />
 
 ## Prerequisites
 
@@ -176,7 +171,7 @@ between them stays faint unless the two are fused. K562 has the Philadelphia
 chromosome, t(9;22)(q34;q11) ([Rowley 1973](https://doi.org/10.1038/243290a0)),
 joining _BCR_ on chr22 to _ABL1_ on chr9.
 
-<Figure src="/img/hic/bcr_abl1_translocation.png" caption="ABL1 (chr9) and BCR (chr22) as two windows in one view, GM12878 above and K562 below. The wedge between the panels holds the chr9-to-chr22 contacts, and only K562, which carries the Philadelphia chromosome, fills it." links="Open this view=hic/bcr_abl1_translocation" />
+That is the figure at the top of the page.
 
 ## Find the junction and lay the chromosomes end to end
 

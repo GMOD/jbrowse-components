@@ -6,23 +6,17 @@ description:
   both ends of a trait, then slice one peak out of the SNV callset and cluster
   its genotype matrix
 guide_category: Tutorials
-tutorial_category: Population genomics
+tutorial_category: Cohorts and populations
 tutorial_subcategory: Dog10K
 ---
 
-Dogs differ in body size more than any other mammal, and a haplotype (a stretch
-of neighbouring variants inherited together) at the growth-factor gene _IGF1_ is
-a major reason. Breeds at the two ends of the size range differ in allele
-frequency there, which Fst measures on a scale from 0 to 1. In the Dog10K
-collection of sequenced dogs and wolves, from a genome-wide scan down to _IGF1_
-on chr15, we:
+Dogs differ in body size more than any other mammal. A gene behind the
+difference has one version common in small breeds and another in large ones, so
+comparing allele frequencies between the two groups along the genome finds it.
+We scan toy against giant breeds in the Dog10K collection and open the peak at
+the growth factor gene _IGF1_.
 
-- load a windowed Fst scan between toy and giant breeds as a Manhattan track,
-  with a reference line at a percentile cutoff
-- load the _IGF1_ peak, sliced out of the SNV callset, as a variant track whose
-  rows are colored by size class from a sample sheet
-- cluster the rows with **Clustering → Cluster rows by genotype...** to find the
-  haplotype each size class has and where the wolves fall
+<Figure caption="Fst, the difference in allele frequency between toy and giant breeds, across the genome (top) and in finer windows around IGF1 (bottom). The red line is the 99.9th percentile." src="/img/dog10k-size-fst-scan.png" links="Whole genome=dog10k-size-fst-scan-genome,IGF1 window=dog10k-size-fst-scan-igf1" />
 
 ## Prerequisites
 
@@ -35,17 +29,19 @@ on chr15, we:
 - `curl`
 - `python3`
 - htslib (`tabix`)
+- [PLINK 2.0](https://www.cog-genomics.org/plink/2.0/) (`plink2`), for a scan of
+  your own VCF
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib,plink2 -->
 
 ```bash
 # Debian/Ubuntu
 sudo apt install bcftools tabix
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge bcftools htslib
+conda install -c bioconda -c conda-forge bcftools htslib plink2
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib -->
+<!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,plink2 -->
 
 The scripts write local files, which [JBrowse Desktop](/docs/quickstart_desktop)
 opens by path and JBrowse Web takes through **Add track**.
@@ -58,8 +54,8 @@ directly over HTTP with no local copy of either callset.
 
 The tracks below read local files that the
 [build script](#reproduce-it-end-to-end) writes from these, so run it first, or
-rerun the scan and the slice with groups and regions of your own, as _Reproduce
-it end to end_ lists.
+rerun the scan and the slice with groups and regions of your own, as
+[On your own files](#on-your-own-files) lists.
 
 | What it is                                                                             | File                                                                                                                                                            |
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -178,7 +174,8 @@ WINDOW=20000 REGIONS=chr15:40600000-42600000 \
   bash build_dog10k_size_fst.sh
 ```
 
-<Figure caption="Fst between toy/small and giant breeds peaks at HMGA2 on chr10; IGF1 is the only window off chr10 above the 99.9th-percentile line, and IGF2BP2 sits just under it. Rebinned to 20 kb (bottom), the IGF1 peak sits on the gene." src="/img/dog10k-size-fst-scan.png" links="Whole genome=dog10k-size-fst-scan-genome,IGF1 window=dog10k-size-fst-scan-igf1" />
+That is the figure at the top of the page. _HMGA2_ on chr10 is the highest peak,
+and _IGF1_ is the only window off chr10 above the line.
 
 Fst has no p-value, so the cutoff is a
 [reference line](/docs/config/ychannel/#slot-rules) at the 99.9th percentile of
@@ -369,6 +366,31 @@ The Fst track has one point per matrix column. The matrix gives each record
 equal width and the Fst track keeps genomic spacing, so sloped lines tie each
 column to its coordinate.
 
+## On your own files
+
+plink2 scores Fst per variant between any two groups in a VCF. List the samples
+of each group in a file, one per line:
+
+<!-- from: scripts/build_lct_fst_scan.sh -->
+
+```bash
+# plink2 takes the two groups as one categorical phenotype, with FID beside IID
+{ printf '#FID\tIID\tPOP\n'
+  awk '{print $1"\t"$1"\tPANEL"}' panel.samples
+  awk '{print $1"\t"$1"\tREST"}' rest.samples; } > fst_pops.txt
+# method=wc is Weir and Cockerham; the plink2 default, Hudson, gives a
+# different number
+plink2 --vcf pooled.vcf.gz --double-id --output-chr chrM --pheno fst_pops.txt \
+  --fst POP method=wc report-variants vcols=chrom,pos,fst --out fst_site
+```
+
+The Dog10K scripts below also take other groups and regions:
+
+- To scan another trait, edit the `SMALL` and `GIANT` breed lists in the scan
+  script's panel step.
+- To slice a new peak, change `REGIONS` and run the `bcftools` command above.
+- Add a column to the samples TSV to color the rows by.
+
 ## Reproduce it end to end
 
 Two scripts, in order:
@@ -391,15 +413,6 @@ curl -fO $BASE/build_dog10k_igf1.sh
 bash build_dog10k_size_fst.sh   # writes ./dog10k_size_fst_build/
 bash build_dog10k_igf1.sh       # writes ./dog10k_igf1_build/
 ```
-
-The Fst scan and the IGF1 slice take the same two inputs, a pair of groups and a
-region, so any trait in the sample table can substitute. To scan another trait:
-
-- Edit the `SMALL` and `GIANT` breed lists in the script's panel step and rerun
-  it to find new peaks.
-- Change `REGIONS` to a peak and slice that window with the `bcftools` command
-  above.
-- Add a column to the samples TSV to color by.
 
 ## See also
 

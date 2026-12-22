@@ -5,7 +5,7 @@ description:
   Compare two stop codons near the end of BRCA2, one pathogenic and one benign,
   against the transcript, ClinVar, gnomAD and a carrier's reads
 guide_category: Tutorials
-tutorial_category: Cancer genomics
+tutorial_category: Reviewing variant calls
 ---
 
 An annotated VCF marks every new stop codon as high impact, but a stop codon

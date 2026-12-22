@@ -4,19 +4,16 @@ sidebar_label: QTL mapping (BXD)
 description:
   Chromosome-painting and a QTL Manhattan plot from GeneNetwork BXD data
 guide_category: Tutorials
-tutorial_category: Population genomics
+tutorial_category: Cohorts and populations
 ---
 
-The [BXD mice](https://genenetwork.org) are recombinant-inbred strains bred down
-from two parents, C57BL/6J (B6, the "B" parent) and DBA/2J (the "D" parent), so
-each strain is a mosaic of blocks from one or the other. A GeneNetwork QTL scan
-of coat color marks the region linked to variation in that trait. We:
+BXD mice are inbred strains bred down from two parents, B6 and D2, so each
+strain's genome is a mosaic of blocks from one or the other. A scan for a trait
+finds the region where the strains with one parent's block differ from the rest.
+We follow a coat-color scan to its peak on chr4, at _Tyrp1_, and see which
+strains have which parent's copy.
 
-- load GeneNetwork's BXD genotype file as a BED track and paint each strain's B
-  and D blocks, one row per strain
-- load the coat-color scan as a Manhattan track above the strains
-- facet the strains by coat color and open the chr4 peak at _Tyrp1_
-- repeat the facets at the chr9 peak at _Myo5a_
+<Figure caption="The coat-color scan over chr4, above one row per strain, B6 blocks in blue and D2 blocks in red. Rows are grouped by coat color." src="/img/qtl/bxd_tyrp1_locus.png" />
 
 ## Prerequisites
 
@@ -285,7 +282,8 @@ With the coat-color sections in place:
   menu (`jexl:feature.name=='Tyrp1'`).
 - Open chr4 with the genes, the scan and the painting.
 
-<Figure src="/img/qtl/bxd_tyrp1_locus.png" caption="chr4 with the painting's rows banded by coat color, each section labeled in the sidebar, B in blue and D in red. Under the LOD peak at Tyrp1, the brown and dilute brown sections turn red while black and grey stay blue."/>
+That is the figure at the top of the page. Under the peak, the brown and dilute
+brown strains have the D2 copy, and the black and grey strains have B6.
 
 ## Repeat the coat-color facets at the chr9 peak
 

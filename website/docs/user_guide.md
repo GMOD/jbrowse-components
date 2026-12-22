@@ -122,29 +122,29 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/pangenome_ecoli)
 - [](/docs/tutorials/pangenome_cactus)
 
-### Structural variation
-
-- [](/docs/tutorials/population_cnv)
-- [](/docs/tutorials/soybean_rhg1)
-- [](/docs/tutorials/sv_multisamples)
-- [](/docs/tutorials/hic_structural_variants)
-- [](/docs/tutorials/mappability_qc)
-
-### Cancer genomics
+### Reviewing variant calls
 
 - [](/docs/tutorials/variant_interpretation)
-- [](/docs/tutorials/cancer_sv)
+- [](/docs/tutorials/mappability_qc)
+- [](/docs/tutorials/analyze_trio)
 - [](/docs/tutorials/sv_callset_review)
-- [](/docs/tutorials/k562_fusions)
+- [](/docs/tutorials/cancer_sv)
 - [](/docs/tutorials/sv_visualization_cgiab)
+- [](/docs/tutorials/k562_fusions)
+- [](/docs/tutorials/hic_structural_variants)
+
+### Copy number
+
 - [](/docs/tutorials/cnv_cgiab)
 - [](/docs/tutorials/tcga_cohort_cnv)
+- [](/docs/tutorials/population_cnv)
+- [](/docs/tutorials/soybean_rhg1)
+
+### Cohorts and populations
+
+- [](/docs/tutorials/sv_multisamples)
 - [](/docs/tutorials/tcga_cohort_mutations)
-
-### Population genomics
-
 - [](/docs/tutorials/population_genomics)
-- [](/docs/tutorials/analyze_trio)
 - [](/docs/tutorials/ld_human)
 - [](/docs/tutorials/bxd_qtl)
 
@@ -152,8 +152,8 @@ How to drive JBrowse once it is running. New here? Start with the
 
 - [](/docs/tutorials/dog10k_selection)
 - [](/docs/tutorials/dog10k_svs)
-- [](/docs/tutorials/local_ancestry)
 - [](/docs/tutorials/dog10k_roh)
+- [](/docs/tutorials/local_ancestry)
 
 ### Epigenomics & single cell
 

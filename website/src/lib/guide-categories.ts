@@ -54,18 +54,18 @@ export const DEVELOPER_CATEGORIES = [
 //
 // One category per page, not tags: these are section headings on one page, and
 // `## See also` already links the sibling in another section with the reason.
-// 'Cancer genomics' and 'Structural variation' stay apart because neither is a
-// subset of the other. 'Getting started' leads, since the grant aim is JBrowse
-// running on other groups' websites. A heading names a task or a field, never a
-// website or a feature of ours. A section too big to scan splits into
-// TUTORIAL_SUBCATEGORIES rather than into more top-level headings.
+// The variant headings go by what the reader was handed: a list of calls, copy
+// number, or a cohort's genotypes. 'Getting started' leads, since the grant aim
+// is JBrowse running on other groups' websites. A heading names a task or a
+// field, never a website or a feature of ours. A section too big to scan splits
+// into TUTORIAL_SUBCATEGORIES rather than into more top-level headings.
 export const TUTORIAL_CATEGORIES = [
   'Getting started',
   'Synteny & comparative genomics',
   'Pangenomes',
-  'Structural variation',
-  'Cancer genomics',
-  'Population genomics',
+  'Reviewing variant calls',
+  'Copy number',
+  'Cohorts and populations',
   'Epigenomics & single cell',
   'Transcriptomics & proteins',
   'Genes & annotation',
@@ -92,7 +92,7 @@ export const TUTORIAL_SUBCATEGORIES: Record<string, string[]> = {
   ],
   Pangenomes: ['HPRC release 2', 'Other species', 'Building a graph'],
   'Transcriptomics & proteins': ['Variants on protein structures'],
-  'Population genomics': ['Dog10K'],
+  'Cohorts and populations': ['Dog10K'],
 }
 
 // Curated order within each section, by slug; unlisted slugs follow
@@ -127,27 +127,27 @@ export const TUTORIAL_ORDER = [
   'pangenome_prepare_graph',
   'pangenome_ecoli',
   'pangenome_cactus',
+  'variant_interpretation',
+  'mappability_qc',
+  'analyze_trio',
+  'sv_callset_review',
+  'cancer_sv',
+  'sv_visualization_cgiab',
+  'k562_fusions',
+  'hic_structural_variants',
+  'cnv_cgiab',
+  'tcga_cohort_cnv',
   'population_cnv',
   'soybean_rhg1',
   'sv_multisamples',
-  'hic_structural_variants',
-  'variant_interpretation',
-  'mappability_qc',
-  'cancer_sv',
-  'sv_callset_review',
-  'k562_fusions',
-  'sv_visualization_cgiab',
-  'cnv_cgiab',
-  'tcga_cohort_cnv',
   'tcga_cohort_mutations',
   'population_genomics',
-  'analyze_trio',
   'ld_human',
   'bxd_qtl',
   'dog10k_selection',
   'dog10k_svs',
-  'local_ancestry',
   'dog10k_roh',
+  'local_ancestry',
   'methylation',
   'bisulfite',
   'chromhmm',

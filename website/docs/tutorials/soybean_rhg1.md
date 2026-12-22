@@ -5,7 +5,7 @@ description:
   Stack three soybean assemblies over the Rhg1 repeat, sort 123 resequenced runs
   by their read-depth copy number, and set chip genotypes and Rhg4 beside them
 guide_category: Tutorials
-tutorial_category: Structural variation
+tutorial_category: Copy number
 ---
 
 Most soybean varieties resistant to soybean cyst nematode carry _Rhg1_, a 31 kb

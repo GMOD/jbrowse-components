@@ -5,7 +5,7 @@ description:
   Read a tumor's losses, gains and copy-neutral loss of heterozygosity from read
   depth and allele frequency, and compare four published callsets
 guide_category: Tutorials
-tutorial_category: Cancer genomics
+tutorial_category: Copy number
 ---
 
 A tumor gains and loses whole stretches of chromosome, and some of the changes

@@ -5,22 +5,17 @@ description:
   Call runs of homozygosity with bcftools roh, paint them one row per animal,
   and check the edge of a run against the genotypes
 guide_category: Tutorials
-tutorial_category: Population genomics
+tutorial_category: Cohorts and populations
 tutorial_subcategory: Dog10K
 ---
 
 When an animal's parents share a recent ancestor, it can inherit the same
-stretch of chromosome from both sides, and every site in that stretch is then
-homozygous. `bcftools roh` finds these runs of homozygosity in a VCF. The more
-recent the shared ancestor, the longer the runs, because fewer generations of
-recombination have cut them up. Across chr38 of 35 breed dogs, eight village
-dogs and eight gray wolves, we:
+stretch of chromosome from both sides, and every site in it is then homozygous.
+The more recent the ancestor, the longer the stretch. We call these runs with
+`bcftools roh` on one chromosome of 35 breed dogs, eight village dogs and eight
+gray wolves, and check the edge of one against its genotypes.
 
-- load the runs as a multi-row feature track, one row per animal, colored by run
-  length
-- band the rows into breed dogs, village dogs and wolves with `rows.groups` and
-  `facet`
-- open the genotypes at the edge of a 15 Mb run in a Collie
+<Figure caption="Runs of homozygosity on chr38, one row per animal, colored by length and grouped into breed dogs, village dogs and wolves." src="/img/dog10k-roh.png" />
 
 ## Prerequisites
 
@@ -180,7 +175,7 @@ The multi-row feature display (`LinearMultiRowFeatureDisplay`) draws a row per
 
 Open the whole of chr38:
 
-<Figure caption="Runs of homozygosity on chr38, one row per animal, colored by length. Most breed dogs carry a run over 1 Mb, no village dog does, and wolves 1 and 4 carry runs over 5 Mb." src="/img/dog10k-roh.png" />
+That is the figure at the top of the page.
 
 The long runs are mostly in the breed dogs: 27 of the 35 have one over 1 Mb, and
 9 have one over 5 Mb. The village dogs, which breed freely, have only short

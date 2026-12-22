@@ -4,7 +4,7 @@ description:
   Read k-mer depth copy number for every individual in the 1000 Genomes panel,
   and pack the whole panel into one Zarr store
 guide_category: Tutorials
-tutorial_category: Structural variation
+tutorial_category: Copy number
 ---
 
 Most of the genome comes in two copies, but some stretches are duplicated in one
@@ -361,8 +361,6 @@ and groups the rows), and it imports two npm packages:
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_signal_zarr.ts
 npm install @gmod/bbi generic-filehandle2
 ```
-
-<!-- from: scripts/build_1000g_cnv_zarr.sh -->
 
 ```bash
 node build_signal_zarr.ts \

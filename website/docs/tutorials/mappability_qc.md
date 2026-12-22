@@ -5,7 +5,7 @@ description:
   Check whether a locus can support the calls made on it, using the mappability,
   coverage and problematic-region tracks genomes.jbrowse.org already publishes
 guide_category: Tutorials
-tutorial_category: Structural variation
+tutorial_category: Reviewing variant calls
 ---
 
 A pileup looks the same whether its reads came from the locus or were placed

@@ -5,7 +5,7 @@ description:
   Compare a real deletion in NHEJ1 with two FGF4 intron deletions that are the
   footprint of a gene copied elsewhere in the genome
 guide_category: Tutorials
-tutorial_category: Population genomics
+tutorial_category: Cohorts and populations
 tutorial_subcategory: Dog10K
 ---
 
@@ -271,6 +271,8 @@ site, and a short-read caller reports each intron as a deletion. The callset
 therefore lists the retrogene as intron deletions that look like real ones.
 
 ### Slice the two FGF4 intron records
+
+The _NHEJ1_ and OMIA tracks hold one locus each, so close them before moving on.
 
 The _FGF4_ records come from the Michigan aggregate Manta callset, which has
 `DUP` and `INV` records too. Select on `POS` to keep the two intron records:

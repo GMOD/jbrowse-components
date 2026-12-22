@@ -5,7 +5,7 @@ description:
   Fst, diversity, and Tajima's D scans plus per-sample inversion genotypes from
   one VCF
 guide_category: Tutorials
-tutorial_category: Population genomics
+tutorial_category: Cohorts and populations
 ---
 
 When a new mutation is strongly favored, it rises in frequency so fast that the

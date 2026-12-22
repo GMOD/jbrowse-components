@@ -1,11 +1,11 @@
 ---
-title: Review a somatic SV callset (COLO829)
+title: Reviewing a whole SV callset
 sidebar_label: SV callset review
 description:
   Decide which calls in a somatic structural-variant VCF are real, from tumor
   and normal reads, one call at a time and then as a queue of images
 guide_category: Tutorials
-tutorial_category: Cancer genomics
+tutorial_category: Reviewing variant calls
 ---
 
 A somatic structural-variant caller hands back a VCF with a hundred records or
@@ -84,9 +84,9 @@ chr7:151,049,070-151,050,070 chr15:84,141,473-84,142,473
 ```
 
 Turn on the callset (**COLO829 somatic SVs (nanomonsv)**) and the tumor and the
-normal reads. In each reads track's menu, tick **View as
-pairs/link supplementary alignments**, which puts the pieces of one read on one
-row, and choose **Sort by → SV evidence first**.
+normal reads. In each reads track's menu, tick **View as pairs/link
+supplementary alignments**, which puts the pieces of one read on one row, and
+choose **Sort by → SV evidence first**.
 
 <Figure caption="The two ends of r_56_1 side by side. Tumor reads (top) stop at one breakpoint and continue at the other. Normal reads (bottom) run straight through both." src="/img/sv_callset_review/call_reads.png" />
 

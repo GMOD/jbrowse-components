@@ -4,20 +4,15 @@ description:
   Read somatic point mutations across a cohort of tumors as a genotype matrix,
   faceted by clinical annotation
 guide_category: Tutorials
-tutorial_category: Cancer genomics
+tutorial_category: Cohorts and populations
 ---
 
-A cohort's somatic point mutations read well as one matrix, each column a
-distinct mutation and each row a tumor. We turn the TCGA-BRCA somatic mutation
-calls into that matrix and read it at _CDH1_ and _PIK3CA_. We:
+A cohort's mutations fit in one matrix, with a column per mutation and a row per
+tumor. Grouping the rows by a clinical label shows which mutations go with it.
+We build the matrix from the TCGA breast cancers' somatic mutation calls, and
+read it at _CDH1_, which lobular tumors lose, and at _PIK3CA_.
 
-- load the cohort VCF, merged from the GDC's mutation files, as a multi-sample
-  variant track in matrix layout
-- facet the rows by histology over _CDH1_'s exons, with introns collapsed from
-  the gene's menu
-- facet the rows by receptor subtype over _PIK3CA_
-- draw the number of tumors with each _PIK3CA_ mutation as a lollipop plot
-- add a multi-row quantitative track of mutation frequency per gene and subtype
+<Figure caption="CDH1's exons with one row per tumor, grouped by histology. Each colored cell is a mutation, colored by its predicted impact." src="/img/tcga/mutations_cdh1_histology.png" />
 
 ## Prerequisites
 
@@ -204,7 +199,8 @@ We open the matrix over _CDH1_'s exons (see [](/docs/user_guides/gene_track)):
 
 <Video src="/media/tcga/mutations_collapse_introns.mp4" caption="The CDH1 transcript reshaped to its exons from the gene's menu, and the tumor matrix redrawn over it." />
 
-<Figure caption="CDH1's exons, rows grouped and colored by histology, cells colored by VEP impact. The calls crowd the small lobular band; the ductal band above it stays mostly grey." src="/img/tcga/mutations_cdh1_histology.png" />
+That is the figure at the top of the page. The mutations crowd the small lobular
+section, and the ductal section above it is mostly grey.
 
 ## Facet rows by receptor subtype
 

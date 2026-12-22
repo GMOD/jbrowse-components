@@ -6,7 +6,7 @@ description:
   human selective sweep, then scale up to a mosquito inversion half a chromosome
   arm long
 guide_category: Tutorials
-tutorial_category: Population genomics
+tutorial_category: Cohorts and populations
 ---
 
 Variants that sit close together on a chromosome are often inherited together,
@@ -417,8 +417,8 @@ splits the rows by it:
 
 Gabon's two tracks are the same configs with `CMgam` replaced by `GAgam` in the
 trackIds and file names (`ag1000g_2l_gagam` and `ag1000g_2la_karyotype_gagam`).
-Open `chr2L` with both pairs. The figure's top track, `ag1000g_2l_loci`, marks
-the inversion and the _Vgsc_ gene:
+Open `chr2L` in a view on anoGam3 with both pairs. The figure's top track,
+`ag1000g_2l_loci`, marks the inversion and the _Vgsc_ gene:
 
 <Figure src="/img/ld/anopheles_2la.png" caption="Arm 2L in two populations. LD spans the 2La inversion in Cameroon, where both arrangements are common, and not in Gabon, where almost every mosquito has two standard copies."/>
 

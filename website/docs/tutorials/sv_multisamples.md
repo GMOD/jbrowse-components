@@ -5,21 +5,15 @@ description:
   Read one whole-gene deletion across the 1000 Genomes cohort, then check the
   genotypes against the reads that produced them
 guide_category: Tutorials
-tutorial_category: Structural variation
+tutorial_category: Cohorts and populations
 ---
 
-A structural variant (SV) callset for a cohort gives every person a genotype at
-every call, and each genotype is based on that person's reads. We take one call
-from the 1000 Genomes ensemble SV callset, a deletion spanning the whole of
-_RHD_, the RhD blood group gene. The call is common enough to fill all three
-genotype classes, which read depth separates into two copies of the gene, one,
-or none. A complex call in sample HG02768 on the same chromosome follows. We:
+A structural-variant callset for a cohort gives every person a genotype at every
+call, and each genotype rests on that person's reads. We take one call from the
+1000 Genomes cohort, a deletion of the whole blood-group gene _RHD_, see who has
+it, and check three people's genotypes against their reads.
 
-- load the callset as a multi-sample variant track, with a sample's CRAM and a
-  copy-number Zarr store
-- sort the rows by genotype from the deletion's right-click menu
-- open three samples' reads at _RHD_ and share one coverage axis between them
-- split HG02768's reads into SV channels at the complex call
+<Figure caption="Reads over RHD (banded) in three people, on one coverage axis: one with the deletion on both copies, one on a single copy, and one with neither copy deleted." src="/img/multisv_rhd_dosage.png" />
 
 ## Prerequisites
 
@@ -50,7 +44,6 @@ copy-number store_ shows.
 | HG00113 (homozygous alt) high-coverage CRAM                                                                                                                                                                | [HG00113.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240129/HG00113.final.cram)                       |
 | HG00096 (heterozygous) high-coverage CRAM                                                                                                                                                                  | [HG00096.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240114/HG00096.final.cram)                       |
 | HG00097 (homozygous reference) high-coverage CRAM                                                                                                                                                          | [HG00097.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240115/HG00097.final.cram)                       |
-| HG02768 high-coverage CRAM, for the complex call                                                                                                                                                           | [HG02768.final.cram](https://ftp-trace.ncbi.nlm.nih.gov/1000genomes/ftp/1000G_2504_high_coverage/data/ERR3242423/HG02768.final.cram)         |
 | QuicK-mer2 copy number for the cohort, the store the [copy-number tutorial](/docs/tutorials/population_cnv) also reads. A directory of chunks that 404s at its root, and the adapter takes it as its `uri` | [qm2_cn_1kb.zarr](https://jbrowse.org/demos/1000g/qm2_cn_1kb.zarr)                                                                           |
 
 </details>
@@ -197,39 +190,24 @@ comparable:
 - Share one axis from **Advanced → Coverage axis... → Share axis with**, ticking
   the other two tracks, so the samples compare by height.
 
-<Figure caption="Reads over RHD (banded) in one sample of each genotype, on one coverage axis: HG00113, deleted on both copies, has almost none there." src="/img/multisv_rhd_dosage.png" />
+That is the figure at the top of the page.
 
 Coverage over the deleted span in the top row sits just above zero. The
 neighbouring gene _RHCE_, just right of _RHD_, is nearly identical, so some
 _RHCE_ reads map to the empty _RHD_ footprint.
 
-## Read a complex call in HG02768 from read-pair orientation
+## On your own files
 
-A balanced rearrangement such as an inversion leaves coverage unchanged but
-changes read-pair orientation, meaning which strand each mate maps to. HG02768
-has a complex call, an inversion with a duplicated copy, with coverage like the
-rest of its arm.
+A multi-sample VCF from any SV caller loads the same way. Check the genotypes of
+a call you intend to use, in one sample of each class:
 
-Put `chr1:39,658,200-39,661,800` in the location box and add HG02768's CRAM as a
-track the same way as HG00113's, from
-`https://jbrowse.org/demos/1000g_slices/HG02768.chr1_cpx.cram`.
-
-**Presets → SV channels** in the track menu splits the reads into one band per
-kind of SV evidence, each with a separate coverage curve, its evidence reads and
-their arcs:
-
-- The no-evidence band holds the flat coverage profile of the concordant pairs,
-  with no reads drawn
-- The inversion band draws two bundles of arcs, the same-strand pairs and split
-  reads across each end of the inversion, green for one end and blue for the
-  other
-
-<Figure caption="HG02768's reads at the complex call, one band per kind of SV evidence: the inversion band's same-strand pairs bridge the call's two ends." src="/img/sv_channels.png" />
-
-The call also lists a duplicated stretch in `INFO.CPX_INTERVALS`,
-`chr1:39,660,047-39,660,275`. Both bundles end in it: green joins the call's
-left end to the stretch's right edge and blue joins it to the stretch's left
-edge, so the sample has the stretch twice, once inverted and once in place.
+- a deletion or a duplication changes the read depth, as here
+- an inversion or a complex call leaves the depth alone and changes the
+  orientation of the read pairs. The reads track's SV channels preset splits
+  those out, as the [SV guide](/docs/user_guides/sv_visualization#sv-channels)
+  shows on another call from this callset
+- a gene with a near-identical copy elsewhere, such as _RHCE_ here, collects
+  that copy's reads. [](/docs/tutorials/mappability_qc) has the check
 
 ## See also
 

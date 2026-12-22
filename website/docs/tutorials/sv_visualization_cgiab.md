@@ -5,7 +5,7 @@ description:
   Take one tumor junction that long-read callers report and short-read callers
   miss, and settle it with the reads, the repeats and the tumor assembly
 guide_category: Tutorials
-tutorial_category: Cancer genomics
+tutorial_category: Reviewing variant calls
 ---
 
 Run several structural-variant callers on one tumor and they will agree on most

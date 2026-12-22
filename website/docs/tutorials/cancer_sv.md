@@ -5,23 +5,16 @@ description:
   Follow a three-chromosome rearrangement across a breakpoint split view, then
   align the derivative allele assembled from its reads to the reference
 guide_category: Tutorials
-tutorial_category: Cancer genomics
+tutorial_category: Reviewing variant calls
 ---
 
-In a cancer genome, a chain of junctions can join several distant pieces of the
-genome into one molecule. A short read spans one junction at most; a long read
-can cross several, and the reads crossing all of them can be assembled into the
-rearranged chromosome itself. We follow one such chain across chr3, chr10 and
-chr12 in the COLO829 melanoma cell line. We:
+In a cancer genome, several distant pieces can be joined into one new
+chromosome. A long read can cross all of the joins, so the reads can be
+assembled into the rearranged chromosome itself. We follow one such chain
+through chr3, chr10 and chr12 in the COLO829 melanoma cell line, and check the
+rebuilt chromosome against the reads.
 
-- load tumor and normal long reads with the somatic SV calls, and group the
-  split reads first at the chr3 breakpoints
-- open a breakpoint split view from a breakend's right-click menu, following the
-  chain to all three loci
-- load the derivative allele assembled from the spanning reads as an assembly,
-  with a synteny track against GRCh38
-- open both in a linear synteny view with the realigned reads and the truth-set
-  VCF
+<Figure caption="Tumor reads on hg38 (top) and on the rebuilt chromosome (bottom). They stop at each junction above and run straight through below. Ribbons join each piece to its source." src="/img/cancer_sv/derivative_inserts.png" />
 
 ## Prerequisites
 
@@ -163,19 +156,10 @@ two ways to open one:
 
 A breakend (BND) record names one partner, so opening the view from one record
 gives two panels. **Follow further breakends at each end**, ticked unless you
-turn it off, adds the rest of the chain:
-
-- The dialog searches the callset at each end for another junction leaving from
-  the same place and adds it when exactly one exists.
-- The search stops at a locus with two candidates, or at one leading back into
-  the chain.
-- The search assumes two junctions leaving one locus belong to one molecule, and
-  reads crossing both are the evidence.
-- From the chr3 record this chain starts at, the search finds three panels: the
-  chr10 breakend has a second junction a couple of hundred bases away, and its
-  far end is on chr12.
-
-<Figure caption="Right-click the breakend for Show both breakends, then pick Stacked panels with Follow further breakends at each end ticked." src="/img/cancer_sv/split_view_from_breakend.png" />
+turn it off, adds the rest of the chain. The
+[SV guide](/docs/user_guides/sv_visualization#following-a-chain-of-breakends)
+shows the dialog and says how the search picks the next junction. From the chr3
+record, it finds three panels:
 
 <Figure caption="The chain the dialog opens, one panel each for chr3, chr10 and chr12. Curves join each tumor read's pieces from panel to panel, linking all three junctions." src="/img/cancer_sv/multihop_split_view.png" />
 
@@ -342,7 +326,7 @@ inserts have separate ribbons:
   the Not split group hidden by the hide button on its label chip, so its
   coverage counts only reads that cross a junction.
 
-<Figure caption="Tumor reads against hg38 (top) stop at each junction, where the truth set has a validated call. Realigned to the der(3) allele (bottom), most of the same reads run straight through. Ribbons join each segment of the allele to its source." src="/img/cancer_sv/derivative_inserts.png" />
+That is the figure at the top of the page.
 
 ## Reproduce it end to end
 

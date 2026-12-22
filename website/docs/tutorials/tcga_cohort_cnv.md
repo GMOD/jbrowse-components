@@ -3,19 +3,16 @@ title: CNV cohort (TCGA)
 description:
   Plot somatic copy number across a cohort of tumors, one row per sample
 guide_category: Tutorials
-tutorial_category: Cancer genomics
+tutorial_category: Copy number
 ---
 
-Tumors from different patients tend to gain and lose the same regions, so a
-recurrent event shows as a vertical stripe across tumors. With copy-number
-segment calls for the TCGA-BRCA breast tumors we:
+Tumors from different patients tend to gain and lose the same stretches of the
+genome, and the stretches most of them share are the ones likely to matter. With
+one row per tumor, a shared event is a vertical stripe. We draw the copy number
+of the TCGA breast cancers this way and find which stripes belong to which
+subtype.
 
-- load the segment BED as a multi-row feature track, one row per tumor colored
-  by gain or loss
-- cluster the rows by copy-number profile over _ERBB2_
-- add a quantitative track of gain and loss frequency above the rows
-- split the frequency by receptor subtype as a mark display with one row per
-  group
+<Figure caption="How often each region is gained (red, up) or lost (blue, down), above the copy number of every tumor, one row each. Rows are clustered by profile." src="/img/tcga/cohort_cnv_genome.png" />
 
 ## Prerequisites
 
@@ -214,7 +211,8 @@ losses down in the other.
 the axis, so a bar means the same fraction wherever you navigate. Place the
 track above the stack, so that each peak sits over a stripe:
 
-<Figure caption="Gain (red, up) and loss (blue, down) frequency per 100 kb above the copy-number stack of all primary tumors (orange to red gained, blue lost), clustered by profile. 1q and 8q gain most often and 16q is lost most often; ERBB2 rises as a narrow peak on 17q." src="/img/tcga/cohort_cnv_genome.png" />
+That is the figure at the top of the page. 1q and 8q are gained most often and
+16q is lost most often. _ERBB2_ is the narrow peak on 17q.
 
 ## Split gain and loss frequency by clinical group {#split-the-recurrence-by-clinical-group}
 
