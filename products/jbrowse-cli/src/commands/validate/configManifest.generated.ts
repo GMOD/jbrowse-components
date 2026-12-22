@@ -7658,6 +7658,58 @@ export const configManifest: ConfigManifest = {
               }
             },
             {
+              "name": "annotations",
+              "type": "RowAnnotationConfigurationSchema[]",
+              "subSlots": [
+                {
+                  "name": "field",
+                  "type": "string"
+                },
+                {
+                  "name": "scale",
+                  "type": "RowAnnotationScaleConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "domain",
+                      "type": "string[]",
+                      "liftsNumbers": true
+                    },
+                    {
+                      "name": "range",
+                      "type": "CssColorEntry[]"
+                    },
+                    {
+                      "name": "unknown",
+                      "type": "(CssColor | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationScale",
+                  "writes": "members"
+                },
+                {
+                  "name": "legend",
+                  "type": "RowAnnotationLegendConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "title",
+                      "type": "(string | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationLegend",
+                  "writes": "members"
+                }
+              ],
+              "schema": "RowAnnotation",
+              "shorthand": {
+                "string": "field"
+              },
+              "liftsString": true
+            },
+            {
+              "name": "subtitle",
+              "type": "string"
+            },
+            {
               "name": "axis",
               "type": "RowAxisWithGridConfigurationSchema",
               "subSlots": [
@@ -7684,16 +7736,6 @@ export const configManifest: ConfigManifest = {
               ],
               "schema": "RowAxisWithGrid",
               "writes": "members"
-            },
-            {
-              "name": "kept",
-              "type": "string[]",
-              "liftsString": true,
-              "liftsNumbers": true
-            },
-            {
-              "name": "field",
-              "type": "VariantRowsField"
             },
             {
               "name": "filter",
@@ -7746,62 +7788,20 @@ export const configManifest: ConfigManifest = {
               }
             },
             {
+              "name": "kept",
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
+            },
+            {
               "name": "hidden",
               "type": "string[]",
               "liftsString": true,
               "liftsNumbers": true
             },
             {
-              "name": "annotations",
-              "type": "RowAnnotationConfigurationSchema[]",
-              "subSlots": [
-                {
-                  "name": "field",
-                  "type": "string"
-                },
-                {
-                  "name": "scale",
-                  "type": "RowAnnotationScaleConfigurationSchema",
-                  "subSlots": [
-                    {
-                      "name": "domain",
-                      "type": "string[]",
-                      "liftsNumbers": true
-                    },
-                    {
-                      "name": "range",
-                      "type": "CssColorEntry[]"
-                    },
-                    {
-                      "name": "unknown",
-                      "type": "(CssColor | undefined)"
-                    }
-                  ],
-                  "schema": "RowAnnotationScale",
-                  "writes": "members"
-                },
-                {
-                  "name": "legend",
-                  "type": "RowAnnotationLegendConfigurationSchema",
-                  "subSlots": [
-                    {
-                      "name": "title",
-                      "type": "(string | undefined)"
-                    }
-                  ],
-                  "schema": "RowAnnotationLegend",
-                  "writes": "members"
-                }
-              ],
-              "schema": "RowAnnotation",
-              "shorthand": {
-                "string": "field"
-              },
-              "liftsString": true
-            },
-            {
-              "name": "subtitle",
-              "type": "string"
+              "name": "field",
+              "type": "VariantRowsField"
             },
             {
               "name": "step",
@@ -8658,6 +8658,58 @@ export const configManifest: ConfigManifest = {
               }
             },
             {
+              "name": "annotations",
+              "type": "RowAnnotationConfigurationSchema[]",
+              "subSlots": [
+                {
+                  "name": "field",
+                  "type": "string"
+                },
+                {
+                  "name": "scale",
+                  "type": "RowAnnotationScaleConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "domain",
+                      "type": "string[]",
+                      "liftsNumbers": true
+                    },
+                    {
+                      "name": "range",
+                      "type": "CssColorEntry[]"
+                    },
+                    {
+                      "name": "unknown",
+                      "type": "(CssColor | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationScale",
+                  "writes": "members"
+                },
+                {
+                  "name": "legend",
+                  "type": "RowAnnotationLegendConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "title",
+                      "type": "(string | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationLegend",
+                  "writes": "members"
+                }
+              ],
+              "schema": "RowAnnotation",
+              "shorthand": {
+                "string": "field"
+              },
+              "liftsString": true
+            },
+            {
+              "name": "subtitle",
+              "type": "string"
+            },
+            {
               "name": "axis",
               "type": "RowAxisWithGridConfigurationSchema",
               "subSlots": [
@@ -8684,16 +8736,6 @@ export const configManifest: ConfigManifest = {
               ],
               "schema": "RowAxisWithGrid",
               "writes": "members"
-            },
-            {
-              "name": "kept",
-              "type": "string[]",
-              "liftsString": true,
-              "liftsNumbers": true
-            },
-            {
-              "name": "field",
-              "type": "string"
             },
             {
               "name": "filter",
@@ -8746,61 +8788,19 @@ export const configManifest: ConfigManifest = {
               }
             },
             {
+              "name": "kept",
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
+            },
+            {
               "name": "hidden",
               "type": "string[]",
               "liftsString": true,
               "liftsNumbers": true
             },
             {
-              "name": "annotations",
-              "type": "RowAnnotationConfigurationSchema[]",
-              "subSlots": [
-                {
-                  "name": "field",
-                  "type": "string"
-                },
-                {
-                  "name": "scale",
-                  "type": "RowAnnotationScaleConfigurationSchema",
-                  "subSlots": [
-                    {
-                      "name": "domain",
-                      "type": "string[]",
-                      "liftsNumbers": true
-                    },
-                    {
-                      "name": "range",
-                      "type": "CssColorEntry[]"
-                    },
-                    {
-                      "name": "unknown",
-                      "type": "(CssColor | undefined)"
-                    }
-                  ],
-                  "schema": "RowAnnotationScale",
-                  "writes": "members"
-                },
-                {
-                  "name": "legend",
-                  "type": "RowAnnotationLegendConfigurationSchema",
-                  "subSlots": [
-                    {
-                      "name": "title",
-                      "type": "(string | undefined)"
-                    }
-                  ],
-                  "schema": "RowAnnotationLegend",
-                  "writes": "members"
-                }
-              ],
-              "schema": "RowAnnotation",
-              "shorthand": {
-                "string": "field"
-              },
-              "liftsString": true
-            },
-            {
-              "name": "subtitle",
+              "name": "field",
               "type": "string"
             }
           ],
@@ -9387,6 +9387,58 @@ export const configManifest: ConfigManifest = {
               }
             },
             {
+              "name": "annotations",
+              "type": "RowAnnotationConfigurationSchema[]",
+              "subSlots": [
+                {
+                  "name": "field",
+                  "type": "string"
+                },
+                {
+                  "name": "scale",
+                  "type": "RowAnnotationScaleConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "domain",
+                      "type": "string[]",
+                      "liftsNumbers": true
+                    },
+                    {
+                      "name": "range",
+                      "type": "CssColorEntry[]"
+                    },
+                    {
+                      "name": "unknown",
+                      "type": "(CssColor | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationScale",
+                  "writes": "members"
+                },
+                {
+                  "name": "legend",
+                  "type": "RowAnnotationLegendConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "title",
+                      "type": "(string | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationLegend",
+                  "writes": "members"
+                }
+              ],
+              "schema": "RowAnnotation",
+              "shorthand": {
+                "string": "field"
+              },
+              "liftsString": true
+            },
+            {
+              "name": "subtitle",
+              "type": "string"
+            },
+            {
               "name": "axis",
               "type": "RowAxisConfigurationSchema",
               "subSlots": [
@@ -9411,7 +9463,63 @@ export const configManifest: ConfigManifest = {
               "writes": "members"
             },
             {
+              "name": "filter",
+              "type": "RowPredicateConfigurationSchema[]",
+              "subSlots": [
+                {
+                  "name": "field",
+                  "type": "PredicateField"
+                },
+                {
+                  "name": "equal",
+                  "type": "((string | number | boolean) | undefined)"
+                },
+                {
+                  "name": "lt",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "lte",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "gt",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "gte",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "oneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
+                  "name": "noneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
+                  "name": "range",
+                  "type": "((number | null)[] | undefined)"
+                },
+                {
+                  "name": "valid",
+                  "type": "(boolean | undefined)"
+                }
+              ],
+              "schema": "RowPredicate",
+              "shorthand": {
+                "string": "field"
+              }
+            },
+            {
               "name": "kept",
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
+            },
+            {
+              "name": "hidden",
               "type": "string[]",
               "liftsString": true,
               "liftsNumbers": true
@@ -10693,6 +10801,58 @@ export const configManifest: ConfigManifest = {
               }
             },
             {
+              "name": "annotations",
+              "type": "RowAnnotationConfigurationSchema[]",
+              "subSlots": [
+                {
+                  "name": "field",
+                  "type": "string"
+                },
+                {
+                  "name": "scale",
+                  "type": "RowAnnotationScaleConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "domain",
+                      "type": "string[]",
+                      "liftsNumbers": true
+                    },
+                    {
+                      "name": "range",
+                      "type": "CssColorEntry[]"
+                    },
+                    {
+                      "name": "unknown",
+                      "type": "(CssColor | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationScale",
+                  "writes": "members"
+                },
+                {
+                  "name": "legend",
+                  "type": "RowAnnotationLegendConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "title",
+                      "type": "(string | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationLegend",
+                  "writes": "members"
+                }
+              ],
+              "schema": "RowAnnotation",
+              "shorthand": {
+                "string": "field"
+              },
+              "liftsString": true
+            },
+            {
+              "name": "subtitle",
+              "type": "string"
+            },
+            {
               "name": "axis",
               "type": "RowAxisWithGridConfigurationSchema",
               "subSlots": [
@@ -10719,16 +10879,6 @@ export const configManifest: ConfigManifest = {
               ],
               "schema": "RowAxisWithGrid",
               "writes": "members"
-            },
-            {
-              "name": "kept",
-              "type": "string[]",
-              "liftsString": true,
-              "liftsNumbers": true
-            },
-            {
-              "name": "field",
-              "type": "string"
             },
             {
               "name": "filter",
@@ -10781,61 +10931,19 @@ export const configManifest: ConfigManifest = {
               }
             },
             {
+              "name": "kept",
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
+            },
+            {
               "name": "hidden",
               "type": "string[]",
               "liftsString": true,
               "liftsNumbers": true
             },
             {
-              "name": "annotations",
-              "type": "RowAnnotationConfigurationSchema[]",
-              "subSlots": [
-                {
-                  "name": "field",
-                  "type": "string"
-                },
-                {
-                  "name": "scale",
-                  "type": "RowAnnotationScaleConfigurationSchema",
-                  "subSlots": [
-                    {
-                      "name": "domain",
-                      "type": "string[]",
-                      "liftsNumbers": true
-                    },
-                    {
-                      "name": "range",
-                      "type": "CssColorEntry[]"
-                    },
-                    {
-                      "name": "unknown",
-                      "type": "(CssColor | undefined)"
-                    }
-                  ],
-                  "schema": "RowAnnotationScale",
-                  "writes": "members"
-                },
-                {
-                  "name": "legend",
-                  "type": "RowAnnotationLegendConfigurationSchema",
-                  "subSlots": [
-                    {
-                      "name": "title",
-                      "type": "(string | undefined)"
-                    }
-                  ],
-                  "schema": "RowAnnotationLegend",
-                  "writes": "members"
-                }
-              ],
-              "schema": "RowAnnotation",
-              "shorthand": {
-                "string": "field"
-              },
-              "liftsString": true
-            },
-            {
-              "name": "subtitle",
+              "name": "field",
               "type": "string"
             },
             {
@@ -11799,6 +11907,58 @@ export const configManifest: ConfigManifest = {
               }
             },
             {
+              "name": "annotations",
+              "type": "RowAnnotationConfigurationSchema[]",
+              "subSlots": [
+                {
+                  "name": "field",
+                  "type": "string"
+                },
+                {
+                  "name": "scale",
+                  "type": "RowAnnotationScaleConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "domain",
+                      "type": "string[]",
+                      "liftsNumbers": true
+                    },
+                    {
+                      "name": "range",
+                      "type": "CssColorEntry[]"
+                    },
+                    {
+                      "name": "unknown",
+                      "type": "(CssColor | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationScale",
+                  "writes": "members"
+                },
+                {
+                  "name": "legend",
+                  "type": "RowAnnotationLegendConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "title",
+                      "type": "(string | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationLegend",
+                  "writes": "members"
+                }
+              ],
+              "schema": "RowAnnotation",
+              "shorthand": {
+                "string": "field"
+              },
+              "liftsString": true
+            },
+            {
+              "name": "subtitle",
+              "type": "string"
+            },
+            {
               "name": "axis",
               "type": "RowAxisWithGridConfigurationSchema",
               "subSlots": [
@@ -11825,16 +11985,6 @@ export const configManifest: ConfigManifest = {
               ],
               "schema": "RowAxisWithGrid",
               "writes": "members"
-            },
-            {
-              "name": "kept",
-              "type": "string[]",
-              "liftsString": true,
-              "liftsNumbers": true
-            },
-            {
-              "name": "field",
-              "type": "string"
             },
             {
               "name": "filter",
@@ -11887,61 +12037,19 @@ export const configManifest: ConfigManifest = {
               }
             },
             {
+              "name": "kept",
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
+            },
+            {
               "name": "hidden",
               "type": "string[]",
               "liftsString": true,
               "liftsNumbers": true
             },
             {
-              "name": "annotations",
-              "type": "RowAnnotationConfigurationSchema[]",
-              "subSlots": [
-                {
-                  "name": "field",
-                  "type": "string"
-                },
-                {
-                  "name": "scale",
-                  "type": "RowAnnotationScaleConfigurationSchema",
-                  "subSlots": [
-                    {
-                      "name": "domain",
-                      "type": "string[]",
-                      "liftsNumbers": true
-                    },
-                    {
-                      "name": "range",
-                      "type": "CssColorEntry[]"
-                    },
-                    {
-                      "name": "unknown",
-                      "type": "(CssColor | undefined)"
-                    }
-                  ],
-                  "schema": "RowAnnotationScale",
-                  "writes": "members"
-                },
-                {
-                  "name": "legend",
-                  "type": "RowAnnotationLegendConfigurationSchema",
-                  "subSlots": [
-                    {
-                      "name": "title",
-                      "type": "(string | undefined)"
-                    }
-                  ],
-                  "schema": "RowAnnotationLegend",
-                  "writes": "members"
-                }
-              ],
-              "schema": "RowAnnotation",
-              "shorthand": {
-                "string": "field"
-              },
-              "liftsString": true
-            },
-            {
-              "name": "subtitle",
+              "name": "field",
               "type": "string"
             },
             {
@@ -12917,6 +13025,58 @@ export const configManifest: ConfigManifest = {
               }
             },
             {
+              "name": "annotations",
+              "type": "RowAnnotationConfigurationSchema[]",
+              "subSlots": [
+                {
+                  "name": "field",
+                  "type": "string"
+                },
+                {
+                  "name": "scale",
+                  "type": "RowAnnotationScaleConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "domain",
+                      "type": "string[]",
+                      "liftsNumbers": true
+                    },
+                    {
+                      "name": "range",
+                      "type": "CssColorEntry[]"
+                    },
+                    {
+                      "name": "unknown",
+                      "type": "(CssColor | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationScale",
+                  "writes": "members"
+                },
+                {
+                  "name": "legend",
+                  "type": "RowAnnotationLegendConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "title",
+                      "type": "(string | undefined)"
+                    }
+                  ],
+                  "schema": "RowAnnotationLegend",
+                  "writes": "members"
+                }
+              ],
+              "schema": "RowAnnotation",
+              "shorthand": {
+                "string": "field"
+              },
+              "liftsString": true
+            },
+            {
+              "name": "subtitle",
+              "type": "string"
+            },
+            {
               "name": "axis",
               "type": "RowAxisWithGridConfigurationSchema",
               "subSlots": [
@@ -12943,16 +13103,6 @@ export const configManifest: ConfigManifest = {
               ],
               "schema": "RowAxisWithGrid",
               "writes": "members"
-            },
-            {
-              "name": "kept",
-              "type": "string[]",
-              "liftsString": true,
-              "liftsNumbers": true
-            },
-            {
-              "name": "field",
-              "type": "string"
             },
             {
               "name": "filter",
@@ -13005,61 +13155,19 @@ export const configManifest: ConfigManifest = {
               }
             },
             {
+              "name": "kept",
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
+            },
+            {
               "name": "hidden",
               "type": "string[]",
               "liftsString": true,
               "liftsNumbers": true
             },
             {
-              "name": "annotations",
-              "type": "RowAnnotationConfigurationSchema[]",
-              "subSlots": [
-                {
-                  "name": "field",
-                  "type": "string"
-                },
-                {
-                  "name": "scale",
-                  "type": "RowAnnotationScaleConfigurationSchema",
-                  "subSlots": [
-                    {
-                      "name": "domain",
-                      "type": "string[]",
-                      "liftsNumbers": true
-                    },
-                    {
-                      "name": "range",
-                      "type": "CssColorEntry[]"
-                    },
-                    {
-                      "name": "unknown",
-                      "type": "(CssColor | undefined)"
-                    }
-                  ],
-                  "schema": "RowAnnotationScale",
-                  "writes": "members"
-                },
-                {
-                  "name": "legend",
-                  "type": "RowAnnotationLegendConfigurationSchema",
-                  "subSlots": [
-                    {
-                      "name": "title",
-                      "type": "(string | undefined)"
-                    }
-                  ],
-                  "schema": "RowAnnotationLegend",
-                  "writes": "members"
-                }
-              ],
-              "schema": "RowAnnotation",
-              "shorthand": {
-                "string": "field"
-              },
-              "liftsString": true
-            },
-            {
-              "name": "subtitle",
+              "name": "field",
               "type": "string"
             },
             {

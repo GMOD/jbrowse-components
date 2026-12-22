@@ -1031,6 +1031,7 @@
     "@jbrowse/core/data_adapters/BaseAdapter/rowSources": {
       "package": "@jbrowse/core",
       "names": [
+        "listedAttributes",
         "listsRowSources"
       ],
       "worker": "real"
@@ -5539,7 +5540,6 @@
     "@jbrowse/display-kit/rowsConfigSchema": {
       "package": "@jbrowse/display-kit",
       "names": [
-        "ROWS_MEMBERS",
         "ROWS_WRITES",
         "rowsConfigSchema",
         "rowsForField"

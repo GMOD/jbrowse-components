@@ -36,6 +36,7 @@ refused.
 
 ## Related links
 
+- **Used by:** [LinearMafDisplay](../linearmafdisplay), as `rows.annotations`
 - **Used by:** [LinearManhattanDisplay](../linearmanhattandisplay), as `rows.annotations`
 - **Used by:** [LinearMarkDisplay](../linearmarkdisplay), as `rows.annotations`
 - **Used by:** [LinearMultiRowFeatureDisplay](../linearmultirowfeaturedisplay), as `rows.annotations`

@@ -840,7 +840,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -1054,7 +1054,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -1126,7 +1126,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -1202,7 +1202,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -2614,7 +2614,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -2687,7 +2687,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -2788,7 +2788,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -3030,7 +3030,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -3236,7 +3236,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samples": {
-          "description": "string[] or {id:string,label:string,color?:string,assemblyName?:string,assemblyConfigLocation?:UriLocation}[]; assemblyName makes rows for that sample navigable to the genome named by assemblyName, and assemblyConfigLocation gives the location to load that assembly from when the session lacks it. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "description": "string[] or {id:string,label:string,color?:string,assemblyName?:string,assemblyConfigLocation?:UriLocation}[]; assemblyName makes rows for that sample navigable to the genome named by assemblyName, and assemblyConfigLocation gives the location to load that assembly from when the session lacks it. Any other key is an attribute of the species, as { id: 'mm39', clade: 'Glires' }: the arrangement drawer lists it as a column, and rows.color, rows.annotations, rows.subtitle and rows.filter read it. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
           "if": {
             "type": "null"
           },
@@ -3247,7 +3247,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "treeLocation": {
-          "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply label/color overrides matched by id.",
+          "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply labels, colors and attributes matched by id.",
           "if": {
             "type": "null"
           },
@@ -3265,7 +3265,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -3347,7 +3347,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samples": {
-          "description": "string[] or {id:string,label:string,color?:string,assemblyName?:string,assemblyConfigLocation?:UriLocation}[]; assemblyName makes rows for that sample navigable to the genome named by assemblyName, and assemblyConfigLocation gives the location to load that assembly from when the session lacks it. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "description": "string[] or {id:string,label:string,color?:string,assemblyName?:string,assemblyConfigLocation?:UriLocation}[]; assemblyName makes rows for that sample navigable to the genome named by assemblyName, and assemblyConfigLocation gives the location to load that assembly from when the session lacks it. Any other key is an attribute of the species, as { id: 'mm39', clade: 'Glires' }: the arrangement drawer lists it as a column, and rows.color, rows.annotations, rows.subtitle and rows.filter read it. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
           "if": {
             "type": "null"
           },
@@ -3358,7 +3358,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "treeLocation": {
-          "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply label/color overrides matched by id.",
+          "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply labels, colors and attributes matched by id.",
           "if": {
             "type": "null"
           },
@@ -3376,7 +3376,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -3448,7 +3448,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samples": {
-          "description": "string[] or {id:string,label:string,color?:string,assemblyName?:string,assemblyConfigLocation?:UriLocation}[]; assemblyName makes rows for that sample navigable to the genome named by assemblyName, and assemblyConfigLocation gives the location to load that assembly from when the session lacks it. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "description": "string[] or {id:string,label:string,color?:string,assemblyName?:string,assemblyConfigLocation?:UriLocation}[]; assemblyName makes rows for that sample navigable to the genome named by assemblyName, and assemblyConfigLocation gives the location to load that assembly from when the session lacks it. Any other key is an attribute of the species, as { id: 'mm39', clade: 'Glires' }: the arrangement drawer lists it as a column, and rows.color, rows.annotations, rows.subtitle and rows.filter read it. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
           "if": {
             "type": "null"
           },
@@ -3459,7 +3459,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "treeLocation": {
-          "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply label/color overrides matched by id.",
+          "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply labels, colors and attributes matched by id.",
           "if": {
             "type": "null"
           },
@@ -3477,7 +3477,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -3566,7 +3566,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samples": {
-          "description": "string[] or {id:string,label:string,color?:string,assemblyName?:string,assemblyConfigLocation?:UriLocation}[]; assemblyName makes rows for that sample navigable to the genome named by assemblyName, and assemblyConfigLocation gives the location to load that assembly from when the session lacks it. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "description": "string[] or {id:string,label:string,color?:string,assemblyName?:string,assemblyConfigLocation?:UriLocation}[]; assemblyName makes rows for that sample navigable to the genome named by assemblyName, and assemblyConfigLocation gives the location to load that assembly from when the session lacks it. Any other key is an attribute of the species, as { id: 'mm39', clade: 'Glires' }: the arrangement drawer lists it as a column, and rows.color, rows.annotations, rows.subtitle and rows.filter read it. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
           "if": {
             "type": "null"
           },
@@ -3577,7 +3577,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "treeLocation": {
-          "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply label/color overrides matched by id.",
+          "description": "newick tree naming and ordering the species rows; its leaf names are the sample ids, and any \`samples\` entries supply labels, colors and attributes matched by id.",
           "if": {
             "type": "null"
           },
@@ -3595,7 +3595,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -4765,7 +4765,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "samplesTsvLocation": {
-          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; a MAF table reads only \`label\`, \`color\` and \`assemblyName\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
+          "description": "optional samples table: tab-separated, with a required header row whose first cell is not read. The first column is the key, each sample's name as the adapter spells it (a VCF sample, a MultiWiggle subtrack name, a bedGraph value column header, a MAF species id), or on a BED a value of \`rows.field\`. Every other column is an attribute of that row, which displays group, sort, filter and color rows by, show in the tooltip and draw as \`rows.annotations\` columns; a blank cell is no value. Reserved columns: \`label\` names the row; \`color\` colors it, below \`rows.colors\` and a \`rows.color\` by attribute; \`sample\`, \`sampleName\`, \`HP\` and \`source\` name a row, so \`rows.filter\` refuses them and a column to filter by needs another name; a VCF's table ignores \`sampleName\`, \`HP\` and \`sole\` with a warning; on a MAF, \`assemblyName\` names the assembly a species' rows open in, and \`assemblyConfigLocation\` is ignored, since it goes in \`samples\`. On VCF, MultiWiggle, bedGraph and MAF the track shows only the samples the table lists, with a warning naming the rest, and a table naming none is an error. On a BED the table adds attributes only, never adding or removing a row. An adapter naming no samples, such as MAF discovering species from the file, takes the table's rows.",
           "if": {
             "type": "null"
           },
@@ -12621,6 +12621,195 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       ]
     },
+    "RowAnnotationScale": {
+      "title": "RowAnnotationScale",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "domain": {
+          "description": "the field's values that get a color, in order.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "range": {
+          "description": "the CSS color each value in domain takes, in the same order; past them, the column's palette.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/CssColorEntry"
+            }
+          }
+        },
+        "unknown": {
+          "description": "a color: every row the scale leaves out takes it. Unset: each value takes the next color of the column's palette; \\"\\" leaves the rows domain does not list without a color.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/CssColor"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
+    "RowAnnotationLegend": {
+      "title": "RowAnnotationLegend",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "title": {
+          "description": "the title of the column's legend and the label over its column; unset, the field capitalised.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
+    "RowAnnotation": {
+      "title": "RowAnnotation",
+      "x-meaning": "a color column beside the row labels, 'sex' or { field, scale, legend: { title } }",
+      "anyOf": [
+        {
+          "description": "Shorthand for \`{ \\"field\\": ... }\`.",
+          "default": "",
+          "$ref": "#/$defs/PlainString",
+          "type": "string"
+        },
+        {
+          "title": "RowAnnotation",
+          "type": "object",
+          "allOf": [
+            {
+              "x-requirement": {
+                "id": "row-annotation-field",
+                "slot": "field"
+              },
+              "if": {
+                "type": "object",
+                "properties": {}
+              },
+              "then": {
+                "type": "object",
+                "required": [
+                  "field"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "errorMessage": "a rows.annotations entry needs a field, the row attribute its column colors by, as annotations: ['sex']"
+            },
+            {
+              "x-requirement": {
+                "id": "row-annotation-name",
+                "slot": "field"
+              },
+              "if": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "enum": [
+                      "name"
+                    ]
+                  }
+                },
+                "required": [
+                  "field"
+                ]
+              },
+              "then": {
+                "not": {
+                  "type": "object",
+                  "required": [
+                    "field"
+                  ],
+                  "properties": {
+                    "field": {
+                      "not": {
+                        "enum": [
+                          null,
+                          "",
+                          [],
+                          {}
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "errorMessage": "field 'name' is the row itself, which its label already shows: a rows.annotations entry colors by an attribute of the row, such as sex"
+            }
+          ],
+          "x-closed": true,
+          "properties": {
+            "field": {
+              "description": "the row attribute whose values take the column's colors, such as a column of a multi-sample adapter's samplesTsvLocation, e.g. population, or a subtrack's group; not name, which the row label shows.",
+              "default": "",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/PlainString"
+              }
+            },
+            "scale": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/RowAnnotationScale"
+              }
+            },
+            "legend": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/RowAnnotationLegend"
+              }
+            }
+          },
+          "patternProperties": {
+            "^_+comment": {}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
     "RowAxisWithGrid": {
       "title": "RowAxisWithGrid",
       "type": "object",
@@ -12852,195 +13041,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       ]
     },
-    "RowAnnotationScale": {
-      "title": "RowAnnotationScale",
-      "type": "object",
-      "x-closed": true,
-      "properties": {
-        "domain": {
-          "description": "the field's values that get a color, in order.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "anyOf": [
-              {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "number"
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        },
-        "range": {
-          "description": "the CSS color each value in domain takes, in the same order; past them, the column's palette.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/CssColorEntry"
-            }
-          }
-        },
-        "unknown": {
-          "description": "a color: every row the scale leaves out takes it. Unset: each value takes the next color of the column's palette; \\"\\" leaves the rows domain does not list without a color.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "$ref": "#/$defs/CssColor"
-          }
-        }
-      },
-      "patternProperties": {
-        "^_+comment": {}
-      },
-      "additionalProperties": false
-    },
-    "RowAnnotationLegend": {
-      "title": "RowAnnotationLegend",
-      "type": "object",
-      "x-closed": true,
-      "properties": {
-        "title": {
-          "description": "the title of the column's legend and the label over its column; unset, the field capitalised.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "$ref": "#/$defs/PlainString"
-          }
-        }
-      },
-      "patternProperties": {
-        "^_+comment": {}
-      },
-      "additionalProperties": false
-    },
-    "RowAnnotation": {
-      "title": "RowAnnotation",
-      "x-meaning": "a color column beside the row labels, 'sex' or { field, scale, legend: { title } }",
-      "anyOf": [
-        {
-          "description": "Shorthand for \`{ \\"field\\": ... }\`.",
-          "default": "",
-          "$ref": "#/$defs/PlainString",
-          "type": "string"
-        },
-        {
-          "title": "RowAnnotation",
-          "type": "object",
-          "allOf": [
-            {
-              "x-requirement": {
-                "id": "row-annotation-field",
-                "slot": "field"
-              },
-              "if": {
-                "type": "object",
-                "properties": {}
-              },
-              "then": {
-                "type": "object",
-                "required": [
-                  "field"
-                ],
-                "properties": {
-                  "field": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              },
-              "errorMessage": "a rows.annotations entry needs a field, the row attribute its column colors by, as annotations: ['sex']"
-            },
-            {
-              "x-requirement": {
-                "id": "row-annotation-name",
-                "slot": "field"
-              },
-              "if": {
-                "type": "object",
-                "properties": {
-                  "field": {
-                    "enum": [
-                      "name"
-                    ]
-                  }
-                },
-                "required": [
-                  "field"
-                ]
-              },
-              "then": {
-                "not": {
-                  "type": "object",
-                  "required": [
-                    "field"
-                  ],
-                  "properties": {
-                    "field": {
-                      "not": {
-                        "enum": [
-                          null,
-                          "",
-                          [],
-                          {}
-                        ]
-                      }
-                    }
-                  }
-                }
-              },
-              "errorMessage": "field 'name' is the row itself, which its label already shows: a rows.annotations entry colors by an attribute of the row, such as sex"
-            }
-          ],
-          "x-closed": true,
-          "properties": {
-            "field": {
-              "description": "the row attribute whose values take the column's colors, such as a column of a multi-sample adapter's samplesTsvLocation, e.g. population, or a subtrack's group; not name, which the row label shows.",
-              "default": "",
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "$ref": "#/$defs/PlainString"
-              }
-            },
-            "scale": {
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "$ref": "#/$defs/RowAnnotationScale"
-              }
-            },
-            "legend": {
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "$ref": "#/$defs/RowAnnotationLegend"
-              }
-            }
-          },
-          "patternProperties": {
-            "^_+comment": {}
-          },
-          "additionalProperties": false
-        }
-      ]
-    },
     "RowSite": {
       "title": "RowSite",
       "type": "object",
@@ -13165,6 +13165,27 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "$ref": "#/$defs/RowColor"
               }
             },
+            "annotations": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RowAnnotation"
+                }
+              }
+            },
+            "subtitle": {
+              "description": "the row attribute drawn after each row's label as quieter text in parentheses: relationship by default, which a pedigreeLocation gives each related sample, as HG02024 (daughter); a row lacking it draws none, and '' turns it off.",
+              "default": "relationship",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/PlainString"
+              }
+            },
             "axis": {
               "if": {
                 "type": "null"
@@ -13173,8 +13194,45 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "$ref": "#/$defs/RowAxisWithGrid"
               }
             },
+            "filter": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RowPredicate"
+                }
+              }
+            },
             "kept": {
               "description": "the rows shown, by name, narrowing the rows to those it names; empty shows every row, and a list naming no current row shows none.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "hidden": {
+              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows. On the MAF display a hidden species, the reference included, leaves the coverage and conservation numbers too, where alignments.reference.show: false only stops drawing the reference's row.",
               "if": {
                 "type": "null"
               },
@@ -13210,64 +13268,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "sample",
                   "haplotype"
                 ]
-              }
-            },
-            "filter": {
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/RowPredicate"
-                }
-              }
-            },
-            "hidden": {
-              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows.",
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "anyOf": [
-                  {
-                    "type": "array",
-                    "items": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "number"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "string"
-                  }
-                ]
-              }
-            },
-            "annotations": {
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/RowAnnotation"
-                }
-              }
-            },
-            "subtitle": {
-              "description": "the row attribute drawn after each row's label as quieter text in parentheses: relationship by default, which a pedigreeLocation gives each related sample, as HG02024 (daughter); a row lacking it draws none, and '' turns it off.",
-              "default": "relationship",
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "$ref": "#/$defs/PlainString"
               }
             },
             "step": {
@@ -14864,12 +14864,44 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "$ref": "#/$defs/RowColor"
               }
             },
+            "annotations": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RowAnnotation"
+                }
+              }
+            },
+            "subtitle": {
+              "description": "the row attribute drawn after each row's label as quieter text in parentheses, as HG02024 (daughter) under relationship; a row lacking it draws none, and empty draws none.",
+              "default": "",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/PlainString"
+              }
+            },
             "axis": {
               "if": {
                 "type": "null"
               },
               "else": {
                 "$ref": "#/$defs/RowAxisWithGrid"
+              }
+            },
+            "filter": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RowPredicate"
+                }
               }
             },
             "kept": {
@@ -14898,29 +14930,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 ]
               }
             },
-            "field": {
-              "description": "source for one row per subtrack, a subtrack attribute such as group for one row per value with its subtracks overlaid, or empty for one plot every source shares.",
-              "default": "",
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "$ref": "#/$defs/PlainString"
-              }
-            },
-            "filter": {
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/RowPredicate"
-                }
-              }
-            },
             "hidden": {
-              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows.",
+              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows. On the MAF display a hidden species, the reference included, leaves the coverage and conservation numbers too, where alignments.reference.show: false only stops drawing the reference's row.",
               "if": {
                 "type": "null"
               },
@@ -14945,19 +14956,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 ]
               }
             },
-            "annotations": {
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/RowAnnotation"
-                }
-              }
-            },
-            "subtitle": {
-              "description": "the row attribute drawn after each row's label as quieter text in parentheses, as HG02024 (daughter) under relationship; a row lacking it draws none, and empty draws none.",
+            "field": {
+              "description": "source for one row per subtrack, a subtrack attribute such as group for one row per value with its subtracks overlaid, or empty for one plot every source shares.",
               "default": "",
               "if": {
                 "type": "null"
@@ -16035,6 +16035,27 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/RowColor"
           }
         },
+        "annotations": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/RowAnnotation"
+            }
+          }
+        },
+        "subtitle": {
+          "description": "the row attribute drawn after each row's label as quieter text in parentheses, as HG02024 (daughter) under relationship; a row lacking it draws none, and empty draws none.",
+          "default": "",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        },
         "axis": {
           "if": {
             "type": "null"
@@ -16043,8 +16064,45 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/RowAxis"
           }
         },
+        "filter": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/RowPredicate"
+            }
+          }
+        },
         "kept": {
           "description": "the rows shown, by name, narrowing the rows to those it names; empty shows every row, and a list naming no current row shows none.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "hidden": {
+          "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows. On the MAF display a hidden species, the reference included, leaves the coverage and conservation numbers too, where alignments.reference.show: false only stops drawing the reference's row.",
           "if": {
             "type": "null"
           },
@@ -16249,7 +16307,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "x-closed": true,
       "properties": {
         "show": {
-          "description": "draw the reference species as a separate row.",
+          "description": "draw the reference species as a separate row; false only stops drawing it, where naming it in rows.hidden also drops it from the coverage and conservation numbers.",
           "default": true,
           "if": {
             "type": "null"
@@ -17142,6 +17200,27 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "$ref": "#/$defs/RowColor"
               }
             },
+            "annotations": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RowAnnotation"
+                }
+              }
+            },
+            "subtitle": {
+              "description": "the row attribute drawn after each row's label as quieter text in parentheses, as HG02024 (daughter) under relationship; a row lacking it draws none, and empty draws none.",
+              "default": "",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/PlainString"
+              }
+            },
             "axis": {
               "if": {
                 "type": "null"
@@ -17150,8 +17229,45 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "$ref": "#/$defs/RowAxisWithGrid"
               }
             },
+            "filter": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RowPredicate"
+                }
+              }
+            },
             "kept": {
               "description": "the rows shown, by name, narrowing the rows to those it names; empty shows every row, and a list naming no current row shows none.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "hidden": {
+              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows. On the MAF display a hidden species, the reference included, leaves the coverage and conservation numbers too, where alignments.reference.show: false only stops drawing the reference's row.",
               "if": {
                 "type": "null"
               },
@@ -17184,64 +17300,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               },
               "else": {
                 "$ref": "#/$defs/FeatureField"
-              }
-            },
-            "filter": {
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/RowPredicate"
-                }
-              }
-            },
-            "hidden": {
-              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows.",
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "anyOf": [
-                  {
-                    "type": "array",
-                    "items": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "number"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "string"
-                  }
-                ]
-              }
-            },
-            "annotations": {
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/RowAnnotation"
-                }
-              }
-            },
-            "subtitle": {
-              "description": "the row attribute drawn after each row's label as quieter text in parentheses, as HG02024 (daughter) under relationship; a row lacking it draws none, and empty draws none.",
-              "default": "",
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "$ref": "#/$defs/PlainString"
               }
             },
             "step": {
@@ -17880,6 +17938,27 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "$ref": "#/$defs/RowColor"
               }
             },
+            "annotations": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RowAnnotation"
+                }
+              }
+            },
+            "subtitle": {
+              "description": "the row attribute drawn after each row's label as quieter text in parentheses, as HG02024 (daughter) under relationship; a row lacking it draws none, and empty draws none.",
+              "default": "",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/PlainString"
+              }
+            },
             "axis": {
               "if": {
                 "type": "null"
@@ -17888,8 +17967,45 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "$ref": "#/$defs/RowAxisWithGrid"
               }
             },
+            "filter": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RowPredicate"
+                }
+              }
+            },
             "kept": {
               "description": "the rows shown, by name, narrowing the rows to those it names; empty shows every row, and a list naming no current row shows none.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "hidden": {
+              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows. On the MAF display a hidden species, the reference included, leaves the coverage and conservation numbers too, where alignments.reference.show: false only stops drawing the reference's row.",
               "if": {
                 "type": "null"
               },
@@ -17922,64 +18038,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               },
               "else": {
                 "$ref": "#/$defs/FeatureField"
-              }
-            },
-            "filter": {
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/RowPredicate"
-                }
-              }
-            },
-            "hidden": {
-              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows.",
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "anyOf": [
-                  {
-                    "type": "array",
-                    "items": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "number"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "string"
-                  }
-                ]
-              }
-            },
-            "annotations": {
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/RowAnnotation"
-                }
-              }
-            },
-            "subtitle": {
-              "description": "the row attribute drawn after each row's label as quieter text in parentheses, as HG02024 (daughter) under relationship; a row lacking it draws none, and empty draws none.",
-              "default": "",
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "$ref": "#/$defs/PlainString"
               }
             },
             "step": {

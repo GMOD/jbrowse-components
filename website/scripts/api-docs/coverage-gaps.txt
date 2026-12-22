@@ -1283,7 +1283,7 @@ WorkspaceLayoutMixin.tabs
 # members the structural pass cannot see (0)
 # fix: add #getter/#method/#action to the local declaration the shorthand returns
 
-# member tags in a file that documents no #stateModel (104)
+# member tags in a file that documents no #stateModel (105)
 # fix: give the file a #stateModel, reach the block from one via .views(name), or drop the tags
 packages/tree-sidebar/src/color/rowColorViews.ts rowColorFields
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts arrangedRows
@@ -1299,6 +1299,7 @@ packages/tree-sidebar/src/rows/treeSidebarRowViews.ts finerRows
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts guideTree
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts guideTreeHonoursDomain
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts guideTreeNewick
+packages/tree-sidebar/src/rows/treeSidebarRowViews.ts internalRowFields
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts narrowRows
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts parsedTree
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts resolvedRowColors

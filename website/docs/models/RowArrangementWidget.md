@@ -43,8 +43,8 @@ track empties the drawer rather than leaving it writing to a dead node.
 | --- | --- |
 | <span id="action-flushhidden">**flushHidden**</span><br><code>() =&gt; void</code> | Write the pending hides to `rows.hidden` once, where the display's own has not moved since they were made. |
 | <span id="action-drophidden">**dropHidden**</span><br><code>() =&gt; void</code> | Drop the pending hides unwritten. |
-| <span id="action-edithidden">**editHidden**</span><br><code>(names: readonly string[]) =&gt; void</code> | Hide `names`, written to `rows.hidden` once the clicks pause: a hide is a fetch input on the variant display. |
+| <span id="action-edithidden">**editHidden**</span><br><code>(names: readonly string[]) =&gt; void</code> | Hide `names`, written to `rows.hidden` once the clicks pause: a hide is a fetch input on the variant and MAF displays. |
 | <span id="action-showall">**showAll**</span><br><code>() =&gt; void</code> | "Show all": the pending hides go, then the display's `showAllRows`. |
 | <span id="action-showonly">**showOnly**</span><br><code>(name: string) =&gt; void</code> | The row's "Show only this row", after the pending hides land. |
-| <span id="action-togglehidden">**toggleHidden**</span><br><code>(name: string) =&gt; void</code> | Show or hide one row, by name. A row hidden through the row it answers to (a haplotype under its sample's name) shows by the sample's name giving way to its other rows' own. |
+| <span id="action-togglehidden">**toggleHidden**</span><br><code>(name: string) =&gt; void</code> | Show or hide one row, by name. A row hidden through the row it answers to shows by that name giving way: to its other rows' own where it names no row (a haplotype under its sample's name), and to nothing where it does (a MAF copy row under its species'), so the whole species shows. |
 | <span id="action-reset">**reset**</span><br><code>() =&gt; void</code> | "Reset to defaults": the pending hides go, then every `rows` member returns to the config's, pins and the Color by choice included. |

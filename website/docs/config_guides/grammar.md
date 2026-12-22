@@ -189,7 +189,7 @@ clustering tree or row `color`.
 <!-- prettier-ignore -->
 | Display | Setting | Takes |
 | --- | --- | --- |
-| [](/docs/config/linearmafdisplay) | `rows` | `axis`, `color`, `colors`, `kept`, `labels`, `sort`, `tree` |
+| [](/docs/config/linearmafdisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `filter`, `hidden`, `kept`, `labels`, `sort`, `subtitle`, `tree` |
 | [](/docs/config/linearmanhattandisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `groups`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` |
 | [](/docs/config/linearmarkdisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `groups`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` |
 | [](/docs/config/linearmultirowfeaturedisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `groups`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` |
