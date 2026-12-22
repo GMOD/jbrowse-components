@@ -14172,8 +14172,7 @@ export const configManifest: ConfigManifest = {
         "render",
         "type",
         "offsetRadians",
-        "bpPerPx",
-        "autoFit",
+        "zoomedBpPerPx",
         "panX",
         "panY",
         "tracks",
@@ -14197,6 +14196,8 @@ export const configManifest: ConfigManifest = {
         "tracks"
       ],
       "passThrough": [
+        "autoFit",
+        "bpPerPx",
         "trackSelectorType"
       ]
     },

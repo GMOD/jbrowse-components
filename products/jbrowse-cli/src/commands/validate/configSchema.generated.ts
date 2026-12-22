@@ -30691,11 +30691,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "offsetRadians": {
           "type": "number"
         },
-        "bpPerPx": {
+        "zoomedBpPerPx": {
           "type": "number"
-        },
-        "autoFit": {
-          "type": "boolean"
         },
         "panX": {
           "type": "number"
@@ -30761,6 +30758,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Launch key, resolved by the CircularView launcher on open."
         },
         "trackSelectorType": {
+          "deprecated": true,
+          "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "bpPerPx": {
+          "deprecated": true,
+          "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "autoFit": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         }

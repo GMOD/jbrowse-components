@@ -700,8 +700,6 @@ restores natively:
 <!-- prettier-ignore -->
 | Property | What it does |
 | --- | --- |
-| [`autoFit`](/docs/models/circularview#property-autofit) | whether the view refits to its box on resize; a zoom, by the buttons or the wheel, clears it, and Reset view or new regions set it again |
-| [`bpPerPx`](/docs/models/circularview#property-bpperpx) | the zoom level, base-pairs per pixel. Capped by `minimumRadiusPx`, and refit over by the first resize unless `autoFit` is false. |
 | [`disableImportForm`](/docs/models/circularview#property-disableimportform) | never show the import form, even on an error, for an embed that picks the assembly itself (the SV inspector) |
 | [`displayName`](/docs/models/baseviewmodel#property-displayname) | displayName is displayed in the header of the view, or assembly names being used if none is specified |
 | [`encoding`](/docs/models/trackcolorsmixin#property-encoding) | The channels every track in the view paints with, a [](/docs/config/syntenyencoding) object. Its `color` is a [](/docs/config/syntenycolor) channel: `"strand"`, `"query"`, `"reference"`, `"track"`, a measurement (`identity`, `mapq`, `dnds`) or a column the tracks declare, with `scale.domain` ordering a text column's labels, `scale.range` coloring them and `scale.names` naming them in the key, `scale.range` or `scale.scheme`, `scale.reverse` and pinned ends reshaping a ramp, `scale.type: 'threshold'` binning a number at `scale.domain`'s cuts, and `scale.type: 'ordinal'` painting a column's numbers one color each; `{ value }` paints every alignment. Unset, the view's default paints: `query` on the circular view, the default scheme elsewhere. Its `opacity` is a [](/docs/config/syntenyopacity) channel. |
@@ -715,12 +713,13 @@ restores natively:
 | [`minVisibleWidth`](/docs/models/circularview#property-minvisiblewidth) | arcs thinner than this many pixels are elided instead of drawn, so a few thousand unplaced contigs do not become a ring of hairlines |
 | [`offsetRadians`](/docs/models/circularview#property-offsetradians) | the figure's rotation in radians, the linear view's offsetPx |
 | [`paddingPx`](/docs/models/circularview#property-paddingpx) | the least margin between the circle and the edge of the figure, which grows to what its labels need |
-| [`panX`](/docs/models/circularview#property-panx) | how far right of the view's middle the circle's centre sits, in px, which a zoom moves; a fit puts it back to 0 |
+| [`panX`](/docs/models/circularview#property-panx) | how far right of the view's middle the circle's centre sits, in px, which a zoom moves and a fit puts back to 0 |
 | [`panY`](/docs/models/circularview#property-pany) | `panX` downward |
 | [`parkedColors`](/docs/models/parkedcolormixin#property-parkedcolors) | By color object, the field the last write away from one left, with its members |
 | [`render`](/docs/models/syntenyfademixin#property-render) | How the ribbons rasterize, a [](/docs/config/syntenyrender) object: `antialias` fades a sub-pixel ribbon by its on-screen width, so an unfiltered whole-genome view doesn't read as a full-opacity hairball. Unset, it fades once sub-pixel ribbons dominate a display and leaves a sparse comparison at full alpha; `true` and `false` fix it. Resolved view-wide by `fadeThinAlignments`. |
 | [`spacingPx`](/docs/models/circularview#property-spacingpx) | the gap drawn between adjacent chromosome arcs |
 | [`trackColors`](/docs/models/trackcolorsmixin#property-trackcolors) | trackId -> explicit color under `encoding.color: 'track'`. Absent means the track takes an automatic slot from the palette. |
+| [`zoomedBpPerPx`](/docs/models/circularview#property-zoomedbpperpx) | the base-pairs per pixel a zoom left the circle at, capped by `minimumRadiusPx`. Unset, the circle fits its box at every size; Reset view and new regions unset it |
 
 <!-- END GENERATED SPEC_KEYS CircularView -->
 

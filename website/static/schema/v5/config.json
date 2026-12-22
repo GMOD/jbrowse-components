@@ -29550,11 +29550,8 @@
         "offsetRadians": {
           "type": "number"
         },
-        "bpPerPx": {
+        "zoomedBpPerPx": {
           "type": "number"
-        },
-        "autoFit": {
-          "type": "boolean"
         },
         "panX": {
           "type": "number"
@@ -29620,6 +29617,14 @@
           "description": "Launch key, resolved by the CircularView launcher on open."
         },
         "trackSelectorType": {
+          "deprecated": true,
+          "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "bpPerPx": {
+          "deprecated": true,
+          "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "autoFit": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         }
