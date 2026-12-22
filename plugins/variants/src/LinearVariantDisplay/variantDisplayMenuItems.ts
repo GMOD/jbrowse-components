@@ -207,8 +207,7 @@ function groupByMenuItems(self: LinearVariantDisplayModel): MenuItem[] {
     : groupByRowAttributeMenuItems(self, self.rowColorFields)
 }
 
-// Items for the "Show" submenu; the subtree filter has its own entry via
-// `clusteringMenuItem`.
+// Items for the "Show" submenu.
 function variantShowSubmenuItems(self: LinearVariantDisplayModel): MenuItem[] {
   return [
     ...(self.adapterSamples?.length
