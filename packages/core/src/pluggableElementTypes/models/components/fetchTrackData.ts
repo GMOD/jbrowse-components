@@ -13,6 +13,7 @@ import type { StatusCallback } from '../../../util/progress.ts'
 import type { Feature } from '../../../util/simpleFeature.ts'
 import type { TrackConfigModel } from '../baseTrackConfig.ts'
 import type {
+  ExportReadOptions,
   ExportedFeatures,
   ExportedFeaturesRequest,
   FileTypeExporter,
@@ -35,7 +36,10 @@ export interface ExportableTrack extends IStateTreeNode {
   saveTrackFileFormatOptions: () => Record<string, FileTypeExporter>
   activeDisplay: {
     featureNoun: string
-    exportedFeatures: (features: Feature[]) => Feature[]
+    exportedFeatures: (
+      features: Feature[],
+      reads: ExportReadOptions,
+    ) => Feature[] | Promise<Feature[]>
     /**
      * Whether `exportedFeatures` keeps every fetched feature whatever the
      * display's filter, which the dialog then says
@@ -202,7 +206,11 @@ async function fetchedThenFiltered({
     ),
     f => f.id(),
   )
-  const features = model.activeDisplay.exportedFeatures(fetched)
+  const features = await model.activeDisplay.exportedFeatures(fetched, {
+    wholeAcrossOrigin,
+    signal,
+    statusCallback,
+  })
   return {
     features,
     filteredOut: fetched.length - features.length,

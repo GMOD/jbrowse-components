@@ -24,6 +24,7 @@ export interface MarkRowMatrixArgs {
   // the mark whose instances fill each row, and what of them
   layer: LayerRequest
   compare: RowCompareBy
+  hidden?: readonly (string | number)[]
   // the rows of each band, which cluster apart
   partition?: string[][]
   // the adapter options each region's fetch carries, as the display's own

@@ -1,4 +1,4 @@
-import { getSession } from '@jbrowse/core/util'
+import { SimpleFeature, getSession } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { colorAt, featureIndexAt } from '@jbrowse/core/util/markEncoding'
 import {
@@ -212,6 +212,53 @@ describe('the LD join a fetch asks for', () => {
       { ld: { start: 500, refName: 'LD_ctgA' } },
       undefined,
     ])
+  })
+
+  it('is asked for again by Save track data, whose filter on r² then reads it', async () => {
+    const { createDisplay, mockRpcCall } = createTestEnvironment({
+      marks: [
+        {
+          mark: 'point',
+          encoding: { y: 'score', color: 'r2' },
+          filter: [{ field: 'r2', gte: 0.5 }],
+        },
+      ],
+      regions: [REGION],
+    })
+    const snps = (joined: boolean) =>
+      [0.9, 0.1].map(
+        (r2, i) =>
+          new SimpleFeature({
+            uniqueId: `rs${i}`,
+            refName: 'ctgA',
+            start: i * 100,
+            end: i * 100 + 1,
+            score: 5,
+            ...(joined ? { r2 } : {}),
+          }),
+      )
+    mockRpcCall.mockImplementation((_sessionId, method, { opts }) =>
+      method === 'CoreGetFeatures'
+        ? Promise.resolve(snps(opts.ld !== undefined))
+        : new Promise(() => {}),
+    )
+    const { display } = createDisplay({
+      displaySnapshot: { indexSnp: 'ctgA:501' },
+    })
+    jest
+      .spyOn(getSession(display).assemblyManager, 'getRefNameMapForAdapter')
+      .mockResolvedValue({ ctgA: 'LD_ctgA' })
+
+    const exported = await display.exportedFeatures(snps(false))
+
+    // written as the file holds it, without the joined field
+    expect(exported.map(f => [f.id(), f.get('r2')])).toEqual([
+      ['rs0', undefined],
+    ])
+    expect(callsOf(mockRpcCall, 'CoreGetFeatures')[0]![2].opts.ld).toEqual({
+      start: 500,
+      refName: 'LD_ctgA',
+    })
   })
 
   it('joins nothing to an index that is no chr:bp', async () => {

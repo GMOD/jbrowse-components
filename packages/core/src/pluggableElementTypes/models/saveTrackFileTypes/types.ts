@@ -24,6 +24,12 @@ export interface ExportedFeaturesRequest {
   statusCallback?: StatusCallback
 }
 
+export interface ExportReadOptions {
+  wholeAcrossOrigin?: boolean
+  signal?: AbortSignal
+  statusCallback?: StatusCallback
+}
+
 export interface ExportedFeatures {
   features: Feature[]
   /** the fetched features the display hides, and so the file leaves out */

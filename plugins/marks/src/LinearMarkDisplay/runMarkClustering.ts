@@ -3,7 +3,10 @@ import {
   clusterProvenanceFromRegions,
 } from '@jbrowse/tree-sidebar'
 
+import { hiddenEntriesOf } from './keyHides.ts'
+
 import type { MarkRowMatrixArgs } from '../MarkRowsRPC/rpcTypes.ts'
+import type { ColorSource } from './markColor.ts'
 import type { RowCompare } from './rowCompare.ts'
 import type { Region, RpcStatus } from '@jbrowse/core/util'
 import type {
@@ -26,13 +29,14 @@ export interface MarkClusterModel extends ClusterRunModel<Row> {
   rowCompareLabel: string
   clusterPartition: string[][] | undefined
   layerRequests: LayerRequest[]
+  markColors: ColorSource[]
   host: { bpPerPx: number }
   rpcProps: () => { transform: TransformStep[]; facet?: FacetSpec }
   adapterOptions: object | undefined
   resolveAdapterOptions: (
     options: object,
     region: Region,
-    signal: AbortSignal,
+    signal?: AbortSignal,
   ) => Promise<object | undefined>
 }
 
@@ -41,8 +45,8 @@ export interface MarkClusterDialogModel
 
 /**
  * The matrix request: the display's own split, steps and adapter options over
- * `regions`, and the mark `rowCompare` names with what it compares, one
- * matrix row per row clustered.
+ * `regions`, and the mark `rowCompare` names with what it compares, less the
+ * categories its key hides, one matrix row per row clustered.
  */
 export async function markRowMatrixArgs(
   model: MarkClusterModel,
@@ -67,6 +71,7 @@ export async function markRowMatrixArgs(
     bpPerPx: model.host.bpPerPx,
     layer,
     compare: rowCompare.by,
+    hidden: hiddenEntriesOf(model.markColors[rowCompare.mark]),
     ...(model.clusterPartition ? { partition: model.clusterPartition } : {}),
     ...(options
       ? {
@@ -90,6 +95,7 @@ export function rowMatrixKey(model: MarkClusterModel) {
         JSON.stringify(model.rpcProps()),
         rowCompare.mark,
         rowCompare.by,
+        hiddenEntriesOf(model.markColors[rowCompare.mark]).join('\t'),
       ] as const)
     : null
 }

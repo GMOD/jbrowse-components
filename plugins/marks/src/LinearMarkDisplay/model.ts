@@ -55,7 +55,7 @@ import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
 import { autorun } from 'mobx'
 
 import { instanceDrawn } from './drawnScales.ts'
-import { exportedMarkFeatures } from './exportedFeatures.ts'
+import { drawnInPanels, exportedMarkFeatures } from './exportedFeatures.ts'
 import { instancesOfFeature } from './featureInstances.ts'
 import { fetchPlotFields, plotScanRegions } from './fetchPlotFields.ts'
 import { sameMarkHit } from './findMarkHit.ts'
@@ -73,7 +73,13 @@ import { rowValuesAt, storedRegionData } from './markList.ts'
 import { markContextMenuItems, markTrackMenuItems } from './markMenus.ts'
 import { markPlotSettingsOf } from './markPlot.ts'
 import { markProblems, problemText } from './markProblems.ts'
-import { binnedFetchRegions, positionSource } from './markRequest.ts'
+import {
+  binnedFetchRegions,
+  drawnBinStep,
+  holdsWholeBins,
+  positionSource,
+  runsSteps,
+} from './markRequest.ts'
 import {
   markAutoscaleViews,
   markDiscoveredRowViews,
@@ -119,6 +125,7 @@ import type {
   PlotWriteOptions,
 } from '@jbrowse/core/configuration'
 import type { RowSourceListing } from '@jbrowse/core/data_adapters/BaseAdapter/rowSources'
+import type { ExportReadOptions } from '@jbrowse/core/pluggableElementTypes/models'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 import type { Feature } from '@jbrowse/core/util'
@@ -244,7 +251,7 @@ export function stateModelFactory(
         resolveAdapterOptions(
           options: object,
           _region: Region,
-          _signal: AbortSignal,
+          _signal?: AbortSignal,
         ): Promise<object | undefined> {
           return Promise.resolve(options)
         },
@@ -433,6 +440,31 @@ export function stateModelFactory(
       .views(self => markSidebarViews(self))
       .views(self => markScaleViews(self))
       .views(self => markSvgSidebarViews(self))
+      .views(self => {
+        const { regionHasData: superRegionHasData } = self
+        return {
+          /**
+           * #method
+           * Also whether each bin a drawn mark cuts lies whole inside what the
+           * region holds, so a binned mark zoomed into range refetches a
+           * region fetched while it was out of range.
+           */
+          regionHasData(displayedRegionIndex: number): boolean {
+            const loaded = self.loadedRegions.get(displayedRegionIndex)
+            const bounds = self.host.displayedRegions[displayedRegionIndex]
+            return (
+              superRegionHasData(displayedRegionIndex) &&
+              (!loaded ||
+                !bounds ||
+                holdsWholeBins(
+                  loaded,
+                  drawnBinStep(self.plotRequest(), self.markView.visible),
+                  bounds,
+                ))
+            )
+          },
+        }
+      })
       .views(self => ({
         /**
          * #getter
@@ -825,22 +857,28 @@ export function stateModelFactory(
         /**
          * #method
          * The exported features this display draws: those a mark drawing at
-         * this zoom reaches through the worker's steps, in a section or row
-         * shown, outside the categories the key hides.
+         * this zoom reaches through the worker's steps, run over each
+         * panel's own fetch where there are any, in a section or row shown,
+         * outside the categories the key hides.
          */
-        exportedFeatures(features: Feature[]) {
+        exportedFeatures(features: Feature[], reads: ExportReadOptions = {}) {
           const hidden = self.hiddenGroups
           const rows = self.drawsRows
             ? new Set(self.drawnRows.map(row => row.name))
             : undefined
-          return exportedMarkFeatures({
-            features,
+          const plot = {
             request: self.plotRequest(),
             drawing: self.drawingMarkIndices,
             colors: self.markColors,
-            sectionShown: key => !hidden.has(key) && (rows?.has(key) ?? true),
+            sectionShown: (key: string) =>
+              !hidden.has(key) && (rows?.has(key) ?? true),
             jexl: getEnv(self).pluginManager.jexl,
-          })
+          }
+          const drawnOf = (list: Feature[]) =>
+            exportedMarkFeatures({ ...plot, features: list })
+          return self.adapterOptions || runsSteps(plot.request)
+            ? drawnInPanels(self, features, drawnOf, reads)
+            : drawnOf(features)
         },
       }))
       .views(

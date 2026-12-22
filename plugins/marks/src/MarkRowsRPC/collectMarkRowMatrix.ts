@@ -1,5 +1,6 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import { createStatusFanOut, updateStatus } from '@jbrowse/core/util'
+import { selectRows } from '@jbrowse/core/util/featureTable'
 import { layerTables } from '@jbrowse/core/util/featureTransforms'
 import { encodeFeatures } from '@jbrowse/core/util/markEncoding'
 import {
@@ -8,6 +9,7 @@ import {
   columnSegments,
 } from '@jbrowse/tree-sidebar/binColumns'
 
+import { shownByKey } from '../LinearMarkDisplay/keyHides.ts'
 import {
   MAX_CATEGORICAL_VALUES,
   categoryColumnWidth,
@@ -155,6 +157,7 @@ export async function collectMarkRowMatrix({
     bpPerPx,
     layer,
     compare,
+    hidden = [],
     regionOpts,
     signal,
     statusCallback,
@@ -189,11 +192,19 @@ export async function collectMarkRowMatrix({
       },
       jexl,
     )
-    const split = layers[0]!
+    const { table: all, row } = layers[0]!
+    const shown = shownByKey(all, layer.encoding.color, hidden, jexl)
+    const kept =
+      shown &&
+      Uint32Array.from({ length: all.length }, (_, k) => k).filter(shown)
     return {
       encoded: encodeFeatures(
-        split.table,
-        { ...layer.encoding, row: split.row },
+        kept ? selectRows(all, kept) : all,
+        {
+          ...layer.encoding,
+          row:
+            kept && row instanceof Uint32Array ? kept.map(k => row[k]!) : row,
+        },
         compare === 'presence' ? ['row'] : [compare, 'row'],
         { jexl },
       ),

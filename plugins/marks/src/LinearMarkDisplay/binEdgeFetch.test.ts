@@ -6,6 +6,7 @@ import WigglePlugin from '@jbrowse/plugin-wiggle'
 import { waitFor } from '@testing-library/react'
 
 import { configSchemaFactory } from './configSchema.ts'
+import { holdsWholeBins, toBinEdges } from './markRequest.ts'
 import { stateModelFactory } from './model.ts'
 
 import type { LinearMarkDisplayModel } from './model.ts'
@@ -137,3 +138,42 @@ test('a display with no bin step fetches the span it was handed', async () => {
   })
   expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 3_300, end: 9_400 })
 })
+
+test('a binned mark zoomed into range refetches a region that cuts its bins', async () => {
+  const { display } = await setup([
+    {
+      mark: 'bar',
+      transform: [{ type: 'bin', step: 1000 }],
+      encoding: { y: 'count' },
+    },
+    {
+      mark: 'bar',
+      transform: [{ type: 'bin', step: 5000 }],
+      encoding: { y: 'count' },
+      minBpPerPx: 1000,
+    },
+  ])
+
+  display.setRpcData(0, { layers: [] }, { ...REGION, start: 3_000, end: 9_000 })
+  expect(display.regionHasData(0)).toBe(true)
+
+  display.setRpcData(0, { layers: [] }, { ...REGION, start: 3_300, end: 9_000 })
+  expect(display.regionHasData(0)).toBe(false)
+
+  display.setRpcData(0, { layers: [] }, REGION)
+  expect(display.regionHasData(0)).toBe(true)
+})
+
+test.each([0.3, 0.8, 1.2, 333.3, 1000])(
+  'a span widened to the edges of a %s bp bin holds whole bins',
+  step => {
+    for (let start = 1; start < 4_000; start += 7) {
+      const loaded = toBinEdges(
+        { ...REGION, start, end: start + 801 },
+        step,
+        REGION,
+      )
+      expect(holdsWholeBins(loaded, step, REGION)).toBe(true)
+    }
+  },
+)

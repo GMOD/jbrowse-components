@@ -19,7 +19,7 @@ export async function ldJoinFor(
   ldAdapterConfig: Record<string, unknown>,
   indexSnp: string,
   region: Region,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<LdJoin | undefined> {
   const index = placeIndexSnp(self, indexSnp, region.assemblyName)
   if (index?.refName !== region.refName) {

@@ -8,7 +8,7 @@ import { render, screen } from '@testing-library/react'
 import MarkTooltip from './components/MarkTooltip.tsx'
 import { findMarkHit } from './findMarkHit.ts'
 import { listingNamesRows } from './rowTable.ts'
-import { markRowMatrixArgs } from './runMarkClustering.ts'
+import { markRowMatrixArgs, rowMatrixKey } from './runMarkClustering.ts'
 import {
   REGION,
   createTestEnvironment,
@@ -553,6 +553,20 @@ test('hiding a key category drops its spans from the plot and the hover, and fet
   display.showAllCategories()
   expect(count()).toBe(5)
   expect(display.hiddenCategories).toBeUndefined()
+})
+
+test('a hidden category leaves the matrix the rows cluster on', async () => {
+  const display = loaded({ rows: 'source' }, TISSUE_RECTS)
+  const hidden = async () =>
+    (await markRowMatrixArgs(display, [REGION], new AbortController().signal))
+      .hidden
+  const key = JSON.stringify(rowMatrixKey(display))
+  expect(await hidden()).toEqual([])
+
+  display.toggleCategory('tissue', ['liver'])
+
+  expect(await hidden()).toEqual(['liver'])
+  expect(JSON.stringify(rowMatrixKey(display))).not.toBe(key)
 })
 
 test('a key too long to list offers no Categories submenu, even with a hide', () => {

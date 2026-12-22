@@ -302,3 +302,48 @@ test('where two spans in one row meet, the later one takes the column', async ()
     b: [0, 1, 0, 1, 0, 0],
   })
 })
+
+const TWO_STATES = [
+  { source: 'a', start: 0, end: 10, state: 'TssA', score: 5 },
+  { source: 'a', start: 5, end: 10, state: 'Quies', score: 1 },
+  { source: 'b', start: 0, end: 5, state: 'Quies', score: 1 },
+].map(f => ({ ...f, itemRgb: f.state === 'Quies' ? '0,0,255' : '255,0,0' }))
+
+test.each([
+  ['a category', { field: 'state', scale: 'ordinal' as const }, 'Quies'],
+  [
+    'a jexl category',
+    { field: "jexl:get(feature,'state')", scale: 'ordinal' as const },
+    'Quies',
+  ],
+  ["a file's own color", { scale: 'identity' as const }, 0xffff0000],
+])(
+  '%s its key hides leaves the matrix, channel and all',
+  async (_, color, hidden) => {
+    stubAdapter([feats(TWO_STATES)])
+    expect(
+      await matrix({
+        rows: ['a', 'b'],
+        bpPerPx: 5,
+        layer: { encoding: { color }, lanes: [] },
+        compare: 'colorKey',
+        hidden: [hidden],
+      }),
+    ).toEqual({ a: [1, 0, 1, 0], b: [0, 1, 0, 1] })
+  },
+)
+
+test('a bar in a hidden category adds nothing to its row', async () => {
+  stubAdapter([feats(TWO_STATES)])
+  expect(
+    await matrix({
+      rows: ['a', 'b'],
+      bpPerPx: 5,
+      layer: {
+        encoding: { y: 'score', color: { field: 'state', scale: 'ordinal' } },
+        lanes: [],
+      },
+      hidden: ['Quies'],
+    }),
+  ).toEqual({ a: [5, 5], b: [0, 0] })
+})

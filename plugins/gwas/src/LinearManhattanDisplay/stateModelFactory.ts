@@ -185,7 +185,7 @@ export function stateModelFactory(
       async resolveAdapterOptions(
         { ld }: { ld: string },
         region: Region,
-        signal: AbortSignal,
+        signal?: AbortSignal,
       ): Promise<{ ld: LdJoin } | undefined> {
         const config = self.ldAdapterConfig
         const join =

@@ -88,7 +88,7 @@ function setup({
 }: {
   exportsData?: boolean
   byteLimit?: number
-  exportedFeatures?: (features: Feature[]) => Feature[]
+  exportedFeatures?: ExportableTrack['activeDisplay']['exportedFeatures']
   fetchExportedFeatures?: (
     request: ExportedFeaturesRequest,
   ) => Promise<ExportedFeatures>
@@ -505,6 +505,30 @@ test("the display's filter decides what is written, and counts what it left out"
     str: 'gene1,gene2\n',
     usedAdapterExport: false,
     filteredOut: 1,
+  })
+})
+
+test('a display may read again to answer which features it draws', async () => {
+  const exportedFeatures = jest.fn(async (features: Feature[]) =>
+    features.slice(0, 1),
+  )
+  setup({ exportedFeatures })
+  respond({ CoreGetFeatures: [feature('gene1'), feature('gene2')] })
+  const { signal } = new AbortController()
+
+  const res = await fetchTrackData({
+    model,
+    regions,
+    type: 'bed',
+    options: { ...options, bed: { ...options.bed!, wholeAcrossOrigin: true } },
+    signal,
+  })
+
+  expect(res).toMatchObject({ str: 'gene1\n', filteredOut: 1 })
+  expect(exportedFeatures).toHaveBeenCalledWith(expect.anything(), {
+    wholeAcrossOrigin: true,
+    signal,
+    statusCallback: undefined,
   })
 })
 

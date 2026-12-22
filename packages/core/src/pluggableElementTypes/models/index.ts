@@ -41,6 +41,7 @@ export type {
 export { migrateRetiredDisplays } from './migrateTrackConfig.ts'
 export type { TrackConfigSnapshot } from './migrateTrackConfig.ts'
 export type {
+  ExportReadOptions,
   ExportedFeatureSet,
   ExportedFeatures,
   ExportedFeaturesRequest,

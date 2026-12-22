@@ -495,6 +495,47 @@ export function toBinEdges(region: Region, step: number, bounds: Region) {
 }
 
 /**
+ * Whether a loaded span cuts no bin. A fractional step's edges don't survive a
+ * second `toBinEdges`, whose floor can land a whole bin out, so an end counts
+ * as on an edge within a rounding error of one.
+ */
+export function holdsWholeBins(loaded: Region, step: number, bounds: Region) {
+  const onEdge = (bp: number) =>
+    Math.abs(Math.round(bp / step) * step - bp) < 1e-3
+  return (
+    step <= 0 ||
+    ((loaded.start <= bounds.start || onEdge(loaded.start)) &&
+      (loaded.end >= bounds.end || onEdge(loaded.end)))
+  )
+}
+
+interface SteppedRequest {
+  transform: readonly TransformStep[]
+  facet?: { transform?: readonly TransformStep[] }
+  layers: readonly { transform?: readonly TransformStep[] }[]
+}
+
+/** Whether a request runs any step over the features it fetches. */
+export function runsSteps({ transform, facet, layers }: SteppedRequest) {
+  return [transform, facet?.transform, ...layers.map(l => l.transform)].some(
+    steps => steps !== undefined && steps.length > 0,
+  )
+}
+
+export function drawnBinStep(
+  request: SteppedRequest,
+  visible: readonly boolean[],
+) {
+  return widestBinStep([
+    ...request.transform,
+    ...(request.facet?.transform ?? []),
+    ...request.layers.flatMap((layer, i) =>
+      visible[i] ? (layer.transform ?? []) : [],
+    ),
+  ])
+}
+
+/**
  * The regions a fetch asks for: each widened to the edges of the widest bin
  * a drawn mark's steps run, inside its displayed region, so a bin at a
  * window's edge counts every feature it spans.
@@ -503,21 +544,11 @@ export function binnedFetchRegions<
   N extends { region: Region; displayedRegionIndex: number },
 >(
   needed: N[],
-  request: {
-    transform: readonly TransformStep[]
-    facet?: { transform?: readonly TransformStep[] }
-    layers: readonly { transform?: readonly TransformStep[] }[]
-  },
+  request: SteppedRequest,
   visible: readonly boolean[],
   displayedRegions: readonly Region[],
 ) {
-  const step = widestBinStep([
-    ...request.transform,
-    ...(request.facet?.transform ?? []),
-    ...request.layers.flatMap((layer, i) =>
-      visible[i] ? (layer.transform ?? []) : [],
-    ),
-  ])
+  const step = drawnBinStep(request, visible)
   return step > 0
     ? needed.map(n => ({
         ...n,

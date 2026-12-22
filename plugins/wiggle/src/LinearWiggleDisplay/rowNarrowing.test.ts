@@ -95,16 +95,14 @@ const exported = (source?: string) =>
 test('Save track data holds the subtracks shown', async () => {
   const display = await loaded({ kept: ['Grain1', 'Grain3'] })
   const features = GROUPED.map(s => exported(s.name))
-  expect(display.exportedFeatures(features).map(f => f.get('source'))).toEqual([
-    'Grain1',
-    'Grain3',
-  ])
+  const kept = await display.exportedFeatures(features)
+  expect(kept.map(f => f.get('source'))).toEqual(['Grain1', 'Grain3'])
 })
 
 test('Save track data keeps every feature while no row is hidden', async () => {
   const display = await loaded({})
   const features = [exported('Grain1'), exported('Unlisted'), exported()]
-  expect(display.exportedFeatures(features)).toEqual(features)
+  expect(await display.exportedFeatures(features)).toEqual(features)
 })
 
 test('a row is drawn under the label rows.labels gives it', async () => {

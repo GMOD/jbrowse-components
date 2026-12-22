@@ -26,32 +26,38 @@ const fetched = [
 
 const ids = (features: Feature[]) => features.map(f => f.id())
 
-test('an unfiltered display exports all but the NCBI source record it never draws', () => {
+test('an unfiltered display exports all but the NCBI source record it never draws', async () => {
   const { display } = createTestEnvironment().createDisplay()
-  expect(ids(display.exportedFeatures(fetched))).toEqual([
+  expect(ids(await display.exportedFeatures(fetched))).toEqual([
     'geneA',
     'geneB',
     'repeatC',
   ])
 })
 
-test('the hidden features stay out of the file', () => {
+test('the hidden features stay out of the file', async () => {
   const { display } = createTestEnvironment().createDisplay({
     hiddenFeatureIds: ['geneB'],
   })
-  expect(ids(display.exportedFeatures(fetched))).toEqual(['geneA', 'repeatC'])
+  expect(ids(await display.exportedFeatures(fetched))).toEqual([
+    'geneA',
+    'repeatC',
+  ])
 })
 
-test('an applied show-only list exports only its features', () => {
+test('an applied show-only list exports only its features', async () => {
   const { display } = createTestEnvironment().createDisplay({
     soloFeatureIds: ['repeatC'],
     soloApplied: true,
   })
-  expect(ids(display.exportedFeatures(fetched))).toEqual(['repeatC'])
+  expect(ids(await display.exportedFeatures(fetched))).toEqual(['repeatC'])
 })
 
-test("the display's filter applies as the worker's admission applies it", () => {
+test("the display's filter applies as the worker's admission applies it", async () => {
   const { display } = createTestEnvironment().createDisplay()
   setConf(display.configuration, 'filter', [{ field: 'type', equal: 'gene' }])
-  expect(ids(display.exportedFeatures(fetched))).toEqual(['geneA', 'geneB'])
+  expect(ids(await display.exportedFeatures(fetched))).toEqual([
+    'geneA',
+    'geneB',
+  ])
 })

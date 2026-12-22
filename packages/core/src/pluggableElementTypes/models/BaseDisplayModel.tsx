@@ -45,6 +45,7 @@ import type { FeatureWidgetTypeRef } from '../../util/openFeatureWidget.ts'
 import type { RpcStatus } from '../../util/progress.ts'
 import type { Feature } from '../../util/simpleFeature.ts'
 import type { UnappliedSetting } from '../../util/unknownSnapshotKeys.ts'
+import type { ExportReadOptions } from './saveTrackFileTypes/types.ts'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 import type React from 'react'
 
@@ -262,7 +263,10 @@ function stateModelFactory() {
        * draws: by default all of them. A display with a filter overrides it,
        * so the file holds what the track shows.
        */
-      exportedFeatures(features: Feature[]): Feature[] {
+      exportedFeatures(
+        features: Feature[],
+        _reads?: ExportReadOptions,
+      ): Feature[] | Promise<Feature[]> {
         return features
       },
 
