@@ -850,8 +850,8 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           alignX: 'right',
           dx: 150,
         },
-        dx: 0,
-        dy: 75,
+        dx: -14,
+        dy: 62,
       },
     ],
   },
@@ -1153,7 +1153,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
       { type: 'hover', anchor: { graphNode: HOVERED_ALLELE } },
       {
         type: 'waitForSelector',
-        selector: '[data-testid="graph-node-highlight"]',
+        selector: '[data-testid="graph-leader-highlight"]',
       },
       { type: 'delay', ms: 1000 },
     ],
@@ -1183,22 +1183,15 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         anchor: { graphNode: 's403' },
         fromAnchor: { graphNode: 's404' },
       },
+      // Over the band, left of the box it names.
       {
         type: 'text',
-        // names CFT073: the pill sits in the upper panel, away from the node
-        text: "the K12 span between the insert's two ends",
+        text: 'the K12 span it replaces',
         color: SAME_SEGMENT_COLOR,
-        // A bare locus anchor starts the pill at the band's midpoint; 'end'
-        // against the left edge keeps it beside the band.
         textAlign: 'end',
-        anchor: {
-          trackId: 'K12_genes',
-          loc: 'chr:1,095,502-1,097,564',
-          alignX: 'left',
-          fracY: 0,
-          dx: -6,
-          dy: -16,
-        },
+        anchor: { graphNode: 's403' },
+        dx: -38,
+        dy: -28,
         fontSize: 16,
       },
     ],

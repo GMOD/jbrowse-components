@@ -502,22 +502,23 @@ jexl:feature.rank==0 ? 'rgb(52,152,219)' : 'rgb(237,137,44)'
 ## Hover sync between the graph and the lanes {#hovering-one-panel-highlights-the-other}
 
 Hover a node, and the lanes above it highlight the reference interval the node
-occupies; above a force-directed or ordered drawing, the reference strip boxes
-the same interval and draws a line to the node. Hovering a bubble's label does
-the same for the bubble's span. Hovering is the only way to locate a rank>0
-allele, because those alleles have no reference coordinates.
+occupies. Hover a bubble's label or a node inside a bubble, and a dashed outline
+marks the bubble's reference span across every lane instead; in a force-directed
+or ordered drawing, a dashed line also joins the reference strip to the bubble.
+Hovering is the only way to locate a rank>0 allele, because those alleles have
+no reference coordinates.
 
 **Show → Hover highlight → Everything** turns on the reverse direction, a lane's
 pointer lighting the segment under it, along with edge hover. It is off by
 default, and once on it works from any track.
 
 The alignment lane below shows CFT073's 65 kb insertion from the other side.
-CFT073 has no aligned bases across the band, and neither do IAI39 or Sakai,
-while NCTC86 aligns straight through it. The lane has a column for each K12
+CFT073 has no aligned bases inside the outline, and neither do IAI39 or Sakai,
+while NCTC86 aligns through most of it. The lane has a column for each K12
 base, so it cannot draw 65 kb that exists only in CFT073; the ringed node in the
 graph track is that 65 kb.
 
-<Figure caption="Hovering an allele in the graph highlights its reference interval across every lane above." src="/img/pangenome/rgfa_hover_sync.png" />
+<Figure caption="Hovering an allele in the graph outlines its bubble's reference span across every lane above. The black box on the reference strip is the part this allele replaces." src="/img/pangenome/rgfa_hover_sync.png" />
 
 A whole-genome alignment made without the graph shows the same insertion as
 independent evidence:
