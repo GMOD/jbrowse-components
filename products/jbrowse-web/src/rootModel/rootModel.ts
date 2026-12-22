@@ -321,6 +321,32 @@ export default function RootModel({
           },
           /**
            * #action
+           * File > New session: the session it replaces is saved first. A failed
+           * save is reported and the new session opens anyway, since a browser
+           * whose database will not open would otherwise never leave this one.
+           */
+          async openNewSession() {
+            const activation = {}
+            latestActivation.set(self, activation)
+            let failure: unknown
+            try {
+              await flushOutgoingSession()
+            } catch (e) {
+              console.error(e)
+              failure = e
+            }
+            if (latestActivation.get(self) === activation) {
+              this.startNewSession()
+              if (failure) {
+                self.session?.notifyError(
+                  `The previous session could not be saved: ${failure}`,
+                  failure,
+                )
+              }
+            }
+          },
+          /**
+           * #action
            */
           async activateSession(id: string) {
             // reloading the open session from IDB can only lose work — the row is
@@ -512,7 +538,7 @@ export default function RootModel({
               menuItems: () => [
                 newSessionMenuItem({
                   setDefaultSession: () => {
-                    self.startNewSession()
+                    void self.openNewSession()
                   },
                 }),
                 importSessionMenuItem(),

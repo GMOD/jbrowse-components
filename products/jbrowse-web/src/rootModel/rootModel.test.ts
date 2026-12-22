@@ -461,7 +461,7 @@ describe('sessions opened from a config template get their own id', () => {
   })
 })
 
-test('File > New session opens a linear genome view on its import form', () => {
+test('File > New session opens a linear genome view on its import form', async () => {
   const root = getRootModel().create({
     jbrowse: {
       ...mainThreadConfig.jbrowse,
@@ -484,7 +484,9 @@ test('File > New session opens a linear genome view on its import form', () => {
   expect(root.session!.views).toHaveLength(0)
   const file = resolveMenus(root.menus()).find(m => m.label === 'File')!
   clickMenuItem(file.menuItems, 'New session')
-  expect(root.session!.views.map(v => v.type)).toEqual(['LinearGenomeView'])
+  await waitFor(() => {
+    expect(root.session!.views.map(v => v.type)).toEqual(['LinearGenomeView'])
+  })
 })
 
 test('clearing the default session works whatever the open session is named', () => {

@@ -111,6 +111,40 @@ test('a failed save keeps the old session open and says why', async () => {
   ])
 })
 
+test('a new session saves the one it replaces, an edit made just before included', async () => {
+  const root = makeRoot()
+  let saved: unknown
+  jest.mocked(saveSessionSnapshot).mockImplementation(async session => {
+    saved = getSnapshot(session)
+    return undefined
+  })
+  const outgoing = root.session!.id
+
+  editTrackName(root, 'Edited name')
+  await root.openNewSession()
+
+  expect(saved).toMatchObject({
+    id: outgoing,
+    trackConfigDeltas: { t1: { name: 'Edited name' } },
+  })
+  expect(root.session?.id).not.toBe(outgoing)
+})
+
+test('a new session opens even where the old one cannot be saved, and says so', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {})
+  const root = makeRoot()
+  jest
+    .mocked(saveSessionSnapshot)
+    .mockRejectedValue(new Error('QuotaExceededError'))
+
+  await root.openNewSession()
+
+  expect(root.session?.name).not.toBe('open session')
+  expect(root.session?.snackbarMessages.map(m => m.message)).toEqual([
+    'The previous session could not be saved: Error: QuotaExceededError',
+  ])
+})
+
 test('a session switch still loading does not replace a copy opened after it', async () => {
   const claim = deferred<'claimed'>()
   jest
