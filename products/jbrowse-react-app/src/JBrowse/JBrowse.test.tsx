@@ -14,11 +14,20 @@ const assemblies = [sequenceAssembly('volvox', { ctgA: 'cattgttgcg' })]
 // and display state models resolve as well — `<JBrowse>` renders nothing until
 // then
 test('<JBrowse /> maps the views prop into session.views', async () => {
-  const ref = createRef<ViewModel | undefined>()
+  // read as the ref attaches: the view spends its launch soon after, which a
+  // waitFor poll can miss
+  const opened: { type: string; launch: unknown }[] = []
   render(
     <Suspense fallback={<div>Loading...</div>}>
       <JBrowse
-        ref={ref}
+        ref={model => {
+          for (const view of model?.session.views ?? []) {
+            opened.push({
+              type: view.type,
+              launch: (view as LinearGenomeViewModel).pendingLaunch,
+            })
+          }
+        }}
         assemblies={assemblies}
         tracks={[]}
         views={[
@@ -33,16 +42,15 @@ test('<JBrowse /> maps the views prop into session.views', async () => {
   )
 
   await waitFor(() => {
-    expect(ref.current).toBeDefined()
+    expect(opened).toHaveLength(1)
   })
-  const { views } = ref.current!.session
-  expect(views).toHaveLength(1)
-  expect(views[0]!.type).toBe('LinearGenomeView')
   // the settings must actually reach the view model, not be dropped
-  expect((views[0] as LinearGenomeViewModel).pendingLaunch).toMatchObject({
-    assembly: 'volvox',
-    loc: 'ctgA:1-10',
-  })
+  expect(opened).toMatchObject([
+    {
+      type: 'LinearGenomeView',
+      launch: { assembly: 'volvox', loc: 'ctgA:1-10' },
+    },
+  ])
 })
 
 test('<JBrowse /> honors sessionName without any views', async () => {
