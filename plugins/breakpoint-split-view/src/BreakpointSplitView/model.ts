@@ -792,6 +792,8 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           scheduleDetachedDestroy(row)
         }
         self.launch = undefined
+        // it named the rows just cleared
+        self.displayName = undefined
       },
     }))
     .actions(self => ({

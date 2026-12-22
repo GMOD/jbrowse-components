@@ -72,7 +72,9 @@ test('the menu goes back to the import form, which opens rows again', async () =
     view.menuItems().map(item => ('label' in item ? item.label : item.type)),
   ).toContain('Return to import form')
 
+  view.setDisplayName('DEL1 split detail')
   view.clearView()
+  expect(view.displayName).toBeUndefined()
   expect(view.showImportForm).toBe(true)
   expect(view.initialized).toBe(true)
   expect(view.menuItems()).toEqual([])
