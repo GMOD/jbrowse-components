@@ -1,4 +1,4 @@
-import { fieldReader } from '@jbrowse/core/util/fieldReader'
+import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
 
 import { createColorKey } from './collect/colorKey.ts'
 import { ownColorReader, tooltipReader } from './collect/glyphColors.ts'
@@ -29,7 +29,7 @@ export function collectRenderData(
     readGroupKey:
       config.facetField === undefined
         ? undefined
-        : fieldReader(config.facetField, jexl),
+        : fieldTextReader(config.facetField, jexl),
     isGeneType: geneTypeTest(config),
     tooltipOf: tooltipReader(config, jexl),
     ownColorOf: ownColorReader(config.color, jexl),

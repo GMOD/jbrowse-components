@@ -1230,3 +1230,55 @@ test.each(['jexl:nope(', "jexl:startsWith(feature.note,'k')"])(
     expect([...data.rectColorValues]).toEqual([1])
   },
 )
+
+describe('the facet field a record files under', () => {
+  const groupKeysOf = (facetField: string, rows: Record<string, unknown>[]) =>
+    buildFeatureRenderData({
+      features: rows.map((attributes, i) =>
+        mockFeature({
+          type: 'gene',
+          id: `g${i}`,
+          start: 0,
+          end: 100,
+          attributes,
+        }),
+      ),
+      config: { ...mockDisplayConfig(), facetField },
+      jexl,
+      regionStart: 0,
+      regionEnd: 100,
+    }).flatbushItems.map(item => item.groupKey)
+
+  it.each(['v', "jexl:get(feature,'v')", 'jexl:feature.v'])(
+    'files the values of %s by their text, none under the catch-all',
+    facetField => {
+      const values = [
+        0,
+        1.5,
+        'a',
+        '',
+        null,
+        undefined,
+        false,
+        ['a', 'b'],
+        [undefined],
+        [],
+      ]
+      expect(
+        groupKeysOf(
+          facetField,
+          values.map(v => ({ v })),
+        ),
+      ).toEqual(['0', '1.5', 'a', '', '', '', 'false', 'a,b', '', ''])
+    },
+  )
+
+  it('files a record under the catch-all where the field throws or does not compile', () => {
+    const rows = [{ note: 'kinase' }, {}]
+    expect(groupKeysOf("jexl:startsWith(feature.note,'k')", rows)).toEqual([
+      'true',
+      '',
+    ])
+    expect(groupKeysOf('jexl:nope(', rows)).toEqual(['', ''])
+  })
+})
