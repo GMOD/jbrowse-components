@@ -32,8 +32,7 @@ import {
   selectedFeatureIdFor,
 } from '@jbrowse/core/util'
 import { createAbortRotation } from '@jbrowse/core/util/createAbortRotation'
-import { fieldReader } from '@jbrowse/core/util/fieldReader'
-import { valueText } from '@jbrowse/core/util/groupKeys'
+import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
 import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import { runLazyAfterAttach } from '@jbrowse/core/util/lazyAfterAttach'
@@ -2869,26 +2868,11 @@ export function stateModelFactory(
     .views(self => ({
       /** #getter */
       get geneTextOf(): (feature: Feature) => string | undefined {
-        const field = self.geneTextField
-        if (!field) {
-          return () => undefined
-        }
-        if (field === FEATURE_NAME_FIELD) {
-          return getFeatureName
-        }
-        try {
-          const read = fieldReader(field, getEnv(self).pluginManager.jexl)
-          return feature => {
-            try {
-              return valueText(read(feature)) || undefined
-            } catch {
-              return undefined
-            }
-          }
-        } catch (e) {
-          console.error(e)
-          return getFeatureName
-        }
+        const read = fieldTextReader(
+          self.geneTextField,
+          getEnv(self).pluginManager.jexl,
+        )
+        return feature => read(feature) || undefined
       },
     }))
     .views(self => {

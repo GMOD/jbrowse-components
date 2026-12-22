@@ -110,9 +110,8 @@ test('the text slot picks what a gene label prints, name-else-ID unset', () => {
   expect(display.geneTextOf(gene)).toBeUndefined()
 })
 
-test('a text expression that does not compile falls back to name-else-ID', () => {
+test('a gene name field that does not compile draws no name, and the corner says so', () => {
   const display = createDisplay()
-  const error = jest.spyOn(console, 'error').mockImplementation(() => {})
   setConf(display, ['labels', 'name', 'field'], "jexl:get(feature,'gene_name'")
   const gene = new SimpleFeature({
     uniqueId: 'u1',
@@ -121,10 +120,9 @@ test('a text expression that does not compile falls back to name-else-ID', () =>
     end: 10,
     id: 'gene-1',
   })
-  expect(display.geneTextOf(gene)).toBe('gene-1')
+  expect(display.geneTextOf(gene)).toBeUndefined()
   expect(() => display.laneGeneLabels('sans-serif')).not.toThrow()
-  expect(error).toHaveBeenCalled()
-  error.mockRestore()
+  expect(display.notices).toEqual([expect.stringMatching(/^labels\.name: /)])
 })
 
 test.each([true, false])(
