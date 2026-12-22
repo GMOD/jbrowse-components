@@ -2583,10 +2583,12 @@ export function stateModelFactory(pluginManager: PluginManager) {
         /**
          * #getter
          * bp of sequence on screen, leaving out the blank margin past the
-         * ends of the regions
+         * ends of the regions. The stored window until the view initializes.
          */
         get effectiveTotalBp() {
-          return sequenceBp(this.dynamicBlocks, self.bpPerPx)
+          return self.initialized
+            ? sequenceBp(this.dynamicBlocks, self.bpPerPx)
+            : self.windowWidthBp
         },
 
         /**

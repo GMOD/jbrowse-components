@@ -3844,6 +3844,7 @@ describe('coarse dynamic blocks', () => {
       }),
     )
     expect(model.initialized).toBe(false)
+    expect(model.effectiveTotalBp).toBe(1600)
     model.setWidth(800)
 
     expect(model.initialized).toBe(true)
