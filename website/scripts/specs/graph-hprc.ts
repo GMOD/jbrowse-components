@@ -390,7 +390,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     readySelector: GRAPH_DRAWN,
     readyTimeout: 180000,
     viewportWidth: 1000,
-    viewportHeight: 1010,
+    viewportHeight: 1065,
     tooltip: 'hide',
   },
 ]

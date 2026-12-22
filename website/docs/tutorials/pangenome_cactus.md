@@ -374,10 +374,10 @@ Turn on **MC graph (whole graph, by locus)** below the variants.
 <Figure caption="The lac operon on K12: its genes, each strain's variants, and the graph. Colored segments are K12's sequence, and dark ones are sequence K12 lacks." src="/img/pangenome_cactus/graph_lac.png" />
 
 The arc over the _cyn_ genes is the route of a strain without them, which the
-genotypes above name as CFT073. The dark segments under _mhpR_ are the other two
-alleles. One route goes through Sakai's two extra genes, `ECs_0399` and
-`ECs_0400`, and back to K12's sequence. The other goes past the _mhp_ genes
-through a short piece of CFT073's sequence.
+genotypes above name as CFT073. The dark segments under the _mhp_ genes are the
+other two alleles there. The longer one is Sakai's two extra genes, whose route
+leads back to K12's _mhp_ genes. The short one is the only sequence CFT073 has
+in place of them.
 
 ## Map a new strain's reads through the graph {#map-a-new-isolate-through-the-graph}
 

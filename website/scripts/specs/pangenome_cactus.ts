@@ -118,7 +118,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     readySelector: GRAPH_DRAWN,
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 880,
+    viewportHeight: 915,
     tooltip: 'hide',
   },
 
