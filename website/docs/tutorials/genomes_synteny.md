@@ -46,6 +46,8 @@ Each chain block can open the pair of genomes it aligns:
   target** ticked, which opens the hs1 panel on the interval matching the
   window. Unticked, both panels frame the whole block, here all of chromosome 11
 - click **Replace current view**
+- in the hs1 panel, which opens empty, click **Open track selector** and turn on
+  **NCBI RefSeq - RefSeq All**
 
 <Video src="/media/synteny/liftover_launch.mp4" caption="Launching from a chain block on the hg38 to hs1 liftOver track at TNNT3: the right-click menu, the framing dialog, and Replace current view." />
 
@@ -141,9 +143,13 @@ they share it:
   and, under **Pairwise alignments**, turn on **hg38 vs 242 genomes (liftOver,
   multi-way)**
 - type `chr11:1,822,626-2,024,102` into the location box
-- in the track menu, pick **Lanes → Choose lanes...** and tick chimp, orangutan,
-  rhesus, gray mouse lemur, Chinese tree shrew, naked mole-rat, elephant and
-  platypus
+- in the track menu, pick **Lanes → Choose lanes...** and click **Untick shown**
+  to clear the lanes it starts with
+- tick chimp (panTro6), orangutan (ponAbe3), rhesus (rheMac10), gray mouse lemur
+  (mat1), Chinese tree shrew, naked mole-rat, elephant and platypus (Pmale09),
+  typing in the filter box to find each one
+- click **Draw these lanes**, then drag the lanes by their labels into the order
+  you want
 
 The ribbons are colored by strand from the start. Every chain here aligns to
 hg38, so a ribbon is red where its lane runs the same way as hg38 and blue where
@@ -168,9 +174,11 @@ track includes other laboratory and wild-derived strains:
   alignments**
 - type `chr13:119,460,000-119,560,000` into the location box, the window around
   _Nnt_
-- in the track menu, pick **Lanes → Choose lanes...**, type `mouse` into the
-  filter and tick the house mouse strains, the C57BL/6J T2T assembly among them,
-  then the western wild mouse (SPRET/EiJ) and the Ryukyu mouse
+- in **Lanes → Choose lanes...**, click **Untick shown**, type `mouse` into the
+  filter box and click **Tick shown**
+- untick mm9 and mm10, which are older C57BL/6J references, and the extra
+  assemblies of 129S1, NOD and the Southeastern Asian mouse, then click **Draw
+  these lanes**
 - turn off **Show → Show gene labels**, since the RefSeq track above names the
   gene
 
@@ -178,17 +186,18 @@ track includes other laboratory and wild-derived strains:
 
 ## Put one person's two haplotypes side by side
 
-Dragging a lane's label moves it up or down the stack. hg38's multi-way track
+Lane order can put two sequences next to each other. hg38's multi-way track
 holds both haplotypes of H9, a human embryonic stem cell line with a T2T
 assembly. At 17q21.31 the H2 haplotype carries an inversion of the region around
 _MAPT_ (Stefansson et al. 2005), and H9 has one inverted copy and one that is
 not. Back on hg38, with its multi-way track on:
 
 - type `chr17:45,300,000-46,800,000` into the location box
-- in the track menu, pick **Lanes → Choose lanes...** and tick the two H9
-  haplotypes, the HG002 maternal assembly, the NA24631 maternal assembly and
-  T2T-CHM13 (hs1)
-- drag the H9 hap2 lane's label to the top of the stack, beside hg38
+- in **Lanes → Choose lanes...**, untick the lanes from before, tick H9 hap1, H9
+  hap2, the HG002 and NA24631 maternal assemblies and hs1, and click **Draw
+  these lanes**
+- drag the lane labels so that H9 hap2 is at the top, beside hg38, and H9 hap1
+  is under it
 - turn off **Show → Show gene labels** again
 
 <Figure src="/img/genomes_synteny/human_17q21_haplotypes.png" caption="hg38 from ARHGAP27 to WNT3 over five human haplotypes, ribbons colored by strand. The H9 hap2 ribbons turn blue across the inversion. The H9 hap1, HG002 and NA24631 lanes skip a duplicated stretch near LRRC37A." />

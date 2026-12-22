@@ -8,7 +8,7 @@
 tutorials/agent_synteny.md 2
 tutorials/allvsall_synteny.md 2
 tutorials/bisulfite.md 1
-tutorials/genomes_synteny.md 8
+tutorials/genomes_synteny.md 6
 tutorials/hg002_haplotypes.md 1
 tutorials/ld_mosquitoes.md 2
 tutorials/mappability_qc.md 6
