@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { deflateSync } from 'node:zlib'
 
-import { UCSC_HG38_CONFIG, sessionSpec } from '../screenshot-spec-helpers.ts'
+import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
 import { PARK_CURSOR } from '../screenshot-spec-types.ts'
 import { pageTrack } from './pageTrack.ts'
 
@@ -92,11 +92,6 @@ interface SessionOptions {
   msaReference?: string
   // keep the genome view alone, for a step that changes only its tracks
   genomeOnly?: boolean
-  // a figure's views without what does not carry its point: the genome
-  // view's toolbar, the protein view's track panel and sequence strip, and
-  // the alignment's computed tracks
-  compact?: boolean
-  proteinHeight?: number
 }
 
 function linkedSession(
@@ -118,8 +113,6 @@ function linkedSession(
     highlights,
     msaReference,
     genomeOnly = false,
-    compact = false,
-    proteinHeight = 780,
   }: SessionOptions,
 ) {
   const session = structuredClone(base)
@@ -137,16 +130,7 @@ function linkedSession(
   if (turnedOff.length > 0) {
     msa.turnedOffFeatures = Object.fromEntries(turnedOff.map(a => [a, true]))
   }
-  protein.height = proteinHeight
-  if (compact) {
-    lgv.hideHeader = true
-    protein.showProteinTracks = false
-    protein.showAlignment = false
-    msa.turnedOffTracks = {
-      conservation: true,
-      'property-conservation': true,
-    }
-  }
+  protein.height = 780
   if (proteinColor) {
     protein.encoding = { color: proteinColor }
   }
@@ -208,17 +192,6 @@ const READY = {
 } satisfies Partial<SessionUrlSpec>
 
 // A figure of the genome view alone, for a step that only adds its tracks
-// READY, with Mol*'s viewport controls and the alignment-quality chip off too
-const READY_FIGURE = {
-  ...READY,
-  hideSelectors: [
-    ...READY.hideSelectors,
-    '.msp-viewport-controls',
-    '.msp-viewport-top-left-controls',
-    '[data-testid="header-alignment-quality"]',
-  ],
-} satisfies Partial<SessionUrlSpec>
-
 const READY_GENOME = {
   readyTimeout: 300000,
   tooltip: 'hide',
@@ -267,17 +240,44 @@ function codonCallout(
 
 const HBB_SESSION = readSession('protein_browser_hbb.session.json')
 const HBB_GENES = 'hg38-ncbiRefSeqSelect'
-const GWAS = 'hg38-gwasCatalog'
 const KG = 'kgp3202_chr11_snv'
 const SICKLE_CELL_PAGE = 'tutorials/protein_variants_sickle_cell.md'
 const KG_TRACK = pageTrack(SICKLE_CELL_PAGE, KG)
 export const GWAS_SUBSET = 'gwasCatalog_sickle_cell_traits'
-export const GWAS_SUBSET_TRACK = pageTrack(SICKLE_CELL_PAGE, GWAS_SUBSET)
+export const GWAS_SUBSET_TRACK = {
+  type: 'FeatureTrack',
+  trackId: GWAS_SUBSET,
+  name: 'GWAS Catalog at rs334, one record per trait',
+  assemblyNames: ['hg38'],
+  adapter: {
+    type: 'BedTabixAdapter',
+    bedGzLocation: {
+      uri: 'https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz',
+    },
+    index: {
+      indexType: 'CSI',
+      location: {
+        uri: 'https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz.csi',
+      },
+    },
+  },
+  displayDefaults: {
+    filter: [
+      "jexl:feature.name == 'rs334'",
+      "jexl:feature.trait in ['Malaria', 'Hereditary hemolytic anemias (PheCode 282)', 'Glycated hemoglobin levels', 'Chronic Kidney Disease, Stage III (PheCode 585.33)']",
+      "jexl:feature.pValue in ['4E-69', '1E-323', '3E-39', '9E-31']",
+    ],
+    labels: {
+      name: 'trait',
+      description:
+        "jexl:'p=' + feature.pValue + ', ' + substring(feature.pubDate, 0, 4) + ', ' + feature.author",
+    },
+  },
+}
 const RS334 = 'chr11:5,227,002'
 // Inside the run of rs334 heterozygotes the sort puts under the one
 // homozygote.
 const SICKLE_CARRIER = { trackId: KG, row: 'HG03445', loc: RS334 }
-const MALARIA_GWAS_HIT = { trackId: GWAS_SUBSET, feature: 'Malaria' }
 const RS713040 = 'chr11:5,227,013'
 const KG_SORTED = {
   trackId: KG,
@@ -286,9 +286,7 @@ const KG_SORTED = {
   sortRowsBy: { refName: 'chr11', pos: 5_227_001 },
 }
 const HBB_GENE_TRACK = { trackId: HBB_GENES, height: 60 }
-const HBB_DOMAINS = 'msaview-domains-msa-HBB'
 const HBB_CODON_7 = 'chr11:5226956-5227046[rev]'
-const HBB_EXON_2_START = 'chr11:5226750-5226799[rev]'
 
 // codon 7 on the genome; the structure labels Val6
 const E6V = {
@@ -331,65 +329,6 @@ function hbbSession({
     'HBB orthologs',
     { row: 'human_query', start: 1, end: msaEnd },
     { loc: HBB_CODON_7, ...options },
-  )
-}
-
-// The five beta-like globins of the chr11 locus in their genome order, as the
-// page's paste-in fence gives them. All are 147 residues and align without
-// gaps. Column 88 (mature residue 87): Thr in beta, Gln in both gammas and
-// delta, Lys in epsilon. Column 7 (mature Glu6): Glu in all five.
-const HBB_PARALOGS = [
-  '>HBE1_epsilon',
-  'MVHFTAEEKAAVTSLWSKMNVEEAGGEALGRLLVVYPWTQRFFDSFGNLSSPSAILGNPKVKAHGKKVLTSFGD',
-  'AIKNMDNLKPAFAKLSELHCDKLHVDPENFKLLGNVMVIILATHFGKEFTPEVQAAWQKLVSAVAIALAHKYH',
-  '>HBG2_gamma',
-  'MGHFTEEDKATITSLWGKVNVEDAGGETLGRLLVVYPWTQRFFDSFGNLSSASAIMGNPKVKAHGKKVLTSLGD',
-  'AIKHLDDLKGTFAQLSELHCDKLHVDPENFKLLGNVLVTVLAIHFGKEFTPEVQASWQKMVTGVASALSSRYH',
-  '>HBG1_gamma',
-  'MGHFTEEDKATITSLWGKVNVEDAGGETLGRLLVVYPWTQRFFDSFGNLSSASAIMGNPKVKAHGKKVLTSLGD',
-  'ATKHLDDLKGTFAQLSELHCDKLHVDPENFKLLGNVLVTVLAIHFGKEFTPEVQASWQKMVTAVASALSSRYH',
-  '>HBD_delta',
-  'MVHLTPEEKTAVNALWGKVNVDAVGGEALGRLLVVYPWTQRFFESFGDLSSPDAVMGNPKVKAHGKKVLGAFSD',
-  'GLAHLDNLKGTFSQLSELHCDKLHVDPENFRLLGNVLVCVLARNFGKEFTPQMQAAYQKVVAGVANALAHKYH',
-  '>HBB_beta',
-  'MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSD',
-  'GLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH',
-].join('\n')
-// codon 88 on the genome, mature Thr87 on the structure
-const T87 = {
-  assemblyName: 'hg38',
-  refName: 'chr11',
-  start: 5226627,
-  end: 5226630,
-  label: 'T87',
-}
-const HBB_CODON_88 = 'chr11:5226600-5226660[rev]'
-const HBB_T87 = 'chr11:5,226,629'
-
-function hbbParalogSession() {
-  const session = structuredClone(HBB_SESSION)
-  session.highlights = [E6V, T87]
-  const msa = session.views[1]!
-  delete msa.orthologParams
-  msa.data = { msa: HBB_PARALOGS }
-  msa.querySeqName = 'HBB_beta'
-  msa.relativeTo = 'HBB_beta'
-  msa.rowHeight = 26
-  msa.colWidth = 40
-  session.views[2]!.encoding = MAPPED_CHAIN
-  return linkedSession(
-    session,
-    decodeURIComponent(UCSC_HG38_CONFIG),
-    'HBB and its paralogs',
-    // the pocket's neighborhood, at cells wide enough to read
-    { row: 'HBB_beta', start: 78, end: 96 },
-    {
-      loc: `${HBB_CODON_7} ${HBB_CODON_88}`,
-      tracks: [HBB_GENE_TRACK],
-      msaHeight: 280,
-      compact: true,
-      proteinHeight: 520,
-    },
   )
 }
 
@@ -470,7 +409,6 @@ const AGL11_ON_HELIX: SessionJson = (() => {
 
 const HG38_GENES = 'hg38-ncbiRefSeqSelect'
 const HG38_GENE_TRACK = { trackId: HG38_GENES, height: 60 }
-const CLINVAR_TRACK = { trackId: 'hg38-clinvarMain', height: 300 }
 const HOTSPOT_FONT_SIZE = 23
 
 interface Hotspot {
@@ -490,8 +428,6 @@ function hotspotSession(
   { session: base, gene, hotspots }: HotspotGene,
   region: { start: number; end: number },
   options: Omit<SessionOptions, 'highlights'>,
-  // the hotspots the tutorial has highlighted by this step
-  labels = hotspots.map(h => h.label),
 ) {
   const session = structuredClone(base)
   const [, msa, protein] = session.views as [ViewJson, ViewJson, ViewJson]
@@ -507,12 +443,10 @@ function hotspotSession(
     { row: 'human_query', ...region },
     {
       ...options,
-      highlights: hotspots
-        .filter(h => labels.includes(h.label))
-        .map(h => ({
-          ...h,
-          assemblyName: 'hg38',
-        })),
+      highlights: hotspots.map(h => ({
+        ...h,
+        assemblyName: 'hg38',
+      })),
     },
   )
 }
@@ -522,17 +456,6 @@ function hoverCodon(loc: string) {
     ...RESET_ZOOM,
     { type: 'hover' as const, anchor: { trackId: HG38_GENES, loc } },
     { type: 'delay' as const, ms: 1500 },
-  ]
-}
-
-// hoverCodon, waiting on the app rather than a fixed delay
-function hoverCodonSettled(loc: string) {
-  return [
-    { type: 'click' as const, selector: 'button[title="Reset Zoom"]' },
-    PARK_CURSOR,
-    { type: 'waitForAppSettled' as const },
-    { type: 'hover' as const, anchor: { trackId: HG38_GENES, loc } },
-    { type: 'waitForAppSettled' as const },
   ]
 }
 
@@ -621,36 +544,9 @@ const KRAS: HotspotGene = {
     { label: 'Q61', refName: 'chr12', start: 25227340, end: 25227343 },
   ],
 }
-const KRAS_G12_WINDOW = 'chr12:25245320-25245380[rev]'
 const KRAS_DOMAIN_WINDOWS =
   'chr12:25245328-25245372[rev] chr12:25227320-25227364[rev]'
 const KRAS_G12 = 'chr12:25,245,350'
-
-// BTG2 NM_006763.3, plus strand: codons 80 (AGG) and 141 (GTG) both sit in
-// exon 2. In the protein browser's 101-row ortholog alignment, the 11
-// anthropoid primates carry R80 and V141 and 70 rows, tarsier, galago and
-// flying lemur among them, carry K80 and M141. AlphaFold pLDDT at 141 is 50.
-const BTG2: HotspotGene = {
-  // 30 species, as the page's Rows to align step asks, fit the pane with no
-  // scrolling inside it
-  session: (() => {
-    const session = readSession('protein_browser_btg2.session.json')
-    const msa = session.views[1]!
-    msa.rowHeight = 18
-    // letters only: the dots and the two highlighted columns carry the
-    // figure, and a residue color scheme painted every other difference
-    msa.colorSchemeName = 'none'
-    ;(msa.orthologParams as { maxSpecies: number }).maxSpecies = 30
-    return session
-  })(),
-  gene: 'BTG2',
-  hotspots: [
-    { label: 'R80', refName: 'chr1', start: 203307198, end: 203307201 },
-    { label: 'V141', refName: 'chr1', start: 203307381, end: 203307384 },
-  ],
-}
-const BTG2_WINDOW = 'chr1:203307180-203307400'
-const BTG2_V141 = 'chr1:203,307,383'
 
 // The grant renewal's figure (grant_callout_sizes.ts) starts from the
 // three-view 1000 Genomes capture the tutorial used to show.
@@ -680,45 +576,6 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     ],
   },
   {
-    // the step adds genome tracks only, so the alignment and the structure
-    // stay out of frame
-    mode: 'url',
-    name: 'protein/hbb_gwas_catalog',
-    url: hbbSession({
-      tracks: [
-        HBB_GENE_TRACK,
-        { trackId: GWAS, height: 150 },
-        { trackId: GWAS_SUBSET, height: 180 },
-      ],
-      sessionTracks: [GWAS_SUBSET_TRACK],
-      genomeOnly: true,
-    }),
-    ...READY_GENOME,
-    readyText: 'Glycated hemoglobin levels',
-    viewportHeight: 670,
-    annotations: [
-      {
-        type: 'text',
-        text: 'Every GWAS record at rs334',
-        fontSize: HBB_FONT_SIZE,
-        leader: true,
-        anchor: { trackId: GWAS, loc: RS334, fracY: 0.5 },
-        dx: -260,
-        dy: 0,
-      },
-      {
-        type: 'text',
-        text: 'The strongest record for each trait',
-        fontSize: HBB_FONT_SIZE,
-        maxWidth: 300,
-        leader: true,
-        anchor: { ...MALARIA_GWAS_HIT, alignX: 'left' },
-        dx: -260,
-        dy: 0,
-      },
-    ],
-  },
-  {
     // 2 px rows: at auto-fit the 183 carriers of 3,202 genomes are a few px
     mode: 'url',
     name: 'protein/hbb_1000_genomes',
@@ -742,66 +599,6 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     readyText: '1000 Genomes',
     viewportHeight: 860,
     annotations: kgCallouts(260),
-  },
-  {
-    mode: 'url',
-    name: 'protein/hbb_domains_three_views',
-    url: hbbSession({
-      tracks: [HBB_GENE_TRACK],
-      loc: `${HBB_CODON_7} ${HBB_EXON_2_START}`,
-      msaHeight: 490,
-      domains: true,
-      msaEnd: 75,
-      assembly: 'deposited',
-    }),
-    // grown so the tetramer-interface row and its label show
-    ...domainFigure('HBB', RS334, 60),
-    viewportHeight: 1150,
-    annotations: [
-      {
-        type: 'text',
-        text: 'Glu6: in no domain or site',
-        fontSize: HBB_FONT_SIZE,
-        maxWidth: 200,
-        leader: true,
-        anchor: { trackId: HBB_DOMAINS, loc: RS334, fracY: 0.3 },
-        dx: -210,
-        dy: 20,
-      },
-      {
-        type: 'text',
-        text: 'Val6 docks into the next tetramer',
-        fontSize: HBB_FONT_SIZE,
-        maxWidth: 300,
-        leader: true,
-        anchor: { residue: 'H:6' },
-        dx: 120,
-        dy: 230,
-      },
-    ],
-  },
-  {
-    // five rows, so the alignment pane stays short and the structure keeps
-    // its room
-    mode: 'url',
-    name: 'protein/hbb_paralogs',
-    url: hbbParalogSession(),
-    ...READY_FIGURE,
-    viewportWidth: 1600,
-    viewportHeight: 640,
-    actions: hoverCodonSettled(HBB_T87),
-    annotations: [
-      {
-        type: 'text',
-        text: 'Thr87, at the Val6 pocket',
-        fontSize: HBB_FONT_SIZE,
-        maxWidth: 220,
-        leader: true,
-        anchor: { residue: 'B:87' },
-        dx: -40,
-        dy: 250,
-      },
-    ],
   },
   {
     mode: 'url',
@@ -867,57 +664,6 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     ],
   },
   {
-    // the tutorial's `variant` spec, unchanged
-    mode: 'url',
-    name: 'protein/sod1_e40k_variant',
-    url: sessionSpec(CANFAM4_CONFIG, {
-      views: [
-        {
-          type: 'ProteinView',
-          gene: 'SOD1',
-          pdbId: '7WX0',
-          variant: 'chr31:27123057 G>A',
-          sideBySide: false,
-          connectedView: { loc: SOD1_CODON },
-        },
-      ],
-    }),
-    ...READY,
-    readySelector: '[data-testid="protein-view-ready"]',
-    viewportWidth: 1500,
-    viewportHeight: 1100,
-    actions: [PARK_CURSOR],
-    annotations: [
-      {
-        type: 'text',
-        text: 'E40K, labeled on codon 40',
-        fontSize: 20,
-        leader: true,
-        anchor: { text: 'E40K' },
-        dx: 220,
-        dy: 30,
-      },
-      {
-        type: 'text',
-        text: 'Lys40, chain A',
-        fontSize: 20,
-        leader: true,
-        anchor: { residue: 'A:40' },
-        dx: -220,
-        dy: -80,
-      },
-      {
-        type: 'text',
-        text: 'Lys40, chain B',
-        fontSize: 20,
-        leader: true,
-        anchor: { residue: 'B:40' },
-        dx: -220,
-        dy: 80,
-      },
-    ],
-  },
-  {
     mode: 'url',
     name: 'protein/agl11_codon_hover',
     url: linkedSession(
@@ -958,50 +704,6 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
     ],
   },
   {
-    // G12 and G13 only: the page highlights Q61 a step later
-    mode: 'url',
-    name: 'protein/kras_codon_hover',
-    url: hotspotSession(
-      KRAS,
-      { start: 1, end: 31 },
-      {
-        loc: KRAS_G12_WINDOW,
-        // the claim reads no ClinVar color; the key sat on its records
-        tracks: [
-          HG38_GENE_TRACK,
-          { ...CLINVAR_TRACK, height: 170, legend: { show: false } },
-        ],
-        msaHeight: 420,
-      },
-      ['G12', 'G13'],
-    ),
-    ...READY,
-    // narrower than the 1900 it was, so the gene and alignment panes read at
-    // page width
-    viewportWidth: 1600,
-    viewportHeight: 1040,
-    actions: hoverCodon(KRAS_G12),
-    // The codon on the gene and the residue on 6OIM; the alignment's column
-    // is the orange band its own G12 chip names, which the msaview canvas
-    // draws, so no anchor finds it.
-    annotations: [
-      codonCallout(
-        'Codon 12 on the gene',
-        HG38_GENES,
-        'KRAS',
-        KRAS_G12,
-        HOTSPOT_FONT_SIZE,
-      ),
-      // wrapped: on the narrower frame one line ran past its right edge
-      {
-        ...residueCallout('Cys12', 'A:12', 100, 230),
-        maxWidth: 220,
-      },
-      // MOV, the drug's component in 6OIM
-      residueCallout('sotorasib', 'A:303', -90, 190),
-    ],
-  },
-  {
     mode: 'url',
     name: 'protein/kras_domains_three_views',
     url: hotspotSession(
@@ -1030,37 +732,6 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         dy: 90,
       },
       residueCallout('Switch II on 6OIM', 'A:65', 150, 330),
-    ],
-  },
-  {
-    // One figure, kept to the gene, ClinVar, the alignment and the model:
-    // the reference row turns every residue matching human into a dot, so
-    // the primate rows read as dots at both columns and the rest as K and M.
-    mode: 'url',
-    name: 'protein/btg2_v141m',
-    url: hotspotSession(
-      BTG2,
-      { start: 76, end: 145 },
-      {
-        loc: BTG2_WINDOW,
-        tracks: [
-          HG38_GENE_TRACK,
-          { ...CLINVAR_TRACK, height: 60, legend: { show: false } },
-        ],
-        msaHeight: 700,
-        proteinColor: { field: 'plddt' },
-        compact: true,
-      },
-    ),
-    ...READY_FIGURE,
-    viewportWidth: 1600,
-    viewportHeight: 1080,
-    actions: hoverCodonSettled(BTG2_V141),
-    annotations: [
-      {
-        ...residueCallout('Val141: low confidence', 'A:141', -60, 200),
-        maxWidth: 220,
-      },
     ],
   },
 ]

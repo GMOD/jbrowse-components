@@ -254,7 +254,7 @@ where positive is a gain from the insertion.[^mapping] To read the differences:
 - [](/docs/tutorials/rnaseq)
 - [](/docs/tutorials/chromhmm)
 - [](/docs/tutorials/hic_structural_variants)
-- [](/docs/tutorials/tp53_structures)
+- [](/docs/tutorials/genomes_proteins)
 - [](/docs/config_guides/plugins)
 
 ## Citations

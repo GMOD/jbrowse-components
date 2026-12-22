@@ -1097,15 +1097,37 @@ loaded, through the config's `plugins`, a hosted config, or a session's
 - `ProteinView` from
   [`jbrowse-plugin-protein3d`](https://github.com/GMOD/jbrowse-plugin-protein3d/blob/main/docs/launching.md#parameters)
   (`gene`, `variant`, `uniprotId`, `pdbId`, `url`, `structures`, `transcriptId`,
-  `connectedView`, and figure keys such as `marks` and `camera`). Every link in
-  the [TP53 structures tutorial](/docs/tutorials/tp53_structures) is one of
-  these specs.
+  `connectedView`, and figure keys such as `marks` and `camera`).
 - `MsaView` from
   [`jbrowse-plugin-msaview`](https://github.com/GMOD/jbrowse-plugin-msaview/blob/main/docs/launching.md#parameters)
   (`msa`, `tree`, `msaFileLocation`, `connectedViewId`, `connectedTranscript`).
 
-Both publish what a launch resolved as `view.report`, which the live-model
-guide's [plugin views](/docs/agents_live_model#plugin-views) section describes.
+This spec opens a structure on a variant. `variant` is a VCF record's position
+and alleles on the genome's forward strand, which JBrowse translates on the
+transcript of `gene` to label the codon and the residue:
+
+```json live config=https://jbrowse.org/ucsc/canFam4/config.json
+{
+  "views": [
+    {
+      "type": "ProteinView",
+      "gene": "SOD1",
+      "pdbId": "7WX0",
+      "variant": "chr31:27123057 G>A",
+      "sideBySide": false,
+      "connectedView": { "loc": "chr31:27123013-27123103" }
+    }
+  ]
+}
+```
+
+A `structures` array, such as
+`[{ "uniprotId": "P04637" }, { "pdbId": "1TUP" }]`, opens several structures
+superposed, each mapped to the same `transcriptId`.
+
+Both plugins publish what a launch resolved as `view.report`, which the
+live-model guide's [plugin views](/docs/agents_live_model#plugin-views) section
+describes.
 
 ### Tiled views / Workspaces
 

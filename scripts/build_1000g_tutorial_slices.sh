@@ -15,7 +15,7 @@
 #   demos/1000g_slices/HG02768.chr1_cpx.cram (+ .crai)  the complex call
 #   demos/1000g_slices/HG00137.chr3_CCR5.cram (+ .crai)  CCR5 delta32's three
 #   demos/1000g_slices/HG00101.chr3_CCR5.cram (+ .crai)  genotypes
-#   demos/1000g_slices/HG00096.chr3_CCR5.cram (+ .crai)  (genomes_proteins.md)
+#   demos/1000g_slices/HG00096.chr3_CCR5.cram (+ .crai)  (the Demos page)
 #   demos/1000g_slices/HG00108.chr13_BRCA2.cram (+ .crai)  BRCA2 K3326X
 #       (variant_interpretation.md)
 #
@@ -27,7 +27,7 @@
 #   chr5:71,415,000-71,595,000    control for SMN1     mappability_qc.md
 #   chr1:25,160,000-25,510,000    RHD and RHCE         sv_multisamples.md
 #   chr1:39,618,000-39,702,000    HG02768's CPX call   sv_multisamples.md
-#   chr3:46,333,000-46,414,000    CCR5 delta32         genomes_proteins.md
+#   chr3:46,333,000-46,414,000    CCR5 delta32         the Demos page
 #   chr13:32,358,000-32,439,000   BRCA2's last exon    variant_interpretation.md
 #
 # samtools keeps every record overlapping a window, whole and unchanged, so a

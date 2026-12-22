@@ -294,45 +294,22 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.22, 0.58],
     xband: [0.62, 0.97],
   },
-  tp53_structures: {
-    // The 1TUP canvas below its callout: p53 on the DNA with R248 and its
-    // contacts in magenta.
-    src: 'protein/tp53_hotspot.png',
-    band: [0.26, 0.75],
-    xband: [0.6, 0.975],
-    position: 'center',
-  },
   protein_variants_sickle_cell: {
-    src: 'protein/hbb_codon_hover.png',
+    // panel C: Val6 in the next molecule's pocket
+    src: 'protein/hbb_e6v.png',
     caption:
-      'The HBB sickle-cell codon in the gene, an ortholog alignment and the 2HBS structure.',
-    band: [0.33, 0.9],
-    xband: [0.6, 0.98],
+      'The HBB sickle codon above wild-type and sickle hemoglobin (PDB 2HHB and 2HBS).',
+    band: [0.5, 0.95],
+    xband: [0.55, 0.98],
     position: 'center',
   },
   protein_variants_dog_myelopathy: {
     src: 'protein/sod1_dog10k.png',
     caption:
-      'Dog10K genotypes at SOD1 E40K, with an ortholog alignment and the 7WX0 structure.',
-    band: [0.2, 0.7],
-    xband: [0.62, 0.98],
-    position: 'center',
-  },
-  protein_variants_kras: {
-    src: 'protein/kras_domains_three_views.png',
-    caption:
-      'KRAS codons 12, 13 and 61 in the gene, an ortholog alignment and the 6OIM structure.',
-    band: [0.4, 0.85],
-    xband: [0.62, 0.98],
-    position: 'center',
-  },
-  protein_variants_btg2: {
-    src: 'protein/btg2_v141m.png',
-    caption:
-      'BTG2 codons 80 and 141 in the gene, an ortholog alignment and the AlphaFold model.',
-    band: [0.4, 0.85],
-    xband: [0.62, 0.98],
-    position: 'center',
+      'Dog10K genotypes at SOD1 E40K, one row per wolf, village dog or breed dog.',
+    band: [0.19, 0.6],
+    xband: [0, 0.72],
+    position: 'left',
   },
   protein_variants_met_exon14: {
     // panel A's DNA reads and junction arcs, where the skip shows
@@ -671,5 +648,76 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.38, 0.8],
     xband: [0.28, 0.93],
     position: 'center',
+  },
+}
+
+export interface ExtraDemoSpec extends ThumbSpec {
+  title: string
+  caption: string
+  // The page the title links, relative to docs/.
+  doc: string
+}
+
+// Demos page figures no tutorial shows, under a section of their own.
+export const PROTEIN_DEMO_SPECS: Record<string, ExtraDemoSpec> = {
+  tp53_y220c: {
+    src: 'protein/tp53_y220c.png',
+    title: 'TP53 Y220C',
+    caption:
+      'The Y220C change opens a pocket in p53 that the drug rezatapopt fills.',
+    doc: 'tutorials/genomes_proteins',
+  },
+  kras_g12c: {
+    src: 'protein/kras_g12c.png',
+    title: 'KRAS G12C',
+    caption: 'Sotorasib bound to Cys12 of KRAS, beside the wild type.',
+    doc: 'user_guides/protein_views',
+  },
+  brca1_m1775r: {
+    src: 'protein/brca1_m1775r_pocket.png',
+    title: 'BRCA1 M1775R',
+    caption:
+      "BRCA1's peptide-binding pocket in wild type and M1775R, under function scores for each change.",
+    doc: 'user_guides/protein_views',
+  },
+  cftr_f508: {
+    src: 'protein/cftr_f508.png',
+    title: 'CFTR F508del',
+    caption:
+      'Phe508, the residue the common cystic fibrosis deletion removes, on the CFTR channel.',
+    doc: 'user_guides/protein_views',
+  },
+  apoe_e4: {
+    src: 'protein/apoe_e4.png',
+    title: 'APOE ε4',
+    caption:
+      "Alzheimer's disease association at APOE, above the ε3 and ε4 forms of the protein.",
+    doc: 'user_guides/protein_views',
+  },
+  f5_leiden: {
+    src: 'protein/f5_leiden.png',
+    title: 'Factor V Leiden',
+    caption:
+      'Venous thromboembolism association at F5, above Arg506 in the protease that cuts it.',
+    doc: 'user_guides/protein_views',
+  },
+  snca_e46k: {
+    src: 'protein/snca_e46k.png',
+    title: 'SNCA E46K',
+    caption: 'One layer of the α-synuclein fibril in wild type and E46K.',
+    doc: 'user_guides/protein_views',
+  },
+  ccr5_delta32: {
+    src: 'protein/ccr5_delta32.png',
+    title: 'CCR5 Δ32',
+    caption:
+      'Reads from people with two, one and no copies of Δ32, above what the deletion removes from CCR5.',
+    doc: 'user_guides/protein_views',
+  },
+  ccr5_delta32_gene: {
+    src: 'protein/ccr5_delta32_gene.png',
+    title: 'CCR5 Δ32 as its own assembly',
+    caption: 'The CCR5 gene on hg38 aligned to the Δ32 allele.',
+    doc: 'user_guides/linear_synteny_view',
   },
 }

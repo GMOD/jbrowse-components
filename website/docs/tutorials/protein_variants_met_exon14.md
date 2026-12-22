@@ -1,39 +1,27 @@
 ---
-title: 'Variants on protein structures part 4: MET exon 14 skipping'
-sidebar_label: Proteins (variants pt 4, MET exon 14)
+title: An exon skipped in RNA-seq and the DNA change behind it
+sidebar_label: RNA-seq (exon skipping, MET exon 14)
 description:
-  Find an exon skipped in RNA-seq reads, find the DNA change that causes it at
-  the splice site, and follow the missing exon onto a crystal structure of the
-  protein it would have bound, in MET from two lung cancer cell lines
+  Find an exon that one cell line leaves out of its RNA, find the base change at
+  the splice site that causes it, and see which part of the protein goes missing
 guide_category: Tutorials
 tutorial_category: Transcriptomics & proteins
-tutorial_subcategory: Variants on protein structures
 ---
 
-Some variants break a splice site without changing an amino acid; the cell then
-splices the exon out of the RNA, and the protein comes out shorter. In lung
-cancer, many different DNA changes around exon 14 of _MET_ all make the RNA join
-exon 13 straight to exon 15. Exon 14 encodes tyrosine 1003 (numbered on
-NM_000245, the transcript this page opens; 1021 on the longer NM_001127500),
-which the enzyme CBL binds to mark the MET receptor for degradation
-([Kong-Beltran et al. 2006](https://doi.org/10.1158/0008-5472.CAN-05-2749)). We
-look at reads from two lung cancer cell lines in the Cancer Cell Line
-Encyclopedia: NCI-H596, which skips the exon, and EBC-1, which keeps it. We:
+A DNA change can remove a whole exon from a gene's RNA without touching a codon,
+by breaking the splice site next to it. In lung cancer this happens to exon 14
+of _MET_, the part of the receptor that lets the cell switch it off. We compare
+RNA-seq from two lung cancer cell lines, NCI-H596, which skips the exon, and
+EBC-1, which keeps it, then look in NCI-H596's DNA for the cause.
 
-- open _MET_ in the protein browser beside structure 3BUX, CBL bound to the
-  stretch of MET around tyrosine 1003
-- add DNA and RNA-seq reads as alignment tracks, with arcs for the splice
-  junctions
-- highlight exon 14 and follow it onto the structure
-- copy the view to the splice site and sort the DNA reads on its first intron
-  base
+<Figure src="/img/protein/met_ex14.png" caption="RNA-seq reads join MET exon 13 to exon 15 in NCI-H596 (A), whose DNA is changed at the exon's splice site (B). Exon 14 encodes the residues CBL grips (C)." />
 
 ## Prerequisites
 
-- for your own JBrowse, the protein3d and msaview plugins from the
-  [plugin store](/docs/user_guides/plugin_store); genomes.jbrowse.org already
-  loads them
-- for your own reads, `hisat2` and `samtools`
+- A web browser, for the views. The structure in the last step needs the
+  Protein3d plugin, which genomes.jbrowse.org already loads
+  ([install it](/docs/user_guides/plugin_store) in your own JBrowse).
+- `hisat2` and `samtools`, to align reads of your own.
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL hisat2,samtools,sra-tools -->
 
@@ -49,81 +37,87 @@ conda install -c bioconda -c conda-forge hisat2 samtools sra-tools
 ## The data
 
 Nothing to download: the tracks read the BAM files by URL. They hold the reads
-around _MET_ exons 13 to 15 from CCLE
+around _MET_ exons 13 to 15 from the Cancer Cell Line Encyclopedia
 ([Ghandi et al. 2019](https://doi.org/10.1038/s41586-019-1186-3)), aligned to
-hg38 with HISAT2. A BAM of your own, with its `.bai` index beside it, loads the
-same way.
+hg38. A BAM of your own, with its `.bai` index beside it, loads the same way.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
 
 | What it is                                                        | File                                                                       |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| NCI-H596 whole-genome reads                                       | [NCI-H596_DNA.bam](https://jbrowse.org/demos/metex14/NCI-H596_DNA.bam)     |
 | NCI-H596 RNA-seq reads                                            | [NCI-H596_RNA.bam](https://jbrowse.org/demos/metex14/NCI-H596_RNA.bam)     |
 | EBC-1 RNA-seq reads, 5% of them, since EBC-1 has extra MET copies | [EBC-1_RNA_5pct.bam](https://jbrowse.org/demos/metex14/EBC-1_RNA_5pct.bam) |
+| NCI-H596 whole-genome reads                                       | [NCI-H596_DNA.bam](https://jbrowse.org/demos/metex14/NCI-H596_DNA.bam)     |
 | CBL bound to MET residues 997 to 1009, PDB 3BUX                   | [3BUX.cif](https://files.rcsb.org/download/3BUX.cif)                       |
 
 </details>
 
-## Open MET beside CBL and add the reads
+## Load both cell lines' RNA-seq over exons 13 to 15
 
-The protein browser opens a gene's exons, an alignment of the protein across
-species and a structure, linked:
+Open [hg38 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/hg38/) and
+tick **NCBI RefSeq - RefSeq Select and MANE** in the track selector. Type this
+into the location box, which shows the three exons side by side with the introns
+cut short:
 
-- open
-  [genomes.jbrowse.org/protein-browser/?gene=MET&ref=9606&structure=3bux](https://genomes.jbrowse.org/protein-browser/?gene=MET&ref=9606&structure=3bux)
-  and click **Open in JBrowse ↗**
-- pick **Assembly** in the protein view's menu, then the entry for assembly 5,
-  marked dimeric. 3BUX opens on its first assembly, the MET stretch alone;
-  assembly 5 adds CBL
-- close the MET orthologs view with the × on its title bar, and the ClinVar and
-  AlphaMissense tracks with the × on each track's label
-- type
-  `chr7:116771458-116771694 chr7:116771809-116772029 chr7:116774841-116775151`
-  into the location box, which keeps exons 13, 14 and 15 with a little intron on
-  each side
+```text
+chr7:116771458-116771694 chr7:116771809-116772029 chr7:116774841-116775151
+```
 
-Then add the reads. Each BAM goes in through **File → Open track...**, given its
-URL, and its `.bai` index is found beside it:
+Add each BAM through **File → Open track...** by its URL:
 
-- open `https://jbrowse.org/demos/metex14/NCI-H596_DNA.bam`, then
-  `NCI-H596_RNA.bam` and `EBC-1_RNA_5pct.bam` from the same folder
-- on each RNA-seq track, turn off **Show → Show pileup** and turn on **Show →
-  Show aggregate arc counts** in the track menu, which leaves the coverage and
-  an arc for each junction two or more reads share, labeled with their number
+```text
+https://jbrowse.org/demos/metex14/NCI-H596_RNA.bam
+https://jbrowse.org/demos/metex14/EBC-1_RNA_5pct.bam
+```
 
-## Follow exon 14 onto the structure
+On each track, turn off **Show → Show pileup** and turn on **Show → Show
+aggregate arc counts** in the track menu. That leaves the coverage and an arc
+for each splice junction, labeled with the number of reads that cross it.
 
-A highlight on the genome appears in every linked view:
+## Read the skipped exon from the arcs
 
-- drag across exon 14 on the scale bar and pick **Highlight region**
-- click the link chip at the top of the band, pick **Edit label...** and type
-  `exon 14`
+An RNA-seq read that crosses an intron aligns in two pieces, and the arc joins
+them. In EBC-1, one arc joins exon 13 to exon 14 and another joins exon 14 to
+exon 15. In NCI-H596, nearly every read jumps from exon 13 to exon 15, and the
+coverage over exon 14 is almost flat.
 
-The highlight marks the residues of 3BUX that exon 14 encodes. Rotate the
-structure until they face you; they lie in a groove on CBL.
+## Find the DNA change at the splice site
 
-## Find the cause at the splice site
+An intron starts with the bases GT, which the cell's splicing machinery needs to
+find the end of the exon before it. Look for a change there in the DNA reads:
 
-The first two bases of an intron are almost always GT. To look for a change
-there in the DNA reads, copy the view to the end of exon 14:
-
-- pick **Copy or move view → Copy view** in the view's menu; the copy opens
-  under the first view, so scroll down to it and close its RNA-seq tracks
-- type `chr7:116771975-116772005` into the copy's location box
+- pick **Copy or move view → Copy view** in the view's menu. The copy opens
+  under the first view; close its RNA-seq tracks
+- add `https://jbrowse.org/demos/metex14/NCI-H596_DNA.bam` to the copy
+- type `chr7:116771975-116772005`, the end of exon 14, into its location box
 - right-click a read at chr7:116,771,990 and pick **Sort by → Base**
 
-<Figure src="/img/protein/met_ex14.png" caption="Why NCI-H596 skips MET exon 14: its RNA-seq reads join exon 13 to exon 15 (A), every DNA read carries G>T at the first base of the intron after exon 14 (B), and exon 14 encodes pY1003, the residue CBL binds (C)." />
+Every read has T where the intron's first base should be G, so NCI-H596 has no
+normal copy of this splice site.
 
-In panel A, an arc that joins exon 13 to exon 15 marks the skip. In panel B, the
-sorted column holds the base at the first intron position.
+## See what the protein loses
+
+The enzyme CBL holds on to tyrosine 1003 in exon 14 to mark the receptor for
+destruction
+([Kong-Beltran et al. 2006](https://doi.org/10.1158/0008-5472.CAN-05-2749)).
+Without the exon, the receptor stays on.
+
+- In the first view, drag across exon 14 on the scale bar and pick **Highlight
+  region**. A highlight appears in every linked view.
+- Right-click the gene and choose **Launch → Protein view...**. Type `3BUX`, a
+  crystal of CBL holding that stretch of MET, into **Add PDB ID** and press
+  Enter. Uncheck the AlphaFold model and press **Launch**.
+- In the protein view's menu, pick **Assembly**, then assembly 5, which draws
+  CBL with the MET stretch. Rotate until the highlighted residues face you.
+
+They lie in a groove on CBL. Tyrosine 1003 is numbered on NM_000245; papers that
+use the longer NM_001127500 call it 1021.
 
 ## Run the same steps on your own reads
 
-A splice-aware aligner writes each read that crosses an intron as one alignment
-with a gap, and JBrowse draws those gaps as junction arcs. HISAT2 writes a
-sorted BAM that JBrowse loads as an alignments track:
+HISAT2 is a splice-aware aligner: it writes a read that crosses an intron as one
+alignment with a gap, which JBrowse draws as an arc.
 
 ```bash
 # -x: a HISAT2 index of hg38, built once with `hisat2-build hg38.fa hg38`
@@ -136,14 +130,9 @@ hisat2 -p 8 -x hg38 -1 reads_1.fq.gz -2 reads_2.fq.gz | samtools sort -o rna.bam
 samtools index rna.bam
 ```
 
-With the BAM loaded:
-
-- start from the arcs: an arc that spans an exon in one sample and not in
-  another marks the skip, whatever its cause
-- then open the DNA reads at the exon's two ends; a skip can come from a base
-  change at the splice site, as here, or a deletion that removes it
-- the same steps work on any gene the protein browser opens, and **Launch →
-  Protein view...** in a gene's right-click menu picks another structure
+An arc that spans an exon in one sample and not in another marks a skip,
+whatever its cause. Then open the DNA reads at both ends of the exon: the cause
+can be a base change, as here, or a deletion that removes the splice site.
 
 ## Reproduce it end to end
 
@@ -164,15 +153,13 @@ bash build_metex14.sh
 
 ## See also
 
-- [](/docs/tutorials/protein_variants_sickle_cell)
-- [](/docs/tutorials/protein_variants_dog_myelopathy)
-- [](/docs/tutorials/protein_variants_kras)
-- [](/docs/tutorials/genomes_proteins)
-- [](/docs/user_guides/highlights)
+- [](/docs/tutorials/rnaseq)
+- [](/docs/tutorials/dtu)
+- [](/docs/user_guides/alignments_track)
+- [](/docs/user_guides/protein_views)
 
 ## External links
 
-- [Protein browser](https://genomes.jbrowse.org/protein-browser/)
 - [Cancer Cell Line Encyclopedia](https://depmap.org/portal/ccle/)
 - [jbrowse-plugin-protein3d](https://github.com/GMOD/jbrowse-plugin-protein3d)
 

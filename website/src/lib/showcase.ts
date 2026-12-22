@@ -10,7 +10,7 @@ import {
   TUTORIAL_ORDER,
 } from './guide-categories.ts'
 import { figureLiveRefs } from './liveLinks.generated.ts'
-import { TUTORIAL_THUMB_SPECS } from './tutorial-thumbs.ts'
+import { PROTEIN_DEMO_SPECS, TUTORIAL_THUMB_SPECS } from './tutorial-thumbs.ts'
 
 interface DocEntry {
   id: string
@@ -18,7 +18,6 @@ interface DocEntry {
 }
 
 export const genomePreviewFigure = 'home/tp53_promoter'
-
 
 const trackSelector = {
   widgets: {
@@ -119,26 +118,45 @@ const rank = (key: string) => {
   return i === -1 ? TUTORIAL_ORDER.length : i
 }
 
+// A figure's picture and live link, for a demo card keyed `key`.
+function demoFigure(key: string, src: string, baseUrl: string) {
+  // eslint-disable-next-line no-restricted-syntax -- a site figure, not a data file
+  const figure = src.replace(/\.png$/, '')
+  const ref = figureLiveRefs[figure]
+  return {
+    key,
+    live: ref === undefined ? undefined : liveHref(ref),
+    img: `${baseUrl}/img/demo-figures/${key}.webp`,
+    ...demoImageSize(figure),
+  }
+}
+
+function proteinDemos(docs: DocEntry[], baseUrl: string) {
+  return Object.entries(PROTEIN_DEMO_SPECS).map(
+    ([key, { src, title, caption, doc }]) => ({
+      ...demoFigure(key, src, baseUrl),
+      title,
+      caption,
+      href: docHref(
+        baseUrl,
+        docs.find(d => d.id === doc) ?? missing(`${doc} is not a page`),
+      ),
+    }),
+  )
+}
+
 export function demoSections(docs: DocEntry[], baseUrl: string) {
   const demos = Object.entries(TUTORIAL_THUMB_SPECS)
     .flatMap(([key, { src, caption }]) =>
       caption === undefined ? [] : [{ key, src, caption }],
     )
     .map(({ key, src, caption }) => {
-      // eslint-disable-next-line no-restricted-syntax -- a site figure, not a data file
-      const figure = src.replace(/\.png$/, '')
       const entry = tutorialDoc(docs, key)
       return {
-        key,
+        ...demoFigure(key, src, baseUrl),
         caption,
         title: entry.data.title,
         href: docHref(baseUrl, entry),
-        live:
-          figureLiveRefs[figure] === undefined
-            ? undefined
-            : liveHref(figureLiveRefs[figure]),
-        img: `${baseUrl}/img/demo-figures/${key}.webp`,
-        ...demoImageSize(figure),
         category:
           TUTORIAL_EXTRA_DOCS[key] ??
           entry.data.tutorial_category ??
@@ -146,10 +164,14 @@ export function demoSections(docs: DocEntry[], baseUrl: string) {
       }
     })
     .sort((a, b) => rank(a.key) - rank(b.key))
-  return [...TUTORIAL_CATEGORIES, TUTORIAL_FALLBACK]
-    .map(category => ({
+  return [
+    ...[...TUTORIAL_CATEGORIES, TUTORIAL_FALLBACK].map(category => ({
       category,
       demos: demos.filter(d => d.category === category),
-    }))
-    .filter(section => section.demos.length > 0)
+    })),
+    {
+      category: 'Disease variants on protein structures',
+      demos: proteinDemos(docs, baseUrl),
+    },
+  ].filter(section => section.demos.length > 0)
 }

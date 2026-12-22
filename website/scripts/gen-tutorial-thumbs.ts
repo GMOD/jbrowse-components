@@ -10,7 +10,10 @@ import {
   type ThumbSpec,
   guideThumbSpec,
 } from '../src/lib/guide-thumbs.ts'
-import { TUTORIAL_THUMB_SPECS } from '../src/lib/tutorial-thumbs.ts'
+import {
+  PROTEIN_DEMO_SPECS,
+  TUTORIAL_THUMB_SPECS,
+} from '../src/lib/tutorial-thumbs.ts'
 
 // Regenerates the tutorial landing-page card thumbnails
 // (static/img/tutorial-thumbs/<key>.webp) from the same figure PNGs the
@@ -179,7 +182,7 @@ const demoDir = join(imgDir, 'demo-figures')
 await mkdir(demoDir, { recursive: true })
 await writeThumbs(
   demoDir,
-  Object.entries(TUTORIAL_THUMB_SPECS),
+  Object.entries({ ...TUTORIAL_THUMB_SPECS, ...PROTEIN_DEMO_SPECS }),
   new Set(),
   renderWhole,
 )

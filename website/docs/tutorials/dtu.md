@@ -400,6 +400,7 @@ the local copy to open your own run.
 
 ## See also
 
+- [](/docs/tutorials/protein_variants_met_exon14)
 - [](/docs/user_guides/gene_track)
 - [](/docs/config_guides/jexl)
 - [](/docs/tutorials/rnaseq)

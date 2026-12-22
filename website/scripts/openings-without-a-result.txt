@@ -10,7 +10,6 @@ tutorials/embed_linear_genome_view.md
 tutorials/gene_density.md
 tutorials/gene_prediction_review.md
 tutorials/genomes_basics.md
-tutorials/genomes_proteins.md
 tutorials/methylation.md
 tutorials/organelle_map.md
 tutorials/pangenome_arabidopsis.md
@@ -27,14 +26,8 @@ tutorials/pangenome_rice.md
 tutorials/pangenome_tomato.md
 tutorials/prokka_genbank.md
 tutorials/protein_domains.md
-tutorials/protein_variants_btg2.md
-tutorials/protein_variants_dog_myelopathy.md
-tutorials/protein_variants_kras.md
-tutorials/protein_variants_met_exon14.md
-tutorials/protein_variants_sickle_cell.md
 tutorials/read_marks.md
 tutorials/repeatmasker_classes.md
 tutorials/rnaseq.md
 tutorials/scrna_pseudobulk.md
 tutorials/soybean_rhg1.md
-tutorials/tp53_structures.md

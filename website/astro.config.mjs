@@ -132,8 +132,6 @@ export default defineConfig({
     '/docs/tutorials/pangenome_hprc_carriers/': `${BASE}/docs/tutorials/pangenome_hprc/`,
     '/docs/tutorials/pangenome_hprc_part3/': `${BASE}/docs/tutorials/pangenome_hprc/`,
     '/docs/tutorials/pangenome_hprc_part5/': `${BASE}/docs/tutorials/pangenome_hprc/`,
-    '/docs/tutorials/protein_variants_tp53/': `${BASE}/docs/tutorials/protein_variants_kras/`,
-    '/docs/tutorials/protein_variants_braf/': `${BASE}/docs/tutorials/protein_variants_kras/`,
     '/docs/tutorials/protein_variants_seedless_grape/': `${BASE}/docs/tutorials/genomes_proteins/`,
     '/docs/tutorials/ecoli_orthologs_synteny/': `${BASE}/docs/tutorials/primate_orthologs_synteny/#e-coli`,
     '/docs/tutorials/t2t_apes_cactus_synteny/': `${BASE}/docs/tutorials/hg38_vertebrates_synteny/#stack-each-genome-against-its-neighbour`,
@@ -211,3 +209,8 @@ export default defineConfig({
     }),
   },
 })
+    '/docs/tutorials/protein_variants_tp53/': `${BASE}/docs/tutorials/genomes_proteins/`,
+    '/docs/tutorials/protein_variants_braf/': `${BASE}/docs/tutorials/genomes_proteins/`,
+    '/docs/tutorials/protein_variants_kras/': `${BASE}/docs/user_guides/protein_views/#color-the-structure`,
+    '/docs/tutorials/protein_variants_btg2/': `${BASE}/docs/tutorials/protein_variants_dog_myelopathy/`,
+    '/docs/tutorials/tp53_structures/': `${BASE}/docs/tutorials/genomes_proteins/`,
