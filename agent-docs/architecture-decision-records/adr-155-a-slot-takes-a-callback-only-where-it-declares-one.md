@@ -45,10 +45,11 @@ ribbon colors' `field` names one of the display's own dimensions and stays a
 plain string, through `colorChannelSlots`' required `fieldType`.
 
 **Every surface refuses the same thing.** The slot's MST type, the snapshot
-preprocessor (for builds where MST's type check is off, which is every product
-but web), `setSlot` and `slotValueRefusal` through `slotWriteRefusal`, the
-color editor, the JSON Schema (`PlainString` and `not: JexlString`) and
-`jbrowse validate`'s explanation of it.
+preprocessor (for a realm where MST's type check is off, as a production
+worker's is; every product's root model turns it on), `setSlot` and
+`slotValueRefusal` through `slotWriteRefusal`, the color editor, the JSON Schema
+(`PlainString` and `not: JexlString`) and `jbrowse validate`'s explanation of
+it.
 
 A list of expressions is `expressionArray`. The display filter list, v4's
 `jexlFilters`, is `filter`: a list whose every entry is a `jexl:` expression the

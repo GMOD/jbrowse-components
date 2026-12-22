@@ -73,6 +73,6 @@ export function FormatDetailsConfigSchemaFactory() {
       },
     },
     // v4's cap on the levels `subfeatures` ran on; the callback reads `depth`
-    { retired: { depth: () => ({}) } },
+    { closed: true, retired: { depth: () => ({}) } },
   )
 }

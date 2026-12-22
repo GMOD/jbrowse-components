@@ -227,6 +227,15 @@ const tracks: Record<string, unknown>[] = [
   ),
   track(
     'FeatureTrack',
+    { type: 'BedTabixAdapter', bedGzLocation: loc('a.bed.gz') },
+    { type: 'LinearBasicDisplay' },
+    {
+      formatDetails: { feature: 'jexl:{a:1}', depth: 2 },
+      formatAbout: { conf: 'jexl:{a:1}', hideUris: true },
+    },
+  ),
+  track(
+    'FeatureTrack',
     { type: 'FromConfigAdapter', features: [], featureClass: 'SimpleFeature' },
     { type: 'LinearBasicDisplay' },
   ),

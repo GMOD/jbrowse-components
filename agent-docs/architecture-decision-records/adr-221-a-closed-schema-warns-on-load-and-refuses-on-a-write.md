@@ -40,9 +40,10 @@ adapter dropped it in silence. Three reviews of that state found:
   it. A write runs inside `refusingUndeclaredKeys`, where every closed schema
   created under it throws: `setSubschema`, `liftPlot`, `slotValueRefusal`,
   a settings bag's namespace check and `preProcessConfigSnapshot`.
-- **A bare value no shorthand lifts is refused on every door.** MST's own type
-  check is off in a production build, where `scales: "linear"` loaded the
-  defaults in silence.
+- **A bare value no shorthand lifts is refused on every door**, by an open
+  schema as by a closed one, after the schema's own `preProcessSnapshot`, whose
+  words for one name the fix. MST's own type check was off in a production
+  build, where `scales: "linear"` loaded the defaults in silence.
 - **The warning prints the snapshot's own identifier**, so a display's names
   its track through the default `displayId`. A channel object and an adapter
   have none.
@@ -53,6 +54,11 @@ adapter dropped it in silence. Three reviews of that state found:
   base track schema. `fillLocations` strips `uri`, `baseUri` and whichever keys
   its caller consumed. The config manifest generator fails on an in-tree
   adapter that is open or whose normalizer leaves a shorthand key behind.
+- **The sub-schemas a track, an adapter and the root config hold are closed
+  too** (2026-12-22): `index`, `textSearch`, `formatDetails`, `formatAbout`,
+  `preferences` and `hierarchical`. Open, a misspelt `index.location` loaded the
+  placeholder path in silence. `ClosedSubSchemas.test.ts` walks every registered
+  display, track and adapter.
 - **A `MultiWiggleAdapter` subadapter hands its adapter the keys that adapter
   declares** (`declaredSnapshot`), so a row's `name`, `group` and `color` stay
   metadata on the entry.

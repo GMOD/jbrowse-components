@@ -30,31 +30,39 @@ import { ConfigurationSchema } from './configurationSchema.ts'
  * ```
  */
 export function FormatAboutConfigSchemaFactory() {
-  return ConfigurationSchema('FormatAbout', {
-    /**
-     * #slot formatAbout.config
-     * callback returning an object of fields to merge over the config shown
-     */
-    config: {
-      type: 'frozen',
-      description: 'formats configuration object in about dialog',
-      defaultValue: {},
-      contextVariable: ['config'],
-    },
+  return ConfigurationSchema(
+    'FormatAbout',
+    {
+      /**
+       * #slot formatAbout.config
+       * callback returning an object of fields to merge over the config shown
+       */
+      config: {
+        type: 'frozen',
+        description: 'formats configuration object in about dialog',
+        defaultValue: {},
+        contextVariable: ['config'],
+      },
 
-    /**
-     * #slot formatAbout.hideUris
-     * leave file locations out of the About dialog, for a deployment that would
-     * rather not show users where the data sits. Hides URIs and local paths
-     * alike, drops the "Copy config" button, and suppresses the File info panel
-     * — a BAM's `@SQ UR:` and `@PG CL:` lines are locations too. "Show ref
-     * names" stays, since it exposes none. The two tiers are OR'd, so a
-     * session-wide `true` cannot be turned back on by a track. It hides the
-     * locations from the dialog only, not from `config.json`
-     */
-    hideUris: {
-      type: 'boolean',
-      defaultValue: false,
+      /**
+       * #slot formatAbout.hideUris
+       * leave file locations out of the About dialog, for a deployment that would
+       * rather not show users where the data sits. Hides URIs and local paths
+       * alike, drops the "Copy config" button, and suppresses the File info panel
+       * — a BAM's `@SQ UR:` and `@PG CL:` lines are locations too. "Show ref
+       * names" stays, since it exposes none. The two tiers are OR'd, so a
+       * session-wide `true` cannot be turned back on by a track. It hides the
+       * locations from the dialog only, not from `config.json`
+       */
+      hideUris: {
+        type: 'boolean',
+        defaultValue: false,
+      },
     },
-  })
+    {
+      closed: true,
+      // v2.1.6's name for `config`, whose callback read a `conf` nothing passes
+      retired: { conf: () => ({}) },
+    },
+  )
 }

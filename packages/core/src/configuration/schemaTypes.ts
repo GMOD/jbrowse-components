@@ -104,10 +104,11 @@ export function isSlotDefinitionEntry(
   )
 }
 
+/** One config node, not a list or map of them. */
 export function isConfigurationModel(
   thing: unknown,
 ): thing is AnyConfigurationModel {
-  return isStateTreeNode(thing) && isConfigurationSchemaType(getType(thing))
+  return isStateTreeNode(thing) && isBareConfigurationSchemaType(getType(thing))
 }
 
 export const NUMBER_SLOT_TYPES = new Set<string>([

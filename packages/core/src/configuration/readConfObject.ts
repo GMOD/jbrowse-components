@@ -132,7 +132,7 @@ export function readConfObject(
   let conf: ReadableConfig = confObject
   for (let i = 0; i < slotPath.length - 1; i++) {
     const subConf = conf[slotPath[i]!]
-    if (subConf === undefined) {
+    if (subConf === undefined || subConf === null) {
       return undefined
     }
     conf = subConf

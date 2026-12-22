@@ -398,10 +398,22 @@ export function toCallbackValue(value: unknown) {
     : `jexl:${printValue(value) ?? 'undefined'}`
 }
 
+// A context any read of which throws: read with its names missing, a callback
+// answers fallout, `'chr'+refName` as "chrundefined", rather than a value
+const READS_NOTHING = new Proxy<Record<string, unknown>>(
+  {},
+  {
+    get(_target, name) {
+      throw new Error(`reads ${String(name)}`)
+    },
+  },
+)
+
 /**
- * New value when converting a jexl callback back to a fixed value: try
- * evaluating with no args, else fall back to the slot default (and to the slot
- * type's `fallbackDefault` if the default is itself a callback).
+ * New value when converting a jexl callback back to a fixed value: what it
+ * evaluates to where it reads none of its names, as `jexl:'red'` does, else the
+ * slot default (and the slot type's `fallbackDefault` if the default is itself
+ * a callback).
  */
 export function toFixedValue(
   value: unknown,
@@ -413,8 +425,10 @@ export function toFixedValue(
     return value
   }
   try {
-    const result = stringToJexlExpression(value, jexl).eval()
-    if (result !== undefined) {
+    const result: unknown = stringToJexlExpression(value, jexl).eval(
+      READS_NOTHING,
+    )
+    if (result !== undefined && result !== null) {
       return result
     }
   } catch {

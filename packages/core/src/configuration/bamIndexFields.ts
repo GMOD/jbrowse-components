@@ -45,6 +45,6 @@ export function bamIndexSchema() {
   return ConfigurationSchema(
     'BamIndex',
     { ...bamIndexFields },
-    { preProcessSnapshot: fillIndexType },
+    { closed: true, preProcessSnapshot: fillIndexType },
   )
 }

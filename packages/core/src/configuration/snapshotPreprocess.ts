@@ -247,6 +247,24 @@ export function misnamedPointer(
   return pointed.length > 0 ? ` — did you mean ${listed(pointed)}?` : ''
 }
 
+// A string, number or list no shorthand lifted, refused on every door: it holds
+// none of the members a config loading could go on without. Checked after the
+// schema's own `preProcessSnapshot`, whose words for one name the fix.
+function refuseBareValue(
+  schema: ConfigurationSchemaMetadata,
+  snapshot: unknown,
+) {
+  if (
+    snapshot !== undefined &&
+    (typeof snapshot !== 'object' || Array.isArray(snapshot))
+  ) {
+    const { name, options } = schema
+    throw new Error(
+      `${name} takes ${listed(declaredKeys(schema))}, not ${JSON.stringify(snapshot)}${options.description ? ` — ${options.description}` : ''}`,
+    )
+  }
+}
+
 function checkUndeclaredKeys(
   schema: ConfigurationSchemaMetadata,
   snapshot: unknown,
@@ -254,17 +272,12 @@ function checkUndeclaredKeys(
 ) {
   const { name, options } = schema
   const declared = declaredKeys(schema)
-  const bare =
-    snapshot !== undefined &&
-    (typeof snapshot !== 'object' || Array.isArray(snapshot))
-  const unknown = bare
-    ? [JSON.stringify(snapshot)]
-    : Object.keys(snapshot ?? {}).filter(
-        key => !declared.includes(key) && !COMMENT_KEY.test(key),
-      )
+  const unknown = Object.keys(snapshot ?? {}).filter(
+    key => !declared.includes(key) && !COMMENT_KEY.test(key),
+  )
   if (unknown.length > 0) {
     const meaning = options.description ? ` — ${options.description}` : ''
-    if (bare || writes > 0) {
+    if (writes > 0) {
       throw new Error(
         `${name} takes ${listed(declared)}, not ${unknown.join(', ')}${misnamedPointer(options.misnamed, unknown, at, schema)}${meaning}`,
       )
@@ -494,7 +507,11 @@ export function liftRetiredSpellings(
   snapshot: Record<string, unknown>,
 ) {
   const { retired } = schema.options
-  if (!retired || !isOwnSnapshot(schema, snapshot)) {
+  if (
+    !retired ||
+    !isPlainObject(snapshot) ||
+    !isOwnSnapshot(schema, snapshot)
+  ) {
     return snapshot
   }
   const declared = new Set(declaredKeys(schema))
@@ -524,9 +541,9 @@ export function canonicalSpelling(
   schema: ConfigurationSchemaMetadata,
   snapshot: Record<string, unknown>,
 ) {
-  return liftRetiredSpellings(
+  return membersInCanonicalSpelling(
     schema,
-    membersInCanonicalSpelling(schema, snapshot),
+    liftRetiredSpellings(schema, snapshot),
   )
 }
 
@@ -654,6 +671,7 @@ export function preProcessSnapshotWith(
         : (snapshot as Record<string, unknown>)
   const named = nullMembersAsUnset(liftRetiredSpellings(schema, lifted))
   const custom = preProcessSnapshot ? preProcessSnapshot(named) : named
+  refuseBareValue(schema, custom)
   const own = isOwnSnapshot(schema, custom)
   if (closed && !routesUndeclared && own) {
     checkUndeclaredKeys(schema, custom, at)

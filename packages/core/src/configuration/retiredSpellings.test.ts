@@ -2,7 +2,10 @@ import { ConfigurationSchema } from './configurationSchema.ts'
 import { applyConfSettings } from './getConf.ts'
 import { readConfObject } from './readConfObject.ts'
 import { getConfigurationSchemaMetadata } from './schemaRegistry.ts'
-import { liftRetiredSpellings } from './snapshotPreprocess.ts'
+import {
+  canonicalSpelling,
+  liftRetiredSpellings,
+} from './snapshotPreprocess.ts'
 
 const schema = ConfigurationSchema(
   'Marker',
@@ -109,4 +112,23 @@ test('a retired name written null resets the member it lifts onto', () => {
   expect(readConfObject(conf, 'size')).toBe(2)
   expect(readConfObject(conf, 'color')).toBe('red')
   expect(lift({ diameter: null })).toEqual({ size: null })
+})
+
+test('a member a lift answers in shorthand is canonical too', () => {
+  const color = ConfigurationSchema(
+    'LiftedColor',
+    { value: { type: 'color', defaultValue: 'grey' } },
+    { shorthand: 'value', writes: 'whole' },
+  )
+  const host = ConfigurationSchema(
+    'LiftedHost',
+    { color },
+    { retired: { color1: value => ({ color: value }) } },
+  )
+  const hostMeta = getConfigurationSchemaMetadata(host)!
+  expect(canonicalSpelling(hostMeta, { color1: 'red' })).toEqual({
+    color: { value: 'red' },
+  })
+  const canonical = { color: { value: 'red' } }
+  expect(canonicalSpelling(hostMeta, canonical)).toBe(canonical)
 })

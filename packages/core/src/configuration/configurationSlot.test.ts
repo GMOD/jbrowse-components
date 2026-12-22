@@ -397,6 +397,17 @@ describe('toFixedValue', () => {
     ).toBe('myDefault')
   })
 
+  // evaluated with its names missing, each answered fallout as the value:
+  // "chrundefined", NaN, "rgb(undefined)"
+  test.each([
+    ["jexl:'chr'+refName", 'string', ''],
+    ['jexl:-log10(score)', 'string', 'none'],
+    ["jexl:'rgb('+feature.r+')'", 'color', 'black'],
+    ['jexl:feature.score > 5', 'color', 'black'],
+  ] as const)('%s reads a name, so it takes the default', (expr, type, def) => {
+    expect(toFixedValue(expr, type, def, jexl)).toBe(def)
+  })
+
   test('falls back to type default when defaultValue is itself a callback', () => {
     expect(toFixedValue('jexl:undefined', 'color', 'jexl:foo', jexl)).toBe(
       'black',

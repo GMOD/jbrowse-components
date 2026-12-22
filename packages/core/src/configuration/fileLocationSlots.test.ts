@@ -1,3 +1,5 @@
+import { types } from '@jbrowse/mobx-state-tree'
+
 import PluginManager from '../PluginManager.ts'
 import { bamIndexSchema } from './bamIndexFields.ts'
 import { ConfigurationSchema } from './configurationSchema.ts'
@@ -47,4 +49,25 @@ test('lists the main and index locations by path, and writes through them', () =
     uri: 'moved/reads.bam.bai',
     locationType: 'UriLocation',
   })
+})
+
+test('passes over a list of sub-schemas, which is no node to walk', () => {
+  const schema = ConfigurationSchema('TestBlocksAdapter', {
+    blocksLocation: {
+      type: 'fileLocation',
+      defaultValue: { uri: '/path/to/a.blocks', locationType: 'UriLocation' },
+    },
+    columns: types.array(
+      ConfigurationSchema('TestBlocksColumn', {
+        name: { type: 'string', defaultValue: '' },
+      }),
+    ),
+  })
+  const adapter = schema.create(
+    { columns: [{ name: 'grape' }] },
+    { pluginManager },
+  )
+  expect(fileLocationSlots(adapter).map(s => s.path)).toEqual([
+    ['blocksLocation'],
+  ])
 })

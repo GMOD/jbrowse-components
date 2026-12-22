@@ -66,6 +66,6 @@ export function tabixIndexSchema() {
   return ConfigurationSchema(
     'TabixIndex',
     { ...tabixIndexFields },
-    { preProcessSnapshot: fillIndexType },
+    { closed: true, preProcessSnapshot: fillIndexType },
   )
 }

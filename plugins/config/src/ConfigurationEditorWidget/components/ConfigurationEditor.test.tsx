@@ -363,3 +363,26 @@ test('the JSON leaves out a display the track fills in, and keeps one it would n
     { type: 'TestDisplay', displayId: 't2-TestDisplay' },
   ])
 })
+
+// as MCScanBlocksAdapter's `genomeColumns`, which crashed the form
+test('an adapter holding a list of sub-schemas shows its own slots', () => {
+  const target = ConfigurationSchema('BlocksTrack', {
+    adapter: ConfigurationSchema('BlocksAdapter', {
+      blocksName: { type: 'string', defaultValue: 'grape.blocks' },
+      columns: types.array(
+        ConfigurationSchema('BlocksColumn', {
+          assemblyName: { type: 'string', defaultValue: '' },
+        }),
+      ),
+    }),
+  }).create(
+    { adapter: { columns: [{ assemblyName: 'grape' }] } },
+    { pluginManager },
+  )
+  const { getByDisplayValue } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <ConfigurationEditor model={{ target }} />
+    </ThemeProvider>,
+  )
+  expect(getByDisplayValue('grape.blocks')).toBeTruthy()
+})

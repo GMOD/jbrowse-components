@@ -12,3 +12,9 @@ test('a v4 strokeColor lands on encoding.color, and its renderer hover colors dr
   })
   expect(readConfObject(conf, ['encoding', 'color', 'value'])).toBe('red')
 })
+
+test('a bare value is refused by what the display takes', () => {
+  expect(() =>
+    configSchemaF(new PluginManager()).create('red' as never),
+  ).toThrow(/ChordVariantDisplay takes .*, not "red"/)
+})

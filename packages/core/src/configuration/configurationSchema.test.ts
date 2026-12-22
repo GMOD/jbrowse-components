@@ -1563,6 +1563,15 @@ describe('readConfObject path resolution', () => {
     expect(readConfObject(node, ['blob', 'present'])).toBe(1)
     expect(readConfObject(node, ['blob', 'absent'])).toBeUndefined()
   })
+
+  test('drilling through a null in a frozen slot reads undefined', () => {
+    const schema = ConfigurationSchema('Frozen', {
+      blob: { type: 'frozen', defaultValue: {} },
+    })
+    const node = schema.create({ blob: { off: null } }, { pluginManager })
+    expect(readConfObject(node, ['blob', 'off', 'x'])).toBeUndefined()
+    expect(readConfObject(node, ['blob', 'off', 'x', 'y'])).toBeUndefined()
+  })
 })
 
 describe('a declared shorthand', () => {
@@ -2055,5 +2064,34 @@ describe('a declared requirement', () => {
     ).toThrow(
       '"origin" holds no string, and a requirement is met by naming one',
     )
+  })
+})
+
+describe('a bare value no shorthand lifts', () => {
+  const slots = { a: { type: 'string', defaultValue: '' } } as const
+
+  test.each([
+    ['open', {}],
+    ['closed', { closed: true }],
+    ['with retired names', { retired: { old: () => ({}) } }],
+  ])('is refused by what the schema takes: %s', (_name, options) => {
+    const schema = ConfigurationSchema('Bare', slots, options)
+    expect(() => schema.create('x' as never)).toThrow('Bare takes a, not "x"')
+    expect(() => schema.create(5 as never)).toThrow('Bare takes a, not 5')
+    expect(() => schema.create(['x'] as never)).toThrow(
+      'Bare takes a, not ["x"]',
+    )
+  })
+
+  test("the schema's own preprocessor words it first", () => {
+    const schema = ConfigurationSchema('Worded', slots, {
+      preProcessSnapshot: snap => {
+        if (typeof snap === 'string') {
+          throw new Error('write { a }')
+        }
+        return snap
+      },
+    })
+    expect(() => schema.create('x' as never)).toThrow('write { a }')
   })
 })

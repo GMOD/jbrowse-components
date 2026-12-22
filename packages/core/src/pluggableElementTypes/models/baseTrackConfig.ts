@@ -331,7 +331,7 @@ export function createBaseTrackConfig(pluginManager: PluginManager) {
            */
           adapter: optionalTextSearchAdapter,
         },
-        { retired: retiredTextSearchSpellings },
+        { closed: true, retired: retiredTextSearchSpellings },
       ),
 
       /**

@@ -150,6 +150,11 @@ function withValueAt(
   }
 }
 
+// a config node, or a list or map of them, which a path walks through
+function holdsConfigNodes(thing: unknown): thing is AnyConfigurationModel {
+  return isStateTreeNode(thing) && isConfigurationSchemaType(getType(thing))
+}
+
 // A write of one member checked against the `refuses` entries of every
 // config node above it, which see the member beside the ones it is refused
 // under, as `rows.color.scale.domain` is refused while `rows.color.field` is
@@ -167,7 +172,7 @@ function refuseRefusedMemberWrite(
     throw new Error(refusalNotice(meta!.name, configPathOf(at), problem))
   }
   const parent: unknown = hasParent(at) ? getParent(at) : undefined
-  if (isConfigurationModel(parent)) {
+  if (holdsConfigNodes(parent)) {
     refuseRefusedMemberWrite(parent, [getPathParts(at).at(-1)!, ...path], value)
   }
 }
@@ -184,7 +189,7 @@ function writeConfPath(
   let node = conf
   for (const segment of path.slice(0, -1)) {
     const child = (node as unknown as Record<string, unknown>)[segment]
-    if (!isConfigurationModel(child)) {
+    if (!holdsConfigNodes(child)) {
       throw new Error(
         `${getType(node).name} has no sub-schema "${segment}", so ${path.join('.')} names nothing to write`,
       )

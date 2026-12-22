@@ -29,9 +29,12 @@ const retired = {
  * `retired` runs first, so the display's own spelling wins.
  */
 function liftRendererStrokeColor(snap: Record<string, unknown>) {
+  if (!Object.hasOwn(snap, 'renderer')) {
+    return snap
+  }
   const { renderer, ...rest } = snap
   if (!renderer || typeof renderer !== 'object') {
-    return 'renderer' in snap ? rest : snap
+    return rest
   }
   const inner = renderer as Record<string, unknown>
   return rest.encoding === undefined && inner.strokeColor !== undefined

@@ -42,10 +42,11 @@ function walk(type: IAnyType, at: string, seen: Set<IAnyType>, open: string[]) {
   }
 }
 
+const pluginManager = new PluginManager(
+  corePlugins.map(P => new P()),
+).createPluggableElements()
+
 test('every schema a registered display holds, at any depth, is closed', () => {
-  const pluginManager = new PluginManager(
-    corePlugins.map(P => new P()),
-  ).createPluggableElements()
   const seen = new Set<IAnyType>()
   const open: string[] = []
   for (const display of pluginManager.getDisplayElements()) {
@@ -54,5 +55,29 @@ test('every schema a registered display holds, at any depth, is closed', () => {
   expect(
     [...seen].filter(t => getConfigurationSchemaMetadata(t)).length,
   ).toBeGreaterThan(150)
+  expect(open).toEqual([])
+})
+
+// A text search adapter stays open: v4's `jbrowse text-index` wrote keys no
+// slot takes into every config it indexed (ADR-221).
+test('every schema a registered track or adapter holds, at any depth, is closed', () => {
+  const seen = new Set<IAnyType>()
+  const open: string[] = []
+  for (const {
+    name,
+    configSchema,
+  } of pluginManager.textSearchAdapterTypes.all()) {
+    walk(configSchema, name, seen, [])
+  }
+  for (const { name, configSchema } of [
+    ...pluginManager.getTrackElements(),
+    ...pluginManager.getAdapterElements(),
+  ]) {
+    walk(configSchema, name, seen, open)
+  }
+  const names = [...seen].map(s => getConfigurationSchemaMetadata(s)?.name)
+  expect(names).toEqual(
+    expect.arrayContaining(['TabixIndex', 'BamIndex', 'FormatDetails']),
+  )
   expect(open).toEqual([])
 })
