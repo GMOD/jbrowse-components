@@ -12,10 +12,9 @@ import type { SplitPiece } from '../features/junctions/splitJunctions.ts'
 import type { SvKind } from './readFieldLevels.ts'
 import type { Feature } from '@jbrowse/core/util'
 
-// A split class files with the pairs across the same junction, as
-// `ARC_SPLIT_SWATCH` pairs them: duplication-type with RL, either inversion
-// type with LL and RR pairs, deletion-type with the LR pairs the aligner did
-// not pair, and an insertion with the pairs too close.
+// A split class files with the pairs across the same junction: duplication-type
+// with RL, either inversion type with LL and RR pairs, deletion-type with the LR
+// pairs the aligner did not pair, and an insertion with the pairs too close.
 const KIND_OF_SPLIT: Record<ArcSplitCategory, SvKind> = {
   splitForward: 'deletionType',
   splitBack: 'duplicationType',

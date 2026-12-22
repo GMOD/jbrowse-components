@@ -63,7 +63,11 @@ test('a split junction paints its read arc color, a gap deletion the deletion-ty
   const colors = makeTestPalette({
     colorRevStrand: [0, 0, 1],
     colorPairLR: [0.5, 0.5, 0.5],
-    readCategoryColors: { splitSameStrand: [1, 0.8, 0] },
+    readCategoryColors: {
+      splitSameStrand: [1, 0.8, 0],
+      splitDuplication: [0.4, 0.8, 0.8],
+      pairRL: [0, 0.5, 0.5],
+    },
   })
   const feeds = buildJunctionsBandFeeds({
     junctions: [
@@ -86,7 +90,7 @@ test('a split junction paints its read arc color, a gap deletion the deletion-ty
     normalizedRgbToABGR(...arcCategoryColor(colors, 'splitForward')),
   ])
   expect(arcCategoryColor(colors, 'splitBack')).toEqual(
-    colors.readCategoryColors.pairRL,
+    colors.readCategoryColors.splitDuplication,
   )
 })
 

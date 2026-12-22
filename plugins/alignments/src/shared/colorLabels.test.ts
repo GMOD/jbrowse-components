@@ -16,6 +16,7 @@ import {
   colorRampScales,
   getAlignmentsColorScales,
   getArcLegendItems,
+  junctionLegend,
   getReadDisplayLegendItems,
   readCategoryLabelOverrides,
   readColorCategoryLabel,
@@ -161,6 +162,47 @@ describe('scale.names names the key rows range colors', () => {
         declared.categories,
       )[0]!.label,
     ).toBe('Inverted')
+  })
+})
+
+describe('a split level names the split arcs that paint its color', () => {
+  const { declared } = keyOf(
+    {
+      field: 'insertSizeAndOrientation',
+      scale: { type: 'ordinal', domain: ['splitDuplication', 'LL'] },
+    },
+    ['Tandem dup', 'Left ends'],
+    [],
+  )
+  const names = declared.categories
+  const palette = makeTestPalette()
+
+  test('in the arc hover, where a pair name reaches pairs alone', () => {
+    expect(arcColorCategoryLabel('splitBack', names)).toBe('Tandem dup')
+    expect(arcColorCategoryLabel('pairLL', names)).toBe('Left ends')
+    expect(arcColorCategoryLabel('splitInvLL', names)).toBe(
+      'Split read (inversion, LL-type)',
+    )
+  })
+
+  test('in one key row for the arcs, the aggregate arcs and the reads', () => {
+    const arcs = getArcLegendItems(new Set(['splitBack']), palette, names)
+    const scales = getAlignmentsColorScales({
+      legendItems: () => [{ color: arcs[0]!.color, label: 'Tandem dup' }],
+      arcLegendTitle: 'Arc colors',
+      arcLegendItems: () => arcs,
+      junctionLegend: junctionLegend(
+        new Set(),
+        palette,
+        new Set(['splitBack']),
+      ),
+      declaredNames: names,
+    })
+    expect(
+      scales.flatMap(s =>
+        s.kind === 'categorical' ? s.entries.map(e => e.label) : [],
+      ),
+    ).toEqual(['Tandem dup'])
   })
 })
 

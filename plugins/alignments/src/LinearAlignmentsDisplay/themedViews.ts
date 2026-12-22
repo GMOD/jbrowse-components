@@ -84,6 +84,7 @@ export interface ThemedHost extends IStateTreeNode {
   featureHeight: number
   featureSpacing: number
   declaredReadLabels: DeclaredReadLabels
+  keyReadLabels: DeclaredReadLabels
   renderSections: readonly LaneSection[]
   rowHeight: number
   scrollModel: ScrollModel
@@ -282,6 +283,7 @@ export function themedViews(self: ThemedHost) {
           palette,
           self.junctionLegendKeys.kinds,
         ),
+        declaredNames: self.keyReadLabels.categories,
         cigarMarks: cigarMarkLegendItems(
           self.cigarMarkKinds,
           palette,

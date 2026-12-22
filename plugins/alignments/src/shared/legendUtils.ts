@@ -166,8 +166,9 @@ function legendKey(i: Pick<LegendItem, 'color' | 'label'>) {
   return `${i.color}${KEY_SEP}${i.label}`
 }
 
-// A split-read arc row joins its pair twin's row where both are keyed in one
-// color, under a label naming both. Matched on the default labels, so a pair
+// A split-read arc row joins the read row of the swatch it paints
+// (`ARC_SPLIT_SWATCH`), a pair's or a split mate's, where both are keyed in one
+// color, under a label naming both. Matched on the default labels, so a read
 // row the user renamed or recolored keeps the split row beside it.
 export function oneRowPerSplitTwin(items: LegendItem[]) {
   let rows = items
@@ -345,6 +346,7 @@ export function getAlignmentsColorScales(model: {
   arcLegendTitle: string
   arcLegendItems: () => LegendItem[]
   junctionLegend: JunctionLegend
+  declaredNames?: DeclaredReadNames
   cigarMarks?: LegendItem[]
 }): ColorScale[] {
   const listedReads = model.legendItems()
@@ -357,6 +359,7 @@ export function getAlignmentsColorScales(model: {
   const { arcs, junctions } = keyJunctionSplitsWithArcs(
     drawnArcs,
     model.junctionLegend,
+    model.declaredNames,
   )
   const reads =
     model.plainFill &&
@@ -421,22 +424,24 @@ function splitClassAmong(kinds: readonly JunctionKind[]) {
 }
 
 // The read-arcs row a junctions row's split reads share a color with.
-function arcRowLabelOf(kinds: readonly JunctionKind[]) {
-  const split = splitClassAmong(kinds)
-  return split
-    ? ARC_SPLIT_LABELS[split]
-    : kinds.includes('splitInterchrom')
-      ? CONNECTION_LABELS.interchrom
-      : undefined
+function arcRowLabelOf(
+  kinds: readonly JunctionKind[],
+  declared: DeclaredReadNames | undefined,
+) {
+  const category =
+    splitClassAmong(kinds) ??
+    (kinds.includes('splitInterchrom') ? 'interchrom' : undefined)
+  return category && arcColorCategoryLabel(category, declared)
 }
 
 // The split reads of a junctions row whose color the read arcs key already
 // move into the arcs' rows under their wording, where `oneRowPerSplitTwin`
-// folds them with their pair twin: one color, one row. Gap deletions, and the
+// folds them with the read row in their color: one color, one row. Gap deletions, and the
 // rows the arcs do not color, stay in the junctions section.
 function keyJunctionSplitsWithArcs(
   drawnArcs: LegendItem[],
   { strands, rows }: JunctionLegend,
+  declared: DeclaredReadNames | undefined,
 ) {
   const arcColors = new Set(
     drawnArcs.flatMap(i => legendSwatches(i).map(s => s.color)),
@@ -445,7 +450,7 @@ function keyJunctionSplitsWithArcs(
   const arcs = [...drawnArcs]
   const own: JunctionLegend['rows'] = []
   for (const row of rows) {
-    const label = arcRowLabelOf(row.kinds)
+    const label = arcRowLabelOf(row.kinds, declared)
     if (label && arcColors.has(row.color)) {
       const arcRow = { color: row.color, label }
       if (!keyed.has(legendKey(arcRow))) {
@@ -936,19 +941,28 @@ function getOverlapLegendItem(
         }
 }
 
+/** The names `encoding.color.scale.names` gives the read buckets. */
+export type DeclaredReadNames = Partial<Record<ReadColorCategory, string>>
+
 /**
  * The name one connection color goes by, so a hover and the key row it sends
  * the reader to say the same thing. The inter-chromosomal color is one name
  * for a split read and a mate pair alike, since the color says only that the
  * connection crosses chromosomes.
+ *
+ * A split class painting a split read's own level takes the name that level is
+ * given. One painting a pair's color keeps its own, since the name describes
+ * pairs.
  */
 export function arcColorCategoryLabel(
   category: ArcCategory,
-  declared: Partial<Record<ReadColorCategory, string>> = {},
+  declared: DeclaredReadNames = {},
 ) {
-  return isArcSplitCategory(category)
-    ? ARC_SPLIT_LABELS[category]
-    : (declared[category] ?? CATEGORY_LEGEND[category])
+  return category === 'splitBack' || category === 'splitForward'
+    ? (declared[ARC_SPLIT_SWATCH[category]] ?? ARC_SPLIT_LABELS[category])
+    : isArcSplitCategory(category)
+      ? ARC_SPLIT_LABELS[category]
+      : (declared[category] ?? CATEGORY_LEGEND[category])
 }
 
 /**
@@ -973,7 +987,7 @@ export function arcLegendTitle(readConnections: ReadConnectionsMode) {
 export function getArcLegendItems(
   presentCategories: ReadonlySet<ArcCategory>,
   palette: ColorPalette,
-  declared: Partial<Record<ReadColorCategory, string>> = {},
+  declared: DeclaredReadNames = {},
 ): LegendItem[] {
   const present = [...presentCategories]
   return [
@@ -982,11 +996,11 @@ export function getArcLegendItems(
       palette,
       declared,
     ),
-    // Its own row beside the pair twin it shares a swatch with: the pair row's
-    // words describe mates, which a split read has none of.
+    // Its own row beside the read row it shares a swatch with, whose words
+    // describe mates.
     ...present.filter(isArcSplitCategory).map(category => ({
       color: rgb255(arcCategoryColor(palette, category)),
-      label: ARC_SPLIT_LABELS[category],
+      label: arcColorCategoryLabel(category, declared),
     })),
   ]
 }

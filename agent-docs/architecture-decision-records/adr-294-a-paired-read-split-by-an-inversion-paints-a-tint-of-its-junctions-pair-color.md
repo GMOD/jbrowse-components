@@ -48,7 +48,8 @@ Accepted (2026-11-29). Amends
   (Colin, 2026-12-21), in the per-read arcs, the aggregate arcs and the read
   cloud (`ARC_SPLIT_SWATCH`), so a split read is told from the RL pairs across
   its junction by its arc as by its fill, and the key gives it a row of its own.
-  A written `RL` color no longer reaches those arcs; `splitDuplication` does. The
+  A written `RL` color no longer reaches those arcs, nor does a theme's
+  `alignmentFill.RL`; the `splitDuplication` level's color and name do. The
   inversion and inter-chromosomal arcs keep their full colors.
 - **Purple stays for a mate with no one answer**: its junctions name both
   inversion classes (a read spanning both breakpoints of a small inversion), or

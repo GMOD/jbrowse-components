@@ -76,7 +76,7 @@ const INSERT_SIZE_LEVEL_OF = paintedLevelOf('insertSizeAndOrientation')
 
 /**
  * The `insertSizeAndOrientation` level whose color an arc paints: a pair's
- * own, and a split read's that of the pair twin it shares a color with.
+ * own, and a split read's that of the read swatch it paints.
  */
 export function arcLevelOf(category: ArcCategory) {
   return (
