@@ -66,6 +66,8 @@ by copy number, and not by ancestry.
 - **A ribbon that widens** goes from the last copy in one row to all the further
   copies in the row below. The copies match each other about equally, so the
   ribbons do not show which copies were added.
+- **[rev]** marks a contig that runs the other way, the Mexican wolf's. Its row
+  is turned round to match canFam4's.
 
 Count the orange bars: one in canFam4 and the Mexican wolf, two in the Basenji,
 three in the beagle, four in the Labrador of the assembly ROS_Cfam_1.0 and six

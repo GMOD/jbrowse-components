@@ -34,6 +34,8 @@ const STACKS = [
     assembly: 'canFam4',
     locus: 'amy2b',
     loc: 'chr6:47,366,678-47,473,786',
+    // the row labels end before the first gene only from this width on
+    viewportWidth: 1500,
     viewportHeight: 800,
   },
   {
@@ -60,7 +62,14 @@ const STACKS = [
 ]
 
 export const geneRowSpecs: ScreenshotSpec[] = STACKS.map(
-  ({ species, assembly, locus, loc, viewportHeight }): ScreenshotSpec => ({
+  ({
+    species,
+    assembly,
+    locus,
+    loc,
+    viewportWidth = 1000,
+    viewportHeight,
+  }): ScreenshotSpec => ({
     mode: 'url',
     name: `pangenome/${species}_rows_${locus}`,
     url: sessionSpec(`${BASE}/${species}/config.json`, {
@@ -75,7 +84,7 @@ export const geneRowSpecs: ScreenshotSpec[] = STACKS.map(
       ],
     }),
     readySelector: displaySettled('multiway-synteny-display'),
-    viewportWidth: 1000,
+    viewportWidth,
     viewportHeight,
     tooltip: 'hide',
   }),
