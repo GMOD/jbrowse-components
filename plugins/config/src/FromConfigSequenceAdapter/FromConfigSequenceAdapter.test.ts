@@ -63,3 +63,24 @@ test("adapter can fetch sequences when the config's sequence doesn't start at 0"
   expect(featuresArray2.length).toBe(1)
   expect(featuresArray2[0]!.get('seq')).toBe(features[0]!.seq.slice(50, 150))
 })
+
+test('residues are placed where they lie when a read runs past either end', async () => {
+  const adapter = new Adapter(
+    sequenceConfigSchema.create({
+      features: [
+        { uniqueId: 'one', refName: 'ctgA', start: 5, end: 9, seq: 'ACGT' },
+      ],
+    }),
+  )
+  const region = { refName: 'ctgA', start: 2, end: 20 }
+  const [feature] = await firstValueFrom(
+    adapter.getFeatures(region).pipe(toArray()),
+  )
+  expect([
+    feature!.get('start'),
+    feature!.get('end'),
+    feature!.get('seq'),
+  ]).toEqual([5, 9, 'ACGT'])
+  expect(await adapter.getSequence(region)).toBe('NNNACGT')
+  expect(await adapter.getSequence({ ...region, start: 6 })).toBe('CGT')
+})

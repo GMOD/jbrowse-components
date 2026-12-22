@@ -29,16 +29,19 @@ export default class FromConfigSequenceAdapter
       const feat = feats.find(f => f.get('end') > start && f.get('start') < end)
       if (feat) {
         const featStart = feat.get('start')
+        // consumers anchor the residues at `start`, so it is where they begin
+        const seqStart = Math.max(start, featStart)
+        const seq = (feat.get('seq') as string).slice(
+          seqStart - featStart,
+          end - featStart,
+        )
         observer.next(
           new SimpleFeature({
             ...feat.toJSON(),
             uniqueId: `${feat.id()}:${start}-${end}`,
-            start,
-            end,
-            seq: (feat.get('seq') as string).slice(
-              Math.max(start - featStart, 0),
-              Math.max(end - featStart, 0),
-            ),
+            start: seqStart,
+            end: seqStart + seq.length,
+            seq,
           }),
         )
       }
@@ -55,13 +58,18 @@ export default class FromConfigSequenceAdapter
    * `FromConfigAdapter` — and which anything resolving a sequence SUB-adapter
    * requires by name: `getSequenceSubAdapter` checks for the method and refuses
    * an adapter without it, so a GC content track over a from-config assembly
-   * failed with "provides no sequence".
+   * failed with "provides no sequence". A string has no start of its own, so
+   * the bases a region asks for ahead of the config's sequence come back as N.
    */
   async getSequence(region: NoAssemblyRegion, opts?: BaseOptions) {
     const features = await this.getFeaturesArray(
       { ...region, assemblyName: '' },
       opts,
     )
-    return features[0]?.get('seq') as string | undefined
+    const [feature] = features
+    return feature
+      ? 'N'.repeat(feature.get('start') - region.start) +
+          (feature.get('seq') as string)
+      : undefined
   }
 }

@@ -35,7 +35,10 @@ slot):
   base of the sequence. It falls where C outnumbers G and rises where G
   outnumbers C, so a sign flip that is hard to place in a noisy skew plot
   becomes a turning point: in many bacterial chromosomes the lowest point is at
-  the replication origin and the highest at the terminus.
+  the replication origin and the highest at the terminus. Where the curve
+  crosses zero marks nothing, so a single plot color reads better than the
+  default blue above zero and red below, as in the
+  [cumulative skew example](/docs/config/gccontenttrack).
 
 ## Adjusting the window
 
