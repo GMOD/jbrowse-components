@@ -8,7 +8,7 @@ import ChordLegend from './ChordLegend.tsx'
 
 import type { SvInspectorViewModel } from '../model.ts'
 
-const useStyles = makeStyles()({
+const useStyles = makeStyles()(theme => ({
   viewsContainer: {
     display: 'flex',
   },
@@ -22,8 +22,9 @@ const useStyles = makeStyles()({
     position: 'absolute',
     top: 0,
     right: 0,
+    background: theme.palette.background.paper,
   },
-})
+}))
 
 const SvInspectorView = observer(function SvInspectorView({
   model,
