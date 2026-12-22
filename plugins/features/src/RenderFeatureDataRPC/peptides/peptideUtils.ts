@@ -1,6 +1,7 @@
 import { adapterConfigCacheKey } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
-import { mergeIntervals } from '@jbrowse/core/util'
+import { createStatusFanOut, mergeIntervals } from '@jbrowse/core/util'
+import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { translExceptProteinPositions } from '@jbrowse/core/util/convertCodingSequenceToPeptides'
 import {
   isTransSpliced,
@@ -10,7 +11,6 @@ import {
   transcriptTranslExcept,
   translateTranscript,
 } from '@jbrowse/core/util/translateTranscript'
-import { firstValueFrom, toArray } from 'rxjs'
 
 import { peptideTargets } from '../glyphs/findGlyph.ts'
 
@@ -18,12 +18,14 @@ import type { DisplayConfig } from '../renderConfig.ts'
 import type { PeptideData } from '../types.ts'
 import type { PeptideCache } from './peptideCache.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
-import type { Feature, Region } from '@jbrowse/core/util'
+import type { Feature, Region, StatusCallback } from '@jbrowse/core/util'
 
 interface PeptideFetchProps {
   sessionId: string
   sequenceAdapter: Record<string, unknown>
   regions: (Region & { originalRefName?: string })[]
+  signal?: AbortSignal
+  statusCallback?: StatusCallback
 }
 
 // Below this gap, reading straight through an intron costs less than a second
@@ -68,13 +70,15 @@ async function fetchCodingSequenceBuffer(
   bufferEnd: number,
 ) {
   const baseRegion = props.regions[0]!
+  const slot = createStatusFanOut(props.statusCallback)
   const fetched = await Promise.all(
     ranges.map(async range => ({
       start: range.start,
-      seq: await fetchSequence(pluginManager, props, {
-        ...baseRegion,
-        ...range,
-      }),
+      seq: await fetchSequence(
+        pluginManager,
+        { ...props, statusCallback: slot() },
+        { ...baseRegion, ...range },
+      ),
     })),
   )
   const pieces: string[] = []
@@ -95,7 +99,7 @@ async function fetchSequence(
   props: PeptideFetchProps,
   region: Region & { originalRefName?: string },
 ) {
-  const { sessionId, sequenceAdapter } = props
+  const { sessionId, sequenceAdapter, signal, statusCallback } = props
   try {
     const dataAdapter = await getFeatureAdapterOrThrow({
       pluginManager,
@@ -103,18 +107,19 @@ async function fetchSequence(
       adapterConfig: sequenceAdapter,
     })
 
-    const feats = await firstValueFrom(
-      dataAdapter
-        .getFeatures({
-          ...region,
-          refName: region.originalRefName ?? region.refName,
-          start: Math.max(0, region.start),
-        })
-        .pipe(toArray()),
+    const feats = await dataAdapter.getFeaturesArray(
+      {
+        ...region,
+        refName: region.originalRefName ?? region.refName,
+        start: Math.max(0, region.start),
+      },
+      { signal, statusCallback },
     )
     return feats[0]?.get('seq') as string | undefined
   } catch (error) {
-    console.warn('[fetchSequence] Failed to fetch sequence:', error)
+    if (!signal?.aborted) {
+      console.warn('[fetchSequence] Failed to fetch sequence:', error)
+    }
     return undefined
   }
 }
@@ -191,6 +196,7 @@ async function translate(
     bulkStart,
     bulkEnd,
   )
+  checkAbortSignal(props.signal)
   return transcripts.map(transcript =>
     wholeSeq === undefined
       ? undefined

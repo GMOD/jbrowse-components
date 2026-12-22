@@ -134,6 +134,8 @@ export async function executeRenderFeatureData({
             sessionId,
             sequenceAdapter,
             regions: [region],
+            signal,
+            statusCallback,
           },
           features,
           config,

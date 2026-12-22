@@ -1,5 +1,5 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
-import { of } from 'rxjs'
+import { makeAbortError } from '@jbrowse/core/util/aborting'
 
 import { mockDisplayConfig } from '../testUtils.ts'
 import { createPeptideCache } from './peptideCache.ts'
@@ -7,6 +7,7 @@ import { fetchPeptideData, processTranscriptFromSeq } from './peptideUtils.ts'
 
 import type { PeptideCache } from './peptideCache.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { Feature, Region } from '@jbrowse/core/util'
 
 jest.mock('@jbrowse/core/data_adapters/getFeatureAdapter', () => ({
@@ -144,14 +145,16 @@ describe('fetchPeptideData', () => {
   function installSequenceAdapter(genome: string, { fail = false } = {}) {
     const requested: { start: number; end: number }[] = []
     jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
-      getFeatures: (region: Region) => {
+      getFeaturesArray: (region: Region) => {
         requested.push({ start: region.start, end: region.end })
-        return of({
-          get: (key: string) =>
-            key === 'seq' && !fail
-              ? genome.slice(region.start, region.end)
-              : undefined,
-        })
+        return Promise.resolve([
+          {
+            get: (key: string) =>
+              key === 'seq' && !fail
+                ? genome.slice(region.start, region.end)
+                : undefined,
+          },
+        ])
       },
     } as unknown as Awaited<ReturnType<typeof getFeatureAdapterOrThrow>>)
     return {
@@ -178,6 +181,7 @@ describe('fetchPeptideData', () => {
   async function translate(
     transcript: Feature,
     cache: PeptideCache = createPeptideCache(),
+    opts: BaseOptions = {},
   ) {
     const map = await fetchPeptideData(
       {} as PluginManager,
@@ -192,6 +196,7 @@ describe('fetchPeptideData', () => {
             assemblyName: 'volvox',
           },
         ],
+        ...opts,
       },
       new Map([['t1', transcript]]),
       mockDisplayConfig(),
@@ -362,5 +367,60 @@ describe('fetchPeptideData', () => {
     installSequenceAdapter(genome)
     expect(await translate(tagged(), cache)).toBe('MK')
     expect(await translate(tagged('cds_start_NF'), cache)).toBe('LK')
+  })
+
+  it('stops its sequence reads when the request is aborted, warning of nothing and caching nothing', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const genome = makeGenome(
+      new Map([
+        [100, 'ATGAAA'],
+        [9000, 'TTTGGG'],
+      ]),
+    )
+    const exons = [
+      { start: 100, end: 106 },
+      { start: 9000, end: 9006 },
+    ]
+    const cache = createPeptideCache()
+    const controller = new AbortController()
+    let stopped = 0
+    jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+      getFeaturesArray: (_region: Region, { signal }: BaseOptions = {}) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => {
+            stopped++
+            reject(makeAbortError())
+          })
+        }),
+    } as unknown as Awaited<ReturnType<typeof getFeatureAdapterOrThrow>>)
+    const pending = translate(transcriptWithCDS(exons), cache, {
+      signal: controller.signal,
+    })
+    setTimeout(() => {
+      controller.abort()
+    }, 0)
+    await expect(pending).rejects.toThrow('aborted')
+    expect(stopped).toBe(2)
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+
+    installSequenceAdapter(genome)
+    expect(await translate(transcriptWithCDS(exons), cache)).toBe('MKFG')
+  })
+
+  it('reports the progress of its sequence reads', async () => {
+    const seen: unknown[] = []
+    jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+      getFeaturesArray: (_region: Region, opts: BaseOptions = {}) => {
+        opts.statusCallback?.('Downloading sequence')
+        return Promise.resolve([])
+      },
+    } as unknown as Awaited<ReturnType<typeof getFeatureAdapterOrThrow>>)
+    await translate(
+      transcriptWithCDS([{ start: 100, end: 106 }]),
+      createPeptideCache(),
+      { statusCallback: status => seen.push(status) },
+    )
+    expect(seen).toContain('Downloading sequence')
   })
 })
