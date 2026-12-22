@@ -1064,12 +1064,14 @@ shows the rule's id beside it.
 
 ## What the track menu offers
 
-**Edit marks...** shows every setting of the plot as form controls. Above are
-the settings of the plot as a whole: the field its sections stack by (`facet`)
-and the field that gives each value a row (`rows`), each with the order its
-values take, and the axis every mark stands on, with its title, type, pinned
-ends and grid. Below, the marks in paint order on the left, and on the right the
-selected mark's type, its steps, and a field picker per channel that type reads.
+**Edit marks...** shows the plot as form controls. Above are the settings of the
+plot as a whole: the field its sections stack by (`facet`) and the field that
+gives each value a row (`rows`), each with the order its values take, and the
+axis every mark stands on, with its title, type, pinned ends and grid. Below,
+the marks in paint order on the left, and on the right the selected mark's type,
+its steps, what its own `filter` keeps, a field picker per channel that type
+reads, and its zoom range. **Edit as text...** holds the rest, such as the
+display's own `transform` and `filter`.
 
 <Figure src="/img/mark_display/edit_plot.png" caption="Edit marks on a multiscale pair: the two marks on the left, the selected mark's channels and zoom range on the right."/>
 

@@ -149,6 +149,29 @@ right-clicking a point pins it as the index
 }
 ```
 
+The index is the highest-scoring SNP on screen when the plot first joins LD. To
+open on one you choose, as a figure or a shared link does, give its position as
+`indexSnp`, a 1-based `chr:bp`, on the track's entry in a
+[session spec](/docs/urlparams#advanced-track-configuration):
+
+```json
+{
+  "views": [
+    {
+      "type": "LinearGenomeView",
+      "assembly": "hg19",
+      "loc": "2:191,700,000-192,400,000",
+      "tracks": [
+        {
+          "trackId": "sle_gwas",
+          "displaySnapshot": { "indexSnp": "2:191958656" }
+        }
+      ]
+    }
+  ]
+}
+```
+
 ## Any scored feature file
 
 `LinearManhattanDisplay` is also a display of `FeatureTrack`, so a selection

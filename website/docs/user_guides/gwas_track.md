@@ -147,7 +147,8 @@ tabix index unless it sits at `<file>.tbi`.
 
 With an LD table the track opens colored by r² to an index SNP. JBrowse picks
 the highest-scoring SNP on screen; right-click any point or use the track menu's
-**LD** submenu to change it.
+**LD** submenu to change it. A session spec can
+[name the index SNP](/docs/config_guides/gwas_track#example) to open on.
 
 ## See also
 
