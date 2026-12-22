@@ -1,3 +1,5 @@
+import { upperBound } from '@jbrowse/core/util/binarySearch'
+
 import { mergeSpans } from '../shared/mergeSpans.ts'
 import { MIN_RECT_WIDTH_PX } from './components/sharedRendererConstants.ts'
 import { outranks } from './labelReservation.ts'
@@ -214,15 +216,21 @@ export function planDensityCollapse({
   const collapsed = candidates.filter(mark => collapsedFeatureIds.has(mark.id))
   const collapsedSpansPx: Span[] = []
   const pileByMemberId = new Map<string, NamedPile>()
-  for (const [startPx, endPx] of mergeSpans(
+  const spans = mergeSpans(
     collapsed.map(mark => [mark.startPx, mark.endPx] as Span),
-  )) {
-    const members = collapsed
-      .filter(mark => mark.startPx < endPx && mark.endPx > startPx)
-      .flatMap(mark => {
-        const box = features.get(mark.id)
-        return box ? [{ ...box, id: mark.id }] : []
-      })
+  )
+  // The spans are ascending and disjoint, so a mark's is the last to start at
+  // or before it.
+  const spanStarts = spans.map(([startPx]) => startPx)
+  const membersBySpan = spans.map((): Member[] => [])
+  for (const { id, startPx } of collapsed) {
+    const box = features.get(id)
+    if (box) {
+      membersBySpan[upperBound(spanStarts, startPx) - 1]!.push({ ...box, id })
+    }
+  }
+  for (const [i, span] of spans.entries()) {
+    const members = membersBySpan[i]!
     const named = members.filter(m => namedFeatureIds.has(m.id))
     const [first, ...rest] = named
     if (first) {
@@ -239,7 +247,7 @@ export function planDensityCollapse({
         pileByMemberId.set(m.id, pile)
       }
     } else {
-      collapsedSpansPx.push([startPx, endPx])
+      collapsedSpansPx.push(span)
     }
   }
   return { collapsedFeatureIds, collapsedSpansPx, pileByMemberId }
