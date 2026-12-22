@@ -5,14 +5,14 @@
   },
   "plain": {
     "bytes": 629425,
-    "gzipBytes": 211957
+    "gzipBytes": 211958
   },
   "seam": {
     "bytes": 66704,
     "gzipBytes": 25278
   },
   "savedBytes": 21988,
-  "savedGzipBytes": 6441,
+  "savedGzipBytes": 6440,
   "muiKb": 636,
   "plainKb": 615,
   "seamKb": 65,
