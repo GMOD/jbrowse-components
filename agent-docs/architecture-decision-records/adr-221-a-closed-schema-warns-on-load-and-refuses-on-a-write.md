@@ -63,6 +63,8 @@ adapter dropped it in silence. Three reviews of that state found:
   (2026-12-22), in `canonicalizeAdapterSnapshot`. The adapter union takes one as
   its first member, so a track's `adapter: { uri: 'x.bed' }` read the file as a
   `CytobandAdapter`. It still loads as one: an untyped cytobands adapter works.
+  A type no loaded plugin registers is named the same way, ahead of MST's list
+  of every adapter schema.
 - **A `MultiWiggleAdapter` subadapter hands its adapter the keys that adapter
   declares** (`declaredSnapshot`), so a row's `name`, `group` and `color` stay
   metadata on the entry.

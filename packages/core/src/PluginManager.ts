@@ -1316,6 +1316,10 @@ export default class PluginManager {
       typeof snap.type === 'string'
     ) {
       const canonical = this.canonicalAdapterTypeName(snap.type)
+      if (!this.hasAdapterType(canonical)) {
+        const refusal = `no plugin loaded here registers an adapter type "${snap.type}"`
+        refuseElseWarnOnce(refusal, refusal)
+      }
       return canonical === snap.type ? snap : { ...snap, type: canonical }
     }
     return snap

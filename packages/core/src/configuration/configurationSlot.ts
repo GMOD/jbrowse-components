@@ -8,6 +8,7 @@ import {
 
 import { isCssColor } from '../util/cssColorParse.ts'
 import { isJexl, stringToJexlExpression } from '../util/jexlStrings.ts'
+import { isPlainObject } from '../util/objectUtils.ts'
 import { FileLocation, JexlExpressionString } from '../util/types/mst.ts'
 import { NUMBER_SLOT_TYPES } from './schemaTypes.ts'
 import { isCallbackValue } from './slotValueUtils.ts'
@@ -52,7 +53,7 @@ const CssColorEntryType = types.refinement(
 
 const MaybeFileLocation = types.snapshotProcessor(types.maybe(FileLocation), {
   preProcessor: (snap: SnapshotIn<typeof FileLocation> | undefined) =>
-    snap &&
+    isPlainObject(snap) &&
     (('uri' in snap && snap.uri === '') ||
       ('localPath' in snap && snap.localPath === ''))
       ? undefined

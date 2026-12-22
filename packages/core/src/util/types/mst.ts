@@ -101,7 +101,7 @@ export const FileLocation = types.snapshotProcessor<
   // satisfy the strict union; MST re-validates it against the union at runtime
   // @ts-expect-error
   preProcessor(snap) {
-    if (snap.locationType) {
+    if (typeof snap !== 'object' || snap.locationType) {
       return snap
     } else {
       const { uri, localPath, blob } = snap

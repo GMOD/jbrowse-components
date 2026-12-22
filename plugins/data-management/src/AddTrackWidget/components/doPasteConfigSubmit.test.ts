@@ -7,6 +7,7 @@ import type { AddTrackModel } from '../model.ts'
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
 afterEach(() => {
+  jest.restoreAllMocks()
   localStorage.clear()
   sessionStorage.clear()
 })
@@ -183,6 +184,7 @@ function unbuildableTrackConf(trackId: string) {
 // nothing to retry from — the pasted JSON lives in component state and dies
 // with the unmount
 test('keeps the widget open when every pasted config was rejected', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
   const { session, widget } = setup()
   widget.setTrackName('a name being typed')
   await doPasteConfigSubmit({
@@ -196,9 +198,13 @@ test('keeps the widget open when every pasted config was rejected', async () => 
   expect(session.getTrackById('bad2')).toBeUndefined()
   expect([...session.activeWidgets.keys()]).toContain('addTrackWidget')
   expect(widget.altTrackName).toBe('a name being typed')
+  expect(warn.mock.calls.flat()).toEqual([
+    'no plugin loaded here registers an adapter type "NoSuchAdapterAnywhere"',
+  ])
 })
 
 test('closes the widget when a paste lands at least one of its configs', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {})
   const { session, view, widget } = setup()
   widget.setTrackName('a name being typed')
   await doPasteConfigSubmit({

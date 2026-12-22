@@ -98,7 +98,7 @@ describe('the track `adapter` slot never reads as undefined', () => {
   })
 })
 
-describe('an adapter that names no type', () => {
+describe('an adapter naming no registered type', () => {
   const track = (adapter: unknown) => ({
     trackId: 'untyped',
     type: 'FeatureTrack',
@@ -126,6 +126,17 @@ describe('an adapter that names no type', () => {
     expect(() =>
       refusingUndeclaredKeys(() => schema.create(track({ uri: 'w.txt' }))),
     ).toThrow(/names its "type".*names none$/)
+  })
+
+  it('is named by the type it misspells', () => {
+    const words = 'no plugin loaded here registers an adapter type "BAdaptor"'
+    const schema = trackConfigSchema()
+    const misspelt = track({ type: 'BAdaptor', uri: 'b.txt' })
+    expect(() => schema.create(misspelt)).toThrow()
+    expect(warn.mock.calls.flat()).toEqual([words])
+    expect(() => refusingUndeclaredKeys(() => schema.create(misspelt))).toThrow(
+      words,
+    )
   })
 
   it('loads without a word when it is omitted or empty', () => {

@@ -381,6 +381,15 @@ describe('toCallbackValue', () => {
   })
 })
 
+test.each([
+  { type: 'fileLocation', defaultValue: { uri: 'd' } },
+  { type: 'maybeFileLocation' },
+] as const)('a $type slot refuses a bare string as it was written', def => {
+  expect(() => makeConfig(def, 'x.bam')).toThrow(
+    /value `"x\.bam"` is not assignable/,
+  )
+})
+
 describe('toFixedValue', () => {
   test('returns a non-callback value unchanged', () => {
     expect(toFixedValue('red', 'color', 'black', jexl)).toBe('red')
