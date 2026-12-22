@@ -85,7 +85,6 @@ export type {
   PackHeightCache,
   PackedBottoms,
 } from './LinearBasicDisplay/layout.ts'
-export { layoutRegionKey } from './LinearBasicDisplay/layoutInputs.ts'
 export type {
   IsoformCountFreeInputs,
   LabelRoomFactorFreeInputs,
@@ -137,7 +136,3 @@ export { representativeIsoform } from './RenderFeatureDataRPC/glyphs/subfeatures
 export type { IsoformSettings } from './RenderFeatureDataRPC/glyphs/subfeatures.ts'
 export { mergeSpans, subtractSpans } from './shared/mergeSpans.ts'
 export type { Span as GlyphSpan } from './shared/mergeSpans.ts'
-
-// The feature glyph pipeline's front half as a pure function, for a display
-// outside this plugin checking its own glyphs against it.
-export { buildFeatureRenderData } from './RenderFeatureDataRPC/buildFeatureRenderData.ts'

@@ -1,17 +1,26 @@
+import SerializableFilterChain from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
 import { SimpleFeature } from '@jbrowse/core/util'
+import { MISCONFIGURED_COLOR } from '@jbrowse/core/util/color'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { DEFAULT_CANONICAL_TRANSCRIPTS } from '@jbrowse/core/util/isoformRank'
 import createJexlInstance from '@jbrowse/core/util/jexl'
-import { buildFeatureRenderData } from '@jbrowse/plugin-features'
+import { colorSnapshotOf } from '@jbrowse/display-kit/colorConfigSchema'
+import { buildFeatureRenderData } from '@jbrowse/plugin-features/band'
 
-import { LaneGene } from './geneGlyph.ts'
+import { configSchemaFactory } from './configSchema.ts'
+import { geneColorEncodingOf, geneColors } from './geneColor.ts'
+import { LaneGene, laneGeneFeatures, laneGeneFilter } from './geneGlyph.ts'
 import { buildLaneCells } from './multiwayGeometry.ts'
 import { PX_ORIGIN } from './multiwayRenderTypes.ts'
 
+import type { GeneColors } from './geneColor.ts'
 import type { Lane } from './laneStack.ts'
+import type { SimpleFeatureSerializedNoId } from '@jbrowse/core/util'
 import type { DisplayConfig } from '@jbrowse/plugin-features'
 
-// An identity px map: a lane's px less PX_ORIGIN is the feature track's bp.
+// An identity px map: a lane's px less PX_ORIGIN is the feature track's bp, and
+// a flipped lane's is its mirror in WIDTH.
+const WIDTH = 1000
 const HEIGHT = 10
 const GENE_START = 100
 const GENE_END = 900
@@ -115,6 +124,45 @@ const isoforms = new SimpleFeature({
   ],
 })
 
+const spliced = (
+  type: string,
+  strand: number | undefined,
+  subfeatures: SimpleFeatureSerializedNoId[],
+) =>
+  new SimpleFeature({
+    uniqueId: `${type}-${strand}`,
+    refName: 'chr1',
+    start: GENE_START,
+    end: GENE_END,
+    strand,
+    type,
+    subfeatures,
+  })
+
+const minusStrand = spliced('mRNA', -1, [
+  part('m1', 'exon', 100, 300),
+  part('m2', 'exon', 500, 900),
+  part('mc1', 'CDS', 250, 300),
+  part('mc2', 'CDS', 500, 700),
+])
+
+const blocks = spliced('', undefined, [
+  part('b1', 'block', 100, 200),
+  part('b2', 'block', 400, 500),
+  part('b3', 'block', 850, 900),
+])
+
+const utrOnly = spliced('mRNA', 1, [
+  part('u1', 'five_prime_UTR', 100, 300),
+  part('u2', 'three_prime_UTR', 600, 900),
+])
+
+const intronRows = spliced('ncRNA', 1, [
+  part('i1', 'exon', 100, 300),
+  part('i2', 'intron', 300, 600),
+  part('i3', 'exon', 600, 900),
+])
+
 const config: DisplayConfig = {
   featureHeight: HEIGHT,
   subfeatureLabels: 'none',
@@ -130,29 +178,47 @@ const config: DisplayConfig = {
   labels: { name: '', description: '' },
 }
 
-function render(gene: SimpleFeature, transcriptMode: 'all' | 'representative') {
+const jexl = createJexlInstance()
+
+function render({
+  genes,
+  transcriptMode = 'all',
+  flipped = false,
+  color = config.color,
+  colors = fills,
+}: {
+  genes: LaneGene[]
+  transcriptMode?: 'all' | 'representative'
+  flipped?: boolean
+  color?: DisplayConfig['color']
+  colors?: GeneColors
+}) {
   const track = buildFeatureRenderData({
-    features: [gene],
-    config: { ...config, transcriptMode },
-    jexl: createJexlInstance(),
+    features: genes.map(gene => gene.feature),
+    config: { ...config, transcriptMode, color },
+    jexl,
     regionStart: 0,
-    regionEnd: 1000,
+    regionEnd: WIDTH,
   })
+  const spanOf = (_refName: string, start: number, end: number) =>
+    flipped ? [WIDTH - start, WIDTH - end] : [start, end]
   const { glyphs: lane } = buildLaneCells({
     lane: {
       glyphTop: 0,
-      spanOf: (_refName: string, start: number, end: number) => [start, end],
-      spansOf: (_refName: string, start: number, end: number) => [[start, end]],
-      baseline: [[0, 1000]],
+      spanOf,
+      spansOf: (refName: string, start: number, end: number) => [
+        spanOf(refName, start, end),
+      ],
+      baseline: [[0, WIDTH]],
       holes: [],
       canon: (refName: string) => refName,
       placements: new Map(),
     } as unknown as Lane,
-    genes: [new LaneGene(gene, config)],
+    genes,
     glyphHeight: HEIGHT,
-    width: 1000,
+    width: WIDTH,
     colors: {
-      genes: fills,
+      genes: colors,
       boxes: fills,
       stroke: '#222',
       divider: '#ccc',
@@ -163,22 +229,38 @@ function render(gene: SimpleFeature, transcriptMode: 'all' | 'representative') {
   return { track, lane, trackTop: Math.min(...track.rectYs) }
 }
 
+const drawnGene = (feature: SimpleFeature) => new LaneGene(feature, config)
+
+/** px of the ends of each primitive as a lane at identity holds them */
+const laneXs = (positions: ArrayLike<number>) =>
+  Array.from(positions, x => x - PX_ORIGIN)
+
+/** the track's bp on screen, the way a reversed view mirrors them */
+function trackXs(positions: ArrayLike<number>, flipped: boolean) {
+  const xs = Array.from(positions)
+  return flipped
+    ? xs.map((_, i) => WIDTH - xs[i % 2 === 0 ? i + 1 : i - 1]!)
+    : xs
+}
+
+const mirroredStrands = (strands: ArrayLike<number>, flipped: boolean) =>
+  Array.from(strands, strand => (flipped && strand ? -strand : strand))
+
 const round = (n: number) => Number(n.toFixed(3))
 
 // Each side measures y from its own row top; the two lay rows out differently.
 function boxes(
-  positions: ArrayLike<number>,
+  xs: number[],
   ys: Float32Array,
   heights: Float32Array,
   flags: Uint32Array,
-  origin: number,
   top: number,
 ) {
   const out: [number, number, number, number, number][] = []
   for (let i = 0; i < ys.length; i++) {
     out.push([
-      positions[i * 2]! - origin,
-      positions[i * 2 + 1]! - origin,
+      xs[i * 2]!,
+      xs[i * 2 + 1]!,
       round(ys[i]! - top),
       round(heights[i]!),
       flags[i]!,
@@ -188,60 +270,84 @@ function boxes(
 }
 
 function lines(
-  positions: ArrayLike<number>,
+  xs: number[],
   ys: Float32Array,
-  origin: number,
+  directions: number[],
   top: number,
 ) {
-  const out: [number, number, number][] = []
+  const out: [number, number, number, number][] = []
   for (let i = 0; i < ys.length; i++) {
-    out.push([
-      positions[i * 2]! - origin,
-      positions[i * 2 + 1]! - origin,
-      round(ys[i]! - top),
-    ])
+    out.push([xs[i * 2]!, xs[i * 2 + 1]!, round(ys[i]! - top), directions[i]!])
   }
   return out.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])
 }
 
-describe.each([
+const laneBoxes = ({ lane }: ReturnType<typeof render>) =>
+  boxes(
+    laneXs(lane.rectPositions),
+    lane.rectYs,
+    lane.rectHeights,
+    lane.rectDensityFade,
+    0,
+  )
+
+const trackBoxes = (
+  { track, trackTop }: ReturnType<typeof render>,
+  flipped = false,
+) =>
+  boxes(
+    trackXs(track.rectPositions, flipped),
+    track.rectYs,
+    track.rectHeights,
+    track.rectDensityFade,
+    trackTop,
+  )
+
+const SHAPES = [
   ['one transcript', oneTranscript, 'all'],
   ['the representative of several', isoforms, 'representative'],
-] as const)('%s', (_name, gene, mode) => {
-  const { track, lane, trackTop } = render(gene, mode)
+  ['a minus-strand transcript', minusStrand, 'all'],
+  ['the blocks of a BED row', blocks, 'all'],
+  ['a transcript of UTRs alone', utrOnly, 'all'],
+  ['a non-coding transcript naming its introns', intronRows, 'all'],
+] as const
+
+describe.each(
+  SHAPES.flatMap(([name, feature, transcriptMode]) =>
+    [false, true].map(flipped => ({
+      name: flipped ? `${name}, flipped` : name,
+      feature,
+      transcriptMode,
+      flipped,
+    })),
+  ),
+)('$name', ({ feature, transcriptMode, flipped }) => {
+  const drawn = render({
+    genes: [drawnGene(feature)],
+    transcriptMode,
+    flipped,
+  })
+  const { track, lane, trackTop } = drawn
 
   test('a lane emits the boxes the feature track emits, at its UTR height and centring', () => {
-    expect(
-      boxes(
-        lane.rectPositions,
-        lane.rectYs,
-        lane.rectHeights,
-        lane.rectDensityFade,
-        PX_ORIGIN,
-        0,
-      ),
-    ).toEqual(
-      boxes(
-        track.rectPositions,
-        track.rectYs,
-        track.rectHeights,
-        track.rectDensityFade,
-        0,
-        trackTop,
-      ),
-    )
+    expect(laneBoxes(drawn)).toEqual(trackBoxes(drawn, flipped))
   })
 
   test('a lane connects the introns the feature track connects, on the box centre', () => {
     // the lane's own baseline has no counterpart on the feature track
     const laneIntrons = lines(
-      lane.linePositions,
+      laneXs(lane.linePositions),
       lane.lineYs,
-      PX_ORIGIN,
+      [...lane.lineDirections],
       0,
     ).filter(([start, end]) => start >= GENE_START && end <= GENE_END)
     expect(laneIntrons).toEqual(
-      lines(track.linePositions, track.lineYs, 0, trackTop),
+      lines(
+        trackXs(track.linePositions, flipped),
+        track.lineYs,
+        mirroredStrands(track.lineDirections, flipped),
+        trackTop,
+      ),
     )
     // rectYs is a box top and lineYs its centre, half a height below
     expect(laneIntrons.map(l => l[2])).toContain(HEIGHT / 2)
@@ -249,21 +355,114 @@ describe.each([
 
   test('a lane anchors the strand arrow where the feature track does', () => {
     const arrows = (
-      d: {
-        arrowXs: ArrayLike<number>
-        arrowYs: Float32Array
-        arrowDirections: ArrayLike<number>
-      },
-      origin: number,
+      xs: number[],
+      ys: Float32Array,
+      directions: number[],
       top: number,
-    ): [number, number, number][] =>
-      [...d.arrowYs]
-        .map((y, i): [number, number, number] => [
-          d.arrowXs[i]! - origin,
-          round(y - top),
-          d.arrowDirections[i]!,
-        ])
-        .sort((a, b) => a[0] - b[0])
-    expect(arrows(lane, PX_ORIGIN, 0)).toEqual(arrows(track, 0, trackTop))
+    ) => [...ys].map((y, i) => [xs[i]!, round(y - top), directions[i]!])
+    expect(
+      arrows(laneXs(lane.arrowXs), lane.arrowYs, [...lane.arrowDirections], 0),
+    ).toEqual(
+      arrows(
+        Array.from(track.arrowXs, x => (flipped ? WIDTH - x : x)),
+        track.arrowYs,
+        mirroredStrands(track.arrowDirections, flipped),
+        trackTop,
+      ),
+    )
   })
+})
+
+function laneColors(color: Record<string, unknown>) {
+  const conf = configSchemaFactory().create(
+    {
+      type: 'MultiWaySyntenyDisplay',
+      displayId: 'parity',
+      encoding: { color },
+    },
+    { pluginManager: { jexl } },
+  )
+  return geneColors(
+    conf,
+    geneColorEncodingOf(colorSnapshotOf(conf.encoding.color)),
+    undefined,
+    jexl,
+  )
+}
+
+test.each([
+  "jexl:startsWith(feature.note,'k')?'red':'blue'",
+  'jexl:feature.note',
+])('a lane paints the boxes %s fails on as the feature track does', value => {
+  const { lane, track } = render({
+    genes: [drawnGene(oneTranscript)],
+    color: { value, field: '' },
+    colors: laneColors({ value }),
+  })
+  const painted = new Set(lane.rectColors)
+  expect(painted).toEqual(new Set(track.rectColors))
+  expect(painted).toEqual(new Set([cssColorToABGR(MISCONFIGURED_COLOR)]))
+})
+
+test('a lane files a gene under the value the feature track reads off its transcript', () => {
+  const field = 'transcriptType'
+  const aggregated = new SimpleFeature({
+    ...part('aggregated', 'gene', GENE_START, GENE_END),
+    subfeatures: [
+      {
+        ...part('tx', 'mRNA', GENE_START, GENE_END),
+        [field]: 'protein_coding',
+        subfeatures: [
+          part('x', 'exon', GENE_START, GENE_END),
+          part('c', 'CDS', 200, 800),
+        ],
+      },
+    ],
+  })
+  const { lane, track } = render({
+    genes: [drawnGene(aggregated)],
+    color: { value: undefined, field },
+    colors: laneColors({ field }),
+  })
+  expect(lane.hits.map(hit => hit.fill?.key)).toEqual(['protein_coding'])
+  expect(track.colorValues!.values).toEqual(['protein_coding'])
+  expect(new Set(track.rectColorValues)).toEqual(new Set([1]))
+})
+
+test("a lane draws a tRNA beside a gene, and no gene its track's filter drops", () => {
+  const locus = (
+    uniqueId: string,
+    type: string,
+    start: number,
+    gene_biotype: string,
+  ) =>
+    new SimpleFeature({
+      ...part(uniqueId, type, start, start + 100),
+      gene_biotype,
+    })
+  const coding = locus('coding', 'gene', 100, 'protein_coding')
+  const trna = locus('trna', 'tRNA', 300, 'protein_coding')
+  const pseudo = locus('pseudo', 'gene', 500, 'pseudogene')
+  const filters = laneGeneFilter({
+    trackId: 'genes',
+    type: 'FeatureTrack',
+    displays: [
+      {
+        type: 'LinearBasicDisplay',
+        filter: [
+          'geneLike',
+          { field: 'gene_biotype', equal: 'protein_coding' },
+        ],
+      },
+    ],
+  })
+  const admitted = new SerializableFilterChain({ filters, jexl })
+  const genes = laneGeneFeatures(
+    [coding, trna, pseudo].filter(f => admitted.passes(f)),
+    config,
+  )
+  expect(genes.map(gene => gene.feature.id())).toEqual(['coding', 'trna'])
+  const drawn = render({ genes })
+  expect(laneBoxes(drawn)).toEqual(trackBoxes(drawn))
+  expect(laneBoxes(drawn)).toHaveLength(2)
 })
