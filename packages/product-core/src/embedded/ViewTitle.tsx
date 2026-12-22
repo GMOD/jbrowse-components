@@ -12,7 +12,7 @@ import {
 } from '@jbrowse/core/util/hooks'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import MenuIcon from '@mui/icons-material/Menu'
-import { IconButton, Typography, alpha } from '@mui/material'
+import { IconButton, Tooltip, Typography, alpha } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import type { IBaseViewModel } from '@jbrowse/core/pluggableElementTypes/models/BaseViewModel'
@@ -97,15 +97,18 @@ const ViewTitle = observer(function ViewTitle({
         </Typography>
       ) : null}
       <div className={classes.grow} />
-      <IconButton
-        onClick={() => {
-          setDialogOpen(true)
-        }}
-      >
-        <div style={{ width: 22, height: 22 }}>
-          <Logomark variant="white" />
-        </div>
-      </IconButton>
+      <Tooltip title="About JBrowse">
+        <IconButton
+          aria-label="About JBrowse"
+          onClick={() => {
+            setDialogOpen(true)
+          }}
+        >
+          <div style={{ width: 22, height: 22 }}>
+            <Logomark variant="white" />
+          </div>
+        </IconButton>
+      </Tooltip>
       {dialogOpen ? (
         <Suspense fallback={null}>
           <VersionAboutDialog
