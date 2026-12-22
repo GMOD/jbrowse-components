@@ -142,6 +142,7 @@ export default defineConfig({
     '/docs/tutorials/circular_synteny/': `${BASE}/docs/user_guides/circular_view/#synteny-ribbons`,
     '/docs/tutorials/allvsall_synteny/': `${BASE}/docs/tutorials/synteny_visualization/#align-every-strain-in-one-run`,
     '/docs/tutorials/scatac_pseudobulk/': `${BASE}/docs/tutorials/scrna_pseudobulk/`,
+    '/docs/tutorials/dog10k_lof/': `${BASE}/docs/tutorials/variant_interpretation/`,
     '/docs/tutorials/giab_hg002_reads/': `${BASE}/docs/user_guides/alignments_track/`,
     '/docs/user_guides/multiquantitative_track/': `${BASE}/docs/user_guides/quantitative_track/`,
     '/docs/config_guides/multiquantitative_track/': `${BASE}/docs/config_guides/quantitative_track/`,

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Reproducibly build the read slices behind the Dog10K structural-variant
-# figures in website/docs/tutorials/dog10k_svs.md and dog10k_lof.md: a few
+# figures in website/docs/tutorials/dog10k_svs.md: a few
 # kilobases of each published CRAM around the FGF4 intron calls, the AMY2B
 # duplication and the CYP1A2 copy-number element, as small BAMs the tutorial
 # tracks read from jbrowse.org.

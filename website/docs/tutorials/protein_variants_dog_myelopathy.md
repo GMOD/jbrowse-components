@@ -210,7 +210,7 @@ structure.
 ## See also
 
 - [](/docs/tutorials/protein_variants_sickle_cell)
-- [](/docs/tutorials/dog10k_lof)
+- [](/docs/tutorials/variant_interpretation)
 - [](/docs/tutorials/genomes_proteins)
 
 ## External links

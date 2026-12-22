@@ -132,6 +132,7 @@ How to drive JBrowse once it is running. New here? Start with the
 
 ### Cancer genomics
 
+- [](/docs/tutorials/variant_interpretation)
 - [](/docs/tutorials/cancer_sv)
 - [](/docs/tutorials/sv_callset_review)
 - [](/docs/tutorials/k562_fusions)
@@ -151,7 +152,6 @@ How to drive JBrowse once it is running. New here? Start with the
 #### Dog10K
 
 - [](/docs/tutorials/dog10k_selection)
-- [](/docs/tutorials/dog10k_lof)
 - [](/docs/tutorials/dog10k_svs)
 - [](/docs/tutorials/local_ancestry)
 - [](/docs/tutorials/dog10k_roh)

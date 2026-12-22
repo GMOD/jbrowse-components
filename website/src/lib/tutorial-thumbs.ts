@@ -69,22 +69,12 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.47, 0.98],
     position: 'left',
   },
-  // All three Dog10K cards come off the DENSE figure on their page rather than
+  // The Dog10K cards come off the DENSE figure on their page rather than
   // the single-variant one, for a measured reason: a genotype column is a thin
   // band in a mostly empty frame, and at card size the empty frame is what a
-  // reader sees. The lof card used to crop dog10k-cyp1a2-nonsense through its
-  // callout ("Arg37…", "metabol…") and the svs card kept the 85% of the NHEJ1
+  // reader sees. The svs card used to keep the 85% of the NHEJ1
   // window that is grey, because the deletion sits at the right edge of a
   // whole-gene view and no 5:3 crop holds both the row labels and the blocks.
-  dog10k_lof: {
-    // the two copy-number lanes, named animals over the collection: a red
-    // expansion block against grey diploid, which is legible at card size where
-    // the nonsense variant's single column is not
-    src: 'dog10k-cyp1a2-cohort-copy-number.png',
-    caption: 'Dog10K copy number over CYP1A2 on chr30.',
-    band: [0.34, 1],
-    xband: [0.05, 1],
-  },
   dog10k_selection: {
     // the Manhattan scan rather than the IGF1 matrix, which was rejected for
     // this exact surface ("looks cool but is not a very clear message").
@@ -300,6 +290,12 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.6, 1],
     xband: [0.31, 0.75],
     position: 'center',
+  },
+  variant_interpretation: {
+    // the classification rows and the frequency plot, past the gene track
+    src: 'variant_interpretation/last_exon.png',
+    caption: "Stop-gained variants in BRCA2's last exon on hg38.",
+    band: [0.44, 1],
   },
   mappability_qc: {
     // The SMN1 half of the two-locus figure: the mappability lane mostly empty,

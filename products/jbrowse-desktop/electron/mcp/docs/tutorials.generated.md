@@ -186,20 +186,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/display_settings/
 
 - https://jbrowse.org/code/jb2/main/test_data/volvox/config.json
 
-## A loss-of-function allele across breeds (Dog10K)
-
-Locate a nonsense variant from the reference sequence, then read its genotypes across dog breeds and wolves
-
-Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_lof/
-
-- https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
-- https://jbrowse.org/code/jb2/main/test_data/dog10k/config.json
-- https://jbrowse.org/code/jb2/main/test_data/dog10k/dog10k_cyp1a2_cpg.bed.gz
-- https://jbrowse.org/demos/dog10k_sv_reads/dog10k_cyp1a2_CHIH000005.bam
-- https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
-- https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz.csi
-- https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz
-
 ## Runs of homozygosity in dog breeds (Dog10K)
 
 Call runs of homozygosity with bcftools roh, paint them one row per animal, and check the edge of a run against the genotypes
@@ -1065,3 +1051,15 @@ Page: https://jbrowse.org/jb2/docs/tutorials/tp53_structures/
 
 - https://jbrowse.org/code/jb2/main/test_data/protein3d_config.json
 - https://rest.uniprot.org/uniprotkb/P04637.gff
+
+## Does a new stop codon matter? (BRCA2)
+
+Compare two stop codons near the end of BRCA2, one pathogenic and one benign, against the transcript, ClinVar, gnomAD and a carrier's reads
+
+Page: https://jbrowse.org/jb2/docs/tutorials/variant_interpretation/
+
+- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240124/HG00108.final.cram
+- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240124/HG00108.final.cram.crai
+- https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb
+- https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb
+- https://jbrowse.org/ucsc/hg38/config.json

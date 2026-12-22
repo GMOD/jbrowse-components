@@ -32,12 +32,12 @@
     "TAIR10_genes": "TAIR10 genes (NCBI RefSeq)"
   },
   "https://jbrowse.org/demos/brassica_ack/config.json": {
-    "arabidopsis_brapa_ack": "Arabidopsis vs Brassica rapa gene pairs (MCScan), by ancestral block",
-    "GCF_000001735.4-ncbiRefSeq": "NCBI RefSeq - RefSeq All"
+    "arabidopsis_brapa_ack": "Arabidopsis vs Brassica rapa gene pairs (MCScan), by ancestral block"
   },
   "https://jbrowse.org/demos/cancer_sv/config.json": {
     "COLO829_somatic_sv": "COLO829 somatic SVs (nanomonsv)",
     "COLO829_tumor_ont": "COLO829 tumour (ONT R10, haplotagged)",
+    "COLO829BL_normal_ont": "COLO829BL matched normal (ONT R10)",
     "der3_segments": "Where each segment came from",
     "der3_vs_hg38": "Derivative allele vs hg38",
     "K562_10x_sv": "K562 DNA breakpoints (10X linked reads, lifted to hg38)",
@@ -111,8 +111,6 @@
     "grape_peach_cacao_blocks": "Grape vs peach, cacao, arabidopsis, poplar, tomato, citrus (MCScan blocks)"
   },
   "https://jbrowse.org/demos/hg002/config.json": {
-    "hg002_genes_mat": "Genes (JHU Liftoff v0.6, HG002 v1.1 MAT)",
-    "hg002_genes_pat": "Genes (JHU Liftoff v0.6, HG002 v1.1 PAT)",
     "hg002v1.2_mat_vs_pat": "Maternal vs paternal (Q100 chain)"
   },
   "https://jbrowse.org/demos/hg38_vertebrates/config.json": {
@@ -187,9 +185,7 @@
     "ncbi_refseq_hg38": "NCBI RefSeq genes"
   },
   "https://jbrowse.org/demos/soybean/config.json": {
-    "soybean_rhg1_chip": "SoySNP50K within 1 Mb of Rhg1, 1500 of 19280 USDA accessions (Song et al. 2015), ordered by their genotypes in Lee et al. 2015's S2 block",
     "soybean_rhg1_chip_fst_typed": "Fst per SNP, single- vs multi-copy: 103 lines typed by read depth here, 76 more by Lee et al. 2015 Table S1",
-    "soybean_rhg1_chip_ld": "r2 between SoySNP50K SNPs within 1 Mb of Rhg1, 19280 accessions (PLINK 1.9)",
     "soybean_rhg1_copies_Jack": "Jack: Rhg1 repeat copies and their genes",
     "soybean_rhg1_copies_Peking": "Peking: Rhg1 repeat copies and their genes",
     "soybean_rhg1_copies_Wm82": "Williams 82: Rhg1 repeat copies and their genes",
@@ -208,7 +204,6 @@
   "https://jbrowse.org/demos/tomato/config.json": {
     "SL4.0-fw32_depth": "Short-read depth at fw3.2 over each accession's flanks: copies per haplotype",
     "SL4.0-ITAG4.0": "ITAG4.0 genes",
-    "SL4.0-lin360_pi_ratio_10000": "Nucleotide diversity, big-fruited over S. pimpinellifolium (Lin 2014, log2, 10 kb windows)",
     "SL4.0-lin360_pi_ratio_100000": "Nucleotide diversity, big-fruited over S. pimpinellifolium (Lin 2014, log2, 100 kb windows)",
     "SL4.0-lin360_sweeps": "Domestication and improvement sweeps (Lin 2014, Supplementary Tables 7 and 8)",
     "tomato_fw32_lanes": "fw3.2 in wild, cherry and cultivated tomato assemblies, each aligned to SL4.0 (minimap2)"
@@ -217,8 +212,6 @@
   "https://jbrowse.org/hubs/genark/GCF/040/938/575/GCF_040938575.1/config.json": {},
   "https://jbrowse.org/pangenome/hprc-grch38/config.json": {
     "hg38_ncbiRefSeq_ucsc": "NCBI RefSeq genes (hg38)",
-    "hg38-1KGP_3202.Illumina_ensemble_callset.freeze_V1": "1000 Genomes SVs, Illumina high coverage (3,202 samples)",
-    "hg38-HGSVC3-sv-insdel": "HGSVC3 SVs, 65 phased assemblies",
     "hprc_bubble_score": "HPRC release 2 graph: variability (segments per bubble)",
     "hprc_minigraph_bubbles": "HPRC release 2 bubbles",
     "hprc_minigraph_segments": "HPRC release 2 graph, read from the haplotype walk files",
@@ -248,6 +241,7 @@
     "hg38-phyloP100way": "Basewise Conservation (phyloP) - 100-way vertebrate alignment",
     "hg38-phyloP470wayBW": "Basewise Conservation (phyloP) - 470 phyloP",
     "hg38-unipDomain": "UniProt - Domains",
+    "hg38-unipInterest": "UniProt - Interest",
     "hg38-wgEncodeRegMarkH3k27ac": "Layered H3K27Ac (hg19)",
     "hg38-wgEncodeRegMarkH3k4me3": "Layered H3K4Me3 (hg19)"
   },

@@ -403,7 +403,6 @@ region, so any trait in the sample table can substitute. To scan another trait:
 
 ## See also
 
-- [](/docs/tutorials/dog10k_lof)
 - [](/docs/tutorials/dog10k_svs)
 - [](/docs/tutorials/local_ancestry)
 - [](/docs/tutorials/dog10k_roh)

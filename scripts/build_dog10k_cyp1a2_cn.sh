@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Reproducibly build the CYP1A2 copy-number tracks that
-# website/docs/tutorials/dog10k_lof.md reads alongside its nonsense allele.
+# test_data/dog10k/config.json holds, which ggjbrowse's dog10k_lof tutorial also
+# reads.
 #
 # The Dog10K paper reports that half the collection carries three or more copies
 # of CYP1A2 (Meadows et al. 2023, Fig 10a). Those QuicK-mer2 estimates were

@@ -105,6 +105,7 @@ import { tomatoFw32Specs } from './specs/tomato_fw32.ts'
 import { trioSpecs } from './specs/trio.ts'
 import { uiSpecs } from './specs/ui.ts'
 import { userGuideSpecs } from './specs/user_guides.ts'
+import { variantInterpretationSpecs } from './specs/variant_interpretation.ts'
 import { variantsSpecs } from './specs/variants.ts'
 
 import type { ScreenshotSpec, SessionUrlSpec } from './screenshot-spec-types.ts'
@@ -118,6 +119,7 @@ export const specs: ScreenshotSpec[] = [
   ...alphagenome2Specs,
   ...annotationSpecs,
   ...variantsSpecs,
+  ...variantInterpretationSpecs,
   ...dtuSpecs,
   ...circrnaSpecs,
   ...bigwigSpecs,

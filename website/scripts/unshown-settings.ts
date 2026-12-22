@@ -22,14 +22,13 @@
 // sections that use them, so a path before the first heading is not counted.
 
 // The figure has to come AFTER the setting. A page whose section shows a
-// picture and then names a setting has shown something else: `dog10k_lof`
+// picture and then names a setting has shown something else, as when a page
 // draws copy number and then, thirty lines on, says to cluster the rows.
 //
 // That direction has one false positive, and the list keeps it. A section can
 // show one figure and then walk its lanes, naming under each the setting that
-// built it. `dog10k_lof` does that, and its clustered lane is already in the
-// frame above the sentence. **Don't shoot a second figure for one of these.**
-// Where a page is worth repairing at all, name the setting before the figure it
+// built it, and the lane is already in the frame above the sentence. **Don't
+// shoot a second figure for one of these.** Where a page is worth repairing at all, name the setting before the figure it
 // produced.
 import { fencedLines } from './docFenceRegions.ts'
 import { unwrapBold } from './unwrap-bold.ts'

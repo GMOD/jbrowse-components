@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the CYP1A2 track that
-# website/docs/tutorials/dog10k_lof.md follows along in.
+# Reproducibly build the CYP1A2 genotype track in
+# test_data/dog10k/config.json, which ggjbrowse's dog10k_lof tutorial also
+# reads.
 #
 # CYP1A2 metabolizes a long list of drugs, and dogs carry a nonsense variant in
 # it: chr30:38,261,635 C>T on UU_Cfam_GSD_1.0 turns codon 373's CGA into TGA.
