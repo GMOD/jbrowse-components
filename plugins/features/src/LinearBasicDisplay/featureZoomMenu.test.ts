@@ -105,4 +105,29 @@ describe('feature "Zoom to feature" context menu', () => {
     expect(Math.round(vr!.start)).toBe(8000)
     expect(Math.round(vr!.end)).toBe(9100)
   })
+
+  it('stays in the clicked assembly when another names the same contig', () => {
+    const { createDisplay } = createTestEnvironment({
+      extraAssemblyNames: ['volvox2'],
+    })
+    const { display, view } = createDisplay()
+    view.setDisplayedRegions([
+      { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10_000 },
+      { assemblyName: 'volvox2', refName: 'ctgA', start: 0, end: 10_000 },
+    ])
+
+    display.openContextMenu({
+      item: gene,
+      displayedRegionIndex: 1,
+      clientX: 0,
+      clientY: 0,
+    })
+    clickContextMenuItem(display, 'Zoom to feature')
+
+    expect(
+      view.visibleBlocks.map(
+        (vr: { displayedRegionIndex: number }) => vr.displayedRegionIndex,
+      ),
+    ).toEqual([1])
+  })
 })

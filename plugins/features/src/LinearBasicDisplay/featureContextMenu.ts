@@ -256,7 +256,8 @@ function navigateItems({
         // painted at.
         const end = Math.min(featureSpanEndBp(startBp, endBp), region.end)
         if (end > start) {
-          view.navTo({ refName: region.refName, start, end }, 0.2)
+          const { assemblyName, refName } = region
+          view.navTo({ assemblyName, refName, start, end }, 0.2)
         }
       },
     },

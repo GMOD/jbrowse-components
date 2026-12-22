@@ -38,6 +38,7 @@ import {
   canonicalTrackId,
   getTrackName,
   hideTrackGeneric,
+  isSameAssemblyName,
   launchToggleTrackGeneric,
   launchTrackGeneric,
   showTrackGeneric,
@@ -326,15 +327,22 @@ function resolveNavEndpoint({
     location.assemblyName || defaultAssemblyName,
     location.refName,
   )
-  const first = displayedRegions.find(r => r.refName === refName)
+  const { assemblyName } = location
+  const candidate = (r: Region) =>
+    r.refName === refName &&
+    (!assemblyName ||
+      isSameAssemblyName(r.assemblyName, assemblyName, assemblyManager))
+  const first = displayedRegions.find(candidate)
   if (!first) {
-    throw new Error(`could not find a region with refName "${refName}"`)
+    throw new Error(
+      `could not find a region with refName "${refName}"${assemblyName ? ` in assembly "${assemblyName}"` : ''}`,
+    )
   }
   const rawStart = location.start ?? first.start
   const rawEnd = location.end ?? first.end
   const index = displayedRegions.findIndex(
     r =>
-      r.refName === refName &&
+      candidate(r) &&
       rawStart >= r.start &&
       rawStart <= r.end &&
       rawEnd <= r.end &&
@@ -3003,7 +3011,8 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * entirely within a displayedRegion. Navigates to the first matching
        * location encountered.
        *
-       * Throws an error if navigation was unsuccessful
+       * Throws an error if navigation was unsuccessful, as it is for an
+       * assemblyName the view does not display
        *
        * @param query - a proposed location to navigate to
        * @param grow - optional multiplier to expand the region by (e.g., 0.2
@@ -3021,7 +3030,8 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * within a displayedRegion. Navigates to the first matching location
        * encountered.
        *
-       * Throws an error if navigation was unsuccessful
+       * Throws an error if navigation was unsuccessful, as it is for an
+       * assemblyName the view does not display
        *
        * @param locations - proposed location to navigate to
        * @param grow - optional multiplier to expand the region by (e.g., 0.2

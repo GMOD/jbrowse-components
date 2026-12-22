@@ -974,6 +974,31 @@ test('navTo with grow on a duplicated refName', () => {
   expect(model.bpPerPx).toBeCloseTo(1.75)
 })
 
+test('navTo a named assembly passes over another one showing the same contig', () => {
+  const { Session, LinearGenomeModel } = initialize()
+  const model = Session.create({ configuration: {} }).setView(
+    LinearGenomeModel.create({ type: 'LinearGenomeView' }),
+  )
+  model.setWidth(800)
+  model.setDisplayedRegions([
+    { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10000 },
+    { assemblyName: 'volvox2', refName: 'ctgA', start: 0, end: 10000 },
+  ])
+  model.navTo({ assemblyName: 'volvox2', refName: 'ctgA', start: 0, end: 5000 })
+  expect(model.offsetPx * model.bpPerPx).toBeGreaterThanOrEqual(10000)
+  model.navTo({ refName: 'ctgA', start: 0, end: 5000 })
+  expect(model.offsetPx).toBe(0)
+
+  model.setDisplayedRegions([
+    { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10000 },
+  ])
+  expect(() => {
+    model.navTo({ assemblyName: 'volvox2', refName: 'ctgA' })
+  }).toThrow(
+    'could not find a region with refName "ctgA" in assembly "volvox2"',
+  )
+})
+
 describe('animated zoom hands off to direct interaction', () => {
   function setup(id: string) {
     const { Session, LinearGenomeModel } = initialize()
