@@ -26,8 +26,9 @@ SV recipe equalled `split:only`.
   split evidence.
 - **Both ends must be placed.** MAPQ 0 carries no evidence; a split read counts
   when two read-adjacent placed pieces join (`makesJunction`), a discordant one
-  when its mate is placed, where the file writes MQ. 255 counts as placed. The
-  rule reads tags only, so every window answers alike. Over CFTR with no SV, 1145
+  when its mate is placed, where the file writes MQ. 255 counts as placed, and
+  an unmapped mate is not asked: bwa 0.7.19 writes `MQ:i:0` for it, which filed
+  the read as no evidence where files without the tag count it. The rule reads tags only, so every window answers alike. Over CFTR with no SV, 1145
   of HG008's reads are split and 247 have both ends placed.
 - **"Not facing FR" means the leftmost 5' end leads**, with a dovetail window of
   the record's `seq_length` (`@gmod/bam` 10.3.0, `@gmod/cram` 14.5.0). Leftmost

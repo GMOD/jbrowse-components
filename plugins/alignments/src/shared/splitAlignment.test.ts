@@ -1,8 +1,9 @@
-import { READ_MATE_UNPLACED } from '@jbrowse/alignments-core'
-import { SAM_FLAG_PAIRED } from '@jbrowse/cigar-utils'
+import { READ_MATE_UNPLACED, svSignalTier } from '@jbrowse/alignments-core'
+import { SAM_FLAG_MATE_UNMAPPED, SAM_FLAG_PAIRED } from '@jbrowse/cigar-utils'
 import { SimpleFeature } from '@jbrowse/core/util'
 
 import { readCategoryBitsOf, splitAlignmentSegments } from './splitAlignment.ts'
+import { svKindOf } from './svKind.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 
@@ -26,6 +27,25 @@ test.each([
     expect((readCategoryBitsOf(feature) & READ_MATE_UNPLACED) !== 0).toBe(
       unplaced,
     )
+  },
+)
+
+// bwa writes MQ:i:0 on a read whose mate is unmapped; other aligners write none.
+test.each([[0], [undefined]])(
+  'a read whose mate is unmapped is SV evidence at MQ %s',
+  mq => {
+    const feature = new SimpleFeature({
+      uniqueId: 'orphan',
+      refName: 'chr1',
+      start: 100,
+      end: 200,
+      flags: SAM_FLAG_PAIRED | SAM_FLAG_MATE_UNMAPPED,
+      score: 60,
+      CIGAR: '100M',
+      tags: mq === undefined ? {} : { MQ: mq },
+    })
+    expect(svSignalTier(readCategoryBitsOf(feature))).toBe(1)
+    expect(svKindOf(feature, undefined)).toBe('elsewhere')
   },
 )
 

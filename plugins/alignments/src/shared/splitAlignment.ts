@@ -7,7 +7,12 @@ import {
   splitBit,
   withSvTier,
 } from '@jbrowse/alignments-core'
-import { featurizeSAEntries, getClip, splitSA } from '@jbrowse/cigar-utils'
+import {
+  SAM_FLAG_MATE_UNMAPPED,
+  featurizeSAEntries,
+  getClip,
+  splitSA,
+} from '@jbrowse/cigar-utils'
 
 import { cigarCategoryBitsOf } from './extractCigarFeatures.ts'
 import { extractFeatureTagValue } from './extractFeatureTagValue.ts'
@@ -106,8 +111,12 @@ export function categoryBitsOf(
     pairOrientation,
   )
   // Read for a discordant pair alone, the only kind whose mate's placement a
-  // reader asks: every interchromosomal pair is one.
-  const mateMapq = bits & READ_DISCORDANT ? mateMapqOf(feature) : undefined
+  // reader asks: every interchromosomal pair is one. An unmapped mate has no
+  // placement to doubt, though bwa writes `MQ:i:0` for it.
+  const mateMapq =
+    bits & READ_DISCORDANT && !(flags & SAM_FLAG_MATE_UNMAPPED)
+      ? mateMapqOf(feature)
+      : undefined
   return withSvTier(
     mateMapq === 0 ? bits | READ_MATE_UNPLACED : bits,
     getMappingQuality(feature),
@@ -130,7 +139,7 @@ export function readCategoryBitsOf(feature: Feature) {
 }
 
 /**
- * The mate's MAPQ from the MQ tag, which Picard and GATK pipelines write;
+ * The mate's MAPQ from the MQ tag, which bwa, Picard and GATK pipelines write;
  * undefined in a file without it.
  */
 export function mateMapqOf(feature: Feature) {
