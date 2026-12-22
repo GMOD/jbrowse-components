@@ -33,20 +33,47 @@ describe('getSamplesFromConfig with samplesTsvLocation', () => {
   test('with no samples of its own, the table is the set, in its order', async () => {
     const { samples } = await getSamplesFromConfig(noTree, [], tsv)
     expect(samples).toEqual([
-      { name: 'c', label: 'Species C', color: '#f00', assemblyName: 'cAsm' },
-      { name: 'a', label: 'Species A', assemblyName: 'aAsm' },
+      {
+        name: 'c',
+        label: 'Species C',
+        color: '#f00',
+        assemblyName: 'cAsm',
+        clade: 'x',
+      },
+      { name: 'a', label: 'Species A', assemblyName: 'aAsm', clade: 'y' },
     ])
   })
 
   test('the table narrows a tree, keeps its order and wins over samples', async () => {
     const { samples, treeNewick } = await getSamplesFromConfig(
       local('./test_data/species.nh'),
-      [{ id: 'a', label: 'Config A', color: 'blue' }],
+      [
+        {
+          id: 'a',
+          label: 'Config A',
+          color: 'blue',
+          clade: 'config',
+          size: 3,
+        },
+      ],
       tsv,
     )
     expect(samples).toEqual([
-      { name: 'a', label: 'Species A', color: 'blue', assemblyName: 'aAsm' },
-      { name: 'c', label: 'Species C', color: '#f00', assemblyName: 'cAsm' },
+      {
+        name: 'a',
+        label: 'Species A',
+        color: 'blue',
+        assemblyName: 'aAsm',
+        clade: 'y',
+        size: 3,
+      },
+      {
+        name: 'c',
+        label: 'Species C',
+        color: '#f00',
+        assemblyName: 'cAsm',
+        clade: 'x',
+      },
     ])
     expect(collectLeafNames(parseNewick(treeNewick!))).toEqual(['a', 'c'])
   })
@@ -61,6 +88,25 @@ describe('getSamplesFromConfig with samplesTsvLocation', () => {
       expect.stringContaining('1 of the 3 samples in the guide tree'),
     ])
   })
+})
+
+test('a table column named assemblyConfigLocation leaves the samples entry its location', async () => {
+  const { samples } = await getSamplesFromConfig(
+    noTree,
+    [{ id: 'a', assemblyConfigLocation: { uri: 'a.json' } as never }],
+    {
+      uri: `data:text/plain,${encodeURIComponent('name\tassemblyConfigLocation\tclade\na\tb.json\ty\n')}`,
+      locationType: 'UriLocation',
+    },
+  )
+  expect(samples).toEqual([
+    {
+      name: 'a',
+      label: 'a',
+      clade: 'y',
+      assemblyConfigLocation: { uri: 'a.json' },
+    },
+  ])
 })
 
 describe('collectLeafNames', () => {
@@ -120,6 +166,17 @@ test('object array with explicit label and color preserved', () => {
     { name: 'hg38', label: 'Human', color: 'red' },
     { name: 'mm10', label: 'Mouse', color: undefined },
   ])
+})
+
+test('every other key of an entry is an attribute of its row', () => {
+  expect(normalizeSamples([{ id: 'mm39', clade: 'Glires' }])).toEqual([
+    { name: 'mm39', label: 'mm39', clade: 'Glires' },
+  ])
+})
+
+test('an empty assemblyName is none, so the row opens the assembly its id names', () => {
+  const [row] = normalizeSamples([{ id: 'hg38', assemblyName: '' }])
+  expect(row).not.toHaveProperty('assemblyName')
 })
 
 test('object array — missing label defaults to id', () => {

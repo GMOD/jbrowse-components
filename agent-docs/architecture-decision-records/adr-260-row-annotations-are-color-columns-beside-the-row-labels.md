@@ -42,8 +42,8 @@ A column is 12 px; 8 px did not read on a projector.
 
 ## Consequences
 
-Several annotations show several keys. A mark display over a VCF or MAF draws
-none from a samples table
+Several annotations show several keys. A mark display over a VCF draws none
+from a samples table
 (`ideas/ready/a-row-listing-carries-its-rows-attributes.md`).
 
 ## Rejected

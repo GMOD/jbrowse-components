@@ -18,6 +18,7 @@ export interface SampleConfigEntry {
   color?: string
   assemblyName?: string
   assemblyConfigLocation?: UriLocation
+  [attribute: string]: unknown
 }
 
 export type SampleConfig = (string | SampleConfigEntry)[]
@@ -38,6 +39,8 @@ export type SampleConfig = (string | SampleConfigEntry)[]
  * id the sidebar labels a row with, the id `rowIndexBySrc` keys on and the id
  * the adapter matches are the same string.
  *
+ * Every other key of an entry is an attribute of its row, as `clade`.
+ *
  * An entry naming nothing is dropped rather than becoming a nameless row — it
  * used to throw out of sample resolution, which fails the whole track.
  */
@@ -48,17 +51,24 @@ export function normalizeSamples(r: SampleConfig): MafRow[] {
     // contract rather than a fact about the config that was loaded.
     const entry: Partial<SampleConfigEntry> =
       typeof s === 'string' ? { id: s } : s
-    const name = entry.id?.trim()
+    const {
+      id,
+      label,
+      color,
+      assemblyName,
+      assemblyConfigLocation,
+      ...attributes
+    } = entry
+    const name = id?.trim()
     return name
       ? [
           {
+            ...attributes,
             name,
-            label: entry.label ?? name,
-            color: entry.color,
-            ...(entry.assemblyName ? { assemblyName: entry.assemblyName } : {}),
-            ...(entry.assemblyConfigLocation
-              ? { assemblyConfigLocation: entry.assemblyConfigLocation }
-              : {}),
+            label: label ?? name,
+            color,
+            ...(assemblyName ? { assemblyName } : {}),
+            ...(assemblyConfigLocation ? { assemblyConfigLocation } : {}),
           },
         ]
       : []
@@ -121,8 +131,8 @@ export function resolveSamplesFromTree(
  * - With neither: empty — the caller discovers the genomes from the data.
  *
  * A `samplesTsvLocation` table then narrows that set to its rows, keeping the
- * set's order, and its `label`, `color` and `assemblyName` cells win over the
- * `samples` entries. With neither a tree nor `samples`, its rows are the set.
+ * set's order, and its cells win over the `samples` entries. With neither a
+ * tree nor `samples`, its rows are the set.
  *
  * Tree/config names carry the haplotype suffix (`Species1.1`) that
  * `matchSampleId` resolves exactly.
@@ -174,19 +184,15 @@ export async function getSamplesFromConfig(
   }
 }
 
-function mergeSamplesTsv(samples: MafRow[], rows: SamplesTsvRow[]) {
+function mergeSamplesTsv(samples: MafRow[], rows: SamplesTsvRow[]): MafRow[] {
   const byName = new Map(rows.map(row => [row.name, row]))
   const base = samples.length
     ? samples.filter(s => byName.has(s.name))
     : rows.map(row => ({ name: row.name, label: row.name }))
   return base.map(sample => {
-    const { label, color, assemblyName } = byName.get(sample.name)!
-    return {
-      ...sample,
-      ...(label ? { label } : {}),
-      ...(color ? { color } : {}),
-      ...(assemblyName ? { assemblyName } : {}),
-    }
+    // a location object, which no table cell spells
+    const { assemblyConfigLocation: _cell, ...cells } = byName.get(sample.name)!
+    return { ...sample, ...cells }
   })
 }
 

@@ -222,14 +222,6 @@ export function TreeSidebarMixin<S extends Row = Row>() {
       get svgSidebar(): SvgSidebarProps | undefined {
         return undefined
       },
-      /**
-       * #getter
-       * Overridable hook: the row fields that are display plumbing,
-       * which the arrangement drawer never lists as a column.
-       */
-      get internalRowFields(): readonly string[] {
-        return []
-      },
     }))
     .views(self => ({
       /**

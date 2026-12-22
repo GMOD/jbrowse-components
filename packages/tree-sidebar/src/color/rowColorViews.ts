@@ -24,16 +24,22 @@ const NOT_COLOR_FIELDS = new Set<string>([
 ])
 
 /** The row color's hook: the fields a reader can color the rows by. */
-export function rowColorFieldViews(self: { expandedRows: Row[] }) {
+export function rowColorFieldViews(self: {
+  expandedRows: Row[]
+  internalRowFields: readonly string[]
+}) {
   return {
     /**
      * #getter
      * Overridable hook: the row fields a reader can color the rows by,
      * offered beside None and Each row. By default every field a row
-     * has but its name, label and colors.
+     * has but its name, label, colors and `internalRowFields`.
      */
     get rowColorFields(): readonly string[] {
-      return extraColumns(self.expandedRows, NOT_COLOR_FIELDS)
+      return extraColumns(
+        self.expandedRows,
+        new Set([...NOT_COLOR_FIELDS, ...self.internalRowFields]),
+      )
     },
   }
 }

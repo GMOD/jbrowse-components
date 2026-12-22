@@ -3,6 +3,7 @@ import {
   cachedSetup,
   isFeatureAdapter,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
+import { listedAttributes } from '@jbrowse/core/data_adapters/BaseAdapter/rowSources'
 import {
   ObservableCreate,
   subscribeToObservable,
@@ -70,11 +71,21 @@ export abstract class MafAdapterBase<
     const { samples, treeNewick, warnings } = await this.getSamples(opts)
     return {
       field: 'alignments',
-      sources: samples.map(({ name, label, color }) => ({
-        name,
-        ...(label !== name ? { label } : {}),
-        ...(color ? { color } : {}),
-      })),
+      sources: samples.map(
+        ({
+          name,
+          label,
+          color,
+          assemblyName: _assemblyName,
+          assemblyConfigLocation: _assemblyConfigLocation,
+          ...rest
+        }) => ({
+          name,
+          ...(label !== name ? { label } : {}),
+          ...(color ? { color } : {}),
+          ...listedAttributes(rest),
+        }),
+      ),
       ...(treeNewick === undefined ? {} : { tree: treeNewick }),
       ...(warnings.length ? { warnings } : {}),
     }

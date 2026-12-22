@@ -168,10 +168,11 @@ export interface MafRegionPayload<T> {
 
 /**
  * One species row, in the worker's reply, the display's rows and the sequence
- * widget alike: `Row` plus the two navigation fields only MAF has. Every
- * producer fills `label`, with the name when the config gives none. The
- * adapter's `samples[].color` is the row's own `color`, which a `rows.colors`
- * entry overrides.
+ * widget alike: `Row` plus the two navigation fields only MAF has, and the
+ * attributes its `samples` entry or samples table row gives it. Every producer
+ * fills `label`, with the name when the config gives none. The adapter's
+ * `samples[].color` is the row's own `color`, which a `rows.colors` entry
+ * overrides.
  */
 export interface MafRow extends Row {
   label: string
@@ -195,4 +196,6 @@ export interface MafRow extends Row {
    * path.
    */
   assemblyConfigLocation?: UriLocation
+  /** The species' attributes, such as `clade`. */
+  [attribute: string]: unknown
 }

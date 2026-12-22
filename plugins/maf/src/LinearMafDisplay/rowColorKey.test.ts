@@ -37,3 +37,31 @@ it('keys a row attribute, and a click focuses its rows', () => {
   display.focusLegendEntry('rows.color', 'Chimp')
   expect(display.rowFocus).toEqual(['panTro4'])
 })
+
+it('colors the rows by a species attribute, offering no plumbing field', () => {
+  const { display } = createMafTestEnvironment({
+    displayConfig: { rows: { color: 'clade' } },
+  }).createDisplay()
+  display.setSamples({
+    samples: [
+      {
+        name: 'hg38',
+        label: 'Human',
+        assemblyName: 'hg38',
+        assemblyConfigLocation: {
+          uri: 'hg38.json',
+          locationType: 'UriLocation',
+        },
+        clade: 'Primates',
+      },
+      { name: 'mm39', label: 'Mouse', clade: 'Glires' },
+    ],
+    treeNewick: undefined,
+    samplesCanonical: true,
+  })
+  expect(display.rowColorFields).toEqual(['clade'])
+  expect(display.drawnRows.map(row => row.rowColor)).toEqual([
+    rowPaletteColorAt(0),
+    rowPaletteColorAt(1),
+  ])
+})

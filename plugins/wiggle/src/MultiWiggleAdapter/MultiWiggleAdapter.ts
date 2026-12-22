@@ -9,6 +9,7 @@ import {
   isContigSource,
   isFeatureAdapter,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
+import { listedAttributes } from '@jbrowse/core/data_adapters/BaseAdapter/rowSources'
 import { SimpleFeature, createStatusFanOut } from '@jbrowse/core/util'
 import { isAbortException } from '@jbrowse/core/util/aborting'
 import { mapWithConcurrency } from '@jbrowse/core/util/mapWithConcurrency'
@@ -152,14 +153,6 @@ function anyHasData(hasData: (boolean | null)[]) {
 
 function isText(value: unknown): value is string {
   return typeof value === 'string' && value !== ''
-}
-
-function attributeText(value: unknown) {
-  return typeof value === 'number' || typeof value === 'boolean'
-    ? String(value)
-    : isText(value)
-      ? value
-      : undefined
 }
 
 export default class MultiWiggleAdapter
@@ -486,20 +479,12 @@ export default class MultiWiggleAdapter
     return {
       field: 'source',
       sources: sources.map(
-        ({ name, label, color, source: _source, ...rest }) => {
-          const attributes = Object.fromEntries(
-            Object.entries(rest).flatMap(([key, value]): [string, string][] => {
-              const text = attributeText(value)
-              return text === undefined ? [] : [[key, text]]
-            }),
-          )
-          return {
-            name,
-            ...(isText(label) ? { label } : {}),
-            ...(isText(color) ? { color } : {}),
-            ...(Object.keys(attributes).length ? { attributes } : {}),
-          }
-        },
+        ({ name, label, color, source: _source, ...rest }) => ({
+          name,
+          ...(isText(label) ? { label } : {}),
+          ...(isText(color) ? { color } : {}),
+          ...listedAttributes(rest),
+        }),
       ),
       ...(warnings.length ? { warnings } : {}),
     }

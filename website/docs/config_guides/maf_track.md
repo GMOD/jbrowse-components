@@ -74,6 +74,8 @@ adds:
   session does not already hold it. JBrowse fetches just that assembly at click
   time, which keeps a 26-way or 470-way navigable on a site with one config per
   genome. A relative uri resolves against the declaring config
+- **any other key** an attribute of the species, such as `clade`
+  ([below](#species-attributes))
 
 In a `.tai`-indexed MAF or TAF, the ids also decide where a dotted assembly name
 ends: `Wm82.a4.v1.Gm01` is contig `Gm01` when `Wm82.a4.v1` is a sample id, and
@@ -106,6 +108,47 @@ a sibling config on click, and one plain row that is not navigable
       },
       { "id": "microvolvox", "label": "microvolvox" }
     ]
+  }
+}
+```
+
+## Species attributes
+
+A clade, a genome size or any other fact about a species is an attribute of its
+row. Give it as an extra key of a `samples` entry
+(`{ "id": "melInc2", "clade": "IV" }`), or as a column of a samples table, a TSV
+whose first column holds the ids:
+
+```text
+id	label	clade	lifestyle
+ce11	C. elegans	V	free-living
+priPac3	P. pacificus	V	beetle-associated
+melInc2	M. incognita	IV	plant parasite
+bruMal2	B. malayi	III	animal parasite
+triSpi1	T. spiralis	I	animal parasite
+```
+
+Save the table, tab-separated, as `ce11.26way.species.tsv` beside the config,
+and point the adapter at it with
+[`samplesTsvLocation`](/docs/config/maftabixadapter/#slot-samplestsvlocation).
+The track then draws only the species the table lists, in the tree's order, and
+its cells win over the `samples` entries. `rows.color` names the attribute that
+colors the bar beside each label:
+
+```json addtrack
+{
+  "type": "MafTrack",
+  "trackId": "ce11.26way.clades",
+  "name": "UCSC 26-way by clade",
+  "assemblyNames": ["ce11"],
+  "adapter": {
+    "type": "MafTabixAdapter",
+    "uri": "https://jbrowse.org/demos/ce/ce11.26way.bed.gz",
+    "tree": "https://hgdownload.soe.ucsc.edu/goldenPath/ce11/multiz26way/ce11.26way.nh",
+    "samplesTsvLocation": { "uri": "ce11.26way.species.tsv" }
+  },
+  "displayDefaults": {
+    "rows": { "color": "clade" }
   }
 }
 ```

@@ -167,11 +167,11 @@ export function mafRowViews(self: MafRowHost) {
     },
     /**
      * #getter
-     * `TreeSidebarMixin`'s hook: none, since a species row has no
-     * attribute to color it by.
+     * `TreeSidebarMixin`'s hook: the fields naming the genome a species
+     * opens in, which describe the config rather than the species.
      */
-    get rowColorFields(): readonly string[] {
-      return []
+    get internalRowFields(): readonly string[] {
+      return ['assemblyName', 'assemblyConfigLocation']
     },
     /**
      * #getter

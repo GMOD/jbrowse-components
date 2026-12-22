@@ -54,3 +54,26 @@ export function listsRowSources(adapter: object): adapter is RowSourceLister {
     'listRowSources' in adapter && typeof adapter.listRowSources === 'function'
   )
 }
+
+function attributeText(value: unknown) {
+  return typeof value === 'number' ||
+    typeof value === 'boolean' ||
+    (typeof value === 'string' && value !== '')
+    ? String(value)
+    : undefined
+}
+
+/**
+ * `fields` as {@link ListedRowSource} `attributes`: each text, number or
+ * boolean as text, a blank or an object left out.
+ */
+export function listedAttributes(fields: Record<string, unknown>) {
+  const attributes: Record<string, string> = {}
+  for (const [key, value] of Object.entries(fields)) {
+    const text = attributeText(value)
+    if (text !== undefined) {
+      attributes[key] = text
+    }
+  }
+  return Object.keys(attributes).length ? { attributes } : {}
+}

@@ -235,6 +235,15 @@ export function treeSidebarRowHookDefaults<S extends Row>() {
     },
     /**
      * #getter
+     * Overridable hook: the row fields that are display plumbing, which the
+     * arrangement drawer never lists as a column nor `rowColorFields` as an
+     * attribute to color by.
+     */
+    get internalRowFields(): readonly string[] {
+      return []
+    },
+    /**
+     * #getter
      * Overridable hook: the guide tree the display's adapter supplies, as
      * newick, which `rowTree` draws while some rotation of it lists
      * `rows.sort`. It never enters `rows.tree`, since the adapter

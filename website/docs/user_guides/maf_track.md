@@ -233,6 +233,10 @@ track is configured with a Newick guide tree.
   recolors rows as you edit. The arrangement is the display's
   [`rows`](/docs/config/linearmafdisplay/#slot-rows) setting, so it survives
   unticking the track and an undo takes it back.
+- **Species attributes:** where the track's config gives its species attributes
+  such as a clade ([how](/docs/config_guides/maf_track#species-attributes)), the
+  drawer lists each as a column to sort by, and its **Color by** colors the bar
+  beside each label by one.
 - **Order with a tree:** a guide tree rotates so the species listed first come
   as early as the topology allows, bringing their relatives (`["mm10"]` as
   `sort` on `((hg38,panTro4),mm10)` draws mouse's branch at the top). A reorder
