@@ -12,8 +12,8 @@ import {
 } from './crashedSession.ts'
 import {
   createSessionLoaderFromUrl,
+  pointUrlAtSession,
   reloadSessionLoader,
-  stripConsumedSessionParams,
 } from './createSessionLoader.ts'
 import {
   addPermanentPlugin,
@@ -1326,7 +1326,46 @@ describe('SessionLoader', () => {
       expect(after.get('config')).toBe('foo.json')
       expect(loader.sessionQuery).toBeUndefined()
     })
+
+    it('starting fresh holds a session the autosave list refuses until asked again', async () => {
+      jest.mocked(writeSessionToIDB).mockResolvedValueOnce(false)
+      seedCrashedSession()
+      const loader = loaderForCrashedSession()
+      await loader.loadSessionByType()
+      await loader.startFreshSession()
+      expect(loader.crashedSession).toMatchObject({ unsaved: true })
+      expect(loader.sessionSource).toBeUndefined()
+      expect(readCrashedSession()).toBeDefined()
+
+      await loader.startFreshSession()
+      expect(loader.crashedSession).toBeUndefined()
+      expect(loader.sessionSource).toEqual({ type: 'default' })
+    })
   })
+
+  it.each([
+    ['?tracks=a,b', '&tracks='],
+    ['?loc=&nav=false', '&nav='],
+    ['?sessionTracks=[]', '&sessionTracks='],
+  ])('the default session says %s was not applied', async (qs, param) => {
+    window.history.replaceState(null, '', `/${qs}`)
+    const loader = createSessionLoaderFromUrl(0)
+    await loader.loadSessionByType()
+    expect(loader.sessionSource).toEqual({
+      type: 'default',
+      notice: expect.stringContaining(`${param} in this link needs`),
+    })
+  })
+
+  it.each(['?tracks=a&extendSession=true', '?config=x.json', '?loc='])(
+    'the default session has no notice for %s',
+    async qs => {
+      window.history.replaceState(null, '', `/${qs}`)
+      const loader = createSessionLoaderFromUrl(0)
+      await loader.loadSessionByType()
+      expect(loader.sessionSource).toEqual({ type: 'default' })
+    },
+  )
 
   describe('createSessionLoaderFromUrl', () => {
     const setSearch = (qs: string) => {
@@ -1353,16 +1392,15 @@ describe('SessionLoader', () => {
       expect(after.get('loc')).toBe('chr1:1-100')
     })
 
-    it('stripConsumedSessionParams removes one-time keys, keeps config/session/adminKey', () => {
+    it('pointUrlAtSession replaces what the link asked for, keeps config/adminKey', () => {
       setSearch(
-        '?config=foo.json&session=local-abc&loc=chr1:1-100&assembly=hg38&password=p&adminKey=a',
+        '?config=foo.json&session=share-abc&loc=chr1:1-100&assembly=hg38&password=p&adminKey=a',
       )
-      stripConsumedSessionParams()
+      pointUrlAtSession('xyz')
 
-      // adminKey, config, session preserved; loc, assembly, password stripped
       const after = new URLSearchParams(window.location.search)
       expect(after.get('config')).toBe('foo.json')
-      expect(after.get('session')).toBe('local-abc')
+      expect(after.get('session')).toBe('local-xyz')
       expect(after.get('adminKey')).toBe('a')
       expect(after.get('loc')).toBeNull()
       expect(after.get('assembly')).toBeNull()

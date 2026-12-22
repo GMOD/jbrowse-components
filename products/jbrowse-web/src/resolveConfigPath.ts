@@ -13,6 +13,13 @@ export function resolveConfigPath(configPath?: string) {
   return configPath || window.__jbrowseConfigPath || 'config.json'
 }
 
+/** What to fetch for a config, which may be a signed url with its own query */
+export function configRequestUrl(configPath: string) {
+  return window.__jbrowseCacheBuster
+    ? `${configPath}${configPath.includes('?') ? '&' : '?'}rand=${Math.random()}`
+    : configPath
+}
+
 export function configBaseUri(configPath: string) {
   return new URL(configPath, window.location.href)
 }

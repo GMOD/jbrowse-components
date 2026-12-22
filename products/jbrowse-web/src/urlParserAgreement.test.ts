@@ -226,12 +226,18 @@ describe('the disagreements are deliberate', () => {
     expect(loader.sessionSource?.type).toBe('default')
   })
 
-  test('a link with no session at all is refused with a usable message', () => {
-    setUrl('/?config=test_data/volvox/config.json')
-    expect(() => parseSessionSpecUrl(window.location.href)).toThrow(
-      /no session in it/,
-    )
-  })
+  test.each(['/?config=test_data/volvox/config.json', '/?loc=', '/?assembly='])(
+    '%s, a default session in jbrowse-web, is refused with a usable message',
+    async url => {
+      setUrl(url)
+      expect(() => parseSessionSpecUrl(window.location.href)).toThrow(
+        /no session in it/,
+      )
+      const loader = createSessionLoaderFromUrl(0)
+      await loader.loadSessionByType()
+      expect(loader.sessionSource?.type).toBe('default')
+    },
+  )
 })
 
 async function bootSnackbar() {

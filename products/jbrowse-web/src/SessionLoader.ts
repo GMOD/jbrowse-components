@@ -70,6 +70,16 @@ interface DetachableRootModel extends IStateTreeNode {
   detach: () => void
 }
 
+// Detach now, destroy on a later task: this can run from a React effect
+// cleanup, and React reads the outgoing props after that. The destroy is not
+// optional, since plugins rely on the `beforeDestroy` hooks it runs. ADR-069.
+function tearDownRootModel({ rootModel }: PluginManager) {
+  if (rootModel) {
+    ;(rootModel as unknown as DetachableRootModel).detach()
+    scheduleDetachedDestroy(rootModel)
+  }
+}
+
 // a plugin reload restores the live session, and a `local-` url one saved here
 function restoresOwnSession(loader: {
   previouslyLoadedPlugins: PluginDefinition[] | undefined
@@ -195,7 +205,7 @@ const SessionLoader = types
     pluginLoadFailures: PluginLoadFailure[]
     configError: unknown
     pluginManager: PluginManager | undefined
-    pluginManagerBuildStarted: boolean
+    pluginManagerBuild: Promise<PluginManager> | undefined
     pluginManagerError: unknown
     buildAutorunDisposer: (() => void) | undefined
     initializeStarted: boolean
@@ -237,10 +247,10 @@ const SessionLoader = types
     pluginManager: undefined,
     /**
      * #volatile
-     * true while an async createPluginManager is in flight, so the build
-     * autorun cannot start a second one
+     * the current activation's createPluginManager call. A build that lands
+     * when this no longer holds it is torn down instead of installed.
      */
-    pluginManagerBuildStarted: false,
+    pluginManagerBuild: undefined,
     /**
      * #volatile
      */
@@ -383,6 +393,20 @@ const SessionLoader = types
     get defaultSessionTracks() {
       return self.extendDefaultSession ? self.sessionTracksParsed : []
     },
+    /**
+     * #getter
+     * names the params of a link that says how to draw a view but not which
+     * one, so the default session opens without them
+     */
+    get unappliedParamsNotice() {
+      const params = [
+        ...Object.keys(self.urlViewInit),
+        ...(self.sessionTracks ? ['sessionTracks'] : []),
+      ].filter(key => key !== 'loc' && key !== 'assembly')
+      return params.length && !self.extendDefaultSession
+        ? `${params.map(key => `&${key}=`).join(', ')} in this link needs &assembly= or &loc= to open a view with, or &extendSession=true to apply to the default session, so the default session was opened without it.`
+        : undefined
+    },
   }))
   .actions(self => ({
     /**
@@ -458,11 +482,7 @@ const SessionLoader = types
      * #action
      */
     setPluginManager(pluginManager: PluginManager) {
-      // a build landing after this loader was replaced or disposed must not
-      // install itself over the replacement's
-      if (!self.superseded && self.pluginManagerBuildStarted) {
-        self.pluginManager = pluginManager
-      }
+      self.pluginManager = pluginManager
     },
     /**
      * #action
@@ -477,17 +497,24 @@ const SessionLoader = types
      * are loaded first; the result lands via setPluginManager. Idempotent.
      */
     buildPluginManager(reloadCallback: ReloadPluginManagerCallback) {
-      if (self.pluginManager || self.pluginManagerBuildStarted) {
+      if (self.pluginManagerBuild) {
         return
       }
-      self.pluginManagerBuildStarted = true
-      createPluginManager(self, reloadCallback).then(
+      const build = createPluginManager(self, reloadCallback)
+      self.pluginManagerBuild = build
+      build.then(
         pm => {
-          this.setPluginManager(pm)
+          if (self.pluginManagerBuild === build) {
+            this.setPluginManager(pm)
+          } else {
+            tearDownRootModel(pm)
+          }
         },
         (e: unknown) => {
           console.error(e)
-          this.setPluginManagerError(e)
+          if (self.pluginManagerBuild === build) {
+            this.setPluginManagerError(e)
+          }
           markPermanentPluginLoadFinished()
         },
       )
@@ -500,8 +527,7 @@ const SessionLoader = types
     disposePluginManager() {
       const pm = self.pluginManager
       if (pm?.rootModel) {
-        const { rootModel } = pm
-        const { session } = rootModel
+        const { session } = pm.rootModel
         // isAlive check crucial because if not a 'dead' session is
         // snapshotted and the safeReference in activeWidgets is stripped from
         // the snapshot (xref #5414)
@@ -518,20 +544,10 @@ const SessionLoader = types
           // already-loaded records restore the snapshot as-is.
           self.sessionPlugins ??= []
         }
-        // Detach in this action, destroy on a later task. This runs from a
-        // React effect cleanup, and React reads the outgoing props after that —
-        // destroying here is what crashed the page. ADR-069.
-        //
-        // The destroy is not optional and its absence was a regression: the
-        // whole plugin-facing tree hangs off this root, so never destroying it
-        // silently drops every `beforeDestroy` in it. jbrowse-plugin-apollo's
-        // internet account closes its websocket there and its session aborts
-        // its in-flight fetches; reported by Apollo against #5618.
-        ;(rootModel as unknown as DetachableRootModel).detach()
-        scheduleDetachedDestroy(rootModel)
+        tearDownRootModel(pm)
       }
       self.pluginManager = undefined
-      self.pluginManagerBuildStarted = false
+      self.pluginManagerBuild = undefined
     },
   }))
   .actions(self => ({
@@ -812,10 +828,7 @@ const SessionLoader = types
         } else if (self.sessionQueryType === 'local') {
           await self.fetchLocalSession()
         } else if (self.isHubSession) {
-          // lower priority than local session: hubURL is left in URL even
-          // when a local session exists.
-          //
-          // Above the loc/assembly shorthand, though: a hub is the only param
+          // Above the loc/assembly shorthand: a hub is the only param
           // that brings its own assemblies and tracks, so a link carrying both
           // is asking to navigate *inside* the hub. The shorthand rides along
           // on the hub session (see decodeHubSpec), `&extendSession=true`
@@ -838,7 +851,10 @@ const SessionLoader = types
             `Unrecognized URL session format: "${self.sessionQuery}"`,
           )
         } else {
-          self.setSessionSource({ type: 'default' })
+          self.setSessionSource({
+            type: 'default',
+            notice: self.unappliedParamsNotice,
+          })
         }
       } catch (e) {
         console.error(e)
@@ -935,15 +951,26 @@ const SessionLoader = types
      * already cleared, so without this the next reload would restore the
      * declined session. Only that param is removed, unlike `factoryReset`,
      * which drops the config and every other option.
+     *
+     * A session the database refuses keeps the offer up, marked `unsaved`, and
+     * a second call then lets it go.
      */
     async startFreshSession() {
-      const id = self.crashedSession?.id
+      const { crashedSession } = self
       // no sessionStorage copy means this id was never this tab's own current
       // session — fetchLocalSession's IndexedDB branch, where it is already a
       // row in the autosave database and there is nothing to rescue
-      const snap = id ? readSessionFromStorage(id) : undefined
-      if (snap) {
-        await writeSessionToIDB(snap, self.configPath ?? '')
+      const snap = crashedSession
+        ? readSessionFromStorage(crashedSession.id)
+        : undefined
+      if (
+        crashedSession &&
+        snap &&
+        !crashedSession.unsaved &&
+        !(await writeSessionToIDB(snap, self.configPath ?? ''))
+      ) {
+        self.setCrashedSession({ ...crashedSession, unsaved: true })
+        return
       }
       clearCrashedSession()
       self.setCrashedSession(undefined)

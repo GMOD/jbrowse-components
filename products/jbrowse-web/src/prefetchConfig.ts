@@ -1,6 +1,6 @@
 import { readQueryParams } from '@jbrowse/app-core'
 
-import { resolveConfigPath } from './resolveConfigPath.ts'
+import { configRequestUrl, resolveConfigPath } from './resolveConfigPath.ts'
 
 let early: Window['__jbrowseEarlyConfig']
 
@@ -23,9 +23,7 @@ export function prefetchConfig() {
 }
 
 function fetchEarly(configPath: string) {
-  const response = fetch(
-    configPath + (window.__jbrowseCacheBuster ? `?rand=${Math.random()}` : ''),
-  )
+  const response = fetch(configRequestUrl(configPath))
   return {
     configPath,
     config: response

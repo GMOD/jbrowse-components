@@ -73,3 +73,16 @@ test('a config served from where it was requested keeps the requested url', asyn
   expect(configNeedsNoPrompt(configUri, window.location)).toBe(true)
   expect(stampedBaseUri(config)).toBe('http://localhost/data/config.json')
 })
+
+test('the cache-buster joins the query a config url already has', async () => {
+  serveConfigFrom('https://h.example/config.json')
+  window.__jbrowseCacheBuster = true
+  try {
+    await fetchRemoteConfig('https://h.example/config.json?token=abc')
+  } finally {
+    window.__jbrowseCacheBuster = undefined
+  }
+  expect(fetch).toHaveBeenCalledWith(
+    expect.stringMatching(/config\.json\?token=abc&rand=[\d.]+$/),
+  )
+})

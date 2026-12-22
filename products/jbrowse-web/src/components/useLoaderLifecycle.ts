@@ -1,9 +1,6 @@
 import { useEffect } from 'react'
 
-import {
-  reloadSessionLoader,
-  stripConsumedSessionParams,
-} from '../createSessionLoader.ts'
+import { reloadSessionLoader } from '../createSessionLoader.ts'
 import { disposeLoader } from './disposeLoader.ts'
 
 import type { SessionLoaderModel } from '../SessionLoader.ts'
@@ -12,11 +9,6 @@ import type { SessionLoaderModel } from '../SessionLoader.ts'
 // disposes on unmount or loader swap. Plugin reloads come back through
 // `setLoader`, which swaps in a fresh loader constructed from the previous
 // one + new config/session snapshots.
-//
-// Stripping the consumed URL params happens here (not in the loader's
-// useState initializer) so it runs only for the committed loader instance —
-// StrictMode's double-invoked initializer must stay a pure URL read, otherwise
-// the second read sees the stripped URL and e.g. loses the share `password`.
 //
 // The reload callback derives the replacement from `loader` rather than from a
 // `setLoader(prev => ...)` updater: this callback is only ever reachable
@@ -30,7 +22,6 @@ export function useLoaderLifecycle(
   setLoader: (loader: SessionLoaderModel) => void,
 ) {
   useEffect(() => {
-    stripConsumedSessionParams()
     loader.activate((configSnapshot, sessionSnapshot) => {
       // A plugin can issue this more than once off the rootModel this loader
       // built, and legitimately: Apollo's per-internet-account loop calls it

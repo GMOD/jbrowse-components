@@ -31,6 +31,8 @@ export interface CrashedSession {
   /** `${error}`, so the offer can say what happened rather than just that it did */
   message: string
   at: string
+  /** starting over tried to keep the session in the autosave list and could not */
+  unsaved?: boolean
 }
 
 /**

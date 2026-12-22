@@ -112,11 +112,13 @@ test('a healthy boot clears a marker left by an earlier crash', async () => {
     JSON.stringify({ id: 'someOtherSession', message: 'Error: boom' }),
   )
   const { findByText } = render(
-    <App search="?config=test_data/volvox/config_main_thread.json&session=local-abcdefg" />,
+    <App search="?config=test_data/volvox/config_main_thread.json&session=local-abcdefg&loc=ctgA:1-100" />,
   )
 
   await findByText('Help', {}, delay)
   expect(sessionStorage.getItem('crashedSession')).toBeNull()
+  expect(window.location.search).toContain('session=local-abcdefg')
+  expect(window.location.search).not.toContain('loc=')
 }, 20000)
 
 test('can use config from a url with shared session ', async () => {

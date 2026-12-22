@@ -49,14 +49,23 @@ const CrashedSessionBanner = observer(function CrashedSessionBanner({
             void loader.startFreshSession()
           }}
         >
-          Start a new session
+          {crashedSession.unsaved
+            ? 'Discard it and start a new session'
+            : 'Start a new session'}
         </Button>
       </div>
-      <p style={{ margin: 20 }}>
-        Starting a new session does not delete this one. It stays in the
-        autosave list (File &rarr; Recent sessions&hellip;), so you can come
-        back to it, export it, or send it to us with the error above.
-      </p>
+      {crashedSession.unsaved ? (
+        <p style={{ margin: 20 }}>
+          This browser could not save a copy of the session, so starting a new
+          one loses it.
+        </p>
+      ) : (
+        <p style={{ margin: 20 }}>
+          Starting a new session does not delete this one. It stays in the
+          autosave list (File &rarr; Recent sessions&hellip;), so you can come
+          back to it, export it, or send it to us with the error above.
+        </p>
+      )}
     </div>
   )
 })

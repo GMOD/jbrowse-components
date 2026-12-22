@@ -6,7 +6,7 @@ import { isObject, resolveStorePluginRefs } from '@jbrowse/core/util'
 import packageJSON from '../package.json' with { type: 'json' }
 import { takePrefetchedConfig } from './prefetchConfig.ts'
 import { hintPrewarmedWorker } from './prewarmedWorker.ts'
-import { servedConfigUri } from './resolveConfigPath.ts'
+import { configRequestUrl, servedConfigUri } from './resolveConfigPath.ts'
 import { getSessionDB } from './sessionDB.ts'
 import { upsertSessionRows } from './sessionDbOps.ts'
 import { addRelativeUris } from './util.ts'
@@ -124,8 +124,7 @@ export async function writeSessionToIDB(snap: Snap, configPath: string) {
 }
 
 async function fetchConfigJson(configPath: string) {
-  const uri =
-    configPath + (window.__jbrowseCacheBuster ? `?rand=${Math.random()}` : '')
+  const uri = configRequestUrl(configPath)
   const response = await fetch(uri).catch((e: unknown) => {
     throw new Error(`${e instanceof Error ? e.message : e} fetching ${uri}`, {
       cause: e,

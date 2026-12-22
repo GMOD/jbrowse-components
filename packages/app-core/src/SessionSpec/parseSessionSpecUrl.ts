@@ -101,7 +101,7 @@ function shorthandSpec(
   // what makes a link a jb1-style one, the same test as jbrowse-web's
   // isJb1StyleSession. The rest of the shorthand only modifies a view; none of
   // it can conjure one.
-  const isJb1Style = init.loc !== undefined || init.assembly !== undefined
+  const isJb1Style = !!(init.loc || init.assembly)
 
   const hubURL = readHubUrlParam(params.get('hubURL') ?? undefined)
   if (hubURL.length) {

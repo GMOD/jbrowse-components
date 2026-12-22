@@ -50,7 +50,7 @@ describe('buildShareUrl', () => {
     expect(params.get('password')).toBeNull()
   })
 
-  // adminKey survives stripConsumedSessionParams (an admin needs it across
+  // adminKey survives pointUrlAtSession (an admin needs it across
   // reloads), so it is still in the address bar when the share dialog reads it.
   // It is the credential the admin server accepts for rewriting config.json.
   it.each(['short', 'long'] as const)(

@@ -251,9 +251,8 @@ instead of replacing it:
 
 `&loc=`, `&tracks=`, `&highlight=`, `&nav=` and `&tracklist=` then apply to the
 first linear genome view of that session, whose assembly is used, so
-`&assembly=` is not needed. `&sessionTracks=` is not layered on; a
-[session spec](#session-spec) is the way to add a track config to a curated
-session.
+`&assembly=` is not needed. `&sessionTracks=` adds its track configs to that
+session, and `&tracks=` can name them.
 
 ## Launch precedence
 
@@ -270,9 +269,9 @@ decides what opens and the rest are layered onto it or dropped. Highest first:
 - A link with none of these opens the config's `defaultSession`.
 
 `?config=`, `&sessionName=` and `&renderer=` sit outside the ranking and apply
-to whichever launch wins. `&sessionTracks=` applies to the hub launch and to the
-bare shorthand. A default session or `&session=` lists its tracks itself, so
-`&sessionTracks=` adds none there.
+to whichever launch wins. `&sessionTracks=` applies to the hub launch, to the
+bare shorthand and to `&extendSession=true`. A `&session=` lists its tracks
+itself, so `&sessionTracks=` adds none there.
 
 ## Session spec
 

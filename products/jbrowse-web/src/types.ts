@@ -68,7 +68,11 @@ export type SessionSource =
       // the hub a hub link's session is named after
       hubUrl?: string
     }
-  | { type: 'default' }
+  | {
+      type: 'default'
+      // what the link asked for that was not applied, shown on the session
+      notice?: string
+    }
   | { type: 'error'; error: unknown }
 
 export { type SessionMetadata } from '@jbrowse/app-core'

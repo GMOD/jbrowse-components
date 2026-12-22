@@ -250,6 +250,9 @@ function initSession(
       if (sessionName) {
         rootModel.renameCurrentSession(sessionName)
       }
+      if (sessionSource?.notice) {
+        rootModel.session?.notify(sessionSource.notice, 'warning')
+      }
     }
   } catch (e) {
     rootModel.startNewSession()

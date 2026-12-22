@@ -6,7 +6,6 @@ import {
   deleteQueryParams,
   drainPageErrors,
   readQueryParams,
-  setQueryParams,
   webFileDropRoutes,
 } from '@jbrowse/app-core'
 import { StyleThemeProvider } from '@jbrowse/core/ui/PaletteContext'
@@ -15,6 +14,7 @@ import { CssBaseline, ThemeProvider } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { clearCrashedSession } from '../crashedSession.ts'
+import { pointUrlAtSession } from '../createSessionLoader.ts'
 import { rememberBootShell } from '../rememberBootShell.ts'
 import { configForAdminSave } from '../resolveConfigPath.ts'
 import { parseTour } from '../tour/tour.ts'
@@ -52,7 +52,7 @@ const JBrowse = observer(function JBrowse({
   }, [])
 
   useEffect(() => {
-    setQueryParams({ session: `local-${id}` })
+    pointUrlAtSession(id)
     // ...and this is "far enough to be called a successful boot". React runs a
     // parent's effects after its children's, so reaching here means the whole
     // app tree below rendered and committed without reaching the app-level
