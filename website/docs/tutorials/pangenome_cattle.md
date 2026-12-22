@@ -93,20 +93,20 @@ the page. The build scripts start from them:
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                   | File                                                                                                                                            |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Each assembly's walk through the graph, filed by its place on bosTau9                        | [bovine-arsucd12-minigraph.bosTau9.walks.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9.walks.gz)             |
-| The bubble index, where assemblies' paths split and rejoin                                   | [bovine-arsucd12-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bubbles.bed.gz)                 |
-| The overview used for whole chromosomes, with variants under 10 kb folded into the reference | [bovine-arsucd12-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000.graph.bed.gz) |
-| The deconstructed callset, a genotype column for each assembly but the reference             | [bovine-arsucd12-minigraph.vcf.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz)                                 |
-| The callset's sample table, each assembly's breed and lineage                                | [bovine-arsucd12-minigraph.samples.tsv](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv)                       |
-| Each locus's assemblies, each aligned to the next                                            | [bovine_lanes.kit.paf](https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf), and `hspa1a` and `tas2r46` beside it                       |
-| Each assembly's genes at the three loci, placed by Liftoff                                   | [ANG.gff3.gz](https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz), and the other assemblies' beside it                                    |
-| OMIA's causal variants, with both POLLED alleles                                             | [omia-variants.gff3](https://jbrowse.org/pangenome/bovine-arsucd12/omia-variants.gff3)                                                          |
-| The POLLED panel's phased haplotypes at the chip's markers                                   | [bovine_polled_haplotypes.snp50.vcf.gz](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.snp50.vcf.gz)                                 |
-| The same haplotypes at every SNP                                                             | [bovine_polled_haplotypes.wgs.vcf.gz](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.wgs.vcf.gz)                                     |
-| The haplotypes' samples table: allele, animal, breed and horns                               | [bovine_polled_haplotypes.samples.tsv](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.samples.tsv)                                   |
-| The Holstein-Friesian trio's reads at POLLED                                                 | [HF964.bam](https://jbrowse.org/demos/cattle/HF964.bam), and `HF963.bam` and `HF962.bam` beside it                                              |
+| What it is                                                                                   | File                                                                                                                                                          |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Each assembly's walk through the graph, filed by its place on bosTau9                        | [bovine-arsucd12-minigraph.bosTau9.walks.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9.walks.gz)                           |
+| The bubble index, where assemblies' paths split and rejoin                                   | [bovine-arsucd12-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bubbles.bed.gz)                               |
+| The overview used for whole chromosomes, with variants under 10 kb folded into the reference | [bovine-arsucd12-minigraph.joined.fold10000.graph.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.joined.fold10000.graph.bed.gz) |
+| The deconstructed callset, a genotype column for each assembly but the reference             | [bovine-arsucd12-minigraph.vcf.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz)                                               |
+| The callset's sample table, each assembly's breed and lineage                                | [bovine-arsucd12-minigraph.samples.tsv](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv)                                     |
+| Each locus's assemblies, each aligned to the next                                            | [bovine_lanes.kit.paf](https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf), and `hspa1a` and `tas2r46` beside it                                     |
+| Each assembly's genes at the three loci, placed by Liftoff                                   | [ANG.gff3.gz](https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz), and the other assemblies' beside it                                                  |
+| OMIA's causal variants, with both POLLED alleles                                             | [omia-variants.gff3](https://jbrowse.org/pangenome/bovine-arsucd12/omia-variants.gff3)                                                                        |
+| The POLLED panel's phased haplotypes at the chip's markers                                   | [bovine_polled_haplotypes.snp50.vcf.gz](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.snp50.vcf.gz)                                               |
+| The same haplotypes at every SNP                                                             | [bovine_polled_haplotypes.wgs.vcf.gz](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.wgs.vcf.gz)                                                   |
+| The haplotypes' samples table: allele, animal, breed and horns                               | [bovine_polled_haplotypes.samples.tsv](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.samples.tsv)                                                 |
+| The Holstein-Friesian trio's reads at POLLED                                                 | [HF964.bam](https://jbrowse.org/demos/cattle/HF964.bam), and `HF963.bam` and `HF962.bam` beside it                                                            |
 
 </details>
 
@@ -486,7 +486,7 @@ prefixes for your own build's.
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9",
     "coarse": {
-      "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000",
+      "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.joined.fold10000",
       "format": 2,
       "aboveBpPerPx": 1000
     },
@@ -779,8 +779,9 @@ tabix -f -C -p bed bovine-arsucd12-minigraph.bubbles.bed.gz
 
 ```bash
 # --below: fold variants under 10 kb into the reference
-# --layout contig: each segment under its coordinate on its source contig
-gfa-to-tabix fold bovine-arsucd12-minigraph.rgfa.gz --below 10000 --layout contig -o bovine-arsucd12-minigraph.fold10000
+# --layout anchored: each segment under the reference its bubble hangs from
+# --drop-n-skips: leave out links that jump an assembly gap in the reference
+gfa-to-tabix fold bovine-arsucd12-minigraph.rgfa.gz --below 10000 --layout anchored --drop-n-skips -o bovine-arsucd12-minigraph.fold10000
 ```
 
 ### Deconstruct the callset

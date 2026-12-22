@@ -120,6 +120,13 @@ Files
                                                                file is the
                                                                coarse tier
 
+  bovine-arsucd12-minigraph.joined.fold10000.graph.bed.gz (+ .tbi)
+      the coarse tier the configs read since 2026-12-22, folded by
+      gfa-to-tabix 6.4.1. It keeps a change of 10 kb or more that runs
+      through several smaller alleles, which the .fold10000 file loses.
+      bovine-arsucd12-minigraph.joined.fold10000.README.txt beside it has the source,
+      command and checksums
+
   bovine-arsucd12-minigraph.bosTau9.walks.gz      21,180,870   each assembly's
                                     .idx               1,043   path through the
                                                                graph, its P
@@ -239,7 +246,7 @@ Using them
   the .graph.bed.gz file:
     https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph
   and for the coarse tier:
-    https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000
+    https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.joined.fold10000
   MinigraphBubbleAdapter takes the bubbles file directly:
     https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bubbles.bed.gz
 

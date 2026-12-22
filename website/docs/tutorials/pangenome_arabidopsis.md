@@ -91,14 +91,14 @@ assemblies of your own.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                            | File                                                                                                                                         |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| TAIR10, bgzipped FASTA                                                | [TAIR10.fa.gz](https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.fa.gz)                                                                 |
-| TAIR10's RefSeq genes                                                 | [TAIR10.genes.gff.gz](https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.genes.gff.gz)                                                   |
-| The graph, as GFA with a W line per accession, 662 MB                 | [arabidopsis-tair10-mc.gfa.gz](https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.gfa.gz)                                 |
-| Each accession's walk through the graph, filed by its place on TAIR10 | [arabidopsis-tair10-mc.TAIR10.walks.gz](https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.TAIR10.walks.gz)               |
-| The graph with variants under 10 kb folded, drawn when zoomed out     | [arabidopsis-tair10-mc.fold10000.graph.bed.gz](https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.fold10000.graph.bed.gz) |
-| Bubbles, where the accessions' paths split and rejoin                 | [arabidopsis-tair10-mc.bubbles.bed.gz](https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.bubbles.bed.gz)                 |
+| What it is                                                            | File                                                                                                                                                       |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TAIR10, bgzipped FASTA                                                | [TAIR10.fa.gz](https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.fa.gz)                                                                               |
+| TAIR10's RefSeq genes                                                 | [TAIR10.genes.gff.gz](https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.genes.gff.gz)                                                                 |
+| The graph, as GFA with a W line per accession, 662 MB                 | [arabidopsis-tair10-mc.gfa.gz](https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.gfa.gz)                                               |
+| Each accession's walk through the graph, filed by its place on TAIR10 | [arabidopsis-tair10-mc.TAIR10.walks.gz](https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.TAIR10.walks.gz)                             |
+| The graph with variants under 10 kb folded, drawn when zoomed out     | [arabidopsis-tair10-mc.joined.fold10000.graph.bed.gz](https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.joined.fold10000.graph.bed.gz) |
+| Bubbles, where the accessions' paths split and rejoin                 | [arabidopsis-tair10-mc.bubbles.bed.gz](https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.bubbles.bed.gz)                               |
 
 </details>
 
@@ -149,7 +149,7 @@ your own build's:
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.TAIR10",
     "coarse": {
-      "uri": "https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.fold10000",
+      "uri": "https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.joined.fold10000",
       "format": 2,
       "aboveBpPerPx": 1000
     },
@@ -405,8 +405,9 @@ The coarse tier folds variants under 10 kb into the reference:
 
 ```bash
 # --below: fold variants under 10 kb into the reference
-# --layout contig: each segment under its coordinate on its source contig
-gfa-to-tabix fold --below 10000 --reference TAIR10 --layout contig \
+# --layout anchored: each segment under the reference its bubble hangs from
+# --drop-n-skips: leave out links that jump an assembly gap in the reference
+gfa-to-tabix fold --below 10000 --reference TAIR10 --layout anchored --drop-n-skips \
   --out arabidopsis-tair10-mc.fold10000 out/arabidopsis-tair10-mc.gfa.gz
 ```
 

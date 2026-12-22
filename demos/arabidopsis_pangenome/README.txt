@@ -175,6 +175,13 @@ How the graph was built
                                         path (minigraph --vc) as W lines,
                                         rebuilt with 6.2.0 on 2026-12-17
 
+  arabidopsis-tair10-minigraph.joined.fold10000.graph.bed.gz (+ .tbi)
+      the coarse tier the configs read since 2026-12-22, folded by
+      gfa-to-tabix 6.4.1. It keeps a change of 10 kb or more that runs
+      through several smaller alleles, which the .fold10000 file loses.
+      arabidopsis-tair10-minigraph.joined.fold10000.README.txt beside it has the source,
+      command and checksums
+
   Retired on 2026-10-30 to s3://jbrowse.org/archive/demos/arabidopsis_pangenome/
   (S3 Deep Archive, where a restore takes hours), since nothing live read them:
   the format 1 pairs .{segs,links}.bed.gz and .fold10000.{segs,links}.bed.gz

@@ -89,13 +89,13 @@ assemblies of your own.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                             | File                                                                                                                   |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| canFam4 (`UU_Cfam_GSD_1.0`), as 2bit                                   | [canFam4.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit)                                |
-| The graph, as GFA with a W line per haplotype, 3.2 GB                  | [dog-canfam4-mc.gfa.gz](https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.gfa.gz)                                 |
-| Each haplotype's walk through the graph, filed by its place on canFam4 | [dog-canfam4-mc.canFam4.walks.gz](https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.canFam4.walks.gz)             |
-| The graph with variants under 10 kb folded, drawn when zoomed out      | [dog-canfam4-mc.fold10000.graph.bed.gz](https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.fold10000.graph.bed.gz) |
-| Bubbles, where the haplotypes' paths split and rejoin                  | [dog-canfam4-mc.bubbles.bed.gz](https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.bubbles.bed.gz)                 |
+| What it is                                                             | File                                                                                                                                 |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| canFam4 (`UU_Cfam_GSD_1.0`), as 2bit                                   | [canFam4.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit)                                              |
+| The graph, as GFA with a W line per haplotype, 3.2 GB                  | [dog-canfam4-mc.gfa.gz](https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.gfa.gz)                                               |
+| Each haplotype's walk through the graph, filed by its place on canFam4 | [dog-canfam4-mc.canFam4.walks.gz](https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.canFam4.walks.gz)                           |
+| The graph with variants under 10 kb folded, drawn when zoomed out      | [dog-canfam4-mc.joined.fold10000.graph.bed.gz](https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.joined.fold10000.graph.bed.gz) |
+| Bubbles, where the haplotypes' paths split and rejoin                  | [dog-canfam4-mc.bubbles.bed.gz](https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.bubbles.bed.gz)                               |
 
 </details>
 
@@ -146,7 +146,7 @@ your own build's:
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.canFam4",
     "coarse": {
-      "uri": "https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.fold10000",
+      "uri": "https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.joined.fold10000",
       "format": 2,
       "aboveBpPerPx": 1000
     },
@@ -421,8 +421,9 @@ The coarse tier folds variants under 10 kb into the reference:
 
 ```bash
 # --below: fold variants under 10 kb into the reference
-# --layout contig: each segment under its coordinate on its source contig
-gfa-to-tabix fold --below 10000 --reference canFam4 --layout contig \
+# --layout anchored: each segment under the reference its bubble hangs from
+# --drop-n-skips: leave out links that jump an assembly gap in the reference
+gfa-to-tabix fold --below 10000 --reference canFam4 --layout anchored --drop-n-skips \
   --out dog-canfam4-mc.fold10000 out/dog-canfam4-mc.gfa.gz
 ```
 

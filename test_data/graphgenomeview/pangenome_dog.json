@@ -48,7 +48,7 @@
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.canFam4",
         "coarse": {
-          "uri": "https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.fold10000",
+          "uri": "https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.joined.fold10000",
           "format": 2,
           "aboveBpPerPx": 1000
         },

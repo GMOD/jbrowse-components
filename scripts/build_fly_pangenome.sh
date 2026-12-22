@@ -241,7 +241,7 @@ fi
 [ -f "$GRAPH.bubbles.bed.gz.csi" ] || tabix -f -C -p bed "$GRAPH.bubbles.bed.gz"
 [ -f "$GRAPH.bubbles.bed.gz.tbi" ] || tabix -f -p bed "$GRAPH.bubbles.bed.gz"
 [ -s "$GRAPH.fold10000.graph.bed.gz" ] ||
-  gfa-to-tabix fold "$GRAPH.rgfa.gz" --below 10000 --layout contig -o "$GRAPH.fold10000"
+  gfa-to-tabix fold "$GRAPH.rgfa.gz" --below 10000 --layout anchored --drop-n-skips -o "$GRAPH.fold10000"
 rm -f "$GRAPH.rgfa"
 cd ..
 for f in graph/"$GRAPH".*; do

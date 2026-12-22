@@ -145,6 +145,13 @@ Files
                                             the reference, so a whole
                                             chromosome draws
 
+  celegans-ce11-minigraph.joined.fold10000.graph.bed.gz (+ .tbi)
+      the coarse tier the configs read since 2026-12-22, folded by
+      gfa-to-tabix 6.4.1. It keeps a change of 10 kb or more that runs
+      through several smaller alleles, which the .fold10000 file loses.
+      celegans-ce11-minigraph.joined.fold10000.README.txt beside it has the source,
+      command and checksums
+
   celegans-ce11-minigraph.bubbles.bed.gz   gfatools bubble output, indexed
     (+ .csi, .tbi)                          both ways
 

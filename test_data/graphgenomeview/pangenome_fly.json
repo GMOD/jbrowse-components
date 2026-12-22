@@ -48,7 +48,7 @@
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.dm6",
         "coarse": {
-          "uri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.fold10000",
+          "uri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.joined.fold10000",
           "format": 2,
           "aboveBpPerPx": 1000
         },

@@ -617,7 +617,7 @@
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-minigraph.TAIR10",
         "coarse": {
-          "uri": "https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-minigraph.fold10000",
+          "uri": "https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-minigraph.joined.fold10000",
           "format": 2,
           "aboveBpPerPx": 1000
         },
@@ -639,7 +639,7 @@
       "assemblyNames": ["TAIR10"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "uri": "arabidopsis-tair10-minigraph.fold10000",
+        "uri": "arabidopsis-tair10-minigraph.joined.fold10000",
         "format": 2,
         "assemblyNameToPanSN": {
           "TAIR10": "TAIR10"

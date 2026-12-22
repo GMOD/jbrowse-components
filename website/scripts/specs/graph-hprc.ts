@@ -156,7 +156,7 @@ const HPRC_TIER_SESSION_TRACK = {
   assemblyNames: ['hg38'],
   adapter: {
     type: 'GfaTabixAdapter',
-    uri: 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.fold10000',
+    uri: 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.joined.fold10000',
     format: 2,
     assemblyNameToPanSN: { hg38: 'GRCh38' },
   },

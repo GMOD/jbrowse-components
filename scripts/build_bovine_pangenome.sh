@@ -181,10 +181,10 @@ fi
 echo "=== coarse tier: variants under 10 kb folded into the reference ==="
 # What makes a whole chromosome drawable: the graph track folds each window it
 # draws the same way, so zooming out onto this tier keeps every loop over 10 kb
-# where the fine cut had it. Contig rows, as gfa-to-tabix --layout contig writes the fine
-# pair, so a tier window returns what a fine one does.
+# where the fine cut had it. Anchored rows file each allele under the reference it hangs
+# from, so a window cuts it whole; links that jump an assembly gap are left out.
 [ -s "$PREFIX.fold10000.graph.bed.gz" ] ||
-  gfa-to-tabix fold "$PREFIX.rgfa.gz" --below 10000 --layout contig -o "$PREFIX.fold10000"
+  gfa-to-tabix fold "$PREFIX.rgfa.gz" --below 10000 --layout anchored --drop-n-skips -o "$PREFIX.fold10000"
 
 echo "=== walks: each assembly's P line, as the JBrowse graph track reads it ==="
 # The published graphs already hold every assembly's path, so the walk file

@@ -182,7 +182,7 @@ echo "== graph index, coarse tier and bubbles"
 [ -s "$NAME.graph.bed.gz" ] ||
   scope "${BUILD_MEM_GB:-110}G" "$GFA_TO_TABIX" build --reference "$REF" --assembly "$REF" -o "$DIR/walks/$NAME" "../out/$NAME.gfa.gz" >build.log 2>&1
 [ -s "$NAME.fold10000.graph.bed.gz" ] ||
-  "$GFA_TO_TABIX" fold --below 10000 --reference "$REF" --layout contig --out "$NAME.fold10000" "../out/$NAME.gfa.gz" >fold10000.log 2>&1
+  "$GFA_TO_TABIX" fold --below 10000 --reference "$REF" --layout anchored --drop-n-skips --out "$NAME.fold10000" "../out/$NAME.gfa.gz" >fold10000.log 2>&1
 [ -s "$NAME.bubbles.bed.gz" ] ||
   "$GFA_TO_TABIX" bubbles --snarls "../out/$NAME.raw.vcf.gz" -o "$NAME" >bubbles.log 2>&1
 cd ..

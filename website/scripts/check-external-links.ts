@@ -83,6 +83,10 @@ const PREFIXES: [string, string][] = [
     'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.fold10000',
     '.graph.bed.gz',
   ],
+  [
+    'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.joined.fold10000',
+    '.graph.bed.gz',
+  ],
   // an HPRC release directory, which S3 does not list — the scripts append a
   // filename to it
   [

@@ -64,6 +64,12 @@ Files
   dog-canfam4-mc.fold10000.graph.bed.gz
                                   the graph with variants under 10 kb folded
                                   (+ .tbi), gfa-to-tabix 5.3.0 fold
+  dog-canfam4-mc.joined.fold10000.graph.bed.gz (+ .tbi)
+      the coarse tier the configs read since 2026-12-22, folded by
+      gfa-to-tabix 6.4.1. It keeps a change of 10 kb or more that runs
+      through several smaller alleles, which the .fold10000 file loses.
+      dog-canfam4-mc.joined.fold10000.README.txt beside it has the source,
+      command and checksums
   dog-canfam4-mc.bubbles.bed.gz   the top-level snarls of the raw VCF
                                   (+ .tbi), gfa-to-tabix 5.3.0 bubbles
   dog-canfam4-mc.checksums.sha256 sha256 of each file here

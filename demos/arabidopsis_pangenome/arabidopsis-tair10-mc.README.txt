@@ -70,6 +70,12 @@ Files
   arabidopsis-tair10-mc.fold10000.graph.bed.gz
                                    the graph with variants under 10 kb folded
                                    (+ .tbi), gfa-to-tabix 5.3.0 fold
+  arabidopsis-tair10-mc.joined.fold10000.graph.bed.gz (+ .tbi)
+      the coarse tier the configs read since 2026-12-22, folded by
+      gfa-to-tabix 6.4.1. It keeps a change of 10 kb or more that runs
+      through several smaller alleles, which the .fold10000 file loses.
+      arabidopsis-tair10-mc.joined.fold10000.README.txt beside it has the source,
+      command and checksums
   arabidopsis-tair10-mc.bubbles.bed.gz
                                    the top-level snarls of the raw VCF
                                    (+ .tbi), gfa-to-tabix 5.3.0 bubbles

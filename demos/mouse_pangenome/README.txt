@@ -104,6 +104,13 @@ Files
                                                the reference, 16,697 segments,
                                                so a whole chromosome draws
 
+  mouse-mm39-minigraph.joined.fold10000.graph.bed.gz (+ .tbi)
+      the coarse tier the configs read since 2026-12-22, folded by
+      gfa-to-tabix 6.4.1. It keeps a change of 10 kb or more that runs
+      through several smaller alleles, which the .fold10000 file loses.
+      mouse-mm39-minigraph.joined.fold10000.README.txt beside it has the source,
+      command and checksums
+
   mouse-mm39-minigraph.bubbles.bed.gz       gfatools bubble output (+ .csi),
                                             read both as a feature track and as
                                             the segments-per-bubble curve

@@ -66,6 +66,13 @@ Files
                                              like the fine file: 24,928
                                              segments, 35,074 links
 
+  hprc-v2.1-mc-grch38.joined.fold10000.graph.bed.gz (+ .tbi)
+      the coarse tier the configs read since 2026-12-22, folded by
+      gfa-to-tabix 6.4.1. It keeps a change of 10 kb or more that runs
+      through several smaller alleles, which the .fold10000 file loses.
+      hprc-v2.1-mc-grch38.joined.fold10000.README.txt beside it has the source,
+      command and checksums
+
   The three .graph.bed.gz files replaced format 1 segs/links pairs on
   2026-10-28, built with gfa-to-tabix 2.0.0 by the commands below.
 

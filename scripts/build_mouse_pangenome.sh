@@ -304,7 +304,7 @@ fi
 
 echo "=== coarse tier: variants under 10 kb folded into the reference ==="
 [ -s "$PREFIX.fold10000.graph.bed.gz" ] ||
-  gfa-to-tabix fold "$PREFIX.rgfa.gz" --below 10000 --layout contig -o "$PREFIX.fold10000"
+  gfa-to-tabix fold "$PREFIX.rgfa.gz" --below 10000 --layout anchored --drop-n-skips -o "$PREFIX.fold10000"
 
 echo "=== walks: map each strain onto its chromosome's graph once more, as segment ids ==="
 # minigraph's rGFA has no W lines, so --vc writes each alignment's path as

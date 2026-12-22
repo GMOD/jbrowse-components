@@ -588,8 +588,8 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis/
 - https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.fa.gz
 - https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.genes.gff.gz
 - https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.bubbles.bed.gz
-- https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.gfa.gz
+- https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.joined.fold10000.graph.bed.gz
 
 ## Pan-genes (Arabidopsis)
 
@@ -632,7 +632,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 - https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf
 - https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bubbles.bed.gz
-- https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000.graph.bed.gz
+- https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.joined.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz
 - https://jbrowse.org/demos/cattle/HF962.bam
@@ -674,8 +674,8 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_dog/
 - https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_dog.json
 - https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.bubbles.bed.gz
-- https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.gfa.gz
+- https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.joined.fold10000.graph.bed.gz
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 
 ## Pangenome (pggb)

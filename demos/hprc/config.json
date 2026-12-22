@@ -214,7 +214,7 @@
           "hg38": "GRCh38"
         },
         "coarse": {
-          "uri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.fold10000",
+          "uri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.joined.fold10000",
           "format": 2,
           "aboveBpPerPx": 1000
         }
