@@ -591,6 +591,7 @@
         }
       },
       "displayDefaults": {
+        "height": 580,
         "rows": "haplotype",
         "facet": {
           "field": "superpopulation",

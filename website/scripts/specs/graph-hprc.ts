@@ -376,7 +376,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     tooltip: 'hide',
     // The skip arc has no node to name, so its callout takes the arc's apex
     // over C4's middle by `fracY` of the graph track; the loop beside C4B is
-    // the 32.7 kb C4-CYP21-TNX module hprc_graph_anatomy names.
+    // the 32.7 kb C4-CYP21-TNX module.
     annotations: [
       {
         type: 'text',

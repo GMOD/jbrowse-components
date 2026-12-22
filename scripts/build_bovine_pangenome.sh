@@ -218,10 +218,9 @@ if [ ! -s "$PREFIX.bosTau9.walks.gz" ]; then
 fi
 
 echo "=== variant route: vg deconstruct per chromosome ==="
-# The graph route above and this are the two halves the HPRC tutorial names:
-# "the sv.gfa is the graph route; the VCF is the variant route". The walk file
-# gives each assembly's path, while allele frequency and per-sample burden come
-# from here, the only file in the set with a GT column per assembly.
+# The walk file above is the graph route and this is the variant route. The walk
+# file gives each assembly's path, while allele frequency and per-sample burden
+# come from here, the only file in the set with a GT column per assembly.
 #
 # It is cheap because it is SV-resolution, which is the resolution the whole
 # demo is at: measured on chr25, `vg convert` 1.6 s and `vg deconstruct` 0.42 s

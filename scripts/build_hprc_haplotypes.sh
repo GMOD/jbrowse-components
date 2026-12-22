@@ -225,6 +225,8 @@ config = {
                 'samplesTsvLocation': {'uri': 'panel.tsv'},
             },
             'displayDefaults': {
+                # a pixel or more per haplotype
+                'height': 580,
                 'rows': 'haplotype',
                 'facet': {
                     'field': 'superpopulation',

@@ -242,6 +242,58 @@ declares one; `assemblyNameToPanSN` covers the reference, which has none:
 The track aligns each walk to the reference walk at the nodes both pass through,
 so it needs no sequence beyond the walk file.
 
+### Open HPRC's graph and the rows read from it {#hprc-graph-and-rows}
+
+The two files are hosted for HPRC release 2. This session opens them at the CFHR
+genes: rows for eight haplotypes, read from the graph's walks, over the graph.
+The last four lack _CFHR3_ and _CFHR1_:
+
+```json live config=https://jbrowse.org/pangenome/hprc-grch38/config.json
+{
+  "views": [
+    {
+      "type": "LinearGenomeView",
+      "assembly": "hg38",
+      "loc": "chr1:196,640,000-196,900,000",
+      "tracks": [
+        {
+          "trackId": "hprc_v2_1_walk_lanes",
+          "type": "MultiWaySyntenyDisplay",
+          "rows": {
+            "kept": [
+              "HG00097.1",
+              "HG00099.1",
+              "HG00128.1",
+              "HG00133.1",
+              "HG01109.1",
+              "HG01123.1",
+              "HG01960.1",
+              "HG02055.1"
+            ],
+            "sort": [
+              "HG00097.1",
+              "HG00099.1",
+              "HG00128.1",
+              "HG00133.1",
+              "HG01109.1",
+              "HG01123.1",
+              "HG01960.1",
+              "HG02055.1"
+            ]
+          },
+          "height": 460
+        },
+        {
+          "trackId": "hprc_minigraph_segments",
+          "type": "LinearGraphDisplay",
+          "height": 400
+        }
+      ]
+    }
+  ]
+}
+```
+
 ### Make walks for an rGFA {#rgfa-walks}
 
 A minigraph rGFA has no W lines, so its walks come from mapping each assembly

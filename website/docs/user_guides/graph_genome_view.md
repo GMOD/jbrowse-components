@@ -371,6 +371,12 @@ A graph with walks, such as a GBZ cut or a GFA with P or W lines, adds:
   <!-- menu-path-ok --> sets what each thread's color follows: progress along
   the walk, one color, reference position, or each pass through repeated nodes
 
+With hundreds of walks loaded, a force-directed drawing of a repeat tangles. To
+draw the figure below, take **Haplotypes → Chosen in Graph settings...** in the
+track menu and choose the walks to load, check the same ones under **highlight
+haplotypes** in the key, then take **Track sizing → Fit whole loaded graph to
+track height** <!-- menu-path-ok --> in the track menu:
+
 <Figure caption="The LPA kringle repeat with GRCh38, HG00097 and HG00133 highlighted from the boxed Haplotypes button. A loop in one color is sequence on that haplotype's walk alone." src="/img/pangenome/graph_kiv2_walks.png" />
 
 A gbz-base track draws one lane per haplotype, and **Display types → Graph** in
@@ -546,11 +552,11 @@ in the session that aligns the strains. An alignment in a
 offers the same jump from its right-click menu, **Open \<strain\> at the
 matching region**.
 
-On HPRC's graph the contributors are its 464 haplotypes, and the config the HPRC
-page on genomes.jbrowse.org opens declares every one as an assembly under its
-PanSN name, so a node there offers the haplotype that contributed it. For a
-graph of your own, declare each haplotype the same way, with the graph's name
-for it as an alias:
+On a graph with walks, such as HPRC's, the node offers every haplotype whose
+walk passes through it and that the session has an assembly for. The config the
+HPRC page on genomes.jbrowse.org opens declares each one under its PanSN name.
+For a graph of your own, declare each haplotype the same way, with the graph's
+name for it as an alias:
 
 ```json addassembly
 {

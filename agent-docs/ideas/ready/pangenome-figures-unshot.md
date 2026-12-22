@@ -18,7 +18,7 @@ In the order worth shooting. Files are in
 - **240 kb GRCh38 does not have**: `chr16:74,406,294-74,406,329` (35 bp anchor,
   239,774 bp allele); `chr1:248,122,398-248,180,452`, 18 segments, 0 → 247,631
   presence over an olfactory cluster.
-- **Allele frequency on `hprc_graph_vs_callset`**: `pgbi.vcf.gz` has no `AF`, so
+- **Allele frequency on HPRC's phased VCF**: `pgbi.vcf.gz` has no `AF`, so
   it comes from genotypes; one 100 kb insertion is on 41% of 462 haplotypes,
   another on 0.2%.
 - **What the insertion is**: the WashU MEI BED (10 MB, hg38) says `AluY`, intact,

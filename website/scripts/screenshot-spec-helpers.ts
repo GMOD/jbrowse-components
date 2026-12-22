@@ -121,9 +121,8 @@ export const HG38_RMSK_TRACK = {
 // `displayPainted(testid)` is normally enough.
 //
 // Reach for this only where the display's FETCH MAY START LATE, after the
-// marker's hold has already passed: a big remote track (HPRC release 2's
-// 2.3 GB wave VCF, read this way in specs/graph-hprc.ts's
-// hprc_graph_vs_callset) can be captured empty otherwise. The phase covers the
+// marker's hold has already passed: a big remote track, such as HPRC release
+// 2's 2.3 GB wave VCF, can be captured empty otherwise. The phase covers the
 // display's whole fetch, where `data-display-drawn` is first paint, which an
 // empty canvas reaches on its own.
 export const displayReady = displaySettled

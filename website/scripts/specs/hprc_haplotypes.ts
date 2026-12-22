@@ -59,8 +59,6 @@ export const hprcHaplotypeSpecs: ScreenshotSpec[] = [
             { trackId: 'genes_hg38', height: 50 },
             {
               trackId: 'cfhr_deletions',
-              // a pixel or more per haplotype
-              height: 580,
               // the caption names both bars
               legend: { show: false },
             },

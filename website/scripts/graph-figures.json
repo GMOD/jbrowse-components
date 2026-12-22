@@ -103,10 +103,6 @@
     "loaded": "latest",
     "version": "13.2.1"
   },
-  "pangenome/hprc_whole_chromosome": {
-    "loaded": "latest",
-    "version": "13.2.1"
-  },
   "pangenome/pggb_bubble_tier": {
     "loaded": "latest",
     "version": "13.2.1"

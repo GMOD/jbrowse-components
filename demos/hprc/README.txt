@@ -106,20 +106,24 @@ Files
                                              (chr6:160,616,002-160,646,753)
                                              cut from the gbz.db and the
                                              companion by gbz-base-query --keep
-                                             for the tutorial's eight
-                                             haplotypes: 15,808 nodes, the
+                                             for eight haplotypes: 15,808
+                                             nodes, the
                                              GRCh38 walk and eight named W
-                                             lines; the command is in the
-                                             pangenome_hprc part 3 tutorial,
-                                             under "The graph view from the
-                                             GBZ, for a chosen set"
+                                             lines. The command is the one for
+                                             hprc_kiv2_copies_all below, with
+                                             --keep for each of HG00097#1,
+                                             HG00099#1, HG00128#1, HG00133#1,
+                                             HG01109#1, HG01123#1, HG01960#1
+                                             and HG02055#1 in place of
+                                             --haplotypes all
 
   hprc-v2.1-mc-grch38.summary.bed.gz{,.csi}  the MAF summary, by
                                              scripts/build_hprc_maf_summary.sh
                                              over the v2.1 MAF, in one
                                              streaming pass. 396,363 rows, 464
                                              haplotypes, all 195 contigs. This
-                                             is the one the tutorial's track
+                                             is the one this repo's
+                                             test_data/hprc_maf_summary.json
                                              reads
 
   Stable names are PanSN (GRCh38#0#chr1), so a JBrowse track on an ordinary
@@ -166,7 +170,7 @@ How they were built
 Using them
 ----------
 
-  https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/
+  https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 
   GfaTabixAdapter takes the shared prefix (no suffix), with "format": 2 for
   the .graph.bed.gz file:
@@ -385,7 +389,7 @@ Curated VNTRs
   sample of the records (name, population, superpopulation, sex), from HPRC's
   release 2 sample table and the 1000 Genomes superpopulation codes, written
   by scripts/build_hprc_samples.sh, which also prints the KIV-2B counts by
-  superpopulation that the tutorial's faceted figure shows.
+  superpopulation.
 
   hprc_kiv2_copies_all.vcf.gz{,.tbi} is the same record over every haplotype,
   from a cut of all 465 walks through the array (21,721 nodes):

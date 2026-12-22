@@ -67,13 +67,15 @@ HPRC release 2 haplotype that spans it:
 
 <Figure caption="The KIV-2 record's Tandem repeat card, by haplotype: one bar per haplotype's array, longest first, the copies colored by repeat type." src="/img/pangenome/hprc_kiv2_copies.png" />
 
-For an array of your own, cut your graph over the array to a GFA whose W lines
-are the haplotypes' walks across it.
+For an array of your own, cut your graph to a GFA whose W lines are the
+haplotypes' walks across the array and some sequence on both sides of it, which
+is where the script finds the array's ends in each walk.
 [`tandem-repeat-vcf.mjs`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/tandem-repeat-vcf.mjs)
 splits each walk into copies and groups them into units:
 
 ```bash
-# array.bed names the array on the reference: chrom, start, end, name
+# array.bed names the array on the reference: chrom, start, end, name.
+# --name picks the row by that fourth column, so the two must match
 node tandem-repeat-vcf.mjs array.gfa --bed array.bed --name MYREPEAT > array.vcf
 ```
 

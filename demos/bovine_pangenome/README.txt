@@ -234,8 +234,8 @@ How they were built
 Using them
 ----------
 
-  https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/ describes the same
-  five tracks on the human graph; the shapes are identical here.
+  https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/ makes the
+  same files for the human graph; the shapes are identical here.
 
   The JBrowse tutorial's graph track reads the walk file: GfaTabixAdapter
   takes walksUri
