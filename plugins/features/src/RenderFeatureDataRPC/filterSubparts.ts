@@ -34,8 +34,9 @@ function isIntron(feature: Feature) {
 
 /**
  * The boxes a feature draws on one row, for a feature track and a multi-way
- * lane alike; none is the feature's own span. A coding transcript's exons stay
- * out, since its CDS and UTR boxes, implied UTRs included, already tile them.
+ * lane alike: the feature itself where no part of it draws one, as when it
+ * names an intron and no exons. A coding transcript's exons stay out, since its
+ * CDS and UTR boxes, implied UTRs included, already tile them.
  */
 export function getSubparts(f: Feature) {
   const subs = getSubfeatures(f)
@@ -44,5 +45,6 @@ export function getSubparts(f: Feature) {
       child => isCDS(child) || isUTR(child),
     )
   }
-  return isCDS(f) ? [] : subs.filter(child => !isIntron(child))
+  const parts = isCDS(f) ? [] : subs.filter(child => !isIntron(child))
+  return parts.length > 0 ? parts : [f]
 }

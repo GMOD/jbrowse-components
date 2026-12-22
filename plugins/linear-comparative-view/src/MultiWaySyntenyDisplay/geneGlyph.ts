@@ -150,7 +150,7 @@ export function annotatedSpans(annotated: Span[]) {
 export interface GeneGlyphShape {
   // the representative isoform, or the gene where no child is a transcript
   transcript: Feature
-  // the boxes `getSubparts` names, merged, else the transcript's whole span
+  // the boxes `getSubparts` names, merged, its UTRs' apart
   full: [number, number][]
   thin: [number, number][]
 }
@@ -165,10 +165,9 @@ export function geneGlyphShape(
 ): GeneGlyphShape {
   const transcript = representativeIsoform(feature, isoforms) ?? feature
   const parts = getSubparts(transcript)
-  const boxes = parts.filter(part => !isUTR(part))
   return {
     transcript,
-    full: mergeSpans((parts.length > 0 ? boxes : [transcript]).map(spanOf)),
+    full: mergeSpans(parts.filter(part => !isUTR(part)).map(spanOf)),
     thin: mergeSpans(parts.filter(isUTR).map(spanOf)),
   }
 }

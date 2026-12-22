@@ -163,6 +163,19 @@ const intronRows = spliced('ncRNA', 1, [
   part('i3', 'exon', 600, 900),
 ])
 
+const intronOnly = spliced('ncRNA', 1, [part('only', 'intron', 300, 600)])
+
+const splicedTrna = spliced('gene', 1, [
+  {
+    ...part('trna', 'tRNA', GENE_START, GENE_END),
+    subfeatures: [part('trnaIntron', 'intron', 300, 600)],
+  },
+])
+
+const groupTwoIntron = spliced('gene', 1, [
+  part('ribozyme', 'group_II_intron', 300, 600),
+])
+
 const config: DisplayConfig = {
   featureHeight: HEIGHT,
   subfeatureLabels: 'none',
@@ -310,6 +323,9 @@ const SHAPES = [
   ['the blocks of a BED row', blocks, 'all'],
   ['a transcript of UTRs alone', utrOnly, 'all'],
   ['a non-coding transcript naming its introns', intronRows, 'all'],
+  ['a transcript naming an intron alone', intronOnly, 'all'],
+  ['a gene whose tRNA names an intron alone', splicedTrna, 'all'],
+  ['a gene of one group II intron', groupTwoIntron, 'all'],
 ] as const
 
 describe.each(
@@ -350,7 +366,7 @@ describe.each(
       ),
     )
     // rectYs is a box top and lineYs its centre, half a height below
-    expect(laneIntrons.map(l => l[2])).toContain(HEIGHT / 2)
+    expect(laneIntrons.every(l => l[2] === HEIGHT / 2)).toBe(true)
   })
 
   test('a lane anchors the strand arrow where the feature track does', () => {
@@ -389,6 +405,16 @@ function laneColors(color: Record<string, unknown>) {
     jexl,
   )
 }
+
+test.each([intronOnly, splicedTrna, groupTwoIntron])(
+  'a feature whose only parts are introns draws one box over its span',
+  feature => {
+    const drawn = render({ genes: [drawnGene(feature)] })
+    const whole = [[GENE_START, GENE_END, 0, HEIGHT, 0]]
+    expect(trackBoxes(drawn)).toEqual(whole)
+    expect(laneBoxes(drawn)).toEqual(whole)
+  },
+)
 
 test.each([
   "jexl:startsWith(feature.note,'k')?'red':'blue'",

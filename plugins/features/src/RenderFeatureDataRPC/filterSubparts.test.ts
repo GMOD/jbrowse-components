@@ -244,8 +244,10 @@ describe('getSubparts of a feature with no coding rows', () => {
     expect(partsOf('ncRNA', 'exon', 'intron', 'exon')).toEqual(['exon', 'exon'])
   })
 
-  it('is none of the cleavage products a CDS carries', () => {
-    expect(partsOf('CDS', 'mat_peptide', 'mat_peptide')).toEqual([])
+  it('is the feature itself where no part of it draws a box', () => {
+    expect(partsOf('CDS', 'mat_peptide', 'mat_peptide')).toEqual(['CDS'])
+    expect(partsOf('ncRNA', 'intron')).toEqual(['ncRNA'])
+    expect(partsOf('tRNA')).toEqual(['tRNA'])
   })
 })
 
