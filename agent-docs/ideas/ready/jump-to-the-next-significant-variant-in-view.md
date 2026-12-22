@@ -1,6 +1,6 @@
 ---
 name: jump-to-the-next-significant-variant-in-view
-description: An alignments track has no way to step from one real SNP to the next. `findSignificantInBin` already answers whether a bp range holds one against the local depth, so a menu item and a key give variant-to-variant navigation within the fetched region. Next/previous feature in every track menu was built and removed; read this before proposing it again.
+description: An alignments track has no way to step from one real SNP to the next; `findSignificantInBin` could answer it within the fetched region. Also why next/previous feature in every track menu was built and removed.
 ---
 
 # Jump to the next significant variant in view
