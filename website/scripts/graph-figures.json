@@ -147,10 +147,6 @@
     "loaded": "latest",
     "version": "13.2.1"
   },
-  "pangenome/worm_plg1_reads": {
-    "loaded": "latest",
-    "version": "13.2.1"
-  },
   "paper/cohort_views": {
     "loaded": "10.6.0",
     "version": "10.6.0"
