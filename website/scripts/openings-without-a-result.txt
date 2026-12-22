@@ -1,11 +1,9 @@
 tutorials/agent_synteny.md
-tutorials/allvsall_synteny.md
 tutorials/alphagenome.md
 tutorials/alphagenome2_singlecell.md
 tutorials/alu_age.md
 tutorials/analyze_trio.md
 tutorials/bisulfite.md
-tutorials/brassica_ancestral_blocks_synteny.md
 tutorials/bxd_qtl.md
 tutorials/cancer_sv.md
 tutorials/chromhmm.md
@@ -64,7 +62,6 @@ tutorials/soybean_rhg1.md
 tutorials/sv_callset_review.md
 tutorials/sv_multisamples.md
 tutorials/sv_visualization_cgiab.md
-tutorials/synteny_visualization.md
 tutorials/syri_synteny.md
 tutorials/tcga_cohort_cnv.md
 tutorials/tcga_cohort_mutations.md

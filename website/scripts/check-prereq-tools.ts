@@ -130,10 +130,6 @@ const ALLOWED = new Map([
     'the aligner jcvi drives through --align_soft; nothing calls it directly',
   ],
   [
-    'brassica_ancestral_blocks_synteny.md#LAST',
-    'the aligner jcvi drives through --align_soft; nothing calls it directly',
-  ],
-  [
     'pangenome_celegans.md#purge_dups',
     "build_celegans_pangenome.sh runs it on the two assemblies that hold regions twice, with the reads each was built from; a reader's assemblies need it only where a contig is duplicated",
   ],
