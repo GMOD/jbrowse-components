@@ -527,16 +527,17 @@ function makeConfigurationSchemaModel<
     .actions((self): ConfigNodeActions => ({
       // `data` is whatever the sub-schema's preProcessSnapshot takes; a
       // collection takes the whole list or map, and `null` resets it
-      setSubschema(slotName: string, data: unknown) {
+      setSubschema(slotName: string, rawData: unknown) {
+        const data = rawData ?? undefined
         const at = memberPathOf(self, slotName)
         if (collectionKeys.has(slotName)) {
           // checked on a copy, since the assignment runs patch listeners
-          if (data != null && !isStateTreeNode(data)) {
+          if (data !== undefined && !isStateTreeNode(data)) {
             refusingUndeclaredKeys(() =>
               createAtPath(modelDefinition[slotName]!, data, at),
             )
           }
-          self[slotName] = data ?? undefined
+          self[slotName] = data
           return self[slotName]
         }
         if (!subSchemaKeys.has(slotName)) {

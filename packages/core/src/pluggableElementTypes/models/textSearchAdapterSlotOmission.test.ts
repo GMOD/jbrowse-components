@@ -5,6 +5,7 @@ import PluginManager from '../../PluginManager.ts'
 import {
   ConfigurationSchema,
   readConfObject,
+  setConf,
 } from '../../configuration/index.ts'
 import TextSearchAdapterType from '../TextSearchAdapterType.ts'
 import TrackType from '../TrackType.ts'
@@ -83,6 +84,18 @@ test('a track with a declared textSearch.adapter keeps it intact', () => {
     type: 'TrixTextSearchAdapter',
     uri: 'genes.ix',
   })
+})
+
+test('a null write clears a declared textSearch.adapter', () => {
+  const conf = trackConfigSchema().create({
+    trackId: 'cleared',
+    type: 'FeatureTrack',
+    textSearch: {
+      adapter: { type: 'TrixTextSearchAdapter', uri: 'genes.ix' },
+    },
+  })
+  setConf(conf, ['textSearch', 'adapter'], null)
+  expect(readConfObject(conf, ['textSearch', 'adapter'])).toBeUndefined()
 })
 
 test("v1.3's track-level text search keys move into textSearch", () => {
