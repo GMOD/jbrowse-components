@@ -211,9 +211,9 @@ describe('the wiggle display track menu', () => {
     const { display } = createDisplay()
 
     expect(display.discoveredRows).toHaveLength(0)
-    expect(
-      itemIn(display.trackMenuItems(), 'Edit colors/arrangement...'),
-    ).toMatchObject({ disabled: false })
+    expect(itemIn(display.trackMenuItems(), 'Edit colors...')).toMatchObject({
+      disabled: false,
+    })
   })
 
   it('keeps the menu open on every toggle, like the rest of the app', () => {

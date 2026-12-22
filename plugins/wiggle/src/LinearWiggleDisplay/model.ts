@@ -38,6 +38,7 @@ import {
   sortRowsHereMenuItem,
   treeSidebarShowMenuItems,
   clearRowFocusMenuItems,
+  showsRowTable,
 } from '@jbrowse/tree-sidebar'
 import {
   SCORE_RANGE_LABEL,
@@ -665,7 +666,7 @@ export default function stateModelFactory(
             // a swatch waits for no row list, and a gate would grey out the
             // only color route on a plain BigWig until a fetch lands
             ready: true,
-            arrangeable: self.discoveredRows.length !== 1,
+            arrangeable: showsRowTable(self),
             // a row order exists only once the sources are on rows of their
             // own: a tree over the sources has no leaf per grouped row
             cluster:

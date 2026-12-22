@@ -104,6 +104,7 @@ export type {
   RowHeightPreset,
 } from './rowHeight/rowHeightMenu.ts'
 export type { PlotColorControl } from './rowArrangementDrawer/types.ts'
+export { showsRowTable } from './rowArrangementDrawer/types.ts'
 // Displays reach the layout through `TreeSidebarMixin`'s `hierarchy`;
 // `clusterLayout` stays public only for SVG-export tests.
 export { clusterLayout } from './tree/hierarchy.ts'
