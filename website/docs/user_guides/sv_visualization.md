@@ -331,6 +331,15 @@ copy and one uninverted.
 
 <Figure caption="Nanopore reads grouped by split read over an inversion call. The split reads above break into three pieces, the middle one reversed." src="/img/inversion_long_read.png" />
 
+### Deletions inside a read
+
+A deletion much shorter than the reads leaves no split: each read that has it
+aligns across the whole locus with a gap, drawn dark in the pileup. To put those
+reads together, center the view on the gap (**Show → Show center line** in the
+view menu marks the middle) and choose **Sort by → Base** in the track menu.
+
+<Figure caption="Tumor reads sorted at a 1.8 kb deletion in CUZD1. The reads with the gap stack above reads that run straight through: a heterozygous deletion." src="/img/sv_cgiab/deletion_linear_view.png" />
+
 ### One read against the reference
 
 On a read spanning a breakpoint, the order in which its segments align to the

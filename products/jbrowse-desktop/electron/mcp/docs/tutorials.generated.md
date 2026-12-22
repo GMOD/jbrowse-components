@@ -945,9 +945,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/soybean_rhg1/
 - https://jbrowse.org/demos/soybean/soybean_rhg1_depth.bed.gz
 - https://jbrowse.org/demos/soybean/soybean_rhg1_rows.tsv
 
-## Reviewing a whole SV callset
+## Review a somatic SV callset (COLO829)
 
-Render every junction in a somatic SV callset as a breakpoint image, triage the directory, and check the calls against the matched normal
+Decide which calls in a somatic structural-variant VCF are real, from tumor and normal reads, one call at a time and then as a queue of images
 
 Page: https://jbrowse.org/jb2/docs/tutorials/sv_callset_review/
 
@@ -975,30 +975,25 @@ Page: https://jbrowse.org/jb2/docs/tutorials/sv_multisamples/
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
 
-## Structural variants (Cancer GIAB) part 1: breakpoints
+## When structural-variant callers disagree (Cancer GIAB)
 
-Load a tumor/normal HiFi site's somatic SV callsets and read one translocation and one small deletion against the reads and the tumor assembly
+Take one tumor junction that long-read callers report and short-read callers miss, and settle it with the reads, the repeats and the tumor assembly
 
 Page: https://jbrowse.org/jb2/docs/tutorials/sv_visualization_cgiab/
 
-- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH-NCI_minda-ensemble_20240710/HG008_minda_ensemble.vcf
-- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH_HiFi_Severus-SV_20240308/somatic_SVs/severus_somatic.vcf.gz
-- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz
 - https://jbrowse.org/demos/cgiab/GRCh38_GIABv3.fa.gz
 - https://jbrowse.org/demos/cgiab/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmark.vcf.gz
-- https://jbrowse.org/demos/cgiab/HG008-T.hificnv.depth.bw
-- https://jbrowse.org/demos/cgiab/HG008-T_chr10_CUZD1_deletion.bam
-- https://jbrowse.org/demos/cgiab/HG008-T_chr10_CUZD1_deletion.bam.bai
+- https://jbrowse.org/demos/cgiab/HG008-N-P_PacBio-HiFi-Revio_35x.chr18_chrX.bam
+- https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.HG008T_v3.2.chr18_chrX.bam
+- https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.chr18_chrX.bam
+- https://jbrowse.org/demos/cgiab/HG008T_v3.2.fasta.gz
+- https://jbrowse.org/demos/cgiab/HG008T_v3.2.pif.gz
 - https://jbrowse.org/demos/cgiab/config.json
-- https://jbrowse.org/demos/cgiab/giab/GRCh38_HG008-T-V0.5_somatic-CNV_PASS.draftbenchmark.calls.bed
 - https://jbrowse.org/demos/cgiab/giab/HG008-T--HG008-N.sv.annotated.v7.somatic.high_confidence.final.bedpe
 - https://jbrowse.org/demos/cgiab/giab/HG008_minda_ensemble.vcf
 - https://jbrowse.org/demos/cgiab/giab/dragen_4.2.4_HG008-mosaic_tumor.sv.vcf.gz
 - https://jbrowse.org/demos/cgiab/giab/severus_somatic.vcf.gz
-- https://jbrowse.org/genomes/GRCh38/cgiab/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmark.vcf.gz
-- https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz
-- https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz.csi
-- https://nist-giab.s3.us-east-1.amazonaws.com/giab_tumor-normal/analysis/HG008/NIST_asm_dev/HG008N_v6.3/HG008N_v6.3.fasta.gz
+- https://jbrowse.org/genomes/GRCh38/repeats.bb
 - https://nist-giab.s3.us-east-1.amazonaws.com/giab_tumor-normal/analysis/HG008/NIST_asm_dev/HG008T_v3.2/HG008T_v3.2.fasta.gz
 
 ## Synteny from genome assemblies, or a PAF you have (E. coli strains)

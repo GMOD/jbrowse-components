@@ -52,9 +52,7 @@ tutorials/repeatmasker_classes.md
 tutorials/rnaseq.md
 tutorials/scrna_pseudobulk.md
 tutorials/soybean_rhg1.md
-tutorials/sv_callset_review.md
 tutorials/sv_multisamples.md
-tutorials/sv_visualization_cgiab.md
 tutorials/tcga_cohort_cnv.md
 tutorials/tcga_cohort_mutations.md
 tutorials/tp53_structures.md

@@ -6,16 +6,9 @@ import {
   VOLVOX,
   menuCascade,
   sessionSpec,
-  CGIAB_CONFIG,
   HPYLORI_CONFIG,
   RUBBERBAND,
 } from '../screenshot-spec-helpers.ts'
-import {
-  BAND,
-  junctionScaffold,
-  rowLabel,
-  scaffoldOverview,
-} from './cgiab-junction.ts'
 import {
   ECOLI_AVA_INVERSION_CALLOUT,
   ECOLI_AVA_STACK_HEIGHT,
@@ -2455,135 +2448,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
       },
     ],
   },
-
-  // One dotplot per haplotype: both on one y axis double every diagonal.
-  {
-    mode: 'url',
-    name: 'sv_cgiab/dotplot_haplotypes',
-    url: sessionSpec(CGIAB_CONFIG, {
-      views: (['hap1', 'hap2'] as const).map(hap => ({
-        type: 'DotplotView',
-        displayName: `HG008-T v3.2 ${hap} vs GRCh38`,
-        views: [
-          { assembly: 'GRCh38_GIABv3' },
-          { assembly: 'HG008T_v3.2', regions: [`*_${hap}`] },
-        ],
-        tracks: ['HG008T_v3.2_pif'],
-        autoDiagonalize: true,
-        height: 640,
-      })),
-      layout: {
-        direction: 'horizontal',
-        children: [
-          { views: [0], size: 50 },
-          { views: [1], size: 50 },
-        ],
-      },
-    }),
-    readySelector: displayPainted('dotplot_webgl_canvas'),
-    readyTimeout: 90000,
-    viewportWidth: 1800,
-    viewportHeight: 820,
-    annotations: [
-      // The fused scaffold's whole row, so its chr3 piece and its chr13 piece
-      // read as one sequence.
-      {
-        type: 'box',
-        strokeWidth: 3,
-        // flush to the row, clear of the next row's axis label
-        pad: 0,
-        anchor: { view: 0, vLoc: 'chr3_chr13_hap1' },
-      },
-      {
-        type: 'text',
-        text: 'chr13 and chr3 on one scaffold',
-        leader: true,
-        anchor: { view: 0, hLoc: 'chr13', vLoc: 'chr3_chr13_hap1' },
-        dx: 40,
-        dy: 80,
-      },
-      {
-        type: 'text',
-        text: 'chr13 intact',
-        leader: true,
-        anchor: { view: 1, hLoc: 'chr13', vLoc: 'chr13_hap2' },
-        dx: 40,
-        dy: 80,
-      },
-    ],
-  },
-
-  // The tutorial's two scaffold figures in the default red callouts, the
-  // paper's blue pairing left to its own specs. Three callouts on the
-  // junction figure: the facet chips already name the split and unsplit
-  // reads.
-  junctionScaffold('sv_cgiab/junction_synteny', {
-    assemblyReads: 170,
-    annotations: [
-      rowLabel('hap1', 1),
-      {
-        type: 'text',
-        text: 'chr13 breakend',
-        fontSize: 19,
-        leader: true,
-        anchor: { selector: BAND, view: [0, 0], alignY: 'top' },
-        dx: 190,
-        dy: 70,
-      },
-      {
-        type: 'text',
-        text: 'chr3 breakend',
-        fontSize: 19,
-        leader: true,
-        anchor: { selector: `${BAND} ~ ${BAND}`, view: [0, 0], alignY: 'top' },
-        dx: 140,
-        dy: 70,
-      },
-      {
-        type: 'text',
-        text: 'the same reads run unbroken on hap1',
-        fontSize: 19,
-        leader: true,
-        anchor: { selector: BAND, view: [0, 1], alignY: 'top' },
-        dx: 0,
-        dy: -100,
-      },
-    ],
-  }),
-  scaffoldOverview('sv_cgiab/synteny_view', {
-    annotations: [
-      rowLabel('hap2', 0),
-      rowLabel('GRCh38', 1),
-      rowLabel('hap1', 2),
-      {
-        type: 'text',
-        text: 'chr13 breakend',
-        fontSize: 19,
-        leader: true,
-        anchor: { selector: BAND, view: [0, 1], alignY: 'top' },
-        dx: -150,
-        dy: 40,
-      },
-      {
-        type: 'text',
-        text: 'chr3 breakend',
-        fontSize: 19,
-        leader: true,
-        anchor: { selector: `${BAND} ~ ${BAND}`, view: [0, 1], alignY: 'top' },
-        dx: -150,
-        dy: 40,
-      },
-      {
-        type: 'text',
-        text: 'junction',
-        fontSize: 19,
-        leader: true,
-        anchor: { selector: BAND, view: [0, 2], alignY: 'center' },
-        dx: 170,
-        dy: 8,
-      },
-    ],
-  }),
 
   // ────────────────────────────────────────────────────────────────────────
   // Dotplot / synteny interactions

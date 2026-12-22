@@ -248,15 +248,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   sv_visualization_cgiab: {
-    // The split reads at both breakends with the arcs joining them, over the
-    // ribbons crossing into the fused scaffold. The frame keeps one callout
-    // whole, the junction's ("the same reads run unbroken on hap1"), and
-    // clears the breakend callouts at the top and the row label at the left.
-    src: 'sv_cgiab/junction_synteny.png',
+    // the tumor reads crossing between chr18 and chrX at both junctions
+    src: 'sv_cgiab/disputed_junction.png',
     caption:
-      'PacBio HiFi split reads at a chr13-chr3 translocation in the HG008 tumor, on GRCh38 and on the tumor assembly.',
-    band: [0.3, 0.92],
-    xband: [0.14, 0.86],
+      'PacBio HiFi reads at a chr18-chrX exchange in the HG008 tumor.',
+    band: [0.55, 0.82],
     position: 'center',
   },
   cnv_cgiab: {
@@ -267,20 +263,12 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.25, 1],
   },
   sv_callset_review: {
-    // Cropped to the band that carries the junction itself — the fan of curves
-    // between two panels — rather than to any one pileup, since the connections
-    // are the only thing on this page a card can show at thumbnail size.
-    //
-    // The TUMOUR PANEL rather than the three-panel composition the page shows,
-    // which is a card-framing decision and not a second figure: a 5:3 crop of
-    // 3072 px lands inside one panel whatever `position` says, and of the three
-    // only this one has connectors in it -- centred it took the matched normal,
-    // which is by construction the panel with none, so the card was a
-    // featureless grey pileup for exactly the reason the figure exists.
-    src: 'jbrowse-img/sv_review_tumor.png',
+    // the split tumor reads over the normal's unbroken ones
+    src: 'sv_callset_review/call_reads.png',
     caption:
-      'COLO829 tumor nanopore reads at three breakpoints, in one image rendered from the command line.',
-    band: [0.3, 0.75],
+      'COLO829 tumor and normal nanopore reads at a chr7-chr15 junction.',
+    band: [0.35, 0.98],
+    position: 'center',
   },
   hic_structural_variants: {
     // the K562 fusion wedge and the arrow into it, clear of the pills on the

@@ -96,6 +96,7 @@ import { scrnaSpecs } from './specs/scrna.ts'
 import { soybeanRhg1Specs } from './specs/soybean_rhg1.ts'
 import { svSpecs } from './specs/sv.ts'
 import { svCallsetReviewSpecs } from './specs/sv_callset_review.ts'
+import { svCgiabDisputedSpecs } from './specs/sv_cgiab_disputed.ts'
 import { syntenySpecs } from './specs/synteny.ts'
 import { tcgaSpecs } from './specs/tcga.ts'
 import { tomatoFw32Specs } from './specs/tomato_fw32.ts'
@@ -145,6 +146,7 @@ export const specs: ScreenshotSpec[] = [
   ...scrnaSpecs,
   ...svSpecs,
   ...svCallsetReviewSpecs,
+  ...svCgiabDisputedSpecs,
   ...cancerSvSpecs,
   ...circularSpecs,
   ...linkageGroupsSpecs,

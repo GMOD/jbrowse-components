@@ -1,12 +1,14 @@
 #!/bin/bash
 #
-# Rebuilds the four region-sliced BAMs hosted under jbrowse.org/demos/, which
+# Rebuilds the six region-sliced BAMs hosted under jbrowse.org/demos/, which
 # back the alignments figures in the user guides and the HG008 somatic demo:
 #
 #   demos/hg002/HG002.ONTrel2.HP.hs37d5.demo_slices.bam
 #   demos/hg002/HG002.hs37d5.2x250.demo_slices.bam
 #   demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.demo_slices.bam
 #   demos/cgiab/HG008-N-P_PacBio-HiFi-Revio_35x.demo_slices.bam
+#   demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.chr18_chrX.bam
+#   demos/cgiab/HG008-N-P_PacBio-HiFi-Revio_35x.chr18_chrX.bam
 #
 # A slice is `samtools view` over a handful of regions of a public GIAB
 # alignment. The point is weight: the sources are whole-genome BAMs in the tens
@@ -90,12 +92,19 @@ slice HG008-T_PacBio-HiFi-Revio_116x.demo_slices.bam "$HG008_SRC" \
   chr3:139930000-140010000 chr13:114310000-114365000 chr9:21920000-22000000
 
 # HG008 matched normal, the hosted cgiab config's normal reads track: the
-# tumour's three regions, where sv_visualization_cgiab.md compares the two,
+# tumour's three regions, where the read figures compare the two,
 # plus the chr5 VNTR its sv_cgiab/vntr_tumor_normal figure sorts
 # (165,755,030-165,755,270), 40 kb each side.
 slice HG008-N-P_PacBio-HiFi-Revio_35x.demo_slices.bam "$HG008_N_SRC" \
   chr3:139930000-140010000 chr13:114310000-114365000 chr9:21920000-22000000 \
   chr5:165715000-165795000
+
+# The chr18-chrX exchange sv_visualization_cgiab.md opens (SV_138, SV_203).
+CHR18_CHRX=(chr18:28455000-28510000 chrX:95785000-95840000)
+slice HG008-T_PacBio-HiFi-Revio_116x.chr18_chrX.bam "$HG008_SRC" \
+  "${CHR18_CHRX[@]}"
+slice HG008-N-P_PacBio-HiFi-Revio_35x.chr18_chrX.bam "$HG008_N_SRC" \
+  "${CHR18_CHRX[@]}"
 
 echo
 echo "Built in $PWD. Upload alongside the configs in demos/ -- see"
