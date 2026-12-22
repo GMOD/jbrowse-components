@@ -20,8 +20,8 @@ of coat color marks the region linked to variation in that trait. We:
 
 ## Prerequisites
 
-- `curl`, to fetch GeneNetwork's QTL scan
-- [`jq`](https://jqlang.org/), to reshape it
+- `curl`, to fetch the genotypes and phenotypes
+- [`jq`](https://jqlang.org/), to turn the coat-color scores into row groups
 - `python3`, for the painting
 - htslib (`bgzip`, `tabix`), for the painting
 - `node`, for the [JBrowse CLI](/docs/cli)'s `sort-bed`
@@ -44,21 +44,20 @@ npm install -g @jbrowse/cli@next
 
 ## The data
 
-BXD consensus genotypes and QTL scans from GeneNetwork
-([Wang et al. 2016](https://doi.org/10.1038/ncomms10464)).
+BXD consensus genotypes, phenotypes and a QTL scan from GeneNetwork
+([Wang et al. 2016](https://doi.org/10.1038/ncomms10464)). GeneNetwork's own API
+needs a token, so these are copies hosted on jbrowse.org. The genotypes are the
+release GeneNetwork served in October 2026, and the phenotypes come from
+[R/qtl2's BXD dataset](https://github.com/rqtl/qtl2data/tree/main/BXD).
 
-The page's commands build local files from these, and the tracks read hosted
-copies of the results, so you can follow the page without running them.
-GeneNetwork's API answers only requests that carry a token, issued by its
-[auth server](https://auth.genenetwork.org/). The commands and the
-[build script](#reproduce-it-end-to-end) read it from `GN_TOKEN`. The painting
-script reads GeneNetwork's `.geno` format.
+The page's commands build the painting and the row groups from these. The tracks
+read hosted copies of the results, so you can follow along without running them.
 
-| What it is                                                           | File                                                                                            |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| The BXD consensus genotypes                                          | [BXD.geno](https://gn1.genenetwork.org/genotypes/BXD.geno)                                      |
-| The coat-color scan (trait 11280), from GeneNetwork's mapping API    | [mapping](https://genenetwork.org/api/v_pre1/mapping?db=BXDPublish&method=gemma&trait_id=11280) |
-| The coat-color scores per strain, from GeneNetwork's sample-data API | [11280](https://genenetwork.org/api/v_pre1/sample_data/BXDPublish/11280)                        |
+| What it is                                                        | File                                                                                 |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| The BXD consensus genotypes, 11 MB                                | [BXD.geno](https://jbrowse.org/demos/bxd/BXD.geno)                                   |
+| The phenotypes, one row per strain and one column per trait, 5 MB | [bxd_pheno.csv](https://jbrowse.org/demos/bxd/bxd_pheno.csv)                         |
+| GeneNetwork's GEMMA scan of coat color (trait 11280)              | [bxd_gwas_coatcolor.tsv.gz](https://jbrowse.org/demos/bxd/bxd_gwas_coatcolor.tsv.gz) |
 
 ## Paint each strain's B and D blocks
 
@@ -97,6 +96,7 @@ Run it on the `.geno`, then sort, `bgzip` and `tabix` the result:
 <!-- from: scripts/bxd_build_demo.sh -->
 
 ```bash
+curl -fO https://jbrowse.org/demos/bxd/BXD.geno
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/bxd_geno_to_painting_bed.py
 python3 bxd_geno_to_painting_bed.py BXD.geno bxd_painting.bed
 jbrowse sort-bed bxd_painting.bed | bgzip > bxd_painting.bed.gz
@@ -192,38 +192,15 @@ swap `uri` for the bgzipped, tabix-indexed BED your conversion wrote.
 
 ## Load the coat-color QTL scan as a Manhattan track
 
-GeneNetwork maps these traits itself, and its API serves the per-marker result
-of a GEMMA run. We fetch the scan for one trait by its GeneNetwork id and
-reshape it with `jq` into records of a marker, its mm10 position in Mb, a LOD
-score (log odds of linkage) and a p-value:
-
-<!-- from: scripts/bxd_build_demo.sh -->
-
-```bash
-GN='https://genenetwork.org/api/v_pre1/mapping?db=BXDPublish&method=gemma'
-# GN_TOKEN: your GeneNetwork token; trait 11280 is coat color
-curl -fsSL -H "Authorization: Bearer $GN_TOKEN" "$GN&trait_id=11280" -o coat_color.json
-
-{
-  printf '#chrom\tstart\tend\tname\tscore\tstrand\tlod\n'
-  jq -r '.[0][] | [ "chr" + (.chr|tostring), ((.Mb*1000000)|round),
-                    ((.Mb*1000000)|round + 1), .name, ".", ".",
-                    (.lod_score*10000|round/10000) ] | @tsv' coat_color.json |
-    sort -k1,1 -k2,2n
-} | bgzip > bxd_gwas_coatcolor.tsv.gz
-tabix -p bed bxd_gwas_coatcolor.tsv.gz
-```
-
-The commands write a tabix-indexed BED-like table, one line per marker:
+GeneNetwork maps these traits itself with GEMMA, a mixed model that accounts for
+how related the strains are. The hosted scan is its result for coat color, a
+bgzipped, tabix-indexed BED-like table with one line per marker and its LOD
+score (log odds of linkage):
 
 ```text
 #chrom  start     end       name        score strand lod
 chr4    81304223  81304224  rs3708061   .     .      48.1126
 ```
-
-The trait id is the number in the GeneNetwork URL, and
-[`bxd_phenocovar.csv`](https://github.com/rqtl/qtl2data/tree/master/BXD) in the
-qtl2data BXD release lists the ids with their descriptions.
 
 A `GWASTrack` with a `GWASAdapter` reads one column of that file as the
 Manhattan score ([GWAS track guide](/docs/config_guides/gwas_track)):
@@ -259,8 +236,8 @@ and DBA/2's dilute brown 1. We'll fetch each strain's score and turn the four
 values into four sections of painting rows, so the rows are ordered by
 phenotype.
 
-The scores come from GeneNetwork's sample-data API. `jq` turns them into one
-[`rows.groups`](/docs/config/markrows/#slot-groups) entry per score, a regex
+The phenotype file holds the scores in its `11280` column. `jq` turns them into
+one [`rows.groups`](/docs/config/markrows/#slot-groups) entry per score, a regex
 matching that score's strains, and a
 [`rows.color`](/docs/config/markrows/#slot-color) that pairs each group with its
 coat color:
@@ -268,16 +245,18 @@ coat color:
 <!-- from: scripts/bxd_build_demo.sh -->
 
 ```bash
-curl -fsSL -H "Authorization: Bearer $GN_TOKEN" \
-  https://genenetwork.org/api/v_pre1/sample_data/BXDPublish/11280 -o coat_color_values.json
-jq '{ "4": ["black", "rgb(30,30,30)"], "3": ["grey", "rgb(150,150,160)"],
-      "2": ["brown", "rgb(130,80,40)"], "1": ["dilute brown", "rgb(210,175,130)"] } as $class
-  | [ .[] | select((.sample_name | startswith("BXD")) and (.value | IN(1, 2, 3, 4))) ]
-  | group_by(-.value)
-  | map($class[.[0].value | floor | tostring] + [map(.sample_name) | join("|")])
+curl -fO https://jbrowse.org/demos/bxd/bxd_pheno.csv
+jq -Rn --arg trait 11280 '
+  { "4": ["black", "rgb(30,30,30)"], "3": ["grey", "rgb(150,150,160)"],
+    "2": ["brown", "rgb(130,80,40)"], "1": ["dilute brown", "rgb(210,175,130)"] } as $class
+  | [ inputs | select(startswith("#") | not) | split(",") ]
+  | (.[0] | index($trait)) as $col
+  | [ .[1:][] | { strain: .[0], score: .[$col] } | select($class[.score]) ]
+  | group_by(.score) | reverse
+  | map($class[.[0].score] + [map(.strain) | join("|")])
   | { groups: map({ match: ("^(" + .[2] + ")$"), group: .[0] }),
       color: { field: "group", scale: { domain: map(.[0]), range: map(.[1]) } } }' \
-  coat_color_values.json > coatColor.json
+  bxd_pheno.csv > coatColor.json
 ```
 
 Put `groups` and `color` inside the painting's `rows`, and add `facet: "group"`
@@ -321,22 +300,23 @@ _Myo5a_ the same way:
 [`bxd_build_demo.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/bxd_build_demo.sh)
 runs every step above. It:
 
-- downloads JBrowse and the GeneNetwork consensus genotypes
+- downloads JBrowse, the consensus genotypes, the phenotypes and the scan
 - builds the painting with
   [`bxd_geno_to_painting_bed.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/bxd_geno_to_painting_bed.py)
-- fetches the coat-color scan (trait `11280`) and the per-strain scores from
-  GeneNetwork
+- groups the strains by their coat-color score
 - writes a `config.json` that opens on mm10 chr4 with the scan over the painting
   banded by coat color, and prints the marker at the peak and its LOD as it goes
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/bxd_build_demo.sh
-GN_TOKEN=your-token bash bxd_build_demo.sh   # builds ./bxd_demo/jbrowse2
-npx --yes serve bxd_demo/jbrowse2            # then open the printed URL
+bash bxd_build_demo.sh            # builds ./bxd_demo/jbrowse2
+npx --yes serve bxd_demo/jbrowse2 # then open the printed URL
 ```
 
-Any GeneNetwork trait id works in place of `11280` for the scan; the coat-color
-groups and facets are specific to that trait.
+`bxd_pheno.csv` has a column per GeneNetwork trait id, and
+[`bxd_phenocovar.csv`](https://github.com/rqtl/qtl2data/blob/main/BXD/bxd_phenocovar.csv)
+describes each one. To group the strains by another trait, change the `jq`
+call's `trait` and its score-to-color table.
 
 ## See also
 

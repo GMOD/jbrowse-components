@@ -80,6 +80,10 @@ files=(
   "$giab/NIH-NCI_minda-ensemble_20240710/HG008_minda_ensemble.vcf cgiab/giab/HG008_minda_ensemble.vcf"
   "$giab/NIH_HiFi-HiC_Wakhan-CNA_20240424/bed_output/HG008_HiFi_HiC_copynumbers_segments.bed cgiab/giab/HG008_HiFi_HiC_copynumbers_segments.bed"
   "$giab/NIH_HiFi_Wakhan-CNA_20240308/bed_output/HG008_HiFi_copynumbers_segments.bed cgiab/giab/HG008_HiFi_copynumbers_segments.bed"
+  # bxd_qtl.md: GeneNetwork's consensus genotypes, from the Wayback Machine since
+  # gn1.genenetwork.org stopped answering, and R/qtl2's copy of its phenotypes
+  "https://web.archive.org/web/20261004105554id_/https://gn1.genenetwork.org/genotypes/BXD.geno bxd/BXD.geno"
+  "https://raw.githubusercontent.com/rqtl/qtl2data/e4965ff0e9f8c34efe007e2664b4bc12af811ee4/BXD/bxd_pheno.csv bxd/bxd_pheno.csv"
 )
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
