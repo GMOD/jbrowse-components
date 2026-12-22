@@ -124,7 +124,7 @@ describe('the readiness contract', () => {
         'packages/core/src/ui/SnackbarContents.tsx',
         'data-testid={`snackbar-${level}`}',
         gate,
-        '[data-testid="snackbar-error"]',
+        '[data-testid^="snackbar-"]',
       ],
       [
         'packages/core/src/ui/RedErrorMessageBox.tsx',

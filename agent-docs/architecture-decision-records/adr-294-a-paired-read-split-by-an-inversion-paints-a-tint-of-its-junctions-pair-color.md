@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A paired read split by an inversion, a duplication or a translocation paints a light tint of the color its connector and junction arc paint; a deletion keeps the arcs' gold, and purple is left for a mate naming both inversion classes. Amends ADR-230 and ADR-289"
+summary: "A paired read split by an inversion, a duplication or a translocation paints a light tint of its connector and junction arc color; a deletion keeps the arcs' gold, and purple is left for a mate naming both inversion classes. Amends ADR-230 and ADR-289"
 ---
 
 # ADR-294: A paired read split by an inversion paints a tint of its junction's pair color
