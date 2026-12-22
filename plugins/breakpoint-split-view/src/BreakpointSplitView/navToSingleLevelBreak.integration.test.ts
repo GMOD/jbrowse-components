@@ -1069,33 +1069,70 @@ test.each([
   },
 )
 
-test('links a config writes in short form are drawn as written', async () => {
-  const session = setup()
-  session.addSessionTrackConf({
-    type: 'VariantTrack',
-    trackId: 'svs',
-    name: 'svs',
-    assemblyNames: ['volvox'],
-    adapter: { type: 'FromConfigAdapter', features: [] },
-    displays: [
-      {
-        type: 'LinearMarkDisplay',
-        displayId: 'mine',
-        marks: [{ mark: 'link', encoding: { strokeWidth: 3 } }],
-      },
-    ],
+test('a filter the reader put on the link itself stands', async () => {
+  const { session, args } = callsetSession()
+  const other = await otherView(session, {
+    marks: [{ mark: 'link', transform: [{ type: 'mate' }], filter: pass }],
   })
-  const row = await launch(session, {
-    session,
-    assemblyName: 'volvox',
-    defaultTrackIds: ['svs'],
-    callset: { trackId: 'svs', filters: pass },
+  await launch(session, {
+    ...args,
+    callset: { trackId: 'svs', filters: [] },
     feature: junction,
   })
-  expect(row.getTrack('svs')!.displays[0]!.type).toBe('LinearMarkDisplay')
-  expect(linkSettings(row).marks).toEqual([['link', []]])
+  expect(linkSettings(other).marks).toEqual([['link', pass]])
   await rowsSettled(session)
 })
+
+const styledLink = { mark: 'link', encoding: { strokeWidth: 3 } }
+
+// the variant display is listed first, so the row alone picks the links
+test.each([
+  ['styled links', [styledLink], 'LinearMarkDisplay', [['link', []]]],
+  [
+    'the default link',
+    [{ mark: 'link', transform: [{ type: 'mate' }] }],
+    'LinearMarkDisplay',
+    [
+      ['link', pass],
+      ['text', pass],
+    ],
+  ],
+  ['a scatter', [{ mark: 'point' }], 'LinearVariantDisplay', undefined],
+])(
+  'a config.json track saved in short form as %s',
+  async (_name, marks, type, drawn) => {
+    const session = createTestSession({
+      jbrowseConfig: {
+        assemblies: [assembly],
+        tracks: [
+          {
+            type: 'VariantTrack',
+            trackId: 'svs',
+            name: 'svs',
+            assemblyNames: ['volvox'],
+            adapter: { type: 'FromConfigAdapter', features: [] },
+            displays: [
+              { type: 'LinearVariantDisplay', displayId: 'glyphs' },
+              { type: 'LinearMarkDisplay', displayId: 'mine', marks },
+            ],
+          },
+        ],
+      },
+    })
+    const row = await launch(session, {
+      session,
+      assemblyName: 'volvox',
+      defaultTrackIds: ['svs'],
+      callset: { trackId: 'svs', filters: pass },
+      feature: junction,
+    })
+    expect(row.getTrack('svs')!.displays[0]!.type).toBe(type)
+    if (drawn) {
+      expect(linkSettings(row).marks).toEqual(drawn)
+    }
+    await rowsSettled(session)
+  },
+)
 
 test.each([
   [true, 'chain'],

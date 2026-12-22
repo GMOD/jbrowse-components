@@ -35,6 +35,7 @@ const LaunchSvPanel = observer(function LaunchSvPanel({
   feature: VCFFeatureSerialized
 }) {
   const assemblyName = getAssemblyName(model.view)
+  const { trackId } = model
   const { refName, start, end, name, type = 'variant' } = feature
   const length = end - start
   const locString = assembleLocString({ refName, start, end })
@@ -70,6 +71,8 @@ const LaunchSvPanel = observer(function LaunchSvPanel({
                     mate: { refName, start: end, end: end + 1 },
                   }),
                   stableViewId: breakpointSplitViewId(model.id, assemblyName),
+                  defaultTrackIds:
+                    trackId === undefined ? undefined : [trackId],
                 })
               }}
             >

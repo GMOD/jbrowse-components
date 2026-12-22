@@ -112,7 +112,8 @@ gzip -dc severus_somatic.vcf.gz |
 Click a feature in the circular view, or choose **Show both breakends** from the
 triangle dropdown of a table row whose record names another end (a breakend, a
 symbolic SV, a BEDPE or fusion row). The dialog opens the two ends side by side
-in one linear genome view, a call between chromosomes drawn as an arc, or as
+in one linear genome view, a join the call's own glyph leaves out drawn as an
+arc, or as
 [stacked panels](/docs/user_guides/sv_visualization#one-row-or-stacked-panels).
 Add alignment tracks from the new view's track selector, and the arcs connecting
 split reads appear automatically. The next row or chord opens in the same view

@@ -1,8 +1,7 @@
-import { readConfObject } from '@jbrowse/core/configuration'
+import { hydrateTrackConfig, readConfObject } from '@jbrowse/core/configuration'
 import { getEnv, getNotificationSink, stripTrackIds } from '@jbrowse/core/util'
 import { bpToOffset, compareBpOffsets } from '@jbrowse/core/util/Base1DUtils'
 import { deepEqual } from '@jbrowse/core/util/deepEqual'
-import { isRecord } from '@jbrowse/core/util/fieldCensus'
 import { isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 import { gatherOverlapsInOrder } from './gatherOverlapsInOrder.ts'
@@ -38,9 +37,25 @@ const mate = [{ type: 'mate' }]
 const LINK = { mark: { type: 'link' }, transform: mate }
 const NAME = { mark: { type: 'text' }, transform: mate }
 
-// The marks a row may replace, as the display saves them: none, the default it
-// draws a paired callset with, and what an earlier row wrote.
-const REPLACEABLE_MARKS = [[], [LINK], [LINK, NAME]]
+interface SavedMark {
+  mark: { type: string }
+  filter?: FieldPredicate[]
+}
+
+/**
+ * Whether a row may replace these marks: none, the default the display saves
+ * for a paired callset, or an earlier row's under any launcher's filter.
+ */
+function areReplaceable(marks: SavedMark[]) {
+  return (
+    marks.length === 0 ||
+    deepEqual(marks, [LINK]) ||
+    deepEqual(
+      marks.map(({ filter: _filter, ...mark }) => mark),
+      [LINK, NAME],
+    )
+  )
+}
 
 /** The callset a record came from, as a launcher names it. */
 export interface Callset {
@@ -198,28 +213,26 @@ function linkDisplayOf(
   session: AbstractViewContainer & TrackConfigHost,
   { trackId, filters }: Callset,
 ) {
-  const conf = isStateTreeNode(session)
+  const entry = isStateTreeNode(session)
     ? session.getTrackById?.(trackId)
     : undefined
-  const offered =
-    conf !== undefined &&
-    getEnv(session)
-      .pluginManager.getTrackType(conf.type)
-      .displayTypes.some(d => d.name === LINK_DISPLAY)
-  const displays: unknown = conf?.displays
-  const written: AnyConfigurationModel | undefined = Array.isArray(displays)
-    ? displays.find(d => d.type === LINK_DISPLAY)
-    : undefined
-  const saved: unknown = written && readConfObject(written, 'marks')
-  const marks = Array.isArray(saved) ? saved.filter(isRecord) : []
-  const unfiltered = marks.map(({ filter: _filter, ...mark }) => mark)
-  const replaceable = REPLACEABLE_MARKS.some(m => deepEqual(m, unfiltered))
+  if (!entry) {
+    return undefined
+  }
+  const { pluginManager } = getEnv(session)
+  // a config.json track is its authored JSON, in whichever spelling it used
+  const conf = isStateTreeNode(entry)
+    ? entry
+    : hydrateTrackConfig(pluginManager, entry)
+  const written: AnyConfigurationModel | undefined = conf?.displays.find(
+    (d: { type: string }) => d.type === LINK_DISPLAY,
+  )
+  const marks: SavedMark[] = written ? readConfObject(written, 'marks') : []
+  const replaceable = areReplaceable(marks)
   const filter = filters ?? marks[0]?.filter ?? []
-  return offered &&
-    (replaceable ||
-      marks.some(({ mark }) => isRecord(mark) && mark.type === 'link'))
+  return written && (replaceable || marks.some(m => m.mark.type === 'link'))
     ? {
-        displayId: written?.displayId ?? `${trackId}-${LINK_DISPLAY}`,
+        displayId: written.displayId,
         settings: {
           type: LINK_DISPLAY,
           ...(replaceable && {
@@ -339,8 +352,10 @@ export async function navToSingleLevelBreak({
         ? withDisplay(tracks, callset.trackId, linkDisplay.displayId)
         : tracks,
     defaultTrackIds,
-    displayTypes:
-      callset && linkDisplay ? { [callset.trackId]: LINK_DISPLAY } : undefined,
+    displaySettings:
+      callset && linkDisplay
+        ? { [callset.trackId]: linkDisplay.settings }
+        : undefined,
     snapshot: built => ({
       type: 'LinearGenomeView',
       displayName,

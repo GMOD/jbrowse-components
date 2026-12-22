@@ -261,19 +261,30 @@ test('a read whose first junction leaves the assembly offers no single row', () 
   ).not.toBeNull()
 })
 
-test('a negative window opens the views with no window rather than one that excludes the breakend', async () => {
+test.each(['5,000', '5kb'])('a window written %s is 5000 bp', async typed => {
   const { getByLabelText, getByText } = open()
   fireEvent.change(getByLabelText('Window size (bp)'), {
-    target: { value: '-500' },
+    target: { value: typed },
   })
   fireEvent.click(getByText('One row'))
   fireEvent.click(getByText('Open'))
   await waitFor(() => {
-    expect(navToSingleLevelBreak).toHaveBeenCalledWith(
-      expect.objectContaining({ windowSize: 0 }),
+    expect(navToSingleLevelBreak).toHaveBeenLastCalledWith(
+      expect.objectContaining({ windowSize: 5000 }),
     )
   })
 })
+
+test.each(['-500', 'wide', ''])(
+  'a window written "%s" cannot be opened',
+  typed => {
+    const { getByLabelText, getByText } = open()
+    fireEvent.change(getByLabelText('Window size (bp)'), {
+      target: { value: typed },
+    })
+    expect(getByText('Open').closest('button')?.disabled).toBe(true)
+  },
+)
 
 const chr3Junction = {
   refName: 'chr9',
