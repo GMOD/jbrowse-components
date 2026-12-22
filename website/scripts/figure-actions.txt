@@ -5,5 +5,4 @@
 #
 # A higher count is a regression: before the tag, tell the reader the window
 # to type, the menu path to take, the config to paste or the command to run.
-tutorials/genomes_basics.md 4
 tutorials/local_ancestry.md 1

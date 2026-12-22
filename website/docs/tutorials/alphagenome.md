@@ -158,8 +158,8 @@ same results with fresh URLs.
 A request with no variant shows how a gene differs between cell types. _TAL1_ is
 on in K562, a line from a red-cell leukemia, and off in GM12878, a B-cell line.
 
-- Choose **AlphaGenome predictions…** in the view menu and request both cell
-  types.
+- Go to `chr1:47,189,833-47,259,832`, choose **AlphaGenome predictions…** in the
+  view menu and request both cell types.
 - Type `polyA plus` into the filter of the result list, tick K562 and GM12878,
   and click **Add 2 selected**. Tracks in the same units stack in one track on
   one axis.

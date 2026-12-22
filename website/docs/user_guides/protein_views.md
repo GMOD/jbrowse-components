@@ -88,6 +88,8 @@ and ClinVar's missense variants.
 
 <Figure src="/img/protein/annotation_1d.png" caption="TP53 above its 1D protein view. AlphaFold's confidence, AlphaMissense's scores and ClinVar's variants line up under the DNA-binding domain." />
 
+<Video src="/media/proteins/annotation_1d.mp4" caption="The arrow beside Launch in TP53's dialog, then the 1D annotation view it opens." />
+
 ## Open an alignment from a gene
 
 Choose **Launch → MSA view...** from the same menu. The dialog's **Orthologs**

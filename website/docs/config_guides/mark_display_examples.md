@@ -461,7 +461,7 @@ template length is positive, so each pair draws once.
 ```json addtrack config=https://jbrowse.org/demos/read_marks/config.json loc=chr20:32,934,000-32,945,000
 {
   "type": "AlignmentsTrack",
-  "trackId": "na12878_read_marks",
+  "trackId": "na12878_insert_size",
   "name": "NA12878 insert size (1000 Genomes, 30x)",
   "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
   "assemblyNames": ["hg38"],
