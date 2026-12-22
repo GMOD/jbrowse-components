@@ -44,6 +44,12 @@ Accepted (2026-11-29). Amends
   had painted the strand-only gold or purple under teal and rust arcs, and gold
   is the arcs' deletion-type color. `chainSplitKind` ranks the classes as
   `SV_KIND_PRECEDENCE` does.
+- **A duplication-type split's connector and arcs paint the same pale teal**
+  (Colin, 2026-12-21), in the per-read arcs, the aggregate arcs and the read
+  cloud (`ARC_SPLIT_SWATCH`), so a split read is told from the RL pairs across
+  its junction by its arc as by its fill, and the key gives it a row of its own.
+  A written `RL` color no longer reaches those arcs; `splitDuplication` does. The
+  inversion and inter-chromosomal arcs keep their full colors.
 - **Purple stays for a mate with no one answer**: its junctions name both
   inversion classes (a read spanning both breakpoints of a small inversion), or
   its flipped piece is on another chromosome at MAPQ 0, which draws no connector.

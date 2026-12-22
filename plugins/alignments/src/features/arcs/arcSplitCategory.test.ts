@@ -107,6 +107,7 @@ describe('split class color', () => {
   const declared = makeTestPalette({
     readCategoryColors: {
       pairRL: [0.1, 0.2, 0.3],
+      splitDuplication: [0.15, 0.25, 0.35],
       pairLL: [0.2, 0.3, 0.4],
       longInsert: [0.4, 0.5, 0.6],
       splitSameStrand: [0.5, 0.6, 0.7],
@@ -114,11 +115,14 @@ describe('split class color', () => {
   })
 
   test('a class takes its pair twin color, a declared one included', () => {
-    expect(arcCategoryColor(declared, 'splitBack')).toEqual(
-      declared.readCategoryColors.pairRL,
-    )
     expect(arcCategoryColor(declared, 'splitInvLL')).toEqual(
       declared.readCategoryColors.pairLL,
+    )
+  })
+
+  test('a duplication-type split takes its split mates tint, not the RL pair color', () => {
+    expect(arcCategoryColor(declared, 'splitBack')).toEqual(
+      declared.readCategoryColors.splitDuplication,
     )
   })
 

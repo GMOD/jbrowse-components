@@ -1545,6 +1545,7 @@ describe('the junctions section', () => {
     readCategoryColors: {
       normalInsert: [0.6, 0.6, 0.6],
       pairRL: [0, 0.5, 0.5],
+      splitDuplication: [0.4, 0.8, 0.8],
       splitSameStrand: [0.9, 0.7, 0],
     },
   })
@@ -1597,7 +1598,10 @@ describe('the junctions section', () => {
   })
 
   test('adds no row of a color the read arcs key already', () => {
-    const arcs = getArcLegendItems(new Set(['pairRL', 'splitForward']), palette)
+    const arcs = getArcLegendItems(
+      new Set(['pairRL', 'splitBack', 'splitForward']),
+      palette,
+    )
     const scales = scalesWith(arcs)
     const back = junctions.rows.find(r => r.kinds.includes('splitBack'))!.color
     const forward = junctions.rows.find(r =>
@@ -1607,7 +1611,8 @@ describe('the junctions section', () => {
       ['Reverse transcript strand', expect.any(String)],
     ])
     const arcRows = rows(scales, 'arcs')
-    expect(arcRows).toContainEqual(['RL pair or duplication-type split', back])
+    expect(arcRows).toContainEqual(['Split read (duplication-type)', back])
+    expect(arcRows.filter(([label]) => label.startsWith('RL'))).toHaveLength(1)
     expect(arcRows.filter(([, color]) => color === back)).toHaveLength(1)
     expect(arcRows.filter(([, color]) => color === forward)).toEqual([
       ['Split read (deletion-type)', forward],

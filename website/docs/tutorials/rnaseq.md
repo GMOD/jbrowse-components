@@ -214,9 +214,10 @@ the end of an exon back to the start of an upstream one. A short read across
 that joint aligns in two pieces, and the aligner writes the second piece into
 the read's `SA` tag. JBrowse counts split-read junctions in the aggregate arcs
 beside the N-gap splices, one arc per junction, and colors each by its class. A
-back-splice is a duplication-type split, drawn in the teal JBrowse uses for an
-RL pair (mates pointing away from each other). **Split-read junctions → Hide
-split-read junctions** in **Filter by → More filters...** turns them off.
+back-splice is a duplication-type split, drawn in a paler teal than the one
+JBrowse uses for an RL pair (mates pointing away from each other). **Split-read
+junctions → Hide split-read junctions** in **Filter by → More filters...** turns
+them off.
 
 STAR writes `SA` tags in chimeric mode. With its defaults it soft-clips the
 joint, so no back-splice arc appears:

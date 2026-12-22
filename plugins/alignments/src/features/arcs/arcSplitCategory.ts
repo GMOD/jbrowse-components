@@ -4,15 +4,14 @@ import type { SwatchCategory } from '../../LinearAlignmentsDisplay/colorUtils.ts
 
 // What a same-chromosome split-read arc is, by which way the read extends from
 // each foot (`PendingArc.p1Dir`/`p2Dir`), and the read swatch whose color each
-// class paints. The deletion-type split paints the split-read gold; the other
-// three paint their pair twin's color, since a pair across the same junction
-// falls in the same class, so a duplication-type junction and the two ends of
-// an inversion read the same in both kinds of evidence. These key connections
-// only: a paired split mate's fill takes a tint of its inversion or
-// duplication class (`chainSplitKind`), and is strand-only otherwise.
+// class paints. The deletion-type split paints the split-read gold, and a
+// duplication-type one the pale teal its split mates paint, so a split is told
+// from the RL pairs across the same junction. The others paint their pair twin's
+// color, whose class a pair across the junction falls in. These key connections
+// only: a paired split mate's fill takes its own tint (`chainSplitKind`).
 export const ARC_SPLIT_SWATCH = {
   splitForward: 'splitSameStrand',
-  splitBack: 'pairRL',
+  splitBack: 'splitDuplication',
   splitInvLL: 'pairLL',
   splitInvRR: 'pairRR',
   splitInsertion: 'shortInsert',
@@ -50,15 +49,16 @@ export const ARC_SPLIT_LABELS: Record<ArcSplitCategory, string> = {
   splitThroughHidden: THROUGH_HIDDEN_LABEL,
 }
 
-// The one row a split class and its pair twin share when a key holds both: they
-// paint one color, and two rows of one color read as two meanings.
+// The one row a split class shares with the read swatch it paints, its pair
+// twin's or a duplication's split mates', when a key holds both: they paint one
+// color, and two rows of one color read as two meanings.
 // A join through pieces out of view has no pair twin: it paints its own color.
 export const ARC_SPLIT_MERGED_LABELS: Record<
   Exclude<ArcSplitCategory, 'splitThroughHidden'>,
   string
 > = {
   splitForward: 'Same-strand or deletion-type split',
-  splitBack: 'RL pair or duplication-type split',
+  splitBack: 'Duplication-type split read',
   splitInvLL: 'LL pair or inversion split',
   splitInvRR: 'RR pair or inversion split',
   splitInsertion: 'Short insert or insertion split',

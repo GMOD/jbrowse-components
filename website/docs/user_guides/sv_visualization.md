@@ -72,8 +72,8 @@ Colored this way, an inversion is a green LL bundle and a navy RR bundle
 spanning the same stretch, with split reads at the breakpoints in paler tints of
 the same green and navy, in a pileup that is otherwise grey. With **View as
 pairs/link supplementary alignments** on, the split reads of a tandem
-duplication are likewise a paler teal and those of a translocation a paler rust;
-a deletion's are gold, as its arc is.
+duplication are likewise a paler teal, as are the arcs joining them, and those
+of a translocation a paler rust; a deletion's are gold, as its arc is.
 
 <Figure caption="An inverted duplication in paired-end reads, with the SV call above and its INFO fields open." src="/img/inverted_duplication.png" />
 
@@ -308,8 +308,8 @@ junction:
   other, and the aggregate arc's feet, running both ways in the two colors, show
   the second; **Show → Show aggregate arc counts** prints a count for each,
   underlined in its arc's color.
-- **Tandem duplication:** a teal arc, the color of the pairs that span it, and a
-  teal loop under the row where the read maps back over itself.
+- **Tandem duplication:** a pale teal arc, lighter than the RL pairs that span
+  it, and a pale teal loop under the row where the read maps back over itself.
 - **Fold-back:** segments of one read that map back over each other on opposite
   strands by 50 bp or more take two rows, one per strand, joined by elbows, so
   both arms show. A segment that maps back on the same strand, as in a tandem
@@ -355,7 +355,7 @@ synteny view. [](/docs/tutorials/cancer_sv) does that with COLO829's der(3).
 | Deletion           | red, insert larger than expected      | drops between the breakpoints, halves for a heterozygote | clipped reads at both edges, unusually long arcs, gold split-read arcs, a gold aggregate arc from reads that carry it as a gap |
 | Insertion          | pink, insert smaller than expected    | unchanged                                                | clipped reads at one site, a purple insertion indicator, mates unmapped once the insertion outruns the fragment                |
 | Inversion          | green LL and navy RR at the junctions | unchanged                                                | clipped reads at both breakpoints, green and navy split-read arcs                                                              |
-| Tandem duplication | teal RL                               | elevated over the duplicated segment                     | teal split-read arcs jumping back upstream across the junction                                                                 |
+| Tandem duplication | teal RL                               | elevated over the duplicated segment                     | pale teal split-read arcs jumping back upstream across the junction                                                            |
 | Translocation      | rust, mate on another chromosome      | unchanged                                                | a cluster of rust reads at one end, vertical rust arcs at the breakpoint                                                       |
 
 Any one column has artifacts that produce it, and in segmental duplications and
