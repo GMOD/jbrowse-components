@@ -401,6 +401,7 @@ const LIFTED_VIEW_KEYS: readonly [
   'alpha',
   'drawCigar',
   'trackSelectorType',
+  'viewTrackConfigs',
 ]
 ```
 
@@ -415,7 +416,8 @@ synteny display, and land as `encoding.color`, `encoding.opacity` and a
 An older genomes-portal launch link puts the mode string on the view
 itself, which lifts the same way. The dotplot's own `drawCigar` lands as
 the `indels` part. `trackSelectorType`, which every v2.10–v4.3.0 view saved
-and nothing read, drops.
+and nothing read, drops. A read-vs-reference view's `viewTrackConfigs` move
+onto the tracks that name them.
 
 ```ts
 import { liftSyntenyViewSettings } from '@jbrowse/synteny-core'

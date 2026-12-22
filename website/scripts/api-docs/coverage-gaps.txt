@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1226)
+# model members with no description (1217)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -957,12 +957,10 @@ MultiWaySyntenyDisplay.anchorLocString
 MultiWaySyntenyDisplay.anchorRecordsLoaded
 MultiWaySyntenyDisplay.anchorReversed
 MultiWaySyntenyDisplay.anchorRule
-MultiWaySyntenyDisplay.anchorRuleAt
 MultiWaySyntenyDisplay.anchorlessGroups
 MultiWaySyntenyDisplay.animating
 MultiWaySyntenyDisplay.awaitingDependentData
 MultiWaySyntenyDisplay.bandCell
-MultiWaySyntenyDisplay.bandCellOn
 MultiWaySyntenyDisplay.beginDescribingLanes
 MultiWaySyntenyDisplay.boxColors
 MultiWaySyntenyDisplay.canReanchor
@@ -990,7 +988,6 @@ MultiWaySyntenyDisplay.geneColorSettings
 MultiWaySyntenyDisplay.geneLabelPx
 MultiWaySyntenyDisplay.geneTextOf
 MultiWaySyntenyDisplay.groundPalette
-MultiWaySyntenyDisplay.groupedFeatures
 MultiWaySyntenyDisplay.groupsOfLane
 MultiWaySyntenyDisplay.hasLodCapableAdapter
 MultiWaySyntenyDisplay.hiddenLanes
@@ -1006,7 +1003,6 @@ MultiWaySyntenyDisplay.hoveredGroupKey
 MultiWaySyntenyDisplay.inlineLaneNames
 MultiWaySyntenyDisplay.laneAssemblyConfs
 MultiWaySyntenyDisplay.laneBoxNames
-MultiWaySyntenyDisplay.laneCells
 MultiWaySyntenyDisplay.laneDecisions
 MultiWaySyntenyDisplay.laneDescriptions
 MultiWaySyntenyDisplay.laneDragPx
@@ -1020,12 +1016,9 @@ MultiWaySyntenyDisplay.laneLabel
 MultiWaySyntenyDisplay.laneMotionClockMs
 MultiWaySyntenyDisplay.laneMotionHalfway
 MultiWaySyntenyDisplay.lanePairs
-MultiWaySyntenyDisplay.laneStack
 MultiWaySyntenyDisplay.laneTrackCells
-MultiWaySyntenyDisplay.laneTrackCellsOn
 MultiWaySyntenyDisplay.laneTrackData
 MultiWaySyntenyDisplay.laneTrackHeights
-MultiWaySyntenyDisplay.laneTrackPlacements
 MultiWaySyntenyDisplay.laneTrackSources
 MultiWaySyntenyDisplay.laneTrackTitles
 MultiWaySyntenyDisplay.laneTracksFetchSpecs
@@ -1054,7 +1047,6 @@ MultiWaySyntenyDisplay.ribbonColor
 MultiWaySyntenyDisplay.ribbonColorAttributes
 MultiWaySyntenyDisplay.ribbonColorDomain
 MultiWaySyntenyDisplay.ribbonColorField
-MultiWaySyntenyDisplay.ribbonGeometry
 MultiWaySyntenyDisplay.ribbonPaint
 MultiWaySyntenyDisplay.ribbonPickState
 MultiWaySyntenyDisplay.rowFrames
@@ -1088,7 +1080,6 @@ MultiWaySyntenyDisplay.stackBpSpan
 MultiWaySyntenyDisplay.starAnchor
 MultiWaySyntenyDisplay.startRenderingBackend
 MultiWaySyntenyDisplay.tickGeometry
-MultiWaySyntenyDisplay.tickGeometryAt
 MultiWaySyntenyDisplay.tickIntervalBp
 MultiWaySyntenyDisplay.trackAssemblyNames
 MultiWaySyntenyDisplay.trackMenuItems

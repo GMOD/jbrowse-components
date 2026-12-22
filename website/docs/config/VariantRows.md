@@ -1,7 +1,7 @@
 ---
 id: variantrows
 title: VariantRows
-description: "The variant display's rows: one per sample, or with field: 'haplotype' one per phased haplotype, with the RowsWithStep arrangement, axis and row height."
+description: "The variant display's rows: one per sample, or with field: 'haplotype' one per phased haplotype, with the RowsWithStep arrangement, axis and row height, and sites, the records whose genotypes the…"
 sidebar_label: Display setting -> VariantRows
 ---
 
@@ -9,7 +9,8 @@ Auto-generated from the config schema in the source. See the [config guide](/doc
 
 The variant display's `rows`: one per sample, or with `field:
 'haplotype'` one per phased haplotype, with the
-[RowsWithStep](../rowswithstep) arrangement, axis and row height.
+[RowsWithStep](../rowswithstep) arrangement, axis and row height, and
+`sites`, the records whose genotypes the rows take as attributes.
 
 ## Example usage
 
@@ -34,6 +35,7 @@ A setting written to it names members one by one: a member left out stays as it 
 | --- | --- |
 | <span id="slot-field">**field**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('sample', 'haplotype') = <code>'sample'</code> | What one row is: `sample`, a row per sample colored by its allele dosage, or `haplotype`, a row per phased haplotype of each sample, named `"<sample> HP1"`, `"<sample> HP2"`. That number is JBrowse's, counting a sample's alleles from 1, not the VCF's `HP` tag. A haplotype row answers to its sample's name, so a `sort`, `labels`, `colors`, `tree` or `kept` entry naming a sample reaches its haplotype rows, and switching between the two keeps them: a haplotype entry waits unseen in `sample` mode, and a sample ranks at its first haplotype entry. A haplotype row's label is its own `labels` entry exactly, else its sample's label and its haplotype (`Mother HP1`), and a haploid sample's one row takes the sample's label alone. |
 | <span id="slot-subtitle">**subtitle**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>'relationship'</code> | The row attribute drawn after each row's label as quieter text: `relationship` by default, which a `pedigreeLocation` gives each sample related to another in the VCF, so a trio's rows read `HG02024 (daughter)`, `HG02025 (mother)` and `HG02026 (father)`, and each haplotype row its sample's. A row with no `relationship` draws none, so a VCF with no pedigree draws none. `''` turns it off. |
+| <span id="slot-sites">**sites**</span><br>[list of RowSite entries](../rowsite) | A list of [RowSite](../rowsite) `{ field, locus }` entries, each a record whose genotype every row takes as an attribute named `field`, beside the samples table's columns: `facet` bands the rows by it, `rows.color` and `rows.annotations` color them by it and `rows.filter` keeps rows by it. The record is read wherever it sits, so the grouping holds as the view moves. "Group rows by genotype here" on a record writes an entry. It names no row, so "Reset row order" and a write changing `field` keep it. |
 | <span class="slot-group">Inherited from [RowsWithStep](../rowswithstep)</span> | <span class="slot-group-count">1 slot</span> |
 | <span id="slot-step">**step**</span><br>[`number`](/docs/config_guides/slot_types#number) or <code>'FIT_ROWS'</code> = <code>FIT_ROWS</code> | Row height in px: the px from one row's top to the next, the rows that do not fit scrolling; or `"fit"`, the default, dividing the track's `height` between the rows, as `heightMode: "fit"` does on a feature track. The track never grows to hold its rows. Vega-Lite's word for a band's size, as in `height: { step }`. |
 | <span class="slot-group">Inherited from [Rows](../rows)</span> | <span class="slot-group-count">4 slots</span> |

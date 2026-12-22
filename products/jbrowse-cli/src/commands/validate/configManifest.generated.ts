@@ -7420,6 +7420,25 @@ export const configManifest: ConfigManifest = {
             {
               "name": "step",
               "type": "(number | \"fit\")"
+            },
+            {
+              "name": "sites",
+              "type": "RowSiteConfigurationSchema[]",
+              "subSlots": [
+                {
+                  "name": "field",
+                  "type": "string"
+                },
+                {
+                  "name": "locus",
+                  "type": "string"
+                },
+                {
+                  "name": "alt",
+                  "type": "string"
+                }
+              ],
+              "schema": "RowSite"
             }
           ],
           "schema": "VariantRows",

@@ -205,7 +205,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/core/ui/AddCustomPluginDialog': ['default'],
   '@jbrowse/core/ui/AddGenomePane': ['default'],
   '@jbrowse/core/ui/AppLogo': ['default'],
-  '@jbrowse/core/ui/AppReadyMarker': ['default', 'sessionLoading'],
+  '@jbrowse/core/ui/AppReadyMarker': ['default', 'sessionLoading', 'viewLoading'],
   '@jbrowse/core/ui/BaseTooltip': ['default'],
   '@jbrowse/core/ui/buildExtraTrackMenuItems': ['addExtraTrackMenuItems', 'buildExtraTrackMenuItems'],
   '@jbrowse/core/ui/CascadingMenuButton': ['default'],

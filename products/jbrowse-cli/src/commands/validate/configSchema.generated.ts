@@ -10129,7 +10129,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "x-closed": true,
       "properties": {
         "show": {
-          "description": "draw each lane's coordinate ticks; with this off, the span and multiple a zoomed-out lane's header prints are the only scale shown.",
+          "description": "draw each lane's coordinate ticks; with this off, a hover on a lane's name is what gives the scale it is drawn at.",
           "default": true,
           "if": {
             "type": "null"
@@ -10150,7 +10150,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "x-closed": true,
       "properties": {
         "placement": {
-          "description": "\`above\` prints each genome's header on a line over its genes: its name, loci, badges and span; \`overlay\` prints it over the gene row instead and leaves out the loci, keeping a lane's strand, \`reversed vs\` the anchor, and \`drawn opposite to\` the anchor, which fits 12 px more per lane.",
+          "description": "\`above\` prints each genome's header on a line over its genes: its name, loci and badges, and the window's span on the anchor's; \`overlay\` prints it over the gene row instead and leaves out the loci, keeping a lane's strand, \`reversed vs\` the anchor, and \`drawn opposite to\` the anchor, which fits 12 px more per lane.",
           "default": "above",
           "if": {
             "type": "null"
@@ -12960,6 +12960,47 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       ]
     },
+    "RowSite": {
+      "title": "RowSite",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "field": {
+          "description": "the row attribute the genotypes fill; where several records start at locus, the one with this ID is read.",
+          "default": "",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        },
+        "locus": {
+          "description": "the record's CHROM and POS, as chr1:25,265,081.",
+          "default": "",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        },
+        "alt": {
+          "description": "the record's ALT, comma-separated, for a site split into several records with no ID; empty reads whichever record field or locus picks.",
+          "default": "",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "VariantRows": {
       "title": "VariantRows",
       "anyOf": [
@@ -13164,6 +13205,17 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                     "const": "fit"
                   }
                 ]
+              }
+            },
+            "sites": {
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RowSite"
+                }
               }
             }
           },

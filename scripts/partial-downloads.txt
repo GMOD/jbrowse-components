@@ -39,4 +39,4 @@ scripts/build_soybean_rhg1_chip.sh 4
 scripts/build_soybean_rhg4.sh 1
 scripts/build_sv_visualization_cgiab.sh 3
 scripts/build_t2t_apes_cactus_multiway.sh 2
-scripts/bxd_build_demo.sh 4
+scripts/bxd_build_demo.sh 3

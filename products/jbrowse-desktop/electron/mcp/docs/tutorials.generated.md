@@ -118,6 +118,7 @@ Chromosome-painting and a QTL Manhattan plot from GeneNetwork BXD data
 Page: https://jbrowse.org/jb2/docs/tutorials/bxd_qtl/
 
 - https://jbrowse.org/code/jb2/main/test_data/config_bxd.json
+- https://jbrowse.org/demos/bxd/bxd_gwas_coatcolor.tsv.gz
 - https://jbrowse.org/demos/bxd/bxd_painting.bed.gz
 - https://jbrowse.org/demos/bxd/mm10.ncbiRefSeq.sorted.gtf.gz
 - https://jbrowse.org/demos/bxd/mm10.ncbiRefSeq.sorted.gtf.gz.tbi
@@ -222,8 +223,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_lof/
 - https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
 - https://jbrowse.org/code/jb2/main/test_data/dog10k/config.json
 - https://jbrowse.org/code/jb2/main/test_data/dog10k/dog10k_cyp1a2_cpg.bed.gz
-- https://jbrowse.org/code/jb2/main/test_data/dog10k/dog10k_cyp1a2_stop_site.vcf.gz
-- https://jbrowse.org/code/jb2/main/test_data/dog10k/dog10k_sample_table.tsv
 - https://jbrowse.org/demos/dog10k_sv_reads/dog10k_cyp1a2_CHIH000005.bam
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz.csi
@@ -391,17 +390,14 @@ Page: https://jbrowse.org/jb2/docs/tutorials/hg38_vertebrates_synteny/
 
 ## Structural variants from Hi-C
 
-Find a translocation in ENCODE Hi-C by opening two chromosomes in one view, and read the domain and loop calls over the same matrices
+Find a translocation in ENCODE Hi-C by opening two chromosomes in one view, then rank the contact bins between them
 
 Page: https://jbrowse.org/jb2/docs/tutorials/hic_structural_variants/
 
-- https://encode-public.s3.amazonaws.com/2021/10/28/467750ae-7aab-47b0-a304-dc5f8dff89f7/ENCFF301CUL.bedpe.gz
 - https://encode-public.s3.amazonaws.com/2021/10/28/4d332729-3463-4782-b33c-76e4fa8ff72a/ENCFF080DPJ.hic
 - https://encode-public.s3.amazonaws.com/2021/10/28/6f0cc163-86c7-4a68-baac-65af90f5a90d/ENCFF053VBX.hic
-- https://encode-public.s3.amazonaws.com/2021/10/28/70e6944c-1212-45f9-855c-dbc74e9a21f5/ENCFF712NKX.bedpe.gz
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/mane/mane.1.0.bb
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
-- https://jbrowse.org/demos/hic/ENCFF301CUL.bedpe.gz
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 
 ## Synteny from a polyploid against itself (oat subgenomes)
@@ -592,7 +588,9 @@ Join the gene annotations of 27 Arabidopsis accessions on their shared gene ids,
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis_genes/
 
+- https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_10024.gff.gz
 - https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6909.gff.gz
+- https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6966.gff.gz
 - https://jbrowse.org/demos/arabidopsis_pangenes/config.json
 
 ## Pangenome (Minigraph-Cactus)
@@ -821,7 +819,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_tomato/
 - https://jbrowse.org/demos/tomato/depth/BGV006454.bw
 - https://jbrowse.org/demos/tomato/lin360_sweeps.bed
 - https://jbrowse.org/demos/tomato/multiway/fw32_lanes.paf
-- https://jbrowse.org/demos/tomato/pi_ratio_10000.bw
+- https://jbrowse.org/demos/tomato/pi_ratio_100000.bw
 - https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz
 
 ## CNV across a population (1000 Genomes)
@@ -1085,7 +1083,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/sv_visualization_cgiab/
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH-NCI_minda-ensemble_20240710/HG008_minda_ensemble.vcf
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH_HiFi_Severus-SV_20240308/somatic_SVs/severus_somatic.vcf.gz
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarCnv.bb
 - https://jbrowse.org/demos/cgiab/GRCh38_GIABv3.fa.gz
 - https://jbrowse.org/demos/cgiab/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmark.vcf.gz
 - https://jbrowse.org/demos/cgiab/HG008-T.hificnv.depth.bw
@@ -1143,6 +1140,7 @@ Plot somatic copy number across a cohort of tumors, one row per sample
 Page: https://jbrowse.org/jb2/docs/tutorials/tcga_cohort_cnv/
 
 - https://jbrowse.org/demos/1000g/config.json
+- https://jbrowse.org/demos/tcga/tcga_brca_clinical.tsv
 - https://jbrowse.org/demos/tcga/tcga_brca_cnv.bed.gz
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/genomes/GRCh38/mane/MANE.GRCh38.v1.4.refseq.bb

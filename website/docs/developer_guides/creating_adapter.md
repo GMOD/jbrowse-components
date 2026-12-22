@@ -400,8 +400,9 @@ export interface ComparativeOptions extends BaseOptions {
   lanePairs?: { queryAssemblyName: string; targetAssemblyName: string }[]
   // A multi-genome adapter answering a no-target query folds the pairs
   // anchored on one query feature into one feature with `mates: [...]`,
-  // each mate with its own pairwise `orientation`. Absent, one `mate`-carrying
-  // feature per pair.
+  // each mate with its own pairwise `orientation`, a gene table's mates taking
+  // in the query genome's own copies. Absent, one `mate`-carrying feature per
+  // pair.
   mateShape?: 'grouped'
   // Each alignment record comes back cut to the region that fetched it, on both
   // axes, with its alignment string dropped: a liftOver chain spans tens of Mb,

@@ -1687,7 +1687,8 @@
       "package": "@jbrowse/core",
       "names": [
         "default",
-        "sessionLoading"
+        "sessionLoading",
+        "viewLoading"
       ],
       "worker": "real"
     },
