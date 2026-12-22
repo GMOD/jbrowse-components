@@ -1,5 +1,6 @@
 import { ChildProcess, execFileSync } from 'child_process'
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -67,6 +68,7 @@ const ONLY =
 // drift out of step with the flow.
 const FIGURES = [
   'desktop-cli-config.png',
+  'desktop-quickstart.png',
   'desktop-landing.png',
   'desktop-global-plugins-steps.png',
   'desktop-open-genome-steps.png',
@@ -747,7 +749,7 @@ async function openVolvoxWithRetry(
   }
 }
 
-// The cli_desktop tutorial's own commands, run for real against the bundled
+// The Desktop guide's own commands, run for real against the bundled
 // volvox files, so the figure opens whatever the CLI actually writes rather than
 // a config shape hand-copied into the docs. `--load copy` is what makes the
 // output folder self-contained (the portability the tutorial is about), and
@@ -821,33 +823,80 @@ function buildCliConfig(): string {
   return config
 }
 
-// The tutorial's `jbrowse-desktop myproject/config.json` route. A *local* config
-// is otherwise only reachable through the native file picker, which selenium
-// cannot drive, so the app is launched with the path in argv instead of faking
-// the open in the renderer. That means its own app instance, which is why this
-// runs before the rest of the flow rather than in the middle of it.
-async function captureCliConfigFigure(): Promise<void> {
-  console.log('Building a config with @jbrowse/cli...')
-  const config = buildCliConfig()
-  console.log(`  built ${config}`)
+// The desktop quick start's sample files under the names its zip gives them, as
+// the tracks a drop on the view adds: each named for its file.
+function buildQuickstartConfig(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'jbrowse-quickstart-'))
+  const volvox = resolve(REPO_ROOT, 'test_data/volvox')
+  const files: [string, string][] = [
+    [join(volvox, 'volvox.fa'), 'genome.fa'],
+    [join(volvox, 'volvox.fa.fai'), 'genome.fa.fai'],
+    [
+      resolve(REPO_ROOT, 'test_data/volvox_quickstart/genes.gff3'),
+      'genes.gff3',
+    ],
+    [join(volvox, 'volvox-sorted.bam'), 'reads.bam'],
+    [join(volvox, 'volvox-sorted.bam.bai'), 'reads.bam.bai'],
+    [join(volvox, 'volvox.filtered.vcf'), 'variants.vcf'],
+  ]
+  for (const [from, to] of files) {
+    copyFileSync(from, join(dir, to))
+  }
+  const tracks = ['genes.gff3', 'reads.bam', 'variants.vcf']
+  const config = join(dir, 'config.json')
+  writeFileSync(
+    config,
+    JSON.stringify({
+      assemblies: [{ name: 'volvox', uri: 'genome.fa' }],
+      tracks: tracks.map(name => ({
+        trackId: name,
+        name,
+        uri: name,
+        assemblyNames: ['volvox'],
+      })),
+      defaultSession: {
+        name: 'volvox',
+        views: [
+          {
+            type: 'LinearGenomeView',
+            assembly: 'volvox',
+            loc: 'ctgA:1-20,000',
+            tracks,
+          },
+        ],
+      },
+    }),
+  )
+  return config
+}
 
-  console.log('Launching Electron app with the config as its argument...')
+// The Desktop guide's `jbrowse-desktop myproject/config.json` route. A *local*
+// config is otherwise only reachable through the native file picker, which
+// selenium cannot drive, so the app is launched with the path in argv instead of
+// faking the open in the renderer. That means its own app instance, which is why
+// this runs before the rest of the flow rather than in the middle of it.
+async function captureConfigFigure(
+  name: string,
+  config: string,
+  trackCount: number,
+): Promise<void> {
+  console.log(`Launching Electron app with ${config} as its argument...`)
   driver = await createDriver({ launchFile: config })
 
   const probe = await waitForSession(
     driver,
-    s => s.trackIds.length === 2,
+    s => s.trackIds.length === trackCount,
     60000,
   )
-  if (probe?.trackIds.length !== 2) {
+  if (probe?.trackIds.length !== trackCount) {
     throw new Error(
-      `config.json opened without its two tracks: ${JSON.stringify(probe)}`,
+      `config.json opened without its ${trackCount} tracks: ${JSON.stringify(probe)}`,
     )
   }
   await waitForAppReady(driver)
   await waitForStableSession(driver)
   await freezeAnimations(driver)
-  await capture(driver, 'desktop-cli-config.png')
+  await capture(driver, name)
 
   await driver.quit()
   driver = null
@@ -891,7 +940,14 @@ async function main(): Promise<void> {
   // selects only later figures: it builds a config and runs an extra app
   // instance, neither of which any other figure needs.
   if (ONLY.length === 0 || selected.includes('desktop-cli-config.png')) {
-    await captureCliConfigFigure()
+    await captureConfigFigure('desktop-cli-config.png', buildCliConfig(), 2)
+  }
+  if (ONLY.length === 0 || selected.includes('desktop-quickstart.png')) {
+    await captureConfigFigure(
+      'desktop-quickstart.png',
+      buildQuickstartConfig(),
+      3,
+    )
   }
 
   console.log('Launching Electron app...')
