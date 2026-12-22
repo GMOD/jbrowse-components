@@ -28,18 +28,18 @@ const MiniControls = observer(function MiniControls({
   model: LinearGenomeViewModel
 }) {
   const { classes } = useStyles()
-  const { id, scalebarOnly } = model
+  const { id, scalebarOnly, isTopLevelView } = model
   const { focusedViewId } = getSession(model)
   // A ruler-only row is shorter than these controls, so they rise from the
   // ruler's bottom edge rather than hang from its top: a nested row always has
   // chrome above it, while the last row of a stack has only the view's frame
-  // below.
+  // below. A top-level view has its title bar above, which would cover them.
   return (
     <Paper
       data-testid="lgv-mini-controls"
       className={classes.background}
       style={
-        scalebarOnly
+        scalebarOnly && !isTopLevelView
           ? { top: model.scalebarHeight, transform: 'translateY(-100%)' }
           : undefined
       }
@@ -48,7 +48,7 @@ const MiniControls = observer(function MiniControls({
         className={focusedViewId === id ? classes.focusedBackground : undefined}
       >
         <CascadingMenuButton
-          tooltip="View menu"
+          tooltip={isTopLevelView ? 'View menu' : 'Row menu'}
           menuItems={() => model.menuItems()}
         >
           <MoreVertIcon fontSize="small" />

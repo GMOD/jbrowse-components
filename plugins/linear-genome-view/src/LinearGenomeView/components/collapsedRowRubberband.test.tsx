@@ -103,22 +103,10 @@ test('the view carries its own id in the DOM', async () => {
   expect(box?.dataset.testid).toBe(`linear-genome-view-${model.id}`)
 })
 
-// A ruler-only row is shorter than its own floating controls. Hung from the
-// row's top they overran its bottom, and on the last row of a synteny stack the
-// view's frame cut them in half; risen from the ruler's bottom edge they overlap
-// the chrome above instead, which every nested row has.
-test("a collapsed row's controls end at the ruler's bottom edge", async () => {
-  const { model, container } = await renderView(true, true)
-  const controls = container.querySelector<HTMLElement>(
-    '[data-testid="lgv-mini-controls"]',
-  )
-
-  expect(controls?.style.top).toBe(`${model.scalebarHeight}px`)
-  expect(controls?.style.transform).toBe('translateY(-100%)')
-})
-
-test("an expanded row's controls keep to its top", async () => {
-  const { container } = await renderView(false, true)
+// Risen from the ruler's bottom edge, as a stacked row's are, these would sit
+// under the title bar
+test("a top-level ruler-only view's controls hang from its top", async () => {
+  const { container } = await renderView(true, true)
   const controls = container.querySelector<HTMLElement>(
     '[data-testid="lgv-mini-controls"]',
   )

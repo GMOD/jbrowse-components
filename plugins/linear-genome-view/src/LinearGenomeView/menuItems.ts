@@ -148,7 +148,7 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
       icon: TrackSelectorIcon,
     },
     {
-      label: 'Export image...',
+      label: self.isTopLevelView ? 'Export image...' : 'Export row image...',
       icon: PhotoCameraIcon,
       onClick: async () => {
         const { pageLayout } = await import('./svgcomponents/pageLayout.ts')
