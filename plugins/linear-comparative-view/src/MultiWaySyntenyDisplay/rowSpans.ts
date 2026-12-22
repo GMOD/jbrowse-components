@@ -47,10 +47,13 @@ export function parseRowSpan(locString: string): RowSpan | string {
 
 /** `rows.spans` off a display config, its slot name checked by the schema */
 export function readRowSpans(conf: AnyConfigurationModel) {
-  const { rows } = conf as unknown as {
-    rows: Instance<typeof laneRowsConfigSchema>
-  }
-  return readConfObject(rows, 'spans')
+  return readConfObject(laneRowsOf(conf), 'spans')
+}
+
+/** a multi-way display config's `rows`, typed so its slot names are checked */
+export function laneRowsOf(conf: AnyConfigurationModel) {
+  return (conf as unknown as { rows: Instance<typeof laneRowsConfigSchema> })
+    .rows
 }
 
 /**

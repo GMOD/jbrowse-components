@@ -294,6 +294,7 @@ import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
 import { RIBBON_OPACITY } from './ribbonPaint.ts'
 import {
   decideWithRowSpans,
+  laneRowsOf,
   readRowSpans,
   rowSpanProblems,
   rowSpanViews,
@@ -1342,7 +1343,7 @@ export function stateModelFactory(
         configProblemsOf(conf: AnyConfigurationModel): string[] {
           const anchor = self.laneKey(self.anchorAssemblyName)
           const tree = newickProblem(
-            readConfObject(conf, ['rows', 'tree', 'newick']),
+            readConfObject(laneRowsOf(conf), ['tree', 'newick']),
           )
           return [
             ...superConfigProblemsOf(conf),
