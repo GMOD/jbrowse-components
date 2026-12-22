@@ -380,9 +380,10 @@ function footRegions(
   if (!bandPosition) {
     return regions
   }
-  const byPosition = movedRegions.get(regions) ?? new Map()
+  const byPosition =
+    movedRegions.get(regions) ?? new Map<number, readonly LinkRegion[]>()
   movedRegions.set(regions, byPosition)
-  const moved: readonly LinkRegion[] =
+  const moved =
     byPosition.get(bandPosition) ??
     regions.map(r => ({
       ...r,
