@@ -176,13 +176,15 @@ export function featureBandViews(self: FeatureBandHost) {
   const packHeightsIsoforms = createPackHeightCache()
   const packHeightsThinned = createPackHeightCache()
   const packHeightsDecimated = createPackHeightCache()
-  // A settle re-resolves the fit stage onto the same layout and scale, and
-  // fresh clones would re-index and re-upload every region.
-  let squeezed:
+  // A settle or a track resize re-resolves the fit stage onto the same
+  // layout, scale and cut, and fresh clones would re-index and re-upload every
+  // region.
+  let drawn:
     | {
         layout: ReadonlyMap<number, FeatureDataResult>
         scale: number
         facet: FeatureFacet | undefined
+        hideBelowPx: number | undefined
         out: ReadonlyMap<number, FeatureDataResult>
       }
     | undefined
@@ -914,29 +916,32 @@ export function featureBandViews(self: FeatureBandHost) {
     get laidOutDataMap(): ReadonlyMap<number, FeatureDataResult> {
       const { layout, scale } = this.fitStage
       const { facet } = self
-      if (self.hidesOverflow) {
-        return unplaceBelow(layout, self.fitTargetHeight)
-      }
-      if (scale === 1) {
+      const hideBelowPx = self.hidesOverflow ? self.fitTargetHeight : undefined
+      if (hideBelowPx === undefined && scale === 1) {
         return layout
       }
       if (
-        squeezed?.layout !== layout ||
-        squeezed.scale !== scale ||
-        squeezed.facet !== facet
+        drawn?.layout !== layout ||
+        drawn.scale !== scale ||
+        drawn.facet !== facet ||
+        drawn.hideBelowPx !== hideBelowPx
       ) {
-        squeezed = {
+        drawn = {
           layout,
           scale,
           facet,
-          out: scaleLaidOutData(
-            layout,
-            scale,
-            facet && { facet, chipPx: self.layoutInputs.sectionHeadPx },
-          ),
+          hideBelowPx,
+          out:
+            hideBelowPx === undefined
+              ? scaleLaidOutData(
+                  layout,
+                  scale,
+                  facet && { facet, chipPx: self.layoutInputs.sectionHeadPx },
+                )
+              : unplaceBelow(layout, hideBelowPx),
         }
       }
-      return squeezed.out
+      return drawn.out
     },
     /**
      * #getter

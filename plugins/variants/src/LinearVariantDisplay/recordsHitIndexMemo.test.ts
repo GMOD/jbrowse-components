@@ -1,3 +1,5 @@
+import { autorun } from 'mobx'
+
 import {
   KIT,
   recordsCellData,
@@ -26,4 +28,20 @@ test('new records rebuild the region they land in', () => {
   const { display, first } = settledBand()
   display.setCellData(recordsCellData(KIT.slice(1)), [0])
   expect(display.recordsFlatbushIndexes.get(0)).not.toBe(first)
+})
+
+test('a track resize that leaves a band hiding records alone redraws none of it', () => {
+  const { display } = recordsDisplayAt(KIT, 10)
+  display.setRecordsHeight(12)
+  const dispose = autorun(() => void display.recordsLaidOutDataMap)
+  const band = display.topBands.reserved.records
+  const stage = display.recordsFitStage
+  const laidOut = display.recordsLaidOutDataMap
+  expect(laidOut.get(0)).not.toBe(stage.layout.get(0))
+
+  display.setHeight(display.height + 100)
+  expect(display.topBands.reserved.records).toBe(band)
+  expect(display.recordsFitStage).not.toBe(stage)
+  expect(display.recordsLaidOutDataMap).toBe(laidOut)
+  dispose()
 })
