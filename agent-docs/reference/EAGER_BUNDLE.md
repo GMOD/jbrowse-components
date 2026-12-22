@@ -131,10 +131,10 @@ builds by alternating whole invocations and swap the order once.
 - **Taken, for an ES module plugin**: the early-config script in `index.html`
   preloads the entry and the chunks its text imports, and a worker hinted of one
   loads the re-export registry at once. GraphGenomeView's 37 chunks otherwise wait
-  for the app to boot. Seven alternating pairs of builds on each of two dog
-  pangenome launches, on a busy machine: the first track drew a median 141 and 325
-  ms sooner and the graph 189 and 872 ms, though 8 of the 28 paired times were
-  slower, by 6 to 127 ms.
+  for the app to boot. The live build with the page's half switched off and on, 12
+  and 13 alternating pairs on two dog pangenome launches: the first track drew a
+  median 220 and 264 ms sooner and the graph 240 and 180 ms, 48 of the 50 paired
+  times faster.
 - No faster: preloading the view, workspace, display or registry chunks; a UMD plugin
   bundle or worker registry chunks from the HTML (a cross-origin bundle would also
   load before the trust prompt); `fetchpriority`; registry preloads from
