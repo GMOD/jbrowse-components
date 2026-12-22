@@ -45,7 +45,10 @@ import { openPlotDialog as queuePlotDialog } from '@jbrowse/display-kit/plotMenu
 import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 import { fieldHeading } from '@jbrowse/display-kit/sectionsHeading'
 import { types } from '@jbrowse/mobx-state-tree'
-import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
+import {
+  containingLgv,
+  stepToFeatureMenuItems,
+} from '@jbrowse/plugin-linear-genome-view'
 import { installUpload } from '@jbrowse/render-core/installUpload'
 import VerticalAlignTopIcon from '@mui/icons-material/VerticalAlignTop'
 import VisibilityIcon from '@mui/icons-material/Visibility'
@@ -1418,7 +1421,7 @@ export default function baseStateModelFactory(
        * #method
        */
       trackMenuItems(): MenuItem[] {
-        return featureTrackMenuItems(self)
+        return [...stepToFeatureMenuItems(self), ...featureTrackMenuItems(self)]
       },
     }))
 }

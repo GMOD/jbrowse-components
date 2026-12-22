@@ -50,7 +50,10 @@ import {
   FeatureHighlightModel,
   featureHighlightListActions,
 } from '@jbrowse/plugin-features/band'
-import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
+import {
+  containingLgv,
+  stepToFeatureMenuItems,
+} from '@jbrowse/plugin-linear-genome-view'
 import { installUpload } from '@jbrowse/render-core/installUpload'
 import { inkOfInstances, shiftInk } from '@jbrowse/render-core/marks'
 import {
@@ -1514,6 +1517,7 @@ export function stateModelFactory(
            */
           trackMenuItems(): MenuItem[] {
             return [
+              ...stepToFeatureMenuItems(self, self.filters),
               ...superTrackMenuItems(),
               ...variantTrackMenuItems(self as LinearVariantDisplayModel),
               ...editPlotMenuItems(self),
