@@ -1,6 +1,7 @@
 import { guessTabixIndex } from '../util/tracks.ts'
 import { bamIndexSchema } from './bamIndexFields.ts'
-import { setConf } from './getConf.ts'
+import { ConfigurationSchema } from './configurationSchema.ts'
+import { applyConfSettings, setConf } from './getConf.ts'
 import { readConfObject } from './readConfObject.ts'
 import { tabixIndexSchema } from './tabixIndexFields.ts'
 import { expandTabixShorthand, indexSnapshot } from './tabixShorthand.ts'
@@ -86,6 +87,26 @@ describe('an index repointed at another file', () => {
     setConf(index, 'location', { uri: to, locationType: 'UriLocation' })
     expect(readConfObject(index, 'indexType')).toBe('CSI')
   })
+
+  test.each([
+    ['CSI', 'x.vcf.gz.csi', 'y.vcf.gz.tbi'],
+    ['TBI', 'x.vcf.gz.tbi', 'y.vcf.gz.csi'],
+  ])(
+    'takes the %s a settings bag states beside it, in either order',
+    (indexType, from, to) => {
+      const location = { uri: to, locationType: 'UriLocation' }
+      for (const index of [
+        { indexType, location },
+        { location, indexType },
+      ]) {
+        const adapter = ConfigurationSchema('BagAdapter', {
+          index: tabixIndexSchema(),
+        }).create({ index: { location: { uri: from } } })
+        applyConfSettings(adapter, { index })
+        expect(readConfObject(adapter, ['index', 'indexType'])).toBe(indexType)
+      }
+    },
+  )
 })
 
 test.each([null, undefined])(
