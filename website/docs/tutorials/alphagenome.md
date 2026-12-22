@@ -281,6 +281,9 @@ colors each gene by its score:
 }
 ```
 
+The genes loaded at the start go above it. The figure draws them from UCSC's
+smaller **NCBI RefSeq - RefSeq Curated** track.
+
 <Figure caption="The predicted effect of rs2836882 on each gene, one section per ileum immune cell type. The protective allele lowers ETS2 in macrophages and monocytes." src="/img/alphagenome2/ets2_expression_effects.png" />
 
 To compare the credible set's SNPs in one cell type instead, set `filter` to

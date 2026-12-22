@@ -81,6 +81,10 @@ chain that aligns to the transcript, so hovering a codon finds the right
 protein. Pick **Mapped chain** in the palette menu to color that chain apart
 from the rest.
 
+The entry opens from the gene too, as in the figure: on hg38, right-click _TP53_
+in **NCBI RefSeq - RefSeq All**, choose **Launch → Protein view...**, type
+`1YCR` into **Add PDB ID**, press Enter and then **Launch**.
+
 <Figure src="/img/protein/tp53_mapped_chain.png" caption="The chain picker on 1YCR: the p53 peptide (blue) is mapped to the gene, and MDM2 stays gray." />
 
 ## Compare a mutant structure with the wild type
