@@ -1,0 +1,52 @@
+---
+name: small-fixes-in-modification-and-split-read-parsing
+description: "Pseudouridine gets no name or color from a mistyped code, ChEBI and U spellings of an MM header lose fills and coverage, SA entries are decoded by two parsers that disagree on clips, and a tooltip argument gives the wrong depth."
+---
+
+# Small fixes in modification and split-read parsing
+
+## Pseudouridine shows as a bare number
+
+An RNA modBAM with `T+17802` calls shows `17802` in a fallback color in the
+menu, legend and tooltip. Reproduced with a test: the table in
+`plugins/alignments/src/shared/modificationData.ts` has the key `17082`. Correct
+it and add one test; the filter code stays the raw `17802`.
+
+## Two legal MM spellings behave differently
+
+`C+27551` (ChEBI for 5mC) gives the two-color methylation view nothing where
+`C+m` works, and `U+17802` finds pileup positions but leaves the coverage bar
+empty. Reproduced with a test; no common basecaller is known to write these
+forms for 5mC or 5hmC. In `parseModHeader`
+(`modifications-utils/src/consts.ts`), map the standard ChEBI codes to their
+letters and `U` to `T`, then delete the `U` special case in `walkGroup`; a saved
+filter naming a number would need the letter.
+
+## SA entries have two decoders
+
+For the entry `chr2,101,+,5H10S50M,60,0;`, `forEachSAEntry`
+(`splitJunctions.ts`) reports a clip of 5 and `featurizeSA` (`cigar-utils`) 15,
+and the arcs and junction bands match pieces by clip with different ones. The
+disagreement was reproduced with a test; aligners rarely write H and S together,
+so the risk is drift. Move `forEachSAEntry` into `cigar-utils` with the H plus S
+rule, keep `featurizeSA` as an exported layer over it, and fold in the repeated
+truncated-entry filter, `readGapBetween` and piece types. Speed is equal (about
+400 ms each over 10,000 long entries).
+
+## A tooltip argument gives the wrong interbase depth
+
+`buildCoverageTooltipBin` (`alignments-core/src/coverageDownsampling.ts`) looks
+up interbase depth at `position` instead of `interbasePosition`, so ten
+insertions report over depth 1 from one side of a boundary and 20 from the
+other. Reproduced with a test; the only caller, in MAF, passes the two as equal.
+Use `interbasePosition` for the depth lookup, keeping the published signature,
+and have the existing test check `interbaseDepth`.
+
+## Ruled out
+
+- Merging the CIGAR op loops across packages: they answer different questions
+  and several cite benchmarks for their shape.
+- `parseSvAlt` rejecting a VCF mate position below 1 is deliberate.
+- N ops keeping their axis when a CIGAR is swapped is documented as deliberate.
+- The `csToCigar`, cs mismatch walk and `flipCs` paths match minimap2's own `cg`
+  output.
