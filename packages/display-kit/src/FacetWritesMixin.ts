@@ -1,10 +1,18 @@
-import { keyedBase, setConf } from '@jbrowse/core/configuration'
+import {
+  getConfigurationSchemaMetadata,
+  isKeyedWrites,
+  keyedBase,
+  setConf,
+} from '@jbrowse/core/configuration'
 import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { compareStructural } from 'mobx'
 
 import { SECTION_FACET_WRITES } from './sectionFacetConfigSchema.ts'
 
-import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
+import type {
+  AnyConfigurationModel,
+  KeyedWrites,
+} from '@jbrowse/core/configuration'
 
 /** A `facet` object as written. */
 export interface WrittenFacet {
@@ -40,13 +48,22 @@ function writeFacet(owner: FacetOwner, next: WrittenFacet) {
   }
 }
 
+/** The keyed rule `owner`'s facet schema declares, where it declares one. */
+export function facetWritesOf(owner: FacetOwner) {
+  const writes = getConfigurationSchemaMetadata(owner.facet)?.options.writes
+  return isKeyedWrites(writes) ? writes : undefined
+}
+
 /**
  * `FacetWritesMixin`'s `facetByField` over `owner`'s facet: split by
  * `field`, keeping the order and hidden sections while it is the field
  * already grouping, and writing nothing where the pick already holds.
  */
 export function facetByFieldOn(owner: FacetOwner, field: string) {
-  writeFacet(owner, facetForField(writtenFacetOf(owner), field))
+  writeFacet(
+    owner,
+    facetForField(writtenFacetOf(owner), field, facetWritesOf(owner)),
+  )
 }
 
 /**
@@ -65,15 +82,23 @@ export function setFacetSortOn(owner: FacetOwner, sort: readonly string[]) {
  * (ADR-257): the field already grouping keeps its order and hidden sections,
  * another starts with none, and `''` groups nothing. Members that are not
  * about the sections, such as the mark display's per-section `transform`,
- * stay.
+ * stay. `writes` is the facet schema's own, where it keys more members.
  */
-export function facetForField(current: WrittenFacet, field: string) {
-  const { field: _field, sort: _sort, hidden: _hidden, ...kept } = current
+export function facetForField(
+  current: WrittenFacet,
+  field: string,
+  writes: KeyedWrites = SECTION_FACET_WRITES,
+): WrittenFacet {
   return field === (current.field ?? '')
     ? current
     : field
-      ? { ...keyedBase(SECTION_FACET_WRITES, current, { field }), field }
-      : kept
+      ? { ...keyedBase(writes, current, { field }), field }
+      : Object.fromEntries(
+          Object.entries(current).filter(
+            ([member]) =>
+              member !== writes.keyedBy && !writes.keyed.includes(member),
+          ),
+        )
 }
 
 /**

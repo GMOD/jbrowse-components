@@ -22,6 +22,7 @@ import {
   hasMenuItem,
   menuSubItems,
 } from '@jbrowse/display-test-utils'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { autorun, getObserverTree } from 'mobx'
 
 import {
@@ -984,6 +985,7 @@ describe('curved connectors', () => {
   test('a lane collapsed to its coverage draws no straight lines and keys none', () => {
     const display = connectorDisplay()
     display.setShowLegend(true)
+    display.facetByField('tags.HP')
     display.toggleGroupCollapsed('')
     // A lane laying out no rows resolves no connector at all.
     expect(display.connectorsByGroup.has('')).toBe(false)
@@ -2915,8 +2917,6 @@ describe('per-lane state belongs to one grouping key space', () => {
     expect(display.groupSizesInEffect.has('')).toBe(false)
   })
 
-  // A live figure keys on this, since the collapses and height overrides are
-  // in no snapshot: the hidden sections, config now, sit beside them.
   // A chain cannot group by a per-read dimension, its reads disagreeing, so
   // the stack degrades to the one ungrouped section; the facet's hidden keys
   // name MAPQ's sections and wait unread rather than hide it.
@@ -2933,27 +2933,47 @@ describe('per-lane state belongs to one grouping key space', () => {
     expect([...display.hiddenGroupKeys]).toEqual(['0'])
   })
 
-  test('groupStateKey carries every per-group state the lanes draw from', () => {
+  test('groupStateKey carries the hidden sections and the lane heights', () => {
     const display = collapsedUntaggedLane()
     display.toggleGroupExpanded('')
     display.hideGroup('1')
-    const [hidden, [collapsed, sizes]] = display.groupStateKey as [
-      string[],
-      [string[], Record<string, number | 'all'>],
-    ]
-    expect(hidden).toEqual(['1'])
-    expect(collapsed).toEqual([''])
-    expect(sizes).toEqual({ '': 'all' })
+    expect(display.groupStateKey).toEqual([['1'], { '': 'all' }])
   })
 
-  // Grouping FROM ungrouped is the same collision the other way round: the
-  // whole-pileup collapse would arrive on the "HP: none" lane.
-  test('grouping drops a collapse of the ungrouped pileup', () => {
+  // Kept, it would arrive on the "HP: none" lane.
+  test('the ungrouped pileup collapses to nothing a grouping could take up', () => {
     const display = createDisplay({ withRegions: true })
     seedGroups(display, [{ key: '', label: '' }])
     display.toggleGroupCollapsed('')
+    expect(display.collapsedGroups.has('')).toBe(false)
     display.facetByField('tags.HP')
     expect(display.collapsedGroups.has('')).toBe(false)
+  })
+
+  test('a collapse is written to the facet, and a facet written with one draws it', () => {
+    const display = collapsedUntaggedLane()
+    expect(getSnapshot(display.configuration.facet)).toEqual({
+      field: 'tags.HP',
+      coverageOnly: [''],
+    })
+    display.toggleGroupCollapsed('')
+    expect(display.collapsedGroups.size).toBe(0)
+
+    display.applyPlot({ facet: { coverageOnly: ['1'] } })
+    expect(display.lanes.map(l => [l.groupKey, l.collapsed, l.maxY])).toEqual([
+      ['1', true, 0],
+      ['', false, 1],
+    ])
+  })
+
+  test('ungrouping forgets the collapses, so the next field starts with none', () => {
+    const display = collapsedUntaggedLane()
+    display.facetByField('')
+    display.facetByField('tags.RG')
+    expect(display.collapsedGroups.size).toBe(0)
+    expect(getSnapshot(display.configuration.facet)).toEqual({
+      field: 'tags.RG',
+    })
   })
 
   test('re-picking the grouping keeps its domain, and a reorder keeps the lane state', () => {
@@ -3000,7 +3020,7 @@ describe('per-lane state belongs to one grouping key space', () => {
   // Chain mode degrades a per-read dimension to ungrouped (`facetForUnit`)
   // with the slot untouched, so the fetch comes back as one '' lane while the
   // menu still reads "Group by MAPQ".
-  test('entering chain mode drops the state of a grouping it degrades', () => {
+  test('chain mode leaves the collapses of a grouping it degrades unread', () => {
     const display = createDisplay({ withRegions: true })
     display.facetByField('mapq')
     seedGroups(display, [{ key: '0', label: 'MAPQ 30+ (high confidence)' }])
@@ -3008,6 +3028,8 @@ describe('per-lane state belongs to one grouping key space', () => {
     display.setUnit('chain')
     expect(display.effectiveFacet).toBeUndefined()
     expect(display.collapsedGroups.has('0')).toBe(false)
+    display.setUnit('read')
+    expect(display.collapsedGroups.has('0')).toBe(true)
   })
 
   // Switching between two groupings that both hand out digit keys — mapq's

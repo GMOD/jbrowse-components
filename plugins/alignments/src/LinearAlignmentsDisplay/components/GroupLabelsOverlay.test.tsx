@@ -1,4 +1,5 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui'
+import { OVERFLOW_GROUP_KEY } from '@jbrowse/core/util/groupKeys'
 import { ThemeProvider } from '@mui/material'
 import { cleanup, render, screen } from '@testing-library/react'
 
@@ -190,4 +191,23 @@ test('with every lane hidden, the restore pill stands alone at the top', () => {
   })
   expect(screen.getByText('Show 2 hidden')).toBeTruthy()
   expect(screen.queryByText('ungrouped')).toBeNull()
+})
+
+// Its key names no value of the field, and holds a NUL the R export's script
+// cannot
+test('the overflow section offers no collapse', () => {
+  renderOverlay({
+    renderSections: ['1', OVERFLOW_GROUP_KEY].map((groupKey, i) => ({
+      groupKey,
+      label: `section ${i}`,
+      sectionTop: i * SECTION_HEIGHT,
+      height: SECTION_HEIGHT,
+      collapsed: false,
+      expanded: false,
+      rawPileupMap: new Map([[0, { readPositions: new Uint32Array(2) }]]),
+    })),
+  } as unknown as Partial<LinearAlignmentsDisplayModel>)
+  expect(
+    screen.getAllByTitle('Collapse this group to coverage only'),
+  ).toHaveLength(1)
 })

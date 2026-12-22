@@ -206,8 +206,9 @@ Each section has a label chip that controls the section's height:
   knows, with a box each; untick the ones to hide, then **Apply**
 - **Resize:** dragging the boundary below a section resizes that section alone.
 
-These chip choices are not saved to a session or a shared link, and changing the
-grouping dimension clears them.
+A session or a shared link keeps which sections are collapsed or hidden, as
+`facet.coverageOnly` and `facet.hidden`, but not their heights. Grouping by
+something else clears all three.
 
 **Show → Show groups as one row** draws every section as a single row with
 overlap depth as darker shading, the compact reading for a track with many

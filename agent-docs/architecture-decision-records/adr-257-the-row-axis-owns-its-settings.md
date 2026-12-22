@@ -57,7 +57,8 @@ Everything about the rows is a member of `rows`: `field`, `sort`, `labels`,
 `writes: { keyedBy: 'field', keyed: [...] }`, on `rows` and `facet`.
 
 - What names a row by its value is keyed (`sort`, `labels`, `colors`, `tree`,
-  `kept`; `facet` keys `sort` and `hidden`). What names an attribute is not.
+  `kept`; `facet` keys `sort` and `hidden`, and on the alignments displays
+  `coverageOnly`). What names an attribute is not.
 - A write that changes `field` unsets the keyed members it does not itself state,
   in the layer it writes, so the layer below shows through. A reset never writes
   the schema default over an admin's base.

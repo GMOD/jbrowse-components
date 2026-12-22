@@ -97,9 +97,8 @@ const NO_GROUP_SIZES: ReadonlyMap<string, GroupSize> = new Map()
  * the views the display installs over its config-slot views, from its facet
  * and section layout through its connectors to its coverage scale and read
  * colors. No session, view or autoruns, and so no autoscale group. A
- * viewport's row caps, a lane's coverage-only chevron and a lane's dragged
- * size are the view's, so the tables lay every row out, at the configured
- * read height, and always build the key.
+ * viewport's row caps and a lane's dragged size are the view's, so the tables
+ * lay every row out, at the configured read height, and always build the key.
  */
 export const AlignmentsTablesHost = types
   .compose(
@@ -179,9 +178,6 @@ export const AlignmentsTablesHost = types
     },
     get rowHeight() {
       return this.featureHeight + this.featureSpacing
-    },
-    get collapsedGroups() {
-      return NO_KEYS
     },
     get groupSizesInEffect() {
       return NO_GROUP_SIZES

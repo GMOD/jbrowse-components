@@ -86,6 +86,7 @@ test('with the pileup hidden a read color bar goes too', () => {
 
 test('a lane collapsed to its coverage keys none of its read colors', () => {
   const display = twoLaneDisplay()
+  display.facetByField('mapq')
   display.toggleGroupCollapsed('low')
   expect([...(display.presentTagValues ?? [])]).toEqual(['60'])
 })

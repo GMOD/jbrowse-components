@@ -96,6 +96,7 @@ test('a lane drawing no rows gives its reads no rect', () => {
   expect(display.readLayoutRecord('', 0, 1)).toBeUndefined()
 
   display.setShowPileup(true)
+  display.facetByField('tags.HP')
   display.toggleGroupCollapsed('')
   expect(display.readLayoutRecord('', 0, 1)).toBeUndefined()
 })

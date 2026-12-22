@@ -105,8 +105,7 @@ export default function HiddenGroupsMixin() {
        * #getter
        * Overridable hook: the per-group state a display keeps beyond the
        * hidden sections, as a plain value. `undefined` by default; alignments
-       * returns its collapses and height overrides, the state its
-       * `dropGroupState` clears.
+       * returns its height overrides, the state its `dropGroupState` clears.
        */
       get ownGroupState(): unknown {
         return undefined

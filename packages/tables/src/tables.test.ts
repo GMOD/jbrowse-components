@@ -806,6 +806,25 @@ test('the coverage band\u2019s depth axis is the display\u2019s: nice-rounded ov
   )
 })
 
+test('a coverage-only section keeps its coverage and lists no reads, as the display draws it', async () => {
+  const facet = { field: 'strand' }
+  const all = await engine.alignments({ ...BAM, display: { facet } })
+  const [forward, reverse] = all.sections.label
+  const folded = await engine.alignments({
+    ...BAM,
+    display: { facet: { ...facet, coverageOnly: ['1'] } },
+  })
+  expect(folded.sections).toEqual(all.sections)
+  expect(folded.coverage).toEqual(all.coverage)
+  for (const name of ['reads', 'mismatches'] as const) {
+    expect(new Set(all[name].section)).toEqual(new Set([forward, reverse]))
+    expect(new Set(folded[name].section)).toEqual(new Set([reverse]))
+  }
+  expect(folded.reads.start).toHaveLength(
+    all.reads.section.filter(section => section === reverse).length,
+  )
+})
+
 test('a coverage band the display does not draw autoscales to nothing and labels no ticks, and a mismatch keeps its frequency', async () => {
   const hidden = await engine.alignments({
     ...BAM,

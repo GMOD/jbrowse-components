@@ -267,7 +267,8 @@ const BASE_OF_CODE: Record<number, string> = {
 /**
  * One section's tables in one region, listing of the reads fetched with the
  * view's margin the ones touching `region` and the ones a listed connector
- * joins, which the display draws partly off screen, each with its marks.
+ * joins, which the display draws partly off screen, each with its marks. A
+ * `coverageOnly` section lists none.
  */
 function windowedPart<
   C extends Record<string, unknown>,
@@ -279,6 +280,7 @@ function windowedPart<
   columns: C,
   d: WorkerPileupData,
   region: { start: number; end: number },
+  coverageOnly: boolean,
   tables: T,
 ) {
   const joined = new Set([
@@ -290,9 +292,10 @@ function windowedPart<
     tables,
     keep: {
       reads: (read: number) =>
-        (d.readPositions[read * 2]! < region.end &&
+        !coverageOnly &&
+        ((d.readPositions[read * 2]! < region.end &&
           d.readPositions[read * 2 + 1]! > region.start) ||
-        joined.has(tables.reads.key[read]!),
+          joined.has(tables.reads.key[read]!)),
     },
   }
 }
@@ -1190,36 +1193,42 @@ function laidOutTables(
       const laid = laidByGroup.get(key)!.get(i)
       return laid
         ? [
-            windowedPart({ section: label, region: i }, dataFor(key, i), r, {
-              ...connectorColumns(
-                connectorsBySection.get(key)?.get(i) ?? [],
-                slotRgb,
-                colors.palette,
-                keyOf,
-              ),
-              ...overlapsInWindow(
-                overlapTables(
-                  laid,
-                  drawsOverlaps,
-                  byOverlapKind(
-                    normalizedRgbToHex(colors.palette.colorOverlap),
-                    normalizedRgbToHex(colors.palette.colorMateOverlap),
-                  ),
+            windowedPart(
+              { section: label, region: i },
+              dataFor(key, i),
+              r,
+              host.collapsedGroups.has(key),
+              {
+                ...connectorColumns(
+                  connectorsBySection.get(key)?.get(i) ?? [],
+                  slotRgb,
+                  colors.palette,
+                  keyOf,
                 ),
-                r,
-              ),
-              ...sectionTables(
-                dataFor(key, i),
-                laid.readYs,
-                colors.sections.get(key)!.get(i)!,
-                r,
-                keyOf,
-                plainRead,
-                paint,
-                thresholds,
-                host.baseLayer,
-              ),
-            }),
+                ...overlapsInWindow(
+                  overlapTables(
+                    laid,
+                    drawsOverlaps,
+                    byOverlapKind(
+                      normalizedRgbToHex(colors.palette.colorOverlap),
+                      normalizedRgbToHex(colors.palette.colorMateOverlap),
+                    ),
+                  ),
+                  r,
+                ),
+                ...sectionTables(
+                  dataFor(key, i),
+                  laid.readYs,
+                  colors.sections.get(key)!.get(i)!,
+                  r,
+                  keyOf,
+                  plainRead,
+                  paint,
+                  thresholds,
+                  host.baseLayer,
+                ),
+              },
+            ),
           ]
         : []
     }),

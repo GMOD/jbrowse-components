@@ -61,8 +61,9 @@ what **Edit plot...** accepts.
 
 ## Alignments tracks
 
-The alignments displays take `facet` the same way, and besides a tag or any
-other field they section by these read dimensions:
+The alignments displays take `facet` the same way, with one more list:
+`"coverageOnly": ["2"]` draws those sections as their coverage band, without
+reads. Besides a tag or any other field they section by these read dimensions:
 
 <!-- BEGIN GENERATED READ_DIMENSIONS -->
 

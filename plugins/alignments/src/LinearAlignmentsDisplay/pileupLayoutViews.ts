@@ -82,6 +82,18 @@ export function facetLayoutViews(self: FacetLayoutHost) {
 
     /**
      * #getter
+     * The sections drawn as their coverage alone: `facet.coverageOnly`,
+     * while the stack groups by the facet's field, as `hiddenGroups` reads
+     * its own list.
+     */
+    get collapsedGroups(): ReadonlySet<string> {
+      return new Set(
+        this.prefersOffset ? getConf(self, ['facet', 'coverageOnly']) : [],
+      )
+    },
+
+    /**
+     * #getter
      * Whether collapsing can take effect, so whether the "Show" menu
      * offers the toggle. Chain mode never collapses (`laneLayoutOf`).
      * The menu omits the row rather than disabling it: a click would

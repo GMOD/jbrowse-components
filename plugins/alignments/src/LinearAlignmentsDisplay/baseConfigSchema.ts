@@ -7,11 +7,11 @@ import baseLinearDisplayConfigSchema from '@jbrowse/display-kit/configSchema'
 import { fieldPredicateList } from '@jbrowse/display-kit/fieldPredicateConfigSchema'
 import { heightModeConfigSchemaFields } from '@jbrowse/display-kit/heightModeConfigSchemaFields'
 import { hiddenLegendConfigSchema } from '@jbrowse/display-kit/hiddenLegendConfigSchema'
-import { sectionFacetConfigSchema } from '@jbrowse/display-kit/sectionFacetConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { ALIGNMENTS_FILTER_DEFAULTS } from '../shared/alignmentsFilter.ts'
 import { alignmentsEncodingConfigSchema } from './alignmentsEncodingConfigSchema.ts'
+import { alignmentsFacetConfigSchema } from './alignmentsFacetConfigSchema.ts'
 import { alignmentsSortConfigSchema } from './alignmentsSortConfigSchema.ts'
 import { ALIGNMENTS_UNITS } from './constants.ts'
 import { pileupConfigSchema } from './pileupConfigSchema.ts'
@@ -120,7 +120,7 @@ export const baseLinearAlignmentsDisplayConfigSchema = ConfigurationSchema(
      * `alignedRefNames` name a read's references as the assembly does, whatever
      * the file calls them.
      */
-    facet: sectionFacetConfigSchema,
+    facet: alignmentsFacetConfigSchema,
     /**
      * #slot sort
      * The pileup's row order by one `field`: a whole-window order

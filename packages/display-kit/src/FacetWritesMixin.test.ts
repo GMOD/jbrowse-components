@@ -34,6 +34,37 @@ test('a new field starts with no order, and other members stay', () => {
   expect(facetForField({ field: 'type', sort: ['gene'] }, '')).toEqual({})
 })
 
+test("a facet schema keying more members drops them with the field's others", () => {
+  const Keyed = types.compose(
+    types.model({
+      configuration: ConfigurationSchema('TestKeyedFacetDisplay', {
+        facet: ConfigurationSchema(
+          'TestKeyedFacet',
+          { folded: { type: 'stringArray', defaultValue: [] } },
+          {
+            baseConfiguration: facetConfigSchema,
+            writes: { keyedBy: 'field', keyed: ['sort', 'folded'] },
+          },
+        ),
+      }),
+    }),
+    FacetWritesMixin(),
+  )
+  const pick = (...fields: string[]) => {
+    const d = Keyed.create(
+      { configuration: { facet: { field: 'type', folded: ['gene'] } } },
+      { pluginManager },
+    )
+    for (const field of fields) {
+      d.facetByField(field)
+    }
+    return d.writtenFacet
+  }
+  expect(pick('type')).toEqual({ field: 'type', folded: ['gene'] })
+  expect(pick('strand')).toEqual({ field: 'strand' })
+  expect(pick('', 'strand')).toEqual({ field: 'strand' })
+})
+
 test('re-picking the field grouping writes nothing, and a reorder keeps the field', () => {
   const d = display({ field: 'type', sort: ['gene'] })
   const patches: unknown[] = []

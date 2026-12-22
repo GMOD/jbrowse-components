@@ -36,7 +36,9 @@ import ColorWritesMixin, {
   writtenColorOf,
 } from '@jbrowse/display-kit/ColorWritesMixin'
 import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
-import FacetWritesMixin from '@jbrowse/display-kit/FacetWritesMixin'
+import FacetWritesMixin, {
+  facetWritesOf,
+} from '@jbrowse/display-kit/FacetWritesMixin'
 import HeightModeMixin from '@jbrowse/display-kit/HeightModeMixin'
 import HiddenGroupsMixin from '@jbrowse/display-kit/HiddenGroupsMixin'
 import LegendMixin from '@jbrowse/display-kit/LegendMixin'
@@ -348,16 +350,10 @@ function stateModelFactory(
           contextMenuFeature: undefined as Feature | undefined,
           /**
            * #volatile
-           * Group keys whose pileup is collapsed to its coverage band, dropped
-           * when `groupKeySpace` moves (`dropGroupState`).
-           */
-          collapsedGroups: observable.set<string>(),
-          /**
-           * #volatile
            * Per-group pileup sizes a user set (`GroupSize`), keyed by group key
-           * and dropped with `collapsedGroups`: a drag's px height, which caps
-           * the lane's rows and pads its band, or 'all', the chip's "show
-           * all", which lifts the cap and pads nothing.
+           * and dropped when `groupKeySpace` moves (`dropGroupState`): a drag's
+           * px height, which caps the lane's rows and pads its band, or 'all',
+           * the chip's "show all", which lifts the cap and pads nothing.
            */
           groupSizes: observable.map<string, GroupSize>(),
           /**
@@ -1496,14 +1492,10 @@ function stateModelFactory(
       .views(self => ({
         /**
          * #getter
-         * The mixin's hook: the collapses and per-group height overrides
-         * `dropGroupState` clears below.
+         * The mixin's hook: the per-group height overrides.
          */
         get ownGroupState() {
-          return [
-            [...self.collapsedGroups].sort((a, b) => a.localeCompare(b)),
-            Object.fromEntries(self.groupSizes),
-          ]
+          return Object.fromEntries(self.groupSizes)
         },
       }))
       .views(self => ({
@@ -1536,6 +1528,7 @@ function stateModelFactory(
             self.writtenFacet,
             field,
             this.groupByColor(field, colorByGroup),
+            facetWritesOf(self.configuration),
           )
         },
       }))
@@ -1564,22 +1557,26 @@ function stateModelFactory(
         /**
          * #action
          * Collapse/expand a stacked group's pileup (coverage stays visible).
+         * Ungrouped, there is no section to name.
          */
         toggleGroupCollapsed(key: string) {
-          if (self.collapsedGroups.has(key)) {
-            self.collapsedGroups.delete(key)
-          } else {
-            self.collapsedGroups.add(key)
+          if (self.prefersOffset) {
+            const collapsed = self.collapsedGroups
+            setConf(
+              self,
+              ['facet', 'coverageOnly'],
+              collapsed.has(key)
+                ? [...collapsed].filter(k => k !== key)
+                : [...collapsed, key],
+            )
           }
         },
 
         /**
          * #action
-         * The mixin's hook: the collapses and per-group height overrides,
-         * both of which use group keys.
+         * The mixin's hook: the per-group height overrides.
          */
         dropGroupState() {
-          self.collapsedGroups.clear()
           self.groupSizes.clear()
           self.scrollTop = 0
         },

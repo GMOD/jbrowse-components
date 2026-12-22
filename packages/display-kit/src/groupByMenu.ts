@@ -6,7 +6,7 @@ import WorkspacesIcon from '@mui/icons-material/Workspaces'
 import { facetForField } from './FacetWritesMixin.ts'
 
 import type { WrittenFacet } from './FacetWritesMixin.ts'
-import type { Plot } from '@jbrowse/core/configuration'
+import type { KeyedWrites, Plot } from '@jbrowse/core/configuration'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { ColorSlots } from '@jbrowse/core/util/colorScale'
 
@@ -206,9 +206,10 @@ export function groupByPlotOf(
   written: WrittenFacet,
   field: string | undefined,
   color: ColorSlots | undefined,
+  writes?: KeyedWrites,
 ): Plot {
   return {
-    facet: field ? facetForField(written, field) : null,
+    facet: field ? facetForField(written, field, writes) : null,
     ...(color ? { encoding: { color } } : {}),
   }
 }
