@@ -416,9 +416,12 @@ word for a bubble is snarl); without one, `build` writes no bubble file:
   does:
 
 ```bash
+# RS: name K12 as the reference in the GFA's header line, since vg reads a PanSN
+# path as a haplotype's and calls no variants against one
+sed '1s/$/\tRS:Z:K12/' graph.gfa > graph.ref.gfa
 # -P: the start of the reference's path names; the # keeps K12 from also
 # matching a strain named K12b, whose genotypes vg would then drop
-vg deconstruct -a -P 'K12#' graph.gfa > graph.snarls.vcf
+vg deconstruct -a -P 'K12#' graph.ref.gfa > graph.snarls.vcf
 printf 'K12#1#chr\tchr\n' > rename_chrs.tsv
 bcftools annotate --rename-chrs rename_chrs.tsv graph.snarls.vcf \
   | bcftools sort -Oz -o graph.snarls.vcf.gz
