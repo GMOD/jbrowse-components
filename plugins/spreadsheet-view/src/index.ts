@@ -47,3 +47,4 @@ export type {
 
 // keeps the extension-point declaration in the emitted .d.ts
 export type { LaunchSpreadsheetViewArgs } from './LaunchSpreadsheetView/index.ts'
+export type { RowEnds } from './SpreadsheetView/util.ts'

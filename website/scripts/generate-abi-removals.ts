@@ -210,6 +210,11 @@ const NAME_GROUPS: NameGroup[] = [
     ],
   },
   {
+    label:
+      'the assembly model factory, the default export of `@jbrowse/core/assemblyManager/assembly`: an assembly is a plain class, which `@jbrowse/core/assemblyManager` exports as `Assembly`',
+    names: ['default'],
+  },
+  {
     label: 'the config models that were flattened',
     names: ['isConfigurationSlotType'],
   },

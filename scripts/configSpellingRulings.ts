@@ -109,8 +109,13 @@ export const RULINGS: Record<string, Ruling> = {
     why: "MAF's `conservation` holds its two ends alone: identity is a fraction, so its axis is linear over 0 to 1 and never autoscales, which leaves nothing for a `type`, `zero`, a fence or `share` to set (mafConservationConfigSchema.ts); a multi-way lane track's scale has no `share`: its lanes already share one scale, and nothing beside it in a view can autoscale with it (yScaleSlots in yScaleConfigSchema.ts, ADR-180)",
   },
   facet: {
-    shapes: ['field hidden sort', 'field hidden sort transform', 'field sort'],
-    why: "`transform`, steps run per section, is the mark display's MarkFacet (markFacetConfigSchema.ts); the variant display's top-level facet is the sample facet, which bands its rows with no chip to hide one, so no `hidden` (facetConfigSchema.ts, ADR-254, ADR-255)",
+    shapes: [
+      'coverageOnly field hidden sort',
+      'field hidden sort',
+      'field hidden sort transform',
+      'field sort',
+    ],
+    why: "`transform`, steps run per section, is the mark display's MarkFacet (markFacetConfigSchema.ts); `coverageOnly`, the sections drawn with no reads, is the alignments displays' alone, since no other sectioned display draws a coverage band over its rows (alignmentsFacetConfigSchema.ts); the variant display's top-level facet is the sample facet, which bands its rows with no chip to hide one, so no `hidden` (facetConfigSchema.ts, ADR-254, ADR-255)",
   },
   heightMode: {
     shapes: ['=fit =fixed', '=fit =fixed =grow'],

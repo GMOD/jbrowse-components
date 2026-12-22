@@ -111,11 +111,10 @@ describe('fetchResults refname matching', () => {
   it('drops a hit on a sequence the assembly does not have', async () => {
     // RefSeq's index carries hits on patch scaffolds hg38 lacks; no view can
     // open them
-    const assembly = {
-      ...fakeAssembly(['chr17']),
+    const assembly = Object.assign(fakeAssembly(['chr17']), {
       initialized: true,
       isValidRefName: (ref: string) => ref === 'chr17',
-    } as unknown as Assembly
+    })
     const textSearchManager = {
       searchIndexes: async () => ({
         results: [

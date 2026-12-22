@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-core-worker-boot-and-helpers
-description: "Six small core faults: a worker that fails to boot reports only that it was terminated, a star allele reads as a deletion, a cold tabix VCF pays an extra round trip, one failing assembly handler ends the wait, a zero-width short label prints backwards, useFetch pairs old data with a new key."
+description: "Six small core faults: failed worker boots hide their cause, star alleles read as deletions, cold tabix VCFs pay an extra round trip, one failing assembly handler ends the wait, short labels print backwards, useFetch pairs old data with new keys."
 ---
 
 # Small fixes in core: worker boot and helpers
