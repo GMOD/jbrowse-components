@@ -50,13 +50,14 @@ this is wiggle's own GPU records.
 - **Positive-only specialisation**: worker and Canvas2D arms sit inside the
   control's spread, and the table removes `negColor` for every track.
 - **A smaller record as an encode speed-up**: step 44 → 32 and center 44 → 36
-  encoded 0-11% faster, inside noise. Literal word offsets in place of the
-  generated `INSTANCE_OFFSET_*` objects are 20-38% faster on the step line and
-  0-41% on the center line with identical bytes, so that is the encode lever
-  for all four packers, and it needs no table.
+  encoded 0-11% faster, inside noise.
+- **Literal word offsets in the packers**: the 20-40% they gain in the bench is
+  an unbundled node run's. In copies of the loops bundled and minified by
+  esbuild, the generated `INSTANCE_OFFSET_*` objects, locals, module constants
+  and literals pack in the same time (node 24, 2026-12-22).
 
 `plugins/wiggle/benches/instanceBuffer.bench.ts` and
-`runInstanceBufferScenarios.sh` measure all of this; on a shared box treat an
+`runInstanceBufferScenarios.sh` measure the rest, unbundled; on a shared box treat an
 encode delta under 25% as unresolved.
 
 ## The same pattern elsewhere

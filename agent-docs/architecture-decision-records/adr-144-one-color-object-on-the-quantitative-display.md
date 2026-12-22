@@ -74,5 +74,4 @@ region on the main thread.
   region's life, packed under whatever color and row order held at the fetch.
   Cutting the 1000-source cost is
   [wiggle-instance-records-carry-per-row-constants](../ideas/ready/wiggle-instance-records-carry-per-row-constants.md)'s:
-  its row table makes a recolor one upload, and literal word offsets are its
-  encode lever.
+  its row table makes a recolor one upload.

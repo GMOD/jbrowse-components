@@ -1,4 +1,9 @@
-import { autoscaleDomainFromStats, computeScoreStats } from './autoscale.ts'
+import {
+  autoscaleDomainFromSpans,
+  autoscaleDomainFromStats,
+  computeScoreStats,
+  computeSpanStats,
+} from './autoscale.ts'
 import { getNiceDomain } from './scale.ts'
 
 import type { Dataset, FeatureArrays } from './autoscale.ts'
@@ -75,6 +80,73 @@ describe('outlier fence', () => {
         false,
       ),
     ).toEqual([100, 115])
+  })
+
+  it('cuts an extreme only past twice the quantile on its side of 0', () => {
+    const domain = (extreme: number, sign: 1 | -1) =>
+      wiggleAutoscaleDomain(
+        0.99,
+        'score',
+        [entry([...new Array(99).fill(50 * sign), extreme * sign, -sign])],
+        true,
+      )
+    expect(domain(100, 1)).toEqual([-1, 100])
+    expect(domain(100, -1)).toEqual([-100, 1])
+    // the fence is the span past the quantile, and the other side's 1 widens it
+    expect(domain(102, 1)).toEqual([-1, 101])
+    expect(domain(102, -1)).toEqual([-101, 1])
+  })
+
+  it('off 0, an extreme under twice the quantile is still fenced', () => {
+    expect(
+      wiggleAutoscaleDomain(
+        0.99,
+        'score',
+        [entry([100, 100, ...new Array(97).fill(105), 120])],
+        false,
+      ),
+    ).toEqual([100, 110])
+  })
+
+  it('reads the top off the maxes under a min-max extent', () => {
+    const { data, ...window } = entry([...new Array(99).fill(5), 100])
+    const featureMinScores = new Float32Array([...new Array(99).fill(-1), 60])
+    expect(
+      wiggleAutoscaleDomain(
+        0.99,
+        'score',
+        [{ ...window, data: { ...data, featureMinScores } }],
+        true,
+        'min-max',
+      ),
+    ).toEqual([-1, 11])
+  })
+
+  it('counts no instance of a row that draws nothing', () => {
+    const scores = [...new Array(99).fill(5), 100, ...new Array(100).fill(90)]
+    const lane = new Float32Array(scores)
+    const spans = [
+      {
+        count: scores.length,
+        starts: new Uint32Array(scores.length),
+        ends: new Uint32Array(scores.length).fill(1),
+        stride: 1,
+        endOffset: 0,
+        low: lane,
+        high: lane,
+        sortedBins: false,
+        row: Uint32Array.from(scores, (_, i) => (i < 100 ? 0 : 1)),
+        drawnKeys: Uint8Array.of(1, 0),
+      },
+    ]
+    expect(
+      autoscaleDomainFromSpans({
+        stats: computeSpanStats(spans)!,
+        quantile: 0.99,
+        zero: true,
+        spans,
+      }),
+    ).toEqual([5, 10])
   })
 
   it('a quantile of 1 does not clip', () => {

@@ -4,11 +4,10 @@
 // time before anyone writes the Slang.
 //
 // They write literal word offsets where production reads the generated offset
-// objects, and on node 24 that alone is worth 20-40% of a line packer's encode
-// (measured 2026-09-17: the 32-byte step packer took 225ms with literals and
-// 350ms with the generated offsets, byte-identical output). An encode delta
-// against a production arm mixes the record size with that, so price the
-// record's time with offsets written the same way on both sides.
+// objects, which alone is worth 20-40% of a line packer's encode in an
+// unbundled node run and nothing bundled and minified as shipped (2026-12-22).
+// An encode delta against a production arm mixes the record size with that, so
+// price the record's time with offsets written the same way on both sides.
 //
 // Row word: `row << 1 | side`, side 1 below the pivot. Every color a
 // production record carries is `table[row][side]` in the cases the bench

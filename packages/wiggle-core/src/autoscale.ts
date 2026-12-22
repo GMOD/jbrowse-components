@@ -1,5 +1,6 @@
 import { partitionPoint } from '@jbrowse/core/util/binarySearch'
 import {
+  MIN_DOMAIN_QUANTILE,
   fenceOutliers,
   quantileExtent,
 } from '@jbrowse/core/util/quantileExtent'
@@ -232,6 +233,47 @@ function visibleValues(
   return { values, count }
 }
 
+// Whether the quantile of the values on `extreme`'s side of 0 is at least half
+// of it, counted rather than selected, and without a branch on the value, which
+// signed scores mispredict.
+function quantileReachesHalf(
+  spans: ScoreSpan[],
+  end: 'low' | 'high',
+  extreme: number,
+  quantile: number,
+) {
+  const sign = Math.sign(extreme)
+  const size = Math.abs(extreme)
+  let count = 0
+  let underHalf = 0
+  for (const span of spans) {
+    const lane = span[end]
+    const { from, to } = visibleIndexRange(span)
+    for (let i = from; i < to; i++) {
+      if (spanOverlaps(span, i)) {
+        const v = lane[i]! * sign
+        const counts = Number(v > 0) * Number(v < Infinity)
+        count += counts
+        underHalf += counts * Number(2 * v < size)
+      }
+    }
+  }
+  return underHalf < Math.ceil(Math.max(MIN_DOMAIN_QUANTILE, quantile) * count)
+}
+
+// Whether the fence of an axis reaching 0 cuts neither end: it stands at twice
+// each side's quantile or past it.
+function fenceClears(
+  spans: ScoreSpan[],
+  { scoreMin, scoreMax }: ScoreStats,
+  quantile: number,
+) {
+  return (
+    (scoreMax <= 0 || quantileReachesHalf(spans, 'high', scoreMax, quantile)) &&
+    (scoreMin >= 0 || quantileReachesHalf(spans, 'low', scoreMin, quantile))
+  )
+}
+
 /**
  * #api
  * The domain the visible instances autoscale to: at a `quantile` of 1 their
@@ -252,7 +294,7 @@ export function autoscaleDomainFromSpans({
   zero: boolean
   spans: ScoreSpan[]
 }): [number, number] {
-  if (quantile >= 1) {
+  if (quantile >= 1 || (zero && fenceClears(spans, stats, quantile))) {
     return [stats.scoreMin, stats.scoreMax]
   }
   // With `zero`, an end whose values all lie across 0 fences at 0, and skips
