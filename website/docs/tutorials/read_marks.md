@@ -5,7 +5,7 @@ description:
   Declare a read's depth, insert size and mapping quality as the channels of a
   plot, with no variant caller in between, and scan a chromosome for a deletion
 guide_category: Tutorials
-tutorial_category: Grammar of graphics
+tutorial_category: Configuration & embedding
 ---
 
 A read pair that straddles a deletion maps with a long insert (the distance

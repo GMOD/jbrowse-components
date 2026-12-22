@@ -55,15 +55,12 @@ export const DEVELOPER_CATEGORIES = [
 // One category per page, not tags: these are section headings on one page, and
 // `## See also` already links the sibling in another section with the reason.
 // 'Cancer genomics' and 'Structural variation' stay apart because neither is a
-// subset of the other. 'Getting started' leads and 'genomes.jbrowse.org'
-// follows it, by a standing directive: the grant aim is JBrowse
-// running on other groups' websites, so installing and embedding it comes first,
-// even though the genomes.jbrowse.org pages need nothing installed. A section
-// too big to scan splits into TUTORIAL_SUBCATEGORIES rather than into more
-// top-level headings.
+// subset of the other. 'Getting started' leads, since the grant aim is JBrowse
+// running on other groups' websites. A heading names a task or a field, never a
+// website or a feature of ours. A section too big to scan splits into
+// TUTORIAL_SUBCATEGORIES rather than into more top-level headings.
 export const TUTORIAL_CATEGORIES = [
   'Getting started',
-  'genomes.jbrowse.org',
   'Synteny & comparative genomics',
   'Pangenomes',
   'Structural variation',
@@ -72,7 +69,6 @@ export const TUTORIAL_CATEGORIES = [
   'Epigenomics & single cell',
   'Transcriptomics & proteins',
   'Genes & annotation',
-  'Grammar of graphics',
   'Configuration & embedding',
   'Automation',
 ]
@@ -108,8 +104,6 @@ export const TUTORIAL_ORDER = [
   'cli_desktop',
   'genomes_basics',
   'genomes_synteny',
-  'genomes_proteins',
-  'repeatmasker_classes',
   'synteny_visualization',
   'allvsall_synteny',
   'hg002_haplotypes',
@@ -170,6 +164,7 @@ export const TUTORIAL_ORDER = [
   'alphagenome2_singlecell',
   'rnaseq',
   'dtu',
+  'genomes_proteins',
   'tp53_structures',
   'protein_variants_sickle_cell',
   'protein_variants_dog_myelopathy',
@@ -179,6 +174,7 @@ export const TUTORIAL_ORDER = [
   'gene_prediction_review',
   'protein_domains',
   'gene_density',
+  'repeatmasker_classes',
   'organelle_map',
   'prokka_genbank',
   'alu_age',

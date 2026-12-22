@@ -103,8 +103,10 @@ no em-dashes.
   step before produced; if the sections could be reordered without breaking, the
   page is a user guide. The line of work can follow a task (`display_settings`,
   `cli_desktop`) as well as a dataset.
-- Keep the preparation before the first figure (150 to 250 lines on most pages);
-  payoff-first was declined.
+- **The finished figure stands under the opening, above Prerequisites**, with its
+  live link, and the setup follows it. `check-tutorial-openings` holds a new page
+  to it and lists the pages still to convert.
+- **A new page names the page it replaces**, or the reader's task no page covers.
 - Use one dataset by default, and add a second only where the first raised the
   question the second answers.
 - A closing check against the raw data stays only as a JBrowse step a reader
@@ -127,15 +129,12 @@ no em-dashes.
   payoff of its own folds into the step that uses it.
 - Open each step with one full sentence of orientation that states its goal
   without arguing for it, then give the mechanics.
-- **The opening paragraph reads to someone who has never used JBrowse**: what
-  the page looks at and why, in the reader's terms, before any JBrowse noun or
-  display class name. It names the task and lists the loci.
-  `pangenome_hprc_haplotypes` is the page to copy.
-- Opening bullets (`check-tutorial-openings`) open with a verb saying what
-  JBrowse does; the biology goes in the lead-in, and a bullet names a step or a
-  locus, not a finding.
-- Cut content rather than compress it, but keep every route a reader can run on
-  their own data.
+- **The opening reads to someone who has never used JBrowse**: two or three
+  sentences on what the page looks at and why, in the reader's terms, before any
+  JBrowse noun, display class name or grammar-of-graphics term. A page has one
+  question and one main locus; a list of stages is optional.
+- Cut content rather than compress it. Each route a reader can run on their own
+  data lives on one page, and other pages link to it.
 - Say each thing once: prose adds what the caption or fence lacks, and a flag's
   explanation goes in the comment in its fence. A sentence naming another
   tutorial needs a step that uses it, or the link goes under See also.
@@ -150,6 +149,8 @@ no em-dashes.
 
 ### Commands
 
+- **Print a command only where no other tutorial teaches that route whole**;
+  otherwise link that tutorial.
 - **The command that produces the page's subject file goes in the prose**, in a
   form a reader runs on their own data: placeholder filenames, one command per
   fence, one line above it saying what it produces. Anything naming an
@@ -169,7 +170,7 @@ no em-dashes.
 
 ### Page structure
 
-- `## Prerequisites` comes under the opening paragraph, its install fence from a
+- `## Prerequisites` comes under the opening and its figure, its install fence from a
   `<!-- BEGIN GENERATED TUTORIAL_INSTALL tool,tool -->` marker pair
   (`website/scripts/api-docs/tutorialInstall.json`); `check-prereq-tools`
   holds each tool to a fence that runs it.

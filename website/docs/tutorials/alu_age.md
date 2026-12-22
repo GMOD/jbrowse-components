@@ -5,7 +5,7 @@ description:
   Declare a BED column as the height of a bar and another as its color, count
   features per bin zoomed out, and count a whole chromosome into a bigWig
 guide_category: Tutorials
-tutorial_category: Grammar of graphics
+tutorial_category: Genes & annotation
 ---
 
 RepeatMasker annotates Alu, a primate-specific repeat family, and its `milliDiv`

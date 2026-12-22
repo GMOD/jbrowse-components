@@ -146,11 +146,7 @@ export function demoSections(docs: DocEntry[], baseUrl: string) {
       }
     })
     .sort((a, b) => rank(a.key) - rank(b.key))
-  return [
-    ...TUTORIAL_CATEGORIES.filter(c => c !== 'genomes.jbrowse.org'),
-    TUTORIAL_FALLBACK,
-    'genomes.jbrowse.org',
-  ]
+  return [...TUTORIAL_CATEGORIES, TUTORIAL_FALLBACK]
     .map(category => ({
       category,
       demos: demos.filter(d => d.category === category),

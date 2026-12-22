@@ -6,7 +6,7 @@ description:
   a protein alignment as one linked JBrowse session, then launch the same views
   from a gene's right-click menu
 guide_category: Tutorials
-tutorial_category: genomes.jbrowse.org
+tutorial_category: Transcriptomics & proteins
 ---
 
 A missense variant changes one codon, and what it does depends on where that

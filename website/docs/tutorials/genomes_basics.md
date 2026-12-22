@@ -6,7 +6,7 @@ description:
   on hg38, from conservation at TP53 to filtering a variant catalog down to
   something readable
 guide_category: Tutorials
-tutorial_category: genomes.jbrowse.org
+tutorial_category: Getting started
 ---
 
 A genome browser lays a genome's sequence out as a horizontal coordinate axis

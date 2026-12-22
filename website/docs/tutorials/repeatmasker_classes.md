@@ -5,7 +5,7 @@ description:
   Split a hub's RepeatMasker track into a labelled row per repeat class, without
   preparing any data
 guide_category: Tutorials
-tutorial_category: genomes.jbrowse.org
+tutorial_category: Genes & annotation
 ---
 
 RepeatMasker annotates a genome's repeats and names each copy's class (SINE,

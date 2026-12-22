@@ -150,7 +150,7 @@ const VALIDATORS: Validator[] = [
     argv: web('check-page-endings.ts'),
   },
   {
-    name: 'tutorials open on a list of what the page does',
+    name: 'no new tutorial opens without its result',
     argv: web('check-tutorial-openings.ts'),
   },
   {

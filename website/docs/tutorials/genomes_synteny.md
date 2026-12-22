@@ -6,7 +6,7 @@ description:
   from one gene up to whole chromosomes, then stack many genomes as lanes under
   one reference
 guide_category: Tutorials
-tutorial_category: genomes.jbrowse.org
+tutorial_category: Synteny & comparative genomics
 ---
 
 Comparing two genomes starts from an alignment between them. UCSC publishes its
