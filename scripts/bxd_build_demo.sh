@@ -19,7 +19,8 @@
 # Requires: curl, jq (reshaping GeneNetwork's scan), python3 (the painting's
 #           run-length encoding), bgzip/tabix (htslib), sort, and node (JBrowse CLI,
 #           fetched via npx unless `jbrowse` is on PATH).
-# Usage:    bash scripts/bxd_build_demo.sh [outdir]
+# Usage:    GN_TOKEN=... bash scripts/bxd_build_demo.sh [outdir]
+#           GeneNetwork's API needs a token from https://auth.genenetwork.org/
 #
 set -euo pipefail
 
@@ -29,6 +30,11 @@ for tool in curl jq python3 bgzip tabix sort node; do
     exit 1
   }
 done
+
+if [ -z "${GN_TOKEN:-}" ]; then
+  echo "error: set GN_TOKEN to a GeneNetwork API token from https://auth.genenetwork.org/" >&2
+  exit 1
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # so the .py helpers resolve after cd
 
@@ -75,7 +81,7 @@ tabix -f -p bed "$APP"/bxd_painting.bed.gz
 # figure: there has to be a peak worth banding the painting underneath.
 GN='https://genenetwork.org/api/v_pre1/mapping?db=BXDPublish&method=gemma'
 scan() {  # <trait_id> <out_stem>
-  [ -f "$2.json" ] || curl -fsSL -o "$2.json" "$GN&trait_id=$1"
+  [ -f "$2.json" ] || curl -fsSL -H "Authorization: Bearer $GN_TOKEN" -o "$2.json" "$GN&trait_id=$1"
   {
     printf '#chrom\tstart\tend\tname\tscore\tstrand\tlod\n'
     jq -r '.[0][] | [ "chr" + (.chr|tostring), ((.Mb*1000000)|round),
@@ -92,7 +98,8 @@ scan 11280 bxd_gwas_coatcolor
 # One rows.groups entry per score, and a rows.color pairing each with its color.
 # GeneNetwork's 11280 scale: black 4, grey 3, brown 2, DBA/2's dilute brown 1.
 # A strain scored between two steps matches no entry and bands on its own.
-[ -f coat_color_values.json ] || curl -fsSL https://genenetwork.org/api/v_pre1/sample_data/BXDPublish/11280 -o coat_color_values.json
+[ -f coat_color_values.json ] || curl -fsSL -H "Authorization: Bearer $GN_TOKEN" \
+  https://genenetwork.org/api/v_pre1/sample_data/BXDPublish/11280 -o coat_color_values.json
 jq '{ "4": ["black", "rgb(30,30,30)"], "3": ["grey", "rgb(150,150,160)"],
       "2": ["brown", "rgb(130,80,40)"], "1": ["dilute brown", "rgb(210,175,130)"] } as $class
   | [ .[] | select((.sample_name | startswith("BXD")) and (.value | IN(1, 2, 3, 4))) ]

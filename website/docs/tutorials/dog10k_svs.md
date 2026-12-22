@@ -205,7 +205,7 @@ rename and recolor rows by hand.
       {
         "type": "LinearGenomeView",
         "assembly": "UU_Cfam_GSD_1.0",
-        "loc": "chr37:25,570,000-25,580,000",
+        "loc": "chr37:25,560,000-25,592,000",
         "tracks": [
           {
             "trackId": "dog10k_nhej1_svs",

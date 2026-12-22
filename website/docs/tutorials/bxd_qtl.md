@@ -47,11 +47,12 @@ npm install -g @jbrowse/cli@next
 BXD consensus genotypes and QTL scans from GeneNetwork
 ([Wang et al. 2016](https://doi.org/10.1038/ncomms10464)).
 
-The page's commands build local files from these. The Manhattan track reads the
-local file they write, and the painting and gene tracks read hosted copies. The
-[build script](#reproduce-it-end-to-end) fetches everything itself, or run the
-commands on files of your own. The painting script reads GeneNetwork's `.geno`
-format.
+The page's commands build local files from these, and the tracks read hosted
+copies of the results, so you can follow the page without running them.
+GeneNetwork's API answers only requests that carry a token, issued by its
+[auth server](https://auth.genenetwork.org/). The commands and the
+[build script](#reproduce-it-end-to-end) read it from `GN_TOKEN`. The painting
+script reads GeneNetwork's `.geno` format.
 
 | What it is                                                           | File                                                                                            |
 | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -200,7 +201,8 @@ score (log odds of linkage) and a p-value:
 
 ```bash
 GN='https://genenetwork.org/api/v_pre1/mapping?db=BXDPublish&method=gemma'
-curl -fsSL "$GN&trait_id=11280" -o coat_color.json   # 11280 = coat color
+# GN_TOKEN: your GeneNetwork token; trait 11280 is coat color
+curl -fsSL -H "Authorization: Bearer $GN_TOKEN" "$GN&trait_id=11280" -o coat_color.json
 
 {
   printf '#chrom\tstart\tend\tname\tscore\tstrand\tlod\n'
@@ -241,7 +243,7 @@ Manhattan score ([GWAS track guide](/docs/config_guides/gwas_track)):
   "assemblyNames": ["mm10"],
   "adapter": {
     "type": "GWASAdapter",
-    "uri": "bxd_gwas_coatcolor.tsv.gz",
+    "uri": "https://jbrowse.org/demos/bxd/bxd_gwas_coatcolor.tsv.gz",
     "scoreColumn": "lod"
   },
   "displayDefaults": {
@@ -266,7 +268,8 @@ coat color:
 <!-- from: scripts/bxd_build_demo.sh -->
 
 ```bash
-curl -fsSL https://genenetwork.org/api/v_pre1/sample_data/BXDPublish/11280 -o coat_color_values.json
+curl -fsSL -H "Authorization: Bearer $GN_TOKEN" \
+  https://genenetwork.org/api/v_pre1/sample_data/BXDPublish/11280 -o coat_color_values.json
 jq '{ "4": ["black", "rgb(30,30,30)"], "3": ["grey", "rgb(150,150,160)"],
       "2": ["brown", "rgb(130,80,40)"], "1": ["dilute brown", "rgb(210,175,130)"] } as $class
   | [ .[] | select((.sample_name | startswith("BXD")) and (.value | IN(1, 2, 3, 4))) ]
@@ -328,8 +331,8 @@ runs every step above. It:
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/bxd_build_demo.sh
-bash bxd_build_demo.sh            # builds ./bxd_demo/jbrowse2
-npx --yes serve bxd_demo/jbrowse2 # then open the printed URL
+GN_TOKEN=your-token bash bxd_build_demo.sh   # builds ./bxd_demo/jbrowse2
+npx --yes serve bxd_demo/jbrowse2            # then open the printed URL
 ```
 
 Any GeneNetwork trait id works in place of `11280` for the scan; the coat-color
