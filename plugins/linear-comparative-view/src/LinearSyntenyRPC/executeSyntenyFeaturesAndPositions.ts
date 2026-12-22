@@ -10,16 +10,15 @@ import { rpcResultWithArrayBuffers } from '@jbrowse/core/util/librpc'
 import {
   PRESET_ATTRIBUTES,
   buildBpRegionIndex,
-  clampBlockToRegions,
   createAttributeChannels,
   createBlockSideLanes,
   cumBpAtGenomicCoord,
   clipLargeBlockToWindow,
-  clipSyntenyFeature,
   cumBpInEntry,
   declaredAttributes,
   findRegionEntry,
   makeStringDict,
+  placeBlockInRegions,
   regionsCumBpSpan,
   writeFeatureChannels,
 } from '@jbrowse/synteny-core'
@@ -477,96 +476,25 @@ export async function executeSyntenyFeaturesAndPositions({
       windowSpan,
       spanRatio: CLIP_SPAN_RATIO,
     })
-    let fStart = clip?.start ?? start
-    let fEnd = clip?.end ?? end
-    let mStart = clip?.mateStart ?? mate.start
-    let mEnd = clip?.mateEnd ?? mate.end
-    let clippedCigar = clip?.cigar
-
-    // The displayed region each axis shows this block in, resolved once from the
-    // block's span; a block with none on an axis is marked on the other.
-    const e1 = findRegionEntry(
-      v1Index,
+    const placed = placeBlockInRegions({
+      ownIndex: v1Index,
+      mateIndex: v2Index,
       refName,
-      Math.min(fStart, fEnd),
-      Math.max(fStart, fEnd),
-    )
-    const e2 = findRegionEntry(
-      v2Index,
       mateRefName,
-      Math.min(mStart, mEnd),
-      Math.max(mStart, mEnd),
-    )
-    if (!e1 || !e2) {
-      markUnplaced(d, fStart, fEnd, mStart, mEnd)
-      continue
-    }
-
-    // Trim to the part both regions can show. `a` is the pair (f1s, mStart) and
-    // `b` the pair (f1e, mEnd), which is the corner pairing the ribbon draws.
-    const trim = clampBlockToRegions({
-      a1: strand === -1 ? fEnd : fStart,
-      b1: strand === -1 ? fStart : fEnd,
-      r1Start: e1.region.start,
-      r1End: e1.region.end,
-      a2: mStart,
-      b2: mEnd,
-      r2Start: e2.region.start,
-      r2End: e2.region.end,
+      start: clip?.start ?? start,
+      end: clip?.end ?? end,
+      mateStart: clip?.mateStart ?? mate.start,
+      mateEnd: clip?.mateEnd ?? mate.end,
+      strand,
+      getOps: () => clip?.cigar ?? parsedAlignment(),
     })
-    if (!trim) {
-      markUnplaced(d, fStart, fEnd, mStart, mEnd)
-      continue
-    }
-    if (trim.trimmed) {
-      const qLoRaw = Math.min(trim.a1, trim.b1)
-      const qHiRaw = Math.max(trim.a1, trim.b1)
-      // Snap the CIGAR window to integer bp before re-trimming — INWARD, so the
-      // block stays inside the region `clampBlockToRegions` just fitted it to.
-      // (`clipLargeBlockToWindow` snaps the same problem outward, because its
-      // window is a viewport bound rather than a containment one.)
-      //
-      // The trim is proportional, so `trim.a1`/`b1` carry a sub-bp fraction, and
-      // `clipSyntenyFeature` trims its boundary ops to exactly the window it is
-      // given. A fractional window therefore did two things at once: it packed
-      // the boundary op lengths through `(cHi - cLo) << 4`, which truncates, and
-      // it re-anchored the block at a fractional `start`. The block's declared
-      // span then disagreed with the span its own CIGAR walks — measured at
-      // 1.3bp on `100M10D100M10I100M` over a window of (1050.4, 1250.7), with
-      // the clipped `10D` packed as a ZERO-length op. Since the base trapezoid
-      // is drawn from the corners while the tiles are walked from the CIGAR,
-      // transparent-indels mode left that difference as an unpainted sliver at
-      // the trailing end, and at base-level zoom 1.3bp is tens of px.
-      const qLo = Math.ceil(qLoRaw)
-      const qHi = Math.floor(qHiRaw)
-      // Re-derive the trimmed span from the CIGAR where there is one: the walk
-      // follows the block's real indels, where the proportional trim can only
-      // assume the linear correspondence. Without a CIGAR (or when the walk
-      // keeps no op, or when snapping leaves no whole bp) the proportional
-      // endpoints stand and the block draws as base ribbon only, which is what
-      // an untrimmed no-CIGAR block does too.
-      const cig = clippedCigar ?? parsedAlignment()
-      const re =
-        cig && qHi > qLo
-          ? clipSyntenyFeature(cig, fStart, mStart, mEnd, strand, qLo, qHi)
-          : undefined
-      if (re) {
-        fStart = re.start
-        fEnd = re.end
-        mStart = re.mateStart
-        mEnd = re.mateEnd
-        clippedCigar = re.cigar
-      } else {
-        // The RAW proportional endpoints, not the snapped ones: this arm draws
-        // a base ribbon with no CIGAR, so there is no integer grid for it to sit
-        // off, and rounding would only shorten it.
-        fStart = qLoRaw
-        fEnd = qHiRaw
-        mStart = Math.min(trim.a2, trim.b2)
-        mEnd = Math.max(trim.a2, trim.b2)
-        clippedCigar = cig ? EMPTY_CIGAR : clippedCigar
-      }
-    }
+    const {
+      entries,
+      start: fStart,
+      end: fEnd,
+      mateStart: mStart,
+      mateEnd: mEnd,
+    } = placed
 
     // NOTHING HERE ALIGNS: the block keeps a span on the query axis and none at
     // all on the mate's, which is a ribbon collapsing to a vertex rather than a
@@ -589,12 +517,14 @@ export async function executeSyntenyFeaturesAndPositions({
     //
     // TESTED ON THE FINAL COORDINATES, because the clip runs TWICE and either
     // call can produce this: `clipLargeBlockToWindow` above re-anchors an
-    // oversized block to the viewport, and the trim just above re-anchors any
-    // block to what the two regions can show — a displayed region that is
-    // itself a slice inside the gap reaches the second without ever tripping
-    // the first's size gate. Guarding the first call alone left that door open.
+    // oversized block to the viewport, and `placeBlockInRegions` cuts any block
+    // to what the two regions can show — a displayed region that is itself a
+    // slice inside the gap reaches the second without ever tripping the first's
+    // size gate. Guarding the first call alone left that door open. And before
+    // `markUnplaced`, or a gap whose edge is off the target's regions is marked
+    // as a mate that does not exist.
     //
-    // Exactly one axis collapsed: `clampBlockToRegions` can collapse BOTH when
+    // Exactly one axis collapsed: `placeBlockInRegions` can collapse BOTH when
     // a block meets a region at a single point, which is a different (and
     // harmless) degeneracy this rule has no business claiming. The query axis
     // collapses the same way when `clipLargeBlockToWindow` meets an oversized
@@ -607,6 +537,12 @@ export async function executeSyntenyFeaturesAndPositions({
     if ((mStart === mEnd) !== (fStart === fEnd)) {
       continue
     }
+
+    if (!entries) {
+      markUnplaced(d, fStart, fEnd, mStart, mEnd)
+      continue
+    }
+    const { own: e1, mate: e2 } = entries
 
     const f1s = strand === -1 ? fEnd : fStart
     const f1e = strand === -1 ? fStart : fEnd
@@ -655,7 +591,8 @@ export async function executeSyntenyFeaturesAndPositions({
       cigarMode !== 'off' &&
       Math.max(widthPx0, widthPx1) >= MIN_CIGAR_PX_WIDTH
     parsedCigars.push(
-      clippedCigar ??
+      placed.ops ??
+        clip?.cigar ??
         (willNeedCigar ? parsedAlignment() : undefined) ??
         EMPTY_CIGAR,
     )

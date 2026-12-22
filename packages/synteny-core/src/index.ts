@@ -19,6 +19,8 @@ export {
   syntenyTypes,
 } from './syntenyTypes.ts'
 export { clampBlockToRegions } from './clampBlockToRegions.ts'
+export { placeBlockInRegions } from './placeBlockInRegions.ts'
+export type { PlacedBlock } from './placeBlockInRegions.ts'
 export {
   declaredAnchorColorOf,
   declaredLanes,

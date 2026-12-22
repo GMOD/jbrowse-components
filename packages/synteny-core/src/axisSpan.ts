@@ -33,7 +33,7 @@ export interface SpanAxis {
  * dotplot axes routinely carry — auto-diagonalize flips query regions on the
  * vertical axis.
  *
- * Both endpoints lie in one displayed region (`clampBlockToRegions` trimmed the
+ * Both endpoints lie in one displayed region (`placeBlockInRegions` cut the
  * block to one region entry), so the region comes off the span's MIDPOINT and
  * both coordinates are measured inside it. Resolved per endpoint, one sitting
  * exactly on a region's end fell into the next region at offset 0, and

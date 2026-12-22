@@ -61,6 +61,8 @@ function isMatchOp(op: number) {
   return ((1 << op) & MATCH_OPS) !== 0
 }
 
+const EVERYWHERE = { start: -Infinity, end: Infinity }
+
 export interface ClippedSyntenyFeature {
   start: number
   end: number
@@ -106,6 +108,11 @@ export interface ClippedSyntenyFeature {
 // every indel's query position within the window: the trimmed CIGAR is
 // reassembled in file order and re-walked forward by buildSyntenyGeometry, so a
 // deletion lands at its mirror-image position (wrong side of the ribbon).
+//
+// `mateWindow`, integer bp too, trims the target axis in the same walk: a match
+// keeps the query bp whose target lies in it, an insertion the part of its
+// target span that does. A deletion on the mate window's edge is dropped, since
+// the match it leads to is outside.
 export function clipSyntenyFeature(
   cigar: Uint32Array,
   start: number,
@@ -114,7 +121,10 @@ export function clipSyntenyFeature(
   strand: number,
   winStart: number,
   winEnd: number,
+  mateWindow = EVERYWHERE,
 ): ClippedSyntenyFeature | undefined {
+  const mateLo = mateWindow.start
+  const mateHi = mateWindow.end
   const revTarget = strand === -1 ? -1 : 1
   let bp1 = start
   let bp2 = strand === -1 ? mateEnd : mateStart
@@ -144,16 +154,26 @@ export function clipSyntenyFeature(
       if (qAdv > 0) {
         // Query-consuming op (match, run or D/N): trim to the window in query
         // space.
-        const cLo = Math.max(opQLo, winStart)
-        const cHi = Math.min(opQHi, winEnd)
-        if (cHi > cLo) {
+        let cLo = Math.max(opQLo, winStart)
+        let cHi = Math.min(opQHi, winEnd)
+        if (tAdv > 0) {
+          const perMate = len / tAdv
+          const toLo = (revTarget === 1 ? mateLo - bp2 : bp2 - mateHi) * perMate
+          const toHi = (revTarget === 1 ? mateHi - bp2 : bp2 - mateLo) * perMate
+          cLo = Math.max(cLo, bp1 + Math.ceil(toLo))
+          cHi = Math.min(cHi, bp1 + Math.floor(toHi))
+        }
+        if (cHi > cLo && (tAdv > 0 || (bp2 > mateLo && bp2 < mateHi))) {
           qLo = Math.min(qLo, cLo)
           qHi = Math.max(qHi, cHi)
           if (isRun) {
             const ratio = tAdv / len
             const keptOwn = cHi - cLo
-            const keptMate = Math.round(keptOwn * ratio)
             const tEntry = Math.round(bp2 + (cLo - bp1) * ratio * revTarget)
+            const keptMate = Math.min(
+              Math.round(keptOwn * ratio),
+              revTarget === 1 ? mateHi - tEntry : tEntry - mateLo,
+            )
             out.push((keptOwn << 4) | CIGAR_RUN, (keptMate << 4) | CIGAR_RUN)
             extendTarget(tEntry, tEntry + keptMate * revTarget)
           } else {
@@ -172,15 +192,19 @@ export function clipSyntenyFeature(
         }
       } else if (tAdv > 0) {
         // I (or a run with no query span): target-consuming gap at a single
-        // query position; keep it whole
-        if (isRun) {
-          out.push(packed, cigar[k]!)
-        } else {
-          out.push(packed)
+        // query position; keep what the mate window holds of it
+        const tFrom = Math.max(Math.min(bp2, bp2Next), mateLo)
+        const tTo = Math.min(Math.max(bp2, bp2Next), mateHi)
+        if (tTo > tFrom) {
+          if (isRun) {
+            out.push(packed, ((tTo - tFrom) << 4) | CIGAR_RUN)
+          } else {
+            out.push(((tTo - tFrom) << 4) | op)
+          }
+          qLo = Math.min(qLo, bp1)
+          qHi = Math.max(qHi, bp1)
+          extendTarget(tFrom, tTo)
         }
-        qLo = Math.min(qLo, bp1)
-        qHi = Math.max(qHi, bp1)
-        extendTarget(bp2, bp2Next)
       }
       // An op consuming NEITHER axis (H/S/P) is dropped rather than falling into
       // the arm above. It carries no coordinate on either axis, so keeping it
@@ -198,7 +222,7 @@ export function clipSyntenyFeature(
     // the one input that walks longest: a block lying entirely to the RIGHT of
     // the window never collects an op, so it read every op of a multi-megabyte
     // chain to conclude what the first op already said.
-    if (bp1 > winEnd) {
+    if (bp1 > winEnd || (revTarget === 1 ? bp2 > mateHi : bp2 < mateLo)) {
       break
     }
   }

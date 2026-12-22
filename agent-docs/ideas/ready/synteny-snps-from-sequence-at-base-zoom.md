@@ -17,4 +17,4 @@ none.
 - A mate assembly not loaded degrades to no SNPs.
 
 The fetch unit stays the whole alignment:
-[a-fine-pif-row-fetches-its-whole-cigar-for-any-window](../waiting-on-a-number/a-fine-pif-row-fetches-its-whole-cigar-for-any-window.md).
+[a-fine-pif-row-fetches-its-whole-cigar-for-any-window](../waiting-on-a-call/a-fine-pif-row-fetches-its-whole-cigar-for-any-window.md).

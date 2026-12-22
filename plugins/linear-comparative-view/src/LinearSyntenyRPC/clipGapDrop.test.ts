@@ -233,3 +233,64 @@ test('the same oversized block is kept where the clip finds alignment', async ()
   expect(value.mateStarts[0]).toBe(0)
   expect(value.mateEnds[0]).toBe(2000)
 })
+
+// Both rows narrowed to a slice, at a zoom where the block is under
+// `CLIP_SPAN_RATIO` x the window, so only the region cut places it.
+async function narrowed(
+  queryRegion: Region,
+  targetRegion: Region,
+  feature: Feature,
+) {
+  jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+    getFeaturesInMultipleRegionsArray: jest.fn(async () => [feature]),
+  } as never)
+  const { value } = await executeSyntenyFeaturesAndPositions({
+    pluginManager: {} as PluginManager,
+    sessionId: 't1',
+    adapterConfig: { type: 'PAFAdapter' },
+    queryView: {
+      bpPerPx: 10,
+      offsetPx: 0,
+      width: 800,
+      displayedRegions: [queryRegion],
+      fetchRegions: [queryRegion],
+    },
+    targetView: {
+      bpPerPx: 10,
+      offsetPx: 0,
+      displayedRegions: [targetRegion],
+      windowRegions: [targetRegion],
+    },
+  })
+  return value
+}
+
+test('a block over two narrowed rows draws where its CIGAR pairs them', async () => {
+  // q1:20000-30000 is t1:10000-20000; a straight line between the corners puts
+  // it at t1:14286-21429
+  const value = await narrowed(
+    region(QUERY_ASM, 'q1', 30000, 20000),
+    region(TARGET_ASM, 't1', 20000, 10000),
+    alignment({
+      id: 'mid',
+      start: 0,
+      end: 35000,
+      mateStart: 0,
+      mateEnd: 25000,
+      cigar: '1000M10000D24000M',
+    }),
+  )
+  expect(value.featureIds).toEqual(['mid'])
+  const { bp1, bp2, bp3, bp4 } = value.instanceData.featureCorners!
+  expect([bp1[0], bp2[0], bp4[0], bp3[0]]).toEqual([0, 10000, 0, 10000])
+})
+
+test('a gap whose edge is off the target row leaves no off-screen mark', async () => {
+  const value = await narrowed(
+    region(QUERY_ASM, 'q1', 21000, 20000),
+    region(TARGET_ASM, 't1', 2000, 1500),
+    alignment(GAP_BLOCK),
+  )
+  expect(value.featureIds).toEqual([])
+  expect(value.offscreenMates.starts).toHaveLength(0)
+})
