@@ -705,13 +705,14 @@ RefSeq Curated genes:
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="Measured Multiome ATAC per RNA label (top) above AlphaGenome 2's ATAC predicted from each label's cells (bottom), over CD8A and MS4A1. In both tracks the CD8 T and NK rows peak toward CD8A's 3' end (the left grey band). At the MS4A1 promoter (the right grey band) only the measured B row opens, while the prediction opens it in the CD8 T row too, and weakly in NK." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
+<Figure caption="Measured Multiome ATAC per RNA label (top) above AlphaGenome 2's ATAC predicted from each label's cells (bottom), over CD8A and MS4A1. Grey bands mark CD8A's 3' end and the MS4A1 promoter." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
 
-The measured NK peaks there are weak beside CD8 T, while the predicted NK row is
-the taller of the two. The predicted _CD8A_ promoter is open in every row, the
-myeloid rows included, where the measured myeloid rows are weaker. At the
-_MS4A1_ promoter the predicted CD8 T row peaks with the B row, and NK weakly;
-among the measured rows, only B peaks there.
+Toward the 3' end of _CD8A_ the measured CD8 T row is taller than NK, and the
+prediction reverses them: its CD8 T peaks are far below its NK peaks. The
+predicted _CD8A_ promoter is open in every row, the myeloid rows included, where
+the measured myeloid rows are weaker. At the _MS4A1_ promoter the prediction
+gives both T cell rows, NK and pDC a peak below B's; among the measured rows,
+only B peaks there.
 
 ## Check a label against its own cells
 
@@ -761,19 +762,38 @@ AAACAGCCAGGAACTG-1  CD14 Mono  1
 ```
 
 To band the same rows by cluster, choose **Group by → Cluster** in the track
-menu. The figure shows that as a separate track, "The same fragments, grouped by
-cluster", so both bandings are in view:
+menu. A label that covers two kinds of cell shows as clusters that disagree. The
+figure's last track, "T cell clusters, colored by a CD4 T panel with IL7R, TCF7
+and CCR7", shows such a label. It keeps only the T cell clusters and colors them
+as that panel labels them: clusters 5, 6 and 10 CD4 T (blue), cluster 4 CD8 T
+(green).
 
-<Figure caption="CD8A in the 10x PBMC Multiome: the measured ATAC per RNA label (top), the fragments behind it with a row per cell, banded by label (middle), and the same rows banded by cluster (bottom). Cluster 10, colored CD8 T, has the 3' fragments that clusters 5 and 6, colored CD4 T, mostly lack." src="/img/scatac/pbmc_multiome_fragments.png" />
+<Figure caption="CD8A in the 10x PBMC Multiome: measured ATAC per RNA label (top), its fragments with a row per cell, banded by label (middle), and the T cell clusters alone, blue for CD4 T and green for CD8 T under a panel with IL7R, TCF7 and CCR7 (bottom)." src="/img/scatac/pbmc_multiome_fragments.png" />
 
-A label that covers two kinds of cell shows as clusters that disagree. An
-earlier version of this page's marker panels called cluster 10 CD4 T, because
-its cells express _IL7R_, _TCF7_ and _CCR7_. Toward the 3' end of _CD8A_, 65% of
-them have a fragment, against 6% and 9% of the two CD4 T clusters: they are
-naive CD8 T cells, which express those genes too.
+A cell with no fragment in view has no row, so compare a band's height with its
+cluster's cell count, which the table gives:
 
-Read a band, not a row. One cell yields few fragments, so an empty stretch does
-not mean closed chromatin, and a cell with no fragment in view has no row.
+```bash
+curl -s https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/cells.tsv |
+  cut -f2,3 | grep ' T' | sort | uniq -c
+```
+
+```text output
+    377 CD4 T	5
+    455 CD4 T	6
+    327 CD8 T	10
+    179 CD8 T	4
+```
+
+Cluster 10 has fewer cells than cluster 5 or 6 but far more rows. Most of its
+cells have a fragment toward the 3' end of _CD8A_ (chr2:86,785,500-86,792,000),
+as cluster 4's do, while few of all the cells in clusters 5 and 6 have one.
+Cluster 10 is naive CD8 T cells, which express _IL7R_, _TCF7_ and _CCR7_ as
+naive CD4 T cells do. The build script's CD4 T panel leaves those genes out, so
+the table and the tracks above label cluster 10 CD8 T.
+
+One cell yields few fragments, so an empty stretch of a row does not mean closed
+chromatin.
 
 ## Load a plain list of BigWigs as one track
 
@@ -874,6 +894,8 @@ tracks of [](/docs/tutorials/alphagenome2_singlecell), it:
 - counts each label's Tn5 cuts per cell over the same windows from the same
   barcodes' fragments, read by region and never downloaded
 - writes both sets as tracks with the same rows, colors and groups
+- writes the labeled cells' fragments over those windows as a BED, and each
+  cell's label and cluster as a table
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_alphagenome2_singlecell.sh

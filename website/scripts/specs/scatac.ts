@@ -8,17 +8,9 @@ const PREDICTED = 'pbmc_multiome_scatac_predicted'
 
 const DEMO_DIR = 'https://jbrowse.org/demos/alphagenome2_singlecell'
 const DEMO = `${DEMO_DIR}/config.json`
-// LINEAGE in scripts/pbmc_marker_labels.py, as the demo config colors it
-const LABELS = [
-  ['CD4 T', '#1f77b4'],
-  ['CD8 T', '#279e68'],
-  ['NK', '#d62728'],
-  ['B', '#ff7f0e'],
-  ['CD14 Mono', '#8c564b'],
-  ['CD16 Mono', '#e377c2'],
-  ['cDC', '#9467bd'],
-  ['pDC', '#17becf'],
-]
+// The CD4 T and CD8 T colors of LINEAGE in scripts/pbmc_marker_labels.py
+const CD4_T = '#1f77b4'
+const CD8_T = '#279e68'
 
 const atacCallout = (
   trackId: string,
@@ -169,16 +161,18 @@ export const scatacSpecs: ScreenshotSpec[] = [
         PREDICTED,
         'CD8 T',
         'chr11:60,455,700',
-        'predicted: CD8 T too',
+        'predicted: T, NK and pDC too',
         200,
         0,
       ),
     ],
   },
   // The fragments behind the measured rows above, a row per cell, banded by RNA
-  // label and then by cluster. Cluster 10 is the naive CD8 T cells an earlier
-  // CD4 T panel took. The second copy is a session track, since a track shows
-  // once in a view.
+  // label, then the T cell clusters in the colors a CD4 T panel with IL7R, TCF7
+  // and CCR7 gives them: it takes cluster 10, naive CD8 T cells, for CD4 T.
+  // Cells with a fragment in chr2:86,785,500-86,792,000: 211 of cluster 10's
+  // 327, 106 of 4's 179, 24 of 5's 377, 40 of 6's 455. The second copy is a
+  // session track, since a track shows once in a view.
   {
     mode: 'url',
     name: 'scatac/pbmc_multiome_fragments',
@@ -187,7 +181,7 @@ export const scatacSpecs: ScreenshotSpec[] = [
         {
           type: 'FeatureTrack',
           trackId: 'pbmc_multiome_fragments_by_cluster',
-          name: 'The same fragments, grouped by cluster',
+          name: 'T cell clusters, colored by a CD4 T panel with IL7R, TCF7 and CCR7',
           assemblyNames: ['hg38'],
           adapter: {
             type: 'BedTabixAdapter',
@@ -199,15 +193,17 @@ export const scatacSpecs: ScreenshotSpec[] = [
               type: 'LinearMultiRowFeatureDisplay',
               displayId: 'pbmc_multiome_fragments_by_cluster-display',
               height: 400,
-              // the T cell clusters first, 10 between CD4 T's and the other CD8 T
               facet: { field: 'cluster', sort: ['5', '6', '10', '4'] },
+              // the key lists the filtered-out clusters too
+              legend: { show: false },
               rows: {
                 field: 'barcode',
+                filter: [{ field: 'cluster', oneOf: ['5', '6', '10', '4'] }],
                 color: {
-                  field: 'cell_type',
+                  field: 'cluster',
                   scale: {
-                    domain: LABELS.map(([label]) => label),
-                    range: LABELS.map(([, color]) => color),
+                    domain: ['5', '6', '10', '4'],
+                    range: [CD4_T, CD4_T, CD4_T, CD8_T],
                   },
                 },
                 axis: { labels: false },
