@@ -359,7 +359,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/genomes_proteins/
 
 ## Synteny on genomes.jbrowse.org
 
-Open a UCSC liftOver track in a linear genome view and launch a synteny view from it
+Launch synteny views from the UCSC liftOver tracks on genomes.jbrowse.org, from one gene up to whole chromosomes, then stack many genomes as lanes under one reference
 
 Page: https://jbrowse.org/jb2/docs/tutorials/genomes_synteny/
 

@@ -9,7 +9,7 @@ Auto-generated from the config schema in the source. See the [config guide](/doc
 
 The MAF display's `encoding.color`: what fills each species row's aligned
 cells, as alignments' `encoding.color` fills its reads. Unset, the theme's
-match tone fills them, and the X-Y plot's bars take its one bar color.
+match tone fills them, and the identity bar plot's bars take its one bar color.
 `value` is a constant fill. `identity` paints the mean identity to the
 reference along a ramp, from `scale.domainMin` 0 to `scale.domainMax` 1
 along the `redgreyblue` scheme, as every display's identity does.
@@ -59,7 +59,7 @@ A setting written to it replaces it whole: a member left out returns to its defa
 <!-- prettier-ignore -->
 | Slot | Description |
 | --- | --- |
-| <span id="slot-value">**value**</span><br>[`maybeColor`](/docs/config_guides/slot_types#the-maybe-types) | The fill of every aligned cell, and of the X-Y plot's bars, while no field paints. |
+| <span id="slot-value">**value**</span><br>[`maybeColor`](/docs/config_guides/slot_types#the-maybe-types) | The fill of every aligned cell, and of the identity bar plot's bars, while no field paints. |
 | <span id="slot-field">**field**</span><br>[`maybeStringEnum`](/docs/config_guides/slot_types#the-maybe-types) ('identity', 'refNameRank') | field the aligned cells are filled by: identity or refNameRank; unset, the constant |
 | <span id="slot-scale">**scale**</span><br>[MafColorScale sub-schema](#slot-scalescheme) | How the field's values map to colors, Vega-Lite's scale object. Each field has one scale type, so the object names none. |
 | <span id="slot-scalescheme">**scale.scheme**</span><br>[`maybeStringEnum`](/docs/config_guides/slot_types#the-maybe-types) ('viridis', 'magma', 'inferno', 'cividis', 'juicebox', 'fall', 'reds', 'blues', 'redblue', 'purpleorange', 'redgreyblue', 'redyellowblue') | the named ramp identity runs along; unset is redgreyblue, and range's colors, where it lists any, win over it |

@@ -84,6 +84,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-loadingassembly">**loadingAssembly**</span><br><code><a href="../assembly">Assembly</a> &#124; undefined</code> | The assembly whose load the spinner is waiting on. Delegated to the first sub-view that hasn't initialized, since each LGV already resolves this for itself; before the sub-views exist, `init` is what names them. |
 | <span id="getter-loading">**loading**</span><br><code>ViewLoading &#124; undefined</code> | The loading screen's text while `showLoading`, taken from the assembly being waited on; undefined otherwise. |
 | <span id="getter-showimportform">**showImportForm**</span><br><code>boolean</code> | A failed assembly counts: the views it left behind never initialize, so there is nothing to show and no second attempt coming in this session. The form — which reports `error` in its banner — is then the only way forward, matching LGV/synteny/dotplot/circular rather than spinning on a `showLoading` that can never resolve. |
+| <span id="getter-assemblynames">**assemblyNames**</span><br><code>string[]</code> | the assemblies the rows show, once each |
 | <span id="getter-assemblies">**assemblies**</span><br><code>(<a href="../assembly">Assembly</a> &#124; undefined)[]</code> | One assembly per row, index-aligned with `views`.<br><br>Per row and not one for the view, because the rows are independently assembly-picked (the import form has an assembly selector per row, and `init` holds one per entry). Resolving every row's refNames through row 0's assembly is right only while they all name the same one: on a genuinely cross-assembly view the strict resolver returns `undefined` for every contig belonging to any other row, so the overlay would draw no connectors at all.<br><br>A row whose assembly has not loaded is `undefined` rather than a hole, so a level index stays a level index; its features drop, as they do for any unresolvable refName. |
 | <span id="getter-matchedtracks">**matchedTracks**</span><br><code>OverlayTrack[]</code> | The tracks open in every row, in the first row's order |
 | <span id="getter-overlaytracks">**overlayTracks**</span><br><code>OverlayTrack[]</code> | The matched tracks the overlay draws for — alignments and variants. |
@@ -132,6 +133,7 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-rendersdisplays">[`rend
 | <span id="action-squareview">**squareView**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-setlaunch">**setLaunch**</span><br><code>(launch?: LaunchInput&lt;BreakpointSplitViewCommands&gt;) =&gt; void</code> |  |
 | <span id="action-setviews">**setViews**</span><br><code>(viewInits: LinearGenomeViewPanelInit[]) =&gt; void</code> |  |
+| <span id="action-clearview">**clearView**</span><br><code>() =&gt; void</code> | Back to the import form |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>4 inherited actions from one model</summary>

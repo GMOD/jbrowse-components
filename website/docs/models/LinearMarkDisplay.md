@@ -40,9 +40,9 @@ From [BaseDisplay](../basedisplay): <span id="property-id">[`id`](../basedisplay
 | --- | --- |
 | <span id="volatile-sourcelisting">**sourceListing**</span><br><code>AdapterRead&lt;RowSourceListing &#124; null&gt; &#124; undefined</code> | The latest `MarkGetRowSources` answer, stamped with the adapter config it answers; null where the adapter lists none or the read failed. |
 | <span id="volatile-sourcelistingerror">**sourceListingError**</span><br><code>string &#124; undefined</code> | Why the `sourceListing` read failed, beside it. |
+| <span id="volatile-plotdefaultchecked">**plotDefaultChecked**</span><br><code>boolean</code> | Whether the default plot rule has had its turn, so a track left with no marks is one the reader emptied rather than one still scanning. |
 | <span id="volatile-plotfields">**plotFields**</span><br><code>PlotFields &#124; undefined</code> |  |
 | <span id="volatile-plotfieldserror">**plotFieldsError**</span><br><code>unknown</code> |  |
-| <span id="volatile-plotdefaultchecked">**plotDefaultChecked**</span><br><code>boolean</code> |  |
 | <span id="volatile-plotfieldspromise">**plotFieldsPromise**</span><br><code>Promise&lt;PlotFields&gt; &#124; undefined</code> |  |
 | <span id="volatile-plotscanned">**plotScanned**</span><br><code>Region[]</code> |  |
 | <span id="volatile-detailsrotation">**detailsRotation**</span><br><code>{ begin(): ActiveFetch; cancel: () =&gt; void; dispose(): void; }</code> |  |
@@ -123,6 +123,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-drawnrowstep">**drawnRowStep**</span><br><code>RowStep</code> | The `rows.step` the drawn rows take: `rows.step` while the display draws rows, else fit, since a facet's bands have no scroll to reach past the plot's foot. |
 | <span id="getter-splitfield">**splitField**</span><br><code>string &#124; undefined</code> | The field the worker splits the features on: the facet's, else the rows'. One split serves both, so `rows` sends it as `facet`. |
 | <span id="getter-drawingmarkindices">**drawingMarkIndices**</span><br><code>number[]</code> | Every mark drawing at this zoom, in list order: what folds into the y domain and what the plot's inset and row count are read from. |
+| <span id="getter-hasvalueaxis">**hasValueAxis**</span><br><code>boolean</code> | Whether a mark plots a value, so the display has a y-axis to set or to share. |
 | <span id="getter-prefersoffset">**prefersOffset**</span><br><code>boolean</code> | Rows, the facet's section chips, or a shown y-axis with a mark standing on it; marks at no value never draw an axis. |
 | <span id="getter-featurepayloads">**featurePayloads**</span><br><code>ReadonlyMap&lt;number, MarkRegionData&gt;</code> | The layers as they came back, keyed by displayedRegionIndex: the foundation's per-region store. |
 | <span id="getter-adapterlisting">**adapterListing**</span><br><code>RowSourceListing &#124; undefined</code> | The adapter's row listing for the current adapter config, until which it is undefined, as for an adapter that lists none. |

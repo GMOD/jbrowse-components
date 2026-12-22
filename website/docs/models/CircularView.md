@@ -59,7 +59,7 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-hidetrackselectorbutton">**hideTrackSelectorButton**</span><br><code>boolean</code> · default <code>false</code> | chrome switch, for an embed that drives the view itself |
 | <span id="property-disableimportform">**disableImportForm**</span><br><code>boolean</code> · default <code>false</code> | never show the import form, even on an error, for an embed that picks the assembly itself (the SV inspector) |
 | <span id="property-legend">**legend**</span><br><code><a href="../../config/hiddenlegend">HiddenLegendConfig</a></code> · default <code>{}</code> | the key naming each track's ring, chords or ribbons in the corner, a [](/docs/config/hiddenlegend) object: `{ show: true }` draws it |
-| <span id="property-height">**height**</span><br><code>number</code> · default <code>400</code> | the view's height in px, which sizes the fitted circle. Left at its default in a multi-view session, the view opens square to its width |
+| <span id="property-height">**height**</span><br><code>number</code> · default <code>400</code> | the figure's height in px, which sizes the fitted circle; the strip of controls above it is not counted. Left at its default in a multi-view session, the view opens square to its width |
 | <span id="property-displayedregions">**displayedRegions**</span><br><code>Region[]</code> · default <code>[]</code> | the regions the circle lays out, one arc each, in this order. `regions` names the same thing by refName and is the shorter form. |
 | <span id="property-minimumradiuspx">**minimumRadiusPx**</span><br><code>number</code> · default <code>25</code> | how far out the circle may zoom, as the smallest radius it shrinks to; it caps bpPerPx |
 | <span id="property-spacingpx">**spacingPx**</span><br><code>number</code> · default <code>10</code> | the gap drawn between adjacent chromosome arcs |
@@ -119,6 +119,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | Member | Description |
 | --- | --- |
 | <span id="getter-showlegend">**showLegend**</span><br><code>boolean</code> | `legend.show`: whether the key draws |
+| <span id="getter-controlsheight">**controlsHeight**</span><br><code>number</code> | the strip of controls above the figure, which `height` leaves out |
 | <span id="getter-owntracks">**ownTracks**</span><br><code>TrackModelOf&lt;DisplayModel&gt;[]</code> | the tracks this view holds itself, for the census |
 | <span id="getter-width">**width**</span><br><code>number</code> |  |
 | <span id="getter-circleregions">**circleRegions**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(Region &#124; { circular: boolean; assemblyName: string; … })[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(Region &#124; { circular: boolean; assemblyName: string; refName: string; start: number; end: number; reversed?: boolean; })[]</code></pre></dialog></span> | `displayedRegions`, each marked `circular` where it is a whole sequence its assembly lists in `circularRefNames` |
@@ -209,7 +210,8 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-rendersdisplays">[`rend
 | <span id="method-lineartracksfor">**linearTracksFor**</span><br><code>(assemblyName: string) =&gt; TrackInit[]</code> | the tracks a linear view of one genome on this circle opens with: each track on that genome but the synteny tracks, a ring as its display and a chord track as the linear view's own |
 | <span id="method-tracksmenuitem">**tracksMenuItem**</span><br><code>() =&gt; MenuItem</code> | each track's own menu, which on a linear view hangs off its label and on the circle has nowhere else to go |
 | <span id="method-legendspecin">**legendSpecIn**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(palette?, undrawnIds?) =&gt; LegendSpec</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(palette?: JBrowsePalette, undrawnIds?: readonly string[]) =&gt; LegendSpec</code></pre></dialog></span> | `legendSpec` in another theme, the SVG export's, without the tracks whose displays the export left out |
-| <span id="method-menuitems">**menuItems**</span><br><code>() =&gt; MenuItem[]</code> | return the view menu items |
+| <span id="method-legendsectionsin">**legendSectionsIn**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(palette?, undrawnIds?) =&gt; LegendSection[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(palette?: JBrowsePalette, undrawnIds?: readonly string[]) =&gt; LegendSection[]</code></pre></dialog></span> | every section `legendSpecIn` draws, the ones the reader closed included |
+| <span id="method-menuitems">**menuItems**</span><br><code>() =&gt; MenuItem[]</code> | return the view menu items, none while the import form shows |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>8 inherited methods from 4 models</summary>

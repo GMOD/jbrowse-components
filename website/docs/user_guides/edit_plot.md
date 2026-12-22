@@ -30,12 +30,12 @@ display:
 | Alignments display (`LinearAlignmentsDisplay`)       | `unit`, `filter`, `facet`, `sort`, `encoding`, `legend`, `coverage`, `pileup`, `readConnections`, `junctions` |
 | Chord synteny display (`ChordSyntenyDisplay`)        | `mark`                                                                                                        |
 | Chord variant display (`ChordVariantDisplay`)        | `mark`, `encoding`                                                                                            |
+| Custom marks display (`LinearMarkDisplay`)           | `marks`, `transform`, `facet`, `rows`, `encoding`, `origin`, `legend`, `filter`                               |
 | Feature display (`LinearBasicDisplay`)               | `filter`, `legend`, `encoding`, `mark`, `facet`, `labels`                                                     |
 | Hi-C contact matrix display (`LinearHicDisplay`)     | `encoding`, `legend`, `filter`                                                                                |
 | LD heatmap display (`LDTrackDisplay`)                | `connectors`, `encoding`, `legend`, `labels`                                                                  |
 | MAF display (`LinearMafDisplay`)                     | `encoding`, `rows`, `legend`, `coverage`, `alignments`, `conservation`                                        |
 | Manhattan plot display (`LinearManhattanDisplay`)    | `marks`, `transform`, `facet`, `rows`, `encoding`, `origin`, `legend`, `filter`                               |
-| Custom marks display (`LinearMarkDisplay`)           | `marks`, `transform`, `facet`, `rows`, `encoding`, `origin`, `legend`, `filter`                               |
 | Multi-row display (`LinearMultiRowFeatureDisplay`)   | `marks`, `transform`, `facet`, `rows`, `encoding`, `origin`, `legend`, `filter`                               |
 | Multi-way synteny display (`MultiWaySyntenyDisplay`) | `encoding`, `rows`, `ribbons`, `legend`, `labels`, `laneTracks`                                               |
 | Synteny alignments display (`LGVSyntenyDisplay`)     | `unit`, `filter`, `facet`, `sort`, `encoding`, `legend`, `coverage`, `pileup`, `readConnections`              |

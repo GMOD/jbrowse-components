@@ -54,6 +54,7 @@ From [BaseViewModel](../baseviewmodel): <span id="property-id">[`id`](../basevie
 | Member | Description |
 | --- | --- |
 | <span id="volatile-width">**width**</span><br><code>number</code> |  |
+| <span id="volatile-shownfile">**shownFile**</span><br><code>FileLocation &#124; undefined</code> | the file the sheet's rows were read from |
 | <span id="volatile-rowstrackid">**rowsTrackId**</span><br><code>string</code> | the trackId a selected row is tagged with: the track drawing these rows when one does (the SV inspector's chord track), else this view's id, which no track shares |
 
 <details class="inherited-members" data-pagefind-ignore>
@@ -70,6 +71,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | --- | --- |
 | <span id="getter-pendinglaunch">**pendingLaunch**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>LaunchInput&lt;SpreadsheetViewCommands &amp; {…}&gt; &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>LaunchInput&lt;SpreadsheetViewCommands &amp; { unknown?: Record&lt;string, unknown&gt;; malformed?: Record&lt;string, unknown&gt;; legacyInit?: boolean; }&gt; &#124; undefined</code></pre></dialog></span> | the launch keys still waiting to be applied |
 | <span id="getter-showloading">**showLoading**</span><br><code>boolean</code> | true while the file loads, which `ViewContainer` publishes as `data-view-phase`; the import form stays on screen under a spinner |
+| <span id="getter-filename">**fileName**</span><br><code>string &#124; undefined</code> | the name of the file the rows came from, or of the one loading while there are none, which titles the view |
 | <span id="getter-drilldowntrackids">**drilldownTrackIds**</span><br><code>string[]</code> | every track a row's drill-down opens with, the loaded file's own first |
 
 <details class="inherited-members" data-pagefind-ignore>
@@ -93,7 +95,7 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-rendersdisplays">[`rend
 | --- | --- |
 | <span id="action-setheight">**setHeight**</span><br><code>(newHeight: number) =&gt; number</code> |  |
 | <span id="action-resizeheight">**resizeHeight**</span><br><code>(distance: number) =&gt; number</code> | returns the distance applied, which minHeight can cut short |
-| <span id="action-displayspreadsheet">**displaySpreadsheet**</span><br><code>(spreadsheet?: SpreadsheetSnapshot) =&gt; void</code> | show a parsed sheet. One with the same columns as the sheet it replaces, as a reloaded session's re-fetch is, keeps that sheet's column visibility, filters, search and sort |
+| <span id="action-displayspreadsheet">**displaySpreadsheet**</span><br><code>(spreadsheet?: SpreadsheetSnapshot, file?: FileLocation) =&gt; void</code> | show a parsed sheet. One with the same columns as the sheet it replaces, as a reloaded session's re-fetch is, keeps that sheet's column visibility, filters, search and sort. `file` is where its rows came from |
 | <span id="action-setlaunch">**setLaunch**</span><br><code>(launch?: LaunchInput&lt;SpreadsheetViewCommands&gt;) =&gt; void</code> |  |
 | <span id="action-seterror">**setError**</span><br><code>(error: unknown) =&gt; void</code> | a failed launch's error, shown in the import form's banner |
 | <span id="action-setdrilldowntracks">**setDrilldownTracks**</span><br><code>(trackIds: string[]) =&gt; void</code> |  |

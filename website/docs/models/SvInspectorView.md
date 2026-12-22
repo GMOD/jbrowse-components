@@ -68,6 +68,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-width">[`width`](../b
 | <span id="getter-pendinglaunch">**pendingLaunch**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>LaunchInput&lt;SvInspectorViewCommands &amp; {…}&gt; &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>LaunchInput&lt;SvInspectorViewCommands &amp; { unknown?: Record&lt;string, unknown&gt;; malformed?: Record&lt;string, unknown&gt;; legacyInit?: boolean; }&gt; &#124; undefined</code></pre></dialog></span> |  |
 | <span id="getter-currentassembly">**currentAssembly**</span><br><code><a href="../assembly">Assembly</a> &#124; undefined</code> |  |
 | <span id="getter-assemblyname">**assemblyName**</span><br><code>string &#124; undefined</code> |  |
+| <span id="getter-filename">**fileName**</span><br><code>string &#124; undefined</code> | the sheet's file, which titles the view |
 | <span id="getter-showcircularview">**showCircularView**</span><br><code>boolean</code> | false while the sheet shows its import form |
 | <span id="getter-showloading">**showLoading**</span><br><code>boolean</code> | both halves' loading state; the circle counts only while shown |
 | <span id="getter-ownviews">**ownViews**</span><br><code>(<a href="../spreadsheetview">SpreadsheetView</a> &#124; <a href="../circularview">CircularView</a>)[]</code> | an unshown circle never initializes, so it would read as loading forever |
@@ -99,7 +100,7 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-rendersdisplays">[`rend
 | Member | Description |
 | --- | --- |
 | <span id="method-menuitems">**menuItems**</span><br><code>() =&gt; MenuItem[]</code> | the sheet's own items |
-| <span id="method-circularviewmenuitems">**circularViewMenuItems**</span><br><code>() =&gt; MenuItem[]</code> | the circular pane's own menu: the inspector's setting for it, then the circular view's items |
+| <span id="method-circularviewmenuitems">**circularViewMenuItems**</span><br><code>() =&gt; MenuItem[]</code> | the circular pane's own menu: the inspector's setting for it, then the circular view's items, without Show legend while the inspector's own legend names every color the circle paints |
 
 ## Actions
 

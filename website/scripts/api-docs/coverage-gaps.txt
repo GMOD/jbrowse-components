@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1217)
+# model members with no description (1214)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -357,7 +357,6 @@ DotplotView.hasSomethingToShow
 DotplotView.hideTrack
 DotplotView.initializeDisplayedRegions
 DotplotView.initialized
-DotplotView.menuItems
 DotplotView.setAssemblyNames
 DotplotView.setAxisFontFamily
 DotplotView.setAxisGrid
@@ -684,7 +683,6 @@ LinearGenomeView.coarseTotalBp
 LinearGenomeView.coarseTotalBpDisplayStr
 LinearGenomeView.displayedRegionsTotalPx
 LinearGenomeView.draggingTrackId
-LinearGenomeView.effectiveTotalBp
 LinearGenomeView.effectiveTotalBpDisplayStr
 LinearGenomeView.error
 LinearGenomeView.fitBpPerPx
@@ -801,7 +799,6 @@ LinearMarkDisplay.contextMenuItems
 LinearMarkDisplay.detailsRotation
 LinearMarkDisplay.domain
 LinearMarkDisplay.origin
-LinearMarkDisplay.plotDefaultChecked
 LinearMarkDisplay.plotFields
 LinearMarkDisplay.plotFieldsError
 LinearMarkDisplay.plotFieldsPromise
