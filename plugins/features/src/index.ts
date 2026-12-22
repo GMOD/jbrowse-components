@@ -129,16 +129,13 @@ export { RECT_FLAG_INSET } from './LinearBasicDisplay/passes/shaders/rectInstanc
 export {
   featureType,
   getSubfeatures,
-  isCDS,
-  isExon,
   isUTR,
 } from './RenderFeatureDataRPC/util.ts'
 export { geneTypeTest } from './RenderFeatureDataRPC/featureAdmission.ts'
-export { impliedUTRs } from './RenderFeatureDataRPC/impliedUTRs.ts'
+export { getSubparts } from './RenderFeatureDataRPC/filterSubparts.ts'
 export { representativeIsoform } from './RenderFeatureDataRPC/glyphs/subfeatures.ts'
 export type { IsoformSettings } from './RenderFeatureDataRPC/glyphs/subfeatures.ts'
-export type { ImpliedUTR } from './RenderFeatureDataRPC/impliedUTRs.ts'
-export { mergeSpans } from './shared/mergeSpans.ts'
+export { mergeSpans, subtractSpans } from './shared/mergeSpans.ts'
 export type { Span as GlyphSpan } from './shared/mergeSpans.ts'
 
 // The feature glyph pipeline's front half as a pure function, for a display

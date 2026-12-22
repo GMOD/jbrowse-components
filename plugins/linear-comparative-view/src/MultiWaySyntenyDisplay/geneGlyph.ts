@@ -9,14 +9,13 @@ import {
   featureType,
   geneTypeTest,
   getSubfeatures,
-  impliedUTRs,
-  isCDS,
-  isExon,
+  getSubparts,
   isUTR,
   GENE_GLYPH_DEFAULTS,
   GENE_LIKE_FIELD,
   mergeSpans,
   representativeIsoform,
+  subtractSpans,
 } from '@jbrowse/plugin-features'
 
 import type { Span } from './layoutMultiWay.ts'
@@ -148,33 +147,10 @@ export function annotatedSpans(annotated: Span[]) {
   }
 }
 
-function subtractIntervals(
-  base: readonly (readonly [number, number])[],
-  cut: readonly (readonly [number, number])[],
-) {
-  const out: [number, number][] = []
-  for (const [start, end] of base) {
-    let cursor = start
-    for (const [cutStart, cutEnd] of cut) {
-      if (cutEnd <= cursor || cutStart >= end) {
-        continue
-      }
-      if (cutStart > cursor) {
-        out.push([cursor, cutStart])
-      }
-      cursor = Math.max(cursor, cutEnd)
-    }
-    if (cursor < end) {
-      out.push([cursor, end])
-    }
-  }
-  return out
-}
-
 export interface GeneGlyphShape {
   // the representative isoform, or the gene where no child is a transcript
   transcript: Feature
-  // merged CDS, else merged exons, else the transcript's whole span
+  // the boxes `getSubparts` names, merged, else the transcript's whole span
   full: [number, number][]
   thin: [number, number][]
 }
@@ -188,28 +164,12 @@ export function geneGlyphShape(
   isoforms: IsoformSettings = DEFAULT_ISOFORM_SETTINGS,
 ): GeneGlyphShape {
   const transcript = representativeIsoform(feature, isoforms) ?? feature
-  const subs = getSubfeatures(transcript)
-  const cds = subs.filter(isCDS).map(spanOf)
-  if (cds.length) {
-    return {
-      transcript,
-      full: mergeSpans(cds),
-      thin: mergeSpans([
-        ...subs.filter(isUTR).map(spanOf),
-        ...impliedUTRs(transcript, subs).map(
-          u => [u.start, u.end] as GlyphSpan,
-        ),
-      ]),
-    }
-  }
-  const exons = subs.filter(isExon)
-  const parts = mergeSpans(
-    (exons.length ? exons : subs.filter(isUTR)).map(spanOf),
-  )
+  const parts = getSubparts(transcript)
+  const boxes = parts.filter(part => !isUTR(part))
   return {
     transcript,
-    full: parts.length ? parts : [spanOf(transcript)],
-    thin: [],
+    full: mergeSpans((parts.length > 0 ? boxes : [transcript]).map(spanOf)),
+    thin: mergeSpans(parts.filter(isUTR).map(spanOf)),
   }
 }
 
@@ -255,6 +215,6 @@ export function geneGlyphGeometry(
   const fullPx = toPx(full)
   const thinPx = toPx(thin)
   const pieces = toPx([[drawn.get('start'), drawn.get('end')]])
-  const introns = subtractIntervals(pieces, mergeSpans([...fullPx, ...thinPx]))
+  const introns = subtractSpans(pieces, [...fullPx, ...thinPx])
   return { left, right, pxDir, pieces, full: fullPx, thin: thinPx, introns }
 }

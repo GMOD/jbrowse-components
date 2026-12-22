@@ -238,6 +238,52 @@ test('geneGlyphShape draws the transcript a canonical tag names over a longer on
   ).toBe('long')
 })
 
+test('geneGlyphShape draws a non-coding feature by its parts, whatever their type', () => {
+  const partsOf = (type: string, parts: [string, number, number][]) =>
+    shapeOf(
+      new SimpleFeature({
+        uniqueId: 'parts',
+        refName: 'chr1',
+        start: 100,
+        end: 900,
+        type,
+        subfeatures: parts.map(([partType, start, end], i) => ({
+          uniqueId: `part${i}`,
+          refName: 'chr1',
+          start,
+          end,
+          type: partType,
+        })),
+      }),
+    )
+  const split = [
+    [100, 300],
+    [600, 900],
+  ]
+  for (const type of ['block', 'match_part', 'exon']) {
+    expect(
+      partsOf('match', [
+        [type, 100, 300],
+        [type, 600, 900],
+      ]),
+    ).toEqual({ full: split, thin: [] })
+  }
+  // FlyBase names the introns of its ncRNAs
+  expect(
+    partsOf('ncRNA', [
+      ['exon', 100, 300],
+      ['intron', 300, 600],
+      ['exon', 600, 900],
+    ]),
+  ).toEqual({ full: split, thin: [] })
+  expect(
+    partsOf('mRNA', [
+      ['five_prime_UTR', 100, 300],
+      ['three_prime_UTR', 600, 900],
+    ]),
+  ).toEqual({ full: [], thin: split })
+})
+
 test('geneGlyphShape draws a childless transcript as its own span', () => {
   const gene = new SimpleFeature({
     uniqueId: 'gene9',

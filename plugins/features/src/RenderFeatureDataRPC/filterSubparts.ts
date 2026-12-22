@@ -1,7 +1,7 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 
 import { impliedUTRs } from './impliedUTRs.ts'
-import { getSubfeatures, isCDS, isUTR } from './util.ts'
+import { featureType, getSubfeatures, isCDS, isUTR } from './util.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 
@@ -27,13 +27,22 @@ function impliedUTRFeatures(parent: Feature, subs: Feature[]) {
   })
 }
 
-// The boxes a coding transcript draws. Its exons stay out: the CDS and UTR
-// boxes, implied UTRs included, already tile them.
+// FlyBase and WormBase write a row per intron
+function isIntron(feature: Feature) {
+  return featureType(feature).toLowerCase().endsWith('intron')
+}
+
+/**
+ * The boxes a feature draws on one row, for a feature track and a multi-way
+ * lane alike; none is the feature's own span. A coding transcript's exons stay
+ * out, since its CDS and UTR boxes, implied UTRs included, already tile them.
+ */
 export function getSubparts(f: Feature) {
   const subs = getSubfeatures(f)
-  return subs.length === 0
-    ? []
-    : [...subs, ...impliedUTRFeatures(f, subs)].filter(
-        child => isCDS(child) || isUTR(child),
-      )
+  if (subs.some(isCDS)) {
+    return [...subs, ...impliedUTRFeatures(f, subs)].filter(
+      child => isCDS(child) || isUTR(child),
+    )
+  }
+  return isCDS(f) ? [] : subs.filter(child => !isIntron(child))
 }

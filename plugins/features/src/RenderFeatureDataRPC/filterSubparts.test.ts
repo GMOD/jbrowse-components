@@ -217,6 +217,38 @@ describe('getSubparts implied UTRs', () => {
   })
 })
 
+describe('getSubparts of a feature with no coding rows', () => {
+  const partsOf = (type: string, ...types: string[]) =>
+    typesOf(
+      getSubparts(
+        mockFeature({
+          type,
+          start: 0,
+          end: 500,
+          subfeatures: types.map((t, i) =>
+            mockFeature({ type: t, start: i * 100, end: i * 100 + 100 }),
+          ),
+        }),
+      ),
+    )
+
+  it('is every row it carries, but no intron', () => {
+    expect(partsOf('match', 'match_part', 'match_part')).toEqual([
+      'match_part',
+      'match_part',
+    ])
+    expect(partsOf('mRNA', 'five_prime_UTR', 'three_prime_UTR')).toEqual([
+      'five_prime_UTR',
+      'three_prime_UTR',
+    ])
+    expect(partsOf('ncRNA', 'exon', 'intron', 'exon')).toEqual(['exon', 'exon'])
+  })
+
+  it('is none of the cleavage products a CDS carries', () => {
+    expect(partsOf('CDS', 'mat_peptide', 'mat_peptide')).toEqual([])
+  })
+})
+
 test('two implied UTR pieces cut from one exon side take distinct ids', () => {
   const tx = mockFeature({
     type: 'mRNA',
