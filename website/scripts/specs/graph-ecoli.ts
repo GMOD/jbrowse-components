@@ -648,12 +648,12 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         fontSize: 14,
         anchor: {
           trackId: PGGB_MAF_TRACK,
-          loc: 'chr:1,295,250',
-          fracY: 0.9,
+          loc: 'chr:1,295,130',
+          fracY: 0.88,
         },
         // in the blank over the graph, right of its track label
-        dx: 60,
-        dy: 110,
+        dx: 95,
+        dy: 102,
       },
     ],
   },
