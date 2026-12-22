@@ -532,6 +532,8 @@ Turn off the variants, type `chr:1,291,500-1,306,500`, and turn on **pggb graph
 
 <Figure caption="K12 around two insertion sequences: the alignment's rows over the graph. The arc over insH21 is the route of the strains without it." src="/img/pangenome/pggb_bubble_tier.png" />
 
+The figure's graph is cut to the window. Yours runs past both ends of it.
+
 Sequence that K12 lacks is on the graph too, with its position in a strain that
 has it, so you can leave K12's coordinates:
 
