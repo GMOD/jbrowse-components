@@ -3,7 +3,10 @@ import createJexlInstance from '@jbrowse/core/util/jexl'
 import { collectRenderData } from '../RenderFeatureDataRPC/collectRenderData.ts'
 import { layoutSubfeatures } from '../RenderFeatureDataRPC/glyphs/subfeatures.ts'
 import { ROOT_CHILD_ORDINAL } from '../RenderFeatureDataRPC/rpcTypes.ts'
-import { mockDisplayConfig } from '../RenderFeatureDataRPC/testUtils.ts'
+import {
+  makeFeatureData,
+  mockDisplayConfig,
+} from '../RenderFeatureDataRPC/testUtils.ts'
 import { computeLaidOutData } from './layout.ts'
 import { WHOLE_REF } from './testUtils.ts'
 
@@ -245,4 +248,94 @@ describe('a primitive kind the trim drops nothing from', () => {
     expect(lineY).toBeGreaterThanOrEqual(kept.topPx)
     expect(lineY).toBeLessThanOrEqual(kept.bottomPx)
   })
+})
+
+// The best-ranked transcript of a gene is the only one a trim to 1 draws, so
+// it alone may hold a neighbour off the gene's row.
+describe('the row a trimmed gene reserves under its subfeature labels', () => {
+  const LONG = 'transcript-with-a-name-longer-than-the-gene'
+  const gene = (kept: string, dropped: string, droppedStart: number) =>
+    mockFeature({
+      type: 'gene',
+      name: 'G',
+      start: Math.min(1100, droppedStart),
+      end: Math.max(2000, droppedStart + 100),
+      subfeatures: [
+        { name: dropped, start: droppedStart, end: droppedStart + 100 },
+        { name: kept, start: 1100, end: 2000 },
+      ].map(t =>
+        mockFeature({
+          ...t,
+          type: 'mRNA',
+          subfeatures: [
+            mockFeature({ ...t, type: 'CDS', name: `${t.name}-cds` }),
+          ],
+        }),
+      ),
+    })
+  const neighbourAt = (start: number) =>
+    mockFeature({ type: 'gene', name: 'N', start, end: start + 100 })
+
+  function sharesRow(
+    genes: [Feature, Feature],
+    maxIsoformsPerGene: number | undefined,
+    reversed = false,
+  ) {
+    const config = mockDisplayConfig({ subfeatureLabels: 'below' })
+    const raw: LayoutRegionData = {
+      ...makeFeatureData(),
+      ...collectRenderData({
+        layouts: genes.map(feature =>
+          layoutSubfeatures({ feature, config, jexl }),
+        ),
+        regionStart: 0,
+        regionEnd: 100_000,
+        config,
+        colorByFrame: false,
+        jexl,
+      }),
+      regionKey: 'volvox:ctgA',
+      ...WHOLE_REF,
+      reversed,
+    }
+    const [a, b] = computeLaidOutData(new Map([[0, raw]]), {
+      bpPerPx: 10,
+      showLabels: true,
+      showDescriptions: false,
+      compactness: 'normal',
+      collapsed: false,
+      pinnedFeatureIds: new Set<string>(),
+      maxIsoformsPerGene,
+    }).get(0)!.flatbushItems
+    return a!.topPx === b!.topPx
+  }
+
+  it.each([
+    { where: 'right', droppedStart: 2500, neighbour: 2300, reversed: false },
+    { where: 'left', droppedStart: 500, neighbour: 700, reversed: true },
+  ])(
+    'leaves out a dropped transcript to the $where',
+    ({ droppedStart, neighbour, reversed }) => {
+      const genes: [Feature, Feature] = [
+        gene('kept', 'dropped', droppedStart),
+        neighbourAt(neighbour),
+      ]
+      expect(sharesRow(genes, undefined, reversed)).toBe(false)
+      expect(sharesRow(genes, 1, reversed)).toBe(true)
+    },
+  )
+
+  it.each([
+    { reversed: false, neighbour: 2300 },
+    { reversed: true, neighbour: 700 },
+  ])(
+    'leaves out a dropped label and holds a kept one, reversed $reversed',
+    ({ reversed, neighbour }) => {
+      const n = neighbourAt(neighbour)
+      expect(sharesRow([gene('kept', LONG, 1500), n], 1, reversed)).toBe(true)
+      expect(sharesRow([gene(LONG, 'dropped', 1500), n], 1, reversed)).toBe(
+        false,
+      )
+    },
+  )
 })

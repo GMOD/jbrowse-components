@@ -6,6 +6,7 @@ import {
   LABEL_TOP_GAP_PX,
 } from '../RenderFeatureDataRPC/constants.ts'
 import { createMoreIsoformsLabel } from '../RenderFeatureDataRPC/floatingLabels.ts'
+import { ROOT_CHILD_ORDINAL } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import {
   PILE_RESERVATION_ID,
   pileHeightPx,
@@ -79,14 +80,21 @@ interface PackedExtent {
   labelTopPx?: number
 }
 
+// The bp a part's label reaches from the part's own edge, as the label is
+// drawn there rather than at the feature's: `high` past its end, `low`
+// before its start in a flipped region. `ordinal` is what an isoform trim
+// keeps or drops the part by, since one prep serves every count.
+interface PartLabelReach {
+  ordinal: number
+  high: number
+  low: number
+}
+
 interface LabelInfo {
   hasName: boolean
   hasDescription: boolean
   widths: LabelWidths
-  // The bp a part's label reaches from the part's own edge, as the label is
-  // drawn there rather than at the feature's: `high` past its end, `low`
-  // before its start in a flipped region.
-  partLabelReach?: { high: number; low: number }
+  partLabelReaches?: PartLabelReach[]
 }
 
 export interface PackPrep {
@@ -150,18 +158,12 @@ function gatherLabelInfo(
         const reachBp = partWidthPx * bpPerPx
         const minX = toDrawnBp(labelData.minX)
         const maxX = toDrawnBp(labelData.maxX)
-        info.partLabelReach = {
-          high: Math.max(
-            info.partLabelReach?.high ?? -Infinity,
-            maxX,
-            minX + reachBp,
-          ),
-          low: Math.min(
-            info.partLabelReach?.low ?? Infinity,
-            minX,
-            maxX - reachBp,
-          ),
-        }
+        info.partLabelReaches ??= []
+        info.partLabelReaches.push({
+          ordinal: labelData.childOrdinal ?? ROOT_CHILD_ORDINAL,
+          high: Math.max(maxX, minX + reachBp),
+          low: Math.min(minX, maxX - reachBp),
+        })
       }
       labelInfoByFeatureId.set(targetId, info)
     }
@@ -263,9 +265,9 @@ export function prepareRefPack(
   const stackingLabeledIds = new Set<string>()
   for (const [id, info] of labelInfoByFeatureId) {
     if (
-      (anyLabelRenders(info.widths) || info.partLabelReach) &&
+      (anyLabelRenders(info.widths) || info.partLabelReaches) &&
       (labelDecimation !== 'fitWidth' ||
-        info.partLabelReach ||
+        info.partLabelReaches ||
         pinnedFeatureIds.has(id))
     ) {
       stackingLabeledIds.add(id)
@@ -410,6 +412,27 @@ function availableOverhangRoomPx(
     : Infinity
 }
 
+// Over the parts the trim leaves drawn, or a neighbour stacks clear of a
+// dropped isoform's empty span.
+function keptPartLabelReach(
+  reaches: readonly PartLabelReach[] | undefined,
+  keptOrdinals: ReadonlySet<number> | undefined,
+) {
+  let high = -Infinity
+  let low = Infinity
+  for (const part of reaches ?? []) {
+    if (
+      !keptOrdinals ||
+      part.ordinal === ROOT_CHILD_ORDINAL ||
+      keptOrdinals.has(part.ordinal)
+    ) {
+      high = Math.max(high, part.high)
+      low = Math.min(low, part.low)
+    }
+  }
+  return { high, low }
+}
+
 function overhangWidenedSpan(
   startBp: number,
   endBp: number,
@@ -517,18 +540,19 @@ function decideLabelReservations(
         )
       : 0
     const span = overhangWidenedSpan(startBp, endBp, overhangPx * bpPerPx, geom)
-    const reach = labelInfo?.partLabelReach
+    const reach = keptPartLabelReach(
+      labelInfo?.partLabelReaches,
+      trims.trimPlan.trims.get(id)?.keptOrdinals,
+    )
     packed.set(id, {
       startBp,
       endBp,
-      layoutStartBp:
-        reach && geom.hasReversed
-          ? Math.min(span.layoutStartBp, reach.low)
-          : span.layoutStartBp,
-      layoutEndBp:
-        reach && geom.hasNonReversed
-          ? Math.max(span.layoutEndBp, reach.high)
-          : span.layoutEndBp,
+      layoutStartBp: geom.hasReversed
+        ? Math.min(span.layoutStartBp, reach.low)
+        : span.layoutStartBp,
+      layoutEndBp: geom.hasNonReversed
+        ? Math.max(span.layoutEndBp, reach.high)
+        : span.layoutEndBp,
       height: bodyPx + rowPadding + labelLines * labelFontPx,
       labelTopPx: labelLines * labelFontPx > 0 ? bodyPx : undefined,
     })
