@@ -292,6 +292,15 @@ function SvInspectorViewF(pluginManager: PluginManager) {
       },
       /**
        * #getter
+       * the strip the key takes under the circle: two rows, past which it
+       * scrolls. Fixed rather than measured, since the circle's height is
+       * undoable and a remeasure would write it
+       */
+      get legendHeight() {
+        return 40
+      },
+      /**
+       * #getter
        */
       get subviewWidths() {
         const available = self.width - dividerWidth
@@ -528,7 +537,9 @@ function SvInspectorViewF(pluginManager: PluginManager) {
             () => {
               self.spreadsheetView.setHeight(self.height)
               self.circularView.setHeight(
-                self.height - self.circularView.controlsHeight,
+                self.height -
+                  self.circularView.controlsHeight -
+                  self.legendHeight,
               )
             },
             { name: 'SvInspectorView height binding' },

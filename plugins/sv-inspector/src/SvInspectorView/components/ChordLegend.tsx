@@ -5,19 +5,16 @@ import { chordColorForType } from '../svChordColor.ts'
 
 import type { SvInspectorViewModel } from '../model.ts'
 
-// the disc leaves the square's bottom-left corner empty at every size
 const useStyles = makeStyles()(theme => ({
   legend: {
-    position: 'absolute',
-    left: 4,
-    bottom: 4,
     display: 'flex',
-    flexDirection: 'column',
-    gap: 1,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    alignContent: 'flex-start',
+    boxSizing: 'border-box',
+    overflowY: 'auto',
+    columnGap: theme.spacing(1.5),
     padding: theme.spacing(0.5),
-    borderRadius: theme.shape.borderRadius,
-    background: theme.palette.background.paper,
-    opacity: 0.9,
     fontSize: 11,
     lineHeight: 1.4,
   },
@@ -68,8 +65,8 @@ const ChordLegend = observer(function ChordLegend({
   const rows = model.svTypeLegend
   const filtering = rows.some(row => row.count === undefined)
 
-  return rows.length > 0 ? (
-    <div className={classes.legend}>
+  return (
+    <div className={classes.legend} style={{ height: model.legendHeight }}>
       {rows.map(({ type, label, count, swatch }) => {
         const shown = count !== undefined
         const action = filtering
@@ -105,7 +102,7 @@ const ChordLegend = observer(function ChordLegend({
         )
       })}
     </div>
-  ) : null
+  )
 })
 
 export default ChordLegend
