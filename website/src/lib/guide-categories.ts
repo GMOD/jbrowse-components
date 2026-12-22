@@ -101,7 +101,6 @@ export const TUTORIAL_SUBCATEGORIES: Record<string, string[]> = {
 export const TUTORIAL_ORDER = [
   'quickstart_web',
   'quickstart_desktop',
-  'cli_desktop',
   'genomes_basics',
   'genomes_synteny',
   'synteny_visualization',
@@ -165,7 +164,6 @@ export const TUTORIAL_ORDER = [
   'organelle_map',
   'prokka_genbank',
   'cookbook',
-  'display_settings',
   'embed_linear_genome_view',
   'embedding_examples',
   'agent_synteny',
@@ -178,7 +176,6 @@ export const TUTORIAL_ORDER = [
 // why a page with no figure to derive from goes here rather than getting a
 // stand-in.
 //
-// - cli_desktop is the text-only CLI walkthrough.
 // - embedding_examples links out to the Storybook. Nothing in the repo is a
 //   capture of that site, and any doc figure would be a picture of something
 //   else.
@@ -194,7 +191,6 @@ export const TUTORIAL_ORDER = [
 // with no spec therefore linked a webp nobody had generated, and the first thing
 // to notice was the website link checker.
 export const TUTORIAL_NO_THUMB = new Set([
-  'cli_desktop',
   'embedding_examples',
   'pangenome_prepare_graph',
   'agents',

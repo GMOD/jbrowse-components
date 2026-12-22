@@ -27,6 +27,20 @@ npx @jbrowse/cli@next add-track https://example.com/sample.bam --trackId ngs-rea
 npx serve .         # or copy the folder into your Nginx image or bucket
 ```
 
+## Serve a config apart from the app
+
+The config and its data can sit somewhere other than the JBrowse Web folder.
+Serve them with CORS enabled, here a folder on your own computer, and name the
+config's URL in the address of any JBrowse Web:
+
+```bash
+npx serve --cors myproject
+```
+
+```text
+https://your-jbrowse/?config=http://localhost:3000/config.json
+```
+
 ## Generating config.json from a script
 
 A track is an object in the `tracks` array, so any language that writes JSON can

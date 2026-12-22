@@ -109,7 +109,7 @@ samtools faidx genome.fa
 The assembly is named `human_mito`, and two of its settings name the sequence
 `NC_012920.1`. The add-genome form has a field for neither, so in JBrowse
 Desktop the assembly loads from a
-[CLI-built config.json](/docs/tutorials/cli_desktop#open-the-cli-built-folder-in-jbrowse-desktop):
+[CLI-built config.json](/docs/user_guides/desktop#open-a-folder-the-jbrowse-cli-built):
 
 ```json addassembly
 {

@@ -1,7 +1,5 @@
 tutorials/bisulfite.md
 tutorials/chromhmm.md
-tutorials/cli_desktop.md
-tutorials/display_settings.md
 tutorials/dtu.md
 tutorials/embed_linear_genome_view.md
 tutorials/gene_density.md

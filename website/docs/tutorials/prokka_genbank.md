@@ -112,7 +112,7 @@ are rings, here the chromosome and both plasmids, since Prokka writes every
 record as linear. On your own assembly, Flye's `assembly_info.txt` marks each
 circular contig `Y`. The add-genome form has no field for `circularRefNames`, so
 in JBrowse Desktop the assembly loads from a
-[CLI-built config.json](/docs/tutorials/cli_desktop#open-the-cli-built-folder-in-jbrowse-desktop):
+[CLI-built config.json](/docs/user_guides/desktop#open-a-folder-the-jbrowse-cli-built):
 
 ```json addassembly
 {
@@ -290,6 +290,7 @@ npx --yes serve my_build/jbrowse2              # then open the printed URL
 
 ## See also
 
+- [](/docs/tutorials/embed_linear_genome_view)
 - [](/docs/tutorials/organelle_map)
 - [](/docs/tutorials/pangenome_ecoli)
 - [](/docs/user_guides/circular_view)

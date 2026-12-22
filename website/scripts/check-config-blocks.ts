@@ -129,10 +129,6 @@ function validateBlock(parsed: Record<string, unknown>, kind: string) {
 // assembly name>` so an exception survives the block moving down its page
 const ALLOWED = new Map([
   [
-    'tutorials/cli_desktop.md#sample',
-    'shows what the CLI already wrote, not a track to add',
-  ],
-  [
     'config_guides/authentication.md#private_bam',
     'its subject is the internetAccountId, and the account it names is declared in a top-level internetAccounts array no fence can carry. A paste route would read the file unauthenticated, which is the failure the section explains',
   ],

@@ -231,7 +231,7 @@ and moves to the next step once it is done.
 that cannot start shows an error on every track. It is a debugging aid
 ([my tracks are blank](/docs/troubleshooting#my-tracks-are-blank-or-render-incorrectly)),
 and JBrowse Desktop takes the same choice as
-[`--renderer`](/docs/quickstart_desktop#launching-from-the-command-line).
+[`--renderer`](/docs/user_guides/desktop#launching-from-the-command-line).
 
 ### &safeMode
 

@@ -161,6 +161,69 @@ The display types, grouped by the track type they attach to:
 
 <!-- END GENERATED DISPLAY_TYPES -->
 
+## Turning a menu change into a config default {#keep-a-change-made-in-the-track-menu}
+
+A change made from a track's menu lasts as long as the session. To make it the
+default for everyone, find the setting's name and write it in `displayDefaults`.
+Each setting in a track menu has a name, and the session JSON shows it:
+
+- Change the track until it looks right. Here, on
+  [volvox's structural-variant CRAM](https://jbrowse.org/code/jb2/main/?config=test_data/volvox/config.json&assembly=volvox&loc=ctgA:1-10000&tracks=volvox_sv_cram),
+  that is **Color by → Insert size and orientation**, **Read connections → View
+  as pairs/link supplementary alignments**, and the track's bottom edge dragged
+  down.
+- Click **Share**, then the gear icon, then **View session JSON**. The changed
+  settings are listed under `trackConfigDeltas`, by track. In JBrowse Desktop,
+  choose **File → Session → Save session as...** and open the `.jbrowse` file in
+  a text editor; the keys are in the track's entry.
+
+<Video src="/media/config/settings_to_json.mp4" caption="Two settings chosen from a track menu, then the share dialog's View session JSON to read their names." />
+
+```json
+"trackConfigDeltas": {
+  "volvox_sv_cram": {
+    "displays": [
+      {
+        "displayId": "volvox_sv_cram-LinearAlignmentsDisplay",
+        "height": 250,
+        "unit": "chain",
+        "encoding": { "color": { "field": "insertSizeAndOrientation" } }
+      }
+    ]
+  }
+}
+```
+
+Copy the keys into the track's `displayDefaults`:
+
+```json addtrack
+{
+  "trackId": "volvox_sv_cram",
+  "name": "volvox-sv (cram)",
+  "uri": "volvox-sv.cram",
+  "assemblyNames": ["volvox"],
+  "displayDefaults": {
+    "height": 250,
+    "unit": "chain",
+    "encoding": { "color": "insertSizeAndOrientation" }
+  }
+}
+```
+
+<Figure caption="The track with those defaults: 250 px tall, each read on a row with its mate, colored by insert size and orientation." src="/img/display_settings_url_snapshot.png" />
+
+When a session and `config.json` set the same key, the session wins, one key at
+a time, so a visitor can still change the track:
+
+| Route                              | Kept in             | Applies to              |
+| ---------------------------------- | ------------------- | ----------------------- |
+| **Share** link (`?session=`)       | the URL             | whoever opens that link |
+| **Save session as...** (Desktop)   | the `.jbrowse` file | whoever opens that file |
+| `displayDefaults` in `config.json` | the config file     | everyone, every session |
+
+[**Advanced → Edit plot...**](/docs/user_guides/edit_plot) in the track menu
+shows the encoding settings as text and applies edits live.
+
 ## Copying a track's config out of the app
 
 - **Copy track** in the track menu copies the track's full config JSON; "Copy
@@ -267,6 +330,6 @@ message. Three changes help:
 - [](/docs/config_guides/file_types)
 - [](/docs/config_guides/track_selector)
 - [](/docs/config_guides/deploying#generating-configjson-from-a-script)
-- [](/docs/tutorials/display_settings)
+- [](/docs/user_guides/edit_plot)
 - [Config reference](/docs/config), every slot of every track, display and
   adapter type

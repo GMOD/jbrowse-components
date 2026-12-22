@@ -11,7 +11,7 @@ The `@jbrowse/cli` package provides the `jbrowse` command line tools. For the
 
 The commands write a `config.json` that JBrowse Web serves and JBrowse Desktop
 opens straight from disk:
-[JBrowse CLI with Desktop](https://jbrowse.org/jb2/docs/tutorials/cli_desktop/).
+[opening a CLI-built folder](https://jbrowse.org/jb2/docs/user_guides/desktop/#open-a-folder-the-jbrowse-cli-built).
 
 Note: the @jbrowse/cli may not do all types of operations, some use cases may
 best be handled by creating your own tools to manipulate a config.json by hand

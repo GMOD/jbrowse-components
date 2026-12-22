@@ -101,8 +101,8 @@ no em-dashes.
 
 - **A tutorial is one continuous line of work.** Each step consumes what the
   step before produced; if the sections could be reordered without breaking, the
-  page is a user guide. The line of work can follow a task (`display_settings`,
-  `cli_desktop`) as well as a dataset.
+  page is a user guide. The line of work can follow a task as well
+  as a dataset.
 - **The finished figure stands under the opening, above Prerequisites**, with its
   live link, and the setup follows it. `check-tutorial-openings` holds a new page
   to it and lists the pages still to convert.

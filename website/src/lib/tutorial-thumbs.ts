@@ -17,13 +17,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.22, 0.78],
   },
   quickstart_desktop: {
-    // The Desktop landing screen. Every other figure on the page is an empty
-    // volvox view or a dialog over one — the page walks through opening data, so
-    // its captures are mid-flow; the front door is the one frame that reads as
-    // "this is Desktop" on a card.
-    src: 'desktop-landing.png',
-    band: [0, 0.5],
-    position: 'center',
+    src: 'desktop-quickstart.png',
+    band: [0.2, 0.9],
   },
   agent_synteny: {
     // The X region: two reverse blocks crossing, forward alignment red on both
@@ -42,10 +37,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
       "AlphaGenome's predicted effect of a leukemia insertion on open chromatin, RNA and H3K27ac at TAL1.",
     band: [0.19, 0.99],
     position: 'center',
-  },
-  display_settings: {
-    src: 'display_settings_url_snapshot.png',
-    band: [0.3, 1],
   },
   embed_linear_genome_view: {
     src: 'embed_linear_genome_view/final.png',

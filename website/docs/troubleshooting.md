@@ -35,7 +35,7 @@ wrong color, the drawing path is the likely cause.
 - `?renderer=canvas2d` - software drawing
 
 On JBrowse Desktop the same choice is the
-[`--renderer` flag](/docs/quickstart_desktop#launching-from-the-command-line).
+[`--renderer` flag](/docs/user_guides/desktop#launching-from-the-command-line).
 
 Please [open an issue](https://github.com/GMOD/jbrowse-components/issues) saying
 which renderer worked, with your browser, operating system, graphics card, and

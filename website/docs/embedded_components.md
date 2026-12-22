@@ -90,6 +90,10 @@ const state = createViewState({
   `view.highlight`, and the only two that also apply over a `defaultSession` or
   a restored `session`. `view` is the default session's view, so it excludes
   `defaultSession` ([](/docs/tutorials/embed_linear_genome_view)).
+- **A `tracks` entry can be an object** with settings beside its `trackId`,
+  under the names
+  [`config.json` uses](/docs/config_guides/tracks#keep-a-change-made-in-the-track-menu):
+  `{ trackId: 'genes', height: 250, encoding: { color: 'strand' } }`.
 - **`jbrowseHub: 'hg38'`** in place of `assembly` fetches that genome from
   [genomes.jbrowse.org](https://genomes.jbrowse.org): its sequence, refName
   aliases, track catalog and gene-name search, so `view: { loc: 'BRCA1' }` works
