@@ -19,6 +19,12 @@ fixed diff.
 
 ## The blank captures are the CAPTURE, not the render
 
+An element or clipped screenshot shrinks the page to 1x1 for a moment, which an
+IntersectionObserver reports as everything having scrolled away. The app's two
+observers ask again instead (`viewportCollapsed`, `scrollPortCollapsed`), and a
+new observer that unmounts or releases anything has to as well. In a
+cross-origin iframe `rootBounds` is null, so the app cannot tell.
+
 **Do not turn the canvas bytes into the capture.** `toDataURL` neither flattens
 alpha nor sees DOM drawn over the canvas, while `el.screenshot()` composites
 both; a recovered capture compared against the other backend's screenshot came

@@ -6,6 +6,14 @@ function intersectionObserverAvailable() {
   return typeof window !== 'undefined' && 'IntersectionObserver' in window
 }
 
+// Chrome shrinks the page to 1x1 for a moment while it takes an element or
+// clipped screenshot. The height tells that from a `display: none` host, whose
+// boxes are all zero.
+function viewportCollapsed(entry: IntersectionObserverEntry) {
+  const { rootBounds, boundingClientRect } = entry
+  return !!rootBounds && rootBounds.width <= 1 && boundingClientRect.height > 0
+}
+
 interface Visibility {
   visible: boolean
   // the body's own height, captured as it goes off-screen. Only read while
@@ -64,7 +72,11 @@ export function useViewVisibility() {
     if (node && intersectionObserverAvailable()) {
       const io = new IntersectionObserver(entries => {
         const entry = entries.at(-1)
-        if (entry) {
+        if (entry && viewportCollapsed(entry)) {
+          // ask again, or a scroll in the same frame is never reported
+          io.unobserve(node)
+          io.observe(node)
+        } else if (entry) {
           const { isIntersecting } = entry
           setState(prev => {
             if (prev.visible === isIntersecting) {

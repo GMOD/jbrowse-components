@@ -701,7 +701,12 @@ describe('useRenderingBackend', () => {
       root: Element | null
       rootMargin: string
       target: Element | undefined
-      fire: (isIntersecting: boolean) => void
+      fire: (
+        isIntersecting: boolean,
+        portWidth?: number,
+        height?: number,
+      ) => void
+      observed: number
       disconnected: boolean
     }
     let observers: FakeObserver[] = []
@@ -713,22 +718,36 @@ describe('useRenderingBackend', () => {
         writable: true,
         value: class {
           constructor(
-            cb: (entries: { isIntersecting: boolean }[]) => void,
+            cb: (
+              entries: {
+                isIntersecting: boolean
+                rootBounds: { width: number }
+                boundingClientRect: { height: number }
+              }[],
+            ) => void,
             init?: { root?: Element | null; rootMargin?: string },
           ) {
             const o: FakeObserver = {
               root: init?.root ?? null,
               rootMargin: init?.rootMargin ?? '',
               target: undefined,
-              fire: v => {
-                cb([{ isIntersecting: v }])
+              fire: (v, width = 1000, height = 600) => {
+                cb([
+                  {
+                    isIntersecting: v,
+                    rootBounds: { width },
+                    boundingClientRect: { height },
+                  },
+                ])
               },
+              observed: 0,
               disconnected: false,
             }
             observers.push(o)
             Object.assign(this, {
               observe: (el: Element) => {
                 o.target = el
+                o.observed++
               },
               disconnect: () => {
                 o.disconnected = true
@@ -772,6 +791,23 @@ describe('useRenderingBackend', () => {
         observer.fire(true)
       })
       expect(model.setOffScreen).toHaveBeenLastCalledWith(false)
+    })
+
+    test('keeps its targets while a screenshot collapses the viewport', async () => {
+      const { model, observer } = await mountWatchedCanvas(
+        document.createElement('canvas'),
+      )
+      act(() => {
+        observer.fire(false, 1)
+      })
+      expect(model.setOffScreen).not.toHaveBeenCalledWith(true)
+      expect(observer.observed).toBe(2)
+
+      // a host gone `display: none` is really off screen
+      act(() => {
+        observer.fire(false, 0, 0)
+      })
+      expect(model.setOffScreen).toHaveBeenLastCalledWith(true)
     })
 
     test('roots at the scrolling ancestor, where the band is not inert', async () => {

@@ -69,8 +69,9 @@ const App = observer(function App(props: Props) {
     drawerPosition,
     modalWidgetVisible,
   } = session
-  // a phone has no room for a drawer column beside the views
-  const narrow = useMediaQuery(useTheme().breakpoints.down('sm'), {
+  // a phone has no room for a drawer column beside the views; from 2px, since a
+  // screenshot shrinks the page to 1px for a moment
+  const narrow = useMediaQuery(useTheme().breakpoints.between(2, 'sm'), {
     noSsr: true,
   })
   useEffect(() => {

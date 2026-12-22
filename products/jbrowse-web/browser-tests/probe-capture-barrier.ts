@@ -1,9 +1,9 @@
 // How often does a targeted capture come back blank, per capture path?
 //
-// The blank-capture thread (agent-docs/reference/CROSS_BACKEND_GATE.md, "The
-// blank captures are the CAPTURE, not the render") established that the canvas
-// holds content while the screenshot does not, and that no amount of additional
-// app-level waiting fixes it. This is the missing half: the wait that does.
+// A clipped shot shrinks the page to 1x1 for a moment, and an app that takes
+// that for scrolling away unmounts what is being shot (`viewportCollapsed` in
+// useViewVisibility.ts, `scrollPortCollapsed` in useRenderingBackend.ts). With
+// both checks in place every path below counted 0/20.
 //
 // `el.screenshot()` calls `scrollIntoViewIfNeeded` first, which asks an
 // IntersectionObserver whether the element is fully visible. The spec queues an
@@ -14,7 +14,7 @@
 //
 // Three paths, alternating on one settled page so nothing about the app differs
 // between them, counting blanks by the predicate `assertNonBlank` uses.
-// Measured 2026-08-26 on canvas2d, N=15 then N=25:
+// Measured 2026-08-26 on canvas2d, before those checks, N=15 then N=25:
 //
 //   el.screenshot (puppeteer's own barrier)   3/15, 0/25 blank
 //   clip, no barrier                          5/15, 6/25 blank

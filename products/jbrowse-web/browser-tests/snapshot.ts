@@ -367,33 +367,20 @@ export async function pageSnapshot(page: Page, name: string, threshold = 0.1) {
 // scroll differently compares scroll positions rather than renderers, and that
 // has to fail loudly instead of landing in a golden.
 //
-// The rect comes from the SELECTOR, never from an element handle. A pileup
-// display swaps its canvas element during the capture on every run —
-// `isConnected` reads false afterwards while `document.querySelector` still
-// finds one canvas at the same 1266x600@6,197 — so `el.boundingBox()` answers
-// null for a page that never moved, and an invariant asserted through the
-// handle fails 100% of the time on the suite it was written for.
+// The rect comes from the SELECTOR, never from an element handle: a display can
+// swap its canvas element between the two reads, and `el.boundingBox()` answers
+// null for a page that never moved.
 //
 // `scrollIntoView: false` would say this in one word and does work at runtime,
 // but puppeteer 25 declares it only on `screenshot`'s implementation signature;
 // both public overloads take a plain `ScreenshotOptions`, so passing it needs a
 // cast that would go stale silently.
 //
-// **Await an IntersectionObserver callback before clipping.** That await is the
-// compositor barrier the old code was paying for by accident: puppeteer reached
-// it through `isIntersectingViewport`, whose observer callback the spec queues
-// in the update-the-rendering step, so a frame had always been produced before
-// the capture. Dropping the scroll drops that too, and the capture then lands on
-// a canvas the compositor has not committed. Measured on canvas2d over one page,
-// `probe-capture-barrier.ts`, two runs of 15 and 25 captures per path:
-//
-//   el.screenshot (puppeteer's own barrier)   3/15, 0/25 blank
-//   clip, no barrier                          5/15, 6/25 blank
-//   clip, IntersectionObserver barrier        0/15, 0/25 blank
-//
-// So the barrier is not merely restored, it is better placed than the one
-// puppeteer gave us: puppeteer's runs before the scroll decision with a
-// round trip after it, and this one is the last thing before the clip.
+// **Await an IntersectionObserver callback before clipping**, so a frame has been
+// produced: puppeteer reached that barrier through `isIntersectingViewport`, and
+// dropping the scroll drops it too. A clipped shot also shrinks the page to 1x1
+// for a moment, and a blank here means some observer took that for scrolling
+// away (`viewportCollapsed`, `scrollPortCollapsed`).
 export async function captureElementPng(
   page: Page,
   selector: string,

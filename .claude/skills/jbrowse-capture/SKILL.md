@@ -194,10 +194,12 @@ cover software rendering, containers, `--dpr` and `--timeout`. Beyond those:
   `force:true` after its `--track`, or set `"forceLoad": true` on its display in
   the config.
 - In your own Puppeteer script, pass `captureBeyondViewport: false` to every
-  `page.screenshot`. Puppeteer's default resizes the page for a clipped shot,
-  JBrowse re-lays out, and the frame comes back empty with every readiness gate
-  green. Identical file sizes across loci are the tell, so view every capture (a
-  `montage` contact sheet) before trusting any of them.
+  `page.screenshot` and `el.screenshot`. Puppeteer's default for a clipped or
+  element shot shrinks the page to 1x1 for a moment. JBrowse 5.0.0-rc.2, and any
+  build inside a cross-origin iframe, unmounts the view over it, and the frame
+  comes back empty with every readiness gate green. Identical file sizes across
+  loci are the tell, so view every capture (a `montage` contact sheet) before
+  trusting any of them.
 - Downscale before reading a large PNG:
   `convert out.png -resize 1400x /tmp/shot.png`.
 

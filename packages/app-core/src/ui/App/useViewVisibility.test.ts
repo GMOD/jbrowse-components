@@ -4,26 +4,40 @@ import { act, render, renderHook } from '@testing-library/react'
 
 import { useViewVisibility } from './useViewVisibility.ts'
 
-// the two fields the hook reads off a real IntersectionObserverEntry
+// the fields the hook reads off a real IntersectionObserverEntry
 interface FakeEntry {
   isIntersecting: boolean
   boundingClientRect: { height: number }
+  rootBounds: { width: number }
 }
 type IoCallback = (entries: FakeEntry[]) => void
 
-function entry(isIntersecting: boolean, height = 0): FakeEntry {
-  return { isIntersecting, boundingClientRect: { height } }
+function entry(
+  isIntersecting: boolean,
+  height = 0,
+  viewportWidth = 1000,
+): FakeEntry {
+  return {
+    isIntersecting,
+    boundingClientRect: { height },
+    rootBounds: { width: viewportWidth },
+  }
 }
 
 let cb: IoCallback | undefined
+let observed = 0
 
 function installFakeObserver() {
   cb = undefined
+  observed = 0
   class FakeIO {
     constructor(callback: IoCallback) {
       cb = callback
     }
-    observe() {}
+    observe() {
+      observed++
+    }
+    unobserve() {}
     disconnect() {}
   }
   // @ts-expect-error minimal stand-in for the observer
@@ -87,6 +101,47 @@ describe('useViewVisibility', () => {
       cb?.([entry(false, 0)])
     })
     expect(result.current.measuredHeight).toBeUndefined()
+  })
+
+  describe('a report made with no viewport to be in', () => {
+    function mountVisible() {
+      installFakeObserver()
+      let visible: boolean | undefined
+      function Probe() {
+        const view = useViewVisibility()
+        visible = view.visible
+        return createElement('div', { ref: view.ref })
+      }
+      render(createElement(Probe))
+      act(() => {
+        cb?.([entry(true)])
+      })
+      return () => visible
+    }
+
+    it('keeps the body through a screenshot, and asks again after it', () => {
+      const visible = mountVisible()
+      expect(observed).toBe(1)
+      act(() => {
+        cb?.([entry(false, 720, 1)])
+      })
+      expect(visible()).toBe(true)
+      expect(observed).toBe(2)
+
+      // the answer to asking again, where the view scrolled away meanwhile
+      act(() => {
+        cb?.([entry(false, 720)])
+      })
+      expect(visible()).toBe(false)
+    })
+
+    it('unmounts the body in a host that went display: none', () => {
+      const visible = mountVisible()
+      act(() => {
+        cb?.([entry(false, 0, 0)])
+      })
+      expect(visible()).toBe(false)
+    })
   })
 
   it('does not re-render when the observer reports the same visibility twice', () => {

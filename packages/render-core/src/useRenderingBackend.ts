@@ -49,6 +49,14 @@ export const CONTEXT_LOST_REPORT_GRACE_MS = 400
  */
 export const OFFSCREEN_RELEASE_BAND = '25%'
 
+// Chrome shrinks the page to 1x1 for a moment while it takes an element or
+// clipped screenshot. The height tells that from a `display: none` host, whose
+// boxes are all zero.
+function scrollPortCollapsed(entry: IntersectionObserverEntry) {
+  const { rootBounds, boundingClientRect } = entry
+  return !!rootBounds && rootBounds.width <= 1 && boundingClientRect.height > 0
+}
+
 /**
  * The nearest ancestor that scrolls `el`, which is what the observer has to be
  * rooted at. Rooting at the viewport would make {@link OFFSCREEN_RELEASE_BAND}
@@ -474,7 +482,11 @@ export function useRenderingBackend<
       const observer = new IntersectionObserver(
         entries => {
           const entry = entries.at(-1)
-          if (entry && nodeAlive(model)) {
+          if (entry && scrollPortCollapsed(entry)) {
+            // ask again, or a scroll in the same frame is never reported
+            observer.unobserve(canvas)
+            observer.observe(canvas)
+          } else if (entry && nodeAlive(model)) {
             model.setOffScreen(!entry.isIntersecting)
           }
         },
