@@ -443,18 +443,20 @@ describe('the SA tag marks a chain split whichever pieces are loaded', () => {
       name: 'three',
       flags: READ1,
       strand: 1,
-      sa: 'ctgB,5001,+,40S30M30S,60,0;ctgC,9001,-,70S30M,60,0;',
+      sa: 'ctgB,5001,+,40S30M30S,60,0;ctgC,9001,-,30M70S,60,0;',
     }
     const coLinear = {
       id: 'qa',
       name: 'three',
+      clip: 40,
       flags: READ1 | SAM_FLAG_SUPPLEMENTARY,
       strand: 1,
-      sa: 'ctgA,1,+,40M60S,60,0;ctgC,9001,-,70S30M,60,0;',
+      sa: 'ctgA,1,+,40M60S,60,0;ctgC,9001,-,30M70S,60,0;',
     }
     const inverted = {
       id: 'qb',
       name: 'three',
+      clip: 70,
       flags: READ1 | SAM_FLAG_SUPPLEMENTARY | SAM_FLAG_REVERSE,
       strand: -1,
       sa: 'ctgA,1,+,40M60S,60,0;ctgB,5001,+,40S30M30S,60,0;',

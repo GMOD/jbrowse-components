@@ -70,7 +70,10 @@ supported.
 
 Colored this way, an inversion is a green LL bundle and a navy RR bundle
 spanning the same stretch, with split reads at the breakpoints in paler tints of
-the same green and navy, in a pileup that is otherwise grey.
+the same green and navy, in a pileup that is otherwise grey. With **View as
+pairs/link supplementary alignments** on, the split reads of a tandem
+duplication are likewise a paler teal and those of a translocation a paler rust;
+a deletion's are gold, as its arc is.
 
 <Figure caption="An inverted duplication in paired-end reads, with the SV call above and its INFO fields open." src="/img/inverted_duplication.png" />
 
