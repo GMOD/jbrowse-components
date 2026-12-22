@@ -529,6 +529,14 @@ test("a mate lane's frame becomes a locstring in the lane assembly's own names",
   expect(
     laneRegion({ ...peach, frame: { ...peach.frame, min: -40, max: 0.2 } }),
   ).toEqual({ refName: 'Pp1', start: 0, end: 1 })
+  // a small genome, whose lane reaches past both its ends
+  expect(
+    laneRegion({
+      ...peach,
+      frame: { ...peach.frame, min: -40, max: 2034 },
+      contig: { start: 0, end: 2000 },
+    }),
+  ).toEqual({ refName: 'Pp1', start: 0, end: 2000 })
 })
 
 test('a mate lane header opens its assembly elsewhere or re-anchors the track on it', () => {

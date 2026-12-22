@@ -46,7 +46,7 @@ import type {
 
 export type HeaderLane = Pick<
   Lane,
-  'assemblyName' | 'label' | 'isAnchor' | 'frame' | 'canon'
+  'assemblyName' | 'label' | 'isAnchor' | 'frame' | 'canon' | 'contig'
 >
 
 export interface LaneHeaderModel {

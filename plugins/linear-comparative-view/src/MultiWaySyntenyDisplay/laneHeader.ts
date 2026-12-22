@@ -112,7 +112,7 @@ function changeBp({ anchorBp, laneBp, kind }: LaneChange) {
 
 /** the stated changes the lane's shown frame meets, largest first */
 export function shownLaneChanges(
-  lane: Pick<Lane, 'frame' | 'canon'>,
+  lane: Pick<Lane, 'frame' | 'canon' | 'contig'>,
   stated: readonly LaneChange[],
 ) {
   const region = laneRegion(lane)
@@ -172,7 +172,7 @@ function walkTimes(walks: number) {
  * its sequence as a hover title
  */
 export function repeatsChip(
-  lane: Pick<Lane, 'frame' | 'canon' | 'label'>,
+  lane: Pick<Lane, 'frame' | 'canon' | 'contig' | 'label'>,
   stated: readonly LaneRepeat[],
   anchor: string,
 ) {
@@ -195,7 +195,7 @@ export function repeatsChip(
 }
 
 function laneChanges(
-  lane: Pick<Lane, 'frame' | 'canon'>,
+  lane: Pick<Lane, 'frame' | 'canon' | 'contig'>,
   stated: readonly LaneChange[],
 ) {
   const changes = shownLaneChanges(lane, stated)
@@ -212,16 +212,17 @@ export function changesTitle(anchor: string) {
 
 /**
  * The stretch of its contig a lane shows, a spanned row's inside its span;
- * undefined where it shows none. Clamps, since a live pan can put the frame's
- * `min` below zero.
+ * undefined where it shows none. Clamps to the contig, since a frame reaches as
+ * far past either end as the anchor's window does.
  */
-export function laneRegion(lane: Pick<Lane, 'frame' | 'canon'>) {
-  const { frame } = lane
+export function laneRegion(lane: Pick<Lane, 'frame' | 'canon' | 'contig'>) {
+  const { frame, contig } = lane
   if (!frame) {
     return undefined
   }
   const openings = frameOpenings(frame)
-  const { start: lo, end: hi } = frame.span ?? { start: 0, end: Infinity }
+  const { start: lo, end: hi } = frame.span ??
+    contig ?? { start: 0, end: Infinity }
   const start = Math.max(lo, Math.round(laneBpOfOpened(openings, frame.min)))
   const end = Math.min(hi, Math.round(laneBpOfOpened(openings, frame.max)))
   return frame.span && start >= end
