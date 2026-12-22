@@ -43,6 +43,9 @@ const Header = observer(function Header({
         ? model.views.length
         : 1
       : 0,
+    numbered:
+      new Set(model.views.map(v => v.assemblyDisplayNames.join())).size <
+      model.views.length,
   })
 
   return (

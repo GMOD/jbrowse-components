@@ -17,6 +17,9 @@ const LABELS_PX = 130
 // somewhere to go.
 const PER_ROW_SEARCH_PX = 275
 
+// The ` (row N)` that `rowLabels` puts after a name the stack repeats
+const ROW_NUMBER_PX = 47
+
 /**
  * Whether the comparative header bar is wide enough to spell out its two
  * toggles, or has to fall back to their icons.
@@ -36,12 +39,15 @@ const PER_ROW_SEARCH_PX = 275
 export function showsHeaderLabels({
   width,
   searchRows,
+  numbered = false,
 }: {
   width: number | undefined
   searchRows: number
+  numbered?: boolean
 }) {
+  const perRow = PER_ROW_SEARCH_PX + (numbered ? ROW_NUMBER_PX : 0)
   return (
     width === undefined ||
-    width >= ICON_ROW_PX + LABELS_PX + searchRows * PER_ROW_SEARCH_PX
+    width >= ICON_ROW_PX + LABELS_PX + searchRows * perRow
   )
 }
