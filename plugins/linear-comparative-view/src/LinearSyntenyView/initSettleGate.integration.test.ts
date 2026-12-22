@@ -124,3 +124,38 @@ test('a row spec leaves its launch keys with the parent and its typos with the r
   )
   warn.mockRestore()
 })
+
+test('returning to the import form while the rows are placed drops the rest of the launch', async () => {
+  const session = setup()
+  session.addSessionTrackConf({
+    type: 'SyntenyTrack',
+    trackId: 'syn',
+    name: 'syn',
+    assemblyNames: ['volvox', 'volvox2'],
+    adapter: {
+      type: 'PAFAdapter',
+      pafLocation: { uri: 'x.paf', locationType: 'UriLocation' },
+      queryAssembly: 'volvox',
+      targetAssembly: 'volvox2',
+    },
+  })
+  const notifyError = jest.spyOn(session, 'notifyError')
+  const view = (await session.launchView('LinearSyntenyView', {
+    views: views.map(v => ({
+      ...v,
+      loc: 'ctgA:1000-3000',
+      highlight: ['ctgA:1500-2000'],
+    })),
+    tracks: [['syn']],
+  })) as LinearSyntenyViewModel
+  view.setWidth(800)
+  await when(() => view.views.some(v => v.windowStartBp > 0))
+
+  view.clearView()
+  await when(() => view.pendingLaunch === undefined)
+  await new Promise(resolve => {
+    setTimeout(resolve, 100)
+  })
+  expect(notifyError).not.toHaveBeenCalled()
+  expect(session.highlights).toHaveLength(0)
+})

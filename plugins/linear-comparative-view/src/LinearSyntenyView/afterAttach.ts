@@ -169,13 +169,20 @@ function placeRow(
 async function applyInitViewLocsAndTracks(
   self: LinearSyntenyViewModel,
   init: SyntenyLaunch,
+  superseded: () => boolean,
 ) {
   await Promise.all(
     init.views.map(async (viewInit, idx) => {
       const view = self.views[idx]
       if (view) {
         await placeRow(self, view, viewInit)
+        if (superseded()) {
+          return
+        }
         await showInitTracks(view, viewInit)
+        if (superseded()) {
+          return
+        }
         // AFTER navigation, and applied here rather than by the row's own LGV
         // init: a row is built from a snapshot and navigated by this file, so
         // nothing on the row ever runs `applyInit` and every init key that is
@@ -202,6 +209,7 @@ async function applyInitViewLocsAndTracks(
 async function applyInitSyntenyTracks(
   self: LinearSyntenyViewModel,
   init: SyntenyLaunch,
+  superseded: () => boolean,
 ) {
   if (!init.tracks) {
     return
@@ -231,6 +239,9 @@ async function applyInitSyntenyTracks(
   }
   for (const [i, entries] of levels.entries()) {
     for (const entry of entries) {
+      if (superseded()) {
+        return
+      }
       if (typeof entry === 'string') {
         await self.launchTrack(entry, { level: i })
       } else {
@@ -316,8 +327,14 @@ async function applyInit(
   if (superseded()) {
     return
   }
-  await applyInitViewLocsAndTracks(self, init)
-  await applyInitSyntenyTracks(self, init)
+  await applyInitViewLocsAndTracks(self, init, superseded)
+  if (superseded()) {
+    return
+  }
+  await applyInitSyntenyTracks(self, init, superseded)
+  if (superseded()) {
+    return
+  }
   // split the band budget across however many levels this view has, so a
   // multi-way stack doesn't spend the whole viewport on ribbons. A no-op at two
   // levels (a pairwise view keeps the 100px default), and applyLevelHeights
