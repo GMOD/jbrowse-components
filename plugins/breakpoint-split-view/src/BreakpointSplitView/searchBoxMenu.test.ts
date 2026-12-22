@@ -1,4 +1,5 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 
 import type { BreakpointViewModel } from './model.ts'
@@ -29,7 +30,9 @@ function searchBoxRows(view: BreakpointViewModel) {
 }
 
 test('the search-box rows disable while the header they act on is hidden', async () => {
-  const view = (await createTestSession().launchView('BreakpointSplitView', {
+  const session = createTestSession()
+  session.addAssemblyConf(sequenceAssembly('volvox', { ctgA: 50_000 }))
+  const view = (await session.launchView('BreakpointSplitView', {
     views: [
       { type: 'LinearGenomeView', displayedRegions: [REGION] },
       { type: 'LinearGenomeView', displayedRegions: [REGION] },
