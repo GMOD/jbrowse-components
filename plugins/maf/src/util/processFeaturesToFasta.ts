@@ -3,10 +3,8 @@ import { DASH, LOWER_BIT, SPACE } from '@jbrowse/core/util/alignedBytes'
 import type { AlignmentRecord, MafRow } from '../types.ts'
 import type { Feature, Region } from '@jbrowse/core/util'
 
-interface InsertionInfo {
-  sequence: string
-  sampleIndex: number
-}
+/** One block's insertion as each sample aligns it, all of one width. */
+type InsertionRows = string[]
 
 const DOT = 46 // '.'.charCodeAt(0)
 
@@ -16,7 +14,7 @@ const decoder = new TextDecoder()
  * Worker-side: convert MAF features into per-sample sequence rows aligned to
  * `regions[0]`. With `showAllLetters`, every base is written; without it,
  * matches collapse to `.` and only mismatches show. `includeInsertions` adds
- * per-insert columns expanded to the max length across samples.
+ * the columns where the reference has a gap and one of `samples` has a base.
  *
  * Hot loop: char-codes + ASCII bit math (`code | 0x20` to compare in
  * lowercase) — same trick the renderers use. Per-row output is a Uint8Array
@@ -54,9 +52,9 @@ export function processFeaturesToFasta({
   // writes are a single indexed store and the final decode is one call.
   const outputRowsBytes = samples.map(() => new Uint8Array(rlen).fill(DASH))
 
-  // Track insertions at each position if includeInsertions is enabled
-  // Key is the reference position (0-based relative to region), value is array of insertions
-  const insertionsAtPosition = new Map<number, InsertionInfo[]>()
+  // By reference position relative to the region. Two abutting blocks can both
+  // insert at one position, so each holds a list.
+  const insertions = new Map<number, InsertionRows[]>()
 
   for (const feature of features) {
     const leftCoord = feature.get('start')
@@ -92,117 +90,88 @@ export function processFeaturesToFasta({
             }
           }
           o++
-        } else if (includeInsertions) {
-          let insertionSequence = ''
-          while (i < len && seq.charCodeAt(i) === DASH) {
-            const alnCode = alignment.charCodeAt(i)
-            if (alnCode !== DASH && alnCode !== SPACE) {
-              insertionSequence += String.fromCharCode(alnCode | LOWER_BIT)
-            }
-            i++
-          }
-          i--
+        }
+      }
+    }
 
-          if (insertionSequence.length > 0) {
-            const insertPos = leftCoord + o - region.start
-            if (insertPos >= 0 && insertPos <= rlen) {
-              const existing = insertionsAtPosition.get(insertPos) ?? []
-              existing.push({ sequence: insertionSequence, sampleIndex: row })
-              insertionsAtPosition.set(insertPos, existing)
-            }
+    if (includeInsertions) {
+      const seqs = samples.map(({ name }) => vals[name]?.seq ?? '')
+      let gaps = 0
+      for (const { index, 0: run } of seq.matchAll(/-+/g)) {
+        const pos = leftCoord + index - gaps - region.start
+        gaps += run.length
+        if (pos >= 0 && pos <= rlen) {
+          const rows = insertionRows(seqs, index, index + run.length)
+          if (rows[0]) {
+            const atPos = insertions.get(pos) ?? []
+            atPos.push(rows)
+            insertions.set(pos, atPos)
           }
         }
       }
     }
   }
 
-  if (includeInsertions && insertionsAtPosition.size > 0) {
-    return expandWithInsertions(
-      outputRowsBytes,
-      insertionsAtPosition,
-      samples.length,
-      region.start,
-      rlen,
-    )
-  }
-
-  const colToGenomePos = Array.from(
-    { length: rlen },
-    (_, i) => region.start + i,
+  return spliceInsertions(
+    outputRowsBytes.map(bytes => decoder.decode(bytes)),
+    [...insertions].sort(([a], [b]) => a - b),
+    region.start,
+    rlen,
   )
-  return {
-    rows: outputRowsBytes.map(arr => decoder.decode(arr)),
-    colToGenomePos,
-  }
 }
 
-/**
- * Expand sequences to include insertions: at each insertion position, every
- * row gains `maxLen` characters (the sample's own insertion padded with `-`,
- * or all `-` for samples without one). Walks each row once in order rather
- * than repeatedly splicing — splice-in-loop was O(n²) per row.
- *
- * Builds `colToGenomePos` once from the same insertion structure: real columns
- * map to `regionStart + offset`, inserted columns to `-1`.
- */
-function expandWithInsertions(
-  outputRowsBytes: Uint8Array[],
-  insertionsAtPosition: Map<number, InsertionInfo[]>,
-  numSamples: number,
+function insertedBase(seq: string, col: number) {
+  const code = col < seq.length ? seq.charCodeAt(col) : DASH
+  return code === DASH || code === SPACE ? DASH : code | LOWER_BIT
+}
+
+/** Block columns `[from, to)` of each row, less those that are a gap in all. */
+function insertionRows(seqs: string[], from: number, to: number) {
+  const cols: number[] = []
+  for (let col = from; col < to; col++) {
+    if (seqs.some(seq => insertedBase(seq, col) !== DASH)) {
+      cols.push(col)
+    }
+  }
+  return seqs.map(seq =>
+    decoder.decode(Uint8Array.from(cols, col => insertedBase(seq, col))),
+  )
+}
+
+function spliceInsertions(
+  referenceRows: string[],
+  insertions: [pos: number, atPos: InsertionRows[]][],
   regionStart: number,
   rlen: number,
 ): FastaResult {
-  const sortedPositions = [...insertionsAtPosition.keys()].sort((a, b) => a - b)
-  const maxLenByPos = new Map<number, number>()
-  const insBySampleAndPos: Map<number, string>[] = []
-  for (let i = 0; i < numSamples; i++) {
-    insBySampleAndPos.push(new Map())
-  }
-  for (const pos of sortedPositions) {
-    let maxLen = 0
-    for (const { sampleIndex, sequence } of insertionsAtPosition.get(pos)!) {
-      const atPos = insBySampleAndPos[sampleIndex]!
-      const joined = (atPos.get(pos) ?? '') + sequence
-      atPos.set(pos, joined)
-      maxLen = Math.max(maxLen, joined.length)
+  const rows = referenceRows.map((row, i) => {
+    let out = ''
+    let last = 0
+    for (const [pos, atPos] of insertions) {
+      out += row.slice(last, pos)
+      for (const inserted of atPos) {
+        out += inserted[i]!
+      }
+      last = pos
     }
-    maxLenByPos.set(pos, maxLen)
-  }
+    return out + row.slice(last)
+  })
 
   const colToGenomePos: number[] = []
-  let lastCol = 0
-  for (const pos of sortedPositions) {
-    for (let j = lastCol; j < pos; j++) {
-      colToGenomePos.push(regionStart + j)
+  let last = 0
+  const pushReferenceTo = (pos: number) => {
+    for (; last < pos; last++) {
+      colToGenomePos.push(regionStart + last)
     }
-    for (let k = 0; k < maxLenByPos.get(pos)!; k++) {
-      colToGenomePos.push(-1)
-    }
-    lastCol = pos
   }
-  for (let j = lastCol; j < rlen; j++) {
-    colToGenomePos.push(regionStart + j)
-  }
-
-  const rows: string[] = []
-  for (let s = 0; s < numSamples; s++) {
-    const rowStr = decoder.decode(outputRowsBytes[s])
-    const myIns = insBySampleAndPos[s]!
-    const out: string[] = []
-    let lastI = 0
-    for (const pos of sortedPositions) {
-      if (pos > lastI) {
-        out.push(rowStr.slice(lastI, pos))
-        lastI = pos
+  for (const [pos, atPos] of insertions) {
+    pushReferenceTo(pos)
+    for (const inserted of atPos) {
+      for (let k = 0; k < inserted[0]!.length; k++) {
+        colToGenomePos.push(-1)
       }
-      const maxLen = maxLenByPos.get(pos)!
-      const insSeq = myIns.get(pos)
-      out.push(insSeq ? insSeq.padEnd(maxLen, '-') : '-'.repeat(maxLen))
     }
-    if (lastI < rowStr.length) {
-      out.push(rowStr.slice(lastI))
-    }
-    rows.push(out.join(''))
   }
+  pushReferenceTo(rlen)
   return { rows, colToGenomePos }
 }

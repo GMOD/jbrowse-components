@@ -35,26 +35,6 @@ exports[`includeInsertions - insertions at multiple positions 1`] = `
 }
 `;
 
-exports[`includeInsertions - insertions in multiple samples with different lengths 1`] = `
-{
-  "colToGenomePos": [
-    100,
-    101,
-    -1,
-    -1,
-    -1,
-    102,
-    103,
-    104,
-    105,
-  ],
-  "rows": [
-    "act--gtac",
-    "actttgtac",
-  ],
-}
-`;
-
 exports[`includeInsertions - single insertion in one sample 1`] = `
 {
   "colToGenomePos": [

@@ -199,9 +199,11 @@ test('includeInsertions - insertions in multiple samples with different lengths'
       },
     ],
   })
-  // assembly1 should have T-- (padded to max insertion length 3)
-  // assembly2 should have TTT
-  expect(result).toMatchSnapshot()
+  // assembly1's T stays in the middle column of the run, where it aligns
+  expect(result.rows).toEqual(['ac-t-gtac', 'actttgtac'])
+  expect(result.colToGenomePos).toEqual([
+    100, 101, -1, -1, -1, 102, 103, 104, 105,
+  ])
 })
 
 test('includeInsertions - insertions at multiple positions', () => {
@@ -444,8 +446,8 @@ test('includeInsertions - mixed visible/non-visible insertions', () => {
     ],
   })
 
-  // assembly1 has a 1-bp insertion (t), so the max insertion length is 1
-  // (not 3, because assembly3's insertion should be ignored)
+  // only the run's middle column holds a visible base; the other two are
+  // assembly3's alone
   // assembly1: act-gtac -> with insertion expanded: actgtac (7 chars)
   // assembly2: ac--gtac -> with insertion expanded: ac-gtac (7 chars)
   expect(result.rows[0]).toBe('actgtac')
@@ -564,4 +566,80 @@ test('includeInsertions - insertions meeting at a block seam both survive', () =
   expect(result.colToGenomePos).toEqual([
     100, 101, 102, 103, -1, -1, -1, -1, -1, 104, 105, 106, 107,
   ])
+})
+
+function block(
+  uniqueId: string,
+  start: number,
+  end: number,
+  seq: string,
+  rows: Record<string, string>,
+) {
+  return new SimpleFeature({
+    uniqueId,
+    refName: 'chr1',
+    start,
+    end,
+    seq,
+    alignments: Object.fromEntries(
+      Object.entries(rows).map(([name, rowSeq]) => [
+        name,
+        { srcRefName: 'chr1', srcStart: 0, seq: rowSeq, strand: 1 },
+      ]),
+    ),
+  })
+}
+
+function insertionFasta(
+  features: SimpleFeature[],
+  names: string[],
+  end: number,
+) {
+  return processFeaturesToFasta({
+    features,
+    samples: names.map(name => ({ name, label: name })),
+    includeInsertions: true,
+    showAllLetters: true,
+    regions: [{ refName: 'chr1', start: 100, end, assemblyName: 'ref' }],
+  })
+}
+
+test('includeInsertions - bases aligned in an insertion stay in one column', () => {
+  const { rows, colToGenomePos } = insertionFasta(
+    [
+      block('a', 100, 102, 'A----C', {
+        ref: 'A----C',
+        left: 'AGG--C',
+        right: 'A--TTC',
+        inner: 'A-GT-C',
+      }),
+    ],
+    ['ref', 'left', 'right', 'inner'],
+    102,
+  )
+  expect(rows).toEqual(['a----c', 'agg--c', 'a--ttc', 'a-gt-c'])
+  expect(colToGenomePos).toEqual([100, -1, -1, -1, -1, 101])
+})
+
+test('includeInsertions - two blocks insert at a seam, one column by a hidden sample', () => {
+  const features = [
+    block('a', 100, 102, 'AC---', {
+      ref: 'AC---',
+      one: 'AC-T-',
+      hidden: 'ACGTG',
+    }),
+    block('b', 102, 104, '--GT', {
+      ref: '--GT',
+      two: '-CGT',
+      hidden: 'AAGT',
+    }),
+  ]
+  const { rows, colToGenomePos } = insertionFasta(
+    features,
+    ['ref', 'one', 'two'],
+    104,
+  )
+  // `one` and `two` insert in different blocks, so they share no column
+  expect(rows).toEqual(['ac--gt', 'act---', '---cgt'])
+  expect(colToGenomePos).toEqual([100, 101, -1, -1, 102, 103])
 })
