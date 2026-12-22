@@ -23,4 +23,4 @@ and an action that hides the track in those views and closes those widgets.
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="action-dereferencetrack">**dereferenceTrack**</span><br><code>(trackId: string, referring: ReferringNode[]) =&gt; void</code> | Remove `trackId` from every view referring to it and close any config editor widget open on it. Runs immediately: the walk that produced `referring` has finished, so mutating those views here is safe. |
+| <span id="action-dereferencetrack">**dereferenceTrack**</span><br><code>(trackId: string, referring: ReferringNode[]) =&gt; void</code> | Remove `trackId` from everything showing it and close any config editor widget open on it. A synteny track is hidden by its band, since the view's own `hideTrack` reaches only the first. Runs immediately: the walk that produced `referring` has finished, so mutating those views here is safe. |

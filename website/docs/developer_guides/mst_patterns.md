@@ -219,13 +219,20 @@ the fetch:
     noteFetchAutorunRun?.('declined')
     return false
   }
-  // The freshness gate, and the reload that overrides it. The epoch is
-  // stamped at ISSUE where the key is stamped at commit: a fetch that fails
-  // leaves nothing current, so this gate is open anyway on the next run and
-  // consuming the retry here is safe, and a reload landing
-  // mid-flight is handled by the re-run the counter read above already
-  // guarantees.
-  if (held !== undefined && held(args) && reloadEpoch === issuedEpoch) {
+  // The freshness gate, and the two things that override it. Both are
+  // spent at ISSUE where the key is stamped at commit, so a run that fails
+  // at the held args waits for Retry, and a reload landing mid-flight is
+  // handled by the re-run the counter read above already guarantees.
+  //
+  // `failuresElsewhere` is read last, so only a run about to decline tracks
+  // it: tracked where the args are not held, a failure would wake its own
+  // refetch.
+  const answered = held?.(args) === true
+  if (
+    answered &&
+    reloadEpoch === issuedEpoch &&
+    failuresElsewhere.get() === spentFailures
+  ) {
     noteFetchAutorunRun?.('declined')
     return false
   }
@@ -237,12 +244,20 @@ the fetch:
   // here makes it so. Whatever the run needs tracked belongs in `prepare`.
   // eslint-disable-next-line no-restricted-syntax -- effect input: run's prefix reads are the fetch's, prepare is the trigger list
   untracked(() => {
+    spentFailures = failuresElsewhere.get()
     void runFetchOnce(self, rotation.begin(), args, {
       run,
       commit: commitAndStamp,
       setError,
       onBegin,
       onEnd,
+      onUncommitted: () => {
+        if (!answered) {
+          runInAction(() => {
+            failuresElsewhere.set(failuresElsewhere.get() + 1)
+          })
+        }
+      },
     })
   })
   // arms the debounce; the runs that bail above return false and stay on

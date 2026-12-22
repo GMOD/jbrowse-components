@@ -265,7 +265,7 @@ import * as m310 from '../util/withLaunchInput.ts'
 
 const libs: Record<string, unknown> = {
   '@jbrowse/core/assemblyManager': { ...m0, __esModule: true },
-  '@jbrowse/core/assemblyManager/assembly': { ...m1, __esModule: true },
+  '@jbrowse/core/assemblyManager/assembly': m1,
   '@jbrowse/core/assemblyManager/assemblyConfigSchema': { ...m2, __esModule: true },
   '@jbrowse/core/assemblyManager/expandAssemblyConfigShorthand': m3,
   '@jbrowse/core/assemblyManager/geneticCodes': m4,

@@ -447,6 +447,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "BamIndex": {
       "title": "BamIndex",
       "type": "object",
+      "x-closed": true,
       "properties": {
         "indexType": {
           "description": "\`BAI\` is the usual \`samtools index\` output. \`CSI\` is required for a reference longer than 512 Mb, which BAI cannot address. Derived from the index file name where the config names a \`.csi\` and leaves this unset.",
@@ -955,6 +956,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "TabixIndex": {
       "title": "TabixIndex",
       "type": "object",
+      "x-closed": true,
       "properties": {
         "indexType": {
           "description": "\`TBI\` is the usual \`tabix\` output. \`CSI\` is required for a reference longer than 512 Mb, which TBI cannot address. Derived from the index file name where the config names a \`.csi\` and leaves this unset.",
@@ -18689,6 +18691,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "textSearch": {
       "title": "textSearch",
       "type": "object",
+      "x-closed": true,
       "properties": {
         "indexingAttributes": {
           "deprecated": true,
@@ -18766,6 +18769,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "FormatDetails": {
       "title": "FormatDetails",
       "type": "object",
+      "x-closed": true,
       "properties": {
         "depth": {
           "deprecated": true,
@@ -18795,7 +18799,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "FormatAbout": {
       "title": "FormatAbout",
       "type": "object",
+      "x-closed": true,
       "properties": {
+        "conf": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
         "config": {
           "description": "formats configuration object in about dialog. Any JSON value: the slot is \`frozen\`, so its shape is not checked here."
         },
@@ -30711,6 +30720,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "type": "number"
         },
         "displayedRegions": {},
+        "regionsBeforeHiding": {},
         "minimumRadiusPx": {
           "type": "number"
         },
@@ -32380,6 +32390,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "hierarchicalSort": {
       "title": "hierarchicalSort",
       "type": "object",
+      "x-closed": true,
       "properties": {
         "trackNames": {
           "default": false,
@@ -32408,6 +32419,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "hierarchicalTable": {
       "title": "hierarchicalTable",
       "type": "object",
+      "x-closed": true,
       "properties": {
         "columns": {
           "if": {
@@ -32429,6 +32441,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "defaultCollapsed": {
       "title": "defaultCollapsed",
       "type": "object",
+      "x-closed": true,
       "properties": {
         "categoryNames": {
           "if": {
@@ -32468,6 +32481,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "hierarchical": {
       "title": "hierarchical",
       "type": "object",
+      "x-closed": true,
       "properties": {
         "sort": {
           "if": {
@@ -32514,6 +32528,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "Preferences": {
       "title": "Preferences",
       "type": "object",
+      "x-closed": true,
       "properties": {
         "animationMode": {
           "default": "enabled",

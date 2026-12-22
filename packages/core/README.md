@@ -138,21 +138,6 @@ function applyConfSettings(
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/configuration/getConf.ts)
 
-### arraySlotUnion
-
-The `ConfigurationSchemaUnion` an array slot's entries answer to, read off the
-slot's MST type, or undefined for any other slot.
-
-```ts
-import { arraySlotUnion } from '@jbrowse/core/configuration'
-
-function arraySlotUnion(
-  slotType: IAnyType,
-): ConfigurationSchemaUnionMetadata | undefined
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/configuration/configurationSchemaUnion.ts)
-
 ### asTable
 
 A table over a feature list, or the table itself.
@@ -432,6 +417,28 @@ import { canonicalizeViewRefName } from '@jbrowse/core/util'
 function canonicalizeViewRefName(
   node: IAnyStateTreeNode,
   refName: string,
+): string
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/mstUtils.ts)
+
+### canonicalRefNameOn
+
+`refName` as the assembly `assemblyName` names it, whichever alias it is written
+as. It comes back as written before the aliases load, for a refName the assembly
+lacks, and for an assembly the session lacks.
+
+```ts
+import { canonicalRefNameOn } from '@jbrowse/core/util'
+
+function canonicalRefNameOn(
+  assemblyName: string | undefined,
+  refName: string,
+  assemblyManager: {
+    get: (
+      name: string,
+    ) => { getCanonicalRefName2: (refName: string) => string } | undefined
+  },
 ): string
 ```
 

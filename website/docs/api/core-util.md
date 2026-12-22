@@ -243,6 +243,28 @@ function canonicalizeViewRefName(
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/mstUtils.ts)
 
+## canonicalRefNameOn
+
+`refName` as the assembly `assemblyName` names it, whichever alias it is
+written as. It comes back as written before the aliases load, for a refName
+the assembly lacks, and for an assembly the session lacks.
+
+```ts
+import { canonicalRefNameOn } from '@jbrowse/core/util'
+
+function canonicalRefNameOn(
+  assemblyName: string | undefined,
+  refName: string,
+  assemblyManager: {
+    get: (
+      name: string,
+    ) => { getCanonicalRefName2: (refName: string) => string } | undefined
+  },
+): string
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/mstUtils.ts)
+
 ## clampBandHeight
 
 Clamp one *resize* of a drag-resizable band: boundBandHeight, plus the

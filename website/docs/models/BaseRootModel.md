@@ -18,7 +18,6 @@ manager. Every JBrowse product's root model composes this one.
 | <span id="property-jbrowse">**jbrowse**</span><br><code>EditableJBrowseConfigModel</code> | `jbrowse` is a mapping of the config.json into the in-memory state tree |
 | <span id="property-session">**session**</span><br><code>RootSession &#124; undefined</code> | `session` encompasses the currently active state of the app, including views open, tracks open in those views, etc. |
 | <span id="property-sessionpath">**sessionPath**</span><br><code>string</code> · default <code>''</code> |  |
-| <span id="property-assemblymanager">**assemblyManager**</span><br><code><a href="../assemblymanager">AssemblyManager</a></code> · default <code>{}</code> |  |
 
 ## Volatiles
 
@@ -31,6 +30,7 @@ manager. Every JBrowse product's root model composes this one.
 | <span id="volatile-textsearchmanager">**textSearchManager**</span><br><code>TextSearchManager</code> |  |
 | <span id="volatile-pluginmanager">**pluginManager**</span><br><code>PluginManager</code> |  |
 | <span id="volatile-detachdisposers">**detachDisposers**</span><br><code>(() =&gt; void)[]</code> | What has to stop the moment the host lets go of this root: everything reaching outside the tree, like an autosave autorun.<br><br>Not `addDisposer`, which fires only on destroy, and destroy follows a task later, once React has let go of the views it still holds (ADR-069). Work left running in that gap acts for the outgoing session. See `detach`. |
+| <span id="volatile-assemblymanager">**assemblyManager**</span><br><code><a href="../assemblymanager">AssemblyManager</a></code> |  |
 
 ## Actions
 

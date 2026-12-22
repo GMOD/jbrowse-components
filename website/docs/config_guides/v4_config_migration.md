@@ -35,7 +35,7 @@ a file, and fails on a key it does not know.
 | --- | --- | --- |
 | `configuration` | `logoPath` | `logoLocation` |
 |  | `rpc.drivers` | `rpc.workerCount` |
-|  | `formatDetails.depth`, `highResolutionScaling` | dropped |
+|  | `formatAbout.conf`, `formatDetails.depth`, `highResolutionScaling` | dropped |
 | `BamAdapter` | `chunkSizeLimit` | dropped |
 | `BamAdapter`, `CramAdapter`, `HtsgetBamAdapter` | `sequenceAdapter` | dropped |
 | `BedAdapter` | `colEnd` | `endColumn` |
@@ -54,7 +54,7 @@ a file, and fails on a key it does not know.
 | `TrixTextSearchAdapter` | `ixFilePath` | `ixLocation` |
 |  | `ixxFilePath` | `ixxLocation` |
 |  | `metaFilePath`, `textSearchAdapterId` | dropped |
-| Every track | `rpcDriverName` | dropped |
+| Every track | `formatAbout.conf`, `rpcDriverName` | dropped |
 | Every track but `ReferenceSequenceTrack` | `textSearchAdapter`, `textSearching.textSearchAdapter` | `textSearch.adapter` |
 |  | `textSearchIndexingAttributes`, `textSearching.indexingAttributes` | `textSearch.attributes` |
 |  | `textSearching.indexingFeatureTypesToExclude` | `textSearch.excludeTypes` |

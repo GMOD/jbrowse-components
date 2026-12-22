@@ -172,10 +172,11 @@ function navToLoc(
 ## pairedEndsLocString
 
 A paired record's two ends as one loc string an LGV opens side by side,
-`windowBp` either side of each junction. Each panel is turned so the sequence
-its end keeps reads left to right into the join. Two ends of one contig
-closer than a window merge into the single span between them. `undefined`
-for a record with one end.
+`windowBp` either side of each junction. Across two contigs each panel is
+turned so the sequence its end keeps reads left to right into the join; on
+one contig the panels run in genome order, unturned, and merge into the
+single span between them where they touch. `undefined` for a record with one
+end.
 
 ```ts
 import { pairedEndsLocString } from '@jbrowse/sv-core'

@@ -132,7 +132,7 @@ const loaders: ReExportLoaders = {
   'tss-react': () => import('./frameworkWorkerModules.generated.ts').then(m => m.default['tss-react']),
   'tss-react/mui': () => import('./frameworkWorkerModules.generated.ts').then(m => m.default['tss-react/mui']),
   '@jbrowse/core/assemblyManager': () => import('../assemblyManager/index.ts').then(ns => ({ ...ns, __esModule: true })),
-  '@jbrowse/core/assemblyManager/assembly': () => import('../assemblyManager/assembly.ts').then(ns => ({ ...ns, __esModule: true })),
+  '@jbrowse/core/assemblyManager/assembly': () => import('../assemblyManager/assembly.ts'),
   '@jbrowse/core/assemblyManager/assemblyConfigSchema': () => import('../assemblyManager/assemblyConfigSchema.ts').then(ns => ({ ...ns, __esModule: true })),
   '@jbrowse/core/assemblyManager/expandAssemblyConfigShorthand': () => import('../assemblyManager/expandAssemblyConfigShorthand.ts'),
   '@jbrowse/core/assemblyManager/geneticCodes': () => import('../assemblyManager/geneticCodes.ts'),

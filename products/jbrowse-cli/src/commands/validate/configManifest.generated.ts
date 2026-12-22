@@ -2028,6 +2028,12 @@ export const configManifest: ConfigManifest = {
               "type": "boolean"
             }
           ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
+          ],
           "schema": "FormatAbout",
           "writes": "members"
         }
@@ -2170,6 +2176,12 @@ export const configManifest: ConfigManifest = {
               "type": "boolean"
             }
           ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
+          ],
           "schema": "FormatAbout",
           "writes": "members"
         }
@@ -2245,6 +2257,12 @@ export const configManifest: ConfigManifest = {
               "name": "hideUris",
               "type": "boolean"
             }
+          ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
           ],
           "schema": "FormatAbout",
           "writes": "members"
@@ -2377,6 +2395,12 @@ export const configManifest: ConfigManifest = {
               "name": "hideUris",
               "type": "boolean"
             }
+          ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
           ],
           "schema": "FormatAbout",
           "writes": "members"
@@ -2518,6 +2542,12 @@ export const configManifest: ConfigManifest = {
               "type": "boolean"
             }
           ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
+          ],
           "schema": "FormatAbout",
           "writes": "members"
         }
@@ -2655,6 +2685,12 @@ export const configManifest: ConfigManifest = {
               "name": "hideUris",
               "type": "boolean"
             }
+          ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
           ],
           "schema": "FormatAbout",
           "writes": "members"
@@ -2795,6 +2831,12 @@ export const configManifest: ConfigManifest = {
               "type": "boolean"
             }
           ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
+          ],
           "schema": "FormatAbout",
           "writes": "members"
         }
@@ -2934,6 +2976,12 @@ export const configManifest: ConfigManifest = {
               "type": "boolean"
             }
           ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
+          ],
           "schema": "FormatAbout",
           "writes": "members"
         }
@@ -3071,6 +3119,12 @@ export const configManifest: ConfigManifest = {
               "name": "hideUris",
               "type": "boolean"
             }
+          ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
           ],
           "schema": "FormatAbout",
           "writes": "members"
@@ -3211,6 +3265,12 @@ export const configManifest: ConfigManifest = {
               "type": "boolean"
             }
           ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
+          ],
           "schema": "FormatAbout",
           "writes": "members"
         }
@@ -3348,6 +3408,12 @@ export const configManifest: ConfigManifest = {
               "name": "hideUris",
               "type": "boolean"
             }
+          ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
           ],
           "schema": "FormatAbout",
           "writes": "members"
@@ -3493,6 +3559,12 @@ export const configManifest: ConfigManifest = {
               "name": "hideUris",
               "type": "boolean"
             }
+          ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
           ],
           "schema": "FormatAbout",
           "writes": "members"
@@ -14109,6 +14181,7 @@ export const configManifest: ConfigManifest = {
         "legend",
         "height",
         "displayedRegions",
+        "regionsBeforeHiding",
         "minimumRadiusPx",
         "spacingPx",
         "paddingPx",
@@ -14334,6 +14407,12 @@ export const configManifest: ConfigManifest = {
               "name": "hideUris",
               "type": "boolean"
             }
+          ],
+          "legacyKeys": [
+            "conf"
+          ],
+          "droppedKeys": [
+            "conf"
           ],
           "schema": "FormatAbout",
           "writes": "members"

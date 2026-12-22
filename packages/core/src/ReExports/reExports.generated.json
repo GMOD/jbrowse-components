@@ -712,6 +712,7 @@
     "@jbrowse/core/assemblyManager": {
       "package": "@jbrowse/core",
       "names": [
+        "Assembly",
         "assemblyConfigSchemaFactory",
         "default"
       ],
@@ -720,10 +721,10 @@
     "@jbrowse/core/assemblyManager/assembly": {
       "package": "@jbrowse/core",
       "names": [
+        "Assembly",
         "assemblyContigLengths",
         "buildRefNameMaps",
         "contigLengthMismatchMessage",
-        "default",
         "detectContigLengthMismatch",
         "getSequenceAdapterConfig",
         "lookupGeneticCodeId",
@@ -905,7 +906,6 @@
         "PreferencesConfigSchemaFactory",
         "applyConfSettings",
         "applyRetiredSpellings",
-        "arraySlotUnion",
         "bamIndexFields",
         "bamIndexSchema",
         "canonicalSpelling",
@@ -2556,6 +2556,7 @@
         "calculateRedispatchRange",
         "canReplaceView",
         "canonicalAdapterRefName",
+        "canonicalRefNameOn",
         "canonicalizeViewRefName",
         "capitalizeFirst",
         "checkAbortSignal",
@@ -3889,6 +3890,7 @@
     "@jbrowse/core/util/mstUtils": {
       "package": "@jbrowse/core",
       "names": [
+        "canonicalRefNameOn",
         "canonicalizeViewRefName",
         "findParentThat",
         "findParentThatIs",

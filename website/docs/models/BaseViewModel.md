@@ -51,7 +51,7 @@ minimized. Every view composes this model.
 | Member | Description |
 | --- | --- |
 | <span id="action-addproblem">**addProblem**</span><br><code>(problem: ViewProblem) =&gt; void</code> |  |
-| <span id="action-setdisplayname">**setDisplayName**</span><br><code>(name: string) =&gt; void</code> |  |
+| <span id="action-setdisplayname">**setDisplayName**</span><br><code>(name?: string) =&gt; void</code> |  |
 | <span id="action-setwidth">**setWidth**</span><br><code>(newWidth: number) =&gt; void</code> | Sets the view's width, which tells the app when it can start drawing. Certain views like lgv wait for it, because drawing before the width is known may fetch data for regions the view does not need.<br><br>A ResizeObserver generally calls setWidth. Views need their width to draw genomic regions properly. |
 | <span id="action-setbodymounted">**setBodyMounted**</span><br><code>(flag: boolean) =&gt; void</code> | See `bodyMounted`. Written by the view's container, which is the only thing that knows whether it rendered the body. |
 | <span id="action-setminimized">**setMinimized**</span><br><code>(flag: boolean) =&gt; void</code> |  |

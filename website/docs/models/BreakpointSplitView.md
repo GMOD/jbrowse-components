@@ -130,7 +130,7 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-rendersdisplays">[`rend
 | <span id="action-setscrollzoom">**setScrollZoom**</span><br><code>(arg: boolean) =&gt; void</code> |  |
 | <span id="action-setshowheader">**setShowHeader**</span><br><code>(arg: boolean) =&gt; void</code> |  |
 | <span id="action-reversevieworder">**reverseViewOrder**</span><br><code>() =&gt; void</code> |  |
-| <span id="action-squareview">**squareView**</span><br><code>() =&gt; void</code> |  |
+| <span id="action-squareview">**squareView**</span><br><code>() =&gt; void</code> | Every row onto the coarsest row's bp/px, each keeping its center, or onto the coarsest every row can reach. |
 | <span id="action-setlaunch">**setLaunch**</span><br><code>(launch?: LaunchInput&lt;BreakpointSplitViewCommands&gt;) =&gt; void</code> |  |
 | <span id="action-setviews">**setViews**</span><br><code>(viewInits: LinearGenomeViewPanelInit[]) =&gt; void</code> |  |
 | <span id="action-clearview">**clearView**</span><br><code>() =&gt; void</code> | Back to the import form |

@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1229)
+# model members with no description (1225)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -106,7 +106,6 @@ AssembliesMixin.removeSessionAssembly
 AssembliesMixin.removeTemporaryAssembly
 AssembliesMixin.sessionAssemblies
 AssembliesMixin.temporaryAssemblies
-Assembly.adapterLoads
 Assembly.aliases
 Assembly.allAliases
 Assembly.cytobands
@@ -116,7 +115,6 @@ Assembly.getConf
 Assembly.getRefNameColor
 Assembly.hasName
 Assembly.initialized
-Assembly.isValidRefName
 Assembly.loadPre
 Assembly.loadingP
 Assembly.name
@@ -128,11 +126,9 @@ Assembly.rpcManager
 Assembly.setContigLengthMismatch
 Assembly.setError
 Assembly.setLoadingP
-AssemblyManager.assemblyNameMap
 AssemblyManager.getCanonicalAssemblyName
 AssemblyManager.getDisplayName
 AssemblyManager.isValidRefName
-AssemblyManager.rpcManager
 Base1DView.assemblyNames
 Base1DView.bpPerPx
 Base1DView.bpToPx
@@ -270,7 +266,6 @@ BreakpointSplitView.setScrollZoom
 BreakpointSplitView.setShowHeader
 BreakpointSplitView.setViews
 BreakpointSplitView.setWidth
-BreakpointSplitView.squareView
 BreakpointSplitView.views
 ChordSyntenyDisplay.featureNoun
 ChordSyntenyDisplay.renderSvg
@@ -314,6 +309,7 @@ CircularView.setHeight
 CircularView.setLaunch
 CircularView.setShowLegend
 CircularView.setWidth
+CircularView.showAllRegions
 CircularView.showTrack
 CircularView.toggleTrack
 CircularView.totalBp
@@ -1400,8 +1396,9 @@ plugins/wiggle/src/shared/wiggleRowHookViews.ts sharesPanel
 # config slots whose type prints as their source (0)
 # fix: write the slot as { type, ... }, or teach describeValue in slotSource.ts the MST type it holds
 
-# model members and #api exports whose type prints as MST internals or collapses to nothing (17)
+# model members and #api exports whose type prints as MST internals or collapses to nothing (18)
 # fix: tag the model it names #stateModel (#internal keeps it off the site), or write the type it should read as
+Assembly.configuration
 BaseDisplay.DisplayBlurb
 BaseDisplay.RenderingComponent
 BaseDisplay.renderingProps

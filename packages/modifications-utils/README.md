@@ -122,8 +122,9 @@ unchanged. The deltas count from the read's 5' end, which is the END of `fseq`
 on a reverse read: the bases between that end and the window are still counted,
 but only as a tally, and nothing past the far side of the window is walked. A
 run past the read clamps, for this call and every later one; neither it nor an
-ML/MM length mismatch is rejected, since no producer we know writes them and
-counting the read measured 0.62x at a 1 kb view.
+ML/MM length mismatch is rejected, since counting the read measured 0.62x at a 1
+kb view. The producer known to write a run past the read, an aligner copying the
+whole read's MM onto a hard-clipped record, is refused by `getModTag`.
 
 ```ts
 import { getModPositions } from '@jbrowse/modifications-utils'
@@ -176,10 +177,12 @@ function getModProbabilityBytes(
 
 ### getModTag
 
-The read's MM tag, or undefined when its MN tag gives a different sequence
-length for MM than SEQ's. Per SAMtags, MN catches a hard clip or trim that
-shifted the bases MM's deltas count, so on a mismatch every position MM would
-place is wrong.
+The read's MM tag, or undefined when its deltas count bases other than SEQ's, so
+that every position it would place is wrong. Per SAMtags, MN is the sequence
+length MM was written for, and a hard clip or trim since leaves it different
+from SEQ's. A read with no MN is taken at its word unless it is hard-clipped:
+`minimap2 -y` copies the whole read's MM onto a hard-clipped supplementary
+record.
 
 ```ts
 import { getModTag } from '@jbrowse/modifications-utils'

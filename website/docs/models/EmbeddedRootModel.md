@@ -23,7 +23,6 @@ Each section ends with the members a composed model contributes, linked to the p
 | --- | --- |
 | <span id="property-config">**config**</span><br><code>createConfigModel(pluginManager, assemblyConfigSchema)</code> |  |
 | <span id="property-session">**session**</span><br><code>sessionModelType</code> |  |
-| <span id="property-assemblymanager">**assemblyManager**</span><br><code><a href="../assemblymanager">AssemblyManager</a></code> · default <code>{}</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>1 inherited property from one model</summary>
@@ -41,6 +40,7 @@ From [InternetAccountsMixin](../internetaccountsmixin): <span id="property-inter
 | <span id="volatile-version">**version**</span><br><code>string</code> |  |
 | <span id="volatile-rpcmanager">**rpcManager**</span><br><code>RpcManager</code> |  |
 | <span id="volatile-textsearchmanager">**textSearchManager**</span><br><code>TextSearchManager</code> |  |
+| <span id="volatile-assemblymanager">**assemblyManager**</span><br><code><a href="../assemblymanager">AssemblyManager</a></code> |  |
 
 ## Getters
 

@@ -31,21 +31,6 @@ function applyConfSettings(
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/configuration/getConf.ts)
 
-## arraySlotUnion
-
-The `ConfigurationSchemaUnion` an array slot's entries answer to, read off
-the slot's MST type, or undefined for any other slot.
-
-```ts
-import { arraySlotUnion } from '@jbrowse/core/configuration'
-
-function arraySlotUnion(
-  slotType: IAnyType,
-): ConfigurationSchemaUnionMetadata | undefined
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/configuration/configurationSchemaUnion.ts)
-
 ## canonicalSpelling
 
 A settings bag as its schema spells it, at every depth of the sub-schemas

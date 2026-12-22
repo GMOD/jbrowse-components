@@ -61,9 +61,10 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-legend">**legend**</span><br><code><a href="../../config/hiddenlegend">HiddenLegendConfig</a></code> · default <code>{}</code> | the key naming each track's ring, chords or ribbons in the corner, a [](/docs/config/hiddenlegend) object: `{ show: true }` draws it |
 | <span id="property-height">**height**</span><br><code>number</code> · default <code>400</code> | the figure's height in px, which sizes the fitted circle; the strip of controls above it is not counted. Left at its default in a multi-view session, the view opens square to its width |
 | <span id="property-displayedregions">**displayedRegions**</span><br><code>Region[]</code> · default <code>[]</code> | the regions the circle lays out, one arc each, in this order. `regions` names the same thing by refName and is the shorter form. |
+| <span id="property-regionsbeforehiding">**regionsBeforeHiding**</span><br><code>Region[] &#124; undefined</code> | the regions the circle drew before the reader hid some of them |
 | <span id="property-minimumradiuspx">**minimumRadiusPx**</span><br><code>number</code> · default <code>25</code> | how far out the circle may zoom, as the smallest radius it shrinks to; it caps bpPerPx |
 | <span id="property-spacingpx">**spacingPx**</span><br><code>number</code> · default <code>10</code> | the gap drawn between adjacent chromosome arcs |
-| <span id="property-paddingpx">**paddingPx**</span><br><code>number</code> · default <code>80</code> | blank margin between the circle and the edge of the figure |
+| <span id="property-paddingpx">**paddingPx**</span><br><code>number</code> · default <code>20</code> | the least margin between the circle and the edge of the figure, which grows to what its labels need |
 | <span id="property-minvisiblewidth">**minVisibleWidth**</span><br><code>number</code> · default <code>6</code> | arcs thinner than this many pixels are elided instead of drawn, so a few thousand unplaced contigs do not become a ring of hairlines |
 | <span id="property-launch">**launch**</span><br><code>LaunchInput&lt;CircularViewCommands&gt; &#124; undefined</code> | the launch keys still to apply, moved here by `preProcessSnapshot` and cleared once applied; not written by hand |
 
@@ -126,7 +127,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-fitlayout">**fitLayout**</span><br><code>FitLayout</code> | the circle that fills the box: its scale, radius and padding |
 | <span id="getter-fitinput">**fitInput**</span><br><code>FitInput</code> | what `fitLayout` measures the circle from |
 | <span id="getter-namesfeaturesoutside">**namesFeaturesOutside**</span><br><code>boolean</code> | a circle of one contig is a map: its ring displays' features are named outside the circle with leaders, not along their rows |
-| <span id="getter-effectivepaddingpx">**effectivePaddingPx**</span><br><code>number</code> | `paddingPx`, capped in a small box and floored at what the labels drawn at the fit or at this zoom reach |
+| <span id="getter-effectivepaddingpx">**effectivePaddingPx**</span><br><code>number</code> | `paddingPx`, or what the labels drawn at the fit or at this zoom reach where that is more |
 | <span id="getter-ring">**ring**</span><br><code>{ spacingPx: number; radiusPx: number; }</code> | the ring at this zoom: its gaps' spacing, `spacingPx` capped so the gaps take at most a quarter of it, and the radius that closes it — see `ringAt` |
 | <span id="getter-radiuspx">**radiusPx**</span><br><code>number</code> |  |
 | <span id="getter-circumferencepx">**circumferencePx**</span><br><code>number</code> |  |
@@ -145,6 +146,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-elidedregions">**elidedRegions**</span><br><code>SliceRegion[]</code> | `displayedRegions` with each run of too-narrow regions in one assembly folded into one elided slice |
 | <span id="getter-pendinglaunch">**pendingLaunch**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>LaunchInput&lt;CircularViewCommands &amp; {…}&gt; &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>LaunchInput&lt;CircularViewCommands &amp; { unknown?: Record&lt;string, unknown&gt;; malformed?: Record&lt;string, unknown&gt;; legacyInit?: boolean; }&gt; &#124; undefined</code></pre></dialog></span> | the launch state still to apply |
 | <span id="getter-assemblynames">**assemblyNames**</span><br><code>string[]</code> |  |
+| <span id="getter-hiddenfromregions">**hiddenFromRegions**</span><br><code>Region[] &#124; undefined</code> | what `showAllRegions` goes back to, where it would draw more: the regions before the reader hid some, else each genome's whole |
 | <span id="getter-trackdisplays">**trackDisplays**</span><br><code>DisplayModel[]</code> | each track's display, the one the circle draws |
 | <span id="getter-ringdisplays">**ringDisplays**</span><br><code>RingDisplay[]</code> | the displays drawn as rings, in track order |
 | <span id="getter-chorddisplays">**chordDisplays**</span><br><code>ChordLayerDisplay[]</code> | the displays drawing across the circle, in track order |
@@ -177,6 +179,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-chordthinfadefloor">**chordThinFadeFloor**</span><br><code>1 &#124; 0.15</code> | the least alpha the thin fade leaves a ribbon, 1 while it is off |
 | <span id="getter-staticslices">**staticSlices**</span><br><code>Slice[]</code> | the slices at this zoom, in radians |
 | <span id="getter-legendspec">**legendSpec**</span><br><code>LegendSpec</code> | one row per track: its name beside the color or ramp it paints with |
+| <span id="getter-showallmenuitems">**showAllMenuItems**</span><br><code>MenuItem[]</code> | the menu item that undoes `filterRegions`, while it would |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>29 inherited getters from 6 models</summary>
@@ -205,12 +208,13 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-rendersdisplays">[`rend
 | <span id="method-legendcigarops">**legendCigarOps**</span><br><code>() =&gt; number</code> | a ribbon draws no indel blocks, so the key lists none |
 | <span id="method-isringdisplay">**isRingDisplay**</span><br><code>(display: { type: string; }) =&gt; boolean</code> | whether a display draws as a ring: one registered for another view, laid out along the ring host's strip, where one registered for this view draws across the circle |
 | <span id="method-chordat">**chordAt**</span><br><code>(dx: number, dy: number) =&gt; ChordHit &#124; undefined</code> | the chord or ribbon under a point `dx`,`dy` CSS px from the circle's centre in the screen frame |
-| <span id="method-bandat">**bandAt**</span><br><code>(dx: number, dy: number) =&gt; string &#124; undefined</code> | the place of the chromosome whose ideogram band holds a point `dx`,`dy` CSS px from the circle's centre in the screen frame |
+| <span id="method-bandat">**bandAt**</span><br><code>(dx: number, dy: number) =&gt; string &#124; undefined</code> | the place of the chromosome whose ideogram band, ticks or label hold a point `dx`,`dy` CSS px from the circle's centre in the screen frame |
 | <span id="method-bandcenter">**bandCenter**</span><br><code>(key: string) =&gt; [number, number] &#124; undefined</code> | the middle of the ideogram band `key` names, CSS px from the circle's centre in the screen frame: the point `bandAt` answers `key` for |
-| <span id="method-lineartracksfor">**linearTracksFor**</span><br><code>(assemblyName: string) =&gt; TrackInit[]</code> | the tracks a linear view of one genome on this circle opens with: each track on that genome but the synteny tracks, a ring as its display and a chord track as the linear view's own |
+| <span id="method-lineartracksfor">**linearTracksFor**</span><br><code>(assemblyName: string) =&gt; TrackInit[]</code> | the tracks a linear view of one genome on this circle opens with: each track on that genome but the synteny tracks, a ring as its display and a chord track as the linear view's own. The SV inspector's chord track is its own and in no session, so no other view can open it |
 | <span id="method-tracksmenuitem">**tracksMenuItem**</span><br><code>() =&gt; MenuItem</code> | each track's own menu, which on a linear view hangs off its label and on the circle has nowhere else to go |
 | <span id="method-legendspecin">**legendSpecIn**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(palette?, undrawnIds?) =&gt; LegendSpec</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(palette?: JBrowsePalette, undrawnIds?: readonly string[]) =&gt; LegendSpec</code></pre></dialog></span> | `legendSpec` in another theme, the SVG export's, without the tracks whose displays the export left out |
 | <span id="method-legendsectionsin">**legendSectionsIn**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(palette?, undrawnIds?) =&gt; LegendSection[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(palette?: JBrowsePalette, undrawnIds?: readonly string[]) =&gt; LegendSection[]</code></pre></dialog></span> | every section `legendSpecIn` draws, the ones the reader closed included |
+| <span id="method-chromosomemenuitems">**chromosomeMenuItems**</span><br><code>(key: string) =&gt; MenuItem[]</code> | the menu on the chromosome `bandAt` names, which hides and shows chromosomes unless the host picks them (`disableImportForm`) |
 | <span id="method-menuitems">**menuItems**</span><br><code>() =&gt; MenuItem[]</code> | return the view menu items, none while the import form shows |
 
 <details class="inherited-members" data-pagefind-ignore>
@@ -246,6 +250,8 @@ From [SyntenyFilterMixin](../syntenyfiltermixin): <span id="method-lowerbound">[
 | <span id="action-setbpperpx">**setBpPerPx**</span><br><code>(newVal: number) =&gt; void</code> |  |
 | <span id="action-zoomtopoint">**zoomToPoint**</span><br><code>(newBpPerPx: number, cursorX: number, cursorY: number) =&gt; void</code> | zoom about a point on the figure, keeping the chord, ring or ruler drawn there under it (`zoomedPoint`). The point is its offset in screen px from the middle of the circle |
 | <span id="action-setdisplayedregions">**setDisplayedRegions**</span><br><code>(regions: Region[]) =&gt; void</code> |  |
+| <span id="action-filterregions">**filterRegions**</span><br><code>(keep: (region: Region) =&gt; boolean) =&gt; void</code> | draw only the regions `keep` answers for, which `showAllRegions` undoes |
+| <span id="action-showallregions">**showAllRegions**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-activatetrackselector">**activateTrackSelector**</span><br><code>() =&gt; Widget &#124; undefined</code> |  |
 | <span id="action-toggletrack">**toggleTrack**</span><br><code>(trackId: string) =&gt; boolean</code> |  |
 | <span id="action-seterror">**setError**</span><br><code>(error: unknown) =&gt; void</code> |  |
