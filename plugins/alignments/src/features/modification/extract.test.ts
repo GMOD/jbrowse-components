@@ -109,6 +109,22 @@ describe('extractModifications', () => {
     expect(out.map(m => [m.position, m.modType])).toEqual([[102, 'a']])
   })
 
+  test.each([false, true])(
+    'a hard-clipped read with no MN draws and lists nothing, 2-color %s',
+    unmodified => {
+      const clipped = new SimpleFeature({
+        ...makeFeature().toJSON(),
+        CIGAR: '6H4M',
+      })
+      const detected = new Set<string>()
+      const layer: LayerSpec = { field: 'modifications', unmodified }
+      const region = { start: 0, end: Number.MAX_SAFE_INTEGER } as Region
+      expect(drive(clipped, layer, region, detected)).toEqual([])
+      expect([...detected]).toEqual([])
+      expect(drive(makeFeature(), layer, region)).not.toEqual([])
+    },
+  )
+
   test('threshold hides low-probability calls', () => {
     const { out } = run({
       field: 'modifications',

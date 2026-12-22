@@ -107,6 +107,10 @@ Modifications** paints them in two modes:
   **Color by → Cytosine context** picks CpG, CHG, CHH, non-CpG (CHG and CHH
   together) or all cytosines
 
+A hard-clipped read with no MN tag shows no marks, since its MM tag may count
+bases the clip removed. `minimap2 -y` writes supplementary alignments this way;
+adding `-Y` soft-clips them, and their marks are drawn.
+
 See the [methylation tutorial](/docs/tutorials/methylation) for an end-to-end
 modified-base workflow.
 

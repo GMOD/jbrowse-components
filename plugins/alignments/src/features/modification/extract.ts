@@ -83,9 +83,8 @@ export function extractModifications(
     return
   }
 
-  // Which types this read declares, from the MM tag's HEADERS — no delta walk,
-  // no read sequence, no CIGAR. Two things want this and neither wants a
-  // position:
+  // Which types this read declares, from the MM tag's HEADERS — no delta walk
+  // and no read sequence. Two things want this and neither wants a position:
   // - detectedModifications lists every type so the menu can offer all of them
   //   (isolation filters what is *rendered*, not what is detected).
   // - seenModTypes collects (strand, type) pairs; the caller resolves simplex

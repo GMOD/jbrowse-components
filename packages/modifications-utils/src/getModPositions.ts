@@ -253,8 +253,10 @@ function walkGroup(
  * END of `fseq` on a reverse read: the bases between that end and the window
  * are still counted, but only as a tally, and nothing past the far side of the
  * window is walked. A run past the read clamps, for this call and every later
- * one; neither it nor an ML/MM length mismatch is rejected, since no producer
- * we know writes them and counting the read measured 0.62x at a 1 kb view.
+ * one; neither it nor an ML/MM length mismatch is rejected, since counting the
+ * read measured 0.62x at a 1 kb view. The producer known to write a run past
+ * the read, an aligner copying the whole read's MM onto a hard-clipped record,
+ * is refused by `getModTag`.
  *
  * @param mm - MM tag string (e.g., "C+m,2,2,1;A+a,0,3")
  * @param fseq - Read sequence
