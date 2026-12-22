@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { parseLinesLazy } from '@gmod/gff-nostream'
 import { revcom } from '@jbrowse/core/util'
 import createJexlInstance from '@jbrowse/core/util/jexl'
@@ -298,37 +300,36 @@ describe.each(['+', '-'] as const)(
   },
 )
 
-// Human adenovirus C's E1A, NC_001405.1, as NCBI's GFF3 has them
-const ADENOVIRUS = `
-gene 467 1630 + . ID=gene-HAdVC_gp01;Name=E1A;gbkey=Gene
-CDS 559 1111 + 0 ID=cds-NP_040507.1;Parent=gene-HAdVC_gp01;Name=NP_040507.1;product=control protein E1A;protein_id=NP_040507.1
-CDS 559 973 + 0 ID=cds-NP_040508.1;Parent=gene-HAdVC_gp01;Name=NP_040508.1;product=control protein E1A 243R;protein_id=NP_040508.1
-intron 637 1225 + . ID=id-HAdVC_gp01;Parent=gene-HAdVC_gp01
-CDS 1226 1542 + 2 ID=cds-NP_040507.1;Parent=gene-HAdVC_gp01;Name=NP_040507.1;product=control protein E1A;protein_id=NP_040507.1
-CDS 1226 1542 + 2 ID=cds-NP_040508.1;Parent=gene-HAdVC_gp01;Name=NP_040508.1;product=control protein E1A 243R;protein_id=NP_040508.1
-polyA_signal_sequence 1608 1613 + . ID=id-HAdVC_gp01-6;Parent=gene-HAdVC_gp01`
-  .trim()
+test.each([
+  ['naming none', ''],
+  ['naming two', ';protein_id=A,B'],
+])('a gene with a CDS row %s stays as its rows', (_name, attrs) => {
+  const gene = geneOf(
+    [
+      ...protein('A', [[100, 112]]),
+      ...protein('B', [[200, 212]]),
+      [300, 312, `ID=cds-A${attrs}`],
+    ],
+    '+',
+  )
+  expect(gene.children().map(cds => cds.id())).toEqual(['g-0', 'g-1', 'g-2'])
+})
+
+const ADENOVIRUS_E1A = readFileSync(
+  require.resolve('./test_data/adenovirus_c_NC_001405.1.gff3'),
+  'utf8',
+)
   .split('\n')
-  .map(row => {
-    const [type, start, end, strand, phase, ...attrs] = row.split(' ')
-    return [
-      'NC_001405.1',
-      'RefSeq',
-      type,
-      start,
-      end,
-      '.',
-      strand,
-      phase,
-      attrs.join(' '),
-    ].join('\t')
-  })
+  .filter(row => row.includes('gene-HAdVC_gp01'))
 
 test('a split gene saves to GFF3 as the rows of its file', () => {
-  const gene = new Gff3Feature(parseLinesLazy(ADENOVIRUS)[0]!, 'g')
+  const gene = new Gff3Feature(parseLinesLazy(ADENOVIRUS_E1A)[0]!, 'g')
   expect(gene.children().map(f => f.get('product'))).toEqual([
+    undefined,
     'control protein E1A',
     'control protein E1A 243R',
+    undefined,
+    undefined,
     undefined,
     undefined,
   ])
@@ -338,7 +339,7 @@ test('a split gene saves to GFF3 as the rows of its file', () => {
   })
     .split('\n')
     .slice(1)
-  expect(saved.toSorted()).toEqual(ADENOVIRUS.toSorted())
+  expect(saved.toSorted()).toEqual(ADENOVIRUS_E1A.toSorted())
   const outline = (f: Feature): unknown[] => [
     f.get('type'),
     f.get('protein_id'),

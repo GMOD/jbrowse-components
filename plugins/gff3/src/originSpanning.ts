@@ -59,9 +59,9 @@ function clip(
         // gathered before the cut, so either half knows a protein it holds part
         // of was cut, and names it as the whole gene does
         subfeatures: codingByProtein(feature).flatMap((child, i) => {
-          const { sourceIndex = i } = child
+          const { childKey = i } = child
           const piece = clip(child, start, end, shift, strand)
-          return piece ? [{ ...piece, sourceIndex }] : []
+          return piece ? [{ ...piece, childKey }] : []
         }),
       }
     : undefined
@@ -69,10 +69,10 @@ function clip(
 
 /**
  * A feature as a piece cut at the origin holds it. The piece keeps only the
- * children that fall in it, so each records `sourceIndex`, its place among its
- * parent's children in the file, and a piece's child ids name the same
- * children the whole feature's do (`wholeSubfeatureId`). A CDS gathered from
- * its rows (`codingByProtein`) records its protein instead.
+ * children that fall in it, so each records `childKey`, its place among its
+ * parent's children in the file or the protein `codingByProtein` gathered it
+ * for, and a piece's child ids name the same children the whole feature's do
+ * (`wholeSubfeatureId`).
  *
  * `originCut` is the end the piece lost, a child wholly on one side having lost
  * none. `Gff3Feature` answers `get('originCut')` with it, so a reader numbering
@@ -80,7 +80,7 @@ function clip(
  * of the serialized feature, as it is no attribute of the file's.
  */
 export interface OriginPiece extends LazyGffFeature {
-  sourceIndex?: number | string
+  childKey?: number | string
   originCut?: 'start' | 'end'
 }
 

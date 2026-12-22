@@ -168,8 +168,8 @@ export class Gff3Feature implements Feature {
    */
   public children() {
     this.inflated ??= codingByProtein(this.data).map((f, i) => {
-      const { sourceIndex = i } = f
-      return new Gff3Feature(f, `${this.uniqueId}-${sourceIndex}`, this)
+      const { childKey = i } = f
+      return new Gff3Feature(f, `${this.uniqueId}-${childKey}`, this)
     })
     return this.inflated
   }
@@ -188,7 +188,7 @@ export class Gff3Feature implements Feature {
     const {
       attributeString,
       subfeatures,
-      sourceIndex,
+      childKey,
       originCut,
       ...rest
     }: OriginPiece = this.data
