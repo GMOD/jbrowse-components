@@ -16,6 +16,3 @@ description: "Open circular-view items after the ring, chord and circular-synten
 - **A zoom rebuilds the ribbon hit cache** (`ribbonHitTest`), where a rotation
   keeps it.
 - **The Canvas2D rung repaints every frame**, seconds at 67k ribbons.
-- **A zoom by the buttons cuts long contig names at the top edge.** It holds the
-  rim's top where it was, and the small contigs a zoom brings in (hg19's
-  `chr6_ssto_hap7`) have longer names than the margin was fitted to.

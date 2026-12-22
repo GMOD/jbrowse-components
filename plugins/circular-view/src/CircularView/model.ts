@@ -97,7 +97,7 @@ import {
 import { circularLaunchKeys } from './launchKeys.ts'
 import { buttonTurn, zoomAnchor, zoomedPoint } from './navigation.ts'
 import { middleOnScreen } from './onScreen.ts'
-import { ideogramBand, sliceReachPx } from './rulerLabels.ts'
+import { figureGutterPx, ideogramBand, sliceReachPx } from './rulerLabels.ts'
 import { buildChordAxis, gapUnitsAfter, layoutSlices } from './slices.ts'
 
 import type { PaintRun } from '../chords/ideogramPaint.ts'
@@ -1302,7 +1302,9 @@ function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #action
        * zoom about `zoomAnchor`, or, where the whole figure then fits the
-       * view, center it
+       * view, center it. A rim held by its top keeps the room above it that the
+       * labels drawn at the new zoom need, up to half the view: more than
+       * `effectivePaddingPx`, which a fitted circle caps to keep its size
        */
       zoomWithoutCursor(newBpPerPx: number) {
         const { bpPerPx: fitBpPerPx = 0 } = self.fitLayout
@@ -1314,7 +1316,17 @@ function stateModelFactory(pluginManager: PluginManager) {
           self.panX = 0
           self.panY = 0
         } else {
-          this.zoomToPoint(newBpPerPx, ...zoomAnchor(self))
+          const [x, y] = zoomAnchor(self)
+          const holdsTop = y === -self.radiusPx
+          this.zoomToPoint(newBpPerPx, x, y)
+          if (holdsTop) {
+            const needPx = Math.max(
+              self.effectivePaddingPx,
+              figureGutterPx(self) + self.fitInput.edgePx,
+            )
+            const roomPx = self.circleCenterXY[1] - self.radiusPx
+            self.panY += Math.max(0, Math.min(needPx, self.height / 2) - roomPx)
+          }
         }
       },
 

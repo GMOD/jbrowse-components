@@ -4,7 +4,7 @@ import TimeTraveller from '@jbrowse/core/util/TimeTraveller'
 import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 
 import stateModelFactory from './model.ts'
-import { maxLabelGutterPx } from './rulerLabels.ts'
+import { figureGutterPx, maxLabelGutterPx } from './rulerLabels.ts'
 import { bpToRadians } from './slices.ts'
 
 import type { Region } from '@jbrowse/core/util/types'
@@ -637,6 +637,49 @@ test('a zoom that un-elides a long label pads for it in place', () => {
   expect(view.effectivePaddingPx).toBeGreaterThan(fitPadding)
   expect(view.circleCenterXY).toEqual([300, 300])
 })
+
+// hg19's chr6_ssto_hap7 draws only once zoomed, with a longer name than the fit
+// left room for, and the button held the rim where that name was cut off
+test.each([
+  { width: 600, height: 600, turns: 0 },
+  { width: 600, height: 600, turns: 3 },
+  { width: 800, height: 400, turns: 0 },
+  { width: 300, height: 900, turns: 0 },
+])(
+  'the zoom in button makes room above the rim for a longer label in $width×$height, turned $turns times',
+  ({ width, height, turns }) => {
+    const view = createView({
+      regions: [
+        ...Array.from({ length: 20 }, (_, i) =>
+          region(`chr${i + 1}`, 100_000_000),
+        ),
+        region('verylongcontigname_1', 12_000_000),
+        region('verylongcontigname_2', 12_000_000),
+      ],
+      width,
+      height,
+    })
+    for (let i = 0; i < turns; i++) {
+      view.rotateClockwiseButton()
+    }
+    const fitGutter = figureGutterPx(view)
+    const fitted = view.circleCenterXY
+    let longestGutter = 0
+    for (let i = 0; i < 7; i++) {
+      view.zoomInButton()
+      const gutter = figureGutterPx(view)
+      longestGutter = Math.max(longestGutter, gutter)
+      const [, cy] = view.circleCenterXY
+      expect(cy - view.radiusPx).toBeGreaterThan(gutter)
+      expect(cy - view.radiusPx).toBeLessThanOrEqual(height / 2 + 1e-6)
+    }
+    expect(longestGutter).toBeGreaterThan(fitGutter)
+    for (let i = 0; i < 7; i++) {
+      view.zoomOutButton()
+    }
+    expect(view.circleCenterXY).toEqual(fitted)
+  },
+)
 
 function openView(snapshot: Record<string, unknown>) {
   const pluginManager = new PluginManager()
