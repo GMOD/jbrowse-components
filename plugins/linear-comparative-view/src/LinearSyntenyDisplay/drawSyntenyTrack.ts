@@ -9,7 +9,7 @@ import {
 import { isInstanceInvisible } from '@jbrowse/synteny-core'
 
 import { WHOLE_FEATURE } from './hoveredStretch.ts'
-import { clickedTileHull } from './instanceInterleave.ts'
+import { clickedTileHulls } from './instanceInterleave.ts'
 import { STROKE_ALPHA } from './shaders/syntenyTypes.generated.ts'
 import {
   fillShade,
@@ -304,9 +304,9 @@ export function drawSyntenyTrack(
       strokeFeatureSideEdges(ctx, c, yTop, height, drawCurves)
     }
   }
-  const hull =
-    clickedFeatureId > 0 ? clickedTileHull(data, clickedFeatureId) : undefined
-  if (hull) {
+  const hulls =
+    clickedFeatureId > 0 ? clickedTileHulls(data, clickedFeatureId) : []
+  for (const hull of hulls) {
     const c = projectSpanCorners(
       data,
       hull.first,

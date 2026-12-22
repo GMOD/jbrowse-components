@@ -1,4 +1,6 @@
 import type { PerRegionRenderingBackend } from '@jbrowse/render-core/perRegionRenderingBackend'
+import type { InstanceLanes } from '@jbrowse/synteny-core'
+
 // Per-segment line geometry, in SoA form, with no color in it. Coordinates are
 // absolute genomic cumBp (Float64Array); the CPU/SVG renderers consume them
 // directly. The GPU renderer stores each coord window-relative (cumBp - base) as
@@ -11,12 +13,11 @@ import type { PerRegionRenderingBackend } from '@jbrowse/render-core/perRegionRe
 // fetched data and the zoom, never on the palette. `instanceFeatureIdx` maps
 // each segment back to the feature it came from so colors can be recomputed
 // against it alone — see `computeDotplotColors`.
-export interface DotplotInstanceData {
+export interface DotplotInstanceData extends InstanceLanes {
   x1: Float64Array
   y1: Float64Array
   x2: Float64Array
   y2: Float64Array
-  instanceFeatureIdx: Uint32Array
   // The CIGAR operator each segment was drawn as, for the hover tooltip to name
   // — the one thing about a segment that its geometry cannot answer, since a
   // deletion and a skip both advance the h axis alone and look identical. Not a

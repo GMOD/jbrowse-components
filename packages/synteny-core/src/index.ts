@@ -3,6 +3,7 @@ export {
   buildBpRegionIndex,
   cumBpAtGenomicCoord,
   cumBpInEntry,
+  findRegionEntries,
   findRegionEntry,
   regionsCumBpSpan,
 } from './bpRegionIndex.ts'
@@ -22,13 +23,18 @@ export { clampBlockToRegions } from './clampBlockToRegions.ts'
 export { placeBlockInRegions } from './placeBlockInRegions.ts'
 export type { PlacedBlock } from './placeBlockInRegions.ts'
 export {
+  createPlacementLanes,
+  instanceLanesOf,
+  instancePlacements,
+} from './placementLanes.ts'
+export type { InstanceLanes, PlacementLanes } from './placementLanes.ts'
+export {
   declaredAnchorColorOf,
   declaredLanes,
   declaredLanesOf,
 } from './declaredLanes.ts'
 export type { DeclaredLane } from './declaredLanes.ts'
 export {
-  clipLargeBlockToWindow,
   clipSyntenyFeature,
   splitSyntenyFeatureAtGaps,
 } from './clipSyntenyFeature.ts'

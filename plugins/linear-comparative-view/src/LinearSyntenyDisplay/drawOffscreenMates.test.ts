@@ -1296,7 +1296,7 @@ test('a click on one says the contig is displayed', () => {
 })
 
 // WHERE THE RIBBONS ARE, which is not where the BLOCKS are once
-// `clipLargeBlockToWindow` has re-anchored a chain to its visible slice.
+// `placeBlockInRegions` has re-anchored a chain to its visible slice.
 // `mateStarts`/`mateEnds` stay the untrimmed extent on purpose (the detail
 // panel's) and the mark itself is decided from `mateAxis`, so a click reading
 // the block extent went somewhere the mark was never about — on a

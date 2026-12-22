@@ -6,11 +6,7 @@ import {
   CIGAR_N,
   CIGAR_RUN,
   CIGAR_X,
-  parseCigar2Typed,
-  parseCoarseCigar,
 } from '@jbrowse/cigar-utils'
-
-import type { BpRegionIndex } from './bpRegionIndex.ts'
 
 // Per-perspective PIF/PAF CIGAR consumption, matching buildSyntenyGeometry's
 // walk: bp1 (query / v1 side) advances on M/=/X and D/N; bp2 (target / v2 side)
@@ -28,7 +24,7 @@ import type { BpRegionIndex } from './bpRegionIndex.ts'
 // verbatim while putting the mate in read coordinates that already EXCLUDE the
 // clip (`buildReadVsRefFeatures`, `clipLengthAtStartOfRead`). So a leading
 // `100S` walked the re-anchored block 100bp along both axes past where the block
-// says it starts, and since `clipLargeBlockToWindow` fires once a block exceeds
+// says it starts, and since `placeBlockInRegions` clips to the window once a block exceeds
 // 4x the window — ~1bp/px on a 20kb read segment, an ordinary inspection zoom —
 // every CIGAR tile and marker on it landed 100bp short of the ribbon it sits in,
 // which in transparent-indels mode is a hole at the trailing end.
@@ -75,9 +71,8 @@ export interface ClippedSyntenyFeature {
 // [winStart, winEnd], returning the re-anchored coords + trimmed CIGAR, or
 // undefined if the block doesn't overlap the window.
 //
-// **`winStart`/`winEnd` MUST be integer bp**, and both callers snap them —
-// outward in `clipLargeBlockToWindow` (a viewport bound), inward in
-// `executeSyntenyFeaturesAndPositions`' trim path (a region-containment bound).
+// **`winStart`/`winEnd` MUST be integer bp**, and `placeBlockInRegions` snaps
+// them: outward for the fetch window, inward for a region's own bounds.
 // A fractional window breaks the output two ways at once: the boundary ops are
 // trimmed to it and then packed through `(cHi - cLo) << 4`, whose ToInt32
 // TRUNCATES the length (a 0.6bp remnant becomes a zero-length op), while
@@ -327,133 +322,4 @@ export function splitSyntenyFeatureAtGaps(
   }
   close()
   return runs
-}
-
-// Worker glue over clipSyntenyFeature: gate on size + resolve the v1 region the
-// fetch window is over, convert the window to that region's local bp, parse
-// the CIGAR (or the coarse tier's fold of it) and clip. Returns undefined
-// (leave the block untouched) unless it is a block with an alignment string
-// more than `spanRatio`x the window on a clippable region. The clip
-// itself is region-orientation-agnostic (it walks genomic query bp forward), and
-// buildSyntenyGeometry re-derives its rev1 from the cumBp order of the clipped
-// endpoints — so a reversed v1 region only changes the cumBp->local-bp window
-// mapping below, not the clip or the downstream projection.
-export function clipLargeBlockToWindow({
-  v1Index,
-  refName,
-  start,
-  end,
-  mateStart,
-  mateEnd,
-  strand,
-  cigar,
-  coarseCigar,
-  winCumLo,
-  winCumHi,
-  windowSpan,
-  spanRatio,
-}: {
-  v1Index: BpRegionIndex
-  refName: string
-  start: number
-  end: number
-  mateStart: number
-  mateEnd: number
-  strand: number
-  cigar: string | undefined
-  coarseCigar?: string
-  winCumLo: number
-  winCumHi: number
-  windowSpan: number
-  spanRatio: number
-}): ClippedSyntenyFeature | undefined {
-  if ((!cigar && !coarseCigar) || end - start <= spanRatio * windowSpan) {
-    return undefined
-  }
-  // Re-anchor to the region this refName's fetch window falls in. A refName
-  // can be displayed at several loci at once — e.g. a dispersed gene duplication
-  // shows the same contig in multiple regions — so pick the region whose cumBp
-  // span overlaps the window most (for the common single-region case, just that
-  // region; no overlap = the block is off-screen, leave it untouched). Assumes
-  // the same-refName regions are genomically DISJOINT (which the duplication
-  // case is): the downstream projection re-resolves the clipped coords with
-  // findRegionEntry, which picks the region their span overlaps MOST — the same
-  // region we clipped to only when the genomic ranges don't overlap. Overlapping
-  // copies of one locus would need a region index threaded through.
-  const entries = v1Index.entries.get(refName) ?? []
-  let r0: (typeof entries)[number] | undefined
-  let bestOverlap = 0
-  for (const e of entries) {
-    const regLo = e.bpBefore
-    const regHi = e.bpBefore + (e.region.end - e.region.start)
-    const overlap = Math.min(winCumHi, regHi) - Math.max(winCumLo, regLo)
-    if (overlap > bestOverlap) {
-      bestOverlap = overlap
-      r0 = e
-    }
-  }
-  if (!r0) {
-    return undefined
-  }
-  // Snap the window to integer bp (widen outward). winCumLo/Hi come off a
-  // fetch window snapped to a pixel-derived grid, so they can carry a sub-bp
-  // fraction. The
-  // window is only a coarse "which ops to include" bound, but the clip trims
-  // the boundary match op to start exactly at winStart — a fractional winStart
-  // makes the whole re-anchored block's coords fractional (the op lengths stay
-  // integer), rigidly shifting every tile/indel off the true integer-bp grid by
-  // that fraction. At several px/bp that reads as indels landing mid-basepair,
-  // misaligned vs the exact-bp LGVSyntenyDisplay. Flooring/ceiling keeps the
-  // clipped block on the alignment's integer grid; the <1bp widening is well
-  // inside the pan buffer.
-  //
-  // Invert bpToCumBp for this region's orientation. Forward: local =
-  // cumBp - bpBefore + start (monotonic up). Reversed: local =
-  // end - (cumBp - bpBefore) (monotonic down), so the low/high cumBp bounds map
-  // to the high/low local bp — winStart takes winCumHi and winEnd winCumLo.
-  //
-  // Clamped to the region, because the cumBp window spans every displayed
-  // region and this maps it through one of them: on a multi-region view the
-  // window is wider than the region it is being expressed in, so an unclamped
-  // winStart lands outside and the re-anchored block keeps an endpoint the
-  // projection cannot place.
-  const { region, bpBefore } = r0
-  const clampToRegion = (bp: number) =>
-    Math.min(Math.max(bp, region.start), region.end)
-  const winStart = clampToRegion(
-    region.reversed
-      ? Math.floor(region.end - (winCumHi - bpBefore))
-      : Math.floor(winCumLo - bpBefore + region.start),
-  )
-  const winEnd = clampToRegion(
-    region.reversed
-      ? Math.ceil(region.end - (winCumLo - bpBefore))
-      : Math.ceil(winCumHi - bpBefore + region.start),
-  )
-  // A block that doesn't reach the window keeps no op — every op the walk below
-  // retains has to overlap [winStart, winEnd], and the walk only ever moves
-  // forward from `start` — so answer that here, before parsing a multi-megabyte
-  // CIGAR string, which is exactly the size of block that reaches this function
-  // at all. The window is the fetch window, so a fetched block reaches it
-  // unless the same refName is displayed at several loci and the block belongs
-  // to another of them.
-  if (end < winStart || start > winEnd) {
-    return undefined
-  }
-  const ops = cigar
-    ? parseCigar2Typed(cigar)
-    : coarseCigar
-      ? parseCoarseCigar(coarseCigar)
-      : undefined
-  return ops
-    ? clipSyntenyFeature(
-        ops,
-        start,
-        mateStart,
-        mateEnd,
-        strand,
-        winStart,
-        winEnd,
-      )
-    : undefined
 }

@@ -138,7 +138,7 @@ read directly, its pairs translate to `cr` runs one for one.
   of it are kept and a run's line is within it. `coarseBpPerPxThreshold` must
   still be at least `--coarse`, for the same reason as before.
 - A flipped row re-orients its fold (`flipSyntenyFeature`), the viewport clip
-  (`clipLargeBlockToWindow`) takes the fold, `buildCigarMap` puts a point at
+  (`placeBlockInRegions`) takes the fold, `buildCigarMap` puts a point at
   both ends of a leaning run, and the LGV synteny track derives its indel
   mismatches from the fold along the row's own axis (`coarseCigarOwnAxis`) —
   four gaps a Fable review found in the first cut. A second review, on format

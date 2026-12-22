@@ -387,7 +387,7 @@ test('a contig the row already displays is scrolled to, not navigated to', async
 // The linearized bp of ctgB:350,000 — where a clipped block's ribbons are drawn
 const DRAWN_CENTER_BP = BP + 350_000
 
-// WHERE THE RIBBONS ARE, NOT WHERE THE BLOCK IS. `clipLargeBlockToWindow`
+// WHERE THE RIBBONS ARE, NOT WHERE THE BLOCK IS. `placeBlockInRegions`
 // re-anchors a chain to its visible slice, `locus` stays the UNTRIMMED extent
 // (the detail panel's), and the mark is decided from the drawn one — so the two
 // part company on exactly the alignments that produce these marks. A chain over

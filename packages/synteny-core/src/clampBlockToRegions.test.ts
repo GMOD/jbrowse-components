@@ -24,7 +24,6 @@ describe('clampBlockToRegions', () => {
       b1: 25359500,
       a2: 32400,
       b2: 32900,
-      trimmed: false,
     })
   })
 
@@ -42,7 +41,6 @@ describe('clampBlockToRegions', () => {
     })
     // der3 is the binding axis: t = 32300/32732 of the way along the block.
     const t = 32300 / 32732
-    expect(c!.trimmed).toBe(true)
     expect(c!.a2).toBeCloseTo(32300, 6)
     expect(c!.b2).toBe(32732)
     expect(c!.a1).toBeCloseTo(25326821 + t * (25359568 - 25326821), 3)

@@ -85,9 +85,8 @@ describe('synteny coordinate → pixel offset (region index)', () => {
     // The same contig shown at two disjoint loci — a duplicated gene's two
     // copies. A real duplication aligns as two SEPARATE records (one per copy),
     // so first-match projection already lands each in the region that contains
-    // it; no same-record-in-two-regions machinery is needed for the biology.
-    // (Displaying the IDENTICAL locus twice would need that machinery, but that
-    // is a display artifact, not a duplication.)
+    // it. One record over several regions is a chain crossing them, which
+    // `placeBlockInRegions` places in each.
     const v = makeView([
       { refName: 'chr1', start: 1000, end: 2000 },
       { refName: 'chr1', start: 50000, end: 51000 },

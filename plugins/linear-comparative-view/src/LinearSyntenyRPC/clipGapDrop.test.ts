@@ -12,7 +12,7 @@ jest.mock('@jbrowse/core/data_adapters/getFeatureAdapter')
 // and the top-level chain over a whole chromosome carries enormous ones — chimp
 // chr19 -> hg38 chr17 is a single 86Mb record with a 30,846,489bp `D` where the
 // pericentric inversion is, and the inverted segment is a separate record that
-// covers it. `clipLargeBlockToWindow` re-anchors such a block to the visible
+// covers it. `placeBlockInRegions` re-anchors such a block to the visible
 // window; a window inside the gap keeps only query-consuming ops, so the block
 // comes back spanning the window against a mate span of ZERO.
 //
@@ -36,7 +36,7 @@ function region(
 
 // bpPerPx 1 and a 800px viewport at offsetPx 20000, whose fetch window is
 // [18000, 22800]: the viewport plus `syntenyPanBufferPx`, which floors at
-// 2000px on a view this narrow. `clipLargeBlockToWindow` re-anchors to it.
+// 2000px on a view this narrow. `placeBlockInRegions` re-anchors to it.
 const queryView = {
   bpPerPx: 1,
   offsetPx: 20000,
@@ -293,4 +293,148 @@ test('a gap whose edge is off the target row leaves no off-screen mark', async (
   )
   expect(value.featureIds).toEqual([])
   expect(value.offscreenMates.starts).toHaveLength(0)
+})
+
+// Both rows showing several slices of the chain's contigs, as "Collapse
+// introns" and a multi-locus search leave them, at the zoom that fits them
+async function sliced(
+  querySlices: [number, number][],
+  targetSlices: [number, number][],
+  feature: Feature,
+) {
+  jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+    getFeaturesInMultipleRegionsArray: jest.fn(async () => [feature]),
+  } as never)
+  const q = querySlices.map(([s, e]) => region(QUERY_ASM, 'q1', e, s))
+  const t = targetSlices.map(([s, e]) => region(TARGET_ASM, 't1', e, s))
+  const { value } = await executeSyntenyFeaturesAndPositions({
+    pluginManager: {} as PluginManager,
+    sessionId: 't1',
+    adapterConfig: { type: 'PAFAdapter' },
+    queryView: {
+      bpPerPx: 1,
+      offsetPx: 0,
+      width: 800,
+      displayedRegions: q,
+      fetchRegions: q,
+    },
+    targetView: {
+      bpPerPx: 1,
+      offsetPx: 0,
+      displayedRegions: t,
+      windowRegions: t,
+    },
+  })
+  const { bp1, bp2, bp3, bp4 } = value.instanceData.featureCorners!
+  return {
+    value,
+    // each place the chain draws, as its span on either row in cumBp
+    drawn: Array.from(bp1, (_, i) => [
+      [bp1[i], bp2[i]],
+      [bp4[i], bp3[i]],
+    ]),
+  }
+}
+
+const MEGABASE = alignment({
+  id: 'chain',
+  start: 0,
+  end: 1_000_000,
+  mateStart: 0,
+  mateEnd: 1_000_000,
+  cigar: '1000000M',
+})
+
+test('a chain over several query slices draws in each, as one alignment', async () => {
+  const { value, drawn } = await sliced(
+    [
+      [100_000, 100_300],
+      [200_000, 200_200],
+      [300_000, 300_250],
+    ],
+    [[0, 1_000_000]],
+    MEGABASE,
+  )
+  expect(drawn).toEqual([
+    [
+      [0, 300],
+      [100_000, 100_300],
+    ],
+    [
+      [300, 500],
+      [200_000, 200_200],
+    ],
+    [
+      [500, 750],
+      [300_000, 300_250],
+    ],
+  ])
+  expect(value.featureIds).toEqual(['chain'])
+  expect(new Set(value.instanceData.instanceFeatureIdx)).toEqual(new Set([0]))
+})
+
+test('a slice added beside an aligned pair leaves the pair drawn, and marks its own mate', async () => {
+  const { value, drawn } = await sliced(
+    [
+      [200_000, 200_200],
+      [100_000, 100_300],
+    ],
+    [[200_000, 200_200]],
+    MEGABASE,
+  )
+  expect(drawn).toEqual([
+    [
+      [0, 200],
+      [0, 200],
+    ],
+  ])
+  const { starts, ends, mateStarts, lengths } = value.offscreenMates
+  expect([
+    [...starts],
+    [...ends],
+    Array.from(mateStarts),
+    [...lengths],
+  ]).toEqual([[200], [500], [100_000], [1_000_000]])
+})
+
+test('a locus shown twice is marked once in each when its mate is off screen', async () => {
+  jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+    getFeaturesInMultipleRegionsArray: jest.fn(async () => [
+      alignment({
+        id: 'whole',
+        start: 0,
+        end: 10000,
+        mateStart: 0,
+        mateEnd: 10000,
+        cigar: '10000M',
+      }),
+    ]),
+  } as never)
+  const twice = [
+    region(QUERY_ASM, 'q1', 1200, 1000),
+    region(QUERY_ASM, 'q1', 1200, 1000),
+  ]
+  const elsewhere = [region(TARGET_ASM, 't1', 50200, 50000)]
+  const { value } = await executeSyntenyFeaturesAndPositions({
+    pluginManager: {} as PluginManager,
+    sessionId: 't1',
+    adapterConfig: { type: 'PAFAdapter' },
+    queryView: {
+      bpPerPx: 1,
+      offsetPx: 0,
+      width: 800,
+      displayedRegions: twice,
+      fetchRegions: twice,
+    },
+    targetView: {
+      bpPerPx: 1,
+      offsetPx: 0,
+      displayedRegions: elsewhere,
+      windowRegions: elsewhere,
+    },
+  })
+
+  expect(value.featureIds).toEqual([])
+  expect(value.offscreenMates.starts).toHaveLength(2)
+  expect([...value.offscreenMates.counts]).toEqual([1])
 })

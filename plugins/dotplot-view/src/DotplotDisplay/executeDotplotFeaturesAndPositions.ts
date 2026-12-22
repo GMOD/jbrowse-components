@@ -7,11 +7,12 @@ import {
   buildBpRegionIndex,
   createAttributeChannels,
   createBlockSideLanes,
-  cumBpInEntry,
+  createPlacementLanes,
   declaredAttributes,
   getAlignmentOps,
   getMate,
   placeBlockInRegions,
+  regionsCumBpSpan,
   writeFeatureChannels,
 } from '@jbrowse/synteny-core'
 
@@ -25,16 +26,14 @@ import type {
   BlockSideLanes,
   BpIndexViewSnap,
   ComparativeOptions,
+  PlacementLanes,
 } from '@jbrowse/synteny-core'
 
-// Float64 because cumBp values reach Gbp-scale, which Float32 can't represent
-// without losing per-base precision. The GPU upload narrows `cumBp - base` to
-// Float32 (instanceInterleave.ts).
-export interface DotplotFeaturesAndPositionsResult extends BlockSideLanes {
-  p11: Float64Array
-  p12: Float64Array
-  p21: Float64Array
-  p22: Float64Array
+// The corners are Float64 because cumBp values reach Gbp-scale, which Float32
+// can't represent without losing per-base precision. The GPU upload narrows
+// `cumBp - base` to Float32 (instanceInterleave.ts).
+export interface DotplotFeaturesAndPositionsResult
+  extends BlockSideLanes, PlacementLanes {
   strands: Int8Array
   // Reference-span length per feature, which is all the main thread needs (the
   // minAlignmentLength filter in buildLineSegments). Shipping start+end and
@@ -45,8 +44,8 @@ export interface DotplotFeaturesAndPositionsResult extends BlockSideLanes {
   // the presets plus whatever the track declares
   attributes: Record<string, Float32Array>
   attributeRanges: Record<string, AttributeRange>
-  // Every feature's packed CIGAR ops concatenated into one transferable buffer,
-  // with cigarOffsets[i]..cigarOffsets[i+1] delimiting feature i (length n+1).
+  // Every placement's packed CIGAR ops concatenated into one transferable
+  // buffer, with cigarOffsets[i]..cigarOffsets[i+1] delimiting placement i.
   // An array-of-arrays would be structured-cloned per feature — the one thing on
   // this payload that isn't a zero-copy transfer — and CIGAR data dwarfs
   // everything else here. Empty slice = no CIGAR detail was worth shipping at
@@ -133,6 +132,7 @@ export async function executeDotplotFeaturesAndPositions({
   // DotplotDisplay/afterAttach.ts.
   const hIndex = buildBpRegionIndex(hViewSnap)
   const vIndex = buildBpRegionIndex(vViewSnap)
+  const hSpan = regionsCumBpSpan(hIndex, hViewSnap.displayedRegions)
 
   // Single pass into over-allocated typed arrays (upper-bounded by the deduped
   // feature count), then subarray(0, n) to the valid count. Skipped features
@@ -143,10 +143,7 @@ export async function executeDotplotFeaturesAndPositions({
   // dictionary; CIGARs are collected per feature then concatenated into one
   // transferable pair below.
   const count = features.length
-  const p11 = new Float64Array(count)
-  const p12 = new Float64Array(count)
-  const p21 = new Float64Array(count)
-  const p22 = new Float64Array(count)
+  const placementLanes = createPlacementLanes(count)
   const strands = new Int8Array(count)
   const alignmentLengths = new Uint32Array(count)
   const channels = createAttributeChannels(
@@ -201,7 +198,7 @@ export async function executeDotplotFeaturesAndPositions({
 
     const start = f.get('start')
     const end = f.get('end')
-    const placed = placeBlockInRegions({
+    const parts = placeBlockInRegions({
       ownIndex: hIndex,
       mateIndex: vIndex,
       refName,
@@ -211,69 +208,59 @@ export async function executeDotplotFeaturesAndPositions({
       mateStart: mate.start,
       mateEnd: mate.end,
       strand,
+      window: hSpan,
       getOps: () => getAlignmentOps(f),
     })
-    const { entries } = placed
-    if (!entries) {
+    let drawn = false
+    for (const part of parts) {
+      const { entries, ops } = part
+      if (entries) {
+        drawn = true
+        // Reversed strand: the H axis is swapped so p11→p12 is a left→right walk
+        // on screen regardless of strand.
+        placementLanes.add(n, strand, part, entries)
+        // Parse only what the geometry builder could actually walk at this zoom.
+        // A whole-genome PAF is mostly sub-pixel alignments whose parsed ops
+        // would be built, shipped, and then ignored.
+        const cigar =
+          (cigarWorthParsing(
+            part.end - part.start,
+            part.mateEnd - part.mateStart,
+            hViewSnap.bpPerPx,
+            vViewSnap.bpPerPx,
+          )
+            ? (ops ?? getAlignmentOps(f))
+            : undefined) ?? EMPTY_CIGAR
+        cigarChunks.push(cigar)
+        cigarTotal += cigar.length
+      }
+    }
+    if (!drawn) {
       skippedFeatureCount++
       continue
     }
 
-    // Reversed strand: swap start/end on the H axis so p11→p12 is a left→right
-    // walk on screen regardless of strand.
-    const c11 = cumBpInEntry(
-      entries.own,
-      strand === -1 ? placed.end : placed.start,
-    )
-    const c12 = cumBpInEntry(
-      entries.own,
-      strand === -1 ? placed.start : placed.end,
-    )
-    const c21 = cumBpInEntry(entries.mate, placed.mateStart)
-    const c22 = cumBpInEntry(entries.mate, placed.mateEnd)
-    p11[n] = c11
-    p12[n] = c12
-    p21[n] = c21
-    p22[n] = c22
     strands[n] = strand
     alignmentLengths[n] = Math.abs(end - start)
     writeFeatureChannels(channelList, n, f)
     sideLanes.write(n, f, { refName, start }, mate)
-    // Parse only what the geometry builder could actually walk at this zoom. A
-    // whole-genome PAF is mostly sub-pixel alignments whose parsed ops would be
-    // built, shipped, and then ignored.
-    const cigar =
-      (cigarWorthParsing(
-        c12 - c11,
-        c22 - c21,
-        hViewSnap.bpPerPx,
-        vViewSnap.bpPerPx,
-      )
-        ? (placed.ops ?? getAlignmentOps(f))
-        : undefined) ?? EMPTY_CIGAR
-    cigarChunks.push(cigar)
-    cigarTotal += cigar.length
     n++
   }
 
   // Concatenate into the flat (data, offsets) pair the result ships. Offsets are
-  // n+1 long so feature i is always cigarData.subarray(off[i], off[i+1]).
+  // one longer so placement i is always cigarData.subarray(off[i], off[i+1]).
   statusCallback?.('Processing alignments')
   const cigarData = new Uint32Array(cigarTotal)
-  const cigarOffsets = new Uint32Array(n + 1)
+  const cigarOffsets = new Uint32Array(cigarChunks.length + 1)
   let cigarWrite = 0
-  for (let i = 0; i < n; i++) {
-    const chunk = cigarChunks[i]!
+  for (const [i, chunk] of cigarChunks.entries()) {
     cigarData.set(chunk, cigarWrite)
     cigarWrite += chunk.length
     cigarOffsets[i + 1] = cigarWrite
   }
 
   const result: DotplotFeaturesAndPositionsResult = {
-    p11: p11.subarray(0, n),
-    p12: p12.subarray(0, n),
-    p21: p21.subarray(0, n),
-    p22: p22.subarray(0, n),
+    ...placementLanes.finish(),
     strands: strands.subarray(0, n),
     alignmentLengths: alignmentLengths.subarray(0, n),
     ...channels.finish(n),

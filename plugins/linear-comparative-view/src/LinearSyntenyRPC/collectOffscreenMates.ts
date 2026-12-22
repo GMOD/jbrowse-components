@@ -2,7 +2,7 @@ import {
   comparativeFilter,
   createAttributeChannels,
   cumBpInEntry,
-  findRegionEntry,
+  findRegionEntries,
   makeStringDict,
   renameDictLane,
   writeFeatureChannels,
@@ -14,6 +14,7 @@ import type {
   AttributeRange,
   BpRegionIndex,
   FilterExtras,
+  PlacedBlock,
 } from '@jbrowse/synteny-core'
 
 // The alignments anchored in a fetch whose mate lands outside every region the
@@ -47,6 +48,9 @@ export interface OffscreenMateData {
 // beyond its length: the orientation, the contig it is anchored on (this
 // axis's), and the track's channels, as the ribbons carry them
 export interface FetchedOffscreenMates extends OffscreenMateData {
+  // 1 on the entry an alignment is tallied under in `counts` and `alignedBp`,
+  // and 0 on its marks in further displayed regions
+  tallied: Uint8Array
   strands: Int8Array
   refNameDict: string[]
   refNameIds: Uint32Array
@@ -65,6 +69,7 @@ export function emptyOffscreenMates(): FetchedOffscreenMates {
     lengths: new Float32Array(0),
     mateStarts: new Float64Array(0),
     mateEnds: new Float64Array(0),
+    tallied: new Uint8Array(0),
     strands: new Int8Array(0),
     refNameDict: [],
     refNameIds: new Uint32Array(0),
@@ -99,30 +104,52 @@ export function createOffscreenMateCollector(
   const mateStarts: number[] = []
   const mateEnds: number[] = []
   const placed: Feature[] = []
+  const tallied: number[] = []
+  let last: Feature | undefined
 
   return {
     // `anchor` is the end on this axis, which for a flipped alignment is not
-    // the feature's own span; the feature is read for its strand and channels
-    add(feature: Feature, anchor: SpanOnContig, mate: SpanOnContig) {
+    // the feature's own span; the feature is read for its strand and channels.
+    // `shown` is the part of the anchor to mark, in `unpairedIn` alone where it
+    // was cut to one region, and the rest has a ribbon or a mark of its own: an
+    // alignment added part by part is tallied once
+    add(
+      feature: Feature,
+      anchor: SpanOnContig,
+      mate: SpanOnContig,
+      shown: Pick<PlacedBlock, 'start' | 'end' | 'unpairedIn'> = anchor,
+    ) {
       const { refName, start, end } = anchor
       const id = mateRefNameDict.idFor(mate.refName)
-      counts[id] = (counts[id] ?? 0) + 1
-      const lo = Math.min(start, end)
-      const hi = Math.max(start, end)
-      alignedBp[id] = (alignedBp[id] ?? 0) + (hi - lo)
-      const entry = findRegionEntry(queryIndex, refName, lo, hi)
-      if (entry) {
-        const a = cumBpInEntry(entry, lo)
-        const b = cumBpInEntry(entry, hi)
+      const length = Math.abs(end - start)
+      let first = feature !== last
+      last = feature
+      if (first) {
+        counts[id] = (counts[id] ?? 0) + 1
+        alignedBp[id] = (alignedBp[id] ?? 0) + length
+      }
+      const entries = shown.unpairedIn
+        ? [shown.unpairedIn]
+        : findRegionEntries(
+            queryIndex,
+            refName,
+            Math.min(shown.start, shown.end),
+            Math.max(shown.start, shown.end),
+          )
+      for (const entry of entries) {
+        const a = cumBpInEntry(entry, shown.start)
+        const b = cumBpInEntry(entry, shown.end)
         starts.push(Math.min(a, b))
         ends.push(Math.max(a, b))
         mateRefNameIds.push(id)
         refNameIds.push(refNameDict.idFor(refName))
         strands.push(feature.get('strand') ?? 0)
-        lengths.push(hi - lo)
+        lengths.push(length)
         mateStarts.push(Math.min(mate.start, mate.end))
         mateEnds.push(Math.max(mate.start, mate.end))
         placed.push(feature)
+        tallied.push(first ? 1 : 0)
+        first = false
       }
     },
     finish(): FetchedOffscreenMates {
@@ -140,6 +167,7 @@ export function createOffscreenMateCollector(
         lengths: Float32Array.from(lengths),
         mateStarts: Float64Array.from(mateStarts),
         mateEnds: Float64Array.from(mateEnds),
+        tallied: Uint8Array.from(tallied),
         strands: Int8Array.from(strands),
         refNameDict: refNameDict.dict,
         refNameIds: Uint32Array.from(refNameIds),
@@ -206,9 +234,11 @@ function withoutEntries(
   const alignedBp = Float64Array.from(data.alignedBp)
   const dropped = new Uint8Array(data.starts.length)
   for (const i of refused) {
-    const id = data.mateRefNameIds[i]!
-    counts[id] = counts[id]! - 1
-    alignedBp[id] = alignedBp[id]! - data.lengths[i]!
+    if (data.tallied[i]) {
+      const id = data.mateRefNameIds[i]!
+      counts[id] = counts[id]! - 1
+      alignedBp[id] = alignedBp[id]! - data.lengths[i]!
+    }
     dropped[i] = 1
   }
   const kept = Array.from(data.starts.keys()).filter(i => !dropped[i])
@@ -222,6 +252,7 @@ function withoutEntries(
     lengths: Float32Array.from(kept, i => data.lengths[i]!),
     mateStarts: Float64Array.from(kept, i => data.mateStarts[i]!),
     mateEnds: Float64Array.from(kept, i => data.mateEnds[i]!),
+    tallied: Uint8Array.from(kept, i => data.tallied[i]!),
     strands: Int8Array.from(kept, i => data.strands[i]!),
     refNameIds: Uint32Array.from(kept, i => data.refNameIds[i]!),
     attributes: Object.fromEntries(

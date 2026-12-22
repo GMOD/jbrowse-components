@@ -1,4 +1,5 @@
 import { createInstanceCache } from '@jbrowse/render-core/instanceCache'
+import { instancePlacements } from '@jbrowse/synteny-core'
 
 import {
   INSTANCE_OFFSET_F32,
@@ -48,6 +49,7 @@ export function interleaveInstances(data: SyntenyInstanceData) {
     featureCorners,
   } = data
   const cull = featureCorners ?? data
+  const placements = instancePlacements(data)
   const buf = new ArrayBuffer(n * INSTANCE_STRIDE_BYTES)
   const f = new Float32Array(buf)
   const u32 = new Uint32Array(buf)
@@ -68,7 +70,7 @@ export function interleaveInstances(data: SyntenyInstanceData) {
     // agent-docs/ideas/waiting-on-someone-else/synteny-hover-picks-the-wrong-feature-past-16-7m-instances.md
     f[off + INSTANCE_OFFSET_F32.featureId] = instanceFeatureIdx[i]! + 1
     f[off + INSTANCE_OFFSET_F32.kind] = kinds[i]!
-    const c = featureCorners ? instanceFeatureIdx[i]! : i
+    const c = featureCorners ? placements[i]! : i
     f[off + INSTANCE_OFFSET_F32.cullBp1] = cull.bp1[c]!
     f[off + INSTANCE_OFFSET_F32.cullBp2] = cull.bp2[c]!
     f[off + INSTANCE_OFFSET_F32.cullBp3] = cull.bp3[c]!
@@ -113,8 +115,8 @@ export const syntenyInstanceCache = createInstanceCache(SYNTENY_INSTANCE_CACHE)
 // A base feature is one instance per region, so this makes the pass ~1.
 //
 // A feature drawn as match tiles (`KIND_BASE_TILE`, see `cigarSegmentKind`) is
-// outlined once, as the hull `clickedTileHull` spans: its first tile's record
-// with the end edge of its last. Stroking each tile's own side edges put two
+// outlined once per place, as the hulls `clickedTileHulls` spans: its first
+// tile's record with the end edge of its last. Stroking each tile's own side edges put two
 // hairlines on every drawn indel, hundreds across a divergent alignment.
 //
 // The predicate is `isClickedSilhouette` in syntenyTypes.slang — the kind tests
@@ -142,8 +144,8 @@ export function packClickedOutlineInstances(
       matches.push(i)
     }
   }
-  const hull = clickedTileHull(data, clickedFeatureId)
-  const count = matches.length + (hull ? 1 : 0)
+  const hulls = clickedTileHulls(data, clickedFeatureId)
+  const count = matches.length + hulls.length
   const buf = new ArrayBuffer(count * INSTANCE_STRIDE_BYTES)
   const dst = new Uint8Array(buf)
   const src = new Uint8Array(interleaved)
@@ -157,33 +159,40 @@ export function packClickedOutlineInstances(
   for (let m = 0; m < matches.length; m++) {
     copy(matches[m]!, m)
   }
-  if (hull) {
-    copy(hull.first, matches.length)
-    const f = new Float32Array(buf)
-    const off = matches.length * INSTANCE_STRIDE_WORDS
-    f[off + INSTANCE_OFFSET_F32.bp2] = data.bp2[hull.last]!
-    f[off + INSTANCE_OFFSET_F32.bp3] = data.bp3[hull.last]!
+  const f = new Float32Array(buf)
+  for (const [h, { first, last }] of hulls.entries()) {
+    const to = matches.length + h
+    copy(first, to)
+    const off = to * INSTANCE_STRIDE_WORDS
+    f[off + INSTANCE_OFFSET_F32.bp2] = data.bp2[last]!
+    f[off + INSTANCE_OFFSET_F32.bp3] = data.bp3[last]!
   }
   return { buf, count }
 }
 
-// The first and last match tile of the clicked feature, whose start and end
-// edges are its outline, or undefined where it is not drawn as tiles.
-export function clickedTileHull(
+// The first and last match tile of the clicked feature in each place it draws,
+// whose start and end edges are its outline there. Empty where it is not drawn
+// as tiles.
+export function clickedTileHulls(
   data: SyntenyInstanceData,
   clickedFeatureId: number,
 ) {
   const { instanceFeatureIdx, kinds, instanceCount } = data
-  let first = -1
-  let last = -1
+  const placements = instancePlacements(data)
+  const hulls: { first: number; last: number }[] = []
+  let hull: { first: number; last: number } | undefined
   for (let i = 0; i < instanceCount; i++) {
     if (
       instanceFeatureIdx[i]! + 1 === clickedFeatureId &&
       isTileKind(kinds[i]!)
     ) {
-      first = first < 0 ? i : first
-      last = i
+      if (hull && placements[hull.first] === placements[i]) {
+        hull.last = i
+      } else {
+        hull = { first: i, last: i }
+        hulls.push(hull)
+      }
     }
   }
-  return first < 0 ? undefined : { first, last }
+  return hulls
 }

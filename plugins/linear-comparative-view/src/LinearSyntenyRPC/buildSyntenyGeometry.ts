@@ -11,6 +11,7 @@ import {
   visitCigarPairedIndelSegments,
 } from '@jbrowse/cigar-utils'
 import { chooseGridPitch } from '@jbrowse/core/util/chooseGridPitch'
+import { instanceLanesOf } from '@jbrowse/synteny-core'
 
 import {
   KIND_BASE,
@@ -24,7 +25,7 @@ import { subPixelGapTest } from './tileMerge.ts'
 
 import type { CigarMode } from '../LinearSyntenyView/cigarModes.ts'
 import type { TileMerge } from './tileMerge.ts'
-import type { CumBpSpan } from '@jbrowse/synteny-core'
+import type { CumBpSpan, InstanceLanes } from '@jbrowse/synteny-core'
 
 // Worker-side geometry. `colors` is injected by the main thread (computedColors
 // in the display model) and is the only field SyntenyInstanceData adds. Keeps
@@ -38,7 +39,7 @@ import type { CumBpSpan } from '@jbrowse/synteny-core'
 // `bp*bpPerPxInv + panPx` — no hi/lo hp-math split. Absolute cumBp is
 // genome-scale (would need the split); the base cancels that. bp1/bp2 are the
 // top view (base0), bp3/bp4 the bottom view (base1).
-export interface SyntenyGeometry {
+export interface SyntenyGeometry extends InstanceLanes {
   bp1: Float32Array
   bp2: Float32Array
   bp3: Float32Array
@@ -54,14 +55,15 @@ export interface SyntenyGeometry {
   // SyntenyFeatureData (strands/refNames/...). Picking IDs are derived as
   // `instanceFeatureIdx[i] + 1` at interleave time (0 reserved for "no hit").
   kinds: Uint8Array
-  instanceFeatureIdx: Uint32Array
   instanceCount: number
-  // Per FEATURE, indexed by `instanceFeatureIdx`: the corners of the feature's
-  // full-span base, window-relative like bp1..bp4. Every instance of a feature
+  // The feature each placement draws, beside `instancePlacementIdx`
+  placementFeatureIdx?: Uint32Array
+  // Per PLACEMENT, indexed by `instancePlacements`: the corners of its
+  // full-span base, window-relative like bp1..bp4. Every instance of a placement
   // is culled per edge on these rather than on its own corners, so a match tile
-  // draws exactly while its feature's base would. Absent where an instance's
-  // feature index names no one ribbon (the multi-way stack), and each instance
-  // is then culled on its own corners.
+  // draws exactly while its base would. Absent where an instance's feature index
+  // names no one ribbon (the multi-way stack), and each instance is then culled
+  // on its own corners.
   featureCorners?: CornerLanes
 }
 
@@ -255,6 +257,7 @@ export function buildSyntenyGeometry({
   p12_cumBp,
   p21_cumBp,
   p22_cumBp,
+  placementFeatureIdx,
   queryGridAnchors,
   strands,
   parsedCigars,
@@ -272,12 +275,15 @@ export function buildSyntenyGeometry({
   p12_cumBp: Float64Array
   p21_cumBp: Float64Array
   p22_cumBp: Float64Array
-  // Per feature, the query axis's cumBp at RULER_GRID_ORIGIN of the displayed
-  // region it was placed in (`cumBpAtGenomicCoord`). Only its residue mod the
-  // grid pitch is read: it is what turns "a gridline of this chromosome's
-  // scalebar" into "this cumBp", and it is per feature because a view can show
-  // several regions at once, each with its own offset into cumBp.
-  queryGridAnchors: Float64Array
+  // The feature each placement draws (`PlacementLanes`). Everything below is
+  // per placement but `strands`, and "feature" in this function is a placement.
+  placementFeatureIdx?: Uint32Array
+  // The query axis's cumBp at RULER_GRID_ORIGIN of the displayed region it was
+  // placed in (`cumBpAtGenomicCoord`). Only its residue mod the grid pitch is
+  // read: it is what turns "a gridline of this chromosome's scalebar" into "this
+  // cumBp", and it is per placement because a view can show several regions at
+  // once, each with its own offset into cumBp.
+  queryGridAnchors: ArrayLike<number>
   strands: Int8Array
   parsedCigars: ArrayLike<number>[]
   cigarMode: CigarMode
@@ -333,7 +339,7 @@ export function buildSyntenyGeometry({
   // feature, and `cigarBudget` takes a `min` against the CIGAR's own length. The
   // marker ladder was bounded by the feature's whole width, which is not a
   // viewport quantity — a CIGAR-less block wider than the window keeps its full
-  // corner span, because `clipLargeBlockToWindow` re-anchors only blocks that
+  // corner span, because `placeBlockInRegions` re-anchors only blocks that
   // carry a CIGAR. Measured: one 40Mb CIGAR-less block at 1bp/px reserved
   // 1,000,003 slots (25MB across the six lanes) to emit 85 ticks, and the
   // reservation scales with zoom — the same block at base-level zoom asks for
@@ -701,7 +707,7 @@ export function buildSyntenyGeometry({
       // The walk's start corner and per-axis direction, shared with the
       // dotplot's `buildLineSegments` off the same p11..p22 lanes — a
       // reverse-strand CIGAR does not begin at the (x11, x21) corner.
-      const strand = strands[i]!
+      const strand = strands[placementFeatureIdx?.[i] ?? i]!
       let segmentCount = 0
       let hasUnaligned = false
       visitCigarPairedIndelSegments(
@@ -814,6 +820,7 @@ export function buildSyntenyGeometry({
     }
   }
   const instanceCount = ribbonCount + markerCount
+  const placements = featIdxArr.subarray(0, instanceCount)
 
   return {
     bp1: bp1Arr.subarray(0, instanceCount),
@@ -823,7 +830,8 @@ export function buildSyntenyGeometry({
     base0,
     base1,
     kinds: kindsArr.subarray(0, instanceCount),
-    instanceFeatureIdx: featIdxArr.subarray(0, instanceCount),
+    ...instanceLanesOf(placements, placementFeatureIdx),
+    placementFeatureIdx,
     instanceCount,
     featureCorners,
   }

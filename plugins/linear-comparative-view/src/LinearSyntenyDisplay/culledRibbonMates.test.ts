@@ -227,3 +227,26 @@ test('a feature whose ribbon is painted transparent is neither marked nor counte
   expect([...onQueryAxis.alignedBp]).toEqual([50])
   expect(onQueryAxis.starts[0]).toBe(100)
 })
+
+// A chain crossing two displayed slices has a ribbon in each, and either can be
+// the one whose mate scrolled off
+test('an alignment drawn in two places is marked in both and tallied once', () => {
+  const { onQueryAxis } = culledRibbonMateData(
+    {
+      ...geometry([
+        [0, 100, 200, 7000, 7100],
+        [0, 300, 400, 9000, 9100],
+        [1, 500, 600, 8000, 8100],
+      ]),
+      instancePlacementIdx: Uint32Array.from([0, 1, 2]),
+      placementFeatureIdx: Uint32Array.from([0, 0, 1]),
+    },
+    features(['ctgB', 'ctgC']),
+  )
+  expect([...onQueryAxis.starts]).toEqual([100, 300, 500])
+  expect([...onQueryAxis.mateAxis.starts]).toEqual([7000, 9000, 8000])
+  expect([...onQueryAxis.mateRefNameIds]).toEqual([0, 0, 1])
+  expect(Array.from(onQueryAxis.mateStarts)).toEqual([0, 0, 10])
+  expect([...onQueryAxis.counts]).toEqual([1, 1])
+  expect([...onQueryAxis.alignedBp]).toEqual([50, 50])
+})

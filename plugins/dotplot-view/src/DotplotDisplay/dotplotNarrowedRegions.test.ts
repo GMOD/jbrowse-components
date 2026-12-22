@@ -1,6 +1,7 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import { SimpleFeature } from '@jbrowse/core/util'
 
+import { matchStretchEnds } from './dotplotCigarDetail.ts'
 import { buildLineSegments } from './dotplotGeometry.ts'
 import { executeDotplotFeaturesAndPositions } from './executeDotplotFeaturesAndPositions.ts'
 
@@ -69,4 +70,85 @@ test('axes narrowed to loci the CIGAR does not pair draw nothing', async () => {
     axis('t', 60000, 65000),
   )
   expect(skipped).toBe(1)
+})
+
+// what "Collapse introns" and a multi-locus search leave: slices of one contig
+async function runSliced(h: [number, number][], v: [number, number][]) {
+  jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+    getFeaturesInMultipleRegionsArray: jest.fn(async () => [
+      new SimpleFeature({
+        uniqueId: 'chain',
+        refName: 'q',
+        start: 0,
+        end: 1_000_000,
+        strand: 1,
+        CIGAR: '1000000M',
+        mate: { refName: 't', assemblyName: 't', start: 0, end: 1_000_000 },
+      }),
+    ]),
+  } as never)
+  const slices = (refName: string, spans: [number, number][]) => ({
+    bpPerPx: 10,
+    displayedRegions: spans.map(([start, end]) => ({
+      assemblyName: refName,
+      refName,
+      start,
+      end,
+    })),
+  })
+  const hViewSnap = slices('q', h)
+  const { value } = await executeDotplotFeaturesAndPositions({
+    pluginManager: {} as PluginManager,
+    sessionId: 's',
+    adapterConfig: { type: 'PAFAdapter' },
+    regions: hViewSnap.displayedRegions,
+    hViewSnap,
+    vViewSnap: slices('t', v),
+  })
+  return { value, lines: buildLineSegments(value, true, 0, 1000, 1000, 0, 0) }
+}
+
+test('a chain draws where any slice of either axis meets it, as one alignment', async () => {
+  const { value, lines } = await runSliced(
+    [
+      [100_000, 100_300],
+      [200_000, 200_200],
+      [300_000, 300_250],
+    ],
+    [
+      [200_000, 200_200],
+      [100_000, 100_300],
+    ],
+  )
+  const ends = (i: number) => [
+    [lines.x1[i], lines.x2[i]],
+    [lines.y1[i], lines.y2[i]],
+  ]
+  expect(Array.from(lines.x1.keys(), ends)).toEqual([
+    [
+      [0, 300],
+      [200, 500],
+    ],
+    [
+      [300, 500],
+      [0, 200],
+    ],
+  ])
+  expect(value.skippedFeatureCount).toBe(0)
+  expect([...lines.instanceFeatureIdx]).toEqual([0, 0])
+  expect(value.starts).toHaveLength(1)
+})
+
+test('slices that abut on both axes stay two stretches of matches', async () => {
+  const exons: [number, number][] = [
+    [100_000, 100_300],
+    [200_000, 200_200],
+  ]
+  const { lines } = await runSliced(exons, exons)
+  expect(matchStretchEnds(lines, 1)).toEqual({
+    x1: 300,
+    y1: 300,
+    x2: 500,
+    y2: 500,
+  })
 })

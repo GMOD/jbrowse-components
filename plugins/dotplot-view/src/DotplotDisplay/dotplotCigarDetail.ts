@@ -4,6 +4,9 @@ import {
   CIGAR_INDEL_MASK,
   CIGAR_N,
 } from '@jbrowse/cigar-utils'
+import { instancePlacements } from '@jbrowse/synteny-core'
+
+import type { InstanceLanes } from '@jbrowse/synteny-core'
 
 // The three ops `CIGAR_INDEL_MASK` admits, under the letters a user reads them
 // by. Keyed off the constants rather than a string index, so it cannot drift
@@ -68,9 +71,8 @@ export function segmentCigarOp(
 // an alignment with no drawn indel at all is still a line of them. The stretch
 // is the run of match segments meeting end to start, which stops wherever the
 // walk drew an indel, or left one out and the next segment starts elsewhere.
-interface SegmentData {
+interface SegmentData extends InstanceLanes {
   segmentOps: Uint8Array
-  instanceFeatureIdx: Uint32Array
   x1: Float64Array
   x2: Float64Array
   y1: Float64Array
@@ -92,7 +94,8 @@ export function matchStretchEnds(data: SegmentData, segmentIdx: number) {
 
 // The segment index range of that stretch, or undefined on an indel.
 export function matchStretchRange(data: SegmentData, segmentIdx: number) {
-  const { segmentOps, instanceFeatureIdx, x1, x2, y1, y2 } = data
+  const { segmentOps, x1, x2, y1, y2 } = data
+  const placements = instancePlacements(data)
   const isMatch = (i: number) => {
     const op = segmentOps[i]
     return op !== undefined && !((1 << op) & CIGAR_INDEL_MASK)
@@ -100,7 +103,7 @@ export function matchStretchRange(data: SegmentData, segmentIdx: number) {
   const meets = (a: number, b: number) =>
     isMatch(a) &&
     isMatch(b) &&
-    instanceFeatureIdx[a] === instanceFeatureIdx[b] &&
+    placements[a] === placements[b] &&
     x2[a] === x1[b] &&
     y2[a] === y1[b]
   let first = segmentIdx

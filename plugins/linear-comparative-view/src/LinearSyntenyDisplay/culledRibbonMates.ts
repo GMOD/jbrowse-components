@@ -1,3 +1,5 @@
+import { instancePlacements } from '@jbrowse/synteny-core'
+
 import { paintsFeatureColor } from '../LinearSyntenyRPC/syntenyKinds.ts'
 
 import type { SyntenyGeometry } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
@@ -35,12 +37,32 @@ export interface CulledMateFeatureLanes {
   mateEnds: ArrayLike<number>
 }
 
+function perPlacement(
+  features: CulledMateFeatureLanes,
+  placementFeatureIdx: Uint32Array,
+): CulledMateFeatureLanes {
+  const bp = (lane: ArrayLike<number>) =>
+    Float64Array.from(placementFeatureIdx, f => lane[f]!)
+  const ids = (lane: Uint32Array) =>
+    Uint32Array.from(placementFeatureIdx, f => lane[f]!)
+  return {
+    ...features,
+    refNameIds: ids(features.refNameIds),
+    starts: bp(features.starts),
+    ends: bp(features.ends),
+    mateRefNameIds: ids(features.mateRefNameIds),
+    mateStarts: bp(features.mateStarts),
+    mateEnds: bp(features.mateEnds),
+  }
+}
+
 // Every alignment this level drew geometry for, placed on both axes in absolute
 // cumBp. Taken off the instances rather than the feature lanes, which carry
 // the adapter's untrimmed coordinates: a CIGAR-clipped block draws from
 // corners the projection loop moved. A feature whose instances all fell off
 // screen keeps its sentinel span (`starts` above `ends`), which the layout's
-// x test drops. Given the per-instance colors, a feature whose ribbon is
+// x test drops. An alignment drawn in several places is marked in each and
+// tallied once. Given the per-instance colors, a feature whose ribbon is
 // painted transparent is dropped whole, marks and tallies alike, since the band
 // shows nothing of it to account for.
 export function culledRibbonMateData(
@@ -48,6 +70,10 @@ export function culledRibbonMateData(
   features: CulledMateFeatureLanes,
   colors?: Uint32Array,
 ): CulledRibbonMates {
+  const { placementFeatureIdx } = geometry
+  const lanes = placementFeatureIdx
+    ? perPlacement(features, placementFeatureIdx)
+    : features
   const {
     refNameDict,
     refNameIds,
@@ -55,27 +81,18 @@ export function culledRibbonMateData(
     ends,
     mateRefNameDict,
     mateRefNameIds,
-  } = features
+  } = lanes
+  const placements = instancePlacements(geometry)
   const n = mateRefNameIds.length
   const queryStarts = new Float64Array(n).fill(Infinity)
   const queryEnds = new Float64Array(n).fill(-Infinity)
   const targetStarts = new Float64Array(n).fill(Infinity)
   const targetEnds = new Float64Array(n).fill(-Infinity)
   const lengths = new Float32Array(n)
-  const {
-    bp1,
-    bp2,
-    bp3,
-    bp4,
-    base0,
-    base1,
-    kinds,
-    instanceFeatureIdx,
-    instanceCount,
-  } = geometry
+  const { bp1, bp2, bp3, bp4, base0, base1, kinds, instanceCount } = geometry
   const hidden = new Uint8Array(colors ? n : 0)
   for (let i = 0; i < instanceCount; i++) {
-    const f = instanceFeatureIdx[i]!
+    const f = placements[i]!
     if (colors && paintsFeatureColor(kinds[i]!) && colors[i]! >>> 24 === 0) {
       hidden[f] = 1
     }
@@ -105,10 +122,16 @@ export function culledRibbonMateData(
       targetEnds[f] = -Infinity
       continue
     }
-    queryCounts[refNameIds[f]!]! += 1
-    targetCounts[mateRefNameIds[f]!]! += 1
-    queryAlignedBp[refNameIds[f]!]! += lengths[f]!
-    targetAlignedBp[mateRefNameIds[f]!]! += lengths[f]!
+    const again =
+      f > 0 &&
+      placementFeatureIdx !== undefined &&
+      placementFeatureIdx[f] === placementFeatureIdx[f - 1]
+    if (!again) {
+      queryCounts[refNameIds[f]!]! += 1
+      targetCounts[mateRefNameIds[f]!]! += 1
+      queryAlignedBp[refNameIds[f]!]! += lengths[f]!
+      targetAlignedBp[mateRefNameIds[f]!]! += lengths[f]!
+    }
     const qLo = queryStarts[f]!
     const qHi = queryEnds[f]!
     if (qLo <= qHi) {
@@ -147,8 +170,8 @@ export function culledRibbonMateData(
       starts: queryStarts,
       ends: queryEnds,
       lengths,
-      mateStarts: features.mateStarts,
-      mateEnds: features.mateEnds,
+      mateStarts: lanes.mateStarts,
+      mateEnds: lanes.mateEnds,
       mateAxis: targetAxis,
     },
     onTargetAxis: {
@@ -159,8 +182,8 @@ export function culledRibbonMateData(
       starts: targetStarts,
       ends: targetEnds,
       lengths,
-      mateStarts: features.starts,
-      mateEnds: features.ends,
+      mateStarts: starts,
+      mateEnds: ends,
       mateAxis: queryAxis,
     },
   }

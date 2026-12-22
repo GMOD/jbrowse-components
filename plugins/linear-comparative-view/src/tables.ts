@@ -21,6 +21,7 @@ import {
   drawnRows,
   fadesThinAt,
   indelsDrawingOf,
+  instancePlacements,
   isInstanceInvisible,
   locateSpan,
   syntenyMarkConfigSchema,
@@ -588,6 +589,7 @@ export async function syntenyTables(
     instanceFeatureIdx,
     featureCorners,
   } = instanceData
+  const placements = instancePlacements(instanceData)
   const corners = { sx1: 0, sx2: 0, sx3: 0, sx4: 0 }
   const cullLanes = featureCorners ?? instanceData
   const cull = { sx1: 0, sx2: 0, sx3: 0, sx4: 0 }
@@ -621,7 +623,7 @@ export async function syntenyTables(
     corners.sx2 = c2 / q.bpPerPx - queryFrame.offsetPx
     corners.sx3 = c3 / t.bpPerPx - targetFrame.offsetPx
     corners.sx4 = c4 / t.bpPerPx - targetFrame.offsetPx
-    const j = featureCorners ? instanceFeatureIdx[i]! : i
+    const j = featureCorners ? placements[i]! : i
     cull.sx1 = (cullLanes.bp1[j]! + base0) / q.bpPerPx - queryFrame.offsetPx
     cull.sx2 = (cullLanes.bp2[j]! + base0) / q.bpPerPx - queryFrame.offsetPx
     cull.sx3 = (cullLanes.bp3[j]! + base1) / t.bpPerPx - targetFrame.offsetPx

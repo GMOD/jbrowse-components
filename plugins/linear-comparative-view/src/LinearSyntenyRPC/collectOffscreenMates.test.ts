@@ -102,7 +102,7 @@ test('a block straddling a region edge is clamped, not dropped', () => {
 
 // ...and it keeps its OWN length through that clamp, because the length is what
 // a `length` filter tests and the ribbons test the unclamped extent
-// (off `starts`/`ends` before `clipLargeBlockToWindow`).
+// (off `starts`/`ends` before `placeBlockInRegions`).
 // Measured off the clamped span instead, raising Min length hid the mark for an
 // alignment whose ribbon the same setting kept.
 test('...and reports the block length, not the clamped one', () => {
@@ -291,4 +291,34 @@ test('an unplaceable block keeps counting under a filter', () => {
 test('no filter hands the payload back as it is', () => {
   const fetched = collector().finish()
   expect(admittedOffscreenMates(fetched, [], { axis: 'query' })).toBe(fetched)
+})
+
+// a chain to a contig the facing row does not show, over two slices of its own
+test('an alignment is marked in every slice showing it, and tallied and refused once', () => {
+  const c = createOffscreenMateCollector(
+    buildBpRegionIndex({
+      bpPerPx: 1,
+      displayedRegions: [
+        { refName: 'chr1', start: 1000, end: 1100, assemblyName: 'a' },
+        { refName: 'chr1', start: 5000, end: 5200, assemblyName: 'a' },
+      ],
+    }),
+    PRESET_ATTRIBUTES,
+  )
+  add(c, 'chr1', 0, 10_000, 'grapeA', 0, 10_000)
+  const out = c.finish()
+  expect([...out.starts]).toEqual([0, 100])
+  expect([...out.ends]).toEqual([100, 300])
+  expect([...out.lengths]).toEqual([10_000, 10_000])
+  expect([...out.counts]).toEqual([1])
+  expect([...out.alignedBp]).toEqual([10_000])
+
+  const refused = admittedOffscreenMates(
+    out,
+    [{ field: 'length', gt: 20_000 }],
+    { axis: 'query' },
+  )
+  expect([...refused.starts]).toEqual([])
+  expect([...refused.counts]).toEqual([0])
+  expect([...refused.alignedBp]).toEqual([0])
 })

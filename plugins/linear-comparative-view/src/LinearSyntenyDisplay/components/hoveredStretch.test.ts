@@ -113,3 +113,28 @@ test('the colored mode block darkens the whole feature, as before', () => {
   expect(getHoveredStretch(g, block, 'instance')).toBe(WHOLE_FEATURE)
   expect(levels(g, block, 'instance').every(l => l === 2)).toBe(true)
 })
+
+// exon slices leave a chain's two pieces edge to edge on both rows, with the
+// introns between them off screen
+test('a stretch ends where the next displayed slice starts', () => {
+  const g = buildSyntenyGeometry({
+    p11_cumBp: new Float64Array([0, 200]),
+    p12_cumBp: new Float64Array([200, 500]),
+    p21_cumBp: new Float64Array([0, 200]),
+    p22_cumBp: new Float64Array([200, 500]),
+    placementFeatureIdx: new Uint32Array([0, 0]),
+    queryGridAnchors: [0, 0],
+    strands: new Int8Array([1]),
+    parsedCigars: [[packed(200, CIGAR_M)], [packed(300, CIGAR_M)]],
+    cigarMode: 'matches',
+    bpPerPx0: 1,
+    bpPerPx1: 1,
+    viewOff0: 0,
+    viewOff1: 0,
+    viewWidth: 1000,
+    window0: viewportWindow({ viewOff: 0, viewWidth: 1000, bpPerPx: 1 }),
+    window1: viewportWindow({ viewOff: 0, viewWidth: 1000, bpPerPx: 1 }),
+  })
+  const [first] = tiles(g)
+  expect(getHoveredStretch(g, first!, 'instance')).toEqual([0, 200, 0, 200])
+})

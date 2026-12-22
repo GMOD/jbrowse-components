@@ -218,7 +218,7 @@ test('markers follow the CIGAR through a deletion', () => {
 // ribbon is one instance per feature and `cigarBudget` takes a `min` against the
 // CIGAR's own length, but grid steps are a property of the feature's genomic
 // width. A block wider than the viewport keeps its full corner span unless it
-// carries a CIGAR (`clipLargeBlockToWindow` re-anchors only those), so this used
+// carries a CIGAR (`placeBlockInRegions` re-anchors only those), so this used
 // to reserve — and, because the lanes are `subarray` views, transfer — a slot per
 // grid step across the whole alignment: 1,000,003 of them for the 85 ticks below,
 // scaling to about a gigabyte at base-level zoom.

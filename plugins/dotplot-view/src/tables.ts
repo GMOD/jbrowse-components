@@ -220,11 +220,11 @@ export async function dotplotTables(
   const alignments = {
     name: named(rpcData.nameDict, rpcData.nameIds),
     xChrom: named(rpcData.refNameDict, rpcData.refNameIds),
-    xStart: [] as number[],
-    xEnd: [] as number[],
+    xStart: rows.map(() => Infinity),
+    xEnd: rows.map(() => -Infinity),
     yChrom: named(rpcData.mateRefNameDict, rpcData.mateRefNameIds),
-    yStart: [] as number[],
-    yEnd: [] as number[],
+    yStart: rows.map(() => Infinity),
+    yEnd: rows.map(() => -Infinity),
     strand: pick(rpcData.strands),
     length: pick(rpcData.alignmentLengths),
     ...attributes,
@@ -235,13 +235,20 @@ export async function dotplotTables(
     const { from, to } = locateSpan(axis, Math.min(a, b), Math.max(a, b))
     return [Math.min(from, to), Math.max(from, to)]
   }
+  // the hull of an alignment's places, where several slices of an axis show it
+  for (let p = 0; p < rpcData.p11.length; p++) {
+    const i = rpcData.placementFeatureIdx?.[p] ?? p
+    if (drawn.has(i)) {
+      const row = rowOf(i)
+      const [xs, xe] = span(h, rpcData.p11[p]!, rpcData.p12[p]!)
+      const [ys, ye] = span(v, rpcData.p21[p]!, rpcData.p22[p]!)
+      alignments.xStart[row] = Math.min(alignments.xStart[row]!, xs!)
+      alignments.xEnd[row] = Math.max(alignments.xEnd[row]!, xe!)
+      alignments.yStart[row] = Math.min(alignments.yStart[row]!, ys!)
+      alignments.yEnd[row] = Math.max(alignments.yEnd[row]!, ye!)
+    }
+  }
   for (const i of rows) {
-    const [xs, xe] = span(h, rpcData.p11[i]!, rpcData.p12[i]!)
-    const [ys, ye] = span(v, rpcData.p21[i]!, rpcData.p22[i]!)
-    alignments.xStart.push(xs!)
-    alignments.xEnd.push(xe!)
-    alignments.yStart.push(ys!)
-    alignments.yEnd.push(ye!)
     const { color, alpha } = unpack(featureColor(i))
     alignments.color.push(color)
     alignments.alpha.push(alpha * level)

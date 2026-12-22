@@ -12,9 +12,8 @@ import {
   buildBpRegionIndex,
   createAttributeChannels,
   createBlockSideLanes,
+  createPlacementLanes,
   cumBpAtGenomicCoord,
-  clipLargeBlockToWindow,
-  cumBpInEntry,
   declaredAttributes,
   findRegionEntry,
   makeStringDict,
@@ -43,15 +42,9 @@ import type { SyntenyBandShape } from './tileMerge.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { LodTier } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { Feature, Region, StatusCallback } from '@jbrowse/core/util'
-import type { ComparativeOptions } from '@jbrowse/synteny-core'
+import type { ComparativeOptions, PlacedBlock } from '@jbrowse/synteny-core'
 
 const EMPTY_CIGAR = new Uint32Array(0)
-
-// Clip a CIGAR block to the viewport only when it is at least this many times
-// wider than the visible window. A whole liftOver chain is 100-1000x; a normal
-// alignment is <= 1x, so this leaves the well-trodden path untouched (only
-// pathologically large blocks, which otherwise fail to render, are re-anchored).
-const CLIP_SPAN_RATIO = 4
 
 // Feature keys read once up front (in the decorate step) so the O(n log n) sort
 // comparator and the projection loop never re-invoke the proxied Feature.get.
@@ -335,15 +328,11 @@ export async function executeSyntenyFeaturesAndPositions({
   // cumBp (bpBefore + bpOffset, no padding) is whole-assembly cumulative-bp,
   // held in Float64 (exact to 2^53) — unbounded by uint32; a 16 Gbp assembly is
   // fine. See agent-docs/reference/GPU.md §"Genome-size limits".
-  const p11Array = new Float64Array(count)
-  const p12Array = new Float64Array(count)
-  const p21Array = new Float64Array(count)
-  const p22Array = new Float64Array(count)
-  // Where the query axis's scalebar grid lands in cumBp, per feature, for the
-  // location markers. Per feature because a view can show several regions of
-  // the query assembly at once and each sits at its own offset into cumBp;
-  // Float64 for the same reason the corners are.
-  const queryGridAnchorArray = new Float64Array(count)
+  const placementLanes = createPlacementLanes(count)
+  // Where the query axis's scalebar grid lands in cumBp, per placement, for the
+  // location markers. Per placement because a view can show several regions of
+  // the query assembly at once and each sits at its own offset into cumBp.
+  const queryGridAnchors: number[] = []
   const strandsArray = new Int8Array(count)
   // These, and the starts `createBlockSideLanes` packs below, are
   // chromosome-LOCAL feature/mate coords (not cumulative), so they
@@ -379,6 +368,7 @@ export async function executeSyntenyFeaturesAndPositions({
   const mateAssemblyNameIds = new Uint32Array(count)
   const assemblyNameDict = makeStringDict()
   const mateAssemblyNameDict = makeStringDict()
+  // per placement
   const parsedCigars: Uint32Array[] = []
   let hasCigar = false
   const bpPerPxInv1 = 1 / v1.bpPerPx
@@ -393,9 +383,6 @@ export async function executeSyntenyFeaturesAndPositions({
   // ribbon, which is what `culledRibbonMates` marks it from.
   const window0 = regionsCumBpSpan(v1Index, v1.fetchRegions)
   const window1 = regionsCumBpSpan(v2Index, v2.windowRegions)
-  const winCumLo = window0.lo
-  const winCumHi = window0.hi
-  const windowSpan = winCumHi - winCumLo
 
   const channelList = channels.list
   const report = createProgressReporter({
@@ -408,25 +395,22 @@ export async function executeSyntenyFeaturesAndPositions({
   // The decorate loop's test is per contig, so a mate outside every displayed
   // slice of a displayed contig, or one the two slices share no part of, gets
   // here with no ribbon to draw. It is marked on the axis it does reach, with
-  // the far end as clipped, which is the part the window shows.
-  function markUnplaced(
-    d: DecoratedFeature,
-    fStart: number,
-    fEnd: number,
-    mStart: number,
-    mEnd: number,
-  ) {
+  // the far end as clipped, which is the part the window shows. On the query
+  // axis each slice is marked for itself, beside the ribbons of the slices that
+  // have one.
+  function markUnplaced(d: DecoratedFeature, part: PlacedBlock) {
     if (d.flipped) {
       targetOffscreenMates.add(
         d.f,
         { refName: d.mateRefName, start: d.mate.start, end: d.mate.end },
-        { refName: d.refName, start: fStart, end: fEnd },
+        { refName: d.refName, start: part.start, end: part.end },
       )
     } else {
       offscreenMates.add(
         d.f,
         { refName: d.refName, start: d.start, end: d.end },
-        { refName: d.mateRefName, start: mStart, end: mEnd },
+        { refName: d.mateRefName, start: part.mateStart, end: part.mateEnd },
+        part,
       )
     }
   }
@@ -455,46 +439,21 @@ export async function executeSyntenyFeaturesAndPositions({
           ? parseCoarseCigar(coarseStr)
           : undefined
 
-    // A single alignment block can be a whole liftOver chain (tens of Mb). Its
-    // base ribbon is one linear trapezoid across that span, which cannot follow
-    // megabases of indels, so at high zoom nothing renders. Re-anchor such a
-    // block to just its visible slice (accurate coords + a short CIGAR); normal
-    // blocks are left untouched. The detail panel + min-length cull still see
-    // the original block extent (starts/ends below); only geometry is clipped.
-    const clip = clipLargeBlockToWindow({
-      v1Index,
+    // The detail panel and the min-length cull still see the original block
+    // extent (starts/ends below); only geometry is cut.
+    const parts = placeBlockInRegions({
+      ownIndex: v1Index,
+      mateIndex: v2Index,
       refName,
+      mateRefName,
       start,
       end,
       mateStart: mate.start,
       mateEnd: mate.end,
       strand,
-      cigar: cigarStr,
-      coarseCigar: coarseStr,
-      winCumLo,
-      winCumHi,
-      windowSpan,
-      spanRatio: CLIP_SPAN_RATIO,
+      window: window0,
+      getOps: parsedAlignment,
     })
-    const placed = placeBlockInRegions({
-      ownIndex: v1Index,
-      mateIndex: v2Index,
-      refName,
-      mateRefName,
-      start: clip?.start ?? start,
-      end: clip?.end ?? end,
-      mateStart: clip?.mateStart ?? mate.start,
-      mateEnd: clip?.mateEnd ?? mate.end,
-      strand,
-      getOps: () => clip?.cigar ?? parsedAlignment(),
-    })
-    const {
-      entries,
-      start: fStart,
-      end: fEnd,
-      mateStart: mStart,
-      mateEnd: mEnd,
-    } = placed
 
     // NOTHING HERE ALIGNS: the block keeps a span on the query axis and none at
     // all on the mate's, which is a ribbon collapsing to a vertex rather than a
@@ -515,51 +474,61 @@ export async function executeSyntenyFeaturesAndPositions({
     // to scroll to a mate that does not exist. The records that DO align in the
     // window are already here, so the gap is drawn by leaving it empty.
     //
-    // TESTED ON THE FINAL COORDINATES, because the clip runs TWICE and either
-    // call can produce this: `clipLargeBlockToWindow` above re-anchors an
-    // oversized block to the viewport, and `placeBlockInRegions` cuts any block
-    // to what the two regions can show — a displayed region that is itself a
-    // slice inside the gap reaches the second without ever tripping the first's
-    // size gate. Guarding the first call alone left that door open. And before
-    // `markUnplaced`, or a gap whose edge is off the target's regions is marked
-    // as a mate that does not exist.
+    // Tested before `markUnplaced`, or a gap whose edge is off the target's
+    // regions is marked as a mate that does not exist.
     //
     // Exactly one axis collapsed: `placeBlockInRegions` can collapse BOTH when
     // a block meets a region at a single point, which is a different (and
     // harmless) degeneracy this rule has no business claiming. The query axis
-    // collapses the same way when `clipLargeBlockToWindow` meets an oversized
-    // block at an insertion on its edge, so the rule reads both.
+    // collapses the same way where the cut meets an insertion on its edge, so
+    // the rule reads both.
     //
     // THE SAME RULE THE FOLLOW ALREADY HAS. `installSyntenyFollow` walks the
     // CIGAR through `resolveAlignmentSpan` and holds the row on a span that
     // comes back empty — "a walk that collapses to a point is not a place" —
     // which is why the follow was never wrong here and the geometry was.
-    if ((mStart === mEnd) !== (fStart === fEnd)) {
+    let drawn = false
+    let unplaced: PlacedBlock | undefined
+    for (const part of parts) {
+      const { entries, ops } = part
+      const width = part.end - part.start
+      const mateWidth = part.mateEnd - part.mateStart
+      if ((mateWidth === 0) !== (width === 0)) {
+        continue
+      }
+      if (!entries) {
+        unplaced = part
+        if (!d.flipped) {
+          markUnplaced(d, part)
+        }
+        continue
+      }
+      drawn = true
+      placementLanes.add(validCount, strand, part, entries)
+      queryGridAnchors.push(cumBpAtGenomicCoord(entries.own, RULER_GRID_ORIGIN))
+      // Only parse the CIGAR when it will actually be visited. Chromosome-scale
+      // alignments can carry multi-megabyte CIGAR strings (~4 bytes/op in the
+      // parsed Uint32Array, so tens of MB per feature). Gate matches the
+      // willDrawCigar predicate in buildSyntenyGeometry via the shared
+      // MIN_CIGAR_PX_WIDTH — cigarMode off or alignment narrower than that means
+      // the visitor never fires, and the location markers walk the corners
+      // instead (`emitGridMarkers` over the whole feature), which needs no
+      // CIGAR. A cut block already carries its own ops.
+      const willNeedCigar =
+        cigarMode !== 'off' &&
+        Math.max(width * bpPerPxInv1, mateWidth * bpPerPxInv2) >=
+          MIN_CIGAR_PX_WIDTH
+      parsedCigars.push(
+        ops ?? (willNeedCigar ? parsedAlignment() : undefined) ?? EMPTY_CIGAR,
+      )
+    }
+    if (!drawn) {
+      if (unplaced && d.flipped) {
+        markUnplaced(d, unplaced)
+      }
       continue
     }
 
-    if (!entries) {
-      markUnplaced(d, fStart, fEnd, mStart, mEnd)
-      continue
-    }
-    const { own: e1, mate: e2 } = entries
-
-    const f1s = strand === -1 ? fEnd : fStart
-    const f1e = strand === -1 ? fStart : fEnd
-
-    const p11 = cumBpInEntry(e1, f1s)
-    const p12 = cumBpInEntry(e1, f1e)
-    const p21 = cumBpInEntry(e2, mStart)
-    const p22 = cumBpInEntry(e2, mEnd)
-
-    p11Array[validCount] = p11
-    p12Array[validCount] = p12
-    p21Array[validCount] = p21
-    p22Array[validCount] = p22
-    queryGridAnchorArray[validCount] = cumBpAtGenomicCoord(
-      e1,
-      RULER_GRID_ORIGIN,
-    )
     strandsArray[validCount] = strand
     endsArray[validCount] = end
 
@@ -575,27 +544,6 @@ export async function executeSyntenyFeaturesAndPositions({
     mateAssemblyNameIds[validCount] = mateAssemblyNameDict.idFor(
       mate.assemblyName,
     )
-    // Only parse the CIGAR when it will actually be visited. Chromosome-scale
-    // alignments can carry multi-megabyte CIGAR strings (~4 bytes/op in the
-    // parsed Uint32Array, so tens of MB per feature). Gate matches the
-    // willDrawCigar predicate in buildSyntenyGeometry via the shared
-    // MIN_CIGAR_PX_WIDTH — cigarMode off or alignment narrower than that means
-    // the visitor never fires, and the location markers walk the corners instead
-    // (`emitGridMarkers` over the whole feature), which needs no CIGAR. A
-    // clipped block already carries its (short) visible-slice CIGAR from the
-    // re-anchor above.
-    const widthPx0 = Math.abs(p12 - p11) * bpPerPxInv1
-    const widthPx1 = Math.abs(p22 - p21) * bpPerPxInv2
-    const willNeedCigar =
-      (!!cigarStr || !!coarseStr) &&
-      cigarMode !== 'off' &&
-      Math.max(widthPx0, widthPx1) >= MIN_CIGAR_PX_WIDTH
-    parsedCigars.push(
-      placed.ops ??
-        clip?.cigar ??
-        (willNeedCigar ? parsedAlignment() : undefined) ??
-        EMPTY_CIGAR,
-    )
 
     validCount++
   }
@@ -603,11 +551,7 @@ export async function executeSyntenyFeaturesAndPositions({
   // cumBp arrays are intermediate buffers consumed only by buildSyntenyGeometry
   // below. They never leave the worker — the main thread reads window-relative
   // Float32 corners (plus `base0`/`base1`) out of `instanceData`. See ADR-067.
-  const p11_cumBp = p11Array.subarray(0, validCount)
-  const p12_cumBp = p12Array.subarray(0, validCount)
-  const p21_cumBp = p21Array.subarray(0, validCount)
-  const p22_cumBp = p22Array.subarray(0, validCount)
-  const queryGridAnchors = queryGridAnchorArray.subarray(0, validCount)
+  const placed = placementLanes.finish()
 
   const featureData = {
     strands: strandsArray.subarray(0, validCount),
@@ -636,10 +580,11 @@ export async function executeSyntenyFeaturesAndPositions({
     statusCallback,
     () =>
       buildSyntenyGeometry({
-        p11_cumBp,
-        p12_cumBp,
-        p21_cumBp,
-        p22_cumBp,
+        p11_cumBp: placed.p11,
+        p12_cumBp: placed.p12,
+        p21_cumBp: placed.p21,
+        p22_cumBp: placed.p22,
+        placementFeatureIdx: placed.placementFeatureIdx,
         queryGridAnchors,
         strands: featureData.strands,
         parsedCigars,

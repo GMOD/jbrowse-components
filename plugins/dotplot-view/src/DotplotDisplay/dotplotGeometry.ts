@@ -8,16 +8,17 @@ import {
   cigarWalkRev2,
   visitCigarPairedIndelSegments,
 } from '@jbrowse/cigar-utils'
+import { instanceLanesOf } from '@jbrowse/synteny-core'
 
 import { MIN_CIGAR_PX_WIDTH } from './dotplotCigarDetail.ts'
 
 import type { DotplotInstanceData } from './dotplotRenderingBackendTypes.ts'
 import type { DotplotRpcData } from './types.ts'
 
-type GeometryBuffers = Omit<
+type GeometryBuffers = Pick<
   DotplotInstanceData,
-  'instanceCount' | 'baseH' | 'baseV'
->
+  'x1' | 'y1' | 'x2' | 'y2' | 'segmentOps'
+> & { placements: Uint32Array }
 
 function allocBuffers(capacity: number): GeometryBuffers {
   return {
@@ -25,7 +26,7 @@ function allocBuffers(capacity: number): GeometryBuffers {
     y1: new Float64Array(capacity),
     x2: new Float64Array(capacity),
     y2: new Float64Array(capacity),
-    instanceFeatureIdx: new Uint32Array(capacity),
+    placements: new Uint32Array(capacity),
     // Zero is CIGAR_M, which is what a segment carrying no CIGAR detail is: the
     // whole-feature line the else-branch below writes. Only indel ops are ever
     // reported (see `segmentCigarOp`), so the default needs no sentinel and the
@@ -41,14 +42,14 @@ function writeSegment(
   y1: number,
   x2: number,
   y2: number,
-  featureIdx: number,
+  placement: number,
   op = CIGAR_M,
 ) {
   b.x1[n] = x1
   b.y1[n] = y1
   b.x2[n] = x2
   b.y2[n] = y2
-  b.instanceFeatureIdx[n] = featureIdx
+  b.placements[n] = placement
   b.segmentOps[n] = op
 }
 
@@ -67,16 +68,17 @@ function trimToCount(
   n: number,
   baseH: number,
   baseV: number,
+  placementFeatureIdx: Uint32Array | undefined,
 ): DotplotInstanceData {
   // `slice` copies, `subarray` views; identical signatures, so the choice is a
   // method name rather than a wrapper that would need a cast to stay generic
-  const trim = n * 2 < b.instanceFeatureIdx.length ? 'slice' : 'subarray'
+  const trim = n * 2 < b.placements.length ? 'slice' : 'subarray'
   return {
     x1: b.x1[trim](0, n),
     y1: b.y1[trim](0, n),
     x2: b.x2[trim](0, n),
     y2: b.y2[trim](0, n),
-    instanceFeatureIdx: b.instanceFeatureIdx[trim](0, n),
+    ...instanceLanesOf(b.placements[trim](0, n), placementFeatureIdx),
     segmentOps: b.segmentOps[trim](0, n),
     instanceCount: n,
     baseH,
@@ -84,7 +86,7 @@ function trimToCount(
   }
 }
 
-// Upper bound on the segments `buildLineSegments` can emit: one per feature,
+// Upper bound on the segments `buildLineSegments` can emit: one per placement,
 // plus what its CIGAR can contribute.
 //
 // TAKEN AGAINST THE PIXELS AS WELL AS THE OPS, which is the whole of this
@@ -159,6 +161,7 @@ export function buildLineSegments(
     alignmentLengths,
     cigarData,
     cigarOffsets,
+    placementFeatureIdx,
   } = data
   const count = p11.length
   const bpPerPxHInv = 1 / bpPerPxH
@@ -170,7 +173,11 @@ export function buildLineSegments(
   let n = 0
 
   for (let i = 0; i < count; i++) {
-    if (minAlignmentLength > 0 && alignmentLengths[i]! < minAlignmentLength) {
+    const feature = placementFeatureIdx?.[i] ?? i
+    if (
+      minAlignmentLength > 0 &&
+      alignmentLengths[feature]! < minAlignmentLength
+    ) {
       continue
     }
     const x1 = p11[i]!
@@ -194,7 +201,7 @@ export function buildLineSegments(
       // disagreeing about that is what these exist to prevent. Inside the gate,
       // not above it: at whole-genome zoom nearly every feature takes the flat
       // branch below and has no CIGAR to start.
-      const strand = strands[i]!
+      const strand = strands[feature]!
       visitCigarPairedIndelSegments(
         // a view, not a copy — the walk takes ArrayLike
         cigarData.subarray(cigarStart, cigarEnd),
@@ -228,5 +235,5 @@ export function buildLineSegments(
     }
   }
 
-  return trimToCount(buf, n, baseH, baseV)
+  return trimToCount(buf, n, baseH, baseV, placementFeatureIdx)
 }

@@ -23,7 +23,7 @@ jest.mock('@jbrowse/core/data_adapters/getFeatureAdapter')
 // strip when the emit window was the viewport plus one buffer instead: a
 // feature there on both axes (whole-feature cull), the CIGAR detail on a ribbon
 // there (emit cull), and the far end of an oversized block re-anchored to the
-// window (`clipLargeBlockToWindow`).
+// window (`placeBlockInRegions`).
 
 const QUERY_ASM = 'query'
 const TARGET_ASM = 'target'

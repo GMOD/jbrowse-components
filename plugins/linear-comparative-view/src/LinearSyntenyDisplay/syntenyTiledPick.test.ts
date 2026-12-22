@@ -303,3 +303,18 @@ test('a body thinner than a pixel is no more pickable than a tile', () => {
   expect(pickedFeatureAt(geometry([hairline], true), 2)).toBeUndefined()
   expect(pickedFeatureAt(geometry([hairline], false), 2)).toBeUndefined()
 })
+
+test('the space between two places of one alignment is no part of it', () => {
+  const apart: Block[] = [
+    { cigar: [packed(2000, CIGAR_M)], queryStart: 0, targetStart: 0 },
+    { cigar: [packed(2000, CIGAR_M)], queryStart: 8000, targetStart: 8000 },
+  ]
+  const data = {
+    ...geometry(apart, true),
+    instanceFeatureIdx: new Uint32Array(2),
+    instancePlacementIdx: Uint32Array.from([0, 1]),
+  }
+  expect(data.instanceCount).toBe(2)
+  const at = (bp: number) => pickedFeatureAt(data, bp / BP_PER_PX)
+  expect([at(1000), at(5000), at(9000)]).toEqual([0, undefined, 0])
+})

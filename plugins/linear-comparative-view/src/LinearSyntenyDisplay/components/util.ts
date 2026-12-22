@@ -2,6 +2,7 @@ import { toLocale } from '@jbrowse/core/util'
 import {
   axisSpan,
   genesSharing,
+  instancePlacements,
   syntenyBlockLines,
 } from '@jbrowse/synteny-core'
 
@@ -84,10 +85,10 @@ export function getCigarOpsAt(
 // pixel of the walk, not a stretch of the alignment: the run is what lies
 // between two indels the view draws.
 function tileStretch(data: SyntenyGeometry, i: number) {
-  const { kinds, instanceFeatureIdx, bp1, bp2, bp3, bp4 } = data
+  const { kinds, bp1, bp2, bp3, bp4 } = data
+  const placements = instancePlacements(data)
   const isTile = (k: number) =>
-    kinds[k] === KIND_BASE_TILE &&
-    instanceFeatureIdx[k] === instanceFeatureIdx[i]
+    kinds[k] === KIND_BASE_TILE && placements[k] === placements[i]
   const meets = (a: number, b: number) =>
     isTile(a) && isTile(b) && bp2[a] === bp1[b] && bp3[a] === bp4[b]
   let first = i
@@ -182,11 +183,12 @@ function stretchSides(
   feat: FeatPos,
   rows: { v0: SpanAxis; v1: SpanAxis },
 ) {
-  const { kinds, instanceFeatureIdx, bp1, bp2, bp3, bp4, base0, base1 } = data
+  const { kinds, bp1, bp2, bp3, bp4, base0, base1 } = data
+  const placements = instancePlacements(data)
   const goesOn = (k: number) =>
     kinds[k] !== undefined &&
     kinds[k] !== KIND_MARKER &&
-    instanceFeatureIdx[k] === instanceFeatureIdx[first]
+    placements[k] === placements[first]
   const openEnds = Number(!goesOn(first - 1)) + Number(!goesOn(last + 1))
   const query = snapToWhole(
     axisSpan(bp1[first]! + base0, bp2[last]! + base0, rows.v0),

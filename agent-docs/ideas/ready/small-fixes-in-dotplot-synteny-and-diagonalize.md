@@ -1,20 +1,9 @@
 ---
 name: small-fixes-in-dotplot-synteny-and-diagonalize
-description: "Five synteny faults: a chain over several slices draws once or not at all, the dotplot ignores refName aliases and walks whole CIGARs, by-id lookup opens every genome, and a huge CIGAR op wraps."
+description: "Five synteny faults: the dotplot ignores refName aliases and walks whole CIGARs, by-id lookup opens every genome, some displayed slices stay blank with no mark, and a huge CIGAR op wraps."
 ---
 
 # Small fixes in dotplot, synteny and diagonalize
-
-## A chain over several slices draws in one, or none
-
-A 1 Mb `1000000M` record over three query slices draws only over the first, and
-with a target showing `t:200000-200200`, adding a second query slice can erase
-the alignment both axes show; "Collapse introns" and multi-locus searches reach
-it. Reproduced with a test through both workers. `placeBlockInRegions` and the
-large-block clip choose one region by overlap: return one placement per pair of
-regions the ops connect, keeping the fast path for one region per axis, and
-check hover, selection and `pickFollowFeature`, since one id would own several
-rows.
 
 ## A contig filter that works in synteny blanks the dotplot
 
@@ -29,9 +18,9 @@ and `skippedVRefNames` in file spelling.
 
 One 97.5 Mb block of a million ops builds up to a million segments on the main
 thread, 224 to 787 ms per zoom, where clipping to the fetch window builds under
-5,000. Measured. Call `clipLargeBlockToWindow` in the dotplot worker as synteny
-does, and ship untrimmed `starts` and `ends` so the tooltip does not report the
-clipped span. Do this with the slices fix above, which changes the same call.
+5,000. Measured. Pass the fetch window to `placeBlockInRegions` in the dotplot
+worker as synteny does, and ship untrimmed `starts` and `ends` so the tooltip does not report the
+clipped span.
 
 ## Looking up one alignment opens every genome
 
@@ -41,6 +30,15 @@ settle. Reproduced with a test. Pass `targetAssemblyName` through
 `findAlignmentById`, respelled for the adapter. This multiplies the whole-span
 query in
 [three-synteny-reads-that-do-more-than-they-need](three-synteny-reads-that-do-more-than-they-need.md).
+
+## A slice with no ribbon can go unmarked
+
+With no CIGAR, a record over `q:0-200, 2000-2200, 4000-4200` facing
+`t:0-200, 4000-4200` leaves the middle slice blank with no off-screen mark,
+where a `10000M` one marks it; `placeInProportion` answers only the pairs its
+straight line meets. With a CIGAR, a facing region wholly inside a gap goes
+unmarked the same way. Reproduced with a test. Have `placeInProportion` answer
+an unpaired part per own region, as `placeByOps` does.
 
 ## A CIGAR op of 2^28 bp or more wraps
 

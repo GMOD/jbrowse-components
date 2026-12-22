@@ -5,8 +5,6 @@ export interface ClampedBlock {
   b1: number
   a2: number
   b2: number
-  /** the clamp trimmed something — the CIGAR (if any) needs re-trimming to match */
-  trimmed: boolean
 }
 
 // The parameter window over which `a + t*(b - a)` stays inside [lo, hi],
@@ -83,19 +81,17 @@ export function clampBlockToRegions({
     return undefined
   }
   const { t0, t1 } = t
-  const trimmed = t0 > 0 || t1 < 1
   // An untrimmed block returns its own endpoints, not `a + 1*(b - a)`, which is
   // b only up to rounding. The overwhelming majority of blocks take this branch
   // (every view showing whole chromosomes contains every coordinate), and a
   // sub-bp drift on all of them would move CIGAR tiles off the integer grid for
-  // no reason — the same drift clipLargeBlockToWindow floors its window to avoid.
-  return trimmed
+  // no reason — the same drift placeBlockInRegions floors its window to avoid.
+  return t0 > 0 || t1 < 1
     ? {
         a1: a1 + t0 * (b1 - a1),
         b1: a1 + t1 * (b1 - a1),
         a2: a2 + t0 * (b2 - a2),
         b2: a2 + t1 * (b2 - a2),
-        trimmed,
       }
-    : { a1, b1, a2, b2, trimmed }
+    : { a1, b1, a2, b2 }
 }

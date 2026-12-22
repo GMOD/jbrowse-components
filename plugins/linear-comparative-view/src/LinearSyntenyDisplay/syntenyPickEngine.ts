@@ -1,5 +1,5 @@
 import Flatbush from '@jbrowse/core/util/flatbush'
-import { isInstanceInvisible } from '@jbrowse/synteny-core'
+import { instancePlacements, isInstanceInvisible } from '@jbrowse/synteny-core'
 
 import { KIND_BASE_TILE } from './shaders/syntenyTypes.generated.ts'
 import {
@@ -162,7 +162,8 @@ function buildPickIndex(
   data: SyntenyInstanceData,
   t: ComputedTransform,
 ): PickIndex {
-  const { bp1, bp2, bp3, bp4, kinds, instanceFeatureIdx, instanceCount } = data
+  const { bp1, bp2, bp3, bp4, kinds, instanceCount } = data
+  const placements = instancePlacements(data)
   const { bpPerPxInv0, bpPerPxInv1 } = t
 
   // The last tile of the run `i` starts, or `i` itself when `i` is not a tile
@@ -171,11 +172,11 @@ function buildPickIndex(
   function runEnd(i: number) {
     let last = i
     if (kinds[i] === KIND_BASE_TILE) {
-      const feat = instanceFeatureIdx[i]
+      const placement = placements[i]
       while (
         last + 1 < instanceCount &&
         kinds[last + 1] === KIND_BASE_TILE &&
-        instanceFeatureIdx[last + 1] === feat
+        placements[last + 1] === placement
       ) {
         last++
       }
@@ -188,7 +189,7 @@ function buildPickIndex(
       kinds[i] === KIND_BASE_TILE &&
       (i === 0 ||
         kinds[i - 1] !== KIND_BASE_TILE ||
-        instanceFeatureIdx[i - 1] !== instanceFeatureIdx[i])
+        placements[i - 1] !== placements[i])
     )
   }
 

@@ -30,6 +30,9 @@ function onAxisAssembly(axisAssemblyName: string) {
  * block trimmed to the displayed region disagrees with the locations printed
  * right above it.
  *
+ * `placementIdx` is the place the cursor is over, of an alignment drawn in
+ * several displayed slices.
+ *
  * `segment` is the endpoints of the stretch of matches under the cursor, which
  * runs between the indels drawn either side of it. Where that is less than the
  * whole block, the two spans are the stretch's and a line gives the block's
@@ -39,6 +42,7 @@ function onAxisAssembly(axisAssemblyName: string) {
 export function getDotplotTooltipLines({
   rpcData,
   featureIdx,
+  placementIdx = featureIdx,
   hview,
   vview,
   cigarOp,
@@ -46,6 +50,7 @@ export function getDotplotTooltipLines({
 }: {
   rpcData: DotplotRpcData
   featureIdx: number
+  placementIdx?: number
   hview: Dotplot1DViewModel
   vview: Dotplot1DViewModel
   // The operator under the cursor, resolved from the hovered SEGMENT rather than
@@ -57,11 +62,11 @@ export function getDotplotTooltipLines({
   const { p11, p12, p21, p22, strands, attributes, attributeRanges } = rpcData
   const { nameDict, nameIds, mateNameDict, mateNameIds } = rpcData
   const x = {
-    ...axisSpan(p11[featureIdx]!, p12[featureIdx]!, hview),
+    ...axisSpan(p11[placementIdx]!, p12[placementIdx]!, hview),
     name: nameDict[nameIds[featureIdx]!],
   }
   const y = {
-    ...axisSpan(p21[featureIdx]!, p22[featureIdx]!, vview),
+    ...axisSpan(p21[placementIdx]!, p22[placementIdx]!, vview),
     name: mateNameDict[mateNameIds[featureIdx]!],
   }
   const sides = [x, y]

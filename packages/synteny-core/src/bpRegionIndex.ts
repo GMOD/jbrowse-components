@@ -108,6 +108,34 @@ export function findRegionEntry(
   return best
 }
 
+const NO_ENTRIES: readonly RegionIndexEntry[] = []
+
+/**
+ * Every displayed region an alignment block draws in: all those its span
+ * overlaps, since a chain crosses each slice of its contig on show, or the one
+ * it only touches. A contig shown once answers with the index's own list, so
+ * the ordinary view allocates nothing per block.
+ */
+export function findRegionEntries(
+  idx: BpRegionIndex,
+  refName: string,
+  lo: number,
+  hi: number,
+): readonly RegionIndexEntry[] {
+  const list = idx.entries.get(refName) ?? NO_ENTRIES
+  const only = list[0]
+  if (only && list.length === 1) {
+    const { start, end } = only.region
+    return Math.min(hi, end) >= Math.max(lo, start) ? list : NO_ENTRIES
+  }
+  const over = list.filter(
+    ({ region }) => Math.min(hi, region.end) > Math.max(lo, region.start),
+  )
+  const touched =
+    over.length > 0 ? undefined : findRegionEntry(idx, refName, lo, hi)
+  return touched ? [touched] : over
+}
+
 // Cumulative bp of a coordinate within one already-resolved region, clamped to
 // that region's own span. Unlike `bpToCumBp` this cannot fail: the caller has
 // already decided which region the block belongs to, so a coordinate past the
@@ -144,6 +172,20 @@ export interface CumBpSpan {
   hi: number
 }
 
+/** The inverse of `cumBpAtGenomicCoord` over a span: a reversed region maps
+ * the span's low end to its high one. */
+export function localSpanInEntry(
+  { region, bpBefore }: RegionIndexEntry,
+  { lo, hi }: CumBpSpan,
+) {
+  return region.reversed
+    ? { start: region.end - (hi - bpBefore), end: region.end - (lo - bpBefore) }
+    : {
+        start: region.start + (lo - bpBefore),
+        end: region.start + (hi - bpBefore),
+      }
+}
+
 // The cumBp hull of a window's regions on one axis: what the fetch asked the
 // adapter for, restated in the coordinate the geometry stage culls in. A
 // reversed region maps its start above its end, so both ends feed both bounds.
@@ -155,8 +197,7 @@ export function regionsCumBpSpan(
   let lo = Infinity
   let hi = -Infinity
   for (const r of regions) {
-    const entry = findRegionEntry(idx, r.refName, r.start, r.end)
-    if (entry) {
+    for (const entry of findRegionEntries(idx, r.refName, r.start, r.end)) {
       const a = cumBpInEntry(entry, r.start)
       const b = cumBpInEntry(entry, r.end)
       lo = Math.min(lo, a, b)

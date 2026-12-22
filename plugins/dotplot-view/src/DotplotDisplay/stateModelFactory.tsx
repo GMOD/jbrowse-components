@@ -9,6 +9,7 @@ import {
   ComparativeFetchMixin,
   LodTierInfoMixin,
   comparativeDisplayPhase,
+  instancePlacements,
   lodTierAt,
   refNamePositionFor,
   swappedAssembliesWarning,
@@ -317,22 +318,19 @@ export function stateModelFactory(configSchema: DotplotDisplayConfigSchema) {
       get tooltipLines(): string[] | undefined {
         const { hoveredSegmentIdx, instanceData, rpcData } = self
         const featureIdx = this.hoveredFeatureIdx
-        return featureIdx < 0 || !rpcData
+        return featureIdx < 0 || !rpcData || !instanceData
           ? undefined
           : getDotplotTooltipLines({
               rpcData,
               featureIdx,
+              placementIdx: instancePlacements(instanceData)[hoveredSegmentIdx],
               hview: this.view.hview,
               vview: this.view.vview,
               // The operator under the CURSOR, so it comes off the hovered
               // segment rather than the feature — one alignment's staircase can
               // hold a dozen of them.
-              cigarOp: instanceData
-                ? segmentCigarOp(instanceData, hoveredSegmentIdx)
-                : undefined,
-              segment: instanceData
-                ? matchStretchEnds(instanceData, hoveredSegmentIdx)
-                : undefined,
+              cigarOp: segmentCigarOp(instanceData, hoveredSegmentIdx),
+              segment: matchStretchEnds(instanceData, hoveredSegmentIdx),
             })
       },
       /**

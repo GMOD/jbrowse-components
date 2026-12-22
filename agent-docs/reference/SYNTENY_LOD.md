@@ -99,7 +99,10 @@ alignment to the locus below.
   `syntenyPanBufferPx` without one, so a mark would sit beside a ribbon it
   claims does not exist. `culledRibbonMateData` restates `isRibbonCulled`, off
   the instances and not the feature lanes, whose `starts`/`ends` are untrimmed.
-- Every instance of a feature is culled per edge on its base's corners
+- A chain crossing several displayed slices draws a placement in each pair its
+  CIGAR connects (`placeBlockInRegions`): one feature row, one id, several runs
+  of instances (`instancePlacements`).
+- Every instance of a placement is culled per edge on its base's corners
   (`featureCorners`), or on its own hull, so a tiled feature drops, and is
   marked, exactly when its base would be.
 - A row's strip is complete only if that row was queried. B is never requested

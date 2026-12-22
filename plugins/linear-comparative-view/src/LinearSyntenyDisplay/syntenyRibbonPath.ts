@@ -1,3 +1,5 @@
+import { instancePlacements } from '@jbrowse/synteny-core'
+
 import {
   markerTravelsTooFar,
   spanOutsideBand,
@@ -245,7 +247,7 @@ export function projectCullCorners(
   out: ProjectedCorners,
 ) {
   const lanes = data.featureCorners ?? data
-  const j = data.featureCorners ? data.instanceFeatureIdx[i]! : i
+  const j = data.featureCorners ? instancePlacements(data)[i]! : i
   out.sx1 = lanes.bp1[j]! * t.bpPerPxInv0 + t.panPx0
   out.sx2 = lanes.bp2[j]! * t.bpPerPxInv0 + t.panPx0
   out.sx3 = lanes.bp3[j]! * t.bpPerPxInv1 + t.panPx1
