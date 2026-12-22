@@ -1,3 +1,4 @@
+import { isSequenceAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { adapterConfigCacheKey } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import { createStatusFanOut, mergeIntervals } from '@jbrowse/core/util'
@@ -107,15 +108,16 @@ async function fetchSequence(
       adapterConfig: sequenceAdapter,
     })
 
-    const feats = await dataAdapter.getFeaturesArray(
-      {
-        ...region,
-        refName: region.originalRefName ?? region.refName,
-        start: Math.max(0, region.start),
-      },
-      { signal, statusCallback },
-    )
-    return feats[0]?.get('seq') as string | undefined
+    return isSequenceAdapter(dataAdapter)
+      ? await dataAdapter.getSequence(
+          {
+            ...region,
+            refName: region.originalRefName ?? region.refName,
+            start: Math.max(0, region.start),
+          },
+          { signal, statusCallback },
+        )
+      : undefined
   } catch (error) {
     if (!signal?.aborted) {
       console.warn('[fetchSequence] Failed to fetch sequence:', error)

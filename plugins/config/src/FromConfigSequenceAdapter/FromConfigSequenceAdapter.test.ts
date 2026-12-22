@@ -84,3 +84,17 @@ test('residues are placed where they lie when a read runs past either end', asyn
   expect(await adapter.getSequence(region)).toBe('NNNACGT')
   expect(await adapter.getSequence({ ...region, start: 6 })).toBe('CGT')
 })
+
+test('a sequence with no residues yields no feature', async () => {
+  const adapter = new Adapter(
+    sequenceConfigSchema.create({
+      features: [
+        { uniqueId: 'one', refName: 'ctgA', start: 0, end: 9, seq: '' },
+      ],
+    }),
+  )
+  const region = { refName: 'ctgA', start: 0, end: 9 }
+  expect(
+    await firstValueFrom(adapter.getFeatures(region).pipe(toArray())),
+  ).toEqual([])
+})

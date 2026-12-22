@@ -145,16 +145,11 @@ describe('fetchPeptideData', () => {
   function installSequenceAdapter(genome: string, { fail = false } = {}) {
     const requested: { start: number; end: number }[] = []
     jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
-      getFeaturesArray: (region: Region) => {
+      getSequence: (region: Region) => {
         requested.push({ start: region.start, end: region.end })
-        return Promise.resolve([
-          {
-            get: (key: string) =>
-              key === 'seq' && !fail
-                ? genome.slice(region.start, region.end)
-                : undefined,
-          },
-        ])
+        return Promise.resolve(
+          fail ? undefined : genome.slice(region.start, region.end),
+        )
       },
     } as unknown as Awaited<ReturnType<typeof getFeatureAdapterOrThrow>>)
     return {
@@ -385,7 +380,7 @@ describe('fetchPeptideData', () => {
     const controller = new AbortController()
     let stopped = 0
     jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
-      getFeaturesArray: (_region: Region, { signal }: BaseOptions = {}) =>
+      getSequence: (_region: Region, { signal }: BaseOptions = {}) =>
         new Promise((_resolve, reject) => {
           signal?.addEventListener('abort', () => {
             stopped++
@@ -411,9 +406,9 @@ describe('fetchPeptideData', () => {
   it('reports the progress of its sequence reads', async () => {
     const seen: unknown[] = []
     jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
-      getFeaturesArray: (_region: Region, opts: BaseOptions = {}) => {
+      getSequence: (_region: Region, opts: BaseOptions = {}) => {
         opts.statusCallback?.('Downloading sequence')
-        return Promise.resolve([])
+        return Promise.resolve(undefined)
       },
     } as unknown as Awaited<ReturnType<typeof getFeatureAdapterOrThrow>>)
     await translate(

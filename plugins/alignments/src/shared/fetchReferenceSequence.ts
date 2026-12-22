@@ -1,6 +1,5 @@
+import { isSequenceAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
-import { firstValueFrom } from 'rxjs'
-import { toArray } from 'rxjs/operators'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { Feature } from '@jbrowse/core/util'
@@ -60,21 +59,18 @@ export async function fetchReferenceSequence({
     adapterConfig: sequenceAdapter,
   })
   const fetchStart = Math.max(0, seqFetchStart - SPLICE_SITE_MARGIN)
-  const seqFeats = await firstValueFrom(
-    seqAdapter
-      .getFeatures(
-        {
-          ...region,
-          refName: region.originalRefName || region.refName,
-          start: fetchStart,
-          end: seqFetchEnd + SPLICE_SITE_MARGIN,
-        },
-        { signal },
-      )
-      .pipe(toArray()),
-  )
   return {
-    regionSequence: seqFeats[0]?.get('seq') as string | undefined,
+    regionSequence: isSequenceAdapter(seqAdapter)
+      ? await seqAdapter.getSequence(
+          {
+            ...region,
+            refName: region.originalRefName || region.refName,
+            start: fetchStart,
+            end: seqFetchEnd + SPLICE_SITE_MARGIN,
+          },
+          { signal },
+        )
+      : undefined,
     regionSequenceStart: fetchStart,
   }
 }

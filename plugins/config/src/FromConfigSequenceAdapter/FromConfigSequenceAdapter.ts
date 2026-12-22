@@ -35,15 +35,17 @@ export default class FromConfigSequenceAdapter
           seqStart - featStart,
           end - featStart,
         )
-        observer.next(
-          new SimpleFeature({
-            ...feat.toJSON(),
-            uniqueId: `${feat.id()}:${start}-${end}`,
-            start: seqStart,
-            end: seqStart + seq.length,
-            seq,
-          }),
-        )
+        if (seq) {
+          observer.next(
+            new SimpleFeature({
+              ...feat.toJSON(),
+              uniqueId: `${feat.id()}:${start}-${end}`,
+              start: seqStart,
+              end: seqStart + seq.length,
+              seq,
+            }),
+          )
+        }
       }
       observer.complete()
     })
