@@ -1,6 +1,11 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 
-import { fileUnderCopies, fileUnderPieces, lanesPlacedIn } from './copyLane.ts'
+import {
+  copyLaneName,
+  fileUnderCopies,
+  fileUnderPieces,
+  lanesPlacedIn,
+} from './copyLane.ts'
 import { laneOrderAfterDrop, sortAfterDrop } from './laneDrag.ts'
 import {
   anchorRowOf,
@@ -501,7 +506,9 @@ test('a lane many records name is keyed a few times, not once a record', () => {
   let keyed = 0
   const lanes = laneUniverseOf({
     anchor: 'peach',
-    mateNames: Array.from({ length: 3000 }, (_, i) => `{g1}c${i % 3}`),
+    mateNames: Array.from({ length: 3000 }, (_, i) =>
+      copyLaneName('g1', `c${i % 3}`),
+    ),
     declared: [],
     trackAssemblies: ['g1'],
     keyOf: name => {
