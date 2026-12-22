@@ -673,7 +673,9 @@ export function stateModelFactory(
         get sharedNotices(): string[] {
           return [
             ...(self.plotDefaultChecked && self.conf.marks.length === 0
-              ? ['No marks, so this track draws nothing']
+              ? [
+                  'No marks yet, so this track draws nothing: add one with Edit marks...',
+                ]
               : []),
             ...this.dataNotices,
             ...this.displayNotices,

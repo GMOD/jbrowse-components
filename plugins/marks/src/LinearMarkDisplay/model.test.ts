@@ -3094,6 +3094,24 @@ function scanEnvironment(answers: (() => Promise<unknown>)[]) {
 const SCORED = () => Promise.resolve({ numeric: ['score'], categorical: [] })
 const NOTHING = () => Promise.resolve({ numeric: [], categorical: [] })
 
+test('a scan finding no default plot opens the form and leaves a corner notice', async () => {
+  const { display, session } = createTestEnvironment(
+    [],
+    REGION,
+    'BedAdapter',
+    {},
+    (_sessionId, method) =>
+      method === 'MarkScanPlotFields' ? NOTHING() : new Promise(() => {}),
+  ).createDisplay()
+  expect(display.cornerNotices).toEqual([])
+  await waitFor(() => {
+    expect(session.queuedDialogs).toHaveLength(1)
+  })
+  expect(display.cornerNotices).toEqual([
+    'No marks yet, so this track draws nothing: add one with Edit marks...',
+  ])
+})
+
 test('a scan finding no numeric field answers only for the window it read', async () => {
   const { display, view, scanned } = scanEnvironment([NOTHING, SCORED])
   expect(await display.ensurePlotFields()).toEqual({
@@ -3598,15 +3616,6 @@ test('a mark s size and color default by its type, and a text mark knows whether
     false,
     true,
     true,
-  ])
-})
-
-test('a display left with no marks says so in the corner once the features have decided', () => {
-  const { display } = createTestEnvironment([]).createDisplay()
-  expect(display.cornerNotices).toEqual([])
-  display.setPlotDefaultChecked()
-  expect(display.cornerNotices).toEqual([
-    'No marks, so this track draws nothing',
   ])
 })
 
