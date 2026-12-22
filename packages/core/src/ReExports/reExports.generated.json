@@ -773,7 +773,8 @@
         "groupNamesByCanonicalRefName",
         "isAssembledMolecule",
         "refNameIndexOf",
-        "refNamePositionIn"
+        "refNamePositionIn",
+        "splitRefNamesOf"
       ],
       "worker": "real"
     },

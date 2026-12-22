@@ -134,7 +134,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/core/assemblyManager/assemblyConfigSchema': ['default', 'expandAssemblySequence', 'expandAssemblySequenceAdapter', 'expandAssemblyShorthand', 'expandSidecarShorthand', 'refNameAliasAdapterType'],
   '@jbrowse/core/assemblyManager/expandAssemblyConfigShorthand': ['expandAssemblySequence', 'expandAssemblySequenceAdapter', 'expandAssemblyShorthand', 'expandSidecarShorthand', 'refNameAliasAdapterType', 'referenceSequenceTrackId'],
   '@jbrowse/core/assemblyManager/geneticCodes': ['getGeneticCodesFromFile', 'lookupGeneticCodeId'],
-  '@jbrowse/core/assemblyManager/refNameMaps': ['buildRefNameMaps', 'canonicalRefNameIn', 'checkRefName', 'groupNamesByCanonicalRefName', 'isAssembledMolecule', 'refNameIndexOf', 'refNamePositionIn'],
+  '@jbrowse/core/assemblyManager/refNameMaps': ['buildRefNameMaps', 'canonicalRefNameIn', 'checkRefName', 'groupNamesByCanonicalRefName', 'isAssembledMolecule', 'refNameIndexOf', 'refNamePositionIn', 'splitRefNamesOf'],
   '@jbrowse/core/BaseFeatureWidget': ['configSchema', 'stateModelFactory'],
   '@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail': ['BaseAttributes', 'BaseCard', 'BaseCoreDetails', 'FeatureDetails', 'FeatureDetailsFrame', 'FeatureDetailsPanel', 'FeatureTrackContext', 'FeatureWash', 'default', 'featureKey', 'filterByValueItems', 'jexlFilterDisplay', 'rawValueFilterActions', 'useFeatureKey'],
   '@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/Attributes': ['default', 'hasAttributeRows', 'withoutLocations'],
