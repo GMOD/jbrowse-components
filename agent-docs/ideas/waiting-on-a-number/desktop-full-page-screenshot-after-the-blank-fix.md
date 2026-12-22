@@ -20,4 +20,7 @@ views taller than the window, on a build from before 7fde45d43c and one after,
 counting the blank views in each over about ten shots.
 
 If the earlier build blanks and the later one does not, add a blank check to
-`mcpConformance.ts` and delete this doc. If neither blanks, delete it.
+`mcpConformance.ts` and delete this doc. If neither blanks, delete it. If the
+later one still blanks, the fix does not reach Desktop: find what blanks the
+views during `captureFullPage`, which also resizes the viewport before the shot,
+and fix that before adding the check.

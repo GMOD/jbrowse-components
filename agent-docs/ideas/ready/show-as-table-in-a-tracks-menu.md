@@ -3,7 +3,7 @@ name: show-as-table-in-a-tracks-menu
 description: A variant, BED or BEDPE track has no way to open as a table except the spreadsheet import form, and the table's rows open without the reader's alignments unless a launch names them; one track menu item fixes both.
 ---
 
-# "Show as table" in a track's menu
+# "Open in spreadsheet view" in a track's menu
 
 A click on a sheet row moves a linear genome view, but reaching the sheet means
 Add > Spreadsheet view > Open from track, and the views its rows open hold only
@@ -12,7 +12,10 @@ the callset unless a link or session wrote `drilldownTracks`.
 - **The item** goes in through `addExtraTrackMenuItems` from
   `plugins/spreadsheet-view`, which reaches the track selector and the in-view
   track menu alike. Offer it for the adapters `importableTracks`
-  (`ImportWizard.ts`) already accepts, off one shared function.
+  (`ImportWizard.ts`) already accepts, off one shared function that also checks
+  the track type, as `detectFileType` does. `importableTracks` does not, so it
+  lists a bedMethyl track, which `BedTabixAdapter` reads but which is no feature
+  track.
 - **The label** cannot be "Show as table": the track selector's tree/table
   switch already has that tooltip (`TreeTableToggle.tsx`), for listing the
   tracks themselves. "Open in spreadsheet view" names where it goes.
