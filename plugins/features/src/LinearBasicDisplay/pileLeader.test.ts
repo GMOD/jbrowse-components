@@ -4,6 +4,7 @@ import {
 } from '../RenderFeatureDataRPC/testUtils.ts'
 import { hoverTooltipRows } from './components/hoverReadout.ts'
 import { computeLaidOutData } from './layout.ts'
+import { layoutRegionFields } from './layoutInputs.ts'
 import { createLoadedDisplay } from './testEnv.ts'
 import { WHOLE_REF } from './testUtils.ts'
 
@@ -51,9 +52,7 @@ function marks(features: Mark[]): LayoutRegionData {
   )
   return {
     regionKey: 'v:ctgA',
-    regionStart: WHOLE_REF.regionStart,
-    regionEnd: WHOLE_REF.regionEnd,
-    reversed: false,
+    ...WHOLE_REF,
     ...makeFeatureData({
       flatbushItems: spans.map(f =>
         makeFlatbushItem({
@@ -385,4 +384,38 @@ describe('gene names over a column no fold takes, on a fit track', () => {
     }
     expect(sawDecimatedSqueezed).toBe(true)
   })
+})
+
+// Each contig is under a pixel wide, so all three piles start on the same one.
+it('gives the piles of contigs sharing a pixel a row each', () => {
+  const contigs = ['ctgA', 'ctgB', 'ctgC'].map(refName => ({
+    assemblyName: 'v',
+    refName,
+    start: 0,
+    end: 40,
+  }))
+  const laid = computeLaidOutData(
+    new Map(
+      contigs.map((contig, index) => [
+        index,
+        {
+          ...marks(pile(contig.refName, 10)),
+          ...layoutRegionFields(contig, contigs, index),
+        },
+      ]),
+    ),
+    {
+      bpPerPx: 100,
+      showLabels: true,
+      showDescriptions: false,
+      compactness: 'normal',
+      collapsed: false,
+      pinnedFeatureIds: new Set(),
+      labelDecimation: 'fitWidth',
+      labelRoomFactor: 0,
+    },
+  )
+  const rows = [...laid.values()].map(data => [...tops(data, 'ctg')])
+  expect(rows.map(r => r.length)).toEqual([1, 1, 1])
+  expect(new Set(rows.flat()).size).toBe(3)
 })

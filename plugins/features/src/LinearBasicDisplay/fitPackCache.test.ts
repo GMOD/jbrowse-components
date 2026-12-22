@@ -50,13 +50,13 @@ jest.mock('./packRef.ts', () => {
   const actual = jest.requireActual<typeof PackRef>('./packRef.ts')
   return {
     ...actual,
-    packPreparedRef: (...args: Parameters<typeof actual.packPreparedRef>) => {
+    packGroups: (...args: Parameters<typeof actual.packGroups>) => {
       mockPackCount.value++
-      return actual.packPreparedRef(...args)
+      return actual.packGroups(...args)
     },
-    prepareRefPack: (...args: Parameters<typeof actual.prepareRefPack>) => {
+    prepareRunPack: (...args: Parameters<typeof actual.prepareRunPack>) => {
       mockPrepCount.value++
-      return actual.prepareRefPack(...args)
+      return actual.prepareRunPack(...args)
     },
   }
 })
@@ -482,14 +482,37 @@ describe('the fit-only memos', () => {
     expect(cache(regions, inputs)).not.toBe(entry)
   })
 
-  it('keeps a live region as a seed but never reuses a group packed beside an evicted one', () => {
+  it('packs a contig afresh once the neighbour whose name pushed it down is evicted, then hands it back', () => {
     const memo = createIncrementalLayout()
-    const region = (n: number): LayoutRegionData => ({
-      ...labelled(spaced(n, 20), 10, () => 10),
-      regionKey: 'k',
-      ...WHOLE_REF,
-    })
-    const [a, b] = [region(10), region(12)]
+    const contig = (
+      n: number,
+      id: string,
+      startBp: number,
+    ): LayoutRegionData => {
+      const { flatbushItems, floatingLabelsData, ...data } = labelled(
+        [startBp],
+        10,
+        () => 10,
+      )
+      return {
+        ...data,
+        flatbushItems: flatbushItems.map(item => ({ ...item, featureId: id })),
+        floatingLabelsData: new Map(
+          [...floatingLabelsData.values()].map(label => [
+            id,
+            { ...label, featureId: id },
+          ]),
+        ),
+        regionKey: `k${n}`,
+        regionStart: 0,
+        regionEnd: 100,
+        reversed: false,
+        drawnFromBp: n * 100,
+        atLeftEnd: true,
+        atRightEnd: true,
+      }
+    }
+    const [a, b] = [contig(0, 'a', 80), contig(1, 'b', 5)]
     const inputs: LayoutInputs = {
       bpPerPx: 1,
       showLabels: true,
@@ -498,17 +521,19 @@ describe('the fit-only memos', () => {
       collapsed: false,
       pinnedFeatureIds: new Set<string>(),
     }
+    const topOf = (out: ReadonlyMap<number, FeatureDataResult>) =>
+      out.get(1)!.flatbushItems[0]!.topPx
     const both = new Map([
       [0, a],
       [1, b],
     ])
-    const first = memo(both, inputs)
-    const live = new Map([[0, a]])
+    expect(topOf(memo(both, inputs))).toBeGreaterThan(0)
+    const live = new Map([[1, b]])
     memo.prune(live)
-    expect(memo(live, inputs).get(0)).not.toBe(first.get(0))
     const settled = memo(live, inputs)
+    expect(topOf(settled)).toBe(0)
     memo.prune(live)
-    expect(memo(live, inputs).get(0)).toBe(settled.get(0))
+    expect(memo(live, inputs).get(1)).toBe(settled.get(1))
   })
 
   it('drops a pack cache built from a map other than the live one', () => {

@@ -26,7 +26,7 @@ import {
   featureRequestViews,
   geneGlyphRequestViews,
 } from '../LinearBasicDisplay/featureRequestViews.ts'
-import { layoutRegionKey } from '../LinearBasicDisplay/layoutInputs.ts'
+import { layoutRegionFields } from '../LinearBasicDisplay/layoutInputs.ts'
 import { featureIdsTouchingBlocks } from '../LinearBasicDisplay/layoutQueries.ts'
 import { executeRenderFeatureData } from '../RenderFeatureDataRPC/executeRenderFeatureData.ts'
 import { createPeptideCache } from '../RenderFeatureDataRPC/peptides/peptideCache.ts'
@@ -116,6 +116,9 @@ const FeatureStaticHostModel = types
     get hidesOverflow() {
       return false
     },
+    get viewportWithinLoadedData() {
+      return true
+    },
     get colorByFrame() {
       return self.host.colorByFrame
     },
@@ -183,6 +186,8 @@ export interface FeatureFetchArgs {
    */
   geneticCodeId?: number
   assemblyGeneticCodeId?: (refName: string) => number
+  /** The displayed region each of the regions is a slice of (`windowFrames`). */
+  frames: readonly Region[]
 }
 
 /**
@@ -201,6 +206,7 @@ export async function fetchFeatureRegions(
     sequenceAdapter,
     geneticCodeId,
     assemblyGeneticCodeId,
+    frames,
   }: FeatureFetchArgs,
 ) {
   const { config, settings, zoomArgs, bpPerPx } = runInAction(() => ({
@@ -212,7 +218,7 @@ export async function fetchFeatureRegions(
   const peptideCache = createPeptideCache()
   const fetched = await Promise.all(
     regions.map(
-      async ({ region, index }): Promise<[number, LayoutRegionData]> => {
+      async ({ region, index }, i): Promise<[number, LayoutRegionData]> => {
         const { value } = ungatedResult(
           await executeRenderFeatureData({
             pluginManager,
@@ -236,10 +242,11 @@ export async function fetchFeatureRegions(
           index,
           {
             ...value,
-            regionKey: layoutRegionKey(region),
-            regionStart: region.start,
-            regionEnd: region.end,
-            reversed: !!region.reversed,
+            ...layoutRegionFields(region, frames, i),
+            // the export draws the slices themselves side by side
+            drawnFromBp: regions
+              .slice(0, i)
+              .reduce((sum, r) => sum + r.region.end - r.region.start, 0),
           },
         ]
       },

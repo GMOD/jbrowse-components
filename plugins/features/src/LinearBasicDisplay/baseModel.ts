@@ -97,7 +97,7 @@ import {
 import { featureRequestViews } from './featureRequestViews.ts'
 import { featureSetActions, featureSetViews } from './featureSetViews.ts'
 import { heightViews } from './heightViews.ts'
-import { layoutRegionKey } from './layoutInputs.ts'
+import { layoutRegionFields } from './layoutInputs.ts'
 import {
   createMembershipMemo,
   featureIdsTouchingBlocks,
@@ -177,15 +177,14 @@ type LoadedFeatureData = LayoutRegionData & {
 function loadedFeatureData(
   data: FeatureDataResult,
   region: Region,
+  displayedRegions: readonly Region[],
+  index: number,
 ): LoadedFeatureData {
   return {
     ...data,
-    regionKey: layoutRegionKey(region),
-    regionStart: region.start,
-    regionEnd: region.end,
+    ...layoutRegionFields(region, displayedRegions, index),
     assemblyName: region.assemblyName,
     refName: region.refName,
-    reversed: !!region.reversed,
   }
 }
 
@@ -840,7 +839,12 @@ export default function baseStateModelFactory(
         self.setLoadedRegion(
           displayedRegionIndex,
           region,
-          loadedFeatureData(data, region),
+          loadedFeatureData(
+            data,
+            region,
+            containingLgv(self).displayedRegions,
+            displayedRegionIndex,
+          ),
         )
       },
 
@@ -1169,7 +1173,8 @@ export default function baseStateModelFactory(
               maxFeatureDensity,
             })
           },
-          onResult: (_idx, result, region) => loadedFeatureData(result, region),
+          onResult: (idx, result, region) =>
+            loadedFeatureData(result, region, view.displayedRegions, idx),
         })
       },
     }))

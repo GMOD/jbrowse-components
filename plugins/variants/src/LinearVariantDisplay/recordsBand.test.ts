@@ -5,7 +5,13 @@ import { paintFeatureBand } from '@jbrowse/plugin-features/band'
 import { getCachedABGR } from '../shared/variantWebglUtils.ts'
 import { recordsBandSurface } from './components/RecordsBandOverlay.tsx'
 import { getTooltipRows } from './components/getTooltipRows.ts'
-import { KIT, TAS2R46, recordsDisplayAt } from './recordsBand.fixture.ts'
+import {
+  KIT,
+  TAS2R46,
+  recordsCellData,
+  recordsDisplayAt,
+} from './recordsBand.fixture.ts'
+import { createTestEnvironment } from './testEnv.ts'
 
 import type { LinearVariantDisplayModel } from './model.ts'
 import type { BandRecord } from './recordsBand.fixture.ts'
@@ -111,6 +117,51 @@ test.each([
     )
   },
 )
+
+// The band lays out no region without a record, though the view draws it.
+test('letters clear of the next contig past a region holding no record', () => {
+  const { display } = createTestEnvironment({
+    displayConfig: { genotypes: { show: true } },
+  }).createDisplay()
+  const { view } = display
+  view.setDisplayedRegions(
+    [
+      ['ctgA', 0, 10_000],
+      ['ctgA', 20_000, 30_000],
+      ['ctgA', 40_000, 50_000],
+      ['ctgB', 0, 10_000],
+    ].map(([refName, start, end]) => ({
+      assemblyName: 'volvox',
+      refName: refName as string,
+      start: start as number,
+      end: end as number,
+    })),
+  )
+  view.setWidth(1000)
+  view.setNewView(40, 0)
+  expect(view.bpPerPx).toBe(40)
+  display.setSources([{ name: 'S0' }])
+  const held: BandRecord[][] = [
+    [['first', 1000, 1200, 'A -> T']],
+    [],
+    [['>7494>7499', 49_000, 49_400, '20.6Kbp -> 1bp']],
+    [['next', 200, 500, 'C -> G']],
+  ]
+  const perRegionCellData = Object.fromEntries(
+    held.map((records, n) => [
+      n,
+      recordsCellData(records).perRegionCellData[0]!,
+    ]),
+  )
+  display.setCellData(
+    { ...recordsCellData(held.flat()), perRegionCellData },
+    [0, 1, 2, 3],
+  )
+  view.settleCoarseBlocks()
+  const boxes = paintedText(display)
+  expect(boxes).toHaveLength(3)
+  expect(collisions(boxes)).toEqual([])
+})
 
 test('a description costs no label row', () => {
   const one: BandRecord[] = [['sv1', 2000, 9000, '<DEL> 7Kbp']]

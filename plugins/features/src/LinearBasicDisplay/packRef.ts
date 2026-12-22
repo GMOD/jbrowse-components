@@ -1,5 +1,5 @@
 import GranularRectLayout from '@jbrowse/core/util/layouts/GranularRectLayout'
-import { originHeadId } from '@jbrowse/core/util/originCut'
+import { originHeadId, originTailId } from '@jbrowse/core/util/originCut'
 
 import {
   LABEL_LEAD_PX,
@@ -27,7 +27,7 @@ import {
 } from './labelReservation.ts'
 import { bodyHeightPx } from './layoutInputs.ts'
 import { strandArrowReachPx } from './marks/strandArrow.ts'
-import { OFFSCREEN_Y } from './rowPlacement.ts'
+import { OFFSCREEN_Y, isPlacedRow } from './rowPlacement.ts'
 
 import type {
   FeatureDataResult,
@@ -35,7 +35,7 @@ import type {
 } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { Span } from '../shared/mergeSpans.ts'
 import type { NamedPile } from './densityCollapse.ts'
-import type { DrawnAxis } from './drawnAxis.ts'
+import type { DrawnAxis, Run } from './drawnAxis.ts'
 import type { IsoformTrimPlan } from './isoformTrim.ts'
 import type { LabelWidths } from './labelReservation.ts'
 import type {
@@ -54,7 +54,7 @@ interface FeatureGeometry {
   readonly startBp: number
   readonly endBp: number
   // Unscaled, so one prep serves every body scale; `geometryBodyHeightPx`
-  // scales it. A count that bites re-derives a stack's in `trimPreparedRef`.
+  // scales it. A count that bites re-derives a stack's in `trimPreparedRun`.
   readonly heightPx: number
   readonly labelRows: number | undefined
   readonly stack: IsoformStack | undefined
@@ -67,8 +67,6 @@ interface FeatureGeometry {
   // reach: the seam bar keeps them clear of what runs into it.
   readonly seamBeforeBp: number
   readonly seamAfterBp: number
-  hasReversed: boolean
-  hasNonReversed: boolean
 }
 
 interface PackedExtent {
@@ -98,8 +96,8 @@ interface LabelInfo {
 }
 
 export interface PackPrep {
-  // Every bp in the prep is on this axis; trims arrive genomic and go through it.
-  toDrawnBp: (bp: number) => number
+  // Every bp in the prep is on its axis; trims arrive genomic and go through it.
+  run: Run
   labelInfoByFeatureId: Map<string, LabelInfo>
   features: Map<string, FeatureGeometry>
   stacks: [string, IsoformStack][]
@@ -113,9 +111,9 @@ export interface PackPrep {
   // Each member of a pile holding a name that renders, to its pile, placed as
   // one box before anything else.
   pileByMemberId: ReadonlyMap<string, NamedPile>
-  // Each piece of a feature cut at a circular origin to the other, both ways.
-  // The two meet there on a ring, so they share a row.
-  originPartners: ReadonlyMap<string, string>
+  // Holds the piece of a feature past a circular origin, which meets the piece
+  // before it there on a ring.
+  cutAtOrigin: boolean
 }
 
 // Per kind, because the decimation measures the name alone while the overhang
@@ -171,8 +169,6 @@ function gatherLabelInfo(
   return labelInfoByFeatureId
 }
 
-// A feature spanning a reversed and a non-reversed region packs once and
-// reserves overhang on both sides.
 function gatherFeatureGeometry(
   regions: [number, LayoutRegionData][],
   featureIds: ReadonlySet<string> | undefined,
@@ -180,19 +176,11 @@ function gatherFeatureGeometry(
 ) {
   const features = new Map<string, FeatureGeometry>()
   for (const [, data] of regions) {
-    const { reversed } = data
     for (const item of data.flatbushItems) {
-      if (featureIds && !featureIds.has(item.featureId)) {
-        continue
-      }
-      const existing = features.get(item.featureId)
-      if (existing) {
-        if (reversed) {
-          existing.hasReversed = true
-        } else {
-          existing.hasNonReversed = true
-        }
-      } else {
+      if (
+        !features.has(item.featureId) &&
+        (!featureIds || featureIds.has(item.featureId))
+      ) {
         const startBp = toDrawnBp(item.startBp)
         const endBp = toDrawnBp(item.endBp)
         features.set(item.featureId, {
@@ -205,8 +193,6 @@ function gatherFeatureGeometry(
           labelRows: item.labelRows,
           stack: item.isoformStack,
           strand: item.hideArrow ? 0 : (item.strand ?? 0),
-          hasReversed: reversed,
-          hasNonReversed: !reversed,
           densityFade: item.densityFade,
           gene: !!item.gene,
         })
@@ -233,13 +219,15 @@ function geometryBodyHeightPx(
 // construction.
 // `featureIds` narrows the pack to one group's section; the density collapse
 // and the label overhang are then decided among that section's own features.
-export function prepareRefPack(
-  regions: [number, LayoutRegionData][],
+export function prepareRunPack(
+  run: Run,
   inputs: PackKnobFreeInputs,
   metrics: PrepMetrics,
-  toDrawnBp: DrawnAxis,
   featureIds?: ReadonlySet<string>,
+  // From the run's right-hand edge to the next feature on screen.
+  clearBp = Number.POSITIVE_INFINITY,
 ): PackPrep {
+  const { regions, reversed, toDrawnBp } = run
   const {
     bpPerPx,
     showLabels,
@@ -278,16 +266,12 @@ export function prepareRefPack(
   }
 
   const stacks: [string, IsoformStack][] = []
-  const originPartners = new Map<string, string>()
+  let cutAtOrigin = false
   for (const [id, geom] of features) {
     if (geom.stack) {
       stacks.push([id, geom.stack])
     }
-    const head = originHeadId(id)
-    if (head !== undefined && features.has(head)) {
-      originPartners.set(id, head)
-      originPartners.set(head, id)
-    }
+    cutAtOrigin ||= originHeadId(id) !== undefined
   }
 
   const fold = planDensityCollapse({
@@ -300,16 +284,18 @@ export function prepareRefPack(
   })
 
   return {
-    toDrawnBp,
+    run,
     labelInfoByFeatureId,
     features,
     stacks,
-    originPartners,
+    cutAtOrigin,
     overhangRoom:
       labelDecimation === 'fitWidth'
         ? labelOverhangRoomPx(
             foldedView(features, fold.pileByMemberId),
             bpPerPx,
+            f => (reversed ? -f.endBp : f.startBp),
+            (reversed ? -run.lowBp : run.highBp) + clearBp,
             id => {
               const info = labelInfoByFeatureId.get(id)
               return info?.hasName ? info.widths.name : 0
@@ -353,7 +339,7 @@ export interface PackTrims {
   bodies: Map<string, TrimmedBody>
 }
 
-export function trimPreparedRef(
+export function trimPreparedRun(
   prep: PackPrep,
   inputs: LabelRoomFactorFreeInputs,
   metrics: RowMetrics,
@@ -365,7 +351,7 @@ export function trimPreparedRef(
     inputs.maxIsoformsPerGene,
     inputs.expandedGeneIds,
     bpPerPx,
-    prep.toDrawnBp,
+    prep.run.toDrawnBp,
   )
   const bodies = new Map<string, TrimmedBody>()
   for (const [id, stack] of prep.stacks) {
@@ -383,8 +369,8 @@ export function trimPreparedRef(
             )
           : geometryBodyHeightPx(geom, metrics)) +
         isoformGapSpreadPx(stack, heightMultiplier, trim),
-      startBp: trim ? prep.toDrawnBp(trim.startBp) : geom.startBp,
-      endBp: trim ? prep.toDrawnBp(trim.endBp) : geom.endBp,
+      startBp: trim ? prep.run.toDrawnBp(trim.startBp) : geom.startBp,
+      endBp: trim ? prep.run.toDrawnBp(trim.endBp) : geom.endBp,
       badgeWidthPx:
         badge && showLabels && prep.labelInfoByFeatureId.get(id)?.hasName
           ? paddedLabelWidthPx(
@@ -395,21 +381,6 @@ export function trimPreparedRef(
     })
   }
   return { trimPlan, bodies }
-}
-
-// The min across the sides it occupies, so a feature spanning both directions
-// must clear on both.
-function availableOverhangRoomPx(
-  overhangRoom: PackPrep['overhangRoom'],
-  geom: FeatureGeometry,
-  id: string,
-) {
-  return overhangRoom
-    ? Math.min(
-        geom.hasNonReversed ? overhangRoom.rightRoom.get(id)! : Infinity,
-        geom.hasReversed ? overhangRoom.leftRoom.get(id)! : Infinity,
-      )
-    : Infinity
 }
 
 // Over the parts the trim leaves drawn, or a neighbour stacks clear of a
@@ -437,20 +408,18 @@ function overhangWidenedSpan(
   startBp: number,
   endBp: number,
   overhangBp: number,
-  geom: FeatureGeometry,
+  reversed: boolean,
 ) {
   return {
-    layoutStartBp: geom.hasReversed
-      ? Math.min(startBp, endBp - overhangBp)
-      : startBp,
-    layoutEndBp: geom.hasNonReversed
-      ? Math.max(endBp, startBp + overhangBp)
-      : endBp,
+    layoutStartBp: reversed ? Math.min(startBp, endBp - overhangBp) : startBp,
+    layoutEndBp: reversed ? endBp : Math.max(endBp, startBp + overhangBp),
   }
 }
 
-// A feature a hidden stretch cuts is named only once this much of it draws;
-// below it the name would label a sliver at a seam. Zooming in brings it back.
+// A feature cut by a hidden stretch, or by either end of a displayed region, is
+// named only once this much of it draws; below it the name would label a sliver
+// at the edge. Zooming in brings it back, and a taller track does not, so the
+// note on what the fit hid leaves it out.
 const MIN_CUT_FEATURE_LABEL_PX = 5
 
 // Pure in `prep` and `trims`, returning fresh per-factor extents so a second
@@ -476,13 +445,17 @@ function decideLabelReservations(
   const {
     labelInfoByFeatureId,
     features,
+    run,
     overhangRoom,
     collapsedFeatureIds,
     pileByMemberId,
   } = prep
+  const { reversed } = run
   const packed = new Map<string, PackedExtent>()
   const droppedNameIds = new Set<string>()
   const droppedDescriptionIds = new Set<string>()
+  // How far right the view draws anything of the run, names included.
+  let reachBp = run.drawnFromBp
 
   for (const [id, geom] of features) {
     const labelInfo = labelInfoByFeatureId.get(id)
@@ -495,7 +468,9 @@ function decideLabelReservations(
     const folded =
       collapsedFeatureIds.has(id) && pileByMemberId.get(id)?.leaderId !== id
     const badgeWidthPx = body ? body.badgeWidthPx : 0
-    const availableRoomPx = availableOverhangRoomPx(overhangRoom, geom, id)
+    const availableRoomPx = overhangRoom
+      ? (overhangRoom.get(id) ?? 0)
+      : Infinity
     // Both the keep decision and the dropped-name record hang off this term,
     // so dropped can only mean had a name and lost it.
     const hasDrawableName = showLabels && !!labelInfo?.hasName
@@ -539,25 +514,37 @@ function decideLabelReservations(
           keepDescription,
         )
       : 0
-    const span = overhangWidenedSpan(startBp, endBp, overhangPx * bpPerPx, geom)
+    const span = overhangWidenedSpan(
+      startBp,
+      endBp,
+      overhangPx * bpPerPx,
+      reversed,
+    )
     const reach = keptPartLabelReach(
       labelInfo?.partLabelReaches,
       trims.trimPlan.trims.get(id)?.keptOrdinals,
     )
+    const layoutStartBp = reversed
+      ? Math.min(span.layoutStartBp, reach.low)
+      : span.layoutStartBp
+    const layoutEndBp = reversed
+      ? span.layoutEndBp
+      : Math.max(span.layoutEndBp, reach.high)
+    reachBp = Math.max(
+      reachBp,
+      run.drawnFromBp +
+        (reversed ? run.highBp - layoutStartBp : layoutEndBp - run.lowBp),
+    )
     packed.set(id, {
       startBp,
       endBp,
-      layoutStartBp: geom.hasReversed
-        ? Math.min(span.layoutStartBp, reach.low)
-        : span.layoutStartBp,
-      layoutEndBp: geom.hasNonReversed
-        ? Math.max(span.layoutEndBp, reach.high)
-        : span.layoutEndBp,
+      layoutStartBp,
+      layoutEndBp,
       height: bodyPx + rowPadding + labelLines * labelFontPx,
       labelTopPx: labelLines * labelFontPx > 0 ? bodyPx : undefined,
     })
   }
-  return { packed, droppedNameIds, droppedDescriptionIds }
+  return { packed, droppedNameIds, droppedDescriptionIds, reachBp }
 }
 
 // Sorts after every real row, so a new feature fills gaps rather than
@@ -570,38 +557,48 @@ function compareRank(a: number, b: number) {
   return a === b ? 0 : a < b ? -1 : 1
 }
 
-// Three ranks: pinned, then prior row, then bp; this only reorders insertion,
-// and every feature still lands on its first-fit row.
+// Pinned, then prior row, then left to right, or right to left where the group
+// opens on a flipped run. This only reorders insertion, and every feature still
+// lands on its first-fit row.
 function byPackPriority(
-  packed: ReadonlyMap<string, PackedExtent>,
+  runs: readonly PlacedRun[],
   pinnedFeatureIds: ReadonlySet<string>,
   prevYByFeatureId?: ReadonlyMap<string, number>,
 ) {
   const pinRank = (id: string) => (pinnedFeatureIds.has(id) ? 0 : 1)
   const priorRow = (id: string) => prevYByFeatureId?.get(id) ?? PRIOR_ROW_NONE
-  return [...packed.entries()].sort(
-    ([idA, a], [idB, b]) =>
-      compareRank(pinRank(idA), pinRank(idB)) ||
-      compareRank(priorRow(idA), priorRow(idB)) ||
-      compareRank(a.layoutStartBp, b.layoutStartBp),
-  )
+  const along = (run: PlacedRun, ext: PackedExtent) =>
+    run.mirrored ? -ext.layoutEndBp : ext.layoutStartBp
+  return runs
+    .flatMap((run, order) =>
+      Array.from(run.packed, ([id, ext]) => ({ id, ext, run, order })),
+    )
+    .sort(
+      (a, b) =>
+        pinRank(a.id) - pinRank(b.id) ||
+        compareRank(priorRow(a.id), priorRow(b.id)) ||
+        a.order - b.order ||
+        along(a.run, a.ext) - along(b.run, b.ext),
+    )
 }
 
 // A collapsed mark is pinned to row 0 without an `addRect`, so without this
 // the stacker reads row 0 as clear and hands it to the next feature
 // overlapping the pile.
-function bookPileReservations(
-  layout: GranularRectLayout,
-  packed: ReadonlyMap<string, PackedExtent>,
-  collapsedFeatureIds: ReadonlySet<string>,
-  collapsedSpansPx: readonly Span[],
-) {
-  const reservedPileHeightPx = pileHeightPx(packed, collapsedFeatureIds)
+function bookPileReservations(layout: GranularRectLayout, placed: PlacedRun) {
+  const { packed, prep } = placed
+  const { collapsedFeatureIds, collapsedSpansPx, pileByMemberId } = prep
+  const reservedPileHeightPx = pileHeightPx(
+    packed,
+    new Set([...collapsedFeatureIds].filter(id => !pileByMemberId.has(id))),
+  )
   for (const [startPx, endPx] of collapsedSpansPx) {
+    const span = { left: startPx, right: endPx }
+    moveOntoAxis(placed, span)
     layout.addRect(
-      `${PILE_RESERVATION_ID}${startPx}`,
-      startPx,
-      endPx,
+      `${PILE_RESERVATION_ID}${span.left}`,
+      span.left,
+      span.right,
       reservedPileHeightPx,
     )
   }
@@ -613,6 +610,7 @@ function bookPileReservations(
 function reservedBoxPx(
   ext: PackedExtent,
   geom: FeatureGeometry,
+  { reversed }: Run,
   bpPerPx: number,
 ) {
   // Through `renderedSpanPx`, so the packer and the density collapse agree
@@ -630,8 +628,10 @@ function reservedBoxPx(
     bodyRightPx - bodyLeftPx,
     geom.gene,
   )
-  const leftPx = Math.min(spanLeftPx, bodyLeftPx - arrowLeft)
-  const rightPx = Math.max(spanRightPx, bodyRightPx + arrowRight)
+  const bodyLow = bodyLeftPx - arrowLeft
+  const bodyHigh = bodyRightPx + arrowRight
+  const leftPx = Math.min(spanLeftPx, bodyLow)
+  const rightPx = Math.max(spanRightPx, bodyHigh)
   // A name never starts before its body's edge, the right one in a flipped
   // region, and its rows keep LABEL_LEAD_PX clear there. They start at the
   // first grid row wholly below the text, so what sits beside the body can
@@ -639,65 +639,164 @@ function reservedBoxPx(
   // never reach back past a seam: the seam bar is that clearance, and
   // reaching it would collide with whatever runs into the seam from the other
   // side.
-  const labelRows =
+  const lower =
     ext.labelTopPx === undefined
       ? undefined
       : {
           top: ext.labelTopPx + LABEL_TOP_GAP_PX,
-          left: geom.hasNonReversed
-            ? Math.max(
+          left: reversed
+            ? leftPx
+            : Math.max(
                 Math.min(leftPx, bodyLeftPx - LABEL_LEAD_PX),
                 geom.seamBeforeBp / bpPerPx + 1,
-              )
-            : leftPx,
-          right: geom.hasReversed
+              ),
+          right: reversed
             ? Math.min(
                 Math.max(rightPx, bodyRightPx + LABEL_LEAD_PX),
                 geom.seamAfterBp / bpPerPx - 1,
               )
             : rightPx,
         }
-  return { leftPx, rightPx, labelRows }
+  return { left: leftPx, right: rightPx, lower, bodyLow, bodyHigh }
 }
 
-// Collapsed mode reserves no labels, so every feature takes row 0 at its own
-// height.
-function packSingleRow(packed: ReadonlyMap<string, PackedExtent>) {
-  const layoutMap = new Map<string, number>()
-  const layoutHeights = new Map<string, number>()
-  for (const [id, ext] of packed) {
-    layoutMap.set(id, 0)
-    layoutHeights.set(id, ext.height)
-  }
-  return { layoutMap, layoutHeights }
-}
-
-export function packPreparedRef(
+export function decideRun(
   prep: PackPrep,
-  trims: PackTrims,
   inputs: LayoutInputs,
   metrics: RowMetrics,
-  prevYByFeatureId?: ReadonlyMap<string, number>,
 ) {
-  const { bpPerPx, pinnedFeatureIds } = inputs
-  const { heightMultiplier, singleRow } = metrics
-  const { features, collapsedFeatureIds, collapsedSpansPx, originPartners } =
-    prep
-  const { trimPlan } = trims
-  const { packed, droppedNameIds, droppedDescriptionIds } =
-    decideLabelReservations(prep, trims, inputs, metrics)
+  const trims = trimPreparedRun(prep, inputs, metrics)
+  return {
+    prep,
+    ...trims,
+    ...decideLabelReservations(prep, trims, inputs, metrics),
+  }
+}
 
-  if (singleRow) {
+export type DecidedRun = ReturnType<typeof decideRun>
+
+export type Rows = Map<string, number>
+
+/** Runs packed into one set of rows, each with the tops of its features. */
+export interface PackedGroup {
+  members: readonly DecidedRun[]
+  rows: ReadonlyMap<DecidedRun, Rows>
+  height: number
+}
+
+// Runs apart on screen share no row bookkeeping, so each contig packs alone
+// until a name runs past its end or another run draws the same ref.
+function touchingRuns(runs: readonly DecidedRun[]) {
+  const lastOnRef = new Map(
+    runs.map(({ prep: { run } }) => [run.regionKey, run.drawnFromBp]),
+  )
+  const groups: DecidedRun[][] = []
+  let reachBp = Number.NEGATIVE_INFINITY
+  let sameRefBp = Number.NEGATIVE_INFINITY
+  for (const decided of runs) {
+    const { regionKey, drawnFromBp } = decided.prep.run
+    const group = groups.at(-1)
+    if (group && (drawnFromBp < reachBp || drawnFromBp <= sameRefBp)) {
+      group.push(decided)
+    } else {
+      groups.push([decided])
+    }
+    reachBp = Math.max(reachBp, decided.reachBp)
+    sameRefBp = Math.max(sameRefBp, lastOnRef.get(regionKey)!)
+  }
+  return groups
+}
+
+// A run on its group's axis, `offsetPx` past its own px or, mirrored, less them.
+// `startPx` and `endPx` are the px it draws on there.
+interface PlacedRun extends DecidedRun {
+  rows: Rows
+  mirrored: boolean
+  offsetPx: number
+  startPx: number
+  endPx: number
+}
+
+function moveOntoAxis(
+  { mirrored, offsetPx }: PlacedRun,
+  span: { left: number; right: number },
+) {
+  const { left, right } = span
+  span.left = mirrored ? offsetPx - right : offsetPx + left
+  span.right = mirrored ? offsetPx - left : offsetPx + right
+}
+
+// Puts a group on one axis, left to right as drawn, or right to left where its
+// first run is flipped, so a group facing one way packs as one contig would.
+function placeGroup(
+  { members, rows }: Pick<PackedGroup, 'members' | 'rows'>,
+  bpPerPx: number,
+) {
+  const flipped = members[0]!.prep.run.reversed
+  const ordered = flipped ? members.toReversed() : members
+  const axisBp = (run: Run) =>
+    flipped ? -(run.drawnFromBp + run.highBp - run.lowBp) : run.drawnFromBp
+  const first = ordered[0]!.prep.run
+  return ordered.map((decided): PlacedRun => {
+    const { run } = decided.prep
+    const mirrored = run.reversed !== flipped
+    const startPx = (first.lowBp + axisBp(run) - axisBp(first)) / bpPerPx
+    const lowPx = run.lowBp / bpPerPx
+    const highPx = run.highBp / bpPerPx
     return {
-      ...packSingleRow(packed),
-      droppedDescriptionIds,
-      droppedNameIds,
-      trimPlan,
+      ...decided,
+      rows: rows.get(decided)!,
+      mirrored,
+      // Whole px, so each run rounds onto the grid as it would alone.
+      offsetPx: Math.round(mirrored ? startPx + highPx : startPx - lowPx),
+      startPx: Math.round(startPx),
+      endPx: Math.round(startPx + highPx - lowPx),
+    }
+  })
+}
+
+// The box a feature claims beside other contigs: its body held inside its own,
+// as the view clips it, and its name as far as it runs. One width down the
+// whole box, since the clearance a name keeps would refuse a gene on its name's
+// rows alone and stack genes of one height part of a row apart.
+function clippedBox(
+  { startPx, endPx }: PlacedRun,
+  box: { left: number; right: number },
+  body: { left: number; right: number },
+) {
+  // At least a px wide, since the layout never sees a box of no width collide.
+  const low = Math.max(startPx, Math.min(body.left, endPx - 2))
+  const high = Math.max(low + 1, Math.min(body.right, endPx - 1))
+  return {
+    left: box.left < body.left ? box.left : low,
+    right: box.right > body.right ? box.right : high,
+  }
+}
+
+// Boxes of one feature, side by side on one row: where one's name runs on into
+// the next, the next claims the rest, as deep as the name, since spans within a
+// row never overlap.
+function splitOverlaps(
+  boxes: { left: number; right: number; height: number }[],
+) {
+  boxes.sort((a, b) => a.left - b.left)
+  for (const [i, next] of boxes.entries()) {
+    const box = boxes[i - 1]
+    if (box && box.right > next.left) {
+      next.right = Math.max(next.right, box.right)
+      next.height = Math.max(next.height, box.height)
+      box.right = next.left
     }
   }
+}
 
-  const layoutMap = new Map<string, number>()
-  const layoutHeights = new Map<string, number>()
+function fillRows(
+  group: Pick<PackedGroup, 'members' | 'rows'>,
+  { bpPerPx, pinnedFeatureIds }: LayoutInputs,
+  { heightMultiplier }: RowMetrics,
+  prevYByFeatureId?: ReadonlyMap<string, number>,
+) {
+  const runs = placeGroup(group, bpPerPx)
   // pitchY shrinks with the mode or compact features cannot pack below one
   // 10px grid cell. pitchX 1: at 10, two label spans overlapping by under
   // 10px fall into one bucket and their labels pile onto one row.
@@ -705,80 +804,157 @@ export function packPreparedRef(
     pitchX: 1,
     pitchY: Math.max(1, Math.round(10 * heightMultiplier)),
   })
-  const boxOf = (id: string) => {
+  const boxOf = (placed: PlacedRun, id: string) => {
+    const { prep, packed } = placed
     const ext = packed.get(id)!
-    const box = reservedBoxPx(ext, features.get(id)!, bpPerPx)
+    const reserved = reservedBoxPx(
+      ext,
+      prep.features.get(id)!,
+      prep.run,
+      bpPerPx,
+    )
+    const { left, right, lower } = reserved
+    if (runs.length === 1) {
+      return { id, left, right, height: ext.height, lower }
+    }
+    const box = { left, right }
+    const body = { left: reserved.bodyLow, right: reserved.bodyHigh }
+    moveOntoAxis(placed, box)
+    moveOntoAxis(placed, body)
     return {
       id,
-      left: box.leftPx,
-      right: box.rightPx,
       height: ext.height,
-      lower: box.labelRows,
+      ...clippedBox(placed, box, body),
+      lower: undefined,
     }
   }
-  const { pileByMemberId } = prep
-  bookPileReservations(
-    layout,
-    packed,
-    new Set([...collapsedFeatureIds].filter(id => !pileByMemberId.has(id))),
-    collapsedSpansPx,
-  )
-  // Before the stacking pass, as the unnamed piles are booked, so a hotspot
-  // keeps the top rows whatever wide feature starts left of it.
-  for (const { leaderId, memberIds, startBp } of new Set(
-    pileByMemberId.values(),
-  )) {
-    const boxes = memberIds.map(boxOf)
-    const top = layout.addRect(
-      `${PILE_RESERVATION_ID}named:${startBp}`,
-      Math.min(...boxes.map(box => box.left)),
-      Math.max(...boxes.map(box => box.right)),
-      Math.max(...boxes.map(box => box.height)),
-      boxOf(leaderId).lower,
-    )
-    for (const box of boxes) {
-      layoutMap.set(box.id, top === null ? OFFSCREEN_Y : top)
-      layoutHeights.set(box.id, box.height)
+  // Piles go before the stacking pass, so a hotspot keeps the top rows whatever
+  // wide feature starts left of it.
+  for (const run of runs) {
+    bookPileReservations(layout, run)
+  }
+  for (const [index, run] of runs.entries()) {
+    for (const { leaderId, memberIds } of new Set(
+      run.prep.pileByMemberId.values(),
+    )) {
+      const boxes = memberIds.map(id => boxOf(run, id))
+      const left = Math.min(...boxes.map(box => box.left))
+      const top = layout.addRect(
+        `${PILE_RESERVATION_ID}named:${index}:${left}`,
+        left,
+        Math.max(...boxes.map(box => box.right)),
+        Math.max(...boxes.map(box => box.height)),
+        boxOf(run, leaderId).lower,
+      )
+      for (const id of memberIds) {
+        run.rows.set(id, top === null ? OFFSCREEN_Y : top)
+      }
     }
   }
-  const sorted = byPackPriority(packed, pinnedFeatureIds, prevYByFeatureId)
+  const runsByRef = Map.groupBy(runs, ({ prep }) => prep.run.regionKey)
+  // Everywhere a feature draws, the piece of it past a circular origin
+  // included, shares a row.
+  const drawnParts = (run: PlacedRun, id: string) => {
+    const ids = [id, originHeadId(id) ?? originTailId(id)]
+    return runsByRef
+      .get(run.prep.run.regionKey)!
+      .flatMap(part =>
+        ids
+          .filter(
+            partId =>
+              part.packed.has(partId) &&
+              !part.prep.collapsedFeatureIds.has(partId) &&
+              !part.rows.has(partId),
+          )
+          .map(partId => ({ run: part, id: partId })),
+      )
+  }
+  const alone = runs.length === 1 && !runs[0]!.prep.cutAtOrigin
 
-  for (const [id, ext] of sorted) {
-    if (layoutMap.has(id)) {
+  for (const { id, run } of byPackPriority(
+    runs,
+    pinnedFeatureIds,
+    prevYByFeatureId,
+  )) {
+    if (run.rows.has(id)) {
       continue
     }
-    if (collapsedFeatureIds.has(id)) {
-      layoutMap.set(id, 0)
-      layoutHeights.set(id, ext.height)
+    if (run.prep.collapsedFeatureIds.has(id)) {
+      run.rows.set(id, 0)
       continue
     }
-    const partner = originPartners.get(id)
-    const pair =
-      partner !== undefined && !collapsedFeatureIds.has(partner)
-        ? partner
-        : undefined
-    const box = boxOf(id)
     // A null top means the stack passed GranularRectLayout's own 10000px
     // `maxHeight`, not the display's slot; `countTruncatedFeatures` owns up
     // to it.
-    const top =
-      pair === undefined
-        ? layout.addRect(id, box.left, box.right, box.height, box.lower)
-        : layout.addRectsAtOneTop([box, boxOf(pair)])
-    const y = top === null ? OFFSCREEN_Y : top
-    layoutMap.set(id, y)
-    layoutHeights.set(id, ext.height)
-    if (pair !== undefined) {
-      layoutMap.set(pair, y)
-      layoutHeights.set(pair, packed.get(pair)!.height)
+    if (alone) {
+      const { left, right, height, lower } = boxOf(run, id)
+      const top = layout.addRect(id, left, right, height, lower)
+      run.rows.set(id, top ?? OFFSCREEN_Y)
+    } else {
+      const parts = drawnParts(run, id)
+      const boxes = parts.map(part => boxOf(part.run, part.id))
+      splitOverlaps(boxes)
+      const top = layout.addRectsAtOneTop(boxes)
+      for (const part of parts) {
+        part.run.rows.set(part.id, top ?? OFFSCREEN_Y)
+      }
     }
   }
+}
 
-  return {
-    layoutMap,
-    layoutHeights,
-    droppedNameIds,
-    droppedDescriptionIds,
-    trimPlan,
+function packGroup(
+  members: readonly DecidedRun[],
+  inputs: LayoutInputs,
+  metrics: RowMetrics,
+  prevYByFeatureId?: ReadonlyMap<string, number>,
+): PackedGroup {
+  // Collapsed mode reserves no labels, so every feature takes row 0 at its own
+  // height.
+  const group = {
+    members,
+    rows: new Map(
+      members.map(member => [
+        member,
+        new Map(
+          metrics.singleRow
+            ? Array.from(member.packed.keys(), id => [id, 0] as const)
+            : [],
+        ),
+      ]),
+    ),
   }
+  if (!metrics.singleRow) {
+    fillRows(group, inputs, metrics, prevYByFeatureId)
+  }
+  let height = 0
+  for (const [{ packed }, rows] of group.rows) {
+    for (const [id, y] of rows) {
+      if (isPlacedRow(y)) {
+        height = Math.max(height, y + packed.get(id)!.height)
+      }
+    }
+  }
+  return { ...group, height }
+}
+
+/**
+ * Packs the runs of the view, left to right, so a name running past its run's
+ * end is weighed against what the next one draws there. A group of `prev`,
+ * packed under the same inputs, is handed back where its members are the same.
+ */
+export function packGroups(
+  runs: readonly DecidedRun[],
+  inputs: LayoutInputs,
+  metrics: RowMetrics,
+  prevYByFeatureId?: ReadonlyMap<string, number>,
+  prev: readonly PackedGroup[] = [],
+): PackedGroup[] {
+  const prevByFirst = new Map(prev.map(group => [group.members[0]!, group]))
+  return touchingRuns(runs).map(members => {
+    const before = prevByFirst.get(members[0]!)
+    return before?.members.length === members.length &&
+      before.members.every((member, i) => member === members[i])
+      ? before
+      : packGroup(members, inputs, metrics, prevYByFeatureId)
+  })
 }

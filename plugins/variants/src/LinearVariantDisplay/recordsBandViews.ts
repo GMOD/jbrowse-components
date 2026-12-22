@@ -46,6 +46,7 @@ import {
   knownSections,
   labelFontSize,
   labelVisibility,
+  layoutRegionFields,
   maxBottom,
   sectionHeadPxOn,
 } from '@jbrowse/plugin-features/band'
@@ -733,9 +734,8 @@ export function recordsRenderViews(self: RecordsRenderHost) {
           const data = cellData.perRegionCellData[k]!
           const region = displayedRegions[displayedRegionIndex]
           if (region && data.featureInfo.length) {
-            out.set(
-              displayedRegionIndex,
-              buildRecordsRenderData({
+            out.set(displayedRegionIndex, {
+              ...buildRecordsRenderData({
                 data: {
                   ...data,
                   featureColors: featureColors.get(displayedRegionIndex)!,
@@ -746,7 +746,12 @@ export function recordsRenderViews(self: RecordsRenderHost) {
                 config,
                 jexl,
               }),
-            )
+              ...layoutRegionFields(
+                region,
+                displayedRegions,
+                displayedRegionIndex,
+              ),
+            })
           }
         }
       }
@@ -827,6 +832,8 @@ export function recordsLayoutViews(self: RecordsLayoutHost) {
     get autoHeight() {
       return self.recordsOnly && self.autoHeight
     },
+    // one payload holds every region on screen
+    viewportWithinLoadedData: true,
     showsEveryIsoform: true,
     reservesBelowLabelRows: false,
     get fitTargetHeight() {

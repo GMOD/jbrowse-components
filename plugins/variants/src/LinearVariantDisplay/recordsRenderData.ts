@@ -17,10 +17,7 @@ import type { VariantFeatureInfo } from '../shared/types.ts'
 import type { RecordCarrierCounter } from './recordCarriers.ts'
 import type { Feature } from '@jbrowse/core/util'
 import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
-import type {
-  DisplayConfig,
-  LayoutRegionData,
-} from '@jbrowse/plugin-features/band'
+import type { DisplayConfig } from '@jbrowse/plugin-features/band'
 
 /**
  * The per-region fields the records band reads off the cell payload, one entry
@@ -180,7 +177,7 @@ export function buildRecordsRenderData({
   carriersOf: RecordCarrierCounter | undefined
   config: DisplayConfig
   jexl: JexlInstance
-}): LayoutRegionData {
+}) {
   const { featureInfo, featurePositions, featureColors } = data
   const label = labelOf(labels, jexl)
   const recordFeature = (info: VariantFeatureInfo, f: number) => {
@@ -215,17 +212,11 @@ export function buildRecordsRenderData({
     .map((_, f) => f)
     .sort((a, b) => isSv(a) - isSv(b))
     .map(f => recordFeature(featureInfo[f]!, f))
-  return {
-    ...buildFeatureRenderData({
-      features,
-      config,
-      jexl,
-      regionStart: region.start,
-      regionEnd: region.end,
-    }),
-    regionKey: layoutRegionKey(region),
+  return buildFeatureRenderData({
+    features,
+    config,
+    jexl,
     regionStart: region.start,
     regionEnd: region.end,
-    reversed: region.reversed === true,
-  }
+  })
 }

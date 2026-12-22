@@ -84,6 +84,8 @@ const BARE_RESERVATION: LabelReservation = {
 export interface FeatureBandHost {
   rpcDataMap: ReadonlyMap<number, LayoutRegionData>
   layoutReady: boolean
+  // Whether `rpcDataMap` covers what is on screen.
+  viewportWithinLoadedData: boolean
   // `expandedGeneIds` is Required, not merely picked: every rung spreads
   // these inputs, and a host that could omit it re-collapses the gene the
   // user opened at the `full` rung. `sectionHeadPx` too, since the band lays
@@ -151,9 +153,10 @@ function createHitIndexes(self: FeatureBandHost, band: HitIndexSource) {
 export function featureBandViews(self: FeatureBandHost) {
   // One memo per reservation config, since an instance caches one config at a
   // time. Closure state, so MobX sees neither the memos nor their caches.
-  const incrementalLayout = createIncrementalLayout()
-  const incrementalLayoutLabelsOnly = createIncrementalLayout()
-  const incrementalLayoutBodiesOnly = createIncrementalLayout()
+  const covered = () => self.viewportWithinLoadedData
+  const incrementalLayout = createIncrementalLayout({ covered })
+  const incrementalLayoutLabelsOnly = createIncrementalLayout({ covered })
+  const incrementalLayoutBodiesOnly = createIncrementalLayout({ covered })
   // Unseeded where the rung's knob is chosen by measuring unseeded candidate
   // packs, and the commit has to match what was measured.
   const incrementalLayoutDecimated = createIncrementalLayout({
@@ -172,7 +175,7 @@ export function featureBandViews(self: FeatureBandHost) {
   const incrementalLayoutThinned = createIncrementalLayout({
     seedPriorRows: false,
   })
-  const incrementalLayoutBare = createIncrementalLayout()
+  const incrementalLayoutBare = createIncrementalLayout({ covered })
   const packHeightsIsoforms = createPackHeightCache()
   const packHeightsThinned = createPackHeightCache()
   const packHeightsDecimated = createPackHeightCache()

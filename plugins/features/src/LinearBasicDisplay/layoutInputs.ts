@@ -7,6 +7,7 @@ import {
 import type { Compactness } from '../RenderFeatureDataRPC/renderConfig.ts'
 import type { FeatureDataResult } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { FeatureFacet } from './facet.ts'
+import type { Region } from '@jbrowse/core/util'
 
 // A leaf module: the pack, the probes and the memo all take these, so it can
 // depend on none of them.
@@ -22,6 +23,13 @@ export type LayoutRegionData = FeatureDataResult & {
   regionStart: number
   regionEnd: number
   reversed: boolean
+  // The bp the view draws left of this region, which puts it on the packer's one
+  // axis before its neighbours have loaded.
+  drawnFromBp: number
+  // Whether the fetched slice reaches the displayed region's end on screen,
+  // where the view clips a gene running on and its name starts.
+  atLeftEnd: boolean
+  atRightEnd: boolean
 }
 
 // The assembly is part of the key: two displayed regions can spell one refName
@@ -32,6 +40,35 @@ export function layoutRegionKey(region: {
   refName: string
 }) {
   return `${region.assemblyName}:${region.refName}`
+}
+
+// What a producer of `LayoutRegionData` staples on for `region`, the fetched
+// slice of the displayed region at `index`.
+export function layoutRegionFields(
+  region: Region,
+  displayedRegions: readonly Region[],
+  index: number,
+) {
+  const displayed = displayedRegions[index] ?? region
+  const reversed = !!region.reversed
+  const leftBp = reversed
+    ? displayed.end - region.end
+    : region.start - displayed.start
+  const rightBp = reversed
+    ? region.start - displayed.start
+    : displayed.end - region.end
+  return {
+    regionKey: layoutRegionKey(region),
+    regionStart: region.start,
+    regionEnd: region.end,
+    reversed,
+    drawnFromBp:
+      displayedRegions
+        .slice(0, index)
+        .reduce((sum, r) => sum + r.end - r.start, 0) + leftBp,
+    atLeftEnd: leftBp <= 0,
+    atRightEnd: rightBp <= 0,
+  }
 }
 
 export interface LayoutInputs {
@@ -122,7 +159,7 @@ export type LabelRoomFactorFreeInputs = Omit<
 
 export type IsoformCountFreeInputs = Omit<LayoutInputs, 'maxIsoformsPerGene'>
 
-// What `prepareRefPack` may read of the metrics: none of it scales with
+// What `prepareRunPack` may read of the metrics: none of it scales with
 // `bodyScale`, so one prep serves every body scale probed.
 export type PrepMetrics = Pick<RowMetrics, 'labelFontPx' | 'singleRow'>
 
@@ -134,7 +171,7 @@ export type PackKnobs = {
     | undefined
 }
 
-// `prepareRefPack` takes this type, so one prep is valid for every knob value
-// probed: the trim happens per count in `trimPreparedRef`, and the body
+// `prepareRunPack` takes this type, so one prep is valid for every knob value
+// probed: the trim happens per count in `trimPreparedRun`, and the body
 // heights per scale in the pack.
 export type PackKnobFreeInputs = Omit<LayoutInputs, keyof PackKnobs>

@@ -20,6 +20,7 @@ import { keyWindowsOf, touchesAny } from '@jbrowse/display-kit/keyWindows'
 import {
   byteGatedFetchRegions,
   regionBlocks,
+  windowFrames,
 } from '@jbrowse/display-kit/regionHost'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
@@ -982,7 +983,9 @@ export async function variantFeatureTables(
   )
   host.setView({
     coarseBpPerPx: bpPerPx,
-    displayedRegions: fetchRegions,
+    displayedRegions: windowFrames(regions, fetchArgs.displayedRegions).map(
+      frame => ({ ...frame, assemblyName: '' }),
+    ),
     settledDynamicBlocks: tablesBlocks(regions, bpPerPx),
   })
   const band = runInAction(() => ({

@@ -10,6 +10,7 @@ import { abgrToHex, cssColorToHex } from '@jbrowse/core/util/colorBits'
 import { GROUP_LABEL_HEIGHT } from '@jbrowse/display-kit/groupLabelStyle'
 import {
   byteGatedFetchRegions,
+  windowFrames,
   regionBlocks,
 } from '@jbrowse/display-kit/regionHost'
 import { runInAction } from 'mobx'
@@ -413,6 +414,10 @@ export async function featureTables(
       sequenceAdapter,
       geneticCodeId,
       assemblyGeneticCodeId,
+      frames: windowFrames(regions, displayedRegions).map(frame => ({
+        assemblyName: '',
+        ...frame,
+      })),
     },
   )
   // One batch, so every read shares one fit solve.

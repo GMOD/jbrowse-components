@@ -1,4 +1,4 @@
-import { lowerBound, upperBound } from '@jbrowse/core/util/binarySearch'
+import { upperBound } from '@jbrowse/core/util/binarySearch'
 
 import {
   LABEL_PADDING_PX,
@@ -89,7 +89,7 @@ export function renderedLabelWidths(
 ): LabelWidths {
   return {
     // The isoform badge shares this row but depends on the count being
-    // probed, so `trimPreparedRef` adds its width per count.
+    // probed, so `trimPreparedRun` adds its width per count.
     name: showLabels ? paddedLabelWidthPx(labelData.nameLabel, labelFontPx) : 0,
     description: showDescriptions
       ? paddedLabelWidthPx(labelData.descriptionLabel, labelFontPx)
@@ -136,77 +136,50 @@ export function outranks(a: RoomSpan, b: RoomSpan) {
     : a.endBp - a.startBp > b.endBp - b.startBp
 }
 
-// Each edge's leader, with the size of its pile.
-function pileLeaders<F extends RoomSpan>(
-  features: Map<string, F>,
-  edge: (f: F) => number,
-  nameWidthPx: (id: string) => number,
-) {
-  const piles = new Map<number, { id: string; f: F; size: number }>()
-  for (const [id, f] of features) {
-    if (nameWidthPx(id) <= 0) {
-      continue
-    }
-    const key = edge(f)
-    const pile = piles.get(key)
-    if (!pile) {
-      piles.set(key, { id, f, size: 1 })
-    } else {
-      pile.size++
-      if (outranks(f, pile.f)) {
-        pile.id = id
-        pile.f = f
-      }
-    }
-  }
-  return new Map([...piles.values()].map(p => [p.id, p.size]))
-}
-
 // The widest room a pile leader reads, as a multiple of its name width. Its
 // name sits on the pile, so it usually costs height, and past this factor it
 // goes before a lone feature's name, which usually costs none.
 export const PILE_LEADER_MAX_ROOM_FACTOR = 8
 
-// Features sharing an edge form a pile, and only its leader (a named gene,
-// else the longest named member) reads the gap past the pile; the rest read
-// none, so the pile thins to one name before that name is at risk.
+// Features sharing the edge a name starts at form a pile, and only its leader
+// (a named gene, else the longest named member) reads the gap past the pile;
+// the rest read none, so the pile thins to one name before that name is at
+// risk. `along` is how far along the drawn axis that edge sits, in the
+// direction names run, and `nextAlong` where the next run draws its first
+// feature.
 export function labelOverhangRoomPx<F extends RoomSpan>(
   features: Map<string, F>,
   bpPerPx: number,
-  nameWidthPx: (id: string) => number = () => 1,
+  along: (f: F) => number,
+  nextAlong: number,
+  nameWidthPx: (id: string) => number,
 ) {
-  const spans = [...features.values()]
-  const starts = spans.map(f => f.startBp).sort((a, b) => a - b)
-  const ends = spans.map(f => f.endBp).sort((a, b) => a - b)
-  const startLeaders = pileLeaders(features, f => f.startBp, nameWidthPx)
-  const endLeaders = pileLeaders(features, f => f.endBp, nameWidthPx)
-  const room = (id: string, pileSize: number | undefined, gapPx: number) =>
-    pileSize === undefined
-      ? 0
-      : pileSize > 1
-        ? Math.min(gapPx, nameWidthPx(id) * PILE_LEADER_MAX_ROOM_FACTOR)
-        : gapPx
-  const rightRoom = new Map<string, number>()
-  const leftRoom = new Map<string, number>()
+  const edges = [...features.values()].map(along).sort((a, b) => a - b)
+  const piles = new Map<number, { id: string; f: F; size: number }>()
   for (const [id, f] of features) {
-    const nextStart = starts[upperBound(starts, f.startBp)]
-    const prevEnd = ends[lowerBound(ends, f.endBp) - 1]
-    rightRoom.set(
+    if (nameWidthPx(id) > 0) {
+      const pile = piles.get(along(f))
+      if (!pile) {
+        piles.set(along(f), { id, f, size: 1 })
+      } else {
+        pile.size++
+        if (outranks(f, pile.f)) {
+          pile.id = id
+          pile.f = f
+        }
+      }
+    }
+  }
+  const room = new Map<string, number>()
+  for (const [edge, { id, size }] of piles) {
+    const gapPx =
+      ((edges[upperBound(edges, edge)] ?? nextAlong) - edge) / bpPerPx
+    room.set(
       id,
-      room(
-        id,
-        startLeaders.get(id),
-        nextStart === undefined ? Infinity : (nextStart - f.startBp) / bpPerPx,
-      ),
-    )
-    leftRoom.set(
-      id,
-      room(
-        id,
-        endLeaders.get(id),
-        prevEnd === undefined ? Infinity : (f.endBp - prevEnd) / bpPerPx,
-      ),
+      size > 1
+        ? Math.min(gapPx, nameWidthPx(id) * PILE_LEADER_MAX_ROOM_FACTOR)
+        : gapPx,
     )
   }
-  return { rightRoom, leftRoom }
+  return room
 }

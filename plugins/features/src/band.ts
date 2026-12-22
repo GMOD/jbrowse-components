@@ -6,7 +6,10 @@
 // consuming display's lazy model and not at plugin install.
 export { buildFeatureRenderData } from './RenderFeatureDataRPC/buildFeatureRenderData.ts'
 export { GENE_GLYPH_DEFAULTS } from './RenderFeatureDataRPC/renderConfig.ts'
-export { layoutRegionKey } from './LinearBasicDisplay/layoutInputs.ts'
+export {
+  layoutRegionFields,
+  layoutRegionKey,
+} from './LinearBasicDisplay/layoutInputs.ts'
 export { labelFontSize } from './RenderFeatureDataRPC/glyphs/glyphUtils.ts'
 export { hostFeatureBand } from './LinearBasicDisplay/featureBandViews.ts'
 export {

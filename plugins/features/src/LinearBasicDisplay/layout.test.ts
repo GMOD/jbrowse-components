@@ -9,7 +9,7 @@ import {
   packStackedGenes,
 } from '../RenderFeatureDataRPC/testUtils.ts'
 import { scaleLaidOutData } from './applyLayout.ts'
-import { drawnAxis } from './drawnAxis.ts'
+import { drawnRuns } from './drawnAxis.ts'
 import { featureGroupSections } from './facet.ts'
 import {
   keepNamesThatFit,
@@ -25,7 +25,7 @@ import {
 } from './layout.ts'
 import { rowMetrics } from './layoutInputs.ts'
 import { featureIdsTouchingBlocks, maxBottom } from './layoutQueries.ts'
-import { prepareRefPack } from './packRef.ts'
+import { prepareRunPack } from './packRef.ts'
 import { WHOLE_REF, packedContentHeight } from './testUtils.ts'
 
 import type { Compactness } from '../RenderFeatureDataRPC/renderConfig.ts'
@@ -47,6 +47,7 @@ function makeFeatureData(opts: {
   }[]
   regionKey?: string
   bounds?: [number, number]
+  drawnFromBp?: number
   reversed?: boolean
 }): LayoutRegionData {
   const { features } = opts
@@ -56,8 +57,11 @@ function makeFeatureData(opts: {
   ]
   return {
     regionKey: opts.regionKey ?? 'v:ctgA',
+    ...WHOLE_REF,
     regionStart,
     regionEnd,
+    // a contig of its own draws past the first
+    drawnFromBp: opts.drawnFromBp ?? (opts.regionKey ? 100_000 : 0),
     reversed: opts.reversed === true,
     ...makeBaseFeatureData({
       flatbushItems: features.map(f =>
@@ -659,6 +663,7 @@ describe('features meeting at a seam between regions of one ref', () => {
               },
             ],
             bounds: [1000, 1100],
+            drawnFromBp: 100,
           }),
         ],
       ]),
@@ -718,6 +723,7 @@ describe('labels and trims across a seam between regions of one ref', () => {
             ]),
             regionStart: 1000,
             regionEnd: 1500,
+            drawnFromBp: 100,
           },
         ],
       ]),
@@ -747,7 +753,7 @@ describe('labels and trims across a seam between regions of one ref', () => {
     }
     return new Map([
       [0, pad],
-      [1, { ...second, regionStart: 1000, regionEnd: 1500 }],
+      [1, { ...second, regionStart: 1000, regionEnd: 1500, drawnFromBp: 100 }],
     ])
   }
   const labelsAt = (bpPerPx: number, pinned: string[] = []) =>
@@ -775,6 +781,7 @@ describe('labels and trims across a seam between regions of one ref', () => {
       ]),
       regionStart: 1000,
       regionEnd: 1500,
+      drawnFromBp: 100,
     }
     const out = layout(
       new Map([
@@ -814,6 +821,7 @@ describe('labels and trims across a seam between regions of one ref', () => {
               ]),
               regionStart: 1000,
               regionEnd: 1500,
+              drawnFromBp: 100,
             },
           ],
         ]),
@@ -843,6 +851,7 @@ describe('labels and trims across a seam between regions of one ref', () => {
         { featureId: 'far', startBp: 1200, endBp: 1300, height: 10 },
       ],
       bounds: [1000, 1500],
+      drawnFromBp: 100,
     })
     const second = {
       ...base,
@@ -875,9 +884,10 @@ describe('labels and trims across a seam between regions of one ref', () => {
   it('packs a trimmed gene by the isoforms it keeps, where they draw', () => {
     const second: LayoutRegionData = {
       regionKey: 'v:ctgA',
+      ...WHOLE_REF,
       regionStart: 1000,
       regionEnd: 2000,
-      reversed: false,
+      drawnFromBp: 100,
       ...packStackedGenes([
         {
           featureId: 'gene',
@@ -1879,24 +1889,160 @@ test('incremental memo: bpPerPx change recomputes every group', () => {
   expect(second.get(0)).not.toBe(first.get(0))
 })
 
-test('incremental memo: a region added to an existing ref-group recomputes that group', () => {
-  const memo = createIncrementalLayout()
-  const a = makeFeatureData({
-    features: [{ featureId: 'f1', startBp: 100, endBp: 500, height: 20 }],
-  })
-  const first = memo(new Map([[0, a]]), incInputs())
+// Contigs of 100 bp side by side at 1 bp/px, each holding genes whose 40 px
+// names run into the next contig from bp 60 on.
+function contigs(...starts: number[][]) {
+  return starts.map((bps, n) => ({
+    ...labeledFeatureData(
+      bps.map((startBp, i) => ({
+        featureId: `c${n}-${i}`,
+        startBp,
+        endBp: startBp + 5,
+        height: 10,
+      })),
+    ),
+    regionKey: `v:c${n}`,
+    regionStart: 0,
+    regionEnd: 100,
+    drawnFromBp: n * 100,
+    atLeftEnd: true,
+    atRightEnd: true,
+  }))
+}
 
-  const b = makeFeatureData({
-    features: [{ featureId: 'f2', startBp: 600, endBp: 900, height: 20 }],
-  })
-  const second = memo(
+const rowsOf = (out: ReadonlyMap<number, FeatureDataResult>) =>
+  new Map(
+    [...out.values()].flatMap(data =>
+      data.flatbushItems.map(item => [item.featureId, item.topPx]),
+    ),
+  )
+
+test('incremental memo: a contig arriving re-uploads only the contigs whose rows it moves', () => {
+  const [a, b, c] = contigs([80], [5], [5])
+  const memo = createIncrementalLayout({ covered: () => false })
+  const first = memo(
     new Map([
-      [0, a],
-      [1, b],
+      [1, b!],
+      [2, c!],
     ]),
     incInputs(),
   )
-  expect(second.get(0)).not.toBe(first.get(0))
+  expect(first.get(1)!.flatbushItems[0]!.topPx).toBe(0)
+
+  const all = new Map([
+    [0, a!],
+    [1, b!],
+    [2, c!],
+  ])
+  const second = memo(all, incInputs())
+  expect(second.get(1)!.flatbushItems[0]!.topPx).toBeGreaterThan(0)
+  expect(second.get(2)).toBe(first.get(2))
+  expect(rowsOf(second)).toEqual(rowsOf(computeLaidOutData(all, incInputs())))
+})
+
+// A whole genome arrives a contig at a time, and re-uploading what had arrived
+// each time once cost it O(N²) uploads.
+test.each([
+  ['their names hidden', false],
+  ['names running into the next', true],
+])(
+  'a genome of contigs arriving in order, %s, uploads each once',
+  (_, showLabels) => {
+    const genome = contigs(...Array.from({ length: 24 }, () => [5, 40, 80]))
+    const memo = createIncrementalLayout()
+    const uploaded = new Set<FeatureDataResult>()
+    for (const n of genome.keys()) {
+      const out = memo(new Map([...genome.entries()].slice(0, n + 1)), {
+        ...incInputs(),
+        showLabels,
+      })
+      for (const data of out.values()) {
+        uploaded.add(data)
+      }
+    }
+    expect(uploaded.size).toBe(24)
+  },
+)
+
+// Feeds `memo` the regions of `genome` in `order`, one more each time.
+function arrive(
+  memo: ReturnType<typeof createIncrementalLayout>,
+  genome: readonly LayoutRegionData[],
+  order: readonly number[],
+) {
+  const arrived = new Map<number, LayoutRegionData>()
+  let out = new Map<number, FeatureDataResult>()
+  for (const n of order) {
+    arrived.set(n, genome[n]!)
+    out = memo(new Map(arrived), incInputs())
+  }
+  return { arrived, out }
+}
+
+const everyFifth = Array.from({ length: 12 }, (_, i) => (i * 5) % 12)
+
+test('a genome of contigs draws the same whatever order they arrive in', () => {
+  const genome = contigs(...Array.from({ length: 12 }, () => [5, 40, 80]))
+  const cold = rowsOf(
+    computeLaidOutData(new Map(genome.entries()), incInputs()),
+  )
+  for (const step of [1, 5, 7, 11]) {
+    const memo = createIncrementalLayout({ covered: () => false })
+    const order = everyFifth.map((_, i) => (i * step) % 12)
+    expect(rowsOf(arrive(memo, genome, order).out)).toEqual(cold)
+  }
+})
+
+test('a contig a pan brings in moves no gene already placed', () => {
+  const [a, b] = contigs([80], [5])
+  let covered = false
+  const memo = createIncrementalLayout({ covered: () => covered })
+  covered = true
+  const before = memo(new Map([[1, b!]]), incInputs())
+  // the view has moved on to a, which is on its way
+  covered = false
+  const after = memo(
+    new Map([
+      [0, a!],
+      [1, b!],
+    ]),
+    incInputs(),
+  )
+  expect(after.get(1)).toBe(before.get(1))
+  expect(after.get(0)!.flatbushItems[0]!.topPx).toBeGreaterThan(0)
+})
+
+test('a contig refetched just before a pan brings in its neighbour moves nothing', () => {
+  const [a, b] = contigs([80], [5])
+  let covered = true
+  const memo = createIncrementalLayout({ covered: () => covered })
+  memo(new Map([[1, b!]]), incInputs())
+  covered = false
+  const refetched = { ...b! }
+  const before = memo(new Map([[1, refetched]]), incInputs())
+  const after = memo(
+    new Map([
+      [0, a!],
+      [1, refetched],
+    ]),
+    incInputs(),
+  )
+  expect(after.get(1)).toBe(before.get(1))
+  expect(after.get(0)!.flatbushItems[0]!.topPx).toBeGreaterThan(0)
+})
+
+test('a view moved to another genome draws it the same whatever order it arrives in', () => {
+  const genome = contigs(...Array.from({ length: 12 }, () => [5, 40, 80]))
+  let covered = true
+  const memo = createIncrementalLayout({ covered: () => covered })
+  memo(
+    new Map([[0, { ...contigs([5])[0]!, regionKey: 'v:other' }]]),
+    incInputs(),
+  )
+  covered = false
+  expect(rowsOf(arrive(memo, genome, everyFifth).out)).toEqual(
+    rowsOf(computeLaidOutData(new Map(genome.entries()), incInputs())),
+  )
 })
 
 test('incremental memo: flipping a region reversed recomputes its group', () => {
@@ -2304,9 +2450,7 @@ test('a collapsed pack plans no density collapse', () => {
     height: 10,
     densityFade: true,
   }))
-  const regions: [number, LayoutRegionData][] = [
-    [0, makeFeatureData({ features })],
-  ]
+  const run = drawnRuns(new Map([[0, makeFeatureData({ features })]]))[0]!
   const inputs = {
     bpPerPx: 100,
     showLabels: false,
@@ -2315,21 +2459,11 @@ test('a collapsed pack plans no density collapse', () => {
     collapsed: false,
     pinnedFeatureIds: new Set<string>(),
   }
-  const stacked = prepareRefPack(
-    regions,
-    inputs,
-    rowMetrics(inputs),
-    drawnAxis([]),
-  )
+  const stacked = prepareRunPack(run, inputs, rowMetrics(inputs))
   expect(stacked.collapsedFeatureIds.size).toBeGreaterThan(0)
 
   const collapsed = { ...inputs, collapsed: true }
-  const packed = prepareRefPack(
-    regions,
-    collapsed,
-    rowMetrics(collapsed),
-    drawnAxis([]),
-  )
+  const packed = prepareRunPack(run, collapsed, rowMetrics(collapsed))
   expect(packed.collapsedFeatureIds.size).toBe(0)
   expect(packed.collapsedSpansPx).toEqual([])
 })

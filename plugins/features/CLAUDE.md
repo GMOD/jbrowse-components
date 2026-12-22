@@ -2,11 +2,13 @@
 
 - **Keep a layout region's key and bounds on `LayoutRegionData`**, stapled at
   fetch time. Derived from `loadedRegions`, they vanish during the refetch
-  window the display paints through. Regions sharing assemblyName + refName
-  share a layout, so a feature spanning them gets one Y.
-- **Map anything new the packer reads through the group's drawn axis**
-  (`drawnAxis.ts`), since raw genomic bp packs two features meeting at a
-  collapsed-intron seam into one row.
+  window the display paints through. `layoutRegionFields` staples them, where
+  the view draws the region included.
+- **The packer works on runs** (`drawnAxis.ts`): regions side by side on one
+  ref, in order. Map anything new it reads through the run's `toDrawnBp`, since
+  raw genomic bp packs two features meeting at a collapsed-intron seam into one
+  row. Only a label draws past its run's end, and runs one reaches share their
+  rows (ADR-304), as do runs of one ref, so a feature drawn twice gets one Y.
 - **`renderedLabelSet` (`LinearBasicDisplay/components/labelPositioning.ts`) is
   the only predicate for which labels draw**: the walker and the positioner read
   it. The packer does not: it reserves names and descriptions by

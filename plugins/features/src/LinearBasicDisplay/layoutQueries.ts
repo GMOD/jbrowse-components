@@ -248,18 +248,3 @@ export function createMembershipMemo() {
     return next
   }
 }
-
-// Same `isPlacedRow` test as `maxBottom`.
-export function packedRowsHeight(
-  layoutMap: Map<string, number>,
-  layoutHeights: Map<string, number>,
-) {
-  let max = 0
-  for (const [id, top] of layoutMap) {
-    const bottom = top + layoutHeights.get(id)!
-    if (isPlacedRow(top) && bottom > max) {
-      max = bottom
-    }
-  }
-  return max
-}

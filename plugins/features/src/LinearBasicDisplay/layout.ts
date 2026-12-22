@@ -8,13 +8,12 @@ import {
   cloneMutableFields,
 } from './applyLayout.ts'
 import { pileupFadeIds } from './densityCollapse.ts'
-import { drawnAxis } from './drawnAxis.ts'
+import { clearPastEndBp, drawnRuns } from './drawnAxis.ts'
 import { facetField, sectionIdsOf } from './facet.ts'
 import { applyIsoformGapFloor, planIsoformGapFloor } from './isoformGapFloor.ts'
 import { applyIsoformTrim } from './isoformTrim.ts'
 import { rowMetrics } from './layoutInputs.ts'
-import { packedRowsHeight } from './layoutQueries.ts'
-import { packPreparedRef, prepareRefPack, trimPreparedRef } from './packRef.ts'
+import { decideRun, packGroups, prepareRunPack } from './packRef.ts'
 import { OFFSCREEN_Y, isPlacedRow } from './rowPlacement.ts'
 import { applySparseExonFlags } from './sparseExons.ts'
 import { captureFeatureTops } from './yMorph.ts'
@@ -24,7 +23,7 @@ import type {
   FlatbushItem,
 } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { NamedPile } from './densityCollapse.ts'
-import type { DrawnAxis } from './drawnAxis.ts'
+import type { Run } from './drawnAxis.ts'
 import type { IsoformGapSpread } from './isoformGapFloor.ts'
 import type { IsoformBadge, IsoformTrim } from './isoformTrim.ts'
 import type {
@@ -37,17 +36,17 @@ import type {
   PackKnobs,
   PrepMetrics,
 } from './layoutInputs.ts'
-import type { PackPrep, PackTrims } from './packRef.ts'
+import type { DecidedRun, PackPrep, PackedGroup, Rows } from './packRef.ts'
 import type { GroupId } from '@jbrowse/core/util/groupKeys'
 
-// Regions sharing an `assembly:refName` key share one layout, so a spanning
-// feature gets the same Y in every region it appears in.
+// A spanning feature gets the same Y in every region it appears in, and a name
+// running past its region's end clears what the next one draws.
 export function computeLaidOutData(
   rpcDataMap: ReadonlyMap<number, LayoutRegionData>,
   inputs: LayoutInputs,
   prevYByFeatureId?: ReadonlyMap<string, number>,
 ): Map<number, FeatureDataResult> {
-  return layoutRefGroups(rpcDataMap, inputs, prevYByFeatureId).out
+  return layoutRuns(rpcDataMap, inputs, prevYByFeatureId).output
 }
 
 // The row above each section's first row, spent only while there are
@@ -67,43 +66,41 @@ function sectionAssignment({ facet }: Pick<LayoutInputs, 'facet'>) {
   return facet ? sectionIdsOf(facet) : undefined
 }
 
-interface SectionPrep {
-  id: GroupId
-  prep: PackPrep
-}
-
-interface RefSections {
-  toDrawnBp: DrawnAxis
-  sections: SectionPrep[]
+// One `T` for each section of a run, in stacking order. Ungrouped is the
+// one-section case, so nothing downstream carries an ungrouped branch.
+interface RunSections<T> {
+  run: Run
+  clearBp: number
+  sections: { id: GroupId; value: T }[]
   // The features of hidden sections, which leave the pack.
   hiddenIds: Set<string>
 }
 
 const UNGROUPED: GroupId = { key: '', label: '' }
 
-// One preparation per section of a ref group, in stacking order. Ungrouped is
-// the one-section case, so nothing downstream carries an ungrouped branch.
-function prepareRefSections(
-  { regions, toDrawnBp }: RefGroup,
+function prepareRunSections(
+  run: Run,
+  clearBp: number,
   inputs: PackKnobFreeInputs,
   metrics: PrepMetrics,
   sectionOf: ((item: FlatbushItem) => GroupId) | undefined,
-): RefSections {
+): RunSections<PackPrep> {
   const hiddenIds = new Set<string>()
   if (!sectionOf) {
     return {
-      toDrawnBp,
+      run,
+      clearBp,
       sections: [
         {
           id: UNGROUPED,
-          prep: prepareRefPack(regions, inputs, metrics, toDrawnBp),
+          value: prepareRunPack(run, inputs, metrics, undefined, clearBp),
         },
       ],
       hiddenIds,
     }
   }
   const members = new Map<string, { id: GroupId; ids: Set<string> }>()
-  for (const [, data] of regions) {
+  for (const [, data] of run.regions) {
     for (const item of data.flatbushItems) {
       const id = sectionOf(item)
       if (inputs.hiddenGroupKeys?.has(id.key)) {
@@ -120,66 +117,106 @@ function prepareRefSections(
   }
   const compare = sectionOrder(inputs)
   return {
-    toDrawnBp,
+    run,
+    clearBp,
     sections: [...members.values()]
       .sort((a, b) => compare(a.id.key, b.id.key))
       .map(({ id, ids }) => ({
         id,
-        prep: prepareRefPack(regions, inputs, metrics, toDrawnBp, ids),
+        value: prepareRunPack(run, inputs, metrics, ids, clearBp),
       })),
     hiddenIds,
   }
 }
 
-interface PackedSection extends SectionPrep {
-  trims: PackTrims
-  pack: ReturnType<typeof packPreparedRef>
+function decideSections(
+  { sections, ...run }: RunSections<PackPrep>,
+  inputs: LayoutInputs,
+  metrics: RowMetrics,
+): RunSections<DecidedRun> {
+  return {
+    ...run,
+    sections: sections.map(({ id, value }) => ({
+      id,
+      value: decideRun(value, inputs, metrics),
+    })),
+  }
 }
 
-// Section tops are display-wide: two refs side by side put a strand's section
-// at one y, or the chip row could name neither. Each section is as tall as
-// its tallest ref group, and the chip row sits above its first row.
+// The groups of each section, by its key.
+type SectionGroups = ReadonlyMap<string, readonly PackedGroup[]>
+
+// Each section packs across every run of the view.
+function packSections(
+  runs: readonly RunSections<DecidedRun>[],
+  inputs: LayoutInputs,
+  metrics: RowMetrics,
+  prevYByFeatureId?: ReadonlyMap<string, number>,
+  prev?: SectionGroups,
+): SectionGroups {
+  const bySection = Map.groupBy(
+    runs.flatMap(run => run.sections),
+    section => section.id.key,
+  )
+  return new Map(
+    Array.from(bySection, ([key, sections]) => [
+      key,
+      packGroups(
+        sections.map(section => section.value),
+        inputs,
+        metrics,
+        prevYByFeatureId,
+        prev?.get(key),
+      ),
+    ]),
+  )
+}
+
+function rowsByRun(groups: SectionGroups | undefined) {
+  const rows = new Map<DecidedRun, Rows>()
+  for (const section of groups?.values() ?? []) {
+    for (const group of section) {
+      for (const [run, tops] of group.rows) {
+        rows.set(run, tops)
+      }
+    }
+  }
+  return rows
+}
+
+// Section tops are display-wide: two contigs side by side put a strand's
+// section at one y, or the chip row could name neither. Each section is as tall
+// as its tallest group, and the chip row sits above its first row.
 function stackSections(
-  refs: readonly PackedSection[][],
+  groups: SectionGroups,
   inputs: Pick<LayoutInputs, 'facet' | 'sectionHeadPx'>,
 ) {
   const chipPx = sectionChipPx(inputs)
-  const heights = new Map<string, number>()
-  for (const sections of refs) {
-    for (const { id, pack } of sections) {
-      heights.set(
-        id.key,
-        Math.max(
-          heights.get(id.key) ?? 0,
-          packedRowsHeight(pack.layoutMap, pack.layoutHeights),
-        ),
-      )
-    }
-  }
   const tops = new Map<string, number>()
   let y = 0
-  for (const key of [...heights.keys()].sort(sectionOrder(inputs))) {
+  for (const key of [...groups.keys()].sort(sectionOrder(inputs))) {
     tops.set(key, y + chipPx)
-    y += chipPx + heights.get(key)!
+    y += chipPx + Math.max(...groups.get(key)!.map(group => group.height))
   }
   return tops
 }
 
 // A fresh map, so a second probe cannot see the first one's offsets; the
 // offscreen sentinel is kept exact rather than shifted.
-function offsetLayoutMap(layoutMap: ReadonlyMap<string, number>, top: number) {
+function offsetRows(rows: Rows, top: number) {
   const out = new Map<string, number>()
-  for (const [id, y] of layoutMap) {
+  for (const [id, y] of rows) {
     out.set(id, isPlacedRow(y) ? y + top : y)
   }
   return out
 }
 
-// The sections of one ref group folded back into the single per-ref layout
+// The sections of one run folded back into the single per-run layout
 // every consumer reads. Feature ids are disjoint across sections, so the maps
 // merge without collision; a hidden feature lands offscreen at no height.
 function mergeSections(
-  { sections, hiddenIds }: RefSections & { sections: PackedSection[] },
+  { sections, hiddenIds }: RunSections<DecidedRun>,
+  rows: ReadonlyMap<DecidedRun, Rows>,
   tops: ReadonlyMap<string, number>,
   heightMultiplier: number,
 ) {
@@ -191,42 +228,39 @@ function mergeSections(
   const badges = new Map<string, IsoformBadge>()
   const gapSpreads = new Map<string, IsoformGapSpread>()
   const features: PackPrep['features'] = new Map()
-  const collapsedFeatureIds = new Set<string>()
   const pileByMemberId = new Map<string, NamedPile>()
-  for (const { id, prep, pack } of sections) {
+  for (const { id, value: decided } of sections) {
+    const { prep } = decided
     for (const [fid, pile] of prep.pileByMemberId) {
       pileByMemberId.set(fid, pile)
     }
-    for (const [fid, y] of offsetLayoutMap(pack.layoutMap, tops.get(id.key)!)) {
+    for (const [fid, y] of offsetRows(rows.get(decided)!, tops.get(id.key)!)) {
       layoutMap.set(fid, y)
     }
-    for (const [fid, h] of pack.layoutHeights) {
-      layoutHeights.set(fid, h)
+    for (const [fid, { height }] of decided.packed) {
+      layoutHeights.set(fid, height)
     }
-    for (const fid of pack.droppedNameIds) {
+    for (const fid of decided.droppedNameIds) {
       droppedNameIds.add(fid)
     }
-    for (const fid of pack.droppedDescriptionIds) {
+    for (const fid of decided.droppedDescriptionIds) {
       droppedDescriptionIds.add(fid)
     }
-    for (const [fid, trim] of pack.trimPlan.trims) {
+    for (const [fid, trim] of decided.trimPlan.trims) {
       trims.set(fid, trim)
     }
-    for (const [fid, badge] of pack.trimPlan.badges) {
+    for (const [fid, badge] of decided.trimPlan.badges) {
       badges.set(fid, badge)
     }
     for (const [fid, spread] of planIsoformGapFloor(
       prep.stacks,
-      pack.trimPlan.trims,
+      decided.trimPlan.trims,
       heightMultiplier,
     )) {
       gapSpreads.set(fid, spread)
     }
     for (const [fid, geom] of prep.features) {
       features.set(fid, geom)
-    }
-    for (const fid of prep.collapsedFeatureIds) {
-      collapsedFeatureIds.add(fid)
     }
   }
   for (const fid of hiddenIds) {
@@ -241,66 +275,70 @@ function mergeSections(
     trimPlan: { trims, badges },
     gapSpreads,
     features,
-    collapsedFeatureIds,
     pileByMemberId,
   }
 }
 
-function packRefSections(
-  { toDrawnBp, sections, hiddenIds }: RefSections,
-  packInputs: LayoutInputs,
-  metrics: RowMetrics,
-  prevYByFeatureId?: ReadonlyMap<string, number>,
+interface LaidOutRuns {
+  runs: readonly RunSections<DecidedRun>[]
+  groups: SectionGroups
+  tops: ReadonlyMap<string, number>
+  output: Map<number, FeatureDataResult>
+}
+
+function sameTops(
+  a: ReadonlyMap<string, number>,
+  b: ReadonlyMap<string, number>,
 ) {
-  return {
-    toDrawnBp,
-    hiddenIds,
-    sections: sections.map(section => {
-      const trims = trimPreparedRef(section.prep, packInputs, metrics)
-      return {
-        ...section,
-        trims,
-        pack: packPreparedRef(
-          section.prep,
-          trims,
-          packInputs,
-          metrics,
-          prevYByFeatureId,
-        ),
-      }
-    }),
-  }
+  return a.size === b.size && [...a].every(([key, y]) => b.get(key) === y)
+}
+
+function sameRows(a: Rows | undefined, b: Rows) {
+  return a === b || (!!a && [...b].every(([id, y]) => a.get(id) === y))
 }
 
 // The pileup fade runs here and not in the pack: the fit solve's probes pack
-// a ref-group ~10 times and read only the rows.
-function layoutRefGroups(
+// a run ~10 times and read only the rows. `prev` is a layout of the same
+// inputs, whose untouched runs are handed back.
+function layoutRuns(
   rpcDataMap: ReadonlyMap<number, LayoutRegionData>,
   inputs: LayoutInputs,
   prevYByFeatureId?: ReadonlyMap<string, number>,
-) {
+  prev?: LaidOutRuns,
+): LaidOutRuns {
   const metrics = rowMetrics(inputs)
-  const sectionOf = sectionAssignment(inputs)
-  const out = new Map<number, FeatureDataResult>()
-  const collapsedIds = new Set<string>()
-  const refs = groupRawByRef(rpcDataMap).map(group => ({
-    regions: group.regions,
-    ...packRefSections(
-      prepareRefSections(group, inputs, metrics, sectionOf),
-      inputs,
-      metrics,
-      prevYByFeatureId,
-    ),
-  }))
-  const tops = stackSections(
-    refs.map(r => r.sections),
+  const runs = decideRuns(rpcDataMap, inputs, prev?.runs)
+  const groups = packSections(
+    runs,
     inputs,
+    metrics,
+    prevYByFeatureId,
+    prev?.groups,
   )
-  for (const ref of refs) {
-    const merged = mergeSections(ref, tops, metrics.heightMultiplier)
-    for (const id of merged.collapsedFeatureIds) {
-      collapsedIds.add(id)
+  const rows = rowsByRun(groups)
+  const prevRows = rowsByRun(prev?.groups)
+  const tops = stackSections(groups, inputs)
+  const sameStack = prev && sameTops(prev.tops, tops)
+  const output = new Map<number, FeatureDataResult>()
+  for (const sectioned of runs) {
+    const { regions, toDrawnBp } = sectioned.run
+    if (
+      sameStack &&
+      sectioned.sections.every(({ value }) =>
+        sameRows(prevRows.get(value), rows.get(value)!),
+      )
+    ) {
+      for (const [n] of regions) {
+        output.set(n, prev.output.get(n)!)
+      }
+      continue
     }
+    const merged = mergeSections(
+      sectioned,
+      rows,
+      tops,
+      metrics.heightMultiplier,
+    )
     const densityFadeIds = pileupFadeIds(
       merged.features,
       merged.layoutMap,
@@ -308,12 +346,15 @@ function layoutRefGroups(
     )
     // Cloned only once the packing is decided: the height probes skip the
     // clone and every rewrite below.
-    for (const [n, raw] of ref.regions) {
+    for (const [n, raw] of regions) {
+      if (raw.flatbushItems.length === 0) {
+        continue
+      }
       const cloned = cloneMutableFields(raw)
       // Before the height scale, so the trim's px and its whole label rows
       // are each spent in the unit the worker counted them in.
       applyIsoformTrim(cloned, merged.trimPlan)
-      applyDrawnLabelSpans(cloned, raw.regionStart, ref.toDrawnBp)
+      applyDrawnLabelSpans(cloned, raw.regionStart, toDrawnBp)
       applyHeightScale(cloned, metrics.heightMultiplier, metrics.labelFontPx)
       // After the scale, because the pixel it promises is a drawn one; the
       // packer reserved the same spread through `isoformGapSpreadPx`.
@@ -327,18 +368,17 @@ function layoutRefGroups(
         densityFadeIds,
         merged.pileByMemberId,
       )
-      applySparseExonFlags(cloned, inputs.bpPerPx, ref.toDrawnBp)
-      out.set(n, cloned)
+      applySparseExonFlags(cloned, inputs.bpPerPx, toDrawnBp)
+      output.set(n, cloned)
     }
   }
   for (const [n, raw] of rpcDataMap) {
     if (raw.flatbushItems.length === 0) {
       // Shares the raw object so an empty region keeps its reference.
-      out.set(n, raw)
+      output.set(n, raw)
     }
   }
-
-  return { out, collapsedIds }
+  return { runs, groups, tops, output }
 }
 
 // The bottom of every placed row of one probe pack, so any on-screen set can
@@ -354,25 +394,23 @@ export interface PackedBottoms {
 }
 
 function packedBottoms(
-  refs: readonly RefSections[],
+  prepared: readonly RunSections<PackPrep>[],
   packInputs: LayoutInputs,
   metrics: RowMetrics,
 ): PackedBottoms {
-  const packed = refs.map(
-    ref => packRefSections(ref, packInputs, metrics).sections,
-  )
-  const tops = stackSections(packed, packInputs)
+  const runs = prepared.map(run => decideSections(run, packInputs, metrics))
+  const groups = packSections(runs, packInputs, metrics)
+  const rows = rowsByRun(groups)
+  const tops = stackSections(groups, packInputs)
   const ids: string[] = []
   const bottoms: number[] = []
-  for (const sections of packed) {
-    for (const { id, pack } of sections) {
-      for (const [fid, y] of offsetLayoutMap(
-        pack.layoutMap,
-        tops.get(id.key)!,
-      )) {
+  for (const { sections } of runs) {
+    for (const { id, value } of sections) {
+      const top = tops.get(id.key)!
+      for (const [fid, y] of rows.get(value)!) {
         if (isPlacedRow(y)) {
           ids.push(fid)
-          bottoms.push(y + pack.layoutHeights.get(fid)!)
+          bottoms.push(top + y + value.packed.get(fid)!.height)
         }
       }
     }
@@ -411,16 +449,6 @@ export function createPackHeightProbe(
   cache: PackHeightCache = createPackHeightCache(),
 ) {
   const entry = cache(rpcDataMap, inputs)
-  const preparedRefs = () => {
-    if (!entry.refs) {
-      const metrics = rowMetrics(inputs)
-      const sectionOf = sectionAssignment(inputs)
-      entry.refs = groupRawByRef(rpcDataMap).map(group =>
-        prepareRefSections(group, inputs, metrics, sectionOf),
-      )
-    }
-    return entry.refs
-  }
   const { packs } = entry
   return (knobs: PackKnobs) => {
     const key = `${knobs.bodyScale}:${knobs.maxIsoformsPerGene}:${knobs.labelRoomFactor}:${knobs.geneLabelRoomFactor}:${[...(knobs.keptNameIds ?? [])].join('\0')}`
@@ -429,7 +457,8 @@ export function createPackHeightProbe(
       packs.delete(key)
     } else {
       const packInputs = { ...inputs, ...knobs }
-      packed = packedBottoms(preparedRefs(), packInputs, rowMetrics(packInputs))
+      entry.runs ??= prepareRuns(rpcDataMap, inputs)
+      packed = packedBottoms(entry.runs, packInputs, rowMetrics(packInputs))
     }
     packs.set(key, packed)
     if (packs.size > PROBE_PACK_LIMIT) {
@@ -473,39 +502,58 @@ export function createIsoformCountProbe(
     })
 }
 
-interface RefGroup {
-  regions: [number, LayoutRegionData][]
-  toDrawnBp: DrawnAxis
+// The runs of the view, each with the room its last name has before the next
+// one's first feature, which only the width decimation reads.
+function measuredRuns(
+  rpcDataMap: ReadonlyMap<number, LayoutRegionData>,
+  { labelDecimation }: Pick<LayoutInputs, 'labelDecimation'>,
+) {
+  return drawnRuns(rpcDataMap).map((run, i, runs) => {
+    const next = runs[i + 1]
+    return {
+      run,
+      clearBp:
+        next && labelDecimation === 'fitWidth'
+          ? clearPastEndBp(run, next)
+          : Number.POSITIVE_INFINITY,
+    }
+  })
 }
 
-// Shared by the committed layout and the probe so both pack the same groups
-// from the same objects. A region with nothing in it packs nothing but still
-// draws, so its bounds still shape the axis.
-function groupRawByRef(
+function prepareRuns(
   rpcDataMap: ReadonlyMap<number, LayoutRegionData>,
-): RefGroup[] {
-  const bounds = new Map<string, LayoutRegionData[]>()
-  const refGroups = new Map<string, [number, LayoutRegionData][]>()
-  for (const [n, raw] of rpcDataMap) {
-    let refBounds = bounds.get(raw.regionKey)
-    if (!refBounds) {
-      refBounds = []
-      bounds.set(raw.regionKey, refBounds)
-    }
-    refBounds.push(raw)
-    if (raw.flatbushItems.length > 0) {
-      let group = refGroups.get(raw.regionKey)
-      if (!group) {
-        group = []
-        refGroups.set(raw.regionKey, group)
-      }
-      group.push([n, raw])
-    }
-  }
-  return [...refGroups].map(([key, regions]) => ({
-    regions,
-    toDrawnBp: drawnAxis(bounds.get(key)!),
-  }))
+  inputs: PackKnobFreeInputs,
+) {
+  const metrics = rowMetrics(inputs)
+  const sectionOf = sectionAssignment(inputs)
+  return measuredRuns(rpcDataMap, inputs).map(({ run, clearBp }) =>
+    prepareRunSections(run, clearBp, inputs, metrics, sectionOf),
+  )
+}
+
+// `prev` holds runs decided under the same inputs, handed back where a run has
+// the same regions and room.
+function decideRuns(
+  rpcDataMap: ReadonlyMap<number, LayoutRegionData>,
+  inputs: LayoutInputs,
+  prev: readonly RunSections<DecidedRun>[] = [],
+) {
+  const metrics = rowMetrics(inputs)
+  const sectionOf = sectionAssignment(inputs)
+  const prevByRegion = new Map(prev.map(p => [p.run.regions[0]![0], p]))
+  return measuredRuns(rpcDataMap, inputs).map(({ run, clearBp }) => {
+    const { regions } = run
+    const before = prevByRegion.get(regions[0]![0])
+    return before?.clearBp === clearBp &&
+      before.run.regions.length === regions.length &&
+      before.run.regions.every(([, raw], i) => raw === regions[i]![1])
+      ? before
+      : decideSections(
+          prepareRunSections(run, clearBp, inputs, metrics, sectionOf),
+          inputs,
+          metrics,
+        )
+  })
 }
 
 // Exhaustive by construction: a cache key compared in one place and forgotten
@@ -559,7 +607,7 @@ export interface PackHeightCacheEntry {
   inputs: PackKnobFreeInputs
   packs: Map<string, PackedBottoms>
   // Built by the first probe that misses, since every knob shares it.
-  refs?: RefSections[]
+  runs?: RunSections<PackPrep>[]
 }
 
 // Keeps a probe site's prep and packs across settles of the view, since a pan
@@ -599,46 +647,42 @@ export function createPackHeightCache() {
 
 export type PackHeightCache = ReturnType<typeof createPackHeightCache>
 
-interface GroupCache {
+interface LayoutCache extends LaidOutRuns {
   inputs: LayoutInputs
-  members: Map<number, LayoutRegionData>
-  output: Map<number, FeatureDataResult>
-  collapsedIds: ReadonlySet<string>
-  // Its rows were packed beside a region since evicted, so only a seed now.
-  seedOnly: boolean
+  regions: ReadonlyMap<number, LayoutRegionData>
+  // Its rows were packed beside a region since evicted.
+  stale: boolean
+  // Whether it, or a layout it grew from, covered the view.
+  covered: boolean
 }
 
-function groupUnchanged(
-  prev: GroupCache,
-  members: Map<number, LayoutRegionData>,
-  inputs: LayoutInputs,
+function sameRegions(
+  a: ReadonlyMap<number, LayoutRegionData>,
+  b: ReadonlyMap<number, LayoutRegionData>,
 ) {
-  return (
-    !prev.seedOnly &&
-    LAYOUT_CACHE_KEYS.every(key => prev.inputs[key] === inputs[key]) &&
-    prev.members.size === members.size &&
-    [...members].every(([idx, raw]) => prev.members.get(idx) === raw)
-  )
+  return a.size === b.size && [...a].every(([n, raw]) => b.get(n) === raw)
 }
 
 // A mark pinned to row 0 never competed for it, so its y=0 would rank it ahead
 // of every mark that did; a one-row pack pinned them all.
-function seedRowsFrom(prev: GroupCache) {
-  if (rowMetrics(prev.inputs).singleRow) {
+function seedRowsFrom({ inputs, output, runs }: LayoutCache) {
+  if (rowMetrics(inputs).singleRow) {
     return undefined
   }
-  const tops = captureFeatureTops(prev.output)
-  for (const id of prev.collapsedIds) {
-    tops.delete(id)
+  const tops = captureFeatureTops(output)
+  for (const { sections } of runs) {
+    for (const { value } of sections) {
+      for (const id of value.prep.collapsedFeatureIds) {
+        tops.delete(id)
+      }
+    }
   }
   return tops
 }
 
-// A per-ref-group memo reusing unchanged output by reference, so N
+// A memo handing back by reference what a region's arrival leaves alone, so N
 // chromosomes arriving sequentially cost O(N) GPU uploads rather than O(N²);
-// hold one instance per display. Grouped, the memo is over the whole map: a
-// section's top depends on every ref group's height, so one ref group cannot
-// be reused while another repacks.
+// hold one instance per display.
 export type IncrementalLayout = ReturnType<typeof createIncrementalLayout>
 
 export function createIncrementalLayout({
@@ -647,87 +691,81 @@ export function createIncrementalLayout({
   // overflows, and every name vanishes on the tallest tracks. Seeding it from
   // the `labels` rung instead was tried and moved no rows.
   seedPriorRows = true,
-}: { seedPriorRows?: boolean } = {}) {
-  let cache = new Map<string, GroupCache>()
+  // Whether the regions held cover the view.
+  covered = () => true,
+}: { seedPriorRows?: boolean; covered?: () => boolean } = {}) {
+  let cache: LayoutCache | undefined
 
   function computeLaidOutDataIncremental(
     rpcDataMap: ReadonlyMap<number, LayoutRegionData>,
     inputs: LayoutInputs,
   ): Map<number, FeatureDataResult> {
-    // Unlike `groupRawByRef`, an empty region still needs a cache entry, or
-    // its group re-packs every time it is present.
-    const groups = new Map<string, Map<number, LayoutRegionData>>()
-    const cacheKey = inputs.facet
-      ? () => 'grouped'
-      : (raw: LayoutRegionData) => raw.regionKey
-    for (const [idx, raw] of rpcDataMap) {
-      const key = cacheKey(raw)
-      let group = groups.get(key)
-      if (!group) {
-        group = new Map()
-        groups.set(key, group)
-      }
-      group.set(idx, raw)
-    }
-
-    const out = new Map<number, FeatureDataResult>()
-    const nextCache = new Map<string, GroupCache>()
-    for (const [key, members] of groups) {
-      const prev = cache.get(key)
-      if (prev && groupUnchanged(prev, members, inputs)) {
-        for (const [idx, result] of prev.output) {
-          out.set(idx, result)
-        }
-        nextCache.set(key, prev)
-      } else {
-        const { out: output, collapsedIds } = layoutRefGroups(
-          members,
+    const sameInputs =
+      !!cache &&
+      LAYOUT_CACHE_KEYS.every(key => cache!.inputs[key] === inputs[key])
+    if (
+      !cache ||
+      cache.stale ||
+      !sameInputs ||
+      !sameRegions(cache.regions, rpcDataMap)
+    ) {
+      const entries = [...rpcDataMap]
+      const held = cache?.regions
+      // By region and not by payload, so a refetch does not start a first load.
+      const coveredBefore =
+        !!cache?.covered &&
+        entries.some(([n, raw]) => held?.get(n)?.regionKey === raw.regionKey)
+      cache = {
+        ...layoutRuns(
+          rpcDataMap,
           inputs,
-          seedPriorRows && prev ? seedRowsFrom(prev) : undefined,
-        )
-        for (const [idx, result] of output) {
-          out.set(idx, result)
-        }
-        nextCache.set(key, {
-          inputs,
-          members: new Map(members),
-          output,
-          collapsedIds,
-          seedOnly: false,
-        })
+          // Until the view is covered, a region's arrival packs afresh, or the
+          // view would draw differently each time its regions arrive in another
+          // order. After that a pan brings regions in, and placed genes hold.
+          cache &&
+            seedPriorRows &&
+            (coveredBefore || entries.every(([n]) => held?.has(n)))
+            ? seedRowsFrom(cache)
+            : undefined,
+          sameInputs ? cache : undefined,
+        ),
+        inputs,
+        regions: rpcDataMap,
+        stale: false,
+        covered: coveredBefore || covered(),
       }
     }
-    cache = nextCache
-    return out
+    cache.covered ||= covered()
+    return cache.output
   }
 
   return Object.assign(computeLaidOutDataIncremental, {
     clear: () => {
-      cache = new Map()
+      cache = undefined
     },
     // Drops what a region the store evicted left behind while keeping every
     // live region's rows as the seed for the next layout.
     prune: (live: ReadonlyMap<number, LayoutRegionData>) => {
-      const kept = new Map<string, GroupCache>()
-      for (const [key, group] of cache) {
-        const members = new Map(
-          [...group.members].filter(([idx, raw]) => live.get(idx) === raw),
-        )
-        kept.set(
-          key,
-          members.size === group.members.size
-            ? group
-            : {
-                ...group,
-                seedOnly: true,
-                members,
-                output: new Map(
-                  [...group.output].filter(([idx]) => members.has(idx)),
-                ),
-              },
-        )
+      if (cache && !sameRegions(cache.regions, live)) {
+        const isLive = ([n]: [number, unknown]) =>
+          live.get(n) === cache!.regions.get(n)
+        const isLiveRun = ({ run }: { run: Run }) => run.regions.every(isLive)
+        cache = {
+          ...cache,
+          stale: true,
+          runs: cache.runs.filter(isLiveRun),
+          groups: new Map(
+            Array.from(cache.groups, ([key, groups]) => [
+              key,
+              groups.filter(group =>
+                group.members.every(({ prep }) => isLiveRun(prep)),
+              ),
+            ]),
+          ),
+          regions: new Map([...cache.regions].filter(isLive)),
+          output: new Map([...cache.output].filter(isLive)),
+        }
       }
-      cache = new Map([...kept].filter(([, group]) => group.members.size > 0))
     },
   })
 }

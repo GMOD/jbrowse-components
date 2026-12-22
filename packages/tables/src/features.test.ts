@@ -54,6 +54,67 @@ test('a GFF3 region comes back as the feature display lays it out', async () => 
   expect(t.arrows.position.length).toBeGreaterThan(0)
 })
 
+// The fetch stops at 3000, where the contig does not: the long name starts at
+// 500 as the view draws it, clear of B, and not at 3000 over it.
+test('a gene crossing the fetch margin is named from its start, not from the margin', async () => {
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'tables-')), 'x.gff3')
+  const gene = (start: number, end: number, name: string) =>
+    `ctgA\t.\tgene\t${start + 1}\t${end}\t.\t+\t.\tID=${name};Name=${name}`
+  writeFileSync(
+    file,
+    [
+      '##gff-version 3',
+      gene(500, 3030, 'ALONGGENENAMETHATRUNSFARPASTTHEMARGIN'),
+      gene(3100, 4500, 'B'),
+      gene(5000, 5200, 'C'),
+      '',
+    ].join('\n'),
+  )
+  const t = await engine.features({
+    adapterConfig: {
+      type: 'Gff3Adapter',
+      gffLocation: { uri: pathToFileURL(file).href },
+    },
+    sequenceAdapter: GFF3.sequenceAdapter,
+    region: { refName: 'ctgA', start: 4000, end: 6000 },
+    bpPerPx: 2,
+  })
+  expect(t.features.name).toEqual(['B', 'C'])
+  expect(t.features.top).toEqual([0, 0])
+  expect(t.height).toBe(26)
+})
+
+test('a VCF record crossing the fetch margin is named from its start, as a gene is', async () => {
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'tables-')), 'x.vcf')
+  const deletion = (start: number, end: number, name: string) =>
+    `ctgA\t${start + 1}\t${name}\tA\t<DEL>\t.\tPASS\tSVTYPE=DEL;END=${end}`
+  writeFileSync(
+    file,
+    [
+      '##fileformat=VCFv4.2',
+      '##INFO=<ID=END,Number=1,Type=Integer,Description="End">',
+      '##INFO=<ID=SVTYPE,Number=1,Type=String,Description="Type">',
+      '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO',
+      deletion(500, 3030, 'ALONGRECORDNAMETHATRUNSFARPASTTHEMARGIN'),
+      deletion(3100, 4500, 'B'),
+      deletion(5000, 5200, 'C'),
+      '',
+    ].join('\n'),
+  )
+  const t = await engine.features({
+    adapterConfig: {
+      type: 'VcfAdapter',
+      vcfLocation: { uri: pathToFileURL(file).href },
+    },
+    sequenceAdapter: GFF3.sequenceAdapter,
+    region: { refName: 'ctgA', start: 4000, end: 6000 },
+    bpPerPx: 2,
+  })
+  expect(t.features.name).toEqual(['B', 'C'])
+  expect(t.features.top).toEqual([0, 0])
+  expect(t.height).toBe(37)
+})
+
 test('a window inside a contig indexes only the features and transcripts it lists, the margin\u2019s labelled ones included', async () => {
   const cases = [
     { start: 20_000, end: 30_000, bpPerPx: 20, display: {} },

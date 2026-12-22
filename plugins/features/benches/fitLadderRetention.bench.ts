@@ -63,6 +63,9 @@ function regionMap(name: string, count: number) {
         regionStart: 0,
         regionEnd: Number.MAX_SAFE_INTEGER,
         reversed: false,
+        drawnFromBp: 0,
+        atLeftEnd: false,
+        atRightEnd: false,
       },
     ],
   ])
