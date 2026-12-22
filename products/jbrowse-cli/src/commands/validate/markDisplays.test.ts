@@ -151,6 +151,9 @@ describe('a marks list in a config file', () => {
     expect(found([{ mark: { type: 'link', interpolate: 'step' } }])).toEqual([
       `warning mark-interpolate ${DISPLAY}.marks[0].mark.interpolate`,
     ])
+    expect(found([{ mark: { type: 'link', bandPosition: 5 } }])).toEqual([
+      `warning band-position ${DISPLAY}.marks[0].mark.bandPosition`,
+    ])
     expect(
       found([
         {

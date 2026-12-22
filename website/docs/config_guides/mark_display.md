@@ -1013,7 +1013,8 @@ each reported under its id:
 | `unread-channel` | warning | A channel the mark's type does not read, such as `y` on a `rect`, a `size` on a rule, whose width is `strokeWidth`, or a size field on a point. |
 | `unread-size` | warning | An `encoding.size` or `encoding.strokeWidth` on a mark that draws no point, rule or line and strokes no link. |
 | `unread-mark-member` | warning | A `mark` member its type does not read: an `interpolate` off a line or a link, a `height` off a rect, a `gapBp` off a `linear` line, a `bandPosition` off a link. |
-| `mark-interpolate` | warning | An `interpolate` the mark's type does not draw, such as `dome` on a line, which then draws its default. |
+| `mark-interpolate` | warning | An `interpolate` the mark does not draw: one its type lacks, such as `dome` on a line, which then draws its default, or `nested` on a link whose `y` sets its height. |
+| `band-position` | warning | A link's `bandPosition` outside 0 to 1, which stands its feet off their own base. |
 | `threshold-cuts` | warning | Threshold cuts that repeat, leaving an interval no value falls in. |
 | `threshold-no-cuts` | warning | A threshold color naming no cut, so every value paints one color. |
 | `threshold-cut-count` | warning | A threshold color naming more cuts than it paints, so a value past the eighth takes the ninth color. |
