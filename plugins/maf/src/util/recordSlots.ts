@@ -74,8 +74,8 @@ export class RecordSlots {
   }
 
   /** The slot `name` holds this block, or -1. */
-  slotOf(name: string | undefined) {
-    const key = name ? this.keys.get(name) : undefined
+  slotOf(name: string) {
+    const key = this.keys.get(name)
     return key?.block === this.block ? key.slot : -1
   }
 

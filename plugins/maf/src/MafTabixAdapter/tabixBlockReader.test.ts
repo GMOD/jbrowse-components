@@ -320,3 +320,169 @@ test('a turned-over row starts where its stated size puts it', async () => {
     mm10: { strand: -1, srcStart: 5000 - 7 - 3 },
   })
 })
+
+async function firstBlock(
+  entries: string[],
+  { refSample, samples }: { refSample?: string; samples?: string[] } = {},
+) {
+  const adapter = adapterOver([entries.join(',')], refSample, samples)
+  const [feature] = await firstValueFrom(
+    adapter.getFeatures(region).pipe(toArray()),
+  )
+  const sink = new MafRegionSink(undefined)
+  await adapter.readBlocks(region, sink)
+  return {
+    seq: feature!.get('seq') as string,
+    alignments: feature!.get('alignments') as Record<string, unknown>,
+    refSampleId: sink.refSampleId,
+  }
+}
+
+// The oracle splits a colon contig wrongly too, so these state what they expect.
+test('a contig name holding colons keeps its fields', async () => {
+  const { seq, alignments } = await firstBlock([
+    e('hg38.HLA-A*01:01:01:01', 100, '+', 'ACGT'),
+    e('hs1.HLA-B*07:02', 7, '-', 'AC-T'),
+    e('panTro6.a:b:c', 3, '+', 'ACGA'),
+    e('mm10.chr9', 9, '+', 'A:GT'),
+  ])
+  expect(seq).toBe('ACGT')
+  expect(alignments).toEqual({
+    hg38: {
+      srcRefName: 'HLA-A*01:01:01:01',
+      srcStart: 100,
+      seq: 'ACGT',
+      strand: 1,
+      srcSize: 5000,
+    },
+    hs1: {
+      srcRefName: 'HLA-B*07:02',
+      srcStart: 7,
+      seq: 'AC-T',
+      strand: -1,
+      srcSize: 5000,
+    },
+    panTro6: {
+      srcRefName: 'a:b:c',
+      srcStart: 3,
+      seq: 'ACGA',
+      strand: 1,
+      srcSize: 5000,
+    },
+    mm10: {
+      srcRefName: 'chr9',
+      srcStart: 9,
+      seq: 'A:GT',
+      strand: 1,
+      srcSize: 5000,
+    },
+  })
+})
+
+describe('a reference that is not the first entry and not in samples', () => {
+  const entries = (strand: string) => [
+    e('mm10.chr9', 7, '+', 'A-CG'),
+    e('galGal6.chr2', 40, '+', 'TTCG'),
+    e('hg38.chr1', 100, strand, 'AACG'),
+  ]
+
+  test('positions the block by the queried assembly', async () => {
+    const { seq, alignments, refSampleId } = await firstBlock(entries('+'), {
+      samples: ['mm10', 'galGal6'],
+    })
+    expect(seq).toBe('AACG')
+    expect(Object.keys(alignments)).toEqual(['mm10', 'galGal6'])
+    expect(refSampleId).toBeUndefined()
+  })
+
+  test('on the - strand turns the block over', async () => {
+    const { seq, alignments } = await firstBlock(entries('-'), {
+      samples: ['mm10'],
+    })
+    expect(seq).toBe('CGTT')
+    expect(alignments).toEqual({
+      mm10: {
+        srcRefName: 'chr9',
+        srcStart: 5000 - 7 - 3,
+        seq: 'CG-T',
+        strand: -1,
+        srcSize: 5000,
+      },
+    })
+  })
+
+  test('refSample outranks the queried assembly', async () => {
+    const { seq, refSampleId } = await firstBlock(entries('+'), {
+      refSample: 'galGal6',
+      samples: ['mm10'],
+    })
+    expect(seq).toBe('TTCG')
+    expect(refSampleId).toBeUndefined()
+  })
+})
+
+test('a dotted refSample is found with no sample set to list it', async () => {
+  const { seq, refSampleId } = await firstBlock(
+    [
+      e('mm10.chr9', 7, '+', 'A-CG'),
+      e('Homo_sapiens.GRCh38.chr1', 100, '+', 'AACG'),
+    ],
+    { refSample: 'Homo_sapiens.GRCh38' },
+  )
+  expect(seq).toBe('AACG')
+  expect(refSampleId).toBe('Homo_sapiens')
+})
+
+describe('a source that names a longer genome than the reference', () => {
+  test.each([
+    [
+      'refSample, both listed',
+      ['Species1.2.chr1', 'Species1.chr1'],
+      { refSample: 'Species1', samples: ['Species1', 'Species1.2'] },
+    ],
+    [
+      'refSample, no sample set',
+      ['Species1.2.chr1', 'Species1.chr1'],
+      { refSample: 'Species1' },
+    ],
+    [
+      'refSample, neither listed',
+      ['Species1.2.chr1', 'Species1.chr1'],
+      { refSample: 'Species1', samples: ['mm10'] },
+    ],
+    ['the queried assembly, no sample set', ['hg38.2.chr1', 'hg38.chr1'], {}],
+    [
+      'the queried assembly, both listed',
+      ['hg38.2.chr1', 'hg38.chr1'],
+      { samples: ['hg38', 'hg38.2'] },
+    ],
+  ])('loses to the reference itself: %s', async (_, [longer, ref], opts) => {
+    const { seq } = await firstBlock(
+      [
+        e(longer!, 1, '+', 'AAAA'),
+        e(ref!, 1, '+', 'CC-C'),
+        e('mm10.chr9', 1, '+', 'GGGG'),
+      ],
+      opts,
+    )
+    expect(seq).toBe('CC-C')
+  })
+
+  test('leaves the first entry the reference where nothing names it', async () => {
+    const { seq, refSampleId } = await firstBlock([
+      e('GRCh38.chr1', 1, '+', 'AAAA'),
+      e('hg38.1.chr1', 1, '+', 'CC-C'),
+    ])
+    expect(seq).toBe('AAAA')
+    expect(refSampleId).toBe('GRCh38')
+  })
+
+  test('is the reference where the sample set leaves it out', async () => {
+    const { seq, refSampleId } = await firstBlock(
+      [e('mm10.chr1', 1, '+', 'AAAA'), e('hg38#0#chr1', 1, '+', 'CC-C')],
+      { samples: ['mm10'] },
+    )
+    expect(seq).toBe('CC-C')
+    expect(refSampleId).toBeUndefined()
+  })
+})
