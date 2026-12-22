@@ -541,7 +541,7 @@ function installLaneGenesFetch(
         key: spec.key,
         genes: laneGeneFeatures(
           features.filter(f => admitted.passes(f)),
-          spec.isoforms,
+          spec.settings,
         ),
       }
     },

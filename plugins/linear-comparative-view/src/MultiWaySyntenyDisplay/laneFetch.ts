@@ -1,14 +1,13 @@
 import { lanePairKey } from './alignmentOps.ts'
 import { laneGenome } from './copyLane.ts'
-import { laneGeneFilter, laneIsoformSettings } from './geneGlyph.ts'
+import { laneGeneFilter, laneGeneSettings } from './geneGlyph.ts'
 
 import type { LaneLinks } from './alignmentOps.ts'
-import type { LaneGene } from './geneGlyph.ts'
+import type { LaneGene, LaneGeneSettings } from './geneGlyph.ts'
 import type { FetchRegion } from './layoutMultiWay.ts'
 import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
-import type { IsoformSettings } from '@jbrowse/plugin-features'
 import type { LodTier } from '@jbrowse/synteny-core'
 
 /** `templateRegions` is what a template layer reads, none past its cap */
@@ -49,7 +48,7 @@ export interface LaneFetchSpec {
 export interface LaneGenesFetchSpec extends LaneFetchSpec {
   adapterConfig: Record<string, unknown>
   regions: FetchRegion[]
-  isoforms: IsoformSettings
+  settings: LaneGeneSettings
   filter: FieldPredicate[]
 }
 
@@ -253,10 +252,10 @@ export function laneGenesFetchSpecsOf({
     const adapter = adapters.get(assemblyName)
     if (adapter) {
       const entry = tracks.get(assemblyName)
-      const isoforms = laneIsoformSettings(entry)
+      const settings = laneGeneSettings(entry)
       const filter = laneGeneFilter(entry)
       const source = entry
-        ? `${entry.trackId}|${JSON.stringify({ isoforms, filter })}`
+        ? `${entry.trackId}|${JSON.stringify({ settings, filter })}`
         : `adapter:${JSON.stringify(adapter)}`
       specs.push({
         lane: assemblyName,
@@ -264,7 +263,7 @@ export function laneGenesFetchSpecsOf({
         assemblyName: laneGenome(assemblyName),
         adapterConfig: adapter,
         regions,
-        isoforms,
+        settings,
         filter,
       })
     }

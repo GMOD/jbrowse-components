@@ -22,29 +22,45 @@ import type { Span } from './layoutMultiWay.ts'
 import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
-import type { GlyphSpan, IsoformSettings } from '@jbrowse/plugin-features'
+import type {
+  DisplayConfig,
+  GlyphSpan,
+  IsoformSettings,
+} from '@jbrowse/plugin-features'
 
 // an NCBI-style GFF3's `region` row would otherwise paint the lane end to end
 const CONTAINER_TYPES = new Set(['region', 'chromosome', 'contig', 'scaffold'])
 
+/** Whether a row is typed a gene, over the transcripts and parts of one. */
+export function isGeneRow(feature: Feature) {
+  return featureType(feature).toLowerCase().endsWith('gene')
+}
+
+/** The gene track's settings its genes are picked and drawn by. */
+export type LaneGeneSettings = IsoformSettings &
+  Pick<DisplayConfig, 'containerTypes'>
+
 export function laneGeneFeatures(
   features: Feature[],
-  isoforms: IsoformSettings,
+  settings: LaneGeneSettings,
 ) {
   const unique = dedupe(features, f => f.id())
-  const isGeneType = geneTypeTest({ ...GENE_GLYPH_DEFAULTS, ...isoforms })
+  const isGeneType = geneTypeTest(settings)
   // a gene may sit under an operon or another grouping row
   const genesIn = (f: Feature): Feature[] =>
     isGeneLikeType(f.get('type')) ? [f] : getSubfeatures(f).flatMap(genesIn)
   const genes = unique.flatMap(f => {
     const type = featureType(f)
-    return type === '' || isGeneType(type) ? [f] : genesIn(f)
+    const inside = genesIn(f)
+    return (type === '' || isGeneType(type)) && !inside.some(isGeneRow)
+      ? [f]
+      : inside
   })
   return (
     genes.length
       ? genes
       : unique.filter(f => !CONTAINER_TYPES.has(featureType(f).toLowerCase()))
-  ).map(feature => new LaneGene(feature, isoforms))
+  ).map(feature => new LaneGene(feature, settings))
 }
 
 function strings(value: unknown, fallback: string[]) {
@@ -72,19 +88,25 @@ export function laneGeneFilter(entry?: TrackConfigEntry): FieldPredicate[] {
 }
 
 /**
- * What the gene track's own feature display ranks isoforms by, so the lane
- * draws the transcript that track draws. Takes a preprocessed entry, whose
- * `displayDefaults` and retired display types are already folded in.
+ * What the gene track's own feature display counts as a gene and ranks isoforms
+ * by, so the lane draws the genes and transcripts that track draws. Takes a
+ * preprocessed entry, whose `displayDefaults` and retired display types are
+ * already folded in.
  */
-export function laneIsoformSettings(entry?: TrackConfigEntry): IsoformSettings {
+export function laneGeneSettings(entry?: TrackConfigEntry): LaneGeneSettings {
   const display = featureDisplayOf(entry)
   // the raw entry skips the display's lifts, so its v4 names are read too
   const transcripts = (display?.transcripts ?? {}) as Record<string, unknown>
+  const containers = (display?.containers ?? {}) as Record<string, unknown>
   const field = transcripts.field ?? display?.canonicalTranscriptField
   return {
     transcriptTypes: strings(
       transcripts.types ?? display?.transcriptTypes,
       GENE_GLYPH_DEFAULTS.transcriptTypes,
+    ),
+    containerTypes: strings(
+      containers.types ?? display?.containerTypes,
+      GENE_GLYPH_DEFAULTS.containerTypes,
     ),
     canonicalTranscriptField:
       typeof field === 'string'
@@ -97,7 +119,7 @@ export function laneIsoformSettings(entry?: TrackConfigEntry): IsoformSettings {
   }
 }
 
-const DEFAULT_ISOFORM_SETTINGS = laneIsoformSettings()
+const DEFAULT_ISOFORM_SETTINGS = laneGeneSettings()
 
 export class LaneGene {
   private resolved?: GeneGlyphShape

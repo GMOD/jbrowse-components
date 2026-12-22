@@ -8,7 +8,7 @@ import {
   geneGlyphShape,
   annotatedSpans,
   laneGeneFeatures,
-  laneIsoformSettings,
+  laneGeneSettings,
 } from './geneGlyph.ts'
 
 import type { Span } from './layoutMultiWay.ts'
@@ -232,7 +232,7 @@ test('geneGlyphShape draws the transcript a canonical tag names over a longer on
   expect(geneGlyphShape(gene).transcript.id()).toBe('select')
   expect(
     geneGlyphShape(gene, {
-      ...laneIsoformSettings(),
+      ...laneGeneSettings(),
       canonicalTranscriptTags: ['nothing'],
     }).transcript.id(),
   ).toBe('long')
@@ -582,7 +582,7 @@ test('geneGlyphShape draws the representative transcript’s own UTRs', () => {
 
 test('a lane ranks isoforms by what its gene track’s feature display reads', () => {
   const settings = (display: Record<string, unknown>) =>
-    laneIsoformSettings({
+    laneGeneSettings({
       trackId: 't',
       type: 'FeatureTrack',
       displays: [{ type: 'LinearBasicDisplay', ...display }],
@@ -607,11 +607,18 @@ test('a lane ranks isoforms by what its gene track’s feature display reads', (
   expect(settings({ transcriptTypes: 'mRNA' }).transcriptTypes).toEqual(
     GENE_GLYPH_DEFAULTS.transcriptTypes,
   )
-  expect(laneIsoformSettings()).toEqual({
+  expect(laneGeneSettings()).toEqual({
     transcriptTypes: GENE_GLYPH_DEFAULTS.transcriptTypes,
     canonicalTranscriptField: DEFAULT_CANONICAL_TRANSCRIPTS.field,
     canonicalTranscriptTags: DEFAULT_CANONICAL_TRANSCRIPTS.tags,
+    containerTypes: GENE_GLYPH_DEFAULTS.containerTypes,
   })
+  expect(settings({ containers: { types: ['locus'] } }).containerTypes).toEqual(
+    ['locus'],
+  )
+  expect(settings({ containerTypes: ['locus'] }).containerTypes).toEqual([
+    'locus',
+  ])
 })
 
 test('laneGeneFeatures drops the whole-sequence region row, keeps genes', () => {
@@ -637,7 +644,7 @@ test('laneGeneFeatures drops the whole-sequence region row, keeps genes', () => 
     type: 'pseudogene',
   })
   expect(
-    laneGeneFeatures([region, gene, pseudo], laneIsoformSettings()).map(g =>
+    laneGeneFeatures([region, gene, pseudo], laneGeneSettings()).map(g =>
       g.feature.id(),
     ),
   ).toEqual(['g', 'p'])
@@ -649,7 +656,7 @@ test('laneGeneFeatures drops the whole-sequence region row, keeps genes', () => 
     type: 'mRNA',
   })
   expect(
-    laneGeneFeatures([region, mrna], laneIsoformSettings()).map(g =>
+    laneGeneFeatures([region, mrna], laneGeneSettings()).map(g =>
       g.feature.id(),
     ),
   ).toEqual(['m'])
@@ -682,7 +689,7 @@ test('laneGeneFeatures finds the genes an operon groups, beside top-level ones',
   })
   const lone = new SimpleFeature(gene('c', 60))
   const ids = (features: SimpleFeature[]) =>
-    laneGeneFeatures(features, laneIsoformSettings()).map(g => g.feature.id())
+    laneGeneFeatures(features, laneGeneSettings()).map(g => g.feature.id())
   expect(ids([operon, lone])).toEqual(['a', 'b', 'c'])
   expect(ids([operon])).toEqual(['a', 'b'])
 })
@@ -700,11 +707,15 @@ test('laneGeneFeatures keeps what a feature track counts as a gene beside a gene
     type,
     subfeatures,
   })
-  const ids = (...rows: SimpleFeatureSerialized[]) =>
+  const idsUnder = (
+    containerTypes: string[],
+    ...rows: SimpleFeatureSerialized[]
+  ) =>
     laneGeneFeatures(
       rows.map(r => new SimpleFeature(r)),
-      laneIsoformSettings(),
+      { ...laneGeneSettings(), containerTypes },
     ).map(g => g.feature.id())
+  const ids = (...rows: SimpleFeatureSerialized[]) => idsUnder([], ...rows)
   const gene = row('gene', 'gene', [row('own', 'mRNA', [row('c', 'CDS')])])
   expect(
     ids(
@@ -719,6 +730,15 @@ test('laneGeneFeatures keeps what a feature track counts as a gene beside a gene
   expect(ids(row('operon', 'operon', [gene, row('trna', 'tRNA')]))).toEqual([
     'gene',
     'trna',
+  ])
+  // a type `containers.types` names is a gene, unless it groups genes
+  const locus = row('locus', 'locus')
+  expect(ids(gene, locus)).toEqual(['gene'])
+  expect(idsUnder(['locus'], gene, locus)).toEqual(['gene', 'locus'])
+  const transcripts = row('locus', 'locus', [row('t1', 'mRNA')])
+  expect(idsUnder(['locus'], gene, transcripts)).toEqual(['gene', 'locus'])
+  expect(idsUnder(['operon'], row('operon', 'operon', [gene]))).toEqual([
+    'gene',
   ])
   // a prokaryote's CDS rows stand beside its tRNAs with no gene row over either
   expect(ids(row('cds', 'CDS'), row('trna', 'tRNA'))).toEqual(['cds', 'trna'])
@@ -740,10 +760,7 @@ test('lane genes arriving once per static block draw once', () => {
       type: 'gene',
     })
   expect(
-    laneGeneFeatures(
-      [gene('g1'), gene('g1'), gene('g2')],
-      laneIsoformSettings(),
-    ),
+    laneGeneFeatures([gene('g1'), gene('g1'), gene('g2')], laneGeneSettings()),
   ).toHaveLength(2)
 })
 

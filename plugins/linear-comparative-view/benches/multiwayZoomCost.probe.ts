@@ -38,7 +38,7 @@ import {
   geneGlyphGeometry,
   geneGlyphShape,
   laneGeneFeatures,
-  laneIsoformSettings,
+  laneGeneSettings,
 } from '../src/MultiWaySyntenyDisplay/geneGlyph.ts'
 import {
   decideLaneFrames,
@@ -258,7 +258,7 @@ for (let step = 0; step < 19; step++, span *= 1.35) {
         (await features(adapter, { ...region, refName, assemblyName: a })).map(
           f => new SimpleFeature(f.toJSON()),
         ),
-        laneIsoformSettings(),
+        laneGeneSettings(),
       )
       geneCache.set(key, genes)
     }

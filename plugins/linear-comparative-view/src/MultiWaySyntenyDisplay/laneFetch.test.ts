@@ -168,6 +168,25 @@ describe('laneGenesFetchSpecsOf', () => {
   })
 })
 
+test("a new container type on a lane's gene track refetches", () => {
+  const keyOf = (display: Record<string, unknown>) =>
+    laneGenesFetchSpecsOf({
+      windows,
+      adapters: new Map([['a', { type: 'Gff3TabixAdapter' }]]),
+      tracks: new Map([
+        [
+          'a',
+          {
+            trackId: 'genes',
+            type: 'FeatureTrack',
+            displays: [{ type: 'LinearBasicDisplay', ...display }],
+          },
+        ],
+      ]),
+    })[0]!.key
+  expect(keyOf({ containers: { types: ['locus'] } })).not.toBe(keyOf({}))
+})
+
 describe('unheldLanePairsOf', () => {
   const placed = new Map([
     ['a', true],

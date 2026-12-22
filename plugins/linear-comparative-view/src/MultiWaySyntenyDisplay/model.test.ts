@@ -147,10 +147,11 @@ test.each([true, false])(
         },
       ],
     })
-    expect(display.laneGenesFetchSpecs[0]!.isoforms).toEqual({
+    expect(display.laneGenesFetchSpecs[0]!.settings).toEqual({
       transcriptTypes: ['lnc_RNA'],
       canonicalTranscriptField: 'tag',
       canonicalTranscriptTags: ['Ensembl'],
+      containerTypes: ['proteoform_orf'],
     })
   },
 )
