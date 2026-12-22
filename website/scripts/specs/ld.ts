@@ -155,10 +155,6 @@ export const ldSpecs: ScreenshotSpec[] = [
               height: 60,
               filter: ['geneLike'],
             },
-            // The axis starts at 0.1: almost all of the ~81,000 sites sit under
-            // 0.05, and a 0 floor buries rs4988235 in a saturated bar. The
-            // scores cover only chr2:133.8-137.2 Mb, so a wider window draws
-            // blank lane; ld/lct_fst_scan is the wide view.
             {
               trackId: 'decode_recomb',
               encoding: { y: { scale: { domainMin: 0, domainMax: 100 } } },

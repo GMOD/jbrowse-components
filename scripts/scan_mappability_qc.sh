@@ -59,9 +59,7 @@ ONT_HG38=$ONT_BASE/ALIGNED_TO_HG38/MINIMAP2_ALIGNED_BAMS/GM18501-ONT-hg38-R9-LSK
 ONT_CHM13=$ONT_BASE/ALIGNED_TO_CHM13/MINIMAP2_ALIGNED_BAMS/GM18501-ONT-chm13-R9-LSK110-guppy-sup-5mC.phased.bam
 
 # SMN1 in each assembly's own coordinates, at the same gene length (28,072 bp).
-# The CHM13 start is where UCSC's hg38ToHs1 chains put SMN1's start — the same
-# chain file the qc/smn_vs_t2t figure draws, so this window and that figure are
-# talking about the same sequence.
+# The CHM13 start is where UCSC's hg38ToHs1 chains put SMN1's start.
 SMN1_HG38=chr5:70924940-70953012
 SMN1_CHM13=chr5:71381728-71409800
 
@@ -222,9 +220,8 @@ echo "== 6. LONG reads at SMN1, against GRCh38 and against T2T-CHM13"
 #   Do long reads fix it?          Partly. They halve the MAPQ 0 fraction.
 #   Does a finished assembly fix it? No. CHM13 comes out the same.
 #
-# The second is the measured version of what qc/smn_vs_t2t argues from the
-# liftOver chains, and of the page's claim that the ambiguity is a property of
-# the sequence rather than of GRCh38.
+# mappability_qc.md quotes both: the ambiguity is a property of the sequence,
+# not of GRCh38.
 #
 # Counts, not depths: this is a different individual from the short-read lanes
 # (see ONT_HG38 above), so what is comparable is the fraction of records the

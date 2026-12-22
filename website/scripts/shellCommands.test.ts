@@ -122,6 +122,9 @@ test('python is transparent, so the helper it runs is the tool', () => {
   // rather than a tool called `-`.
   expect(toolsAndFlags("python3 - <<'PY'")).toEqual([])
   expect(toolsAndFlags('python3 -c "print(1)"')).toEqual([])
+  expect(
+    toolsAndFlags('node build_signal_zarr.ts --out a.zarr').map(t => t.tool),
+  ).toEqual(['build_signal_zarr.ts'])
 })
 
 test('a brace group contributes no tool of its own', () => {

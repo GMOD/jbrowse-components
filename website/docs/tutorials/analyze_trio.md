@@ -235,10 +235,9 @@ The rule for reading an error is therefore:
 ## See which parental copy the child has {#showing-the-trio-vcf-as-a-genotype-matrix}
 
 In a phased VCF, each genotype also says which of a person's two chromosomes has
-which allele. Close the read tracks, which hold
-_CFHR3_ and _CFHR1_ alone. In the VCF's track menu, check **Layout → Genotype
-matrix**, then choose
-**Rows → Per haplotype**, and go to `chr1:53,997,000-54,022,500`:
+which allele. Close the read tracks, which hold _CFHR3_ and _CFHR1_ alone. In
+the VCF's track menu, check **Layout → Genotype matrix**, then choose **Rows →
+Per haplotype**, and go to `chr1:53,997,000-54,022,500`:
 
 <Figure caption="One row per haplotype, ordered so each of the child's two sits beside the parent's it matches. The framed pairs agree at every column." src="/img/trio-matrix-phased-clean.png"/>
 
@@ -336,7 +335,8 @@ already name the four categories:
 }
 ```
 
-Open the whole of chr1 with that track:
+Turn off the VCF, which draws nothing readable across a whole chromosome, and
+open all of chr1 with the new track:
 
 <Figure caption="hap-ibd inheritance blocks along chr1, the father's two haplotypes in blue and the mother's in red. Each step from one of a parent's rows to the other is a candidate crossover." src="/img/trio-hapibd-painting.png"/>
 

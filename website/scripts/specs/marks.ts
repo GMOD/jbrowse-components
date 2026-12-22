@@ -233,7 +233,7 @@ function aluAgeSpec(
 }
 
 // partFrac's 12.4 and 2976 are the data area's offset and width in the 3000 px
-// part (see ld/lct_sweep_two_scales)
+// part
 const BINNED_START = 184_000_000
 const BINNED_END = 212_000_000
 const BINNED_LOC = `chr1:${BINNED_START + 1}-${BINNED_END}`

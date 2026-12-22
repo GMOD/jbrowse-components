@@ -423,8 +423,42 @@ splits the rows by it:
 
 Gabon's two tracks are the same configs with `CMgam` replaced by `GAgam` in the
 trackIds and file names (`ag1000g_2l_gagam` and `ag1000g_2la_karyotype_gagam`).
-Open `chr2L` in a view on anoGam3 with both pairs. The figure's top track,
-`ag1000g_2l_loci`, marks the inversion and the _Vgsc_ gene:
+One more track marks the inversion and the insecticide-target gene _Vgsc_, with
+both features written in the config:
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "ag1000g_2l_loci",
+  "name": "2L loci",
+  "assemblyNames": ["anoGam3"],
+  "adapter": {
+    "type": "FromConfigAdapter",
+    "adapterId": "ag1000g_2l_loci",
+    "features": [
+      {
+        "uniqueId": "vgsc",
+        "refName": "chr2L",
+        "start": 2358158,
+        "end": 2431617,
+        "name": "Vgsc",
+        "type": "gene"
+      },
+      {
+        "uniqueId": "two_la",
+        "refName": "chr2L",
+        "start": 20524058,
+        "end": 42165532,
+        "name": "2La",
+        "type": "inversion"
+      }
+    ]
+  }
+}
+```
+
+Open `chr2L` in a view on anoGam3 with that track on top and both pairs under
+it:
 
 <Figure src="/img/ld/anopheles_2la.png" caption="Arm 2L in two populations. LD spans the 2La inversion in Cameroon, where both arrangements are common, and not in Gabon, where almost every mosquito has two standard copies."/>
 

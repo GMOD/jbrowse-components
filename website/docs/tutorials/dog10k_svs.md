@@ -323,14 +323,19 @@ the record's name and description, as in the synteny figure below.
 }
 ```
 
-Dogs have two known _FGF4_ retrocopies. Both leave the same records at the
-parent gene, so a genotype here is identical whichever copy an animal has:
+Dogs have at least six _FGF4_ retrocopies. All of them leave the same records at
+the parent gene, so a genotype here is identical whichever copy an animal has.
+Two are common and tied to a trait:
 
 - one, tied to short legs by Parker et al.
 - a second, on a different chromosome, tied to chondrodystrophy and
   intervertebral disc disease by
   [Brown et al. (2017)](https://doi.org/10.1073/pnas.1709082114), which is why
   breeds of ordinary proportions have a copy too
+
+[Batcher et al. (2020)](https://doi.org/10.3390/genes11080839) found four more,
+each in a few breeds, among them the Nova Scotia Duck Tolling Retriever and the
+Norwich Terrier.
 
 ### Check the records against the FGF4 introns
 
@@ -451,10 +456,16 @@ loads, `dog10k_fgf4_retro_cfa12.paf` and its CFA18 twin. For each file it:
 
 To put the parent gene between the two retrocopies:
 
-- choose **Add → Linear synteny view**, switch to **Manual**, and set the rows
-  to `FGF4retro-CFA18`, `UU_Cfam_GSD_1.0` and `FGF4retro-CFA12`, top to bottom
+- choose **Add → Linear synteny view**, switch to **Manual**, and click **Add
+  row**, since the form opens with two
+- set the rows to `FGF4retro-CFA18`, `UU_Cfam_GSD_1.0` and `FGF4retro-CFA12`,
+  top to bottom
 - give the upper pair the CFA18 alignment and the lower pair the CFA12 one, then
   click **Launch**
+- type `chr18:48,869,100-48,872,900` into the middle row's location box
+- turn on the RefSeq genes and **Dog10K structural variants at FGF4 (named
+  breeds)** in the middle row, and each retrocopy's GenBank annotation in the
+  other two
 
 Each indel is a see-through gap. That is the figure at the top of the page.
 Every short-legged and spaniel dog there has both calls, and no Labrador, German
@@ -479,9 +490,10 @@ reads over _FGF4_, as `dog10k_fgf4_reads_chih` and `dog10k_fgf4_reads_gree`:
 }
 ```
 
-The non-carrier's track is the same config with `dog10k_fgf4_GREE000003.bam`.
-Open `chr18:48,869,000-48,871,300` with the genes and both read tracks, and
-group the carrier's reads with **Group by → Split reads**:
+The non-carrier's track is the same config with `dog10k_fgf4_GREE000003.bam`. In
+a linear genome view, turn off the genotype track, which would push the reads
+down. Open `chr18:48,869,000-48,871,300` with the genes and both read tracks,
+and group the carrier's reads with **Group by → Split reads**:
 
 <Figure caption="Reads at FGF4 from a retrogene carrier (top) and a non-carrier (bottom). The carrier's reads split at the exon ends and jump the introns, as reads from an intronless copy must; the non-carrier's run straight through the gene." src="/img/dog10k-fgf4-reads.png" />
 
@@ -561,6 +573,8 @@ bash build_dog10k_sv_reads.sh
   [Breed relationships facilitate fine-mapping studies: a 7.8-kb deletion cosegregates with Collie eye anomaly across multiple dog breeds](https://doi.org/10.1101/gr.6772807)
 - Parker et al. (2009).
   [An expressed fgf4 retrogene is associated with breed-defining chondrodysplasia in domestic dogs](https://doi.org/10.1126/science.1173275)
+- Batcher et al. (2020).
+  [Multiple FGF4 Retrocopies Recently Derived within Canids](https://doi.org/10.3390/genes11080839)
 - Brown et al. (2017).
   [FGF4 retrogene on CFA12 is responsible for chondrodystrophy and intervertebral disc disease in dogs](https://doi.org/10.1073/pnas.1709082114)
 - Meadows et al. (2023).

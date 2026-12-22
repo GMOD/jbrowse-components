@@ -368,20 +368,30 @@ column to its coordinate.
 
 ## On your own files
 
-plink2 scores Fst per variant between any two groups in a VCF. List the samples
-of each group in a file, one per line:
-
-<!-- from: scripts/build_lct_fst_scan.sh -->
+plink2 scores Fst per variant between any two groups in a VCF. It takes
+`calls.vcf.gz`, your VCF with both groups in it, and `groupA.samples` and
+`groupB.samples`, which list each group's sample names, one per line:
 
 ```bash
 # plink2 takes the two groups as one categorical phenotype, with FID beside IID
-{ printf '#FID\tIID\tPOP\n'
-  awk '{print $1"\t"$1"\tPANEL"}' panel.samples
-  awk '{print $1"\t"$1"\tREST"}' rest.samples; } > fst_pops.txt
+{ printf '#FID\tIID\tGROUP\n'
+  awk '{print $1"\t"$1"\tA"}' groupA.samples
+  awk '{print $1"\t"$1"\tB"}' groupB.samples; } > fst_groups.txt
+# --dog: 38 autosomes; plink2 assumes a human and rejects chr23 and up as
+# autosomes without it. Other species have a flag too, or take --autosome-num
 # method=wc is Weir and Cockerham; the plink2 default, Hudson, gives a
 # different number
-plink2 --vcf pooled.vcf.gz --double-id --output-chr chrM --pheno fst_pops.txt \
-  --fst POP method=wc report-variants vcols=chrom,pos,fst --out fst_site
+plink2 --dog --vcf calls.vcf.gz --double-id --output-chr chrM \
+  --pheno fst_groups.txt \
+  --fst GROUP method=wc report-variants vcols=chrom,pos,fst --out fst_site
+```
+
+The scores are in `fst_site.A.B.fst.var`, one line per variant:
+
+```text
+#CHROM	POS	ID	WC_FST
+chr15	41350031	.	0.211164
+chr15	41350853	.	0.00290534
 ```
 
 The Dog10K scripts below also take other groups and regions:

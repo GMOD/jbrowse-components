@@ -251,7 +251,8 @@ The long-read assembly calls of the Human Genome Structural Variation Consortium
 ([Logsdon et al. 2025](https://doi.org/10.1038/s41586-025-09140-6)) place both
 alleles. We:
 
-- navigate the Zarr track to `chr3:162,650,000-163,050,000`
+- turn off the six-individual track, and navigate the Zarr track to
+  `chr3:162,650,000-163,050,000`
 - run **Clustering → Cluster rows by score...** from its track menu
 
 Then we add the HGSVC3 calls as a variant track:
@@ -361,6 +362,8 @@ and groups the rows), and it imports two npm packages:
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_signal_zarr.ts
 npm install @gmod/bbi generic-filehandle2
 ```
+
+<!-- from: scripts/build_1000g_cnv_zarr.sh -->
 
 ```bash
 node build_signal_zarr.ts \

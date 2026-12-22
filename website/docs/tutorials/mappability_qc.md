@@ -107,6 +107,29 @@ The tracks:
 - **Long-read SVs - 1KG Vienna ONT SVs**, the long-read callset.
 - **NCBI RefSeq - RefSeq Curated**, the gene track in the figures.
 
+The gene track, for a JBrowse without the hosted config:
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "hg38-ncbiRefSeqCurated",
+  "name": "NCBI RefSeq - RefSeq Curated",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "gffGzLocation": {
+      "uri": "https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz"
+    },
+    "index": {
+      "indexType": "CSI",
+      "location": {
+        "uri": "https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz.csi"
+      }
+    }
+  }
+}
+```
+
 The Umap config holds the **Minimum** score mode and the 0 to 1 axis:
 
 ```json addtrack
@@ -189,7 +212,10 @@ Genomes CRAM by
 The CRAM needs its `.crai` beside it, and JBrowse decodes it against hg38; for
 your own sample, swap the `uri`. In
 [grammar-of-graphics](/docs/config_guides/mark_display) terms, the track's
-`encoding.color` is a color scale on the `mapq` field:
+`encoding.color` is a color scale on the `mapq` field. About 1,600 misplaced
+reads pile up on a few bases beside _SMN1_, and `fenceQuantile` keeps that spike
+from setting the height of the whole coverage axis. On a track without it, turn
+on **Clip extreme outliers** in **Advanced → Coverage axis...**:
 
 ```json addtrack loc=chr5:70,889,000-70,989,000
 {
@@ -199,6 +225,9 @@ your own sample, swap the `uri`. In
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "encoding": { "color": "mapq" },
+    "coverage": {
+      "encoding": { "y": { "scale": { "fenceQuantile": 0.99 } } }
+    },
     "junctions": { "show": false }
   }
 }
@@ -227,6 +256,9 @@ config that is a `facet` on the `mapq` field:
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "facet": "mapq",
+    "coverage": {
+      "encoding": { "y": { "scale": { "fenceQuantile": 0.99 } } }
+    },
     "pileup": { "show": false },
     "junctions": { "show": false }
   }
@@ -234,7 +266,7 @@ config that is a `facet` on the `mapq` field:
 ```
 
 Read those bands beside a control: a window of the same width, from the same
-sample, outside every flagged interval. Type both into the location box,
+sample, outside any large flagged block. Type both into the location box,
 separated by a space:
 
 ```text
@@ -246,6 +278,11 @@ number of reads, so the depth alone gives no warning. Over _SMN1_ about four in
 five are at MAPQ 0, and in the control about one in a hundred. Do not trust a
 short-read call at _SMN1_ without a method that separates the two copies.
 
+Longer reads help and a newer reference does not. In the nanopore reads of
+another 1000 Genomes sample, GM18501, 47% of the records over _SMN1_ are at MAPQ
+0, and the share is the same on T2T-CHM13, which is finished across this block.
+Both genomes have the two copies, so a read still has two places to go.
+
 ## On your own files
 
 The check runs on any hg38 locus and your own reads, against a control window:
@@ -253,8 +290,8 @@ The check runs on any hg38 locus and your own reads, against a control window:
 - Turn on the tracks above, with the same Umap settings
 - Add your reads with the `uri` in the read track config swapped for your BAM or
   CRAM, colored by mapping quality, then grouped by it with the pileup hidden
-- Open a second window of the same width, from the same sample and outside every
-  flagged interval, beside the first
+- Open a second window of the same width, from the same sample and outside any
+  large flagged block, beside the first
 
 In numbers, the comparison is three `samtools` counts per window, with `-q` a
 minimum MAPQ:
