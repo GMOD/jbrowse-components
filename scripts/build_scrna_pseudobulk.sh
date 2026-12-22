@@ -85,7 +85,7 @@ SEED = 0
 EXTRA_GENES = [
     "CD3G", "CD2", "CD27", "CD28", "FOXP3", "IL2RA", "CTLA4", "PDCD1",
     "GZMA", "GZMB", "GZMH", "IFNG", "IL32", "TRAC", "TRBC2",
-    "CD40LG", "SELL", "S100A4", "KLRB1", "SLC4A10", "TRDC",
+    "IL7R", "LTB", "TCF7", "CCR7", "MAL", "SELL", "S100A4", "KLRB1", "SLC4A10", "TRDC",
     "JCHAIN", "IGHD", "IGKC", "CD38", "CR2",
     "CD68", "CD163", "ITGAM", "TLR2", "CXCL8", "IL1B", "NLRP3",
     "HLA-DRA", "HLA-DRB1", "CIITA", "LGALS2", "S100A12",

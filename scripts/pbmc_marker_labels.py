@@ -10,7 +10,8 @@ import numpy as np
 import scanpy as sc
 
 PANELS = {
-    "CD4 T": ["IL7R", "CD3D", "CD3E", "CD4", "LTB", "TCF7", "CCR7", "MAL"],
+    # not IL7R, TCF7 or CCR7, which naive CD8 T cells express as strongly
+    "CD4 T": ["CD3D", "CD3E", "CD4", "CD40LG"],
     "CD8 T": ["CD8A", "CD8B", "CD3D", "CD3E", "GZMK", "CCL5", "KLRG1"],
     "NK": ["GNLY", "NKG7", "KLRD1", "KLRF1", "NCAM1", "TYROBP", "PRF1"],
     "B": ["MS4A1", "CD79A", "CD79B", "TCL1A", "BANK1", "IGHM", "CD19"],
