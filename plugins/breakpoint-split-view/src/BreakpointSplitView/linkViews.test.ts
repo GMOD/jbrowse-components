@@ -67,6 +67,35 @@ test('a pan interrupted by another keeps linked views the same distance apart', 
   dispose()
 })
 
+test('a pan of a second linked view takes over from the first', async () => {
+  const [a, b] = await linkedPair()
+  const [startA, startB] = [a!.windowStartBp, b!.windowStartBp]
+  a!.slide(0.5)
+  await waitFor(() => {
+    expect(a!.windowStartBp).toBeGreaterThan(startA + 1000)
+  })
+  const interruptedAt = b!.windowStartBp
+  b!.slide(0.5)
+  await waitFor(() => {
+    expect(b!.windowStartBp).toBeCloseTo(interruptedAt + 4000)
+  })
+  expect(b!.windowStartBp - startB).toBeCloseTo(a!.windowStartBp - startA)
+})
+
+test('a zoom of a second linked view takes over from the first', async () => {
+  const [a, b] = await linkedPair()
+  const start = a!.bpPerPx
+  a!.zoom(start / 2)
+  await waitFor(() => {
+    expect(a!.bpPerPx).toBeLessThan(start)
+  })
+  b!.zoom(start * 2)
+  await waitFor(() => {
+    expect(b!.bpPerPx).toBeCloseTo(start * 2)
+  })
+  expect(a!.bpPerPx).toBeCloseTo(start * 2)
+})
+
 async function unlinkedPair(ends: number[]) {
   const view = (await createTestSession().launchView('BreakpointSplitView', {
     views: ends.map(end => ({

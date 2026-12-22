@@ -2296,13 +2296,21 @@ export function stateModelFactory(pluginManager: PluginManager) {
 
       /**
        * #action
+       * cancel an in-flight animated slide, leaving the view where it is
+       */
+      function cancelSlideAnimation() {
+        cancelLastSlide()
+      }
+
+      /**
+       * #action
        * cancel an in-flight animated zoom without changing the zoom
        */
       function cancelZoomAnimation() {
         cancelLastZoom()
       }
 
-      return { slide, zoom, cancelZoomAnimation }
+      return { slide, zoom, cancelSlideAnimation, cancelZoomAnimation }
     })
     .actions(self => {
       function layOutAt(width: number) {
