@@ -124,6 +124,15 @@ test('the anchor row is named as the reorder dialog lists it', () => {
     'Synteny view header → Zoom and layout options → Re-order chromosomes... → Row to keep as it is → a (row 3)',
   ])
   expect(path(3)).toEqual([])
+  const [step] = [
+    viewFields.diagonalizeAnchorRow!(1, {
+      noun: 'feature',
+      viewType: 'LinearSyntenyView',
+      settings,
+      assemblyLabel: name => `Genome ${name}`,
+    }),
+  ].flat()
+  expect(step?.path).toMatch(/ → Genome b$/)
 })
 
 function recipeOf(views: unknown[]) {

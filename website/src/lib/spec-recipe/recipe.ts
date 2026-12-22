@@ -613,7 +613,11 @@ function viewSteps(
       ([field]) => !(form && field in launchFields),
     ),
     viewFields,
-    { noun: 'feature', viewType: view.type },
+    {
+      noun: 'feature',
+      viewType: view.type,
+      assemblyLabel: name => lookupAssembly(config, name)?.displayName ?? name,
+    },
   )
   const launched = view.type ? LAUNCHED_VIEWS[view.type] : undefined
   const [firstPanel, ...otherPanels] = view.views ?? []

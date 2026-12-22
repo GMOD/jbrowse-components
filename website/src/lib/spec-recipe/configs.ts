@@ -36,6 +36,7 @@ export interface RawTrack {
 
 export interface RawAssembly {
   name: string
+  displayName?: string
   sequence?: { trackId?: string; adapter?: RawAdapter }
 }
 
@@ -65,6 +66,7 @@ export interface TrackInfo {
 
 export interface AssemblyInfo {
   name: string
+  displayName: string
   adapterType: string
 }
 
@@ -251,7 +253,11 @@ export function lookupAssembly(
 ): AssemblyInfo | undefined {
   const assembly = readConfig(config)?.assemblies?.find(a => a.name === name)
   return assembly
-    ? { name, adapterType: assembly.sequence?.adapter?.type ?? '' }
+    ? {
+        name,
+        displayName: assembly.displayName || name,
+        adapterType: assembly.sequence?.adapter?.type ?? '',
+      }
     : undefined
 }
 

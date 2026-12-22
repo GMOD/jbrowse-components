@@ -120,6 +120,8 @@ export interface FieldContext {
   viewType?: string
   // every field of the entry, for a recipe whose step another field qualifies
   settings?: Record<string, unknown>
+  // what the app calls an assembly, where the figure's config is known
+  assemblyLabel?: (name: string) => string
 }
 
 // A recipe answers with several steps where one spec key stands over several
@@ -2339,8 +2341,11 @@ export const viewFields: Record<string, FieldRecipe> = {
       : undefined
   },
   // The anchor row is a select inside the Re-order chromosomes dialog, which
-  // lists the rows by assembly name and offers itself with three or more.
-  diagonalizeAnchorRow: (value, { viewType, settings }) => {
+  // lists the rows by assembly display name and offers itself with three or more.
+  diagonalizeAnchorRow: (
+    value,
+    { viewType, settings, assemblyLabel = name => name },
+  ) => {
     const menu = viewType ? DIAGONALIZE_MENUS[viewType] : undefined
     const rows = Array.isArray(settings?.views) ? settings.views : []
     const row =
@@ -2348,7 +2353,9 @@ export const viewFields: Record<string, FieldRecipe> = {
         ? rowLabels(
             rows.map(r => {
               const assembly = asString(asRecord(r)?.assembly)
-              return { assemblyDisplayNames: assembly ? [assembly] : [] }
+              return {
+                assemblyDisplayNames: assembly ? [assemblyLabel(assembly)] : [],
+              }
             }),
           )[value]
         : undefined
