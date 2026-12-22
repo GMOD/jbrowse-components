@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { parsePlot } from '@jbrowse/core/configuration'
+import { parsePlot, setConf } from '@jbrowse/core/configuration'
 import { getSnapshot, onPatch } from '@jbrowse/mobx-state-tree'
 
 import { PLOT_EXAMPLES } from './plotExamples.ts'
@@ -171,6 +171,14 @@ test('an expression that does not compile is a problem, named by setting', () =>
       filter: ['jexl:feature.score > 5'],
     }),
   ).toEqual([])
+})
+
+test('a UTR color that does not compile is a corner notice', () => {
+  const d = display()
+  setConf(d, ['utrs', 'encoding', 'color', 'value'], 'jexl:nope(')
+  expect(d.notices).toEqual([
+    expect.stringMatching(/^utrs\.encoding\.color\.value: /),
+  ])
 })
 
 test('an applied draft says in the corner what Edit plot said of it', () => {

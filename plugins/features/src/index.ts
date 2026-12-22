@@ -120,6 +120,8 @@ export type { GroupByScanOptions } from './LinearBasicDisplay/scanGroupByCandida
 export { featureGlyphMarks } from './LinearBasicDisplay/marks/featureGlyphMarks.ts'
 export { keepFeatureLabel } from './LinearBasicDisplay/labelReservation.ts'
 export { computeLabelLeftPx } from './LinearBasicDisplay/components/labelPositioning.ts'
+// What the corner says of a gene color or name that does not compile.
+export { configJexlProblems } from './LinearBasicDisplay/plotProblems.ts'
 export { getFeatureName } from './RenderFeatureDataRPC/labelUtils.ts'
 export { FEATURE_NAME_FIELD } from './RenderFeatureDataRPC/featureNameField.ts'
 // The gene glyph's shape rules, for a display outside this plugin drawing these

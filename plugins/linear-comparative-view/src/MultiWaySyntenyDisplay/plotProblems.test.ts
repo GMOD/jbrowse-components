@@ -1,4 +1,4 @@
-import { parsePlot, readConfObject } from '@jbrowse/core/configuration'
+import { parsePlot, readConfObject, setConf } from '@jbrowse/core/configuration'
 
 import { MULTI_WAY_PLOT_EXAMPLES } from './plotExamples.ts'
 import { createDisplay, createDisplayWithSession } from './testEnv.ts'
@@ -106,4 +106,64 @@ test("the ribbon color's names are judged under its own setting", () => {
       },
     }),
   ).toEqual([])
+})
+
+test.each([
+  [
+    'encoding.color.field',
+    {
+      encoding: {
+        color: { field: 'jexl:nope(', scale: { type: 'ordinal' } },
+      },
+    },
+  ],
+  ['encoding.color', { encoding: { color: 'jexl:nope(' } }],
+  ['encoding.color.value', { encoding: { color: { value: 'jexl:nope(' } } }],
+  [
+    'utrs.encoding.color.value',
+    { utrs: { encoding: { color: { value: 'jexl:nope(' } } } },
+  ],
+  ['labels.name', { labels: { name: 'jexl:nope(' } }],
+  [
+    'labels.name.field',
+    { labels: { name: { field: 'jexl:nope(', show: false } } },
+  ],
+])(
+  'a corner notice names a jexl at %s that does not compile',
+  (setting, settings) => {
+    const display = createDisplay()
+    expect(display.applyDisplaySettings(settings).failed).toEqual([])
+    expect(display.notices).toEqual([
+      expect.stringMatching(new RegExp(`^${setting}: Unexpected end`)),
+    ])
+  },
+)
+
+test('Edit plot names a gene color and a gene name that do not compile', () => {
+  expect(
+    createDisplay().plotProblems({
+      encoding: { color: 'jexl:nope(' },
+      labels: { name: 'jexl:nope(' },
+    }),
+  ).toEqual([
+    expect.stringMatching(/^encoding\.color: /),
+    expect.stringMatching(/^labels\.name: /),
+  ])
+})
+
+test('gene colors and names that compile say nothing', () => {
+  const display = createDisplay()
+  setConf(display, ['encoding', 'color'], {
+    value: "jexl:startsWith(feature.note,'k')?'red':'blue'",
+  })
+  setConf(
+    display,
+    ['utrs', 'encoding', 'color', 'value'],
+    "jexl:feature.strand == 1 ? 'red' : 'blue'",
+  )
+  setConf(display, ['labels', 'name', 'field'], "jexl:get(feature,'gene_name')")
+  expect(display.notices).toEqual([])
+  setConf(display, ['encoding', 'color'], { field: 'cluster' })
+  setConf(display, ['labels', 'name', 'field'], 'gene_name')
+  expect(display.notices).toEqual([])
 })

@@ -3,7 +3,6 @@ import { lazy } from 'react'
 import {
   ConfigurationReference,
   getConf,
-  plotOf,
   setConf,
 } from '@jbrowse/core/configuration'
 import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes/models'
@@ -103,7 +102,7 @@ import {
   createMembershipMemo,
   featureIdsTouchingBlocks,
 } from './layoutQueries.ts'
-import { plotJexlProblems } from './plotProblems.ts'
+import { configJexlProblems } from './plotProblems.ts'
 import { featureRenderStateViews, groupLabelViews } from './renderStateViews.ts'
 import { scanGroupByCandidates } from './scanGroupByCandidates.ts'
 import { modeCanShowDescription, modeCanShowName } from './showLabelsMode.ts'
@@ -1235,13 +1234,12 @@ export default function baseStateModelFactory(
       return {
         /**
          * #method
-         * The schema's rules, then a `jexl:` color or filter that does not
-         * compile.
+         * The schema's rules, then each `jexl:` setting that does not compile.
          */
         configProblemsOf(conf: AnyConfigurationModel): string[] {
           return [
             ...superConfigProblemsOf(conf),
-            ...plotJexlProblems(plotOf(conf), getEnv(self).pluginManager.jexl),
+            ...configJexlProblems(conf, getEnv(self).pluginManager.jexl),
           ]
         },
       }

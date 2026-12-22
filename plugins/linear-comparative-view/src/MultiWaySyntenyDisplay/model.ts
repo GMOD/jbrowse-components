@@ -67,7 +67,11 @@ import { heldColorSlots } from '@jbrowse/display-kit/heldColorSlots'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 import { isAlive, isStateTreeNode, types } from '@jbrowse/mobx-state-tree'
-import { FEATURE_NAME_FIELD, getFeatureName } from '@jbrowse/plugin-features'
+import {
+  FEATURE_NAME_FIELD,
+  configJexlProblems,
+  getFeatureName,
+} from '@jbrowse/plugin-features'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import {
   buildMarkLegend,
@@ -1332,7 +1336,8 @@ export function stateModelFactory(
       return {
         /**
          * #method
-         * the schema's rules, then each `rows.spans` value that cannot draw
+         * the schema's rules, a gene color or name whose `jexl:` does not
+         * compile, then each `rows.spans` value that cannot draw
          * as written (`rowSpanProblems`): one that does not read, a `[rev]`
          * on the anchor, a lane name no assembly or lane of the track
          * answers to, and once the lane's assembly is loaded, a contig it
@@ -1345,6 +1350,7 @@ export function stateModelFactory(
           )
           return [
             ...superConfigProblemsOf(conf),
+            ...configJexlProblems(conf, getEnv(self).pluginManager.jexl),
             ...(tree ? [tree] : []),
             ...rowSpanProblems(readRowSpans(conf), {
               isAnchor: lane => self.laneKey(lane) === anchor,

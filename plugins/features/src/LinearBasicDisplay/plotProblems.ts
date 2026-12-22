@@ -1,11 +1,13 @@
+import { plotOf } from '@jbrowse/core/configuration'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import {
   jexlProblemText,
   jexlProblems,
 } from '@jbrowse/core/util/jexlDiagnostics'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
-import type { Plot } from '@jbrowse/core/configuration'
+import type { AnyConfigurationModel, Plot } from '@jbrowse/core/configuration'
 import type { JexlChecker } from '@jbrowse/core/util/jexlDiagnostics'
 
 interface Expression {
@@ -24,9 +26,9 @@ function membersAt(value: unknown, setting: string, keys: readonly string[]) {
   return keys.map(key => ({ setting: `${setting}.${key}`, code: members[key] }))
 }
 
-function channelExpressions(encoding: unknown): Expression[] {
+function channelExpressions(encoding: unknown, at = 'encoding'): Expression[] {
   return Object.entries(membersOf(encoding)).flatMap(([channel, spec]) => {
-    const setting = `encoding.${channel}`
+    const setting = `${at}.${channel}`
     return typeof spec === 'string'
       ? [{ setting, code: spec }]
       : membersAt(spec, setting, ['field', 'value', 'refName', 'pos'])
@@ -54,9 +56,10 @@ function transformExpressions(transform: unknown): Expression[] {
 
 /** Every `jexl:` string a plot holds, by the setting holding it. */
 export function plotJexlExpressions(draft: Plot) {
-  const { encoding, facet, filter, transform, labels } = draft
+  const { encoding, utrs, facet, filter, transform, labels } = draft
   return [
     ...channelExpressions(encoding),
+    ...channelExpressions(membersOf(utrs).encoding, 'utrs.encoding'),
     typeof facet === 'string'
       ? { setting: 'facet', code: facet }
       : { setting: 'facet.field', code: membersOf(facet).field },
@@ -78,4 +81,16 @@ export function plotJexlProblems(draft: Plot, jexl: JexlChecker) {
       .filter(problem => problem.severity === 'error')
       .map(problem => jexlProblemText(setting, problem)),
   )
+}
+
+/**
+ * `plotJexlProblems` of a display's config, a feature track's or a multi-way
+ * lane's, with its UTR color, which "Edit plot..." leaves out.
+ */
+export function configJexlProblems(
+  conf: AnyConfigurationModel,
+  jexl: JexlChecker,
+) {
+  const { utrs } = getSnapshot<Record<string, unknown>>(conf)
+  return plotJexlProblems({ ...plotOf(conf), utrs }, jexl)
 }
