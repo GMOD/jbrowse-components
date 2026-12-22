@@ -1,6 +1,10 @@
 import { lazy } from 'react'
 
-import { ConfigurationReference, setConf } from '@jbrowse/core/configuration'
+import {
+  ConfigurationReference,
+  plotOf,
+  setConf,
+} from '@jbrowse/core/configuration'
 import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes/models'
 import { isRegionRefused } from '@jbrowse/core/rpc/byteBudget'
 import {
@@ -1262,10 +1266,10 @@ export function stateModelFactory(
         },
         /**
          * #action
-         * The text box's "Back to form", opened on its draft.
+         * The text box's "Back to form", opened on its draft as it loads.
          */
         openPlotForm(draft: MarkPlot) {
-          this.openMarkPlotDialog(draft)
+          this.openMarkPlotDialog(plotOf(self.liftPlot(draft, { whole: true })))
         },
       }))
       .views(self => ({

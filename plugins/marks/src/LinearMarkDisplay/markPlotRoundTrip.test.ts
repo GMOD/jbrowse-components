@@ -1,5 +1,8 @@
+import { getSession } from '@jbrowse/core/util'
+
 import { channelEdit, draftMarks, withChannel } from './markEdit.ts'
 import { markProblems } from './markProblems.ts'
+import { filterEntryText, filterOfMark } from './plotEdit.ts'
 import { createTestEnvironment } from './testEnv.ts'
 
 import type { MarkPlot } from './markPlot.ts'
@@ -149,5 +152,33 @@ it('an edit to a constant callback or a label in the form applies as that consta
   expect(draftMarks(display.plot).map(mark => mark.encoding)).toEqual([
     { color: { value: "jexl:'blue'" } },
     { text: { value: 'Peaks' } },
+  ])
+})
+
+it('opens the form on a text draft as it loads, a null test dropped and a range as its bounds', () => {
+  const display = displayOn(PLOT)
+  const queued = jest.spyOn(getSession(display), 'queueDialog')
+  display.openPlotForm({
+    marks: [
+      {
+        mark: 'bar',
+        encoding: { y: 'score' },
+        filter: [
+          { field: 'score', gte: 5, oneOf: null },
+          { field: 'end', range: [100, 500] },
+          { field: 'jexl:feature.score > 1', equal: true },
+        ],
+      },
+    ],
+  })
+  const [, props] = queued.mock.calls[0]![0](() => {}) as [
+    unknown,
+    { seed: MarkPlot },
+  ]
+  const [mark] = draftMarks(props.seed)
+  expect(filterOfMark(mark!).map(filterEntryText)).toEqual([
+    'score ≥ 5',
+    'end ≥ 100 and end ≤ 500',
+    'jexl:feature.score > 1',
   ])
 })

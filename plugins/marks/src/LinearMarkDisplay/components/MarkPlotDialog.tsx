@@ -21,10 +21,17 @@ import {
 import { markProblemIndex } from '../markProblemIndex.ts'
 import { markProblems } from '../markProblems.ts'
 import { MARK_TYPES, markTypeOf } from '../markVocabulary.ts'
-import { stepFields, stepsOfMark, withSteps } from '../plotEdit.ts'
+import {
+  filterOfMark,
+  stepFields,
+  stepsOfMark,
+  withSteps,
+  withoutFilterEntry,
+} from '../plotEdit.ts'
 import { withJoinedFields } from '../scanPlotFields.ts'
 import DraftNumberField from './DraftNumberField.tsx'
 import MarkFieldPicker from './MarkFieldPicker.tsx'
+import MarkFilter from './MarkFilter.tsx'
 import MarkList from './MarkList.tsx'
 import { MarkProblemList } from './MarkProblems.tsx'
 import MarkScaleRow from './MarkScaleRow.tsx'
@@ -230,6 +237,14 @@ const MarkPlotDialog = observer(function MarkPlotDialog({
                 )
               }}
             />
+            <MarkFilter
+              entries={filterOfMark(mark)}
+              at={at}
+              problems={problems}
+              onRemove={i => {
+                write(withoutFilterEntry(mark, i))
+              }}
+            />
             {editChannels(markTypeOf(mark)).map(channel => (
               <div key={channel}>
                 <MarkFieldPicker
@@ -288,6 +303,7 @@ const MarkPlotDialog = observer(function MarkPlotDialog({
                   channel => `encoding.${channel}`,
                 ),
                 ...stepsOfMark(mark).map((_, i) => `transform.${i}`),
+                ...filterOfMark(mark).map((_, i) => `filter.${i}`),
               ])}
             />
             <UnreadChannels mark={mark} onWrite={write} />

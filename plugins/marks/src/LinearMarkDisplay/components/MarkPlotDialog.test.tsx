@@ -124,6 +124,44 @@ it('keeps the selected mark selected when a row above it is removed', () => {
   expect(screen.getByTestId('mark-type')).toHaveValue('point')
 })
 
+it("lists what a mark's own filter keeps, and removes an entry", () => {
+  const { apply, written } = setup({
+    marks: [
+      {
+        encoding: { y: 'score' },
+        filter: [
+          { field: 'ld_role', noneOf: ['index'] },
+          'jexl:feature.score > 5',
+        ],
+      },
+    ],
+  })
+  const shown = screen.getByTestId('mark-filter')
+  expect(shown).toHaveTextContent('ld_role is none of index')
+  expect(shown).toHaveTextContent('jexl:feature.score > 5')
+  fireEvent.click(screen.getByLabelText('remove filter 1'))
+  expect(shown).not.toHaveTextContent('ld_role')
+  fireEvent.click(screen.getByLabelText('remove filter 1'))
+  expect(screen.queryByTestId('mark-filter')).toBeNull()
+  fireEvent.click(apply())
+  expect(written.mock.calls[0]![0].marks).toEqual([
+    { encoding: { y: 'score' } },
+  ])
+})
+
+it('says what is wrong with a filter entry under it, and once', () => {
+  setup({
+    marks: [
+      {
+        encoding: { y: 'score' },
+        filter: [{ field: 'type', equal: 'a', oneOf: ['b'] }],
+      },
+    ],
+  })
+  expect(screen.getByTestId('mark-filter')).toHaveTextContent(/both/)
+  expect(screen.getAllByText(/both/)).toHaveLength(1)
+})
+
 it('takes a fractional zoom bound', () => {
   const { apply, written } = setup(BAR)
   fireEvent.change(screen.getByTestId('minBpPerPx'), {

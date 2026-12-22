@@ -8,6 +8,7 @@ import {
 } from '@jbrowse/core/util/stepOutputs'
 import { facetForField } from '@jbrowse/display-kit/FacetWritesMixin'
 import { rowsForField } from '@jbrowse/display-kit/rowsConfigSchema'
+import { rowFilterText } from '@jbrowse/tree-sidebar/narrowRows'
 
 import { AUTO_BIN } from './autoBin.ts'
 import {
@@ -28,6 +29,7 @@ import type { MarkPlot } from './markPlot.ts'
 import type { StepSnapshot } from './markProblems.ts'
 import type { AggregateOpName, LineInterpolation } from './markVocabulary.ts'
 import type { PlotFields } from './scanPlotFields.ts'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { Signature } from '@jbrowse/core/util/jexl'
 import type { FieldKind } from '@jbrowse/core/util/stepOutputs'
 import type { YMember, YScalePaths } from '@jbrowse/wiggle-core'
@@ -234,6 +236,27 @@ export function withSteps(mark: DraftMark, steps: StepSnapshot[]): DraftMark {
   }
   const { transform: _dropped, ...rest } = mark
   return rest
+}
+
+/** A mark's `filter` entries as the draft writes them. */
+export function filterOfMark(mark: DraftMark): unknown[] {
+  return Array.isArray(mark.filter) ? mark.filter : []
+}
+
+export function withoutFilterEntry(mark: DraftMark, at: number): DraftMark {
+  const { filter: _dropped, ...rest } = mark
+  const kept = filterOfMark(mark).toSpliced(at, 1)
+  return kept.length > 0 ? { ...rest, filter: kept } : rest
+}
+
+/**
+ * A `filter` entry in words, `score ≥ 5`; an expression as written, and an
+ * entry with no words for its tests as its JSON.
+ */
+export function filterEntryText(entry: unknown): string {
+  return typeof entry === 'string'
+    ? entry
+    : rowFilterText([entry as FieldPredicate]) || JSON.stringify(entry)
 }
 
 /** One step's slot written, an empty value clearing it to its default. */
