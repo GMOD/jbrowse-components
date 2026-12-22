@@ -146,10 +146,11 @@ export function laneGroupViews(self: LaneGroupHost) {
       const grouped = groupFeatures(self.features)
       const assemblies = self.laneAssemblies
       const anchor = self.anchorAssemblyName
-      return this.laneField === 'assembly'
-        ? groupsOffAnchor(grouped, name =>
-            isSameAssemblyName(name, anchor, assemblies),
-          )
+      const isAnchor = (name: string) =>
+        isSameAssemblyName(name, anchor, assemblies)
+      return this.laneField === 'assembly' &&
+        !self.trackAssemblyNames.every(isAnchor)
+        ? groupsOffAnchor(grouped, isAnchor)
         : grouped
     },
     /**
@@ -602,6 +603,9 @@ export function laneShownViews(self: LaneShownHost) {
       const genomeKey = (name: string) => self.laneKey(laneGenome(name))
       const anchor = genomeKey(self.anchorAssemblyName)
       const hidden = new Set(self.hiddenLanes.map(self.laneKey))
+      const anchorCopies = self.orderedLanes.some(
+        lane => genomeKey(lane) === anchor,
+      )
       const order = new Set(
         [
           ...self.spannedLanes,
@@ -611,7 +615,7 @@ export function laneShownViews(self: LaneShownHost) {
           ...self.orderedLanes,
         ]
           .map(genomeKey)
-          .filter(key => key !== anchor && !hidden.has(key)),
+          .filter(key => (key !== anchor || anchorCopies) && !hidden.has(key)),
       )
       return new Set([...order].slice(0, self.laneCapacity))
     },

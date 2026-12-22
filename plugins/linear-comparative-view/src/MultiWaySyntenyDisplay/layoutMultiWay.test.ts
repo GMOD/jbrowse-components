@@ -753,15 +753,20 @@ test('contiguous or overlapping blocks on one refName merge into one whole-base 
       block('chr1', 1000, 2000),
     ]),
   ).toEqual([block('chr1', 1000, 3000)])
-  // two displayed regions over one stretch, another contig between them
   expect(
     mergeContiguousRegions([
-      block('chr1', 0, 1000),
-      block('chr2', 0, 1000),
       block('chr1', 500, 1500),
+      block('chr1', 0, 1000),
       block('chr1', 600, 700),
     ]),
-  ).toEqual([block('chr1', 0, 1500), block('chr2', 0, 1000)])
+  ).toEqual([block('chr1', 0, 1500)])
+  // merged across chr2, a record over the seam would draw as one box over it
+  const parted = [
+    block('chr1', 0, 1000),
+    block('chr2', 0, 1000),
+    block('chr1', 1000, 2000),
+  ]
+  expect(mergeContiguousRegions(parted)).toEqual(parted)
   expect(mergeContiguousRegions([])).toEqual([])
 })
 
@@ -1857,4 +1862,39 @@ describe('the stretch of a lane matched to the window', () => {
       laneMatchedInterval(groups, 'peach', 'Pp2', ops, window(400, 500), wide),
     ).toBeUndefined()
   })
+})
+
+test('a run places on a frame that spells its contig another way', () => {
+  const [group] = groupFeatures([
+    new SimpleFeature({
+      uniqueId: 'alias',
+      refName: 'chr1',
+      start: 100,
+      end: 200,
+      strand: 1,
+      name: 'g1',
+      mate: {
+        assemblyName: 'peach',
+        refName: 'contigB',
+        start: 100,
+        end: 200,
+      },
+    }),
+  ])
+  const frame = {
+    refName: 'ctgB',
+    min: 0,
+    max: 1000,
+    flipped: false,
+    fitMin: 0,
+    fitMax: 1000,
+    alsoOn: [],
+    alsoOnMore: 0,
+    alsoAt: [],
+  }
+  const canon = (refName: string) => (refName === 'contigB' ? 'ctgB' : refName)
+  expect(groupRunSpansOnRow(group!, 'peach', frame, 1000)).toEqual([])
+  expect(
+    groupRunSpansOnRow(group!, 'peach', frame, 1000, canon).map(r => r.span),
+  ).toEqual([[100, 200]])
 })

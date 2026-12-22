@@ -458,7 +458,7 @@ export function buildLanes({
               ]
             : []
           : frame
-            ? groupRunSpansOnRow(group, assemblyName, frame, width)
+            ? groupRunSpansOnRow(group, assemblyName, frame, width, canon)
             : []
         if (runs.length) {
           placements.set(group.key, {

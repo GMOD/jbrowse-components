@@ -4260,6 +4260,17 @@ describe('copy lanes of many genomes', () => {
     }
   })
 
+  test("a capped stack keeps the copy lanes of the anchor's own genome", () => {
+    const contigs = Array.from({ length: 12 }, (_, i) => `c${i}`)
+    const display = stage(['h1'])
+    display.setFeatures(copies(['volvox'], contigs))
+    expect(display.lanesPastCapacity).toBeGreaterThan(0)
+    expect(display.rowAssemblies).toHaveLength(display.laneCapacity)
+    expect(new Set(display.rowAssemblies.map(laneGenome))).toEqual(
+      new Set(['volvox']),
+    )
+  })
+
   test('a lane with a deletion record beside a placed one still moves', () => {
     const display = stage(['h1', 'h2'])
     display.setFeatures(

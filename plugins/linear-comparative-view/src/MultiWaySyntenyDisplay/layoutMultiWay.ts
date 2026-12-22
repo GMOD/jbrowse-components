@@ -1,9 +1,4 @@
-import {
-  clamp,
-  doesIntersect2,
-  gatherOverlaps,
-  mergeIntervals,
-} from '@jbrowse/core/util'
+import { clamp, doesIntersect2, mergeIntervals } from '@jbrowse/core/util'
 import { lowerBound } from '@jbrowse/core/util/binarySearch'
 
 import { cutAlignment } from '../mateBpAt.ts'
@@ -34,20 +29,30 @@ export interface FetchRegion {
 
 /**
  * The blocks as whole-base regions, one for each run of a refName's that
- * touch or overlap, so a record is fetched once however many blocks show it
+ * touch or overlap with no other contig's between them, which would part a
+ * record's pieces on the axis
  */
 export function mergeContiguousRegions(blocks: readonly FetchRegion[]) {
-  const regions = blocks.map(
-    ({ assemblyName, refName, start, end }): FetchRegion => ({
-      assemblyName,
-      refName,
-      start: Math.floor(start),
-      end: Math.ceil(end),
-    }),
-  )
-  return [...Map.groupBy(regions, r => r.assemblyName).values()].flatMap(own =>
-    gatherOverlaps(own, 0),
-  )
+  const merged: FetchRegion[] = []
+  for (const { assemblyName, refName, start, end } of blocks) {
+    const last = merged.at(-1)
+    if (
+      last?.assemblyName === assemblyName &&
+      last.refName === refName &&
+      start <= last.end &&
+      end >= last.start
+    ) {
+      last.start = Math.min(last.start, start)
+      last.end = Math.max(last.end, end)
+    } else {
+      merged.push({ assemblyName, refName, start, end })
+    }
+  }
+  return merged.map(region => ({
+    ...region,
+    start: Math.floor(region.start),
+    end: Math.ceil(region.end),
+  }))
 }
 
 export interface MultiWayPlacement {
@@ -1393,8 +1398,10 @@ export function groupRunsOnRow(
   group: PlacedGroup,
   assemblyName: string,
   frame: RowFrame,
+  canon: (refName: string) => string = refName => refName,
 ): PlacementRun[] {
   const extent = frameExtent(frame)
+  const refName = canon(frame.refName)
   // a spanned row places nothing outside its span
   const min = Math.max(extent.min, frame.span?.start ?? extent.min)
   const max = Math.min(extent.max, frame.span?.end ?? extent.max)
@@ -1402,7 +1409,7 @@ export function groupRunsOnRow(
   const placements = (group.mates.get(assemblyName) ?? [])
     .filter(
       p =>
-        p.refName === frame.refName &&
+        canon(p.refName) === refName &&
         doesIntersect2(
           min,
           max,
@@ -1462,6 +1469,7 @@ export function groupRunSpansOnRow(
   assemblyName: string,
   frame: RowFrame,
   width: number,
+  canon?: (refName: string) => string,
 ): {
   span: Span
   orientation: number
@@ -1469,7 +1477,7 @@ export function groupRunSpansOnRow(
   feature: Feature
 }[] {
   // every run holds a placement the frame shows, so `frameSpan` answers
-  return groupRunsOnRow(group, assemblyName, frame).map(run => {
+  return groupRunsOnRow(group, assemblyName, frame, canon).map(run => {
     const [a, b] = frameSpan(frame, run.min, run.max, width)!
     return {
       span: run.orientation < 0 ? ([b, a] as const) : ([a, b] as const),

@@ -97,20 +97,23 @@ test('wheat beside barley draws its homoeologs as copy lanes and none of them as
     ),
   )
   const barley = file('barley.bed', [['1H', 100, 150, '1Hg1', 0, '+']])
-  const tables = (field: 'auto' | 'assembly') =>
+  const tables = (field: 'auto' | 'assembly', columns = 4) =>
     multiwayTables(engine([]), {
       adapterConfig: {
         type: 'MCScanBlocksAdapter',
-        mcscanBlocksLocation: file('wheat.blocks', [
-          ['1Ag1', '1Bg1', '1Dg1', '1Hg1'],
-          ['1Ag2', '1Bg2', '1Dg2', '.'],
-        ]),
+        mcscanBlocksLocation: file(
+          `wheat${columns}.blocks`,
+          [
+            ['1Ag1', '1Bg1', '1Dg1', '1Hg1'],
+            ['1Ag2', '1Bg2', '1Dg2', '.'],
+          ].map(row => row.slice(0, columns)),
+        ),
         genomeColumns: [
           { assemblyName: 'wheat', bedLocation: wheat },
           { assemblyName: 'wheat', bedLocation: wheat },
           { assemblyName: 'wheat', bedLocation: wheat },
           { assemblyName: 'barley', bedLocation: barley },
-        ],
+        ].slice(0, columns),
       },
       anchor: {
         assemblyName: 'wheat',
@@ -129,6 +132,9 @@ test('wheat beside barley draws its homoeologs as copy lanes and none of them as
   const genomes = await tables('assembly')
   expect(genomes.lanes.assembly).toEqual(['wheat', 'barley'])
   expect(genomes.blocks.name).toEqual(['1Ag1', '1Hg1'])
+  const alone = await tables('assembly', 3)
+  expect(alone.lanes.assembly).toEqual(['wheat'])
+  expect(new Set(alone.blocks.name)).toEqual(new Set(['1Ag1', '1Ag2']))
 })
 
 test('a lane whose window sits inside its deletion exports, the deletion large or small', async () => {

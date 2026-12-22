@@ -12,7 +12,9 @@ Background:
   copy on another contig of the anchor's genome and drops the self-diagonal. A
   repeat hit clears the floor as a homoeolog does, and `oat_homoeologs` names one
   assembly twice; telling "compares wheat to itself on purpose" from "this record
-  is a repeat" is unbuilt. `columnsFor` in MCScanBlocksAdapter carries the
+  is a repeat" is unbuilt. The floor weighs a contig against its own genome's
+  heaviest, so beside another genome one stray paralog on the anchor's draws a
+  lane (20 wheat-barley pairs with one 2A hit draw `{wheat}2A`). `columnsFor` in MCScanBlocksAdapter carries the
   purposeful case once a grouped mate says its column.
 - **Match anchor scale.** `fitLane` (`laneDecision.ts`) fits each lane its own
   span; this mode gives every lane the anchor's, and content runs off the edge.
