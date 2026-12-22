@@ -652,7 +652,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           fracY: 0.45,
         },
         // in the blank over the graph's left end, off the gene lane
-        dx: -200,
+        dx: -45,
         dy: 150,
       },
     ],
