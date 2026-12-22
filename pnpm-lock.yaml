@@ -1405,8 +1405,8 @@ importers:
   plugins/gff3:
     dependencies:
       '@gmod/gff-nostream':
-        specifier: ^5.6.6
-        version: 5.6.6
+        specifier: ^5.7.0
+        version: 5.7.0
       '@gmod/tabix':
         specifier: ^3.13.2
         version: 3.13.2
@@ -4668,8 +4668,8 @@ packages:
   '@gmod/faidx@3.1.0':
     resolution: {integrity: sha512-xsgHVXfdJ1o+GbvO8P5T5+Nl9wGEjEsHFsHaxIDVf8eJL3hN8QqW7XZ/jskHXfptEVR42E7CDuJ7bMrEUDspWA==}
 
-  '@gmod/gff-nostream@5.6.6':
-    resolution: {integrity: sha512-S+MzyF89gVhhsUx7o3vK81HBGd+wKV9n5+hShw2zdT/8XkRh8Rgu3xauBpuY91e+TUDQfoj/tbeFRC182a8+SQ==}
+  '@gmod/gff-nostream@5.7.0':
+    resolution: {integrity: sha512-MJalCUkztR872lKD6A+M6+aWsXsKB1VZx1Sd6TE0q+63ibHNwlUmYjWAMT0HoiQy+RNFRhea5k4Aq1MZjoXP8Q==}
 
   '@gmod/hclust@6.0.1':
     resolution: {integrity: sha512-QvPxSVNX8Bhay4KFg9wei+OmgdEWJqD2FfVaB/PQ6AhKuzedWSKPFI/da54ECZHafIB3qFdXy6/Ku5aYMdijEg==}
@@ -12818,7 +12818,7 @@ snapshots:
 
   '@gmod/faidx@3.1.0': {}
 
-  '@gmod/gff-nostream@5.6.6': {}
+  '@gmod/gff-nostream@5.7.0': {}
 
   '@gmod/hclust@6.0.1':
     dependencies:

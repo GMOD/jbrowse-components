@@ -1,0 +1,7 @@
+##gff-version 3
+ctgA	test	CDS	1001	1300	.	+	0	ID=b0001;Parent=b0001
+ctgA	test	gene	1001	1300	.	+	.	ID=b0001
+###
+ctgA	test	gene	2001	NA	.	+	.	ID=b0002
+ctgA	test	gene	3001	3300	.	+	.	ID=b0003
+###

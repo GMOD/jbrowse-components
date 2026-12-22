@@ -28,7 +28,7 @@
     "clean": "rimraf esm *.tsbuildinfo"
   },
   "dependencies": {
-    "@gmod/gff-nostream": "^5.6.6",
+    "@gmod/gff-nostream": "^5.7.0",
     "@gmod/tabix": "^3.13.2",
     "@jbrowse/add-track-core": "workspace:^",
     "@jbrowse/core": "workspace:^",
