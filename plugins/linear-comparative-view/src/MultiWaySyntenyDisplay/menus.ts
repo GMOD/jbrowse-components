@@ -524,7 +524,7 @@ export function lanesMenuItem(model: MultiWayMenuModel) {
           },
         ]
       : []),
-    resetOrderItem(model, 'lane'),
+    ...(model.domain.length > 0 ? [resetOrderItem(model, 'lane')] : []),
     toggleItem(
       'One lane per copy',
       model.laneField === 'refName',

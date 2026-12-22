@@ -388,18 +388,16 @@ test('Lanes lists each lane under its own header menu', () => {
   const lanes = lanesMenuItem(model).subMenu
   expect(labelsOf(lanes)).toEqual([
     'Choose lanes...',
-    'Reset lane order',
     'One lane per copy',
     'Freeze lanes',
     'Lane menus',
     'grape',
     'peach',
   ])
-  expect(disabledOf(lanes)[1]).toBe(true)
-  expect(labelsOf(subMenuOf(lanes[5]))).toEqual(
+  expect(labelsOf(subMenuOf(lanes[4]))).toEqual(
     labelsOf(laneHeaderMenuItems(model, grape)),
   )
-  expect(labelsOf(subMenuOf(lanes[6]))).toEqual(
+  expect(labelsOf(subMenuOf(lanes[5]))).toEqual(
     labelsOf(laneHeaderMenuItems(model, peach)),
   )
 })
@@ -422,7 +420,10 @@ test('the picker is offered once there are lanes to choose among, and a choice o
     const { model, calls } = trackModel(opts)
     return { lanes: lanesMenuItem(model).subMenu, calls }
   }
-  expect(labelsOf(lanesOf({ universe: 1 }).lanes)[0]).toBe('Reset lane order')
+  expect(labelsOf(lanesOf({ universe: 1 }).lanes)[0]).toBe('One lane per copy')
+  expect(labelsOf(lanesOf({ universe: 1, domain: ['peach'] }).lanes)[0]).toBe(
+    'Reset lane order',
+  )
 
   const { lanes, calls } = lanesOf({ laneChoice: ['lane0'] })
   expect(labelsOf(lanes).slice(0, 2)).toEqual([
@@ -439,7 +440,7 @@ test('the picker is offered once there are lanes to choose among, and a choice o
     )[1],
   ).toBe("Show the track's lanes (1)")
   expect(labelsOf(lanesOf({ hiddenLanes: ['lane2'] }).lanes)[1]).toBe(
-    'Reset lane order',
+    'One lane per copy',
   )
 })
 

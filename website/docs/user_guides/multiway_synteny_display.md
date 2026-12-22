@@ -134,8 +134,8 @@ The **Lanes** submenu in the track menu holds the stack's controls:
   anchor are most alike, so a structure several lanes share draws as one block.
   Over a gene table it compares which of the anchor's genes each lane holds. The
   order stays until you reset it.
-- **Reset lane order** drops the pinned order, yours or the config's
-  `rows.sort`, leaving `rows.order`, and **Show N hidden lanes**, under
+- **Reset lane order**, there once an order is pinned, drops it, yours or the
+  config's `rows.sort`, leaving `rows.order`, and **Show N hidden lanes**, under
   **Show**, brings back the lanes you hid.
 - **One lane per copy** draws a lane for each contig holding a copy of the
   window, such as a polyploid's homoeologs, each read against the anchor.
