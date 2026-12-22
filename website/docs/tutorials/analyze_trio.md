@@ -3,7 +3,7 @@ title: Phased trio analysis (1000 Genomes)
 sidebar_label: Phased trio (1000 Genomes)
 description:
   Paint a child's inherited haplotype blocks from hap-ibd IBD segments, one row
-  per parental copy, and read the crossovers off the track
+  per parental copy, and find candidate crossovers on the track
 guide_category: Tutorials
 tutorial_category: Population genomics
 ---
@@ -11,10 +11,10 @@ tutorial_category: Population genomics
 A child inherits one copy of each chromosome from each parent, and each copy is
 a patchwork of the parent's own two copies, switching at the crossovers of that
 meiosis. In a phased trio, hap-ibd finds the stretches where the child's
-haplotypes match a parent's, so the patchwork and its crossovers can be painted
-along a chromosome. Before painting, bcftools marks the sites where the child's
-genotype cannot be made of one allele from each parent. On chr1 of a 1000
-Genomes trio, we:
+haplotypes match a parent's, so the patchwork can be painted along a chromosome
+and searched for crossovers. Before painting, bcftools marks the sites where the
+child's genotype cannot be made of one allele from each parent. On chr1 of a
+1000 Genomes trio, we:
 
 - load the trio's phased VCF, annotated by bcftools, as a variant track, with
   the 1000 Genomes pedigree
@@ -22,10 +22,10 @@ Genomes trio, we:
   reads under a flagged site
 - switch the VCF to a genotype matrix with one row per haplotype
 - load hap-ibd's segments, converted to BED, as a multi-row feature track with
-  one colored row per parental haplotype, and read the crossovers along chr1 off
-  the painted rows
+  one colored row per parental haplotype, and find candidate crossovers along
+  chr1 in the painted rows
 - line the painted rows up with the genotypes at a paternal and a maternal
-  crossover
+  candidate
 
 ## Prerequisites
 
@@ -76,12 +76,12 @@ script fetches everything itself.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                   | File                                                                                                                                          |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| The 1000 Genomes pedigree, which names each sample's parents | [20130606_g1k_3202_samples_ped_population.txt](https://jbrowse.org/demos/kgp-trio/20130606_g1k_3202_samples_ped_population.txt)               |
-| The child's (HG02024) high-coverage CRAM                     | [HG02024.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988976/HG02024.final.cram) |
-| The mother's (HG02025) high-coverage CRAM                    | [HG02025.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242042/HG02025.final.cram)                        |
-| The father's (HG02026) high-coverage CRAM                    | [HG02026.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242041/HG02026.final.cram)                        |
+| What it is                                                           | File                                                                                                                            |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| The 1000 Genomes pedigree, which names each sample's parents         | [20130606_g1k_3202_samples_ped_population.txt](https://jbrowse.org/demos/kgp-trio/20130606_g1k_3202_samples_ped_population.txt) |
+| The child's (HG02024) high-coverage reads around _CFHR3_ and _CFHR1_ | [HG02024.chr1_CFHR.cram](https://jbrowse.org/demos/kgp-trio/HG02024.chr1_CFHR.cram)                                             |
+| The mother's (HG02025), same region                                  | [HG02025.chr1_CFHR.cram](https://jbrowse.org/demos/kgp-trio/HG02025.chr1_CFHR.cram)                                             |
+| The father's (HG02026), same region                                  | [HG02026.chr1_CFHR.cram](https://jbrowse.org/demos/kgp-trio/HG02026.chr1_CFHR.cram)                                             |
 
 </details>
 
@@ -209,9 +209,8 @@ the reads show which call is wrong.
 - **Click:** clicking a cell opens the feature details, which list MERR with the
   site's other INFO fields and each sample's genotype.
 
-The reads show which call at a flagged site is wrong. The child has a
-high-coverage CRAM from the 1000 Genomes 30x resequencing. The track reads a
-slice of it around _CFHR3_ and _CFHR1_, cut by
+The child has a high-coverage CRAM from the 1000 Genomes 30x resequencing. The
+track reads a slice of it around _CFHR3_ and _CFHR1_, cut by
 [`build_cnv_trio_1000g_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_cnv_trio_1000g_slices.sh):
 
 ```json addtrack loc=chr1:196,762,950-196,763,030
@@ -300,7 +299,7 @@ merges them into clean blocks. Per child haplotype it:
 
 - merges adjacent segments of the same parental copy into runs
 - drops short interior runs, which are switch errors
-- snaps each remaining crossover to the midpoint of the gap between runs so the
+- snaps each remaining boundary to the midpoint of the gap between runs so the
   blocks abut; a gap too wide to bridge stays blank
 
 The script writes one BED9 line per block, with a `parenthap` label naming one
@@ -355,17 +354,25 @@ already name the four categories:
 }
 ```
 
-## Read crossovers off the painted blocks
+## Find candidate crossovers in the painted blocks
 
 Open the whole of chr1 with the painted track. JBrowse draws each parent's two
 copies as rows, blue for father HG02026 and red for mother HG02025:
 
-<Figure caption="hap-ibd inheritance blocks along chr1, the father's two haplotypes in blue and the mother's in red. Each step from one of a parent's rows to the other is a crossover." src="/img/trio-hapibd-painting.png"/>
+<Figure caption="hap-ibd inheritance blocks along chr1, the father's two haplotypes in blue and the mother's in red. Each step from one of a parent's rows to the other is a candidate crossover." src="/img/trio-hapibd-painting.png"/>
 
 The blue rows together are the child's paternal chromosome. A filled blue row
-marks the father's copy the child inherited there, so each step from one blue
-row to the other is a paternal crossover. Likewise, the red rows are the
+marks the father's copy the child inherited there, so a paternal crossover shows
+as a step from one blue row to the other. Likewise, the red rows are the
 maternal chromosome.
+
+A step is only a candidate. The VCF is statistically phased, and where the
+phasing swaps a parent's two copies the painting steps just as it does at a
+crossover. A parent passes on chr1 with about two to four crossovers, and the
+painting has more steps than that for both parents. hap-ibd's cM-length
+threshold and the converter's merging remove most of the short swaps. One child
+cannot settle the steps that remain; a sibling can, since a phasing swap in the
+parent shows at the same place in both children.
 
 A position with neither row filled is one where hap-ibd found no segment long
 enough to report.
@@ -390,21 +397,20 @@ To line the painted blocks up with the genotypes underneath:
 **Advanced → Edit plot...** in the track menu shows the `rows` edits as text and
 applies them live.
 
-Zoom to a few hundred kb around one boundary, where the block-step is obvious
-and the genotype columns resolve into individual variants. Start with the
-paternal crossover near chr1:29.7 Mb:
+Zoom to a few hundred kb around one boundary, where the genotype columns resolve
+into individual variants, to check that the child's row changes which parental
+row it matches. Start with the paternal candidate near chr1:29.7 Mb:
 
-<Figure caption="A paternal crossover, where the painting steps from Father hap2 to Father hap1. Tinted frames mark the switch in the genotypes." src="/img/trio-crossover-paternal.png"/>
+<Figure caption="A paternal candidate, where the painting steps from Father hap2 to Father hap1. Tinted frames mark the switch in the genotypes." src="/img/trio-crossover-paternal.png"/>
 
 Near chr1:55.8 Mb the child's maternal haplotype steps between the mother's two
 copies:
 
-<Figure caption="A maternal crossover, where the painting steps from Mother hap2 to Mother hap1." src="/img/trio-crossover-maternal.png"/>
+<Figure caption="A maternal candidate, where the painting steps from Mother hap2 to Mother hap1." src="/img/trio-crossover-maternal.png"/>
 
-The 1000 Genomes VCF is statistically phased, so its genotypes switch between
-the two parental copies more often than real crossovers do. hap-ibd drops
-segments shorter than its cM-length threshold, which removes most of those
-switches from the painting, so the finer blocks are approximate.
+Not every boundary lines up this cleanly. The converter merges across short runs
+and gaps, so the genotypes can switch some distance from a painted step, or
+several times around it.
 
 ## Reproduce it end to end
 

@@ -20,9 +20,9 @@ wolfdogs, held-out wolves and other breeds, we:
   (one copy of a chromosome)
 - order the rows with `rows.sort` and key the BED's colors with an identity
   color scale
-- open chr1 with the named animals and the full-cohort track
-- cluster a track of every animal with **Clustering → Cluster rows by
-  similarity...**
+- open chr1 with the named animals
+- load every animal as a second track and cluster it with **Clustering → Cluster
+  rows by similarity...**
 
 ## Prerequisites
 
@@ -126,7 +126,9 @@ build script derives both lists from the sample table's breed and category per
 animal: European gray wolves for the wolf panel, and one dog from every breed
 for the dog panel, minus the targets and both wolfdog breeds. The dog panel has
 to include the breed of each target, or the ordinary haplotypes of that target
-have no close match there.
+have no close match there. The Shiloh Shepherd and the Tamaskan are the only
+sequenced dogs of their breeds, so they have no such stand-in, and some of what
+is painted wolf in them may be dog haplotypes the panel lacks.
 
 Each animal is painted against panels that exclude it:
 
@@ -318,6 +320,24 @@ text and applies edits live.
 order of chr1 wolf fraction from FLARE's summary. For your own animals, omit
 `sort` and cluster the rows, or list the animals in the order you want.
 
+## Read the wolf blocks along chr1
+
+Open the whole of chr1 with the named-animals track:
+
+<Figure caption="FLARE's local ancestry along chr1, two rows per animal: wolf in orange, dog in blue, from most wolf at the top to least. The Saarloos and three of the four Czechoslovakian Wolfdogs carry long wolf blocks; most other breeds carry only short ones." src="/img/dog10k-wolfdog-ancestry.png" />
+
+Each pair of rows is the two chromosome copies of one animal. Orange marks a
+stretch resembling a present-day gray wolf more than a breed dog. Wolf on one
+row and dog on the other is heterozygous, and both orange is homozygous
+wolf-derived.
+
+Two held-out Swedish wolves are painted partly dog. The build script also counts
+alleles nearly fixed in the wolf panel and rare in the dog panel, and those two
+carry more of them than the other held-out wolves, so their dog blocks reflect
+the panel they are matched against.
+
+## Cluster every animal by its blocks
+
 The BED of all the animals loads the same way, with no `sort`. At two rows per
 animal there is no room for labels, so the named-animals track shows the labels
 and this one shows the extent:
@@ -352,17 +372,6 @@ and this one shows the extent:
   ]
 }
 ```
-
-## Read the wolf blocks along chr1
-
-Open the whole of chr1 with the named-animals track and the full-cohort track:
-
-<Figure caption="FLARE's local ancestry along chr1, two rows per animal: wolf in orange, dog in blue, from most wolf at the top to least. The Saarloos and three of the four Czechoslovakian Wolfdogs carry long wolf blocks; most other breeds carry only short ones." src="/img/dog10k-wolfdog-ancestry.png" />
-
-Each pair of rows is the two chromosome copies of one animal. Orange marks a
-stretch resembling a present-day gray wolf more than a breed dog. Wolf on one
-row and dog on the other is heterozygous, and both orange is homozygous
-wolf-derived.
 
 **Clustering → Cluster rows by similarity...** in the track menu orders the rows
 of the full-cohort track by their blocks. Clustering runs over the region in

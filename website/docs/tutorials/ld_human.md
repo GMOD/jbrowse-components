@@ -172,8 +172,11 @@ plink2 --vcf pooled.vcf.gz --double-id --output-chr chrM --pheno fst_pops.txt \
   --fst POP method=wc report-variants vcols=chrom,pos,fst --out fst_site
 
 # 1-based site to bedGraph interval, dropping sites scored nan
+# the last awk keeps one record per position, since bedGraphToBigWig refuses
+# overlapping intervals
 awk 'NR>1 && $4!="nan" {printf "%s\t%d\t%d\t%.5f\n",$1,$2-1,$2,$4}' \
-  fst_site.PANEL.REST.fst.var | sort -k1,1 -k2,2n > fst_site.bedgraph
+  fst_site.PANEL.REST.fst.var | sort -k1,1 -k2,2n |
+  awk '!seen[$2]++' > fst_site.bedgraph
 printf 'chr2\t242193529\n' > hg38.chrom.sizes
 bedGraphToBigWig fst_site.bedgraph hg38.chrom.sizes fst.bw
 ```
@@ -297,8 +300,9 @@ the gene track, NCBI's curated RefSeq models as UCSC serves them:
 }
 ```
 
-The second is deCODE's recombination rate, counted off crossovers in sequenced
-families:
+The second is
+[deCODE's recombination rate](https://doi.org/10.1126/science.aau1043), counted
+off crossovers in sequenced families:
 
 ```json addtrack
 {
@@ -337,10 +341,7 @@ The pooled triangle is a second `LDTrack` over the table PLINK wrote for
 Open the region the slice covers with the gene, Fst and deCODE tracks and both
 triangles:
 
-<Figure src="/img/ld/lct_sweep_two_scales.png" caption="Fst between Europeans and everyone else peaks at LCT (top). There, the European haplotypes form one long LD block (bottom triangle), which pooling all the populations breaks up (the triangle above it). Both triangles hold the same variants." links="Wide scan=ld/lct_fst_scan,The two triangles=ld/lct_pooled_vs_panel"/>
-
-The [deCODE map](https://doi.org/10.1126/science.aau1043) is built from
-crossovers counted in sequenced families.
+<Figure src="/img/ld/lct_sweep_two_scales.png" caption="Fst between Europeans and everyone else peaks at LCT (top). There, the European haplotypes form one long LD block (bottom triangle), which pooling all the populations breaks up (the triangle above it). Each triangle draws the variants common in its own samples." links="Wide scan=ld/lct_fst_scan,The two triangles=ld/lct_pooled_vs_panel"/>
 
 ## Cluster LCT haplotypes by genotype {#clustering-lct-haplotypes-by-genotype}
 
@@ -379,8 +380,8 @@ bcftools view -S sub.samples --force-samples -Oz -o lct_1kg38_chr2_6pop.vcf.gz p
 ```
 
 The lactase-persistence variant, `rs4988235`, falls below the matrix's frequency
-floor, so the figure marks it with UCSC's ClinVar track, filtered to that
-record:
+floor, so the figure marks it with UCSC's ClinVar track, filtered to the records
+whose phenotype is lactase persistence:
 
 ```json addtrack
 {
@@ -507,9 +508,9 @@ config. It:
   everyone else
 - cuts a region wide enough to reach past both edges of the block, and prints
   mean r² against `rs4988235` along it, so the block's ends show in the data
-- cuts the European panel out of that same slice, so the pooled and panel
-  triangles hold the same variants and differ only in their samples
-- correlates each cohort's common variants with PLINK, and scores Fst per
+- cuts the European panel out of that same slice, so both triangles cover the
+  same region
+- correlates the variants common in each cohort with PLINK, and scores Fst per
   variant between the panel and the rest
 
 ```bash

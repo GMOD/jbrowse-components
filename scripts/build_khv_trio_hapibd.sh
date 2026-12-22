@@ -43,7 +43,8 @@ mkdir -p "$OUTDIR"
 cd "$OUTDIR"
 
 # ── Pinned inputs ───────────────────────────────────────────────────────────
-VCF_URL="https://hgdownload.soe.ucsc.edu/gbdb/hg38/1000Genomes/trio/HG02024_VN049_KHV/HG02024_VN049_KHVTrio.chr1.vcf.gz"
+# our copy of UCSC's gbdb/hg38/1000Genomes/trio/HG02024_VN049_KHV file
+VCF_URL="https://jbrowse.org/demos/kgp-trio/HG02024_VN049_KHVTrio.chr1.vcf.gz"
 HAPIBD_JAR="https://faculty.washington.edu/browning/hap-ibd.jar"
 MAPZIP="https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh38.map.zip"
 # GRCh38 sequence whose refnames are 1..22 (no "chr"), matching the trio VCF.

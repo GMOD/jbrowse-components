@@ -25,8 +25,8 @@ statistics, packed into bigWigs, we:
 - add Tajima's D, π and called-variant tracks at _Cyp6g1_ and highlight the
   sweep
 - open all six arms with the inversion's extent over Fst
-- stack π for each arrangement in a multi-wiggle track, then color a log2 ratio
-  track with a threshold scale
+- compare π between the arrangements in a log2 ratio track, colored with a
+  threshold scale
 - facet a one-record inversion VCF into karyotype sections from a sample sheet
 
 ## Prerequisites
@@ -43,14 +43,14 @@ statistics, packed into bigWigs, we:
 - [`bedGraphToBigWig`](https://hgdownload.soe.ucsc.edu/admin/exe/), to pack a
   bedGraph into a bigWig
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,bcftools,htslib,vcftools,node,jbrowse-cli,bedGraphToBigWig -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib,vcftools,node,jbrowse-cli,bedGraphToBigWig -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install samtools bcftools tabix vcftools nodejs
+sudo apt install bcftools tabix vcftools nodejs
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge samtools bcftools htslib vcftools \
-  nodejs ucsc-bedgraphtobigwig
+conda install -c bioconda -c conda-forge bcftools htslib vcftools nodejs \
+  ucsc-bedgraphtobigwig
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
@@ -59,7 +59,7 @@ chmod +x ~/.local/bin/bedGraphToBigWig
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,bcftools,htslib,vcftools,node,jbrowse-cli,bedGraphToBigWig -->
+<!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,vcftools,node,jbrowse-cli,bedGraphToBigWig -->
 
 ## The data
 
@@ -302,36 +302,7 @@ published extent of the inversion with one inline feature:
 }
 ```
 
-Fst and π are on different scales, so each gets a track and a y-axis. A
-[multi-wiggle](/docs/config_guides/quantitative_track) track shares one axis
-across rows, which suits one statistic across groups, so the π bigWig of each
-arrangement loads as one row of a single track:
-
-```json addtrack
-{
-  "type": "MultiQuantitativeTrack",
-  "trackId": "pi_by_arrangement",
-  "name": "π by In(2L)t arrangement",
-  "assemblyNames": ["dm6"],
-  "adapter": {
-    "type": "MultiWiggleAdapter",
-    "subadapters": [
-      {
-        "type": "BigWigAdapter",
-        "source": "π In(2L)t",
-        "uri": "https://jbrowse.org/demos/popgen/pi_INV.bw"
-      },
-      {
-        "type": "BigWigAdapter",
-        "source": "π standard",
-        "uri": "https://jbrowse.org/demos/popgen/pi_STD.bw"
-      }
-    ]
-  }
-}
-```
-
-To compare the arrangements directly, pool into 250 kb bins and take log2 of
+To compare π between the arrangements, pool it into 250 kb bins and take log2 of
 inverted over standard, a track that sits at zero where the arrangements have
 equal diversity. An `awk` step writes it from the two π bedGraphs:
 
@@ -393,7 +364,7 @@ scales included, as text and applies edits live.
 
 Open `chr2L` alone, with the π ratio track under Fst:
 
-<Figure src="/img/popgen/in2lt_pi_ratio.png" caption="Fst between In(2L)t and standard lines is high on 2L over the inversion and low on every other arm (top; the pale tops are each pixel's highest window). Inside the inversion the inverted lines carry less diversity: the π ratio falls below zero (orange)." links="Six arms=popgen/fst_in2lt_2L"/>
+<Figure src="/img/popgen/in2lt_pi_ratio.png" caption="Fst between In(2L)t and standard lines is high on 2L over the inversion and low on every other arm (top; the pale tops are each pixel's highest window). Inside the inversion the inverted lines carry less diversity: the π ratio is below zero (orange) in most bins." links="Six arms=popgen/fst_in2lt_2L"/>
 
 ### Genotype the inversion in each line
 
@@ -436,9 +407,12 @@ bar:
 }
 ```
 
+Open `chr2L` with the genotypes under the Fst track:
+
+<Figure src="/img/popgen/in2lt_inversion.png" caption="Fst across the six arms (top), and over chr2L with one row per line below it (bottom). The In(2L)t section's rows are filled over the inversion." links="Six arms=popgen/fst_in2lt_2L"/>
+
 With a sample sheet of your own, name any of its columns in `facet` to split the
-rows by it. [Grouping and ordering](/docs/config_guides/grouping_and_ordering)
-shows this track under the Fst scan.
+rows by it.
 
 ## Reproduce it end to end
 

@@ -52,9 +52,10 @@ Ag1000G phase 2 AR1
 ([Anopheles gambiae 1000 Genomes Consortium 2020](https://doi.org/10.1101/gr.262790.120)).
 
 You don't need these files to follow the page: the track configs below read the
-hosted results. The [build script](#reproduce-it-end-to-end) fetches them to
-rebuild those results. The PLINK steps take your own VCF in place of the Ag1000G
-slice.
+hosted results. The [build script](#reproduce-it-end-to-end) starts from small
+extracts of the haplotypes, hosted on jbrowse.org, and with `FROM_RELEASE=1`
+rebuilds the extracts from the files below. The PLINK steps take your own VCF in
+place of the Ag1000G slice.
 
 | What it is                                                                                                                                                                          | File                                                                                                           |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -125,8 +126,8 @@ JBrowse draws LD from a precomputed table: PLINK correlates the variants and
 [`PlinkLDTabixAdapter`](/docs/config/plinkldtabixadapter) reads its output.
 PLINK reads a binary fileset, so we first convert the common variants' phased
 VCF with `--double-id`, which sets each family id to the sample id. The build
-script writes `common.vcf` from the SHAPEIT haplotypes, keeping the common
-variants:
+script writes `common.vcf` from the SHAPEIT haplotypes when run with
+`FROM_RELEASE=1`, and otherwise downloads the converted fileset:
 
 <!-- from: scripts/build_ag1000g_ld.sh -->
 
@@ -307,7 +308,7 @@ two features sit inline in the config:
 Open `chr2L` with that track on top and the r² track of each population over the
 karyotype track of the same population.
 
-<Figure src="/img/ld/anopheles_2la.png" caption="Arm 2L in two populations. In Cameroon, where both arrangements of the 2La inversion are common, LD spans the inversion; in Gabon, where almost every mosquito carries the standard arrangement, it does not. The corner at the left is LD near Vgsc, in both."/>
+<Figure src="/img/ld/anopheles_2la.png" caption="Arm 2L in two populations. In Cameroon, where both arrangements of the 2La inversion are common, LD spans the inversion; in Gabon, where almost every mosquito has two standard copies, it does not. The corner at the left is LD near Vgsc, in both."/>
 
 ## Reproduce it end to end
 
@@ -329,6 +330,8 @@ each choice it makes from there:
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_ag1000g_ld.sh
 bash build_ag1000g_ld.sh              # writes ./ag1000g_ld_build/jbrowse2
+# or start from the release's haplotypes, a 470 MB download
+# FROM_RELEASE=1 bash build_ag1000g_ld.sh
 npx --yes serve ag1000g_ld_build/jbrowse2
 ```
 

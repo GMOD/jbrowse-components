@@ -182,7 +182,7 @@ else
   jb() { npx -y @jbrowse/cli@next "$@"; }
 fi
 [ -f "$APP/index.html" ] || jb create "$APP" --branch main
-cp fst_In2Lt.bw pi_all.bw pi_INV.bw pi_STD.bw pi_ratio_In2Lt.bw tajimad_all.bw sites_all.bw \
+cp fst_In2Lt.bw pi_all.bw pi_ratio_In2Lt.bw tajimad_all.bw sites_all.bw \
    dgrp_In2Lt_sv.vcf.gz dgrp_In2Lt_sv.vcf.gz.csi dgrp_In2Lt_samples.tsv "$APP"/
 
 # ── config.json: dm6 from UCSC + the scan tracks ─────────────────────────────
@@ -234,20 +234,6 @@ cat > "$APP"/config.json <<'JSON'
       "assemblyNames": ["dm6"],
       "category": ["DGRP scans"],
       "adapter": { "type": "BigWigAdapter", "uri": "fst_In2Lt.bw" }
-    },
-    {
-      "type": "MultiQuantitativeTrack",
-      "trackId": "pi_by_arrangement",
-      "name": "π by In(2L)t arrangement",
-      "assemblyNames": ["dm6"],
-      "category": ["DGRP scans"],
-      "adapter": {
-        "type": "MultiWiggleAdapter",
-        "subadapters": [
-          { "type": "BigWigAdapter", "source": "π inverted", "uri": "pi_INV.bw" },
-          { "type": "BigWigAdapter", "source": "π standard", "uri": "pi_STD.bw" }
-        ]
-      }
     },
     {
       "type": "QuantitativeTrack",
@@ -328,7 +314,7 @@ cat > "$APP"/config.json <<'JSON'
         "tracks": [
           "dm6_ncbiRefSeq",
           "fst_in2lt",
-          "pi_by_arrangement",
+          "pi_ratio_in2lt",
           "dgrp_In2Lt_sv"
         ]
       }
