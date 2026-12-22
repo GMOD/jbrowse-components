@@ -1,6 +1,6 @@
 ---
-title: Synteny by ancestral linkage group (sponge, comb jelly, jellyfish)
-sidebar_label: Synteny (ancestral linkage groups)
+title: Synteny from an odp table (sponge, comb jelly, jellyfish)
+sidebar_label: Synteny (odp linkage groups)
 description:
   Load the ortholog tables odp colors by ancestral linkage group, sort each
   genome's chromosomes against the other's, and follow the groups across animal
@@ -11,18 +11,13 @@ tutorial_subcategory: Ortholog tables
 ---
 
 Certain sets of genes have stayed on the same chromosome together since before
-animals existed; they are called ancestral linkage groups.
-[odp](https://github.com/conchoecia/odp) writes, for every pair of genomes it
-compares, a table of their orthologs with the set each one belongs to and a
-color for it. A sponge has each set on one chromosome, and a comb jelly has each
-spread over several. We:
+animals existed; they are called ancestral linkage groups. The program
+[odp](https://github.com/conchoecia/odp) pairs the genes of two genomes and
+writes the group each pair belongs to. We load its tables for six animals, and
+compare a jellyfish and a sponge, which each have a group on one chromosome,
+with the comb jellies, which have the groups mixed.
 
-- load the jellyfish-sponge table as a synteny track, each ortholog colored by
-  its set
-- open it as a dotplot, with one genome's chromosomes sorted by where their
-  orthologs sit on the other
-- narrow the dotplot to three chromosomes of each genome, around RES10 and EMU23
-- stack the genomes in a linear synteny view, with ribbons colored by set
+<Figure caption="Six animal genomes, ribbons colored by linkage group. Most groups run as one bundle from the jellyfish down, and each comb jelly chromosome mixes many." src="/img/linkage_groups/alg_stack.png" />
 
 ## Prerequisites
 
@@ -330,7 +325,7 @@ orthologs that have a group, so the legend names only the four drawn:
 }
 ```
 
-<Figure caption="Three jellyfish chromosomes against three sponge chromosomes. Jellyfish RES10 carries J1 and Qa, which sit on two separate sponge chromosomes; sponge EMU23 carries J2 and K, which sit on two separate jellyfish chromosomes." src="/img/linkage_groups/alg_fusions.png" />
+<Figure caption="Three jellyfish chromosomes against three sponge chromosomes. Each fused chromosome pairs with two in the other animal." src="/img/linkage_groups/alg_fusions.png" />
 
 ## Stack the genomes, ribbons colored by linkage group
 
@@ -413,7 +408,10 @@ Each setting in the session has a menu route except `render` and the
 }
 ```
 
-<Figure caption="The genomes in the paper's order, ribbons colored by linkage group, solid on significantly paired chromosomes. From the jellyfish down through amphioxus and both sponges, each group runs as one solid bundle between single chromosomes; in the two comb jellies every chromosome carries a mix of groups." src="/img/linkage_groups/alg_stack.png" />
+The session draws the figure at the top of the page. From the jellyfish down
+through amphioxus and both sponges, each group runs as one solid bundle between
+single chromosomes, and in the two comb jellies every chromosome has a mix of
+groups.
 
 ## Reproduce it end to end
 

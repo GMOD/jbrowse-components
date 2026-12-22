@@ -135,7 +135,7 @@ export default defineConfig({
     '/docs/tutorials/protein_variants_tp53/': `${BASE}/docs/tutorials/protein_variants_kras/`,
     '/docs/tutorials/protein_variants_braf/': `${BASE}/docs/tutorials/protein_variants_kras/`,
     '/docs/tutorials/protein_variants_seedless_grape/': `${BASE}/docs/tutorials/genomes_proteins/`,
-    '/docs/tutorials/ecoli_orthologs_synteny/': `${BASE}/docs/tutorials/primate_orthologs_synteny/`,
+    '/docs/tutorials/ecoli_orthologs_synteny/': `${BASE}/docs/tutorials/primate_orthologs_synteny/#e-coli`,
     '/docs/tutorials/t2t_apes_cactus_synteny/': `${BASE}/docs/tutorials/hg38_vertebrates_synteny/#stack-each-genome-against-its-neighbour`,
     '/docs/tutorials/multiway_synteny_grape_peach_cacao/': `${BASE}/docs/tutorials/mcscan_synteny_grape_peach/#join-three-genomes-into-one-table`,
     '/docs/tutorials/selection_pressure/': `${BASE}/docs/tutorials/homoeolog_synteny/#dn-and-ds`,

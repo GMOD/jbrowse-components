@@ -5,7 +5,6 @@
 # A higher count is a regression: a reader on their own instance cannot get a
 # picture whose tracks the page never sets up. Give the track a fence, or name
 # the menu label that adds it.
-tutorials/agent_synteny.md 2
 tutorials/bisulfite.md 1
 tutorials/genomes_synteny.md 6
 tutorials/hg002_haplotypes.md 1

@@ -1298,47 +1298,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ],
   },
 
-  // A lane follows one contig, so only a synteny view draws both chimp halves.
-  {
-    mode: 'url',
-    name: 'multiway_synteny/primate_chr2_fusion',
-    url: sessionSpec(
-      'https://jbrowse.org/demos/primate_orthologs/config.json',
-      {
-        views: [
-          {
-            type: 'LinearSyntenyView',
-            views: [
-              { assembly: 'hg38', loc: 'chr2', hideNoTracksActive: true },
-              {
-                assembly: 'GCF_028858775.2',
-                regions: ['chr12', 'chr13'],
-                hideNoTracksActive: true,
-              },
-            ],
-            tracks: [['primate_orthologs']],
-            encoding: { color: 'target', opacity: 1 },
-            autoDiagonalize: true,
-            levelHeights: [300],
-          },
-        ],
-      },
-    ),
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 120000,
-    viewportHeight: 600,
-    annotations: [
-      {
-        type: 'text',
-        text: 'fusion site',
-        leader: true,
-        anchor: { view: [0, 0], loc: 'chr2:113,600,000', fracY: 1 },
-        dx: 0,
-        dy: 110,
-      },
-    ],
-  },
-
   // No highlight on the O-antigen cluster: a K-12 highlight spans every lane,
   // and a lane on its own coordinates puts gndA under it.
   {
@@ -2444,50 +2403,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
         },
         dx: 260,
         dy: -10,
-      },
-    ],
-  },
-
-  {
-    mode: 'url',
-    name: 'genomes_synteny/human_17q21_haplotypes',
-    // H9 hap2, the H2 inversion carrier, sits next to hg38, then hap1
-    url: hostedStarSession(
-      'hg38',
-      'chr17:45,300,000-46,800,000',
-      [
-        'GCA_054883265.1',
-        'GCA_054883195.1',
-        'GCA_018852615.2',
-        'GCA_018506965.1',
-        'hs1',
-      ],
-      {
-        ribbons: { encoding: { color: 'strand' } },
-        labels: { name: { show: false } },
-        laneTracks: [],
-        height: 6 * 60,
-      },
-    ),
-    readySelector: displaySettled('multiway-synteny-display'),
-    readyTimeout: 240000,
-    viewportWidth: 1300,
-    viewportHeight: 725,
-    liveLabel: 'Open the five haplotypes at 17q21.31',
-    annotations: [
-      {
-        type: 'text',
-        text: 'Inverted in H9 hap2',
-        leader: true,
-        fontSize: 16,
-        // the band between hg38 and H9 hap2, the first lane
-        anchor: {
-          trackId: 'hg38_liftOver_multiway',
-          loc: 'chr17:46,050,000',
-          fracY: 0.2,
-        },
-        dx: 230,
-        dy: 30,
       },
     ],
   },

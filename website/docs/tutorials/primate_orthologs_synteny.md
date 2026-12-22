@@ -1,6 +1,6 @@
 ---
-title: Synteny from gene symbols (primates and E. coli)
-sidebar_label: Synteny (gene-symbol lanes)
+title: Synteny from gene symbols in RefSeq annotations (primates, E. coli)
+sidebar_label: Synteny (gene symbols)
 description:
   Stack the great apes, a gibbon and a macaque under a human locus by joining
   their RefSeq annotations on the gene symbol, then run the same join over E.
@@ -10,19 +10,14 @@ tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Ortholog tables
 ---
 
-We look at one human locus across the other primates at once. NCBI gives an
-orthologous gene the same symbol in every species it annotates, so an ortholog
-table is a join on the gene name over each genome's GFF3. Bacterial annotations
-name fewer genes and rename more of them, so the last section runs the join on
-E. coli annotations to see how it handles them. We:
+NCBI gives an orthologous gene the same symbol in every species it annotates, so
+the gene names in two annotations already pair the genomes, with no alignment.
+We join eight primate annotations that way and look at the neighbourhood of
+_TP53_ in all of them at once. Bacterial annotations name fewer genes and rename
+more, so the last section runs the same join on 44 _E. coli_ and _Shigella_
+genomes.
 
-- build the join, and set up each lane's assembly from its hub
-- load the table as a multi-genome ortholog track, each primate a lane under the
-  human view in the coordinates of that primate's genome
-- read the _TP53_ neighbourhood and a 17q window across the lanes
-- read human chromosome 2 against the ape chromosomes it fused from
-- rebuild the join over E. coli annotations, with lanes built from chromosome
-  lengths, and read the O-antigen cluster
+<Figure caption="The TP53 neighbourhood on human chr17 over seven other primates. A ribbon joins genes with the same symbol, blue where two lanes run opposite ways." src="/img/multiway_synteny/primate_tp53_lanes.png" />
 
 ## Prerequisites
 
@@ -292,34 +287,22 @@ in orientation. The session below opens the _TP53_ neighbourhood:
 }
 ```
 
-<Figure caption="TP53 on human chr17 over the other primates' lanes, ribbons red where two lanes agree in orientation and blue where they disagree. The siamang lane is drawn opposite, so its blue ribbons still run straight." src="/img/multiway_synteny/primate_tp53_lanes.png" />
+The session draws the figure at the top of the page. The siamang lane is drawn
+opposite, so its blue ribbons still run straight.
 
 Where a genome has the window's genes on two contigs, the track shows the contig
 with more of them in its lane and names the other in the lane header, and **Show
 ⟨contig⟩ in this lane** on the header menu switches the lane to that other
 contig.
 
-Navigate to `chr17:34,000,000-38,000,000` on 17q, where a block reversed against
-its neighbors takes the other strand color.
+Navigate to `chr17:34,000,000-38,000,000` on 17q. In a band that is blue from
+end to end, the two lanes run opposite ways across the whole window. A block
+colored unlike the rest of its band is inverted against it, and a paler ribbon
+skips a lane that lacks its gene:
 
-<Figure caption="17q over the other primates' lanes, ribbons colored by strand. In a band blue end to end, the two lanes run opposite ways across this window. The AATF–HNF1B block takes the other color going into the orangutans, out of them, and again into rhesus: both orangutans and rhesus carry it reversed. A paler ribbon skips a lane that lacks its gene." src="/img/multiway_synteny/primate_chr17_inversions.png" />
+<Figure caption="17q over the other primates, ribbons colored by strand. The AATF to HNF1B block changes color against its neighbours at the orangutans and at rhesus." src="/img/multiway_synteny/primate_chr17_inversions.png" />
 
-## Read human chromosome 2 against chimpanzee
-
-To compare human chromosome 2 with the chimpanzee chromosomes that hold its
-halves:
-
-- Open human over chimpanzee from **Add → Linear synteny view**, with
-  `primate_orthologs` between them
-- Navigate the human row to `chr2` and the chimpanzee row to `chr12[rev] chr13`,
-  the two chromosomes that hold its halves; `[rev]` flips chr12, which runs
-  opposite to human chr2
-- Pick **Target sequence** in the palette button menu, which colors each ribbon
-  by the chimpanzee chromosome it maps to
-
-<Figure caption="Human chr2 over chimpanzee chr12 and chr13, ribbons colored by chimpanzee chromosome. Left of the fusion site, near 114 Mb, human chr2 matches chimpanzee chr12 (red); right of it, chr13 (blue)." src="/img/multiway_synteny/primate_chr2_fusion.png" />
-
-## Rebuild the join over E. coli annotations
+## Rebuild the join over E. coli annotations {#e-coli}
 
 Genes NCBI left unnamed, the `LOC` genes above, are common in a bacterial
 annotation: RefSeq's Prokaryotic Genome Annotation Pipeline (PGAP) writes a

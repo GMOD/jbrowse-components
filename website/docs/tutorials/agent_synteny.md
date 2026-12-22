@@ -8,15 +8,12 @@ guide_category: Tutorials
 tutorial_category: Automation
 ---
 
-An AI agent, given four requests in plain words, aligns two species of the
-_Drosophila simulans_ complex and inspects the result in JBrowse Desktop. We
-type the requests one at a time and ask the agent to:
+An AI agent can run the aligner, load the result into JBrowse Desktop and look
+for what you ask about. We give one four requests in plain words, on two fruit
+fly species of the _Drosophila simulans_ complex: align the two genomes, plot
+them, find where they run in opposite directions, and open what it found.
 
-- align the two genomes with minimap2 and open them side by side, genes and all
-- add a dotplot of the pair, restricted to the chromosome arms
-- count alignment blocks by strand, to find where the two genomes run in
-  opposite directions
-- navigate the view to what it found
+<Figure caption="A stretch of the X chromosome that the agent found and opened. It is reversed in D. mauritiana (blue), between forward blocks (red)." src="/img/agent_synteny/inversion_x.png" />
 
 ## Prerequisites
 
@@ -121,8 +118,6 @@ comes first and the target second, the order of the PAF columns. In the other
 order JBrowse matches none of the chromosome names to an assembly, so the
 synteny band is empty.
 
-<Figure caption="chr3R on both genomes, RefSeq genes on each row, and one forward alignment (red) filling the band between them. The large gene sits at matching positions with matching exons on both; each annotation numbers its genes separately, so it is LOC6728701 on simulans and LOC117143226 on mauritiana." src="/img/agent_synteny/comparison_built.png" />
-
 ## Ask for a dotplot restricted to the chromosome arms
 
 ```text
@@ -157,6 +152,9 @@ few pixels, and asked without "from the alignment file" the agent describes the
 dotplot instead. The request asks for numbers from the PAF: aligned bases per
 arm, split by strand, at mapping quality (MAPQ) 30 or better:
 
+<details>
+<summary>The command the agent wrote</summary>
+
 ```bash
 awk -F'\t' '
 BEGIN {
@@ -176,6 +174,8 @@ END {
     printf "%-3s %6.2f Mb aligned, %5.2f%% reverse\n", k, aligned[k]/1e6, 100*reverse[k]/aligned[k]
 }' sim_vs_mau.paf | sort
 ```
+
+</details>
 
 Asked for per-arm reverse-strand totals, the agent reports them. Asked to group
 the reverse-strand blocks of 5 kb or more, cutting a group wherever half a
@@ -199,12 +199,11 @@ Close the gene tracks and take the synteny view to the 2R region.
 The agent opens the simulans row at `chr2R:1-1,800,000` and the mauritiana row
 at `chr2R:1,600,000-3,700,000`.
 
-<Figure caption="The 2R region, the alignment alone. The first 1.8 Mb of simulans 2R lies reversed in mauritiana, so its ribbons (blue) cross in an X; the red ribbons crossing them are forward blocks from further along simulans 2R, which sit before it in mauritiana." src="/img/agent_synteny/inversion_2r.png" />
+<Figure caption="The start of 2R. The blue ribbons are reversed in mauritiana, and the red ones crossing them are forward blocks from further along simulans 2R." src="/img/agent_synteny/inversion_2r.png" />
 
 Then ask for the first X region, `chrX:8,100,000-8,950,000` over
-`chrX:8,330,000-9,180,000`, where the reverse blocks are fewer and longer:
-
-<Figure caption="The X region, the alignment alone. About 450 kb of simulans X lies reversed in mauritiana (blue), between forward blocks (red) on either side." src="/img/agent_synteny/inversion_x.png" />
+`chrX:8,330,000-9,180,000`, which is the figure at the top of the page. About
+450 kb of simulans X lies reversed in mauritiana there.
 
 ## Reproduce it end to end
 

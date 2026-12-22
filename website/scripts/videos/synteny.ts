@@ -459,7 +459,7 @@ export const syntenyVideos: VideoSpec[] = [
     // of its length in: `hg002_haplotypes_import_form` measures the Manual panel
     // with both boxes open at 561. The launched plot is what puts this at 768
     // rather than 562 -- a dotplot's height is fixed at 600 and the frame around
-    // it measured 767 (`hg002_haplotypes_wholegenome`), so the last state is the
+    // it measured 767, so the last state is the
     // taller of the two and one frame has to serve both. The blank under the
     // form early on is the plot's room. Even, per the encode.
     viewportHeight: 768,
@@ -701,9 +701,8 @@ export const syntenyVideos: VideoSpec[] = [
     url: unorderedDotplot,
     // 768, which is what the hg002 dotplot tour above is framed at and for the
     // same arithmetic: a dotplot's height is fixed (defaultHeight 600, and a
-    // session spec cannot set it), so the app frame around it does not grow, and
-    // `hg002_haplotypes_wholegenome` measured that frame at 767 off its own
-    // below-the-fold report. Even, per the encode. Nothing here is taller: both
+    // session spec cannot set it), so the app frame around it does not grow past
+    // the 767 it measured. Even, per the encode. Nothing here is taller: both
     // overlays are overlays -- the ⋮ menu drops five rows below a button near
     // the top, and the dialog is a centred box of a paragraph, a progress bar
     // and two buttons.

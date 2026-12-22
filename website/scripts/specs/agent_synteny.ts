@@ -52,42 +52,6 @@ const SYNTENY_FRAME = {
 } as const
 
 export const agentSyntenySpecs: ScreenshotSpec[] = [
-  {
-    mode: 'url',
-    name: 'agent_synteny/comparison_built',
-    url: sessionSpec(FLY_CONFIG, {
-      views: [
-        flySynteny(
-          'chr3R:16,090,000-16,120,000',
-          'chr3R:16,826,000-16,856,000',
-          // the caption decodes the one color; the key sat on the band
-          { genes: true, levelHeights: [140], legend: { show: false } },
-        ),
-      ],
-    }),
-    ...SYNTENY_FRAME,
-    viewportHeight: 604,
-    // Each RefSeq annotation numbers its own genes, so the one gene is
-    // LOC6728701 on simulans and LOC117143226 on mauritiana.
-    annotations: [
-      {
-        type: 'text',
-        text: 'Same gene, another RefSeq ID',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          view: [0, 1],
-          trackId: MAU_GENES,
-          loc: 'chr3R:16,838,000',
-          fracY: 0.25,
-        },
-        // up into the alignment band, which is one flat color here
-        dx: 0,
-        dy: -120,
-      },
-    ],
-  },
-
   // Unrestricted to the arms, unplaced scaffolds break the diagonal apart.
   {
     mode: 'url',

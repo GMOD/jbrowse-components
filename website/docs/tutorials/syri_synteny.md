@@ -1,5 +1,5 @@
 ---
-title: Synteny from SyRI rearrangement calls (Arabidopsis)
+title: Synteny from SyRI output (Arabidopsis accessions)
 sidebar_label: Synteny (SyRI rearrangement types)
 description:
   Load the SyRI classification of the differences between assembled genomes, so
@@ -11,21 +11,14 @@ tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Whole-genome alignments
 ---
 
-The Columbia and Landsberg accessions of _Arabidopsis thaliana_ differ by an
-inversion of more than a megabase on the short arm of chromosome 4, first seen
-under the microscope and later confirmed by assembling Landsberg.
-[SyRI](https://github.com/schneebergerlab/syri) sorts a whole-genome alignment
-into syntenic, inverted, translocated and duplicated regions. We find the
-inversion again with it, then compare the other accessions. We:
+SyRI sorts the differences between two assembled genomes into types: inverted,
+translocated and duplicated regions, beside the ones that kept their order. The
+Columbia and Landsberg accessions of _Arabidopsis thaliana_ differ by an
+inversion of more than a megabase on chromosome 4, first seen under the
+microscope. We find it again with SyRI, then compare four more accessions to see
+which genome has it.
 
-- run SyRI on each aligned pair of accessions, and turn its output into a
-  JBrowse config with [syri2jbrowse](https://github.com/cmdcolin/syri2jbrowse)
-- color the ribbons by SyRI type in a linear synteny view of two accessions
-- stack the accessions in one linear synteny view, as
-  [plotsr](https://github.com/schneebergerlab/plotsr) does
-- draw the accessions as lanes under Columbia, beside a row of SyRI regions per
-  accession
-- scale up to the 1001 Genomes Plus accessions on the Arabidopsis pangenome page
+<Figure caption="Chromosome 4 in Col-0 above and Ler below, SyRI regions colored by type. The crossed ribbon is the inversion." src="/img/syri/col_ler_chr4.png" />
 
 ## Prerequisites
 
@@ -258,12 +251,10 @@ Open the first 6 Mb of chromosome 4 in both accessions and pick **syri** under
 }
 ```
 
-The grey marks along the edges of the band are regions whose other end is out of
-view, labelled with the chromosome it is on where there is room. `INVTR` and
-`INVDP` take the `TRANS` and `DUP` colors, as in plotsr, and types that share a
-color share a legend row.
-
-<Figure caption="Chromosome 4 in Col-0 above and Ler below, SyRI regions colored by type. The crossed ribbon is the inversion." src="/img/syri/col_ler_chr4.png" />
+The session draws the figure at the top of the page. The grey marks along the
+edges of the band are regions whose other end is out of view, labelled with the
+chromosome it is on where there is room. `INVTR` and `INVDP` take the `TRANS`
+and `DUP` colors, as in plotsr, and types that share a color share a legend row.
 
 ## Stack the accessions, one SyRI run per band
 
@@ -309,7 +300,7 @@ as the long ribbons:
 }
 ```
 
-<Figure caption="Arabidopsis accessions stacked, each band the SyRI comparison of the two genomes it joins, inversions orange. The crossed ribbon on Chr3 between Kyo and Sha is an inversion Sha carries; the one on Chr4 in the top band is Col-0's." src="/img/syri/six_accessions.png" />
+<Figure caption="Six Arabidopsis accessions stacked, each band the SyRI comparison of the two genomes it joins. Inversions are orange." src="/img/syri/six_accessions.png" />
 
 ## Draw every accession as a lane under Columbia {#every-accession-in-columbia-coordinates}
 
@@ -347,7 +338,10 @@ Col-0 at `Chr4:1-6,000,000` and turn on **SyRI regions on Col-0, by genome** and
 JBrowse places each lane by that accession's run against Col-0, and draws the
 band between two lanes from the run between those two accessions.
 
-<Figure caption="Col-0 chromosome 4 with a row of SyRI regions per accession above and the accessions as lanes below: inversions orange, translocations green, duplications blue. Every row is orange over the same stretch, so Col-0 is the accession carrying the inversion." src="/img/syri/col0_lanes.png" />
+<Figure caption="Col-0 chromosome 4, with a row of SyRI regions per accession above and the accessions as lanes below. Every row is orange (inverted) over the same stretch." src="/img/syri/col0_lanes.png" />
+
+Every accession is inverted against Col-0 over that stretch, so Col-0 is the one
+with the inversion.
 
 ## Scale up to the 1001 Genomes Plus accessions
 
@@ -359,7 +353,7 @@ over the chromosome 4 inversion. They are the **SyRI regions on TAIR10, one row
 per accession** track of the hosted
 [Arabidopsis pangenome config](https://jbrowse.org/demos/arabidopsis_pangenome/config.json):
 
-<Figure caption="TAIR10 chromosome 4 with a row of SyRI regions per 1001 Genomes Plus accession, inversions orange. TAIR10 is Col-0, so almost every row is orange over the Col-0 inversion." src="/img/syri/tair10_1001g.png" />
+<Figure caption="TAIR10 (Col-0) chromosome 4 with a row of SyRI regions per 1001 Genomes Plus accession. Almost every row is orange over the inversion." src="/img/syri/tair10_1001g.png" />
 
 ## Reproduce it end to end
 

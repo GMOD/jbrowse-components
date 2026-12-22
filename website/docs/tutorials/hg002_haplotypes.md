@@ -1,5 +1,5 @@
 ---
-title: Comparing one genome's two haplotypes (T2T-HG002)
+title: Synteny between two haplotypes of one genome (T2T-HG002)
 sidebar_label: Synteny (haplotypes, T2T-HG002)
 description:
   Load T2T-HG002 v1.2 and the Q100 project's own chain between the haplotypes,
@@ -11,15 +11,12 @@ tutorial_subcategory: Whole-genome alignments
 ---
 
 A person has two copies of each chromosome, one from each parent, and a complete
-diploid assembly lets us lay them against each other. We use T2T-HG002 v1.2, the
-Q100 project's telomere-to-telomere assembly of the HG002 reference individual,
-and:
+diploid assembly has both, so we can lay one against the other. We use
+T2T-HG002, the telomere-to-telomere assembly of a reference individual, plot the
+mother's copy of the genome against the father's, and open a stretch of
+chromosome 8 that is inverted between them.
 
-- load the diploid assembly, and the chain between the haplotypes as a synteny
-  track
-- open a dotplot of the mother's copy of every chromosome against the father's
-- open the 8p23.1 inversion in a linear synteny view, with **Follow** keeping
-  the two haplotypes in register
+<Figure caption="Chromosome 8 of HG002, maternal over paternal, colored by strand. The inverted block is blue, and its genes run in the opposite order on the two copies." src="/img/hg002_haplotypes_8p23_inversion.png" />
 
 ## Prerequisites
 
@@ -49,9 +46,11 @@ set of chains per direction
 ([Hansen et al. 2026](https://doi.org/10.1016/j.cell.2026.06.016)), plus JHU
 Liftoff v0.6 gene models built on v1.1.
 
-Nothing to download: the track configs below read these files by URL. Two
-haplotypes of your own go in one FASTA, as _Load the assembly and the chain_
-describes.
+There is nothing to download, because the track configs read these files by URL.
+Two haplotypes of your own go in one FASTA, as
+[Load the assembly and the chain](#load-the-assembly-and-the-chain) describes.
+If each is a separate FASTA with its own assembly, follow
+[](/docs/tutorials/synteny_visualization) instead.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -132,11 +131,11 @@ HG002 is male, so chrX is maternal and chrY paternal. The published chain leaves
 both out, the pseudoautosomal regions they share included, so their column and
 row stay empty.
 
-Genome-wide, an inversion of a few megabases is a pixel or two of the line, so
-open a second dotplot the same way with `chr8_MATERNAL` and `chr8_PATERNAL` in
-the boxes, colored by strand.
+Genome-wide, an inversion of a few megabases is a pixel or two of the line. Open
+a second dotplot the same way with `chr8_MATERNAL` and `chr8_PATERNAL` in the
+boxes, colored by strand:
 
-<Figure caption="The Q100 chain as dotplots, collinear blocks red and inverted ones blue. Genome-wide the two haplotypes align end to end and inversions are specks on the line (top); chr8 alone shows the 3.9 Mb 8p23.1 inversion as a blue segment (bottom)." src="/img/hg002_haplotypes_wholegenome.png" />
+<Figure caption="Chromosome 8, maternal (x) against paternal (y). The blue segment is the 8p23.1 inversion." src="/img/hg002_haplotypes_chr8_dotplot.png" />
 
 ## Open the 8p23.1 inversion in a linear synteny view
 
@@ -161,41 +160,10 @@ and the view moves the paternal panel to the matching stretch of
 - turn the chain track on in each panel's track selector, where it shows as
   blocks on that panel's ruler. The inverted block is the long blue bar in both
 
-Add the JHU Liftoff gene annotation, published beside the assembly as one GFF
-per haplotype, on matching contig names:
-
-- the files annotate v1.1
-- the gene symbol is in `gene_name`, so the label points there
-- the paternal panel's gene track uses the same config with `PAT` in the name
-  and URL, under a different `trackId`
-
-```json addtrack
-{
-  "type": "FeatureTrack",
-  "trackId": "hg002_genes_mat",
-  "name": "Genes (JHU Liftoff v0.6, HG002 v1.1 MAT)",
-  "assemblyNames": ["hg002v1.2"],
-  "adapter": {
-    "type": "Gff3TabixAdapter",
-    "uri": "https://jbrowse.org/demos/hg002/t2t/hg002v1.1.MAT.loff.v0.6.gff.gz"
-  },
-  "displayDefaults": {
-    "transcripts": { "mode": "representative" },
-    "labels": { "name": "jexl:feature.gene_name || feature.name || feature.id" }
-  }
-}
-```
-
-Set these on each gene track:
-
-- with `transcripts.mode`, JBrowse draws one representative transcript per gene,
-  the RefSeq or MANE Select one where the file tags it and the longest coding
-  one otherwise, so the track is one row deep
-- **Color by → Strand** colors forward genes red and reverse genes blue,
-  matching the ribbons
-
-At this zoom the labels come from a second track over the same GFF under a
-separate `trackId`, whose `filter` keeps a few genes:
+Add the JHU Liftoff gene annotation, one GFF per haplotype. A window this wide
+holds more genes than labels fit, so `filter` keeps eight of them; leave it out
+to see every gene. The paternal panel's track is the same config with `PAT` in
+the name and URL, under a different `trackId`:
 
 ```json addtrack
 {
@@ -219,10 +187,12 @@ separate `trackId`, whose `filter` keeps a few genes:
 }
 ```
 
-**Advanced → Edit plot...** in a gene track's menu shows its `encoding.color` (a
-color scale) and `filter` (drops records) as text and applies edits live.
+Pick **Color by → Strand** in each gene track's menu, which matches the genes'
+colors to the ribbons. The view now holds the figure at the top of the page: the
+genes run from _MFHAS1_ to _GATA4_ on the maternal copy and from _GATA4_ to
+_MFHAS1_ on the paternal one.
 
-<Figure caption="HG002 maternal (top) against paternal (bottom) at 8p23.1, colored by strand. The 3.9 Mb inverted block is the blue bar in each chain lane and the blue ribbon between them, and the labelled genes run MFHAS1 to GATA4 on the maternal copy and GATA4 to MFHAS1 on the paternal." src="/img/hg002_haplotypes_8p23_inversion.png" />
+## Keep the two haplotypes lined up as you move
 
 Turn follow off to pan the paternal panel by hand, or right-click a chain block
 for **Move other panel to the matching region**, which does the follow move
@@ -230,9 +200,9 @@ once. With **Gridlines** on, in the header's settings menu, the view draws a
 line through each ribbon from a point on the top row to where it maps on the
 bottom.
 
-<Figure caption="Before and after ticking Follow, maternal over paternal. Typed to the same coordinates, the paternal panel holds other sequence; Follow moves it about 150 kb left, onto the stretch the chain joins. The white wedge is a 5,975 bp stretch with no counterpart on the other haplotype." src="/img/hg002_haplotypes_follow_panel.png" />
+<Figure caption="Before and after ticking Follow. At the same coordinates the paternal panel holds other sequence, and Follow moves it to the stretch the chain joins." src="/img/hg002_haplotypes_follow_panel.png" />
 
-<Video src="/media/synteny/hg002_follow_panels.mp4" caption="Follow places the paternal panel from the maternal one through the chain, so the location markers stay vertical as the top panel is dragged." />
+<Video src="/media/synteny/hg002_follow_panels.mp4" caption="Dragging the maternal panel with Follow on." />
 
 ## See also
 

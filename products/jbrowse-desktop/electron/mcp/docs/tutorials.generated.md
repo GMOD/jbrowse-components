@@ -332,7 +332,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/genomes_proteins/
 - https://jbrowse.org/hubs/genark/GCF/030/704/535/GCF_030704535.1/config.json
 - https://jbrowse.org/ucsc/hg38/config.json
 
-## Synteny on genomes.jbrowse.org
+## Synteny between published genomes (genomes.jbrowse.org)
 
 Launch synteny views from the UCSC liftOver tracks on genomes.jbrowse.org, from one gene up to whole chromosomes, then stack many genomes as lanes under one reference
 
@@ -343,7 +343,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/genomes_synteny/
 - https://jbrowse.org/ucsc/hg38/config-staging.json
 - https://jbrowse.org/ucsc/mm39/config-staging.json
 
-## Comparing one genome's two haplotypes (T2T-HG002)
+## Synteny between two haplotypes of one genome (T2T-HG002)
 
 Load T2T-HG002 v1.2 and the Q100 project's own chain between the haplotypes, plot one haplotype against the other genome-wide, and look at the 8p23.1 inversion in a linear synteny view
 
@@ -515,7 +515,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/methylation/
 - https://ont-open-data.s3.amazonaws.com/giab_2025.01/analysis/wf-human-variation/sup/HG002/PAW70337/output/SAMPLE.wf_mods.2.bedmethyl.gz
 - https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GRCh38_latest_genomic.sort.gff.gz
 
-## Synteny by ancestral linkage group (sponge, comb jelly, jellyfish)
+## Synteny from an odp table (sponge, comb jelly, jellyfish)
 
 Load the ortholog tables odp colors by ancestral linkage group, sort each genome's chromosomes against the other's, and follow the groups across animal genomes
 
@@ -789,7 +789,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/population_genomics/
 - https://jbrowse.org/ucsc/dm6/ncbiRefSeqCurated.gff.gz.csi
 - https://resources.aertslab.org/DGRP2/NCSU/final/dm6/DGRP2.source_NCSU.dm6.final.SNPs_only.vcf.gz
 
-## Synteny from gene symbols (primates and E. coli)
+## Synteny from gene symbols in RefSeq annotations (primates, E. coli)
 
 Stack the great apes, a gibbon and a macaque under a human locus by joining their RefSeq annotations on the gene symbol, then run the same join over E. coli genomes
 
@@ -1022,7 +1022,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/synteny_visualization/
 
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
 
-## Synteny from SyRI rearrangement calls (Arabidopsis)
+## Synteny from SyRI output (Arabidopsis accessions)
 
 Load the SyRI classification of the differences between assembled genomes, so each syntenic, inverted, translocated or duplicated region is a ribbon colored by its type, in a stack of Arabidopsis accessions and as lanes in the reference coordinates
 

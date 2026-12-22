@@ -1,4 +1,3 @@
-tutorials/agent_synteny.md
 tutorials/alphagenome.md
 tutorials/alphagenome2_singlecell.md
 tutorials/alu_age.md
@@ -20,8 +19,6 @@ tutorials/gene_density.md
 tutorials/gene_prediction_review.md
 tutorials/genomes_basics.md
 tutorials/genomes_proteins.md
-tutorials/genomes_synteny.md
-tutorials/hg002_haplotypes.md
 tutorials/hic_structural_variants.md
 tutorials/k562_fusions.md
 tutorials/ld_human.md
@@ -29,7 +26,6 @@ tutorials/ld_mosquitoes.md
 tutorials/local_ancestry.md
 tutorials/mappability_qc.md
 tutorials/methylation.md
-tutorials/odp_linkage_groups_synteny.md
 tutorials/organelle_map.md
 tutorials/pangenome_arabidopsis.md
 tutorials/pangenome_arabidopsis_genes.md
@@ -45,7 +41,6 @@ tutorials/pangenome_rice.md
 tutorials/pangenome_tomato.md
 tutorials/population_cnv.md
 tutorials/population_genomics.md
-tutorials/primate_orthologs_synteny.md
 tutorials/prokka_genbank.md
 tutorials/protein_domains.md
 tutorials/protein_variants_btg2.md
@@ -61,7 +56,6 @@ tutorials/soybean_rhg1.md
 tutorials/sv_callset_review.md
 tutorials/sv_multisamples.md
 tutorials/sv_visualization_cgiab.md
-tutorials/syri_synteny.md
 tutorials/tcga_cohort_cnv.md
 tutorials/tcga_cohort_mutations.md
 tutorials/tp53_structures.md

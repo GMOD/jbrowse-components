@@ -30,7 +30,10 @@ const INVERSION_WINDOW_PAT = `chr8_PATERNAL:${INVERSION_RANGE}`
 // exists); the chr8 shift here is 1-3 bp. The paternal track is the maternal
 // config with PAT in the name and URL, as the page says to make it.
 function pageGeneTrack(hap: 'MAT' | 'PAT') {
-  const genes = pageTrack('tutorials/hg002_haplotypes.md', 'hg002_genes_mat')
+  const genes = pageTrack(
+    'tutorials/hg002_haplotypes.md',
+    'hg002_gene_labels_mat',
+  )
   return JSON.parse(
     JSON.stringify(genes).replaceAll('MAT', hap),
   ) as typeof genes
@@ -176,14 +179,6 @@ const CAPTURE = {
 const MATERNAL_GLOB = '*_MATERNAL'
 const PATERNAL_GLOB = '*_PATERNAL'
 
-// `regions` matches globs through selectNamedRegions.
-// chrX_MATERNAL and chrY_PATERNAL have no counterpart on the other axis, so
-// those lanes come out empty, as they should for a male sample.
-const WHOLE_GENOME_AXES = [
-  { assembly: 'hg002v1.2', regions: [MATERNAL_GLOB] },
-  { assembly: 'hg002v1.2', regions: [PATERNAL_GLOB] },
-]
-
 // What videos/synteny.ts films. `views: []` opens the view launcher, so `Add ->
 // Dotplot view` is in the clip.
 export const hg002VideoFixtures = {
@@ -246,18 +241,9 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
   },
   {
     mode: 'url',
-    name: 'hg002_haplotypes_wholegenome',
+    name: 'hg002_haplotypes_chr8_dotplot',
     url: sessionSpec(HG002_CONFIG, {
       views: [
-        {
-          type: 'DotplotView',
-          displayName: 'T2T-HG002 v1.2 maternal (x) vs paternal (y)',
-          // Strand color is the only signal off the diagonal: the 493 inverted
-          // chains draw as blue ticks.
-          encoding: { color: 'strand' },
-          views: WHOLE_GENOME_AXES,
-          tracks: ['hg002v1.2_mat_vs_pat'],
-        },
         {
           type: 'DotplotView',
           displayName: 'chr8 maternal (x) vs paternal (y)',
@@ -272,11 +258,10 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('dotplot_webgl_canvas'),
     readyTimeout: 120000,
-    // The view's height is fixed, so width is the only aspect control; 1400
-    // would draw the plot twice as wide as tall.
+    // the plot's height is fixed, so width is the only aspect control
     viewportWidth: 950,
-    viewportHeight: 1450,
-    // the keys touched each diagonal's end; the caption names the two colours
+    viewportHeight: 780,
+    // the key touched the diagonal's end; the caption names the two colours
     hideSelectors: ['[data-testid="floating-legend"]'],
     // the chain's largest inverted block, the coordinates INVERSION_RANGE frames
     annotations: [
@@ -285,7 +270,6 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
         text: '8p23.1 inversion',
         leader: true,
         anchor: {
-          view: 1,
           hLoc: 'chr8_MATERNAL:7,822,846-11,688,252',
           vLoc: 'chr8_PATERNAL:7,774,085-11,631,556',
         },

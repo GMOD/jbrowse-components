@@ -1,5 +1,5 @@
 ---
-title: Synteny on genomes.jbrowse.org
+title: Synteny between published genomes (genomes.jbrowse.org)
 sidebar_label: genomes.jbrowse.org (synteny)
 description:
   Launch synteny views from the UCSC liftOver tracks on genomes.jbrowse.org,
@@ -9,19 +9,14 @@ guide_category: Tutorials
 tutorial_category: Synteny & comparative genomics
 ---
 
-Comparing two genomes starts from an alignment between them. UCSC publishes its
-alignments as liftOver chains, each a run of aligned blocks that maps one genome
-onto another, and genomes.jbrowse.org serves them as tracks beside each genome.
-We compare two human references at _TNNT3_, cattle with sheep across three
-chromosome fusions, mouse strains at _Nnt_, and one person's two haplotypes at
-the 17q21.31 inversion. We:
+Many published genomes are already aligned to each other. UCSC publishes the
+alignments between the genomes it hosts, and
+[genomes.jbrowse.org](https://genomes.jbrowse.org) serves them as tracks, so you
+can compare two species without running an aligner. We start from one gene in
+two human assemblies, move up to whole chromosomes of cattle and sheep, and then
+stack many genomes under one.
 
-- turn on a liftOver track and launch a linear synteny view from one of its
-  chain blocks
-- color the ribbons by strand and draw them as curves
-- open whole chromosomes in each panel of a synteny view
-- turn on a multi-way liftOver track and choose which genomes become its lanes
-- reorder the lanes to put two haplotypes next to each other
+<Figure src="/img/genomes_synteny/cattle_sheep_fusions.png" caption="Sheep chr1, chr2 and chr3 over cattle, colored by strand. Each sheep chromosome lines up with two cattle chromosomes." />
 
 ## Turn on a liftOver track
 
@@ -126,7 +121,9 @@ The session below opens the same view:
 }
 ```
 
-<Figure src="/img/genomes_synteny/cattle_sheep_fusions.png" caption="Sheep chr1, chr2 and chr3 (top) over cattle (bottom), chains of 100 kb or more colored by strand. Each sheep chromosome is two cattle chromosomes joined at the fusion point, the first reversed (blue, drawn as an hourglass) and the second forward (red)." />
+The session draws the figure at the top of the page. Each sheep chromosome is
+two cattle chromosomes joined at the fusion point, the first reversed (blue) and
+the second forward (red).
 
 ## Stack many genomes under hg38 in one track {#many-genomes-at-once}
 
@@ -155,7 +152,7 @@ The ribbons are colored by strand from the start. Every chain here aligns to
 hg38, so a ribbon is red where its lane runs the same way as hg38 and blue where
 it is inverted, whichever lane is drawn above it.
 
-<Figure src="/img/genomes_synteny/star_lanes.png" caption="hg38 at TNNT3 over genomes from chimp to platypus. The chimp, orangutan and rhesus lanes have a blue ribbon left of TNNT3, as hs1 does. The platypus lane shows a stretch of chr13 with other genes, where only short pieces align." />
+<Figure src="/img/genomes_synteny/star_lanes.png" caption="hg38 at TNNT3 over genomes from chimp to platypus. The chimp, orangutan and rhesus lanes have a blue ribbon left of TNNT3, as hs1 does." />
 
 The hosted track also draws GC content in each lane, which the figures here
 leave out.
@@ -183,24 +180,6 @@ track includes other laboratory and wild-derived strains:
   gene
 
 <Figure src="/img/genomes_synteny/mouse_strains_nnt.png" caption="mm39 at Nnt over the Mus assemblies, the C57BL/6J T2T assembly first. Every lane but the T2T one opens a white wedge inside Nnt, where its strain holds the exons mm39 lacks." />
-
-## Put one person's two haplotypes side by side
-
-Lane order can put two sequences next to each other. hg38's multi-way track
-holds both haplotypes of H9, a human embryonic stem cell line with a T2T
-assembly. At 17q21.31 the H2 haplotype carries an inversion of the region around
-_MAPT_ (Stefansson et al. 2005), and H9 has one inverted copy and one that is
-not. Back on hg38, with its multi-way track on:
-
-- type `chr17:45,300,000-46,800,000` into the location box
-- in **Lanes → Choose lanes...**, untick the lanes from before, tick H9 hap1, H9
-  hap2, the HG002 and NA24631 maternal assemblies and hs1, and click **Draw
-  these lanes**
-- drag the lane labels so that H9 hap2 is at the top, beside hg38, and H9 hap1
-  is under it
-- turn off **Show → Show gene labels** again
-
-<Figure src="/img/genomes_synteny/human_17q21_haplotypes.png" caption="hg38 from ARHGAP27 to WNT3 over five human haplotypes, ribbons colored by strand. The H9 hap2 ribbons turn blue across the inversion. The H9 hap1, HG002 and NA24631 lanes skip a duplicated stretch near LRRC37A." />
 
 ## Start from a gene or from your own alignment
 
@@ -231,5 +210,3 @@ The same views open from two other starting points:
   [Deletion of nicotinamide nucleotide transhydrogenase: a new quantitive trait locus accounting for glucose intolerance in C57BL/6J mice](https://doi.org/10.2337/db06-0358)
 - Johnston et al. (2017).
   [A High-Density Linkage Map Reveals Sexual Dimorphism in Recombination Landscapes in Red Deer (Cervus elaphus)](https://doi.org/10.1534/g3.117.044198)
-- Stefansson et al. (2005).
-  [A common inversion under selection in Europeans](https://doi.org/10.1038/ng1508)
