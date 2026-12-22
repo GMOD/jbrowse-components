@@ -391,3 +391,23 @@ test('a launch opens one row until the reader picks panels, then panels', async 
     expect(navToMultiLevelBreak).toHaveBeenCalledTimes(1)
   })
 })
+
+test.each(['One row', 'Stacked panels'])(
+  '%s scrolls to the view it opened in, once it has loaded',
+  async shape => {
+    const view = document.createElement('div')
+    view.dataset.viewId = 'inspector_split'
+    view.scrollIntoView = jest.fn()
+    document.body.append(view)
+    const { getByText } = open(undefined, true, feature, {
+      stableViewId: 'inspector_split',
+    })
+    fireEvent.click(getByText(shape))
+    fireEvent.click(getByText('Open'))
+    expect(view.scrollIntoView).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(view.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+    })
+    view.remove()
+  },
+)

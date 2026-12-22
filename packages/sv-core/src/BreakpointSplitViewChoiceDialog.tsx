@@ -56,6 +56,18 @@ function stackedViews(count: number) {
   return `${count} stacked linear genome view${count === 1 ? '' : 's'}`
 }
 
+/**
+ * Scroll to a view the launch re-navigated, which the app does itself only for
+ * a new one. Its embedded and automated pages stay put, as they do there.
+ */
+function scrollToView(id: string) {
+  if (!navigator.webdriver && window.self === window.top) {
+    document
+      .querySelector(`[data-view-id="${CSS.escape(id)}"]`)
+      ?.scrollIntoView({ block: 'nearest' })
+  }
+}
+
 function lociInOneView(count: number) {
   return `one linear genome view with ${count} loci side by side`
 }
@@ -184,6 +196,9 @@ const BreakpointSplitViewChoiceDialog = observer(
                 callset,
                 linkedReads,
               }))
+          if (stableViewId !== undefined) {
+            scrollToView(stableViewId)
+          }
         } catch (e) {
           console.error(e)
           session.notifyError(`${e}`, e)
