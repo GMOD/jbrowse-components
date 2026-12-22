@@ -19,6 +19,11 @@ import {
   PILE_LAST,
   pileAndLoneData,
 } from './pileAndLone.fixture.ts'
+import {
+  namesDrawn,
+  settledFitDisplay,
+  spanFeatureData,
+} from './spanFeatures.fixture.ts'
 import { createTestEnvironment } from './testEnv.ts'
 import { packedContentHeight } from './testUtils.ts'
 import { rowGeometrySignature } from './yMorph.ts'
@@ -628,6 +633,63 @@ describe('feature display fit escalation ladder', () => {
     expect(labelRows()).toEqual(
       expect.arrayContaining(['Show names', 'Show descriptions']),
     )
+  })
+
+  function squeezedOver(data: FeatureDataResult) {
+    const { createDisplay } = createTestEnvironment()
+    const { display } = createDisplay()
+    display.setSubfeatureLabels('below')
+    display.setRpcData(0, data, ctgA)
+    display.setHeightMode('fit')
+    display.setHeight(30)
+    expect(display.fitScale).toBeLessThan(1)
+    return display
+  }
+
+  it('says nothing went of a label no feature has', () => {
+    const bare = squeezedOver(stackedRegionData(10, 10))
+    expect(bare.fitNote).toMatch(/^squeezed to \d+%$/)
+    expect(bare.labelFitHints).toEqual({
+      names: undefined,
+      descriptions: undefined,
+    })
+
+    const labeled = labeledStackedRegionData(10, 10)
+    for (const label of labeled.floatingLabelsData.values()) {
+      delete label.descriptionLabel
+    }
+    const named = squeezedOver(labeled)
+    expect(named.fitNote).toMatch(/^names hidden, /)
+    expect(named.labelFitHints.descriptions).toBeUndefined()
+
+    const parts = squeezedOver(belowLabeledStackedRegionData(10, 10))
+    expect(parts.fitNote).toMatch(/^subfeature labels hidden, /)
+  })
+
+  it('says a pinned name went on a track too dense to name any but genes', () => {
+    const { display, dispose } = settledFitDisplay(
+      spanFeatureData([
+        { featureId: 'gene', startBp: 0, endBp: 3000, gene: true },
+        ...Array.from({ length: 400 }, (_, i) => ({
+          featureId: `f${i}`,
+          startBp: i * 20,
+          endBp: i * 20 + 100,
+          named: true,
+        })),
+      ]),
+      10,
+    )
+    display.togglePinnedFeature('f100')
+    expect(display.geneNamesOnly).toBe(true)
+
+    display.setHeight(100)
+    expect(namesDrawn(display)).toEqual(['f100'])
+    expect(display.fitNote ?? '').not.toContain('names')
+
+    display.setHeight(40)
+    expect(namesDrawn(display)).toEqual([])
+    expect(display.fitNote).toMatch(/^names hidden, squeezed to/)
+    dispose()
   })
 
   it('does not grow features past the normal feature height', () => {
@@ -1475,6 +1537,29 @@ describe('feature display fit measures the visible window', () => {
     expect(display.fitMinScale).toBeCloseTo(0.1)
     expect(display.fitScale).toBeLessThan(1)
     expect(display.hasOverflow).toBe(false)
+  })
+
+  it('reports no label hidden that only a feature off screen has', () => {
+    const { createDisplay } = createTestEnvironment()
+    const { display, view } = createDisplay()
+    view.setDisplayedRegions([
+      { assemblyName: 'volvox', start: 0, end: 400_000, refName: 'ctgA' },
+    ])
+    view.zoomTo(100)
+    view.scrollTo(1000)
+    display.setRpcData(
+      0,
+      geneRegionData([
+        stackedGenesAt('vis', 120_000, 160_000, 8),
+        genesOver('left', 62_000, 98_000, 2),
+      ]),
+      { assemblyName: 'volvox', refName: 'ctgA', start: 60_000, end: 220_000 },
+    )
+    view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
+    display.setHeightMode('fit')
+    display.setHeight(30)
+    expect(display.renderedShowLabels).toBe(false)
+    expect(display.fitNote).toMatch(/^squeezed to \d+%$/)
   })
 
   it('counts only the truncation the user is looking at', () => {

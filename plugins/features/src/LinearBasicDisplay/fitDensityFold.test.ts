@@ -1,4 +1,9 @@
 import {
+  makeFeatureData,
+  makeFlatbushItem,
+} from '../RenderFeatureDataRPC/testUtils.ts'
+import { foldsNames } from './layoutQueries.ts'
+import {
   namesDrawn,
   rowsOf,
   settledFitDisplay,
@@ -44,4 +49,21 @@ test('a track naming no gene keeps the column stacked', () => {
   display.setHeight(40)
   expect(rowsOf(display, marks)).toBe(12)
   dispose()
+})
+
+test('a name folded off screen is no name the reader lost', () => {
+  const data = new Map([
+    [
+      0,
+      makeFeatureData({
+        flatbushItems: [
+          makeFlatbushItem({ featureId: 'folded', foldedName: true }),
+          makeFlatbushItem({ featureId: 'plain' }),
+        ],
+      }),
+    ],
+  ])
+  expect(foldsNames(data)).toBe(true)
+  expect(foldsNames(data, new Set(['folded']))).toBe(true)
+  expect(foldsNames(data, new Set(['plain']))).toBe(false)
 })

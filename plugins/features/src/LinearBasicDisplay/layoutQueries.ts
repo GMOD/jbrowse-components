@@ -5,7 +5,10 @@ import {
 import { layoutRegionKey } from './layoutInputs.ts'
 import { isPlacedRow } from './rowPlacement.ts'
 
-import type { FeatureDataResult } from '../RenderFeatureDataRPC/rpcTypes.ts'
+import type {
+  FeatureDataResult,
+  FlatbushItem,
+} from '../RenderFeatureDataRPC/rpcTypes.ts'
 
 // Unplaced features contribute no height, so a layout that hit the row limit
 // reports a short height while holding fewer features;
@@ -79,14 +82,15 @@ export function maxDrawnBoxHeight(
   return drawnBoxHeightRange(map, measureIds).max
 }
 
-export function keepsAnyName(
+function holdsLabel(
   map: ReadonlyMap<number, FeatureDataResult>,
+  kind: 'nameLabel' | 'descriptionLabel',
   measureIds?: ReadonlySet<string>,
 ) {
   for (const data of map.values()) {
     for (const label of data.floatingLabelsData.values()) {
       if (
-        label.nameLabel &&
+        label[kind] &&
         (!measureIds ||
           measureIds.has(label.parentFeatureId ?? label.featureId))
       ) {
@@ -95,6 +99,52 @@ export function keepsAnyName(
     }
   }
   return false
+}
+
+export function keepsAnyName(
+  map: ReadonlyMap<number, FeatureDataResult>,
+  measureIds?: ReadonlySet<string>,
+) {
+  return holdsLabel(map, 'nameLabel', measureIds)
+}
+
+export function holdsDescription(
+  map: ReadonlyMap<number, FeatureDataResult>,
+  measureIds?: ReadonlySet<string>,
+) {
+  return holdsLabel(map, 'descriptionLabel', measureIds)
+}
+
+function holdsItem(
+  map: ReadonlyMap<number, FeatureDataResult>,
+  test: (item: FlatbushItem) => boolean,
+  measureIds?: ReadonlySet<string>,
+) {
+  for (const data of map.values()) {
+    if (
+      data.flatbushItems.some(
+        item => test(item) && (!measureIds || measureIds.has(item.featureId)),
+      )
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+// The worker counts a row exactly where a `below` subfeature label draws.
+export function holdsBelowLabelRow(
+  map: ReadonlyMap<number, FeatureDataResult>,
+  measureIds?: ReadonlySet<string>,
+) {
+  return holdsItem(map, item => !!item.labelRows, measureIds)
+}
+
+export function foldsNames(
+  map: ReadonlyMap<number, FeatureDataResult>,
+  measureIds?: ReadonlySet<string>,
+) {
+  return holdsItem(map, item => !!item.foldedName, measureIds)
 }
 
 // Counted over `measureIds` like `maxBottom`, so the "N not shown" sentence

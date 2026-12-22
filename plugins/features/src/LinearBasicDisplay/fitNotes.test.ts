@@ -28,7 +28,13 @@ const drops = (
   showLabels: boolean,
   showDescriptions: boolean,
   labelRoomFactor = 1,
-) => fitDrops(at, showLabels, showDescriptions, { labelRoomFactor }, false)
+) =>
+  fitDrops(
+    at,
+    { name: showLabels, description: showDescriptions, subfeature: true },
+    { labelRoomFactor },
+    false,
+  )
 
 describe('fitDrops', () => {
   it('reports nothing at the full rung', () => {
@@ -36,7 +42,6 @@ describe('fitDrops', () => {
       names: 'none',
       descriptions: false,
       subfeatureLabels: false,
-      everyLabel: false,
       squeezePct: undefined,
     })
   })
@@ -47,7 +52,6 @@ describe('fitDrops', () => {
       names: 'none',
       descriptions: false,
       subfeatureLabels: false,
-      everyLabel: false,
       squeezePct: undefined,
     })
   })
@@ -56,8 +60,7 @@ describe('fitDrops', () => {
     expect(
       fitDrops(
         stage('isoforms', 1, { fixed: true }),
-        true,
-        true,
+        { name: true, description: true, subfeature: true },
         undefined,
         false,
       ),
@@ -65,7 +68,6 @@ describe('fitDrops', () => {
       names: 'none',
       descriptions: false,
       subfeatureLabels: false,
-      everyLabel: false,
       squeezePct: undefined,
     })
   })
@@ -74,7 +76,6 @@ describe('fitDrops', () => {
     expect(drops(stage('bare'), true, false)).toMatchObject({
       names: 'all',
       subfeatureLabels: true,
-      everyLabel: true,
     })
     expect(drops(stage('bare'), false, false).subfeatureLabels).toBe(true)
   })
@@ -91,18 +92,11 @@ describe('fitDrops', () => {
     expect(drops(stage('decimated'), true, true)).toMatchObject({
       names: 'some',
       descriptions: true,
-      everyLabel: false,
     })
     expect(drops(stage('bodies'), true, true)).toMatchObject({
       names: 'all',
       descriptions: true,
-      everyLabel: true,
     })
-  })
-
-  it('calls a names-only setting fully hidden at the bodies rung', () => {
-    expect(drops(stage('bodies'), true, false).everyLabel).toBe(true)
-    expect(drops(stage('labels'), false, true).everyLabel).toBe(true)
   })
 
   it('reports a squeeze only when it rounds below 100%', () => {

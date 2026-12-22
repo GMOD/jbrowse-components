@@ -25,12 +25,7 @@ import {
   solveLabelRoomFactors,
   squeezeFloorScale,
 } from './fitLadder.ts'
-import {
-  fitDrops,
-  fitLadderNote,
-  foldsNames,
-  labelFitHints,
-} from './fitNotes.ts'
+import { fitDrops, fitLadderNote, labelFitHints } from './fitNotes.ts'
 import { maxIsoformCount } from './isoformTrim.ts'
 import { namedFeatureIsGene, namedLabelTiers } from './labelReservation.ts'
 import {
@@ -42,13 +37,19 @@ import {
 } from './layout.ts'
 import {
   createMembershipMemo,
+  foldsNames,
+  holdsBelowLabelRow,
+  holdsDescription,
   keepsAnyName,
   maxDrawnBoxHeight,
   minDrawnBoxHeight,
 } from './layoutQueries.ts'
 import { isPlacedRow } from './rowPlacement.ts'
 
-import type { FeatureDataResult } from '../RenderFeatureDataRPC/rpcTypes.ts'
+import type {
+  FeatureDataResult,
+  LabelKinds,
+} from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { FlatbushRegionIndexes } from './components/hitTesting.ts'
 import type { LabelPlacementContext } from './components/labelPositioning.ts'
 import type { FeatureFacet, FeatureGroupSection } from './facet.ts'
@@ -954,20 +955,37 @@ export function featureBandViews(self: FeatureBandHost) {
     },
     /**
      * #getter
-     * What the ladder took from the labels the settings reserved, and how
+     * The label kinds the full stack draws among the features the ladder
+     * measures: what a rung can take away.
+     */
+    get wantedLabelKinds(): LabelKinds {
+      const full = this.baseLaidOutDataMap
+      const { fitMeasureFeatureIds } = self
+      return {
+        name: self.showLabels && keepsAnyName(full, fitMeasureFeatureIds),
+        description:
+          self.effectiveShowDescriptions &&
+          holdsDescription(full, fitMeasureFeatureIds),
+        subfeature:
+          self.reservesBelowLabelRows &&
+          holdsBelowLabelRow(full, fitMeasureFeatureIds),
+      }
+    },
+    /**
+     * #getter
+     * What the ladder took from the labels it would otherwise draw, and how
      * far it squeezed — the one derivation both user-facing notes read.
      */
     get fitDrops() {
       return fitDrops(
         this.fitStage,
-        self.showLabels,
-        self.effectiveShowDescriptions,
+        this.wantedLabelKinds,
         // Solving for one costs a bisection, and only this rung reports
         // it.
         this.fitStage.level === 'decimated'
           ? this.fitDecimatedFactors
           : undefined,
-        foldsNames(this.fitStage.layout),
+        foldsNames(this.fitStage.layout, self.fitMeasureFeatureIds),
       )
     },
     /**
