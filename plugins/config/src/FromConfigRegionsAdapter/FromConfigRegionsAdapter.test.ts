@@ -1,3 +1,7 @@
+import PluginManager from '@jbrowse/core/PluginManager'
+import { REGIONS_ONLY } from '@jbrowse/core/data_adapters/dataAdapterCache'
+
+import ConfigurationPlugin from '../index.ts'
 import Adapter from './FromConfigRegionsAdapter.ts'
 import regionsConfigSchema from './configSchema.ts'
 
@@ -65,4 +69,13 @@ test('a fully-contained feature does not shrink the merged region', async () => 
   const adapter = new Adapter(regionsConfigSchema.create({ features }))
   const result = await adapter.getRegions()
   expect(result).toEqual([{ refName: 'ctgA', start: 1, end: 100 }])
+})
+
+test('the adapter type declares that it has no sequence', () => {
+  const pluginManager = new PluginManager([new ConfigurationPlugin()])
+  pluginManager.createPluggableElements()
+  expect(
+    pluginManager.getAdapterType('FromConfigRegionsAdapter')
+      .adapterCapabilities,
+  ).toContain(REGIONS_ONLY)
 })

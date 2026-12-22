@@ -1,6 +1,9 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { readConfObject } from '@jbrowse/core/configuration'
-import { READS_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
+import {
+  READS_REFERENCE,
+  REGIONS_ONLY,
+} from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { ReferenceScanAdapter } from './ReferenceScanAdapter.ts'
@@ -58,4 +61,12 @@ test('every reference-scan adapter declares that it derives from the sequence', 
     'MotifListAdapter',
     'SequenceSearchAdapter',
   ])
+})
+
+test('a chrom.sizes adapter declares that it has no sequence', () => {
+  const pluginManager = new PluginManager([new ThisPlugin()])
+  pluginManager.createPluggableElements()
+  expect(
+    pluginManager.getAdapterType('ChromSizesAdapter').adapterCapabilities,
+  ).toContain(REGIONS_ONLY)
 })

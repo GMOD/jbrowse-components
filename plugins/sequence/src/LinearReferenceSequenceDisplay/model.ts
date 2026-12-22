@@ -416,6 +416,9 @@ export function modelFactory(
          * #method
          */
         trackMenuItems() {
+          if (!self.hasSequence) {
+            return superTrackMenuItems()
+          }
           return [
             ...superTrackMenuItems(),
             {

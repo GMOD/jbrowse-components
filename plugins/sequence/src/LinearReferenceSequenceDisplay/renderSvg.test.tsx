@@ -1,4 +1,5 @@
 import { REGIONS_ONLY } from '@jbrowse/core/data_adapters/dataAdapterCache'
+import { LAUNCH_LABEL } from '@jbrowse/core/ui'
 import { createDisplayTestEnvironment } from '@jbrowse/display-test-utils'
 import LinearGenomeViewPlugin, {
   linearGenomeViewStateModelFactory,
@@ -62,6 +63,9 @@ test('an assembly with no sequence says so at every zoom and fetches nothing', a
   const svg = renderToString(<svg>{await display.renderSvg({})}</svg>)
   expect(svg).toContain(`>${message}<`)
   expect(rpcCall).not.toHaveBeenCalledWith('CoreGetFeatures')
+  expect(display.trackMenuItems()).not.toContainEqual(
+    expect.objectContaining({ label: LAUNCH_LABEL }),
+  )
 })
 
 test('a rasterized export keeps the sequence letters text over the cells', async () => {
