@@ -25,10 +25,10 @@ export function isCsiLocation(location: unknown) {
   if (!isPlainObject(location)) {
     return false
   }
-  const { uri, localPath } = location
-  const name = typeof uri === 'string' ? uri : localPath
+  // a file picked in the browser carries only its name
+  const file = location.uri ?? location.localPath ?? location.name
   return (
-    typeof name === 'string' && indexTypeNamedBy(fileNameOf(name)) === 'CSI'
+    typeof file === 'string' && indexTypeNamedBy(fileNameOf(file)) === 'CSI'
   )
 }
 

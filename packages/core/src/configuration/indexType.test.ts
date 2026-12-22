@@ -1,6 +1,9 @@
+import { guessTabixIndex } from '../util/tracks.ts'
 import { readConfObject } from './readConfObject.ts'
 import { tabixIndexSchema } from './tabixIndexFields.ts'
 import { expandTabixShorthand, indexSnapshot } from './tabixShorthand.ts'
+
+import type { FileLocation } from '../util/types/data.ts'
 
 const indexTypeOf = (snap: Record<string, unknown>) =>
   readConfObject(tabixIndexSchema().create(snap), 'indexType')
@@ -20,6 +23,22 @@ describe('an index sub-schema infers its type from the file it names', () => {
     expect(indexTypeOf({ location: { localPath: '/d/x.vcf.gz.csi' } })).toBe(
       'CSI',
     )
+  })
+
+  test.each([
+    { locationType: 'BlobLocation', blobId: 'b1' },
+    { locationType: 'FileHandleLocation', handleId: 'h1' },
+  ])('a picked file is read by its name, $locationType', picked => {
+    const named = (name: string) => ({ ...picked, name }) as FileLocation
+    for (const [name, indexType] of [
+      ['x.vcf.gz.csi', 'CSI'],
+      ['x.vcf.gz.tbi', 'TBI'],
+    ] as const) {
+      expect(indexTypeOf({ location: named(name) })).toBe(indexType)
+      expect(guessTabixIndex(named('x.vcf.gz'), named(name)).indexType).toBe(
+        indexType,
+      )
+    }
   })
 
   test('an indexType the config states wins over the file name', () => {
