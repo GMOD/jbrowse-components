@@ -10,4 +10,7 @@ The site and READMEs install `@jbrowse/*@next`, since `latest` is still v4.3.0.
 installing the last release candidate. At that release, remove `@next` from the
 install commands (`git grep '@jbrowse/[a-z0-9-]*@next'`), and reword the
 "release candidate" sentences in `quickstart_web.md`,
-`embedded_components.md` and `plotting_features.md`.
+`embedded_components.md`, `plotting_features.md`, `cli_desktop.md`,
+`embed_linear_genome_view.md` and the `pangenome_*.md` tutorials. Also move
+`lastStableVersion` in `website/src/config.ts`, which the download page shows
+beside any later release candidate.

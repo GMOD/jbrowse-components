@@ -276,7 +276,7 @@ float4 fs_main(VsOut fragIn) : SV_Target {
 Run the codegen after every edit. In your own repo:
 
 ```bash
-pnpm add -D @jbrowse/shader-tools webgpu
+pnpm add -D @jbrowse/shader-tools@next webgpu
 npx jbrowse-build-shaders --watch
 ```
 

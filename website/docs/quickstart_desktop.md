@@ -12,7 +12,7 @@ see [embedded components](/docs/embedded_components).
 ## Installing JBrowse desktop
 
 Download the installer for your platform from the [download page](/download/) or
-[GitHub releases](https://github.com/GMOD/jbrowse-components/releases/latest).
+[GitHub releases](https://github.com/GMOD/jbrowse-components/releases).
 
 - **Windows**: run the `.exe` installer.
 - **macOS**: open the `.dmg` and drag JBrowse to Applications.

@@ -326,13 +326,15 @@ npm install @jbrowse/react-linear-genome-view@next
 
 **What it deliberately does not do.** No blog post — so a draft already sitting
 in `website/release_announcement_drafts/` is neither required nor consumed, and
-stays put for the stable release that takes it. No `CHANGELOG.md` entry, and
-`website/src/config.ts` is left alone — it drives the download page's asset
-links, so pointing it at a beta would advertise downloads the site shouldn't
-offer yet. Those all belong to the stable release that follows. On the CI side
-the `latest/` deploy, the `storybook/*` deploy, the jbrowse.org website deploy,
-and the announcements are all gated off. Publishing the draft is safe: both
+stays put for the stable release that takes it. No `CHANGELOG.md` entry. On the
+CI side the `latest/` deploy, the `storybook/*` deploy and the announcements are
+gated off, and publishing the draft does not redeploy the website: both
 `announce.yml` and `update-docs.yml` check the prerelease flag.
+
+The download page reads its version off `jbrowse-web/package.json`, so the
+version bump moves it to the new release candidate. The assets are public only
+once the draft is published, so `update-docs.yml` refuses to deploy before then;
+push `update docs` afterwards to put the candidate on the site.
 
 The draft release body will be empty, with a `::warning::` in the run log saying
 why — there is no blog post for `releasenotes.ts` to read.

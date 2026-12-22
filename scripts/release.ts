@@ -292,7 +292,8 @@ function waitForPushCi(sha: string, waitMs: number) {
 
 // A prerelease ships packages and binaries but is not "the release": it gets no
 // blog post (so no announcement, and releasenotes.ts finds nothing for the
-// GitHub release body), no CHANGELOG entry, and no CHANGELOG entry.
+// GitHub release body), no CHANGELOG entry, so
+// the draft waits for the stable release.
 //
 // Split read-then-write on purpose. Both of these can fail — a missing draft, a
 // gh that isn't authenticated — and the write half is followed immediately by a
