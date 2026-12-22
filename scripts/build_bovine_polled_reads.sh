@@ -89,6 +89,18 @@ for tool in curl python3 samtools bgzip tabix minimap2 pigz; do
     exit 1
   }
 done
+if [[ " $STEPS " == *" haplotypes "* ]]; then
+  for tool in bcftools beagle unzip; do
+    command -v "$tool" >/dev/null 2>&1 || {
+      echo "error: the haplotypes step needs '$tool' on PATH" >&2
+      exit 1
+    }
+  done
+  python3 -c 'import scipy' 2>/dev/null || {
+    echo "error: the haplotypes step needs python3 with scipy" >&2
+    exit 1
+  }
+fi
 if [ "$LONG_FROM" = sra ] && ! command -v fastq-dump >/dev/null 2>&1; then
   echo "error: LONG_FROM=sra needs 'fastq-dump' (sra-tools) on PATH" >&2
   exit 1

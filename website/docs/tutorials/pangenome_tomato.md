@@ -123,7 +123,7 @@ reads. The fw3.2 lanes read the hosted results of
 | Bubbles, where the assemblies' paths split and rejoin                      | [tomato-microtom-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz)       |
 | One accession's depth at fw3.2 over its flanks, one file per row           | [BGV006454.bw](https://jbrowse.org/demos/tomato/depth/BGV006454.bw)                                                                   |
 | Ten assemblies' stretch at fw3.2, each aligned to SL4.0's                  | [fw32_lanes.paf](https://jbrowse.org/demos/tomato/multiway/fw32_lanes.paf)                                                            |
-| Diversity ratio from Lin 2014's genotypes, big-fruited over wild, on SL4.0 | [pi_ratio_10000.bw](https://jbrowse.org/demos/tomato/pi_ratio_10000.bw)                                                               |
+| Diversity ratio from Lin 2014's genotypes, big-fruited over wild, on SL4.0 | [pi_ratio_100000.bw](https://jbrowse.org/demos/tomato/pi_ratio_100000.bw)                                                             |
 | Lin 2014's domestication and improvement sweeps, on SL4.0                  | [lin360_sweeps.bed](https://jbrowse.org/demos/tomato/lin360_sweeps.bed)                                                               |
 
 </details>
@@ -132,14 +132,13 @@ reads. The fw3.2 lanes read the hosted results of
 
 Open the [tomato page](https://genomes.jbrowse.org/pangenomes/tomato) and pick
 **CSR / FW11.3** from the examples menu beside **Show**. The panel above the map
-names the CSR-D deletion, lists the assemblies with it and cites
+describes the CSR-D deletion and cites
 [Mu et al. (2017)](https://doi.org/10.1371/journal.pgen.1006930), who found that
 CSR-D, a 1,406 bp deletion with a 22 bp insertion at the 3' end of _CSR_,
 truncates its protein and underlies the fruit weight locus FW11.3. The map's
 first row holds the assemblies the same length as Micro-Tom, within 50 bp, at
-every site; each row under it is a form the other assemblies fall into, with its
-share of them. Pink marks sequence shorter than Micro-Tom's, purple sequence
-longer.
+every site; each row under it is a form the other assemblies fall into. Pink
+marks sequence shorter than Micro-Tom's, purple sequence longer.
 
 <Figure caption="The tomato page at CSR (LOC101262990). The CSR-D row's 1.4 kb deletion, which Heinz1706, M82, TS-60, TS-9 and VF36 carry, is called out; the boxed button opens the window in JBrowse." src="/img/pangenome/genomes_tomato_csr.png" />
 
@@ -429,7 +428,7 @@ by the mean bin outside the duplication, so the row reads 1 along its flanks:
 # s, the stretch's start; ds and de, the duplication's ends on SL4.0
 samtools view sample.bam SL4.0ch03:58700001-59760000 |
   awk -v OFS='\t' -v s=58700000 -v ds=59206418 -v de=59256861 '
-    { b = int(($4 - 1 - s) / 1000); if (b >= 0) n[b]++ }
+    $4 > s { n[int(($4 - 1 - s) / 1000)]++ }
     END {
       for (b in n) { p = s + b * 1000; if (p + 1000 < ds - 20000 || p > de + 20000) { f += n[b]; k++ } }
       for (b in n) print "SL4.0ch03", s + b * 1000, s + b * 1000 + 1000, n[b] * k / f
@@ -462,7 +461,7 @@ name without `.bw`:
 
 ```text
 name	group	copies	M9
-BGV006454	SP	1	ancestral
+BGV006775	SP	1	ancestral
 PI129033	SLC	2	derived
 M82	SLL	3	derived
 ```
@@ -479,7 +478,7 @@ and draws the group and M9 as columns beside the labels:
   "assemblyNames": ["SL4.0"],
   "adapter": {
     "type": "MultiWiggleAdapter",
-    "bigWigs": ["BGV006454.bw", "PI129033.bw", "M82.bw"],
+    "bigWigs": ["BGV006775.bw", "PI129033.bw", "M82.bw"],
     "samplesTsvLocation": { "uri": "samples.tsv" }
   },
   "displayDefaults": {
@@ -573,10 +572,11 @@ chromosome 3:
 ## Compare expression in carriers and non-carriers
 
 Alonge et al. measured the vegetative apex with 3' RNA-seq, three replicates per
-accession. `build_tomato_fw32_expression.sh` aligns those reads, the depth build
-counts them on _SlKLUH_ and on Solyc03g114920, the best expressed gene beside
-the duplication, and a chart script draws them per accession, carriers (two
-copies or more) against non-carriers:
+accession; the chart leaves out a replicate of under a million reads.
+`build_tomato_fw32_expression.sh` aligns those reads, the depth build counts
+them on _SlKLUH_ and on Solyc03g114920, the best expressed gene beside the
+duplication, and a chart script draws them per accession, carriers (two copies
+or more) against non-carriers:
 
 ```bash
 python3 tomato_fw32_expression_chart.py tomato_fw32_depth expression_chart.png

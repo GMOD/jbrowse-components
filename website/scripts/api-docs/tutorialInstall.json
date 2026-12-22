@@ -137,6 +137,9 @@
   "agc": {
     "conda": "agc"
   },
+  "beagle": {
+    "conda": "beagle"
+  },
   "gbz-base": {
     "cargo": "gbz-base"
   },

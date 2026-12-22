@@ -57,24 +57,23 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [align the assemblies as lanes](#align-the-assemblies-as-lanes), and
   [`agc`](https://github.com/refresh-bio/agc) to unpack the gaur assembly
 - [`bcftools`](https://samtools.github.io/bcftools/) and
-  [Beagle](https://faculty.washington.edu/browning/beagle/beagle.html) (a Java
-  program, not on conda's default channels), to
+  [Beagle](https://faculty.washington.edu/browning/beagle/beagle.html), to
   [phase the panel](#phase-the-panels-haplotypes-around-polled)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools,pigz -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
 
 ```bash
 # Debian/Ubuntu
 sudo apt install tabix minimap2 samtools bcftools pigz
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge htslib vg vcfbub gfatools minimap2 \
-  samtools liftoff agc bcftools pigz
+  samtools liftoff agc bcftools beagle pigz
 # any platform
 # gfa-to-tabix 5.3.0 or later
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools,pigz -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
 
 ## The data
 
@@ -359,7 +358,7 @@ band hidden:
 Open `chr1:2,400,001-2,790,000`, the core with the flanks where the alleles
 part:
 
-<Figure caption="The same rows at every SNP. The Pf and Pc rows stay grey, the reference's bases, across a stretch wider than the nine markers, while two blocks of p rows, at the top and bottom of p, differ from it throughout. Past the Friesian duplication's end, the Pf rows turn blue and the Pc rows stay grey." src="/img/pangenome/bovine_polled_wgs.png" />
+<Figure caption="The same rows at every SNP. The Pf and Pc rows stay grey, the reference's bases, across a stretch wider than the nine markers, while two blocks of p rows, at the top and bottom of p, differ from it throughout. Past the Friesian duplication's end, the Pf rows turn blue and most Pc rows stay grey." src="/img/pangenome/bovine_polled_wgs.png" />
 
 Over the core's 2,616 SNPs, a Pf or Pc haplotype differs from the reference at
 about nine. From 2.74 Mb the Pf haplotypes part from the Pc ones.[^beagle]
