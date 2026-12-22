@@ -177,6 +177,38 @@ export const hicSpecs: ScreenshotSpec[] = [
     readyTimeout: 360000,
   },
 
+  // Rao 2017's cohesin loss: the treated map over its own control, one cell
+  // line, where the K562 over GM12878 figure compares two genomes.
+  {
+    mode: 'url',
+    name: 'hic/cohesin_loss',
+    url: lgvSession(DEMO_CONFIG, {
+      assembly: 'hg38',
+      loc: 'chr8:125,500,000-129,500,000',
+      trackLabels: 'offset',
+      tracks: [
+        {
+          trackId: 'mane_hg38',
+          labels: { description: { show: false } },
+          height: 50,
+        },
+        ...[
+          'hic_hct116_untreated',
+          'hic_hct116_auxin',
+          'hic_hct116_auxin_over_untreated',
+        ].map(trackId => ({
+          trackId,
+          height: 300,
+          heightMode: 'fixed',
+          legend: { show: true },
+        })),
+      ],
+    }),
+    viewportHeight: 1200,
+    readySelector: displayPainted('hic-display'),
+    readyTimeout: 240000,
+  },
+
   // An eigenvector fixes A only up to a sign per chromosome. On chr5 both files
   // are positive over gene-dense 5q31/5q35 and negative over the 5p14 desert,
   // so positive is A in both. From 157 Mb K562 turns B again, so the frame

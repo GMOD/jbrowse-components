@@ -161,6 +161,13 @@ its control.
 
 <Figure src="/img/hic/observed_control.png" caption="K562 over GM12878 at the BCR and ABL1 loci. The block between the two regions is the translocation K562 carries." links="Open this view=hic/observed_control" />
 
+For a treatment, open the menu on the treated map and pick its control.
+[Rao et al. 2017](https://doi.org/10.1016/j.cell.2017.09.026) tagged RAD21, a
+subunit of the cohesin ring that holds loops together, so that auxin degrades it
+in HCT116 cells:
+
+<Figure src="/img/hic/cohesin_loss.png" caption="HCT116 around MYC, untreated, after six hours of auxin, and the second over the first. The loops and domains fade once cohesin is gone, and the ratio draws them blue." links="Open this view=hic/cohesin_loss" />
+
 ## Fitting the triangle to the track height
 
 The triangle's natural height is half the view width, so on a wide view it is

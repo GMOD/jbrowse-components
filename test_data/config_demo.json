@@ -2101,6 +2101,44 @@
       }
     },
     {
+      "type": "HicTrack",
+      "trackId": "hic_hct116_untreated",
+      "name": "HCT116 RAD21-mAC in situ Hi-C, untreated (4DN 4DNFIP71EWXC)",
+      "assemblyNames": ["hg38"],
+      "category": ["Hi-C", "Cohesin loss"],
+      "adapter": {
+        "type": "HicAdapter",
+        "uri": "https://4dn-open-data-public.s3.amazonaws.com/fourfront-webprod/wfoutput/1cff8afa-5a13-4ad4-bcad-91fc3ced759c/4DNFIP71EWXC.hic"
+      }
+    },
+    {
+      "type": "HicTrack",
+      "trackId": "hic_hct116_auxin",
+      "name": "HCT116 RAD21-mAC in situ Hi-C, auxin 6 h (4DN 4DNFILIM6FDL)",
+      "assemblyNames": ["hg38"],
+      "category": ["Hi-C", "Cohesin loss"],
+      "adapter": {
+        "type": "HicAdapter",
+        "uri": "https://4dn-open-data-public.s3.amazonaws.com/fourfront-webprod/wfoutput/8ac79b4f-cfbf-4b2a-9fc2-898ed6c3e5e1/4DNFILIM6FDL.hic"
+      }
+    },
+    {
+      "type": "HicTrack",
+      "trackId": "hic_hct116_auxin_over_untreated",
+      "name": "HCT116 RAD21-mAC, auxin over untreated",
+      "assemblyNames": ["hg38"],
+      "category": ["Hi-C", "Cohesin loss"],
+      "adapter": {
+        "type": "HicAdapter",
+        "uri": "https://4dn-open-data-public.s3.amazonaws.com/fourfront-webprod/wfoutput/8ac79b4f-cfbf-4b2a-9fc2-898ed6c3e5e1/4DNFILIM6FDL.hic",
+        "controlAdapter": {
+          "type": "HicAdapter",
+          "uri": "https://4dn-open-data-public.s3.amazonaws.com/fourfront-webprod/wfoutput/1cff8afa-5a13-4ad4-bcad-91fc3ced759c/4DNFIP71EWXC.hic"
+        }
+      },
+      "displayDefaults": { "encoding": { "color": "observed/control" } }
+    },
+    {
       "type": "VariantTrack",
       "trackId": "hic_gm12878_loops",
       "name": "GM12878 Hi-C loops (HiCCUPS, ENCFF712NKX)",
