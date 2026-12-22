@@ -1,6 +1,7 @@
 import { cx, makeStyles } from '@jbrowse/core/util/tss-react'
 import { observer } from 'mobx-react'
 
+import { rowLabels } from '../../MultiLevelRubberband/rowLabel.ts'
 import HeaderSearchBoxes from './HeaderSearchBoxes.tsx'
 
 import type { LinearGenomeViewModel } from '../model.ts'
@@ -13,10 +14,14 @@ const useStyles = makeStyles()({
     minWidth: 0,
     gap: 12,
   },
-  // the only thing the orientation changes: side-by-side is the container as
-  // declared above, since this span is a flex item of the header bar either way
+  // stacked, the names, boxes and widths line up in columns
   vertical: {
-    flexDirection: 'column',
+    display: 'grid',
+    gridTemplateColumns: 'auto auto 1fr',
+    columnGap: 4,
+    '& > span': {
+      display: 'contents',
+    },
   },
 })
 
@@ -32,6 +37,9 @@ const HeaderSearchBoxRow = observer(function HeaderSearchBoxRow({
   sideBySide: boolean
 }) {
   const { classes } = useStyles()
+  const labels = rowLabels(
+    views.map(v => ({ assemblyNames: v.assemblyDisplayNames })),
+  )
   return (
     <span
       className={cx(
@@ -39,8 +47,8 @@ const HeaderSearchBoxRow = observer(function HeaderSearchBoxRow({
         !sideBySide && classes.vertical,
       )}
     >
-      {views.map(view => (
-        <HeaderSearchBoxes key={view.id} view={view} />
+      {views.map((view, idx) => (
+        <HeaderSearchBoxes key={view.id} view={view} label={labels[idx]!} />
       ))}
     </span>
   )
