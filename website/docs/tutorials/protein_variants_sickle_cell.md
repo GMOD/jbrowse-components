@@ -74,14 +74,16 @@ The crystal holds two hemoglobin molecules, which shows how sickle fibers form.
 In the protein view's menu, pick **Assembly → Deposited model (every chain)** to
 draw both, then click **Reset Zoom**.
 
-Valine 6 of one molecule fills a pocket between Phe85 and Leu88 of the other, as
-panel C of the first figure shows. Glutamate carries a charge and does not fit
-there, so wild-type hemoglobin stays apart.
+Every β chain has a valine 6, so the label's residue appears several times. Look
+for the one where the two molecules touch: valine 6 of chain H fills a pocket
+between Phe85 and Leu88 of chain B, as panel C of the first figure shows.
+Glutamate carries a charge and does not fit there, so wild-type hemoglobin stays
+apart.
 
 ## See who has the variant
 
 The 1000 Genomes callset is a VCF with a column per person, which JBrowse draws
-as a row per person. This track reads a slice of it around _HBB_:
+as a row per person. We cut a slice of it around _HBB_:
 
 <!-- from: scripts/build_hbb_1000g_slice.sh -->
 
@@ -92,7 +94,10 @@ bcftools view -r chr11:5220000-5235000 -Oz -o 1kGP_3202.chr11_HBB.vcf.gz \
 tabix -p vcf 1kGP_3202.chr11_HBB.vcf.gz
 ```
 
-```json addtrack loc=chr11:5226956-5227046
+Choose **File → Open track... → Add track from pasted JSON**, paste this and
+press **Submit**:
+
+```json addtrack loc=chr11:5226956-5227046[rev]
 {
   "type": "VariantTrack",
   "trackId": "kgp3202_chr11_snv",
@@ -118,10 +123,12 @@ tabix -p vcf 1kGP_3202.chr11_HBB.vcf.gz
 }
 ```
 
-The sickle variant is the T>A record under codon 7. Right-click its column and
-pick **Sort rows by genotype here**, which gathers the people who have it. At
-3,202 rows the block is a few pixels tall, so in the track menu pick **Row
-height → Custom...** and enter `2`.
+The sickle variant is the T>A record at `chr11:5,227,002`, under codon 7. Turn
+off **Highlights → Show highlights in all views** in the genome view's menu,
+since the band tints the genotypes. Right-click the variant's column and pick
+**Sort rows by genotype here**, which gathers the people who have it. At 3,202
+rows the block is a few pixels tall, so in the track menu pick **Row height →
+Custom...** and enter `2`.
 
 <Figure src="/img/protein/hbb_1000_genomes.png" caption="1000 Genomes genotypes sorted at the sickle variant, one row per person. Light blue is one copy, dark blue two." />
 

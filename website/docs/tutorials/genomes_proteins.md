@@ -71,15 +71,15 @@ its column in the alignment, and hovering either of those lights up the codon.
 
 ## Open p53 bound to another protein
 
-A crystal often holds more than one protein. Set the **Structure** box to 1YCR,
-or open
-[the protein browser with 1YCR chosen](https://genomes.jbrowse.org/protein-browser/?gene=TP53&ref=9606&structure=1ycr),
-and launch it. The entry holds MDM2, which marks p53 for destruction, and the
-short piece of p53 it grips.
+A crystal often holds more than one protein. Open
+[the protein browser with entry 1YCR chosen](https://genomes.jbrowse.org/protein-browser/?gene=TP53&ref=9606&structure=1ycr)
+and click **Open in JBrowse ↗**. The entry holds MDM2, which marks p53 for
+destruction, and the short piece of p53 it grips.
 
 The chain picker in the structure's header lists both. JBrowse starts on the
 chain that aligns to the transcript, so hovering a codon finds the right
-protein.
+protein. Pick **Mapped chain** in the palette menu to color that chain apart
+from the rest.
 
 <Figure src="/img/protein/tp53_mapped_chain.png" caption="The chain picker on 1YCR: the p53 peptide (blue) is mapped to the gene, and MDM2 stays gray." />
 
@@ -100,15 +100,19 @@ Type a gene into the protein browser's search box. Under **Advanced**, the
 species box takes any species genomes.jbrowse.org hosts with NCBI gene
 annotation.
 
-- Type a position into the **Residue** box, or click a domain on the map, to
-  choose what the session opens on. **Clear** opens the whole gene.
+- Click a domain on the map to open the session on it. For one residue, type its
+  position into the **Residue** box and click **Focus**. If the page is already
+  focused somewhere, click **Clear** first. With no focus, the session opens on
+  the whole gene.
 - **Partners...** and **Ligands...** list the proteins and small molecules that
-  PDB entries show touching this one, and clicking one opens that complex.
+  PDB entries show touching this one, with a red mark where each does. Click a
+  mark to choose that complex.
 - The structure defaults to a PDB entry where the residue touches DNA, a ligand
   or another protein, and otherwise to the AlphaFold model.
 
 Many proteins have no experimental structure. _VviAGL11_ is a grapevine gene in
-which one change, arginine 197 to leucine, is linked to seedless grapes
+which one change, arginine 197 to leucine, is linked to seedless grapes; NCBI
+and the browser call it _MADS5_
 ([Royo et al. 2018](https://doi.org/10.1104/pp.18.00259)).
 [Open it at residue 197](https://genomes.jbrowse.org/protein-browser/?gene=AGL11&ref=29760&residue=197),
 and the model opens colored by AlphaFold's confidence: dark blue is very high,

@@ -97,14 +97,16 @@ tab builds an alignment from the orthologs NCBI publishes for vertebrate and
 insect genes, one row per species:
 
 - **Query species** is the species the gene came from: a scientific name, a
-  common name or a taxon ID.
+  common name or a taxon ID. If the lookup fails on the name filled in, type the
+  common one, such as `dog` where it says _Canis lupus_.
 - **Rows to align** is how many species to include, closest first.
 - **Choose isoform** picks the transcript the genome view stays linked to.
 - **MSA Algorithm** offers aligners EBI runs and one that runs in your browser.
 
 **BLAST query** finds related proteins for a gene with no ortholog report, and
-**Manual upload** takes an alignment of your own. Press **Submit**, then choose
-**View → Zoom → Fit width** (the eye icon) to see the whole alignment.
+**Manual upload** takes an alignment of your own. Press **Submit**, then open
+the alignment's **⋮** menu and choose **View → Zoom → Fit width** to see all of
+it.
 
 <Figure src="/img/genomes_msa/launch_sequence.png" caption="The Orthologs tab for NLRP1, then the alignment it builds. Each colored block is a conserved domain on that species' protein." />
 
@@ -123,8 +125,12 @@ genome, alignment and structure in three columns.
 On hg38, UCSC projects UniProt's annotations onto the genome, and
 genomes.jbrowse.org hosts them as tracks: **UniProt - Domains**, **Chains**,
 **Mutations** and **AA Modifications**. The track draws a domain once per
-isoform. In **Filter by...** in the track menu, add the row `uniProtId` is
-`Q9C000` (your gene's reviewed entry) to keep one record.
+isoform. To keep one record, choose **Filter by → Edit filters...** in the track
+menu and type the gene's reviewed entry, here for _NLRP1_:
+
+```js
+feature.uniProtId == 'Q9C000'
+```
 
 <Figure src="/img/genomes_msa/genomic_domains.png" caption="NLRP1 with UniProt - Domains filtered to the gene's reviewed entry. Each domain sits over the exons that encode it." />
 

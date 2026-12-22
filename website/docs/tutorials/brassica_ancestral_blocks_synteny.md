@@ -358,7 +358,7 @@ bash build_brassica_ack_synteny.sh my_build mine mine.fa mine.gff3
 
 Open `brassica_ack_build/config.json` in JBrowse Desktop with **File → Session →
 Open config.json or .jbrowse file...**, or serve the folder and
-[point a JBrowse Web at its config](/docs/tutorials/cli_desktop#serve-the-config-folder-on-the-web).
+[point a JBrowse Web at its config](/docs/config_guides/deploying#serve-a-config-apart-from-the-app).
 
 ## See also
 

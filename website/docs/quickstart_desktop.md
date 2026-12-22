@@ -51,10 +51,12 @@ The genome comes first, because every other file is drawn along one.
 - Click **Open your own genome** on the start screen.
 - Drag `genome.fa` onto the dialog, or click the drop area to browse for it.
 - Type `volvox` as the **Genome name** and click **Open**.
+- JBrowse asks which view to launch. Click **Launch view**, then **Open**.
 
 <Figure src="/img/desktop-open-genome-steps.png" caption="Open your own genome (1), then the drop area for the sequence file (2)." />
 
-JBrowse opens an empty view of the genome's first sequence, `ctgA`.
+You now have an empty view of the genome's first sequence, `ctgA`. It has to be
+open before you add files to it.
 
 ## Add genes, reads and variants
 
@@ -67,8 +69,8 @@ JBrowse opens an empty view of the genome's first sequence, `ctgA`.
 You now have the view from the top of this page. A drawn file is called a
 **track**.
 
-- **Genes** are drawn as boxes for the parts kept in the final RNA, joined by
-  lines.
+- **Genes** are boxes joined by lines. Gold is the part that codes for protein,
+  teal is the untranslated ends, and the lines are introns.
 - **Reads** are grey bars, with a graph of how many cover each base above them.
   A colored mark is a base that differs from the genome.
 - **Variants** line up under the colored columns in the reads they were called
@@ -82,8 +84,8 @@ You now have the view from the top of this page. A drawn file is called a
 - **Turn tracks on and off:** click the track selector button at the top left of
   the view.
 - **Find a gene:** open the menu (⋮) on the `genes.gff3` track and choose
-  **Index track**. When it finishes, type `EDEN` into the location box and pick
-  it from the list.
+  **Track actions → Index track**. When it finishes, type `EDEN` into the
+  location box and pick it from the list.
 
 [](/docs/user_guides/basic_usage) covers the rest of the controls.
 
@@ -97,7 +99,8 @@ thousands of other species.
 Drag your file onto the view, with its index if it needs one
 ([table below](#if-your-file-needs-an-index)), and click **Add 1 track**. With
 no file at hand, choose **File → Open track...** and paste this address as the
-**Main file**. It holds RNA-seq reads from a lung cancer cell line:
+**Main file**, then click **Add**. It holds RNA-seq reads from a lung cancer
+cell line:
 
 ```text
 https://jbrowse.org/demos/metex14/NCI-H596_RNA.bam

@@ -63,30 +63,34 @@ tabix-indexed VCF of your own slices the same way.
 
 ## Open SOD1 on codon 40
 
-Dog10K is called against the canFam4 genome, so open the
-[canFam4 hub on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/canFam4/)
-and launch the structure and an alignment from the gene's right-click menu:
+Dog10K is called against the canFam4 genome. On its
+[page on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/canFam4/), click
+**JBrowse**, which opens it with the RefSeq genes on. Then launch the structure
+and an alignment from the gene's right-click menu:
 
 - type `chr31:27123013-27123103` into the location box
-- in the track selector, tick **NCBI RefSeq - RefSeq Curated**
 - right-click the _SOD1_ transcript and choose **Launch → Protein view...**.
-  Check 7WX0, a crystal of the E40K protein, uncheck the AlphaFold model, and
-  press **Launch**
-- right-click the transcript again, choose **Launch → MSA view...** and press
-  **Submit**, which aligns _SOD1_ from other species
-- click **Reset Zoom**, the circular arrow at the top right of the structure
-- hover column 40 of the `dog_query` row in the alignment
+  7WX0, a crystal of the E40K protein, is already checked. Press **Launch**
+- right-click the transcript again and choose **Launch → MSA view...**. Type
+  `dog` as the **Query species**, untick **Open beside the genome view** so the
+  alignment opens under the gene, and press **Submit**, which aligns _SOD1_ from
+  other species
+- drag along the scale bar over codon 40, the `E` at
+  `chr31:27,123,057-27,123,059`, and pick **Highlight region**
+- scroll the alignment right until the highlighted column is in view
 
-JBrowse lights up the codon, the column and the residue, and the protein view's
-header shows both letters: glutamate in the dog genome, lysine in the crystal.
+The highlight marks the codon, its column and the residue. Hover the codon and
+the protein view's header shows both letters: glutamate in the dog genome,
+lysine in the crystal.
 
 <Figure src="/img/protein/sod1_codon_hover.png" caption="Codon 40 on the gene, its column across species, and lysine 40 in the crystal of the E40K protein." />
 
 ## Check whether another species has the change
 
 Read down the highlighted column. Most mammals have glutamate (`E`), as healthy
-dogs do, but the horse has lysine (`K`), the residue that goes with disease in
-dogs. Fish, frogs and birds have other residues again.
+dogs do. Horses and the donkey, the nine-banded armadillo and two bats have
+lysine (`K`), the residue that goes with disease in dogs. Most fish have proline
+(`P`), and birds and frogs have aspartate (`D`).
 
 A residue that is normal in one species can still do harm in another, because
 the rest of the protein differs too. Finding the variant's residue in another
@@ -132,7 +136,9 @@ awk -F'\t' 'BEGIN { OFS = "\t"
 The track reads hosted copies of the slice and the sheet; for your own, point
 `vcfGzLocation` and `samplesTsvLocation` at the files the commands wrote.
 `rows.color` is the sheet column that colors the rows, and `facet` groups them
-by it, in the order `sort` lists:
+by it, in the order `sort` lists. Close the structure and the alignment, choose
+**File → Open track... → Add track from pasted JSON**, paste this and press
+**Submit**:
 
 ```json addtrack
 {
@@ -169,8 +175,9 @@ by it, in the order `sort` lists:
 ```
 
 Type `chr31:27122805-27122834 chr31:27123013-27123103` into the location box,
-which puts an intronic variant beside codon 40 and gives the view in the figure
-at the top of the page.
+which puts an intronic variant beside codon 40, and turn off **Highlights → Show
+highlights in all views** in the view's menu, since the band tints the
+genotypes. That gives the view in the figure at the top of the page.
 
 The intronic variant is in wolves, coyotes and every group of dogs. E40K is in
 198 of the 1,920 dogs, village dogs and breed dogs alike, and in none of the

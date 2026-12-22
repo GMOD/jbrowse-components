@@ -55,10 +55,11 @@ hg38. A BAM of your own, with its `.bai` index beside it, loads the same way.
 
 ## Load both cell lines' RNA-seq over exons 13 to 15
 
-Open [hg38 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/hg38/) and
-tick **NCBI RefSeq - RefSeq Select and MANE** in the track selector. Type this
-into the location box, which shows the three exons side by side with the introns
-cut short:
+On the
+[hg38 page of genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/hg38/),
+click **JBrowse**, which opens it with the RefSeq genes on. Type this into the
+location box to show exons 13, 14 and 15 side by side, left to right, with the
+introns cut short:
 
 ```text
 chr7:116771458-116771694 chr7:116771809-116772029 chr7:116774841-116775151
@@ -80,17 +81,19 @@ for each splice junction, labeled with the number of reads that cross it.
 An RNA-seq read that crosses an intron aligns in two pieces, and the arc joins
 them. In EBC-1, one arc joins exon 13 to exon 14 and another joins exon 14 to
 exon 15. In NCI-H596, nearly every read jumps from exon 13 to exon 15, and the
-coverage over exon 14 is almost flat.
+coverage over exon 14 is close to zero.
 
 ## Find the DNA change at the splice site
 
 An intron starts with the bases GT, which the cell's splicing machinery needs to
 find the end of the exon before it. Look for a change there in the DNA reads:
 
+- add `https://jbrowse.org/demos/metex14/NCI-H596_DNA.bam` with **File → Open
+  track...**, as before
 - pick **Copy or move view → Copy view** in the view's menu. The copy opens
-  under the first view; close its RNA-seq tracks
-- add `https://jbrowse.org/demos/metex14/NCI-H596_DNA.bam` to the copy
-- type `chr7:116771975-116772005`, the end of exon 14, into its location box
+  under the first view. Close its two RNA-seq tracks, which leaves the DNA reads
+- type `chr7:116771975-116772005`, the end of exon 14, into the copy's location
+  box
 - right-click a read at chr7:116,771,990 and pick **Sort by → Base**
 
 Every read has T where the intron's first base should be G, so NCI-H596 has no
@@ -107,9 +110,10 @@ Without the exon, the receptor stays on.
   region**. A highlight appears in every linked view.
 - Right-click the gene and choose **Launch → Protein view...**. Type `3BUX`, a
   crystal of CBL holding that stretch of MET, into **Add PDB ID** and press
-  Enter. Uncheck the AlphaFold model and press **Launch**.
+  Enter. It joins the list checked. Press **Launch**.
 - In the protein view's menu, pick **Assembly**, then assembly 5, which draws
-  CBL with the MET stretch. Rotate until the highlighted residues face you.
+  CBL with the MET stretch, and click **Reset Zoom**, the circular arrow at the
+  top right of the structure. Rotate until the highlighted residues face you.
 
 They lie in a groove on CBL. Tyrosine 1003 is numbered on NM_000245; papers that
 use the longer NM_001127500 call it 1021.

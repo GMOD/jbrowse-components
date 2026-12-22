@@ -52,8 +52,10 @@ first session; the sections below cover each way to open data, one at a time.
   CRAM cannot decode, and a feature has no sequence to show.
 - **More options** sets a display name, refName aliases (`chr1` and `1` as one
   contig) or cytobands. **Add another genome** stages the current one and starts
-  on the next, for comparative views. **Open** opens a linear genome view on the
-  new assembly.
+  on the next, for comparative views.
+- **Open** starts a session on the new genome and asks which view to launch.
+  Click **Launch view**, then **Open** for a linear genome view. Files can be
+  dropped on the session once a view is open.
 
 ## Browse hosted genomes
 
@@ -101,11 +103,11 @@ its tracks appear in the track selector beside any you added by hand.
 
 ### Search a track's names
 
-Open the track's menu (the **⋮** button on the track, or its entry in the track
-selector) and choose **Index track**. Indexing runs as a background job, after
-which names from that track can be typed into the location box. It is the in-app
-equivalent of `jbrowse text-index`, and appears only on a track it can index: a
-GenBank file, or GFF3, GTF or VCF, plain or tabix-indexed.
+Open the track's menu (the **⋮** button on the track) and choose **Track actions
+→ Index track**. Indexing runs as a background job, after which names from that
+track can be typed into the location box. It is the in-app equivalent of
+`jbrowse text-index`, and appears only on a track it can index: a GenBank file,
+or GFF3, GTF or VCF, plain or tabix-indexed.
 
 ## Save and reopen sessions
 
@@ -181,9 +183,11 @@ jbrowse-desktop --genome hg38 tumor.bam --track hg38-ncbiRefSeqCurated --loc EGF
 jbrowse-desktop myproject/config.json extra.bw --loc chr1:1-100,000
 ```
 
-- A FASTA, 2bit or `.chrom.sizes` is the genome, which `aliases:<file>` and
-  `cytobands:<file>` can follow. Any other file opens as a track, typed by its
-  name, and `name:<label>` and `index:<file>` can follow it.
+- A FASTA, 2bit or `.chrom.sizes` is the genome. A FASTA needs its `.fai` beside
+  it here, from `samtools faidx genome.fa`; without one the view stays on
+  Loading. `aliases:<file>` and `cytobands:<file>` can follow it. Any other file
+  opens as a track, typed by its name, and `name:<label>` and `index:<file>` can
+  follow it.
 - A typed flag such as `--bam` or `--bigwig` sets the type of a file with an
   unrecognized name; `jbrowse-desktop --help` lists them.
 - `--genome` opens a genome from
