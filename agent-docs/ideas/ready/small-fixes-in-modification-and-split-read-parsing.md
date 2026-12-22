@@ -1,16 +1,9 @@
 ---
 name: small-fixes-in-modification-and-split-read-parsing
-description: "Pseudouridine gets no name or color from a mistyped code, ChEBI and U spellings of an MM header lose fills and coverage, SA entries are decoded by two parsers that disagree on clips, and a tooltip argument gives the wrong depth."
+description: "ChEBI and U spellings of an MM header lose fills and coverage, SA entries are decoded by two parsers that disagree on clips, and a tooltip argument gives the wrong depth."
 ---
 
 # Small fixes in modification and split-read parsing
-
-## Pseudouridine shows as a bare number
-
-An RNA modBAM with `T+17802` calls shows `17802` in a fallback color in the
-menu, legend and tooltip. Reproduced with a test: the table in
-`plugins/alignments/src/shared/modificationData.ts` has the key `17082`. Correct
-it and add one test; the filter code stays the raw `17802`.
 
 ## Two legal MM spellings behave differently
 

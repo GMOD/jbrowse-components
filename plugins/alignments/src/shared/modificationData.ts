@@ -49,7 +49,7 @@ export const modificationData: Record<string, ModificationData> = {
   e: { color: 'rgb(141, 221, 208)', name: '5fU', base: 'T' },
   b: { color: 'rgb(0,100,47)', name: '5caU', base: 'T' },
   a: { color: 'rgb(51,0,111)', name: '6mA', base: 'A' },
-  17082: { color: 'rgb(51,153,255)', name: 'pseU', base: 'T' },
+  17802: { color: 'rgb(51,153,255)', name: 'pseU', base: 'T' },
   17596: { color: 'rgb(102,153,0)', name: 'inosine', base: 'A' },
   21839: { color: 'rgb(153,0,153)', name: '4mC', base: 'C' },
 }

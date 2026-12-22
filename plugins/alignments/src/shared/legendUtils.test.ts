@@ -623,6 +623,12 @@ describe('getReadDisplayLegendItems', () => {
     ])
   })
 
+  test('pseudouridine, called by its ChEBI code, is named', () => {
+    expect(labels('modifications', [], new Map([['17802', 'blue']]))).toEqual([
+      'pseU',
+    ])
+  })
+
   test('a code filter keeps only the listed swatch', () => {
     const mods = new Map([
       ['m', 'red'],
