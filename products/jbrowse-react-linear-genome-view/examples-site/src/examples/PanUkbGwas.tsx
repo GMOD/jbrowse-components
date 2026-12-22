@@ -34,7 +34,7 @@ const FEATURED: Record<string, string> = {
   'continuous-4079-both_sexes-irnt': 'chr4:81,000,000..82,500,000',
   'biomarkers-30690-both_sexes-irnt': 'chr1:54,500,000..56,000,000',
   'biomarkers-30780-both_sexes-irnt': 'chr19:11,000,000..11,500,000',
-  'icd10-E11-both_sexes': 'chr10:112,500,000..113,500,000',
+  'icd10-E11-both_sexes': 'chr10:114,250,000..115,250,000',
   'icd10-I25-both_sexes': 'chr9:21,500,000..22,500,000',
   'icd10-J45-both_sexes': 'chr17:37,500,000..38,500,000',
 }
@@ -52,21 +52,23 @@ function popOptions(p: Phenotype) {
   ]
 }
 
+// Pan-UKB positions are GRCh37
 const assembly = {
-  name: 'hg38',
-  uri: 'https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz',
+  name: 'hg19',
+  aliases: ['GRCh37'],
+  uri: 'https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz',
   refNameAliases: {
-    uri: 'https://jbrowse.org/genomes/GRCh38/hg38_aliases.txt',
+    uri: 'https://jbrowse.org/genomes/hg19/hg19_aliases.txt',
   },
   cytobands: {
-    uri: 'https://jbrowse.org/genomes/GRCh38/cytoBand.txt',
+    uri: 'https://jbrowse.org/genomes/hg19/cytoBand.txt',
   },
 }
 
 const NCBI_REFSEQ_TRACK = {
-  trackId: 'ncbi_refseq_hg38',
+  trackId: 'ncbi_refseq_hg19',
   name: 'NCBI RefSeq genes',
-  uri: 'https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz',
+  uri: 'https://jbrowse.org/ucsc/hg19/ncbiRefSeq.gff.gz',
   csi: true,
   displayDefaults: {
     height: 200,
@@ -81,7 +83,7 @@ function makeTrack(p: Phenotype, scoreColumn: string, label: string) {
     type: 'GWASTrack',
     trackId: 'panukb_gwas',
     name: `${p.description} — ${label}`,
-    assemblyNames: ['hg38'],
+    assemblyNames: ['hg19'],
     adapter: {
       type: 'GWASAdapter',
       scoreColumn,
@@ -105,7 +107,7 @@ function GenomeView({
     tracks: [makeTrack(phenotype, scoreColumn, label), NCBI_REFSEQ_TRACK],
     view: {
       loc: FEATURED[phenotype.id] ?? 'chr1',
-      tracks: ['panukb_gwas', 'ncbi_refseq_hg38'],
+      tracks: ['panukb_gwas', 'ncbi_refseq_hg19'],
     },
   })
   return state ? <JBrowseLinearGenomeView viewState={state} /> : null
