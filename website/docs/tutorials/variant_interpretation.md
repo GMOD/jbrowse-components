@@ -201,8 +201,8 @@ bring the high risk of a disabled _BRCA2_ copy. It does not mean no effect:
   damages DNA: 44% of the usual dose had the same effect
   ([Mesman et al. 2019](https://doi.org/10.1038/s41436-018-0052-2))
 - a study of over 150,000 people found it somewhat more often in those with
-  cancer, with odds of 1.28 for breast cancer and 1.26 for ovarian cancer
-  ([Meeks et al. 2016](https://doi.org/10.1093/jnci/djv315))
+  cancer: the odds were 1.28 times as high for breast cancer and 1.26 times for
+  ovarian cancer ([Meeks et al. 2016](https://doi.org/10.1093/jnci/djv315))
 
 ## Check the call in a carrier's reads
 
