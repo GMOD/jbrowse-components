@@ -1,7 +1,7 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { ConfigurationSchema } from './configurationSchema.ts'
-import { fillIndexType } from './indexType.ts'
+import { fillIndexType, indexTypeFollowsLocation } from './indexType.ts'
 
 /**
  * BAM's `index`, which is the tabix pair over a different enumeration: BAI/CSI
@@ -45,6 +45,10 @@ export function bamIndexSchema() {
   return ConfigurationSchema(
     'BamIndex',
     { ...bamIndexFields },
-    { closed: true, preProcessSnapshot: fillIndexType },
+    {
+      closed: true,
+      preProcessSnapshot: fillIndexType,
+      actions: indexTypeFollowsLocation,
+    },
   )
 }

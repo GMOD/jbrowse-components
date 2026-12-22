@@ -1,5 +1,5 @@
 import { isPlainObject } from '../util/objectUtils.ts'
-import { fillLocations, siblingUri } from './fillLocations.ts'
+import { fillLocations, siblingUri, writtenOver } from './fillLocations.ts'
 import { indexSuffix, isCsiLocation } from './indexType.ts'
 
 import type { IndexType, SiblingIndexType } from './indexType.ts'
@@ -33,19 +33,22 @@ export function requestedIndexType(
  * follows from {@link requestedIndexType}, so the type and the extension cannot
  * disagree, and whatever the config wrote under `index` then wins member by
  * member: naming a location keeps the derived type, naming a type keeps the
- * derived location, and an `indexType` the enumeration does not have reaches MST
- * to be refused rather than being quietly read as the sibling format.
+ * derived location. An `index` that is no object, or an `indexType` the
+ * enumeration does not have, reaches the schema to be refused rather than being
+ * quietly read as the sibling format.
  */
 export function indexSnapshot(
   snap: Record<string, unknown>,
   fallback: SiblingIndexType,
-) {
+): unknown {
+  const index = snap.index ?? {}
   const indexType = requestedIndexType(snap, fallback)
-  return {
-    indexType,
-    location: siblingUri(snap, indexSuffix(indexType)),
-    ...(isPlainObject(snap.index) ? snap.index : {}),
-  }
+  return isPlainObject(index)
+    ? writtenOver(
+        { indexType, location: siblingUri(snap, indexSuffix(indexType)) },
+        index,
+      )
+    : index
 }
 
 /** {@link indexSnapshot} for the tabix family, whose sibling format is TBI. */

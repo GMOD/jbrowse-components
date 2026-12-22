@@ -93,7 +93,10 @@ const configSchema = ConfigurationSchema(
      * ```
      */
     preProcessSnapshot: snap =>
-      expandMafShorthand(snap, 'bedGzLocation', tabixIndexSlot, ['csi']),
+      expandMafShorthand(snap, 'bedGzLocation', tabixIndexSlot, [
+        'csi',
+        'index',
+      ]),
   },
 )
 

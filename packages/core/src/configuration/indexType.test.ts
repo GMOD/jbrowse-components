@@ -1,7 +1,10 @@
 import { guessTabixIndex } from '../util/tracks.ts'
+import { bamIndexSchema } from './bamIndexFields.ts'
+import { setConf } from './getConf.ts'
 import { readConfObject } from './readConfObject.ts'
 import { tabixIndexSchema } from './tabixIndexFields.ts'
 import { expandTabixShorthand, indexSnapshot } from './tabixShorthand.ts'
+import { expandUriShorthand } from './uriShorthand.ts'
 
 import type { FileLocation } from '../util/types/data.ts'
 
@@ -56,6 +59,51 @@ describe('an index sub-schema infers its type from the file it names', () => {
   test('naming nothing keeps the sibling format', () => {
     expect(indexTypeOf({})).toBe('TBI')
   })
+})
+
+describe('an index repointed at another file', () => {
+  test.each([
+    ['TBI', tabixIndexSchema(), 'x.vcf.gz'],
+    ['BAI', bamIndexSchema(), 'x.bam'],
+  ])('takes the type the new name says, %s', (sibling, schema, file) => {
+    const index = schema.create({ location: { uri: `${file}.csi` } })
+    const repoint = (uri: string) => {
+      setConf(index, 'location', { uri, locationType: 'UriLocation' })
+      return readConfObject(index, 'indexType')
+    }
+    expect(repoint(`${file}.${sibling.toLowerCase()}`)).toBe(sibling)
+    expect(repoint(`${file}.csi`)).toBe('CSI')
+  })
+
+  test.each([
+    ['says none', 'https://x.org/file?id=1', 'https://x.org/file?id=2'],
+    ['says what the old one did', 'old/x.vcf.gz.tbi', 'new/x.vcf.gz.tbi'],
+  ])('keeps a stated type under a name that %s', (_, from, to) => {
+    const index = tabixIndexSchema().create({
+      location: { uri: from },
+      indexType: 'CSI',
+    })
+    setConf(index, 'location', { uri: to, locationType: 'UriLocation' })
+    expect(readConfObject(index, 'indexType')).toBe('CSI')
+  })
+})
+
+test.each([null, undefined])(
+  'a derived member written %p is unset, so the shorthand still fills it',
+  unset => {
+    expect(
+      expandUriShorthand({ uri: 'x.bed', bedLocation: unset }, 'bedLocation'),
+    ).toEqual({ bedLocation: { uri: 'x.bed' } })
+    expect(
+      indexSnapshot({ uri: 'x.bam', index: { location: unset } }, 'BAI'),
+    ).toEqual({ indexType: 'BAI', location: { uri: 'x.bam.bai' } })
+  },
+)
+
+test('an index that is no object is left to be refused', () => {
+  expect(indexSnapshot({ uri: 'x.bam', index: 'y.bam.csi' }, 'BAI')).toBe(
+    'y.bam.csi',
+  )
 })
 
 describe('the shorthand reads one index type out of three spellings', () => {

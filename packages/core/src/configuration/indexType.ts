@@ -2,6 +2,8 @@ import { fileNameOf, indexTypeNamedBy } from '@jbrowse/add-track-core'
 
 import { isPlainObject } from '../util/objectUtils.ts'
 
+import type { ConfigNodeActions } from './types.ts'
+
 /** The sibling index format of a family: TBI for tabix, BAI for BAM. */
 export type SiblingIndexType = 'TBI' | 'BAI'
 export type IndexType = SiblingIndexType | 'CSI'
@@ -22,14 +24,17 @@ export function indexSuffix(indexType: IndexType) {
  * versions, which have no inference to fall back on.
  */
 export function isCsiLocation(location: unknown) {
-  if (!isPlainObject(location)) {
-    return false
-  }
+  return indexTypeOfLocation(location) === 'CSI'
+}
+
+function indexTypeOfLocation(location: unknown) {
   // a file picked in the browser carries only its name
-  const file = location.uri ?? location.localPath ?? location.name
-  return (
-    typeof file === 'string' && indexTypeNamedBy(fileNameOf(file)) === 'CSI'
-  )
+  const file = isPlainObject(location)
+    ? (location.uri ?? location.localPath ?? location.name)
+    : undefined
+  return typeof file === 'string'
+    ? indexTypeNamedBy(fileNameOf(file))
+    : undefined
 }
 
 /**
@@ -45,4 +50,25 @@ export function fillIndexType(snap: Record<string, unknown>) {
   return snap.indexType === undefined && isCsiLocation(snap.location)
     ? { ...snap, indexType: 'CSI' }
     : snap
+}
+
+/**
+ * An index sub-schema's write of `location` takes the type the new file's name
+ * says where the old name said another, so a CSI repointed at a `.tbi` is not
+ * opened as a CSI. A type stated for a misnamed file outlives a move.
+ */
+export function indexTypeFollowsLocation(
+  self: ConfigNodeActions & { location?: unknown },
+) {
+  const { setSlot } = self
+  return {
+    setSlot(slotName: string, value: unknown) {
+      const before = indexTypeOfLocation(self.location)
+      setSlot(slotName, value)
+      const named = indexTypeOfLocation(self.location)
+      if (named && named !== before) {
+        setSlot('indexType', named === 'CSI' ? named : undefined)
+      }
+    },
+  }
 }

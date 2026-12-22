@@ -1,7 +1,7 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { ConfigurationSchema } from './configurationSchema.ts'
-import { fillIndexType } from './indexType.ts'
+import { fillIndexType, indexTypeFollowsLocation } from './indexType.ts'
 
 /**
  * The `index` sub-schema every tabix-indexed adapter declares: which index kind,
@@ -66,6 +66,10 @@ export function tabixIndexSchema() {
   return ConfigurationSchema(
     'TabixIndex',
     { ...tabixIndexFields },
-    { closed: true, preProcessSnapshot: fillIndexType },
+    {
+      closed: true,
+      preProcessSnapshot: fillIndexType,
+      actions: indexTypeFollowsLocation,
+    },
   )
 }

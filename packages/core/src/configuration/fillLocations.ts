@@ -22,7 +22,19 @@ export function fillLocations(
   for (const key of ['uri', 'baseUri', ...consumed]) {
     delete written[key]
   }
-  return { ...derived, ...written }
+  return writtenOver(derived, written)
+}
+
+/** `written` over `derived`, where a derived member written `null` or `undefined` is unset. */
+export function writtenOver(
+  derived: Record<string, unknown>,
+  written: Record<string, unknown>,
+) {
+  const out = { ...derived, ...written }
+  for (const key of Object.keys(derived)) {
+    out[key] = written[key] ?? derived[key]
+  }
+  return out
 }
 
 /**
