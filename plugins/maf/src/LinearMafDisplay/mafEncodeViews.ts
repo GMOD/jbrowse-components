@@ -12,11 +12,8 @@ import { createEncodeMemo } from '@jbrowse/render-core/encodeMemo'
 import { mafColorScales } from './colorScales.ts'
 import { perRowRefNameRanks } from './components/refNameRanks.ts'
 import { basesFieldOf } from './configSlotViews.ts'
-import {
-  EMPTY_MAF_COVERAGE,
-  createRowsSourceJoin,
-  encodeMafRows,
-} from './encodeMafRows.ts'
+import { EMPTY_MAF_COVERAGE, encodeMafRows } from './encodeMafRows.ts'
+import { keepEntries } from './keepEntries.ts'
 import { resolveRowPlan } from './rowPlan.ts'
 
 import type {
@@ -25,8 +22,10 @@ import type {
   MafUploadPayload,
 } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 import type { MafColorPalette } from '../LinearMafRenderer/util.ts'
-import type { MafFrameRecord, MafSummaryRecord } from '../types.ts'
+import type { MafSummaryRecord } from '../types.ts'
+import type { LocatedCodon } from './codons.ts'
 import type { configSlotViews } from './configSlotViews.ts'
+import type { ConservationUnit } from './conservationUnits.ts'
 import type { MafRowsEncodeProps, MafRowsSource } from './encodeMafRows.ts'
 import type { MafTopBands } from './mafTopBands.ts'
 import type { RowPlan } from './rowPlan.ts'
@@ -55,6 +54,10 @@ export interface MafRowPlanHost extends Pick<
   view: { initialized: boolean; coarseBpPerPx: number }
   configProblemsOf(conf: AnyConfigurationModel): string[]
   framesAdapterConfig: Record<string, unknown> | undefined
+  defaultCodonSpecies: string | undefined
+  rowsVisible: boolean
+  conservationBandActive: boolean
+  conservationUnit: ConservationUnit
   coarseTierActive: boolean
   canvasWidthPx: number
   height: number
@@ -116,6 +119,32 @@ export function mafRowPlanViews(self: MafRowPlanHost) {
         hasFrames: !!self.framesAdapterConfig,
       })
       return keepPlan(next)
+    },
+    /**
+     * #getter
+     * The rows area paints the codon overlay.
+     */
+    get codonCellsActive() {
+      return (
+        self.rowsVisible &&
+        this.rowPlan.bases === 'codon' &&
+        !!self.defaultCodonSpecies
+      )
+    },
+    /**
+     * #getter
+     * The conservation band is in per-codon (amino-acid identity) mode, with
+     * frames to define codons and per-base blocks to translate — the cheap
+     * summary path ships neither.
+     */
+    get codonConservationActive() {
+      return (
+        self.view.initialized &&
+        self.conservationBandActive &&
+        self.conservationUnit === 'codon' &&
+        !!self.framesAdapterConfig &&
+        !!self.defaultCodonSpecies
+      )
     },
     /**
      * #getter
@@ -289,18 +318,16 @@ export interface MafRowsEncodeHost extends Pick<
   refNameRanks: RefNameRanks
   rowIndexBySrc: Map<string, number>
   referenceRowIndex: number
-  defaultCodonSpecies: string | undefined
-  codonCellsActive: boolean
   codonConservationActive: boolean
   conservationBandActive: boolean
   detailOnScreen: ReadonlyMap<number, MafRegionData>
   summaryDataMap: ReadonlyMap<number, MafSummaryRecord[]>
-  framesDataMap: ReadonlyMap<number, MafFrameRecord[]>
+  codonsByRegion: ReadonlyMap<number, readonly LocatedCodon[]>
 }
 
 /** A region's encode inputs, and the tiers its rows draw from. */
 export function mafRowsEncodeViews(self: MafRowsEncodeHost) {
-  const join = createRowsSourceJoin()
+  const keepSources = keepEntries<number, MafRowsSource>()
   return {
     /**
      * #method
@@ -321,18 +348,12 @@ export function mafRowsEncodeViews(self: MafRowsEncodeHost) {
         refNameRanks: self.refNameRanks.ranks,
         refNameRankPalette: self.refNameRankPalette,
         rowIndexBySrc: self.rowIndexBySrc,
-        codons:
-          (self.codonCellsActive || self.codonConservationActive) &&
-          self.defaultCodonSpecies !== undefined
-            ? {
-                anchor: self.defaultCodonSpecies,
-                cells: self.codonCellsActive,
-                band: self.codonConservationActive,
-                refRowIndex: self.referenceRowIndex,
-              }
+        conservation: self.codonConservationActive
+          ? 'codon'
+          : self.conservationBandActive
+            ? 'base'
             : undefined,
-        conservation:
-          self.conservationBandActive && !self.codonConservationActive,
+        referenceRowIndex: self.referenceRowIndex,
       }
     },
     /**
@@ -345,11 +366,25 @@ export function mafRowsEncodeViews(self: MafRowsEncodeHost) {
     },
     /**
      * #getter
-     * Each region's detail and summary tiers, paired: what its rows
-     * draw from. A pair keeps its identity while neither tier moved.
+     * What each region's rows draw from (`MafRowsSource`). An entry keeps
+     * its identity while none of its members moved.
      */
     get rowsSources(): ReadonlyMap<number, MafRowsSource> {
-      return join(self.detailOnScreen, self.summaryDataMap, self.framesDataMap)
+      const { detailOnScreen, summaryDataMap, codonsByRegion } = self
+      const regions = new Set([
+        ...detailOnScreen.keys(),
+        ...summaryDataMap.keys(),
+      ])
+      return keepSources(
+        Array.from(regions, i => [
+          i,
+          {
+            detail: detailOnScreen.get(i),
+            summary: summaryDataMap.get(i),
+            codons: codonsByRegion.get(i),
+          },
+        ]),
+      )
     },
   }
 }

@@ -1,4 +1,3 @@
-import type { LocatedCodon } from '../LinearMafDisplay/codons.ts'
 import type {
   AlignmentContext,
   EmptyRecord,
@@ -282,8 +281,6 @@ export interface MafRowsPayload {
   identityBars?: MafIdentityBars
   /** The codon view's cells. */
   codonCells?: SpanChannels
-  /** The codons the cells and the band were drawn from, for the hover and the letters. */
-  codons?: readonly LocatedCodon[]
   /** The conservation band's bars, per base or per codon. */
   conservation?: MafIdentityBars
   /** Each species' insertions, while the bases paint the rows. */

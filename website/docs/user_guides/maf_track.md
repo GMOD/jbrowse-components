@@ -142,6 +142,14 @@ display) has two coding-aware options:
   stop, show the fill. The layer draws only at base level, with the residue
   written on each codon once there is room
 
+Every species is read with the reference contig's genetic code, the standard one
+unless the assembly's
+[`geneticCodes`](/docs/config_guides/assemblies#configuring-alternative-genetic-codes-translation-tables)
+names another, as for a mitochondrial contig. A species whose own code differs
+is therefore misread: over an _S. cerevisiae_ reference, CTG in _Candida
+albicans_ reads as leucine, though that yeast translates it as serine. The
+tooltip names a code other than the standard one.
+
 <!-- BEGIN GENERATED COLOR_TABLE maf -->
 
 <!-- prettier-ignore -->

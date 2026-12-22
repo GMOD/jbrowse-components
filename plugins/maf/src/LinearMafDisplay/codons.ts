@@ -1,5 +1,5 @@
 import { MIN_HEIGHT_FOR_TEXT } from '@jbrowse/alignments-core'
-import { codonTable, complementTable } from '@jbrowse/core/util'
+import { complementTable } from '@jbrowse/core/util'
 import { LOWER_BIT, isGapByte } from '@jbrowse/core/util/alignedBytes'
 import { spanRect } from '@jbrowse/render-core/canvas2dUtils'
 
@@ -22,6 +22,7 @@ import type {
   MafRowGeometryParams,
   VisibleRegionsView,
 } from './components/visibleRegionGeometry.ts'
+import type { GeneticCode } from '@jbrowse/core/util/geneticCodes'
 import type { SpanChannels } from '@jbrowse/render-core/marks'
 
 /**
@@ -51,15 +52,8 @@ export interface Codon {
  * in protein (transcription) orientation — reverse-complemented for a `−`-strand
  * gene so it lines up 5'→3' with the amino acid. Returns undefined when any
  * position is a gap/space (a gap/deletion in that species, so there's no codon).
- * Non-standard bases (`N`) are kept verbatim, so the triplet stays 3 chars for
- * display while `codonTable` still yields no amino acid for it.
- *
- * Core's `complementTable` rather than the local four-base map this carried,
- * which fell through to `N` for every IUPAC ambiguity code. Not a behavioural
- * fix, and worth saying so before someone reports it as one: every reader of a
- * triplet requires `codonTable[triplet]`, which holds only the 64 standard
- * codons, so an ambiguity code has no amino acid either way. `?? 'N'` stays for
- * a character that is not a base at all.
+ * Non-standard bases (`N`) are kept verbatim: a codon table holds the 64
+ * standard codons, so such a triplet has no amino acid.
  */
 export function orientedTriplet(
   b0: number,
@@ -309,6 +303,7 @@ function classifyChange(
   rowCodon: string,
   refCodon: string,
   refAa: string,
+  codonTable: Record<string, string>,
 ): { aa: string; change: CodonChange } | undefined {
   const aa = codonTable[rowCodon]
   if (aa === undefined) {
@@ -339,18 +334,28 @@ function consecutiveRuns(positions: readonly number[]): [number, number][] {
   return runs
 }
 
+/** What a region's codons are located from. */
+export interface CodonSource {
+  detail: MafRegionData
+  frames: MafFrameRecord[]
+  /** the species whose frames define the codons */
+  anchor: string
+  /** the genetic code every species is read with */
+  codonTable: Record<string, string>
+}
+
 /**
  * Every reference codon the anchor species' `mafFrames` define that the
  * region's blocks resolve, with each species' call. A reference codon with a
  * gap or `N` has no amino acid to compare against and is dropped; a species
  * absent from a block the codon spans, or gapped in it, has no call.
  */
-export function locateRegionCodons(
-  region: MafRegionData,
-  frames: MafFrameRecord[],
-  anchor: string,
-): LocatedCodon[] {
-  const { blocks } = region
+export function locateRegionCodons({
+  detail: { blocks },
+  frames,
+  anchor,
+  codonTable,
+}: CodonSource): LocatedCodon[] {
   const indexes = new BlockIndexes(blocks)
   const located: LocatedCodon[] = []
   for (const codon of enumerateCodons(frames, anchor)) {
@@ -364,7 +369,8 @@ export function locateRegionCodons(
       for (const row of blocks[locs[0].blockIdx]!.rows) {
         const bytes = rowCodonBytes(locs, indexes, row.rowIndex)
         const rowCodon = bytes && orientedTriplet(...bytes, codon.strand)
-        const cls = rowCodon && classifyChange(rowCodon, refCodon, refAa)
+        const cls =
+          rowCodon && classifyChange(rowCodon, refCodon, refAa, codonTable)
         if (rowCodon && cls) {
           calls.push({ rowIndex: row.rowIndex, codon: rowCodon, ...cls })
         }
@@ -535,6 +541,11 @@ export interface CodonHit {
   refCodon: string
   refAa: string
   change: CodonChange
+}
+
+/** A codon hit and the genetic code it was read with. */
+export interface CodonHover extends CodonHit {
+  geneticCode: Pick<GeneticCode, 'id' | 'name'>
 }
 
 /** The codon covering reference `bp` in one region, called on `rowIndex`. */

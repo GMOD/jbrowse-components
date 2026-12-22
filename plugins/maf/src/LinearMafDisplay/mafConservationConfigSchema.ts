@@ -36,7 +36,8 @@ export const mafConservationConfigSchema = ConfigurationSchema(
     },
     /**
      * #slot
-     * `codon` reads frames off the MAF adapter's `framesAdapter`.
+     * `codon` reads frames off the MAF adapter's `framesAdapter`, and every
+     * species with the reference contig's genetic code.
      */
     unit: {
       type: 'stringEnum',

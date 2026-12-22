@@ -51,6 +51,7 @@ import { configSlotActions, configSlotViews } from './configSlotViews.ts'
 import { fetchMafAlignmentData, fetchMafSummaryData } from './fetchMafData.ts'
 import { mafLaunchMenuItems } from './launchMenuItems.ts'
 import { mafBandActions, mafBandViews } from './mafBandViews.ts'
+import { mafCodonViews } from './mafCodonViews.ts'
 import { MAF_FIELD_PRESETS } from './mafColorConfigSchema.ts'
 import {
   mafCoverageHoverViews,
@@ -65,7 +66,7 @@ import {
   mafRowsEncodeViews,
 } from './mafEncodeViews.ts'
 import { mafHoverViews } from './mafHoverViews.ts'
-import { mafCodonGlyphViews, mafOverlayViews } from './mafOverlayViews.ts'
+import { mafOverlayViews } from './mafOverlayViews.ts'
 import { mafDrawnRowViews, mafRowActions, mafRowViews } from './mafRowViews.ts'
 import { openInsertionWidget } from './openInsertionWidget.ts'
 import { orderMafRowsByBaseAt } from './orderMafRowsByBaseAt.ts'
@@ -600,6 +601,7 @@ export default function stateModelFactory(
         },
       }))
       .views(mafRowPlanViews)
+      .views(mafCodonViews)
       .views(mafOverlayViews)
       .views(mafRefNameRankViews)
       .views(mafLegendViews)
@@ -624,7 +626,6 @@ export default function stateModelFactory(
       }))
       .views(mafRowsEncodeViews)
       .views(mafEncodedUploadViews)
-      .views(mafCodonGlyphViews)
       .views(mafHoverViews)
       // #region superMethod
       .views(self => {

@@ -12,6 +12,7 @@ import { findFrameAt } from './components/computeVisibleFrames.ts'
 import { conservationBarAt } from './components/conservationBand.ts'
 import { findRowHoverAtBp } from './components/findRowHover.ts'
 import { summaryAt } from './components/summarySpans.ts'
+import { regionGeneticCode } from './mafCodonViews.ts'
 
 import type {
   MafGPURenderState,
@@ -19,12 +20,14 @@ import type {
   MafUploadPayload,
 } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 import type { MafFrameRecord, MafRow } from '../types.ts'
+import type { CodonHover, LocatedCodon } from './codons.ts'
 import type { HoverBp } from './components/findRowHover.ts'
+import type { MafGeneticCodeHost } from './mafCodonViews.ts'
 import type { RowPlan } from './rowPlan.ts'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 /** What {@link mafHoverViews} reads: the rows, the plan, both tiers and what was encoded. */
-export interface MafHoverHost {
+export interface MafHoverHost extends MafGeneticCodeHost {
   drawnRows: MafRow[]
   detailOnScreen: ReadonlyMap<number, MafRegionData>
   framesInUse: boolean
@@ -36,6 +39,7 @@ export interface MafHoverHost {
   rowProportion: number
   encodedUpload: ReadonlyMap<number, MafUploadPayload>
   codonConservationActive: boolean
+  codonsByRegion: ReadonlyMap<number, readonly LocatedCodon[]>
   renderBlocks: RenderBlock[]
   renderState: MafGPURenderState
 }
@@ -132,16 +136,27 @@ export function mafHoverViews(self: MafHoverHost) {
     /**
      * #method
      * The codon under the cursor on `rowIndex` at base `bp`, while the
-     * codon view draws, from the codons its cells were encoded from.
+     * codon view draws.
      */
-    codonHoverInfo(displayedRegionIndex: number, bp: number, rowIndex: number) {
-      return self.rowPlan.bases === 'codon'
-        ? findCodonAt(
-            self.encodedUpload.get(displayedRegionIndex)?.codons,
-            bp,
-            rowIndex,
-          )
-        : undefined
+    codonHoverInfo(
+      displayedRegionIndex: number,
+      bp: number,
+      rowIndex: number,
+    ): CodonHover | undefined {
+      const hit =
+        self.rowPlan.bases === 'codon'
+          ? findCodonAt(
+              self.codonsByRegion.get(displayedRegionIndex),
+              bp,
+              rowIndex,
+            )
+          : undefined
+      return (
+        hit && {
+          ...hit,
+          geneticCode: regionGeneticCode(self, displayedRegionIndex),
+        }
+      )
     },
     /**
      * #method

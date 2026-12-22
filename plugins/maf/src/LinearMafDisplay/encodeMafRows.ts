@@ -14,11 +14,7 @@ import {
   buildMafChannels,
 } from '../LinearMafRenderer/mafChannels.ts'
 import { mafInsertionChannels } from '../LinearMafRenderer/rendering/insertions.ts'
-import {
-  encodeCodonConservation,
-  encodeCodonSpans,
-  locateRegionCodons,
-} from './codons.ts'
+import { encodeCodonConservation, encodeCodonSpans } from './codons.ts'
 import { encodeConservation } from './components/conservationBand.ts'
 import { paintedBpRange } from './components/paintedBpRange.ts'
 import {
@@ -35,8 +31,9 @@ import type {
   MafRegionData,
   MafRowsPayload,
 } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
-import type { MafFrameRecord, MafSummaryRecord } from '../types.ts'
-import type { CodonFills } from './codons.ts'
+import type { MafSummaryRecord } from '../types.ts'
+import type { CodonFills, LocatedCodon } from './codons.ts'
+import type { ConservationUnit } from './conservationUnits.ts'
 import type { RowPlan } from './rowPlan.ts'
 import type { InsertionChannels } from '@jbrowse/alignments-core'
 import type { SpanChannels } from '@jbrowse/render-core/marks'
@@ -80,16 +77,10 @@ export interface MafRowsEncodeProps {
   /** each rank's packed color (`refNameRankColors`) */
   refNameRankPalette: readonly number[]
   rowIndexBySrc: ReadonlyMap<string, number>
-  /**
-   * The codons to locate, while the codon layer or the band's codon mode
-   * draws: the anchor species whose frames define them, and the reference
-   * row the band leaves out.
-   */
-  codons:
-    | { anchor: string; cells: boolean; band: boolean; refRowIndex: number }
-    | undefined
-  /** The conservation band draws per base. */
-  conservation: boolean
+  /** what one bar of the conservation band stands for, while it draws */
+  conservation: ConservationUnit | undefined
+  /** the row the codon band leaves out */
+  referenceRowIndex: number
 }
 
 /**
@@ -100,8 +91,8 @@ export interface MafRowsEncodeProps {
 export interface MafRowsSource {
   detail: MafRegionData | undefined
   summary: readonly MafSummaryRecord[] | undefined
-  /** the CDS frames under the region, from whichever tier carries them */
-  frames: MafFrameRecord[] | undefined
+  /** the region's codons, while something draws them */
+  codons: readonly LocatedCodon[] | undefined
 }
 
 function codonFills(fill: Record<string, string | undefined>): CodonFills {
@@ -130,7 +121,7 @@ const NO_FILL = 'rgba(0,0,0,0)'
  * refetch (cost: `plugins/maf/benches/mafEncodeRows.bench.ts`).
  */
 export function encodeMafRows(
-  { detail, summary, frames }: MafRowsSource,
+  { detail, summary, codons }: MafRowsSource,
   {
     plan,
     value,
@@ -139,8 +130,8 @@ export function encodeMafRows(
     refNameRanks,
     refNameRankPalette,
     rowIndexBySrc,
-    codons: codonProps,
     conservation,
+    referenceRowIndex,
   }: MafRowsEncodeProps,
 ): MafRowsPayload {
   const { palette, binBp } = gpu
@@ -148,10 +139,6 @@ export function encodeMafRows(
   const runs =
     detail && (plan.color === 'identity' || !rect)
       ? buildIdentityRuns(detail.blocks, binBp, plan.color === 'refNameRank')
-      : undefined
-  const codons =
-    codonProps && detail && frames
-      ? locateRegionCodons(detail, frames, codonProps.anchor)
       : undefined
   const bandColor = cssColorToABGR(palette.conservationColor)
   const ranks = plan.color === 'refNameRank' ? refNameRanks : undefined
@@ -203,15 +190,14 @@ export function encodeMafRows(
                   ),
           )
         : undefined,
-    codons,
     codonCells:
-      codons && codonProps?.cells
+      codons && plan.bases === 'codon'
         ? encodeCodonSpans(codons, codonFills(palette.codonFill))
         : undefined,
     conservation:
-      codons && codonProps?.band
-        ? encodeCodonConservation(codons, codonProps.refRowIndex, bandColor)
-        : conservation && detail
+      codons && conservation === 'codon'
+        ? encodeCodonConservation(codons, referenceRowIndex, bandColor)
+        : detail && conservation === 'base'
           ? encodeConservation(detail.coverage, binBp, bandColor)
           : undefined,
   }
@@ -292,14 +278,12 @@ export function cullMafRows(
     identity,
     identityBars,
     codonCells,
-    codons,
     conservation,
     insertions,
   } = payload
   const insertionsKept = insertions && shownInsertions(insertions)
   const summaryKept = summary && shown(summary)
   return {
-    codons,
     codonCells: codonCells && pickSpans(codonCells, shown(codonCells)),
     conservation: conservation && pickBars(conservation, shown(conservation)),
     cells: pickSpans(cells, shown(cells)),
@@ -315,35 +299,5 @@ export function cullMafRows(
       insertions &&
       insertionsKept &&
       pickInsertions(insertions, insertionsKept),
-  }
-}
-
-/**
- * Pairs each region's two tiers into one `MafRowsSource`, handing back the
- * same object while neither tier's reference moved, so an encode memo keyed
- * on it re-encodes a region only when one of its tiers did.
- */
-export function createRowsSourceJoin() {
-  let last = new Map<number, MafRowsSource>()
-  return (
-    detail: ReadonlyMap<number, MafRegionData>,
-    summary: ReadonlyMap<number, readonly MafSummaryRecord[]>,
-    frames: ReadonlyMap<number, MafFrameRecord[]>,
-  ): ReadonlyMap<number, MafRowsSource> => {
-    const next = new Map<number, MafRowsSource>()
-    for (const key of new Set([...detail.keys(), ...summary.keys()])) {
-      const d = detail.get(key)
-      const s = summary.get(key)
-      const f = frames.get(key)
-      const prev = last.get(key)
-      next.set(
-        key,
-        prev && prev.detail === d && prev.summary === s && prev.frames === f
-          ? prev
-          : { detail: d, summary: s, frames: f },
-      )
-    }
-    last = next
-    return next
   }
 }

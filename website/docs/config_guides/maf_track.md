@@ -235,6 +235,12 @@ projected through the alignment, one record per (species, region), keyed by
 [`alignments.bases`](/docs/config/mafbases), neither on by default. A record for
 the reference `src` gives the reference row a gene structure too.
 
+The `codon` field, and the conservation band's `codon` unit, read every species
+with the reference contig's genetic code. An alignment over a mitochondrial or
+plastid contig needs that contig's
+[`geneticCodes`](/docs/config_guides/assemblies#configuring-alternative-genetic-codes-translation-tables)
+entry on the assembly.
+
 ## A larger example: the human 470-way
 
 The UCSC hg38 470-way multiz as a `BigMafAdapter`, with its summary (zoom-out)

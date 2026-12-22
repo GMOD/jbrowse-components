@@ -2,7 +2,7 @@
  * What the MAF rows draw over their cells, positioned for the visible
  * regions: the bridge lines, the inversion markers, the base letters, the
  * deletion runs, the summary bars, the CDS frame strip, and the codon layer's
- * switches and letters.
+ * letters.
  */
 import { computeVisibleCodonGlyphs } from './codons.ts'
 import { computeVisibleDeletions } from './components/computeVisibleDeletions.ts'
@@ -15,23 +15,19 @@ import {
 import { computeVisibleLabels } from './components/computeVisibleLabels.ts'
 import { basePaintsOf } from './rowPlan.ts'
 
-import type {
-  MafRegionData,
-  MafUploadPayload,
-} from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
+import type { MafRegionData } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 import type {
   MafFrameRecord,
   MafRegionPayload,
   MafSummaryRecord,
 } from '../types.ts'
-import type { CodonGlyph } from './codons.ts'
+import type { CodonGlyph, LocatedCodon } from './codons.ts'
 import type { FrameMarker } from './components/computeVisibleFrames.ts'
 import type { StrandConsensus } from './components/computeVisibleInversions.ts'
 import type {
   MafRowGeometryParams,
   VisibleRegionsView,
 } from './components/visibleRegionGeometry.ts'
-import type { ConservationUnit } from './conservationUnits.ts'
 import type { RowPlan } from './rowPlan.ts'
 
 /** What {@link mafOverlayViews} reads: the view, the row geometry, the plan and both tiers. */
@@ -48,14 +44,12 @@ export interface MafOverlayHost {
   coarseTierActive: boolean
   framesActive: boolean
   framesDataMap: ReadonlyMap<number, MafFrameRecord[]>
-  framesAdapterConfig: Record<string, unknown> | undefined
   rowIndexBySrc: Map<string, number>
-  defaultCodonSpecies: string | undefined
-  conservationBandActive: boolean
-  conservationUnit: ConservationUnit
+  codonCellsActive: boolean
+  codonsByRegion: ReadonlyMap<number, readonly LocatedCodon[]>
 }
 
-/** The overlays over the rows, and whether the codon layer draws. */
+/** The overlays over the rows. */
 export function mafOverlayViews(self: MafOverlayHost) {
   const overlayParams = () => ({
     view: self.view,
@@ -165,55 +159,13 @@ export function mafOverlayViews(self: MafOverlayHost) {
     },
     /**
      * #getter
-     * The rows area paints the codon overlay.
-     */
-    get codonCellsActive() {
-      return (
-        self.rowsVisible &&
-        self.rowPlan.bases === 'codon' &&
-        !!self.defaultCodonSpecies
-      )
-    },
-    /**
-     * #getter
-     * The conservation band is in per-codon (amino-acid identity) mode, with
-     * frames to define codons and per-base blocks to translate — the cheap
-     * summary path ships neither.
-     */
-    get codonConservationActive() {
-      return (
-        self.view.initialized &&
-        self.conservationBandActive &&
-        self.conservationUnit === 'codon' &&
-        !!self.framesAdapterConfig &&
-        !!self.defaultCodonSpecies
-      )
-    },
-  }
-}
-
-/** What {@link mafCodonGlyphViews} reads: the codons each region's cells were encoded from. */
-export interface MafCodonGlyphHost {
-  view: VisibleRegionsView
-  rowGeometry(): MafRowGeometryParams
-  codonCellsActive: boolean
-  encodedUpload: ReadonlyMap<number, MafUploadPayload>
-}
-
-/** The amino-acid letters the codon layer draws. */
-export function mafCodonGlyphViews(self: MafCodonGlyphHost) {
-  return {
-    /**
-     * #getter
      * The amino-acid letters over the codon view's cells.
      */
     get visibleCodonGlyphs(): CodonGlyph[] {
       return self.codonCellsActive
         ? computeVisibleCodonGlyphs(
             self.view,
-            {
-              get: (i: number) => self.encodedUpload.get(i)?.codons,
-            },
+            self.codonsByRegion,
             self.rowGeometry(),
           )
         : []

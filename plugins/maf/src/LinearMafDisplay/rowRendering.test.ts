@@ -368,7 +368,7 @@ describe('what paints is the selection, overridden only by zoom and summary', ()
     display.setConservationUnit('codon')
     zoomAndSettle(view, 100)
     expect(display.codonConservationActive).toBe(false)
-    expect(display.rowsEncodeProps().codons).toBeUndefined()
+    expect(display.rowsEncodeProps().conservation).toBeUndefined()
   })
 
   // Turning it off by hand still wins — the summary path is an extra reason the

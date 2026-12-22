@@ -6,7 +6,7 @@ import { describeMafStatus } from '../../util/mafStatus.ts'
 import { insertionForwardStart } from './findRowHover.ts'
 
 import type { MafStatus, MafSummaryRecord } from '../../types.ts'
-import type { CodonChange, CodonHit } from '../codons.ts'
+import type { CodonChange, CodonHover } from '../codons.ts'
 import type { GenomicPosition, MafHover } from '../util.ts'
 import type { ReactNode } from 'react'
 
@@ -232,11 +232,12 @@ const CodonContents = observer(function CodonContents({
   sampleLabel,
   gene,
 }: {
-  codon: CodonHit
+  codon: CodonHover
   location: string
   sampleLabel?: string
   gene?: string
 }) {
+  const { geneticCode } = codon
   const aaStr =
     codon.refAa !== codon.aa ? `${codon.refAa} → ${codon.aa}` : codon.aa
   const codonStr =
@@ -250,6 +251,12 @@ const CodonContents = observer(function CodonContents({
       <Row label="Codon" value={codonStr} />
       <Row label="Amino acid" value={aaStr} />
       <Row label="Change" value={CHANGE_LABEL[codon.change]} />
+      {geneticCode.id === 1 ? null : (
+        <Row
+          label="Genetic code"
+          value={`${geneticCode.id} (${geneticCode.name})`}
+        />
+      )}
     </TableShell>
   )
 })
@@ -289,7 +296,7 @@ const MafAlignmentTooltipContents = observer(
     p2: GenomicPosition
     hover?: MafHover
     frame?: FrameHover
-    codon?: CodonHit
+    codon?: CodonHover
     summary?: MafSummaryRecord
     summarySampleLabel?: string
     identity?: IdentityHover

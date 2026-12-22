@@ -177,8 +177,8 @@ function encodePropsOf(
     refNameRanks: new Map(),
     refNameRankPalette: [],
     rowIndexBySrc,
-    codons: undefined,
-    conservation: false,
+    conservation: undefined,
+    referenceRowIndex: -1,
   }
 }
 
@@ -202,7 +202,7 @@ function armChannels(detail: Placed, props: MafRowsEncodeProps) {
 
 function armIdentity(detail: Placed, props: MafRowsEncodeProps) {
   const { cells, identity } = encodeMafRows(
-    { detail, summary: undefined, frames: undefined },
+    { detail, summary: undefined, codons: undefined },
     props,
   )
   return cells.count + (identity?.count ?? 0)
@@ -218,7 +218,7 @@ function armInsertions(detail: Placed, props: MafRowsEncodeProps) {
 
 function armEncode(detail: Placed, props: MafRowsEncodeProps) {
   const { cells, insertions } = encodeMafRows(
-    { detail, summary: undefined, frames: undefined },
+    { detail, summary: undefined, codons: undefined },
     props,
   )
   return cells.count + (insertions?.count ?? 0)
@@ -226,7 +226,7 @@ function armEncode(detail: Placed, props: MafRowsEncodeProps) {
 
 function armControl(detail: Placed, props: MafRowsEncodeProps) {
   const { cells, insertions } = encodeMafRows(
-    { detail, summary: undefined, frames: undefined },
+    { detail, summary: undefined, codons: undefined },
     props,
   )
   return cells.count + (insertions?.count ?? 0)
@@ -239,7 +239,7 @@ function armSum(
 ) {
   const detail = placeMafRegionData(packed, rowIndexBySrc)
   const { cells, insertions } = encodeMafRows(
-    { detail, summary: undefined, frames: undefined },
+    { detail, summary: undefined, codons: undefined },
     props,
   )
   return cells.count + (insertions?.count ?? 0)

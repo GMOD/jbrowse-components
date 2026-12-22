@@ -1,8 +1,7 @@
 import { EMPTY_MAF_CELLS } from '../LinearMafRenderer/mafChannels.ts'
 import { encodeSummarySpans } from './components/summarySpans.ts'
-import { createRowsSourceJoin, cullMafRows } from './encodeMafRows.ts'
+import { cullMafRows } from './encodeMafRows.ts'
 
-import type { MafRegionData } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 import type { MafSummaryRecord } from '../types.ts'
 
 const rec = (src: string, start: number, end: number): MafSummaryRecord => ({
@@ -109,40 +108,5 @@ describe('cullMafRows', () => {
   it('keeps nothing for a region no block shows', () => {
     const culled = cullMafRows({ cells: EMPTY_MAF_CELLS, summary }, [], 100)
     expect(culled.summary!.count).toBe(0)
-  })
-})
-
-describe('createRowsSourceJoin', () => {
-  const detail = { blocks: [] } as unknown as MafRegionData
-  const summary = [rec('a', 0, 1)]
-
-  it('pairs the two tiers per region and keeps a pair while neither moved', () => {
-    const join = createRowsSourceJoin()
-    const first = join(
-      new Map([[0, detail]]),
-      new Map([
-        [0, summary],
-        [1, summary],
-      ]),
-      new Map(),
-    )
-    expect(first.get(0)).toEqual({ detail, summary, frames: undefined })
-    expect(first.get(1)).toEqual({
-      detail: undefined,
-      summary,
-      frames: undefined,
-    })
-
-    const second = join(
-      new Map([[0, detail]]),
-      new Map([[1, summary]]),
-      new Map(),
-    )
-    expect(second.get(0)).toEqual({
-      detail,
-      summary: undefined,
-      frames: undefined,
-    })
-    expect(second.get(1)).toBe(first.get(1))
   })
 })

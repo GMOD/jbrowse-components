@@ -176,7 +176,12 @@ const frames: MafFrameRecord[] = [
 
 // `ref` is the anchor species throughout
 const locate = (region: MafRegionData, f: MafFrameRecord[] = frames) =>
-  locateRegionCodons(region, f, 'ref')
+  locateRegionCodons({
+    detail: region,
+    frames: f,
+    anchor: 'ref',
+    codonTable,
+  })
 
 // each call as [aa, change], codon-major
 const calls = (region: MafRegionData, f?: MafFrameRecord[]) =>
