@@ -26,8 +26,8 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
 /**
  * The fields the features in view carry, each with its values
  * (`summarizeGroupByCandidates`), for the attribute pickers: the render
- * fetch's download over the visible blocks, refused where the display's byte
- * budget refuses it. A feature two blocks both answer counts once.
+ * fetch's download, refused where the display's byte budget refuses it. A
+ * feature two regions both answer counts once.
  */
 export default class MarkGetFieldCandidates extends RpcMethodTypeWithRenameRegions<'MarkGetFieldCandidates'> {
   name = 'MarkGetFieldCandidates' as const

@@ -11,7 +11,7 @@ import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { Feature } from '@jbrowse/core/util'
 
 /**
- * The render fetch's download over the blocks in view, under the same
+ * The render fetch's download, under the same
  * admission and the same byte budget, so the attributes it lists and the
  * values it counts are the ones a facet would section.
  */

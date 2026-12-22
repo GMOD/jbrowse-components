@@ -276,6 +276,42 @@ test("a single-genome ring's group-by scan reads its own genome's blocks", async
   ])
 }, 30000)
 
+test("a two-genome ring's group-by scan reads each genome in its own request", async () => {
+  const { display } = await ringTestSession(
+    {
+      type: 'FeatureTrack',
+      assemblyNames: ['volvox', 'volvox2'],
+      adapter: {
+        type: 'FromConfigAdapter',
+        features: [
+          {
+            uniqueId: 'g1',
+            refName: 'ctgA',
+            start: 100,
+            end: 900,
+            biotype: 'coding',
+          },
+        ],
+      },
+    },
+    'LinearBasicDisplay',
+    ['volvox', 'volvox2'],
+  )
+  await when(() => display.loadedRegions.size === 4, { timeout: 20000 })
+  const scan = await (
+    display as unknown as {
+      scanGroupByCandidates: (opts: {
+        signal: AbortSignal
+        statusCallback: () => void
+      }) => Promise<{ field: string; values: string[] }[]>
+    }
+  ).scanGroupByCandidates({
+    signal: new AbortController().signal,
+    statusCallback: () => {},
+  })
+  expect(scan.find(c => c.field === 'biotype')?.values).toEqual(['coding'])
+}, 30000)
+
 // A gene track taller than its band fits its rows and labels into the band,
 // where it was drawn at its own height and shrunk past reading.
 test('a feature ring taller than its band lays itself out in the band', async () => {

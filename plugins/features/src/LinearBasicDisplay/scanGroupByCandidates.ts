@@ -1,7 +1,7 @@
 import { getSession } from '@jbrowse/core/util'
+import { mergeGroupByCandidates } from '@jbrowse/core/util/groupByCandidates'
 import { getRpcSessionId } from '@jbrowse/core/util/tracks'
-import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
-import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
+import { scanFetchedRegions } from '@jbrowse/display-kit/foundationView'
 
 import type { GetGroupByCandidatesArgs } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { AttributeScanOptions } from '@jbrowse/display-kit/AttributeFieldInput'
@@ -22,28 +22,29 @@ export interface GroupByScanModel extends IStateTreeNode {
 
 export type GroupByScanOptions = AttributeScanOptions
 
-// The attributes the features in view carry and the sections each would
-// make, read off the render fetch's own download over the visible blocks on
-// the track's genomes.
+// The attributes the fetched features carry and the sections each would make,
+// read off the render fetch's own download.
 export function scanGroupByCandidates(
   self: GroupByScanModel,
   opts: GroupByScanOptions,
 ) {
   const { displayConfig, soloFeatureIds, hiddenFeatureIds } = self.rpcProps()
-  const onTrack = onTrackAssembly(self)
-  return getSession(self).rpcManager.call(
-    getRpcSessionId(self),
-    'GetBasicGroupByCandidates',
-    {
-      adapterConfig: self.adapterConfig,
-      displayConfig,
-      soloFeatureIds,
-      hiddenFeatureIds,
-      byteLimit: self.resolvedByteLimit(),
-      regions: containingLgv(self).staticBlocks.contentBlocks.filter(b =>
-        onTrack(b.assemblyName),
+  return scanFetchedRegions(
+    self,
+    regions =>
+      getSession(self).rpcManager.call(
+        getRpcSessionId(self),
+        'GetBasicGroupByCandidates',
+        {
+          adapterConfig: self.adapterConfig,
+          displayConfig,
+          soloFeatureIds,
+          hiddenFeatureIds,
+          byteLimit: self.resolvedByteLimit(),
+          regions,
+          ...opts,
+        },
       ),
-      ...opts,
-    },
+    mergeGroupByCandidates,
   )
 }

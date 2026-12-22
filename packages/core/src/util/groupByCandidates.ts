@@ -43,3 +43,30 @@ export function summarizeGroupByCandidates(
       })
   )
 }
+
+/**
+ * Several scans' candidates as one, for a track whose genomes are scanned
+ * apart: a field takes every scan's values, and is missing where a scan that
+ * listed any field lacks it.
+ */
+export function mergeGroupByCandidates(
+  scans: readonly GroupByCandidate[][],
+): GroupByCandidate[] {
+  const held = scans.filter(scan => scan.length > 0)
+  const byField = Map.groupBy(held.flat(), c => c.field)
+  return [...byField]
+    .sort(([a], [b]) => compareGroupKeys(a, b))
+    .map(([field, found]) => {
+      const values = [...new Set(found.flatMap(c => c.values))]
+      const missing = found.length < held.length || found.some(c => c.missing)
+      const overflow =
+        found.some(c => c.overflow) ||
+        values.length + (missing ? 1 : 0) > MAX_GROUPS
+      return {
+        field,
+        values: overflow ? [] : values.sort(compareGroupKeys),
+        missing,
+        overflow,
+      }
+    })
+}

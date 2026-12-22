@@ -1215,8 +1215,8 @@ export default function baseStateModelFactory(
       /**
        * #method
        * The attributes the features in view have and the sections each
-       * would make, for the Group by dialog: the render fetch's download
-       * over the visible blocks, under the same admission and byte budget.
+       * would make, for the Group by dialog: the render fetch's download,
+       * under the same admission and byte budget.
        */
       scanGroupByCandidates(opts: GroupByScanOptions) {
         return scanGroupByCandidates(self, opts)

@@ -1,3 +1,4 @@
+import { isRegionRefused } from '@jbrowse/core/rpc/byteBudget'
 import {
   getContainingTrack,
   getContainingView,
@@ -9,6 +10,8 @@ import {
 } from '@jbrowse/core/util/tracks'
 
 import type { RegionHost } from './regionHost.ts'
+import type { RegionTooLargeResult } from '@jbrowse/core/rpc/byteBudget'
+import type { Region } from '@jbrowse/core/util'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 /**
@@ -47,6 +50,34 @@ export function onTrackAssembly(self: IStateTreeNode) {
   return (assemblyName: string) =>
     names.length === 0 ||
     names.some(name => isSameAssemblyName(name, assemblyName, assemblyManager))
+}
+
+/**
+ * A dialog's scan of the values its display's features hold, over the regions
+ * the render fetches, so the byte gate, which judges each region, refuses both
+ * alike. One `scan` per genome of the track, since a request is about one,
+ * their answers `merge`d, or the refusal where any was refused.
+ */
+export async function scanFetchedRegions<T, M>(
+  self: IStateTreeNode,
+  scan: (regions: Region[]) => Promise<T | RegionTooLargeResult>,
+  merge: (answers: T[]) => M,
+): Promise<M | RegionTooLargeResult> {
+  const onTrack = onTrackAssembly(self)
+  const byGenome = Map.groupBy(
+    containingHost(self)
+      .bufferedVisibleRegions.map(b => b.region)
+      .filter(r => onTrack(r.assemblyName)),
+    r => r.assemblyName,
+  )
+  const answers: T[] = []
+  for (const answer of await Promise.all([...byGenome.values()].map(scan))) {
+    if (isRegionRefused(answer)) {
+      return answer
+    }
+    answers.push(answer)
+  }
+  return merge(answers)
 }
 
 /**

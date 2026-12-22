@@ -1,4 +1,7 @@
-import { summarizeGroupByCandidates } from './groupByCandidates.ts'
+import {
+  mergeGroupByCandidates,
+  summarizeGroupByCandidates,
+} from './groupByCandidates.ts'
 import { MAX_GROUPS } from './groupKeys.ts'
 import SimpleFeature from './simpleFeature.ts'
 
@@ -88,4 +91,58 @@ test("a structured field offers its members by the path the facet reads, never t
       overflow: false,
     },
   ])
+})
+
+describe('merging scans', () => {
+  const merge = (...scans: ReturnType<typeof feat>[][]) =>
+    mergeGroupByCandidates(scans.map(summarizeGroupByCandidates))
+
+  test("a field takes both scans' values, and is missing where one lists it nowhere", () => {
+    expect(
+      merge(
+        [feat({ biotype: 'lncRNA', type: 'gene' })],
+        [feat({ biotype: 'coding' })],
+      ),
+    ).toEqual([
+      {
+        field: 'biotype',
+        values: ['coding', 'lncRNA'],
+        missing: false,
+        overflow: false,
+      },
+      { field: 'type', values: ['gene'], missing: true, overflow: false },
+    ])
+  })
+
+  test('a scan that found no features leaves nothing missing', () => {
+    const one = [feat({ biotype: 'lncRNA' })]
+    expect(merge(one, [])).toEqual(summarizeGroupByCandidates(one))
+  })
+
+  const values = (n: number, from = 0) =>
+    Array.from({ length: n }, (_, i) => feat({ id2: `v${from + i}` }))
+
+  test('a field missing in one scan, or past the cap in one, is so in both', () => {
+    const [missing] = merge(
+      [feat({ id2: 'a' }), feat({ type: 'b' })],
+      values(1),
+    )
+    expect(missing).toMatchObject({ field: 'id2', missing: true })
+    expect(merge(values(MAX_GROUPS + 1), values(1, 1000))).toEqual([
+      { field: 'id2', values: [], missing: false, overflow: true },
+    ])
+  })
+
+  test('scans under the cap apart can pass it together, the no-value section counted', () => {
+    expect(merge(values(MAX_GROUPS - 1), values(2, 1000))).toEqual([
+      { field: 'id2', values: [], missing: false, overflow: true },
+    ])
+    const [id2] = merge(values(MAX_GROUPS), [feat({ type: 'b' })])
+    expect(id2).toEqual({
+      field: 'id2',
+      values: [],
+      missing: true,
+      overflow: true,
+    })
+  })
 })

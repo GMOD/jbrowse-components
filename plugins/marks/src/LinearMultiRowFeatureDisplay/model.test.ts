@@ -406,9 +406,9 @@ test('the pickers scan the features in view under the display byte budget', asyn
   ).toEqual(answer)
   const call = asked.find(a => a.method === 'MarkGetFieldCandidates')!
   expect(call.args.byteLimit).toBe(model.resolvedByteLimit())
-  expect(call.args.regions).toEqual([
-    expect.objectContaining({ refName: 'ctgA', assemblyName: 'volvox' }),
-  ])
+  expect(call.args.regions).toEqual(
+    model.host.bufferedVisibleRegions.map(b => b.region),
+  )
 })
 
 test("a match's family colors only the matches, the transcript's greys key as UTR and coding, and Color by still reaches the matches", () => {

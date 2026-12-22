@@ -5,13 +5,14 @@ import { featureDefaultColor } from '@jbrowse/core/ui/palette'
 import { getDialogHost, getSession } from '@jbrowse/core/util'
 import { STRAND_FIELD } from '@jbrowse/core/util/categoricalField'
 import { IDENTITY_SCALE } from '@jbrowse/core/util/colorScale'
+import { mergeGroupByCandidates } from '@jbrowse/core/util/groupByCandidates'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 import ColorWritesMixin, {
   solidColorOf,
 } from '@jbrowse/display-kit/ColorWritesMixin'
 import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
-import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
+import { scanFetchedRegions } from '@jbrowse/display-kit/foundationView'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
@@ -170,24 +171,25 @@ export function stateModelFactory(
       },
       /**
        * #method
-       * The attributes the features in view carry and the values of each, for
-       * the One row per and Color by pickers: the render fetch's download
-       * over the visible blocks on the track's genomes, refused where the
-       * display's byte budget refuses it.
+       * The attributes the fetched features carry and the values of each, for
+       * the One row per and Color by pickers: the render fetch's download,
+       * refused where the display's byte budget refuses it.
        */
       scanGroupByCandidates(opts: AttributeScanOptions) {
-        const onTrack = onTrackAssembly(self)
-        return getSession(self).rpcManager.call(
-          getRpcSessionId(self),
-          'MarkGetFieldCandidates',
-          {
-            adapterConfig: self.adapterConfig,
-            byteLimit: self.resolvedByteLimit(),
-            regions: self.host.staticBlocks.contentBlocks.filter(b =>
-              onTrack(b.assemblyName),
+        return scanFetchedRegions(
+          self,
+          regions =>
+            getSession(self).rpcManager.call(
+              getRpcSessionId(self),
+              'MarkGetFieldCandidates',
+              {
+                adapterConfig: self.adapterConfig,
+                byteLimit: self.resolvedByteLimit(),
+                regions,
+                ...opts,
+              },
             ),
-            ...opts,
-          },
+          mergeGroupByCandidates,
         )
       },
     }))
