@@ -33,9 +33,9 @@ const STACKS = [
     species: 'dog',
     assembly: 'canFam4',
     locus: 'amy2b',
-    loc: 'chr6:47,366,678-47,473,786',
-    // the row labels end before the first gene only from this width on
-    viewportWidth: 1500,
+    loc: 'chr6:47,361,678-47,478,786',
+    // the row labels end before the first gene at this width, not at 1000
+    viewportWidth: 1300,
     viewportHeight: 800,
   },
   {

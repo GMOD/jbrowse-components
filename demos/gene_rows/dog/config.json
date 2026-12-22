@@ -197,12 +197,12 @@
               "Alfie.1": "Labrador named Alfie: 6 copies"
             },
             "spans": {
-              "canFam4": "chr6:47366678-47399527",
-              "MexicanWolf.1": "CM106978.1:30658561-30691192[rev]",
-              "Basenji_China.1": "CM023368.1:46914056-46961765",
-              "Beagle_D2023-6-2.1": "CM093805.1:47851979-47914534",
-              "Labrador_ROS1.1": "CM025105.1:47221785-47299356",
-              "Alfie.1": "CM199626.1:47768328-47875436"
+              "canFam4": "chr6:47361678-47404527",
+              "MexicanWolf.1": "CM106978.1:30653561-30696192[rev]",
+              "Basenji_China.1": "CM023368.1:46909056-46966765",
+              "Beagle_D2023-6-2.1": "CM093805.1:47846979-47919534",
+              "Labrador_ROS1.1": "CM025105.1:47216785-47304356",
+              "Alfie.1": "CM199626.1:47763328-47880436"
             }
           },
           "laneGeneTracks": ["genes_{assembly}"],
@@ -536,7 +536,7 @@
       {
         "type": "LinearGenomeView",
         "assembly": "canFam4",
-        "loc": "chr6:47366678-47473786",
+        "loc": "chr6:47361678-47478786",
         "tracks": ["amy2b_rows"]
       }
     ]

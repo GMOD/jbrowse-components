@@ -488,7 +488,7 @@ export const figureLiveRefs: Record<string, string> = {
   "pangenome/hprc_cfhr_carriers": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fhprc_haplotypes%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr1%3A196%2C735%2C000-196%2C960%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22genes_hg38%22%2C%22height%22%3A50%7D%2C%7B%22trackId%22%3A%22cfhr_deletions%22%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/mouse_rows_nnt": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Fmouse%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22mm39%22%2C%22loc%22%3A%22chr13%3A119%2C462%2C000-119%2C572%2C512%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22nnt_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/mouse_rows_myo5a": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Fmouse%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22mm39%22%2C%22loc%22%3A%22chr9%3A75%2C078%2C000-75%2C126%2C773%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22myo5a_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/dog_rows_amy2b": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Fdog%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22canFam4%22%2C%22loc%22%3A%22chr6%3A47%2C366%2C678-47%2C473%2C786%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22amy2b_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
+  "pangenome/dog_rows_amy2b": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Fdog%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22canFam4%22%2C%22loc%22%3A%22chr6%3A47%2C361%2C678-47%2C478%2C786%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22amy2b_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/dog_rows_fgf4_18": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Fdog%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22canFam4%22%2C%22loc%22%3A%22chr18%3A20%2C719%2C000-20%2C731%2C878%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22fgf4_18_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/arabidopsis_rows_rps5": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Farabidopsis%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22TAIR10%22%2C%22loc%22%3A%22Chr1%3A4%2C136%2C000-4%2C160%2C672%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22rps5_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/fly_rows_cyp28d1": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Ffly%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22dm6%22%2C%22loc%22%3A%22chr2L%3A5%2C197%2C000-5%2C260%2C005%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22cyp28d1_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
@@ -3063,7 +3063,7 @@ export const figureFrames: Record<
     "height": 580
   },
   "pangenome/dog_rows_amy2b": {
-    "width": 1500,
+    "width": 1300,
     "height": 800
   },
   "pangenome/dog_rows_fgf4_18": {

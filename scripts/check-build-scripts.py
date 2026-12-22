@@ -771,6 +771,8 @@ check("copy i is joined to copy i, and the last also to each further copy (a bea
 check("an indel of 500 bp cuts a ribbon and one of 499 does not",
       [(q, t) for q, t, *_ in amy2b_rows.cut([(10, "="), (500, "D"), (5, "="), (499, "I"), (5, "=")], 0, 100)],
       [((0, 10), (100, 110)), ((10, 519), (610, 620))])
+check("AMY2B's coding sequence on canFam4 is 511 codons and a stop",
+      sum(max(0, min(b, amy2b_rows.CODING[1]) - max(a, amy2b_rows.CODING[0])) for a, b in amy2b_rows.EXONS), 512 * 3)
 check("a slice read from its other end is placed on its contig as deposited (the Mexican wolf)",
       amy2b_rows.place({"start": 100, "length": 1000, "reversed": True}, 5, 10), (890, 895))
 

@@ -28,8 +28,9 @@ from itertools import groupby
 # the repeat on canFam4's chr6, 0-based. From this start every copy aligns whole
 UNIT_START = 47_375_677
 UNIT = 14_850
-# drawn either side of the copies
-FLANK = 9000
+# drawn either side of the copies, enough that a row's label ends before its first
+# gene in a window 1300 px wide
+FLANK = 14_000
 # left off each end of a copy's bar, so that neighbors do not touch
 BAR_GAP = 120
 # an indel this long cuts a ribbon, and a shorter one is left in it
@@ -47,6 +48,8 @@ EXONS = [
     (47_387_804, 47_387_951),
     (47_388_273, 47_388_484),
 ]
+# and its coding sequence, from the start codon to the stop
+CODING = (47_381_326, 47_388_441)
 # the reference first, then by copy number
 ROWS = {
     'canFam4': 'canFam4, a German Shepherd',
@@ -123,7 +126,7 @@ def place(row, start, end):
 
 
 def find_genes(name, row, gene):
-    """AMY2B's exons in each copy, carried over from canFam4's."""
+    """AMY2B's exons and coding stretch in each copy, carried over from canFam4's."""
     first = EXONS[0][0]
     for a, b in row['copies']:
         hit = best(gene, row['bases'][a:b])
@@ -133,9 +136,10 @@ def find_genes(name, row, gene):
                 carried.update((query + i, target + i) for i in range(n))
             query += n * (op != 'D')
             target += n * (op != 'I')
-        ends = [(carried.get(start - first), carried.get(end - 1 - first)) for start, end in EXONS]
+        ends = [(carried.get(start - first), carried.get(end - 1 - first)) for start, end in (*EXONS, CODING)]
         assert all(None not in pair for pair in ends), f'{name}: an exon is missing'
-        yield sorted(place(row, start, end + 1) for start, end in ends)
+        *exons, coding = (place(row, start, end + 1) for start, end in ends)
+        yield sorted(exons), coding
 
 
 def pairs(upper, lower):
@@ -179,10 +183,10 @@ def write(path, lines):
         fh.writelines('\t'.join(map(str, line)) + '\n' for line in lines)
 
 
-def gene_line(row, exons):
+def gene_line(row, exons, coding):
     start, end = exons[0][0], exons[-1][1]
     return (
-        row['contig'], start, end, 'AMY2B', 0, '-+'[row['reversed']], start, end, 0, len(exons),
+        row['contig'], start, end, 'AMY2B', 0, '-+'[row['reversed']], *coding, 0, len(exons),
         ','.join(str(b - a) for a, b in exons), ','.join(str(a - start) for a, _ in exons),
     )
 
@@ -318,7 +322,7 @@ def main():
     for name, row in rows.items():
         row['copies'], row['span'] = find_copies(name, row, unit)
         genes = find_genes(name, row, gene)
-        write(os.path.join(out, f'{name}.genes.bed'), (gene_line(row, exons) for exons in genes))
+        write(os.path.join(out, f'{name}.genes.bed'), (gene_line(row, *found) for found in genes))
         units += [
             (row['contig'], *place(row, start + BAR_GAP, end - BAR_GAP), f'copy {i}')
             for i, (start, end) in enumerate(row['copies'], 1)

@@ -15,7 +15,7 @@ digests starch, and wolves have one on each chromosome (Axelsson et al. 2013).
 The copies stand in a row and are nearly identical, so short reads stack up on
 one place and show the copies only as depth. In an assembly each copy has its
 own place, and we can count the genes. A count can still be wrong, and we look
-at how to tell, at `chr6:47,366,678-47,473,786` of the reference canFam4.
+at how to tell, at `chr6:47,361,678-47,478,786` of the reference canFam4.
 
 <Figure caption="AMY2B in six dog and wolf assemblies. Orange is the repeat that holds the gene and gray the sequence on either side, each joined to the row above." src="/img/pangenome/dog_rows_amy2b.png" />
 
