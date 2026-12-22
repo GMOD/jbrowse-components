@@ -276,6 +276,8 @@ const CHAIN_LEVELS: readonly ReadColorLevel[] = [
   ['unpairedSplitForward', 'fwdStrand'],
   ['splitInversionLL', 'splitInversionLL'],
   ['splitInversionRR', 'splitInversionRR'],
+  ['splitDuplication', 'splitDuplication'],
+  ['splitInterchrom', 'splitInterchrom'],
 ]
 
 /**

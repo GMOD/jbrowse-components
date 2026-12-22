@@ -11,6 +11,7 @@ import { adapterRefNameText } from '@jbrowse/core/util'
 
 import { baseWorkerPileupData } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import {
+  CHAIN_SPLIT_INTERCHROM,
   CHAIN_SPLIT_SAME_STRAND,
   CHAIN_SPLIT_INVERTED,
   CHAIN_SPLIT_INV_LL,
@@ -433,7 +434,10 @@ describe('the SA tag marks a chain split whichever pieces are loaded', () => {
 
   test('each piece of a three-piece mate alone knows every junction', () => {
     const both =
-      CHAIN_SUPP_PRESENT | CHAIN_SPLIT_INVERTED | CHAIN_SPLIT_SAME_STRAND
+      CHAIN_SUPP_PRESENT |
+      CHAIN_SPLIT_INVERTED |
+      CHAIN_SPLIT_SAME_STRAND |
+      CHAIN_SPLIT_INTERCHROM
     const primary = {
       id: 'q',
       name: 'three',
@@ -655,11 +659,39 @@ describe('the inversion class of a split mate', () => {
     expect(colored(both!)).toEqual(['splitInversionLL'])
   })
 
-  test('an inversion onto another chromosome has no class and stays inverted', () => {
+  test('a split onto another chromosome is inter-chromosomal on either strand', () => {
+    for (const sa of ['chr7,5001,-,40M60S,60,0;', 'chr7,5001,+,60S40M,60,0;']) {
+      const [r] = onChr1(region([{ ...forwardIntoReverse, sa }]))
+      expect(colored(r!)).toEqual(['splitInterchrom'])
+    }
+  })
+
+  test('a split onto another chromosome at MAPQ 0 draws no connector and keeps its strand color', () => {
     const [r] = onChr1(
-      region([{ ...forwardIntoReverse, sa: 'chr7,5001,-,40M60S,60,0;' }]),
+      region([{ ...forwardIntoReverse, sa: 'chr7,5001,-,40M60S,0,0;' }]),
     )
     expect(colored(r!)).toEqual(['splitInverted'])
+  })
+
+  test('a read stepping back on its strand is duplication-type, ahead is a deletion', () => {
+    const back = { ...forwardIntoReverse, sa: 'chr1,501,+,60S40M,60,0;' }
+    const ahead = { ...forwardIntoReverse, sa: 'chr1,5001,+,60S40M,60,0;' }
+    expect(colored(onChr1(region([back]))[0]!)).toEqual(['splitDuplication'])
+    expect(colored(onChr1(region([ahead]))[0]!)).toEqual(['splitSameStrand'])
+  })
+
+  test('an inversion class outranks a duplication on the same mate', () => {
+    const [r] = onChr1(
+      region([
+        {
+          ...forwardIntoReverse,
+          clip: 30,
+          alignedBases: 30,
+          sa: 'chr1,8001,+,30M70S,60,0;chr1,5001,-,40M60S,60,0;',
+        },
+      ]),
+    )
+    expect(colored(r!)).toEqual(['splitInversionLL'])
   })
 
   test('a mate with one LL and one RR junction stays inverted', () => {

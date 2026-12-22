@@ -14,6 +14,8 @@ import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import { forEachSplitJunction } from '../features/junctions/splitJunctions.ts'
 import { chainGroupingKey } from '../shared/chainGroupingKey.ts'
 import {
+  CHAIN_SPLIT_DUPLICATION,
+  CHAIN_SPLIT_INTERCHROM,
   CHAIN_SPLIT_SAME_STRAND,
   CHAIN_SPLIT_INVERTED,
   CHAIN_SPLIT_INV_LL,
@@ -211,11 +213,12 @@ function addSA(s: ChainSummaries, c: number, flags: number, sa: string) {
 const JUNCTION_BIT: Partial<Record<ArcSplitCategory, number>> = {
   splitInvLL: CHAIN_SPLIT_INV_LL,
   splitInvRR: CHAIN_SPLIT_INV_RR,
+  splitBack: CHAIN_SPLIT_DUPLICATION,
 }
 
 export type IsHere = (refName: AdapterRefName) => boolean
 
-// The inversion classes of a paired record's joins with its read neighbours,
+// The classes of a paired record's joins with its read neighbours,
 // as its junction arcs class them (`forEachSplitJunction`).
 function addJunctions(
   s: ChainSummaries,
@@ -242,6 +245,9 @@ function addJunctions(
       isHere,
       (_start, _end, split) => {
         junctions[c]! |= JUNCTION_BIT[split] ?? 0
+      },
+      () => {
+        junctions[c]! |= CHAIN_SPLIT_INTERCHROM
       },
     )
   }

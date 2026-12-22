@@ -556,6 +556,7 @@ const CATEGORY_LEGEND: Record<SwatchCategory, string> = {
   // buckets (`pairOrientationKey`) and a swatch row and the section it labels
   // reading differently is the drift PAIR_DIRECTION_LABELS exists to stop.
   pairRL: PAIR_DIRECTION_LABELS.RL,
+  splitDuplication: 'Split paired-end read (RL-type)',
   pairLL: PAIR_DIRECTION_LABELS.LL,
   splitInversionLL: 'Split paired-end read (LL-type)',
   pairRR: PAIR_DIRECTION_LABELS.RR,
@@ -564,12 +565,10 @@ const CATEGORY_LEGEND: Record<SwatchCategory, string> = {
   longInsert: 'Long insert',
   shortInsert: 'Short insert',
   // What was measured, not what it means. `splitJunctionKind` decides these from
-  // the two segments' strands ALONE — never their order, their distance, or even
-  // their refName — so a same-strand junction is equally a deletion, a tandem
-  // duplication, a templated insertion or a same-strand translocation, and
-  // "Split read (deletion)" named one of the four. Same-strand/inverted is the
-  // whole of what the classifier knows; the interpretation belongs to the reader
-  // (and to the docs), not to a swatch.
+  // the two segments' strands ALONE, for a mate whose junctions name no class
+  // above (`chainSplitKind`): a same-strand one is a deletion, an insertion or a
+  // join to a piece at MAPQ 0, and "Split read (deletion)" would name one of the
+  // three.
   //
   // "Paired-end" separates these from `SPLIT_STRAND_LABELS` below, an unpaired
   // split segment's own strand: the two branches are gated on `isPaired`, so a
@@ -580,6 +579,7 @@ const CATEGORY_LEGEND: Record<SwatchCategory, string> = {
   splitInverted: 'Split paired-end read (inverted)',
   splitSameStrand: 'Split paired-end read (same strand)',
   interchrom: CONNECTION_LABELS.interchrom,
+  splitInterchrom: 'Split paired-end read (inter-chr.)',
   unmappedMate: 'Unmapped mate',
   // the two leftover buckets, last: a read whose field resolved no value for
   // it. `noTagValue` is named per field below (no HP value / no mate).

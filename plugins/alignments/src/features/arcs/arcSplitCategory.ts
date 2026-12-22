@@ -8,8 +8,8 @@ import type { SwatchCategory } from '../../LinearAlignmentsDisplay/colorUtils.ts
 // three paint their pair twin's color, since a pair across the same junction
 // falls in the same class, so a duplication-type junction and the two ends of
 // an inversion read the same in both kinds of evidence. These key connections
-// only: a paired split mate's fill takes a tint of its inversion class where
-// its junctions agree (`chainSplitKind`), and is strand-only otherwise.
+// only: a paired split mate's fill takes a tint of its inversion or
+// duplication class (`chainSplitKind`), and is strand-only otherwise.
 export const ARC_SPLIT_SWATCH = {
   splitForward: 'splitSameStrand',
   splitBack: 'pairRL',

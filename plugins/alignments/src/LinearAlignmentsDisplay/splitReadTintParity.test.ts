@@ -75,7 +75,7 @@ const TINT_OF: Record<string, string> = {
   splitInvLL: 'splitInversionLL',
   splitInvRR: 'splitInversionRR',
   splitForward: 'splitSameStrand',
-  splitBack: 'splitSameStrand',
+  splitBack: 'splitDuplication',
   splitInsertion: 'splitSameStrand',
 }
 

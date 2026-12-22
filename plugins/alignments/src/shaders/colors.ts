@@ -44,6 +44,8 @@ export interface PaletteColors {
   colorSplitInversion: RGBColor
   colorSplitInversionLL: RGBColor
   colorSplitInversionRR: RGBColor
+  colorSplitDuplication: RGBColor
+  colorSplitInterchrom: RGBColor
   colorUnmappedMate: RGBColor
   colorInterchrom: RGBColor
   // The span where two segments of one molecule both align, in chain

@@ -83,6 +83,8 @@ export function makeTestPalette({
     colorSplitInversion: z,
     colorSplitInversionLL: z,
     colorSplitInversionRR: z,
+    colorSplitDuplication: z,
+    colorSplitInterchrom: z,
     colorUnmappedMate: z,
     colorInterchrom: z,
     colorOverlap: z,

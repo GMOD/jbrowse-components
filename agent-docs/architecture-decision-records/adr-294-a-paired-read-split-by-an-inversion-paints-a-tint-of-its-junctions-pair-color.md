@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A paired read split by an inversion paints a light tint of the LL green or RR blue, by the class its connector and junction arc paint, and purple only where its junctions name both classes or leave the chromosome. Amends ADR-230 and ADR-289"
+summary: "A paired read split by an inversion, a duplication or a translocation paints a light tint of the color its connector and junction arc paint; a deletion keeps the arcs' gold, and purple is left for a mate naming both inversion classes. Amends ADR-230 and ADR-289"
 ---
 
 # ADR-294: A paired read split by an inversion paints a tint of its junction's pair color
@@ -38,9 +38,18 @@ Accepted (2026-11-29). Amends
   `splitInversionRR` `#9999d6`, the LL and RR pair colors moved 40% toward
   white, so a split read reads as its pair color's kin and is still told from
   an unsplit pair.
+- **A duplication-type split paints `splitDuplication` `#66c2d6` and a split
+  onto another chromosome `splitInterchrom` `#cf9475`** (2026-12-21), the RL teal
+  and the inter-chromosomal rust at the same 40%, from the same classifier. Both
+  had painted the strand-only gold or purple under teal and rust arcs, and gold
+  is the arcs' deletion-type color. `chainSplitKind` ranks the classes as
+  `SV_KIND_PRECEDENCE` does.
 - **Purple stays for a mate with no one answer**: its junctions name both
-  classes (a read spanning both breakpoints of a small inversion), or the
-  inversion joins another chromosome, which names neither.
+  inversion classes (a read spanning both breakpoints of a small inversion), or
+  its flipped piece is on another chromosome at MAPQ 0, which draws no connector.
+- **Gold stays for a deletion**, the arcs' own color for it, which no pair class
+  shares, and for an insertion-type split, whose pink a 150 bp read rarely
+  reaches.
 - **The join is told to be on the read's own chromosome through the view's
   refName** (`isHereIn`, from `canonicalRefName` in `pileupLayoutViews.ts`), so
   a file spelling `chr1` under a view of `1` classes alike.
@@ -48,8 +57,7 @@ Accepted (2026-11-29). Amends
   order): LL pair, LL-type split read, RR pair, RR-type split read. The label
   names the junction's class, as the connector's row does, not the read's own
   strands, which an inversion always puts one on each.
-- The same-strand level (`splitSameStrand`) and an unpaired split segment's
-  own-strand levels (ADR-289) are unchanged.
+- An unpaired split segment's own-strand levels (ADR-289) are unchanged.
 
 The key's rows are grouped.
 
@@ -77,7 +85,9 @@ The key's rows are grouped.
 - The chain join walks the SA tag of each paired record that carries one,
   once per region and memoized: 1,000 walks on 100k reads with 1% split, and
   the join time unchanged within noise (30 to 35 ms against 30 to 32).
-- The read category uniforms grow from 20 to 22 slots.
+- The read category uniforms grow from 20 to 24 slots.
+- A read split onto another chromosome no longer says by its fill whether its
+  pieces share a strand; its arrowheads and the aggregate arc's feet do.
 
 ## Rejected
 

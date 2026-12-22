@@ -307,33 +307,39 @@ export const CHAIN_SUPP_PRESENT = 1 << 0
 // OR.
 export const CHAIN_SPLIT_INVERTED = 1 << 2
 export const CHAIN_SPLIT_SAME_STRAND = 1 << 3
-// The class of the mate's inversion junctions on the read's own chromosome,
-// from the classifier its connectors and junction arcs paint by.
+// The classes of the mate's junctions, from the classifier its connectors and
+// junction arcs paint by. A deletion-type one needs no bit: its arc and
+// `CHAIN_SPLIT_SAME_STRAND` are one gold.
 export const CHAIN_SPLIT_INV_LL = 1 << 4
 export const CHAIN_SPLIT_INV_RR = 1 << 5
+export const CHAIN_SPLIT_DUPLICATION = 1 << 6
+export const CHAIN_SPLIT_INTERCHROM = 1 << 7
 const CHAIN_SPLIT_INV_CLASSES = CHAIN_SPLIT_INV_LL | CHAIN_SPLIT_INV_RR
 export const CHAIN_SPLIT_MASK =
-  CHAIN_SPLIT_INVERTED | CHAIN_SPLIT_SAME_STRAND | CHAIN_SPLIT_INV_CLASSES
+  CHAIN_SPLIT_INVERTED |
+  CHAIN_SPLIT_SAME_STRAND |
+  CHAIN_SPLIT_INV_CLASSES |
+  CHAIN_SPLIT_DUPLICATION |
+  CHAIN_SPLIT_INTERCHROM
 
 export function chainHasSupp(bits: number) {
   return (bits & CHAIN_SUPP_PRESENT) !== 0
 }
 
-// Inversion is the stronger signal and wins over a plain deletion, which wins
-// over none. Returns the bit, so callers compare against CHAIN_SPLIT_* rather
-// than against a third vocabulary.
-// An inversion whose junctions all name one class is that class; one naming
-// both, or none, stays inverted.
+// Returns the bit, so callers compare against CHAIN_SPLIT_* rather than against
+// a third vocabulary. A junction class wins over the pieces' strands, ranked as
+// `SV_KIND_PRECEDENCE` ranks them: an inversion naming one class, one naming
+// both, a duplication, a partner on another chromosome. The strands answer only
+// for a mate whose junctions name none of these.
 export function chainSplitKind(bits: number) {
   const inversionClass = bits & CHAIN_SPLIT_INV_CLASSES
-  return inversionClass === CHAIN_SPLIT_INV_LL ||
-    inversionClass === CHAIN_SPLIT_INV_RR
-    ? inversionClass
-    : bits & (CHAIN_SPLIT_INVERTED | CHAIN_SPLIT_INV_CLASSES)
-      ? CHAIN_SPLIT_INVERTED
-      : bits & CHAIN_SPLIT_SAME_STRAND
-        ? CHAIN_SPLIT_SAME_STRAND
-        : 0
+  return inversionClass === CHAIN_SPLIT_INV_CLASSES
+    ? CHAIN_SPLIT_INVERTED
+    : inversionClass ||
+        bits & CHAIN_SPLIT_DUPLICATION ||
+        bits & CHAIN_SPLIT_INTERCHROM ||
+        bits & CHAIN_SPLIT_INVERTED ||
+        bits & CHAIN_SPLIT_SAME_STRAND
 }
 
 // Numeric interbase type codes stored in Uint8Array interbaseTypes.
