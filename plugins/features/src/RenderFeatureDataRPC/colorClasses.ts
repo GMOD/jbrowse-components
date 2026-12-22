@@ -1,4 +1,4 @@
-import { alpha, lighten } from '@jbrowse/core/ui/palette'
+import { lighten } from '@jbrowse/core/ui/palette'
 import {
   cssColorToABGR,
   formatHEX,
@@ -16,8 +16,7 @@ import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
  */
 export const LITERAL = 0
 export const STROKE = 1
-export const OUTLINE = 2
-const FIRST_FRAME = 3
+const FIRST_FRAME = 2
 const FRAMES = [1, 2, 3, -1, -2, -3]
 // The two tint blocks sit one whole frame set apart, so a tint is the solid
 // class plus a fixed stride.
@@ -145,21 +144,12 @@ export function codonStripeClass(boxClass: number, odd: boolean) {
 }
 
 /**
- * The theme's text color at low alpha, so the outline stays visible on a dark
- * track, where a fixed black outline vanishes.
- */
-function faintOutline(palette: JBrowsePalette) {
-  return alpha(palette.text.primary, 0.3)
-}
-
-/**
  * Every themed color, packed, indexed by class. `LITERAL`'s entry is never
  * read.
  */
 export function themedColorTable(palette: JBrowsePalette) {
   const table = new Uint32Array(COLOR_CLASS_COUNT)
   table[STROKE] = cssColorToABGR(palette.featureConnector)
-  table[OUTLINE] = cssColorToABGR(faintOutline(palette))
   for (const [i, frame] of FRAMES.entries()) {
     const solid = palette.framesCDS.at(frame)!.main
     const [light, mid] = codonTints(solid)
