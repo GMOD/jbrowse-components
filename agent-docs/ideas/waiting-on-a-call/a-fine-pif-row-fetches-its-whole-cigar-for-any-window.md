@@ -1,6 +1,6 @@
 ---
 name: a-fine-pif-row-fetches-its-whole-cigar-for-any-window
-description: tabix returns whole lines, so a 10 kb window inside a chain-scale PIF alignment downloads and parses the row's multi-MB CIGAR. Splitting fine rows into 2,000-op pieces reads a quarter of the bytes for a 2% larger file. A good idea and not a priority: it saves under 1 MB and some milliseconds a window, and costs PIF version 3 and a rebuild of the hosted files.
+description: A 10 kb window inside a chain-scale PIF alignment downloads and parses the whole multi-MB CIGAR row. Splitting fine rows into 2,000-op pieces reads a quarter of the bytes, but needs PIF version 3. A good idea, not a priority.
 ---
 
 # A fine PIF row fetches its whole CIGAR for any window

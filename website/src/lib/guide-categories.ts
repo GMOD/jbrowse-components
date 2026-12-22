@@ -161,6 +161,7 @@ export const TUTORIAL_ORDER = [
   'dog10k_lof',
   'dog10k_svs',
   'local_ancestry',
+  'dog10k_roh',
   'methylation',
   'bisulfite',
   'chromhmm',

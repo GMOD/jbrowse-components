@@ -768,6 +768,71 @@
       ]
     },
     {
+      "type": "FeatureTrack",
+      "trackId": "dog10k_roh",
+      "name": "Runs of homozygosity, chr38 (bcftools roh)",
+      "assemblyNames": ["UU_Cfam_GSD_1.0"],
+      "adapter": {
+        "type": "BedTabixAdapter",
+        "disableGeneHeuristic": true,
+        "uri": "dog10k_roh.chr38.bed.gz",
+        "csi": true
+      },
+      "displays": [
+        {
+          "type": "LinearMultiRowFeatureDisplay",
+          "displayId": "dog10k_roh-LinearMultiRowFeatureDisplay",
+          "facet": "group",
+          "rows": {
+            "field": "sample",
+            "groups": [
+              {
+                "match": "^(Boxer|Collie|Doberman|Golden|Keeshond|Labrador)",
+                "group": "Breed dogs"
+              },
+              { "match": "^Village dog", "group": "Village dogs" },
+              { "match": "^Gray wolf", "group": "Gray wolves" }
+            ]
+          },
+          "encoding": {
+            "color": {
+              "field": "lengthBp",
+              "scale": {
+                "type": "threshold",
+                "domain": [1000000, 5000000],
+                "range": ["#c6dbef", "#6baed6", "#084594"],
+                "names": ["Under 1 Mb", "1 to 5 Mb", "5 Mb and over"]
+              },
+              "legend": { "title": "Run length" }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "VariantTrack",
+      "trackId": "dog10k_roh_genotypes",
+      "name": "Dog10K genotypes, Collies (chr38)",
+      "assemblyNames": ["UU_Cfam_GSD_1.0"],
+      "adapter": {
+        "type": "VcfTabixAdapter",
+        "uri": "https://jbrowse.org/demos/dog10k/roh/dog10k_roh.chr38.vcf.gz",
+        "csi": true,
+        "samplesTsvLocation": {
+          "uri": "https://jbrowse.org/demos/dog10k/roh/dog10k_roh_samples.tsv"
+        }
+      },
+      "displays": [
+        {
+          "type": "LinearVariantDisplay",
+          "displayId": "dog10k_roh_genotypes-LinearVariantDisplay",
+          "records": { "show": false },
+          "rows": { "filter": [{ "field": "breed", "oneOf": ["Collie"] }] },
+          "filter": [{ "field": "minorAlleleFrequency", "gte": 0.05 }]
+        }
+      ]
+    },
+    {
       "type": "VariantTrack",
       "trackId": "dog10k_wolfdog_block_genotypes",
       "name": "Dog10K phased genotypes across a wolf-block edge (chr1)",

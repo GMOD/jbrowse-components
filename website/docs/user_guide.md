@@ -165,6 +165,7 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/dog10k_lof)
 - [](/docs/tutorials/dog10k_svs)
 - [](/docs/tutorials/local_ancestry)
+- [](/docs/tutorials/dog10k_roh)
 
 ### Epigenomics & single cell
 

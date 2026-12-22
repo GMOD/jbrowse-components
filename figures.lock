@@ -191,6 +191,8 @@ website/static/img/dog10k-fgf4-reads.png 3000x1880 119222 4c0c4b29019c2ccd28e138
 website/static/img/dog10k-fgf4-retrogene-synteny.png 3600x2256 143762 9c6cb6e91b7bb7983761b5c111f8e88f53e28f29ceea4e4219043eb49f5b1a3c
 website/static/img/dog10k-igf1-haplotype.png 3000x2270 148284 0d5ccdb1e2f9b9826afa3a4edd25ffa11a9a56ba7412b023221855372b951494
 website/static/img/dog10k-nhej1-cea-deletion.png 3000x2088 113160 1c184cdada66ff851faaecf851d19e564a71a467ad0d33b9404e340ab46ae856
+website/static/img/dog10k-roh-edge.png 3000x1330 77131 de60d88818f6f31e58c13dbc20a1ad1e9b7036760f5d6772abf10d950aeb1feb
+website/static/img/dog10k-roh.png 3000x1810 143248 bd64c990af058b60fc13b995872291df9c98b22a5aa20ad256553493d90036ce
 website/static/img/dog10k-size-fst-scan-genome.png 3000x920 103497 3199def895939edd1920952a009baf782b3bbb756b9c18a2bc53d45b6fa4ee00
 website/static/img/dog10k-size-fst-scan-igf1.png 3000x1152 70977 6ab6840411e3ec03ca58daf06ed8ff5ed2c2fb134954d1e072cda00a1daa77d8
 website/static/img/dog10k-size-fst-scan.png 3000x2192 170920 648e0172ef52ec998e523a2fcf6ac674d0078cfea0bfe6f5beae0ae2ba2ed811

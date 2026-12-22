@@ -473,6 +473,43 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     ],
   },
 
+  // Runs of homozygosity on chr38 (build_dog10k_roh.sh).
+  {
+    mode: 'url',
+    name: 'dog10k-roh',
+    url: lgvSession(DOG_CONFIG, {
+      assembly: 'UU_Cfam_GSD_1.0',
+      loc: 'chr38:1-24,803,098',
+      tracks: [{ trackId: 'dog10k_roh', height: 700 }],
+    }),
+    readyText: 'chr38',
+    readySelector: '[data-testid="floating-legend"]',
+    readyTimeout: 60000,
+    viewportHeight: 905,
+  },
+
+  // The right edge of Collie 3's 15.1 Mb run, chr38:20,701,280, over the
+  // Collies alone: with all 51 rows the edge is lost.
+  {
+    mode: 'url',
+    name: 'dog10k-roh-edge',
+    url: lgvSession(DOG_CONFIG, {
+      assembly: 'UU_Cfam_GSD_1.0',
+      loc: 'chr38:20,650,000-20,750,000',
+      tracks: [
+        {
+          trackId: 'dog10k_roh',
+          height: 130,
+          rows: { kept: ['Collie 2', 'Collie 3', 'Collie 4'] },
+        },
+        { trackId: 'dog10k_roh_genotypes', height: 280 },
+      ],
+    }),
+    readySelector: displayPainted('variant-display'),
+    readyTimeout: 120000,
+    viewportHeight: 665,
+  },
+
   // dog10k-wolfdog-block-genotypes and its tutorial section were deleted on
   // review. build_dog10k_wolfdog_ancestry.sh still prints the per-edge marker
   // check; do not re-add a figure for it.

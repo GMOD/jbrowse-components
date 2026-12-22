@@ -113,6 +113,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.28, 1],
     position: 'left',
   },
+  dog10k_roh: {
+    // the animal rows and their labels, past the app header
+    src: 'dog10k-roh.png',
+    caption: 'Runs of homozygosity along dog chr38, one row per animal.',
+    band: [0.21, 1],
+    position: 'left',
+  },
   gene_prediction_review: {
     // both annotation tracks, with the Tiberius model running unbroken over the
     // two GENCODE genes the pills name

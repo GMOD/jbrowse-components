@@ -406,6 +406,7 @@ region, so any trait in the sample table can substitute. To scan another trait:
 - [](/docs/tutorials/dog10k_lof)
 - [](/docs/tutorials/dog10k_svs)
 - [](/docs/tutorials/local_ancestry)
+- [](/docs/tutorials/dog10k_roh)
 - [](/docs/tutorials/population_genomics)
 - [](/docs/tutorials/bxd_qtl)
 - [](/docs/user_guides/multivariant_track)

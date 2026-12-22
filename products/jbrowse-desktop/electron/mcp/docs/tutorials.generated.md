@@ -225,6 +225,18 @@ Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_lof/
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz.csi
 - https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz
 
+## Runs of homozygosity in dog breeds (Dog10K)
+
+Call runs of homozygosity with bcftools roh, paint them one row per animal, and check the edge of a run against the genotypes
+
+Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_roh/
+
+- https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
+- https://jbrowse.org/code/jb2/main/test_data/dog10k/config.json
+- https://jbrowse.org/demos/dog10k/roh/dog10k_roh.chr38.vcf.gz
+- https://jbrowse.org/demos/dog10k/roh/dog10k_roh.chr38.vcf.gz.csi
+- https://jbrowse.org/demos/dog10k/roh/dog10k_roh_samples.tsv
+
 ## A selected haplotype (Dog10K)
 
 Scan Dog10K dogs and wolves for allele-frequency differences between breeds at both ends of a trait, then slice one peak out of the SNV callset and cluster its genotype matrix

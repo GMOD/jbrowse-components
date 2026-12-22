@@ -46,7 +46,8 @@ To run a command once without installing, use npx:
 npx @jbrowse/cli@next create myfolder
 ```
 
-In most cases, install the tools globally with `npm install @jbrowse/cli@next -g`.
+In most cases, install the tools globally with
+`npm install @jbrowse/cli@next -g`.
 
 ```text
 

@@ -403,6 +403,7 @@ bash build_dog10k_wolfdog_ancestry.sh chr38 # any other autosome
 - [](/docs/tutorials/dog10k_svs)
 - [](/docs/tutorials/dog10k_lof)
 - [](/docs/tutorials/dog10k_selection)
+- [](/docs/tutorials/dog10k_roh)
 - [](/docs/tutorials/analyze_trio)
 - [](/docs/tutorials/bxd_qtl)
 - [](/docs/user_guides/multirow_feature_track)
