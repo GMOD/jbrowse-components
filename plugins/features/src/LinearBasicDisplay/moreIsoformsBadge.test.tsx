@@ -12,23 +12,24 @@ import {
   LABEL_PADDING_PX,
   MORE_ISOFORMS_FONT_SCALE,
 } from '../RenderFeatureDataRPC/constants.ts'
+import { labelFontSize } from '../RenderFeatureDataRPC/glyphs/glyphUtils.ts'
 import { layoutSubfeatures } from '../RenderFeatureDataRPC/glyphs/subfeatures.ts'
 import {
   makeFeatureData,
   mockDisplayConfig,
   packStackedGenes,
 } from '../RenderFeatureDataRPC/testUtils.ts'
-import {
-  computeLabelExtraWidth,
-  placeDisplayLabels,
-} from './components/labelPositioning.ts'
+import { placeDisplayLabels } from './components/labelPositioning.ts'
 import { FloatingLabelsLayer } from './components/overlayElements.tsx'
 import { MIN_ISOFORM_BADGE_GENE_PX } from './isoformTrim.ts'
 import { computeLaidOutData } from './layout.ts'
 import { createTestEnvironment } from './testEnv.ts'
 import { WHOLE_REF } from './testUtils.ts'
 
-import type { DisplayConfig } from '../RenderFeatureDataRPC/renderConfig.ts'
+import type {
+  Compactness,
+  DisplayConfig,
+} from '../RenderFeatureDataRPC/renderConfig.ts'
 import type { VisibleBlock } from './components/hitTesting.ts'
 import type { LayoutInputs } from './layoutInputs.ts'
 import type { Feature } from '@jbrowse/core/util'
@@ -300,34 +301,6 @@ describe('the badge rides the gene name label', () => {
       measureText(badge.text, LABEL_FONT_SIZE * MORE_ISOFORMS_FONT_SCALE),
     )
   })
-
-  it('counts toward the label width the hit box and highlight reserve', () => {
-    const data = labelsAt(9, 3).get('gene1')!
-    const extra = (d: typeof data) =>
-      computeLabelExtraWidth(d, 0, true, true, LABEL_FONT_SIZE)
-    const withBadge = extra(data)
-    const withoutBadge = extra({ ...data, moreIsoformsLabel: undefined })
-    expect(withBadge).toBeGreaterThan(withoutBadge)
-    expect(withBadge - withoutBadge).toBeCloseTo(
-      data.moreIsoformsLabel!.textWidth + LABEL_PADDING_PX,
-    )
-  })
-
-  it('reserves the gap at the drawn size in a compact mode', () => {
-    const data = labelsAt(9, 3).get('gene1')!
-    const fontSize = LABEL_FONT_SIZE / 2
-    const withBadge = computeLabelExtraWidth(data, 0, true, true, fontSize)
-    const withoutBadge = computeLabelExtraWidth(
-      { ...data, moreIsoformsLabel: undefined },
-      0,
-      true,
-      true,
-      fontSize,
-    )
-    expect(withBadge - withoutBadge).toBeCloseTo(
-      data.moreIsoformsLabel!.textWidth / 2 + LABEL_PADDING_PX,
-    )
-  })
 })
 
 const overhangPx = (text: string, fontSize: number) =>
@@ -336,12 +309,13 @@ const overhangPx = (text: string, fontSize: number) =>
 const BADGE_GENE_NAME = 'GENE1-WITH-A-NAME-LONG-ENOUGH'
 const BADGE_GENE_END_BP = MIN_ISOFORM_BADGE_GENE_PX + 10
 
-const NEIGHBOUR_BP = Math.round(
-  overhangPx(BADGE_GENE_NAME, LABEL_FONT_SIZE) +
-    overhangPx('+6 more', LABEL_FONT_SIZE * MORE_ISOFORMS_FONT_SCALE) / 2,
-)
-
-function rowOfNeighbour(isoforms: number, maxIsoformsPerGene?: number) {
+function rowOfNeighbour(
+  compactness: Compactness,
+  neighbourPx: number,
+  isoforms: number,
+  maxIsoformsPerGene?: number,
+) {
+  const neighbourBp = Math.round(neighbourPx)
   const region = {
     regionKey: 'v:ctgA',
     ...WHOLE_REF,
@@ -355,8 +329,8 @@ function rowOfNeighbour(isoforms: number, maxIsoformsPerGene?: number) {
       },
       {
         featureId: 'gene2',
-        startBp: NEIGHBOUR_BP,
-        endBp: NEIGHBOUR_BP + 10,
+        startBp: neighbourBp,
+        endBp: neighbourBp + 10,
         isoforms: 1,
         name: '',
       },
@@ -364,19 +338,25 @@ function rowOfNeighbour(isoforms: number, maxIsoformsPerGene?: number) {
   }
   return computeLaidOutData(new Map([[0, region]]), {
     ...INPUTS,
+    compactness,
     maxIsoformsPerGene,
   }).get(0)!.flatbushItems[1]!.topPx
 }
 
-test('the packer reserves the badge width alongside the name', () => {
-  expect(overhangPx(BADGE_GENE_NAME, LABEL_FONT_SIZE)).toBeGreaterThan(
-    BADGE_GENE_END_BP,
-  )
-  expect(BADGE_GENE_END_BP).toBeGreaterThan(MIN_ISOFORM_BADGE_GENE_PX)
+test.each<Compactness>(['normal', 'compact', 'superCompact'])(
+  'the packer reserves the badge width alongside the name (%s)',
+  mode => {
+    const fontSize = labelFontSize(mode)
+    const namePx = overhangPx(BADGE_GENE_NAME, fontSize)
+    const badgePx = overhangPx('+6 more', fontSize * MORE_ISOFORMS_FONT_SCALE)
+    expect(namePx).toBeGreaterThan(BADGE_GENE_END_BP)
 
-  expect(rowOfNeighbour(3)).toBe(0)
-  expect(rowOfNeighbour(9, 3)).toBeGreaterThan(0)
-})
+    const besideBadge = namePx + badgePx / 2
+    expect(rowOfNeighbour(mode, besideBadge, 3)).toBe(0)
+    expect(rowOfNeighbour(mode, besideBadge, 9, 3)).toBeGreaterThan(0)
+    expect(rowOfNeighbour(mode, namePx + badgePx + 2, 9, 3)).toBe(0)
+  },
+)
 
 const VR: VisibleBlock = {
   refName: 'ctgA',

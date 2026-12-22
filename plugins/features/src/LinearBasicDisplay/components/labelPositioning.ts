@@ -72,9 +72,10 @@ export function exactCullBand(
   return { top: top - labelStackHeightPx(fontSize), bottom }
 }
 
-// The one place that decides which of a feature's labels render — three callers
-// read it, and they have to agree or the space reserved for a label disagrees
-// with the label drawn in it. The description is gated on `showDescriptions`
+// The one place that decides which of a feature's labels draw. The packer's
+// `renderedLabelWidths` (`labelReservation.ts`) gates the same way over the
+// widths it reserves, and the two have to agree or a label overhangs its row or
+// leaves it blank. The description is gated on `showDescriptions`
 // alone, never also on `showLabels`, because "descriptions without names" is a
 // state the fit ladder reaches.
 function renderedLabelSet(
@@ -109,48 +110,6 @@ function anyLabelKindRenders(
     (showDescriptions && labelKinds.description) ||
     (showSubfeatureLabels && labelKinds.subfeature)
   )
-}
-
-function maxRenderedLabelWidth(
-  labelData: FeatureLabelData,
-  showLabels: boolean,
-  showDescriptions: boolean,
-  fontSize: number,
-) {
-  const { nameLabel, descriptionLabel, moreIsoformsLabel } = renderedLabelSet(
-    labelData,
-    showLabels,
-    showDescriptions,
-    false,
-  )
-  const rendered = (label: { textWidth: number } | undefined) =>
-    label ? renderedTextWidth(label.textWidth, fontSize) : 0
-  // Rendered rather than baked, because the badge's padding is added after the
-  // scale: a sum of baked widths scaled whole comes out one padding short.
-  const nameRow =
-    rendered(nameLabel) +
-    (moreIsoformsLabel ? LABEL_PADDING_PX + rendered(moreIsoformsLabel) : 0)
-  return Math.max(nameRow, rendered(descriptionLabel))
-}
-
-// A label is left-aligned to its glyph and spills rightward, so every consumer
-// that covers both widens by exactly this. `fontSize` must be the display mode's
-// resolved size: the baked widths are measured at the base size, and a compact
-// mode that let the base stand reserves an overhang 43% too wide.
-export function computeLabelExtraWidth(
-  labelData: FeatureLabelData,
-  featureWidthPx: number,
-  showLabels: boolean,
-  showDescriptions: boolean,
-  fontSize: number,
-) {
-  const widest = maxRenderedLabelWidth(
-    labelData,
-    showLabels,
-    showDescriptions,
-    fontSize,
-  )
-  return Math.max(0, widest - featureWidthPx)
 }
 
 export interface FeatureBoundsPx {

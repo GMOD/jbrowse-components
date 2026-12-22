@@ -1,15 +1,21 @@
 import { resolvePalette } from '@jbrowse/core/ui/palette'
 import { measureText } from '@jbrowse/core/util'
 
-import { LABEL_EDGE_GUTTER_PX } from '../../RenderFeatureDataRPC/constants.ts'
+import {
+  LABEL_EDGE_GUTTER_PX,
+  LABEL_PADDING_PX,
+} from '../../RenderFeatureDataRPC/constants.ts'
 import {
   makeFeatureData,
   makeFlatbushItem,
 } from '../../RenderFeatureDataRPC/testUtils.ts'
+import {
+  keptOverhangWidthPx,
+  renderedLabelWidths,
+} from '../labelReservation.ts'
 import { labelColors } from './labelColors.ts'
 import {
   LABEL_CULL_BUCKET_PX,
-  computeLabelExtraWidth,
   forEachDisplayLabel,
   exactCullBand,
   forEachRenderedLabel,
@@ -628,72 +634,39 @@ describe('forEachDisplayLabel', () => {
   })
 })
 
-describe('computeLabelExtraWidth', () => {
-  function withLabels(texts: string[]): FeatureLabelData {
-    const data = makeLabelData('feat1', { minX: 0, maxX: 100 })
-    if (texts[0] !== undefined) {
-      data.nameLabel = makeLabel({
-        text: texts[0],
-        textWidth: measureText(texts[0], LABEL_FONT),
-      })
-    }
-    if (texts[1] !== undefined) {
-      data.descriptionLabel = makeLabel({
-        text: texts[1],
-        textWidth: measureText(texts[1], LABEL_FONT),
-      })
-    }
-    return data
-  }
-
-  test('returns positive extra width when label is wider than feature', () => {
-    const labelWidth = measureText('BRCA1_longGeneName', LABEL_FONT)
-    const result = computeLabelExtraWidth(
-      withLabels(['BRCA1_longGeneName']),
-      2,
+describe('the width the packer reserves for a name and a description', () => {
+  const sized = (text: string) =>
+    makeLabel({ text, textWidth: measureText(text, LABEL_FONT) })
+  const reservedPx = (name?: string, description?: string) =>
+    keptOverhangWidthPx(
+      renderedLabelWidths(
+        makeLabelData('feat1', {
+          nameLabel: name === undefined ? undefined : sized(name),
+          descriptionLabel:
+            description === undefined ? undefined : sized(description),
+        }),
+        true,
+        true,
+        LABEL_FONT,
+      ),
       true,
       true,
-      LABEL_FONT,
     )
-    expect(result).toBeCloseTo(labelWidth - 2)
-    expect(result).toBeGreaterThan(0)
-  })
 
-  test('returns 0 when feature is wider than label', () => {
-    expect(
-      computeLabelExtraWidth(withLabels(['A']), 500, true, true, LABEL_FONT),
-    ).toBe(0)
-  })
-
-  test('returns 0 when there are no labels', () => {
-    expect(
-      computeLabelExtraWidth(withLabels([]), 2, true, true, LABEL_FONT),
-    ).toBe(0)
-  })
-
-  test('uses widest label when multiple labels exist', () => {
-    const widest = measureText('LongLabelText_description', LABEL_FONT)
-    const result = computeLabelExtraWidth(
-      withLabels(['X', 'LongLabelText_description']),
-      5,
-      true,
-      true,
-      LABEL_FONT,
+  test('is the padded label, whatever the feature under it spans', () => {
+    expect(reservedPx('rs12345')).toBeCloseTo(
+      measureText('rs12345', LABEL_FONT) + LABEL_PADDING_PX,
     )
-    expect(result).toBeCloseTo(widest - 5)
   })
 
-  test('SNP-like feature (1bp, very narrow) gets large extra width', () => {
-    const labelWidth = measureText('rs12345', LABEL_FONT)
-    const result = computeLabelExtraWidth(
-      withLabels(['rs12345']),
-      0.5,
-      true,
-      true,
-      LABEL_FONT,
-    )
-    expect(result).toBeCloseTo(labelWidth - 0.5)
-    expect(result).toBeGreaterThan(labelWidth - 1)
+  test('is 0 with no labels', () => {
+    expect(reservedPx()).toBe(0)
+  })
+
+  test('is the widest label where there are several', () => {
+    const wide = 'LongLabelText_description'
+    expect(reservedPx('X', wide)).toBe(reservedPx(wide))
+    expect(reservedPx(wide, 'X')).toBe(reservedPx(wide))
   })
 })
 
@@ -734,20 +707,21 @@ describe('the reservation and the ink agree', () => {
           visibility,
         )
         const labels = emitted[0]?.labels ?? []
-        // Against a zero-width feature the reservation is the widest rendered
-        // label itself rather than its overhang past a box.
-        const reserved = computeLabelExtraWidth(
-          labelData,
-          0,
-          visibility.showLabels,
-          visibility.showDescriptions,
-          LABEL_FONT,
+        const reserved = keptOverhangWidthPx(
+          renderedLabelWidths(
+            labelData,
+            visibility.showLabels,
+            visibility.showDescriptions,
+            LABEL_FONT,
+          ),
+          true,
+          true,
         )
 
         expect(reserved > 0).toBe(labels.length > 0)
         if (labels.length > 0) {
           expect(reserved).toBeCloseTo(
-            Math.max(...labels.map(l => l.label.textWidth)),
+            Math.max(...labels.map(l => l.label.textWidth)) + LABEL_PADDING_PX,
           )
         }
       }
