@@ -782,9 +782,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
 
       /**
        * #action
-       * Back to the import form. Each row is detached, then destroyed on a later
-       * task, so a display still mounted over it never reads a dead node
-       * (ADR-069).
+       * Back to the import form
        */
       clearView() {
         for (const row of [...self.views]) {
