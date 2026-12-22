@@ -177,10 +177,11 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-unalignedchosenlanes">**unalignedChosenLanes**</span><br><code>string[]</code> | the lanes `rows.kept` names that the held fetch answered for and placed nothing in; an unchosen lane placing nothing draws no row |
 | <span id="getter-keyrows">**keyRows**</span><br><code>number</code> | the lines the key row takes: the marks every lane source draws alike, whose longest list is known before a draw (the ribbons' orientation, a mismatch, a lane's sequence and its deletion box), laid across the canvas. None where no lane is placed, so a pan that draws more or less moves no lane |
 | <span id="getter-keybandpx">**keyBandPx**</span><br><code>number</code> | the band above the anchor lane the key row stands in, which no lane enters |
-| <span id="getter-heldlanes">**heldLanes**</span><br><code>readonly string[]</code> | the held structure order where the lanes stack by it (`stacksByStructure`) |
+| <span id="getter-listedlanes">**listedLanes**</span><br><code>readonly string[]</code> | the track's genomes, then the lanes its source declares |
+| <span id="getter-followinglanes">**followingLanes**</span><br><code>readonly string[]</code> | the lanes in the order they follow `rows.sort`: `rows.order`'s, then the other for a lane it leaves out |
 | <span id="getter-orderedlanes">**orderedLanes**</span><br><code>string[]</code> | every lane the selection in force draws, in stack order, before an empty `rows.kept` cuts it to `laneCapacity`; a paralogy mate on the anchor assembly draws on its axis, not as a row |
 | <span id="getter-lanecapacity">**laneCapacity**</span><br><code>number</code> | how many lanes besides the anchor the stack draws |
-| <span id="getter-cappedgenomes">**cappedGenomes**</span><br><code>ReadonlySet&lt;string&gt;</code> | the genomes a capped stack draws: the first `laneCapacity` of `rows.spans`, then of `rows.sort`, then the lanes the source declares, then the track's, then any other, none hidden, so a pan never swaps the lanes drawn |
+| <span id="getter-cappedgenomes">**cappedGenomes**</span><br><code>ReadonlySet&lt;string&gt;</code> | the genomes a capped stack draws: the first `laneCapacity` of `rows.spans`, then of `rows.sort`, then the track's, then the lanes the source declares, then any other, none hidden, so a pan never swaps the lanes drawn |
 | <span id="getter-rowassemblies">**rowAssemblies**</span><br><code>string[]</code> | the mate lanes the stack draws: `orderedLanes`, cut to the `cappedGenomes` where `laneCapacity` leaves some out, a spanned lane the last to go |
 | <span id="getter-lanespastcapacity">**lanesPastCapacity**</span><br><code>number</code> | the lanes an empty `rows.kept` leaves out past `laneCapacity` |
 | <span id="getter-lanescrowded">**lanesCrowded**</span><br><code>boolean</code> | whether an empty `rows.kept` leaves lanes out, where a mate lane fetches no gene track its config does not name and draws no gene names |
@@ -190,9 +191,9 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-laneorder">**laneOrder**</span><br><code>string[]</code> | every lane in the order it stacks, the anchor's included |
 | <span id="getter-sortablelanes">**sortableLanes**</span><br><code>string[]</code> | the lanes `rows.sort` places, in stack order, the anchor's among copy lanes. A lane the window places nothing of stacks at the foot whatever the sort says |
 | <span id="getter-pinsinforce">**pinsInForce**</span><br><code>LanePin[]</code> | the pins that hold under the anchor, each naming its lane as `rowAssemblies` spells it |
-| <span id="getter-structurelanekeys">**structureLaneKeys**</span><br><code>string[]</code> | every fetched lane's key, chained by its deletions and insertions against the anchor |
+| <span id="getter-structurelanekeys">**structureLaneKeys**</span><br><code>string[]</code> | every fetched lane's key, chained by the anchor sequence and genes it holds, and by its insertions |
 | <span id="getter-drawngenomes">**drawnGenomes**</span><br><code>ReadonlyMap&lt;string, string&gt;</code> | each drawn genome but the anchor's, as its lanes spell it, by its canonical name |
-| <span id="getter-lanestructureorder">**laneStructureOrder**</span><br><code>string[]</code> | the drawn genomes in `structureLaneKeys` order, for "Order lanes by structure", each standing for its copy or piece lanes; empty for a gene table |
+| <span id="getter-lanestructureorder">**laneStructureOrder**</span><br><code>string[]</code> | the drawn genomes in `structureLaneKeys` order, for "Order lanes by structure", each standing for its copy or piece lanes |
 | <span id="getter-lanestodescribe">**lanesToDescribe**</span><br><code>string[]</code> | the genomes the lanes draw that the session lacks, each once however many copy lanes it draws |
 | <span id="getter-laneassemblyconfs">**laneAssemblyConfs**</span><br><code>Map&lt;string, Record&lt;string, unknown&gt;&gt;</code> |  |
 | <span id="getter-canreanchor">**canReanchor**</span><br><code>boolean</code> |  |
@@ -407,7 +408,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setselectedlanes">**setSelectedLanes**</span><br><code>(names: readonly string[] &#124; undefined) =&gt; void</code> | writes `rows.kept`; undefined restores `configuredLanes`, or every lane |
 | <span id="action-setlanefield">**setLaneField**</span><br><code>(field: "assembly" &#124; "piece" &#124; "refName") =&gt; void</code> | writes `rows.field`: a lane per genome, or per copy of the window |
 | <span id="action-setribboncolorfield">**setRibbonColorField**</span><br><code>(field: string &#124; undefined) =&gt; void</code> |  |
-| <span id="action-setdomain">**setDomain**</span><br><code>(domain: string[]) =&gt; void</code> | takes the whole pinned order, empty meaning densest-first; merge a partial one with `mergeDomain` first |
+| <span id="action-setdomain">**setDomain**</span><br><code>(domain: string[]) =&gt; void</code> | takes the whole pinned order, empty meaning `rows.order`'s; merge a partial one with `mergeDomain` first |
 | <span id="action-sethideunlabelled">**setHideUnlabelled**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-setinterpolate">**setInterpolate**</span><br><code>(interpolate: "bump" &#124; "linear") =&gt; void</code> |  |
 | <span id="action-setshowlaneticks">**setShowLaneTicks**</span><br><code>(flag: boolean) =&gt; void</code> |  |
@@ -415,7 +416,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setshowgenelabels">**setShowGeneLabels**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-setresolution">**setResolution**</span><br><code>(mode: LodMode) =&gt; void</code> |  |
 | <span id="action-setopacity">**setOpacity**</span><br><code>(value: number) =&gt; void</code> | the Opacity slider: the constant, or under a field its range scaled so its most opaque end equals `value` |
-| <span id="action-holdlaneorder">**holdLaneOrder**</span><br><code>(regions: FetchRegion[]) =&gt; void</code> | runs when the anchor fetch for `regions` completes. Lanes whose ribbons join neighbours stack by structure (`stacksByStructure`), worked out again only once a fetch leaves the window it was worked out on or asks for other lanes, so panning never reshuffles the stack |
+| <span id="action-holdlaneorder">**holdLaneOrder**</span><br><code>(regions: FetchRegion[]) =&gt; void</code> | runs when the anchor fetch for `regions` completes. The structure order is worked out again only once a fetch leaves the window it was worked out on or asks for other lanes, so panning never reshuffles the stack. It is held whatever `rows.order` says, for the lanes the track does not list and for a switch to it |
 | <span id="action-chooselanes">**chooseLanes**</span><br><code>(names: string[]) =&gt; void</code> |  |
 | <span id="action-hidelane">**hideLane**</span><br><code>(assemblyName: string) =&gt; void</code> |  |
 | <span id="action-showlane">**showLane**</span><br><code>(assemblyName: string) =&gt; void</code> |  |

@@ -9515,7 +9515,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               }
             },
             "sort": {
-              "description": "the lanes that stack first, by name, in this order; the rest follow densest-first, or beside the lane most alike where a graph joins neighbouring lanes; empty, an alignment joining neighbouring lanes stacks each beside the lane most alike; among copy lanes the anchor's assembly named here stacks the anchor there.",
+              "description": "the lanes that stack first, by name, in this order; the rest follow as \`order\` says; among copy lanes the anchor's assembly named here stacks the anchor there.",
               "if": {
                 "type": "null"
               },
@@ -9537,6 +9537,20 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   {
                     "type": "string"
                   }
+                ]
+              }
+            },
+            "order": {
+              "description": "how the lanes \`sort\` does not name follow the ones it does: 'listed', in the order of the track's assemblyNames, or 'structure', each beside the lane most alike in its deletions and insertions against the anchor, or in a gene table in which of the anchor's genes it holds, worked out once per window; 'auto' is 'structure' for haplotypes read off a graph whose ribbons join neighbouring lanes, else 'listed'.",
+              "default": "auto",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "enum": [
+                  "auto",
+                  "listed",
+                  "structure"
                 ]
               }
             },
@@ -9577,7 +9591,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               }
             },
             "kept": {
-              "description": "the lanes drawn, by lane name, selecting rather than narrowing: it replaces the track's lanes and can add one; empty draws the track's lanes, or every lane; past eight lanes that do not fit the height at the floor pitch, as many as fit unscrolled, taken from sort, then the declared lanes, then the track's, with a notice counting the rest.",
+              "description": "the lanes drawn, by lane name, selecting rather than narrowing: it replaces the track's lanes and can add one; empty draws the track's lanes, or every lane; past eight lanes that do not fit the height at the floor pitch, as many as fit unscrolled, taken from sort, then the track's lanes, then the declared ones, with a notice counting the rest.",
               "if": {
                 "type": "null"
               },

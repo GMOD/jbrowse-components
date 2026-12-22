@@ -6076,6 +6076,10 @@ export const configManifest: ConfigManifest = {
               "liftsNumbers": true
             },
             {
+              "name": "order",
+              "type": "LaneOrder"
+            },
+            {
               "name": "labels",
               "type": "Map<string, string>"
             },
