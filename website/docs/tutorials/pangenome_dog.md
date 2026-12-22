@@ -137,9 +137,9 @@ Shepherd, has one. The low counts for dingoes and wolves do fit: 49 of 51 wolves
 had one copy per chromosome, as did 22 of 25 dingoes (Arendt et al. 2016).
 
 To count copies in one dog, take the depth of its reads over the gene against
-the depth beside it. [](/docs/tutorials/dog10k_lof) does that
-[at another repeated gene](/docs/tutorials/dog10k_lof#copy-number-at-cyp1a2) for
-1,987 dogs and wolves.
+the depth beside it. [](/docs/tutorials/population_cnv) shows copy numbers
+counted from depth in human genomes, and how to
+[count them in your own](/docs/tutorials/population_cnv#your-own-samples).
 
 ## Find a copy far from the gene {#fgf4}
 
