@@ -922,17 +922,6 @@ interface HeldPartLabel {
   kept: boolean
 }
 
-function placedLabelBox(placed: PlainResolvedLabel): PxBox {
-  return {
-    left: placed.labelX,
-    right:
-      placed.labelX +
-      renderedTextWidth(placed.label.textWidth, placed.fontSize),
-    top: placed.labelY,
-    bottom: placed.labelY + placed.fontSize,
-  }
-}
-
 function heldPartLabel(
   featureId: string,
   parentFeatureId: string,
@@ -942,7 +931,7 @@ function heldPartLabel(
   region: RegionWithData,
   regionOrder: number,
 ): HeldPartLabel {
-  const box = placedLabelBox(label)
+  const box = fittedLabelBox(label, label.fontSize)
   const partWidthPx = Math.abs(
     toScreen(labelData.maxX) - toScreen(labelData.minX),
   )

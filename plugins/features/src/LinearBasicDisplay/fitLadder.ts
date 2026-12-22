@@ -284,21 +284,19 @@ export function fittedHeight(
 }
 
 // The scale over the scalable part alone: a chip row is 16 px whatever the
-// squeeze, so it is taken off both sides before the division. An empty stack
-// answers 1: the division would hand back Infinity and so `maxScale`, a stack
-// of nothing grown.
+// squeeze, so it is taken off both sides before the division. Never above 1: a
+// stack with room to spare keeps its display mode's size.
 export function fitScaleToFill(
   contentHeight: number,
   trackHeight: number,
   minScale: number,
-  maxScale: number,
   fixedHeight = 0,
 ) {
   const scalable = contentHeight - fixedHeight
   return scalable > 0
     ? Math.max(
         minScale,
-        Math.min(maxScale, Math.max(0, trackHeight - fixedHeight) / scalable),
+        Math.min(1, Math.max(0, trackHeight - fixedHeight) / scalable),
       )
     : 1
 }
@@ -355,7 +353,6 @@ export function resolveFitLadder(
   rungs: readonly FitRung[],
   trackHeight: number,
   minScale: number,
-  maxScale: number,
   // Fit mode passes the on-screen ids, so a stack the fetch buffer made tall
   // off screen neither strips labels nor squeezes the boxes the user is
   // looking at.
@@ -386,7 +383,6 @@ export function resolveFitLadder(
           contentHeight,
           trackHeight,
           minScale,
-          maxScale,
           fixedHeight,
         ),
       }

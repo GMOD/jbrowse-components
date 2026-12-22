@@ -50,39 +50,32 @@ function spyRung(level: FitRung['level'], bottomPx: number) {
 
 describe('fitScaleToFill', () => {
   it('leaves a stack that fills the track exactly unscaled', () => {
-    expect(fitScaleToFill(100, 100, 0.2, 3)).toBe(1)
+    expect(fitScaleToFill(100, 100, 0.2)).toBe(1)
   })
 
-  it('grows a stack that fits with room to spare so bodies fill the track', () => {
-    expect(fitScaleToFill(50, 100, 0.2, 3)).toBeCloseTo(2)
-  })
-
-  it('caps the grow at maxScale rather than ballooning a sparse stack', () => {
-    expect(fitScaleToFill(10, 100, 0.2, 3)).toBe(3)
-  })
-
-  it('does not grow when maxScale is 1', () => {
-    expect(fitScaleToFill(50, 500, 0.2, 1)).toBe(1)
+  it('leaves a stack with room to spare unscaled rather than growing it', () => {
+    expect(fitScaleToFill(50, 100, 0.2)).toBe(1)
+    expect(fitScaleToFill(10, 500, 0.2)).toBe(1)
   })
 
   it('squeezes an overflowing stack to fill the track exactly', () => {
-    expect(fitScaleToFill(200, 100, 0.2, 3)).toBeCloseTo(0.5)
+    expect(fitScaleToFill(200, 100, 0.2)).toBeCloseTo(0.5)
   })
 
   it('floors at minScale rather than shrinking the body to nothing', () => {
-    expect(fitScaleToFill(1000, 100, 0.2, 3)).toBe(0.2)
+    expect(fitScaleToFill(1000, 100, 0.2)).toBe(0.2)
   })
 
-  it('answers 1 for an empty stack rather than Infinity/maxScale', () => {
-    expect(fitScaleToFill(0, 100, 0.2, 3)).toBe(1)
+  it('answers 1 for an empty stack', () => {
+    expect(fitScaleToFill(0, 100, 0.2)).toBe(1)
   })
 
-  it('is always within [minScale, maxScale]', () => {
+  it('is always within [minScale, 1]', () => {
     for (const content of [10, 100, 137, 1000, 9999]) {
       for (const track of [1, 50, 100, 500]) {
-        const s = fitScaleToFill(content, track, 0.2, 3)
+        const s = fitScaleToFill(content, track, 0.2)
         expect(s).toBeGreaterThanOrEqual(0.2)
-        expect(s).toBeLessThanOrEqual(3)
+        expect(s).toBeLessThanOrEqual(1)
       }
     }
   })
@@ -265,7 +258,6 @@ describe('resolveFitLadder', () => {
       ],
       100,
       0.2,
-      1,
     )
     expect(stage).toMatchObject(reserved)
   })
@@ -292,7 +284,6 @@ describe('resolveFitLadder', () => {
       ],
       100,
       0.2,
-      1,
     )
     expect(stage.level).toBe('isoforms')
     expect(stage.maxIsoforms).toBe(5)
@@ -309,7 +300,6 @@ describe('resolveFitLadder', () => {
       ],
       100,
       0.2,
-      1,
     )
     expect(stage.maxIsoforms).toBeUndefined()
   })
@@ -337,7 +327,6 @@ describe('resolveFitLadder', () => {
       ],
       100,
       0.2,
-      1,
     )
     expect(stage.level).toBe('bodies')
     expect(stage.maxIsoforms).toBe(1)
@@ -357,12 +346,12 @@ describe('resolveFitLadder', () => {
         layout: () => layoutOfHeight(30),
       },
     ]
-    const stage = resolveFitLadder(rungs, 100, 0.2, 3)
+    const stage = resolveFitLadder(rungs, 100, 0.2)
     expect(stage.level).toBe('full')
     expect(stage.scale).toBe(1)
   })
 
-  it('grows the kept rung to fill the track when it fits with room to spare', () => {
+  it('keeps a rung that fits with room to spare at scale 1', () => {
     const rungs: [FitRung, ...FitRung[]] = [
       { level: 'full', reserved: NO_LABELS, layout: () => layoutOfHeight(50) },
       {
@@ -376,21 +365,12 @@ describe('resolveFitLadder', () => {
         layout: () => layoutOfHeight(20),
       },
     ]
-    const stage = resolveFitLadder(rungs, 100, 0.2, 3)
+    const stage = resolveFitLadder(rungs, 100, 0.2)
     expect(stage.level).toBe('full')
-    expect(stage.scale).toBeCloseTo(2)
+    expect(stage.scale).toBe(1)
   })
 
-  it('caps the grow at maxScale (surplus stays whitespace)', () => {
-    const rungs: [FitRung, ...FitRung[]] = [
-      { level: 'full', reserved: NO_LABELS, layout: () => layoutOfHeight(10) },
-    ]
-    const stage = resolveFitLadder(rungs, 100, 0.2, 3)
-    expect(stage.level).toBe('full')
-    expect(stage.scale).toBe(3)
-  })
-
-  it('descends to the first rung whose unscaled stack fits, then grows it', () => {
+  it('descends to the first rung whose unscaled stack fits', () => {
     const rungs: [FitRung, ...FitRung[]] = [
       { level: 'full', reserved: NO_LABELS, layout: () => layoutOfHeight(300) },
       {
@@ -404,9 +384,9 @@ describe('resolveFitLadder', () => {
         layout: () => layoutOfHeight(30),
       },
     ]
-    const stage = resolveFitLadder(rungs, 100, 0.2, 3)
+    const stage = resolveFitLadder(rungs, 100, 0.2)
     expect(stage.level).toBe('labels')
-    expect(stage.scale).toBeCloseTo(100 / 90)
+    expect(stage.scale).toBe(1)
   })
 
   it('descends through decimated to bodies and squeezes when nothing fits', () => {
@@ -428,7 +408,7 @@ describe('resolveFitLadder', () => {
         layout: () => layoutOfHeight(200),
       },
     ]
-    const stage = resolveFitLadder(rungs, 100, 0.2, 3)
+    const stage = resolveFitLadder(rungs, 100, 0.2)
     expect(stage.level).toBe('bodies')
     expect(stage.scale).toBeCloseTo(0.5)
   })
@@ -452,9 +432,9 @@ describe('resolveFitLadder', () => {
         layout: () => layoutOfHeight(40),
       },
     ]
-    const stage = resolveFitLadder(rungs, 100, 0.2, 3)
+    const stage = resolveFitLadder(rungs, 100, 0.2)
     expect(stage.level).toBe('decimated')
-    expect(stage.scale).toBeCloseTo(100 / 90)
+    expect(stage.scale).toBe(1)
   })
 
   it('floors the last-rung squeeze at minScale (overflow then scrolls)', () => {
@@ -471,7 +451,7 @@ describe('resolveFitLadder', () => {
         layout: () => layoutOfHeight(1000),
       },
     ]
-    const stage = resolveFitLadder(rungs, 100, 0.2, 3)
+    const stage = resolveFitLadder(rungs, 100, 0.2)
     expect(stage.level).toBe('bodies')
     expect(stage.scale).toBe(0.2)
   })
@@ -500,7 +480,6 @@ describe('resolveFitLadder', () => {
       ],
       100,
       0.2,
-      3,
     )
     expect(measured).toBe(3)
     expect(stage.level).toBe('bodies')
@@ -512,7 +491,7 @@ describe('resolveFitLadder', () => {
     const full = spyRung('full', 80)
     const labels = spyRung('labels', 50)
     const bodies = spyRung('bodies', 30)
-    resolveFitLadder([full.rung, labels.rung, bodies.rung], 100, 0.2, 3)
+    resolveFitLadder([full.rung, labels.rung, bodies.rung], 100, 0.2)
     expect(full.calls.count).toBe(1)
     expect(labels.calls.count).toBe(0)
     expect(bodies.calls.count).toBe(0)
@@ -522,7 +501,7 @@ describe('resolveFitLadder', () => {
     const full = spyRung('full', 300)
     const labels = spyRung('labels', 250)
     const bodies = spyRung('bodies', 200)
-    resolveFitLadder([full.rung, labels.rung, bodies.rung], 100, 0.2, 3)
+    resolveFitLadder([full.rung, labels.rung, bodies.rung], 100, 0.2)
     expect(full.calls.count).toBe(1)
     expect(labels.calls.count).toBe(1)
     expect(bodies.calls.count).toBe(1)

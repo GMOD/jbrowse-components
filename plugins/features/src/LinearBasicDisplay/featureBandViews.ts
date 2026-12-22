@@ -508,8 +508,8 @@ export function featureBandViews(self: FeatureBandHost) {
     },
     /**
      * #method
-     * Measures a labelled stack's height at any body scale. Each scale
-     * needs a separate prep, since the pack reads body heights from it.
+     * Measures a labelled stack's height at any body scale, every scale
+     * over one prep.
      */
     bodyScaleHeightProbe(
       cache: PackHeightCache,
@@ -809,8 +809,7 @@ export function featureBandViews(self: FeatureBandHost) {
       const base = this.baseLaidOutDataMap
       const fit = self.fitHeightToDisplay
       // Non-fit mode routes through `resolveFitLadder` too, with minScale =
-      // 1, so FitStage is assembled in one place. maxScale is 1 in every
-      // mode: a stack with room to spare keeps its display mode's size.
+      // 1, so FitStage is assembled in one place.
       const trimmed = () => this.fitIsoformCount
       const full = {
         level: 'full',
@@ -889,7 +888,6 @@ export function featureBandViews(self: FeatureBandHost) {
             : [full, ...isoformRung],
         self.fitTargetHeight,
         fit ? this.fitMinScale : 1,
-        1,
         self.fitMeasureFeatureIds,
         // The chip rows keep their height under the squeeze, so the scale is
         // solved over the rows alone. A section stacked wholly below the
@@ -1050,8 +1048,8 @@ export function featureBandViews(self: FeatureBandHost) {
     },
     /**
      * #getter
-     * Per-region hit index over the kept stack and the RENDERED label
-     * flags, a label's overhang being part of its hit box.
+     * Per-region hit index over the kept stack's bodies and strand arrows; a
+     * label is hit where it is placed instead.
      */
     get flatbushIndexes(): ReadonlyMap<number, FlatbushRegionIndexes> {
       if (!hitIndexes) {
