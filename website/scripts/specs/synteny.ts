@@ -21,11 +21,6 @@ import {
   ECOLI_AVA_STACK_HEIGHT,
   ecoliAvaStack,
 } from './demoBase.ts'
-import {
-  PORTAL_LOCI,
-  portalHaplotypeLanes,
-  portalLaunchFewLanes,
-} from './genomes_pangenome.ts'
 
 import type {
   ScreenshotSpec,
@@ -70,7 +65,6 @@ const HG38_VERTEBRATES_TREE_ORDER = [
 ]
 
 export const DOTPLOT_CONFIG = 'test_data/config_dotplot.json'
-const AMYLASE_CONFIG = 'test_data/amylase/config.json'
 // scripts/build_grape_peach_cacao_synteny.sh, which also hosts the pairwise
 // grape-peach anchors that mcscan_synteny_grape_peach.md loads
 const GRAPE_PEACH_CONFIG =
@@ -83,7 +77,6 @@ const SYRI_CONFIG = 'test_data/syri/config.json'
 // SyRI's types in plotsr's order
 const SYRI_ACCESSIONS = ['Col-0', 'Ler', 'Cvi', 'Eri', 'Kyo', 'Sha']
 const SYRI_TYPES = ['SYN', 'INV', 'TRANS', 'INVTR', 'DUP', 'INVDP']
-const AMYLASE_HG38 = 'chr1:103,520,894-103,832,637'
 
 // `geneColor` lands on all three gene tracks; in bacteria the `gene` attribute
 // is the ortholog id, so one symbol takes one color in every panel. Leaving it
@@ -1379,58 +1372,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
 
   {
     mode: 'url',
-    name: 'pangenome/hprc_cfhr_lanes',
-    url: portalLaunchFewLanes('cfh', 3),
-    readySelector: displaySettled('multiway-synteny-display'),
-    readyTimeout: 240000,
-    viewportWidth: 1400,
-    viewportHeight: 900,
-    // HG002#1 is the first lane of the form without CFHR3 and CFHR1; the pill
-    // sits in its empty stretch
-    annotations: [
-      {
-        type: 'text',
-        text: 'no CFHR3, no CFHR1',
-        fontSize: 16,
-        leader: true,
-        anchor: {
-          trackId: 'hprc_v2_1_walk_lanes',
-          lane: 'HG002#1',
-          loc: 'chr1:196,780,000',
-        },
-        dx: 200,
-        dy: 0,
-      },
-    ],
-  },
-
-  {
-    mode: 'url',
-    name: 'pangenome/hprc_igl_deletion_lanes',
-    url: portalHaplotypeLanes(PORTAL_LOCI.igl),
-    readySelector: displaySettled('multiway-synteny-display'),
-    readyTimeout: 240000,
-    viewportHeight: 620,
-    // the pill sits between the two empty rows it names
-    annotations: [
-      {
-        type: 'text',
-        text: 'both rows skip this window',
-        fontSize: 16,
-        leader: true,
-        anchor: {
-          trackId: 'hprc_v2_1_walk_lanes',
-          lane: 'HG002#2',
-          loc: 'chr22:22,830,000',
-        },
-        dx: -260,
-        dy: 22,
-      },
-    ],
-  },
-
-  {
-    mode: 'url',
     name: 'multiway_synteny/ecoli_island_lanes',
     url: sessionSpec('https://jbrowse.org/demos/ecoli_pangenome/config.json', {
       views: [
@@ -1910,101 +1851,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
           fracY: 0.855,
         },
         dx: 300,
-        dy: 0,
-      },
-    ],
-  },
-
-  // built by scripts/build_amylase_haplotypes.sh
-  {
-    mode: 'url',
-    name: 'multiway_synteny/hprc_amylase_stack',
-    url: sessionSpec(AMYLASE_CONFIG, {
-      views: [
-        {
-          type: 'LinearSyntenyView',
-          views: [
-            {
-              assembly: 'HG01361.1',
-              loc: 'CM089019.1:103,831,655-104,050,048',
-              trackLabels: 'hidden',
-              tracks: [{ trackId: 'hprc_genes_HG01361_1', height: 62 }],
-            },
-            {
-              assembly: 'hg38',
-              loc: AMYLASE_HG38,
-              trackLabels: 'hidden',
-              tracks: [{ trackId: 'hg38_ncbiRefSeq_ucsc', height: 62 }],
-            },
-            {
-              assembly: 'HG00133.1',
-              loc: 'CM090045.1:103,669,666-103,981,330',
-              trackLabels: 'hidden',
-              tracks: [{ trackId: 'hprc_genes_HG00133_1', height: 62 }],
-            },
-            {
-              assembly: 'NA18608.2',
-              loc: 'CM089849.1:103,796,766-104,203,421',
-              trackLabels: 'hidden',
-              tracks: [{ trackId: 'hprc_genes_NA18608_2', height: 62 }],
-            },
-            {
-              assembly: 'HG00232.1',
-              loc: 'CM089991.1:103,491,008-103,991,760',
-              trackLabels: 'hidden',
-              tracks: [{ trackId: 'hprc_genes_HG00232_1', height: 62 }],
-            },
-          ],
-          tracks: ['amylase_adjacent'],
-          encoding: { color: 'strand' },
-          mark: { interpolate: 'bump' },
-          levelHeights: [50, 50, 50, 50],
-        },
-      ],
-    }),
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 240000,
-    viewportWidth: 1400,
-    viewportHeight: 810,
-    // The caption decodes blue; the key sat on the top ribbon.
-    hideSelectors: ['[data-testid="floating-legend"]'],
-    // Each row's AMY1 count, at a copy whose name is unique in its row:
-    // HG00232.1 has five AMY1C, so its callout takes AMY1A.
-    annotations: (
-      [
-        ['hprc_genes_HG01361_1', 'AMY1C', '1 AMY1 copy'],
-        ['hg38_ncbiRefSeq_ucsc', 'AMY1C', '3 AMY1 copies'],
-        ['hprc_genes_HG00133_1', 'AMY1C', '3 AMY1 copies'],
-        ['hprc_genes_NA18608_2', 'AMY1C', '5 AMY1 copies'],
-        ['hprc_genes_HG00232_1', 'AMY1A', '7 AMY1 copies'],
-      ] as const
-    ).map(([trackId, feature, text], i) => ({
-      type: 'text' as const,
-      text,
-      fontSize: 16,
-      leader: true,
-      anchor: { view: [0, i], trackId, feature },
-      dx: 64,
-      dy: 36,
-    })),
-  },
-
-  {
-    mode: 'url',
-    name: 'multiway_synteny/hprc_gstt1_lanes',
-    url: portalLaunchFewLanes('gstt1', 2),
-    readySelector: displaySettled('multiway-synteny-display'),
-    readyTimeout: 240000,
-    viewportWidth: 1400,
-    viewportHeight: 1240,
-    // the first label in document order is the topmost lane carrying the gene
-    annotations: [
-      {
-        type: 'text',
-        text: 'GSTT1',
-        leader: true,
-        anchor: { text: 'GSTT1', alignY: 'top', dy: -6 },
-        dx: -60,
         dy: 0,
       },
     ],

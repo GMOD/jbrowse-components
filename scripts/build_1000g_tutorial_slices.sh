@@ -31,7 +31,7 @@
 #
 # The CRAMs stay CRAM against GRCh38_full_analysis_set_plus_decoy_hla, the
 # reference the 1000 Genomes CRAMs use, cut from the copy on the same bucket by
-# byte range off its .fai, as build_hprc_1000g_cram_slices.sh does.
+# byte range off its .fai.
 #
 # Requires: samtools built with libcurl, curl
 # Usage:    bash scripts/build_1000g_tutorial_slices.sh [outdir]

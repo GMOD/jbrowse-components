@@ -108,8 +108,6 @@ How to drive JBrowse once it is running. New here? Start with the
 #### HPRC release 2
 
 - [](/docs/tutorials/pangenome_hprc)
-- [](/docs/tutorials/pangenome_hprc_haplotypes)
-- [](/docs/tutorials/pangenome_hprc_repeats)
 
 #### Other species
 

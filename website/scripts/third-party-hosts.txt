@@ -15,4 +15,3 @@
 ftp-trace.ncbi.nlm.nih.gov
 github.com
 hgdownload.soe.ucsc.edu
-s3-us-west-2.amazonaws.com

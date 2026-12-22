@@ -1,9 +1,4 @@
-import { displayPainted } from '@jbrowse/browser-test-utils'
-
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
-import { PORTAL_CONFIG } from './genomes_pangenome.ts'
-import { GRAPH_DRAWN, graphTrack } from './graph-fixtures.ts'
-import { pageTrack } from './pageTrack.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -110,66 +105,6 @@ export const CE11_GENE_TRACK = {
     },
   },
 }
-
-// The first fifteen samples in callset order, both haplotypes each, plus
-// the reference. parseAssemblyAndRefName keeps the numeric second field of
-// `HG00235.2.CM094400.1` with the genome, so a row is
-// `<sample>.<haplotype>`.
-const HPRC_MAF_ROWS = [
-  'GRCh38',
-  'HG00097.1',
-  'HG00097.2',
-  'HG00099.1',
-  'HG00099.2',
-  'HG00126.1',
-  'HG00126.2',
-  'HG00128.1',
-  'HG00128.2',
-  'HG00133.1',
-  'HG00133.2',
-  'HG00140.1',
-  'HG00140.2',
-  'HG00146.1',
-  'HG00146.2',
-  'HG002.1',
-  'HG002.2',
-  'HG00232.1',
-  'HG00232.2',
-  'HG00235.1',
-  'HG00235.2',
-  'HG00253.1',
-  'HG00253.2',
-  'HG00280.1',
-  'HG00280.2',
-  'HG00290.1',
-  'HG00290.2',
-  'HG00320.1',
-  'HG00320.2',
-  'HG00321.1',
-  'HG00321.2',
-]
-
-// pangenome/hprc_graph_anatomy opens the same window; keep the two equal.
-const HPRC_C4_LOCUS = 'chr6:31,980,000-32,050,000'
-
-// CYP21A1P and TNXA: the span where several alignment rows have no
-// sequence. C4A and C4B already carry labels in the gene lane.
-const HPRC_C4_MARKED = 'chr6:32,005,691-32,011,057'
-
-const HPRC_MAF_TRACK = pageTrack(
-  'tutorials/pangenome_hprc.md',
-  'hprc_v2_1_mc_grch38',
-)
-
-// The page adds both to the HPRC page's graph launch
-const HPRC_PGBI_TRACK = pageTrack(
-  'tutorials/pangenome_hprc.md',
-  'hprc2_pgbi_grch38',
-)
-
-// The pgbi VCF holds one record per whole allele. The wave VCF draws this
-// window blank: every record here nests under one parent (LV==0).
-const HPRC_PGBI_ALLELES = ['jexl:alleleLength(feature)>=50']
 
 export const mafSpecs: ScreenshotSpec[] = [
   {
@@ -437,100 +372,5 @@ export const mafSpecs: ScreenshotSpec[] = [
     name: 'maf_summary_tier',
     columns: 2,
     parts: ['maf_summary_zoomed_out', 'maf_summary_zoomed_in'],
-  },
-
-  // HPRC release 2.1's minigraph-cactus MAF, read remotely. v2.0's TAF is
-  // cheaper but predates the v2.1 graph and callsets on this page.
-  //
-  // The window, the README's C4 module, fetches 3.50 MB against the 5 MB
-  // default; past ~123 kb of view the MAF exceeds it. Narrowing it drops
-  // C4B, and the caption is about copy number across C4A and C4B.
-  //
-  // The UCSC NCBI RefSeq GFF3 names genes by symbol; the MANE bigBed names
-  // them by NM_ accession. The `geneLike` filter keeps its many recombination
-  // and enhancer regions out of the lane.
-  {
-    mode: 'url' as const,
-    name: 'maf_hprc_pangenome',
-    url: sessionSpec(PORTAL_CONFIG, {
-      sessionTracks: [HG38_NCBI_GENE_TRACK, HPRC_PGBI_TRACK, HPRC_MAF_TRACK],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: HPRC_C4_LOCUS,
-          highlight: [HPRC_C4_MARKED],
-          tracks: [
-            {
-              trackId: 'ncbi_genes_hg38_ucsc',
-              filter: ['geneLike'],
-              transcripts: { mode: 'representative' },
-              heightMode: 'grow',
-            },
-            {
-              trackId: 'hprc2_pgbi_grch38',
-              height: 240,
-              filter: HPRC_PGBI_ALLELES,
-              runClustering: true,
-            },
-            {
-              trackId: 'hprc_v2_1_mc_grch38',
-              // A row label needs 6 px (SvgRowLabels' MIN_TEXT_ROW_HEIGHT), so
-              // the figure draws a named subset. The focus drops every row it
-              // does not name, the reference included.
-              // Most distances here are zero, so a phylogram collapses the
-              // branches against the rows.
-              rows: { kept: HPRC_MAF_ROWS, axis: { branchLength: false } },
-              // Leaves the 31 rows about 15 px each after the bands.
-              height: 530,
-              runClustering: true,
-              alignments: { mark: { height: { band: 1 } } },
-            },
-            graphTrack('hprc_minigraph_segments', {
-              // the figure holds the reference straight
-              layout: { mode: 'force', engine: 'stress' },
-              height: 320,
-              nodes: { encoding: { color: { field: 'position' } } },
-              bubbles: { show: false },
-            }),
-          ],
-        },
-      ],
-    }),
-    viewportWidth: 1400,
-    viewportHeight: 1600,
-    readySelector: GRAPH_DRAWN,
-    readyTimeout: 360000,
-    // One wait per display: a body-level `:has` cannot say which lane drew
-    // its dendrogram.
-    actions: [
-      {
-        type: 'waitForSelector' as const,
-        selector: `${displayPainted('variant-display')}[data-clustered="true"]`,
-        timeout: 240000,
-      },
-      {
-        type: 'waitForSelector' as const,
-        selector: `${displayPainted('maf-display')}[data-clustered="true"]`,
-        timeout: 240000,
-      },
-    ],
-    annotations: [
-      // inside the white block it names, the one span of the rows with no ink
-      {
-        type: 'text' as const,
-        text: 'One C4 module copy: nothing aligned here',
-        leader: true,
-        fontSize: 18,
-        maxWidth: 240,
-        anchor: {
-          trackId: 'hprc_v2_1_mc_grch38',
-          loc: 'chr6:32,003,000',
-          fracY: 0.75,
-        },
-        dx: 160,
-        dy: 0,
-      },
-    ],
   },
 ]

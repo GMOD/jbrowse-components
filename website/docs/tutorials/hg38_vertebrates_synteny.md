@@ -307,7 +307,7 @@ GENOMES="panTro6 mm39" bash build_hg38_liftover_multiway.sh my_stack/config.json
 ## See also
 
 - [](/docs/user_guides/multiway_synteny_display)
-- [](/docs/tutorials/pangenome_hprc_haplotypes)
+- [](/docs/tutorials/pangenome_hprc)
 - [](/docs/tutorials/primate_orthologs_synteny)
 - [](/docs/tutorials/t2t_apes_cactus_synteny)
 - [](/docs/tutorials/genomes_synteny)

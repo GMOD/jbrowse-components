@@ -362,4 +362,3 @@ Tutorials that build or load a PIF:
   shows where PanSN names come from when the aligner does not write them
 - [](/docs/tutorials/pangenome_ecoli) and [](/docs/tutorials/pangenome_cactus)
   take the PAF out of a pggb and a Minigraph-Cactus graph
-- [](/docs/tutorials/pangenome_hprc) loads hosted human PIF files

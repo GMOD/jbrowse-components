@@ -1,9 +1,8 @@
-import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
+import { displaySettled } from '@jbrowse/browser-test-utils'
 
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
 import { PORTAL_CONFIG } from './genomes_pangenome.ts'
 import { GRAPH_DRAWN, graphTrack, local } from './graph-fixtures.ts'
-import { pageTrack } from './pageTrack.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -135,120 +134,6 @@ const kiv2WalksSpec: ScreenshotSpec = {
   ],
 }
 
-const C4_WINDOW = 'chr6:31,980,000-32,050,000'
-// GRCh38 and two of the graph's haplotypes. In the walk file both skip
-// chr6:32,017,404-32,023,863, the HERV-K in C4B, and HG00128 alone walks
-// 26.4 kb the other two do not, a third C4-CYP21-TNX module.
-// the haplotypes the step loads, out of the 464 the graph holds, so the force
-// layout draws their loops apart
-const C4_SAMPLES = ['GRCh38', 'HG00128#1', 'HG00133#1']
-const C4_THREADS = [
-  'GRCh38#0#chr6',
-  'HG00128#1#CM090080.1',
-  'HG00133#1#CM090050.1',
-]
-
-// HG00133's own reads: haplotype 1 lacks the HERV-K in C4B and haplotype 2
-// one C4-CYP21-TNX module, by the phased VCF
-const C4_READS_TRACK = pageTrack(
-  'tutorials/pangenome_hprc.md',
-  'HG00133_1kg_cram',
-)
-
-function c4ThreadsSpec(
-  name: string,
-  viewportHeight: number,
-  pane: Record<string, unknown>,
-  { annotations, reads }: { annotations?: Annotation[]; reads?: boolean } = {},
-): ScreenshotSpec {
-  return {
-    mode: 'url',
-    name,
-    url: sessionSpec(PORTAL_CONFIG, {
-      ...(reads ? { sessionTracks: [C4_READS_TRACK] } : {}),
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: C4_WINDOW,
-          tracks: [
-            hg38GeneLane(60),
-            graphTrack('hprc_minigraph_segments', {
-              layout: { mode: 'force' },
-              data: { haplotypes: C4_SAMPLES },
-              walks: threads(C4_THREADS),
-              ...pane,
-            }),
-            ...(reads
-              ? [
-                  {
-                    trackId: C4_READS_TRACK.trackId,
-                    coverage: { height: 70 },
-                    height: 280,
-                    forceLoad: true,
-                  },
-                ]
-              : []),
-          ],
-        },
-      ],
-    }),
-    readySelector: reads
-      ? `body:has(${displayPainted('pileup-display')}) ${GRAPH_DRAWN}`
-      : GRAPH_DRAWN,
-    readyTimeout: 240000,
-    viewportWidth: 1400,
-    viewportHeight,
-    tooltip: 'hide',
-    actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
-    ...(annotations ? { annotations } : {}),
-  }
-}
-
-const c4WalkThreadsSpec = c4ThreadsSpec(
-  'pangenome/hprc_c4_threads',
-  1110,
-  { heightMode: 'fit', frame: 'cut', height: 480 },
-  {
-    annotations: [
-      ...HAPLOTYPE_BUTTON,
-      // the short arc's apex: pairs spanning chr6:32,017,404-32,023,863, the
-      // HERV-K in C4B that HG00133's haplotype 1 lacks
-      {
-        type: 'text',
-        text: 'Pairs spanning the HERV-K in C4B',
-        leader: true,
-        fontSize: 18,
-        anchor: {
-          trackId: C4_READS_TRACK.trackId,
-          loc: 'chr6:32,020,600',
-          fracY: 0.17,
-          dy: -26,
-        },
-        dx: 120,
-        dy: 0,
-      },
-      // the two long arcs, 31,985-32,024k and 31,991-32,017k, both join a read
-      // in C4A to its mate in C4B
-      {
-        type: 'text',
-        text: 'Mates in C4A and C4B',
-        leader: true,
-        fontSize: 18,
-        anchor: {
-          trackId: C4_READS_TRACK.trackId,
-          loc: 'chr6:32,004,000',
-          fracY: 0.17,
-          dy: -36,
-        },
-        dx: -150,
-        dy: 0,
-      },
-    ],
-    reads: true,
-  },
-)
-
 const NNT_WINDOW = 'chr13:119,440,000-119,600,000'
 // The page's lanes track keeps these, T2T first.
 const NNT_LANES = [
@@ -359,7 +244,6 @@ const nntLanesSpec: ScreenshotSpec = {
 
 export const graphReadingSpecs: ScreenshotSpec[] = [
   kiv2WalksSpec,
-  c4WalkThreadsSpec,
   nntHalosSpec,
   nntLanesSpec,
 ]

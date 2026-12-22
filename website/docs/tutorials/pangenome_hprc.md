@@ -1,476 +1,297 @@
 ---
-title:
-  "Pangenome (HPRC) part 1: the graph's alleles and the haplotypes that have
-  them"
-sidebar_label: Pangenome (HPRC pt 1, graph alleles)
+title: "Human pangenome (HPRC): compare a gene's structural versions"
+sidebar_label: Pangenome (HPRC)
 description:
-  Open HPRC release 2's pangenome graph from genomes.jbrowse.org as a track of
-  the linear view, open an allele on a haplotype that carries it, list every
-  haplotype with it from the release's phased VCF, read the same alleles as
-  aligned bases in the release's multiple alignment, and follow single
-  haplotypes through the graph as colored threads
+  Stack assembled human haplotypes from HPRC release 2 at the α-globin, CFHR,
+  GSTT1, FLNA/EMD and amylase genes to see deletions, extra copies and
+  inversions, find who has the CFHR3-CFHR1 deletion, and draw the same picture
+  for a gene of your own
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: HPRC release 2
 ---
 
-The Human Pangenome Reference Consortium's release 2 is a pangenome graph of
-human haplotypes. Where the haplotypes differ, the graph forms a bubble, and
-each route through a bubble is an allele. HPRC writes each haplotype's route
-through every bubble as a phased VCF, so a record lists which haplotypes have
-which allele. We open the graph and the VCF from the HPRC page on
-genomes.jbrowse.org as tracks of a linear view of GRCh38, at the CFH gene
-cluster, at the complement gene C4, and beside _HLA-DRB5_ in MHC class II. We:
+People differ by whole genes: one chromosome has two copies where another has
+one, or has a gene the reference genome lacks. Reads aligned to GRCh38 show such
+a difference as a change in depth. The Human Pangenome Reference Consortium
+(HPRC) has assembled both haplotypes of more than 200 people, so we can put the
+sequences side by side and read off which genes each person has. Below are the
+α-globin genes, at `chr16:165,472-185,496` of GRCh38.
 
-- launch tracks from the HPRC page, and at CFH find a published deletion in the
-  launch's tracks
-- open a whole chromosome as a graph track with variants under 10 kb folded into
-  the reference, and C4 as a force-directed graph track beside HPRC's
-  structural-variant graph
-- open a haplotype with the allele beside _HLA-DRB5_ with **Open in**
-- load the phased VCF as a variant track with one row per haplotype, and cluster
-  the rows
-- load HPRC's multiple alignment as a MAF track at C4, and highlight three
-  haplotypes' routes through C4 as colored threads on a graph track
+<Figure caption="The α-globin genes on GRCh38 and on three people's haplotypes, which have one, two and three copies. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/hprc_rows_hba.png" />
 
-:::caution Experimental
-
-The graph view is a beta plugin, and the
-[HPRC page](https://genomes.jbrowse.org/pangenomes/) launches it on the JBrowse
-5 development build until JBrowse 5 ships. We welcome your [feedback](/contact).
-
-The graph and the page also leave real variation out, at some of the best-known
-loci in the genome. Read [what they do not show](#limits) before trusting an
-empty or simple picture.
-
-:::
+We read this picture first, then a deletion, a gene GRCh38 lacks, an inversion
+and a large array. We then count who has the deletion, and draw a gene of your
+choice.
 
 ## Prerequisites
 
-- the GraphGenomeView plugin. In your own JBrowse,
-  [install it from the plugin store](/docs/user_guides/plugin_store); every
-  launch from the HPRC page already loads it
-- for [the alignment](#the-same-alleles-as-aligned-bases) on your own data:
-  [taffy](https://github.com/ComparativeGenomicsToolkit/taffy)
+The figures need only a browser: **Open or rebuild this view** under each one
+opens it live. To [draw your own gene](#draw-your-own-gene) you need:
+
+- `python3`, `samtools` and `minimap2`
+- [JBrowse Desktop](/docs/quickstart_desktop), version 5
+
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,minimap2,python -->
+
+```bash
+# Debian/Ubuntu
+sudo apt install samtools minimap2 python-is-python3
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge samtools minimap2 python
+```
+
+<!-- END GENERATED TUTORIAL_INSTALL samtools,minimap2,python -->
 
 ## The data
 
-Nothing to download: the HPRC page's launches read the files of
-[HPRC release 2](https://doi.org/10.64898/2026.07.21.739710), and our tabix
-index of its graph, by URL. [Reproduce it end to end](#reproduce-it-end-to-end)
-builds the same files for a graph of your own.
+[HPRC release 2](https://doi.org/10.64898/2026.07.21.739710). You don't need
+these files to follow the page. The script for your own gene reads the stretch
+it needs out of each assembly, so no whole genome is downloaded.
 
-<details>
-<summary>Read by URL (no download needed)</summary>
+| What it is                                         | File                                                                                                                                                                     |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The list of assemblies, two per person             | [assemblies_release2_v1.0.index.csv](https://raw.githubusercontent.com/human-pangenomics/hprc_intermediate_assembly/main/data_tables/assemblies_release2_v1.0.index.csv) |
+| The genes annotated on each assembly, one BED each | [README.txt](https://jbrowse.org/pangenome/hprc-grch38/genes/README.txt)                                                                                                 |
 
-| What it is                                                                       | File                                                                                                                                                                                         |
-| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The base-level graph the walk files are cut from                                 | [hprc-v2.1-mc-grch38.gfa.gz](https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gfa.gz)           |
-| The structural-variant graph (`sv.gfa`) the coarse tier and bubbles are cut from | [hprc-v2.1-mc-grch38.sv.gfa.gz](https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.sv.gfa.gz)     |
-| The phased VCF, one record per allele                                            | [hprc-v2.1-mc-grch38.pgbi.vcf.gz](https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.pgbi.vcf.gz) |
-| The multiple alignment of every haplotype against GRCh38                         | [hprc-v2.1-mc-grch38.full.maf.gz](https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.full.maf.gz) |
-| HG01960's 1000 Genomes high-coverage Illumina reads                              | [HG01960.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988961/HG01960.final.cram)                                                |
-| HG00133's 1000 Genomes high-coverage Illumina reads                              | [HG00133.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240141/HG00133.final.cram)                                                                       |
+## Read the rows at the α-globin genes {#read-the-rows}
 
-</details>
+Click **Open or rebuild this view** under the figure above. It shows the track
+**HBA1 and HBA2, one haplotype per row**, and the track selector, the button at
+the top left of the view, has a track for each figure below. GRCh38 is the top
+row, and each row below it is one haplotype, the sequence of one of a person's
+two chromosomes. `HG00642.2` is the second haplotype of person HG00642. All rows
+start at the same gene and share one scale.
 
-## Launch tracks from the HPRC page
+- **A ribbon** joins sequence that aligns between a row and the row below it.
+- **White space between ribbons** is sequence that one of the two rows lacks, or
+  has somewhere else.
+- **The genes** are found by aligning GRCh38's transcripts to each haplotype's
+  sequence, so a second copy is drawn as a second gene.
 
-Open the [HPRC page](https://genomes.jbrowse.org/pangenomes/hprc), type a gene
-symbol or a region such as `chr6:32,655,001-32,670,000` into the **Gene or
-region** box and press **Show**. The page draws a map of the window, one row per
-structural form the haplotypes fall into, and keeps the window in its address
-([`?region=chr6:32,655,001-32,670,000`](https://genomes.jbrowse.org/pangenomes/hprc/?region=chr6%3A32%2C655%2C001-32%2C670%2C000)).
+The first gap opens on GRCh38's side of the ribbons and closes to a point on
+HG00642.2: that haplotype lacks 3.8 kb, and one α-globin gene is left where
+GRCh38 has two. This is the −α3.7 deletion, a crossover between the two genes
+(Embury et al. 1980), and what remains is labelled _HBA1_ because it matches
+_HBA1_ best. The last gap opens the other way, toward HG00735.1, which has 3.8
+kb that the row above lacks and three α-globin genes. Click a gene for its
+position on that person's own chromosome.
 
-<Figure caption="The HPRC page's map of chr6:32,655,001-32,670,000, over HLA-DQB1 in MHC class II. The boxed button opens the window in JBrowse." src="/img/pangenome/genomes_hprc_loci.png" />
+## Find deletions at CFHR3 and CFHR1 {#cfhr}
 
-- **Open in JBrowse** opens the window as a graph over a variant matrix with a
-  row for every haplotype. For a window up to 150 kb it adds the
-  [known alleles](#a-known-allele-cfhr3-cfhr1), the
-  [GWAS Catalog](https://www.ebi.ac.uk/gwas/)'s hits and structural variants
-  called outside this graph; over 150 kb it opens the graph alone
-- **Multiway synteny** opens one haplotype of each row as lanes against GRCh38
-  ([part 2](/docs/tutorials/pangenome_hprc_haplotypes#haplotype-genes))
+_CFHR1_ to _CFHR5_ sit in a row beside complement factor H, _CFH_. A haplotype
+without _CFHR3_ and _CFHR1_ goes with a lower risk of age-related macular
+degeneration (Hughes et al. 2006), and 14 of 16 patients with atypical hemolytic
+uremic syndrome and antibodies to factor H had neither gene's protein (Józsi et
+al. 2008). Turn on **CFHR3 and CFHR1, one haplotype per row** at
+`chr1:196,735,504-197,144,066`.
 
-## Find a published deletion at CFHR3–CFHR1 {#a-known-allele-cfhr3-cfhr1}
+<Figure caption="The CFHR genes on GRCh38 and four haplotypes. The ribbons close over the genes a row lacks and open over the ones it has twice." src="/img/pangenome/hprc_rows_cfhr.png" />
 
-Some windows hold an allele described in a publication, as the page's opening
-example does: pick **CFH / CFHR** in **Examples** to return to it. The panel
-above the map names the **CFHR3–CFHR1 deletion**, says what it does, counts the
-haplotypes with it and cites
-[Hughes et al. 2006](https://doi.org/10.1038/ng1890), who tied it to a lower
-risk of age-related macular degeneration. The map calls the change by the same
-name.
+NA19700.1 has that deletion: the ribbons above it close over _CFHR3_ and
+_CFHR1_. HG03195.1 has a different one, of _CFHR1_ and _CFHR4_. HG01934.1 has a
+second copy of the same two genes.
 
-Press **Open in JBrowse**. Under **NCBI RefSeq genes (hg38)**:
+## Find a gene GRCh38 lacks at GSTT1 {#gstt1}
 
-- **Known alleles** spans the deletion and names it
-- **GWAS Catalog (NHGRI-EBI)** marks the trait associations in the window. Click
-  a hit for its trait, paper and p-value; the two advanced age-related macular
-  degeneration hits sit one on either side of the deletion
-- the matrix under **HPRC release 2 graph, read from the haplotype walk files**
-  marks the deletion in the row of each haplotype with it
-- below the matrix, **1000 Genomes SVs, Illumina high coverage (3,202 samples)**
-  and **HGSVC3 SVs, 65 phased assemblies** each call the deletion, left of where
-  the graph starts it. **HPRC inversions (UCSC)** and **HPRC duplications
-  (UCSC)** have nothing in this window
+A reference is one version of each locus, and at _GSTT1_ GRCh38's chromosome 22
+has the common deletion. A read from the gene therefore has no place on that
+chromosome to align. Turn on **GSTT1, one haplotype per row** at
+`chr22:23,973,439-24,105,552`.
 
-The same deletion shows in a sample's reads. HG01960 carries it on both
-haplotypes, and the 1000 Genomes Project sequenced it to 30x with Illumina reads
-aligned to GRCh38. The track reads a slice of its CRAM around the window, cut by
-[`build_hprc_1000g_cram_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hprc_1000g_cram_slices.sh):
+<Figure caption="GSTT1 on GRCh38, which lacks it, on a haplotype that has it, and on another that lacks it." src="/img/pangenome/hprc_rows_gstt.png" />
 
-<!-- from: scripts/build_hprc_1000g_cram_slices.sh -->
+HG00133.1 has 54 kb between the two ribbons, with _GSTT1_ inside. HG00128.2 has
+the same 54 kb deletion as GRCh38, which Sprenger et al. (2000) mapped.
 
-```bash
-# -C writes CRAM; -T is the GRCh38 reference the 1000 Genomes CRAMs use
-samtools view -C -T GRCh38.fa -o HG01960.chr1_CFH.cram \
-  https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988961/HG01960.final.cram \
-  chr1:196700001-196890000
-samtools index HG01960.chr1_CFH.cram
-```
+## Find an inversion at FLNA and EMD {#flna}
 
-```json addtrack loc=chr1:196,740,001-196,850,000
-{
-  "trackId": "HG01960_1kg_cram",
-  "name": "HG01960 Illumina reads (1000 Genomes high coverage)",
-  "assemblyNames": ["hg38"],
-  "uri": "https://jbrowse.org/demos/hprc_1000g/HG01960.chr1_CFH.cram"
-}
-```
+An inversion loses no sequence, so read depth does not change. The rows show it
+as a blue ribbon that crosses itself, because the row below has the stretch the
+other way round. Turn on **FLNA and EMD, one haplotype per row** at
+`chrX:154,321,350-154,405,883`.
 
-<Figure caption="The CFH / CFHR launch with the GWAS Catalog and the two SV callsets hidden, and HG01960's reads at the foot. The graph's 84.7 kb arc skips CFHR3 and CFHR1, the red block in the matrix is the haplotypes with the deletion, and almost none of HG01960's reads, with the deletion on both haplotypes, align across it." src="/img/pangenome/hprc_cfh_graph_launch.png" />
+<Figure caption="FLNA and EMD on GRCh38 and three haplotypes. Blue ribbons, which cross, join sequence that runs in opposite directions." src="/img/pangenome/hprc_rows_flna.png" />
 
-## Open chr1 with small variants folded {#a-chromosome-and-back}
+In HG00126.2 _EMD_ comes before _FLNA_, and both genes point the other way. The
+crossing ribbon is wider than the two genes because it takes in the inverted
+repeats on either side, whose recombination turns the stretch round (Small et
+al. 1997).
 
-Open
-[chr1 on the HPRC page](https://genomes.jbrowse.org/pangenomes/hprc/?region=chr1)
-and press **Open in JBrowse**. Zoomed out past the graph adapter's `coarse`
-level, JBrowse draws the coarse tier, HPRC's structural-variant graph with every
-variant under 10 kb folded into the reference, so the whole chromosome fits. A
-curve of segments per bubble (how many pieces of sequence each bubble holds)
-shows how much the haplotypes disagree at each locus.
+## Count copies in the AMY1 array {#amylase}
 
-<Figure caption="Segments per bubble along GRCh38 chr1, in blue: the haplotypes disagree at scattered spikes along both arms, and the graph has no bubbles across the 1q12 pericentromere. The gold coarse tier, HPRC's sv.gfa with variants under 10 kb folded into the reference, is what draws at this zoom." src="/img/pangenome/hprc_whole_chromosome.png" />
+The salivary amylase gene _AMY1_ sits in an array whose length varies from
+person to person. Yilmaz et al. (2024) found 30 structures in 98 people. Turn on
+**AMY1, one haplotype per row** at `chr1:103,564,353-103,985,775`.
 
-## Open C4 as a force-directed graph
+<Figure caption="The amylase genes on GRCh38 and four haplotypes with 1, 3, 5 and 7 copies of AMY1, in red." src="/img/pangenome/hprc_rows_amy.png" />
 
-Type `chr6:31,980,000-32,050,000` into the HPRC page's **Gene or region** box,
-press **Show**, then **Open in JBrowse**. The launch opens genes, the GWAS
-Catalog's hits, the graph in the force-directed layout, and under it a matrix of
-the structural variants each haplotype has, one row per haplotype. Hide the GWAS
-Catalog, the variant matrix and the tracks below it in the track selector,
-leaving the genes over the graph.
+Count the red genes for the copy number. The copies are nearly identical, so an
+extra copy also aligns to its neighbors. The aligner has to leave some copies
+unpaired, and the white gap marks the ones it left, which are not necessarily
+the ones that were added.
 
-<Figure caption="C4 as a force-directed graph under the hg38 genes. The haplotypes agree along the backbone and differ at bubbles; the thick charcoal loop is a 32.7–32.9 kb allele GRCh38 lacks, the length of one C4-CYP21-TNX module." src="/img/pangenome/hprc_graph_anatomy.png" />
+## Group haplotypes by ancestry to see who has the deletion {#who-has-it}
 
-The graph has four kinds of object, each drawn thicker the more haplotypes pass
-through it:
+The rows show which versions exist, and a genotype track shows how common each
+one is. We aligned the CFHR genes of all 462 annotated haplotypes to GRCh38 and
+wrote the deletions we found as a VCF, with a phased genotype per person. Turn
+on **CFHR deletions in 462 haplotypes, called from the assemblies** at
+`chr1:196,735,000-196,960,000`, under **Genes (GRCh38)**. It draws one line per
+haplotype, grouped by 1000 Genomes ancestry.
 
-- the **backbone** is GRCh38's path, colored red to magenta by reference
-  position
-- a **bubble** is a place where haplotypes disagree
-- an **allele** is a haplotype's sequence in place of the reference, drawn in
-  charcoal because it is off the reference path, and labelled with its length, a
-  range where the track draws alleles of similar length as one
-- an **edge** that skips sequence is a deletion, drawn as an arc labelled with
-  the length it skips
+<Figure caption="Two CFHR deletions as red bars under the genes they remove, and below them one line per haplotype, in bands by ancestry. A blue line is a haplotype with that deletion." src="/img/pangenome/hprc_cfhr_carriers.png" />
 
-The gold outlines and the boxed names come from the gene track above the graph:
-the graph track reads the assembly's gene track, outlines each exon along the
-backbone and pins each gene's name beside it, so a bubble inside an outline is
-variation in an exon. **Graph settings... → Gene track** in the track menu picks
-the track where an assembly has several.
+| Ancestry          | _CFHR3_ and _CFHR1_ deleted | _CFHR1_ and _CFHR4_ deleted |
+| ----------------- | --------------------------- | --------------------------- |
+| African (AFR)     | 71 of 136                   | 8 of 136                    |
+| South Asian (SAS) | 31 of 72                    | 1 of 72                     |
+| American (AMR)    | 15 of 88                    | 0 of 88                     |
+| European (EUR)    | 7 of 60                     | 1 of 60                     |
+| East Asian (EAS)  | 1 of 100                    | 1 of 100                    |
+| Other             | 1 of 6                      | 0 of 6                      |
+| All               | 126 of 462                  | 11 of 462                   |
 
-The graph track reads the base-level graph HPRC publishes,
-`hprc-v2.1-mc-grch38.gfa.gz`, through a walk file indexed from it, so every node
-knows which haplotypes walk through it. HPRC also publishes `sv.gfa`, the
-structural-variant graph that the minigraph stage builds before Cactus adds
-base-level alignment. It holds each allele once, under the assembly minigraph
-first took it from, and no haplotype's route, so it cannot say which haplotypes
-carry an allele. Add it as a track to set the two side by side:
+The six haplotypes of the last row stand at the foot of the track, too few for a
+label. The table counts haplotypes. The percentage beside a deletion's name on
+the track counts people with at least one copy, 96 of 231 for the first, because
+30 of them have it on both chromosomes. Click a deletion to list each person's
+genotype: `1|0` means the first haplotype has it, which is the row named `.1`.
 
-```json addtrack loc=chr6:31,980,000-32,050,000
-{
-  "type": "GraphTrack",
-  "trackId": "hprc_sv_gfa",
-  "name": "HPRC release 2 sv.gfa, the SV-resolution graph",
-  "assemblyNames": ["hg38"],
-  "adapter": {
-    "type": "GfaTabixAdapter",
-    "uri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.anchored",
-    "format": 2,
-    "assemblyNameToPanSN": { "hg38": "GRCh38" }
-  }
-}
-```
+## Draw your own gene
 
-<Figure caption="C4 drawn from the walk files, above, and from HPRC's sv.gfa, below. The walk files draw each node as thick as the haplotypes through it; sv.gfa records no haplotype routes, so every node below draws at one width and its key has no thickness." src="/img/pangenome/hprc_graph_sources.png" />
-
-## Open a haplotype with the HLA-DRB5 allele {#opening-the-haplotype-an-allele-came-from}
-
-Type `chr6:32,500,000-32,560,000`, a window in MHC class II, a cluster of
-immune-system HLA genes. Under _HLA-DRB5_, a thin charcoal loop is an allele few
-haplotypes carry. Right-click it and point at **Open in**: the submenu lists
-each haplotype whose walk carries the allele, at the span the walk file gives it
-on that haplotype's own contig.
-
-A haplotype is listed when the session has an assembly named or aliased
-`sample#haplotype`, the walk file's name for it. The launch's config declares
-every release 2 haplotype that way. To declare one, load its contig sizes (or
-FASTA) under a display name, with the walk file's name as an alias:
-
-```json addassembly
-{
-  "name": "NA20809.2",
-  "aliases": ["NA20809#2"],
-  "uri": "https://jbrowse.org/pangenome/hprc-grch38/NA20809.2.chrom.sizes"
-}
-```
-
-Take **Open in → NA20809.2**. <!-- menu-path-ok --> A second linear view opens
-below the first, on that haplotype's chromosome 6, framed on the allele with its
-CAT (Comparative Annotation Toolkit) gene annotation, which
-[part 2](/docs/tutorials/pangenome_hprc_haplotypes#haplotype-genes) describes.
-Zoom out a few steps.
-
-<Figure caption="MHC class II with the allele circled, and below it the view Open in → NA20809.2 opens on that haplotype's chromosome 6. The boxed span is the allele on NA20809.2, and no HLA-DRB5 is annotated there." src="/img/pangenome/hprc_haplotype_launch.png" />
-
-## List every haplotype with the HLA-DRB5 allele {#every-haplotype-with-the-allele}
-
-**Open in** lists the haplotypes with one allele. HPRC's phased VCF lists every
-haplotype's allele at every bubble: a record is one allele written against
-GRCh38, and each sample's genotype holds a 1 for each of its haplotypes with
-that allele. The variant matrix the launch opened reads the same callset
-realigned with vcfwave, which splits each allele into the deletions and
-insertions it makes against GRCh38. The phased VCF has each graph allele whole
-as one record, so a record matches an allele of the graph track. The track reads
-the MHC, cut from HPRC's file by
-[`build_hprc_pgbi_mhc_slice.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hprc_pgbi_mhc_slice.sh).
-We'll add it to the graph launch's session:
-
-```json addtrack loc=chr6:32,500,000-32,560,000
-{
-  "type": "VariantTrack",
-  "trackId": "hprc2_pgbi_grch38",
-  "name": "HPRC release 2 phased VCF, one record per allele (462 haplotypes)",
-  "assemblyNames": ["hg38"],
-  "adapter": {
-    "type": "VcfTabixAdapter",
-    "uri": "https://jbrowse.org/demos/hprc/pgbi/hprc-v2.1-mc-grch38.pgbi.chr6_MHC.vcf.gz",
-    "fetchSizeLimit": 20000000
-  },
-  "displays": [
-    {
-      "type": "LinearVariantDisplay",
-      "rows": "haplotype",
-      "filter": ["jexl:alleleLength(feature)>=50"]
-    }
-  ]
-}
-```
-
-- `rows: "haplotype"` draws one row per haplotype, named `<sample> HP1`,
-  `<sample> HP2`.
-- `filter` drops records, and `alleleLength(feature)>=50` keeps alleles of 50 bp
-  and up, the size of the bubbles minigraph calls. `alleleLength` is the length
-  of the record's longest allele, so it counts an insertion's inserted bases.
-- `fetchSizeLimit` raises the download cap past
-  [its default](/docs/config/vcftabixadapter/#slot-fetchsizelimit). The VCF
-  contains the bases of each inserted allele, which puts the MHC class II window
-  over the default.
-- **Filter by → Edit filters...** in the track menu shows the filter and changes
-  it.
-- **Advanced → Edit plot...** in the track menu shows `rows` and `filter` as
-  text and applies edits live.
-
-Take **Clustering → Cluster rows by genotype...** in the track menu and press
-**Run clustering**. The rows reorder so haplotypes with the same alleles sit
-together, with a dendrogram beside them.
-
-<Video src="/media/pangenome/hprc_cluster_callset.mp4" caption="The VCF at MHC class II clustered from the track menu." />
-
-Right-click the charcoal allele beside _HLA-DRB5_ in the force-directed graph
-and take **Highlight in hg38**: a band marks the span of GRCh38 it replaces,
-which covers most of _HLA-DRB5_. Then put a few haplotypes beside the VCF as
-lanes:
-
-- Turn on **HPRC release 2 haplotypes, read from the haplotype walk files**, a
-  second track on the same walk file that draws haplotypes as lanes, in the
-  track selector and pick **Display types → Multi-way synteny display** in its
-  menu.
-- In its track menu, pick **Lanes → Choose lanes...** and choose `HG00097.1`,
-  `HG00099.1`, `HG01960.1` and `NA20809.2`.
-- Drag **NCBI RefSeq genes (hg38)** down to sit over the lanes, so its genes
-  line up with the lanes' own.
-
-<Figure caption="The HLA-DRB5 allele, shaded, in the graph, in the VCF clustered by genotype, and in four haplotypes as lanes. NA20809 haplotype 2 carries it and has no DRB gene in this window, where the other three lanes carry HLA-DRB5, HLA-DRB3 or HLA-DRB4." src="/img/pangenome/hprc_graph_vs_callset.png" />
-
-## Read C4's alleles as aligned bases {#the-same-alleles-as-aligned-bases}
-
-HPRC also publishes its alignment as `hprc-v2.1-mc-grch38.full.maf.gz`, a
-multiple alignment with one row of bases per haplotype. A `.tai` index beside
-the large file makes a locus one ranged read:
-
-```json addtrack loc=chr6:31,980,000-32,050,000
-{
-  "type": "MafTrack",
-  "trackId": "hprc_v2_1_mc_grch38",
-  "name": "HPRC release 2 pangenome alignment (464 haplotypes)",
-  "assemblyNames": ["hg38"],
-  "adapter": {
-    "type": "BgzipMafAdapter",
-    "uri": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.full.maf.gz"
-  }
-}
-```
-
-With the `uri` shorthand, JBrowse finds the `.tai` beside the MAF. For a MAF of
-your own, taffy writes the index beside it:
+Our script takes a gene symbol. On its own, it lists the versions found in a
+sample of 40 haplotypes, from the genes annotated on each assembly:
 
 ```bash
-# writes alignment.maf.gz.tai, which the adapter finds by its name
-taffy index -i alignment.maf.gz
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/hprc_gene_rows.py
+python3 hprc_gene_rows.py CFHR1
 ```
 
-Go back to the C4 window, `chr6:31,980,000-32,050,000`, with the genes, the VCF
-and this alignment over the graph track. A white stretch in an alignment row is
-sequence that haplotype lacks. Then:
-
-- **Clustering → Cluster rows by genotype...** on the VCF orders its rows.
-- **Clustering → Cluster rows by identity...** on the alignment clusters over
-  the window in view, because HPRC's file has no guide tree.
-- **Reset row order** restores the order in the file.
-- To shade _CYP21A1P_ and part of _TNXA_, drag across
-  `chr6:32,005,691-32,011,057` on the scale bar and pick **Highlight region**.
-
-<Figure caption="C4 with the RefSeq genes, the VCF, alignment rows and the graph. The haplotypes with one copy of the C4-CYP21-TNX module have nothing aligned across the second copy, the white block in the lower rows, where the VCF's 32.7 kb deletion and the graph's 32.7 kb arc mark the same allele." src="/img/maf_hprc_pangenome.png" />
-
-## Follow haplotypes through C4 {#haplotype-threads}
-
-The graph track draws the route each haplotype takes through C4 as well as the
-sequence there. A **walk** is one haplotype's path through the graph, and a
-highlighted walk is a colored thread along the nodes it passes through. In the
-same window:
-
-- Take **Haplotypes → Chosen in Graph settings...** in the graph track's menu
-  and choose `GRCh38`, `HG00128#1` and `HG00133#1`. With three walks loaded
-  instead of every haplotype, the force layout draws each haplotype's loops
-  apart.
-- Press the button beside **Haplotypes** in the track's key, and check all
-  three.
-- Take **Track sizing → Fit whole loaded graph to track
-  height** <!-- menu-path-ok --> in the track menu, which draws the whole graph
-  inside the track.
-
-To check a thread against sequencing, add HG00133's 1000 Genomes Illumina reads
-under the graph, sliced to C4 by the same script:
-
-```json addtrack loc=chr6:31,980,000-32,050,000
-{
-  "trackId": "HG00133_1kg_cram",
-  "name": "HG00133 Illumina reads (1000 Genomes high coverage)",
-  "assemblyNames": ["hg38"],
-  "uri": "https://jbrowse.org/demos/hprc_1000g/HG00133.chr6_C4.cram"
-}
+```text output
+GRCh38   307.6 kb  CFH CFHR3 CFHR1 CFHR4 CFHR2
+    25   307.6 kb  CFH CFHR3 CFHR1 CFHR4 CFHR2
+                   HG03486.1 NA20503.2 HG00272.1 NA18940.2
+    13   222.9 kb  CFH CFHR4 CFHR2
+                   HG00323.2 HG01358.1 HG04228.2 HG03583.2
+     1   309.8 kb  CFH CFHR3 CFHR1 CFHR4 CFHR2
+                   NA19391.2
+     1   185.7 kb  CFH CFHR3 CFHR2
+                   HG03239.2
 ```
 
-<Figure caption="C4 with three haplotypes highlighted, and HG00133's reads below. GRCh38's grey thread runs through the HERV-K in C4B, HG00133's orange thread skips it, and HG00128's blue thread alone runs the large loop. In HG00133's reads the short arc is pairs spanning the HERV-K its first haplotype lacks; the long arcs join C4A reads to mates in C4B." src="/img/pangenome/hprc_c4_threads.png" />
+Each version has its length, its genes from left to right and up to four of the
+haplotypes with it. `(-)` marks a gene on the reverse strand. Pick one haplotype
+from each version you want to compare, two to five in all, and give them after
+the gene:
 
-Each highlighted walk takes its color in the key. Read the threads this way:
+<!-- from: scripts/build_hprc_haplotypes.sh -->
 
-- **Threads side by side pass through the same nodes.** The three highlighted
-  threads run together through _C4A_ and most of the window.
-- **A thread that leaves the others takes another allele.** In _C4B_, GRCh38's
-  thread runs through the HERV-K insertion and HG00133's takes the link that
-  skips it.
-- **A loop in one color is sequence only that haplotype has here.** At the same
-  place HG00128 alone runs the large loop.
-- **Hover a node**, and the key gives its position on the contig of each
-  highlighted haplotype.
+```bash
+python3 hprc_gene_rows.py CFHR1 HG00323.2 HG03239.2 HG00097.1
+```
 
-## Check where the graph leaves out variation {#limits}
+```text output
+GRCh38       328.1 kb  CFH CFHR3 CFHR1 CFHR4 CFHR2
+HG00323.2    243.4 kb  CFH CFHR4 CFHR2
+HG03239.2    206.2 kb  CFH CFHR3 CFHR2
+HG00097.1    328.1 kb  CFH CFHR3 CFHR1 CFHR4 CFHR2
+wrote CFHR1/config.json
+```
 
-The HPRC page's examples are loci where at least one launch draws something
-readable. At a locus of your own, a picture that looks simple or empty can
-mislead in these cases:
+The script fetches the stretch between the nearest genes that every row has
+once, aligns each row to the next, and looks for every copy of the genes. Most
+genes take under a minute. On JBrowse Desktop's start screen, choose **File →
+Open config.json or .jbrowse file...** and pick `CFHR1/config.json`. The view
+opens with GRCh38 on top and your haplotypes below it in the order you gave
+them.
 
-- **Near-identical duplications are drawn as a single thread.** The graph puts
-  the copies of SMN1 / SMN2, SRGAP2 and the 8p23.1 beta-defensin cluster on one
-  path.
-- **The graph does not align every haplotype everywhere.** A haplotype the graph
-  does not align across a window gets no lane, and the page counts them. At FLNA
-  / EMD those are the haplotypes without an X chromosome; elsewhere the sequence
-  exists in the assembly and the graph leaves it out.
-- **The VCF has no record for the largest events.** HPRC drops the biggest sites
-  from the VCF and keeps the smaller sites nested inside them, so the variant
-  matrix cannot show the UGT2B17 deletion. The page's map reads each haplotype's
-  forms from the graph itself, so it draws the deletion and names it, and the
-  tracks under the matrix show the deletion too.
-- **The antibody loci hold the cell lines' deletions.** Many HPRC assemblies
-  come from lymphoblastoid cell lines, B cells whose V(D)J recombination deletes
-  hundreds of kb of IGH, IGK and IGL
-  ([Rodriguez et al. 2021](https://doi.org/10.1371/journal.pone.0261374),
-  [IGLoo](https://doi.org/10.1016/j.crmeth.2025.101033) for IGH). In the walk
-  file the lanes read, many haplotypes jump over chunks of IGH and IGK, fewer
-  over IGL, and none over the T-cell receptor loci TRA and TRB. Check a deletion
-  there against the donor's germline data before reporting it.
+- **To see more of the panel**, add `--sample 150` to the first command. Each
+  haplotype is a 2 MB download, kept in `hprc_cache` for the next gene.
+- **To choose where the rows start and end**, give two genes in place of one, as
+  in `CFH..CFHR5`.
+- **To see who has a version**, turn on **HPRC release 2 structural variants, by
+  ancestry** in the track selector. It draws HPRC's own calls one line per
+  haplotype, as in the step above, and [has limits](#limits).
+
+We ran both commands over 26 clinically common genes. In 22 of them the drawing
+reads as clearly as the figures here, including _CYP2D6_, _C4A_, _RHD_, _GSTM1_,
+_UGT2B17_, _HP_ and _F8_. Four need care:
+
+- _SMN1_ and _MAPT_ draw, but repeats around each gene crowd the rows with
+  ribbons.
+- _HLA-DRB5_ draws, but alleles very different from GRCh38's, such as many of
+  _HLA-DRB1_, go unnamed.
+- _DEFB4A_ sits in a repeat with copies in two places on chromosome 8, and the
+  rows show one of them, so its copies can't be counted.
+
+## Check where the picture can mislead {#limits}
+
+- **The list of versions can miss copies, and the drawing recounts them.** The
+  list reads a gene annotation copied over from GRCh38, which can skip a second
+  copy. HG00128.1 has two _C4_ genes in the annotation and three in its
+  sequence. Trust the genes in the drawing.
+- **HPRC's variant calls can put a haplotype's copies in the wrong place.** The
+  calls come from a graph that merges all the assemblies, and similar genes can
+  be merged with each other. Of the 138 haplotypes in HPRC's record for the
+  _CFHR3_-_CFHR1_ deletion, 11 have _CFHR3_ and lack _CFHR1_ and _CFHR4_. Where
+  genes repeat, align the assemblies, as the rows here do.
+- **No variant in the track does not mean no variant.** The deletion of the
+  whole _RHD_ gene (Wagner and Flegel 2000) has no record in HPRC's calls,
+  though 86 of the 461 haplotypes we aligned have it.
+- **Names of near-identical copies are a best guess.** Each copy takes the name
+  of the transcript it matches best, and the transcripts of _SMN1_ and _SMN2_
+  differ by two bases.
+- **An assembly can be wrong or end early.** A haplotype whose sequence breaks
+  between the two outer genes is reported and left out.
 
 ## Reproduce it end to end
 
-The graph track reads a walk file cut from the base-level graph (64 GB), which
-[hosting your own graph](/docs/tutorials/pangenome_prepare_graph#haplotype-walks-tabix)
-describes:
+The build script makes the data behind every figure here. It:
+
+- runs `hprc_gene_rows.py` at the five loci for the haplotypes in the figures
+- reads the CFHR genes of every annotated haplotype, about 1 GB with the gene
+  files, aligns them to GRCh38 and writes the deletions as a VCF
+- joins the results into one JBrowse config
 
 ```bash
-wget -c https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gfa.gz
-# --refs: the reference sample whose coordinates the walk file is in
-gfa-to-tabix hprc-v2.1-mc-grch38.gfa.gz --walks --refs GRCh38 -o hprc-v2.1-mc-grch38
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_hprc_haplotypes.sh
+bash build_hprc_haplotypes.sh
 ```
-
-`gfa-to-tabix build` writes the bubbles track and the coarse tier from the SV
-graph, and the segment index the `sv.gfa` track reads:
-
-```bash
-wget -c https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.sv.gfa.gz
-gfa-to-tabix build hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc --assembly hg38
-```
-
-[README.txt](https://jbrowse.org/demos/hprc/README.txt) beside the hosted files
-gives their provenance.
 
 ## See also
 
-- [](/docs/tutorials/pangenome_hprc_haplotypes)
-- [](/docs/tutorials/pangenome_hprc_repeats)
-- [](/docs/tutorials/pangenome_prepare_graph)
-- [](/docs/user_guides/graph_genome_view)
+- [](/docs/user_guides/multiway_synteny_display)
 - [](/docs/user_guides/multivariant_track)
-- [](/docs/user_guides/maf_track)
-- [](/docs/tutorials/pangenome_mouse)
-- [](/docs/tutorials/pangenome_cattle)
+- [](/docs/user_guides/graph_genome_view)
+- [](/docs/tutorials/hg002_haplotypes)
+- [](/docs/tutorials/pangenome_prepare_graph)
 
 ## External links
 
-- Li H.
-  [The rGFA format](https://github.com/lh3/gfatools/blob/master/doc/rGFA.md) and
-  [gfatools](https://github.com/lh3/gfatools), which define the `SN`/`SO`/`SR`
-  tags of `sv.gfa`, which the coarse tier and the `sv.gfa` track read, and whose
-  `bubble` subcommand calls the bubbles track.
-- [taffy](https://github.com/ComparativeGenomicsToolkit/taffy), which writes the
-  `.tai` index that makes the alignment addressable by locus.
-- [ggbandage](https://github.com/GMOD/ggbandage), which draws
-  [the C4 graph](https://gmod.org/ggbandage/articles/gallery.html#c4a-and-c4b-force-directed-with-their-genes)
-  from the same hosted files as ggplot2 layers in R.
-- [ggtubemap](https://github.com/GMOD/ggtubemap), which draws
-  [HLA-A's haplotypes](https://github.com/GMOD/ggtubemap#from-a-walk-file) as a
-  tube map in ggplot2.
-- [panbandage](https://gmod.org/panbandage/)
+- [HPRC page on genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/hprc/),
+  for the release's pangenome graph.
+- [minimap2](https://github.com/lh3/minimap2)
 
 ## Citations
 
-- [HPRC release 2](https://doi.org/10.64898/2026.07.21.739710), the release this
-  page opens: the Minigraph-Cactus graph, the multiple alignment and the VCFs
-  `vg deconstruct` writes from the graph.
+- [HPRC release 2](https://doi.org/10.64898/2026.07.21.739710)
 - Hughes et al. (2006).
   [A common CFH haplotype, with deletion of CFHR1 and CFHR3, is associated with lower risk of age-related macular degeneration](https://doi.org/10.1038/ng1890)
+- Józsi et al. (2008).
+  [Factor H autoantibodies in atypical hemolytic uremic syndrome correlate with CFHR1/CFHR3 deficiency](https://doi.org/10.1182/blood-2007-09-109876)
+- Sprenger et al. (2000).
+  [Characterization of the glutathione S-transferase GSTT1 deletion](https://doi.org/10.1097/00008571-200008000-00009)
+- Small et al. (1997).
+  [Emerin deletion reveals a common X-chromosome inversion mediated by inverted repeats](https://doi.org/10.1038/ng0597-96)
+- Yilmaz et al. (2024).
+  [Reconstruction of the human amylase locus reveals ancient duplications seeding modern-day variation](https://doi.org/10.1126/science.adn0609)
+- Embury et al. (1980).
+  [Two different molecular organizations account for the single alpha-globin gene of the alpha-thalassemia-2 genotype](https://doi.org/10.1172/JCI109984)
+- Wagner and Flegel (2000).
+  [RHD gene deletion occurred in the Rhesus box](https://pubmed.ncbi.nlm.nih.gov/10845894/)
+- Fiddes et al. (2018).
+  [Comparative Annotation Toolkit (CAT)](https://doi.org/10.1101/gr.233460.117),
+  which annotated the genes the list of versions reads.
+- Li (2018).
+  [Minimap2: pairwise alignment for nucleotide sequences](https://doi.org/10.1093/bioinformatics/bty191)

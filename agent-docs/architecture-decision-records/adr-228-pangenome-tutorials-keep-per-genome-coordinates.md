@@ -48,8 +48,8 @@ The spike ran on the 2026-10-11 pggb rebuild
 Don't add a union axis to the tutorials, as a section or a hosted track:
 
 - **The tutorials already give non-reference sequence width.** The five-strain
-  synteny stack in `pangenome_cactus.md` and the HPRC haplotype lanes in
-  `pangenome_hprc_haplotypes.md` draw each genome in its own coordinates,
+  synteny stack in `pangenome_cactus.md` and the HPRC haplotype rows in
+  `pangenome_hprc.md` draw each genome in its own coordinates,
   aligned to its neighbours, so a reader can cite a position and a graph
   rebuild leaves it alone. A union axis moves every coordinate on each rebuild.
 - **The host prep fails the tutorial bar.** It needs our ordering script, a

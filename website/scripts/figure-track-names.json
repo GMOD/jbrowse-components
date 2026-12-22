@@ -121,6 +121,28 @@
   "https://jbrowse.org/demos/hprc/config.json": {
     "hprc_kiv2_copies_all": "LPA KIV-2 copies by unit, all HPRC haplotypes"
   },
+  "https://jbrowse.org/demos/hprc_haplotypes/config.json": {
+    "amy_rows": "AMY1, one haplotype per row",
+    "cfhr_deletions": "CFHR deletions in 462 haplotypes, called from the assemblies",
+    "cfhr_rows": "CFHR3 and CFHR1, one haplotype per row",
+    "flna_rows": "FLNA and EMD, one haplotype per row",
+    "genes_HG00097.1": "Genes (HG00097.1)",
+    "genes_HG00126.2": "Genes (HG00126.2)",
+    "genes_HG00128.2": "Genes (HG00128.2)",
+    "genes_HG00133.1": "Genes (HG00133.1)",
+    "genes_HG00232.1": "Genes (HG00232.1)",
+    "genes_HG00642.2": "Genes (HG00642.2)",
+    "genes_HG00735.1": "Genes (HG00735.1)",
+    "genes_HG01361.1": "Genes (HG01361.1)",
+    "genes_HG01934.1": "Genes (HG01934.1)",
+    "genes_HG03195.1": "Genes (HG03195.1)",
+    "genes_HG04115.2": "Genes (HG04115.2)",
+    "genes_NA19700.1": "Genes (NA19700.1)",
+    "genes_hg38": "Genes (GRCh38)",
+    "gstt_rows": "GSTT1, one haplotype per row",
+    "hba_rows": "HBA1 and HBA2, one haplotype per row",
+    "hprc_variants": "HPRC release 2 structural variants, by ancestry"
+  },
   "https://jbrowse.org/demos/hpylori/config.json": {
     "26695_vs_chc155": "26695 vs CHC155",
     "26695_vs_j99": "26695 vs J99",

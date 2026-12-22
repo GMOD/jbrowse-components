@@ -557,23 +557,12 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0.05, 0.95],
   },
   pangenome_hprc: {
-    // The deletion band running down from the graph into the phased VCF's
-    // records, which is the question the page ends on. Not a force drawing, which the repeats card already is. Stops
-    // above the graph pane because the arrow and the callout into it are
-    // hand-added paint.
-    src: 'pangenome/hprc_graph_vs_callset.png',
-    caption: 'HLA-DRB5 on GRCh38, with HPRC genotypes and the pangenome graph.',
-    band: [0.11, 0.468],
-  },
-  pangenome_hprc_repeats: {
-    // The KIV-2 window force-directed with its bubbles haloed: the knot of
-    // loops and LPA's label, below the linear lanes and left of the key.
-    src: 'pangenome/hprc_lpa_kiv2.png',
-    caption:
-      'The LPA KIV-2 repeat array on GRCh38, with UniProt kringle domains and the HPRC pangenome graph.',
-    band: [0.53, 0.86],
-    xband: [0.12, 0.71],
-    position: 'center',
+    // GRCh38 and the two haplotypes under it, with the ribbons between them,
+    // below the ruler and left of the gene key.
+    src: 'pangenome/hprc_rows_cfhr.png',
+    caption: 'The CFHR genes on GRCh38 and two HPRC haplotypes.',
+    band: [0.26, 0.62],
+    xband: [0, 0.85],
   },
   pangenome_mouse: {
     // The Nnt bubble in the graph pane, its halo and callout, left of the key.
@@ -645,13 +634,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     src: 'pangenome/worm_peel1.png',
     band: [0.1, 0.45],
     xband: [0.1, 0.9],
-    position: 'center',
-  },
-  pangenome_hprc_haplotypes: {
-    // The haplotype lanes across the whole window, down to where the CFHR3
-    // form gives way to the deletion's.
-    src: 'pangenome/hprc_cfhr_lanes.png',
-    band: [0.5, 1],
     position: 'center',
   },
   // The HAL projected onto K12 as a MAF: the coverage band and one colored row

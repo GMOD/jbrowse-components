@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # TRGT's genotypes at the ABCA7 intronic VNTR, written as a VCF in TRGT's own
-# format for the pangenome_hprc_repeats tutorial. The calls come from PacBio's
+# format for the variant track user guide. The calls come from PacBio's
 # published TRGTdb of 100 HPRC samples (Zenodo 8329210), 94 of which have a call
 # at this locus; nothing here re-genotypes anything.
 #

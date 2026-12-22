@@ -217,7 +217,7 @@ A track's `walksUri` names one reference's walk file by its prefix,
 The track below draws the graph and, as a second display, one lane per
 haplotype. Each haplotype in `assemblyNames` is an assembly whose aliases
 include its `sample#haplotype` name, as
-[the HPRC tutorial](/docs/tutorials/pangenome_hprc#opening-the-haplotype-an-allele-came-from)
+[the graph guide](/docs/user_guides/graph_genome_view#from-a-node-back-to-a-genome)
 declares one; `assemblyNameToPanSN` covers the reference, which has none:
 
 ```json addtrack
@@ -676,7 +676,6 @@ The walk files come from the commands under
 ## See also
 
 - [](/docs/tutorials/pangenome_hprc)
-- [](/docs/tutorials/pangenome_hprc_haplotypes)
 - [](/docs/tutorials/pangenome_ecoli)
 - [](/docs/tutorials/pangenome_cactus)
 - [](/docs/user_guides/graph_genome_view)

@@ -703,65 +703,13 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_fly/
 - https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.vcf.gz
 - https://jbrowse.org/ucsc/dm6/ncbiRefSeq.gff.gz
 
-## Pangenome (HPRC) part 1: the graph's alleles and the haplotypes that have them
+## Human pangenome (HPRC): compare a gene's structural versions
 
-Open HPRC release 2's pangenome graph from genomes.jbrowse.org as a track of the linear view, open an allele on a haplotype that carries it, list every haplotype with it from the release's phased VCF, read the same alleles as aligned bases in the release's multiple alignment, and follow single haplotypes through the graph as colored threads
+Stack assembled human haplotypes from HPRC release 2 at the α-globin, CFHR, GSTT1, FLNA/EMD and amylase genes to see deletions, extra copies and inversions, find who has the CFHR3-CFHR1 deletion, and draw the same picture for a gene of your own
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/
 
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988961/HG01960.final.cram
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240141/HG00133.final.cram
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/hprc.json
-- https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.bubbles.bed.gz
-- https://jbrowse.org/demos/hprc/pgbi/hprc-v2.1-mc-grch38.pgbi.chr6_MHC.vcf.gz
-- https://jbrowse.org/demos/hprc_1000g/HG00133.chr6_C4.cram
-- https://jbrowse.org/demos/hprc_1000g/HG01960.chr1_CFH.cram
-- https://jbrowse.org/pangenome/hprc-grch38/NA20809.2.chrom.sizes
-- https://jbrowse.org/pangenome/hprc-grch38/config.json
-- https://jbrowse.org/pangenome/hprc-grch38/known-alleles.gff3
-- https://jbrowse.org/pangenome/hprc-grch38/sv-callset/hprc-v2.1-mc-grch38.sv.v4.vcf.gz
-- https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz
-- https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz.csi
-- https://jbrowse.org/ucsc/hg38/hg38.gff.gz
-- https://jbrowse.org/ucsc/hg38/hg38.gff.gz.csi
-- https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.full.maf.gz
-- https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gfa.gz
-- https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.pgbi.vcf.gz
-- https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.sv.gfa.gz
-
-## Pangenome (HPRC) part 2: haplotypes against each other
-
-Draw HPRC haplotypes as lanes in assembly coordinates, aligned to each other by the release's pangenome graph, at a CFH deletion, the GSTT1 gene GRCh38 lacks and the FLNA / EMD inversion
-
-Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc_haplotypes/
-
-- https://jbrowse.org/pangenome/hprc-grch38/HG00097.1.chrom.sizes
-- https://jbrowse.org/pangenome/hprc-grch38/config.json
-- https://jbrowse.org/pangenome/hprc-grch38/genes/HG00097.1.genes.bed.gz
-- https://jbrowse.org/pangenome/hprc-grch38/known-alleles.gff3
-- https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz
-- https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz.csi
-- https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gfa.gz
-
-## Pangenome (HPRC) part 3: repeat lengths across haplotypes
-
-Count kringle copies in LPA and tell their two repeat types apart, draw TRGT's read-based genotypes of the ABCA7 VNTR as tandem-repeat records, and count AMY1 gene copies across the amylase array
-
-Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc_repeats/
-
-- https://jbrowse.org/code/jb2/main/test_data/amylase/config.json
-- https://jbrowse.org/demos/hprc/config.json
-- https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.kiv2.eight-haplotypes.gfa
-- https://jbrowse.org/demos/hprc/hprc_abca7_cnvtr.vcf.gz
-- https://jbrowse.org/demos/hprc/hprc_abca7_trgt.vcf.gz
-- https://jbrowse.org/demos/hprc/hprc_kiv2_copies_all.vcf.gz
-- https://jbrowse.org/demos/hprc/lpa_uniprot_domains.bed.gz
-- https://jbrowse.org/pangenome/hprc-grch38/config.json
-- https://s3-us-west-2.amazonaws.com/human-pangenomics/working/HPRC/HG00133/assemblies/release2/HG00133_hap1_hprc_r2_v1.0.1.fa.gz
-- https://s3-us-west-2.amazonaws.com/human-pangenomics/working/HPRC/HG00232/assemblies/release2/HG00232_hap1_hprc_r2_v1.0.1.fa.gz
-- https://s3-us-west-2.amazonaws.com/human-pangenomics/working/HPRC/HG01361/assemblies/release2/HG01361_pat_hprc_r2_v1.0.1.fa.gz
-- https://s3-us-west-2.amazonaws.com/human-pangenomics/working/HPRC/NA18608/assemblies/release2/NA18608_hap2_hprc_r2_v1.0.1.fa.gz
-- https://zenodo.org/records/8329210/files/adotto_repeats.hg38.bed.gz
+- https://jbrowse.org/demos/hprc_haplotypes/config.json
 
 ## Pangenome (mouse)
 

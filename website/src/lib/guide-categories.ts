@@ -120,8 +120,6 @@ export const TUTORIAL_ORDER = [
   'selection_pressure',
   'homoeolog_synteny',
   'pangenome_hprc',
-  'pangenome_hprc_haplotypes',
-  'pangenome_hprc_repeats',
   'pangenome_fly',
   'pangenome_mouse',
   'pangenome_cattle',

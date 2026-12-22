@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 #
 # Build demos/hprc's hprc_samples.tsv, the sample table the KIV-2 copies tracks
-# read through samplesTsvLocation, and print what the faceted KIV-2 figure in
-# website/docs/tutorials/pangenome_hprc_repeats.md shows, so the page need not
-# assert it.
+# read through samplesTsvLocation, and print the KIV-2 copies per ancestry.
 #
 # Columns: name, population, superpopulation, sex. Population and sex come from
 # HPRC's release 2 sample table; superpopulation is the 1000 Genomes code for

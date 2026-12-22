@@ -90,6 +90,10 @@ const PLUMBING = new Set([
 // reasons — that case is a fence to write.
 const ALLOWED = new Map([
   [
+    'pangenome_hprc.md#minimap2',
+    'hprc_gene_rows.py, which the page runs, aligns each pair of rows and the genes with it',
+  ],
+  [
     'pangenome_tomato.md#hisat2',
     'build_tomato_fw32_expression.sh aligns the apex RNA-seq with it; the page runs that script',
   ],

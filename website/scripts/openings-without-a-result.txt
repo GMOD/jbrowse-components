@@ -47,9 +47,6 @@ tutorials/pangenome_celegans.md
 tutorials/pangenome_dog.md
 tutorials/pangenome_ecoli.md
 tutorials/pangenome_fly.md
-tutorials/pangenome_hprc.md
-tutorials/pangenome_hprc_haplotypes.md
-tutorials/pangenome_hprc_repeats.md
 tutorials/pangenome_mouse.md
 tutorials/pangenome_prepare_graph.md
 tutorials/pangenome_rice.md

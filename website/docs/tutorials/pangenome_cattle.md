@@ -873,7 +873,6 @@ hosted graph files lists the source and every modification.
 - [](/docs/tutorials/pangenome_mouse)
 - [](/docs/tutorials/pangenome_rice)
 - [](/docs/tutorials/pangenome_hprc)
-- [](/docs/tutorials/pangenome_hprc_repeats)
 - [](/docs/tutorials/pangenome_prepare_graph)
 - [](/docs/user_guides/multiway_synteny_display)
 

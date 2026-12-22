@@ -35,7 +35,6 @@ import { embeddedSpecs } from './specs/embedded.ts'
 import { featuresSpecs } from './specs/features.ts'
 import { geneDensitySpecs } from './specs/gene_density.ts'
 import { genomesBasicsSpecs } from './specs/genomes_basics.ts'
-import { genomesPangenomeSpecs } from './specs/genomes_pangenome.ts'
 import { grantSpecs } from './specs/grant.ts'
 import { grantCalloutSizeSpecs } from './specs/grant_callout_sizes.ts'
 // the pangenome graph figures, split by organism — see specs/graph-fixtures.ts
@@ -49,6 +48,7 @@ import { flyThreadsSpecs, riceFlyGraphSpecs } from './specs/graph-rice-fly.ts'
 import { gwasSpecs } from './specs/gwas.ts'
 import { hg002HaplotypeSpecs } from './specs/hg002_haplotypes.ts'
 import { hicSpecs } from './specs/hic.ts'
+import { hprcHaplotypeSpecs } from './specs/hprc_haplotypes.ts'
 // jbrowse-img CLI example figures (products/jbrowse-img/README.md)
 import {
   jbrowseImgBatchRowSpecs,
@@ -122,7 +122,6 @@ export const specs: ScreenshotSpec[] = [
   ...circrnaSpecs,
   ...bigwigSpecs,
   ...genomesBasicsSpecs,
-  ...genomesPangenomeSpecs,
   ...featuresSpecs,
   ...proteinStructuresSpecs,
   ...proteinVariantSpecs,
@@ -186,6 +185,7 @@ export const specs: ScreenshotSpec[] = [
   ...paperSvSpecs,
   ...ecoliGraphSpecs,
   ...hprcGraphSpecs,
+  ...hprcHaplotypeSpecs,
   ...mouseCattleGraphSpecs,
   ...riceFlyGraphSpecs,
   ...pangenomeTomatoSpecs,

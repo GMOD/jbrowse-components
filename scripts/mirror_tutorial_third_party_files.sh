@@ -9,7 +9,7 @@
 #
 # Files a page reads only a window of are sliced instead, by
 # build_1000g_tutorial_slices.sh, build_colo829_ont_slices.sh,
-# build_hprc_pgbi_mhc_slice.sh and build_demo_slices.sh. Pages keep linking the
+# build_demo_slices.sh. Pages keep linking the
 # source in their data tables, as provenance.
 #
 # hgdownload files are out of scope (the hosted UCSC hubs read them too);

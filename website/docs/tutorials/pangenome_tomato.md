@@ -673,7 +673,7 @@ bash build_tomato_fw32_lanes.sh tomato_fw32_depth   # writes ./tomato_fw32_depth
 ## See also
 
 - [](/docs/tutorials/pangenome_rice)
-- [](/docs/tutorials/pangenome_hprc_repeats)
+- [](/docs/tutorials/pangenome_hprc)
 - [](/docs/tutorials/pangenome_prepare_graph)
 
 ## Citations
