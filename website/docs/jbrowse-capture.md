@@ -61,6 +61,7 @@ answered before the screenshot:
 
 ```json
 {
+  "ok": true,
   "out": "brca1.png",
   "url": "https://jbrowse.org/code/jb2/…",
   "session": {
@@ -89,8 +90,9 @@ answered before the screenshot:
   landed, and a track with a problem lists its `phase`, `error` or `notices`.
 - Still read the image. A region with no features settles cleanly and draws an
   empty track.
-- `batch --json` prints an array with one object per image, in manifest order. A
-  failed image has `ok: false` and its `error`. Progress goes to stderr.
+- A run that fails prints `ok: false` and its `error`, and exits 1.
+- `batch --json` prints an array with one such object per image, in manifest
+  order. Progress goes to stderr.
 
 **Look, change, look again:** `openJBrowse` keeps the page open, and the page
 publishes `window.jb`. That is the same helper library JBrowse Desktop's MCP
@@ -152,9 +154,11 @@ This package waits on the two **positive** signals instead:
    every trackId and view type you named actually open. A trackId or assembly
    that capture could not check against the config before launching (a saved
    session's, one a spec's connection brings, or any from a config it could not
-   fetch) fails here if it never opens. A config, session or plugin the app
-   cannot load fails here at once, with the app's own message, which it
-   publishes as `data-app-error`.
+   fetch) fails here if it never opens. A location that does not resolve and
+   leaves your assembly unopened, or a track or view type the app refuses, fails
+   within a second or so of the app saying why, with its message. A config,
+   session or plugin the app cannot load fails here at once, with the app's own
+   message, which it publishes as `data-app-error`.
 2. **`[data-app-phase="ready"]`, held.** The session renders it when no view is
    resolving an assembly and no display is fetching. It has to hold for a beat,
    not merely be true once: a display drops to `ready` in the gap between one
@@ -283,13 +287,15 @@ The fields on a successful capture, printed by `--json`:
   features, because the region is wider than the track fetches without being
   asked. The capture still succeeds, since that is the app working as designed,
   and the CLI prints a warning naming them. Narrow the location to draw them.
-- **`notices`** — the warning toasts on screen, which the image shows over the
-  view: a gene name the text index did not find, so the view stayed where it
-  was, or a track setting its display does not support. Each WebGL context loss
-  the page logged between the session becoming ready and the screenshot is
-  listed too, as `the page logged "…"`, since a display that lost its context
-  then may have drawn blank. The capture still succeeds, and the CLI prints each
-  one as a warning.
+- **`notices`** — the app's standing warnings, the newest of which the image
+  shows over the view, such as a track setting its display does not support, or
+  a location that did not resolve in one of several views. A setting the app
+  could not read and loaded without is listed. A session taller than the image
+  is listed too, with how many pixels are below it, unless you passed
+  `fullPage`. Each WebGL context loss the page logged between the session
+  becoming ready and the screenshot is listed too, as `the page logged "…"`,
+  since a display that lost its context then may have drawn blank. The capture
+  still succeeds, and the CLI prints each one as a warning.
 
 ## Callouts
 
@@ -386,9 +392,9 @@ the manifest's. `--concurrency` sets how many windows are open at once (default
 
 Each image is reported on a line of its own with the time it took. A failed
 image is reported and the rest continue, a browser that died is relaunched for
-the images left, and the exit code is 1 if any image failed. Chrome flags and
-`--headed` apply to the whole batch, so images that need different ones go in
-separate batches.
+the images left, and the exit code is 1 if any image failed. Two objects naming
+the same `out` fail before anything is drawn. Chrome flags and `--headed` apply
+to the whole batch, so images that need different ones go in separate batches.
 
 In a script, `captureBatch(captures, { concurrency })` takes an array of
 `captureJBrowse` options and returns one result per capture, in order.

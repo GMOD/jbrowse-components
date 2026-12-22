@@ -377,7 +377,7 @@ Examples:
 # copy /path/to/my.bam and /path/to/my.bam.bai to current directory and adds track to config.json
 $ jbrowse add-track /path/to/my.bam --load copy
 
-# copy my.bam and my.bam.bai to /path/to/jb2/bam and adds track entry to /path/to/jb2/bam/config.json
+# copy my.bam and my.bam.bai to /path/to/jb2/bam and adds track entry to /path/to/jb2/config.json
 $ jbrowse add-track my.bam --load copy --out /path/to/jb2 --subDir bam
 
 # same as above, but specify path to bai file. needed for if the bai file does not have the extension .bam.bai
@@ -408,7 +408,7 @@ $ jbrowse add-track --multiwig sources.json --name "CATlas ATAC"
 Check a JBrowse configuration for errors, including the ones JBrowse itself
 accepts without an error
 
-Usage: jbrowse validate [config.json] [options]
+Usage: jbrowse validate [config.json or its directory] [options]
 
 Options:
   -h, --help                 Show help
@@ -473,7 +473,8 @@ Examples:
 # check the config.json in the current directory
 $ jbrowse validate
 
-# check a specific config or saved session
+# check an installation directory, a specific config or a saved session
+$ jbrowse validate /path/to/jb2/
 $ jbrowse validate /path/to/config.json
 $ jbrowse validate mysession.jbrowse
 
@@ -823,7 +824,8 @@ Sort a GFF or GTF for tabix — the two share a refname/start column layout. It 
 with # kept at the top rather than sorted into the data, and blank lines
 dropped, which tabix rejects. A `##FASTA` section, which Prokka and Bakta
 append, is dropped with its pragma: tabix cannot index sequence lines, so load
-the sequence as the assembly. Takes a file, or the same data on stdin
+the sequence as the assembly. Takes a file, or the same data on stdin, gzipped
+or not
 
 Usage: jbrowse sort-gff [file] [options]
 
@@ -849,8 +851,9 @@ $ tabix -p gff sorted.gtf.gz
 ```text
 Sort a BED file for tabix. It is `sort -k1,1 -k2,2n` with LC_ALL=C and a tab
 separator, plus every line starting with # kept at the top rather than sorted
-into the data, and blank lines dropped, which tabix rejects. Takes a file, or
-the same data on stdin
+into the data, and blank lines and the `track` and `browser` lines of a UCSC
+custom track dropped, which tabix rejects. Takes a file, or the same data on
+stdin, gzipped or not
 
 Usage: jbrowse sort-bed [file] [options]
 
