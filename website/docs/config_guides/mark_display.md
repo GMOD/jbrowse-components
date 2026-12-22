@@ -1005,7 +1005,7 @@ each reported under its id:
 | --- | --- | --- |
 | `mark-without-value` | error | A bar, point, rule or line naming no `y`, with no step before it writing one it reads by default. |
 | `empty-zoom-range` | error | A `minBpPerPx` not below the mark's `maxBpPerPx`, so the mark never draws. |
-| `step-expression` | error | A `filter` or `formula` whose `expr` is not a `jexl:` expression. |
+| `step-expression` | error | A `filter` or `formula` whose `expr` is not a `jexl:` expression, or is an empty one. |
 | `bin-width` | error | A `bin` whose `step` is neither `"auto"` nor a positive width. |
 | `op-field` | error | A `sum`, `mean`, `min`, `max` or `distinct` naming no `field`. |
 | `step-field-expression` | error | A step's field written as a `jexl:` expression, where a step reads a name or a dotted path. |
@@ -1014,7 +1014,7 @@ each reported under its id:
 | `unread-size` | warning | An `encoding.size` or `encoding.strokeWidth` on a mark that draws no point, rule or line and strokes no link. |
 | `unread-mark-member` | warning | A `mark` member its type does not read: an `interpolate` off a line or a link, a `height` off a rect, a `gapBp` off a `linear` line, a `bandPosition` off a link. |
 | `mark-interpolate` | warning | An `interpolate` the mark does not draw: one its type lacks, such as `dome` on a line, which then draws its default, or `nested` on a link whose `y` sets its height. |
-| `band-position` | warning | A link's `bandPosition` outside 0 to 1, which stands its feet off their own base. |
+| `band-position` | warning | A link's `bandPosition` outside 0 to 1, which stands its feet off their own base, or a rect's `height.band` outside it, which overlaps the next row. |
 | `threshold-cuts` | warning | Threshold cuts that repeat, leaving an interval no value falls in. |
 | `threshold-no-cuts` | warning | A threshold color naming no cut, so every value paints one color. |
 | `threshold-cut-count` | warning | A threshold color naming more cuts than it paints, so a value past the eighth takes the ninth color. |
@@ -1033,6 +1033,8 @@ each reported under its id:
 | `unknown-scale` | warning | A `scale.unknown` on a color painting through no ordinal scale, so nothing reads it. |
 | `invalid-scale` | warning | A `scale.invalid` on a color mapping no field, or under an identity scale, which no painter reads it under. |
 | `invalid-color` | warning | A `scale.invalid` spelling a `scale.range` color or the not-a-number grey, so the key cannot tell no value from a value. |
+| `scale-no-field` | warning | A color's, a shape's or a width's `scale` with no `field` or `value`, which maps nothing; an `identity` color reads none. |
+| `width-range` | warning | A width's `scale.range` other than two numbers, so the widths run 1 to 6 px. |
 | `legend-beside-value` | warning | A color's `legend` member beside a constant `value` and no `field`, which draws no key; `name` is the constant's key entry. |
 | `name-beside-field` | warning | A color's `name` beside a `field`, whose scale's key names its values. |
 | `name-without-constant` | warning | A mark's color `name` where the mark paints no constant: a jexl `value`, or nothing of its own under a display color mapping a field. |
@@ -1043,7 +1045,7 @@ each reported under its id:
 | `step-pair` | warning | A `bin`'s `as` or `fields`, or a `pileup`'s `fields`, naming other than two fields, so the step reads its defaults. |
 | `bin-field-and-fields` | warning | A `bin` naming a `field` beside the `fields` it cuts at the bin edges, which leaves the `field` unread. |
 | `unread-weight` | warning | A `weight` on a `min`, a `max` or a `distinct`, where it has no effect. |
-| `unwritten-field` | warning | Another channel, or a mark's `filter` entry, naming a field that no `aggregate` or `coverage` step before it writes, so it reads no value; the field a `facet` or `rows` splits on counts as written. |
+| `unwritten-field` | warning | Another channel, a mark's `filter` entry, a step, or the display's color a mark paints through, naming a field that no `aggregate` or `coverage` step before it writes, so it reads no value; the field a `facet` or `rows` splits on counts as written. |
 | `value-beside-rows` | warning | A mark other than a rect drawn beside one that stacks rows, standing in the first of them. |
 | `two-packings` | warning | Two `pileup` steps packing one plot, whose rows share numbers. |
 | `cross-section-packing` | warning | A `pileup` in the display's `transform` under a `facet`, packing across every section. |

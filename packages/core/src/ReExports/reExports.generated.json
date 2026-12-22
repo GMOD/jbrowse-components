@@ -4401,6 +4401,8 @@
     "@jbrowse/core/util/translateTranscript": {
       "package": "@jbrowse/core",
       "names": [
+        "isTransSpliced",
+        "lacksStartCodon",
         "transcriptCDS",
         "transcriptGeneticCodeId",
         "transcriptTranslExcept",
