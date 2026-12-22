@@ -102,8 +102,8 @@ export function regionAssemblyName(region: SliceRegion) {
 
 /** A circle of one circular sequence, whose end meets its start. */
 export function closesRing(regions: readonly SliceRegion[]) {
-  const [only, ...rest] = regions
-  return !!only && rest.length === 0 && !only.elided && !!only.circular
+  const [only] = regions
+  return !!only && regions.length === 1 && !only.elided && !!only.circular
 }
 
 /**

@@ -56,7 +56,12 @@ test('an elision names how many regions it swallowed', () => {
   const { container } = render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <svg>
-        <Ruler model={makeModel(0)} slice={makeSlice(1, 0.45)} alongArc />
+        <Ruler
+          labelledTicks
+          model={makeModel(0)}
+          slice={makeSlice(1, 0.45)}
+          alongArc
+        />
       </svg>
     </ThemeProvider>,
   )
@@ -83,6 +88,7 @@ describe.each(Object.entries(orientations))('%s labels', (_name, alongArc) => {
         <ThemeProvider theme={createJBrowseTheme()}>
           <svg>
             <Ruler
+              labelledTicks
               model={model}
               slice={makeSlice(radians, 0.45)}
               alongArc={alongArc}
@@ -104,7 +110,12 @@ test('a slice label is centred on its radius by y alone', () => {
   const { container } = render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <svg>
-        <Ruler model={makeModel(0)} slice={makeSlice(1, 0.45)} alongArc />
+        <Ruler
+          labelledTicks
+          model={makeModel(0)}
+          slice={makeSlice(1, 0.45)}
+          alongArc
+        />
       </svg>
     </ThemeProvider>,
   )

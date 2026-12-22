@@ -1,5 +1,5 @@
-import { rulerTicks } from './rulerTicks.ts'
-import { Slice } from './slices.ts'
+import { labelsTicks, rulerTicks } from './rulerTicks.ts'
+import { buildChordAxis, layoutSlices, Slice } from './slices.ts'
 
 const TWO_PI = 2 * Math.PI
 
@@ -53,6 +53,15 @@ test('a chromosome at whole-genome scale labels its ticks in megabases', () => {
   expect(rulerTicks(chr1, 350).flatMap(t => t.label ?? [])).toEqual(['200M'])
 })
 
+test('a circle that labels no ticks still draws them', () => {
+  const slice = wholeCircle(16_569)
+  const ticks = rulerTicks(slice, 300, { labelled: false })
+  expect(ticks.map(t => t.base)).toEqual(
+    rulerTicks(slice, 300).map(t => t.base),
+  )
+  expect(ticks.flatMap(t => t.label ?? [])).toEqual([])
+})
+
 test('a partial region ticks only inside its own bounds', () => {
   const slice = new Slice(
     { bpPerRadian: 1000 },
@@ -85,10 +94,50 @@ test('an elided slice has no ticks', () => {
 })
 
 test('a ring closed on itself labels its first base, and leaves a major tick at its seam unlabelled', () => {
-  const ticks = rulerTicks(wholeCircle(5000), 120, true)
+  const ticks = rulerTicks(wholeCircle(5000), 120, { seam: true })
   expect(ticks[0]).toEqual({ base: 1, radians: 0, label: '1' })
   expect(ticks.filter(t => t.base === 1)).toHaveLength(1)
   const labels = ticks.flatMap(t => (t.label ? [t.label] : []))
   expect(labels[0]).toBe('1')
   expect(ticks.find(t => t.base === 5000)).toMatchObject({ label: undefined })
+})
+
+describe('labelsTicks', () => {
+  function slicesOf(megabases: number[], radiusPx: number) {
+    const totalBp = megabases.reduce((sum, mb) => sum + mb, 0) * 1e6
+    const regions = megabases.map((mb, i) => ({
+      elided: false as const,
+      widthBp: mb * 1e6,
+      start: 0,
+      end: mb * 1e6,
+      refName: `chr${i + 1}`,
+      assemblyName: 'test',
+    }))
+    return layoutSlices(buildChordAxis(regions), {
+      radiansPerBp: TWO_PI / totalBp,
+      gapRadians: 0,
+    }).map(slice => ({ slice, radiusPx }))
+  }
+  const labelled = (megabases: number[], radiusPx: number) =>
+    labelsTicks(
+      slicesOf(megabases, radiusPx).map(s => s.slice),
+      radiusPx,
+    )
+  const human = [
+    249, 242, 198, 190, 182, 171, 159, 145, 138, 134, 135, 133, 114, 107, 102,
+    90, 83, 80, 59, 64, 47, 51, 156, 57,
+  ]
+
+  // a 200 Mb pitch falls on chromosomes 1 and 2 alone
+  test('a whole human genome at the fit labels none', () => {
+    expect(labelled(human, 320)).toBe(false)
+  })
+
+  test('zoomed until most of it holds one, it labels them', () => {
+    expect(labelled(human, 900)).toBe(true)
+  })
+
+  test('a bacterial chromosome keeps its labels beside its plasmids', () => {
+    expect(labelled([4.6, 0.1, 0.1, 0.07], 320)).toBe(true)
+  })
 })

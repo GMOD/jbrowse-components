@@ -30,7 +30,7 @@ import {
   tickMajorPx,
   tickMinorPx,
 } from '../rulerLabels.ts'
-import { rulerTicks } from '../rulerTicks.ts'
+import { labelsTicks, rulerTicks } from '../rulerTicks.ts'
 import { bpToRadians, closesRing } from '../slices.ts'
 
 import type { CircularViewModel } from '../model.ts'
@@ -165,49 +165,52 @@ const RulerTicks = observer(function RulerTicks({
   model,
   slice,
   basePx,
-  seam,
+  labelled,
 }: {
   model: CircularViewModel
   slice: Slice
   basePx: number
-  seam: boolean
+  labelled: boolean
 }) {
   const palette = usePalette()
   const { radiusPx, offsetRadians } = model
   const color = palette.text.secondary
+  const seam = closesRing(model.elidedRegions)
   return (
     <g stroke={color} data-testid="ruler-ticks">
-      {rulerTicks(slice, radiusPx, seam).map(({ base, radians, label }) => {
-        const tipPx = basePx + (label ? tickMajorPx : tickMinorPx)
-        const [x1, y1] = polarToCartesian(basePx, radians)
-        const [x2, y2] = polarToCartesian(tipPx, radians)
-        const labelXY = polarToCartesian(
-          tipPx + tickLabelGapPx + tickFontSizePx / 2,
-          radians,
-        )
-        const { textAnchor, rotation } = labelPlacement(
-          radians,
-          offsetRadians,
-          true,
-        )
-        return (
-          <g key={base}>
-            <line x1={x1} y1={y1} x2={x2} y2={y2} />
-            {label === undefined ? null : (
-              <text
-                y={textBaselineShift('middle', tickFontSizePx)}
-                fontSize={tickFontSizePx}
-                textAnchor={textAnchor}
-                transform={`translate(${labelXY}) rotate(${rotation})`}
-                fill={color}
-                stroke="none"
-              >
-                {label}
-              </text>
-            )}
-          </g>
-        )
-      })}
+      {rulerTicks(slice, radiusPx, { seam, labelled }).map(
+        ({ base, radians, label }) => {
+          const tipPx = basePx + (label ? tickMajorPx : tickMinorPx)
+          const [x1, y1] = polarToCartesian(basePx, radians)
+          const [x2, y2] = polarToCartesian(tipPx, radians)
+          const labelXY = polarToCartesian(
+            tipPx + tickLabelGapPx + tickFontSizePx / 2,
+            radians,
+          )
+          const { textAnchor, rotation } = labelPlacement(
+            radians,
+            offsetRadians,
+            true,
+          )
+          return (
+            <g key={base}>
+              <line x1={x1} y1={y1} x2={x2} y2={y2} />
+              {label === undefined ? null : (
+                <text
+                  y={textBaselineShift('middle', tickFontSizePx)}
+                  fontSize={tickFontSizePx}
+                  textAnchor={textAnchor}
+                  transform={`translate(${labelXY}) rotate(${rotation})`}
+                  fill={color}
+                  stroke="none"
+                >
+                  {label}
+                </text>
+              )}
+            </g>
+          )
+        },
+      )}
     </g>
   )
 })
@@ -216,10 +219,12 @@ export const Ruler = observer(function Ruler({
   model,
   slice,
   alongArc,
+  labelledTicks,
 }: {
   model: CircularViewModel
   slice: Slice
   alongArc: boolean
+  labelledTicks: boolean
 }) {
   const palette = usePalette()
   const { radiusPx, offsetRadians } = model
@@ -265,7 +270,7 @@ export const Ruler = observer(function Ruler({
             model={model}
             slice={slice}
             basePx={outerPx}
-            seam={closesRing(model.elidedRegions)}
+            labelled={labelledTicks}
           />
         </>
       )}
@@ -361,6 +366,7 @@ export const Rulers = observer(function Rulers({
   const { staticSlices, radiusPx } = model
   const fontFamily = useExportFontFamily()
   const alongArc = labelsRunAlongArcs(model, fontFamily)
+  const labelledTicks = labelsTicks(staticSlices, radiusPx)
   const assemblyRadiusPx =
     radiusPx + labelGutterPx(model, fontFamily) + assemblyArcGapPx
   return (
@@ -372,6 +378,7 @@ export const Rulers = observer(function Rulers({
           model={model}
           slice={slice}
           alongArc={alongArc}
+          labelledTicks={labelledTicks}
         />
       ))}
       {assemblyArcs(staticSlices).map(arc => (
