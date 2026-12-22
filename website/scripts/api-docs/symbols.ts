@@ -36,7 +36,7 @@ export function describeSymbol(
     signature: declaresType
       ? typeDeclaration(node)
       : (property?.type ??
-        (symbol && decl && !isProperty
+        (symbol && decl && (!isProperty || ts.isPropertyDeclaration(node))
           ? typeSignature(checker, named, symbol, decl, maxSignature)
           : '')),
     declaresType,

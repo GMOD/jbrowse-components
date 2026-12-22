@@ -109,6 +109,27 @@ test('a model reached only as a property type lends the page no members', () => 
   ])
 })
 
+test('a plain class field shows the type it declares', () => {
+  const nodes = extract(`
+    interface Config { name: string }
+
+    /**
+     * #stateModel Assembly
+     */
+    export class Assembly {
+      /**
+       * #property
+       */
+      readonly configuration: Config
+      constructor(configuration: Config) {
+        this.configuration = configuration
+      }
+    }
+  `)
+  const [model] = Object.values(modelsOf(nodes))
+  expect(model?.members.properties.map(m => m.signature)).toEqual(['Config'])
+})
+
 test('a member a later block redefines is one row, with the override’s text', () => {
   const nodes = extract(`
     /**
