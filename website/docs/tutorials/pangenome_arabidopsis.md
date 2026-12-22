@@ -71,12 +71,12 @@ there, the assembly could be to blame.
 The bottom row is a second assembly of Col-0. It has every gene TAIR10 has, so
 the difference is between accessions and not between assemblies.
 
-To see what the deletion takes, click the genes beside it. It starts 0.5 kb
-before _RPS5_ and runs through all of the gene's coding sequence. It also takes
-the start of AT1G12211, a small gene that overlaps both _RFL1_ and the deletion.
-In its place are about 190 bp of other sequence, which Henk et al. (1999) found
-at the same deletion in the Ler-0 accession and read as the mark of a broken
-chromosome joined end to end.
+The deletion starts 0.5 kb before _RPS5_ and runs through all of the gene's
+coding sequence. It also takes all the coding sequence of AT1G12211, the gray
+gene under _RFL1_ on the other strand, so that gene is missing from the row too.
+In place of the deletion are about 190 bp of other sequence, which Henk et al.
+(1999) found at the same deletion in the Ler-0 accession and read as the mark of
+a broken chromosome joined end to end.
 
 ## Compare the gene with the row's length {#length}
 
@@ -85,7 +85,8 @@ KBS-Mac-74's row is 13.2 kb where TAIR10's is 17.0 kb. Length finds that one,
 and goes wrong in the two rows below it:
 
 - **TueWa1-2** is the longest at 24.7 kb and has _RPS5_. Its extra sequence is
-  inserted into the gene's neighbors and past the end of its coding sequence.
+  in three genes: in _FMO_, inside _RFL1_'s coding sequence, and from the last
+  three codons of _RPS5_ on, which is why those genes are drawn in pieces.
 - **Nyl-7** is 16.8 kb, almost the same as TAIR10, and lacks _RPS5_. It has 3.6
   kb more to the left of _RFL1_, which makes up for the loss.
 
@@ -113,11 +114,12 @@ the deletion's position says that a gene is lost.
 
 A gene can also go undrawn because it has changed. In the 13 accessions without
 _RPS5_, _RFL1_ differs from TAIR10's at 3 to 4 bases in 100, against fewer than
-1 in 200 in the four accessions with _RPS5_ that we compared. Tian et al. (2002)
-found such a divided stretch around the deletion and took it as the mark of two
-old forms kept side by side by selection. A search that asks for 97% identity
-misses _RFL1_ in those 13. The rows here ask for 90%, which finds _RFL1_ in
-every accession and still finds no _RPS5_ in the 13. The script in
+1 in 200 in the 13 that have _RPS5_, with each gap counted once. Tian et al.
+(2002) found such a divided stretch around the deletion and took it as the mark
+of two old forms kept side by side by selection. A search that asks for 97%
+identity misses _RFL1_ in the 13 without _RPS5_. The rows here ask for 90%,
+which finds _RFL1_ in every accession and still finds no _RPS5_ in the 13. The
+script in
 [Draw your own assemblies](/docs/tutorials/pangenome_fly#your-own-assemblies)
 takes the limit as an option:
 

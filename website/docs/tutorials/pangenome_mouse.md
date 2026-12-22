@@ -142,7 +142,9 @@ fold lists the files behind it. To load a graph like it in your own JBrowse, see
 the fly tutorial makes this picture from any set of FASTA files and a
 reference's genes. Where the reference has lost exons, its annotation has lost
 them too, so give the script a full transcript as well. Its header names the
-gene and where the coding sequence starts and ends, here `>Nnt CDS=162-3422`:
+gene and where the coding sequence starts and ends, here `>Nnt CDS=162-3422`.
+Write that header yourself, from the CDS line of the transcript's GenBank
+record:
 
 <!-- from: scripts/build_species_gene_rows.sh -->
 

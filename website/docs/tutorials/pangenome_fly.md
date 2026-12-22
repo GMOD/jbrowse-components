@@ -11,11 +11,12 @@ tutorial_subcategory: Other species
 ---
 
 Two strains with an extra copy of the same gene need not have the same allele.
-In _Drosophila melanogaster_, resistance to nicotine maps to a place with two
-detoxification genes, _Cyp28d1_ and _Cyp28d2_, and Chakraborty et al. (2019)
-found several different duplications there. We line up the assemblies of the
-strains they studied, at `chr2L:5,197,000-5,260,005` of the reference dm6, and
-tell the alleles apart by which genes are repeated and where each repeat ends.
+In _Drosophila melanogaster_, the second largest effect on nicotine resistance
+maps to a place with two detoxification genes, _Cyp28d1_ and _Cyp28d2_ (Marriage
+et al. 2014), and Chakraborty et al. (2019) found several different duplications
+there. We line up the assemblies of the strains they studied, at
+`chr2L:5,197,000-5,260,005` of the reference dm6, and tell the alleles apart by
+which genes are repeated and where each repeat ends.
 
 <Figure caption="Cyp28d1, in red, and Cyp28d2, in blue, on dm6 and five strains. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/fly_rows_cyp28d1.png" />
 
@@ -40,8 +41,8 @@ conda install -c bioconda -c conda-forge samtools minimap2 python
 
 ## The data
 
-The reference is dm6. The strains are founders of the Drosophila Synthetic
-Population Resource (DSPR), which are known as A1 to A7, B1 to B7 and AB8, among
+The reference is dm6. The strains are 13 of the founders of the Drosophila
+Synthetic Population Resource (DSPR), which have names such as A1 and B4, among
 the 29 assemblies of the
 [fly pangenome graph](https://genomes.jbrowse.org/pangenomes/fly/) on
 genomes.jbrowse.org. You don't need the files to follow the page. The last three
@@ -73,12 +74,14 @@ which genes repeat, and what is between the repeats.
 - **A4** has a second _Cyp28d1_ and no second _Cyp28d2_.
 - **B4** has a second _Cyp28d1_ too, but its repeat is longer. The space before
   the second red gene holds the last three quarters of _Cyp28d2_, which is too
-  short to be drawn as a gene.
+  short to be drawn as a gene. Chakraborty et al. call this copy nearly
+  complete, with only part of the first exon missing. In the assembly the whole
+  first exon is missing, with the start codon, and nearly all of the second.
 - **A1** has B4's duplication, and its second _Cyp28d1_ is split in two. A 4.7
   kb transposon sits in the middle of it, so that copy is likely broken.
 - **A2** repeats a longer stretch, 15 kb, with both genes whole. CG7742, the
-  gray gene beside them, repeats as well.
-- **B1** has that stretch three times.
+  gray gene that overlaps the end of _Cyp28d1_, repeats as well.
+- **B1** has that stretch three times, with a 7.5 kb transposon in the second.
 
 A4, B4 and A1 would all be counted as two copies of _Cyp28d1_. The rows show
 that A4's comes from another duplication than B4's, and that A1's second copy is
@@ -103,10 +106,11 @@ measured between two fixed points on either side, 25.0 kb apart in dm6:
 | Both genes, three times                       | 3 and 3                       | 63.0 kb         | B1 (BER1_B1)                           |
 | Second _Cyp28d2_                              | 1 and 2                       | 28.2 kb         | SAM_HiFi                               |
 
-The first six are the alleles Chakraborty et al. describe. SAM_HiFi, a later
-assembly, has a seventh that none of their strains has. A strain's name does not
-tell you its allele: A1 is a Canton-S stock, and CantonS_Yunnan, another one,
-has A2's allele.
+Chakraborty et al. describe these first six and one more: A7 has single copies
+with a 185 bp transposon in an intron of _Cyp28d2_, which a count of genes does
+not show. SAM_HiFi, a later assembly, has an allele that none of their strains
+has. A strain's name does not tell you its allele: A1 is a Canton-S stock, and
+CantonS_Yunnan, another one, has A2's allele.
 
 The differences matter to the fly. In the paper, A2 and B4 resist nicotine best
 and have the highest expression of _Cyp28d1_, with A4 next in resistance. A1 has
@@ -123,10 +127,9 @@ read as insertions, which they are.
 
 Do not count genes on the graph at a repeat like this one. It writes the repeats
 of A1, A4 and B4 as a piece of dm6, with all or part of _Cyp28d2_, replaced by
-something longer, so they look as if they had lost a gene they have. The page
-leaves out strains it knows to be written this way. At a single insertion, such
-as the transposons in the page's _garnet_, _forked_ and _white_ examples, the
-graph and the assemblies read alike.
+something longer, so they look as if they had lost a gene they have. At a single
+insertion, such as the transposons in the page's _garnet_, _forked_ and _white_
+examples, the graph and the assemblies read alike.
 
 The page's **Open in JBrowse** button opens the graph, and its **Files** fold
 lists the files behind it. To load a graph like it in your own JBrowse, see
@@ -176,8 +179,9 @@ file...** and pick `cyp28d1/config.json`.
 
 - **To check many assemblies**, add `--list`, which prints the genes of each and
   draws nothing. A note names any assembly with a gap in the region.
-- **If an end is "in it 2 times"**, it lies in a repeat. Start or stop the
-  region further out.
+- **If an end is "in it 2 times", or a note says a copy is outside a row**, the
+  end of your region lies in a repeat. Start or stop the region further out, or
+  the count is too low.
 - **If a gene you expect is missing**, lower `--identity` from 0.9, or give the
   gene's transcript with `--transcripts`, as for the
   [mouse gene _Nnt_](/docs/tutorials/pangenome_mouse), whose reference copy has

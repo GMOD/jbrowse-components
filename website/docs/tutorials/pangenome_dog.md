@@ -44,11 +44,11 @@ haplotypes assembled. The reference is canFam4, a German Shepherd. You don't
 need the files to follow the page, and the build script reads the stretch it
 needs of each from GenBank.
 
-| What it is                                        | File                                                                                           |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| The assemblies and their GenBank accessions       | [dog-canfam4-mc.README.txt](https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.README.txt) |
-| The genes NCBI annotates on canFam4               | [ncbiRefSeq.gff.gz](https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz)                        |
-| The _FGF4_ transcript, for the copies of its mRNA | [XM_038562502.1](https://www.ncbi.nlm.nih.gov/nuccore/XM_038562502.1)                          |
+| What it is                                        | File                                                                                                                                                                                                                   |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The assemblies and their GenBank accessions       | [README.txt](https://jbrowse.org/demos/dog_pangenome/README.txt), with the Great Dane (GCA_005444595.1) and a newer Alfie from the [graph's README](https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.README.txt) |
+| The genes NCBI annotates on canFam4               | [ncbiRefSeq.gff.gz](https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz)                                                                                                                                                |
+| The _FGF4_ transcript, for the copies of its mRNA | [XM_038562502.1](https://www.ncbi.nlm.nih.gov/nuccore/XM_038562502.1)                                                                                                                                                  |
 
 ## Count the AMY2B genes in each row {#count}
 
@@ -66,7 +66,7 @@ start at the same place and share one scale.
 Count the red genes for the copy number: one in canFam4 and the wolf, two in the
 Basenji, three in the beagle and six on this haplotype of Alfie, a Labrador.
 Each copy comes with the sequence around it, 14.9 kb in all. The aligner pairs
-one copy with one copy and leaves the rest in a white gap, which are not
+one copy with one copy and leaves the others in a white gap. Those are not
 necessarily the ones that were added.
 
 A dog has two of chromosome 6, so its copy number is the sum of two haplotypes.
@@ -78,17 +78,18 @@ With one repeat of 14.9 kb per copy, the length of a row should give the same
 count. Between two fixed points either side of the gene, canFam4 measures 55.0
 kb, and most rows do agree:
 
-| Haplotypes                                                                   | Length           | Copies by length | _AMY2B_ genes found |
-| ---------------------------------------------------------------------------- | ---------------- | ---------------- | ------------------- |
-| canFam4, boxer, two Bernese, husky, two dingoes, two Mexican wolf haplotypes | 54.1 to 55.3 kb  | 1                | 1                   |
-| Two Greenland wolf haplotypes                                                | 60.5 kb          | 1.4              | 1                   |
-| Great Dane                                                                   | 53.2 kb          | 0.9              | none                |
-| Basenji                                                                      | 69.8 kb          | 2                | 2                   |
-| Beagle, whippet, Shiba Inu, New Guinea singing dog (both), cattle dog (one)  | 84.7 to 84.9 kb  | 3                | 3                   |
-| Cairn terrier, retriever Yella                                               | 90.1 and 86.5 kb | 3.4 and 3.1      | 3                   |
-| Labrador Alfie (one), Labrador ROS_Cfam_1.0                                  | 99.6 and 99.8 kb | 4                | 4                   |
-| Mixed breed                                                                  | 124.9 kb         | 5.7              | 5                   |
-| Labrador Alfie (the other)                                                   | 129.2 kb         | 6                | 6                   |
+| Haplotypes                                                                   | Length           | Copies by length     | _AMY2B_ genes found |
+| ---------------------------------------------------------------------------- | ---------------- | -------------------- | ------------------- |
+| canFam4, boxer, one Bernese, husky, two dingoes, two Mexican wolf haplotypes | 54.1 to 55.3 kb  | 1                    | 1                   |
+| The other Bernese                                                            | 55.1 kb          | 1 or more            | 1 or more           |
+| Two Greenland wolf haplotypes                                                | 60.5 kb          | 1.4                  | 1                   |
+| Great Dane                                                                   | 53.2 kb          | not known            | not known           |
+| Basenji                                                                      | 69.8 kb          | 2                    | 2                   |
+| Beagle, whippet, Shiba Inu, New Guinea singing dog (both), cattle dog (one)  | 84.7 to 84.9 kb  | 3                    | 3                   |
+| Cairn terrier, retriever Yella                                               | 90.1 and 86.5 kb | 3.4 and 3.1, or more | 3 or more           |
+| Labrador Alfie (one), Labrador ROS_Cfam_1.0                                  | 99.6 and 99.8 kb | 4                    | 4                   |
+| Mixed breed                                                                  | 124.9 kb         | 5.7 or more          | 5 or more           |
+| Labrador Alfie (the other)                                                   | 129.2 kb         | 6                    | 6                   |
 
 The cattle dog's other haplotype is left out, because its three copies are in
 two places about 1 Mb apart. Three of the rows show why the genes, and not the
@@ -117,15 +118,18 @@ python3 assembly_gene_rows.py --list chr6:47,355,000-47,410,000 dog1.fa dog2.fa 
 
 ## Ask whether the assembly holds every copy {#collapsed}
 
-An assembler can merge copies this alike, or stop among them. Three rows of the
-table have a gap just past their last _AMY2B_, the Cairn terrier, Yella and the
-mixed breed, so their counts are the fewest the haplotype can have.
+An assembler can merge copies this alike, or stop among them. Besides the Great
+Dane, four haplotypes in the table have a gap in the repeat: the Cairn terrier,
+Yella and the mixed breed just past their last _AMY2B_, and one Bernese where
+the repeat starts. Their counts are the fewest the haplotype can have.
 
-A row with no gap can be short as well. The boxer in the table is Tasha, and her
-assembly has one _AMY2B_ on chromosome 6. The authors of that assembly counted
-12 copies in her genome from the depth of her reads, spread over three versions
-of the locus (Jagannathan et al. 2021). The Basenji, China, has two copies in
-her assembly and about six by depth (Edwards et al. 2021).
+A row with no gap can also be short. The Basenji, China, has two copies in her
+assembly, but each has almost three times the read depth of single-copy
+sequence, about six copies in all (Edwards et al. 2021). A row also shows one
+haplotype only. Tasha, the boxer, has one _AMY2B_ in her assembly and 12 in her
+genome by read depth, spread over three versions of the locus. At least one of
+the three has a single copy, so her row may be right for that one (Jagannathan
+et al. 2021).
 
 Known copy numbers for a breed are a check too. German Shepherds had 15.8 copies
 per dog on average, by digital PCR (Arendt et al. 2014), and canFam4, a German
@@ -167,9 +171,10 @@ haplotypes as a pangenome graph, and its examples include these three loci. It
 groups haplotypes by how their sequence differs from canFam4, not by gene. At
 [_AMY2B_](https://genomes.jbrowse.org/pangenomes/dog/?region=chr6%3A47%2C370%2C000-47%2C402%2C000)
 a graph can write extra copies as an insertion, or as part of the gene replaced
-by something longer, which looks like a loss. The page leaves out haplotypes it
-knows to be written that way, so take copy numbers from the rows here. A single
-insertion, such as either _FGF4_ copy, reads the same in both.
+by something longer, which looks like a loss. The page draws such haplotypes as
+they are written, and the Great Dane's gap as a replacement, so take copy
+numbers from the rows here. A single insertion, such as either _FGF4_ copy,
+reads the same in both.
 
 The page's **Open in JBrowse** button opens the graph, and its **Files** fold
 lists the files behind it. To load a graph like it in your own JBrowse, see
