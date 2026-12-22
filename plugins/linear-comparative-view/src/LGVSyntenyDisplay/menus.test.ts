@@ -50,12 +50,16 @@ test('chain mode drops the dimensions the worker would degrade', () => {
   ).toEqual(['None', 'Mate assembly', 'Hide self-alignment lane'])
 })
 
-test('a stored per-read dimension falls back to None in chain mode', () => {
+test('a stored per-read dimension stays checked and disabled in chain mode', () => {
   expect(
-    items(makeModel('mapq', false, 'chain'))
-      .filter(i => i.checked)
-      .map(i => i.label),
-  ).toEqual(['None'])
+    items(makeModel('mapq', false, 'chain')).filter(i => i.checked),
+  ).toMatchObject([
+    {
+      label: 'Mapping quality',
+      disabled: true,
+      disabledHelpText: expect.stringContaining('unit: "chain"'),
+    },
+  ])
 })
 
 test('ungrouped checks None', () => {

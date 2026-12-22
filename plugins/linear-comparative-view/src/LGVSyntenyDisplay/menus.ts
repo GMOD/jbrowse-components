@@ -42,6 +42,8 @@ export function getSyntenyGroupByMenuItem(model: GroupByModel) {
     current: model.facet?.field,
     options: GROUP_OPTIONS,
     unit: model.unit,
+    unavailableHelpText:
+      'Reads of one pair can differ in this. This track\'s config draws each pair as one unit (unit: "chain"), so it cannot group by it',
     onSelect: field => {
       model.facetByField(field)
     },
