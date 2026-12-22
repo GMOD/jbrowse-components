@@ -32,7 +32,8 @@ const errors = [
   ...[...listed]
     .filter(page => !bare.has(page))
     .map(
-      page => `${page}: opens on its result or is gone; drop it from ${listName}`,
+      page =>
+        `${page}: opens on its result or is gone; drop it from ${listName}`,
     ),
 ]
 reportProblems(

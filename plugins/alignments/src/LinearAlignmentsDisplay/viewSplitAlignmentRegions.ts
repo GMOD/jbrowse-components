@@ -1,32 +1,16 @@
 import {
   clampToListedContig,
-  gatherOverlaps,
   getSession,
   notEmpty,
   pluralize,
 } from '@jbrowse/core/util'
+import { gatherOverlapsInOrder } from '@jbrowse/sv-core'
 
 import { showLinkedRegionsWithUndo } from './showLinkedRegions.ts'
 
 import type { AlignedSegment } from '../shared/splitAlignment.ts'
 import type { UnitDisplay } from './showLinkedRegions.ts'
-import type { Region } from '@jbrowse/core/util'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
-
-function windowsInReadOrder(regions: Region[]) {
-  return gatherOverlaps(regions, 0)
-    .map(window => ({
-      window,
-      firstVisit: regions.findIndex(
-        r =>
-          r.refName === window.refName &&
-          r.start >= window.start &&
-          r.end <= window.end,
-      ),
-    }))
-    .sort((a, b) => a.firstVisit - b.firstVisit)
-    .map(({ window }) => window)
-}
 
 /**
  * Replace the view's displayed regions with one window per segment of a split
@@ -76,7 +60,7 @@ export function viewSplitAlignmentRegionsInCurrentView({
   const dropped = loci.filter(locus => locus.region === undefined)
   const pastEnd = dropped.filter(locus => locus.onAssembly)
   const unlisted = dropped.filter(locus => !locus.onAssembly)
-  const windows = windowsInReadOrder(regions)
+  const windows = gatherOverlapsInOrder(regions)
   const shown = `Showing ${windows.length} aligned ${pluralize(windows.length, 'segment')} of this read`
   const leftOut = [
     pastEnd.length

@@ -2,6 +2,7 @@ import { lazy } from 'react'
 
 import type { SvEvent } from './eventStops.ts'
 import type { PanelStop } from './navToMultiLevelBreak.ts'
+import type { Callset } from './navToSingleLevelBreak.ts'
 import type { BreakpointSplitViewHost } from './util.ts'
 import type { FindJunctionsNear } from './walkBreakendChain.ts'
 import type { Feature } from '@jbrowse/core/util'
@@ -20,6 +21,7 @@ export function launchBreakpointSplitView({
   findJunctionsNear,
   event,
   defaultTrackIds,
+  callset,
   stops,
 }: {
   session: BreakpointSplitViewHost
@@ -40,10 +42,12 @@ export function launchBreakpointSplitView({
   event?: SvEvent
   /** Tracks every panel opens when there is no `view` to copy from. */
   defaultTrackIds?: string[]
+  /** The callset the record came from, which a single row draws as links. */
+  callset?: Callset
   /**
    * The loci to open, a panel each in this order, from a launcher that already
    * holds the whole shape: a split read's own segments. The dialog then offers
-   * no chain to follow and, past two stops, no single row.
+   * no chain to follow.
    */
   stops?: PanelStop[]
 }) {
@@ -59,6 +63,7 @@ export function launchBreakpointSplitView({
       findJunctionsNear,
       event,
       defaultTrackIds,
+      callset,
       stops,
     },
   ])

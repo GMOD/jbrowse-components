@@ -1,7 +1,7 @@
 import { stripTrackIds } from '@jbrowse/core/util'
 import { transaction } from 'mobx'
 
-import { awaitSplitViewSettled, openOrReuseSplitView } from './openSplitView.ts'
+import { awaitLaunchSettled, openOrReuseSplitView } from './openSplitView.ts'
 import {
   breakpointBpPerPx,
   getBreakendAssemblyRegions,
@@ -18,6 +18,7 @@ import type {
   AbstractViewContainer,
   AssemblyHost,
   Feature,
+  Region,
 } from '@jbrowse/core/util'
 import type { TrackSnapshot } from '@jbrowse/core/util/tracks'
 
@@ -33,6 +34,88 @@ export interface PanelStop {
    * as the one before it.
    */
   flip?: boolean
+  /**
+   * Which way the sequence this stop keeps runs from it: 1 right, -1 left, 0
+   * unknown. Read off the first stop alone, by the one-row launch, which turns
+   * the whole route so it reads left to right; stacked panels start forward.
+   */
+  keeps?: number
+}
+
+/** A stop placed on its contig, and whether its window reads backwards. */
+export interface PlacedStop {
+  pos: number
+  region: Region
+  turned: boolean
+}
+
+/**
+ * The loci a launch opens, on the assembly's own contigs: the given stops, or
+ * the record's own two ends. Stops arrive in their file's spelling, and one on
+ * a contig the assembly lacks gets no place but still passes its turn on. Each
+ * stop's turn composes with the one before it, so a third is judged against the
+ * second, not the first.
+ */
+export async function placeStops({
+  feature,
+  session,
+  assemblyName,
+  stops,
+  startTurned = () => false,
+}: {
+  feature: Feature
+  session: AssemblyHost
+  assemblyName: string
+  stops?: PanelStop[]
+  /** whether the first stop itself is turned */
+  startTurned?: (first: PanelStop) => boolean
+}): Promise<PlacedStop[]> {
+  const { assembly, route } =
+    stops !== undefined && stops.length > 0
+      ? {
+          assembly: await loadAssemblyRegions({ session, assemblyName }),
+          route: stops,
+        }
+      : await getBreakendAssemblyRegions({
+          feature,
+          session,
+          assemblyName,
+        }).then(({ assembly, coverage }) => {
+          const ends = junctionEnds(feature)
+          return {
+            assembly,
+            route: [
+              {
+                refName: coverage.refName,
+                pos: coverage.pos,
+                keeps: ends?.own.keeps,
+              },
+              {
+                refName: coverage.mateRefName,
+                pos: coverage.matePos,
+                flip:
+                  ends && junctionFlipsPanel(ends.own.keeps, ends.mate.keeps),
+              },
+            ] satisfies PanelStop[],
+          }
+        })
+  const canonical = toCanonicalRefName(assembly)
+  let turned = startTurned(route[0]!)
+  const placed = route.flatMap(stop => {
+    if (stop.flip === true) {
+      turned = !turned
+    }
+    const region = assembly.getRegionForRefName(canonical(stop.refName))
+    return region
+      ? [{ region, pos: lastBaseAtMost(stop.pos, region), turned }]
+      : []
+  })
+  if (placed.length === 0) {
+    throw new Error(
+      `regions ${[...new Set(route.map(s => s.refName))].join(', ')} not found in assembly ${assemblyName}`,
+    )
+  }
+  return placed
 }
 
 /**
@@ -74,9 +157,11 @@ export function mergeStopsWithin(
     }
   }
   const oriented = stops.some(s => s.flip !== undefined)
+  const keeps = stops[0]?.keeps
   return kept.map((k, i) => ({
     refName: k.refName,
     pos: Math.round((k.min + k.max) / 2),
+    ...(i === 0 && keeps !== undefined && { keeps }),
     // each panel is judged against the one before it in the merged list
     ...(oriented && i > 0 && { flip: k.turned !== kept[i - 1]!.turned }),
   }))
@@ -118,53 +203,7 @@ export async function navToMultiLevelBreak({
    */
   stops?: PanelStop[]
 }) {
-  const { assembly, chain } =
-    stops !== undefined && stops.length > 0
-      ? {
-          assembly: await loadAssemblyRegions({ session, assemblyName }),
-          chain: stops,
-        }
-      : await getBreakendAssemblyRegions({
-          feature,
-          session,
-          assemblyName,
-        }).then(({ assembly, coverage }) => {
-          const ends = junctionEnds(feature)
-          return {
-            assembly,
-            chain: [
-              { refName: coverage.refName, pos: coverage.pos },
-              {
-                refName: coverage.mateRefName,
-                pos: coverage.matePos,
-                flip:
-                  ends && junctionFlipsPanel(ends.own.keeps, ends.mate.keeps),
-              },
-            ],
-          }
-        })
-  // Stops arrive in their file's spelling; one on a contig the assembly lacks
-  // gets no panel.
-  const canonical = toCanonicalRefName(assembly)
-  // Each stop's turn composes with the one before it, so a third panel is
-  // judged against the second, not the first; the first stays forward. A stop
-  // with no panel still passes its turn on.
-  let turned = false
-  const panels = chain.flatMap(stop => {
-    if (stop.flip === true) {
-      turned = !turned
-    }
-    const refName = canonical(stop.refName)
-    const region = assembly.getRegionForRefName(refName)
-    return region
-      ? [{ refName, region, pos: lastBaseAtMost(stop.pos, region), turned }]
-      : []
-  })
-  if (panels.length === 0) {
-    throw new Error(
-      `regions ${[...new Set(chain.map(s => s.refName))].join(', ')} not found in assembly ${assemblyName}`,
-    )
-  }
+  const panels = await placeStops({ feature, session, assemblyName, stops })
 
   const { view, reused } = await openOrReuseSplitView({
     session,
@@ -191,7 +230,7 @@ export async function navToMultiLevelBreak({
   }
   // Contig and window in one transaction: a panel left at whole-contig zoom
   // between them fetches the whole contig.
-  await awaitSplitViewSettled(view)
+  await awaitLaunchSettled(view)
   const bpPerPx = breakpointBpPerPx(windowSize, view.views[0]!.width)
   for (const [idx, panel] of panels.entries()) {
     const lgv = view.views[idx]!
@@ -204,7 +243,7 @@ export async function navToMultiLevelBreak({
       )
       lgv.setDisplayedRegions(panel.turned ? halves.reverse() : halves)
       lgv.zoomTo(bpPerPx)
-      lgv.centerAt(panel.pos, panel.refName)
+      lgv.centerAt(panel.pos, panel.region.refName)
     })
   }
 }

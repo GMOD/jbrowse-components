@@ -58,7 +58,11 @@ export function splitReadLaunch(
         isSplit: true,
       })
       return [
-        { refName: s1.refName, pos: bp1 },
+        {
+          refName: s1.refName,
+          pos: bp1,
+          keeps: readTrailingBodyDir(s1.strand),
+        },
         {
           refName: s2.refName,
           pos: bp2,
@@ -100,7 +104,7 @@ export function junctionLaunch(junction: Omit<MergedJunction, 'key'>) {
       mate: breakend(endRefName, end, endFoot),
     }),
     stops: [
-      { refName, pos: start },
+      { refName, pos: start, keeps: startFoot },
       {
         refName: endRefName,
         pos: end,

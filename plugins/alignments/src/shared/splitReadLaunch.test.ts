@@ -26,7 +26,7 @@ test("a launch frames the first junction and stops on each junction's ends", () 
   // the edge the read leaves chr22 by, and the edge it enters the reverse
   // chr9 segment by, which is that segment's high end
   expect(stops).toEqual([
-    { refName: 'chr22', pos: 10_500 },
+    { refName: 'chr22', pos: 10_500, keeps: -1 },
     { refName: 'chr9', pos: 20_300, flip: true },
   ])
 })
@@ -110,7 +110,7 @@ describe('a junction arc as a launch', () => {
       },
     })
     expect(stops).toEqual([
-      { refName: 'chr1', pos: 2000 },
+      { refName: 'chr1', pos: 2000, keeps: startKeeps },
       { refName: 'chr1', pos: 50_000, flip },
     ])
   })

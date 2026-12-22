@@ -23,11 +23,11 @@ import {
   navToMultiLevelBreak,
 } from './navToMultiLevelBreak.ts'
 import { navToSingleLevelBreak } from './navToSingleLevelBreak.ts'
-import { junctionEnds } from './util.ts'
 import { junctionFromFeature, walkBreakendChain } from './walkBreakendChain.ts'
 
 import type { SvEvent } from './eventStops.ts'
 import type { PanelStop } from './navToMultiLevelBreak.ts'
+import type { Callset } from './navToSingleLevelBreak.ts'
 import type { BreakpointSplitViewHost } from './util.ts'
 import type { FindJunctionsNear } from './walkBreakendChain.ts'
 import type { Feature } from '@jbrowse/core/util'
@@ -54,6 +54,10 @@ function stackedViews(count: number) {
   return `${count} stacked linear genome view${count === 1 ? '' : 's'}`
 }
 
+function lociInOneView(count: number) {
+  return `one linear genome view with ${count} loci side by side`
+}
+
 const BreakpointSplitViewChoiceDialog = observer(
   function BreakpointSplitViewChoiceDialog({
     session,
@@ -65,6 +69,7 @@ const BreakpointSplitViewChoiceDialog = observer(
     findJunctionsNear,
     event,
     defaultTrackIds,
+    callset,
     stops,
   }: {
     session: BreakpointSplitViewHost
@@ -76,6 +81,7 @@ const BreakpointSplitViewChoiceDialog = observer(
     findJunctionsNear?: FindJunctionsNear
     event?: SvEvent
     defaultTrackIds?: string[]
+    callset?: Callset
     stops?: PanelStop[]
   }) {
     // Shape and options share one screen, so the chosen shape stays visible.
@@ -83,6 +89,11 @@ const BreakpointSplitViewChoiceDialog = observer(
     const [copyTracks, setCopyTracks] = useState(true)
     const [mirror, setMirror] = useState(true)
     const [focusOnBreakends, setFocusOnBreakends] = useState(true)
+    // remembered, so a reader who declines it is not asked on every launch
+    const [linkedReads, setLinkedReads] = useLocalStorage(
+      'breakpointLinkReads',
+      true,
+    )
     // On by default: on an isolated junction the walk adds nothing.
     const [followChain, setFollowChain] = useState(true)
     const [openEvent, setOpenEvent] = useState(true)
@@ -92,8 +103,7 @@ const BreakpointSplitViewChoiceDialog = observer(
     )
 
     const windowSizeNum = Math.max(0, Number(windowSize) || 0)
-    // Given stops leave nothing to infer; past two panels, or short of two
-    // placed ends, there is no single row to lay them on.
+    // Given stops leave nothing to infer, and one locus is no row of them.
     const assembly = session.assemblyManager.get(assemblyName)
     const isPlaced = ({ refName }: { refName: string }) =>
       !assembly?.regions ||
@@ -105,17 +115,8 @@ const BreakpointSplitViewChoiceDialog = observer(
         : undefined
     const panels = placed && mergeStopsWithin(placed, windowSizeNum)
     const given = placed !== undefined && panels !== undefined
-    const ends = given ? junctionEnds(feature) : undefined
-    const offersSingle =
-      !given ||
-      (panels.length <= 2 &&
-        placed.length >= 2 &&
-        ends !== undefined &&
-        isPlaced(ends.own) &&
-        isPlaced(ends.mate))
+    const offersSingle = !given || panels.length >= 2
     const isSplitLevel = viewType === 'split' || !offersSingle
-    // Events and chains are stacked-only: a single row frames the record's own
-    // pair.
     const eventChain = (e: SvEvent, regions: { refName: string }[] = []) =>
       eventStops(
         e.junctions,
@@ -126,10 +127,8 @@ const BreakpointSplitViewChoiceDialog = observer(
       !given && event !== undefined && openEvent
         ? eventChain(event, assembly?.regions).filter(isPlaced)
         : undefined
-    const opensEvent = eventPanels !== undefined && isSplitLevel
     const offersChain =
       !given && findJunctionsNear !== undefined && eventPanels === undefined
-    const canFollowChain = offersChain && isSplitLevel
 
     const handleLaunch = () => {
       // `undefined`, not `[]`, with no view to copy from: `[]` is the reader's
@@ -139,25 +138,23 @@ const BreakpointSplitViewChoiceDialog = observer(
           ? getSnapshot(view.tracks)
           : []
         : undefined
-      const suffixedId = (suffix: string) =>
-        stableViewId === undefined ? undefined : `${stableViewId}_${suffix}`
       void (async () => {
         try {
           const assembly =
             await session.assemblyManager.requireAssembly(assemblyName)
           const start =
-            canFollowChain && followChain
+            offersChain && followChain
               ? junctionFromFeature(feature, assembly)
               : undefined
           const chain =
-            opensEvent && event
+            eventPanels !== undefined && event
               ? eventChain(event, assembly.regions)
               : start && findJunctionsNear
                 ? await walkBreakendChain({ start, findJunctionsNear })
                 : stops && mergeStopsWithin(stops, windowSizeNum)
           await (isSplitLevel
             ? navToMultiLevelBreak({
-                stableViewId: suffixedId('multilevel'),
+                stableViewId,
                 session,
                 tracks,
                 defaultTrackIds,
@@ -172,10 +169,13 @@ const BreakpointSplitViewChoiceDialog = observer(
                 assemblyName,
                 focusOnBreakends,
                 session,
-                stableViewId: suffixedId('singlelevel'),
+                stableViewId,
                 tracks,
                 defaultTrackIds,
                 windowSize: windowSizeNum,
+                stops: chain,
+                callset,
+                linkedReads,
               }))
         } catch (e) {
           console.error(e)
@@ -223,7 +223,15 @@ const BreakpointSplitViewChoiceDialog = observer(
                 </ListItemIcon>
                 <ListItemText
                   primary="Single level (single row)"
-                  secondary="Opens one linear genome view spanning both breakends"
+                  secondary={
+                    given
+                      ? `Opens ${lociInOneView(panels.length)}`
+                      : event && eventPanels
+                        ? `Opens ${lociInOneView(eventPanels.length)}, the loci of ${event.label}`
+                        : offersChain && followChain
+                          ? 'Opens one linear genome view with the loci along the chain side by side'
+                          : 'Opens one linear genome view with both breakends side by side'
+                  }
                 />
               </ListItemButton>
             ) : null}
@@ -239,7 +247,7 @@ const BreakpointSplitViewChoiceDialog = observer(
               />
             ) : null}
 
-            {event && !given && isSplitLevel ? (
+            {event && !given ? (
               <>
                 <LabeledCheckbox
                   checked={openEvent}
@@ -255,7 +263,7 @@ const BreakpointSplitViewChoiceDialog = observer(
               </>
             ) : null}
 
-            {canFollowChain ? (
+            {offersChain ? (
               <>
                 <LabeledCheckbox
                   checked={followChain}
@@ -283,13 +291,26 @@ const BreakpointSplitViewChoiceDialog = observer(
                 />
               ) : null
             ) : (
-              <LabeledCheckbox
-                checked={focusOnBreakends}
-                label="Focus on breakends"
-                onChange={val => {
-                  setFocusOnBreakends(val)
-                }}
-              />
+              <>
+                <LabeledCheckbox
+                  checked={focusOnBreakends}
+                  label="Focus on breakends"
+                  onChange={val => {
+                    setFocusOnBreakends(val)
+                  }}
+                />
+                <LabeledCheckbox
+                  checked={linkedReads}
+                  label="Link each read's pieces and mates"
+                  onChange={val => {
+                    setLinkedReads(val)
+                  }}
+                />
+                <FormHelperText>
+                  Turns on View as pairs for these reads wherever their track is
+                  open.
+                </FormHelperText>
+              </>
             )}
           </FormGroup>
 

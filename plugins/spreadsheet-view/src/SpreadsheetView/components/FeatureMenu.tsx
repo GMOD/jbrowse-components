@@ -15,6 +15,7 @@ import { locationLinkClick } from '../util.ts'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 import type {
   BreakpointSplitViewHost,
+  Callset,
   FindJunctionsNear,
   SvEvent,
 } from '@jbrowse/sv-core'
@@ -28,6 +29,7 @@ const FeatureMenu = observer(function FeatureMenu({
   spreadsheetViewId,
   feature,
   trackIds,
+  callset,
   findJunctionsNear,
   svEventFor,
 }: {
@@ -37,6 +39,8 @@ const FeatureMenu = observer(function FeatureMenu({
   feature: SimpleFeatureSerialized
   /** the sheet's `drilldownTrackIds`; both launches open them */
   trackIds: string[]
+  /** the track the sheet's rows were read from, where it is one */
+  callset?: Callset
   /** the sheet's read of the callset; chain walking is offered only with it */
   findJunctionsNear?: FindJunctionsNear
   svEventFor: (feature: SimpleFeatureSerialized) => SvEvent | undefined
@@ -79,6 +83,7 @@ const FeatureMenu = observer(function FeatureMenu({
                       assemblyName,
                     ),
                     defaultTrackIds: trackIds,
+                    callset,
                     findJunctionsNear,
                     event: svEventFor(feature),
                   })

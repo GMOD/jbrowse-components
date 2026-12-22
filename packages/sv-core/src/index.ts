@@ -37,11 +37,9 @@ export type {
   Region,
   ViewWithAssemblyNames,
 } from './util.ts'
-export {
-  navToSingleLevelBreak,
-  singleLevelEncompassingSnapshotFromBreakendFeature,
-  singleLevelFocusedSnapshotFromBreakendFeature,
-} from './navToSingleLevelBreak.ts'
+export { gatherOverlapsInOrder } from './gatherOverlapsInOrder.ts'
+export { navToSingleLevelBreak } from './navToSingleLevelBreak.ts'
+export type { Callset } from './navToSingleLevelBreak.ts'
 export { navToMultiLevelBreak } from './navToMultiLevelBreak.ts'
 export type { PanelStop } from './navToMultiLevelBreak.ts'
 export { openOrReuseSplitView } from './openSplitView.ts'

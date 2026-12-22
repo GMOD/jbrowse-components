@@ -19,7 +19,7 @@ import type PluginManager from '@jbrowse/core/PluginManager'
 import type { ViewTypeRegistry } from '@jbrowse/core/PluginManager'
 import type { Feature } from '@jbrowse/core/util'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
-import type { FindJunctionsNear, SvEvent } from '@jbrowse/sv-core'
+import type { Callset, FindJunctionsNear, SvEvent } from '@jbrowse/sv-core'
 
 // the chord display passes itself as `track`
 function defaultOnChordClick(
@@ -40,6 +40,7 @@ function defaultOnChordClick(
         spreadsheetView?: {
           id: string
           drilldownTrackIds: string[]
+          callset?: Callset
           spreadsheet?: {
             findJunctionsNear: () => FindJunctionsNear
             svEventFor: (feature: { uniqueId: string }) => SvEvent | undefined
@@ -62,6 +63,7 @@ function defaultOnChordClick(
           : makeFindJunctionsNear(chordDisplay, assemblyName),
         event: sheet?.svEventFor({ uniqueId: unwrapFeature(feature).id() }),
         defaultTrackIds: inspector?.drilldownTrackIds,
+        callset: inspector?.callset,
         // shared with the sheet's row menu, so the two don't stack views
         stableViewId: inspector
           ? breakpointSplitViewId(inspector.id, assemblyName)

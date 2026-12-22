@@ -38,6 +38,8 @@ export interface ChainStop {
   pos: number
   /** see `PanelStop`; set on every stop but the first */
   flip?: boolean
+  /** see `PanelStop`; the first stop's is the one read */
+  keeps?: number
   /** id of the junction crossed to arrive here; undefined for the first stop */
   viaId?: string
 }
@@ -302,7 +304,7 @@ export async function walkBreakendChain({
   maxStops?: number
 }): Promise<ChainStop[]> {
   const stops: ChainStop[] = [
-    { refName: start.refName, pos: start.pos },
+    { refName: start.refName, pos: start.pos, keeps: start.keeps },
     {
       refName: start.mateRefName,
       pos: start.matePos,
@@ -335,7 +337,7 @@ export async function walkBreakendChain({
         // the new head is left of `stop`, so it leaves and `stop` is entered
         stop.viaId = hop.junction.id
         stop.flip = junctionFlipsPanel(hop.enters.keeps, hop.leaves.keeps)
-        stops.unshift({ ...hop.next })
+        stops.unshift({ ...hop.next, keeps: hop.enters.keeps })
       } else {
         stops.push({
           ...hop.next,

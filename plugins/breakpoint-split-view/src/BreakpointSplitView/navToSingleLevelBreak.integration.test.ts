@@ -1,14 +1,13 @@
+import { getConf } from '@jbrowse/core/configuration'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
-import {
-  navToMultiLevelBreak,
-  navToSingleLevelBreak,
-  singleLevelFocusedSnapshotFromBreakendFeature,
-} from '@jbrowse/sv-core'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { navToMultiLevelBreak, navToSingleLevelBreak } from '@jbrowse/sv-core'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { autorun, when } from 'mobx'
 
 import type { BreakpointViewModel } from './model.ts'
+import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
@@ -53,7 +52,7 @@ async function withWidth<T>(
 ) {
   const dispose = autorun(() => {
     for (const v of session.views) {
-      if (v.type === 'BreakpointSplitView') {
+      if (v.type === 'BreakpointSplitView' || v.type === 'LinearGenomeView') {
         ;(v as unknown as BreakpointViewModel).setWidth(800)
       }
     }
@@ -85,7 +84,20 @@ async function launch(
   args: Parameters<typeof navToSingleLevelBreak>[0],
 ) {
   await withWidth(session, () => navToSingleLevelBreak(args))
-  return (splitViews(session)[0] as unknown as BreakpointViewModel).views[0]!
+  return rows(session)[0]!
+}
+
+function focusedRow(
+  args: Omit<Parameters<typeof navToSingleLevelBreak>[0], 'session'>,
+) {
+  const session = setup()
+  return launch(session, { ...args, session, focusOnBreakends: true })
+}
+
+function rows(session: ReturnType<typeof createTestSession>) {
+  return session.views.filter(
+    v => v.type === 'LinearGenomeView',
+  ) as unknown as LinearGenomeViewModel[]
 }
 
 function setup() {
@@ -141,8 +153,7 @@ test('encompassing handles a mate upstream of the record on one contig', async (
 })
 
 test('a mate upstream on one contig still gets two focused windows', async () => {
-  const { snap } = await singleLevelFocusedSnapshotFromBreakendFeature({
-    session: setup(),
+  const { displayedRegions } = await focusedRow({
     assemblyName: 'volvox',
     feature: breakend('ctgA', 60_000, '[ctgA:20001[A'),
     windowSize: 5000,
@@ -151,35 +162,33 @@ test('a mate upstream on one contig still gets two focused windows', async () =>
   // Built in record order the two windows are [0,65001] and [15000,100000],
   // which overlap and merge into the whole contig — so the elided middle of the
   // rearrangement is exactly what the row shows.
-  expect(snap.views[0]!.displayedRegions).toEqual([
+  expect(displayedRegions).toEqual([
     expect.objectContaining({ refName: 'ctgA', start: 0, end: 25_001 }),
     expect.objectContaining({ refName: 'ctgA', start: 55_000, end: CTG_LEN }),
   ])
 })
 
 test('a same-contig pair a few windows apart keeps its middle hidden', async () => {
-  const { snap } = await singleLevelFocusedSnapshotFromBreakendFeature({
-    session: setup(),
+  const { displayedRegions } = await focusedRow({
     assemblyName: 'volvox',
     feature: breakend('ctgA', 40_000, 'A[ctgA:55001['),
     windowSize: 5000,
   })
 
-  expect(snap.views[0]!.displayedRegions).toEqual([
+  expect(displayedRegions).toEqual([
     expect.objectContaining({ refName: 'ctgA', start: 0, end: 45_001 }),
     expect.objectContaining({ refName: 'ctgA', start: 50_000, end: CTG_LEN }),
   ])
 })
 
 test('a same-contig pair whose windows overlap is one region', async () => {
-  const { snap } = await singleLevelFocusedSnapshotFromBreakendFeature({
-    session: setup(),
+  const { displayedRegions } = await focusedRow({
     assemblyName: 'volvox',
     feature: breakend('ctgA', 40_000, 'A[ctgA:48001['),
     windowSize: 5000,
   })
 
-  expect(snap.views[0]!.displayedRegions).toEqual([
+  expect(displayedRegions).toEqual([
     expect.objectContaining({ refName: 'ctgA', start: 0, end: CTG_LEN }),
   ])
 })
@@ -189,14 +198,13 @@ test('a same-contig pair whose windows overlap is one region', async () => {
 // way it reads. `]ctgB:20001]A` keeps the sequence to the RIGHT of ctgA:60000
 // and to the LEFT of ctgB:20000, so both panels turn.
 test('each panel is turned the way the join reads across the seam', async () => {
-  const { snap } = await singleLevelFocusedSnapshotFromBreakendFeature({
-    session: setup(),
+  const { displayedRegions } = await focusedRow({
     assemblyName: 'volvox',
     feature: breakend('ctgA', 60_000, ']ctgB:20001]A'),
     windowSize: 5000,
   })
 
-  expect(snap.views[0]!.displayedRegions).toEqual([
+  expect(displayedRegions).toEqual([
     expect.objectContaining({ refName: 'ctgA', reversed: true }),
     expect.objectContaining({ refName: 'ctgB', reversed: true }),
   ])
@@ -206,14 +214,13 @@ test('each panel is turned the way the join reads across the seam', async () => 
 // sits beside the seam. Trimmed as if unturned, ctgA kept [0, 65001] and read
 // from 65001 down to 0 — the junction 60 kb from the seam, off screen.
 test('a turned panel keeps the side of its breakend that faces the seam', async () => {
-  const { snap } = await singleLevelFocusedSnapshotFromBreakendFeature({
-    session: setup(),
+  const { displayedRegions } = await focusedRow({
     assemblyName: 'volvox',
     feature: breakend('ctgA', 60_000, ']ctgB:20001]A'),
     windowSize: 5000,
   })
 
-  expect(snap.views[0]!.displayedRegions).toEqual([
+  expect(displayedRegions).toEqual([
     expect.objectContaining({ refName: 'ctgA', start: 55_000, end: CTG_LEN }),
     expect.objectContaining({ refName: 'ctgB', start: 0, end: 25_001 }),
   ])
@@ -239,14 +246,13 @@ test('a focused launch of a turned pair centres on both junctions', async () => 
 // The pair the k562 BCR--ABL1 figure opens: each end already runs into the
 // join, so turning either would read it backwards.
 test('an end already running into the join leaves its panel alone', async () => {
-  const { snap } = await singleLevelFocusedSnapshotFromBreakendFeature({
-    session: setup(),
+  const { displayedRegions } = await focusedRow({
     assemblyName: 'volvox',
     feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
     windowSize: 5000,
   })
 
-  expect(snap.views[0]!.displayedRegions).toEqual([
+  expect(displayedRegions).toEqual([
     expect.objectContaining({ refName: 'ctgA', reversed: false }),
     expect.objectContaining({ refName: 'ctgB', reversed: false }),
   ])
@@ -257,17 +263,14 @@ test('an end already running into the join leaves its panel alone', async () => 
 // record does not decide which panel its own end is on. `[ctgA:20001[A` keeps
 // the sequence to the right at both ends, which is the turn this drops.
 test('a same-contig pair turns no panel', async () => {
-  const { snap } = await singleLevelFocusedSnapshotFromBreakendFeature({
-    session: setup(),
+  const { displayedRegions } = await focusedRow({
     assemblyName: 'volvox',
     feature: breakend('ctgA', 60_000, '[ctgA:20001[A'),
     windowSize: 5000,
   })
 
   expect(
-    snap.views[0]!.displayedRegions.map(
-      r => (r as { reversed?: boolean }).reversed,
-    ),
+    displayedRegions.map(r => (r as { reversed?: boolean }).reversed),
   ).toEqual([false, false])
 })
 
@@ -315,7 +318,7 @@ test('a relaunch with no tracks to apply re-navigates the same view', async () =
     ...args,
     feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
   })
-  const first = splitViews(session)[0]!
+  const lgv = rows(session)[0]!
 
   await launch(session, {
     ...args,
@@ -323,8 +326,8 @@ test('a relaunch with no tracks to apply re-navigates the same view', async () =
   })
 
   // the same node, not a rebuilt one, and it moved to the second record
-  expect(splitViews(session)[0]).toBe(first)
-  const lgv = (first as unknown as BreakpointViewModel).views[0]!
+  expect(rows(session)).toHaveLength(1)
+  expect(rows(session)[0]).toBe(lgv)
   expect(lgv.bpPerPx).toBeCloseTo(150_000 / 800, 6)
   expectEdgeAt(lgv.pxToBp(0), 25_000, lgv.bpPerPx)
 })
@@ -342,17 +345,15 @@ test('a relaunch that names a track set rebuilds the view in its slot', async ()
     feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
   }
   await launch(session, { ...args, tracks: [] })
-  const first = splitViews(session)[0]!
+  const first = session.views[0]!
   session.addView('LinearGenomeView', {})
-  expect(session.views.indexOf(first)).toBe(0)
 
   await launch(session, { ...args, tracks: [] })
 
-  const second = splitViews(session)[0]!
+  const second = session.views[0]!
   expect(second).not.toBe(first)
   expect(second.id).toBe(STABLE_ID)
   // the slot, not appended below the view the reader was looking at
-  expect(session.views.indexOf(second)).toBe(0)
   expect(session.views).toHaveLength(2)
 })
 
@@ -478,15 +479,94 @@ test('a default track the reader closed stays closed across a rebuild', async ()
   await displaysSettled(session)
 })
 
-test('a one-row relaunch of a stacked view rebuilds it with its tracks', async () => {
+function rowTrackIds(session: ReturnType<typeof createTestSession>) {
+  return rows(session).map(v => v.tracks.map(t => t.configuration.trackId))
+}
+
+function rowsSettled(session: ReturnType<typeof createTestSession>) {
+  return when(() =>
+    rows(session).every(v =>
+      v.tracks.every(track => track.displays.every(displaySettled)),
+    ),
+  )
+}
+
+test('switching between stacked panels and one row keeps the slot and the open tracks', async () => {
   const session = setup()
   const args = stackedArgs(session)
   await withWidth(session, () => navToMultiLevelBreak(args))
+  const stacked = splitViews(session)[0] as unknown as BreakpointViewModel
+  await stacked.views[0]!.launchTrack('reads')
+  session.addView('LinearGenomeView', { id: 'below' })
 
   await launch(session, args)
 
-  expect(panelTrackIds(splitViews(session)[0])).toEqual([['calls']])
+  expect(splitViews(session)).toHaveLength(0)
+  expect(session.views.map(v => v.id)).toEqual([STABLE_ID, 'below'])
+  expect(rowTrackIds(session)[0]).toEqual(['calls', 'reads'])
+  await rowsSettled(session)
+
+  await withWidth(session, () => navToMultiLevelBreak(args))
+
+  expect(session.views.map(v => v.id)).toEqual([STABLE_ID, 'below'])
+  expect(panelTrackIds(splitViews(session)[0])).toEqual([
+    ['calls', 'reads'],
+    ['calls', 'reads'],
+  ])
   await displaysSettled(session)
+})
+
+test('a row lays a route out in its own order and pans outward from its ends', async () => {
+  const session = setup()
+  const lgv = await launch(session, {
+    session,
+    assemblyName: 'volvox',
+    windowSize: 5000,
+    focusOnBreakends: true,
+    feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
+    stops: [
+      { refName: 'B', pos: 70_000 },
+      { refName: 'ctgA', pos: 60_000 },
+      { refName: 'ctgB', pos: 20_000, flip: true },
+    ],
+  })
+
+  // ctgB:70000 has ctgB:20000 out to its left, so that side stays a window; the
+  // last stop is turned, so its outside is the low coordinate, which is clear
+  expect(lgv.displayedRegions).toEqual([
+    expect.objectContaining({
+      refName: 'ctgB',
+      start: 65_000,
+      end: 75_001,
+      reversed: false,
+    }),
+    expect.objectContaining({ refName: 'ctgA', start: 55_000, end: 65_001 }),
+    expect.objectContaining({
+      refName: 'ctgB',
+      start: 0,
+      end: 25_001,
+      reversed: true,
+    }),
+  ])
+  expect(lgv.bpPerPx).toBeCloseTo(30_003 / 800, 1)
+})
+
+test('a route whose ends stand alone on their contigs opens both arms', async () => {
+  const { displayedRegions } = await focusedRow({
+    assemblyName: 'volvox',
+    windowSize: 5000,
+    feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
+    stops: [
+      { refName: 'ctgA', pos: 20_000 },
+      { refName: 'ctgA', pos: 60_000 },
+      { refName: 'ctgB', pos: 20_000 },
+    ],
+  })
+  expect(displayedRegions).toEqual([
+    expect.objectContaining({ refName: 'ctgA', start: 0, end: 25_001 }),
+    expect.objectContaining({ refName: 'ctgA', start: 55_000, end: 65_001 }),
+    expect.objectContaining({ refName: 'ctgB', start: 15_000, end: CTG_LEN }),
+  ])
 })
 
 test('every stop opens a panel centred on it at the window the reader set', async () => {
@@ -584,8 +664,8 @@ function deletionToContigEnd() {
   })
 }
 
-function expectRegionsInsideContig(view: BreakpointViewModel) {
-  for (const region of view.views.flatMap(v => v.displayedRegions)) {
+function expectRegionsInsideContig(views: LinearGenomeViewModel[]) {
+  for (const region of views.flatMap(v => v.displayedRegions)) {
     expect(region.start).toBeLessThan(region.end)
     expect(region.end).toBeLessThanOrEqual(CTG_LEN)
   }
@@ -615,19 +695,307 @@ test.each([
     )
     const view = splitViews(session)[0] as unknown as BreakpointViewModel
     expect(view.views).toHaveLength(2)
-    expectRegionsInsideContig(view)
+    expectRegionsInsideContig(view.views)
   },
 )
 
 test('a focused row of a deletion running to the contig end keeps a base of its far end', async () => {
   const session = setup()
-  await launch(session, {
+  const lgv = await launch(session, {
     session,
     assemblyName: 'volvox',
     feature: deletionToContigEnd(),
     focusOnBreakends: true,
   })
-  expectRegionsInsideContig(
-    splitViews(session)[0] as unknown as BreakpointViewModel,
+  expectRegionsInsideContig([lgv])
+})
+
+// The dialog folds a split read's stops into its panels, so two of them need not
+// be the feature's ends: here the read's first two segments are both on ctgA.
+test('two stops that are not the record ends open at the stops', async () => {
+  const { displayedRegions } = await focusedRow({
+    assemblyName: 'volvox',
+    windowSize: 5000,
+    feature: new SimpleFeature({
+      uniqueId: 'read1',
+      refName: 'ctgA',
+      start: 59_000,
+      end: 60_000,
+      strand: 1,
+      mate: { refName: 'ctgA', start: 60_500, end: 62_000, strand: 1 },
+    }),
+    stops: [
+      { refName: 'ctgA', pos: 61_000 },
+      { refName: 'ctgB', pos: 20_000 },
+    ],
+  })
+  expect(displayedRegions).toEqual([
+    expect.objectContaining({ refName: 'ctgA', start: 0, end: 66_001 }),
+    expect.objectContaining({ refName: 'ctgB', start: 15_000, end: CTG_LEN }),
+  ])
+})
+
+// A templated insertion: the first and last loci share a window, so framing
+// from one to the other left ctgA off screen past the rest of ctgB.
+test('a route returning beside its start keeps every locus in frame', async () => {
+  const lgv = await focusedRow({
+    assemblyName: 'volvox',
+    windowSize: 5000,
+    feature: breakend('ctgB', 70_000, 'A[ctgA:60001['),
+    stops: [
+      { refName: 'ctgB', pos: 70_000 },
+      { refName: 'ctgA', pos: 60_000 },
+      { refName: 'ctgB', pos: 72_000 },
+    ],
+  })
+  expect(lgv.displayedRegions).toEqual([
+    expect.objectContaining({ refName: 'ctgB', start: 0, end: 77_001 }),
+    expect.objectContaining({ refName: 'ctgA', start: 55_000, end: CTG_LEN }),
+  ])
+  const left = lgv.pxToBp(0)
+  const right = lgv.pxToBp(lgv.width)
+  expect(left.refName).toBe('ctgB')
+  expectEdgeAt(left, 65_000, lgv.bpPerPx)
+  expect(right.refName).toBe('ctgA')
+  expectEdgeAt(right, 65_000, lgv.bpPerPx)
+})
+
+test('a route whose first end keeps its right is turned from the start', async () => {
+  const { displayedRegions } = await focusedRow({
+    assemblyName: 'volvox',
+    windowSize: 5000,
+    feature: breakend('ctgA', 60_000, ']ctgB:20001]A'),
+    stops: [
+      { refName: 'ctgA', pos: 60_000, keeps: 1 },
+      { refName: 'ctgB', pos: 20_000, flip: false },
+      { refName: 'ctgB', pos: 80_000, flip: false },
+    ],
+  })
+  // the arm each outer end keeps is the one left open
+  expect(displayedRegions).toEqual([
+    expect.objectContaining({
+      refName: 'ctgA',
+      start: 55_000,
+      end: CTG_LEN,
+      reversed: true,
+    }),
+    expect.objectContaining({
+      refName: 'ctgB',
+      start: 15_000,
+      end: 25_001,
+      reversed: true,
+    }),
+    expect.objectContaining({
+      refName: 'ctgB',
+      start: 75_000,
+      end: 85_001,
+      reversed: true,
+    }),
+  ])
+})
+
+// The fold's two ends share a window, which took the turn of the lower one and
+// so opened the arm the fold discards.
+test('a fold-back keeps the arm its route enters by, whichever end is lower', async () => {
+  for (const [first, second] of [
+    [60_000, 58_000],
+    [58_000, 60_000],
+  ]) {
+    const { displayedRegions } = await focusedRow({
+      assemblyName: 'volvox',
+      windowSize: 5000,
+      feature: breakend('ctgA', first!, `A]ctgA:${second! + 1}]`),
+      stops: [
+        { refName: 'ctgA', pos: first!, keeps: -1 },
+        { refName: 'ctgA', pos: second!, flip: true },
+        { refName: 'ctgB', pos: 20_000 },
+      ],
+    })
+    expect(displayedRegions[0]).toEqual(
+      expect.objectContaining({
+        refName: 'ctgA',
+        start: 0,
+        end: 65_001,
+        reversed: false,
+      }),
+    )
+  }
+})
+
+test('no window still leaves every locus of a route room to be seen', async () => {
+  const { displayedRegions } = await focusedRow({
+    assemblyName: 'volvox',
+    windowSize: 0,
+    feature: breakend('ctgB', 70_000, 'A[ctgA:60001['),
+    stops: [
+      { refName: 'ctgB', pos: 70_000 },
+      { refName: 'ctgA', pos: 60_000 },
+      { refName: 'ctgB', pos: 20_000 },
+    ],
+  })
+  expect(displayedRegions.map(({ start, end }) => [start, end])).toEqual([
+    [65_000, 75_001],
+    [55_000, 65_001],
+    [15_000, 25_001],
+  ])
+})
+
+const deletion = new SimpleFeature({
+  uniqueId: 'del2',
+  refName: 'ctgA',
+  start: 20_000,
+  end: 60_000,
+  name: 'del2',
+  type: 'deletion',
+  ALT: ['<DEL>'],
+  INFO: { END: [60_000] },
+})
+
+function callsetSession() {
+  const session = setup()
+  session.addSessionTrackConf({
+    type: 'VariantTrack',
+    trackId: 'svs',
+    name: 'svs',
+    assemblyNames: ['volvox'],
+    adapter: { type: 'FromConfigAdapter', features: [] },
+  })
+  return {
+    session,
+    args: {
+      session,
+      assemblyName: 'volvox',
+      stableViewId: STABLE_ID,
+      windowSize: 5000,
+      defaultTrackIds: ['svs'],
+      callset: { trackId: 'svs' },
+    },
+  }
+}
+
+function drawnAs(session: ReturnType<typeof createTestSession>) {
+  return rows(session)[0]!.tracks[0]!.displays[0]!.type
+}
+
+test('a breakend opens its callset as links, on the row an earlier call opened too', async () => {
+  const { session, args } = callsetSession()
+  // a deletion's own glyph spans both of its ends
+  await launch(session, { ...args, feature: deletion })
+  expect(drawnAs(session)).toBe('LinearVariantDisplay')
+
+  await launch(session, {
+    ...args,
+    feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
+  })
+  expect(rows(session)).toHaveLength(1)
+  expect(drawnAs(session)).toBe('LinearMarkDisplay')
+  await rowsSettled(session)
+})
+
+// Built in the variant display and switched after, the row flashed it and left
+// its fetch reading a dead display.
+test('a copied callset is built as links, in its place among the tracks', async () => {
+  const { session, args } = callsetSession()
+  session.addSessionTrackConf(featureTrack('genes'))
+  const source = session.addView('LinearGenomeView', {
+    displayedRegions: [
+      { refName: 'ctgA', start: 0, end: CTG_LEN, assemblyName: 'volvox' },
+    ],
+  }) as unknown as LinearGenomeViewModel
+  await source.launchTrack('svs')
+  await source.launchTrack('genes')
+  const addView = jest.spyOn(session, 'addView')
+
+  await withWidth(session, () =>
+    navToSingleLevelBreak({
+      ...args,
+      tracks: getSnapshot(source.tracks),
+      feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
+    }),
   )
+
+  const row = rows(session).find(v => v.id === STABLE_ID)!
+  expect(row.tracks.map(t => t.displays[0]!.type)).toEqual([
+    'LinearMarkDisplay',
+    'LinearBasicDisplay',
+  ])
+  const built = (addView.mock.lastCall?.[1] ?? {}) as {
+    tracks?: { displays: { type: string }[] }[]
+  }
+  expect(built.tracks?.map(t => t.displays[0]!.type)).toEqual([
+    'LinearMarkDisplay',
+    'LinearBasicDisplay',
+  ])
+  expect(source.tracks[0]!.displays[0]!.type).toBe('LinearVariantDisplay')
+  await rowsSettled(session)
+})
+
+test('the links draw through the filter the callset was read through', async () => {
+  const { session, args } = callsetSession()
+  const pass = [{ field: 'FILTER', equal: 'PASS' }]
+  await launch(session, {
+    ...args,
+    callset: { trackId: 'svs', filters: pass },
+    feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
+  })
+  const display = rows(session)[0]!.tracks[0]!.displays[0]!
+  expect(display.type).toBe('LinearMarkDisplay')
+  expect(getConf(display, 'filter')).toEqual(pass)
+
+  // a launcher that read every record, after one that read the passing ones
+  await launch(session, {
+    ...args,
+    callset: { trackId: 'svs', filters: [] },
+    feature: breakend('ctgA', 30_000, 'A[ctgB:20001['),
+  })
+  expect(getConf(display, 'filter')).toEqual([])
+  await rowsSettled(session)
+})
+
+test.each([
+  [true, 'chain'],
+  [false, 'read'],
+])('linkedReads %s opens the reads as %s', async (linkedReads, unit) => {
+  const session = setup()
+  session.addSessionTrackConf({
+    type: 'AlignmentsTrack',
+    trackId: 'bam',
+    name: 'bam',
+    assemblyNames: ['volvox'],
+    adapter: { type: 'FromConfigAdapter', features: [] },
+  })
+  const lgv = await launch(session, {
+    session,
+    assemblyName: 'volvox',
+    windowSize: 5000,
+    defaultTrackIds: ['bam'],
+    linkedReads,
+    feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
+  })
+  expect(getConf(lgv.tracks[0]!.displays[0]!, 'unit')).toBe(unit)
+  await rowsSettled(session)
+})
+
+test('asking for linked reads links them on a reused row too', async () => {
+  const session = setup()
+  session.addSessionTrackConf({
+    type: 'AlignmentsTrack',
+    trackId: 'bam',
+    name: 'bam',
+    assemblyNames: ['volvox'],
+    adapter: { type: 'FromConfigAdapter', features: [] },
+  })
+  const args = {
+    session,
+    assemblyName: 'volvox',
+    stableViewId: STABLE_ID,
+    windowSize: 5000,
+    defaultTrackIds: ['bam'],
+    feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
+  }
+  const first = await launch(session, { ...args, linkedReads: false })
+  const again = await launch(session, { ...args, linkedReads: true })
+  expect(again).toBe(first)
+  expect(getConf(again.tracks[0]!.displays[0]!, 'unit')).toBe('chain')
+  await rowsSettled(session)
 })

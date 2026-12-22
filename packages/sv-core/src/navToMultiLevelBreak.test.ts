@@ -166,7 +166,7 @@ describe('the panel an inversion lands on is turned', () => {
           reused: false,
         } as never
       })
-    jest.spyOn(openSplitView, 'awaitSplitViewSettled').mockResolvedValue()
+    jest.spyOn(openSplitView, 'awaitLaunchSettled').mockResolvedValue()
     await navToMultiLevelBreak({
       session,
       assemblyName: 'hg38',

@@ -1,4 +1,8 @@
-import { getSession, withFeatureDetails } from '@jbrowse/core/util'
+import {
+  getContainingTrack,
+  getSession,
+  withFeatureDetails,
+} from '@jbrowse/core/util'
 import { junctionEnds } from '@jbrowse/core/util/svAlt'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
@@ -89,6 +93,10 @@ function launchFromFeature(self: BreakendLaunchSelf, feature: Feature) {
         self.filters,
       ),
       stableViewId: breakpointSplitViewId(view.id, assemblyName),
+      callset: {
+        trackId: getContainingTrack(self).configuration.trackId,
+        filters: self.filters,
+      },
     })
   }
 }

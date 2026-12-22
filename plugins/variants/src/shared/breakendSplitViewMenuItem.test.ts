@@ -17,6 +17,7 @@ jest.mock('@jbrowse/plugin-linear-genome-view', () => ({
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),
   getSession: () => ({}),
+  getContainingTrack: () => ({ configuration: { trackId: 'calls' } }),
 }))
 
 const clicked = new SimpleFeature({
@@ -53,6 +54,7 @@ test('the split view launches from the full record, INFO included', async () => 
     MATEID: ['bnd2'],
     EVENT: ['ev1'],
   })
+  expect(args.callset).toEqual({ trackId: 'calls', filters: [] })
 })
 
 test('repeated launches from one view name the same split view to reuse', async () => {

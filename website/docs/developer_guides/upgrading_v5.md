@@ -1118,8 +1118,10 @@ names what to use instead.
 - **The alignments plugin no longer exports `MismatchParser`.** Use
   `@jbrowse/cigar-utils`.
 - **A spreadsheet row holds its cells under `cellData`**: `row.cellData[name]`.
-- **`@jbrowse/sv-core` lost `BreakpointSplitViewChoiceDialog`.** Use
-  `launchBreakpointSplitView`.
+- **`@jbrowse/sv-core` lost `BreakpointSplitViewChoiceDialog`**, with
+  `singleLevelFocusedSnapshotFromBreakendFeature` and its encompassing twin. Use
+  `launchBreakpointSplitView` or `navToSingleLevelBreak`, which opens a linear
+  genome view.
 - **Saved ids on a version-1 PIF or a BLAST track stop matching.**
   `jbrowse make-pif` rebuilds a version-2 PIF.
 - **A linear genome view's `visibleRegions` is the on-screen regions in whole

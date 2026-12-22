@@ -133,6 +133,21 @@ describe('walkBreakendChain over the COLO829 der(3)', () => {
     expect(stops.map(s => s.viaId)).toEqual([undefined, 'r_12_1', 'r_13_0'])
   })
 
+  it('gives a stop added in front the end its own junction keeps', async () => {
+    // from the chr10 record, which keeps its right, the walk back adds chr12,
+    // which keeps its left
+    const stops = await walkBreakendChain({
+      start: R12_MATE,
+      findJunctionsNear: ({ refName }) =>
+        Promise.resolve(
+          [R12, R12_MATE, R13, R13_MATE].filter(x => x.refName === refName),
+        ),
+    })
+    expect(stops.map(s => s.refName)).toEqual(['chr12', 'chr10', 'chr3'])
+    expect(R12_MATE.keeps).toBe(1)
+    expect(stops[0]!.keeps).toBe(-1)
+  })
+
   it('says which stops read against the one before them', async () => {
     const stops = await walkBreakendChain({ start: R12, findJunctionsNear })
     // chr10 joins chr3 head to tail; the chr12 piece enters inverted, so a

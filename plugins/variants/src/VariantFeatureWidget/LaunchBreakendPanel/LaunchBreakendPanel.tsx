@@ -17,6 +17,7 @@ import { SPLIT_VIEW_LINK_LABEL } from './labels.ts'
 
 import type { VariantFeatureWidgetModel } from '../stateModelFactory.ts'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
 const LocStringList = observer(function LocStringList({
   locStrings,
@@ -62,16 +63,26 @@ const LaunchBreakpointSplitViewPanel = observer(
     return assemblyName ? (
       <ActionLink
         onClick={() => {
-          const { track } = model
+          const { track, trackId } = model
+          const view = linearGenomeViewOf(model.view)
+          const display =
+            trackId === undefined
+              ? undefined
+              : view?.getTrack(trackId)?.displays[0]
+          const filters =
+            display && 'filters' in display
+              ? (display.filters as FieldPredicate[])
+              : undefined
           launchBreakpointSplitView({
             session: getSession(model),
-            view: linearGenomeViewOf(model.view),
+            view,
             assemblyName,
             feature: new SimpleFeature(feature),
             findJunctionsNear: track
               ? makeFindJunctionsNear(track, assemblyName)
               : undefined,
             stableViewId: breakpointSplitViewId(model.id, assemblyName),
+            callset: trackId === undefined ? undefined : { trackId, filters },
           })
         }}
       >

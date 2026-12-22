@@ -1,185 +1,265 @@
-import {
-  gatherOverlaps,
-  getNotificationSink,
-  stripTrackIds,
-} from '@jbrowse/core/util'
+import { getEnv, getNotificationSink, stripTrackIds } from '@jbrowse/core/util'
 import { bpToOffset, compareBpOffsets } from '@jbrowse/core/util/Base1DUtils'
+import { isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
-import { awaitSplitViewSettled, openOrReuseSplitView } from './openSplitView.ts'
+import { gatherOverlapsInOrder } from './gatherOverlapsInOrder.ts'
+import { placeStops } from './navToMultiLevelBreak.ts'
+import { awaitLaunchSettled, openOrReuseRow } from './openSplitView.ts'
 import {
   breakpointBpPerPx,
-  getBreakendAssemblyRegions,
   junctionEnds,
   makeTitle,
   panelIsTurned,
 } from './util.ts'
 
+import type { PanelStop, PlacedStop } from './navToMultiLevelBreak.ts'
+import type { AnyTrackConfig } from '@jbrowse/core/configuration'
 import type {
   AbstractViewContainer,
   AssemblyHost,
   Feature,
-  Region,
 } from '@jbrowse/core/util'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { TrackSnapshot } from '@jbrowse/core/util/tracks'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
-function singleLevelSnap(feature: Feature, regions: Region[]) {
-  return {
-    type: 'BreakpointSplitView',
-    views: [
-      {
-        type: 'LinearGenomeView',
-        displayedRegions: gatherOverlaps(regions, 0),
-      },
-    ],
-    displayName: makeTitle(feature),
-  }
+/** either side of a locus the row passes through, when no window is asked for */
+const PASSING_WINDOW_BP = 5000
+
+const LINK_DISPLAY = 'LinearMarkDisplay'
+
+/** The callset a record came from, as a launcher names it. */
+export interface Callset {
+  trackId: string
+  /**
+   * The record predicates the callset was read through, none for a launcher
+   * that read all of it, so the row links those records and no others. Left out
+   * by a launcher that cannot say, the link display keeps the filter it has.
+   */
+  filters?: FieldPredicate[]
 }
 
 /**
- * `getBreakendAssemblyRegions`, with the two ends put in the order a single row
- * lays them out and each turned the way the join reads across the seam
- * (`panelIsTurned`, as `pairedEndsLocString`).
- *
- * Turned only across two contigs: on one contig `gatherOverlaps` sorts the row
- * into genomic order and merges touching windows, so which panel an end lands
- * on is not the record's to say. For the same reason a same-contig pair whose
- * mate is upstream (`]chr1:1000000]` at chr1:2000000) is swapped into genomic
- * order; across two contigs the row keeps the record's own end first.
+ * The row's loci left to right, each turned the way the route reads across its
+ * seams (`panelIsTurned`, as `pairedEndsLocString`). Two ends of one contig are
+ * laid out genomically and turn nothing: which window an end lands on is not
+ * the record's to say, and a mate upstream (`]chr1:1000000]` at chr1:2000000)
+ * would frame a negative span.
  */
-async function orderedBreakendEnds(args: {
+async function rowStops(args: {
   feature: Feature
-  session: AbstractViewContainer & AssemblyHost
+  session: AssemblyHost
   assemblyName: string
+  stops?: PanelStop[]
 }) {
-  const {
-    coverage,
-    region: ownRegion,
-    mateRegion: farRegion,
-  } = await getBreakendAssemblyRegions(args)
-  const { refName, pos, mateRefName, matePos } = coverage
-  const ends = junctionEnds(args.feature)
-  const turn = (r: Region, keeps: number, side: 'left' | 'right') => ({
-    ...r,
-    reversed: refName !== mateRefName && panelIsTurned(keeps, side),
+  const placed = await placeStops({
+    ...args,
+    startTurned: first => panelIsTurned(first.keeps ?? 0, 'left'),
   })
-  const region = turn(ownRegion, ends?.own.keeps ?? 0, 'left')
-  const mateRegion = turn(farRegion, ends?.mate.keeps ?? 0, 'right')
-  return refName === mateRefName && matePos < pos
-    ? {
-        // one contig, so `region` and `mateRegion` are the same region
-        coverage: { ...coverage, pos: matePos, matePos: pos },
-        region,
-        mateRegion,
-      }
-    : { coverage, region, mateRegion }
-}
-
-export async function singleLevelFocusedSnapshotFromBreakendFeature({
-  feature,
-  session,
-  assemblyName,
-  windowSize = 0,
-}: {
-  feature: Feature
-  session: AbstractViewContainer & AssemblyHost
-  assemblyName: string
-  windowSize?: number
-}) {
-  const { coverage, region, mateRegion } = await orderedBreakendEnds({
-    feature,
-    session,
-    assemblyName,
-  })
-  // Each region keeps the side of its breakend facing the seam: high for the
-  // left, low for the right, swapped when turned.
-  const { pos, matePos } = coverage
-  const through = (at: number) => at + 1 + windowSize
-  const from = (at: number) => Math.max(0, at - windowSize)
-  return {
-    coverage,
-    snap: singleLevelSnap(feature, [
-      region.reversed
-        ? { ...region, start: from(pos), assemblyName }
-        : { ...region, end: Math.min(region.end, through(pos)), assemblyName },
-      mateRegion.reversed
-        ? {
-            ...mateRegion,
-            end: Math.min(mateRegion.end, through(matePos)),
-            assemblyName,
-          }
-        : { ...mateRegion, start: from(matePos), assemblyName },
-    ]),
-  }
-}
-
-export async function singleLevelEncompassingSnapshotFromBreakendFeature({
-  feature,
-  session,
-  assemblyName,
-}: {
-  feature: Feature
-  session: AbstractViewContainer & AssemblyHost
-  assemblyName: string
-}) {
-  const { coverage, region, mateRegion } = await orderedBreakendEnds({
-    feature,
-    session,
-    assemblyName,
-  })
-  return {
-    coverage,
-    snap: singleLevelSnap(feature, [
-      { ...region, assemblyName },
-      { ...mateRegion, assemblyName },
-    ]),
-  }
+  const [a, b] = placed
+  return placed.length === 2 && a!.region.refName === b!.region.refName
+    ? placed
+        .map(stop => ({ ...stop, turned: false }))
+        .sort((x, y) => x.pos - y.pos)
+    : placed
 }
 
 /**
- * Frame both breakends with `pad` bp of their region outside each, on the
- * screen side away from the other end (the higher coordinate in a turned
- * region). Clamped into the region holding each breakend, since near a contig's
- * end the padded coordinate is in no displayed region.
+ * The regions the row displays. Focused, `windowSize` either side of each stop,
+ * windows that touch merged, and then the row's two outer sides run on to the
+ * end of their contig, so it pans away from the rearrangement and never into
+ * the middle it leaves out. An outer side stays shut where the row shows more
+ * of the same contig out that way. Unfocused, every contig is whole.
  */
-function frameBreakends({
-  view,
-  refName,
-  startPos,
-  mateRefName,
-  endPos,
-  pad,
+function rowRegions({
+  stops,
+  assemblyName,
+  windowSize,
+  focused,
 }: {
-  view: LinearGenomeViewModel
-  refName: string
-  startPos: number
-  mateRefName: string
-  endPos: number
-  pad: number
+  stops: PlacedStop[]
+  assemblyName: string
+  windowSize: number
+  focused: boolean
 }) {
-  const { displayedRegions } = view
-  const outside = (name: string, coord: number, screenLeft: boolean) => {
-    const r = displayedRegions.find(
-      r => r.refName === name && coord >= r.start && coord <= r.end,
+  // two loci with no window are cut at the join, which a third would vanish at
+  const reach = windowSize || (stops.length > 2 ? PASSING_WINDOW_BP : 0)
+  const windows = gatherOverlapsInOrder(
+    stops.map(({ region, pos, turned }) => ({
+      ...region,
+      ...(focused && {
+        start: Math.max(region.start, pos - reach),
+        end: Math.min(region.end, pos + 1 + reach),
+      }),
+      assemblyName,
+      reversed: turned,
+    })),
+  )
+  const openSide = (idx: number, screenLeft: boolean) => {
+    const w = windows[idx]!
+    const towardLow = screenLeft !== w.reversed
+    const contig = stops.find(s => s.region.refName === w.refName)!.region
+    const blocked = windows.some(
+      o =>
+        o !== w &&
+        o.refName === w.refName &&
+        (towardLow ? o.start < w.start : o.end > w.end),
     )
-    const padded =
-      screenLeft !== (r?.reversed === true) ? coord - pad : coord + pad
-    return bpToOffset({
-      refName: name,
-      coord: r ? Math.min(Math.max(padded, r.start), r.end) : padded,
-      displayedRegions,
-    })
+    if (!blocked) {
+      windows[idx] = towardLow
+        ? { ...w, start: contig.start }
+        : { ...w, end: contig.end }
+    }
   }
-  const l0 = outside(refName, startPos, true)
-  const r0 = outside(mateRefName, endPos, false)
-  if (l0 && r0) {
-    const [a, b] = compareBpOffsets(l0, r0) <= 0 ? [l0, r0] : [r0, l0]
-    view.moveTo(a, b)
+  if (focused) {
+    openSide(0, true)
+    openSide(windows.length - 1, false)
+  }
+  return windows
+}
+
+/**
+ * Frame every locus of the row, with `pad` bp outside the outermost. Over all
+ * of them rather than the first and last, since a route returning to its first
+ * contig can share that window and leave the others past it. Clamped into the
+ * region holding each locus: near a contig's end the padded coordinate is in no
+ * displayed region.
+ */
+function frameStops(
+  view: LinearGenomeViewModel,
+  stops: PlacedStop[],
+  pad: number,
+) {
+  const { displayedRegions } = view
+  const offsets = stops
+    .flatMap(({ region: { refName }, pos }) => {
+      const r = displayedRegions.find(
+        d => d.refName === refName && pos >= d.start && pos <= d.end,
+      )
+      return [pos - pad, pos + pad].map(coord =>
+        bpToOffset({
+          refName,
+          coord: r ? Math.min(Math.max(coord, r.start), r.end) : coord,
+          displayedRegions,
+        }),
+      )
+    })
+    .filter(offset => offset !== undefined)
+    .sort(compareBpOffsets)
+  if (offsets.length > 0) {
+    view.moveTo(offsets[0], offsets.at(-1))
   } else {
     getNotificationSink(view).notify('Unable to navigate to breakpoint')
   }
 }
 
+/**
+ * Whether the callset's own glyphs leave a join in this row undrawn: its loci
+ * are on more than one contig, or the record covers only its own end, as a
+ * breakend and a paired adapter's row do. A symbolic call covers both of its.
+ */
+function leavesJoinUndrawn(feature: Feature, stops: PlacedStop[]) {
+  const ends = junctionEnds(feature)
+  return (
+    new Set(stops.map(s => s.region.refName)).size > 1 ||
+    (ends !== undefined &&
+      (feature.get('start') > Math.min(ends.own.pos, ends.mate.pos) ||
+        feature.get('end') < Math.max(ends.own.pos, ends.mate.pos)))
+  )
+}
+
+/** What a session offers for looking up a track's displays, where it is one. */
+interface TrackConfigHost {
+  getTrackById?: (id: string) => AnyTrackConfig | undefined
+}
+
+/**
+ * The callset's link display, by the id a track gives a display it does not
+ * write out. Undefined where the host has no such display for the track.
+ */
+function linkDisplayOf(
+  session: AbstractViewContainer & TrackConfigHost,
+  trackId: string,
+) {
+  const conf = isStateTreeNode(session)
+    ? session.getTrackById?.(trackId)
+    : undefined
+  const offered =
+    conf !== undefined &&
+    getEnv(session)
+      .pluginManager.getTrackType(conf.type)
+      .displayTypes.some(d => d.name === LINK_DISPLAY)
+  const written = (
+    conf?.displays as { type: string; displayId?: string }[] | undefined
+  )?.find(d => d.type === LINK_DISPLAY)
+  return offered
+    ? {
+        type: LINK_DISPLAY,
+        displayId: written?.displayId ?? `${trackId}-${LINK_DISPLAY}`,
+      }
+    : undefined
+}
+
+/**
+ * The copied tracks with the callset already in its link display. Switching it
+ * once the view is up would show the variant display for a moment and drop it
+ * mid-fetch.
+ */
+function withDisplay(
+  tracks: TrackSnapshot[],
+  trackId: string,
+  { type, displayId }: { type: string; displayId: string },
+) {
+  return tracks.map(t =>
+    t.configuration === trackId
+      ? { ...t, displays: [{ id: displayId, type, configuration: displayId }] }
+      : t,
+  )
+}
+
+/**
+ * Draw the callset as links, one curve per junction with a foot over the side
+ * each end keeps, which the variant display does not draw. Which display a
+ * track uses is this view's alone, so the callset stays as it is wherever else
+ * it is open; the filter it takes across is the link display's own setting.
+ * Left alone where the row does not hold the track.
+ */
+async function showCallsAsLinks(
+  view: LinearGenomeViewModel,
+  { trackId, filters }: Callset,
+) {
+  if (view.tracks.some(t => t.configuration.trackId === trackId)) {
+    await view.launchTrack(trackId, {
+      settings: { type: LINK_DISPLAY, ...(filters && { filter: filters }) },
+    })
+  }
+}
+
+/** The alignments display's read layout, met structurally: it imports this package. */
+interface UnitDisplay {
+  unit: string
+  setUnit: (unit: 'read' | 'chain') => void
+}
+
+function isUnitDisplay(display: object): display is UnitDisplay {
+  return 'unit' in display && 'setUnit' in display
+}
+
+/**
+ * Put each read's pieces, and a pair's two mates, on one line joined by a
+ * connector: the read evidence of a junction no read is split across.
+ */
+function linkReads(view: LinearGenomeViewModel) {
+  for (const track of view.tracks) {
+    for (const display of track.displays as object[]) {
+      if (isUnitDisplay(display) && display.unit !== 'chain') {
+        display.setUnit('chain')
+      }
+    }
+  }
+}
+
+/** Open a junction's loci side by side in one linear genome view. */
 export async function navToSingleLevelBreak({
   stableViewId,
   feature,
@@ -188,16 +268,19 @@ export async function navToSingleLevelBreak({
   tracks,
   defaultTrackIds,
   windowSize = 0,
-  focusOnBreakends,
+  focusOnBreakends = false,
+  stops: route,
+  callset,
+  linkedReads = false,
 }: {
   stableViewId?: string
   feature: Feature
   assemblyName: string
   windowSize?: number
-  session: AbstractViewContainer & AssemblyHost
+  session: AbstractViewContainer & AssemblyHost & TrackConfigHost
   /**
-   * The panel's tracks. `undefined` (no source view to copy from) lets a
-   * relaunch re-navigate the view it already opened; see `openOrReuseSplitView`.
+   * The row's tracks. `undefined` (no source view to copy from) lets a relaunch
+   * re-navigate the view it already opened; see `openOrReuse`.
    */
   tracks?: TrackSnapshot[]
   /**
@@ -205,46 +288,67 @@ export async function navToSingleLevelBreak({
    * a reused view already has them.
    */
   defaultTrackIds?: string[]
+  /**
+   * Hide what lies between the loci. Off, the row shows each contig whole and
+   * is framed over all of them.
+   */
   focusOnBreakends?: boolean
+  /** As `navToMultiLevelBreak`'s: omit for the record's own two ends. */
+  stops?: PanelStop[]
+  callset?: Callset
+  /**
+   * Link each read's pieces and mates. The layout is the track's setting, so it
+   * changes wherever else the track is open.
+   */
+  linkedReads?: boolean
 }) {
-  const { snap, coverage } = await (focusOnBreakends === true
-    ? singleLevelFocusedSnapshotFromBreakendFeature({
-        feature,
-        assemblyName,
-        session,
-        windowSize,
-      })
-    : singleLevelEncompassingSnapshotFromBreakendFeature({
-        feature,
-        assemblyName,
-        session,
-      }))
-  const { refName, pos: startPos, mateRefName, matePos: endPos } = coverage
-  const { view, reused } = await openOrReuseSplitView({
+  const stops = await rowStops({ feature, session, assemblyName, stops: route })
+  const displayedRegions = rowRegions({
+    stops,
+    assemblyName,
+    windowSize,
+    focused: focusOnBreakends,
+  })
+  const displayName = makeTitle(feature)
+  const linkDisplay =
+    callset && leavesJoinUndrawn(feature, stops)
+      ? linkDisplayOf(session, callset.trackId)
+      : undefined
+  const { view, reused } = await openOrReuseRow({
     session,
     stableViewId,
-    tracks,
+    tracks:
+      callset && linkDisplay && tracks
+        ? withDisplay(tracks, callset.trackId, linkDisplay)
+        : tracks,
     defaultTrackIds,
-    stillFits: v => v.views.length === 1,
+    displayTypes:
+      callset && linkDisplay
+        ? { [callset.trackId]: linkDisplay.type }
+        : undefined,
     snapshot: built => ({
-      ...snap,
-      views: [{ ...snap.views[0], tracks: stripTrackIds(built) }],
+      type: 'LinearGenomeView',
+      displayName,
+      displayedRegions,
+      tracks: stripTrackIds(built),
     }),
   })
   if (reused) {
-    view.views[0]?.setDisplayedRegions(snap.views[0]!.displayedRegions)
-    view.setDisplayName(snap.displayName)
+    view.setDisplayedRegions(displayedRegions)
+    view.setDisplayName(displayName)
   }
-  await awaitSplitViewSettled(view)
-  const lgv = view.views[0]!
-  const defaultPad = (breakpointBpPerPx(0, lgv.width) * lgv.width) / 2
-  frameBreakends({
-    view: lgv,
-    refName,
-    startPos,
-    mateRefName,
-    endPos,
-    pad:
-      focusOnBreakends === true && windowSize === 0 ? defaultPad : windowSize,
-  })
+  await awaitLaunchSettled(view)
+  const defaultPad = (breakpointBpPerPx(0, view.width) * view.width) / 2
+  frameStops(
+    view,
+    stops,
+    focusOnBreakends && windowSize === 0 ? defaultPad : windowSize,
+  )
+  // on a reused row too: the call before this one may have needed no links
+  if (callset && linkDisplay) {
+    await showCallsAsLinks(view, callset)
+  }
+  if (linkedReads) {
+    linkReads(view)
+  }
 }

@@ -2,6 +2,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import { fireEvent, render, waitFor } from '@testing-library/react'
 
 import BreakpointSplitViewChoiceDialog from './BreakpointSplitViewChoiceDialog.tsx'
+import { navToMultiLevelBreak } from './navToMultiLevelBreak.ts'
 import { navToSingleLevelBreak } from './navToSingleLevelBreak.ts'
 
 import type { BreakpointSplitViewHost } from './util.ts'
@@ -152,9 +153,8 @@ test('an empty stops list is no stops given', () => {
   expect(queryByText('Follow further breakends at each end')).not.toBeNull()
 })
 
-// A launcher holding the panels already leaves nothing to infer, and past two
-// of them no single row to lay them on.
-test('given stops stand the chain row down, and past two the single row', () => {
+// A launcher holding the panels already leaves nothing to infer.
+test('given stops stand the chain row down and open in either shape', () => {
   const two = open([
     { refName: 'chr22', pos: 10_250 },
     { refName: 'chr9', pos: 20_150 },
@@ -172,7 +172,9 @@ test('given stops stand the chain row down, and past two the single row', () => 
     { refName: 'chr3', pos: 30_400 },
     { refName: 'chr22', pos: 10_200 },
   ])
-  expect(three.queryByText('Single level (single row)')).toBeNull()
+  expect(
+    three.queryByText('Opens one linear genome view with 3 loci side by side'),
+  ).not.toBeNull()
   expect(
     three.queryByText(
       'Opens 3 stacked linear genome views, one per locus the read visits',
@@ -180,7 +182,7 @@ test('given stops stand the chain row down, and past two the single row', () => 
   ).not.toBeNull()
 })
 
-test('a stop on a contig the assembly lacks is no panel, and one placed end no single row', () => {
+test('a stop on a contig the assembly lacks is no panel, and one placed locus no single row', () => {
   const decoy = open([
     { refName: 'chr22', pos: 10_250 },
     { refName: 'chrUn_KI270742v1', pos: 20_150 },
@@ -269,6 +271,91 @@ test('a negative window opens the views with no window rather than one that excl
   await waitFor(() => {
     expect(navToSingleLevelBreak).toHaveBeenCalledWith(
       expect.objectContaining({ windowSize: 0 }),
+    )
+  })
+})
+
+const chr3Junction = {
+  refName: 'chr9',
+  pos: 20_300,
+  mateRefName: 'chr3',
+  matePos: 30_000,
+}
+
+test('one row takes the whole chain, the callset and the read layout', async () => {
+  const { getByText } = open(undefined, true, feature, {
+    stableViewId: 'inspector_split',
+    callset: { trackId: 'calls' },
+    findJunctionsNear: async ({ refName }) =>
+      refName === 'chr9' ? [chr3Junction] : [],
+  })
+  fireEvent.click(getByText('Single level (single row)'))
+  fireEvent.click(getByText('Open'))
+  await waitFor(() => {
+    expect(navToSingleLevelBreak).toHaveBeenCalledWith(
+      expect.objectContaining({
+        stableViewId: 'inspector_split',
+        callset: { trackId: 'calls' },
+        linkedReads: true,
+        stops: [
+          expect.objectContaining({ refName: 'chr22' }),
+          expect.objectContaining({ refName: 'chr9' }),
+          expect.objectContaining({ refName: 'chr3' }),
+        ],
+      }),
+    )
+  })
+})
+
+test('one row opens every locus of an event', async () => {
+  const { getByText, queryByText } = open(undefined, true, feature, {
+    event: {
+      label: 'EV1',
+      junctions: [
+        {
+          refName: 'chr22',
+          pos: 10_000,
+          mateRefName: 'chr9',
+          matePos: 20_000,
+        },
+        chr3Junction,
+      ],
+    },
+  })
+  expect(
+    queryByText(
+      'Opens one linear genome view with 3 loci side by side, the loci of EV1',
+    ),
+  ).not.toBeNull()
+  fireEvent.click(getByText('Single level (single row)'))
+  fireEvent.click(getByText('Open'))
+  await waitFor(() => {
+    expect(
+      jest.mocked(navToSingleLevelBreak).mock.lastCall![0].stops,
+    ).toHaveLength(3)
+  })
+})
+
+test('both shapes open in the one view the launcher owns', async () => {
+  const { getByText } = open(undefined, true, feature, {
+    stableViewId: 'inspector_split',
+  })
+  fireEvent.click(getByText('Open'))
+  await waitFor(() => {
+    expect(navToMultiLevelBreak).toHaveBeenCalledWith(
+      expect.objectContaining({ stableViewId: 'inspector_split' }),
+    )
+  })
+})
+
+test('unticking the read links launches without asking for them', async () => {
+  const { getByText } = open()
+  fireEvent.click(getByText('Single level (single row)'))
+  fireEvent.click(getByText("Link each read's pieces and mates"))
+  fireEvent.click(getByText('Open'))
+  await waitFor(() => {
+    expect(navToSingleLevelBreak).toHaveBeenCalledWith(
+      expect.objectContaining({ linkedReads: false }),
     )
   })
 })

@@ -367,11 +367,11 @@ homology the junction formed on. For a translocation, open the
 
 ## Breakpoint split view
 
-The breakpoint split view opens synchronized panels side by side, each centered
-on one breakpoint locus. Splines connect the reads that span the junction across
-the panels, and the variant call is drawn as a thick green line with feet over
-the side each end keeps. The header bar accepts location searches in either
-panel.
+The breakpoint split view stacks one panel per breakpoint locus, each centered
+on its locus and panned and zoomed separately; **Link views** in the view menu
+moves them together. Splines connect the reads that span the junction across the
+panels, and the variant call is drawn as a thick green line with feet over the
+side each end keeps. The header bar accepts location searches in either panel.
 
 A spline takes the color its arc takes in the alignments track. The right end of
 the header, and the top of an SVG export, list the colors the view is drawing,
@@ -387,6 +387,23 @@ Hovering a spline shades the reads it joins, every segment of the read in every
 panel where it aligns, and every other spline of the same read thickens
 alongside it. Untick **Allow clicking connections** in the view menu to turn the
 overlay, read splines and variant curves alike, back into a static picture.
+
+### One row or stacked panels
+
+Every launch below opens a dialog with two shapes:
+
+- **Single level** opens the loci side by side in one linear genome view. The
+  callset draws as links where its own glyphs leave a join undrawn, a curve per
+  call with a foot over the side each end keeps, and each junction in the split
+  reads is one arc over the coverage. A row is as tall as one panel however many
+  loci it holds, and its outer sides pan on to the ends of their chromosomes.
+  **Link each read's pieces and mates**, on unless unticked, draws a read's
+  pieces and a pair's mates joined on one line, which shows a junction that no
+  read is split across. It is the track's own
+  [setting](/docs/user_guides/alignments_track#pileup-connectors), so it changes
+  the track wherever it is open.
+- **Split level** stacks a panel per locus. Each locus gets the full width and a
+  coverage scale to itself, for reading the bases at two breakends at once.
 
 ### Launching the breakpoint split view
 
@@ -419,10 +436,9 @@ A BND record names one partner, so a split view launched from one record opens
 two loci, however many the rearrangement has. With **Follow further breakends at
 each end** ticked, JBrowse reads the rest from the callset: at each end of the
 chain it looks for another junction leaving from within a kilobase of the same
-place, and takes it when there is exactly one, adding a panel per hop up to
+place, and takes it when there is exactly one, adding a locus per hop up to
 four. Only the two launches that can read the callset offer it, a variant
-track's right-click menu and a click on a chord drawn from that same file, and
-only for the stacked shape.
+track's right-click menu and a click on a chord drawn from that same file.
 
 <Figure caption="The breakend's right-click menu, then the dialog with Follow further breakends ticked; the three panels it opens are the figure above." src="/img/cancer_sv/split_view_from_breakend.png" />
 

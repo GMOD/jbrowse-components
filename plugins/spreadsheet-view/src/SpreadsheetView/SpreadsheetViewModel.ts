@@ -336,13 +336,23 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
           },
           /**
            * #getter
+           * the track the sheet's rows were read from, where it is one, with no
+           * filter, since the sheet reads every record of the file
+           */
+          get callset() {
+            const { existingTrackId } = self.importWizard
+            return existingTrackId
+              ? { trackId: existingTrackId, filters: [] }
+              : undefined
+          },
+          /**
+           * #getter
            * every track a row's drill-down opens with, the loaded file's own
            * first
            */
           get drilldownTrackIds(): string[] {
-            const { existingTrackId } = self.importWizard
             return [
-              ...(existingTrackId ? [existingTrackId] : []),
+              ...(this.callset ? [this.callset.trackId] : []),
               ...self.drilldownTracks,
             ]
           },

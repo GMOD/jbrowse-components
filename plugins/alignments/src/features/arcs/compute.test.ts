@@ -786,6 +786,8 @@ describe('computeArcsFromPileupData', () => {
       // Four arcs, no two of them coalescing — and every one carrying the four
       // reads behind the event rather than the one at its own bp.
       expect(crossRegion.map(a => a.support)).toEqual([4, 4, 4, 4])
+      // and naming the one cluster, so a sum over them can count it once
+      expect(crossRegion.map(a => a.cluster)).toEqual([0, 0, 0, 0])
     })
   })
 
