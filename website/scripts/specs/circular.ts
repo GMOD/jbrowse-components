@@ -119,9 +119,7 @@ export const circularSpecs: ScreenshotSpec[] = [
     viewportHeight: 900,
   },
 
-  // No legend: the view's key shows one swatch for the whole track, in the
-  // first source's color. The caption names the two bands. Tumor sits outside
-  // because an inner band resolves coarser.
+  // Tumor sits outside because an inner band resolves coarser.
   {
     mode: 'url',
     name: 'circular_view/tumor_normal_rings',
@@ -132,6 +130,7 @@ export const circularSpecs: ScreenshotSpec[] = [
           type: 'CircularView',
           assembly: 'hg19',
           height: 780,
+          legend: { show: true },
           tracks: [
             {
               trackId: 'colo829_coverage_pair',
