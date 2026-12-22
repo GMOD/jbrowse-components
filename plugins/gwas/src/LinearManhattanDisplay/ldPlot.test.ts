@@ -5,7 +5,7 @@ import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { diffTrackConfig } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
-import { applyPatch, getSnapshot } from '@jbrowse/mobx-state-tree'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { INDEX_SNP_MISSING } from '../GWASAdapter/ldJoin.ts'
 import { MISSING_SCORE_COLUMN_FACT } from '../GWASAdapter/missingScoreColumn.ts'
@@ -490,12 +490,10 @@ test('right-clicking a point colors by LD to it as the index', () => {
   expect(display.indexSnp).toBe('ctgA:500')
 })
 
-// Studies of one locus rarely share a top hit, so each track's own pick colors
-// it by a different SNP.
-test('right-click sets one index on every GWAS track in the view', () => {
-  const { view, track, display } = createTestEnvironment({
-    marks: LD_MARKS,
-  }).createDisplay({ displaySnapshot: { indexSnp: 'ctgA:100' } })
+test('right-click sets one index on every track in the view with an LD file', async () => {
+  const { view, display } = createTestEnvironment({
+    otherTracks: { plain: true, noLd: false },
+  }).createDisplay()
   const all = () => {
     display.openContextMenu({
       clientX: 0,
@@ -510,22 +508,35 @@ test('right-click sets one index on every GWAS track in the view', () => {
           String(i.label).startsWith('Color all GWAS tracks by LD to ctgA'),
       )
   }
+  const show = async (trackId: string) => {
+    const track = await view.showTrack(trackId)
+    return track.displays[0] as LinearManhattanDisplayModel
+  }
+  const noLd = await show('noLd')
   expect(all()).toBeUndefined()
-
-  const { id: _id, ...snap } = getSnapshot<{ id: string }>(track)
-  applyPatch(view, { op: 'add', path: '/tracks/-', value: snap })
-  const other = view.tracks[1]!.displays[0] as typeof display
-  expect(other.indexSnp).toBe('ctgA:100')
-  display.colorByLdToHit({ refName: 'ctgA', start: 299 })
-  expect(other.indexSnp).toBe('ctgA:100')
+  const plain = await show('plain')
+  expect(plain.ldColored).toBe(false)
 
   const item = all()
   if (!item || !('onClick' in item)) {
-    throw new Error('the item is not offered beside a second GWAS track')
+    throw new Error('the item is not offered beside a second track with LD')
   }
   item.onClick()
   const picked = `ctgA:${HIT.start + 1}`
-  expect([display.indexSnp, other.indexSnp]).toEqual([picked, picked])
+  expect([display, plain, noLd].map(d => [d.indexSnp, d.ldColored])).toEqual([
+    [picked, true],
+    [picked, true],
+    [undefined, false],
+  ])
+  expect(getSnapshot(noLd.conf)).not.toHaveProperty('marks')
+})
+
+test('a stack has LD to color by where any of its studies has an LD file', () => {
+  const stacked = (stack: boolean[]) =>
+    createTestEnvironment({ stack, marks: LD_MARKS }).createDisplay().display
+  expect(stacked([false, true]).joinsLd).toBe(true)
+  expect(labels(stacked([false, true]).trackMenuItems())).toContain('LD')
+  expect(stacked([false, false]).joinsLd).toBe(false)
 })
 
 test('the LD menu is there only for a track with an LD file', () => {

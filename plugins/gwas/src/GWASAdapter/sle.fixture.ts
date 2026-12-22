@@ -35,11 +35,18 @@ export class SleLDAdapter extends BaseAdapter {
   async getHeader() {
     return header
   }
+
+  async getRefNames() {
+    return [...new Set(records.map((r: PlinkLDRecord) => r.chrA))]
+  }
 }
 
-export function slePluginManager() {
+export function slePluginManager(
+  addMore: (pluginManager: PluginManager) => void = () => {},
+) {
   const pluginManager = new PluginManager()
   GWASAdapterF(pluginManager)
+  addMore(pluginManager)
   pluginManager.addAdapterType(
     () =>
       new AdapterType({

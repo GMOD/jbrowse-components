@@ -6,19 +6,56 @@ import { BedTabixAdapter } from '@jbrowse/plugin-bed'
 import { defer, firstValueFrom, forkJoin, mergeMap, of, toArray } from 'rxjs'
 
 import { LD_FIELD, LD_ROLE_FIELD } from './ldFields.ts'
-import { joinLd, ldOfIndex, ldToIndex } from './ldJoin.ts'
+import { joinLd, ldOfIndex, ldToIndex, refNameIn } from './ldJoin.ts'
 import {
   MISSING_SCORE_COLUMN_FACT,
   missingScoreColumn,
 } from './missingScoreColumn.ts'
 import { getScoreTransform } from './scoreTransforms.ts'
-import { TOP_HIT_FACT, topHitsOf } from './topHit.ts'
+import { TOP_HIT_FACT, readTopHits, topHitsOf } from './topHit.ts'
 
 import type { GWASAdapterConfig } from './configSchema.ts'
-import type { GWASFetchOptions, JoinedLd, LdJoin, LdToIndex } from './ldJoin.ts'
+import type {
+  GWASFetchOptions,
+  JoinedLd,
+  LdAtIndex,
+  LdJoin,
+  LdToIndex,
+} from './ldJoin.ts'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { Feature, Region } from '@jbrowse/core/util'
+import type { LDRecordSource } from '@jbrowse/ld-core'
 import type { BedFeatureData } from '@jbrowse/plugin-bed'
+
+interface LdRead<T> {
+  key: string
+  load: (opts: BaseOptions) => Promise<T>
+}
+
+// A stack's studies share one LD adapter where they name one file, so the
+// index's pairs are read and parsed once for all of them.
+const ldReads = new WeakMap<LDRecordSource, LdRead<LdAtIndex>>()
+
+function readLdAtIndex(source: LDRecordSource, join: LdJoin) {
+  const key = `${join.refNames[0]}:${join.start}`
+  const held = ldReads.get(source)
+  if (held?.key === key) {
+    return held
+  }
+  const read = {
+    key,
+    load: cachedSetup({
+      label: 'Downloading LD data',
+      setup: async (opts: BaseOptions) => {
+        const names = await source.getRefNames(opts)
+        const refName = refNameIn(names, join.refNames)
+        return ldToIndex(source, { start: join.start, refName }, opts)
+      },
+    }),
+  }
+  ldReads.set(source, read)
+  return read
+}
 
 export default class GWASAdapter extends BedTabixAdapter {
   declare config: GWASAdapterConfig
@@ -40,15 +77,10 @@ export default class GWASAdapter extends BedTabixAdapter {
 
   // The window is the index's, not the fetched region's, so every region
   // under one index shares one read, which only all of them aborting cancels.
-  private ldLookup:
-    | {
-        key: string
-        load: (opts: BaseOptions) => Promise<LdToIndex | undefined>
-      }
-    | undefined
+  private ldLookup: LdRead<LdToIndex | undefined> | undefined
 
   private ldToIndex(join: LdJoin, region: Region, opts: GWASFetchOptions) {
-    const key = `${join.refName}:${join.start}`
+    const key = `${join.refNames[0]}:${join.start}`
     if (this.ldLookup?.key !== key) {
       this.ldLookup = {
         key,
@@ -74,7 +106,7 @@ export default class GWASAdapter extends BedTabixAdapter {
       )
     }
     const [at, rowsAtIndex] = await Promise.all([
-      ldToIndex(dataAdapter, join, opts),
+      readLdAtIndex(dataAdapter, join).load(opts),
       firstValueFrom(
         super
           .getFeatures(
@@ -84,7 +116,7 @@ export default class GWASAdapter extends BedTabixAdapter {
           .pipe(toArray()),
       ),
     ])
-    return ldOfIndex(at, rowsAtIndex, join)
+    return ldOfIndex(at, rowsAtIndex, join.start)
   }
 
   // a headerless BED declares no column by the default name
@@ -132,6 +164,16 @@ export default class GWASAdapter extends BedTabixAdapter {
       : f
   }
 
+  // A study with no LD file in a stack that joins LD: its own column of either
+  // name is no r² to the index.
+  private withoutLdFields(f: Feature) {
+    if (f.get(LD_FIELD) === undefined && f.get(LD_ROLE_FIELD) === undefined) {
+      return f
+    }
+    const { [LD_FIELD]: _r2, [LD_ROLE_FIELD]: _role, ...rest } = f.toJSON()
+    return new SimpleFeature(rest)
+  }
+
   // The top hits are read here, off the rescored file before every step of
   // the plot, so nothing a plot filters or draws moves the index the join
   // follows; the join writes no score, so it cannot move it either.
@@ -145,17 +187,24 @@ export default class GWASAdapter extends BedTabixAdapter {
       mergeMap(([lookup, loaded, missing]) => {
         const { joined, notice } =
           ld && lookup
-            ? joinLd(loaded, lookup, ld)
+            ? joinLd(loaded, lookup, ld.start, region)
             : { joined: [], notice: undefined }
         if (notice) {
           opts.notices?.push(notice)
         }
-        const features = loaded.map((f, i) => this.joined(f, joined[i]))
+        const features =
+          ld && !this.ldAdapterConfig
+            ? loaded.map(f => this.withoutLdFields(f))
+            : loaded.map((f, i) => this.joined(f, joined[i]))
         if (facts && missing) {
           facts[MISSING_SCORE_COLUMN_FACT] = missing
         }
+        // a stack's studies share one `facts`
         if (facts && this.ldAdapterConfig) {
-          facts[TOP_HIT_FACT] = topHitsOf(features, region)
+          facts[TOP_HIT_FACT] = [
+            ...readTopHits(facts),
+            ...topHitsOf(features, region),
+          ]
         }
         return features
       }),

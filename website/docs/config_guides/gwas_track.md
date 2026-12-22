@@ -174,18 +174,18 @@ open on one you choose, as a figure or a shared link does, give its position as
 
 ## Several studies
 
-To compare one locus across studies, give each study a separate `GWASTrack`,
-with an `ldAdapter` on each. Every track then has the axis its own peak needs.
-Each one also picks its own top hit as the index SNP, so put them on one index
-before comparing colors: right-click a point and choose **Color all GWAS tracks
-by LD to ...**, or write the same `indexSnp` on each track's entry in the
-session spec above.
+To read one locus closely in a few studies, give each a separate `GWASTrack`
+with the `ldAdapter` and marks above, so each has the axis its own peak needs.
+Write the same `indexSnp` on each track's entry in the session spec, since
+otherwise each track picks its own top hit and the colors refer to different
+SNPs.
 
-To scan many studies at once, stack them in one track. `MultiWiggleAdapter`
-takes a `GWASAdapter` per study and names each with its `source`, and `rows`
-draws a row per study. The rows share one axis, so a `symlog` scale keeps a weak
-peak readable beside a strong one. Leaving `rows` out and coloring by `source`
-overlays the studies instead:
+To compare many studies, stack them in one track. `MultiWiggleAdapter` takes a
+`GWASAdapter` per study and names each with its `source`, and `rows` draws a row
+per study. The rows share one axis, so a `symlog` scale keeps a weak peak
+readable beside a strong one; its `constant` is the score below which the axis
+stays close to linear, which keeps the noise low. The rule marks genome-wide
+significance on every row. Leaving `rows` out overlays the studies instead:
 
 ```json addtrack
 {
@@ -216,7 +216,12 @@ overlays the studies instead:
   "displayDefaults": {
     "height": 360,
     "rows": "source",
-    "encoding": { "y": { "scale": { "type": "symlog" } } },
+    "encoding": {
+      "y": {
+        "scale": { "type": "symlog", "constant": 5 },
+        "rules": [{ "value": 7.3, "label": "p = 5e-8" }]
+      }
+    },
     "marks": [
       { "mark": "point", "encoding": { "y": "score", "color": "source" } }
     ]
@@ -226,8 +231,13 @@ overlays the studies instead:
 
 A file with a p-value column per ancestry, as Pan-UKB writes, takes the same
 form: list the file once per column, each entry with a different `scoreColumn`
-and `source`. LD coloring reads the `ldAdapter` of a track's own `GWASAdapter`,
-so a stacked track has none.
+and `source`.
+
+A stack colors by LD too. Give each study's `GWASAdapter` an `ldAdapter`, the
+same file for all or a panel per ancestry, and use the two LD marks from
+[the example above](#example). The track has one index SNP, the top hit across
+the studies with an `ldAdapter` or the `indexSnp` you write, and a study without
+one draws grey.
 
 ## Any scored feature file
 

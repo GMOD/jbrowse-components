@@ -43,6 +43,11 @@ it, and the menus that set both.
   `colorAllByLdToHit` writes it on every display that `takesLdIndex`. Studies of
   a locus rarely share a top hit, so each track's own pick colors it by a
   different SNP.
+- **A stack joins LD through its studies** (2026-12-22). `MultiWiggleAdapter`
+  hands each `GWASAdapter` the fetch's `opts`, so the join names the index's
+  contig by all its aliases and each study picks the one its own `ldAdapter`'s
+  file uses. One track is one index. A row per study with its own y axis is not
+  built: on a shared `symlog` axis a peak of 24 reads beside one of 312.
 - **A join that colors little says why** (`sparseIndexNotice`,
   `LD_FILE_HAS_NO_R2`), through the fetch's `notices`.
 - The byte gate stays off: a genome-wide view is the display's case.
@@ -80,9 +85,7 @@ the mark rules on any display whose manifest lists `marks`.
   refetch and recolor tracks the reader did not touch.
 - **A multi-GWAS display, or this one folded into `LinearMarkDisplay`.** Rows and
   overlays of several studies already draw here over `MultiWiggleAdapter`, and
-  the class holds only the LD join.
-- **The LD join through a `MultiWiggleAdapter`'s members.** Rows share one axis
-  (ADR-141), so at FTO a BMI peak of 312 flattens a type 2 diabetes peak of 24;
-  separate tracks compare a locus, and a stack scans many studies.
+  the class holds only the LD join. Folded in, the join, the index and the menus
+  would each need a general mechanism with one user.
 - **A notice for an LD plot whose marks all fail `placesEachSnp`.** The
   adapter's notice covers the grey plot.

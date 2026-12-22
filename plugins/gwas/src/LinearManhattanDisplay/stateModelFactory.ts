@@ -77,18 +77,18 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * The `ldAdapter` on the track's `GWASAdapter`, or undefined for none.
-       * Read off the live track, since `self.adapterConfig` is a snapshot,
-       * which leaves out a slot at its default.
-       */
-      get ldAdapterConfig(): Record<string, unknown> | undefined {
-        return getConf(self.parentTrack, ['adapter', 'ldAdapter'])
-      },
-      /**
-       * #getter
+       * Whether the track's `GWASAdapter` has an `ldAdapter`, or any study's
+       * does where `MultiWiggleAdapter` stacks several. A study with none
+       * draws as "No LD data".
        */
       get hasLdData(): boolean {
-        return this.ldAdapterConfig !== undefined
+        const track = self.parentTrack
+        const members: { ldAdapter?: unknown }[] =
+          getConf(track, ['adapter', 'subadapters']) ?? []
+        return (
+          getConf(track, ['adapter', 'ldAdapter']) !== undefined ||
+          members.some(m => m.ldAdapter !== undefined)
+        )
       },
       /**
        * #getter
@@ -142,7 +142,8 @@ export function stateModelFactory(
        *
        * A tie goes to the lowest region index, then the lowest position,
        * never to arrival order, so one load picks the same SNP however its
-       * regions land (`ldAutoIndex.test.ts`).
+       * regions, or a stack's studies, land (`ldAutoIndex.test.ts`). A stack's
+       * hidden rows count too, since a focus moves no index.
        */
       get topSnp(): string | undefined {
         const blocks = self.trackVisibleRegions.toSorted(
@@ -154,7 +155,9 @@ export function stateModelFactory(
         for (const block of blocks) {
           const idx = block.displayedRegionIndex
           const hits = self.loadedRegions.has(idx)
-            ? readTopHits(self.rpcDataMap.get(idx)?.facts)
+            ? readTopHits(self.rpcDataMap.get(idx)?.facts).toSorted(
+                (a, b) => a.start - b.start,
+              )
             : []
           for (const hit of hits) {
             if (
@@ -192,15 +195,12 @@ export function stateModelFactory(
        * #method
        * The LD join as one region's fetch asks the adapter for it.
        */
-      async resolveAdapterOptions(
+      resolveAdapterOptions(
         { ld }: { ld: string },
         region: Region,
-        signal?: AbortSignal,
       ): Promise<{ ld: LdJoin } | undefined> {
-        const config = self.ldAdapterConfig
-        const join =
-          config && (await ldJoinFor(self, config, ld, region, signal))
-        return join ? { ld: join } : undefined
+        const join = ldJoinFor(self, ld, region)
+        return Promise.resolve(join ? { ld: join } : undefined)
       },
       /**
        * #getter

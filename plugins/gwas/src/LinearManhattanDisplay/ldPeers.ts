@@ -3,7 +3,7 @@ import { viewDisplays } from '@jbrowse/core/util/viewDisplays'
 import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 /** A Manhattan display another one in its view can set the index SNP of. */
-export interface LdPeer {
+interface LdPeer {
   takesLdIndex: boolean
   colorByLdToHit: (hit: { refName: string; start: number }) => void
 }

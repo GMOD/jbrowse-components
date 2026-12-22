@@ -65,9 +65,7 @@ export async function loadRefNameMap(
       // adapter's index download happens here during refname mapping
       // (getContigs or getRefNames -> setup) and this is the only place its "Downloading
       // index" progress can surface. For an in-memory adapter it is not an
-      // index but the whole file — GWAS LD coloring resolves a second map
-      // against its PLINK `.ld` sub-adapter, and that adapter parses all of it
-      // to answer `getRefNames`.
+      // index but the whole file, parsed to answer `getRefNames`.
       //
       // This was latent for a while, and what revived it is one line elsewhere
       // that is easy to undo by tidying: `BaseRpcDriver.call` strips

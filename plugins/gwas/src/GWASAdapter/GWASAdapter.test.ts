@@ -1,10 +1,13 @@
 import PluginManager from '@jbrowse/core/PluginManager'
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { clearAdapterCache } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
+import AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
+import MultiWiggleAdapterF from '../../../wiggle/src/MultiWiggleAdapter/index.ts'
 import GWASAdapter from './GWASAdapter.ts'
 import GWASAdapterConfigSchema from './configSchema.ts'
 import { INDEX_SNP_MISSING, sparseIndexNotice } from './ldJoin.ts'
@@ -156,7 +159,7 @@ describe('an LD join asked for through the fetch options', () => {
 
   it("writes each SNP its r² to the index, read from the adapter's ldAdapter", async () => {
     const features = await sle({
-      ld: { start: SLE_INDEX_START, refName: '2' },
+      ld: { start: SLE_INDEX_START, refNames: ['2'] },
     })
     const index = named(features, 'rs4274624')
     const partner = named(features, 'rs193239665')
@@ -174,7 +177,7 @@ describe('an LD join asked for through the fetch options', () => {
 
   it("keeps a file's own r2 column out of the join's field", async () => {
     const features = await sle(
-      { ld: { start: SLE_INDEX_START, refName: '2' } },
+      { ld: { start: SLE_INDEX_START, refNames: ['2'] } },
       SLE_REGION,
       {
         ...SLE_ADAPTER,
@@ -197,7 +200,7 @@ describe('an LD join asked for through the fetch options', () => {
 
   it('joins only the index where the LD file is asked under another name', async () => {
     const features = await sle({
-      ld: { start: SLE_INDEX_START, refName: 'chr2' },
+      ld: { start: SLE_INDEX_START, refNames: ['chr2'] },
     })
     expect(features.filter(f => f.get('r2') !== undefined)).toEqual([
       named(features, 'rs4274624'),
@@ -211,13 +214,16 @@ describe('an LD join asked for through the fetch options', () => {
       return notices
     }
     expect(
-      await noticesOf({ start: SLE_INDEX_START, refName: 'chr2' }),
+      await noticesOf({ start: SLE_INDEX_START, refNames: ['chr2'] }),
     ).toEqual([INDEX_SNP_MISSING])
-    expect(await noticesOf({ start: SLE_INDEX_START, refName: '2' })).toEqual(
-      [],
-    )
     expect(
-      await noticesOf({ start: SLE_INDEX_START + 1, refName: '2' }),
+      await noticesOf({ start: SLE_INDEX_START, refNames: ['2'] }),
+    ).toEqual([])
+    expect(
+      await noticesOf({ start: SLE_INDEX_START + 1, refNames: ['2'] }),
+    ).toEqual([INDEX_SNP_MISSING])
+    expect(
+      await noticesOf({ start: SLE_REGION.end + 1, refNames: ['2'] }),
     ).toEqual([])
   })
 
@@ -225,7 +231,7 @@ describe('an LD join asked for through the fetch options', () => {
   it('names the SNP the LD file lists an index it was not written for under', async () => {
     const notices: string[] = []
     const features = await sle({
-      ld: { start: 191_964_632, refName: '2' },
+      ld: { start: 191_964_632, refNames: ['2'] },
       notices,
     })
     expect(notices).toEqual([sparseIndexNotice(['rs4274624 at 2:191,958,656'])])
@@ -237,7 +243,7 @@ describe('an LD join asked for through the fetch options', () => {
   it('notes nothing for a region too narrow to hold a partner', async () => {
     const notices: string[] = []
     const features = await sle(
-      { ld: { start: SLE_INDEX_START, refName: '2' }, notices },
+      { ld: { start: SLE_INDEX_START, refNames: ['2'] }, notices },
       { ...SLE_REGION, start: SLE_INDEX_START - 50, end: SLE_INDEX_START + 50 },
     )
     expect(features.map(f => f.get('ld_role'))).toEqual(['index'])
@@ -255,7 +261,7 @@ describe('an LD join asked for through the fetch options', () => {
       adapterConfig: SLE_ADAPTER,
     })
     const fetch = (start: number, region = SLE_REGION) => {
-      const opts: GWASFetchOptions = { ld: { start, refName: '2' } }
+      const opts: GWASFetchOptions = { ld: { start, refNames: ['2'] } }
       return dataAdapter.getFeaturesArray(region, opts)
     }
     await fetch(SLE_INDEX_START)
@@ -300,7 +306,7 @@ describe('an LD join asked for through the fetch options', () => {
       })
       const fetch = (region: typeof SLE_REGION, signal?: AbortSignal) =>
         dataAdapter.getFeaturesArray(region, {
-          ld: { start: SLE_INDEX_START, refName: '2' },
+          ld: { start: SLE_INDEX_START, refNames: ['2'] },
           signal,
         } as GWASFetchOptions)
       return { read, release, fetch }
@@ -342,7 +348,117 @@ describe('an LD join asked for through the fetch options', () => {
     const top = Math.max(...features.map(f => f.get('score')!))
     expect(Math.max(...hits.map(h => h.score))).toBe(top)
     const index = hits.find(h => h.score === top)!
-    const joined = await reported({ ld: { start: index.start, refName: '2' } })
+    const joined = await reported({
+      ld: { start: index.start, refNames: ['2'] },
+    })
     expect(joined.hits).toEqual(hits)
+  })
+
+  describe('a stack of studies', () => {
+    const { ldAdapter: _none, ...noLd } = SLE_ADAPTER
+    // an LD file with nothing to say of the index
+    class EmptyLDAdapter extends SleLDAdapter {
+      override async getLDRecords() {
+        return []
+      }
+    }
+
+    async function stack(...subadapters: Record<string, unknown>[]) {
+      const dataAdapter = await getFeatureAdapterOrThrow({
+        pluginManager: slePluginManager(pluginManager => {
+          MultiWiggleAdapterF(pluginManager)
+          pluginManager.addAdapterType(
+            () =>
+              new AdapterType({
+                name: 'EmptyLDAdapter',
+                configSchema: ConfigurationSchema(
+                  'EmptyLDAdapter',
+                  {},
+                  { explicitlyTyped: true, closed: true },
+                ),
+                getAdapterClass: () => Promise.resolve(EmptyLDAdapter),
+              }),
+          )
+        }),
+        sessionId: 's',
+        adapterConfig: { type: 'MultiWiggleAdapter', subadapters },
+      })
+      const facts: Record<string, unknown> = {}
+      const notices: string[] = []
+      const features = await dataAdapter.getFeaturesArray(SLE_REGION, {
+        ld: { start: SLE_INDEX_START, refNames: ['chr2', '2'] },
+        facts,
+        notices,
+      } as GWASFetchOptions)
+      const of = (source: string) =>
+        features.filter(f => f.get('source') === source)
+      const roles = (source: string) =>
+        ['index', 'partner'].map(
+          role => of(source).filter(f => f.get('ld_role') === role).length,
+        )
+      return { facts, notices, of, roles }
+    }
+
+    it('joins each study with an LD file, and reads a shared one once', async () => {
+      const read = jest.spyOn(SleLDAdapter.prototype, 'getLDRecords')
+      const { facts, notices, of, roles } = await stack(
+        { ...SLE_ADAPTER, source: 'low', scoreTransform: 'jexl:score/2' },
+        { ...SLE_ADAPTER, source: 'high' },
+        { ...noLd, source: 'no LD file', scoreTransform: 'jexl:score*2' },
+      )
+      const [index, partners] = roles('high')
+      expect(index).toBe(1)
+      expect(partners).toBeGreaterThan(100)
+      expect(roles('low')).toEqual([index, partners])
+      expect(roles('no LD file')).toEqual([0, 0])
+      // the top hit of every study with an LD file, whichever lands last
+      expect(Math.max(...readTopHits(facts).map(h => h.score))).toBe(
+        Math.max(...of('high').map(f => f.get('score')!)),
+      )
+      expect(notices).toEqual([])
+      expect(read).toHaveBeenCalledTimes(1)
+      read.mockRestore()
+    })
+
+    it('names the study a notice speaks of, unless it is all of them', async () => {
+      const empty = { type: 'EmptyLDAdapter' }
+      expect(
+        (
+          await stack(
+            { ...SLE_ADAPTER, source: 'covered' },
+            { ...SLE_ADAPTER, source: 'uncovered', ldAdapter: empty },
+          )
+        ).notices,
+      ).toEqual([`uncovered: ${INDEX_SNP_MISSING}`])
+      expect(
+        (
+          await stack(
+            { ...SLE_ADAPTER, source: 'a', ldAdapter: empty },
+            { ...SLE_ADAPTER, source: 'b', ldAdapter: empty },
+          )
+        ).notices,
+      ).toEqual([INDEX_SNP_MISSING])
+    })
+
+    it("leaves an r2 column of a study with no LD file out of the join's field", async () => {
+      const { of } = await stack(
+        { ...SLE_ADAPTER, source: 'joined' },
+        {
+          ...noLd,
+          source: 'no LD file',
+          columnNames: [
+            'chrom',
+            'chromStart',
+            'name',
+            'ref',
+            'alt',
+            'neg_log_pvalue',
+            'r2',
+          ],
+        },
+      )
+      expect(of('no LD file').length).toBeGreaterThan(0)
+      expect(of('no LD file').every(f => f.get('r2') === undefined)).toBe(true)
+    })
   })
 })

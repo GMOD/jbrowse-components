@@ -1,4 +1,4 @@
-import { SimpleFeature, getSession } from '@jbrowse/core/util'
+import { SimpleFeature } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { colorAt, featureIndexAt } from '@jbrowse/core/util/markEncoding'
 import {
@@ -44,7 +44,7 @@ describe('a point reads back as its whole GWAS record', () => {
     adapterConfig: SLE_ADAPTER,
     region: SLE_REGION,
     layers: display.layerRequests,
-    opts: { ld: { start: SLE_INDEX_START, refName: '2' } },
+    opts: { ld: { start: SLE_INDEX_START, refNames: ['2'] } },
   }
 
   async function drawnAt(mark: number, start: number) {
@@ -181,8 +181,7 @@ test('a region no worker fetch produced holds no request, and a click on it asks
 
 // The LD file may spell a contig otherwise than the view and the GWAS file,
 // and the worker has no aliases to find out, so each region's fetch carries
-// the LD file's name for its contig, resolved here. The harness shows ctgA
-// and ctgB.
+// every name its contig has. The harness shows ctgA and ctgB.
 describe('the LD join a fetch asks for', () => {
   async function fetchedOpts(
     indexSnp: string,
@@ -193,9 +192,6 @@ describe('the LD join a fetch asks for', () => {
     const { display } = createDisplay({
       displaySnapshot: { indexSnp },
     })
-    const names = jest
-      .spyOn(getSession(display).assemblyManager, 'getRefNameMapForAdapter')
-      .mockResolvedValue({ ctgA: 'LD_ctgA', ctgB: 'LD_ctgB' })
     await waitFor(() => {
       expect(display.rpcDataMap.size).toBe(2)
     })
@@ -203,13 +199,12 @@ describe('the LD join a fetch asks for', () => {
       callsOf(mockRpcCall, 'CoreGetEncodedLayers').find(
         ([, , args]) => args.region.refName === refName,
       )![2].opts
-    return { opts: [optsOn('ctgA'), optsOn('ctgB')], names }
+    return [optsOn('ctgA'), optsOn('ctgB')]
   }
 
-  it("names a placed index by its start and the region's contig in the LD file's spelling", async () => {
-    const { opts } = await fetchedOpts('chrA:501', LD_MARKS)
-    expect(opts).toEqual([
-      { ld: { start: 500, refName: 'LD_ctgA' } },
+  it("names a placed index by its start and every name of the region's contig", async () => {
+    expect(await fetchedOpts('chrA:501', LD_MARKS)).toEqual([
+      { ld: { start: 500, refNames: ['ctgA', 'chra'] } },
       undefined,
     ])
   })
@@ -245,9 +240,6 @@ describe('the LD join a fetch asks for', () => {
     const { display } = createDisplay({
       displaySnapshot: { indexSnp: 'ctgA:501' },
     })
-    jest
-      .spyOn(getSession(display).assemblyManager, 'getRefNameMapForAdapter')
-      .mockResolvedValue({ ctgA: 'LD_ctgA' })
 
     const exported = await display.exportedFeatures(snps(false))
 
@@ -257,22 +249,16 @@ describe('the LD join a fetch asks for', () => {
     ])
     expect(callsOf(mockRpcCall, 'CoreGetFeatures')[0]![2].opts.ld).toEqual({
       start: 500,
-      refName: 'LD_ctgA',
+      refNames: ['ctgA', 'chra'],
     })
   })
 
   it('joins nothing to an index that is no chr:bp', async () => {
-    const { opts, names } = await fetchedOpts('rs1', LD_MARKS)
-    expect(opts).toEqual([undefined, undefined])
-    expect(names).not.toHaveBeenCalled()
+    expect(await fetchedOpts('rs1', LD_MARKS)).toEqual([undefined, undefined])
   })
 
-  // Resolving the LD file's names reads its refNames, which for the in-memory
-  // PLINK adapter parses the whole `.ld` file: a download a plot reading no LD
-  // field must not pay.
-  it('resolves nothing for a plot that reads no LD field', async () => {
-    const { opts, names } = await fetchedOpts('ctgA:501')
-    expect(opts).toEqual([undefined, undefined])
-    expect(names).not.toHaveBeenCalled()
+  // the in-memory PLINK adapter parses the whole `.ld` file for a join
+  it('asks for no join where the plot reads no LD field', async () => {
+    expect(await fetchedOpts('ctgA:501')).toEqual([undefined, undefined])
   })
 })

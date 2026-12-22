@@ -270,7 +270,7 @@ export class Assembly {
       cytobandsByRefName: computed,
       initialized: computed,
       allRefNames: computed,
-      namesByCanonicalRefName: computed,
+      namesByCanonicalRefName: computed({ keepAlive: true }),
       refNames: computed,
       wholeGenomeRegions: computed,
       refNameToIndex: computed,
@@ -600,7 +600,8 @@ export class Assembly {
    * canonical refName -> every name this assembly has for that sequence,
    * canonical first. The inverse of `refNameAliases`, memoized here because
    * the readers that want it want the whole table (the About dialog's alias
-   * listing) rather than one row. Undefined until the aliases load.
+   * listing) rather than one row, and kept alive for a fetch reading it
+   * outside any reaction. Undefined until the aliases load.
    */
   get namesByCanonicalRefName() {
     return !this.refNameAliases

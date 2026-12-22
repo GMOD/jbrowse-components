@@ -7,12 +7,15 @@ import {
   joinLd,
   ldOfIndex,
   ldToIndex,
+  refNameIn,
   sparseIndexNotice,
 } from './ldJoin.ts'
 
-import type { LdJoin } from './ldJoin.ts'
+import type { LdIndex } from './ldJoin.ts'
 import type { NoAssemblyRegion } from '@jbrowse/core/util/types'
 import type { LDRecordSource, PlinkLDRecord } from '@jbrowse/ld-core'
+
+const REGION = { start: 0, end: 10_000 }
 
 function rec(p: Partial<PlinkLDRecord>): PlinkLDRecord {
   return {
@@ -61,11 +64,14 @@ function feat(p: { name?: string; start: number; score?: number }) {
 
 async function joined(
   records: PlinkLDRecord[],
-  join: LdJoin,
+  join: LdIndex,
   features: SimpleFeature[],
 ) {
   const ld = await ldToIndex(source(join.refName, records), join)
-  return joinLd(features, ld, join).joined.map(out => [out?.r2, out?.role])
+  return joinLd(features, ld, join.start, REGION).joined.map(out => [
+    out?.r2,
+    out?.role,
+  ])
 }
 
 test('the index reads r² 1 and each partner its own, either orientation', async () => {
@@ -130,7 +136,7 @@ describe('a SNP and an indel the LD file holds at the index position', () => {
     const ld = ldOfIndex(
       await read(),
       [feat({ name: 'rsIndex', start: 99 })],
-      join,
+      join.start,
     )
     expect([...ld.byName]).toEqual([['rsB', 0.8]])
     expect([...ld.byStart]).toEqual([[199, 0.8]])
@@ -140,7 +146,7 @@ describe('a SNP and an indel the LD file holds at the index position', () => {
     const ld = ldOfIndex(
       await read(),
       [feat({ name: '1:100:A:G', start: 99 })],
-      join,
+      join.start,
     )
     expect([...ld.byName]).toEqual([
       ['rsB', 0.1],
@@ -285,19 +291,33 @@ describe('the missing-index notice', () => {
 
   it('is raised where the LD file names no partner of a shown index', () => {
     const empty = { byName: new Map(), byStart: new Map() }
-    expect(joinLd([index, unlisted], empty, join).notice).toBe(
+    expect(joinLd([index, unlisted], empty, join.start, REGION).notice).toBe(
       INDEX_SNP_MISSING,
     )
   })
 
   it('is not raised for a partner the GWAS file lacks', () => {
     const ld = { byName: new Map(), byStart: new Map([[1199, 0.5]]) }
-    expect(joinLd([index, unlisted], ld, join).notice).toBeUndefined()
+    expect(
+      joinLd([index, unlisted], ld, join.start, REGION).notice,
+    ).toBeUndefined()
   })
 
   it('is not raised where the index is off the region', () => {
     const empty = { byName: new Map(), byStart: new Map() }
-    expect(joinLd([unlisted], empty, join).notice).toBeUndefined()
+    expect(
+      joinLd([unlisted], empty, join.start, { start: 1000, end: 2000 }).notice,
+    ).toBeUndefined()
+  })
+
+  // an index picked on another track may be a SNP this study never tested
+  it('is raised where the study has no row at the index', () => {
+    const empty = { byName: new Map(), byStart: new Map() }
+    const ld = { byName: new Map(), byStart: new Map([[1199, 0.5]]) }
+    expect(joinLd([unlisted], empty, join.start, REGION).notice).toBe(
+      INDEX_SNP_MISSING,
+    )
+    expect(joinLd([unlisted], ld, join.start, REGION).notice).toBeUndefined()
   })
 })
 
@@ -311,7 +331,12 @@ describe('an index the LD file was not written for', () => {
   ]
   const shown = [feat({ name: 'rsClicked', start: 499 })]
   const noticeOf = async (records: PlinkLDRecord[]) =>
-    joinLd(shown, await ldToIndex(source('chr1', records), join), join).notice
+    joinLd(
+      shown,
+      await ldToIndex(source('chr1', records), join),
+      join.start,
+      REGION,
+    ).notice
 
   it('is told which variants the file does hold r² to it from', async () => {
     expect(await noticeOf(perIndex)).toBe(
@@ -337,7 +362,9 @@ test('a D′-only LD file says it has no r²', async () => {
     ]),
     join,
   )
-  expect(joinLd([feat({ start: 99 })], ld, join).notice).toBe(LD_FILE_HAS_NO_R2)
+  expect(joinLd([feat({ start: 99 })], ld, join.start, REGION).notice).toBe(
+    LD_FILE_HAS_NO_R2,
+  )
 })
 
 test('the LD read carries the fetch options, so an abort reaches it', async () => {
@@ -345,4 +372,11 @@ test('the LD read carries the fetch options, so an abort reaches it', async () =
   const opts = { signal: new AbortController().signal }
   await ldToIndex({ getLDRecords }, { start: 99, refName: 'chr1' }, opts)
   expect(getLDRecords).toHaveBeenCalledWith(expect.anything(), opts)
+})
+
+test("an LD file is read by whichever of the contig's names it uses", () => {
+  const names = ['16', 'chr16', 'NC_000016.9']
+  expect(refNameIn(['chr1', 'chr16'], names)).toBe('chr16')
+  expect(refNameIn(['CHR16'], names)).toBe('CHR16')
+  expect(refNameIn(['chr1'], names)).toBe('16')
 })

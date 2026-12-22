@@ -224,7 +224,6 @@
     "applyInitSettings": 1
   },
   "adr-100-an-index-every-reader-shares-is-kept-alive.md": {
-    "keepAlive": 5,
     "tracksByIdRecord": 1,
     "unanimousResult": 1
   },

@@ -41,7 +41,7 @@ when a user reports the edge it fixes.
   canonical name and alias set on both branches; the adapter picks its spelling
   in the worker from its own memoized `getRefNames`, in `deserializeArguments`
   and per member. It replaces `getRefNameMapForAdapter` on the fetch path, which
-  keeps its main-thread readers (synteny, GWAS's LD join, the mismatch record).
+  keeps its main-thread readers (synteny, the mismatch record).
   It reverses the header of `renameRegions.ts` and the repo `CLAUDE.md`'s "use
   `regions[]` as given", so it lands with an ADR. A member naming nothing the
   assembly knows warns on its row; `detectRefNameMismatch` fires only when no

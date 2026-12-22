@@ -11,6 +11,8 @@ export interface LDRecordSource {
     query: { refName: string; start: number; end: number },
     opts?: object,
   ): Promise<PlinkLDRecord[]>
+  // The contigs as the file spells them, for a caller holding their aliases.
+  getRefNames(opts?: object): Promise<string[]>
   // Resolved column layout — `dprimeIdx >= 0` iff the file carries a D' column.
   getHeader(opts?: object): Promise<PlinkLDHeader>
   // Index-only compressed-byte estimate of the pairs a query would read, for
@@ -31,6 +33,8 @@ export function isLDRecordSource(adapter: unknown): adapter is LDRecordSource {
     adapter !== null &&
     'getLDRecords' in adapter &&
     typeof adapter.getLDRecords === 'function' &&
+    'getRefNames' in adapter &&
+    typeof adapter.getRefNames === 'function' &&
     'getHeader' in adapter &&
     typeof adapter.getHeader === 'function'
   )

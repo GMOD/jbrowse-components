@@ -70,6 +70,8 @@ function serve(records: PlinkLDRecord[]) {
   jest.mocked(getAdapter).mockResolvedValue({
     dataAdapter: {
       getHeader: () => Promise.resolve(DEFAULT_PLINK_LD_HEADER),
+      getRefNames: () =>
+        Promise.resolve([...new Set(records.map(r => r.chrA))]),
       getLDRecords: (q: { refName: string; start: number; end: number }) =>
         Promise.resolve(
           records.filter(

@@ -238,6 +238,28 @@ describe('LinearManhattanDisplay LD auto-index', () => {
     expect(second.topSnp).toBe('ctgA:101')
   })
 
+  // a stack's studies report their hits in the order their files land
+  it('breaks a tie between two studies by position, not by which landed first', () => {
+    const { display } = createTestEnvironment({
+      stack: [true, true],
+      marks: LD_MARKS,
+    }).createDisplay()
+    for (const starts of [
+      [900, 100],
+      [100, 900],
+    ]) {
+      display.setRpcData(
+        0,
+        {
+          layers: [manhattanFixture({ x: starts, y: [9, 9], flatbush: false })],
+          facts: { [TOP_HIT_FACT]: starts.map(start => ({ start, score: 9 })) },
+        },
+        { refName: 'ctgA', start: 0, end: 10_000, assemblyName: 'volvox' },
+      )
+      expect(display.topSnp).toBe('ctgA:101')
+    }
+  })
+
   // A region scrolled off screen stays loaded, and counting it held the index
   // on a contig the view no longer showed, every visible point grey.
   it('counts only the regions on screen', () => {

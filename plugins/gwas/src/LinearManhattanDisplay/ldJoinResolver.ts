@@ -1,5 +1,4 @@
 import { getSession } from '@jbrowse/core/util'
-import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 
 import { placeIndexSnp } from './indexSnp.ts'
 
@@ -8,30 +7,22 @@ import type { Region } from '@jbrowse/core/util'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 /**
- * The LD join one region's fetch asks the adapter for, resolved on the main
- * thread, where the aliases are, or undefined where the index SNP sits on
- * another contig or names no `chr:bp`. Resolving the LD file's names reads its
- * refNames, which for the in-memory PLINK adapter parses the whole `.ld` file,
- * so only a plot that reads the join calls this.
+ * The LD join one region's fetch asks its adapters for, or undefined where the
+ * index SNP sits on another contig or names no `chr:bp`. The contig goes by all
+ * its names, so each study's LD file is read by the one it uses.
  */
-export async function ldJoinFor(
+export function ldJoinFor(
   self: IStateTreeNode,
-  ldAdapterConfig: Record<string, unknown>,
   indexSnp: string,
-  region: Region,
-  signal?: AbortSignal,
-): Promise<LdJoin | undefined> {
-  const index = placeIndexSnp(self, indexSnp, region.assemblyName)
-  if (index?.refName !== region.refName) {
-    return undefined
-  }
-  const names = await getSession(self).assemblyManager.getRefNameMapForAdapter(
-    ldAdapterConfig,
-    region.assemblyName,
-    { sessionId: getRpcSessionId(self), signal },
-  )
-  return {
-    start: index.start,
-    refName: names[region.refName] ?? region.refName,
-  }
+  { assemblyName, refName }: Region,
+): LdJoin | undefined {
+  const index = placeIndexSnp(self, indexSnp, assemblyName)
+  return index?.refName === refName
+    ? {
+        start: index.start,
+        refNames: getSession(self)
+          .assemblyManager.get(assemblyName)
+          ?.namesByCanonicalRefName?.get(refName) ?? [refName],
+      }
+    : undefined
 }

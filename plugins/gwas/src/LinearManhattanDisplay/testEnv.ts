@@ -18,6 +18,10 @@ const REGIONS = ['ctgA', 'ctgB'].map(refName => ({
   assemblyName: 'volvox',
 }))
 
+const LD_ADAPTER = {
+  ldAdapter: { type: 'PlinkLDAdapter', uri: 'https://example.com/x.ld' },
+}
+
 /**
  * The shared display harness wired for the Manhattan display.
  *
@@ -32,32 +36,45 @@ export function createTestEnvironment({
   marks,
   rows,
   ldAdapter = true,
+  stack,
+  otherTracks,
   regions = REGIONS,
 }: {
   marks?: Record<string, unknown>[]
   rows?: string
   ldAdapter?: boolean
+  // a `MultiWiggleAdapter` in the adapter's place, a study per entry, each
+  // with an LD file or not
+  stack?: boolean[]
+  // tracks beside `test_track` with a default plot, each with an LD file or not
+  otherTracks?: Record<string, boolean>
   // what the view displays, for a test whose data must be on screen
   regions?: typeof REGIONS
 } = {}) {
   const env = createDisplayTestEnvironment<LinearManhattanDisplayModel>({
     plugins: [new LinearGenomeViewPlugin()],
     trackType: 'GWASTrack',
-    adapter: {
-      name: 'GWASAdapter',
-      slots: { ldAdapter: { type: 'maybeFrozen' } },
-      config: {
-        type: 'GWASAdapter',
-        ...(ldAdapter
-          ? {
-              ldAdapter: {
-                type: 'PlinkLDAdapter',
-                uri: 'https://example.com/x.ld',
-              },
-            }
-          : {}),
-      },
-    },
+    adapter: stack
+      ? {
+          name: 'MultiWiggleAdapter',
+          slots: { subadapters: { type: 'frozen', defaultValue: [] } },
+          config: {
+            type: 'MultiWiggleAdapter',
+            subadapters: stack.map(withLd => ({
+              type: 'GWASAdapter',
+              ...(withLd ? LD_ADAPTER : {}),
+            })),
+          },
+        }
+      : {
+          name: 'GWASAdapter',
+          slots: { ldAdapter: { type: 'maybeFrozen' } },
+          config: { type: 'GWASAdapter', ...(ldAdapter ? LD_ADAPTER : {}) },
+        },
+    otherTracks: Object.entries(otherTracks ?? {}).map(([trackId, withLd]) => ({
+      trackId,
+      adapter: { type: 'GWASAdapter', ...(withLd ? LD_ADAPTER : {}) },
+    })),
     displayName: 'LinearManhattanDisplay',
     configSchema: () => configSchemaFactory(),
     stateModel: (pm, schema) => stateModelFactory(pm, schema),

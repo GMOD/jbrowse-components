@@ -3,15 +3,33 @@ import type { Feature } from '@jbrowse/core/util'
 import type { LDRecordSource } from '@jbrowse/ld-core'
 
 /**
- * The LD join a fetch asks `GWASAdapter` for. The caller resolves both members
- * against the queried contig, since the `ldAdapter`'s file may spell it
- * otherwise than the GWAS file.
+ * The LD join a fetch asks for, read by each `GWASAdapter` under the track: a
+ * stack of studies has one per study, each with its own `ldAdapter`.
  */
 export interface LdJoin {
   /** The index SNP's 0-based start on the queried contig. */
   start: number
-  /** The queried contig as the `ldAdapter`'s file names it. */
+  /**
+   * Every name the assembly has for the queried contig, since an LD file may
+   * spell it otherwise than the GWAS file and a worker has no aliases.
+   */
+  refNames: string[]
+}
+
+/** The index SNP as one LD file names its contig. */
+export interface LdIndex {
+  start: number
   refName: string
+}
+
+/** Which of a contig's names a file uses, by exact case first, else the first. */
+export function refNameIn(fileRefNames: string[], refNames: string[]) {
+  const lower = new Set(refNames.map(n => n.toLowerCase()))
+  return (
+    fileRefNames.find(n => refNames.includes(n)) ??
+    fileRefNames.find(n => lower.has(n.toLowerCase())) ??
+    refNames[0]!
+  )
 }
 
 export interface GWASFetchOptions extends BaseOptions {
@@ -83,7 +101,7 @@ function emptyLd(): LdToIndex {
  * without the index returns no row naming it. On `test_data/gwas/SLE.ld` a
  * 200 kb pan off the index took 1212 partners to 0.
  */
-function ldWindow({ start, refName }: LdJoin) {
+function ldWindow({ start, refName }: LdIndex) {
   return {
     refName,
     start: Math.max(0, start - LD_WINDOW_BP),
@@ -98,13 +116,13 @@ function ldWindow({ start, refName }: LdJoin) {
  */
 export async function ldToIndex(
   source: Pick<LDRecordSource, 'getLDRecords'>,
-  join: LdJoin,
+  index: LdIndex,
   opts?: BaseOptions,
 ): Promise<LdAtIndex> {
-  const { start, refName } = join
+  const { start, refName } = index
   const isIndex = (chr: string, bp: number) =>
     chr === refName && bp - 1 === start
-  const query = ldWindow(join)
+  const query = ldWindow(index)
   const records = await source.getLDRecords(query, opts)
   const { byName, byStart } = emptyLd()
   const variants = new Map<string, LdToIndex>()
@@ -155,9 +173,10 @@ export async function ldToIndex(
 export function ldOfIndex(
   at: LdAtIndex,
   rowsAtIndex: Feature[],
-  join: LdJoin,
+  indexStart: number,
 ): LdToIndex {
-  const name: unknown = rowsAtIndex[indexRowOf(rowsAtIndex, join)]?.get('name')
+  const name: unknown =
+    rowsAtIndex[indexRowOf(rowsAtIndex, indexStart)]?.get('name')
   const own = typeof name === 'string' ? at.variants.get(name) : undefined
   return own ? { ...own, notice: at.notice } : at
 }
@@ -175,14 +194,14 @@ const INDEX: JoinedLd = { r2: 1, role: 'index' }
  * among equals, or -1 where the region holds none. A multi-allelic site lists
  * a row per allele, and only one of them is the index.
  */
-function indexRowOf(features: Feature[], join: LdJoin) {
+function indexRowOf(features: Feature[], indexStart: number) {
   let row = -1
   let best = -Infinity
   for (const [i, f] of features.entries()) {
     const score: unknown = f.get('score')
     const value =
       typeof score === 'number' && !Number.isNaN(score) ? score : -Infinity
-    if (f.get('start') === join.start && (row === -1 || value > best)) {
+    if (f.get('start') === indexStart && (row === -1 || value > best)) {
       row = i
       best = value
     }
@@ -197,12 +216,12 @@ function indexRowOf(features: Feature[], join: LdJoin) {
 function partnerOf(
   feature: Feature,
   ld: LdToIndex,
-  join: LdJoin,
+  indexStart: number,
 ): JoinedLd | undefined {
   const name: unknown = feature.get('name')
   const start = feature.get('start')
   const r2 =
-    start === join.start
+    start === indexStart
       ? undefined
       : ((isNamedSnp(name) ? ld.byName.get(name) : undefined) ??
         ld.byStart.get(start))
@@ -210,19 +229,26 @@ function partnerOf(
 }
 
 /**
- * Each feature's part in the join, and the notice of a region that shows the
- * index while the LD file names no partner of it, or too few to color by. The index joins whether or
- * not the LD file names it. A partner the GWAS file lacks, or one outside a
- * narrow region, is ordinary and goes unremarked.
+ * Each feature's part in the join, and the notice of a region covering the
+ * index's position while the LD file names no partner of it, or too few to
+ * color by, whether or not this study has a row there: an index picked on
+ * another track may be a SNP it never tested. The index joins whether or not
+ * the LD file names it. A partner the GWAS file lacks, or one outside a narrow
+ * region, is ordinary and goes unremarked.
  */
-export function joinLd(features: Feature[], ld: LdToIndex, join: LdJoin) {
-  const index = indexRowOf(features, join)
+export function joinLd(
+  features: Feature[],
+  ld: LdToIndex,
+  indexStart: number,
+  region: { start: number; end: number },
+) {
+  const index = indexRowOf(features, indexStart)
   return {
     joined: features.map((f, i) =>
-      i === index ? INDEX : partnerOf(f, ld, join),
+      i === index ? INDEX : partnerOf(f, ld, indexStart),
     ),
     notice:
-      index === -1
+      indexStart < region.start || indexStart >= region.end
         ? undefined
         : (ld.notice ??
           (ld.byName.size === 0 && ld.byStart.size === 0

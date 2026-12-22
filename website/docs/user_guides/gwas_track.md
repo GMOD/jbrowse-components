@@ -37,12 +37,12 @@ Public GWAS repositories use differing column layouts. A table with one position
 column loads as it is once bgzipped and tabix-indexed; the
 [config guide](/docs/config_guides/gwas_track) has the preprocessing pipeline.
 
-| Source                                                                  | Notes                                                                  |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| [GWAS Catalog](https://www.ebi.ac.uk/gwas/downloads/summary-statistics) | Harmonized TSV; needs bgzip + tabix                                    |
-| [Pan-UKB](https://pan.ukbb.broadinstitute.org)                          | bgzipped TSV; loads directly with `scoreColumn: neglog10_pval_meta_hq` |
-| [FinnGen](https://finngen.fi/en/access_results)                         | tabix-indexed TSV; loads with `scoreColumn: mlogp`                     |
-| [Open GWAS](https://gwas.mrcieu.ac.uk)                                  | VCF format; not directly compatible                                    |
+| Source                                                                  | Notes                                                                |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [GWAS Catalog](https://www.ebi.ac.uk/gwas/downloads/summary-statistics) | Harmonized TSV; needs bgzip + tabix                                  |
+| [Pan-UKB](https://pan.ukbb.broadinstitute.org)                          | GRCh37 bgzipped TSV; loads with `scoreColumn: neglog10_pval_meta_hq` |
+| [FinnGen](https://finngen.fi/en/access_results)                         | tabix-indexed TSV; loads with `scoreColumn: mlogp`                   |
+| [Open GWAS](https://gwas.mrcieu.ac.uk)                                  | VCF format; not directly compatible                                  |
 
 FinnGen writes chromosome X as `23`, so the assembly's
 [`refNameAliases`](/docs/config_guides/assemblies) must name it.
@@ -151,9 +151,9 @@ the highest-scoring SNP on screen; right-click any point or use the track menu's
 [name the index SNP](/docs/config_guides/gwas_track#example) to open on.
 
 With several GWAS tracks open, each picks its own index. Right-click a point and
-choose **Color all GWAS tracks by LD to ...** to color every track by one SNP: a
-signal two studies share keeps its colors in both. The config guide also shows
-how to
+choose **Color all GWAS tracks by LD to ...** to set one index on every track in
+the view that has an LD file. Where two studies share a signal, the same high-r²
+SNPs then top both peaks. The config guide also shows how to
 [stack many studies in one track](/docs/config_guides/gwas_track#several-studies).
 
 ## See also
