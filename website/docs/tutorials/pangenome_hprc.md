@@ -139,10 +139,11 @@ the ones that were added.
 
 The rows show which versions exist, and a genotype track shows how common each
 one is. We aligned the CFHR genes of all 462 annotated haplotypes to GRCh38 and
-wrote the deletions we found as a VCF, with a phased genotype per person. Tick
-two tracks, **Genes (GRCh38)** and **CFHR deletions in 462 haplotypes, called
-from the assemblies**, at `chr1:196,735,000-196,960,000`. The second draws one
-line per haplotype, grouped by 1000 Genomes ancestry.
+wrote the two deletions found in more than one haplotype as a VCF, with a phased
+genotype per person. Rarer losses are left out, such as NA19443.2's deletion of
+_CFHR5_. Tick two tracks, **Genes (GRCh38)** and **CFHR deletions in 462
+haplotypes, called from the assemblies**, at `chr1:196,735,000-196,960,000`. The
+second draws one line per haplotype, grouped by 1000 Genomes ancestry.
 
 <Figure caption="Two CFHR deletions as red bars under the genes they remove, and below them one line per haplotype, in bands by ancestry. A blue line is a haplotype with that deletion." src="/img/pangenome/hprc_cfhr_carriers.png" />
 
@@ -220,7 +221,9 @@ it in the order you gave them.
   ancestry** in the track selector. It draws HPRC's own calls one line per
   haplotype, as in the step above, and [has limits](#limits).
 
-We ran both commands over 26 clinically common genes. In 22 of them the drawing
+We ran both commands over 26 clinically common genes, and counted the copies of
+each gene a second way, by how often short stretches of it recur in the
+assembly. The two counts agreed in every row. In 22 of the genes the drawing
 reads as clearly as the figures here, including _CYP2D6_, _C4A_, _RHD_, _GSTM1_,
 _UGT2B17_, _HP_ and _F8_. Four need care:
 
@@ -233,10 +236,13 @@ _UGT2B17_, _HP_ and _F8_. Four need care:
 
 ## Check where the picture can mislead {#limits}
 
-- **The list of versions can miss copies, and the drawing recounts them.** The
+- **The list of versions can miss a gene, and the drawing looks again.** The
   list reads a gene annotation copied over from GRCh38, which can skip a second
-  copy. HG00128.1 has two _C4_ genes in the annotation and three in its
-  sequence. Trust the genes in the drawing.
+  copy: HG00128.1 has two _C4_ genes in the annotation and three in its
+  sequence. It can also lose a gene beside a near copy of it. For _CYP2D6_ it
+  lists 12 of 40 haplotypes without the gene, and all four of those we drew have
+  it. The list marks such a version, whose length has not changed, as probably
+  having the gene.
 - **HPRC's variant calls can put a haplotype's copies in the wrong place.** The
   calls come from a graph that merges all the assemblies, and similar genes can
   be merged with each other. Of the 138 haplotypes in HPRC's record for the
@@ -247,14 +253,17 @@ _UGT2B17_, _HP_ and _F8_. Four need care:
   though 86 of the 462 haplotypes have it.
 - **Names of near-identical copies are a best guess.** Each copy takes the name
   of the transcript it matches best, and the transcripts of _SMN1_ and _SMN2_
-  differ by two bases.
+  differ by two bases. Copies that match several alike take the first name, as
+  every _AMY1_ copy becomes _AMY1A_.
 - **A deletion in an antibody gene cluster can be the cell line's.** Nearly
   every assembly comes from a
   [B-cell line](https://raw.githubusercontent.com/human-pangenomics/hprc_intermediate_assembly/main/data_tables/sample/hprc_release2_sample_metadata.csv),
   and V(D)J recombination in B cells deletes parts of _IGH_, _IGK_ and _IGL_
   (Rodriguez et al. 2021). Check a deletion there against other data from the
   donor.
-- **An assembly can be wrong or end early.** A haplotype whose sequence breaks
+- **An assembly can have a gap, be wrong or end early.** The script refuses a
+  haplotype with more than 1,000 unknown bases in the stretch, which would look
+  like extra sequence, as in HG02818.1 at _F8_. One whose sequence breaks
   between the two outer genes is reported and left out.
 
 ## Reproduce it end to end

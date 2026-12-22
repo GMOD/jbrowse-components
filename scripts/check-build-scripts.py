@@ -568,6 +568,73 @@ check("a column left gap in every row is dropped",
            ["s", "other#1#chr", "50", "3", "+", "1000", "A-GC"]])],
       ["A-C", "AGC"])
 
+# hprc_gene_rows.py: what counts as a copy of a gene in an assembly, and which
+# transcript names it. Each case is a gene that was once drawn wrongly, or not at
+# all, in a picture that looked right.
+sys.argv = ["hprc_gene_rows.py"]
+gene_rows = load("scripts/hprc_gene_rows.py", "hprc_gene_rows")
+
+
+def hit(name, identity, exons, coding=None, differences=(), stretched=False):
+    return {"name": name, "strand": "+", "start": exons[0][0], "end": exons[-1][1],
+            "exons": exons, "coding": coding, "differences": list(differences),
+            "identity": identity, "stretched": stretched}
+
+
+def named(*hits):
+    ranked = sorted(hits, key=lambda h: (h["stretched"], -h["identity"]))
+    return [h["name"] for h in gene_rows.choose(ranked)]
+
+
+TEN = [(at, at + 100) for at in range(0, 10_000, 1000)]
+check("a pseudogene that is a piece of its gene does not take a whole copy of it "
+      "(IKBKG in HG00097.1, 2 bases off; IKBKGP1, exact)",
+      named(hit("IKBKGP1", 1, TEN[2:]), hit("IKBKG", 0.999, TEN, (50, 9050), [40, 1010])),
+      ["IKBKG"])
+check("nor where the gene differs inside the piece (NAIP in HG02135.1)",
+      named(hit("NAIPP2", 1, TEN[4:]), hit("NAIP", 0.999, TEN, (50, 9050), [5010, 6010])),
+      ["NAIP"])
+check("a pseudogene as long as its gene keeps its copy (CYP21A1P in HG00128.1)",
+      named(hit("CYP21A1P", 0.997, TEN, None, [1010, 2010]),
+            hit("CYP21A2", 0.989, TEN, (50, 9050), range(1000, 1022))),
+      ["CYP21A1P"])
+check("a gene and its pseudogene that match a copy alike are the gene",
+      named(hit("CYP21A1P", 1, TEN), hit("CYP21A2", 1, TEN, (50, 9050))),
+      ["CYP21A2"])
+check("two transcripts of one gene's coding bases are one copy (SERF1A, SERF1B)",
+      named(hit("SERF1B", 1, [(0, 60), (1000, 1090), (9000, 10_700)], (30, 1090)),
+            hit("SERF1A", 0.999, [(0, 60), (1000, 1090), (4000, 4500)], (30, 1090))),
+      ["SERF1B"])
+
+
+def read(cigar, divergence, intron=1000, coding=(0, 1000), length=1500):
+    ops = [(int(n), o) for n, o in re.findall(r"(\d+)([=XIDN])", cigar)]
+    span = sum(n for n, o in ops if o in "=XDN")
+    line = "\t".join(["G", str(length), "0", str(sum(n for n, o in ops if o in "=XI")), "+",
+                      "ctg", "9999999", "0", str(span), "0", "0", "60",
+                      f"de:f:{divergence}", f"cg:Z:{cigar}"])
+    known = {"G": {"coding": coding, "intron": intron, "home": ("ctg", 0), "alike": "G"}}
+    copy = gene_rows.read_hit(line, {"offset": 0, "contig": "ctg"}, known)
+    return copy and (copy["coding"], copy["home"], copy["stretched"])
+
+
+check("a gene whose last untranslated bases are replaced is a copy of it (RHD in HG00544.1)",
+      read("500=1000N600=400I", 0.021), ((0, 2000), True, False))
+check("a gene short of its coding bases is not", read("500=1000N100=400I500=", 0.002), None)
+check("an intron far longer than on GRCh38 is noticed (CFHR5 over 177 kb in HG03927.1)",
+      read("500=60000N1000=", 0.001), ((0, 61_000), True, True))
+check("a gene made of two others' exons yields to them (AMY2A in HG02300.1)",
+      named(hit("AMYP1", 0.999, TEN[3:]),
+            hit("AMY2A", 0.992, TEN, (50, 9050), [5010], stretched=True)),
+      ["AMYP1"])
+check("and stands where nothing else matches (LPA in HG00609.2, 75 kb of extra copies)",
+      named(hit("LPA", 0.992, TEN, (50, 9050), stretched=True)), ["LPA"])
+check("a pseudogene GRCh38 lacks is not its relative (GSTTP2 as GSTT4, 0.970)",
+      read("500=1000N1000=", 0.0299), None)
+check("a gap in the assembly is counted (HG02818.1 at F8)",
+      gene_rows.gap_in("ACGT" * 10 + "N" * 376_003), 376_003)
+check("a few unknown bases are not a gap", gene_rows.gap_in("ACGT" * 10 + "N" * 50), 0)
+
 # maf_to_bed.py: MafTabixAdapter reads column 6 as comma-separated
 # sample.chr:start:size:strand:srcSize:seq, and finds a block by the interval on
 # the line, which is row 0's. Pin the encoding and that a block becomes one line.

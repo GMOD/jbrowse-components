@@ -91,18 +91,12 @@ def main():
     reference = rows.Haplotype(rows.REFERENCE, CACHE)
     top = stretch(reference, reference, urls)
     known = rows.transcripts([top], [reference])
-    transcripts = f'{WORK}/transcripts.fa'
-    with open(transcripts, 'w') as fh:
-        fh.writelines(f">{n}\n{t['sequence']}\n" for n, t in known.items())
 
     def call(name):
         rows.cached(f'{rows.HOSTED}/genes/{name}.genes.bed.gz', CACHE)
         row = stretch(rows.Haplotype(name, CACHE), reference, urls)
-        kept = []
-        for hit in rows.spliced_hits(row, transcripts, known):
-            if not any(rows.same_copy(hit, k) for k in kept):
-                kept.append(hit)
-        genes = [k['name'] for k in sorted(kept, key=lambda k: k['start']) if k['name'] in CLUSTER]
+        found = rows.choose(rows.spliced_hits(row, known, WORK))
+        genes = [k['name'] for k in found if k['name'] in CLUSTER]
         result = name, genes, gaps(top, row)
         os.remove(row['fasta'])
         return result

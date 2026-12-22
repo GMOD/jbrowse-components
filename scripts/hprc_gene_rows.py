@@ -42,6 +42,14 @@ MARGIN = 30_000
 # sequence fetched past each end of the drawn stretch, so an alignment has unique
 # sequence to run into on both sides of an array
 PADDING = 100_000
+# more unknown bases (N) than this in a drawn stretch is a gap in the assembly
+UNKNOWN = 1000
+# a copy matches its transcript this closely, counting each gap once. GSTTP2, a
+# pseudogene GRCh38's chromosomes lack, matches GSTT4 at 0.970
+CLOSE = 0.975
+# how much longer than on GRCh38 an intron may be before the exons either side of
+# it are taken for two copies' own
+INSERTED = 20_000
 PALETTE = [
     '#d62728',
     '#1f77b4',
@@ -209,6 +217,14 @@ def arrangement(row):
     return ' '.join(f"{g['name']}{'' if g['strand'] == '+' else '(-)'}" for g in row['genes'])
 
 
+def missed(gene, top, genes, length):
+    """Whether a form lacks `gene` and yet is too long to have lost it."""
+    there = next((g for g in top['genes'] if g['name'] == gene), None)
+    if there is None or gene in [g.removesuffix('(-)') for g in genes.split()]:
+        return False
+    return top['end'] - top['start'] - length < (there['end'] - there['start']) / 2
+
+
 def survey(args, names, reference, cache):
     names = names[:: max(1, len(names) // args.sample)][: args.sample]
     print(f'reading the genes of {len(names)} haplotypes', file=sys.stderr)
@@ -244,6 +260,9 @@ def survey(args, names, reference, cache):
     for genes, members in lines[:SHOWN]:
         print(f"{len(members):6}{size(members[len(members) // 2][0])}  {genes}")
         print(f"{'':19}{' '.join(n for _, n in members[:4])}")
+        # the annotation can lose a gene between near copies of it
+        if missed(args.gene, top, genes, members[len(members) // 2][0]):
+            print(f"{'':19}{args.gene} is probably here: the stretch is as long as GRCh38's")
     if len(lines) > SHOWN:
         print(f'{sum(len(m) for _, m in lines[SHOWN:]):6} more, in {len(lines) - SHOWN} rarer forms')
     for why, members in skipped.items():
@@ -318,7 +337,7 @@ def transcripts(rows, haplotypes):
     Pseudogenes go in as well: a copy is named by the transcript it matches best,
     and without its own a pseudogene would take its parent gene's name.
     """
-    found = {}
+    found, first = {}, {}
     for row, haplotype in zip(rows, haplotypes):
         sequence = bases(row['fasta'])
         for g in haplotype.models.get(row['contig'], []):
@@ -333,73 +352,178 @@ def transcripts(rows, haplotypes):
             if g['strand'] == '-':
                 spliced = reverse(spliced)
                 low, high = len(spliced) - high, len(spliced) - low
-            found[g['name']] = {'sequence': spliced, 'coding': (low, high)}
+            found[g['name']] = {
+                'sequence': spliced,
+                'coding': (low, high),
+                'home': (row['contig'], g['start']),
+                # genes with one coding sequence, as AMY1A, B and C have, share a color
+                'alike': first.setdefault(spliced[low:high] or g['name'], g['name']),
+                'intron': max((b[0] - a[1] for a, b in zip(g['exons'], g['exons'][1:])), default=0),
+            }
     return found
 
 
-def spliced_hits(row, fasta, known):
+def spliced_hits(row, known, out):
     """Where transcripts align on a row, whole and closely, best match first."""
+    hits = []
+    # minimap2 joins exons of two gene copies up to the intron limit, so genes are
+    # aligned in groups by the longest intron each could have.
+    for low, limit in ((-1, 30_000), (30_000, 100_000), (100_000, 500_000)):
+        group = {n: t for n, t in known.items() if low < t['intron'] + INSERTED <= limit}
+        hits += [h for h in aligned(row, group, limit, known, out) if not h['stretched']]
+    # A gene found nowhere may hold more extra sequence than that in one intron, as
+    # LPA does with 75 kb of extra kringle copies.
+    found = {h['name'] for h in hits}
+    lost = {n: t for n, t in known.items() if is_coding(t) and n not in found}
+    hits += aligned(row, lost, 500_000, known, out)
+    return sorted(
+        hits,
+        # of transcripts that match alike, as AMY1A, AMY1B and AMY1C do, the one
+        # annotated here names the copy
+        key=lambda h: (h['stretched'], -h['identity'], not h['home'], -h['matched']),
+    )
+
+
+def aligned(row, group, limit, known, out):
+    if not group:
+        return []
+    fasta = os.path.join(out, f"{row['name']}.transcripts.fa")
+    with open(fasta, 'w') as fh:
+        fh.writelines(f">{n}\n{t['sequence']}\n" for n, t in group.items())
     paf = subprocess.run(
-        # -N and -p keep the lesser hits of a transcript, which are the gene's copies,
-        # and -G spans the longest introns, DMD's among them
-        ['minimap2', '-c', '--eqx', '-x', 'splice:hq', '-G', '500k', '-N', '100', '-p', '0.3',
+        # -N and -p keep the lesser hits of a transcript, which are the gene's copies
+        ['minimap2', '-c', '--eqx', '-x', 'splice:hq', '-G', str(limit), '-N', '100', '-p', '0.3',
          row['fasta'], fasta],
         check=True, capture_output=True, text=True,
     ).stdout
-    hits = []
-    for line in paf.splitlines():
-        f = line.split('\t')
-        length, first, last = int(f[1]), int(f[2]), int(f[3])
-        cigar = next(t[5:] for t in f[12:] if t.startswith('cg:Z:'))
-        ops = [(int(n), o) for n, o in re.findall(r'(\d+)([=XIDN])', cigar)]
-        matched = sum(n for n, o in ops if o == '=')
-        # minimap2's de counts a gap once however long, so a copy short of an exon
-        # or two is still a copy
-        identity = 1 - next(float(t[5:]) for t in f[12:] if t.startswith('de:f:'))
-        if (last - first) / length < 0.9 or matched / length < 0.8 or identity < 0.97:
-            continue
-        low, high = known[f[0]]['coding']
-        along = first
-        if f[4] == '-':
-            low, high = length - high, length - low
-            along = length - last
-        at = start = int(f[7])
-        exons, coding = [], []
-        for n, o in ops:
-            if o == 'N':
-                exons.append((start, at))
-                start = at + n
-            elif o in '=X':
-                a, b = max(along, low), min(along + n, high)
-                if a < b:
-                    coding += [at + a - along, at + b - along]
-            along += n if o in '=XI' else 0
-            at += n if o in '=XDN' else 0
-        exons.append((start, at))
-        hits.append(
-            {
-                'name': f[0],
-                'strand': f[4],
-                'start': exons[0][0] + row['offset'],
-                'end': at + row['offset'],
-                'coding': [c + row['offset'] for c in (min(coding), max(coding))] if coding else None,
-                'exons': [(a + row['offset'], b + row['offset']) for a, b in exons],
-                'identity': identity,
-                'matched': matched,
-            }
-        )
-    return sorted(hits, key=lambda h: (-h['identity'], -h['matched']))
+    os.remove(fasta)
+    return [h for line in paf.splitlines() if (h := read_hit(line, row, known))]
+
+
+def read_hit(line, row, known):
+    """One PAF line as a gene copy, or None where it is part of one or a relative."""
+    f = line.split('\t')
+    length, first, last = int(f[1]), int(f[2]), int(f[3])
+    cigar = next(t[5:] for t in f[12:] if t.startswith('cg:Z:'))
+    ops = [(int(n), o) for n, o in re.findall(r'(\d+)([=XIDN])', cigar)]
+    # minimap2's de counts a gap once however long, so a copy short of an exon
+    # or two is still a copy
+    identity = 1 - next(float(t[5:]) for t in f[12:] if t.startswith('de:f:'))
+    low, high = known[f[0]]['coding']
+    # a transcript with no coding stretch is judged on all of itself
+    if low >= high:
+        low, high = 0, length
+    needed = high - low
+    along = first
+    if f[4] == '-':
+        low, high = length - high, length - low
+        along = length - last
+    at = start = int(f[7]) + row['offset']
+    begin = at
+    exons, coding, differences = [], [], []
+    matched = matched_coding = 0
+    for n, o in ops:
+        if o == 'N':
+            exons.append((start, at))
+            start = at + n
+        elif o in '=X':
+            a, b = max(along, low), min(along + n, high)
+            if a < b:
+                coding += [at + a - along, at + b - along]
+            if o == '=':
+                matched += n
+                matched_coding += max(0, b - a)
+        if o in 'XID':
+            differences += range(at, at + n) if o == 'X' else [at]
+        along += n if o in '=XI' else 0
+        at += n if o in '=XDN' else 0
+    exons.append((start, at))
+    longest = max((b[0] - a[1] for a, b in zip(exons, exons[1:])), default=0)
+    # Coding bases alone are held to the length, since an insertion can replace a
+    # gene's last untranslated bases and leave the gene whole.
+    if (last - first) / length < 0.9 or matched_coding / needed < 0.8 or identity < CLOSE:
+        return None
+    contig, there = known[f[0]]['home']
+    return {
+        'name': f[0],
+        'strand': f[4],
+        'start': begin,
+        'end': at,
+        'coding': (min(coding), max(coding)) if is_coding(known[f[0]]) else None,
+        'exons': exons,
+        'differences': differences,
+        'identity': identity,
+        'matched': matched,
+        'home': contig == row['contig'] and there == begin,
+        'alike': known[f[0]]['alike'],
+        'stretched': longest > known[f[0]]['intron'] + INSERTED,
+    }
+
+
+def is_coding(transcript):
+    low, high = transcript['coding']
+    return low < high
+
+
+def overlap(a, b):
+    """The stretches that are in both of two lists of them."""
+    pairs = ((max(x[0], y[0]), min(x[1], y[1])) for x in a for y in b)
+    return [(start, end) for start, end in pairs if start < end]
+
+
+def total(stretches):
+    return sum(end - start for start, end in stretches)
+
+
+def coding_exons(hit):
+    return overlap(hit['exons'], [hit['coding']]) if hit['coding'] else []
 
 
 def same_copy(a, b):
-    """Whether two transcripts' alignments share most of their exons."""
+    """Whether two alignments share most of the shorter one's exons or coding bases."""
     if a['strand'] != b['strand'] or a['end'] <= b['start'] or b['end'] <= a['start']:
         return False
-    shared = sum(
-        max(0, min(x[1], y[1]) - max(x[0], y[0])) for x in a['exons'] for y in b['exons']
+    return any(
+        total(overlap(x, y)) * 2 > min(total(x), total(y)) > 0
+        for x, y in ((a['exons'], b['exons']), (coding_exons(a), coding_exons(b)))
     )
-    shorter = min(sum(y - x for x, y in g['exons']) for g in (a, b))
-    return shared * 2 > shorter
+
+
+def is_whole_gene(gene, pseudogene):
+    """Whether a copy is a gene rather than a pseudogene that also matches it.
+
+    Many pseudogenes are a piece of their gene, and inside a whole copy of the
+    gene the piece can match with fewer differences than the gene does. So a gene
+    with coding exons past the piece is whole. Where the pseudogene spans the gene,
+    as CYP21A1P spans CYP21A2, the exons both have are compared, and a tie is the
+    gene's.
+    """
+    coding = coding_exons(gene)
+    if total(overlap(coding, pseudogene['exons'])) < 0.9 * total(coding):
+        return True
+    shared = overlap(gene['exons'], pseudogene['exons'])
+
+    def differences(hit):
+        return sum(start <= d < end for d in hit['differences'] for start, end in shared)
+
+    return differences(gene) <= differences(pseudogene)
+
+
+def choose(hits):
+    """One transcript for each copy, from hits sorted best first.
+
+    A gene with an intron stretched past reason can be made of two others' exons,
+    so it is kept only where nothing else matches.
+    """
+    kept = []
+    for hit in hits:
+        rivals = [k for k in kept if same_copy(hit, k)]
+        if hit['coding'] and not hit['stretched'] and all(not k['coding'] and is_whole_gene(hit, k) for k in rivals):
+            kept = [k for k in kept if k not in rivals]
+            rivals = []
+        if not rivals:
+            kept.append(hit)
+    return sorted(kept, key=lambda k: k['start'])
 
 
 def call_genes(rows, haplotypes, out):
@@ -409,18 +533,11 @@ def call_genes(rows, haplotypes, out):
     drawn stretch included. A gene like its neighbors has more than one.
     """
     known = transcripts(rows, haplotypes)
-    fasta = os.path.join(out, 'transcripts.fa')
-    with open(fasta, 'w') as fh:
-        fh.writelines(f">{name}\n{t['sequence']}\n" for name, t in known.items())
     genes, counts = [], []
     for row in rows:
-        kept = []
-        hits = spliced_hits(row, fasta, known)
+        hits = spliced_hits(row, known, out)
         counts.append(collections.Counter(hit['name'] for hit in hits))
-        for hit in hits:
-            if not any(same_copy(hit, k) for k in kept):
-                kept.append(hit)
-        found = sorted((k for k in kept if k['coding']), key=lambda k: k['start'])
+        found = [k for k in choose(hits) if k['coding']]
         genes += [(row['contig'], g) for g in found]
         first, last = row['between']
         row['genes'] = [g for g in found if g['end'] > first and g['start'] < last]
@@ -440,15 +557,14 @@ def config(rows, left, right):
     label = f'{left} to {right}'
     span = max(r['end'] - r['start'] for r in rows)
     top = rows[0]
-    drawn = []
+    drawn, shades = {}, {}
     for r in rows:
         for g in r['genes']:
-            if g['name'] not in drawn and g['name'] not in (left, right):
-                drawn.append(g['name'])
-    drawn = drawn[: len(PALETTE)]
+            if g['name'] not in (left, right) and (g['alike'] in shades or len(shades) < len(PALETTE)):
+                drawn[g['name']] = shades.setdefault(g['alike'], PALETTE[len(shades) % len(PALETTE)])
     color = {
         'field': 'name',
-        'scale': {'domain': drawn, 'range': PALETTE[: len(drawn)], 'unknown': '#9a9a9a'},
+        'scale': {'domain': [*drawn], 'range': [*drawn.values()], 'unknown': '#9a9a9a'},
     }
 
     def genes(name):
@@ -553,6 +669,12 @@ def config(rows, left, right):
     }
 
 
+def gap_in(sequence):
+    """The unknown bases of a stretch, or 0 where there are too few to matter."""
+    unknown = sequence.count('N')
+    return unknown if unknown > UNKNOWN else 0
+
+
 def fetch(rows, urls, out, cache):
     """Each row's stretch of its assembly, by range request."""
     # a little of the neighbouring sequence, as much in each row
@@ -575,6 +697,13 @@ def fetch(rows, urls, out, cache):
              f"{sequence}:{row['offset'] + 1}-{row['stop']}"],
             check=True, cwd=cache,
         )
+        drawn = bases(row['fasta'])[row['start'] - row['offset']:row['end'] - row['offset']]
+        unknown = gap_in(drawn)
+        if unknown:
+            sys.exit(
+                f"error: cannot draw {name}: {unknown:,} bases of its sequence here are unknown (N), "
+                'a gap in the assembly. Pick another haplotype'
+            )
 
 
 def draw(args, urls, reference, cache):
@@ -600,7 +729,10 @@ def draw(args, urls, reference, cache):
             if not desert and any(count[name] != 1 for count in counts)
         }
         if '..' in args.gene:
-            unsure = {name for name in (left, right) if any(not count[name] for count in counts)}
+            unsure = {
+                name for name, desert in zip((left, right), cut)
+                if not desert and any(not count[name] for count in counts)
+            }
             break
         if not unsure:
             break
@@ -637,6 +769,8 @@ def main():
     unknown = [n for n in args.haplotypes if n not in names]
     if unknown:
         sys.exit(f"error: no release 2 haplotype named {', '.join(unknown)}. Names look like {names[0]}")
+    if len(set(args.haplotypes)) < len(args.haplotypes):
+        sys.exit('error: a haplotype is given twice')
     if args.haplotypes:
         draw(args, urls, reference, cache)
     else:

@@ -141,12 +141,7 @@ for locus, look in LOCI.items():
     for assembly in config['assemblies']:
         assemblies.setdefault(assembly['name'], assembly)
     bed = [line.rstrip('\n').split('\t') for line in open(f'build/{locus}/genes.bed')]
-    # RefSeq's annotation of the alternate contig that has GSTT1 names the GSTT4
-    # copy past it GSTTP2, a pseudogene CAT does not carry onto a haplotype
-    past = {g[0]: int(g[2]) for g in bed if g[3] == 'GSTT1'}
     for gene in bed:
-        if gene[3] == 'GSTT4' and int(gene[1]) > past.get(gene[0], float('inf')):
-            gene[3] = 'GSTTP2'
         gene[3] = SAME.get(gene[3], gene[3])
         genes.add(tuple(gene))
     open(f'{locus}.paf', 'w').write(open(f'build/{locus}/ribbons.paf').read())

@@ -246,7 +246,10 @@ so it needs no sequence beyond the walk file.
 
 The two files are hosted for HPRC release 2. This session opens them at the CFHR
 genes: rows for eight haplotypes, read from the graph's walks, over the graph.
-The last four lack _CFHR3_ and _CFHR1_:
+The last four lack _CFHR3_ and _CFHR1_. Rows read from the graph can place
+near-identical genes wrongly, which
+[the HPRC tutorial](/docs/tutorials/pangenome_hprc#limits) shows at this
+cluster:
 
 ```json live config=https://jbrowse.org/pangenome/hprc-grch38/config.json
 {
