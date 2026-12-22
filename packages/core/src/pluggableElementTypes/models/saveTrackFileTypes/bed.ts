@@ -62,14 +62,23 @@ function collectRows(feature: Feature): BedRow[] {
   }
 
   const segments = exons.length > 0 ? exons : cds
-  const blocks = (segments.length > 0 ? segments : [feature])
+  const spans = (segments.length > 0 ? segments : [feature])
     .map(f => ({ start: f.get('start'), end: f.get('end') }))
     .sort((a, b) => a.start - b.start)
+
+  // BED blocks may not overlap, as the two frames of a -1 frameshift do
+  const blocks: typeof spans = []
+  for (const span of spans) {
+    const from = Math.max(span.start, blocks.at(-1)?.end ?? span.start)
+    if (blocks.length === 0 || from < span.end) {
+      blocks.push({ start: from, end: span.end })
+    }
+  }
 
   // the row spans its blocks, not the parent's own bounds: blockStarts are
   // relative to chromStart and the last block has to end at chromEnd
   const start = blocks[0]!.start
-  const end = Math.max(...blocks.map(b => b.end))
+  const end = blocks.at(-1)!.end
 
   // the CDS extent is the thick part; a non-coding row marks that with an empty
   // thick range at chromStart, per the spec
@@ -86,7 +95,9 @@ function collectRows(feature: Feature): BedRow[] {
       refName: feature.get('refName'),
       start,
       end,
-      name: formatName(feature.get('name') ?? feature.get('id')),
+      name: formatName(
+        feature.get('name') ?? feature.get('id') ?? feature.get('protein_id'),
+      ),
       // BED score is numeric (0-1000); the bedGraph writer makes the same
       // choice for a feature with no score
       score: feature.get('score') ?? 0,

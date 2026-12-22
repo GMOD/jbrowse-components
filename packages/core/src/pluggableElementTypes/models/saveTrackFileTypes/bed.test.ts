@@ -307,4 +307,31 @@ describe('BED export', () => {
       'gag-pol',
     ])
   })
+
+  it('writes frames that overlap at a -1 frameshift as blocks that abut', () => {
+    const row = (start: number, end: number) => ({
+      uniqueId: `${start}-${end}`,
+      type: 'CDS',
+      start,
+      end,
+    })
+    const f = new SimpleFeature({
+      id: 'x',
+      data: {
+        refName: 'v',
+        type: 'CDS',
+        protein_id: 'YP_1',
+        start: 0,
+        end: 1295,
+        subfeatures: [row(1283, 1295), row(0, 1284), row(0, 1284)],
+      },
+    })
+    const [columns] = rows(stringifyBED({ features: [f] }))
+    expect([columns![3], ...columns!.slice(9)]).toEqual([
+      'YP_1',
+      '2',
+      '1284,11,',
+      '0,1284,',
+    ])
+  })
 })
