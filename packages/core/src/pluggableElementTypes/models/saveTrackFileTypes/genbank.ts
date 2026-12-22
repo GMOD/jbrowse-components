@@ -119,7 +119,7 @@ function joined(locs: string[]) {
 
 // A trans-spliced feature's segments are in transcription order, which need
 // not follow the strand, and may be on both strands
-function isTransSpliced(whole: Feature, feats: Feature[]) {
+function writesSegmentsAsGiven(whole: Feature, feats: Feature[]) {
   return (
     whole.get('trans_splicing') !== undefined ||
     new Set(feats.map(f => f.get('strand') ?? 0)).size > 1
@@ -441,7 +441,7 @@ function formatCDS({
   frame: RecordFrame
 }) {
   const ownLabel = whole.get('label')
-  const transSpliced = isTransSpliced(whole, feats)
+  const transSpliced = writesSegmentsAsGiven(whole, feats)
   return [
     featureLine('CDS', joinLoc(feats, strand, frame, transSpliced)),
     ...formatTags({
@@ -504,7 +504,7 @@ export function formatFeatWithSubfeatures({
     segments,
     strand,
     frame,
-    isTransSpliced(feature, segments),
+    writesSegmentsAsGiven(feature, segments),
   )
 
   const cds = subfeatures.filter(

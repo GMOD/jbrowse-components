@@ -3,6 +3,7 @@ import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeature
 import { mergeIntervals } from '@jbrowse/core/util'
 import { translExceptProteinPositions } from '@jbrowse/core/util/convertCodingSequenceToPeptides'
 import {
+  isTransSpliced,
   transcriptCDS,
   transcriptGeneticCodeId,
   transcriptTranslExcept,
@@ -217,6 +218,7 @@ export async function fetchPeptideData(
   ].join('|')
   const keyed = [...features.values()]
     .flatMap(f => peptideTargets(f, config))
+    .filter(transcript => !isTransSpliced(transcript))
     .map(transcript => ({
       transcript,
       key: translationKey(scope, transcript, assemblyGeneticCodeId),

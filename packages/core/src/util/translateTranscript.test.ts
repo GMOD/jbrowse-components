@@ -12,7 +12,7 @@ function transcript({
   cdsAttributes = {},
 }: {
   strand?: number
-  cds?: { start: number; end: number; phase?: number }[]
+  cds?: { start: number; end: number; phase?: number; strand?: number }[]
   attributes?: Record<string, unknown>
   cdsAttributes?: Record<string, unknown>
 } = {}) {
@@ -146,6 +146,64 @@ describe('translateTranscript', () => {
     expect(minus({ transl_except: '(pos:complement(16..18),aa:Sec)' })).toBe(
       'MKUFP*',
     )
+  })
+
+  // chloroplast rps12: the 5' piece on the minus strand, the rest on the plus
+  test('is undefined for a transcript whose CDS rows disagree on strand', () => {
+    expect(
+      translateTranscript({
+        transcript: transcript({
+          strand: -1,
+          cds: [
+            { start: 0, end: 6, strand: -1 },
+            { start: 9, end: 15, strand: 1 },
+          ],
+        }),
+        seq: 'ATGAAACCCAAATAA',
+      }),
+    ).toBeUndefined()
+  })
+
+  // NCBI writes a strand of `?` on a plastid rps12 gene
+  test('is undefined for an unstranded transcript with a minus-strand CDS', () => {
+    expect(
+      translateTranscript({
+        transcript: transcript({
+          strand: 0,
+          cds: [{ start: 0, end: 15, strand: -1 }],
+        }),
+        seq: 'ATGAAACCCAAATAA',
+      }),
+    ).toBeUndefined()
+  })
+
+  test.each([
+    { exception: 'trans-splicing' },
+    { exception: ['trans-splicing', 'RNA editing'] },
+    { trans_splicing: 'true' },
+  ])('is undefined for a same-strand CDS marked %j', mark => {
+    const cds = [
+      { start: 0, end: 6 },
+      { start: 9, end: 15 },
+    ]
+    const seq = 'ATGAAACCCAAATAA'
+    const protein = (marks: Parameters<typeof transcript>[0]) =>
+      translateTranscript({ transcript: transcript({ cds, ...marks }), seq })
+        ?.protein
+    expect(protein({})).toBe('MKK*')
+    expect(protein({ cdsAttributes: mark })).toBeUndefined()
+    expect(protein({ attributes: mark })).toBeUndefined()
+  })
+
+  test('reads a CDS of one row whatever its trans-splicing mark', () => {
+    const seq = 'ATGAAACCCAAATAA'
+    const marked = { exception: 'trans-splicing' }
+    expect(
+      translateTranscript({
+        transcript: transcript({ attributes: marked, cdsAttributes: marked }),
+        seq,
+      })?.protein,
+    ).toBe('MKPK*')
   })
 
   test('is undefined for a transcript with no CDS', () => {

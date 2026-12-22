@@ -20,6 +20,7 @@ function createCoordFeature(opts: {
   phase?: number
   strand?: number
   transl_except?: string
+  exception?: string
   subfeatures?: Feature[]
 }): Feature {
   const data: Record<string, unknown> = { ...opts }
@@ -313,5 +314,33 @@ describe('fetchPeptideData', () => {
 
     installSequenceAdapter(genome)
     expect(await translate(transcriptWithCDS(exons), cache)).toBe('MK')
+  })
+
+  it('reads no sequence for a trans-spliced transcript, nor its unmarked twin’s protein', async () => {
+    const genome = makeGenome(
+      new Map([
+        [100, 'ATG'],
+        [203, 'AAA'],
+      ]),
+    )
+    const cache = createPeptideCache()
+    const marked = (exception?: string) =>
+      createCoordFeature({
+        type: 'mRNA',
+        start: 100,
+        end: 206,
+        strand: 1,
+        exception,
+        subfeatures: [
+          createCoordFeature({ type: 'CDS', start: 100, end: 103 }),
+          createCoordFeature({ type: 'CDS', start: 203, end: 206 }),
+        ],
+      })
+    installSequenceAdapter(genome)
+    expect(await translate(marked(), cache)).toBe('MK')
+
+    const requested = installSequenceAdapter(genome)
+    expect(await translate(marked('trans-splicing'), cache)).toBeUndefined()
+    expect(requested.sorted).toEqual([])
   })
 })

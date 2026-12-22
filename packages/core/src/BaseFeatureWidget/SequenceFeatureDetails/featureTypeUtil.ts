@@ -4,6 +4,8 @@ import {
   rankIsoforms,
   serializedIsoformReader,
 } from '../../util/isoformRank.ts'
+import SimpleFeature from '../../util/simpleFeature.ts'
+import { isTransSpliced } from '../../util/translateTranscript.ts'
 import { sequenceModeNames, sequenceModes } from './sequenceModes.ts'
 
 import type {
@@ -80,10 +82,21 @@ const offeredFor: Record<
   genomic: feature => !featureHasExonOrCDS(feature),
 }
 
+// CDS, Protein and cDNA, which join a transcript's parts in genome order
+function joinsParts(mode: SequenceDisplayMode) {
+  const { seqtype, introns } = sequenceModes[mode]
+  return seqtype !== 'genomic' && !introns
+}
+
 // the sequence types the selector offers, the first being the default
 export function getAvailableModes(feature: SimpleFeatureSerializedNoId) {
-  return sequenceModeNames.filter(mode =>
-    offeredFor[sequenceModes[mode].seqtype](feature),
+  const transSpliced = isTransSpliced(
+    new SimpleFeature({ id: '', data: feature }),
+  )
+  return sequenceModeNames.filter(
+    mode =>
+      offeredFor[sequenceModes[mode].seqtype](feature) &&
+      !(transSpliced && joinsParts(mode)),
   )
 }
 

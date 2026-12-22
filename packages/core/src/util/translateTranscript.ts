@@ -24,6 +24,36 @@ function subfeatures(feature: Feature): Feature[] {
   return feature.get('subfeatures') ?? []
 }
 
+function isExon(feature: Feature) {
+  return feature.get('type')?.toLowerCase() === 'exon'
+}
+
+/**
+ * Whether a transcript joins pieces transcribed apart, as chloroplast rps12 and
+ * plant mitochondrial nad1, nad2 and nad5 do: holding an exon or CDS row on
+ * another strand than the one the transcript reads on, or several rows of
+ * either and a mark, which GFF3 and GTF write `exception=trans-splicing` and
+ * GenBank `/trans_splicing`. The rows' genome order is then not their
+ * transcription order, so neither the protein nor a position along the
+ * transcript can be read off them.
+ */
+export function isTransSpliced(transcript: Feature) {
+  const exons = subfeatures(transcript).filter(isExon)
+  const cds = subfeatures(transcript).filter(isCDS)
+  const readOn = transcript.get('strand') === -1 ? -1 : 1
+  return (
+    [...exons, ...cds].some(
+      part => (part.get('strand') || readOn) !== readOn,
+    ) ||
+    ((exons.length > 1 || cds.length > 1) &&
+      [transcript, cds[0]].some(
+        f =>
+          f?.get('trans_splicing') !== undefined ||
+          /trans[-_ ]splicing/i.test(String(f?.get('exception'))),
+      ))
+  )
+}
+
 /**
  * A transcript's CDS segments in genome coordinates, sorted and deduplicated. A
  * GFF3 file can repeat a CDS row, and the duplicated bases would stitch into
@@ -96,9 +126,10 @@ export function transcriptTranslExcept(transcript: Feature) {
  * A transcript's protein as JBrowse shows it: its CDS stitched in order, read
  * with its genetic code and that code's alternative initiators, with any
  * `transl_except` applied. `seq` is the genome under the transcript, its start
- * to its end. Undefined for a transcript with no CDS. `cds` and `translExcept`
- * are the transcript-relative, strand-corrected frame the protein was read in,
- * for a caller placing residues back on it.
+ * to its end. Undefined for a transcript with no CDS, or a trans-spliced one
+ * (`isTransSpliced`). `cds` and `translExcept` are the transcript-relative,
+ * strand-corrected frame the protein was read in, for a caller placing residues
+ * back on it.
  */
 export function translateTranscript({
   transcript,
@@ -117,7 +148,7 @@ export function translateTranscript({
     start: c.start - start,
     end: c.end - start,
   }))
-  if (relative.length === 0) {
+  if (relative.length === 0 || isTransSpliced(transcript)) {
     return undefined
   }
   const minus = transcript.get('strand') === -1

@@ -316,6 +316,15 @@ describe('getAvailableModes', () => {
     ])
   })
 
+  test('a trans-spliced transcript offers no type that joins its parts', () => {
+    expect(
+      getAvailableModes({
+        ...withSubs('exon', 'exon', 'CDS'),
+        exception: 'trans-splicing',
+      }),
+    ).toEqual(transcriptModes.filter(mode => mode !== 'cdna'))
+  })
+
   test('a noncoding transcript offers the transcript types', () => {
     expect(getAvailableModes(withSubs('exon'))).toEqual(transcriptModes)
   })
