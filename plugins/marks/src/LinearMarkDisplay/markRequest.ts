@@ -9,6 +9,7 @@ import {
   predicatesOf,
 } from '@jbrowse/core/util/fieldPredicate'
 import { isFieldPair } from '@jbrowse/core/util/stepOutputs'
+import { compareStructural } from 'mobx'
 
 import { binStepWidth } from './autoBin.ts'
 import { markShapeScale } from './configSchema.ts'
@@ -520,24 +521,54 @@ export function padRegion(region: Region, pad: number, bounds: Region) {
     : region
 }
 
+interface PathRequest {
+  adapterConfig?: unknown
+  transform?: readonly TransformStep[]
+  facet?: { transform?: readonly TransformStep[] }
+  layers: readonly {
+    encoding: MarkEncoding
+    transform?: readonly TransformStep[]
+    path?: PathSpec
+  }[]
+}
+
+// What decides layer `i`'s rows and series, and so how far apart they stand.
+function rowsOf(request: PathRequest, i: number) {
+  const { adapterConfig, transform, facet, layers } = request
+  const layer = layers[i]
+  return {
+    adapterConfig,
+    transform,
+    facet,
+    steps: layer?.transform,
+    path: layer?.path,
+    row: layer?.encoding.row,
+  }
+}
+
 /**
- * The bp a fetch reads past each end so the rows it loads average whole
- * `window` frames: the widest frame any drawn line of the loaded regions spans,
- * which the worker measures as the gap the line breaks at. Both sides of the
- * frame go on each end, room for a stretch sparser than the median row it
- * measures. 0 before anything loads, and for a line writing its own `gapBp`.
+ * The bp a region's fetch reads past each end so the rows it loads average
+ * whole `window` frames: the widest frame any drawn line spans in the rows the
+ * region holds, which the worker measures as the gap the line breaks at. Both
+ * sides of the frame go on each end, room for a stretch sparser than the median
+ * row it measures. 0 where the region holds no rows made by the steps the line
+ * runs now, and for a line writing its own `gapBp`.
  */
 export function windowPadBp(
-  { layers }: { layers: readonly LayerRequest[] },
+  request: PathRequest,
   visible: readonly boolean[],
-  regions: Iterable<{ layers: readonly { gapBp?: number }[] }>,
+  held: { layers: readonly { gapBp?: number }[]; request?: PathRequest },
 ) {
   let pad = 0
-  for (const region of regions) {
-    for (const [i, layer] of layers.entries()) {
-      if (visible[i] && layer.path && layer.path.gapBp === undefined) {
-        pad = Math.max(pad, region.layers[i]?.gapBp ?? 0)
-      }
+  for (const [i, layer] of request.layers.entries()) {
+    if (
+      visible[i] &&
+      layer.path &&
+      layer.path.gapBp === undefined &&
+      held.request &&
+      compareStructural(rowsOf(held.request, i), rowsOf(request, i))
+    ) {
+      pad = Math.max(pad, held.layers[i]?.gapBp ?? 0)
     }
   }
   return Math.ceil(pad)

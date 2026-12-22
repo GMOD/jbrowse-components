@@ -120,9 +120,10 @@ Declined: track- or view-level facets, and a free y per section.
   (ADR-123), and `bin` takes `step: "auto"` (ADR-117). `window` counts its
   `frame` in rows of a group in start order, so its moving average runs over a
   fixed number of sites. Under a `line` writing no `gapBp`, a fetch reads past
-  the span it loads by the frame the held rows span (`windowPadBp`). A first
-  fetch, or one after a plot edit or a zoom that changes the bin width or summary
-  tier, holds no row to measure and reads no further. Over a BigWig read at a
+  the span it loads by the frame the rows that region holds span
+  (`windowPadBp`). A region's first fetch, or one after an edit to the line's
+  steps or a zoom that changes its bin width or summary tier, holds no row to
+  measure and reads no further. Over a BigWig read at a
   summary tier a row is a tier bin, so the frame's reach in bases follows the
   zoom there.
 - **Scale resolution across layers: y never resolves independently.** Every

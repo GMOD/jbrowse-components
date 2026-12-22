@@ -6,7 +6,7 @@ import WigglePlugin from '@jbrowse/plugin-wiggle'
 import { waitFor } from '@testing-library/react'
 
 import { configSchemaFactory } from './configSchema.ts'
-import { holdsWholeBins, toBinEdges } from './markRequest.ts'
+import { holdsWholeBins, toBinEdges, windowPadBp } from './markRequest.ts'
 import { stateModelFactory } from './model.ts'
 
 import type { LinearMarkDisplayModel } from './model.ts'
@@ -32,7 +32,7 @@ const BINNED_MARKS = [
 
 const RAW_MARKS = [{ mark: 'bar', encoding: { y: 'score' } }]
 
-async function setup(marks: unknown[]) {
+async function setup(marks: unknown[], regions = [REGION]) {
   const env = createDisplayTestEnvironment<LinearMarkDisplayModel>({
     plugins: [new LinearGenomeViewPlugin(), new WigglePlugin()],
     trackType: 'FeatureTrack',
@@ -42,8 +42,8 @@ async function setup(marks: unknown[]) {
     stateModel: (pm, schema) => stateModelFactory(pm, schema),
     viewModel: linearGenomeViewStateModelFactory,
     displayConfig: { marks },
-    regions: [REGION],
-    assemblyRegions: [REGION],
+    regions,
+    assemblyRegions: regions,
     onViewReady: view => {
       view.showAllRegions()
     },
@@ -56,7 +56,7 @@ async function setup(marks: unknown[]) {
   // the mount fetch covers the whole region, so the plan goes quiet and the
   // only call left to read is the one each test makes
   await waitFor(() => {
-    expect(display.loadedRegions.size).toBe(1)
+    expect(display.loadedRegions.size).toBe(regions.length)
   })
   await waitFor(() => {
     expect(display.isLoading).toBe(false)
@@ -269,4 +269,60 @@ test('a smoothed line hidden at this zoom pads no read', async () => {
     expect(display.loadedRegions.get(0)).toMatchObject({ start: 3_300 })
   })
   expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 3_300, end: 9_400 })
+})
+
+test('a region off screen pads no other region its window read', async () => {
+  const other = { ...REGION, refName: 'ctgB' }
+  const { display, mockRpcCall } = await setup(SMOOTHED, [REGION, other])
+  display.setRpcData(0, { layers: [lineLayer] }, REGION)
+  display.setRpcData(1, { layers: [{ ...lineLayer, gapBp: 3_000 }] }, other)
+
+  display.fetchNeeded(NEEDED)
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({ start: 3_300 })
+  })
+  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 2_600, end: 9_500 })
+})
+
+test('a zoom that rebins another mark keeps the pad of a line over raw rows', async () => {
+  const { display, view, mockRpcCall } = await setup([
+    {
+      mark: 'bar',
+      transform: [{ type: 'bin', step: 'auto' }],
+      encoding: { y: 'count' },
+    },
+    ...SMOOTHED,
+  ])
+  const { gapBp, ...barLayer } = lineLayer
+  display.setRpcData(0, { layers: [barLayer, lineLayer] }, REGION)
+  view.zoomTo(1)
+  expect(display.isCacheValid(0)).toBe(false)
+  mockRpcCall.mockClear()
+
+  display.fetchNeeded(NEEDED)
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({ start: 3_300 })
+  })
+  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 2_600, end: 9_500 })
+})
+
+test.each([
+  ['the same request', {}, 700],
+  ['another y', { layers: [{ encoding: { y: 'other' }, path: {} }] }, 700],
+  ['no row', { layers: [{ encoding: { y: 'score' }, path: {} }] }, 0],
+  ['another adapter setting', { adapterConfig: { step: 10 } }, 0],
+])('rows held under %s measure the pad or not', (name, change, pad) => {
+  const row = name === 'no row' ? { row: 'sample' } : {}
+  const held = {
+    adapterConfig: { step: 1000 },
+    layers: [{ encoding: { y: 'score', ...row }, path: {} }],
+  }
+  expect(
+    windowPadBp({ ...held, ...change }, [true], {
+      layers: [{ gapBp: 700 }],
+      request: held,
+    }),
+  ).toBe(pad)
 })

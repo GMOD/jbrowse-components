@@ -38,6 +38,7 @@ import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
 import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { openPlotDialog as queuePlotDialog } from '@jbrowse/display-kit/plotMenu'
+import { payloadServesZoom } from '@jbrowse/display-kit/regionCommit'
 import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
@@ -1304,10 +1305,10 @@ export function stateModelFactory(
          * Fetch each needed region widened to the edges of the widest bin a
          * shared step or a mark drawing at this zoom cuts, so no bin a drawn
          * mark plots is cut at the fetch edge. Under a line the worker reads
-         * further, by the frame its `window` spans in the rows held
-         * (`windowPadBp`), while the region loads as the span asked for, so the
-         * rows whose frame the read cuts stand outside it. The pad is read here
-         * and never through `rpcProps`, so it refetches nothing.
+         * further, by the frame its `window` spans in the rows that region
+         * holds (`windowPadBp`), while the region loads as the span asked for,
+         * so the rows whose frame the read cuts stand outside it. The pad is
+         * read here and never through `rpcProps`, so it refetches nothing.
          */
         fetchNeeded(needed: IndexedRegion[]) {
           const regions = binnedFetchRegions(
@@ -1317,17 +1318,21 @@ export function stateModelFactory(
             self.host.displayedRegions,
           )
           const { byteLimit, opts, ...request } = self.fetchArgs()
-          // Rows held from another zoom are spaced as that zoom's bins or tier
-          // are, and a region off screen keeps them.
-          const held = [...self.featurePayloads].flatMap(([idx, payload]) =>
-            self.isCacheValid(idx) ? [payload] : [],
+          const { visible } = self.markView
+          // Rows held from another zoom tier are spaced as that tier is.
+          const pads = new Map(
+            [...self.featurePayloads].map(([idx, held]) => [
+              idx,
+              payloadServesZoom(held, request.bpPerPx)
+                ? windowPadBp(request, visible, held)
+                : 0,
+            ]),
           )
-          const pad = windowPadBp(request, self.markView.visible, held)
           return fetchEachRegion(self, regions, {
             call: async (loaded, ctx, displayedRegionIndex) => {
               const region = padRegion(
                 loaded,
-                pad,
+                pads.get(displayedRegionIndex) ?? 0,
                 self.host.displayedRegions[displayedRegionIndex]!,
               )
               const resolved =
