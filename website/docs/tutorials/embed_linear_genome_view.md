@@ -177,7 +177,14 @@ const tracks = [
 
 const view = {
   loc: '10:29,838,565..29,838,850',
-  tracks: ['ncbi_genes', 'NA12878_exome', 'phyloP100way', '1000g_vcf'],
+  tracks: [
+    // the assembly's sequence track, named <assembly>-ReferenceSequenceTrack
+    'hg38-ReferenceSequenceTrack',
+    'ncbi_genes',
+    'NA12878_exome',
+    'phyloP100way',
+    '1000g_vcf',
+  ],
 }
 ```
 

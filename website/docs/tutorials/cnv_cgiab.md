@@ -267,8 +267,9 @@ A `copynumber_state` of `0` marks a haplotype lost across an arm (LOH), and `1`
 is the normal single copy. The state is a fitted value, so read it beside the
 row's `coverage`: on chr9 haplotype 1 has the same coverage on both arms, and
 Wakhan gives it two copies on most of 9p and one on most of 9q, where the
-benchmark calls one copy throughout. **Advanced → Edit plot...** in the track
-menu shows `rows` and `encoding` as text and applies edits to the open track.
+benchmark calls one copy on nearly all of chr9. **Advanced → Edit plot...** in
+the track menu shows `rows` and `encoding` as text and applies edits to the open
+track.
 
 ## Build depth-per-bin and B-allele frequency tracks {#building-depth-per-bin-and-b-allele-frequency-tracks}
 

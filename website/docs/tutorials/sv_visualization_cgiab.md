@@ -379,7 +379,8 @@ Compare the tumor with the normal and the assembly:
 Use the **Search rows** box in the SV inspector to find `SV_85`, a heterozygous
 deletion of two exons of _CUZD1_
 ([NCBI Gene 50624](https://www.ncbi.nlm.nih.gov/gene/50624)). At about 1.8 kb,
-the whole deletion fits in a pileup at base level.
+the whole deletion fits in a pileup at base level. Click the row's location link
+to open it in a linear genome view.
 
 <Figure caption="Searching the SV inspector for SV_85 leaves one row; its location link opens the 1.8 kb deletion over CUZD1 in a linear genome view." src="/img/sv_cgiab/deletion_sv_inspector_search.png" />
 
