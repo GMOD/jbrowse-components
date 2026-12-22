@@ -7,23 +7,14 @@ guide_category: Tutorials
 tutorial_category: Epigenomics & single cell
 ---
 
-Whole-genome bisulfite sequencing (WGBS) and enzymatic methyl sequencing
-(EM-seq) measure DNA methylation with short reads. A chemical (sodium bisulfite)
-or enzymatic (APOBEC, in EM-seq) step converts every unmethylated cytosine to
-uracil, which reads as T, and a methylated cytosine still reads as C. JBrowse
-compares each read to the reference as it draws, a C→T change meaning
-unmethylated and a retained C methylated, so an aligned BAM is all it needs.
-Plants methylate in three sequence contexts, CpG, CHG and CHH (H is A, C or T),
-and gene bodies and transposons differ in which of those are methylated. With an
-_Arabidopsis thaliana_ WGBS run we:
+Bisulfite sequencing finds methylated cytosines with ordinary short reads: a
+chemical turns every unmethylated C into T and leaves the methylated ones as C.
+(Enzymatic kits, EM-seq, give reads of the same kind.) JBrowse compares each
+read with the genome as it draws, so an aligned BAM is all it needs. Plants use
+methylation to silence transposons, and we look at an _Arabidopsis_ gene and a
+transposon next to each other, where the marks differ.
 
-- align the reads with bwameth and load the BAM as an alignments track on the
-  TAIR10 hub assembly
-- load MethylDackel's per-context fractions as a multi-quantitative track
-- color each read's cytosines with **Color by → Bisulfite / EM-seq**, one
-  context at a time
-- draw every context in one pileup under MethylDackel's per-context rows, beside
-  gene and RepeatMasker tracks, to compare a gene with a transposon
+<Figure caption="An Arabidopsis gene (left) and an LTR transposon (right). The gene is methylated at CpG sites only, and the transposon in all three contexts, in the per-site rows and in the reads." src="/img/methylation/arabidopsis_wgbs_contexts.png" />
 
 ## Prerequisites
 
@@ -134,39 +125,6 @@ curl -fO https://jbrowse.org/hubs/genark/GCF/000/001/735/GCF_000001735.4/config.
 The [reproduce script](#reproduce-it-end-to-end) keeps the hub's assembly entry
 as written, adding `tair10` as an alias so a session can still name it that way.
 
-<details>
-<summary>The hub's assembly entry</summary>
-
-The excerpt leaves out the entry's UCSC `metadata` block; the downloaded
-`config.json` has it.
-
-```json
-{
-  "name": "GCF_000001735.4",
-  "displayName": "thale cress (tair10.1 Columbia 2018)",
-  "aliases": ["tair10"],
-  "sequence": {
-    "type": "ReferenceSequenceTrack",
-    "trackId": "GCF_000001735.4-ReferenceSequenceTrack",
-    "adapter": {
-      "type": "TwoBitAdapter",
-      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.2bit",
-      "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chrom.sizes.txt"
-    }
-  },
-  "refNameAliases": {
-    "adapter": {
-      "type": "RefNameAliasAdapter",
-      "refNameColumnHeaderName": "ucsc",
-      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chromAlias.txt"
-    }
-  },
-  "geneticCodes": { "NC_000932.1": 11 }
-}
-```
-
-</details>
-
 The 2bit is the same TAIR10.1 sequence the reads were aligned to, and JBrowse
 reads each cytosine's context off it. The alias table maps `NC_003070.9`, `1`,
 `Chr1` and `chr1` to one chromosome, so the BAM keeps the RefSeq names bwameth
@@ -202,27 +160,12 @@ opens on, and the track menu switches them afterwards:
 }
 ```
 
-JBrowse describes a track in
-[grammar-of-graphics](/docs/config_guides/mark_display) terms: data fields map
-to visual channels. Here `pileup.bases` is the color channel for each base, set
-from the `bisulfite` field, and its
-[`filter`](/docs/config/pileupbases/#slot-filter) picks the cytosine contexts:
+The [`filter`](/docs/config/pileupbases/#slot-filter) picks which cytosines are
+colored. A plant methylates C in three contexts, CpG, CHG and CHH, where H is A,
+C or T:
 
 - `{ "field": "context" }` paints all three: `CG`, `CHG` and `CHH`.
 - `"oneOf": ["CG"]` keeps CpG only, and `["CHG", "CHH"]` keeps non-CpG.
-
-Add
-[`"unmodified": { "show": true }`](/docs/config/pileupbases/#slot-unmodified)
-beside `encoding` to also paint each converted, unmethylated cytosine blue, so
-reads that covered a site without methylating it show up too:
-
-```json
-"bases": {
-  "show": true,
-  "encoding": { "color": "bisulfite" },
-  "unmodified": { "show": true }
-}
-```
 
 ## Summarize methylation per context with MethylDackel
 
@@ -337,9 +280,9 @@ retrotransposon:
 short simple repeats in the window drop out and the LTR element stays.
 
 With **All cytosines** picked as the cytosine context, one pileup draws every
-context, and the aggregate track's rows say which:
-
-<Figure caption="The aggregate MethylDackel track and the WGBS pileup at All cytosines over a gene and a transposon. Over the expressed gene AT1G12930 only the CpG row is methylated; over the silenced LTR/Copia element the CpG, CHG and CHH rows all are, and the pileup turns red across it." src="/img/methylation/arabidopsis_wgbs_contexts.png" />
+context, and the per-context rows above it show which. That is the figure at the
+top of the page: the expressed gene has a few red marks, all in the CpG row, and
+the silenced transposon is red across all three.
 
 <Video src="/media/epigenomics/bisulfite_contexts.mp4" caption="One WGBS pileup recolored CpG, then CHG, then CHH from the track menu." />
 
