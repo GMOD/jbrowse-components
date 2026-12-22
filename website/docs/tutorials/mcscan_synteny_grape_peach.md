@@ -98,8 +98,10 @@ NC_081805.1	37288	41411	rna-XM_019221872.2	0	+
 NC_081805.1	53914	63050	rna-XM_010651756.3	0	+
 ```
 
-The ids must match byte for byte, and column 1 must name a sequence in the
-JBrowse assembly or in its alias table
+On an NCBI annotation, `--key=ID` is the one to use: with `--key=transcript_id`
+or `--key=Name`, jcvi writes placeholder ids such as `mrna_494685`, which match
+nothing. The ids must match byte for byte, and column 1 must name a sequence in
+the JBrowse assembly or in its alias table
 ([gene id matching](/docs/config_guides/synteny_track#gene-ids-are-the-join-in-the-mcscan-adapters)).
 
 The next two commands write the gene pairs of grape and peach to
@@ -166,8 +168,11 @@ The blocks load the same way through `MCScanSimpleAnchorsAdapter`:
 
 ## Compare the pairs with the blocks
 
-Open **Add → Linear synteny view**, pick grape and peach, and turn on both
-MCScan tracks in the band between them.
+Open **Add → Linear synteny view**, choose the gene-pair track and click
+**Launch**. Type `chr9:1-11,300,000` into the grape row's location box and
+`chrG3:2,150,000-7,300,000` into the peach row's. Then click the track selector
+button in the view header, pick **grape → peach**, and turn on the block track
+too.
 
 <Figure src="/img/mcscan_synteny/anchors_vs_simple.png" links="Gene pairs=mcscan_synteny/anchors,Blocks=mcscan_synteny/anchors_simple" caption="Grape chr9 against peach chrG3. Top: a ribbon per gene pair. Bottom: the blocks add a pale band behind each run of pairs." />
 
@@ -177,25 +182,25 @@ block or filtered by block size
 
 ## Find older copies in a dotplot
 
-**Add → Dotplot view** with peach and grape opens either track as a dotplot,
-where a gene pair is one point and a block is a run of them. **Re-order
-chromosomes...**, in the dotplot header's ⋮ menu, sorts the vertical axis to
-follow the horizontal one.
+In **Add → Dotplot view**, choose either track and click **Launch**. A gene pair
+is one point and a block is a run of them, and JBrowse orders the grape
+chromosomes to follow the peach ones.
 
-<Video src="/media/synteny/dotplot_reorder.mp4" caption="The dotplot axes in index order, then re-sorted from the header's ⋮ menu." />
-
-<Figure caption="Peach against grape after Re-order chromosomes. The main diagonal is each stretch's best match, and the shorter runs off it are older copies of the same stretch." src="/img/mcscan_synteny/dotplot.png" />
+<Figure caption="Peach (x) against grape (y). The main diagonal is each stretch's best match, and the shorter runs off it are older copies of the same stretch." src="/img/mcscan_synteny/dotplot.png" />
 
 The runs off the diagonal are left from a genome triplication before the grape
 and peach lineages split
 ([Tang et al. 2008](https://doi.org/10.1101/gr.080978.108)). To see one beside
-the best match, open peach in a linear genome view at
-`chrG7:18,290,000-18,660,000`, turn on the `.anchors` track, and pick **Display
-types → Multi-way synteny display** in its track menu. JBrowse draws a lane for
-each grape chromosome paired with the window, and **Lanes → Choose lanes...**
-narrows them to chr9 and chr11.
+the best match:
 
-<Figure caption="A stretch of peach chrG7 between two grape copies, with the chr9 lane moved above peach. The best match on chr11 pairs with far more of its genes than the older copy on chr9." src="/img/mcscan_synteny/gamma_copies.png" />
+- open peach in a linear genome view at `chrG7:18,290,000-18,660,000` and turn
+  on the gene-pair track
+- pick **Display types → Multi-way synteny display** in its track menu, which
+  draws a lane for grape chr11 and one for chr9
+- in the same menu, under **Lanes → grape chr9**, click **Move up** twice, to
+  put that lane above peach
+
+<Figure caption="A stretch of peach chrG7 between two grape copies, the chr9 lane moved above it. The best match on chr11 pairs with far more of its genes than the older copy on chr9." src="/img/mcscan_synteny/gamma_copies.png" />
 
 ## Join three genomes into one table
 
@@ -276,9 +281,12 @@ to a cacao gene only where both pair with the same grape gene. A stack with
 grape in the middle, as in the figure at the top, draws only pairs from the
 table. To reach that figure:
 
-- put grape between the other two, and navigate the rows to
-  `chrG7:18,565,100-18,700,100`, `chr11:787,000-914,000` and
-  `chr9:3,898,700-4,003,700`
+- in **Add → Linear synteny view**, choose the blocks track, switch to
+  **Manual**, and set the rows to peach, grape and cacao. Click the arrow
+  between each two rows and check that it has the blocks track, since a changed
+  row resets it
+- click **Launch**, and navigate the rows to `chrG7:18,565,100-18,700,100`,
+  `chr11:787,000-914,000` and `chr9:3,898,700-4,003,700`
 - turn on each genome's **NCBI RefSeq - RefSeq All** track, with **Filter by →
   Genes → Only genes**
 - pick **Color by value → Syntenic depth** on the palette button, which counts

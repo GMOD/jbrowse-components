@@ -86,6 +86,7 @@
     "ecoli_pggb_untangle": "pggb graph: synteny from the graph (odgi untangle)",
     "ecoli_pggb_untangle_rows": "pggb graph: untangle per strain (orientation, vs K12)",
     "ecoli_pggb_variants": "pggb graph: pangenome variants (vs K12)",
+    "IAI39_genes": "IAI39 genes",
     "K12_genes": "K12 genes",
     "Sakai_genes": "Sakai genes"
   },
@@ -177,11 +178,6 @@
   },
   "https://jbrowse.org/demos/primate_orthologs/config.json": {
     "primate_orthologs": "Primate orthologs by gene symbol (8 genomes, RefSeq)"
-  },
-  "https://jbrowse.org/demos/primate_selection/config.json": {
-    "human_genes": "Human genes (GRCh38.p14, NCBI RefSeq)",
-    "primate_orthologs": "Human / rhesus orthologs (dN/dS)",
-    "rhesus_genes": "Rhesus macaque genes (T2T-MMU8v2.0, NCBI RefSeq)"
   },
   "https://jbrowse.org/demos/read_marks/config.json": {
     "na12878_chr20_pair_counts": "NA12878 chr20, pairs of 2 to 10 kb per bin",

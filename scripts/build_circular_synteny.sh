@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Two genomes on one circle, the dataset behind
-# website/docs/tutorials/circular_synteny.md: the UCSC liftOver chain
+# website/docs/user_guides/circular_view.md: the UCSC liftOver chain
 # jbrowse.org keeps as an indexed PIF for the ribbons, and a gene density
 # bigWig for the pair (`jbrowse make-density` over both genomes' RefSeq curated
 # genes) for the rings. The assemblies come from jbrowse.org's copies of the

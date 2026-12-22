@@ -477,8 +477,7 @@ For a multi-sample VCF as a genotype grid, see
 
 Swapped assemblies are a common mistake here. minimap2 takes its inputs target
 first (`minimap2 grape.fa peach.fa` makes grape the target), so name them
-explicitly. The query draws on the dotplot's horizontal axis and the top row in
-linear synteny; if the track loads blank, flip the two.
+explicitly. If the track loads blank, flip the two.
 
 ```json addtrack
 {

@@ -15,10 +15,11 @@ another, so a ribbon that twists or crosses marks an inversion or rearrangement.
 ## Query, target, and CIGAR
 
 Every alignment format names the two genomes the same way, as the **query** and
-the **target**. The query is the top row here and the horizontal axis of a
-[dotplot](/docs/user_guides/dotplot_view); the target is the bottom row and the
-vertical axis. Which genome plays which role comes from the track, and **Swap**
-in the import form reverses it.
+the **target**. Opened from **Quick start**, the query is the top row here and
+the target the bottom one, and a [dotplot](/docs/user_guides/dotplot_view) has
+the target on its horizontal axis and the query on the vertical one. Which
+genome plays which role comes from the track, and **Reverse rows** or **Swap
+axes** in the import form turns the view around.
 
 How the two line up base by base is recorded per alignment as a **CIGAR**, a
 compact code where e.g. `120M3I45M` is 120 matching bases, 3 extra bases in one

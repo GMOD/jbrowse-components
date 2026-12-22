@@ -93,19 +93,6 @@
     "reviewedAt": "2026-09-14T04:11:38.188Z",
     "hash": "343ffa3749792ca7bda75718cddb51188eb5e8c3"
   },
-  "sv_synteny/dotplot": {
-    "name": "sv_synteny/dotplot",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-06-02T07:19:32.252Z"
-  },
-  "sv_synteny/linear_synteny_genes": {
-    "name": "sv_synteny/linear_synteny_genes",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-08-24T05:48:48.192Z",
-    "hash": "d353eb5eb55d85a8e375fbc40ea7a5a958696701"
-  },
   "bigwig/whole_genome_coverage": {
     "name": "bigwig/whole_genome_coverage",
     "status": "good",
@@ -1295,13 +1282,6 @@
     "reviewedAt": "2026-09-14T03:46:28.904Z",
     "hash": "1d39175bfc5e7320d1d52dcf2816a0104d379052"
   },
-  "multiway_synteny/ecoli_import_form": {
-    "name": "multiway_synteny/ecoli_import_form",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-17T16:29:44.997Z",
-    "hash": "87e2a4a41231d9d85f3b2888a14dafccbe8a04c1"
-  },
   "rnaseq/basic": {
     "name": "rnaseq/basic",
     "status": "good",
@@ -1834,13 +1814,6 @@
     "reviewedAt": "2026-07-27T18:42:13.015Z",
     "hash": "ec9ebd6e2cec845647ab80a28c5bd352d0865744"
   },
-  "multiway_synteny/ecoli_launch_from_selection": {
-    "name": "multiway_synteny/ecoli_launch_from_selection",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T03:47:48.385Z",
-    "hash": "f469f0448f91c8b10177ac4c7e2c05cd0db63961"
-  },
   "desktop-ispcr-results": {
     "name": "desktop-ispcr-results",
     "status": "good",
@@ -2111,27 +2084,6 @@
     "note": "",
     "reviewedAt": "2026-08-24T05:43:08.933Z",
     "hash": "1e67657f8f56d143ffff116ecebbb918ce3c9a76"
-  },
-  "multiway_synteny/blocks_one_vs_all": {
-    "name": "multiway_synteny/blocks_one_vs_all",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-17T16:29:27.632Z",
-    "hash": "6082163fe937bcf829395f9ccf26908464a981c7"
-  },
-  "sv_synteny/ortholog_colors": {
-    "name": "sv_synteny/ortholog_colors",
-    "status": "answered",
-    "note": "DONE, as one composed figure: sv_synteny/color_by_attribute_steps, the dialog above and the result below. Vertical rather than side by side -- each part is a three-panel strain stack 1000 px wide, so appended horizontally each strain row would be a 270 px sliver and the colors the figure exists to show would be unreadable. Both parts stay their own specs, so each still has its own live link under the figure.",
-    "reviewedAt": "2026-08-11T02:34:45.308Z",
-    "hash": "c8b65de5c6ba2c404bead34b91f7c766366d650f"
-  },
-  "sv_synteny/assembly_order_warning": {
-    "name": "sv_synteny/assembly_order_warning",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-08-24T05:48:41.381Z",
-    "hash": "f50268a26cfdf47ddb83092eedb7437b3314666c"
   },
   "pangenome/rgfa_paa_bubble": {
     "name": "pangenome/rgfa_paa_bubble",
@@ -2461,13 +2413,6 @@
     "reviewedAt": "2026-09-14T03:45:54.515Z",
     "hash": "a8f4fb2afa40226da21713a15e5f9714745d413e"
   },
-  "mcscan_synteny/gene_level": {
-    "name": "mcscan_synteny/gene_level",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-08-24T05:43:10.468Z",
-    "hash": "9c1e29338edb2806110f098c3e123b2503c88bc4"
-  },
   "orthofinder_synteny/wheat_4a_urartu": {
     "name": "orthofinder_synteny/wheat_4a_urartu",
     "status": "answered",
@@ -2583,13 +2528,6 @@
     "status": "good",
     "note": "use longestisoform on the gene track. consider adding mappability again. and if this is a two part of zooming in on qc/smn_problematic_regions , then just make it a two part figure. also, the naming \"vs_control\" is likely an outdated naming, we are not comparing now.  RENAMED, not deleted: this spec is now qc/smn_read_placement (the name was outdated exactly as flagged -- nothing is being compared any more), and it is the lower half of the new two-part figure qc/smn_block_and_reads. See those two entries for what changed. This key is kept so the verdict does not resurface against a figure that no longer exists.",
     "reviewedAt": "2026-08-09T14:12:39.587132Z"
-  },
-  "selection_pressure/lysozyme": {
-    "name": "selection_pressure/lysozyme",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T04:08:11.155Z",
-    "hash": "32bca81179591b4f0eb6fddabfda125ddeafe5a5"
   },
   "wolfdog_ancestry_pipeline": {
     "name": "wolfdog_ancestry_pipeline",
@@ -2803,13 +2741,6 @@
     "reviewedAt": "2026-09-14T03:31:42.500Z",
     "hash": "df0064913f7b408e9dfe52c7f42b942f4f1ae51f"
   },
-  "hg002_haplotypes_wholegenome": {
-    "name": "hg002_haplotypes_wholegenome",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-08-24T05:39:46.293Z",
-    "hash": "7fa689057800338dd1453178bd31c75aac73fdc8"
-  },
   "hg002_haplotypes_import_form": {
     "name": "hg002_haplotypes_import_form",
     "status": "good",
@@ -2978,13 +2909,6 @@
     "reviewedAt": "2026-08-15T01:04:13.516Z",
     "hash": "e041f4c1f5f27b8bafa8f5dd4cd75e4c4c32fddf"
   },
-  "orthofinder_synteny/grasses_maize_wgd": {
-    "name": "orthofinder_synteny/grasses_maize_wgd",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T03:52:06.350Z",
-    "hash": "96b9d553978b78bdbd8d35bdb3df0942ea3d8a9d"
-  },
   "popgen/in2lt_inversion": {
     "name": "popgen/in2lt_inversion",
     "status": "answered",
@@ -3125,20 +3049,6 @@
     "reviewedAt": "2026-09-14T13:44:15.241Z",
     "hash": "edd1d533b014b72c7626c537eeb5b72d11416b08"
   },
-  "circular_synteny/ribbon_hover": {
-    "name": "circular_synteny/ribbon_hover",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-18T03:31:30.156Z",
-    "hash": "3e6d574d485703615e12cbe075f9efb95879f0be"
-  },
-  "circular_synteny/ribbons": {
-    "name": "circular_synteny/ribbons",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T13:51:02.501Z",
-    "hash": "4c6c5903cdda59a53ba0202fca00f056888c43ea"
-  },
   "circular_synteny/rings": {
     "name": "circular_synteny/rings",
     "status": "good",
@@ -3202,13 +3112,6 @@
     "reviewedAt": "2026-09-14T03:46:00.853Z",
     "hash": "b022f0d31fffd2de6eb5318c3d031943acf5860f"
   },
-  "multiway_synteny/drosophila_lanes": {
-    "name": "multiway_synteny/drosophila_lanes",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T03:46:49.118Z",
-    "hash": "51b966b73ff727226dcfde1cf900f517a6848492"
-  },
   "multiway_synteny/ecoli_alignment_menu": {
     "name": "multiway_synteny/ecoli_alignment_menu",
     "status": "good",
@@ -3229,13 +3132,6 @@
     "note": "",
     "reviewedAt": "2026-09-17T16:30:17.412Z",
     "hash": "c9ef9d11d81caabada358de31554fa24aa4433ec"
-  },
-  "multiway_synteny/grasses_rice_lanes": {
-    "name": "multiway_synteny/grasses_rice_lanes",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T03:48:04.022Z",
-    "hash": "d2c2f800685348df21394bb7e9361aa5260b66fc"
   },
   "multiway_synteny/hprc_cfh_haplotypes": {
     "name": "multiway_synteny/hprc_cfh_haplotypes",
@@ -3265,13 +3161,6 @@
     "reviewedAt": "2026-09-17T21:59:50.150Z",
     "hash": "68b330c8dcf3df4824abae54aeb7dda35c506148"
   },
-  "multiway_synteny/lgv_track_clicked": {
-    "name": "multiway_synteny/lgv_track_clicked",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T03:49:06.897Z",
-    "hash": "c56c7350a44db810f37c25eeebb29c5943c11f37"
-  },
   "multiway_synteny/lgv_track_lanes": {
     "name": "multiway_synteny/lgv_track_lanes",
     "status": "good",
@@ -3300,13 +3189,6 @@
     "reviewedAt": "2026-09-14T03:50:49.468Z",
     "hash": "a733394d7a9a065d1c910ab7f9bdc412abdf528b"
   },
-  "multiway_synteny/primate_chr2_fusion": {
-    "name": "multiway_synteny/primate_chr2_fusion",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T13:59:48.855Z",
-    "hash": "b71c865cb55c5fa538a943a3ab5ed8ded3587e9f"
-  },
   "multiway_synteny/primate_tp53_lanes": {
     "name": "multiway_synteny/primate_tp53_lanes",
     "status": "good",
@@ -3320,13 +3202,6 @@
     "note": "",
     "reviewedAt": "2026-09-14T03:51:43.691Z",
     "hash": "437ca2b2aea0ee110a53d43d7328ffc45c1ddb45"
-  },
-  "orthofinder_synteny/drosophila": {
-    "name": "orthofinder_synteny/drosophila",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T03:52:01.030Z",
-    "hash": "ec051793dae06454a9338ea96f744bc1d4690903"
   },
   "pangenome/bovine_bola": {
     "name": "pangenome/bovine_bola",
@@ -3509,13 +3384,6 @@
     "note": "",
     "reviewedAt": "2026-09-17T06:32:39.689Z",
     "hash": "226ec04c647aaff82c800c0899fe251a49a9d3aa"
-  },
-  "agent_synteny/comparison_built": {
-    "name": "agent_synteny/comparison_built",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-17T06:32:42.074Z",
-    "hash": "747df9deac5f19ca9c95fbc4480371d45651a9c8"
   },
   "agent_synteny/inversion_2r": {
     "name": "agent_synteny/inversion_2r",

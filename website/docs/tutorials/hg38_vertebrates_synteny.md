@@ -84,8 +84,8 @@ configs read copies we have already indexed.
 ## Load one chain
 
 JBrowse opens a chain file without converting it. In a chain from UCSC, the
-genome named first in the file name is the target and the other is the query, so
-`assemblyNames` lists the other genome first:
+genome named first in the file name is the target and the other is the query,
+which the adapter names. `assemblyNames` lists the query first:
 
 ```json addtrack
 {
@@ -95,7 +95,9 @@ genome named first in the file name is the target and the other is the query, so
   "assemblyNames": ["panTro6", "hg38"],
   "adapter": {
     "type": "ChainAdapter",
-    "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/hg38ToPanTro6.over.chain.gz"
+    "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/hg38ToPanTro6.over.chain.gz",
+    "queryAssembly": "panTro6",
+    "targetAssembly": "hg38"
   }
 }
 ```
@@ -131,15 +133,15 @@ cactus-hal2chains ./js alignment.hal chains-dir --queryGenomes genomeA
 
 One `SyntenyTrack` names hg38 and every genome under it, and its
 `MultiPairwiseSyntenyAdapter` holds one indexed chain per genome. The config
-below has three of the eight genomes in the
+below has the three great apes of the eight genomes in the
 [hosted config](https://jbrowse.org/demos/hg38_vertebrates/config.json):
 
 ```json addtrack
 {
   "type": "SyntenyTrack",
   "trackId": "hg38_liftover_multiway",
-  "name": "hg38 vs 8 UCSC genomes (liftOver chains)",
-  "assemblyNames": ["hg38", "panTro6", "rheMac10", "mm39"],
+  "name": "hg38 vs the great apes (liftOver chains)",
+  "assemblyNames": ["hg38", "panTro6", "gorGor6", "ponAbe3"],
   "adapter": {
     "type": "MultiPairwiseSyntenyAdapter",
     "adapters": [
@@ -151,15 +153,15 @@ below has three of the eight genomes in the
       },
       {
         "type": "PIFAdapter",
-        "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToRheMac10.over.pif.gz",
+        "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToGorGor6.over.pif.gz",
         "csi": true,
-        "assemblyNames": ["rheMac10", "hg38"]
+        "assemblyNames": ["gorGor6", "hg38"]
       },
       {
         "type": "PIFAdapter",
-        "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToMm39.over.pif.gz",
+        "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToPonAbe3.over.pif.gz",
         "csi": true,
-        "assemblyNames": ["mm39", "hg38"]
+        "assemblyNames": ["ponAbe3", "hg38"]
       }
     ]
   },

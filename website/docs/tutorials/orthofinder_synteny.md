@@ -164,12 +164,12 @@ FASTA works too. Load one per genome, under the name the track uses:
 
 ## Stack the ancestor over wheat's three subgenomes {#stacking-the-wheat-genomes}
 
-In **Add → Linear synteny view**, choose **Manual**, add a row for tauschii and
-one for wheat, pick the track with the button between them, and click
-**Launch**. Type the wheat chromosomes into the wheat row's location box to
-leave out the unplaced sequence, and pick **Query sequence** from the palette
-button to color each link by its tauschii chromosome. The session below has all
-of that set:
+In **Add → Linear synteny view**, choose the orthogroup track, tick `tauschii`
+and `wheat`, and click **Launch**. Type
+`1A 1B 1D 2A 2B 2D 3A 3B 3D 4A 4B 4D 5A 5B 5D 6A 6B 6D 7A 7B 7D` into the wheat
+row's location box, which leaves out the unplaced sequence, and pick **Query
+sequence** from the palette button to color each link by its tauschii
+chromosome. The session below has all of that set:
 
 ```json session config=https://jbrowse.org/demos/orthofinder_wheat/config.json
 {
@@ -201,22 +201,23 @@ pairs with three wheat chromosomes, one in each subgenome.
 
 ## Zoom to the segments that moved onto 4A
 
-Two bands break the pattern and run from tauschii 5 and 7 to wheat 4A. Type `4A`
-into the wheat row's location box to look at that chromosome alone:
+Three bands break the pattern. Two run from tauschii 5 and 7 to wheat 4A, and
+the third runs from the end of tauschii 4 to the end of wheat 5A. Type `4A` into
+the wheat row's location box to look at that chromosome alone:
 
 <Figure caption="Wheat 4A against the whole tauschii genome. Most of it pairs with tauschii 4 in reverse, and its far end pairs with 5 and 7." src="/img/orthofinder_synteny/wheat_4a.png" />
 
-The end of 4A came from the long arm of 5A and the short arm of 7B, which moved
-there during wheat's history
-([Devos et al. 1995](https://doi.org/10.1007/BF00220890)).
+Wheat 4A and 5A traded the ends of their long arms, and 4A later took a piece of
+the short arm of 7B ([Devos et al. 1995](https://doi.org/10.1007/BF00220890)).
 
 ## Chain the pairs into collinear blocks {#collinear-blocks}
 
 An orthogroup is an unordered list, so when both genomes have several copies of
 a gene, some links join the wrong two. Durum and bread wheat both have an A and
-a B copy. Open a second view with durum over wheat and the same track. Type
-`1A 1B` into both location boxes and pick **Query sequence** from the palette
-button. Faint diagonals join 1A to 1B:
+a B copy. In a second **Add → Linear synteny view**, tick `durum` and `wheat`,
+untick `tauschii`, click **Reverse rows** to put durum on top, and click
+**Launch**. Type `1A 1B` into both location boxes and pick **Query sequence**
+from the palette button. Faint diagonals join 1A to 1B:
 
 <Figure caption="Durum 1A and 1B over wheat 1A and 1B, from the orthogroups. The faint diagonals pair a gene with its copy in the other subgenome." src="/img/orthofinder_synteny/wheat_durum_orthogroups.png" />
 
@@ -252,7 +253,8 @@ awk -v OFS='\t' '{ print "bb" $1, $4, $2 + 1, $3 }' durum.bed >> x.gff
 MCScanX_h x -a -b 2 -s 10 -m 24 -g 0
 ```
 
-Then convert the blocks to a PAF with one line per block:
+`MCScanX_h` compiled from source with a recent g++ can abort as it runs, so use
+the conda build above. Then convert the blocks to a PAF with one line per block:
 
 <!-- from: scripts/build_orthofinder_synteny.sh -->
 
@@ -288,7 +290,8 @@ pair joined into one file:
 For the one pair above, set `uri` to `wheat.durum.paf`, list `wheat` and `durum`
 in both `assemblyNames`, and add
 `"assemblyNameToPanSN": { "wheat": "wheat#1", "durum": "durum#1" }` to the
-adapter. Turn off the orthogroup track in the band, and turn this one on:
+adapter. In the view's track selector, pick **durum → wheat**, turn the
+orthogroup track off and turn this one on:
 
 <Figure caption="The same rows from the block track, one ribbon per block. Each durum chromosome pairs only with its own wheat counterpart." src="/img/orthofinder_synteny/wheat_durum_blocks.png" />
 
@@ -325,8 +328,9 @@ npx --yes serve orthofinder_my_genomes_build/jbrowse2  # then open the printed U
 The optional fourth column gives the chromosomes their usual names, from an NCBI
 accession or from a two-column table of aliases.
 
-A complete run also writes an alignment and a gene tree per orthogroup, which
-the MSA view plugin opens from a gene on the genome
+A complete run also writes an alignment and a gene tree per orthogroup, and the
+build script keeps them when run with `MSA=1`. The MSA view plugin opens them
+from a gene on the genome
 ([OrthoFinder in the plugin's docs](https://github.com/GMOD/jbrowse-plugin-msaview/blob/main/docs/your-own-alignments.md#an-orthofinder-run)).
 
 ## Reproduce it end to end
@@ -365,6 +369,10 @@ npx --yes serve orthofinder_wheat_build/jbrowse2  # then open the printed URL
 
 <!-- END GENERATED ORTHOFINDER_SETS -->
 
+Each set has a hosted config to open, such as
+`https://jbrowse.org/demos/orthofinder_drosophila/config.json`. Two variables
+set the cutoffs:
+
 <!-- BEGIN GENERATED ORTHOFINDER_CUTS -->
 
 <!-- prettier-ignore -->
@@ -374,6 +382,10 @@ npx --yes serve orthofinder_wheat_build/jbrowse2  # then open the printed URL
 | <code>MAXCOPIES</code> | 4 | genes in one orthogroup cell past which it is a gene family rather than a set of copies |
 
 <!-- END GENERATED ORTHOFINDER_CUTS -->
+
+```bash
+MAXSEQ=60 MAXCOPIES=6 bash build_orthofinder_synteny.sh wheat
+```
 
 </details>
 
@@ -393,6 +405,6 @@ npx --yes serve orthofinder_wheat_build/jbrowse2  # then open the printed URL
 - Emms and Kelly (2019).
   [OrthoFinder: phylogenetic orthology inference for comparative genomics](https://doi.org/10.1186/s13059-019-1832-y)
 - Emms, Liu, Belcher, Holmes and Kelly (2026).
-  [OrthoFinder 3](https://doi.org/10.1038/s41592-026-03126-6)
+  [OrthoFinder: improved phylogenetic orthology inference with enhanced accuracy and scalability](https://doi.org/10.1038/s41592-026-03126-6)
 - Wang et al. (2012).
   [MCScanX: a toolkit for detection and evolutionary analysis of gene synteny and collinearity](https://doi.org/10.1093/nar/gkr1293)

@@ -540,6 +540,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/orthofinder_synteny/
 
 - https://host/B.fa.gz
 - https://host/B.gff3.gz
+- https://jbrowse.org/demos/orthofinder_drosophila/config.json
 - https://jbrowse.org/demos/orthofinder_wheat/config.json
 - https://jbrowse.org/demos/orthofinder_wheat/wheat.blocks.paf.gz
 

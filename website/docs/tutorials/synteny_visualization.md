@@ -80,14 +80,20 @@ with one row per aligned block:
 # -x asm20: the preset for assemblies up to about 5% apart
 # -c: write the base-level alignment, which JBrowse draws indels from
 # --eqx: tell matching bases from mismatches in it
-minimap2 -c -x asm20 --eqx K12.fa.gz IAI39.fa.gz > K12_vs_IAI39.paf
+minimap2 -c -x asm20 --eqx K12.fa IAI39.fa > K12_vs_IAI39.paf
 ```
 
 ## Load the assemblies and the alignment
 
-Each FASTA becomes an assembly. It needs to be bgzipped, with the index files
-`samtools faidx` writes beside it, and its sequence names have to be the ones in
-the PAF:
+Each FASTA becomes an assembly. JBrowse reads a bgzipped copy with its index
+files beside it, and the sequence names have to be the ones in the PAF:
+
+```bash
+# -k keeps the plain FASTA, which a later step reads
+bgzip -k K12.fa
+# writes K12.fa.gz.fai and K12.fa.gz.gzi
+samtools faidx K12.fa.gz
+```
 
 ```json addassembly
 {
@@ -122,10 +128,13 @@ and [](/docs/tutorials/hg38_vertebrates_synteny) loads `.chain` files.
 
 ## Find the inversions in a dotplot
 
-**Add → Dotplot view** opens the import form in **Quick start**. Pick the track
-and click **Launch**. On the header buttons, pick **Strand** from the palette
-and raise **Min length** on the sliders to drop short repeats. The session below
-has both set:
+**Add → Dotplot view** opens the import form in **Quick start**. With the track
+above, click **Launch**, and K-12 is on the horizontal axis. The hosted track
+holds five strains, so there switch to **Manual** and pick `K12` for the X axis
+and `IAI39` for the Y axis before you launch.
+
+On the plot's header buttons, pick **Strand** from the palette, and raise **Min
+length** on the sliders to drop short repeats. The session below has both set:
 
 ```json session config=https://jbrowse.org/demos/ecoli_pangenome/config.json
 {
@@ -269,6 +278,10 @@ prefix[^pansn]:
 }
 ```
 
+An all-vs-all file of only two strains also needs
+`"assemblyNameToPanSN": { "K12": "K12", "IAI39": "IAI39" }` in the adapter.
+Without it JBrowse reads the file as an ordinary pair, and the band is empty.
+
 ## Stack the strains {#stacking-the-genomes}
 
 In **Add → Linear synteny view**, choose the track, tick the strains to stack
@@ -299,9 +312,14 @@ and click **Launch**. As a session:
 
 <Figure caption="Five E. coli strains stacked from one all-vs-all PAF. White gaps are DNA one of two neighbouring strains lacks." src="/img/multiway_synteny/ecoli_pangenome.png" />
 
-A stack compares each strain with its neighbours. To read one strain against all
-the others, turn the same track on in the K-12 row, then pick **Group by → Mate
-assembly** in its track menu and untick **Show → Show groups as one row**.
+A stack compares each strain with its neighbours. To read K-12 against all the
+others, open a second view of K-12 over IAI39: in **Add → Linear synteny view**,
+tick `IAI39`, untick `Sakai` and click **Launch**. Then:
+
+- open the track selector of the K-12 row and turn the same track on
+- in that track's menu, pick **Group by → Mate assembly**, then **Group by →
+  Hide self-alignment lane**
+- pick **Strand** from the palette button in the view header
 
 <Figure caption="K-12 against each other strain, one lane per strain, above the band to IAI39. Blue stretches in the IAI39 lane are the inversions the band shows crossing." src="/img/multiway_synteny/ecoli_one_vs_all_whole_genome.png" />
 
@@ -319,11 +337,12 @@ for strain in K12 Sakai CFT073 NCTC86 IAI39; do
 done
 ```
 
-Turn off the alignment track in the K-12 row, so its lanes make room, and turn
-on the gene track in the K-12 and Sakai rows. Then navigate the K-12 row to
-`chr:1,026,000-1,146,000` and the Sakai row to `chr:1,205,000-1,325,000`. The
-gap between the two ribbons holds _stx2A_ and _stx2B_, the subunits of a Shiga
-toxin, on one of the Sakai prophages (viruses integrated in the chromosome) that
+Open a third view, of K-12 over Sakai, which are the two strains **Add → Linear
+synteny view** starts with ticked. Turn on the gene track in both rows, and type
+`chr:1,026,000-1,146,000` into the K-12 row's location box and
+`chr:1,205,000-1,325,000` into the Sakai row's. The gap between the two ribbons
+holds _stx2A_ and _stx2B_, the subunits of a Shiga toxin, on one of the Sakai
+prophages (viruses integrated in the chromosome) that
 [Hayashi et al. (2001)](https://doi.org/10.1093/dnares/8.1.11) found absent from
 K-12.
 

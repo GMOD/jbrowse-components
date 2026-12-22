@@ -110,8 +110,9 @@ of records where `asm20` gives a few hundred.
 }
 ```
 
-The query draws on the dotplot's horizontal axis and the top row in linear
-synteny; the target on the vertical axis and the bottom row.
+Opened from **Quick start**, a linear synteny view has the query on the top row
+and the target on the bottom one, and a dotplot has the target on its horizontal
+axis and the query on the vertical one.
 
 <Figure src="/img/config_guides/synteny_paf.png" caption="A peach-to-grape PAF in a linear synteny view, peach as the query on the top row and grape as the target below, each over its gene track. Ribbons are colored by strand."/>
 

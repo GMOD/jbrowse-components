@@ -17,12 +17,17 @@ synteny view uses, so see
 for its Quick start / Manual modes and the file types it accepts. Three things
 are dotplot-specific:
 
-- Both axes come from the chosen track's `assemblyNames`: the
-  [query](/docs/user_guides/linear_synteny_view#query-target-and-cigar)
-  horizontally and the target vertically.
-- **Swap** transposes the plot.
+- Both axes come from the chosen track's `assemblyNames`: **Quick start** puts
+  the target on the horizontal axis and the
+  [query](/docs/user_guides/linear_synteny_view#query-target-and-cigar) on the
+  vertical one.
+- **Swap axes** transposes the plot.
 - A launch of two different genomes re-orders the vertical axis's chromosomes
-  against the horizontal axis, so the alignments fall along the diagonal.
+  against the horizontal axis, so the alignments fall along the diagonal. After
+  you change the regions shown, **Re-order chromosomes...** in the header's ⋮
+  menu, then **Start**, sorts them again.
+
+<Video src="/media/synteny/dotplot_reorder.mp4" caption="Dotplot axes in index order, then re-sorted from the header's ⋮ menu." />
 
 <Figure caption="Launching a dotplot from the Add menu (top), and the import form's Manual mode (bottom)." src="/img/dotplot_add.png" />
 

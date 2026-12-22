@@ -23,7 +23,7 @@ from a published table, and follow block U to its three copies in _B. rapa_.
 - a table of gene pairs, or
   [a way to make one](#make-the-gene-pairs-if-you-have-none)
 - a GFF3 annotation and a FASTA for each genome
-- `awk` and `gzip`
+- `awk`, `gzip` and `samtools`
 - A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
 
@@ -111,7 +111,7 @@ where the gene has none:
 awk -F'\t' -v OFS='\t' 'NR == FNR {group[$1] = $2 OFS $3; next}
   {print $1, $2, ($1 in group ? group[$1] : "." OFS ".")}' \
   groups.tsv pairs.tsv > pairs.blocks
-gzip -k pairs.blocks genomeA.bed genomeB.bed
+gzip -kf pairs.blocks genomeA.bed genomeB.bed
 ```
 
 ## Load the genomes and the table
@@ -152,8 +152,8 @@ JBrowse paints each group in the CSS color that a column named `color` holds:
 
 ## Plot the gene pairs as a dotplot {#open-the-gene-pairs-as-a-dotplot-colored-by-block}
 
-Open **Add → Dotplot view** with Arabidopsis on the horizontal axis and _B.
-rapa_ on the vertical, and turn on the track. On the palette button:
+Open **Add → Dotplot view**, click **Swap axes** to put Arabidopsis on the
+horizontal axis, and click **Launch**. On the palette button:
 
 - pick **ack_block** under **Color by value**
 - tick **Hide unlabelled rows** to drop the pairs with no block
@@ -217,14 +217,17 @@ The short runs on other chromosomes are left from older duplications.
 
 ## Stack one chromosome over its three copies
 
-Open **Add → Linear synteny view** with Arabidopsis above _B. rapa_ and the
-track between them, then:
+Open **Add → Linear synteny view** and click **Launch**, which puts Arabidopsis
+above _B. rapa_. Then:
 
 - type `chr4` in the Arabidopsis row's location box, and `chrA01 chrA03 chrA08`
   in the _B. rapa_ row's
-- choose **Re-order chromosomes...** in the header's ⋮ menu, which orders and
-  turns the _B. rapa_ chromosomes to follow chr4
-- color by **ack_block** and hide the unlabelled rows as before
+- choose **Re-order chromosomes...** in the header's ⋮ menu and click **Start**,
+  which orders and turns the _B. rapa_ chromosomes to follow chr4
+- on the palette button, pick **ack_block** under **Color by value**, then tick
+  **Hide unlabelled rows**
+- untick **Off-screen mates** on the sliders button, which otherwise marks every
+  pair whose other gene is on a chromosome out of view
 
 ```json session config=https://jbrowse.org/demos/brassica_ack/config.json
 {
@@ -263,7 +266,9 @@ Blocks T and U meet near 9.2 Mb on Arabidopsis chromosome 4. To see whether each
 copy kept that join, open Arabidopsis in a linear genome view at
 `chr4:8,700,000-9,800,000`, turn on the track, and pick **Display types →
 Multi-way synteny display** in its track menu. JBrowse draws a lane for each _B.
-rapa_ chromosome that has a copy of the window:
+rapa_ chromosome that has a copy of the window. In the track menu, open **Color
+by → Color by value** and pick **ack_block**, then tick **Hide unlabelled rows**
+under **Color by**:
 
 ```json session config=https://jbrowse.org/demos/brassica_ack/config.json
 {

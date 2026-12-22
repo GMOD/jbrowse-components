@@ -62,8 +62,8 @@ two buttons in the view's header:
 <Figure src="/img/genomes_synteny/ribbon_settings.png" links="Straight=genomes_synteny/ribbons_default,Curved=genomes_synteny/ribbons_curved" caption="hg38 over hs1 at TNNT3, colored by strand, with straight ribbons (top) and Curved lines (bottom). The blue ribbon is a reverse alignment." />
 
 The white gaps are sequence with no alignment, insertions and deletions
-included. **CIGAR indels → Colored indels**, in the same sliders menu, colors
-the insertions and deletions instead.
+included. The [linear synteny view guide](/docs/user_guides/linear_synteny_view)
+shows how to color them instead.
 
 ## Compare whole chromosomes of cattle and sheep {#cattle-sheep}
 
