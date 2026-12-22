@@ -420,6 +420,8 @@ picked last:
   locus gets the full width and a coverage scale to itself, for reading the
   bases at two breakends at once.
 
+<Figure caption="A COLO829 chain through chr3, chr10 and chr12 in one row: an arc per call, and under them the tumor's split reads, with an arc per junction and each read's pieces joined." src="/img/cancer_sv/one_row_chain.png" />
+
 ### Opening both breakends
 
 - **From the SV inspector**: click a feature in the circular overview, or the
