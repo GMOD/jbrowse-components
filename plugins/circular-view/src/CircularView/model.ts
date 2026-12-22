@@ -476,7 +476,7 @@ function stateModelFactory(pluginManager: PluginManager) {
        */
       get namesFeaturesOutside() {
         return (
-          this.circleRegions.length === 1 &&
+          self.displayedRegions.length === 1 &&
           self.tracks.some(t => {
             const display = t.displays[0]
             return !!display && isNamedFeatureHost(display)
