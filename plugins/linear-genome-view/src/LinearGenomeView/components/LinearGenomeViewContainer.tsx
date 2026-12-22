@@ -68,8 +68,10 @@ const LinearGenomeViewContainer = observer(function LinearGenomeViewContainer({
   const { classes } = useStyles()
   const session = getSession(model)
   const ref = useRef<HTMLDivElement>(null)
-  // cached left edge of the view, refreshed on resize, so the mousemove hover
-  // handler doesn't call getBoundingClientRect() (a layout reflow) every move
+  // cached left edge of the view, so the mousemove hover handler doesn't call
+  // getBoundingClientRect() (a layout reflow) every move. Refreshed on resize,
+  // and as the pointer enters, since moving the drawer to the other side or
+  // scrolling the page sideways shifts the view without resizing it
   const rectLeftRef = useRef(0)
   // The tracks area, and not the whole view — the same rule the click-drag half
   // already follows (see TracksContainer's useSideScroll), for a bigger payoff.
@@ -127,6 +129,9 @@ const LinearGenomeViewContainer = observer(function LinearGenomeViewContainer({
         className={classes.rel}
         style={{ minHeight: model.scalebarOnly ? model.height : undefined }}
         ref={ref}
+        onMouseEnter={event => {
+          rectLeftRef.current = event.currentTarget.getBoundingClientRect().left
+        }}
         onMouseLeave={() => {
           session.setHovered(undefined)
         }}
