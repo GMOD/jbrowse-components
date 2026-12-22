@@ -18,6 +18,19 @@ import type {
 
 const MAX_HISTORY_LENGTH = 20
 
+// what a pan or zoom writes, in the linear, dotplot and circular views
+const VIEWPORT_FIELDS = new Set([
+  'windowStartBp',
+  'windowWidthBp',
+  'bpPerPx',
+  'offsetPx',
+  'offsetRadians',
+])
+
+function isViewportPatch(path: string) {
+  return VIEWPORT_FIELDS.has(path.slice(path.lastIndexOf('/') + 1))
+}
+
 /**
  * The one thing a whole-tree apply asks of its target beyond being a node: a
  * chance to take out, through a door that already knows how, the nodes the
@@ -41,6 +54,13 @@ export interface HistoryStep {
   undo: () => void
 }
 
+/** How a history entry differs from the one before it. */
+interface HistoryChange {
+  step?: HistoryStep
+  /** only a pan or zoom, so the first to go when the history is full */
+  viewportOnly?: boolean
+}
+
 /**
  * #stateModel TimeTraveller
  * Undo/redo history for a target state-tree node: records snapshots as it
@@ -53,7 +73,7 @@ const TimeTraveller = types
   })
   .volatile(() => ({
     history: [] as unknown[],
-    steps: [] as (HistoryStep | undefined)[],
+    changes: [] as HistoryChange[],
     notTrackingUndo: false,
     hasPendingRecord: false,
   }))
@@ -79,6 +99,7 @@ const TimeTraveller = types
     // When the last patch arrived, so one armed timer can decide on its own
     // whether the store has gone quiet — see `armRecording`.
     let lastPatchMs = 0
+    let pendingViewportOnly = true
 
     const debounceMs = 300
 
@@ -165,17 +186,25 @@ const TimeTraveller = types
       resumeTrackingUndo() {
         self.notTrackingUndo = false
       },
-      addUndoState(snapshot: unknown, step?: HistoryStep) {
+      addUndoState(snapshot: unknown, change: HistoryChange = {}) {
+        pendingViewportOnly = true
         if (self.notTrackingUndo) {
           return
         }
         self.history.splice(self.undoIdx + 1)
-        self.steps.splice(self.undoIdx + 1)
+        self.changes.splice(self.undoIdx + 1)
         self.history.push(snapshot)
-        self.steps.push(step)
+        self.changes.push(change)
         if (self.history.length > MAX_HISTORY_LENGTH) {
-          self.history.shift()
-          self.steps.shift()
+          // The oldest pan or zoom, so that looking around does not push a
+          // closed track out of reach; the oldest entry where there is none.
+          // Never the last, which is the current state.
+          const oldestMove = self.changes
+            .slice(0, -1)
+            .findIndex(c => c.viewportOnly)
+          const evicted = Math.max(0, oldestMove)
+          self.history.splice(evicted, 1)
+          self.changes.splice(evicted, 1)
         }
         self.undoIdx = self.history.length - 1
       },
@@ -192,7 +221,7 @@ const TimeTraveller = types
             debounceTimer = undefined
           }
           self.hasPendingRecord = false
-          this.addUndoState(getSnapshot(targetStore), step)
+          this.addUndoState(getSnapshot(targetStore), { step })
         }
       },
 
@@ -229,7 +258,8 @@ const TimeTraveller = types
         }
         skipNextUndoState = false
         self.history = []
-        self.steps = []
+        self.changes = []
+        pendingViewportOnly = true
         self.undoIdx = -1
         self.hasPendingRecord = false
 
@@ -239,7 +269,9 @@ const TimeTraveller = types
         const record = () => {
           this.setHasPendingRecord(false)
           if (targetStore) {
-            this.addUndoState(getSnapshot(targetStore))
+            this.addUndoState(getSnapshot(targetStore), {
+              viewportOnly: pendingViewportOnly,
+            })
           }
         }
         recordPending = record
@@ -254,7 +286,7 @@ const TimeTraveller = types
         // the entire session ~120 times per second to record it ~3 times.
         // Patches fire synchronously on the same changes, so the flag handling
         // below keeps its original ordering.
-        snapshotDisposer = onPatch(targetStore, () => {
+        snapshotDisposer = onPatch(targetStore, ({ path }) => {
           if (self.notTrackingUndo) {
             return
           }
@@ -275,9 +307,11 @@ const TimeTraveller = types
               debounceTimer = undefined
             }
             this.setHasPendingRecord(false)
+            pendingViewportOnly = true
             return
           }
 
+          pendingViewportOnly &&= isViewportPatch(path)
           if (!self.hasPendingRecord) {
             this.setHasPendingRecord(true)
           }
@@ -291,7 +325,7 @@ const TimeTraveller = types
         if (self.undoIdx <= 0) {
           return
         }
-        const step = self.steps[self.undoIdx]
+        const step = self.changes[self.undoIdx]?.step
         self.undoIdx--
         applyHistoryState(self.undoIdx, step?.undo)
       },
@@ -301,7 +335,7 @@ const TimeTraveller = types
           return
         }
         self.undoIdx++
-        applyHistoryState(self.undoIdx, self.steps[self.undoIdx]?.redo)
+        applyHistoryState(self.undoIdx, self.changes[self.undoIdx]?.step?.redo)
       },
     }
   })

@@ -278,3 +278,74 @@ test('a recorded step is its own entry, and undo and redo replay it', () => {
   expect(outside).toEqual(['redo', 'undo', 'redo'])
   expect(undo.canRedo).toBe(false)
 })
+
+const ViewStore = types
+  .model('ViewStore', {
+    tracks: types.array(types.string),
+    views: types.array(types.model({ windowStartBp: 0 })),
+  })
+  .actions(self => ({
+    pan(bp: number) {
+      self.views[0]!.windowStartBp += bp
+    },
+    setTracks(tracks: string[]) {
+      self.tracks.replace(tracks)
+    },
+  }))
+
+function makeViewStore() {
+  const target = ViewStore.create({
+    tracks: ['genes'],
+    views: [{ windowStartBp: 0 }],
+  })
+  const undo = TimeTraveller.create(
+    { undoIdx: -1, targetPath: '' },
+    { targetStore: target },
+  )
+  undo.initialize()
+  function panTimes(n: number) {
+    for (let i = 0; i < n; i++) {
+      target.pan(10)
+      flushDebounce()
+    }
+  }
+  return { target, undo, panTimes }
+}
+
+test('panning past the history limit keeps the edit before it undoable', () => {
+  const { target, undo, panTimes } = makeViewStore()
+  target.setTracks([])
+  flushDebounce()
+  panTimes(50)
+  expect(undo.history).toHaveLength(20)
+
+  while (undo.canUndo) {
+    undo.undo()
+  }
+  expect(target.tracks).toEqual(['genes'])
+  while (undo.canRedo) {
+    undo.redo()
+  }
+  expect(target.tracks).toEqual([])
+  expect(target.views[0]!.windowStartBp).toBe(500)
+})
+
+test('a pan inside the history limit is still a step of its own', () => {
+  const { target, undo, panTimes } = makeViewStore()
+  panTimes(2)
+  undo.undo()
+  expect(target.views[0]!.windowStartBp).toBe(10)
+})
+
+test('an edit made in the same burst as a pan counts as an edit', () => {
+  const { target, undo, panTimes } = makeViewStore()
+  target.pan(10)
+  target.setTracks([])
+  target.pan(10)
+  flushDebounce()
+  panTimes(50)
+  while (undo.canUndo) {
+    undo.undo()
+  }
+  expect(target.tracks).toEqual(['genes'])
+})
