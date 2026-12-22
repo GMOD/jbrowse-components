@@ -98,13 +98,13 @@ export function compactViewsMenuItems(model: CompactViewsModel): MenuItem[] {
   return model.views.length > 2
     ? [
         {
-          label: 'Compact all views',
+          label: 'Show ruler only in all rows',
           onClick: () => {
             model.compactAllViews()
           },
         },
         {
-          label: 'Expand all views',
+          label: 'Show tracks in all rows',
           onClick: () => {
             model.expandAllViews()
           },

@@ -363,7 +363,8 @@ Each setting in the session has a menu route except `render` and the
 - `levelHeights` is each band's height, and dragging the bar under a band sets
   it for every band.
 - `collapseEmptyRows` draws each genome row that has no track as a bare scale
-  bar. **Rows → Compact all views** on the header's ⋮ menu does the same.
+  bar. **Rows → Show ruler only in all rows** on the header's ⋮ menu does the
+  same.
 
 ```json session config=https://jbrowse.org/demos/odp_linkage_groups/config.json
 {

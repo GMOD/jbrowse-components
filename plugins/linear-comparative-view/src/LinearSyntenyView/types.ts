@@ -52,8 +52,8 @@ export interface LinearSyntenyViewCommands extends SyntenyViewSharedCommands {
   // Open any genome row the launch gives no tracks collapsed to its ruler. The
   // "No tracks active / Open track selector" block costs ~90px per row, which on
   // a five-row launch is more of the viewport than the ribbons; a row is one
-  // click from expanding again (MiniControls, or the view menu's "Rows" →
-  // "Expand all views"). Off by default so an authored session keeps its rows
+  // click from expanding again (its own ⋮, or the header menu's "Rows" → "Show
+  // tracks in all rows"). Off by default so an authored session keeps its rows
   // as written — the launch dialog turns it on, and offers a checkbox to not.
   collapseEmptyRows?: boolean
   // `{ ratio: 1 }` puts every genome row on one bp/px, the coarsest row's, instead of fitting
