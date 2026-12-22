@@ -101,12 +101,17 @@ async function openPage(
   const page = await browser.newPage({ type: 'window' })
   const contextLosses: string[] = []
   const pageErrors = new Set<string>()
+  const ignoredSettings = new Set<string>()
   try {
     await page.setViewport(viewport)
     page.on('console', msg => {
       const text = msg.text()
       if (text.includes('context LOST')) {
         contextLosses.push(text)
+      }
+      // a setting the app does not know or cannot read, which it only logs
+      if (/: loading (without|the default)/.test(text)) {
+        ignoredSettings.add(text)
       }
       if (msg.type() === 'error' && !isBrowserConsoleNoise(text)) {
         pageErrors.add(text)
@@ -154,7 +159,12 @@ async function openPage(
       contextLosses
         .slice(lossesAtReady)
         .map(text => `the page logged "${text}"`)
-    return { page, url, report, contextLossesSinceReady }
+    return {
+      page,
+      url,
+      report: { ...report, notices: [...report.notices, ...ignoredSettings] },
+      contextLossesSinceReady,
+    }
   } catch (error) {
     await page.close().catch(() => {})
     throw error
@@ -250,7 +260,7 @@ async function shoot(
     session,
     ...report,
     notices: [
-      ...report.notices,
+      ...new Set([...opened.notices, ...report.notices]),
       ...(!fullPage && overflow > 0
         ? [
             `${overflow}px of the session is below the image: pass fullPage (--fullPage) or a greater height to show it`,

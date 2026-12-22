@@ -1,4 +1,8 @@
-import { readSessionInPage, waitForSession } from './sessionGate.ts'
+import {
+  messagesShownInPage,
+  readSessionInPage,
+  waitForSession,
+} from './sessionGate.ts'
 
 import type { Page } from 'puppeteer'
 
@@ -25,6 +29,7 @@ const census = (
 
 afterEach(() => {
   document.body.replaceChildren()
+  Reflect.deleteProperty(window, 'JBrowseSession')
 })
 
 test('no census on the page reports undefined', () => {
@@ -162,6 +167,53 @@ test('a location the finished app says did not resolve fails long before the tim
     /^JBrowse could not open what was asked for: No results found for "NOTAGENE"\.$/,
   )
   expect(Date.now() - start).toBeLessThan(3000)
+})
+
+const queued = (...snackbarMessages: { level?: string; message: string }[]) => {
+  Object.assign(window, { JBrowseSession: { snackbarMessages } })
+}
+
+test('an error under the toast showing is quoted, and still fails a frame', async () => {
+  census(1, ['hg38'], [])
+  queued(
+    { level: 'error', message: 'Track "bad" has an invalid configuration' },
+    { level: 'warning', message: 'something newer' },
+  )
+  await expect(
+    waitForSession(gatePage(), {
+      assembly: 'hg38',
+      trackIds: ['bad'],
+      timeout: 30000,
+    }),
+  ).rejects.toThrow('has an invalid configuration (not open: bad)')
+  expect(messagesShownInPage()).toEqual({
+    errors: ['Track "bad" has an invalid configuration'],
+    warnings: ['something newer'],
+  })
+})
+
+test('a view the app refuses to open fails long before the timeout', async () => {
+  census(0, [], [], [])
+  toast('error', 'Unknown view type(s) in session spec: LinearGenomView.')
+  await expect(waitForSession(gatePage(), { timeout: 30000 })).rejects.toThrow(
+    'could not open what was asked for: Unknown view type(s)',
+  )
+})
+
+test('an error about the rest of a spec does not end the wait for its first view', async () => {
+  census(0, [], [], [])
+  toast('error', 'Session spec ignored unknown key(s): bogusKey')
+  await expect(
+    waitForSession(gatePage(), { assembly: 'hg38', timeout: 1600 }),
+  ).rejects.toThrow('after 1600ms')
+})
+
+test('a queued message with no level is a warning, as its toast draws', () => {
+  queued({ message: 'Admin server error' })
+  expect(messagesShownInPage()).toEqual({
+    errors: [],
+    warnings: ['Admin server error'],
+  })
 })
 
 test('a track the app refuses fails long before the timeout, and is named', async () => {

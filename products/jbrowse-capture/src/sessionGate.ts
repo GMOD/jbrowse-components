@@ -50,12 +50,26 @@ export function readSessionInPage(): SessionRead {
   const failure =
     document.querySelector<HTMLElement>('[data-app-error]')?.dataset.appError
   const ready = document.querySelector('[data-app-phase="ready"]') !== null
-  const toasts = [
-    ...document.querySelectorAll<HTMLElement>('[data-testid^="snackbar-"]'),
-  ].map(el => ({
-    level: el.dataset.testid?.slice('snackbar-'.length),
-    text: el.textContent.trim(),
-  }))
+  // the session's own queue, since the toast shows only its newest message
+  const queue = (
+    window as unknown as {
+      JBrowseSession?: {
+        snackbarMessages?: { level?: string; message: string }[]
+      }
+    }
+  ).JBrowseSession?.snackbarMessages
+  const toasts = queue
+    ? queue.map(m => ({
+        // a toast with no level draws as a warning
+        level: m.level ?? 'warning',
+        text: m.message.slice(0, 300),
+      }))
+    : [
+        ...document.querySelectorAll<HTMLElement>('[data-testid^="snackbar-"]'),
+      ].map(el => ({
+        level: el.dataset.testid?.slice('snackbar-'.length),
+        text: el.textContent.trim().slice(0, 300),
+      }))
   const marker = document.querySelector<HTMLElement>('[data-app-tracks]')
   if (!marker) {
     return { failure, ready, toasts }
@@ -85,11 +99,17 @@ export function readSessionInPage(): SessionRead {
 // how long the app holds ready, with the toast up, before its word is final
 const REFUSED_HOLD_MS = 1000
 
+// loadSessionSpec's two messages for a view type it will not launch
+const VIEW_TYPE_REFUSED =
+  /^Unknown view type\(s\)|^View type\(s\) .* cannot be launched/
+
 /**
  * The toasts saying why what is missing will never open, once the app has
  * finished: a location that did not resolve leaves its view without an
  * assembly and warns or errors, and a track that failed to open errors. A
- * warning over a missing track may be about something else.
+ * warning over a missing track may be about something else. With no view open
+ * only a view type's own error counts: a spec's views wait on its connections,
+ * and the app reads ready meanwhile, over errors about the rest of the spec.
  */
 function refusals(
   { ready, census, toasts }: SessionRead,
@@ -103,10 +123,17 @@ function refusals(
   // toast may be from before it was asked for
   if (
     !ready ||
-    !census?.views ||
+    !census ||
     viewTypes.some(type => !census.viewTypes?.includes(type))
   ) {
     return []
+  }
+  if (census.views === 0) {
+    return toasts
+      .filter(
+        ({ level, text }) => level === 'error' && VIEW_TYPE_REFUSED.test(text),
+      )
+      .map(({ text }) => text)
   }
   const noAssembly =
     assembly !== undefined && !census.assemblies.includes(assembly)
@@ -246,7 +273,8 @@ export function displayCensusInPage() {
  * `notifyError` raises, as a track whose config fails to load does, and the
  * box `ErrorMessage` renders; a track that never opened leaves nothing in
  * {@link displayCensusInPage}. `warnings`: the warning toasts, which stay up
- * until dismissed, as a location search that matched nothing raises.
+ * until dismissed, as a location search that matched nothing raises. Toasts
+ * under the one showing count.
  * Serialized into the page.
  */
 export function messagesShownInPage() {
@@ -254,11 +282,23 @@ export function messagesShownInPage() {
     [...document.querySelectorAll<HTMLElement>(selector)].map(el =>
       (el.innerText || el.textContent || '').trim().slice(0, 300),
     )
+  // the session's own queue, since the toast shows only its newest message
+  const queue = (
+    window as unknown as {
+      JBrowseSession?: {
+        snackbarMessages?: { level?: string; message: string }[]
+      }
+    }
+  ).JBrowseSession?.snackbarMessages
+  const toasts = (level: string) =>
+    queue
+      ? queue
+          .filter(m => (m.level ?? 'warning') === level)
+          .map(m => m.message.trim().slice(0, 300))
+      : texts(`[data-testid="snackbar-${level}"]`)
   return {
-    errors: texts(
-      '[data-testid="snackbar-error"], [data-testid="error-message-box"]',
-    ),
-    warnings: texts('[data-testid="snackbar-warning"]'),
+    errors: [...toasts('error'), ...texts('[data-testid="error-message-box"]')],
+    warnings: toasts('warning'),
   }
 }
 

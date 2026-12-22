@@ -128,6 +128,13 @@ test('each result carries the session as jb.sessionSummary() described it', asyn
   expect(result).not.toHaveProperty('page')
 })
 
+test('a setting the app loads without is a notice', async () => {
+  const line = 'LinearGenomeViewAxis does not declare gridd: loading without it'
+  launch.mockReset().mockResolvedValue(fakeBrowser({ loggedAtLoad: [line] }))
+  const [result] = await captureBatch(captures.slice(0, 1))
+  expect(result).toMatchObject({ ok: true, notices: [line] })
+})
+
 test('a session taller than the image is a notice, unless the image grows to it', async () => {
   launch.mockReset().mockResolvedValue(fakeBrowser({ overflow: 569 }))
   const [cut, full] = await captureBatch([
