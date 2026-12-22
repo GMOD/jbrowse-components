@@ -5,7 +5,7 @@ import {
 } from '@jbrowse/add-track-core'
 
 import { trixLine } from '../util.ts'
-import { createReadlineInterface, getLocalOrRemoteStream } from './common.ts'
+import { readLines } from './common.ts'
 
 import type { IndexerOptions } from '../util.ts'
 
@@ -43,20 +43,19 @@ export async function* indexGenbank({
   fetcher,
 }: IndexerOptions) {
   const { trackId } = config
-  const stream = await getLocalOrRemoteStream({
+  let text = ''
+  for await (const line of readLines({
     file: inLocation,
-    out: outDir,
+    outDir,
     onStart,
     onUpdate,
+    checkAbort,
     fetcher,
-  })
-  const lines: string[] = []
-  for await (const line of createReadlineInterface(stream, inLocation)) {
-    checkAbort?.()
-    lines.push(line)
+  })) {
+    text += `${line}\n`
   }
   for (const { refName, length, circular, featureLines } of parseRecords(
-    lines.join('\n'),
+    text,
   )) {
     const groups = new Map<string, Group[]>()
     for (const entry of parseFeatureTable(featureLines)) {

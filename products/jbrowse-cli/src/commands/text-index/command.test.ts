@@ -2,6 +2,8 @@
  * @jest-environment node
  */
 
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
@@ -386,6 +388,9 @@ describe('real HTTP server integration', () => {
           'Content-Length': stat.size,
         })
         fs.createReadStream(gzFilePath).pipe(res)
+      } else if (req.url === '/stalls.gff3') {
+        res.writeHead(200)
+        res.write('ctgA\t')
       } else {
         res.writeHead(404)
         res.end('Not found')
@@ -403,6 +408,46 @@ describe('real HTTP server integration', () => {
   afterAll(done => {
     server.close(done)
   })
+
+  // a real child process, since the signal has to end it
+  test.each(['SIGINT', 'SIGTERM', 'SIGHUP'] as const)(
+    '%s partway leaves the old index and no scratch files',
+    async signal => {
+      await runInTmpDir(async ctx => {
+        const trix = path.join(ctx.dir, 'trix')
+        const old = {
+          'stalls.gff3.ix': 'ix',
+          'stalls.gff3.ixx': 'ixx',
+          'stalls.gff3_meta.json': '{}',
+        }
+        fs.mkdirSync(trix)
+        for (const [name, text] of Object.entries(old)) {
+          fs.writeFileSync(path.join(trix, name), text)
+        }
+        const requested = once(server, 'request')
+        const child = spawn(
+          process.execPath,
+          [
+            path.join(__dirname, '..', '..', 'bin.ts'),
+            'text-index',
+            '--file',
+            `http://localhost:${serverPort}/stalls.gff3`,
+            '--out',
+            ctx.dir,
+          ],
+          { stdio: 'ignore' },
+        )
+        await requested
+        child.kill(signal)
+        await once(child, 'exit')
+        expect(
+          Object.fromEntries(
+            fs.readdirSync(trix).map(name => [name, readTrix(ctx.dir, name)]),
+          ),
+        ).toEqual(old)
+      })
+    },
+  )
 
   test('indexes a remote gz gff3 file from real HTTP server', async () => {
     await runInTmpDir(async ctx => {
@@ -455,6 +500,37 @@ describe('real HTTP server integration', () => {
       expect(fs.existsSync(ixxLoc(ctx.dir))).toBe(true)
       verifyIxxFiles(ctx.dir)
     })
+  })
+})
+
+// a login page, a wrong --include and a file with none of the attributes all
+// index as nothing, and the run used to say only that it had succeeded
+test('names a track that adds nothing to the index, and indexes the rest', async () => {
+  await runInTmpDir(async ctx => {
+    fs.writeFileSync(path.join(ctx.dir, 'page.gff3'), '<html>log in</html>\n')
+    fs.writeFileSync(
+      path.join(ctx.dir, 'genes.gff3'),
+      'ctgA\tsrc\tgene\t1\t9\t.\t+\t.\tID=brca1\n',
+    )
+    const track = (name: string) => ({
+      type: 'FeatureTrack',
+      trackId: name,
+      name,
+      assemblyNames: ['volvox'],
+      adapter: { type: 'Gff3Adapter', uri: `${name}.gff3` },
+    })
+    fs.writeFileSync(
+      path.join(ctx.dir, 'config.json'),
+      JSON.stringify({
+        assemblies: [{ name: 'volvox' }],
+        tracks: [track('page'), track('genes')],
+      }),
+    )
+    const { error, warnings } = await runCommand(['text-index', '--quiet'])
+    expect(error).toBeUndefined()
+    expect(warnings).toContain('found nothing to index in track page.')
+    expect(warnings).not.toContain('track genes')
+    expect(readTrix(ctx.dir, 'volvox.ix')).toContain('brca1')
   })
 })
 

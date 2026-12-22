@@ -6,6 +6,8 @@ import { indexableAdapters, trackIndexingPolicy } from './util.ts'
 
 import type {
   Fetcher,
+  Gff3IndexerOptions,
+  IndexableFormat,
   IndexingPolicy,
   LocalPathLocation,
   Track,
@@ -18,7 +20,8 @@ import type {
 export interface TrackIndexProgress {
   onStart?: (totalBytes: number) => void
   onUpdate?: (processedBytes: number) => void
-  onDone?: () => void
+  /** `records` is how many the track added to the index */
+  onDone?: (records: number) => void
 }
 
 /**
@@ -44,6 +47,18 @@ export function indexingSource(track: Track) {
 }
 
 const noop = () => {}
+
+function recordsOf(format: IndexableFormat, options: Gff3IndexerOptions) {
+  if (format === 'gff3') {
+    return indexGff3(options)
+  } else if (format === 'gtf') {
+    return indexGtf(options)
+  } else if (format === 'genbank') {
+    return indexGenbank(options)
+  } else {
+    return indexVcf(options)
+  }
+}
 
 // Streams index records for a set of tracks, each read under its own policy
 export async function* indexFiles({
@@ -83,20 +98,16 @@ export async function* indexFiles({
         checkAbort,
         fetcher: fetcherFor?.(track),
       }
-      if (indexable.format === 'gff3') {
-        yield* indexGff3({
-          ...common,
-          featureTypesToExclude: exclude,
-          featureTypesToInclude: include,
-        })
-      } else if (indexable.format === 'gtf') {
-        yield* indexGtf(common)
-      } else if (indexable.format === 'genbank') {
-        yield* indexGenbank(common)
-      } else {
-        yield* indexVcf(common)
+      let count = 0
+      for await (const record of recordsOf(indexable.format, {
+        ...common,
+        featureTypesToExclude: exclude,
+        featureTypesToInclude: include,
+      })) {
+        count++
+        yield record
       }
-      progress?.onDone?.()
+      progress?.onDone?.(count)
     }
   }
 }

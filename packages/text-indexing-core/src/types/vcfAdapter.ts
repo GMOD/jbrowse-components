@@ -1,11 +1,7 @@
 import { vcfRecordSpan } from '@jbrowse/add-track-core'
 
 import { decodeURIComponentNoThrow, trixLine } from '../util.ts'
-import {
-  createReadlineInterface,
-  getLocalOrRemoteStream,
-  parseAttributes,
-} from './common.ts'
+import { parseAttributes, readLines } from './common.ts'
 
 import type { IndexerOptions } from '../util.ts'
 
@@ -20,18 +16,14 @@ export async function* indexVcf({
   fetcher,
 }: IndexerOptions) {
   const { trackId } = config
-  const stream = await getLocalOrRemoteStream({
+  for await (const line of readLines({
     file: inLocation,
-    out: outDir,
+    outDir,
     onStart,
     onUpdate,
+    checkAbort,
     fetcher,
-  })
-
-  const rl = createReadlineInterface(stream, inLocation)
-
-  for await (const line of rl) {
-    checkAbort?.()
+  })) {
     if (!line.trim() || line.startsWith('#')) {
       continue
     }

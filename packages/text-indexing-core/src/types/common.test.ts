@@ -4,19 +4,17 @@
 
 import { Buffer } from 'node:buffer'
 import fs from 'node:fs'
-import http from 'node:http'
 import path from 'node:path'
 import { Readable } from 'node:stream'
-import { gzipSync } from 'node:zlib'
+import { gunzipSync } from 'node:zlib'
 
 import { indexableAdapters, isSupportedIndexingAdapter } from '../util.ts'
 import {
-  createReadlineInterface,
-  getLocalOrRemoteStream,
   guessAdapterFromFileName,
   isURL,
   makeLocation,
   parseAttributes,
+  readLines,
 } from './common.ts'
 
 const testDataDir = path.join(
@@ -92,18 +90,6 @@ describe('utils for text indexing', () => {
   })
 })
 
-describe('createReadlineInterface', () => {
-  it('gunzips a signed URL', async () => {
-    const lines = await Array.fromAsync(
-      createReadlineInterface(
-        Readable.from([gzipSync('a\nb\n')]),
-        'https://example.com/genes.gff3.gz?X-Amz-Signature=abc',
-      ),
-    )
-    expect(lines).toEqual(['a', 'b'])
-  })
-})
-
 describe('parseAttributes', () => {
   it('splits multiple values before decoding, keeping an escaped comma', () => {
     expect(
@@ -132,138 +118,59 @@ describe('indexableAdapters', () => {
   })
 })
 
-describe('getLocalOrRemoteStream', () => {
-  let server: http.Server
-  let serverPort: number
+describe('readLines', () => {
+  function linesOf(body: unknown) {
+    return readLines({
+      file: 'https://example.com/data.tsv',
+      fetcher: () =>
+        Promise.resolve({
+          ok: true,
+          headers: new Headers(),
+          body,
+        } as unknown as Response),
+    })
+  }
 
-  beforeAll(done => {
-    server = http.createServer((req, res) => {
-      const filePath = path.join(testDataDir, 'volvox.sort.gff3.gz')
-      const stat = fs.statSync(filePath)
-      res.writeHead(200, {
-        'Content-Type': 'application/gzip',
-        'Content-Length': stat.size,
-      })
-      fs.createReadStream(filePath).pipe(res)
-    })
-    server.listen(0, () => {
-      const addr = server.address()
-      if (addr && typeof addr === 'object') {
-        serverPort = addr.port
-      }
-      done()
-    })
+  it('counts the bytes a gzipped file holds, not what they unzip to', async () => {
+    const file = path.join(testDataDir, 'volvox.sort.gff3.gz')
+    const { size } = fs.statSync(file)
+    const onStart = jest.fn()
+    const onUpdate = jest.fn()
+    const lines = await Array.fromAsync(readLines({ file, onStart, onUpdate }))
+    expect(lines).toEqual(
+      gunzipSync(fs.readFileSync(file)).toString().trimEnd().split('\n'),
+    )
+    expect(onStart).toHaveBeenCalledWith(size)
+    expect(onUpdate).toHaveBeenLastCalledWith(size)
   })
 
-  afterAll(done => {
-    server.close(done)
+  it('joins lines and characters split across chunks, and drops carriage returns', async () => {
+    const bytes = Buffer.from('gène\r\n\nsecond\u2028half\nlast')
+    const single = Array.from(bytes, byte => Buffer.from([byte]))
+    expect(await Array.fromAsync(linesOf(Readable.from(single)))).toEqual([
+      'gène',
+      '',
+      'second\u2028half',
+      'last',
+    ])
   })
 
-  it('returns a readable node stream from a web ReadableStream (webstream regression)', async () => {
-    const stream = await getLocalOrRemoteStream({
-      file: `http://localhost:${serverPort}/volvox.sort.gff3.gz`,
-      out: testDataDir,
-      onStart: () => {},
-      onUpdate: () => {},
+  // A body that quacks like a WHATWG ReadableStream (has getReader) but is
+  // not an instance of node:stream/web's ReadableStream, as Chromium's is in
+  // the Electron indexing worker: Readable.fromWeb threw "must be an instance
+  // of ReadableStream. Received an instance of ReadableStream".
+  it('reads a web ReadableStream from a foreign realm, and cancels it on stopping early', async () => {
+    const cancel = jest.fn(() => Promise.resolve())
+    const lines = linesOf({
+      getReader: () => ({
+        read: () =>
+          Promise.resolve({ done: false, value: new Uint8Array([97, 10]) }),
+        cancel,
+      }),
     })
-    expect(stream).toBeInstanceOf(Readable)
-    const chunks: Uint8Array[] = []
-    await new Promise<void>((resolve, reject) => {
-      stream.on('data', chunk => chunks.push(chunk as Uint8Array))
-      stream.on('end', resolve)
-      stream.on('error', reject)
-    })
-    const totalLength = chunks.reduce((acc, chunk) => acc + chunk.length, 0)
-    expect(totalLength).toBeGreaterThan(0)
-  })
-
-  it('handles a web ReadableStream from a foreign realm (Chromium DOM stream regression)', async () => {
-    // A body that quacks like a WHATWG ReadableStream (has getReader) but is
-    // not an instance of node:stream/web's ReadableStream — mirroring
-    // Chromium's DOM ReadableStream in the Electron indexing worker, which made
-    // the old Readable.fromWeb path throw "must be an instance of
-    // ReadableStream. Received an instance of ReadableStream".
-    const payload = Buffer.from('col1\tcol2\nval1\tval2\n')
-    let sent = false
-    const foreignBody = {
-      getReader() {
-        return {
-          read() {
-            const chunk = sent
-              ? { done: true, value: undefined }
-              : { done: false, value: new Uint8Array(payload) }
-            sent = true
-            return Promise.resolve(chunk)
-          },
-        }
-      },
-    }
-    const originalFetch = globalThis.fetch
-    globalThis.fetch = () =>
-      Promise.resolve({
-        ok: true,
-        headers: { get: () => String(payload.length) },
-        body: foreignBody,
-      } as unknown as Response)
-    try {
-      const stream = await getLocalOrRemoteStream({
-        file: 'https://example.com/data.tsv',
-        out: testDataDir,
-        onStart: () => {},
-        onUpdate: () => {},
-      })
-      expect(stream).toBeInstanceOf(Readable)
-      const chunks: Uint8Array[] = []
-      await new Promise<void>((resolve, reject) => {
-        stream.on('data', chunk => chunks.push(chunk as Uint8Array))
-        stream.on('end', resolve)
-        stream.on('error', reject)
-      })
-      expect(Buffer.concat(chunks).toString()).toBe(payload.toString())
-    } finally {
-      globalThis.fetch = originalFetch
-    }
-  })
-
-  it('cancels the foreign-realm reader when the stream is destroyed early', async () => {
-    // Destroying the adapted Readable (e.g. an aborted index) must cancel the
-    // underlying web reader so the fetch connection is released.
-    let cancelled = false
-    const foreignBody = {
-      getReader() {
-        return {
-          read() {
-            return new Promise(() => {}) // never resolves; only cancel ends it
-          },
-          cancel() {
-            cancelled = true
-            return Promise.resolve()
-          },
-        }
-      },
-    }
-    const originalFetch = globalThis.fetch
-    globalThis.fetch = () =>
-      Promise.resolve({
-        ok: true,
-        headers: { get: () => '0' },
-        body: foreignBody,
-      } as unknown as Response)
-    try {
-      const stream = await getLocalOrRemoteStream({
-        file: 'https://example.com/data.tsv',
-        out: testDataDir,
-        onStart: () => {},
-        onUpdate: () => {},
-      })
-      await new Promise<void>((resolve, reject) => {
-        stream.on('close', resolve)
-        stream.on('error', reject)
-        stream.destroy()
-      })
-      expect(cancelled).toBe(true)
-    } finally {
-      globalThis.fetch = originalFetch
-    }
+    expect(await lines.next()).toEqual({ done: false, value: 'a' })
+    expect(cancel).not.toHaveBeenCalled()
+    await lines.return(undefined)
+    expect(cancel).toHaveBeenCalled()
   })
 })

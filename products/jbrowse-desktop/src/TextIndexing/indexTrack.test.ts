@@ -104,6 +104,49 @@ test('a cancelled run leaves nothing a later run could take for an index', async
   expect(fs.readdirSync(indexRoot)).toEqual([])
 })
 
+test('cancelling ends a download that has stalled', async () => {
+  const controller = new AbortController()
+  const remote: Track = {
+    trackId: 'genes',
+    adapter: {
+      type: 'Gff3Adapter',
+      gffLocation: {
+        locationType: 'UriLocation',
+        uri: 'https://data.example.com/genes.gff3',
+      },
+    },
+  }
+  await expect(
+    indexTrack({
+      track: remote,
+      indexRoot,
+      policy,
+      signal: controller.signal,
+      fetcher: (_url, init) => {
+        if (init?.method === 'HEAD') {
+          return Promise.resolve(new Response(null))
+        }
+        setTimeout(() => {
+          controller.abort()
+        }, 20)
+        return Promise.resolve(
+          new Response(
+            new ReadableStream({
+              start(stream) {
+                init?.signal?.addEventListener('abort', () => {
+                  stream.error(init.signal?.reason)
+                })
+              },
+            }),
+          ),
+        )
+      },
+    }),
+  ).rejects.toThrow('abort')
+
+  expect(fs.readdirSync(indexRoot)).toEqual([])
+})
+
 test('a renewed sign-in token finds the same index directory', async () => {
   const remote = (token: string): Track => ({
     trackId: 'genes',

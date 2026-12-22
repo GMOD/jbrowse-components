@@ -1,11 +1,11 @@
-import { createReadStream, existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 import {
   fileNameOf,
   matchFormat,
   trackTypeForAdapter,
 } from '@jbrowse/add-track-core'
-import { createReadlineInterface } from '@jbrowse/text-indexing-core'
+import { readLines } from '@jbrowse/text-indexing-core'
 
 const densityFormats = {
   Gff3Adapter: 'gff3',
@@ -115,9 +115,7 @@ export async function countFeatureStarts({
   const unknownRefNames = new Set<string>()
   let records = 0
   let transcriptRecords = 0
-  const source = createReadStream(file)
-  const lines = createReadlineInterface(source, file)
-  for await (const line of lines) {
+  for await (const line of readLines({ file })) {
     // everything after a GFF3 ##FASTA directive is sequence, not features
     if (line.trimEnd() === '##FASTA') {
       break
@@ -138,8 +136,6 @@ export async function countFeatureStarts({
       }
     }
   }
-  lines.close()
-  source.destroy()
   return transcriptRecords > 0
     ? { bins: transcripts, records: transcriptRecords, unknownRefNames }
     : { bins: all, records, unknownRefNames }

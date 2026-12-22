@@ -97,8 +97,10 @@ as the one gene.
 
 ## Troubleshooting
 
-- **No results after running text-index.** Usually stale 0-byte `.ix`/`.ixx`
-  files from an interrupted run; `jbrowse text-index --force` overwrites them.
+- **No results after running text-index.** Look for a `found nothing to index`
+  warning, which names a track whose features have none of the attributes or
+  types being indexed. An interrupted run of an older version may also have left
+  0-byte `.ix`/`.ixx` files; `jbrowse text-index --force` overwrites them.
 - **Out of disk space while indexing.** `text-index` writes temporary data to
   `/tmp`; `TMPDIR=~/alt_tmp_dir jbrowse text-index` moves it.
 - **Only some genes are searchable.** The default attributes are `Name`, `ID`,

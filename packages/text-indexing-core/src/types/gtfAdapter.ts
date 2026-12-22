@@ -1,5 +1,5 @@
 import { trixLine } from '../util.ts'
-import { createReadlineInterface, getLocalOrRemoteStream } from './common.ts'
+import { readLines } from './common.ts'
 
 import type { IndexerOptions } from '../util.ts'
 
@@ -103,15 +103,6 @@ export async function* indexGtf({
 }: IndexerOptions) {
   const { trackId } = config
 
-  const stream = await getLocalOrRemoteStream({
-    file: inLocation,
-    out: outDir,
-    onStart,
-    onUpdate,
-    fetcher,
-  })
-
-  const rl = createReadlineInterface(stream, inLocation)
   const attributeNames = expandAttributeNames(attributesToIndex)
   const groups = new Map<string, Group>()
 
@@ -136,8 +127,14 @@ export async function* indexGtf({
     }
   }
 
-  for await (const line of rl) {
-    checkAbort?.()
+  for await (const line of readLines({
+    file: inLocation,
+    outDir,
+    onStart,
+    onUpdate,
+    checkAbort,
+    fetcher,
+  })) {
     if (line.trim() && !line.startsWith('#')) {
       const [seq_id, , , start, end, , , , col9] = line.split('\t')
 

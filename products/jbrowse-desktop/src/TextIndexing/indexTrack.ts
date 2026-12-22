@@ -7,6 +7,7 @@ import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import {
   indexingSource,
   isURL,
+  renameWithRetry,
   trackIndexingPolicy,
   trixFilePaths,
   writeTrixIndex,
@@ -48,23 +49,6 @@ async function sourceStamp(
       return [size, mtimeMs]
     } catch {
       return [Date.now()]
-    }
-  }
-}
-
-// Windows refuses to rename a directory while a virus scanner or the search
-// indexer still holds a file just written into it, and lets go moments later
-async function renameWithRetry(from: string, to: string) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      await fs.promises.rename(from, to)
-      return
-    } catch (e) {
-      const code = e instanceof Error && 'code' in e ? e.code : undefined
-      if (attempt >= 5 || (code !== 'EPERM' && code !== 'EBUSY')) {
-        throw e
-      }
-      await new Promise(resolve => setTimeout(resolve, 200 * attempt))
     }
   }
 }
@@ -148,7 +132,9 @@ export async function indexTrack({
         onSort: () => {
           statusCallback?.('Sorting and writing index')
         },
-        fetcherFor: () => fetcher,
+        // the signal ends a download that has stalled, which checkAbort, run
+        // as bytes arrive, would never see
+        fetcherFor: () => (url, init) => fetcher(url, { ...init, signal }),
         makeProgress: () => ({
           onStart: bytes => {
             total = bytes

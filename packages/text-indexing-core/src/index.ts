@@ -26,12 +26,12 @@ export type {
 } from './util.ts'
 export { type TextSearch, currentTextSearch } from '@jbrowse/add-track-core'
 export {
-  createReadlineInterface,
-  getLocalOrRemoteStream,
   guessAdapterFromFileName,
+  gunzipped,
   isURL,
   makeLocation,
   parseAttributes,
+  readLines,
 } from './types/common.ts'
 
 export {
@@ -47,4 +47,4 @@ export { indexGtf } from './types/gtfAdapter.ts'
 export { indexVcf } from './types/vcfAdapter.ts'
 export { indexingLocation, indexingSource } from './indexFiles.ts'
 export type { TrackIndexProgress } from './indexFiles.ts'
-export { writeTrixIndex } from './writeTrixIndex.ts'
+export { renameWithRetry, writeTrixIndex } from './writeTrixIndex.ts'

@@ -1,7 +1,7 @@
 import { once } from 'node:events'
 import { createReadStream } from 'node:fs'
-import { pipeline } from 'node:stream'
-import { createGunzip } from 'node:zlib'
+
+import { gunzipped } from '@jbrowse/text-indexing-core'
 
 import { parseCommand } from '../../utils.ts'
 import {
@@ -10,8 +10,6 @@ import {
   waitForProcessClose,
 } from '../process-utils.ts'
 import { validateFileArgument, validateRequiredCommands } from './validators.ts'
-
-import type { Readable } from 'node:stream'
 
 export interface SortConfig {
   description: string
@@ -162,23 +160,6 @@ async function sortInput(
   return { exit, consumerGone: state.consumerGone }
 }
 
-// gzipped input, bgzipped included, is read as the text it holds: sorting its
-// bytes as lines wrote garbage and exited 0. Told by its first bytes, since
-// stdin has no name.
-async function openInput(file: string | undefined) {
-  const source: Readable = file ? createReadStream(file) : process.stdin
-  await once(source, 'readable')
-  const head: unknown = source.read()
-  if (head !== null) {
-    source.unshift(head)
-  }
-  return Buffer.isBuffer(head) && head[0] === 0x1f && head[1] === 0x8b
-    ? // the callback form hands a read error to the gunzip stream, whose reader
-      // throws it
-      pipeline(source, createGunzip(), () => {})
-    : source
-}
-
 export async function runSort(
   config: SortConfig,
   commandName: string,
@@ -193,9 +174,10 @@ export async function runSort(
       validateFileArgument(file, commandName, config.fileType)
       validateRequiredCommands(['sort'])
 
-      const input = await openInput(file)
-      const { exit, consumerGone } = await sortInput(input, config)
-      input.destroy()
+      const { exit, consumerGone } = await sortInput(
+        gunzipped(file ? createReadStream(file) : process.stdin),
+        config,
+      )
 
       // These commands exist to be piped (`jbrowse sort-bed in.bed | bgzip > …`), so
       // a consumer that stops reading early — `| head`, `| grep -q` — must not be

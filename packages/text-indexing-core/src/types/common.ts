@@ -1,12 +1,12 @@
 import { Buffer } from 'node:buffer'
 import fs from 'node:fs'
 import path from 'node:path'
-import readline from 'node:readline'
-import { Readable } from 'node:stream'
+import { Readable, pipeline } from 'node:stream'
+import { StringDecoder } from 'node:string_decoder'
 import { fileURLToPath } from 'node:url'
 import { createGunzip } from 'node:zlib'
 
-import { fileNameOf, isGzipName, matchFormat } from '@jbrowse/add-track-core'
+import { fileNameOf, matchFormat } from '@jbrowse/add-track-core'
 
 import { indexableAdapters } from '../util.ts'
 
@@ -75,21 +75,7 @@ function webStreamToNodeReadable(
   })
 }
 
-export async function getLocalOrRemoteStream({
-  file,
-  out,
-  onStart,
-  onUpdate,
-  fetcher = fetch,
-}: {
-  file: string
-  out: string
-  onStart: (totalBytes: number) => void
-  onUpdate: (receivedBytes: number) => void
-  fetcher?: Fetcher
-}): Promise<Readable> {
-  let receivedBytes = 0
-
+async function openSource(file: string, outDir: string, fetcher: Fetcher) {
   if (isURL(file)) {
     const res = await fetcher(file)
     if (!res.ok) {
@@ -97,56 +83,119 @@ export async function getLocalOrRemoteStream({
         `Failed to fetch ${file} status ${res.status} ${await res.text()}`,
       )
     }
-    const totalBytes = +(res.headers.get('Content-Length') || 0)
-    onStart(totalBytes)
-
     const body = res.body
     if (!body) {
       throw new Error(`Failed to fetch ${file}: no response body`)
     }
-
-    // node-fetch gives a node Readable directly; global fetch gives a web
-    // ReadableStream we adapt (see webStreamToNodeReadable — do not swap in
-    // Readable.fromWeb here).
-    const nodeStream =
-      body instanceof Readable
-        ? body
-        : webStreamToNodeReadable(body.getReader())
-    nodeStream.on('data', chunk => {
-      receivedBytes += chunk.length
-      onUpdate(receivedBytes)
-    })
-
-    return nodeStream
+    return {
+      totalBytes: +(res.headers.get('Content-Length') || 0),
+      // node-fetch gives a node Readable directly; global fetch gives a web
+      // ReadableStream we adapt (see webStreamToNodeReadable — do not swap in
+      // Readable.fromWeb here).
+      source:
+        body instanceof Readable
+          ? body
+          : webStreamToNodeReadable(body.getReader()),
+    }
   } else {
-    // Handle file:// URLs by converting to local path
-    const localPath = convertFileUrlToPath(file) ?? file
-    const filename = path.isAbsolute(localPath)
-      ? localPath
-      : path.join(out, localPath)
-    const totalBytes = fs.statSync(filename).size
-    onStart(totalBytes)
-
-    const stream = fs.createReadStream(filename)
-    stream.on('data', chunk => {
-      receivedBytes += chunk.length
-      onUpdate(receivedBytes)
-    })
-
-    return stream
+    const filename = path.resolve(outDir, convertFileUrlToPath(file) ?? file)
+    return {
+      totalBytes: fs.statSync(filename).size,
+      source: fs.createReadStream(filename),
+    }
   }
 }
 
-// a signed URL's query string would otherwise hide its `.gz`
-function pathOf(location: string) {
-  return isURL(location) ? new URL(location).pathname : location
+/**
+ * The bytes of `source`, gunzipped if they are gzipped, which their first two
+ * say: a download URL often names no `.gz`, and fetch hands over the plain
+ * bytes of a `.gz` sent with `Content-Encoding: gzip`. `source` is destroyed
+ * once the reader finishes, stops early or fails.
+ */
+export async function* gunzipped(source: Readable): AsyncGenerator<Buffer> {
+  try {
+    const chunks: AsyncIterableIterator<Buffer> = source[Symbol.asyncIterator]()
+    let head = Buffer.alloc(0)
+    let ended = false
+    while (head.length < 2 && !ended) {
+      const next = await chunks.next()
+      if (next.done) {
+        ended = true
+      } else {
+        head = Buffer.concat([head, next.value])
+      }
+    }
+    const whole = (async function* () {
+      yield head
+      yield* chunks
+    })()
+    yield* head[0] === 0x1f && head[1] === 0x8b
+      ? // the callback form hands a read error to the gunzip stream, whose
+        // reader throws it
+        pipeline(whole, createGunzip(), () => {})
+      : whole
+  } finally {
+    source.destroy()
+  }
 }
 
-export function createReadlineInterface(stream: Readable, inLocation: string) {
-  const inputStream = isGzipName(fileNameOf(pathOf(inLocation)))
-    ? stream.pipe(createGunzip())
-    : stream
-  return readline.createInterface({ input: inputStream })
+const withoutCarriageReturn = (line: string) =>
+  line.endsWith('\r') ? line.slice(0, -1) : line
+
+/**
+ * The lines of a local or remote file, gzipped or not, closed when the caller
+ * stops reading. `checkAbort` runs on each chunk, and progress counts the bytes
+ * read from `file`, before any gunzipping.
+ */
+export async function* readLines({
+  file,
+  outDir = '',
+  onStart,
+  onUpdate,
+  checkAbort,
+  fetcher = fetch,
+}: {
+  file: string
+  /** the directory a relative path starts from; the working directory if absent */
+  outDir?: string
+  onStart?: (totalBytes: number) => void
+  onUpdate?: (receivedBytes: number) => void
+  checkAbort?: () => void
+  fetcher?: Fetcher
+}) {
+  const { source, totalBytes } = await openSource(file, outDir, fetcher)
+  onStart?.(totalBytes)
+  let receivedBytes = 0
+  source.on('data', (chunk: Buffer) => {
+    receivedBytes += chunk.length
+    onUpdate?.(receivedBytes)
+  })
+
+  const decoder = new StringDecoder('utf8')
+  let pending = ''
+  for await (const chunk of gunzipped(source)) {
+    checkAbort?.()
+    const text = decoder.write(chunk)
+    // a line spanning many chunks is only split once it ends
+    if (text.includes('\n')) {
+      const lines = (pending + text).split('\n')
+      pending = lines.pop()!
+      for (const line of lines) {
+        yield withoutCarriageReturn(line)
+      }
+    } else {
+      pending += text
+    }
+  }
+  pending += decoder.end()
+  if (pending) {
+    yield withoutCarriageReturn(pending)
+  }
+}
+
+// a signed URL's query string would otherwise hide its file name
+function pathOf(location: string) {
+  return isURL(location) ? new URL(location).pathname : location
 }
 
 export function parseAttributes(

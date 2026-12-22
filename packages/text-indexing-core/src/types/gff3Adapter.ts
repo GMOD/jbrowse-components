@@ -3,7 +3,7 @@ import {
   defaultFeatureTypesToExclude,
   trixLine,
 } from '../util.ts'
-import { createReadlineInterface, getLocalOrRemoteStream } from './common.ts'
+import { readLines } from './common.ts'
 
 import type { Gff3IndexerOptions } from '../util.ts'
 
@@ -147,15 +147,6 @@ export async function* indexGff3({
 }: Gff3IndexerOptions) {
   const { trackId } = config
 
-  const stream = await getLocalOrRemoteStream({
-    file: inLocation,
-    out: outDir,
-    onStart,
-    onUpdate,
-    fetcher,
-  })
-
-  const rl = createReadlineInterface(stream, inLocation)
   const excludeSet = new Set(
     featureTypesToExclude ?? defaultFeatureTypesToExclude,
   )
@@ -173,8 +164,14 @@ export async function* indexGff3({
   // sequence's indexed features
   let run: IndexedFeature[] = []
   let runSeq: string | undefined
-  for await (const line of rl) {
-    checkAbort?.()
+  for await (const line of readLines({
+    file: inLocation,
+    outDir,
+    onStart,
+    onUpdate,
+    checkAbort,
+    fetcher,
+  })) {
     if (line.startsWith('###') || line.startsWith('>')) {
       yield* ownedRecords(run, trackId)
       run = []
