@@ -185,13 +185,12 @@ test.each([
     'an error while a view a click asked for is still to come',
     'error',
     'ready',
-    { trackIds: [], viewTypes: ['ProteinView'] },
+    { viewTypes: ['ProteinView'] },
   ],
 ])('%s does not end the wait', async (_, level, phase, wanted) => {
   census(1, ['hg38'], [])
-  document
-    .querySelector('[data-app-phase]')!
-    .setAttribute('data-app-phase', phase)
+  document.querySelector<HTMLElement>('[data-app-phase]')!.dataset.appPhase =
+    phase
   toast(level, 'something else')
   await expect(
     waitForSession(gatePage(), {

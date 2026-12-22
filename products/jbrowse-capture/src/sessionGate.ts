@@ -93,10 +93,19 @@ const REFUSED_HOLD_MS = 1000
  */
 function refusals(
   { ready, census, toasts }: SessionRead,
-  assembly: string | undefined,
-  trackIds: string[],
+  {
+    assembly,
+    trackIds,
+    viewTypes,
+  }: { assembly?: string; trackIds: string[]; viewTypes: string[] },
 ) {
-  if (!ready || !census?.views) {
+  // a view still to come may bring the assembly and tracks with it, and the
+  // toast may be from before it was asked for
+  if (
+    !ready ||
+    !census?.views ||
+    viewTypes.some(type => !census.viewTypes?.includes(type))
+  ) {
     return []
   }
   const noAssembly =
@@ -145,7 +154,9 @@ export async function waitForSession(
       }
       const census = read?.census
       last = census
-      const refused = read ? refusals(read, assembly, trackIds) : []
+      const refused = read
+        ? refusals(read, { assembly, trackIds, viewTypes })
+        : []
       refusedSince = refused.length ? (refusedSince ?? Date.now()) : undefined
       if (
         refusedSince !== undefined &&

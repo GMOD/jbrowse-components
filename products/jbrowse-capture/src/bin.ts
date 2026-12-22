@@ -257,15 +257,6 @@ async function main() {
     ...captureOptions(args),
     out: args.out,
     headless: !args.headed,
-  }).catch((error: unknown) => {
-    if (args.json) {
-      printJson({
-        ok: false,
-        out: args.out,
-        error: error instanceof Error ? error.message : String(error),
-      })
-    }
-    throw error
   })
   if (args.json) {
     printJson({ ok: true, out: args.out, ...result })
@@ -279,6 +270,13 @@ async function main() {
 try {
   await main()
 } catch (error) {
+  // off argv, since a command line that does not parse fails here too
+  if (process.argv.includes('--json')) {
+    printJson({
+      ok: false,
+      error: error instanceof Error ? error.message : String(error),
+    })
+  }
   console.error(
     `jb2capture: ${error instanceof Error ? (error.constructor === Error ? error.message : error.stack) : error}`,
   )
