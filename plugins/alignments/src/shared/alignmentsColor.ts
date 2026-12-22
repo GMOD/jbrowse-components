@@ -102,6 +102,10 @@ const COLORLESS_FIELDS = new Map<string, string>([
     field => [field, `facet: "${field}" sections the reads by it`] as const,
   ),
   [
+    'pairOrientation',
+    '"insertSizeAndOrientation" paints it along with the insert size, and facet: "pairOrientation" sections the reads by it',
+  ],
+  [
     'svSignal',
     'filter svSignal keeps or hides it, and facet: "svKind" sections it by the kind of SV',
   ],
@@ -133,7 +137,7 @@ export function alignmentsColorProblems(setting: AlignmentsColorSetting) {
       ]
     : COLORLESS_FIELDS.has(field)
       ? [
-          `encoding.color.field: ${field} colors nothing, since reads keep their arcs' colors; ${COLORLESS_FIELDS.get(field)}`,
+          `encoding.color.field: ${field} is not a read color; ${COLORLESS_FIELDS.get(field)}`,
         ]
       : levelNotices(encoding)
 }

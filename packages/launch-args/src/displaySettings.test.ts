@@ -633,6 +633,14 @@ describe('color routing', () => {
     })
   })
 
+  test('a guess at the paired-end coloring names it', () => {
+    for (const guess of ['insertSize', 'pairOrientation']) {
+      expect(() =>
+        buildDisplaySnapshot('LinearAlignmentsDisplay', [`color:${guess}`]),
+      ).toThrow(/color:insertSizeAndOrientation/)
+    }
+  })
+
   test('color names a facet dimension as a read field', () => {
     expect(
       buildDisplaySnapshot('LinearAlignmentsDisplay', ['color:mateAssembly'])

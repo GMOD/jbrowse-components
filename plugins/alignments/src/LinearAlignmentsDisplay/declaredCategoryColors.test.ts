@@ -274,11 +274,11 @@ describe('a domain that names no level says so', () => {
     expect(notices({ field: 'baseQuality' })).toHaveLength(1)
   })
 
-  test.each(['split', 'spliced', 'pairing', 'svKind', 'pairOrientation'])(
-    '%s colors nothing and names the facet',
+  test.each(['split', 'spliced', 'pairing', 'svKind'])(
+    '%s is not a read color, and the notice names the facet',
     field => {
       expect(notices({ field })).toEqual([
-        `encoding.color.field: ${field} colors nothing, since reads keep their arcs' colors; facet: "${field}" sections the reads by it`,
+        `encoding.color.field: ${field} is not a read color; facet: "${field}" sections the reads by it`,
       ])
       expect(
         readColorFieldOf(alignmentsColorEncoding(colorSettingOf({ field }))),
@@ -286,9 +286,15 @@ describe('a domain that names no level says so', () => {
     },
   )
 
-  test('svSignal colors nothing and names the filter and the SV kind facet', () => {
+  test('pairOrientation points at the color that paints it, then the facet', () => {
+    expect(notices({ field: 'pairOrientation' })).toEqual([
+      'encoding.color.field: pairOrientation is not a read color; "insertSizeAndOrientation" paints it along with the insert size, and facet: "pairOrientation" sections the reads by it',
+    ])
+  })
+
+  test('svSignal is not a read color, and the notice names the filter and the SV kind facet', () => {
     expect(notices({ field: 'svSignal' })).toEqual([
-      `encoding.color.field: svSignal colors nothing, since reads keep their arcs' colors; filter svSignal keeps or hides it, and facet: "svKind" sections it by the kind of SV`,
+      `encoding.color.field: svSignal is not a read color; filter svSignal keeps or hides it, and facet: "svKind" sections it by the kind of SV`,
     ])
     expect(
       readColorFieldOf(

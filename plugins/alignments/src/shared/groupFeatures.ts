@@ -25,6 +25,7 @@ import {
 } from '@jbrowse/core/util/groupKeys'
 
 import { featureChainKey } from './chainGroupingKey.ts'
+import { colorFieldKindOf } from './colorFieldDefs.ts'
 import { cigarCategoryBitsOf } from './extractCigarFeatures.ts'
 import { extractFeatureTagValue } from './extractFeatureTagValue.ts'
 import {
@@ -711,6 +712,45 @@ export function facetValueNotices(
     keys[0] === ''
     ? [
         `facet: no read here carries a value for ${facet.field}, so every read is in one section`,
+      ]
+    : []
+}
+
+// Names a writer reaches for when they mean the insert size, which no BAM or
+// CRAM read answers to
+const INSERT_SIZE_NAMES = new Set(['insertSize', 'insert_size', 'tlen', 'TLEN'])
+
+/**
+ * A color field that no fetched read answers, for the corner notice: every
+ * read takes the no-value color. A read dimension and a tag are left
+ * alone, as `facetValueNotices` leaves them, since missing means something
+ * there. `values` is each fetched group's per-read column.
+ */
+export function colorValueNotices(
+  field: string | undefined,
+  values: Iterable<readonly string[]>,
+): string[] {
+  if (
+    field === undefined ||
+    colorFieldKindOf(field) !== 'tag' ||
+    fieldTag(field) !== undefined ||
+    isReadDimension(field)
+  ) {
+    return []
+  }
+  let reads = 0
+  for (const column of values) {
+    if (column.some(value => value !== '')) {
+      return []
+    }
+    reads += column.length
+  }
+  const hint = INSERT_SIZE_NAMES.has(field)
+    ? '; "insertSizeAndOrientation" colors by insert size'
+    : ''
+  return reads > 0
+    ? [
+        `encoding.color.field: no read here carries a value for ${field}, so every read takes the no-value color${hint}`,
       ]
     : []
 }

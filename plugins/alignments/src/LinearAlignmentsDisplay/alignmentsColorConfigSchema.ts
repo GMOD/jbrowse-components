@@ -32,9 +32,12 @@ import {
  * tag or attribute with no `scale.domain`, `range` or `unknown` colors each
  * value by its text alone, so the value keeps its color in every region and
  * session.
- * `split`, `spliced`, `pairing`, `svKind` and `svSignal` color nothing:
- * reads keep their arcs' colors. A facet sections them by the first four, and
- * the `svSignal` filter keeps or hides SV evidence.
+ * `insertSizeAndOrientation` is the paired-end coloring: an abnormal pair
+ * orientation, else a short or long insert, with the insert sizes that count
+ * as normal in the display's `normalInsertSize`.
+ * `pairOrientation`, `split`, `spliced`, `pairing`, `svKind` and `svSignal`
+ * are not read colors. A facet sections the reads by the first five, and the
+ * `svSignal` filter keeps or hides SV evidence.
  * The per-base layer over the reads is `pileup.bases`.
  *
  * #example

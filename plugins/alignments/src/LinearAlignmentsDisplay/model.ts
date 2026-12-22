@@ -70,6 +70,7 @@ import { hoveredJunctionOf } from '../features/junctions/supportingReads.ts'
 import { withBasesFields } from '../shared/basesFilter.ts'
 import { paintsEveryBase } from '../shared/colorFieldDefs.ts'
 import {
+  colorValueNotices,
   facetValueNotices,
   overflowSplitNotices,
   sectionOrder,
@@ -656,13 +657,19 @@ function stateModelFactory(
 
           /**
            * #getter
-           * A facet field no fetched read answers, and the values whose reads
-           * split between their own section and the overflow one.
+           * A color or facet field no fetched read answers, and the values whose
+           * reads split between their own section and the overflow one.
            */
           get liveNotices(): string[] {
             const facet = self.effectiveFacet
             const compare = sectionOrder(facet?.field ?? '', facet?.sort)
             return [
+              ...colorValueNotices(
+                self.colorField,
+                [...self.rpcDataMap.values()].flatMap(({ groups }) =>
+                  groups.map(g => g.data.readTagValues),
+                ),
+              ),
               ...facetValueNotices(
                 facet,
                 orderedGroups(self.rpcDataMap, undefined, compare).map(

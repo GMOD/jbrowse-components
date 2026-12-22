@@ -168,6 +168,12 @@ const COLORLESS_FIELDS: ReadonlyMap<string, string> = new Map([
     field => [field, `facet=${field} groups them by ${field}`] as const,
   ),
   [
+    'pairOrientation',
+    'color:insertSizeAndOrientation paints it along with the insert size, and facet=pairOrientation groups them by it',
+  ],
+  // not a field: a guess at the paired-end coloring's name
+  ['insertSize', 'color:insertSizeAndOrientation paints by it'],
+  [
     'svSignal',
     'svSignal:only keeps the SV evidence, and facet=svKind groups it by the kind of SV',
   ],
@@ -769,7 +775,7 @@ const modifiers: Record<string, Modifier> = {
           invalidModifierValue(
             'color',
             value,
-            `a field color paints; reads keep their arcs' colors, and ${COLORLESS_FIELDS.get(value)}`,
+            `a read color; ${COLORLESS_FIELDS.get(value)}`,
           )
         } else if (ALIGNMENTS_COLOR_FIELD_SET.has(value)) {
           colorByField(r, value)
