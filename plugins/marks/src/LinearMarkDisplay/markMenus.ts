@@ -77,7 +77,10 @@ function rowsMenuItems(self: LinearMarkDisplayModel): MenuItem[] {
         rowCount: self.shownRows.length,
       },
     }),
-    ...groupByRowAttributeMenuItems(self, self.rowAttributeFields),
+    ...groupByRowAttributeMenuItems(
+      self,
+      self.hasSamplesTable ? self.rowColorFields : self.rowAttributeFields,
+    ),
   ]
 }
 

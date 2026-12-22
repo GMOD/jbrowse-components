@@ -76,6 +76,7 @@ export interface MarkView {
 /** What every mark views function reads first: the display's config. */
 export interface MarkConfHost {
   configuration: LinearMarkDisplayConfig
+  adapterConfig: Record<string, unknown>
 }
 
 /** What a mark host reads off its view: the zoom. */
@@ -120,6 +121,14 @@ export function markConfigViews(self: MarkConfHost) {
      */
     get rowAttributeFields(): readonly string[] {
       return rowAttributesOf(self.configuration)
+    },
+    /**
+     * #getter
+     * Whether the adapter has a samples table, whose columns a facet bands the
+     * rows by. Config alone, as `rowAttributeFields` is.
+     */
+    get hasSamplesTable(): boolean {
+      return !!self.adapterConfig.samplesTsvLocation
     },
     /**
      * #getter
@@ -239,6 +248,7 @@ export function markChannelViews(self: MarkConfigHost) {
         facetField: self.declaredFacet?.field,
         rowsField: self.rowsField,
         rowAttributes: self.rowAttributeFields,
+        samplesTable: self.hasSamplesTable,
       })
     },
     /**

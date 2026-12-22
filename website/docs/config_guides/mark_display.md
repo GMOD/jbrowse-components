@@ -761,10 +761,14 @@ pins a row's color, the form **Edit colors/arrangement...** writes.
 
 `facet` and `rows` both split the features on a field, and differ in what a
 value gets: a facet section is as deep as its packing and has a chip, where a
-row is one row. When both are set, the facet takes precedence: with `rows` on
-the same field the facet is the whole picture, and with `rows` on another field
-the track shows a warning, because the display does not draw bands of rows. A
-mark display picked from the track menu over a multi-BigWig opens with
+row is one row. When both are set, a facet on something known about each row
+stacks the rows in labelled bands: the `group` that `rows.groups` writes, or a
+column of the `samplesTsvLocation` table a BED, multi-BigWig or MAF adapter
+takes. Beside such a table every facet but the rows' own field is read as a
+column, so clear `rows` to section by a feature field. Without one, the facet
+takes precedence: with `rows` on the same field the facet is the whole picture,
+and with `rows` on another field the track shows a warning and draws the facet.
+A mark display picked from the track menu over a multi-BigWig opens with
 `rows: "source"`, a row per file in the adapter's order, unless the display
 already names a `facet` or `rows`.
 

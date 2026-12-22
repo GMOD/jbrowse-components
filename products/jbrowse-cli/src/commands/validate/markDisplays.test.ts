@@ -15,6 +15,7 @@ const REPO_ROOT = path.resolve(__dirname, '../../../../..')
 function configOf(
   marks: unknown[],
   display: Record<string, unknown> = {},
+  adapter: Record<string, unknown> = {},
 ): Record<string, unknown> {
   return {
     assemblies: [
@@ -32,7 +33,11 @@ function configOf(
         type: 'FeatureTrack',
         trackId: 'scores',
         assemblyNames: ['hg38'],
-        adapter: { type: 'BedTabixAdapter', uri: 'scores.bed.gz' },
+        adapter: {
+          type: 'BedTabixAdapter',
+          uri: 'scores.bed.gz',
+          ...adapter,
+        },
         displays: [{ type: 'LinearMarkDisplay', marks, ...display }],
       },
     ],
@@ -247,6 +252,15 @@ describe('a marks list in a config file', () => {
       `warning rows-beside-facet ${DISPLAY}.rows.field`,
     ])
     expect(found([BAR], { rows: 'source', facet: 'source' })).toEqual([])
+    expect(
+      problemsOf(
+        configOf(
+          [BAR],
+          { rows: 'source', facet: 'tissue' },
+          { samplesTsvLocation: { uri: 'samples.tsv' } },
+        ),
+      ),
+    ).toEqual([])
     expect(found([BAR, PILEUP], { rows: { field: 'source' } })).toEqual([
       `warning packing-under-rows ${DISPLAY}.marks[1].transform[0]`,
     ])

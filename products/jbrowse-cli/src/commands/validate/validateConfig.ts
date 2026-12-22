@@ -860,6 +860,7 @@ function checkMarkDisplay(
   node: DisplayNode,
   report: Report,
   schema: SchemaValidator,
+  samplesTable: boolean,
 ) {
   const { lifted, slots, where } = node
   const { facet, encoding } = lifted
@@ -880,6 +881,7 @@ function checkMarkDisplay(
       isRecord(rows) && Array.isArray(rows.groups) && rows.groups.length > 0
         ? ['group']
         : [],
+    samplesTable,
     color:
       isRecord(encoding) && isRecord(encoding.color)
         ? encoding.color
@@ -1372,7 +1374,7 @@ function checkMarkDisplays(
   where: string,
   report: Report,
   ctx: Ctx,
-  outerAdapterType?: string,
+  outerAdapter?: Record<string, unknown>,
 ) {
   if (Array.isArray(node)) {
     for (const [i, item] of node.entries()) {
@@ -1382,14 +1384,13 @@ function checkMarkDisplays(
         `${where}[${i}]`,
         report,
         ctx,
-        outerAdapterType,
+        outerAdapter,
       )
     }
   } else if (isRecord(node)) {
+    const adapter = isRecord(node.adapter) ? node.adapter : outerAdapter
     const adapterType =
-      isRecord(node.adapter) && typeof node.adapter.type === 'string'
-        ? node.adapter.type
-        : outerAdapterType
+      typeof adapter?.type === 'string' ? adapter.type : undefined
     const own = displayNodeOf(
       node,
       typeof node.type === 'string'
@@ -1431,7 +1432,12 @@ function checkMarkDisplays(
         own ??
         displayNodeOf(node, manifest.displays[MARK_DISPLAY]?.slots, where)
       if (marked) {
-        checkMarkDisplay(marked, report, ctx.schema)
+        checkMarkDisplay(
+          marked,
+          report,
+          ctx.schema,
+          !!adapter?.samplesTsvLocation,
+        )
       }
     }
     for (const [key, member] of Object.entries(node)) {
@@ -1441,7 +1447,7 @@ function checkMarkDisplays(
         where ? `${where}.${key}` : key,
         report,
         ctx,
-        adapterType,
+        adapter,
       )
     }
   }

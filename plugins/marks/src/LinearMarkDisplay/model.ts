@@ -618,7 +618,9 @@ export function stateModelFactory(
          * slot: jbrowse-img fails an export on an error and warns on the rest.
          */
         get configProblems(): MarkProblem[] {
-          return markProblems(markPlotSettingsOf(self.conf))
+          return markProblems(
+            markPlotSettingsOf(self.conf, self.hasSamplesTable),
+          )
         },
         /**
          * #method
@@ -627,7 +629,9 @@ export function stateModelFactory(
          * `encoding.y` itself.
          */
         configProblemsOf(conf: AnyConfigurationModel): string[] {
-          return markProblems(markPlotSettingsOf(conf)).map(problemText)
+          return markProblems(
+            markPlotSettingsOf(conf, self.hasSamplesTable),
+          ).map(problemText)
         },
         /**
          * #method
@@ -636,7 +640,10 @@ export function stateModelFactory(
          * for. It changes no state on this display.
          */
         liftMarkPlot(plot: MarkPlot): MarkPlotSettings {
-          return markPlotSettingsOf(self.liftPlot(plot, { whole: true }))
+          return markPlotSettingsOf(
+            self.liftPlot(plot, { whole: true }),
+            self.hasSamplesTable,
+          )
         },
         /**
          * #getter
@@ -726,7 +733,9 @@ export function stateModelFactory(
             ...this.displayNotices,
             ...(self.rowListing?.warnings ?? []),
             ...(self.rowListingError ? [self.rowListingError] : []),
-            ...self.rowNotices,
+            ...(self.hasSamplesTable && !self.rowListingSettled
+              ? []
+              : self.rowNotices),
             ...this.rowColorNotices,
             ...this.sharedKeys.map(sharedKeyNotice),
           ]

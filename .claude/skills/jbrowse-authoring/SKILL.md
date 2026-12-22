@@ -189,7 +189,9 @@ this column" or "one row per sample".
 - **On the variant and multi-wiggle displays a row is a sample**, so
   `rows.color`, `rows.filter` and, on variants, `facet` read sample attributes:
   the columns of the adapter's `samplesTsvLocation` TSV, keyed by sample name. A
-  MAF's rows are its species, and take the same table and `rows` settings. That
+  MAF's rows are its species, and take the same table and `rows` settings. On a
+  mark or multi-row feature display over a BED, the table is keyed by the value
+  of `rows.field`, and a `facet` on one of its columns bands the rows. That
   needs the full `adapter` form:
 
 ```json

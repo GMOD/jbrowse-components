@@ -78,10 +78,12 @@ export function rowAttributesOf(
  * The settings the rule list reads off a lifted config: the marks drawn, a
  * default plot's included, the rows with their field in force, the
  * snapshot's other three, and beside them the row attributes the rows carry
- * and the display's own `encoding.color`.
+ * and the display's own `encoding.color`. `samplesTable` is the adapter's to
+ * say.
  */
 export function markPlotSettingsOf(
   conf: AnyConfigurationModel,
+  samplesTable = false,
 ): MarkPlotSettings {
   const node = conf as unknown as Record<string, AnyConfigurationModel>
   const snapshot = getSnapshot<
@@ -97,6 +99,7 @@ export function markPlotSettingsOf(
       | undefined,
     axis: axisOf(conf),
     rowAttributes: rowAttributesOf(conf),
+    samplesTable,
     color: snapshot.encoding?.color,
   }
 }

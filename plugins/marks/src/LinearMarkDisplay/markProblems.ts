@@ -1134,11 +1134,12 @@ function ownProblems(
  * a rowless mark stands on each section's first row by design. `transform` is
  * the display's own steps. `rows` is the field each value of which takes one
  * row, `rowAttributes` the fields its rows carry, which a facet bands them
- * by, `color` the display's `encoding.color`, which a mark naming no color
- * paints through, and `axis` the scale every mark's `y` reads through. An `undefined`
- * mark or step is one the caller could not read, such as one a file's schema
- * refuses: it keeps its index, so the others are reported where they are, and
- * is checked for nothing.
+ * by, `samplesTable` whether the adapter has a table giving them more, `color`
+ * the display's `encoding.color`, which a mark naming no color paints through,
+ * and `axis` the scale every mark's `y` reads through. An `undefined` mark or
+ * step is one the caller could not read, such as one a file's schema refuses:
+ * it keeps its index, so the others are reported where they are, and is checked
+ * for nothing.
  */
 export interface PlotSnapshot {
   marks: readonly (MarkSnapshot | undefined)[]
@@ -1147,6 +1148,7 @@ export interface PlotSnapshot {
   facet?: FacetSnapshot
   rows?: RowsSnapshot
   rowAttributes?: readonly string[]
+  samplesTable?: boolean
   color?: NonNullable<MarkSnapshot['encoding']>['color']
   axis?: AxisSnapshot
 }
@@ -1157,7 +1159,8 @@ function fieldNamed(field: unknown) {
 
 /**
  * How a plot splits its features: `bandsRows` where `rows` draws and the
- * facet's field is a row attribute, so the facet bands the rows; `faceted`
+ * facet's field is a row attribute, so the facet bands the rows, as any field
+ * but the rows' own is read to be beside a samples table; `faceted`
  * where the facet splits the features into sections instead; `drawsRows`
  * where `rows` draws one row per value with no facet in its place; and
  * `split`, the field the sections or rows are split on, which every
@@ -1167,15 +1170,19 @@ export function plotSplitOf({
   facetField,
   rowsField,
   rowAttributes,
+  samplesTable,
 }: {
   facetField: unknown
   rowsField: unknown
   rowAttributes: readonly string[]
+  samplesTable: boolean
 }) {
   const facet = fieldNamed(facetField)
   const rows = fieldNamed(rowsField)
   const bandsRows =
-    facet !== undefined && rows !== undefined && rowAttributes.includes(facet)
+    facet !== undefined &&
+    rows !== undefined &&
+    (rowAttributes.includes(facet) || (samplesTable && facet !== rows))
   const faceted = facet !== undefined && !bandsRows
   const drawsRows = rows !== undefined && !faceted
   return {
@@ -1199,6 +1206,7 @@ export function markProblems({
   transform = [],
   rows,
   rowAttributes = [],
+  samplesTable = false,
   color,
   axis,
 }: PlotSnapshot): MarkProblem[] {
@@ -1206,6 +1214,7 @@ export function markProblems({
     facetField: facet?.field,
     rowsField: rows?.field,
     rowAttributes,
+    samplesTable,
   })
   const section = readable(facet?.transform ?? [])
   const display = readable(transform)
@@ -1255,7 +1264,7 @@ export function markProblems({
           found(
             'rows-beside-facet',
             'rows.field',
-            'facet splits the features into a labelled section per value and rows one row per value; a facet bands the rows only on a row attribute, the group rows.groups writes, so this one draws alone',
+            'facet splits the features into a labelled section per value and rows one row per value; a facet bands the rows only on a row attribute, the group rows.groups writes or a samplesTsvLocation column, so this one draws alone',
           ),
         ]
       : []),

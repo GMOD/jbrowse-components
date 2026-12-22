@@ -1,6 +1,7 @@
 import { getEnv } from '@jbrowse/core/util'
 import { layerTables } from '@jbrowse/core/util/featureTransforms'
 import { encodeFeatures } from '@jbrowse/core/util/markEncoding'
+import { samplesTsvAdapterConfigSchemaFields } from '@jbrowse/core/util/samplesTsv'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import { createDisplayTestEnvironment } from '@jbrowse/display-test-utils'
 import LinearGenomeViewPlugin, {
@@ -30,11 +31,16 @@ export function createTestEnvironment(
     extraAssemblyNames?: string[]
     assemblyAliases?: Record<string, string>
   } = {},
+  adapterSlots: Record<string, unknown> = {},
 ) {
   return createDisplayTestEnvironment<LinearMarkDisplayModel>({
     plugins: [new LinearGenomeViewPlugin(), new WigglePlugin()],
     trackType: 'FeatureTrack',
-    adapter: { name: 'BedAdapter', config: { type: 'BedAdapter' } },
+    adapter: {
+      name: 'BedAdapter',
+      config: { type: 'BedAdapter', ...adapterSlots },
+      slots: samplesTsvAdapterConfigSchemaFields,
+    },
     displayName: 'LinearMarkDisplay',
     configSchema: () => configSchemaFactory(),
     stateModel: (pm, schema) => stateModelFactory(pm, schema),

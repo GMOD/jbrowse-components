@@ -458,9 +458,11 @@ export function configSchemaFactory() {
        * order the sections stack in and the steps each runs before any mark's,
        * a per-section `pileup` among them. A chip names each section and hides
        * it. Split after `transform` and before any mark's own steps. Beside
-       * `rows`, a facet on a row attribute, the `group` `rows.groups` writes,
-       * stacks the rows in labelled bands instead, each band's rows in their
-       * arranged order.
+       * `rows`, a facet on a row attribute stacks the rows in labelled bands
+       * instead, each band's rows in their arranged order: the `group`
+       * `rows.groups` writes, or on a BED, multi-BigWig or MAF adapter with a
+       * `samplesTsvLocation`, any field but the rows' own, read as a column of
+       * that table.
        */
       facet: markFacetSchema,
       /**
@@ -473,10 +475,10 @@ export function configSchemaFactory() {
        * color, `rows.colors` pinned on it or `rows.color` mapped from an
        * attribute, is the bar beside its label, and the color of a mark
        * naming none, or of a mark colored by the rows' own field. A `facet`
-       * on a row attribute, the `group` `rows.groups` tags, stacks the rows
-       * in bands; a facet on a feature
-       * field draws its sections in place of the rows, and the display shows
-       * a notice.
+       * on a row attribute, the `group` `rows.groups` tags or a samples table
+       * column, stacks the rows in bands; with no samples table, a facet on a
+       * feature field draws its sections in place of the rows, and the display
+       * shows a notice.
        *
        * #example
        * ```js

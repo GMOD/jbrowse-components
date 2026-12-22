@@ -1,6 +1,10 @@
 import { setConf } from '@jbrowse/core/configuration'
 import { colorAt } from '@jbrowse/core/util/markEncoding'
-import { clickMenuItem, findMenuItem } from '@jbrowse/display-test-utils'
+import {
+  clickMenuItem,
+  findMenuItem,
+  menuSubItems,
+} from '@jbrowse/display-test-utils'
 import { rowSlot } from '@jbrowse/render-core/marks'
 import { waitFor } from '@testing-library/react'
 
@@ -363,10 +367,20 @@ const SPECIES_LISTING = {
 
 async function listingOf(
   display: Record<string, unknown>,
-  listing: { field: string; sources: { name: string }[]; tree?: string },
+  listing: {
+    field?: string
+    sources: { name: string; attributes?: object }[]
+    tree?: string
+  },
   feats = FAMILY,
+  adapterSlots?: Record<string, unknown>,
 ) {
-  const env = createTestEnvironment({ marks: BARS, ...display })
+  const env = createTestEnvironment(
+    { marks: BARS, ...display },
+    undefined,
+    undefined,
+    adapterSlots,
+  )
   env.mockRpcCall.mockImplementation((_sessionId: string, method: string) =>
     method === 'MarkGetRowSources'
       ? Promise.resolve(listing)
@@ -425,6 +439,50 @@ test("a listed row carries the listing's attributes, and the listing's warnings 
   expect(display.rowColorFields).toContain('tissue')
   expect(display.liveNotices).toContain(listing.warnings[0])
   expect(display.cornerNotices).toContain(listing.warnings[0])
+})
+
+// Known from the config, so nothing splits by the facet and flips to bands
+// when the table arrives
+test('a facet beside rows bands them by a samples table column, from before the table loads', async () => {
+  const display = { rows: 'source', facet: { field: 'cell', sort: ['B'] } }
+  const samplesTsvLocation = { uri: 'cells.tsv' }
+  const { display: unlisted } = createTestEnvironment(
+    { marks: BARS, ...display },
+    undefined,
+    undefined,
+    { samplesTsvLocation },
+  ).createDisplay()
+  unlisted.setRpcData(0, workerResult(unlisted, FAMILY), REGION)
+  expect(unlisted.notices).toEqual([])
+  expect(unlisted.bandsRows).toBe(true)
+  expect(unlisted.rpcProps().facet).toEqual({ field: 'source' })
+  const listed = await listingOf(
+    display,
+    {
+      sources: [
+        { name: 'mom', attributes: { cell: 'NK', batch: '1' } },
+        { name: 'dad', attributes: { cell: 'B' } },
+        { name: 's2', attributes: { cell: 'B' } },
+      ],
+    },
+    FAMILY,
+    { samplesTsvLocation },
+  )
+  expect(listed.rowBands.map(b => b.label).slice(0, 2)).toEqual(['B', 'NK'])
+  expect(listed.drawnRows.map(row => row.name)).toEqual([
+    'dad',
+    's2',
+    'mom',
+    's10',
+  ])
+  expect(listed.configProblems).toEqual([])
+  const groupBy = (label: string) => {
+    clickMenuItem(menuSubItems(listed.trackMenuItems(), 'Group by'), label)
+  }
+  groupBy('None')
+  expect(listed.bandsRows).toBe(false)
+  groupBy('Batch')
+  expect(listed.rowBands.map(b => b.label)[0]).toBe('1')
 })
 
 // A table's `group` column and a `rows.groups` entry blend: the entry wins on
@@ -538,7 +596,7 @@ test('rows beside a facet leave the facet drawing, and say so on another field',
   const other = loaded({ facet: 'tissue', rows: 'source' })
   expect(drawn(other)).toEqual(drawn(loaded({ facet: 'tissue' })))
   expect(other.notices).toEqual([
-    'rows.field: facet splits the features into a labelled section per value and rows one row per value; a facet bands the rows only on a row attribute, the group rows.groups writes, so this one draws alone',
+    'rows.field: facet splits the features into a labelled section per value and rows one row per value; a facet bands the rows only on a row attribute, the group rows.groups writes or a samplesTsvLocation column, so this one draws alone',
   ])
 })
 
