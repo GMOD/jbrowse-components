@@ -57,14 +57,14 @@ function setup() {
   return { session, user: userEvent.setup() }
 }
 
-async function openViewOptions(
+async function openCopyOrMove(
   user: ReturnType<typeof userEvent.setup>,
   session: WorkspaceSessionType,
   view: (typeof Session.Type)['views'][number],
 ) {
   render(<ViewMenu model={view} session={session} />)
   await user.click(screen.getByTestId('view_menu_icon'))
-  await user.click(await screen.findByText('View options'))
+  await user.click(await screen.findByText('Copy or move view'))
 }
 
 const moveLabels = [
@@ -78,9 +78,11 @@ test('a lone view is offered none of the moves that change nothing', async () =>
   session.addView('StubView', { displayName: 'only' })
   session.homeUnassignedViews(session.views.map(v => v.id))
   const user = userEvent.setup()
-  await openViewOptions(user, session, session.views[0]!)
+  render(<ViewMenu model={session.views[0]!} session={session} />)
+  await user.click(screen.getByTestId('view_menu_icon'))
 
   expect(await screen.findByText('Copy view')).toBeTruthy()
+  expect(screen.queryByText('Copy or move view')).toBeNull()
   for (const label of moveLabels) {
     expect(screen.queryByText(label)).toBeNull()
   }
@@ -92,7 +94,7 @@ test('a view alone in one of two tabs can split but not move to a new tab', asyn
   session.moveViewToNewTab(third!.id)
   session.moveViewToNewTab(second!.id)
   expect(session.tabContainingView(first!.id)!.tab.viewIds).toHaveLength(1)
-  await openViewOptions(user, session, session.views[2]!)
+  await openCopyOrMove(user, session, session.views[2]!)
 
   expect(await screen.findByText('Move to split view (right)')).toBeTruthy()
   expect(screen.getByText('Move to split view (below)')).toBeTruthy()
@@ -101,7 +103,7 @@ test('a view alone in one of two tabs can split but not move to a new tab', asyn
 
 test('a view can be moved into a new tab or either split', async () => {
   const { session, user } = setup()
-  await openViewOptions(user, session, session.views[0]!)
+  await openCopyOrMove(user, session, session.views[0]!)
 
   expect(await screen.findByText('Move to new tab')).toBeTruthy()
   expect(screen.getByText('Move to split view (right)')).toBeTruthy()
@@ -114,7 +116,7 @@ test('a view moves into another tab, by that tab’s name, at its bottom', async
   session.moveViewToNewTab(third!.id)
   const target = session.tabContainingView(third!.id)!.tab.id
 
-  await openViewOptions(user, session, first!)
+  await openCopyOrMove(user, session, first!)
   await user.click(await screen.findByText('Move to tab'))
   await user.click(await screen.findByText('third'))
 
@@ -128,7 +130,7 @@ test('a view moves into another tab, by that tab’s name, at its bottom', async
 
 test('with one tab there is no tab to move to', async () => {
   const { session, user } = setup()
-  await openViewOptions(user, session, session.views[0]!)
+  await openCopyOrMove(user, session, session.views[0]!)
 
   expect(await screen.findByText('Move to new tab')).toBeTruthy()
   expect(screen.queryByText('Move to tab')).toBeNull()

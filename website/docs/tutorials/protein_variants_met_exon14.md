@@ -109,8 +109,8 @@ structure until they face you; they lie in a groove on CBL.
 The first two bases of an intron are almost always GT. To look for a change
 there in the DNA reads, copy the view to the end of exon 14:
 
-- pick **View options → Copy view** in the view's menu; the copy opens under the
-  first view, so scroll down to it and close its RNA-seq tracks
+- pick **Copy view** in the view's menu; the copy opens under the first view, so
+  scroll down to it and close its RNA-seq tracks
 - type `chr7:116771975-116772005` into the copy's location box
 - right-click a read at chr7:116,771,990 and pick **Sort by → Base**
 

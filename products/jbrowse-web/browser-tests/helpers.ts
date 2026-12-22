@@ -584,11 +584,15 @@ export async function copyView(page: Page) {
   const viewMenu = await findByTestId(page, 'view_menu_icon', 10000)
   await viewMenu.click()
   await delay(300)
-  const viewOptions = await findByText(page, 'View options', 10000)
-  await viewOptions.click()
-  await delay(300)
-  const copyViewBtn = await findByText(page, 'Copy view', 10000)
-  await copyViewBtn.click()
+  // a lone view has nowhere to move, so its menu holds a bare Copy view row
+  const row = await findByText(page, /^Copy (or move )?view$/, 10000)
+  const nested = await row.evaluate(el => el.textContent !== 'Copy view')
+  await row.click()
+  if (nested) {
+    await delay(300)
+    const copyViewBtn = await findByText(page, 'Copy view', 10000)
+    await copyViewBtn.click()
+  }
   await delay(1000)
 }
 
@@ -600,8 +604,8 @@ export async function clickViewMenuOption(
   const viewMenus = await page.$$('[data-testid="view_menu_icon"]')
   await viewMenus[viewIndex]?.click()
   await delay(300)
-  const viewOptions = await findByText(page, 'View options', 10000)
-  await viewOptions.click()
+  const copyOrMove = await findByText(page, 'Copy or move view', 10000)
+  await copyOrMove.click()
   await delay(300)
   const option = await findByText(page, optionText, 10000)
   await option.click()

@@ -69,97 +69,97 @@ const ViewMenu = observer(function ViewMenu({
         const viewCount = scopeIds?.length ?? session.views.length
         const aloneInTab = viewCount <= 1
         const aloneInCell = aloneInTab && (home?.panel.tabs.length ?? 1) <= 1
-        return [
+        const copyAndMove = [
           {
-            label: 'View options',
-            type: 'subMenu' as const,
-            subMenu: [
-              {
-                label: 'Copy view',
-                icon: ContentCopyIcon,
-                onClick: () => {
-                  session.addView(
-                    model.type,
-                    renameIds(getSnapshot(model) as Record<string, unknown>),
-                  )
-                },
-              },
-              ...(aloneInTab
-                ? []
-                : [
-                    {
-                      label: 'Move to new tab',
-                      icon: OpenInNewIcon,
-                      onClick: () => {
-                        moveViewOut('tab')
-                      },
-                    },
-                  ]),
-              ...(otherTabs.length > 0
-                ? [
-                    {
-                      label: 'Move to tab',
-                      icon: TabIcon,
-                      type: 'subMenu' as const,
-                      subMenu: otherTabs.map(tab => ({
-                        label: tabDisplayName(
-                          tab,
-                          session.views.filter(v => tab.viewIds.includes(v.id)),
-                          session,
-                        ),
-                        onClick: () => {
-                          moveViewToTab(tab.id)
-                        },
-                      })),
-                    },
-                  ]
-                : []),
-              ...(aloneInCell
-                ? []
-                : [
-                    {
-                      label: 'Move to split view (right)',
-                      icon: VerticalSplitIcon,
-                      onClick: () => {
-                        moveViewOut('row')
-                      },
-                    },
-                    {
-                      label: 'Move to split view (below)',
-                      icon: HorizontalSplitIcon,
-                      onClick: () => {
-                        moveViewOut('column')
-                      },
-                    },
-                  ]),
-              // 'top'/'bottom' only mean something with a view above *and* below
-              ...(
-                [
-                  ['top', 'Move view to top', KeyboardDoubleArrowUpIcon, 2],
-                  ['up', 'Move view up', KeyboardArrowUpIcon, 1],
-                  ['down', 'Move view down', KeyboardArrowDownIcon, 1],
-                  [
-                    'bottom',
-                    'Move view to bottom',
-                    KeyboardDoubleArrowDownIcon,
-                    2,
-                  ],
-                ] as const
-              ).flatMap(([direction, label, icon, minViews]) =>
-                viewCount > minViews
-                  ? [
-                      {
-                        label,
-                        icon,
-                        onClick: () => {
-                          moves[direction](model.id, scopeIds)
-                        },
-                      },
-                    ]
-                  : [],
-              ),
-            ],
+            label: 'Copy view',
+            icon: ContentCopyIcon,
+            onClick: () => {
+              session.addView(
+                model.type,
+                renameIds(getSnapshot(model) as Record<string, unknown>),
+              )
+            },
           },
+          ...(aloneInTab
+            ? []
+            : [
+                {
+                  label: 'Move to new tab',
+                  icon: OpenInNewIcon,
+                  onClick: () => {
+                    moveViewOut('tab')
+                  },
+                },
+              ]),
+          ...(otherTabs.length > 0
+            ? [
+                {
+                  label: 'Move to tab',
+                  icon: TabIcon,
+                  type: 'subMenu' as const,
+                  subMenu: otherTabs.map(tab => ({
+                    label: tabDisplayName(
+                      tab,
+                      session.views.filter(v => tab.viewIds.includes(v.id)),
+                      session,
+                    ),
+                    onClick: () => {
+                      moveViewToTab(tab.id)
+                    },
+                  })),
+                },
+              ]
+            : []),
+          ...(aloneInCell
+            ? []
+            : [
+                {
+                  label: 'Move to split view (right)',
+                  icon: VerticalSplitIcon,
+                  onClick: () => {
+                    moveViewOut('row')
+                  },
+                },
+                {
+                  label: 'Move to split view (below)',
+                  icon: HorizontalSplitIcon,
+                  onClick: () => {
+                    moveViewOut('column')
+                  },
+                },
+              ]),
+          // 'top'/'bottom' only mean something with a view above *and* below
+          ...(
+            [
+              ['top', 'Move view to top', KeyboardDoubleArrowUpIcon, 2],
+              ['up', 'Move view up', KeyboardArrowUpIcon, 1],
+              ['down', 'Move view down', KeyboardArrowDownIcon, 1],
+              ['bottom', 'Move view to bottom', KeyboardDoubleArrowDownIcon, 2],
+            ] as const
+          ).flatMap(([direction, label, icon, minViews]) =>
+            viewCount > minViews
+              ? [
+                  {
+                    label,
+                    icon,
+                    onClick: () => {
+                      moves[direction](model.id, scopeIds)
+                    },
+                  },
+                ]
+              : [],
+          ),
+        ]
+        return [
+          ...(copyAndMove.length > 1
+            ? [
+                {
+                  label: 'Copy or move view',
+                  type: 'subMenu' as const,
+                  subMenu: copyAndMove,
+                },
+              ]
+            : copyAndMove),
           ...model.menuItems(),
         ]
       }}
