@@ -56,6 +56,12 @@ if command -v jb-test >/dev/null &&
     refuse "Refused: a multi-suite jest run on the laptop. \`$remote\` runs the suites this branch changed $where (\`$remote -- <jest flags>\`, \`$remote --all\`), queued so parallel agents cannot overrun it. Name test files to run them here; JB_LOCAL_TESTS=1 when no remote is reachable."
   fi
 fi
+# A search from / reads every worktree's node_modules and takes over an hour on this
+# box: two were still running after an hour (2026-12-22), stalling everything
+# else on disk.
+if grep -Eq "${start}${wrapper}(sudo[[:space:]]+)?(find|bfs)[[:space:]]+(-[HLPxX]+[[:space:]]+)*[\"']?/[\"']?([[:space:]]|$)" <<<"$cmd"; then
+  refuse 'Refused: a search of the whole disk. Name the directory it should be in, e.g. `find ~/data -name "x*"`.'
+fi
 if grep -Eq "${start}npx[[:space:]]+prettier\b" <<<"$cmd"; then
   refuse 'Refused: npx prettier. Formatting is oxfmt — `pnpm format` / `pnpm check-format`.'
 fi
