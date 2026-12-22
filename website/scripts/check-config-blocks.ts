@@ -68,7 +68,7 @@ import { docRelative, docsDir } from './paths.ts'
 // assemblies, since an undefined-assembly error would otherwise fire on every
 // block in the corpus and say nothing about the block.
 const stubAssemblies = (names: string[]) =>
-  names.map(n => ({ name: n, uri: `${n}.2bit` }))
+  [...new Set(names)].map(n => ({ name: n, uri: `${n}.2bit` }))
 
 // Every assembly the tracks of a partial config name.
 function assemblyNamesIn(parsed: Record<string, unknown>) {

@@ -168,11 +168,11 @@ async function sortInput(
 async function openInput(file: string | undefined) {
   const source: Readable = file ? createReadStream(file) : process.stdin
   await once(source, 'readable')
-  const head: Buffer | null = source.read()
-  if (head) {
+  const head: unknown = source.read()
+  if (head !== null) {
     source.unshift(head)
   }
-  return head?.[0] === 0x1f && head[1] === 0x8b
+  return Buffer.isBuffer(head) && head[0] === 0x1f && head[1] === 0x8b
     ? // the callback form hands a read error to the gunzip stream, whose reader
       // throws it
       pipeline(source, createGunzip(), () => {})
