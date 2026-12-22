@@ -74,12 +74,12 @@ import PaletteIcon from '@mui/icons-material/Palette'
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
-import { autorun } from 'mobx'
+import { autorun, reaction } from 'mobx'
 
 import { ChordPass } from '../chords/chordPass.ts'
 import { partnerShares } from '../chords/partnerShares.ts'
 import { samePointerTarget } from '../chords/shapes.ts'
-import { calloutGutterPx } from '../rings/ringCallouts.ts'
+import { calloutGutterPx, calloutSidePx } from '../rings/ringCallouts.ts'
 import { RingHost } from '../rings/ringHost.ts'
 import { turnAt } from '../rings/warpRing.ts'
 import { applyInit, launchAssemblyNames } from './applyInit.ts'
@@ -140,14 +140,6 @@ function isRibbonDisplay<D extends { type: string }>(
 
 const maximumRadiusPx = 5000
 const controlsHeightPx = 32
-
-// The circle's vertical middle before the pan: centered, except that a figure
-// smaller than a box taller than it is wide hangs from the top (the SV
-// inspector's pane). That middle moves with the figure's size, which
-// `zoomToPoint` undoes.
-function figureMiddleY(width: number, height: number, figureSize: number) {
-  return height > width ? Math.min(figureSize, height) / 2 : height / 2
-}
 
 const ExportSvgDialog = lazy(() => import('./components/ExportSvgDialog.tsx'))
 const ReorderChromosomesDialog = lazy(
@@ -464,16 +456,17 @@ function stateModelFactory(pluginManager: PluginManager) {
        * what `fitLayout` measures the circle from
        */
       get fitInput(): FitInput {
+        const { namesFeaturesOutside } = this
         return {
           regions: this.circleRegions,
-          width: self.width,
+          width: self.width - (namesFeaturesOutside ? 2 * calloutSidePx : 0),
           height: self.height,
           spacingPx: self.spacingPx,
           paddingPx: self.paddingPx,
           edgePx: self.hideVerticalResizeHandle ? 0 : resizeHandlePx,
           minVisibleWidth: self.minVisibleWidth,
           minimumRadiusPx: self.minimumRadiusPx,
-          calloutPx: this.namesFeaturesOutside ? calloutGutterPx : 0,
+          calloutPx: namesFeaturesOutside ? calloutGutterPx : 0,
         }
       },
       /**
@@ -586,6 +579,17 @@ function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #getter
+       * the circle's vertical middle before the pan: centered, except that a
+       * figure smaller than a box taller than it is wide hangs from the top
+       * (the SV inspector's pane). It moves with the figure's size, which
+       * `zoomToPoint` undoes
+       */
+      get figureMiddleY() {
+        const { width, height } = this.fitInput
+        return (height > width ? Math.min(this.figureSize, height) : height) / 2
+      },
+      /**
+       * #getter
        * the figure's top-left in the view's box, centered horizontally and
        * placed by `figureMiddleY` vertically, plus the pan
        */
@@ -593,9 +597,7 @@ function stateModelFactory(pluginManager: PluginManager) {
         const { figureSize } = this
         return [
           (this.width - figureSize) / 2 + self.panX,
-          figureMiddleY(this.width, self.height, figureSize) -
-            figureSize / 2 +
-            self.panY,
+          this.figureMiddleY - figureSize / 2 + self.panY,
         ]
       },
       /**
@@ -1264,11 +1266,7 @@ function stateModelFactory(pluginManager: PluginManager) {
       zoomToPoint(newBpPerPx: number, cursorX: number, cursorY: number) {
         self.autoFit = false
         const { radiusPx, chordRadiusPx, chordAxis, chordScale } = self
-        const oldMiddleY = figureMiddleY(
-          self.width,
-          self.height,
-          self.figureSize,
-        )
+        const oldMiddleY = self.figureMiddleY
         this.setBpPerPx(newBpPerPx)
         if (!radiusPx) {
           return
@@ -1281,11 +1279,7 @@ function stateModelFactory(pluginManager: PluginManager) {
         )
         self.panX += cursorX - x
         // vertically the middle itself can move too (`figureMiddleY`)
-        self.panY +=
-          cursorY -
-          y +
-          oldMiddleY -
-          figureMiddleY(self.width, self.height, self.figureSize)
+        self.panY += cursorY - y + oldMiddleY - self.figureMiddleY
       },
 
       /**
@@ -1554,6 +1548,19 @@ function stateModelFactory(pluginManager: PluginManager) {
       },
       afterAttach() {
         installAutoFadeLatch(self)
+        // a gene ring opened on a circle of one contig names its features
+        // outside, which takes room from the circle
+        addDisposer(
+          self,
+          reaction(
+            () => self.namesFeaturesOutside,
+            () => {
+              if (self.autoFit) {
+                self.fitToWindow()
+              }
+            },
+          ),
+        )
         // a track hidden under the pointer would leave the hover on a dead node
         addDisposer(
           self,

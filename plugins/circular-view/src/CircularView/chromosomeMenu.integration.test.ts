@@ -3,6 +3,8 @@ import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
+import { tickReachPx } from './rulerLabels.ts'
+
 import type { CircularViewModel } from './model.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
 
@@ -122,6 +124,33 @@ test('a circle whose host picks the regions offers none of them', async () => {
   })
   expect(labels(menuOn(view, 'a1'))).toEqual(['Open in linear genome view'])
   expect(labels(view.menuItems())).not.toContain('Show all chromosomes')
+}, 40000)
+
+// the names stand outside the circle, and the 80 px margin the view once kept
+// hid that opening their ring did not refit it
+test('a gene ring opened on one chromosome makes room for its names', async () => {
+  const { view } = await circle(['A'], { regions: ['a1'] })
+  view.setHeight(780)
+  const bare = view.radiusPx
+  await view.launchTrack('genesA')
+  expect(view.namesFeaturesOutside).toBe(true)
+  // a leader ends 18 px past the ticks with a 13 px line centred on it, clear
+  // of the 6 px resize handle
+  expect(view.height / 2 - view.radiusPx).toBeGreaterThan(
+    tickReachPx + 18 + 6.5 + 6,
+  )
+  view.hideTrack('genesA')
+  expect(view.radiusPx).toBeCloseTo(bare)
+}, 40000)
+
+// dragging the view a pixel past square moved the circle 30 px up
+test('a circle naming its features keeps its place as the view passes square', async () => {
+  const { view } = await circle(['A'], { regions: ['a1'], tracks: ['genesA'] })
+  view.setWidth(500)
+  view.setHeight(500)
+  const [, square] = view.circleCenterXY
+  view.setHeight(501)
+  expect(Math.abs(view.circleCenterXY[1] - square)).toBeLessThan(1)
 }, 40000)
 
 test('a chromosome opens in a linear view with its rings', async () => {

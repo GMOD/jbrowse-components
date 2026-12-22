@@ -54,7 +54,7 @@ export function labelAnchorOffsetPx(alongArc: boolean) {
 // gives Noto or DejaVu, where 'chr13_random' measures 91.8px in Noto Serif and
 // 95.7px in DejaVu Serif against the table's 83.6px. Either way the label
 // `Ruler.tsx` draws is weight 500 and letter-spaced.
-const exportFaceFactor = 1.1
+export const exportFaceFactor = 1.1
 const mediumWeightWidthFactor = 1.05
 const labelLetterSpacingEm = 0.0075
 

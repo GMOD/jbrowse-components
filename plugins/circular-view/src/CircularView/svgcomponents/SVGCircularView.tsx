@@ -18,6 +18,7 @@ import { getSession, radToDeg } from '@jbrowse/core/util'
 import { ExportChordRadiusContext } from '../../chords/exportChordRadius.ts'
 import { RingAxes } from '../../rings/RingAxes.tsx'
 import { RingOverlay } from '../../rings/RingOverlay.tsx'
+import { calloutReachPx, ringCallouts } from '../../rings/ringCallouts.ts'
 import { chordRadiusInside, layoutRings } from '../../rings/ringHost.ts'
 import {
   RING_TOO_LARGE_REASON,
@@ -189,9 +190,17 @@ export async function renderToSvg(
   }
 
   // the export grows to its labels where the screen clips them
+  const exportFont = exportFontFamily(fontFamily)
+  const { stripRadiusPx } = exportRingHost
   const gutterPx = Math.max(
     paddingPx,
-    figureGutterPx(model, exportFontFamily(fontFamily)),
+    figureGutterPx(model, exportFont),
+    namesFeaturesOutside
+      ? calloutReachPx(
+          ringCallouts({ rings, radiusPx, stripRadiusPx, offsetRadians }),
+          exportFont,
+        ) - radiusPx
+      : 0,
   )
   const figureSize = 2 * (radiusPx + gutterPx)
   const center = radiusPx + gutterPx

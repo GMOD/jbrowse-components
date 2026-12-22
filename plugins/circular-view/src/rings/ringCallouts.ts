@@ -1,7 +1,8 @@
+import { max, measureText } from '@jbrowse/core/util'
 import { originHeadId } from '@jbrowse/core/util/originCut'
 import { isNamedFeatureHost } from '@jbrowse/display-kit/floatingLabelHost'
 
-import { tickReachPx } from '../CircularView/rulerLabels.ts'
+import { exportFaceFactor, tickReachPx } from '../CircularView/rulerLabels.ts'
 import { stripPerRingPx } from './ringHost.ts'
 
 import type { Ring } from './ringHost.ts'
@@ -11,13 +12,18 @@ const CALLOUT_LINE_PX = 13
 const CALLOUT_ELBOW_GAP_PX = 4
 const CALLOUT_LEADER_PX = 14
 
+const CALLOUT_TEXT_GAP_PX = 3
+
 /**
- * What a circle naming its features outside reserves past its ruler: the
+ * What a circle naming its features outside reserves past its ticks: the
  * leader and a line. The text runs level, so it spills sideways into a wide
  * box's spare width rather than claiming radius.
  */
 export const calloutGutterPx =
-  tickReachPx + CALLOUT_ELBOW_GAP_PX + CALLOUT_LEADER_PX + CALLOUT_LINE_PX
+  CALLOUT_ELBOW_GAP_PX + CALLOUT_LEADER_PX + CALLOUT_LINE_PX
+
+/** What a box with no width to spare keeps at each side, a gene symbol's. */
+export const calloutSidePx = 30
 
 export interface Callout {
   key: string
@@ -119,9 +125,21 @@ export function ringCallouts({
         key: c.key,
         text: c.text,
         leader: [at(c.anchorPx), at(elbowPx), [x, c.y]],
-        textXY: [x + sign * 3, c.y],
+        textXY: [x + sign * CALLOUT_TEXT_GAP_PX, c.y],
         side: sign === 1 ? 'right' : 'left',
       } satisfies Callout
     })
   return [...place(right, 1), ...place(left, -1)]
+}
+
+/** How far from the circle's centre the widest name ends, in an export's font. */
+export function calloutReachPx(callouts: Callout[], fontFamily?: string) {
+  return max(
+    callouts.map(
+      ({ text, textXY }) =>
+        Math.abs(textXY[0]) +
+        measureText(text, CALLOUT_FONT_PX, fontFamily) * exportFaceFactor,
+    ),
+    0,
+  )
 }

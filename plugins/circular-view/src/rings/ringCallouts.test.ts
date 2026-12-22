@@ -1,4 +1,4 @@
-import { ringCallouts } from './ringCallouts.ts'
+import { calloutReachPx, ringCallouts } from './ringCallouts.ts'
 
 import type { Ring, RingDisplay } from './ringHost.ts'
 import type { NamedFeature } from '@jbrowse/display-kit/floatingLabelHost'
@@ -87,4 +87,12 @@ test('a feature cut at the origin is named once, by its piece before it', () => 
     feature('dloop-origin', 0.05),
   ])
   expect(callouts.map(c => c.text)).toEqual(['dloop'])
+})
+
+test('a figure of its callouts has room for the longest name', () => {
+  const short = layout([feature('ND1', 0)])
+  const long = layout([feature('misc_feature_with_a_name', 0)])
+  expect(calloutReachPx(short)).toBeGreaterThan(short[0]!.textXY[0])
+  expect(calloutReachPx(long)).toBeGreaterThan(calloutReachPx(short) + 50)
+  expect(calloutReachPx([])).toBe(0)
 })
