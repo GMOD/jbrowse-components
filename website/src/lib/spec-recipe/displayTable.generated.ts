@@ -158,7 +158,9 @@ export const displayTable: DisplayTable = {
     "BedGraphAdapter": [],
     "BedGraphTabixAdapter": [],
     "FromConfigAdapter": [],
-    "FromConfigRegionsAdapter": [],
+    "FromConfigRegionsAdapter": [
+      "regionsOnly"
+    ],
     "FromConfigSequenceAdapter": [],
     "RefNameAliasAdapter": [],
     "NcbiSequenceReportAliasAdapter": [],
@@ -172,7 +174,9 @@ export const displayTable: DisplayTable = {
     "SPARQLAdapter": [],
     "TwoBitAdapter": [],
     "BgzipFastaAdapter": [],
-    "ChromSizesAdapter": [],
+    "ChromSizesAdapter": [
+      "regionsOnly"
+    ],
     "IndexedFastaAdapter": [],
     "UnindexedFastaAdapter": [],
     "SequenceSearchAdapter": [

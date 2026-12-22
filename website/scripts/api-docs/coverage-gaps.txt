@@ -1208,6 +1208,7 @@ ThemeManagerSessionMixin.themeOptions
 TimeTraveller.addUndoState
 TimeTraveller.canRedo
 TimeTraveller.canUndo
+TimeTraveller.changes
 TimeTraveller.flushPendingRecord
 TimeTraveller.hasPendingRecord
 TimeTraveller.history
@@ -1215,7 +1216,6 @@ TimeTraveller.notTrackingUndo
 TimeTraveller.redo
 TimeTraveller.resumeTrackingUndo
 TimeTraveller.setHasPendingRecord
-TimeTraveller.steps
 TimeTraveller.stopTrackingUndo
 TimeTraveller.targetPath
 TimeTraveller.undo

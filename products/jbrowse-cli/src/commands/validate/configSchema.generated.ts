@@ -3135,7 +3135,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "op": {
-          "description": "GC content fraction, or GC skew (G-C)/(G+C).",
+          "description": "GC content fraction, GC skew (G-C)/(G+C), or the running count of G minus C.",
           "default": "content",
           "if": {
             "type": "null"
@@ -3143,7 +3143,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "enum": [
               "content",
-              "skew"
+              "skew",
+              "cumulativeSkew"
             ]
           }
         },

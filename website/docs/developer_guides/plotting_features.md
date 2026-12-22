@@ -735,7 +735,7 @@ const SequenceLetters = observer(function SequenceLetters({
   model: LinearReferenceSequenceDisplayModel
 }) {
   const { sequenceData, renderBlocks, renderState } = model
-  return renderState.showLetters ? (
+  return renderState.showBaseLetters || renderState.showCodonLetters ? (
     <OverlayCanvas
       width={renderState.canvasWidth}
       height={renderState.canvasHeight}

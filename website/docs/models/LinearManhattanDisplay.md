@@ -80,7 +80,8 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-adapteroptions">**adapterOptions**</span><br><code>{ ld: string; } &#124; undefined</code> | The index the fetch joins r² to, a fetch input, so picking one refetches. No index exists until the first load provides a top hit. |
 | <span id="getter-indexpending">**indexPending**</span><br><code>boolean</code> | The plot joins LD and no index is picked yet, though the loaded data names a top hit: the one-time pick is due, and its refetch with it. |
 | <span id="getter-datasuperseded">**dataSuperseded**</span><br><code>boolean</code> | `MultiRegionDisplayMixin`'s supersession hook, true while the mark display's row listing is unsettled or the index pick is due. |
-| <span id="getter-displaynotices">**displayNotices**</span><br><code>string[]</code> | The notices the display shows. Where the plot joins LD, it shows one when no point on screen lies in the LD window of the index, so none can be colored by it. |
+| <span id="getter-displaynotices">**displayNotices**</span><br><code>string[]</code> | The notices the display shows: a `scoreColumn` the file lacks, where a mark plotting the score drew nothing, and where the plot joins LD, that no point on screen lies in the LD window of the index, so none can be colored by it. |
+| <span id="getter-ldnotices">**ldNotices**</span><br><code>string[]</code> | Why the LD join colors no point on screen, where the index is the reason. |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>253 inherited getters from 15 models</summary>

@@ -437,7 +437,10 @@ export const configManifest: ConfigManifest = {
       "droppedKeys": [
         "featureClass"
       ],
-      "shorthandKeys": []
+      "shorthandKeys": [],
+      "capabilities": [
+        "regionsOnly"
+      ]
     },
     "FromConfigSequenceAdapter": {
       "slots": [
@@ -769,6 +772,9 @@ export const configManifest: ConfigManifest = {
       "shorthandKeys": [
         "uri",
         "baseUri"
+      ],
+      "capabilities": [
+        "regionsOnly"
       ]
     },
     "IndexedFastaAdapter": {

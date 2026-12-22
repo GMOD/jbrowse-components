@@ -1060,6 +1060,7 @@
       "names": [
         "COMPUTES_FROM_REFERENCE",
         "READS_REFERENCE",
+        "REGIONS_ONLY",
         "adapterConfigCacheKey",
         "adapterRequests",
         "cachedAdapterCount",
@@ -4040,7 +4041,8 @@
       "names": [
         "calculateRedispatchRange",
         "doesIntersect2",
-        "intersection2"
+        "intersection2",
+        "overlappingRuns"
       ],
       "worker": "real"
     },
@@ -4646,7 +4648,8 @@
         "wheelDrivesView",
         "wheelFrameElapsedMs",
         "wheelIsZoom",
-        "wheelZoomAccum"
+        "wheelZoomAccum",
+        "zoomAccumToLog"
       ],
       "worker": "real"
     },
