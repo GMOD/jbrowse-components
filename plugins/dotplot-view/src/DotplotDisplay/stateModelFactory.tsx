@@ -194,7 +194,8 @@ export function stateModelFactory(configSchema: DotplotDisplayConfigSchema) {
                 predicates: this.view.predicates,
                 extras: {
                   trackId: this.trackId,
-                  lengthOf: i => rpcData.alignmentLengths[i]!,
+                  lengthOf: i =>
+                    Math.abs(rpcData.ends[i]! - rpcData.starts[i]!),
                 },
               },
               paint: this.view.colorPaint,

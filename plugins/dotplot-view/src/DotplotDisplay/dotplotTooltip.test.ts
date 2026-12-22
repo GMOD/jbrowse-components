@@ -37,6 +37,10 @@ function fakeRpcData(overrides: Partial<DotplotRpcData> = {}): DotplotRpcData {
     p12: new Float64Array([200]),
     p21: new Float64Array([300]),
     p22: new Float64Array([450]),
+    starts: new Uint32Array([100]),
+    ends: new Uint32Array([200]),
+    mateStarts: new Uint32Array([300]),
+    mateEnds: new Uint32Array([450]),
     attributes: {
       identity: new Float32Array([0.9876]),
       meanIdentity: new Float32Array([Number.NaN]),
@@ -57,6 +61,39 @@ function lines(
   return getDotplotTooltipLines({ rpcData, featureIdx: 0, hview, vview })
 }
 
+// The lines of a stretch between two indels of an alignment far longer than it,
+// whose spans are read back off the axes
+function stretchLines({
+  x = [100, 200],
+  y = [300, 450],
+  hview = axis({ assemblyName: 'hg38', refName: 'chr1' }),
+  vview = axis({ assemblyName: 'mm10', refName: 'chr5' }),
+}: {
+  x?: [number, number]
+  y?: [number, number]
+  hview?: ReturnType<typeof axis>
+  vview?: ReturnType<typeof axis>
+}) {
+  const [x1, x2] = x
+  const [y1, y2] = y
+  return getDotplotTooltipLines({
+    rpcData: fakeRpcData({
+      p11: new Float64Array([x1]),
+      p12: new Float64Array([x2]),
+      p21: new Float64Array([y1]),
+      p22: new Float64Array([y2]),
+      starts: new Uint32Array([0]),
+      ends: new Uint32Array([200_000_000]),
+      mateStarts: new Uint32Array([0]),
+      mateEnds: new Uint32Array([200_000_000]),
+    }),
+    featureIdx: 0,
+    hview,
+    vview,
+    segment: { x1, x2, y1, y2, openEnds: 0 },
+  })
+}
+
 test('names both axes and their spans', () => {
   expect(lines().slice(0, 3)).toEqual([
     'hg38 chr1:101-200 (100bp)',
@@ -66,18 +103,11 @@ test('names both axes and their spans', () => {
 })
 
 test('reports reverse strand as inverted', () => {
+  const data = fakeRpcData({ strands: new Int8Array([-1]) })
+  expect(lines(data)).toContain('Inverted')
   // The worker swaps the h endpoints on a reverse-strand feature, so the span
   // still has to read low-to-high.
-  const data = fakeRpcData({
-    strands: new Int8Array([-1]),
-    p11: new Float64Array([200]),
-    p12: new Float64Array([100]),
-  })
-  expect(lines(data).slice(0, 3)).toEqual([
-    'hg38 chr1:101-200 (100bp)',
-    'mm10 chr5:301-450 (150bp)',
-    'Inverted',
-  ])
+  expect(stretchLines({ x: [200, 100] })[0]).toBe('hg38 chr1:101-200 (100bp)')
 })
 
 // The dictionary holds the ADAPTER's names — the PAF here calls the contigs `1`
@@ -99,15 +129,13 @@ test('a reversed region reports the mirrored coordinates', () => {
   })
   // cumBp 300..450 measured leftward from the right-hand edge of a 0..1000
   // region
-  expect(lines(fakeRpcData(), undefined, vview)[1]).toBe(
-    'mm10 chr5:551-700 (150bp)',
-  )
+  expect(stretchLines({ vview })[1]).toBe('mm10 chr5:551-700 (150bp)')
 })
 
 // The span is where it is on the axis, not where the axis is scrolled to.
 test('a pan does not move the reported span', () => {
   const hview = axis({ assemblyName: 'hg38', refName: 'chr1', offsetPx: 137 })
-  expect(lines(fakeRpcData(), hview)[0]).toBe('hg38 chr1:101-200 (100bp)')
+  expect(stretchLines({ hview })[0]).toBe('hg38 chr1:101-200 (100bp)')
 })
 
 // An alignment reaching its chromosome's end has an endpoint exactly on the
@@ -130,11 +158,7 @@ test.each([false, true])(
       ],
     })
     hview.setVolatileWidth(500)
-    const data = fakeRpcData({
-      p11: new Float64Array([900]),
-      p12: new Float64Array([1000]),
-    })
-    expect(lines(data, hview)[0]).toBe(
+    expect(stretchLines({ x: [900, 1000], hview })[0]).toBe(
       reversed ? 'hg38 chr1:1-100 (100bp)' : 'hg38 chr1:901-1,000 (100bp)',
     )
   },
@@ -164,11 +188,9 @@ test.each([
     bpPerPx,
     offsetPx,
   })
-  const data = fakeRpcData({
-    p11: new Float64Array([10_182_444]),
-    p12: new Float64Array([10_182_970]),
-  })
-  expect(lines(data, hview)[0]).toBe('hg38 chr1:10,182,445-10,182,970 (526bp)')
+  expect(stretchLines({ x: [10_182_444, 10_182_970], hview })[0]).toBe(
+    'hg38 chr1:10,182,445-10,182,970 (526bp)',
+  )
 })
 
 describe('the lines a track may not have', () => {
@@ -268,7 +290,7 @@ test('a stretch shorter than the block takes the place of its spans', () => {
       featureIdx: 0,
       hview: axis({ assemblyName: 'hg38', refName: 'chr1' }),
       vview: axis({ assemblyName: 'mm10', refName: 'chr5' }),
-      segment: { x1: 100, x2: 140, y1: 300, y2: 340 },
+      segment: { x1: 100, x2: 140, y1: 300, y2: 340, openEnds: 1 },
     }).slice(0, 3),
   ).toEqual([
     'hg38 chr1:101-140 (40bp)',
@@ -284,7 +306,27 @@ test('a stretch that is the whole block reads as the block', () => {
       featureIdx: 0,
       hview: axis({ assemblyName: 'hg38', refName: 'chr1' }),
       vview: axis({ assemblyName: 'mm10', refName: 'chr5' }),
-      segment: { x1: 100, x2: 200, y1: 300, y2: 450 },
+      segment: { x1: 100, x2: 200, y1: 300, y2: 450, openEnds: 2 },
     }).slice(0, 2),
   ).toEqual(['hg38 chr1:101-200 (100bp)', 'mm10 chr5:301-450 (150bp)'])
+})
+
+// a chain drawn only as far as the fetch window or a displayed region reaches
+test('a stretch cut short reads as the whole block', () => {
+  const rpcData = fakeRpcData({
+    ends: new Uint32Array([100_000]),
+    mateEnds: new Uint32Array([100_200]),
+  })
+  expect(
+    getDotplotTooltipLines({
+      rpcData,
+      featureIdx: 0,
+      hview: axis({ assemblyName: 'hg38', refName: 'chr1' }),
+      vview: axis({ assemblyName: 'mm10', refName: 'chr5' }),
+      segment: { x1: 150, x2: 200, y1: 350, y2: 400, openEnds: 1 },
+    }).slice(0, 2),
+  ).toEqual([
+    'hg38 chr1:101-100,000 (99.9Kbp)',
+    'mm10 chr5:301-100,200 (99.9Kbp)',
+  ])
 })

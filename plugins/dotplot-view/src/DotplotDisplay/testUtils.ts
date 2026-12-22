@@ -6,7 +6,7 @@ import type { DotplotRpcData } from './types.ts'
  * added to either shape is added once.
  *
  * Nine files hand-rolled these before, each spelling out all fifteen fields of
- * the fetch payload to vary one of them, so every new lane — `alignmentLengths`,
+ * the fetch payload to vary one of them, so every new lane — `ends`,
  * the attribute channels, the refName dictionaries, `nameIds` — was a
  * nine-file mechanical edit that said nothing about any of the nine tests. The
  * overrides argument is how each suite keeps saying only what it varies.
@@ -24,7 +24,7 @@ export function fakeDotplotRpcData(
     p21: new Float64Array([0]),
     p22: new Float64Array([0]),
     strands: new Int8Array([1]),
-    alignmentLengths: new Uint32Array([100]),
+    ends: new Uint32Array([100]),
     attributes: {
       identity: new Float32Array([Number.NaN]),
       meanIdentity: new Float32Array([Number.NaN]),
@@ -38,6 +38,7 @@ export function fakeDotplotRpcData(
     mateRefNameIds: new Uint32Array([0]),
     starts: new Uint32Array([0]),
     mateStarts: new Uint32Array([0]),
+    mateEnds: new Uint32Array([100]),
     // A PAF names no feature, so one empty string is the realistic dictionary
     nameDict: [''],
     nameIds: new Uint32Array([0]),

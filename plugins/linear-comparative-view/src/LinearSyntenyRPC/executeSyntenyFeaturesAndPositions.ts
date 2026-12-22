@@ -334,14 +334,6 @@ export async function executeSyntenyFeaturesAndPositions({
   // the query assembly at once and each sits at its own offset into cumBp.
   const queryGridAnchors: number[] = []
   const strandsArray = new Int8Array(count)
-  // These, and the starts `createBlockSideLanes` packs below, are
-  // chromosome-LOCAL feature/mate coords (not cumulative), so they
-  // fit in uint32 as long as no single reference sequence exceeds 2^32 = 4.29
-  // Gbp — an assumption we accept (see agent-docs/reference/GPU.md "Genome-size
-  // limits"). Used for the feature-detail panel and the min-length cull; the
-  // drawn positions use the Float64 cumBp arrays above, not these.
-  const endsArray = new Uint32Array(count)
-  const mateEndsArray = new Uint32Array(count)
   // Every numeric channel a continuous mode can paint, keyed by name: the
   // presets plus whatever the track declares. `identity` is in here too and
   // aliases identitiesArray below, so identity fade and the detail panel keep
@@ -530,11 +522,8 @@ export async function executeSyntenyFeaturesAndPositions({
     }
 
     strandsArray[validCount] = strand
-    endsArray[validCount] = end
 
     writeFeatureChannels(channelList, validCount, f)
-
-    mateEndsArray[validCount] = mate.end
 
     featureIds.push(id)
     sideLanes.write(validCount, f, d, mate)
@@ -555,13 +544,11 @@ export async function executeSyntenyFeaturesAndPositions({
 
   const featureData = {
     strands: strandsArray.subarray(0, validCount),
-    ends: endsArray.subarray(0, validCount),
     ...channels.finish(validCount),
     featureIds,
     ...sideLanes.finish(validCount),
     assemblyNameDict: assemblyNameDict.dict,
     assemblyNameIds: assemblyNameIds.subarray(0, validCount),
-    mateEnds: mateEndsArray.subarray(0, validCount),
     mateAssemblyNameDict: mateAssemblyNameDict.dict,
     mateAssemblyNameIds: mateAssemblyNameIds.subarray(0, validCount),
     hasCigar,

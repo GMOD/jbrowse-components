@@ -3,6 +3,7 @@ import {
   axisSpan,
   genesSharing,
   instancePlacements,
+  partialStretch,
   syntenyBlockLines,
 } from '@jbrowse/synteny-core'
 
@@ -144,28 +145,10 @@ function laneTolerance(...offsets: number[]) {
   return Math.max(...offsets.map(offset => Math.abs(offset) * 2 ** -22))
 }
 
-function snapToWhole(
-  span: { start: number; end: number },
-  whole: { start: number; end: number },
-  tolerance: number,
-) {
-  const atStart = Math.abs(span.start - whole.start) <= tolerance
-  const atEnd = Math.abs(span.end - whole.end) <= tolerance
-  return {
-    start: atStart ? whole.start : span.start,
-    end: atEnd ? whole.end : span.end,
-    endsReached: Number(atStart) + Number(atEnd),
-  }
-}
-
 /**
  * The two sides of the stretch of matches tile `i` is in, or undefined where
- * the stretch is the whole alignment or cannot be told from it.
- *
- * An end of the stretch is known where the feature goes on past it, which is
- * an indel, or where it is the alignment's own end. An end with neither is
- * where the fetch clipped a long alignment to its window, and the stretch runs
- * on from there by an amount the main thread does not hold.
+ * the stretch is the whole alignment or cannot be told from it
+ * (`partialStretch`).
  */
 export function getStretchSides(
   data: SyntenyGeometry,
@@ -189,37 +172,22 @@ function stretchSides(
     kinds[k] !== undefined &&
     kinds[k] !== KIND_MARKER &&
     placements[k] === placements[first]
-  const openEnds = Number(!goesOn(first - 1)) + Number(!goesOn(last + 1))
-  const query = snapToWhole(
-    axisSpan(bp1[first]! + base0, bp2[last]! + base0, rows.v0),
-    feat,
-    laneTolerance(bp1[first]!, bp2[last]!),
-  )
-  const mate = snapToWhole(
-    axisSpan(bp4[first]! + base1, bp3[last]! + base1, rows.v1),
-    feat.mate,
-    laneTolerance(bp4[first]!, bp3[last]!),
-  )
-  const known = query.endsReached >= openEnds && mate.endsReached >= openEnds
-  const whole = query.endsReached === 2 && mate.endsReached === 2
-  return known && !whole
-    ? [
-        {
-          assemblyName: feat.assemblyName,
-          name: feat.name,
-          refName: feat.refName,
-          start: query.start,
-          end: query.end,
-        },
-        {
-          assemblyName: feat.mate.assemblyName,
-          name: feat.mate.name,
-          refName: feat.mate.refName,
-          start: mate.start,
-          end: mate.end,
-        },
-      ]
-    : undefined
+  const spans = partialStretch({
+    stretch: [
+      axisSpan(bp1[first]! + base0, bp2[last]! + base0, rows.v0),
+      axisSpan(bp4[first]! + base1, bp3[last]! + base1, rows.v1),
+    ],
+    whole: [feat, feat.mate],
+    openEnds: Number(!goesOn(first - 1)) + Number(!goesOn(last + 1)),
+    tolerance: [
+      laneTolerance(bp1[first]!, bp2[last]!),
+      laneTolerance(bp4[first]!, bp3[last]!),
+    ],
+  })
+  return spans?.map((span, i) => {
+    const { assemblyName, name, refName } = i === 0 ? feat : feat.mate
+    return { assemblyName, name, refName, ...span }
+  })
 }
 
 // A payload side's own assembly lane, resolved to an id once per assembly

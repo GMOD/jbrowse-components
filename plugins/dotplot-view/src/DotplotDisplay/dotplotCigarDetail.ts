@@ -64,7 +64,8 @@ export function segmentCigarOp(
   return { op: CIGAR_OP_LETTER[op]!, length }
 }
 
-// The stretch of matches a hovered SEGMENT belongs to, as its two endpoints, or
+// The stretch of matches a hovered SEGMENT belongs to, as its two endpoints and
+// how many of them have nothing more of the alignment drawn past them, or
 // undefined on an indel, whose hover names the operator instead.
 //
 // A segment is not that stretch on its own: the walk closes one every pixel, so
@@ -82,12 +83,16 @@ interface SegmentData extends InstanceLanes {
 export function matchStretchEnds(data: SegmentData, segmentIdx: number) {
   const stretch = matchStretchRange(data, segmentIdx)
   const { x1, x2, y1, y2 } = data
+  const placements = instancePlacements(data)
+  const open = (i: number) => placements[i] !== placements[segmentIdx]
   return stretch
     ? {
         x1: x1[stretch.first]!,
         y1: y1[stretch.first]!,
         x2: x2[stretch.last]!,
         y2: y2[stretch.last]!,
+        openEnds:
+          Number(open(stretch.first - 1)) + Number(open(stretch.last + 1)),
       }
     : undefined
 }

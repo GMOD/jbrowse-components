@@ -55,7 +55,7 @@ describe('buildLineSegments cumBp precision', () => {
       p12: new Float64Array([1_250]),
       p21: new Float64Array([5_000]),
       p22: new Float64Array([4_800]),
-      alignmentLengths: new Uint32Array([250]),
+      ends: new Uint32Array([250]),
       cigarData: new Uint32Array([M(100), D(50), M(100)]),
       cigarOffsets: new Uint32Array([0, 3]),
     })

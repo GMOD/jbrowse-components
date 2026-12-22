@@ -14,9 +14,8 @@ function makeRpcData(identities: number[], lengths?: number[]) {
     p21: new Float64Array(n).fill(0),
     p22: new Float64Array(n).fill(100),
     strands: new Int8Array(n).fill(1),
-    alignmentLengths: lengths
-      ? Uint32Array.from(lengths)
-      : new Uint32Array(n).fill(100),
+    starts: new Uint32Array(n),
+    ends: lengths ? Uint32Array.from(lengths) : new Uint32Array(n).fill(100),
     attributes: { identity: new Float32Array(identities) },
     refNameIds: new Uint32Array(n),
     mateRefNameIds: new Uint32Array(n),
@@ -44,7 +43,7 @@ function drawnFeatures(
     attributeRanges: {},
     filter: {
       predicates,
-      extras: { lengthOf: i => rpcData.alignmentLengths[i]! },
+      extras: { lengthOf: i => rpcData.ends[i]! },
     },
   })
   return [

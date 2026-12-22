@@ -54,7 +54,8 @@ describe('buildLineSegments over flat cigar buffers', () => {
       p21: new Float64Array([0, 10_000, 20_000]),
       p22: new Float64Array([100, 10_100, 20_100]),
       strands: new Int8Array([1, 1, 1]),
-      alignmentLengths: new Uint32Array([100, 100, 100]),
+      starts: new Uint32Array(3),
+      ends: new Uint32Array([100, 100, 100]),
       cigarData: new Uint32Array([...first, ...last]),
       cigarOffsets: new Uint32Array([0, first.length, first.length, 5]),
       totalFeatureCount: 3,
@@ -111,7 +112,7 @@ describe('a deletion meeting an insertion', () => {
       p21: new Float64Array([0]),
       p22: new Float64Array([150]),
       strands: new Int8Array([1]),
-      alignmentLengths: new Uint32Array([160]),
+      ends: new Uint32Array([160]),
       cigarData: new Uint32Array(cigar),
       cigarOffsets: new Uint32Array([0, cigar.length]),
       totalFeatureCount: 1,
@@ -178,7 +179,7 @@ describe('segmentCapacity', () => {
       p12: new Float64Array([span]),
       p21: new Float64Array([0]),
       p22: new Float64Array([span]),
-      alignmentLengths: new Uint32Array([span]),
+      ends: new Uint32Array([span]),
       cigarData: Uint32Array.from({ length: ops }, () => M(span / ops)),
       cigarOffsets: new Uint32Array([0, ops]),
     })
@@ -221,7 +222,8 @@ describe('matchStretchEnds', () => {
   }
 
   it('joins match segments that meet end to start', () => {
-    const joined = { x1: 0, y1: 0, x2: 100, y2: 100 }
+    // open at the alignment's start, where nothing is drawn before it
+    const joined = { x1: 0, y1: 0, x2: 100, y2: 100, openEnds: 1 }
     expect(matchStretchEnds(data, 0)).toEqual(joined)
     expect(matchStretchEnds(data, 1)).toEqual(joined)
   })
@@ -232,6 +234,7 @@ describe('matchStretchEnds', () => {
       y1: 100,
       x2: 150,
       y2: 130,
+      openEnds: 1,
     })
   })
 
@@ -243,7 +246,7 @@ describe('matchStretchEnds', () => {
         p21: new Float64Array([0]),
         p22: new Float64Array([150]),
         strands: new Int8Array([1]),
-        alignmentLengths: new Uint32Array([160]),
+        ends: new Uint32Array([160]),
         cigarData: new Uint32Array([M(50), D(60), I(50), M(50)]),
         cigarOffsets: new Uint32Array([0, 4]),
         totalFeatureCount: 1,
@@ -260,6 +263,7 @@ describe('matchStretchEnds', () => {
       y1: 100,
       x2: 160,
       y2: 150,
+      openEnds: 1,
     })
   })
 

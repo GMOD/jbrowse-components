@@ -67,3 +67,50 @@ export function axisSpan(cumBpA: number, cumBpB: number, view: SpanAxis) {
   const [start, end] = minmax(coord(cumBpA), coord(cumBpB))
   return { assemblyName: r.assemblyName, refName: r.refName, start, end }
 }
+
+interface Span {
+  start: number
+  end: number
+}
+
+function snapToWhole(span: Span, whole: Span, tolerance: number) {
+  const atStart = Math.abs(span.start - whole.start) <= tolerance
+  const atEnd = Math.abs(span.end - whole.end) <= tolerance
+  return {
+    start: atStart ? whole.start : span.start,
+    end: atEnd ? whole.end : span.end,
+    endsReached: Number(atStart) + Number(atEnd),
+  }
+}
+
+/**
+ * A drawn stretch of matches on both axes, for a hover to name, or undefined
+ * where it is the whole alignment or cannot be told from it.
+ *
+ * An end of the stretch is known where the alignment goes on past it, which is
+ * an indel, or where it is the alignment's own end. An end with neither, one of
+ * the `openEnds`, is where a long alignment was cut to the fetch window or a
+ * displayed region, and the stretch runs on from there by an amount the main
+ * thread does not hold.
+ */
+export function partialStretch({
+  stretch,
+  whole,
+  openEnds,
+  tolerance = [0, 0],
+}: {
+  stretch: readonly [Span, Span]
+  whole: readonly [Span, Span]
+  openEnds: number
+  tolerance?: readonly [number, number]
+}): [Span, Span] | undefined {
+  const a = snapToWhole(stretch[0], whole[0], tolerance[0])
+  const b = snapToWhole(stretch[1], whole[1], tolerance[1])
+  const known = a.endsReached >= openEnds && b.endsReached >= openEnds
+  return known && a.endsReached + b.endsReached < 4
+    ? [
+        { start: a.start, end: a.end },
+        { start: b.start, end: b.end },
+      ]
+    : undefined
+}

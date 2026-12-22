@@ -150,5 +150,39 @@ test('slices that abut on both axes stay two stretches of matches', async () => 
     y1: 300,
     x2: 500,
     y2: 500,
+    openEnds: 2,
   })
+})
+
+test('a chain far wider than the fetch window ships the ops the window shows, and its whole extent', async () => {
+  const OPS = 50_000
+  const end = OPS * 105
+  jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+    getFeaturesInMultipleRegionsArray: jest.fn(async () => [
+      new SimpleFeature({
+        uniqueId: 'chain',
+        refName: 'q',
+        start: 0,
+        end,
+        strand: 1,
+        CIGAR: '100M5D'.repeat(OPS),
+        mate: { refName: 't', assemblyName: 't', start: 0, end: OPS * 100 },
+      }),
+    ]),
+  } as never)
+  const { value } = await executeDotplotFeaturesAndPositions({
+    pluginManager: {} as PluginManager,
+    sessionId: 's',
+    adapterConfig: { type: 'PAFAdapter' },
+    regions: [
+      { assemblyName: 'q', refName: 'q', start: 1_050_000, end: 1_060_500 },
+    ],
+    hViewSnap: { ...axis('q', 0, end), bpPerPx: 1 },
+    vViewSnap: { ...axis('t', 0, end), bpPerPx: 1 },
+  })
+  expect([value.p11[0], value.p12[0]]).toEqual([1_050_000, 1_060_500])
+  expect([value.p21[0], value.p22[0]]).toEqual([1_000_000, 1_010_000])
+  expect(value.cigarData).toHaveLength(200)
+  expect([value.starts[0], value.ends[0]]).toEqual([0, end])
+  expect([value.mateStarts[0], value.mateEnds[0]]).toEqual([0, OPS * 100])
 })

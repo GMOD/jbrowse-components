@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-dotplot-synteny-and-diagonalize
-description: "Five synteny faults: the dotplot ignores refName aliases and walks whole CIGARs, by-id lookup opens every genome, some displayed slices stay blank with no mark, and a huge CIGAR op wraps."
+description: "Four synteny faults: the dotplot ignores refName aliases, by-id lookup opens every genome, some displayed slices stay blank with no mark, and a huge CIGAR op wraps."
 ---
 
 # Small fixes in dotplot, synteny and diagonalize
@@ -13,14 +13,6 @@ with a test at function level; the missing rename in
 `DotplotDisplay/afterAttach.ts` is from reading. Run the two refName lanes
 through `renameDictLane` as the synteny display does, leaving `skippedHRefNames`
 and `skippedVRefNames` in file spelling.
-
-## The dotplot walks a whole chain at every zoom step
-
-One 97.5 Mb block of a million ops builds up to a million segments on the main
-thread, 224 to 787 ms per zoom, where clipping to the fetch window builds under
-5,000. Measured. Pass the fetch window to `placeBlockInRegions` in the dotplot
-worker as synteny does, and ship untrimmed `starts` and `ends` so the tooltip does not report the
-clipped span.
 
 ## Looking up one alignment opens every genome
 

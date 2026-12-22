@@ -3,6 +3,7 @@ import {
   axisSpan,
   featureAttributes,
   genesSharing,
+  partialStretch,
   syntenyBlockLines,
 } from '@jbrowse/synteny-core'
 
@@ -25,19 +26,16 @@ function onAxisAssembly(axisAssemblyName: string) {
  * in every view, and the CIGAR operator under the cursor. A gene with more than
  * one partner has them named, as far as the loaded links reach.
  *
- * The two spans are the DRAWN ones (the trimmed cumBp endpoints), not
- * `alignmentLengths` — that is the feature's full reference span, which on a
- * block trimmed to the displayed region disagrees with the locations printed
- * right above it.
- *
- * `placementIdx` is the place the cursor is over, of an alignment drawn in
- * several displayed slices.
+ * The two spans are the whole alignment's, as the synteny views print them, and
+ * not the part cut to a displayed region or the fetch window. Their contigs
+ * come off the axis at `placementIdx`, the place the cursor is over.
  *
  * `segment` is the endpoints of the stretch of matches under the cursor, which
  * runs between the indels drawn either side of it. Where that is less than the
  * whole block, the two spans are the stretch's and a line gives the block's
  * length: a block broken by large indels spans far more than what is pointed
- * at.
+ * at. `openEnds` is how many of its ends have no more of the alignment drawn
+ * past them (`partialStretch`).
  */
 export function getDotplotTooltipLines({
   rpcData,
@@ -57,25 +55,40 @@ export function getDotplotTooltipLines({
   // the feature — see `segmentCigarOp`. Undefined for most segments and every
   // zoomed-out one.
   cigarOp?: { op: string; length: number }
-  segment?: { x1: number; x2: number; y1: number; y2: number }
+  segment?: {
+    x1: number
+    x2: number
+    y1: number
+    y2: number
+    openEnds: number
+  }
 }) {
   const { p11, p12, p21, p22, strands, attributes, attributeRanges } = rpcData
   const { nameDict, nameIds, mateNameDict, mateNameIds } = rpcData
+  const { starts, ends, mateStarts, mateEnds } = rpcData
   const x = {
     ...axisSpan(p11[placementIdx]!, p12[placementIdx]!, hview),
+    start: starts[featureIdx]!,
+    end: ends[featureIdx]!,
     name: nameDict[nameIds[featureIdx]!],
   }
   const y = {
     ...axisSpan(p21[placementIdx]!, p22[placementIdx]!, vview),
+    start: mateStarts[featureIdx]!,
+    end: mateEnds[featureIdx]!,
     name: mateNameDict[mateNameIds[featureIdx]!],
   }
   const sides = [x, y]
-  const segmentSides = segment
-    ? [
-        { ...x, ...axisSpan(segment.x1, segment.x2, hview) },
-        { ...y, ...axisSpan(segment.y1, segment.y2, vview) },
-      ]
-    : undefined
+  const stretch =
+    segment &&
+    partialStretch({
+      stretch: [
+        axisSpan(segment.x1, segment.x2, hview),
+        axisSpan(segment.y1, segment.y2, vview),
+      ],
+      whole: [x, y],
+      openEnds: segment.openEnds,
+    })
   const blockAttributes = featureAttributes(
     attributes,
     featureIdx,
@@ -96,12 +109,10 @@ export function getDotplotTooltipLines({
   return [
     ...syntenyBlockLines({
       sides,
-      segment: segmentSides?.some(
-        (side, i) =>
-          side.start !== sides[i]!.start || side.end !== sides[i]!.end,
-      )
-        ? segmentSides
-        : undefined,
+      segment: stretch && [
+        { ...x, ...stretch[0] },
+        { ...y, ...stretch[1] },
+      ],
       inverted: strands[featureIdx] === -1,
       attributes: blockAttributes,
       sharedBy,

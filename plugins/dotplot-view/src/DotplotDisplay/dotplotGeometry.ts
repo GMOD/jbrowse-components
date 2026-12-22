@@ -158,7 +158,8 @@ export function buildLineSegments(
     p21,
     p22,
     strands,
-    alignmentLengths,
+    starts,
+    ends,
     cigarData,
     cigarOffsets,
     placementFeatureIdx,
@@ -176,7 +177,7 @@ export function buildLineSegments(
     const feature = placementFeatureIdx?.[i] ?? i
     if (
       minAlignmentLength > 0 &&
-      alignmentLengths[feature]! < minAlignmentLength
+      Math.abs(ends[feature]! - starts[feature]!) < minAlignmentLength
     ) {
       continue
     }

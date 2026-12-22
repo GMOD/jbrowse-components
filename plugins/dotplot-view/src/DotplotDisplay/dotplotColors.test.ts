@@ -152,7 +152,8 @@ describe('computeDotplotColors', () => {
       p21: new Float64Array([0, 10_000]),
       p22: new Float64Array([300, 10_300]),
       strands: new Int8Array([1, -1]),
-      alignmentLengths: new Uint32Array([300, 300]),
+      starts: new Uint32Array(2),
+      ends: new Uint32Array([300, 300]),
       attributes: {
         identity: new Float32Array([0.5, 0.5]),
         meanIdentity: new Float32Array([0.5, 0.5]),
@@ -192,7 +193,8 @@ describe('computeDotplotColors', () => {
       p21: new Float64Array([0, 10_000]),
       p22: new Float64Array([50, 10_300]),
       strands: new Int8Array([1, -1]),
-      alignmentLengths: new Uint32Array([50, 300]),
+      starts: new Uint32Array(2),
+      ends: new Uint32Array([50, 300]),
       attributes: {
         identity: new Float32Array([0.5, 0.5]),
         meanIdentity: new Float32Array([0.5, 0.5]),

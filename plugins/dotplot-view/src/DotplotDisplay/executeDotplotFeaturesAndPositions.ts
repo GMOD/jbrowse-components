@@ -35,11 +35,6 @@ import type {
 export interface DotplotFeaturesAndPositionsResult
   extends BlockSideLanes, PlacementLanes {
   strands: Int8Array
-  // Reference-span length per feature, which is all the main thread needs (the
-  // minAlignmentLength filter in buildLineSegments). Shipping start+end and
-  // subtracting there sent two arrays for one derived number; same field and
-  // same name LinearSyntenyDisplay's geometry already uses.
-  alignmentLengths: Uint32Array
   // every numeric channel a continuous mode can paint, keyed by attribute name:
   // the presets plus whatever the track declares
   attributes: Record<string, Float32Array>
@@ -132,7 +127,7 @@ export async function executeDotplotFeaturesAndPositions({
   // DotplotDisplay/afterAttach.ts.
   const hIndex = buildBpRegionIndex(hViewSnap)
   const vIndex = buildBpRegionIndex(vViewSnap)
-  const hSpan = regionsCumBpSpan(hIndex, hViewSnap.displayedRegions)
+  const window = regionsCumBpSpan(hIndex, regions)
 
   // Single pass into over-allocated typed arrays (upper-bounded by the deduped
   // feature count), then subarray(0, n) to the valid count. Skipped features
@@ -145,7 +140,6 @@ export async function executeDotplotFeaturesAndPositions({
   const count = features.length
   const placementLanes = createPlacementLanes(count)
   const strands = new Int8Array(count)
-  const alignmentLengths = new Uint32Array(count)
   const channels = createAttributeChannels(
     [...PRESET_ATTRIBUTES, ...declaredAttributes(adapterConfig)],
     count,
@@ -208,7 +202,7 @@ export async function executeDotplotFeaturesAndPositions({
       mateStart: mate.start,
       mateEnd: mate.end,
       strand,
-      window: hSpan,
+      window,
       getOps: () => getAlignmentOps(f),
     })
     let drawn = false
@@ -241,9 +235,8 @@ export async function executeDotplotFeaturesAndPositions({
     }
 
     strands[n] = strand
-    alignmentLengths[n] = Math.abs(end - start)
     writeFeatureChannels(channelList, n, f)
-    sideLanes.write(n, f, { refName, start }, mate)
+    sideLanes.write(n, f, { refName, start, end }, mate)
     n++
   }
 
@@ -262,7 +255,6 @@ export async function executeDotplotFeaturesAndPositions({
   const result: DotplotFeaturesAndPositionsResult = {
     ...placementLanes.finish(),
     strands: strands.subarray(0, n),
-    alignmentLengths: alignmentLengths.subarray(0, n),
     ...channels.finish(n),
     ...sideLanes.finish(n),
     cigarData,
