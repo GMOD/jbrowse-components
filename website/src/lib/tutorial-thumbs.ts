@@ -429,14 +429,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
       'TP53 on human chr17 and seven other primates, with ribbons between matching genes.',
     band: [0.22, 0.75],
   },
-  circular_synteny: {
-    // The two-genome circle with its density ring and ribbons, past the app
-    // chrome; the circle is centred so the full width keeps both arcs.
-    src: 'circular_synteny/rings.png',
-    caption:
-      'Human and mouse chromosomes in a circle, joined by UCSC liftOver chains, with gene density.',
-    band: [0.14, 0.94],
-  },
   organelle_map: {
     // The middle of the mitochondrial ring, both gene rows and the sequence's
     // name; a 5:3 card cannot hold the whole circle at a readable size.

@@ -201,7 +201,8 @@ no em-dashes.
     `jbrowse add-assembly --genome`. The fence's JSON stays as the fuller
     example. Tag only an assembly the hub names the same and whose tracks
     resolve through the hub's own aliases; a custom name or a custom alias
-    table (`circular_synteny.md`) stays untagged. A new genome needs
+    table (the two-genome ring in
+    `user_guides/circular_view.md`) stays untagged. A new genome needs
     `pnpm gen:hosted-configs` before `check-config-blocks` passes.
   - Take the assembly and gene track verbatim from the hub:
     `scripts/hosted_assembly.py` for a build script, its absolutized output

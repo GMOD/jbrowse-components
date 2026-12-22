@@ -49,13 +49,6 @@ const demoConfig = (name: string) =>
   `https://jbrowse.org/demos/${name}/config.json`
 const HUMAN_AUTOSOMES = Array.from({ length: 22 }, (_, i) => `chr${i + 1}`)
 
-// The widest X ribbon, chrX:10,447,551..34,924,653 reverse, as drawn once
-// hovered: only a hovered or selected ribbon is an element. The overlay
-// resolves no chord anchor; the id is the PIF row index plus the first genome,
-// stable while the file is. The box's centre falls in the hollow under the
-// arc, so a callout aims at its top edge, the ribbon's crest.
-const X_RIBBON = 'path[data-testid="ribbon-28-t-hg38"]'
-
 const circularSyntenyReady = {
   readySelector: displayPainted('circular-chord-display'),
   readyTimeout: 180000,
@@ -149,29 +142,6 @@ export const circularSpecs: ScreenshotSpec[] = [
     viewportHeight: 900,
   },
 
-  // A resting ribbon is canvas, with no element to anchor (ShapePaths draws
-  // DOM paths for the hovered and selected shapes only), and an ideogram arc
-  // has none either. The label is the human chrX's: of the two "chrX" texts
-  // the text anchor takes the smaller box, the more nearly vertical one.
-  {
-    mode: 'url',
-    name: 'circular_synteny/ribbons',
-    url: circularSyntenyView(CHROMOSOMES, [LIFTOVER]),
-    ...circularSyntenyReady,
-    annotations: [
-      {
-        type: 'text',
-        text: 'Human X: all to mouse X',
-        fontSize: 18,
-        leader: true,
-        anchor: { text: 'chrX' },
-        // left and below, so the arrow clears the human chr19 label
-        dx: -60,
-        dy: 35,
-      },
-    ],
-  },
-
   {
     mode: 'url',
     name: 'circular_synteny/color_by_strand',
@@ -180,31 +150,6 @@ export const circularSpecs: ScreenshotSpec[] = [
       legend: { show: true },
     }),
     ...circularSyntenyReady,
-  },
-
-  // The strand reading on three chromosome pairs, where each ribbon can be
-  // told apart; the whole circle is half blue from mouse chromosomes assembled
-  // the other way round.
-  {
-    mode: 'url',
-    name: 'circular_synteny/x_strand',
-    url: circularSyntenyView(['chr1', 'chr2', 'chrX'], [LIFTOVER], {
-      encoding: { color: 'strand' },
-      legend: { show: true },
-    }),
-    ...circularSyntenyReady,
-    // the human chrX label, as in circular_synteny/ribbons
-    annotations: [
-      {
-        type: 'text',
-        text: 'Human X: blocks both ways',
-        fontSize: 18,
-        leader: true,
-        anchor: { text: 'chrX' },
-        dx: 90,
-        dy: 30,
-      },
-    ],
   },
 
   {
@@ -219,38 +164,6 @@ export const circularSpecs: ScreenshotSpec[] = [
     viewportHeight: 900,
   },
 
-  {
-    mode: 'url',
-    name: 'circular_synteny/ribbon_hover',
-    url: circularSyntenyView(
-      ['chr1', 'chr2', 'chrX'],
-      [DENSITY_RING, LIFTOVER],
-      {
-        legend: { show: true },
-      },
-    ),
-    readySelector: displayPainted('circular-ring-canvas'),
-    readyTimeout: 180000,
-    tooltip: 'expect',
-    clicksOpen: "a ribbon's tooltip",
-    actions: [
-      { type: 'hover', anchor: { chord: 'chrX:10,447,551..34,924,653' } },
-      { type: 'delay', ms: 1500 },
-    ],
-    annotations: [
-      {
-        type: 'text',
-        text: 'Hovered ribbon',
-        leader: true,
-        // the ribbon's crest, nudged into the band
-        anchor: { selector: X_RIBBON, alignY: 'top', dy: 25 },
-        dx: 220,
-        dy: 228,
-      },
-    ],
-    viewportWidth: 1000,
-    viewportHeight: 900,
-  },
   {
     mode: 'url',
     name: 'circular_synteny/chimp_strand',

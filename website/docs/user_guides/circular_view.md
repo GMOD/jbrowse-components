@@ -93,16 +93,57 @@ then lists by name.
 - **Mirrored arcs** mirror their rings too, so a ring bin stays under its
   stretch of ideogram
 
+### One ring over two genomes {#two-genome-ring}
+
+A ring that covers both genomes of a two-genome circle comes from one track
+naming both assemblies, and human `chr1` and mouse `chr1` have to stay apart in
+its one file. Three steps do that:
+
+- prefix every sequence name in the file with its genome, `hg38.chr1` and
+  `mm39.chr1`
+- add each prefixed name to that assembly's `refNameAliases` table, so JBrowse
+  resolves it to the genome's `chr1`
+- list both genomes in the track's `assemblyNames`
+
+The track below counts genes per 100 kb in both genomes with
+[`jbrowse make-density`](/docs/cli#jbrowse-make-density):
+
+```json addtrack
+{
+  "trackId": "hg38ToMm39_gene_density",
+  "name": "Genes per 100 kb",
+  "uri": "https://jbrowse.org/demos/circular_synteny/hg38ToMm39.genes.gff.density.bw",
+  "assemblyNames": ["hg38", "mm39"],
+  "displayDefaults": {
+    "mark": "rect",
+    "encoding": {
+      "color": {
+        "scale": { "type": "linear", "range": ["#ffffff", "#d95f02"] }
+      }
+    },
+    "height": 40
+  }
+}
+```
+
+[`build_circular_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_circular_synteny.sh)
+does all of it for a pair of UCSC genomes, `TARGET` and `QUERY`, and
+[](/docs/tutorials/gene_density) builds a density ring's file for one genome.
+
 <Figure src="/img/circular_synteny/rings.png" caption="Human and mouse on one circle with a gene density ring inside the ideogram and liftOver blocks as ribbons." />
 
 ## Synteny ribbons
 
 A `SyntenyTrack` draws each alignment as a ribbon between the span it covers on
 one side and the span its mate covers on the other, so an inversion reads as a
-twist. See [](/docs/tutorials/circular_synteny) for a worked example.
+twist. An indexed alignment (PIF) serves the whole circle quickest;
+[](/docs/tutorials/hg38_vertebrates_synteny) makes one from a chain, and
+[](/docs/tutorials/synteny_visualization) from two assemblies.
 
 - **Two genomes:** a track aligning two genomes needs both on the circle, set
-  with `assembly: ['hg38', 'mm39']`; each lays its chromosomes out in turn
+  with `assembly: ['hg38', 'mm39']`; each lays its chromosomes out in turn.
+  `regions` matches against each genome separately, so one list of names keeps
+  the unplaced contigs of both off the circle
 - **Import form:** as in the dotplot, **Quick start** picks a synteny track and
   opens its two genomes, and **Manual** takes **Add a second assembly** and a
   track for the pair, with a chromosome box per genome
@@ -117,6 +158,10 @@ twist. See [](/docs/tutorials/circular_synteny) for a worked example.
   view's palette offers: either genome's chromosome, strand, identity or another
   measurement, a column the track declares, or one color per track when several
   overlay
+- **Second genome's ideogram:** each stretch is painted the color of the
+  first-genome chromosome aligned to it, and grey where nothing is. Hovering a
+  chromosome dims the ribbons that miss it and lists the chromosomes aligned to
+  it, with the share each covers
 - **Opacity**, **Identity fade**, **Min length** and **Min identity** sit beside
   it. In a session they are `encoding.color`, `encoding.opacity` and `filter`;
   the identity fade is `encoding: { opacity: { field: 'identity' } }`
@@ -127,6 +172,28 @@ twist. See [](/docs/tutorials/circular_synteny) for a worked example.
   details
 
 <Figure src="/img/circular_synteny/color_by_strand.png" caption="Color by → Strand on the human and mouse circle." />
+
+A circle of a few chromosomes shows each ribbon more clearly. The session below
+has the same strand coloring on three from each genome:
+
+```json session config=https://jbrowse.org/demos/circular_synteny/config.json
+{
+  "defaultSession": {
+    "name": "Human and mouse by strand",
+    "views": [
+      {
+        "type": "CircularView",
+        "assembly": ["hg38", "mm39"],
+        "regions": ["chr1", "chr2", "chrX"],
+        "filter": [{ "field": "length", "gte": 100000 }],
+        "encoding": { "color": "strand" },
+        "height": 780,
+        "tracks": ["hg38ToMm39_liftover"]
+      }
+    ]
+  }
+}
+```
 
 ### Karyotype changes on other pairs
 
@@ -182,7 +249,7 @@ together.
 - [](/docs/user_guides/sv_inspector_view)
 - [Structural variant visualization](/docs/user_guides/sv_visualization)
 - [Cancer SVs (C-GIAB) tutorial](/docs/tutorials/sv_visualization_cgiab)
-- [](/docs/tutorials/circular_synteny)
+- [](/docs/tutorials/hg38_vertebrates_synteny)
 - [](/docs/tutorials/organelle_map)
 - [ChordVariantDisplay config schema](/docs/config/chordvariantdisplay)
 - [ChordSyntenyDisplay config schema](/docs/config/chordsyntenydisplay)

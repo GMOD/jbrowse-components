@@ -9,7 +9,6 @@ tutorials/brassica_ancestral_blocks_synteny.md
 tutorials/bxd_qtl.md
 tutorials/cancer_sv.md
 tutorials/chromhmm.md
-tutorials/circular_synteny.md
 tutorials/cli_desktop.md
 tutorials/cnv_cgiab.md
 tutorials/display_settings.md

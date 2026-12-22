@@ -294,7 +294,6 @@ npx --yes serve hpylori_synteny_build/jbrowse2 # then open the printed URL
 - [](/docs/tutorials/allvsall_synteny)
 - [](/docs/tutorials/mcscan_synteny_grape_peach)
 - [](/docs/tutorials/syri_synteny)
-- [](/docs/tutorials/circular_synteny)
 - [](/docs/config_guides/maf_track)
 
 ## Citations

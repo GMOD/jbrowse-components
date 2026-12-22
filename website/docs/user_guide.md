@@ -89,7 +89,6 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/hg002_haplotypes)
 - [](/docs/tutorials/hg38_vertebrates_synteny)
 - [](/docs/tutorials/syri_synteny)
-- [](/docs/tutorials/circular_synteny)
 
 #### Ortholog tables
 

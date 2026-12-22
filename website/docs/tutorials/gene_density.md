@@ -241,7 +241,7 @@ npx --yes serve gene_density_build/jbrowse2 # then open the printed URL
 ## See also
 
 - [](/docs/tutorials/repeatmasker_classes)
-- [](/docs/tutorials/circular_synteny)
+- [](/docs/user_guides/circular_view)
 - [](/docs/tutorials/organelle_map)
 - [](/docs/tutorials/gene_prediction_review)
 - [](/docs/cli)

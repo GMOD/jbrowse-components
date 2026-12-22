@@ -157,20 +157,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/chromhmm/
 - https://jbrowse.org/demos/chromhmm/wgEncodeBroadHmm.multirow.bb
 - https://s3.amazonaws.com/jbrowse.org/genomes/hg19/ncbi_refseq/GRCh37_latest_genomic.sort.gff.gz
 
-## Synteny on a circle (human and mouse)
-
-Put two genomes on one circular view, draw UCSC's liftOver chain between them as ribbons, order one genome's arc to follow the other's, color the ribbons by strand, and add a gene density ring over both genomes
-
-Page: https://jbrowse.org/jb2/docs/tutorials/circular_synteny/
-
-- https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.2bit
-- https://jbrowse.org/demos/circular_synteny/config.json
-- https://jbrowse.org/demos/circular_synteny/hg38ToMm39.genes.gff.density.bw
-- https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
-- https://jbrowse.org/ucsc/hg38/liftOver/hg38ToMm39.over.pif.gz
-- https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz
-- https://jbrowse.org/ucsc/mm39/ncbiRefSeqCurated.gff.gz
-
 ## JBrowse CLI with Desktop
 
 Assemble a config.json with the jbrowse CLI and open it in JBrowse Desktop

@@ -1224,7 +1224,7 @@ Run `jb2export circular --help` for the full list of options.
 
 Two genomes on one circle come from a config and a session spec, the way the
 comparative views do. The example uses the
-[circular synteny tutorial](https://jbrowse.org/jb2/docs/tutorials/circular_synteny/)'s
+[circular view guide](https://jbrowse.org/jb2/docs/user_guides/circular_view/)'s
 hosted config, which draws human and mouse liftOver blocks as ribbons inside a
 ring of genes per 100 kb for both genomes. The spec names the pair of assemblies
 and opens the ring with its density rendering:
