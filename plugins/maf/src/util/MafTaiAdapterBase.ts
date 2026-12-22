@@ -67,7 +67,10 @@ export abstract class MafTaiAdapterBase<
     const { statusCallback, signal } = opts ?? {}
     const setup = await this.configure(opts)
     const reader = await this.stanzaReader(opts)
-    const onQueriedRefName = makeRefNameFilter(query.refName)
+    const onQueriedRefName = makeRefNameFilter(
+      query.refName,
+      await this.sampleIds(opts),
+    )
     const slice = await readTaiSlice({
       index: setup.index,
       refName: query.refName,

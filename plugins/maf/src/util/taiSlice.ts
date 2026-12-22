@@ -25,12 +25,16 @@ export async function readTaiIndex(
   taiLocation: FileLocation,
   pluginManager?: PluginManager,
   signal?: AbortSignal,
+  sampleIds?: Promise<Set<string> | undefined>,
 ): Promise<TaiIndex> {
-  const text = await openLocation(taiLocation, pluginManager).readFile({
-    encoding: 'utf8',
-    signal,
-  })
-  return { index: parseTaiIndex(text) }
+  const [text, ids] = await Promise.all([
+    openLocation(taiLocation, pluginManager).readFile({
+      encoding: 'utf8',
+      signal,
+    }),
+    sampleIds,
+  ])
+  return { index: parseTaiIndex(text, ids) }
 }
 
 /**

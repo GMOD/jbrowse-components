@@ -12,6 +12,7 @@ import type { MafBlockSink } from '../util/mafBlockSink.ts'
 import type { MafStanzaReader } from '../util/mafStanzaReader.ts'
 import type { TaiIndex, TaiSlice } from '../util/taiSlice.ts'
 import type { BgzipTaffyAdapterConfig } from './configSchema.ts'
+import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
 
 interface SetupData extends TaiIndex {
   runLengthEncodeBases: boolean
@@ -31,7 +32,7 @@ export default class BgzipTaffyAdapter extends MafTaiAdapterBase<
   // the whole setup, and no public method reports `runLengthEncodeBases`.
   configure = cachedSetup({
     label: 'Downloading index',
-    setup: opts => this.doSetup(opts.signal),
+    setup: opts => this.doSetup(opts),
   })
 
   protected dataLocation() {
@@ -48,9 +49,15 @@ export default class BgzipTaffyAdapter extends MafTaiAdapterBase<
     readTafSlice(slice, runLengthEncodeBases, reader, sink, keep, pastQuery)
   }
 
-  async doSetup(signal?: AbortSignal): Promise<SetupData> {
+  async doSetup(opts: BaseOptions): Promise<SetupData> {
+    const { signal } = opts
     const [tai, runLengthEncodeBases] = await Promise.all([
-      readTaiIndex(this.getConf('taiLocation'), this.pluginManager, signal),
+      readTaiIndex(
+        this.getConf('taiLocation'),
+        this.pluginManager,
+        signal,
+        this.sampleIds(opts),
+      ),
       this.readHeader(signal),
     ])
     return { ...tai, runLengthEncodeBases }

@@ -75,6 +75,11 @@ adds:
   time, which keeps a 26-way or 470-way navigable on a site with one config per
   genome. A relative uri resolves against the declaring config
 
+In a `.tai`-indexed MAF or TAF, the ids also decide where a dotted assembly name
+ends: `Wm82.a4.v1.Gm01` is contig `Gm01` when `Wm82.a4.v1` is a sample id, and
+`a4.v1.Gm01` when it is not. Without the id, alias `Gm01` to `a4.v1.Gm01` in the
+assembly's [`refNameAliases`](/docs/config_guides/assemblies).
+
 One row pointing at an assembly the config holds, one loading its assembly from
 a sibling config on click, and one plain row that is not navigable
 ([runnable config](https://jbrowse.org/code/jb2/main/?config=test_data/volvox/config_maf_navigation.json)):

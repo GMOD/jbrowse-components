@@ -35,6 +35,7 @@ export default class BgzipMafAdapter extends MafTaiAdapterBase<BgzipMafAdapterCo
         this.getConf('taiLocation'),
         this.pluginManager,
         opts.signal,
+        this.sampleIds(opts),
       ),
   })
 

@@ -167,6 +167,20 @@ describe('parseTaiIndex', () => {
     const genbank = parseTaiIndex('CM000663.2\t0\t0\nCM000664.2\t0\t5000\n')
     expect([...genbank.keys()]).toEqual(['CM000663.2', 'CM000664.2'])
   })
+
+  test.each([
+    ['a listed dotted assembly', 'Wm82.a4.v1.Gm01', ['Wm82.a4.v1'], 'Gm01'],
+    ['an id shorter than the PanSN row', 'K12#1#chr', ['K12'], 'chr'],
+    ['a reference left out of samples', 'hg38.chr1', ['mm10'], 'chr1'],
+    ['a whole PanSN token listed', 'K12#1#chr', ['K12#1#chr'], 'chr'],
+    ['a whole dotted token listed', 'hg38.chr1', ['hg38.chr1'], 'chr1'],
+    ['a dotted one left out', 'Wm82.a4.v1.Gm01', ['Lj'], 'a4.v1.Gm01'],
+  ])('keys %s', (_, source, ids, refName) => {
+    const sampleIds = new Set(ids)
+    const index = parseTaiIndex(`${source}\t0\t0\n`, sampleIds)
+    expect([...index.keys()]).toEqual([refName])
+    expect(makeRefNameFilter(refName, sampleIds)(source)).toBe(true)
+  })
 })
 
 describe('makeRefNameFilter', () => {

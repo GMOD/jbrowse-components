@@ -1,6 +1,6 @@
 import { partitionPoint } from '@jbrowse/core/util/binarySearch'
 
-import { parseAssemblyAndRefName } from './parseAssemblyName.ts'
+import { matchSampleId, parseAssemblyAndRefName } from './parseAssemblyName.ts'
 
 export interface VirtualOffset {
   blockPosition: number // offset of the compressed data block
@@ -31,6 +31,10 @@ const BGZF_BLOCK_SIZE = 65536
  * by the same `parseAssemblyAndRefName` the MAF-tabix and bigMaf paths use. A bare
  * token with no assembly prefix is the chromosome itself.
  *
+ * A listed sample id longer than that split's assembly wins, since only the list
+ * can tell `Wm82.a4.v1.Gm01` is `Gm01`. A shorter one does not: `K12` listed for
+ * `K12#1#chr` would leave `1#chr`.
+ *
  * Taking the last dotted segment — which this replaces — mangled any chromosome
  * whose own name contains a dot: `hg38.GL000009.2` keyed as `2`, so
  * `getRefNames` advertised a name no region ever queries, and every dotted
@@ -38,8 +42,13 @@ const BGZF_BLOCK_SIZE = 65536
  * interleave two chromosomes' offsets and break `selectIndexEntries`' ascending
  * binary search.
  */
-function refNameOfSource(name: string) {
-  const { assemblyName, refName } = parseAssemblyAndRefName(name)
+function refNameOfSource(name: string, sampleIds?: Set<string>) {
+  const split = parseAssemblyAndRefName(name)
+  const listed = sampleIds && matchSampleId(name, sampleIds)
+  const { assemblyName, refName } =
+    listed?.refName && listed.assemblyName.length > split.assemblyName.length
+      ? listed
+      : split
   return refName === '' ? assemblyName : refName
 }
 
@@ -54,12 +63,12 @@ function refNameOfSource(name: string) {
  * Memoized like `makeSourceResolver`: one source token, tens of thousands of
  * blocks.
  */
-export function makeRefNameFilter(refName: string) {
+export function makeRefNameFilter(refName: string, sampleIds?: Set<string>) {
   const answers = new Map<string, boolean>()
   return (sourceName: string) => {
     let onRefName = answers.get(sourceName)
     if (onRefName === undefined) {
-      onRefName = refNameOfSource(sourceName) === refName
+      onRefName = refNameOfSource(sourceName, sampleIds) === refName
       answers.set(sourceName, onRefName)
     }
     return onRefName
@@ -75,7 +84,10 @@ export function makeRefNameFilter(refName: string) {
  * writer). Offsets split into a bgzf (block, data) pair, deltas carrying into
  * it, since a raw offset passes 2^53 once the file passes 128 GiB.
  */
-export function parseTaiIndex(text: string): IndexData {
+export function parseTaiIndex(
+  text: string,
+  sampleIds?: Set<string>,
+): IndexData {
   const lines = text.split('\n')
   const entries: IndexData = new Map()
   let lastRefName = ''
@@ -95,7 +107,7 @@ export function parseTaiIndex(text: string): IndexData {
       const isRelative = sourceName === '*'
       const entryRefName = isRelative
         ? lastRefName
-        : refNameOfSource(sourceName)
+        : refNameOfSource(sourceName, sampleIds)
       const absStart = isRelative ? lastStart + +start : +start
 
       if (isRelative) {

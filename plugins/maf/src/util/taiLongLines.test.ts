@@ -1,13 +1,13 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { crc32, deflateRawSync } from 'node:zlib'
 
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
 import BgzipTaffyAdapter from '../BgzipTaffyAdapter/BgzipTaffyAdapter.ts'
 import bgzipTaffyConfigSchema from '../BgzipTaffyAdapter/configSchema.ts'
+import { BGZF_EOF, bgzfBlock } from './bgzf.fixture.ts'
 
 const rowCount = 1200
 const chromosomes = [
@@ -19,21 +19,6 @@ const blockStride = columnsPerBlock + 2
 const firstStart = 1000
 const chunkSize = 20_000
 const wholeChromosomeEnd = 2 ** 31 - 1
-
-const BGZF_EOF = Buffer.from(
-  '1f8b08040000000000ff0600424302001b0003000000000000000000',
-  'hex',
-)
-
-function bgzfBlock(chunk: Buffer) {
-  const body = deflateRawSync(chunk, { level: 0 })
-  const header = Buffer.from('1f8b08040000000000ff0600424302000000', 'hex')
-  header.writeUInt16LE(header.length + body.length + 8 - 1, 16)
-  const trailer = Buffer.alloc(8)
-  trailer.writeUInt32LE(crc32(chunk), 0)
-  trailer.writeUInt32LE(chunk.length, 4)
-  return Buffer.concat([header, body, trailer])
-}
 
 function bgzf(data: Buffer) {
   const blocks: Buffer[] = []
