@@ -138,7 +138,7 @@ over a maze of booleans and flags, with speed the one extra constraint.
 | A `view.*` predicate field replacing zoom and density gates | The label gate keeps gene names where genes alone are sparse, which one density cannot say; a mark keeps `minBpPerPx`/`maxBpPerPx` |
 | `minWidthPx` as `minBandSize`, or a slot | Nothing wrote it; the floor is 1 px |
 | A Vega-Lite word for the views' pixel launch keys (`spacingPx`, `minVisibleWidth`, dotplot `lineWidth`) | View state in sessions and share links; this settles display settings |
-| `splitStrands` as a switch, or a `yOffset` channel | One layout reads better at every lane height it fits |
+| A switch for splitting a lane's strands, or a `yOffset` channel | One layout reads better at every lane height it fits |
 | The row sidebar's `axis` as Vega-Lite's `header` | `header` labels facet panels, and these rows are positions on one scale |
 | `rows.labels` as `scale.names` | `names` runs parallel to a declared `domain`; rows have none |
 | `tooltip` as `encoding.tooltip` | A channel cannot turn off, `null` resetting it |
