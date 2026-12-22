@@ -723,10 +723,11 @@ restores natively:
 
 <!-- END GENERATED SPEC_KEYS CircularView -->
 
-`bpPerPx` and `offsetRadians` are the circle's zoom and rotation; pairing them
-with `autoFit: false` stops the first resize refitting over them.
-`trackSelectorType`, which v2.10–v4.3.0 saved on every view, is accepted and
-dropped.
+`bpPerPx` and `offsetRadians` are the circle's zoom and rotation, and `panX` and
+`panY` bring part of a zoomed circle into view. Zoom and pan hold beside
+`displayedRegions` and `autoFit: false`, which stops the first resize refitting
+over them; a view opened by `assembly` fits its circle. `trackSelectorType`,
+which v2.10–v4.3.0 saved on every view, is accepted and dropped.
 
 ### Dotplot view
 

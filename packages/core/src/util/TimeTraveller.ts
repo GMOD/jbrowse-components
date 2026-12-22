@@ -27,6 +27,9 @@ const VIEWPORT_FIELDS = new Set([
   'bpPerPx',
   'offsetPx',
   'offsetRadians',
+  'autoFit',
+  'panX',
+  'panY',
 ])
 
 function isViewportPatch(path: string) {

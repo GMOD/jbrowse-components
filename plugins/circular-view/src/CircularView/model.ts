@@ -267,6 +267,17 @@ function stateModelFactory(pluginManager: PluginManager) {
         autoFit: types.stripDefault(types.boolean, true),
         /**
          * #property
+         * how far right of the view's middle the circle's centre sits, in px,
+         * which a zoom moves; a fit puts it back to 0
+         */
+        panX: types.stripDefault(types.number, 0),
+        /**
+         * #property
+         * `panX` downward
+         */
+        panY: types.stripDefault(types.number, 0),
+        /**
+         * #property
          */
         tracks: types.array(
           pluginManager.pluggableMstType('track', 'stateModel'),
@@ -357,8 +368,6 @@ function stateModelFactory(pluginManager: PluginManager) {
 
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
       volatileError: undefined as unknown,
-      panX: 0,
-      panY: 0,
       /**
        * #volatile
        * ids of the key's sections the reader closed, cleared when the key is

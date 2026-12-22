@@ -1,6 +1,7 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { polarToCartesian } from '@jbrowse/core/util'
-import { types } from '@jbrowse/mobx-state-tree'
+import TimeTraveller from '@jbrowse/core/util/TimeTraveller'
+import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 
 import stateModelFactory from './model.ts'
 import { maxLabelGutterPx } from './rulerLabels.ts'
@@ -17,15 +18,7 @@ function region(refName: string, length: number): Region {
 // the smallest tree the view can live in: getSession only looks for a parent
 // carrying rpcManager + configuration, and the view itself only asks the
 // assembly manager whether its assembly finished loading
-function createView({
-  regions,
-  width = 800,
-  height = 400,
-}: {
-  regions: Region[]
-  width?: number
-  height?: number
-}) {
+function mountView(snapshot: Record<string, unknown> = {}) {
   const pluginManager = new PluginManager()
   pluginManager.createPluggableElements()
   pluginManager.configure()
@@ -40,7 +33,19 @@ function createView({
         get: () => ({ initialized: true, isCircularRefName: () => false }),
       },
     }))
-  const { view } = Session.create({ view: { type: 'CircularView' } })
+  return Session.create({ view: { type: 'CircularView', ...snapshot } }).view
+}
+
+function createView({
+  regions,
+  width = 800,
+  height = 400,
+}: {
+  regions: Region[]
+  width?: number
+  height?: number
+}) {
+  const view = mountView()
   view.setWidth(width)
   view.setHeight(height)
   view.setDisplayedRegions(regions)
@@ -376,6 +381,77 @@ test.each(['zoomInButton', 'zoomOutButton'] as const)(
     expect(afterY).toBeCloseTo(beforeY!)
   },
 )
+
+// without the pan, a zoomed circle opened again on the blank middle of itself
+test('a zoomed circle opened again shows what it was zoomed to', () => {
+  const regions = [region('chr1', 1_000_000), region('chr2', 1_000_000)]
+  const view = createView({ regions })
+  view.zoomInButton()
+  view.zoomToPoint(view.bpPerPx / 8, 150, -100)
+
+  const [x, y] = view.circleCenterXY
+
+  const reopened = mountView(getSnapshot(view))
+  reopened.setWidth(800)
+  expect(reopened.radiusPx).toBeCloseTo(view.radiusPx)
+  expect(reopened.circleCenterXY[0]).toBeCloseTo(x)
+  expect(reopened.circleCenterXY[1]).toBeCloseTo(y)
+
+  // a wider window has the same place in its middle
+  reopened.setWidth(1200)
+  expect(reopened.circleCenterXY[0]).toBeCloseTo(x + 200)
+  expect(reopened.circleCenterXY[1]).toBeCloseTo(y)
+})
+
+describe('undo', () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  function viewWithHistory() {
+    const view = createView({
+      regions: [region('chr1', 1_000_000), region('chr2', 1_000_000)],
+    })
+    const undo = TimeTraveller.create({}, { targetStore: view })
+    undo.initialize()
+    return { view, undo }
+  }
+  // the history records once the view has been still for a while
+  const settle = () => {
+    jest.advanceTimersByTime(1000)
+  }
+
+  test('takes the circle back to where it was', () => {
+    const { view, undo } = viewWithHistory()
+    view.zoomToPoint(view.bpPerPx / 4, 150, -100)
+    settle()
+    const [x, y] = view.circleCenterXY
+    view.resetView()
+    settle()
+    undo.undo()
+    expect(view.circleCenterXY[0]).toBeCloseTo(x)
+    expect(view.circleCenterXY[1]).toBeCloseTo(y)
+  })
+
+  test('still reaches an edit made before any number of zooms', () => {
+    const { view, undo } = viewWithHistory()
+    view.filterRegions(r => r.refName === 'chr1')
+    settle()
+    for (let i = 0; i < 25; i++) {
+      view.resetView()
+      settle()
+      view.zoomToPoint(view.bpPerPx / 4, 150, -100)
+      settle()
+    }
+    while (undo.canUndo) {
+      undo.undo()
+    }
+    expect(view.displayedRegions).toHaveLength(2)
+  })
+})
 
 test('resetView refits and clears the zoom-to-cursor pan', () => {
   const view = createView({ regions: [region('chr1', 1_000_000)] })
