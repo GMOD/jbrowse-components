@@ -1,5 +1,5 @@
 import { IntervalTree, dedupe, doesIntersect2 } from '@jbrowse/core/util'
-import { filterExpressionsOf } from '@jbrowse/core/util/jexlFilters'
+import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import {
   featureType,
   getSubfeatures,
@@ -8,6 +8,7 @@ import {
   isExon,
   isUTR,
   GENE_GLYPH_DEFAULTS,
+  GENE_LIKE_FIELD,
   mergeSpans,
   representativeIsoform,
 } from '@jbrowse/plugin-features'
@@ -15,6 +16,7 @@ import {
 import type { Span } from './layoutMultiWay.ts'
 import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 import type { Feature } from '@jbrowse/core/util'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { GlyphSpan, IsoformSettings } from '@jbrowse/plugin-features'
 
 // an NCBI-style GFF3's `region` row would otherwise paint the lane end to end
@@ -50,13 +52,14 @@ function featureDisplayOf(entry?: TrackConfigEntry) {
 }
 
 /**
- * The `jexl:` expressions of the gene track's own `filter`, which it admits
- * features by, so the lane drops what that track drops. Its `geneLike` test
- * stays the track's: the lane draws the genes alone whatever it says. Takes a
- * preprocessed entry.
+ * The gene track's own `filter`, which it admits features by, so the lane
+ * drops what that track drops. Its `geneLike` test stays the track's: the lane
+ * draws the genes alone whatever it says. Takes a preprocessed entry.
  */
-export function laneGeneFilter(entry?: TrackConfigEntry): string[] {
-  return filterExpressionsOf(featureDisplayOf(entry)?.filter)
+export function laneGeneFilter(entry?: TrackConfigEntry): FieldPredicate[] {
+  return predicatesOf(featureDisplayOf(entry)?.filter).filter(
+    p => p.field !== GENE_LIKE_FIELD,
+  )
 }
 
 /**

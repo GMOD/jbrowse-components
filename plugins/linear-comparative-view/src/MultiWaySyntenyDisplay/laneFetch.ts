@@ -7,6 +7,7 @@ import type { LaneGene } from './geneGlyph.ts'
 import type { FetchRegion } from './layoutMultiWay.ts'
 import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 import type { Feature } from '@jbrowse/core/util'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { IsoformSettings } from '@jbrowse/plugin-features'
 import type { LodTier } from '@jbrowse/synteny-core'
 
@@ -49,7 +50,7 @@ export interface LaneGenesFetchSpec extends LaneFetchSpec {
   adapterConfig: Record<string, unknown>
   regions: FetchRegion[]
   isoforms: IsoformSettings
-  filter: string[]
+  filter: FieldPredicate[]
 }
 
 /**

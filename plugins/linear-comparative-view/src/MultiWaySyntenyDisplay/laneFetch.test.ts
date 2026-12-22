@@ -138,7 +138,7 @@ describe('laneGenesFetchSpecsOf', () => {
   })
 
   test("a lane reads its gene track's filter, and a new filter refetches", () => {
-    const specsWith = (filter: string[]) =>
+    const specsWith = (filter: unknown[]) =>
       laneGenesFetchSpecsOf({
         windows,
         adapters: new Map([['a', adapter]]),
@@ -154,8 +154,17 @@ describe('laneGenesFetchSpecsOf', () => {
         ]),
       })[0]!
     const coding = ["jexl:get(feature,'gene_biotype')=='protein_coding'"]
-    expect(specsWith(coding).filter).toEqual(coding)
+    expect(specsWith(coding).filter).toEqual([
+      { field: coding[0], equal: true },
+    ])
     expect(specsWith(coding).key).not.toBe(specsWith([]).key)
+    const biotype = { field: 'gene_biotype', equal: 'protein_coding' }
+    expect(specsWith([biotype]).filter).toEqual([biotype])
+    expect(specsWith([biotype]).key).not.toBe(specsWith([]).key)
+    expect(specsWith(['geneLike', biotype]).filter).toEqual([biotype])
+    expect(
+      specsWith([{ field: 'geneLike', equal: false }, biotype]).filter,
+    ).toEqual([biotype])
   })
 })
 
