@@ -408,7 +408,10 @@ chosen values, and `title`, the caption beside the axis.
 
 A `link` draws a curve from `x` to `x2`. Over a BED of read pairs, each row
 running from the leftmost read to the far end of its insert, that is one arc per
-pair, stroked by its mapping quality.
+pair, stroked by its mapping quality. Pairs that map too far apart cluster at a
+deletion, so the track shows likely deletions with no variant caller.
+[`build_read_marks.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_read_marks.sh)
+writes this BED from a BAM or CRAM of yours.
 
 ```json addtrack config=https://jbrowse.org/demos/read_marks/config.json loc=chr20:32,925,000-32,955,000
 {
@@ -492,7 +495,9 @@ the bar plots that count.
 ### Insert size, one point per read pair
 
 `template_length` is how far apart a pair's two ends mapped. The filter keeps
-the leftmost mate, where it is positive, so each pair draws once.
+the leftmost mate, where it is positive, so each pair draws once, and `< 8000`
+drops the few pairs mapped far across the chromosome, which would stretch the
+axis until the rest lay flat.
 
 ```json addtrack config=https://jbrowse.org/demos/read_marks/config.json loc=chr20:32,934,000-32,945,000
 {

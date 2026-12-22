@@ -58,6 +58,8 @@ Save this page as `index.html`:
           trackId: 'ncbi_genes',
           name: 'NCBI RefSeq Genes',
           uri: 'https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz',
+          // leaves out the region records in the file, which draw as a long bar
+          displayDefaults: { filter: ['geneLike'] },
         },
       ]
 
@@ -116,7 +118,8 @@ Prep your own data files with the
 
 Each track is another entry in `tracks`, and `view.tracks` lists the ones that
 open. These three objects take the place of the smaller ones above and draw the
-page in the first figure:
+browser in the first figure, whose page has a paragraph of text on each side of
+it:
 
 ```js
 const assembly = {
@@ -137,7 +140,6 @@ const tracks = [
     name: 'NCBI RefSeq Genes',
     category: ['Genes'],
     uri: 'https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz',
-    // leaves out the region records in the file, which draw as a long bar
     displayDefaults: { filter: ['geneLike'] },
     textSearch: {
       adapter: {
@@ -217,4 +219,3 @@ function GenomeBrowser() {
 - [LGV storybook](https://jbrowse.org/storybook/lgv/)
 - [](/docs/jbrowse_anywidget)
 - [](/docs/jbrowser)
-- [](/docs/config_guides/tracks)

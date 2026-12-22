@@ -20,9 +20,9 @@ project.
 ## Prerequisites
 
 - A web browser, to follow along: the tracks read hosted files.
-- To merge files of your own: htslib (`bgzip`, `tabix`), and `node` for the
-  [JBrowse CLI](/docs/cli).
-- To convert a merge to bigBed, as the build scripts do: `bedToBigBed`.
+- To merge files of your own: `wget`, htslib (`bgzip`, `tabix`), and `node` for
+  the [JBrowse CLI](/docs/cli).
+- For the build scripts: also `curl`, `python3` and `bedToBigBed`.
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,node,jbrowse-cli,bedToBigBed -->
 
@@ -259,7 +259,7 @@ and two lines of embryonic stem cells over the _HOXA_ cluster:
 }
 ```
 
-The rows agree with what
+That is the figure at the top of the page. The rows agree with what
 [Rinn et al. 2007](https://doi.org/10.1016/j.cell.2007.05.022) mapped in
 fibroblasts from different parts of the body: lung cells keep _HOXA1_ to _HOXA7_
 active, foreskin cells _HOXA9_ to _HOXA13_, and stem cells neither.

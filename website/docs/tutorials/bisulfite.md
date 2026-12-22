@@ -282,8 +282,8 @@ short simple repeats in the window drop out and the LTR element stays.
 
 With **All cytosines** picked as the cytosine context, one pileup draws every
 context, and the per-context rows above it show which. That is the figure at the
-top of the page: the expressed gene has a few red marks, all in the CpG row, and
-the silenced transposon is red across all three.
+top of the page: the expressed gene is methylated in the CpG row only, and the
+silenced transposon in all three.
 
 <Video src="/media/epigenomics/bisulfite_contexts.mp4" caption="One WGBS pileup recolored CpG, then CHG, then CHH from the track menu." />
 

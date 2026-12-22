@@ -212,7 +212,7 @@ export default defineConfig({
     '/docs/tutorials/protein_variants_tp53/': `${BASE}/docs/tutorials/genomes_proteins/`,
     '/docs/tutorials/protein_variants_braf/': `${BASE}/docs/tutorials/genomes_proteins/`,
     '/docs/tutorials/protein_variants_kras/': `${BASE}/docs/user_guides/protein_views/#color-the-structure`,
-    '/docs/tutorials/protein_variants_btg2/': `${BASE}/docs/tutorials/protein_variants_dog_myelopathy/`,
+    '/docs/tutorials/protein_variants_btg2/': `${BASE}/docs/tutorials/protein_variants_dog_myelopathy/#check-whether-another-species-has-the-change`,
     '/docs/tutorials/alphagenome2_singlecell/': `${BASE}/docs/tutorials/alphagenome/#load-predictions-from-the-api`,
     '/docs/tutorials/alu_age/': `${BASE}/docs/config_guides/mark_display_examples/`,
     '/docs/tutorials/read_marks/': `${BASE}/docs/config_guides/mark_display_examples/#plots-over-reads`,

@@ -23,7 +23,7 @@ individual HG002, then separate the two copies.
   model, such as `sup,5mCG_5hmCG`
 - [modkit](https://github.com/nanoporetech/modkit/releases) 0.6 or later, Oxford
   Nanopore's single-binary tool for tallying per-read calls into per-CpG
-  methylation fractions, for the aggregate section only
+  methylation fractions, for the aggregate and two-sample sections
 - [WhatsHap](https://whatshap.readthedocs.io/), to haplotag reads of your own
   that have no `HP` tag
 
@@ -50,11 +50,11 @@ shows.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                                                                                                                                         | File                                                                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The HP1 bedMethyl (per-CpG methylation fractions) from the `wf-human-variation` sup run on HG002, restricted to `m` (5mC) rows and cut to the SNRPN locus, and to chr15:22,000,000-27,000,000 for the last section | [SAMPLE.wf_mods.1.bedmethyl.gz](https://ont-open-data.s3.amazonaws.com/giab_2025.01/analysis/wf-human-variation/sup/HG002/PAW70337/output/SAMPLE.wf_mods.1.bedmethyl.gz) |
-| The HP2 bedMethyl from that same run                                                                                                                                                                               | [SAMPLE.wf_mods.2.bedmethyl.gz](https://ont-open-data.s3.amazonaws.com/giab_2025.01/analysis/wf-human-variation/sup/HG002/PAW70337/output/SAMPLE.wf_mods.2.bedmethyl.gz) |
-| The reads, from the HG002 sup basecalls, sliced to the same locus and haplotagged with `whatshap haplotag` against the phased SNP calls from that same `wf-human-variation` run                                    | [PAO83395.pass.cram](https://ont-open-data.s3.amazonaws.com/giab_2023.05/analysis/hg002/sup/PAO83395.pass.cram)                                                          |
+| What it is                                                                                                                                                                                                              | File                                                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The HP1 bedMethyl (per-CpG methylation fractions) from the `wf-human-variation` sup run on HG002, restricted to `m` (5mC) rows and cut to the SNRPN locus, and to chr15:22,000,000-27,000,000 for the smoothing section | [SAMPLE.wf_mods.1.bedmethyl.gz](https://ont-open-data.s3.amazonaws.com/giab_2025.01/analysis/wf-human-variation/sup/HG002/PAW70337/output/SAMPLE.wf_mods.1.bedmethyl.gz) |
+| The HP2 bedMethyl from that same run                                                                                                                                                                                    | [SAMPLE.wf_mods.2.bedmethyl.gz](https://ont-open-data.s3.amazonaws.com/giab_2025.01/analysis/wf-human-variation/sup/HG002/PAW70337/output/SAMPLE.wf_mods.2.bedmethyl.gz) |
+| The reads, from the HG002 sup basecalls, sliced to the same locus and haplotagged with `whatshap haplotag` against the phased SNP calls from that same `wf-human-variation` run                                         | [PAO83395.pass.cram](https://ont-open-data.s3.amazonaws.com/giab_2023.05/analysis/hg002/sup/PAO83395.pass.cram)                                                          |
 
 </details>
 
@@ -110,7 +110,7 @@ The figures also show UCSC's CpG islands and the NCBI RefSeq genes:
 ## Color each read by its methylation calls
 
 Every view below is at `chr15:24,948,000-24,962,000`, the _SNRPN_ imprinting
-center, until the last section widens it. Load the modBAM as an alignments
+center, until the smoothing section widens it. Load the modBAM as an alignments
 track. For your own reads, swap `uri` for a sorted modBAM or CRAM with the
 `.bai` or `.crai` beside it, aligned to the same assembly:
 
@@ -367,10 +367,11 @@ _SNRPN_ promoter and the stretch of _SNHG14_ downstream of it:
 
 ## Compare the methylation of two samples
 
-The same per-CpG files answer the more common question, which regions differ
-between two samples, such as a tumor and normal tissue. `modkit dmr pair` takes
-one bedMethyl file per sample and a BED of regions to test, such as CpG islands
-or promoters:
+Per-CpG files also answer the more common question, which regions differ between
+two samples, such as a tumor and normal tissue. `modkit dmr pair` takes one
+bedMethyl file per sample and a BED of regions to test, such as CpG islands or
+promoters. Give it the files `modkit pileup` wrote, unedited: it rejects ones
+cut to the 5mC rows, as the hosted slices on this page are.
 
 ```bash
 # -a and -b: each sample's bedMethyl, bgzipped with its .tbi beside it; repeat
@@ -382,9 +383,16 @@ modkit dmr pair -a normal.bedmethyl.gz -b tumor.bedmethyl.gz \
 ```
 
 The output is a BED with one row per region, and column 5 is its score, higher
-where the two samples differ more. Add `dmr.bed` with **File → Open track...**
-above the two samples' bedMethyl rows, loaded like the two haplotypes above, and
-go to the highest-scoring regions to see the values behind each one.
+where the two samples differ more. List the top regions:
+
+```bash
+sort -k5,5gr dmr.bed | head
+```
+
+Add `dmr.bed` with **File → Open track...** above the two samples' bedMethyl
+rows, loaded like the two haplotypes above. Its boxes all draw alike, so type a
+region from the top of the list into the location box to see the values behind
+its score.
 
 ## See also
 
