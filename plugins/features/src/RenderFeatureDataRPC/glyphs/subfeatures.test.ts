@@ -411,6 +411,50 @@ describe('layoutSubfeatures layout', () => {
       ).toEqual(['mRNA', 'mRNA'])
     })
 
+    it('draws a transcript with no rows of its own beside stacked proteins', () => {
+      const cds = (name: string, start: number, end: number) =>
+        mockFeature({ type: 'CDS', name, start, end })
+      const gene = mockFeature({
+        type: 'gene',
+        name: 'TestGene',
+        start: 100,
+        end: 900,
+        subfeatures: [
+          mockFeature({
+            type: 'CDS',
+            name: 'p1',
+            start: 100,
+            end: 600,
+            subfeatures: [cds('p1a', 100, 200), cds('p1b', 400, 600)],
+          }),
+          mockFeature({
+            type: 'CDS',
+            name: 'p2',
+            start: 100,
+            end: 900,
+            subfeatures: [cds('p2a', 100, 200), cds('p2b', 700, 900)],
+          }),
+          mockFeature({ type: 'mRNA', name: 'bare', start: 100, end: 900 }),
+          mockFeature({
+            type: 'mRNA',
+            name: 'whole',
+            start: 100,
+            end: 600,
+            subfeatures: [cds('w', 100, 600)],
+          }),
+        ],
+      })
+      const drawn = (transcriptMode: 'all' | 'representative') =>
+        layoutSubfeatures({
+          feature: gene,
+          config: mockDisplayConfig({ transcriptMode }),
+        })
+          .children.map(c => c.feature.get('name'))
+          .sort()
+      expect(drawn('all')).toEqual(['bare', 'p1', 'p2', 'whole'])
+      expect(drawn('representative')).toEqual(['p1', 'p2', 'whole'])
+    })
+
     // The gene ships one child and still counts them all, so the badge reads the
     // same way from either source.
     it('counts every isoform under representative too', () => {

@@ -176,13 +176,15 @@ function buildIsoformStack({
 
 // the parts `getSubparts` draws of a gene on one row, or every intron and signal
 // beside the proteins would take a row
-function stackedChildren(gene: Feature) {
+function stackedChildren(gene: Feature, config: IsoformSettings) {
   const subs = getSubfeatures(gene)
-  return stacksProteins(gene)
-    ? subs.filter(
-        sub => isCDS(sub) || isUTR(sub) || getSubfeatures(sub).length > 0,
-      )
-    : [...subs]
+  if (!stacksProteins(gene)) {
+    return [...subs]
+  }
+  const transcriptTypes = transcriptTypeSet(config)
+  return subs.filter(
+    sub => isCDS(sub) || isUTR(sub) || isIsoform(sub, transcriptTypes),
+  )
 }
 
 export function layoutSubfeatures(args: LayoutArgs): FeatureLayout {
@@ -193,7 +195,7 @@ export function layoutSubfeatures(args: LayoutArgs): FeatureLayout {
   // whatever height its own glyph resolved.
   const heightPx = args.config.featureHeight
 
-  let subfeatures = stackedChildren(feature)
+  let subfeatures = stackedChildren(feature, config)
 
   const scores = scoreIsoforms(subfeatures, config)
 
