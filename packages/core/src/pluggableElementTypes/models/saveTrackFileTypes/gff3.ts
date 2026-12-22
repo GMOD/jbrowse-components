@@ -148,10 +148,13 @@ export function formatMultiLevelFeat({
     (subfeatures?.length ? feature.id() : undefined)
 
   // a feature written over several lines arrives over a child per line, each of
-  // its own type and ID, and those lines are all the file had of it
+  // its own type and ID, and those lines are all the file had of it. A CDS holds
+  // no other CDS, whatever IDs its lines have
+  const type = feature.get('type')
   const isLine = (sub: Feature) =>
-    sub.get('type') === feature.get('type') &&
-    sub.get('id') === feature.get('id')
+    !!type &&
+    sub.get('type') === type &&
+    (type.toLowerCase() === 'cds' || sub.get('id') === feature.get('id'))
 
   // fill in CDS phase when missing; feature.get('phase') still wins per-feature
   const childPhases = subfeatures?.some(

@@ -597,4 +597,39 @@ describe('a feature over several lines, which a reader gives a child per line', 
       'repeat_region 101 200 Parent=outer',
     ])
   })
+
+  it('writes the lines of a CDS that have an ID each beside one another', () => {
+    const f = createFeature({
+      id: 'g',
+      ...line('gene', 0, 900),
+      refName: 'c',
+      subfeatures: [
+        line('CDS', 0, 900, {
+          id: 'c1',
+          subfeatures: [
+            line('CDS', 0, 400, { id: 'c1' }),
+            line('CDS', 500, 900, { id: 'c2' }),
+          ],
+        }),
+      ],
+    })
+    expect(columns([f])).toEqual([
+      'gene 1 900 ID=g',
+      'CDS 1 400 ID=c1;Parent=g',
+      'CDS 501 900 ID=c2;Parent=g',
+    ])
+  })
+
+  it('keeps the line of a feature that has no type', () => {
+    const f = new SimpleFeature({
+      id: 'x',
+      data: {
+        refName: 'c',
+        start: 0,
+        end: 900,
+        subfeatures: [{ uniqueId: 'y', start: 0, end: 400 }],
+      },
+    })
+    expect(columns([f])).toEqual(['. 1 900 ID=x', '. 1 400 Parent=x'])
+  })
 })
