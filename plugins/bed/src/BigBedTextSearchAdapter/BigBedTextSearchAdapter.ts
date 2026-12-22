@@ -5,8 +5,7 @@ import { BaseAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { decompressedBytesBudget } from '@jbrowse/core/util/cacheBudgets'
 import { openLocation } from '@jbrowse/core/util/io'
-
-import { overlappingRuns } from '../overlappingRuns.ts'
+import { overlappingRuns } from '@jbrowse/core/util/range'
 
 import type { BigBedTextSearchAdapterConfig } from './configSchema.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'

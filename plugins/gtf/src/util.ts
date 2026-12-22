@@ -1,4 +1,4 @@
-import { doesIntersect2 } from '@jbrowse/core/util'
+import { doesIntersect2, overlappingRuns } from '@jbrowse/core/util/range'
 
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 
@@ -420,33 +420,28 @@ function nonEmptyString(value: unknown) {
 }
 
 /**
- * GTF has no spanning gene line, so a gene is synthesized by grouping related
- * transcript features and spanning them. An explicit `gene` line is held aside
- * rather than aggregated — the parser hangs exons off the transcript, so a gene
- * line is childless and the synthesized parent supersedes it — and emitted only
- * if no synthesized gene claimed its `gene_id`, which is what keeps a file of
- * nothing but `gene` rows from rendering as an empty track. A gene line with no
- * `gene_id` at all (AUGUSTUS writes a bare `g1` in column 9, which parses to no
- * attributes) has no key to be superseded by, and is dropped.
+ * Build the genes a GTF leaves implicit, by grouping transcripts and spanning
+ * them. The parser hangs exons off the transcript, so an explicit `gene` line
+ * arrives childless; it joins its group, where it holds its transcripts together
+ * and gives the gene its attributes. A gene line that names no gene (AUGUSTUS
+ * writes a bare `g1` in column 9, which parses to no attributes) is dropped.
  *
- * Grouping is keyed by `gene_id` where a transcript carries one, falling back to
- * the aggregate value; `aggregateField` supplies the gene's display `name`. The
- * two are separate because neither alone works:
+ * Grouping is keyed by `gene_id`, falling back to the aggregate value, which
+ * also supplies the gene's display `name`. The two are separate because neither
+ * alone works:
  *
  * - `gene_name` (the default aggregate field, and the only one suitable as a
  *   label) is not unique within a reference sequence. A GENCODE chromosome holds
- *   hundreds of separate genes named `U6`, `Y_RNA` or `5S_rRNA`, and keying on
- *   the name alone fused all of them into one feature spanning the whole
- *   chromosome. `gene_id` is unique per gene by the GTF spec, so it splits those
- *   back apart while still merging the transcripts that really do share a gene.
- * - Plenty of GTFs carry `gene_id` and no `gene_name` at all — UCSC's
- *   `genePredToGtf` emits `gene_id "TP53"; transcript_id "NM_000546";` and
- *   nothing else, and AUGUSTUS is the same shape. Keying only on the aggregate
- *   value left those with no gene model whatsoever: every transcript passed
- *   through bare. Keying on `gene_id` gives them genes, named by the `gene_id`
- *   when there's no better label.
+ *   hundreds of separate genes named `U6`, `Y_RNA` or `5S_rRNA`.
+ * - Plenty of GTFs carry `gene_id` and no `gene_name` at all, UCSC's
+ *   `genePredToGtf` and AUGUSTUS among them. Those genes are named by their
+ *   `gene_id`.
  *
- * A feature with neither key still passes through unchanged.
+ * `gene_id` is not always unique either: UCSC's refGene gives every copy of
+ * RNU1-1 the one id, 130 Mb apart on chr1. So a group splits into the runs that
+ * overlap (`overlappingRuns`), each its own gene.
+ *
+ * A feature with neither key passes through unchanged.
  */
 export function aggregateGtfFeatures({
   feats,
@@ -462,94 +457,52 @@ export function aggregateGtfFeatures({
   regionEnd: number
 }): SimpleFeatureSerialized[] {
   const out: SimpleFeatureSerialized[] = []
-  const parentAggregation = new Map<
-    string,
-    { name: string | undefined; subfeatures: SimpleFeatureSerialized[] }
-  >()
-  const explicitGenes = new Map<string, SimpleFeatureSerialized>()
+  const groups = new Map<string, SimpleFeatureSerialized[]>()
   for (const feat of feats) {
-    const geneId = nonEmptyString(feat.gene_id)
-    if (feat.type === 'gene') {
-      if (geneId !== undefined) {
-        explicitGenes.set(geneId, feat)
-      }
-      continue
-    }
-    const name = nonEmptyString(feat[aggregateField])
-    const key = geneId ?? name
+    const key =
+      nonEmptyString(feat.gene_id) ?? nonEmptyString(feat[aggregateField])
     if (key !== undefined) {
-      let group = parentAggregation.get(key)
+      const group = groups.get(key)
       if (group) {
-        // a transcript that carries the aggregate value names the gene even
-        // when the first one grouped under this key didn't
-        group.name ??= name
+        group.push(feat)
       } else {
-        group = { name, subfeatures: [] }
-        parentAggregation.set(key, group)
+        groups.set(key, [feat])
       }
-      group.subfeatures.push(feat)
     } else if (
+      feat.type !== 'gene' &&
       // a childless transcript with nothing to group on is a stray container
-      // line rather than a feature — AUGUSTUS's bare `transcript` line, whose
-      // real model arrives as the exon/CDS lines below it. One carrying a
-      // gene_id is a real transcript and was aggregated above; dropping those
-      // too made a transcript-only GTF render nothing at all
+      // line rather than a feature: AUGUSTUS's bare `transcript` line, whose
+      // real model arrives as the exon/CDS lines below it
       (feat.type !== 'transcript' || feat.subfeatures?.length) &&
+      // a redispatch's expanded fetch reads features outside the query
       doesIntersect2(feat.start, feat.end, regionStart, regionEnd)
     ) {
-      // passthrough features (neither a gene_id nor an aggregate value) must
-      // be clipped to the original query too, else a redispatch's expanded
-      // fetch leaks features outside the view (aggregated genes are already
-      // intersection-checked)
       out.push(feat)
     }
   }
 
-  for (const [geneId, feat] of explicitGenes) {
-    if (
-      !parentAggregation.has(geneId) &&
-      doesIntersect2(feat.start, feat.end, regionStart, regionEnd)
-    ) {
-      // labeled the way a synthesized gene is: featureData names a feature from
-      // its transcript_id, which a gene line hasn't got
-      out.push({
-        ...feat,
-        name:
-          nonEmptyString(feat.name) ??
-          nonEmptyString(feat[aggregateField]) ??
-          geneId,
-      })
-    }
-  }
-
-  for (const [key, { name, subfeatures }] of parentAggregation) {
-    let start = Number.POSITIVE_INFINITY
-    let end = Number.NEGATIVE_INFINITY
-    for (const f of subfeatures) {
-      if (f.start < start) {
-        start = f.start
+  for (const [key, group] of groups) {
+    for (const [i, { start, end, items }] of overlappingRuns(group).entries()) {
+      if (doesIntersect2(start, end, regionStart, regionEnd)) {
+        const geneLine = items.find(f => f.type === 'gene')
+        const subfeatures = items.filter(f => f.type !== 'gene')
+        const name = items
+          .map(f => nonEmptyString(f[aggregateField]))
+          .find(n => n !== undefined)
+        out.push({
+          ...geneLine,
+          type: 'gene',
+          ...(subfeatures.length > 0 ? { subfeatures } : {}),
+          strand: (geneLine ?? items[0]!).strand,
+          name: name ?? nonEmptyString(geneLine?.name) ?? key,
+          start,
+          end,
+          refName,
+          // off the key rather than a transcript, since the first transcript
+          // shifts with whatever the fetch window pulled in
+          uniqueId: `${refName}-gene-${key}${i > 0 ? `-${start}` : ''}`,
+        })
       }
-      if (f.end > end) {
-        end = f.end
-      }
-    }
-    if (doesIntersect2(start, end, regionStart, regionEnd)) {
-      out.push({
-        type: 'gene',
-        subfeatures,
-        strand: subfeatures[0]!.strand,
-        // falls back to the grouping key, so a gene_id-only file (UCSC,
-        // AUGUSTUS) still gets a labeled gene rather than an unnamed one
-        name: name ?? key,
-        start,
-        end,
-        refName,
-        // stable across fetch windows: the same gene keeps one id while panning,
-        // unlike a subfeature-derived id where the "first" transcript (and thus
-        // the id) shifts with whatever the current window happened to pull in.
-        // the grouping key is unique within a ref, so refName+key is unique
-        uniqueId: `${refName}-gene-${key}`,
-      })
     }
   }
   return out

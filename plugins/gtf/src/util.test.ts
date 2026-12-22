@@ -131,7 +131,7 @@ test('keeps distinct genes that share a gene_name apart', () => {
 test('still merges the transcripts that really do share a gene', () => {
   const gtf = [
     'chr1\ttest\texon\t100\t200\t.\t+\t.\tgene_id "G1"; transcript_id "t1"; gene_name "ABC";',
-    'chr1\ttest\texon\t300\t400\t.\t+\t.\tgene_id "G1"; transcript_id "t2"; gene_name "ABC";',
+    'chr1\ttest\texon\t150\t400\t.\t+\t.\tgene_id "G1"; transcript_id "t2"; gene_name "ABC";',
   ].join('\n')
   const out = aggregateGtfFeatures({
     feats: parseGtfToFeatures(
@@ -154,7 +154,7 @@ test('builds a gene from a file with gene_id but no gene_name', () => {
   // left these with no gene model at all — every transcript passed through bare
   const gtf = [
     'chr17\thg19_refGene\texon\t100\t200\t.\t-\t.\tgene_id "TP53"; transcript_id "NM_000546";',
-    'chr17\thg19_refGene\texon\t300\t400\t.\t-\t.\tgene_id "TP53"; transcript_id "NM_001126112";',
+    'chr17\thg19_refGene\texon\t150\t400\t.\t-\t.\tgene_id "TP53"; transcript_id "NM_001126112";',
   ].join('\n')
   const out = aggregateGtfFeatures({
     feats: parseGtfToFeatures(
@@ -177,7 +177,7 @@ test('builds a gene from a file with gene_id but no gene_name', () => {
 test('a transcript carrying the aggregate value names a gene the first left unnamed', () => {
   const gtf = [
     'chr1\ttest\texon\t100\t200\t.\t+\t.\tgene_id "G1"; transcript_id "t1";',
-    'chr1\ttest\texon\t300\t400\t.\t+\t.\tgene_id "G1"; transcript_id "t2"; gene_name "ABC";',
+    'chr1\ttest\texon\t150\t400\t.\t+\t.\tgene_id "G1"; transcript_id "t2"; gene_name "ABC";',
   ].join('\n')
   const out = aggregateGtfFeatures({
     feats: parseGtfToFeatures(
@@ -413,7 +413,7 @@ test('a childless transcript with a gene_id still builds a gene', () => {
   // transcript was childless, and childless transcripts were dropped wholesale
   const gtf = [
     'chr1\ttest\ttranscript\t100\t200\t.\t+\t.\tgene_id "G1"; transcript_id "t1"; gene_name "ABC";',
-    'chr1\ttest\ttranscript\t300\t400\t.\t+\t.\tgene_id "G1"; transcript_id "t2"; gene_name "ABC";',
+    'chr1\ttest\ttranscript\t150\t400\t.\t+\t.\tgene_id "G1"; transcript_id "t2"; gene_name "ABC";',
   ].join('\n')
   const out = aggregateGtfFeatures({
     feats: parseGtfToFeatures(
@@ -453,4 +453,52 @@ test('still drops a bare transcript line that has nothing to group on', () => {
   expect(out).toHaveLength(1)
   expect(out[0]!.name).toBe('g1')
   expect(out[0]!.subfeatures).toHaveLength(1)
+})
+
+function genes(lines: string[]) {
+  return aggregateGtfFeatures({
+    feats: parseGtfToFeatures(
+      lines.map(line => ({ line })),
+      (_r, i) => `id-${i}`,
+    ),
+    aggregateField: 'gene_name',
+    refName: 'chr1',
+    regionStart: 0,
+    regionEnd: Number.MAX_SAFE_INTEGER,
+  })
+}
+
+test('copies of one gene_id at separate loci are separate genes', () => {
+  // UCSC's hg38.refGene.gtf writes every copy of RNU1-1 this way, up to 130 Mb
+  // apart
+  const out = genes([
+    'chr1\trefGene\texon\t100\t200\t.\t-\t.\tgene_id "RNU1-1"; transcript_id "NR_004430";',
+    'chr1\trefGene\texon\t150\t260\t.\t-\t.\tgene_id "RNU1-1"; transcript_id "NR_004431";',
+    'chr1\trefGene\texon\t9000\t9100\t.\t+\t.\tgene_id "RNU1-1"; transcript_id "NR_004430_dup1";',
+  ])
+  expect(
+    out.map(f => [f.name, f.start, f.end, f.strand, f.subfeatures?.length]),
+  ).toEqual([
+    ['RNU1-1', 99, 260, -1, 2],
+    ['RNU1-1', 8999, 9100, 1, 1],
+  ])
+  expect(new Set(out.map(f => f.uniqueId)).size).toBe(2)
+})
+
+test('a gene takes the attributes of its gene line', () => {
+  const [gene, ...rest] = genes([
+    'chr1\tHAVANA\tgene\t100\t400\t.\t+\t.\tgene_id "G1"; gene_type "lncRNA"; gene_name "ABC";',
+    'chr1\tHAVANA\ttranscript\t100\t200\t.\t+\t.\tgene_id "G1"; transcript_id "t1"; gene_name "ABC";',
+    'chr1\tHAVANA\ttranscript\t300\t400\t.\t+\t.\tgene_id "G1"; transcript_id "t2"; gene_name "ABC";',
+  ])
+  expect(rest).toEqual([])
+  expect(gene).toMatchObject({
+    name: 'ABC',
+    gene_id: 'G1',
+    gene_type: 'lncRNA',
+    source: 'HAVANA',
+    start: 99,
+    end: 400,
+  })
+  expect(gene!.subfeatures).toHaveLength(2)
 })

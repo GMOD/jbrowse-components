@@ -4,8 +4,15 @@ exports[`GtfAdapter on a GENCODE excerpt aggregates a gene from its transcript a
 [
   {
     "end": 7590868,
+    "gene_id": "ENSG00000141510.11",
+    "gene_name": "TP53",
+    "gene_type": "protein_coding",
+    "level": "2",
     "name": "TP53",
+    "phase": undefined,
     "refName": "chr17",
+    "score": undefined,
+    "source": "HAVANA",
     "start": 7571719,
     "strand": -1,
     "subfeatures": [

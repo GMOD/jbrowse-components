@@ -12,10 +12,10 @@ import {
 } from '@jbrowse/core/util'
 import { decompressedBytesBudget } from '@jbrowse/core/util/cacheBudgets'
 import { openLocation } from '@jbrowse/core/util/io'
+import { overlappingRuns } from '@jbrowse/core/util/range'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { firstValueFrom, toArray } from 'rxjs'
 
-import { overlappingRuns } from '../overlappingRuns.ts'
 import { featureData } from '../util.ts'
 
 import type { FeatureData } from '../util.ts'

@@ -149,9 +149,12 @@ prefer the tabix or BigBed forms past small files.
 
 ### GTF gene models
 
-GTF has no spanning gene line, so the GTF adapters build the gene model
-themselves: lines sharing a `transcript_id` group under a transcript, and
-transcripts sharing a `gene_id` under a gene.
+A GTF's lines do not name their parents, so the GTF adapters build the gene
+model themselves: lines sharing a `transcript_id` group under a transcript, and
+overlapping transcripts sharing a `gene_id` under a gene. A `gene` line keeps
+its transcripts together whether or not they overlap, and gives the gene its
+attributes. Without one, copies of a `gene_id` at separate loci, as in UCSC's
+refGene, draw as separate genes.
 [`aggregateField`](/docs/config/gtftabixadapter/#slot-aggregatefield) names the
 attribute that labels the gene, and `jbrowse sort-gff` sorts a GTF for tabix too
 ([quickstart](/docs/quickstart_web#gff3-and-gtf)).
