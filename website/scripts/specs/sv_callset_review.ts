@@ -92,6 +92,6 @@ export const svCallsetReviewSpecs: ScreenshotSpec[] = [
       ],
     }),
     readyTimeout: 240000,
-    viewportHeight: 860,
+    viewportHeight: 892,
   },
 ]

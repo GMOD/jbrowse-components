@@ -225,7 +225,7 @@ export const qcSpecs: ScreenshotSpec[] = [
       ],
     }),
     hideSelectors: HIDE_ISOFORM_CHIP,
-    viewportHeight: 910,
+    viewportHeight: 1000,
     annotations: [
       {
         type: 'text',
