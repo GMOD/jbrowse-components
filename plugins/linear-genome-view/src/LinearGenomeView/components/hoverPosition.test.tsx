@@ -54,20 +54,16 @@ function hoveredCoord(session: { hovered: unknown }) {
     .coord
 }
 
-// the drawer changing sides moves the view without resizing it, so no
-// ResizeObserver callback reports the new edge
+// the drawer changing sides moves the view without resizing it
 test('a view moved without a resize hovers the base under the pointer', async () => {
   const { session, model, box } = await renderView()
   const rect = jest.spyOn(box, 'getBoundingClientRect')
 
   rect.mockReturnValue({ left: 0 } as DOMRect)
-  fireEvent.mouseEnter(box)
   fireEvent.mouseMove(box, { clientX: 500 })
   expect(hoveredCoord(session)).toBe(model.pxToBp(500).coord)
-  fireEvent.mouseLeave(box)
 
   rect.mockReturnValue({ left: 384 } as DOMRect)
-  fireEvent.mouseEnter(box)
   fireEvent.mouseMove(box, { clientX: 500 })
   expect(hoveredCoord(session)).toBe(model.pxToBp(116).coord)
 })

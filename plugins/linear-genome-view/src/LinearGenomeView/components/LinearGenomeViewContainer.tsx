@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 
 import { VIEW_HEADER_HEIGHT } from '@jbrowse/core/ui'
 import { getSession } from '@jbrowse/core/util'
@@ -63,28 +63,9 @@ const LinearGenomeViewContainer = observer(function LinearGenomeViewContainer({
   const { classes } = useStyles()
   const session = getSession(model)
   const ref = useRef<HTMLDivElement>(null)
-  // cached to avoid a reflow per mousemove; refreshed on resize and pointer enter
-  const rectLeftRef = useRef(0)
   // the wheel binds to the tracks only, leaving the header to scroll the page
   const tracksRef = useRef<HTMLDivElement>(null)
   useWheelZoom(tracksRef, model)
-  useEffect(() => {
-    const curr = ref.current
-    if (!curr) {
-      return
-    }
-    rectLeftRef.current = curr.getBoundingClientRect().left
-    const observer =
-      'ResizeObserver' in window
-        ? new ResizeObserver(() => {
-            rectLeftRef.current = curr.getBoundingClientRect().left
-          })
-        : undefined
-    observer?.observe(curr)
-    return () => {
-      observer?.disconnect()
-    }
-  }, [])
   useFocusOnInteraction(ref, () => {
     session.setFocusedViewId?.(model.id)
   })
@@ -95,15 +76,12 @@ const LinearGenomeViewContainer = observer(function LinearGenomeViewContainer({
         data-testid={`linear-genome-view-${model.id}`}
         className={classes.rel}
         ref={ref}
-        onMouseEnter={event => {
-          rectLeftRef.current = event.currentTarget.getBoundingClientRect().left
-        }}
         onMouseLeave={() => {
           session.setHovered(undefined)
         }}
         onMouseMove={event => {
-          const leftPx = event.clientX - rectLeftRef.current
-          const hoverPosition = model.pxToBp(leftPx)
+          const { left } = event.currentTarget.getBoundingClientRect()
+          const hoverPosition = model.pxToBp(event.clientX - left)
           const hoverFeature = tracks
             .flatMap((t): LinearDisplayModel[] => t.displays)
             .map(d => d.hoveredFeature)
