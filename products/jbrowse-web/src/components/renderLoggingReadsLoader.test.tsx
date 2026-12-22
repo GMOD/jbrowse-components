@@ -26,17 +26,6 @@ function makeLoader() {
   return SessionLoader.create({
     initialTimestamp: 1,
     configSnapshot: {},
-    // hubURL is the model's only array property, and a preset sessionSource
-    // means loadSessionByType never consults isHubSession — so nothing reads it
-    // and its child node stays UNINITIALIZED, which is what turns the read
-    // below from a warning into a throw.
-    //
-    // Empty, because that is what the app itself always produces and so this
-    // is not a hub-only bug: readHubUrlParam returns [] for an absent &hubURL=,
-    // createSessionLoaderFromUrl passes that unconditionally, and
-    // reloadSessionLoader spreads it into every replacement. An empty array
-    // node is an uninitialized child like any other.
-    hubURL: [],
     sessionSource: { type: 'snapshot', snapshot: { id: 'a', name: 'a' } },
   })
 }
@@ -55,11 +44,7 @@ function makeLoader() {
 //   logComponentRender        (react-dom-client.development.js:4129)
 //   commitPassiveMountOnFiber (react-dom-client.development.js:15468)
 //
-// One liveliness warning per attribute. On an array-typed attribute whose child
-// node is still UNINITIALIZED it is not a warning at all but a throw, because
-// createObservableInstance asserts the node is INITIALIZING and a dead one is
-// not: "the creation of the observable instance must be done on the
-// initializing phase".
+// One liveliness warning per attribute.
 test('React dev render-logging does not read a destroyed loader', async () => {
   const loader = makeLoader()
   let current: SessionLoaderModel = loader

@@ -2,7 +2,7 @@
 // tab on a ```json session fence.
 //
 // `&session=json-` is the URL form that carries a session SNAPSHOT — jbrowse-web
-// parses it as `{ session }` and hands it to loadImportedSession, the same path
+// parses it as `{ session }` and hands it to loadBoot, the same path
 // a config's defaultSession takes, so a block written for one opens under the
 // other unchanged. `spec-`, which the figure specs use, wraps the same view
 // objects in a spec the launchers consume instead.

@@ -1,4 +1,3 @@
-import { buildLgvInit as buildSharedLgvInit } from '@jbrowse/app-core'
 import PluginLoader from '@jbrowse/core/PluginLoader'
 import { dropVendoredPlugins } from '@jbrowse/core/pluginDefinitions'
 import { isObject, resolveStorePluginRefs } from '@jbrowse/core/util'
@@ -13,7 +12,6 @@ import { addRelativeUris } from './util.ts'
 
 import type { Snap } from './types.ts'
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
-import type { InitState } from '@jbrowse/plugin-linear-genome-view'
 
 /**
  * Loads the plugin definitions a config or session named, returning the ones
@@ -161,20 +159,4 @@ function isConfigSnap(
     isObject(value) &&
     (value.plugins === undefined || Array.isArray(value.plugins))
   )
-}
-
-// The loc/tracks/assembly/... shorthand normalizer, which now lives in app-core
-// next to parseSessionSpecUrl: Desktop resolves the same links, and a second
-// implementation of the comma/space splitting is the thing that would let the
-// two disagree about what one URL means.
-//
-// Wrapped rather than re-exported so this stays annotated with the real
-// InitState. app-core cannot import that type (it does not depend on the LGV
-// plugin) and restates the shape structurally, so this line is where the two are
-// checked against each other — if the restatement ever stops being assignable,
-// it fails here rather than somewhere downstream.
-export function buildLgvInit(
-  args: Parameters<typeof buildSharedLgvInit>[0],
-): Partial<InitState> {
-  return buildSharedLgvInit(args)
 }

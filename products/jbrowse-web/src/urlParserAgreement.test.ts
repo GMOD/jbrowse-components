@@ -1,30 +1,8 @@
-// Two parsers read a JBrowse Web URL, and they are supposed to read it the same
-// way.
-//
-// - jbrowse-web's own SessionLoader, off its address bar.
-// - app-core's parseSessionSpecUrl, for anything ELSE holding such a URL:
-//   Desktop's "Open JBrowse Web link...", the jbrowse:// protocol handler.
-//
-// parseSessionSpecUrl's header says that is its whole reason to exist — "so
-// anything else holding such a URL resolves it identically instead of
-// reimplementing the query format". Nothing checked it, and they had already
-// drifted: the hub branch carried `&sessionTracks=` through in app-core and
-// dropped it in web, so one link opened with an extra track in Desktop and
-// without it, silently, in the browser.
-//
-// This pins the agreement on the three link forms both claim, and pins the
-// disagreements that are deliberate — a parser that starts handling one of
-// those should have to come here and say so.
-//
-// What it does NOT prove, so that nobody reads a green run as more than it is:
-// the two share `buildLgvInit`, `readHubUrlParam`, `readNavParam`,
-// `readTracklistParam` and `hubLinkSpec`, so a shorthand field's decoding and a
-// hub link's spec are one implementation each and cannot drift. What can, and
-// what these cases exercise, is everything around that — which branch wins
-// when a link carries several things at once, and which params each side
-// bothers to read. The `&sessionTracks=` bug was the second of those, and
-// re-introducing it fails the hub-with-sessionTracks case; re-ordering the hub
-// and shorthand branches fails fourteen of these.
+// jbrowse-web's loader and app-core's parseSessionSpecUrl, which Desktop opens a
+// pasted link with, both read a link through readLinkSession. These hold the two
+// to one answer from the address bar and the absolute url on, config and session
+// name included, and hold parseSessionSpecUrl to refusing what only a browser
+// can open.
 
 import { parseSessionSpecUrl, type ParsedSessionSpec } from '@jbrowse/app-core'
 
@@ -219,11 +197,11 @@ describe('the disagreements are deliberate', () => {
   // ...and jbrowse-web does handle it, by navigating the config's own
   // defaultSession. The asymmetry is the point: app-core builds a spec, and a
   // spec replaces the session rather than navigating one the config supplied.
-  test('jbrowse-web handles &extendSession=true as a default session', async () => {
+  test('jbrowse-web handles &extendSession=true by extending the default session', async () => {
     setUrl('/?assembly=volvox&loc=ctgA:1-100&extendSession=true')
     const loader = createSessionLoaderFromUrl(0)
     await loader.loadSessionByType()
-    expect(loader.sessionSource?.type).toBe('default')
+    expect(loader.sessionSource?.type).toBe('extend')
   })
 
   test.each(['/?config=test_data/volvox/config.json', '/?loc=', '/?assembly='])(
@@ -279,6 +257,10 @@ describe('a malformed link', () => {
       '/?session=spec-{"sessionConnections":[{"connectionId":"c"}]}',
     ],
     ['a spec that is not JSON', '/?session=spec-{oops'],
+    [
+      'a session naming no known format beside a view',
+      '/?session=abcdefg&assembly=volvox&loc=ctgA:1-100',
+    ],
     [
       'sessionTracks that is not JSON',
       '/?assembly=volvox&loc=ctgA:1-100&sessionTracks=[{bad',

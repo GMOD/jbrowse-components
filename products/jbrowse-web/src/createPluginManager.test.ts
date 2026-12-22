@@ -43,16 +43,19 @@ test('a default session gets the link’s sessionTracks', async () => {
         },
         defaultSession: { name: 'Curated' },
       },
-      sessionSource: { type: 'default' },
-      defaultSessionTracks: [
-        {
-          trackId: 'url_track',
-          type: 'FeatureTrack',
-          name: 'URL track',
-          assemblyNames: ['volvox'],
-          adapter: { type: 'FromConfigAdapter', features: [] },
-        },
-      ],
+      sessionSource: {
+        type: 'extend',
+        init: {},
+        sessionTracks: [
+          {
+            trackId: 'url_track',
+            type: 'FeatureTrack',
+            name: 'URL track',
+            assemblyNames: ['volvox'],
+            adapter: { type: 'FromConfigAdapter', features: [] },
+          },
+        ],
+      },
       initialTimestamp: 0,
     },
     () => {},
@@ -182,6 +185,50 @@ async function viewTypesFor(
   }
   return session.views.map(v => v.type)
 }
+
+test('only a link with view params navigates the default view', async () => {
+  const pendingLaunch = async (init: { loc?: string }) => {
+    const pluginManager = await createPluginManager(
+      {
+        configSnapshot: {
+          configuration: {
+            rpc: { defaultDriver: 'MainThreadRpcDriver' },
+            disableAnalytics: true,
+          },
+          assemblies: [volvoxAssembly],
+          defaultSession: {
+            name: 'Curated',
+            views: [
+              {
+                type: 'LinearGenomeView',
+                displayedRegions: [
+                  {
+                    assemblyName: 'volvox',
+                    refName: 'ctgA',
+                    start: 0,
+                    end: 50,
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        sessionSource: { type: 'extend', init },
+        initialTimestamp: 0,
+      },
+      () => {},
+    )
+    const session = pluginManager.rootModel!.session as unknown as {
+      views: { pendingLaunch?: unknown }[]
+    }
+    return session.views[0]!.pendingLaunch
+  }
+  expect(await pendingLaunch({})).toBeUndefined()
+  expect(await pendingLaunch({ loc: 'ctgA:1-10' })).toMatchObject({
+    loc: 'ctgA:1-10',
+    assembly: 'volvox',
+  })
+})
 
 describe('a new session', () => {
   test('opens a linear genome view when the config has an assembly', async () => {

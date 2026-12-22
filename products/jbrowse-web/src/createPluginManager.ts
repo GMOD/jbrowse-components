@@ -32,7 +32,6 @@ import type {
   PluginLoadFailure,
   PluginRecord,
 } from '@jbrowse/core/PluginLoader'
-import type { InitState } from '@jbrowse/plugin-linear-genome-view'
 
 // Structural read-only view of SessionLoader. Kept narrow so it can be
 // satisfied both by an Instance<SessionLoader> and by `self` inside an MST
@@ -48,10 +47,6 @@ export interface PluginManagerSource {
   readonly sessionName?: string
   readonly initialTimestamp: number
   readonly sessionQuery?: string
-  // the URL-param subset of the LGV launch spec; derived from InitState rather
-  // than restated so a new field can't go missing on the way through
-  readonly defaultSessionViewInit?: Partial<InitState>
-  readonly defaultSessionTracks?: Record<string, unknown>[]
 }
 
 function formatSessionError(e: unknown) {
@@ -183,11 +178,7 @@ function assemblyNamesIn(value: unknown, found = new Set<string>()) {
  */
 function preloadSessionAssemblies(
   rootModel: WebRootModel,
-  {
-    sessionSource,
-    configSnapshot,
-    defaultSessionViewInit,
-  }: PluginManagerSource,
+  { sessionSource, configSnapshot }: PluginManagerSource,
 ) {
   const viewsOf = (snapshot: unknown) =>
     typeof snapshot === 'object' && snapshot !== null && 'views' in snapshot
@@ -198,8 +189,8 @@ function preloadSessionAssemblies(
       ? viewsOf(sessionSource.snapshot)
       : sessionSource?.type === 'spec'
         ? viewsOf(sessionSource.spec)
-        : defaultSessionViewInit?.assembly
-          ? defaultSessionViewInit
+        : sessionSource?.type === 'extend' && sessionSource.init.assembly
+          ? sessionSource.init
           : viewsOf(configSnapshot?.defaultSession)
   const { assemblyManager } = rootModel
   for (const name of assemblyNamesIn(source)) {
@@ -249,7 +240,7 @@ function initSession(
 ) {
   const { sessionSource } = model
   try {
-    const { sessionName, defaultSessionViewInit } = model
+    const { sessionName } = model
     if (sessionSource?.type === 'error') {
       throw sessionSource.error
     } else if (sessionSource?.type === 'snapshot') {
@@ -257,16 +248,18 @@ function initSession(
     } else if (sessionSource?.type === 'spec') {
       void loadLinkSpec({ ...sessionSource, sessionName }, pluginManager)
     } else {
-      const defaultSessionTracks = model.defaultSessionTracks ?? []
       rootModel.startNewSession()
-      addSessionTracks(rootModel.session, defaultSessionTracks)
-      if (defaultSessionViewInit) {
-        applyDefaultSessionViewInit(rootModel.session, defaultSessionViewInit)
+      if (sessionSource?.type === 'extend') {
+        const { init, sessionTracks = [] } = sessionSource
+        addSessionTracks(rootModel.session, sessionTracks)
+        if (Object.keys(init).length) {
+          applyDefaultSessionViewInit(rootModel.session, init)
+        }
       }
       if (sessionName) {
         rootModel.renameCurrentSession(sessionName)
       }
-      if (sessionSource?.notice) {
+      if (sessionSource?.type === 'default' && sessionSource.notice) {
         rootModel.session?.notify(sessionSource.notice, 'warning')
       }
     }

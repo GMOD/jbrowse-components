@@ -1,8 +1,6 @@
 import {
-  readHubUrlParam,
-  readNavParam,
-  readTracklistParam,
-  readQueryParams,
+  readAllQueryParams,
+  readLinkSession,
   setQueryParams,
 } from '@jbrowse/app-core'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
@@ -12,13 +10,8 @@ import SessionLoader from './SessionLoader.ts'
 import type { SessionLoaderModel } from './SessionLoader.ts'
 import type { Snap } from './types.ts'
 
-// URL params the loader reads but leaves in the address bar, so a reload
-// resolves the same config/session/admin mode.
-const preservedParams = ['config', 'session', 'adminKey'] as const
-
 // URL params that say what to open, taken out of the address bar once it has.
-// Kept as its own list, with the read below derived from both, so a new param
-// can't be added to the read and silently left behind in the URL.
+// `config`, `session` and `adminKey` stay, so a reload resolves the same ones.
 const consumedParams = [
   'loc',
   'tracks',
@@ -38,27 +31,15 @@ const consumedParams = [
 // safe under React StrictMode's double-invoked useState initializer (a second
 // call must observe the same params as the first).
 export function createSessionLoaderFromUrl(initialTimestamp: number) {
-  const p = readQueryParams([...preservedParams, ...consumedParams])
+  const params = readAllQueryParams()
+  const read = (key: string) => params.get(key) ?? undefined
   return SessionLoader.create({
-    configPath: p.config,
-    sessionQuery: p.session,
-    password: p.password,
-    adminKey: p.adminKey,
-    loc: p.loc,
-    assembly: p.assembly,
-    tracks: p.tracks,
-    regions: p.regions,
-    sessionTracks: p.sessionTracks,
-    // shared with parseSessionSpecUrl, which reads the same two params off a
-    // link Desktop was handed. Their defaults are opposite ways round and
-    // absent stays absent in both — see the readers for why — which is more
-    // than enough to get wrong twice.
-    tracklist: readTracklistParam(p.tracklist),
-    nav: readNavParam(p.nav),
-    highlight: p.highlight,
-    extendSession: p.extendSession === 'true',
-    hubURL: readHubUrlParam(p.hubURL),
-    sessionName: p.sessionName,
+    configPath: read('config'),
+    link: readLinkSession(params),
+    sessionQuery: read('session'),
+    password: read('password'),
+    adminKey: read('adminKey'),
+    sessionName: read('sessionName'),
     initialTimestamp,
   })
 }

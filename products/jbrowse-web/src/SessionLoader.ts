@@ -1,21 +1,11 @@
-import {
-  deleteQueryParams,
-  hubLinkSpec,
-  parseSessionSpec,
-  parseSessionTracks,
-  resolveShareUrl,
-} from '@jbrowse/app-core'
+import { deleteQueryParams, resolveShareUrl } from '@jbrowse/app-core'
 import {
   dropVendoredPlugins,
   holdsPlugin,
   pluginsNotIn,
   resolvedPluginUrl,
 } from '@jbrowse/core/pluginDefinitions'
-import {
-  sessionParamKind,
-  sessionParamPayload,
-  shareEndpoint,
-} from '@jbrowse/core/util'
+import { shareEndpoint } from '@jbrowse/core/util'
 import { createElementId } from '@jbrowse/core/util/types/mst'
 import { getSnapshot, isAlive, types } from '@jbrowse/mobx-state-tree'
 import { decodeSessionFromUrl } from '@jbrowse/product-core'
@@ -29,7 +19,6 @@ import {
 } from './permanentPlugins.ts'
 import { resolveConfigPath } from './resolveConfigPath.ts'
 import {
-  buildLgvInit,
   fetchRemoteConfig,
   loadPluginRecords,
   readSessionFromIDB,
@@ -46,6 +35,7 @@ import type {
   SessionTriagedInfo,
   Snap,
 } from './types.ts'
+import type { LinkSession } from '@jbrowse/app-core'
 import type {
   PluginLoadFailure,
   PluginRecord,
@@ -62,11 +52,10 @@ type ReloadPluginManagerCallback = (
 // a plugin reload restores the live session, and a `local-` url one saved here
 function restoresOwnSession(loader: {
   previouslyLoadedPlugins: PluginDefinition[] | undefined
-  sessionQueryType: string | undefined
+  link: LinkSession
 }) {
   return (
-    loader.previouslyLoadedPlugins !== undefined ||
-    loader.sessionQueryType === 'local'
+    loader.previouslyLoadedPlugins !== undefined || loader.link.type === 'local'
   )
 }
 
@@ -94,6 +83,12 @@ const SessionLoader = types
     configPath: types.maybe(types.string),
     /**
      * #property
+     * the session the link asks for
+     */
+    link: types.frozen<LinkSession>({ type: 'default' }),
+    /**
+     * #property
+     * the link's `session=` value as written, for analytics
      */
     sessionQuery: types.maybe(types.string),
     /**
@@ -107,55 +102,11 @@ const SessionLoader = types
     /**
      * #property
      */
-    loc: types.maybe(types.string),
-    /**
-     * #property
-     */
-    sessionTracks: types.maybe(types.string),
-    /**
-     * #property
-     */
-    assembly: types.maybe(types.string),
-    /**
-     * #property
-     */
-    tracks: types.maybe(types.string),
-    /**
-     * #property
-     * comma-separated chromosome names to restrict a whole-genome view to (no
-     * `loc`), e.g. the main chromosomes without unplaced/alt contigs
-     */
-    regions: types.maybe(types.string),
-    /**
-     * #property
-     */
-    tracklist: types.maybe(types.boolean),
-    /**
-     * #property
-     */
-    highlight: types.maybe(types.string),
-    /**
-     * #property
-     */
-    nav: types.maybe(types.boolean),
-    /**
-     * #property
-     * when true, jb1-style URL params (loc/tracks/highlight/...) navigate
-     * within the configured defaultSession instead of replacing it
-     */
-    extendSession: types.maybe(types.boolean),
-    /**
-     * #property
-     */
     sessionName: types.maybe(types.string),
     /**
      * #property
      */
     initialTimestamp: types.number,
-    /**
-     * #property
-     */
-    hubURL: types.maybe(types.array(types.string)),
     /**
      * #property
      */
@@ -258,38 +209,6 @@ const SessionLoader = types
   .views(self => ({
     /**
      * #getter
-     * the `session=` URL param's kind (`share`/`spec`/`encoded`/`json`/
-     * `local`), or undefined when it names none
-     */
-    get sessionQueryType() {
-      return self.sessionQuery ? sessionParamKind(self.sessionQuery) : undefined
-    },
-    /**
-     * #getter
-     */
-    get isHubSession() {
-      // length, not presence: `&hubURL=` (or `&hubURL=,,`) parses to an empty
-      // array, which is still truthy, and routing on it opened a session with
-      // no hub in it and no diagnostic. An empty list is no hub, so fall
-      // through to the normal default session.
-      return !!self.hubURL?.length
-    },
-    /**
-     * #getter
-     */
-    get isJb1StyleSession() {
-      return !!(self.loc || self.assembly)
-    },
-    /**
-     * #getter
-     * reads the opt-in `&extendSession=true` URL param that makes jb1-style
-     * params layer onto the configured defaultSession instead of replacing it
-     */
-    get extendDefaultSession() {
-      return !!self.extendSession
-    },
-    /**
-     * #getter
      */
     get pluginsLoaded() {
       // session-plugins are only needed when restoring a full session snapshot
@@ -307,32 +226,6 @@ const SessionLoader = types
     /**
      * #getter
      */
-    get sessionTracksParsed() {
-      return parseSessionTracks(self.sessionTracks) ?? []
-    },
-    /**
-     * #getter
-     * the loc/assembly/tracks/... URL shorthand as a LinearGenomeView init.
-     * One place, because all three consumers (a fresh jb1-style spec, the
-     * layer-onto-defaultSession path, and the shorthand riding along on a hub)
-     * must read exactly the same params — a getter that forgot one would drop
-     * it on only one of the three routes. Keys the URL omits are absent, not
-     * undefined (see buildLgvInit).
-     */
-    get urlViewInit() {
-      return buildLgvInit({
-        loc: self.loc,
-        assembly: self.assembly,
-        tracks: self.tracks,
-        tracklist: self.tracklist,
-        nav: self.nav,
-        highlight: self.highlight,
-        regions: self.regions,
-      })
-    },
-    /**
-     * #getter
-     */
     get resolvedConfigPath() {
       return resolveConfigPath(self.configPath)
     },
@@ -345,51 +238,6 @@ const SessionLoader = types
       // runtimePlugins and configSnapshot are committed together in
       // loadConfigAndPlugins, so pluginsLoaded implies configSnapshot is set
       return self.isSessionLoaded && !self.configError && self.pluginsLoaded
-    },
-    /**
-     * #getter
-     * URL-derived init (loc/tracks/highlight/...) applied onto the
-     * defaultSession's first view when `extendDefaultSession` is enabled,
-     * otherwise undefined
-     *
-     * Gated on the init being non-empty rather than on `isJb1StyleSession`
-     * (loc || assembly): applyDefaultSessionViewInit resolves the assembly from
-     * the view itself, so `&extendSession=true&tracks=…` (adding tracks to a
-     * curated defaultSession, with no navigation) applies even without a
-     * `&loc=`.
-     */
-    get defaultSessionViewInit() {
-      const init = self.urlViewInit
-      return self.extendDefaultSession && Object.keys(init).length
-        ? init
-        : undefined
-    },
-    /**
-     * #getter
-     * `&sessionTracks=` to add to the configured defaultSession, so that
-     * `&tracks=` on the same link can name them
-     */
-    get defaultSessionTracks() {
-      return self.extendDefaultSession ? self.sessionTracksParsed : []
-    },
-    /**
-     * #getter
-     * names the params of a link that says how to draw a view but not which
-     * one, so the default session opens without them
-     */
-    get unappliedParamsNotice() {
-      const { tracks, regions, highlight, nav, tracklist } = self.urlViewInit
-      const params = Object.entries({
-        tracks,
-        regions,
-        highlight,
-        nav: nav === false,
-        tracklist,
-        sessionTracks: self.sessionTracks,
-      }).flatMap(([key, asked]) => (asked ? [`&${key}=`] : []))
-      return params.length && !self.extendDefaultSession
-        ? `${params.join(', ')} in this link needs &assembly= or &loc= to open a view with, or &extendSession=true to apply to the default session, so the default session was opened without it.`
-        : undefined
     },
   }))
   .actions(self => ({
@@ -446,13 +294,14 @@ const SessionLoader = types
     },
     /**
      * #action
-     * Forgets the `session=` this boot was asked for, once it has decided not
+     * Forgets the session this boot was asked for, once it has decided not
      * to open it (crash recovery's "start fresh"). Its own action rather than a
      * write in that one, which is async — past its first await an MST action is
      * no longer in an action.
      */
-    clearSessionQuery() {
+    clearLink() {
       self.sessionQuery = undefined
+      self.link = { type: 'default' }
     },
     /**
      * #action
@@ -692,7 +541,7 @@ const SessionLoader = types
      * Restores the session named by the URL's `local-<id>`, tried in
      * sessionStorage (this tab's current) then IndexedDB (shared autosave).
      *
-     * Either hit keeps id = query unless another live tab holds that id's lock
+     * Either hit keeps the id unless another live tab holds that id's lock
      * (sessionLock.ts). A duplicated tab copies sessionStorage, and a copied
      * URL finds the row in IndexedDB; when the original tab is still open, a
      * fresh id is forked so the two don't autosave over one row. Keeping the id
@@ -708,23 +557,22 @@ const SessionLoader = types
      * the URL rather than the id that got loaded, so a forked load is still
      * recognized.
      */
-    async fetchLocalSession() {
-      const query = sessionParamPayload(self.sessionQuery!)
+    async fetchLocalSession(id: string) {
       const crashed = readCrashedSession()
-      if (crashed?.id === query) {
+      if (crashed?.id === id) {
         self.setCrashedSession(crashed)
         return
       }
-      const fromStorage = readSessionFromStorage(query)
-      const snap = fromStorage ?? (await readSessionFromIDB(query))
+      const fromStorage = readSessionFromStorage(id)
+      const snap = fromStorage ?? (await readSessionFromIDB(id))
       if (!snap) {
         throw new Error('Local session not found')
       }
-      const claim = await claimSessionId(query, {
+      const claim = await claimSessionId(id, {
         waitMs: RELOAD_LOCK_WAIT_MS,
       })
       if (claim === 'claimed' || (claim === 'unsupported' && fromStorage)) {
-        await this.loadSession({ ...snap, id: query })
+        await this.loadSession({ ...snap, id })
       } else {
         await this.loadImportedSession(snap)
       }
@@ -734,9 +582,9 @@ const SessionLoader = types
      * a session carried whole in the link (`encoded-`, `json-`) or uploaded
      * behind it (`share-`, read from the share service the config names)
      */
-    async decodeImportedSession() {
+    async decodeImportedSession(session: string) {
       await this.loadImportedSession(
-        await decodeSessionFromUrl(self.sessionQuery!, {
+        await decodeSessionFromUrl(session, {
           loadUrl: shareEndpoint(
             resolveShareUrl(self.configSnapshot, window.location.href),
             'load',
@@ -744,44 +592,6 @@ const SessionLoader = types
           password: self.password,
         }),
       )
-    },
-    /**
-     * #action
-     */
-    decodeSessionSpec() {
-      self.setSessionSource({
-        type: 'spec',
-        spec: parseSessionSpec(sessionParamPayload(self.sessionQuery!)),
-      })
-    },
-    /**
-     * #action
-     */
-    decodeJb1StyleSession() {
-      self.setSessionSource({
-        type: 'spec',
-        spec: {
-          sessionTracks: self.sessionTracksParsed,
-          views: [{ type: 'LinearGenomeView', ...self.urlViewInit }],
-        },
-      })
-    },
-    /**
-     * #action
-     */
-    decodeHubSpec() {
-      // the spec parseSessionSpecUrl builds for the same link, so a hub link
-      // opens the same session here as in Desktop. The hubURL copy is
-      // detached: sessionSource is a types.frozen prop, and self.hubURL a live
-      // node of this loader's own tree
-      self.setSessionSource({
-        type: 'spec',
-        ...hubLinkSpec(
-          [...(self.hubURL ?? [])],
-          self.urlViewInit,
-          self.sessionTracksParsed,
-        ),
-      })
     },
   }))
   .actions(self => ({
@@ -797,44 +607,12 @@ const SessionLoader = types
           if (self.sessionSource.type === 'snapshot' && !self.sessionPlugins) {
             await self.loadSession(self.sessionSource.snapshot as SessionSnap)
           }
-        } else if (self.sessionQueryType === 'spec') {
-          self.decodeSessionSpec()
-        } else if (
-          self.sessionQueryType === 'share' ||
-          self.sessionQueryType === 'encoded' ||
-          self.sessionQueryType === 'json'
-        ) {
-          await self.decodeImportedSession()
-        } else if (self.sessionQueryType === 'local') {
-          await self.fetchLocalSession()
-        } else if (self.isHubSession) {
-          // Above the loc/assembly shorthand: a hub is the only param
-          // that brings its own assemblies and tracks, so a link carrying both
-          // is asking to navigate *inside* the hub. The shorthand rides along
-          // on the hub session (see decodeHubSpec), `&extendSession=true`
-          // included: the hub is the base it layers onto.
-          self.decodeHubSpec()
-        } else if (self.extendDefaultSession && self.isJb1StyleSession) {
-          // `&extendSession=true` names the *config's* defaultSession as the
-          // thing to layer onto, so the shorthand doesn't build a session of its
-          // own here — it is applied to the default one in initSession, via
-          // defaultSessionViewInit.
-          self.setSessionSource({ type: 'default' })
-        } else if (self.isJb1StyleSession) {
-          // the loc/assembly/tracks shorthand ranks below every explicit
-          // `session=` prefix: an explicit session always wins over a stray
-          // loc (generated URLs never combine them — loc is stripped once
-          // consumed — so this only disambiguates hand-crafted URLs)
-          self.decodeJb1StyleSession()
-        } else if (self.sessionQuery) {
-          throw new Error(
-            `Unrecognized URL session format: "${self.sessionQuery}"`,
-          )
+        } else if (self.link.type === 'imported') {
+          await self.decodeImportedSession(self.link.session)
+        } else if (self.link.type === 'local') {
+          await self.fetchLocalSession(self.link.id)
         } else {
-          self.setSessionSource({
-            type: 'default',
-            notice: self.unappliedParamsNotice,
-          })
+          self.setSessionSource(self.link)
         }
       } catch (e) {
         console.error(e)
@@ -958,7 +736,7 @@ const SessionLoader = types
       // and out of the loader too, so the two readings of "which session did
       // this boot ask for" agree — doAnalytics reports sessionQuery, and a
       // plugin reload rebuilds the next loader from this one's snapshot
-      self.clearSessionQuery()
+      self.clearLink()
       self.setSessionSource({ type: 'default' })
     },
     /**

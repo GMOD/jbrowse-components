@@ -1,13 +1,4 @@
-export {
-  buildLgvInit,
-  buildLgvInitFromParams,
-  hubConnectionSpec,
-  readHubUrlParam,
-  readNavParam,
-  readTracklistParam,
-  shortHubLabel,
-  splitHighlights,
-} from './lgvUrlInit.ts'
+export { hubConnectionSpec } from './lgvUrlInit.ts'
 export {
   addSessionTracks,
   launchSpecView,
@@ -20,15 +11,15 @@ export {
   hubLinkSpec,
   parseConfigUrl,
   parseSessionSnapshotUrl,
-  parseSessionSpec,
   parseSessionSpecUrl,
-  parseSessionTracks,
+  readLinkSession,
 } from './parseSessionSpecUrl.ts'
 
 export type { LgvUrlInit } from './lgvUrlInit.ts'
 export type { LinkSpec } from './loadLinkSpec.ts'
 export type { SessionSpec } from './loadSessionSpec.ts'
 export type {
+  LinkSession,
   ParsedSessionSnapshotUrl,
   ParsedSessionSpec,
 } from './parseSessionSpecUrl.ts'

@@ -3,19 +3,15 @@ import { parseRegionNames } from '@jbrowse/core/util'
 // The `&loc=`/`&assembly=`/`&tracks=`/... URL shorthand, normalized into the
 // LinearGenomeView init that a session spec's view entry carries.
 //
-// jbrowse-web has read these since JBrowse 1 and turns them into a spec of
-// exactly one LGV (SessionLoader's decodeJb1StyleSession). This lives here, with
-// parseSessionSpecUrl, because anything *else* holding such a URL — Desktop
-// opening a pasted link or a jbrowse:// one — has to resolve it to the same
-// view, and the decoding below has enough deliberate asymmetry in it that a
-// second implementation would not.
+// readLinkSession is the one caller, for jbrowse-web's address bar and for a
+// link Desktop is handed.
 
 // The result shape. Structurally a `Partial<InitState>` from
 // @jbrowse/plugin-linear-genome-view, which is what the LaunchView-<type>
 // extension point consumes — but app-core does not depend on that plugin, so it
-// is restated rather than imported. jbrowse-web's buildLgvInit wrapper is
-// annotated with the real type and so is where the two are checked against each
-// other; if this ever stops being assignable, that is where it fails.
+// is restated rather than imported. jbrowse-web hands one to
+// applyDefaultSessionViewInit, which takes the real type, so that is where it
+// fails if this ever stops being assignable.
 export interface LgvUrlInit {
   loc?: string
   assembly?: string
@@ -185,11 +181,7 @@ function read(params: URLSearchParams, key: string) {
   return params.get(key) ?? undefined
 }
 
-/**
- * The same init, read straight off a link's params. jbrowse-web decodes these
- * into its loader's own properties first (they have to survive an HMR reload),
- * so it calls buildLgvInit above; a caller holding a whole URL wants this.
- */
+/** The same init, read straight off a link's params. */
 export function buildLgvInitFromParams(params: URLSearchParams): LgvUrlInit {
   return buildLgvInit({
     loc: read(params, 'loc'),

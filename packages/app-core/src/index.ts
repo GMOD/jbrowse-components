@@ -39,22 +39,19 @@ export type {
 } from './WorkspaceLayout/index.ts'
 export {
   addSessionTracks,
-  buildLgvInit,
   hubConnectionSpec,
   hubLinkSpec,
   loadLinkSpec,
   loadSessionSpec,
   parseConfigUrl,
   parseSessionSnapshotUrl,
-  parseSessionSpec,
   parseSessionSpecUrl,
-  parseSessionTracks,
-  readHubUrlParam,
-  readNavParam,
-  readTracklistParam,
+  readLinkSession,
 } from './SessionSpec/index.ts'
 export type {
   LayoutNode,
+  LgvUrlInit,
+  LinkSession,
   LinkSpec,
   ParsedSessionSnapshotUrl,
   ParsedSessionSpec,

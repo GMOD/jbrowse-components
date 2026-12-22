@@ -32,11 +32,9 @@ import type { Page } from 'puppeteer'
 // preset at all.)
 //
 // The track rides INSIDE the session spec's `sessionTracks` key, not a
-// `&sessionTracks=` URL param: that param is read only by
-// `decodeJb1StyleSession`, i.e. the `loc=`/`tracks=` JB1 path. A `session=spec-`
-// URL dispatches to `decodeSessionSpec`, which parses the spec and nothing else,
-// so a sibling param is silently dropped and the config's own 5MB-limit track
-// loads in its place.
+// `&sessionTracks=` URL param: a `session=` link lists its tracks itself, so a
+// sibling param is dropped and the config's own 5MB-limit track loads in its
+// place.
 const TRACK_ID = 'volvox multi-sample sv force load'
 
 // Same track as the config's 'volvox multi-sample sv', with a 1-byte adapter

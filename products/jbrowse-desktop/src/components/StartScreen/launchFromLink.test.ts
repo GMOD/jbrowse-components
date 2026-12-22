@@ -250,6 +250,31 @@ test('a link whose session does not parse is not opened as its bare config', asy
   expect(fetchConfig).not.toHaveBeenCalled()
 })
 
+test.each([
+  [
+    'assembly=volvox&loc=ctgA:1-100&extendSession=true',
+    /Remove that parameter/,
+  ],
+  ['tracks=a&extendSession=true', /can supply\.$/],
+  ['assembly=volvox&loc=ctgA:1-100&sessionTracks=[{bad', /isn't valid JSON/],
+])(
+  'a link naming a config says why it cannot be opened: %s',
+  async (query, message) => {
+    const createPluginManager = jest.fn().mockResolvedValue(pluginManager)
+    await expect(
+      launchFromLink(
+        `https://jbrowse.org/code/jb2/main/?config=test_data/volvox/config.json&${query}`,
+        {
+          fetchConfig: jest.fn().mockResolvedValue(config),
+          createPluginManager,
+          trustPlugins,
+        },
+      ),
+    ).rejects.toThrow(message)
+    expect(createPluginManager).not.toHaveBeenCalled()
+  },
+)
+
 test('a spec on a .json url is still read as the spec link it is', async () => {
   const fetchConfig = jest.fn().mockResolvedValue(config)
   const createPluginManager = jest.fn().mockResolvedValue(pluginManager)

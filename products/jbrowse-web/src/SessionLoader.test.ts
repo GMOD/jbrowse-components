@@ -1,4 +1,4 @@
-import { hubConnectionSpec } from '@jbrowse/app-core'
+import { hubConnectionSpec, readLinkSession } from '@jbrowse/app-core'
 import Plugin from '@jbrowse/core/Plugin'
 import { aesEncrypt, toUrlSafeB64 } from '@jbrowse/core/util'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
@@ -55,6 +55,14 @@ jest.mock('./createPluginManager', () => ({
   createPluginManager: jest.fn().mockResolvedValue({}),
 }))
 
+// what createSessionLoaderFromUrl reads off a link with these params
+function linkTo(params: Record<string, string>) {
+  return {
+    sessionQuery: params.session,
+    link: readLinkSession(new URLSearchParams(params)),
+  }
+}
+
 describe('SessionLoader', () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -68,107 +76,6 @@ describe('SessionLoader', () => {
 
   afterEach(() => {
     jest.restoreAllMocks()
-  })
-
-  describe('session type detection getters', () => {
-    it('detects session query type from the prefix', () => {
-      const type = (sessionQuery: string) =>
-        SessionLoader.create({ sessionQuery, initialTimestamp: Date.now() })
-          .sessionQueryType
-      expect(type('share-abc123')).toBe('share')
-      expect(type('local-abc123')).toBe('local')
-      expect(type('encoded-abc123')).toBe('encoded')
-      expect(type('json-{"session":{}}')).toBe('json')
-      expect(type('spec-{"views":[]}')).toBe('spec')
-    })
-
-    it('detects hub session', () => {
-      const loader = SessionLoader.create({
-        hubURL: ['https://example.com/hub.txt'],
-        initialTimestamp: Date.now(),
-      })
-      expect(loader.isHubSession).toBe(true)
-    })
-
-    it('detects JB1 style session with loc', () => {
-      const loader = SessionLoader.create({
-        loc: 'chr1:1-1000',
-        initialTimestamp: Date.now(),
-      })
-      expect(loader.isJb1StyleSession).toBe(true)
-    })
-
-    it('detects JB1 style session with assembly', () => {
-      const loader = SessionLoader.create({
-        assembly: 'hg38',
-        initialTimestamp: Date.now(),
-      })
-      expect(loader.isJb1StyleSession).toBe(true)
-    })
-
-    it('extendDefaultSession reads the extendSession URL param', () => {
-      expect(
-        SessionLoader.create({
-          loc: 'chr1:1-1000',
-          initialTimestamp: Date.now(),
-        }).extendDefaultSession,
-      ).toBe(false)
-
-      expect(
-        SessionLoader.create({
-          loc: 'chr1:1-1000',
-          extendSession: true,
-          initialTimestamp: Date.now(),
-        }).extendDefaultSession,
-      ).toBe(true)
-    })
-
-    it('builds defaultSessionViewInit from loc when extendSession enabled', () => {
-      const loader = SessionLoader.create({
-        loc: 'chr1:1-1000',
-        tracks: 'a,b',
-        highlight: 'chr1:5-10',
-        extendSession: true,
-        initialTimestamp: Date.now(),
-      })
-      expect(loader.defaultSessionViewInit).toEqual({
-        loc: 'chr1:1-1000',
-        assembly: undefined,
-        tracks: ['a', 'b'],
-        tracklist: undefined,
-        nav: undefined,
-        highlight: ['chr1:5-10'],
-      })
-    })
-
-    it('defaultSessionViewInit is undefined when extendSession disabled', () => {
-      expect(
-        SessionLoader.create({
-          loc: 'chr1:1-1000',
-          initialTimestamp: Date.now(),
-        }).defaultSessionViewInit,
-      ).toBeUndefined()
-    })
-
-    it('extendSession routes loc to default session instead of a spec', async () => {
-      const loader = SessionLoader.create({
-        loc: 'chr1:1-1000',
-        extendSession: true,
-        initialTimestamp: Date.now(),
-      })
-      await loader.loadSessionByType()
-      // no spec built: resolves to the default session
-      expect(loader.sessionSource).toEqual({ type: 'default' })
-    })
-
-    it('returns no session type when no query', () => {
-      const loader = SessionLoader.create({
-        initialTimestamp: Date.now(),
-      })
-      expect(loader.sessionQueryType).toBeUndefined()
-      expect(loader.isHubSession).toBe(false)
-      expect(loader.isJb1StyleSession).toBe(false)
-    })
   })
 
   describe('ready state getters', () => {
@@ -424,171 +331,6 @@ describe('SessionLoader', () => {
     })
   })
 
-  describe('sessionTracksParsed', () => {
-    it('parses sessionTracks JSON', () => {
-      const tracks = [{ type: 'TestTrack', trackId: 'track1' }]
-      const loader = SessionLoader.create({
-        sessionTracks: JSON.stringify(tracks),
-        initialTimestamp: Date.now(),
-      })
-      expect(loader.sessionTracksParsed).toEqual(tracks)
-    })
-
-    it('returns empty array when sessionTracks is undefined', () => {
-      const loader = SessionLoader.create({
-        initialTimestamp: Date.now(),
-      })
-      expect(loader.sessionTracksParsed).toEqual([])
-    })
-  })
-
-  describe('decodeSessionSpec', () => {
-    it('decodes spec session query', () => {
-      const spec = { views: [{ type: 'LinearGenomeView' }] }
-      const loader = SessionLoader.create({
-        sessionQuery: `spec-${JSON.stringify(spec)}`,
-        initialTimestamp: Date.now(),
-      })
-      loader.decodeSessionSpec()
-      expect(loader.sessionSource).toEqual({ type: 'spec', spec })
-    })
-  })
-
-  describe('decodeJb1StyleSession', () => {
-    it('creates a spec sessionSource from loc and assembly', () => {
-      const loader = SessionLoader.create({
-        loc: 'chr1:1-1000',
-        assembly: 'hg38',
-        tracks: 'track1,track2',
-        initialTimestamp: Date.now(),
-      })
-      loader.decodeJb1StyleSession()
-      expect(loader.sessionSource).toMatchObject({
-        type: 'spec',
-        spec: {
-          views: [
-            {
-              type: 'LinearGenomeView',
-              loc: 'chr1:1-1000',
-              assembly: 'hg38',
-              tracks: ['track1', 'track2'],
-            },
-          ],
-        },
-      })
-    })
-  })
-
-  describe('decodeHubSpec', () => {
-    const hub = hubConnectionSpec('https://example.com/hub.txt')
-
-    it('creates a spec sessionSource attaching the hub', () => {
-      const loader = SessionLoader.create({
-        hubURL: ['https://example.com/hub.txt'],
-        initialTimestamp: Date.now(),
-      })
-      loader.decodeHubSpec()
-      expect(loader.sessionSource).toEqual({
-        type: 'spec',
-        spec: { sessionConnections: [hub], sessionTracks: [], views: [] },
-        hubUrl: 'https://example.com/hub.txt',
-      })
-    })
-
-    it('carries the loc/assembly shorthand along as the spec view', () => {
-      const loader = SessionLoader.create({
-        hubURL: ['https://example.com/hub.txt'],
-        loc: 'chr1:1-1000',
-        assembly: 'hg38',
-        tracks: 'track1',
-        initialTimestamp: Date.now(),
-      })
-      loader.decodeHubSpec()
-      expect(loader.sessionSource).toMatchObject({
-        type: 'spec',
-        spec: {
-          sessionConnections: [hub],
-          views: [
-            {
-              type: 'LinearGenomeView',
-              loc: 'chr1:1-1000',
-              assembly: 'hg38',
-              tracks: ['track1'],
-            },
-          ],
-        },
-      })
-    })
-
-    // `&tracklist=1`, `&regions=` and `&highlight=` beside a hub used to be
-    // gated on loc/assembly, so they were stripped from the address bar and
-    // applied nowhere, with nothing saying so
-    it('reports an init with no loc or assembly rather than dropping it', () => {
-      const loader = SessionLoader.create({
-        hubURL: ['https://example.com/hub.txt'],
-        tracklist: true,
-        initialTimestamp: Date.now(),
-      })
-      loader.decodeHubSpec()
-      expect(loader.sessionSource).toMatchObject({
-        type: 'spec',
-        spec: { views: [] },
-        notice: expect.stringMatching(/^&tracklist= alongside &hubURL=/),
-      })
-    })
-
-    // regression: isJb1StyleSession was checked first, so a hand-written
-    // ?hubURL=...&loc=... built a bare LGV and dropped the hub entirely
-    it('a hub with loc resolves to the hub, not a bare LGV spec', async () => {
-      const loader = SessionLoader.create({
-        hubURL: ['https://example.com/hub.txt'],
-        loc: 'chr1:1-1000',
-        assembly: 'hg38',
-        initialTimestamp: Date.now(),
-      })
-      await loader.loadSessionByType()
-      expect(loader.sessionSource).toMatchObject({
-        type: 'spec',
-        spec: {
-          sessionConnections: [hub],
-          views: [{ loc: 'chr1:1-1000', assembly: 'hg38' }],
-        },
-      })
-    })
-
-    // the address bar loses hubURL once the loader mounts, so a branch that
-    // skipped the hub would lose it for good
-    it('a hub beside extendSession connects, with the shorthand on it', async () => {
-      const loader = SessionLoader.create({
-        hubURL: ['https://example.com/hub.txt'],
-        loc: 'chr1:1-1000',
-        assembly: 'hg38',
-        extendSession: true,
-        initialTimestamp: Date.now(),
-      })
-      await loader.loadSessionByType()
-      expect(loader.sessionSource).toMatchObject({
-        type: 'spec',
-        spec: {
-          sessionConnections: [hub],
-          views: [{ loc: 'chr1:1-1000', assembly: 'hg38' }],
-        },
-      })
-    })
-
-    // a returning user's own session outranks the hubURL still sitting in the
-    // address bar
-    it('an explicit session= still wins over a hub', async () => {
-      const loader = SessionLoader.create({
-        hubURL: ['https://example.com/hub.txt'],
-        sessionQuery: 'spec-{"views":[]}',
-        initialTimestamp: Date.now(),
-      })
-      await loader.loadSessionByType()
-      expect(loader.sessionSource).toMatchObject({ type: 'spec' })
-    })
-  })
-
   describe('activate/deactivate', () => {
     const reloadCb = () => {}
 
@@ -667,7 +409,7 @@ describe('SessionLoader', () => {
     it('leaves the loader idle until activated, then loads once', async () => {
       const spec = { views: [{ type: 'LinearGenomeView' }] }
       const loader = SessionLoader.create({
-        sessionQuery: `spec-${JSON.stringify(spec)}`,
+        ...linkTo({ session: `spec-${JSON.stringify(spec)}` }),
         configSnapshot: {},
         initialTimestamp: Date.now(),
       })
@@ -909,7 +651,7 @@ describe('SessionLoader', () => {
         jest.mocked(checkPlugins).mockResolvedValue(false)
         const loader = SessionLoader.create({
           initialTimestamp: Date.now(),
-          sessionQuery: 'local-saved',
+          ...linkTo({ session: 'local-saved' }),
         })
         await loader.loadConfigAndPlugins({})
         await loader.loadSession({ id: 'saved', sessionPlugins: [custom] })
@@ -949,7 +691,7 @@ describe('SessionLoader', () => {
       )
       checkPlugins.mockResolvedValueOnce(false)
       const loader = createAndInit({
-        sessionQuery: 'share-abc',
+        ...linkTo({ session: 'share-abc' }),
         password: 'pw',
         configSnapshot: {},
         initialTimestamp: Date.now(),
@@ -981,7 +723,7 @@ describe('SessionLoader', () => {
         }),
       )
       const loader = SessionLoader.create({
-        sessionQuery: 'local-abc',
+        ...linkTo({ session: 'local-abc' }),
         configSnapshot: {},
         initialTimestamp: Date.now(),
       })
@@ -1115,7 +857,7 @@ describe('SessionLoader', () => {
     it('dispatches spec session', async () => {
       const spec = { views: [{ type: 'LinearGenomeView' }] }
       const loader = createAndInit({
-        sessionQuery: `spec-${JSON.stringify(spec)}`,
+        ...linkTo({ session: `spec-${JSON.stringify(spec)}` }),
         initialTimestamp: Date.now(),
       })
       await when(() => loader.isSessionLoaded, { timeout: 5000 })
@@ -1130,9 +872,11 @@ describe('SessionLoader', () => {
         JSON.stringify({ id: 'test', name: 'Test' }),
       )
       const loader = createAndInit({
-        sessionQuery: `encoded-${encoded}`,
-        loc: 'chr1:1-1000',
-        assembly: 'hg38',
+        ...linkTo({
+          session: `encoded-${encoded}`,
+          loc: 'chr1:1-1000',
+          assembly: 'hg38',
+        }),
         initialTimestamp: Date.now(),
       })
       await when(() => loader.isSessionLoaded, { timeout: 5000 })
@@ -1154,7 +898,7 @@ describe('SessionLoader', () => {
       ['json', async () => '{"session":{"name":"cut sh'],
     ])('a truncated %s link says it is incomplete', async (kind, value) => {
       const loader = createAndInit({
-        sessionQuery: `${kind}-${await value()}`,
+        ...linkTo({ session: `${kind}-${await value()}` }),
         initialTimestamp: Date.now(),
       })
       await when(() => loader.isSessionLoaded, { timeout: 5000 })
@@ -1166,9 +910,11 @@ describe('SessionLoader', () => {
 
     it('dispatches JB1-style session (loc + assembly)', async () => {
       const loader = createAndInit({
-        loc: 'chr1:1-1000',
-        assembly: 'hg38',
-        tracks: 'track1,track2',
+        ...linkTo({
+          loc: 'chr1:1-1000',
+          assembly: 'hg38',
+          tracks: 'track1,track2',
+        }),
         initialTimestamp: Date.now(),
       })
       await when(() => loader.isSessionLoaded, { timeout: 5000 })
@@ -1184,7 +930,7 @@ describe('SessionLoader', () => {
 
     it('dispatches hub session — sets a spec sessionSource attaching it', async () => {
       const loader = createAndInit({
-        hubURL: ['https://example.com/hub.txt'],
+        ...linkTo({ hubURL: 'https://example.com/hub.txt' }),
         initialTimestamp: Date.now(),
       })
       await when(() => loader.isSessionLoaded, { timeout: 5000 })
@@ -1200,7 +946,7 @@ describe('SessionLoader', () => {
 
     it('sets an error sessionSource for unrecognized session format', async () => {
       const loader = createAndInit({
-        sessionQuery: 'unrecognized-format-xyz',
+        ...linkTo({ session: 'unrecognized-format-xyz' }),
         initialTimestamp: Date.now(),
       })
       await when(() => loader.isSessionLoaded, { timeout: 5000 })
@@ -1209,7 +955,7 @@ describe('SessionLoader', () => {
 
     it('sets an error sessionSource when a session loader throws', async () => {
       const loader = createAndInit({
-        sessionQuery: 'local-nonexistent',
+        ...linkTo({ session: 'local-nonexistent' }),
         initialTimestamp: Date.now(),
       })
       await when(() => loader.isSessionLoaded, { timeout: 5000 })
@@ -1233,7 +979,7 @@ describe('SessionLoader', () => {
     }
     const loaderForCrashedSession = () =>
       SessionLoader.create({
-        sessionQuery: 'local-abc',
+        ...linkTo({ session: 'local-abc' }),
         configSnapshot: {},
         initialTimestamp: Date.now(),
       })
@@ -1325,6 +1071,7 @@ describe('SessionLoader', () => {
       expect(after.get('session')).toBeNull()
       expect(after.get('config')).toBe('foo.json')
       expect(loader.sessionQuery).toBeUndefined()
+      expect(loader.link).toEqual({ type: 'default' })
     })
 
     it('starting fresh holds a session the autosave list refuses until asked again', async () => {
@@ -1343,32 +1090,6 @@ describe('SessionLoader', () => {
     })
   })
 
-  it.each([
-    ['?tracks=a,b', '&tracks='],
-    ['?loc=&nav=false', '&nav='],
-    ['?sessionTracks=[]', '&sessionTracks='],
-  ])('the default session says %s was not applied', async (qs, param) => {
-    window.history.replaceState(null, '', `/${qs}`)
-    const loader = createSessionLoaderFromUrl(0)
-    await loader.loadSessionByType()
-    expect(loader.sessionSource).toEqual({
-      type: 'default',
-      notice: expect.stringContaining(`${param} in this link needs`),
-    })
-  })
-
-  it.each([
-    '?tracks=a&extendSession=true',
-    '?config=x.json',
-    '?loc=',
-    '?highlight=&nav=true&tracklist=false',
-  ])('the default session has no notice for %s', async qs => {
-    window.history.replaceState(null, '', `/${qs}`)
-    const loader = createSessionLoaderFromUrl(0)
-    await loader.loadSessionByType()
-    expect(loader.sessionSource).toEqual({ type: 'default' })
-  })
-
   describe('createSessionLoaderFromUrl', () => {
     const setSearch = (qs: string) => {
       window.history.replaceState(null, '', `${window.location.pathname}${qs}`)
@@ -1381,8 +1102,7 @@ describe('SessionLoader', () => {
       const loader = createSessionLoaderFromUrl(123)
       expect(loader.configPath).toBe('foo.json')
       expect(loader.sessionQuery).toBe('local-abc')
-      expect(loader.loc).toBe('chr1:1-100')
-      expect(loader.assembly).toBe('hg38')
+      expect(loader.link).toEqual({ type: 'local', id: 'abc' })
       expect(loader.password).toBe('p')
       expect(loader.adminKey).toBe('a')
       expect(loader.initialTimestamp).toBe(123)
@@ -1409,12 +1129,6 @@ describe('SessionLoader', () => {
       expect(after.get('password')).toBeNull()
     })
 
-    it('parses hubURL as comma-separated list', () => {
-      setSearch('?hubURL=https://a/hub.txt,https://b/hub.txt')
-      const loader = createSessionLoaderFromUrl(0)
-      expect(loader.hubURL).toEqual(['https://a/hub.txt', 'https://b/hub.txt'])
-    })
-
     // a large declarative session is shared in the hash fragment (see
     // buildShareUrl); the loader must read session AND config from there
     it('reads session and config from the hash fragment', () => {
@@ -1426,59 +1140,7 @@ describe('SessionLoader', () => {
       const loader = createSessionLoaderFromUrl(0)
       expect(loader.configPath).toBe('foo.json')
       expect(loader.sessionQuery).toBe('encoded-BIG')
-      expect(loader.sessionQueryType).toBe('encoded')
-    })
-
-    it('treats tracklist=true as true and any other present value as false', () => {
-      setSearch('?tracklist=true')
-      expect(createSessionLoaderFromUrl(0).tracklist).toBe(true)
-      setSearch('?tracklist=false')
-      expect(createSessionLoaderFromUrl(0).tracklist).toBe(false)
-    })
-
-    it('treats nav=false as false and any other present value as true', () => {
-      setSearch('?nav=false')
-      expect(createSessionLoaderFromUrl(0).nav).toBe(false)
-      setSearch('?nav=true')
-      expect(createSessionLoaderFromUrl(0).nav).toBe(true)
-    })
-
-    // an absent param must stay absent all the way into the built init, or
-    // &extendSession= layers a synthesized nav/tracklist over — and erases —
-    // whatever the config's defaultSession set for them
-    it('leaves an absent nav/tracklist out of the built init', () => {
-      setSearch('?loc=chr1:1-100&extendSession=true')
-      const loader = createSessionLoaderFromUrl(0)
-      expect(loader.nav).toBeUndefined()
-      expect(loader.tracklist).toBeUndefined()
-      expect(loader.defaultSessionViewInit).toEqual({ loc: 'chr1:1-100' })
-    })
-
-    // &hubURL= with an empty value parses to [], which is truthy: routing on
-    // it opened a session with no hub to connect to
-    it('treats an empty hubURL as no hub', () => {
-      setSearch('?hubURL=')
-      expect(createSessionLoaderFromUrl(0).isHubSession).toBe(false)
-      setSearch('?hubURL=,,')
-      expect(createSessionLoaderFromUrl(0).isHubSession).toBe(false)
-      setSearch('?hubURL=https://example.com/hub.txt')
-      expect(createSessionLoaderFromUrl(0).isHubSession).toBe(true)
-    })
-
-    // no &loc= to navigate to, but adding tracks to a curated defaultSession is
-    // still meaningful; this used to be dropped for want of a loc/assembly
-    it('applies a tracks-only shorthand to the default session', () => {
-      setSearch('?tracks=a,b&extendSession=true')
-      expect(createSessionLoaderFromUrl(0).defaultSessionViewInit).toEqual({
-        tracks: ['a', 'b'],
-      })
-    })
-
-    it('builds no init when extendSession carries no params', () => {
-      setSearch('?extendSession=true')
-      expect(
-        createSessionLoaderFromUrl(0).defaultSessionViewInit,
-      ).toBeUndefined()
+      expect(loader.link).toEqual({ type: 'imported', session: 'encoded-BIG' })
     })
   })
 
@@ -1487,7 +1149,7 @@ describe('SessionLoader', () => {
       const prev = SessionLoader.create({
         configPath: '/c.json',
         adminKey: 'admin',
-        sessionQuery: 'local-x',
+        ...linkTo({ session: 'local-x' }),
         initialTimestamp: 1,
       })
       const next = reloadSessionLoader(
@@ -1519,25 +1181,17 @@ describe('SessionLoader', () => {
     it('creates with full snapshot', () => {
       const loader = SessionLoader.create({
         configPath: '/path/to/config.json',
-        sessionQuery: 'local-abc123',
+        ...linkTo({ session: 'local-abc123' }),
         password: 'secret',
         adminKey: 'admin123',
-        loc: 'chr1:1-1000',
-        sessionTracks: '[]',
-        assembly: 'hg38',
-        tracks: 'track1',
-        tracklist: true,
-        highlight: 'chr1:100-200',
-        nav: false,
         initialTimestamp: 1234567890,
-        hubURL: ['https://example.com/hub.txt'],
         configSnapshot: { assemblies: [] },
         sessionSource: { type: 'snapshot', snapshot: { id: 'test' } },
       })
       const snap = getSnapshot(loader)
       expect(snap.configPath).toBe('/path/to/config.json')
       expect(snap.sessionQuery).toBe('local-abc123')
-      expect(snap.hubURL).toEqual(['https://example.com/hub.txt'])
+      expect(snap.link).toEqual({ type: 'local', id: 'abc123' })
     })
   })
 })

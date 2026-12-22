@@ -1,5 +1,4 @@
 import { applyDefaultSessionViewInit } from './applyDefaultSessionViewInit.ts'
-import { buildLgvInit } from './sessionLoaderHelpers.ts'
 
 import type { InitState } from '@jbrowse/plugin-linear-genome-view'
 
@@ -38,10 +37,10 @@ test('url params layer over a pending launch instead of replacing it', () => {
     tracks: ['genes'],
   })
 
-  applyDefaultSessionViewInit(
-    session,
-    buildLgvInit({ loc: 'ctgB:1-100', assembly: 'volvox' }),
-  )
+  applyDefaultSessionViewInit(session, {
+    loc: 'ctgB:1-100',
+    assembly: 'volvox',
+  })
 
   expect(applied).toEqual([
     { assembly: 'volvox', tracks: ['genes'], loc: 'ctgB:1-100' },
@@ -53,7 +52,7 @@ test('url params layer over a pending launch instead of replacing it', () => {
 test('an assembly-less url falls back to the pending launch assembly', () => {
   const { session, applied } = makeSession({ assembly: 'volvox' })
 
-  applyDefaultSessionViewInit(session, buildLgvInit({ loc: 'ctgB:1-100' }))
+  applyDefaultSessionViewInit(session, { loc: 'ctgB:1-100' })
 
   expect(applied).toEqual([{ assembly: 'volvox', loc: 'ctgB:1-100' }])
 })
@@ -68,7 +67,7 @@ test('a url that switches assemblies drops the pending launch', () => {
     loc: 'ctgA:1-100',
   })
 
-  applyDefaultSessionViewInit(session, buildLgvInit({ assembly: 'volvox2' }))
+  applyDefaultSessionViewInit(session, { assembly: 'volvox2' })
 
   expect(applied).toEqual([{ assembly: 'volvox2' }])
 })
@@ -76,7 +75,7 @@ test('a url that switches assemblies drops the pending launch', () => {
 test('no resolvable assembly applies nothing', () => {
   const { session, applied } = makeSession()
 
-  applyDefaultSessionViewInit(session, buildLgvInit({ loc: 'ctgB:1-100' }))
+  applyDefaultSessionViewInit(session, { loc: 'ctgB:1-100' })
 
   expect(applied).toEqual([])
 })
@@ -89,10 +88,7 @@ test('an aliased assembly keeps the pending launch', () => {
     { GRCh38: 'GRCh38', hg38: 'GRCh38' },
   )
 
-  applyDefaultSessionViewInit(
-    session,
-    buildLgvInit({ assembly: 'hg38', loc: 'chr1:1-100' }),
-  )
+  applyDefaultSessionViewInit(session, { assembly: 'hg38', loc: 'chr1:1-100' })
 
   expect(applied).toEqual([
     { assembly: 'hg38', tracks: ['genes'], loc: 'chr1:1-100' },
@@ -107,7 +103,7 @@ test('unrecognized assembly names still compare as written', () => {
     tracks: ['genes'],
   })
 
-  applyDefaultSessionViewInit(session, buildLgvInit({ assembly: 'volvox2' }))
+  applyDefaultSessionViewInit(session, { assembly: 'volvox2' })
 
   expect(applied).toEqual([{ assembly: 'volvox2' }])
 })

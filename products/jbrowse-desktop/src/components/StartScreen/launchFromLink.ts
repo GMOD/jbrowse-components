@@ -132,18 +132,15 @@ export async function launchFromLink(
   if (snapshotLink) {
     return launchSessionSnapshot(snapshotLink, deps)
   }
-  let parsed
-  try {
-    parsed = parseSessionSpecUrl(link)
-  } catch (e) {
-    const configUrl = parseConfigUrl(link)
-    if (!configUrl) {
-      throw e
-    }
+  const defaultConfigUrl = parseConfigUrl(link)
+  if (defaultConfigUrl) {
     // no spec to run: the config's own defaultSession is the session, the same
     // as opening that config from a file
-    return createPluginManager(await fetchLinkedConfig(configUrl, fetchConfig))
+    return createPluginManager(
+      await fetchLinkedConfig(defaultConfigUrl, fetchConfig),
+    )
   }
+  const parsed = parseSessionSpecUrl(link)
   const spec = linkData(parsed.spec, parsed.pageUrl)
   // a spec carrying its own sessionAssemblies needs no config; anything else
   // resolves its assembly/track names against the config the link points at

@@ -455,7 +455,7 @@ function withDeltas(
 
 // The plugin definitions the recipient will not already have, carried in the
 // session as `sessionPlugins` — the one channel a jbrowse-web session has for
-// them, and one it triages before loading (SessionLoader.loadSession). Without
+// them, and one it triages before loading (loadBoot). Without
 // this, a desktop session using a plugin's view or track type opens on a
 // jbrowse-web that never registered the type, and the view is dropped on load.
 //

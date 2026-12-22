@@ -255,7 +255,7 @@ test('rejects a non-URL', () => {
 
 // The `&loc=`/`&assembly=` shorthand: the link form the URL params docs teach
 // and the one people write by hand. jbrowse-web turns it into a spec of exactly
-// one LGV (decodeJb1StyleSession); these pin that this does the same, since a
+// one LGV; these pin that this does the same, since a
 // link that means one view in web and another in Desktop is the whole failure
 // this module exists to prevent.
 describe('the loc/assembly shorthand', () => {
