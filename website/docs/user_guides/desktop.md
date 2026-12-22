@@ -262,6 +262,7 @@ can be moved, copied to someone else or
 ```bash
 jbrowse add-assembly genome.fa --name mygenome --load copy --out myproject
 jbrowse add-track reads.bam --load copy --out myproject --name "My reads"
+jbrowse add-track genes.sorted.gff3.gz --load copy --out myproject --name "My genes"
 jbrowse text-index --out myproject
 ```
 

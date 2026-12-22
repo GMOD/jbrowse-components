@@ -19,6 +19,7 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   quickstart_desktop: {
     src: 'desktop-quickstart.png',
     band: [0.2, 0.9],
+    position: 'left',
   },
   agent_synteny: {
     // The X region: two reverse blocks crossing, forward alignment red on both
@@ -35,13 +36,14 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     src: 'alphagenome/variant_difference.png',
     caption:
       "AlphaGenome's predicted effect of a leukemia insertion on open chromatin, RNA and H3K27ac at TAL1.",
-    band: [0.19, 0.99],
+    band: [0.35, 0.99],
+    xband: [0.45, 1],
     position: 'center',
   },
   embed_linear_genome_view: {
     src: 'embed_linear_genome_view/final.png',
     band: [0.03, 0.7],
-    position: 'center',
+    position: 'left',
   },
   analyze_trio: {
     // the haplotype rows and their framed pairs, starting at the connector
