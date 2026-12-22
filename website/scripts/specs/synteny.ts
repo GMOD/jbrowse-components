@@ -285,10 +285,6 @@ const TNNT3_FRAME = {
   readyTimeout: 120000,
 }
 
-const TNNT3_GENE_ORDER_PAGE =
-  'https://staging.genomes.jbrowse.org/conserved-gene-order/?gene=TNNT3&ref=9606'
-const STAR_LINK = 'a[title^="One lane per genome"]'
-
 // All eight lanes but platypus store this region forward, so a blue ribbon is
 // an inversion against hg38. Swapping a lane can break that.
 function tnnt3StarSession() {
@@ -3269,38 +3265,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     parts: [
       'genomes_synteny/ribbons_default',
       'genomes_synteny/ribbons_curved',
-    ],
-  },
-
-  // Staging only: production gates the link off (`features.multiwayStar` in
-  // jb2hubs). The table re-sorts while "Working out which species" shows.
-  {
-    mode: 'url',
-    name: 'genomes_synteny/star_link',
-    noSession: true,
-    url: TNNT3_GENE_ORDER_PAGE,
-    readySelector: STAR_LINK,
-    readyTimeout: 90000,
-    viewportWidth: 1100,
-    viewportHeight: 760,
-    liveLabel: 'Open the TNNT3 conserved gene order page',
-    diffThreshold: 0.02,
-    actions: [
-      {
-        type: 'waitForText',
-        text: 'Working out which species',
-        hidden: true,
-        timeout: 90000,
-      },
-      { type: 'hover', selector: STAR_LINK },
-      { type: 'delay', ms: 500 },
-    ],
-    annotations: [
-      {
-        type: 'box',
-        anchor: { selector: STAR_LINK },
-        strokeWidth: 3,
-      },
     ],
   },
 
