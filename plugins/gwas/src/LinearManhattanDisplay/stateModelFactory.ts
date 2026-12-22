@@ -83,11 +83,12 @@ export function stateModelFactory(
        */
       get hasLdData(): boolean {
         const track = self.parentTrack
-        const members: { ldAdapter?: unknown }[] =
-          getConf(track, ['adapter', 'subadapters']) ?? []
+        const members = getConf(track, ['adapter', 'subadapters']) as
+          | { ldAdapter?: unknown }[]
+          | undefined
         return (
           getConf(track, ['adapter', 'ldAdapter']) !== undefined ||
-          members.some(m => m.ldAdapter !== undefined)
+          members?.some(m => m.ldAdapter !== undefined) === true
         )
       },
       /**
