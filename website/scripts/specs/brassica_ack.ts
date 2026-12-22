@@ -55,7 +55,6 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
               field: 'ack_block',
               scale: {
                 domain: ['U'],
-                range: ['#d62728'],
                 unknown: 'lightgrey',
               },
             },

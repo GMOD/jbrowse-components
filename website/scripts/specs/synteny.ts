@@ -1261,7 +1261,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'grey: gene span, no model',
+        text: 'grey: its ortholog is out of view',
         fontSize: 15,
         leader: true,
         anchor: {
@@ -1887,15 +1887,15 @@ export const syntenySpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'Inverted in the orangutans',
+        text: 'Siamang: same way as human',
         leader: true,
         anchor: {
           trackId: 't2t_apes_cactus',
           loc: 'chr17:46,000,000',
-          fracY: 0.58,
+          fracY: 0.855,
         },
         dx: 300,
-        dy: 75,
+        dy: 0,
       },
     ],
   },
