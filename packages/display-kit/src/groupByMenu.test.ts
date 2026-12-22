@@ -103,6 +103,34 @@ test('a stored field no radio offers shows checked and disabled, one not honored
   ])
 })
 
+test('a stored choice the display cannot honor stays checked and disabled, with the reason', () => {
+  const radios = (current: string) =>
+    groupByRadioMenuItem({
+      current,
+      options: [
+        { type: 'strand', label: 'Strand' },
+        { type: 'mapq', label: 'Mapping quality' },
+      ],
+      onSelect: () => {},
+      onNone: () => {},
+      offered: () => false,
+      unavailableHelpText: 'why',
+    }).subMenu.map(item => [
+      'label' in item && item.label,
+      'checked' in item && item.checked,
+      'disabledHelpText' in item ? item.disabledHelpText : undefined,
+    ])
+  // the unstored choice stays hidden
+  expect(radios('strand')).toEqual([
+    ['None', false, undefined],
+    ['Strand', true, 'why'],
+  ])
+  expect(radios('mateAssembly')).toEqual([
+    ['None', false, undefined],
+    ['mateAssembly', true, 'why'],
+  ])
+})
+
 describe('colorsWithGrouping', () => {
   const rule = (
     value: string | undefined,

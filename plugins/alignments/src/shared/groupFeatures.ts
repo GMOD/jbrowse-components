@@ -784,7 +784,7 @@ export function facetUnitNotices(
 ): string[] {
   return facet && facetForUnit(facet, unit) === undefined
     ? [
-        `facet: ${facet.field} differs between a chain's reads, so unit: "chain" draws one ungrouped section`,
+        `facet: reads of one pair can differ in ${facet.field}, so unit: "chain" ("View as pairs/link supplementary alignments") draws one ungrouped section`,
       ]
     : []
 }

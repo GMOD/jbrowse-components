@@ -509,7 +509,7 @@ test('mate-assembly grouping pins features with no mate assembly last', () => {
 // chain mode, where it matters most.
 test('a facet a chain cannot honor says so beside the ungrouped picture', () => {
   expect(facetUnitNotices({ field: 'mapq' }, 'chain')).toEqual([
-    'facet: mapq differs between a chain\'s reads, so unit: "chain" draws one ungrouped section',
+    'facet: reads of one pair can differ in mapq, so unit: "chain" ("View as pairs/link supplementary alignments") draws one ungrouped section',
   ])
   expect(facetUnitNotices({ field: 'mapq' }, 'read')).toEqual([])
   expect(facetUnitNotices({ field: 'pairOrientation' }, 'chain')).toEqual([])

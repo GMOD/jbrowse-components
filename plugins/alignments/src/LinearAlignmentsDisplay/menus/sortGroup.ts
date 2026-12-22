@@ -259,6 +259,8 @@ export function getGroupByMenuItem(model: GroupByMenuModel) {
     current: tag !== undefined ? TAG_FIELD_PREFIX : field,
     options: GROUP_OPTIONS,
     unit: model.unit,
+    unavailableHelpText:
+      'Reads of one pair can differ in this. Turn off "View as pairs/link supplementary alignments" to group by it',
     onSelect: field => {
       model.facetByField(field)
     },

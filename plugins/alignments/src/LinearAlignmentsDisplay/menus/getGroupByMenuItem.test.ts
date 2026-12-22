@@ -78,12 +78,19 @@ test('picking a per-read dimension sets it; picking None ungroups', () => {
   expect(facetByField).toHaveBeenCalledWith('')
 })
 
-// A stored per-read grouping that chain mode no longer offers degrades to
-// ungrouped in the worker, so the menu should show None checked rather than a
-// blank radio group.
-test('a stored dimension not offered in chain mode falls back to None', () => {
+// A stored per-read grouping that chain mode cannot honor keeps its radio,
+// checked and disabled, so the menu does not claim the choice is gone.
+test('a stored dimension not offered in chain mode stays checked and disabled', () => {
   const items = radios(makeModel({ field: 'strand', unit: 'chain' }).model)
-  expect(items.filter(i => i.checked).map(i => i.label)).toEqual(['None'])
+  expect(items.filter(i => i.checked)).toMatchObject([
+    {
+      label: 'Strand',
+      disabled: true,
+      disabledHelpText:
+        'Reads of one pair can differ in this. Turn off "View as pairs/link supplementary alignments" to group by it',
+    },
+  ])
+  expect(items.map(i => i.label)).not.toContain('Mapping quality')
 })
 
 // A `hidden` dimension has no radio here, but one a config stored still

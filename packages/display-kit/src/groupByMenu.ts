@@ -31,23 +31,23 @@ export type GroupByRadioItem<T extends string> =
 
 // A stored dimension no radio names, a field only a config wrote, gets a
 // checked, disabled radio of its own, so the menu never ticks "None" over a
-// grouped track. One `offered` drops ticks "None": the display cannot honor it.
+// grouped track. One `offered` drops ticks "None", unless the caller says why
+// the display cannot honor it now.
 function storedRadio<T extends string>(
   current: T | undefined,
   radios: readonly { type: T }[],
   offered: (type: T) => boolean,
+  unavailableHelpText: string | undefined,
 ): GroupByRadioItem<T>[] {
-  return current === undefined ||
-    !offered(current) ||
-    radios.some(o => o.type === current)
-    ? []
-    : [
-        {
-          type: current,
-          label: current,
-          disabledHelpText: "Set in the track's config",
-        },
-      ]
+  if (current === undefined || radios.some(o => o.type === current)) {
+    return []
+  }
+  const disabledHelpText = offered(current)
+    ? "Set in the track's config"
+    : unavailableHelpText
+  return disabledHelpText
+    ? [{ type: current, label: current, disabledHelpText }]
+    : []
 }
 
 /**
@@ -57,7 +57,8 @@ function storedRadio<T extends string>(
  * at a glance and a common one is a click away with no dialog round-trip.
  * `options` select directly through `onSelect`; `extra` radios carry their own
  * handler. `offered` drops the dimensions the display cannot honor right now,
- * so a radio never ticks a choice that changes nothing. `X` is the extras'
+ * so a radio never ticks a choice that changes nothing; a stored one stays,
+ * checked and disabled, where `unavailableHelpText` is given. `X` is the extras'
  * type space, wider than `T` where a dimension only a dialog can pick exists.
  */
 export function groupByRadioMenuItem<T extends string, X extends string = T>({
@@ -67,6 +68,7 @@ export function groupByRadioMenuItem<T extends string, X extends string = T>({
   onNone,
   extra = [],
   offered = () => true,
+  unavailableHelpText,
 }: {
   current: T | X | undefined
   options: GroupByRadioOption<T>[]
@@ -74,12 +76,20 @@ export function groupByRadioMenuItem<T extends string, X extends string = T>({
   onNone: () => void
   extra?: GroupByRadioItem<X>[]
   offered?: (type: T | X) => boolean
+  unavailableHelpText?: string
 }) {
-  const dimensions = options.filter(o => offered(o.type))
+  const dimensions = options.filter(
+    o => offered(o.type) || (!!unavailableHelpText && o.type === current),
+  )
   const offeredExtras = extra.filter(e => offered(e.type))
   const extras: GroupByRadioItem<T | X>[] = [
     ...offeredExtras,
-    ...storedRadio(current, [...dimensions, ...offeredExtras], offered),
+    ...storedRadio(
+      current,
+      [...dimensions, ...offeredExtras],
+      offered,
+      unavailableHelpText,
+    ),
   ]
   const checked = [...dimensions, ...extras].some(o => o.type === current)
     ? current
@@ -112,13 +122,18 @@ export function groupByRadioMenuItem<T extends string, X extends string = T>({
     subMenu: [
       radio({ label: 'None' }, onNone, true),
       ...dimensions.map(o =>
-        radio(
-          o,
-          () => {
-            onSelect(o.type)
-          },
-          true,
-        ),
+        offered(o.type)
+          ? radio(
+              o,
+              () => {
+                onSelect(o.type)
+              },
+              true,
+            )
+          : extraRadio({
+              ...o,
+              disabledHelpText: unavailableHelpText!,
+            }),
       ),
       // `false`, not omitted: `staysOpenOnClick` defaults a radio to staying
       // open, which leaves both menus standing over the dialog it just opened.
