@@ -268,7 +268,6 @@ export function makeFeatureData(
     labelKinds: { name: true, description: true, subfeature: true },
     featureCount: 0,
     hasMultiIsoformGenes: false,
-    isoformPicks: { byTag: {}, byLength: 0, byCap: 0 },
     ...overrides,
   }
 }

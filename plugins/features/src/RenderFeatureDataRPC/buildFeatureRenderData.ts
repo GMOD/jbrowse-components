@@ -1,6 +1,5 @@
 import { collectRenderData } from './collectRenderData.ts'
 import { findGlyph } from './glyphs/findGlyph.ts'
-import { summarizeIsoformPicks } from './isoformPicks.ts'
 
 import type { DisplayConfig } from './renderConfig.ts'
 import type { FeatureDataResult } from './rpcTypes.ts'
@@ -66,6 +65,5 @@ export function buildFeatureRenderData({
     ...packed,
     featureCount: layouts.length,
     hasMultiIsoformGenes: layouts.some(layout => layout.hasMultipleIsoforms),
-    isoformPicks: summarizeIsoformPicks(layouts),
   }
 }

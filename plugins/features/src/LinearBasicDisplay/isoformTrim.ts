@@ -75,6 +75,11 @@ export function trimIsoformStack(
   }
 }
 
+/** Whether the worker shipped the gene collapsed, `representative`'s doing. */
+export function shipsFewerIsoforms({ children, isoformCount }: IsoformStack) {
+  return children.filter(child => child.isoform).length < isoformCount
+}
+
 export interface IsoformBadge {
   hidden: number
   expanded: boolean

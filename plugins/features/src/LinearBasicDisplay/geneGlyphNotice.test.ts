@@ -78,7 +78,7 @@ describe('gene-glyph collapse notice', () => {
       collapsed: true,
       dismissed: false,
       mode: 'representative',
-      picks: { byTag: {}, byLength: 0, byCap: 0 },
+      picks: { byTag: {}, byLength: 0 },
       setMode: expect.any(Function),
       dismiss: expect.any(Function),
     })
@@ -91,29 +91,41 @@ describe('gene-glyph collapse notice', () => {
     expect(display.geneGlyphNotice!.dismissed).toBe(true)
   })
 
-  it('sums each region’s picks into the notice the chip reads', () => {
+  it('counts a collapsed gene once however many regions show it, and a gene an origin cuts once', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
     display.setTranscriptMode('representative')
-
-    for (const [num, byTag] of [
-      [0, { 'RefSeq Select': 3 }],
-      [1, { 'RefSeq Select': 2, 'MANE Select': 1 }],
-    ] as const) {
-      display.setRpcData(
-        num,
-        makeFeatureData({
-          hasMultiIsoformGenes: true,
-          isoformPicks: { byTag, byLength: 1, byCap: 0 },
-        }),
-        { ...region, start: num * 100, end: num * 100 + 100 },
-      )
+    const collapsed = { isoforms: 4, drawn: 1, collapsedIsoformCount: 1 }
+    const spanning = {
+      featureId: 'spanning',
+      startBp: 0,
+      endBp: 200,
+      canonicalTag: 'RefSeq Select',
+      ...collapsed,
     }
+    display.setRpcData(
+      0,
+      packStackedGenes([
+        spanning,
+        { featureId: 'untagged', startBp: 10, endBp: 40, ...collapsed },
+        { featureId: 'whole', startBp: 50, endBp: 90, isoforms: 2 },
+      ]),
+      region,
+    )
+    display.setRpcData(
+      1,
+      packStackedGenes([spanning, { ...spanning, featureId: 'ring' }]),
+      { ...region, start: 100, end: 200 },
+    )
+    display.setRpcData(
+      2,
+      packStackedGenes([{ ...spanning, featureId: 'ring-origin' }]),
+      { ...region, start: 200, end: 300 },
+    )
 
     expect(display.geneGlyphNotice!.picks).toEqual({
-      byTag: { 'RefSeq Select': 5, 'MANE Select': 1 },
-      byLength: 2,
-      byCap: 0,
+      byTag: { 'RefSeq Select': 2 },
+      byLength: 1,
     })
   })
 
@@ -167,10 +179,7 @@ describe('gene-glyph collapse notice', () => {
 
     display.setRpcData(
       0,
-      makeFeatureData({
-        hasMultiIsoformGenes: true,
-        isoformPicks: { byTag: { 'MANE Select': 4 }, byLength: 2, byCap: 0 },
-      }),
+      makeFeatureData({ hasMultiIsoformGenes: true }),
       region,
     )
     expect(display.geneGlyphIsoformCap).toBeUndefined()

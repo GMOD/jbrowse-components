@@ -561,7 +561,6 @@ function emptyRegionData(): FeatureDataResult {
     labelKinds: { name: false, description: false, subfeature: false },
     featureCount: 0,
     hasMultiIsoformGenes: false,
-    isoformPicks: { byTag: {}, byLength: 0, byCap: 0 },
   }
 }
 

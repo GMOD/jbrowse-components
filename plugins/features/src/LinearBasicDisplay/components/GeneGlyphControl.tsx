@@ -4,7 +4,7 @@ import { observer } from 'mobx-react'
 import { TRANSCRIPT_MODE_OPTIONS } from '../transcriptMode.ts'
 import { geneGlyphChipLabel, geneGlyphTooltip } from './geneGlyphTooltip.ts'
 
-import type { IsoformPicks } from '../../RenderFeatureDataRPC/isoformPicks.ts'
+import type { IsoformPicks } from '../isoformPicks.ts'
 import type { TranscriptMode } from '../transcriptMode.ts'
 
 // Opening the menu is how the user reads the notice, so the menu closing by any

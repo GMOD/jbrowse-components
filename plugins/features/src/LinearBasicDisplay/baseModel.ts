@@ -121,7 +121,6 @@ import {
   yMorphVolatiles,
 } from './yMorphViews.ts'
 
-import type { IsoformPicks } from '../RenderFeatureDataRPC/isoformPicks.ts'
 import type {
   Compactness,
   GeneGlyphSettings,
@@ -138,6 +137,7 @@ import type { FeatureRenderingBackend } from './components/featureRenderingBacke
 import type { PlacedFeatureLabels } from './components/labelPositioning.ts'
 import type { FeatureContextMenuInfo } from './featureContextMenu.ts'
 import type { FeatureMatch } from './featureHighlightInk.ts'
+import type { IsoformPicks } from './isoformPicks.ts'
 import type { LayoutRegionData } from './layoutInputs.ts'
 import type { GroupByScanOptions } from './scanGroupByCandidates.ts'
 import type { ShowLabelsMode } from './showLabelsMode.ts'

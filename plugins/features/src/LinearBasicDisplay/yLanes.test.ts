@@ -71,7 +71,6 @@ const featureDataLanes = {
   colorValues: 'other',
   featureCount: 'other',
   hasMultiIsoformGenes: 'other',
-  isoformPicks: 'other',
   bytes: 'other',
   unreadFilterFields: 'other',
 } satisfies Record<keyof FeatureDataResult, Lane>

@@ -3,7 +3,6 @@ import { geneGlyphChipLabel, geneGlyphTooltip } from './geneGlyphTooltip.ts'
 const picks = (byTag: Record<string, number>, byLength = 0) => ({
   byTag,
   byLength,
-  byCap: 0,
 })
 
 describe('gene-glyph chip label', () => {

@@ -1,5 +1,4 @@
 import type { FieldColorValues } from '../shared/fieldColorCandidates.ts'
-import type { IsoformPicks } from './isoformPicks.ts'
 import type { DisplayConfig } from './renderConfig.ts'
 import type {
   GatedFetchArgs,
@@ -151,9 +150,6 @@ export interface FeatureDataResult {
   // True when at least one gene in this region has >1 isoform, independent of
   // the current transcriptMode.
   hasMultiIsoformGenes: boolean
-
-  // Empty when nothing was collapsed.
-  isoformPicks: IsoformPicks
 
   // Index-estimated compressed bytes, undefined for adapters with no estimate.
   bytes?: number

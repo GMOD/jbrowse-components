@@ -15,16 +15,14 @@ import SegmentIcon from '@mui/icons-material/Segment'
 import UnfoldLessIcon from '@mui/icons-material/UnfoldLess'
 
 import { SUBFEATURE_LABEL_OPTIONS } from '../RenderFeatureDataRPC/displayModes.ts'
-import {
-  addTrimmedIsoformPicks,
-  mergeIsoformPicks,
-} from '../RenderFeatureDataRPC/isoformPicks.ts'
 import { GENE_LIKE_FIELD } from '../RenderFeatureDataRPC/renderConfig.ts'
+import { uncutFeatureId } from '../shared/uncutFeatureId.ts'
 import baseStateModelFactory from './baseModel.ts'
 import { basicDisplayGlyphViews } from './basicDisplayLayoutViews.ts'
 import { collapseIntronsMenuItem } from './collapseIntronsMenu.ts'
 import { geneGlyphRequestViews } from './featureRequestViews.ts'
-import { planIsoformTrims } from './isoformTrim.ts'
+import { tallyIsoformPicks } from './isoformPicks.ts'
+import { planIsoformTrims, shipsFewerIsoforms } from './isoformTrim.ts'
 import { hintedRadioItems, inertLabelHint } from './trackMenus.ts'
 import { TRANSCRIPT_MODE_OPTIONS } from './transcriptMode.ts'
 
@@ -126,36 +124,43 @@ export default function stateModelFactory(
       /**
        * #getter
        * What picked the transcript each collapsed gene in the loaded view is
-       * showing, summed over its regions: the chip names the commonest rule
-       * (`RefSeq Select`) instead of only saying that transcripts are hidden.
+       * showing, a gene several regions show counted once: the chip names the
+       * commonest rule (`RefSeq Select`) instead of only saying that
+       * transcripts are hidden.
        */
       get geneGlyphIsoformPicks() {
-        return addTrimmedIsoformPicks(
-          mergeIsoformPicks(
-            [...self.rpcDataMap.values()].map(data => data.isoformPicks),
-          ),
-          [...this.geneGlyphTrimmedGenes.values()],
+        const trimmed = this.geneGlyphTrimmedGenes
+        return tallyIsoformPicks(
+          new Map(
+            [...this.loadedIsoformStacks]
+              .filter(
+                ([id, stack]) => shipsFewerIsoforms(stack) || trimmed.has(id),
+              )
+              .map(([id, stack]) => [uncutFeatureId(id), stack]),
+          ).values(),
         )
+      },
+
+      // The first region's where several show a gene, as the packer draws it.
+      get loadedIsoformStacks(): ReadonlyMap<string, IsoformStack> {
+        const stacks = new Map<string, IsoformStack>()
+        for (const data of self.rpcDataMap.values()) {
+          for (const { featureId, isoformStack } of data.flatbushItems) {
+            if (isoformStack && !stacks.has(featureId)) {
+              stacks.set(featureId, isoformStack)
+            }
+          }
+        }
+        return stacks
       },
 
       // Re-planned from the stacks rather than read off the trimmed layout,
       // because a trimmed gene draws exactly like a gene with that many
       // transcripts.
       get geneGlyphTrimmedGenes() {
-        const maxIsoforms = self.fitStage.maxIsoforms
-        const stacks: [string, IsoformStack][] = []
-        const seen = new Set<string>()
-        for (const data of self.rpcDataMap.values()) {
-          for (const item of data.flatbushItems) {
-            if (item.isoformStack && !seen.has(item.featureId)) {
-              seen.add(item.featureId)
-              stacks.push([item.featureId, item.isoformStack])
-            }
-          }
-        }
         return planIsoformTrims(
-          stacks,
-          maxIsoforms,
+          this.loadedIsoformStacks,
+          self.fitStage.maxIsoforms,
           self.expandedGeneIdSet,
           self.layoutInputs.bpPerPx,
         ).trims

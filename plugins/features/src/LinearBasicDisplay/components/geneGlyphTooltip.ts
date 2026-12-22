@@ -2,9 +2,9 @@ import {
   anyIsoformsHidden,
   dominantIsoformTag,
   isoformPickEntries,
-} from '../../RenderFeatureDataRPC/isoformPicks.ts'
+} from '../isoformPicks.ts'
 
-import type { IsoformPicks } from '../../RenderFeatureDataRPC/isoformPicks.ts'
+import type { IsoformPicks } from '../isoformPicks.ts'
 import type { TranscriptMode } from '../transcriptMode.ts'
 
 export function geneGlyphChipLabel(

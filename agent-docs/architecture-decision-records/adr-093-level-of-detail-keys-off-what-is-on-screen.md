@@ -63,8 +63,8 @@ boundary did the hiding.**
   returns `{ trims, badges }` and applies the gate itself, which is what stops
   `decideLabelReservations`' pricing and `applyIsoformTrim`'s writing from
   disagreeing about a badge. A worker-collapsed gene stays OUT of `trims` —
-  nothing is dropped on the main thread there — so `isoformPicks.byCap` and the
-  `full` rung's array identity are unchanged.
+  nothing is dropped on the main thread there — so the `full` rung's array
+  identity is unchanged.
 
 - **`auto` gates on the on-screen density.** `labelDensityPerPx`
   (`baseModel.ts`) is `onScreenFeatureIds.size` over the summed `widthPx` of the
