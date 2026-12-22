@@ -191,6 +191,7 @@ export default function stateModelFactory(
         (): {
           framesGateBlocked: boolean
           reportedRows: MafRow[]
+          reportedRowsAdapter: Record<string, unknown> | undefined
           treeNewickVolatile: string | undefined
           speciesListed: boolean
           sampleWarnings: string[]
@@ -212,6 +213,11 @@ export default function stateModelFactory(
            * narrows that by the focus.
            */
           reportedRows: [],
+          /**
+           * #volatile
+           * The adapter config `reportedRows` was read under.
+           */
+          reportedRowsAdapter: undefined,
           /**
            * #volatile
            * The adapter's guide tree as newick, which `rowTree` draws while some

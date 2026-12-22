@@ -52,8 +52,14 @@ export interface MafReportedRowsHost {
   sampleWarnings: string[]
 }
 
+/** What {@link mafRowActions} reads beside what it writes. */
+export interface MafRowActionsHost extends MafReportedRowsHost {
+  adapterConfig: Record<string, unknown>
+  reportedRowsAdapter: Record<string, unknown> | undefined
+}
+
 /** How the worker's row set lands on the display. */
-export function mafRowActions(self: MafReportedRowsHost) {
+export function mafRowActions(self: MafRowActionsHost) {
   return {
     /**
      * #action
@@ -62,7 +68,8 @@ export function mafRowActions(self: MafReportedRowsHost) {
      * `samplesCanonical` marks the set authoritative (config- or
      * tree-derived), so it replaces the rows. A discovery set names only
      * the genomes its region's blocks hold, so it unions into the known
-     * rows (`unionSources`).
+     * rows (`unionSources`), which are the ones this adapter config read:
+     * an edited adapter's first set starts over.
      *
      * The deepEqual guard covers the sample set only; a tree can change
      * while the set does not.
@@ -78,10 +85,15 @@ export function mafRowActions(self: MafReportedRowsHost) {
       samplesCanonical: boolean
       sampleWarnings?: string[]
     }) {
+      const { adapterConfig } = self
+      const known = deepEqual(adapterConfig, self.reportedRowsAdapter)
+        ? self.reportedRows
+        : []
+      self.reportedRowsAdapter = adapterConfig
       const next = placeCopyRows(
         samplesCanonical
-          ? withKnownCopies(self.reportedRows, samples)
-          : unionSources([self.reportedRows, samples]),
+          ? withKnownCopies(known, samples)
+          : unionSources([known, samples]),
       )
       if (!deepEqual(next, self.reportedRows)) {
         self.reportedRows = next

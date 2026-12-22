@@ -201,6 +201,38 @@ describe('LinearMafDisplay alignment fetch count', () => {
     expect(alignmentCalls(mockRpcCall)).toHaveLength(2)
   })
 
+  it('drops the species of the file before an adapter edit, and unions within a file', async () => {
+    const { createDisplay, mockRpcCall } = createMafTestEnvironment({
+      assemblyEnd: 50_000,
+      viewRegionEnd: 10_000,
+    })
+    const discover = (...names: string[]) => {
+      mockRpcCall.mockImplementation(() =>
+        Promise.resolve(
+          makeMafResult(
+            names.map(name => ({ name, label: name })),
+            false,
+          ),
+        ),
+      )
+    }
+    const { display } = createDisplay()
+    const rows = () => display.drawnRows.map((s: { name: string }) => s.name)
+    discover('hg38', 'mm10')
+    await settle(display)
+    discover('hg38', 'rn6')
+    display.reload()
+    await settle(display)
+    expect(rows()).toEqual(['hg38', 'mm10', 'rn6'])
+
+    discover('hg38', 'galGal6')
+    display.parentTrack.configuration.adapter.setSlot('framesAdapter', {
+      type: 'BigBedAdapter',
+    })
+    await settle(display)
+    expect(rows()).toEqual(['hg38', 'galGal6'])
+  })
+
   // The focus, `rows.kept`, is a fetch argument, but as a SET: the worker turns it into
   // `new Set(...)` and places nothing by it, so order is unobservable to the
   // fetch. The cache key is a JSON string though, so an unsorted array put the

@@ -4,6 +4,7 @@ import {
   measuredBytes,
 } from '@jbrowse/core/rpc/byteBudget'
 import { createStatusFanOut, isAbortException } from '@jbrowse/core/util'
+import { deepEqual } from '@jbrowse/core/util/deepEqual'
 import {
   callEachRegion,
   fetchRegionsBatched,
@@ -305,13 +306,16 @@ function payloadOf<R, T>(
 /**
  * The summary tier, as `CoarseTierMixin`'s read: `bigMafSummary` rows, one
  * payload per region. It publishes the sample set under the same staleness
- * guard, via the skeleton's `isStale`.
+ * guard, via the skeleton's `isStale`, and not from a read issued before an
+ * adapter edit: the refetch that supersedes one is debounced, so its reply can
+ * still land.
  */
 export async function fetchMafSummaryData(
   self: MafFetchSelf,
   regions: IndexedRegion[],
   ctx: FetchContext,
 ): Promise<CoarseTierResult<MafRegionPayload<MafSummaryRecord[]>>> {
+  const { adapterConfig } = self
   const batch = await callMafRegions(
     self,
     regions,
@@ -327,7 +331,7 @@ export async function fetchMafSummaryData(
   if (isRegionRefused(batch)) {
     return batch
   }
-  if (!ctx.isStale()) {
+  if (!ctx.isStale() && deepEqual(adapterConfig, self.adapterConfig)) {
     publishBatch(self, batch)
   }
   return {
