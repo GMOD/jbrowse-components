@@ -39,9 +39,7 @@ const GIANT_BMI_TRACK = {
     marks: [
       {
         mark: 'point',
-        transform: [
-          { type: 'filter', expr: "jexl:feature.ld_role != 'index'" },
-        ],
+        filter: [{ field: 'ld_role', noneOf: ['index'] }],
         encoding: {
           y: 'score',
           color: {
@@ -57,9 +55,7 @@ const GIANT_BMI_TRACK = {
       },
       {
         mark: 'point',
-        transform: [
-          { type: 'filter', expr: "jexl:feature.ld_role == 'index'" },
-        ],
+        filter: [{ field: 'ld_role', equal: 'index' }],
         encoding: {
           y: 'score',
           color: { value: '#c951c9' },

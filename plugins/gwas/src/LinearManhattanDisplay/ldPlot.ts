@@ -1,13 +1,14 @@
+import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { LD_FIELD, LD_ROLE_FIELD } from '../GWASAdapter/ldFields.ts'
 
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type {
   MarkConfig,
   MarkSnapshot,
   MarkTransformStepConfig,
-  StepSnapshot,
 } from '@jbrowse/plugin-marks'
 
 /** LocusZoom.js's r² cuts and the palette of the five bins between them. */
@@ -37,18 +38,9 @@ export const MANHATTAN_MARK = {
 /** The index SNP's color, apart from every r² bin. */
 export const LD_INDEX_COLOR = '#c951c9'
 
-// jexl, since a mark's `filter` step takes no field predicate and the partners'
-// test needs ADR-238's unbuilt `not`. Measured 2026-10-26 over a million BED
-// features: this filter ~200 ms warm, a compiled predicate ~25 ms
-const LD_PARTNERS_FILTER = {
-  type: 'filter' as const,
-  expr: `jexl:feature.${LD_ROLE_FIELD} != 'index'`,
-}
+const LD_PARTNERS_FILTER = { field: LD_ROLE_FIELD, noneOf: ['index'] }
 
-const LD_INDEX_FILTER = {
-  type: 'filter' as const,
-  expr: `jexl:feature.${LD_ROLE_FIELD} == 'index'`,
-}
+const LD_INDEX_FILTER = { field: LD_ROLE_FIELD, equal: 'index' }
 
 const LD_INDEX_SHAPE = {
   field: LD_ROLE_FIELD,
@@ -145,11 +137,21 @@ export function colorsByLd(
   return mark.mark.type === 'point' && placesEachSnp(mark, sharedSteps)
 }
 
+function isPartnersFilter({ field, noneOf }: FieldPredicate) {
+  return (
+    field === LD_ROLE_FIELD && noneOf?.length === 1 && noneOf[0] === 'index'
+  )
+}
+
+function isIndexFilter({ field, equal }: FieldPredicate) {
+  return field === LD_ROLE_FIELD && equal === 'index'
+}
+
 function partnersOf(mark: MarkSnapshot): MarkSnapshot {
   const own = mark.encoding?.color?.value
   return {
     ...mark,
-    transform: [LD_PARTNERS_FILTER, ...(mark.transform ?? [])],
+    filter: [...predicatesOf(mark.filter), LD_PARTNERS_FILTER],
     encoding: {
       ...mark.encoding,
       color: { ...(own === undefined ? {} : { value: own }), ...LD_COLOR },
@@ -160,7 +162,7 @@ function partnersOf(mark: MarkSnapshot): MarkSnapshot {
 function indexTwinOf(mark: MarkSnapshot): MarkSnapshot {
   return {
     ...mark,
-    transform: [LD_INDEX_FILTER, ...(mark.transform ?? [])],
+    filter: [...predicatesOf(mark.filter), LD_INDEX_FILTER],
     encoding: {
       ...mark.encoding,
       color: { value: LD_INDEX_COLOR },
@@ -192,14 +194,6 @@ export function withLd(
   return [...colored.slice(0, last + 1), ...twins, ...colored.slice(last + 1)]
 }
 
-function sameStep(want: { expr: string }) {
-  const bare = (expr: string) => expr.replaceAll(/\s+/g, '')
-  return (step: StepSnapshot) =>
-    step.type === 'filter' &&
-    step.expr !== undefined &&
-    bare(step.expr) === bare(want.expr)
-}
-
 // Each channel over an LD field falls back to the constant it held beside
 // the scale, or goes.
 function withoutLdScales(mark: MarkSnapshot): MarkSnapshot {
@@ -215,7 +209,7 @@ function withoutLdScales(mark: MarkSnapshot): MarkSnapshot {
   )
   return {
     ...mark,
-    transform: mark.transform?.filter(s => !sameStep(LD_PARTNERS_FILTER)(s)),
+    filter: predicatesOf(mark.filter).filter(p => !isPartnersFilter(p)),
     encoding: Object.fromEntries(encoding),
   }
 }
@@ -224,7 +218,8 @@ function withoutLdScales(mark: MarkSnapshot): MarkSnapshot {
  * The plot with LD coloring taken off, or undefined where nothing is left,
  * which is the default plot. The index twins go, as does a mark drawing an LD
  * field as its `x`, `y`, `row` or `text`; every other mark loses the partner
- * filter and any scale over an LD field. No mark is left reading LD.
+ * filter and any scale over an LD field. A filter of the user's own over an LD
+ * field stays.
  */
 export function withoutLd(
   marks: readonly MarkSnapshot[],
@@ -232,7 +227,7 @@ export function withoutLd(
   const kept = marks
     .filter(
       m =>
-        !m.transform?.some(sameStep(LD_INDEX_FILTER)) &&
+        !predicatesOf(m.filter).some(isIndexFilter) &&
         !ldChannels(m).some(c => PLOTTING_CHANNELS.has(c)),
     )
     .map(withoutLdScales)

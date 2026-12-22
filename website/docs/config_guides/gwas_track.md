@@ -109,9 +109,7 @@ right-clicking a point pins it as the index
     "marks": [
       {
         "mark": "point",
-        "transform": [
-          { "type": "filter", "expr": "jexl:feature.ld_role != 'index'" }
-        ],
+        "filter": [{ "field": "ld_role", "noneOf": ["index"] }],
         "encoding": {
           "y": "score",
           "color": {
@@ -131,9 +129,7 @@ right-clicking a point pins it as the index
       },
       {
         "mark": "point",
-        "transform": [
-          { "type": "filter", "expr": "jexl:feature.ld_role == 'index'" }
-        ],
+        "filter": [{ "field": "ld_role", "equal": "index" }],
         "encoding": {
           "y": "score",
           "color": { "value": "#c951c9" },

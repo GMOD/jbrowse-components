@@ -8,6 +8,7 @@ import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { INDEX_SNP_MISSING } from '../GWASAdapter/ldJoin.ts'
+import { MISSING_SCORE_COLUMN_FACT } from '../GWASAdapter/missingScoreColumn.ts'
 import { LD_COLOR, LD_INDEX_COLOR, LD_MARKS, MANHATTAN_MARK } from './ldPlot.ts'
 import { manhattanFixture, topHitFacts } from './manhattan.fixture.ts'
 import { createTestEnvironment } from './testEnv.ts'
@@ -282,6 +283,10 @@ test.each([
     [{ mark: 'point', encoding: { y: 'score', color: { value: 'green' } } }],
   ],
   [
+    "a mark's own filter",
+    [{ ...MANHATTAN_MARK, filter: [{ field: 'score', gte: 2 }] }],
+  ],
+  [
     'bins zoomed out and points zoomed in',
     [
       {
@@ -362,15 +367,12 @@ test('every index twin draws after the last partner, so the index is over every 
   }).createDisplay()
   display.setLdColoring(true)
   expect(
-    marksOf(display).map(m => [
-      m.transform?.find(step => step.type === 'filter')?.expr,
-      m.maxBpPerPx ?? m.minBpPerPx,
-    ]),
+    marksOf(display).map(m => [m.filter, m.maxBpPerPx ?? m.minBpPerPx]),
   ).toEqual([
-    ["jexl:feature.ld_role != 'index'", 1000],
-    ["jexl:feature.ld_role != 'index'", 1000],
-    ["jexl:feature.ld_role == 'index'", 1000],
-    ["jexl:feature.ld_role == 'index'", 1000],
+    [[{ field: 'ld_role', noneOf: ['index'] }], 1000],
+    [[{ field: 'ld_role', noneOf: ['index'] }], 1000],
+    [[{ field: 'ld_role', equal: 'index' }], 1000],
+    [[{ field: 'ld_role', equal: 'index' }], 1000],
   ])
   display.setLdColoring(true)
   expect(marksOf(display)).toHaveLength(4)
@@ -402,14 +404,12 @@ test('unticking a hand-edited LD plot leaves no mark reading LD', () => {
     marks: [
       {
         mark: 'point',
-        transform: [{ type: 'filter', expr: "jexl:feature.ld_role!='index'" }],
+        filter: [{ field: 'ld_role', noneOf: ['index'] }],
         encoding: { y: 'score', color: LD_COLOR, size: { field: 'r2' } },
       },
       {
         mark: 'point',
-        transform: [
-          { type: 'filter', expr: "jexl: feature.ld_role == 'index'" },
-        ],
+        filter: [{ field: 'ld_role', equal: 'index' }],
         encoding: { y: 'score', color: { value: '#c951c9' } },
       },
       { mark: 'text', encoding: { text: 'r2' } },
@@ -422,6 +422,21 @@ test('unticking a hand-edited LD plot leaves no mark reading LD', () => {
   expect(marksOf(display)).toEqual([
     { mark: { type: 'point' }, encoding: { y: 'score' } },
   ])
+})
+
+test.each([
+  { field: 'r2', gte: 0.8 },
+  { field: 'ld_role', valid: true },
+  { field: 'ld_role', oneOf: ['index'] },
+])('unticking keeps the filter %o the user wrote', entry => {
+  const { display } = createTestEnvironment({
+    marks: [{ ...MANHATTAN_MARK, filter: [entry] }],
+  }).createDisplay()
+  const before = marksOf(display)
+  display.setLdColoring(true)
+  expect(marksOf(display)).toHaveLength(2)
+  display.setLdColoring(false)
+  expect(marksOf(display)).toEqual(before)
 })
 
 test('a point sized by r² ticks the item, and unticking keeps its own size', () => {
@@ -547,4 +562,28 @@ test('a region whose join found no partner carries the notice to the corner', ()
   expect(display.notices).toEqual([
     expect.stringMatching(/^No point has LD data to the index SNP/),
   ])
+})
+
+test('a score column the file lacks is named where the plot reads the score, and only there', () => {
+  const load = (marks?: Record<string, unknown>[], x: number[] = []) => {
+    const { display } = createTestEnvironment({ marks }).createDisplay()
+    display.setRpcData(
+      0,
+      {
+        layers: [
+          {
+            ...manhattanFixture({ x, y: x, flatbush: false }),
+            skipped: 3,
+          },
+        ],
+        facts: { [MISSING_SCORE_COLUMN_FACT]: 'no such column' },
+      },
+      REGION,
+    )
+    return display.displayNotices
+  }
+  expect(load()).toEqual(['no such column'])
+  expect(load([{ mark: 'point', encoding: { y: 'beta' } }])).toEqual([])
+  // a formula step may write the score the file lacks
+  expect(load(undefined, [100])).toEqual([])
 })

@@ -32,8 +32,9 @@ it, and the menus that set both.
   fetch's output into the next fetch's input.
 - **A plot that names an LD field joins LD** (`joinsLd` scans the worker request
   for `r2` or `ld_role`, as a field or a word of a `jexl:`). LocusZoom's plot is
-  two point marks behind `ld_role` filters. `withLd` makes that pair of each
-  point mark and `withoutLd` strips exactly those pieces.
+  two point marks, each with an `ld_role` predicate in its own `filter`.
+  `withLd` makes that pair of each point mark and `withoutLd` strips exactly
+  those pieces.
 - **The LD fields are the join's alone.** The adapter drops a file column of
   either name: a summary file's own `r2` is imputation quality.
 - **The index's variant is found by its id** (`ldOfIndex`), read off the GWAS
