@@ -68,9 +68,9 @@ export async function run(args?: string[]) {
     notes,
     usage: 'jbrowse admin-server [root] [options]',
     options,
-    run: async ({ flags, positionals }) => {
+    run: async ({ flags, positional }) => {
       const { host, bodySizeLimit = '25mb' } = flags
-      const root = flags.root ?? positionals[0]
+      const root = flags.root ?? positional
 
       const { outFile, baseDir } = await setupConfigFile({ root })
       const port = parsePort({ portStr: flags.port })

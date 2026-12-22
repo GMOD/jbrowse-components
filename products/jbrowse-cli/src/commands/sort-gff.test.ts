@@ -41,10 +41,10 @@ describe('validateFileArgument', () => {
     }).toThrow(/does not exist/)
   })
 
-  test('throws when the path is a directory rather than a regular file', () => {
+  test('throws when the path is a directory', () => {
     expect(() => {
       validateFileArgument(dataDir, 'sort-gff', 'gff')
-    }).toThrow(/not a regular file/)
+    }).toThrow(/is a directory/)
   })
 
   test('throws for a missing argument when stdin is a TTY', () => {

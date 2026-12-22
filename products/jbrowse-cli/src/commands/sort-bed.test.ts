@@ -4,14 +4,16 @@
 
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
+import { gzipSync } from 'node:zlib'
 
 import { runCommand } from '../testUtils.ts'
 
 const bin = path.join(__dirname, '..', 'bin.ts')
 const dataDir = path.join(__dirname, '..', '..', 'test', 'data')
 
-function sortBed(args: string[], input?: string) {
+function sortBed(args: string[], input?: string | Buffer) {
   const { status, stdout, stderr } = spawnSync(
     'node',
     [bin, 'sort-bed', ...args],
@@ -56,6 +58,25 @@ describe('sort-bed', () => {
     expect(fromFile.status).toBe(0)
     expect(fromFile.stdout).toBe(fromStdin.stdout)
     expect(fromFile.stdout.length).toBeGreaterThan(0)
+  })
+
+  test('drops the track and browser lines tabix rejects', () => {
+    const custom = `browser position chr1:1-100\ntrack name=x\ntrack\nbrowser\tx\n${bed}`
+    expect(sortBed([], custom).stdout).toBe(sorted)
+  })
+
+  test('reads gzipped input as the text it holds', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jb-sort-bed-'))
+    expect(sortBed([], gzipSync(bed)).stdout).toBe(sorted)
+    const file = path.join(dir, 'in.bed')
+    try {
+      fs.writeFileSync(file, gzipSync(bed))
+      expect(sortBed([file]).stdout).toBe(sorted)
+      fs.writeFileSync(file, gzipSync(bed).subarray(0, 40))
+      expect(sortBed([file]).status).toBe(1)
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   test('surfaces an error for a nonexistent input file instead of exiting 0', async () => {

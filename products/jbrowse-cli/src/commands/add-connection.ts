@@ -113,8 +113,7 @@ export async function run(args?: string[]) {
     examples,
     usage,
     options,
-    run: async ({ flags, positionals }) => {
-      const connectionUrl = positionals[0]
+    run: async ({ flags, positional: connectionUrl }) => {
       requirePositional(connectionUrl, 'connectionUrl', usage)
 
       const { assemblyNames, type, name, config, connectionId, force } = flags

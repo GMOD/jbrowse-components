@@ -74,3 +74,24 @@ test('--json reports the same findings as data', async () => {
     ])
   })
 })
+
+test('takes an installation directory', async () => {
+  await runInTmpDir(async ctx => {
+    fs.mkdirSync(path.join(ctx.dir, 'jb2'))
+    fs.writeFileSync(
+      path.join(ctx.dir, 'jb2', 'config.json'),
+      JSON.stringify(config),
+    )
+    const { stdout, error } = await runCommand(['validate', 'jb2'])
+    expect(error).toBeUndefined()
+    expect(stdout).toContain('jb2/config.json looks good')
+  })
+})
+
+test('names the file that is not JSON', async () => {
+  await runInTmpDir(async ctx => {
+    fs.writeFileSync(path.join(ctx.dir, 'config.json'), '{bad')
+    const { error } = await runCommand(['validate'])
+    expect(error?.message).toContain('config.json is not valid JSON')
+  })
+})

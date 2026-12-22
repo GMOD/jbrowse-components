@@ -743,6 +743,50 @@ test('--perTrack writes the assembly name where the track spelled it by an alias
   })
 })
 
+test.each([[], ['--perTrack']])(
+  'keeps a config edit made while it was indexing (%s)',
+  async (...flags) => {
+    await runInTmpDir(async ctx => {
+      const configFile = path.join(ctx.dir, 'config.json')
+      const config = {
+        assemblies: [{ name: 'volvox', uri: 'volvox.2bit' }],
+        tracks: [
+          {
+            type: 'FeatureTrack',
+            trackId: 'genes',
+            assemblyNames: ['volvox'],
+            adapter: {
+              type: 'Gff3Adapter',
+              gffLocation: { uri: 'https://example.com/genes.gff3' },
+            },
+          },
+        ],
+      }
+      const added = { trackId: 'added', assemblyNames: ['volvox'] }
+      fs.writeFileSync(configFile, JSON.stringify(config))
+      mockGlobalFetch(() => {
+        fs.writeFileSync(
+          configFile,
+          JSON.stringify({ ...config, tracks: [...config.tracks, added] }),
+        )
+        return {
+          body: openWebStream(dataDir('au9_scaffold_subset_sync.gff3')),
+        }
+      })
+
+      const { error } = await runCommand(['text-index', '--quiet', ...flags])
+      expect(error).toBeUndefined()
+      const written = readJSON(configFile)
+      expect(written.tracks[1]).toEqual(added)
+      expect(
+        flags.length > 0
+          ? written.tracks[0].textSearch.adapter.uri
+          : written.aggregateTextSearchAdapters[0].uri,
+      ).toBe(flags.length > 0 ? 'trix/genes.ix' : 'trix/volvox.ix')
+    })
+  },
+)
+
 test('indexes a track that gives a uri and no adapter, and leaves it as written', async () => {
   await runInTmpDir(async ctx => {
     fs.copyFileSync(

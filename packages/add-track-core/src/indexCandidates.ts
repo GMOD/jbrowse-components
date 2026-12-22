@@ -253,5 +253,7 @@ export function resolveIndexType(
   indexName: string | undefined,
   fallback: 'BAI' | 'TBI',
 ) {
-  return indexName?.toUpperCase().endsWith('CSI') ? 'CSI' : fallback
+  return indexName && fileNameOf(indexName).toUpperCase().endsWith('CSI')
+    ? 'CSI'
+    : fallback
 }

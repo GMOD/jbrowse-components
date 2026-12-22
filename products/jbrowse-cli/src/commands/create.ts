@@ -43,11 +43,10 @@ export async function run(args: string[]) {
     examples,
     usage: 'jbrowse create [localPath] [options]',
     options,
-    run: async ({ flags, positionals }) => {
+    run: async ({ flags, positional: argsPath }) => {
       if (flags.listVersions) {
         await printVersions()
       } else {
-        const argsPath = positionals[0]
         if (!argsPath) {
           throw new Error(
             'Missing 1 required arg:\nlocalPath  Location where JBrowse 2 will be installed\nSee more help with --help',

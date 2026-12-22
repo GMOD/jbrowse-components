@@ -46,13 +46,13 @@ export async function run(args: string[]) {
     examples,
     usage: 'jbrowse upgrade [localPath] [options]',
     options,
-    run: async ({ flags, positionals }) => {
+    run: async ({ flags, positional }) => {
       if (flags.listVersions) {
         await printVersions()
       } else {
         // localPath is optional: `jbrowse upgrade` upgrades the install in the
         // current directory, as the examples and docs advertise
-        const argsPath = positionals[0] ?? '.'
+        const argsPath = positional ?? '.'
 
         if (!fs.existsSync(path.join(argsPath, 'manifest.json'))) {
           throw new Error(

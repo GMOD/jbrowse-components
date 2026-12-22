@@ -81,8 +81,7 @@ export async function run(args?: string[]) {
     notes,
     usage,
     options,
-    run: async ({ flags, positionals }) => {
-      const file = positionals[0]
+    run: async ({ flags, positional: file }) => {
       requirePositional(file, 'file', usage)
       // ahead of the bedGraphToBigWig check, so a file this command cannot read
       // says so even where UCSC's tools are not installed

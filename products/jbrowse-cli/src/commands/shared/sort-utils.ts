@@ -1,5 +1,7 @@
 import { once } from 'node:events'
 import { createReadStream } from 'node:fs'
+import { pipeline } from 'node:stream'
+import { createGunzip } from 'node:zlib'
 
 import { parseCommand } from '../../utils.ts'
 import {
@@ -9,6 +11,8 @@ import {
 } from '../process-utils.ts'
 import { validateFileArgument, validateRequiredCommands } from './validators.ts'
 
+import type { Readable } from 'node:stream'
+
 export interface SortConfig {
   description: string
   examples: string[]
@@ -16,11 +20,13 @@ export interface SortConfig {
   fileType: string
   /** a line that ends the data, which it and everything after it leave */
   endOfData?: string
+  /** the first words of lines that are neither header nor data, which are dropped */
+  notData?: string[]
 }
 
 export const BED_CONFIG: SortConfig = {
   description:
-    'Sort a BED file for tabix. It is `sort -k1,1 -k2,2n` with LC_ALL=C and a tab separator, plus every line starting with # kept at the top rather than sorted into the data, and blank lines dropped, which tabix rejects. Takes a file, or the same data on stdin',
+    'Sort a BED file for tabix. It is `sort -k1,1 -k2,2n` with LC_ALL=C and a tab separator, plus every line starting with # kept at the top rather than sorted into the data, and blank lines and the `track` and `browser` lines of a UCSC custom track dropped, which tabix rejects. Takes a file, or the same data on stdin, gzipped or not',
   examples: [
     '# sort bed and pipe to bgzip',
     '$ jbrowse sort-bed input.bed | bgzip > sorted.bed.gz',
@@ -30,11 +36,12 @@ export const BED_CONFIG: SortConfig = {
   ],
   sortColumn: 2,
   fileType: 'bed',
+  notData: ['track', 'browser'],
 }
 
 export const GFF_CONFIG: SortConfig = {
   description:
-    'Sort a GFF or GTF for tabix — the two share a refname/start column layout. It is `sort -k1,1 -k4,4n` with LC_ALL=C and a tab separator, plus every line starting with # kept at the top rather than sorted into the data, and blank lines dropped, which tabix rejects. A `##FASTA` section, which Prokka and Bakta append, is dropped with its pragma: tabix cannot index sequence lines, so load the sequence as the assembly. Takes a file, or the same data on stdin',
+    'Sort a GFF or GTF for tabix — the two share a refname/start column layout. It is `sort -k1,1 -k4,4n` with LC_ALL=C and a tab separator, plus every line starting with # kept at the top rather than sorted into the data, and blank lines dropped, which tabix rejects. A `##FASTA` section, which Prokka and Bakta append, is dropped with its pragma: tabix cannot index sequence lines, so load the sequence as the assembly. Takes a file, or the same data on stdin, gzipped or not',
   examples: [
     '# sort gff and pipe to bgzip',
     '$ jbrowse sort-gff input.gff | bgzip > sorted.gff.gz',
@@ -83,6 +90,9 @@ async function* lineBatches(input: AsyncIterable<Buffer | string>) {
 const isBlank = (line: Buffer) =>
   line.every(b => b === 0x20 || (b >= 0x09 && b <= 0x0d))
 
+const startsWith = (line: Buffer, start: Buffer) =>
+  line.subarray(0, start.length).equals(start)
+
 const withNewlines = (lines: Buffer[]) =>
   Buffer.concat(lines.flatMap(line => [line, NEWLINE]))
 
@@ -92,7 +102,7 @@ const withNewlines = (lines: Buffer[]) =>
 // interrupted run to leave behind.
 async function sortInput(
   input: AsyncIterable<Buffer | string>,
-  { sortColumn, endOfData }: SortConfig,
+  { sortColumn, endOfData, notData = [] }: SortConfig,
 ) {
   const sort = spawnTabSort(sortColumn)
   const closed = waitForProcessClose(sort)
@@ -109,6 +119,7 @@ async function sortInput(
   sort.stdout.pipe(process.stdout)
 
   const endMarker = endOfData ? Buffer.from(endOfData) : undefined
+  const dropped = notData.map(start => Buffer.from(start))
   let dataEnded = false
   for await (const lines of lineBatches(input)) {
     if (state.sortStopped || state.consumerGone) {
@@ -118,13 +129,18 @@ async function sortInput(
     const data = []
     for (const line of lines) {
       dataEnded =
-        dataEnded ||
-        (endMarker !== undefined &&
-          line.subarray(0, endMarker.length).equals(endMarker))
+        dataEnded || (endMarker !== undefined && startsWith(line, endMarker))
       if (!dataEnded) {
         if (line[0] === HASH) {
           headers.push(line)
-        } else if (!isBlank(line)) {
+        } else if (
+          !isBlank(line) &&
+          !dropped.some(
+            word =>
+              startsWith(line, word) &&
+              isBlank(line.subarray(word.length, word.length + 1)),
+          )
+        ) {
           data.push(line)
         }
       }
@@ -146,6 +162,23 @@ async function sortInput(
   return { exit, consumerGone: state.consumerGone }
 }
 
+// gzipped input, bgzipped included, is read as the text it holds: sorting its
+// bytes as lines wrote garbage and exited 0. Told by its first bytes, since
+// stdin has no name.
+async function openInput(file: string | undefined) {
+  const source: Readable = file ? createReadStream(file) : process.stdin
+  await once(source, 'readable')
+  const head: Buffer | null = source.read()
+  if (head) {
+    source.unshift(head)
+  }
+  return head?.[0] === 0x1f && head[1] === 0x8b
+    ? // the callback form hands a read error to the gunzip stream, whose reader
+      // throws it
+      pipeline(source, createGunzip(), () => {})
+    : source
+}
+
 export async function runSort(
   config: SortConfig,
   commandName: string,
@@ -156,12 +189,11 @@ export async function runSort(
     examples: config.examples,
     usage: `jbrowse ${commandName} [file] [options]`,
     options: {},
-    run: async ({ positionals }) => {
-      const file = positionals[0]
+    run: async ({ positional: file }) => {
       validateFileArgument(file, commandName, config.fileType)
       validateRequiredCommands(['sort'])
 
-      const input = file ? createReadStream(file) : process.stdin
+      const input = await openInput(file)
       const { exit, consumerGone } = await sortInput(input, config)
       input.destroy()
 

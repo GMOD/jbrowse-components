@@ -5,8 +5,8 @@
 
 import { Ajv2020 } from 'ajv/dist/2020.js'
 
+import { isRecord } from '../../isRecord.ts'
 import { configJsonSchema } from './configSchema.generated.ts'
-import { isRecord } from './liftConfig.ts'
 import { misnamedByTitle } from './misnamed.ts'
 import { didYouMeanKey } from './suggest.ts'
 

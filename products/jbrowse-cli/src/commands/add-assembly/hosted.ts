@@ -1,6 +1,6 @@
 import { HOSTED_HINT, fetchJson, genomeConfigUrl } from '@jbrowse/launch-args'
 
-import { isRecord } from '../../utils.ts'
+import { isRecord } from '../../isRecord.ts'
 
 import type { Assembly } from '../../base.ts'
 

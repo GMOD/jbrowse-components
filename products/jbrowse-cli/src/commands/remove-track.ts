@@ -27,8 +27,7 @@ export async function run(args?: string[]) {
       '$ jbrowse remove-track my_track_id --target /path/to/jb2/config.json',
     ],
     options: configTargetOptions,
-    run: async ({ flags, positionals }) => {
-      const trackId = positionals[0]
+    run: async ({ flags, positional: trackId }) => {
       requirePositional(trackId, 'trackId', usage)
 
       const target = await resolveConfigPath(flags.target, flags.out)

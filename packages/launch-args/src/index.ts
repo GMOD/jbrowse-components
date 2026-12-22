@@ -4,6 +4,7 @@ export {
   guessTrack,
   guessTrackType,
   makeLocationProtocol,
+  siblingSidecar,
   syntenyAdapterTypes,
 } from './fileAdapter.ts'
 export {

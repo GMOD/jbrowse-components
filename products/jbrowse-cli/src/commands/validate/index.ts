@@ -1,4 +1,10 @@
-import { parseCommand, readConfigFile, readJsonFile } from '../../utils.ts'
+import {
+  STDIN_ARG,
+  parseCommand,
+  readConfigFile,
+  readJsonFile,
+  resolveConfigPath,
+} from '../../utils.ts'
 import { configManifest } from './configManifest.generated.ts'
 import { configJsonSchema } from './configSchema.generated.ts'
 import { misnamedByTitle } from './misnamed.ts'
@@ -64,7 +70,8 @@ const examples = [
   '# check the config.json in the current directory',
   '$ jbrowse validate',
   '',
-  '# check a specific config or saved session',
+  '# check an installation directory, a specific config or a saved session',
+  '$ jbrowse validate /path/to/jb2/',
   '$ jbrowse validate /path/to/config.json',
   '$ jbrowse validate mysession.jbrowse',
   '',
@@ -102,10 +109,13 @@ export async function run(args?: string[]) {
     description,
     examples,
     notes,
-    usage: 'jbrowse validate [config.json] [options]',
+    usage: 'jbrowse validate [config.json or its directory] [options]',
     options,
-    run: async ({ flags, positionals }) => {
-      const file = positionals[0] ?? 'config.json'
+    run: async ({ flags, positional }) => {
+      const file =
+        positional === STDIN_ARG
+          ? positional
+          : await resolveConfigPath(positional)
       // readConfigFile, not readJsonFile: running from the wrong directory is the
       // most common way this fails, and it says which path it looked at.
       const config = await readConfigFile<unknown>(file)

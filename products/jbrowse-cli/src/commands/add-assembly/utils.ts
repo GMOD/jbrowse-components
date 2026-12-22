@@ -2,12 +2,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import { fileNameOf, sequenceFormatOf } from '@jbrowse/add-track-core'
+import { siblingSidecar } from '@jbrowse/launch-args'
 
+import { isRecord } from '../../isRecord.ts'
 import { isURL } from '../../types/common.ts'
 import {
   STDIN_ARG,
   debug,
-  isRecord,
   parseCommaSeparatedString,
   readInlineOrFileJson,
   readJsonFile,
@@ -31,27 +32,6 @@ export const sequenceTypes = [
 ] as const
 
 export type SequenceType = (typeof sequenceTypes)[number]
-
-const sequenceTypeNames = new Set<string>(sequenceTypes)
-
-function isSequenceType(t: string): t is SequenceType {
-  return sequenceTypeNames.has(t)
-}
-
-// parseArgs does not enforce the `choices` declared on --type, so an
-// unrecognized value would otherwise be silently dropped and the type guessed
-// from the file extension, masking a user typo. Returning the narrowed value
-// (rather than validating and leaving the caller to re-test the same string)
-// keeps the check and the narrowing in one place.
-export function parseSequenceType(type?: string): SequenceType | undefined {
-  if (type === undefined) {
-    return undefined
-  }
-  if (!isSequenceType(type)) {
-    throw new Error(`--type must be one of: ${sequenceTypes.join(', ')}`)
-  }
-  return type
-}
 
 export interface AssemblyFlags {
   type?: SequenceType
@@ -179,8 +159,6 @@ export async function getAssembly({
   filesToLoad: string[]
   faiToGenerate?: FaiToGenerate
 }> {
-  validateLoadAndLocation(argsSequence, runFlags.load)
-
   const type = runFlags.type ?? guessSequenceType(argsSequence)
   debug(
     runFlags.type ? `Type is: ${type}` : `No type specified, guessed: ${type}`,
@@ -203,10 +181,11 @@ export async function getAssembly({
     }
   }
 
+  validateLoadAndLocation(argsSequence, runFlags.load)
   const spec = seqSpecs[type]
   const sidecars = spec.sidecars.map(s => ({
     field: s.field,
-    path: runFlags[s.field] ?? `${argsSequence}${s.suffix}`,
+    path: runFlags[s.field] ?? siblingSidecar(argsSequence, s.suffix),
   }))
   const faiToGenerate =
     type === 'indexedFasta' &&
@@ -223,7 +202,7 @@ export async function getAssembly({
   const name =
     runFlags.name ||
     (sequenceFormatOf(fileNameOf(argsSequence))?.stem ??
-      path.basename(argsSequence))
+      fileNameOf(argsSequence))
   const adapter = {
     type: spec.adapterType,
     [spec.locField]: uri(argsSequence),
@@ -260,15 +239,7 @@ async function resolveRefNameAliasAdapter(
     debug(`Adding custom refNameAliases config: ${JSON.stringify(config)}`)
     return config
   }
-  // rewriting the path to a bare basename is only right when a load mode is
-  // going to copy the file next to config.json. With no --load — which a URL
-  // sequence forces, since --load with a URL is an error — the file stays where
-  // the user pointed at it, rather than the config naming a basename that
-  // nothing ever put there
-  const location = mapLocationForFiles(
-    refNameAliases,
-    runFlags.load ?? 'inPlace',
-  )
+  const location = mapLocationForFiles(refNameAliases, runFlags.load)
   debug(`refName aliases file location: ${location}`)
   return {
     type: 'RefNameAliasAdapter',

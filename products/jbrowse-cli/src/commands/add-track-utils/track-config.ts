@@ -2,8 +2,9 @@ import path from 'node:path'
 
 import { syntenyAdapterTypes } from '@jbrowse/launch-args'
 
+import { isRecord } from '../../isRecord.ts'
 import { isURL } from '../../types/common.ts'
-import { isRecord, parseCommaSeparatedString } from '../../utils.ts'
+import { parseCommaSeparatedString } from '../../utils.ts'
 import {
   displayDefaultSlots,
   displayDefaultsForTrackType,
@@ -14,12 +15,14 @@ import { parseJsonFlag } from './validators.ts'
 
 import type { Track } from '../../base.ts'
 
+// where the config finds `p`: beside itself once a load mode puts it there, and
+// otherwise wherever the user pointed
 export function mapLocationForFiles(
   p: string,
   load?: string,
   subDir?: string,
 ): string {
-  return !p || isURL(p) || load === 'inPlace'
+  return !p || !load || isURL(p) || load === 'inPlace'
     ? p
     : path.posix.join(subDir || '', path.basename(p))
 }
@@ -101,8 +104,11 @@ export function mergeDisplayDefaults({
     : {}
   const typed: Record<string, unknown> = {}
   if (height !== undefined) {
-    const asNumber = Number(height)
-    typed.height = Number.isNaN(asNumber) ? height : asNumber
+    const pixels = Number(height)
+    if (!(Number.isFinite(pixels) && pixels > 0)) {
+      throw new Error(`--height must be a number of pixels, got "${height}"`)
+    }
+    typed.height = pixels
   }
   const slots = displayDefaultSlots(trackType)
   const merged = mergeBySlots(mergeBySlots(existing, fromJson, slots), typed)

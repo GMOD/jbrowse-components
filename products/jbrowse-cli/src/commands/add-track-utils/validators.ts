@@ -1,5 +1,6 @@
+import { isRecord } from '../../isRecord.ts'
 import { isURL } from '../../types/common.ts'
-import { isRecord, parseCommaSeparatedString } from '../../utils.ts'
+import { parseCommaSeparatedString } from '../../utils.ts'
 
 import type { Config } from '../../base.ts'
 
@@ -19,19 +20,7 @@ export function parseJsonFlag(
   throw new Error(`${flagName} must be a JSON object`)
 }
 
-// parseArgs does not enforce an option's `choices`, so --load is checked here
-export const loadModes: readonly string[] = [
-  'copy',
-  'symlink',
-  'move',
-  'inPlace',
-]
-
-export function validateLoadOption(load?: string): void {
-  if (load && !loadModes.includes(load)) {
-    throw new Error(`--load must be one of: ${loadModes.join(', ')}`)
-  }
-}
+export const loadModes = ['copy', 'symlink', 'move', 'inPlace'] as const
 
 export function validateLoadAndLocation(location: string, load?: string): void {
   if (isURL(location) && load) {

@@ -10,10 +10,10 @@ export function validateFileArgument(
     // The sort pipeline's exit status is `sort`'s, which succeeds on empty
     // input, so a missing/unreadable file would otherwise "succeed" with empty
     // output. Fail loudly here instead.
-    if (!statSync(file, { throwIfNoEntry: false })?.isFile()) {
-      throw new Error(
-        `Input file does not exist or is not a regular file: ${file}`,
-      )
+    // A pipe is a file to read like any other: `sort-gff <(zcat in.gff.gz)`.
+    const stat = statSync(file, { throwIfNoEntry: false })
+    if (!stat || stat.isDirectory()) {
+      throw new Error(`Input file does not exist or is a directory: ${file}`)
     }
     try {
       accessSync(file, constants.R_OK)

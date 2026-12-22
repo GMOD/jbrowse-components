@@ -21,7 +21,7 @@ jest.mock('../../cliFetch')
 const { copyFile, writeFile, mkdir } = fs.promises
 
 test('add-assembly no load flag', async () => {
-  const { error } = await runCommand('add-assembly {}')
+  const { error } = await runCommand(['add-assembly', dataDir('simple.2bit')])
   expect(error?.message).toMatchSnapshot()
 })
 
@@ -755,5 +755,67 @@ describe('--genome', () => {
       ...extra,
     ])
     expect(error?.message).toContain(`${named} does not apply to --genome`)
+  })
+})
+
+test('a local FASTA takes a .fai at a URL', async () => {
+  await runInTmpDir(async ctx => {
+    const { error } = await runCommand([
+      'add-assembly',
+      dataDir('simple.fasta'),
+      '--faiLocation',
+      'https://example.com/simple.fasta.fai',
+      '--load',
+      'copy',
+    ])
+    expect(error).toBeUndefined()
+    expect(readConf(ctx).assemblies[0].sequence.adapter.faiLocation.uri).toBe(
+      'https://example.com/simple.fasta.fai',
+    )
+  })
+})
+
+test('a FASTA at a URL keeps the path of a local .fai', async () => {
+  await runInTmpDir(async ctx => {
+    await runCommand([
+      'add-assembly',
+      'https://example.com/simple.fasta',
+      '--faiLocation',
+      'indexes/simple.fasta.fai',
+    ])
+    expect(readConf(ctx).assemblies[0].sequence.adapter.faiLocation.uri).toBe(
+      'indexes/simple.fasta.fai',
+    )
+  })
+})
+
+test('an inline custom adapter needs no --load', async () => {
+  await runInTmpDir(async ctx => {
+    const { error } = await runCommand([
+      'add-assembly',
+      '{"type":"CustomAdapter"}',
+      '--name',
+      'simple',
+    ])
+    expect(error).toBeUndefined()
+    expect(readConf(ctx).assemblies[0].sequence.adapter).toEqual({
+      type: 'CustomAdapter',
+    })
+  })
+})
+
+test('fails on an unrecognized --refNameAliasesType value', async () => {
+  await runInTmpDir(async () => {
+    const { error } = await runCommand([
+      'add-assembly',
+      'https://example.com/simple.2bit',
+      '--refNameAliases',
+      '{"type":"CustomAdapter"}',
+      '--refNameAliasesType',
+      'Custom',
+    ])
+    expect(error?.message).toContain(
+      '--refNameAliasesType must be one of: aliases, custom',
+    )
   })
 })

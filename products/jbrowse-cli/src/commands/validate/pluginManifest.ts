@@ -1,4 +1,5 @@
-import { isRecord, listOf } from './liftConfig.ts'
+import { isRecord } from '../../isRecord.ts'
+import { listOf } from './liftConfig.ts'
 
 import type { ConfigManifest } from './types.ts'
 

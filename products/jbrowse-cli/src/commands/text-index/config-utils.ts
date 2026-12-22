@@ -57,12 +57,16 @@ export async function loadConfigForIndexing(
   return { config, configPath, outLocation: path.dirname(configPath) }
 }
 
+// v4 also took one assembly under a singular `assembly`
+function assembliesOf(config: Config) {
+  return config.assemblies ?? (config.assembly ? [config.assembly] : [])
+}
+
 // an assembly's name for each name or alias it goes by, so a track naming an
 // assembly by an alias still belongs to it
 function assemblyNamesByAlias(config: Config) {
   const byName = new Map<string, string>()
-  for (const { name, aliases = [] } of config.assemblies ??
-    (config.assembly ? [config.assembly] : [])) {
+  for (const { name, aliases = [] } of assembliesOf(config)) {
     for (const n of [name, ...aliases]) {
       byName.set(n, name)
     }
@@ -158,8 +162,7 @@ export function getTrackConfigs(
 ): PlacedTrack[] {
   // a config with one assembly may leave a track's assemblyNames off, as the
   // app reads it
-  const assemblies =
-    config.assemblies ?? (config.assembly ? [config.assembly] : [])
+  const assemblies = assembliesOf(config)
   const only = assemblies.length === 1 ? [assemblies[0]!.name] : undefined
   const tracks = (config.tracks ?? [])
     .map(t => (t.assemblyNames || !only ? t : { ...t, assemblyNames: only }))

@@ -1,6 +1,6 @@
 import { sanitizeForFilename, trixFileUris } from '@jbrowse/text-indexing-core'
 
-import { isRecord } from '../../utils.ts'
+import { isRecord } from '../../isRecord.ts'
 
 import type { TrixTextSearchAdapter } from '../../base.ts'
 

@@ -4,7 +4,11 @@ import {
   withCurrentTextSearch,
 } from '@jbrowse/text-indexing-core'
 
-import { parseCommaSeparatedString, writeJsonFile } from '../../utils.ts'
+import {
+  parseCommaSeparatedString,
+  readConfigFile,
+  writeJsonFile,
+} from '../../utils.ts'
 import { createTrixAdapter, indexFileOf } from './adapter-utils.ts'
 import {
   canonicalAssemblyName,
@@ -19,6 +23,7 @@ import {
   validateTrackConfigs,
 } from './validators.ts'
 
+import type { Config } from '../../base.ts'
 import type { PlacedTrack } from './config-utils.ts'
 import type { TextIndexFlags } from './index.ts'
 
@@ -42,7 +47,6 @@ export async function perTrackIndex(flags: TextIndexFlags): Promise<void> {
     target,
     out,
   )
-  const configTracks = config.tracks ?? []
   const confs = getTrackConfigs(
     config,
     parseCommaSeparatedString(tracks),
@@ -89,8 +93,6 @@ export async function perTrackIndex(flags: TextIndexFlags): Promise<void> {
   // a track keeps an adapter that already names the files just written, however
   // it spells them; any other adapter — none, desktop's own index, one written
   // by hand — is replaced, or --force would refresh files nothing reads.
-  // getTrackConfigs returns elements of config.tracks, so every indexed track is
-  // somewhere in configTracks.
   const newAdapters = new Map(
     indexed.flatMap(track => {
       const { trackId, assemblyNames } = track
@@ -100,17 +102,21 @@ export async function perTrackIndex(flags: TextIndexFlags): Promise<void> {
         : [[trackId, createTrixAdapter(trackId, assemblyNames)] as const]
     }),
   )
-  const updatedTracks = configTracks.map(track => {
-    const adapter = newAdapters.get(track.trackId)
-    return adapter
-      ? {
-          ...withCurrentTextSearch(track),
-          textSearch: { ...currentTextSearch(track), adapter },
-        }
-      : track
-  })
-
-  if (updatedTracks.some((track, i) => track !== configTracks[i])) {
-    await writeJsonFile(configPath, { ...config, tracks: updatedTracks })
+  if (newAdapters.size > 0) {
+    // read again, since indexing takes long enough for an edit or an add-track
+    // to have changed the config meanwhile
+    const latest = await readConfigFile<Config>(configPath)
+    await writeJsonFile(configPath, {
+      ...latest,
+      tracks: latest.tracks?.map(track => {
+        const adapter = newAdapters.get(track.trackId)
+        return adapter
+          ? {
+              ...withCurrentTextSearch(track),
+              textSearch: { ...currentTextSearch(track), adapter },
+            }
+          : track
+      }),
+    })
   }
 }

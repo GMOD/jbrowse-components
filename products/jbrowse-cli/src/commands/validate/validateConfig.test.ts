@@ -567,6 +567,18 @@ describe('validateConfig', () => {
     expect(error?.message).toContain('did you mean "hg38"')
   })
 
+  it('reports a duplicate assembly name', () => {
+    const config = baseConfig()
+    config.assemblies.push(config.assemblies[0]!)
+    expect(validateConfig(config).problems).toContainEqual(
+      expect.objectContaining({
+        level: 'error',
+        where: 'assemblies[1].name',
+        message: expect.stringContaining('duplicate assembly name "hg38"'),
+      }),
+    )
+  })
+
   it('reports a duplicate trackId', () => {
     const config = baseConfig()
     config.tracks.push({ ...config.tracks[0]! })

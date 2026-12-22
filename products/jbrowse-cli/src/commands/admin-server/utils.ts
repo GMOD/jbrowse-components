@@ -4,12 +4,8 @@ import path from 'node:path'
 
 import handler from 'serve-handler'
 
-import {
-  debug,
-  isRecord,
-  resolveConfigPath,
-  writeJsonFile,
-} from '../../utils.ts'
+import { isRecord } from '../../isRecord.ts'
+import { debug, resolveConfigPath, writeJsonFile } from '../../utils.ts'
 import { createDefaultConfig } from '../add-assembly/utils.ts'
 
 import type http from 'node:http'
@@ -250,6 +246,12 @@ function updateConfig({
  * user came for. `serve-handler` owns the parts worth not writing — content
  * types, byte ranges (the same directory holds the BAM and CRAM files the app
  * fetches by range), directory handling and the traversal guard.
+ *
+ * `stat` for `lstat` serves the links `--load symlink` makes, to a file or a
+ * directory, as what they point to, and `cleanUrls` off for a
+ * path naming an .html file because its redirect drops the query, and with it
+ * the `adminKey` of `/index.html?adminKey=…`. Off everywhere, `/` would list the
+ * directory rather than serve its index.html.
  */
 async function serveStatic({
   req,
@@ -260,7 +262,13 @@ async function serveStatic({
   res: http.ServerResponse
   baseDir: string
 }) {
-  await handler(req, res, { public: baseDir })
+  await handler(
+    req,
+    res,
+    { public: baseDir, cleanUrls: ['!**/*.html'] },
+    // the handler awaits it, where its types ask for the callback form
+    { lstat: fs.promises.stat as unknown as typeof fs.lstat },
+  )
 }
 
 async function hasIndexHtml(baseDir: string) {

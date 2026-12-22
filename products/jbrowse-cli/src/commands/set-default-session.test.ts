@@ -76,7 +76,7 @@ test('fails when file is does not have a default session to read', async () => {
       '--session',
       simpleBam,
     ])
-    expect(error?.message).toMatchSnapshot()
+    expect(error?.message).toContain('simple.bam is not valid JSON')
   })
 })
 test('deletes a default session', async () => {
@@ -127,3 +127,21 @@ test.each([
     expect(readConf(ctx)).toEqual(before)
   })
 })
+
+test.each(['null', '{"session":null}'])(
+  'names the file when it holds no session object: %s',
+  async contents => {
+    await runInTmpDir(async ctx => {
+      await copyFile(testConfig, ctxDir(ctx, 'config.json'))
+      fs.writeFileSync(ctxDir(ctx, 'session.json'), contents)
+      const { error } = await runCommand([
+        'set-default-session',
+        '--session',
+        'session.json',
+      ])
+      expect(error?.message).toContain(
+        'session.json does not contain a session object',
+      )
+    })
+  },
+)

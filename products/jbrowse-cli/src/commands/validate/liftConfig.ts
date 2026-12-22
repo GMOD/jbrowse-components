@@ -1,10 +1,8 @@
 import { isKeyedWrites, keyedBase } from '@jbrowse/add-track-core'
 
-import type { SlotEntry } from './types.ts'
+import { isRecord } from '../../isRecord.ts'
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+import type { SlotEntry } from './types.ts'
 
 export function listOf(value: unknown): unknown[] {
   return Array.isArray(value) ? value : []

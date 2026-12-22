@@ -1,4 +1,8 @@
-import { parseCommaSeparatedString, writeJsonFile } from '../../utils.ts'
+import {
+  parseCommaSeparatedString,
+  readConfigFile,
+  writeJsonFile,
+} from '../../utils.ts'
 import { createTrixAdapter, indexFileOf } from './adapter-utils.ts'
 import {
   formatDryRun,
@@ -9,7 +13,7 @@ import {
 } from './config-utils.ts'
 import { indexDriver } from './indexing-utils.ts'
 
-import type { TrixTextSearchAdapter } from '../../base.ts'
+import type { Config, TrixTextSearchAdapter } from '../../base.ts'
 import type { TextIndexFlags } from './index.ts'
 
 export async function aggregateIndex(flags: TextIndexFlags): Promise<void> {
@@ -82,15 +86,21 @@ export async function aggregateIndex(flags: TextIndexFlags): Promise<void> {
     written.push(trixConf)
   }
 
-  if (!dryrun) {
+  if (written.length > 0) {
+    // read again, since indexing takes long enough for an edit or an add-track
+    // to have changed the config meanwhile
+    const latest = await readConfigFile<Config>(configPath)
     await writeJsonFile(configPath, {
-      ...config,
+      ...latest,
       // upsert by index file: a Map keyed on it keeps the first occurrence's
       // position while the last value wins, so re-indexing an assembly replaces
       // its entry in place and a new one lands at the end
       aggregateTextSearchAdapters: [
         ...new Map(
-          [...existing, ...written].map(a => [indexFileOf(a), a]),
+          [...(latest.aggregateTextSearchAdapters ?? []), ...written].map(a => [
+            indexFileOf(a),
+            a,
+          ]),
         ).values(),
       ],
     })

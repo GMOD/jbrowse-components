@@ -1,7 +1,7 @@
+import { isRecord } from '../isRecord.ts'
 import {
   configTargetOptions,
   debug,
-  isRecord,
   parseCommand,
   readInlineOrFileJson,
   readConfigFile,
@@ -59,8 +59,7 @@ export async function run(args?: string[]) {
     notes,
     usage,
     options,
-    run: async ({ flags, positionals }) => {
-      const track = positionals[0]
+    run: async ({ flags, positional: track }) => {
       requirePositional(track, 'track', usage)
 
       const target = await resolveConfigPath(flags.target, flags.out)

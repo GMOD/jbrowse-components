@@ -38,13 +38,6 @@ export function requirePositional(
   }
 }
 
-// a JSON object, as opposed to a string/number/array/null. Parsed JSON reaches
-// several commands as `unknown`, and the failure mode of not checking is that
-// spreading a string yields an object of numeric keys.
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 export function ignoreNotFound<T>(promise: Promise<T>) {
   return promise.catch((err: unknown) => {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
@@ -93,7 +86,14 @@ export async function readJsonFile<T>(location: string): Promise<T> {
     location === STDIN_ARG
       ? readStdin()
       : await fsPromises.readFile(location, { encoding: 'utf8' })
-  return JSON.parse(contents)
+  try {
+    return JSON.parse(contents)
+  } catch (error) {
+    throw new Error(
+      `${location === STDIN_ARG ? 'stdin' : location} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    )
+  }
 }
 
 // reads the config of an existing install. Running a command from the wrong
@@ -575,14 +575,38 @@ type CommandOptions = Record<
   HelpOption & { type: 'string' | 'boolean'; multiple?: boolean }
 >
 
-type CommandParse<O extends CommandOptions> = ReturnType<
+type ParsedValues<O extends CommandOptions> = ReturnType<
   typeof parseArgs<{ options: typeof helpOption & O; allowPositionals: true }>
->
+>['values']
+
+// a flag whose option lists `choices` is typed as one of them
+type CommandFlags<O extends CommandOptions, V = ParsedValues<O>> = {
+  [K in keyof V]: K extends keyof O
+    ? O[K] extends { choices: readonly (infer C)[] }
+      ? C | Extract<V[K], undefined>
+      : V[K]
+    : V[K]
+}
+
+// parseArgs knows nothing of `choices`, and takes a typo as a value
+function checkChoices(
+  flags: Record<string, unknown>,
+  options: Record<string, HelpOption>,
+) {
+  for (const [name, { choices }] of Object.entries(options)) {
+    const value = flags[name]
+    if (choices && typeof value === 'string' && !choices.includes(value)) {
+      throw new Error(`--${name} must be one of: ${choices.join(', ')}`)
+    }
+  }
+}
 
 // parses `args` against `options` plus a `--help` flag, prints the help page
 // and stops when it was asked for, and otherwise hands `run` the typed flags
-// and positionals. `noPositionals` makes a stray argument an error, so
-// `jbrowse text-index /dir` is not read as a bare `jbrowse text-index`
+// and the positional. No command takes two, so a second is an error rather than
+// the files of `add-track *.bam` past the first going unread; `noPositionals`
+// refuses the first too, so `jbrowse text-index /dir` is not read as a bare
+// `jbrowse text-index`
 export async function parseCommand<const O extends CommandOptions>(
   args: string[] | undefined,
   {
@@ -598,8 +622,8 @@ export async function parseCommand<const O extends CommandOptions>(
     options: O
     noPositionals?: boolean
     run: (parsed: {
-      flags: CommandParse<O>['values']
-      positionals: string[]
+      flags: CommandFlags<O>
+      positional: string | undefined
     }) => Promise<void>
   },
 ) {
@@ -612,6 +636,13 @@ export async function parseCommand<const O extends CommandOptions>(
   if ('help' in flags && flags.help) {
     printHelp({ ...help, options: allOptions })
   } else {
-    await run({ flags, positionals })
+    checkChoices(flags, allOptions)
+    const [positional, ...extra] = positionals
+    if (extra.length > 0) {
+      throw new Error(
+        `Unexpected extra argument(s): ${extra.join(' ')}\nUsage: ${help.usage}`,
+      )
+    }
+    await run({ flags: flags as CommandFlags<O>, positional })
   }
 }

@@ -20,6 +20,7 @@ import {
   trackTypeForAdapter,
 } from '@jbrowse/add-track-core'
 
+import { isRecord } from '../../isRecord.ts'
 import { filterProblems } from './alignmentsFilterRules/filterFields.ts'
 import { basesEntryProblems } from './alignmentsLayerRules/basesFilterRules.ts'
 import {
@@ -28,7 +29,7 @@ import {
 } from './alignmentsLayerRules/layerFilterRules.ts'
 import { configManifest } from './configManifest.generated.ts'
 import { displayDefaultsForTrackType, typeEntry } from './displayDefaultKeys.ts'
-import { isRecord, liftToSnapshot, listOf } from './liftConfig.ts'
+import { liftToSnapshot, listOf } from './liftConfig.ts'
 import {
   colorProblems,
   colorSlotsOf,
@@ -1574,6 +1575,15 @@ export function validateConfig(
 
   for (const [i, assembly] of assemblies.entries()) {
     checkAssembly(assembly, i, manifest, report)
+    if (
+      typeof assembly.name === 'string' &&
+      assemblies.findIndex(a => a.name === assembly.name) < i
+    ) {
+      report.error(
+        `assemblies[${i}].name`,
+        `duplicate assembly name "${assembly.name}" — the earlier assembly answers to it, so this one is never opened`,
+      )
+    }
   }
 
   const tracks = listOf(config.tracks).filter(isRecord)

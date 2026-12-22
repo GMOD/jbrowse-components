@@ -89,13 +89,12 @@ export async function run(args?: string[]) {
     notes,
     usage: 'jbrowse make-pif <file> [options]',
     options,
-    run: async ({ flags, positionals }) => {
+    run: async ({ flags, positional: file }) => {
       if (flags['format-version']) {
         console.log(PIF_FORMAT_VERSION)
         return
       }
 
-      const file = positionals[0]
       validateFileArgument(file, 'make-pif', 'paf')
       validateRequiredCommands(['sh', 'sort', 'tabix', 'bgzip'])
 

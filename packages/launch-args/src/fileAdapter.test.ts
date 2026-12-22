@@ -103,6 +103,28 @@ describe('the index sitting beside the data file', () => {
     )
   })
 
+  it('names the index of a URL before its query', () => {
+    expect(siblingSidecar('https://x.test/e.vcf.gz?t=a/b.c', '.tbi')).toBe(
+      'https://x.test/e.vcf.gz.tbi?t=a/b.c',
+    )
+  })
+
+  it('types an index by its name, not its query', () => {
+    expect(
+      guessTrack({
+        location: 'https://x.test/a.bam',
+        index: 'https://x.test/a.bam.csi?raw=1',
+        mapLocation,
+      }).adapter.index,
+    ).toMatchObject({ indexType: 'CSI' })
+  })
+
+  it('suffixes the query that names the file where the path does not', () => {
+    expect(siblingSidecar('https://x.test/get?file=e.bam', '.bai')).toBe(
+      'https://x.test/get?file=e.bam.bai',
+    )
+  })
+
   // `replace` hands back the subject unchanged when the pattern misses, so an
   // unguarded stripped spelling offers the data file as its own index
   it('never offers an extensionless data file as its own index', () => {

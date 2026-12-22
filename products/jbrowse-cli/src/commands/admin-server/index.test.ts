@@ -377,3 +377,28 @@ test('a bad --bodySizeLimit is reported instead of silently defaulting', async (
     expect(error?.message).toMatch(/not a valid body size limit/)
   })
 })
+
+test('serves symlinked data files, and index.html without dropping its query', async () => {
+  await runInTmpDir(async ctx => {
+    await copyFile(testIndex, path.join(ctx.dir, 'index.html'))
+    fs.symlinkSync(testConfig, path.join(ctx.dir, 'linked.json'))
+    const { stdout } = await runCommand(['admin-server', '--port', '9111'])
+    const get = (p: string) =>
+      fetch(`http://localhost:9111${p}`, { redirect: 'manual' })
+    const html = fs.readFileSync(testIndex, 'utf8')
+
+    const linked = await get('/linked.json')
+    expect(await linked.text()).toBe(fs.readFileSync(testConfig, 'utf8'))
+    await fs.promises.mkdir(path.join(ctx.dir, 'real'))
+    fs.symlinkSync('real', path.join(ctx.dir, 'linkdir'))
+    for (const dir of ['/linkdir', '/linkdir/']) {
+      expect((await get(dir)).status).toBe(200)
+    }
+    for (const page of ['/?adminKey=x', '/index.html?adminKey=x']) {
+      const response = await get(page)
+      expect(response.status).toBe(200)
+      expect(await response.text()).toBe(html)
+    }
+    await killServer({ stdout })
+  })
+})

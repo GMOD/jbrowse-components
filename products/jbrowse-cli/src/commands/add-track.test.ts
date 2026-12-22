@@ -1329,3 +1329,179 @@ test('reports the missing config when --out names a nonexistent directory', asyn
     expect(error?.message).toContain(path.join('not', 'a', 'real', 'dir'))
   })
 })
+
+test('--force keeps the only copy when the install dir is reached through a symlink', async () => {
+  await runInTmpDir(async ctx => {
+    await mkdir(ctxDir(ctx, 'jb2'))
+    await copyFile(testConfig, ctxDir(ctx, 'jb2/config.json'))
+    await writeFile(ctxDir(ctx, 'jb2/simple.bam'), 'bamcontents')
+    await writeFile(ctxDir(ctx, 'jb2/simple.bam.bai'), 'baicontents')
+    fs.symlinkSync(ctxDir(ctx, 'jb2'), ctxDir(ctx, 'link'))
+
+    const { error } = await runCommand([
+      'add-track',
+      'jb2/simple.bam',
+      '--load',
+      'copy',
+      '--force',
+      '--out',
+      'link',
+    ])
+
+    expect(error).toBeUndefined()
+    expect(fs.readFileSync(ctxDir(ctx, 'jb2/simple.bam'), 'utf8')).toBe(
+      'bamcontents',
+    )
+  })
+})
+
+test('--force keeps the only copy when the source is a symlink to it', async () => {
+  await runInTmpDir(async ctx => {
+    await mkdir(ctxDir(ctx, 'jb2'))
+    await copyFile(testConfig, ctxDir(ctx, 'jb2/config.json'))
+    for (const name of ['simple.bam', 'simple.bam.bai']) {
+      await writeFile(ctxDir(ctx, `jb2/${name}`), 'contents')
+      fs.symlinkSync(ctxDir(ctx, `jb2/${name}`), ctxDir(ctx, name))
+    }
+
+    const { error } = await runCommand([
+      'add-track',
+      'simple.bam',
+      '--load',
+      'copy',
+      '--force',
+      '--out',
+      'jb2',
+    ])
+
+    expect(error).toBeUndefined()
+    expect(fs.readFileSync(ctxDir(ctx, 'jb2/simple.bam'), 'utf8')).toBe(
+      'contents',
+    )
+  })
+})
+
+test('a second track file is an error rather than left out', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    const { error } = await runCommand([
+      'add-track',
+      simpleBam,
+      simpleGff,
+      '--load',
+      'copy',
+    ])
+    expect(error?.message).toContain(
+      `Unexpected extra argument(s): ${simpleGff}`,
+    )
+    expect(readConf(ctx).tracks).toHaveLength(0)
+  })
+})
+
+test('a local file takes an index at a URL', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    const { error } = await runCommand([
+      'add-track',
+      simpleBam,
+      '--indexFile',
+      'https://example.com/simple.bam.bai',
+      '--load',
+      'copy',
+    ])
+    expect(error).toBeUndefined()
+    expect(exists(ctxDir(ctx, 'simple.bam'))).toBe(true)
+    expect(readConf(ctx).tracks[0].adapter.index.location.uri).toBe(
+      'https://example.com/simple.bam.bai',
+    )
+  })
+})
+
+test('a URL track keeps the path of a local index', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    await runCommand([
+      'add-track',
+      'https://example.com/simple.bam',
+      '--indexFile',
+      'indexes/simple.bam.bai',
+    ])
+    expect(readConf(ctx).tracks[0].adapter.index.location.uri).toBe(
+      'indexes/simple.bam.bai',
+    )
+  })
+})
+
+test('a URL query names neither the track nor its index', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    await runCommand(['add-track', 'https://example.com/simple.bam?t=a.b/c'])
+    const [track] = readConf(ctx).tracks
+    expect(track.trackId).toBe('simple')
+    expect(track.adapter.bamLocation.uri).toBe(
+      'https://example.com/simple.bam?t=a.b/c',
+    )
+    expect(track.adapter.index.location.uri).toBe(
+      'https://example.com/simple.bam.bai?t=a.b/c',
+    )
+  })
+})
+
+test.each(['tall', '', '0', '-5', 'Infinity'])(
+  '--height %j is refused',
+  async height => {
+    await runInTmpDir(async ctx => {
+      await initctx(ctx)
+      const { error } = await runCommand([
+        'add-track',
+        simpleBam,
+        '--load',
+        'copy',
+        `--height=${height}`,
+      ])
+      expect(error?.message).toContain('--height must be a number of pixels')
+    })
+  },
+)
+
+test.each(['copy', 'symlink', 'move'])(
+  '--load %s --force keeps the data behind a chain of links through the install dir',
+  async mode => {
+    await runInTmpDir(async ctx => {
+      await initctx(ctx)
+      await mkdir(ctxDir(ctx, 'data'))
+      await mkdir(ctxDir(ctx, 'other'))
+      await writeFile(ctxDir(ctx, 'data/x.bw'), 'contents')
+      fs.symlinkSync(ctxDir(ctx, 'data/x.bw'), ctxDir(ctx, 'x.bw'))
+      fs.symlinkSync(ctxDir(ctx, 'x.bw'), ctxDir(ctx, 'other/x.bw'))
+      const { error } = await runCommand([
+        'add-track',
+        'other/x.bw',
+        '--load',
+        mode,
+        '--force',
+      ])
+      expect(error).toBeUndefined()
+      expect(fs.readFileSync(ctxDir(ctx, 'x.bw'), 'utf8')).toBe('contents')
+    })
+  },
+)
+
+test('a --force copy that fails leaves the file already in place', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    await writeFile(ctxDir(ctx, 'x.bw'), 'old')
+    // a directory exists and cannot be copied as a file
+    await mkdir(ctxDir(ctx, 'data/x.bw'), { recursive: true })
+    const { error } = await runCommand([
+      'add-track',
+      'data/x.bw',
+      '--load',
+      'copy',
+      '--force',
+    ])
+    expect(error).toBeDefined()
+    expect(fs.readFileSync(ctxDir(ctx, 'x.bw'), 'utf8')).toBe('old')
+    expect(exists(ctxDir(ctx, 'x.bw.part'))).toBe(false)
+  })
+})

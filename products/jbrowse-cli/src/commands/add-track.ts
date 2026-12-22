@@ -1,5 +1,6 @@
 import path from 'node:path'
 
+import { fileNameOf } from '@jbrowse/add-track-core'
 import {
   guessTrack,
   guessTrackType,
@@ -27,7 +28,6 @@ import {
   validateAdapterType,
   validateAssemblies,
   validateLoadAndLocation,
-  validateLoadOption,
   validateMultiWiggleLoad,
   warnUnknownAssemblyNames,
 } from './add-track-utils/validators.ts'
@@ -174,7 +174,7 @@ const examples = [
   '# copy /path/to/my.bam and /path/to/my.bam.bai to current directory and adds track to config.json',
   '$ jbrowse add-track /path/to/my.bam --load copy',
   '',
-  '# copy my.bam and my.bam.bai to /path/to/jb2/bam and adds track entry to /path/to/jb2/bam/config.json',
+  '# copy my.bam and my.bam.bai to /path/to/jb2/bam and adds track entry to /path/to/jb2/config.json',
   '$ jbrowse add-track my.bam --load copy --out /path/to/jb2 --subDir bam',
   '',
   '# same as above, but specify path to bai file. needed for if the bai file does not have the extension .bam.bai',
@@ -206,9 +206,7 @@ export async function run(args?: string[]) {
     notes,
     usage,
     options,
-    run: async ({ flags, positionals }) => {
-      validateLoadOption(flags.load)
-
+    run: async ({ flags, positional: location }) => {
       const {
         config,
         force,
@@ -226,7 +224,6 @@ export async function run(args?: string[]) {
         multiwig,
       } = flags
 
-      const location = positionals[0]
       if (multiwig && location) {
         throw new Error(
           'Pass either a positional track file or --multiwig, not both',
@@ -392,11 +389,12 @@ function buildFileTrack({
   })
   const adapter = addSyntenyAssemblyNames(guessedAdapter, assemblyNames)
   validateAdapterType(adapter.type)
+  const fileName = fileNameOf(location)
   return {
     adapter,
     files,
     trackType: trackType || guessTrackType(adapter.type, location),
-    trackId: trackId || path.basename(location, path.extname(location)),
+    trackId: trackId || path.basename(fileName, path.extname(fileName)),
   }
 }
 

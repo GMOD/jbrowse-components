@@ -1,6 +1,6 @@
+import { isRecord } from '../isRecord.ts'
 import {
   configTargetOptions,
-  isRecord,
   parseCommand,
   readConfigFile,
   readJsonFile,
@@ -101,17 +101,17 @@ export async function run(args: string[]) {
 }
 
 async function readDefaultSessionFile(defaultSessionFile: string) {
-  const contents =
-    await readJsonFile<Record<string, unknown>>(defaultSessionFile)
+  const contents = await readJsonFile<unknown>(defaultSessionFile)
   // unwrap the top-level "session" if it exists, such as in files created by
   // "File -> Export session"
-  const session = contents.session ?? contents
+  const isWrapped = isRecord(contents) && 'session' in contents
+  const session = isWrapped ? contents.session : contents
   // spreading a string or an array here silently wrote a defaultSession of
   // numeric keys, so say what is wrong with the file instead
   if (!isRecord(session)) {
     throw new Error(
       `${defaultSessionFile} does not contain a session object${
-        contents.session === undefined ? '' : ' under its "session" key'
+        isWrapped ? ' under its "session" key' : ''
       }`,
     )
   }

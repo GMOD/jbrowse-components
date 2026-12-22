@@ -9,7 +9,7 @@ import {
   resolveConfigPath,
 } from '../../utils.ts'
 import { loadFiles } from '../add-track-utils/file-operations.ts'
-import { loadModes, validateLoadOption } from '../add-track-utils/validators.ts'
+import { loadModes } from '../add-track-utils/validators.ts'
 import { upsertConfigEntry } from '../shared/config-operations.ts'
 import { generateFai } from './generateFai.ts'
 import {
@@ -21,7 +21,6 @@ import {
   enhanceAssembly,
   getAssembly,
   loadOrCreateConfig,
-  parseSequenceType,
   sequenceTypes,
 } from './utils.ts'
 
@@ -185,13 +184,8 @@ export async function run(args?: string[]) {
     notes,
     usage,
     options,
-    run: async ({ flags: runFlags, positionals }) => {
-      validateLoadOption(runFlags.load)
-      const type = parseSequenceType(runFlags.type)
-      const flags = { ...runFlags, type }
-      const argsSequence = positionals[0]
-
-      const target = await resolveConfigPath(runFlags.target, runFlags.out)
+    run: async ({ flags, positional: argsSequence }) => {
+      const target = await resolveConfigPath(flags.target, flags.out)
       const destDir = path.dirname(target)
       const {
         assembly: baseAssembly,
