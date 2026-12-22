@@ -5,7 +5,7 @@ import {
   assemblyContigLengths,
   detectContigLengthMismatch,
 } from './contigLengthMismatch.ts'
-import { checkRefName } from './refNameMaps.ts'
+import { checkRefName, splitRefNamesOf } from './refNameMaps.ts'
 import { detectRefNameMismatch } from './refNameMismatch.ts'
 
 import type { BaseOptions } from '../data_adapters/BaseAdapter/index.ts'
@@ -30,11 +30,18 @@ export type RefNameMapAssembly = Pick<
   | 'setContigLengthMismatch'
 >
 
+export interface LoadedRefNames {
+  /** Canonical refName -> the adapter's name for it. */
+  refNameMap: RefNameAliases
+  /** Canonical refName -> every name the adapter has for it, where several. */
+  splitRefNames: Map<string, string[]>
+}
+
 export async function loadRefNameMap(
   assembly: RefNameMapAssembly,
   adapterConfig: Record<string, unknown>,
   options: BaseOptions,
-): Promise<RefNameAliases> {
+): Promise<LoadedRefNames> {
   const { sessionId } = options
   if (!sessionId) {
     throw new Error('sessionId is required for loadRefNameMap')
@@ -83,7 +90,9 @@ export async function loadRefNameMap(
     throw new Error(`error loading assembly ${assembly.name}'s refNameAliases`)
   }
 
-  const result: RefNameAliases = {}
+  const canonicalOf = (name: string) =>
+    assembly.getCanonicalRefName(name) ?? name
+  const refNameMap: RefNameAliases = {}
   for (const name of refNames) {
     checkRefName(name)
     // `?? name` keeps a name the assembly does not know, so the map is total.
@@ -91,7 +100,7 @@ export async function loadRefNameMap(
     // simply never comes up. For ALL of them it is an identity map that matches
     // no region, and the track then draws nothing and says nothing, which is
     // what the check below is for.
-    result[assembly.getCanonicalRefName(name) ?? name] = name
+    refNameMap[canonicalOf(name)] = name
   }
 
   // This function is the only place both name sets are in scope at once, so it
@@ -122,5 +131,8 @@ export async function loadRefNameMap(
       assembly.setContigLengthMismatch(adapterCacheKey, lengthMismatch)
     }
   }
-  return result
+  return {
+    refNameMap,
+    splitRefNames: splitRefNamesOf(refNames, canonicalOf, c => refNameMap[c]!),
+  }
 }

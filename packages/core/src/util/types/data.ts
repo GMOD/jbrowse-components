@@ -33,6 +33,12 @@ export interface Region extends SnapshotIn<typeof MUIRegion> {}
 
 export interface AugmentedRegion extends Region {
   originalRefName?: string
+  /**
+   * Every name the adapter's files have for this contig, set only where they
+   * disagree, as a stack of a `chr1` file and a `1` file does. `refName` is one
+   * of them, and an adapter over several files picks each one's own.
+   */
+  fileRefNames?: string[]
 }
 
 export interface LocalPathLocation extends SnapshotIn<

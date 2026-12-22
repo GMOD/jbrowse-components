@@ -34,7 +34,10 @@ pluginManager.rootModel = {
       // the real one resolves regions through a loaded assembly; here every
       // name is already the adapter's, so renaming is a no-op with a map
       requireAssembly: async () => ({
-        getRefNameMapForAdapter: async () => ({}),
+        getRefNamesForAdapter: async () => ({
+          refNameMap: {},
+          splitRefNames: new Map(),
+        }),
         getSeqAdapterRefName: (r: string) => r,
       }),
     },

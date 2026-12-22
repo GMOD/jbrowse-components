@@ -31,6 +31,29 @@ export function checkRefName(refName: string) {
   }
 }
 
+/**
+ * Canonical refName -> every name in `names` for it, where there are several:
+ * a stack of files from different sources can spell one contig two ways.
+ * `mapped` answers the one name a map of `names` holds for a contig, which
+ * leads its list.
+ */
+export function splitRefNamesOf(
+  names: string[],
+  canonicalOf: (name: string) => string,
+  mapped: (canonical: string) => string,
+) {
+  const split = new Map<string, string[]>()
+  for (const name of names) {
+    const canonical = canonicalOf(name)
+    const one = mapped(canonical)
+    if (name !== one) {
+      const group = split.get(canonical) ?? [one]
+      split.set(canonical, group.includes(name) ? group : [...group, name])
+    }
+  }
+  return split
+}
+
 export type SequenceRole = Pick<Alias, 'role' | 'molecule'>
 
 export interface RefNameMaps {

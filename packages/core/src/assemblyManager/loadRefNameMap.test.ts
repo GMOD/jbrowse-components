@@ -116,10 +116,10 @@ test('records the mismatch when nothing canonicalizes, and still returns the map
   // the diagnostic is not a gate: the map comes back whole, so the track loads,
   // fetches and draws whatever it can. It is the identity map that makes this a
   // problem worth reporting — no region will ever hit one of these keys
-  const result = await loadRefNameMap(assembly, adapterConfig, {
+  const { refNameMap } = await loadRefNameMap(assembly, adapterConfig, {
     sessionId: 'sesh',
   })
-  expect(result).toEqual({ 1: '1', 2: '2', 3: '3' })
+  expect(refNameMap).toEqual({ 1: '1', 2: '2', 3: '3' })
 
   expect(setRefNameMismatch).toHaveBeenCalledTimes(1)
   const [key, mismatch] = setRefNameMismatch.mock.calls[0]!
@@ -144,10 +144,10 @@ test('does not record on partial overlap', async () => {
     fileRefNames: ['chr1', 'chrUn_scaffold_9'],
     assemblyRefNames: CHR,
   })
-  const result = await loadRefNameMap(assembly, adapterConfig, {
+  const { refNameMap } = await loadRefNameMap(assembly, adapterConfig, {
     sessionId: 'sesh',
   })
-  expect(result).toEqual({
+  expect(refNameMap).toEqual({
     chr1: 'chr1',
     chrUn_scaffold_9: 'chrUn_scaffold_9',
   })
@@ -160,11 +160,27 @@ test('does not record when refNameAliases already resolve the file names', async
     assemblyRefNames: CHR,
     aliases: { 1: 'chr1', 2: 'chr2', 3: 'chr3' },
   })
-  const result = await loadRefNameMap(assembly, adapterConfig, {
+  const { refNameMap } = await loadRefNameMap(assembly, adapterConfig, {
     sessionId: 'sesh',
   })
-  expect(result).toEqual({ chr1: '1', chr2: '2', chr3: '3' })
+  expect(refNameMap).toEqual({ chr1: '1', chr2: '2', chr3: '3' })
   expect(setRefNameMismatch).not.toHaveBeenCalled()
+})
+
+// A stack of files from different sources, which the map can hold one name of
+test('lists every name of a contig its files disagree on, and no other', async () => {
+  const { assembly } = setup({
+    fileRefNames: ['1', '2', 'chr1', 'NC_000001.11'],
+    assemblyRefNames: CHR,
+    aliases: { 1: 'chr1', 2: 'chr2', 'NC_000001.11': 'chr1' },
+  })
+  const { refNameMap, splitRefNames } = await loadRefNameMap(
+    assembly,
+    adapterConfig,
+    { sessionId: 'sesh' },
+  )
+  expect(refNameMap).toEqual({ chr1: 'NC_000001.11', chr2: '2' })
+  expect([...splitRefNames]).toEqual([['chr1', ['NC_000001.11', '1', 'chr1']]])
 })
 
 // An adapter that is not a refName source answers [] rather than failing, so an
@@ -176,7 +192,7 @@ test('does not record when the adapter reports no refNames', async () => {
   })
   expect(
     await loadRefNameMap(assembly, adapterConfig, { sessionId: 'sesh' }),
-  ).toEqual({})
+  ).toEqual({ refNameMap: {}, splitRefNames: new Map() })
   expect(setRefNameMismatch).not.toHaveBeenCalled()
 })
 

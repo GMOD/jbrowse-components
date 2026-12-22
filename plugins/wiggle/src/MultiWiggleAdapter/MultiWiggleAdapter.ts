@@ -15,8 +15,8 @@ import { isAbortException } from '@jbrowse/core/util/aborting'
 import { mapWithConcurrency } from '@jbrowse/core/util/mapWithConcurrency'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { getSamplesTsvSources } from '@jbrowse/core/util/samplesTsv'
-import { firstValueFrom, merge } from 'rxjs'
-import { map, toArray } from 'rxjs/operators'
+import { defer, firstValueFrom, merge } from 'rxjs'
+import { map, mergeMap, toArray } from 'rxjs/operators'
 
 import { fetchRegionRaws, servesArrays } from '../fetchRegionRaws.ts'
 import {
@@ -162,6 +162,31 @@ function anyHasData(hasData: (boolean | null)[]) {
   return hasData.every(h => h === false) ? false : null
 }
 
+// The region under the member's own name for its contig, where the stack's files
+// disagree on it.
+async function memberRegion(
+  dataAdapter: BaseFeatureDataAdapter,
+  region: Region,
+  opts: BaseOptions,
+) {
+  if (!region.fileRefNames) {
+    return region
+  }
+  const own = new Set(await dataAdapter.getRefNames(opts))
+  const refName = own.has(region.refName)
+    ? undefined
+    : region.fileRefNames.find(name => own.has(name))
+  return refName ? { ...region, refName } : region
+}
+
+function memberRegions(
+  dataAdapter: BaseFeatureDataAdapter,
+  regions: Region[],
+  opts: BaseOptions,
+) {
+  return Promise.all(regions.map(r => memberRegion(dataAdapter, r, opts)))
+}
+
 function isText(value: unknown): value is string {
   return typeof value === 'string' && value !== ''
 }
@@ -233,7 +258,8 @@ export default class MultiWiggleAdapter
     )
   }
 
-  // note: can't really have dis-agreeing refNames
+  // Every file's names, which may spell one contig two ways: `memberRegion`
+  // reads each file by its own.
   public async getRefNames(opts?: BaseOptions) {
     const adapters = await this.getAdapters()
     // Unbounded, unlike the data reads: a header is a few KB, and every one
@@ -342,7 +368,11 @@ export default class MultiWiggleAdapter
     const sizes = await this.eachSource(
       await this.getFilteredAdapters(opts),
       opts,
-      (adp, o) => adp.dataAdapter.getRegionByteSize(regions, o),
+      async ({ dataAdapter }, o) =>
+        dataAdapter.getRegionByteSize(
+          await memberRegions(dataAdapter, regions, o),
+          o,
+        ),
     )
     const known = sizes.filter(size => size !== undefined)
     return known.length ? known.reduce((a, b) => a + b, 0) : undefined
@@ -353,7 +383,9 @@ export default class MultiWiggleAdapter
     region: Region,
     opts: WiggleOptions,
   ) {
-    const features = dataAdapter.getFeatures(region, opts)
+    const features = defer(() => memberRegion(dataAdapter, region, opts)).pipe(
+      mergeMap(own => dataAdapter.getFeatures(own, opts)),
+    )
     return stamped ? features : features.pipe(map(f => restamp(f, source)))
   }
 
@@ -418,7 +450,7 @@ export default class MultiWiggleAdapter
         source,
         raws: await fetchRegionRaws(
           dataAdapter,
-          regions,
+          await memberRegions(dataAdapter, regions, o),
           o,
           this.pluginManager?.jexl,
         ),

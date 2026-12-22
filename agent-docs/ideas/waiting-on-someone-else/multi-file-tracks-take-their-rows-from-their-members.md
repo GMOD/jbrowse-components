@@ -1,6 +1,6 @@
 ---
 name: multi-file-tracks-take-their-rows-from-their-members
-description: Where the multi-row add-track plan grows when a user reports one of its accepted loose edges, such as files spelling chromosomes differently or one bad file blanking the stack. Read before touching `MultiWiggleAdapter`, "Add multi-row track" or `--multiwig`.
+description: Where the multi-row add-track plan grows when a user reports one of its accepted loose edges, such as one bad file blanking the stack. Read before touching `MultiWiggleAdapter`, "Add multi-row track" or `--multiwig`.
 ---
 
 # Multi-file tracks take their rows from their members
@@ -13,8 +13,10 @@ when a user reports the edge it fixes.
 
 ## The accepted edges, and the piece for each
 
-- **Files must spell chromosomes alike**: a `chr1` BED stacked with a `1` BED
-  draws one blank with no warning. The one to watch. Piece: the alias stamp.
+- **A file naming no contig the assembly knows draws a blank row with no
+  warning**, since `detectRefNameMismatch` fires only when no name at all
+  matches. Files spelling a contig by different aliases each draw
+  (`fileRefNames`, 2026-12-22). Piece: a warning on the member's row.
 - **One unreachable file blanks the stack**, and
   `MultiWiggleAdapter.sourceFeatures` copies each feature to stamp `source`,
   which hides a GFF's own `source` column. Piece: the member loop.
@@ -37,10 +39,11 @@ when a user reports the edge it fixes.
   files collide. `getRefNames` needs the fetch concurrency cap. A renamed class
   keeps `MultiWiggleAdapter` as a second registered name (hosted hubs write it)
   and declares `READS_REFERENCE`.
-- **The alias stamp.** `renamed()` (`renameRegions.ts`) writes each region's
-  canonical name and alias set on both branches; the adapter picks its spelling
-  in the worker from its own memoized `getRefNames`, in `deserializeArguments`
-  and per member. It replaces `getRefNameMapForAdapter` on the fetch path, which
+- **The alias stamp.** The names a stack's files disagree on already ride the
+  region. The whole form has `renamed()` (`renameRegions.ts`) write each
+  region's canonical name and alias set on both branches; the adapter picks its
+  spelling in the worker from its own memoized `getRefNames`, in
+  `deserializeArguments` and per member. It replaces `getRefNameMapForAdapter` on the fetch path, which
   keeps its main-thread readers (synteny, the mismatch record).
   It reverses the header of `renameRegions.ts` and the repo `CLAUDE.md`'s "use
   `regions[]` as given", so it lands with an ADR. A member naming nothing the

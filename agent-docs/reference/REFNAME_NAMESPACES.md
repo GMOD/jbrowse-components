@@ -61,6 +61,13 @@ instances; two assemblies over one FASTA, or an alias spelling, hash to one.
   `undefined` on a sequence-less assembly, on purpose: a scan cannot run
   without residues, while mismatch drawing degrades.
 
+A stack's files can spell one contig two ways, and a region holds one name. So
+where they disagree the region carries every name as `fileRefNames`
+(`splitRefNamesOf`), and `MultiWiggleAdapter` reads each file by its own. Its
+features keep their file's name, as their mates and subfeatures do, so a
+comparison across the stack's features takes any of the region's names, as the
+bin clip does. "Save track data" writes each row under its file's name.
+
 Three comparisons still use the view's spelling, so one contig spelled two ways
 in one view splits them: `connectorKeyInWindows` (connector ends), the
 breakpoint split view's two rows, and `exportRegions`, which writes the overlap

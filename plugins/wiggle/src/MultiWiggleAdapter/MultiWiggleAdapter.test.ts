@@ -7,7 +7,8 @@ import {
 import { resolveUriLocation } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
-import { EMPTY, of } from 'rxjs'
+import { EMPTY, firstValueFrom, of } from 'rxjs'
+import { toArray } from 'rxjs/operators'
 
 import bigWigConfigSchema from '../BigWigAdapter/configSchema.ts'
 import MultiWiggleAdapter from './MultiWiggleAdapter.ts'
@@ -113,6 +114,80 @@ describe('MultiWiggleAdapter.getZoomRange', () => {
       maxBpPerPx: 8,
     })
     expect(peak).toBe(10)
+  })
+})
+
+describe('files that name a contig differently', () => {
+  const files = ['1', 'chr1', '1'] as const
+  const region = { assemblyName: 'a', refName: 'chr1', start: 0, end: 100 }
+  const split = { ...region, fileRefNames: ['1', 'chr1'] }
+
+  // each member answers only a region under its own name, and counts the times
+  // it is asked what that is
+  function stack(listed: (own: string) => string[] = own => [own, '2']) {
+    const getRefNames = jest.fn()
+    const adapter = new MultiWiggleAdapter(
+      configSchema.create({
+        bigWigs: files.map((_, i) => `https://x/${i}.bw`),
+      }),
+      jest.fn().mockImplementation(async (conf: { source: string }) => {
+        const own = files[Number(conf.source)]!
+        return {
+          dataAdapter: {
+            getRefNames: async () => {
+              getRefNames()
+              return listed(own)
+            },
+            getFeatures: ({ refName }: { refName: string }) =>
+              refName === own
+                ? of(
+                    new SimpleFeature({
+                      uniqueId: 'f',
+                      source: conf.source,
+                      refName,
+                      start: 1,
+                      end: 2,
+                    }),
+                  )
+                : EMPTY,
+            getFeatureArrays: async (regions: { refName: string }[]) =>
+              regions.map(r => ({ count: r.refName === own ? 1 : 0 })),
+            getRegionByteSize: async ([r]: { refName: string }[]) =>
+              r!.refName === own ? 10 : 0,
+          },
+        }
+      }),
+    )
+    return { adapter, getRefNames }
+  }
+
+  it('reads each file by its own name for the contig', async () => {
+    const { adapter } = stack()
+    const features = await adapter.getFeaturesArray(split)
+    expect(features.map(f => f.get('source'))).toEqual(['0', '1', '2'])
+    // each its file's, as its mate and subfeatures are
+    expect(features.map(f => f.get('refName'))).toEqual(['1', 'chr1', '1'])
+    expect(features.map(f => f.id())).toEqual(['f', 'f', 'f'])
+    const streamed = await firstValueFrom(
+      adapter.getFeatures(split).pipe(toArray()),
+    )
+    expect(streamed).toHaveLength(3)
+    expect(await adapter.getRegionByteSize([split])).toBe(30)
+    const arrays = await adapter.getMultiSourceFeatureArraysMulti([split])
+    expect(arrays.map(({ raws }) => raws[0]!.count)).toEqual([1, 1, 1])
+  })
+
+  // the one it would be read by as a track of its own
+  it('reads a file listing both names by the one the region has', async () => {
+    const { adapter } = stack(() => ['1', 'chr1'])
+    const features = await adapter.getFeaturesArray(split)
+    expect(features.map(f => f.get('source'))).toEqual(['1'])
+  })
+
+  it('asks no file its names where they agree', async () => {
+    const { adapter, getRefNames } = stack()
+    expect(await adapter.getFeaturesArray(region)).toHaveLength(1)
+    expect(getRefNames).not.toHaveBeenCalled()
   })
 })
 
