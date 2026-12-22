@@ -33,9 +33,13 @@ export class IntervalTree<V> {
 
   insert(key: [number, number], value: V) {
     const [a, b] = key
-    // normalize reversed intervals so low <= high
-    this.intervals.push({ low: Math.min(a, b), high: Math.max(a, b), value })
-    this.built = false
+    // a NaN bound overlaps nothing, and would misorder the sort and prune every
+    // subtree above it
+    if (!Number.isNaN(a) && !Number.isNaN(b)) {
+      // normalize reversed intervals so low <= high
+      this.intervals.push({ low: Math.min(a, b), high: Math.max(a, b), value })
+      this.built = false
+    }
   }
 
   search(interval: [number, number]): V[] {

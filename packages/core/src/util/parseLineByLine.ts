@@ -19,8 +19,9 @@ export function refNameRecord<T>() {
 /**
  * Scan a tab-delimited genomic flat file (GFF3, GTF, BED, …), grouping
  * feature lines by reference name (the `refColumn`th tab-delimited column,
- * the first by default). Stops at an embedded FASTA section (`>`). Lines
- * starting with `#` are collected as header lines. `skipUcscDirectives` drops
+ * the first by default). Stops at an embedded FASTA section (`>`). The
+ * header is the `#` lines ahead of the first feature line, as tabix reads it, so
+ * a GFF3's `###` after every gene is not in it. `skipUcscDirectives` drops
  * BED's `track` and `browser` lines, which are neither header nor data.
  */
 export function groupLinesByRef(
@@ -33,11 +34,14 @@ export function groupLinesByRef(
 ): { headerLines: string[]; linesByRef: Record<string, string[]> } {
   const headerLines: string[] = []
   const linesByRef = refNameRecord<string[]>()
+  let inHeader = true
   parseLineByLine(
     buffer,
     line => {
       if (line.startsWith('#')) {
-        headerLines.push(line)
+        if (inHeader) {
+          headerLines.push(line)
+        }
       } else if (line.startsWith('>')) {
         return false
       } else if (
@@ -54,6 +58,7 @@ export function groupLinesByRef(
               ? line.slice(0, tab)
               : line.split('\t', refColumn + 1)[refColumn]
           if (refName !== undefined) {
+            inHeader = false
             ;(linesByRef[refName] ??= []).push(line)
           }
         }

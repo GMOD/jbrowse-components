@@ -240,4 +240,18 @@ describe('IntervalTree', () => {
     expect(tree.search([7, 8])).toEqual(['only'])
     expect(tree.search([11, 15])).toEqual([])
   })
+
+  it('leaves out an interval with a NaN bound and keeps finding the rest', () => {
+    const tree = new IntervalTree<number>()
+    for (let i = 0; i < 100; i++) {
+      tree.insert([i * 10, i * 10 + 5], i)
+      if (i === 50) {
+        tree.insert([NaN, 505], -1)
+        tree.insert([500, NaN], -1)
+      }
+    }
+    expect(tree.search([0, 1000])).toEqual(
+      Array.from({ length: 100 }, (_, i) => i),
+    )
+  })
 })

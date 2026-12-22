@@ -289,6 +289,14 @@ describe('groupLinesByRef', () => {
     expect(Object.keys(linesByRef)).toEqual(['ctgA', 'ctgB'])
   })
 
+  it('takes the header from ahead of the first feature line', () => {
+    const { headerLines, linesByRef } = group(
+      '##gff-version 3\n#!build x\nctgA\tsrc\tgene\n###\nctgA\tsrc\tgene\n###\n',
+    )
+    expect(headerLines).toEqual(['##gff-version 3', '#!build x'])
+    expect(linesByRef.ctgA).toHaveLength(2)
+  })
+
   // the refName is column 1, so a line with no tab has no coordinates either;
   // keying it by its own text published it through getRefNames as a phantom
   // refName (previously the line minus its last character)
