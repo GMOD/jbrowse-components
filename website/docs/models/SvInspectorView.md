@@ -78,6 +78,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-width">[`width`](../b
 | <span id="getter-canonicalfeaturerefnameset">**canonicalFeatureRefNameSet**</span><br><code>Set&lt;string&gt;</code> | every canonical refName the visible features' chords end on, both ends included |
 | <span id="getter-circulardisplayedregions">**circularDisplayedRegions**</span><br><code>BasicRegion[] &#124; undefined</code> | the assembly's whole genome (`Assembly.wholeGenomeRegions`), or the regions any feature names when narrowed to those, which may include a contig the whole genome leaves out. Never narrowed to nothing, which would draw an empty circle |
 | <span id="getter-effectivespreadsheetwidthfraction">**effectiveSpreadsheetWidthFraction**</span><br><code>number</code> |  |
+| <span id="getter-legendheight">**legendHeight**</span><br><code>number</code> | the strip the key takes under the circle: two rows, past which it scrolls. Fixed rather than measured, since the circle's height is undoable and a remeasure would write it |
 | <span id="getter-subviewwidths">**subviewWidths**</span><br><code>{ spreadsheet: number; circular: number; }</code> |  |
 | <span id="getter-highlightedchordids">**highlightedChordIds**</span><br><code>string[] &#124; undefined</code> | the records of the selected record's event, which the circle keeps at full strength while it dims the rest |
 | <span id="getter-varianttrackid">**variantTrackId**</span><br><code>string</code> |  |

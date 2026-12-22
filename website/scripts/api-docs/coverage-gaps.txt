@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1222)
+# model members with no description (1223)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -161,6 +161,7 @@ BaseChordDisplay.radiusPx
 BaseChordDisplay.ready
 BaseChordDisplay.reload
 BaseChordDisplay.setFeatures
+BaseChordDisplay.trackName
 BaseChordDisplay.view
 BaseConnectionModel.addTrackConf
 BaseConnectionModel.name

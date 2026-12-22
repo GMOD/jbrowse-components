@@ -52,9 +52,8 @@ Each section ends with the members a composed model contributes, linked to the p
 | --- | --- |
 | <span id="property-type">**type**</span><br><code>"CircularView"</code> | Always `"CircularView"`, the name a snapshot selects this model by. |
 | <span id="property-offsetradians">**offsetRadians**</span><br><code>number</code> · default <code>defaultOffsetRadians</code> | the figure's rotation in radians, the linear view's offsetPx |
-| <span id="property-bpperpx">**bpPerPx**</span><br><code>number</code> · default <code>200</code> | the zoom level, base-pairs per pixel. Capped by `minimumRadiusPx`, and refit over by the first resize unless `autoFit` is false. |
-| <span id="property-autofit">**autoFit**</span><br><code>boolean</code> · default <code>true</code> | whether the view refits to its box on resize; a zoom, by the buttons or the wheel, clears it, and Reset view or new regions set it again |
-| <span id="property-panx">**panX**</span><br><code>number</code> · default <code>0</code> | how far right of the view's middle the circle's centre sits, in px, which a zoom moves; a fit puts it back to 0 |
+| <span id="property-zoomedbpperpx">**zoomedBpPerPx**</span><br><code>number &#124; undefined</code> | the base-pairs per pixel a zoom left the circle at, capped by `minimumRadiusPx`. Unset, the circle fits its box at every size; Reset view and new regions unset it |
+| <span id="property-panx">**panX**</span><br><code>number</code> · default <code>0</code> | how far right of the view's middle the circle's centre sits, in px, which a zoom moves and a fit puts back to 0 |
 | <span id="property-pany">**panY**</span><br><code>number</code> · default <code>0</code> | `panX` downward |
 | <span id="property-tracks">**tracks**</span><br><code>TrackModelOf&lt;DisplayModel&gt;[]</code> |  |
 | <span id="property-hideverticalresizehandle">**hideVerticalResizeHandle**</span><br><code>boolean</code> · default <code>false</code> | chrome switch, for an embed that drives the view itself |
@@ -125,6 +124,8 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-width">**width**</span><br><code>number</code> |  |
 | <span id="getter-circleregions">**circleRegions**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(Region &#124; { circular: boolean; assemblyName: string; … })[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(Region &#124; { circular: boolean; assemblyName: string; refName: string; start: number; end: number; reversed?: boolean; })[]</code></pre></dialog></span> | `displayedRegions`, each marked `circular` where it is a whole sequence its assembly lists in `circularRefNames` |
 | <span id="getter-fitlayout">**fitLayout**</span><br><code>FitLayout</code> | the circle that fills the box: its scale, radius and padding |
+| <span id="getter-autofit">**autoFit**</span><br><code>boolean</code> | whether the circle fits its box, no zoom having left it |
+| <span id="getter-bpperpx">**bpPerPx**</span><br><code>number</code> | base-pairs per pixel: a zoom's, or else the fit's |
 | <span id="getter-fitinput">**fitInput**</span><br><code>FitInput</code> | what `fitLayout` measures the circle from |
 | <span id="getter-namesfeaturesoutside">**namesFeaturesOutside**</span><br><code>boolean</code> | a circle of one contig is a map: its ring displays' features are named outside the circle with leaders, not along their rows |
 | <span id="getter-effectivepaddingpx">**effectivePaddingPx**</span><br><code>number</code> | `paddingPx`, or what the labels drawn at the fit or at this zoom reach where that is more |
@@ -143,6 +144,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-figureoriginxy">**figureOriginXY**</span><br><code>[number, number]</code> | the figure's top-left in the view's box, centered horizontally and placed by `figureMiddleY` vertically, plus the pan |
 | <span id="getter-circlecenterxy">**circleCenterXY**</span><br><code>[number, number]</code> | the circle's centre in the view's box |
 | <span id="getter-polarframe">**polarFrame**</span><br><code>RingFrame</code> | what the ring and chord canvases both draw against: the view's box, the circle's centre in it and the figure's rotation |
+| <span id="getter-zoombox">**zoomBox**</span><br><code>RingFrame &#124; undefined</code> | `polarFrame` once a zoom may cut the circle off at the box, whose names and axes then keep to the part on screen; undefined while it fits |
 | <span id="getter-elisionmask">**elisionMask**</span><br><code>string</code> | which displayed regions are too narrow at this zoom to draw as themselves, one character each |
 | <span id="getter-elidedregions">**elidedRegions**</span><br><code>SliceRegion[]</code> | `displayedRegions` with each run of too-narrow regions in one assembly folded into one elided slice |
 | <span id="getter-pendinglaunch">**pendingLaunch**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>LaunchInput&lt;CircularViewCommands &amp; {…}&gt; &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>LaunchInput&lt;CircularViewCommands &amp; { unknown?: Record&lt;string, unknown&gt;; malformed?: Record&lt;string, unknown&gt;; legacyInit?: boolean; }&gt; &#124; undefined</code></pre></dialog></span> | the launch state still to apply |
@@ -169,6 +171,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-status">**status**</span><br><code>ViewStatus</code> | the lifecycle as one value, as the linear view answers it |
 | <span id="getter-regionhost">**regionHost**</span><br><code>RegionHost</code> | the strip a linear display lays out along and draws its ring from (ADR-119) |
 | <span id="getter-chordradiuspx">**chordRadiusPx**</span><br><code>number</code> | Where the chord displays start: inside the innermost ring, or at the ruler when the view holds none. |
+| <span id="getter-messageroompx">**messageRoomPx**</span><br><code>number</code> | the room a line of a chord track's message has: short of the diameter, since a second message sits below the first |
 | <span id="getter-hoveredchord">**hoveredChord**</span><br><code>ChordHit &#124; undefined</code> | the chord or ribbon under the pointer |
 | <span id="getter-hoveredband">**hoveredBand**</span><br><code>AxisSlice</code> | the chromosome whose band is under the pointer, on the chord axis |
 | <span id="getter-chordfocusgaps">**chordFocusGaps**</span><br><code>number</code> | that chromosome as the chord stage's focus: its slice's gap count, the name a foot gives it, or -1 for none |
@@ -207,7 +210,9 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-rendersdisplays">[`rend
 | <span id="method-syntenytracks">**syntenyTracks**</span><br><code>() =&gt; ComparativeTrackModel[]</code> | the tracks drawing ribbons, which the view's color settings paint |
 | <span id="method-loadedattributeranges">**loadedAttributeRanges**</span><br><code>() =&gt; Record&lt;string, AttributeRange&gt;[]</code> | each ribbon display's attribute spans, over the alignments it holds |
 | <span id="method-legendcigarops">**legendCigarOps**</span><br><code>() =&gt; number</code> | a ribbon draws no indel blocks, so the key lists none |
+| <span id="method-tracknameof">**trackNameOf**</span><br><code>(displayId: string) =&gt; string</code> | the name of the track showing a display, which a message on the circle says since neither a ring nor a chord carries a label of its own |
 | <span id="method-isringdisplay">**isRingDisplay**</span><br><code>(display: { type: string; }) =&gt; boolean</code> | whether a display draws as a ring: one registered for another view, laid out along the ring host's strip, where one registered for this view draws across the circle |
+| <span id="method-messageat">**messageAt**</span><br><code>(widthPx: number) =&gt; [number, number]</code> | where a chord track's message `widthPx` wide stands: the circle's middle, or as near it as a zoom leaves on screen, in px from the middle in the screen frame |
 | <span id="method-chordat">**chordAt**</span><br><code>(dx: number, dy: number) =&gt; ChordHit &#124; undefined</code> | the chord or ribbon under a point `dx`,`dy` CSS px from the circle's centre in the screen frame |
 | <span id="method-bandat">**bandAt**</span><br><code>(dx: number, dy: number) =&gt; string &#124; undefined</code> | the place of the chromosome whose ideogram band, ticks or label hold a point `dx`,`dy` CSS px from the circle's centre in the screen frame |
 | <span id="method-bandcenter">**bandCenter**</span><br><code>(key: string) =&gt; [number, number] &#124; undefined</code> | the middle of the ideogram band `key` names, CSS px from the circle's centre in the screen frame: the point `bandAt` answers `key` for |
@@ -236,7 +241,7 @@ From [SyntenyFilterMixin](../syntenyfiltermixin): <span id="method-lowerbound">[
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="action-fittowindow">**fitToWindow**</span><br><code>() =&gt; void</code> | size the figure so it exactly fills the smaller of the view's two dimensions |
+| <span id="action-fittowindow">**fitToWindow**</span><br><code>() =&gt; void</code> | leave any zoom: the figure fills the smaller of the view's two dimensions, and keeps filling it as they change |
 | <span id="action-setwidth">**setWidth**</span><br><code>(newWidth: number) =&gt; number</code> |  |
 | <span id="action-setheight">**setHeight**</span><br><code>(newHeight: number) =&gt; number</code> |  |
 | <span id="action-setshowlegend">**setShowLegend**</span><br><code>(flag: boolean) =&gt; void</code> |  |
@@ -247,7 +252,7 @@ From [SyntenyFilterMixin](../syntenyfiltermixin): <span id="method-lowerbound">[
 | <span id="action-resetview">**resetView**</span><br><code>() =&gt; void</code> | reset rotation, pan, and zoom back to the default fit-to-window view |
 | <span id="action-zoominbutton">**zoomInButton**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-zoomoutbutton">**zoomOutButton**</span><br><code>() =&gt; void</code> |  |
-| <span id="action-zoomwithoutcursor">**zoomWithoutCursor**</span><br><code>(newBpPerPx: number) =&gt; void</code> | zoom about `zoomAnchor`, or, where the whole figure then fits the view, center it |
+| <span id="action-zoomwithoutcursor">**zoomWithoutCursor**</span><br><code>(newBpPerPx: number) =&gt; void</code> | zoom about `zoomAnchor`, or, where the whole figure then fits the view, center it. A rim held by its top keeps the room above it that the labels drawn at the new zoom need, up to half the view: more than `effectivePaddingPx`, which a fitted circle caps to keep its size |
 | <span id="action-setbpperpx">**setBpPerPx**</span><br><code>(newVal: number) =&gt; void</code> |  |
 | <span id="action-zoomtopoint">**zoomToPoint**</span><br><code>(newBpPerPx: number, cursorX: number, cursorY: number) =&gt; void</code> | zoom about a point on the figure, keeping the chord, ring or ruler drawn there under it (`zoomedPoint`). The point is its offset in screen px from the middle of the circle |
 | <span id="action-setdisplayedregions">**setDisplayedRegions**</span><br><code>(regions: Region[]) =&gt; void</code> |  |
