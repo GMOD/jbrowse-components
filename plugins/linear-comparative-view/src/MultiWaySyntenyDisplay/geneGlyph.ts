@@ -1,7 +1,13 @@
-import { IntervalTree, dedupe, doesIntersect2 } from '@jbrowse/core/util'
+import {
+  IntervalTree,
+  dedupe,
+  doesIntersect2,
+  isGeneLikeType,
+} from '@jbrowse/core/util'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import {
   featureType,
+  geneTypeTest,
   getSubfeatures,
   impliedUTRs,
   isCDS,
@@ -27,14 +33,18 @@ export function laneGeneFeatures(
   isoforms: IsoformSettings,
 ) {
   const unique = dedupe(features, f => f.id())
-  // lowercased as the feature track admits, or a GFF3 `Gene` is no gene here
-  const typeOf = (f: Feature) => featureType(f).toLowerCase()
+  const isGeneType = geneTypeTest({ ...GENE_GLYPH_DEFAULTS, ...isoforms })
   // a gene may sit under an operon or another grouping row
   const genesIn = (f: Feature): Feature[] =>
-    typeOf(f).endsWith('gene') ? [f] : getSubfeatures(f).flatMap(genesIn)
-  const genes = unique.flatMap(genesIn)
+    isGeneLikeType(f.get('type')) ? [f] : getSubfeatures(f).flatMap(genesIn)
+  const genes = unique.flatMap(f => {
+    const type = featureType(f)
+    return type === '' || isGeneType(type) ? [f] : genesIn(f)
+  })
   return (
-    genes.length ? genes : unique.filter(f => !CONTAINER_TYPES.has(typeOf(f)))
+    genes.length
+      ? genes
+      : unique.filter(f => !CONTAINER_TYPES.has(featureType(f).toLowerCase()))
   ).map(feature => new LaneGene(feature, isoforms))
 }
 

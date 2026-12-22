@@ -12,6 +12,7 @@ import {
 } from './geneGlyph.ts'
 
 import type { Span } from './layoutMultiWay.ts'
+import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 
 const CANVAS = 800
 
@@ -638,6 +639,49 @@ test('laneGeneFeatures finds the genes an operon groups, beside top-level ones',
     laneGeneFeatures(features, laneIsoformSettings()).map(g => g.feature.id())
   expect(ids([operon, lone])).toEqual(['a', 'b', 'c'])
   expect(ids([operon])).toEqual(['a', 'b'])
+})
+
+test('laneGeneFeatures keeps what a feature track counts as a gene beside a gene, and no part of one twice', () => {
+  const row = (
+    uniqueId: string,
+    type: string | undefined,
+    subfeatures: SimpleFeatureSerialized[] = [],
+  ): SimpleFeatureSerialized => ({
+    uniqueId,
+    refName: 'chr1',
+    start: 0,
+    end: 10,
+    type,
+    subfeatures,
+  })
+  const ids = (...rows: SimpleFeatureSerialized[]) =>
+    laneGeneFeatures(
+      rows.map(r => new SimpleFeature(r)),
+      laneIsoformSettings(),
+    ).map(g => g.feature.id())
+  const gene = row('gene', 'gene', [row('own', 'mRNA', [row('c', 'CDS')])])
+  expect(
+    ids(
+      gene,
+      row('trna', 'tRNA'),
+      row('mrna', 'mRNA', [row('e', 'exon'), row('c2', 'CDS')]),
+      row('segment', 'V_gene_segment'),
+      row('enhancer', 'enhancer'),
+      row('region', 'region'),
+    ),
+  ).toEqual(['gene', 'trna', 'mrna', 'segment'])
+  expect(ids(row('operon', 'operon', [gene, row('trna', 'tRNA')]))).toEqual([
+    'gene',
+    'trna',
+  ])
+  // a prokaryote's CDS rows stand beside its tRNAs with no gene row over either
+  expect(ids(row('cds', 'CDS'), row('trna', 'tRNA'))).toEqual(['cds', 'trna'])
+  expect(ids(row('orf', 'ORF', [row('c3', 'CDS')]))).toEqual(['orf'])
+  // an unstranded BED row has no type where its stranded neighbours are mRNAs
+  expect(ids(row('bed', undefined), row('mrna', 'mRNA'))).toEqual([
+    'bed',
+    'mrna',
+  ])
 })
 
 test('lane genes arriving once per static block draw once', () => {

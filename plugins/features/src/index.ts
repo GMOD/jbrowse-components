@@ -133,6 +133,7 @@ export {
   isExon,
   isUTR,
 } from './RenderFeatureDataRPC/util.ts'
+export { geneTypeTest } from './RenderFeatureDataRPC/featureAdmission.ts'
 export { impliedUTRs } from './RenderFeatureDataRPC/impliedUTRs.ts'
 export { representativeIsoform } from './RenderFeatureDataRPC/glyphs/subfeatures.ts'
 export type { IsoformSettings } from './RenderFeatureDataRPC/glyphs/subfeatures.ts'
