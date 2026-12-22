@@ -16,15 +16,16 @@ from the same cells, we:
 
 - pool RNA reads or ATAC fragments into one coverage BigWig per cell type,
   outside JBrowse
-- load each set as one multi-wiggle track with a row per cell type, and open RNA
-  marker genes side by side
+- load each set as one multi-wiggle track with a row per cell type, from styled
+  rows or a plain list of BigWigs, and open RNA marker genes side by side
 - add one row per cell under the pooled RNA rows, from a Zarr store, and open
   the tracks under the UMAP of the same cells, in a web page and in a Jupyter
   notebook
 - read the ATAC rows at a T-cell and a B-cell marker, then load one experiment's
   measured ATAC per RNA label above AlphaGenome 2's ATAC predicted from each
   label's own RNA
-- load a plain list of BigWigs as one track, without names, colors or groups
+- draw the ATAC fragments themselves, a row per cell, to check a label against
+  its cells
 
 ## Prerequisites
 
@@ -706,11 +707,72 @@ chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 
 <Figure caption="Measured Multiome ATAC per RNA label (top) above AlphaGenome 2's ATAC predicted from each label's cells (bottom), over CD8A and MS4A1. In both tracks the CD8 T and NK rows peak toward CD8A's 3' end (the left grey band). At the MS4A1 promoter (the right grey band) only the measured B row opens, while the prediction opens it in the CD8 T row too, and weakly in NK." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
 
-The measured NK peaks there are weak beside CD8 T, while the predicted NK row
-matches CD8 T. The predicted _CD8A_ promoter is open in every row, the myeloid
-rows included, where the measured myeloid rows are weaker. At the _MS4A1_
-promoter the predicted CD8 T row peaks with the B row, and NK weakly; among the
-measured rows, only B peaks there.
+The measured NK peaks there are weak beside CD8 T, while the predicted NK row is
+the taller of the two. The predicted _CD8A_ promoter is open in every row, the
+myeloid rows included, where the measured myeloid rows are weaker. At the
+_MS4A1_ promoter the predicted CD8 T row peaks with the B row, and NK weakly;
+among the measured rows, only B peaks there.
+
+## Check a label against its own cells
+
+A pooled row hides which cells its fragments came from. The fragments file draws
+as it is, a row per cell, and a table of cells supplies the labels, so trying
+another grouping needs no new BigWig. The build script writes both files for the
+marker loci: `fragments.bed.gz`, whose header names a `barcode` column, and
+`cells.tsv`, with a line per cell:
+
+```text
+barcode             cell_type  cluster
+AAACAGCCAAATATCC-1  NK         0
+AAACAGCCAGGAACTG-1  CD14 Mono  1
+```
+
+`rows` gives each barcode a row, `samplesTsvLocation` reads the table, and
+`facet` stacks the rows in bands by one of its columns:
+
+```json addtrack loc=chr2:86,780,000..86,820,000
+{
+  "type": "FeatureTrack",
+  "trackId": "pbmc_multiome_fragments",
+  "name": "Single-cell ATAC fragments, a row per cell (10x PBMC Multiome 3k, marker loci)",
+  "category": ["Single cell"],
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "BedTabixAdapter",
+    "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/fragments.bed.gz",
+    "samplesTsvLocation": {
+      "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/cells.tsv"
+    }
+  },
+  "displays": [
+    {
+      "type": "LinearMultiRowFeatureDisplay",
+      "displayId": "pbmc_multiome_fragments-LinearMultiRowFeatureDisplay",
+      "height": 400,
+      "facet": "cell_type",
+      "rows": {
+        "field": "barcode",
+        "color": "cell_type",
+        "axis": { "labels": false }
+      }
+    }
+  ]
+}
+```
+
+To band the same rows by cluster, choose **Group by → Cluster** in the track
+menu:
+
+<Figure caption="CD8A in the 10x PBMC Multiome: the measured ATAC per RNA label (top), the fragments behind it with a row per cell, banded by label (middle), and the same rows banded by cluster (bottom). Cluster 10, colored CD8 T, has the 3' fragments that clusters 5 and 6, colored CD4 T, mostly lack." src="/img/scatac/pbmc_multiome_fragments.png" />
+
+A label that covers two kinds of cell shows as clusters that disagree. An
+earlier version of this page's marker panels called cluster 10 CD4 T, because
+its cells express _IL7R_, _TCF7_ and _CCR7_. Toward the 3' end of _CD8A_, 65% of
+them have a fragment, against 6% and 9% of the two CD4 T clusters: they are
+naive CD8 T cells, which express those genes too.
+
+Read a band, not a row. One cell yields few fragments, so an empty stretch does
+not mean closed chromatin, and a cell with no fragment in view has no row.
 
 ## Load a plain list of BigWigs as one track
 

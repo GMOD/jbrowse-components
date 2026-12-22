@@ -645,6 +645,71 @@
           }
         }
       }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "pbmc_multiome_fragments",
+      "name": "Single-cell ATAC fragments, a row per cell (10x PBMC Multiome 3k, marker loci)",
+      "category": ["Single cell"],
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "BedTabixAdapter",
+        "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/fragments.bed.gz",
+        "samplesTsvLocation": {
+          "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/cells.tsv"
+        }
+      },
+      "displays": [
+        {
+          "type": "LinearMultiRowFeatureDisplay",
+          "displayId": "pbmc_multiome_fragments-LinearMultiRowFeatureDisplay",
+          "height": 400,
+          "facet": {
+            "field": "cell_type",
+            "sort": [
+              "CD4 T",
+              "CD8 T",
+              "NK",
+              "B",
+              "CD14 Mono",
+              "CD16 Mono",
+              "cDC",
+              "pDC"
+            ]
+          },
+          "rows": {
+            "field": "barcode",
+            "color": {
+              "field": "cell_type",
+              "scale": {
+                "domain": [
+                  "CD4 T",
+                  "CD8 T",
+                  "NK",
+                  "B",
+                  "CD14 Mono",
+                  "CD16 Mono",
+                  "cDC",
+                  "pDC"
+                ],
+                "range": [
+                  "#1f77b4",
+                  "#279e68",
+                  "#d62728",
+                  "#ff7f0e",
+                  "#8c564b",
+                  "#e377c2",
+                  "#9467bd",
+                  "#17becf"
+                ]
+              }
+            },
+            "axis": {
+              "labels": false
+            }
+          }
+        }
+      ]
     }
   ],
   "defaultSession": {

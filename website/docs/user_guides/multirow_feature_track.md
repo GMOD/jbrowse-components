@@ -270,6 +270,12 @@ A group takes its color from `rows.color`:
 }
 ```
 
+Where the groups are already in a table, point a BED adapter's
+[`samplesTsvLocation`](/docs/config/bedtabixadapter/#slot-samplestsvlocation) at
+it, its first column the row's value. **Group by** in the track menu then lists
+the other columns, and `facet` names one in config, as
+[](/docs/tutorials/scrna_pseudobulk) bands a row per cell by cell type.
+
 Facet a long list of groups and use the colors as a second cue: a band's
 position stays readable where many colors are hard to tell apart.
 

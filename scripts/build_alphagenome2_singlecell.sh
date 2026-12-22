@@ -30,8 +30,9 @@
 #           https://www.alphagenomedocs.com/installation.html)
 # Output:   ets2/expression_effects.bed.gz(.tbi), ets2/credible_set.vcf.gz(.tbi),
 #           ets2/*.bw, pbmc_multiome/<Cell_Type>.measured.bw and
-#           .predicted.bw, config.json wiring them over hg38 with RefSeq genes
-#           and opening on ETS2
+#           .predicted.bw, pbmc_multiome/fragments.bed.gz(.tbi) and cells.tsv,
+#           config.json wiring them over hg38 with RefSeq genes and opening on
+#           ETS2
 # Runtime:  a few minutes: about 130 requests, 192 ISM variants and a
 #           gradient, a 42 MB count matrix, then the BigWig writing
 #
@@ -373,6 +374,13 @@ cells = gene_counts_condition.subsample(
 label_of_barcode = dict(zip(rna.obs_names, rna.obs['cell_type']))
 fragments = pysam.TabixFile(f'{multiome}_atac_fragments.tsv.gz', index=f'{multiome}_atac_fragments.tsv.gz.tbi')
 
+# The fragments themselves, a line per labeled cell's, and the table naming each
+# cell's label and cluster, for the track that draws a row per cell
+rna.obs[['cell_type', 'leiden']].to_csv(
+    'pbmc_multiome/cells.tsv', sep='\t', header=['cell_type', 'cluster'], index_label='barcode'
+)
+cell_fragments = []
+
 predicted = {name: [] for name, _, _ in rows}
 measured = {name: [] for name, _, _ in rows}
 pred_bins, obs_bins = [], []
@@ -389,6 +397,7 @@ for chrom, center in LOCI.values():
         _, start, end, barcode, _ = line.split('\t')
         name = label_of_barcode.get(barcode)
         if name in cuts:
+            cell_fragments.append((chrom, int(start), int(end), barcode))
             # Each fragment end is one Tn5 insertion
             for cut in (int(start), int(end) - 1):
                 if interval.start <= cut < interval.end:
@@ -409,6 +418,12 @@ for chrom, center in LOCI.values():
         measured[name].append((chrom, interval.start, np.repeat(binned, BIN)))
         pred_bins.append(np.log1p(values))
         obs_bins.append(np.log1p(binned))
+
+with open('pbmc_multiome/fragments.bed', 'w') as f:
+    print('#chrom', 'chromStart', 'chromEnd', 'barcode', sep='\t', file=f)
+    for fragment in sorted(cell_fragments):
+        print(*fragment, sep='\t', file=f)
+pysam.tabix_index('pbmc_multiome/fragments.bed', preset='bed', force=True)
 
 for name, _, _ in rows:
     write_bigwig(f'pbmc_multiome/{slug(name)}.predicted.bw', predicted[name], 3)
@@ -618,6 +633,37 @@ config['tracks'] += [
         'predicted',
         'predicted scATAC',
     ),
+    {
+        'type': 'FeatureTrack',
+        'trackId': 'pbmc_multiome_fragments',
+        'name': 'Single-cell ATAC fragments, a row per cell (10x PBMC Multiome 3k, marker loci)',
+        'category': ['Single cell'],
+        'assemblyNames': ['hg38'],
+        'adapter': {
+            'type': 'BedTabixAdapter',
+            'uri': f'{base}/pbmc_multiome/fragments.bed.gz',
+            'samplesTsvLocation': {'uri': f'{base}/pbmc_multiome/cells.tsv'},
+        },
+        'displays': [
+            {
+                'type': 'LinearMultiRowFeatureDisplay',
+                'displayId': 'pbmc_multiome_fragments-LinearMultiRowFeatureDisplay',
+                'height': 400,
+                'facet': {'field': 'cell_type', 'sort': [label for label, _, _ in rows]},
+                'rows': {
+                    'field': 'barcode',
+                    'color': {
+                        'field': 'cell_type',
+                        'scale': {
+                            'domain': [label for label, _, _ in rows],
+                            'range': [color for _, _, color in rows],
+                        },
+                    },
+                    'axis': {'labels': False},
+                },
+            }
+        ],
+    },
 ]
 # ETS2 to the GET1-SH3BGR readthrough, then the enhancer with the measured
 # blood monocyte rows of the PBMC track under the predicted change

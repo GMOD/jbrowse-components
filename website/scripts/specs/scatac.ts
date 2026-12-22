@@ -6,6 +6,20 @@ const PBMC5K = 'pbmc5k_scatac_pseudobulk_hg38'
 const MEASURED = 'pbmc_multiome_scatac_measured'
 const PREDICTED = 'pbmc_multiome_scatac_predicted'
 
+const DEMO_DIR = 'https://jbrowse.org/demos/alphagenome2_singlecell'
+const DEMO = `${DEMO_DIR}/config.json`
+// LINEAGE in scripts/pbmc_marker_labels.py, as the demo config colors it
+const LABELS = [
+  ['CD4 T', '#1f77b4'],
+  ['CD8 T', '#279e68'],
+  ['NK', '#d62728'],
+  ['B', '#ff7f0e'],
+  ['CD14 Mono', '#8c564b'],
+  ['CD16 Mono', '#e377c2'],
+  ['cDC', '#9467bd'],
+  ['pDC', '#17becf'],
+]
+
 const atacCallout = (
   trackId: string,
   row: string,
@@ -94,46 +108,43 @@ export const scatacSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'scatac/pbmc_multiome_predicted_vs_measured',
-    url: sessionSpec(
-      'https://jbrowse.org/demos/alphagenome2_singlecell/config.json',
-      {
-        views: [
-          {
-            assembly: 'hg38',
-            loc: 'chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000',
-            type: 'LinearGenomeView',
-            // Grey bands, so the rows keep their own hues under them, and no
-            // labels: a band's label chip sits on the gene track's name. The
-            // caption names the two bands.
-            highlight: [
-              {
-                assemblyName: 'hg38',
-                refName: 'chr2',
-                start: 86_784_000,
-                end: 86_792_000,
-                color: 'rgba(0,0,0,0.13)',
-              },
-              {
-                assemblyName: 'hg38',
-                refName: 'chr11',
-                start: 60_454_800,
-                end: 60_456_600,
-                color: 'rgba(0,0,0,0.13)',
-              },
-            ],
-            tracks: [
-              {
-                trackId: 'hg38-ncbiRefSeqCurated',
-                compactness: 'compact',
-                height: 70,
-              },
-              { trackId: 'pbmc_multiome_scatac_measured', height: 300 },
-              { trackId: 'pbmc_multiome_scatac_predicted', height: 300 },
-            ],
-          },
-        ],
-      },
-    ),
+    url: sessionSpec(DEMO, {
+      views: [
+        {
+          assembly: 'hg38',
+          loc: 'chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000',
+          type: 'LinearGenomeView',
+          // Grey bands, so the rows keep their own hues under them, and no
+          // labels: a band's label chip sits on the gene track's name. The
+          // caption names the two bands.
+          highlight: [
+            {
+              assemblyName: 'hg38',
+              refName: 'chr2',
+              start: 86_784_000,
+              end: 86_792_000,
+              color: 'rgba(0,0,0,0.13)',
+            },
+            {
+              assemblyName: 'hg38',
+              refName: 'chr11',
+              start: 60_454_800,
+              end: 60_456_600,
+              color: 'rgba(0,0,0,0.13)',
+            },
+          ],
+          tracks: [
+            {
+              trackId: 'hg38-ncbiRefSeqCurated',
+              compactness: 'compact',
+              height: 70,
+            },
+            { trackId: 'pbmc_multiome_scatac_measured', height: 300 },
+            { trackId: 'pbmc_multiome_scatac_predicted', height: 300 },
+          ],
+        },
+      ],
+    }),
     readyTimeout: 120000,
     viewportHeight: 960,
     annotations: [
@@ -163,5 +174,67 @@ export const scatacSpecs: ScreenshotSpec[] = [
         0,
       ),
     ],
+  },
+  // The fragments behind the measured rows above, a row per cell, banded by RNA
+  // label and then by cluster. Cluster 10 is the naive CD8 T cells an earlier
+  // CD4 T panel took. The second copy is a session track, since a track shows
+  // once in a view.
+  {
+    mode: 'url',
+    name: 'scatac/pbmc_multiome_fragments',
+    url: sessionSpec(DEMO, {
+      sessionTracks: [
+        {
+          type: 'FeatureTrack',
+          trackId: 'pbmc_multiome_fragments_by_cluster',
+          name: 'The same fragments, grouped by cluster',
+          assemblyNames: ['hg38'],
+          adapter: {
+            type: 'BedTabixAdapter',
+            uri: `${DEMO_DIR}/pbmc_multiome/fragments.bed.gz`,
+            samplesTsvLocation: { uri: `${DEMO_DIR}/pbmc_multiome/cells.tsv` },
+          },
+          displays: [
+            {
+              type: 'LinearMultiRowFeatureDisplay',
+              displayId: 'pbmc_multiome_fragments_by_cluster-display',
+              height: 400,
+              // the T cell clusters first, 10 between CD4 T's and the other CD8 T
+              facet: { field: 'cluster', sort: ['5', '6', '10', '4'] },
+              rows: {
+                field: 'barcode',
+                color: {
+                  field: 'cell_type',
+                  scale: {
+                    domain: LABELS.map(([label]) => label),
+                    range: LABELS.map(([, color]) => color),
+                  },
+                },
+                axis: { labels: false },
+              },
+            },
+          ],
+        },
+      ],
+      views: [
+        {
+          assembly: 'hg38',
+          loc: 'chr2:86,780,000-86,820,000',
+          type: 'LinearGenomeView',
+          tracks: [
+            {
+              trackId: 'hg38-ncbiRefSeqCurated',
+              compactness: 'compact',
+              height: 70,
+            },
+            { trackId: MEASURED, height: 200 },
+            { trackId: 'pbmc_multiome_fragments', height: 300 },
+            { trackId: 'pbmc_multiome_fragments_by_cluster', height: 300 },
+          ],
+        },
+      ],
+    }),
+    readyTimeout: 120000,
+    viewportHeight: 1240,
   },
 ]
