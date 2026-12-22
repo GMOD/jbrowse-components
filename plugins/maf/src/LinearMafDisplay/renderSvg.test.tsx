@@ -225,3 +225,71 @@ test('a narrowed export leaves out the focus chip line under the bands', async (
   expect(svg).not.toContain(`translate(0, ${display.rowsTopOffset})`)
   expect(exportedHeight(display)).toBe(display.height - line)
 })
+
+describe('rows.annotations and rows.subtitle over the species attributes', () => {
+  function speciesDisplay(rows: Record<string, unknown>) {
+    const { display, view } = createMafTestEnvironment({
+      displayConfig: { rows },
+    }).createDisplay()
+    view.zoomTo(1)
+    view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
+    display.setSamples({
+      samples: [
+        { name: 'ce11', label: 'ce11', clade: 'V', lifestyle: 'free-living' },
+        {
+          name: 'bruMal2',
+          label: 'bruMal2',
+          clade: 'III',
+          lifestyle: 'animal',
+        },
+        { name: 'melInc2', label: 'melInc2', clade: 'IV' },
+      ],
+      treeNewick: undefined,
+      samplesCanonical: true,
+    })
+    return display
+  }
+
+  async function exported(display: ReturnType<typeof speciesDisplay>) {
+    const root = document.createElement('div')
+    root.innerHTML = draw(await renderSvg(display, {}))
+    const all = (id: string) =>
+      [...root.querySelectorAll<SVGElement>('[data-testid]')].filter(
+        element => element.dataset.testid === id,
+      )
+    return { root, all }
+  }
+
+  test('export a column each, labelled above rows that start lower and keyed, and the subtitles', async () => {
+    const plain = speciesDisplay({})
+    const display = speciesDisplay({
+      annotations: ['clade', 'lifestyle'],
+      subtitle: 'clade',
+    })
+    const { root, all } = await exported(display)
+    const barsAt = (x: string) =>
+      all('row-annotation-bar').filter(bar => bar.getAttribute('x') === x)
+    expect(barsAt('0')).toHaveLength(3)
+    expect(barsAt('12')).toHaveLength(2)
+    expect(all('row-column-label').map(label => label.textContent)).toEqual([
+      'Clade',
+      'Lifestyle',
+    ])
+    expect(root.textContent).toContain('(III)')
+    expect(display.rowsTopOffset).toBe(plain.rowsTopOffset + 24)
+    expect(display.height).toBe(plain.height)
+    expect(root.innerHTML).toContain(`translate(0, ${display.rowsTopOffset})`)
+    const key = drawKey(display)
+    expect(key).toContain('Clade')
+    expect(key).toContain('free-living')
+  })
+
+  test('draw no column, label line or key while the alignments are hidden', async () => {
+    const display = speciesDisplay({ annotations: ['clade', 'lifestyle'] })
+    display.setShowAlignments(false)
+    const { all } = await exported(display)
+    expect(all('row-column-label')).toEqual([])
+    expect(display.rowsLeadHeight).toBe(0)
+    expect(display.rowColorScales).toEqual([])
+  })
+})

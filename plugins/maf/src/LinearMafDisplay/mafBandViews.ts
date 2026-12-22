@@ -204,6 +204,14 @@ export function mafBandViews(self: MafBandHost) {
     },
     /**
      * #getter
+     * `TreeSidebarMixin`'s hook: off while the alignments are hidden, as
+     * `drawsTree` is, so no column label takes a line over rows not drawn.
+     */
+    get drawsRowAnnotations() {
+      return self.showAlignments
+    },
+    /**
+     * #getter
      * Override BaseLinearDisplay.height so the track container matches the
      * rendering canvases exactly (stacked bands + rows viewport). With the
      * rows hidden the bands fill the track's own height, so a drag

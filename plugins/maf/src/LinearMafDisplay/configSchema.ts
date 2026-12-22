@@ -93,12 +93,21 @@ export default function configSchemaF() {
        * row (`mm10~2`, where a block aligns a species twice) takes its
        * species'. A row is always a species, so `rows` takes no `field`.
        *
+       * An attribute of the species, an extra key of its `samples` entry or a
+       * column of the adapter's `samplesTsvLocation` table such as `clade`,
+       * colors the label bar through `color`, draws as a color column beside
+       * the labels through `annotations`, and follows each label through
+       * `subtitle`.
+       *
        * #example
        * ```js
        * { rows: { sort: ['mm10'], labels: { mm10: 'Mouse' } } }
        * ```
        * ```js
        * { rows: { colors: { mm10: '#f28e2b' } } }
+       * ```
+       * ```js
+       * { rows: { annotations: ['clade', 'lifestyle'], subtitle: 'clade' } }
        * ```
        */
       rows: rowArrangementConfigSchema,

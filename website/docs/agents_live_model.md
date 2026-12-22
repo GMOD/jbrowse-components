@@ -296,6 +296,9 @@ written member by member, `null` resetting one:
 - `colors`: `{ row: css }`, pinned over `color`
 - `color`: the rows colored by an attribute, `'population'` or
   `{ field, scale }`
+- `annotations`: attributes drawn as color columns beside the labels, each a
+  field or `{ field, scale }`
+- `subtitle`: the attribute written after each label in smaller text
 - `axis`: `{ tree, labels, width, grid }` (no `grid` on MAF), what the sidebar
   draws
 - `tree`: newick, or `{ newick, provenance }`

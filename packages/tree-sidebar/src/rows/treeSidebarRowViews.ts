@@ -1,8 +1,4 @@
-import {
-  getConf,
-  isConfigurationModel,
-  readConfObject,
-} from '@jbrowse/core/configuration'
+import { getConf, readConfObject } from '@jbrowse/core/configuration'
 import { annotationPaletteColorAt } from '@jbrowse/core/ui/colors'
 import { capitalizeFirst } from '@jbrowse/core/util'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
@@ -178,34 +174,24 @@ export function treeSidebarRowsConfigViews(self: TreeSidebarRowsConfigHost) {
     /**
      * #getter
      * The row attribute `rows.subtitle` names, drawn after each row's
-     * label; '' for none, and where the display's `rows` declares no
-     * `subtitle` (MAF's).
+     * label; '' for none.
      */
     get rowSubtitleField(): string {
-      const field: unknown = Reflect.get(self.configuration.rows, 'subtitle')
-      return typeof field === 'string' ? field : ''
+      return getConf(self, ['rows', 'subtitle'])
     },
     /**
      * #getter
      * The `rows.annotations` channels drawn, in the order listed, each read
-     * as `rowColorChannel` reads `rows.color`: none where the display's
-     * `rows` declares no `annotations` (MAF's), none while the row labels
+     * as `rowColorChannel` reads `rows.color`: none while the row labels
      * they draw beside are hidden, never one on `name`, which the labels
      * already show, and none on the `rows.color` field, whose column the
      * row color already draws. Each keeps its `position` in the list.
      */
     get rowAnnotationChannels(): RowAnnotationSetting[] {
-      const annotations: unknown = Reflect.get(
-        self.configuration.rows,
-        'annotations',
-      )
-      return getConf(self, ['rows', 'axis', 'labels']) &&
-        Array.isArray(annotations)
-        ? annotations
-            .flatMap((annotation: unknown, position) =>
-              isConfigurationModel(annotation)
-                ? [rowAnnotationSettingOf(annotation, position)]
-                : [],
+      return getConf(self, ['rows', 'axis', 'labels'])
+        ? self.configuration.rows.annotations
+            .map((annotation, position) =>
+              rowAnnotationSettingOf(annotation, position),
             )
             .filter(
               setting =>

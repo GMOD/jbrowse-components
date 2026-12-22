@@ -1,5 +1,6 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 
+import { rowAnnotationList } from './rowAnnotationConfigSchema.ts'
 import { rowAxisConfigSchema } from './rowAxisConfigSchema.ts'
 import { rowColorConfigSchema } from './rowColorConfigSchema.ts'
 import { rowTreeConfigSchema } from './rowTreeConfigSchema.ts'
@@ -41,16 +42,29 @@ export function stringList(
 }
 
 /**
+ * `snap.annotations` as the list of channels it fills, a lone field or
+ * channel object read as a list of one, as a launch arg
+ * `rows.annotations=sex` writes it, and `''` as none.
+ */
+function annotationList(snap: Record<string, unknown>) {
+  const { annotations } = snap
+  return annotations === undefined || Array.isArray(annotations)
+    ? {}
+    : { annotations: annotations === '' ? [] : [annotations] }
+}
+
+/**
  * #config RowArrangement
  * #category display
  * The `rows` setting of a display whose rows are not the values of a field:
  * the MAF display's species rows. It holds the arrangement a reader gives the
  * rows, which every product writes as a session edit to this object: the
  * order, the labels, the pinned colors, the tree and the focus, each by row
- * name; beside them `color`, the rows colored by an attribute, and `axis`,
- * the guide that draws the tree and the names. Writing it changes only the
- * members stated. [Rows](../rows) is this plus the `field` whose values each
- * take a row.
+ * name; beside them `color`, the rows colored by an attribute, `annotations`,
+ * the attributes drawn as color columns beside the labels, `subtitle`, an
+ * attribute drawn as quieter text after each label, and `axis`, the guide that
+ * draws the tree and the names. Writing it changes only the members stated.
+ * [Rows](../rows) is this plus the `field` whose values each take a row.
  *
  * #example
  * ```js
@@ -124,6 +138,43 @@ export const rowArrangementConfigSchema = ConfigurationSchema(
      */
     color: rowColorConfigSchema,
     /**
+     * #slot annotations
+     * Extra color columns beside the row labels, one per row attribute (not
+     * feature annotation), as ggtree's `gheatmap` and ComplexHeatmap's row
+     * annotation draw them: a list of [RowAnnotation](../rowannotation)
+     * entries, each a field or
+     * `{ field, scale: { domain, range, unknown }, legend: { title } }`,
+     * drawn in the order listed after the row's own color. Categorical
+     * only: each value of the field takes a color the way `rows.color`
+     * assigns one, a row with no value leaves a gap, a field no row has
+     * draws nothing, and each column gets a legend titled `legend.title`,
+     * else the field. An entry with no field, or on `name`, is refused, and
+     * one on the `rows.color` field draws no column of its own, since the
+     * row color is that column. On the variant display, and on wiggle under
+     * a score gradient, `rows.color` draws as the first column. It
+     * reorders no row, so under one tree several attributes read against
+     * the same clusters. Like `filter` it names no row: "Reset row order"
+     * and a write changing `field` keep it.
+     */
+    annotations: rowAnnotationList(),
+    /**
+     * #slot subtitle
+     * The row attribute drawn after each row's label as quieter text, in
+     * parentheses, smaller and in a muted color, as `HG02024 (daughter)`
+     * under `relationship`. It annotates the current label, a `rows.labels`
+     * entry included, and a haplotype row carries its sample's. A row
+     * lacking the attribute draws none, and it draws only where the labels
+     * do. Empty draws none; the variant display declares `relationship` as
+     * its default ([VariantRows](../variantrows)), so `''` written there
+     * turns it off.
+     */
+    subtitle: {
+      type: 'string',
+      defaultValue: '',
+      description:
+        "the row attribute drawn after each row's label as quieter text in parentheses, as HG02024 (daughter) under relationship; a row lacking it draws none, and empty draws none",
+    },
+    /**
      * #slot axis
      * The guide down the left of the rows, a [RowAxis](../rowaxis): whether
      * the tree and the row names draw, and the sidebar's width. What it draws
@@ -153,6 +204,7 @@ export const rowArrangementConfigSchema = ConfigurationSchema(
       ...snap,
       ...stringList(snap, 'sort', 'rows'),
       ...stringList(snap, 'kept', 'rows'),
+      ...annotationList(snap),
     }),
   },
 )

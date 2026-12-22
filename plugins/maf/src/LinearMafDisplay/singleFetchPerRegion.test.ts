@@ -455,6 +455,31 @@ describe('LinearMafDisplay row placement', () => {
     expect(display.drawnRows).toEqual([])
   })
 
+  it('refetches nothing for a row color, an annotation column or a subtitle', async () => {
+    const { createDisplay, mockRpcCall } = createMafTestEnvironment({
+      assemblyEnd: 50_000,
+      viewRegionEnd: 10_000,
+    })
+    mockRpcCall.mockImplementation(() =>
+      Promise.resolve(
+        makeMafResult([
+          { name: 'hg38', label: 'hg38', clade: 'Primates', diet: 'omnivore' },
+          { name: 'mm10', label: 'mm10', clade: 'Glires', diet: 'omnivore' },
+        ]),
+      ),
+    )
+    const { display } = createDisplay()
+    await settle(display)
+
+    display.setRowColorChoice('clade')
+    setConf(display, ['rows', 'annotations'], ['diet'])
+    setConf(display, ['rows', 'subtitle'], 'clade')
+    await settle(display)
+    expect(display.rowColumnLabels).toEqual(['Clade', 'Diet'])
+    expect(display.rowSubtitles.get('mm10')).toBe('Glires')
+    expect(alignmentCalls(mockRpcCall)).toHaveLength(1)
+  })
+
   // The frames ride the alignment fetch whenever a frames adapter is
   // configured, so turning a frames reader on or off refetches nothing.
   it('keeps the alignment across the frame readers', async () => {

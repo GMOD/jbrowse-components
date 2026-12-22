@@ -132,8 +132,15 @@ Save the table, tab-separated, as `ce11.26way.species.tsv` beside the config,
 and point the adapter at it with
 [`samplesTsvLocation`](/docs/config/maftabixadapter/#slot-samplestsvlocation).
 The track then draws only the species the table lists, in the tree's order, and
-its cells win over the `samples` entries. `rows.color` names the attribute that
-colors the bar beside each label:
+its cells win over the `samples` entries. The display's
+[`rows`](/docs/config/linearmafdisplay/#slot-rows) draws them:
+
+- **[`color`](/docs/config/rowarrangement/#slot-color)** names the attribute
+  that colors the bar beside each label
+- **[`annotations`](/docs/config/rowarrangement/#slot-annotations)** lists
+  attributes to draw as color columns beside the labels, each with a key
+- **[`subtitle`](/docs/config/rowarrangement/#slot-subtitle)** names one to
+  write after each label in smaller text
 
 ```json addtrack
 {
@@ -148,7 +155,7 @@ colors the bar beside each label:
     "samplesTsvLocation": { "uri": "ce11.26way.species.tsv" }
   },
   "displayDefaults": {
-    "rows": { "color": "clade" }
+    "rows": { "annotations": ["clade", "lifestyle"], "subtitle": "clade" }
   }
 }
 ```
