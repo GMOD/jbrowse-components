@@ -120,12 +120,14 @@ echo "sliced $REGION: $(bcftools index -n "$SLICE") records, $(du -h "$SLICE" | 
   --fst POP method=wc report-variants vcols=chrom,pos,fst --out fst_site
 
 # 1-based site -> bedGraph interval; drop the sites reported as nan, and
-# floor the negative estimates at 0. Weir & Cockerham's is unbiased and goes
+# floor the negative estimates at 0. A position scored twice keeps its HIGHEST
+# record (-k4,4gr): bedGraphToBigWig refuses overlapping intervals, and without
+# that key the tie breaks on the whole line and the LOWEST score wins. Weir & Cockerham's is unbiased and goes
 # below zero wherever the between-panel term is under the within-panel one,
 # which over 40 Mb is most of the background; the lane is drawn on a 0.1.. axis
 # and a negative would only widen the domain under its own floor.
 awk 'NR>1 && $4!="nan" {v=$4<0?0:$4; printf "%s\t%d\t%d\t%.5f\n",$1,$2-1,$2,v}' \
-  fst_site.PANEL.REST.fst.var | sort -k1,1 -k2,2n | awk '!seen[$2]++' > fst_site.bedgraph
+  fst_site.PANEL.REST.fst.var | sort -k1,1 -k2,2n -k4,4gr | awk '!seen[$2]++' > fst_site.bedgraph
 printf 'chr2\t%s\n' "$CHR2_LEN" > hg38.chrom.sizes
 bedGraphToBigWig fst_site.bedgraph hg38.chrom.sizes "$OUT"
 echo "wrote $OUT ($(du -h "$OUT" | cut -f1))"

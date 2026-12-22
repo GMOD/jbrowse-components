@@ -172,9 +172,13 @@ if [ ! -f "$FST_BW" ]; then
   "$PLINK" --vcf "$POOLED" --double-id --output-chr chrM --pheno fst_pops.txt \
     --fst POP method=wc report-variants vcols=chrom,pos,fst --out fst_site
   # 1-based site -> bedGraph interval; drop the sites reported as nan.
+  # A position scored twice keeps its HIGHEST record: bedGraphToBigWig refuses
+  # overlapping intervals, and -k4,4gr is what decides which one survives.
+  # Without it the tie breaks on the whole line and the LOWEST score wins,
+  # which dropped 210 sites below this lane's 0.1 floor.
   # --output-chr chrM is what keeps CHROM spelled chr2 rather than plink2's 2.
   awk 'NR>1 && $4!="nan" {printf "%s\t%d\t%d\t%.5f\n",$1,$2-1,$2,$4}' \
-    fst_site.PANEL.REST.fst.var | sort -k1,1 -k2,2n | awk '!seen[$2]++' > fst_site.bedgraph
+    fst_site.PANEL.REST.fst.var | sort -k1,1 -k2,2n -k4,4gr | awk '!seen[$2]++' > fst_site.bedgraph
   printf 'chr2\t%s\n' "$CHR2_LEN" > hg38.chrom.sizes
   bedGraphToBigWig fst_site.bedgraph hg38.chrom.sizes "$FST_BW"
 fi

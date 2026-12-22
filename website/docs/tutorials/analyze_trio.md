@@ -368,11 +368,13 @@ maternal chromosome.
 
 A step is only a candidate. The VCF is statistically phased, and where the
 phasing swaps a parent's two copies the painting steps just as it does at a
-crossover. A parent passes on chr1 with about two to four crossovers, and the
-painting has more steps than that for both parents. hap-ibd's cM-length
-threshold and the converter's merging remove most of the short swaps. One child
-cannot settle the steps that remain; a sibling can, since a phasing swap in the
-parent shows at the same place in both children.
+crossover. On average a father passes on chr1 with about two crossovers and a
+mother with three or four; the painting has five paternal steps and ten maternal
+ones, so some, the maternal ones especially, are probably phasing swaps.
+hap-ibd's cM-length threshold and the converter's merging remove most of the
+short swaps. One child cannot settle the steps that remain. A sibling painted
+from the same phased parents can: a phasing swap steps at the same place in both
+children, while a crossover steps in only one.
 
 A position with neither row filled is one where hap-ibd found no segment long
 enough to report.
@@ -408,9 +410,8 @@ copies:
 
 <Figure caption="A maternal candidate, where the painting steps from Mother hap2 to Mother hap1." src="/img/trio-crossover-maternal.png"/>
 
-Not every boundary lines up this cleanly. The converter merges across short runs
-and gaps, so the genotypes can switch some distance from a painted step, or
-several times around it.
+Other boundaries are less clean: the converter merges across short runs and
+gaps, so the genotypes can switch several hundred kb from the painted step.
 
 ## Reproduce it end to end
 

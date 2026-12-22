@@ -107,10 +107,12 @@ bedGraphToBigWig fst_In2Lt.bedgraph dm6.chrom.sizes fst_In2Lt.bw
 vcftools --gzvcf "$VCF" --window-pi 2000 --out pi_all
 vcftools --gzvcf "$VCF" --keep In2Lt_INV.txt --window-pi 2000 --out pi_INV
 vcftools --gzvcf "$VCF" --keep In2Lt_STD.txt --window-pi 2000 --out pi_STD
+# Only the whole-panel pi becomes a track; the two arrangements are compared
+# through the log2 ratio below, which reads their bedGraphs rather than bigWigs.
 for g in all INV STD; do
   clamped_bedgraph 5 pi_$g.windowed.pi > pi_$g.bedgraph
-  bedGraphToBigWig pi_$g.bedgraph dm6.chrom.sizes pi_$g.bw
 done
+bedGraphToBigWig pi_all.bedgraph dm6.chrom.sizes pi_all.bw
 
 # ── pi, inverted over standard, in 250 kb bins -> bigWig ─────────────────────
 # Two 2 kb pi tracks cannot be compared by eye: each swings several fold window

@@ -127,15 +127,16 @@ animal: European gray wolves for the wolf panel, and one dog from every breed
 for the dog panel, minus the targets and both wolfdog breeds. The dog panel has
 to include the breed of each target, or the ordinary haplotypes of that target
 have no close match there. The Shiloh Shepherd and the Tamaskan are the only
-sequenced dogs of their breeds, so they have no such stand-in, and some of what
-is painted wolf in them may be dog haplotypes the panel lacks.
+sequenced dogs of their breeds, so they have no stand-in, and wolf painted in
+them is less certain. The Shiloh's blocks are as long as a wolfdog's, and this
+run cannot say whether they are wolf ancestry or a gap in the panel.
 
 Each animal is painted against panels that exclude it:
 
 - the script removes the held-out gray wolves from the wolf panel, since a
   target matched against itself is painted solid
-- each target dog comes out of the dog panel while another dog of its breed
-  stays in, so a Chow Chow is painted against a different Chow Chow
+- every other breed dog comes out of the dog panel while another dog of its
+  breed stays in, so a Chow Chow is painted against a different Chow Chow
 
 FLARE reads the two lists as one `ref-panel` file:
 
@@ -331,10 +332,10 @@ stretch resembling a present-day gray wolf more than a breed dog. Wolf on one
 row and dog on the other is heterozygous, and both orange is homozygous
 wolf-derived.
 
-Two held-out Swedish wolves are painted partly dog. The build script also counts
-alleles nearly fixed in the wolf panel and rare in the dog panel, and those two
-carry more of them than the other held-out wolves, so their dog blocks reflect
-the panel they are matched against.
+Two held-out Swedish wolves are painted partly dog, which is probably an error
+in the painting. The build script also counts alleles common in the wolf panel
+and rare in the dog panel, and those two carry more of them than the other
+held-out wolves, which recent dog ancestry would not produce.
 
 ## Cluster every animal by its blocks
 

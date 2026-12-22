@@ -463,14 +463,14 @@ export const trioSpecs: ScreenshotSpec[] = [
     readyText: 'chr1',
     readySelector: '[data-testid="mark-display"] canvas',
     readyTimeout: 60000,
-    // The two crossovers the figures below zoom into, each pointed at the
+    // The two candidates the figures below zoom into, each pointed at the
     // seam between its parent's two rows. The labels sit in the blank band
     // under the painting, so neither covers a block; the leaders rise to the
     // seams.
     annotations: [
       {
         type: 'text',
-        text: 'paternal crossover',
+        text: 'paternal candidate',
         leader: true,
         anchor: {
           trackId: TRIO_PAINT_TRACK,
@@ -483,7 +483,7 @@ export const trioSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'maternal crossover',
+        text: 'maternal candidate',
         leader: true,
         anchor: {
           trackId: TRIO_PAINT_TRACK,

@@ -172,10 +172,10 @@ plink2 --vcf pooled.vcf.gz --double-id --output-chr chrM --pheno fst_pops.txt \
   --fst POP method=wc report-variants vcols=chrom,pos,fst --out fst_site
 
 # 1-based site to bedGraph interval, dropping sites scored nan
-# the last awk keeps one record per position, since bedGraphToBigWig refuses
-# overlapping intervals
+# a position scored more than once keeps its highest record, since
+# bedGraphToBigWig refuses overlapping intervals
 awk 'NR>1 && $4!="nan" {printf "%s\t%d\t%d\t%.5f\n",$1,$2-1,$2,$4}' \
-  fst_site.PANEL.REST.fst.var | sort -k1,1 -k2,2n |
+  fst_site.PANEL.REST.fst.var | sort -k1,1 -k2,2n -k4,4gr |
   awk '!seen[$2]++' > fst_site.bedgraph
 printf 'chr2\t242193529\n' > hg38.chrom.sizes
 bedGraphToBigWig fst_site.bedgraph hg38.chrom.sizes fst.bw

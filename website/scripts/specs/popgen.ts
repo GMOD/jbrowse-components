@@ -80,8 +80,8 @@ const SITES_TRACK = {
 // No per-group-pi figure: pi_INV.bw beside pi_STD.bw is indistinguishable in
 // every framing tried, so popgen/in2lt_pi_ratio draws one pooled ratio lane.
 
-// Defined inline for the grouping guide's facet example
-// (config_guides/grouping_and_ordering.md).
+// Defined inline for the facet examples in
+// config_guides/grouping_and_ordering.md and tutorials/population_genomics.md.
 const IN2LT_SV_TRACK = {
   type: 'VariantTrack',
   trackId: 'dgrp_In2Lt_sv',
