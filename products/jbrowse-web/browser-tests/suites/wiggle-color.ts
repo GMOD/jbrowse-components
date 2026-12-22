@@ -36,11 +36,7 @@ const suite: TestSuite = {
         await menuIcon.click()
         await delay(300)
 
-        const colorItem = await findByText(
-          page,
-          'Edit colors/arrangement...',
-          10000,
-        )
+        const colorItem = await findByText(page, 'Edit colors...', 10000)
         await colorItem.click()
         await findByTestId(page, 'plot-color-row', 10000)
 

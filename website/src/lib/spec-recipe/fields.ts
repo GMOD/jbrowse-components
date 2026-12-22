@@ -449,7 +449,8 @@ function colorStep(
     return hicColorStep(scale)
   }
   if (displayType === 'LinearWiggleDisplay') {
-    const editor = `${TRACK_MENU} → ${ROW_ARRANGEMENT_EDITORS.LinearWiggleDisplay}`
+    // the swatches are a single-source plot's, whose row carries no arrangement
+    const editor = `${TRACK_MENU} → Edit colors...`
     // Two swatches say a constant and a two-sided cut. A ramp, several cuts or
     // a color per source is more than they can express, and Edit plot is
     // where the whole channel goes. The field unset is the score.

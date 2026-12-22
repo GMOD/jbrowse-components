@@ -16,24 +16,28 @@ export type RowOrderModel = IAnyStateTreeNode & {
  * The rows' order, in the one order every row display offers it: "Edit
  * colors/arrangement...", which opens the row arrangement drawer, "Reset row
  * order" once the order is custom, and "Clustering" where the display
- * clusters. `ready` is "has the row list arrived". Spread, don't insert.
+ * clusters. `ready` is "has the row list arrived"; `arrangeable` is false for
+ * a track of one source, whose row reads "Edit colors...". Spread, don't
+ * insert.
  */
 export function rowOrderMenuItems(
   model: RowOrderModel,
   {
     ready,
+    arrangeable = true,
     cluster,
   }: {
     ready: boolean
+    arrangeable?: boolean
     cluster?: { runItem: NormalMenuItem; rowCount: number }
   },
 ): MenuItem[] {
   return [
     {
-      label: 'Edit colors/arrangement...',
+      label: arrangeable ? 'Edit colors/arrangement...' : 'Edit colors...',
       icon: PaletteIcon,
       disabled: !ready,
-      disabledHelpText: 'Loading rows...',
+      disabledHelpText: 'No rows loaded yet',
       onClick: () => {
         openRowArrangementDrawer(model)
       },

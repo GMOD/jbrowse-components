@@ -75,8 +75,8 @@ display clusters on which bins each row covers at all.
 - **Show → Show tree branch lengths** draws the tree with branch lengths, so the
   horizontal extent of each branch reflects distance.
 - Click any internal node and pick **Show only subtree** to filter the track
-  down to it; **Show all rows** in the same menu, or the chip above the rows,
-  shows every row again.
+  down to it; **Show → Show all rows** in the track menu, or the chip above the
+  rows, shows every row again.
 - A chip at the top of the sidebar names the locus the tree was computed from.
   Navigating away from that region marks it; re-run clustering, or reset the row
   order, to bring the two back together.

@@ -191,16 +191,16 @@ describe('the wiggle display track menu', () => {
   // grid, and with one it is the plot's two colors, which the menu used to
   // reach only through a JSON box.
   it('offers the one color row on every track, and offers it live', () => {
-    for (const display of [
-      makeDisplay().display,
-      makeDisplay({ sources: ['a'], faceted: false }).display,
-    ]) {
-      expect(labels(display.trackMenuItems())).toContain(
-        'Edit colors/arrangement...',
-      )
-      expect(
-        itemIn(display.trackMenuItems(), 'Edit colors/arrangement...'),
-      ).toMatchObject({ disabled: false })
+    for (const [display, label] of [
+      [makeDisplay().display, 'Edit colors/arrangement...'],
+      [
+        makeDisplay({ sources: ['a'], faceted: false }).display,
+        'Edit colors...',
+      ],
+    ] as const) {
+      expect(itemIn(display.trackMenuItems(), label)).toMatchObject({
+        disabled: false,
+      })
     }
   })
 
@@ -265,6 +265,15 @@ describe('the wiggle display track menu', () => {
     ).toBe(false)
     expect(offered(makeDisplay().display)).toBe(false)
   })
+})
+
+// an overlay has no tree and no Clustering submenu, and its subtracks hide
+it('offers Show all rows under Show on overlapping plots with one hidden', () => {
+  const { display } = makeDisplay({ faceted: false })
+  const show = () => labels(subMenuOf(display.trackMenuItems(), 'Show'))
+  expect(show()).not.toContain('Show all rows')
+  display.setRowFocus(['a'])
+  expect(show()).toContain('Show all rows')
 })
 
 // Edit plot... holds the color among the other plot settings, so one row in

@@ -233,8 +233,8 @@ track is configured with a Newick guide tree.
 
 Click an internal node of the tree to filter the track to that clade, or pick
 **Show only this row** from a species' ⋮ in **Edit colors/arrangement...**. The
-tree redraws as the pruned dendrogram of the kept species, and **Clustering →
-Show all rows** restores them all. The focus is stored in `rows.kept`.[^kept]
+tree redraws as the pruned dendrogram of the kept species, and **Show → Show all
+rows** restores them all. The focus is stored in `rows.kept`.[^kept]
 
 ### Clustering rows by identity
 

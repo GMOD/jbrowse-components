@@ -92,7 +92,8 @@ export function showRowSeparatorsMenuItem(
   )
 }
 
-interface TreeSidebarMenuModel extends BranchLengthMenuModel {
+interface TreeSidebarMenuModel
+  extends BranchLengthMenuModel, RowFocusMenuModel {
   rowTree?: string
   setShowTree: (arg: boolean) => void
 }
@@ -106,11 +107,10 @@ function showTreeSidebarMenuItems(self: TreeSidebarMenuModel): MenuItem[] {
 }
 
 /**
- * The two tree-display controls, as one group every row display opens its
- * "Show" submenu with, the same on every display, so a reader who finds
- * "Show tree" on one track finds it in the same place on the next. Both are
- * visibility toggles, and "Show" is where those live; Clustering is the
- * operation.
+ * The tree controls and "Show all rows", as one group every row display opens
+ * its "Show" submenu with, so a reader who finds one on one track finds it in
+ * the same place on the next. They are visibility settings, and "Show" is
+ * where those live; Clustering is the operation.
  *
  * Spread into the submenu rather than returned as one item, so a display with
  * a rendering mode that has no row axis (multi-wiggle's overlays) can leave
@@ -119,7 +119,11 @@ function showTreeSidebarMenuItems(self: TreeSidebarMenuModel): MenuItem[] {
 export function treeSidebarShowMenuItems(
   self: TreeSidebarMenuModel,
 ): MenuItem[] {
-  return [...showTreeSidebarMenuItems(self), ...treeBranchLengthMenuItems(self)]
+  return [
+    ...showTreeSidebarMenuItems(self),
+    ...treeBranchLengthMenuItems(self),
+    ...clearRowFocusMenuItems(self),
+  ]
 }
 
 interface RowFocusMenuModel {
@@ -132,10 +136,10 @@ interface RowFocusMenuModel {
 // don't insert. The same `showAllRows` the track chip and the drawer call. Every display that can focus a clade needs this escape hatch and needs
 // it to survive the tree: the filter is a set of row names, so it keeps hiding
 // rows after a reorder has invalidated the dendrogram whose node-click set it,
-// and the tree's own context menu is gone with the tree. Returned as a list so
-// the one label and the one gate are single-sourced across the clustering
-// submenu and any display that has no clustering submenu to put it in.
-function clearRowFocusMenuItems(self: RowFocusMenuModel): MenuItem[] {
+// and the tree's own context menu is gone with the tree. Exported for a
+// rendering with no tree, such as wiggle's overlays, whose rows can still be
+// hidden.
+export function clearRowFocusMenuItems(self: RowFocusMenuModel): MenuItem[] {
   return self.rowNarrowingClears
     ? [
         {
@@ -231,8 +235,7 @@ export function clusterProvenanceMenuItems(
     : []
 }
 
-export interface ClusteringMenuModel
-  extends ClusterProvenanceMenuModel, RowFocusMenuModel {}
+export interface ClusteringMenuModel extends ClusterProvenanceMenuModel {}
 
 // A run row the display has already disabled passes through with its own text:
 // the reason it states is the more specific one — rows still loading, a
@@ -250,9 +253,8 @@ function withRowCountGate(runItem: NormalMenuItem, rowCount: number) {
 
 // One "Clustering" submenu shape for every display that clusters its rows. Each
 // display's own run item differs — it names what is being clustered — so it's
-// passed in; what follows a run (the provenance, clearing the subtree filter)
-// is identical and lives here, so the four menus can't drift into four
-// layouts for one concept.
+// passed in; what follows a run (the provenance) is identical and lives here, so
+// the four menus can't drift into four layouts for one concept.
 //
 // The tree-display toggles are deliberately NOT here: they are visibility
 // settings and sit in "Show" with the rest (`treeSidebarShowMenuItems`).
@@ -276,7 +278,6 @@ export function clusteringMenuItem(
     subMenu: [
       withRowCountGate(runItem, rowCount),
       ...clusterProvenanceMenuItems(self),
-      ...clearRowFocusMenuItems(self),
     ],
   }
 }

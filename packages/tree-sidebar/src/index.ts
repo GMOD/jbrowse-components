@@ -93,6 +93,7 @@ export {
   showRowSeparatorsMenuItem,
   sortRowsHereMenuItem,
   treeSidebarShowMenuItems,
+  clearRowFocusMenuItems,
 } from './menus/treeMenuItems.ts'
 export { rowOrderMenuItems } from './menus/rowArrangementMenuItem.ts'
 export type { RowOrderModel } from './menus/rowArrangementMenuItem.ts'

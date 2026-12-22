@@ -339,7 +339,7 @@ export function buildMafTrackMenuItems(self: MafMenuSelf): MenuItem[] {
           // `drawnRows` is the post-filter list, so one row is as often a clade
           // focused to one species as a track still loading.
           disabled: !self.rowsReported,
-          disabledHelpText: 'Loading rows...',
+          disabledHelpText: 'No rows loaded yet',
           onClick: () => {
             getDialogHost(self).queueDialog(handleClose => [
               MafClusterDialog,

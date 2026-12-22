@@ -41,5 +41,5 @@ test('a wiggle cut at one point is the two plot swatches', () => {
       { scale: { type: 'threshold', domain: [0], range: ['blue', 'red'] } },
       'LinearWiggleDisplay',
     )?.path,
-  ).toBe('Track menu → Edit colors/arrangement... → the plot color swatches')
+  ).toBe('Track menu → Edit colors... → the plot color swatches')
 })

@@ -83,10 +83,11 @@ reads a mappability track with **Minimum**, the worst position in each bin.
 
 ### Colors
 
-**Edit colors/arrangement...** opens a drawer beside the view. Each change
-redraws the track as you make it, and Ctrl+Z undoes it. On a single-source track
-the drawer holds the plot's two colors on one line, one above the baseline and
-one below; a flat plot uses one color for both.
+**Edit colors/arrangement...**, which reads **Edit colors...** on a
+single-source track, opens a drawer beside the view. Each change redraws the
+track as you make it, and Ctrl+Z undoes it. On a single-source track the drawer
+holds the plot's two colors on one line, one above the baseline and one below; a
+flat plot uses one color for both.
 
 - **Subtracks** are listed in a table on a multi-source track, each with a
   checkbox that shows or hides it and a swatch that picks its color. On

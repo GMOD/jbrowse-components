@@ -29,3 +29,14 @@ test('the row order items come in one order', () => {
 test('reset waits for a custom order, and clustering for a display that clusters', () => {
   expect(labels(false, false)).toEqual(['Edit colors/arrangement...'])
 })
+
+test('a track of one source has nothing to arrange, so the row names colors', () => {
+  const [item] = rowOrderMenuItems(
+    { rowArrangementIsCustom: false } as unknown as Model,
+    { ready: false, arrangeable: false },
+  )
+  expect(item).toMatchObject({
+    label: 'Edit colors...',
+    disabledHelpText: 'No rows loaded yet',
+  })
+})

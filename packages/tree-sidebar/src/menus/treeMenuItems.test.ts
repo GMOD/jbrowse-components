@@ -5,6 +5,7 @@ import {
   clusterProvenanceMenuItems,
   clusteringMenuItem,
   resetRowOrderMenuItems,
+  treeSidebarShowMenuItems,
 } from './treeMenuItems.ts'
 
 const CLUSTERED_AT = { refName: 'ctgA', start: 1000, end: 2000 }
@@ -107,21 +108,28 @@ describe('clusteringMenuItem', () => {
       disabled: false,
     })
   })
+})
 
-  it('calls the one Show all, and clears the scroll offset the narrowed rows left', () => {
-    const focused = {
-      rowNarrowingClears: true,
-      showAllRows: jest.fn(),
-      setScrollTop: jest.fn(),
-    }
-    const clear = subMenuOf(clusteringMenuItem(focused, runItem, 2)).find(
-      item => 'label' in item && item.label === 'Show all rows',
-    )
+describe('treeSidebarShowMenuItems', () => {
+  const self = {
+    showTree: false,
+    showBranchLength: false,
+    treeHasBranchLengths: false,
+    setShowTree: () => {},
+    setShowBranchLength: () => {},
+    rowNarrowingClears: true,
+    showAllRows: jest.fn(),
+    setScrollTop: jest.fn(),
+  }
+
+  it('offers Show all rows, which also clears the scroll offset the narrowed rows left', () => {
+    const [clear] = treeSidebarShowMenuItems(self)
     if (!clear || !('onClick' in clear)) {
       throw new Error('no "Show all rows" item')
     }
+    expect(clear).toMatchObject({ label: 'Show all rows' })
     ;(clear.onClick as () => void)()
-    expect(focused.showAllRows).toHaveBeenCalled()
-    expect(focused.setScrollTop).toHaveBeenCalledWith(0)
+    expect(self.showAllRows).toHaveBeenCalled()
+    expect(self.setScrollTop).toHaveBeenCalledWith(0)
   })
 })
