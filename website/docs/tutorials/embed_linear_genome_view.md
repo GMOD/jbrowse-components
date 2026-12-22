@@ -38,7 +38,7 @@ Save this page as `index.html`:
     ></script>
   </head>
   <body>
-    <h1>BRCA1 in our samples</h1>
+    <h1>BRCA1 in NA12878</h1>
     <div id="jbrowse_linear_genome_view"></div>
     <script>
       const { React, createRoot, LinearGenomeView } =
@@ -137,6 +137,8 @@ const tracks = [
     name: 'NCBI RefSeq Genes',
     category: ['Genes'],
     uri: 'https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz',
+    // leaves out the region records in the file, which draw as a long bar
+    displayDefaults: { filter: ['geneLike'] },
     textSearch: {
       adapter: {
         uri: 'https://jbrowse.org/genomes/GRCh38/ncbi_refseq/trix/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz.ix',

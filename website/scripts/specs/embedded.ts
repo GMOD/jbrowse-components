@@ -8,11 +8,10 @@ export const embeddedSpecs: ScreenshotSpec[] = [
     name: 'embed_linear_genome_view/final',
     // a page around the component, since the page is what the tutorial builds
     page: {
-      heading: 'BRCA1 in our samples',
+      heading: 'BRCA1 in NA12878',
       before:
-        'We sequenced the exomes of our cohort and compared them with the variants already known in the 1000 Genomes Project. The browser below shows the reads over the largest exon of BRCA1. Drag to move along the gene, or click a read or a variant for its details.',
-      after:
-        'Reads were aligned with BWA-MEM. Contact the lab for access to the remaining samples.',
+        'The browser below shows exome reads from NA12878, a reference individual, over the largest exon of BRCA1, with the variants known from the 1000 Genomes Project. Drag to move along the gene, or click a read or a variant for its details.',
+      after: 'The reads were aligned to GRCh38 with BWA-MEM.',
     },
     viewState: {
       assembly: {
@@ -37,6 +36,7 @@ export const embeddedSpecs: ScreenshotSpec[] = [
             type: 'Gff3TabixAdapter',
             uri: 'https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz',
           },
+          displayDefaults: { filter: ['geneLike'] },
         },
         {
           type: 'AlignmentsTrack',

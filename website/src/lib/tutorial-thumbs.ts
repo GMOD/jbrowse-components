@@ -40,7 +40,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   },
   embed_linear_genome_view: {
     src: 'embed_linear_genome_view/final.png',
-    band: [0.06, 0.56],
+    band: [0.03, 0.7],
+    position: 'center',
   },
   analyze_trio: {
     // the haplotype rows and their framed pairs, starting at the connector
