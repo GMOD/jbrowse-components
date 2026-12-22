@@ -761,7 +761,8 @@ AAACAGCCAGGAACTG-1  CD14 Mono  1
 ```
 
 To band the same rows by cluster, choose **Group by → Cluster** in the track
-menu:
+menu. The figure shows that as a separate track, "The same fragments, grouped by
+cluster", so both bandings are in view:
 
 <Figure caption="CD8A in the 10x PBMC Multiome: the measured ATAC per RNA label (top), the fragments behind it with a row per cell, banded by label (middle), and the same rows banded by cluster (bottom). Cluster 10, colored CD8 T, has the 3' fragments that clusters 5 and 6, colored CD4 T, mostly lack." src="/img/scatac/pbmc_multiome_fragments.png" />
 
