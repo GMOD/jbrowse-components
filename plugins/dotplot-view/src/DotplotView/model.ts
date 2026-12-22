@@ -1538,7 +1538,7 @@ export default function stateModelFactory(pm: PluginManager) {
                 ]
               : []),
             {
-              label: 'Show highlights',
+              label: 'Show highlights in all views',
               icon: HighlightIcon,
               type: 'checkbox' as const,
               checked: session.highlightsVisible,
