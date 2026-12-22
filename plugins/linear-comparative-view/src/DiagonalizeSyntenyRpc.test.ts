@@ -68,7 +68,6 @@ test('execute forwards targetAssemblyName to getFeatures and reorders the query 
       { refName: 'c1', start: 0, end: 1000, assemblyName: 'cacao' },
       { refName: 'c2', start: 0, end: 1000, assemblyName: 'cacao' },
     ],
-    bpPerPx: 1,
   })
 
   // the pair selector reached the adapter

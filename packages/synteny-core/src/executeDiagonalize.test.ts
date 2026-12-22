@@ -109,6 +109,23 @@ test('fetches with the renamed regions, whose assemblyName still anchors the pai
   expect(opts.targetAssemblyName).toBe('cacao')
 })
 
+test('asks for the tier whose rows carry no per-base CIGAR', async () => {
+  getFeaturesInMultipleRegionsArray.mockResolvedValue([])
+
+  await executeDiagonalize(pm, {
+    sessionId: 'test',
+    adapters: [adapterSpec],
+    referenceRegions,
+    currentRegions,
+  })
+
+  const [, opts] = getFeaturesInMultipleRegionsArray.mock.calls[0] as [
+    Region[],
+    ComparativeOptions,
+  ]
+  expect(opts.lodTier).toBe('coarse')
+})
+
 test('an unmapped refName is treated as already canonical', async () => {
   // A refName absent from the map has no alias, so it passes through unchanged
   // — p2 here is canonical on both sides.

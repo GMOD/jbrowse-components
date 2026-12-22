@@ -93,7 +93,6 @@ export async function runDiagonalize(
         adapters,
         referenceRegions,
         currentRegions,
-        bpPerPx: model.views[referenceIndex]!.bpPerPx,
         signal: opts.signal,
         statusCallback: levelStatusCallback(
           opts.statusCallback,

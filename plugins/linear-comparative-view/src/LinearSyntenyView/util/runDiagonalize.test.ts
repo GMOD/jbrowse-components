@@ -35,7 +35,6 @@ function region(refName: string, assemblyName = 'asm'): Region {
 
 function makeView(regions: Region[]) {
   return {
-    bpPerPx: 1,
     displayedRegions: regions,
     setDisplayedRegions(r: Region[]) {
       this.displayedRegions = r

@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-dotplot-synteny-and-diagonalize
-description: "Six synteny faults: chromosome re-ordering downloads the fine tier, a chain over several slices draws once or not at all, the dotplot ignores refName aliases and walks whole CIGARs, by-id lookup opens every genome, and a huge CIGAR op wraps."
+description: "Five synteny faults: a chain over several slices draws once or not at all, the dotplot ignores refName aliases and walks whole CIGARs, by-id lookup opens every genome, and a huge CIGAR op wraps."
 ---
 
 # Small fixes in dotplot, synteny and diagonalize
@@ -24,15 +24,6 @@ with a test at function level; the missing rename in
 `DotplotDisplay/afterAttach.ts` is from reading. Run the two refName lanes
 through `renameDictLane` as the synteny display does, leaving `skippedHRefNames`
 and `skippedVRefNames` in file spelling.
-
-## "Re-order chromosomes" downloads the fine tier genome-wide
-
-On a PIF track it reads the fine rows, 64 MB against 1.3 MB coarse for hs1
-against mm39, though the algorithm never reads a CIGAR, so `autoDiagonalize`
-pays this before the first picture. Reproduced with a test. `executeDiagonalize`
-sends `bpPerPx`, which no adapter reads, and no `lodTier`: set `lodTier:
-'coarse'` there and delete `DiagonalizeArgs.bpPerPx`; a file without a coarse
-tier falls back to fine.
 
 ## The dotplot walks a whole chain at every zoom step
 

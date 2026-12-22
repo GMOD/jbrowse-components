@@ -50,10 +50,6 @@ export interface DiagonalizeArgs {
   // axis). Its assembly, respelled per adapter, is the pair selector — see
   // DiagonalizeAdapterSpec.targetAssemblyName.
   currentRegions: Region[]
-  // forwarded to getFeatures for adapters with bpPerPx-driven level-of-detail.
-  // Optional on purpose: the synteny view passes its reference view's zoom, the
-  // dotplot passes nothing so its diagonalize fetch stays LOD-unculled.
-  bpPerPx?: number
 }
 
 /**
@@ -90,7 +86,6 @@ export async function executeDiagonalize(
     adapters,
     referenceRegions,
     currentRegions,
-    bpPerPx,
     signal,
     statusCallback,
   }: DiagonalizeExecuteArgs,
@@ -125,7 +120,7 @@ export async function executeDiagonalize(
     const fetchOpts: ComparativeOptions = {
       sessionId,
       signal,
-      bpPerPx,
+      lodTier: 'coarse',
       statusCallback,
       targetAssemblyName,
     }
