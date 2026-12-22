@@ -13,7 +13,6 @@ encoding.color
 encoding.opacity
 extent
 frame
-gene
 genes.data
 genotypes.show
 height
@@ -31,7 +30,6 @@ links
 loadedRegion
 loadedTrackId
 nodes.encoding.strokeWidth
-pdbId
 pileup.mismatches
 records
 render
@@ -47,6 +45,5 @@ structures
 transcriptId
 transform
 uniprotId
-variant
 zoomOf
 zoomToBaseLevel
