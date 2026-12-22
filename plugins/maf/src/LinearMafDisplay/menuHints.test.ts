@@ -187,8 +187,8 @@ describe('the codon row coloring says when it is out of zoom range', () => {
 
 // Under the X-Y plot the fill colors the bars, but a bar has no cells for the
 // per-base layer to draw over, so its rows say so.
-describe('the per-base rows say when the X-Y plot draws bars', () => {
-  const HINT = 'the X-Y plot draws bars, not cells'
+describe('the per-base rows say when the identity bar plot draws bars', () => {
+  const HINT = 'the identity bar plot draws bars, not cells'
 
   it('hints on the per-base rows, and not the fills, while y is identity', () => {
     const { display, view } = createMafTestEnvironment().createDisplay()
@@ -206,7 +206,7 @@ describe('the per-base rows say when the X-Y plot draws bars', () => {
     expect(hintOn(display.trackMenuItems(), 'Every base')).toBeUndefined()
   })
 
-  it('is quiet at base level, where the X-Y plot yields to the cells', () => {
+  it('is quiet at base level, where the identity bar plot yields to the cells', () => {
     const { display, view } = createMafTestEnvironment().createDisplay()
     zoomAndSettle(view, 0.5)
     display.setYField('identity')

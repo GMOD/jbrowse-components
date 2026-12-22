@@ -77,9 +77,9 @@ Drawn over the fill:
 - **Show → Show mismatches** takes the differing bases, insertion markers and
   deletion counts off, leaving the fill
 
-**Plot type** › **Identity X-Y plot** draws identity as each row's bar height, a
+**Plot type** › **Identity bar plot** draws identity as each row's bar height, a
 per-species wiggle, colored with the heatmap's ramp under **Identity to
-reference** and with one color under **Default**. The heatmap and the X-Y plot
+reference** and with one color under **Default**. The heatmap and the bar plot
 draw only while zoomed out past base level; at base level the rows take the
 default fill and the mismatches.
 
@@ -89,7 +89,7 @@ In a display config:
   `refNameRank`, or a constant `value`)
 - **Per-base coloring:** [`alignments.bases`](/docs/config/mafbases)
 - **Mismatches:** [`alignments.mismatches`](/docs/config/mafmismatches)
-- **X-Y plot:** `encoding.y: "identity"`
+- **Bar plot:** `encoding.y: "identity"`
 - **Ramp:** runs from 0 to 100% identity, and close relatives all sit near its
   blue end, so `"color": { "field": "identity", "scale": { "domainMin": 0.7 } }`
   spreads it over 70 to 100%. `scale.scheme`, `scale.reverse` and

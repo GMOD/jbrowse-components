@@ -85,7 +85,7 @@ test("a y channel's scale and axis members are axis widget rows", () => {
     'Track menu → Advanced → Coverage axis... → Grid lines (checked)',
   ])
   expect(stepPaths('encoding.y', 'identity', 'LinearMafDisplay')).toEqual([
-    'Track menu → Plot type → Identity X-Y plot',
+    'Track menu → Plot type → Identity bar plot',
   ])
 })
 

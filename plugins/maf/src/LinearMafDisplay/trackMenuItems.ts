@@ -211,7 +211,7 @@ function cellsHint(self: MafMenuSelf) {
   return self.coarseTierActive
     ? ZOOM_IN_FOR_BAND
     : self.rowPlan.mark === 'bar'
-      ? 'the X-Y plot draws bars, not cells'
+      ? 'the identity bar plot draws bars, not cells'
       : undefined
 }
 
@@ -266,7 +266,7 @@ function plotTypeMenuItem(self: MafMenuSelf): MenuItem {
     },
     options: [
       ['cells', 'Cells'],
-      ['identity', 'Identity X-Y plot'],
+      ['identity', 'Identity bar plot'],
     ] as const,
   })
 }

@@ -423,14 +423,18 @@ export function modelFactory(
               ],
             },
             ...makeShowSubMenu([
-              checkboxItem('Show forward', self.showForward, () => {
+              checkboxItem('Show forward strand', self.showForward, () => {
                 self.toggleShowForward()
               }),
               ...(self.isDna
                 ? [
-                    checkboxItem('Show reverse', self.showReverse, () => {
-                      self.toggleShowReverse()
-                    }),
+                    checkboxItem(
+                      'Show reverse strand',
+                      self.showReverse,
+                      () => {
+                        self.toggleShowReverse()
+                      },
+                    ),
                     checkboxItem(
                       'Show translation',
                       self.showTranslation,

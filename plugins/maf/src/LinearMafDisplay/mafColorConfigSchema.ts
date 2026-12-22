@@ -47,7 +47,7 @@ export const MAF_FIELD_PRESETS = {
  * #category display
  * The MAF display's `encoding.color`: what fills each species row's aligned
  * cells, as alignments' `encoding.color` fills its reads. Unset, the theme's
- * match tone fills them, and the X-Y plot's bars take its one bar color.
+ * match tone fills them, and the identity bar plot's bars take its one bar color.
  * `value` is a constant fill. `identity` paints the mean identity to the
  * reference along a ramp, from `scale.domainMin` 0 to `scale.domainMax` 1
  * along the `redgreyblue` scheme, as every display's identity does.
@@ -78,7 +78,7 @@ export const mafColorConfigSchema = ConfigurationSchema(
   {
     /**
      * #slot value
-     * The fill of every aligned cell, and of the X-Y plot's bars, while no
+     * The fill of every aligned cell, and of the identity bar plot's bars, while no
      * field paints.
      */
     value: {

@@ -1781,7 +1781,7 @@ export const trackFields: Record<string, FieldRecipe> = {
     const field = typeof value === 'string' ? value : asRecord(value)?.field
     if (context.displayType === 'LinearMafDisplay') {
       return field === 'identity'
-        ? { path: `${TRACK_MENU} → Plot type → Identity X-Y plot` }
+        ? { path: `${TRACK_MENU} → Plot type → Identity bar plot` }
         : undefined
     }
     const steps = [
@@ -1998,8 +1998,8 @@ export const trackFields: Record<string, FieldRecipe> = {
   ),
   // Three sibling checkboxes in the reference-sequence track's Show submenu
   // (LinearReferenceSequenceDisplay.trackMenuItems)
-  forward: layerCheckbox('Show → Show forward'),
-  reverse: layerCheckbox('Show → Show reverse'),
+  forward: layerCheckbox('Show → Show forward strand'),
+  reverse: layerCheckbox('Show → Show reverse strand'),
   translation: layerCheckbox('Show → Show translation'),
   'junctions.labels': layerCheckbox('Show → Show aggregate arc counts'),
   'readConnections.placement': fromTable(

@@ -17,6 +17,7 @@ import type { HeightMode } from '@jbrowse/display-kit/heightMode'
 const PixelHeightDialog = lazy(() => import('../dialogs/PixelHeightDialog.tsx'))
 
 interface MaxHeightModel {
+  featureNoun: string
   pileupMaxLayoutHeight: number
   setPileupMaxLayoutHeight: (height?: number) => void
 }
@@ -29,7 +30,7 @@ function getMaxHeightMenuItem(model: MaxHeightModel) {
   return makeSizeSubMenu({
     label: 'Max layout height',
     title: 'Max layout height',
-    help: 'Maximum pixel height of the pileup layout. Reads that pile up beyond this are not stacked; the coverage histogram still reflects the true depth. Raise it for very deep targeted-sequencing data.',
+    help: `Maximum pixel height of the pileup layout. ${capitalizeFirst(model.featureNoun)}s that pile up beyond this are not stacked; the coverage histogram still reflects the true depth. Raise it for very deep data.`,
     getValue: () => model.pileupMaxLayoutHeight,
     min: 500,
     max: 100000,

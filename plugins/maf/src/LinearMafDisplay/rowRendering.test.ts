@@ -137,7 +137,7 @@ describe('the track menu writes the fill, the layers and the bar height apart', 
     const { display, view } = createMafTestEnvironment().createDisplay()
     zoomPastBaseLevel(view)
     pick(display, 'Color by', 'Identity to reference')
-    pick(display, 'Plot type', 'Identity X-Y plot')
+    pick(display, 'Plot type', 'Identity bar plot')
     expect(display.rowPlan).toMatchObject({ mark: 'bar', color: 'identity' })
     pick(display, 'Color by', 'Default')
     expect(display.colorField).toBeUndefined()
