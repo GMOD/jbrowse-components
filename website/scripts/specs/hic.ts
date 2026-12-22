@@ -8,7 +8,7 @@ import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 const ABL1 = { refName: 'chr9', start: 130_713_881, end: 130_887_675 }
 const BCR = { refName: 'chr22', start: 23_180_509, end: 23_318_037 }
 
-// scripts/scan_hic_translocation.sh ranks the chr9 x chr22 block in both files.
+// scripts/rank_hic_translocations.mjs ranks the chr9 x chr22 block in both files.
 // Two traps:
 //  1. Normalization stays `NONE`: balancing divides out per-bin coverage, and
 //     the amplified fusion is exactly such a difference. The spec repeats the
@@ -111,6 +111,47 @@ export const hicSpecs: ScreenshotSpec[] = [
         dy: 60,
       },
     ],
+  },
+
+  // chr22 left of BCR's break, then chr9 right of ABL1's: the order K562 joined
+  // them in. chr9 stops at 131.28 Mb, where the amplified copies end and the
+  // contacts with chr22 fall to GM12878's level.
+  {
+    mode: 'url',
+    name: 'hic/bcr_abl1_join',
+    url: lgvSession(DEMO_CONFIG, {
+      assembly: 'hg38',
+      loc: 'chr22:22,290,000-23,290,000 chr9:130,731,000-131,280,000',
+      trackLabels: 'offset',
+      tracks: [
+        junctionView.tracks[0]!,
+        matrix('hic_gm12878_insitu', 380),
+        matrix('hic_k562_insitu', 380),
+      ],
+    }),
+    viewportHeight: 1120,
+    readySelector: displayPainted('hic-display'),
+    readyTimeout: 240000,
+  },
+
+  // Both chromosomes kept the side left of the break, so chr3 is reversed. Log,
+  // unlike the junction figures: at 50 kb bins a linear scale leaves the
+  // contacts 10 Mb across the seam white.
+  {
+    mode: 'url',
+    name: 'hic/t3_10_join',
+    url: lgvSession(DEMO_CONFIG, {
+      assembly: 'hg38',
+      loc: 'chr10:56,090,000-86,090,000 chr3:18,190,000-48,190,000[rev]',
+      trackLabels: 'offset',
+      tracks: ['hic_gm12878_insitu', 'hic_k562_insitu'].map(trackId => ({
+        ...matrix(trackId, 380),
+        encoding: { color: { scale: { type: 'log' } } },
+      })),
+    }),
+    viewportHeight: 1020,
+    readySelector: displayPainted('hic-display'),
+    readyTimeout: 240000,
   },
 
   // The same junction as one ratio track: K562 over GM12878, so the fusion

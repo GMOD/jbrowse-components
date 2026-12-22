@@ -269,7 +269,8 @@ tolerance ball for "did this figure move".
     K562 peak off the fusion entirely and onto a mapping artifact present in
     both lines: matrix balancing divides out per-bin coverage, and an amplified
     fusion IS per-bin coverage. Both tracks pin `data.normalization: NONE`.
-    `scripts/scan_hic_translocation.sh` prints all of these numbers.
+    `scripts/rank_hic_translocations.mjs --pair chr9,chr22 --res 250000` prints
+    them.
   - **BEDPE gotchas that fail silently, both hit in one figure.** (1) A contact
     domain has both mates set to the same interval, so as a link mark the arc
     runs from the domain to itself and draws NOTHING — an empty 78px lane, no
