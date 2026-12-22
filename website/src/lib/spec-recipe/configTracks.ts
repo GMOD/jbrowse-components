@@ -93,6 +93,10 @@ function ownAdapter(
             type: adapterType,
             uri: OWN_FILE,
             ...(hosted?.csi === true ? { csi: true } : {}),
+            // the file's extra columns, which the display's colors name
+            ...(hosted?.attributeColumns
+              ? { attributeColumns: hosted.attributeColumns }
+              : {}),
             ...pairwiseAssemblies(adapterType, assemblyNames, hosted),
           }
         : undefined

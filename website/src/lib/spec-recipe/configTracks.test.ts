@@ -283,3 +283,12 @@ test('names in the file that differ from the assemblies stay mapped', () => {
     'genes_HG00128.2',
   ])
 })
+
+test("the adapter keeps the columns the figure's colors read", () => {
+  const [rows] = rowsOf(
+    'https://jbrowse.org/demos/arabidopsis_pangenome/config.json',
+    'TAIR10',
+    'syri_1001g',
+  )
+  expect(rows?.adapter?.attributeColumns).toEqual(['syri', 'color'])
+})
