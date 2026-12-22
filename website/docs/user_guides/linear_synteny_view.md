@@ -34,7 +34,8 @@ a synteny track, it opens in **Quick start**: pick the track and it fills in a
 row per assembly that track names, then click **Launch**. **Swap** reverses the
 row order. A launch of two different genomes with a synteny track re-orders the
 second row's chromosomes against the first, as **Re-order chromosomes...** does;
-a longer stack opens in each assembly's own order.
+a longer stack opens in each assembly's own order, each row as a bare scale bar
+until you add a track to it.
 
 **Manual** is the same form with the rows exposed: select each row's assembly
 yourself, click the arrow between two rows to give that pair its dataset, and

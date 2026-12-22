@@ -219,8 +219,15 @@ export async function showInitTracks(
   if (tracks.length) {
     // lazy, so the modifier and slot tables stay out of every page's first load
     const { launchTrackInit } = await import('../TrackModifiers/index.ts')
+    // showing a track opens a ruler-only view, but a launch leaves one ruler
+    // only, unless the reader showed a track of their own while these loaded
+    const { scalebarOnly } = self
+    const expected = self.tracks.length + tracks.length
     for (const t of tracks) {
       await launchTrackInit(self, t)
+    }
+    if (scalebarOnly && self.tracks.length <= expected) {
+      self.setScalebarOnly(true)
     }
   }
 }

@@ -42,7 +42,6 @@ import {
   launchToggleTrackGeneric,
   launchTrackGeneric,
   showTrackGeneric,
-  toggleTrackGeneric,
 } from '@jbrowse/core/util/tracks'
 import { ElementId } from '@jbrowse/core/util/types/mst'
 import { highlightsOnAssemblies } from '@jbrowse/core/util/viewHighlights'
@@ -1749,13 +1748,19 @@ export function stateModelFactory(pluginManager: PluginManager) {
         displayInitialSnapshot = {},
         inlineConf?: Record<string, unknown>,
       ) {
-        return showTrackGeneric(
+        const before = self.tracks.length
+        const track = showTrackGeneric(
           self,
           trackId,
           initialSnapshot,
           displayInitialSnapshot,
           inlineConf,
         )
+        // a ruler-only view draws no tracks, so a new one would open unseen
+        if (self.tracks.length > before) {
+          self.scalebarOnly = false
+        }
+        return track
       },
       /**
        * #action
@@ -1910,7 +1915,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * #action
        */
       toggleTrack(trackId: string) {
-        return toggleTrackGeneric(self, trackId)
+        return self.hideTrack(trackId) ? false : !!self.showTrack(trackId)
       },
       /**
        * #action

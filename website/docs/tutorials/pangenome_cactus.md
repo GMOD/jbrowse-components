@@ -285,6 +285,7 @@ lists, opens the same view as this session:
         "tracks": ["ecoli_cactus_ava"],
         "filter": [{ "field": "length", "gte": 10000 }],
         "levelHeights": [110, 110, 110, 110],
+        "collapseEmptyRows": true,
         "encoding": { "color": "strand" }
       }
     ]

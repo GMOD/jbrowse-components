@@ -45,6 +45,7 @@ export function doSubmit({
         }
       }),
       tracks,
+      collapseEmptyRows: rest.length > 0,
       // one pair of different genomes, the case the circular view re-orders by
       // default: a longer stack keeps its rows as the assemblies order them
       autoDiagonalize:

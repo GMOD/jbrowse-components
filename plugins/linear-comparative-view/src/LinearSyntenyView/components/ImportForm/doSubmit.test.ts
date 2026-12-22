@@ -16,6 +16,7 @@ interface Launch {
   views: { assembly: string; regions?: string[] }[]
   tracks: string[][]
   autoDiagonalize: boolean
+  collapseEmptyRows: boolean
 }
 
 interface Calls {
@@ -240,6 +241,15 @@ test('no track, a self-alignment or a longer stack keeps the assembly order', ()
   expect([none, self, stack].map(s => s.calls.launch?.autoDiagonalize)).toEqual(
     [false, false, false],
   )
+})
+
+test('a stack of three or more opens its rows ruler only, a pair does not', () => {
+  const pair = setup({ selections: [] })
+  doSubmit({ ...pair, selectedAssemblyNames: ['hg38', 'mm39'] })
+  const stack = setup({ selections: [] })
+  doSubmit({ ...stack, selectedAssemblyNames: ['hg38', 'mm39', 'rn7'] })
+  expect(pair.calls.launch?.collapseEmptyRows).toBe(false)
+  expect(stack.calls.launch?.collapseEmptyRows).toBe(true)
 })
 
 test('a chromosome box reaches its row as regions', () => {
