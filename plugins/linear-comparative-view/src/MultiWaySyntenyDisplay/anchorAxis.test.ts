@@ -140,6 +140,15 @@ test('an interval ending on an edge two regions share ends in the region it runs
   })
 })
 
+test('an interval over several regions reaches the last it meets, whether it ends on an edge, past it or before the first', () => {
+  const gapped = layoutOf(region(0, 200), region(300, 500), region(600, 800))
+  expect(axisSpan(gapped, 'chr1', 100, 600)).toEqual([100, 400])
+  expect(axisSpan(gapped, 'chr1', 200, 700)).toEqual([200, 500])
+  expect(
+    axisSpan(layoutOf(region(100, 300), region(500, 700)), 'chr1', 50, 750),
+  ).toEqual([0, 400])
+})
+
 test('an interval touching a region’s edge draws nothing in it, and one with no length draws there', () => {
   const split = layoutOf(
     region(0, 100),

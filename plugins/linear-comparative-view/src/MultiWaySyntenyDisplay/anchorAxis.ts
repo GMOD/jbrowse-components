@@ -79,8 +79,8 @@ export function axisSegments(
 }
 
 /**
- * An ascending interval cut to the displayed regions: end to end where both
- * its ends are on them, else the piece in the first region it meets
+ * An ascending interval cut to the displayed regions, from the piece holding
+ * its lowest displayed base to the one holding its highest
  */
 export function axisPlacement(
   view: AnchorLayout,
@@ -88,14 +88,12 @@ export function axisPlacement(
   start: number,
   end: number,
 ): AxisPlacement | undefined {
-  const met = axisSegments(view, refName, start, end, 0)
-  const first = met.find(piece => piece.start === start)
-  const last = met.find(piece => piece.end === end)
-  const [from, to, pieces] =
-    first && last ? [first, last, met] : [met[0], met[0], met.slice(0, 1)]
-  if (!from || !to) {
+  const pieces = axisSegments(view, refName, start, end, 0)
+  if (!pieces.length) {
     return undefined
   }
+  const from = pieces.reduce((a, b) => (b.start < a.start ? b : a))
+  const to = pieces.reduce((a, b) => (b.end > a.end ? b : a))
   const longest = pieces.reduce((a, b) =>
     b.end - b.start > a.end - a.start ? b : a,
   )
