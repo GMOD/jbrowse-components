@@ -3,8 +3,9 @@
 # A Caenorhabditis elegans pangenome on UCSC ce11: a minigraph graph built here
 # from 39 long-read assemblies of wild isolates and the ce11 reference (N2,
 # WBcel235, GCF_000002985.6), plus the tabix projections JBrowse queries a
-# locus from, each assembly's alignment to ce11 indexed as a lane, and the walk
-# file, each assembly's route through the graph. Hosted under
+# locus from, each assembly's alignment to ce11 indexed as a lane, four genomes
+# aligned to each other as rows, and the walk file, each assembly's route through
+# the graph. Hosted under
 # https://jbrowse.org/demos/celegans_pangenome/.
 #
 # The panel is one assembly per wild isotype (CaeNDR's grouping of strains
@@ -487,6 +488,22 @@ while read -r _ name; do
   jb make-pif "vsref/${name}_vs_$REF.paf" --out "$pif" --csi
   rm "vsref/${name}_vs_$REF.paf"
 done <panel.tsv
+
+# THE ROWS: every pair of four genomes aligned to each other, so a stack of
+# these strains joins each row to the next. The PanSN prefix on each sequence
+# name maps a record to its assembly.
+ROWS=(ce11 CB4856 CB4852 DL238)
+if [ ! -s rows/celegans_rows.pif.gz ]; then
+  mkdir -p rows
+  for ((i = 0; i < ${#ROWS[@]}; i++)); do
+    for ((j = i + 1; j < ${#ROWS[@]}; j++)); do
+      minimap2 -t "$THREADS" -cx asm20 --secondary=no \
+        "graph/${ROWS[$i]}.pansn.fa" "graph/${ROWS[$j]}.pansn.fa" 2>/dev/null
+    done
+  done >rows/celegans_rows.paf
+  jb make-pif rows/celegans_rows.paf --out rows/celegans_rows.pif.gz --csi
+  rm rows/celegans_rows.paf
+fi
 
 # THE LANES' GENES: ce11's RefSeq genes lifted onto each assembly by Liftoff,
 # under the assembly's own contig names, so a lane draws its strain's gene

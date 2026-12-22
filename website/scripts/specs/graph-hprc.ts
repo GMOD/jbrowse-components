@@ -33,7 +33,6 @@ const RECORD_BAR = {
 // C4. FMMM lays a near-path graph out as one thread, so a wider cut only
 // shrinks every bubble; the force figures pass `data.limits.bp` a little over
 // their window.
-const C4_WINDOW = 'chr6:31,980,000-32,050,000'
 
 // Starts left of LPA (160,531,482): a window inside one gene draws its label
 // off the left edge.
@@ -346,25 +345,43 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
       },
     ],
   },
+  // The CFHR3-CFHR1 deletion, where HPRC's graph has the deletion right: one
+  // bubble over both genes and one arc past them. The genotypes are the calls
+  // made from the assemblies (scripts/hprc_cfhr_deletions.py), since HPRC's
+  // record counts 11 haplotypes with the other deletion in with this one.
   {
     mode: 'url',
-    name: 'pangenome/host_your_own',
+    name: 'pangenome/prepare_graph_bubbles',
     url: sessionSpec(PORTAL_CONFIG, {
+      sessionTracks: [
+        {
+          type: 'VariantTrack',
+          trackId: 'cfhr_deletions',
+          name: 'CFHR deletions in 464 haplotypes, called from the assemblies',
+          assemblyNames: ['hg38'],
+          adapter: {
+            type: 'VcfAdapter',
+            uri: 'https://jbrowse.org/demos/hprc_haplotypes/cfhr_deletions.vcf',
+          },
+          displayDefaults: { rows: 'haplotype' },
+        },
+      ],
       views: [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc: C4_WINDOW,
+          loc: 'chr1:196,740,001-196,900,000',
           tracks: [
-            'hprc_minigraph_bubbles',
-            'hprc_bubble_score',
-            // The tutorial's config names no layout or engine. The figure was
-            // drawn when the track's engine was stress, and names it to stay
-            // that picture.
+            { trackId: 'hprc_minigraph_bubbles', height: 90 },
+            { trackId: 'hprc_bubble_score', height: 80 },
+            {
+              trackId: 'cfhr_deletions',
+              height: 230,
+              sortRowsBy: { refName: 'chr1', pos: 196_800_000 },
+            },
             graphTrack(SEGMENTS_TRACK, {
-              layout: { engine: 'stress' },
-              nodes: { encoding: { color: { field: 'position' } } },
-              data: { limits: { bp: cutNear(70_000) } },
+              height: 330,
+              data: { limits: { bp: cutNear(160_000) } },
             }),
           ],
         },
@@ -372,51 +389,8 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     }),
     readySelector: GRAPH_DRAWN,
     readyTimeout: 180000,
+    viewportWidth: 1000,
     viewportHeight: 1010,
     tooltip: 'hide',
-    // The skip arc has no node to name, so its callout takes the arc's apex
-    // over C4's middle by `fracY` of the graph track; the loop beside C4B is
-    // the 32.7 kb C4-CYP21-TNX module.
-    annotations: [
-      {
-        type: 'text',
-        text: 'one bubble, C4A to C4B',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'hprc_minigraph_bubbles',
-          loc: 'chr6:32,022,000',
-          fracY: 0.25,
-        },
-        dx: 120,
-        dy: 50,
-      },
-      {
-        type: 'text',
-        text: 'skips a 32.7 kb C4 copy',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: SEGMENTS_TRACK,
-          loc: 'chr6:32,016,000',
-          fracY: 0.19,
-        },
-        dx: 150,
-        dy: -40,
-      },
-      {
-        type: 'text',
-        text: '32.7 kb copy GRCh38 lacks',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          graphNode: 'ins:163283873:32699:163284646+',
-          // up the loop's right side, clear of its length label
-          dy: -32,
-        },
-        dx: 150,
-        dy: 0,
-      },
-    ],
   },
 ]

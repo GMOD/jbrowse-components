@@ -8,5 +8,6 @@
 tutorials/dtu.md 1
 tutorials/local_ancestry.md 1
 tutorials/organelle_map.md 1
+tutorials/pangenome_prepare_graph.md 2
 tutorials/protein_variants_met_exon14.md 4
 tutorials/tcga_cohort_mutations.md 2

@@ -2,7 +2,6 @@ import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
 import { GRAPH_DRAWN, cutNear, graphTrack, local } from './graph-fixtures.ts'
-import { pageTrack } from './pageTrack.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -128,81 +127,6 @@ function locusSpec({
       species.vcfHeight +
       (graphSpan ? graphHeight + 80 : 0),
     tooltip: 'hide',
-    ...(annotations ? { annotations } : {}),
-  }
-}
-
-// The tutorial's reader copies the walk track to draw its threads beside its
-// lanes, and "Copy and open track" names the copy so.
-const WALK_TRACK = pageTrack(
-  'tutorials/pangenome_celegans.md',
-  'celegans_minigraph_walks',
-)
-const WALK_COPY_TRACK = {
-  ...WALK_TRACK,
-  trackId: `${WALK_TRACK.trackId}_copy`,
-  name: `${String(WALK_TRACK.name)} (copy)`,
-}
-
-function threadsSpec({
-  name,
-  loc,
-  strains,
-  spread = 'compress',
-  geneHeight = 170,
-  graphHeight = 520,
-  graphSpan,
-  transform,
-  annotations,
-}: {
-  name: string
-  loc: string
-  strains: Record<string, string>
-  spread?: string
-  geneHeight?: number
-  graphHeight?: number
-  graphSpan?: number
-  transform?: Record<string, unknown>[]
-  annotations?: Annotation[]
-}): ScreenshotSpec {
-  const refName = loc.split(':')[0]!
-  const names = Object.keys(strains)
-  return {
-    mode: 'url',
-    name,
-    url: sessionSpec(worm.config, {
-      sessionTracks: [WALK_COPY_TRACK],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          id: `${name.replace('/', '-')}-lgv`,
-          assembly: 'ce11',
-          loc,
-          tracks: [
-            { trackId: worm.genes, height: geneHeight },
-            graphTrack(WALK_COPY_TRACK.trackId, {
-              layout: { mode: 'force', spread },
-              walks: [
-                { name: `ce11#1#${refName}` },
-                ...names.map(n => ({ name: `${n}#1#${strains[n]}` })),
-              ],
-              heightMode: 'fit',
-              height: graphHeight,
-              ...(graphSpan
-                ? { data: { limits: { bp: cutNear(graphSpan) } } }
-                : {}),
-              ...(transform ? { transform } : {}),
-            }),
-          ],
-        },
-      ],
-    }),
-    readySelector: GRAPH_DRAWN,
-    readyTimeout: 240000,
-    viewportWidth: 1400,
-    viewportHeight: 300 + geneHeight + graphHeight,
-    tooltip: 'hide',
-    actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
     ...(annotations ? { annotations } : {}),
   }
 }
@@ -336,11 +260,12 @@ const QSW5_RECORD = 'chr5:5,380,100'
 const CYP28D1_LEFT = 'chr2L:5,210,350'
 const CYP28D1_RIGHT = 'chr2L:5,212,100'
 const PEEL1_RECORD = 'chrI:2,348,000'
-// just inside the record's left edge, so each head lands beside its row's name
-const SUP35_EDGE = 'chrIII:11,104,600'
-const GLC1_EDGE = 'chrV:16,211,700'
-const PLG1_RECORD = 'chrIII:8,857,000'
-const SUP35_LANES = ['celegans_minigraph_walks', 'celegans_strains_vs_ce11']
+const PEEL1_SPANS = {
+  ce11: 'chrI:2330601-2366000',
+  CB4856: 'chrI:2335401-2352400',
+  CB4852: 'BAAGBL010000019.1:1445701-1481100',
+  DL238: 'CAWUDZ010000001.1:2397601-2414000',
+}
 
 // The segment ids below name the published minigraph builds. A rebuilt graph
 // renumbers them; `probe-graph-nodes.ts` prints a cut's ids.
@@ -516,150 +441,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       ),
     ],
   }),
-  // ALEN 8869 (ce11, the Cer1: node 37378), 1 and 1: the plugging
-  // strains take the links 37377 to 37380 or 37376 to 37379 past it:
-  // 29 strains, against 10 with N2's Cer1.
-  locusSpec({
-    name: 'pangenome/worm_plg1',
-    species: worm,
-    rowsPerSample: true,
-    // ends before the records past the Cer1, which the key would cover
-    loc: 'chrIII:8,848,001-8,861,600',
-    sortAt: 8_857_000,
-    graphSpan: 13_600,
-    graphHeight: 380,
-    annotations: [
-      geneCallout(worm, 'plg-1', 'plg-1'),
-      graphCallout(worm, '37378~323537+', 'Cer1, 8.9 kb, in N2', 60, 62),
-      // the lower 8.9 kb edge, 37377 to 37380, has no node of its own, so
-      // the callout names 37380, the 248 bp segment where it rejoins ce11
-      graphCallout(worm, '37380+', 'plugging strains rejoin here', 200, -120, {
-        dx: -30,
-      }),
-      rowCallout(worm, PLG1_RECORD, 'CB4856', 'strains without it', 200),
-      rowCallout(worm, PLG1_RECORD, 'AB1', "strains with N2's Cer1", 200),
-    ],
-  }),
-  // MY2693, a plugging strain, whose contig 12 joins the Cer1's flanks with
-  // no gap: its path beside ce11's over its own reads, both aligned to all of
-  // ce11 (scripts/build_celegans_plg1_reads.sh). Tube map on reference puts
-  // the graph on ce11's axis and gives each segment a box at its bp, so
-  // MY2693's tube passes the Cer1's box where its coverage stops. The window
-  // runs 3.5 kb past the Cer1 so the key covers none of it.
-  {
-    mode: 'url',
-    name: 'pangenome/worm_plg1_reads',
-    url: sessionSpec(worm.config, {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          id: 'pangenome-worm_plg1_reads-lgv',
-          assembly: 'ce11',
-          loc: 'chrIII:8,850,501-8,865,000',
-          tracks: [
-            { trackId: worm.genes, height: 70 },
-            graphTrack('celegans_minigraph_walks', {
-              layout: { mode: 'tubemapref' },
-              // Graph settings → Haplotypes: the track's lanes alone leave
-              // MY2693 out of the cut, and a tube map draws every path cut
-              data: { haplotypes: ['ce11#1', 'MY2693#1'] },
-              height: 170,
-            }),
-            { trackId: 'celegans_my2693_illumina', height: 170 },
-            { trackId: 'celegans_my2693_hifi', height: 170 },
-          ],
-        },
-      ],
-    }),
-    readySelector: GRAPH_DRAWN,
-    readyTimeout: 240000,
-    viewportWidth: 1400,
-    viewportHeight: 950,
-    tooltip: 'hide',
-    actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
-    // the Cer1 is ce11's chrIII:8,852,595-8,861,463
-    annotations: [
-      {
-        type: 'text',
-        text: 'MY2693 skips the Cer1',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'celegans_minigraph_walks',
-          loc: 'chrIII:8,857,000',
-          fracY: 0.45,
-        },
-        dx: 0,
-        dy: 60,
-      },
-      {
-        type: 'text',
-        text: 'no reads inside; read pairs span it',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'celegans_my2693_illumina',
-          loc: 'chrIII:8,857,000',
-          fracY: 0.5,
-        },
-        dx: -100,
-        dy: 0,
-      },
-    ],
-  },
-  // ALEN 36977 (ce11) and ten others; the four shortest, 6,480 to 27,047
-  // bp, are DL238's, ECA396's, the one ECA36 and QX1211 share, and XZ1516's.
-  // The rarest alleles share the legend's last color: DL238's, JU775's
-  // 48,616 and JU751's 85,320, which the caption names. No graph pane:
-  // eleven alleles of 6 to 85 kb draw as a knot at any spread.
-  locusSpec({
-    name: 'pangenome/worm_sup35_pha1',
-    species: worm,
-    // starts far enough left, at this width, that the first record's label
-    // clears the Records chip
-    loc: 'chrIII:11,099,701-11,145,000',
-    hideKey: true,
-    sortAt: 11_120_000,
-    annotations: [
-      geneCallout(worm, 'sup-35', 'sup-35'),
-      // above the gene rows, clear of fbxa-128 and the isoforms chip
-      geneCallout(worm, 'pha-1', 'pha-1', 140, -22),
-      // the shortest allele alone: four row callouts cross each other's
-      // leaders at any stacking, and the prose names the others
-      rowCallout(
-        worm,
-        SUP35_EDGE,
-        'DL238',
-        'DL238: 6.5 kb, without pha-1',
-        300,
-        120,
-      ),
-    ],
-  }),
-  // ALEN 8980 (ce11), 1073 (the deletion of F11A5.18, irld-26, oac-15 and
-  // F11A5.16: the walk graph's ins:74867:1073:74890, 9 strains), and five
-  // paths that keep the genes (7 strains).
-  locusSpec({
-    name: 'pangenome/worm_glc1',
-    species: worm,
-    loc: 'chrV:16,200,001-16,220,950',
-    sortAt: 16_207_000,
-    graphSpan: 20_950,
-    hideKey: true,
-    geneHeight: 110,
-    annotations: [
-      geneCallout(worm, 'glc-1', 'glc-1', -30, 58),
-      rowCallout(worm, GLC1_EDGE, 'CB4856', 'four genes deleted', 300),
-      rowCallout(worm, GLC1_EDGE, 'QX1794', 'genes kept, diverged', 300),
-      graphCallout(
-        worm,
-        'ins:74867:1073:74890+',
-        'the 1.1 kb path that skips them',
-        235,
-        45,
-      ),
-    ],
-  }),
   // DL238's ~83 kb (Lee et al. 2021's contig 11, 1,664,865-1,748,588) where
   // MY2693's contig 5 has 135 bp: a two-strain graph draws it as DL238's
   // alone. Ribbons by identity show its 78 to 91% matches back to MY2693's
@@ -708,81 +489,85 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1400,
     viewportHeight: 730,
   },
-  // The same three strains read twice: the walk file's lanes (minigraph)
-  // above, each assembly's minimap2 alignment below, an aligner of its own.
-  // Each strain's lane draws the genes Liftoff placed on its assembly, which
-  // the config's displays color by their identity to the ce11 gene.
+  // ce11 and three strains, each aligned to the others with minimap2
+  // (scripts/build_celegans_pangenome.sh). `spans` puts the rows on ce11's
+  // scale, CB4856's and DL238's from the gene left of the element to the end of
+  // nekl-1.
   {
     mode: 'url',
-    name: 'pangenome/worm_sup35_lanes',
+    name: 'pangenome/worm_peel1_rows',
     url: sessionSpec(worm.config, {
       views: [
         {
           type: 'LinearGenomeView',
-          id: 'worm-sup35-lanes',
           assembly: 'ce11',
-          loc: 'chrIII:11,100,001-11,145,000',
+          loc: 'chrI:2,330,601-2,366,000',
+          trackLabels: 'hidden',
           tracks: [
-            { trackId: worm.genes, height: 170 },
-            ...SUP35_LANES.map((trackId, i) => ({
-              trackId,
-              // the walk track opens as a graph unless told
-              ...(i === 0 ? { type: 'MultiWaySyntenyDisplay' } : {}),
-              rows: { sort: ['CB4856', 'DL238', 'QX1211'] },
-              // the caption names the red; the key sat over CB4856's lane
+            {
+              trackId: 'celegans_rows',
+              // each colored gene prints its name
               legend: { show: false },
-              height: 290,
-            })),
+              axis: { show: false },
+              rows: {
+                labels: {
+                  ce11: 'N2, the reference strain',
+                  CB4856: 'peel-1 and zeel-1 absent · CB4856',
+                  CB4852: 'peel-1 and zeel-1 present · CB4852',
+                  DL238: 'peel-1 and zeel-1 absent · DL238',
+                },
+                spans: PEEL1_SPANS,
+              },
+              height: 390,
+            },
           ],
         },
       ],
     }),
-    readySelector: `body:has([data-testid$="-${SUP35_LANES[0]}"] ${displaySettled('multiway-synteny-display')}) [data-testid$="-${SUP35_LANES[1]}"] ${displaySettled('multiway-synteny-display')}`,
-    readyTimeout: 240000,
-    viewportWidth: 1400,
-    viewportHeight: 1080,
+    readySelector: displaySettled('multiway-synteny-display'),
+    readyTimeout: 120000,
+    viewportWidth: 1000,
+    viewportHeight: 580,
     tooltip: 'hide',
-    // DL238's lane, the second under ce11's, has no gene over the loop
-    annotations: SUP35_LANES.map(trackId =>
-      laneCallout(
-        trackId,
-        'chrIII:11,125,000',
-        'DL238',
-        'DL238: no sup-35, no pha-1',
-        -150,
-        0,
-      ),
-    ),
   },
-  // ce11 and three strains through the graph as threads, from the walk file
-  // the build writes off each assembly's GAF. ce11 and CB4856 run the loop
-  // holding sup-35 and pha-1; DL238 passes under it; QX1211 takes its own
-  // sequence at sup-35's stretch and at pha-1's.
-  // DL238's 5,578 bp of its own run from 38366, before the loop, to 38391,
-  // after it (probe-graph-nodes.ts)
-  threadsSpec({
-    name: 'pangenome/worm_sup35_threads',
-    loc: 'chrIII:11,100,001-11,145,000',
-    strains: {
-      CB4856: 'chrIII',
-      DL238: 'CAWUDZ010000003.1',
-      QX1211: 'CAWUEN010000003.1',
-    },
-    annotations: [
-      {
-        type: 'text',
-        text: "DL238's shorter path, without pha-1",
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: WALK_COPY_TRACK.trackId,
-          graphNode: 'ins:38366:5578:38391+',
+  // MY2693, a strain the callset puts without the Cer1, whose contig 12 joins
+  // its flanks with no gap: its reads aligned to all of ce11
+  // (scripts/build_celegans_plg1_reads.sh). The window runs past the Cer1 to
+  // ordinary coverage.
+  {
+    mode: 'url',
+    name: 'pangenome/worm_plg1_reads',
+    url: sessionSpec(worm.config, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'ce11',
+          loc: 'chrIII:8,848,501-8,865,500',
+          highlight: [
+            {
+              refName: 'chrIII',
+              start: 8_852_592,
+              end: 8_861_461,
+              assemblyName: 'ce11',
+              label: "N2's Cer1",
+              color: 'rgba(120,120,120,0.10)',
+            },
+          ],
+          tracks: [
+            { trackId: worm.genes, height: 60 },
+            { trackId: 'celegans_my2693_illumina', height: 170 },
+            { trackId: 'celegans_my2693_hifi', height: 170 },
+          ],
         },
-        dx: 0,
-        dy: 90,
-      },
-    ],
-  }),
+      ],
+    }),
+    readySelector: displayPainted('pileup-display'),
+    readyTimeout: 240000,
+    viewportWidth: 1000,
+    viewportHeight: 690,
+    tooltip: 'hide',
+    actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
+  },
 ]
 
 const WALKS_TRACK = fly.graph

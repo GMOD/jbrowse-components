@@ -1,13 +1,7 @@
-import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
+import { displaySettled } from '@jbrowse/browser-test-utils'
 
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
-import {
-  ECOLI_AVA_STACK_HEIGHT,
-  ECOLI_AVA_STACK_WIDTH,
-  ECOLI_DEMO_BASE,
-  ECOLI_AVA_INVERSION_CALLOUT,
-  ecoliAvaStack,
-} from './demoBase.ts'
+import { ECOLI_DEMO_BASE } from './demoBase.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -42,17 +36,48 @@ const UNTANGLE_ARMS = [
 ]
 
 export const pangenomeSpecs: ScreenshotSpec[] = [
+  // IAI39 has K12's 3,941-4,166 kb inverted at 3,079-3,332 kb of its own
+  // chromosome, so its row is on another stretch and drawn reversed. `spans`
+  // runs each row from yihL to rhaB on K12's scale.
   {
     mode: 'url',
-    name: 'pangenome/pggb_synteny',
+    name: 'pangenome/pggb_rows_yih',
     url: sessionSpec(CONFIG, {
-      views: [ecoliAvaStack('ecoli_pggb_ava')],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'K12',
+          loc: 'chr:4,058,001-4,100,500',
+          trackLabels: 'hidden',
+          tracks: [
+            {
+              trackId: 'ecoli_pggb_ava',
+              legend: { show: false },
+              axis: { show: false },
+              rows: {
+                labels: {
+                  CFT073: 'yihO to yihT and the frv genes absent · CFT073',
+                  IAI39: 'Every gene present, moved and inverted · IAI39',
+                },
+                spans: {
+                  K12: 'chr:4058001-4096500',
+                  CFT073: 'chr:4583401-4616400',
+                  Sakai: 'chr:4853901-4896600',
+                  NCTC86: 'chr:4430251-4468700',
+                  IAI39: 'chr:3218001-3259000[rev]',
+                },
+              },
+              height: 480,
+            },
+          ],
+        },
+      ],
     }),
-    viewportWidth: ECOLI_AVA_STACK_WIDTH,
-    viewportHeight: ECOLI_AVA_STACK_HEIGHT,
-    readySelector: displayPainted('synteny_canvas'),
+    readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
-    annotations: [ECOLI_AVA_INVERSION_CALLOUT],
+    viewportWidth: 1000,
+    viewportHeight: 670,
+    tooltip: 'hide',
   },
   // odgi pav picks this window: all four strains are 29-40% absent in it.
   {
@@ -171,75 +196,40 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     parts: ['pangenome/pggb_untangle_rows', 'pangenome/pggb_untangle_dotplot'],
   },
 
-  // The shaded span comes from the pav bigWigs: over it IAI39 is absent while
-  // NCTC86 and Sakai are present.
+  // K12's 3,931-4,172 kb, where the Minigraph-Cactus graph leaves IAI39 out:
+  // its row reads one strain lower there than pggb's. The two spikes off the top
+  // of pggb's row are the rrnC and rrnB operons, whose copies it folds together.
   {
     mode: 'url',
-    name: 'pangenome/pav',
+    name: 'pangenome/pggb_depth_by_builder',
     url: sessionSpec(CONFIG, {
       views: [
         {
           type: 'LinearGenomeView',
           assembly: 'K12',
-          loc: 'chr:450,000-590,000',
-          // A faint grey keeps the blue under the band blue (a yellow tint
-          // turned it slate) and the white notch visible; getHighlightColor
-          // uses a supplied color as-is.
+          loc: 'chr:3,850,001-4,250,000',
           highlight: [
             {
               refName: 'chr',
-              start: 501500,
-              end: 539000,
-              label: 'IAI39 lacks this',
+              start: 3931182,
+              end: 4171748,
+              assemblyName: 'K12',
+              label: 'moved and inverted in IAI39',
               color: 'rgba(120,120,120,0.10)',
             },
           ],
           tracks: [
-            { trackId: 'K12_genes', height: 90 },
-            {
-              trackId: 'ecoli_pggb_depth',
-              height: 150,
-              encoding: {
-                y: {
-                  axis: { title: 'paths' },
-                  rules: [
-                    { value: 5, label: 'all five strains' },
-                    { value: 1, label: 'K12 alone' },
-                  ],
-                },
-              },
-            },
-            {
-              trackId: 'ecoli_pggb_pav',
-              // Matches pangenome_cactus/pav so the two builders compare.
-              mark: 'rect',
-              height: 240,
-            },
+            { trackId: 'ecoli_depth_by_builder', height: 220 },
+            { trackId: 'ecoli_pggb_pav', mark: 'rect', height: 200 },
           ],
         },
       ],
     }),
-    readyText: 'per-strain presence',
+    readySelector: displaySettled('wiggle-display'),
     readyTimeout: 90000,
     viewportWidth: 1000,
-    viewportHeight: 775,
+    viewportHeight: 660,
     tooltip: 'hide',
     actions: [PARK_CURSOR],
-    // depth sits at 1 from ~562 kb, where every other strain's row is white
-    annotations: [
-      {
-        type: 'text',
-        text: 'Only K12 has this',
-        leader: true,
-        fontSize: 16,
-        anchor: {
-          trackId: 'ecoli_pggb_depth',
-          loc: 'chr:566,000',
-          fracY: 0.8,
-        },
-        dx: -60,
-        dy: -40,
-      },
-    ],
   },
 ]

@@ -1,53 +1,38 @@
 #!/usr/bin/env bash
 #
-# Build the E. coli Minigraph-Cactus pangenome-graph demo shown in
-# website/docs/tutorials/pangenome_cactus.md: build a graph from five strains
-# with `cactus-pangenome` and load its linear projections into a runnable
-# JBrowse. The projections: all-vs-all synteny (halSynteny from the HAL),
-# pangenome variants (`--vcf`), the whole-genome multiple alignment (the HAL,
-# `hal2maf`, re-rooted on K12 as a MAF), pangenome depth (`odgi depth`, core vs
-# accessory over K12 as a bigWig), and per-strain presence (`odgi pav`, one
-# bigWig per strain as a MultiWiggle). It also maps a fifth isolate's short reads
-# (E. coli KTa004, ENA DRR063408) through the graph with `--giraffe`/`vg giraffe`
-# and surjects them onto K12.
-# The graph itself goes in too, indexed by locus (gfa-to-tabix) and drawn
-# by the graph genome view plugin, which the config declares by url.
+# The demo behind website/docs/tutorials/pangenome_cactus.md: a Minigraph-Cactus
+# pangenome of five E. coli chromosomes, and a runnable JBrowse with its tracks:
+#   - the strains stacked as rows, joined by the synteny blocks halSynteny reads
+#     from the HAL
+#   - the variants of the graph against K12 (`--vcf --vcfwave`)
+#   - the graph itself, indexed by locus with gfa-to-tabix and drawn by the graph
+#     genome view plugin, which the config declares by url
+#   - the short reads of a strain outside the graph, mapped through it with
+#     `vg giraffe` and surjected onto K12
+#   - depth over K12 (`odgi depth`), which pangenome_ecoli.md sets beside the
+#     pggb graph's
 #
-# It downloads the same five RefSeq E. coli chromosomes as the pggb tutorial
-# (build_ecoli_pangenome_graph.sh), so the two demos are a direct pggb-vs-MC
-# comparison on identical input. The inputs (fixed RefSeq accessions), the cactus
-# image and the parameters are pinned; Toil, vg and odgi run multithreaded, so a
-# rerun can renumber graph nodes.
-#
-# Unlike pggb (separate wfmash / seqwish / smoothxg / `-V` / `-M` steps),
-# `cactus-pangenome` emits the graph (GFA/odgi), the VCF, and a HAL in one run;
-# the projections below are derived from those outputs afterward.
+# The five chromosomes are the pggb tutorial's (build_ecoli_pangenome_graph.sh),
+# so the two graphs can be compared. The accessions, the cactus image and the
+# parameters are pinned; Toil and vg run multithreaded, so a rerun can renumber
+# graph nodes. With 12 cores the graph takes about five minutes.
 #
 # Requires: docker or singularity (the cactus image, which also carries odgi,
-#           halSynteny, hal2maf, and vg), the NCBI `datasets` CLI, samtools,
-#           bedGraphToBigWig (UCSC kentUtils), python3, bgzip/tabix (htslib),
-#           gfa-to-tabix, curl, unzip, wget, awk, sort, gzip, and node
+#           halSynteny and vg), the NCBI `datasets` CLI, samtools,
+#           bedGraphToBigWig (UCSC kentUtils; optional, for the depth), python3, bgzip/tabix (htslib),
+#           gfa-to-tabix, fasterq-dump (sra-tools), unzip, awk, sort,
+#           gzip, and node
 #           (JBrowse CLI, via npx unless `jbrowse` is on PATH).
 # Usage:    bash scripts/build_ecoli_pangenome_cactus.sh [outdir]
 #           CONTAINER=singularity bash scripts/build_ecoli_pangenome_cactus.sh
 #
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"   # so maf_to_bed.py resolves after cd
-
-for tool in curl datasets unzip awk sort gzip wget samtools bedGraphToBigWig python3 bgzip tabix gfa-to-tabix node; do
+for tool in datasets unzip awk sort gzip samtools fasterq-dump python3 bgzip tabix gfa-to-tabix node; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
   }
-done
-
-# Sibling helpers this script runs, fetched next to it when absent, so a bare
-# `curl -fO` of this one file behaves the same as a repo checkout.
-HELPERS=(maf_to_bed.py)
-for h in "${HELPERS[@]}"; do
-  [ -f "$SCRIPT_DIR/$h" ] || { curl -fsSL -o "$SCRIPT_DIR/$h.part" \
-    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
 done
 
 OUTDIR="${1:-ecoli_cactus_build}"
@@ -63,16 +48,17 @@ export TMPDIR="${TMPDIR:-$PWD/tmp}"
 mkdir -p "$TMPDIR" tmp
 
 STRAINS="K12 Sakai CFT073 NCTC86 IAI39"
-REF=K12          # the strain the VCF, MAF, and depth are projected onto
+REF=K12          # the strain the VCF and depth are projected onto
 REFPATH="K12#0#chr"
 
 # Pin the cactus image by tag (not :latest) so re-running reproduces the same
-# graph. Bump deliberately, not silently. odgi, halSynteny, and hal2maf
-# all ship inside this image, so the projections below reuse it.
-CACTUS_IMAGE=quay.io/comparative-genomics-toolkit/cactus:v3.2.1
+# graph. Bump deliberately, not silently. odgi, halSynteny
+# and vg all ship inside this image, so the steps below reuse it.
+CACTUS_IMAGE=quay.io/comparative-genomics-toolkit/cactus:v4.0.0
 
 # docker if this user can reach its daemon, else singularity/apptainer, which is
-# what a cluster, or a machine where you have no sudo, usually has instead. Only this wrapper differs between the two: every `in_cactus`
+# what a cluster, or a machine where you have no sudo, usually has instead.
+# Only this wrapper differs between the two: every `in_cactus`
 # call below is unchanged, because `--bind`/`--pwd` are `-v`/`-w` and singularity
 # already runs as the invoking user, so it needs no `-u`. Set CONTAINER to pick
 # one explicitly.
@@ -125,35 +111,35 @@ STRAINS_TBL
 
 # ── Build the graph with cactus-pangenome (Minigraph-Cactus) ──────────────────
 # The seqFile maps each sample name to its FASTA (container paths under /data).
-# Cactus applies PanSN `sample#haplotype#contig` naming internally, so the input
-# contigs stay simply `chr`. --reference picks the path everything is projected
-# onto. --vcf (vg deconstruct vs K12) and --gfa/--gbz/--odgi (the graph) are
-# all produced in one run; a HAL (mc/ecoli.full.hal) falls out by default. Toil needs a fresh jobstore, so clear it on a re-run.
+# Cactus applies PanSN `sample#haplotype#contig` naming itself, so the input
+# contigs stay `chr`. Toil needs a fresh job store, so clear it on a re-run.
 for strain in $STRAINS; do printf '%s\t/data/%s.fa\n' "$strain" "$strain"; done > seqfile.txt
 if [ ! -f mc/ecoli.full.og ]; then
   rm -rf js
   in_cactus cactus-pangenome /data/js /data/seqfile.txt \
     --outDir /data/mc --outName ecoli --reference "$REF" \
-    --vcf --gfa --gbz --odgi --draw --giraffe \
-    --consCores "$(getconf _NPROCESSORS_ONLN)" --workDir /data/tmp
+    --vcf --vcfwave --gfa --odgi --giraffe \
+    --consCores 8 --workDir /data/tmp
 fi
 
 REFLEN=$(awk '!/^>/{c += length($0)} END{print c}' "$REF.fa")
 printf 'chr\t%s\n' "$REFLEN" > chrom.sizes
 
-# ── Projection 1: all-vs-all synteny (halSynteny from the HAL) ────────────────
+# ── The strains as rows: synteny blocks from the HAL ──────────────────────────
 # odgi untangle projects the graph to synteny too, but on this near-colinear
-# bacterial graph its cut points are so sparse it collapses each pair to a few
-# whole-chromosome blocks. halSynteny reads the HAL's base-level alignment and
-# emits proper synteny blocks per pair (PSL). Its PSL names every sequence `chr`
-# (no sample), so inject the PanSN `sample#0#chr` query/target names here — the
-# PIFAdapter maps each record to its assembly by that prefix.
+# graph it merges each pair to a few whole-chromosome blocks. halSynteny reads
+# the HAL's alignment. Its PSL names every sequence `chr`, so put the PanSN
+# `sample#0#chr` names in, which the PIFAdapter maps to assemblies.
+# --maxAnchorDistance: a gap longer than this in either strain ends a block, so
+# a missing gene is a gap between ribbons (the default, 5000, bridges the 3.7 kb
+# cyn operon CFT073 lacks). --minBlockSize drops blocks shorter than 1 kb.
 # halSynteny keeps the query on '+' and flips only the target strand, so the PAF
 # strand is the 2nd char of PSL col 9 (`++` -> '+', `+-` -> '-').
 : > ecoli_cactus_ava.paf
 gen_pair() { # query target
   local q="$1" t="$2"
-  in_cactus halSynteny --queryGenome "$q" --targetGenome "$t" \
+  in_cactus halSynteny --minBlockSize 1000 --maxAnchorDistance 2000 \
+    --queryGenome "$q" --targetGenome "$t" \
     /data/mc/ecoli.full.hal "/data/hs_${t}_${q}.psl"
   awk -v OFS='\t' -v qn="${q}#0#chr" -v tn="${t}#0#chr" \
     '{ strand = (substr($9, 2, 1) == "-") ? "-" : "+";
@@ -175,116 +161,50 @@ for t in $STRAINS; do
   done
 done
 
-# ── Projection 2: pangenome variants (cactus-pangenome's --vcf) ───────────────
-# cactus deconstructs the graph against K12 into mc/ecoli.vcf.gz. Its CHROM is
-# already the assembly refName (`chr`) and its samples are the non-K12 strains,
-# so it loads as-is — no rename step (pggb's -V needed one). cactus-pangenome
-# runs vcfbub itself (--vcfbub, on by default), which is why nothing here has to
-# pop the snarl tree the way the pggb build does.
+# ── Variants ─────────────────────────────────────────────────────────────────
+# Cactus deconstructs the graph against K12 into mc/ecoli.vcf.gz, a record per
+# bubble with every strain's sequence through it. --vcfwave realigns each record
+# and splits it into the separate differences, in mc/ecoli.wave.vcf.gz. CHROM is
+# already the assembly's refName (`chr`), so both load as they are.
 
-# ── Projection 3: whole-genome MAF, re-rooted on K12, as a tabixed BED ─────────
-# cactus-pangenome writes mc/ecoli.full.hal by default. hal2maf --refGenome roots
-# every block on K12 directly (no reroot script), and the HAL's genome.sequence
-# rows come out `K12.chr`/`Sakai.chr`/... — exactly the `sample.contig` names the
-# MAF display splits species on. maf_to_bed.py writes the BED a MafTabixAdapter
-# reads, one line per block carrying that block's rows.
-in_cactus hal2maf --refGenome "$REF" --noAncestors /data/mc/ecoli.full.hal /data/ecoli_cactus.maf
-python3 "$SCRIPT_DIR/maf_to_bed.py" ecoli_cactus.maf ecoli_cactus.maf.bed
-bgzip -f ecoli_cactus.maf.bed
-tabix -f -C -p bed ecoli_cactus.maf.bed.gz
-
-# ── Projection 4: pangenome depth (core vs accessory) as a bigWig ─────────────
-# odgi depth counts how many path-steps traverse the graph nodes under each K12
-# position: near the strain count where every strain is present (core), dropping
-# toward 1 where the stretch is K12-private (accessory). Tile K12 into 500 bp
-# windows, rename the PanSN path to the assembly refName, and convert to bigWig.
-# Steps, not strains: a repeat the graph collapsed would read above the strain
-# count, as it does in the pggb build. Minigraph-Cactus keeps the rRNA copies
-# apart, so this curve stays level over them, near 4 across K12. Drawing the
-# bedGraphs as marks, with no bigWig, was declined on 2026-09-27: two build
-# scripts, two demo configs and five figures for pictures the multi-wiggle
-# already draws.
-awk -v p="$REFPATH" -v len="$REFLEN" -v w=500 \
-  'BEGIN { for (s = 0; s < len; s += w) { e = s + w; if (e > len) e = len; print p "\t" s "\t" e } }' \
-  > depth_windows.bed
-in_cactus odgi depth -i /data/mc/ecoli.full.og -b /data/depth_windows.bed \
-  | awk -v p="$REFPATH" -v OFS='\t' '$1 == p && $4 + 0 == $4 { print "chr", $2, $3, $4 }' \
-  | sort -k1,1 -k2,2n > ecoli_cactus_depth.bedgraph
-bedGraphToBigWig ecoli_cactus_depth.bedgraph chrom.sizes ecoli_cactus_depth.bw
-
-# ── Projection 4b: per-strain presence/absence (odgi pav) as a MultiWiggle ─────
-# odgi pav splits the aggregate depth per strain: for each K12 window and each
-# strain, the fraction of that window the strain's path traverses (1 = present,
-# ->0 = accessory/absent). pav's group column is the full PanSN path; the non-ref
-# strains carry a trailing `#0` subpath tag (K12#0#chr but Sakai#0#chr#0).
-in_cactus odgi pav -i /data/mc/ecoli.full.og -b /data/depth_windows.bed > pav.tsv
-for strain in $STRAINS; do
-  [ "$strain" = "$REF" ] && continue   # REF present over its own windows by construction
-  group=$(awk -F'\t' -v s="$strain" 'NR > 1 && $5 ~ "^"s"#" {print $5; exit}' pav.tsv)
-  awk -F'\t' -v OFS='\t' -v g="$group" \
-    '$5 == g && $6 + 0 == $6 { print "chr", $2, $3, $6 }' pav.tsv \
-    | sort -k1,1 -k2,2n > "ecoli_cactus_pav_${strain}.bedgraph"
-  bedGraphToBigWig "ecoli_cactus_pav_${strain}.bedgraph" chrom.sizes "ecoli_cactus_pav_${strain}.bw"
-done
+# ── Depth over K12 as a bigWig ───────────────────────────────────────────────
+# Skipped without bedGraphToBigWig: only the pggb tutorial draws this track.
+# odgi depth counts the path steps over the nodes under each K12 position: near
+# the strain count where every strain aligns, 1 where only K12 does.
+if command -v bedGraphToBigWig >/dev/null 2>&1; then
+  awk -v p="$REFPATH" -v len="$REFLEN" -v w=500 \
+    'BEGIN { for (s = 0; s < len; s += w) { e = s + w; if (e > len) e = len; print p "\t" s "\t" e } }' \
+    > depth_windows.bed
+  in_cactus odgi depth -i /data/mc/ecoli.full.og -b /data/depth_windows.bed \
+    | awk -v p="$REFPATH" -v OFS='\t' '$1 == p && $4 + 0 == $4 { print "chr", $2, $3, $4 }' \
+    | sort -k1,1 -k2,2n > ecoli_cactus_depth.bedgraph
+  bedGraphToBigWig ecoli_cactus_depth.bedgraph chrom.sizes ecoli_cactus_depth.bw
+fi
 
 # ── The graph itself, browsable by locus ─────────────────────────────────────
-# Every projection above flattens the graph onto K12; the walk file lets the
-# graph be drawn AS a graph, at any locus, with each strain's route through it.
-# Cactus writes the reference as a P line and the haplotypes as W lines, so
-# `--walks` files every path by its place on $REF. `build` writes the coarse
-# tier with variants under 50 bp folded (ecoli_cactus.fold50), which the track
-# draws zoomed out, and the segment index whose SB:H: bits the tutorial's
-# strains-per-segment track colors by. Host-side, no container.
-# --gfa writes mc/ecoli.gfa.gz; fall back to whatever GFA the run did write, so
-# a cactus bump that renames it fails in gfa-to-tabix with the name it
-# looked for rather than here with a glob.
+# `--walks` files every strain's path by its place on $REF. `build` writes the
+# coarse tier with variants under 50 bp folded (ecoli_cactus.fold50), which the
+# track draws zoomed out. Host-side, no container.
 GRAPH_GFA=mc/ecoli.gfa.gz
-[ -f "$GRAPH_GFA" ] || GRAPH_GFA=$(ls mc/*.gfa.gz | awk 'NR <= 1')
 gfa-to-tabix "$GRAPH_GFA" --walks --refs "$REF" -o ecoli_cactus
 gfa-to-tabix build "$GRAPH_GFA" -o ecoli_cactus --reference "$REF"
 
-# ── Projection 5: map a new isolate's short reads through the graph ────────────
-# Unlike every projection above (which re-plots the graph's own genomes), this
-# maps a sample that is NOT in the graph at all. --giraffe made cactus emit
-# vg giraffe's indexes (mc/ecoli.d2.gbz + .dist/.min/.zipcodes). Map E. coli
-# KTa004 (ENA DRR063408, Illumina MiSeq) through the whole pangenome, then surject
-# the graph alignment onto K12 as a plain BAM: a read over a non-K12 allele has
-# a graph path to sit on, so it places at the right K12 locus, where surjection
-# writes its allele as a mismatch, insertion or soft clip. Subsample to ~9x to keep the demo BAM small; drop unmapped reads.
+# ── Map a new isolate's short reads through the graph ────────────
+# --giraffe made vg giraffe's indexes (mc/ecoli.d2.gbz + .dist/.min/.zipcodes).
+# Map E. coli KTa004 (DRR063408, Illumina MiSeq), a strain outside the graph,
+# then surject the graph alignment onto K12 as a BAM. The first 150,000 pairs
+# (about 9x) keep it small; unmapped reads are dropped.
 READS_ACC=DRR063408
 mkdir -p reads
-# -nv not -q, and retries: these are ~90 MB each off a public FTP mirror, and a
-# silent `wget -q` failure here aborts the whole run under `set -e` with no
-# message at all, after the graph has already been built. The .part name keeps
-# a download the mirror dropped from passing for a finished one on a re-run.
-ena_fastq() {
-  local out="reads/${READS_ACC}_$1.fastq.gz"
-  [ -f "$out" ] && return 0
-  rm -f "$out.part"
-  wget -nv --tries=20 -O "$out.part" \
-    "https://ftp.sra.ebi.ac.uk/vol1/fastq/${READS_ACC:0:6}/${READS_ACC}/${READS_ACC}_$1.fastq.gz" &&
-    gzip -t "$out.part" 2>/dev/null &&
-    mv "$out.part" "$out"
-}
-# ENA has served one mate of this run as an empty directory (2026-11), which a
-# wget gets as an HTML listing. SRA holds the same run; both mates come from it
-# then, so the pairs stay in step.
-if ! { ena_fastq 1 && ena_fastq 2; }; then
-  command -v fasterq-dump >/dev/null 2>&1 || {
-    echo "error: ENA has no usable FASTQ for $READS_ACC, and 'fasterq-dump' (sra-tools) is not on PATH to fetch it from SRA" >&2
-    exit 1
-  }
-  rm -f "reads/${READS_ACC}"_[12].fastq*
+if [ ! -s "reads/${READS_ACC}_2.fastq" ] && [ ! -s reads/sub_2.fastq.gz ]; then
+  # both mates from SRA: ENA has served this run's reverse mate as an empty
+  # directory
   fasterq-dump --split-files -O reads "$READS_ACC"
-  gzip -f "reads/${READS_ACC}_1.fastq" "reads/${READS_ACC}_2.fastq"
 fi
 for r in 1 2; do
-  [ -f "reads/sub_$r.fastq.gz" ] && continue
-  # awk does the head: `| head -600000` closes the pipe on gzip, which dies of
-  # SIGPIPE, and under `set -o pipefail` that aborts the run after the reads
-  # are already downloaded.
-  gzip -dc "reads/${READS_ACC}_$r.fastq.gz" |
-    awk 'NR<=600000' | gzip > "reads/sub_$r.fastq.gz.part"
+  [ -s "reads/sub_$r.fastq.gz" ] && continue
+  # four lines per read
+  awk 'NR<=600000' "reads/${READS_ACC}_$r.fastq" | gzip > "reads/sub_$r.fastq.gz.part"
   mv "reads/sub_$r.fastq.gz.part" "reads/sub_$r.fastq.gz"
 done
 
@@ -298,7 +218,9 @@ in_cactus vg giraffe -p \
   -Z /data/mc/ecoli.d2.gbz -d /data/mc/ecoli.d2.dist \
   -m /data/mc/ecoli.d2.shortread.withzip.min -z /data/mc/ecoli.d2.shortread.zipcodes \
   -f /data/reads/sub_1.fastq.gz -f /data/reads/sub_2.fastq.gz > mapped.gam
-in_cactus vg surject -x /data/mc/ecoli.d2.gbz -b -p "$REFPATH" \
+# -i: giraffe writes the mates of a pair one after the other
+in_cactus vg surject -x /data/mc/ecoli.d2.gbz -b -i --read-length short \
+  -p "$REFPATH" \
   -N KTa004 -R KTa004 /data/mapped.gam > mapped.raw.bam
 in_cactus samtools view -H /data/mapped.raw.bam | sed "s|SN:${REFPATH}|SN:chr|" > reads_hdr.sam
 in_cactus samtools reheader /data/reads_hdr.sam /data/mapped.raw.bam > reads_reheader.bam
@@ -330,105 +252,90 @@ for strain in $STRAINS; do
     --name "$strain genes" --indexFile "$strain.gff.gz.csi" --load copy --force --out "$APP"
 done
 
-AN=$(echo "$STRAINS" | sed 's/ /", "/g; s/^/"/; s/$/"/')
-
-# projection 1: all-vs-all synteny. make-pif tabix-indexes the PAF so a range
-# query fetches only the region in view; drop the pif beside config.json.
-jb make-pif ecoli_cactus_ava.paf --csi
+# the strains as rows, joined by the synteny blocks. make-pif tabix-indexes the
+# PAF so a range query fetches the region in view; --no-coarse because the
+# blocks have no CIGAR to coarsen.
+jb make-pif ecoli_cactus_ava.paf --csi --no-coarse
 cp ecoli_cactus_ava.pif.gz ecoli_cactus_ava.pif.gz.csi "$APP/"
-cat > ava_track.json <<JSON
+cat > ava_track.json <<'JSON'
 {
   "type": "SyntenyTrack",
   "trackId": "ecoli_cactus_ava",
-  "name": "MC graph: all-vs-all synteny (halSynteny)",
-  "assemblyNames": [$AN],
+  "name": "MC graph: strains as rows (halSynteny)",
+  "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"],
   "adapter": {
     "type": "PIFAdapter",
-    "pifGzLocation": { "uri": "ecoli_cactus_ava.pif.gz" },
-    "index": { "location": { "uri": "ecoli_cactus_ava.pif.gz.csi" }, "indexType": "CSI" },
-    "assemblyNames": [$AN]
-  }
+    "uri": "ecoli_cactus_ava.pif.gz",
+    "csi": true,
+    "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"]
+  },
+  "displays": [
+    {
+      "type": "MultiWaySyntenyDisplay",
+      "displayId": "ecoli_cactus_ava-MultiWaySyntenyDisplay",
+      "height": 440,
+      "laneGeneTracks": ["{assembly}_genes"],
+      "encoding": {
+        "color": {
+          "field": "jexl:substring(feature.name || '', 0, 3)",
+          "scale": {
+            "domain": ["cyn", "lac", "mhp"],
+            "range": ["#ff7f0e", "#d62728", "#1f77b4"],
+            "unknown": "#9a9a9a"
+          },
+          "legend": { "title": "Gene name" }
+        }
+      },
+      "ribbons": {
+        "encoding": {
+          "color": {
+            "field": "strand",
+            "scale": {
+              "domain": ["1", "-1"],
+              "range": ["#a8a8a8", "cornflowerblue"],
+              "names": ["Same direction", "Opposite direction"]
+            }
+          }
+        }
+      }
+    }
+  ]
 }
 JSON
 jb add-track-json ava_track.json --update --out "$APP"
 
-# projection 2: pangenome variants (matrix display by default)
-cp mc/ecoli.vcf.gz "$APP/ecoli_cactus.vcf.gz"
-tabix -f -C -p vcf "$APP/ecoli_cactus.vcf.gz"
+# the variants, one row per strain
+cp mc/ecoli.wave.vcf.gz "$APP/ecoli_cactus.wave.vcf.gz"
+tabix -f -C -p vcf "$APP/ecoli_cactus.wave.vcf.gz"
 cat > variants_track.json <<'JSON'
 {
   "type": "VariantTrack",
   "trackId": "ecoli_cactus_variants",
-  "name": "MC graph: pangenome variants (vs K12)",
+  "name": "MC graph: variants of 50 bp and up (vs K12)",
   "assemblyNames": ["K12"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "vcfGzLocation": { "uri": "ecoli_cactus.vcf.gz" },
-    "index": { "location": { "uri": "ecoli_cactus.vcf.gz.csi" }, "indexType": "CSI" }
+    "uri": "ecoli_cactus.wave.vcf.gz",
+    "csi": true
   },
-  "displays": [{ "type": "LinearVariantDisplay", "variantLayout": "columns", "displayId": "ecoli_cactus_variants-matrix", "height": 250 }]
+  "displayDefaults": {
+    "rows": "haplotype",
+    "filter": ["jexl:alleleLength(feature)>=50"],
+    "records": { "labels": { "name": { "show": false } } }
+  }
 }
 JSON
 jb add-track-json variants_track.json --update --out "$APP"
 
-# projection 3: whole-genome MAF (MafTabixAdapter carries the sample list)
-cp ecoli_cactus.maf.bed.gz ecoli_cactus.maf.bed.gz.csi "$APP/"
-cat > maf_track.json <<'JSON'
-{
-  "type": "MafTrack",
-  "trackId": "ecoli_cactus_maf",
-  "name": "MC graph: whole-genome alignment (MAF, vs K12)",
-  "assemblyNames": ["K12"],
-  "adapter": {
-    "type": "MafTabixAdapter",
-    "samples": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
-    "uri": "ecoli_cactus.maf.bed.gz",
-    "csi": true
-  }
-}
-JSON
-jb add-track-json maf_track.json --update --out "$APP"
-
-# projection 4: pangenome depth (autodetected as a QuantitativeTrack bigWig)
-jb add-track ecoli_cactus_depth.bw --trackId ecoli_cactus_depth \
+[ ! -f ecoli_cactus_depth.bw ] || jb add-track ecoli_cactus_depth.bw --trackId ecoli_cactus_depth \
   --name "MC graph: pangenome depth (paths over K12)" -a K12 --load copy --force --out "$APP"
 
-# projection 4b: per-strain presence (one bigWig per strain -> MultiQuantitativeTrack)
-# Derived from $STRAINS rather than listed, like $AN above: a hand-written list
-# silently drops whichever strain it was written before. It used to name three of
-# the four the loop generates, so IAI39's bigWig was built and then left out of
-# the track, and this build disagreed with the hosted demo and with the figure in
-# the tutorial.
-for strain in $STRAINS; do
-  [ "$strain" = "$REF" ] || cp "ecoli_cactus_pav_$strain.bw" "$APP/"
-done
-SUBS=$(for strain in $STRAINS; do
-  [ "$strain" = "$REF" ] && continue
-  printf '      { "type": "BigWigAdapter", "name": "%s", "bigWigLocation": { "uri": "ecoli_cactus_pav_%s.bw" } },\n' "$strain" "$strain"
-done | sed '$ s/,$//')
-cat > pav_track.json <<JSON
-{
-  "type": "MultiQuantitativeTrack",
-  "trackId": "ecoli_cactus_pav",
-  "name": "MC graph: per-strain presence (odgi pav, vs $REF)",
-  "assemblyNames": ["$REF"],
-  "adapter": {
-    "type": "MultiWiggleAdapter",
-    "subadapters": [
-$SUBS
-    ]
-  }
-}
-JSON
-jb add-track-json pav_track.json --update --out "$APP"
-
-# projection 5: KTa004 reads mapped through the graph, surjected onto K12
-# (a standard BAM, so add-track autodetects it as an AlignmentsTrack)
+# KTa004's reads, surjected onto K12
 jb add-track ecoli_cactus_reads.bam --trackId ecoli_cactus_reads \
   --name "KTa004 reads mapped through the graph (vs K12)" -a K12 --load copy --force --out "$APP"
 
 # the graph itself, read from the walk file and drawing from the coarse tier
-# past five bp per pixel. Cactus names the reference haplotype 0, so the K12
+# past five bp per pixel. Cactus numbers the reference's haplotype 0, so the K12
 # assembly maps to `K12#0`. Needs the files beside config.json, since
 # add-track-json copies nothing.
 cp ecoli_cactus."$REF".walks.gz ecoli_cactus."$REF".walks.gz.idx "$APP/"
@@ -471,28 +378,16 @@ with open(path, 'w') as fh:
     json.dump(config, fh, indent=2)
 PY
 
-# ── Default session: all four projections ─────────────────────────────────────
+# ── Default session: the strains as rows at the lac operon ────────────────────
 cat > session.json <<'JSON'
 {
-  "name": "E. coli Minigraph-Cactus pangenome graph",
+  "name": "Five E. coli strains at the lac operon",
   "views": [
-    {
-      "type": "LinearSyntenyView",
-      "views": [
-        { "assembly": "K12" },
-        { "assembly": "Sakai" },
-        { "assembly": "CFT073" },
-        { "assembly": "NCTC86" },
-        { "assembly": "IAI39" }
-      ],
-      "tracks": ["ecoli_cactus_ava"],
-      "filter": [{ "field": "length", "gte": 10000 }]
-    },
     {
       "type": "LinearGenomeView",
       "assembly": "K12",
-      "loc": "chr:1,000,000-1,010,000",
-      "tracks": ["K12_genes", "ecoli_cactus_reads", "ecoli_cactus_variants", "ecoli_cactus_maf", "ecoli_cactus_depth", "ecoli_cactus_pav"]
+      "loc": "chr:353,001-380,500",
+      "tracks": ["ecoli_cactus_ava"]
     }
   ]
 }
@@ -500,10 +395,7 @@ JSON
 jb set-default-session --session session.json --out "$APP"
 
 echo
-echo "Built $APP/config.json with the $(echo "$STRAINS" | wc -w) assemblies, gene tracks, the"
-echo "Minigraph-Cactus projections (synteny, variants, MAF, depth, per-strain"
-echo "presence), the KTa004 read pileup mapped through the graph, and the graph"
-echo "itself as a graph track. Serve it:"
+echo "Built $APP/config.json: the $(echo "$STRAINS" | wc -w) strains with their genes, the strains"
+echo "as rows, the graph's variants, the graph as a graph track, depth over K12 and"
+echo "KTa004's reads mapped through the graph. Serve it:"
 echo "  npx serve $(pwd)/$APP"
-echo "Turn on 'MC graph' to draw any window as a graph; the config"
-echo "declares the plugin that does it."

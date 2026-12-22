@@ -13,16 +13,13 @@
 #   presence       `odgi pav`, one bigWig per strain as a MultiWiggle
 #   graph          `gfa-to-tabix --walks`, the whole graph as a track read
 #                  from the walk file, with `gfa-to-tabix build`'s coarse tier
-#                  (variants under 50 bp folded), plus a lane colored by
-#                  carriage
+#                  (variants under 50 bp folded)
 #
 # It downloads the same five RefSeq E. coli chromosomes as the all-vs-all synteny
 # tutorial, PanSN-names a concatenated copy, runs pggb, converts each output to
 # the format its JBrowse track type reads, and writes a config.json with the
 # assemblies, per-strain gene tracks, the graph-derived tracks, and a default
-# session (a stacked synteny view plus the K12 reference lane). Everything
-# downstream of the STRAINS table is derived from it, except the carriage lane's
-# five-strain legend.
+# session, the strains as rows at the yih genes.
 #
 # Everything is pinned (fixed RefSeq accessions, pinned pggb image + parameters),
 # so re-running gives the same alignments and the same graph up to smoothxg's
@@ -404,10 +401,9 @@ done
 # ── Graph-view assets ────────────────────────────────────────────────────────
 # The WHOLE pggb graph, browsable by locus. The walk file holds every strain's
 # route filed by its place on REF, which the graph track reads. `build` writes
-# what the walk file cannot give: the coarse tier with variants under 50 bp
-# folded into the reference (ecoli_pggb.fold50), and the segment index with each
-# segment's haplotypes as SB:H: bits, which the carriage lane colors by. Runs on
-# the host, no docker.
+# the coarse tier with variants under 50 bp folded into the reference
+# (ecoli_pggb.fold50), which the walk file has none of. Runs on the host, no
+# docker.
 gfa-to-tabix "$GFA" --walks --refs "$REF" -o ecoli_pggb
 gfa-to-tabix build "$GFA" -o ecoli_pggb --reference "$REF"
 
@@ -480,22 +476,52 @@ for strain in $STRAINS; do
     --name "$strain genes" --indexFile "$strain.gff.gz.csi" --load copy --force --out "$APP"
 done
 
-# projection 1: all-vs-all synteny. Written as add-track-json (not
-# `add-track --adapterType`, which the released @jbrowse/cli rejects) so the
-# script runs on any CLI version; drop the pif beside config.json for the uris.
+# projection 1: the strains as rows, joined by the all-vs-all alignment. Drop
+# the pif beside config.json for the uris.
 cp ecoli_pggb_ava.pif.gz ecoli_pggb_ava.pif.gz.csi "$APP/"
-cat > ava_track.json <<JSON
+cat > ava_track.json <<'JSON'
 {
   "type": "SyntenyTrack",
   "trackId": "ecoli_pggb_ava",
-  "name": "pggb graph: all-vs-all synteny (wfmash)",
-  "assemblyNames": [$(echo "$STRAINS" | sed 's/ /", "/g; s/^/"/; s/$/"/')],
+  "name": "pggb graph: strains as rows (wfmash)",
+  "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"],
   "adapter": {
     "type": "PIFAdapter",
-    "pifGzLocation": { "uri": "ecoli_pggb_ava.pif.gz" },
-    "index": { "location": { "uri": "ecoli_pggb_ava.pif.gz.csi" }, "indexType": "CSI" },
-    "assemblyNames": [$(echo "$STRAINS" | sed 's/ /", "/g; s/^/"/; s/$/"/')]
-  }
+    "uri": "ecoli_pggb_ava.pif.gz",
+    "csi": true,
+    "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"]
+  },
+  "displays": [
+    {
+      "type": "MultiWaySyntenyDisplay",
+      "displayId": "ecoli_pggb_ava-MultiWaySyntenyDisplay",
+      "height": 440,
+      "laneGeneTracks": ["{assembly}_genes"],
+      "encoding": {
+        "color": {
+          "field": "jexl:substring(feature.name || '', 0, 3)",
+          "scale": {
+            "domain": ["yih", "frv", "rha"],
+            "range": ["#d62728", "#1f77b4", "#ff7f0e"],
+            "unknown": "#9a9a9a"
+          },
+          "legend": { "title": "Gene name" }
+        }
+      },
+      "ribbons": {
+        "encoding": {
+          "color": {
+            "field": "strand",
+            "scale": {
+              "domain": ["1", "-1"],
+              "range": ["#a8a8a8", "cornflowerblue"],
+              "names": ["Same direction", "Opposite direction"]
+            }
+          }
+        }
+      }
+    }
+  ]
 }
 JSON
 jb add-track-json ava_track.json --update --out "$APP"
@@ -639,15 +665,12 @@ JSON
 jb add-track-json rgfa_track.json --update --out "$APP"
 
 # The whole pggb graph as a track, read from the walk file and drawing from the
-# coarse tier past five bp per pixel; and the segments colored by how many
-# strains walk each one, from the segment index, since the walk file's
-# reference nodes carry no carriers.
-# For a plain GFA, `build` above writes the segment index and the tier in the
+# coarse tier past five bp per pixel.
+# For a plain GFA, `build` above writes the tier in the
 # contig layout, with rows on each strain's own contig. The anchored layout
 # files a segment under every K12 position its branch spans: an anchored tier
 # cut 628 segments carrying 715 kb from a 15 kb window, and this one cuts 17.
 cp ecoli_pggb."$REF".walks.gz ecoli_pggb."$REF".walks.gz.idx "$APP/"
-cp ecoli_pggb.graph.bed.gz ecoli_pggb.graph.bed.gz.tbi "$APP/"
 cp ecoli_pggb.fold50.graph.bed.gz ecoli_pggb.fold50.graph.bed.gz.tbi "$APP/"
 cat > pggb_walks_track.json <<JSON
 {
@@ -664,41 +687,6 @@ cat > pggb_walks_track.json <<JSON
 }
 JSON
 jb add-track-json pggb_walks_track.json --update --out "$APP"
-cat > pggb_carriage_track.json <<'JSON'
-{
-  "type": "FeatureTrack",
-  "trackId": "ecoli_pggb_carriage",
-  "name": "pggb graph: strains per segment",
-  "assemblyNames": ["K12"],
-  "adapter": {
-    "type": "GfaTabixAdapter",
-    "uri": "ecoli_pggb",
-    "format": 2
-  },
-  "displayDefaults": {
-    "collapsed": true,
-    "labels": { "name": { "show": false }, "description": { "show": false } },
-    "encoding": {
-      "color": {
-        "field": "sampleCount",
-        "scale": {
-          "domain": ["5", "4", "3", "2", "1"],
-          "range": ["#bdbdbd", "#fed976", "#feb24c", "#fd8d3c", "#e31a1c"],
-          "names": [
-            "All 5 strains (core)",
-            "4 strains",
-            "3 strains",
-            "2 strains",
-            "1 strain (private)"
-          ]
-        },
-        "legend": { "title": "Strains" }
-      }
-    }
-  }
-}
-JSON
-jb add-track-json pggb_carriage_track.json --update --out "$APP"
 
 # The adapter and the view both come from the graph genome view plugin, which is
 # not bundled in JBrowse Web and has no CLI command, so declare it directly. It
@@ -721,29 +709,16 @@ with open(path, 'w') as fh:
     json.dump(config, fh, indent=2)
 PY
 
-# ── Default session ──────────────────────────────────────────────────────────
-# view 1 stacks the strains for the synteny projection; view 2 is the reference
-# lane with the depth, presence, variant and MAF projections beneath the genes.
-# Both are built from $STRAINS rather than listed, so an edit to the strain table
-# at the top of this script carries through to the session.
-panels=$(for strain in $STRAINS; do printf '{ "assembly": "%s" },' "$strain"; done | sed 's/,$//')
-ribbons=$(for strain in $STRAINS; do [ "$strain" = "${STRAINS%% *}" ] || printf '["ecoli_pggb_ava"],'; done | sed 's/,$//')
-cat > session.json <<JSON
+# ── Default session: the rows at the yih genes ────────────────────────────────
+cat > session.json <<'JSON'
 {
-  "name": "E. coli pangenome graph",
+  "name": "Five E. coli strains at the yih genes",
   "views": [
     {
-      "type": "LinearSyntenyView",
-      "views": [$panels],
-      "tracks": [$ribbons],
-      "mark": { "interpolate": "linear" },
-      "filter": [{ "field": "length", "gte": 10000 }]
-    },
-    {
       "type": "LinearGenomeView",
-      "assembly": "$REF",
-      "loc": "chr:1,000,000-1,010,000",
-      "tracks": ["${REF}_genes", "ecoli_pggb_depth", "ecoli_pggb_pav", "ecoli_pggb_variants", "ecoli_pggb_maf"]
+      "assembly": "K12",
+      "loc": "chr:4,058,001-4,102,500",
+      "tracks": ["ecoli_pggb_ava"]
     }
   ]
 }
@@ -752,7 +727,7 @@ jb set-default-session --session session.json --out "$APP"
 
 echo
 echo "Built $APP/config.json with the assemblies, gene tracks, and the pggb-graph"
-echo "projections (synteny from the wfmash PAF and from odgi untangle, the"
+echo "projections (the strains as rows, synteny from odgi untangle, the"
 echo "decomposed variants, MAF ordered by an odgi similarity tree, depth,"
 echo "per-strain presence). Serve it, e.g.:"
 echo "  npx serve $(pwd)/$APP"

@@ -8,6 +8,6 @@
 tutorials/bisulfite.md 1
 tutorials/genomes_synteny.md 6
 tutorials/hg002_haplotypes.md 1
+tutorials/pangenome_celegans.md 1
 tutorials/pangenome_ecoli.md 1
-tutorials/pangenome_prepare_graph.md 2
 tutorials/synteny_visualization.md 1

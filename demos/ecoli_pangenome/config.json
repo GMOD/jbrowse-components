@@ -59,42 +59,13 @@
   "configuration": {},
   "connections": [],
   "defaultSession": {
-    "name": "E. coli pangenome graph",
+    "name": "Five E. coli strains at the lac operon",
     "views": [
-      {
-        "type": "LinearSyntenyView",
-        "views": [
-          {
-            "assembly": "K12"
-          },
-          {
-            "assembly": "Sakai"
-          },
-          {
-            "assembly": "CFT073"
-          },
-          {
-            "assembly": "NCTC86"
-          },
-          {
-            "assembly": "IAI39"
-          }
-        ],
-        "tracks": ["ecoli_pggb_ava"],
-        "filter": [{ "field": "length", "gte": 10000 }]
-      },
       {
         "type": "LinearGenomeView",
         "assembly": "K12",
-        "loc": "chr:1,000,000-1,010,000",
-        "tracks": [
-          "K12_genes",
-          "ecoli_pggb_depth",
-          "ecoli_pggb_carriage",
-          "ecoli_pggb_pav",
-          "ecoli_pggb_variants",
-          "ecoli_pggb_maf"
-        ]
+        "loc": "chr:353,001-380,500",
+        "tracks": ["ecoli_cactus_ava"]
       }
     ]
   },
@@ -171,14 +142,47 @@
     {
       "type": "SyntenyTrack",
       "trackId": "ecoli_pggb_ava",
-      "name": "pggb graph: all-vs-all synteny (wfmash)",
-      "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
+      "name": "pggb graph: strains as rows (wfmash)",
+      "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"],
       "adapter": {
         "type": "PIFAdapter",
         "uri": "ecoli_pggb_ava.pif.gz",
         "csi": true,
-        "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
-      }
+        "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"]
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "ecoli_pggb_ava-MultiWaySyntenyDisplay",
+          "height": 440,
+          "laneGeneTracks": ["{assembly}_genes"],
+          "encoding": {
+            "color": {
+              "field": "jexl:substring(feature.name || '', 0, 3)",
+              "scale": {
+                "domain": ["yih", "frv", "rha"],
+                "range": ["#d62728", "#1f77b4", "#ff7f0e"],
+                "unknown": "#9a9a9a"
+              },
+              "legend": {
+                "title": "Gene name"
+              }
+            }
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": ["Same direction", "Opposite direction"]
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "type": "SyntenyTrack",
@@ -296,7 +300,9 @@
       "adapter": {
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_minigraph.K12",
-        "assemblyNameToPanSN": { "K12": "K12#1" }
+        "assemblyNameToPanSN": {
+          "K12": "K12#1"
+        }
       }
     },
     {
@@ -312,7 +318,9 @@
           "format": 2,
           "aboveBpPerPx": 5
         },
-        "assemblyNameToPanSN": { "K12": "K12#1" }
+        "assemblyNameToPanSN": {
+          "K12": "K12#1"
+        }
       }
     },
     {
@@ -359,44 +367,68 @@
     {
       "type": "SyntenyTrack",
       "trackId": "ecoli_cactus_ava",
-      "name": "MC graph: all-vs-all synteny (halSynteny)",
-      "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
+      "name": "MC graph: strains as rows (halSynteny)",
+      "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"],
       "adapter": {
         "type": "PIFAdapter",
-        "uri": "ecoli_cactus_ava.pif.gz",
+        "uri": "cactus/ecoli_cactus_ava.pif.gz",
         "csi": true,
-        "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
-      }
-    },
-    {
-      "type": "VariantTrack",
-      "trackId": "ecoli_cactus_variants",
-      "name": "MC graph: pangenome variants (vs K12)",
-      "assemblyNames": ["K12"],
-      "adapter": {
-        "type": "VcfTabixAdapter",
-        "uri": "ecoli_cactus.vcf.gz",
-        "csi": true
+        "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"]
       },
       "displays": [
         {
-          "type": "LinearVariantDisplay",
-          "variantLayout": "columns",
-          "displayId": "ecoli_cactus_variants-matrix",
-          "height": 250
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "ecoli_cactus_ava-MultiWaySyntenyDisplay",
+          "height": 440,
+          "laneGeneTracks": ["{assembly}_genes"],
+          "encoding": {
+            "color": {
+              "field": "jexl:substring(feature.name || '', 0, 3)",
+              "scale": {
+                "domain": ["cyn", "lac", "mhp"],
+                "range": ["#ff7f0e", "#d62728", "#1f77b4"],
+                "unknown": "#9a9a9a"
+              },
+              "legend": {
+                "title": "Gene name"
+              }
+            }
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": ["Same direction", "Opposite direction"]
+                }
+              }
+            }
+          }
         }
       ]
     },
     {
-      "type": "MafTrack",
-      "trackId": "ecoli_cactus_maf",
-      "name": "MC graph: whole-genome alignment (MAF, vs K12)",
+      "type": "VariantTrack",
+      "trackId": "ecoli_cactus_variants",
+      "name": "MC graph: variants of 50 bp and up (vs K12)",
       "assemblyNames": ["K12"],
       "adapter": {
-        "type": "MafTabixAdapter",
-        "samples": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
-        "uri": "ecoli_cactus.maf.bed.gz",
+        "type": "VcfTabixAdapter",
+        "uri": "cactus/ecoli_cactus.wave.vcf.gz",
         "csi": true
+      },
+      "displayDefaults": {
+        "rows": "haplotype",
+        "filter": ["jexl:alleleLength(feature)>=50"],
+        "records": {
+          "labels": {
+            "name": {
+              "show": false
+            }
+          }
+        }
       }
     },
     {
@@ -406,39 +438,45 @@
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "BigWigAdapter",
-        "uri": "ecoli_cactus_depth.bw"
+        "uri": "cactus/ecoli_cactus_depth.bw"
       }
     },
     {
       "type": "MultiQuantitativeTrack",
-      "trackId": "ecoli_cactus_pav",
-      "name": "MC graph: per-strain presence (odgi pav, vs K12)",
+      "trackId": "ecoli_depth_by_builder",
+      "name": "Strains aligned to K12, by builder (odgi depth)",
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "MultiWiggleAdapter",
         "subadapters": [
           {
             "type": "BigWigAdapter",
-            "name": "Sakai",
-            "uri": "ecoli_cactus_pav_Sakai.bw"
+            "name": "pggb",
+            "uri": "ecoli_pggb_depth.bw"
           },
           {
             "type": "BigWigAdapter",
-            "name": "CFT073",
-            "uri": "ecoli_cactus_pav_CFT073.bw"
-          },
-          {
-            "type": "BigWigAdapter",
-            "name": "NCTC86",
-            "uri": "ecoli_cactus_pav_NCTC86.bw"
-          },
-          {
-            "type": "BigWigAdapter",
-            "name": "IAI39",
-            "uri": "ecoli_cactus_pav_IAI39.bw"
+            "name": "Minigraph-Cactus",
+            "uri": "cactus/ecoli_cactus_depth.bw"
           }
         ]
+      },
+      "displayDefaults": {
+        "encoding": {
+          "y": {
+            "scale": {
+              "domainMin": 0,
+              "domainMax": 6
+            }
+          }
+        }
       }
+    },
+    {
+      "trackId": "ecoli_cactus_reads",
+      "name": "KTa004 reads mapped through the graph (vs K12)",
+      "uri": "ecoli_cactus_reads.bam",
+      "assemblyNames": ["K12"]
     },
     {
       "type": "GraphTrack",
@@ -447,15 +485,16 @@
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.K12",
+        "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.K12",
         "coarse": {
-          "uri": "ecoli_cactus.fold50",
+          "uri": "cactus/ecoli_cactus.fold50",
           "format": 2,
           "aboveBpPerPx": 5
         },
-        "assemblyNameToPanSN": { "K12": "K12#0" }
-      },
-      "description": "The Minigraph-Cactus graph itself, read from its walk file the same way the pggb graph track is: gfa-to-tabix --walks files every strain's route through the graph by its place on K12. It opens as a graph cut over whatever window is on screen, so the two builders' graphs can be compared over the same locus."
+        "assemblyNameToPanSN": {
+          "K12": "K12#0"
+        }
+      }
     }
   ],
   "plugins": [
