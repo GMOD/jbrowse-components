@@ -1,3 +1,8 @@
+import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
+
+import { geneTypeTest } from '../featureAdmission.ts'
+import { ownColorReader, tooltipReader } from './glyphColors.ts'
+
 import type { ArrowData, LineData, RectData } from '../packRenderArrays.ts'
 import type { DisplayConfig } from '../renderConfig.ts'
 import type {
@@ -14,19 +19,29 @@ import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
 // The worker resolves no theme color at all — a color that depends on the theme
 // ships as a class the main-thread encode fills in, which keeps a light/dark
 // toggle out of the RPC cache key.
-export interface RenderContext {
+export interface RenderSettings {
   config: DisplayConfig
   colorByFrame: boolean
   peptideDataMap?: Map<string, PeptideData>
   jexl: JexlInstance
-  // Reads `config.facetField`, built once per walk.
-  readGroupKey?: (feature: Feature) => unknown
-  // Reads `config.tooltip`, built once per walk (`tooltipReader`).
-  tooltipOf?: (feature: Feature) => string
-  // A box's own color, built once per walk (`ownColorReader`).
-  ownColorOf?: (feature: Feature) => string | undefined
-  isGeneType?: (type: string) => boolean
 }
+
+// The settings and the per-feature readers they call for, built once per walk.
+export function createRenderContext(settings: RenderSettings) {
+  const { config, jexl } = settings
+  return {
+    ...settings,
+    readGroupKey:
+      config.facetField === undefined
+        ? undefined
+        : fieldTextReader(config.facetField, jexl),
+    isGeneType: geneTypeTest(config),
+    tooltipOf: tooltipReader(config, jexl),
+    ownColorOf: ownColorReader(config.color, jexl),
+  }
+}
+
+export type RenderContext = ReturnType<typeof createRenderContext>
 
 export interface GlyphPlacement {
   baseTopPx: number

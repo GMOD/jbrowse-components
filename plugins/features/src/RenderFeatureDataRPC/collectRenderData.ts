@@ -1,14 +1,13 @@
-import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
-
 import { createColorKey } from './collect/colorKey.ts'
-import { ownColorReader, tooltipReader } from './collect/glyphColors.ts'
 import { processFeatureRecord } from './collect/glyphEmitters.ts'
-import { createCollector } from './collect/renderContext.ts'
-import { geneTypeTest } from './featureAdmission.ts'
+import {
+  createCollector,
+  createRenderContext,
+} from './collect/renderContext.ts'
 import { labelKindsOf } from './floatingLabels.ts'
 import { packRenderArrays, spanInWindow } from './packRenderArrays.ts'
 
-import type { RenderContext } from './collect/renderContext.ts'
+import type { RenderSettings } from './collect/renderContext.ts'
 import type { FeatureLayout } from './types.ts'
 
 // Walks the per-feature layout tree, emits draw primitives and hit/label
@@ -16,24 +15,17 @@ import type { FeatureLayout } from './types.ts'
 // arrays the renderers consume. Geometry stays in absolute genomic uint32:
 // packRenderArrays filters to [regionStart, regionEnd) without rebasing.
 export function collectRenderData(
-  args: RenderContext & {
+  args: RenderSettings & {
     layouts: FeatureLayout[]
     regionStart: number
     regionEnd: number
   },
 ) {
-  const { layouts, regionStart, regionEnd, config, jexl } = args
-  const collector = createCollector(createColorKey(config, jexl))
-  const ctx = {
-    ...args,
-    readGroupKey:
-      config.facetField === undefined
-        ? undefined
-        : fieldTextReader(config.facetField, jexl),
-    isGeneType: geneTypeTest(config),
-    tooltipOf: tooltipReader(config, jexl),
-    ownColorOf: ownColorReader(config.color, jexl),
-  }
+  const { layouts, regionStart, regionEnd, ...settings } = args
+  const collector = createCollector(
+    createColorKey(settings.config, settings.jexl),
+  )
+  const ctx = createRenderContext(settings)
 
   for (const layout of layouts) {
     processFeatureRecord(layout, ctx, collector)

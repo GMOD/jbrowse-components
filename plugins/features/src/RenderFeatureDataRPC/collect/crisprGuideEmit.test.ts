@@ -4,9 +4,8 @@ import { findGlyph } from '../glyphs/findGlyph.ts'
 import { mockDisplayConfig } from '../testUtils.ts'
 import { CRISPR_PAM_COLOR, CUT_SITE_COLOR } from './glyphColors.ts'
 import { processFeatureRecord } from './glyphEmitters.ts'
-import { createCollector } from './renderContext.ts'
+import { createCollector, createRenderContext } from './renderContext.ts'
 
-import type { RenderContext } from './renderContext.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 function mockFeature(
@@ -20,12 +19,12 @@ function mockFeature(
   } as unknown as Feature
 }
 
-function makeContext(): RenderContext {
-  return {
+function makeContext() {
+  return createRenderContext({
     config: mockDisplayConfig(),
     colorByFrame: false,
     jexl: createJexlInstance(),
-  }
+  })
 }
 
 // A plus-strand SpCas9 guide: protospacer 80..100, PAM 100..103, cut at 97.

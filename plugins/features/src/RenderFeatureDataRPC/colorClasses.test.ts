@@ -6,6 +6,7 @@ import createJexlInstance from '@jbrowse/core/util/jexl'
 import { resolveRegionColors } from '../LinearBasicDisplay/components/resolveRegionColors.ts'
 import { createTestEnvironment } from '../LinearBasicDisplay/testEnv.ts'
 import { boxColor } from './collect/glyphColors.ts'
+import { createRenderContext } from './collect/renderContext.ts'
 import {
   FIELD_LIGHT_TINT,
   FIELD_MID_TINT,
@@ -35,11 +36,14 @@ describe('the worker emits a class where it cannot resolve a color', () => {
       strand: 1,
       phase: 0,
     })
-    const { color, colorClass } = boxColor(cds, {
-      config: mockDisplayConfig(),
-      colorByFrame: true,
-      jexl,
-    })
+    const { color, colorClass } = boxColor(
+      cds,
+      createRenderContext({
+        config: mockDisplayConfig(),
+        colorByFrame: true,
+        jexl,
+      }),
+    )
     expect(color).toBeUndefined()
     expect(colorClass).toBe(cdsFrameClass(1))
   })
@@ -54,11 +58,14 @@ describe('the worker emits a class where it cannot resolve a color', () => {
       strand: 1,
       phase: 0,
     })
-    const { color, colorClass } = boxColor(cds, {
-      config: mockDisplayConfig({ color: 'red' }),
-      colorByFrame: false,
-      jexl,
-    })
+    const { color, colorClass } = boxColor(
+      cds,
+      createRenderContext({
+        config: mockDisplayConfig({ color: 'red' }),
+        colorByFrame: false,
+        jexl,
+      }),
+    )
     expect(color).toBe('red')
     expect(colorClass).toBe(LITERAL)
   })

@@ -27,7 +27,10 @@ import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 
 import { tooltipReader } from '../src/RenderFeatureDataRPC/collect/glyphColors.ts'
 import { processFeatureRecord } from '../src/RenderFeatureDataRPC/collect/glyphEmitters.ts'
-import { createCollector } from '../src/RenderFeatureDataRPC/collect/renderContext.ts'
+import {
+  createCollector,
+  createRenderContext,
+} from '../src/RenderFeatureDataRPC/collect/renderContext.ts'
 import {
   FEATURE_DESCRIPTION_FIELD,
   FEATURE_NAME_FIELD,
@@ -104,12 +107,11 @@ const features =
   boxes > 0
     ? Array.from({ length: boxes }, (_, i) => makeBox(i))
     : Array.from({ length: genes }, (_, i) => makeGene(i))
-const ctx = {
+const ctx = createRenderContext({
   config,
   colorByFrame: false,
   jexl,
-  tooltipOf: tooltipReader(config, jexl),
-}
+})
 const layouts: FeatureLayout[] = features.map(feature =>
   findGlyph(feature, config)({ feature, config, jexl }),
 )
@@ -120,11 +122,11 @@ const labelledConfig = {
     description: FEATURE_DESCRIPTION_FIELD,
   },
 }
-const labelledCtx = {
-  ...ctx,
+const labelledCtx = createRenderContext({
   config: labelledConfig,
-  tooltipOf: tooltipReader(labelledConfig, jexl),
-}
+  colorByFrame: false,
+  jexl,
+})
 const labelledLayouts: FeatureLayout[] = features.map(feature =>
   findGlyph(feature, labelledConfig)({ feature, config: labelledConfig, jexl }),
 )

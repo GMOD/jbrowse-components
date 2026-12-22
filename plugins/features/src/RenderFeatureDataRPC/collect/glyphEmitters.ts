@@ -32,7 +32,6 @@ import {
   CRISPR_PAM_COLOR,
   CUT_SITE_COLOR,
   boxColor,
-  featureTooltip,
   isRetrotransposonBody,
   matureProteinColor,
   repeatSubpartColor,
@@ -782,7 +781,7 @@ export function processFeatureRecord(
     kind: 'feature',
     featureId: feature.id(),
     type: feature.get('type'),
-    gene: !!ctx.isGeneType?.(featureType(feature)),
+    gene: ctx.isGeneType(featureType(feature)),
     startBp: featureStart,
     endBp: featureEnd,
     wholeSpan:
@@ -792,7 +791,7 @@ export function processFeatureRecord(
     topPx: 0,
     bottomPx: layout.height,
     featureHeightPx: layout.height,
-    tooltip: featureTooltip(feature, ctx),
+    tooltip: ctx.tooltipOf(feature),
     name,
     description:
       ctx.config.tooltip === DEFAULT_TOOLTIP ? description : undefined,

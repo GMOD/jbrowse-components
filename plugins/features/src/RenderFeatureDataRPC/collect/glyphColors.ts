@@ -13,7 +13,7 @@ import { LITERAL, STROKE, cdsFrameClass } from '../colorClasses.ts'
 import { readConfigValueSafe } from '../renderConfig.ts'
 import { isCDS, isUTR } from '../util.ts'
 
-import type { WorkerColor } from '../renderConfig.ts'
+import type { DisplayConfig, WorkerColor } from '../renderConfig.ts'
 import type { ColorKey } from './colorKey.ts'
 import type { RenderContext } from './renderContext.ts'
 import type { Feature } from '@jbrowse/core/util'
@@ -158,7 +158,7 @@ export function boxColor(
   const raw = slot === 'color' ? config.color.value : config.utrColor
   const fill =
     raw === undefined
-      ? ((ctx.ownColorOf ?? ownColorReader(config.color, jexl))(feature) ??
+      ? (ctx.ownColorOf(feature) ??
         glyphDefault ??
         BOX_COLOR_SLOTS[isUtrBox ? 'utrColor' : 'color'])
       : readConfigValueSafe<string>(
@@ -229,13 +229,6 @@ export function packColor({
  * full feature is here, through the reader the mark display's `tooltip` lane
  * shares. Resolved once per walk.
  */
-export function tooltipReader(
-  config: RenderContext['config'],
-  jexl: RenderContext['jexl'],
-) {
+export function tooltipReader(config: DisplayConfig, jexl: JexlInstance) {
   return tooltipTextReader(config.tooltip, jexl)
-}
-
-export function featureTooltip(feature: Feature, ctx: RenderContext) {
-  return (ctx.tooltipOf ?? tooltipReader(ctx.config, ctx.jexl))(feature)
 }

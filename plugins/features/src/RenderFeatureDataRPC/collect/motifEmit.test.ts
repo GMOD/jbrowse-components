@@ -4,9 +4,8 @@ import { findGlyph } from '../glyphs/findGlyph.ts'
 import { mockDisplayConfig } from '../testUtils.ts'
 import { CUT_SITE_COLOR } from './glyphColors.ts'
 import { processFeatureRecord } from './glyphEmitters.ts'
-import { createCollector } from './renderContext.ts'
+import { createCollector, createRenderContext } from './renderContext.ts'
 
-import type { RenderContext } from './renderContext.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 function mockFeature(data: Record<string, unknown>): Feature {
@@ -17,12 +16,12 @@ function mockFeature(data: Record<string, unknown>): Feature {
   } as unknown as Feature
 }
 
-function makeContext(): RenderContext {
-  return {
+function makeContext() {
+  return createRenderContext({
     config: mockDisplayConfig(),
     colorByFrame: false,
     jexl: createJexlInstance(),
-  }
+  })
 }
 
 function emit(feature: Feature) {

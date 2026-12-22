@@ -4,6 +4,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import createJexlInstance from '@jbrowse/core/util/jexl'
 
 import { boxColor } from '../RenderFeatureDataRPC/collect/glyphColors.ts'
+import { createRenderContext } from '../RenderFeatureDataRPC/collect/renderContext.ts'
 import { mockDisplayConfig } from '../RenderFeatureDataRPC/testUtils.ts'
 import { createTestEnvironment } from './testEnv.ts'
 
@@ -26,7 +27,10 @@ function painted(display: TestDisplay) {
   const config = mockDisplayConfig({
     color: display.rpcProps().displayConfig.color,
   })
-  return boxColor(tinted, { config, colorByFrame: false, jexl }).color
+  return boxColor(
+    tinted,
+    createRenderContext({ config, colorByFrame: false, jexl }),
+  ).color
 }
 
 function identityDisplay(color: Record<string, unknown>, parkedField?: string) {

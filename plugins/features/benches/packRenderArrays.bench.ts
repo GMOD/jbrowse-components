@@ -29,7 +29,10 @@ import { encodeFeatures } from '@jbrowse/core/util/markEncoding'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 
 import { processFeatureRecord } from '../src/RenderFeatureDataRPC/collect/glyphEmitters.ts'
-import { createCollector } from '../src/RenderFeatureDataRPC/collect/renderContext.ts'
+import {
+  createCollector,
+  createRenderContext,
+} from '../src/RenderFeatureDataRPC/collect/renderContext.ts'
 import { findGlyph } from '../src/RenderFeatureDataRPC/glyphs/findGlyph.ts'
 import { packRenderArrays } from '../src/RenderFeatureDataRPC/packRenderArrays.ts'
 import { mockDisplayConfig } from '../src/RenderFeatureDataRPC/testUtils.ts'
@@ -86,7 +89,7 @@ function makeGene(i: number) {
 const features = Array.from({ length: genes }, (_, i) => makeGene(i))
 const regionStart = 0
 const regionEnd = genes * GENE_BP
-const ctx = { config, colorByFrame: false, jexl }
+const ctx = createRenderContext({ config, colorByFrame: false, jexl })
 
 function layoutAll() {
   const out: FeatureLayout[] = []
