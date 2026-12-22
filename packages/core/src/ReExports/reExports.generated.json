@@ -968,6 +968,7 @@
         "setConf",
         "shorthandTargets",
         "shorthandTargetsOf",
+        "siblingUri",
         "slotChoices",
         "slotValueRefusal",
         "staleKeyedMembers",

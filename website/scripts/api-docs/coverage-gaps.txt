@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1225)
+# model members with no description (1222)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -295,8 +295,6 @@ CircularView.maxBpPerPx
 CircularView.minBpPerPx
 CircularView.openExportDialog
 CircularView.openReorderChromosomesDialog
-CircularView.panX
-CircularView.panY
 CircularView.radiusPx
 CircularView.resizeHeight
 CircularView.rotate
@@ -783,7 +781,6 @@ LinearMafDisplay.svgSidebar
 LinearMafDisplay.trackMenuItems
 LinearMafDisplay.yField
 LinearManhattanDisplay.contextMenuItems
-LinearManhattanDisplay.hasLdData
 LinearManhattanDisplay.setIndexSnp
 LinearManhattanDisplay.trackMenuItems
 LinearMarkDisplay.contextMenuItems
@@ -1396,9 +1393,8 @@ plugins/wiggle/src/shared/wiggleRowHookViews.ts sharesPanel
 # config slots whose type prints as their source (0)
 # fix: write the slot as { type, ... }, or teach describeValue in slotSource.ts the MST type it holds
 
-# model members and #api exports whose type prints as MST internals or collapses to nothing (18)
+# model members and #api exports whose type prints as MST internals or collapses to nothing (17)
 # fix: tag the model it names #stateModel (#internal keeps it off the site), or write the type it should read as
-Assembly.configuration
 BaseDisplay.DisplayBlurb
 BaseDisplay.RenderingComponent
 BaseDisplay.renderingProps

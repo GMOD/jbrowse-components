@@ -16,7 +16,7 @@ names. Built by the AssemblyManager, one for each assembly config node.
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="property-configuration">**configuration**</span><br><code><a href="../../config/baseassembly">BaseAssemblyConfigModel</a></code> | The config node this assembly reads its settings from |
+| <span id="property-configuration">**configuration**</span><br><code><a href="../../config/baseassembly">BaseAssemblyConfig</a></code> | The config node this assembly reads its settings from |
 
 ## Volatiles
 
@@ -52,7 +52,7 @@ names. Built by the AssemblyManager, one for each assembly config node.
 | <span id="getter-cytobandsbyrefname">**cytobandsByRefName**</span><br><code>Map&lt;string, Cytoband[]&gt;</code> | the loaded cytobands grouped by canonical refName, as plain records |
 | <span id="getter-initialized">**initialized**</span><br><code>boolean</code> |  |
 | <span id="getter-allrefnames">**allRefNames**</span><br><code>string[] &#124; undefined</code> | note: lowerCaseRefNameAliases not included here: this allows the list of refnames to be just the "normal casing", but things like getCanonicalRefName can resolve a lower-case name if needed |
-| <span id="getter-namesbycanonicalrefname">**namesByCanonicalRefName**</span><br><code>Map&lt;string, string[]&gt; &#124; undefined</code> | canonical refName -> every name this assembly has for that sequence, canonical first. The inverse of `refNameAliases`, memoized here because the readers that want it want the whole table (the About dialog's alias listing) rather than one row. Undefined until the aliases load. |
+| <span id="getter-namesbycanonicalrefname">**namesByCanonicalRefName**</span><br><code>Map&lt;string, string[]&gt; &#124; undefined</code> | canonical refName -> every name this assembly has for that sequence, canonical first. The inverse of `refNameAliases`, memoized here because the readers that want it want the whole table (the About dialog's alias listing) rather than one row, and kept alive for a fetch reading it outside any reaction. Undefined until the aliases load. |
 | <span id="getter-rpcmanager">**rpcManager**</span><br><code>RpcManager</code> |  |
 | <span id="getter-refnames">**refNames**</span><br><code>string[] &#124; undefined</code> |  |
 | <span id="getter-wholegenomeregions">**wholeGenomeRegions**</span><br><code>BasicRegion[]</code> | what a view of the whole genome shows, in assembly order: the assembled molecules (chromosomes, linkage groups, plasmids, organelle genomes, segments) where the alias source states each sequence's role and they hold most of the bases, leaving out unplaced, unlocalized, alt and patch scaffolds; else every region, as for a scaffold-level assembly whose only assembled molecules are its mitochondrion or plasmids. Empty before the regions load. |

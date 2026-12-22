@@ -1218,7 +1218,7 @@ jb2export circular https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz https://jbr
   --width 800 --out circular_chords.png
 ```
 
-![SKBR3 structural variants on hg19 as a circular view, each chord joining one variant's two breakpoints](https://jbrowse.org/jb2-figures/jbrowse-img/circular_chords.4b6802c705d7.png)
+![SKBR3 structural variants on hg19 as a circular view, each chord joining one variant's two breakpoints](https://jbrowse.org/jb2-figures/jbrowse-img/circular_chords.03b9f5b1bb3f.png)
 
 Run `jb2export circular --help` for the full list of options.
 
@@ -1237,7 +1237,7 @@ jb2export --config https://jbrowse.org/demos/circular_synteny/config.json \
   --out circular_synteny.png
 ```
 
-![Human chromosomes 1, 2 and X against their mouse counterparts on one circle, liftOver ribbons inside a gene density ring for both genomes](https://jbrowse.org/jb2-figures/jbrowse-img/circular_synteny.e86a3bc0e1b2.png)
+![Human chromosomes 1, 2 and X against their mouse counterparts on one circle, liftOver ribbons inside a gene density ring for both genomes](https://jbrowse.org/jb2-figures/jbrowse-img/circular_synteny.ed7af5b6c134.png)
 
 ## Configs and sessions
 

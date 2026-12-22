@@ -30697,6 +30697,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "autoFit": {
           "type": "boolean"
         },
+        "panX": {
+          "type": "number"
+        },
+        "panY": {
+          "type": "number"
+        },
         "tracks": {
           "type": "array",
           "description": "Tracks to open, each by id or as an object of inline display settings.",
@@ -32356,6 +32362,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "RpcOptions": {
       "title": "RpcOptions",
       "type": "object",
+      "x-closed": true,
       "properties": {
         "drivers": {
           "deprecated": true,
