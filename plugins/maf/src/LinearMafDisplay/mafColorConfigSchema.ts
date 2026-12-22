@@ -12,10 +12,7 @@ import {
 } from '@jbrowse/display-kit/colorConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 
-import {
-  REF_NAME_RANK_PALETTE,
-  REF_NAME_RANK_LABELS,
-} from './components/refNameRanks.ts'
+import { REF_NAME_RANK_PALETTE } from './components/refNameRanks.ts'
 import { MAF_COLOR_FIELDS } from './rowPlan.ts'
 
 import type { MafColorField } from './rowPlan.ts'
@@ -35,7 +32,6 @@ export const MAF_FIELD_PRESETS = {
       type: 'ordinal',
       domain: REF_NAME_RANK_PALETTE.map((_, rank) => String(rank)),
       range: REF_NAME_RANK_PALETTE,
-      names: REF_NAME_RANK_LABELS,
     },
     legend: { title: 'Source sequence' },
   },

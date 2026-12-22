@@ -233,6 +233,52 @@ describe('LinearMafDisplay alignment fetch count', () => {
     expect(rows()).toEqual(['hg38', 'galGal6'])
   })
 
+  it('takes no species from a summary reply read before an adapter edit', async () => {
+    const { createDisplay, mockRpcCall } = createMafTestEnvironment({
+      summaryAdapter: { type: 'BigBedAdapter' },
+    })
+    const replies: ((names: string[]) => void)[] = []
+    mockRpcCall.mockImplementation(
+      () =>
+        new Promise(resolve => {
+          replies.push(names => {
+            resolve({
+              samples: names.map(name => ({ name, label: name })),
+              treeNewick: undefined,
+              samplesCanonical: false,
+              records: [],
+            })
+          })
+        }),
+    )
+    const { display, view } = createDisplay()
+    view.zoomTo(100)
+    await jest.advanceTimersByTimeAsync(1000)
+    expect(display.coarseTierActive).toBe(true)
+    const issued = replies.length
+    expect(issued).toBeGreaterThan(0)
+
+    display.parentTrack.configuration.adapter.setSlot('framesAdapter', {
+      type: 'BigBedAdapter',
+    })
+    for (const reply of replies) {
+      reply(['hg38', 'OLD'])
+    }
+    await jest.advanceTimersByTimeAsync(10)
+    expect(replies).toHaveLength(issued)
+    expect(display.coarseTierRead).toBeDefined()
+
+    await jest.advanceTimersByTimeAsync(1000)
+    for (const reply of replies.slice(issued)) {
+      reply(['hg38', 'NEW'])
+    }
+    await jest.advanceTimersByTimeAsync(1000)
+    expect(display.drawnRows.map((s: { name: string }) => s.name)).toEqual([
+      'hg38',
+      'NEW',
+    ])
+  })
+
   // The focus, `rows.kept`, is a fetch argument, but as a SET: the worker turns it into
   // `new Set(...)` and places nothing by it, so order is unobservable to the
   // fetch. The cache key is a JSON string though, so an unsorted array put the

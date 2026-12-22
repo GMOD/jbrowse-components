@@ -26,26 +26,24 @@ export const REF_NAME_RANK_PALETTE = [
   'hsl(150, 45%, 42%)', // rank 4+ — green
 ]
 
-// Legend labels paired with the palette (index = rank); tail ranks reuse the
-// last "other" label, matching the clamped color.
-export const REF_NAME_RANK_LABELS = [
-  'Main sequence',
-  '2nd source',
-  '3rd source',
-  '4th source',
-  'Other source',
-]
+const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' })
+const ORDINAL_SUFFIXES: Partial<Record<Intl.LDMLPluralRule, string>> = {
+  one: 'st',
+  two: 'nd',
+  few: 'rd',
+}
 
-export function refNameRankLabel(rank: number): string {
-  return REF_NAME_RANK_LABELS[Math.min(rank, REF_NAME_RANK_LABELS.length - 1)]!
+function ordinal(n: number) {
+  return `${n}${ORDINAL_SUFFIXES[ordinalRules.select(n)] ?? 'th'}`
 }
 
 /**
  * The color key for the `refNameRank` fill: one row per rank present
- * in view, capped at the palette's last entry, where color and label both
- * saturate ("Other source"). A lone "Main sequence" entry means nothing in
- * view is rearranged. A rank `encoding.color.scale.names` names takes that
- * name, and a written `scale.range` its colors.
+ * in view, capped at the last color, which is "Other source" where it paints
+ * several ranks, or "Any source" where it is the only one. A lone "Main
+ * sequence" entry means nothing in view is rearranged. A rank
+ * `encoding.color.scale.names` names takes that name, and a written
+ * `scale.range` its colors.
  */
 export function refNameRankLegendItems(
   maxRank: number,
@@ -60,9 +58,17 @@ export function refNameRankLegendItems(
   } = {},
 ): LegendItem[] {
   const keyed = keyNames(domain, names)
-  const shown = Math.min(maxRank, range.length - 1) + 1
-  return Array.from({ length: shown }, (_, rank) => ({
-    label: keyed.get(String(rank)) ?? refNameRankLabel(rank),
+  const last = range.length - 1
+  const label = (rank: number) =>
+    rank === last && maxRank > last
+      ? rank === 0
+        ? 'Any source'
+        : 'Other source'
+      : rank === 0
+        ? 'Main sequence'
+        : `${ordinal(rank + 1)} source`
+  return Array.from({ length: Math.min(maxRank, last) + 1 }, (_, rank) => ({
+    label: keyed.get(String(rank)) ?? label(rank),
     color: range[rank]!,
   }))
 }

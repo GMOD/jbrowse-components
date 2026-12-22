@@ -1,4 +1,4 @@
-import { perRowRefNameRanks, refNameRankLabel } from './refNameRanks.ts'
+import { perRowRefNameRanks } from './refNameRanks.ts'
 
 import type { MafRegionData } from '../../LinearMafRenderer/mafRenderingBackendTypes.ts'
 
@@ -23,15 +23,6 @@ function region(
     })),
   } as unknown as MafRegionData
 }
-
-describe('refNameRankLabel', () => {
-  test('rank 0 is the main chromosome', () => {
-    expect(refNameRankLabel(0)).toBe('Main sequence')
-  })
-  test('deep ranks clamp to the last label', () => {
-    expect(refNameRankLabel(99)).toBe('Other source')
-  })
-})
 
 describe('perRowRefNameRanks', () => {
   test('a row on a single chromosome ranks it 0 (maxRank 0)', () => {

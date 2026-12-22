@@ -41,13 +41,6 @@ describe('the color encoding is the field through its preset', () => {
         field: 'refNameRank',
         scale: 'ordinal',
         domain: ['0', '1', '2', '3', '4'],
-        names: [
-          'Main sequence',
-          '2nd source',
-          '3rd source',
-          '4th source',
-          'Other source',
-        ],
       },
     ],
   ])('%s', (field, encoding) => {

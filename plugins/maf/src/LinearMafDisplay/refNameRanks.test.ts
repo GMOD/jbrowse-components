@@ -35,6 +35,83 @@ function loadTwoRefNameBlocks(display: LinearMafDisplayModel) {
   )
 }
 
+describe('the source-sequence key', () => {
+  function keyLabels(ranks: number, scale: Record<string, unknown>) {
+    const { display } = createMafTestEnvironment({
+      displayConfig: {
+        encoding: { color: { field: 'refNameRank', scale } },
+      },
+    }).createDisplay()
+    display.setSamples({
+      samples: [{ name: 'sp1', label: 'sp1' }],
+      treeNewick: undefined,
+      samplesCanonical: true,
+    })
+    stageDetailRegion(
+      display,
+      0,
+      testWireRegionData(
+        Array.from({ length: ranks }, (_, i) => ({
+          startBp: 100 * i,
+          refSeq: 'A'.repeat(50 - i),
+          rows: [
+            {
+              sampleId: 'sp1',
+              seq: 'A'.repeat(50 - i),
+              srcRefName: `chr${i}`,
+            },
+          ],
+        })),
+        { coverage: emptyMafCoverage(0), refSampleId: undefined },
+      ),
+    )
+    const [key] = display.colorScales
+    return key?.kind === 'categorical' ? key.entries.map(e => e.label) : []
+  }
+  const colors = ['red', 'orange', 'gold', 'green', 'blue', 'navy', 'purple']
+
+  it('names the last color for every rank it paints', () => {
+    expect(keyLabels(4, { range: colors.slice(0, 2) })).toEqual([
+      'Main sequence',
+      'Other source',
+    ])
+    expect(keyLabels(6, {})).toEqual([
+      'Main sequence',
+      '2nd source',
+      '3rd source',
+      '4th source',
+      'Other source',
+    ])
+  })
+
+  it('numbers each rank that has a color of its own', () => {
+    expect(keyLabels(2, { range: colors.slice(0, 2) })).toEqual([
+      'Main sequence',
+      '2nd source',
+    ])
+    expect(keyLabels(7, { range: colors })).toEqual([
+      'Main sequence',
+      '2nd source',
+      '3rd source',
+      '4th source',
+      '5th source',
+      '6th source',
+      '7th source',
+    ])
+  })
+
+  it('names a lone color for every source it paints', () => {
+    expect(keyLabels(3, { range: ['grey'] })).toEqual(['Any source'])
+    expect(keyLabels(1, { range: ['grey'] })).toEqual(['Main sequence'])
+  })
+
+  it('takes scale.names over either', () => {
+    expect(
+      keyLabels(4, { range: colors.slice(0, 2), names: ['Home', 'Away'] }),
+    ).toEqual(['Home', 'Away'])
+  })
+})
+
 describe('refNameRanks', () => {
   it('ranks a row by aligned bp, longest first', () => {
     const { display } = createMafTestEnvironment().createDisplay()
