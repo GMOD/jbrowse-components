@@ -105,9 +105,12 @@ range=$(git diff --name-only ORIG_HEAD HEAD 2>/dev/null || true)
 if [ -n "$range" ]; then
   # The sources these gates read. A land that is purely CI config matches
   # nothing and skips.
-  printf '%s' "$range" | grep -Eq \
-    '^(website/|products/|plugins/|packages/|example-plugins/|embedded_demos/|config/|types/|test_data/|agent-docs/|scripts/|global\.d\.ts|eslint\.config\.mjs|\.oxlintrc\.json|figures\.lock|package\.json|pnpm-lock\.yaml|tsconfig[^/]*\.json)' ||
-    exit 0
+  # A heredoc, not a pipe: grep -q exits at the first match, and printf then
+  # reports a broken pipe on a long list.
+  grep -Eq \
+    '^(website/|products/|plugins/|packages/|example-plugins/|embedded_demos/|config/|types/|test_data/|agent-docs/|scripts/|global\.d\.ts|eslint\.config\.mjs|\.oxlintrc\.json|figures\.lock|package\.json|pnpm-lock\.yaml|tsconfig[^/]*\.json)' <<EOF || exit 0
+$range
+EOF
 fi
 
 common=$(git rev-parse --git-common-dir)
