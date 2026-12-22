@@ -3,14 +3,20 @@ import { lazy } from 'react'
 import { BaseViewModel } from '@jbrowse/core/pluggableElementTypes/models'
 import { exportViewSvg } from '@jbrowse/core/svg/exportViewSvg'
 import { makeShowSubMenu } from '@jbrowse/core/ui/showSubMenu'
-import { avg, getDialogHost, getSession, notEmpty } from '@jbrowse/core/util'
+import {
+  avg,
+  getDialogHost,
+  getSession,
+  notEmpty,
+  scheduleDetachedDestroy,
+} from '@jbrowse/core/util'
 import { installClearHoverOnSurfaceMove } from '@jbrowse/core/util/installClearHoverOnSurfaceMove'
 import { viewLoading } from '@jbrowse/core/util/viewStatus'
 import {
   pendingLaunch,
   withLaunchInput,
 } from '@jbrowse/core/util/withLaunchInput'
-import { addDisposer, cast, types } from '@jbrowse/mobx-state-tree'
+import { addDisposer, cast, detach, types } from '@jbrowse/mobx-state-tree'
 import {
   exportLaidOut,
   installLinkedViewSync,
@@ -24,6 +30,7 @@ import {
   storedSearchBoxPrefs,
 } from '@jbrowse/plugin-linear-genome-view'
 import CropFreeIcon from '@mui/icons-material/CropFree'
+import FolderOpenIcon from '@mui/icons-material/FolderOpen'
 import PhotoCamera from '@mui/icons-material/PhotoCamera'
 import { autorun } from 'mobx'
 
@@ -74,6 +81,9 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 
 // lazies
 const ExportSvgDialog = lazy(() => import('./components/ExportSvgDialog.tsx'))
+const ReturnToImportFormDialog = lazy(
+  () => import('@jbrowse/core/ui/ReturnToImportFormDialog'),
+)
 
 /**
  * #stateModel BreakpointSplitView
@@ -284,6 +294,14 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        */
       get showImportForm() {
         return !this.hasSomethingToShow || !!this.error
+      },
+
+      /**
+       * #getter
+       * the assemblies the rows show, once each
+       */
+      get assemblyNames() {
+        return [...new Set(self.views.flatMap(v => v.assemblyNames))]
       },
 
       /**
@@ -761,6 +779,20 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           })),
         )
       },
+
+      /**
+       * #action
+       * Back to the import form. Each row is detached, then destroyed on a later
+       * task, so a display still mounted over it never reads a dead node
+       * (ADR-069).
+       */
+      clearView() {
+        for (const row of [...self.views]) {
+          detach(row)
+          scheduleDetachedDestroy(row)
+        }
+        self.launch = undefined
+      },
     }))
     .actions(self => ({
       afterAttach() {
@@ -812,6 +844,9 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        * #method
        */
       menuItems(): MenuItem[] {
+        if (self.showImportForm) {
+          return []
+        }
         return [
           // named the way the synteny view's rows are named — the assembly,
           // numbered only where one repeats. Both views stack the same rows and
@@ -824,13 +859,13 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           ...(self.views.length > 1
             ? [
                 {
-                  label: 'Reverse view order',
+                  label: 'Reverse row order',
                   onClick: () => {
                     self.reverseViewOrder()
                   },
                 },
                 {
-                  label: 'Square view',
+                  label: 'Square view - same bp per pixel',
                   icon: CropFreeIcon,
                   onClick: () => {
                     if (self.initialized) {
@@ -894,6 +929,16 @@ export default function stateModelFactory(pluginManager: PluginManager) {
                       ),
                   },
                 },
+              ])
+            },
+          },
+          {
+            label: 'Return to import form',
+            icon: FolderOpenIcon,
+            onClick: () => {
+              getDialogHost(self).queueDialog(handleClose => [
+                ReturnToImportFormDialog,
+                { model: self, handleClose },
               ])
             },
           },

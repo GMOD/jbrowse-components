@@ -256,6 +256,7 @@ test('the header menu offers Add assembly row only once there is a row', async (
   openViews.push({ session, view: empty })
 
   expect(empty.showImportForm).toBe(true)
+  expect(empty.menuItems()).toEqual([])
   expect(menuLabels(empty)).not.toContain('Add assembly row...')
 
   const { view } = await openStack(2)

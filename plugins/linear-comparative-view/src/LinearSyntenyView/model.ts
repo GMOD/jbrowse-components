@@ -1453,12 +1453,14 @@ export default function stateModelFactory(pluginManager: PluginManager) {
          * then what acts on the view as a whole.
          */
         menuItems(): MenuItem[] {
-          return [
-            ...syntenyTracksMenuItems(self),
-            exportSvgMenuItem,
-            ...circularMenuItems(),
-            returnToImportFormMenuItem,
-          ]
+          return self.showImportForm
+            ? []
+            : [
+                ...syntenyTracksMenuItems(self),
+                exportSvgMenuItem,
+                ...circularMenuItems(),
+                returnToImportFormMenuItem,
+              ]
         },
         /**
          * #method

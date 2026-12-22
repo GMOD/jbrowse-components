@@ -1,8 +1,11 @@
+import CascadingMenuButton from '@jbrowse/core/ui/CascadingMenuButton'
 import ControlRow from '@jbrowse/core/ui/ControlRow'
+import { TrackSelector as TrackSelectorIcon } from '@jbrowse/core/ui/Icons'
 import ScrollZoomToggle from '@jbrowse/core/ui/ScrollZoomToggle'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import {
   HeaderSearchBoxRow,
+  rowLabels,
   useSearchBoxPrefs,
 } from '@jbrowse/plugin-linear-genome-view'
 import LinkIcon from '@mui/icons-material/Link'
@@ -38,6 +41,19 @@ const Header = observer(function Header({
   return (
     <ControlRow className={classes.header}>
       <div className={classes.buttons}>
+        <CascadingMenuButton
+          tooltip="Open track selectors"
+          menuItems={() =>
+            rowLabels(views).map((label, idx) => ({
+              label,
+              onClick: () => {
+                views[idx]!.activateTrackSelector()
+              },
+            }))
+          }
+        >
+          <TrackSelectorIcon />
+        </CascadingMenuButton>
         <ScrollZoomToggle model={model} iconOnly />
         <Tooltip title="Link views (sync scroll/zoom across views)">
           <ToggleButton
