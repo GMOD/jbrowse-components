@@ -12,8 +12,9 @@ rows, as alignments' `pileup.bases`: `show` turns it on and
 `encoding.color` names what it paints. `base` paints every base in its
 color with its letter. `codon` paints each codon by its amino-acid change
 against the reference, with the amino acid's letter, from the reading
-frames of the MAF adapter's `framesAdapter`, at base level. The mismatches
-do not draw while the layer does.
+frames of the MAF adapter's `framesAdapter`, at base level. Every species is
+read with the reference contig's genetic code, the assembly's
+`geneticCodes`. The mismatches do not draw while the layer does.
 
 ## Example usage
 

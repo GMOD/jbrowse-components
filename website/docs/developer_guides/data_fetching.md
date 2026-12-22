@@ -182,12 +182,13 @@ for (const { displayedRegionIndex, result } of results) {
       displayedRegionIndex,
       result,
       frames: frames.byIndex.get(displayedRegionIndex),
+      framesProblem: frames.problem,
     })
   }
 }
 return refused
   ? { regionTooLarge: true as const, bytes, partial }
-  : { results: kept, bytes, partial, framesRefused: frames.refused }
+  : { results: kept, bytes, partial }
 ```
 
 `ctx.isStale()` returns `true` if the user panned/zoomed or settings changed
