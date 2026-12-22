@@ -185,8 +185,10 @@ interface QueryBlockSpan {
   boundEntry: ByteRange | undefined
   /** compressed byte offset of the bgzf block the read starts in */
   startBlock: number
-  /** compressed byte offset the read is bounded at (== startBlock for a
-   * single-block read; `readLength` adds the one-block cushion) */
+  /**
+   * compressed byte offset of the bounding entry's bgzf block, or with `toEnd`
+   * of the chromosome's last entry's (`readLength` adds the one-block cushion)
+   */
   endBlock: number
   /**
    * Compressed bytes a read of this span actually pulls, cushion included —
@@ -195,16 +197,16 @@ interface QueryBlockSpan {
    *
    * The cushion is not slack to be dropped from the estimate: the bounding
    * entry names the bgzf block the next bracket *starts* in, so the block
-   * itself still has to be read whole, and `endBlock === startBlock` (a query
-   * inside one bracket, or one running past a chromosome's last sparse entry)
-   * makes the span zero-width while the read is a full block. Reporting the
-   * span alone told the gate a real 64KB download was free.
+   * itself still has to be read whole, and a query inside one bracket makes the
+   * span zero-width while the read is a full block. Reporting the span alone
+   * told the gate a real 64KB download was free.
    *
-   * With `toEnd`, only the first step of a read that runs to the end of the
-   * file, whose length nothing knows without asking the server.
+   * With `toEnd`, the first step of a read that runs to the end of the file,
+   * reaching one block past the last entry. The data after that is not counted:
+   * nothing knows its length without asking the server.
    */
   readLength: number
-  /** past the last chromosome's last sparse entry: the read runs to EOF */
+  /** no entry bounds the read, so it runs to the end of the file */
   toEnd: boolean
 }
 
@@ -240,25 +242,25 @@ export function queryBlockSpan(
   queryStart: number,
   queryEnd: number,
 ): QueryBlockSpan | undefined {
-  const records = index.get(refName)
-  const selected = records?.length
-    ? selectIndexEntries(records, queryStart, queryEnd)
-    : undefined
-  const firstEntry = selected?.firstEntry
-  let span: QueryBlockSpan | undefined
-  if (selected !== undefined && firstEntry !== undefined) {
-    const boundEntry =
-      selected.nextEntry ?? nextRefNameFirstEntry(index, refName)
-    const startBlock = firstEntry.virtualOffset.blockPosition
-    const endBlock = boundEntry?.virtualOffset.blockPosition ?? startBlock
-    span = {
-      firstEntry,
-      boundEntry,
-      startBlock,
-      endBlock,
-      readLength: Math.max(endBlock, startBlock) + MIN_BLOCK_SIZE - startBlock,
-      toEnd: boundEntry === undefined,
-    }
+  const records = index.get(refName) ?? []
+  const lastEntry = records.at(-1)
+  const { firstEntry, nextEntry } = selectIndexEntries(
+    records,
+    queryStart,
+    queryEnd,
+  )
+  if (!firstEntry || !lastEntry) {
+    return undefined
   }
-  return span
+  const boundEntry = nextEntry ?? nextRefNameFirstEntry(index, refName)
+  const startBlock = firstEntry.virtualOffset.blockPosition
+  const endBlock = (boundEntry ?? lastEntry).virtualOffset.blockPosition
+  return {
+    firstEntry,
+    boundEntry,
+    startBlock,
+    endBlock,
+    readLength: Math.max(endBlock, startBlock) + MIN_BLOCK_SIZE - startBlock,
+    toEnd: boundEntry === undefined,
+  }
 }

@@ -346,7 +346,7 @@ describe('queryBlockSpan', () => {
     const span = queryBlockSpan(index, 'chr1', 50, 99999)!
     expect(span.boundEntry).toBeUndefined()
     expect(span.toEnd).toBe(true)
-    expect(span.readLength).toBe(65536)
+    expect(span.readLength).toBe(1000 + 65536)
   })
 
   test('an earlier chromosome bounds its tail at the next one', () => {

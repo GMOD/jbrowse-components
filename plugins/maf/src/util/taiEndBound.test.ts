@@ -1,9 +1,11 @@
+import { statSync } from 'node:fs'
+
 import BgzipMafAdapter from '../BgzipMafAdapter/BgzipMafAdapter.ts'
 import bgzipMafConfigSchema from '../BgzipMafAdapter/configSchema.ts'
 import BgzipTaffyAdapter from '../BgzipTaffyAdapter/BgzipTaffyAdapter.ts'
 import bgzipTaffyConfigSchema from '../BgzipTaffyAdapter/configSchema.ts'
 import { queryBlockSpan } from './taiIndex.ts'
-import { readTaiIndex } from './taiSlice.ts'
+import { readTaiIndex, taiRegionByteSize } from './taiSlice.ts'
 import { queriesDifferingFromWholeChromosome } from './taiWholeChromosome.fixture.ts'
 
 import type { MafAdapterBase } from './MafAdapterBase.ts'
@@ -128,5 +130,17 @@ describe('the read is bounded at the first entry at or past the query end', () =
     const span = queryBlockSpan(index, 'chrI', last.start + 1, last.start + 10)!
     expect(span.boundEntry).toBeUndefined()
     expect(span.toEnd).toBe(true)
+  })
+
+  test('the whole of chrI is estimated at no less than its read', async () => {
+    const tai = await readTaiIndex(local('celegans/chrI.taf.gz.tai'))
+    const { startBlock, toEnd } = queryBlockSpan(tai.index, 'chrI', 0, 2e7)!
+    const { size } = statSync(local('celegans/chrI.taf.gz').localPath)
+    expect(toEnd).toBe(true)
+    expect(
+      taiRegionByteSize(tai, [
+        { assemblyName: 'ce10', refName: 'chrI', start: 0, end: 2e7 },
+      ]),
+    ).toBeGreaterThanOrEqual(size - startBlock)
   })
 })

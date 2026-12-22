@@ -906,11 +906,11 @@ describe('BgzipTaffyAdapter integration tests', () => {
     // sparse bracket resolves to a zero-width block span — but the read is
     // still a whole bgzf block, and reporting the span alone had the gate treat
     // it as free. One running past the last entry reads to the end of the file,
-    // which costs at least its first block.
+    // which costs at least the way to that entry and its block.
     expect(await adapter.getRegionByteSize([region(3700, 4000)])).toBe(65536)
     expect(
       await adapter.getRegionByteSize([region(15_000_000, 15_100_000)]),
-    ).toBe(65536)
+    ).toBe(112_063)
   })
 
   test('adapter returns empty array for region with no data', async () => {
