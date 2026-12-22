@@ -11,7 +11,7 @@ import { when } from 'mobx'
 import GCContentPlugin from '../index.ts'
 import { liftGCSettings } from './liftGCSettings.ts'
 
-import type { GCStep } from '../GCContentAdapter/gcWindow.ts'
+import type { GCOp, GCStep } from '../GCContentAdapter/gcWindow.ts'
 import type {
   CheckboxMenuItem,
   RadioMenuItem,
@@ -22,10 +22,10 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 import type { LinearWiggleDisplayModel } from '@jbrowse/plugin-wiggle/LinearWiggleDisplay/stateModel'
 
 interface GCContentTrackMembers {
-  op: 'content' | 'skew'
+  op: GCOp
   window: number
   step: GCStep
-  setOp: (op: 'content' | 'skew') => void
+  setOp: (op: GCOp) => void
   setWindow: (window: number) => void
   setStep: (step: GCStep) => void
 }
@@ -205,6 +205,20 @@ test('GC parameters opens on a content / skew radio pair that sets the op', asyn
   ])
   ;(skew as RadioMenuItem).onClick(track)
   expect(track.op).toBe('skew')
+})
+
+test('cumulative skew has no window to set', async () => {
+  const { track } = await createTrack()
+  const labels = () =>
+    resolveSubMenu(
+      track
+        .trackMenuItems()
+        .find(i => 'label' in i && i.label === 'GC parameters') as SubMenuItem,
+    ).map(i => ('label' in i ? i.label : i.type))
+  expect(labels()).toContain('Window size')
+  track.setOp('cumulativeSkew')
+  expect(labels()).toContain('Cumulative GC skew')
+  expect(labels()).not.toContain('Window size')
 })
 
 test("content's axis is the fraction's own [0, 1], skew's follows the data", async () => {

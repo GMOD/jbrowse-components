@@ -25,7 +25,7 @@ const C = 2
 const VALID = 4
 const BASE_CLASS = new Uint8Array(256)
 for (const [letters, kind] of [
-  ['AaTt', VALID],
+  ['AaTtUu', VALID],
   ['Gg', G | VALID],
   ['Cc', C | VALID],
 ] as const) {
@@ -52,7 +52,7 @@ export default class GCContentAdapter extends BaseFeatureDataAdapter<GCContentAd
    * quantity's own range and holds the axis across loci. Skew is left to
    * autoscale: its range is [-1, 1], but real skew sits within roughly ±0.3,
    * and a [-1, 1] axis would flatten the sign flip at the replication origin
-   * the track is read for.
+   * the track is read for. Cumulative skew is a count with no bound.
    */
   public async getValueDomain(): Promise<[number, number] | undefined> {
     return this.getConf('op') === 'content' ? [0, 1] : undefined
@@ -61,14 +61,20 @@ export default class GCContentAdapter extends BaseFeatureDataAdapter<GCContentAd
   /**
    * One byte per base read, the window's flanks included, so a zoomed-out
    * track meets the display's region-too-large gate instead of reading and
-   * scanning the whole chromosome. A sequence adapter reports no estimate of
-   * its own, so this counts what the scan holds rather than what the wire
-   * carries. The gate compares the largest region, so a whole-genome view of
-   * a fragmented assembly still scans every contig.
+   * scanning the whole chromosome. Cumulative skew counts from the first base
+   * of the sequence, so there a region costs everything up to its end. A
+   * sequence adapter reports no estimate of its own, so this counts what the
+   * scan holds rather than what the wire carries. The gate compares the
+   * largest region, so a whole-genome view of a fragmented assembly still
+   * scans every contig.
    */
   public async getRegionByteSize(regions: Region[]) {
+    const cumulative = this.getConf('op') === 'cumulativeSkew'
     const width = this.getConf('window')
-    return regions.reduce((bytes, r) => bytes + r.end - r.start + width, 0)
+    return regions.reduce(
+      (bytes, r) => bytes + (cumulative ? r.end : r.end - r.start + width),
+      0,
+    )
   }
 
   /** The zoom an `auto` step's rung serves; a fixed step serves every zoom. */
@@ -109,22 +115,29 @@ export default class GCContentAdapter extends BaseFeatureDataAdapter<GCContentAd
     const { statusCallback, signal } = opts ?? {}
     const sequenceAdapter = await this.configure()
     const { window: width, step } = this.gcWindow(opts)
-    const skew = this.getConf('op') === 'skew'
-    // the window scored at position i is [i - leftHalf, i + rightHalf)
-    const leftHalf = width >> 1
-    const rightHalf = width - leftHalf
+    const op = this.getConf('op')
+    const cumulative = op === 'cumulativeSkew'
 
-    // Snapped to a step grid, the scored positions
-    // `qs + leftHalf + k * step` are the same whatever the query, so
-    // panning extends the curve instead of sliding it. 0 is on every grid.
-    const qs = Math.max(0, Math.floor((query.start - leftHalf) / step) * step)
-    const qe = Math.ceil((query.end + rightHalf) / step) * step
+    // The window's middle `step` bases are the bin it is drawn as, so bins
+    // tile. Bins sit on a grid of the step whatever the query, so panning
+    // extends the curve instead of sliding it.
+    const flank = cumulative ? 0 : (width - step) >> 1
+    const firstBin = Math.floor((query.start - flank) / step) * step + flank
+    const lastBin = Math.ceil((query.end - flank) / step) * step + flank - step
+    // a window past either end of the sequence slides back inside it, so the
+    // read reaches a whole window beyond the outer bins
+    const readStart = cumulative ? 0 : Math.max(0, firstBin - width)
+    const readEnd = cumulative
+      ? lastBin + step
+      : Math.max(width, lastBin - flank + width)
 
     const residues =
       (await sequenceAdapter.getSequence(
-        { ...query, start: qs, end: qe },
+        { ...query, start: readStart, end: readEnd },
         opts,
       )) ?? ''
+    // getSequence clamps to the end of the sequence
+    const sequenceEnd = readStart + residues.length
 
     return updateStatus(
       'Calculating GC',
@@ -132,7 +145,7 @@ export default class GCContentAdapter extends BaseFeatureDataAdapter<GCContentAd
       async () => {
         const capacity = Math.max(
           0,
-          Math.floor((residues.length - width) / step) + 1,
+          Math.ceil((Math.min(lastBin + step, sequenceEnd) - firstBin) / step),
         )
         const starts = new Int32Array(capacity)
         const ends = new Int32Array(capacity)
@@ -147,29 +160,35 @@ export default class GCContentAdapter extends BaseFeatureDataAdapter<GCContentAd
         let lo = 0
         let hi = 0
         const breakpoint = createAbortBreakpoint(signal)
-        for (let i = leftHalf; i + rightHalf <= residues.length; i += step) {
+        for (let i = 0; i < capacity; i++) {
           if (breakpoint.due()) {
             await breakpoint.yield()
           }
-          while (hi < i + rightHalf) {
+          const bin = firstBin + i * step
+          const binEnd = Math.min(bin + step, sequenceEnd)
+          const windowStart = cumulative
+            ? 0
+            : Math.max(0, Math.min(bin - flank, sequenceEnd - width))
+          const windowEnd = cumulative
+            ? binEnd
+            : Math.min(windowStart + width, sequenceEnd)
+          while (hi < windowEnd - readStart) {
             const k = BASE_CLASS[residues.charCodeAt(hi++) & 255]!
             ng += k & G
             nc += (k & C) >> 1
             valid += k >> 2
           }
-          while (lo < i - leftHalf) {
+          while (lo < windowStart - readStart) {
             const k = BASE_CLASS[residues.charCodeAt(lo++) & 255]!
             ng -= k & G
             nc -= (k & C) >> 1
             valid -= k >> 2
           }
-          const denominator = skew ? ng + nc : valid
+          const denominator = cumulative ? 1 : op === 'skew' ? ng + nc : valid
           if (denominator > 0) {
-            // the middle step bases of the window, so bins tile
-            const binStart = qs + i - leftHalf + ((width - step) >> 1)
-            starts[n] = binStart
-            ends[n] = binStart + step
-            scores[n] = (skew ? ng - nc : ng + nc) / denominator
+            starts[n] = Math.max(0, bin)
+            ends[n] = binEnd
+            scores[n] = (op === 'content' ? ng + nc : ng - nc) / denominator
             n++
           }
         }

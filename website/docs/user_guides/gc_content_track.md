@@ -22,15 +22,20 @@ indexed FASTA, or bgzip-indexed FASTA.
 
 ## GC content vs GC skew
 
-**GC parameters → GC content** and **GC parameters → GC skew** switch between
-the two calculations (the adapter's
-[`op`](/docs/config/gccontentadapter/#slot-op) slot):
+The top of the track menu's **GC parameters** submenu switches between three
+calculations (the adapter's [`op`](/docs/config/gccontentadapter/#slot-op)
+slot):
 
 - **GC content:** the fraction of A, C, G and T bases in each window that are G
   or C, between 0 and 1.
 - **GC skew:** `(G − C) / (G + C)`, the strand imbalance between G and C. It
   swings around zero, and in many bacterial genomes the sign flips at the
   replication origin and terminus.
+- **Cumulative GC skew:** the count of G minus the count of C from the first
+  base of the sequence. It falls where C outnumbers G and rises where G
+  outnumbers C, so a sign flip that is hard to place in a noisy skew plot
+  becomes a turning point: in many bacterial chromosomes the lowest point is at
+  the replication origin and the highest at the terminus.
 
 ## Adjusting the window
 
@@ -45,16 +50,23 @@ The track menu's **GC parameters** submenu sets the sliding window:
   between windows. A step smaller than the window overlaps them for a smoother
   curve. The slider's reset turns **Step follows zoom** back on.
 
+Cumulative GC skew has no window. It reads the sequence from its first base to
+the end of the view, so far along a large chromosome the track asks before
+loading, and zooming in does not avoid that.
+
 `N` and the other ambiguity codes count toward neither the GC bases nor the
-total, so the track draws nothing over an assembly gap. Zoomed out across a
-whole chromosome the track reads every base of it, so for a large genome viewed
-whole a precomputed GC bigWig such as UCSC's `gc5Base` loads faster.
+total, so content and skew draw nothing over an assembly gap. Zoomed out across
+a whole chromosome the track reads every base of it, so for a large genome
+viewed whole a precomputed GC bigWig such as UCSC's `gc5Base` loads faster.
 
 ## Display options
 
 The track menu also has every
 [quantitative track](/docs/user_guides/quantitative_track) display option: plot
 type, linear or log scale, outlier clipping, and a pinned min and max.
+
+**Save track data** writes the scores as BedGraph. With **Step follows zoom**
+on, the file holds one score per window rather than one per pixel.
 
 ## See also
 

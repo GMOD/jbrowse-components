@@ -52,12 +52,20 @@ as the user guide said to, drew content. It also pinned a content axis to
 
 ### The adapter speaks `op`, `window` and `step`
 
-The GC adapter's three settings are `op` (`content` or `skew`), `window` and
-`step`, the words the mark display's `aggregate` and `bin` steps use; the
-schema's `retired` map lifts `gcMode`, `windowSize` and `windowDelta`. `step`
+The GC adapter's three settings are `op` (`content`, `skew` or
+`cumulativeSkew`), `window` and `step`, the words the mark display's `aggregate`
+and `bin` steps use; the schema's `retired` map lifts `windowSize` and
+`windowDelta` (`gcMode` was only ever config in v5 betas). `step`
 defaults to `'auto'`: the largest 1/2/5 rung at or under one point per pixel at
 the wiggle display's `resolution`. The adapter declares that rung as its zoom
 range, so a zoom across a rung refetches, and the sequence comes back from the
 range cache. A window narrower than the step widens to it, which keeps the
 output at one or two bins per pixel when zoomed out. `op: 'content'` matches the
 menu's "GC content".
+
+### Cumulative skew counts bases, not windows
+
+`cumulativeSkew` is the count of G minus C from base 0 to each bin's end. Summing
+windowed skew instead would make the curve depend on the window and, with an
+`auto` step, on the zoom. The cost is reading from the start of the sequence, so
+`getRegionByteSize` answers the region's end and the gate asks past 10 Mb.

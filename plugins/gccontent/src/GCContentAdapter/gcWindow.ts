@@ -3,6 +3,10 @@ import type { ZoomRange } from '@jbrowse/core/data_adapters/BaseAdapter'
 export const WINDOW_DEFAULT = 100
 export const AUTO_STEP = 'auto'
 
+export const GC_OPS = ['content', 'skew', 'cumulativeSkew'] as const
+
+export type GCOp = (typeof GC_OPS)[number]
+
 export type GCStep = number | typeof AUTO_STEP
 
 // 1 -> 2 -> 5 -> 10 -> 20 -> ..., exact in floating point at every rung

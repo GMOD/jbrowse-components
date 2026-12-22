@@ -1,7 +1,7 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { types } from '@jbrowse/mobx-state-tree'
 
-import { AUTO_STEP, WINDOW_DEFAULT } from './gcWindow.ts'
+import { AUTO_STEP, GC_OPS, WINDOW_DEFAULT } from './gcWindow.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { Instance } from '@jbrowse/mobx-state-tree'
@@ -17,9 +17,11 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  * bases, one every `step`; the `GCContentTrack` menu's GC parameters write
  * all three.
  *
- * Only A, C, G and T count. N and the ambiguity codes are left out of both the
- * fraction and its denominator, so a window holding no A, C, G or T, such as
- * an assembly gap, has no score, nor does a skew window holding no G or C.
+ * Only A, C, G and T (or U) count. N and the ambiguity codes are left out of
+ * both the fraction and its denominator, so a window holding no A, C, G or T,
+ * such as an assembly gap, has no score, nor does a skew window holding no G
+ * or C. A window that would run past either end of the sequence slides back
+ * inside it, and a sequence shorter than the window is scored whole.
  *
  * #example
  * ```js
@@ -36,6 +38,16 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *   op: 'skew',
  *   window: 10000,
  *   step: 1000,
+ * }
+ * ```
+ *
+ * #example
+ * Cumulative GC skew, whose lowest point in many bacterial chromosomes is the
+ * replication origin and highest the terminus:
+ * ```js
+ * {
+ *   type: 'GCContentAdapter',
+ *   op: 'cumulativeSkew',
  * }
  * ```
  */
@@ -59,13 +71,16 @@ const GCContentAdapterF = (_pluginManager: PluginManager) => {
       /**
        * #slot
        * `content` is the fraction of bases that are G or C, in [0, 1];
-       * `skew` is (G - C) / (G + C), in [-1, 1]
+       * `skew` is (G - C) / (G + C), in [-1, 1]; `cumulativeSkew` is the count
+       * of G minus the count of C from the first base of the sequence, which
+       * no `window` applies to and which reads the sequence from its start
        */
       op: {
         type: 'stringEnum',
-        model: types.enumeration('GC op', ['content', 'skew']),
+        model: types.enumeration('GC op', [...GC_OPS]),
         defaultValue: 'content',
-        description: 'GC content fraction, or GC skew (G-C)/(G+C)',
+        description:
+          'GC content fraction, GC skew (G-C)/(G+C), or the running count of G minus C',
       },
       /**
        * #slot

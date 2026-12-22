@@ -14,7 +14,7 @@ import { AUTO_STEP, WINDOW_DEFAULT } from '../GCContentAdapter/gcWindow.ts'
 import configSchemaF from './configSchema.ts'
 
 import type { GCContentAdapterConfig } from '../GCContentAdapter/configSchema.ts'
-import type { GCStep } from '../GCContentAdapter/gcWindow.ts'
+import type { GCOp, GCStep } from '../GCContentAdapter/gcWindow.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { PluggableConfigNode } from '@jbrowse/core/configuration'
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -57,7 +57,7 @@ export default function GCContentTrackF(pm: PluginManager) {
           /**
            * #getter
            */
-          get op(): 'content' | 'skew' {
+          get op(): GCOp {
             return readConfObject(this.gcAdapter, 'op')
           },
           /**
@@ -78,7 +78,7 @@ export default function GCContentTrackF(pm: PluginManager) {
           /**
            * #action
            */
-          setOp(op: 'content' | 'skew') {
+          setOp(op: GCOp) {
             setConf(self.gcAdapter, 'op', op)
           },
           /**
@@ -110,29 +110,37 @@ export default function GCContentTrackF(pm: PluginManager) {
                       [
                         { value: 'content', label: 'GC content' },
                         { value: 'skew', label: 'GC skew' },
+                        {
+                          value: 'cumulativeSkew',
+                          label: 'Cumulative GC skew',
+                        },
                       ],
                       self.op,
                       op => {
                         self.setOp(op)
                       },
                     ),
-                    makeSizeMenu({
-                      label: 'Window size',
-                      title: 'Window',
-                      scale: 'log',
-                      min: 1,
-                      max: 100_000,
-                      format: formatBp,
-                      commitOnRelease: true,
-                      getValue: () => self.window,
-                      isDefault: self.window === WINDOW_DEFAULT,
-                      onChange: window => {
-                        self.setWindow(window)
-                      },
-                      onReset: () => {
-                        self.setWindow(WINDOW_DEFAULT)
-                      },
-                    }),
+                    ...(self.op === 'cumulativeSkew'
+                      ? []
+                      : [
+                          makeSizeMenu({
+                            label: 'Window size',
+                            title: 'Window',
+                            scale: 'log',
+                            min: 1,
+                            max: 100_000,
+                            format: formatBp,
+                            commitOnRelease: true,
+                            getValue: () => self.window,
+                            isDefault: self.window === WINDOW_DEFAULT,
+                            onChange: window => {
+                              self.setWindow(window)
+                            },
+                            onReset: () => {
+                              self.setWindow(WINDOW_DEFAULT)
+                            },
+                          }),
+                        ]),
                     toggleItem(
                       'Step follows zoom',
                       step === AUTO_STEP,

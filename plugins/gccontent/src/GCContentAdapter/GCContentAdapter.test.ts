@@ -340,7 +340,8 @@ test('an auto step follows the zoom and declares the rung it serves', async () =
   const adapter = makeAdapter('A'.repeat(2000), 'content', 10, 'auto')
   const region = { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'a' }
   const [arrays] = await adapter.getFeatureArrays([region], { bpPerPx: 7 })
-  expect(arrays!.ends[0]! - arrays!.starts[0]!).toBe(5)
+  // the first bin is cut at base 0
+  expect(arrays!.ends[1]! - arrays!.starts[1]!).toBe(5)
   expect(await adapter.getZoomRange({ bpPerPx: 7 })).toEqual({
     minBpPerPx: 5,
     maxBpPerPx: 10,
@@ -374,4 +375,79 @@ test('a region costs a byte per base it scans, so a zoomed-out track is gated', 
       { refName: 'ctgA', start: 0, end: 248_956_422, assemblyName: 'a' },
     ]),
   ).toBe(248_956_522)
+})
+
+test('U counts as T does, so an RNA sequence scores right', async () => {
+  const scores = await getScores(makeAdapter('GGAUU'.repeat(40)))
+  expect(new Set(scores.map(s => s.toFixed(3)))).toEqual(new Set(['0.400']))
+})
+
+// Every bin against a direct count: the grid, the window slid back inside
+// either end of the sequence, and the bins covering the whole query
+test.each([
+  [100, 100, 0, 1090],
+  [100, 1, 0, 1090],
+  [100, 30, 137, 811],
+  [100, 70, 137, 811],
+  [1000, 700, 300, 1090],
+  [5000, 50, 200, 700],
+  [3, 2, 1080, 1090],
+  [10, 3, 0, 20],
+])(
+  'window %d step %d over %d-%d matches a direct count and leaves no gap',
+  async (window, step, start, end) => {
+    let state = 7
+    const seq = Array.from({ length: 1090 }, () => {
+      state = (state * 1103515245 + 12345) % 2147483648
+      return 'ACGTG'[Math.floor(state / 65536) % 5]
+    }).join('')
+    const features = await getFeatures(
+      makeAdapter(seq, 'content', window, step),
+      start,
+      end,
+    )
+    expect(features[0]!.get('start')).toBeLessThanOrEqual(start)
+    expect(features.at(-1)!.get('end')).toBeGreaterThanOrEqual(end)
+    const flank = (window - step) >> 1
+    for (const [i, f] of features.entries()) {
+      if (i > 0) {
+        expect(f.get('start')).toBe(features[i - 1]!.get('end'))
+      }
+      // the first bin may be cut at 0, so its grid position is off its end
+      const bin =
+        f.get('end') === seq.length ? f.get('start') : f.get('end') - step
+      const from = Math.max(0, Math.min(bin - flank, seq.length - window))
+      const bases = seq.slice(from, from + window)
+      expect(f.get('score')).toBeCloseTo(
+        bases.replaceAll(/[AT]/g, '').length / bases.length,
+      )
+    }
+  },
+)
+
+test('cumulative skew counts from the first base whatever the query', async () => {
+  // rises over the G half, falls over the C half, flat over the gap between
+  const seq = 'GA'.repeat(50) + 'N'.repeat(20) + 'CT'.repeat(50)
+  const read = async (start: number, end: number) =>
+    (
+      await getFeatures(makeAdapter(seq, 'cumulativeSkew', 100, 10), start, end)
+    ).map(f => [f.get('start'), f.get('end'), f.get('score')])
+  const whole = await read(0, 220)
+  expect(whole).toHaveLength(22)
+  expect(whole[0]).toEqual([0, 10, 5])
+  expect(whole.slice(9, 12).map(r => r[2])).toEqual([50, 50, 50])
+  expect(whole.at(-1)).toEqual([210, 220, 0])
+  expect(await read(150, 180)).toEqual(whole.slice(15, 18))
+})
+
+test('cumulative skew costs every base up to the region end', async () => {
+  const region = {
+    refName: 'ctgA',
+    start: 5_000_000,
+    end: 5_001_000,
+    assemblyName: 'a',
+  }
+  expect(
+    await makeAdapter('ACGT', 'cumulativeSkew').getRegionByteSize([region]),
+  ).toBe(5_001_000)
 })
