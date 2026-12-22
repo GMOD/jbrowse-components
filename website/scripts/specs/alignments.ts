@@ -1087,13 +1087,13 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
       {
         suffix: 'all',
         display: {},
-        // the two thin red arcs, which the canonical filter removes. Both
-        // leave 5,567,407; their left legs rise clear of the purple
-        // 5,567,522-5,567,634 arc.
+        // the thin arcs the canonical filter removes, salmon because their
+        // reads are tagged forward. All leave 5,567,407; their left legs rise
+        // clear of the purple 5,567,522-5,567,634 arc.
         annotations: [
           {
             type: 'text',
-            text: 'red: non-canonical splices',
+            text: 'non-canonical splices',
             fontSize: 18,
             leader: true,
             anchor: {

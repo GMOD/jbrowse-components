@@ -12,10 +12,9 @@ SNPs in a gene desert, 289 kb from the _ETS2_ promoter. AlphaGenome 2 predicts a
 variant's effect on expression and on chromatin accessibility separately for
 each cell type it was trained on. For ileum immune cells it was trained on
 single-cell expression but on no single-cell accessibility, so its accessibility
-predictions there are imputed. Drawn per cell type along the chromosome, those
-predictions show which SNP has an effect, on which gene, and in which cell
-types, following DeepMind's own worked example. At _ETS2_ and the enhancer
-between _ETS2_ and _PSMG1_, we:
+predictions there are imputed. Following DeepMind's own worked example, we draw
+the predicted effect of each SNP on each gene in each cell type along the
+chromosome. At _ETS2_ and the enhancer between _ETS2_ and _PSMG1_, we:
 
 - load the credible set as a variant track
 - load each SNP's predicted effect on each gene from one BED, faceted into a
@@ -383,7 +382,7 @@ Open the 300 bases around rs2836882:
 chr21:39,094,486-39,094,785
 ```
 
-<Figure caption="Predicted scATAC around rs2836882 in each ileum cell type for the risk allele and for the protective allele minus the risk allele, over measured scATAC from blood CD14 and CD16 monocytes. The protective allele lowers predicted accessibility at rs2836882 in the myeloid rows only." src="/img/alphagenome2/ets2_enhancer_atac.png" />
+<Figure caption="Predicted scATAC around rs2836882 in each ileum cell type for the risk allele and for the protective allele minus the risk allele, over measured scATAC from blood CD14 and CD16 monocytes. The protective allele lowers predicted accessibility in the myeloid rows only, most of all just left of rs2836882." src="/img/alphagenome2/ets2_enhancer_atac.png" />
 
 ## Score every base change at the enhancer
 

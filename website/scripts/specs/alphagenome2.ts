@@ -10,8 +10,8 @@ const CONFIG = 'https://jbrowse.org/demos/alphagenome2_singlecell/config.json'
 const RS2836882 = {
   assemblyName: 'hg38',
   refName: 'chr21',
-  start: 39_094_635,
-  end: 39_094_636,
+  start: 39_094_643,
+  end: 39_094_644,
   label: 'rs2836882',
 }
 
@@ -57,8 +57,7 @@ export const alphagenome2Specs: ScreenshotSpec[] = [
     }),
     readyTimeout: 120000,
     viewportHeight: 1060,
-    // The gradient's largest value (0.141) sits at 39,094,644, 8 bp from the
-    // SNP and the same pixel at this width.
+    // The gradient's largest value (0.141) sits at 39,094,644, the SNP itself
     annotations: [
       {
         type: 'text',
@@ -81,7 +80,7 @@ export const alphagenome2Specs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'ag2_ets2_gradient',
-          loc: 'chr21:39,094,636',
+          loc: 'chr21:39,094,644',
           fracY: 0,
         },
         dx: 60,
@@ -95,9 +94,10 @@ export const alphagenome2Specs: ScreenshotSpec[] = [
       views: [
         {
           assembly: 'hg38',
-          // 300 bp, so the one-base dips at the SNP are bars, not a hairline:
-          // at build time the Macrophage change was -14.0 at rs2836882,
-          // Monocyte -11.8, and every lymphoid row within 0.5
+          // 300 bp, so the one-base dips beside the SNP are bars, not a
+          // hairline: at build time the Macrophage change was -14.0 at
+          // 39,094,636, 8 bp left of rs2836882, Monocyte -11.8, and every
+          // lymphoid row within 0.5
           loc: 'chr21:39,094,486-39,094,785',
           type: 'LinearGenomeView',
           highlight: [RS2836882],

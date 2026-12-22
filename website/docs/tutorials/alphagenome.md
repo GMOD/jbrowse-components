@@ -51,10 +51,10 @@ the query panel requests a prediction for any hg38 locus you open.
 <details>
 <summary>The files</summary>
 
-| What it is                                                                                                                     | File                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| The reference prediction over chr1:46,700,048..47,748,623, all output types, K562 and GM12878                                  | [demo-tal1-interval](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-interval)         |
-| The variant prediction, the same window scored for the Jurkat insertion upstream of _TAL1_ in CD34+ common myeloid progenitors | [demo-tal1-variant-cd34](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-variant-cd34) |
+| What it is                                                                                                                               | File                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| The reference prediction over chr1:46,700,048..47,748,623, all output types, K562 and GM12878                                            | [demo-tal1-interval](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-interval)         |
+| The variant prediction over chr1:46,702,371..47,750,946, for the Jurkat insertion upstream of _TAL1_ in CD34+ common myeloid progenitors | [demo-tal1-variant-cd34](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-variant-cd34) |
 
 </details>
 
@@ -213,9 +213,10 @@ add it and zoom out to the whole predicted megabase.
 ## Score a TAL1 variant against the reference
 
 The variant track holds the variants reported in T-cell acute lymphoblastic
-leukemia patients and cell lines
-([Mansour et al. 2014](https://doi.org/10.1126/science.1259037)), most of them
-insertions at one site upstream of _TAL1_.
+leukemia patients and cell lines by
+[Mansour et al. 2014](https://doi.org/10.1126/science.1259037) and three later
+studies, most of them insertions at one site upstream of _TAL1_. The BED's
+`Study ID` column names the study.
 
 Right-click any variant and choose **Predict variant effect with AlphaGenome**.
 The query panel opens with the variant loaded, and running it predicts the
@@ -246,7 +247,7 @@ where positive is a gain from the insertion.[^mapping] To read the differences:
   because on a row this sparse the default clipping flattens the gain at the
   insertion.
 
-<Figure caption="The Jurkat insertion scored in CD34+ progenitors, alternate minus reference. Accessibility rises at the insertion, TAL1 transcription rises, and H3K27ac rises across the locus. The variants track labels the site Patient_2, the top of the insertions stacked there." src="/img/alphagenome/variant_difference.png" />
+<Figure caption="The Jurkat insertion scored in CD34+ progenitors, alternate minus reference. Predicted accessibility rises at the insertion, TAL1 transcription rises, and H3K27ac rises across the locus. The variants track labels the site Patient_2, the top of the insertions stacked there." src="/img/alphagenome/variant_difference.png" />
 
 ## See also
 
@@ -258,8 +259,8 @@ where positive is a gain from the insertion.[^mapping] To read the differences:
 
 ## Citations
 
-- Avsec et al. (2025).
-  [AlphaGenome: advancing regulatory variant effect prediction with a unified DNA sequence model](https://doi.org/10.1101/2025.06.25.661532)
+- Avsec et al. (2026).
+  [Advancing regulatory variant effect prediction with AlphaGenome](https://doi.org/10.1038/s41586-025-10014-0)
 - Mansour et al. (2014).
   [An oncogenic super-enhancer formed through somatic mutation of a noncoding intergenic element](https://doi.org/10.1126/science.1259037)
 

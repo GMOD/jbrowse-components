@@ -174,8 +174,10 @@ on each output:
 
 ```bash
 # barcodes.tsv is two columns: cell barcode, cell-type label
-sinto filterbarcodes -b possorted_genome_bam.bam -c barcodes.tsv -p 8
-for bam in *.bam; do
+# --outdir keeps the input BAM out of the loop below
+sinto filterbarcodes -b possorted_genome_bam.bam -c barcodes.tsv -p 8 \
+  --outdir split
+for bam in split/*.bam; do
   samtools index "$bam"
   # --samFlagExclude 1024 drops PCR duplicates; --minMappingQuality 255 keeps
   # only unique alignments; --normalizeUsing CPM scales so one cell type's
@@ -187,24 +189,8 @@ done
 
 The sinto route writes a second copy of the BAM to disk, split N ways;
 [`build_scrna_pseudobulk.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_scrna_pseudobulk.sh)
-instead reads the BAM by region over HTTPS, accumulating each cell type's
-coverage in one pass with no download, split or scratch space. Either route
-applies the normalization in its last step:
-
-<!-- from: scripts/build_scrna_pseudobulk.sh -->
-
-```bash
-# CPM: scale by 1e6 / this cell type's own read total, so a row from 200 cells
-# compares with one from 2,000
-awk -v total="$reads" -v OFS='\t' \
-  '{print $1, $2, $3, $4 * 1e6 / total}' celltype.bg > celltype.cpm.bg
-
-# chromosomes in chrom.sizes order, which for UCSC names is lexicographic
-# (chr1, chr10, ... chr2) and not the order reads stream in
-bedGraphToBigWig celltype.cpm.bg hg38.chrom.sizes celltype.bw
-```
-
-The script fills one row per cell type in one pass over each chromosome:
+instead reads the BAM by region over HTTPS, with no download or split, and fills
+one row per cell type in one pass over each chromosome:
 
 <!-- from: scripts/build_scrna_pseudobulk.sh -->
 
@@ -217,8 +203,7 @@ cov = np.zeros((len(types), length // BIN + 1), dtype=np.uint32)
 for read in bam.fetch(chrom):
     # 0x400 is the duplicate flag, 0x100 secondary and 0x800 supplementary. The
     # first is the duplicate decision; the other two stop one read landing in
-    # several places at once. STAR emits MAPQ 255 for a unique alignment, the
-    # only kind CellRanger writes.
+    # several places at once. STAR emits MAPQ 255 for a unique alignment.
     if read.flag & SKIP_FLAGS or read.mapping_quality < MIN_MAPQ:
         continue
     try:
@@ -231,12 +216,19 @@ for read in bam.fetch(chrom):
         cov[t][start // BIN : (end - 1) // BIN + 1] += 1
 ```
 
-The last step converts each row's bedGraph:
+It writes each row as a bedGraph, scales that to CPM and converts it:
 
 <!-- from: scripts/build_scrna_pseudobulk.sh -->
 
 ```bash
-bedGraphToBigWig CD8_T.all.bg hg38.chrom.sizes bw/CD8_T.bw
+# CPM: scale by 1e6 / this cell type's own read total, so a row from 200 cells
+# compares with one from 2,000
+awk -v total="$reads" -v OFS='\t' \
+  '{print $1, $2, $3, $4 * 1e6 / total}' celltype.bg > celltype.cpm.bg
+
+# rows must be in LC_ALL=C sort -k1,1 -k2,2n order (chr1, chr10, ... chr2),
+# which is neither the BAM's chromosome order nor UCSC's chrom.sizes order
+bedGraphToBigWig celltype.cpm.bg hg38.chrom.sizes celltype.bw
 ```
 
 ### From ATAC fragments
