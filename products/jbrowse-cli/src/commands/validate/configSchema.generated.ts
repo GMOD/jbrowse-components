@@ -16333,6 +16333,73 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
+    "MafConservationYScale": {
+      "title": "MafConservationYScale",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "domainMin": {
+          "description": "the identity at the bottom of the axis, 0 to 1; unset is 0, and 0.9 spreads the bars of close relatives.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "domainMax": {
+          "description": "the identity at the top of the axis, 0 to 1; unset is 1.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
+    "MafConservationY": {
+      "title": "MafConservationY",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "scale": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/MafConservationYScale"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
+    "MafConservationEncoding": {
+      "title": "MafConservationEncoding",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "y": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/MafConservationY"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "MafConservation": {
       "title": "MafConservation",
       "type": "object",
@@ -16369,6 +16436,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "base",
               "codon"
             ]
+          }
+        },
+        "encoding": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/MafConservationEncoding"
           }
         }
       },

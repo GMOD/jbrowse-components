@@ -140,6 +140,7 @@ scale or axis to set.
 | [](/docs/config/linearalignmentsdisplay) | `coverage.encoding.y` | `axis`, `rules`, `scale` |
 | [](/docs/config/linearmafdisplay) | `encoding.y` | `field` |
 | [](/docs/config/linearmafdisplay) | `coverage.encoding.y` | `axis`, `rules`, `scale` |
+| [](/docs/config/linearmafdisplay) | `conservation.encoding.y` | `scale` |
 | [](/docs/config/linearmanhattandisplay) | `encoding.y` | `axis`, `rules`, `scale` |
 | [](/docs/config/linearmarkdisplay) | `encoding.y` | `axis`, `rules`, `scale` |
 | [](/docs/config/linearmultirowfeaturedisplay) | `encoding.y` | `axis`, `rules`, `scale` |

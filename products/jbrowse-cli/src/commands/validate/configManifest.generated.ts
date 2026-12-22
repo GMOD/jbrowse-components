@@ -9800,6 +9800,38 @@ export const configManifest: ConfigManifest = {
             {
               "name": "unit",
               "type": "MafConservationUnit"
+            },
+            {
+              "name": "encoding",
+              "type": "MafConservationEncodingConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "y",
+                  "type": "MafConservationYConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "scale",
+                      "type": "MafConservationYScaleConfigurationSchema",
+                      "subSlots": [
+                        {
+                          "name": "domainMin",
+                          "type": "(number | undefined)"
+                        },
+                        {
+                          "name": "domainMax",
+                          "type": "(number | undefined)"
+                        }
+                      ],
+                      "schema": "MafConservationYScale",
+                      "writes": "members"
+                    }
+                  ],
+                  "schema": "MafConservationY",
+                  "writes": "members"
+                }
+              ],
+              "schema": "MafConservationEncoding",
+              "writes": "members"
             }
           ],
           "schema": "MafConservation",
