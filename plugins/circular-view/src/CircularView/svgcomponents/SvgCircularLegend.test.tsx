@@ -32,7 +32,7 @@ test("the exported key draws in the export's palette, not the session's", () => 
   const { container } = render(
     <PaletteProvider palette={exportPalette}>
       <svg>
-        <SvgCircularLegend model={model} figureSize={400} />
+        <SvgCircularLegend model={model} width={400} height={400} />
       </svg>
     </PaletteProvider>,
   )

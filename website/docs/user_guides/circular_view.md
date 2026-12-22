@@ -39,6 +39,8 @@ deletions and duplications load but don't produce an informative chord.
   all chromosomes**, there and in the view menu, brings the hidden ones back
 - **Reset view** undoes the zoom and the rotation; hidden chromosomes stay
   hidden
+- **Export image...** draws a zoomed circle as the view shows it. Reset the view
+  first for the whole circle
 
 ## Rings
 

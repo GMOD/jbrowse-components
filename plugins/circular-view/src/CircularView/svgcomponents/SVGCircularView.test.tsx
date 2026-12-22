@@ -138,6 +138,18 @@ test('the figure geometry is measured after the tracks settle', async () => {
   expect(svg).toContain(`translate(${view.centerXY.map(round2).join(',')})`)
 }, 20000)
 
+// the whole circle at a deep zoom is thousands of px across, its names specks
+test('a circle a zoom cuts off exports as the screen shows it', async () => {
+  const { view } = await setup({ assembly: 'volvox' })
+  view.zoomToPoint(view.bpPerPx / 6, 0, -view.radiusPx)
+  const svg = await renderToSvg(view, {})
+  expect(svg).toContain(`viewBox="0 0 ${view.width} ${view.height}"`)
+  expect(svg).toContain('<clipPath')
+
+  view.resetView()
+  expect(await renderToSvg(view, {})).not.toContain('<clipPath')
+})
+
 test('the key sits in a gutter right of the circle, and no key adds no gutter', async () => {
   const { view } = await setup({ assembly: 'volvox', tracks: ['sv'] })
   await when(() => view.tracks.length > 0)

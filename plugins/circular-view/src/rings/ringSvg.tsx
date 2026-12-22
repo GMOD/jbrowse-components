@@ -136,7 +136,13 @@ export async function paintRingsSvg(
   bodies: RingBody[],
   opts: ExportSvgOptions & SvgRasterCanvasOpts,
   theme: ThemeOptions | undefined,
-  figure: { size: number; center: number; offsetRadians: number },
+  figure: {
+    width: number
+    height: number
+    centerX: number
+    centerY: number
+    offsetRadians: number
+  },
 ) {
   const { rings, width } = host
   const drawn = rings.flatMap(ring => {
@@ -147,12 +153,12 @@ export async function paintRingsSvg(
     return null
   }
   const { canvas, ctx } = createSvgRasterCanvas(
-    figure.size,
-    figure.size,
+    figure.width,
+    figure.height,
     opts,
     RING_RASTER_AREA_PX,
   )
-  const scale = canvas.width / figure.size
+  const scale = canvas.width / figure.width
   const pixels = ctx.createImageData(canvas.width, canvas.height)
   for (const { ring, body } of drawn) {
     const { height } = ring.display
@@ -170,8 +176,8 @@ export async function paintRingsSvg(
       </SvgThemeProviders>,
     )
     warpRing(pixels, await rasterize(markup, width, height, opts), {
-      centerX: figure.center * scale,
-      centerY: figure.center * scale,
+      centerX: figure.centerX * scale,
+      centerY: figure.centerY * scale,
       innerPx: ring.innerPx * scale,
       outerPx: ring.outerPx * scale,
       offsetRadians: figure.offsetRadians,
@@ -180,8 +186,8 @@ export async function paintRingsSvg(
   ctx.putImageData(pixels, 0, 0)
   return (
     <image
-      width={figure.size}
-      height={figure.size}
+      width={figure.width}
+      height={figure.height}
       xlinkHref={svgRasterDataUrl(canvas)}
     />
   )

@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 
+import { SvgClipRect } from '@jbrowse/core/svg/SvgExport'
 import { exportFontFamily } from '@jbrowse/core/svg/constants'
 import {
   awaitSvgRenders,
@@ -28,6 +29,7 @@ import {
   undrawnRingTracks,
 } from '../../rings/ringSvg.tsx'
 import { Rulers } from '../components/Ruler.tsx'
+import { isCutOff } from '../onScreen.ts'
 import { figureGutterPx } from '../rulerLabels.ts'
 
 import type { CircularViewModel, ExportSvgOptions } from '../model.ts'
@@ -50,42 +52,44 @@ function keyEntries(
 }
 
 /**
- * Px the export widens its square figure by for the key beside it: 0 with no
+ * Px the export widens its figure by for the key beside it: 0 with no
  * key, so a figure without one has no empty strip.
  */
 export function circularKeyGutterPx(
   model: CircularViewModel,
   theme: ThemeOptions | undefined,
   undrawnIds: readonly string[],
-  figureSize: number,
+  figureWidth: number,
   fontFamily: string | undefined,
 ) {
   const { palette } = resolveStyleTheme({ configTheme: theme })
   const width = svgColorLegendWidth(
     keyEntries(model, palette, undrawnIds),
-    figureSize,
+    figureWidth,
     fontFamily,
   )
   return width > 0 ? width + KEY_GAP_PX : 0
 }
 
-/** The key, in the gutter right of the `figureSize` square circle. */
+/** The key, in the gutter right of the figure. */
 export function SvgCircularLegend({
   model,
-  figureSize,
+  width,
+  height,
   undrawnIds = [],
 }: {
   model: CircularViewModel
-  figureSize: number
+  width: number
+  height: number
   undrawnIds?: readonly string[]
 }) {
   const palette = usePalette()
   return (
     <SvgColorLegend
       entries={keyEntries(model, palette, undrawnIds)}
-      canvasWidth={figureSize}
-      x={figureSize + KEY_GAP_PX}
-      maxHeight={figureSize}
+      canvasWidth={width}
+      x={width + KEY_GAP_PX}
+      maxHeight={height}
       testid="color-legend"
       idPrefix={`legend-${model.id}`}
     />
@@ -175,6 +179,7 @@ export async function renderToSvg(
     staticSlices,
     namesFeaturesOutside,
     effectivePaddingPx: paddingPx,
+    zoomBox,
   } = model
 
   // the screen keeps an undrawn ring's band for its status line
@@ -189,7 +194,10 @@ export async function renderToSvg(
     stripRadiusPx: ringHost.stripRadiusPx,
   }
 
-  // the export grows to its labels where the screen clips them
+  // a circle a zoom cuts off exports as the screen shows it; a whole one grows
+  // to its labels where the screen clips them
+  const box =
+    zoomBox && isCutOff(zoomBox, model.figureSize / 2 - 1) ? zoomBox : undefined
   const exportFont = exportFontFamily(fontFamily)
   const { stripRadiusPx } = exportRingHost
   const gutterPx = Math.max(
@@ -202,54 +210,70 @@ export async function renderToSvg(
         ) - radiusPx
       : 0,
   )
-  const figureSize = 2 * (radiusPx + gutterPx)
-  const center = radiusPx + gutterPx
+  const wholePx = radiusPx + gutterPx
+  const width = box?.canvasWidth ?? 2 * wholePx
+  const height = box?.canvasHeight ?? 2 * wholePx
+  const centerX = box?.centerX ?? wholePx
+  const centerY = box?.centerY ?? wholePx
   const ringRaster = await paintRingsSvg(
     exportRingHost,
     ringBodies,
     opts,
     theme,
-    { size: figureSize, center, offsetRadians },
+    { width, height, centerX, centerY, offsetRadians },
+  )
+
+  const figure = (
+    <>
+      {ringRaster}
+      <g
+        transform={`translate(${centerX},${centerY}) rotate(${radToDeg(offsetRadians)})`}
+      >
+        <Rulers model={model} box={box} />
+        <RingAxes
+          model={{ ringHost: exportRingHost, offsetRadians, staticSlices }}
+          box={box}
+        />
+        <RingOverlay
+          model={{
+            id: model.id,
+            offsetRadians,
+            radiusPx,
+            namesFeaturesOutside,
+            ringHost: exportRingHost,
+          }}
+          exporting
+        />
+        <ExportChordRadiusContext value={chordRadiusPx}>
+          {displayResults.map(({ id, result }) => (
+            <Fragment key={id}>{result}</Fragment>
+          ))}
+        </ExportChordRadiusContext>
+      </g>
+    </>
   )
 
   return wrapSvgExport({
     theme,
     width:
-      figureSize +
-      circularKeyGutterPx(model, theme, undrawnIds, figureSize, fontFamily),
-    height: figureSize,
+      width + circularKeyGutterPx(model, theme, undrawnIds, width, fontFamily),
+    height,
     margin: 0,
     fontFamily,
     Wrapper,
     children: (
       <>
-        {ringRaster}
-        <g
-          transform={`translate(${center},${center}) rotate(${radToDeg(offsetRadians)})`}
-        >
-          <Rulers model={model} />
-          <RingAxes
-            model={{ ringHost: exportRingHost, offsetRadians, staticSlices }}
-          />
-          <RingOverlay
-            model={{
-              id: model.id,
-              offsetRadians,
-              radiusPx,
-              namesFeaturesOutside,
-              ringHost: exportRingHost,
-            }}
-            exporting
-          />
-          <ExportChordRadiusContext value={chordRadiusPx}>
-            {displayResults.map(({ id, result }) => (
-              <Fragment key={id}>{result}</Fragment>
-            ))}
-          </ExportChordRadiusContext>
-        </g>
+        {box ? (
+          <SvgClipRect id={`circle-${model.id}`} width={width} height={height}>
+            {figure}
+          </SvgClipRect>
+        ) : (
+          figure
+        )}
         <SvgCircularLegend
           model={model}
-          figureSize={figureSize}
+          width={width}
+          height={height}
           undrawnIds={undrawnIds}
         />
       </>

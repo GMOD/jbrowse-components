@@ -77,7 +77,13 @@ test('an exported ring draws a translucent strip at its own alpha, inside its an
     ],
     { createCanvas: createNodeCanvas, decodeSvg },
     undefined,
-    { size: 500, center: 250, offsetRadians: 0.3 },
+    {
+      width: 500,
+      height: 500,
+      centerX: 250,
+      centerY: 250,
+      offsetRadians: 0.3,
+    },
   )) as ReactElement<{ xlinkHref: string }>
   const png = await loadImage(image.props.xlinkHref)
   const ctx = createCanvas(png.width, png.height).getContext('2d')
