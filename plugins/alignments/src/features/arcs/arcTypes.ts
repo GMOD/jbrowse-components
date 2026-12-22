@@ -99,6 +99,10 @@ export interface ComputedArc {
   // number `minInterchromReads` filters on, so drawn and filtered agree. A tick
   // is windowed too, but sums every cluster reaching it (`pushLine`).
   support: number
+  // The windowed cluster `support` is the size of, on an interchromosomal arc.
+  // Every arc of a cluster reports the whole of it, so a sum over arcs takes
+  // each cluster once.
+  cluster?: number
   // The `arcKey` this arc was deduped under, unique across the array; the paint
   // sort's tie-break, independent of read arrival order.
   key: string

@@ -321,9 +321,9 @@ function resolveArcs(
     p2RegionIndex: number | undefined,
     // The connection's index in `pendingArcs`, for the fragment it counts as.
     pendingIndex: number,
-    // The reads this connection already stands for when its family is
-    // clustered (`ComputedArc.support`); absent means count one per fragment.
-    clusterSupport?: number,
+    // The windowed cluster this connection is one of, and its size
+    // (`ComputedArc.support`); absent means count one per fragment.
+    clustered?: { cluster: number; support: number },
     // The true endpoints when the drawn feet are collapsed (an unplaced mark).
     // The key must take these, or every read at that outer edge coalesces into
     // one mark whatever its partner.
@@ -346,7 +346,7 @@ function resolveArcs(
       }
       // Nothing to add on the clustered arm: connections sharing both
       // coordinates share a cluster and its size.
-      if (clusterSupport === undefined && addsFragment(key, pendingIndex)) {
+      if (clustered === undefined && addsFragment(key, pendingIndex)) {
         seen.support++
       }
       return
@@ -358,7 +358,8 @@ function resolveArcs(
       ...(arc.skippedPieces
         ? { skippedPieces: arc.skippedPieces.map(p => ({ ...p })) }
         : {}),
-      support: clusterSupport ?? 1,
+      support: clustered?.support ?? 1,
+      ...(clustered ? { cluster: clustered.cluster } : {}),
       key,
     }
     byKey.set(key, computed)
@@ -437,7 +438,7 @@ function resolveArcs(
             p1RegionIndex,
             p2RegionIndex,
             i,
-            support,
+            { cluster, support },
           )
         }
       } else {
