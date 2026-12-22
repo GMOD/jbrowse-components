@@ -124,6 +124,12 @@ export interface DisplayTestEnvironmentOptions {
   extraAssemblyNames?: string[]
   /** Alias → canonical assembly name, as an assembly's `aliases` declare. */
   assemblyAliases?: Record<string, string>
+  /**
+   * Tracks the session knows beside `test_track`, for a test of two displays
+   * in one view, which opens each with `view.showTrack(trackId)`. Each is a
+   * whole config, `trackId` included, of the same track type.
+   */
+  otherTracks?: { trackId: string; [key: string]: unknown }[]
   /** Extra view setup, after the width and displayed regions are set. */
   onViewReady?: (view: any) => void
   /**
@@ -173,6 +179,7 @@ export function createDisplayTestEnvironment<T>({
   assemblyRegions,
   extraAssemblyNames = [],
   assemblyAliases,
+  otherTracks = [],
   onViewReady,
   rpcCall,
 }: DisplayTestEnvironmentOptions) {
@@ -266,10 +273,21 @@ export function createDisplayTestEnvironment<T>({
     },
     { pluginManager },
   )
-  const baseTrackSnapshot = getSnapshot(trackConfig) as {
-    trackId: string
-    [key: string]: unknown
-  }
+  const trackConfigs = [
+    trackConfig,
+    ...otherTracks.map(conf =>
+      pluginManager
+        .pluggableConfigSchemaType('track')
+        .create(
+          { type: trackType, assemblyNames: ['volvox'], ...conf },
+          { pluginManager },
+        ),
+    ),
+  ]
+  // as declared, before a test edits the live config
+  const baseTrackSnapshots = trackConfigs.map(
+    conf => getSnapshot(conf) as { trackId: string; [key: string]: unknown },
+  )
 
   const Session = displayTestSessionModel({
     viewModel: ViewModel,
@@ -289,10 +307,9 @@ export function createDisplayTestEnvironment<T>({
       ['volvox', ...extraAssemblyNames],
       assemblyAliases,
     ),
-    getTrackById: (id: string) =>
-      id === 'test_track' ? trackConfig : undefined,
+    getTrackById: (id: string) => trackConfigs.find(c => c.trackId === id),
     baseTrackConfig: (id: string) =>
-      id === 'test_track' ? baseTrackSnapshot : undefined,
+      baseTrackSnapshots.find(c => c.trackId === id),
   })
 
   /**

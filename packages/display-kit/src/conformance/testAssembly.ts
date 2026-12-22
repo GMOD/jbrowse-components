@@ -6,6 +6,7 @@ export interface TestAssembly {
   allAliases: string[]
   regions: Region[] | undefined
   refNameToIndex: Map<string, number> | undefined
+  namesByCanonicalRefName: Map<string, string[]> | undefined
   getCanonicalRefName: (refName: string) => string
   getCanonicalRefName2: (refName: string) => string
   getRegionForRefName: (refName: string) => Region | undefined
@@ -60,12 +61,22 @@ export function testAssembly({
   const refNameToIndex = new Map(
     regions.map((region, i) => [region.refName, i]),
   )
+  const namesByCanonicalRefName = new Map(
+    regions.map(({ refName }) => [
+      refName,
+      [
+        refName,
+        ...Object.keys(aliases).filter(name => aliases[name] === refName),
+      ],
+    ]),
+  )
   return {
     initialized: true,
     displayName,
     allAliases,
     regions,
     refNameToIndex,
+    namesByCanonicalRefName,
     getCanonicalRefName: canonical,
     getCanonicalRefName2: canonical,
     getRegionForRefName: (refName: string) => {
