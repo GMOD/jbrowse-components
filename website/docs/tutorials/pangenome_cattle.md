@@ -113,9 +113,9 @@ the page. The build scripts start from them:
 ## Open chr23 with small variants folded {#overview-of-chr23-with-one-node-per-variant-region}
 
 We'll start with a whole chromosome, where the graph track reads its coarse
-tier, in which every variant under 10 kb is folded into the reference. As it
-draws, the graph track also folds each variant narrower than 10 pixels, which at
-this zoom leaves chr23 as one line with its genes:
+tier, in which every variant under 10 kb is folded into the reference. Some of
+the larger ones draw along chr23, bigger than their true length so that they can
+be seen:
 
 - Open
   [chr23 on the portal page](https://genomes.jbrowse.org/pangenomes/bovine/?region=chr23)
@@ -125,7 +125,7 @@ this zoom leaves chr23 as one line with its genes:
 
 The link opens the whole chromosome, `chr23:1-52,498,615`.
 
-<Figure caption="Chromosome 23 as one line, under its RefSeq genes. The segments-per-bubble curve climbs highest in a cluster at BoLA, the cattle MHC, where the assemblies differ most." src="/img/pangenome/bovine_whole_chromosome.png" />
+<Figure caption="Chromosome 23 in the graph, below its RefSeq genes. An arch skips sequence the reference has, and a dark bar is sequence it lacks. The segments-per-bubble curve climbs highest in a cluster at BoLA, the cattle MHC, where the assemblies differ most." src="/img/pangenome/bovine_whole_chromosome.png" />
 
 ## Open HSPA1A with the assemblies as lanes
 

@@ -192,7 +192,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
             'bovine_bubble_score',
             // Past the adapter's aboveBpPerPx, the graph display cuts the
             // coarse tier; the feature display reads only the fine pair.
-            graphTrack('bovine_minigraph_walks', { height: 210 }),
+            graphTrack('bovine_minigraph_walks', { height: 380 }),
           ],
         },
       ],
@@ -200,7 +200,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
     readySelector: graphCutDrawn('coarse'),
     readyTimeout: 300000,
     viewportWidth: 1400,
-    viewportHeight: 710,
+    viewportHeight: 880,
     tooltip: 'hide',
     annotations: [
       {
