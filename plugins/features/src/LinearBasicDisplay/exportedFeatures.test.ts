@@ -61,3 +61,25 @@ test("the display's filter applies as the worker's admission applies it", async 
     'geneB',
   ])
 })
+
+test('a hidden section leaves out its features in a region nothing has loaded', async () => {
+  const { display } = createTestEnvironment().createDisplay()
+  display.facetByField('type')
+  display.hideGroup('gene')
+  expect(display.rpcDataMap.size).toBe(0)
+  expect(ids(await display.exportedFeatures(fetched))).toEqual(['repeatC'])
+
+  const stranded = [1, -1].map(
+    strand =>
+      new SimpleFeature({
+        uniqueId: `s${strand}`,
+        refName: 'ctgA',
+        start: 1,
+        end: 2,
+        strand,
+      }),
+  )
+  display.facetByField('strand')
+  display.hideGroup('-1')
+  expect(ids(await display.exportedFeatures(stranded))).toEqual(['s1'])
+})

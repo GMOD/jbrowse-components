@@ -12,7 +12,7 @@ import SkipPreviousIcon from '@mui/icons-material/SkipPrevious'
 import type { LinearGenomeViewModel } from './model.ts'
 import type { BaseTrackModel } from '@jbrowse/core/pluggableElementTypes/models'
 import type { MenuItem } from '@jbrowse/core/ui'
-import type { Region } from '@jbrowse/core/util'
+import type { Feature, Region } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -22,6 +22,14 @@ export type StepDirection = 1 | -1
 interface Span {
   start: number
   end: number
+}
+
+/** Which fetched features a display draws, read as each step starts. */
+export interface StepSettings {
+  /** predicates the worker tests, on fields only its record holds */
+  filters?: FieldPredicate[]
+  /** what the main thread tests after them */
+  drawn?: (features: Feature[]) => Feature[] | Promise<Feature[]>
 }
 
 const FIRST_SPAN_BP = 1000
@@ -120,13 +128,11 @@ async function step(
   self: IStateTreeNode,
   view: LinearGenomeViewModel,
   direction: StepDirection,
-  filters: FieldPredicate[],
+  { filters, drawn = features => features }: StepSettings,
 ) {
   const session = getSession(self)
   const { rpcManager } = session
-  const { adapterConfig, activeDisplay } = getContainingTrack(
-    self,
-  ) as BaseTrackModel
+  const { adapterConfig } = getContainingTrack(self) as BaseTrackModel
   const sessionId = getRpcSessionId(self)
   const onTrack = onTrackAssembly(self)
   const screenBp = view.width * view.bpPerPx
@@ -146,7 +152,7 @@ async function step(
     readFeatures: async region =>
       onTrack(region.assemblyName)
         ? (
-            await activeDisplay.exportedFeatures(
+            await drawn(
               // eslint-disable-next-line no-restricted-syntax -- reports nothing: each read is capped small, with no surface up to show a phase
               await rpcManager.call(sessionId, 'CoreGetFeatures', {
                 adapterConfig,
@@ -177,20 +183,19 @@ const lastStep = new WeakMap<object, Promise<void>>()
 
 /**
  * Center the view on the nearest feature this display draws off the side of
- * the screen `direction` names. `filters` are the display's predicates only a
- * worker applies; `exportedFeatures` answers for the rest. A step waits for the
- * one before it, so quick clicks each count.
+ * the screen `direction` names. A step waits for the one before it, so quick
+ * clicks each count.
  */
 export function stepToFeature(
   self: IStateTreeNode,
   direction: StepDirection,
-  filters: FieldPredicate[] = [],
+  settings: () => StepSettings,
 ) {
   const view = getContainingView(self) as LinearGenomeViewModel
   const next = (lastStep.get(view) ?? Promise.resolve()).then(async () => {
     if (isAlive(self)) {
       try {
-        await step(self, view, direction, filters)
+        await step(self, view, direction, settings())
       } catch (e) {
         console.error(e)
         getSession(view).notifyError(`${e}`, e)
@@ -204,7 +209,7 @@ export function stepToFeature(
 /** Rows that step the view between a display's features, menu left open. */
 export function stepToFeatureMenuItems(
   self: IStateTreeNode,
-  filters?: FieldPredicate[],
+  settings: () => StepSettings = () => ({}),
 ): MenuItem[] {
   return 'centerAt' in getContainingView(self)
     ? [
@@ -213,7 +218,7 @@ export function stepToFeatureMenuItems(
           icon: SkipNextIcon,
           keepMenuOpen: true,
           onClick: () => {
-            void stepToFeature(self, 1, filters)
+            void stepToFeature(self, 1, settings)
           },
         },
         {
@@ -221,7 +226,7 @@ export function stepToFeatureMenuItems(
           icon: SkipPreviousIcon,
           keepMenuOpen: true,
           onClick: () => {
-            void stepToFeature(self, -1, filters)
+            void stepToFeature(self, -1, settings)
           },
         },
       ]

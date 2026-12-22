@@ -213,6 +213,11 @@ label); basics like "About track" are always available from the track selector.
 **Display types**, on a track that has more than one display, switches how the
 track draws its data. Each track type's guide describes its displays.
 
+**Next feature** and **Previous feature**, on gene, BED and variant tracks, move
+the view to the nearest feature off the right or left side of the screen, at the
+same zoom. The menu stays open, so you can click again to keep going. Features
+you filtered out or hid are passed over.
+
 ## Filtering tracks
 
 The filter box at the top of Available tracks keeps the tracks that contain

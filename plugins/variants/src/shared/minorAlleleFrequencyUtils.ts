@@ -196,6 +196,19 @@ export function isSiteField(field: string) {
   return SITE_FILTER_FIELDS.includes(field)
 }
 
+const SITE_FIELD_JEXL: Record<string, string> = {
+  minorAlleleFrequency: 'jexl:maf(feature)',
+  missingness: 'jexl:missingness(feature)',
+}
+
+/**
+ * The site fields as predicates a plain feature fetch can test, for a caller
+ * with no genotype analysis to take an allele summary from.
+ */
+export function siteFilterOnRecords(siteFilter: readonly FieldPredicate[]) {
+  return siteFilter.map(p => ({ ...p, field: SITE_FIELD_JEXL[p.field]! }))
+}
+
 /**
  * The site test the `filter` list's site fields compile to, once per fetch. A
  * site with no called allele anywhere has no cell to draw, so it fails

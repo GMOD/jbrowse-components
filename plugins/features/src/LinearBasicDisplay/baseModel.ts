@@ -79,7 +79,7 @@ import {
 } from './components/labelPositioning.ts'
 import { resolveRegionColors } from './components/resolveRegionColors.ts'
 import { featureColorScaleViews } from './derivedColorKey.ts'
-import { knownSections } from './facet.ts'
+import { hiddenSectionTest, knownSections } from './facet.ts'
 import { featureBandViews } from './featureBandViews.ts'
 import { featureContextMenuItems } from './featureContextMenu.ts'
 import {
@@ -537,14 +537,19 @@ export default function baseStateModelFactory(
       exportedFeatures(features: Feature[]) {
         const { displayConfig, soloFeatureIds, hiddenFeatureIds } =
           self.rpcProps()
+        const { jexl } = getEnv(self).pluginManager
         const admits = buildFeatureAdmission({
           config: displayConfig,
-          jexl: getEnv(self).pluginManager.jexl,
+          jexl,
           soloFeatureIds,
           hiddenFeatureIds,
         })
-        const inHiddenSection = self.hiddenGroupFeatureIds
-        return features.filter(f => admits(f) && !inHiddenSection?.has(f.id()))
+        const inHiddenSection = hiddenSectionTest(
+          self.facet,
+          self.hiddenGroups,
+          jexl,
+        )
+        return features.filter(f => admits(f) && !inHiddenSection?.(f))
       },
     }))
     .views(self => ({
@@ -1421,7 +1426,12 @@ export default function baseStateModelFactory(
        * #method
        */
       trackMenuItems(): MenuItem[] {
-        return [...stepToFeatureMenuItems(self), ...featureTrackMenuItems(self)]
+        return [
+          ...stepToFeatureMenuItems(self, () => ({
+            drawn: features => self.exportedFeatures(features),
+          })),
+          ...featureTrackMenuItems(self),
+        ]
       },
     }))
 }

@@ -28,6 +28,7 @@ export {
 } from './RenderFeatureDataRPC/featureNameField.ts'
 export {
   hiddenSectionFeatureIds,
+  hiddenSectionTest,
   knownSections,
   sectionHeadPxOn,
 } from './LinearBasicDisplay/facet.ts'

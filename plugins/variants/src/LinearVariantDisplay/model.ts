@@ -43,12 +43,13 @@ import { keyWindowsOf } from '@jbrowse/display-kit/keyWindows'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
-import { types } from '@jbrowse/mobx-state-tree'
+import { getEnv, types } from '@jbrowse/mobx-state-tree'
 import {
   createFeatureDetailsOpener,
   FeatureGateMixin,
   FeatureHighlightModel,
   featureHighlightListActions,
+  hiddenSectionTest,
 } from '@jbrowse/plugin-features/band'
 import {
   containingLgv,
@@ -82,6 +83,7 @@ import {
   resolveSampleName,
 } from '../shared/getSources.ts'
 import { CellSolidColorDialog } from '../shared/lazyDialogs.ts'
+import { siteFilterOnRecords } from '../shared/minorAlleleFrequencyUtils.ts'
 import {
   sortGenotypeClasses,
   withSiteGenotypes,
@@ -1517,7 +1519,23 @@ export function stateModelFactory(
            */
           trackMenuItems(): MenuItem[] {
             return [
-              ...stepToFeatureMenuItems(self, self.filters),
+              ...stepToFeatureMenuItems(self, () => {
+                const { filters, siteFilter } = self.rpcProps()
+                const inHiddenSection = self.drawsGenotypeRows
+                  ? undefined
+                  : hiddenSectionTest(
+                      self.recordsFacet,
+                      self.recordsHiddenGroups,
+                      getEnv(self).pluginManager.jexl,
+                    )
+                return {
+                  filters: [...filters, ...siteFilterOnRecords(siteFilter)],
+                  drawn: features =>
+                    inHiddenSection
+                      ? features.filter(f => !inHiddenSection(f))
+                      : features,
+                }
+              }),
               ...superTrackMenuItems(),
               ...variantTrackMenuItems(self as LinearVariantDisplayModel),
               ...editPlotMenuItems(self),
