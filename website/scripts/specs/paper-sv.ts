@@ -37,8 +37,7 @@ export const partLabel = (part: number, text: string): Annotation => ({
   },
 })
 
-// the view's header takes a second line at this width
-const PAPER = { width: 820, trim: -36 }
+const PAPER = { width: 820 }
 
 export const paperSvSpecs: ScreenshotSpec[] = [
   junctionScaffold('paper/sv_junction_scaffold', {
@@ -76,6 +75,8 @@ export const paperSvSpecs: ScreenshotSpec[] = [
   }),
   scaffoldOverview('paper/sv_scaffold_overview', {
     ...PAPER,
+    // three genomes take the view's header to a second line at this width
+    trim: -36,
     hideAppBar: true,
     level: 60,
     annotations: [

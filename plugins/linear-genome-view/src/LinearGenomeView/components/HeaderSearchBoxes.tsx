@@ -18,6 +18,9 @@ const useStyles = makeStyles()(theme => ({
     alignItems: 'center',
     gap: theme.spacing(0.5),
     flexGrow: 1,
+    // else the box's own width is the least the group takes, and it wraps
+    // before it shrinks
+    minWidth: 0,
     maxWidth: 'max-content',
   },
 }))
