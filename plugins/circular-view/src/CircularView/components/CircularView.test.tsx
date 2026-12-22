@@ -3,7 +3,7 @@ import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { types } from '@jbrowse/mobx-state-tree'
 import { ThemeProvider } from '@mui/material/styles'
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 
 import stateModelFactory from '../model.ts'
 import CircularView from './CircularView.tsx'
@@ -19,10 +19,12 @@ function centerOf(view: CircularViewModel) {
   return { x: originX + cx, y: originY + cy }
 }
 
+const chr1 = { assemblyName: 'test', refName: 'chr1', start: 0, end: 1_000_000 }
+
 // the smallest tree the view renders in: getSession wants a parent carrying
 // rpcManager + configuration, and the ruler asks the assembly for a refName
 // color. No tracks, so the figure is the ideogram alone
-function setup() {
+function setup(regions = [chr1]) {
   const pluginManager = new PluginManager()
   pluginManager.createPluggableElements()
   pluginManager.configure()
@@ -46,9 +48,7 @@ function setup() {
   }) as unknown as { view: CircularViewModel }
   view.setWidth(800)
   view.setHeight(400)
-  view.setDisplayedRegions([
-    { assemblyName: 'test', refName: 'chr1', start: 0, end: 1_000_000 },
-  ])
+  view.setDisplayedRegions(regions)
   const { getByTestId } = render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <CircularView model={view} />
@@ -269,4 +269,53 @@ test('a pointer off every ring reaches the chord under it', () => {
   fireEvent.pointerMove(svg, { clientX: c.x + 10, clientY: c.y, buttons: 0 })
   fireEvent.pointerLeave(svg)
   expect(view.hoveredChord).toBeUndefined()
+})
+
+// the band is 8 px deep, so its ticks and label answer for it too
+test('a click of either button on a chromosome or its label opens its menu', () => {
+  const { view, svg } = setup([chr1, { ...chr1, refName: 'chr2' }])
+  const [, chr2] = view.staticSlices
+  const angle = (chr2!.startRadians + chr2!.endRadians) / 2 + view.offsetRadians
+  const c = centerOf(view)
+  const at = (r: number) => ({
+    clientX: c.x + r * Math.cos(angle),
+    clientY: c.y + r * Math.sin(angle),
+  })
+  const band = at(view.radiusPx + 6)
+  const label = at(view.radiusPx + 35)
+
+  // false when the browser's own menu is refused
+  expect(fireEvent.contextMenu(svg, label)).toBe(false)
+  expect(screen.getByText('Show only chr2')).toBeTruthy()
+  fireEvent.click(screen.getByText('Hide chr2'))
+  expect(view.displayedRegions.map(r => r.refName)).toEqual(['chr1'])
+
+  view.showAllRegions()
+  fireEvent.click(svg, band)
+  expect(screen.getByText('Show only chr2')).toBeTruthy()
+})
+
+test('a click off every chromosome opens no menu', () => {
+  const { view, svg } = setup([chr1, { ...chr1, refName: 'chr2' }])
+  const c = centerOf(view)
+  expect(fireEvent.contextMenu(svg, { clientX: c.x, clientY: c.y })).toBe(true)
+  expect(screen.queryByRole('menu')).toBeNull()
+})
+
+test('a right-click partway through a drag opens no menu', () => {
+  const { view, svg } = setup([chr1, { ...chr1, refName: 'chr2' }])
+  const c = centerOf(view)
+  const [slice] = view.staticSlices
+  const angle =
+    (slice!.startRadians + slice!.endRadians) / 2 + view.offsetRadians
+  const r = view.radiusPx + 6
+  const at = {
+    clientX: c.x + r * Math.cos(angle),
+    clientY: c.y + r * Math.sin(angle),
+    pointerId: 1,
+  }
+  fireEvent.pointerDown(svg, { ...at, button: 0, buttons: 1 })
+  fireEvent.pointerMove(svg, { ...at, clientX: at.clientX - 20, buttons: 1 })
+  fireEvent.contextMenu(svg, at)
+  expect(screen.queryByRole('menu')).toBeNull()
 })

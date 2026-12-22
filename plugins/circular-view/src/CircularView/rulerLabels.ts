@@ -100,8 +100,8 @@ export function regionLabelText(region: SliceRegion) {
  * a plasmid map titles itself. Its arc then carries no label.
  */
 export function middleTitle(staticSlices: readonly Slice[]) {
-  const [only, ...rest] = staticSlices
-  return only && rest.length === 0 && !only.region.elided
+  const [only] = staticSlices
+  return only && staticSlices.length === 1 && !only.region.elided
     ? only.region
     : undefined
 }
@@ -156,9 +156,31 @@ export function maxLabelGutterPx(labels: string[]) {
 }
 
 /**
- * How far past the ruler arc this figure's labels reach: the ticks, then a
- * line when the labels run along their arcs, the longest label when they
- * radiate. The SVG export sizes its canvas by it.
+ * How far past the ruler arc one slice reaches: its ticks, then a line when
+ * the labels run along their arcs, its label's length when they radiate.
+ */
+export function sliceReachPx(
+  slice: Slice,
+  model: {
+    radiusPx: number
+    staticSlices: Slice[]
+  },
+  fontFamily?: string,
+  alongArcs = labelsRunAlongArcs(model, fontFamily),
+) {
+  const text = sliceLabelText(slice, model.staticSlices)
+  return labelIsDrawn(text, sliceArcWidthPx(slice, model.radiusPx))
+    ? Math.max(
+        tickReachPx,
+        labelOffsetPx +
+          (alongArcs ? labelFontSizePx : labelWidthPx(text, fontFamily)),
+      )
+    : tickReachPx
+}
+
+/**
+ * How far past the ruler arc this figure's slices reach. The SVG export sizes
+ * its canvas by it.
  */
 export function labelGutterPx(
   model: {
@@ -167,19 +189,11 @@ export function labelGutterPx(
   },
   fontFamily?: string,
 ) {
-  const { radiusPx, staticSlices } = model
   const alongArcs = labelsRunAlongArcs(model, fontFamily)
   return max(
-    staticSlices.map(slice => {
-      const text = sliceLabelText(slice, staticSlices)
-      if (!labelIsDrawn(text, sliceArcWidthPx(slice, radiusPx))) {
-        return 0
-      }
-      return (
-        labelOffsetPx +
-        (alongArcs ? labelFontSizePx : labelWidthPx(text, fontFamily))
-      )
-    }),
+    model.staticSlices.map(slice =>
+      sliceReachPx(slice, model, fontFamily, alongArcs),
+    ),
     tickReachPx,
   )
 }

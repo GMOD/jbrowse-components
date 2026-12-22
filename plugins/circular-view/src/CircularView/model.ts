@@ -7,6 +7,7 @@ import { TrackSelector as TrackSelectorIcon } from '@jbrowse/core/ui/Icons'
 import { legendSpecOf } from '@jbrowse/core/ui/colorScale'
 import { showLegendCheckboxItem } from '@jbrowse/core/ui/menuItems'
 import {
+  assembleLocString,
   clamp,
   getDialogHost,
   getSession,
@@ -67,9 +68,12 @@ import {
 } from '@jbrowse/synteny-core'
 import CalendarViewDayIcon from '@mui/icons-material/CalendarViewDay'
 import CenterFocusStrongIcon from '@mui/icons-material/CenterFocusStrong'
+import DataUsageIcon from '@mui/icons-material/DataUsage'
 import FolderOpenIcon from '@mui/icons-material/FolderOpen'
 import PaletteIcon from '@mui/icons-material/Palette'
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
+import VisibilityIcon from '@mui/icons-material/Visibility'
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import { autorun } from 'mobx'
 
 import { ChordPass } from '../chords/chordPass.ts'
@@ -90,7 +94,7 @@ import {
 } from './fitLayout.ts'
 import { circularLaunchKeys } from './launchKeys.ts'
 import { buttonTurn, zoomAnchor, zoomedPoint } from './navigation.ts'
-import { ideogramBand } from './rulerLabels.ts'
+import { ideogramBand, sliceReachPx } from './rulerLabels.ts'
 import { buildChordAxis, gapUnitsAfter, layoutSlices } from './slices.ts'
 
 import type { PaintRun } from '../chords/ideogramPaint.ts'
@@ -305,6 +309,11 @@ function stateModelFactory(pluginManager: PluginManager) {
         displayedRegions: types.stripDefault(types.frozen<Region[]>(), []),
         /**
          * #property
+        /**
+         * #property
+         * the regions the circle drew before the reader hid some of them
+         */
+        regionsBeforeHiding: types.frozen<Region[] | undefined>(),
          * how far out the circle may zoom, as the smallest radius it shrinks
          * to; it caps bpPerPx
          */
@@ -634,6 +643,23 @@ function stateModelFactory(pluginManager: PluginManager) {
         return [...new Set(self.displayedRegions.map(r => r.assemblyName))]
       },
       /**
+       * #getter
+       * what `showAllRegions` goes back to, where it would draw more: the
+       * regions before the reader hid some, else each genome's whole
+       */
+      get hiddenFromRegions(): Region[] | undefined {
+        const { assemblyManager } = getSession(self)
+        const all =
+          self.regionsBeforeHiding ??
+          this.assemblyNames.flatMap(
+            name => assemblyManager.get(name)?.wholeGenomeRegions ?? [],
+          )
+        return !self.disableImportForm &&
+          all.length > self.displayedRegions.length
+          ? all
+          : undefined
+      },
+      /**
        * #method
        * the tracks drawing ribbons, which the view's color settings paint
        */
@@ -903,20 +929,25 @@ function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #method
-       * the place of the chromosome whose ideogram band holds a point `dx`,`dy`
-       * CSS px from the circle's centre in the screen frame
+       * the place of the chromosome whose ideogram band, ticks or label hold a
+       * point `dx`,`dy` CSS px from the circle's centre in the screen frame
        */
       bandAt(dx: number, dy: number): string | undefined {
-        const { innerPx, outerPx } = ideogramBand(self.radiusPx)
+        const { radiusPx } = self
+        const { staticSlices } = this
         const r = Math.hypot(dx, dy)
-        if (r < innerPx || r > outerPx) {
+        if (r < ideogramBand(radiusPx).innerPx) {
           return undefined
         }
         const radians = turnAt(dx, dy, self.offsetRadians)
-        const slice = this.staticSlices.find(
+        const slice = staticSlices.find(
           s => s.startRadians <= radians && radians < s.endRadians,
         )
-        return slice && !slice.region.elided ? slice.key : undefined
+        return slice &&
+          !slice.region.elided &&
+          r <= radiusPx + sliceReachPx(slice, { radiusPx, staticSlices })
+          ? slice.key
+          : undefined
       },
       /**
        * #method
@@ -1044,18 +1075,24 @@ function stateModelFactory(pluginManager: PluginManager) {
        * #method
        * the tracks a linear view of one genome on this circle opens with: each
        * track on that genome but the synteny tracks, a ring as its display and
-       * a chord track as the linear view's own
+       * a chord track as the linear view's own. The SV inspector's chord track
+       * is its own and in no session, so no other view can open it
        */
       linearTracksFor(assemblyName: string): TrackInit[] {
-        const { assemblyManager } = getSession(self)
+        const session = getSession(self)
+        const { assemblyManager } = session
         return self.tracks.flatMap(({ configuration, displays }) => {
           const onGenome = getConfAssemblyNamesOrNone(configuration).some(
             name => isSameAssemblyName(name, assemblyName, assemblyManager),
           )
-          if (!onGenome || isSyntenyTrack(configuration)) {
+          const trackId = readConfObject(configuration, 'trackId')
+          if (
+            !onGenome ||
+            isSyntenyTrack(configuration) ||
+            !session.getTrackById(trackId)
+          ) {
             return []
           }
-          const trackId = readConfObject(configuration, 'trackId')
           const display = displays[0]
           return [
             display && self.isRingDisplay(display)
@@ -1243,8 +1280,28 @@ function stateModelFactory(pluginManager: PluginManager) {
        */
       setDisplayedRegions(regions: Region[]) {
         self.displayedRegions = cast(regions)
+        self.regionsBeforeHiding = undefined
         self.autoFit = true
         this.fitToWindow()
+      },
+
+      /**
+       * #action
+       * draw only the regions `keep` answers for, which `showAllRegions` undoes
+       */
+      filterRegions(keep: (region: Region) => boolean) {
+        const before = self.regionsBeforeHiding ?? self.displayedRegions
+        this.setDisplayedRegions(self.displayedRegions.filter(keep))
+        self.regionsBeforeHiding = before
+      },
+
+      /**
+       * #action
+       */
+      showAllRegions() {
+        if (self.hiddenFromRegions) {
+          this.setDisplayedRegions(self.hiddenFromRegions)
+        }
       },
 
       /**
@@ -1560,6 +1617,88 @@ function stateModelFactory(pluginManager: PluginManager) {
     }))
     .views(self => ({
       /**
+       * #getter
+       * the menu item that undoes `filterRegions`, while it would
+       */
+      get showAllMenuItems(): MenuItem[] {
+        return self.hiddenFromRegions
+          ? [
+              {
+                label: 'Show all chromosomes',
+                icon: DataUsageIcon,
+                onClick: () => {
+                  self.showAllRegions()
+                },
+              },
+            ]
+          : []
+      },
+    }))
+    .views(self => ({
+      /**
+       * #method
+       * the menu on the chromosome `bandAt` names, which hides and shows
+       * chromosomes unless the host picks them (`disableImportForm`)
+       */
+      chromosomeMenuItems(key: string): MenuItem[] {
+        const slice = self.staticSlices.find(s => s.key === key)
+        if (!slice || slice.region.elided) {
+          return []
+        }
+        const { assemblyName, refName, start, end } = slice.region
+        const session = getSession(self)
+        const isThis = (r: Region) =>
+          r.assemblyName === assemblyName &&
+          r.refName === refName &&
+          r.start === start &&
+          r.end === end
+        const inGenome = self.displayedRegions.filter(
+          r => r.assemblyName === assemblyName,
+        )
+        const genome =
+          session.assemblyManager.get(assemblyName)?.displayName ?? assemblyName
+        const name =
+          self.assemblyNames.length > 1 ? `${refName} of ${genome}` : refName
+        return [
+          ...(inGenome.some(r => !isThis(r)) && !self.disableImportForm
+            ? [
+                {
+                  label: `Show only ${name}`,
+                  icon: VisibilityIcon,
+                  onClick: () => {
+                    self.filterRegions(
+                      r => r.assemblyName !== assemblyName || isThis(r),
+                    )
+                  },
+                },
+                {
+                  label: `Hide ${name}`,
+                  icon: VisibilityOffIcon,
+                  onClick: () => {
+                    self.filterRegions(r => !isThis(r))
+                  },
+                },
+              ]
+            : []),
+          ...self.showAllMenuItems,
+          ...(pluginManager.viewTypes.has('LinearGenomeView')
+            ? [
+                {
+                  label: 'Open in linear genome view',
+                  icon: CalendarViewDayIcon,
+                  onClick: () => {
+                    void session.launchView('LinearGenomeView', {
+                      assembly: assemblyName,
+                      loc: assembleLocString({ refName, start, end }),
+                      tracks: self.linearTracksFor(assemblyName),
+                    })
+                  },
+                },
+              ]
+            : []),
+        ]
+      },
+      /**
        * #method
        * return the view menu items, none while the import form shows
        */
@@ -1589,6 +1728,7 @@ function stateModelFactory(pluginManager: PluginManager) {
             },
             icon: CenterFocusStrongIcon,
           },
+          ...self.showAllMenuItems,
           {
             label: 'Export image...',
             icon: PhotoCameraIcon,

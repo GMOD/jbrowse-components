@@ -8,6 +8,7 @@ import { wheelTurn, wheelZoomLog } from '../navigation.ts'
 
 import type { RingPointerEvent } from '../../rings/ringPointer.ts'
 import type { CircularViewModel } from '../model.ts'
+import type { ContextMenuAnchor } from '@jbrowse/core/ui/ContextMenu'
 
 // how far a press travels before it rotates rather than clicks
 const DRAG_THRESHOLD_PX = 4
@@ -24,7 +25,8 @@ function offsetFromCenter(
 
 /**
  * The circle's gestures: a wheel zooms about the pointer or rotates, a drag
- * rotates, and a pointer reaches the ring, ideogram band or chord under it.
+ * rotates, a pointer reaches the ring, ideogram band or chord under it, and a
+ * click of either button on a chromosome opens its menu.
  */
 export function useCircularInteraction(model: CircularViewModel) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -36,6 +38,9 @@ export function useCircularInteraction(model: CircularViewModel) {
     model.ringHost,
   ))
   const draggedRef = useRef(false)
+  const [chromosomeMenu, setChromosomeMenu] = useState<
+    (ContextMenuAnchor & { key: string }) | undefined
+  >(undefined)
 
   useEffect(() => {
     return () => {
@@ -126,6 +131,10 @@ export function useCircularInteraction(model: CircularViewModel) {
         clientX,
         clientY,
       )
+    } else if (band !== undefined && model.chromosomeMenuItems(band).length) {
+      model.setHover(undefined)
+      setChromosomeMenu({ clientX, clientY, key: band })
+      return false
     } else if (type === 'click' && hit) {
       hit.display.clickFeature(hit.feature)
     }
@@ -149,6 +158,10 @@ export function useCircularInteraction(model: CircularViewModel) {
   return {
     containerRef,
     isDragging,
+    chromosomeMenu,
+    closeChromosomeMenu: () => {
+      setChromosomeMenu(undefined)
+    },
     figureProps: {
       // primary button only, so a right-drag does not spin the figure
       onPointerDown: (event: React.PointerEvent<SVGSVGElement>) => {
@@ -203,7 +216,7 @@ export function useCircularInteraction(model: CircularViewModel) {
         }
       },
       onContextMenu: (event: React.MouseEvent<SVGSVGElement>) => {
-        if (routePointer(event, 'contextmenu') === false) {
+        if (isDragging || routePointer(event, 'contextmenu') === false) {
           event.preventDefault()
         }
       },

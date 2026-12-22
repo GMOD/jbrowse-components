@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react'
 
 import { ErrorBanner, ResizeHandle, ViewLoadingScreen } from '@jbrowse/core/ui'
+import ContextMenu from '@jbrowse/core/ui/ContextMenu'
 import { getEnv } from '@jbrowse/core/util/mstUtils'
 import { cx, makeStyles } from '@jbrowse/core/util/tss-react'
 import { FloatingLegend } from '@jbrowse/display-ui'
@@ -51,6 +52,9 @@ const useStyles = makeStyles()(theme => ({
   },
   crosshair: {
     cursor: 'crosshair',
+  },
+  pointer: {
+    cursor: 'pointer',
   },
   resizeHandle: {
     position: 'absolute',
@@ -181,8 +185,13 @@ const CircularViewLoaded = observer(function CircularViewLoaded({
     hideVerticalResizeHandle,
   } = model
   const { classes } = useStyles()
-  const { containerRef, isDragging, figureProps } =
-    useCircularInteraction(model)
+  const {
+    containerRef,
+    isDragging,
+    chromosomeMenu,
+    closeChromosomeMenu,
+    figureProps,
+  } = useCircularInteraction(model)
 
   return (
     <div
@@ -206,7 +215,10 @@ const CircularViewLoaded = observer(function CircularViewLoaded({
               ? classes.grabbing
               : model.hoversChord
                 ? classes.crosshair
-                : classes.grab,
+                : model.hover?.kind === 'band' &&
+                    model.chromosomeMenuItems(model.hover.key).length
+                  ? classes.pointer
+                  : classes.grab,
           )}
           style={{
             transform: `rotate(${offsetRadians}rad)`,
@@ -223,6 +235,13 @@ const CircularViewLoaded = observer(function CircularViewLoaded({
       </div>
       <RingStrips host={model.ringHost} />
       <PointerTooltip model={model} />
+      <ContextMenu
+        anchor={chromosomeMenu}
+        menuItems={() =>
+          chromosomeMenu ? model.chromosomeMenuItems(chromosomeMenu.key) : []
+        }
+        onClose={closeChromosomeMenu}
+      />
       {model.showLegend ? (
         <FloatingLegend
           title={model.legendSpec.title}

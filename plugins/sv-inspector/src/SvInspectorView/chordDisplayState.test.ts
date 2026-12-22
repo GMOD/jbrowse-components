@@ -63,6 +63,14 @@ test('selecting a record of an event names the chords of that event', async () =
   expect(display.highlightedFeatureIds).toBeUndefined()
 })
 
+// the chord track's config is in no session, and a linear view asked for it
+// opened on an error
+test("a linear view opened from the circle leaves the inspector's own track out", async () => {
+  const { view } = await inspectorWithRows()
+  await when(() => view.circularView.tracks.length > 0)
+  expect(view.circularView.linearTracksFor('volvox')).toEqual([])
+})
+
 test('a filter narrows what the chord display draws, on the same track', async () => {
   const { view } = await inspectorWithRows()
   await when(() => view.circularView.tracks.length > 0)
