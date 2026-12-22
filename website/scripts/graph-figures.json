@@ -15,6 +15,10 @@
     "loaded": "latest",
     "version": "13.5.0"
   },
+  "multiway_synteny/tomato_sb1_stack": {
+    "loaded": "latest",
+    "version": "13.23.1"
+  },
   "pangenome_cactus/graph_bubble": {
     "loaded": "latest",
     "version": "13.2.1"

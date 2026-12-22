@@ -373,28 +373,32 @@ models on its row:
           {
             "assembly": "GCF_036512215.1",
             "loc": "chr1:81,250,001-81,350,000",
-            "tracks": ["tomato_genes_MicroTom"]
+            "trackLabels": "hidden",
+            "tracks": [{ "trackId": "tomato_genes_MicroTom", "height": 80 }]
           },
           {
             "assembly": "TS-60",
             "loc": "chr1:80,771,499-80,871,499",
-            "tracks": ["tomato_liftoff_TS-60"]
+            "trackLabels": "hidden",
+            "tracks": [{ "trackId": "tomato_liftoff_TS-60", "height": 50 }]
           },
           {
             "assembly": "M82",
             "loc": "chr1:79,991,491-80,113,953",
-            "tracks": ["tomato_liftoff_M82"]
+            "trackLabels": "hidden",
+            "tracks": [{ "trackId": "tomato_liftoff_M82", "height": 50 }]
           },
           {
             "assembly": "Heinz1706",
             "loc": "chr1:80,707,478-80,852,402",
-            "tracks": ["tomato_liftoff_Heinz1706"]
+            "trackLabels": "hidden",
+            "tracks": [{ "trackId": "tomato_liftoff_Heinz1706", "height": 50 }]
           }
         ],
         "tracks": ["tomato_sv_loci_adjacent"],
         "encoding": { "color": "strand" },
         "mark": { "interpolate": "bump" },
-        "levelHeights": [110, 110, 110]
+        "levelHeights": [50, 50, 50]
       }
     ]
   }

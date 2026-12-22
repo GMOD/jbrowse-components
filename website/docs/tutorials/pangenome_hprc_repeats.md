@@ -405,33 +405,38 @@ copy:
           {
             "assembly": "HG01361.1",
             "loc": "CM089019.1:103,831,655-104,050,048",
-            "tracks": ["hprc_genes_HG01361_1"]
+            "trackLabels": "hidden",
+            "tracks": [{ "trackId": "hprc_genes_HG01361_1", "height": 62 }]
           },
           {
             "assembly": "hg38",
             "loc": "chr1:103,520,894-103,832,637",
-            "tracks": ["hg38_ncbiRefSeq_ucsc"]
+            "trackLabels": "hidden",
+            "tracks": [{ "trackId": "hg38_ncbiRefSeq_ucsc", "height": 62 }]
           },
           {
             "assembly": "HG00133.1",
             "loc": "CM090045.1:103,669,666-103,981,330",
-            "tracks": ["hprc_genes_HG00133_1"]
+            "trackLabels": "hidden",
+            "tracks": [{ "trackId": "hprc_genes_HG00133_1", "height": 62 }]
           },
           {
             "assembly": "NA18608.2",
             "loc": "CM089849.1:103,796,766-104,203,421",
-            "tracks": ["hprc_genes_NA18608_2"]
+            "trackLabels": "hidden",
+            "tracks": [{ "trackId": "hprc_genes_NA18608_2", "height": 62 }]
           },
           {
             "assembly": "HG00232.1",
             "loc": "CM089991.1:103,491,008-103,991,760",
-            "tracks": ["hprc_genes_HG00232_1"]
+            "trackLabels": "hidden",
+            "tracks": [{ "trackId": "hprc_genes_HG00232_1", "height": 62 }]
           }
         ],
         "tracks": ["amylase_adjacent"],
         "encoding": { "color": "strand" },
         "mark": { "interpolate": "bump" },
-        "levelHeights": [110, 110, 110, 110]
+        "levelHeights": [50, 50, 50, 50]
       }
     ]
   }

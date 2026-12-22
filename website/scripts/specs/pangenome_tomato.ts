@@ -110,15 +110,14 @@ const csrGraphSpec: ScreenshotSpec = {
 function stm3Callout(
   row: number,
   text: string,
+  dy: number,
   loc?: string,
-  dx = 150,
-  dy = 30,
 ): Annotation {
   const { assembly } = SB1_ROWS[row]!
   return {
     type: 'text',
     text,
-    fontSize: 18,
+    fontSize: 16,
     leader: true,
     anchor: {
       view: [0, row],
@@ -126,25 +125,27 @@ function stm3Callout(
       feature: 'STM3',
       ...(loc ? { loc } : {}),
     },
-    dx,
+    dx: 55,
     dy,
   }
 }
 
-// geneHeight shortens the rows where each holds one row of genes; sb1's rows
-// stack STM3's copies and keep the default.
 function stackSpec(
   id: string,
   rows: Row[],
   {
-    geneHeight,
-    viewportHeight = 1150,
+    geneHeights,
+    row = {},
+    levelHeight = 110,
+    viewportHeight,
     annotations,
   }: {
-    geneHeight?: number
-    viewportHeight?: number
-    annotations?: Annotation[]
-  } = {},
+    geneHeights: number[]
+    row?: { trackLabels?: string }
+    levelHeight?: number
+    viewportHeight: number
+    annotations: Annotation[]
+  },
 ): ScreenshotSpec {
   return {
     mode: 'url',
@@ -153,23 +154,24 @@ function stackSpec(
       views: [
         {
           type: 'LinearSyntenyView',
-          views: rows.map(({ assembly, loc }) => ({
+          views: rows.map(({ assembly, loc }, i) => ({
             assembly,
             loc,
+            ...row,
             tracks: [
               {
                 trackId:
                   assembly === MICROTOM
                     ? STACK_GENES
                     : `tomato_liftoff_${assembly}`,
-                ...(geneHeight ? { height: geneHeight } : {}),
+                height: geneHeights[i],
               },
             ],
           })),
           tracks: ['tomato_sv_loci_adjacent'],
           encoding: { color: 'strand' },
           mark: { interpolate: 'bump' },
-          levelHeights: rows.slice(1).map(() => 110),
+          levelHeights: rows.slice(1).map(() => levelHeight),
           // every ribbon is forward, so the strand key says nothing
           legend: { show: false },
         },
@@ -179,7 +181,7 @@ function stackSpec(
     readyTimeout: 240000,
     viewportWidth: 1400,
     viewportHeight,
-    ...(annotations ? { annotations } : {}),
+    annotations,
   }
 }
 
@@ -221,7 +223,7 @@ export const pangenomeTomatoSpecs: ScreenshotSpec[] = [
   // The 1.4 kb TS-623 holds and Heinz1706 lacks: the white wedge between them,
   // TS-623's chr11:59,001,300-59,002,760.
   stackSpec('csr', CSR_ROWS, {
-    geneHeight: 50,
+    geneHeights: [50, 50, 50, 50],
     viewportHeight: 940,
     annotations: [
       {
@@ -240,15 +242,19 @@ export const pangenomeTomatoSpecs: ScreenshotSpec[] = [
       },
     ],
   }),
-  // One callout per STM3 count, each on a copy the row's Liftoff placed
+  // One callout per STM3 count, each beside a copy the row's Liftoff placed
   // (Micro-Tom's matches TS-60's one); a `loc` picks one copy where a row
   // has several.
   stackSpec('sb1', SB1_ROWS, {
+    // Micro-Tom's row holds a gene in many pieces at its left edge
+    geneHeights: [80, 50, 50, 50],
+    row: { trackLabels: 'hidden' },
+    levelHeight: 50,
+    viewportHeight: 680,
     annotations: [
-      stm3Callout(1, 'one STM3'),
-      stm3Callout(2, 'two STM3 copies', 'chr1:80,049,700'),
-      // left of the copy, clear of LOC544075's label
-      stm3Callout(3, 'three STM3 copies', 'chr1:80,788,400', -100, 50),
+      stm3Callout(1, '1 copy', 14),
+      stm3Callout(2, '2 copies', 0, 'chr1:80,049,700'),
+      stm3Callout(3, '3 copies', 0, 'chr1:80,788,400'),
     ],
   }),
 ]
