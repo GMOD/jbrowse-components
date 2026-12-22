@@ -9,10 +9,11 @@ tutorial_category: Reviewing variant calls
 ---
 
 A somatic structural-variant caller hands back a VCF with a hundred records or
-more, and some of them are not somatic or not real. A real somatic call has
-reads in the tumor that split at the breakpoint, and none that do so in the
-matched normal. We review the calls from the COLO829 melanoma cell line, first
-one by hand and then the whole file as a queue of images.
+more, and some of them are not somatic or not real. A real somatic call shows in
+the tumor's reads and not in the matched normal's: reads that split at the
+breakpoint, or an insertion or deletion inside the reads themselves. We review
+the calls from the COLO829 melanoma cell line, first one by hand and then the
+whole file as a queue of images.
 
 <Figure caption="Two cards of the finished review page. Reads join chr7 to chr15 in the tumor alone (top). At the chr1 to chr19 call, the normal's reads split in the same place (bottom)." src="/img/sv_callset_review/two_cards.png" />
 
@@ -84,19 +85,20 @@ chr7:151,049,070-151,050,070 chr15:84,141,473-84,142,473
 ```
 
 Turn on the callset (**COLO829 somatic SVs (nanomonsv)**) and the tumor and the
-normal reads. In each reads track's menu, tick **View as pairs/link
-supplementary alignments**, which puts the pieces of one read on one row, and
-choose **Sort by → SV evidence first**.
+normal reads. In each reads track's menu, tick **Read connections → View as
+pairs/link supplementary alignments**, which puts the pieces of one read on one
+row, and choose **Sort by → SV evidence first**.
 
 <Figure caption="The two ends of r_56_1 side by side. Tumor reads (top) stop at one breakpoint and continue at the other. Normal reads (bottom) run straight through both." src="/img/sv_callset_review/call_reads.png" />
 
-This call is somatic: about a third of the tumor's reads cross from chr7 to
-chr15, the depth steps at both ends, and no normal read does either.
+This call is somatic: about half of the tumor's reads cross from chr7 to chr15,
+the depth steps at both ends, and no normal read does either.
 
-The rows of the SV inspector lead to the same kind of view: click the arrow at
-the start of a row for a
+The rows of the SV inspector lead to the same view: click the arrow at the start
+of a row, choose **Show both breakends** and pick **One row**. **Stacked
+panels** opens the two ends as a
 [breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
-of that call.
+instead.
 
 ## Render every call as an image
 
@@ -135,7 +137,10 @@ npx serve portal
 ```
 
 The [hosted COLO829 review page](https://jbrowse.org/demos/colo829_review/) was
-built this way, with the genes and repeats drawn as well. On either one:
+built this way, with the genes and repeats drawn as well. A card counts split
+reads for a call with two ends, and reads with the insertion or deletion for a
+short one, since a read holds a short event whole and does not split. On either
+one:
 
 - press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to mark a card real, needing
   a look, or an artifact, and <kbd>j</kbd> and <kbd>k</kbd> to move between
@@ -153,24 +158,31 @@ support it. Search the page for `r_2_0`, or open its two ends in JBrowse:
 chr1:168,054,850-168,055,850 chr19:23,849,882-23,850,882
 ```
 
-In both samples a few reads split at the same bases, and most of the others on
-chr19 have an insertion there, the purple triangle above the coverage. Click one
-of them: its insertion is about 1,100 bases long. The inserted sequence
-resembles a pseudogene on chr1, _GCSHP5_, so where the aligner split a read at
-the insertion, it placed that piece on chr1. The person inherited an insertion
-on chr19, and there is no translocation.
+The caller had already filtered it as `Too_low_VAF`, and the reads say why. The
+two windows show three things, each in both samples:
+
+- on chr19, every read that crosses the breakpoint has an insertion of about
+  1,130 bases, the purple triangle above the coverage
+- on chr1, almost every read has a deletion of about 1,170 bases, so the
+  coverage falls away to the right of the breakpoint
+- a few reads end at the chr19 breakpoint, and the aligner placed the rest of
+  them on chr1
+
+The inserted sequence resembles the stretch missing from chr1, a pseudogene
+named _GCSHP5_. That is why the aligner sent those read ends there. The person
+inherited both the insertion and the deletion, and there is no translocation.
 
 **Open in JBrowse** on a card opens the same windows with every track of the
 demo at hand.
 
 These patterns cover most doubtful calls:
 
-| In the reads                                  | Verdict                                           |
-| --------------------------------------------- | ------------------------------------------------- |
-| Splits in the tumor, none in the normal       | Somatic                                           |
-| The same splits in both                       | Inherited, or an artifact of the reference        |
-| No splits in either                           | Not real, or a wider `--flank` is needed          |
-| Splits scattered over a repeat, at low `MAPQ` | [Misplaced reads](/docs/tutorials/mappability_qc) |
+| In the reads                                                    | Verdict                                           |
+| --------------------------------------------------------------- | ------------------------------------------------- |
+| Splits, or the insertion or deletion itself, in the tumor alone | Somatic                                           |
+| The same event in both                                          | Inherited, or an artifact of the reference        |
+| Neither splits nor the event in either sample                   | Not real, or a wider `--flank` is needed          |
+| Splits scattered over a repeat, at low `MAPQ`                   | [Misplaced reads](/docs/tutorials/mappability_qc) |
 
 ## On your own files
 

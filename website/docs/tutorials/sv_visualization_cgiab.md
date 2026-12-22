@@ -40,9 +40,9 @@ conda install -c bioconda -c conda-forge samtools minimap2
 The Cancer Genome in a Bottle project
 ([C-GIAB](https://www.nist.gov/programs-projects/cancer-genome-bottle))
 publishes HG008-T, a pancreatic tumor cell line, and normal tissue from the same
-person, with reads, callsets and a finished assembly of the tumor. The tracks
-below read copies on jbrowse.org, so there is nothing to download for this
-locus.
+person, with reads, callsets and a near-complete assembly of the tumor. The
+tracks below read copies on jbrowse.org, so there is nothing to download for
+this locus.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -109,7 +109,8 @@ The callsets differ in the reads they were made from:
   "trackId": "hg008t_dragen_sv",
   "name": "HG008-T DRAGEN somatic SVs (Illumina)",
   "uri": "https://jbrowse.org/demos/cgiab/giab/dragen_4.2.4_HG008-mosaic_tumor.sv.vcf.gz",
-  "assemblyNames": ["GRCh38_GIABv3"]
+  "assemblyNames": ["GRCh38_GIABv3"],
+  "displayDefaults": { "genotypes": { "show": false } }
 }
 ```
 
@@ -197,7 +198,8 @@ The tumor reads here are a slice of the published BAM:
 
 `unit` puts the pieces of one read on one row, and `sort` puts the reads with a
 junction at the top. On a track of your own, both are in the track menu, as
-**View as pairs/link supplementary alignments** and under **Sort by**.
+**Read connections → View as pairs/link supplementary alignments** and **Sort by
+→ SV evidence first**.
 
 The reads settle it. In the tumor, every read that reaches either chr18 position
 stops there, and nearly all continue on chrX. Between the two positions the
@@ -205,8 +207,9 @@ tumor has no chr18 reads at all. The normal's reads run straight through both,
 so the second junction is real and somatic.
 
 The missing kilobase also says that no intact copy of this part of chr18 is
-left. The copy-number benchmark agrees: one copy of 18q is gone from here to the
-end of the arm, which [](/docs/tutorials/cnv_cgiab) follows to _SMAD4_.
+left. The copy-number benchmark agrees: the other parent's copy is gone from
+28,449,940, 31 kb to the left of the exchange, to the end of the arm.
+[](/docs/tutorials/cnv_cgiab) follows that loss to _SMAD4_.
 
 ## See why the short-read callers missed it
 
@@ -280,9 +283,9 @@ assembly:
 }
 ```
 
-Choose **Add → Linear synteny view**, put GRCh38_GIABv3 above HG008T_v3.2, and
-open the synteny track. Give the top row the two regions from before, and the
-bottom row the two joined scaffolds:
+Choose **Add → Linear synteny view** and the synteny track. If the form puts
+HG008T_v3.2 on top, click **Reverse rows**, then open it. Give the top row the
+two regions from before, and the bottom row the two joined scaffolds:
 
 ```text
 chr18_chrX_A_hap2:29,065,600-29,071,800 chr18_chrX_B_hap2:94,514,200-94,520,400
@@ -346,6 +349,8 @@ write the read files above. They:
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_demo_slices.sh
 bash build_demo_slices.sh   # writes ./demo_slices_build/
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_cgiab_reads_on_assembly.sh
+bash build_cgiab_reads_on_assembly.sh   # writes ./cgiab_reads_on_assembly/
 ```
 
 ## See also
@@ -362,4 +367,4 @@ bash build_demo_slices.sh   # writes ./demo_slices_build/
 - McDaniel et al. (2025).
   [Development and Extensive Sequencing of a Broadly-Consented Genome in a Bottle Matched Tumor-Normal Pair](https://doi.org/10.1038/s41597-025-05438-2)
 - Wagner et al. (2026).
-  [A complete human pancreatic cancer genome](https://doi.org/10.64898/2026.05.01.722316)
+  [A near-complete human pancreatic cancer genome](https://doi.org/10.64898/2026.05.01.722316)

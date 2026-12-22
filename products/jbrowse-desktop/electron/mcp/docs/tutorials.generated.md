@@ -446,6 +446,8 @@ Page: https://jbrowse.org/jb2/docs/tutorials/mappability_qc/
 - https://jbrowse.org/demos/1000g_slices/NA12878.chr5_SMN1_control.cram.crai
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/ucsc/hg38/config.json
+- https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz
+- https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz.csi
 - https://s3.amazonaws.com/1000g-ont/PROCESSED_DATA/ALIGNED_TO_CHM13/MINIMAP2_ALIGNED_BAMS/GM18501-ONT-chm13-R9-LSK110-guppy-sup-5mC.phased.bam
 - https://s3.amazonaws.com/1000g-ont/PROCESSED_DATA/ALIGNED_TO_HG38/MINIMAP2_ALIGNED_BAMS/GM18501-ONT-hg38-R9-LSK110-guppy-sup-5mC.phased.bam
 - https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram

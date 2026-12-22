@@ -8,4 +8,6 @@
 tutorials/local_ancestry.md 1
 tutorials/protein_variants_btg2.md 1
 tutorials/protein_variants_met_exon14.md 2
+tutorials/sv_visualization_cgiab.md 1
 tutorials/tcga_cohort_mutations.md 2
+tutorials/variant_interpretation.md 1

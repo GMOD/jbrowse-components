@@ -1257,14 +1257,14 @@ export const svSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'one copy from the chrX junction on',
+        text: 'one copy from here on',
         fontSize: 18,
         leader: true,
         dx: 140,
         dy: -50,
         anchor: {
           trackId: 'hg008_depth',
-          loc: 'chr18:28,482,000',
+          loc: 'chr18:28,449,940',
           fracY: 0.55,
         },
       },

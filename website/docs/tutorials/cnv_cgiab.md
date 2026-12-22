@@ -115,8 +115,8 @@ in `CN 2 (2|0)`:
 }
 ```
 
-Every track on this page uses the same colors: blue for a loss, red for a gain,
-grey for two copies.
+Every callset on this page uses the same colors: blue for a loss, red for a
+gain, grey for two copies.
 
 The copy ratio compares the tumor's depth with the normal's, in segments. A
 tumor with this much loss has fewer reads on every chromosome it kept than a
@@ -240,21 +240,23 @@ the bands are at 1/3 and 2/3.
 
 Open `chr18:21,500,000-80,373,285`:
 
-<Figure caption="The loss of 18q, SMAD4 included. Depth and copy ratio step down at 28.5 Mb and stay down to the end of the arm, and the BAF splits at the same place." src="/img/sv_cgiab/driver_smad4_loh.png" />
+<Figure caption="The loss of 18q, SMAD4 included. Depth and copy ratio step down at 28.45 Mb and stay down to the end of the arm, and the BAF splits at the same place." src="/img/sv_cgiab/driver_smad4_loh.png" />
 
-A copy-number change starts at a break in the chromosome. This one starts where
-chr18 is joined to chrX, the junction that
-[](/docs/tutorials/sv_visualization_cgiab) checks in the reads.
+A copy-number change starts at a break in the chromosome. This one starts at
+28,449,940, and what it removed is one parent's copy of the rest of the arm. The
+copy that is left is broken too, 31 kb further on, where it exchanged arms with
+chrX. That exchange moved sequence without losing it, so the depth does not
+change there. [](/docs/tutorials/sv_visualization_cgiab) checks it in the reads.
 
 ## Compare four callsets at CDKN2A
 
-A deletion shorter than a caller's segments goes missing from its output. Three
-more groups published copy number for this tumor, from different reads and in
-different units:
+Callers divide the genome into segments in different ways, so a short deletion
+can be in one callset and missing from the next. Three more groups published
+copy number for this tumor, from different reads and in different units:
 
 | Callset                                                    | Called from                   | Each segment has                     |
 | ---------------------------------------------------------- | ----------------------------- | ------------------------------------ |
-| NYGC ([BIC-seq2](https://doi.org/10.1073/pnas.1110574108)) | Illumina                      | a loss or a gain                     |
+| NYGC ([BIC-seq2](https://doi.org/10.1073/pnas.1110574108)) | Illumina                      | a copy ratio                         |
 | DRAGEN                                                     | Illumina                      | a copy number and an LOH class       |
 | [Wakhan](https://github.com/KolmogorovLab/Wakhan)          | PacBio HiFi, phased with Hi-C | a copy number for each parental copy |
 
@@ -272,19 +274,24 @@ different units:
     "compactness": "compact",
     "encoding": {
       "color": {
-        "field": "type",
+        "field": "log2",
         "scale": {
-          "domain": ["DEL", "DUP"],
-          "range": ["#2166ac", "#b2182b"],
-          "names": ["Loss (DEL)", "Gain (DUP)"]
+          "type": "threshold",
+          "domain": [-2, -0.1, 0.7],
+          "range": ["#2166ac", "#92c5de", "#e0e0e0", "#b2182b"],
+          "names": ["Both copies lost", "Loss", "Two copies", "Gain"]
         },
-        "legend": { "title": "Call" }
+        "legend": { "title": "Copy ratio" }
       }
     },
     "labels": { "name": "jexl:feature.type+' '+feature.cytoband" }
   }
 }
 ```
+
+NYGC's own `type` column says `DUP` for every segment above 0, which in this
+tumor includes the two-copy ones, so the color comes from the ratio and its cuts
+sit either side of 0.4.
 
 DRAGEN's record IDs hold the class (`DRAGEN:CNLOH:chr9:22631070-22939213`), so
 the label and the color both read it from there:
@@ -394,7 +401,9 @@ Open `chr9:21,930,000-21,990,000`, with RefSeq's genes from the hosted demo
 
 The tumor has no reads over 20 kb that includes two of _CDKN2A_'s three exons,
 so both copies are gone. The benchmark and NYGC call it. DRAGEN and Wakhan each
-run one long segment straight over it.
+run one long segment straight over it. Wakhan also gives the copy that remains a
+count of two, in pale red, where the reads on both sides of the gap are at the
+depth of one copy, as the benchmark has it.
 
 ## On your own files
 
@@ -436,6 +445,10 @@ bcftools mpileup -I -f GRCh38.fa -T hets.vcf.gz -a AD -q 1 -Q 0 HG008-T.cram |
   LC_COLLATE=C sort -k1,1 -k2,2n > baf.bedgraph
 bedGraphToBigWig baf.bedgraph GRCh38.chrom.sizes HG008-T_baf.bcftools.bw
 ```
+
+To draw the depth of any BAM without a copy-number caller, make a coverage
+bigWig with deepTools' `bamCoverage`, as [](/docs/tutorials/scrna_pseudobulk)
+does, and load it with the depth track's config.
 
 With short reads, take the depth from your copy-number caller, and use the same
 BAF commands with `-Q 20` in place of `-Q 0`. BIC-seq2's segments become a
@@ -482,4 +495,4 @@ npx --yes serve cgiab_build/jbrowse2
 - McDaniel et al. (2025).
   [Development and Extensive Sequencing of a Broadly-Consented Genome in a Bottle Matched Tumor-Normal Pair](https://doi.org/10.1038/s41597-025-05438-2)
 - Wagner et al. (2026).
-  [A complete human pancreatic cancer genome](https://doi.org/10.64898/2026.05.01.722316)
+  [A near-complete human pancreatic cancer genome](https://doi.org/10.64898/2026.05.01.722316)

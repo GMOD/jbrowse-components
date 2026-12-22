@@ -143,7 +143,7 @@ export default defineConfig({
     '/docs/tutorials/allvsall_synteny/': `${BASE}/docs/tutorials/synteny_visualization/#align-every-strain-in-one-run`,
     '/docs/tutorials/scatac_pseudobulk/': `${BASE}/docs/tutorials/scrna_pseudobulk/`,
     '/docs/tutorials/ld_mosquitoes/': `${BASE}/docs/tutorials/ld_human/`,
-    '/docs/tutorials/dog10k_lof/': `${BASE}/docs/tutorials/variant_interpretation/`,
+    '/docs/tutorials/dog10k_lof/': `${BASE}/docs/tutorials/protein_variants_dog_myelopathy/`,
     '/docs/tutorials/giab_hg002_reads/': `${BASE}/docs/user_guides/alignments_track/`,
     '/docs/user_guides/multiquantitative_track/': `${BASE}/docs/user_guides/quantitative_track/`,
     '/docs/config_guides/multiquantitative_track/': `${BASE}/docs/config_guides/quantitative_track/`,
