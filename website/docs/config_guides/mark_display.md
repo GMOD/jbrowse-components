@@ -1137,12 +1137,8 @@ the session names the mark display for it.
 
 - [](/docs/config_guides/mark_display_examples) is one complete config per idea
   over a hosted file, each with its picture and a live link: bars, points,
-  ramps, thresholds, bins, pileups, facets, labels, links and rows.
-- [](/docs/tutorials/alu_age) plots a BED column as bars colored by another
-  column and counts the rows per zoom-following bin.
-- [](/docs/tutorials/read_marks) plots a BAM's fields: depth as a coverage step,
-  insert size as a point per pair on a separate track, the reads stacked and
-  colored by a ramp, and a derived BED scanning a chromosome.
+  ramps, thresholds, bins, pileups, facets, labels, links, a read's fields and
+  rows.
 
 ## When a plugin is the next step
 

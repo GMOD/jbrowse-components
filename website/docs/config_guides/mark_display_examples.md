@@ -10,9 +10,9 @@ Each section below is one complete track config for `LinearMarkDisplay`, the
 picture it draws over a hosted file, and a link that opens the same view live.
 The first ten read one file, UCSC's RepeatMasker Alu rows for hg38, whose
 `milliDiv` column is a copy's divergence from its consensus; the rest read a BED
-of read pairs, a set of copy-number BigWigs and a PAF of genome alignments. Copy
-the config whose shape matches your file and change the field names.
-[](/docs/config_guides/mark_display) explains each slot.
+of read pairs, a CRAM, a set of copy-number BigWigs and a PAF of genome
+alignments. Copy the config whose shape matches your file and change the field
+names. [](/docs/config_guides/mark_display) explains each slot.
 
 ## Bars from a column
 
@@ -452,6 +452,54 @@ pair, stroked by its mapping quality.
 
 <Figure src="/img/mark_display_examples/links.png" caption="Pairs across a deletion, each an arc stroked by its mapping quality." />
 
+## A point per read pair
+
+An alignments track takes the mark display too, with a read's fields in place of
+a file's columns. The filter keeps the leftmost mate of each pair, where the
+template length is positive, so each pair draws once.
+
+```json addtrack config=https://jbrowse.org/demos/read_marks/config.json loc=chr20:32,934,000-32,945,000
+{
+  "type": "AlignmentsTrack",
+  "trackId": "na12878_read_marks",
+  "name": "NA12878 insert size (1000 Genomes, 30x)",
+  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
+  "assemblyNames": ["hg38"],
+  "displays": [
+    {
+      "type": "LinearMarkDisplay",
+      "encoding": { "y": { "axis": { "title": "Insert size (bp)" } } },
+      "marks": [
+        {
+          "mark": "point",
+          "transform": [
+            {
+              "type": "filter",
+              "expr": "jexl:feature.template_length > 0 && feature.template_length < 8000"
+            }
+          ],
+          "encoding": {
+            "y": "template_length",
+            "color": {
+              "field": "score",
+              "scale": {
+                "type": "linear",
+                "domainMin": 0,
+                "domainMax": 60,
+                "range": ["#bdbdbd", "#1f4e9a"]
+              },
+              "legend": { "title": "Mapping quality" }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+<Figure src="/img/read_marks/insert_size.png" caption="Insert size per read pair over an EFCAB8 deletion in NA12878, above the reads. Pairs that straddle the deletion stand far above the rest." />
+
 ## One row per file
 
 Over a multi-BigWig, `rows: "source"` gives each file a row on one shared axis,
@@ -597,8 +645,6 @@ itself:
 ## More
 
 [](/docs/config_guides/mark_display) shows a density and the raw features in one
-track across zooms and a facet over a BAM's haplotype tag;
-[](/docs/tutorials/alu_age) and [](/docs/tutorials/read_marks) each work through
-one file to answer one question. A
+track across zooms and a facet over a BAM's haplotype tag. A
 [lollipop plot](/docs/tutorials/tcga_cohort_mutations#count-the-tumors-per-mutation-as-a-lollipop)
 layers a `bar`, a `point` and a `text`.

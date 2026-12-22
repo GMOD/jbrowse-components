@@ -559,7 +559,7 @@ minutes and gigabytes of scratch.
 - [](/docs/tutorials/bxd_qtl)
 - [](/docs/tutorials/analyze_trio)
 - [](/docs/tutorials/scrna_pseudobulk)
-- [](/docs/tutorials/alu_age)
+- [](/docs/config_guides/mark_display_examples)
 - [](/docs/tutorials/alphagenome)
 - [](/docs/user_guides/clustering)
 - [](/docs/config_guides/tracks)

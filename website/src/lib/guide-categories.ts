@@ -165,8 +165,6 @@ export const TUTORIAL_ORDER = [
   'repeatmasker_classes',
   'organelle_map',
   'prokka_genbank',
-  'alu_age',
-  'read_marks',
   'cookbook',
   'display_settings',
   'embed_linear_genome_view',

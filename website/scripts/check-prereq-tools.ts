@@ -118,10 +118,6 @@ const ALLOWED = new Map([
     'jbrowse make-density runs it internally; the page shows the make-density invocation',
   ],
   [
-    'alu_age.md#bedGraphToBigWig',
-    'jbrowse make-density runs it internally; the page shows the make-density invocation',
-  ],
-  [
     'homoeolog_synteny.md#biopython',
     'a python library jcvi imports, not a command',
   ],

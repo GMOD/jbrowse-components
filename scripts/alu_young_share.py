@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Count one repeat family's copies per megabase and test whether its youngest
-lineage's share follows the family's density, for alu_age.md.
+lineage's share follows the family's density, for test_data/alu_age.
 
 Usage: alu_young_share.py <family.bed.gz> <out.bed> [young name prefix]
 

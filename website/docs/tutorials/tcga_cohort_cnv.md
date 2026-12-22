@@ -383,7 +383,7 @@ that `tcga_clinical_tsv.py` writes.
 - [](/docs/tutorials/bxd_qtl)
 - [](/docs/tutorials/chromhmm)
 - [](/docs/tutorials/population_cnv)
-- [](/docs/tutorials/alu_age)
+- [](/docs/config_guides/mark_display_examples)
 - [](/docs/tutorials/cnv_cgiab)
 - [](/docs/config_guides/jexl)
 

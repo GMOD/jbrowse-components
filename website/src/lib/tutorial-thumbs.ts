@@ -621,24 +621,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.45, 0.97],
     xband: [0.415, 0.648],
   },
-  alu_age: {
-    // The binned frame below the app header and the view's toolbar: the grey
-    // count over the young share turning from red to blue is the card.
-    src: 'alu_age/binned.png',
-    caption:
-      'Alu copies along human chromosome 1, and the share of them in the AluY subfamily.',
-    band: [0.3, 0.98],
-  },
-  read_marks: {
-    // The depth dip and the red and tan rows that span the deletion, with
-    // both callout pills in frame.
-    src: 'read_marks/depth.png',
-    caption:
-      "NA12878's reads at a one-copy deletion in EFCAB8: depth halves, and the pairs and split reads spanning it run across the gap.",
-    band: [0.38, 0.8],
-    xband: [0.28, 0.93],
-    position: 'center',
-  },
 }
 
 export interface ExtraDemoSpec extends ThumbSpec {

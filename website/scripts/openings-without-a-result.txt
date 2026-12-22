@@ -1,4 +1,3 @@
-tutorials/alu_age.md
 tutorials/bisulfite.md
 tutorials/chromhmm.md
 tutorials/cli_desktop.md
@@ -24,7 +23,6 @@ tutorials/pangenome_rice.md
 tutorials/pangenome_tomato.md
 tutorials/prokka_genbank.md
 tutorials/protein_domains.md
-tutorials/read_marks.md
 tutorials/repeatmasker_classes.md
 tutorials/rnaseq.md
 tutorials/scrna_pseudobulk.md

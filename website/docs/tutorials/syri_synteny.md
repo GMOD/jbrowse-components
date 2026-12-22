@@ -384,7 +384,7 @@ bash build_syri_synteny.sh my_syri rows.txt
 - [](/docs/tutorials/mcscan_synteny_grape_peach)
 - [](/docs/tutorials/odp_linkage_groups_synteny)
 - [](/docs/tutorials/hg002_haplotypes)
-- [](/docs/tutorials/alu_age)
+- [](/docs/config_guides/mark_display_examples)
 - [](/docs/tutorials/pangenome_arabidopsis_genes)
 - [](/docs/tutorials/pangenome_arabidopsis)
 

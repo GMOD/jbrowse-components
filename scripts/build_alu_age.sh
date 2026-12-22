@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # The age of every Alu copy along hg38, the dataset behind
-# website/docs/tutorials/alu_age.md.
+# test_data/alu_age.
 #
 # One scored BED becomes one track that plots a numeric column: each copy's
 # divergence from its consensus as a bar colored by subfamily lineage when
