@@ -150,7 +150,9 @@ export function openOrReuseSplitView({
 }
 
 /** One linear row, reused or built as `openOrReuse` says. */
-export function openOrReuseRow(target: LaunchTarget) {
+export function openOrReuseRow(
+  target: LaunchTarget,
+): Promise<{ view: LinearGenomeViewModel; reused: boolean }> {
   return openOrReuse({
     ...target,
     typeName: 'LinearGenomeView',
