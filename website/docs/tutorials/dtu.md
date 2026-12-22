@@ -125,7 +125,7 @@ res <- rowData(se)[["fitDTUResult_muscle_vs_liver"]]
 res$isoform_id <- rownames(res)
 
 # isoform fraction: a transcript's TPM over its gene's, averaged per tissue
-tp <- tpm[rownames(cnt), ]
+tp <- tpm[rownames(cnt), colnames(cnt)]
 frac <- tp / rowsum(tp, txinfo$gene_id)[txinfo$gene_id, ]
 res$dIF <- rowMeans(frac[, coldata$tissue == "muscle"], na.rm = TRUE) -
   rowMeans(frac[, coldata$tissue == "liver"], na.rm = TRUE)

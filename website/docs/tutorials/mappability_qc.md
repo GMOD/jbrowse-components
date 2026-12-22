@@ -317,9 +317,9 @@ by URL:
 # positions with no unique 100-mer are absent from the file, so the share of
 # the span that has any value is the number to read
 bigWigToBedGraph -chrom=chr5 -start=70924940 -end=70953012 \
-  https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw stdout |
+  https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw smn1.bg &&
   awk -v s=70924940 -v e=70953012 \
-    '{cov += $3 - $2} END {printf "%.1f%% has a value\n", 100 * cov / (e - s)}'
+    '{cov += $3 - $2} END {printf "%.1f%% has a value\n", 100 * cov / (e - s)}' smn1.bg
 ```
 
 Run both on the control window too, at the same width.

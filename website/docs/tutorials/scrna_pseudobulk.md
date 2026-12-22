@@ -227,7 +227,7 @@ awk -v total="$reads" -v OFS='\t' \
   '{print $1, $2, $3, $4 * 1e6 / total}' celltype.bg > celltype.cpm.bg
 
 # rows must be in LC_ALL=C sort -k1,1 -k2,2n order (chr1, chr10, ... chr2),
-# which is neither the BAM's chromosome order nor UCSC's chrom.sizes order
+# which is not UCSC's chrom.sizes order
 bedGraphToBigWig celltype.cpm.bg hg38.chrom.sizes celltype.bw
 ```
 

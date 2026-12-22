@@ -305,7 +305,7 @@ runs every step above. It:
   [`bxd_geno_to_painting_bed.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/bxd_geno_to_painting_bed.py)
 - groups the strains by their coat-color score
 - writes a `config.json` that opens on mm10 chr4 with the scan over the painting
-  banded by coat color, and prints the marker at the peak and its LOD as it goes
+  banded by coat color
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/bxd_build_demo.sh
