@@ -411,9 +411,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/hic_structural_variants/
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 
-## Synteny from a polyploid against itself (oat subgenomes)
+## Synteny from homoeolog gene pairs (oat against itself)
 
-Draw hexaploid oat against itself from syntenic anchors, colored by the selection pressure between each pair of copies
+Draw a polyploid against itself from its duplicated gene pairs, colored by how far each pair of copies has diverged (dS or dN/dS)
 
 Page: https://jbrowse.org/jb2/docs/tutorials/homoeolog_synteny/
 
@@ -512,9 +512,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/mappability_qc/
 - https://s3.amazonaws.com/1000g-ont/PROCESSED_DATA/ALIGNED_TO_HG38/MINIMAP2_ALIGNED_BAMS/GM18501-ONT-hg38-R9-LSK110-guppy-sup-5mC.phased.bam
 - https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram
 
-## Synteny from MCScan anchors (grape, peach)
+## Synteny from MCScan output (grape, peach, cacao)
 
-Load a pairwise jcvi MCScan run as gene-level and block-level synteny tracks, and convert an MCScanX run into the same files
+Load the gene pairs and blocks from a jcvi MCScan run, and stack three genomes from its ortholog table
 
 Page: https://jbrowse.org/jb2/docs/tutorials/mcscan_synteny_grape_peach/
 
@@ -539,16 +539,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/methylation/
 - https://ont-open-data.s3.amazonaws.com/giab_2025.01/analysis/wf-human-variation/sup/HG002/PAW70337/output/SAMPLE.wf_mods.1.bedmethyl.gz
 - https://ont-open-data.s3.amazonaws.com/giab_2025.01/analysis/wf-human-variation/sup/HG002/PAW70337/output/SAMPLE.wf_mods.2.bedmethyl.gz
 - https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GRCh38_latest_genomic.sort.gff.gz
-
-## Synteny from MCScan blocks (grape, peach, cacao)
-
-Stack N genomes from a jcvi MCScan .blocks file
-
-Page: https://jbrowse.org/jb2/docs/tutorials/multiway_synteny_grape_peach_cacao/
-
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/000/346/465/GCF_000346465.2/GCF_000346465.2.2bit
-- https://jbrowse.org/demos/grape_peach_cacao/config.json
-- https://jbrowse.org/hubs/genark/GCF/000/346/465/GCF_000346465.2/config.json
 
 ## Synteny by ancestral linkage group (sponge, comb jelly, jellyfish)
 

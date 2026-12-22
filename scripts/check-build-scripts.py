@@ -257,9 +257,8 @@ for f in scripts:
     # exists" on a re-run, the same shape as tabix above and with a worse cost:
     # every download and alignment has already been paid for by the time the
     # config steps are reached. add-track and add-assembly take --force for this;
-    # add-track-json spells it --update. build_grape_peach_anchors.sh was the one
-    # script of twenty-one that omitted it, so a second run of the MCScan
-    # tutorial died after re-running the whole jcvi pipeline.
+    # add-track-json spells it --update. Omitting it makes a second
+    # run of a tutorial die after re-running its whole pipeline.
     for i, ln in enumerate(lines):
         code = ln.split("#", 1)[0]
         if re.search(r"\badd-track-json\b", code) and "--update" not in code:

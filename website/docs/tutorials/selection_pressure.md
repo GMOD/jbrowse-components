@@ -319,7 +319,6 @@ npx --yes serve primate_selection_build/jbrowse2  # then open the printed URL
 ## See also
 
 - [](/docs/tutorials/homoeolog_synteny)
-- [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
 - [](/docs/tutorials/mcscan_synteny_grape_peach)
 
 ## Citations

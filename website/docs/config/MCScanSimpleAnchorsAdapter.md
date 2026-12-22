@@ -10,8 +10,9 @@ Auto-generated from the config schema in the source. See the [config guide](/doc
 Reads synteny blocks from an MCScan (jcvi) `.anchors.simple` file and the
 two BED files that place its genes.
 
-See the [MCScan anchors tutorial](/docs/tutorials/mcscan_synteny_grape_peach), which
-also covers converting an MCScanX run into these files.
+See the [MCScan tutorial](/docs/tutorials/mcscan_synteny_grape_peach), and
+[from MCScanX](/docs/config_guides/synteny_track#from-mcscanx) to convert an
+MCScanX run into these files.
 
 ## Example usage
 

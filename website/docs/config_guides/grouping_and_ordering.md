@@ -302,7 +302,7 @@ order in `config.json` terms.
 - [](/docs/config/linearvariantdisplay)
 - [](/docs/config/linearmultirowfeaturedisplay)
 - [](/docs/config/multiwaysyntenydisplay)
-- [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
+- [](/docs/tutorials/mcscan_synteny_grape_peach)
 - [](/docs/tutorials/pangenome_hprc)
 - [](/docs/tutorials/chromhmm)
 - [](/docs/tutorials/population_genomics)

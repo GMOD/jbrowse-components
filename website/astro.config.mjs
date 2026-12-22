@@ -137,6 +137,7 @@ export default defineConfig({
     '/docs/tutorials/protein_variants_seedless_grape/': `${BASE}/docs/tutorials/genomes_proteins/`,
     '/docs/tutorials/ecoli_orthologs_synteny/': `${BASE}/docs/tutorials/primate_orthologs_synteny/`,
     '/docs/tutorials/t2t_apes_cactus_synteny/': `${BASE}/docs/tutorials/hg38_vertebrates_synteny/`,
+    '/docs/tutorials/multiway_synteny_grape_peach_cacao/': `${BASE}/docs/tutorials/mcscan_synteny_grape_peach/`,
     '/docs/tutorials/scatac_pseudobulk/': `${BASE}/docs/tutorials/scrna_pseudobulk/`,
     '/docs/tutorials/giab_hg002_reads/': `${BASE}/docs/user_guides/alignments_track/`,
     '/docs/user_guides/multiquantitative_track/': `${BASE}/docs/user_guides/quantitative_track/`,

@@ -433,7 +433,6 @@ bash build_brassica_ack_synteny.sh my_build mine mine.fa mine.gff3
 
 - [](/docs/tutorials/mcscan_synteny_grape_peach)
 - [](/docs/tutorials/odp_linkage_groups_synteny)
-- [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
 - [](/docs/user_guides/linear_synteny_view)
 
 ## Citations

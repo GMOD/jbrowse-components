@@ -421,7 +421,7 @@ npx --yes serve arabidopsis_pangenes  # then open config.json at the printed URL
 
 - [](/docs/tutorials/syri_synteny)
 - [](/docs/tutorials/pangenome_arabidopsis)
-- [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
+- [](/docs/tutorials/mcscan_synteny_grape_peach)
 - [](/docs/tutorials/orthofinder_synteny)
 - [](/docs/config/mcscanblocksadapter)
 - [](/docs/config/multiwaysyntenydisplay)

@@ -10,8 +10,9 @@ Auto-generated from the config schema in the source. See the [config guide](/doc
 Reads gene-level synteny from an MCScan (jcvi) `.anchors` file and the two
 BED files that place its genes.
 
-See the [MCScan anchors tutorial](/docs/tutorials/mcscan_synteny_grape_peach), which
-also covers converting an MCScanX run into these files.
+See the [MCScan tutorial](/docs/tutorials/mcscan_synteny_grape_peach), and
+[from MCScanX](/docs/config_guides/synteny_track#from-mcscanx) to convert an
+MCScanX run into these files.
 
 Each pair has two fields a display can color and filter by, with nothing to
 configure: `block`, the collinear block its `###` section puts it in

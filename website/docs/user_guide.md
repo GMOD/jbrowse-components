@@ -94,7 +94,6 @@ How to drive JBrowse once it is running. New here? Start with the
 #### Ortholog tables
 
 - [](/docs/tutorials/mcscan_synteny_grape_peach)
-- [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
 - [](/docs/tutorials/orthofinder_synteny)
 - [](/docs/tutorials/primate_orthologs_synteny)
 - [](/docs/tutorials/odp_linkage_groups_synteny)

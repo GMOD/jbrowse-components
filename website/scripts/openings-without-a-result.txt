@@ -32,9 +32,7 @@ tutorials/ld_human.md
 tutorials/ld_mosquitoes.md
 tutorials/local_ancestry.md
 tutorials/mappability_qc.md
-tutorials/mcscan_synteny_grape_peach.md
 tutorials/methylation.md
-tutorials/multiway_synteny_grape_peach_cacao.md
 tutorials/odp_linkage_groups_synteny.md
 tutorials/organelle_map.md
 tutorials/orthofinder_synteny.md

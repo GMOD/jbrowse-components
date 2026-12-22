@@ -25,12 +25,12 @@ once the view comes to rest.
 
 Which two lanes a ribbon connects depends on the track's source:
 
-| Source                                                                 | A ribbon joins                                                                                    | Worked through in                                                                                                                              |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pairwise alignments against one genome (`MultiPairwiseSyntenyAdapter`) | a lane to the anchor, whichever lane sits above it                                                | [](/docs/tutorials/hg38_vertebrates_synteny), [](/docs/tutorials/genomes_synteny)                                                              |
-| One PAF holding many pairs (`PAFAdapter`, indexed or not)              | a lane to the lane above it, or to the anchor where the file aligns every genome to one reference | [](/docs/tutorials/hg38_vertebrates_synteny), [](/docs/tutorials/syri_synteny)                                                                 |
-| An ortholog table (`MCScanBlocksAdapter`)                              | one ortholog group, down adjacent lanes                                                           | [](/docs/tutorials/multiway_synteny_grape_peach_cacao), [](/docs/tutorials/primate_orthologs_synteny), [](/docs/tutorials/orthofinder_synteny) |
-| Haplotype walks through a pangenome graph (`GfaWalksSyntenyAdapter`)   | the nodes two neighbouring haplotypes share                                                       | [](/docs/tutorials/pangenome_prepare_graph)                                                                                                    |
+| Source                                                                 | A ribbon joins                                                                                    | Worked through in                                                                                                                      |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Pairwise alignments against one genome (`MultiPairwiseSyntenyAdapter`) | a lane to the anchor, whichever lane sits above it                                                | [](/docs/tutorials/hg38_vertebrates_synteny), [](/docs/tutorials/genomes_synteny)                                                      |
+| One PAF holding many pairs (`PAFAdapter`, indexed or not)              | a lane to the lane above it, or to the anchor where the file aligns every genome to one reference | [](/docs/tutorials/hg38_vertebrates_synteny), [](/docs/tutorials/syri_synteny)                                                         |
+| An ortholog table (`MCScanBlocksAdapter`)                              | one ortholog group, down adjacent lanes                                                           | [](/docs/tutorials/mcscan_synteny_grape_peach), [](/docs/tutorials/primate_orthologs_synteny), [](/docs/tutorials/orthofinder_synteny) |
+| Haplotype walks through a pangenome graph (`GfaWalksSyntenyAdapter`)   | the nodes two neighbouring haplotypes share                                                       | [](/docs/tutorials/pangenome_prepare_graph)                                                                                          |
 
 A blue ribbon means "inverted against the anchor" on a track against one genome
 and "inverted against the lane above" on a neighbour-pair track. With the
@@ -214,6 +214,8 @@ row per genome:
   menu offers a row to every genome that aligns to the window.
 - **Launch → Linear synteny view...** appears once you drag-select a region on
   the scale bar. The dialog lists a row per genome, with arrows to reorder them.
+
+<Video src="/media/synteny/restack_around_locus.mp4" caption="Drag-selecting a grape locus on the scale bar and launching a stack of peach, grape and cacao around it." />
 
 ## See also
 

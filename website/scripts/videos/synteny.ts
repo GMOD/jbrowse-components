@@ -792,9 +792,8 @@ export const syntenyVideos: VideoSpec[] = [
     tailMs: 4500,
   },
 
-  // A DRAG, A DIALOG AND A RE-LAYOUT OFF THE BACK OF IT. "Restacking around a
-  // locus" is the one section of multiway_synteny_grape_peach_cacao.md with no
-  // figure at all, and every noun in its route -- drag-select a locus, Launch ->
+  // A DRAG, A DIALOG AND A RE-LAYOUT OFF THE BACK OF IT. The multi-way
+  // display guide has no figure of this route, and every noun in it -- drag-select a locus, Launch ->
   // Linear synteny view, the dialog's rows -- is a shape on screen the reader
   // has not seen.
   //

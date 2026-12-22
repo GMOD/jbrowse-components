@@ -46,8 +46,8 @@ start filled in.
 
 Quick start and Manual both stack more than two genomes. The worked examples are
 from an [all-vs-all PAF](/docs/tutorials/allvsall_synteny), an
-[MCScan ortholog table](/docs/tutorials/multiway_synteny_grape_peach_cacao), and
-a [pangenome graph's linear projections](/docs/tutorials/pangenome_ecoli).
+[MCScan ortholog table](/docs/tutorials/mcscan_synteny_grape_peach), and a
+[pangenome graph's linear projections](/docs/tutorials/pangenome_ecoli).
 
 <Figure caption="The import form the synteny and dotplot views share, in Manual mode." src="/img/dotplot_add.png" />
 

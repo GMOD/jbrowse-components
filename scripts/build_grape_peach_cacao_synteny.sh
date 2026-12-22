@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the multi-way MCScan .blocks synteny view shown in
-# website/docs/tutorials/multiway_synteny_grape_peach_cacao.md, and a JBrowse
+# Reproducibly build the MCScan pair, block and .blocks tracks shown in
+# website/docs/tutorials/mcscan_synteny_grape_peach.md, and a JBrowse
 # config that loads it.
 #
 # Everything comes from NCBI datasets: one accession per species supplies the
@@ -165,9 +165,8 @@ if [ ! -f grape.blocks ]; then
 fi
 
 # ── The pairwise grape-peach files ───────────────────────────────────────────
-# website/docs/tutorials/mcscan_synteny_grape_peach.md loads the grape-peach
-# gene pairs the catalog step wrote, and the blocks screen --simple reduces
-# them to, on these same BEDs; build_grape_peach_anchors.sh runs the same steps.
+# The gene pairs the catalog step wrote, and the blocks screen --simple reduces
+# them to, on these same BEDs.
 [ -f grape.peach.anchors.simple ] || \
   python -m jcvi.compara.synteny screen --minspan=30 --simple \
     grape.peach.anchors grape.peach.anchors.new

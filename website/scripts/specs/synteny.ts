@@ -625,41 +625,6 @@ const GRASSES_RICE_LANES = sessionSpec(
   },
 )
 
-const LGV_TRACK_ZOOM_SESSION = sessionSpec(
-  'https://jbrowse.org/demos/grape_peach_cacao/config.json',
-  {
-    views: [
-      {
-        type: 'LinearGenomeView',
-        assembly: 'GCF_030704535.1',
-        loc: 'chr11:828,000-866,000',
-        tracks: [
-          {
-            trackId: 'GCF_030704535.1-ncbiRefSeq',
-            filter: ['geneLike'],
-            compactness: 'compact',
-          },
-          {
-            trackId: 'grape_peach_cacao_blocks',
-            type: 'MultiWaySyntenyDisplay',
-            rows: {
-              sort: [
-                'GCF_000346465.2',
-                'GCF_000208745.1',
-                'poplar',
-                'citrus',
-                'arabidopsis',
-                'tomato',
-              ],
-            },
-            height: 340,
-          },
-        ],
-      },
-    ],
-  },
-)
-
 const STX2B = { view: [0, 1], trackId: 'Sakai_genes', feature: 'stx2B' }
 
 // The launch figures' drag span; every strain aligns across it, so the dialog
@@ -1124,76 +1089,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ],
   },
 
-  {
-    mode: 'url',
-    name: 'multiway_synteny/blocks_one_vs_all',
-    url: sessionSpec(
-      'https://jbrowse.org/demos/grape_peach_cacao/config.json',
-      {
-        views: [
-          {
-            type: 'LinearGenomeView',
-            assembly: 'GCF_030704535.1',
-            loc: 'chr11:778,000-866,000',
-            tracks: [
-              {
-                trackId: 'GCF_030704535.1-ncbiRefSeq',
-                filter: ['geneLike'],
-                compactness: 'compact',
-              },
-              {
-                trackId: 'grape_peach_cacao_blocks',
-                facet: 'mateAssembly',
-                pileup: {
-                  mark: { height: 14 },
-                },
-                // six lanes; any shorter clips the last one
-                height: 140,
-              },
-            ],
-          },
-        ],
-      },
-    ),
-    readySelector: displayPainted('pileup-display'),
-    readyTimeout: 120000,
-    viewportHeight: 494,
-    // Both pills sit under the lanes. A `row` anchor
-    // does not resolve on this faceted pileup, so each lane is its row's
-    // centre as a fraction of the 140 px track: arabidopsis at 39 px, citrus
-    // at 55.
-    annotations: [
-      {
-        type: 'text',
-        text: 'blue: opposite strand',
-        fontSize: 15,
-        leader: true,
-        anchor: {
-          trackId: 'grape_peach_cacao_blocks',
-          fracY: 0.39,
-          loc: 'chr11:829,500',
-        },
-        // under the lanes, clear of their bars
-        dx: 270,
-        dy: 60,
-      },
-      {
-        type: 'text',
-        text: 'arabidopsis: 3 mates',
-        fontSize: 15,
-        leader: true,
-        anchor: {
-          trackId: 'grape_peach_cacao_blocks',
-          fracY: 0.28,
-          loc: 'chr11:818,000',
-        },
-        // under the six lanes, where the track is empty
-        dx: 150,
-        dy: 75,
-      },
-    ],
-  },
-
   // The domain orders lanes by how much of the block each keeps: a ribbon only
   // joins adjacent lanes, so a sparse lane mid-stack cuts every chain below it.
   {
@@ -1316,48 +1211,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportHeight: 692,
-  },
-
-  // The click lands in the grape-peach gutter at a gene the whole stack chains
-  // through.
-  {
-    mode: 'url',
-    name: 'multiway_synteny/lgv_track_clicked',
-    url: LGV_TRACK_ZOOM_SESSION,
-    readySelector: displaySettled('multiway-synteny-display'),
-    readyTimeout: 120000,
-    viewportHeight: 694,
-    tooltip: 'hide',
-    clicksChange:
-      "select a ribbon, outlining its ortholog group and opening the pair's details",
-    actions: [
-      {
-        type: 'click',
-        anchor: {
-          loc: 'chr11:836,500',
-          trackId: 'grape_peach_cacao_blocks',
-          fracY: 0.15,
-        },
-      },
-    ],
-    // the clicked ribbon's right edge in the grape-peach gutter, with the pill
-    // over unclicked ribbons, clear of every gene and its label
-    annotations: [
-      {
-        type: 'text',
-        text: 'the clicked group, outlined',
-        fontSize: 15,
-        leader: true,
-        anchor: {
-          trackId: 'grape_peach_cacao_blocks',
-          loc: 'chr11:837,800',
-          fracY: 0,
-          dy: 60,
-        },
-        dx: 170,
-        dy: 4,
-      },
-    ],
   },
 
   {
@@ -2825,155 +2678,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ],
   },
 
-  // A collinear forward run of 21 pairs, about 140 kb on each side, so the
-  // ribbons run parallel, and unpaired genes sit beside the paired ones.
-  {
-    mode: 'url',
-    name: 'mcscan_synteny/gene_level',
-    url: sessionSpec(GRAPE_PEACH_CONFIG, {
-      views: [
-        {
-          type: 'LinearSyntenyView',
-          views: [
-            {
-              assembly: GRAPE,
-              loc: 'chr13:1,190,000-1,345,000',
-              tracks: [
-                {
-                  trackId: `${GRAPE}-ncbiRefSeq`,
-                  filter: ['geneLike'],
-                  compactness: 'compact',
-                  height: 70,
-                },
-              ],
-            },
-            {
-              assembly: PEACH,
-              loc: 'chrG2:26,925,000-27,075,000',
-              tracks: [
-                {
-                  trackId: `${PEACH}-ncbiRefSeq`,
-                  filter: ['geneLike'],
-                  compactness: 'compact',
-                  height: 70,
-                },
-              ],
-            },
-          ],
-          tracks: [['grape_peach_anchors']],
-          mark: { interpolate: 'linear' },
-          levelHeights: [220],
-          // the grey chr marks are gene pairs to other chromosomes
-          offscreen: { show: false },
-        },
-      ],
-    }),
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 60000,
-    // any shorter clips the peach gene lane
-    viewportHeight: 616,
-    // grape.bed: rna-XM_019224033.1 (chr13 1,199,685-1,201,216, the gene
-    // LOC104881104) is in no .anchors pair with this window's peach genes;
-    // rna-XM_002278769.4
-    // (1,250,170-1,255,109) is
-    annotations: [
-      {
-        type: 'text',
-        text: 'unpaired gene',
-        fontSize: 16,
-        leader: true,
-        anchor: {
-          view: [0, 0],
-          trackId: `${GRAPE}-ncbiRefSeq`,
-          feature: 'LOC104881104',
-          alignY: 'bottom',
-        },
-        dx: 190,
-        dy: 70,
-      },
-      {
-        type: 'text',
-        text: 'one ribbon, one gene pair',
-        fontSize: 16,
-        leader: true,
-        anchor: {
-          view: [0, 0],
-          loc: 'chr13:1,252,600',
-          alignY: 'bottom',
-        },
-        dx: -150,
-        dy: 110,
-      },
-    ],
-  },
-
-  // One-to-one pairs beside depth-2 and depth-3 ones in one window, so the
-  // grey and both oranges are all in frame.
-  {
-    mode: 'url',
-    name: 'mcscan_synteny/syntenic_depth',
-    url: sessionSpec(GRAPE_PEACH_CONFIG, {
-      views: [
-        {
-          type: 'LinearSyntenyView',
-          views: [
-            {
-              assembly: GRAPE,
-              loc: 'chr3:2,825,000-2,970,000',
-              tracks: [
-                {
-                  trackId: `${GRAPE}-ncbiRefSeq`,
-                  filter: ['geneLike'],
-                  compactness: 'compact',
-                  height: 70,
-                },
-              ],
-            },
-            {
-              assembly: PEACH,
-              loc: 'chrG8:18,055,000-18,225,000',
-              tracks: [
-                {
-                  trackId: `${PEACH}-ncbiRefSeq`,
-                  filter: ['geneLike'],
-                  compactness: 'compact',
-                  height: 70,
-                },
-              ],
-            },
-          ],
-          tracks: [['grape_peach_anchors']],
-          mark: { interpolate: 'linear' },
-          levelHeights: [220],
-          encoding: { color: 'syntenicDepth' },
-          // the grey chr marks are the other copies' pairs, off screen
-          offscreen: { show: false },
-        },
-      ],
-    }),
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 60000,
-    viewportHeight: 616,
-    // grape.peach.anchors: peach rna-XM_007201738.2 (chrG8 18,110,308) pairs
-    // with three grape genes, one of them rna-XM_002282939.4 here on chr3
-    annotations: [
-      {
-        type: 'text',
-        text: 'One peach gene, three grape copies',
-        leader: true,
-        fontSize: 18,
-        anchor: {
-          view: [0, 1],
-          loc: 'chrG8:18,112,500',
-          alignY: 'top',
-          dy: -70,
-        },
-        dx: 60,
-        dy: -40,
-      },
-    ],
-  },
-
   {
     ...TNNT3_FRAME,
     name: 'genomes_synteny/ribbons_default',
@@ -3752,8 +3456,7 @@ export const syntenyVideoFixtures = {
     middle: { label: 'CHC155', assembly: 'GCF_025998455.1' },
     bottom: { label: 'J99', assembly: 'GCF_000982695.1' },
   },
-  // The state `multiway_synteny/blocks_one_vs_all` captures. A plain LGV: a
-  // rubberband in a LinearSyntenyView row offers no Launch submenu.
+  // A plain LGV: a rubberband in a LinearSyntenyView row offers no Launch submenu.
   restackLanes: sessionSpec(
     'https://jbrowse.org/demos/grape_peach_cacao/config.json',
     {

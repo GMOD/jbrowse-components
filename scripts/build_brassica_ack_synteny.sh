@@ -10,7 +10,7 @@
 # Additional file 1, which lists A. thaliana genes in collinear pairs with B.
 # rapa and the block of each, A to X. The table names Arabidopsis genes, so
 # Arabidopsis is always one side of the pairs. The gene pairs come from jcvi
-# MCScan, as in build_grape_peach_anchors.sh.
+# MCScan, as in build_grape_peach_cacao_synteny.sh.
 #
 # Arabidopsis, and a genome given by accession, load from their GenArk hubs on
 # genomes.jbrowse.org, taken verbatim but for the label.

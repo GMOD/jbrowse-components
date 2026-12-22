@@ -111,7 +111,6 @@ export const TUTORIAL_ORDER = [
   'syri_synteny',
   'circular_synteny',
   'mcscan_synteny_grape_peach',
-  'multiway_synteny_grape_peach_cacao',
   'orthofinder_synteny',
   'primate_orthologs_synteny',
   'odp_linkage_groups_synteny',

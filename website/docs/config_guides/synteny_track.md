@@ -38,8 +38,7 @@ minimap2 takes its inputs.
 | UCSC or Cactus chains, one or many                    | [](/docs/tutorials/hg38_vertebrates_synteny)                           |
 | A Cactus HAL                                          | [](/docs/tutorials/hg38_vertebrates_synteny#index-a-chain-of-your-own) |
 | SyRI output                                           | [](/docs/tutorials/syri_synteny)                                       |
-| MCScan `.anchors` or MCScanX `.collinearity`          | [](/docs/tutorials/mcscan_synteny_grape_peach)                         |
-| An MCScan `.blocks` table                             | [](/docs/tutorials/multiway_synteny_grape_peach_cacao)                 |
+| MCScan `.anchors` or `.blocks`, or MCScanX output     | [](/docs/tutorials/mcscan_synteny_grape_peach)                         |
 | Protein sets, or OrthoFinder output                   | [](/docs/tutorials/orthofinder_synteny)                                |
 | Annotations that share gene symbols, and no alignment | [](/docs/tutorials/primate_orthologs_synteny)                          |
 | An odp `.rbh` table                                   | [](/docs/tutorials/odp_linkage_groups_synteny)                         |
@@ -233,6 +232,44 @@ The [MCScan anchors](/docs/tutorials/mcscan_synteny_grape_peach) and
 [OrthoFinder orthogroups](/docs/tutorials/orthofinder_synteny) tutorials build
 these files and check the ids before loading anything.
 
+### Coloring MCScan gene pairs by block {#block-fields}
+
+A `.anchors` file separates its blocks with `###` lines, and
+`MCScanAnchorsAdapter` puts two fields on every gene pair from them: `block`,
+the block the pair belongs to, and `blockSpan`, the number of genes that block
+spans on its shorter side. Both appear under **Color by value**. `blockSpan` is
+the size `screen --minspan=30` tests, so a filter on it leaves the pairs of the
+blocks in `.anchors.simple`:
+
+```json session config=https://jbrowse.org/demos/grape_peach_cacao/config.json
+{
+  "defaultSession": {
+    "name": "Peach against grape chr8, by block",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "GCF_000346465.2",
+        "loc": "chrG7:8,400,000-15,200,000",
+        "tracks": [
+          {
+            "trackId": "grape_peach_anchors",
+            "type": "MultiWaySyntenyDisplay",
+            "rows": { "kept": ["{GCF_030704535.1}chr8"] },
+            "ribbons": {
+              "encoding": { "color": "block", "opacity": 0.6 },
+              "filter": [{ "field": "blockSpan", "gte": 30 }]
+            },
+            "height": 300
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+<Figure src="/img/mcscan_synteny/blocks.png" links="By strand=mcscan_synteny/blocks_by_strand,By block=mcscan_synteny/blocks_by_block" caption="Peach chrG7 against grape chr8. Top: gene pairs colored by strand, which mixes inside a block. Bottom: one color per block." />
+
 ### PanSN depth: sample or haplotype
 
 `PAFAdapter` and `PIFAdapter` match a JBrowse assembly to PAF records by the
@@ -403,8 +440,16 @@ sequence names PanSN-prefixed (`peach#1#chr1`), indexed with
   cell holding a single gene id (`.` or an empty cell for no ortholog)
 - one BED per column whose fourth field holds those same gene ids
 
-[The grape, peach and cacao tutorial](/docs/tutorials/multiway_synteny_grape_peach_cacao#producing-the-data)
-builds both from jcvi.
+A second copy of a gene goes in one of two places:
+
+- a repeated row, `grape02 peach02a` then `grape02 peach02b`, as
+  `orthologs2jbrowse orthofinder` writes
+- a second column for the same genome, as `mcscan --iter=2` writes. Name that
+  column `peach` in `genomeColumns` too, with the same BED; the track's
+  `assemblyNames` still lists peach once
+
+[The grape, peach and cacao tutorial](/docs/tutorials/mcscan_synteny_grape_peach#producing-the-data)
+builds the table and the BEDs with jcvi.
 [orthologs2jbrowse](https://github.com/cmdcolin/orthologs2jbrowse) converts the
 output of other tools, one command per tool:
 
@@ -414,15 +459,41 @@ pip install git+https://github.com/cmdcolin/orthologs2jbrowse
 
 ### From MCScanX {#from-mcscanx}
 
-`orthologs2jbrowse mcscanx` converts a `.collinearity` file;
-[coming from MCScanX](/docs/tutorials/mcscan_synteny_grape_peach#coming-from-mcscanx)
-walks the two-genome case. Naming a third `--species` writes a table, anchored
-on the first, with ties resolved to the best-scoring block:
+[MCScanX](https://github.com/wyp1125/MCScanX) writes one `.collinearity` file
+that holds every block, within and between species, and tells genomes apart by a
+two-letter tag on each chromosome name. With two species,
+`orthologs2jbrowse mcscanx` splits it into the `.anchors`, `.anchors.simple` and
+BED files that
+[the MCScan tutorial](/docs/tutorials/mcscan_synteny_grape_peach#loading-both-tracks)
+loads:
+
+```bash
+# --species order is the anchors column order, so it is the track's
+# assemblyNames order too
+orthologs2jbrowse mcscanx --gff xyz.gff --collinearity xyz.collinearity \
+  --species vv=grape --species pp=peach --strand-gff3 peach=peach.gff3.gz
+```
+
+- `--strand-gff3 peach=peach.gff3.gz` takes each gene's strand from the
+  annotation, so an inverted pair is drawn as inverted
+- `--chr-prefix peach=chrG` prepends to the sequence names, and `--keep-chr-tag`
+  keeps MCScanX's tag, which is stripped by default (`vv1` becomes `1`)
+- `--fai peach=peach.fa.fai` checks the sequence names against the assembly,
+  since JBrowse draws nothing on a name it does not know
+
+With a single species the converter keeps the blocks duplicated within that
+genome, which [](/docs/tutorials/homoeolog_synteny) draws. With a third species
+it writes a table anchored on the first, with ties resolved to the best-scoring
+block:
 
 ```bash
 orthologs2jbrowse mcscanx --gff xyz.gff --collinearity xyz.collinearity \
   --species vv=grape --species pp=peach --species tc=cacao --blocks-score
 ```
+
+[GrainGenes](https://wheat.pw.usda.gov) publishes MCScanX runs in this form for
+its
+[wheat pangenome](https://avena.pw.usda.gov/GG3pangenome/wheat/ABD/pan_synteny.php).
 
 `--blocks-score` appends the weakest pairing in each row as a trailing column,
 which `attributeColumns` on the adapter names. Each named column becomes a

@@ -394,7 +394,7 @@ npx --yes serve ecoli_pangenome_build/jbrowse2 # then open the printed URL
 - [](/docs/tutorials/primate_orthologs_synteny)
 - [](/docs/tutorials/pangenome_cactus)
 - [](/docs/tutorials/synteny_visualization)
-- [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
+- [](/docs/tutorials/mcscan_synteny_grape_peach)
 - [](/docs/user_guides/dotplot_view)
 - [](/docs/config_guides/synteny_track)
 - [](/docs/config/pafadapter)

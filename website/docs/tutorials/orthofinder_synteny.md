@@ -622,7 +622,6 @@ MAXSEQ=60 MAXCOPIES=6 bash build_orthofinder_synteny.sh wheat
 
 ## See also
 
-- [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
 - [](/docs/tutorials/mcscan_synteny_grape_peach)
 - [](/docs/tutorials/synteny_visualization)
 - [](/docs/user_guides/linear_synteny_view)

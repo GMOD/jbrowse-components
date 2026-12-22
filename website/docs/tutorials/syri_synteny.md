@@ -388,7 +388,7 @@ bash build_syri_synteny.sh my_syri rows.txt
 
 - [](/docs/tutorials/synteny_visualization)
 - [](/docs/tutorials/allvsall_synteny)
-- [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
+- [](/docs/tutorials/mcscan_synteny_grape_peach)
 - [](/docs/tutorials/odp_linkage_groups_synteny)
 - [](/docs/tutorials/hg002_haplotypes)
 - [](/docs/tutorials/alu_age)

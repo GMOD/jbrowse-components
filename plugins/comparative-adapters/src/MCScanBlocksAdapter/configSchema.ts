@@ -42,9 +42,10 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
  * through each reference gene anchoring it, and an orthogroup table expanded a
  * copy at a time names every pair not touching that duplication once per row.
  *
- * See the [ortholog tables tutorial](/docs/tutorials/multiway_synteny_grape_peach_cacao), which
- * covers building the table from jcvi, OrthoFinder, reciprocal best hits or
- * MCScanX, and stacking the genomes in one view.
+ * The [MCScan tutorial](/docs/tutorials/mcscan_synteny_grape_peach) builds the
+ * table with jcvi and stacks the genomes, and
+ * [building a table](/docs/config_guides/synteny_track#building-a-table-for-mcscanblocksadapter)
+ * converts the output of MCScanX, OrthoFinder and other tools.
  *
  * #gotcha `genomeColumns` is positional against the table's own columns,
  * which is not necessarily the order `assemblyNames`

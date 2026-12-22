@@ -138,10 +138,6 @@ const ALLOWED = new Map([
     'the aligner jcvi drives through --align_soft; nothing calls it directly',
   ],
   [
-    'multiway_synteny_grape_peach_cacao.md#LAST',
-    'the aligner jcvi drives through --align_soft; nothing calls it directly',
-  ],
-  [
     'brassica_ancestral_blocks_synteny.md#LAST',
     'the aligner jcvi drives through --align_soft; nothing calls it directly',
   ],
