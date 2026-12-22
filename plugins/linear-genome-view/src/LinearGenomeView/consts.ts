@@ -8,6 +8,8 @@ export const SHOW_ALL_REGIONS_FILL = 0.9
 export const HEADER_BAR_HEIGHT = 48
 export const HEADER_OVERVIEW_HEIGHT = 20
 export const SCALE_BAR_HEIGHT = 17
+// the floating zoom and menu buttons a hidden header leaves
+export const MINI_CONTROLS_HEIGHT = 28
 // Half-height of the total-bp scalebar's end caps in the SVG export; also the
 // clearance the bar needs below the assembly label.
 export const SVG_SCALEBAR_CAP = 5

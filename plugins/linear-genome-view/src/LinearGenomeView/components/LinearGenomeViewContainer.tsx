@@ -125,6 +125,7 @@ const LinearGenomeViewContainer = observer(function LinearGenomeViewContainer({
       <div
         data-testid={`linear-genome-view-${model.id}`}
         className={classes.rel}
+        style={{ minHeight: model.scalebarOnly ? model.height : undefined }}
         ref={ref}
         onMouseLeave={() => {
           session.setHovered(undefined)

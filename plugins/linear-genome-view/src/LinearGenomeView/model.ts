@@ -84,6 +84,7 @@ import {
   HEADER_BAR_HEIGHT,
   HEADER_OVERVIEW_HEIGHT,
   MIN_BP_PER_PX,
+  MINI_CONTROLS_HEIGHT,
   MINIMIZED_TRACK_HEIGHT,
   RESIZE_ALL_HANDLE_HEIGHT,
   RESIZE_HANDLE_HEIGHT,
@@ -1206,7 +1207,11 @@ export function stateModelFactory(pluginManager: PluginManager) {
        */
       get height() {
         if (self.scalebarOnly) {
-          return this.headerHeight + this.scalebarHeight
+          // taller than its ruler where the floating controls have only the
+          // title bar above them, which would cover them
+          return self.hideHeader && self.isTopLevelView
+            ? MINI_CONTROLS_HEIGHT
+            : this.headerHeight + this.scalebarHeight
         }
         return (
           this.trackHeightsWithChrome +
