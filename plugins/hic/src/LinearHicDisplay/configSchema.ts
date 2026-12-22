@@ -67,9 +67,10 @@ const HicTrackConfigFactory = () => {
        * Floors, written `gte` or `gt`, on the counts a cell is built from:
        * `observed`, the map's count, and under observed/control `control`,
        * the control's, both before the depth scaling. A cell below a floor is
-       * left out before its ratio, so a ratio of two near-empty bins does not
-       * speckle the triangle. A floor on `observed` alone drops the contacts
-       * a condition lost; floor `control`, or both, to keep them.
+       * left out before its ratio. Each floor takes a side: one on `control`
+       * leaves out the contacts only the map has, a translocation's among
+       * them, and one on `observed` those it lost. To calm a speckled ratio,
+       * step `data.resolution` coarser instead.
        */
       filter: fieldPredicateList(),
     },

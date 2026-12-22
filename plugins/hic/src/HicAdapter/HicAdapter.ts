@@ -186,12 +186,14 @@ export default class HicAdapter extends BaseFeatureDataAdapter<HicAdapterConfig>
   }
 
   /**
-   * Empty: the display fetches matrices through
-   * `getMultiRegionContactRecords`.
+   * An error, since an empty answer would read as a region with no contacts:
+   * the display fetches matrices through `getMultiRegionContactRecords`.
    */
   getFeatures(_region: Region, _opts?: BaseOptions) {
-    return ObservableCreate<Feature>(observer => {
-      observer.complete()
+    return ObservableCreate<Feature>(() => {
+      throw new Error(
+        'A .hic file holds a contact matrix, not features, so there are none to list. A HicTrack draws the matrix; to read its counts, run `hictk dump` on the file.',
+      )
     })
   }
 

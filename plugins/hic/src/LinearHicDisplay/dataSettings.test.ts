@@ -98,3 +98,17 @@ test("observed/control offers what the control shares, the counts the map's own"
   expect(display.availableBinSizes).toEqual([100, 1000])
   expect(display.activeNormalization).toBe('VC')
 })
+
+test.each([
+  [['NONE', 'GW_SCALE', 'ICE', 'INTER_SCALE'], 'GW_SCALE'],
+  [['NONE', 'ICE', 'SCALE'], 'SCALE'],
+  [['NONE', 'GW_SCALE', 'VC'], 'VC'],
+  [['NONE', 'ICE'], 'NONE'],
+  [['NONE', 'INTER_SCALE'], 'NONE'],
+])('a file offering %j and no KR is read as %s', async (norms, expected) => {
+  const { createDisplay, mockRpcCall } = createTestEnvironment()
+  mockRpcCall.mockResolvedValue({ norms, resolutions: [1000, 10_000] })
+  const { display } = createDisplay()
+  await flush()
+  expect(display.activeNormalization).toBe(expected)
+})

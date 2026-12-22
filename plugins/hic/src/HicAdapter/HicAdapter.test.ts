@@ -1,4 +1,6 @@
 import { isAbortException } from '@jbrowse/core/util'
+import { firstValueFrom } from 'rxjs'
+import { toArray } from 'rxjs/operators'
 
 import HicAdapter from './HicAdapter.ts'
 import configSchema from './configSchema.ts'
@@ -418,4 +420,17 @@ test('counts alone ask the file for no expected values', async () => {
     { resolution: 100000, normalization: 'NONE' },
   )
   expect(getExpectedValues).not.toHaveBeenCalled()
+})
+
+test('asked for features, it says there are none to list rather than answering none', async () => {
+  const adapter = makeAdapter(makeMockParser())
+  await expect(
+    firstValueFrom(
+      adapter
+        .getFeaturesInMultipleRegions([
+          { assemblyName: 'test', refName: '1', start: 0, end: 1000 },
+        ])
+        .pipe(toArray()),
+    ),
+  ).rejects.toThrow(/contact matrix, not features/)
 })

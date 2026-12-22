@@ -1,3 +1,4 @@
+import { hydrateTrackConfig } from '@jbrowse/core/configuration'
 import { addExtraTrackMenuItems } from '@jbrowse/core/ui/buildExtraTrackMenuItems'
 import {
   addAndShowTrack,
@@ -10,9 +11,13 @@ import {
   isSameAssemblyName,
   toTrackConfigEntry,
 } from '@jbrowse/core/util/tracks'
+import { getSnapshot, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
-import type { TrackConfigEntry } from '@jbrowse/core/configuration'
+import type {
+  AnyTrackConfig,
+  TrackConfigEntry,
+} from '@jbrowse/core/configuration'
 import type { AbstractSessionModel } from '@jbrowse/core/util'
 
 const nameOf = (t: TrackConfigEntry) =>
@@ -54,12 +59,30 @@ export function comparableTracks(
 }
 
 /**
+ * The `data` a track's Hi-C display reads its file with, the normalization and
+ * the binsize step, as written or picked from its menu.
+ */
+export function hicDataOf(
+  pluginManager: PluginManager,
+  config: AnyTrackConfig,
+): Record<string, unknown> {
+  const conf = isStateTreeNode(config)
+    ? config
+    : hydrateTrackConfig(pluginManager, config)
+  const data = conf?.displays.find(d => d.type === 'LinearHicDisplay')?.data
+  return isStateTreeNode(data) ? { ...getSnapshot<object>(data) } : {}
+}
+
+/**
  * A track of `mine` over `other`: `mine`'s adapter with `other`'s as its
- * `controlAdapter`, drawn as observed/control.
+ * `controlAdapter`, drawn as observed/control through the `data` `mine` is
+ * read with. Not its `filter`: a floor on `observed` leaves out what the map
+ * lost.
  */
 export function comparisonTrackConf(
   mine: TrackConfigEntry,
   other: TrackConfigEntry,
+  data: Record<string, unknown>,
 ) {
   const name = `${nameOf(mine)} / ${nameOf(other)}`
   const trackId = makeTrackId({ name })
@@ -73,6 +96,7 @@ export function comparisonTrackConf(
       {
         type: 'LinearHicDisplay',
         displayId: `${trackId}-LinearHicDisplay`,
+        data,
         encoding: { color: 'observed/control' },
       },
     ],
@@ -102,7 +126,15 @@ export default function HicCompareTrackMenuItemsF(
           subMenu: others.map(other => ({
             label: nameOf(other),
             onClick: () => {
-              addAndShowTrack(session, comparisonTrackConf(mine, other), view)
+              addAndShowTrack(
+                session,
+                comparisonTrackConf(
+                  mine,
+                  other,
+                  hicDataOf(pluginManager, config),
+                ),
+                view,
+              )
             },
           })),
         }

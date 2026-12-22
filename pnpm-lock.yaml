@@ -1531,8 +1531,8 @@ importers:
   plugins/hic:
     dependencies:
       '@gmod/hic':
-        specifier: ^3.0.0
-        version: 3.0.0
+        specifier: ^3.1.0
+        version: 3.1.0
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
@@ -4674,8 +4674,8 @@ packages:
   '@gmod/hclust@6.0.1':
     resolution: {integrity: sha512-QvPxSVNX8Bhay4KFg9wei+OmgdEWJqD2FfVaB/PQ6AhKuzedWSKPFI/da54ECZHafIB3qFdXy6/Ku5aYMdijEg==}
 
-  '@gmod/hic@3.0.0':
-    resolution: {integrity: sha512-h1wnVlWr84Vqeca9Hhp3JzQbClkI9+obr5nij9kvf8I7yDfz1uQeWJSSE6spSuvOMYJ6+Sf0ShqnQb6ZH8UfCw==}
+  '@gmod/hic@3.1.0':
+    resolution: {integrity: sha512-GV2oKitaHLiiT1a5eRfpk1UZ2DrSzUCX69R4QTMFooSCIcL+92ukeHQsoECh8MUYknZDKFS+ZCJT+bpiLFSV9A==}
 
   '@gmod/indexedfasta@5.0.14':
     resolution: {integrity: sha512-EvLxxcrl+sj7d0S4Rb+QRVDHMegv6HAmI+mqrNLSs9UGAvXObwc/hc8Ke+vs+eJsVRdwovFZA2cFlh1RTPcHdg==}
@@ -12824,7 +12824,7 @@ snapshots:
     dependencies:
       '@gmod/newick': 1.1.0
 
-  '@gmod/hic@3.0.0':
+  '@gmod/hic@3.1.0':
     dependencies:
       '@gmod/inflate': 1.0.0
       '@gmod/shared-read-cache': 2.1.0
