@@ -3,6 +3,7 @@ import { SearchResultsNotFoundError } from '@jbrowse/core/util'
 
 import {
   distinctDestinations,
+  exactHits,
   fetchResults,
   hitTrackToShow,
   nameNotFound,
@@ -416,6 +417,27 @@ describe('distinctDestinations', () => {
         new BaseResult({ label: 'EDEN.1' }),
       ]),
     ).toBeUndefined()
+  })
+})
+
+describe('exactHits', () => {
+  const hit = (label: string, exact = true) => new BaseResult({ label, exact })
+
+  it('drops a gene listing the query as an alias behind the gene named it', () => {
+    const kras = hit('KRAS')
+    expect(
+      exactHits([hit('NRAS'), kras, hit('KRASP1', false)], 'kras'),
+    ).toEqual([kras])
+  })
+
+  it('keeps every feature the query names', () => {
+    const copies = [hit('EDEN'), hit('EDEN')]
+    expect(exactHits(copies, 'EDEN')).toEqual(copies)
+  })
+
+  it('keeps the hits on an alias or ID no feature is named', () => {
+    const aliased = [hit('EGFR'), hit('ERBB2')]
+    expect(exactHits(aliased, 'HER')).toEqual(aliased)
   })
 })
 

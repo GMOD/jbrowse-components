@@ -422,7 +422,7 @@ export async function handleSelectedRegion({
       return true
     }
 
-    const exactResults = found.results.filter(r => r.isExact())
+    const exactResults = exactHits(found.results, input)
     const results = exactResults.length ? exactResults : found.results
     if (results.length > 1) {
       return await showSearchResults({
@@ -544,6 +544,17 @@ function listTokens(
   return tokens.length >= 2 ? tokens : undefined
 }
 
+// The hits a query names exactly. An index calls a hit exact when any of its
+// attributes is the query, so a gene listing it as an alias ties with the gene
+// called that (NRAS lists KRAS); where a hit's own label is the query, the
+// aliases drop out.
+export function exactHits(results: BaseResult[], query: string) {
+  const exact = results.filter(r => r.isExact())
+  const name = query.trim().toLowerCase()
+  const named = exact.filter(r => r.getLabel().toLowerCase() === name)
+  return named.length ? named : exact
+}
+
 // Each name searched on its own, in parallel, keeping exact hits only: a list
 // is typed by someone who knows the names, and a prefix hit standing in for a
 // typo would land somewhere nobody asked for.
@@ -573,7 +584,10 @@ async function resolveTokens({
         assembly,
       })
       const places = distinctDestinations({
-        results: found.results.filter(r => r.isExact() && r.getLocation()),
+        results: exactHits(
+          found.results.filter(r => r.getLocation()),
+          t.token,
+        ),
         model,
         session,
         assembly,
