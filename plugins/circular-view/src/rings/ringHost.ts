@@ -10,7 +10,7 @@ import { RenderLifecycleMixin } from '@jbrowse/render-core/RenderLifecycleMixin'
 import { maxCanvasCssPx } from '@jbrowse/render-core/canvas2dUtils'
 import { installUpload } from '@jbrowse/render-core/installUpload'
 import { canvasWideBlocks } from '@jbrowse/render-core/renderBlock'
-import { autorun, computed, observable } from 'mobx'
+import { autorun, computed, observable, reaction } from 'mobx'
 
 import { RING_PASSES } from './ringMarks.ts'
 import { turnAt } from './warpRing.ts'
@@ -741,6 +741,22 @@ export const RingHost = types
     setView(view: RingHostView) {
       self.view = view
       installCoarseBlocks(self, 'CircularRingHostCoarseBlocks')
+      // Hiding a chromosome, or opening the gene ring that moves a one-contig
+      // circle's names outside, refits the circle in one step, so no gesture is
+      // worth waiting out: for those 500ms the genes sat in rows packed at the
+      // scale before it.
+      addDisposer(
+        self,
+        reaction(
+          () => [view.namesFeaturesOutside, view.displayedRegions],
+          () => {
+            if (view.initialized) {
+              self.setCoarseDynamicBlocks(self.dynamicBlocks, self.bpPerPx)
+            }
+          },
+          { name: 'CircularRingHostRefit' },
+        ),
+      )
       addDisposer(
         self,
         autorun(() => {

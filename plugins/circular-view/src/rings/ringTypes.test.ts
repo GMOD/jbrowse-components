@@ -228,6 +228,33 @@ test("a single-genome track draws on its genome's arcs of a two-genome circle", 
   expect(display.viewportWithinLoadedData).toBe(true)
 }, 30000)
 
+// The genes' rows pack at the coarse scale, which kept the one before for 500ms
+test('a circle its gene ring or a hidden chromosome refits packs at the new scale at once', async () => {
+  const { view } = await ringTestSession(
+    {
+      type: 'FeatureTrack',
+      adapter: {
+        type: 'FromConfigAdapter',
+        features: [{ uniqueId: 'g1', refName: 'ctgA', start: 100, end: 900 }],
+      },
+    },
+    'LinearBasicDisplay',
+  )
+  const { ringHost } = view
+  const wholeBpPerPx = ringHost.bpPerPx
+  view.filterRegions(r => r.refName === 'ctgA')
+  expect(ringHost.bpPerPx).not.toBeCloseTo(wholeBpPerPx)
+  expect(ringHost.coarseBpPerPx).toBe(ringHost.bpPerPx)
+
+  view.hideTrack('ring')
+  const ringlessBpPerPx = ringHost.bpPerPx
+  expect(ringHost.coarseBpPerPx).toBe(ringlessBpPerPx)
+  view.showTrack('ring', {}, { type: 'LinearBasicDisplay' })
+  expect(view.namesFeaturesOutside).toBe(true)
+  expect(ringHost.bpPerPx).not.toBeCloseTo(ringlessBpPerPx)
+  expect(ringHost.coarseBpPerPx).toBe(ringHost.bpPerPx)
+}, 30000)
+
 // A request is about one genome, so a site reading the strip's blocks takes
 // only this track's: the group-by scan read every slice, and threw on the
 // other genome's.
