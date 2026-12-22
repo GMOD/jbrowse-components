@@ -40,6 +40,10 @@ import {
 } from './fields.ts'
 import { configManifest } from '../../../../products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
 import { toProtocolUrl } from '../../../../packages/core/src/util/jbrowseProtocol.ts'
+import {
+  pageUrlParams,
+  paramsInHash,
+} from '../../../../packages/core/src/util/sessionParam.ts'
 
 import type { SessionSpec, SpecTrackEntry, SpecView } from './decode.ts'
 import type { AgentRecipe } from './agent.ts'
@@ -724,10 +728,16 @@ export function withSessionName(
   figureName: string | undefined,
 ) {
   const rewritten = new URL(url)
-  rewritten.searchParams.set(
+  const params = pageUrlParams(rewritten)
+  params.set(
     'sessionName',
     figureName ? `JBrowse docs: ${figureName}` : 'JBrowse docs example',
   )
+  if (paramsInHash(rewritten)) {
+    rewritten.hash = params.toString()
+  } else {
+    rewritten.search = params.toString()
+  }
   return rewritten.href
 }
 
@@ -743,7 +753,7 @@ export function openRecipe(liveUrl: string, figureName?: string) {
 }
 
 export function opensJBrowse(liveUrl: string) {
-  return URL.canParse(liveUrl) && new URL(liveUrl).searchParams.has('config')
+  return URL.canParse(liveUrl) && pageUrlParams(new URL(liveUrl)).has('config')
 }
 
 export function buildRecipe(

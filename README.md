@@ -5,7 +5,7 @@
 
 An open-source genome browser for the web, the desktop, and your own app.
 
-[![JBrowse showing genes, a structural-variant call and long reads at a 1.8 kb deletion](https://jbrowse.org/jb2/img/screenshot.webp)](https://jbrowse.org/jb2/gallery/)
+[![JBrowse showing genes, a structural-variant call and long reads at a 1.8 kb deletion](https://jbrowse.org/jb2/img/screenshot.webp)](https://jbrowse.org/jb2/demos/)
 
 - [Docs](https://jbrowse.org/jb2/docs/)
 - [JBrowse 2 genome hubs](https://genomes.jbrowse.org/)

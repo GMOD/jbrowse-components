@@ -4,10 +4,28 @@ import { Icon } from 'astro-icon/components'
 import pluginJSON from '../../plugins.json'
 import DocsSidebarNav from '../components/DocsSidebarNav.astro'
 import SidebarLayout from '../layouts/SidebarLayout.astro'
+import { baseUrl } from '../lib/base-url.ts'
 import btn from '../styles/button.module.css'
 import page from '../styles/page.module.css'
 
-const { plugins } = pluginJSON
+// An unlisted plugin still resolves for configs that name it, but the app's
+// store does not offer it
+const plugins = pluginJSON.plugins.filter(
+  plugin => !('unlisted' in plugin && plugin.unlisted),
+)
+
+const tagLabels: Record<string, string> = {
+  'plug-and-play': 'Works once installed',
+  'needs-setup': 'Needs configuration',
+  'bring-your-own-data': 'Needs your data',
+  'remote-api': 'Calls an outside service',
+}
+
+const ranges: Record<string, string> = {
+  '*': 'any JBrowse 2',
+  '>=5.0.0': 'JBrowse 5 and later',
+  '<5.0.0': 'JBrowse 4 and earlier',
+}
 ---
 
 <SidebarLayout
@@ -18,20 +36,26 @@ const { plugins } = pluginJSON
 >
   <DocsSidebarNav slot="nav" currentSlug="plugin_store" />
   <div class="plugin-main">
-    <div class={page.content}>
+    <div class={page.content} data-pagefind-body>
       <h1>Plugin Store</h1>
 
       <div class="info-section">
         <p>
-          This store contains the current list of white-listed JBrowse 2
-          plugins. Plugins can add functionality that doesn't exist in the core
+          This store contains the current list of reviewed JBrowse 2 plugins.
+          Plugins can add functionality that doesn't exist in the core
           application, such as a new data adapter or a custom track type.
         </p>
+        <!-- prettier-ignore -->
         <p>
-          The configuration specified for each plugin can be added to the{' '}
-          <code>plugins</code> array as a top-level entry. Naming the store
-          entry rather than a url is what lets JBrowse pick a build published
-          for the version doing the reading, and check its integrity hash:
+          In JBrowse, open <strong>Tools → Plugin store</strong> to install one,
+          as the <a href={`${baseUrl}/docs/user_guides/plugin_store/`}>plugin store guide</a> shows.
+        </p>
+        <p>
+          In a JBrowse 5 config, add a plugin's configuration to the top-level{' '}
+          <code>plugins</code> array. JBrowse then picks the build published for
+          its version and checks its integrity hash. JBrowse 4 does not read{' '}
+          <code>storePlugin</code> and needs a{' '}
+          <a href={`${baseUrl}/docs/config_guides/plugins/`}>url</a>.
         </p>
         <pre><code>{`{
   "plugins": [
@@ -40,29 +64,13 @@ const { plugins } = pluginJSON
     }
   ]
 }`}</code></pre>
-        <p>
-          Plugins can also be added directly inside the app via the File menu.
-        </p>
+        <!-- prettier-ignore -->
         <p>
           We welcome developers who want to create a new JBrowse 2 plugin. The
-          primary resource for getting started is the{' '}
-          <a
-            href="https://github.com/GMOD/jbrowse-plugin-template"
-            target="_blank"
-            rel="noopener"
-          >
-            plugin template
-          </a>
-          . If you build a plugin you'd like featured in this store, follow the
-          instructions found{' '}
-          <a
-            href="https://github.com/GMOD/jbrowse-plugin-list"
-            target="_blank"
-            rel="noopener"
-          >
-            here
-          </a>
-          .
+          primary resource for getting started is the
+          <a href="https://github.com/GMOD/jbrowse-plugin-template" target="_blank" rel="noopener">plugin template</a>.
+          To have your plugin listed in this store, follow the
+          <a href="https://github.com/GMOD/jbrowse-plugin-list" target="_blank" rel="noopener">submission instructions</a>.
         </p>
       </div>
 
@@ -106,12 +114,23 @@ const { plugins } = pluginJSON
                     {plugin.license === 'NONE' ? 'No license' : plugin.license}
                   </span>
                 </div>
+                <div class="plugin-meta">
+                  <span class="meta-item">
+                    For{' '}
+                    {plugin.versions
+                      .map(v => ranges[v.jbrowseRange] ?? v.jbrowseRange)
+                      .join(', ')}
+                  </span>
+                  {plugin.tags
+                    .filter(tag => tag in tagLabels)
+                    .map(tag => (
+                      <span class="meta-item">{tagLabels[tag]}</span>
+                    ))}
+                </div>
                 <p class="plugin-description">{plugin.description}</p>
                 <div class="config-section">
                   <div class="config-label">Configuration</div>
-                  <pre>
-                      <code>{configString}</code>
-                    </pre>
+                  <pre><code>{configString}</code></pre>
                 </div>
               </div>
             </div>
@@ -170,9 +189,7 @@ const { plugins } = pluginJSON
   .plugin-image {
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 9;
     display: block;
-    object-fit: cover;
     border-bottom: 1px solid var(--color-border);
   }
   .plugin-body {

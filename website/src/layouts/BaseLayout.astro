@@ -40,6 +40,7 @@ interface Props {
   // When set, advertises a raw-Markdown alternate of this page (for LLMs) via
   // a <link rel="alternate" type="text/markdown">.
   mdHref?: string
+  noindex?: boolean
 }
 const DEFAULT_DESCRIPTION =
   'JBrowse is a pluggable, open-source platform for genome visualization — linear, circular, dotplot, and synteny views, structural variant inspection, and alignments, running on the web, on desktop, or embedded in your own app.'
@@ -47,6 +48,7 @@ const {
   title = 'JBrowse',
   description = DEFAULT_DESCRIPTION,
   mdHref,
+  noindex,
 } = Astro.props
 const pathname = Astro.url.pathname
 const ogImage = new URL(`${baseUrl}/img/jbrowse-og.png`, Astro.site).href
@@ -84,6 +86,7 @@ const analytics = import.meta.env.PROD && baseUrl === '/jb2'
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

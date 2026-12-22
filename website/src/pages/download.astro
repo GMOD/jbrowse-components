@@ -56,7 +56,7 @@ const embeddedComponents = [
   title="Download JBrowse"
   description="Download JBrowse Desktop or JBrowse Web, install the JBrowse CLI tools, or embed JBrowse as a React component, Jupyter widget, or R/Shiny widget."
 >
-  <div class={page.content}>
+  <div class={page.content} data-pagefind-body>
     <h1>Download JBrowse</h1>
     <p class="release">
       Current release {currentVersion} ·{' '}
@@ -89,9 +89,12 @@ const embeddedComponents = [
       On Linux, <code>chmod a+x</code> the AppImage before running it.
     </p>
     <p class="caption">
-      macOS builds are notarized by Apple. Windows builds are not code-signed
-      yet, so Windows may say it protected your PC: choose More info, then Run
-      anyway. See the{' '}
+      macOS builds are notarized by Apple.{' '}
+      {currentVersion.startsWith('v4.')
+        ? `The ${currentVersion} Windows installer is signed by the Evolutionary Software Foundation. The JBrowse 5 betas for Windows are not signed yet.`
+        : 'Windows builds are not code-signed yet.'}{' '}
+      If Windows says it protected your PC, choose More info, then Run anyway.
+      See the{' '}
       <a href={`${baseUrl}/code-signing-policy/`}>code signing policy</a>, or{' '}
       <a href={releases}>all releases</a> for older versions.
     </p>

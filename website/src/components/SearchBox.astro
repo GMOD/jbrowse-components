@@ -53,9 +53,8 @@ const searchPrefixes = buildSearchCategoryPrefixes(await getCollection('docs'))
   // six. Those are ordinary user-level words, and the six slots here are the
   // only search result most readers ever see.
   //
-  // A quota rather than a re-rank. Sorting reference below guides outright — the
-  // way the /search page's CATEGORY_PRIORITY does, where it costs less because
-  // every result is on the page — would push config/bamadapter out of the
+  // A quota rather than a re-rank. Sorting reference below guides outright
+  // would push config/bamadapter out of the
   // dropdown for the query "bam", which is the one hit that should be first.
   // Keeping pagefind's order and only dropping reference hits past the third
   // leaves a name match at the top and still guarantees half the panel to

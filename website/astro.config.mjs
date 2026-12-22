@@ -111,6 +111,9 @@ export default defineConfig({
   // The destination carries BASE itself: Astro writes it verbatim into the
   // `<meta http-equiv="refresh">`, and fixAbsoluteLinks only rewrites `<a href>`.
   redirects: {
+    '/gallery/': `${BASE}/demos/`,
+    '/docs/quickstarts/quickstart_web/': `${BASE}/docs/quickstart_web/`,
+    '/docs/config/lineargenomeviewplugin/': `${BASE}/docs/config/lineargenomeviewconfigschema/`,
     '/docs/jbrowse_jupyter/': `${BASE}/docs/jbrowse_anywidget/`,
     '/docs/config_and_session_json/': `${BASE}/docs/automating/`,
     '/docs/agents_mcp/': `${BASE}/docs/agents/`,

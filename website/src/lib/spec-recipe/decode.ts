@@ -3,6 +3,8 @@
 // derived from it (the JSON we show, the click-path we describe) is generated
 // from the same source of truth as the image and cannot drift from it.
 
+import { pageUrlParams } from '../../../../packages/core/src/util/sessionParam.ts'
+
 export interface SpecTrack {
   trackId: string
   [field: string]: unknown
@@ -36,7 +38,7 @@ export interface DecodedSpec {
 }
 
 export function decodeSpecUrl(url: string): DecodedSpec | undefined {
-  const qIndex = url.indexOf('?')
+  const qIndex = url.search(/[?#]/)
   if (qIndex === -1) {
     return undefined
   }
@@ -61,7 +63,7 @@ export function decodeSpecUrl(url: string): DecodedSpec | undefined {
 // hosted copy of a `test_data/` config the link carries relative
 export function specConfigUrl(link: string) {
   try {
-    const config = new URL(link).searchParams.get('config')
+    const config = pageUrlParams(new URL(link)).get('config')
     return config ? new URL(config, link).href : undefined
   } catch {
     return undefined

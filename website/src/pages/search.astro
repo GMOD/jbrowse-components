@@ -9,12 +9,7 @@ import styles from '../styles/search.module.css'
 
 const searchCategories = buildSearchCategoryMap(await getCollection('docs'))
 
-// The filterable buckets, in the order they are offered and ranked. One list
-// rather than three: the checkboxes, the enabled-set and the sort priority were
-// each written out per category, so adding a bucket (or renaming one, as the
-// 2026-07 reorg did) meant three edits that nothing tied together. 'other' is
-// deliberately absent — it is the always-shown fallthrough, so it has no
-// checkbox and sorts last (see renderResults).
+// The filterable buckets. 'other' has no checkbox, as it is always shown.
 const FILTERS = [
   { id: 'user', label: 'User guides' },
   { id: 'config', label: 'Config guides' },
@@ -34,6 +29,7 @@ const FILTERS = [
         id="search-input"
         type="search"
         placeholder="Search docs..."
+        aria-label="Search documentation"
         autocomplete="off"
         autofocus
         class={styles.input}
@@ -68,13 +64,6 @@ const FILTERS = [
   let pagefind
   let debounce
   let lastResults = []
-
-  // Rank is the offered order, with the unfilterable 'other' bucket after every
-  // named one. Read off FILTERS so it cannot disagree with the checkboxes.
-  const CATEGORY_PRIORITY = Object.fromEntries([
-    ...FILTERS.map((filter, i) => [filter.id, i]),
-    ['other', FILTERS.length],
-  ])
 
   // searchCategories is generated from sidebars.json (buildSearchCategoryMap
   // in docs-sidebar.ts) so this stays in sync with the actual sidebar
@@ -146,11 +135,10 @@ const FILTERS = [
     if (input.value !== query) {
       return // a newer keystroke already superseded this search (as SearchBox.astro)
     }
-    lastResults = items
-      .map(item => ({ ...item, category: getCategory(item.url) }))
-      .sort(
-        (a, b) => CATEGORY_PRIORITY[a.category] - CATEGORY_PRIORITY[b.category],
-      )
+    lastResults = items.map(item => ({
+      ...item,
+      category: getCategory(item.url),
+    }))
     renderResults()
   }
 

@@ -44,8 +44,8 @@ and click **Install**. JBrowse reloads with the plugin and keeps your views.
 
 <Figure caption="The plugin store filtered to one plugin, with its Install button." src="/img/plugin_store_install.png" />
 
-Some plugins (e.g. CIVIC) add their data when installed. Others register a new
-track type or adapter, which needs a matching track config before it draws
+Some plugins (e.g. Reactome) work as soon as they are installed. Others register
+a new track type or adapter, which needs a matching track config before it draws
 anything.
 
 **How long the install lasts:** this session. A share link includes the plugin,

@@ -22,6 +22,8 @@ export const MAIN_CODE_BASE = 'https://jbrowse.org/code/jb2/main/'
 
 export const CODE_BASE = process.env.JBROWSE_CODE_BASE || MAIN_CODE_BASE
 
+const MAX_QUERY_URL_LENGTH = 8000
+
 // A spec's live destination is either an absolute URL of its own or a bare
 // `?config=…&session=…` query, which opens identically on whichever hosted build
 // CODE_BASE names. The node side (screenshot-specs.ts, video-specs.ts) and the
@@ -29,7 +31,10 @@ export const CODE_BASE = process.env.JBROWSE_CODE_BASE || MAIN_CODE_BASE
 // through this, so `JBROWSE_CODE_BASE` retargets the generated links and the
 // freshly computed ones the same way.
 export function liveHref(ref: string) {
-  return ref.startsWith('http') ? ref : `${CODE_BASE}${ref}`
+  const url = ref.startsWith('http') ? ref : `${CODE_BASE}${ref}`
+  // CloudFront answers 414 to a long request line. The app also reads its
+  // params from the fragment, which is never sent.
+  return url.length > MAX_QUERY_URL_LENGTH ? url.replace('?', '#') : url
 }
 
 // Point a hand-written `.../code/jb2/latest/...` URL at CODE_BASE, so the prose

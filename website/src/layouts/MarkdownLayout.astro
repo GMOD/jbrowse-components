@@ -1,5 +1,8 @@
 ---
+import webPackage from '../../../products/jbrowse-web/package.json'
 import DocsSidebarNav from '../components/DocsSidebarNav.astro'
+import { currentVersion } from '../config.ts'
+import { baseUrl } from '../lib/base-url.ts'
 import page from '../styles/page.module.css'
 import prose from '../styles/prose.module.css'
 import SidebarLayout from './SidebarLayout.astro'
@@ -12,6 +15,7 @@ const { frontmatter } = Astro.props
 // Highlight the sidebar entry for this page (e.g. /jb2/features/ -> "features").
 const segments = Astro.url.pathname.split('/').filter(Boolean)
 const currentSlug = segments.at(-1) ?? ''
+const betaNote = currentSlug === 'features' && webPackage.version.includes('-')
 ---
 
 <SidebarLayout
@@ -22,7 +26,17 @@ const currentSlug = segments.at(-1) ?? ''
 >
   <DocsSidebarNav slot="nav" currentSlug={currentSlug} />
   <div class="showcase-main">
-    <div class:list={[page.content, 'md', prose.prose]}>
+    <div class:list={[page.content, 'md', prose.prose]} data-pagefind-body>
+      {betaNote && (
+        <p>
+          <strong>
+            This page describes the JBrowse {webPackage.version.split('.')[0]}{' '}
+            beta.
+          </strong>{' '}
+          The {currentVersion} release on the{' '}
+          <a href={`${baseUrl}/download/`}>download page</a> lacks some of it.
+        </p>
+      )}
       <slot />
     </div>
   </div>
