@@ -14,8 +14,23 @@ import { tickLabelsWorthDrawing } from '@jbrowse/core/util/tickLabels'
 
 import type { AssemblyManager, ParsedLocString } from '@jbrowse/core/util'
 import type { PxToBpResult } from '@jbrowse/core/util/Base1DUtils'
-import type { BaseBlock, ContentBlock } from '@jbrowse/core/util/blockTypes'
+import type {
+  BaseBlock,
+  BlockSet,
+  ContentBlock,
+} from '@jbrowse/core/util/blockTypes'
 import type { Region } from '@jbrowse/core/util/types'
+
+/**
+ * bp of sequence `blocks` cover, leaving out the margin past the ends. By width
+ * rather than `BlockSet.totalBp`, which counts content blocks and so drops the
+ * scaffolds a whole genome draws too narrow to see. To three places because
+ * `getBpDisplayStr` floors, and the width arithmetic can land just under a
+ * whole bp.
+ */
+export function sequenceBp(blocks: BlockSet, bpPerPx: number) {
+  return Number((blocks.totalWidthPxWithoutBorders * bpPerPx).toFixed(3))
+}
 
 interface CenterKeepingView {
   width: number

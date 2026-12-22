@@ -115,6 +115,7 @@ import {
   getScalebarLabels,
   getScalebarRefNameLabels,
   regionsOrientation,
+  sequenceBp,
   setDisplayedRegionsKeepingCenter,
 } from './util.ts'
 import {
@@ -396,13 +397,6 @@ function isTrackSelectorVisible(self: IAnyStateTreeNode & { id: string }) {
     session.visibleWidget.view?.id === self.id &&
     !session.minimized
   )
-}
-
-// By width rather than `BlockSet.totalBp`, which counts content blocks and so
-// drops the scaffolds a whole genome draws too narrow to see. Rounded because
-// `getBpDisplayStr` floors, and the width arithmetic can land under a whole bp.
-function sequenceBp(blocks: BlockSet, bpPerPx: number) {
-  return Math.round(blocks.totalWidthPxWithoutBorders * bpPerPx)
 }
 
 /**

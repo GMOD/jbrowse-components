@@ -28,6 +28,7 @@ export interface LgvSvgChromeView {
   id: string
   width: number
   offsetPx: number
+  bpPerPx: number
   assemblyNames: string[]
   hasVisibleContent: boolean
   dynamicBlocks: BlockSet

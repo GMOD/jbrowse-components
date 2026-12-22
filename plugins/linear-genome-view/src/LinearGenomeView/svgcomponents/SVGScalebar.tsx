@@ -2,6 +2,7 @@ import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { getBpDisplayStr, stripAlpha } from '@jbrowse/core/util'
 
 import { SVG_SCALEBAR_CAP } from '../consts.ts'
+import { sequenceBp } from '../util.ts'
 import { labelBaselineFromTop } from './util.ts'
 
 import type { LgvSvgChromeView } from './util.ts'
@@ -15,12 +16,10 @@ export default function SVGScalebar({
   fontSize: number
   labelAnchor?: 'middle' | 'start'
 }) {
-  const {
-    offsetPx,
-    dynamicBlocks: { totalWidthPxWithoutBorders: totalWidthPx, totalBp },
-  } = model
+  const { offsetPx, bpPerPx, dynamicBlocks } = model
+  const totalWidthPx = dynamicBlocks.totalWidthPxWithoutBorders
   const palette = usePalette()
-  const displayBp = getBpDisplayStr(totalBp)
+  const displayBp = getBpDisplayStr(sequenceBp(dynamicBlocks, bpPerPx))
   const x0 = Math.max(-offsetPx, 0)
   const x1 = x0 + totalWidthPx
   const color = stripAlpha(palette.text.secondary)
