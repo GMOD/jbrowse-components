@@ -19,8 +19,20 @@ To try it without preparing anything:
 https://jbrowse.org/genomes/hg19/intra_nofrag_30.hic
 ```
 
-Only the `.hic` format is supported. Cooler files (`.cool`, `.mcool`) need
-converting first, e.g. with `hicConvertFormat` from HiCExplorer.
+Only the `.hic` format is supported.
+[hictk](https://github.com/paulsengroup/hictk) converts a Cooler file (`.cool`,
+`.mcool`), then adds a normalization JBrowse picks by default:
+
+```bash
+hictk convert matrix.mcool matrix.hic
+hictk balance scale matrix.hic --mode cis
+```
+
+Without the second command, the file may hold only Cooler's own weights, listed
+as `ICE` in the [Normalization](#normalization) menu, and opens on raw counts.
+`ICE` values are tiny fractions of a contact, too small for a log scale or for
+observed/expected. HiCExplorer's `hicConvertFormat` also writes `.hic`, from
+version 4.0.
 
 ## Reading the contact matrix
 
@@ -94,11 +106,13 @@ the file contains:
 - **VC** - vanilla coverage, each cell divided by its row and column contact
   sums
 - **VC_SQRT** - vanilla coverage with the square roots of those sums
+- **GW_KR**, **GW_SCALE** - the same balancing over the whole genome at once
 - **NONE** - raw observed counts
 
 A file can list a scheme that is missing at the binsize on screen. The menu then
 ticks the normalization the loaded matrix has, and the requested entry names the
-scheme substituted for it. Stepping to a finer resolution usually resolves it.
+scheme substituted for it. Stepping to another resolution usually resolves it. A
+chromosome the file's balancing failed on draws raw counts the same way.
 
 ## Comparing two regions
 
@@ -136,6 +150,9 @@ its control.
 - **Depth:** both maps are scaled to one library depth first, and a contact
   either map lacks still draws
 - **Hover** prints the ratio and both counts
+- **Normalization and resolution** carry over from this track. A balanced map
+  (`KR`, `SCALE`) divides out copy number, so a translocation stands apart from
+  an amplified region; `NONE` shows both
 - **Same build only:** JBrowse refuses a control whose chromosome lengths differ
   from the map's
 - **Shared levels:** only the binsizes and normalizations both files hold are

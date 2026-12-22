@@ -89,21 +89,27 @@ GM12878:
     }
   },
   "displayDefaults": {
-    "encoding": { "color": "observed/control" },
-    "filter": [{ "field": "control", "gte": 5 }]
+    "data": { "normalization": "SCALE" },
+    "encoding": { "color": "observed/control" }
   }
 }
 ```
 
 <Figure src="/img/hic/observed_control.png" caption="K562 over GM12878 at the BCR and ABL1 loci. The block between the two regions is the translocation K562 carries."/>
 
-The [`filter`](/docs/config/linearhicdisplay/#slot-filter) leaves out a cell
-whose control count is below 5, so a ratio over a near-empty bin does not
-speckle the triangle. A floor on `control` keeps the contacts the map lost,
-which a floor on `observed` would drop.
+K562 carries many copies of this region, and `SCALE` divides that out, so the
+translocation stands out. With `NONE`, raw counts, the amplified stretches of
+chr9 and chr22 turn red too.
 
-The track menu's **Compare with** builds the same track from two tracks already
-loaded
+Where a ratio over near-empty bins speckles the triangle, step
+[`data.resolution`](/docs/config/hicdata/#slot-resolution) coarser. A
+[`filter`](/docs/config/linearhicdisplay/#slot-filter) also leaves out cells
+with low counts, but each floor takes a side: one on `control` drops the
+contacts only this map has, the translocation included, and one on `observed`
+drops those it lost.
+
+The track menu's **Compare with** builds this kind of track from two tracks
+already loaded
 ([comparing two conditions](/docs/user_guides/hic_track#comparing-two-conditions)).
 
 ## Loops and interactions as arcs

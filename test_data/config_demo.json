@@ -2096,7 +2096,7 @@
         }
       },
       "displayDefaults": {
-        "data": { "normalization": "NONE" },
+        "data": { "normalization": "SCALE" },
         "encoding": { "color": "observed/control" }
       }
     },
