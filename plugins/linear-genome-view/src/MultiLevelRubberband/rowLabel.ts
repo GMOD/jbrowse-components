@@ -12,11 +12,11 @@
  *
  * One function over the whole list rather than one row at a time, since
  * uniqueness is a property of the list. Shared by every menu that names the
- * rows — the search boxes, the track selectors, the row menus, the follow anchors, the
- * rubberband — so they cannot drift into calling the same row two different
- * things one click apart. Here rather than in the synteny view because the
- * breakpoint split view is the same stack of rows and had been numbering them
- * itself.
+ * rows — the search boxes, the track selectors, the row menus, the follow
+ * anchors, the rubberband — so they cannot drift into calling the same row two
+ * different things one click apart. Here rather than in the synteny view
+ * because the breakpoint split view is the same stack of rows and had been
+ * numbering them itself.
  */
 export function rowLabels(views: { assemblyDisplayNames: string[] }[]) {
   const names = views.map(

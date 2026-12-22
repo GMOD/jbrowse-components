@@ -114,6 +114,8 @@ interface MafMenuSelf
   rowFocus?: readonly string[]
   setRowFocus: (names?: readonly string[]) => void
   setScrollTop: (scrollTop: number) => void
+  rowNarrowingClears: boolean
+  showAllRows: () => void
   // `rowOrderMenuItems` gates its reset on the first and calls the second.
   rowArrangementIsCustom: boolean
   resetRowArrangement: () => void

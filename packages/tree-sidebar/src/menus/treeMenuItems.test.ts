@@ -78,11 +78,7 @@ describe('resetRowOrderMenuItems', () => {
 // let one row through. Passing `rowCount` moves the menu half of it here.
 describe('clusteringMenuItem', () => {
   const runItem = { label: 'Cluster rows by score...', onClick: () => {} }
-  const model = {
-    rowNarrowingClears: false,
-    showAllRows: () => {},
-    setScrollTop: () => {},
-  }
+  const model = {}
   const subMenuOf = (item: ReturnType<typeof clusteringMenuItem>) =>
     'subMenu' in item ? resolveSubMenu(item) : []
 

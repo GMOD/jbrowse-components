@@ -333,6 +333,12 @@ export function stateModelFactory(
          * Why the `sourceListing` read failed, beside it.
          */
         sourceListingError: undefined as string | undefined,
+        /**
+         * #volatile
+         * Whether the default plot rule has had its turn, so a track left with
+         * no marks is one the reader emptied rather than one still scanning.
+         */
+        plotDefaultChecked: false,
       }))
       .actions(self => ({
         /**
@@ -932,12 +938,10 @@ export function stateModelFactory(
         },
       }))
       .volatile(self => ({
-        // The fields a scan of the features found, and whether the default rule
-        // has already had its turn. Volatile: a field list describes the data,
-        // not the session, and a reload scans again.
+        // The fields a scan of the features found. Volatile: a field list
+        // describes the data, not the session, and a reload scans again.
         plotFields: undefined as PlotFields | undefined,
         plotFieldsError: undefined as unknown,
-        plotDefaultChecked: false,
         plotFieldsPromise: undefined as Promise<PlotFields> | undefined,
         plotScanned: [] as Region[],
         // The click-driven details fetch, lent the display's status window so
