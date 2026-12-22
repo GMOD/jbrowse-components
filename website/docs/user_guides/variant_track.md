@@ -45,6 +45,78 @@ genotype filter to keep only samples with the first alternate allele (0|1 or
 1|1). The [1000 Genomes SV tutorial](/docs/tutorials/sv_multisamples) filters a
 trio's genotypes this way to check whether a call is inherited.
 
+## Tandem repeat records
+
+A record that spells its alleles as repeat copies, VCF 4.5's `<CNV:TR>`, opens a
+**Tandem repeat** card above its details, with one bar per allele, the copies
+colored by type and the reference's length as a line. **By allele** starts on
+the longest allele, and hovering a copy gives that allele's share of the
+haplotypes. **By haplotype** draws one bar per haplotype and names it on hover.
+Clicking a bar narrows the **Samples** card to the samples with that allele.
+This track of the _LPA_ kringle IV type 2 repeat has a phased genotype for every
+HPRC release 2 haplotype that spans it:
+
+```json addtrack loc=chr6:160,616,002-160,646,753
+{
+  "trackId": "hprc_kiv2_copies_all",
+  "name": "LPA KIV-2 copies by unit, all HPRC haplotypes",
+  "uri": "https://jbrowse.org/demos/hprc/hprc_kiv2_copies_all.vcf.gz",
+  "assemblyNames": ["hg38"]
+}
+```
+
+<Figure caption="The KIV-2 record's Tandem repeat card, by haplotype: one bar per haplotype's array, longest first, the copies colored by repeat type." src="/img/pangenome/hprc_kiv2_copies.png" />
+
+For an array of your own, cut your graph over the array to a GFA whose W lines
+are the haplotypes' walks across it.
+[`tandem-repeat-vcf.mjs`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/tandem-repeat-vcf.mjs)
+splits each walk into copies and groups them into units:
+
+```bash
+# array.bed names the array on the reference: chrom, start, end, name
+node tandem-repeat-vcf.mjs array.gfa --bed array.bed --name MYREPEAT > array.vcf
+```
+
+### TRGT genotypes
+
+[TRGT](https://github.com/PacificBiosciences/trgt) genotypes tandem repeats from
+PacBio HiFi reads, and its VCF loads as any other. Run it once per sample and
+join the samples with `trgt merge`:
+
+```bash
+# one run per sample: HiFi reads aligned to GRCh38, and the repeat catalogue
+trgt genotype --genome GRCh38.fa --reads sample.bam \
+  --repeats repeats.bed --output-prefix sample
+# genotype writes its VCF unsorted, and merge reads sorted, indexed input
+bcftools sort -Oz -o sample.sorted.vcf.gz sample.vcf.gz
+bcftools index -t sample.sorted.vcf.gz
+trgt merge --vcf *.sorted.vcf.gz --genome GRCh38.fa --output-type z --output merged.vcf.gz
+```
+
+TRGT writes each allele as its full sequence.
+[`trgt-to-cnv-tr.mjs`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/trgt-to-cnv-tr.mjs)
+rewrites the alleles as `<CNV:TR>` copies, so the card draws them as bars:
+
+```bash
+node trgt-to-cnv-tr.mjs merged.vcf.gz > repeats.vcf
+```
+
+[Sort, bgzip and index](/docs/quickstart_web#vcf) the output before adding it.
+PacBio's published calls at the _ABCA7_ VNTR
+([Dolzhenko et al. 2024](https://doi.org/10.1038/s41587-023-02057-3)), rewritten
+this way, load as this track:
+
+```json addtrack loc=chr19:1,049,000-1,050,500
+{
+  "trackId": "hprc_abca7_cnvtr",
+  "name": "TRGT alleles at ABCA7 as repeat records, 94 HPRC samples",
+  "uri": "https://jbrowse.org/demos/hprc/hprc_abca7_cnvtr.vcf.gz",
+  "assemblyNames": ["hg38"]
+}
+```
+
+<Figure caption="The ABCA7 VNTR's Tandem repeat card, by allele, longest first. The thin vertical line is GRCh38's length." src="/img/pangenome/hprc_abca7_tandem_repeat_alleles.png" />
+
 ## Coloring variants
 
 **Color by** in the track menu:

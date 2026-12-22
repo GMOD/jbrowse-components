@@ -305,9 +305,7 @@ strip marks reference the graph draws past that edge of the window, and
 Anchored and Sample rows both need a backbone, from rGFA tags or from a
 reference path, and a graph with neither greys them out. Force-directed is then
 the only layout available, and it draws the Bandage picture with alternate
-alleles as bubbles. The
-[MHC figure](/docs/tutorials/pangenome_hprc#opening-the-haplotype-an-allele-came-from)
-shows it under the lanes of the same window.
+alleles as bubbles.
 
 **Rank** is minigraph's `SR` tag, and it counts build order. Rank 0 is the first
 assembly on the command line, rank 1 is sequence first added with the second,
@@ -373,8 +371,7 @@ A graph with walks, such as a GBZ cut or a GFA with P or W lines, adds:
   <!-- menu-path-ok --> sets what each thread's color follows: progress along
   the walk, one color, reference position, or each pass through repeated nodes
 
-For three haplotypes' threads at one locus, see
-[Follow haplotypes through C4](/docs/tutorials/pangenome_hprc#haplotype-threads).
+<Figure caption="The LPA kringle repeat with GRCh38, HG00097 and HG00133 highlighted from the boxed Haplotypes button. A loop in one color is sequence on that haplotype's walk alone." src="/img/pangenome/graph_kiv2_walks.png" />
 
 A gbz-base track draws one lane per haplotype, and **Display types → Graph** in
 its track menu draws the same track as a graph of the haplotypes' walks:
@@ -385,9 +382,6 @@ its track menu draws the same track as a graph of the haplotypes' walks:
 - **Limit:** past 5 Mb, or for a cut over the adapter's `nodeLimit`, the track
   asks you to zoom in. A variant track over the graph's VCF covers a wider
   window
-
-For a repeat array read this way, see
-[Repeat lengths across HPRC haplotypes](/docs/tutorials/pangenome_hprc_repeats#one-haplotypes-copies).
 
 ## Bubble spread and graph context {#two-settings-that-decide-what-is-drawn}
 
@@ -554,9 +548,17 @@ matching region**.
 
 On HPRC's graph the contributors are its 464 haplotypes, and the config the HPRC
 page on genomes.jbrowse.org opens declares every one as an assembly under its
-PanSN name, so a node there offers the haplotype that contributed it.
-[Browsing the HPRC graph](/docs/tutorials/pangenome_hprc#opening-the-haplotype-an-allele-came-from)
-opens one this way.
+PanSN name, so a node there offers the haplotype that contributed it. For a
+graph of your own, declare each haplotype the same way, with the graph's name
+for it as an alias:
+
+```json addassembly
+{
+  "name": "NA20809.2",
+  "aliases": ["NA20809#2"],
+  "uri": "https://jbrowse.org/pangenome/hprc-grch38/NA20809.2.chrom.sizes"
+}
+```
 
 <Figure caption="Top: the graph view's Launch menu, each strain's entry naming its locus. Bottom: the synteny view the entry opens, one panel per strain." src="/img/pangenome/rgfa_launch_out_menu.png" />
 
@@ -582,7 +584,6 @@ reference-position ramp shows _where_ each segment sits.
 - [](/docs/user_guides/dotplot_view)
 - [](/docs/tutorials/pangenome_ecoli)
 - [](/docs/tutorials/pangenome_hprc)
-- [](/docs/tutorials/pangenome_hprc_haplotypes)
 - [](/docs/tutorials/pangenome_mouse)
 - [](/docs/tutorials/pangenome_cactus)
 - [Configuring plugins](/docs/config_guides/plugins)
